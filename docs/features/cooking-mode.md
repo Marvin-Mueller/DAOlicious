@@ -9,7 +9,7 @@ the ingredients of that step with their substitute, timers for the times named i
 and a screen that does not turn off. The phone is often offline in the kitchen (ADR 0017).
 
 ## How it works
-1. **Own page `/recipe/<id>/cook`** (`CookingMode.razor`), linked from the method section
+1. **Own page `/recipe/<id>/cook`** (`CookingMode.razor` around the shared `CookingContent.razor`), linked from the method section
    of the recipe page. A page of its own gives a clean back button and a link that works
    offline: `sw.js` keeps it like every `/recipe/*` page once it was opened. It is not
    pre-stored for every recipe read (that would take half of the 80 page slots); offline
@@ -28,7 +28,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    cooking mode), keeps the screen on with the Screen Wake Lock API while the page is
    visible, and lets you tick off ingredients on the first screen (sessionStorage).
 3. **Durations and step ingredients are read from the stored step text at display time**
-   (`StepTimers` in `DAOlicious.UI`, `StepIngredients` in `DAOlicious.Web/Recipes`). This is presentation,
+   (`StepTimers` and `StepIngredients` in `DAOlicious.UI/Recipes`). This is presentation,
    like `IngredientMarks`: deterministic string matching on stored fields, German, English
    and Spanish wording, no knowledge-base lookup, no network, no rating. The verdict and
    the substitutes still come from the flags of the import (ADR 0001). Fractions and mixed
@@ -41,7 +41,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    step that names it keeps both. A step that names no ingredient line shows none rather
    than guessing.
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so
-   they survive a reload and an enhanced navigation, and ring on any page of the app:
+   they survive a reload and an enhanced navigation, and ring on any page of the web app:
    three beeps (Web Audio, woken on every tap on the cooking page, so a timer that survived
    a reload rings too), vibration, and a notification through the service worker when the
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
@@ -82,6 +82,14 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    screens. Deterministic and free, so no LLM at import: the sources' sentences are already
    single actions often enough, and the text stays exactly as written. The recipe page keeps
    the steps whole.
+
+7. **In the native app** (docs/plans/native-app.md, 18c-4c) the same component and scripts run under
+   the system's bar. A timer rings there only on the page on screen that shows the timers
+   (cooking mode or recipe) and has been touched: each page has a web view of its own, which can
+   make a sound only after a touch or key inside it, and a hidden or silent one must not use up the
+   ring. An untouched page shows the finished timer large and announces it at once, and rings from
+   its first touch on. A system
+   notification that needs no page is still open (18c-4e).
 
 ## Consequences
 - Moving step parsing into the ingest would need a schema change and a re-rating of every

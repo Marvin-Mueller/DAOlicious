@@ -25,7 +25,7 @@
 /* Groups fold; a dot on the heading marks a group in which something is chosen, so a
    folded group still says so. Pure CSS: it follows the taps without a round trip. */
 .filter-group { border-top: 1px solid var(--color-line); }
-.filter-sheet > .filter-group:first-of-type { border-top: 0; }
+.filter-show + .filter-group { border-top: 0; }
 .filter-group__head {
     display: flex;
     align-items: center;
@@ -62,7 +62,7 @@
 .filter-chip__count,
 .filter-toggle__count {
     color: var(--color-text-2);
-    font-size: var(--text-xs);
+    font: var(--type-caption);
     font-weight: var(--weight-medium);
     font-variant-numeric: tabular-nums;
 }
@@ -82,7 +82,7 @@
     padding-block: var(--space-3) var(--space-1);
     background: var(--color-bg);
 }
-.filter-sheet__actions [data-filter-apply] { flex: 1; font-variant-numeric: tabular-nums; }
+.filter-sheet__actions .btn--primary { flex: 1; font-variant-numeric: tabular-nums; }
 
 /* Above the results: active filters and the order. */
 .list-tools {
@@ -98,7 +98,8 @@
     gap: var(--space-1);
     min-height: var(--tap-min);
     color: var(--color-text-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
 }
 .list-tools__sort .icon { width: 1rem; height: 1rem; }
 .sort-choices__item {

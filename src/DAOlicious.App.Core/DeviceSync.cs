@@ -8,13 +8,19 @@ namespace DAOlicious.App.Core;
 /// a sent change needs no second call. One run at a time; a lane the server fails on keeps its
 /// changes and does not hold back the others.
 /// </summary>
-internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposable
+internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvider time) : IDisposable
 {
     /// <summary>Starts the id of a meal the server does not know yet.</summary>
     public const string LocalMealPrefix = "local-";
 
     /// <summary>Most changes per request, below every limit of the server.</summary>
     private const int BatchSize = 100;
+
+    /// <summary>
+    /// How long loaded recipes count as fresh: the server reads and hashes every recipe for this
+    /// answer, too much for each time the app comes back.
+    /// </summary>
+    internal static readonly TimeSpan RecipesFresh = TimeSpan.FromHours(1);
 
     private static readonly OutboxLane[] Lanes = Enum.GetValues<OutboxLane>();
 
@@ -23,11 +29,17 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
     /// <summary>The token whose account the file was checked against.</summary>
     private string? _checkedToken;
 
+    /// <summary>When and for which token this app last loaded the recipes.</summary>
+    private (string? Token, long At) _recipes;
+
     /// <inheritdoc/>
     public void Dispose() => _one.Dispose();
 
-    /// <summary>Sends what waits and, with <paramref name="refresh"/>, loads the rest; the first failure or null.</summary>
-    public async Task<AppApiFailure?> RunAsync(bool refresh, CancellationToken cancel)
+    /// <summary>Sends what waits and, unless <paramref name="refresh"/> is <see cref="DeviceRefresh.None"/>, loads the rest; the first failure or null.</summary>
+    /// <param name="refresh">What to load after sending.</param>
+    /// <param name="stored">Called after each part that was loaded, so a page need not wait for the recipes.</param>
+    /// <param name="cancel">Ends the run.</param>
+    public async Task<AppApiFailure?> RunAsync(DeviceRefresh refresh, Action? stored, CancellationToken cancel)
     {
         await _one.WaitAsync(cancel).ConfigureAwait(false);
         try
@@ -38,7 +50,7 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
             // the token (in this order): anything later may already be the next account's.
             var last = store.LastSeq();
             var account = api.WithFixedToken();
-            if (refresh || _checkedToken is null || _checkedToken != account.Token)
+            if (refresh != DeviceRefresh.None || _checkedToken is null || _checkedToken != account.Token)
             {
                 await CheckAccountAsync(account, cancel).ConfigureAwait(false);
             }
@@ -46,10 +58,16 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
             AppApiFailure? first = null;
             foreach (var lane in Lanes)
             {
-                first = await TryAsync(() => LaneAsync(account, lane, last, refresh, cancel)).ConfigureAwait(false) ?? first;
+                first = await TryAsync(() => LaneAsync(account, lane, last, refresh != DeviceRefresh.None, cancel)).ConfigureAwait(false) ?? first;
+                if (refresh != DeviceRefresh.None)
+                {
+                    stored?.Invoke();
+                }
             }
 
-            return refresh ? await TryAsync(() => RecipesAsync(account, cancel)).ConfigureAwait(false) ?? first : first;
+            return RecipesDue(refresh, account.Token)
+                ? await TryAsync(() => RecipesAsync(account, cancel)).ConfigureAwait(false) ?? first
+                : first;
         }
         catch (AppApiException e)
         {
@@ -61,38 +79,17 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         }
     }
 
-    /// <summary>Ends the token, then deletes the file's content; a token that is already void counts as ended.</summary>
-    public async Task SignOutAsync(CancellationToken cancel)
-    {
-        await _one.WaitAsync(cancel).ConfigureAwait(false);
-        try
-        {
-            try
-            {
-                await api.SignOutAsync(cancel).ConfigureAwait(false);
-            }
-            catch (AppApiException e) when (e.Failure == AppApiFailure.SignedOut)
-            {
-                api.Token = null;
-            }
-
-            _checkedToken = null;
-            store.Clear();
-        }
-        finally
-        {
-            _ = _one.Release();
-        }
-    }
-
-    /// <summary>Deletes the file's content after a run that is still going on.</summary>
-    public async Task ForgetAsync(CancellationToken cancel)
+    /// <summary>Deletes the file's content once a running sync is through, so its answer is not written afterwards.</summary>
+    /// <param name="unlessWaiting">Leaves the file as it is while the outbox holds changes.</param>
+    /// <param name="cancel">Ends the wait.</param>
+    public async Task ForgetAsync(bool unlessWaiting, CancellationToken cancel)
     {
         await _one.WaitAsync(cancel).ConfigureAwait(false);
         try
         {
             _checkedToken = null;
-            store.Clear();
+            _recipes = default;
+            store.Clear(unlessWaiting);
         }
         finally
         {
@@ -122,6 +119,10 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         _checkedToken = account.Token;
     }
 
+    private bool RecipesDue(DeviceRefresh refresh, string? token) =>
+        refresh == DeviceRefresh.Everything
+        || (refresh == DeviceRefresh.WhenOld && (_recipes.Token != token || time.GetElapsedTime(_recipes.At) >= RecipesFresh));
+
     private async Task RecipesAsync(AppApiClient account, CancellationToken cancel)
     {
         var answer = await account.StoredRecipesAsync(store.KnownRecipes(), cancel).ConfigureAwait(false);
@@ -133,6 +134,8 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         {
             store.KeepRecipes(answer.Version);
         }
+
+        _recipes = (account.Token, time.GetTimestamp());
     }
 
     private async Task LaneAsync(AppApiClient account, OutboxLane lane, long last, bool refresh, CancellationToken cancel)
@@ -273,4 +276,17 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         LeftoversSet l => new AppPlanChange(AppPlanChangeKind.Leftovers, l.MealId, Leftovers: l.Leftovers),
         _ => throw new ArgumentException($"Not a plan change: {change.GetType().Name}", nameof(change)),
     };
+}
+
+/// <summary>What a run loads after sending.</summary>
+internal enum DeviceRefresh
+{
+    /// <summary>Nothing: only send.</summary>
+    None = 0,
+
+    /// <summary>The household, list, plan and diary, and the recipes when they are no longer fresh.</summary>
+    WhenOld = 1,
+
+    /// <summary>All of it.</summary>
+    Everything = 2,
 }

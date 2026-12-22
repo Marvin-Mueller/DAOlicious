@@ -1,0 +1,31 @@
+@page "/for"
+@inherits HouseholdView
+@inject DeviceBridge Device
+
+@* "Today for" in a native sheet (ADR 0088); the choices are the web's. *@
+@if (_today is { } today)
+{
+    <h1 class="sheet__title">@T["Audience.Today"]</h1>
+    @if (today.Party.People.Count == 1)
+    {
+        <span id="party-locked" class="visually-hidden">@T["Audience.KeepOne"]</span>
+    }
+    <div class="audience__form">
+        <AudienceChoices People="today.Household.People" Groups="today.Household.Groups" Chosen="@([.. today.Party.People.Select(p => p.Id)])"
+                         GroupId="@today.Party.Group?.Id" IsEveryone="today.Party.IsEveryone" Guests="today.Guests" LockedId="party-locked" Picked="Pick" />
+    </div>
+}
+
+@code {
+    private DeviceParty? _today;
+
+    protected override void Read() => _today = Recipes.Today();
+
+    private void Pick((string Field, string Value) tap)
+    {
+        if (Household.Choose(tap.Field, tap.Value))
+        {
+            Device.VerdictChanged();
+        }
+    }
+}

@@ -66,7 +66,7 @@
             </aside>
         }
         <CascadingValue Value="Ticks.Steps">
-            <RecipeSteps Recipe="Recipe" Adapted="@(Adapted ? _view.Swaps : null)" LeftOut="@(Adapted ? _view.LeftOutNames : [])" Timers="false" />
+            <RecipeSteps Recipe="Recipe" Adapted="@(Adapted ? _view.Swaps : null)" LeftOut="@(Adapted ? _view.LeftOutNames : [])" />
         </CascadingValue>
         @if (Note is { Length: > 0 })
         {
@@ -76,6 +76,7 @@
             </section>
         }
     </div>
+    <RecipeTimers />
 </article>
 
 @code {
@@ -87,6 +88,9 @@
 
     /// <summary>The people eating along.</summary>
     [Parameter] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>Guests eating along, who only count for the amounts.</summary>
+    [Parameter] public int Guests { get; set; }
 
     /// <summary>What they are called together.</summary>
     [Parameter] public string Party { get; set; } = "";
@@ -135,8 +139,8 @@
         _carried = [.. Recipe.Ingredients.Select((line, i) =>
             _marks[i] is null ? IngredientMarks.Carried(_marks, Recipe.Flags, LinkOf(line)?.RecipeId) : null)];
         _unmarked = [.. IngredientMarks.Unmarked(_marks, _flags).Except(_carried.OfType<FlaggedIngredientDto>())];
-        _view = AdaptedView.For(Recipe, People, Factor);
-        _splits = SplitLines.Picked(Recipe, People);
+        _view = AdaptedView.For(Recipe, People, Factor, Guests);
+        _splits = SplitLines.Picked(Recipe, People, Guests);
         _leftOut = Adapted
             ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct()]
             : [];

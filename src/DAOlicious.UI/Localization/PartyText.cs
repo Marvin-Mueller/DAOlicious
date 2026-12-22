@@ -2,12 +2,12 @@ using DAOlicious.Data;
 
 namespace DAOlicious.Web.Localization;
 
-/// <summary>What a "Today for" party is called.</summary>
+/// <summary>What a party is called: its group, "Everyone together" or the names.</summary>
 public static class PartyText
 {
-    /// <summary>The saved group's name, "Everyone together" or the people's names.</summary>
-    /// <param name="party">The resolved party.</param>
-    public static TextRef Label(this PartySelection party)
+    /// <summary>The party's name, rendered in the reader's language.</summary>
+    /// <param name="party">The resolved selection.</param>
+    public static TextRef Label(PartySelection party)
     {
         ArgumentNullException.ThrowIfNull(party);
         return (party.Group, party.IsEveryone && party.HouseholdSize > 1) switch

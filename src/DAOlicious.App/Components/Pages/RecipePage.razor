@@ -1,16 +1,16 @@
 @page "/recipe/{Id}"
-@inherits RecipesView
+@inherits HouseholdView
 
 @* The recipe between the native bars; the content is shared (docs/plans/native-app.md, 18c-4). *@
 <FrameBars Chrome="_chrome" />
 @if (_shown is { } shown)
 {
-    <RecipeContent Recipe="shown.Recipe" Factor="shown.Factor" People="shown.Party.People" Party="@T.Text(shown.Party.Label())"
+    <RecipeContent Recipe="shown.Recipe" Factor="shown.Factor" People="shown.Party.People" Guests="shown.Guests" Party="@T.Text(PartyText.Label(shown.Party))"
                    Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" Homemade="shown.Homemade" />
 }
 else if (_pending)
 {
-    <RecipesPending />
+    <SyncGap Trouble="_trouble" OnRetry="() => Household.RefreshAsync()" />
 }
 else
 {
@@ -20,6 +20,7 @@ else
 @code {
     private ShownRecipe? _shown;
     private bool _pending;
+    private SyncTrouble? _trouble;
     private string? _version;
     private IReadOnlyList<VerdictLines.Person> _each = [];
     private PageChrome _chrome = null!;
@@ -29,11 +30,18 @@ else
     /// <summary>A text as written instead of the adapted view, as on the web.</summary>
     [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)] private string? VersionRaw { get; set; }
 
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Read();
+    }
+
     protected override void Read()
     {
         _version = RecipeVersion.Normalize(VersionRaw);
         _shown = Recipes.Find(Id, original: _version == RecipeVersion.Original);
-        _pending = _shown is null && Recipes.State is DeviceRecipesState.Loading or DeviceRecipesState.Failed;
+        _pending = _shown is null && Recipes.State is AppRecipesState.Loading or AppRecipesState.Failed;
+        _trouble = SyncTroubles.WithoutRecipes(Recipes.State, Household.Problem);
         _each = _shown is null ? [] :
             [.. _shown.Each.Select(e => new VerdictLines.Person(e.Person.Name, e.Recipe.Verdict, [.. FlagText.BlockingFirst(e.Recipe.Flags)]))];
         _chrome = _shown is not { Recipe: var recipe } ? new(_pending ? "" : T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)

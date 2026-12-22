@@ -27,6 +27,10 @@
     {
         <p class="scan-answer__traces"><Icon Name="alert" />@T["Scan.Traces", T.TraitNames(shownTraces)]</p>
     }
+    @if (_answer.GlutenMayBeWheat)
+    {
+        <p class="scan-answer__traces" data-scan-wheat><Icon Name="alert" />@T["Scan.Traces.Wheat"]</p>
+    }
 
     @if (_answer.Verdict is { } verdict)
     {

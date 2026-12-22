@@ -1,37 +1,112 @@
 @page "/"
-@inherits RecipesView
+@inherits HouseholdView
+@inject ISeasonMonth Month
 
 <FrameBars Chrome="_chrome" />
 <SignInHint />
 
-@if (_list is null)
+@if (_today is { } today)
 {
-    <RecipesPending />
+    @* Whom for, filters and order open as native sheets (ADR 0088); the rest is the web's list head. *@
+    <div class="page-toolbar__row">
+        <a class="chip audience__pill" href="@AppRoutes.Party">
+            <AudiencePillText Names="@([.. today.Party.People.Select(p => p.Name)])" Label="PartyText.Label(today.Party)" Guests="today.Guests" />
+        </a>
+        <a class="btn btn--secondary finder__toggle" href="@_view.Url(AppRoutes.Filter)" aria-label="@FilterLabel">
+            <Icon Name="filter" />
+            @if (_view.FilterCount > 0)
+            {
+                <span class="finder__count" aria-hidden="true">@_view.FilterCount</span>
+            }
+        </a>
+    </div>
+    <div class="list-tools">
+        <ActiveFilters View="_view" />
+        <a class="btn btn--quiet list-tools__sort" href="@_view.Url(AppRoutes.Sort)" aria-label="@T["Home.Sort.Current", RecipeListText.Sort(T, _view.Sort)]">
+            <Icon Name="sort" /><span>@RecipeListText.Sort(T, _view.Sort)</span>
+        </a>
+    </div>
 }
-else if (_list.Count == 0)
+
+@if (_all > 0 && !Recipes.Samples && Household.Problem is { } failure && !Household.Syncing)
 {
-    <p class="hint">@(Recipes.State == DeviceRecipesState.Empty ? T["Home.Empty"] : T["Home.NoneTolerated"])</p>
+    <Notice>@Stale(failure)</Notice>
 }
-else
+
+@if (_recipes.Count > 0)
 {
-    @* The recipe list with the shared row (DAOlicious.UI): the same card as on the web. *@
+    @* The shared row (DAOlicious.UI): the same card as on the web. *@
     <ul class="list recipe-list" aria-label="@T["Home.List"]">
-        @foreach (var recipe in _list)
+        @foreach (var recipe in _recipes)
         {
-            <li @key="recipe.Id"><RecipeRow Recipe="recipe" Chevron="false" /></li>
+            <li @key="recipe.Id"><RecipeRow Recipe="recipe" Season="false" Chevron="false" /></li>
         }
     </ul>
+    @if (_today is not null)
+    {
+        <p class="list-footer" role="status">
+            @(_view.FilterCount > 0
+                ? T.Plural("Home.CountFound", _recipes.Count)
+                : _view.ShowRed ? T.Plural("Home.Count", _recipes.Count) : T.Plural("Home.CountTolerated", _recipes.Count))
+        </p>
+    }
+}
+else if (_state is AppRecipesState.Loading or AppRecipesState.Failed)
+{
+    <SyncGap Trouble="@SyncTroubles.WithoutRecipes(_state, Household.Problem)" OnRetry="() => Household.RefreshAsync()" />
+}
+else if (_today is { } party)
+{
+    @if (_state == AppRecipesState.Empty)
+    {
+        <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
+    }
+    else if (_view.FilterCount > 0)
+    {
+        <Notice Title="@T["Home.NotFound.Filter"]">
+            <a href="@((_view.WithoutFilters() with { Sort = _view.Sort }).Url())">@T["Home.Filter.Reset"]</a>
+        </Notice>
+    }
+    else
+    {
+        <Notice Title="@T["Home.NoneTolerated"]">
+            <span>@T["Home.NoneTolerated.Text", T.Text(PartyText.Label(party.Party))]</span>
+            <a href="@((_view with { ShowRed = true }).Url())">@T["Home.ShowAll"]</a>
+        </Notice>
+    }
 }
 
 @code {
     private PageChrome _chrome = null!;
-    private IReadOnlyList<RecipeListItem>? _list;
+    private DeviceParty? _today;
+    private RecipeListView _view = new();
+    private IReadOnlyList<RecipeListItem> _recipes = [];
+    private int _all;
+    private AppRecipesState _state;
+
+    private string FilterLabel => _view.FilterCount > 0 ? T.Plural("Home.Filter.Count", _view.FilterCount) : T["Home.Filter"];
+
+    /// <summary>Why the recipes on show may not be the newest.</summary>
+    private string Stale(AppApiFailure failure) => failure switch
+    {
+        AppApiFailure.Offline => T["Offline.Bar"],
+        AppApiFailure.WrongVersion => T["App.TooOld"],
+        _ => T["App.Stale"],
+    };
 
     protected override void OnInitialized()
     {
-        base.OnInitialized();
         _chrome = AppChrome.ForTab(T, AppRoutes.Tabs[0]);
+        base.OnInitialized();
     }
 
-    protected override void Read() => _list = Recipes.List();
+    protected override void Read()
+    {
+        _state = Recipes.State;
+        _today = Recipes.Today();
+        _view = RecipeListView.FromAddress(Address);
+        var all = Recipes.All();
+        _all = all.Count;
+        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current, T.Language.Content).Shown(_view);
+    }
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-app>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +11,11 @@
     <link rel="stylesheet" href="css/glass.css" />
     <link rel="stylesheet" href="css/score-badge.css" />
     <link rel="stylesheet" href="css/season.css" />
+    <link rel="stylesheet" href="css/character.css" />
+    <link rel="stylesheet" href="css/shop-add.css" />
+    <link rel="stylesheet" href="css/shop-fresh.css" />
+    <link rel="stylesheet" href="css/recipe-list-head.css" />
+    <link rel="stylesheet" href="css/filter-sheet.css" />
     <link rel="stylesheet" href="css/amount-line.css" />
     <link rel="stylesheet" href="css/print.css" />
     <link rel="stylesheet" href="css/ingredient-icons.css" />
@@ -19,6 +24,12 @@
     <link rel="stylesheet" href="css/split-offer.css" />
     <link rel="stylesheet" href="css/substitute-sheet.css" />
     <link rel="stylesheet" href="css/product-hint.css" />
+    <link rel="stylesheet" href="css/checks-reset.css" />
+    <link rel="stylesheet" href="css/shop-move.css" />
+    <link rel="stylesheet" href="css/cooking.css" />
+    <link rel="stylesheet" href="css/timer-hero.css" />
+    <link rel="stylesheet" href="css/cook-swap.css" />
+    <link rel="stylesheet" href="css/calm-loading.css" />
     <!-- An Android sheet makes its web view as high as the content, which a page of at least the
          window's height would contradict. The frame paints the space below short content. -->
     <style>body { min-height: 0; }</style>
@@ -26,6 +37,10 @@
 <body>
     <div id="app"></div>
     <script src="device.js"></script>
+    <!-- The web app's scripts for ticks and timers (js/cooking.js). They come before Blazor's: its window.Blazor has no page events here. -->
+    <script src="js/recipe-checks.js"></script>
+    <script src="js/cooking.js"></script>
+    <script src="js/timer-hero.js"></script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 </body>
 </html>

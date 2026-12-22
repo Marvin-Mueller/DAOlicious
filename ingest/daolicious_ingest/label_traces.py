@@ -3,14 +3,15 @@
 Two sources name traces: the ``traces_tags`` of Open Food Facts and the statement itself
 ("Kann Spuren von Weizen und Buchweizen enthalten"), which many ingredient texts still carry.
 The tags alone are not enough: Open Food Facts files wheat under gluten and has no tag of its
-own for buckwheat, which is no EU label allergen.
+own for buckwheat, which is no EU label allergen. A note about the factory ("Hergestellt in
+einem Betrieb, der auch Nüsse verarbeitet") says the same in other words and is read the same.
 
 The statement is cut out of the ingredient list, because a trace is no ingredient: left in, it
 would be rated as contained. Only what the label names counts; "Gluten" never becomes wheat.
 
 Cutting too much hides a contained allergen, so every doubt leaves the text in the list: a
 statement ends at its own verb, a list without one is cut whole only when it holds nothing but
-allergen names, and a word we do not know stays a line.
+allergen names, and a word we do not know stays a line. A factory note counts only with its verb.
 """
 
 from __future__ import annotations
@@ -103,7 +104,7 @@ _PLAIN = re.compile(
 )
 # Words of a statement that name no food.
 _FILLER = re.compile(
-    r"vo[nm]|an|auch|de[rnm]|die|das|deren|ander\w+|sonstig\w+|weiter\w+|allergen\w*|daraus"
+    r"vo[nm]|an|auch|ebenfalls|de[rnm]|die|das|deren|ander\w+|sonstig\w+|weiter\w+|allergen\w*|daraus"
     r"|hergestellt\w*|gewonnen\w*|produkt\w*|erzeugnis\w*|bestandteil\w*|getreide\w*|etc|usw"
     r"|wie|z|b|a|sind|ist",
     re.IGNORECASE,
@@ -140,6 +141,36 @@ _CLOSING = re.compile(
 _FOREIGN = re.compile(
     rf"{_CAN}|\b(?:spuren|enth(?:ä|ae)lt|kein\w*|ohne|nicht|frei|wirken|zutaten)\b", re.IGNORECASE
 )
+# "Hergestellt in einem Betrieb, der auch Nüsse verarbeitet": the place, then what it handles.
+_PLACE = (
+    r"(?:[\w-]*(?:betriebe?|werke?|fabrik|anlagen?|linien?|maschinen?|st(?:ä|ae)tten?|r(?:ö|oe)sterei"
+    r"|b(?:ä|ae)ckerei|manufaktur|k(?:ü|ue)che|produktion|unternehmen|umgebung|r(?:ä|ae)umen))"
+)
+_MADE = (
+    r"(?:hergestellt|produziert|gefertigt|verarbeitet|verpackt|abgepackt|abgef(?:ü|ue)llt"
+    r"|ger(?:ö|oe)stet|gebacken)"
+)
+_AT_PLACE = rf"\b(?:in|im|auf)\s+(?:[\w-]+\s+){{0,3}}?{_PLACE}\b"
+_FACTORY_START = re.compile(
+    r"(?:\b(?:da|weil)\s+)?(?:\b(?:(?:dieses|das|der|es)\s+)?(?:(?:produkt|erzeugnis|artikel)\s+)?"
+    r"(?:wird|wurde)\s+)?"
+    + "(?:"
+    # a relative clause: "in einem Betrieb hergestellt, in dem …"
+    + rf"(?:\b{_MADE}\s+)?{_AT_PLACE}(?:\s+{_MADE}(?:\s+(?:wird|wurde))?)?\s*,?\s*"
+    + r"\b(?:(?:in|auf)\s+)?(?:der|die|das|dem|denen|welche[mnrs]?|wo)\b"
+    # or a sentence: "In unserem Betrieb werden …"
+    + rf"|{_AT_PLACE}\s+(?:werden|wird|verarbeiten\s+wir)\b"
+    + ")",
+    re.IGNORECASE,
+)
+# "hergestellt" alone may already start the next statement, so only "verarbeitet" ends a note
+# without its "werden".
+_FACTORY_CLOSING = re.compile(
+    rf"\b(?:verarbeite[nt]|(?:{_MADE}|verwendet|eingesetzt|gelagert)\s+(?:wird|werden))\b"
+    rf"(?:\s+(?:wird|werden)\b)?(?:\s*,?\s*{_MADE}\b(?!\s+(?:in|im|auf|aus|mit)\b))?",
+    re.IGNORECASE,
+)
+_FACTORY_FREE = re.compile(r"\b(?:ausschlie(?:ß|ss)lich|nur)\b|frei(?:e[mnrs]?)?\b", re.IGNORECASE)
 _ABBREVIATION = re.compile(r"\b(?:z\.\s?b|u(?:\.\s?a)?|bzw|evtl|ggf|etc|usw)\.", re.IGNORECASE)
 _BRACKET = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
 _CHUNK = re.compile(r"(?:\([^()]*\)|\[[^\[\]]*\]|[^,;])+")
@@ -163,8 +194,8 @@ class _Body:
 
 def split_traces(text: str) -> tuple[str, set[str]]:
     """The ingredient text without its "may contain" statements, and the traits they name."""
-    text = text.replace("_", "")
-    named: set[str] = set()
+    text, factory = _split_factory_notes(text.replace("_", ""))
+    named = set(factory)
     out: list[str] = []
     copied = position = 0
     while start := _START.search(text, position):
@@ -180,6 +211,31 @@ def split_traces(text: str) -> tuple[str, set[str]]:
         # What stood before and after the statement stays two separate lines.
         out += [text[copied : start.start()], ",", "".join(f" {k}," for k in kept)]
         copied = position = after
+    return "".join(out) + text[copied:], named
+
+
+def _split_factory_notes(text: str) -> tuple[str, set[str]]:
+    """The text without its notes about what else the factory handles, and the traits they name."""
+    named: set[str] = set()
+    out: list[str] = []
+    copied = position = 0
+    while start := _FACTORY_START.search(text, position):
+        position = start.end()
+        body = _body(text, start.end(), _FACTORY_CLOSING)
+        listed = text[body.start : body.end]
+        if not body.closing or _FACTORY_FREE.search(listed):
+            continue
+        parts = _parts(listed)
+        traits = {trait for part in parts for trait in _named(part)}
+        if not traits:
+            continue
+        named |= traits
+        out += [
+            text[copied : start.start()],
+            ",",
+            "".join(f" {p}," for p in parts if not _named(p)),
+        ]
+        copied = position = body.after
     return "".join(out) + text[copied:], named
 
 
@@ -212,10 +268,10 @@ def _cut(text: str, start: re.Match[str]) -> tuple[set[str], list[str], int] | N
     return traits, [part for part in parts if not _named(part)], after
 
 
-def _body(text: str, start: int) -> _Body:
+def _body(text: str, start: int, closing_words: re.Pattern[str] = _CLOSING) -> _Body:
     position = start
     while position < len(text):
-        if closing := _CLOSING.match(text, position):
+        if closing := closing_words.match(text, position):
             return _Body(start, position, closing.end(), closing.group(), clean=True)
         if _FOREIGN.match(text, position):
             return _Body(start, position, position, "", clean=False)

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Components;
 namespace DAOlicious.App.Components.UI;
 
 /// <summary>Base of the sheets about one reason of a recipe.</summary>
-public abstract class ReasonView : RecipesView
+public abstract class ReasonView : HouseholdView
 {
     /// <summary>The recipe.</summary>
     [Parameter] public string Id { get; set; } = "";
@@ -23,6 +23,13 @@ public abstract class ReasonView : RecipesView
 
     /// <summary>The reason; null when there is none with this number.</summary>
     protected FlaggedIngredientDto? Flag { get; private set; }
+
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Read();
+    }
 
     /// <inheritdoc/>
     protected override void Read()

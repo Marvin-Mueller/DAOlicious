@@ -91,6 +91,11 @@ public sealed class AppSession(AppApiClient client, IPasskeyDialog dialog, ISecr
                 await KeepAsync(kept.Token, me.Account).ConfigureAwait(false);
             }
         }
+        catch (SecretUnreadableException) when (State == AppSessionState.SignedIn)
+        {
+            // Only asked again because the server refused the token in use: there is nothing to keep.
+            Forget();
+        }
         catch (SecretUnreadableException)
         {
             Set(token: null, account: null, keptUnread: true);
@@ -144,26 +149,27 @@ public sealed class AppSession(AppApiClient client, IPasskeyDialog dialog, ISecr
     }
 
     /// <summary>
-    /// Signs this device out. False when the server could not be told: the token would stay
-    /// valid there, so the app stays signed in and the person can try again.
+    /// Signs this device out. When the server could not be told, the token would stay valid
+    /// there, so the app stays signed in and the person can try again.
     /// </summary>
-    public async Task<bool> SignOutAsync(CancellationToken cancel = default)
+    /// <returns>Why the server could not be told, or null when signed out.</returns>
+    public async Task<AppApiFailure?> SignOutAsync(CancellationToken cancel = default)
     {
         await _turn.WaitAsync(cancel).ConfigureAwait(false);
         try
         {
             await client.SignOutAsync(cancel).ConfigureAwait(false);
             Forget();
-            return true;
+            return null;
         }
         catch (AppApiException e) when (e.Failure == AppApiFailure.SignedOut)
         {
             Forget();
-            return true;
+            return null;
         }
-        catch (AppApiException)
+        catch (AppApiException e)
         {
-            return false;
+            return e.Failure;
         }
         finally
         {

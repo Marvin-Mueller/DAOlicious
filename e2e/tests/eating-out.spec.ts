@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { deletePerson, ownPerson } from './diary-person';
 
 // Kitchen card for eating out (ADR 0033): reached from the "Today for" sheet,
 // switch the restaurant's language, show it full screen and close it again. Read-only.
@@ -37,21 +38,26 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
 });
 
 test('A person\'s kitchen card opens from their settings page', async ({ page }) => {
-  await page.goto('/profile/person/standard');
-  await page.locator('a.person-form__card').click();
-  await expect(page).toHaveURL(/\/eating-out\?person=standard$/);
-  await expect(page.locator('#kitchen-card')).toBeVisible();
+  // A second person of its own, away from the shared table (householdShown without household):
+  // one that another spec added can be deleted while this one runs.
+  const name = `Karte ${Date.now() % 100000}`;
+  const { personId } = await ownPerson(page, name, { avoid: 'Peanut', householdShown: 'true' });
+  try {
+    await page.goto('/profile/person/standard');
+    await page.locator('a.person-form__card').click();
+    await expect(page).toHaveURL(/\/eating-out\?person=standard$/);
+    await expect(page.locator('#kitchen-card')).toBeVisible();
 
-  // "For" adds a second person for this card only: each gets a part of their own.
-  await page.locator('.audience__pill').click();
-  const sheet = page.locator('#card-for');
-  await expect(sheet).toBeVisible();
-  const other = sheet.locator('button[name="toggle"][aria-pressed="false"]').first();
-  if (await other.count() > 0) {
-    await other.click();
+    // "For" adds a second person for this card only: each gets a part of their own.
+    await page.locator('.audience__pill').click();
+    const sheet = page.locator('#card-for');
+    await expect(sheet).toBeVisible();
+    await sheet.locator('button[name="toggle"]', { hasText: name }).click();
     await expect(page).toHaveURL(/for=standard/);
     await expect(sheet).toBeVisible();
-    await expect(page.locator('#kitchen-card .allergy-card__person').first()).toBeVisible();
+    await expect(page.locator('#kitchen-card .allergy-card__person', { hasText: name })).toBeVisible();
+  } finally {
+    await deletePerson(page, personId);
   }
 });
 

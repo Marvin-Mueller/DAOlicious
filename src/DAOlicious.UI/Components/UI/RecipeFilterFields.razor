@@ -1,0 +1,156 @@
+@using DAOlicious.Web.Recipes
+
+@* The choices of the recipe list's filter sheet, each with how many recipes it leaves
+   (docs/features/filter-counts.md). On the web they are the fields of the sheet's GET form
+   (RecipeFinder) and the page renders without handlers; in the app every tap reports the view it leads
+   to, and the sheet counts again. *@
+@* "Zeigen: Passende · Alle" (prototype): never a negated switch; Passende is the default. *@
+<fieldset class="filter-show" data-filter-keep>
+    <legend class="filter-group__head">@T["Home.Filter.Show"]</legend>
+    <div class="segmented segmented--fill segmented--radio">
+        <label class="segmented__item"><input type="radio" name="showRed" value="" checked="@(!View.ShowRed)" @onchange="@(() => ChangeAsync(View with { ShowRed = false }))" class="visually-hidden" />@T["Home.Filter.Tolerated"]</label>
+        <label class="segmented__item"><input type="radio" name="showRed" value="true" checked="@View.ShowRed" @onchange="@(() => ChangeAsync(View with { ShowRed = true }))" class="visually-hidden" />@T["Home.Filter.All"]</label>
+    </div>
+</fieldset>
+
+<details class="filter-group" open>
+    <summary class="filter-group__head">@T["Home.Filter.Time"]<span class="filter-group__mark" aria-hidden="true"></span><Icon Name="chevron-down" Class="filter-group__chevron" /></summary>
+    <fieldset class="filter-group__body">
+        <legend class="visually-hidden">@T["Home.Filter.Time"]</legend>
+        <div class="chip-choices">
+            @Choice("time", "", View.MaxMinutes is null, T["Home.Filter.AnyTime"], View with { MaxMinutes = null })
+            @foreach (var minutes in RecipeListView.TimeOptions)
+            {
+                @Choice("time", minutes.ToString(System.Globalization.CultureInfo.InvariantCulture), View.MaxMinutes == minutes, T["Home.Filter.UpTo", T.Minutes(minutes)], View with { MaxMinutes = minutes })
+            }
+        </div>
+    </fieldset>
+</details>
+
+@if (Categories.Count > 0)
+{
+    @* The longest group: folded until something in it is chosen. *@
+    <details class="filter-group" open="@(View.Category is not null || Categories.Count <= FoldAbove)">
+        <summary class="filter-group__head">@T["Home.Filter.Category"]<span class="filter-group__mark" aria-hidden="true"></span><Icon Name="chevron-down" Class="filter-group__chevron" /></summary>
+        <fieldset class="filter-group__body">
+            <legend class="visually-hidden">@T["Home.Filter.Category"]</legend>
+            <div class="chip-choices">
+                @Choice("category", "", View.Category is null, T["Home.Filter.AnyCategory"], View with { Category = null })
+                @foreach (var tag in Categories)
+                {
+                    @Choice("category", tag, string.Equals(View.Category, tag, StringComparison.OrdinalIgnoreCase), T.Text(RecipeTags.Label(tag)), View with { Category = tag })
+                }
+            </div>
+        </fieldset>
+    </details>
+}
+
+<details class="filter-group" open>
+    <summary class="filter-group__head">@T["Home.Filter.Diet"]<span class="filter-group__mark" aria-hidden="true"></span><Icon Name="chevron-down" Class="filter-group__chevron" /></summary>
+    <fieldset class="filter-group__body">
+        <legend class="visually-hidden">@T["Home.Filter.Diet"]</legend>
+        <div class="chip-choices">
+            @Choice("diet", "", View.Diet is null, T["Home.Filter.AnyDiet"], View with { Diet = null })
+            @foreach (var (diet, value, label) in RecipeListView.DietOptions)
+            {
+                @Choice("diet", value, View.Diet == diet, T.Text(label), View with { Diet = diet })
+            }
+        </div>
+    </fieldset>
+</details>
+
+@if (OffersFavorites || OffersSeason || OffersTastes || OffersPantry || OffersTried || View.OnlyLiked || View.FromPantry)
+{
+    <details class="filter-group" open>
+        <summary class="filter-group__head">@T["Home.Filter.More"]<span class="filter-group__mark" aria-hidden="true"></span><Icon Name="chevron-down" Class="filter-group__chevron" /></summary>
+        <div class="filter-group__body">
+            @if (OffersTastes || View.OnlyLiked)
+            {
+                @Toggle("filter-liked", "liked", View.OnlyLiked, T["Home.Filter.Liked"], T["Home.Filter.Liked.Hint"], View with { OnlyLiked = !View.OnlyLiked })
+            }
+            @if (OffersFavorites)
+            {
+                @Toggle("filter-favorites", "favorites", View.OnlyFavorites, T["Home.Filter.Favorites"], null, View with { OnlyFavorites = !View.OnlyFavorites })
+            }
+            @if (OffersSeason)
+            {
+                @Toggle("filter-season", "season", View.OnlyInSeason, T["Home.Filter.Season"], T["Home.Filter.Season.Hint"], View with { OnlyInSeason = !View.OnlyInSeason })
+            }
+            @if (OffersPantry || View.FromPantry)
+            {
+                @Toggle("filter-pantry", RecipeListView.PantryParam, View.FromPantry, T["Home.Filter.Pantry"], T["Home.Filter.Pantry.Hint"], View with { FromPantry = !View.FromPantry })
+            }
+            @if (OffersTried)
+            {
+                @Toggle("filter-tried", "tolerated", View.OnlyTriedByAll, T["Home.Filter.TriedByAll"], T["Home.Filter.TriedByAll.Hint"], View with { OnlyTriedByAll = !View.OnlyTriedByAll })
+            }
+        </div>
+    </details>
+}
+
+@code {
+    /// <summary>The view the choices show.</summary>
+    [Parameter, EditorRequired] public RecipeListView View { get; set; } = new();
+
+    /// <summary>Categories that occur in the list, fixed keys first.</summary>
+    [Parameter] public IReadOnlyList<string> Categories { get; set; } = [];
+
+    /// <summary>How many recipes each choice leaves.</summary>
+    [Parameter] public RecipeFilterCounts Counts { get; set; } = RecipeFilterCounts.None;
+
+    /// <summary>Offer "Favourites".</summary>
+    [Parameter] public bool OffersFavorites { get; set; }
+
+    /// <summary>Offer "Tolerated by everyone".</summary>
+    [Parameter] public bool OffersTried { get; set; }
+
+    /// <summary>Offer "In season" (ADR 0039).</summary>
+    [Parameter] public bool OffersSeason { get; set; }
+
+    /// <summary>Offer "Cook with what I have".</summary>
+    [Parameter] public bool OffersPantry { get; set; }
+
+    /// <summary>Offer "only what everyone likes".</summary>
+    [Parameter] public bool OffersTastes { get; set; }
+
+    /// <summary>The view after a tap; only where the page is interactive.</summary>
+    [Parameter] public EventCallback<RecipeListView> Changed { get; set; }
+
+    /// <summary>Categories start folded above this many chips (unless one is chosen).</summary>
+    private const int FoldAbove = 8;
+
+    private Task ChangeAsync(RecipeListView next) => Changed.InvokeAsync(next);
+
+    /// <summary>One choice of a group as a chip with its count; a chip that would leave nothing is quieter.</summary>
+    private RenderFragment Choice(string name, string value, bool chosen, string label, RecipeListView next) => __builder =>
+    {
+        var count = Counts.For(name, value);
+        <label class="chip filter-chip @(count == 0 && !chosen ? "is-none" : null)">
+            <input type="radio" name="@name" value="@value" checked="@chosen" @onchange="@(() => ChangeAsync(next))" class="visually-hidden" />@label
+            @if (count is { } n)
+            {
+                <span class="filter-chip__count" data-count="@RecipeFilterCounts.Key(name, value)">@n</span>
+            }
+        </label>
+    };
+
+    /// <summary>An on/off filter as a switch, with how many recipes it leaves when on.</summary>
+    private RenderFragment Toggle(string id, string name, bool on, string label, string? hint, RecipeListView next) => __builder =>
+    {
+        var count = Counts.For(name, "1");
+        <label class="toggle filter-toggle @(count == 0 && !on ? "is-none" : null)" for="@id">
+            <span class="toggle__text">
+                <span>@label</span>
+                @if (hint is not null)
+                {
+                    <span class="toggle__hint">@hint</span>
+                }
+            </span>
+            @if (count is { } n)
+            {
+                <span class="filter-toggle__count" data-count="@RecipeFilterCounts.Key(name, "1")">@n</span>
+            }
+            <input type="checkbox" role="switch" class="switch" id="@id" name="@name" value="1" checked="@on" @onchange="@(() => ChangeAsync(next))" />
+        </label>
+    };
+}

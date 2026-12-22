@@ -40,7 +40,7 @@ public sealed partial class AppRecipeContentTests
             Assert.Equal(Enumerable.Range(1, recipe.Flags.Count).Select(n => AppRoutes.Why(recipe.Id, n)), targets);
             Assert.All(targets, target => Assert.Equal(FrameAction.Present, AppRoutes.Decide($"/recipe/{recipe.Id}", target)));
             Assert.DoesNotContain("popovertarget", html, StringComparison.Ordinal);
-            Assert.DoesNotContain("data-timer", html, StringComparison.Ordinal);
+            Assert.Contains("data-cook-timers", html, StringComparison.Ordinal);
         }
     }
 
@@ -212,7 +212,7 @@ public sealed partial class AppRecipeContentTests
         Assert.Contains("<p class=\"recipe-note__text\">Mehr Zitrone</p>", html, StringComparison.Ordinal);
     }
 
-    private static RecipeDetail Demo(string id) =>
+    internal static RecipeDetail Demo(string id) =>
         DemoRecipes.Samples.Recipes.Single(r => r.Recipe.Id == id).Recipe.EvaluatedFor([DemoRecipes.Samples.Person.Settings]);
 
     private static RecipeDetail WithHomemadeStock(out FlaggedIngredientDto celery)

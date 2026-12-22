@@ -220,7 +220,7 @@ public sealed class ArticleTests
     {
         // Diet traits, legumes and nightshades get their articles in a later stage.
         const FoodTraits later = FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Honey | FoodTraits.AnimalRennet
-            | FoodTraits.Alcohol | FoodTraits.Legumes | FoodTraits.Nightshades;
+            | FoodTraits.Insects | FoodTraits.Alcohol | FoodTraits.Legumes | FoodTraits.Nightshades;
         var traits = Enum.GetValues<FoodTraits>()
             .Where(t => long.IsPow2((long)t) && !later.HasFlag(t))
             .Select(t => $"trait:{t}");

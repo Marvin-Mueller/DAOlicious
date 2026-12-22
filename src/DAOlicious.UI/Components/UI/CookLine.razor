@@ -1,0 +1,93 @@
+@using DAOlicious.Data
+
+@* One ingredient while cooking: the line as written with its amount in a column (AmountLine), for a
+   tricky one what to use instead (same words as the recipe page), and the way to all about that
+   substitute beside it, not inside the tick-off button. *@
+@if (Opens)
+{
+    <div class="shop-row">
+        @Body
+        @if (SwapSheet is { } sheet)
+        {
+            <button type="button" class="icon-btn cook-swap__open" popovertarget="@sheet" aria-haspopup="dialog"
+                    aria-label="@SwapLabel" title="@SwapLabel"><Icon Name="info" /></button>
+        }
+        else
+        {
+            <a href="@SwapHref" class="icon-btn cook-swap__open" aria-label="@SwapLabel" title="@SwapLabel"><Icon Name="info" /></a>
+        }
+    </div>
+}
+else
+{
+    @Body
+}
+
+@code {
+    /// <summary>Position of the line in the recipe, under which its tick is kept; null = a flag without a line, not tickable.</summary>
+    [Parameter] public int? Index { get; set; }
+
+    /// <summary>The line as shown, scaled to the party.</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The ingredient behind the line; null with a flag that has none.</summary>
+    [Parameter] public RecipeIngredientDto? Line { get; set; }
+
+    /// <summary>The problem the line is marked with; null = none.</summary>
+    [Parameter] public FlaggedIngredientDto? Flag { get; set; }
+
+    /// <summary>The substitute in the original's place, as on the recipe page; null = as written.</summary>
+    [Parameter] public AdaptedLine? Adapted { get; set; }
+
+    /// <summary>Id of the substitute's sheet on this page (web).</summary>
+    [Parameter] public string? SwapSheet { get; set; }
+
+    /// <summary>Address of the substitute's sheet (native app); used when there is no <see cref="SwapSheet"/>.</summary>
+    [Parameter] public string? SwapHref { get; set; }
+
+    private bool Opens => Flag?.SuggestedSubstitution is not null && (SwapSheet ?? SwapHref) is not null;
+
+    private string SwapLabel => T["Swap.Sheet.Open", Flag!.SuggestedSubstitution!.ToDisplay];
+
+    private RenderFragment Body => __builder =>
+    {
+        @if (Index is { } check)
+        {
+            <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@check">
+                <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
+                <span class="shop-item__body">
+                    @if (Adapted is { } adapted)
+                    {
+                        <AmountLine Segments="adapted.Segments" Unit="@Line?.Unit" Icon="@adapted.Icon" NameClass="shop-item__name">@(" ")<span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                        </AmountLine>
+                    }
+                    else
+                    {
+                        <AmountLine Text="@Text" Unit="@Line?.Unit" Icon="@Line?.Icon" NameClass="shop-item__name">@FlagNote</AmountLine>
+                    }
+                </span>
+            </button>
+        }
+        else
+        {
+            @* A watched ingredient without its own line has no amount, so no column either. *@
+            <div class="shop-item cook-step__line"><span class="shop-item__body"><span class="shop-item__name">@Text</span>@FlagNote</span></div>
+        }
+    };
+
+    /// <summary>The short action for a tricky ingredient, after a real space (read aloud and copied as words, not glued to the name).</summary>
+    private RenderFragment FlagNote => __builder =>
+    {
+        @if (Flag is { } flag)
+        {
+            @(" ")<span class="shop-item__note @(FlagText.Blocks(flag) ? "shop-item__note--warn" : "shop-item__note--swap")">
+                <Icon Name="@(FlagText.HasSwap(flag) ? "swap" : "alert")" />
+                @if (FlagText.HasSwap(flag))
+                {
+                    <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                }
+                @T.ShortAction(flag)
+            </span>
+        }
+    };
+}

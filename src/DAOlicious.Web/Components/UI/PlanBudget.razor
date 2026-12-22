@@ -1,20 +1,23 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Shopping
-@* The household's weekly budget on the week plan (docs/features/budget.md points 6 and 7):
-   one quiet line under the week's shopping cost, "of 120" or "12.30 over budget" in muted
-   text (never the traffic-light colours), and a sheet with one number field. *@
-<div class="plan-budget" data-tour="plan-budget">
-    <p class="hint plan-budget__line" data-testid="plan-budget">
-        @if (Budget is { } budget)
+@* The week's money in one box on the week plan (docs/features/budget.md points 6 and 7): what
+   the rest of the week costs from the household's own paid prices, large on the right, and
+   under "Rest der Woche" the budget ("of 120", "12.30 over budget") or where the sum comes from,
+   in muted text (never the traffic-light colours). Without any price and budget only the
+   button stays, which opens a sheet with one number field. *@
+<div class="plan-budget @(Boxed ? "plan-budget--box" : null)" data-tour="plan-budget">
+    @if (Boxed)
+    {
+        <b class="plan-budget__title">@T["Plan.Cost.Rest"]</b>
+        @if (Sum is { } sum)
         {
-            @if (new PlanSettings(budget).Over(Cost) is { } over)
-            {
-                @T["Plan.Budget.Over", Money(over), Money(budget)]
-            }
-            else
-            {
-                @T["Plan.Budget.Of", Money(budget)]
-            }
+            <span class="plan-budget__sum" data-testid="shop-cost">@T["Plan.Cost.Sum", Money(sum)]</span>
+        }
+    }
+    <p class="hint plan-budget__line" data-testid="plan-budget">
+        @if (string.Join(" · ", Notes()) is { Length: > 0 } notes)
+        {
+            <span class="plan-budget__notes">@notes</span>
         }
         <button type="button" class="btn btn--quiet plan-budget__edit" popovertarget="plan-budget-sheet">
             @(Budget is null ? T["Plan.Budget.Set"] : T["Plan.Budget.Change"])
@@ -52,6 +55,47 @@
 
     /// <summary>Monday of the shown week (the form comes back to it).</summary>
     [Parameter] public DateOnly WeekStart { get; set; }
+
+    /// <summary>Whether the cost itself may show (it needs the shopping area); the budget check uses it either way.</summary>
+    [Parameter] public bool ShowCost { get; set; } = true;
+
+    /// <summary>The cost to show, when at least one counted item has a price.</summary>
+    private ShoppingCost? Priced => ShowCost && Cost is { NoPrices: false } cost ? cost : null;
+
+    /// <summary>The muted notes under the title: the budget, then why the sum is what it is.</summary>
+    private IEnumerable<string> Notes()
+    {
+        if (Budget is { } budget)
+        {
+            yield return new PlanSettings(budget).Over(Cost) is { } over ? T["Plan.Budget.Over", Money(over), Money(budget)] : T["Plan.Budget.Of", Money(budget)];
+        }
+        if (Priced is not { } cost)
+        {
+            yield break;
+        }
+        if (!cost.Estimable)
+        {
+            yield return T["Shopping.Cost.TooFew"];
+        }
+        else if (cost.Unpriced > 0)
+        {
+            yield return T.Plural("Plan.Cost.Unpriced", cost.Unpriced);
+        }
+        else if (Budget is null)
+        {
+            yield return T["Plan.Cost.Source"];
+        }
+        if (cost is { Estimable: true, Unpriced: 0, BasicsLeftOut: > 0 })
+        {
+            yield return T["Plan.Cost.NoBasics"];
+        }
+    }
+
+    /// <summary>The sum to show large: only once enough items have a price.</summary>
+    private decimal? Sum => Priced is { Estimable: true } cost ? cost.Sum : null;
+
+    /// <summary>A box once there is a budget or a price; before that only the button.</summary>
+    private bool Boxed => Budget is not null || Priced is not null;
 
     private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
 }

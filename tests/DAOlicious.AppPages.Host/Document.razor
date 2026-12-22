@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>App</title>
+    <base href="/" />
+    @foreach (var href in AppFiles.Stylesheets)
+    {
+        <link rel="stylesheet" href="@href" />
+    }
+</head>
+<body>
+    <Router AppAssembly="typeof(Document).Assembly">
+        <Found Context="routeData"><main class="main"><RouteView RouteData="routeData" /></main></Found>
+    </Router>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

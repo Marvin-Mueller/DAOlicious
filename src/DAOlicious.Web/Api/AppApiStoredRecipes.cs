@@ -2,8 +2,8 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using DAOlicious.Data;
-using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Pwa;
+using DAOlicious.Web.Recipes;
 using Microsoft.Net.Http.Headers;
 
 namespace DAOlicious.Web.Api;
@@ -41,6 +41,7 @@ internal static class AppApiStoredRecipes
 
     private static List<AppStoredRecipe> Read(IRecipeQuery query, RecipeExtrasStore extras)
     {
+        // Recipes in the trash stay in the DB; no list shows them.
         var deleted = extras.DeletedIds();
         List<StoredHomemadeLink> links = [.. query.HomemadeLinks().Where(l => !deleted.Contains(l.RecipeId))];
         return [.. query.Query(RecipeFilter.Default with { HideRed = false }).Where(r => !deleted.Contains(r.Id)).Select(Stored).OfType<AppStoredRecipe>()];
