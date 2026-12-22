@@ -24,14 +24,15 @@ public sealed partial class KnowledgeBase
                 : null;
 
     /// <summary>
-    /// A food and the nut behind its "ohne" ("eis ohne milch walnuss"): the worst of both. When one is
-    /// not rated, a well tolerated other one would hide that, so only its warning stays.
+    /// A food and the nut behind its "ohne" ("eis ohne milch walnuss"): the rating of the stricter one,
+    /// of the nut when both are equal. When one is not rated, a well tolerated other one would hide
+    /// that, so only its warning stays.
     /// </summary>
     private HistamineProfile? HistamineOfBoth(string food, string nut)
     {
-        HistamineProfile?[] both = [LookupOne(food, food).Histamine, LookupOne(nut, nut).Histamine];
-        var rated = both.OfType<HistamineProfile>().ToList();
-        return rated.Count == both.Length || rated.Any(h => h.Class != ToleranceClass.WellTolerated) ? Worst(rated) : null;
+        HistamineProfile?[] both = [LookupOne(nut, nut).Histamine, LookupOne(food, food).Histamine];
+        var strictest = both.OfType<HistamineProfile>().MinBy(h => h.Class);
+        return both.Contains(null) && strictest?.Class == ToleranceClass.WellTolerated ? null : strictest;
     }
 
     /// <summary>

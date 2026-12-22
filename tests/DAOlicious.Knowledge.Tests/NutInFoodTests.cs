@@ -64,7 +64,7 @@ public sealed class NutInFoodTests
     [InlineData("blubber-pistazienkerne")]
     [InlineData("blubber mit pistazienkernen")]
     [InlineData("walnusskern-blubber")]
-    [InlineData("blubber ohne milch pistazie")]
+    [InlineData("müsli ohne milch pistazie")]
     public void UnratedFood_KeepsTheGap(string name) => Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
 
     [Theory]
