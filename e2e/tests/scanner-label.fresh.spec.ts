@@ -48,6 +48,10 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
   await expect(serving).toHaveValue('1 Portion = 200 g');
   const celery = sheet.getByRole('checkbox', { name: 'Sellerie' });
   await expect(celery).toBeChecked();
+  // Wheat is named by its own word on labels, so it is a trace to tick next to gluten.
+  const wheat = sheet.locator('input[name="traces"][value="Wheat"]');
+  await sheet.locator('label', { has: wheat }).click();
+  await expect(wheat).toBeChecked();
   await expect(sheet.locator('.verdict-panel')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 

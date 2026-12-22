@@ -51,8 +51,8 @@ intolerances. Copy exactly what is printed, never guess or correct:
   "Zutaten:", with brackets, percentages and commas exactly as on the label; empty when
   no German list is readable on the photo (do not translate another language),
 - traces: the allergens of a "may contain" or "Kann Spuren von ... enthalten" statement,
-  as the given names only; empty when there is none. Wheat and Buckwheat only when the
-  statement names them (spelt counts as Wheat), never because it says gluten.
+  as the given names only; empty when there is none. Wheat, Buckwheat and PineNuts only when the
+  statement names them (spelt counts as Wheat), never because it says gluten or nuts.
 If the photo shows no food packaging at all, answer label false."""
 
 _OUTPUT_SCHEMA: dict[str, Any] = {

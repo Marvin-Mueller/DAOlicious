@@ -76,11 +76,12 @@ public class SplitRuleTests
     [Theory]
     [InlineData(FoodTraits.Wheat)]
     [InlineData(FoodTraits.Buckwheat)]
-    public void GrainAllergyAmongTheAffected_NeverSplits(FoodTraits grain)
+    [InlineData(FoodTraits.PineNuts)]
+    public void SeedAllergyAmongTheAffected_NeverSplits(FoodTraits trait)
     {
-        var line = CremeFraiche() with { Contains = grain };
+        var line = CremeFraiche() with { Contains = trait };
 
-        Assert.Null(SplitRule.Offer(line, Pot4, [Relaxed, new IntoleranceSettings(false, false, true, Avoid: grain)]));
+        Assert.Null(SplitRule.Offer(line, Pot4, [Relaxed, new IntoleranceSettings(false, false, true, Avoid: trait)]));
     }
 
     [Fact]

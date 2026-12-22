@@ -50,11 +50,12 @@ must never be better than the data behind it (no medical promise).
    as its own line above the "why" for every avoided allergen it names. Whether a person avoids
    traces too is a per-trait option inside the trait ([ADR 0029](0029-intolerance-settings-that-scale.md)):
    the mask `IntoleranceSettings.TracesToo`, offered for the EU allergens, the single nuts,
-   legumes, wheat and buckwheat, and counting only for avoided traits (a family covers its members, so a "nuts" trace
+   legumes, wheat, buckwheat and pine nuts, and counting only for avoided traits (a family covers its members, so a "nuts" trace
    counts for someone who avoids hazelnuts traces too). For such a person a named trace makes the
    product Red, also when the list is missing or not recognised, and the trace becomes a "why" row
    instead of its own line (`TraceRule`, pure). A "may contain" statement inside the ingredient text is read the same way and
-   never rated as an ingredient (`label_traces.py`). Recipes have no "may contain" list and never change.
+   never rated as an ingredient; where its end or a word in it is unclear, the text stays in the list
+   and counts as contained (`label_traces.py`). Recipes have no "may contain" list and never change.
 7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
    recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
