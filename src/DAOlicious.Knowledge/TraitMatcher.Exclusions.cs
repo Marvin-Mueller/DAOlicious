@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
@@ -11,9 +12,46 @@ public sealed partial class TraitMatcher
 {
     private const string With = @"(?<![\p{L}])mit(?![\p{L}])";
 
-    /// <summary>"ohne …" up to the next comma, parenthesis or "mit" ("und mit", "dafür mit").</summary>
+    private const string AsideWord = @"(?<![\p{L}])(?:zum|zur|statt|anstatt|anstelle)(?![\p{L}])";
+
+    /// <summary>"ohne …" up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
     private const string ExclusionPattern =
-        @"(?<![\p{L}])(?<word>ohne)(?![\p{L}])(?<rest>[^,()]*?)(?=" + With + @"|[,()]|\z)";
+        @"(?<![\p{L}])ohne(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
+
+    /// <summary>One text of a line without its asides.</summary>
+    /// <param name="Content">What is in the food.</param>
+    /// <param name="Without">What it leaves out.</param>
+    /// <param name="ExcludedAt">Where in <paramref name="Content"/> the first exclusion stood; null = none.</param>
+    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt);
+
+    /// <summary>
+    /// Separates asides from the ingredient: purposes ("Öl <b>zum Anbraten</b>") and replaced
+    /// ingredients ("Tofu (<b>statt Hähnchen</b>)") are dropped; exclusions
+    /// ("Tamari <b>ohne Weizen</b>") are returned separately because they remove traits.
+    /// An aside runs to the next comma or parenthesis, an exclusion also ends at a "mit"
+    /// ("Brot ohne Zucker <b>mit Haselnüssen</b>": the nuts are in it).
+    /// </summary>
+    private static AsideSplit SplitAsides(string text)
+    {
+        var content = new StringBuilder();
+        var without = new StringBuilder();
+        int? excludedAt = null;
+        var position = 0;
+        foreach (Match aside in AsideRegex().Matches(text))
+        {
+            _ = content.Append(text, position, aside.Index - position);
+            position = aside.Index + aside.Length;
+            if (aside.Groups["without"] is { Success: true } excluded)
+            {
+                excludedAt ??= content.Length;
+                _ = without.Append(' ').Append(excluded.Value);
+            }
+
+            _ = content.Append(' ');
+        }
+
+        return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt);
+    }
 
     /// <summary>
     /// The name without what it leaves out ("tomatensauce ohne zucker" → "tomatensauce"), for lists
@@ -22,12 +60,13 @@ public sealed partial class TraitMatcher
     public static string WithoutExclusions(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        if (!ExclusionRegex().IsMatch(name))
+        var split = SplitAsides(name);
+        if (split.ExcludedAt is null)
         {
             return name;
         }
 
-        var rest = string.Join(' ', ExclusionRegex().Replace(name, " ").Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var rest = string.Join(' ', split.Content.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         return rest.Length > 0 ? rest : name;
     }
 
@@ -35,26 +74,96 @@ public sealed partial class TraitMatcher
     /// What stays excluded once the foods named after the "mit" are taken into account. A nut or
     /// meat that names no kind also brings back what it may be: "ohne Fleisch mit Wurst" may be pork.
     /// "ohne Mandeln mit Nüssen" still holds no almonds, because only that kind was excluded.
+    /// Name and line are read apart: the food in front of the "ohne" is not added.
     /// </summary>
-    private FoodTraits WithoutAddedBack(FoodTraits excluded, string text)
+    private FoodTraits WithoutAddedBack(FoodTraits excluded, AsideSplit name, AsideSplit line)
     {
-        if (excluded == FoodTraits.None || !AddedRegex().IsMatch(text))
+        var added = string.Join(", ", new[] { name, line }.Select(AddedToTheEnd).Where(a => a.Length > 0));
+        if (excluded == FoodTraits.None || added.Length == 0)
         {
             return excluded;
         }
 
         const FoodTraits groups = FoodTraits.TreeNuts | FoodTraits.Meat;
-        var added = string.Join(", ", AddedRegex().Matches(text).Select(m => m.Groups["added"].Value));
-        return FindInText(SplitAsides(PlantCreams.Respell(added)).Content).Aggregate(excluded, (left, f) =>
+        return FindInText(added).Aggregate(excluded, (left, f) =>
             left & ~((f.Entry.Contains & excluded & groups) != FoodTraits.None
                 ? f.Entry.Contains | f.Entry.MayContain
                 : f.Entry.Contains));
     }
 
-    [GeneratedRegex(ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex ExclusionRegex();
+    /// <summary>Everything behind the first "mit" after an "ohne", to the end of the text.</summary>
+    private static string AddedToTheEnd(AsideSplit part) =>
+        part.ExcludedAt is { } from && AddedRegex().Match(part.Content, from) is { Success: true } added
+            ? part.Content[added.Groups["added"].Index..]
+            : string.Empty;
 
-    /// <summary>Everything behind the first "mit" after an "ohne", to the end of the line.</summary>
-    [GeneratedRegex(@"(?<![\p{L}])ohne(?![\p{L}]).*?" + With + "(?<added>.*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline)]
+    /// <summary>
+    /// The text without what an "ohne … mit" adds, up to the next comma or parenthesis: a
+    /// qualifier there describes the added food only ("Schnitzel ohne Panade mit veganer Sauce").
+    /// </summary>
+    private static string WithoutAdded(AsideSplit part) =>
+        part.ExcludedAt is { } from ? AddedRegex().Replace(part.Content, " ", -1, from) : part.Content;
+
+    /// <summary>
+    /// The matches, with a qualifier behind the "mit" that follows an "ohne" applied to the food it
+    /// stands with and to no other: "Quiche ohne Speck mit veganer Sahne und Käse" holds the milk of
+    /// the cheese and of the quiche, not of the cream.
+    /// </summary>
+    private List<(TraitEntry Entry, int End)> QualifiedWhereAdded(
+        List<(TraitEntry Entry, int End)> found, string text, AsideSplit name, AsideSplit line)
+    {
+        var nameLength = Fold(name.Content).Length;
+        var spans = AddedFoods(name).Concat(AddedFoods(line, nameLength == 0 ? 0 : nameLength + 1))
+            .Select(span => (span.Start, span.End, Qualifiers: QualifiersIn(text[span.Start..span.End])))
+            .Where(span => span.Qualifiers != default)
+            .ToList();
+        return spans.Count == 0 ? found : found.ConvertAll(f =>
+        {
+            var start = f.End - f.Entry.Key.Length;
+            var (removes, along, lactoseFree) = spans.FirstOrDefault(s => s.Start <= start && start < s.End).Qualifiers;
+            var gone = (f.Entry.Contains & removes) != FoodTraits.None ? removes | along : removes;
+            var (contains, may) = TreeNutKinds.Normalize(f.Entry.Contains & ~gone, f.Entry.MayContain & ~gone, removes);
+            return (f.Entry with
+            {
+                Contains = contains,
+                MayContain = may | BakeMayOf(f, text, removes),
+                Lactose = lactoseFree && f.Entry.Lactose is not null ? LactoseLoad.None : f.Entry.Lactose,
+            }, f.End);
+        });
+    }
+
+    /// <summary>Where the foods an "ohne … mit" adds stand in the folded text that starts at <paramref name="offset"/>.</summary>
+    private static List<(int Start, int End)> AddedFoods(AsideSplit part, int offset = 0)
+    {
+        var foods = new List<(int Start, int End)>();
+        if (part.ExcludedAt is not { } from)
+        {
+            return foods;
+        }
+
+        foreach (Match match in AddedRegex().Matches(part.Content, from))
+        {
+            var added = match.Groups["added"];
+            foreach (var food in ListWordRegex().EnumerateSplits(added.Value))
+            {
+                var before = Fold(part.Content[..(added.Index + food.Start.Value)]).Length;
+                var length = Fold(added.Value[food]).Length;
+                if (length > 0)
+                {
+                    foods.Add((offset + before + 1, offset + before + 1 + length));
+                }
+            }
+        }
+
+        return foods;
+    }
+
+    [GeneratedRegex(AsideWord + "[^,()]*|" + ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AsideRegex();
+
+    [GeneratedRegex(With + "(?<added>[^,()]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddedRegex();
+
+    [GeneratedRegex(@"(?<![\p{L}])(?:und|oder|sowie|bzw|mit)(?![\p{L}])|[;&+/]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ListWordRegex();
 }

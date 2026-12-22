@@ -130,7 +130,7 @@ public sealed partial class KnowledgeBase(
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it.
         var food = TraitMatcher.WithoutExclusions(canonicalName);
-        var histamine = sighi.IsSnackWithFlavourInText(canonicalName, rawText) ? null : sighi.HistamineOf(canonicalName)
+        var histamine = sighi.IsSnackWithFlavourInText(food, rawText) ? null : sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)

@@ -11,6 +11,15 @@ public sealed class ExclusionThenWithTests
 {
     private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
 
+    /// <summary>As in the ingest: name and line together, and the name says the same as the line.</summary>
+    private static TraitMatch MatchWithName(string line)
+    {
+        var match = Matcher.Match(line, line);
+        var lineOnly = Matcher.Match(string.Empty, line);
+        Assert.Equal((lineOnly.Contains, lineOnly.MayContain), (match.Contains, match.MayContain));
+        return match;
+    }
+
     [Theory]
     [InlineData("Brot ohne Zucker mit Haselnüssen", FoodTraits.TreeNuts | FoodTraits.Hazelnut)]
     [InlineData("Kuchen ohne Mehl mit Nüssen", FoodTraits.TreeNuts)]
@@ -23,7 +32,7 @@ public sealed class ExclusionThenWithTests
     [InlineData("Brot ohne Milch mit Sesam ohne Ei", FoodTraits.Sesame)]
     [InlineData("Nudeln ohne Ei mit Eiweiss", FoodTraits.Egg)]
     public void FoodAfterWith_IsInTheLine(string line, FoodTraits expected) =>
-        Assert.Equal(expected, Matcher.Match(string.Empty, line).Contains & expected);
+        Assert.Equal(expected, MatchWithName(line).Contains & expected);
 
     [Theory]
     [InlineData("Müsli ohne Nüsse mit Mandeln")]
@@ -31,7 +40,7 @@ public sealed class ExclusionThenWithTests
     [InlineData("Müsli ohne Nüsse mit Rosinen, Mandeln")]
     public void OneNutAfterWithoutNuts_IsTheOnlyNut(string line)
     {
-        var match = Matcher.Match(string.Empty, line);
+        var match = MatchWithName(line);
 
         Assert.Equal(FoodTraits.TreeNuts | FoodTraits.Almond, match.Contains & (FoodTraits.TreeNuts | TreeNutKinds.All));
         Assert.Equal(FoodTraits.None, match.MayContain & TreeNutKinds.All);
@@ -40,7 +49,7 @@ public sealed class ExclusionThenWithTests
     [Fact]
     public void NutsAfterWithoutAlmonds_AreEveryOtherNut()
     {
-        var match = Matcher.Match(string.Empty, "Müsli ohne Mandeln mit Nüssen");
+        var match = MatchWithName("Müsli ohne Mandeln mit Nüssen");
 
         Assert.True(match.Contains.HasFlag(FoodTraits.TreeNuts));
         Assert.Equal(TreeNutKinds.All & ~FoodTraits.Almond, match.MayContain & TreeNutKinds.All);
@@ -49,7 +58,7 @@ public sealed class ExclusionThenWithTests
     [Fact]
     public void ChocolateAfterWithoutNuts_BringsNoNutBack()
     {
-        var match = Matcher.Match(string.Empty, "Müsli ohne Nüsse mit Schokolade");
+        var match = MatchWithName("Müsli ohne Nüsse mit Schokolade");
 
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.TreeNuts | TreeNutKinds.All));
     }
@@ -57,7 +66,7 @@ public sealed class ExclusionThenWithTests
     [Fact]
     public void SausageAfterWithoutMeat_MayBePork()
     {
-        var match = Matcher.Match(string.Empty, "Suppe ohne Fleisch mit Wurst");
+        var match = MatchWithName("Suppe ohne Fleisch mit Wurst");
 
         Assert.True(match.Contains.HasFlag(FoodTraits.Meat));
         Assert.True(match.MayContain.HasFlag(FoodTraits.Pork | FoodTraits.MammalMeat));
@@ -65,18 +74,92 @@ public sealed class ExclusionThenWithTests
 
     [Fact]
     public void MinceAfterWithoutPork_IsNoPork() =>
-        Assert.False(Matcher.Match(string.Empty, "Suppe ohne Schweinefleisch mit Hackfleisch").MayContain.HasFlag(FoodTraits.Pork));
+        Assert.False(MatchWithName("Suppe ohne Schweinefleisch mit Hackfleisch").MayContain.HasFlag(FoodTraits.Pork));
 
     [Fact]
     public void WithoutAAndB_LeavesBothOut()
     {
-        var match = Matcher.Match(string.Empty, "Kekse ohne Sesam und Nüsse");
+        var match = MatchWithName("Kekse ohne Sesam und Nüsse");
 
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Sesame | FoodTraits.TreeNuts | TreeNutKinds.All));
     }
 
     [Theory]
+    [InlineData("Schnitzel ohne Panade mit veganer Sauce", FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Brot ohne Zucker mit glutenfreien Haferflocken", FoodTraits.Gluten | FoodTraits.Wheat, LactoseLoad.None)]
+    [InlineData("Quiche ohne Speck mit veganer Sahne", FoodTraits.Egg | FoodTraits.Milk, LactoseLoad.High)]
+    [InlineData("Tofu ohne Zucker mit veganer Sahne und Käse", FoodTraits.Soy | FoodTraits.Milk, LactoseLoad.None)]
+    public void QualifierAfterWith_LeavesTheOtherFoodsAlone(string line, FoodTraits expected, LactoseLoad atLeast)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(expected, match.Contains & expected);
+        Assert.False(match.LactoseFree);
+        Assert.True((match.Lactose ?? LactoseLoad.None) >= atLeast);
+    }
+
+    [Theory]
+    [InlineData("Tofu ohne Zucker mit veganer Sahne", FoodTraits.Milk)]
+    [InlineData("Reis ohne Zucker mit glutenfreiem Brot", FoodTraits.Gluten)]
+    [InlineData("Reis ohne Zucker mit Tofu und glutenfreien Haferflocken", FoodTraits.Gluten)]
+    [InlineData("Quiche ohne Speck mit Sahne, vegan", FoodTraits.Milk | FoodTraits.Egg)]
+    public void QualifierAfterWith_CountsForItsOwnFood(string line, FoodTraits gone) =>
+        Assert.Equal(FoodTraits.None, MatchWithName(line).Contains & gone);
+
+    /// <summary>A food whose traits the qualifier takes away is still a food the lists know.</summary>
+    [Fact]
+    public void VeganSausageAfterWith_IsChecked()
+    {
+        const string line = "Suppe ohne Fleisch mit veganer Wurst";
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.False(MatchWithName(line).Contains.HasFlag(FoodTraits.Meat));
+        Assert.Equal(kb.GapOf("suppe mit veganer wurst", "Suppe mit veganer Wurst"), kb.GapOf("suppe ohne fleisch mit veganer wurst", line));
+    }
+
+    [Fact]
+    public void LactoseFreeMilkAfterWith_AddsNoLactose()
+    {
+        var match = MatchWithName("Reis ohne Zucker mit laktosefreier Milch");
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.Milk));
+        Assert.Equal(LactoseLoad.None, match.Lactose);
+    }
+
+    [Theory]
+    [InlineData("Nusskuchen ohne Nüsse mit Schokolade", FoodTraits.TreeNuts | FoodTraits.Hazelnut)]
+    [InlineData("Wurst ohne Fleisch mit Erbsen", FoodTraits.Pork)]
+    public void FoodInFrontOfTheOhne_IsNotAdded(string line, FoodTraits gone)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & gone);
+    }
+
+    [Theory]
+    [InlineData("Müsli ohne Nüsse (statt mit Mandeln)", FoodTraits.TreeNuts | FoodTraits.Almond)]
+    [InlineData("Müsli ohne Nüsse statt mit Mandeln", FoodTraits.TreeNuts | FoodTraits.Almond)]
+    [InlineData("Tofu ohne Zusätze statt Schnitzel mit Ei", FoodTraits.Egg | FoodTraits.Meat)]
+    public void WithBehindStatt_AddsNothing(string line, FoodTraits gone)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & gone);
+    }
+
+    /// <summary>The flavour stands behind the name; what the name leaves out does not hide that.</summary>
+    [Fact]
+    public void SnackWithoutSomething_StillAsksForItsFlavour()
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.Equal(kb.GapOf("nachos", "Nachos, Käse"), kb.GapOf("nachos ohne gluten", "Nachos ohne Gluten, Käse"));
+        Assert.NotEqual(KnowledgeGap.None, kb.GapOf("nachos ohne gluten", "Nachos ohne Gluten, Käse"));
+    }
+
+    [Theory]
     [InlineData("tomatensauce ohne zucker", "tomatensauce")]
+    [InlineData("tofu ohne zusätze statt schnitzel mit ei", "tofu")]
     [InlineData("suppe ohne fleisch mit sellerie", "suppe mit sellerie")]
     [InlineData("brot mit nüssen ohne milch mit sesam ohne ei", "brot mit nüssen mit sesam")]
     [InlineData("bohnen mit speck", "bohnen mit speck")]

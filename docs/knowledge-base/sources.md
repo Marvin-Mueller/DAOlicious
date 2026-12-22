@@ -95,7 +95,8 @@
   ("ohne Weizen") do not count as content. An exclusion ends at a later "mit": "Müsli ohne Nüsse
   mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. The histamine
   entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,
-  not as sugar). Qualifiers ("vegan") never apply in an
+  not as sugar). A qualifier behind that "mit" describes only the food it stands with ("Quiche ohne
+  Speck mit veganer Sahne" keeps the milk of the quiche). Qualifiers ("vegan") never apply in an
   alternative ("Hackfleisch oder veganes Hack" stays meat).
 - A spice mix named after meat ("Gyrosgewürz", "Hähnchen-Gewürzmischung") never takes the meat of
   its first part; every other trait stays, and nightshades depend on the product. Seasonings named
