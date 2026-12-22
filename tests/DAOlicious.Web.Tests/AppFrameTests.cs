@@ -24,16 +24,26 @@ public sealed partial class AppFrameTests
     }
 
     [Fact]
-    public void EveryRow_IsAWebPage()
+    public void EveryRowExceptSheets_IsAWebPage()
     {
         var pages = WebPages().Select(Shape).ToHashSet(StringComparer.Ordinal);
 
-        Assert.All(AppRoutes.All, route => Assert.Contains(Shape(route.Template), pages));
+        Assert.All(AppRoutes.All, route => Assert.Equal(route.Kind != AppRouteKind.Sheet, pages.Contains(Shape(route.Template))));
+    }
+
+    [Fact]
+    public void SheetAddresses_LeadToTheirRows()
+    {
+        Assert.Equal("/recipe/{Id}/why/{Number}", AppRoutes.Find(AppRoutes.Why("42", 1))?.Template);
+        Assert.Equal("/recipe/{Id}/swap/{Number}", AppRoutes.Find(AppRoutes.Swap("42", 2))?.Template);
     }
 
     [Theory]
     [InlineData("/", "/recipe/42", FrameAction.Push)]
     [InlineData("/recipe/42", "/recipe/43?portions=2", FrameAction.Push)]
+    [InlineData("/recipe/42", "/recipe/42/why/1", FrameAction.Present)]
+    [InlineData("/recipe/42/why/1", "/recipe/42/swap/1", FrameAction.Present)]
+    [InlineData("/recipe/42/why/1", "/recipe/42", FrameAction.Push)]
     [InlineData("/recipe/42", "/", FrameAction.SwitchTab)]
     [InlineData("/recipe/42", "/shopping?market=x", FrameAction.SwitchTab)]
     [InlineData("/", "/WEEK/", FrameAction.SwitchTab)]
