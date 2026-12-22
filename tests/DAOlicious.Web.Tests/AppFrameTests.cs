@@ -161,6 +161,27 @@ public sealed partial class AppFrameTests
         Assert.Equal(new ChromeOpen(AppRoutes.Scan), actions[0].Action);
     }
 
+    [Fact]
+    public void Chrome_OfTheAppsDiary_OpensHintsAndReportOnTheWeb()
+    {
+        var chrome = AppChrome.ForDiary(Texts.For(UiLanguage.German), "p 1").ForApp();
+
+        Assert.Equal([new ChromeWeb("/diary?person=p%201"), new ChromeOpen("/diary/report?person=p%201")], chrome.Menu.Select(item => item.Action));
+        Assert.Equal(FrameAction.OpenBrowser, AppRoutes.Decide("/diary", "/diary/report?person=p%201"));
+        Assert.All(chrome.Menu, item => AssertAppImage("bar", item.Icon));
+        Assert.Empty(AppChrome.ForDiary(Texts.For(UiLanguage.German), personId: null).Menu);
+    }
+
+    [Fact]
+    public void DiarySheets_LieOverTheDiary_AndLeadBackToIt()
+    {
+        foreach (var sheet in (string[])[AppRoutes.DiaryMeal, AppRoutes.DiaryComplaint])
+        {
+            Assert.Equal(FrameAction.Present, AppRoutes.Decide("/diary", AppRoutes.For(sheet, "p1")));
+            Assert.Equal(FrameAction.SwitchTab, AppRoutes.Decide(sheet, AppRoutes.For("/diary", "p1")));
+        }
+    }
+
     /// <summary>iOS ends an app that asks for the camera without saying why.</summary>
     [Fact]
     public void InfoPlist_SaysWhatTheCameraIsFor() =>

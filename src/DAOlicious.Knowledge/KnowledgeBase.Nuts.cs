@@ -24,6 +24,17 @@ public sealed partial class KnowledgeBase
                 : null;
 
     /// <summary>
+    /// A food and the nut behind its "ohne" ("eis ohne milch walnuss"): the worst of both. When one is
+    /// not rated, a well tolerated other one would hide that, so only its warning stays.
+    /// </summary>
+    private HistamineProfile? HistamineOfBoth(string food, string nut)
+    {
+        HistamineProfile?[] both = [LookupOne(food, food).Histamine, LookupOne(nut, nut).Histamine];
+        var rated = both.OfType<HistamineProfile>().ToList();
+        return rated.Count == both.Length || rated.Any(h => h.Class != ToleranceClass.WellTolerated) ? Worst(rated) : null;
+    }
+
+    /// <summary>
     /// The rating of a nut, or the worst one of the nut and the food it is in ("mortadella mit
     /// pistazie"). When nobody rated that food, a well tolerated nut would hide that the rest is
     /// unknown; the warning of any other nut stays.

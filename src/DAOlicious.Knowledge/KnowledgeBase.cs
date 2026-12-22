@@ -125,15 +125,18 @@ public sealed partial class KnowledgeBase(
         // ("rote Zwiebeln"), see docs/knowledge-base/sources.md. A plant cream or milk goes by its
         // plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
         // After alcohol and fish, shapes of a nut ("Haselnusskerne", "Mandelblättchen") are rated as
-        // the nut, and nuts a food leaves out ("Nüsse ohne Mandelkerne") do not count.
+        // the nut.
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
-        var histamine = sighi.IsSnackWithFlavourInText(canonicalName, rawText) ? null : sighi.HistamineOf(canonicalName)
+        // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
+        // ("Eis ohne Milch Walnuss") is, next to the food in front.
+        var food = TraitMatcher.WithoutExclusions(canonicalName);
+        var histamine = sighi.IsSnackWithFlavourInText(food, rawText) ? null : sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
-            ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
-            ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
-            ?? (NutForms.WithoutExcludedNuts(canonicalName) is { } food
-                ? LookupOne(food, food).Histamine
-                : HistamineOfPart(canonicalName));
+            ?? (NutForms.NutThatStays(canonicalName) is { } parts ? HistamineOfBoth(parts.Food, parts.Nut)
+                : (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
+                    ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
+                    ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
+                    ?? HistamineOfPart(food));
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None

@@ -81,9 +81,6 @@ public sealed partial class TraitMatcher
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    /// <summary>Words that introduce an alternative; qualifiers after them do not count.</summary>
-    private static readonly string[] AlternativeMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "statt", "z b", "zb"];
-
     /// <summary>
     /// Word endings after a matched key that still make it the head of the word:
     /// plural and linking forms ("Band<b>nudel</b>n"), product forms ("Hühner<b>brühe</b>pulver") and
@@ -125,13 +122,14 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithPlainHyphens(canonicalName)))));
-        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithPlainHyphens(rawText)))));
+        var name = SplitAsides(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithPlainHyphens(canonicalName)))));
+        var line = SplitAsides(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithPlainHyphens(rawText)))));
+        var (canonicalContent, rawContent) = (name.Content, line.Content);
         var written = $"{canonicalContent} {rawContent}";
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
-        var shape = LineShape.Of(canonicalContent, rawContent);
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), written, shape), text);
+        var shape = LineShape.Of(name, line);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(name), written, shape), text);
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent));
         if (found.Count == 0)
@@ -139,20 +137,33 @@ public sealed partial class TraitMatcher
             return TraitMatch.Empty;
         }
 
-        found = [.. found.Select(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent))];
+        found = found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent));
+        var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
+        var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
+        var segments = SegmentStarts(text, canonicalContent, rawContent);
+        List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
+        var foods = IngredientLine.Of(text, foodStarts, canonicalContent);
+
+        var without = $"{name.Without} {line.Without}";
+        var foldedWithout = Fold(without);
+        var leftOutFoods = FindInText(without);
+        var leftOut = Excludes(leftOutFoods);
+        var settledForAdded = Excludes(leftOutFoods.FindAll(f => NamesTheAllergen(f, foldedWithout)));
+        if (Occurrences(foldedWithout, "gluten", TraitMatchMode.Word).Any())
+        {
+            leftOut |= FoodTraits.Gluten;
+            settledForAdded |= FoodTraits.Gluten;
+        }
+
+        // A substitute without gluten is not made of spelt or wheat protein either.
+        var noWheat = leftOut.HasFlag(FoodTraits.Gluten) ? FoodTraits.Wheat : FoodTraits.None;
+
+        // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
+        var counted = QualifiedWhereAdded(found, foods, added, noWheat);
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
-        // "Hackfleisch oder veganes Hack" stays meat.
-        var qualifierText = $"{WithoutAlternatives(canonicalContent)} {WithoutAlternatives(rawContent)}";
-        var removes = FoodTraits.None;
-        var along = FoodTraits.None;
-        var lactoseFree = false;
-        foreach (var q in _qualifiers.Where(q => Occurrences(qualifierText, q.Key, q.Mode).Any()))
-        {
-            removes |= q.Removes;
-            along |= q.RemovesAlong;
-            lactoseFree |= q.RemovesLactose;
-        }
+        // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds.
+        var (removes, along, lactoseFree) = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
 
         var qualified = removes;
         FoodTraits Own(TraitEntry e, FoodTraits traits)
@@ -160,31 +171,23 @@ public sealed partial class TraitMatcher
             return (e.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
         }
 
-        var without = $"{canonicalWithout} {rawWithout}";
-        var excluded = Excludes(FindInText(without));
-        if (Occurrences(Fold(without), "gluten", TraitMatchMode.Word).Any())
-        {
-            excluded |= FoodTraits.Gluten;
-        }
-
-        // A substitute without gluten is not made of spelt or wheat protein either.
-        var settled = excluded.HasFlag(FoodTraits.Gluten) ? along | FoodTraits.Wheat : along;
-
-        var matched = found.ConvertAll(f => f.Entry);
-        var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | Own(e, e.Contains));
+        var contains = counted.Aggregate(FoodTraits.None, (all, f) => all | Own(f.Entry, f.Entry.Contains));
         // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
         // pork" or "might be mammal meat" of the head word does not apply. Only within the part
         // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
-        // still be pork or beef (alpha-gal must not be hidden by a neighbour).
-        var segments = SegmentStarts(text, canonicalContent, rawContent);
-        var named = NamedBySpecies(found, segments);
-        var line = IngredientLine.Of(text, segments, canonicalContent);
-        var may = found.Aggregate(FoodTraits.None, (all, f) =>
+        // still be pork or beef (alpha-gal must not be hidden by a neighbour), and so may the
+        // cutlet in "Schnitzel ohne Panade mit Hühnerbrühe".
+        var named = NamedBySpecies(counted.FindAll(f => !IsAdded(f, added)), segments);
+        var namedWhereAdded = NamedBySpecies(counted.FindAll(f => IsAdded(f, added)), foodStarts);
+        var may = counted.Aggregate(FoodTraits.None, (all, f) =>
         {
-            var own = MayOf(f, found, text);
-            return all | BakeMayOf(f, text, qualified) | (PlantSubstituteMayOf(f, found, line, qualified) & ~settled) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            var own = MayOf(f, counted, text);
+            var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
+            return all | BakeMayOf(f, text, qualified)
+                | (PlantSubstituteMayOf(f, counted, foods, qualified) & ~(along | noWheat))
+                | Own(f.Entry, isNamed ? own & ~MeatKinds.All : own);
         });
-        var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
+        var loads = counted.Where(f => f.Entry.Lactose.HasValue).Select(f => f.Entry.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
 
         // "Tamari ohne Weizen": what the line explicitly excludes is not in it. "Nüsse ohne
@@ -193,17 +196,25 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
+        var addedToTheEnd = counted.Where(f => IsAddedToTheEnd(f, name, 0) || IsAddedToTheEnd(f, line, lineStart));
+        var excluded = WithoutAddedBack(leftOut, settledForAdded, addedToTheEnd.Select(f => f.Entry), removes);
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
         may &= ~(removes | excluded | contains);
         (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
-        return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
+        return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, found.ConvertAll(f => f.Entry))
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],
             OpenFilling = HasOpenFilling(found, text, joined),
         };
     }
+
+    /// <summary>What the qualifiers of a folded text ("vegan", "glutenfrei") take away.</summary>
+    private (FoodTraits Removes, FoodTraits Along, bool LactoseFree) QualifiersIn(string folded) =>
+        _qualifiers.Where(q => Occurrences(folded, q.Key, q.Mode).Any())
+            .Aggregate((Removes: FoodTraits.None, Along: FoodTraits.None, LactoseFree: false), (all, q) =>
+                (all.Removes | q.Removes, all.Along | q.RemovesAlong, all.LactoseFree || q.RemovesLactose));
 
     /// <summary>
     /// What one match may contain. A nut word that names no kind right after a named nut
@@ -283,31 +294,6 @@ public sealed partial class TraitMatcher
         var tail = text[end..(wordEnd < 0 ? text.Length : wordEnd)];
         return HeadTails.Contains(tail, StringComparer.Ordinal);
     }
-
-    /// <summary>
-    /// Separates asides from the ingredient: purposes ("Öl <b>zum Anbraten</b>") and replaced
-    /// ingredients ("Tofu (<b>statt Hähnchen</b>)") are dropped; exclusions
-    /// ("Tamari <b>ohne Weizen</b>") are returned separately because they remove traits.
-    /// An aside runs to the next comma or parenthesis.
-    /// </summary>
-    private static (string Content, string Without) SplitAsides(string text)
-    {
-        var without = new StringBuilder();
-        var content = AsideRegex().Replace(text, m =>
-        {
-            if (m.Groups["word"].Value.Equals("ohne", StringComparison.OrdinalIgnoreCase))
-            {
-                _ = without.Append(' ').Append(m.Groups["rest"].Value);
-            }
-
-            return " ";
-        });
-        return (content, without.ToString());
-    }
-
-    [GeneratedRegex(@"(?<![\p{L}])(?<word>zum|zur|statt|anstatt|anstelle|ohne)(?![\p{L}])(?<rest>[^,()]*)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex AsideRegex();
 
     /// <summary>Start positions where <paramref name="key"/> occurs in the folded text in the given mode.</summary>
     private static IEnumerable<int> Occurrences(string text, string key, TraitMatchMode mode)

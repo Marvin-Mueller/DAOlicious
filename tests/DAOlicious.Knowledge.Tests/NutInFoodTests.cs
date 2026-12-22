@@ -38,6 +38,12 @@ public sealed class NutInFoodTests
 
     [Theory]
     [InlineData("brot ohne milch walnuss", ToleranceClass.Avoid)]
+    [InlineData("brot ohne milch walnusskerne", ToleranceClass.Avoid)]
+    [InlineData("brot ohne milch-walnuss", ToleranceClass.Avoid)]
+    [InlineData("rohwurst ohne milch pistazie", ToleranceClass.Avoid)]
+    [InlineData("blubber ohne milch walnuss", ToleranceClass.Avoid)]
+    [InlineData("rohwurst ohne milch pistazienkerne", ToleranceClass.Avoid)]
+    [InlineData("brot ohne rohwurst pistazienkerne", ToleranceClass.WellTolerated)]
     [InlineData("brot ohne gehackte walnusskerne", ToleranceClass.WellTolerated)]
     public void Without_LeavesOutOnlyTheNutsRightBehindIt(string name, ToleranceClass expected) => AssertRated(name, expected);
 
@@ -58,6 +64,7 @@ public sealed class NutInFoodTests
     [InlineData("blubber-pistazienkerne")]
     [InlineData("blubber mit pistazienkernen")]
     [InlineData("walnusskern-blubber")]
+    [InlineData("blubber ohne milch pistazie")]
     public void UnratedFood_KeepsTheGap(string name) => Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
 
     [Theory]

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openSavedRecipe, fillRows } from './fixtures';
 
 // Own recipe: times and servings typed on the check page reach the recipe page,
 // so the amounts follow "Today for" and the cooking mode knows the times.
@@ -9,7 +9,7 @@ test('Own recipe: times and servings typed on the check page show on the recipe'
 
   const title = `Hafersuppe ${testInfo.project.name}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill('50 g Haferflocken\n1 l Wasser');
+  await fillRows(page, 'Ingredient', '50 g Haferflocken\n1 l Wasser');
   await page.locator('input[name="Form.Prep"]').fill('10');
   await page.locator('input[name="Form.Cook"]').fill('20');
   await page.locator('input[name="Form.Servings"]').fill('3');

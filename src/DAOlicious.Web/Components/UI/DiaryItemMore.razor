@@ -1,0 +1,30 @@
+@using DAOlicious.Web.Diary
+@* Delete and "Apple Health" of one diary entry wait in a "⋯" sheet instead of sitting on every row. *@
+<MoreSheet Id="@($"diary-more-{Entry.Id}")" Title="@Label" Label="@T["Diary.More.Label", Label]" ButtonClass="diary-item__more">
+    <ul class="more-sheet__list">
+        @if (Health && AppleHealth.ShortcutLink(Entry) is { } healthLink)
+        {
+            @* Only iPhone and iPad have Apple Health; js/apple-health.js reveals it there. *@
+            <li hidden data-apple-health>
+                <a class="more-row" href="@healthLink"><Icon Name="share" /><span>@T["Diary.Health.Add"]</span></a>
+            </li>
+        }
+    </ul>
+    <div class="more-sheet__danger">
+        <button type="submit" form="@DeleteForm" name="id" value="@Entry.Id" class="more-row more-row--danger"
+                aria-label="@T["Diary.Delete", Label]"><Icon Name="x" /><span>@T["Diary.Delete.Row"]</span></button>
+    </div>
+</MoreSheet>
+
+@code {
+    /// <summary>The entry.</summary>
+    [Parameter, EditorRequired] public DiaryEntry Entry { get; set; } = null!;
+
+    /// <summary>Whether the meal may go to Apple Health (the phone owner's own diary).</summary>
+    [Parameter] public bool Health { get; set; }
+
+    /// <summary>The page's one delete form.</summary>
+    [Parameter, EditorRequired] public string DeleteForm { get; set; } = "";
+
+    private string Label => DiaryText.Label(Entry, T);
+}

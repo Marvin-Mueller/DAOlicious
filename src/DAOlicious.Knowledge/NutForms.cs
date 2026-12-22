@@ -93,22 +93,36 @@ internal static partial class NutForms
 
     private const string Excluded = @"(?:(?!\bmit\b)[^,()])*";
 
-    /// <summary>Only adjectives ("ohne gehackte Mandeln"); a list is split at "und" and "oder" before it gets here.</summary>
+    /// <summary>Only words that describe the nuts ("ohne gehackte Mandeln", "ohne die Nüsse").</summary>
     private const string BetweenOhneAndNut =
-        @"(?:(?:(?:un|fein|grob)?ge\p{L}+(?:t|en)|\p{L}+iert|ganz)en?\s)*";
+        @"(?:(?:(?:(?:un|fein|grob)?ge\p{L}+(?:t|en)|\p{L}+iert|\p{L}+(?:ig|lich|isch)|ganz|roh|gross|groß|klein|süss|süß|bitter)e?[nrs]?|die|alle|viele|weitere)\s)*";
 
     /// <summary>
-    /// "Nüsse ohne Mandelkerne": the food in front of the nuts it does not contain. The nuts have to
-    /// follow "ohne" directly: "Eis ohne Milch Walnuss" and "Brot ohne Zucker mit Walnuss" contain them.
+    /// "Nüsse ohne Mandelkerne" leaves the nuts out. They have to follow "ohne" directly:
+    /// "Eis ohne Milch Walnuss" and "Brot ohne Zucker mit Walnuss" contain them.
     /// </summary>
     [GeneratedRegex(
-        $@"^(?<food>.*\S)\s+ohne\s{BetweenOhneAndNut}(?:(?:{DescribingWord}|{NutBeforeNuss})-)*\p{{L}}*(?:nuss|nuß|nüss|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia){Excluded}$",
+        $@"\sohne\s{BetweenOhneAndNut}(?:(?:{DescribingWord}|{NutBeforeNuss})-)*\p{{L}}*(?:nuss|nuß|nüss|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia){Excluded}$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeavesOutNuts();
 
-    /// <summary>The food in front of the nuts it does not contain ("nüsse ohne mandelkerne" → "nüsse"), or null.</summary>
-    public static string? WithoutExcludedNuts(string name) =>
-        LeavesOutNuts().Match(name) is { Success: true } without ? without.Groups["food"].Value : null;
+    /// <summary>
+    /// A nut at the end of an exclusion that is about another food. A list ("ohne Hefe und Nüsse") and
+    /// "ohne Zusatz von Nüssen" leave the nut out too, and so does an aside.
+    /// </summary>
+    [GeneratedRegex(
+        @"^(?<food>.*\S)\s+ohne\s(?:(?!\b(?:mit|und|oder|sowie|noch|bzw|von|zum|zur|statt|anstatt|anstelle)\b)[^,()&+/;])*?(?:(?<=\sohne\s+\S.*\s)|(?<=\sohne\s\S*-))(?<nut>[\p{L}-]*(?:n[uü](?:ss|ß)|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia)(?:e?[ns]|e)?)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NutBehindExcluded();
+
+    /// <summary>
+    /// The food and the nut an "ohne" between them is not about ("eis ohne milch walnuss" → "eis",
+    /// "walnuss"), or null. A missing comma must not hide a nut that is in the food.
+    /// </summary>
+    public static (string Food, string Nut)? NutThatStays(string name) =>
+        !LeavesOutNuts().IsMatch(name) && NutBehindExcluded().Match(RatedName(name) ?? name) is { Success: true } stays
+            ? (stays.Groups["food"].Value, name[stays.Groups["nut"].Index..])
+            : null;
 
     /// <summary>
     /// The nut without its shape ("gehackte haselnusskerne" → "gehackte haselnuss"), since the
