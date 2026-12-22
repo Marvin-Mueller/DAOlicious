@@ -134,6 +134,7 @@ public sealed partial class KnowledgeBase(
     /// ("rote Zwiebeln"), see docs/knowledge-base/sources.md. A plant cream or milk goes by its
     /// plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
     /// A powder or paste without an entry of its own is rated like its food, so it is never milder.
+    /// A sauce nobody lists that certainly holds mustard ("Honig-Senf-Sauce") is rated like mustard.
     /// </summary>
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
     {
@@ -146,8 +147,12 @@ public sealed partial class KnowledgeBase(
             ?? (contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
             ?? (PlantCreams.IsLastWord(food, out var plant)
                 ? sighi.HistamineOfPlantCream(plant)
-                : HistamineOfPowderOrHead(food, contains));
+                : HistamineOfPowderOrHead(food, contains))
+            ?? (contains.HasFlag(FoodTraits.Mustard) && SauceWord().IsMatch(food) ? sighi.HistamineOf("senf") : null);
     }
+
+    [GeneratedRegex(@"(?:sauce|so(?:ß|ss)e|dressing|vinaigrette|marinade|dip|creme)[ns]?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SauceWord();
 
     private HistamineProfile? HistamineOfPowderOrHead(string canonicalName, FoodTraits contains) =>
         sighi.FoodOfPowder(canonicalName) is { } food
