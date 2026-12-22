@@ -1,7 +1,7 @@
 # Review checklist (reviewer.md, step 2.2)
 
-Part of [reviewer.md](reviewer.md): what a full review checks. Severities and the verdict
-format are in reviewer.md, step 3.
+Part of [reviewer.md](reviewer.md): what a full review checks. Every full review runs in its
+own subagent that knows only this one PR; its prompt (reviewer.md, section 1) sets the verdict format.
 
 Review skeptically and independently of the developer:
 - Read the plan (`docs/plans/<feature>.md`, or the section "Plan" of the PR body for a
@@ -46,7 +46,7 @@ Review skeptically and independently of the developer:
   Guiding principle "breadth with guidance" in the feature map.
 - **Left out:** If the PR leaves something from the plan out entirely, it must be in
   `docs/product/rejected.md` with a reason (missing: "should"). Name rejected ideas
-  and helpful external skills/tools in your final message to the maintainer.
+  and helpful external skills/tools as a note in your verdict.
 - **Multilingual UI:** New visible texts only via `Locales/*.json` and in all
   languages (CI `LocalizationTests`). Read translations by sampling: same meaning,
   equally short, glossary followed, dialect natural. Hard-coded text the test
@@ -76,7 +76,7 @@ Review skeptically and independently of the developer:
   scroll), not only screenshots of the initial state.
 - Additionally use the skill `code-review` (level `medium`) on the PR, once per PR and
   before the visual review, when the PR changes code (`src/`, `ingest/`, `extension/`,
-  `scripts/`, `e2e/`, `tests/`). Skip it for PRs that only change docs, changelog,
+  `scripts/`, `e2e/`, `tests/`); if the skill is not available, do that pass yourself. Skip it for PRs that only change docs, changelog,
   locale texts, knowledge-base JSON or `ideas.md`: your own checklist pass covers those.
   A re-review round only runs it again when the new commits change code.
 - If needed, check out the branch and run the tests locally (`scripts/check.sh`).
