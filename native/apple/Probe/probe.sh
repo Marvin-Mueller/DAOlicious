@@ -10,6 +10,7 @@ print(next(d["udid"] for r in ios for d in devices[r] if d["name"].startswith("i
 xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b | tail -1
 xcrun simctl install "$udid" "$app"
 xcodebuild test -project Probe.xcodeproj -scheme ProbeTests -destination "id=$udid" -derivedDataPath /tmp/probe-build -parallel-testing-enabled NO 2>&1 | grep -v '^    ' | grep -E 'PROBE|error|Alert|Button|Testing|failed|passed|\*\*' | tail -60
-xcrun simctl spawn "$udid" log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "cooking timer" OR (process == "DAOliciousWidgets") OR (eventMessage CONTAINS "dev.daolicious" AND eventMessage CONTAINS[c] "alarm")' | cut -c1-300 | tail -40
+xcrun simctl spawn "$udid" log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "cooking timer" OR (process == "DAOlicious.App" AND (eventMessage CONTAINS[c] "alarm" OR subsystem CONTAINS[c] "alarm")) OR (subsystem CONTAINS[c] "alarmkit") OR (eventMessage CONTAINS "dev.daolicious" AND eventMessage CONTAINS[c] "alarm")' | cut -c1-300 | tail -40
+cat /tmp/probe/app.txt | sed 's/^/PROBE app /'; echo
 for f in /tmp/probe/*.png; do n=$(basename "$f" .png); sips -s format jpeg -s formatOptions 50 -Z 1000 "$f" --out "/tmp/probe/$n.jpg" >/dev/null; echo "@@screen probe-$n.jpg"; base64 -i "/tmp/probe/$n.jpg" | tr -d '\n' | fold -w 1000; echo; echo "@@end"; done
 xcrun simctl shutdown "$udid"; exit 0

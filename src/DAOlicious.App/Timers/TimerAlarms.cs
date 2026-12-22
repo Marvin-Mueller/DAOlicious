@@ -1,5 +1,4 @@
 using DAOlicious.Web.Localization;
-using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
 using Microsoft.JSInterop;
 
@@ -11,8 +10,7 @@ namespace DAOlicious.App.Timers;
 /// what changes is decided by <see cref="CookAlarms"/>.
 /// </summary>
 /// <param name="texts">The notification's words in the device's language.</param>
-/// <param name="colors">The app's accent colour, for the timer on the lock screen.</param>
-public sealed partial class TimerAlarms(Texts texts, FrameColors colors) : IDisposable
+public sealed partial class TimerAlarms(Texts texts) : IDisposable
 {
     /// <summary>Kept beyond the app's life: Android cannot be asked which alarms are set.</summary>
     private const string StoreKey = "cook-alarms";

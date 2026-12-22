@@ -26,8 +26,12 @@ public func timersAsk(context: UnsafeMutableRawPointer?, answer: @escaping Answe
     let caller = Caller(context: context, answer: answer)
     guard #available(iOS 26.1, *) else { return caller.hears(false) }
     Task {
-        let state = try? await AlarmManager.shared.requestAuthorization()
-        caller.hears(state == .authorized)
+        do {
+            caller.hears(try await AlarmManager.shared.requestAuthorization() == .authorized)
+        } catch {
+            NSLog("No answer whether cooking timers may ring as alarms: \(error)")
+            caller.hears(false)
+        }
     }
 }
 

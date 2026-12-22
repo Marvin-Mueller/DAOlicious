@@ -7,7 +7,7 @@ using UserNotifications;
 namespace DAOlicious.App.Timers;
 
 /// <content>
-/// iPhone and iPad from iOS 26.1: the system's own alarms, see <see cref="LockScreenTimers"/>. Before that,
+/// iPhone and iPad from iOS 26.1: the system's own alarms, see <c>LockScreenTimers</c>. Before that,
 /// on the Mac and when the system refuses an alarm: local notifications.
 /// </content>
 public sealed partial class TimerAlarms
@@ -28,12 +28,15 @@ public sealed partial class TimerAlarms
 
     private static partial void Cancel(CookAlarm alarm)
     {
+#if IOS
         LockScreenTimers.Cancel(CookAlarms.Key(alarm));
+#endif
         string[] ids = [RequestId(alarm.Id)];
         UNUserNotificationCenter.Current.RemovePendingNotificationRequests(ids);
         UNUserNotificationCenter.Current.RemoveDeliveredNotifications(ids);
     }
 
+#if IOS
     /// <summary>
     /// One question at most: whoever refuses alarms is not asked for notifications next, but one allowed
     /// before still rings.
@@ -42,14 +45,19 @@ public sealed partial class TimerAlarms
         ? await LockScreenTimers.AskAsync() || await AreNotificationsHeardAsync()
         : await AskForNotificationsAsync();
 
+    private static async partial Task<bool> IsHeardAsync() => LockScreenTimers.IsAllowed || await AreNotificationsHeardAsync();
+#else
+    private static partial Task<bool> AskAsync() => AskForNotificationsAsync();
+
+    private static partial Task<bool> IsHeardAsync() => AreNotificationsHeardAsync();
+#endif
+
     private static async Task<bool> AskForNotificationsAsync()
     {
         var (granted, _) = await UNUserNotificationCenter.Current.RequestAuthorizationAsync(
             UNAuthorizationOptions.Alert | UNAuthorizationOptions.Sound);
         return granted;
     }
-
-    private static async partial Task<bool> IsHeardAsync() => LockScreenTimers.IsAllowed || await AreNotificationsHeardAsync();
 
     private static async Task<bool> AreNotificationsHeardAsync()
     {
@@ -59,9 +67,10 @@ public sealed partial class TimerAlarms
 
     private async partial Task RingAtAsync(CookAlarm alarm)
     {
+#if IOS
         if (LockScreenTimers.IsAllowed)
         {
-            if (await LockScreenTimers.StartAsync(alarm, colors.Accent))
+            if (await LockScreenTimers.StartAsync(alarm))
             {
                 return;
             }
@@ -71,6 +80,7 @@ public sealed partial class TimerAlarms
                 throw new InvalidOperationException("Neither an alarm nor a notification for this timer."); // the page rings
             }
         }
+#endif
 
         using var content = new UNMutableNotificationContent
         {

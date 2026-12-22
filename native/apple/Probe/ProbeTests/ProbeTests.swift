@@ -15,10 +15,13 @@ final class ProbeTests: XCTestCase {
         app.launchEnvironment["DAO_TIMER"] = "150"
         app.launch()
         let started = Date()
-        sleep(12)
+        sleep(18)
         shot("a-ask")
+        for owner in [board, app, XCUIApplication(bundleIdentifier: "com.apple.ClockAngel")] where owner.exists {
+            for b in owner.buttons.allElementsBoundByIndex.prefix(40) { print("PROBE button \(b.label)") }
+        }
         print("PROBE alerts: \(board.alerts.debugDescription.prefix(1500))")
-        let allow = board.alerts.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
+        let allow = board.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
         if allow.waitForExistence(timeout: 10) { allow.tap() } else { print("PROBE no question") }
         sleep(4)
         shot("b-app")

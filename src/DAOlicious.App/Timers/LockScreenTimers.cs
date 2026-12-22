@@ -1,13 +1,11 @@
-#if IOS || MACCATALYST
+#if IOS
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
-#if IOS
-using System.Runtime.CompilerServices;
 using Foundation;
 using Microsoft.Maui.LifecycleEvents;
 using UIKit;
-#endif
 
 namespace DAOlicious.App.Timers;
 
@@ -18,7 +16,6 @@ namespace DAOlicious.App.Timers;
 /// </summary>
 internal static partial class LockScreenTimers
 {
-#if IOS
     /// <summary>The framework is linked into the app itself.</summary>
     private const string Library = "__Internal";
 
@@ -41,10 +38,10 @@ internal static partial class LockScreenTimers
 
     /// <summary>Starts the countdown.</summary>
     /// <param name="alarm">The timer.</param>
-    /// <param name="tint">The colour of its icon, time and bar.</param>
     /// <returns>False when the system refuses, for example because too many alarms are set.</returns>
-    public static unsafe Task<bool> StartAsync(CookAlarm alarm, FrameColor tint)
+    public static unsafe Task<bool> StartAsync(CookAlarm alarm)
     {
+        var tint = IPlatformApplication.Current!.Services.GetRequiredService<FrameColors>().Accent;
         var seconds = (DateTimeOffset.FromUnixTimeMilliseconds(alarm.End) - DateTimeOffset.UtcNow).TotalSeconds;
         var (answer, context) = Expect();
         Start(Name(CookAlarms.Key(alarm)), alarm.Label, alarm.Url, tint.Light, tint.Dark, Math.Max(seconds, 1), context, &Answer);
@@ -118,19 +115,5 @@ internal static partial class LockScreenTimers
 
     [LibraryImport(Library, EntryPoint = "dao_timers_cancel", StringMarshalling = StringMarshalling.Utf8)]
     private static partial void CancelAlarm(string id);
-#else
-    // The Mac has no lock screen countdown for apps like this one; its notifications ring.
-    public static bool IsAvailable => false;
-
-    public static bool IsAllowed => false;
-
-    public static Task<bool> AskAsync() => Task.FromResult(false);
-
-    public static Task<bool> StartAsync(CookAlarm alarm, FrameColor tint) => Task.FromResult(false);
-
-    public static void Cancel(Guid key)
-    {
-    }
-#endif
 }
 #endif
