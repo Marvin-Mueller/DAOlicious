@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.App.Core;
 
 /// <summary>
-/// The recipe pictures on the device. A picture is loaded when a page first shows it and stays from
+/// The recipe pictures and profile photos on the device. A picture is loaded when a page first shows it and stays from
 /// then on, so it also shows without a connection. Pages ask <see cref="Shown"/> first: while a
 /// picture is not here and cannot come, they show what they show for a recipe without one.
 /// </summary>
@@ -111,7 +111,7 @@ public sealed class DevicePhotos
         }
     }
 
-    /// <summary>Deletes the pictures no recipe shows any more.</summary>
+    /// <summary>Deletes the pictures no recipe and no person shows any more.</summary>
     /// <param name="paths">The web paths of those still shown.</param>
     internal void KeepOnly(IEnumerable<string?> paths)
     {
@@ -146,9 +146,14 @@ public sealed class DevicePhotos
         }
     }
 
-    /// <summary>Its name on the device; both kinds lie in one folder. Null when the path is no recipe picture.</summary>
-    private static string? FileOf(string? path) =>
-        RecipePhotoPaths.Parse(path) is var (kind, name) ? (kind == RecipePhotoPaths.Own ? "own-" : "source-") + name : null;
+    /// <summary>Its name on the device; every kind lies in one folder. Null when the path is no picture.</summary>
+    private static string? FileOf(string? path) => RecipePhotoPaths.Parse(path) switch
+    {
+        (RecipePhotoPaths.Own, var name) => "own-" + name,
+        (RecipePhotoPaths.Person, var name) => "person-" + name,
+        (_, var name) => "source-" + name,
+        null => null,
+    };
 
     private MemoryStream? Read(string file, out bool current)
     {

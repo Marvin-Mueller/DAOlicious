@@ -136,7 +136,10 @@ internal sealed class DeviceSync(DeviceStore store, DevicePhotos photos, AppApiC
         if (answer.Recipes is { } recipes)
         {
             store.WriteRecipes(answer.Version, recipes);
-            photos.KeepOnly(recipes.Select(DeviceData.PhotoOf));
+            photos.KeepOnly([
+                .. recipes.Select(DeviceData.PhotoOf),
+                .. (store.Read<AppHouseholdResponse>(DeviceStore.Household)?.People ?? []).Select(p => RecipePhotoPaths.OfPerson(p.Photo)),
+            ]);
         }
         else
         {

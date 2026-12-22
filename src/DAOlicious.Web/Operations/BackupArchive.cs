@@ -45,6 +45,11 @@ public static class BackupArchive
                 {
                     AddIfExists(tar, path, prefix + name);
                 }
+
+                if (includeImages)
+                {
+                    AddPhotos(tar, Path.Combine(household.Directory, Profiles.PersonPhotoStore.FolderName), $"{prefix}{Profiles.PersonPhotoStore.FolderName}/");
+                }
             }
 
             if (File.Exists(paths.LlmCachePath))
@@ -56,13 +61,9 @@ public static class BackupArchive
 
             // Own photos only with ?images=1 like the images: the daily bundle is a GitHub
             // artifact (500 MB storage on the free plan). The Fly volume snapshots cover them.
-            var photos = Path.Combine(paths.DataDir, Recipes.RecipePhotoStore.FolderName);
-            if (includeImages && Directory.Exists(photos))
+            if (includeImages)
             {
-                foreach (var file in Directory.EnumerateFiles(photos).Order(StringComparer.Ordinal))
-                {
-                    tar.WriteEntry(file, $"{Recipes.RecipePhotoStore.FolderName}/{Path.GetFileName(file)}");
-                }
+                AddPhotos(tar, Path.Combine(paths.DataDir, Recipes.RecipePhotoStore.FolderName), $"{Recipes.RecipePhotoStore.FolderName}/");
             }
 
             if (includeImages && Directory.Exists(paths.ImagesPath))
@@ -79,6 +80,19 @@ public static class BackupArchive
         finally
         {
             work.Delete(recursive: true);
+        }
+    }
+
+    private static void AddPhotos(TarWriter tar, string folder, string prefix)
+    {
+        if (!Directory.Exists(folder))
+        {
+            return;
+        }
+
+        foreach (var file in Directory.EnumerateFiles(folder).Order(StringComparer.Ordinal))
+        {
+            tar.WriteEntry(file, prefix + Path.GetFileName(file));
         }
     }
 

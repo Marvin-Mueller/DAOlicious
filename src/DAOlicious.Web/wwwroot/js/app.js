@@ -11,7 +11,7 @@
 //    when its field is left; a field marked
 //    data-submit-via="<button id>" sends that button's form with that button when it changes;
 //  - a form marked data-upload is sent as soon as files are chosen (photo import);
-//    photos in an input[data-resize] are shrunk in the browser first;
+//    photos in an input[data-resize] are shrunk in the browser first (to that many pixels);
 //    data-busy-timeout gives slow uploads more time before "failed" shows;
 //  - share boxes ([data-share-from]) offer the system share sheet and copying where the
 //    browser has them; a sheet marked data-open opens after the page loads;
@@ -230,14 +230,14 @@
         }
     };
 
-    // Photos (input[data-resize]) are shrunk to at most 1600 px as JPEG before they are sent:
+    // Photos (input[data-resize]) are shrunk to at most 1600 px (or the number in the attribute) as JPEG before they are sent:
     // phone photos of 4-12 MB become a few hundred KB. Anything that cannot be decoded
     // (or a browser without canvas.toBlob) is sent as it is; the server checks it anyway.
     const maxSide = 1600;
-    const shrink = async file => {
+    const shrink = async (file, side) => {
         try {
             const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-            const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+            const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(bitmap.width * scale);
             canvas.height = Math.round(bitmap.height * scale);
@@ -278,7 +278,7 @@
         if (input.hasAttribute('data-resize') && window.DataTransfer) {
             input.closest('label')?.setAttribute('aria-busy', 'true'); // the form itself is marked on submit
             const files = new DataTransfer();
-            for (const file of input.files) files.items.add(await shrink(file));
+            for (const file of input.files) files.items.add(await shrink(file, Number(input.dataset.resize) || maxSide));
             input.files = files.files;
         }
         upload.requestSubmit();

@@ -7,7 +7,7 @@
         @foreach (var row in Rows)
         {
             <li class="fact-label__row">
-                <span class="fact-label__who"><Avatar Name="@row.Name" Small />@row.Name</span>
+                <span class="fact-label__who"><Avatar Name="@row.Name" Photo="@row.Photo" Small />@row.Name</span>
                 <strong class="fact-label__value fact-label__value--@(row.Uncertain ? "gap" : VerdictText.Tone(row.Verdict))">@Value(row)</strong>
             </li>
         }
@@ -16,7 +16,7 @@
 
 @code {
     /// <summary>One person's verdict and the marked ingredients behind it.</summary>
-    public sealed record Person(string Name, Verdict Verdict, bool Uncertain, IReadOnlyList<string> Ingredients);
+    public sealed record Person(string Name, Verdict Verdict, bool Uncertain, IReadOnlyList<string> Ingredients, string? Photo = null);
 
     /// <summary>The recipe's title.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";

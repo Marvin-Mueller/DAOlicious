@@ -16,9 +16,7 @@
 <header class="page-header person-head">
     @if (_person is not null)
     {
-        @* Your own person is marked by the accent ring, as in the overview; screen readers hear "Du". *@
-        <span class="person-head__avatar@(IsMe ? " person-head__avatar--me" : "")" role="@(IsMe ? "img" : null)"
-              aria-label="@(IsMe ? T["People.You.Mark"] : null)" aria-hidden="@(IsMe ? null : "true")">@Avatar.Of(_title)</span>
+        <PersonPhoto Person="_person" IsMe="IsMe" Problem="@PhotoProblem" />
     }
     <h1 class="page-title">@_title</h1>
 </header>
@@ -48,7 +46,8 @@ else
     {
         <PersonCommonCauses Person="_person" Causes="_causes" />
     }
-    <form method="post" data-enhance action="/profile/save" class="person-form" data-live-hold>
+    @* A new photo re-renders the page: the form keeps what was typed until its saved values change. *@
+    <form method="post" data-enhance action="/profile/save" class="person-form" data-live-hold data-permanent="@_formKey">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
@@ -116,6 +115,9 @@ else
             ? (string.IsNullOrWhiteSpace(NotedDisplay) ? word : NotedDisplay)
             : null;
 
+    /// <summary>What went wrong with the photo just chosen.</summary>
+    [SupplyParameterFromQuery(Name = PersonPhotoEndpoints.ProblemKey)] private string? PhotoProblem { get; set; }
+
     private IReadOnlyList<CommonCause> _causes = [];
 
     private bool Welcome => WelcomeParam == "1";
@@ -123,6 +125,7 @@ else
     private bool IsMe => _person is not null && _person.Id == DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
 
     private PersonProfile? _person;
+    private string _formKey = "";
     private int _count;
     private string _title = "";
     private IReadOnlyList<string> _suggestions = [];
@@ -143,8 +146,13 @@ else
         // Alone in the household: the only member of the default group, or the only person at all.
         _lastInHousehold = _person is not null
             && (Groups.Default is { } home ? home.MemberIds is [var only] && only == _person.Id : all.Count == 1);
+        _formKey = FormKey();
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
+
+    /// <summary>Stands for everything the form shows except the photo: the same key means nothing in it changed.</summary>
+    private string FormKey() => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
+        new { Person = _person is null ? null : _person with { Photo = null }, _inHousehold, _lastInHousehold, OpenSheet, T.Language.Code })))[..16];
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
     // Fine-tuning options belong to their intolerance and only show while it is switched on.

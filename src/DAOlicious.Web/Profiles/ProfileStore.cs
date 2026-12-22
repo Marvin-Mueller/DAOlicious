@@ -133,6 +133,33 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
         }
     }
 
+    /// <summary>Sets or (null) removes a person's photo; false when the person does not exist.</summary>
+    public bool SetPhoto(string? id, string? photo)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            var index = all.FindIndex(p => string.Equals(p.Id, id, StringComparison.Ordinal));
+            if (index < 0)
+            {
+                return false;
+            }
+
+            all[index] = all[index] with { Photo = photo };
+            _file.Save(all);
+            return true;
+        }
+    }
+
+    /// <summary>File names of every stored person's photo.</summary>
+    public IReadOnlyCollection<string> Photos()
+    {
+        lock (_gate)
+        {
+            return [.. (Stored() ?? []).Select(p => p.Photo).OfType<string>()];
+        }
+    }
+
     /// <summary>True when the profile exists and is not the last one (the last one cannot be deleted).</summary>
     public bool CanDelete(string? id)
     {

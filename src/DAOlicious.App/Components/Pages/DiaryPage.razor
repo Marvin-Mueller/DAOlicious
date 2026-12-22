@@ -21,7 +21,7 @@ else
 
 @code {
     private PageChrome _chrome = null!;
-    private IReadOnlyList<(string Id, string Name)> _people = [];
+    private IReadOnlyList<(string Id, string Name, string? Photo)> _people = [];
     private DiaryTimeline _timeline = null!;
     private bool _all;
     private SyncTrouble? _trouble;
@@ -39,7 +39,7 @@ else
         }
 
         _looks.Clear();
-        _people = [.. diary.People.Select(p => (p.Id, p.Name))];
+        _people = [.. diary.People.Select(p => (p.Id, p.Name, data.Household?.People.FirstOrDefault(h => h.Id == p.Id)?.Photo))];
         _timeline = DiaryTimeline.Of([.. diary.Entries.Where(e => e.PersonId == Person?.Id)], [], DateOnly.FromDateTime(Now), _all, data.ToLocal);
         _trouble = SyncTroubles.Of(Household.Problem);
         _unsent = data.IsWaiting(OutboxLane.Diary);
