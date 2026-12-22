@@ -41,8 +41,12 @@ public sealed partial class KnowledgeBase
     private HistamineProfile? KeptFish(string name) =>
         sighi.HistamineOfPreservedFish(name) is { } kept && traits.Match(name).Contains.HasFlag(FoodTraits.Fish) ? kept : null;
 
+    /// <param name="Name">The food as the canonical name spells it.</param>
+    /// <param name="Text">The name and what the line says of it ("nudeln (glutenfrei)").</param>
+    private sealed record LineFood(string Name, string Text);
+
     /// <summary>The foods of the parts of a line that say what they lie in; none for a line without "in".</summary>
-    private List<string> FoodsInMedium(string canonicalName)
+    private List<LineFood> FoodsInMedium(string canonicalName, string? rawText)
     {
         if (IsKnownWhole(canonicalName))
         {
@@ -50,21 +54,26 @@ public sealed partial class KnowledgeBase
         }
 
         var joined = JoinedFoods.Parts(canonicalName);
-        return [.. (joined.Count == 0 ? [canonicalName] : joined).SelectMany(FoodAndMedium)];
+        List<string> foods = [.. (joined.Count == 0 ? [canonicalName] : joined).SelectMany(FoodAndMedium)];
+        if (foods.Count == 0)
+        {
+            return [];
+        }
+
+        var said = FoodInMedium.SaidOfTheFood(canonicalName);
+        return [.. foods.Zip(FoodNotes.Of(canonicalName, rawText, foods), (f, note) => new LineFood(f, f + said + note))];
     }
 
     /// <summary>
     /// The traits of the whole line and of every food in it that lies in something. Entries that
     /// hold for a bare name only ("Köhler", "Gemüse") do not see such a food from the whole line,
     /// but the food counts as checked by them (<see cref="SingleGap"/>). Each food is read by its own
-    /// name, so "vegan" in front of the sauce does not clear the schnitzel; what the line says behind
-    /// its name ("(vegan)", "ohne Sellerie", "vom Rind") holds for all of them.
+    /// name, so "vegan" in front of the sauce does not clear the schnitzel, together with what the
+    /// line says of it (<see cref="FoodNotes"/>).
     /// </summary>
-    private TraitMatch WithFoodsInMedium(TraitMatch whole, string canonicalName, string? rawText)
+    private TraitMatch WithFoodsInMedium(TraitMatch whole, List<LineFood> foods)
     {
-        var foods = FoodsInMedium(canonicalName);
-        var said = foods.Count == 0 ? string.Empty : SaidBehind(canonicalName, rawText);
-        foreach (var food in foods.Select(f => traits.Match(f, f + said)))
+        foreach (var food in foods.Select(f => traits.Match(f.Name, f.Text)))
         {
             var contains = whole.Contains | food.Contains;
             var (all, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(
@@ -75,26 +84,19 @@ public sealed partial class KnowledgeBase
         return whole;
     }
 
-    /// <summary>What the line says behind the name of its foods, and so of every one of them.</summary>
-    private static string SaidBehind(string canonicalName, string? rawText)
-    {
-        var at = rawText?.IndexOf(canonicalName, StringComparison.OrdinalIgnoreCase) ?? -1;
-        return FoodInMedium.SaidOfTheFood(canonicalName) + (at < 0 ? string.Empty : ", " + rawText![(at + canonicalName.Length)..]);
-    }
-
     /// <summary>
     /// A swap of one food does not settle what another food of the line brings: without the salami
     /// the wine of "Salami in Rotwein" is still there. Null when nothing is left that it settles.
     /// </summary>
-    private Substitution? SettlingOnlyItsFood(Substitution swap, IReadOnlyList<string> foods, Func<string, bool> isItsFood)
+    private Substitution? SettlingOnlyItsFood(Substitution swap, List<LineFood> foods, Func<string, bool> isItsFood)
     {
         if (swap.Fixes is not { } fixes)
         {
             return swap;
         }
 
-        var others = foods.Where(f => !isItsFood(f) && !FoodInMedium.IsCutOfTheFood(f))
-            .Select(f => SingleProfile(f, f)?.ToLoad()).OfType<IngredientLoad>().ToList();
+        var others = foods.Where(f => !isItsFood(f.Name) && !FoodInMedium.IsCutOfTheFood(f.Name))
+            .Select(f => SingleProfile(f.Name, f.Text)?.ToLoad()).OfType<IngredientLoad>().ToList();
         var left = fixes with
         {
             Histamine = fixes.Histamine && others.All(o => o.Histamine == ToleranceClass.WellTolerated),

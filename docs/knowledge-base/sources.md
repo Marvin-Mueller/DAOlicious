@@ -204,8 +204,10 @@ carries no load of its own. "Thunfisch in Öl oder Wasser" is tuna in both cases
 foods, and so does "Thunfisch in Öl oder Lachs in Öl". Fish the list rates by how it is kept
 ("Hering in Essig", "Lachs aus der Dose") keeps that entry. Allergens come from the whole
 line and from each of its foods by its own name, so "Köhler in Öl" carries the fish, "Gemüse in
-Streifen" may contain celery, and "in veganer Sauce" does not clear the schnitzel; "(vegan)" or
-"ohne Sellerie" behind the name holds for every food of the line. A swap of one food never claims to
+Streifen" may contain celery, and "in veganer Sauce" does not clear the schnitzel. What the line says of a food counts for its
+allergens and its lactose (`FoodNotes`): "(vegan)" or "ohne Sellerie" behind the name holds for every
+food of the line, a note in brackets in front of "in" ("Nudeln (glutenfrei) in Salzwasser") only for
+the food it follows. "Zwiebeln in Öl eingelegt" are pickles, so their histamine stays open. A swap of one food never claims to
 settle what another food of the line brings ("Salami in Rotwein").
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry

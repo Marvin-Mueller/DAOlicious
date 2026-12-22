@@ -12,11 +12,10 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 public static partial class FoodInMedium
 {
-    /// <summary>Last words after "in" that name a pack, a shell, a cut or a grade.</summary>
+    /// <summary>Last words after "in" that name a shell, a cut, a grade or a pack <see cref="Pack"/> does not cover.</summary>
     private static readonly HashSet<string> PackOrCut = new(
     [
-        "glas", "gläsern", "dose", "dosen", "büchse", "büchsen", "beutel", "beuteln", "packung", "tube", "flasche",
-        "tetrapak", "tetrapack", "tetra-pak", "tetra-pack", "pak", "pack", "vakuum", "folie",
+        "pak", "pack", "vakuum", "folie",
         "schale", "schalen", "schote", "schoten", "hülse", "hülsen", "haut",
         "scheiben", "scheibchen", "stück", "stücke", "stücken", "stückchen", "stückli", "würfel", "würfeln", "würfelchen", "würfeli",
         "streifen", "ringe", "ringen", "schnitze", "schnitzen", "tranchen", "stifte", "stiften", "stängeli", "stangen",
@@ -26,6 +25,16 @@ public static partial class FoodInMedium
         "blätter", "blättern", "mocken", "möckli", "brocken", "klötzchen", "segmente", "segmenten", "grösse", "größe",
         "bund", "topf", "töpfchen", "teile", "teilen", "zimmertemperatur", "raumtemperatur", "freilandhaltung", "bodenhaltung",
     ], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A pack, also as a compound ("Kochbeutel", "Schraubglas"). A cup only alone or with its
+    /// material: an "Eisbecher" is a food.
+    /// </summary>
+    private const string Pack =
+        @"\S*(?:glas|gläsern|dosen?|büchsen?|beuteln?|packung(?:en)?|tube|flaschen?|tetra[\s-]?pac?k|kanister|karton)|(?:(?:plastik|kunststoff|papp)-?)?bechern?";
+
+    [GeneratedRegex($"^(?:{Pack})$", RegexOptions.CultureInvariant)]
+    private static partial Regex PackWord();
 
     /// <summary>What was done with the food: after the medium ("in Rum eingelegt") it hides the medium's own name.</summary>
     private const string Prepared =
@@ -82,8 +91,7 @@ public static partial class FoodInMedium
     private static partial Regex OnlyDescribes();
 
     /// <summary>"Rotwein aus der Flasche": the pack belongs to the medium, not to the food in front.</summary>
-    [GeneratedRegex(@"\s+(?:aus|von|vom)\s+(?:(?:der|dem|einer|einem)\s+)?(?:\S+e[nr]\s+)?\S*"
-        + @"(?:glas|gläsern|dosen?|büchsen?|beuteln?|packung|tube|flaschen?|tetra[\s-]?pa[c]?k|kanister|karton|kühlregal)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"\s+(?:aus|von|vom)\s+(?:(?:der|dem|einer|einem)\s+)?(?:\S+e[nr]\s+)?(?:{Pack}|kühlregal)$", RegexOptions.CultureInvariant)]
     private static partial Regex OutOfPack();
 
     /// <summary>"Würfel von 2 cm", "Stücke à 50 g".</summary>
@@ -130,6 +138,15 @@ public static partial class FoodInMedium
             && BehindLastMit(prepared.Groups["front"].Value).Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(w => !OnlyDescribes().IsMatch(w));
 
     private static string BehindLastMit(string front) => $" {front}".Split(" mit ")[^1];
+
+    /// <summary>
+    /// True when the line says behind the medium that the food was pickled or marinated ("Zwiebeln in
+    /// Öl eingelegt"). <see cref="Parts"/> drops that word; in a name it stays and is read there.
+    /// </summary>
+    public static bool IsPickled(string canonicalName) =>
+        Parts(canonicalName) is { Count: > 0 } parts
+            && canonicalName.Split(' ').Any(w => w is "eingelegt" or "mariniert"
+                && !parts.Any(p => p.Split(' ').Contains(w)));
 
     /// <summary>
     /// What stands behind the medium and holds for the food in front too: what is left out ("ohne
@@ -234,7 +251,7 @@ public static partial class FoodInMedium
             name = OilGrade().Replace(name, string.Empty);
             var cut = SizeBehindCut().Replace(name, string.Empty);
             var words = cut.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length > 0 && PackOrCut.Contains(CutSize().Replace(words[^1], string.Empty)))
+            if (words.Length > 0 && (PackOrCut.Contains(CutSize().Replace(words[^1], string.Empty)) || PackWord().IsMatch(words[^1])))
             {
                 // "Rotwein bester Qualität": the wine stays, what describes the grade goes.
                 name = string.Join(' ', words[..^1].Reverse()

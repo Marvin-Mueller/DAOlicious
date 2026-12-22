@@ -95,16 +95,20 @@ public sealed partial class KnowledgeBase(
         // Word matches see every food in the whole line, entries for a bare name only see a food that
         // lies in something on its own. Histamine and lactose take the worst load of the foods.
         // "Filet in Streifen (Lachs)" says behind the name which food it is, so there the whole line counts too.
-        var loads = parts.Select(p => LookupOne(p, p)).ToList();
+        // What the line says of a food ("(laktosefrei)") holds for its load as well; next to "und" it is open which food is meant.
+        var foods = FoodsInMedium(canonicalName, rawText);
+        var loads = JoinedFoods.Parts(canonicalName).Count == 0
+            ? foods.ConvertAll(f => LookupOne(f.Name, f.Text))
+            : [.. parts.Select(p => LookupOne(p, p))];
         var histamines = loads.Select(l => l.Histamine)
-            .Append(FoodsInMedium(canonicalName).Count > 0 ? whole.Histamine : null)
+            .Append(foods.Count > 0 ? whole.Histamine : null)
             .OfType<HistamineProfile>().ToList();
         var histamine = histamines.Count == 0 ? null : new HistamineProfile(
             histamines.Min(h => h.Class),
             histamines.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
             histamines.Any(h => h.FreshnessDependent));
         var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
-        return (WithFoodsInMedium(whole.Match, canonicalName, rawText), histamine, lactoses.Count == 0 ? null : lactoses.Max());
+        return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
@@ -226,8 +230,8 @@ public sealed partial class KnowledgeBase(
 
     private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
     {
-        var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), canonicalName, rawText);
-        var foods = FoodsInMedium(canonicalName);
+        var foods = FoodsInMedium(canonicalName, rawText);
+        var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
@@ -251,7 +255,7 @@ public sealed partial class KnowledgeBase(
 
         var food = FoodToSwap(canonicalName);
         var curated = Curated(food, context);
-        if (food == canonicalName && foods.Count > 1)
+        if (foods.Count > 1)
         {
             curated = [.. curated
                 .Select(s => SettlingOnlyItsFood(s, foods, f => Curated(f, context).Any(c => c.ToDisplay == s.ToDisplay)))
