@@ -896,6 +896,7 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 4 Butternussecken                      => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
 4 Butternuss-Ecken                     => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
 10 Butternuss-Kekse                    => Gluten, Milk, Nickel, Fructans, TreeNuts, Wheat ; Egg, Soy, AllNutKinds, BirchPollenFoods
+4 Butternuss-Cookies                   => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
 200 g Kräuterbutterpilze               => Mannitol, Milk ; -
 4 Kräuterbutterkrebse                  => Crustaceans, Milk ; -
 2 Butterkohlrabi                       => Milk ; -
@@ -1023,4 +1024,15 @@ Kräuter wild                           => - ; -
 1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
 10 Holunderblütendolden                => - ; -
 200 g Nachos                           => - ; -
-4 Butternuss-Cookies                   => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
+
+# --- everyday spellings of listed foods (everyday-names-histamine) ---
+100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet
+150 g Goudakäse                        => Milk ; AnimalRennet
+50 g Parmesankäse                      => AnimalRennet, Milk ; -
+100 g Pancetta, in Würfeln             => MammalMeat, Meat, Pork ; -
+80 g Bresaola                          => MammalMeat, Meat ; -
+400 g Eierspätzli                      => Gluten, Egg, Fructans, Wheat ; -
+2 Brötchen vom Vortag                  => Gluten, Fructans, Wheat ; Soy, Milk, Sesame, Lupin
+3 EL Weckmehl                          => Gluten, Fructans, Wheat ; -
+1 Handvoll Rucolablätter               => - ; -
+100 g Schinkenwürfel                   => MammalMeat, Meat, Pork ; -
