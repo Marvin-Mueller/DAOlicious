@@ -1,3 +1,4 @@
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -24,13 +25,13 @@ public sealed record SubstitutePick(string RecipeId, string Original, string Sub
 /// is deleted and come back with it; a substitute the knowledge base renames simply no longer
 /// matches. <paramref name="gate"/> is the household's lock (ADR 0027).
 /// </summary>
-public sealed class SubstitutePickStore(string filePath, Lock? gate = null)
+public sealed class SubstitutePickStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles (also in the backup).</summary>
     public const string FileName = "substitute-picks.json";
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<SubstitutePick> _file = new(filePath);
+    private readonly JsonListFile<SubstitutePick> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

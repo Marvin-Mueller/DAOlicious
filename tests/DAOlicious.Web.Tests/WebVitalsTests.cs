@@ -44,6 +44,38 @@ public sealed class WebVitalsTests
         Assert.Equal(80, home.Inp!.Max);
     }
 
+    [Theory]
+    [InlineData(WebVitals.MinViews, 2501.0, true)]
+    [InlineData(WebVitals.MinViews, 2500.0, false)]
+    [InlineData(WebVitals.MinViews - 1, 9000.0, false)]
+    public void AnAreaIsSlowOverTheLimitWithEnoughViews(int views, double lcp, bool slow)
+    {
+        var vitals = new WebVitals();
+        Repeat(vitals, views, "/week", lcp, null);
+
+        Assert.Equal(slow ? [new SlowVital("/week", "lcp", lcp, 2500, views)] : [], vitals.Slow());
+    }
+
+    [Fact]
+    public void TwoSlowViewsAmongTenDoNotMakeAnAreaSlow()
+    {
+        var vitals = new WebVitals();
+        Repeat(vitals, 8, "/", 900, 60);
+        Repeat(vitals, 2, "/", 12_000, 900);
+
+        Assert.Empty(vitals.Slow());
+    }
+
+    [Fact]
+    public void SlowListsBothMeasures_FurthestOverItsLimitFirst()
+    {
+        var vitals = new WebVitals();
+        Repeat(vitals, 10, "/", 3000, 100);
+        Repeat(vitals, 10, "/shopping", 2600, 600);
+
+        Assert.Equal(["/shopping inp", "/ lcp", "/shopping lcp"], vitals.Slow().Select(s => $"{s.Area} {s.Measure}"));
+    }
+
     [Fact]
     public void KeepsOnlyTheLastReadingsPerArea()
     {
@@ -71,5 +103,13 @@ public sealed class WebVitalsTests
         }
 
         Assert.InRange(vitals.Areas().Count, 1, 40);
+    }
+
+    private static void Repeat(WebVitals vitals, int views, string area, double? lcp, double? inp)
+    {
+        for (var i = 0; i < views; i++)
+        {
+            vitals.Record(area, lcp, inp, null);
+        }
     }
 }

@@ -39,6 +39,7 @@
         if (!el || el.classList.contains('allergy-card--full')) return;
         opener = button;
         el.classList.add('allergy-card--full');
+        el.setAttribute('data-live-busy', ''); // a live refresh would close it in the waiter's hand
         el.setAttribute('role', 'dialog');
         el.setAttribute('aria-modal', 'true');
         setInert(el);
@@ -52,6 +53,7 @@
         const el = card();
         if (!el || !el.classList.contains('allergy-card--full')) return;
         el.classList.remove('allergy-card--full');
+        el.removeAttribute('data-live-busy');
         el.removeAttribute('role');
         el.removeAttribute('aria-modal');
         clearInert();

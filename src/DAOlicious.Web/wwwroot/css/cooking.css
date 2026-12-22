@@ -27,30 +27,27 @@ body:has(.cook) .tabbar { display: none; }
     min-height: var(--topbar-h);
 }
 .cook__bar .icon-btn { flex-shrink: 0; }
-.cook__title {
+/* One segment per screen (prepare + steps), filled in ink up to the current one: the line is
+   cut into segments by a mask, so js/cooking.js only sets the filled width. */
+.cook__progress {
+    --cook-gap: 0.25rem;
+    --cook-screens: 1; /* the page sets the real count on the element */
     flex: 1;
     min-width: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: var(--weight-strong);
-    line-height: var(--leading-tight);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.cook__progress {
     height: 0.25rem;
-    border-radius: var(--radius-pill);
     background: var(--color-line);
     overflow: hidden;
+    /* stylelint-disable-next-line color-no-hex -- alpha mask, not a colour */
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc((100% + var(--cook-gap)) / var(--cook-screens) - var(--cook-gap)), transparent 0 calc((100% + var(--cook-gap)) / var(--cook-screens)));
+    /* stylelint-disable-next-line color-no-hex -- alpha mask, not a colour */
+    mask: repeating-linear-gradient(90deg, #000 0 calc((100% + var(--cook-gap)) / var(--cook-screens) - var(--cook-gap)), transparent 0 calc((100% + var(--cook-gap)) / var(--cook-screens)));
 }
 .cook__progress span {
     display: block;
     width: 0;
     height: 100%;
-    background: var(--color-accent);
-    transition: width var(--dur) var(--ease);
+    background: var(--color-text);
+    transition: width var(--dur-slow) var(--ease-out);
 }
 
 /* Steps: a list without JS, one screen each with JS. */
@@ -64,9 +61,12 @@ body:has(.cook) .tabbar { display: none; }
 }
 .cook-step__verdict { margin-bottom: var(--space-4); }
 .cook-step__part::before { content: ' · '; white-space: pre; }
+/* The step in the serif at title size, like a cookbook page. */
 .cook-step__text {
-    font-size: var(--text-xl);
-    line-height: 1.5;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
     overflow-wrap: break-word;
 }
 /* A remark that was at the end of the step ("Anmerkung: …"): quiet, below the action. */
@@ -199,17 +199,23 @@ body:has(.cook) .tabbar { display: none; }
        back/next bar sit at the end of the step (over the last lines) until the slide ends. */
     .cook[data-dir="next"] .cook-step.is-entering > :not(.cook-step__nav) { animation: cook-step-next var(--dur-slow) var(--ease-out); }
     .cook[data-dir="prev"] .cook-step.is-entering > :not(.cook-step__nav) { animation: cook-step-prev var(--dur-slow) var(--ease-out); }
+    /* Back and next on a floating glass pill, like the recipe page's dock. */
     .cook-step__nav {
         position: fixed;
-        inset: auto 0 0 0;
+        inset: auto var(--dock-lift) calc(env(safe-area-inset-bottom) + var(--dock-lift));
         z-index: var(--z-local);
-        margin: 0;
-        padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
-        background: var(--glass-bg);
+        max-width: var(--content-max);
+        margin: 0 auto;
+        padding: var(--space-1);
+        border: 1px solid var(--glass-line);
+        border-radius: var(--radius-pill);
+        background: var(--glass-sheen), var(--glass-bg);
         -webkit-backdrop-filter: var(--glass-filter);
         backdrop-filter: var(--glass-filter);
-        border-top: 1px solid var(--glass-line);
+        box-shadow: var(--glass-rim), var(--shadow-float);
     }
+    .cook-step__nav .btn { flex: 1.4 1 0; border-radius: var(--radius-pill); }
+    .cook-step__nav .btn--secondary { flex: 1 1 0; }
     .main:has(.cook) { padding-bottom: calc(var(--space-16) + var(--space-10) + env(safe-area-inset-bottom)); }
     /* Room for running timers below the step. */
     .main:has(.cook__timers:not([hidden])) { padding-bottom: calc(var(--space-16) * 3 + env(safe-area-inset-bottom)); }
@@ -231,7 +237,7 @@ body:has(.cook) .tabbar { display: none; }
     .cook-step > :not(.cook-step__uses) { grid-column: 1; }
     .cook-step__uses { grid-column: 2; grid-row: 1 / span 3; }
     .cook-step__uses .cook-step__sub { margin-top: 0; }
-    .cook-step__text { font-size: var(--text-2xl); }
+    .cook-step__text { font-size: var(--text-3xl); }
     .cook-step__nav { justify-content: center; }
     .cook-step__nav .btn { flex: 0 1 16rem; }
 }

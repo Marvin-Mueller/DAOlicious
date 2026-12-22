@@ -42,7 +42,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, "Today for" resolution (`PartySelection`), verdict per party over stored flags (`RecipeEvaluation`), portions, shopping-list and week-plan logic, the `/api/app/v1` contract; no I/O, types keep their namespace (`DAOlicious.Data`, contract `DAOlicious.Web.Api`) | Domain |
 | `DAOlicious.App.Core` | the native app's logic without UI (ADR 0072 point 4): typed client for `/api/app/v1` (`AppApiClient`: timeouts, version check, failures as `AppApiFailure`), "Today for" party and verdicts on the device (`DeviceHousehold`); cache and outbox follow (18c-2b2) | Domain, Runtime |
 | `DAOlicious.Data` | SQLite read path, stores, search (ADR 0012) | Domain, Runtime |
-| `DAOlicious.UI` | Razor components shared by the web app and the native app (ADR 0084), the UI text catalogue (`Texts`, `Locales/*.json` embedded from `DAOlicious.Web`); data through parameters or interfaces declared here; types keep their namespaces (`DAOlicious.Web.*`) | Domain, Runtime |
+| `DAOlicious.UI` | Razor components shared by the web app and the native app (ADR 0084), the UI text catalogue (`Texts`, `Locales/*.json` embedded from `DAOlicious.Web`), the native app's route table and frame colours (`Navigation/`, ADR 0088); data through parameters or interfaces declared here; types keep their namespaces (`DAOlicious.Web.*`) | Domain, Runtime |
 | `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Runtime, Data, UI |
 | `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process |
 | `extension/` (TS) | traffic light on chefkoch.de | verdict API |
@@ -103,6 +103,9 @@ one), each written by one store class in the web app with an atomic write-then-m
 Rules that hold for all of them:
 
 - Paths and the shared lock come from `Household/HouseholdFolder` ([ADR 0027](adr/0027-household-data-folder.md)).
+- The folder also carries the household's change signal (`HouseholdStamp`): every store save
+  that changes something bumps it, and open pages follow it over `/live`
+  ([ADR 0089](adr/0089-instant-by-default.md)).
 - The stores of a household are built once in `Household/HouseholdStores` and resolve per
   request through `HouseholdRegistry` (the signed-in account's household, household one
   without a request), never as root singletons ([ADR 0036](adr/0036-households-as-tenants.md)).

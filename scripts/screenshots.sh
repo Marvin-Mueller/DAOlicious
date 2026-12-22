@@ -41,7 +41,7 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \
   dotnet run --project src/DAOlicious.Web --no-launch-profile --urls "http://localhost:$port" \
   > "$data/web.log" 2>&1 &
 app=$!
-trap 'kill $app 2>/dev/null || true; rm -rf "$data"' EXIT
+trap 'kill $app 2>/dev/null || true; wait $app 2>/dev/null || true; rm -rf "$data"' EXIT
 
 for _ in $(seq 120); do curl -sf "localhost:$port/healthz" >/dev/null && break; sleep 1; done
 curl -sf "localhost:$port/healthz" >/dev/null || { tail -50 "$data/web.log"; echo "App does not start"; exit 1; }

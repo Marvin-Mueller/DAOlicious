@@ -93,7 +93,7 @@
         {
             @* Shown once: only the hash is stored, so a later "new link" makes a new token. *@
             <label for="@($"{SheetId}-link")" class="field__label">@T["Guests.Link"]</label>
-            <input id="@($"{SheetId}-link")" class="input access-secret" readonly value="@link" data-testid="guest-link" />
+            <input id="@($"{SheetId}-link")" class="input access-secret" data-live-hold readonly value="@link" data-testid="guest-link" />
             <p class="hint">@T["Guests.Link.Hint"]</p>
             <div class="sheet__actions" data-share-from="@($"{SheetId}-link")" data-share-title="@T["Guests.Link.ShareTitle"]">
                 <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
