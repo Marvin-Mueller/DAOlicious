@@ -72,7 +72,7 @@ playbook it needs:
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:core` | built from the core track (developer.md 4a counts it for the 70/30 split) |
-| `auto:urgent` | fixes a security hole, or food shown as tolerable that is not (missed allergen or intolerance, false green or yellow); reviewed and reworked before everything else. Nothing else gets it |
+| `auto:urgent` | fixes a security hole, or food shown as tolerable that is not (missed allergen or intolerance, false green or yellow); reviewed and reworked before everything else. Nothing else gets it, Dependabot updates neither (reviewer-deps.md) |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), the maintainer decides |
 
 
