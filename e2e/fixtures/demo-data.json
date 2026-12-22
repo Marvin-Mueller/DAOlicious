@@ -1120,7 +1120,7 @@
      "canonical_name": "laktosefreie sahne",
      "amount": 150,
      "unit": "ml",
-     "role": "defining",
+     "role": "supporting",
      "context": "searing",
      "heat": "unknown",
      "department": "dairy",
@@ -1247,7 +1247,7 @@
     },
     {
      "display_name": "Laktosefreie Sahne",
-     "role": "defining",
+     "role": "supporting",
      "histamine_class": "WellTolerated",
      "mechanisms": [],
      "freshness_dependent": false,

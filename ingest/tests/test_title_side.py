@@ -41,6 +41,13 @@ def test_dish_part(title: str, expected: str) -> None:
         ("Schweinsbraten mit Dunkelbier", "bier", ["schweinshals"]),
         ("Rote Linsensuppe mit Tomaten", "tomate", ["rote linse"]),
         ("Sommerküche: Lachs mit Zitrone", "zitrone", ["lachs"]),
+        # What is missing hides neither the dish next to it nor a dish known by its name.
+        ("Laktosefreier Käsekuchen mit Erdbeeren", "erdbeere", ["laktosefreier käse", "ei"]),
+        ("Glutenfreie Brownies mit Himbeeren", "himbeere", ["glutenfreies mehl"]),
+        ("Kürbissuppe ohne Rahm mit Ingwer", "ingwer", ["kürbis"]),
+        ("Pollos con limón", "limón", ["pollo"]),
+        # Only the sauce keeps its food, not what is served next to it.
+        ("Poulet mit Zitrone und Tomatensauce", "zitrone", ["pouletbrust", "tomate"]),
     ],
 )
 def test_companion(title: str, name: str, others: list[str]) -> None:
@@ -101,6 +108,38 @@ def test_companion(title: str, name: str, others: list[str]) -> None:
         ("Poulet in Erdnusssauce", "erdnussbutter", ["pouletbrust"]),
         ("Poulet mit Erdnuss-Sauce", "erdnussbutter", ["pouletbrust"]),
         ("Chicken in peanut sauce", "peanut butter", ["chicken"]),
+        ("Chicken in creamy peanut butter sauce", "peanut butter", ["chicken"]),
+        ("Poulet in Tomaten-Rahm-Sauce", "tomate", ["pouletbrust"]),
+        ("Poulet in Tomaten- und Rahmsauce", "tomate", ["pouletbrust"]),
+        ("Poulet mit Zitrone und Tomatensauce", "tomate", ["pouletbrust", "zitrone"]),
+        ("Pollo con salsa de tomate", "tomate", ["pollo"]),
+        ("Poulet in Sauce aus Tomaten und Rahm", "rahm", ["pouletbrust", "tomate"]),
+        # A food the title says is missing is not the dish, whatever replaces it.
+        ("Käsefreie Lasagne mit Spinat", "spinat", ["lasagneblatt"]),
+        ("Käsefreie Lasagne mit Spinat", "spinat", ["veganer käse"]),
+        ("Käse-freie Pizza mit Tomaten", "tomate", ["veganer käse"]),
+        ("Käse- und fleischfreie Lasagne mit Spinat", "spinat", ["veganer käse"]),
+        ("Lasagne ohne Käse und Fleisch mit Spinat", "spinat", ["veganer käse", "fleischersatz"]),
+        ("Fleischlose Lasagne mit Linsen", "linse", ["zwiebel"]),
+        ("Fleischlose Lasagne mit Linsen", "linse", ["fleischersatz"]),
+        ("Fleischlose Bolognese mit Linsen", "linse", ["fleischtomate"]),
+        ("Cheese-free lasagne with spinach", "spinach", ["vegan cheese"]),
+        ("Dairy and cheese free pizza with tomatoes", "tomato", ["vegan cheese"]),
+        ("Lasagna sin pollo con tomate", "tomate", ["pollo vegano"]),
+        # A food in front of a starch is part of the frame.
+        ("Kartoffelgnocchi mit Pilzen", "pilz", ["kartoffel", "mehl"]),
+        ("Kürbis-Gnocchi mit Spinat", "spinat", ["kürbis", "mehl"]),
+        ("Kürbisspätzle mit Käse", "käse", ["kürbis", "mehl"]),
+        ("Lachs-Fettuccine mit Spinat", "spinat", ["lachs", "fettuccine"]),
+        ("Potato pancakes with mushrooms", "mushroom", ["potato"]),
+        # In a stuffed dish the food is the filling.
+        ("Gefüllte Champignons mit Frischkäse", "frischkäse", ["champignon"]),
+        ("Champignons mit Frischkäse gefüllt", "frischkäse", ["champignon"]),
+        ("Stuffed peppers with feta", "feta", ["pepper"]),
+        ("Tomates rellenos con pollo", "pollo", ["tomate"]),
+        # A theme word in front of the dish is not the dish.
+        ("Spargel: Risotto mit Käse", "käse", ["spargel", "risottoreis"]),
+        ("Spargel \u2013 Risotto mit Käse", "käse", ["spargel", "risottoreis"]),
     ],
 )
 def test_no_companion(title: str, name: str, others: list[str]) -> None:

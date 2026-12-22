@@ -94,7 +94,10 @@ never hides a flag error.
   supporting to 0.761 and 0.801, and the default verdict equals the one with the hand-set roles in
   174 of 208 recipes (165 before, none got worse). In-sample again. Everything not known keeps the
   title's word, so "Reis-Pilaw mit Mandeln", "Pancakes mit Ahornsirup" and "Entenbrust mit
-  Orangensauce" stay too strict on purpose.
+  Orangensauce" stay too strict on purpose. So do the filling of a stuffed dish, a food in front of
+  a starch ("Kartoffelgnocchi") and one the title says is missing ("Käsefreie Lasagne"). One line
+  got stricter: without a defining line the heaviest one takes over, as the strawberries do in
+  the meringues with cream.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
