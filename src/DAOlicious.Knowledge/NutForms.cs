@@ -34,13 +34,23 @@ internal static partial class NutForms
 
     private const string WordEnd = @"(?!\p{L}|-)";
 
+    private const string DescribesGround =
+        "natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt|geschält|ungeschält|gesalzen|ungesalzen|weiss|weiß|roh|gehackt|hell|dunkel";
+
+    /// <summary>The grade of a wheat flour ("405", ", Type 405", "(T 55)"), but not an amount ("100 g").</summary>
+    private const string WheatGrade =
+        @"[\x20,(]+(?:(?:type?|t)\.?\x20*\d{2,4}|\d{3,4})\b(?!\x20*(?:g|gr|gramm|ml)\b)";
+
     /// <summary>
     /// After a ground nut only words that add no food. In "Mandelgriess Pudding" the last word is the
-    /// food and the wheat of "griess" has to stay, so any other word keeps the name as it is. So does
-    /// the grade of a wheat flour ("Nussmehl 405").
+    /// food and the wheat of "griess" has to stay, so any other word keeps the name as it is, also behind
+    /// a describing one ("Mandelgriess fein Pudding"). So does the grade of a wheat flour ("Nussmehl 405").
     /// </summary>
     private const string NoOtherFood =
-        @"(?!\x20+(?!(?:und|oder|mit|ohne|für|zum|zur|aus|nach|natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt|geschält|ungeschält|gesalzen|ungesalzen|weiss|weiß|roh|gehackt|hell|dunkel)\b)\p{L}|\x20+\d{3,4}\b(?!\x20*(?:g|gr|gramm|ml)\b))";
+        $@"(?!(?:\x20+(?:{DescribesGround})\b)*(?:\x20+(?!(?:{DescribesGround}|und|oder|mit|ohne|für|zum|zur|aus|nach)\b)\p{{L}}|{WheatGrade}))";
+
+    /// <summary>"Mandel Griess für Pudding" written apart can be almonds and semolina.</summary>
+    private const string NoSemolinaForADish = @"(?!(?<=\x20)grie(?:ß|ss)\x20+(?:für|zum|zur)\b)";
 
     /// <summary>
     /// Right before "mehl": no space after a word that only ends in "nuss". Nobody sells nutmeg or
@@ -51,7 +61,7 @@ internal static partial class NutForms
         @"(?<!(?<=[\p{L}-])(?<!(?:hasel|wal|baum|erd|para|pekan|pecan|cashew|macadamia|kokos|tiger)-?)nu(?:ss|ß)n?\x20)(?<!pistazien\x20)";
 
     [GeneratedRegex(
-        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?(?:{Gap}(?:kern{Gap})?{RealNut}(?<ground>mehl|grie(?:ß|ss)|schrot){WordEnd}{NoOtherFood}|{PieceGap}(?:kern{PieceGap})?(?:(?<half>{Half})|{Cut})(?:{WordEnd}|(?=-(?:mix|mischung)(?!\p{{L}}))))",
+        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?(?:{Gap}(?:kern{Gap})?{RealNut}{NoSemolinaForADish}(?<ground>mehl|grie(?:ß|ss)|schrot){WordEnd}{NoOtherFood}|{PieceGap}(?:kern{PieceGap})?(?:(?<half>{Half})|{Cut})(?:{WordEnd}|(?=-(?:mix|mischung)(?!\p{{L}}))))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Shape();
 
@@ -63,7 +73,12 @@ internal static partial class NutForms
     [GeneratedRegex(@"(?:wal|baum)nu(?:ss|ß)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HasHalfEntry();
 
-    private const string Joining = @"-\x20*(?:und|u\.|oder|bzw\.?|sowie|[,/&+])\x20*";
+    /// <summary>
+    /// Behind a hyphen that is followed by a space any word joins ("Hart- und/oder", "Ruch- resp.",
+    /// "Ruch- plus"): the hyphen already says that the word before it lacks its end.
+    /// </summary>
+    private const string Joining =
+        @"-(?:\x20*(?:und|u\.|oder|bzw\.?|sowie|[,/&+])\x20*|\x20+\p{L}+\.?(?:\x20*/\x20*\p{L}+\.?)?\x20+)";
 
     /// <summary>"Ruch- und", also at the start of a longer list ("Ruch-, Hasel- und").</summary>
     private const string SharesTheFlour =
@@ -100,9 +115,12 @@ internal static partial class NutForms
 
     private const string Excluded = @"(?:(?!\bmit\b)[^,()])*";
 
-    /// <summary>Only words that describe the nuts ("ohne gehackte Mandeln", "ohne die Nüsse").</summary>
+    /// <summary>
+    /// Only words that describe the nuts ("ohne gehackte Mandeln", "ohne die Nüsse"). Each word is atomic:
+    /// "gesalzenen" can be split in two ways, so a long row of such words would take exponential time.
+    /// </summary>
     private const string BetweenOhneAndNut =
-        @"(?:(?:(?:(?:un|fein|grob|zu|hinzu|bei)?ge\p{L}+(?:t|en)|enthalten|ander|\p{L}+iert|\p{L}+(?:ig|lich|isch)|ganz|roh|gross|groß|klein|süss|süß|bitter)e?[nrs]?|die|alle|viele|weitere|extra)\s)*";
+        @"(?>(?:(?:(?:un|fein|grob|zu|hinzu|bei)?ge\p{L}+(?:t|en)|enthalten|ander|\p{L}+iert|\p{L}+(?:ig|lich|isch)|ganz|halb|fein|grob|hell|trocken|dies|jed|irgendwelch|solch|ein|roh|gross|groß|klein|süss|süß|bitter)e?[nrs]?|die|alle|viele|weitere|extra)\s)*";
 
     /// <summary>
     /// "Nüsse ohne Mandelkerne" leaves the nuts out. They have to follow "ohne" directly:
@@ -128,8 +146,39 @@ internal static partial class NutForms
     /// </summary>
     public static (string Food, string Nut)? NutThatStays(string name) =>
         !LeavesOutNuts().IsMatch(name) && NutBehindExcluded().Match(RatedName(name) ?? name) is { Success: true } stays
+        && !(IsBareNut(stays.Groups["nut"].Value) && PlainMeat().IsMatch(stays.Groups["food"].Value))
             ? (stays.Groups["food"].Value, name[stays.Groups["nut"].Index..])
             : null;
+
+    /// <summary>Behind meat "Nuss" is a cut ("Kalbfleisch ohne Knochen Nuss"); a sausage can have nuts in it.</summary>
+    [GeneratedRegex(
+        @"(?:fleisch|\b(?:kalb|rind|schwein|lamm|hirsch|reh)(?!\p{L}*(?:wurst|würst|pastete|terrine|salami))\p{L}*)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PlainMeat();
+
+    [GeneratedRegex(@"\x20+(?:für|zum|zur)\x20", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Purpose();
+
+    [GeneratedRegex(
+        @"(?:nuss|nuß|nüsse|nuesse|mandeln?|cashews?|pistazien?|pekan|pecan|macadamias?)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex EndsInNut();
+
+    /// <summary>
+    /// The nut in front of what it is bought for ("walnussstücke für guetzli" → "walnussstücke"), or null. The
+    /// last word is a dish and must not be rated instead.
+    /// </summary>
+    public static string? NutBeforePurpose(string name)
+    {
+        var purpose = Purpose().Match(name);
+        if (!purpose.Success)
+        {
+            return null;
+        }
+
+        var bought = name[..purpose.Index];
+        return RatedName(bought) is not null || EndsInNut().IsMatch(bought) ? bought : null;
+    }
 
     /// <summary>
     /// The nut without its shape ("gehackte haselnusskerne" → "gehackte haselnuss"), since the

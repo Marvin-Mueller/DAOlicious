@@ -247,6 +247,18 @@ public class NutFormTests
     [InlineData("hart- und mandelgriess")]
     [InlineData("vollkorn- und geröstetes cashewmehl")]
     [InlineData("ruch-, hasel- und pistazienmehl")]
+    [InlineData("hart- und/oder mandelgriess")]
+    [InlineData("vollkorn- und / oder pistazienmehl")]
+    [InlineData("ruch- resp. nussmehl")]
+    [InlineData("ruch- plus nussmehl")]
+    [InlineData("ruch-oder nussmehl")]
+    [InlineData("nussmehl (type 405)")]
+    [InlineData("nussmehl, type 405")]
+    [InlineData("nussmehl (t55)")]
+    [InlineData("pistazienmehl (550)")]
+    [InlineData("mandelgriess fein pudding")]
+    [InlineData("mandelgriess fein gemahlen pudding")]
+    [InlineData("mandel griess für pudding")]
     public void WheatAfterWhatOnlyEndsInNuss_Stays(string name) =>
         Assert.True(TraitMatcher.LoadEmbedded().Match(name).Contains.HasFlag(Wheat), name);
 
@@ -263,6 +275,11 @@ public class NutFormTests
     [InlineData("para-nussmehl")]
     [InlineData("gemahlenes nussmehl")]
     [InlineData("nussmehl 200 g")]
+    [InlineData("nussmehl, 200 g")]
+    [InlineData("nussmehl (100 g)")]
+    [InlineData("mandelgriess fein für pudding")]
+    [InlineData("bio-pistazienmehl für eis")]
+    [InlineData("hasel- und/oder walnussmehl")]
     [InlineData("mandel- und pistazienmehl")]
     [InlineData("kokos- und nussmehl")]
     [InlineData("hasel- und walnussmehl")]
@@ -326,6 +343,17 @@ public class NutFormTests
     [InlineData("brot ohne andere nüsse", "brot")]
     [InlineData("brot ohne enthaltene nüsse", "brot")]
     [InlineData("brot ohne extra nüsse", "brot")]
+    [InlineData("brot ohne halbe walnüsse", "brot")]
+    [InlineData("brot ohne feine nüsse", "brot")]
+    [InlineData("brot ohne diese nüsse", "brot")]
+    [InlineData("brot ohne jede nuss", "brot")]
+    [InlineData("brot ohne irgendwelche nüsse", "brot")]
+    [InlineData("walnussstücke für guetzli", "walnuss")]
+    [InlineData("kalbfleisch ohne knochen nuss", "kalbfleisch")]
+    [InlineData("rindfleisch ohne knochen z.b. nuss", "rindfleisch")]
+    [InlineData("schweinefleisch ohne knochen nuss", "schweinefleisch")]
+    [InlineData("walnuss für guetzli", "walnuss")]
+    [InlineData("mandelmehl für mürbeteig", "mandeln")]
     [InlineData("walnusskerne -", "walnuss")]
     public void Histamine_GoesByTheFoodTheNameMeans(string name, string food)
     {
@@ -382,6 +410,22 @@ public class NutFormTests
     [InlineData("müsliriegel ohne nüsse")]
     public void AnUnratedFoodWithoutNuts_IsNotRatedByTheNut(string name) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
+
+    /// <summary>Recipe lines come from imported pages, so no line may keep the rating busy.</summary>
+    [Theory]
+    [InlineData("brot ohne ", "gesalzenen ", "butter")]
+    [InlineData("brot ohne ", "gehackten ", "walnuss butter")]
+    [InlineData("ruch- und ", "gemahlenen ", "nussmehl")]
+    [InlineData("", "ruch- und ", "nussmehl")]
+    [InlineData("nussmehl ", "fein ", "pudding")]
+    public async Task ALongRowOfDescribingWords_IsRatedQuickly(string start, string word, string end)
+    {
+        var name = start + string.Concat(Enumerable.Repeat(word, 30)) + end;
+
+        var gap = await Task.Run(() => Kb.GapOf(name, name)).WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.True(Enum.IsDefined(gap));
+    }
 
     private static List<string> Swaps(string name, CookingContext context) =>
         [.. Kb.FindAll(name, name, context).Where(s => !s.LabelCheck).Select(s => s.ToDisplay)];

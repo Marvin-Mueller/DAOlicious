@@ -6,11 +6,13 @@ public sealed partial class KnowledgeBase
 {
     /// <summary>The rating of a name without an entry of its own, by the nut, the plant or the last word in it.</summary>
     private HistamineProfile? HistamineOfPart(string name, FoodTraits contains) =>
-        (NutForms.RatedName(name) is { } nut ? HistamineOfNut(nut) : null)
-            ?? HistamineOfNutBeforeFood(name)
-            ?? (PlantCreams.IsLastWord(name, out var plant)
-                ? sighi.HistamineOfPlantCream(plant)
-                : HistamineOfPowderOrHead(name, contains));
+        NutForms.NutBeforePurpose(name) is { } bought
+            ? LookupOne(bought, bought).Histamine
+            : (NutForms.RatedName(name) is { } nut ? HistamineOfNut(nut) : null)
+                ?? HistamineOfNutBeforeFood(name)
+                ?? (PlantCreams.IsLastWord(name, out var plant)
+                    ? sighi.HistamineOfPlantCream(plant)
+                    : HistamineOfPowderOrHead(name, contains));
 
     /// <summary>
     /// A food with a nut shape in front ("walnusskern-nudeln"): the worst of both. The

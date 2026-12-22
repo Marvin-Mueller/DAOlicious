@@ -91,6 +91,27 @@ public sealed class NutInFoodTests
         Assert.Equal(!freshnessDependent, histamine.Mechanisms.HasFlag(HistamineMechanisms.HistamineLiberator));
     }
 
+    [Theory]
+    [InlineData("kalb ohne knochen nuss")]
+    [InlineData("kalb ohne knochen z.b. nuss")]
+    public void NussBehindMeat_IsTheCut(string name)
+    {
+        AssertRated(name, ToleranceClass.WellTolerated);
+        Assert.True(Kb.LookupProfile(name, name)!.Histamine.FreshnessDependent);
+    }
+
+    [Theory]
+    [InlineData("kalb ohne knochen walnuss")]
+    [InlineData("rohwurst ohne milch nuss")]
+    public void ANamedNutOrASausage_StaysStrict(string name) => AssertRated(name, ToleranceClass.Avoid);
+
+    [Theory]
+    [InlineData("walnussstücke für zwieback", ToleranceClass.Avoid)]
+    [InlineData("walnuss für brot", ToleranceClass.Avoid)]
+    [InlineData("pistazienkerne für brot", ToleranceClass.WellTolerated)]
+    [InlineData("rohwurst mit pistazienkernen für brot", ToleranceClass.Avoid)]
+    public void NutBoughtForADish_IsRatedAsTheNut(string name, ToleranceClass expected) => AssertRated(name, expected);
+
     private static void AssertRated(string name, ToleranceClass expected)
     {
         Assert.Equal(expected, Kb.LookupProfile(name, name)!.Histamine.Class);
