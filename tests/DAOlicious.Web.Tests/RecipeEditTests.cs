@@ -89,11 +89,11 @@ public sealed class RecipeEditTests : IDisposable
         var resp = await _host.PostAsync("/recipe/gratin/edit", token,
             ("_handler", "recipe-edit"), ("Form.Sent", "1"), ("Form.Title", "Gratin neu"),
             ("Form.IngredientRows[0]", "300 ml Sahne"), ("Form.IngredientRows[1]", ""), ("Form.IngredientRows[2]", "1 kg Kartoffeln"),
-            ("Form.StepRows[0]", "Alles schichten."), ("Form.Prep", "abc"));
+            ("Form.StepRows[0]", "Alles schichten.\nDann backen."), ("Form.Prep", "abc"));
 
         var page = await resp.Content.ReadAsStringAsync();
         Assert.Contains("name=\"Form.IngredientRows[0]\" value=\"300 ml Sahne\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"Form.IngredientRows[1]\" value=\"1 kg Kartoffeln\"", page, StringComparison.Ordinal);
-        Assert.Contains("Alles schichten.</textarea>", page, StringComparison.Ordinal);
+        Assert.Contains("Alles schichten. Dann backen.</textarea>", page, StringComparison.Ordinal);
     }
 }

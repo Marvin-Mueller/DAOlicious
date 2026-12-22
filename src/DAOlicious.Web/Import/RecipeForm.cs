@@ -111,10 +111,10 @@ public class RecipeFormInput
     }
 
     /// <summary>Ingredients, one per non-empty line.</summary>
-    public IReadOnlyList<string> IngredientLines => Lines(IngredientRows is { } rows ? string.Join('\n', rows) : Ingredients);
+    public IReadOnlyList<string> IngredientLines => IngredientRows is { } rows ? Rows(rows) : Lines(Ingredients);
 
     /// <summary>Steps, one per non-empty line.</summary>
-    public IReadOnlyList<string> StepLines => Lines(StepRows is { } rows ? string.Join('\n', rows) : Steps);
+    public IReadOnlyList<string> StepLines => StepRows is { } rows ? Rows(rows) : Lines(Steps);
 
     /// <summary>The first problem as a text, or null with the parsed numbers.</summary>
     public TextRef? Check(out RecipeNumbers numbers)
@@ -144,6 +144,10 @@ public class RecipeFormInput
         numbers = new RecipeNumbers(prep, cook, total, servings);
         return null;
     }
+
+    /// <summary>A row is one ingredient or step, even when its text box got a line break.</summary>
+    private static List<string> Rows(IReadOnlyList<string?> rows) =>
+        [.. rows.Select(r => (r ?? string.Empty).ReplaceLineEndings(" ").Trim()).Where(r => r.Length > 0)];
 
     private static List<string> Lines(string? text) =>
         [.. (text ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];

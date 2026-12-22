@@ -17,5 +17,10 @@ test('Ingredient rows add and remove, and keep their numbering', async ({ page }
   const names = await rows.evaluateAll(fields => fields.map(f => (f as HTMLInputElement).name));
   expect(names).toEqual(names.map((_, i) => `Form.IngredientRows[${i}]`));
   await expect(rows.last()).toHaveValue('1 Prise Muskat');
+  // Enter goes on to a new ingredient; it does not send the form.
+  await rows.last().press('Enter');
+  await expect(rows).toHaveCount(before + 1);
+  await expect(rows.last()).toBeFocused();
+  await expect(page).toHaveURL(/\/edit$/);
   await expectNoHorizontalScroll(page);
 });

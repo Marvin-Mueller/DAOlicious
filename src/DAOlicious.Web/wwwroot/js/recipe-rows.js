@@ -43,6 +43,17 @@
         }
     });
 
+    // Enter in an ingredient row starts the next ingredient instead of sending the form.
+    document.addEventListener('keydown', e => {
+        const field = e.target.closest?.('[data-rows] input[data-row-field]');
+        if (!field || e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        const row = field.closest('li');
+        const next = row.nextElementSibling ?? addAfter(row);
+        renumber(field.closest('[data-rows-list]'));
+        next.querySelector('[data-row-field]').focus();
+    });
+
     document.addEventListener('paste', e => {
         const field = e.target.closest?.('[data-rows] [data-row-field]');
         const text = e.clipboardData?.getData('text/plain') ?? '';

@@ -14,7 +14,7 @@
         {
             var text = i < Ingredients.Count ? Ingredients[i] : null;
             <li class="rows__row">
-                <input name="@($"{Prefix}IngredientRows[{i}]")" value="@text" class="input" data-row-field
+                <input name="@($"{Prefix}IngredientRows[{i}]")" value="@text" class="input" data-row-field enterkeyhint="next"
                        aria-label="@T["Draft.Row.Ingredient"]" placeholder="@(i == Ingredients.Count ? T["Draft.Row.Ingredient.Example"] : null)" />
                 @RemoveButton
             </li>
