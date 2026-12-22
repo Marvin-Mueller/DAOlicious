@@ -146,12 +146,12 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 </AreaGate>
 
 @* The current week opens at today: the days already gone fold away (still one tap away, and printed). *@
-<div class="plan-week">
+<div class="plan-week" data-skip-far>
     @if (_pastDays.Count > 0)
     {
         <details class="more plan-past" data-testid="plan-past" data-tour="plan-past" data-keep-open="plan-past" open="@PastOpen">
             <summary class="more__summary">@T.Plural("Plan.Past", _pastDays.Count)<Icon Name="chevron-down" /></summary>
-            <div class="plan-week plan-past__days">
+            <div class="plan-week plan-past__days" data-skip-far>
                 @foreach (var day in _pastDays)
                 {
                     @DaySection(day)
@@ -175,7 +175,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             <h2 id="day-@day.DayNumber" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]</h2>
             @if (MealPlanEndpoints.CanPlan(day, _today))
             {
-                @* One "+" per day: recipe, occasion and guests in its sheet. *@
+                @* One "⋯" per day: recipe, occasion and guests in its sheet. *@
                 <PlanDayAdd Day="day" Today="_today"
                             RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={DefaultMeal(meals)}" : null)"
                             OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"

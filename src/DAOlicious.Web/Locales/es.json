@@ -2668,6 +2668,10 @@
   "Homemade.Job": "Marcando como casero",
   "Homemade.Done": "Valorado de nuevo",
   "Homemade.Failed": "Ahora no ha funcionado. Volved a intentarlo en un momento.",
+  "Homemade.Group": "Casero",
+  "Homemade.Always": "En casa siempre lo hacemos",
+  "Homemade.Uses.one": "Está en {0} de vuestras recetas",
+  "Homemade.Uses.other": "Está en {0} de vuestras recetas",
   "Help.Homemade.Q": "Hacemos el caldo nosotros: ¿cuenta?",
-  "Help.Homemade.A": "Sí. Abrid vuestra receta, por ejemplo «Nuestro caldo de verduras», y en «⋯» elegid «Casero para …» y el ingrediente al que sustituye. Vuestras otras recetas con ese ingrediente cuentan entonces lo que lleva vuestra receta en lugar del comprado; la línea lleva a vuestra receta con «Casero: …», y en «¿Por qué?» un problema dice «en …» donde está. Valorar de nuevo tarda un momento. «Ya no es casero» en la misma hoja lo deshace. Solo vale para vuestro hogar."
+  "Help.Homemade.A": "Sí. Abrid vuestra receta, por ejemplo «Nuestro caldo de verduras», y en «⋯» elegid «Casero para …» y el ingrediente al que sustituye. Vuestras otras recetas con ese ingrediente cuentan entonces lo que lleva vuestra receta en lugar del comprado; la línea lleva a vuestra receta con «Casero: …», y en «¿Por qué?» un problema dice «en …» donde está. Valorar de nuevo tarda un momento. «Ya no es casero» en la misma hoja lo deshace. Solo vale para vuestro hogar. O tocad «i» y el sustituto en un ingrediente que no va bien: si ya tenéis una receta, está ahí en «Casero»."
 }

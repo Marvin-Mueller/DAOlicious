@@ -14,7 +14,7 @@
 
 /* Energy and the delete button keep their own columns, so the buttons line up on every row. */
 .diary-item { grid-template-columns: 3.25rem minmax(0, 1fr) auto auto; }
-.diary-item > form { grid-column: 4; }
+.diary-item > button { grid-column: 4; }
 .diary-item__energy {
     grid-column: 3;
     font-size: var(--text-sm);

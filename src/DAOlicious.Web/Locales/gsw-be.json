@@ -2668,6 +2668,10 @@
   "Homemade.Job": "Säuber gmacht feschtlege",
   "Homemade.Done": "Nöi bewärtet",
   "Homemade.Failed": "Das isch grad nid gange. Probieret's grad nomau.",
+  "Homemade.Group": "Säuber gmacht",
+  "Homemade.Always": "Bi üs immer säuber gmacht",
+  "Homemade.Uses.one": "Chunnt i {0} vo öine Rezäpt vor",
+  "Homemade.Uses.other": "Chunnt i {0} vo öine Rezäpt vor",
   "Help.Homemade.Q": "Mir mache d Bouillon säuber: Zeut das?",
-  "Help.Homemade.A": "Ja. Tüet öies Rezäpt uf, öppe „Üsi Gmüesbouillon“, und wäuet under „⋯“ „Säuber gmacht für …“ d Zuetat, für die äs steit. När zeut i öine angere Rezäpt mit dere Zuetat, was i öiem Rezäpt drin isch, statt de kouftne; d Zile füehrt mit „Säuber gmacht: …“ zu öiem Rezäpt, und under „Wieso?“ steit es Problem mit „i …“ dert, wo’s drin isch. Ds nöie Bewärte duuret e Momänt. „Nümm säuber gmacht“ im glyche Blatt nimmt’s zrügg. Äs giut nume für öie Hushaut."
+  "Help.Homemade.A": "Ja. Tüet öies Rezäpt uf, öppe „Üsi Gmüesbouillon“, und wäuet under „⋯“ „Säuber gmacht für …“ d Zuetat, für die äs steit. När zeut i öine angere Rezäpt mit dere Zuetat, was i öiem Rezäpt drin isch, statt de kouftne; d Zile füehrt mit „Säuber gmacht: …“ zu öiem Rezäpt, und under „Wieso?“ steit es Problem mit „i …“ dert, wo’s drin isch. Ds nöie Bewärte duuret e Momänt. „Nümm säuber gmacht“ im glyche Blatt nimmt’s zrügg. Äs giut nume für öie Hushaut. Oder tippet bi ere Zuetat, wo nid passt, uf „i“ u dr Ersatz: Heit dir scho es Rezäpt derfür, steit’s dert unger „Säuber gmacht“."
 }

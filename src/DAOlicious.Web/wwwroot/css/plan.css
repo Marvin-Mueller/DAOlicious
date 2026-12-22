@@ -59,7 +59,7 @@
     .plan-fill > .btn { flex: 0 1 auto; }
 }
 
-.plan-week { display: grid; gap: var(--space-6); }
+.plan-week { --skip-side: var(--space-4); display: grid; gap: var(--space-6); }
 @media (min-width: 48rem) {
     .plan-week { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); }
 }
@@ -76,10 +76,12 @@
    below AA contrast (axe failed /week on every day after Monday). */
 .plan-day--past .plan-day__title,
 .plan-day--past .plan-meal__link { color: var(--color-text-2); }
-/* One "+" per day (PlanDayAdd): top right on the day's title line, its rows in a sheet. */
+/* One "⋯" per day (PlanDayAdd): top right on the day's title line, its rows in a sheet. */
 .plan-day:has(> .plan-day__plus) { position: relative; }
 .plan-day:has(> .plan-day__plus) > .plan-day__title { padding-right: calc(var(--tap-min) + var(--space-2)); min-height: var(--tap-min); display: flex; align-items: center; }
-.plan-day__plus { position: absolute; top: 0; right: calc((1.25rem - var(--tap-min)) / 2); color: var(--color-text); background: transparent; }
+/* The dots end on the text edge, their tap area reaches past it: --skip-side is the room for that
+   (and for focus rings) which a [data-skip-far] day keeps (app.css). */
+.plan-day__plus { position: absolute; top: var(--space-1); right: calc(var(--skip-side) + (1.25rem - var(--tap-min)) / 2); color: var(--color-text); background: transparent; }
 .plan-day-add__list { margin-top: var(--space-4); }
 
 .plan-meal { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }

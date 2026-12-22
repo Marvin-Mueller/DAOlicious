@@ -39,10 +39,12 @@ waiting. More agents would only have produced more conflicts. The UI text files
 2. **No shared lists for page assets.** `App.razor` loads every stylesheet in
    `wwwroot/css/` and every script in `wwwroot/js/` (`PageAssets`: tokens and base
    styles first, print last, `js/app.js` first, the rest by name). A feature adds its
-   own file and touches no shared list. The stylesheets reach the browser as one file:
-   `StyleBundle` joins them in that order at startup and serves them compressed under a
-   content-hashed path (`css/bundle.<hash>.css`), so the file count no longer costs a
-   request each.
+   own file and touches no shared list. Styles and scripts reach the browser as one file
+   each: `StyleBundle` and `ScriptBundle` join them in that order at startup and serve them
+   compressed under a content-hashed path (`css/bundle.<hash>.css`, `js/bundle.<hash>.js`),
+   so the file count no longer costs a request each. A heavy script only one page needs goes
+   to `js/pages/`; an element of that page names it in `data-page-script`, and
+   `js/page-scripts.js` loads it on demand.
 3. **The recipe page is split by section.** Ingredients and steps are their own
    components (`RecipeIngredients`, `RecipeSteps`); new sections become components too,
    and the page gets one line.

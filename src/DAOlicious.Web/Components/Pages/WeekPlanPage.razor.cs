@@ -217,13 +217,13 @@ public partial class WeekPlanPage
         };
     }
 
-    /// <summary>Fill the day in the natural order: dinner first, then lunch, then breakfast.</summary>
     /// <summary>A chip in the day strip: a folded past day reloads with its fold open (not every browser opens a details element for an anchor). Full URLs, since the base href is the root.</summary>
     private string StripHref(DateOnly day) =>
         _pastDays.Contains(day)
             ? $"{MealPlanEndpoints.WeekUrl(_weekStart)}&day={MealPlanEndpoints.Iso(day)}#day-{day.DayNumber}"
             : $"{MealPlanEndpoints.WeekUrl(_weekStart)}#day-{day.DayNumber}";
 
+    /// <summary>Fill the day in the natural order: dinner first, then lunch, then breakfast.</summary>
     private static MealSlot DefaultMeal(List<ShownMeal> meals) =>
         new[] { MealSlot.Dinner, MealSlot.Lunch, MealSlot.Breakfast }.FirstOrDefault(s => meals.All(m => m.Entry.Meal != s), MealSlot.Dinner);
 
