@@ -34,9 +34,13 @@ def test_dish_part(title: str, expected: str) -> None:
         ("Käsekuchen mit Erdbeeren", "erdbeere", ["käse", "ei"]),
         # A dish known by its own name.
         ("Brownies mit Baumnüssen", "baumnuss", ["schokolade", "mehl"]),
-        ("Pancakes mit Ahornsirup", "ahornsirup", ["mehl", "milch"]),
+        ("Vegane Brownies mit Himbeeren", "himbeere", ["vegane butter", "mehl"]),
         ("Panna cotta mit Beeren", "beere", ["rahm"]),
         ("Topfen mit Beeren", "beere", ["topfen"]),
+        # The same food in another cut, and with its own adjective in the line.
+        ("Schweinsbraten mit Dunkelbier", "bier", ["schweinshals"]),
+        ("Rote Linsensuppe mit Tomaten", "tomate", ["rote linse"]),
+        ("Sommerküche: Lachs mit Zitrone", "zitrone", ["lachs"]),
     ],
 )
 def test_companion(title: str, name: str, others: list[str]) -> None:
@@ -64,6 +68,39 @@ def test_companion(title: str, name: str, others: list[str]) -> None:
         ("Curry mit Tomaten", "tomate", ["currypulver", "zwiebel"]),
         ("Salat mit Tomaten", "tomate", ["salatgurke"]),
         ("Cremige Suppe mit Tomaten", "tomate", ["creme fraiche"]),
+        # A line that shares only an adjective names no dish either.
+        ("Vegane Lasagne mit Linsen", "linse", ["butter"]),
+        ("Vegane Lasagne mit Linsen", "linse", ["vegane butter"]),
+        ("Vegane Quiche mit Lauch", "lauch", ["vegane margarine"]),
+        ("Rotes Curry mit Erdnüssen", "erdnuss", ["rote currypaste"]),
+        ("Weisse Lasagne mit Spinat", "spinat", ["weisswein"]),
+        ("Weisse Lasagne mit Spinat", "spinat", ["weisskohl"]),
+        ("Zuckerfreier Kuchen mit Bananen", "banane", ["zuckerersatz"]),
+        ("Frischer Salat mit Tomaten", "tomate", ["frischkäse"]),
+        # Starches and frames the vocabulary does not know, in every language with a connector.
+        ("Fettuccine mit Champignons", "champignon", ["fettuccine"]),
+        ("Orecchiette mit Brokkoli", "brokkoli", ["orecchiette"]),
+        ("Rice with mushrooms", "mushroom", ["rice"]),
+        ("Bread with tomatoes", "tomato", ["bread"]),
+        ("Arroz con tomate", "tomate", ["arroz"]),
+        ("Riz avec champignons", "champignon", ["riz"]),
+        ("Pâtes avec tomates", "tomate", ["pâtes"]),
+        ("Crêpes mit Käse", "käse", ["mehl", "ei", "milch"]),
+        ("Waffeln mit Erdbeeren", "erdbeere", ["mehl", "ei"]),
+        ("Focaccia mit Tomaten", "tomate", ["mehl", "hefe"]),
+        # The dish comes after a time or a place.
+        ("Schnell auf dem Tisch: Tomatensuppe", "tomate", ["zwiebel"]),
+        ("Soulfood im Winter: Linsensuppe", "linse", ["karotte"]),
+        ("Lachs im Winter \u2013 mit Tomaten", "tomate", ["lachs"]),
+        # Nothing is named.
+        ("Schnelles Abendessen mit Zucchini", "zucchini", ["reis"]),
+        # A seasoning in front of a starch is not the dish.
+        ("Knoblauch-Spaghetti mit Tomaten", "tomate", ["knoblauch", "spaghetti"]),
+        ("Zitronenrisotto mit Spargel", "spargel", ["zitrone", "risottoreis"]),
+        # A sauce is what it is named after.
+        ("Poulet in Erdnusssauce", "erdnussbutter", ["pouletbrust"]),
+        ("Poulet mit Erdnuss-Sauce", "erdnussbutter", ["pouletbrust"]),
+        ("Chicken in peanut sauce", "peanut butter", ["chicken"]),
     ],
 )
 def test_no_companion(title: str, name: str, others: list[str]) -> None:

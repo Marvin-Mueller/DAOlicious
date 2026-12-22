@@ -5,18 +5,18 @@ follows "mit" is a companion the dish survives without. In "Pasta mit Tomatensau
 "Omelette mit Pilzen" it is the other way round: pasta and omelette are a frame, and only the
 food after "mit" makes it this dish.
 
-A food named only after the connecting word is therefore a companion when what stands before
-it is a dish of its own:
+Too strict hides a recipe, too lenient offers one that has lost its point. So the food keeps
+the title's word unless the words before "mit" are known to be a dish of their own:
 
-- a line of the recipe is named there apart from the frame ("Kürbis" in "Kürbissuppe"), and
-  it is more than a neutral starch, or
-- nothing is named there and there is no frame either ("Brownies", "Panna cotta").
+- a line of the recipe is named there and is a food a dish can be about ("Kürbis" in
+  "Kürbissuppe"); a starch, a seasoning and any word the vocabulary does not know are none, or
+- they end in a dish that is complete by its own name ("Brownies", "Panna cotta").
+
+A sauce is named after what it is made of, so "Poulet in Erdnusssauce" keeps the peanut.
 
 A companion only loses the title's hard 'defining'. Amount, steps and the carrier rule
 (``dish_carrier``) still judge it, so the tofu of a curry and a big share of tomatoes stay
-defining. When unsure the food keeps the title's word: too strict hides a recipe, too lenient
-offers one that has lost its point. Pure functions; the only data read is the cached icon
-vocabulary.
+defining. Pure functions; the only data read is the cached icon vocabulary.
 """
 
 from __future__ import annotations
@@ -24,18 +24,50 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from daolicious_ingest.departments import normalize
 from daolicious_ingest.ingredient_icons import icon_of
 from daolicious_ingest.title_match import ingredient_matches_title
 
 _CONNECTOR = re.compile(r"\s(?:mit|auf|an|in|im|with|on|con|avec)\s", re.IGNORECASE)
 
-# Starches that carry whatever is put on or in them.
-_NEUTRAL_ICONS = frozenset(
-    {"bread", "dough", "flatbread", "flour", "gnocchi", "grain", "noodles", "pasta", "ravioli",
-     "rice"}
+# "Schnell auf dem Tisch: Tomatensuppe" -- the dish comes only after the colon or dash.
+_LATE_DISH = re.compile(r":|\s[-\u2013\u2014]\s")
+
+# "Erdnuss-Sauce", "peanut sauce": one word, like "Erdnusssauce".
+_SAUCE = re.compile(r"[^\W\d_]+[-\s]?(?:sauce|soße|sosse|sugo)\b", re.IGNORECASE)
+
+# The foods a dish can be about, by their icon. A new icon counts only once it is listed here.
+_DISH_FOOD_ICONS = frozenset(
+    {
+        "apple", "artichoke", "asparagus", "avocado", "banana", "bean", "beetroot", "bell-pepper",
+        "berry", "broccoli", "cabbage", "carrot", "cauliflower", "celery", "cheese", "cherry",
+        "chestnut", "chicken", "chickpea", "chocolate", "corn", "cucumber", "eggplant", "fennel",
+        "fig", "fish", "kiwi", "kohlrabi", "leaf", "leek", "lentil", "mango", "meat", "melon",
+        "mince", "mozzarella", "mushroom", "mussel", "onion", "orange", "pea", "pear", "pineapple",
+        "potato", "pumpkin", "radish", "salmon", "sausage", "shrimp", "soft-cheese", "squid",
+        "stone-fruit", "tofu", "tomato", "zucchini",
+    }
 )  # fmt: skip
 
+# Foods the icon vocabulary does not know: animals in front of a cut, other languages.
+_DISH_FOODS = frozenset(
+    {
+        "ente", "kalb", "rind", "schwein",
+        "beef", "chicken", "cod", "duck", "lamb", "pork", "prawn", "salmon", "shrimp", "trout",
+        "tuna", "turkey",
+        "cerdo", "pollo", "salmón", "ternera",
+        "boeuf", "canard", "saumon",
+    }
+)  # fmt: skip
+
+# Dishes known by their own name; what follows is served with them.
+_NAMED_DISH = re.compile(
+    r"\b(?:blondies?|brownies?|falafel|gyros|hummus|joghurt|jogurt|meringues?|panna cotta|"
+    r"popcorn|porridge|quark|raclette|rührei|tiramisu|topfen|tzatziki)$"
+)
+
 # Dishes that say how something is served, not what it is made of; they also end compounds.
+# Cut off before a food is looked for: "Salat" does not name the "Salatgurke".
 _FRAMES: tuple[str, ...] = (
     # de
     "auflauf", "aufstrich", "bowl", "burger", "burrito", "calzone", "creme", "crostini",
@@ -60,8 +92,10 @@ _FRAME = re.compile(
     rf"(?:{'|'.join(_FRAMES)}|\b(?:{'|'.join(_SHORT_FRAMES)}))(?:e|n|en|er|s)?(?!\w)"
 )
 
-# "Cremige Suppe" names no cream.
-_ADJECTIVE = re.compile(r"(?:ig|isch|lich)e[mnrs]?$")
+# Endings a food's name may change in a compound or plural ("erdbeere", "Erdbeerkuchen").
+_ENDING = re.compile(r"(?<=\w{4})(?:e[nrs]?|n|s)$")
+_WORD = re.compile(r"[^\W\d_]+")
+_MIN_SHARED = 4
 
 
 def dish_part(title: str) -> str:
@@ -76,25 +110,55 @@ def names_only_a_companion(names: Sequence[str], title: str, others: Sequence[st
     ``names`` are the line's alternatives, ``others`` the canonical names of the other lines.
     """
     dish = dish_part(title)
-    if dish == title or any(ingredient_matches_title(name, dish, others) for name in names):
+    after = title[len(dish) :]
+    if not after or _LATE_DISH.search(after):
         return False
-    foods, framed = _without_frame(dish)
-    named = [other for other in others if ingredient_matches_title(other, foods)]
-    if named:
-        return any(icon_of(other) not in _NEUTRAL_ICONS for other in named)
-    return not framed
+    if any(ingredient_matches_title(name, dish, others) for name in names):
+        return False
+    sauces = " ".join(_SAUCE.findall(after))
+    if any(ingredient_matches_title(name, sauces, others) for name in names):
+        return False
+    if _NAMED_DISH.search(dish.lower()):
+        return True
+    words = _dish_words(dish)
+    return any(_names(word, line) for word in words for line in others)
 
 
-def _without_frame(dish: str) -> tuple[str, bool]:
-    """The dish words without frames and starches ("kürbis" for "Kürbissuppe"), and whether
-    there was one."""
-    framed = False
-    foods: list[str] = []
-    for word in dish.lower().split():
+def _dish_words(dish: str) -> list[str]:
+    """The words that may name a food, compounds also without their frame ("kürbis" for
+    "Kürbissuppe"); a frame on its own ("Salat") names none."""
+    words: list[str] = []
+    for word in _WORD.findall(dish.lower()):
         rest = _FRAME.sub("", word)
-        if icon_of(rest) in _NEUTRAL_ICONS:
-            rest = ""
-        framed = framed or rest != word
-        if rest and not _ADJECTIVE.search(rest):
-            foods.append(rest)
-    return " ".join(foods), framed
+        words += [normalize(w) for w in {rest, word}] if rest else []
+    return words
+
+
+def _names(word: str, line: str) -> bool:
+    """True when the title word names the food of the line, and a dish can be about it.
+
+    Either the word starts with the line's food ("kartoffelgratin" for "kartoffel") or both
+    start with the same shorter food ("lachs" for "lachsfilet"). Sharing an adjective
+    ("vegane", "weisse" and "weisswein") is not enough.
+    """
+    for food in normalize(line).split():
+        shared = _shared_start(word, food)
+        if len(shared) < _MIN_SHARED:
+            continue
+        if _carries_a_dish(shared) or (
+            shared.startswith(_ENDING.sub("", food)) and _carries_a_dish(food)
+        ):
+            return True
+    return False
+
+
+def _carries_a_dish(food: str) -> bool:
+    return icon_of(food) in _DISH_FOOD_ICONS or bool({food, _ENDING.sub("", food)} & _DISH_FOODS)
+
+
+def _shared_start(first: str, second: str) -> str:
+    size = next(
+        (i for i, (a, b) in enumerate(zip(first, second, strict=False)) if a != b),
+        min(len(first), len(second)),
+    )
+    return first[:size]
