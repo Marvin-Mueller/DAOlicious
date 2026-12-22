@@ -158,6 +158,9 @@ jobs:
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           (yes || true) | "$sdk/sdkmanager" --install emulator platform-tools "$image" >/dev/null
+          # Without this avdmanager and emulator look in different folders on the runner.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$sdk/avdmanager" create avd -n screens -k "$image" -d pixel_7
           emulator -avd screens -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect >emulator.log 2>&1 &
