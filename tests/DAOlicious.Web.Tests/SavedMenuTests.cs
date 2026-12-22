@@ -152,6 +152,7 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Empty(_plan.GetAll());
         Assert.Contains("passt das Menü nicht in den Plan", WebUtility.HtmlDecode(await _client.GetStringAsync(late.Headers.Location)), StringComparison.Ordinal);
 
+        Assert.Matches($"<p class=\"hint\">Für [^<]*{_robin.Name}</p>", await MenuPage(""));
         _ = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(last) });
         Assert.Equal(2, _plan.GetAll().Count);
     }

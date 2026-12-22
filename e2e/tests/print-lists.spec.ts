@@ -195,6 +195,55 @@ test.describe('live', () => {
   });
 });
 
+test.describe('Menu while the changed options are still loading', () => {
+  test.use({ serviceWorkers: 'block' }); // page.route does not see what a service worker fetches
+
+  test('a name typed into the save sheet stays, and a waiting print is dropped on leaving', async ({ page }, info) => {
+    test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
+
+    await page.goto('/recipe/yellow-kartoffelgratin');
+    await page.locator('.section-dock [data-tour="plan"]').click();
+    await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+    await page.locator('.notice a[href^="/week"]').first().click();
+    await expect(page).toHaveURL(/\/week/);
+    const week = page.url();
+    await page.getByRole('link', { name: 'Menü drucken' }).click();
+    const cover = page.getByTestId('menu-cover');
+    await expect(cover).toBeVisible();
+
+    let answer = () => {};
+    await page.route(/\/week\/menu\?.*title=/, async route => {
+      await new Promise<void>(resolve => { answer = resolve; });
+      await route.continue().catch(() => {}); // left meanwhile: the request is gone
+    });
+
+    const title = page.getByLabel('Titel');
+    const sheet = page.locator('#menu-save');
+    const name = sheet.getByLabel('Name');
+    await title.fill('Festtage');
+    await page.getByRole('button', { name: 'Speichern' }).first().click();
+    await name.fill('Weihnachten');
+    await expect(cover).not.toContainText('Festtage');
+    answer();
+    await expect(cover).toContainText('Festtage');
+    await expect(sheet).toBeVisible();
+    await expect(name).toHaveValue('Weihnachten');
+    await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+
+    await stubPrint(page);
+    await title.fill('Doch nicht');
+    await page.getByRole('button', { name: 'Drucken oder als PDF' }).click();
+    await page.locator('.back-link').click();
+    await expect(page.locator('.plan-week-nav')).toBeVisible();
+    answer();
+    expect(await printed(page)).toBe(0);
+
+    await page.goto(week);
+    const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
+    await afterPost(page, () => removeMeal(meal));
+  });
+});
+
 test('Menu: a date typed on the keyboard is sent once it is complete', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'date fields are typed on a desktop only');
 

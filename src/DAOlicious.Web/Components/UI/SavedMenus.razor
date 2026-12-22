@@ -25,6 +25,7 @@
                             <li><span class="hint">@T["Menus.Slot", dish.Offset + 1, PlanDates.Meal(dish.Meal, T)]</span> @dish.RecipeTitle</li>
                         }
                     </ul>
+                    <p class="hint">@T["Restaurants.For", For]</p>
                     <form method="post" data-enhance data-close-sheet action="@SavedMenuEndpoints.PlanPath" class="form">
                         <AntiforgeryToken />
                         <input type="hidden" name="id" value="@menu.Id" />
@@ -52,6 +53,9 @@
 @code {
     /// <summary>The saved menus.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<SavedMenu> Menus { get; set; } = [];
+
+    /// <summary>Names of the people a menu is planned for ("Today for").</summary>
+    [Parameter, EditorRequired] public string For { get; set; } = "";
 
     /// <summary>The household's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }

@@ -64,7 +64,7 @@
 
 @if (_menus.Count > 0 && _booklet.Days.Count == 0)
 {
-    <SavedMenus Menus="_menus" Today="_today" />
+    <SavedMenus Menus="_menus" Today="_today" For="@_for" />
 }
 
 @if (_failed)
@@ -109,7 +109,7 @@ else
     </div>
     @if (_menus.Count > 0)
     {
-        <SavedMenus Menus="_menus" Today="_today" />
+        <SavedMenus Menus="_menus" Today="_today" For="@_for" />
     }
     var dates = MenuText.Dates(_range, T);
     <div class="menu-sheets">
@@ -139,6 +139,8 @@ else
     /// <summary>The parts of the booklet that were chosen.</summary>
     public const string ShowParam = "show";
 
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     // Bound as strings: a malformed value must not fail the page.
     [SupplyParameterFromQuery(Name = "from")] private string? FromRaw { get; set; }
     [SupplyParameterFromQuery(Name = "to")] private string? ToRaw { get; set; }
@@ -149,6 +151,7 @@ else
 
     private IReadOnlyList<SavedMenu> _menus = [];
     private DateOnly _today;
+    private string _for = "";
     private MenuRange _range = null!;
     private MenuBooklet _booklet = new([], [], []);
     private string _title = "";
@@ -181,6 +184,7 @@ else
     protected override void OnParametersSet()
     {
         _today = Audiences.Today();
+        _for = T.Text(TextRef.List(Audiences.Resolve(HttpContext).People.Select(p => p.Name)));
         _menus = Menus.GetAll();
         _range = MenuRange.Of(OccasionRaw, FromRaw, ToRaw, ShownFromRaw, Plan.GetAll(), Occasions.GetAll(), _today);
         var one = _range.Occasion;

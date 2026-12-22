@@ -35,7 +35,7 @@ by day, one sheet per recipe and the shopping list.
    icons ([ingredient-icons.md](ingredient-icons.md)).
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
-   week from a chosen day on, for the people cooked for right now: a menu stores no people, so
+   week from a chosen day on, for the people cooked for right now (its sheet names them): a menu stores no people, so
    substitutes always fit who is at the table. Meal-prep and freezer links are not kept, those
    dishes come back as cooked fresh. The first day can be chosen so that
    the whole menu lies in the plan's window. A dish whose recipe is gone or in the trash, or whose
