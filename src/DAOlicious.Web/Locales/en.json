@@ -105,6 +105,7 @@
   "Cook.Timer.SetTo": "Set timer to {0}",
   "Cook.Timer.ToClock": "Show timers on the lock screen",
   "Cook.Timers": "Timers",
+  "Cook.Timers.Running": "Running timers",
   "Cook.Title": "Cooking: {0}",
   "Cook.Tried.Hint": "After eating: who tolerated it, how did it taste? One tap is enough, the traffic light stays the same.",
   "Cook.Uses": "You'll need",

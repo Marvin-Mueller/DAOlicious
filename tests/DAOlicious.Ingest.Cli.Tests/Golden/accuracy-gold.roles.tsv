@@ -1,7 +1,7 @@
 # Generated from accuracy-gold.json with build_recipe_dict, without the LLM tie-breaker.
 # Per role: precision, recall, right lines / detected lines / expected lines.
-# defining	0.687	0.525	167/243/318
-# supporting	0.699	0.796	551/788/692
+# defining	0.689	0.528	168/244/318
+# supporting	0.700	0.796	551/787/692
 # garnish	0.645	0.586	136/211/232
 # Differences: recipe, line, expected, detected, borderline (the LLM is asked).
 shakshuka	2 Knoblauchzehen, gepresst	supporting	garnish
@@ -255,7 +255,6 @@ poulet-ofen	2 Zweige Rosmarin	garnish	supporting
 poulet-ofen	4 EL Olivenöl extra vergine	supporting	garnish
 schweinsbraten	5 dl Dunkelbier	supporting	defining
 schweinsbraten	2 EL grobkörniger Senf	supporting	garnish
-rindsfilet-wellington	800 g Rindsfilet am Stück	defining	supporting
 rindsfilet-wellington	1 Rolle Blätterteig	defining	supporting
 lammkarree	1 EL Thymianblättchen	garnish	supporting
 lammkarree	Olivenöl zum Braten	supporting	garnish

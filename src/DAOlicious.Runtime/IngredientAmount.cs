@@ -24,7 +24,7 @@ public static class IngredientAmount
     private static readonly HashSet<string> Units = new(
     [
         "g", "kg", "mg", "ml", "cl", "dl", "l",
-        "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "dose", "dosen",
+        "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "schnitz", "schnitze", "dose", "dosen",
         "becher", "pck", "packung", "packungen", "päckchen", "flasche", "flaschen", "beutel", "tasse", "tassen",
         "glas", "gläser", "scheibe", "scheiben", "stange", "stangen", "blatt", "handvoll", "tropfen", "kugel",
         "kugeln", "würfel", "knolle", "knollen", "kopf", "köpfe", "zweig", "zweige",
@@ -123,6 +123,17 @@ public static class IngredientAmount
         return digits;
     }
 
+    /// <summary>
+    /// True when token <paramref name="i"/> is the line's first number and follows "je" ("je 1 gelbe
+    /// und rote Peperoni", "ca. je 1 EL Petersilie und Dill").
+    /// </summary>
+    internal static bool IsEach(string[] tokens, int i) =>
+        i > 0 && tokens[i - 1].Equals("je", StringComparison.OrdinalIgnoreCase)
+        && HasNumber(tokens[i]) && !tokens[..i].Any(HasNumber);
+
+    /// <summary>True when the token holds a digit or a fraction sign.</summary>
+    internal static bool HasNumber(string token) => token.Any(c => char.IsDigit(c) || FractionSigns.Value(c) is not null);
+
     private static bool GluedUnit(string token, string? unit)
     {
         // Digits, decimal marks and a fraction slash ("200g", "1,5l", "1/2EL").
@@ -157,7 +168,7 @@ public static class IngredientAmount
 
     private static bool IsEnd(string part) => IsPlain(part) || IsFraction(part);
 
-    private static bool IsFraction(string token) => token is "½" or "¼" or "¾" or "⅓" or "⅔" or "⅛";
+    private static bool IsFraction(string token) => FractionSigns.Value(token) is not null;
 
     private static bool IsPlain(string token) =>
         token.Length > 0 && char.IsAsciiDigit(token[0])
