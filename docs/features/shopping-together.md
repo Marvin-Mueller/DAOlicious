@@ -6,8 +6,8 @@
 ## Context
 Wish 42 ([big-directions.md](../plans/big-directions.md#42-shopping-together-live)): two
 or more people shop the same list at the same time, in one market or in several, and see
-each other's ticks live. The live half was already there: `GET /shopping/live`
-(`ShoppingLiveEndpoints`) streams the list's version and open lists reload in place, ticks
+each other's ticks live. The live half was already there: `GET /live`
+(`LiveEndpoints`) streams the household's data stamp and open lists reload in place, ticks
 are explicit states (ADR 0017). What the feature adds is **who takes which part**.
 
 ## How it works
@@ -32,7 +32,7 @@ are explicit states (ADR 0017). What the feature adds is **who takes which part*
    With all open lines in one market the split falls back to departments.
 4. **Stored with the trip, household-wide.** `shopping-together.json` next to
    `shopping-trip.json` (`ShoppingListStore.Together.cs`, in the backup): started at, the
-   parts, and whether they are markets. Every change bumps the list version, so all open
+   parts, and whether they are markets. Every change bumps the household's stamp, so all open
    lists reload with it. It ends with "Beenden", with "Liste leeren", when the trip ends, and
    on its own after 6 hours (a forgotten split must not shape tomorrow's list). A split by
    department also ends when the current market changes; a split by market survives

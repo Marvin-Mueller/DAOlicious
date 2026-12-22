@@ -1,6 +1,7 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -23,7 +24,7 @@ public sealed record ShoppingShare(string Token, DateTimeOffset Created, string?
 /// link exists; revoking deletes it, a new link gets a new token, so old links stop working.
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class ShoppingShareStore(string filePath, TimeProvider clock, Lock? gate = null)
+public sealed class ShoppingShareStore(string filePath, TimeProvider clock, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles (also in the backup, so the shared link survives a restore).</summary>
     public const string FileName = "shopping-share.json";
@@ -31,7 +32,7 @@ public sealed class ShoppingShareStore(string filePath, TimeProvider clock, Lock
     private const int TokenBytes = 24;
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<ShoppingShare> _file = new(filePath);
+    private readonly JsonListFile<ShoppingShare> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

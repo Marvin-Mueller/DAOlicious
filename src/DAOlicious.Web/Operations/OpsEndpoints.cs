@@ -55,8 +55,14 @@ public static class OpsEndpoints
                 timings = new { lastRequestAt = timings.LastRequestAt, areas = timings.Areas(), slow = timings.Slow() },
                 // Uses per route and month, no ids (UsageCounters); neverUsed = routes no kept month counted.
                 usage = new { months = usage.Months(), neverUsed = usage.NeverUsed(UsageCounting.Known(endpoints)) },
-                // What the browser measured per area (LCP, INP, CLS at the 75th percentile, WebVitals).
-                vitals = new { areas = vitals.Areas() },
+                // What the browser measured per area (LCP, INP, CLS at the 75th percentile, WebVitals);
+                // slow = over the good limit with enough views, the ops check's alarm list.
+                vitals = new
+                {
+                    limits = new { minViews = WebVitals.MinViews, lcpMs = WebVitals.GoodLcpMs, inpMs = WebVitals.GoodInpMs },
+                    areas = vitals.Areas(),
+                    slow = vitals.Slow(),
+                },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:
                 // ids and sizes only, the largest first, never names or content.

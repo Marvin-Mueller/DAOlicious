@@ -114,6 +114,7 @@ plain('Instant: without script the people count is a plain form post', async ({ 
   const context = await browser.newContext({ ...info.project.use, javaScriptEnabled: false });
   const page = await context.newPage();
   try {
+    await cookForStandard(page);
     await page.goto(`/recipe/${recipe}`);
     const { count, more, fewer } = stepper(page);
     const before = await people(count);

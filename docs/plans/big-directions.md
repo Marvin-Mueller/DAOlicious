@@ -552,7 +552,7 @@ ones.
   back online. One machine stays one machine (cost brake).
 - **Where it lives:** in the trip ("Shop together"), not a new page.
 - **Decided (42a, [features/shopping-together.md](../features/shopping-together.md)):** the list
-  is already live (version stream `/shopping/live`, explicit tick states), so 42 adds only the
+  is already live (version stream `/live`, explicit tick states), so 42 adds only the
   split: "Gemeinsam einkaufen" in the trip card, parts are contiguous runs of departments in
   walking order balanced by open lines (42b) or markets from 48b (42c), stored with the trip
   in `shopping-together.json` (ends with "Beenden", "Liste leeren" or after 6 h), "Nur meinen

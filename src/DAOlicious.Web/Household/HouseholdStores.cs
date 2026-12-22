@@ -44,38 +44,39 @@ public sealed class HouseholdStores
         ProfilesFileName = profilesFileName;
         Recipes = recipes;
         var gate = folder.Gate;
+        var stamp = folder.Stamp;
         var local = zone ?? TimeZoneInfo.Utc;
         People = new ProfileStore(
-            folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime));
-        Groups = new GroupStore(folder.PathOf(GroupsFileName), gate);
+            folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime), stamp);
+        Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
         Products = new ShoppingProductStore(folder);
-        Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
+        Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate, stamp);
         // A new line starts at the market its item is usually bought at (48b, 11c's memory).
-        ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate)
+        ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
         {
             UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
         };
         Aisles = new ShoppingAisleMemory(folder);
         Staples = new StapleStore(folder);
         Pantry = new PantryStore(folder, Staples, ShoppingList);
-        Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
+        Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate, stamp);
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
         Areas = new FeatureAreaStore(folder);
         Occasions = new OccasionStore(folder);
-        MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
-        Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
-        ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate);
-        WalkOrders = new MarketWalkOrderStore(folder.PathOf(MarketWalkOrderStore.FileName), gate);
-        Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate);
-        Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate);
+        MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate, stamp);
+        Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate, stamp);
+        ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate, stamp);
+        WalkOrders = new MarketWalkOrderStore(folder.PathOf(MarketWalkOrderStore.FileName), gate, stamp);
+        Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate, stamp);
+        Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate, stamp);
         Drafts = new Import.DraftStore(draftsRoot ?? folder.PathOf(DraftsFolderName), clock);
-        GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate);
-        Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate);
+        GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate, stamp);
+        Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate, stamp);
         Restaurants = new RestaurantStore(folder);
-        SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate);
-        SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate);
+        SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate, stamp);
+        SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         Reminders = new Reminders.ReminderStore(folder);
     }
 
@@ -195,6 +196,9 @@ public sealed record HouseholdRecipes(
     RecipePhotoStore Photos,
     DAOlicious.Data.IStorageRules StorageRules)
 {
+    /// <summary>The DB file, whose write time tells open pages that recipes changed (ADR 0089).</summary>
+    public string? DbPath { get; init; }
+
     /// <summary>The recipe DB at <paramref name="dbPath"/> and the photos in <paramref name="photosPath"/>.</summary>
     /// <param name="dbPath">The recipe DB.</param>
     /// <param name="photosPath">The folder of own recipe photos.</param>
@@ -207,5 +211,8 @@ public sealed record HouseholdRecipes(
         new DAOlicious.Data.SqliteRecipeCommands($"Data Source={dbPath}", household),
         new DAOlicious.Data.SqliteProductQuery($"Data Source={dbPath}", household),
         new RecipePhotoStore(photosPath),
-        new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"));
+        new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"))
+    {
+        DbPath = dbPath,
+    };
 }

@@ -10,6 +10,7 @@ using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Reminders;
 using DAOlicious.Web.Roadmap;
@@ -75,6 +76,8 @@ _ = app.UseHttpsRedirection();
 _ = app.UseUiLanguage();
 _ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
+// The data stamp on every page (ADR 0089): after the access gate, so it is the household's own.
+_ = app.UseDataStamp();
 
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
 _ = app.MapStaticAssets().AllowAnonymous();
