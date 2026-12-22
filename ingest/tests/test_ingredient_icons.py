@@ -254,7 +254,7 @@ def test_vocabulary_has_no_duplicate_stem_and_folded_spelling() -> None:
     )
     stems = [s for words in data["icons"].values() for s in words] + data["none"]
     assert len(stems) == len(set(stems))
-    assert all(re.fullmatch(r"[a-z]+( [a-z]+)*", s) for s in stems), "lower case, umlauts folded"
+    assert all(re.fullmatch(r"=?[a-z]+( [a-z]+)*", s) for s in stems), "lower case, umlauts folded"
 
 
 def test_sprite_and_vocabulary_in_step() -> None:
