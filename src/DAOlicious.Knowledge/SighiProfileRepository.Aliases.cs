@@ -261,6 +261,15 @@ public sealed partial class SighiProfileRepository
                 "laugenbrötchen", "fladenbrote", "crouton", "croûton", "brötchen vom vortag", "baguette vom vortag",
                 "brot vom vortag"]),
             ("backwaren", ["brösel", "weckmehl"]),
+            // Plain foods under the entry of the same plant (sources.md PLN): romanesco is a cauliflower
+            // variety, radicchio the same chicory variety as Chicorée, coconut flour ground dried
+            // coconut. Bamboo shoots and jackfruit stay a gap: they come canned in brine, and the
+            // group entry is for fresh and frozen vegetables only.
+            ("blumenkohl", ["romanesco", "romanescoröschen"]),
+            ("chicorée", ["radicchio", "radicchio rosso", "radicchio di treviso", "radicchiosalat", "cicorino rosso"]),
+            ("okra", ["okraschote", "okraschoten"]),
+            ("gemüse allgemein", ["schwarzwurzel", "schwarzwurzeln"]),
+            ("kokosnuss", ["kokosmehl", "kokosnussmehl"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)

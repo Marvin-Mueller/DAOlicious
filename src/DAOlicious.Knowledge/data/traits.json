@@ -220,6 +220,7 @@
     { "key": "tapiokamehl",         "match": "part" },
     { "key": "maniokmehl",          "match": "part" },
     { "key": "kokosmehl",           "match": "part" },
+    { "key": "kokosnussmehl",       "match": "part", "note": "Ground dried coconut, no cereal" },
     { "key": "kastanienmehl",       "match": "part" },
     { "key": "maronenmehl",         "match": "part" },
     { "key": "johannisbrotkernmehl","match": "part" },
@@ -526,6 +527,9 @@
     // nutmeg, ginger), no flour: REWE spice lexicon and product labels (sources.md, SPX). Without this entry
     // "lebkuchen" gave it gluten.
     { "key": "lebkuchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix; anise and coriander are in most mixes" },
+    { "key": "fuenfgewuerz", "match": "part", "contains": ["Salicylates", "MugwortPollenFoods"], "note": "Star anise, Sichuan pepper, cassia, fennel, clove [PLN]" },
+    { "key": "fuenf gewuerz", "match": "prefix", "contains": ["Salicylates", "MugwortPollenFoods"] },
+    { "key": "five spice", "match": "word", "contains": ["Salicylates", "MugwortPollenFoods"] },
     // Spekulatius may be spiced or not (Leitsaetze III.1), so salicylates "depend on the product".
     { "key": "spekulatius", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "TreeNuts", "Soy", "Salicylates"] },
     { "key": "amarettini",  "match": "part",   "contains": ["Egg"], "may": ["TreeNuts", "Gluten", "Wheat"] },
@@ -1360,6 +1364,9 @@
     { "key": "hommus", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "houmous", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "zaatar",      "match": "part",   "may": ["Sesame"] },
+    { "key": "zatar",       "match": "part",   "may": ["Sesame"], "note": "Other spellings of zaatar; sesame is in nearly every mix [PLN]" },
+    { "key": "zahtar",      "match": "part",   "may": ["Sesame"] },
+    { "key": "za atar",     "match": "word",   "may": ["Sesame"], "note": "Za'atar" },
     { "key": "halva",       "match": "part",   "contains": ["Sesame"] },
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
@@ -2005,6 +2012,7 @@
       "alternatives": [ { "toDisplay": "Schnittlauch und etwas Knoblauchöl", "context": "Any", "quality": "Noticeable", "fixes": ["Fructans"], "note": "Gibt das Knoblaucharoma ohne Fruktane." } ] },
     { "key": "artischocke", "match": "part",   "contains": ["Fructans"] },
     { "key": "topinambur",  "match": "part",   "contains": ["Fructans"] },
+    { "key": "schwarzwurzel", "match": "part", "contains": ["Fructans"], "note": "Black salsify stores inulin [PLN]" },
     { "key": "inulin",      "match": "part",   "contains": ["Fructans"] },
     { "key": "zichorie",    "match": "part",   "contains": ["Fructans"], "note": "Chicory root (inulin); not the leaves (Chicorée)" },
     { "key": "dinkelsauerteig", "match": "part", "contains": ["Gluten", "Wheat"], "may": ["Fructans"], "note": "Traditional spelt sourdough is low in fructans [FOD]" },
@@ -2024,6 +2032,7 @@
     { "key": "shiitake",    "match": "part",   "contains": ["Mannitol"] },
     { "key": "blumenkohl",  "match": "part",   "contains": ["Mannitol"] },
     { "key": "karfiol", "match": "part", "contains": ["Mannitol"], "note": "Austrian word for cauliflower" },
+    { "key": "romanesco", "match": "part", "contains": ["Mannitol"], "note": "A cauliflower variety, counted like it to be safe [PLN]" },
     { "key": "staudensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
     { "key": "stangensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
     { "key": "bleichsellerie",  "match": "part", "contains": ["Celery", "Mannitol"] },
