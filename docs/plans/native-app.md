@@ -65,7 +65,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 | Stage | Scope | Waits for | State |
 |---|---|---|---|
 | 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
-| 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
+| 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | done, see "Lock screen timers as built" |
 | 18e-3 `app-widgets` | Home screen widgets: today's dish and the open shopping lines, WidgetKit and an Android widget in C# | 18c-4d | open |
 | 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | the diary in the app | open |
 
@@ -81,6 +81,25 @@ while it counts.
 - From Android 14 it can be swiped away on an unlocked phone. The timer goes on and rings.
 - No buttons: the page keeps the timers, so stopping one without the page would need a second
   owner. A tap opens the step.
+
+**Lock screen timers as built (18e-2).** From iOS 26.1 `TimerAlarms` hands a timer to AlarmKit instead of the
+notification centre: the system counts, draws the Live Activity and rings, also past the silent switch and a
+Focus. Older systems, the Mac and an alarm the system refuses keep the notification.
+
+- **Two parts in Swift**, one Xcode project `native/apple/Phone`. `DAOliciousAlarms` is a framework with four C
+  functions, because AlarmKit has no Objective-C side that .NET could bind; `Timers/LockScreenTimers.cs` calls
+  them. `DAOliciousWidgets` is the widget extension that draws the countdown; the home screen widgets (18e-3)
+  go into the same one, whose minimum iOS version then goes down.
+- **Build.** `BuildPhoneParts` in the app's project runs Xcode, `AddPhoneParts` hands the results to the .NET
+  SDK, which embeds and signs them. A device build needs a profile for `dev.daolicious.app.widgets` too (18g).
+- **One question.** Alarms have a permission of their own. Whoever refuses it is not asked for notifications
+  next; the page then rings while it is on screen.
+- **A new key per end time** (`CookAlarms.Key`): with another minute a timer becomes a new alarm, so it cannot
+  collide with the old one while the system is still taking that away.
+- **No pause or cancel on the lock screen,** for the same reason as on Android: the page keeps the timers. The
+  ring has the system's stop button; the finished timer stays in the app until it is dismissed there, as after
+  a notification. A tap opens the step.
+- The colour is the app's accent from `tokens.css`, handed over with each timer; the texts come from the page.
 
 ### 18h `native-store-map` (big wish)
 
@@ -418,8 +437,8 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
 - A tap opens the step that started the timer, also when the app has to start first or cooking mode is
   already open on another step (`AppRoutes.NamesAPlace`, `daoDevice.jump`).
 - The sound is the page's three beeps, again after 5 and 10 seconds (`scripts/timer-sound.py`). On Android it
-  plays at the volume of the alarm clock. On an iPhone the silent switch and Focus still mute it; only
-  AlarmKit (iOS 26, Swift) gets past them, which belongs to the Live Activity of 18e.
+  plays at the volume of the alarm clock. On an iPhone the silent switch and Focus mute a notification; from
+  iOS 26.1 the system's alarm rings instead, see "Lock screen timers as built".
 - Android needs exact alarms (`USE_EXACT_ALARM`, below Android 13 `SCHEDULE_EXACT_ALARM`), which Google Play only
   allows for alarm, timer and calendar functions: declare the cooking timer at the store release (18g).
   Android forgets alarms when the phone restarts; a timer running then only shows in the app.

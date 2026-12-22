@@ -190,5 +190,6 @@ show the web app's Razor components in a `BlazorWebView` (shared library `DAOlic
 same CSS, [ADR 0084](adr/0084-native-app-screens-with-blazor-hybrid.md)) inside a native
 frame of system tab bar, navigation bar, sheets and menus
 ([ADR 0088](adr/0088-native-frame-around-shared-content.md)), with the shared
-`DAOlicious.Domain` rating offline on the device and small Swift extensions for Watch and
-widgets ([ADR 0037](adr/0037-native-app-with-dotnet-maui.md), wishes 18b to 18g); the PWA stays.
+`DAOlicious.Domain` rating offline on the device and small Swift parts for what only Swift can do
+(`native/apple/Phone`: timers on the lock screen; Watch and widgets to come,
+[ADR 0037](adr/0037-native-app-with-dotnet-maui.md), wishes 18b to 18g); the PWA stays.
