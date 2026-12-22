@@ -42,7 +42,7 @@ const setIosTextSize = (page: Page, px: number) => page.addInitScript(size => {
       : computed(el, pseudo);
 }, px);
 
-test('Automatic follows the iPhone text size until the person chooses one', async ({ page }) => {
+test('Automatic follows the iPhone text size until the person chooses one', async ({ page, context }) => {
   await setIosTextSize(page, 17);
   const html = page.locator('html');
   await page.goto('/profile');
@@ -53,6 +53,13 @@ test('Automatic follows the iPhone text size until the person chooses one', asyn
     (window as unknown as { iosBody: number }).iosBody = 21;
     document.dispatchEvent(new Event('visibilitychange'));
   });
+  await expect(html).toHaveAttribute('data-text', 'large');
+
+  // A page rendered without knowing the device's size (a stored one) gets it when it opens.
+  await context.clearCookies({ name: 'dao-text-device' });
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Einkauf' }).click();
+  await expect(page).toHaveURL(/\/shopping/);
+  await expect(page.locator('h1').first()).toHaveText('Einkauf');
   await expect(html).toHaveAttribute('data-text', 'large');
 
   await setIosTextSize(page, 33);

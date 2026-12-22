@@ -39,6 +39,8 @@
     };
 
     follow();
+    // An enhanced navigation can bring the attributes of a page made for another size (stored, offline).
+    window.Blazor?.addEventListener('enhancedload', follow);
     // Back from the iOS settings, or from the page cache.
     document.addEventListener('visibilitychange', () => { if (!document.hidden) follow(); });
     window.addEventListener('pageshow', e => { if (e.persisted) follow(); });
