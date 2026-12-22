@@ -11,6 +11,7 @@ var texts = Texts.For(UiLanguage.German);
 builder.Services.AddSingleton(texts);
 builder.Services.AddSingleton(DeviceMeasures.For(texts, MeasureSystem.Metric));
 builder.Services.AddSingleton<ISeasonMonth, December>();
+builder.Services.AddScoped<SamplePlan>();
 
 await using var app = builder.Build();
 app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(AppFiles.WebRoot) });

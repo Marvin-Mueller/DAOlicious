@@ -49,13 +49,16 @@ public enum AppPlanChangeKind
 
     /// <summary>Mark a planned meal as leftovers of the day before, or as cooked fresh.</summary>
     Leftovers = 2,
+
+    /// <summary>Move a planned meal to another day and meal; its party goes with it.</summary>
+    Move = 3,
 }
 
 /// <summary>One change to the week plan, applied in the order sent.</summary>
 /// <param name="Kind">What to do.</param>
-/// <param name="Id">The planned meal (remove, leftovers).</param>
-/// <param name="Day">Day (plan).</param>
-/// <param name="Meal">Meal of the day (plan).</param>
+/// <param name="Id">The planned meal (remove, leftovers, move).</param>
+/// <param name="Day">Day (plan, move).</param>
+/// <param name="Meal">Meal of the day (plan, move).</param>
 /// <param name="RecipeId">Recipe (plan).</param>
 /// <param name="Party">"Today for" key of the party (plan); unknown or empty means the default.</param>
 /// <param name="Leftovers">Leftovers or fresh (leftovers).</param>

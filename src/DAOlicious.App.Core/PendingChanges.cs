@@ -40,11 +40,18 @@ internal static class PendingChanges
         return list with { Lines = lines };
     }
 
-    /// <summary>The week plan with planned, removed and marked meals.</summary>
-    public static AppWeekPlanResponse On(AppWeekPlanResponse plan, IEnumerable<DeviceChange> changes)
+    /// <summary>The week plan with planned, removed, moved and marked meals.</summary>
+    public static AppWeekPlanResponse On(AppWeekPlanResponse plan, IEnumerable<DeviceChange> changes) =>
+        plan with { Meals = [.. Planned(plan.Meals, changes).Meals.OrderBy(m => m.Day).ThenBy(m => m.Meal)] };
+
+    /// <summary>Which meal of the shown plan an id means, after the changes.</summary>
+    public static Func<string, string> ShownIds(IReadOnlyList<PlannedMeal> stored, IEnumerable<DeviceChange> changes) => Planned(stored, changes).Shown;
+
+    private static (List<PlannedMeal> Meals, Func<string, string> Shown) Planned(IReadOnlyList<PlannedMeal> stored, IEnumerable<DeviceChange> changes)
     {
-        List<PlannedMeal> meals = [.. plan.Meals];
-        // Planned again for the same meal, a dish keeps the entry it has; the other id then means that one.
+        List<PlannedMeal> meals = [.. stored];
+        // Planned again for the same meal or moved onto the same dish, a dish keeps the entry that is
+        // there; the other id then means that one.
         Dictionary<string, string> sameAs = [with(StringComparer.Ordinal)];
         foreach (var change in changes)
         {
@@ -62,16 +69,35 @@ internal static class PendingChanges
             }
             else if (change is MealRemoved removed)
             {
-                _ = meals.RemoveAll(m => m.Id == sameAs.GetValueOrDefault(removed.MealId, removed.MealId));
+                _ = meals.RemoveAll(m => m.Id == Shown(removed.MealId));
+            }
+            else if (change is MealMoved move)
+            {
+                var moved = MealPlan.Move(meals, Shown(move.MealId), move.Day, move.Meal);
+                meals = [.. moved.Entries];
+                if (moved.Before is { } before && !meals.Exists(m => m.Id == before.Id))
+                {
+                    sameAs[before.Id] = meals.First(m => m.Day == move.Day && m.Meal == move.Meal && m.RecipeId == before.RecipeId).Id;
+                }
             }
             else if (change is LeftoversSet set
-                && meals.FindIndex(m => m.Id == sameAs.GetValueOrDefault(set.MealId, set.MealId)) is >= 0 and var marked)
+                && meals.FindIndex(m => m.Id == Shown(set.MealId)) is >= 0 and var marked)
             {
                 meals[marked] = meals[marked] with { Leftovers = set.Leftovers, CookedIn = set.Leftovers ? meals[marked].CookedIn : null };
             }
         }
 
-        return plan with { Meals = [.. meals.OrderBy(m => m.Day).ThenBy(m => m.Meal)] };
+        return (meals, Shown);
+
+        string Shown(string id)
+        {
+            while (sameAs.TryGetValue(id, out var same))
+            {
+                id = same;
+            }
+
+            return id;
+        }
     }
 
     /// <summary>The diaries with logged and removed entries, newest first.</summary>
