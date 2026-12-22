@@ -340,7 +340,7 @@ else
         <form method="post" data-enhance action="/shopping/tick">
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@line.Key" />
-            <ShopItem Line="line" Today="_today" ShowAddedBy="_showAddedBy">
+            <ShopItem Line="line" Today="_today" ShowAddedBy="_showAddedBy" ShowRecipes="_recipes.Count > 1">
                 <Restock>
                     @if (!line.Done && _restock.Contains(line.Key))
                     {

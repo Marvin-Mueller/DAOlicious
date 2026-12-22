@@ -67,6 +67,7 @@ else
     private List<ShoppingLine> _done = [];
     private IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> _groups = [];
     private bool _showAddedBy;
+    private bool _showRecipes;
     private string _name = "";
     private string? _department;
     private int _added;
@@ -106,10 +107,11 @@ else
         _done = [.. lines.Where(l => l.Done)];
         _groups = ShoppingList.ByDepartment(_open);
         _showAddedBy = lines.Any(l => l.AddedBy?.Any(name => name != Me) == true);
+        _showRecipes = lines.SelectMany(l => l.Recipes).Distinct().Skip(1).Any();
     }
 
     private RenderFragment Row(ShoppingLine line) =>
-        @<ShopItem Line="line" Today="Today" ShowAddedBy="_showAddedBy" OnTick="() => TickAsync(line)"
+        @<ShopItem Line="line" Today="Today" ShowAddedBy="_showAddedBy" ShowRecipes="_showRecipes" OnTick="() => TickAsync(line)"
                    FocusTurn="line.Key == _focus.Key ? _focus.Turn : 0" />;
 
     // The tapped line moves to the other list; without this the focus would fall back to the page's start.

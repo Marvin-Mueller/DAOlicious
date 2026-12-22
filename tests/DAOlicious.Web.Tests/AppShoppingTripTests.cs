@@ -39,6 +39,15 @@ public sealed class AppShoppingTripTests
         Assert.Contains("<button type=\"button\" class=\"shop-item", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Dishes_AreNamed_OnceTheListHoldsSeveral()
+    {
+        var pasta = Line("Milch", "dairy") with { Quantity = "200 ml", Recipes = ["Pasta"] };
+
+        Assert.DoesNotContain("Pasta", await RenderAsync([pasta]), StringComparison.Ordinal);
+        Assert.Contains("200 ml · Pasta", await RenderAsync([pasta, Line("Reis", "dry") with { Recipes = ["Risotto"] }]), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("Alex", false)]
     [InlineData("Sam", true)]

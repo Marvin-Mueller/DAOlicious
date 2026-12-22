@@ -2,14 +2,15 @@
 @using DAOlicious.Web.Shopping
 @* One line of the shopping list: the whole row ticks it off. On the web the button submits the
    form around it, in the app OnTick answers. *@
-<button type="@(OnTick.HasDelegate ? "button" : "submit")" class="shop-item @(Line.Done ? "shop-item--done" : "")" aria-pressed="@(Line.Done ? "true" : "false")" @onclick="OnTick" @ref="_button">
+<button type="@(OnTick.HasDelegate ? "button" : "submit")" class="shop-item shop-item--line @(Line.Done ? "shop-item--done" : "")" aria-pressed="@(Line.Done ? "true" : "false")" @onclick="OnTick" @ref="_button">
     @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
     <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
     <span class="shop-item__body">
         <span class="shop-item__name">@Line.Name</span>
-        @if (Line.Quantity.Length > 0)
+        @* Amount and the dishes it is for on one quiet line under the name (prototype). *@
+        @if (SubLine is { Length: > 0 } sub)
         {
-            <span class="shop-item__qty">@Line.Quantity</span>
+            <span class="shop-item__qty">@sub</span>
         }
         @if (Line.Replaces.Count > 0)
         {
@@ -56,6 +57,9 @@
     /// <summary>Whether to say who put it on the list; only helps when several people sign in (ADR 0015).</summary>
     [Parameter] public bool ShowAddedBy { get; set; }
 
+    /// <summary>Whether to name the dishes; only tells lines apart when the list holds more than one.</summary>
+    [Parameter] public bool ShowRecipes { get; set; }
+
     /// <summary>Ticks the line off or opens it again; without it the button submits its form.</summary>
     [Parameter] public EventCallback OnTick { get; set; }
 
@@ -67,6 +71,8 @@
 
     /// <summary>Slot for what the household noted about the item: its product and prices.</summary>
     [Parameter] public RenderFragment? Household { get; set; }
+
+    private string SubLine => string.Join(" · ", new[] { Line.Quantity }.Concat(ShowRecipes ? Line.Recipes : []).Where(s => s.Length > 0));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
