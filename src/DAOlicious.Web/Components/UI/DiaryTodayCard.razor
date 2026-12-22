@@ -10,7 +10,8 @@
             <AntiforgeryToken />
             <input type="hidden" name="personId" value="@PersonId" />
             <input type="hidden" name="day" value="@Day" />
-            <button type="submit" class="segmented__item" aria-pressed="@(Mood == DiaryMood.Good ? "true" : "false")">@T["Diary.Today.Good"]</button>
+            @* A day with complaints is no good day: "Gut" stays visible but cannot contradict them. *@
+            <button type="submit" class="segmented__item" aria-pressed="@(Mood == DiaryMood.Good ? "true" : "false")" disabled="@(Mood == DiaryMood.Complaints)">@T["Diary.Today.Good"]</button>
         </form>
         <button type="button" class="segmented__item" popovertarget="diary-complaint" aria-pressed="@(Mood == DiaryMood.Complaints ? "true" : "false")">@T["Diary.Today.Complaints"]</button>
     </div>

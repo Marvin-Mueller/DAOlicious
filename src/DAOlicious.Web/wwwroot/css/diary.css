@@ -19,7 +19,9 @@
 .diary-today__title { margin: 0; font: var(--type-headline); }
 .diary-today__mood { margin: 0; background: var(--color-bg); }
 .diary-today__mood > form { display: contents; }
-.diary-today__mood .segmented__item { flex: 1; border: 0; background: none; cursor: pointer; }
+.diary-today__mood .segmented__item { flex: 1; border: 0; cursor: pointer; }
+.diary-today__mood .segmented__item:not([aria-pressed="true"]) { background: none; }
+.diary-today__mood .segmented__item:disabled { cursor: default; opacity: 0.5; }
 
 .diary__add-meal { margin: var(--space-3) 0 var(--space-6); }
 

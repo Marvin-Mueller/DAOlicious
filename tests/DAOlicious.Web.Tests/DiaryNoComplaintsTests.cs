@@ -74,4 +74,17 @@ public sealed partial class DiaryEndpointTests
 
         Assert.DoesNotContain("action=\"/diary/no-symptoms\" data-enhance data-instant=\"done\"", page, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task NoComplaints_TodayWithComplaints_TodayCardKeepsGoodDisabled_AndPostIsRefused()
+    {
+        _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, DateTimeOffset.UtcNow, DiaryKind.Complaint, Complaints: Complaints.Nose, Strength: 1), DateTimeOffset.UtcNow);
+
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+        Assert.Matches("<button type=\"submit\" class=\"segmented__item\" aria-pressed=\"false\" disabled", page);
+
+        var resp = await PostAsync("/diary/no-symptoms", ("personId", ProfileStore.DefaultId), ("day", Day(0)));
+        Assert.DoesNotContain("ohne-beschwerden", resp.Headers.Location?.OriginalString ?? "", StringComparison.Ordinal);
+        Assert.DoesNotContain(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.NoComplaints);
+    }
 }

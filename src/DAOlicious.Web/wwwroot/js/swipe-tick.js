@@ -10,7 +10,8 @@
         if (!under || Math.abs(row.scrollLeft) < under.offsetWidth - 2) return;
         const button = row.querySelector('form[action="/shopping/tick"] button[type=submit]');
         row.scrollLeft = 0;
-        button?.form?.requestSubmit(button);
+        // The tick endpoint toggles: a line already ticked (offline, or still sending) stays ticked.
+        if (button?.getAttribute('aria-pressed') !== 'true') button?.form?.requestSubmit(button);
     };
 
     // Debounced scroll instead of scrollend: older iOS versions do not fire scrollend.

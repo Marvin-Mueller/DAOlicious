@@ -338,11 +338,21 @@ public static class DiaryEndpoints
         return DiaryNutrition.Snapshot(recipe.EvaluatedFor([settings]).NutritionPerServing(servings));
     }
 
-    /// <summary>Stores the day mark "without complaints" at a moment, once per person and day (the timeline's day row and the test's day check).</summary>
+    /// <summary>
+    /// Stores the day mark "without complaints" at a moment, once per person and day (the timeline's day row, the
+    /// diary's today card and the test's day check). A day that already has complaints keeps them alone: both
+    /// answers would contradict each other in the timeline and the report.
+    /// </summary>
     internal static bool MarkNoComplaints(DiaryStore diary, string personId, DateTimeOffset at, AudienceResolver audiences, DateTimeOffset now)
     {
         var day = audiences.LocalDate(at);
-        var done = diary.For(personId).Any(e => e.Kind == DiaryKind.NoComplaints && audiences.LocalDate(e.At) == day);
+        var thatDay = diary.For(personId).Where(e => audiences.LocalDate(e.At) == day).ToList();
+        if (thatDay.Any(e => e.Kind == DiaryKind.Complaint))
+        {
+            return false;
+        }
+
+        var done = thatDay.Any(e => e.Kind == DiaryKind.NoComplaints);
         return done || diary.Add(new DiaryEntry("", personId, at, DiaryKind.NoComplaints), now);
     }
 
