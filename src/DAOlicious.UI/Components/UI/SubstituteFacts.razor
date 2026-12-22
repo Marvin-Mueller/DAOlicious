@@ -70,7 +70,7 @@
     /// <summary>The substitute the facts are about; the others follow below.</summary>
     [Parameter, EditorRequired] public SubstitutionDto Sub { get; set; } = null!;
 
-    /// <summary>Before the other candidates: that this one was picked, with the way back.</summary>
+    /// <summary>Before the other candidates: that this one was picked, with the way back, and the household's own recipe.</summary>
     [Parameter] public RenderFragment? Picked { get; set; }
 
     /// <summary>After a candidate: the button that picks it.</summary>

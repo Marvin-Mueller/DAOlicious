@@ -85,7 +85,8 @@ public interface IRecipeImporter
     /// <summary>
     /// Sets the household's homemade link for <paramref name="ingredient"/> to
     /// <paramref name="recipeId"/>, or removes it when null, and rebuilds the household's overlay (ADR 0073).
+    /// Without an ingredient the links stay and only the overlay is brought up to date.
     /// </summary>
-    Task<ImportOutcome> HomemadeAsync(string? householdId, string ingredient, string? recipeId, CancellationToken ct) =>
+    Task<ImportOutcome> HomemadeAsync(string? householdId, string? ingredient, string? recipeId, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Homemade.Failed")));
 }

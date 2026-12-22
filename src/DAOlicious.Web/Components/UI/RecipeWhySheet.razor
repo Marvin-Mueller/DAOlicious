@@ -28,6 +28,11 @@
                 Picked="@(SplitPicks?.Contains(DAOlicious.Data.SubstituteRanking.OriginalKey(Flag), StringComparer.OrdinalIgnoreCase) == true)" />
         </AfterNotes>
     </WhyReason>
+    @if (!FlagText.HasSwap(Flag))
+    {
+        @* Without a substitute there is no sheet of its own to hold the household's recipe. *@
+        <HomemadeSwapGroup Flag="Flag" RecipeId="@RecipeId" People="Audience.People" />
+    }
 </div>
 
 @code {

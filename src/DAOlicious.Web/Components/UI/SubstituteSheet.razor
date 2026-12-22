@@ -26,6 +26,10 @@
                     <button type="submit" class="btn btn--quiet" data-testid="swap-unpick">@T["Swap.Sheet.Unpick"]</button>
                 </form>
             }
+            @if (RecipeId is { Length: > 0 } recipeId)
+            {
+                <HomemadeSwapGroup Flag="Flag" RecipeId="@recipeId" People="People" />
+            }
         </Picked>
         <Pick Context="other">
             @if (PickKey(other) is { } key)

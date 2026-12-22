@@ -32,7 +32,9 @@ public static class HomemadeEndpoints
                 _ = jobs.EnqueueHomemade(ingredient, id);
             }
 
-            return Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
+            // From a substitute sheet the person stays on the recipe they are reading.
+            var from = form["from"].ToString();
+            return Results.LocalRedirect(RecipeEndpoints.RecipePath(from.Length > 0 && recipes.GetById(from) is not null ? from : id));
         });
 
         _ = app.MapPost(UnlinkPath, (IFormCollection form, HomemadeView homemade, IImportJobScheduler jobs) =>
