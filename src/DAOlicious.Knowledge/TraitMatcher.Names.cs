@@ -40,6 +40,8 @@ public sealed partial class TraitMatcher
         ["lactose"] = ["e", "er"],
         ["zungen"] = ["e"],
         ["filets"] = ["e"],
+        ["berliner"] = ["e", "er"],
+        ["rippchen"] = ["e", "es"],
     };
 
     /// <summary>Words without an ending that say how the food is cut, kept or sold, not what it is.</summary>
