@@ -366,7 +366,8 @@ test('Diary: a deleted entry goes, earlier days come on request', async ({ page 
   await more.click();
   const remove = page.getByRole('button', { name: 'Eintrag löschen: Käsebrot' });
   await expect(remove).toBeVisible();
-  await page.getByRole('dialog', { name: 'Käsebrot' }).getByRole('button', { name: 'Fertig' }).click();
+  // A menu, not a sheet: Escape (or a tap outside) closes it.
+  await page.keyboard.press('Escape');
   await expect(remove).toBeHidden();
   await expect(day(page, 'Montag').locator('.diary-item__title', { hasText: 'Käsebrot' })).toBeVisible();
 

@@ -3,7 +3,7 @@
 // --glass-spot-layer draws a soft spot. Pure decoration: without script the spot stays
 // outside the control. Delegated on the document, so it survives enhanced navigation.
 (() => {
-    const glass = '.tabbar, .section-dock, .glass-btn, .back-link, .sheet';
+    const glass = '.tabbar, .section-dock, .glass-btn, .back-link, .sheet, .more-menu';
     let lit = null;
 
     const light = event => {

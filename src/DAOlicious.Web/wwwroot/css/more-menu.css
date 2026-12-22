@@ -1,0 +1,62 @@
+/* "⋯" menus (MoreSheet, js/more-menu.js, plan redesign R3/R7): a glass menu that grows out of
+   its button with the prototype's spring and shrinks back into it, instead of a sheet from
+   below. The script places it next to the button; without it, it sits top right. */
+.more-menu[popover] {
+    /* Where js/more-menu.js puts it, set inline on the menu. */
+    --menu-top: var(--space-4);
+    --menu-right: var(--space-4);
+    --menu-bottom: auto;
+    --menu-ox: 100%;
+    --menu-oy: 0%;
+    position: fixed;
+    inset: var(--menu-top) var(--menu-right) var(--menu-bottom) auto;
+    width: min(16rem, calc(100vw - 2 * var(--space-4)));
+    max-height: min(70dvh, 28rem);
+    margin: 0;
+    padding: var(--space-2) 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: var(--radius-sheet);
+    color: var(--color-text);
+    box-shadow: var(--shadow-float);
+    transform-origin: var(--menu-ox) var(--menu-oy);
+}
+.more-menu .more-sheet__list,
+.more-menu .more-sheet__danger {
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+.more-menu .more-sheet__list > li + li { border-top: 0; }
+.more-menu .more-sheet__danger { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
+.more-menu .more-sheet__danger > * + * { border-top: 0; }
+/* A list whose rows are all hidden (Apple Health off this device) leaves no gap or line. */
+.more-menu .more-sheet__list:not(:has(> li:not([hidden]))) { display: none; }
+.more-menu .more-sheet__danger:first-of-type,
+.more-menu .more-sheet__list:not(:has(> li:not([hidden]))) + .more-sheet__danger { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.more-menu[popover] {
+    opacity: 0;
+    transform: scale(0.2);
+    transition: transform var(--dur-fast) ease-in, opacity var(--dur-fast) ease-in,
+        overlay var(--dur-fast) allow-discrete, display var(--dur-fast) allow-discrete;
+}
+.more-menu[popover]:popover-open {
+    opacity: 1;
+    transform: none;
+    transition: transform var(--dur-liquid) var(--ease-liquid), opacity var(--dur-fast) var(--ease),
+        overlay var(--dur-liquid) allow-discrete, display var(--dur-liquid) allow-discrete;
+}
+@starting-style {
+    .more-menu[popover]:popover-open { opacity: 0; transform: scale(0.2); }
+}
+/* Reduced motion: it fades, nothing grows. */
+@media (prefers-reduced-motion: reduce) {
+    .more-menu[popover], .more-menu[popover]:popover-open { transform: none; transition-property: opacity, overlay, display; transition-duration: var(--dur-fade); }
+    @starting-style {
+        .more-menu[popover]:popover-open { transform: none; }
+    }
+}
+@media print { .more-menu { display: none !important; } }

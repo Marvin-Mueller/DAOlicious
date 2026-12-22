@@ -44,6 +44,15 @@ html:active-view-transition-type(tab)::view-transition-group(tab-pill) {
     animation-timing-function: var(--ease-liquid);
 }
 
+/* A segment of a segmented control: the page cross-fades briefly while the knob glides over
+   (js/seg-knob.js names it "seg-knob"). */
+html:active-view-transition-type(seg)::view-transition-old(page) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+html:active-view-transition-type(seg)::view-transition-new(page) { animation: page-fade-in var(--dur-fade) var(--ease) both; }
+html:active-view-transition-type(seg)::view-transition-group(seg-knob) {
+    animation-duration: var(--dur-liquid);
+    animation-timing-function: var(--ease-liquid);
+}
+
 /* The cooking mode rises from below like a sheet and sinks back down when it closes. */
 /* Reduced motion: the pages cross-fade (--dur-fade stays above 0), nothing moves. */
 html:active-view-transition-type(fade)::view-transition-old(page) { animation-name: page-fade-out; animation-duration: var(--dur-fade); }

@@ -373,7 +373,10 @@ Motion answers something the person just did or where they are going; it never d
   right over the old one, which drifts 28 % left and dims; back does the reverse. Sheets rise
   from below with the glass spring (`--ease-liquid`) and close by swiping down; "Kochen" grows
   into the cooking mode and the cooking mode shrinks back into it (type `cook`/`uncook`). A
-  thumbnail may grow into the photo it opens. Bars stay still while the page moves. Tabs
+  thumbnail may grow into the photo it opens. A "⋯" menu grows out of its button and shrinks
+  back into it (`js/more-menu.js`). The knob of a segmented control and the tab pill glide to
+  the new choice, the edge in the direction of travel first (`js/seg-knob.js`; a segment of
+  links cross-fades the page under it, type `seg`). Bars stay still while the page moves. Tabs
   cross-fade and keep their scroll place; tapping the tab you are on scrolls to the top. In
   the installed app a swipe from the left edge goes back (`js/swipe-back.js`, 35 % or a
   flick); the browser keeps its own gesture there.
