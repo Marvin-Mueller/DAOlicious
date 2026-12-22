@@ -78,6 +78,9 @@
 - Always check new word parts against false matches: what else contains the word
   part? ("wein" is in "Schwein", "mehl" in "mehligkochend".) Record a counterexample as
   a longer entry without traits or in the golden set.
+- An example counts like an ingredient ("Käse (z. B. Tofu)"), with one exception: varieties
+  named after plain potatoes, apples or pears ("Kartoffeln (z. B. Granola)", "Birnen (z. B.
+  Forelle)") are dropped before matching (`VarietyExamples`). No entry per variety is needed.
 - A substitute names in `fixes` what it solves. What it brings along itself (Haferdrink:
   gluten), the knowledge base finds via the name or `toCanonical`.
 - A substitute must not bring back anything it names in `fixes` (test
