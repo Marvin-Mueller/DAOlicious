@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /shopping nav-shopping
+spot: /recipe/* recipe-cook
 ---
 
 ## en
