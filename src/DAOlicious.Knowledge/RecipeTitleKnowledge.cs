@@ -37,6 +37,9 @@ public sealed class RecipeTitleKnowledge(KnowledgeBase knowledge, TraitMatcher t
     public KnowledgeGap GapOf(string canonicalName, string rawText) => knowledge.GapOf(canonicalName, rawText);
 
     /// <inheritdoc />
+    public bool LeavesFoodOpen(string canonicalName, string rawText) => knowledge.LeavesFoodOpen(canonicalName, rawText);
+
+    /// <inheritdoc />
     public Substitution? Find(string canonicalName, CookingContext context) => knowledge.Find(canonicalName, context);
 
     /// <summary>
