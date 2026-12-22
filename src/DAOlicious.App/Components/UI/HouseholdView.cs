@@ -7,13 +7,16 @@ using Microsoft.AspNetCore.Components.Routing;
 namespace DAOlicious.App.Components.UI;
 
 /// <summary>
-/// Base of pages and sheets over the household's recipes: every web view keeps its own page, so
+/// Base of pages and sheets over the household's data: every web view keeps its own page, so
 /// each one reads again when a sheet changed "Today for", a sync brought something or its address changed.
 /// </summary>
 public abstract class HouseholdView : ComponentBase, IDisposable
 {
     /// <summary>The household on this device.</summary>
-    [Inject] protected HouseholdKeeper Keeper { get; set; } = null!;
+    [Inject] protected HouseholdSync Household { get; set; } = null!;
+
+    /// <summary>The app's sign-in.</summary>
+    [Inject] protected AppSession Session { get; set; } = null!;
 
     /// <summary>The recipes to show.</summary>
     [Inject] protected AppRecipes Recipes { get; set; } = null!;
@@ -24,7 +27,7 @@ public abstract class HouseholdView : ComponentBase, IDisposable
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
-        Keeper.Changed += Refresh;
+        Household.Changed += Refresh;
         Navigation.LocationChanged += Follow;
         Read();
     }
@@ -35,7 +38,7 @@ public abstract class HouseholdView : ComponentBase, IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        Keeper.Changed -= Refresh;
+        Household.Changed -= Refresh;
         Navigation.LocationChanged -= Follow;
         GC.SuppressFinalize(this);
     }

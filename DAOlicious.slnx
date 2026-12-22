@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DAOlicious.App.Core.Tests/DAOlicious.App.Core.Tests.csproj" />
+    <Project Path="tests/DAOlicious.AppPages.Host/DAOlicious.AppPages.Host.csproj" />
     <Project Path="tests/DAOlicious.Architecture.Tests/DAOlicious.Architecture.Tests.csproj" />
     <Project Path="tests/DAOlicious.Data.Tests/DAOlicious.Data.Tests.csproj" />
     <Project Path="tests/DAOlicious.Domain.Tests/DAOlicious.Domain.Tests.csproj" />

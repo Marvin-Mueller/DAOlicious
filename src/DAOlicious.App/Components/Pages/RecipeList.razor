@@ -28,7 +28,7 @@
     </div>
 }
 
-@if (!Recipes.Samples && Keeper.Failure is { } failure && !Keeper.Syncing)
+@if (!Recipes.Samples && Household.Problem is { } failure && !Household.Syncing)
 {
     @if (_all > 0)
     {
@@ -60,7 +60,7 @@
         </p>
     }
 }
-else if (Keeper.Syncing)
+else if (Household.Syncing)
 {
     <LoadingShape Shape="rows" Count="6" />
     <p class="hint" role="status">@T["App.Loading"]</p>
@@ -70,7 +70,7 @@ else if (_today is { } party)
     @if (_all == 0)
     {
         @* After a failed load the notice above says it; "no recipes yet" would be a guess. *@
-        @if (Keeper.Failure is null)
+        @if (Household.Problem is null)
         {
             <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
         }

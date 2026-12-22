@@ -1,0 +1,50 @@
+@page "/shopping"
+@rendermode InteractiveServer
+@* The app's shopping tab with a list in memory instead of the device's. ?trouble=, ?unsent=, ?refused=
+   and ?empty= set the states around it. *@
+@if (Empty)
+{
+    <SyncGap Trouble="_retried ? null : Trouble" OnRetry="() => _retried = true" />
+}
+else
+{
+    <ShoppingTrip Lines="_lines" Today="new DateOnly(2026, 12, 22)" Me="Alex" Trouble="Trouble" Unsent="Unsent"
+                  Refused="_refused" OnRefusedSeen="() => _refused = null" OnTick="Tick" OnAdd="Add" />
+}
+
+@if (_ready)
+{
+    <span hidden data-ready></span>
+}
+
+@code {
+    private List<ShoppingLine> _lines = [Line("Milch", "dairy"), Line("Brot", "bakery"), Line("Karotten", "produce"), Line("Quark", "dairy")];
+    private IReadOnlyList<string>? _refused;
+    private bool _retried;
+    private bool _ready;
+
+    [SupplyParameterFromQuery(Name = "trouble")] private string? TroubleName { get; set; }
+    [SupplyParameterFromQuery] private bool Unsent { get; set; }
+    [SupplyParameterFromQuery] private bool Empty { get; set; }
+    [SupplyParameterFromQuery(Name = "refused")] private string? RefusedName { get; set; }
+
+    private SyncTrouble? Trouble => Enum.TryParse<SyncTrouble>(TroubleName, out var trouble) ? trouble : null;
+
+    protected override void OnInitialized() => _refused = RefusedName is null ? null : [RefusedName];
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Tick(ShoppingLine line) => _lines = [.. _lines.Select(l => l.Key == line.Key ? l with { Done = !l.Done } : l)];
+
+    private void Add((string Name, string? Department) line) => _lines.Add(Line(line.Name, line.Department ?? ShoppingDepartments.Other));
+
+    private static ShoppingLine Line(string name, string department) =>
+        new(ShoppingList.KeyOf(name), name, "", [], [], NoSubstituteKnown: false, [], Done: false, Department: department);
+}

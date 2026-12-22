@@ -84,7 +84,7 @@ public static class RecipeEvaluation
         ArgumentNullException.ThrowIfNull(dto);
         return new Substitution(
             FromCanonical: string.Empty,
-            ToDisplay: dto.ToDisplay,
+            ToDisplay: dto.GermanName ?? dto.ToDisplay,
             Context: ParseOr(dto.Context, CookingContext.Any),
             Quality: ParseOr(dto.Quality, SubstitutionQuality.Acceptable),
             Note: dto.Note)
@@ -97,6 +97,7 @@ public static class RecipeEvaluation
                     ParseTraits(r.Contains),
                     ParseTraits(r.MayContain))
                 : null,
+            TranslatedNames = [.. dto.ToDisplayNames?.Values ?? []],
             LabelCheck = dto.LabelCheck,
             Cooks = dto.Cooks,
             CookedAway = ParseTraits(dto.CookedAway) & PollenKinds.Kinds,
