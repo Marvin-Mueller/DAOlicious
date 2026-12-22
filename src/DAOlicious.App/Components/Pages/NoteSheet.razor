@@ -2,7 +2,7 @@
 @inherits HouseholdView
 
 @* The household's note, in a native sheet (ADR 0088); saving leads back to the recipe, which closes the sheet. *@
-@if (_shown is { } shown)
+@if (_shown is { } shown && !Recipes.Samples)
 {
     <RecipeNoteSheet Note="@shown.Extras?.Note" OnSave="Save" />
 }

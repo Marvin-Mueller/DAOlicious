@@ -133,7 +133,6 @@ take() {
       failed=true
     fi
   done 3<<<"$PAGES"
-  [ "$platform" = android ] && probe || true
   for file in "$OUT/$platform"-*.jpg; do
     echo "::group::$(basename "$file")"
     echo "@@screen $(basename "$file")"
@@ -145,23 +144,6 @@ take() {
   done
   # Only now, so that the pictures of a failed run can be looked at too.
   [ "$failed" = false ]
-}
-
-snap() { shoot "$OUT/android-probe-$1.png"; small "$OUT/android-probe-$1.png" "$OUT/android-probe-$1.jpg"; }
-probe() {
-  local size w h why="/recipe/demo-3 /recipe/demo-3/why/1"
-  size=$(adb shell wm size | tail -1 | tr -d '\r' | awk '{print $NF}'); w=${size%x*} h=${size#*x}
-  echo "probe size $w $h"
-  pull() { adb shell input swipe $((w/2)) $((h*53/100)) $((w/2)) $((h*4/100)) 250; sleep 3; }
-  look light; start "$why"; sleep 15; pull; snap full-light
-  look dark; sleep 6; snap full-switched-dark
-  start "$why"; sleep 15; snap half-dark; look light; sleep 6; snap half-switched-light; pull; snap full-switched-light
-  start "/recipe/demo-3 /recipe/demo-3/note"; sleep 15; snap note
-  adb shell input tap $((w/2)) $((h*70/100)); sleep 5; snap note-keyboard
-  adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton; sleep 8
-  look light; start "$why"; sleep 15; snap buttons-half-light; look dark; sleep 6; snap buttons-half-switched-dark
-  pull; snap buttons-full-switched-dark
-  adb shell dumpsys window | grep -iE 'appearance|LIGHT_' | head -20
 }
 
 fetch() { # run id, folder
