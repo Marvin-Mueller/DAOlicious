@@ -103,13 +103,15 @@ public sealed partial class KnowledgeBase(
         var histamines = loads.Select(l => l.Histamine)
             .Append(foods.Count > 0 ? whole.Histamine : null)
             .OfType<HistamineProfile>().ToList();
-        var histamine = histamines.Count == 0 ? null : new HistamineProfile(
-            histamines.Min(h => h.Class),
-            histamines.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
-            histamines.Any(h => h.FreshnessDependent));
+        var histamine = histamines.Count == 0 ? null : Worst(histamines);
         var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
         return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
+
+    private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods) => new(
+        foods.Min(h => h.Class),
+        foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
+        foods.Any(h => h.FreshnessDependent));
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
@@ -133,22 +135,24 @@ public sealed partial class KnowledgeBase(
     /// the compound ("Gemüsebrühe" → "Brühe"). Last, the last word of a longer name
     /// ("rote Zwiebeln"), see docs/knowledge-base/sources.md. A plant cream or milk goes by its
     /// plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
+    /// After alcohol and fish, shapes of a nut ("Haselnusskerne", "Mandelblättchen") are rated as
+    /// the nut.
     /// A powder or paste without an entry of its own is rated like its food, so it is never milder.
     /// A sauce nobody lists that certainly holds mustard ("Honig-Senf-Sauce") is rated like mustard.
     /// </summary>
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
     {
-        // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it.
+        // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
+        // ("Eis ohne Milch Walnuss") is, next to the food in front.
         var food = TraitMatcher.WithoutExclusions(canonicalName);
         return sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
-            ?? (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
-            ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
-            ?? (contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
-            ?? (PlantCreams.IsLastWord(food, out var plant)
-                ? sighi.HistamineOfPlantCream(plant)
-                : HistamineOfPowderOrHead(food, contains))
-            ?? (contains.HasFlag(FoodTraits.Mustard) && SauceWord().IsMatch(food) ? sighi.HistamineOf("senf") : null);
+            ?? (NutForms.NutThatStays(canonicalName) is { } parts ? HistamineOfBoth(parts.Food, parts.Nut)
+                : (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
+                    ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
+                    ?? (contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
+                    ?? HistamineOfPart(food, contains)
+                    ?? (contains.HasFlag(FoodTraits.Mustard) && SauceWord().IsMatch(food) ? sighi.HistamineOf("senf") : null));
     }
 
     [GeneratedRegex(@"(?:sauce|so(?:ß|ss)e|dressing|vinaigrette|marinade|dip|creme)[ns]?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
