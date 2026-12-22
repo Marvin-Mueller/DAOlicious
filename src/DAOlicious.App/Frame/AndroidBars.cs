@@ -44,10 +44,28 @@ internal static class AndroidBars
         bars.AppearanceLightNavigationBars = !dark;
     }
 
+    /// <summary>
+    /// The strip behind the system buttons. MAUI paints it only together with the tab bar, so on a
+    /// page without one it would keep the old theme's colour. Android 15 and newer ignore this:
+    /// there the page itself lies behind the buttons.
+    /// </summary>
+    /// <param name="window">The app's window.</param>
+    /// <param name="color">Both themes' colours.</param>
+    /// <param name="dark">The bars are dark.</param>
+    public static void PaintNavigationBar(Android.Views.Window? window, FrameColor color, bool dark)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+        {
+            window?.SetNavigationBarColor(In(color, dark));
+        }
+    }
+
     /// <summary>The colour for the theme the app shows now.</summary>
     /// <param name="color">Both themes' colours.</param>
-    public static Android.Graphics.Color Now(FrameColor color) =>
-        Color.FromArgb(IsDark ? color.Dark : color.Light).ToPlatform();
+    public static Android.Graphics.Color Now(FrameColor color) => In(color, IsDark);
+
+    private static Android.Graphics.Color In(FrameColor color, bool dark) =>
+        Color.FromArgb(dark ? color.Dark : color.Light).ToPlatform();
 
     private static void Tint(IToolbarHandler handler, MauiToolbar toolbar)
     {

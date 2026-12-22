@@ -237,8 +237,10 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
   means the bar's colour.
 - A theme switch does not restart the app, and an open sheet keeps the Material theme it was made with,
   so `FrameSheet` paints its frame and handle again itself, and sets the clock and the system buttons
-  of its own window. Its style (`FrameSheetDialog`) turns on edge
-  to edge, otherwise a strip of the page shows under the sheet.
+  of its own window. Its style (`FrameSheetDialog`) turns on edge to edge, otherwise a strip of the
+  page shows under the sheet.
+- Up to Android 14 the strip behind the system buttons has a colour of its own. MAUI sets it only while
+  the tab bar shows, so `MainActivity` sets it too on every theme switch (recipe page, cooking mode).
 
 **Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
 bars, put together from the same parts as the web's `RecipeDetail`:
