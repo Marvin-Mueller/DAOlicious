@@ -152,6 +152,7 @@ def master_ci() -> list[Line]:
     week = [r for r in runs["workflow_runs"] if days_since(r["created_at"]) <= 7 and r["conclusion"]]
     red = sum(r["conclusion"] == "failure" for r in week)
     flaky = 0
+    perf: dict[str, dict[str, float]] = {}
     for run in week[:10]:
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=50")
         for job in (jobs or {}).get("jobs", []) if isinstance(jobs, dict) else []:
@@ -159,8 +160,40 @@ def master_ci() -> list[Line]:
                 log = subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{job['id']}/logs"],
                                      capture_output=True, text=True, check=False).stdout
                 flaky += sum(int(n) for n in re.findall(r"(\d+) flaky", log))
+                perf = perf or e2e_perf(log)
     return [Line("Tests", "Red CI runs on master (7 days)", f"{red} of {len(week)}", "0", red == 0),
-            Line("Tests", "Flaky E2E tests in the last 10 master runs", str(flaky), "≤ 2", flaky <= 2)]
+            Line("Tests", "Flaky E2E tests in the last 10 master runs", str(flaky), "≤ 2", flaky <= 2),
+            *perf_lines(perf)]
+
+
+def e2e_perf(log: str) -> dict[str, dict[str, float]]:
+    """The "perf" lines of the E2E run (perf-budget and instant-budget specs): kind -> name -> value.
+    A run overtaken by a newer push has none; after a retry the last try counts."""
+    found: dict[str, dict[str, float]] = {}
+    for kind, name, ms in re.findall(r"\bperf (tap|stored) (.+?): (\d+) ms", log):
+        found.setdefault(kind, {})[name] = float(ms)
+    for page, lcp, cls in re.findall(r"\bperf (/\S*): \d+ files, LCP (\d+) ms, CLS ([\d.]+)", log):
+        found.setdefault("lcp", {})[page] = float(lcp)
+        found.setdefault("cls", {})[page] = float(cls)
+    return found
+
+
+def perf_lines(perf: dict[str, dict[str, float]]) -> list[Line]:
+    """The slowest value of the newest measured master run, against e2e/perf-budget.json."""
+    budget = json.loads((ROOT / "e2e/perf-budget.json").read_text(encoding="utf-8"))
+    lines = []
+    for kind, metric, key, unit in (("lcp", "largest LCP of the core pages", "lcpMs", " ms"),
+                                    ("cls", "largest CLS of the core pages", "cls", ""),
+                                    ("tap", "slowest core tap, slow network", "tapMs", " ms"),
+                                    ("stored", "slowest stored page, slow network", "storedPageMs", " ms")):
+        values = perf.get(kind)
+        if not values:
+            lines.append(Line("Performance", f"E2E: {metric}", "?", f"≤ {budget[key]}{unit}", None))
+            continue
+        name, value = max(values.items(), key=lambda item: item[1])
+        lines.append(Line("Performance", f"E2E: {metric}", f"{value:g}{unit} ({name})",
+                          f"≤ {budget[key]}{unit}", value <= budget[key]))
+    return lines
 
 
 def workflow_green(category: str, metric: str, file: str) -> Line:
