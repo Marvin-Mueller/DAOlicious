@@ -65,44 +65,22 @@ async function until(page: Page, action: () => Promise<void>): Promise<number> {
   return await took.jsonValue() as number;
 }
 
-test('Loaded ahead: tabs never opened before open at once on a slow network', async ({ page }) => {
-  test.setTimeout(90_000);
+test('Loaded ahead: tabs and a recipe never opened before open at once on a slow network', async ({ page }) => {
   const seen = watch(page);
   await start(page, '/', seen);
   expect(seen).toEqual(expect.arrayContaining(['/week', '/shopping', '/eating-out/menu', '/diary']));
   expect(new Set(seen).size, 'nothing is fetched twice').toBe(seen.length);
   expect(seen.length).toBeLessThanOrEqual(20);
+  const href = seen.find(path => path.startsWith('/recipe/'));
+  expect(href, 'a recipe on screen is loaded ahead').toBeTruthy();
 
-  // Another spec may store something in this shared household between loading and tapping; the
-  // copy is then rightly not used, so the next try takes another tab.
-  const tabs = ['/week', '/shopping', '/diary'];
-  await expect(async () => {
-    await page.context().unrouteAll({ behavior: 'ignoreErrors' });
-    await start(page, '/', seen);
-    await slowNetwork(page);
-    const tab = tabs.shift();
-    expect(tab, 'a tab not opened yet').toBeTruthy();
-    expect(await until(page, () => page.locator(`.tabbar a[href="${tab}"]`).click())).toBeLessThan(400);
-  }).toPass({ timeout: 80_000 });
-});
-
-test('Loaded ahead: a recipe never opened before opens at once on a slow network', async ({ page }) => {
-  test.setTimeout(90_000);
-  const seen = watch(page);
-  const opened: string[] = [];
-  // Several tries as above, each with a recipe that was only ever loaded ahead.
-  await expect(async () => {
-    await page.context().unrouteAll({ behavior: 'ignoreErrors' });
-    await start(page, '/', seen);
-    const href = seen.find(path => /^\/recipe\/[^/?]+$/.test(path) && !opened.includes(path));
-    expect(href, 'a recipe on screen is loaded ahead').toBeTruthy();
-    opened.push(href!);
-    await slowNetwork(page);
-    const link = page.locator(`main a[href="${href}"]`).filter({ visible: true }).first();
-    expect(await until(page, () => link.click())).toBeLessThan(400);
-    await expect(page).toHaveURL(new RegExp(`${href}$`));
-    await expect(page.locator('h1')).toBeVisible();
-  }).toPass({ timeout: 80_000 });
+  await slowNetwork(page);
+  expect(await until(page, () => page.locator('.tabbar a[href="/week"]').click())).toBeLessThan(400);
+  await until(page, () => page.locator('.tabbar a[href="/"]').click());
+  const link = page.locator(`main a[href="${href}"]`).filter({ visible: true }).first();
+  expect(await until(page, () => link.click())).toBeLessThan(400);
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.locator('h1')).toBeVisible();
 });
 
 test('Loaded ahead: scrolling through a long list stays under the limit per page', async ({ page }) => {

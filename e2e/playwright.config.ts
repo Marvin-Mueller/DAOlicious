@@ -15,9 +15,9 @@ const firstRun = /.*\.first-run\.spec\.ts/;
 // Specs that switch areas of the app on and off (ADR 0078) change the whole fresh household's
 // tabs and pages: they run alone, after the first-run specs and before the fresh specs.
 const areas = /.*\.areas\.spec\.ts/;
-// Specs that count how often a page refreshes: any write of another spec to the household refreshes
+// Specs that count how often a page refreshes or what is loaded ahead: any write of another spec to the household refreshes
 // it too, so they run alone on the fresh household, one after the other, before the fresh specs.
-const alone = /(live|instant)-pages\.fresh\.spec\.ts/;
+const alone = /(live-pages|instant-pages|instant-prefetch)\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.

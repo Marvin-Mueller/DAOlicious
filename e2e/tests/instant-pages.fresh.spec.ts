@@ -41,14 +41,18 @@ const slowNetwork = (page: Page) => page.context().route('**/*', async route => 
 });
 
 /** Goes to a page like a tap on a link does; the milliseconds until it is on screen. */
-const open = (page: Page, path: string) => page.evaluate(to => new Promise<number>(done => {
-  const { Blazor } = window as unknown as { Blazor: {
-    navigateTo: (p: string) => void; addEventListener: (e: string, f: () => void) => void; removeEventListener: (e: string, f: () => void) => void } };
-  const from = performance.now();
-  const shown = () => { Blazor.removeEventListener('enhancedload', shown); done(performance.now() - from); };
-  Blazor.addEventListener('enhancedload', shown);
-  Blazor.navigateTo(to);
-}), path);
+const open = async (page: Page, path: string) => {
+  // After a full load the page can be up before its scripts are.
+  await page.waitForFunction(() => 'Blazor' in window);
+  return page.evaluate(to => new Promise<number>(done => {
+    const { Blazor } = window as unknown as { Blazor: {
+      navigateTo: (p: string) => void; addEventListener: (e: string, f: () => void) => void; removeEventListener: (e: string, f: () => void) => void } };
+    const from = performance.now();
+    const shown = () => { Blazor.removeEventListener('enhancedload', shown); done(performance.now() - from); };
+    Blazor.addEventListener('enhancedload', shown);
+    Blazor.navigateTo(to);
+  }), path);
+};
 
 const stamp = (page: Page) => page.locator('[data-live]').getAttribute('data-live-version');
 
