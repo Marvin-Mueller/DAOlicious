@@ -66,6 +66,10 @@ class UnknownRecipeError(ValueError):
     """The homemade recipe does not exist, or the household does not have it (ADR 0036)."""
 
 
+class NotRatedError(RuntimeError):
+    """The scorer failed on some recipes, so they keep the rating from before."""
+
+
 def _delete_link(conn: sqlite3.Connection, household: str, canonical_name: str) -> None:
     """Drops the household's link for *canonical_name*, matched like the rebuild matches lines.
 
@@ -155,6 +159,13 @@ def rebuild(
     Runs up to :data:`MAX_DEPTH` passes, so a homemade recipe that itself links a line
     (pesto with our own oil) is rated before the recipes that use it.
     """
+    return _rebuild(conn, db_path, household, score_many)[0]
+
+
+def _rebuild(
+    conn: sqlite3.Connection, db_path: str, household: str, score_many: ScoreMany | None
+) -> tuple[int, set[str]]:
+    """:func:`rebuild`, also naming the recipes the scorer failed on."""
     score = score_many if score_many is not None else score_recipes
     home = Household(conn, db_path, household)
     hosts = _hosts(home)
@@ -164,17 +175,18 @@ def rebuild(
         (household, json.dumps([h for h in hosts if home.used(home.row(h), h)])),
     )
     rated = 0
+    failed: set[str] = set()
     for _ in range(MAX_DEPTH):
         overlays, own = _overlays_due(home, hosts), homemade_own.due(home)
         if not overlays and not own:
             break
-        for row, stamp, enriched in _score(score, overlays):
+        for row, stamp, enriched in _score(score, overlays, failed):
             _store_overlay(home, row, stamp, enriched)
             rated += 1
-        for row, stamp, enriched in _score(score, own):
+        for row, stamp, enriched in _score(score, own, failed):
             homemade_own.store(home, row, stamp, enriched)
             rated += 1
-    return rated
+    return rated, failed
 
 
 def refresh(db_path: str, household: str | None, score_many: ScoreMany | None = None) -> int:
@@ -183,26 +195,43 @@ def refresh(db_path: str, household: str | None, score_many: ScoreMany | None = 
     Never fails the save: what goes wrong here is caught up on the next start
     (:func:`rebuild_all`). A household without links pays one small read.
     """
+    try:
+        if household is not None:
+            return refresh_strictly(db_path, household, score_many)
+        conn = connect(db_path)
+        try:
+            create_schema(conn)
+            return rebuild_all(conn, db_path, score_many)
+        finally:
+            conn.close()
+    except (sqlite3.Error, *_SCORE_ERRORS):
+        _log.warning("homemade overlays not refreshed for household %s", household, exc_info=True)
+        return 0
+
+
+def refresh_strictly(db_path: str, household: str, score_many: ScoreMany | None = None) -> int:
+    """:func:`refresh` for a run of its own: raises when a recipe keeps its old rating.
+
+    What could be rated is stored first, so the error reports only the rest.
+    """
     conn = connect(db_path)
     try:
         create_schema(conn)
-        if household is None:
-            return rebuild_all(conn, db_path, score_many)
         if household not in _households(conn):
             return 0
-        rated = rebuild(conn, db_path, household, score_many)
+        rated, failed = _rebuild(conn, db_path, household, score_many)
         conn.commit()
-    except (sqlite3.Error, *_SCORE_ERRORS):
-        conn.rollback()
-        _log.warning("homemade overlays not refreshed for household %s", household, exc_info=True)
-        return 0
     finally:
         conn.close()
+    if failed:
+        raise NotRatedError(f"Not rated with the homemade links: {', '.join(sorted(failed))}")
     return rated
 
 
-def _score(score: ScoreMany, due: list[Due]) -> list[tuple[dict[str, Any], str, dict[str, Any]]]:
-    """Rated hosts with their stamps; a host the scorer fails on is left out and logged.
+def _score(
+    score: ScoreMany, due: list[Due], failed: set[str]
+) -> list[tuple[dict[str, Any], str, dict[str, Any]]]:
+    """Rated hosts with their stamps; a host the scorer fails on goes to *failed* and is logged.
 
     Its stored row keeps the old stamp, so the next rebuild tries it again, and one broken
     host never holds back the overlays of all the others.
@@ -216,13 +245,15 @@ def _score(score: ScoreMany, due: list[Due]) -> list[tuple[dict[str, Any], str, 
                 (row, stamp, enriched)
                 for (row, _, stamp), enriched in zip(batch, results, strict=True)
             )
+            failed.difference_update(str(row["id"]) for row, _, _ in batch)
             continue
         except _SCORE_ERRORS:
             if len(batch) == 1:
+                failed.add(str(batch[0][0]["id"]))
                 _log.warning("homemade overlay not rated: %s", batch[0][0]["id"], exc_info=True)
                 continue
         for one in batch:
-            rated.extend(_score(score, [one]))
+            rated.extend(_score(score, [one], failed))
     return rated
 
 
@@ -303,7 +334,7 @@ def _run(args: argparse.Namespace) -> int:
     if args.action == "unlink":
         return unlink(args.db, args.household, args.ingredient)
     if args.action == "refresh":
-        return refresh(args.db, args.household)
+        return refresh_strictly(args.db, args.household)
     conn = connect(args.db)
     try:
         create_schema(conn)
@@ -331,6 +362,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except UnknownRecipeError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
+    except NotRatedError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     print(f"Summary: {rated} rated.")
     return 0
 

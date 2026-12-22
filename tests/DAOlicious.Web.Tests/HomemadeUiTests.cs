@@ -267,6 +267,36 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
     }
 
     [Fact]
+    public void Unmarked_SkipsTheSecondFlagOfADoubledIngredient_AndListsCarriedOnes()
+    {
+        var first = StockFlag() with { DisplayName = "Quark", CanonicalName = "quark" };
+        var second = first with { Role = "Garnish" };
+        var carried = first with { Via = "stock" };
+        RecipeIngredientDto[] lines =
+        [
+            new("200 g Quark", "quark", 200, "g", "Supporting"),
+            new("100 g Quark", "quark", 100, "g", "Garnish"),
+        ];
+        FlaggedIngredientDto[] flags = [first, second, carried];
+
+        Assert.Equal([carried], IngredientMarks.Unmarked(IngredientMarks.Match(lines, flags), flags));
+        Assert.Equal(flags, IngredientMarks.Unmarked([null, null], flags));
+    }
+
+    [Fact]
+    public async Task ImportPage_ListsALinkButNotTheRefreshAfterASave()
+    {
+        _ = ((ImportJobScheduler)Jobs).EnqueueHomemadeRefresh(null);
+        Assert.DoesNotContain("Selbst gemacht festlegen", await ImportPageAsync(), StringComparison.Ordinal);
+
+        _ = Jobs.EnqueueHomemade("gem\u00FCsebouillon", "stock");
+        Assert.Contains("Selbst gemacht festlegen", await ImportPageAsync(), StringComparison.Ordinal);
+    }
+
+    private async Task<string> ImportPageAsync() =>
+        WebUtility.HtmlDecode(await Client.GetStringAsync(new Uri("/import", UriKind.Relative)));
+
+    [Fact]
     public async Task LinkedLineWithAProblemInside_GetsItsDotAndReason()
     {
         SetupSoupAndStock(new FlaggedIngredientDto("Tomate", "Supporting", "Avoid", [], false, "None", null, CanonicalName: "tomate", Via: "stock"));

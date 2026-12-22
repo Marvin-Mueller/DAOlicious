@@ -196,6 +196,13 @@ public sealed class HomemadeOverlayReadTests : IDisposable
     [InlineData("Sole au Beurre", "beurre", false)]
     [InlineData("Pesto alla Genovese", "pesto", true)]
     [InlineData("Erdnussbutter", "butter", false)]
+    [InlineData("Cr\u00E8me de Cassis", "cr\u00E8me de cassis", true)]
+    [InlineData("Unsere Cr\u00E8me de Cassis, selbst gemacht", "cr\u00E8me de cassis", true)]
+    [InlineData("Kir mit Cr\u00E8me de Cassis", "cr\u00E8me de cassis", false)]
+    [InlineData("Cr\u00E8me de Cassis (500 ml)", "cr\u00E8me de cassis", true)]
+    [InlineData("Leche de coco", "leche", false)]
+    [InlineData("Leche de coco (1 l)", "leche", false)]
+    [InlineData("Leche de coco", "leche de coco", true)]
     [InlineData("", "butter", false)]
     [InlineData("Butter", "", false)]
     public void Title_IsTheIngredient_OnlyAsItsName(string title, string ingredient, bool expected) =>

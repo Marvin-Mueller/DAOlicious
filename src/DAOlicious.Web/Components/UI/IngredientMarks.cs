@@ -25,7 +25,7 @@ public static class IngredientMarks
         var byName = new Dictionary<string, FlaggedIngredientDto>(StringComparer.OrdinalIgnoreCase);
         foreach (var flag in flags.Where(f => f.Via is null))
         {
-            _ = byName.TryAdd(Normalize(flag.CanonicalName ?? flag.DisplayName), flag);
+            _ = byName.TryAdd(NameOf(flag), flag);
         }
 
         var marks = ingredients.Select(i => byName.GetValueOrDefault(Normalize(i.CanonicalName))).ToList();
@@ -50,6 +50,21 @@ public static class IngredientMarks
             .OrderByDescending(FlagText.Blocks)
             .FirstOrDefault();
     }
+
+    /// <summary>
+    /// The flags no line shows, to be listed on their own. An ingredient listed twice has one flag
+    /// per line but <see cref="Match"/> marks both with the first, so flags of this recipe compare by name.
+    /// </summary>
+    public static IEnumerable<FlaggedIngredientDto> Unmarked(
+        IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> flags)
+    {
+        ArgumentNullException.ThrowIfNull(marks);
+        ArgumentNullException.ThrowIfNull(flags);
+        var shown = marks.OfType<FlaggedIngredientDto>().Select(NameOf).ToHashSet(StringComparer.Ordinal);
+        return flags.Where(f => f.Via is not null || !shown.Contains(NameOf(f)));
+    }
+
+    private static string NameOf(FlaggedIngredientDto flag) => Normalize(flag.CanonicalName ?? flag.DisplayName);
 
     /// <summary>"Sahne (Rahm)" → "sahne".</summary>
     public static string Normalize(string name)

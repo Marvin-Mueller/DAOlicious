@@ -407,7 +407,7 @@ def test_own_version_left_over_from_a_failed_unlink_is_caught_up_on_start(db):
 def test_refresh_command_rates_for_the_named_household(db, monkeypatch):
     calls: list[tuple[str, str]] = []
     monkeypatch.setattr(
-        homemade, "refresh", lambda path, household: calls.append((path, household)) or 0
+        homemade, "refresh_strictly", lambda path, household: calls.append((path, household)) or 0
     )
 
     assert homemade.main(["--db", db, "--household", "h2", "refresh"]) == 0
@@ -426,6 +426,22 @@ def test_refresh_without_links_scores_nothing_and_never_raises(db):
     conn.commit()
     conn.close()
     assert homemade.refresh(db, "home", FailingOn("soup")) == 0
+
+
+def test_refresh_command_fails_when_a_recipe_keeps_its_old_rating(db, monkeypatch, capsys):
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
+    conn = connect(db)
+    conn.execute("UPDATE recipes SET servings = 2 WHERE id = 'soup'")
+    upsert_recipe(conn, _recipe("stew", "Gemüsebouillon"), NOW)
+    add_membership(conn, "stew", "home", NOW)
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(homemade, "score_recipes", FailingOn("soup"))
+
+    assert homemade.main(["--db", db, "refresh"]) == 1
+
+    assert "soup" in capsys.readouterr().err
+    assert "stew" in _overlay(db)
 
 
 def test_the_homemade_recipes_yield_reaches_the_scorer(db):
@@ -470,6 +486,15 @@ def test_the_homemade_recipes_yield_reaches_the_scorer(db):
         ("Bouillon", ["Ergibt 1/2 Liter."], None),
         ("Bouillon", ["Ergibt 3 l Kochwasser."], None),
         ("Pesto (250 g pro Glas)", [], None),
+        ("Pesto (500 g - 1 kg)", [], None),
+        ("Bouillon (500 ml bis 1 Liter)", [], None),
+        ("Bouillon (500 ml \u2013 1 l)", [], None),
+        ("Bouillon (500 Milliliter bis 1 Liter)", [], None),
+        ("Bouillon", ["Ergibt 500 ml Konzentrat. Ergibt 5 Liter."], None),
+        ("Bouillon", ["Ergibt 500 ml \u2013 1 l."], None),
+        ("Bouillon", ["Ergibt 1.500 ml."], None),
+        ("Bouillon", ["Ergibt 0,125 l."], (0.125, "l")),
+        ("Tomatensauce aus 5 kg Tomaten", ["Ergibt 2 l."], (2.0, "l")),
     ],
 )
 def test_yield_is_read_only_where_the_text_says_so(title, steps, expected):

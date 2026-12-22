@@ -163,6 +163,8 @@ Gemüsebouillon").
 - Golden lines: a soup with stock turns "Passt" for histamine with a clean homemade stock.
 
 ## Known limits
+- "Spaghetti Pesto" (no connecting word) counts as pesto by its title. It is offered only when the
+  recipe has no pesto line of its own, and nothing is linked without the person's tap.
 - Written variants on top of an own version are rated without the links.
 - Nutrition of a recipe with a linked line still follows the bought product (stage e).
 - Deleting the household's own version of a homemade recipe reaches the other recipes with the

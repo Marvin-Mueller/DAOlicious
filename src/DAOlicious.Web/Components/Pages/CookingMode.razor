@@ -79,11 +79,11 @@ else
                 <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" /></p>
                 @* Lines carry their substitute only when every flag found its line (IngredientMarks); flags
                    without a line, also those inside a homemade ingredient, are listed here. *@
-                @if (_recipe.Flags.Any(f => !marks.Contains(f)))
+                @if (IngredientMarks.Unmarked(marks, _recipe.Flags).OrderByDescending(FlagText.Blocks).ToList() is { Count: > 0 } unmarked)
                 {
                     <p class="cook-step__sub">@T["Cook.WatchOut"]</p>
                     <ul class="list cook-step__list cook-step__watch">
-                        @foreach (var flag in _recipe.Flags.Where(f => !marks.Contains(f)).OrderByDescending(FlagText.Blocks))
+                        @foreach (var flag in unmarked)
                         {
                             <li>@WithSwap(flag, WatchLine(flag))</li>
                         }

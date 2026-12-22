@@ -15,14 +15,33 @@ public static partial class HomemadeTitles
     public static bool Names(string? title, string? ingredient)
     {
         var name = StoredHomemadeLink.Key(ingredient);
-        var main = Tail().Replace(StoredHomemadeLink.Key(Rest().Split(title ?? "", 2)[0]), "").TrimEnd();
-        return name.Length > 0 && (main == name
-            || main.EndsWith(' ' + name, StringComparison.Ordinal) || main.EndsWith('-' + name, StringComparison.Ordinal));
+        if (name.Length == 0)
+        {
+            return false;
+        }
+
+        // The whole title too: the ingredient may hold a connector itself ("Cr\u00E8me de Cassis").
+        // "Leche de coco" is no milk: after "de" or "von" the name goes on.
+        var whole = title ?? "";
+        var end = Rest().Matches(whole).FirstOrDefault(m => !NameGoesOn().IsMatch(m.Value))?.Index ?? whole.Length;
+        return IsName(whole, name) || IsName(whole[..end], name);
+    }
+
+    /// <summary>True when <paramref name="title"/> ends with the name and nothing before it connects to it.</summary>
+    private static bool IsName(string title, string name)
+    {
+        var bare = Tail().Replace(StoredHomemadeLink.Key(title), "").TrimEnd(' ', ',');
+        return bare == name || ((bare.EndsWith(' ' + name, StringComparison.Ordinal) || bare.EndsWith('-' + name, StringComparison.Ordinal))
+            && !Rest().IsMatch(bare[..^name.Length]));
     }
 
     /// <summary>Where the dish's name ends and what goes with it begins.</summary>
     [GeneratedRegex(@"[,(:|]|\s(?:mit|ohne|aus|auf|an|in|im|f\u00FCr|und|nach|zu|zum|zur|von|vom|with|without|from|for|and|of|con|sin|para|y|de|del|di|della|au|aux|al|alla|allo|alle|[\u00E0a]\sla|\u00E0)\s|\sall[\u0027\u2019]|\s[&\u2013-]\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Rest();
+
+    /// <summary>The connectors of <see cref="Rest"/> that narrow the name down to another food.</summary>
+    [GeneratedRegex(@"^\s(?:von|vom|of|de|del|di|della)\s$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NameGoesOn();
 
     /// <summary>How people call the homemade one, after the name; on the upper-case key.</summary>
     [GeneratedRegex(@"\s+(?:(?:SELBER|SELBST)[ -]?(?:GEMACHTE?S?|MACHEN)|HAUSGEMACHT|GRUNDREZEPT|REZEPT|HOMEMADE|RECIPE|CASER[OA])$", RegexOptions.CultureInvariant)]
