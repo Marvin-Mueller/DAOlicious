@@ -871,3 +871,15 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
 10 Holunderblütendolden                => - ; -
 200 g Nachos                           => - ; -
+
+# --- everyday spellings of listed foods (everyday-names-histamine) ---
+100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet
+150 g Goudakäse                        => Milk ; AnimalRennet
+50 g Parmesankäse                      => AnimalRennet, Milk ; -
+100 g Pancetta, in Würfeln             => MammalMeat, Meat, Pork ; -
+80 g Bresaola                          => MammalMeat, Meat ; -
+400 g Eierspätzli                      => Gluten, Egg, Fructans, Wheat ; -
+2 Brötchen vom Vortag                  => Gluten, Fructans, Wheat ; Soy, Milk, Sesame, Lupin
+3 EL Weckmehl                          => Gluten, Fructans, Wheat ; -
+1 Handvoll Rucolablätter               => - ; -
+100 g Schinkenwürfel                   => MammalMeat, Meat, Pork ; -

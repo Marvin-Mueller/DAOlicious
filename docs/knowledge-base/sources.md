@@ -63,6 +63,7 @@
 | TGL | Ingredient lists of cake glaze, read 2026-12-22: Dr. Oetker "Tortenguss klar" (knuspr.de) and "Tortenguss rot ungezuckert" (rewe.de), Belbake "Tortenguss klar" (Open Food Facts): starch, carrageenan (E 407), potassium tartrates. lecker.de, Katharina Klieme, "Tortenguss selber machen": 2 tbsp starch in 3 to 4 tbsp water for 150 ml juice | cake glaze (`live-gaps-mixes`): the histamine rating of the listed carrageenan, the only part the list does not rate well tolerated; swap: a glaze of starch, without a `ratio` because the source gives an amount per juice, not per packet |
 | SBI | Ingredient lists of sauce binder, read 2026-12-22: Mondamin "Soßenbinder hell" (knuspr.de: potato starch, milk sugar, maltodextrin, rice flour) and "dunkel" (plus colour E 150c), Frießinger Mühle "Soßenbinder für helle Soßen" (Open Food Facts: starch, maltodextrin, milk sugar) | sauce binder: the histamine rating of starch (milk sugar and maltodextrin are listed as well tolerated too); a low lactose load, because milk sugar is an ingredient of the common brands but a dish takes only a spoonful or two; milk stays "depends on the product", since binders without it are sold; swap: plain starch |
 | NAC | Ingredient lists of salted tortilla chips on Open Food Facts, read 2026-12-22: K-Classic (maize flour, sunflower oil, salt), Chio "Tortillas Salted" (maize flour, oil, starch, salt, sugar, emulsifier) | "Nacho" and "Tortillachip" without a flavour: the histamine rating of maize. A name or line with any other word than a plain one ("gesalzen", "Bio", "Mais") counts as flavoured and does not take it ("Käse-Nachos", "Nachos, Käse", "BBQ-Nachos") |
+| EVD | Read 2026-12-22: rewe.de Lexikon "Speck" (pancetta and bacon are belly bacon, lardo is back fat); Wikipedia (en) "Guanciale" (pork cheek, salted, air-cured for weeks to months); visittuscany.com "Lardo di Colonnata IGP" (back fat, salted and matured in marble troughs); milanofree.it "La bresaola" (beef leg, salted 10 to 20 days, dried, aged 2 to 4 weeks, eaten raw); Duden, synonyms of "Paniermehl" (Brösel, Semmelbrösel, Weckmehl); rewe.de, ja! "Schinkenwürfel" (diced raw ham) | everyday spellings (`everyday-names-histamine`): pancetta, guanciale, lardo and bacon take the list's "Speck", bresaola its "Trockenfleisch", Brösel and Weckmehl the entry of Paniermehl; cheeses written with "käse", cashew kernels, rocket leaves, spaetzle, barley and spelt grains, rolls, baguette, ciabatta and croutons take the entry of the same food. A bare "Schinken" and "Schinkenwürfel" stay a histamine gap: the name does not say raw or cooked, and the list rates the two apart. A filling in front ("Käse-Spätzle", "belegte Brötchen") is a dish and does not take the rating |
 
 ## Rules for new entries (`traits.json`)
 - "Contains" only if the product practically does not exist without the trait;
@@ -142,12 +143,13 @@ because it is made with or without aubergine), and the names of the accuracy aud
 Fleisch", paneer → "Frischkäse", miso → "Sojaprodukte", kumquat and candied peel →
 "Zitrusfrüchte", nori → "Nori-Algen", wasabi → "Meerrettich", garam masala → "Scharfe Gewürze",
 seeds and pods of listed spices, pear and carrot juice → their fruit; sources in the code
-comment); a part word after the food in one
+comment), and everyday spellings of listed foods (pancetta and bacon → "Speck", "Cheddarkäse" →
+"Hartkäse", spaetzle → "Teigwaren", rolls and baguette → "Brot"; source EVD); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
-an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt") or the name says
+an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt", "Käse-Spätzle") or the name says
 pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white under "Ei", mint and
 spices the list does not name stay out on purpose; so do mayonnaise and mango chutney (the kind
 of vinegar decides, and it varies by product), buckwheat flour (the list rates unhulled buckwheat

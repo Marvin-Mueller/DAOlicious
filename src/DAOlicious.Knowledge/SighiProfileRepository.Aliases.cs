@@ -35,6 +35,12 @@ public sealed partial class SighiProfileRepository
         "lupinen", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
     ];
 
+    /// <summary>Bread, dough and pasta entries: with a filling in front the name is a dish, not the plain food.</summary>
+    private static readonly string[] FillableKeys = ["teigwaren", "brot", "backwaren"];
+
+    /// <summary>Fillings the list has no entry of its own for, so <see cref="Known"/> cannot tell them apart.</summary>
+    private static readonly string[] FillingWords = ["käse", "schinken", "wurst", "belegt", "gefüllt"];
+
     private static Dictionary<string, string> BuildHistamineAliases()
     {
         var groups = new (string Target, string[] Names)[]
@@ -224,6 +230,25 @@ public sealed partial class SighiProfileRepository
                 "soßenbinder hell", "soßenbinder dunkel", "sossenbinder hell", "sossenbinder dunkel"]),
             ("holunderblütensirup", ["holunderblüte", "holunderblütendolde", "holunderdolde"]),
             ("mais", ["nacho", "nachochip", "tortillachip", "tortilla chips"]),
+            // Everyday spellings of listed foods (sources.md EVD). Guanciale, pancetta and lardo are cured
+            // cheek, belly and back fat, so they are "Speck" like bacon; bresaola is salted, air-dried
+            // raw beef. A bare "Schinken" and "Schinkenwürfel" stay a gap: the name does not say
+            // raw or cooked ham, and the list rates the two apart.
+            ("hartkäse", ["cheddarkäse", "parmesankäse", "manchegokäse", "emmentalerkäse"]),
+            ("gereifter käse", ["goudakäse"]),
+            ("junger gouda", ["junger goudakäse"]),
+            ("halbhartkäse", ["edamerkäse", "tilsiterkäse"]),
+            ("speck", ["bacon", "baconwürfel", "pancetta", "pancettawürfel", "guanciale", "lardo", "lardo di colonnata"]),
+            ("trockenfleisch", ["bresaola"]),
+            ("wildfleisch", ["wildgulasch", "wildragout"]),
+            ("cashewnuss", ["cashew", "cashewkern", "cashewmus"]),
+            ("rucola", ["rucolablatt", "rucolablätter"]),
+            ("teigwaren", ["spätzle", "eierspätzle", "eierspätzli", "knöpfle"]),
+            ("getreide", ["gerstengraupen", "perlgraupen", "dinkelkorn", "dinkelkörner"]),
+            ("brot", ["baguette", "ciabatta", "brötchen", "vollkornbrötchen", "burgerbrötchen", "hamburgerbrötchen",
+                "laugenbrötchen", "fladenbrote", "crouton", "croûton", "brötchen vom vortag", "baguette vom vortag",
+                "brot vom vortag"]),
+            ("backwaren", ["brösel", "weckmehl"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)
@@ -282,10 +307,11 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// An earlier word only describes the last one ("rote", "Bio", "Rapsöl oder"): it is no base
-    /// word and no food of its own with another list entry.
+    /// word, no food of its own with another list entry and no filling ("Käse-Spätzle").
     /// </summary>
     private bool DescribesOnly(string word, string lastKey) =>
         !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
+        && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.StartsWith(f, StringComparison.Ordinal)))
         && (Known(word) is not { } own || own == lastKey);
 
     private string? Known(string word)
