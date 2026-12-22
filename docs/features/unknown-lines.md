@@ -44,6 +44,8 @@ Gemüse", "Wurzelgemüse") may contain celery and the other vegetable traits (`t
 `mixture`), but only as plain food: every other word of the line must be an amount, a cut or a
 reviewed word such as "nach Wahl" (`addsNothing`). Any other word ("Gemüse, im Teigmantel") leaves
 the allergens open and keeps the celery hint, so a word the list lacks never makes a line Green.
+"Gemüse allgemein" is also the histamine list's entry for vegetables without one of their own: on a
+line that names its vegetable ("2 Zucchini") that vegetable answers, not the mixture.
 Corn chips count only without a flavour. For the FODMAP groups, salicylates and nickel the lists
 hold only the high sources, so for these "checked" means "no known high source" (`sources.md`, row
 AFR). Foods that depend on the product (flavourings, sweeteners, olive spreads) stay out on purpose.
