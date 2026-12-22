@@ -1526,6 +1526,21 @@ Käse (z. B. Tofu)                      => BirchPollenFoods, Milk, Nickel, Soy ;
 1 Stück Mandelsahne Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
 200 ml Hafer-Sahne zum Kochen          => Gluten, Nickel ; -
 
+# --- game by cut and dish (wild-may-be-pork) ---
+600 g Wildgulasch                      => Meat, MammalMeat ; Pork
+600 g Wild-Ragout                      => Meat, MammalMeat ; Pork
+4 Wildfilets                           => Meat, MammalMeat ; Pork
+500 g Wildhackfleisch                  => Meat, MammalMeat ; Pork
+4 dl Wildfond                          => Meat, MammalMeat ; Pork
+800 g Wildgulasch vom Reh              => Meat, MammalMeat ; -
+800 g Rehgulasch                       => Meat, MammalMeat ; -
+4 Hirschmedaillons                     => Meat, MammalMeat ; -
+800 g Wildschweinragout                => Meat, MammalMeat, Pork ; -
+600 g Wildpfeffer                      => Salicylates ; Meat, MammalMeat, Pork
+1 Wildente                             => Meat ; -
+1 TL Hirschhornsalz                    => - ; -
+4 Wildlachsfilets                      => Fish ; -
+
 # --- plain foods without data (everyday-gaps-plain) ---
 1 kleiner Romanesco                    => Mannitol ; -
 200 g Romanesco-Röschen                => Mannitol ; -
