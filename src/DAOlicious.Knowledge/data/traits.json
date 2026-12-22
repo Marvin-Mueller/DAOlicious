@@ -634,6 +634,7 @@
     { "key": "tortilla chip", "match": "word", "note": "Corn chips" },
     { "key": "tortillachip", "match": "part" },
     { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"] },
+    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"], "note": "Müesli (Switzerland)" },
     { "key": "cornflakes",  "match": "part",   "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice crispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice krispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
@@ -2227,6 +2228,10 @@
     { "key": "entenei",     "match": "part",   "contains": ["Egg"] },
     { "key": "gans",        "match": "word",   "contains": ["Meat"], "species": true },
     { "key": "gaense",      "match": "prefix", "contains": ["Meat"], "species": true },
+    // Named after the goose: daisies (edible flowers) and silverweed.
+    { "key": "gaenseblue", "match": "prefix", "note": "Daisy" },
+    { "key": "gaenseblum",  "match": "prefix", "note": "Daisy" },
+    { "key": "gaensefinger", "match": "prefix", "note": "Silverweed" },
     { "key": "steak",       "match": "part", "cut": true, "contains": ["Meat"] },
     // Beef cuts name their species [AGS].
     { "key": "rumpsteak",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
