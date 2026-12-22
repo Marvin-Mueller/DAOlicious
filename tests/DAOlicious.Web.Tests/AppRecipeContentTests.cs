@@ -25,25 +25,20 @@ public sealed partial class AppRecipeContentTests
     [InlineData("demo-5", Verdict.Green)]
     public void DemoRecipes_AreRatedOnTheDevice(string id, Verdict expected)
     {
-        var recipes = new DemoRecipes();
-
-        Assert.Equal(expected, recipes.Find(id)?.Verdict);
-        Assert.Equal(expected, recipes.All.Single(r => r.Id == id).Verdict);
+        Assert.Equal(expected, Demo(id).Verdict);
     }
 
     [Fact]
     public async Task EveryReason_LeadsToItsSheet_AndNothingNeedsAPopover()
     {
-        var recipes = new DemoRecipes();
-        foreach (var item in recipes.All)
+        foreach (var stored in DemoRecipes.Samples.Recipes)
         {
-            var recipe = recipes.Find(item.Id)!;
+            var recipe = Demo(stored.Recipe.Id);
             var html = await RenderAsync(recipe);
 
             var targets = Links().Matches(html).Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
             Assert.Equal(Enumerable.Range(1, recipe.Flags.Count).Select(n => AppRoutes.Why(recipe.Id, n)), targets);
             Assert.All(targets, target => Assert.Equal(FrameAction.Present, AppRoutes.Decide($"/recipe/{recipe.Id}", target)));
-            Assert.All(targets.Index(), t => Assert.NotNull(recipes.Flag(recipe.Id, t.Index + 1)));
             Assert.DoesNotContain("popovertarget", html, StringComparison.Ordinal);
             Assert.Contains("data-cook-timers", html, StringComparison.Ordinal);
         }
@@ -52,9 +47,9 @@ public sealed partial class AppRecipeContentTests
     [Fact]
     public async Task MarkedLine_SaysWhatToTakeInstead()
     {
-        var html = await RenderAsync(new DemoRecipes().Find("demo-3")!);
+        var html = await RenderAsync(Demo("demo-3"));
 
-        Assert.Contains("ingredients__item--warn", html, StringComparison.Ordinal);
+        Assert.Contains("ingredients__item--adapted", html, StringComparison.Ordinal);
         Assert.Contains("laktosefreier Quark", html, StringComparison.Ordinal);
         Assert.Equal(3, Count(html, "steps__item"));
     }
@@ -62,7 +57,7 @@ public sealed partial class AppRecipeContentTests
     [Fact]
     public async Task ReasonWithoutALine_IsReachableFromTheSentence()
     {
-        var recipe = new DemoRecipes().Find("demo-3")!;
+        var recipe = Demo("demo-3");
         recipe = recipe with { Flags = [recipe.Flags[0] with { CanonicalName = "topfen" }] };
 
         var html = await RenderAsync(recipe);
@@ -71,12 +66,99 @@ public sealed partial class AppRecipeContentTests
         Assert.Contains($"class=\"swap-link\" href=\"{AppRoutes.Why(recipe.Id, 1)}\"", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task AHomemadeLine_ShowsTheProblemItsOwnRecipeBrings()
+    {
+        var recipe = WithHomemadeStock(out var celery);
+
+        var html = await RenderAsync(recipe, homemade: [new("gemüsebouillon", "stock", "Unsere Bouillon")]);
+
+        var number = FlagText.BlockingFirst(recipe.Flags).ToList().IndexOf(celery) + 1;
+        Assert.Equal(1, Count(html, "ingredients__item--warn"));
+        Assert.Contains($"href=\"{AppRoutes.Why(recipe.Id, number)}\"", html, StringComparison.Ordinal);
+        Assert.Contains("<a class=\"ingredients__homemade\" href=\"/recipe/stock\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-testid=\"unmarked\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AReasonNoLineShows_IsNamedAboveTheList()
+    {
+        var recipe = WithHomemadeStock(out var celery);
+
+        var html = await RenderAsync(recipe);
+
+        var number = FlagText.BlockingFirst(recipe.Flags).ToList().IndexOf(celery) + 1;
+        Assert.Contains("data-testid=\"unmarked\"", html, StringComparison.Ordinal);
+        Assert.Contains($"<a class=\"swap-link\" href=\"{AppRoutes.Why(recipe.Id, number)}\">Sellerie</a>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SwitchingTheText_KeepsEachTickOnItsIngredient()
+    {
+        var recipe = Demo("demo-3");
+        // Quark left out: every line after it moves up in the adapted view.
+        recipe = recipe with { Flags = [recipe.Flags[0] with { SuggestedSubstitution = null, Alternatives = [] }] };
+        await using var services = Services(recipe, MeasureSystem.Metric);
+        await using var page = new TickingRenderer(services);
+        var last = recipe.Ingredients.Count - 1;
+
+        await page.ShowAsync(Parameters(recipe));
+        Assert.Equal(last, page.Boxes().Count);
+        await page.TickAsync(last);
+        Assert.Equal([last], page.Ticked());
+
+        await page.ShowAsync(Parameters(recipe, version: RecipeVersion.Original));
+        Assert.Equal(last + 1, page.Boxes().Count);
+        Assert.Equal([last], page.Ticked());
+
+        await page.ShowAsync(Parameters(recipe));
+        Assert.Equal([last], page.Ticked());
+    }
+
+    [Fact]
+    public async Task OurVersionAndTheOriginal_KeepTheirOwnTickedSteps()
+    {
+        var original = Demo("demo-3");
+        var ours = original with { Instructions = ["Ofen vorheizen.", .. original.Instructions] };
+        var own = new OwnVersionNote(1, 0);
+        await using var services = Services(ours, MeasureSystem.Metric);
+        await using var page = new TickingRenderer(services);
+
+        await page.ShowAsync(Parameters(ours, own: own));
+        await page.TickStepAsync(0);
+        await page.TickStepAsync(1);
+        Assert.Equal([0, 1], page.TickedSteps());
+        Assert.Empty(page.Ticked());
+
+        await page.ShowAsync(Parameters(original, version: RecipeVersion.Original, own: own));
+        Assert.Empty(page.TickedSteps());
+        await page.TickStepAsync(2);
+
+        await page.ShowAsync(Parameters(ours, own: own));
+        Assert.Equal([0, 1], page.TickedSteps());
+    }
+
+    [Fact]
+    public async Task ASwappedLine_KeepsItsTickAsWritten()
+    {
+        var recipe = Demo("demo-3");
+        await using var services = Services(recipe, MeasureSystem.Metric);
+        await using var page = new TickingRenderer(services);
+        var quark = IngredientMarks.Match(recipe.Ingredients, recipe.Flags).ToList().FindIndex(m => m is not null);
+
+        await page.ShowAsync(Parameters(recipe));
+        await page.TickAsync(quark);
+        await page.ShowAsync(Parameters(recipe, version: RecipeVersion.Original));
+
+        Assert.Equal([quark], page.Ticked());
+    }
+
     [Theory]
     [InlineData(MeasureSystem.Metric, "200 °C", "250 g")]
     [InlineData(MeasureSystem.Us, "°F", "oz")]
     public async Task AmountsAndSteps_FollowTheDevicesMeasures(MeasureSystem system, string temperature, string amount)
     {
-        var html = await RenderAsync(new DemoRecipes().Find("demo-3")!, system);
+        var html = await RenderAsync(Demo("demo-3"), system);
 
         Assert.Contains(temperature, html, StringComparison.Ordinal);
         Assert.Contains(amount, html, StringComparison.Ordinal);
@@ -85,36 +167,112 @@ public sealed partial class AppRecipeContentTests
     [Fact]
     public async Task Amounts_ScaleToTheParty()
     {
-        var html = await RenderAsync(new DemoRecipes().Find("demo-3")!, factor: 0.5);
+        var html = await RenderAsync(Demo("demo-3"), factor: 0.5);
 
         Assert.Contains("125 g", html, StringComparison.Ordinal);
     }
 
-    private static async Task<string> RenderAsync(RecipeDetail recipe, MeasureSystem system = MeasureSystem.Metric, double factor = 1.0)
+    [Fact]
+    public async Task AsWritten_KeepsTheOriginalLine_AndItsSheetsKnowTheText()
+    {
+        var html = await RenderAsync(Demo("demo-3"), version: RecipeVersion.Original);
+
+        Assert.Contains("ingredients__item--warn", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ingredients__item--adapted", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"{AppRoutes.Why("demo-3", 1, RecipeVersion.Original)}\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ALineWithoutASubstitute_IsLeftOut_AndNamedWithItsReason()
+    {
+        var recipe = Demo("demo-3");
+        recipe = recipe with { Flags = [recipe.Flags[0] with { SuggestedSubstitution = null, Alternatives = [] }] };
+
+        var html = await RenderAsync(recipe);
+
+        Assert.Equal(2, Count(html, "<li class=\"ingredients__item"));
+        Assert.Contains("data-testid=\"left-out\"", html, StringComparison.Ordinal);
+        Assert.Contains($"<a class=\"swap-link\" href=\"{AppRoutes.Why(recipe.Id, 1)}\">Quark</a>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OurVersion_OffersTheOriginal_AlsoWithoutSubstitutes()
+    {
+        var html = await RenderAsync(Demo("demo-1"), own: new OwnVersionNote(1, 0));
+
+        Assert.Contains("version=original", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("adapt__", await RenderAsync(Demo("demo-1")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheNote_IsShownAsWritten()
+    {
+        var html = await RenderAsync(Demo("demo-1"), note: "Mehr Zitrone");
+
+        Assert.Contains("<p class=\"recipe-note__text\">Mehr Zitrone</p>", html, StringComparison.Ordinal);
+    }
+
+    internal static RecipeDetail Demo(string id) =>
+        DemoRecipes.Samples.Recipes.Single(r => r.Recipe.Id == id).Recipe.EvaluatedFor([DemoRecipes.Samples.Person.Settings]);
+
+    private static RecipeDetail WithHomemadeStock(out FlaggedIngredientDto celery)
+    {
+        var recipe = Demo("demo-3");
+        celery = recipe.Flags[0] with { DisplayName = "Sellerie", CanonicalName = "sellerie", Via = "stock" };
+        return recipe with
+        {
+            Ingredients = [.. recipe.Ingredients, new RecipeIngredientDto("1 l Gemüsebouillon", "gemüsebouillon", 1, "l", "Supporting")],
+            Flags = [recipe.Flags[0], celery],
+        };
+    }
+
+    private static async Task<string> RenderAsync(RecipeDetail recipe, MeasureSystem system = MeasureSystem.Metric, double factor = 1.0,
+        string? version = null, OwnVersionNote? own = null, string? note = null, IReadOnlyList<StoredHomemadeLink>? homemade = null)
+    {
+        await using var services = Services(recipe, system);
+        await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
+        return await renderer.Dispatcher.InvokeAsync(async () =>
+            WebUtility.HtmlDecode((await renderer.RenderComponentAsync<RecipeContent>(
+                ParameterView.FromDictionary(Parameters(recipe, factor, version, own, note, homemade)))).ToHtmlString()));
+    }
+
+    private static ServiceProvider Services(RecipeDetail recipe, MeasureSystem system)
     {
         var texts = Texts.For(UiLanguage.German);
-        await using var services = new ServiceCollection()
+        return new ServiceCollection()
             .AddSingleton(texts)
             .AddSingleton(DeviceMeasures.For(texts, system))
             .AddSingleton<ISeasonMonth, January>()
+            .AddSingleton<NavigationManager>(new Address($"/recipe/{recipe.Id}"))
             .BuildServiceProvider();
-        await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
-        return await renderer.Dispatcher.InvokeAsync(async () =>
-        {
-            var root = await renderer.RenderComponentAsync<RecipeContent>(ParameterView.FromDictionary(new Dictionary<string, object?>
-            {
-                [nameof(RecipeContent.Recipe)] = recipe,
-                [nameof(RecipeContent.Factor)] = factor,
-            }));
-            return WebUtility.HtmlDecode(root.ToHtmlString());
-        });
     }
+
+    private static Dictionary<string, object?> Parameters(RecipeDetail recipe, double factor = 1.0,
+        string? version = null, OwnVersionNote? own = null, string? note = null, IReadOnlyList<StoredHomemadeLink>? homemade = null) => new()
+        {
+            [nameof(RecipeContent.Recipe)] = recipe,
+            [nameof(RecipeContent.Factor)] = factor,
+            [nameof(RecipeContent.People)] = new[] { DemoRecipes.Samples.Person },
+            [nameof(RecipeContent.Party)] = "Robin",
+            [nameof(RecipeContent.Version)] = version,
+            [nameof(RecipeContent.Own)] = own,
+            [nameof(RecipeContent.Note)] = note,
+            [nameof(RecipeContent.Homemade)] = homemade ?? [],
+        };
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
     private sealed class January : ISeasonMonth
     {
         public int Current => 1;
+    }
+
+    private sealed class Address : NavigationManager
+    {
+        public Address(string path)
+        {
+            Initialize("app://localhost/", "app://localhost" + path);
+        }
     }
 
     [GeneratedRegex("href=\"(/[^\"]*)\"")]

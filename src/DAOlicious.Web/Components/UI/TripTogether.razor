@@ -62,12 +62,7 @@
 }
 else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
 {
-    <div class="together">
-        <p class="together__status">@(_byMarket ? T["Shopping.Together.Hint.Markets"] : T["Shopping.Together.Hint"])</p>
-        <button type="button" class="btn btn--secondary btn--sm" popovertarget="together-sheet">
-            <Icon Name="users" />@T["Shopping.Together.Open"]
-        </button>
-    </div>
+    <button type="button" class="shop-count__together hit" popovertarget="together-sheet">@T["Shopping.Together.Open"]</button>
     <div id="together-sheet" popover class="sheet" aria-labelledby="together-title">
         <div class="sheet__head">
             <h2 id="together-title" class="sheet__title">@T["Shopping.Together.Title"]</h2>

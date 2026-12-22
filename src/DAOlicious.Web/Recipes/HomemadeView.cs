@@ -29,11 +29,7 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
     }
 
     /// <summary>The link of <paramref name="ingredient"/>; null when the household has none.</summary>
-    public StoredHomemadeLink? For(string? ingredient)
-    {
-        var key = StoredHomemadeLink.Key(ingredient);
-        return key.Length == 0 ? null : Links.FirstOrDefault(l => StoredHomemadeLink.Key(l.CanonicalName) == key);
-    }
+    public StoredHomemadeLink? For(string? ingredient) => StoredHomemadeLink.Of(Links, ingredient);
 
     /// <summary>How many of the household's recipes outside the trash have a line of <paramref name="ingredient"/>.</summary>
     public int Uses(string ingredient)

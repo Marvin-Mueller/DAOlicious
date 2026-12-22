@@ -1,4 +1,5 @@
 using DAOlicious.App.Core;
+using DAOlicious.App.Demo;
 
 namespace DAOlicious.App.Household;
 
@@ -10,5 +11,6 @@ public static class HouseholdSetup
     public static IServiceCollection AddHousehold(this IServiceCollection services) => services
         .AddSingleton(sp => new DeviceData(HouseholdFile.Path(), sp.GetRequiredService<AppApiClient>()))
         .AddSingleton<HouseholdSync>()
+        .AddSingleton(DemoRecipes.Samples)
         .AddSingleton<AppRecipes>();
 }

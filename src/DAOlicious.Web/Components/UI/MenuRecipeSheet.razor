@@ -78,9 +78,9 @@
     {
         var text = Entry.Text;
         _marks = IngredientMarks.Match(text.Ingredients, text.Flags);
-        _leftOut = RecipeIngredients.LeftOutLineIndexes(text, Entry.Splits);
+        _leftOut = LeftOutLines.IndexesOf(text, Entry.Splits);
         // A written version's steps already read right, so nothing is marked in them.
-        var leftOutNames = Entry.Written is null ? RecipeIngredients.LeftOutNames(SplitLines.WithoutPicked(text, Entry.Party)) : [];
+        var leftOutNames = Entry.Written is null ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(text, Entry.Party.People, Entry.Party.Guests)) : [];
         var lineNames = AdaptedRecipe.LineNames(text);
         _steps = [.. text.Instructions.Select(s => AdaptedRecipe.MarkStep(Device.Step(s), InPlace, leftOutNames, lineNames))];
         _notes = [.. Notes(text)];
