@@ -1,0 +1,4025 @@
+{
+ "freezer_rules": [
+  {
+   "id": "pizza",
+   "position": 0,
+   "words_json": [
+    "pizza"
+   ],
+   "unless_json": [],
+   "frozen_months": 1,
+   "source": "FoodSafety.gov, Cold Food Storage Chart",
+   "source_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts"
+  },
+  {
+   "id": "cooked-dish",
+   "position": 1,
+   "words_json": [],
+   "unless_json": [],
+   "frozen_months": 2,
+   "source": "FoodSafety.gov, Cold Food Storage Chart",
+   "source_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts"
+  }
+ ],
+ "homemade_links": [],
+ "ingest_meta": [],
+ "product_labels": [],
+ "products": [
+  {
+   "barcode": "2000000000015",
+   "name": "Tomatensauce Demo",
+   "brand": "Demo",
+   "quantity": "400 g",
+   "state": "ok",
+   "lines_json": [
+    {
+     "raw": "Tomaten",
+     "canonical_name": "tomate",
+     "percent": 90.0,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Pflanzenöl",
+     "canonical_name": "pflanzenöl",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Knoblauch",
+     "canonical_name": "knoblauch",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Tomate",
+     "role": "defining",
+     "histamine_class": "Avoid",
+     "mechanisms": [
+      "HighHistamineContent",
+      "HistamineLiberator"
+     ],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Nightshades",
+      "GrassPollenFoods"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "tomate",
+     "display_names": {
+      "en": "Tomato",
+      "es": "Tomate"
+     },
+     "heat": "unknown",
+     "heat_labile": [
+      "GrassPollenFoods"
+     ],
+     "histamine_measured": {
+      "group": "tomato",
+      "source": "SP18",
+      "samples": 53,
+      "mean": 2.51,
+      "max": 17.07
+     }
+    },
+    {
+     "display_name": "Knoblauch frisch",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Fructans"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "knoblauch",
+     "display_names": {
+      "en": "Fresh garlic",
+      "es": "Ajo fresco"
+     },
+     "doses": {
+      "Fructans": "unknown"
+     }
+    }
+   ],
+   "unknown_json": [],
+   "traces_json": [],
+   "coverage": 1.0,
+   "lactose_free": 0,
+   "flags_version": 10,
+   "source_modified": "2025-12-01",
+   "fetched_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "barcode": "2000000000022",
+   "name": "Reis-Kartoffel-Pfanne Demo",
+   "brand": "Demo",
+   "quantity": "250 g",
+   "state": "ok",
+   "lines_json": [
+    {
+     "raw": "Reis",
+     "canonical_name": "reis",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Kartoffeln",
+     "canonical_name": "kartoffel",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Pflanzenöl",
+     "canonical_name": "pflanzenöl",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Kartoffeln",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Nightshades"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "kartoffel",
+     "display_names": {
+      "en": "Potatoes",
+      "es": "Patatas"
+     }
+    }
+   ],
+   "unknown_json": [],
+   "traces_json": [
+    "Gluten",
+    "TreeNuts",
+    "Wheat"
+   ],
+   "coverage": 1.0,
+   "lactose_free": 0,
+   "flags_version": 10,
+   "source_modified": "2025-12-01",
+   "fetched_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "barcode": "2000000000039",
+   "name": "Gemüsebrühe Demo",
+   "brand": "Demo",
+   "quantity": "200 g",
+   "state": "ok",
+   "lines_json": [
+    {
+     "raw": "Gemüse",
+     "canonical_name": "gemüse",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Pflanzenöl",
+     "canonical_name": "pflanzenöl",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Würze",
+     "canonical_name": "würze",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Gemüse",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [],
+     "may_contain": [
+      "Soy",
+      "Celery",
+      "Fructose",
+      "Sorbitol",
+      "Fructans",
+      "Gos",
+      "Mannitol",
+      "Salicylates",
+      "Nickel",
+      "Legumes",
+      "Nightshades",
+      "BirchPollenFoods",
+      "GrassPollenFoods",
+      "MugwortPollenFoods"
+     ],
+     "alternatives": [],
+     "canonical_name": "gemüse",
+     "display_names": null,
+     "doses": {
+      "Fructose": "unknown",
+      "Sorbitol": "unknown",
+      "Fructans": "unknown"
+     },
+     "gap": "histamine",
+     "heat": "unknown",
+     "heat_labile": [
+      "GrassPollenFoods"
+     ]
+    },
+    {
+     "display_name": "Würze",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [],
+     "may_contain": [
+      "Gluten",
+      "Soy",
+      "Celery",
+      "BirchPollenFoods",
+      "MugwortPollenFoods",
+      "Wheat"
+     ],
+     "alternatives": [],
+     "canonical_name": "würze",
+     "display_names": {
+      "en": "Liquid seasoning",
+      "es": "Condimento líquido"
+     },
+     "gap": "histamine",
+     "heat": "unknown"
+    }
+   ],
+   "unknown_json": [
+    "gemüse"
+   ],
+   "traces_json": [],
+   "coverage": 0.6667,
+   "lactose_free": 0,
+   "flags_version": 10,
+   "source_modified": "2025-12-01",
+   "fetched_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "barcode": "2000000000046",
+   "name": "Haferriegel Demo",
+   "brand": "Demo",
+   "quantity": "100 g",
+   "state": "ok",
+   "lines_json": [
+    {
+     "raw": "Haferflocken",
+     "canonical_name": "haferflocken",
+     "percent": 70.0,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Reis",
+     "canonical_name": "reis",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Pflanzenöl",
+     "canonical_name": "pflanzenöl",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Honig",
+     "canonical_name": "honig",
+     "percent": 2.0,
+     "nested": false,
+     "heat": "unknown"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Haferflocken",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Gluten",
+      "Nickel"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "haferflocken",
+     "display_names": null,
+     "grams": 17.5,
+     "gap": "histamine"
+    },
+    {
+     "display_name": "Honig",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Honey",
+      "Fructose",
+      "Salicylates"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "honig",
+     "display_names": {
+      "en": "Honey",
+      "es": "Miel"
+     },
+     "doses": {
+      "Fructose": "small"
+     },
+     "grams": 0.5,
+     "gap": "histamine"
+    }
+   ],
+   "unknown_json": [],
+   "traces_json": [],
+   "coverage": 1.0,
+   "lactose_free": 0,
+   "flags_version": 10,
+   "source_modified": "2025-12-01",
+   "fetched_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "barcode": "2000000000053",
+   "name": "Reisbeilage Demo",
+   "brand": "Demo",
+   "quantity": "250 g",
+   "state": "ok",
+   "lines_json": [
+    {
+     "raw": "Reis",
+     "canonical_name": "reis",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    },
+    {
+     "raw": "Kartoffeln",
+     "canonical_name": "kartoffel",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Kartoffeln",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Nightshades"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "kartoffel",
+     "display_names": {
+      "en": "Potatoes",
+      "es": "Patatas"
+     }
+    }
+   ],
+   "unknown_json": [],
+   "traces_json": [
+    "Gluten"
+   ],
+   "coverage": 1.0,
+   "lactose_free": 0,
+   "flags_version": 10,
+   "source_modified": "2025-12-01",
+   "fetched_at": "2026-06-10T10:00:00Z"
+  }
+ ],
+ "recipe_homemade_flags": [],
+ "recipe_households": [
+  {
+   "recipe_id": "green-haehnchen-reis",
+   "household_id": "home",
+   "added_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "recipe_id": "red-shakshuka",
+   "household_id": "home",
+   "added_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "recipe_id": "yellow-kartoffelgratin",
+   "household_id": "home",
+   "added_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "recipe_id": "yellow-kartoffelstock",
+   "household_id": "home",
+   "added_at": "2026-06-10T10:00:00Z"
+  },
+  {
+   "recipe_id": "yellow-pasta-cremefraiche",
+   "household_id": "home",
+   "added_at": "2026-06-10T10:00:00Z"
+  }
+ ],
+ "recipe_image_tones": [],
+ "recipe_translations": [
+  {
+   "recipe_id": "yellow-kartoffelstock",
+   "lang": "gsw-zh",
+   "title": "Härdöpfelstock mit Rahm",
+   "ingredients_json": [
+    {
+     "text": "1 kg Härdöpfel",
+     "item": "Härdöpfel"
+    },
+    {
+     "text": "150 ml Rahm",
+     "item": "Rahm"
+    },
+    {
+     "text": "2 EL Butter",
+     "item": "Butter"
+    }
+   ],
+   "instructions_json": [
+    "D Härdöpfel schäle, i glich grossi Stück schniide und im Salzwasser öppe 20 Minute weich choche.",
+    "De Rahm i me chliine Pfännli wärme, nöd la choche.",
+    "D Härdöpfel abschütte, churz la uusdampfe und dur d Press drucke.",
+    "De warm Rahm und d Butter drunderrüere, bis de Stock luftig isch. Mit Salz abschmöcke."
+   ],
+   "source_hash": "54a567b6a6b8f3302f3ae5437fd963d7b0dc0fd38b563f76d67cf5b9743e74ba"
+  },
+  {
+   "recipe_id": "yellow-kartoffelgratin",
+   "lang": "gsw-zh",
+   "title": "Härdöpfelgratin mit Rahm",
+   "ingredients_json": [
+    {
+     "text": "800 g Härdöpfel",
+     "item": "Härdöpfel"
+    },
+    {
+     "text": "200 ml Rahm",
+     "item": "Rahm"
+    },
+    {
+     "text": "100 g junge Gouda",
+     "item": "junge Gouda"
+    },
+    {
+     "text": "1 Zeh Chnoblauch",
+     "item": "Chnoblauch"
+    },
+    {
+     "text": "1 EL Butter",
+     "item": "Butter"
+    }
+   ],
+   "instructions_json": [
+    "De Ofe uf 180 °C Ober-/Underhitz vorheize. E Gratinform mit Butter iifette und mit de gschälte Chnoblauchzeh usriibe.",
+    "D Härdöpfel schäle und in dünni Schiibe (ca. 3 mm) hoble. De Chnoblauch fiin hacke.",
+    "Härdöpfelschiibe, Chnoblauch und Rahm inere Schüssle mische. Grosszügig salze und pfeffere.",
+    "D Masse i di vorbereiteti Form fülle, liecht aadrucke und de gribnig Gouda gliichmässig drüber verteile.",
+    "Im vorgheizte Ofe 45–50 Minute bache, bis d Oberflächi goldbruun und d Härdöpfel weich sind.",
+    "Vor em Serviere 5 Minute la ruebe."
+   ],
+   "source_hash": "77ca2a2c001af46639d596bbaad75135f8faf0fa8a1a81e664a4d6f996afd224"
+  },
+  {
+   "recipe_id": "yellow-kartoffelstock",
+   "lang": "gsw-be",
+   "title": "Härdöpfustock mit Nidle",
+   "ingredients_json": [
+    {
+     "text": "1 kg Härdöpfu",
+     "item": "Härdöpfu"
+    },
+    {
+     "text": "150 ml Nidle",
+     "item": "Nidle"
+    },
+    {
+     "text": "2 EL Anke",
+     "item": "Anke"
+    }
+   ],
+   "instructions_json": [
+    "D Härdöpfu schäle, i glich grossi Stück schnide u im Salzwasser öppe 20 Minute weich choche.",
+    "D Nidle i mene chliine Pfännli wärme, nid la choche.",
+    "D Härdöpfu abschütte, churz la usdampfe u dür d Press drücke.",
+    "Di warmi Nidle u dr Anke drunderrüere, bis dr Stock luftig isch. Mit Salz abschmöcke."
+   ],
+   "source_hash": "54a567b6a6b8f3302f3ae5437fd963d7b0dc0fd38b563f76d67cf5b9743e74ba"
+  },
+  {
+   "recipe_id": "yellow-kartoffelgratin",
+   "lang": "gsw-be",
+   "title": "Härdöpfugratin mit Nidle",
+   "ingredients_json": [
+    {
+     "text": "800 g Härdöpfu",
+     "item": "Härdöpfu"
+    },
+    {
+     "text": "200 ml Nidle (Rahm)",
+     "item": "Rahm"
+    },
+    {
+     "text": "100 g junge Gouda",
+     "item": "junge Gouda"
+    },
+    {
+     "text": "1 Zeh Chnobli",
+     "item": "Chnoblauch"
+    },
+    {
+     "text": "1 EL Anke",
+     "item": "Butter"
+    }
+   ],
+   "instructions_json": [
+    "Dr Ofe uf 180 °C Ober-/Underhitz vorheize. E Gratinform mit Anke yfette u mit dr gschäute Chnoblizeh usrybe.",
+    "D Härdöpfu schäle u i dünni Schybe (ca. 3 mm) hoble. Dr Chnobli fyn hacke.",
+    "Härdöpfuschybe, Chnobli u Nidle i nere Schüssle mische. Grosszügig sauze u pfeffere.",
+    "D Masse i di vorbereiteti Form fülle, liecht aadrücke u dr gribnig Gouda glychmässig drüber verteile.",
+    "Im vorgheizte Ofe 45–50 Minute bache, bis d Oberflächi goudbrun u d Härdöpfu weich sy.",
+    "Vor em Serviere 5 Minute la ruie."
+   ],
+   "source_hash": "77ca2a2c001af46639d596bbaad75135f8faf0fa8a1a81e664a4d6f996afd224"
+  },
+  {
+   "recipe_id": "green-haehnchen-reis",
+   "lang": "gsw-zh",
+   "title": "Pochierts Poulet mit Basmatireis",
+   "ingredients_json": [
+    {
+     "text": "400 g Poulet-Schänkel",
+     "item": "Poulet-Schänkel"
+    },
+    {
+     "text": "200 g Basmatireis",
+     "item": "Basmatireis"
+    },
+    {
+     "text": "1 TL Pflanzeöl",
+     "item": "Pflanzeöl"
+    },
+    {
+     "text": "1 Prise Salz",
+     "item": "Salz"
+    }
+   ],
+   "instructions_json": [
+    "Vill Wasser imene grosse Topf zum Siede bringe. D Poulet-Schänkel drilegge und bi chliiner Hitz 25–30 Minute zie la – s Wasser sött chuum blubbere.",
+    "De Basmatireis under chaltem Wasser abschwänke, bis s Wasser klar isch, dänn mit de doppelte Mängi früschem Wasser ufsetze. Ufchoche, d Hitz uf di chliinscht Stuefe zrugg, Deckel druf und 12 Minute quelle la.",
+    "S Poulet usem Pochierwasser neh und churz la ruebe. D Huut ewägneh und s Fleisch vom Chnoche löse.",
+    "S Pflanzeöl inere beschichtete Pfanne heiss mache und s Pouletfleisch churz uf allne Siite goldig aabrate.",
+    "De Reis mit ere Gable uflockere, mit Salz abschmöcke und zäme mit em Poulet serviere."
+   ],
+   "source_hash": "3bdc90574db3bd14640a4fed9c20977e63b2547e85f08eacea2a50daba5a8151"
+  },
+  {
+   "recipe_id": "green-haehnchen-reis",
+   "lang": "gsw-be",
+   "title": "Pochierts Poulet mit Basmatireis",
+   "ingredients_json": [
+    {
+     "text": "400 g Poulet-Schänku",
+     "item": "Poulet-Schänku"
+    },
+    {
+     "text": "200 g Basmatireis",
+     "item": "Basmatireis"
+    },
+    {
+     "text": "1 TL Pflanzenöu",
+     "item": "Pflanzenöu"
+    },
+    {
+     "text": "1 Prise Sauz",
+     "item": "Sauz"
+    }
+   ],
+   "instructions_json": [
+    "Viu Wasser i nere grosse Pfanne zum Siede bringe. D Poulet-Schänku drilege u bi chlyner Hitz 25–30 Minute la zie – ds Wasser söu chuum blubbere.",
+    "Dr Basmatireis under chautem Wasser abspüele, bis ds Wasser klar isch, när mit dr doppute Mängi früschem Wasser ufsetze. Ufchoche, d Hitz uf di chlynschti Stufe zrügg, Dechu druf u 12 Minute la quelle.",
+    "Ds Poulet usem Pochierwasser näh u churz la ruie. D Hut wägnäh u ds Fleisch vom Chnoche löse.",
+    "Ds Pflanzenöu i nere beschichtete Pfanne heiss mache u ds Pouletfleisch churz uf aune Syte goudig aabrate.",
+    "Dr Reis mit ere Gable uflockere, mit Sauz abschmecke u zäme mit em Poulet serviere."
+   ],
+   "source_hash": "3bdc90574db3bd14640a4fed9c20977e63b2547e85f08eacea2a50daba5a8151"
+  },
+  {
+   "recipe_id": "yellow-pasta-cremefraiche",
+   "lang": "gsw-zh",
+   "title": "Teigwaare mit Zucchetti und Crème fraîche",
+   "ingredients_json": [
+    {
+     "text": "250 g Teigwaare",
+     "item": "Teigwaare"
+    },
+    {
+     "text": "2 Zucchetti",
+     "item": "Zucchetti"
+    },
+    {
+     "text": "150 g Crème fraîche",
+     "item": "Crème fraîche"
+    },
+    {
+     "text": "1 Zeh Chnoblauch",
+     "item": "Chnoblauch"
+    },
+    {
+     "text": "1 EL Pflanzeöl",
+     "item": "Pflanzeöl"
+    }
+   ],
+   "instructions_json": [
+    "Vill Salzwasser ufchoche und d Teigwaare nach Packigsaagab al dente choche.",
+    "D Zucchetti wäsche, viertle und in Schiibe schniide. De Chnoblauch schäle und fiin hacke.",
+    "S Pflanzeöl inere Pfanne bi mittlerer Hitz heiss mache. De Chnoblauch churz aadünschte, dänn d Zucchettischiibe dezuegäh und 5–7 Minute goldgälb brate.",
+    "D Hitz zruggneh, d Crème fraîche iirüere und churz wärme. Mit Salz und Pfeffer abschmöcke.",
+    "D Teigwaare abschütte (es bitzli Chochwasser ufbhalte), diräkt i d Sauce gäh und alles guet mische. Wänn nötig es bitzli Chochwasser dezuegäh."
+   ],
+   "source_hash": "f86bbc0f7849b838cd738b7e4dfe06e0577b6a94225c53b5d6374818ca2c6ddd"
+  },
+  {
+   "recipe_id": "yellow-pasta-cremefraiche",
+   "lang": "gsw-be",
+   "title": "Teigware mit Zucchetti u Crème fraîche",
+   "ingredients_json": [
+    {
+     "text": "250 g Teigware",
+     "item": "Teigware"
+    },
+    {
+     "text": "2 Zucchetti",
+     "item": "Zucchetti"
+    },
+    {
+     "text": "150 g Crème fraîche",
+     "item": "Crème fraîche"
+    },
+    {
+     "text": "1 Zeh Chnobli",
+     "item": "Chnoblauch"
+    },
+    {
+     "text": "1 EL Pflanzenöu",
+     "item": "Pflanzenöu"
+    }
+   ],
+   "instructions_json": [
+    "Viu Sauzwasser ufchoche u d Teigware nach Packigsaagab al dente choche.",
+    "D Zucchetti wäsche, viertle u i Schybe schnyde. Dr Chnobli schäle u fyn hacke.",
+    "Ds Pflanzenöu i nere Pfanne bi mittlerer Hitz heiss mache. Dr Chnobli churz aadünschte, när d Zucchettischybe derzuegä u 5–7 Minute goudgäub brate.",
+    "D Hitz zrüggnäh, d Crème fraîche yrüere u churz wärme. Mit Sauz u Pfeffer abschmecke.",
+    "D Teigware abschütte (es bitzeli Chochwasser ufbhaute), diräkt i d Sauce gä u aues guet mische. We nötig es bitzeli Chochwasser derzuegä."
+   ],
+   "source_hash": "f86bbc0f7849b838cd738b7e4dfe06e0577b6a94225c53b5d6374818ca2c6ddd"
+  },
+  {
+   "recipe_id": "red-shakshuka",
+   "lang": "gsw-be",
+   "title": "Shakshuka",
+   "ingredients_json": [
+    {
+     "text": "4 Tomate",
+     "item": "Tomate"
+    },
+    {
+     "text": "3 Eier",
+     "item": "Eier"
+    },
+    {
+     "text": "1 Zibele",
+     "item": "Zibele"
+    },
+    {
+     "text": "1 EL Pflanzenöu",
+     "item": "Pflanzenöu"
+    }
+   ],
+   "instructions_json": [
+    "D Zibele schäle u fyn würfle. Ds Öu i nere wyte Pfanne bi mittlerer Hitz heiss mache u d Zibele drin glasig dünschte.",
+    "D Tomate viertle u i d Pfanne gä. Aues chräftig würze u bi mittlerer Hitz 10 Minute la ychoche, bis e sämigi Sauce entsteit.",
+    "Mit emne Löffu drü Mulde i d Tomatesauce drücke. I jedi es Ei inetätsche u zuedeckt 6–8 Minute bi chlyner Hitz la stocke – ds Eigäub söu no chli flüssig sy.",
+    "Diräkt i dr Pfanne serviere."
+   ],
+   "source_hash": "dd77a48e8b3423ec692193bef21745601f3bd7af6f1b903d799f0c6ee6d884c5"
+  },
+  {
+   "recipe_id": "red-shakshuka",
+   "lang": "gsw-zh",
+   "title": "Shakshuka",
+   "ingredients_json": [
+    {
+     "text": "4 Tomate",
+     "item": "Tomate"
+    },
+    {
+     "text": "3 Eier",
+     "item": "Eier"
+    },
+    {
+     "text": "1 Zwible",
+     "item": "Zwible"
+    },
+    {
+     "text": "1 EL Pflanzeöl",
+     "item": "Pflanzeöl"
+    }
+   ],
+   "instructions_json": [
+    "D Zwible schäle und fiin würfle. S Öl inere wiite Pfanne bi mittlerer Hitz heiss mache und d Zwible drin glasig dünschte.",
+    "D Tomate viertle und i d Pfanne gäh. Alles chräftig würze und bi mittlerer Hitz 10 Minute iichoche, bis e sämigi Sauce entstaht.",
+    "Mit eme Löffel drü Mulde i d Tomatesauce drucke. I jedi es Ei inetätsche und zuedeckt 6–8 Minute bi chliiner Hitz stocke la – s Eigälb sött no liecht flüssig sii.",
+    "Diräkt i de Pfanne serviere."
+   ],
+   "source_hash": "dd77a48e8b3423ec692193bef21745601f3bd7af6f1b903d799f0c6ee6d884c5"
+  },
+  {
+   "recipe_id": "green-haehnchen-reis",
+   "lang": "en",
+   "title": "Poached chicken with basmati rice",
+   "ingredients_json": [
+    {
+     "text": "400 g chicken thighs",
+     "item": "chicken thighs"
+    },
+    {
+     "text": "200 g basmati rice",
+     "item": "basmati rice"
+    },
+    {
+     "text": "1 tsp vegetable oil",
+     "item": "vegetable oil"
+    },
+    {
+     "text": "1 pinch of salt",
+     "item": "salt"
+    }
+   ],
+   "instructions_json": [
+    "Bring plenty of water to a simmer in a large pot. Add the chicken thighs and poach over low heat for 25–30 minutes; the water should barely bubble.",
+    "Rinse the basmati rice under cold water until the water runs clear, then put it on with twice the amount of fresh water. Bring to the boil, turn the heat to the lowest setting, cover and leave to swell for 12 minutes.",
+    "Take the chicken out of the poaching water and let it rest briefly. Remove the skin and take the meat off the bone.",
+    "Heat the vegetable oil in a non-stick pan and briefly brown the chicken on all sides.",
+    "Fluff up the rice with a fork, season with salt and serve with the chicken."
+   ],
+   "source_hash": "3bdc90574db3bd14640a4fed9c20977e63b2547e85f08eacea2a50daba5a8151"
+  },
+  {
+   "recipe_id": "green-haehnchen-reis",
+   "lang": "es",
+   "title": "Pollo escalfado con arroz basmati",
+   "ingredients_json": [
+    {
+     "text": "400 g de muslos de pollo",
+     "item": "muslos de pollo"
+    },
+    {
+     "text": "200 g de arroz basmati",
+     "item": "arroz basmati"
+    },
+    {
+     "text": "1 cdta. de aceite vegetal",
+     "item": "aceite vegetal"
+    },
+    {
+     "text": "1 pizca de sal",
+     "item": "sal"
+    }
+   ],
+   "instructions_json": [
+    "Lleva abundante agua a ebullición suave en una olla grande. Añade los muslos de pollo y escálfalos a fuego lento 25–30 minutos; el agua apenas debe burbujear.",
+    "Lava el arroz basmati con agua fría hasta que salga clara y ponlo con el doble de agua fresca. Llévalo a ebullición, baja el fuego al mínimo, tapa y déjalo 12 minutos.",
+    "Saca el pollo del agua y déjalo reposar un momento. Quita la piel y separa la carne del hueso.",
+    "Calienta el aceite vegetal en una sartén antiadherente y dora brevemente el pollo por todos los lados.",
+    "Suelta el arroz con un tenedor, sálalo y sírvelo con el pollo."
+   ],
+   "source_hash": "3bdc90574db3bd14640a4fed9c20977e63b2547e85f08eacea2a50daba5a8151"
+  },
+  {
+   "recipe_id": "yellow-pasta-cremefraiche",
+   "lang": "es",
+   "title": "Pasta con calabacín y crème fraîche",
+   "ingredients_json": [
+    {
+     "text": "250 g de pasta",
+     "item": "pasta"
+    },
+    {
+     "text": "2 calabacines",
+     "item": "calabacines"
+    },
+    {
+     "text": "150 g de crème fraîche",
+     "item": "crème fraîche"
+    },
+    {
+     "text": "1 diente de ajo",
+     "item": "ajo"
+    },
+    {
+     "text": "1 cda. de aceite vegetal",
+     "item": "aceite vegetal"
+    }
+   ],
+   "instructions_json": [
+    "Lleva a ebullición abundante agua con sal y cuece la pasta al dente según el paquete.",
+    "Lava los calabacines, córtalos en cuartos a lo largo y luego en rodajas. Pela y pica fino el ajo.",
+    "Calienta el aceite vegetal en una sartén a fuego medio. Sofríe brevemente el ajo, añade el calabacín y dóralo 5–7 minutos.",
+    "Baja el fuego, incorpora la crème fraîche y caliéntala un momento. Salpimienta.",
+    "Escurre la pasta (guarda un poco del agua de cocción), añádela directamente a la salsa y mezcla bien. Si hace falta, añade un poco del agua de cocción."
+   ],
+   "source_hash": "f86bbc0f7849b838cd738b7e4dfe06e0577b6a94225c53b5d6374818ca2c6ddd"
+  },
+  {
+   "recipe_id": "yellow-pasta-cremefraiche",
+   "lang": "en",
+   "title": "Pasta with courgette and crème fraîche",
+   "ingredients_json": [
+    {
+     "text": "250 g pasta",
+     "item": "pasta"
+    },
+    {
+     "text": "2 courgettes",
+     "item": "courgettes"
+    },
+    {
+     "text": "150 g crème fraîche",
+     "item": "crème fraîche"
+    },
+    {
+     "text": "1 clove of garlic",
+     "item": "garlic"
+    },
+    {
+     "text": "1 tbsp vegetable oil",
+     "item": "vegetable oil"
+    }
+   ],
+   "instructions_json": [
+    "Bring plenty of salted water to the boil and cook the pasta al dente according to the packet.",
+    "Wash the courgettes, quarter them lengthways and slice. Peel and finely chop the garlic.",
+    "Heat the vegetable oil in a pan over medium heat. Sweat the garlic briefly, then add the courgette and fry for 5–7 minutes until golden.",
+    "Lower the heat, stir in the crème fraîche and warm through briefly. Season with salt and pepper.",
+    "Drain the pasta (keep some cooking water), add it straight to the sauce and mix well. Add a little cooking water if needed."
+   ],
+   "source_hash": "f86bbc0f7849b838cd738b7e4dfe06e0577b6a94225c53b5d6374818ca2c6ddd"
+  },
+  {
+   "recipe_id": "yellow-kartoffelstock",
+   "lang": "es",
+   "title": "Puré de patatas con nata",
+   "ingredients_json": [
+    {
+     "text": "1 kg de patatas",
+     "item": "patatas"
+    },
+    {
+     "text": "150 ml de nata",
+     "item": "nata"
+    },
+    {
+     "text": "2 cdas. de mantequilla",
+     "item": "mantequilla"
+    }
+   ],
+   "instructions_json": [
+    "Pela las patatas, córtalas en trozos iguales y cuécelas unos 20 minutos en agua con sal hasta que estén tiernas.",
+    "Calienta la nata en un cazo pequeño sin que llegue a hervir.",
+    "Escurre las patatas, deja que suelten el vapor y pásalas por el pasapurés.",
+    "Incorpora la nata caliente y la mantequilla hasta que el puré quede esponjoso. Sala al gusto."
+   ],
+   "source_hash": "54a567b6a6b8f3302f3ae5437fd963d7b0dc0fd38b563f76d67cf5b9743e74ba"
+  },
+  {
+   "recipe_id": "yellow-kartoffelgratin",
+   "lang": "es",
+   "title": "Gratinado de patatas con nata",
+   "ingredients_json": [
+    {
+     "text": "800 g de patatas",
+     "item": "patatas"
+    },
+    {
+     "text": "200 ml de nata",
+     "item": "nata"
+    },
+    {
+     "text": "100 g de Gouda tierno",
+     "item": "Gouda tierno"
+    },
+    {
+     "text": "1 diente de ajo",
+     "item": "ajo"
+    },
+    {
+     "text": "1 cda. de mantequilla",
+     "item": "mantequilla"
+    }
+   ],
+   "instructions_json": [
+    "Precalienta el horno a 180 °C con calor arriba y abajo. Engrasa una fuente con mantequilla y frótala con el diente de ajo pelado.",
+    "Pela las patatas y córtalas en láminas finas (unos 3 mm). Pica el ajo fino.",
+    "Mezcla en un bol las láminas de patata, el ajo y la nata. Salpimienta generosamente.",
+    "Pon la mezcla en la fuente preparada, presiona ligeramente y reparte el Gouda rallado por encima.",
+    "Hornea 45–50 minutos hasta que la superficie esté dorada y las patatas tiernas.",
+    "Deja reposar 5 minutos antes de servir."
+   ],
+   "source_hash": "77ca2a2c001af46639d596bbaad75135f8faf0fa8a1a81e664a4d6f996afd224"
+  },
+  {
+   "recipe_id": "yellow-kartoffelstock",
+   "lang": "en",
+   "title": "Mashed potatoes with cream",
+   "ingredients_json": [
+    {
+     "text": "1 kg potatoes",
+     "item": "potatoes"
+    },
+    {
+     "text": "150 ml cream",
+     "item": "cream"
+    },
+    {
+     "text": "2 tbsp butter",
+     "item": "butter"
+    }
+   ],
+   "instructions_json": [
+    "Peel the potatoes, cut them into pieces of the same size and boil them in salted water for about 20 minutes until soft.",
+    "Warm the cream in a small pan, do not let it boil.",
+    "Drain the potatoes, let them steam off briefly and press them through a ricer.",
+    "Stir in the warm cream and the butter until the mash is fluffy. Season with salt."
+   ],
+   "source_hash": "54a567b6a6b8f3302f3ae5437fd963d7b0dc0fd38b563f76d67cf5b9743e74ba"
+  },
+  {
+   "recipe_id": "yellow-kartoffelgratin",
+   "lang": "en",
+   "title": "Potato gratin with cream",
+   "ingredients_json": [
+    {
+     "text": "800 g potatoes",
+     "item": "potatoes"
+    },
+    {
+     "text": "200 ml cream",
+     "item": "cream"
+    },
+    {
+     "text": "100 g young Gouda",
+     "item": "young Gouda"
+    },
+    {
+     "text": "1 clove of garlic",
+     "item": "garlic"
+    },
+    {
+     "text": "1 tbsp butter",
+     "item": "butter"
+    }
+   ],
+   "instructions_json": [
+    "Preheat the oven to 180 °C (conventional). Grease a baking dish with butter and rub it with the peeled garlic clove.",
+    "Peel the potatoes and slice them thinly (about 3 mm). Finely chop the garlic.",
+    "Mix the potato slices, garlic and cream in a bowl. Season generously with salt and pepper.",
+    "Fill the prepared dish with the mixture, press down lightly and spread the grated Gouda evenly on top.",
+    "Bake in the preheated oven for 45–50 minutes until the top is golden brown and the potatoes are soft.",
+    "Leave to rest for 5 minutes before serving."
+   ],
+   "source_hash": "77ca2a2c001af46639d596bbaad75135f8faf0fa8a1a81e664a4d6f996afd224"
+  },
+  {
+   "recipe_id": "red-shakshuka",
+   "lang": "es",
+   "title": "Shakshuka",
+   "ingredients_json": [
+    {
+     "text": "4 tomates",
+     "item": "tomates"
+    },
+    {
+     "text": "3 huevos",
+     "item": "huevos"
+    },
+    {
+     "text": "1 cebolla",
+     "item": "cebolla"
+    },
+    {
+     "text": "1 cda. de aceite vegetal",
+     "item": "aceite vegetal"
+    }
+   ],
+   "instructions_json": [
+    "Pela la cebolla y córtala en dados finos. Calienta el aceite en una sartén amplia a fuego medio y rehoga la cebolla hasta que esté transparente.",
+    "Corta los tomates en cuartos y añádelos a la sartén. Sazona bien y cuece a fuego medio 10 minutos hasta obtener una salsa cremosa.",
+    "Haz tres huecos en la salsa con una cuchara. Casca un huevo en cada uno y déjalos cuajar tapados a fuego lento 6–8 minutos; la yema debe quedar algo líquida.",
+    "Sirve directamente en la sartén."
+   ],
+   "source_hash": "dd77a48e8b3423ec692193bef21745601f3bd7af6f1b903d799f0c6ee6d884c5"
+  },
+  {
+   "recipe_id": "red-shakshuka",
+   "lang": "en",
+   "title": "Shakshuka",
+   "ingredients_json": [
+    {
+     "text": "4 tomatoes",
+     "item": "tomatoes"
+    },
+    {
+     "text": "3 eggs",
+     "item": "eggs"
+    },
+    {
+     "text": "1 onion",
+     "item": "onion"
+    },
+    {
+     "text": "1 tbsp vegetable oil",
+     "item": "vegetable oil"
+    }
+   ],
+   "instructions_json": [
+    "Peel and finely dice the onion. Heat the oil in a wide pan over medium heat and sweat the onion until translucent.",
+    "Quarter the tomatoes and add them to the pan. Season well and simmer over medium heat for 10 minutes until a creamy sauce forms.",
+    "Press three hollows into the tomato sauce with a spoon. Crack an egg into each and let them set, covered, over low heat for 6–8 minutes; the yolk should still be slightly runny.",
+    "Serve straight from the pan."
+   ],
+   "source_hash": "dd77a48e8b3423ec692193bef21745601f3bd7af6f1b903d799f0c6ee6d884c5"
+  }
+ ],
+ "recipe_variants": [
+  {
+   "recipe_id": "yellow-kartoffelstock",
+   "base": "original",
+   "concerns": "1=Laktosefreie Sahne",
+   "ingredients_json": [
+    {
+     "raw": "1 kg Kartoffeln",
+     "canonical_name": "kartoffel",
+     "amount": 1,
+     "unit": "kg",
+     "role": "Defining",
+     "context": "any",
+     "heat": "unknown",
+     "department": "produce",
+     "basic": false,
+     "icon": "potato",
+     "replaces": 0
+    },
+    {
+     "raw": "150 ml Laktosefreie Sahne",
+     "canonical_name": "laktosefreie sahne",
+     "amount": 150,
+     "unit": "ml",
+     "role": "defining",
+     "context": "searing",
+     "heat": "unknown",
+     "department": "dairy",
+     "basic": false,
+     "icon": "cream",
+     "replaces": 1
+    },
+    {
+     "raw": "2 EL Butter",
+     "canonical_name": "butter",
+     "amount": 2,
+     "unit": "el",
+     "role": "Supporting",
+     "context": "sauce",
+     "heat": "unknown",
+     "department": "dairy",
+     "basic": false,
+     "icon": "butter",
+     "replaces": 2
+    }
+   ],
+   "instructions_json": [
+    "Kartoffeln schälen, in gleich grosse Stücke schneiden und in Salzwasser etwa 20 Minuten weich kochen.",
+    "Laktosefreie Sahne in einer kleinen Pfanne nur lauwarm werden lassen, nicht kochen.",
+    "Kartoffeln abgiessen, kurz ausdampfen lassen und durch die Presse drücken.",
+    "Warme Sahne und Butter unterrühren, bis der Stock luftig ist. Mit Salz abschmecken."
+   ],
+   "flags_json": [
+    {
+     "display_name": "Kartoffeln",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Süsskartoffel",
+      "context": "Any",
+      "quality": "Noticeable",
+      "note": "Süsser und weicher, gart schneller.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Sweet potato",
+       "es": "Boniato"
+      },
+      "note_names": {
+       "en": "Sweeter and softer, cooks faster.",
+       "es": "Más dulce y blando, se hace antes."
+      },
+      "icon": "potato",
+      "department": "produce"
+     },
+     "contains": [
+      "Nightshades"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Süsskartoffel",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Süsser und weicher, gart schneller.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Sweet potato",
+        "es": "Boniato"
+       },
+       "note_names": {
+        "en": "Sweeter and softer, cooks faster.",
+        "es": "Más dulce y blando, se hace antes."
+       },
+       "icon": "potato",
+       "department": "produce"
+      },
+      {
+       "to_display": "Knollensellerie",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Celery",
+         "BirchPollenFoods",
+         "MugwortPollenFoods"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Celeriac",
+        "es": "Apionabo"
+       },
+       "note_names": {
+        "en": "Good mashed, in a gratin and boiled; tastes of celery.",
+        "es": "Bueno en puré, gratinado y cocido; sabe a apio."
+       },
+       "icon": "celery",
+       "department": "produce"
+      }
+     ],
+     "canonical_name": "kartoffel",
+     "display_names": {
+      "en": "Potatoes",
+      "es": "Patatas"
+     },
+     "grams": 250
+    },
+    {
+     "display_name": "Laktosefreie Sahne",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "laktosefreie sahne",
+     "display_names": {
+      "en": "Lactose-free cream",
+      "es": "Nata sin lactosa",
+      "de-CH": "Laktosefreier Rahm"
+     },
+     "grams": 37.5
+    },
+    {
+     "display_name": "Butter",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "Low",
+     "suggested_substitution": {
+      "to_display": "Laktosefreie Butter",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [
+        "Milk"
+       ],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Lactose-free butter",
+       "es": "Mantequilla sin lactosa"
+      },
+      "note_names": {
+       "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
+       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+      },
+      "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
+      "product_names": {
+       "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
+       "es": "En la nevera junto a la mantequilla normal, casi siempre con «sin lactosa» en grande en el envase."
+      },
+      "icon": "butter",
+      "department": "dairy"
+     },
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Laktosefreie Butter",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Milk"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Lactose-free butter",
+        "es": "Mantequilla sin lactosa"
+       },
+       "note_names": {
+        "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
+        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+       },
+       "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
+       "product_names": {
+        "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
+        "es": "En la nevera junto a la mantequilla normal, casi siempre con «sin lactosa» en grande en el envase."
+       },
+       "icon": "butter",
+       "department": "dairy"
+      },
+      {
+       "to_display": "Pflanzenbutter (Block)",
+       "context": "Any",
+       "quality": "Acceptable",
+       "note": "Schmilzt, bräunt und streicht sich ähnlich wie Butter; Menge 1:1.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": [
+         "Soy"
+        ]
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Plant butter (block)",
+        "es": "Mantequilla vegetal (en bloque)"
+       },
+       "note_names": {
+        "en": "Melts, browns and spreads much like butter; swap 1:1.",
+        "es": "Se derrite, se dora y se unta casi como la mantequilla; cantidad 1:1."
+       },
+       "icon": "butter",
+       "department": "dairy"
+      }
+     ],
+     "canonical_name": "butter",
+     "display_names": {
+      "en": "Butter",
+      "es": "Mantequilla"
+     },
+     "grams": 6.8
+    }
+   ],
+   "changes_json": [
+    {
+     "kind": "ingredient",
+     "where": 1,
+     "reason": "Laktosefreie Sahne statt Sahne, gleiche Menge."
+    },
+    {
+     "kind": "step",
+     "where": 1,
+     "reason": "Laktosefreie Sahne flockt bei starker Hitze leichter aus, also nur lauwarm."
+    }
+   ],
+   "verdict": 0,
+   "prep_time_minutes": null,
+   "cook_time_minutes": null,
+   "rest_time_minutes": null,
+   "total_time_minutes": null,
+   "flags_version": 10,
+   "source_hash": "54a567b6a6b8f3302f3ae5437fd963d7b0dc0fd38b563f76d67cf5b9743e74ba",
+   "written_at": "2026-06-10T10:00:00Z",
+   "techniques_json": [],
+   "title": null,
+   "nutrition_json": null,
+   "servings": null
+  }
+ ],
+ "recipes": [
+  {
+   "id": "red-shakshuka",
+   "title": "Shakshuka",
+   "source_url": "manual",
+   "verdict": 2,
+   "has_unfixable_core": 1,
+   "ingredients_json": [
+    {
+     "raw": "4 Tomaten",
+     "canonical_name": "tomate",
+     "amount": 4,
+     "unit": null,
+     "role": "Defining",
+     "context": null,
+     "heat": null,
+     "department": "produce",
+     "basic": false,
+     "icon": "tomato"
+    },
+    {
+     "raw": "3 Eier",
+     "canonical_name": "ei",
+     "amount": 3,
+     "unit": null,
+     "role": "Defining",
+     "context": null,
+     "heat": null,
+     "department": "dairy",
+     "basic": false,
+     "icon": "egg"
+    },
+    {
+     "raw": "1 Zwiebel",
+     "canonical_name": "gemüse allgemein",
+     "amount": 1,
+     "unit": null,
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "produce",
+     "basic": false,
+     "icon": "onion"
+    },
+    {
+     "raw": "1 EL Pflanzenöl",
+     "canonical_name": "pflanzenöl",
+     "amount": 1,
+     "unit": "EL",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "pantry",
+     "basic": true,
+     "icon": "oil"
+    },
+    {
+     "raw": "½ TL Honig",
+     "canonical_name": "honig",
+     "amount": 0.5,
+     "unit": "TL",
+     "role": "Garnish",
+     "context": null,
+     "heat": null,
+     "department": "pantry",
+     "basic": false,
+     "icon": "honey"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Tomate",
+     "role": "defining",
+     "histamine_class": "Avoid",
+     "mechanisms": [
+      "HighHistamineContent",
+      "HistamineLiberator"
+     ],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Nightshades",
+      "GrassPollenFoods"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "tomate",
+     "display_names": {
+      "en": "Tomato",
+      "es": "Tomate"
+     },
+     "grams": 200,
+     "heat": "unknown",
+     "heat_labile": [
+      "GrassPollenFoods"
+     ],
+     "histamine_measured": {
+      "group": "tomato",
+      "source": "SP18",
+      "samples": 53,
+      "mean": 2.51,
+      "max": 17.07
+     }
+    },
+    {
+     "display_name": "Eier (Huhn)",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Egg"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "ei",
+     "display_names": {
+      "en": "Eggs (chicken)",
+      "es": "Huevos (gallina)"
+     },
+     "grams": 82.5
+    },
+    {
+     "display_name": "Gemüse (alle übrigen, frisch oder tiefgekühlt)",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Frühlingszwiebelgrün",
+      "context": "Any",
+      "quality": "Noticeable",
+      "note": "Nur das Grüne nehmen, die weisse Knolle weglassen.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Spring onion greens",
+       "es": "Parte verde de la cebolleta"
+      },
+      "note_names": {
+       "en": "Use only the green part, leave out the white bulb.",
+       "es": "Usa solo la parte verde, sin el bulbo blanco."
+      },
+      "department": "produce"
+     },
+     "contains": [
+      "Fructans"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Frühlingszwiebelgrün",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Nur das Grüne nehmen, die weisse Knolle weglassen.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Spring onion greens",
+        "es": "Parte verde de la cebolleta"
+       },
+       "note_names": {
+        "en": "Use only the green part, leave out the white bulb.",
+        "es": "Usa solo la parte verde, sin el bulbo blanco."
+       },
+       "department": "produce"
+      }
+     ],
+     "canonical_name": "gemüse allgemein",
+     "display_names": {
+      "en": "Vegetables (all others, fresh or frozen)",
+      "es": "Verduras (las demás, frescas o congeladas)"
+     },
+     "doses": {
+      "Fructans": "unknown"
+     }
+    },
+    {
+     "display_name": "Honig",
+     "role": "garnish",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Ahornsirup",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Gleiche Menge, etwas flüssiger.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Maple syrup",
+       "es": "Sirope de arce"
+      },
+      "note_names": {
+       "en": "Same amount, a little runnier.",
+       "es": "La misma cantidad, algo más líquido."
+      },
+      "icon": "syrup",
+      "department": "pantry"
+     },
+     "contains": [
+      "Honey",
+      "Fructose",
+      "Salicylates"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Ahornsirup",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Gleiche Menge, etwas flüssiger.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Maple syrup",
+        "es": "Sirope de arce"
+       },
+       "note_names": {
+        "en": "Same amount, a little runnier.",
+        "es": "La misma cantidad, algo más líquido."
+       },
+       "icon": "syrup",
+       "department": "pantry"
+      }
+     ],
+     "canonical_name": "honig",
+     "display_names": {
+      "en": "Honey",
+      "es": "Miel"
+     },
+     "doses": {
+      "Fructose": "small"
+     },
+     "grams": 1.8,
+     "gap": "histamine"
+    }
+   ],
+   "instructions_json": [
+    "Zwiebel schälen und fein würfeln. Öl in einer weiten Pfanne bei mittlerer Hitze erhitzen und die Zwiebeln darin glasig dünsten.",
+    "Tomaten vierteln und in die Pfanne geben. Alles kräftig würzen, den Honig gegen die Säure einrühren und bei mittlerer Hitze 10 Minuten einkochen, bis eine sämige Sauce entsteht.",
+    "Mit einem Löffel drei Mulden in die Tomatensauce drücken. Je ein Ei hineinschlagen und zugedeckt 6–8 Minuten bei niedriger Hitze stocken lassen – das Eigelb sollte noch leicht flüssig sein.",
+    "Direkt in der Pfanne servieren."
+   ],
+   "prep_time_minutes": null,
+   "cook_time_minutes": null,
+   "rest_time_minutes": null,
+   "total_time_minutes": 30,
+   "image_path": null,
+   "flags_version": 10,
+   "origin": null,
+   "ingested_at": "2026-06-10T10:00:00Z",
+   "tags_json": [
+    "hauptgericht"
+   ],
+   "first_ingested_at": "2026-06-10T10:00:00Z",
+   "servings": 2,
+   "nutrition_json": {
+    "v": 2,
+    "coverage": 0.6,
+    "lines": [
+     {
+      "i": 0,
+      "g": 400,
+      "n": [
+       72,
+       0.8,
+       0,
+       10.4,
+       10.4,
+       5.2,
+       3.6,
+       0,
+       36
+      ],
+      "flag": 0,
+      "swaps": []
+     },
+     {
+      "i": 1,
+      "g": 165,
+      "n": [
+       226.1,
+       15.3,
+       4.6,
+       1.2,
+       1.2,
+       0.0,
+       20.5,
+       0.6,
+       90.8
+      ],
+      "flag": 1,
+      "swaps": []
+     },
+     {
+      "i": 3,
+      "g": 13.8,
+      "n": [
+       122.0,
+       13.8,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "skipped": [
+     2,
+     4
+    ],
+    "negligible": []
+   },
+   "season_json": {
+    "CH": {
+     "recipe": 480,
+     "lines": {
+      "0": 480
+     }
+    }
+   },
+   "techniques_json": [
+    {
+     "step": 0,
+     "at": 112,
+     "id": "sweat"
+    }
+   ],
+   "step_media_json": null,
+   "step_tags_json": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "source_hash": "dd77a48e8b3423ec692193bef21745601f3bd7af6f1b903d799f0c6ee6d884c5",
+   "source_categories_json": null,
+   "finds_json": null
+  },
+  {
+   "id": "green-haehnchen-reis",
+   "title": "Pochiertes Hähnchen mit Basmatireis",
+   "source_url": "manual",
+   "verdict": 0,
+   "has_unfixable_core": 0,
+   "ingredients_json": [
+    {
+     "raw": "400 g Hähnchenschenkel",
+     "canonical_name": "hähnchenschenkel",
+     "amount": 400,
+     "unit": "g",
+     "role": "Defining",
+     "context": null,
+     "heat": null,
+     "department": "meat-fish",
+     "basic": false,
+     "icon": "chicken"
+    },
+    {
+     "raw": "200 g Basmatireis",
+     "canonical_name": "reis",
+     "amount": 200,
+     "unit": "g",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "pantry",
+     "basic": false,
+     "icon": "rice"
+    },
+    {
+     "raw": "1 TL Pflanzenöl",
+     "canonical_name": "pflanzenöl",
+     "amount": 1,
+     "unit": "TL",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "pantry",
+     "basic": true,
+     "icon": "oil"
+    },
+    {
+     "raw": "1 Prise Salz",
+     "canonical_name": "salz",
+     "amount": 1,
+     "unit": "Prise",
+     "role": "Garnish",
+     "context": null,
+     "heat": null,
+     "department": "spices",
+     "basic": true,
+     "icon": "salt"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Hähnchenschenkel",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": true,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Fester Tofu",
+      "context": "Any",
+      "quality": "Noticeable",
+      "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": true,
+       "lactose": "None",
+       "contains": [
+        "Soy",
+        "Nickel",
+        "BirchPollenFoods"
+       ],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Firm tofu",
+       "es": "Tofu firme"
+      },
+      "note_names": {
+       "en": "Drain well, dice and fry until well browned; marinate first.",
+       "es": "Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
+      },
+      "icon": "tofu",
+      "department": "chilled"
+     },
+     "contains": [
+      "Meat"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Fester Tofu",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": true,
+        "lactose": "None",
+        "contains": [
+         "Soy",
+         "Nickel",
+         "BirchPollenFoods"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Firm tofu",
+        "es": "Tofu firme"
+       },
+       "note_names": {
+        "en": "Drain well, dice and fry until well browned; marinate first.",
+        "es": "Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
+       },
+       "icon": "tofu",
+       "department": "chilled"
+      }
+     ],
+     "canonical_name": "hähnchenschenkel",
+     "display_names": {
+      "en": "Chicken thigh",
+      "es": "Muslo de pollo",
+      "de-CH": "Pouletschenkel"
+     },
+     "grams": 100
+    }
+   ],
+   "instructions_json": [
+    "Reichlich Wasser in einem großen Topf zum Sieden bringen. Hähnchenschenkel einlegen und bei niedriger Hitze 25–30 Minuten gar ziehen lassen – das Wasser soll kaum blubbern.",
+    "Basmatireis unter kaltem Wasser abspülen bis das Wasser klar ist, dann mit der doppelten Menge frischem Wasser aufsetzen. Aufkochen, Hitze auf die kleinste Stufe reduzieren, Deckel drauf und 12 Minuten quellen lassen.",
+    "Hähnchen aus dem Pochierwasser nehmen und kurz ruhen lassen. Haut entfernen und das Fleisch vom Knochen lösen.",
+    "Pflanzenöl in einer beschichteten Pfanne erhitzen und das Hähnchenfleisch kurz von allen Seiten golden anbraten.",
+    "Reis mit einer Gabel auflockern, mit Salz abschmecken und gemeinsam mit dem Hähnchen servieren."
+   ],
+   "prep_time_minutes": null,
+   "cook_time_minutes": null,
+   "rest_time_minutes": null,
+   "total_time_minutes": 35,
+   "image_path": null,
+   "flags_version": 10,
+   "origin": null,
+   "ingested_at": "2026-06-10T10:00:00Z",
+   "tags_json": [
+    "hauptgericht"
+   ],
+   "first_ingested_at": "2026-06-10T10:00:00Z",
+   "servings": 4,
+   "nutrition_json": {
+    "v": 2,
+    "coverage": 1,
+    "lines": [
+     {
+      "i": 0,
+      "g": 400,
+      "n": [
+       800,
+       54.0,
+       16.0,
+       0,
+       0,
+       0,
+       76.0,
+       0.8,
+       40
+      ],
+      "flag": 0,
+      "swaps": [
+       null
+      ]
+     },
+     {
+      "i": 1,
+      "g": 200,
+      "n": [
+       700,
+       1.2,
+       0.4,
+       155.6,
+       0.4,
+       2.8,
+       13.6,
+       0,
+       12
+      ]
+     },
+     {
+      "i": 2,
+      "g": 4.6,
+      "n": [
+       40.7,
+       4.6,
+       0.3,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "skipped": [],
+    "negligible": [
+     3
+    ],
+    "scores": {
+     "original": {
+      "nutri": "A",
+      "plate": [
+       "protein",
+       "starch"
+      ]
+     },
+     "default": {
+      "nutri": "A",
+      "plate": [
+       "protein",
+       "starch"
+      ]
+     },
+     "picks": [
+      null
+     ]
+    }
+   },
+   "season_json": null,
+   "techniques_json": [
+    {
+     "step": 0,
+     "at": 122,
+     "id": "poach"
+    }
+   ],
+   "step_media_json": [
+    {
+     "image": null,
+     "video": null
+    },
+    {
+     "image": null,
+     "video": null
+    },
+    {
+     "image": null,
+     "video": null
+    },
+    {
+     "image": null,
+     "video": null
+    },
+    {
+     "image": "/recipe-images/green-haehnchen-reis-s5.jpg",
+     "video": null
+    }
+   ],
+   "step_tags_json": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "source_hash": "3bdc90574db3bd14640a4fed9c20977e63b2547e85f08eacea2a50daba5a8151",
+   "source_categories_json": null,
+   "finds_json": null
+  },
+  {
+   "id": "yellow-pasta-cremefraiche",
+   "title": "Pasta mit Zucchini und Crème fraîche",
+   "source_url": "manual",
+   "verdict": 1,
+   "has_unfixable_core": 0,
+   "ingredients_json": [
+    {
+     "raw": "250 g Teigwaren",
+     "canonical_name": "teigwaren",
+     "amount": 250,
+     "unit": "g",
+     "role": "Defining",
+     "context": null,
+     "heat": null,
+     "department": "pantry",
+     "basic": false,
+     "icon": "pasta"
+    },
+    {
+     "raw": "2 Zucchini",
+     "canonical_name": "gemüse allgemein",
+     "amount": 2,
+     "unit": null,
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "produce",
+     "basic": false,
+     "icon": "zucchini"
+    },
+    {
+     "raw": "150 g Crème fraîche",
+     "canonical_name": "crème fraîche",
+     "amount": 150,
+     "unit": "g",
+     "role": "Supporting",
+     "context": "sauce",
+     "heat": null,
+     "department": "dairy",
+     "basic": false,
+     "icon": "tub",
+     "split": {
+      "step": 4,
+      "at": "pot"
+     }
+    },
+    {
+     "raw": "1 Zehe Knoblauch",
+     "canonical_name": "knoblauch",
+     "amount": 1,
+     "unit": "Zehe",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "produce",
+     "basic": false,
+     "icon": "garlic"
+    },
+    {
+     "raw": "1 EL Pflanzenöl",
+     "canonical_name": "pflanzenöl",
+     "amount": 1,
+     "unit": "EL",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "pantry",
+     "basic": true,
+     "icon": "oil"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Teigwaren",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Teigwaren",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Je nach Produkt. Beim Kauf auf das Etikett achten.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [
+        "Gluten",
+        "Fructans",
+        "Wheat"
+       ],
+       "may_contain": []
+      },
+      "label_check": true,
+      "to_display_names": {
+       "en": "Pasta",
+       "es": "Pasta"
+      },
+      "note_names": {
+       "en": "Depends on the product. Check the label when you buy it.",
+       "es": "Depende del producto. Revisa la etiqueta al comprarlo."
+      },
+      "icon": "pasta",
+      "department": "pantry"
+     },
+     "contains": [
+      "Gluten",
+      "Fructans",
+      "Wheat"
+     ],
+     "may_contain": [
+      "Egg"
+     ],
+     "alternatives": [
+      {
+       "to_display": "Teigwaren",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Je nach Produkt. Beim Kauf auf das Etikett achten.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Gluten",
+         "Fructans",
+         "Wheat"
+        ],
+        "may_contain": []
+       },
+       "label_check": true,
+       "to_display_names": {
+        "en": "Pasta",
+        "es": "Pasta"
+       },
+       "note_names": {
+        "en": "Depends on the product. Check the label when you buy it.",
+        "es": "Depende del producto. Revisa la etiqueta al comprarlo."
+       },
+       "icon": "pasta",
+       "department": "pantry"
+      },
+      {
+       "to_display": "Glutenfreie Nudeln",
+       "context": "Any",
+       "quality": "Acceptable",
+       "note": "Aus Mais, Reis oder Linsen; etwas kürzer kochen.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": [
+         "Egg"
+        ]
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Gluten-free pasta",
+        "es": "Pasta sin gluten"
+       },
+       "note_names": {
+        "en": "Made from maize, rice or lentils; cook a little shorter.",
+        "es": "De maíz, arroz o lentejas; cuécela un poco menos."
+       },
+       "icon": "pasta",
+       "department": "pantry"
+      }
+     ],
+     "canonical_name": "teigwaren",
+     "display_names": {
+      "en": "Pasta",
+      "es": "Pasta"
+     },
+     "doses": {
+      "Fructans": "unknown"
+     },
+     "grams": 125
+    },
+    {
+     "display_name": "Crème fraîche",
+     "role": "supporting",
+     "histamine_class": "Uncertain",
+     "mechanisms": [
+      "HighHistamineContent"
+     ],
+     "freshness_dependent": false,
+     "lactose": "High",
+     "suggested_substitution": {
+      "to_display": "Laktosefreie Crème fraîche",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
+      "remaining": {
+       "histamine_class": "Uncertain",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [
+        "Milk"
+       ],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Lactose-free crème fraîche",
+       "es": "Crème fraîche sin lactosa"
+      },
+      "note_names": {
+       "en": "Available lactose-free; only solves the lactose, the histamine load from souring remains.",
+       "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí."
+      },
+      "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
+      "product_names": {
+       "en": "In the chiller next to the regular product, often in the store brand's lactose-free range.",
+       "es": "En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia."
+      },
+      "icon": "tub",
+      "department": "dairy"
+     },
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Laktosefreie Crème fraîche",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.",
+       "remaining": {
+        "histamine_class": "Uncertain",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Milk"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Lactose-free crème fraîche",
+        "es": "Crème fraîche sin lactosa"
+       },
+       "note_names": {
+        "en": "Available lactose-free; only solves the lactose, the histamine load from souring remains.",
+        "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí."
+       },
+       "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
+       "product_names": {
+        "en": "In the chiller next to the regular product, often in the store brand's lactose-free range.",
+        "es": "En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia."
+       },
+       "icon": "tub",
+       "department": "dairy"
+      },
+      {
+       "to_display": "Kokosmilch (vollfett)",
+       "context": "Sauce",
+       "quality": "Acceptable",
+       "note": "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Coconut milk (full-fat)",
+        "es": "Leche de coco (entera)"
+       },
+       "note_names": {
+        "en": "Binds sauces well, slight coconut taste; also free of histamine.",
+        "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina."
+       },
+       "product": "In der Dose mit mindestens 15 % Fett und ohne Verdickungsmittel, nicht der Kokosdrink aus dem Getränkeregal.",
+       "product_names": {
+        "en": "Canned, at least 15 % fat and without thickeners; not the coconut drink from the drinks aisle.",
+        "es": "En lata, con al menos un 15 % de grasa y sin espesantes; no la bebida de coco del pasillo de bebidas."
+       },
+       "icon": "can",
+       "department": "pantry"
+      },
+      {
+       "to_display": "Hafer-Kochcreme",
+       "context": "Sauce",
+       "quality": "Acceptable",
+       "note": "Bindet in Saucen, kocht nicht aus.",
+       "remaining": {
+        "histamine_class": "Uncertain",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Gluten",
+         "Nickel"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Oat cooking cream",
+        "es": "Crema de avena para cocinar"
+       },
+       "note_names": {
+        "en": "Binds sauces and does not split when boiled.",
+        "es": "Liga las salsas y no se corta al hervir."
+       },
+       "icon": "grain",
+       "department": "chilled"
+      },
+      {
+       "to_display": "Soja-Kochcreme",
+       "context": "Sauce",
+       "quality": "Acceptable",
+       "note": "Neutral im Geschmack.",
+       "remaining": {
+        "histamine_class": "Uncertain",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Soy",
+         "Nickel",
+         "BirchPollenFoods"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Soy cooking cream",
+        "es": "Crema de soja para cocinar"
+       },
+       "note_names": {
+        "en": "Neutral in taste.",
+        "es": "De sabor neutro."
+       },
+       "department": "chilled"
+      }
+     ],
+     "canonical_name": "crème fraîche",
+     "display_names": {
+      "en": "Crème fraîche",
+      "es": "Crème fraîche"
+     },
+     "grams": 75
+    },
+    {
+     "display_name": "Knoblauch frisch",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Knoblauchöl",
+      "context": "Any",
+      "quality": "Acceptable",
+      "note": "Die Fruktane lösen sich nicht im Öl: Knoblauch in Öl anbraten und herausnehmen, oder fertiges Knoblauchöl.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Garlic oil",
+       "es": "Aceite de ajo"
+      },
+      "note_names": {
+       "en": "Fructans do not dissolve in oil: fry garlic in the oil and take it out again, or use ready-made garlic oil.",
+       "es": "Los fructanos no se disuelven en el aceite: sofríe el ajo en aceite y retíralo, o usa aceite de ajo ya preparado."
+      },
+      "icon": "oil",
+      "department": "pantry"
+     },
+     "contains": [
+      "Fructans"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Knoblauchöl",
+       "context": "Any",
+       "quality": "Acceptable",
+       "note": "Die Fruktane lösen sich nicht im Öl: Knoblauch in Öl anbraten und herausnehmen, oder fertiges Knoblauchöl.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Garlic oil",
+        "es": "Aceite de ajo"
+       },
+       "note_names": {
+        "en": "Fructans do not dissolve in oil: fry garlic in the oil and take it out again, or use ready-made garlic oil.",
+        "es": "Los fructanos no se disuelven en el aceite: sofríe el ajo en aceite y retíralo, o usa aceite de ajo ya preparado."
+       },
+       "icon": "oil",
+       "department": "pantry"
+      }
+     ],
+     "canonical_name": "knoblauch",
+     "display_names": {
+      "en": "Fresh garlic",
+      "es": "Ajo fresco"
+     },
+     "doses": {
+      "Fructans": "large"
+     },
+     "grams": 2
+    }
+   ],
+   "instructions_json": [
+    "Reichlich Salzwasser aufkochen und die Pasta nach Packungsangabe al dente kochen.",
+    "Zucchini waschen, vierteln und in Scheiben schneiden. Knoblauch schälen und fein hacken.",
+    "Pflanzenöl in einer Pfanne bei mittlerer Hitze erhitzen. Knoblauch kurz anschwitzen, dann Zucchinischeiben zugeben und 5–7 Minuten goldgelb braten.",
+    "Hitze reduzieren, Crème fraîche einrühren und kurz aufwärmen. Mit Salz und Pfeffer abschmecken.",
+    "Pasta abgießen (etwas Kochwasser aufheben), direkt in die Sauce geben und alles gut vermengen. Bei Bedarf etwas Kochwasser hinzufügen."
+   ],
+   "prep_time_minutes": null,
+   "cook_time_minutes": null,
+   "rest_time_minutes": null,
+   "total_time_minutes": 25,
+   "image_path": null,
+   "flags_version": 10,
+   "origin": null,
+   "ingested_at": "2026-06-10T10:00:00Z",
+   "tags_json": [
+    "hauptgericht"
+   ],
+   "first_ingested_at": "2026-06-10T10:00:00Z",
+   "servings": 2,
+   "nutrition_json": {
+    "v": 2,
+    "coverage": 0.8,
+    "lines": [
+     {
+      "i": 0,
+      "g": 250,
+      "n": [
+       887.5,
+       3.8,
+       0.8,
+       175.0,
+       7.5,
+       7.5,
+       31.3,
+       0.0,
+       62.5
+      ],
+      "flag": 0,
+      "swaps": [
+       [
+        887.5,
+        3.8,
+        0.8,
+        175.0,
+        7.5,
+        7.5,
+        31.3,
+        0.0,
+        62.5
+       ],
+       [
+        887.5,
+        3.8,
+        0.8,
+        175.0,
+        7.5,
+        7.5,
+        31.3,
+        0.0,
+        62.5
+       ]
+      ]
+     },
+     {
+      "i": 2,
+      "g": 150,
+      "n": [
+       435.0,
+       45.0,
+       28.5,
+       3.9,
+       3.9,
+       0.0,
+       3.5,
+       0.2,
+       120.0
+      ],
+      "flag": 1,
+      "swaps": [
+       [
+        435.0,
+        45.0,
+        28.5,
+        3.9,
+        3.9,
+        0.0,
+        3.5,
+        0.2,
+        120.0
+       ],
+       [
+        295.5,
+        31.5,
+        27.0,
+        4.2,
+        3.0,
+        0.0,
+        3.0,
+        0.1,
+        22.5
+       ],
+       null,
+       null
+      ]
+     },
+     {
+      "i": 3,
+      "g": 4,
+      "n": [
+       5.6,
+       0.0,
+       0.0,
+       1.1,
+       0.0,
+       0.1,
+       0.2,
+       0.0,
+       0.8
+      ],
+      "flag": 2,
+      "swaps": [
+       null
+      ]
+     },
+     {
+      "i": 4,
+      "g": 13.8,
+      "n": [
+       122.0,
+       13.8,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "skipped": [
+     1
+    ],
+    "negligible": []
+   },
+   "season_json": null,
+   "techniques_json": [
+    {
+     "step": 0,
+     "at": 65,
+     "id": "al-dente"
+    },
+    {
+     "step": 2,
+     "at": 72,
+     "id": "sweat"
+    }
+   ],
+   "step_media_json": null,
+   "step_tags_json": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "source_hash": "f86bbc0f7849b838cd738b7e4dfe06e0577b6a94225c53b5d6374818ca2c6ddd",
+   "source_categories_json": null,
+   "finds_json": null
+  },
+  {
+   "id": "yellow-kartoffelgratin",
+   "title": "Kartoffelgratin mit Sahne",
+   "source_url": "manual",
+   "verdict": 1,
+   "has_unfixable_core": 0,
+   "ingredients_json": [
+    {
+     "raw": "800 g Kartoffeln",
+     "canonical_name": "kartoffel",
+     "amount": 800,
+     "unit": "g",
+     "role": "Defining",
+     "context": null,
+     "heat": null,
+     "department": "produce",
+     "basic": false,
+     "icon": "potato"
+    },
+    {
+     "raw": "200 ml Sahne",
+     "canonical_name": "sahne",
+     "amount": 200,
+     "unit": "ml",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "dairy",
+     "basic": false,
+     "icon": "cream"
+    },
+    {
+     "raw": "100 g Junger Gouda",
+     "canonical_name": "junger gouda",
+     "amount": 100,
+     "unit": "g",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "dairy",
+     "basic": false,
+     "icon": "cheese",
+     "split": {
+      "step": 4,
+      "at": "dish"
+     }
+    },
+    {
+     "raw": "1 Zehe Knoblauch",
+     "canonical_name": "knoblauch",
+     "amount": 1,
+     "unit": "Zehe",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "produce",
+     "basic": false,
+     "icon": "garlic"
+    },
+    {
+     "raw": "1 EL Butter",
+     "canonical_name": "butter",
+     "amount": 1,
+     "unit": "EL",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "dairy",
+     "basic": false,
+     "icon": "butter"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Kartoffeln",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Süsskartoffel",
+      "context": "Any",
+      "quality": "Noticeable",
+      "note": "Süsser und weicher, gart schneller.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Sweet potato",
+       "es": "Boniato"
+      },
+      "note_names": {
+       "en": "Sweeter and softer, cooks faster.",
+       "es": "Más dulce y blando, se hace antes."
+      },
+      "icon": "potato",
+      "department": "produce"
+     },
+     "contains": [
+      "Nightshades"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Süsskartoffel",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Süsser und weicher, gart schneller.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Sweet potato",
+        "es": "Boniato"
+       },
+       "note_names": {
+        "en": "Sweeter and softer, cooks faster.",
+        "es": "Más dulce y blando, se hace antes."
+       },
+       "icon": "potato",
+       "department": "produce"
+      },
+      {
+       "to_display": "Knollensellerie",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Celery",
+         "BirchPollenFoods",
+         "MugwortPollenFoods"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Celeriac",
+        "es": "Apionabo"
+       },
+       "note_names": {
+        "en": "Good mashed, in a gratin and boiled; tastes of celery.",
+        "es": "Bueno en puré, gratinado y cocido; sabe a apio."
+       },
+       "icon": "celery",
+       "department": "produce"
+      }
+     ],
+     "canonical_name": "kartoffel",
+     "display_names": {
+      "en": "Potatoes",
+      "es": "Patatas"
+     },
+     "grams": 200
+    },
+    {
+     "display_name": "Sahne (Rahm)",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "High",
+     "suggested_substitution": {
+      "to_display": "Laktosefreie Sahne",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [
+        "Milk"
+       ],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Lactose-free cream",
+       "es": "Nata sin lactosa",
+       "de-CH": "Laktosefreier Rahm"
+      },
+      "note_names": {
+       "en": "Whips and works in sauces the same way.",
+       "es": "Se monta y funciona en salsas igual."
+      },
+      "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
+      "product_names": {
+       "en": "In the chiller next to the regular product, often in the store brand's lactose-free range.",
+       "es": "En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia."
+      },
+      "icon": "cream",
+      "department": "dairy"
+     },
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Laktosefreie Sahne",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Milk"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Lactose-free cream",
+        "es": "Nata sin lactosa",
+        "de-CH": "Laktosefreier Rahm"
+       },
+       "note_names": {
+        "en": "Whips and works in sauces the same way.",
+        "es": "Se monta y funciona en salsas igual."
+       },
+       "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
+       "product_names": {
+        "en": "In the chiller next to the regular product, often in the store brand's lactose-free range.",
+        "es": "En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia."
+       },
+       "icon": "cream",
+       "department": "dairy"
+      }
+     ],
+     "canonical_name": "sahne",
+     "display_names": {
+      "en": "Cream",
+      "es": "Nata",
+      "de-CH": "Rahm"
+     },
+     "grams": 50
+    },
+    {
+     "display_name": "Junger Gouda",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "Low",
+     "suggested_substitution": {
+      "to_display": "Junger Gouda",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Je nach Produkt. Beim Kauf auf das Etikett achten.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "Low",
+       "contains": [
+        "Milk"
+       ],
+       "may_contain": []
+      },
+      "label_check": true,
+      "to_display_names": {
+       "en": "Young Gouda",
+       "es": "Gouda tierno"
+      },
+      "note_names": {
+       "en": "Depends on the product. Check the label when you buy it.",
+       "es": "Depende del producto. Revisa la etiqueta al comprarlo."
+      },
+      "icon": "cheese",
+      "department": "dairy"
+     },
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [
+      "AnimalRennet"
+     ],
+     "alternatives": [
+      {
+       "to_display": "Junger Gouda",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Je nach Produkt. Beim Kauf auf das Etikett achten.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "Low",
+        "contains": [
+         "Milk"
+        ],
+        "may_contain": []
+       },
+       "label_check": true,
+       "to_display_names": {
+        "en": "Young Gouda",
+        "es": "Gouda tierno"
+       },
+       "note_names": {
+        "en": "Depends on the product. Check the label when you buy it.",
+        "es": "Depende del producto. Revisa la etiqueta al comprarlo."
+       },
+       "icon": "cheese",
+       "department": "dairy"
+      }
+     ],
+     "canonical_name": "junger gouda",
+     "display_names": {
+      "en": "Young Gouda",
+      "es": "Gouda tierno"
+     },
+     "grams": 25
+    },
+    {
+     "display_name": "Knoblauch frisch",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Knoblauchöl",
+      "context": "Any",
+      "quality": "Acceptable",
+      "note": "Die Fruktane lösen sich nicht im Öl: Knoblauch in Öl anbraten und herausnehmen, oder fertiges Knoblauchöl.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Garlic oil",
+       "es": "Aceite de ajo"
+      },
+      "note_names": {
+       "en": "Fructans do not dissolve in oil: fry garlic in the oil and take it out again, or use ready-made garlic oil.",
+       "es": "Los fructanos no se disuelven en el aceite: sofríe el ajo en aceite y retíralo, o usa aceite de ajo ya preparado."
+      },
+      "icon": "oil",
+      "department": "pantry"
+     },
+     "contains": [
+      "Fructans"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Knoblauchöl",
+       "context": "Any",
+       "quality": "Acceptable",
+       "note": "Die Fruktane lösen sich nicht im Öl: Knoblauch in Öl anbraten und herausnehmen, oder fertiges Knoblauchöl.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Garlic oil",
+        "es": "Aceite de ajo"
+       },
+       "note_names": {
+        "en": "Fructans do not dissolve in oil: fry garlic in the oil and take it out again, or use ready-made garlic oil.",
+        "es": "Los fructanos no se disuelven en el aceite: sofríe el ajo en aceite y retíralo, o usa aceite de ajo ya preparado."
+       },
+       "icon": "oil",
+       "department": "pantry"
+      }
+     ],
+     "canonical_name": "knoblauch",
+     "display_names": {
+      "en": "Fresh garlic",
+      "es": "Ajo fresco"
+     },
+     "doses": {
+      "Fructans": "large"
+     },
+     "grams": 1
+    },
+    {
+     "display_name": "Butter",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "Low",
+     "suggested_substitution": {
+      "to_display": "Laktosefreie Butter",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [
+        "Milk"
+       ],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Lactose-free butter",
+       "es": "Mantequilla sin lactosa"
+      },
+      "note_names": {
+       "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
+       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+      },
+      "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
+      "product_names": {
+       "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
+       "es": "En la nevera junto a la mantequilla normal, casi siempre con «sin lactosa» en grande en el envase."
+      },
+      "icon": "butter",
+      "department": "dairy"
+     },
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Laktosefreie Butter",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Milk"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Lactose-free butter",
+        "es": "Mantequilla sin lactosa"
+       },
+       "note_names": {
+        "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
+        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+       },
+       "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
+       "product_names": {
+        "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
+        "es": "En la nevera junto a la mantequilla normal, casi siempre con «sin lactosa» en grande en el envase."
+       },
+       "icon": "butter",
+       "department": "dairy"
+      },
+      {
+       "to_display": "Pflanzenbutter (Block)",
+       "context": "Any",
+       "quality": "Acceptable",
+       "note": "Schmilzt, bräunt und streicht sich ähnlich wie Butter; Menge 1:1.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": [
+         "Soy"
+        ]
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Plant butter (block)",
+        "es": "Mantequilla vegetal (en bloque)"
+       },
+       "note_names": {
+        "en": "Melts, browns and spreads much like butter; swap 1:1.",
+        "es": "Se derrite, se dora y se unta casi como la mantequilla; cantidad 1:1."
+       },
+       "icon": "butter",
+       "department": "dairy"
+      }
+     ],
+     "canonical_name": "butter",
+     "display_names": {
+      "en": "Butter",
+      "es": "Mantequilla"
+     },
+     "grams": 3.4
+    }
+   ],
+   "instructions_json": [
+    "Backofen auf 180 °C Ober-/Unterhitze vorheizen. Auflaufform mit Butter einfetten und mit der geschälten Knoblauchzehe ausreiben.",
+    "Kartoffeln schälen und in dünne Scheiben (ca. 3 mm) hobeln. Knoblauch fein hacken.",
+    "Kartoffelscheiben, Knoblauch und Sahne in einer Schüssel mischen. Großzügig salzen und pfeffern.",
+    "Die Masse in die vorbereitete Form füllen, leicht andrücken und den geriebenen Gouda gleichmäßig darüber verteilen.",
+    "Im vorgeheizten Ofen 45–50 Minuten backen, bis die Oberfläche goldbraun und die Kartoffeln weich sind.",
+    "Vor dem Servieren 5 Minuten ruhen lassen."
+   ],
+   "prep_time_minutes": null,
+   "cook_time_minutes": null,
+   "rest_time_minutes": null,
+   "total_time_minutes": 75,
+   "image_path": null,
+   "flags_version": 10,
+   "origin": null,
+   "ingested_at": "2026-06-10T10:00:00Z",
+   "tags_json": [
+    "hauptgericht"
+   ],
+   "first_ingested_at": "2026-06-10T10:00:00Z",
+   "servings": 4,
+   "nutrition_json": {
+    "v": 2,
+    "coverage": 1,
+    "lines": [
+     {
+      "i": 0,
+      "g": 800,
+      "n": [
+       560,
+       0.8,
+       0,
+       124.8,
+       6.4,
+       16.8,
+       16.0,
+       0,
+       48
+      ],
+      "flag": 0,
+      "swaps": [
+       null,
+       null
+      ]
+     },
+     {
+      "i": 1,
+      "g": 200,
+      "n": [
+       620,
+       64.0,
+       40.0,
+       6.4,
+       6.4,
+       0,
+       4.8,
+       0.2,
+       150
+      ],
+      "flag": 1,
+      "swaps": [
+       [
+        620,
+        64.0,
+        40.0,
+        6.4,
+        6.4,
+        0,
+        4.8,
+        0.2,
+        150
+       ]
+      ]
+     },
+     {
+      "i": 2,
+      "g": 100,
+      "n": [
+       356,
+       27.0,
+       17.0,
+       0.1,
+       0.1,
+       0,
+       25.0,
+       2.0,
+       800
+      ],
+      "flag": 2,
+      "swaps": [
+       [
+        356,
+        27.0,
+        17.0,
+        0.1,
+        0.1,
+        0,
+        25.0,
+        2.0,
+        800
+       ]
+      ]
+     },
+     {
+      "i": 3,
+      "g": 4,
+      "n": [
+       5.6,
+       0.0,
+       0.0,
+       1.1,
+       0.0,
+       0.1,
+       0.2,
+       0.0,
+       0.8
+      ],
+      "flag": 3,
+      "swaps": [
+       null
+      ]
+     },
+     {
+      "i": 4,
+      "g": 13.7,
+      "n": [
+       101.1,
+       11.4,
+       7.1,
+       0.1,
+       0.1,
+       0.0,
+       0.1,
+       0.0,
+       2.0
+      ],
+      "flag": 4,
+      "swaps": [
+       [
+        101.1,
+        11.4,
+        7.1,
+        0.1,
+        0.1,
+        0.0,
+        0.1,
+        0.0,
+        2.0
+       ],
+       null
+      ]
+     }
+    ],
+    "skipped": [],
+    "negligible": [],
+    "scores": {
+     "original": {
+      "nutri": "C",
+      "plate": [
+       "starch"
+      ]
+     },
+     "default": {
+      "nutri": "C",
+      "plate": [
+       "starch"
+      ]
+     },
+     "picks": [
+      null,
+      0,
+      null,
+      null,
+      null
+     ]
+    }
+   },
+   "season_json": {
+    "CH": {
+     "recipe": 992,
+     "lines": {
+      "0": 992
+     }
+    }
+   },
+   "techniques_json": [],
+   "step_media_json": null,
+   "step_tags_json": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "source_hash": "77ca2a2c001af46639d596bbaad75135f8faf0fa8a1a81e664a4d6f996afd224",
+   "source_categories_json": null,
+   "finds_json": null
+  },
+  {
+   "id": "yellow-kartoffelstock",
+   "title": "Kartoffelstock mit Sahne",
+   "source_url": "manual",
+   "verdict": 1,
+   "has_unfixable_core": 0,
+   "ingredients_json": [
+    {
+     "raw": "1 kg Kartoffeln",
+     "canonical_name": "kartoffel",
+     "amount": 1000,
+     "unit": "g",
+     "role": "Defining",
+     "context": null,
+     "heat": null,
+     "department": "produce",
+     "basic": false,
+     "icon": "potato"
+    },
+    {
+     "raw": "150 ml Sahne",
+     "canonical_name": "sahne",
+     "amount": 150,
+     "unit": "ml",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "dairy",
+     "basic": false,
+     "icon": "cream",
+     "split": {
+      "step": 4,
+      "at": "pot"
+     }
+    },
+    {
+     "raw": "2 EL Butter",
+     "canonical_name": "butter",
+     "amount": 2,
+     "unit": "EL",
+     "role": "Supporting",
+     "context": null,
+     "heat": null,
+     "department": "dairy",
+     "basic": false,
+     "icon": "butter",
+     "split": {
+      "step": 4,
+      "at": "pot"
+     }
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Kartoffeln",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": {
+      "to_display": "Süsskartoffel",
+      "context": "Any",
+      "quality": "Noticeable",
+      "note": "Süsser und weicher, gart schneller.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Sweet potato",
+       "es": "Boniato"
+      },
+      "note_names": {
+       "en": "Sweeter and softer, cooks faster.",
+       "es": "Más dulce y blando, se hace antes."
+      },
+      "icon": "potato",
+      "department": "produce"
+     },
+     "contains": [
+      "Nightshades"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Süsskartoffel",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Süsser und weicher, gart schneller.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Sweet potato",
+        "es": "Boniato"
+       },
+       "note_names": {
+        "en": "Sweeter and softer, cooks faster.",
+        "es": "Más dulce y blando, se hace antes."
+       },
+       "icon": "potato",
+       "department": "produce"
+      },
+      {
+       "to_display": "Knollensellerie",
+       "context": "Any",
+       "quality": "Noticeable",
+       "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Celery",
+         "BirchPollenFoods",
+         "MugwortPollenFoods"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Celeriac",
+        "es": "Apionabo"
+       },
+       "note_names": {
+        "en": "Good mashed, in a gratin and boiled; tastes of celery.",
+        "es": "Bueno en puré, gratinado y cocido; sabe a apio."
+       },
+       "icon": "celery",
+       "department": "produce"
+      }
+     ],
+     "canonical_name": "kartoffel",
+     "display_names": {
+      "en": "Potatoes",
+      "es": "Patatas"
+     },
+     "grams": 250
+    },
+    {
+     "display_name": "Sahne (Rahm)",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "High",
+     "suggested_substitution": {
+      "to_display": "Laktosefreie Sahne",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [
+        "Milk"
+       ],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Lactose-free cream",
+       "es": "Nata sin lactosa",
+       "de-CH": "Laktosefreier Rahm"
+      },
+      "note_names": {
+       "en": "Whips and works in sauces the same way.",
+       "es": "Se monta y funciona en salsas igual."
+      },
+      "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
+      "product_names": {
+       "en": "In the chiller next to the regular product, often in the store brand's lactose-free range.",
+       "es": "En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia."
+      },
+      "icon": "cream",
+      "department": "dairy"
+     },
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Laktosefreie Sahne",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Identisches Verhalten beim Aufschlagen und in Saucen.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Milk"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Lactose-free cream",
+        "es": "Nata sin lactosa",
+        "de-CH": "Laktosefreier Rahm"
+       },
+       "note_names": {
+        "en": "Whips and works in sauces the same way.",
+        "es": "Se monta y funciona en salsas igual."
+       },
+       "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
+       "product_names": {
+        "en": "In the chiller next to the regular product, often in the store brand's lactose-free range.",
+        "es": "En la nevera junto al producto normal, a menudo en la línea sin lactosa de la marca propia."
+       },
+       "icon": "cream",
+       "department": "dairy"
+      }
+     ],
+     "canonical_name": "sahne",
+     "display_names": {
+      "en": "Cream",
+      "es": "Nata",
+      "de-CH": "Rahm"
+     },
+     "grams": 37.5
+    },
+    {
+     "display_name": "Butter",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "Low",
+     "suggested_substitution": {
+      "to_display": "Laktosefreie Butter",
+      "context": "Any",
+      "quality": "Equivalent",
+      "note": "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.",
+      "remaining": {
+       "histamine_class": "WellTolerated",
+       "freshness_dependent": false,
+       "lactose": "None",
+       "contains": [
+        "Milk"
+       ],
+       "may_contain": []
+      },
+      "label_check": false,
+      "to_display_names": {
+       "en": "Lactose-free butter",
+       "es": "Mantequilla sin lactosa"
+      },
+      "note_names": {
+       "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
+       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+      },
+      "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
+      "product_names": {
+       "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
+       "es": "En la nevera junto a la mantequilla normal, casi siempre con «sin lactosa» en grande en el envase."
+      },
+      "icon": "butter",
+      "department": "dairy"
+     },
+     "contains": [
+      "Milk"
+     ],
+     "may_contain": [],
+     "alternatives": [
+      {
+       "to_display": "Laktosefreie Butter",
+       "context": "Any",
+       "quality": "Equivalent",
+       "note": "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [
+         "Milk"
+        ],
+        "may_contain": []
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Lactose-free butter",
+        "es": "Mantequilla sin lactosa"
+       },
+       "note_names": {
+        "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
+        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+       },
+       "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
+       "product_names": {
+        "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
+        "es": "En la nevera junto a la mantequilla normal, casi siempre con «sin lactosa» en grande en el envase."
+       },
+       "icon": "butter",
+       "department": "dairy"
+      },
+      {
+       "to_display": "Pflanzenbutter (Block)",
+       "context": "Any",
+       "quality": "Acceptable",
+       "note": "Schmilzt, bräunt und streicht sich ähnlich wie Butter; Menge 1:1.",
+       "remaining": {
+        "histamine_class": "WellTolerated",
+        "freshness_dependent": false,
+        "lactose": "None",
+        "contains": [],
+        "may_contain": [
+         "Soy"
+        ]
+       },
+       "label_check": false,
+       "to_display_names": {
+        "en": "Plant butter (block)",
+        "es": "Mantequilla vegetal (en bloque)"
+       },
+       "note_names": {
+        "en": "Melts, browns and spreads much like butter; swap 1:1.",
+        "es": "Se derrite, se dora y se unta casi como la mantequilla; cantidad 1:1."
+       },
+       "icon": "butter",
+       "department": "dairy"
+      }
+     ],
+     "canonical_name": "butter",
+     "display_names": {
+      "en": "Butter",
+      "es": "Mantequilla"
+     },
+     "grams": 6.8
+    }
+   ],
+   "instructions_json": [
+    "Kartoffeln schälen, in gleich grosse Stücke schneiden und in Salzwasser etwa 20 Minuten weich kochen.",
+    "Sahne in einer kleinen Pfanne erwärmen, nicht kochen lassen.",
+    "Kartoffeln abgiessen, kurz ausdampfen lassen und durch die Presse drücken.",
+    "Warme Sahne und Butter unterrühren, bis der Stock luftig ist. Mit Salz abschmecken."
+   ],
+   "prep_time_minutes": null,
+   "cook_time_minutes": null,
+   "rest_time_minutes": null,
+   "total_time_minutes": 35,
+   "image_path": null,
+   "flags_version": 10,
+   "origin": null,
+   "ingested_at": "2026-06-10T10:00:00Z",
+   "tags_json": [
+    "hauptgericht"
+   ],
+   "first_ingested_at": "2026-06-10T10:00:00Z",
+   "servings": 4,
+   "nutrition_json": {
+    "v": 2,
+    "coverage": 1,
+    "lines": [
+     {
+      "i": 0,
+      "g": 1000,
+      "n": [
+       700,
+       1.0,
+       0,
+       156.0,
+       8.0,
+       21.0,
+       20.0,
+       0,
+       60
+      ],
+      "flag": 0,
+      "swaps": [
+       null,
+       null
+      ]
+     },
+     {
+      "i": 1,
+      "g": 150,
+      "n": [
+       465.0,
+       48.0,
+       30.0,
+       4.8,
+       4.8,
+       0.0,
+       3.6,
+       0.2,
+       112.5
+      ],
+      "flag": 1,
+      "swaps": [
+       [
+        465.0,
+        48.0,
+        30.0,
+        4.8,
+        4.8,
+        0.0,
+        3.6,
+        0.2,
+        112.5
+       ]
+      ]
+     },
+     {
+      "i": 2,
+      "g": 27.3,
+      "n": [
+       202.3,
+       22.7,
+       14.2,
+       0.2,
+       0.2,
+       0.0,
+       0.2,
+       0.0,
+       4.1
+      ],
+      "flag": 2,
+      "swaps": [
+       [
+        202.3,
+        22.7,
+        14.2,
+        0.2,
+        0.2,
+        0.0,
+        0.2,
+        0.0,
+        4.1
+       ],
+       null
+      ]
+     }
+    ],
+    "skipped": [],
+    "negligible": [],
+    "scores": {
+     "original": {
+      "nutri": "C",
+      "plate": [
+       "starch"
+      ]
+     },
+     "default": {
+      "nutri": "C",
+      "plate": [
+       "starch"
+      ]
+     },
+     "picks": [
+      null,
+      0,
+      null
+     ]
+    }
+   },
+   "season_json": {
+    "CH": {
+     "recipe": 992,
+     "lines": {
+      "0": 992
+     }
+    }
+   },
+   "techniques_json": [],
+   "step_media_json": null,
+   "step_tags_json": [
+    [],
+    [],
+    [],
+    []
+   ],
+   "source_hash": "54a567b6a6b8f3302f3ae5437fd963d7b0dc0fd38b563f76d67cf5b9743e74ba",
+   "source_categories_json": null,
+   "finds_json": null
+  }
+ ],
+ "storage_rules": [
+  {
+   "id": "bacon",
+   "position": 8,
+   "words_json": [
+    "speck",
+    "bacon",
+    "speckwürfel"
+   ],
+   "unless_json": [],
+   "opened_days": 7,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "butter",
+   "position": 7,
+   "words_json": [
+    "butter"
+   ],
+   "unless_json": [
+    "erdnussbutter",
+    "mandelbutter",
+    "kakaobutter",
+    "kräuterbutter",
+    "butterschmalz"
+   ],
+   "opened_days": 7,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "cottage-cheese",
+   "position": 4,
+   "words_json": [
+    "hüttenkäse",
+    "ricotta",
+    "cottage cheese"
+   ],
+   "unless_json": [],
+   "opened_days": 5,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "cream",
+   "position": 1,
+   "words_json": [
+    "rahm",
+    "sahne",
+    "kaffeerahm",
+    "kaffeesahne"
+   ],
+   "unless_json": [
+    "kokosrahm",
+    "kokossahne",
+    "hafersahne",
+    "sojasahne",
+    "rahmspinat"
+   ],
+   "opened_days": 3,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "cream-cheese",
+   "position": 5,
+   "words_json": [
+    "frischkäse"
+   ],
+   "unless_json": [],
+   "opened_days": 5,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "deli-meat",
+   "position": 10,
+   "words_json": [
+    "aufschnitt",
+    "kochschinken",
+    "hinterschinken",
+    "mortadella",
+    "lyoner",
+    "fleischkäse",
+    "putenbrust",
+    "trutenbrust"
+   ],
+   "unless_json": [],
+   "opened_days": 3,
+   "source": "FoodSafety.gov, Cold Food Storage Chart",
+   "source_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts"
+  },
+  {
+   "id": "hard-cheese",
+   "position": 6,
+   "words_json": [
+    "hartkäse",
+    "parmesan",
+    "sbrinz",
+    "greyerzer",
+    "gruyère",
+    "emmentaler",
+    "bergkäse",
+    "appenzeller",
+    "cheddar"
+   ],
+   "unless_json": [],
+   "opened_days": 21,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "mayonnaise",
+   "position": 11,
+   "words_json": [
+    "mayonnaise",
+    "mayo"
+   ],
+   "unless_json": [],
+   "opened_days": 60,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "milk",
+   "position": 2,
+   "words_json": [
+    "milch"
+   ],
+   "unless_json": [
+    "kokosmilch",
+    "hafermilch",
+    "mandelmilch",
+    "sojamilch",
+    "reismilch",
+    "buttermilch",
+    "kondensmilch"
+   ],
+   "opened_days": 5,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "sausages",
+   "position": 9,
+   "words_json": [
+    "wienerli",
+    "frankfurter",
+    "würstchen",
+    "cervelat"
+   ],
+   "unless_json": [],
+   "opened_days": 4,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "sour-cream",
+   "position": 0,
+   "words_json": [
+    "sauerrahm",
+    "saure sahne"
+   ],
+   "unless_json": [],
+   "opened_days": 14,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  },
+  {
+   "id": "yogurt",
+   "position": 3,
+   "words_json": [
+    "joghurt",
+    "jogurt"
+   ],
+   "unless_json": [
+    "sojajoghurt",
+    "kokosjoghurt",
+    "haferjoghurt"
+   ],
+   "opened_days": 7,
+   "source": "Ohio State University Extension, HYG-5403",
+   "source_url": "https://ohioline.osu.edu/factsheet/HYG-5403"
+  }
+ ]
+}
