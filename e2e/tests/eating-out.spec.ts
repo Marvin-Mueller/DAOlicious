@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, savePerson } from './fixtures';
 
 // Kitchen card for eating out (ADR 0033): reached from the "Today for" sheet,
 // switch the restaurant's language, show it full screen and close it again. Read-only.
@@ -36,22 +36,32 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
-test('A person\'s kitchen card opens from their settings page', async ({ page }) => {
-  await page.goto('/profile/person/standard');
-  await page.locator('a.person-form__card').click();
-  await expect(page).toHaveURL(/\/eating-out\?person=standard$/);
-  await expect(page.locator('#kitchen-card')).toBeVisible();
+test('A person\'s kitchen card opens from their settings page', async ({ page }, info) => {
+  // A person of its own: one that a parallel spec removes again would vanish from the card.
+  const name = `Karte ${info.project.name}`;
+  await page.goto('/profile/person/new');
+  await page.locator('#name').fill(name);
+  await savePerson(page);
+  await expect(page).toHaveURL(/saved=1/);
+  const personPage = (await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).first().getAttribute('href'))!;
+  try {
+    await page.goto('/profile/person/standard');
+    await page.locator('a.person-form__card').click();
+    await expect(page).toHaveURL(/\/eating-out\?person=standard$/);
+    await expect(page.locator('#kitchen-card')).toBeVisible();
 
-  // "For" adds a second person for this card only: each gets a part of their own.
-  await page.locator('.audience__pill').click();
-  const sheet = page.locator('#card-for');
-  await expect(sheet).toBeVisible();
-  const other = sheet.locator('button[name="toggle"][aria-pressed="false"]').first();
-  if (await other.count() > 0) {
-    await other.click();
+    // "For" adds a second person for this card only: each gets a part of their own.
+    await page.locator('.audience__pill').click();
+    const sheet = page.locator('#card-for');
+    await expect(sheet).toBeVisible();
+    await sheet.locator('button[name="toggle"][aria-pressed="false"]', { hasText: name }).click();
     await expect(page).toHaveURL(/for=standard/);
     await expect(sheet).toBeVisible();
     await expect(page.locator('#kitchen-card .allergy-card__person').first()).toBeVisible();
+  } finally {
+    await page.goto(personPage);
+    await page.locator('form[action="/profile/delete"] button').click();
+    await expect(page).toHaveURL(/\/profile\?deleted=1/);
   }
 });
 
