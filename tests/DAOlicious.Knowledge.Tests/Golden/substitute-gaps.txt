@@ -273,6 +273,10 @@ Egg eidotter
 Egg eierlikoer
 Egg eierteigwaren
 Egg eigelb
+Egg glutenfreie croissant
+Egg glutenfreie gipfeli
+Egg glutenfreies croissant
+Egg glutenfreies gipfeli
 Egg grana
 Egg hollandaise
 Egg japonais
@@ -315,7 +319,6 @@ Fructans butterblaetterteig
 Fructans buttergipfeli
 Fructans butterkuchenteig
 Fructans buttermuerbeteig
-Fructans butterzopf
 Fructans cannelloni
 Fructans cantucci
 Fructans ciabatta
@@ -398,7 +401,6 @@ Fructans weizen
 Fructans wrap
 Fructans wraps
 Fructans zichorie
-Fructans zopf
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -437,10 +439,7 @@ Gluten brezel
 Wheat brezel
 Gluten broesel
 Wheat broesel
-Gluten buttergipfeli
 Wheat buttergipfeli
-Gluten butterzopf
-Wheat butterzopf
 Gluten cannelloni
 Wheat cannelloni
 Gluten cantucci
@@ -453,7 +452,6 @@ Gluten cracker
 Wheat cracker
 Gluten crepe
 Wheat crepe
-Gluten croissant
 Wheat croissant
 Gluten croutons
 Wheat croutons
@@ -485,7 +483,6 @@ Gluten fusilli
 Wheat fusilli
 Gluten gerste
 Gluten gersten
-Gluten gipfeli
 Wheat gipfeli
 Gluten gnocchi
 Wheat gnocchi
@@ -632,10 +629,8 @@ Gluten wrap
 Wheat wrap
 Gluten wraps
 Wheat wraps
-Gluten zopf
 Wheat grissini
 Wheat muffin
-Wheat zopf
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -919,6 +914,10 @@ Milk fondue
 Milk fontina
 Milk ghee
 Milk glace
+Milk glutenfreie croissant
+Milk glutenfreie gipfeli
+Milk glutenfreies croissant
+Milk glutenfreies gipfeli
 Milk gorgonzola
 Milk grana
 Milk halloumi
