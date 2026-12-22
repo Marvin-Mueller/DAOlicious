@@ -292,6 +292,7 @@ public sealed partial class KnowledgeBase(
         }
 
         return [.. curated
+            .Where(s => !IsMeatForPlantProduct(s, match))
             .Select(s => WithFructansOfTheOtherSide(s with { FromCanonical = canonicalName }, match))
             .Concat(fromTraits)
             .Concat(labelCheck)
@@ -378,6 +379,12 @@ public sealed partial class KnowledgeBase(
             & ~(line.Contains | line.MayContain);
         return (removed & traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains) != FoodTraits.None;
     }
+
+    /// <summary>"Seitan-Salami" is no meat, so cooked ham is no swap for it, however well its histamine fits.</summary>
+    private bool IsMeatForPlantProduct(Substitution swap, TraitMatch line) =>
+        line.Entries.Any(e => e.OfPlant)
+        && !(line.Contains | line.MayContain).HasFlag(FoodTraits.Meat)
+        && traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains.HasFlag(FoodTraits.Meat);
 
 #pragma warning disable CA1308 // lookup key is lower case by design
     private static string SubstituteKey(string toDisplay)
