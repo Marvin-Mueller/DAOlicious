@@ -260,24 +260,32 @@ async function isOpening(event, req) {
 }
 
 const dayIsOver = res => Date.now() >= until(res);
-// The expired choice is gone from the cookies, which `known.look` cannot notice.
+// An expired choice of people is gone from the cookies, which `known.look` cannot notice. A copy
+// that says nothing about one is from before the server did, and has no marked buttons either.
+const fitsTheDay = res => res.headers.has('x-dao-day-choice') && !(res.headers.get('x-dao-day-choice') === '1' && dayIsOver(res));
 const opensTheApp = res => known.follows && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since
-    && Date.now() - askedAt(res) < OPENING_MAX_AGE_MS && res.headers.get('x-dao-look') === known.look
-    && !(res.headers.has('x-dao-day-choice') && dayIsOver(res));
+    && Date.now() - askedAt(res) < OPENING_MAX_AGE_MS && res.headers.get('x-dao-look') === known.look && fitsTheDay(res);
+
+// The settings consist of forms that send whole values: an old copy would undo someone else's change.
+const opensOlder = url => !/^\/profile(\/|$)/.test(url.pathname);
 
 async function openingCopy(url) {
+    if (!opensOlder(url)) return undefined;
     for (const name of [PAGES, AHEAD]) {
         const copy = await caches.open(name).then(c => c.match(pageKey(url)));
-        if (copy && opensTheApp(copy) && await hasFiles(copy)) return copy;
+        // A sheet that is open from the start would hold back the refresh and could send old values.
+        if (copy && opensTheApp(copy) && await hasFiles(copy) && !/\sdata-open[\s=>]/.test(await copy.clone().text())) return copy;
     }
     return undefined;
 }
 
-// On a copy from an earlier day, "today" is that day: buttons that would store something for it
-// stay off until the fresh page is there.
-async function withoutDayButtons(res) {
-    if (!dayIsOver(res)) return res;
-    const html = (await res.text()).replaceAll(' data-day-bound', ' disabled data-day-bound');
+// Such a copy says so (data-opening): until the check has answered, js/opening.js lets no sheet
+// open that would send its values. On a copy from an earlier day "today" is that day, so
+// buttons that would store something for it stay off until the fresh page is there.
+async function asOpening(res) {
+    const over = dayIsOver(res);
+    let html = (await res.text()).replace(' data-live="', ` data-opening="${over ? 'day-over' : 'unchecked'}" data-live="`);
+    if (over) html = html.replaceAll(' data-day-bound', ' disabled data-day-bound');
     return new Response(html, { status: res.status, statusText: res.statusText, headers: res.headers });
 }
 
@@ -315,11 +323,13 @@ async function storeFiles(files) {
 const varies = /<input\b[^>]*\b(?:__RequestVerificationToken|data-now)\b[^>]*>|<!--[\s\S]*?-->|\bnonce="[^"]*"|\b[0-9a-f]{32}\b/g;
 const shownBy = html => html.split(varies).join('');
 
-// The fetch behind a page that opened at once: null when it was right, otherwise what is newer and
+// The fetch behind a page that opened at once: null when it was right, UNANSWERED without a usable
+// answer, otherwise what is newer and
 // since when that is known (`at`). With the same stamp the content decides: opening hours or the
 // roadmap change without one. `full`: the server has other script files since a deploy, which only
 // a full load starts. An opening often meets a machine that restarts, so there it is waited for.
 // `asking` is a request already on its way for the page: page() learns from it and stores it (`noted`).
+const UNANSWERED = { unanswered: true };
 async function check(url, shown, asking, opening) {
     const at = asking?.at ?? Date.now();
     let res, html;
@@ -327,7 +337,7 @@ async function check(url, shown, asking, opening) {
         const req = new Request(pageKey(url), { credentials: 'same-origin', headers: { accept: 'text/html' } });
         res = await (asking?.answer ?? (opening ? throughRestart(req) : fetch(req)));
         html = await res.clone().text();
-    } catch { return null; } // no connection: the copy stays
+    } catch { return UNANSWERED; } // no connection: the copy stays
     if (signInEnded(res, url)) {
         await clearAll();
         return { stamp: null, at: known.since };
@@ -336,7 +346,7 @@ async function check(url, shown, asking, opening) {
         await distrust();
         return { stamp: null, at: known.since };
     }
-    if (!worthKeeping(res, url)) return null;
+    if (!worthKeeping(res, url)) return UNANSWERED;
     if (!asking) await learn(res, at);
     const [stamp, look] = [res.headers.get('x-dao-stamp'), res.headers.get('x-dao-look')];
     const kept = await (asking?.noted ?? savePage(url, res, at)).then(() => true, () => false);
@@ -359,9 +369,10 @@ async function answerShown(client, path) {
         await writeKnown();
     }
     const newer = await checks.get(path);
-    // A check from before a post says nothing about the page after it: a refresh would only risk
-    // showing the copy from before the post on a slow connection.
-    if (newer && newer.at >= known.since) client?.postMessage({ type: 'newer', path, stamp: newer.stamp, full: newer.full === true });
+    if (!newer || newer.unanswered) client?.postMessage({ type: 'checked', path, answered: newer === null });
+    // `late`: a check from before a post says nothing about the page after it, and a refresh would only
+    // risk showing the copy from before the post on a slow connection.
+    else client?.postMessage({ type: 'newer', path, stamp: newer.stamp, full: newer.full === true, late: newer.at < known.since });
     await restoreOfflinePage();
 }
 
@@ -479,7 +490,7 @@ async function page(event, req, url) {
     if (stored && (req.mode !== 'navigate' || await hasFiles(stored))) return open(stored);
     if (!stored && opensAtOnce(req, url) && await isOpening(event, req)) {
         const older = await openingCopy(url);
-        if (older) return withoutDayButtons(open(older, undefined, true));
+        if (older) return asOpening(open(older, undefined, true));
     }
 
     const state = {};

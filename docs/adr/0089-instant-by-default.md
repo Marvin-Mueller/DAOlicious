@@ -50,11 +50,16 @@ server, always after the tap. The fix is to answer on the device and let the ser
    *Amended 2026-12-22:* **opening the app** is the exception. Until the first paint iOS shows
    an empty screen, so a full load with no window of the app on screen shows a stored page
    also with an older stamp or version, and the check behind it corrects the page (after a
-   deploy with a full load, because old scripts must not run on new markup). Accepted for that
+   deploy with a full load, because old scripts must not go on running on new markup: it stays
+   due across tab changes until the person is not busy). Accepted for that
    moment, and without a connection until there is one: someone else's change to settings or
    recipes made while the app was closed is not in the verdicts yet. Limits: never a page made
    for people or guests chosen for a day that is over, another look, older than an own post or
    than a week; and buttons that store something for "today" stay off on a copy from an earlier day.
+   Nothing old is sent back either: a sheet with a form opens only once the check has answered
+   (the tap is kept; after 6 s, or without a connection, the stored page has to do, as with the
+   slow-connection copy of ADR 0017), and the settings pages, whole forms by themselves, wait
+   for the server.
 6. **Prefetch.** After a page settles and the device is idle, the service worker warms the
    tab pages and the recipes visible on screen, and a press on a link starts its fetch before
    the finger lifts. Prefetches are capped per page view, marked `Purpose: prefetch` (the

@@ -41,11 +41,11 @@ public sealed class DeviceLookTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, false)]
-    [InlineData("dao-theme=dark", false)]
-    [InlineData("dao-fuer=alle", true)]
-    [InlineData("dao-gaeste=2", true)]
-    public async Task Pages_SayWhenTheyAreForPeopleChosenToday(string? cookie, bool chosen)
+    [InlineData(null, "0")]
+    [InlineData("dao-theme=dark", "0")]
+    [InlineData("dao-fuer=alle", "1")]
+    [InlineData("dao-gaeste=2", "1")]
+    public async Task Pages_SayWhenTheyAreForPeopleChosenToday(string? cookie, string chosen)
     {
         await using var factory = new LookFactory(_dir);
         using var client = factory.CreateClient();
@@ -57,7 +57,7 @@ public sealed class DeviceLookTests : IDisposable
 
         using var page = await client.SendAsync(request);
 
-        Assert.Equal(chosen, page.Headers.Contains(DataStamp.DayChoiceHeader));
+        Assert.Equal(chosen, Assert.Single(page.Headers.GetValues(DataStamp.DayChoiceHeader)));
     }
 
     [Fact]

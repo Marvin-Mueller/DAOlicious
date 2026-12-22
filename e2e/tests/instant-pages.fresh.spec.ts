@@ -137,7 +137,7 @@ test('Stored pages: a tab change patches the page, also from a copy of a full lo
 });
 
 /** Changes a stored copy, as if it were from another time. */
-const age = (page: Page, path: string, headers: Record<string, string>, html: [string, string] = ['', '']) => page.evaluate(async ([p, set, [from, to]]) => {
+const age = (page: Page, path: string, headers: Record<string, string>, html: [string | RegExp, string] = ['', '']) => page.evaluate(async ([p, set, [from, to]]) => {
   const cache = await caches.open('dao-pages-v2');
   const copy = (await cache.match(p))!;
   const all = new Headers(copy.headers);
@@ -354,6 +354,92 @@ test('Opening the app: a page from before a deploy is loaded in full once the ne
   await expect.poll(() => app.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type)
     .catch(() => 'loading')).toBe('reload');
   await expect(app.locator('h1')).not.toContainText('from the store');
+});
+
+/** The worker answers pages at this path late (or never); in the worker, because routes make a full load count as a reload. */
+const slowChecks = (page: Page, path: string, ms: number) => page.context().serviceWorkers()[0].evaluate(([p, wait]) => {
+  const real = self.fetch.bind(self);
+  self.fetch = async (...args) => {
+    if (new URL(new Request(...args).url).pathname === p) {
+      if (wait === 0) throw new TypeError('offline');
+      await new Promise(done => setTimeout(done, wait as number));
+    }
+    return real(...args);
+  };
+}, [path, ms] as const);
+
+test('Opening the app: after a deploy a tab change before the check answers does not lose the full load', async ({ page }) => {
+  await start(page, '/diary');
+  await page.goto('/week');
+  await page.goto('/shopping');
+  await age(page, '/week', { ...yesterday(), 'x-dao-files': '[]' });
+  await slowChecks(page, '/week', 2000);
+  const { app } = await reopen(page, '/week');
+  await app.evaluate(() => { (window as unknown as { old: boolean }).old = true; });
+  await open(app, '/diary');
+  await expect.poll(() => app.evaluate(() => (window as unknown as { old?: boolean }).old ?? false).catch(() => true), { timeout: 10_000 }).toBe(false);
+  expect(new URL(app.url()).pathname).toBe('/diary');
+});
+
+test('Opening the app: a complaint on a copy of yesterday does not carry its day marks to today', async ({ page }) => {
+  await start(page, '/diary');
+  await page.goto('/shopping');
+  const mark = 'name="factor" value="Alcohol"';
+  expect(await storedText(page, '/diary')).toContain(mark);
+  await age(page, '/diary', yesterday(), [new RegExp(mark, 'g'), `checked ${mark}`]);
+  await slowChecks(page, '/diary', 1500);
+  const { app, html } = await reopen(page, '/diary');
+  expect(html).toContain(`checked ${mark}`);
+
+  // The tap waits for the page of today and then opens the sheet there, ready to be sent.
+  await app.locator('.diary__actions [popovertarget="diary-complaint"]').click();
+  const sheet = app.locator('#diary-complaint');
+  expect(await sheet.evaluate(el => el.matches(':popover-open'))).toBe(false);
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('input[value="Alcohol"]')).not.toBeChecked();
+  await expect(sheet.locator('[data-day-bound]')).toBeEnabled();
+});
+
+test('Opening the app: a sheet waits for the check, so it neither sends old values nor ends in a dead button', async ({ page }) => {
+  await start(page, recipe);
+  await page.goto('/shopping');
+  // Not a day old, but someone else may have changed the note since.
+  await age(page, recipe, { 'x-dao-stamp': 'older' }, ['id="note-sheet-title"', 'id="note-sheet-title" data-old']);
+  await slowChecks(page, recipe, 1500);
+  const { app, html } = await reopen(page, recipe);
+  expect(html).toContain('data-opening="unchecked"');
+  await app.locator('[popovertarget="note-sheet"]').first().evaluate(el => (el as HTMLElement).click());
+  await expect(app.locator('#note-sheet')).toBeHidden();
+  await expect(app.locator('#note-sheet')).toBeVisible();
+  await expect(app.locator('[data-opening]')).toHaveCount(0);
+  await expect(app.locator('#note-sheet [data-old]')).toHaveCount(0);
+
+  // Without an answer the stored page is all there is: the sheet opens.
+  await app.goto('/shopping');
+  await age(app, recipe, { 'x-dao-stamp': 'older' });
+  await slowChecks(app, recipe, 0);
+  const alone = await reopen(app, recipe);
+  await alone.app.locator('[popovertarget="note-sheet"]').first().evaluate(el => (el as HTMLElement).click());
+  await expect(alone.app.locator('#note-sheet')).toBeVisible();
+});
+
+test('Opening the app: settings and copies from before this rule wait for the server', async ({ page }) => {
+  await start(page, '/profile/areas');
+  await page.goto('/week');
+  await page.goto('/shopping');
+  await age(page, '/profile/areas', { 'x-dao-stamp': 'older' }, marked);
+  await age(page, '/week', { 'x-dao-stamp': 'older' }, marked);
+  await page.evaluate(async () => {
+    const cache = await caches.open('dao-pages-v2');
+    const copy = (await cache.match('/week'))!;
+    const headers = new Headers(copy.headers);
+    headers.delete('x-dao-day-choice');
+    await cache.put('/week', new Response(await copy.text(), { headers }));
+  });
+  const { app, html } = await reopen(page, '/profile/areas');
+  expect(html).not.toContain('from the store');
+  await app.goto('/shopping');
+  expect((await reopen(app, '/week')).html).not.toContain('from the store');
 });
 
 test('Opening the app: the check behind the page waits for a server that restarts', async ({ page }) => {

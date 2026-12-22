@@ -455,17 +455,34 @@
     };
     // The first visit: the page was up before the worker took over.
     worker?.addEventListener('controllerchange', reportShown);
-    const showNewer = (path, full) => {
+    const onHold = () => document.querySelector('[data-live-hold]') !== null;
+    // A tap on its way to another page: a refresh or a full load now would undo it.
+    let leftAt = -Infinity;
+    Blazor.addEventListener('enhancednavigationstart', () => { leftAt = performance.now(); });
+    const leaving = () => performance.now() - leftAt < busyTimeoutMs;
+    const showNewer = path => {
         clearTimeout(newerTimer);
-        if (path !== here() || document.querySelector('[data-live-hold]')) return;
-        if (busyHere()) newerTimer = setTimeout(() => showNewer(path, full), 2000);
-        else if (full) location.reload(); // since a deploy the page has other scripts, which only start in a full load
+        if (path !== here() || onHold()) return;
+        if (busyHere() || leaving()) newerTimer = setTimeout(() => showNewer(path), 2000);
         else refreshInPlace(path);
     };
+    // Since a deploy the pages have other scripts, which only start in a full load. That is about the
+    // scripts running here, so it stays due after a tab change and until the person is not busy.
+    let fullTimer;
+    const loadInFull = () => {
+        clearTimeout(fullTimer);
+        if (busyHere() || onHold() || leaving() || !navigator.onLine) fullTimer = setTimeout(loadInFull, 1000);
+        else location.reload();
+    };
     worker?.addEventListener('message', e => {
-        const { type, path, stamp, full } = e.data ?? {};
-        // Already refreshed by the live stream: the page shows that stamp.
-        if (type === 'newer' && (full || !(stamp && liveEl()?.dataset.liveVersion === stamp))) showNewer(path, full);
+        const { type, path, stamp, full, late } = e.data ?? {};
+        if (type !== 'newer') return;
+        if (full) { loadInFull(); return; }
+        // Still the stored page of an opening (js/opening.js): no post and no live refresh has
+        // rendered it anew, so it takes every answer.
+        if (document.querySelector('[data-opening]')) showNewer(path);
+        // Otherwise not when the live stream has already refreshed it: the page shows that stamp.
+        else if (!late && !(stamp && liveEl()?.dataset.liveVersion === stamp)) showNewer(path);
     });
     // A stored page opens hours after it was made: its "when" fields (data-now holds the moment the
     // server filled them) move on by the time since. A time the person typed stays.
@@ -584,6 +601,7 @@
 
     Blazor.addEventListener('enhancedload', () => {
         clearBusy();
+        leftAt = -Infinity;
         touched.clear();
         passed = new Set();
         const refreshed = quiet;
