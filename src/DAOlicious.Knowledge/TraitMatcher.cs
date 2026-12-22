@@ -94,11 +94,14 @@ public sealed partial class TraitMatcher
          "stange", "stangen", "ringe", "knolle", "knollen"];
 
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
+    private readonly IReadOnlyList<PlantSubstitute> _plantSubstitutes;
 
-    private TraitMatcher(IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers)
+    private TraitMatcher(
+        IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers, IReadOnlyList<PlantSubstitute> plantSubstitutes)
     {
         Entries = entries;
         _qualifiers = qualifiers;
+        _plantSubstitutes = plantSubstitutes;
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>
@@ -128,7 +131,7 @@ public sealed partial class TraitMatcher
         var written = $"{canonicalContent} {rawContent}";
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), written), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(name), written), text);
         _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
@@ -136,8 +139,24 @@ public sealed partial class TraitMatcher
         }
 
         found = found.ConvertAll(f => AsPurposeOfDough(f, canonicalContent, rawContent));
+        var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
+        var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
+        var segments = SegmentStarts(text, canonicalContent, rawContent);
+        List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
+        var foods = IngredientLine.Of(text, foodStarts, canonicalContent);
+
+        var without = $"{name.Without} {line.Without}";
+        var leftOut = Excludes(FindInText(without));
+        if (Occurrences(Fold(without), "gluten", TraitMatchMode.Word).Any())
+        {
+            leftOut |= FoodTraits.Gluten;
+        }
+
+        // A substitute without gluten is not made of spelt or wheat protein either.
+        var noWheat = leftOut.HasFlag(FoodTraits.Gluten) ? FoodTraits.Wheat : FoodTraits.None;
+
         // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
-        var counted = QualifiedWhereAdded(found, text, name, line);
+        var counted = QualifiedWhereAdded(found, foods, added, noWheat);
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds.
@@ -153,12 +172,17 @@ public sealed partial class TraitMatcher
         // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
         // pork" or "might be mammal meat" of the head word does not apply. Only within the part
         // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
-        // still be pork or beef (alpha-gal must not be hidden by a neighbour).
-        var named = NamedBySpecies(counted, SegmentStarts(text, canonicalContent, rawContent));
+        // still be pork or beef (alpha-gal must not be hidden by a neighbour), and so may the
+        // cutlet in "Schnitzel ohne Panade mit Hühnerbrühe".
+        var named = NamedBySpecies(counted.FindAll(f => !IsAdded(f, added)), segments);
+        var namedWhereAdded = NamedBySpecies(counted.FindAll(f => IsAdded(f, added)), foodStarts);
         var may = counted.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, counted, text);
-            return all | BakeMayOf(f, text, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
+            return all | BakeMayOf(f, text, qualified)
+                | (PlantSubstituteMayOf(f, counted, foods, qualified) & ~(along | noWheat))
+                | Own(f.Entry, isNamed ? own & ~MeatKinds.All : own);
         });
         var loads = counted.Where(f => f.Entry.Lactose.HasValue).Select(f => f.Entry.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
@@ -169,7 +193,8 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = WithoutAddedBack(Excludes(FindInText($"{name.Without} {line.Without}")), name, line);
+        var addedToTheEnd = counted.Where(f => IsAddedToTheEnd(f, name, 0) || IsAddedToTheEnd(f, line, lineStart));
+        var excluded = WithoutAddedBack(leftOut, addedToTheEnd.Select(f => f.Entry), removes);
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;

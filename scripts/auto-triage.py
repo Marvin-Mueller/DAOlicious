@@ -140,8 +140,13 @@ def owner_only(pr: dict) -> bool:
     rule = re.search(r"protected='(.+)'", guardrails)
     if rule is None:
         raise SystemExit("protected paths not found in guardrails.sh")
-    files = api(f"repos/{REPO}/pulls/{pr['number']}/files?per_page=100")
-    return any(re.match(rule.group(1), f["filename"]) for f in files)  # type: ignore[union-attr]
+    for page in count(1):
+        files = api(f"repos/{REPO}/pulls/{pr['number']}/files?per_page=100&page={page}")
+        if any(re.match(rule.group(1), f["filename"]) for f in files):  # type: ignore[union-attr]
+            return True
+        if len(files) < 100:  # type: ignore[arg-type]
+            return False
+    return False
 
 
 # --- backlog ---------------------------------------------------------------------------

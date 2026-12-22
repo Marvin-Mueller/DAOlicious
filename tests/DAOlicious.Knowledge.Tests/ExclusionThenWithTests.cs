@@ -98,6 +98,59 @@ public sealed class ExclusionThenWithTests
         Assert.True((match.Lactose ?? LactoseLoad.None) >= atLeast);
     }
 
+    /// <summary>The broth says nothing about the animal of the cutlet in front of the "ohne".</summary>
+    [Theory]
+    [InlineData("Schnitzel ohne Panade mit Hühnerbrühe")]
+    [InlineData("Schnitzel ohne Panade mit Geflügelfond")]
+    [InlineData("Hackfleisch ohne Ei mit Rinderfond")]
+    [InlineData("Hackfleisch ohne Ei mit Rindfleisch")]
+    [InlineData("Hackfleisch ohne Ei mit Rinderhackfleisch")]
+    [InlineData("Hackfleisch (ohne Ei mit Rinderfond)")]
+    public void SpeciesAfterWith_DoesNotSettleTheMeatInFront(string line)
+    {
+        var match = MatchWithName(line);
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.Meat));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Pork));
+        Assert.True((match.Contains | match.MayContain).HasFlag(FoodTraits.MammalMeat));
+    }
+
+    [Theory]
+    [InlineData("Rinderhackfleisch ohne Ei mit Zwiebeln")]
+    [InlineData("Hackfleisch (ohne Ei mit Zwiebeln) vom Rind")]
+    [InlineData("Suppe ohne Ei mit Hackfleisch vom Rind")]
+    public void SpeciesNextToItsMeat_StillSettlesIt(string line) =>
+        Assert.False(MatchWithName(line).MayContain.HasFlag(FoodTraits.Pork));
+
+    [Theory]
+    [InlineData("Kuchen ohne Butter mit veganer Butter", FoodTraits.Milk)]
+    [InlineData("Kuchen ohne Butter mit Butter, vegan", FoodTraits.Milk)]
+    [InlineData("Kuchen ohne Ei mit veganem Ei", FoodTraits.Egg)]
+    [InlineData("Brot ohne Milch mit pflanzlicher Milch", FoodTraits.Milk)]
+    [InlineData("Suppe ohne Fleisch mit veganer Wurst", FoodTraits.Meat | FoodTraits.Pork | FoodTraits.MammalMeat)]
+    public void PlantReplacementAfterWith_KeepsTheExclusion(string line, FoodTraits gone)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & gone);
+    }
+
+    /// <summary>What a plant substitute may be made of counts behind the "mit" as anywhere else.</summary>
+    [Theory]
+    [InlineData("Quiche ohne Speck mit veganer Sahne", FoodTraits.Soy | FoodTraits.Cashew)]
+    [InlineData("Reis ohne Zucker mit veganem Schnitzel", FoodTraits.Soy | FoodTraits.Wheat)]
+    public void PlantSubstituteAfterWith_LeavesItsPlantOpen(string line, FoodTraits open) =>
+        Assert.Equal(open, MatchWithName(line).MayContain & open);
+
+    [Fact]
+    public void PlantSubstituteAfterWithoutGluten_IsNotMadeOfWheat()
+    {
+        var match = MatchWithName("Reis ohne Gluten mit veganem Schnitzel");
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Gluten | FoodTraits.Wheat));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Soy));
+    }
+
     [Theory]
     [InlineData("Tofu ohne Zucker mit veganer Sahne", FoodTraits.Milk)]
     [InlineData("Reis ohne Zucker mit glutenfreiem Brot", FoodTraits.Gluten)]
@@ -155,6 +208,20 @@ public sealed class ExclusionThenWithTests
 
         Assert.Equal(kb.GapOf("nachos", "Nachos, Käse"), kb.GapOf("nachos ohne gluten", "Nachos ohne Gluten, Käse"));
         Assert.NotEqual(KnowledgeGap.None, kb.GapOf("nachos ohne gluten", "Nachos ohne Gluten, Käse"));
+    }
+
+    /// <summary>Words that count only as the name of the food keep counting when a "mit" follows.</summary>
+    [Theory]
+    [InlineData("filet ohne butter mit käse", FoodTraits.Meat | FoodTraits.Fish)]
+    [InlineData("filet (ohne butter mit käse)", FoodTraits.Meat | FoodTraits.Fish)]
+    [InlineData("schnecken ohne knoblauch mit kräutern", FoodTraits.Molluscs)]
+    [InlineData("gepökelte zunge ohne fett mit senf", FoodTraits.Meat | FoodTraits.MammalMeat)]
+    [InlineData("teig ohne zucker mit sesam", FoodTraits.Gluten | FoodTraits.Wheat)]
+    public void NameInFrontOfTheOhne_StillNamesTheFood(string name, FoodTraits expected)
+    {
+        var match = Matcher.Match(name, name);
+
+        Assert.Equal(expected, (match.Contains | match.MayContain) & expected);
     }
 
     [Theory]

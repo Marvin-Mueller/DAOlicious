@@ -73,29 +73,49 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// What stays excluded once the foods named after the "mit" are taken into account. A nut or
     /// meat that names no kind also brings back what it may be: "ohne Fleisch mit Wurst" may be pork.
-    /// "ohne Mandeln mit Nüssen" still holds no almonds, because only that kind was excluded.
-    /// Name and line are read apart: the food in front of the "ohne" is not added.
+    /// "ohne Mandeln mit Nüssen" still holds no almonds, because only that kind was excluded, and
+    /// "ohne Butter mit veganer Butter" no milk, because a qualifier took it from the added food.
     /// </summary>
-    private FoodTraits WithoutAddedBack(FoodTraits excluded, AsideSplit name, AsideSplit line)
+    private static FoodTraits WithoutAddedBack(FoodTraits excluded, IEnumerable<TraitEntry> added, FoodTraits removed)
     {
-        var added = string.Join(", ", new[] { name, line }.Select(AddedToTheEnd).Where(a => a.Length > 0));
-        if (excluded == FoodTraits.None || added.Length == 0)
-        {
-            return excluded;
-        }
-
         const FoodTraits groups = FoodTraits.TreeNuts | FoodTraits.Meat;
-        return FindInText(added).Aggregate(excluded, (left, f) =>
-            left & ~((f.Entry.Contains & excluded & groups) != FoodTraits.None
-                ? f.Entry.Contains | f.Entry.MayContain
-                : f.Entry.Contains));
+        return added.Aggregate(excluded, (left, entry) =>
+        {
+            var contains = entry.Contains & ~removed;
+            return left & ~((contains & excluded & groups) != FoodTraits.None ? contains | entry.MayContain : contains);
+        });
     }
 
-    /// <summary>Everything behind the first "mit" after an "ohne", to the end of the text.</summary>
-    private static string AddedToTheEnd(AsideSplit part) =>
-        part.ExcludedAt is { } from && AddedRegex().Match(part.Content, from) is { Success: true } added
-            ? part.Content[added.Groups["added"].Index..]
-            : string.Empty;
+    /// <summary>
+    /// True for a food behind the first "mit" after an "ohne", to the end of the name or the line
+    /// that starts at <paramref name="offset"/>. The food in front of the "ohne" is not added.
+    /// </summary>
+    private static bool IsAddedToTheEnd((TraitEntry Entry, int End) match, AsideSplit part, int offset)
+    {
+        if (part.ExcludedAt is not { } from || AddedRegex().Match(part.Content, from) is not { Success: true } with)
+        {
+            return false;
+        }
+
+        var start = match.End - match.Entry.Key.Length;
+        return start >= offset + Fold(part.Content[..with.Index]).Length && match.End <= offset + Fold(part.Content).Length;
+    }
+
+    /// <summary>
+    /// The words that name a food of the line; the food in front of an "ohne" keeps its name when a
+    /// "mit" follows ("filet ohne butter mit käse" is a filet, although the name ends in the cheese).
+    /// </summary>
+    private static List<(string Name, int Start)> NameHeads(AsideSplit name)
+    {
+        var heads = NameHeads(name.Content);
+        return name.ExcludedAt is { } at ? [.. heads.Union(NameHeads(name.Content[..at]))] : heads;
+    }
+
+    private static bool IsAdded((TraitEntry Entry, int End) match, List<(int Start, int End)> added)
+    {
+        var start = match.End - match.Entry.Key.Length;
+        return added.Any(span => span.Start <= start && start < span.End);
+    }
 
     /// <summary>
     /// The text without what an "ohne … mit" adds, up to the next comma or parenthesis: a
@@ -110,23 +130,22 @@ public sealed partial class TraitMatcher
     /// the cheese and of the quiche, not of the cream.
     /// </summary>
     private List<(TraitEntry Entry, int End)> QualifiedWhereAdded(
-        List<(TraitEntry Entry, int End)> found, string text, AsideSplit name, AsideSplit line)
+        List<(TraitEntry Entry, int End)> found, IngredientLine foods, List<(int Start, int End)> added, FoodTraits settled)
     {
-        var nameLength = Fold(name.Content).Length;
-        var spans = AddedFoods(name).Concat(AddedFoods(line, nameLength == 0 ? 0 : nameLength + 1))
-            .Select(span => (span.Start, span.End, Qualifiers: QualifiersIn(text[span.Start..span.End])))
-            .Where(span => span.Qualifiers != default)
+        var spans = added
+            .Select(span => (Span: span, Qualifiers: QualifiersIn(foods.Text[span.Start..span.End])))
+            .Where(food => food.Qualifiers != default)
             .ToList();
         return spans.Count == 0 ? found : found.ConvertAll(f =>
         {
-            var start = f.End - f.Entry.Key.Length;
-            var (removes, along, lactoseFree) = spans.FirstOrDefault(s => s.Start <= start && start < s.End).Qualifiers;
+            var (removes, along, lactoseFree) = spans.Find(food => IsAdded(f, [food.Span])).Qualifiers;
             var gone = (f.Entry.Contains & removes) != FoodTraits.None ? removes | along : removes;
             var (contains, may) = TreeNutKinds.Normalize(f.Entry.Contains & ~gone, f.Entry.MayContain & ~gone, removes);
             return (f.Entry with
             {
                 Contains = contains,
-                MayContain = may | BakeMayOf(f, text, removes),
+                MayContain = may | BakeMayOf(f, foods.Text, removes)
+                    | (PlantSubstituteMayOf(f, found, foods, removes) & ~(along | settled)),
                 Lactose = lactoseFree && f.Entry.Lactose is not null ? LactoseLoad.None : f.Entry.Lactose,
             }, f.End);
         });
