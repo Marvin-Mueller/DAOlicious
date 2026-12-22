@@ -1,0 +1,30 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* A line of the adapted view with one portion taken out (docs/plans/split-portion.md stage 2b): the
+   original for the others' share, the separate portion on its own sub-line. *@
+<li class="ingredients__item ingredients__item--split" data-split-line>
+    <CheckLine CheckKey="Index">
+        <AmountLine Text="@SplitLines.OthersLine(Line, Split, Factor)" Unit="@Line.Unit" Icon="@Line.Icon">@(" ")<span class="adapted__was">@T["Split.Line.Others", SplitLines.Names(Split)]</span></AmountLine>
+    </CheckLine>
+    @ChildContent
+    <p class="ingredients__portion"><Icon Name="users" />@SplitLines.PortionText(T, Line, Flag, Split, Factor)</p>
+</li>
+
+@code {
+    /// <summary>Position of the line in the recipe; the tick is kept under it.</summary>
+    [Parameter, EditorRequired] public int Index { get; set; }
+
+    [Parameter, EditorRequired] public RecipeIngredientDto Line { get; set; } = null!;
+
+    /// <summary>The problem the portion is taken out for.</summary>
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    [Parameter, EditorRequired] public PickedSplit Split { get; set; } = null!;
+
+    /// <summary>What the amounts are multiplied by for the people eating along.</summary>
+    [Parameter] public double Factor { get; set; } = 1.0;
+
+    /// <summary>What opens the reason.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -868,6 +868,9 @@
     { "key": "forelle",     "match": "part",   "contains": ["Fish"] },
     { "key": "kabeljau",    "match": "part",   "contains": ["Fish"] },
     { "key": "thon",        "match": "part",   "contains": ["Fish"], "note": "Swiss name for tuna", "alternativesOf": "thunfisch" },
+    { "key": "tuna",        "match": "prefix", "contains": ["Fish"], "alternativesOf": "thunfisch" },
+    { "key": "tonno",       "match": "prefix", "contains": ["Fish"], "note": "Italian name for tuna", "alternativesOf": "thunfisch" },
+    { "key": "albacore",    "match": "part",   "contains": ["Fish"], "note": "White tuna", "alternativesOf": "thunfisch" },
     { "key": "rotbarbe",    "match": "part",   "contains": ["Fish"] },
     { "key": "seeteufel",   "match": "part",   "contains": ["Fish"] },
     { "key": "dorsch",      "match": "part",   "contains": ["Fish"] },
@@ -881,6 +884,7 @@
     { "key": "makrele",     "match": "part",   "contains": ["Fish"] },
     { "key": "mahi mahi", "match": "word", "contains": ["Fish"], "note": "Dolphinfish" },
     { "key": "mahimahi", "match": "part", "contains": ["Fish"] },
+    { "key": "mahi", "match": "cuts", "contains": ["Fish"] },
     { "key": "bueckling", "match": "part", "contains": ["Fish"], "note": "Smoked herring" },
     { "key": "sardine",     "match": "part",   "contains": ["Fish"] },
     { "key": "sardelle",    "match": "part",   "contains": ["Fish"] },
@@ -1104,9 +1108,11 @@
     { "key": "sojamilch",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD]" },
     // Same drink under its shop name: "Sojadrink" took only "soja" and lost the GOS (swap-families-fodmap, [MON-D]).
     { "key": "sojadrink",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD][MON-D]" },
-    { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten", "Wheat"] },
+    { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "erbsenmilch", "match": "part",   "contains": ["Legumes", "Nickel"] },
-    { "key": "pflanzenmilch", "match": "part" },
+    // The plant is not named and is often soy or oat, so the label decides.
+    { "key": "pflanzenmilch", "match": "part", "may": ["Soy", "Gluten", "TreeNuts"] },
+    { "key": "hanfmilch",   "match": "part" },
     { "key": "drink",       "match": "suffix", "note": "Plant drinks (oat, soy, almond drink): the trait comes from the start of the word" },
     { "key": "sahne",       "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
@@ -1145,6 +1151,23 @@
     { "key": "kokossahne",  "match": "part" },
     { "key": "sojasahne",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "hafersahne",  "match": "part",   "contains": ["Gluten", "Nickel"] },
+    // On its own the name does not say which plant, often soy or oat, so the label decides.
+    { "key": "pflanzensahne","match": "word", "may": ["Soy", "Gluten", "TreeNuts"] },
+    // Also the name of whipped dairy cream with almonds, so the milk stays "depends on the product" and the lactose counts.
+    { "key": "mandelpflanzensahne", "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Bindet in Saucen, kocht nicht aus; ohne Mandelgeschmack." },
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        // Oat and soy both carry nickel, coconut does not.
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Leicht kokosig." },
+        { "toDisplay": "Hafer-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Soja-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." },
+        // Steps that do not say how the cream is used must not turn the recipe red over its lactose.
+        { "toDisplay": "Laktosefreie Sahne", "toCanonical": "laktosefreie sahne", "context": "Any", "quality": "Acceptable", "fixes": ["Lactose", "TreeNuts", "Nickel"], "note": "Verhält sich wie Sahne; ohne Mandelgeschmack." } ] },
+    // Any other plant cream ("Mandel-Rahm", "Reissahne") reads as the plant plus this entry (PlantCreams.cs).
     { "key": "pflanzensahne","match": "part" },
     // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".
     { "key": "rahm",        "match": "part",   "contains": ["Milk"], "lactose": "High",
