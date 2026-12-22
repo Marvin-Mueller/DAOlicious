@@ -68,7 +68,7 @@ else
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
 
     /// <summary>Id of the correction sheet; the "⋯" menu opens it too.</summary>
-    public const string SheetId = "portions-sheet";
+    public const string SheetId = DAOlicious.Web.Recipes.RecipeChrome.PortionsSheet;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 

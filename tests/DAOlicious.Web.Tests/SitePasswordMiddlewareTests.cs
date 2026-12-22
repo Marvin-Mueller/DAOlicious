@@ -208,4 +208,56 @@ public sealed class SitePasswordMiddlewareTests
         Assert.Equal("/sign-in?back=%2Fshopping%3Fx%3D1", context.Response.Headers.Location.ToString());
     }
 
+    [Theory]
+    [InlineData("GET", "/ops/status")]
+    [InlineData("GET", "/OPS/backup")]
+    [InlineData("GET", "/ops/backup/")]
+    [InlineData("GET", "/ops/feedback")]
+    [InlineData("POST", "/ops/feedback/done")]
+    [InlineData("POST", "/ops/reminders")]
+    [InlineData("GET", "/ops/vitals")]
+    public async Task OnlyTheOperatorHouseholdOpensOpsWithAPasskey(string method, string path)
+    {
+        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync(method, path, "operator"));
+        Assert.Equal((StatusCodes.Status403Forbidden, false), await RunSignedInAsync(method, path, "member"));
+        // A cookie whose account was removed meanwhile.
+        Assert.Equal((StatusCodes.Status403Forbidden, false), await RunSignedInAsync(method, path, "removed"));
+    }
+
+    [Fact]
+    public async Task ASignedInBrowserOfAnyHouseholdReportsItsTimings()
+    {
+        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync("POST", "/ops/vitals", "member"));
+        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync("GET", "/shopping", "member"));
+    }
+
+    [Fact]
+    public async Task TheSitePasswordOpensOpsAlsoNextToAnotherHouseholdsSignIn()
+    {
+        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync("GET", "/ops/status", "member", Basic("dao:secret")));
+        Assert.Equal((StatusCodes.Status401Unauthorized, false), await RunSignedInAsync("GET", "/ops/status", "member", Basic("dao:falsch")));
+    }
+
+    /// <summary>A request signed in as an account of the operator household, of an invited one, or one that is gone.</summary>
+    private static async Task<(int Status, bool NextCalled)> RunSignedInAsync(string method, string path, string id, string? authHeader = null)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"));
+        var accounts = new AccountStore(Path.Combine(dir, AccountStore.FileName), TimeProvider.System);
+        Assert.True(accounts.TryCreate(new Account { Id = "operator", Name = "Alex" }));
+        Assert.True(accounts.TryCreate(new Account { Id = "member", Name = "Kim", HouseholdId = "abcdefghij" }));
+        try
+        {
+            return await RunAsync("secret", path, authHeader, new LoginThrottle(TimeProvider.System),
+                ctx =>
+                {
+                    ctx.Request.Method = method;
+                    ctx.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, id)], "Identity.Application"));
+                },
+                accounts);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

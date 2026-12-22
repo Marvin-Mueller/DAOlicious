@@ -227,4 +227,9 @@ test('Loaded ahead: another week offline shows the week that was loaded ahead', 
 
   await page.goto('/week?from=2027-02-01');
   await expect(page.locator('.tabbar a[href="/week"]')).toHaveAttribute('aria-current', 'page');
+  // Read now: it moves out of the store of guesses, under the address it was loaded from.
+  await expect.poll(() => page.evaluate(async () => {
+    const holds = async (name: string) => !!await (await caches.open(name)).match('/week');
+    return [await holds('dao-pages-v2'), await holds('dao-ahead-v1')];
+  })).toEqual([true, false]);
 });

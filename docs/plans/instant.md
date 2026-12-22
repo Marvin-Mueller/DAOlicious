@@ -163,6 +163,10 @@ Status: built.
   without the newest allergy), a full load whose script files are no longer stored (after a
   deploy), and browsers without a live stream, which would not hear of changes.
 - After a sign-out nothing asked for before it is stored, also when its answer comes later.
+- A page answered with 401 or the sign-in page means the sign-in ended elsewhere: the store is
+  emptied, so the diary does not stay readable on that device.
+- What a check found before a post is not reported after it, and when the fresh copy cannot be
+  stored (storage full), the old one is no longer trusted.
 - An answer that comes after the 6 s fallback was shown is still stored, a slower answer never
   replaces a copy asked for later, and a copy from before an own instant tap does not end the wait
   for the page after it.
@@ -205,6 +209,16 @@ Status: built (`ScriptBundle`, [ADR 0023](../adr/0023-conflict-free-parallel-prs
   target 10.
 
 ### 53h `instant-patch`
+Status: built. Containers of long pages carry `data-skip-far` (design README, "Motion"): far
+rows are neither styled nor laid out, the way back restores the real row heights with the
+spot. Measured with 300 recipes at 4x CPU, from the answer to the first frame: Rezepte about
+1000 to 1700 ms before, 310 to 330 ms after. Elements styled on landing: week 735 to 154,
+diary 2531 to 185. The 50 ms target is not reached: what is left is parsing the HTML,
+Blazor's merge and the fixed cost of the page around the list. The next lever is less markup,
+one shared sheet per page instead of one per day or dish (about half of the week's and a
+third of the diary's HTML).
+
+Original brief:
 - Long pages (recipe list, week, diary month) pay a large DOM patch on each visit. Measure
   with CPU throttling (4x) first; then `content-visibility: auto` with an intrinsic size for
   rows below the fold, fewer wrapper elements per row, and no work in scripts that runs for

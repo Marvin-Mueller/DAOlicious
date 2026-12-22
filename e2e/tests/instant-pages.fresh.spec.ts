@@ -1,5 +1,5 @@
 import { test as base, expect, type Browser, type Page } from '@playwright/test';
-import { afterInstant } from './fixtures';
+import { afterInstant, afterPost } from './fixtures';
 
 // Stored pages open at once (ADR 0089 point 5, docs/plans/instant.md 53e): a page the device
 // holds and that is still current does not wait for the network; one that turns out older
@@ -41,8 +41,8 @@ const slowNetwork = (page: Page) => page.context().route('**/*', async route => 
 });
 
 /** Goes to a page like a tap on a link does; the milliseconds until it is on screen. */
-const open = async (page: Page, path: string) => {
-  // After a full load the page can be up before its scripts are.
+async function open(page: Page, path: string): Promise<number> {
+  // Right after a full load the scripts may not have run yet.
   await page.waitForFunction(() => 'Blazor' in window);
   return page.evaluate(to => new Promise<number>(done => {
     const { Blazor } = window as unknown as { Blazor: {
@@ -52,7 +52,7 @@ const open = async (page: Page, path: string) => {
     Blazor.addEventListener('enhancedload', shown);
     Blazor.navigateTo(to);
   }), path);
-};
+}
 
 const stamp = (page: Page) => page.locator('[data-live]').getAttribute('data-live-version');
 
@@ -314,4 +314,71 @@ test('Stored pages: a slow check from before a tap neither undoes it nor replace
   const newest = await askedAt(page, recipe);
   await page.waitForTimeout(3000);
   expect(await askedAt(page, recipe)).toBe(newest);
+});
+
+test('Stored pages: an own entry stays when a check from before it found something newer', async ({ page }) => {
+  test.slow();
+  await start(page, '/shopping');
+  await open(page, '/week');
+  await age(page, '/shopping', { 'x-dao-asked': String(Date.now() - 5000) }, ['</h1>', ' from the store</h1>']);
+  // The check ends while the name is being typed; whatever asks for the page after the entry takes
+  // longer than the worker waits before it shows a stored copy.
+  await delayInTurn(page, '/shopping', [1000, 9000, 9000]);
+  const name = `Backpapier ${Date.now()}`;
+  const field = page.locator('.shop-add input[name="name"]');
+
+  await open(page, '/shopping');
+  await field.fill(name); // typing holds the refresh back
+  await expect.poll(() => storedText(page, '/shopping')).not.toContain('from the store');
+  await page.waitForTimeout(500);
+  await age(page, '/shopping', {}, ['</h1>', ' from the store</h1>']);
+  await field.press('Enter');
+  const entry = page.locator('.shop-item__name', { hasText: name });
+  await expect(entry).toBeVisible();
+  try {
+    await page.waitForTimeout(8000);
+    await expect(entry).toBeVisible();
+    await expect(page.locator('h1')).not.toContainText('from the store');
+  } finally {
+    await page.context().unrouteAll({ behavior: 'ignoreErrors' });
+    await page.goto('/shopping');
+    await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
+  }
+});
+
+const isStored = (page: Page, path: string) => page.evaluate(async p => !!await caches.match(p), path);
+
+for (const answer of [{ name: 'is refused', status: 401 }, { name: 'leads to the sign-in page', status: 302, headers: { location: '/sign-in?back=%2Fdiary' } }]) {
+  for (const way of ['behind the stored page', 'by a tab change', 'by a full load'] as const) {
+    test(`Stored pages: a sign-in ended elsewhere empties the store (${answer.name}, ${way})`, async ({ page }) => {
+      await start(page, '/week');
+      await open(page, '/diary');
+      await open(page, '/shopping');
+      await expect.poll(() => isStored(page, '/diary')).toBe(true);
+      const behind = way === 'behind the stored page';
+      await age(page, '/diary', behind ? { 'x-dao-asked': String(Date.now() - 5000) } : { 'x-dao-until': '1' });
+      await page.evaluate(() => localStorage.setItem('dao-shop-walk', '{"kept":1}'));
+      await page.context().route('**/diary', route => (route.request().serviceWorker()
+        ? route.fulfill({ status: answer.status, headers: answer.headers ?? {}, body: '' }) : route.continue()));
+
+      if (way === 'by a full load') await page.goto('/diary').catch(() => { /* an empty 401 is an error page */ });
+      else void open(page, '/diary').catch(() => { /* the page may load anew */ });
+      const other = await page.context().newPage();
+      await other.goto('/privacy');
+      await expect.poll(() => isStored(other, '/diary')).toBe(false);
+      expect(await isStored(other, '/week')).toBe(false);
+      expect(await other.evaluate(() => localStorage.getItem('dao-shop-walk'))).toBe('{"kept":1}');
+    });
+  }
+}
+
+test('Stored pages: with full storage the newer page still replaces the old one', async ({ page }) => {
+  await start(page, '/diary');
+  await open(page, '/week');
+  await age(page, '/diary', { 'x-dao-asked': String(Date.now() - 5000) }, ['</h1>', ' from the store</h1>']);
+  const worker = page.context().serviceWorkers()[0];
+  await worker.evaluate(() => { Cache.prototype.put = () => Promise.reject(new DOMException('full', 'QuotaExceededError')); });
+
+  await open(page, '/diary');
+  await expect(page.locator('h1')).not.toContainText('from the store');
 });

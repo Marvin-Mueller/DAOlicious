@@ -106,7 +106,7 @@ public sealed class AppShell : Shell
     private FramePage NewPage(FrameWebView webView, string path, bool isRoot, string title)
     {
         webView.Address.Show(path);
-        var page = new FramePage(webView, isRoot) { Title = title };
+        var page = new FramePage(webView, isRoot, Colors) { Title = title };
         page.SetAppThemeColor(BackgroundColorProperty, _paperLight, _paperDark);
         page.NavigatedTo += (_, _) => Dispatcher.DispatchDelayed(SettleDelay, () =>
         {

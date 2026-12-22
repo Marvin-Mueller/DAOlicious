@@ -1,5 +1,6 @@
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Components;
 
@@ -194,6 +195,32 @@ public partial class RecipeDetail
 
     /// <summary>Id of the shopping form that the dock's list button submits.</summary>
     private const string ShopFormId = "shop-cta";
+
+    [Inject] private FeatureAreaStore Areas { get; set; } = null!;
+
+    /// <summary>The page's bars, declared once for the web and the native app (ADR 0088).</summary>
+    private PageChrome Chrome(string? version)
+    {
+        var areas = Areas.Get();
+        return RecipeChrome.For(T, new(_recipe!.Id, _recipe.Title)
+        {
+            Favorite = _extras.Favorite,
+            Deleted = _extras.DeletedAt is not null,
+            HasOwn = _own is not null,
+            HasNote = !string.IsNullOrEmpty(_extras.Note),
+            CanAddPhoto = _extras.PhotoCount < RecipePhotoStore.MaxPerRecipe,
+            CanAddVideo = (_extras.Videos?.Count ?? 0) < RecipeVideo.MaxPerRecipe,
+            SourceUrl = HasSource ? _recipe.SourceUrl : null,
+            // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">
+            // and would leave for the recipe list; the query keeps the version shown (?original=1).
+            TriedPath = $"{Nav.Uri.Split('#')[0]}#vertragen",
+            CookPath = _recipe.Instructions.Count > 0 ? CookUrlFor(version) : null,
+            CanPlan = !Swapping && areas.Shows(FeatureArea.WeekPlan),
+            PlanLabel = PlanLabel,
+            ShopForm = areas.Shows(FeatureArea.Shopping) && _recipe.Ingredients.Count > 0 ? ShopFormId : null,
+            OnList = AddedToList is not null,
+        });
+    }
 
     /// <summary>
     /// The ingredients behind one person's verdict, as the verdict sentence names them: for red
