@@ -166,48 +166,6 @@ fetch() { # run id, folder
   done
 }
 
-boot() { # api level
-  local image="system-images;android-$1;google_apis;x86_64" sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-  adb emu kill >/dev/null 2>&1 || true
-  sleep 8
-  (yes || true) | "$sdk/sdkmanager" --install "$image" >/dev/null
-  echo no | "$sdk/avdmanager" create avd -n "old$1" -k "$image" -d pixel_7 >/dev/null
-  emulator -avd "old$1" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"emulator$1.log" 2>&1 &
-  timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-  adb install out/android/*-Signed.apk
-  adb shell getprop ro.build.version.release
-  sleep 5
-}
-
-snap() { # name
-  shoot "$OUT/$1.png"
-  small "$OUT/$1.png" "$OUT/$1.jpg"
-  echo "::group::$1.jpg"
-  echo "@@screen $1.jpg"
-  base64 <"$OUT/$1.jpg" | tr -d '\n' | fold -w 1000
-  echo
-  echo "@@end"
-  echo "::endgroup::"
-}
-
-probe() {
-  mkdir -p "$OUT"
-  adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
-  look light; start "/"; sleep 35
-  probe_dark p35
-}
-
-probe_dark() { # name
-  adb logcat -c || true
-  look dark; sleep 6
-  start "/recipe/demo-3"; sleep 20; adb shell pidof "$app" || echo "GONE after dark start"
-  snap "$1-recipe-dark"
-  adb logcat -b crash -d | tail -60 || true
-  adb logcat -d | grep -iE "ActivityManager|ActivityTaskManager|AndroidRuntime|mono" | grep -i daolicious | tail -30 || true
-  look light; sleep 6; snap "$1-recipe-to-light"
-  adb shell input keyevent BACK; sleep 3; snap "$1-list-after-light"
-}
-
 case "${1:-}" in
   ios)
     platform=ios device=$2 app=$3
@@ -217,7 +175,7 @@ case "${1:-}" in
   android)
     platform=android app=$2
     activity=$(adb shell cmd package resolve-activity --brief "$app" | tail -1 | tr -d '\r')
-    probe
+    take
     ;;
   fetch)
     fetch "$2" "${3:-}"
