@@ -1550,9 +1550,7 @@ fieldset.field > .field__label { padding: 0; }
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .notice--toast,
-    .notice--toast.notice--warn,
-    .notice--toast.notice--error { animation-name: none, toast-out; }
+    .notice.notice--toast { animation-name: none, toast-out; } /* also over the error and warning rule above */
 }
 
 /* ---------------------------------------------------------------------------
