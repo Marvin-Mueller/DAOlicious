@@ -204,7 +204,10 @@ internal sealed class DeviceSync(DeviceStore store, DevicePhotos photos, AppApiC
     /// The next changes that may go in one request, in order. A request does not keep the order
     /// between everything in it, so a batch ends before a change that needs the one before it done:
     /// an own line whose name was just ticked off (the server adds lines first, the tick would
-    /// close the new one too), and a meal the server has yet to give an id.
+    /// close the new one too), and a meal the server has yet to give an id. A dish also does not leave
+    /// its meal in the request that plans it there: sent again after a lost answer, the plan would
+    /// find the meal empty and bring the dish back. A move goes alone: sent again after what follows it,
+    /// it would take the dish back from there or onto another one.
     /// </summary>
     internal static IReadOnlyList<OutboxEntry> Batch(IReadOnlyList<OutboxEntry> waiting, int size)
     {
@@ -215,11 +218,12 @@ internal sealed class DeviceSync(DeviceStore store, DevicePhotos photos, AppApiC
             var fits = entry.Change switch
             {
                 LineAdded own => !ticked.Contains(ShoppingList.KeyOf(own.Name)),
-                MealRemoved removed => HasServerId(removed.MealId, batch),
+                MealRemoved removed => HasServerId(removed.MealId, batch) && !batch.Exists(e => e.Change is MealPlanned),
+                MealMoved => batch.Count == 0,
                 LeftoversSet set => HasServerId(set.MealId, batch),
                 _ => true,
             };
-            if (!fits)
+            if (!fits || batch is [{ Change: MealMoved }])
             {
                 break;
             }
@@ -296,6 +300,7 @@ internal sealed class DeviceSync(DeviceStore store, DevicePhotos photos, AppApiC
     {
         MealPlanned p => new AppPlanChange(AppPlanChangeKind.Plan, Day: p.Day, Meal: p.Meal, RecipeId: p.RecipeId, Party: p.Party),
         MealRemoved r => new AppPlanChange(AppPlanChangeKind.Remove, r.MealId),
+        MealMoved m => new AppPlanChange(AppPlanChangeKind.Move, m.MealId, m.Day, m.Meal),
         LeftoversSet l => new AppPlanChange(AppPlanChangeKind.Leftovers, l.MealId, Leftovers: l.Leftovers),
         _ => throw new ArgumentException($"Not a plan change: {change.GetType().Name}", nameof(change)),
     };

@@ -133,6 +133,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
 | 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite on the top bar, note and portions as native sheets, sent through the outbox | UI half: yes | done, see "Changing a recipe as built" |
 | 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, kept on the device, on the list and the recipe page | server and cache: yes | done, see "Recipe photos as built" |
+| 18c-4h `app-week-plan` | The tab "Woche": the week with dishes and lights, plan, move and remove a dish, "cooked" | UI half, move and "cooked": yes | done, see "Week plan as built" |
 | 18c-4i `app-diary` | The diary tab: days with their entries, "Ohne Beschwerden", meals and complaints as native sheets, also offline; hints, tests and the report open the web page | page: no; `DiaryLog`, `DiaryTimeline` and `DeviceData`: yes | done (#885), see "Diary as built" |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
@@ -173,8 +174,7 @@ stages build on:
   process of its own.
 - Android has no spare web view: Shell gives every page its own context there, and MAUI starts a
   web view again when the context changes.
-- A pushed page has no title in the bar until it has rendered and handed over its chrome. The
-  plan shows one line of text until its page moves.
+- A pushed page has no title in the bar until it has rendered and handed over its chrome.
 
 **Chrome as built (18c-3d).** A page declares a `PageChrome` (`DAOlicious.UI/Navigation`): title,
 buttons, menu, dock. Each entry has one of a few actions (open a link, open the source, raise a
@@ -342,6 +342,28 @@ they count on the device at once and wait in an outbox lane of their own (`Outbo
 - A refused change (usually the recipe was deleted meanwhile, also when it can still be restored) shows on the recipe list until closed,
   with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
 - The list's filter "Favourites" works in the app now, and its search finds words from the notes.
+
+**Week plan as built (18c-4h).** `PlanWeek` (`DAOlicious.UI`) is the tab "Woche"; the web's
+`/week` shares its week strip, dish link and hints (`PlanWeekNav`, `PlanMealLink`) and the rating of the
+dishes (`ShownMeal.Week`: each dish for its own party, leftovers and fresh buying included).
+
+- Three native sheets: `/week/choose` asks for a recipe for one meal (fitting ones for "Today for", with a
+  search), `/recipe/{id}/plan` plans it (also from the recipe's bar), `/week/meal/{id}` changes one dish. Each
+  leads back to the day in the week.
+- **Moving** is a change of its own in `/week-plan/sync` (`AppPlanChangeKind.Move`), with the rules of the web's
+  "Verschieben" (`MealPlanEndpoints.Move`). It names the day wanted, and it travels alone
+  (`DeviceSync.Batch`): repeated together with a later move or plan, it would undo that one or merge two dishes. An
+  older server does not know it and refuses the change, which the week then says.
+- A request never plans a dish and takes one away from its meal: repeated after a lost answer, the plan would
+  find the meal empty and bring the dish back. Once a move of a dish waits, removing it takes nothing
+  back but goes out last (`MealUndo`).
+- "Cooked" writes the diary of everyone the dish was planned for whose diary this account may write
+  (`CookedMeals`, the web's rule too), once a day; a deleted recipe counts by the dish's title.
+- The lines to buy fresh on the cooking day follow a moved dish on the server; the shopping list on the
+  device shows it after the next sync.
+- On the web only, behind "⋯" in the bar: the printed menu, and the week itself for occasions, guests, meal prep,
+  freezer, filling the week, budget and shopping for it. The week has no photos yet: a dish
+  shows its first letter.
 
 **Recipe photos as built (18c-4g).** The list and the recipe page show the same picture as the web: the
 household's own photo that stands for the recipe, else the source's. Without one the row shows the

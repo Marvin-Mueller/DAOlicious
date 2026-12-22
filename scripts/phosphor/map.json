@@ -47,7 +47,7 @@
   "filter": { "icon": "funnel-simple" },
   "help": { "icon": "question", "bar": true },
   "key": { "icon": "key" },
-  "calendar": { "icon": "calendar-blank", "fill": true, "tab": true },
+  "calendar": { "icon": "calendar-blank", "fill": true, "tab": true, "bar": true },
   "signpost": { "icon": "signpost" },
   "utensils": { "icon": "fork-knife", "fill": true },
   "notebook": { "icon": "notebook", "fill": true, "tab": true, "bar": true },
