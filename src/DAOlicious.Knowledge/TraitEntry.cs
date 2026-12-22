@@ -48,7 +48,7 @@ public enum GrainRole
     /// <summary>A food with its own gluten: seitan, pasta, couscous, another bake.</summary>
     None = 0,
 
-    /// <summary>The grain or the dough a bake is made of ("Dinkel", "Mürbeteig").</summary>
+    /// <summary>The dough a bake is made of ("Mürbeteig", "Biskuit").</summary>
     Dough = 1,
 
     /// <summary>A breading, or a food whose gluten is its breading ("Cordon bleu").</summary>
@@ -56,6 +56,15 @@ public enum GrainRole
 
     /// <summary>Flour and crumbs, in a dough as well as in a breading.</summary>
     Flour = Dough | Breading,
+
+    /// <summary>A grain mostly cooked whole ("Grünkern", "Gerste"): a food of its own unless the word goes on with flour.</summary>
+    Whole = 4,
+
+    /// <summary>A grain mostly baked as flour: the dough in "Dinkelkuchen", but a food of its own in "Strudel mit Dinkel" (TraitMatcher.Grains.cs).</summary>
+    Cereal = Dough | Whole,
+
+    /// <summary>Not in the line at all, only what its food is for ("Mehl für <b>Spätzle</b>"). Set by the matcher, never in traits.json.</summary>
+    Purpose = 8,
 }
 
 /// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>

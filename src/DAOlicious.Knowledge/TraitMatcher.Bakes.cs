@@ -36,7 +36,8 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// A dough says what it is made for ("Mürbeteig für Linzertorte"), but it need not hold the
-    /// filling of that bake: what the bake contains only depends on the product there.
+    /// filling of that bake: what the bake contains only depends on the product there. The recipe
+    /// needs a dough, so a swap for the finished bake is no swap for the line.
     /// </summary>
     private static (TraitEntry Entry, int End) AsPurposeOfDough((TraitEntry Entry, int End) match, string canonical, string raw)
     {
@@ -48,7 +49,7 @@ public sealed partial class TraitMatcher
         var start = match.End - match.Entry.Key.Length;
         var (part, offset) = PartAt(start, canonical, raw);
         return PurposeSpans(part, raw).Any(span => span.OfDough && span.Start <= start - offset && start - offset < span.End)
-            ? (match.Entry with { Contains = FoodTraits.None, MayContain = match.Entry.Contains | match.Entry.MayContain }, match.End)
+            ? (match.Entry with { Contains = FoodTraits.None, MayContain = match.Entry.Contains | match.Entry.MayContain, Alternatives = [], Grain = GrainRole.Purpose }, match.End)
             : match;
     }
 

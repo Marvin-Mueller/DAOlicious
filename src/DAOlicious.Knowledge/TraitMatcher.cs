@@ -134,7 +134,7 @@ public sealed partial class TraitMatcher
             return TraitMatch.Empty;
         }
 
-        found = found.ConvertAll(f => AsPurposeOfDough(f, canonicalContent, rawContent));
+        found = WithGrainRoles(found.ConvertAll(f => AsPurposeOfDough(f, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat.

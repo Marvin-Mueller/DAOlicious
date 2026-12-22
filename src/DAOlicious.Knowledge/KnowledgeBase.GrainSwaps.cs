@@ -11,23 +11,31 @@ public sealed partial class KnowledgeBase
     /// A bake or a coating is one part of the line, a food inside it the other, and a gluten-free swap
     /// changes only its own part. The rest keeps what it brings or may bring itself: "Panierter
     /// <b>Seitan</b>" is wheat gluten without its breading too, and millet for the couscous leaves the
-    /// breading of "Couscous-<b>Nuggets</b>". Only flour and crumbs are both parts at once. A word for the same dough ("<b>Dinkel</b>kuchen") or the
-    /// same breading (<see cref="TraitEntry.Grain"/>) is no other part.
+    /// breading of "Couscous-<b>Nuggets</b>". A word for the same dough ("<b>Dinkel</b>kuchen") or the
+    /// same breading is no other part, nor is what the line is for (<see cref="GrainRole"/>).
     /// </summary>
     private static TraitAlternative FixesOwnPart(TraitEntry source, TraitAlternative swap, TraitMatch line)
     {
-        if (!swap.FixesTraits.HasFlag(FoodTraits.Gluten) || (!source.Bake && source.Grain == GrainRole.Flour))
+        if (!swap.FixesTraits.HasFlag(FoodTraits.Gluten))
         {
             return swap;
         }
 
-        var changed = source.Coating ? GrainRole.Breading : GrainRole.Dough;
         var rest = line.Entries
-            .Where(e => (source.Bake ? !e.Grain.HasFlag(changed) : e.Bake)
+            .Where(e => !e.Grain.HasFlag(GrainRole.Purpose) && IsOtherPart(e, source)
                 && e.Alternatives.All(a => a.ToDisplay != swap.ToDisplay))
             .Aggregate(FoodTraits.None, (all, e) => all | e.Contains | e.MayContain);
         return swap with { FixesTraits = swap.FixesTraits & ~(rest & GrainTraits) };
     }
+
+    private static bool IsOtherPart(TraitEntry entry, TraitEntry source) => source switch
+    {
+        { Coating: true } => !entry.Grain.HasFlag(GrainRole.Breading),
+        { Bake: true } => !entry.Grain.HasFlag(GrainRole.Dough),
+        // Flour and crumbs belong to any dough or breading, but not to the pasta next to them.
+        { Grain: GrainRole.Flour } => entry.Grain is GrainRole.None or GrainRole.Whole,
+        _ => entry.Bake,
+    };
 
     /// <summary>
     /// Fructans come from the grain or from a food like onion, and a swap changes only one of the two:
@@ -44,7 +52,8 @@ public sealed partial class KnowledgeBase
 
         var changesGrain = fixes.Traits.HasFlag(FoodTraits.Gluten);
         var otherSideHasFructans = (changesGrain || line.Contains.HasFlag(FoodTraits.Gluten))
-            && line.Entries.Any(e => e.Contains.HasFlag(FoodTraits.Fructans) && e.Contains.HasFlag(FoodTraits.Gluten) != changesGrain);
+            && line.Entries.Any(e => !e.Grain.HasFlag(GrainRole.Purpose)
+                && e.Contains.HasFlag(FoodTraits.Fructans) && e.Contains.HasFlag(FoodTraits.Gluten) != changesGrain);
         return otherSideHasFructans
             ? swap with { Fixes = fixes with { Traits = fixes.Traits & ~FoodTraits.Fructans } }
             : swap;
