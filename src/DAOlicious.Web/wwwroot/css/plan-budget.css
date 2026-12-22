@@ -1,13 +1,49 @@
-/* Weekly budget under the week's shopping cost: one quiet line, the edit
-   button inline; muted text only, never the traffic-light colours (docs/features/budget.md point 6). */
+/* The week's money: one box with "Rest der Woche" and the sum on the right, the budget or the
+   sum's source below in muted text, never the traffic-light colours (docs/features/budget.md point 6).
+   Without a price or budget only the edit button stays, as one quiet line. */
+.plan-budget--box {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin-block: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-2);
+}
+
+.plan-budget__sum {
+  grid-row: span 2;
+  font: var(--type-title-2);
+  font-variant-numeric: tabular-nums;
+}
+
 .plan-budget__line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: 0 var(--space-2);
+  margin: 0;
+}
+
+.plan-budget:not(.plan-budget--box) > .plan-budget__line {
   margin-block: calc(-1 * var(--space-2)) var(--space-4);
+}
+
+.plan-budget__line > span + span::before {
+  content: "· ";
 }
 
 .plan-budget__edit {
   min-height: 44px;
+}
+
+.plan-budget--box .plan-budget__edit {
+  min-height: 2rem;
+  padding-inline: 0;
+}
+
+.plan-budget--box > .plan-budget__title,
+.plan-budget--box > .plan-budget__line {
+  grid-column: 1;
 }
