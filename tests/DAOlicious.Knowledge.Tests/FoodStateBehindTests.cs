@@ -89,6 +89,7 @@ public class FoodStateBehindTests
     [InlineData("gurken aus einem grossen glas", ToleranceClass.Avoid)]
     [InlineData("gurken vom glas", ToleranceClass.Avoid)]
     [InlineData("gurken in einem grossen glas", ToleranceClass.Avoid)]
+    [InlineData("gurken im glas ohne zucker", ToleranceClass.Avoid)]
     [InlineData("gurken in tomaten getrocknet", ToleranceClass.Avoid)] // a state behind the medium hides none
     [InlineData("gurken in tomaten tk", ToleranceClass.Avoid)]
     [InlineData("tomaten gekocht und frisch gehackte gurken", ToleranceClass.Avoid)]

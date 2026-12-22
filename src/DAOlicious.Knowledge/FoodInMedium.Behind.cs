@@ -131,7 +131,7 @@ public static partial class FoodInMedium
     /// </summary>
     private static string PackBehindMedium(string medium)
     {
-        var name = TrailingPreparation().Replace(medium, string.Empty);
+        var name = TrailingPreparation().Replace(LeftOut().Replace(medium, string.Empty), string.Empty);
         if (InMedium().Match(name) is { Success: true } line)
         {
             return SaysNoFood(line.Groups["food"].Value) ? PackBehindMedium(line.Groups["medium"].Value) : string.Empty;
