@@ -3,11 +3,13 @@ using DAOlicious.App.Core;
 using DAOlicious.Data;
 using Foundation;
 using HealthKit;
+using Microsoft.Extensions.Logging;
 
 namespace DAOlicious.App.Health;
 
 /// <summary>Apple Health (HealthKit): one sample per value, named after the meal and marked with its diary entry.</summary>
-internal sealed class HealthStore : IHealthStore
+/// <param name="log">Where the reason of a failure goes.</param>
+internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthStore
 {
     /// <summary>The values, their unit and where they stand in a meal; the person can allow each one alone.</summary>
     private static readonly (HKQuantityTypeIdentifier Kind, HKUnit Unit, Func<HealthMeal, decimal> Amount)[] Values =
@@ -32,9 +34,10 @@ internal sealed class HealthStore : IHealthStore
     {
         // Shows the system's sheet only while a value was never asked about.
         using var share = new NSSet([.. Values.Select(value => TypeOf(value.Kind))]);
-        var (asked, _) = await _health.RequestAuthorizationToShareAsync(share, null);
+        var (asked, unasked) = await _health.RequestAuthorizationToShareAsync(share, null);
         if (!asked)
         {
+            LogFailure(log, "ask", unasked?.LocalizedDescription);
             return HealthWrite.Failed;
         }
 
@@ -54,7 +57,12 @@ internal sealed class HealthStore : IHealthStore
         var about = new HKMetadata { ExternalUuid = meal.EntryId, FoodType = meal.Name };
         HKObject[] samples = [.. allowed.Select(value => HKQuantitySample.FromType(
             TypeOf(value.Kind), HKQuantity.FromQuantity(value.Unit, (double)value.Amount(meal)), at, at, about))];
-        var (saved, _) = await _health.SaveObjectsAsync(samples);
+        var (saved, unsaved) = await _health.SaveObjectsAsync(samples);
+        if (!saved)
+        {
+            LogFailure(log, "save", unsaved?.LocalizedDescription);
+        }
+
         return saved ? HealthWrite.Done : HealthWrite.Failed;
     }
 
@@ -88,9 +96,20 @@ internal sealed class HealthStore : IHealthStore
     private Task<bool> DeleteAsync(HKObjectType type, NSPredicate which)
     {
         var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _health.DeleteObjects(type, which, (deleted, _, error) =>
-            done.TrySetResult(deleted || error is null || error.Code == (nint)(long)HKErrorCode.NoData));
+        _health.DeleteObjects(type, which, (deleted, count, error) =>
+        {
+            var fine = deleted || error is null || error.Code == (nint)(long)HKErrorCode.NoData;
+            if (!fine)
+            {
+                LogFailure(log, "delete", error?.LocalizedDescription);
+            }
+
+            _ = done.TrySetResult(fine);
+        });
         return done.Task;
     }
+
+    [LoggerMessage(LogLevel.Warning, "Apple Health did not {Step}: {Reason}")]
+    private static partial void LogFailure(ILogger log, string step, string? reason);
 }
 #endif
