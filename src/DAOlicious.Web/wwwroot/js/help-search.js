@@ -1,10 +1,18 @@
 // Search on the help page (plan redesign R3b): typing filters every tour, article and answer
-// ([data-help] rows and <details>) by its text; sections with nothing left hide, and a line
-// says when nothing matches. Pure presentation over the rendered page; without script the
+// ([data-help] rows and <details>) by its text; groups with a match open, sections with nothing
+// left hide, and a line says when nothing matches. Pure presentation over the rendered page; without script the
 // field stays hidden. Survives enhanced navigation (delegated input, reveal on every load).
 (() => {
     const items = root => root.querySelectorAll('.list > li, .faq__item, .faq details');
     const norm = s => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+    // What a row is found by: its text, words it no longer shows (data-help-words) and the
+    // heading of its group, so "Rundgang" lists every tour.
+    const words = item => norm([
+        item.textContent,
+        item.querySelector('[data-help-words]')?.dataset.helpWords ?? '',
+        item.closest('.fold')?.querySelector(':scope > summary')?.textContent ?? '',
+    ].join(' '));
 
     const filter = input => {
         const root = input.closest('[data-help]');
@@ -12,7 +20,7 @@
         const q = norm(input.value.trim());
         let any = false;
         for (const item of items(root)) {
-            const hit = !q || norm(item.textContent).includes(q);
+            const hit = !q || words(item).includes(q);
             item.hidden = !hit;
             any ||= hit;
         }
@@ -27,6 +35,17 @@
         for (const section of root.querySelectorAll('section')) {
             const list = [...items(section)];
             section.hidden = !!q && list.length > 0 && list.every(i => i.hidden);
+        }
+        // Groups with a match open while searching; the ones the search opened close again after.
+        for (const fold of root.querySelectorAll('.fold')) {
+            const hit = !!q && [...items(fold)].some(i => !i.hidden);
+            if (hit && !fold.open) {
+                fold.dataset.searched = ''; // first: js/hash-fold.js must not keep it as opened by the person
+                fold.open = true;
+            } else if (!hit && 'searched' in fold.dataset) {
+                fold.open = false;
+                delete fold.dataset.searched;
+            }
         }
         const none = root.querySelector('[data-help-none]');
         if (none) none.hidden = !q || any;

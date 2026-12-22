@@ -1,7 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "Add to Apple Health": on an iPhone the diary shows a send button next to a logged
-// meal's energy that opens the "DAOlicious Health" Shortcut with the serving as JSON, and a
+// "Add to Apple Health": on an iPhone a logged meal's "⋯" sheet has a row that opens the "DAOlicious Health" Shortcut with the serving as JSON, and a
 // set-up hint that leads to the help answer. Elsewhere both stay hidden.
 const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
@@ -30,7 +29,8 @@ test.describe('on an iPhone', () => {
     const { personId, form } = await personWithMeal(page, 'Health Test');
     try {
       await page.goto(`/diary?person=${personId}`);
-      const send = page.getByRole('link', { name: /^Zu Apple Health hinzufügen: / });
+      await page.getByRole('button', { name: /^Mehr zu / }).first().click();
+      const send = page.getByRole('link', { name: 'Zu Apple Health' });
       await expect(send).toBeVisible();
       const href = await send.getAttribute('href') ?? '';
       expect(href).toMatch(/^shortcuts:\/\/run-shortcut\?name=DAOlicious%20Health&input=text&text=/);
