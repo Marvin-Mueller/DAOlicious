@@ -22,6 +22,7 @@ public static class WebUiSetup
         // One stylesheet and one script for every page, joined and compressed once (ADR 0023).
         _ = services.AddSingleton(sp => new StyleBundle(WebRoot(sp), PageAssets.Styles(WebRoot(sp))));
         _ = services.AddSingleton(sp => new ScriptBundle(WebRoot(sp), PageAssets.Scripts(WebRoot(sp))));
+        _ = services.AddSingleton<Pwa.InstantReplays>();
         // Write ä, ñ, ß … as they are instead of &#xFC; entities (smaller, readable HTML in every language).
         _ = services.AddWebEncoders(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
         // Enums as their names in the minimal API's JSON.
