@@ -15,6 +15,9 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
     /// <summary>How many recent jobs are searched for a running link.</summary>
     private const int RecentJobs = 50;
 
+    /// <summary>How many own recipes a substitute sheet offers; more would bury the substitute.</summary>
+    private const int MaxCandidates = 2;
+
     /// <summary>The household's links whose recipe is not in the trash.</summary>
     public IReadOnlyList<StoredHomemadeLink> Links => field ??= Load();
 
@@ -30,6 +33,37 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
     {
         var key = StoredHomemadeLink.Key(ingredient);
         return key.Length == 0 ? null : Links.FirstOrDefault(l => StoredHomemadeLink.Key(l.CanonicalName) == key);
+    }
+
+    /// <summary>How many of the household's recipes outside the trash have a line of <paramref name="ingredient"/>.</summary>
+    public int Uses(string ingredient)
+    {
+        var deleted = extras.DeletedIds();
+        return recipes.RecipesWith(ingredient).Count(id => !deleted.Contains(id));
+    }
+
+    /// <summary>
+    /// Own recipes that can stand in for a flagged line of the recipe <paramref name="hostId"/>, by
+    /// their title. None for a flag that already comes from an own recipe, or while its ingredient
+    /// is linked (the rating follows as soon as the job is done). A recipe with a line of the
+    /// ingredient itself ("Kräuterbutter" with butter) is none: the ingest drops such a cycle.
+    /// </summary>
+    public IReadOnlyList<RecipeDetail> CandidatesFor(FlaggedIngredientDto flag, string hostId)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        if (flag is not { Via: null, CanonicalName: { Length: > 0 and <= PythonRecipeImporter.MaxIngredientLength } ingredient } || For(ingredient) is not null)
+        {
+            return [];
+        }
+
+        var key = StoredHomemadeLink.Key(ingredient);
+        var deleted = extras.DeletedIds();
+        return [.. recipes.RecipesNamed(ingredient)
+            .Where(id => !deleted.Contains(id) && !string.Equals(id, hostId, StringComparison.Ordinal))
+            .Select(id => recipes.GetById(id))
+            .OfType<RecipeDetail>()
+            .Where(r => !r.Ingredients.Any(l => string.Equals(StoredHomemadeLink.Key(l.CanonicalName), key, StringComparison.Ordinal)))
+            .Take(MaxCandidates)];
     }
 
     /// <summary>What the own recipe <paramref name="recipeId"/> stands for, by ingredient.</summary>
