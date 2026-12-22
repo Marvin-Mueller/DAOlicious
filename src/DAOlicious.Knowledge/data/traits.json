@@ -974,7 +974,7 @@
     { "key": "kokosnuesse", "match": "part" },
     { "key": "muskatnuesse","match": "part" },
     { "key": "erdmandel",   "match": "part",   "note": "Tuber, not an almond" },
-    { "key": "mandarine",   "match": "part" },
+    { "key": "mandarine",   "match": "part",   "fruit": true },
     { "key": "nussknacker", "match": "part" },
 
     // ======================= Pine nuts =======================
@@ -1541,10 +1541,12 @@
     { "key": "birnel",      "match": "word",   "contains": ["Fructose", "Sorbitol"], "note": "Pear syrup brand" },
     { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
-    // No traits of their own; the entries hand the fruit's histamine swaps (substitutions.json)
-    // on to longer names ("reife Kiwis", "Bio-Clementinen", "Kiwis oder Clementinen").
-    { "key": "kiwi",        "match": "part" },
-    { "key": "clementine",  "match": "part" },
+    // No traits of their own; "fruit" entries hand the histamine swaps (substitutions.json) on to
+    // longer names of the fruit ("reife Kiwis", "Bio-Clementinen"), not to its juice, zest or a
+    // product ("Kiwi-Joghurt"). "mandarine" stands with the nuts, whose "mandel" it is close to.
+    { "key": "kiwi",        "match": "part",   "fruit": true },
+    { "key": "clementine",  "match": "part",   "fruit": true },
+    { "key": "klementine",  "match": "part",   "fruit": true, "alternativesOf": "clementine" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
     { "key": "granataepfel","match": "part" },
     { "key": "erdapfel",    "match": "part",   "contains": ["Nightshades"], "note": "Potato (Austria)",

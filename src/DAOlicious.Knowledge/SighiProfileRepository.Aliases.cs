@@ -61,7 +61,7 @@ public sealed partial class SighiProfileRepository
             ("pflanzenöl", ["olivenöl", "öl", "speiseöl", "neutrales öl", "bratöl", "rapsöl", "sonnenblumenöl",
                 "maiskeimöl"]),
             ("zitrusfrucht", ["zitrone", "zitronensaft", "zitronenschale", "zitronenabrieb", "limette", "limettensaft",
-                "zitronenzeste", "limettenschale", "clementine", "mandarine"]),
+                "zitronenzeste", "limettenschale", "clementine", "klementine", "mandarine"]),
             ("gemüse allgemein", ["zucchini", "pak choi", "pak choy", "pak-choi", "zwiebel", "schalotte", "bundzwiebel",
                 "frühlingszwiebel", "lauch", "rüebli", "bundrüebli", "karotte", "möhre", "fenchel", "zucchetti",
                 "kohlrabi", "sellerie", "knollensellerie", "stangensellerie", "blumenkohl", "broccoli", "brokkoli",

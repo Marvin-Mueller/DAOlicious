@@ -3,13 +3,14 @@
 import re
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
-# "noriblätter", the cabbage "Pack Choi" is "pak choi", "Klementinen" are "clementinen".
-# Swiss names count as spellings too: "Gschwellti" are potatoes boiled in their skin,
-# "Cervelas" the sausage "Cervelat".
+# "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss
+# names count as spellings too: "Gschwellti" are potatoes boiled in their skin, "Cervelas" the
+# sausage "Cervelat". "Klementinen" only lose their plural: folded onto the C spelling, they
+# would no longer match a title ("Klementinenkuchen") or a person's own word.
 _SPELLINGS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter\b"), "noriblätter"),
     (re.compile(r"^nori[-\s]*blatt\b"), "noriblatt"),
-    (re.compile(r"^klementine"), "clementine"),
+    (re.compile(r"^klementinen$"), "klementine"),
     (re.compile(r"^pa(?:c?ks?)[-\s]*cho[iy]\b"), "pak choi"),
     (re.compile(r"^cervelas?\b"), "cervelat"),
     (re.compile(r"^gschwellti\b"), "kartoffel"),

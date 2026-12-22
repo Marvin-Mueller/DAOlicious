@@ -4,9 +4,9 @@ namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
 /// The histamine list rates strawberries, banana, pineapple, kiwi, orange, mandarin and
-/// clementine as "avoid" and blueberries, blackberries, redcurrants and apple as well tolerated, so each of these fruits
-/// gets a well-tolerated fruit as a histamine swap, never on a line that defines the dish
-/// (strawberry tart, banana bread).
+/// clementine as "avoid" and blueberries, blackberries, redcurrants and apple as well tolerated,
+/// so each of these fruits gets a well-tolerated fruit as a histamine swap, never on a line that
+/// defines the dish (strawberry tart, banana bread).
 /// </summary>
 public sealed class FruitSubstitutionTests
 {
@@ -20,6 +20,7 @@ public sealed class FruitSubstitutionTests
           { "name": "Orangen", "canonical_name": "orange", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines", "HistamineLiberator"], "freshness_dependent": false },
           { "name": "Mandarine", "canonical_name": "mandarine", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Mandarine", "canonical_name": "clementine", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Mandarine", "canonical_name": "klementine", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Heidelbeere", "canonical_name": "heidelbeere", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Brombeere", "canonical_name": "brombeere", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Rote Johannisbeeren", "canonical_name": "rote johannisbeere", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
@@ -42,6 +43,10 @@ public sealed class FruitSubstitutionTests
     [InlineData("orange", "Apfel")]
     [InlineData("mandarine", "Apfel")]
     [InlineData("clementine", "Apfel")]
+    [InlineData("klementine", "Apfel")]
+    [InlineData("bio-klementinen", "Apfel")]
+    [InlineData("mandarinen im eigenen saft", "Apfel")]
+    [InlineData("mandarinen ohne schale", "Apfel")]
     [InlineData("kernlose mandarinen", "Apfel")]
     [InlineData("bio-clementinen", "Apfel")]
     [InlineData("reife kiwis", "Rote Johannisbeeren")]
@@ -67,6 +72,11 @@ public sealed class FruitSubstitutionTests
     [InlineData("saft von 2 mandarinen")]
     [InlineData("schale von 1 mandarine")]
     [InlineData("saft und abrieb einer bio-clementine")]
+    [InlineData("schale mandarine")]
+    [InlineData("schale 1 klementine")]
+    [InlineData("abrieb 1 bio-mandarine")]
+    [InlineData("saft aus 2 mandarinen")]
+    [InlineData("saft 1 clementine")]
     public void JuiceAndZest_GetNoFruitSwap(string canonical)
     {
         foreach (var context in Enum.GetValues<CookingContext>())
@@ -75,8 +85,26 @@ public sealed class FruitSubstitutionTests
         }
     }
 
-    [Fact]
-    public void Clementine_KeepsItsOwnName() => Assert.Equal("Clementine", Kb.DisplayName("clementine"));
+    [Theory]
+    [InlineData("kiwi-joghurt")]
+    [InlineData("kiwi joghurt")]
+    [InlineData("kiwi-eis")]
+    [InlineData("mandarinen-quark")]
+    [InlineData("mandarinen-likör")]
+    [InlineData("klementinen-sorbet")]
+    [InlineData("quark mit mandarinen")]
+    public void ProductNamedAfterAFruit_GetsNoFruitSwap(string canonical)
+    {
+        foreach (var context in Enum.GetValues<CookingContext>())
+        {
+            Assert.DoesNotContain(Kb.FindAll(canonical, canonical, context), s => s.Fixes?.Histamine == true);
+        }
+    }
+
+    [Theory]
+    [InlineData("clementine", "Clementine")]
+    [InlineData("klementine", "Klementine")]
+    public void Clementine_KeepsItsOwnName(string canonical, string shown) => Assert.Equal(shown, Kb.DisplayName(canonical));
 
     [Fact]
     public void BananaInBatter_GetsGratedAppleFirst()
