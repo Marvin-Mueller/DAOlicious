@@ -34,6 +34,9 @@
     /// <summary>Large avatars with the name below ("Today for" sheet) instead of chips.</summary>
     [Parameter] public bool Avatars { get; set; }
 
+    /// <summary>A tapped person; only where the page is interactive.</summary>
+    [Parameter] public EventCallback<string> Picked { get; set; }
+
     private RenderFragment Chip(PersonProfile p) => __builder =>
     {
         var on = Chosen.Contains(p.Id);
@@ -41,7 +44,7 @@
         <button type="submit" name="@Name" value="@p.Id" class="@(Avatars ? "person-pick" : "chip")"
                 aria-pressed="@(on ? "true" : "false")"
                 aria-disabled="@(locked ? "true" : null)"
-                aria-describedby="@(locked ? LockedId : null)">
+                aria-describedby="@(locked ? LockedId : null)" @onclick="@(() => Picked.InvokeAsync(p.Id))">
             @if (Avatars)
             {
                 <Avatar Name="@p.Name" />

@@ -100,8 +100,13 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | done (#786) without context menus, see "Chrome as built" |
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
+<<<<<<< HEAD
 | 18c-3g `app-screens` | Pictures of the main pages (light and dark, iPhone and Android) in `app.yml` for the visual review, see "Pictures of the app" | no | done |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
+=======
+| 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
+| 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
+>>>>>>> origin/master
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
@@ -187,7 +192,7 @@ dialog, token) and holds who is signed in; `Accounts/` in the app has the two sy
 the safe. Decisions later stages build on:
 
 - The app starts without a wall: while nobody is signed in the list shows the samples and a
-  line with the way to sign in. 18c-4 replaces the samples with the household from the cache.
+  line with the way to sign in. Signed in, it shows the household from the cache (18c-3h).
 - A start without a connection stays signed in; only a server that refuses the token ends the
   session. Signing out needs the server, otherwise the token would stay valid there.
 - An app sends no `Origin` header, so Identity's own origin check refused every app. The server
@@ -230,15 +235,41 @@ second version for the app and 18c-4 can move pages without touching these spots
 | `<details class="confirm">` with only a button | native confirmation (action sheet on Apple, alert on Android, where a long title is cut off), then the same form is sent; without an answer from the device the page opens its own |
 | `<details class="confirm">` with a field | unchanged, a native sheet has no fields |
 
-- A tab's first page can be pulled down. It then renders again and reads its data anew; with the
-  cache (18c-2b2) the pull must sync before that.
+- A tab's first page can be pulled down. It then syncs the household (18c-3h), renders again and
+  reads its data anew.
 - The web view already shows the system's bar with "Done" above the keyboard, so there is no own
   keyboard toolbar.
 - Not yet seen on an iPad or Mac: the share popover's place. The button's rectangle is converted
   from the page to the presenting view (`AppleFrame.OnScreen`); check it with the first page that
   shares (18c-4).
-- A changed verdict has no haptic yet: nothing in the app changes one until "Today for" moves
-  (18c-3h). It then calls `DeviceBridge.Vibrate`.
+- A choice in "Today for" that changes a verdict is felt (`DeviceBridge.VerdictChanged`, 18c-3h).
+
+**List sheets as built (18c-3h).** Signed in, the app's list is the household's, rated on the
+device. "Today for" (`/for`), the filters (`/filter`) and the order (`/sort`) are sheet routes.
+Decisions later stages build on:
+
+- `HouseholdKeeper` (`DAOlicious.App.Core`) is the one place that syncs: on signing in, on start,
+  on coming back to the app and on pull to refresh. Signing out, or a server that refuses the
+  token, deletes the household from the device.
+- Pages take recipes from `AppRecipes`, which answers with the household or, signed out, with the
+  samples. A page inherits `HouseholdView` to read again when the household or the choice changes.
+- "Today for" is the device's own choice and holds until 04:00, as on the web (ADR 0006). The
+  server does not learn it, so phone and web can cook for different people on one evening.
+- The list's view travels in the address (`RecipeListView.Url` and `FromAddress`), so a sheet gets
+  it and the button hands the new one back. Closing the filter sheet otherwise changes nothing.
+- Web and app share the choices themselves (`AudienceChoices`, `RecipeFilterFields`,
+  `ActiveFilters`, `SortChoices`) and the row's facts (`RecipeListFacts`); a test holds the
+  device's row equal to the server's.
+- The keeper hands out the household only when the stored account is the one signed in; while a
+  sync of the account before still runs, there is none.
+- The file lies in a folder of its own (`HouseholdFile`): unreadable until the first unlock after a
+  start and not in backups.
+- "Only what everyone likes" is offered only in the recipes' own language: the translated
+  ingredient names a dislike in another language is compared with are not on the device.
+- Recipes in the trash are not sent to the device.
+- Not on the device yet, so not offered: search, hearts, own categories, stars, "Tolerated by
+  everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
+  initial).
 
 ### Data on the device (18c-2b2)
 
@@ -270,13 +301,13 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
 
 For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
-app open.
+picks are part of the answer). `SyncAsync` runs on every app open and resume since 18c-3h. Measured
+with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB (before compression) per recipe.
+**Open:** the same with the real DB on the server's shared CPU; without a change the version is
+compared first and no recipe is read.
 
-For the stage that puts `DeviceData` into the app (18c-5 only signs in): give the `HttpClient`
-automatic decompression, and ask before signing out while changes wait (`SignOutAsync` deletes
-them). The file holds the diary, which is health data: give it the system's file protection and
-keep it out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
+For the first stage whose screens change something: ask before signing out while changes wait
+(`SignOutAsync` deletes them). Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
 the account: the check deletes everything that waits when the account is another one, so a change a
 screen writes before it would be lost.
 

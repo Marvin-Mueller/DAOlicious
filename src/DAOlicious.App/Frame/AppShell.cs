@@ -79,6 +79,7 @@ public sealed class AppShell : Shell
         }
 
         _opening = true;
+        var fromSheet = _sheets.Count > 0;
         try
         {
             // A page or tab opened from a sheet shows behind it, so the sheets go first.
@@ -89,7 +90,7 @@ public sealed class AppShell : Shell
 
             await (action switch
             {
-                FrameAction.SwitchTab => SwitchTabAsync(path),
+                FrameAction.SwitchTab => SwitchTabAsync(path, fromSheet),
                 FrameAction.Push => PushAsync(path),
                 FrameAction.Present => PresentAsync(path),
                 FrameAction.OpenBrowser => Browser.Default.OpenAsync(new Uri(SignInSetup.Server, path), BrowserLaunchMode.SystemPreferred),
@@ -159,10 +160,13 @@ public sealed class AppShell : Shell
         }
     }
 
-    private async Task SwitchTabAsync(string path)
+    /// <summary>Shows a tab. A link in a sheet says exactly what the page below shows, also when it takes every filter away.</summary>
+    /// <param name="path">The address in the tab.</param>
+    /// <param name="fromSheet">The link was tapped in a sheet.</param>
+    private async Task SwitchTabAsync(string path, bool fromSheet)
     {
         await GoToAsync($"//{RouteName(AppRoutes.PathOnly(path))}");
-        if (path.Contains('?', StringComparison.Ordinal) && CurrentPage is FramePage page)
+        if ((fromSheet || path.Contains('?', StringComparison.Ordinal)) && CurrentPage is FramePage page)
         {
             page.WebView.Address.Show(path);
         }
