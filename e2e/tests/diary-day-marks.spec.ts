@@ -1,8 +1,18 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+// A failed save logs a console error, which the fixtures' test counts as a failure.
+import { test as plainTest } from '@playwright/test';
 import { ownPerson } from './diary-person';
 
+type Page = import('@playwright/test').Page;
+
+// The chips a person's diary shows checked for today, read from a fresh page.
+async function todayMarks(page: Page, personId: string): Promise<string[]> {
+  await page.goto(`/diary?person=${personId}`);
+  return page.locator('.diary__else input:checked').evaluateAll(els => els.map(el => (el as HTMLInputElement).value).sort());
+}
+
 // "Was sonst war" (docs/plans/diary-cofactors.md): today's six chips sit on the page and save on
-// every tap; a marked day says "Zählt nicht für Hinweise", and the folded part of the complaint
+// every tap in the background (js/day-chips.js); a marked day says "Zählt nicht für Hinweise", and the folded part of the complaint
 // sheet opens preset with today's mark. Earlier days keep "Spielte noch etwas mit?" in their row,
 // which opens the sheet; saving with no chip removes the mark. A person of its own.
 
@@ -19,10 +29,15 @@ test('Diary: today is marked with what else played a part, earlier days through 
     await expect(today.getByRole('group', { name: 'Was sonst war' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Heute: Spielte noch etwas mit?' })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
+    const hint = today.locator('#diary-else-hint');
+    await expect(hint).toBeHidden();
+    const height = (await today.boundingBox())!.height;
     await tap(today.locator('label.chip', { hasText: 'Stress' }));
-    await expect(page.getByText('Tag gespeichert.')).toBeVisible();
     await expect(today.locator('label.chip', { hasText: 'Stress' }).locator('input')).toBeChecked();
-    await expect(today).toContainText('Zählt nicht für Hinweise');
+    await expect(hint).toBeVisible();
+    // The hint's line is kept: nothing below the chips moves on the first tap.
+    expect((await today.boundingBox())!.height).toBe(height);
+    await expect.poll(() => todayMarks(page, personId)).toEqual(['Stress']);
 
     await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
     const complaint = page.locator('#diary-complaint');
@@ -31,8 +46,8 @@ test('Diary: today is marked with what else played a part, earlier days through 
     await tap(complaint.getByRole('button', { name: 'Abbrechen' }));
 
     await tap(today.locator('label.chip', { hasText: 'Stress' }));
-    await expect(today).not.toContainText('Zählt nicht für Hinweise');
-    await expect(today.locator('input:checked')).toHaveCount(0);
+    await expect(hint).toBeHidden();
+    await expect.poll(() => todayMarks(page, personId)).toEqual([]);
 
     await tap(page.getByRole('button', { name: /: Spielte noch etwas mit\?$/ }));
     const sheet = page.locator('form.sheet:popover-open');
@@ -91,13 +106,54 @@ test('Diary: quick taps on two chips while the first is still saving keep both',
     await tap(today.locator('label.chip', { hasText: 'Alkohol' }));
     await page.waitForTimeout(150);
     await tap(today.locator('label.chip', { hasText: 'Stress' }));
-    await expect(today).toContainText('Zählt nicht für Hinweise');
+    await expect(today.locator('#diary-else-hint')).toBeVisible();
+    await page.waitForTimeout(1600);
     await page.unroute('**/diary/day');
 
-    await expect.poll(async () => {
-      await page.goto(`/diary?person=${personId}`);
-      return today.locator('input:checked').evaluateAll(els => els.map(el => (el as HTMLInputElement).value).sort());
-    }).toEqual(['Alcohol', 'Stress']);
+    await expect.poll(() => todayMarks(page, personId)).toEqual(['Alcohol', 'Stress']);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+test('Diary: taps still saving when the page switches to another person stay with the first person', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const first = await ownPerson(page, `Erste ${testInfo.project.name}`);
+  const second = await ownPerson(page, `Zweite ${testInfo.project.name}`);
+  try {
+    await page.goto(`/diary?person=${first.personId}`);
+    await page.route('**/diary/day', async route => {
+      await new Promise(r => setTimeout(r, 1500));
+      await route.continue();
+    });
+    const today = page.locator('.diary__else');
+    await tap(today.locator('label.chip', { hasText: 'Alkohol' }));
+    await tap(today.locator('label.chip', { hasText: 'Stress' }));
+    await page.goto(`/diary?person=${second.personId}`);
+    await expect(today.locator('input:checked')).toHaveCount(0);
+    await page.waitForTimeout(3500);
+    await page.unroute('**/diary/day');
+
+    expect(await todayMarks(page, second.personId)).toEqual([]);
+    await expect.poll(() => todayMarks(page, first.personId)).toEqual(['Alcohol', 'Stress']);
+  } finally {
+    await first.post('/profile/delete', { id: first.personId });
+    await first.post('/profile/delete', { id: second.personId });
+  }
+});
+
+plainTest('Diary: a chip whose save does not go out turns back', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const { personId, post } = await ownPerson(page, `Offline ${testInfo.project.name}`);
+  try {
+    await page.goto(`/diary?person=${personId}`);
+    await page.route('**/diary/day', route => route.abort('internetdisconnected'));
+    const chip = page.locator('.diary__else label.chip', { hasText: 'Sport' });
+    await tap(chip);
+    await expect(chip.locator('input')).not.toBeChecked();
+    await expect(page.getByText('Nicht gespeichert')).toBeVisible();
+    await page.unroute('**/diary/day');
+    expect(await todayMarks(page, personId)).toEqual([]);
   } finally {
     await post('/profile/delete', { id: personId });
   }
@@ -123,6 +179,34 @@ test('Diary: a complaint for an earlier day keeps that day\'s marks; today witho
 
     await page.goto(`/diary?person=${personId}`);
     await expect(page.locator('.day-marks__mark')).toHaveText(['Alkohol']);
+
+    // A chip changed in the sheet goes on its own; today's other marks do not come along.
+    await post('/diary/day', { personId, day: new Date().toISOString().slice(0, 10), factor: 'Exercise' });
+    await page.goto(`/diary?person=${personId}`);
+    await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
+    // The fold is open: today already carries a mark.
+    await tap(sheet.locator('label.chip', { hasText: 'Stress' }));
+    await tap(sheet.locator('label.chip', { hasText: 'Kopfschmerzen' }));
+    await sheet.locator('input[name=at]').fill(`${yesterday}T21:00`);
+    await tap(sheet.getByRole('button', { name: 'Eintragen' }));
+    await expect(sheet).toBeHidden();
+    await page.goto(`/diary?person=${personId}`);
+    await expect(page.locator('.day-marks__mark')).toHaveText(['Alkohol', 'Stress']);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+test('Diary: with no entries, a mark for today keeps the empty diary and adds no day', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const { personId, post } = await ownPerson(page, `Leer ${testInfo.project.name}`);
+  try {
+    await post('/diary/day', { personId, day: new Date().toISOString().slice(0, 10), factor: 'Stress' });
+    await page.goto(`/diary?person=${personId}`);
+    await expect(page.getByText('Noch keine Einträge')).toBeVisible();
+    await expect(page.locator('.diary-day')).toHaveCount(0);
+    await tap(page.locator('.diary__else label.chip', { hasText: 'Alkohol' }));
+    await expect(page.getByText('Noch keine Einträge')).toBeVisible();
   } finally {
     await post('/profile/delete', { id: personId });
   }

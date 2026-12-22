@@ -7,7 +7,9 @@
 // finished swipe still goes back.
 //
 // The page moves by `left` (position: relative), not by a transform: a transform would become the
-// containing block of the page's fixed bars (back button, dock) and throw them off screen.
+// containing block of the page's fixed bars (back button, dock) and throw them off screen. While
+// it is pulled, html and body clip sideways: else the pulled page widens the document, the layout
+// viewport grows with it and bars fixed to its bottom (the dock) leave the screen.
 (() => {
     const edge = 24; // px from the left edge that start a swipe
     const standalone = () => navigator.standalone === true;
@@ -18,12 +20,14 @@
     const page = () => document.querySelector('.main');
 
     const place = (el, dx) => {
+        for (const box of [document.documentElement, document.body]) box.style.overflowX = dx > 0 ? 'clip' : '';
         el.style.position = dx > 0 ? 'relative' : '';
         el.style.left = dx > 0 ? `${dx}px` : '';
         el.style.boxShadow = dx > 0 ? 'var(--shadow-float)' : '';
         el.style.background = dx > 0 ? 'var(--color-bg)' : '';
     };
     let springing = null; // the transitionend listener of a spring back still running
+    let fallback = 0; // the timer that brings the page back when going back landed nowhere
     const settle = el => {
         if (springing) el.removeEventListener('transitionend', springing);
         springing = null;
@@ -34,9 +38,10 @@
     document.addEventListener('touchstart', e => {
         if (!standalone() || e.touches.length !== 1 || e.touches[0].clientX > edge) return;
         if (!backLink() || document.querySelector(':popover-open')) return;
+        clearTimeout(fallback);
         const t = e.touches[0];
         settle(page());
-        drag = { x: t.clientX, y: t.clientY, at: e.timeStamp, dx: 0, v: 0, sideways: null, el: page() };
+        drag = { x: t.clientX, y: t.clientY, at: e.timeStamp, dx: 0, v: 0, sideways: null, el: page(), width: window.innerWidth };
     }, { passive: true });
 
     document.addEventListener('touchmove', e => {
@@ -57,10 +62,9 @@
 
     const end = () => {
         if (!drag) return;
-        const { el, dx, v, sideways } = drag;
+        const { el, dx, v, sideways, width } = drag;
         drag = null;
         if (!sideways) return; // a tap near the edge
-        const width = window.innerWidth;
         const going = dx > width * 0.35 || (dx > 30 && v > 0.5);
         if (!going) {
             el.style.transition = 'left var(--dur-liquid) var(--ease-liquid), box-shadow var(--dur-liquid) var(--ease)';
@@ -83,7 +87,8 @@
         leave.then(() => {
             if (history.length > 1) history.back(); else link?.click();
             // Nothing landed (offline, no stored copy): the page comes back instead of staying away.
-            setTimeout(() => { if (window.dao?.swipedBack) reset(); }, 1500);
+            clearTimeout(fallback);
+            fallback = setTimeout(() => { if (window.dao?.swipedBack) reset(); }, 1500);
         });
     };
     document.addEventListener('touchend', end);
@@ -94,7 +99,12 @@
     });
 
     // Blazor patches the page into the same element: the new page must not inherit the push.
-    function reset() { const el = page(); if (el) settle(el); if (window.dao) window.dao.swipedBack = false; }
+    function reset() {
+        clearTimeout(fallback);
+        const el = page();
+        if (el) settle(el);
+        if (window.dao) window.dao.swipedBack = false;
+    }
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reset));
     window.addEventListener('pageshow', reset);
 })();

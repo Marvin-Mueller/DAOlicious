@@ -123,6 +123,17 @@
     const restoreSpot = (path, top) => {
         restoreHeights(path);
         window.scrollTo({ top, behavior: 'instant' });
+        // A page still growing (lazy rows, images) cuts the spot short: try again for a moment,
+        // unless the person scrolls meanwhile.
+        const until = performance.now() + 600;
+        let at = window.scrollY;
+        const retry = () => {
+            if (window.scrollY !== at || Math.abs(at - top) < 2 || performance.now() > until) return;
+            window.scrollTo({ top, behavior: 'instant' });
+            at = window.scrollY;
+            requestAnimationFrame(retry);
+        };
+        requestAnimationFrame(retry);
     };
     const scrollKey = path => `dao-scroll:${path}`;
     const keepSpot = path => {
@@ -174,9 +185,10 @@
             keepQuery(from, shownSearch);
             leftPath = from;
             // Back, forward and a tab keep their place (iOS: every tab keeps its state); a tab only
-            // when its page was left as the tab opens it, not filtered.
-            const sameTab = recentTap?.inTabs && leftWith(to) === location.search;
-            restoreTo = traversed || sameTab ? savedSpot(to) : null;
+            // when its page was left as the tab opens it, not filtered: else the tab starts at the top.
+            const tab = recentTap?.inTabs ?? false;
+            const sameTab = tab && leftWith(to) === location.search;
+            restoreTo = traversed || sameTab ? savedSpot(to) : tab ? 0 : null;
         }
         popped = false;
         tap = null;

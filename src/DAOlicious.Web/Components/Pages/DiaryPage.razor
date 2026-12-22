@@ -103,16 +103,14 @@
     </GoodForm>
 </DiaryTodayCard>
 <button type="button" class="btn btn--secondary btn--block diary__add-meal" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
-@* Today's day marks right on the page: each tap saves that chip, no sheet in between (js/day-chips.js). *@
+@* Today's day marks right on the page: each tap saves that chip in the background (js/day-chips.js). *@
 <form id="diary-else" method="post" action="@DiaryDayEndpoints.Path" data-enhance data-day-chips class="section diary__else" data-tour="diary-else">
     <AntiforgeryToken />
     <input type="hidden" name="personId" value="@_person.Id" />
     <input type="hidden" name="day" value="@_today.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
-    <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Else"]" LegendClass="section__title" DayBound HintId="@(_todayMarks == DayFactors.None ? null : "diary-else-hint")" />
-    @if (_todayMarks != DayFactors.None)
-    {
-        <p id="diary-else-hint" class="hint">@T["Diary.Day.NotCounted"]</p>
-    }
+    <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Else"]" LegendClass="section__title" DayBound HintId="diary-else-hint" />
+    @* Always there, shown by CSS once a chip is on: its line is kept, so nothing moves on the first tap. *@
+    <p id="diary-else-hint" class="hint">@T["Diary.Day.NotCounted"]</p>
 </form>
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
@@ -127,7 +125,7 @@
     </div>
     <DiaryComplaintFields />
     @When("diary-complaint-at")
-    @* Off until a chip changes (js/day-chips.js): a complaint for another day keeps that day's marks. *@
+    @* Off unless a chip changed; then only the changed chips go (js/day-chips.js), so a complaint for another day keeps that day's other marks. *@
     <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" disabled data-sent-on-change />
     @* Rarely needed, so folded; open when today already carries a mark, so it never hides. *@
     <details class="fold diary__fold" open="@(_todayMarks != DayFactors.None)">
@@ -312,6 +310,8 @@ else
 
         _todayMarks = DiaryDays.Marked(entries, Audiences.LocalDate).GetValueOrDefault(_today);
         (_days, _hasOlder, _mood) = DiaryTimeline.Of(entries, answers, _today, AllParam == "1", Audiences.ToLocal);
+        // Today's marks are the chips above: a today with only a mark has nothing to show below.
+        _days = [.. _days.Where(d => d.Date != _today || d.Rows.Count > 0)];
 
         // Health is the phone owner's: never offer to log someone else's meals there, and only
         // explain the set-up when a listed meal has values to hand over.

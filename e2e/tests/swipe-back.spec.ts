@@ -79,3 +79,24 @@ test('A tap at the edge leaves nothing behind, and a swipe whose page never land
   await expect.poll(() => main.evaluate(el => el.style.left), { timeout: 4000 }).toBe('');
   await expect(page).toHaveURL(/\/help/);
 });
+
+test('While the page is pulled, the recipe dock stays on screen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a swipe is a touch gesture');
+  await installed(page);
+  await page.goto('/');
+  await page.goto('/recipe/green-haehnchen-reis');
+  const dock = page.locator('.section-dock');
+  // The dock slides in when the page opens: measure once it stands still.
+  let before = await dock.boundingBox();
+  await expect.poll(async () => {
+    const now = await dock.boundingBox();
+    const still = now?.y === before?.y;
+    before = now;
+    return still;
+  }, { intervals: [200] }).toBe(true);
+  await swipe(page, 120, async () => {
+    const during = await dock.boundingBox();
+    expect(Math.abs(during!.y - before!.y)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  });
+});

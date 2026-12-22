@@ -29,7 +29,7 @@ public sealed partial class DiaryEndpointTests
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
-        Assert.Contains("data-day-chips class=\"section diary__else\"", page, StringComparison.Ordinal);
+        Assert.Contains("data-enhance data-day-chips class=\"section diary__else\"", page, StringComparison.Ordinal);
         Assert.Contains("Was sonst war", page, StringComparison.Ordinal);
         Assert.Contains("value=\"Exercise\" checked", page, StringComparison.Ordinal);
         Assert.Contains("data-day-bound", page, StringComparison.Ordinal);
@@ -68,6 +68,18 @@ public sealed partial class DiaryEndpointTests
 
         _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(0)), ("toggle", "Nonsense"), ("on", "true"));
         Assert.Equal(DayFactors.Alcohol, Assert.Single(Marks()).Factors);
+    }
+
+    [Fact]
+    public void Toggled_AppliesEveryChangedChip_InItsOrder()
+    {
+        var form = new Microsoft.AspNetCore.Http.FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+        {
+            ["toggle"] = new(["Stress", "Alcohol", "Stress"]),
+            ["on"] = new(["true", "false", "false"]),
+        });
+
+        Assert.Equal(DayFactors.Exercise, DiaryDayEndpoints.Toggled(DayFactors.Alcohol | DayFactors.Exercise, form));
     }
 
     [Fact]

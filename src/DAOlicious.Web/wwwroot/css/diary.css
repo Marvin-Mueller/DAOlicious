@@ -28,6 +28,7 @@
 .diary__else > .field { margin: 0; }
 .diary__else .section__title { padding: 0; margin-bottom: var(--space-3); }
 .diary__else > .hint { margin: var(--space-2) 0 0; }
+.diary__else:not(:has(input:checked)) > .hint { visibility: hidden; }
 .diary__fold > .fold__summary { font-weight: var(--weight-medium); color: var(--color-text-2); }
 .diary__fold > .fold__summary > span { flex: 1; }
 
