@@ -195,10 +195,6 @@ probe() {
   adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
   look light; start "/"; sleep 35
   probe_dark p35
-  boot 34
-  adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
-  look light; start "/"; sleep 35
-  probe_dark p34
 }
 
 probe_dark() { # name
