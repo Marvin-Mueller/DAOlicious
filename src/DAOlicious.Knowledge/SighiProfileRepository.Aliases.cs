@@ -63,8 +63,10 @@ public sealed partial class SighiProfileRepository
         "fisch", "matjes", "krabben", "butter", "schoko", "belegt", "gefüllt",
     ];
 
+    private static readonly string[] GameKeys = [FreshWildBoar, Game, Venison, RoeDeer];
+
     /// <summary>Cured and game meat entries: a plant version is another food. Not cheese, where "vegetarisch" only names the rennet.</summary>
-    private static readonly string[] MeatKeys = ["speck", "trockenfleisch", "wildfleisch"];
+    private static readonly string[] MeatKeys = ["speck", "trockenfleisch", .. GameKeys];
 
     private static readonly string[] MeatFreeWords = ["vegetarisch", "veggie", "pflanzlich", "fleischlos"];
 
@@ -276,7 +278,8 @@ public sealed partial class SighiProfileRepository
             ("halbhartkäse", ["edamerkäse", "tilsiterkäse"]),
             ("speck", ["bacon", "baconwürfel", "pancetta", "pancettawürfel", "guanciale", "lardo", "lardo di colonnata"]),
             ("trockenfleisch", ["bresaola"]),
-            ("wildfleisch", ["wildgulasch", "wildragout"]),
+            (Game, ["wildgulasch", "wildragout"]),
+            (FreshWildBoar, ["wildschwein"]),
             ("cashewnuss", ["cashew", "cashewmus"]),
             ("rucola", ["rucolablatt", "rucolablätter"]),
             ("teigwaren", ["spätzle", "eierspätzle", "eierspätzli", "knöpfle"]),

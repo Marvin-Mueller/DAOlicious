@@ -14,6 +14,10 @@ public sealed partial class SighiProfileRepository
     private const string FreshBeef = "rindfleisch frisch";
     private const string FreshPork = "schweinefleisch frisch";
     private const string FreshMutton = "schaffleisch";
+    private const string FreshWildBoar = "wildschwein frisch";
+    private const string Game = "wildfleisch";
+    private const string Venison = "hirschfleisch";
+    private const string RoeDeer = "rehfleisch";
     private const string MincedMeat = "hackfleisch vorverpackt";
 
     /// <summary>Animal word at the start of a meat cut ("Hähnchen|brustfilet", "Rinder|hack").</summary>
@@ -32,6 +36,12 @@ public sealed partial class SighiProfileRepository
         ["schweine"] = FreshPork,
         ["schwein"] = FreshPork,
         ["lamm"] = FreshMutton,
+        ["wildschwein"] = FreshWildBoar,
+        ["wild"] = Game,
+        ["hirsch"] = Venison,
+        ["hirschkalb"] = Venison,
+        ["hirschkalbs"] = Venison,
+        ["reh"] = RoeDeer,
     };
 
     /// <summary>Fresh cuts, longest first so "brustfilet" wins over "filet".</summary>
@@ -40,6 +50,15 @@ public sealed partial class SighiProfileRepository
         "oberschenkelfilets", "oberschenkelfilet", "brustfilets", "brustfilet", "innenfilet",
         "oberschenkel", "geschnetzeltes", "schnitzel", "schenkel", "keulen", "keule", "filets",
         "filet", "brust", "braten", "gulasch", "steaks", "steak", "fleisch",
+    ];
+
+    /// <summary>
+    /// Further fresh cuts of game. "Pfeffer" stays out: "Rehpfeffer" is sold marinated in wine and vinegar.
+    /// </summary>
+    private static readonly string[] GameCuts =
+    [
+        "ragout", "rücken", "rückenfilet", "rückenfilets", "medaillon", "medaillons", "schulter", "plätzli",
+        "kotelett", "koteletts",
     ];
 
     private static readonly string[] MinceCuts = ["hackfleisch", "hack"];
@@ -106,6 +125,8 @@ public sealed partial class SighiProfileRepository
         {
             _ when MinceCuts.Contains(cut, StringComparer.Ordinal) => MincedMeat,
             _ when MeatCuts.Contains(cut, StringComparer.Ordinal) => MeatStems[stem],
+            _ when GameKeys.Contains(MeatStems[stem], StringComparer.Ordinal)
+                && GameCuts.Contains(cut, StringComparer.Ordinal) => MeatStems[stem],
             _ => null,
         };
     }
