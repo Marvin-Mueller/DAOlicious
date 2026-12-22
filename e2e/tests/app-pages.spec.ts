@@ -166,3 +166,77 @@ test('Scan: an unknown product and a missing connection say so', async ({ page }
   await expect(page.getByText('Ohne Verbindung kann ich keine Produkte nachschlagen.')).toBeVisible();
   await expect(page.getByLabel('Oder Nummer eintippen')).toHaveValue('4006381333931');
 });
+
+const openDiary = async (page: Page, path = '/diary') => {
+  await page.goto(path);
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+const day = (page: Page, name: string) => page.locator('.diary-day', { has: page.getByRole('heading', { name }) });
+
+test('Diary: "Gut" marks today, and an earlier day gets its answer with one tap', async ({ page }) => {
+  await openDiary(page);
+  const good = page.getByRole('button', { name: 'Gut', exact: true });
+  await expect(good).toHaveAttribute('aria-pressed', 'false');
+  await good.click();
+  await expect(good).toHaveAttribute('aria-pressed', 'true');
+  await expect(day(page, 'Heute').locator('.tried__state--ok')).toHaveText('Ohne Beschwerden');
+
+  const yesterday = day(page, 'Montag');
+  await yesterday.getByRole('button', { name: /ohne Beschwerden/i }).click();
+  await expect(yesterday.locator('.tried__state--ok')).toBeVisible();
+  await expect(yesterday.getByRole('button', { name: /ohne Beschwerden eintragen/i })).toHaveCount(0);
+  await expect(page.locator('.diary__days')).toBeFocused();
+});
+
+test('Diary: a deleted entry goes, earlier days come on request', async ({ page }) => {
+  await openDiary(page);
+  await page.getByRole('button', { name: 'Eintrag löschen: Käsebrot' }).click();
+  await expect(page.getByText('Käsebrot')).toHaveCount(0);
+  await expect(page.locator('.diary__days')).toBeFocused();
+
+  await expect(page.getByText('Alte Mahlzeit')).toHaveCount(0);
+  await page.locator('.diary__older').click();
+  await expect(page.getByText('Alte Mahlzeit')).toBeVisible();
+  await expect(page.locator('.diary__older')).toHaveCount(0);
+});
+
+test('Diary: complaints need a kind, then stand in the timeline and end "Gut"', async ({ page }) => {
+  await openDiary(page);
+  await page.getByRole('button', { name: 'Mit Beschwerden' }).click();
+  const save = page.getByRole('button', { name: 'Eintragen', exact: true });
+  await save.click();
+  await expect(page.getByText('Tippe an, was du spürst.')).toBeVisible();
+
+  await page.getByText('Übelkeit', { exact: true }).click();
+  await expect(page.getByText('Tippe an, was du spürst.')).toHaveCount(0);
+  await page.getByText('Stark', { exact: true }).click();
+  await page.getByLabel('Notiz (freiwillig)').fill('nach dem Essen');
+  await save.click();
+
+  const entry = day(page, 'Heute').locator('.diary-item--complaint');
+  await expect(entry).toContainText('Übelkeit');
+  await expect(entry).toContainText('Stark');
+  await expect(entry).toContainText('nach dem Essen');
+  await expect(page.getByRole('button', { name: 'Gut', exact: true })).toBeDisabled();
+});
+
+test('Diary: a meal is a planned dish or a typed text, at the time somebody picks', async ({ page }) => {
+  await openDiary(page, '/diary/meal');
+  await page.getByLabel('Was hast du gegessen?').fill('Apfel');
+  await page.getByLabel('Wann').fill('2026-12-21T08:15');
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click();
+  const apple = day(page, 'Montag').locator('.diary-item', { hasText: 'Apfel' });
+  await expect(apple).toContainText('08:15');
+
+  await openDiary(page, '/diary/meal');
+  await page.getByRole('button', { name: 'Kürbissuppe' }).click();
+  await expect(day(page, 'Heute').locator('.diary-item', { hasText: 'Kürbissuppe' })).toHaveCount(2);
+});
+
+test('Diary: another person has a diary of their own', async ({ page }) => {
+  await openDiary(page);
+  await expect(page.getByText('Nur du siehst dieses Tagebuch.')).toBeVisible();
+  await page.getByRole('link', { name: 'Robin' }).click();
+  await expect(page.getByText('Wie geht es dir heute, Robin?')).toBeVisible();
+  await expect(page.getByText('Noch keine Einträge')).toBeVisible();
+});

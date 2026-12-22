@@ -1,20 +1,22 @@
 @* "Beschwerden eintragen" in the native app; what else played a part that day is marked on the web. *@
-<h1 class="sheet__title">@T["Diary.Complaint.Title"]</h1>
-<form @onsubmit="LogAsync">
-    <DiaryComplaintFields @bind-Kinds="_kinds" @bind-Strength="_strength" />
-    <DiaryWhen At="_at ?? Now" AtChanged="at => _at = at" Now="Now" />
-    <div class="field">
-        <label for="diary-note" class="field__label">@T["Diary.Note"]</label>
-        <input id="diary-note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" placeholder="@T["Diary.Note.Placeholder"]" @bind="_note" />
-    </div>
-    @if (_missing && _kinds == Complaints.None)
-    {
-        <Notice Kind="warn">@T["Diary.Missing.Complaint"]</Notice>
-    }
-    <div class="sheet__actions">
-        <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
-    </div>
-</form>
+<div class="diary-form">
+    <h1 class="sheet__title">@T["Diary.Complaint.Title"]</h1>
+    <form class="diary-form" @onsubmit="LogAsync">
+        <DiaryComplaintFields @bind-Kinds="_kinds" @bind-Strength="_strength" />
+        <DiaryWhen At="_at ?? Now" AtChanged="at => _at = at" Now="Now" />
+        <div class="field">
+            <label for="diary-note" class="field__label">@T["Diary.Note"]</label>
+            <input id="diary-note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" placeholder="@T["Diary.Note.Placeholder"]" @bind="_note" />
+        </div>
+        @if (_missing && _kinds == Complaints.None)
+        {
+            <Notice Kind="warn">@T["Diary.Missing.Complaint"]</Notice>
+        }
+        <div class="sheet__actions">
+            <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
+        </div>
+    </form>
+</div>
 
 @code {
     private Complaints _kinds;

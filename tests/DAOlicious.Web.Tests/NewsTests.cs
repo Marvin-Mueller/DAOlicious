@@ -317,8 +317,9 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public void TourTargets_ExistInTheMarkup()
     {
-        var web = Path.Combine(FindRoot(), "src", "DAOlicious.Web", "Components");
-        var markup = string.Join('\n', Directory.EnumerateFiles(web, "*.razor", SearchOption.AllDirectories).Select(File.ReadAllText));
+        var markup = string.Join('\n', new[] { "DAOlicious.Web", "DAOlicious.UI" }
+            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(FindRoot(), "src", project, "Components"), "*.razor", SearchOption.AllDirectories))
+            .Select(File.ReadAllText));
         // data-tour="name" directly, or the name passed to a component that writes data-tour.
         var missing = Tours.All.SelectMany(t => t.Steps).Select(s => s.Target).Distinct()
             .Where(t => !markup.Contains($"\"{t}\"", StringComparison.Ordinal))
