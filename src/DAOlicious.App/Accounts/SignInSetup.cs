@@ -10,6 +10,7 @@ public static class SignInSetup
     public static readonly Uri Server = new("https://daolicious.fly.dev/");
 
     /// <summary>Adds the sign-in.</summary>
+    /// <param name="services">The app's services.</param>
     public static IServiceCollection AddSignIn(this IServiceCollection services) => services
         // The passkey challenge is tied to a cookie of the options answer.
         .AddSingleton(_ => new AppApiClient(new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() }) { BaseAddress = Server }))
