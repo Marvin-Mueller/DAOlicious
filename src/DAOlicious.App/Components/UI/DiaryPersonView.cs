@@ -39,6 +39,7 @@ public abstract class DiaryPersonView : HouseholdView
     }
 
     /// <summary>Makes a change for the person and leads back to their diary, which closes the sheet.</summary>
+    /// <param name="log">The change, given the device's data and the person's id.</param>
     protected void Log(Action<DeviceData, string> log)
     {
         if (Person is { } person)
