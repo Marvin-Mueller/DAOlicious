@@ -251,7 +251,15 @@ public static class MealPlanEndpoints
     public static IReadOnlyList<PlannedCooking> Upcoming(
         IReadOnlyList<PlannedMeal> all, DateOnly weekStart, DateOnly today, IRecipeQuery recipes, ContentLanguage? language,
         AudienceResolver audiences) =>
-        [.. CookOnce.Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all)
+        Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all, recipes, language, audiences);
+
+    /// <summary>
+    /// What is cooked for the <paramref name="shown"/> meals of the plan, each with its party and
+    /// portions; a meal eaten from an earlier cooking counts there. Unknown recipes are left out.
+    /// </summary>
+    public static IReadOnlyList<PlannedCooking> Cookings(
+        IEnumerable<PlannedMeal> shown, IReadOnlyList<PlannedMeal> all, IRecipeQuery recipes, ContentLanguage? language, AudienceResolver audiences) =>
+        [.. CookOnce.Cookings(shown, all)
             .Select(c => (Cooking: c, Recipe: recipes.GetById(c.Meal.RecipeId, language)))
             .Where(c => c.Recipe is not null)
             .Select(c => Cooked(c.Recipe!, c.Cooking, audiences))];

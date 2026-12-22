@@ -44,7 +44,7 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
   await expect(page.locator('.shop-item', { hasText: own })).toHaveCount(0);
 });
 
-test('Week plan: print button opens the dialog, paper shows the meals without controls', async ({ page }, info) => {
+test('Week plan: the printer button opens the menu, paper shows its sheets without controls', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
 
   await page.goto('/recipe/yellow-kartoffelgratin');
@@ -52,25 +52,41 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
   await page.locator('.notice a[href^="/week"]').first().click();
   await expect(page).toHaveURL(/\/week/);
+  const week = page.url();
 
-  const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
-  await expect(meal).toBeVisible();
-  const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
-  await expect(print).toBeVisible();
+  await page.getByRole('link', { name: 'Menü drucken' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Menü drucken' })).toBeVisible();
+  const cover = page.getByTestId('menu-cover');
+  const recipe = page.getByTestId('menu-recipe').filter({ hasText: 'Kartoffelgratin' }).first();
+  await expect(cover).toContainText('Kartoffelgratin');
+  await expect(recipe).toBeVisible();
+  await expect(page.getByTestId('menu-shopping')).toBeVisible();
   await expectNoHorizontalScroll(page);
+
+  // The name and the parts apply on change.
+  await page.getByLabel('Titel').fill('Festessen');
+  await page.getByLabel('Titel').blur();
+  await expect(cover.getByRole('heading', { name: 'Festessen' })).toBeVisible();
+  await page.getByRole('switch', { name: 'Einkaufsliste' }).click();
+  await expect(page.getByTestId('menu-shopping')).toHaveCount(0);
+  await expect(recipe).toBeVisible();
+  await expect(cover.getByRole('heading', { name: 'Festessen' })).toBeVisible();
+
+  const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
   await stubPrint(page);
   await print.click();
   expect(await printed(page)).toBe(1);
 
   await page.emulateMedia({ media: 'print' });
-  await expect(meal.locator('.plan-meal__title')).toBeVisible();
-  // No controls on paper: neither the meal's forms nor its buttons (meal prep, cook fresh, remove).
-  for (const control of await meal.locator('form, button').all()) await expect(control).toBeHidden();
-  await expect(meal.locator('[data-plan-move]')).toBeHidden();
+  await expect(cover).toBeVisible();
+  await expect(recipe).toBeVisible();
+  await expect(page.getByLabel('Titel')).toBeHidden();
   await expect(print).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
+  await page.goto(week);
+  const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
   await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
 });
 

@@ -1,0 +1,26 @@
+# Menu to print
+
+`/week/menu` turns the week plan into paper (or a PDF through the print dialog): an overview
+by day, one sheet per recipe and the shopping list.
+
+## How it works
+1. **The menu is the plan.** Dishes come from the planned meals of the chosen days; there is no
+   second list to keep. The printer button of `/week` opens the week, cut to the days that
+   have dishes (from today on, while any are left). "Menu card" on an occasion
+   ([occasions.md](occasions.md)) opens only that meal as a card with its courses.
+2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`). A menu
+   covers at most 14 days (`MenuRange`). Without a typed name it takes the first occasion's.
+3. **One sheet per cooking.** Leftovers and the same dish for the same people share a recipe;
+   another party gets its own, because substitutes and amounts differ. The overview names
+   recipes by number, not by page: a long recipe may run onto a second page, and
+   browsers cannot fill in page numbers.
+4. **Same words as the recipe page:** substitutes in place with "instead of …", left-out
+   lines, lines without data, an accepted written version. The page never asks for a
+   written version. A dish that does not suit its people says so on the overview too.
+5. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
+   preview is always light. The drawings on the overview are the menu's own ingredient
+   icons ([ingredient-icons.md](ingredient-icons.md)).
+
+## Rejected alternatives
+- **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog
+  already saves a PDF on every platform.

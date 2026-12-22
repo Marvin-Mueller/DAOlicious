@@ -61,6 +61,7 @@ public static class AppRoutes
         // Not in the shared components yet.
         new("/recipe/{Id}/cook", AppRouteKind.Browser),
         new("/recipe/{Id}/edit", AppRouteKind.Browser),
+        new("/week/menu", AppRouteKind.Browser),
         new("/import", AppRouteKind.Browser),
         new("/import/status/{JobId}", AppRouteKind.Browser),
         new("/import/draft/{DraftId}", AppRouteKind.Browser),

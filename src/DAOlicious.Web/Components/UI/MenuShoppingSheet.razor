@@ -1,0 +1,42 @@
+@using DAOlicious.Data
+
+@* Last sheet of the printed menu: what all its dishes need, by department, with a box to tick. *@
+<section class="menu-paper menu-shopping" aria-labelledby="menu-shopping-title" data-testid="menu-shopping">
+    <p class="menu-paper__running"><span>@Dates</span><span>@MenuTitle</span></p>
+    <h2 id="menu-shopping-title" class="menu-recipe__title">@T["Shopping.Title"]</h2>
+    <div class="menu-shopping__groups">
+        @foreach (var (department, lines) in Groups)
+        {
+            <section class="menu-shopping__group">
+                <h3>@T.DepartmentName(department)</h3>
+                <ul>
+                    @foreach (var line in lines)
+                    {
+                        <li>@line.Name@Quantity(line)@Hint(line)</li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+</section>
+
+@code {
+    /// <summary>The lines by department.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Groups { get; set; } = [];
+
+    /// <summary>The menu's days.</summary>
+    [Parameter, EditorRequired] public string Dates { get; set; } = "";
+
+    /// <summary>The menu's name.</summary>
+    [Parameter, EditorRequired] public string MenuTitle { get; set; } = "";
+
+    private static RenderFragment? Quantity(ShoppingLine line) => string.IsNullOrEmpty(line.Quantity) ? null : __builder =>
+    {
+        @(" ")<span class="menu-shopping__qty">@line.Quantity</span>
+    };
+
+    private RenderFragment? Hint(ShoppingLine line) => T.ShoppingHint(line) is not { Length: > 0 } hint ? null : __builder =>
+    {
+        @(" ")<span class="menu-recipe__swap">@hint</span>
+    };
+}
