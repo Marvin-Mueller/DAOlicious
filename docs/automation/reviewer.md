@@ -89,7 +89,7 @@ get control back when the slowest one is done and a finished verdict must not wa
 >    applies, then one line on what you ran and what you could not check. Right before
 >    posting, read the head SHA again: if it moved, post nothing and end with `head moved`.
 > 2. Only for `changes`: remove the labels `auto:review-requested` and `auto:in-progress`,
->    add `auto:changes-requested` (from round 5 on `auto:needs-human` instead), and edit the lock
+>    add `auto:changes-requested` (in every round, there is no limit), and edit the lock
 >    comment to `<!-- auto-lock released run=<rev-id> -->`.
 >
 > Your final message: `approve`, `changes` or `head moved` and the comment link. If posting
@@ -147,7 +147,7 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    numbered findings with severity (blocking / should / note) and a concrete
    instruction. Only blocking findings prevent approval.
    - *Changes needed:* remove label `auto:review-requested`,
-     set `auto:changes-requested`. From round 5 on set `auto:needs-human` instead.
+     set `auto:changes-requested`, in every round (no round limit).
    - *Approval:* continue with step 4.
 4. **Merge**, only with verdict `approve` for exactly the current head SHA (re-read
    `head.sha` right before acting) and PR `mergeable`:
