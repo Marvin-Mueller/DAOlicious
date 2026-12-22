@@ -32,14 +32,23 @@ else if (!Brief || Recipe.Verdict != Verdict.Yellow || !EveryReasonOnALine())
     /// </summary>
     [Parameter] public bool Brief { get; set; }
 
+    /// <summary>
+    /// Every ingredient list the page can show besides the original (our or the written version):
+    /// the brief label holds only when each reason keeps its "i" in all of them.
+    /// </summary>
+    [Parameter] public IReadOnlyList<IReadOnlyList<RecipeIngredientDto>> Shown { get; set; } = [];
+
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
     // Brief needs every reason's "i" on its ingredient line; otherwise the sentence's names are the only way to its sheet.
     private bool EveryReasonOnALine()
     {
-        var marked = IngredientMarks.Match(Recipe.Ingredients, Flags).OfType<FlaggedIngredientDto>().ToHashSet();
-        return Flags.All(marked.Contains);
+        return Shown.Prepend(Recipe.Ingredients).All(lines =>
+        {
+            var marked = IngredientMarks.Match(lines, Flags).OfType<FlaggedIngredientDto>().ToHashSet();
+            return Flags.All(marked.Contains);
+        });
     }
 
     /// <summary>

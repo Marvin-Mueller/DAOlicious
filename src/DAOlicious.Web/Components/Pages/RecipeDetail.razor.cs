@@ -49,6 +49,12 @@ public partial class RecipeDetail
     /// version is another text and stays a page load. No alternative while the written version
     /// would be asked for by opening "Angepasst": that request needs the server.
     /// </summary>
+    /// <summary>The ingredient lists the page shows now and can swap to on the device.</summary>
+    private IReadOnlyList<IReadOnlyList<DAOlicious.Data.RecipeIngredientDto>> ShownIngredientLists() =>
+        Alternative is (true, var other)
+            ? [ShownRecipeFor(Version).Ingredients, ShownRecipeFor(other).Ingredients]
+            : [ShownRecipeFor(Version).Ingredients];
+
     private (bool Has, string? Version) Alternative
     {
         get
