@@ -31,11 +31,13 @@ each other:
 | `plan-cook-once`, `plan-leftovers`, `plan-move`, `print-lists` (`sharedPlan` in `playwright.config.ts`) | demo household, one worker | they change the shared week plan |
 | `*.first-run.spec.ts` | fresh household, first | states before anything is planned |
 | `*.areas.spec.ts` | fresh household, alone | they switch app areas on and off |
+| `live-pages`, `instant-pages`, `instant-prefetch`, `instant-budget` (`alone` in `playwright.config.ts`) | fresh household, alone | they count refreshes or measure times |
 | `*.fresh.spec.ts` | fresh household, last | states the demo household never reaches |
 
 Shared helpers are in `tests/fixtures.ts` (console-error guard and more) and
 `tests/axe.ts` (accessibility checks); made-up data for the run is in `fixtures/`.
-`perf-budget.json` is the ratchet the performance spec checks. `tests/core-jobs.spec.ts` times
+`perf-budget.json` is the ratchet the performance specs check (`perf-budget`: files, LCP, CLS;
+`instant-budget`: taps and stored pages on a slow network). `tests/core-jobs.spec.ts` times
 the five core jobs in taps from their tab (target 2); a job above it has its current count as
 a ceiling in the spec that may only go down.
 

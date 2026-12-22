@@ -10,7 +10,7 @@ namespace DAOlicious.Knowledge.Tests;
 /// (RawTopping), pumpkin seed butter is the second seed butter after sunflower. Pumpkin seeds
 /// are well tolerated on the histamine list while most nuts, peanuts and sunflower seeds are
 /// not, so the pumpkin seed swaps fix histamine too, ground pumpkin seeds stand next to ground
-/// sunflower seeds in baking, and macadamia nuts are a histamine-only swap for walnut, hazelnut
+/// sunflower seeds in baking and replace walnuts there, and macadamia nuts are a histamine-only swap for walnut, hazelnut
 /// and cashew (they stay tree nuts).
 /// </summary>
 public class SeedSubstitutionTests
@@ -66,6 +66,63 @@ public class SeedSubstitutionTests
 
         Assert.Equal(["Sonnenblumenkernmus", "Kürbiskernmus"], swaps.Select(s => s.ToDisplay));
         Assert.All(swaps, s => Assert.Equal(fixes, s.Fixes!.Traits));
+        Assert.Equal([false, true], swaps.Select(s => s.Fixes!.Histamine));
+    }
+
+    [Theory]
+    [InlineData("tahin", "Tahin")]
+    [InlineData("tahini", "Tahini")]
+    [InlineData("sesammus", "helles Sesammus")]
+    public void Tahini_IsYellowForHistamine_WithPumpkinSeedButter(string canonical, string text)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
+        var line = new RecipeIngredient($"2 EL {text}", canonical, null, StructuralRole.Supporting, CookingContext.Sauce);
+
+        var assessment = new RecipeScorer(Kb, Kb).Score([line], new IntoleranceSettings(true, false, false));
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Kürbiskernmus", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("gemahlene Walnüsse", "walnuesse")]
+    [InlineData("gemahlene Walnüsse", "walnuss")]
+    [InlineData("Walnusskerne", "walnusskern")]
+    [InlineData("gemahlene Baumnüsse", "baumnuesse")]
+    [InlineData("Walnusshälften", "walnusshälfte")]
+    [InlineData("Baumnusskerne", "baumnusskern")]
+    [InlineData("Baumnusshälften", "baumnusshälfte")]
+    [InlineData("Walnussmehl", "walnussmehl")]
+    [InlineData("Walnussstücke", "walnussstücke")]
+    public void WalnutsInBaking_GetGroundPumpkinSeeds(string text, string canonical)
+    {
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Baking), s => s.ToDisplay == "Gemahlene Kürbiskerne");
+
+        Assert.True(swap.Fixes!.Traits.HasFlag(FoodTraits.TreeNuts));
+        Assert.True(swap.Fixes.Histamine);
+        Assert.False(swap.Fixes.Traits.HasFlag(FoodTraits.Nickel));
+        Assert.True(swap.NotWhenDefining);
+        Assert.DoesNotContain(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == "Gemahlene Kürbiskerne");
+    }
+
+    [Fact]
+    public void WalnutCake_ForHistamineAndTreeNuts_IsYellow_ButNotWhenTheNutDefinesIt()
+    {
+        var settings = new IntoleranceSettings(true, false, false) with { Avoid = FoodTraits.TreeNuts };
+        RecipeAssessment Cake(StructuralRole role)
+        {
+            return new RecipeScorer(Kb, Kb).Score(
+                [new RecipeIngredient("100 g gemahlene Walnüsse", "walnuesse", null, role, CookingContext.Baking)], settings);
+        }
+
+        var supporting = Cake(StructuralRole.Supporting);
+        Assert.Equal(Verdict.Yellow, supporting.Verdict);
+        Assert.All(supporting.Flags, f => Assert.Equal("Gemahlene Kürbiskerne", f.SuggestedSubstitution?.ToDisplay));
+        Assert.Equal(Verdict.Red, Cake(StructuralRole.Defining).Verdict);
     }
 
     [Theory]

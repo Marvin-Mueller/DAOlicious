@@ -98,9 +98,10 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, not in `DAOlicious.slnx`; each OS restores only its targets: Apple on macOS, Android elsewhere, so neither runner needs the other's workloads): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | first build: recipe list over made-up demo recipes, recipes tab only |
 | 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | done (#771), see "Frame as built" |
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | done (#786) without context menus, see "Chrome as built" |
-| 18c-3e `app-sheets` | Sheet routes (why, substitutes, today for, filters) as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; the web keeps `<dialog>`; a haptic when "Today for" changes a verdict (moved here from 18c-3f) | no | open |
+| 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
+| 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
 | 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
@@ -133,7 +134,7 @@ stages build on:
 
 - A page the app cannot render yet has a `Browser` row and opens in the in-app browser. The
   change that moves it into `DAOlicious.UI` turns the row into `Page`; a test fails when a web
-  page has no row. The table has no sheet kind until 18c-3e brings the first sheet routes.
+  page has no row. Sheets have a kind of their own (18c-3e), below.
 - Links to the same path (jumps, filters) stay in the web view, everything else leaves it.
 - MAUI's Shell paints opaque bars and has no large titles on iOS, so `Frame/AppleFrame.cs`
   replaces its bar appearance with the system's own and ties the scroll view to the bars.
@@ -156,7 +157,7 @@ sheet, submit a form, change the recipe, print). `RecipeChrome` builds it for th
   toolbar items, which are the navigation bar's own buttons and pull-down menu on iOS. The dock is
   the navigation controller's toolbar on Apple platforms and a button row on Android (`FrameDock`).
 - `PageChrome.ForApp` drops entries the app cannot carry out yet, so there are no dead buttons. The
-  stage that adds an action sets its `InApp`: sheets with 18c-3e (the recipe's "Share" opens one),
+  stage that adds an action sets its `InApp`: the recipe's own sheets ("Share", note, portions),
   forms and changes with 18c-4.
 - Whether a route is a sheet stays in the route table (18c-3e), not in the record.
 - No context menus: no page of the web app has one, so there is nothing to map. A recipe row's
@@ -178,6 +179,23 @@ the spare is about 260 MB together.
 The processes of popped pages end: after five rounds forward and back there were still two (the
 list and the spare), and a push with the spare took about 100 ms (run 50932642675).
 
+**Sheets as built (18c-3e).** A `Sheet` row in `AppRoutes` makes a link open in a `FrameSheet`
+(`Frame/FrameSheet.Apple.cs`, `FrameSheet.Android.cs`) over the current page. Only the app has these
+addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in a popover.
+
+- Shared content without a frame: `WhyReason` and `SubstituteFacts` in `DAOlicious.UI`. What needs
+  the household's stores (keeping a substitute, splitting a portion) stays in the web's
+  `RecipeWhySheet` and `SubstituteSheet` and comes in through slots; the app fills them in 18c-4.
+- A sheet opened from a sheet lies on top of it. A link from a sheet to a page or tab closes all
+  sheets first; a link back to the page underneath only closes them.
+- iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
+- Android puts the web view at its full height into a nested scroll view: a web view alone does not
+  pass its scrolling on to the bottom sheet. The dialog brings its own Material 3 theme, because
+  MAUI's activity theme lacks the colours of the drag handle. Built in CI, not yet tried on a device
+  or emulator.
+- A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
+  over it.
+
 **Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
 app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a
 second version for the app and 18c-4 can move pages without touching these spots:
@@ -198,7 +216,7 @@ second version for the app and 18c-4 can move pages without touching these spots
   from the page to the presenting view (`AppleFrame.OnScreen`); check it with the first page that
   shares (18c-4).
 - A changed verdict has no haptic yet: nothing in the app changes one until "Today for" moves
-  (18c-3e). It then calls `DeviceBridge.Vibrate`.
+  (18c-3h). It then calls `DeviceBridge.Vibrate`.
 
 ### Data on the device (18c-2b2)
 
