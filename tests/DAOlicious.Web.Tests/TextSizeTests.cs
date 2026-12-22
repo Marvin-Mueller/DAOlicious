@@ -60,9 +60,18 @@ public sealed class TextSizeTests : IDisposable
     }
 
     [Fact]
-    public async Task Choose_Normal_DeletesCookie()
+    public async Task Choose_Normal_IsStored_SoItHoldsAgainstTheDevicesOwnSize()
     {
         var resp = await _client.GetAsync(new Uri("/appearance?text=normal", UriKind.Relative));
+
+        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"{TextSizePreference.CookieName}=normal", cookie, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Choose_Auto_DeletesCookie()
+    {
+        var resp = await _client.GetAsync(new Uri("/appearance?text=auto", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{TextSizePreference.CookieName}=", cookie, StringComparison.Ordinal);
@@ -93,12 +102,33 @@ public sealed class TextSizeTests : IDisposable
         Assert.Contains($"text={cookie}&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("dao-text-device=gross", "data-text=\"large\" data-text-auto", "auto")]
+    [InlineData("dao-text-device=normal", "data-text-auto", "auto")]
+    [InlineData("dao-text-device=sehr-gross; dao-text=gross", "data-text=\"large\"", "gross")]
+    [InlineData("dao-text-device=sehr-gross; dao-text=normal", null, "normal")]
+    public async Task DeviceSize_AppliesUntilThePersonChooses(string cookies, string? expected, string marked)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/profile");
+        req.Headers.Add("Cookie", cookies);
+
+        var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
+
+        var root = html[..html.IndexOf("<head>", StringComparison.Ordinal)];
+        Assert.Contains(expected ?? "<html", root, StringComparison.Ordinal);
+        Assert.Equal(marked == "auto", root.Contains("data-text-auto", StringComparison.Ordinal));
+        Assert.Equal(expected?.Contains("data-text=", StringComparison.Ordinal) == true, root.Contains("data-text=", StringComparison.Ordinal));
+        Assert.Contains("text=auto&amp;", html, StringComparison.Ordinal);
+        Assert.Contains($"text={marked}&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Page_WithoutCookie_HasNoTextAttribute()
     {
         var html = await (await _client.GetAsync(new Uri("/profile", UriKind.Relative))).Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("data-text=", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("text=auto&amp;", html, StringComparison.Ordinal);
         Assert.Contains("text=normal&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 }
