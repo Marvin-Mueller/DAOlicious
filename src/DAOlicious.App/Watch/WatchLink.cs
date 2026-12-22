@@ -54,7 +54,7 @@ public sealed partial class WatchLink(Texts texts, FrameColors colors, TimeProvi
     /// <summary>Does what was tapped on the watch, on the newest page that can.</summary>
     /// <param name="command">The watch's command, understood by <c>wwwroot/watch-link.js</c>.</param>
     /// <returns>False when no open page could do it.</returns>
-    private async Task<bool> RunAsync(string command)
+    public async Task<bool> RunAsync(string command)
     {
         foreach (var page in _pages.AsEnumerable().Reverse().ToList())
         {
@@ -80,5 +80,6 @@ public sealed partial class WatchLink(Texts texts, FrameColors colors, TimeProvi
     public static partial bool IsSupported { get; }
 
     /// <summary>Hands the state to the system; false when there is no watch to take it.</summary>
+    /// <param name="state">The state as JSON.</param>
     private static partial bool Send(string state);
 }

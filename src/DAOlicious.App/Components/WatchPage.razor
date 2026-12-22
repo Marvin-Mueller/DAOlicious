@@ -48,15 +48,17 @@
     public async Task<bool> RunAsync(string command)
     {
         var done = false;
-        try
+        await InvokeAsync(async () =>
         {
-            await InvokeAsync(async () => done = await Js.InvokeAsync<bool>("daoWatch.run", command));
-        }
-        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
-        {
-            // Another page may be able to; otherwise the watch says that it did not work.
-        }
-
+            try
+            {
+                done = await Js.InvokeAsync<bool>("daoWatch.run", command);
+            }
+            catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+            {
+                // Another page may be able to; otherwise the watch says that it did not work.
+            }
+        });
         return done;
     }
 
