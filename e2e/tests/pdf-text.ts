@@ -1,4 +1,5 @@
 import { inflateSync } from 'node:zlib';
+import type { Page } from '@playwright/test';
 
 type Matrix = [number, number, number, number, number, number];
 
@@ -42,3 +43,10 @@ export function firstLines(pdf: Buffer): number[] {
   }
   return pages;
 }
+
+/** Repeats the rows of a list on the page, so that its sheet runs over onto a next one. */
+export const repeatRows = (page: Page, list: string, times: number): Promise<void> =>
+  page.locator(list).first().evaluate((el, n) => {
+    const rows = [...el.children];
+    for (let i = 0; i < n; i++) el.append(...rows.map(row => row.cloneNode(true)));
+  }, times);

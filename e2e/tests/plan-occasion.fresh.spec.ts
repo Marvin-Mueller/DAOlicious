@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
+import { firstLines, repeatRows } from './pdf-text';
 
 // Occasions on the week plan (docs/features/occasions.md): "Anlass" names a day's meal with a serving
 // time, the dish of that meal shows its course, "Ablauf" opens the timeline counted back from
@@ -72,6 +73,12 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
     pen.drawImage(img, 0, 1 - img.naturalHeight);
     return Math.min(...pen.getImageData(0, 0, canvas.width, 1).data);
   })).toBeGreaterThanOrEqual(253);
+  // Many ingredients under a photo run onto a next page, which keeps a margin for the printer.
+  const before = firstLines(await page.pdf({ preferCSSPageSize: true }));
+  await repeatRows(page, '.menu-paper--photo .menu-recipe__ingredients ul', 8);
+  const after = firstLines(await page.pdf({ preferCSSPageSize: true }));
+  expect(after.length).toBeGreaterThan(before.length);
+  for (const top of after) expect(top).toBeGreaterThan(10);
   await page.goto(`/week?from=${day}`);
 
   // Removing the occasion keeps the dish, which shows its meal again.

@@ -34,7 +34,7 @@ by day, one sheet per recipe and the shopping list.
 6. **Paper:** a sheet is laid out once, at A4 in millimetres and points, and the preview is that
    sheet scaled to the screen, always light. The page has no margins of its own (`@page`), so photos and
    drawings run to the edge; a printer that cannot print there crops or shrinks the
-   sheet, which only leaves a white frame: text keeps 10 mm from every edge, also where a long recipe or list runs onto the next page. No sheet has a full-page fill, and
+   sheet, which only leaves a white frame: text keeps 10 mm from every edge, also on the pages a sheet runs onto. No sheet has a full-page fill, and
    nothing uses CSS gradients, masks or transparency: Apple's PDF viewer showed such a fade as solid pink.
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the

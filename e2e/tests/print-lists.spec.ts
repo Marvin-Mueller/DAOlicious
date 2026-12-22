@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, openSavedRecipe, removeMeal } from './fixtures';
 import type { Page } from '@playwright/test';
-import { firstLines } from './pdf-text';
+import { firstLines, repeatRows } from './pdf-text';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
 // dialog (stubbed here), and the print view keeps the lines but drops every control.
@@ -195,6 +195,12 @@ test('Menu on paper: a recipe over several pages keeps its margin and prints the
     // The overview, the recipe's first page and at least one more.
     expect(pages.length).toBeGreaterThan(2);
     for (const top of pages) expect(top).toBeGreaterThan(10);
+
+    // An overview of many days runs over too: its rows repeated, instead of two weeks of dishes planned.
+    await repeatRows(page, '.menu-cover__days', 24);
+    const longer = firstLines(await page.pdf({ preferCSSPageSize: true }));
+    expect(longer.length).toBeGreaterThan(pages.length);
+    for (const top of longer) expect(top).toBeGreaterThan(10);
 
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.menu-sheets').getByText('Kein medizinisches Versprechen').filter({ visible: true })).toHaveCount(1);
