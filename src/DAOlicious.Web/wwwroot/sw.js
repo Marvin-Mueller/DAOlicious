@@ -250,7 +250,8 @@ async function hasFiles(res) {
 
 // What a page shows, without what differs in every answer: the form key, fields that carry the
 // time of the answer (js/app.js moves them on), Blazor's own markers, the script nonce and made-up ids.
-const shownBy = html => html.replace(/<input\b[^>]*\b(?:__RequestVerificationToken|data-now)\b[^>]*>|<!--[\s\S]*?-->|\bnonce="[^"]*"|\b[0-9a-f]{32}\b/g, '');
+const varies = /<input\b[^>]*\b(?:__RequestVerificationToken|data-now)\b[^>]*>|<!--[\s\S]*?-->|\bnonce="[^"]*"|\b[0-9a-f]{32}\b/g;
+const shownBy = html => html.split(varies).join('');
 
 // The fetch behind a page that opened at once: null when it was right, otherwise what is newer.
 // With the same stamp the content decides: opening hours or the roadmap change without one.
