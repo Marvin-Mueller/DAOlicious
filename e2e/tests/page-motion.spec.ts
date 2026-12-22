@@ -177,3 +177,17 @@ test('The cooking mode closes when its top bar is pulled down', async ({ page, i
   await expect(page).toHaveURL(/\/recipe\/yellow-kartoffelgratin$/);
   await expect(page.locator('h1.recipe__title')).toBeVisible();
 });
+
+test('"Kochen" grows into the cooking mode and the cooking mode shrinks back into it', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the dock with "Kochen" floats on phones');
+  await recordMoves(page);
+  await page.goto('/recipe/yellow-kartoffelgratin');
+  await page.locator('.section-dock__cook').click();
+  await expect(page).toHaveURL(/\/cook$/);
+  await settled(page);
+  await page.goBack();
+  await expect(page.locator('h1.recipe__title')).toBeVisible();
+  await settled(page);
+  expect(await moves(page)).toEqual(['cook', 'uncook']);
+  expect(await page.locator('[data-move-cook]').count()).toBe(0);
+});

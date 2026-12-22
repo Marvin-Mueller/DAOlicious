@@ -49,7 +49,7 @@
     window.addEventListener('popstate', () => { popped = true; setTimeout(() => { popped = false; }); }, true);
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), row: link.closest('.row, .photo-card'), at: Date.now() } : null;
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -66,8 +66,14 @@
     const thumbFor = path => [...document.querySelectorAll('.row img.row__thumb, .photo-card img.photo-card__img')]
         .find(img => img.closest('a')?.pathname === path && inView(img));
 
+    // "Kochen" grows into the cooking mode and the cooking mode shrinks back into it (prototype).
+    const cookName = el => { if (el) { el.style.viewTransitionName = 'cook'; el.dataset.moveCook = ''; } };
+    const uncookName = () => document.querySelectorAll('[data-move-cook]').forEach(el => { el.style.viewTransitionName = ''; delete el.dataset.moveCook; });
+    const cookButton = () => document.querySelector('.section-dock__cook');
+
     const finish = () => {
         unname();
+        uncookName();
         running = null;
     };
 
@@ -179,6 +185,12 @@
         const shrinking = move === 'back' && hero() && inView(hero()) && !reduced();
         if (shrinking) name(hero());
 
+        const fromButton = recentTap?.link?.closest('.section-dock__cook');
+        const morph = !reduced() && ((move === 'rise' && fromButton && inView(fromButton))
+            || (move === 'sink' && document.querySelector('.cook') !== null));
+        // The whole page of the cooking mode grows, not just its column: its bars come along.
+        if (morph) cookName(move === 'rise' ? fromButton : document.querySelector('.main'));
+
         let timedOut = false;
         let early = false;
         const update = () => new Promise(resolve => {
@@ -190,10 +202,14 @@
                 unname();
                 if (growing && hero()) name(hero());
                 if (shrinking) name(thumbFor(from));
+                if (morph) {
+                    uncookName();
+                    cookName(move === 'rise' ? document.querySelector('.main') : cookButton());
+                }
                 resolve();
             };
         });
-        const transition = document.startViewTransition({ update, types: [reduced() ? 'fade' : move] });
+        const transition = document.startViewTransition({ update, types: [reduced() ? 'fade' : morph ? (move === 'rise' ? 'cook' : 'uncook') : move] });
         running = transition;
         // A stored page can land before the browser has taken its picture of the old one and
         // called `update`. There is nothing left to move from, and waiting for a landing that
