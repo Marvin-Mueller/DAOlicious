@@ -56,9 +56,9 @@ html:active-view-transition-type(sink)::view-transition-new(page) { animation-na
 /* By the viewport's width, not the page's: on wide screens the page column is narrower than the
    window, and 100% of it would stop short of the edge and then vanish. */
 @keyframes page-in-right   { from { transform: translateX(100vw); } }
-@keyframes page-drift-left { to   { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-drift-left { to   { transform: translateX(-28%); opacity: 0.6; } }
 @keyframes page-out-right  { to   { transform: translateX(100vw); } }
-@keyframes page-drift-in   { from { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-drift-in   { from { transform: translateX(-28%); opacity: 0.6; } }
 @keyframes page-fade-out  { to   { opacity: 0; } }
 @keyframes page-fade-in   { from { opacity: 0; } }
 @keyframes page-rise       { from { transform: translateY(100%); } }

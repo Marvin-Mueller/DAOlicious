@@ -4,10 +4,10 @@ spot: /shopping nav-shopping
 ---
 
 ## en
-Tapping the tab you are already on now scrolls its page back to the top.
+Every tab keeps its place: switching back, its page is where you left it. Tapping the tab you are already on scrolls back to the top.
 
 ## de
-Tippst du auf den Tab, auf dem du schon bist, springt die Seite wieder nach oben.
+Jeder Tab bleibt, wo du warst: Wechselst du zurück, steht die Seite an der gleichen Stelle. Tippst du auf den Tab, auf dem du schon bist, springt die Seite nach oben.
 
 ## es
-Si tocas la pestaña en la que ya estás, la página vuelve arriba.
+Cada pestaña se queda donde la dejaste: al volver, la página está en el mismo sitio. Si tocas la pestaña en la que ya estás, la página vuelve arriba.

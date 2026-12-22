@@ -117,3 +117,17 @@ test('Sub-pages on the phone: the nav bar holds back and the title, no "?" or pr
   await page.goto('/week');
   await expect(page.locator('.topbar__help')).toBeVisible();
 });
+
+test('Tabs keep their place: back on a tab, its page is where it was left', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the tab bar is the phone nav');
+  await page.goto('/');
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  const left = await page.evaluate(() => window.scrollY);
+  await page.locator('html').evaluate(el => el.removeAttribute('data-tabbar'));
+  await page.locator('nav.tabbar').getByRole('link', { name: 'Woche' }).click();
+  await expect(page).toHaveURL(/\/week$/);
+  await page.locator('nav.tabbar').getByRole('link', { name: 'Rezepte' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(left - 40);
+});

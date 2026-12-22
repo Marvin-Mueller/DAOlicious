@@ -205,7 +205,7 @@ the "Nur im Prototyp" badge) are not built.
 
 **Motion**
 
-- [ ] R7 Tabs cross-fade and keep state (scroll position per tab)
+- [x] R7 Tabs cross-fade and keep state (scroll position per tab)
 - [x] R7 Tapping the active tab scrolls its page to the top (iOS convention); on a sub-page it goes back to the tab's root
 - [ ] R7 Push/pop slide with 28 % parallax and dim; interactive edge swipe back (35 % or flick)
 - [ ] R7 Card photo grows into the recipe photo; "Kochen" grows into cooking mode

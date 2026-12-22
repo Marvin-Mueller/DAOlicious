@@ -163,7 +163,8 @@
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
             leftPath = from;
-            restoreTo = traversed ? savedSpot(to) : null;
+            // Back, forward and a tab keep their place (iOS: every tab keeps its state).
+            restoreTo = traversed || recentTap?.inTabs ? savedSpot(to) : null;
         }
         popped = false;
         tap = null;
