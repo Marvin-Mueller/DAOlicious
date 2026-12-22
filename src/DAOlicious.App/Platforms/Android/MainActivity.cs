@@ -5,6 +5,7 @@ using Android.Content.Res;
 using Android.OS;
 using DAOlicious.App.Frame;
 using DAOlicious.App.Timers;
+using DAOlicious.App.Widgets;
 using DAOlicious.Web.Navigation;
 
 namespace DAOlicious.App;
@@ -24,10 +25,20 @@ public class MainActivity : MauiAppCompatActivity
         (Microsoft.Maui.Controls.Application.Current as IApplication)?.ThemeChanged();
         MatchBars(Resources?.Configuration);
 
+#if APP_SCREENS
+        if (Intent?.GetStringExtra("dao.open") is WidgetPictures.Path or WidgetPictures.SmallPath)
+        {
+            using var pictures = new Intent(this, typeof(WidgetPictures));
+            _ = pictures.PutExtras(Intent);
+            StartActivity(pictures);
+            Finish();
+            return;
+        }
+#endif
         // A restored activity still has the intent it was first started with; a new tap comes to OnNewIntent.
         if (savedInstanceState is null)
         {
-            OpenTimer(Intent);
+            OpenTapped(Intent);
         }
     }
 
@@ -39,10 +50,17 @@ public class MainActivity : MauiAppCompatActivity
     }
 
     /// <inheritdoc />
+    protected override void OnResume()
+    {
+        base.OnResume();
+        IPlatformApplication.Current?.Services.GetService<HomeWidgets>()?.Follow();
+    }
+
+    /// <inheritdoc />
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
-        OpenTimer(intent);
+        OpenTapped(intent);
     }
 
     private void MatchBars(Configuration? configuration)
@@ -55,6 +73,6 @@ public class MainActivity : MauiAppCompatActivity
         }
     }
 
-    private static void OpenTimer(Intent? intent) =>
+    private static void OpenTapped(Intent? intent) =>
         IPlatformApplication.Current?.Services.GetService<TimerAlarms>()?.OpenFrom(intent);
 }

@@ -256,7 +256,7 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
-    private static string Respell(string text) => CuredFishSauces.Respell(PlantCreams.Respell(VarietyExamples.Drop(WithPlainHyphens(text))));
+    private static string Respell(string text) => CuredFishSauces.Respell(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithPlainHyphens(text)))));
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);
