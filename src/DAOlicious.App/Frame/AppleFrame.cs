@@ -16,20 +16,13 @@ internal static class AppleFrame
 {
     /// <summary>
     /// Ties a page's scroll view to the bars, so the large title collapses and the content fades
-    /// under them. The navigation bar looks at the controller directly on its stack, which for a
-    /// tab's first page is Shell's wrapper around it.
+    /// under them.
     /// </summary>
     public static void LinkToBars(FramePage page)
     {
-        if (page.WebView.Handler?.PlatformView is not WKWebView { ScrollView: { } scroll }
-            || (page.Handler as IPlatformViewHandler)?.ViewController is not { } controller)
+        if (page.WebView.Handler?.PlatformView is not WKWebView { ScrollView: { } scroll } || OnStack(page) is not { } controller)
         {
             return;
-        }
-
-        while (controller.ParentViewController is { } parent and not UINavigationController)
-        {
-            controller = parent;
         }
 
         // MAUI turns the bounce off, which a large title needs to come back.
@@ -48,6 +41,50 @@ internal static class AppleFrame
     {
         var (light, dark) = (Color.FromArgb(color.Light).ToPlatform(), Color.FromArgb(color.Dark).ToPlatform());
         return UIColor.FromDynamicProvider(traits => traits.UserInterfaceStyle == UIUserInterfaceStyle.Dark ? dark : light);
+    }
+
+    /// <summary>
+    /// Shows the page's next steps on the navigation controller's own toolbar at the bottom and hides
+    /// it on a page without any.
+    /// </summary>
+    public static void ShowDock(FramePage page)
+    {
+        if (OnStack(page) is not { NavigationController: { } navigation } controller || navigation.TopViewController != controller)
+        {
+            return;
+        }
+
+        var address = page.WebView.Address;
+        List<UIBarButtonItem> items = [];
+        foreach (var item in address.Chrome?.Dock ?? [])
+        {
+            items.Add(new UIBarButtonItem(UIBarButtonSystemItem.FlexibleSpace));
+            items.Add(new UIBarButtonItem(item.Label, UIBarButtonItemStyle.Plain, async (_, _) => await address.RunAsync(item))
+            {
+                AccessibilityLabel = item.Spoken ?? item.Label,
+                AccessibilityIdentifier = item.Id,
+            });
+        }
+
+        if (items.Count > 0)
+        {
+            items.Add(new UIBarButtonItem(UIBarButtonSystemItem.FlexibleSpace));
+        }
+
+        controller.SetToolbarItems([.. items], animated: false);
+        navigation.SetToolbarHidden(items.Count == 0, animated: true);
+    }
+
+    /// <summary>The page's controller directly on its navigation stack: itself, or Shell's wrapper around it.</summary>
+    private static UIViewController? OnStack(FramePage page)
+    {
+        var controller = (page.Handler as IPlatformViewHandler)?.ViewController;
+        while (controller?.ParentViewController is { } parent and not UINavigationController)
+        {
+            controller = parent;
+        }
+
+        return controller;
     }
 }
 
@@ -77,6 +114,7 @@ internal sealed class SystemBars(FrameColors colors) : IShellNavBarAppearanceTra
         bar.Translucent = true;
         bar.PrefersLargeTitles = true;
         bar.TintColor = _accent;
+        controller.Toolbar.TintColor = _accent;
     }
 
     /// <inheritdoc />

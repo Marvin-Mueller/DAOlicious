@@ -1,0 +1,35 @@
+using DAOlicious.Web.Localization;
+
+namespace DAOlicious.Web.Navigation;
+
+/// <summary>The two buttons every main page has at the top right: help and settings.</summary>
+public static class AppChrome
+{
+    /// <summary>Chrome of a tab's first page.</summary>
+    /// <param name="t">Texts in the reader's language.</param>
+    /// <param name="tab">The tab.</param>
+    public static PageChrome ForTab(Texts t, AppTab tab)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(tab);
+        return new(t[tab.TextKey]) { Actions = [Help(t, tab.Path), Settings(t)] };
+    }
+
+    /// <summary>Help for the page it is tapped on.</summary>
+    /// <param name="t">Texts in the reader's language.</param>
+    /// <param name="from">Path of that page; null on the help pages themselves.</param>
+    public static ChromeItem Help(Texts t, string? from)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return new("help", "help", t["Help.Title"],
+            new ChromeOpen(from is null ? "/help" : $"/help?from={Uri.EscapeDataString(from)}"));
+    }
+
+    /// <summary>Household and settings.</summary>
+    /// <param name="t">Texts in the reader's language.</param>
+    public static ChromeItem Settings(Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return new("settings", "users", t["Nav.Settings.Button"], new ChromeOpen("/profile"));
+    }
+}
