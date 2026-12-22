@@ -1,0 +1,36 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@* Open lines in the store's walking order: one short heading per department (ADR 0024). *@
+@foreach (var (department, lines) in Groups)
+{
+    <section class="shop-group" aria-labelledby="@IdPrefix-@department">
+        @if (InMarket)
+        {
+            <h3 id="@IdPrefix-@department" class="shop-group__title">@T.DepartmentName(department)</h3>
+        }
+        else
+        {
+            <h2 id="@IdPrefix-@department" class="shop-group__title">@T.DepartmentName(department)</h2>
+        }
+        <ul class="list shop-list">
+            @foreach (var line in lines)
+            {
+                <li @key="line.Key">@Line(line)</li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>The lines by department (<see cref="ShoppingList.ByDepartment"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Groups { get; set; } = [];
+
+    /// <summary>One line as the page draws it.</summary>
+    [Parameter, EditorRequired] public RenderFragment<ShoppingLine> Line { get; set; } = default!;
+
+    /// <summary>Start of the headings' ids, unique on the page.</summary>
+    [Parameter] public string IdPrefix { get; set; } = "shop-dept";
+
+    /// <summary>True below a market's own heading.</summary>
+    [Parameter] public bool InMarket { get; set; }
+}

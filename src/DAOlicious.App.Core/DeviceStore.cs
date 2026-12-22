@@ -190,7 +190,7 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
-    /// <summary>The position of the newest waiting change; every later change gets a higher one.</summary>
+    /// <summary>The position of the newest waiting change, 0 when none waits; every later change gets a higher one.</summary>
     public long LastSeq()
     {
         using var db = Open();

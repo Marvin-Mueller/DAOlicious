@@ -13,7 +13,7 @@ public static class SignInSetup
     /// <param name="services">The app's services.</param>
     public static IServiceCollection AddSignIn(this IServiceCollection services) => services
         // The passkey challenge is tied to a cookie of the options answer.
-        .AddSingleton(_ => new AppApiClient(new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() }) { BaseAddress = Server }))
+        .AddSingleton(_ => new AppApiClient(new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), AutomaticDecompression = DecompressionMethods.All }) { BaseAddress = Server }))
         .AddSingleton<ISecretStore, DeviceSafe>()
         .AddSingleton<IPasskeyDialog, PasskeyDialog>()
         .AddSingleton(sp => new AppSession(

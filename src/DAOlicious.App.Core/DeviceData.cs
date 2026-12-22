@@ -23,6 +23,12 @@ public sealed class DeviceData : IDisposable
         _sync = new DeviceSync(_store, api);
     }
 
+    /// <summary>Whose data this is; null before the first sync.</summary>
+    public string? AccountId => _store.Read<string>(DeviceStore.Account);
+
+    /// <summary>Whether changes made here still wait for the server.</summary>
+    public bool HasWaiting => _store.LastSeq() > 0;
+
     /// <summary>People and groups for "Today for" and the verdicts; null before the first sync.</summary>
     public DeviceHousehold? Household =>
         _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;
@@ -108,11 +114,8 @@ public sealed class DeviceData : IDisposable
     /// <summary>Sends the waiting changes, then loads what changed on the server; null when all of it worked.</summary>
     public Task<AppApiFailure?> SyncAsync(CancellationToken cancel = default) => _sync.RunAsync(refresh: true, cancel);
 
-    /// <summary>
-    /// Ends the device's token and deletes everything stored here, unsent changes included.
-    /// Without a connection it throws and keeps both, so a token is never left behind unseen.
-    /// </summary>
-    public Task SignOutAsync(CancellationToken cancel = default) => _sync.SignOutAsync(cancel);
+    /// <summary>Deletes everything stored here, unsent changes included (signing out, <see cref="HouseholdSync.SignOutAsync"/>).</summary>
+    public Task ForgetAsync(CancellationToken cancel = default) => _sync.ForgetAsync(cancel);
 
     /// <inheritdoc/>
     public void Dispose()

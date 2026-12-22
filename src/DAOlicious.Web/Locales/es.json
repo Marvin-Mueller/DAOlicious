@@ -7,6 +7,7 @@
   "App.Coming": "Llegará en una próxima actualización.",
   "App.Description": "Recetas, plan semanal y lista de la compra para hogares con intolerancias: valoradas por persona, con sustitutos.",
   "App.Sample": "Son recetas de ejemplo.",
+  "App.SignOut.Unsent": "Algunos cambios aún no están en el servidor y se perderán al cerrar sesión. Toca otra vez para cerrarla de todos modos.",
   "App.TooOld": "Esta app es demasiado antigua. Descarga la nueva versión.",
   "Area.Title": "Secciones",
   "Area.Lead": "Lo que no uses desaparece de la app. Tus datos se conservan.",

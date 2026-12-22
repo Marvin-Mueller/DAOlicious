@@ -1,0 +1,64 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@* One line of the shopping list: the whole row ticks it off. On the web the button submits the
+   form around it, in the app OnTick answers. *@
+<button type="@(OnTick.HasDelegate ? "button" : "submit")" class="shop-item @(Line.Done ? "shop-item--done" : "")" aria-pressed="@(Line.Done ? "true" : "false")" @onclick="OnTick">
+    @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
+    <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
+    <span class="shop-item__body">
+        <span class="shop-item__name">@Line.Name</span>
+        @if (Line.Quantity.Length > 0)
+        {
+            <span class="shop-item__qty">@Line.Quantity</span>
+        }
+        @if (Line.Replaces.Count > 0)
+        {
+            <span class="shop-item__note shop-item__note--swap">
+                <Icon Name="swap" />@T.ShoppingHint(Line)
+            </span>
+        }
+        else if (Line.NoSubstituteKnown)
+        {
+            <span class="shop-item__note shop-item__note--warn">
+                <Icon Name="alert" />@T.ShoppingHint(Line)
+            </span>
+        }
+        @if (!Line.Done && Line.Hints is { Count: > 0 } hints)
+        {
+            @* What to look for on the shelf, from the knowledge base (not a rating). *@
+            <span class="shop-item__note shop-item__note--product">
+                <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
+            </span>
+        }
+        @Restock
+        @if (!Line.Done && Line.FreshOn is { Count: > 0 } freshOn)
+        {
+            <ShopFreshNote Days="freshOn" Today="Today" />
+        }
+        @Household
+        @if (ShowAddedBy && Line.AddedBy is { Count: > 0 } by)
+        {
+            <span class="shop-item__by">@T["Shopping.AddedBy", string.Join(", ", by)]</span>
+        }
+    </span>
+</button>
+
+@code {
+    /// <summary>The line.</summary>
+    [Parameter, EditorRequired] public ShoppingLine Line { get; set; } = default!;
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Whether to say who put it on the list; only helps when several people sign in (ADR 0015).</summary>
+    [Parameter] public bool ShowAddedBy { get; set; }
+
+    /// <summary>Ticks the line off or opens it again; without it the button submits its form.</summary>
+    [Parameter] public EventCallback OnTick { get; set; }
+
+    /// <summary>Slot for the note that a staple ran out.</summary>
+    [Parameter] public RenderFragment? Restock { get; set; }
+
+    /// <summary>Slot for what the household noted about the item: its product and prices.</summary>
+    [Parameter] public RenderFragment? Household { get; set; }
+}

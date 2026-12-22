@@ -1,0 +1,47 @@
+@page "/shopping"
+@inherits HouseholdView
+@inject TimeProvider Time
+
+<FrameBars Chrome="_chrome" />
+
+@if (_list is not null)
+{
+    <ShoppingTrip Lines="_list.Lines" Today="_today" Me="@Session.Account?.Name" Unsent="_unsent"
+                  OnTick="Tick" OnAdd="Add" />
+}
+else if (Session.State == AppSessionState.SignedOut)
+{
+    <EmptyState Title="@T["SignIn.Title"]" IconName="bag">
+        <ChildContent><p>@T["SignIn.Lead"]</p></ChildContent>
+        <Actions><a href="/sign-in" class="btn btn--primary">@T["SignIn.WithPasskey"]</a></Actions>
+    </EmptyState>
+}
+else if (Household.Problem is not null)
+{
+    <EmptyState Title="@T["Client.Offline"]" Error="true" />
+}
+
+@code {
+    private PageChrome _chrome = null!;
+    private AppShoppingListResponse? _list;
+    private DateOnly _today;
+    private bool _unsent;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _chrome = AppChrome.ForTab(T, AppRoutes.Tabs.First(tab => tab.Path == "/shopping"));
+    }
+
+    protected override void Read()
+    {
+        _list = Household.Data?.ShoppingList();
+        _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+        _unsent = Household.Problem is not null && Household.Data?.HasWaiting == true;
+    }
+
+    // Not awaited: the tick counts on the device, the sending goes on behind it.
+    private void Tick(ShoppingLine line) => _ = Household.ChangeAsync(data => data.Tick(line.Key, !line.Done));
+
+    private void Add((string Name, string? Department) line) => _ = Household.ChangeAsync(data => data.AddLine(line.Name, line.Department));
+}

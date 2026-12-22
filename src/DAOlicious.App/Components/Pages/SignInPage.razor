@@ -1,5 +1,6 @@
 @page "/sign-in"
 @inherits SessionView
+@inject HouseholdSync Household
 
 @* The web app's sign-in page with the system's passkey dialog instead of the browser's. *@
 <FrameBars Chrome="_chrome" />
@@ -38,6 +39,7 @@
 @code {
     private PageChrome _chrome = null!;
     private bool _busy;
+    private bool _loseChanges;
     private string? _problem;
 
     protected override void OnInitialized()
@@ -56,7 +58,17 @@
         _ => T["SignIn.Failed"],
     });
 
-    private Task SignOutAsync() => RunAsync(async () => await Session.SignOutAsync() ? null : Offline);
+    private Task SignOutAsync() => RunAsync(async () =>
+    {
+        var outcome = await Household.SignOutAsync(_loseChanges);
+        _loseChanges = outcome == SignOutOutcome.ChangesWait;
+        return outcome switch
+        {
+            SignOutOutcome.Done => null,
+            SignOutOutcome.ChangesWait => T["App.SignOut.Unsent"],
+            _ => Offline,
+        };
+    });
 
     private string Offline => $"{T["Client.Offline"]}. {T["Client.Offline.Hint"]}";
 

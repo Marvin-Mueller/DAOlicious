@@ -61,21 +61,12 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         }
     }
 
-    /// <summary>Ends the token, then deletes the file's content; a token that is already void counts as ended.</summary>
-    public async Task SignOutAsync(CancellationToken cancel)
+    /// <summary>Deletes the file's content once a running sync is through, so its answer is not written afterwards.</summary>
+    public async Task ForgetAsync(CancellationToken cancel)
     {
         await _one.WaitAsync(cancel).ConfigureAwait(false);
         try
         {
-            try
-            {
-                await api.SignOutAsync(cancel).ConfigureAwait(false);
-            }
-            catch (AppApiException e) when (e.Failure == AppApiFailure.SignedOut)
-            {
-                api.Token = null;
-            }
-
             _checkedToken = null;
             store.Clear();
         }
