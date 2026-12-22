@@ -13,7 +13,7 @@
     @if (Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition) && Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None } s)
     {
         <SectionFold HeadingId="nutrition-heading" Title="@T["Nutrition.Title"]" KeepOpen="nutrition" Class="nutri" Tour="nutrition"
-                     Value="@T[s.Certainty == NutritionCertainty.Estimate ? "Nutrition.Kcal" : "Nutrition.KcalRough", NutritionTable.Whole(s.Values.EnergyKcal)]">
+                     Value="@Energy(s)">
             <NutritionTable Values="s.Values" Title="@T["Nutrition.PerServing"]" Caption="@T["Nutrition.Caption"]" Foot="@Note(s)" />
         </SectionFold>
     }
@@ -35,6 +35,13 @@
 
     /// <inheritdoc />
     protected override void OnParametersSet() => Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+
+    // A rough estimate says so while the section is closed.
+    private string Energy(NutritionPerServing s)
+    {
+        var kcal = NutritionTable.Whole(s.Values.EnergyKcal);
+        return s.Certainty == NutritionCertainty.Estimate ? T["Nutrition.Kcal", kcal] : T["Nutrition.KcalRough", kcal];
+    }
 
     private string Note(NutritionPerServing s)
     {
