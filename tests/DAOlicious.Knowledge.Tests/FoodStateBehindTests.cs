@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge.Tests;
@@ -6,7 +7,7 @@ namespace DAOlicious.Knowledge.Tests;
 /// "Kichererbsen aus dem Glas" and "Pilze getrocknet" are rated like "1 Glas Kichererbsen" and
 /// "getrocknete Pilze", and meat by how it is kept, wherever that stands.
 /// </summary>
-public class FoodStateBehindTests
+public partial class FoodStateBehindTests
 {
     private const string SighiFixture = """
         [
@@ -214,6 +215,8 @@ public class FoodStateBehindTests
     [Theory]
     [InlineData("speck getrocknet in milch", "Speck getrocknet (vegan) in Milch")]
     [InlineData("speck getrocknet in nudeln", "Speck getrocknet in Nudeln (vegan)")]
+    [InlineData("speck in der dose", "Speck (vegan) in der Dose")]
+    [InlineData("gurken + speck in der dose", "Gurken (vegan) + Speck in der Dose")]
     public void Note_LeavesNoFoodWithoutItsRating(string canonical, string line) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, line)?.Histamine.Class);
 
@@ -227,6 +230,8 @@ public class FoodStateBehindTests
     [InlineData("tofu in würfeln und speck im glas", "Tofu in Würfeln (vegan) und Speck im Glas", FoodTraits.Meat)]
     [InlineData("tofu in wasser und rindfleisch in dosen", "Tofu in Wasser (vegan) und Rindfleisch in Dosen", FoodTraits.Meat)]
     [InlineData("pasta in salzwasser und wurst im glas", "Pasta in Salzwasser (vegan) und Wurst im Glas", FoodTraits.Meat)]
+    [InlineData("nudeln im glas ohne zucker und wurst in der dose", "Nudeln (vegan) im Glas ohne Zucker und Wurst in der Dose", FoodTraits.Meat)]
+    [InlineData("thunfisch im glas ohne zucker und rindfleisch im glas", "Thunfisch im Glas ohne Zucker und Rindfleisch im Glas", FoodTraits.Fish | FoodTraits.Meat)]
     [InlineData("tofu und speck im glas", "Tofu (vegan) und Speck im Glas", FoodTraits.Meat)]
     public void Note_NextToAKeptMeatClearsOnlyItsOwnFood(string canonical, string line, FoodTraits expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Contains & expected);
@@ -265,6 +270,58 @@ public class FoodStateBehindTests
     public void Line_WithAKeptMeatCountsEveryFood(string canonical, string line, ToleranceClass expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Histamine.Class);
 
+    /// <summary>
+    /// The pack of the food in front of "+", "/", "plus" or "sowie" is not the can of the meat behind
+    /// it, so the food in front still counts and its note does not clear the meat.
+    /// </summary>
+    [Theory]
+    [InlineData("Kichererbsen (vegan) im Glas + Rindfleisch", FoodTraits.Meat)]
+    [InlineData("Kichererbsen (vegan) in der Dose + Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Kichererbsen (vegan) in der Dose / Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Kichererbsen (vegan) in der Dose plus Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Linsen (vegan) in der Dose + Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Linsen (vegan) in der Dose + Speck im Glas", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Ravioli (vegan) in der Dose sowie Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Mais (glutenfrei) in der Dose + paniertes Schnitzel", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Nudeln (glutenfrei) im Glas + paniertes Schnitzel", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Wurst (glutenfrei) im Glas + paniertes Schnitzel", FoodTraits.Gluten | FoodTraits.Wheat)]
+    public void Note_OfAPackedFoodDoesNotClearTheMeatBehindIt(string line, FoodTraits expected) =>
+        Assert.Equal(expected, Kb.LookupProfile(WithoutNote(line), line)?.Contains & expected);
+
+    [Theory]
+    [InlineData("Gemüse im Glas + Speck")]
+    [InlineData("Gemüse in der Dose + Hackfleisch")]
+    [InlineData("Gemüse im Glas + Speck im Glas")]
+    public void PackedFood_InFrontOfAMeatKeepsWhatItMayContain(string line)
+    {
+        const FoodTraits Expected = FoodTraits.Celery | FoodTraits.Soy | FoodTraits.Legumes | FoodTraits.Nightshades;
+
+        Assert.Equal(Expected, Kb.LookupProfile(WithoutNote(line), line)?.MayContain & Expected);
+        Assert.NotEqual(KnowledgeGap.None, Kb.GapOf(WithoutNote(line), line));
+    }
+
+    [Theory]
+    [InlineData("Blubber im Glas + Rindfleisch")]
+    [InlineData("Suppe in der Dose + Speck")]
+    [InlineData("Sauce im Glas + Hackfleisch")]
+    [InlineData("Tomaten aus der Dose + Rindfleisch TK")]
+    [InlineData("Tomaten sowie Rindfleisch TK")]
+    public void Food_InFrontOfAMeatStaysReported(string line) =>
+        Assert.NotEqual(KnowledgeGap.None, Kb.GapOf(WithoutNote(line), line));
+
+    [Theory]
+    [InlineData("Tomaten (vegan) im Glas + Rindfleisch", ToleranceClass.Avoid)] // the tomatoes
+    [InlineData("rindfleisch in der dose ohne zucker", ToleranceClass.Avoid)] // the canned meat
+    [InlineData("rindfleisch in der dose fein gehackt", ToleranceClass.Avoid)]
+    public void Pack_CountsForTheFoodInFrontOfIt(string line, ToleranceClass expected) =>
+        Assert.Equal(expected, Kb.LookupProfile(WithoutNote(line), line)?.Histamine.Class);
+
+    /// <summary>The canonical name as the parser writes it: lower case, no bracket.</summary>
+    private static string WithoutNote(string line) => string.Concat(NoteInBrackets().Replace(line, string.Empty).Select(char.ToLowerInvariant));
+
+    [GeneratedRegex(@"\s*\([^)]*\)")]
+    private static partial Regex NoteInBrackets();
+
     [Theory]
     [InlineData("wurst im glas ohne eier und milch", FoodTraits.Milk | FoodTraits.Egg)]
     [InlineData("kartoffeln in öl ohne nüsse und käse", FoodTraits.Milk)]
@@ -278,6 +335,9 @@ public class FoodStateBehindTests
     [InlineData("reis mariniert aus der dose oder milch", "Reis mariniert aus der Dose (vegan) oder Milch", FoodTraits.Milk)]
     [InlineData("reis mariniert aus der dose oder sahne", "Reis mariniert aus der Dose (vegan) oder Sahne", FoodTraits.Milk)]
     [InlineData("reis mariniert oder milch", "Reis mariniert (vegan) oder Milch", FoodTraits.Milk)]
+    [InlineData("suppe aus der dose oder paniertes schnitzel", "Suppe aus der Dose (glutenfrei) oder paniertes Schnitzel", FoodTraits.Gluten)]
+    [InlineData("suppe mariniert oder poulet mariniert", "Suppe (vegan) mariniert oder Poulet mariniert", FoodTraits.Meat)]
+    [InlineData("suppe oder rindfleisch im glas", "Suppe (vegan) oder Rindfleisch im Glas", FoodTraits.Meat)]
     public void Note_OfOneChoiceClearsNoOther(string canonical, string line, FoodTraits expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Contains & expected);
 

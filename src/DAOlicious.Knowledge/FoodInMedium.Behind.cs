@@ -130,7 +130,8 @@ public static partial class FoodInMedium
         return string.Join(' ', states.Where(s => s != "gesalzen").Select(s => s == "tk" ? s : $"{s}e").Append(bare));
     }
 
-    [GeneratedRegex(@"\s(?:mit|ohne)\s", RegexOptions.CultureInvariant)]
+    /// <summary>The state behind "Kichererbsen + Rindfleisch TK" is the meat's, and closing the gap would hide the chickpeas.</summary>
+    [GeneratedRegex(@"\s(?:mit|ohne|plus|sowie|samt|nebst|[+/–-])\s", RegexOptions.CultureInvariant)]
     private static partial Regex SecondFood();
 
     /// <summary>The food in front of a pack or state, or empty when the name has neither.</summary>
@@ -247,6 +248,9 @@ public static partial class FoodInMedium
 
     [GeneratedRegex(@"\s+(?:und|&)$", RegexOptions.CultureInvariant)]
     private static partial Regex TrailingJoiner();
+
+    /// <summary>True for "suppe aus der dose": only a food comes out of a pack, also one nobody knows.</summary>
+    internal static bool NamesPackBehind(string name) => OutOfPack().IsMatch(name);
 
     private static bool IsOnlyPack(string alternative) => OutOfPack().Replace($" {alternative}", string.Empty).Length == 0;
 }

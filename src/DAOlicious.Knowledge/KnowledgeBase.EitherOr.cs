@@ -44,14 +44,17 @@ public sealed partial class KnowledgeBase
         var unknown = parts.Where(p => !Known(p)).ToList();
         return unknown.Count == 0
             || (unknown.Count < parts.Length
-                && (unknown.Exists(IsKeptFood) || SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None))
+                && (unknown.Exists(p => FoodInMedium.NamesPackBehind(p) || IsKeptFood(p))
+                    || parts.Any(p => IsKeptFood(p) && KeptMeat(p) is not null)
+                    || SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None))
                     ? parts
                     : null;
     }
 
     /// <summary>
     /// "Reis mariniert aus der Dose" is a food nobody rated, not a state of the next one, so the
-    /// line stays split although its last word is known.
+    /// line stays split although its last word is known. "Suppe aus der Dose" is one by its pack, and
+    /// in "Suppe oder Poulet mariniert" the state is said of the meat alone.
     /// </summary>
     private bool IsKeptFood(string alternative) => FoodInMedium.FoodOfKept(alternative) is { } food && Known(food);
 

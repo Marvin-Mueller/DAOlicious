@@ -142,12 +142,13 @@ public sealed partial class KnowledgeBase
         }
 
         // A part that is one food ("Wurst im Glas") is listed too, or its note would be read for the
-        // next food. Behind "ohne" or "für" the "und" joins what is left out or the purpose.
+        // next food. Behind "ohne" or "für" the "und" joins what is left out or the purpose, except for a food with its
+        // own pack ("Nudeln ohne Ei und Wurst in der Dose"): one shown too much is the safer mistake.
         var foods = new List<FoodPart>();
         for (var i = 0; i < parts.Count; i++)
         {
             foods.AddRange(split[i]);
-            if (split[i].Count == 0 && !parts.Take(i).Any(p => OpensAList().IsMatch(p)))
+            if (split[i].Count == 0 && (FoodInMedium.NamesMedium(parts[i]) || !parts.Take(i).Any(p => OpensAList().IsMatch(p))))
             {
                 foods.Add(new(parts[i], parts[i]));
             }

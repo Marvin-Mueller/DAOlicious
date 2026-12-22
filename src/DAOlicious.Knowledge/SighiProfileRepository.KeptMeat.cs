@@ -43,8 +43,9 @@ public sealed partial class SighiProfileRepository
     /// <summary>
     /// The worst of the meat's own entry and the ones for how it is kept. null when the name says
     /// nothing about that, when the food is no rated meat, or when the list lacks the entries (demo
-    /// excerpt). Null also for meat in a medium ("Rindfleisch in Rotwein"), whose foods are rated
-    /// one by one. Ask only for a name that certainly contains meat.
+    /// excerpt). Null also for meat in a medium ("Rindfleisch in Rotwein") and next to a food in a
+    /// pack ("Kichererbsen im Glas + Rindfleisch"), whose foods are rated one by one. Ask only for a
+    /// name that certainly contains meat.
     /// </summary>
     public HistamineProfile? HistamineOfKeptMeat(string canonicalName)
     {
@@ -67,10 +68,34 @@ public sealed partial class SighiProfileRepository
 
         return entries.Count > 0
             && !FoodInMedium.NamesMedium(CannedMeat().Replace(name, string.Empty))
+            && PackIsOfTheMeat(name)
             && RatedMeat(FoodInMedium.WithoutTrailing(food)) is { } meat
                 ? MapHistamine(entries.Append(meat).MinBy(e => e.ParsedClass)!)
                 : null;
     }
+
+    /// <summary>
+    /// A pack belongs to the food in front of it, so the meat must stand there and no second food may
+    /// follow. Whatever joins the two ("+", "/", "sowie") need not be known for that.
+    /// </summary>
+    private bool PackIsOfTheMeat(string name)
+    {
+        if (CannedMeat().Match(name) is not { Success: true } pack)
+        {
+            return true;
+        }
+
+        var behind = LeftOutBehindPack().Replace(name[pack.Index..], string.Empty);
+        return FoodInMedium.WithoutTrailing(WithoutKept(behind)).Trim().Length == 0
+            && RatedMeat(FoodInMedium.WithoutTrailing(WithoutKept(name[..pack.Index]))) is not null;
+    }
+
+    private static string WithoutKept(string name) =>
+        KeptMeat.Aggregate(name, (rest, k) => k.Kept.Replace(rest, string.Empty)).TrimEnd();
+
+    /// <summary>"Rindfleisch im Glas ohne Zucker"; behind a sign or a second joiner a food may follow again.</summary>
+    [GeneratedRegex(@"\s+ohne(?:\s+(?!(?:plus|sowie|samt|nebst|mitsamt|dazu)\s)[\p{L}\d-]+)+$", RegexOptions.CultureInvariant)]
+    private static partial Regex LeftOutBehindPack();
 
     /// <summary>The meat's own entry; the last word carries a longer name ("zartes Rindfleisch").</summary>
     private SighiEntryDto? RatedMeat(string food)

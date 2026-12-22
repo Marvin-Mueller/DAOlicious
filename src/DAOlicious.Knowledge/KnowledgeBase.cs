@@ -89,7 +89,8 @@ public sealed partial class KnowledgeBase(
         var whole = LookupOne(canonicalName, rawText);
         if (Joined(canonicalName) is not { Count: > 0 } parts)
         {
-            return whole;
+            // "Wurst (vegan) im Glas": the note takes the meat trait away, but not how the name says it is kept.
+            return whole.Histamine is null ? whole with { Histamine = KeptMeat(canonicalName) } : whole;
         }
 
         // Word matches see every food in the whole line, entries for a bare name only see a food that
