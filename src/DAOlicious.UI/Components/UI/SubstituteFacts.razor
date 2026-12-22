@@ -61,14 +61,14 @@
 }
 
 @code {
-    /// <summary>The flag as evaluated for the people (its stored candidates in <see cref="FlaggedIngredientDto.Alternatives"/>).</summary>
+    /// <summary>For whom it is said whether a candidate fits.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>The marked ingredient, evaluated for <see cref="People"/>.</summary>
     [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
 
-    /// <summary>The substitute the row shows.</summary>
+    /// <summary>The substitute the facts are about; the others follow below.</summary>
     [Parameter, EditorRequired] public SubstitutionDto Sub { get; set; } = null!;
-
-    /// <summary>The people of "Today for", for whom it is said whether a candidate fits.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
 
     /// <summary>Before the other candidates: that this one was picked, with the way back.</summary>
     [Parameter] public RenderFragment? Picked { get; set; }
