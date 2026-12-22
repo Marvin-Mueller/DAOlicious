@@ -7,7 +7,8 @@ namespace DAOlicious.Knowledge;
 /// Wasser", "Rindfleisch in Rotwein"). In German the food stands before "in", so the last word,
 /// which carries every other name, is only what it was packed or cooked in. The knowledge base
 /// rates both like a joined line (<see cref="JoinedFoods"/>); a pack or the shape of a cut
-/// ("im Glas", "in Scheiben") is no food and drops out.
+/// ("im Glas", "in Scheiben") is no food and drops out, but never takes a food named with it
+/// along ("in Tomaten aus der Dose", "in Speck Scheiben").
 /// </summary>
 public static partial class FoodInMedium
 {
@@ -20,7 +21,9 @@ public static partial class FoodInMedium
         "scheiben", "scheibchen", "stück", "stücke", "stücken", "stückchen", "stückli", "würfel", "würfeln", "würfelchen", "würfeli",
         "streifen", "ringe", "ringen", "schnitze", "schnitzen", "tranchen", "stifte", "stiften", "stängeli", "stangen",
         "hälften", "viertel", "vierteln", "achtel", "achteln", "filets", "röschen", "flocken", "flöckchen",
-        "späne", "spänen", "spalten", "blättchen", "raspel", "raspeln", "ganzen", "ganzes", "pulverform", "qualität",
+        "späne", "spänen", "spalten", "blättchen", "raspel", "raspeln", "ganzen", "ganzes", "pulver", "pulverform", "qualität",
+        "julienne", "rädchen", "rädli", "rauten", "ringli", "halbringe", "halbringen", "halbmonde", "halbmonden",
+        "blätter", "blättern", "mocken", "möckli", "brocken", "klötzchen", "segmente", "segmenten", "grösse", "größe",
     ], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>What was done with the food: after the medium ("in Rum eingelegt") it hides the medium's own name.</summary>
@@ -39,8 +42,8 @@ public static partial class FoodInMedium
     [GeneratedRegex($@"\b(?:{Prepared})e[nmrs]?\s+\p{{L}}", RegexOptions.CultureInvariant)]
     private static partial Regex DescribesNextFood();
 
-    /// <summary>"in Grösse M", "in Bio-Qualität": any word may stand in front of "Qualität".</summary>
-    [GeneratedRegex(@"\bgrö(?:ss|ß)e\b|-qualität$", RegexOptions.CultureInvariant)]
+    /// <summary>"in Grösse M", "in Bio-Qualität".</summary>
+    [GeneratedRegex(@"^grö(?:ss|ß)e\b|^\S+-qualität$", RegexOptions.CultureInvariant)]
     private static partial Regex Grade();
 
     /// <summary>
@@ -56,8 +59,32 @@ public static partial class FoodInMedium
     [GeneratedRegex(@"^(?:(?:\d+|cm|mm|mini)-)+", RegexOptions.CultureInvariant)]
     private static partial Regex CutSize();
 
+    /// <summary>
+    /// Words that only describe a pack or a cut ("in 1 cm dicken Scheiben"). Any other word in
+    /// front of it may be a food and is rated, so a missing adjective leaves a gap, not a false pass.
+    /// </summary>
+    [GeneratedRegex(@"^(?:\W*\d.*|[\W½¼¾⅓⅔]+|ca\.?|circa|etwa|ungefähr|cm|mm|zentimeter|millimeter|g|kg|ml|dl|cl|l|sehr|nicht|zu|und|je|mini|bio|tetra|zwei|drei|vier"
+        + @"|(?:(?:hauch|papier|finger|daumen|mittel|gleich|biss|mund)?(?:dünn|dick|fein|grob|gröber|gro(?:ss|ß)|klein|lang|kurz|breit|schmal|gerecht)"
+        + @"|halb|ganz|einzeln|schräg|gleichmä(?:ss|ß)ig|grö(?:ss|ß)er|länglich|rund|quer|gut|best|hoch|höchst|erstklassig|biologisch"
+        + @"|geschnitten|geschlossen|verschlossen)(?:er|st)?(?:e[mnrs]?)?)$", RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyDescribes();
+
+    /// <summary>"Rotwein aus der Flasche": the pack belongs to the medium, not to the food in front.</summary>
+    [GeneratedRegex(@"\s+(?:aus|von|vom)\s+(?:(?:der|dem|einer|einem)\s+)?(?:\S+e[nr]\s+)?\S*"
+        + @"(?:glas|gläsern|dosen?|büchsen?|beuteln?|packung|tube|flaschen?|tetra[\s-]?pa[c]?k|kanister|karton|kühlregal)$", RegexOptions.CultureInvariant)]
+    private static partial Regex OutOfPack();
+
+    /// <summary>"Würfel von 2 cm", "Stücke à 50 g".</summary>
+    [GeneratedRegex(@"\s+(?:(?:von|à|zu)\s+)?(?:(?:je|ca\.?|etwa)\s+)?\d[\d.,/x–-]*\s*(?:cm|mm|g|kg)$", RegexOptions.CultureInvariant)]
+    private static partial Regex SizeBehindCut();
+
+    /// <summary>What joins a second part to a name ("Lachs in Öl", "Wasser mit Salz"): the part in front is the name.</summary>
+    [GeneratedRegex(@"\s+(?:im|in|mit|ohne|und|aus|von|vom)\s.*$", RegexOptions.CultureInvariant)]
+    private static partial Regex SecondPart();
+
     /// <summary>A state and no food: "Mais in der Dose oder tiefgekühlt" is corn both times.</summary>
-    [GeneratedRegex(@"^(?:tk|(?<stem>tiefgekühlt|tiefgefroren|gefroren|frisch|getrocknet|roh)(?:e[nmrs]?)?)$",
+    [GeneratedRegex(@"^(?:tk|(?<stem>tiefgekühlt|tiefgefroren|gefroren|frisch|getrocknet|roh|gekocht|vorgekocht|gegart|vorgegart"
+        + @"|passiert|püriert|gemahlen|gerieben|geraspelt|gehobelt|gehackt|gewürfelt|geschnitten|geschält|ungeschält|gesalzen|ungesalzen)(?:e[nmrs]?)?)$",
         RegexOptions.CultureInvariant)]
     private static partial Regex OnlyState();
 
@@ -78,7 +105,7 @@ public static partial class FoodInMedium
         var rest = line.Groups["medium"].Value;
         var media = Parts(rest) is { Count: > 0 } several ? several : [rest];
         return [line.Groups["food"].Value,
-            .. media.Select(m => TrailingPreparation().Replace(m, string.Empty)).Where(IsFood)];
+            .. media.Select(WithoutPack).Where(m => m.Length > 0 && !OwnLiquid().IsMatch(m))];
     }
 
     /// <summary>
@@ -104,7 +131,7 @@ public static partial class FoodInMedium
 
             var medium = LeadingIn().Replace(alternative, string.Empty);
             var saysIn = medium.Length < alternative.Length && !DescribesNextFood().IsMatch(medium);
-            if (food.Length > 0 && (saysIn || PackOrCut.Contains(medium) || (liesInLiquid && IsPlainLiquid(medium))))
+            if (food.Length > 0 && (saysIn || WithoutPack(medium).Length == 0 || (liesInLiquid && IsPlainLiquid(medium))))
             {
                 result.Add($"{food} in {medium}");
                 liesInLiquid = IsPlainLiquid(medium);
@@ -124,21 +151,51 @@ public static partial class FoodInMedium
     [GeneratedRegex(@"^(?:im|in(?:\s+(?:der|dem|den|einer|einem))?)\s+", RegexOptions.CultureInvariant)]
     private static partial Regex LeadingIn();
 
-    private static bool IsPlainLiquid(string medium)
+    /// <summary>
+    /// "Mais, tiefgekühlt": how a state that took over its food (<see cref="Alternatives"/>) is
+    /// shown, because the ending in front ("tiefgekühlte Mais") would need the food's gender.
+    /// </summary>
+    public static string StateBehind(string alternative)
     {
-        var name = TrailingPreparation().Replace(medium, string.Empty);
-        var word = LastWord(name);
-        return OwnLiquid().IsMatch(name)
-            || word.EndsWith("wasser", StringComparison.Ordinal) || word.EndsWith("öl", StringComparison.Ordinal);
+        ArgumentNullException.ThrowIfNull(alternative);
+        return alternative.Split(' ', 2) is [var first, var food] && OnlyState().Match(first).Groups["stem"] is { Success: true } stem
+            ? $"{food}, {stem.Value}"
+            : alternative;
     }
 
-    private static bool IsFood(string medium) =>
-        LastWord(medium) is { Length: > 0 } word
-            && !PackOrCut.Contains(CutSize().Replace(word, string.Empty))
-            && !Grade().IsMatch(medium)
-            && !OwnLiquid().IsMatch(medium);
+    /// <summary>
+    /// True for a medium that is no food to choose instead. Only the name itself counts: "Lachs in
+    /// Öl" is salmon, "Wasser aus der Dose" is water.
+    /// </summary>
+    private static bool IsPlainLiquid(string medium)
+    {
+        var name = TrailingPreparation().Replace(SecondPart().Replace(medium, string.Empty), string.Empty);
+        return OwnLiquid().IsMatch(name)
+            || name.EndsWith("wasser", StringComparison.Ordinal) || name.EndsWith("öl", StringComparison.Ordinal);
+    }
 
-    /// <summary>The last word with its hyphens: the "Rum" in "Rum-Sirup" is what counts.</summary>
-    private static string LastWord(string name) =>
-        name.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault(w => w.Any(char.IsLetter)) ?? string.Empty;
+    /// <summary>
+    /// The medium without its preparation, pack, cut and grade; empty when nothing else is named.
+    /// What stands in front of a pack or cut and does not just describe it is a food and stays.
+    /// </summary>
+    private static string WithoutPack(string medium)
+    {
+        var name = medium.Trim();
+        for (var before = string.Empty; before != name;)
+        {
+            before = name;
+            name = TrailingPreparation().Replace(name, string.Empty);
+            name = OutOfPack().Replace(name, string.Empty);
+            var cut = SizeBehindCut().Replace(name, string.Empty);
+            var words = cut.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length > 0 && PackOrCut.Contains(CutSize().Replace(words[^1], string.Empty)))
+            {
+                // "Rotwein bester Qualität": the wine stays, what describes the grade goes.
+                name = string.Join(' ', words[..^1].Reverse()
+                    .SkipWhile(w => OnlyDescribes().IsMatch(CutSize().Replace(w, string.Empty))).Reverse());
+            }
+        }
+
+        return name.Any(char.IsLetter) && !Grade().IsMatch(name) ? name : string.Empty;
+    }
 }

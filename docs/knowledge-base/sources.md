@@ -180,12 +180,13 @@ whole stay one food.
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
-Bio-Qualität"), brine and the food's own juice are no food and drop out; an unknown medium
-("in Marinade") leaves a gap. The food's curated swaps are offered only when the medium
+Bio-Qualität"), brine and the food's own juice are no food and drop out, but a food named with a pack or cut
+stays ("in Rotwein aus der Flasche", "in Tomaten Würfeln"); an unknown medium ("in Marinade")
+leaves a gap. The food's curated swaps are offered only when the medium
 carries no load of its own. "Thunfisch in Öl oder Wasser" is tuna in both cases, and
 "Mais in der Dose oder tiefgekühlt" corn, but "Butter in Stückchen oder Öl" stays a choice of two
-foods. Fish the list
-rates by how it is kept ("Hering in Essig", canned fish) keeps that entry.
+foods, and so does "Thunfisch in Öl oder Lachs in Öl". Fish the list rates by how it is kept
+("Hering in Essig", "Lachs aus der Dose") keeps that entry.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new

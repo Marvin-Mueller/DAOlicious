@@ -177,7 +177,7 @@ public sealed partial class KnowledgeBase(
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
         AlternativesOf(canonicalName ?? string.Empty) is { } alternatives
-            ? string.Join(Or, alternatives.Select(SingleDisplayName))
+            ? string.Join(Or, alternatives.Select(a => AlternativeName(canonicalName!, a)))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
     private string SingleDisplayName(string canonicalName)
