@@ -74,6 +74,7 @@ public static class AppRoutes
         .. Tabs.Select(tab => new AppRoute(tab.Path, AppRouteKind.Tab)),
 
         new("/recipe/{Id}", AppRouteKind.Page),
+        new("/recipe/{Id}/cook", AppRouteKind.Page),
         new("/sign-in", AppRouteKind.Page),
 
         // Only the app has these addresses: number of the reason, blocking ones first.
@@ -84,7 +85,6 @@ public static class AppRoutes
         new("/recipe/{Id}/swap/{Number}", AppRouteKind.Sheet),
 
         // Not in the shared components yet.
-        new("/recipe/{Id}/cook", AppRouteKind.Browser),
         new("/recipe/{Id}/edit", AppRouteKind.Browser),
         new("/week/menu", AppRouteKind.Browser),
         new("/import", AppRouteKind.Browser),

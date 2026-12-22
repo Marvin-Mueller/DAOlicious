@@ -19,6 +19,8 @@
   //   [GFB]  Labels of gluten-free croissants and Swiss gluten-free Zopf recipes (gf-bakery-swaps)
   //   [INS]  EU novel food authorisations of edible insects (Implementing Regulations (EU)
   //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
+  //   [KAR]  Carmine E 120: Verbraucherzentrale Hamburg and Utopia (origin, foods, not vegetarian);
+  //          ingredient lists of strawberry cake glaze and food colours (see sources.md)
   //   [PV]   ProVeg / Vegetarierbund: rennet, gelatine, hidden animal ingredients
   //   [FM]   Fructose malabsorption / sorbitol intolerance: Monash University FODMAP
   //          groups "excess fructose" and "sorbitol"; German nutrition society (DGE) and
@@ -123,13 +125,13 @@
     { "key": "ungeschwefelt", "match": "part",  "removes": ["Sulphites"], "note": "Dried fruit not treated with sulphur dioxide [LGL]" },
     { "key": "nussfrei",     "match": "part",   "removes": ["TreeNuts"], "removesAlong": ["Nickel"] },
     { "key": "vegan",        "match": "prefix", "removesLactose": true,
-      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Milk", "Egg", "Honey", "AnimalRennet"] },
+      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Insects", "Milk", "Egg", "Honey", "AnimalRennet"] },
     { "key": "pflanzlich",   "match": "prefix", "removesLactose": true,
-      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Milk", "Egg", "Honey", "AnimalRennet"] },
+      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Insects", "Milk", "Egg", "Honey", "AnimalRennet"] },
     { "key": "vegetarisch",  "match": "prefix",
-      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "AnimalRennet"] },
+      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Insects", "AnimalRennet"] },
     { "key": "veggie",       "match": "prefix",
-      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "AnimalRennet"] }
+      "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Insects", "AnimalRennet"] }
   ],
 
   "entries": [
@@ -220,6 +222,7 @@
     { "key": "tapiokamehl",         "match": "part" },
     { "key": "maniokmehl",          "match": "part" },
     { "key": "kokosmehl",           "match": "part" },
+    { "key": "kokosnussmehl",       "match": "part", "note": "Ground dried coconut, no cereal" },
     { "key": "kastanienmehl",       "match": "part" },
     { "key": "maronenmehl",         "match": "part" },
     { "key": "johannisbrotkernmehl","match": "part" },
@@ -526,6 +529,9 @@
     // nutmeg, ginger), no flour: REWE spice lexicon and product labels (sources.md, SPX). Without this entry
     // "lebkuchen" gave it gluten.
     { "key": "lebkuchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix; anise and coriander are in most mixes" },
+    { "key": "fuenfgewuerz", "match": "part", "contains": ["Salicylates", "MugwortPollenFoods"], "note": "Star anise, Sichuan pepper, cassia, fennel, clove [PLN]" },
+    { "key": "fuenf gewuerz", "match": "prefix", "contains": ["Salicylates", "MugwortPollenFoods"] },
+    { "key": "five spice", "match": "word", "contains": ["Salicylates", "MugwortPollenFoods"] },
     // Spekulatius may be spiced or not (Leitsaetze III.1), so salicylates "depend on the product".
     { "key": "spekulatius", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "TreeNuts", "Soy", "Salicylates"] },
     { "key": "amarettini",  "match": "part",   "contains": ["Egg"], "may": ["TreeNuts", "Gluten", "Wheat"] },
@@ -533,7 +539,18 @@
     { "key": "amaretti",    "match": "part",   "contains": ["Egg", "TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Soy"], "note": "Almond biscuit with egg white" },
     { "key": "frangipane",  "match": "part",   "contains": ["Egg", "Milk", "TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Fructans"], "lactose": "Low", "note": "Almond cream with butter and egg, often a little flour [UNK]" },
     { "key": "tortenguss",  "match": "part",   "note": "Starch set with carrageenan [TGL]: no trait, a histamine swap only",
-      "alternatives": [ { "toDisplay": "Guss aus Speisestärke", "toCanonical": "speisestärke", "context": "Any", "quality": "Noticeable", "fixes": ["Histamine"], "note": "2 EL Speisestärke in 3 bis 4 EL kaltem Wasser glatt rühren, in 150 ml heissen Saft mit 1 bis 2 EL Zucker geben und 1 Minute kochen, warm verteilen. Wird etwas trüber und weicher. Die Histaminliste führt Stärke als gut verträglich, das Geliermittel Carrageen im Tortenguss als zu meiden." } ] },
+      "alternatives": [
+        { "toDisplay": "Klarer Tortenguss", "toCanonical": "tortenguss", "context": "Any", "quality": "Equivalent", "fixes": ["Insects"], "note": "Ohne roten Farbstoff; mit rotem Fruchtsaft statt Wasser angerührt wird er trotzdem rot." },
+        { "toDisplay": "Guss aus Speisestärke", "toCanonical": "speisestärke", "context": "Any", "quality": "Noticeable", "fixes": ["Histamine", "Insects"], "note": "2 EL Speisestärke in 3 bis 4 EL kaltem Wasser glatt rühren, in 150 ml heissen Saft mit 1 bis 2 EL Zucker geben und 1 Minute kochen, warm verteilen. Wird etwas trüber und weicher. Die Histaminliste führt Stärke als gut verträglich, das Geliermittel Carrageen im Tortenguss als zu meiden." } ] },
+    { "key": "roter tortenguss", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "rotem tortenguss", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "roten tortenguss", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "rotes tortenguss", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "tortenguss rot", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "tortengusspulver rot", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "tortenguss erdbeer", "match": "prefix", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "erdbeer tortenguss", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
+    { "key": "erdbeertortenguss", "match": "part", "may": ["Insects"], "note": "Red cake glaze, some with carmine [KAR]", "alternativesOf": "tortenguss" },
     { "key": "saucenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"], "lactose": "Low", "note": "Starch with milk sugar in the common brands [SBI]",
       "alternatives": [ { "toDisplay": "Speisestärke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Milk", "Lactose"], "note": "Mit etwas kaltem Wasser glatt rühren, in die kochende Sauce geben und kurz aufkochen; bindet stärker, also mit weniger anfangen." } ] },
     { "key": "sossenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"], "lactose": "Low", "alternativesOf": "saucenbinder" },
@@ -576,20 +593,75 @@
     // Cricket and locust add molluscs; mealworm and buffalo worm do not, so a bare "Insekten"
     // keeps molluscs as "depends on the product". Mite allergy has no trait of its own.
     // "Grillen" alone stays unmatched: in a recipe it is grilling, not crickets.
-    { "key": "mehlwurm",    "match": "part",   "contains": ["Crustaceans"], "note": "Mealworm (Tenebrio molitor)" },
-    { "key": "mehlwuerm",   "match": "part",   "contains": ["Crustaceans"], "note": "Mealworm (Tenebrio molitor)" },
-    { "key": "mealworm",    "match": "part",   "contains": ["Crustaceans"], "note": "Mealworm (Tenebrio molitor)" },
-    { "key": "buffalowurm", "match": "part",   "contains": ["Crustaceans"], "note": "Buffalo worm (Alphitobius diaperinus)" },
-    { "key": "buffalowuerm","match": "part",   "contains": ["Crustaceans"], "note": "Buffalo worm (Alphitobius diaperinus)" },
-    { "key": "grillenmehl", "match": "part",   "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
-    { "key": "grillenpulver","match": "part",  "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
-    { "key": "hausgrille",  "match": "part",   "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
-    { "key": "heimchen",    "match": "word",   "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
-    { "key": "cricket",     "match": "prefix", "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
-    { "key": "heuschrecke", "match": "part",   "contains": ["Crustaceans", "Molluscs"], "note": "Migratory locust (Locusta migratoria)" },
-    { "key": "insekt",      "match": "prefix", "contains": ["Crustaceans"], "may": ["Molluscs"], "note": "Edible insects" },
+    { "key": "mehlwurm",    "match": "part",   "contains": ["Crustaceans", "Insects"], "note": "Mealworm (Tenebrio molitor)" },
+    { "key": "mehlwuerm",   "match": "part",   "contains": ["Crustaceans", "Insects"], "note": "Mealworm (Tenebrio molitor)" },
+    { "key": "mealworm",    "match": "part",   "contains": ["Crustaceans", "Insects"], "note": "Mealworm (Tenebrio molitor)" },
+    { "key": "buffalowurm", "match": "part",   "contains": ["Crustaceans", "Insects"], "note": "Buffalo worm (Alphitobius diaperinus)" },
+    { "key": "buffalowuerm","match": "part",   "contains": ["Crustaceans", "Insects"], "note": "Buffalo worm (Alphitobius diaperinus)" },
+    { "key": "grillenmehl", "match": "part",   "contains": ["Crustaceans", "Molluscs", "Insects"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "grillenpulver","match": "part",  "contains": ["Crustaceans", "Molluscs", "Insects"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "hausgrille",  "match": "part",   "contains": ["Crustaceans", "Molluscs", "Insects"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "heimchen",    "match": "word",   "contains": ["Crustaceans", "Molluscs", "Insects"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "cricket",     "match": "prefix", "contains": ["Crustaceans", "Molluscs", "Insects"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "heuschrecke", "match": "part",   "contains": ["Crustaceans", "Molluscs", "Insects"], "note": "Migratory locust (Locusta migratoria)" },
+    { "key": "insekt",      "match": "prefix", "contains": ["Crustaceans", "Insects"], "may": ["Molluscs"], "note": "Edible insects" },
     // Insect flour is ground insects, not wheat flour; insect pasta stays a wheat pasta.
-    { "key": "insektenmehl","match": "part",   "contains": ["Crustaceans"], "may": ["Molluscs"], "note": "Ground edible insects" },
+    { "key": "insektenmehl","match": "part",   "contains": ["Crustaceans", "Insects"], "may": ["Molluscs"], "note": "Ground edible insects" },
+
+    // Carmine [KAR]: the red colour E 120, made from scale insects, so no meat-free diet includes
+    // it. Not a crustacean: the EU asks for no such warning. The synthetic colours that only borrow
+    // the name (indigo carmine E 132, cochineal red A E 124) are no animal product.
+    { "key": "karmin",      "match": "part",   "contains": ["Insects"], "note": "Carmine, E 120 [KAR]",
+      "alternatives": [ { "toDisplay": "Rote-Bete-Saft", "toCanonical": "rote bete", "context": "Any", "quality": "Noticeable", "fixes": ["Insects", "Histamine"], "note": "Tropfenweise zugeben, bis der Ton passt; färbt weniger kräftig." } ] },
+    { "key": "carmin",      "match": "part",   "contains": ["Insects"], "note": "Carmine, E 120 [KAR]", "alternativesOf": "karmin" },
+    { "key": "cochenille",  "match": "part",   "contains": ["Insects"], "note": "Carmine, E 120 [KAR]", "alternativesOf": "karmin" },
+    { "key": "cochineal",   "match": "part",   "contains": ["Insects"], "note": "Carmine, E 120 [KAR]", "alternativesOf": "karmin" },
+    // Red, pink and rose food colour: the common sets use carmine, others beetroot or safflower.
+    { "key": "rote lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "roter lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "roten lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "rotem lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pink lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinke lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinker lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinken lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinkem lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "rosa lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbe rot", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarben rot", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbstoff rot", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbe fluessig rot", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbe pink", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarben pink", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbstoff pink", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbe fluessig pink", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbe rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarben rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbstoff rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "lebensmittelfarbe fluessig rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "rote speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "roter speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "roten speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "rotem speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pink speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinke speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinker speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinken speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "pinkem speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "rosa speisefarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "speisefarbe rot", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "speisefarben rot", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "speisefarbe pink", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "speisefarben pink", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "speisefarbe rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "speisefarben rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "rote gel lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "rote fluessige lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+    { "key": "indigokarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
+    { "key": "indigocarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
+    { "key": "cochenillerot","match": "part",  "note": "Synthetic red, E 124 [ENR]" },
+    { "key": "cochenille rot","match": "part", "note": "Synthetic red, E 124 [ENR]" },
+    { "key": "cochineal red","match": "part",  "note": "Synthetic red, E 124 [ENR]" },
 
     // ======================= Molluscs [EU] =======================
     { "key": "muschel",     "match": "part",   "contains": ["Molluscs"] },
@@ -1356,6 +1428,9 @@
     { "key": "hommus", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "houmous", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "zaatar",      "match": "part",   "may": ["Sesame"] },
+    { "key": "zatar",       "match": "part",   "may": ["Sesame"], "note": "Other spellings of zaatar; sesame is in nearly every mix [PLN]" },
+    { "key": "zahtar",      "match": "part",   "may": ["Sesame"] },
+    { "key": "za atar",     "match": "word",   "may": ["Sesame"], "note": "Za'atar" },
     { "key": "halva",       "match": "part",   "contains": ["Sesame"] },
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
@@ -2001,6 +2076,7 @@
       "alternatives": [ { "toDisplay": "Schnittlauch und etwas Knoblauchöl", "context": "Any", "quality": "Noticeable", "fixes": ["Fructans"], "note": "Gibt das Knoblaucharoma ohne Fruktane." } ] },
     { "key": "artischocke", "match": "part",   "contains": ["Fructans"] },
     { "key": "topinambur",  "match": "part",   "contains": ["Fructans"] },
+    { "key": "schwarzwurzel", "match": "part", "contains": ["Fructans"], "note": "Black salsify stores inulin [PLN]" },
     { "key": "inulin",      "match": "part",   "contains": ["Fructans"] },
     { "key": "zichorie",    "match": "part",   "contains": ["Fructans"], "note": "Chicory root (inulin); not the leaves (Chicorée)" },
     { "key": "dinkelsauerteig", "match": "part", "contains": ["Gluten", "Wheat"], "may": ["Fructans"], "note": "Traditional spelt sourdough is low in fructans [FOD]" },
@@ -2020,6 +2096,7 @@
     { "key": "shiitake",    "match": "part",   "contains": ["Mannitol"] },
     { "key": "blumenkohl",  "match": "part",   "contains": ["Mannitol"] },
     { "key": "karfiol", "match": "part", "contains": ["Mannitol"], "note": "Austrian word for cauliflower" },
+    { "key": "romanesco", "match": "part", "contains": ["Mannitol"], "note": "A cauliflower variety, counted like it to be safe [PLN]" },
     { "key": "staudensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
     { "key": "stangensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
     { "key": "bleichsellerie",  "match": "part", "contains": ["Celery", "Mannitol"] },

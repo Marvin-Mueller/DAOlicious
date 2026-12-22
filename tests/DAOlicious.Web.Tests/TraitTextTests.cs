@@ -59,7 +59,7 @@ public sealed class TraitTextTests
     public void Catalogue_OffersEveryTraitOnce_ExceptDietOnly()
     {
         // ADR 0029: one catalogue; a new trait without an entry would be unreachable on the person page.
-        FoodTraits[] dietOnly = [FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];
+        FoodTraits[] dietOnly = [FoodTraits.Meat, FoodTraits.Insects, FoodTraits.Honey, FoodTraits.AnimalRennet];
         var single = Enum.GetValues<FoodTraits>().Where(f => long.IsPow2((long)f)).Except(dietOnly).Order();
 
         Assert.Equal(TraitText.Choices.Length, TraitText.Choices.Distinct().Count());

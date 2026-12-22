@@ -128,7 +128,7 @@ public static class TraitText
 
     /// <summary>Every trait in display order (incl. those only reachable via a diet).</summary>
     private static readonly FoodTraits[] DisplayOrder =
-        [.. Choices, FoodTraits.Meat, FoodTraits.Honey, FoodTraits.AnimalRennet];
+        [.. Choices, FoodTraits.Meat, FoodTraits.Insects, FoodTraits.Honey, FoodTraits.AnimalRennet];
 
     /// <summary>Selectable traits a person can tick individually.</summary>
     public static FoodTraits Selectable => Choices.Aggregate(FoodTraits.None, (all, t) => all | t);
@@ -183,6 +183,7 @@ public static class TraitText
             FoodTraits.MammalMeat => t["Trait.MammalMeat"],
             FoodTraits.Honey => t["Trait.Honey"],
             FoodTraits.AnimalRennet => t["Trait.AnimalRennet"],
+            FoodTraits.Insects => t["Trait.Insects"],
             FoodTraits.Alcohol => t["Trait.Alcohol"],
             FoodTraits.Fructose => t["Trait.Fructose"],
             FoodTraits.Sorbitol => t["Trait.Sorbitol"],

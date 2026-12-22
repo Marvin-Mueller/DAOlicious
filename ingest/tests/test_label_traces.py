@@ -127,6 +127,89 @@ def test_other_text_stays_in_the_list(text):
     assert split_traces(text) == (text, set())
 
 
+@pytest.mark.parametrize(
+    ("text", "lines", "named"),
+    [
+        (
+            "Reis, Salz. Hergestellt in einem Betrieb, der auch Nüsse und Sesam verarbeitet.",
+            ["Reis", "Salz"],
+            {"TreeNuts", "Sesame"},
+        ),
+        (
+            "Reis. Wird in einem Betrieb hergestellt, in dem auch Milch, Ei und Weizen "
+            "verarbeitet werden. Kühl lagern.",
+            ["Reis", "Kühl lagern"],
+            {"Milk", "Egg", "Wheat"},
+        ),
+        (
+            "Reis. In unserem Betrieb werden auch Erdnüsse und Soja verarbeitet.",
+            ["Reis"],
+            {"Peanut", "Soy"},
+        ),
+        (
+            "Reis. Dieses Produkt wurde auf einer Anlage abgefüllt, auf der auch Senf "
+            "abgefüllt wird.",
+            ["Reis"],
+            {"Mustard"},
+        ),
+        (
+            "Reis. In einem Werk, das Sellerie verarbeitet, hergestellt, Salz",
+            ["Reis", "Salz"],
+            {"Celery"},
+        ),
+        # What follows the note is contained again.
+        (
+            "Reis (verpackt in einem Betrieb, der auch Nüsse verarbeitet), Weizenmehl, Milch",
+            ["Reis", "Weizenmehl", "Milch"],
+            {"TreeNuts"},
+        ),
+        (
+            "Reis. Hergestellt in einem Betrieb, der auch Nüsse verarbeitet, hergestellt aus Milch",
+            ["Reis", "hergestellt aus Milch"],
+            {"TreeNuts"},
+        ),
+        (
+            "Reis. Hergestellt in einem Betrieb, der auch Nüsse verarbeitet. "
+            "Kann Spuren von Soja enthalten.",
+            ["Reis"],
+            {"TreeNuts", "Soy"},
+        ),
+        (
+            "Reis. Kann Spuren von Soja enthalten, da in einem Betrieb hergestellt, "
+            "der auch Nüsse verarbeitet.",
+            ["Reis"],
+            {"TreeNuts", "Soy"},
+        ),
+        (
+            "Reis. Hergestellt in einem Betrieb, der auch Milch und Kichererbsen verarbeitet",
+            ["Reis", "Kichererbsen"],
+            {"Milk"},
+        ),
+    ],
+)
+def test_a_factory_note_names_traces(text, lines, named):
+    rest, traits = split_traces(text)
+    assert [line.raw for line in split_label(rest)] == lines
+    assert traits == named
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # No verb: where the note ends is unclear.
+        "Reis, hergestellt in einem Betrieb, der auch Nüsse, Weizenmehl, Zucker",
+        "Reis, hergestellt in einem Betrieb, der auch Nüsse, Mehl, Milch, hergestellt in Bern",
+        "Reis. Hergestellt in einem Betrieb, der keine Nüsse verarbeitet",
+        "Reis. Hergestellt in einem Betrieb, der nur glutenfreie Produkte verarbeitet",
+        "Reis. Hergestellt in einem Betrieb, in dem milchfreie Produkte verarbeitet werden",
+        "Reis. Hergestellt in einem Betrieb in Bern, Milch, Weizenmehl",
+        "Milch, in der Schweiz verarbeitet, Weizenmehl",
+    ],
+)
+def test_other_words_about_the_factory_stay_in_the_list(text):
+    assert split_traces(text) == (text, set())
+
+
 def test_buckwheat_is_not_wheat_and_gluten_is_not_wheat():
     _, buckwheat = split_traces("Kann Spuren von Buchweizen enthalten")
     _, gluten = split_traces("Kann Spuren von glutenhaltigem Getreide enthalten")
