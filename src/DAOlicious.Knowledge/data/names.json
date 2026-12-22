@@ -4201,6 +4201,22 @@
     "en": "Without buckwheat and wheat; finer and without the nutty taste, cook for less time. Nickel levels vary widely; this list is less certain than the histamine list.",
     "es": "Sin trigo sarraceno ni trigo; más finos y sin el sabor a nuez, cocer menos tiempo. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
   },
+  "Glutenfreie Cookies": {
+    "en": "Gluten-free cookies",
+    "es": "Cookies sin gluten"
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Kann glutenfreie Weizenstärke enthalten: bei Weizenallergie nicht geeignet.": {
+    "en": "Only products labelled gluten-free; depending on the kind they contain milk, egg, soy or nuts. May contain gluten-free wheat starch: not suitable for a wheat allergy.",
+    "es": "Solo productos etiquetados sin gluten; según el tipo contienen leche, huevo, soja o frutos secos. Pueden contener almidón de trigo sin gluten: no aptos en caso de alergia al trigo."
+  },
+  "Glutenfreie Cookies ohne Weizenstärke": {
+    "en": "Gluten-free cookies without wheat starch",
+    "es": "Cookies sin gluten y sin almidón de trigo"
+  },
+  "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Products labelled gluten-free; depending on the kind they contain milk, egg, soy or nuts. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Productos etiquetados sin gluten; según el tipo contienen leche, huevo, soja o frutos secos. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
   "Glutenfreies Paniermehl ohne Weizenstärke": {
     "en": "Gluten-free breadcrumbs without wheat starch",
     "es": "Pan rallado sin gluten y sin almidón de trigo"
@@ -4858,6 +4874,14 @@
   "Backverhalten anders; Mischungen mit Bindemittel nehmen.": {
     "en": "Bakes differently; take a mix that contains a binder.",
     "es": "Se comporta distinto al hornear; elige una mezcla con aglutinante."
+  },
+  "Bindet in Saucen, kocht nicht aus; ohne Mandelgeschmack.": {
+    "en": "Binds sauces and does not split when boiled; no almond taste.",
+    "es": "Liga las salsas y no se corta al hervir; sin sabor a almendra."
+  },
+  "Verhält sich wie Sahne; ohne Mandelgeschmack.": {
+    "en": "Behaves like cream; no almond taste.",
+    "es": "Se comporta como la nata; sin sabor a almendra."
   },
   "Bindet in Saucen, kocht nicht aus.": {
     "en": "Binds sauces and does not split when boiled.",

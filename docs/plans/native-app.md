@@ -103,10 +103,11 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
-| 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
+| 18c-4b `app-recipe-adapted` | The household's recipes in the app (list, recipe page, sheets) from `DeviceData`, rated for "Today for"; adapted view with its switch, our version and the original, amounts for the party, the note | UI half: yes | done (#819), see "Household's recipes as built" |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
 | 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
+| 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite, note and portions as native sheets, sent through the outbox; photos over the device token and cached | UI half: yes | open, after 18c-4b |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -183,25 +184,6 @@ the spare is about 260 MB together.
 The processes of popped pages end: after five rounds forward and back there were still two (the
 list and the spare), and a push with the spare took about 100 ms (run 50932642675).
 
-**Sign-in as built (18c-5).** `AppSession` in `DAOlicious.App.Core` runs the exchange (options,
-dialog, token) and holds who is signed in; `Accounts/` in the app has the two system dialogs and
-the safe. Decisions later stages build on:
-
-- The app starts without a wall: while nobody is signed in the list shows the samples and a
-  line with the way to sign in. Signed in, it shows the household from the cache (18c-3h).
-- A start without a connection stays signed in; only a server that refuses the token ends the
-  session. Signing out needs the server, otherwise the token would stay valid there.
-- An app sends no `Origin` header, so Identity's own origin check refused every app. The server
-  now accepts, for the app's routes only, its own address (Apple) and the hash of a configured
-  signing certificate (Android); see `NativeAppIdentity`.
-- The Keychain outlives a deleted app, so the first start after an installation empties it
-  (`DeviceSafe`); nobody ends up signed in as the person who had the app before.
-- Android keeps no backup of the app's data (`allowBackup="false"`): the token stays on the
-  device, everything else comes from the server.
-- For 18g: set the Android fingerprint and the Apple team id ([hosting](../hosting.md#native-app)),
-  sign iOS with the associated-domains entitlement, give Mac Catalyst the same entitlements (an
-  unsigned Mac build with them does not start), then try the dialog on real devices.
-
 **Sheets as built (18c-3e).** A `Sheet` row in `AppRoutes` makes a link open in a `FrameSheet`
 (`Frame/FrameSheet.Apple.cs`, `FrameSheet.Android.cs`) over the current page. Only the app has these
 addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in a popover.
@@ -218,6 +200,58 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
   or emulator.
 - A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
   over it.
+
+**Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
+bars, put together from the same parts as the web's `RecipeDetail`:
+
+- Shared parts: `VerdictSummary`, `RecipeLine` (one ingredient line), `RecipeSteps`, and below them
+  `AmountLine`, `CheckLine`, `AdaptedText`. The web page keeps what needs the household's stores
+  (homemade lines, photos, changing portions) and puts it into their slots.
+- `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
+  sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
+- `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
+- Ticks last as long as the page is open.
+- The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
+  code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
+
+**Household's recipes as built (18c-4b).** `AppRecipes` (`DAOlicious.App.Core`) is what every recipe
+screen reads: the household's recipes when signed in, else the samples, rated on the device for
+"Today for". It only reads; `HouseholdSync` loads, sends and deletes. `State` says whether the recipes
+are on their way, failed to come, or are none; a page without them shows `SyncGap`.
+
+- A start without a kept sign-in deletes what is stored. When the device's safe cannot be read,
+  nobody is signed in but nothing is deleted (`AppSession.KeptUnread`): unsent changes would go with
+  it. When the server has refused the token, the session ends even if the safe cannot be read.
+- `/stored-recipes` also carries the original next to our version, and favourite, corrected portions
+  and note (`AppRecipeExtras`), and which lines an own recipe stands for (`Homemade`). The amounts
+  need the portions; the favourite waits for 18c-4f.
+- `AdaptedView` and `LeftOutLines` (`DAOlicious.UI`) decide what the adapted view changes, for both
+  pages; `SwappedLine`, `SplitLine` and `RecipeAdaptSwitch` draw it. The sheets and the cooking mode
+  carry the chosen text in `?version=`, because our version and the original have different reasons.
+- Every reason stays reachable: from its line, for a homemade one from the line its own recipe stands
+  for, else from "Watch out for" above the list. Ticks live in the page (`LineTicks`), one set each for the ingredients and the steps of a text.
+- On Android `data_extraction_rules.xml` also keeps the household's file out of the copy to a new phone.
+- Not in the app yet: versions written by a language model (the app shows the marked substitutes)
+  and hard-to-find hints.
+
+**Sign-in as built (18c-5).** `AppSession` in `DAOlicious.App.Core` runs the exchange (options,
+dialog, token) and holds who is signed in; `Accounts/` in the app has the two system dialogs and
+the safe. Decisions later stages build on:
+
+- The app starts without a wall: while nobody is signed in the list shows the samples and a
+  line with the way to sign in; signed in, the household's own recipes take their place.
+- A start without a connection stays signed in; only a server that refuses the token ends the
+  session. Signing out needs the server, otherwise the token would stay valid there.
+- An app sends no `Origin` header, so Identity's own origin check refused every app. The server
+  now accepts, for the app's routes only, its own address (Apple) and the hash of a configured
+  signing certificate (Android); see `NativeAppIdentity`.
+- The Keychain outlives a deleted app, so the first start after an installation empties it
+  (`DeviceSafe`); nobody ends up signed in as the person who had the app before.
+- Android keeps no backup of the app's data (`allowBackup="false"`): the token stays on the
+  device, everything else comes from the server.
+- For 18g: set the Android fingerprint and the Apple team id ([hosting](../hosting.md#native-app)),
+  sign iOS with the associated-domains entitlement, give Mac Catalyst the same entitlements (an
+  unsigned Mac build with them does not start), then try the dialog on real devices.
 
 **Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
 app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a
@@ -290,7 +324,7 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   when a sign-in happens meanwhile, and sends only what waited before it started; later changes
   go with the next run.
 
-For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
+Recipe photos are not cached yet (18c-4f), and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
 picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
 (before compression) per recipe; the real DB on the server's shared CPU is not measured yet. So the
@@ -327,19 +361,6 @@ the same components the web page uses; products, prices and restock notes come i
   app's `index.html`; `e2e/tests/app-pages.spec.ts` taps it. Later app pages add theirs there.
 - "Put done items away", clearing the list, moving a line and sharing are not in the sync contract yet; the
   app shows no button for them.
-
-**Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
-bars, put together from the same parts as the web's `RecipeDetail`:
-
-- Shared parts: `VerdictSummary`, `RecipeLine` (one ingredient line), `RecipeSteps`, and below them
-  `AmountLine`, `CheckLine`, `AdaptedText`. The web page keeps what needs the household's stores
-  (adapted view, split portions, homemade lines, photos) and puts it into their slots.
-- `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
-  sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
-- `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
-- Ticks last as long as the page is open.
-- The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
-  code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
 
 **Cooking mode as built (18c-4c).** `CookingContent` (`DAOlicious.UI`) is the whole cooking mode; the
 web page fills its slots with what needs the household (pictures, how-tos, "How was it?", voice).

@@ -17,6 +17,8 @@
   //          products with wheat starch are not suitable for a wheat allergy
   //   [BAK]  Swiss bakery recipes and the Cantucci Toscani IGP specification (bakery-words)
   //   [GFB]  Labels of gluten-free croissants and Swiss gluten-free Zopf recipes (gf-bakery-swaps)
+  //   [FBW]  Austrian food code B 18 (bakery wares) and product and recipe ingredient lists of filled
+  //          bakes and chicken nuggets (filled-bakery-names)
   //   [INS]  EU novel food authorisations of edible insects (Implementing Regulations (EU)
   //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
   //   [KAR]  Carmine E 120: Verbraucherzentrale Hamburg and Utopia (origin, foods, not vegetarian);
@@ -105,6 +107,12 @@
   //             cancel its "may be pork", because casing and fat need not come from that species
   //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
+  //   bake      true = a finished bake or dish ("kuchen", "strudel", "nugget"): as the purpose of a line
+  //             ("Butter für den Kuchen") it does not count, only as the ingredient. A gluten-free one may
+  //             still hold gluten-free wheat starch, so "Wheat" then depends on the product [LAEKH]
+  //             (TraitMatcher.Bakes.cs). In a joined name the first part is matched as a food of its own; a
+  //             filling nobody knows leaves the line unchecked (TraitMatcher.Fillings.cs)
+  //   coating   true = says how the food is coated ("paniert", "nugget"), not what it is: an unknown food stays unknown
   //   notBefore words (by their start) that rule the entry out when one comes right after the key:
   //             "Butternuss" is a squash, "Butternuss Kekse" are not
   //   hyphenBefore words (by their start) the entry holds before when a hyphen joins them; any
@@ -314,33 +322,33 @@
     { "key": "weggen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss loaf, often a milk dough" },
     { "key": "gipfeli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss croissant; butter only when the name says so", "alternativesOf": "croissant" },
     { "key": "buttergipfeli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "alternativesOf": "croissant" },
-    { "key": "kipferl",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "note": "Austrian croissant or soft milk roll [UNK]", "alternativesOf": "croissant" },
-    { "key": "vanillekipferl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Walnut", "Milk", "Egg"], "lactose": "Low", "note": "Nut biscuit, mostly ground almonds; butter or margarine [UNK]" },
-    { "key": "vanille kipferl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Walnut", "Milk", "Egg"], "lactose": "Low" },
+    { "key": "kipferl",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "note": "Austrian croissant or soft milk roll [UNK]", "alternativesOf": "croissant" },
+    { "key": "vanillekipferl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Walnut", "Milk", "Egg"], "lactose": "Low", "bake": true, "note": "Nut biscuit, mostly ground almonds; butter or margarine [UNK]" },
+    { "key": "vanille kipferl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Walnut", "Milk", "Egg"], "lactose": "Low", "bake": true },
     // Rolled yeast buns; written apart, "Schnecken" alone would be the mollusc.
-    { "key": "zimtschnecke", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg"], "lactose": "Low", "note": "Cinnamon bun" },
-    { "key": "zimt schnecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "zimtschnecke", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "note": "Cinnamon bun" },
+    { "key": "zimt schnecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
     // "prefix": "Pekannuss-Schnecken" keep the pecan. Buns named after a dough ("Blätterteig") have their wheat from it.
-    { "key": "hefeschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "hefe schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "nussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "nuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "haselnussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "haselnuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "mandelschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "mandel schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "rosinenschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Salicylates"], "may": ["Milk", "Egg", "Sulphites"], "lactose": "Low" },
-    { "key": "rosinen schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Salicylates"], "may": ["Milk", "Egg", "Sulphites"], "lactose": "Low" },
-    { "key": "mohnschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "mohn schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "quarkschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "High" },
-    { "key": "quark schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "High" },
-    { "key": "schokoschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low" },
-    { "key": "schoko schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low" },
-    { "key": "schokoladenschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low" },
-    { "key": "schokoladen schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low" },
-    { "key": "apfelschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Sorbitol"], "may": ["Milk", "Egg"], "lactose": "Low" },
-    { "key": "apfel schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Sorbitol"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "hefeschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "hefe schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "nussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "nuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "haselnussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "haselnuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "mandelschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "mandel schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "rosinenschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Salicylates"], "may": ["Milk", "Egg", "Sulphites"], "lactose": "Low", "bake": true },
+    { "key": "rosinen schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Salicylates"], "may": ["Milk", "Egg", "Sulphites"], "lactose": "Low", "bake": true },
+    { "key": "mohnschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "mohn schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "quarkschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "High", "bake": true },
+    { "key": "quark schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "High", "bake": true },
+    { "key": "schokoschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "schoko schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "schokoladenschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "schokoladen schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "apfelschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Sorbitol"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "apfel schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Sorbitol"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
     { "key": "croissant",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Croissants", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Als glutenfrei gekennzeichnete Aufbackware, mit Milch und Ei, oft mit Margarine statt Butter. Kann glutenfreie Weizenstärke und Zichorienfaser enthalten: bei Weizenallergie oder FODMAP-Diät nicht geeignet." } ] },
     // Gluten-free croissants [GFB]: made with gluten-free wheat starch, chicory fibre, milk and egg.
@@ -395,6 +403,98 @@
     { "key": "cantucci",    "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Honey"], "note": "Almond biscuits (also Cantuccini): wheat flour, egg, whole almonds" },
     { "key": "sable",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "note": "French butter biscuit (Sablé)", "alternativesOf": "butterkeks" },
     { "key": "zimtstern",   "match": "part",   "contains": ["Egg", "TreeNuts", "Nickel", "Salicylates"], "may": ["Almond", "Hazelnut"], "note": "Ground almonds (sometimes hazelnuts), egg white, sugar, cinnamon; no flour" },
+    // Filled bakes and coated foods (filled-bakery-names, sources.md FBW). Without an entry for the
+    // last word part only the filling counted, and "Nussgipfel" was no more than nuts. "bake": a
+    // purpose in the written line ("Butter für den Kuchen") does not count. Butter or margarine, so
+    // milk depends on the product with the low lactose load of butter, like "kuchenteig".
+    { "key": "kuchen",       "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "kuchen",       "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "reibekuchen", "match": "part", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true, "note": "Potato pancake, bound with flour or starch and mostly egg" },
+    { "key": "reibe kuchen", "match": "word", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true },
+    { "key": "torte",        "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "torte",        "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "torten",       "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "torten",       "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "strudel",      "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "strudel",      "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "gipfel",       "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Swiss crescent; the filling comes along through its own word" },
+    { "key": "gipfel",       "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "strudelblaetter", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "bake": true, "note": "Filo sheets" },
+    { "key": "waehe",        "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Swiss flat tart" },
+    { "key": "waehe",        "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "waehen",       "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "waehen",       "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "hoernchen",    "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "notBefore": ["nudel", "pasta", "teigware"], "note": "Crescent, or pasta: a wheat dough either way" },
+    { "key": "hoernchen",    "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "notBefore": ["nudel", "pasta", "teigware"] },
+    { "key": "bamberger hoernchen", "match": "word", "contains": ["Nightshades"], "note": "Potato variety", "alternativesOf": "kartoffel" },
+    { "key": "kartoffelhoernchen", "match": "part", "contains": ["Nightshades"], "note": "Potato variety", "alternativesOf": "kartoffel" },
+    { "key": "kartoffel hoernchen", "match": "word", "contains": ["Nightshades"], "note": "Potato variety", "alternativesOf": "kartoffel" },
+    { "key": "kartoffeln hoernchen", "match": "word", "contains": ["Nightshades"], "note": "Potato variety", "alternativesOf": "kartoffel" },
+    { "key": "hoernchenkartoffel", "match": "part", "contains": ["Nightshades"], "note": "Potato variety", "alternativesOf": "kartoffel" },
+    { "key": "hoernchen kartoffel", "match": "prefix", "contains": ["Nightshades"], "note": "Potato variety", "alternativesOf": "kartoffel" },
+    { "key": "sorte hoernchen", "match": "word", "note": "Potato variety; the potato stands next to it" },
+    { "key": "cookie",       "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true,
+      "alternatives": [ { "toDisplay": "Glutenfreie Cookies", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Kann glutenfreie Weizenstärke enthalten: bei Weizenallergie nicht geeignet." },
+                        { "toDisplay": "Glutenfreie Cookies ohne Weizenstärke", "toCanonical": "glutenfreie cookies", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
+    // Prefix: "Erdnussecken" hold peanut and "Walnussecken" walnut, so each nut has its own keys
+    // (another nut's name keeps at least the nut). "ecke" alone is also a cheese or polenta corner.
+    { "key": "nussecke",     "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "haselnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "haselnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "nuss ecke", "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "nussstange",   "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "note": "\"stange\" alone is also a leek or cinnamon stick, so each pastry stick is named" },
+    { "key": "nuss stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "haselnussstange", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "haselnuss stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "mandelstange", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "mandel stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "walnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "walnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "baumnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "baumnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "pekannussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "pekannuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "erdnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "erdnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "mandelecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "mandel ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "walnussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "walnuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "baumnussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "baumnuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "pekannussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "pekannuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "erdnussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "erdnuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "kaesestange",  "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet"], "lactose": "Low", "bake": true },
+    { "key": "kaese stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet"], "lactose": "Low", "bake": true },
+    { "key": "mandelhoernchen", "match": "part",     "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Fructans", "Milk", "Egg"], "bake": true, "note": "Almond paste, mostly without flour" },
+    { "key": "mandel hoernchen", "match": "part",     "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Fructans", "Milk", "Egg"], "bake": true },
+    { "key": "linzertorte", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "linzer torte", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "mettorte",    "match": "prefix",   "contains": ["Gluten", "Wheat", "Fructans", "Meat", "Pork"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "note": "Mett and Torte share the t's; read as the meat, the safe side" },
+    { "key": "lakritzschnecke", "match": "part", "may": ["Gluten", "Wheat"], "note": "Liquorice wheel, like \"lakritz\"" },
+    { "key": "teig",         "match": "name",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "bake": true, "note": "Only the name: \"Butter für den Teig\" is butter" },
+    { "key": "boden",        "match": "name",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Cake base" },
+    // Rice and fish cakes are no bakes: rice cake stays unchecked, fish cake may hold flour.
+    // Prefix: "Himbeereiskuchen" is an ice cream cake.
+    { "key": "reiskuchen",   "match": "prefix" },
+    { "key": "reis kuchen", "match": "prefix" },
+    { "key": "klebreiskuchen", "match": "prefix" },
+    { "key": "puffreiskuchen", "match": "prefix" },
+    { "key": "vollkornreiskuchen", "match": "prefix", "contains": ["Nickel"] },
+    { "key": "milchreiskuchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "TreeNuts", "Soy"], "lactose": "High", "bake": true, "note": "A cake filled with rice pudding" },
+    { "key": "milchreis kuchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "TreeNuts", "Soy"], "lactose": "High", "bake": true },
+    { "key": "fischkuchen",  "match": "part",     "contains": ["Fish"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    { "key": "fisch kuchen", "match": "part",     "contains": ["Fish"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    { "key": "tintenfischkuchen", "match": "part", "contains": ["Molluscs"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    { "key": "tintenfisch kuchen", "match": "part", "contains": ["Molluscs"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    // Breaded: flour, crumbs and mostly egg around the food, which keeps its own traits.
+    { "key": "paniert",      "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "coating": true, "bake": true, "note": "Breaded, in any form of the word" },
+    { "key": "unpaniert",    "match": "part" },
+    { "key": "nicht paniert", "match": "part" },
+    { "key": "ungepaniert",  "match": "part" },
+    { "key": "nugget",       "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "cut": true, "may": ["Milk", "Egg", "Soy", "Meat"], "lactose": "Low", "bake": true, "coating": true, "note": "Battered or breaded pieces, also of tofu or vegetables" },
     { "key": "cracker",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     // A gluten-free sponge base is rarely sold; the swap is baking it with a gluten-free flour mix.
     { "key": "biskuit",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"],
@@ -504,6 +604,8 @@
     { "key": "kloesse",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Fructans"] },
     { "key": "granola",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Honey", "Milk"] },
     { "key": "pfannkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
+    { "key": "eierkuchen",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true },
+    { "key": "palatschinke", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true, "note": "Austrian pancake; \"schinken\" in it is no ham" },
     { "key": "crepe",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "flaedli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "note": "Pancake strips for soup [UNK]" },
     { "key": "flaedle",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
@@ -710,6 +812,16 @@
     { "key": "schnecken mit haus", "match": "name", "contains": ["Molluscs"] },
     { "key": "weinberg schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "weinbergschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "meeresschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "meerschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "strandschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "wellhornschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "achatschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "seeschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "burgunderschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "turmschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "schnecke",     "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Yeast bun; known snails have entries of their own, any other first part than a bun's adds molluscs as \"may\" (TraitMatcher.Bakes.cs)" },
+    { "key": "schnecken",    "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
     { "key": "vongole",     "match": "part",   "contains": ["Molluscs"] },
 
     // ======================= Eggs [EU] =======================
@@ -1001,9 +1113,11 @@
     { "key": "sojamilch",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD]" },
     // Same drink under its shop name: "Sojadrink" took only "soja" and lost the GOS (swap-families-fodmap, [MON-D]).
     { "key": "sojadrink",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD][MON-D]" },
-    { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten", "Wheat"] },
+    { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "erbsenmilch", "match": "part",   "contains": ["Legumes", "Nickel"] },
-    { "key": "pflanzenmilch", "match": "part" },
+    // The plant is not named and is often soy or oat, so the label decides.
+    { "key": "pflanzenmilch", "match": "part", "may": ["Soy", "Gluten", "TreeNuts"] },
+    { "key": "hanfmilch",   "match": "part" },
     { "key": "drink",       "match": "suffix", "note": "Plant drinks (oat, soy, almond drink): the trait comes from the start of the word" },
     { "key": "sahne",       "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
@@ -1042,6 +1156,23 @@
     { "key": "kokossahne",  "match": "part" },
     { "key": "sojasahne",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "hafersahne",  "match": "part",   "contains": ["Gluten", "Nickel"] },
+    // On its own the name does not say which plant, often soy or oat, so the label decides.
+    { "key": "pflanzensahne","match": "word", "may": ["Soy", "Gluten", "TreeNuts"] },
+    // Also the name of whipped dairy cream with almonds, so the milk stays "depends on the product" and the lactose counts.
+    { "key": "mandelpflanzensahne", "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Bindet in Saucen, kocht nicht aus; ohne Mandelgeschmack." },
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        // Oat and soy both carry nickel, coconut does not.
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Leicht kokosig." },
+        { "toDisplay": "Hafer-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Soja-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." },
+        // Steps that do not say how the cream is used must not turn the recipe red over its lactose.
+        { "toDisplay": "Laktosefreie Sahne", "toCanonical": "laktosefreie sahne", "context": "Any", "quality": "Acceptable", "fixes": ["Lactose", "TreeNuts", "Nickel"], "note": "Verhält sich wie Sahne; ohne Mandelgeschmack." } ] },
+    // Any other plant cream ("Mandel-Rahm", "Reissahne") reads as the plant plus this entry (PlantCreams.cs).
     { "key": "pflanzensahne","match": "part" },
     // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".
     { "key": "rahm",        "match": "part",   "contains": ["Milk"], "lactose": "High",
