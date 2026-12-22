@@ -252,6 +252,13 @@ Decisions later stages build on:
 - Web and app share the choices themselves (`AudienceChoices`, `RecipeFilterFields`,
   `ActiveFilters`, `SortChoices`) and the row's facts (`RecipeListFacts`); a test holds the
   device's row equal to the server's.
+- The keeper hands out the household only when the stored account is the one signed in; while a
+  sync of the account before still runs, there is none.
+- The file lies in a folder of its own (`HouseholdFile`): unreadable until the first unlock after a
+  start and not in backups.
+- "Only what everyone likes" is offered only in the recipes' own language: the translated
+  ingredient names a dislike in another language is compared with are not on the device.
+- Recipes in the trash are not sent to the device.
 - Not on the device yet, so not offered: search, hearts, own categories, stars, "Tolerated by
   everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
   initial).
@@ -286,13 +293,13 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
 
 For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
-app open.
+picks are part of the answer). `SyncAsync` runs on every app open and resume since 18c-3h. Measured
+with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB (before compression) per recipe.
+**Open:** the same with the real DB on the server's shared CPU; without a change the version is
+compared first and no recipe is read.
 
-For the stage that puts `DeviceData` into the app (18c-5 only signs in): give the `HttpClient`
-automatic decompression, and ask before signing out while changes wait (`SignOutAsync` deletes
-them). The file holds the diary, which is health data: give it the system's file protection and
-keep it out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
+For the first stage whose screens change something: ask before signing out while changes wait
+(`SignOutAsync` deletes them). Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
 the account: the check deletes everything that waits when the account is another one, so a change a
 screen writes before it would be lost.
 
