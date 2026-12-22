@@ -52,6 +52,3 @@
 :root[data-text="larger"] .row__thumb { width: 2.3333rem; height: 2.3333rem; }
 :root[data-text] .row__body { grid-template-columns: minmax(0, 1fr); }
 :root[data-text] .row__meta .verdict { white-space: normal; }
-
-/* A substitute inside a step stays on one line at normal size; with larger text it may wrap. */
-:root[data-text] .adapted--step { white-space: normal; }

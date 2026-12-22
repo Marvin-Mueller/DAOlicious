@@ -14,6 +14,7 @@
   //   [LAEKH] Hessisches Ärzteblatt 6/2024, CME "Krank durch Weizen": a wheat allergy also
   //          reacts to gluten-free wheat starch
   //   [BAK]  Swiss bakery recipes and the Cantucci Toscani IGP specification (bakery-words)
+  //   [GFB]  Labels of gluten-free croissants and Swiss gluten-free Zopf recipes (gf-bakery-swaps)
   //   [INS]  EU novel food authorisations of edible insects (Implementing Regulations (EU)
   //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
   //   [PV]   ProVeg / Vegetarierbund: rennet, gelatine, hidden animal ingredients
@@ -265,12 +266,27 @@
     { "key": "parisette",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Swiss long white loaf: flour, water, yeast, salt" },
     { "key": "weggli",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "note": "Swiss milk roll: the dough is made with milk and butter" },
     { "key": "weggen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss loaf, often a milk dough" },
-    { "key": "gipfeli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss croissant; butter only when the name says so" },
-    { "key": "buttergipfeli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low" },
-    { "key": "croissant",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"] },
-    { "key": "zopf",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss plaited loaf" },
-    { "key": "zopf",        "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"] },
-    { "key": "butterzopf",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low" },
+    { "key": "gipfeli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss croissant; butter only when the name says so", "alternativesOf": "croissant" },
+    { "key": "buttergipfeli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "alternativesOf": "croissant" },
+    { "key": "croissant",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"],
+      "alternatives": [ { "toDisplay": "Glutenfreie Croissants", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Als glutenfrei gekennzeichnete Aufbackware, mit Milch und Ei, oft mit Margarine statt Butter. Kann glutenfreie Weizenstärke und Zichorienfaser enthalten: bei Weizenallergie oder FODMAP-Diät nicht geeignet." } ] },
+    // Gluten-free croissants [GFB]: made with gluten-free wheat starch, chicory fibre, milk and egg.
+    // They name no gluten here, so "glutenfrei" does not take the wheat and the fructans away.
+    { "key": "glutenfreie croissant",  "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low", "note": "Gluten-free wheat starch and chicory fibre in the product sold in Switzerland" },
+    { "key": "glutenfreies croissant", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreie gipfeli",    "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreies gipfeli",   "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreie buttercroissant", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreies buttercroissant", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreie buttergipfeli", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreies buttergipfeli", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    // A gluten-free Zopf is hardly sold; Swiss recipes bake it with a gluten-free flour mix [GFB].
+    { "key": "zopf",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss plaited loaf",
+      "alternatives": [ { "toDisplay": "Glutenfreier Zopf", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Milch, Butter und Ei wie im gewohnten Rezept. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen." } ] },
+    { "key": "zopf",        "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"],
+      "alternatives": [ { "toDisplay": "Glutenfreier Zopf", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Milch, Butter und Ei wie im gewohnten Rezept. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen." } ] },
+    { "key": "butterzopf",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low",
+      "alternatives": [ { "toDisplay": "Glutenfreier Butterzopf", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Die Butter bleibt. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen." } ] },
     { "key": "cantucci",    "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Honey"], "note": "Almond biscuits (also Cantuccini): wheat flour, egg, whole almonds" },
     { "key": "sable",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "note": "French butter biscuit (Sablé)", "alternativesOf": "butterkeks" },
     { "key": "zimtstern",   "match": "part",   "contains": ["Egg", "TreeNuts", "Nickel", "Salicylates"], "may": ["Almond", "Hazelnut"], "note": "Ground almonds (sometimes hazelnuts), egg white, sugar, cinnamon; no flour" },
@@ -361,7 +377,7 @@
     { "key": "granola",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Honey", "Milk"] },
     { "key": "pfannkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "crepe",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
-    // Buckwheat dishes [BW]: buckwheat is no EU label allergen, so a label never warns about it.
+    // Buckwheat dishes [BW]: buckwheat is no EU label allergen, so a label need not warn about it.
     // Galettes are buckwheat crêpes in Brittany, but potato and puff-pastry galettes exist too;
     // blinis are made with wheat flour, often half buckwheat.
     { "key": "galette",     "match": "prefix", "may": ["Buckwheat"] },

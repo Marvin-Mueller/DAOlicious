@@ -1,0 +1,144 @@
+"""The "may contain" statement of a label: which traits it names and what stays in the list."""
+
+import pytest
+
+from daolicious_ingest.label_traces import split_traces, trace_traits
+from daolicious_ingest.products import split_label
+
+
+@pytest.mark.parametrize(
+    ("text", "lines", "named"),
+    [
+        (
+            "Maismehl, Salz. Kann Spuren von Sesam, Buchweizen und Soja enthalten",
+            ["Maismehl", "Salz"],
+            {"Sesame", "Buckwheat", "Soy"},
+        ),
+        ("Reis, Salz (kann _Weizen_ enthalten), Zucker", ["Reis", "Salz", "Zucker"], {"Wheat"}),
+        (
+            "Mais. Allergiehinweis: Kann enthalten: Nüsse, Dinkel, Ei. Kühl lagern.",
+            ["Mais", "Kühl lagern"],
+            {"TreeNuts", "Wheat", "Egg"},
+        ),
+        (
+            "Reis. Dieses Produkt kann Spuren von Schalenfrüchten (z. B. Mandeln) und "
+            "Tintenfisch enthalten, Zucker",
+            ["Reis", "Zucker"],
+            {"TreeNuts", "Molluscs"},
+        ),
+        ("Reis. Spuren von Buchweizen möglich.", ["Reis"], {"Buckwheat"}),
+        ("Reis. Enthält möglicherweise Erdnüsse.", ["Reis"], {"Peanut"}),
+        ("Reis. Kann Spuren von Weizen, Milch", ["Reis"], {"Wheat", "Milk"}),
+        ("Reis. KANN SPUREN VON PINIENKERNEN ENTHALTEN", ["Reis"], {"PineNuts"}),
+        ("Reis. Können Spuren von Nüssen enthalten", ["Reis"], {"TreeNuts"}),
+        ("Reis. Kann Spuren enthalten von: Milch, Soja.", ["Reis"], {"Milk", "Soy"}),
+        ("Reis. Spuren von Senf können nicht ausgeschlossen werden.", ["Reis"], {"Mustard"}),
+        (
+            "Reis. Kann Spuren von Ei, Milch u. Nüssen enthalten",
+            ["Reis"],
+            {"Egg", "Milk", "TreeNuts"},
+        ),
+        ("Reis. Kann Spuren von Hasel- und Erdnüssen enthalten", ["Reis"], {"TreeNuts", "Peanut"}),
+        ("Reis. Enthält evtl. Spuren von Nüssen", ["Reis"], {"TreeNuts"}),
+        ("Reis. Kann Spuren von Eiprodukten enthalten", ["Reis"], {"Egg"}),
+        ("Reis. Kann Spuren von Vollei, Eipulver enthalten", ["Reis"], {"Egg"}),
+        ("Reis. Kann Spuren von Schalentieren enthalten", ["Reis"], {"Crustaceans", "Molluscs"}),
+        (
+            "Reis. Kann Spuren von Weizen und anderen glutenhaltigen Getreidesorten enthalten",
+            ["Reis"],
+            {"Wheat", "Gluten"},
+        ),
+    ],
+)
+def test_statement_is_read_and_cut_out(text, lines, named):
+    rest, traits = split_traces(text)
+    assert [line.raw for line in split_label(rest)] == lines
+    assert traits == named
+
+
+@pytest.mark.parametrize(
+    ("text", "lines", "named"),
+    [
+        (
+            "Reis, Kartoffeln, Pflanzenöl, kann Spuren von Nüssen beinhalten, Weizenmehl",
+            ["Reis", "Kartoffeln", "Pflanzenöl", "Weizenmehl"],
+            {"TreeNuts"},
+        ),
+        (
+            "Reismehl, Spuren von Nüssen möglich, Weizenmehl, Zucker",
+            ["Reismehl", "Weizenmehl", "Zucker"],
+            {"TreeNuts"},
+        ),
+        (
+            "Reismehl, Süßungsmittel, kann bei übermäßigem Verzehr abführend wirken, "
+            "Weizenmehl, Milchpulver, kann Spuren von Soja enthalten.",
+            [
+                "Reismehl",
+                "Süßungsmittel",
+                "kann bei übermäßigem Verzehr abführend wirken",
+                "Weizenmehl",
+                "Milchpulver",
+            ],
+            {"Soy"},
+        ),
+        # No verb and an ingredient in the list: only what stands right behind "Spuren von".
+        (
+            "Reis, kann Spuren von Nüssen, Milch, Zucker",
+            ["Reis", "Milch", "Zucker"],
+            {"TreeNuts"},
+        ),
+        ("Reis, Spuren von Nüssen, Weizenmehl", ["Reis", "Weizenmehl"], {"TreeNuts"}),
+        ("Reis, kann Spuren von Nüssen (enthält Milch)", ["Reis", "enthält Milch"], {"TreeNuts"}),
+        (
+            "Reis, kann Spuren von Nüssen, Weizenmehl, Spuren von Soja möglich",
+            ["Reis", "Weizenmehl"],
+            {"TreeNuts", "Soy"},
+        ),
+    ],
+)
+def test_what_follows_a_statement_stays_contained(text, lines, named):
+    rest, traits = split_traces(text)
+    assert [line.raw for line in split_label(rest)] == lines
+    assert traits == named
+
+
+def test_an_unknown_part_of_a_statement_stays_a_line():
+    rest, traits = split_traces("Reis. Kann Spuren von Milch, Kichererbsen und Soja enthalten")
+    assert [line.raw for line in split_label(rest)] == ["Reis", "Kichererbsen"]
+    assert traits == {"Milk", "Soy"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Reis. Kann Spuren von Lauch enthalten",
+        "Reis, Salz mit Spuren von Jod",
+        "Ohne Spuren von Gluten, Milch",
+        "Reis, frei von Spuren von Weizen",
+        "Reis. Kann keine Spuren von Weizen enthalten",
+        "Reis. Kann Weizen, Zucker enthalten",
+        "Weizenmehl, Buchweizenmehl, Milch",
+        "Enthält Weizen, Milch",
+        "Reis, enthält keine Spuren von Gluten",
+        "Süßstoff, kann bei übermäßigem Verzehr abführend wirken, Milch",
+    ],
+)
+def test_other_text_stays_in_the_list(text):
+    assert split_traces(text) == (text, set())
+
+
+def test_buckwheat_is_not_wheat_and_gluten_is_not_wheat():
+    _, buckwheat = split_traces("Kann Spuren von Buchweizen enthalten")
+    _, gluten = split_traces("Kann Spuren von glutenhaltigem Getreide enthalten")
+    assert trace_traits([], buckwheat) == ["Buckwheat"]
+    assert trace_traits(["en:gluten"], gluten) == ["Gluten"]
+
+
+def test_wheat_brings_gluten_along():
+    assert trace_traits([], {"Wheat"}) == ["Gluten", "Wheat"]
+    assert trace_traits(["en:wheat"]) == ["Gluten", "Wheat"]
+
+
+def test_unknown_tags_are_dropped():
+    assert trace_traits(["en:something", 3, "de:buchweizen"]) == ["Buckwheat"]
+    assert trace_traits(None) == []

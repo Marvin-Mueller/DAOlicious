@@ -25,12 +25,8 @@ public static class AppApi
     /// <summary>Maps the app API.</summary>
     public static IEndpointRouteBuilder MapAppApi(this IEndpointRouteBuilder app)
     {
-        var api = app.MapGroup(Prefix).DisableAntiforgery().AddEndpointFilter(async (ctx, next) =>
-        {
-            ctx.HttpContext.Response.Headers["X-DAO-Api"] = AppApiContract.Version.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            ctx.HttpContext.Response.Headers.CacheControl = "no-store";
-            return await next(ctx).ConfigureAwait(false);
-        });
+        var api = app.MapGroup(Prefix).DisableAntiforgery();
+        ((IEndpointConventionBuilder)api).Add(MarkAnswers);
 
         // Signing in: the same discoverable-passkey options as the web sign-in. The app keeps
         // the cookie of this answer for the next call, which carries the assertion.
@@ -74,10 +70,33 @@ public static class AppApi
                 ? Results.Ok(recipe)
                 : Results.Json(new ErrorResponse("not_found"), statusCode: StatusCodes.Status404NotFound));
 
+        _ = signedIn.MapAppStoredRecipes();
+
         // Shopping list, week plan and diary with the outbox sync (18b part 2).
         _ = signedIn.MapAppShopping().MapAppWeekPlan().MapAppDiary();
 
         return app;
+    }
+
+    /// <summary>
+    /// Every answer of a matched route names the contract version. Around the whole route instead
+    /// of in an endpoint filter: a body the server cannot parse is answered (400) before any
+    /// filter runs, and without the header the app would take it for "offline" and send the same
+    /// change forever.
+    /// </summary>
+    private static void MarkAnswers(EndpointBuilder endpoint)
+    {
+        if (endpoint.RequestDelegate is not { } answer)
+        {
+            return;
+        }
+
+        endpoint.RequestDelegate = context =>
+        {
+            context.Response.Headers["X-DAO-Api"] = AppApiContract.Version.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            context.Response.Headers.CacheControl = "no-store";
+            return answer(context);
+        };
     }
 
     private static async Task<IResult> SignInAsync(

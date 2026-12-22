@@ -13,9 +13,6 @@ namespace DAOlicious.Web.Api;
 /// </summary>
 internal static class AppApiDiary
 {
-    /// <summary>Prefix of the ids of entries made on a device, so they never meet the server's ids.</summary>
-    public const string DeviceIdPrefix = "a-";
-
     /// <summary>Most diary changes one sync may carry.</summary>
     public const int MaxChanges = 200;
 
@@ -73,7 +70,7 @@ internal static class AppApiDiary
         }
 
         var at = add.At > now || add.At == default ? now : add.At;
-        var id = DeviceIdPrefix + add.Id;
+        var id = AppApiContract.DiaryIdPrefix + add.Id;
         return add.Kind switch
         {
             DiaryKind.Meal => Meal(add, person, id, at, services),
