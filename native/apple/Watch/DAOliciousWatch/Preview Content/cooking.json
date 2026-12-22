@@ -1,0 +1,79 @@
+{
+  "at": 1000000,
+  "cooking": {
+    "recipe": "demo-3",
+    "title": "Pumpkin soup",
+    "step": 1,
+    "steps": [
+      {
+        "label": "Get the ingredients ready",
+        "text": "",
+        "times": [],
+        "lines": [
+          {
+            "text": "200 ml Cream",
+            "note": "Replace with lactose-free cream",
+            "warn": false
+          },
+          {
+            "text": "1 Pumpkin",
+            "note": null,
+            "warn": false
+          }
+        ]
+      },
+      {
+        "label": "Step 1 of 2",
+        "text": "Let the pumpkin simmer for 15 minutes.",
+        "times": [
+          {
+            "text": "15 minutes",
+            "label": "Step 1: 15 minutes",
+            "spoken": "Set timer to 15 minutes"
+          }
+        ],
+        "lines": [
+          {
+            "text": "1 Pumpkin",
+            "note": null,
+            "warn": false
+          },
+          {
+            "text": "2 Tomatoes",
+            "note": "Leave out",
+            "warn": true
+          }
+        ]
+      },
+      {
+        "label": "Step 2 of 2",
+        "text": "Stir in the cream and season.",
+        "times": [],
+        "lines": [
+          {
+            "text": "200 ml Cream",
+            "note": "Replace with lactose-free cream",
+            "warn": false
+          }
+        ]
+      }
+    ]
+  },
+  "timers": [
+    {
+      "id": "1",
+      "label": "Timer: 5 minutes",
+      "end": 1272000,
+      "url": "/recipe/demo-3/cook#schritt-1"
+    }
+  ],
+  "words": {
+    "timers": "Timers",
+    "done": "Done",
+    "plus": "+1 min",
+    "cancel": "Cancel timer",
+    "dismiss": "OK",
+    "noPhone": "Timers need your iPhone nearby."
+  },
+  "accent": "#A9ACEB"
+}

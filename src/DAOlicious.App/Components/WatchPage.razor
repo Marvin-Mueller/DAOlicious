@@ -1,0 +1,71 @@
+@using DAOlicious.App.Watch
+@implements IDisposable
+@inject IJSRuntime Js
+@inject WatchLink Watch
+
+@* Connects this web view with the Apple Watch app (wwwroot/watch-link.js); draws nothing. *@
+@code {
+    private DotNetObjectReference<WatchPage>? _self;
+
+    /// <summary>The recipe this page cooks; null on any other page.</summary>
+    public WatchCooking? Cooking { get; private set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !WatchLink.IsSupported)
+        {
+            return;
+        }
+
+        _self = DotNetObjectReference.Create(this);
+        Watch.Add(this);
+        try
+        {
+            await Js.InvokeVoidAsync("daoWatch.connect", _self);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException)
+        {
+            // Cooking works without the watch.
+        }
+    }
+
+    /// <summary>The page opened, or another step shows.</summary>
+    /// <param name="cooking">The recipe as JSON; null when the page cooks none.</param>
+    [JSInvokable]
+    public void ShowCooking(string? cooking)
+    {
+        Cooking = WatchState.ReadCooking(cooking);
+        Watch.Show();
+    }
+
+    /// <summary>The timers changed.</summary>
+    /// <param name="timers">The timers as JSON.</param>
+    [JSInvokable]
+    public void ShowTimers(string timers) => Watch.ShowTimers(timers);
+
+    /// <summary>Does what was tapped on the watch, if this page can.</summary>
+    /// <param name="command">The command as JSON.</param>
+    public async Task<bool> RunAsync(string command)
+    {
+        var done = false;
+        try
+        {
+            await InvokeAsync(async () => done = await Js.InvokeAsync<bool>("daoWatch.run", command));
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // Another page may be able to; otherwise the watch says that it did not work.
+        }
+
+        return done;
+    }
+
+    public void Dispose()
+    {
+        if (_self is not null)
+        {
+            _self.Dispose();
+            Watch.Remove(this);
+        }
+    }
+}

@@ -5,6 +5,7 @@ using DAOlicious.App.Frame;
 using DAOlicious.App.Household;
 using DAOlicious.App.Scanner;
 using DAOlicious.App.Timers;
+using DAOlicious.App.Watch;
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
@@ -43,9 +44,13 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton(TimeProvider.System);
         _ = builder.Services.AddSignIn().AddHousehold().AddScanner();
         _ = builder.Services.AddSingleton<TimerAlarms>();
+        _ = builder.Services.AddSingleton<WatchLink>();
         var app = builder.Build();
 #if IOS || MACCATALYST
         app.Services.GetRequiredService<TimerAlarms>().Listen();
+#endif
+#if IOS
+        app.Services.GetRequiredService<WatchLink>().Listen();
 #endif
         return app;
     }

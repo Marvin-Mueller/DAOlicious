@@ -1,0 +1,74 @@
+import SwiftUI
+
+/// The recipe's steps, one per page like on the phone, with the running timers below.
+struct CookView: View {
+    @EnvironmentObject private var phone: PhoneLink
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showsTimers = false
+
+    var body: some View {
+        NavigationStack {
+            if let cooking = phone.cooking {
+                steps(of: cooking)
+            } else if !phone.timers.isEmpty {
+                TimerList()
+            } else {
+                empty
+            }
+        }
+        // Raising the wrist hours later must not show yesterday's recipe.
+        .onChange(of: scenePhase) { phone.objectWillChange.send() }
+    }
+
+    private func steps(of cooking: CookState.Cooking) -> some View {
+        TabView(selection: Binding(get: { phone.step }, set: { phone.turn(to: $0) })) {
+            ForEach(Array(cooking.steps.enumerated()), id: \.offset) { index, step in
+                StepView(index: index, step: step).tag(index)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .navigationTitle(cooking.title)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let next = phone.timers.first {
+                Button { showsTimers = true } label: {
+                    TimerRow(timer: next, more: phone.timers.count - 1)
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+            }
+        }
+        .sheet(isPresented: $showsTimers) {
+            NavigationStack { TimerList() }
+        }
+    }
+
+    private var empty: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "iphone")
+                .font(.title2)
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+            Text("Watch.Empty")
+                .multilineTextAlignment(.center)
+        }
+        .padding()
+    }
+}
+
+#if DEBUG
+enum Samples {
+    /// The sample both sides read, as if the phone had just sent it.
+    static var cooking: CookState {
+        let url = Bundle.main.url(forResource: "cooking", withExtension: "json")!
+        // swiftlint:disable:next force_try
+        let sample = try! JSONDecoder().decode(CookState.self, from: Data(contentsOf: url))
+        let now = Date.now.timeIntervalSince1970 * 1000
+        let timers = sample.timers.map { CookTimer(id: $0.id, label: $0.label, end: $0.end - sample.at + now) }
+        return CookState(at: now, cooking: sample.cooking, timers: timers, words: sample.words, accent: sample.accent)
+    }
+}
+
+#Preview {
+    CookView().environmentObject(PhoneLink(sample: Samples.cooking))
+}
+#endif

@@ -81,6 +81,8 @@ const pictures = [
   ['extension/icons/icon32.png', 32, flat({ rounded: true })],
   ['extension/icons/icon48.png', 48, depth({ rounded: true })],
   ['extension/icons/icon128.png', 128, depth({ rounded: true })],
+  // watchOS cuts a circle out of the square.
+  ['native/apple/Watch/DAOliciousWatch/Assets.xcassets/AppIcon.appiconset/icon-1024.png', 1024, depth({ rounded: false, scale: 0.8 })],
   ['docs/assets/logo.png', 160, depth({ rounded: true })],
 ];
 

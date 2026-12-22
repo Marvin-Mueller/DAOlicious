@@ -91,4 +91,24 @@
     <ProjectReference Include="..\DAOlicious.UI\DAOlicious.UI.csproj" />
   </ItemGroup>
 
+  <!--
+    The Apple Watch app (18f) is Swift, because MAUI has no watchOS target (ADR 0037): Xcode builds it and it
+    travels inside the iPhone app, which has to be signed around it. A signed device build is stage 18g.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <WatchProject>$(MSBuildThisFileDirectory)..\..\native\apple\Watch\DAOliciousWatch.xcodeproj</WatchProject>
+    <WatchSdk>watchos</WatchSdk>
+    <WatchSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">watchsimulator</WatchSdk>
+    <WatchSigning>CODE_SIGNING_ALLOWED=NO</WatchSigning>
+    <WatchSigning Condition="'$(WatchSdk)' == 'watchsimulator'">CODE_SIGN_IDENTITY=-</WatchSigning>
+  </PropertyGroup>
+  <Target Name="BuildWatchApp" BeforeTargets="_CodesignAppBundle" DependsOnTargets="_GenerateBundleName" Condition="'$(WatchProject)' != ''">
+    <PropertyGroup>
+      <WatchBuildDir>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)watch</WatchBuildDir>
+      <WatchBundleDir>$(MSBuildProjectDirectory)/$(AppBundleDir)/Watch</WatchBundleDir>
+    </PropertyGroup>
+    <Exec Command="xcodebuild -quiet -project &quot;$(WatchProject)&quot; -target DAOliciousWatch -configuration $(Configuration) -sdk $(WatchSdk) &quot;SYMROOT=$(WatchBuildDir)&quot; &quot;OBJROOT=$(WatchBuildDir)/obj&quot; MARKETING_VERSION=$(ApplicationDisplayVersion) CURRENT_PROJECT_VERSION=$(ApplicationVersion) $(WatchSigning)" />
+    <Exec Command="mkdir -p &quot;$(WatchBundleDir)&quot; &amp;&amp; ditto &quot;$(WatchBuildDir)/$(Configuration)-$(WatchSdk)/DAOliciousWatch.app&quot; &quot;$(WatchBundleDir)/DAOliciousWatch.app&quot;" />
+  </Target>
+
 </Project>

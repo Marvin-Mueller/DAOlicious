@@ -140,6 +140,8 @@
   "Cook.Voice.TimerStarted": "Timer running",
   "Cook.Voice.TimerStopped": "Timer stopped",
   "Cook.WatchOut": "Watch out for",
+  "Watch.Empty": "Start cooking mode on your iPhone and the steps show up here too.",
+  "Watch.NoPhone": "Timers need your iPhone nearby.",
   "Diet.Omnivore": "Everything",
   "Diet.Pescetarian": "Pescatarian",
   "Diet.Vegan": "Vegan",
