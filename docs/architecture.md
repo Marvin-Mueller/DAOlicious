@@ -88,7 +88,8 @@ one), each written by one store class in the web app with an atomic write-then-m
 - Recipes: `recipe-extras.json` (favourites, notes, tags, books), `dish-votes.json`,
   `substitute-experience.json` (which substitutes worked, wish 36c).
 - Planning: `meal-plan.json`, `plan-occasions.json` (named meals with a serving time,
-  [features/occasions.md](features/occasions.md)).
+  [features/occasions.md](features/occasions.md)), `saved-menus.json` (menus kept under a name,
+  [features/menu-booklet.md](features/menu-booklet.md)).
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
   `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`, `pantry.json`,
   `staples.json` (items always kept at home, wish 47b), `markets.json`,

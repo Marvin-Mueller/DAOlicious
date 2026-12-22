@@ -12,8 +12,15 @@ public sealed partial class SighiProfileRepository
     /// <summary>Cuts at the end of a fish name: the fish in front decides, not the cut.</summary>
     private static readonly string[] FishCuts = ["filets", "filet", "steaks", "steak", "loins", "loin"];
 
-    /// <summary>Prefixes of smoked fish ("Räucherlachs", "geräucherte Forelle").</summary>
-    private static readonly string[] SmokedPrefixes = ["räucher", "raeucher", "geräuchert", "geraeuchert"];
+    /// <summary>Prefixes of smoked fish ("Räucherlachs", "geräucherte Forelle", Swiss "Rauchforelle").</summary>
+    private static readonly string[] SmokedPrefixes =
+    [
+        "räucher", "raeucher", "rauch", "geräuchert", "geraeuchert", "heissgeräuchert", "heißgeräuchert", "kaltgeräuchert",
+        "warmgeräuchert",
+    ];
+
+    /// <summary>Fish whose name only starts like a listed one: "Heringskönig" is John Dory.</summary>
+    private static readonly string[] NotTheFishInFront = ["heringskönig", "heringskoenig"];
 
     /// <summary>
     /// Endings of a stock made from fish ("Fischbrühe", "Fischfond"): long cooked, so it goes by
@@ -50,6 +57,8 @@ public sealed partial class SighiProfileRepository
         ("stockfisch", "getrocknete fische"),
         ("klippfisch", "getrocknete fische"),
         ("bacalao", "getrocknete fische"),
+        ("baccala", "getrocknete fische"),
+        ("baccalà", "getrocknete fische"),
         ("bonitoflocken", "getrocknete fische"),
         ("dashi", "getrocknete fische"),
         ("fischstäbchen", "tiefgekühlter fisch"),
@@ -67,7 +76,8 @@ public sealed partial class SighiProfileRepository
     /// Histamine profile of an ingredient that certainly contains fish: fish stock → the broth
     /// entry; preserved products → their generic entry ("Matjes" → salted fish, "Fischkonserve" →
     /// canned fish); smoked fish → the smoked entry; otherwise the listed fish in the name, with
-    /// the cut and plural or linking forms stripped ("Makrelenfilets" → "Makrele"); otherwise, if
+    /// the cut and plural or linking forms stripped ("Makrelenfilets" → "Makrele") or as what a
+    /// dish is made of ("Thonsalat" → "Thunfisch"), the strictest when it names several; otherwise, if
     /// the head is a cut or unknown, the entry for fresh fish from the shop. null when none of
     /// these applies or the list lacks the entry (e.g. the demo excerpt): the head rule decides.
     /// Ingest only.
@@ -86,7 +96,7 @@ public sealed partial class SighiProfileRepository
             ? StockKey
             : PreservedFish.FirstOrDefault(p => name.Contains(p.Part, StringComparison.Ordinal)).Key
                 ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
-                ?? words.Reverse().Select(ListedFishKey).FirstOrDefault(k => k is not null)
+                ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>().MinBy(k => _sighiIndex[k].ParsedClass)
                 ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);
         return key is not null && _sighiIndex.TryGetValue(key, out var entry) ? MapHistamine(entry) : null;
     }
@@ -108,8 +118,32 @@ public sealed partial class SighiProfileRepository
             : word;
         // "herings" → "hering", "forellen" → "forelle"; the head rule finds "thunfisch" in "gelbflossenthunfisch".
         string[] forms = [stem, stem.EndsWith('s', StringComparison.Ordinal) || stem.EndsWith('n', StringComparison.Ordinal) ? stem[..^1] : stem];
-        return forms.Select(ResolveWithUmlautFallback).FirstOrDefault(IsFish)
-            ?? forms.Select(CompoundHeadKey).FirstOrDefault(k => k is not null && IsFish(k));
+        return forms.Select(FishKey).FirstOrDefault(k => k is not null)
+            ?? forms.Select(CompoundHeadKey).FirstOrDefault(k => k is not null && IsFish(k))
+            ?? FishAliases.Where(a => forms.Any(f => f.EndsWith(a, StringComparison.Ordinal))).Select(FishKey).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// The fish to avoid that a longer word starts with ("Thunfischsalat", "Heringstatar"), or null.
+    /// Only those: a dish of a well tolerated fish may hold more than the fish.
+    /// </summary>
+    private string? AvoidFishInFront(string word) =>
+        NotTheFishInFront.Any(n => word.StartsWith(n, StringComparison.Ordinal))
+            ? null
+            : _sighiIndex.Keys.Concat(FishAliases)
+                .Where(name => word.StartsWith(name, StringComparison.Ordinal))
+                .OrderByDescending(name => name.Length)
+                .Select(FishKey)
+                .FirstOrDefault(k => k is not null && _sighiIndex[k].ParsedClass == ToleranceClass.Avoid);
+
+    /// <summary>Other names of listed fish, from the one alias table.</summary>
+    private IEnumerable<string> FishAliases => HistamineAliases.Where(a => IsFish(a.Value)).Select(a => a.Key);
+
+    /// <summary>The SIGHI key of a fish by its listed name or by an alias of it ("Thon" → "Thunfisch"), or null.</summary>
+    private string? FishKey(string name)
+    {
+        var key = ResolveWithUmlautFallback(HistamineAliases.GetValueOrDefault(name, name));
+        return IsFish(key) ? key : null;
     }
 
     private bool IsFish(string key) =>

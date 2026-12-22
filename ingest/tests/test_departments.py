@@ -25,6 +25,9 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
         ("Hafersahne", "chilled"),
         ("Eier", "dairy"),
         ("Lachsfilet", "meat-fish"),
+        ("frischer Thon", "meat-fish"),
+        ("Thonsalat", "meat-fish"),
+        ("Mahi-Mahi", "meat-fish"),
         ("Hähnchenbrustfilet", "meat-fish"),
         ("Paprikaschote", "produce"),
         ("Paprika edelsüß", "spices"),
@@ -71,6 +74,13 @@ def test_marked_stems_match_whole_words_and_plurals_only() -> None:
     assert department_of("Goldbutter") == "dairy"
     assert department_of("Blaufelchen") == "meat-fish"
     assert department_of("Waffelchen") == "other"
+    assert department_of("Rapfenfilet") == "meat-fish"
+    assert department_of("Berliner Krapfen") == "other"
+    assert department_of("Barben") == "meat-fish"
+    assert department_of("Kingfish-Steaks") == "meat-fish"
+    assert department_of("Kingfishfilet") == "meat-fish"
+    assert department_of("Kingfisher") == "drinks"
+    assert department_of("Rhabarber") == "produce"
 
 
 def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:

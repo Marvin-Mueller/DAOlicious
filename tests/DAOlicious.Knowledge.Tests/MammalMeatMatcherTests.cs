@@ -17,8 +17,8 @@ public class MammalMeatMatcherTests
     private static readonly HashSet<string> Poultry =
     [
         "fasan", "wachtel", "taube", "huhn", "huehn", "haehnchen", "hendl", "poulet", "chicken", "pute", "puten",
-        "truthahn", "trute", "strauss", "straussenfilet", "strauss filet", "gefluegel", "huehnchen", "haehnchenfilet", "huehnerfilet", "putenfilet", "ente", "gans", "gaense",
-        "putenspeck", "putenschinken", "gefluegelschinken",
+        "truthahn", "trute", "strauss", "straussenfilet", "strauss filet", "gefluegel", "huehnchen", "haehnchenfilet", "huehnerfilet", "putenfilet", "ente", "wildente", "gans", "gaense",
+        "putenspeck", "putenschinken", "gefluegelschinken", "poularde",
     ];
 
     [Fact]

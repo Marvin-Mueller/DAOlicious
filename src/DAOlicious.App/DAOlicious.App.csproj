@@ -37,6 +37,10 @@
 
     <!-- The simulator runs the app's entitlements unsigned; only a device build needs a profile (18g). -->
     <CodesignRequireProvisioningProfile Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">false</CodesignRequireProvisioningProfile>
+
+    <!-- Lets scripts/app-screens.sh open a page at start; app.yml also sets it for its Android build. -->
+    <AppScreens Condition="'$(AppScreens)' == '' and '$(Configuration)' == 'Debug'">true</AppScreens>
+    <DefineConstants Condition="'$(AppScreens)' == 'true'">$(DefineConstants);APP_SCREENS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

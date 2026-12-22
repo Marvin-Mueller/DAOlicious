@@ -81,17 +81,21 @@ in the meantime. Take `auto:urgent` first, then the oldest.
    **Stacked and base merged:** merge `master` in, re-target the base with
    `gh api -X PATCH repos/Marvin-Mueller/DAOlicious/pulls/<n> -f base=master`, remove the
    label `auto:stacked`.
-3. **Findings:** work off each one or reject it with a reason.
+3. **Findings:** work off each one or reject it with a reason. If a blocking finding comes
+   back after you rejected it, fix it. From the 4th round of fixes on, read all earlier
+   `auto-review` comments first and fix the common cause instead of the single spot.
 4. Local `scripts/check.sh` (or the affected suites) green, commit, push. In the PR, a
    comment with one line per finding. Remove the label `auto:changes-requested`, set
    `auto:review-requested`, remove the lock and **trigger the review** (section 6).
-5. If this is already the 4th round of fixes: set `auto:needs-human` instead and explain
-   in a comment where it is stuck.
+5. There is no round limit: keep fixing until the review passes, without asking. Only when
+   a finding hangs on a question for the maintainer (README, "Guardrails"), set
+   `auto:needs-human` and explain it in a comment.
 
 **Handed-over PRs on other branches** (`claude/…` from a manual thread): you may push only
 to `auto/…`, so you cannot fix them in place, and their thread often no longer watches the
-PR. If such a PR needs work (as above) and its head has not changed for **30 minutes**,
-adopt it instead of skipping it:
+PR. The triage leaves out those that change guardrail-protected paths (line "left to its own
+thread"): not your work. If another such PR needs work (as above) and its head has not
+changed for **30 minutes**, adopt it instead of skipping it:
 1. `git checkout -b auto/adopt-<n>-<slug> origin/<their-branch>`, then steps 2 to 4 above
    on this branch (merge `master`, work off the findings, checks green).
 2. If the diff against `master` touches guardrail-protected paths (`scripts/guardrails.sh`,

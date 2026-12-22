@@ -16,6 +16,25 @@ public class KnowledgeGapRuleTests
     private static readonly IntoleranceSettings GlutenOnly = new(false, false, false, Avoid: FoodTraits.Gluten);
 
     [Fact]
+    public void Allergens_CountOnlyForSomeoneWhoAvoidsLactoseOrATrait()
+    {
+        Assert.False(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Allergens), HistamineOnly));
+        Assert.True(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Allergens), LactoseOnly));
+        Assert.True(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Allergens), GlutenOnly));
+        Assert.False(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Allergens), Nothing));
+    }
+
+    [Theory]
+    [InlineData(KnowledgeGap.None)]
+    [InlineData(KnowledgeGap.None, KnowledgeGap.None, KnowledgeGap.None)]
+    [InlineData(KnowledgeGap.Allergens, KnowledgeGap.None, KnowledgeGap.Allergens)]
+    [InlineData(KnowledgeGap.Histamine, KnowledgeGap.Histamine, KnowledgeGap.Histamine)]
+    [InlineData(KnowledgeGap.Unknown, KnowledgeGap.Histamine, KnowledgeGap.Allergens)] // both questions are open
+    [InlineData(KnowledgeGap.Unknown, KnowledgeGap.Unknown, KnowledgeGap.None)]
+    public void Combine_KeepsEveryOpenQuestion(KnowledgeGap expected, params KnowledgeGap[] gaps) =>
+        Assert.Equal(expected, KnowledgeGapRule.Combine(gaps));
+
+    [Fact]
     public void Unknown_CountsForAnyoneWithASetting()
     {
         Assert.True(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Unknown), HistamineOnly));

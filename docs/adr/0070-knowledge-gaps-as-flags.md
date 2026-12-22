@@ -1,6 +1,7 @@
 # 0070. Knowledge gaps are stored as flags, not as a separate list
 
 - Status: accepted, amended by [ADR 0074](0074-unknown-lines-make-a-recipe-uncertain.md) (gaps make a recipe "Ungeprüft")
+  and on 2026-12-22 (third gap kind, below)
 - Date: 2026-12-09
 
 ## Context
@@ -26,6 +27,16 @@ Products already store their unknown names in a separate column `products.unknow
    most frequent gap names, canonical names only), shown by `/ops/status`. No new table.
 5. Products keep `unknown_json` (their "not sure" answer is a different rule), but compute it
    with the same `GapOf`.
+
+## Amendment (2026-12-22): allergens get a gap kind of their own
+Decision 1 let a histamine entry answer for everything, although that list says nothing about
+allergens or lactose: a food without a trait entry passed as checked and could be Green for someone
+who must avoid it. `GapOf` now answers two questions, histamine and allergens (with lactose), each
+from its own lists, and `Gap` gets the value `Allergens` for "histamine known, allergens not
+checked". Foods checked to carry none stand in our own `allergen-free.json`; a test fails when a
+histamine alias is in no list. Flags version 10; an older app reads the new value as `Unknown`,
+which is stricter, never Green. Rejected: treating a missing trait entry as "carries none" and
+relying on tests against the histamine list alone, because CI does not have that list (ADR 0016).
 
 ## Consequences
 - One list of reasons per recipe: the "why" panel, the verdict and the extension's API read

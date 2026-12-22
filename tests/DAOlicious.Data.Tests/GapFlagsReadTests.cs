@@ -20,7 +20,8 @@ public sealed class GapFlagsReadTests
     [Theory]
     [InlineData("histamine", KnowledgeGap.Histamine)]
     [InlineData("Unknown", KnowledgeGap.Unknown)]
-    [InlineData("allergens", KnowledgeGap.Unknown)] // a newer kind this app does not know is never "known"
+    [InlineData("allergens", KnowledgeGap.Allergens)]
+    [InlineData("nutrition", KnowledgeGap.Unknown)] // a newer kind this app does not know is never "known"
     public void ToDomain_ParsesTheGapLeniently(string stored, KnowledgeGap expected) =>
         Assert.Equal(expected, RecipeEvaluation.ToDomain(Gap(stored)).Gap);
 
