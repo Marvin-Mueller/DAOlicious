@@ -30,9 +30,7 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
     /// <summary>One recipe rated for the party; null when there is none.</summary>
     /// <param name="recipeId">The recipe.</param>
     public RecipeDetail? Find(string recipeId) =>
-        Samples ? demo.Find(recipeId)
-        : keeper.Data is { } data && data.Recipe(recipeId) is { } stored && data.Today() is { } today ? DeviceHousehold.Rate(stored, today.Party)
-        : null;
+        Samples ? demo.Find(recipeId) : HouseholdRecipe(recipeId);
 
     /// <summary>One reason of a recipe, null when there is none.</summary>
     /// <param name="recipeId">The recipe.</param>
@@ -42,4 +40,9 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
 
     private IReadOnlyList<RecipeListItem> HouseholdRecipes() =>
         keeper.Data is { } data && data.Today() is { } today ? data.RecipesFor(today.Party) : [];
+
+    private RecipeDetail? HouseholdRecipe(string recipeId) =>
+        keeper.Data is { } data && data.Recipe(recipeId) is { } stored && data.Today() is { } today
+            ? DeviceHousehold.Rate(stored, today.Party)
+            : null;
 }
