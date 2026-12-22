@@ -19,21 +19,45 @@ public sealed partial class TraitMatcher
             return false;
         }
 
-        // The text is the canonical name followed by the written line; each is read on its own.
         var start = match.End - match.Entry.Key.Length;
-        var nameLength = Fold(canonical).Length;
-        var (part, offset) = start < nameLength ? (canonical, 0) : (raw, nameLength == 0 ? 0 : nameLength + 1);
+        var (part, offset) = PartAt(start, canonical, raw);
         return IsSausageCoil(match, text)
-            || PurposeSpans(part, raw).Any(span => span.Start <= start - offset && start - offset < span.End
-                && !(match.End - offset == span.End && IsBreadedAtTheEnd(match.Entry)))
+            || PurposeSpans(part, raw).Any(span => !span.OfDough && span.Start <= start - offset && start - offset < span.End
+                && !(start - offset >= span.NounEnd && IsUninflectedBreaded(match, text)))
             || NamesTopping(match, text, Fold(JoinHyphens(part)));
     }
 
     /// <summary>
-    /// "4 Schnitzel für 4 Personen paniert": without an ending the word belongs to the food of the
-    /// line, not to the noun of the purpose ("für das panierte Schnitzel").
+    /// "4 Schnitzel für 4 Personen paniert und gebraten": without an ending and after the noun of the
+    /// purpose the word belongs to the food of the line ("für das panierte Schnitzel" does not).
     /// </summary>
-    private static bool IsBreadedAtTheEnd(TraitEntry entry) => entry.Key == "paniert";
+    private static bool IsUninflectedBreaded((TraitEntry Entry, int End) match, string text) =>
+        match.Entry.Key == "paniert" && (match.End == text.Length || text[match.End] == ' ');
+
+    /// <summary>
+    /// A dough says what it is made for ("Mürbeteig für Linzertorte"), but it need not hold the
+    /// filling of that bake: what the bake contains only depends on the product there.
+    /// </summary>
+    private static (TraitEntry Entry, int End) AsPurposeOfDough((TraitEntry Entry, int End) match, string canonical, string raw)
+    {
+        if (!match.Entry.Bake)
+        {
+            return match;
+        }
+
+        var start = match.End - match.Entry.Key.Length;
+        var (part, offset) = PartAt(start, canonical, raw);
+        return PurposeSpans(part, raw).Any(span => span.OfDough && span.Start <= start - offset && start - offset < span.End)
+            ? (match.Entry with { Contains = FoodTraits.None, MayContain = match.Entry.Contains | match.Entry.MayContain }, match.End)
+            : match;
+    }
+
+    /// <summary>The folded text is the canonical name followed by the written line; each is read on its own.</summary>
+    private static (string Part, int Offset) PartAt(int start, string canonical, string raw)
+    {
+        var nameLength = Fold(canonical).Length;
+        return start < nameLength ? (canonical, 0) : (raw, nameLength == 0 ? 0 : nameLength + 1);
+    }
 
     /// <summary>A "Bratwurstschnecke" or "Grillschnecke" is a coiled sausage, not a bun.</summary>
     private static bool IsSausageCoil((TraitEntry Entry, int End) match, string text) =>
@@ -47,12 +71,13 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// Where the folded line says what the food is for: from "für" to the next comma, colon or
-    /// bracket, whatever stands in between ("für den Teig und zwei vegane Kuchen"). For a mix or a
-    /// dough the purpose says what the product is ("Backmischung für Schokokuchen"), so there it
-    /// counts. A line that starts with the purpose names its food after it, so only the first noun
-    /// is the purpose ("Für die Gäste Kuchen", "Für den Kuchen Butter"), unless a colon ends it.
+    /// bracket, whatever stands in between ("für den Teig und zwei vegane Kuchen"). For a mix
+    /// the purpose says what the product is ("Backmischung für Schokokuchen"), so there it counts;
+    /// a dough is marked (<see cref="AsPurposeOfDough"/>). A line that starts with the purpose
+    /// names its food after it, so only the first noun is the purpose ("Für die Gäste Kuchen",
+    /// "Für den Kuchen Butter"), unless a colon ends it.
     /// </summary>
-    private static IEnumerable<(int Start, int End)> PurposeSpans(string line, string raw)
+    private static IEnumerable<(int Start, int End, int NounEnd, bool OfDough)> PurposeSpans(string line, string raw)
     {
         var named = new StringBuilder();
         var last = 0;
@@ -62,18 +87,21 @@ public sealed partial class TraitMatcher
             last = purpose.Index + purpose.Length;
             var food = named.ToString();
             var end = last;
+            var nounEnd = purpose.Index + FirstNounEnd(purpose.Value, raw);
             if (Fold(food).Length == 0 && !(last < line.Length && line[last] == ':'))
             {
-                end = purpose.Index + FirstNounEnd(purpose.Value, raw);
+                end = nounEnd;
                 if (Fold(line[end..]).Length == 0)
                 {
                     continue; // names nothing but the bake
                 }
             }
 
-            if (!IsMix(food))
+            var product = ProductBefore(food);
+            if (!MixRegex().IsMatch(product))
             {
-                yield return (Fold(line[..purpose.Index]).Length, Fold(line[..end]).Length);
+                yield return (Fold(line[..purpose.Index]).Length, Fold(line[..end]).Length, Fold(line[..nounEnd]).Length,
+                    DoughRegex().IsMatch(product));
             }
         }
     }
@@ -95,17 +123,17 @@ public sealed partial class TraitMatcher
         ["der", "die", "das", "den", "dem", "ein", "eine", "einen", "zwei", "drei", "vier", "mein", "meine", "meinen", "unser", "unsere", "unseren"];
 
     /// <summary>
-    /// True when the food right before the purpose is a mix or a dough. A label before a colon
+    /// The food right before the purpose, which may be a mix or a dough. A label before a colon
     /// ("Teig: 3 Eier für den Kuchen") and a bracket ("3 Eier (Teig) für den Kuchen") only sort the line.
     /// </summary>
-    private static bool IsMix(string food)
+    private static string ProductBefore(string food)
     {
         var own = BracketRegex().Replace(food, " ");
-        return MixRegex().IsMatch(own[(own.LastIndexOfAny([':', '(']) + 1)..]);
+        return own[(own.LastIndexOfAny([':', '(']) + 1)..];
     }
 
     /// <summary>What a hyphen makes of a bake ("Torten-<b>Guss</b>"): something put on it or used for it.</summary>
-    private static readonly string[] Toppings = ["guss", "glasur", "deko", "ueberzug", "gewuerz", "aroma", "fett", "form"];
+    private static readonly string[] Toppings = ["guss", "glasur", "deko", "ueberzug", "gewuerz", "aroma", "fett", "form", "creme"];
 
     private static bool NamesTopping((TraitEntry Entry, int End) match, string text, string joined)
     {
@@ -160,8 +188,11 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"\([^()]*\)", RegexOptions.CultureInvariant)]
     private static partial Regex BracketRegex();
 
-    /// <summary>A baking mix or a dough. "Gewürz-Mischung" and "Nuss-Mischung" are none, a bare "Mischung" may be.</summary>
-    [GeneratedRegex(@"(?:(?<![\p{L}-])|(?:back|fertig|teig|kuchen)-?)mischung(?:en)?(?!\p{L})|(?:back|fertig)-?mix(?!\p{L})|teig(?!\p{L})",
+    /// <summary>A baking mix. "Gewürz-Mischung" and "Nuss-Mischung" are none, a bare "Mischung" may be.</summary>
+    [GeneratedRegex(@"(?:(?<![\p{L}-])|(?:back|fertig|teig|kuchen)-?)mischung(?:en)?(?!\p{L})|(?:back|fertig)-?mix(?!\p{L})",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MixRegex();
+
+    [GeneratedRegex(@"teig(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex DoughRegex();
 }

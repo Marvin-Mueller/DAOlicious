@@ -547,6 +547,7 @@ Fructans haselnuss stangen
 Fructans haselnussecke
 Fructans kaese stangen
 Fructans linzer torte
+Fructans mettorte
 Fructans mandel stangen
 Fructans milchreis kuchen
 Fructans milchreiskuchen
@@ -931,6 +932,7 @@ Gluten haselnuss stangen
 Gluten haselnussecke
 Gluten kaese stangen
 Gluten linzer torte
+Gluten mettorte
 Gluten mandel stangen
 Gluten milchreis kuchen
 Gluten milchreiskuchen
@@ -941,6 +943,7 @@ Wheat haselnuss stangen
 Wheat haselnussecke
 Wheat kaese stangen
 Wheat linzer torte
+Wheat mettorte
 Wheat mandel stangen
 Wheat milchreis kuchen
 Wheat milchreiskuchen
@@ -1160,6 +1163,7 @@ MammalMeat lamm
 MammalMeat lammfleisch
 MammalMeat landjaeger
 MammalMeat mett
+MammalMeat mettorte
 MammalMeat milchlamm
 MammalMeat mortadella
 MammalMeat nduja
@@ -1257,6 +1261,7 @@ Meat lammfleisch
 Meat landjaeger
 Meat leberkaese
 Meat mett
+Meat mettorte
 Meat milchlamm
 Meat mortadella
 Meat nduja
@@ -1582,6 +1587,7 @@ Nickel walnussstueck
 Nickel zimtstern
 Nickel haselnussstange
 Nickel linzertorte
+Nickel vollkornreiskuchen
 Nickel mandelhoernchen
 Nickel mandelstange
 Nickel nussecke
@@ -1672,14 +1678,8 @@ Nightshades tabasco
 Nightshades tamarillo
 Nightshades tomatenmark
 Nightshades tomatillo
-Nightshades bamberger hoernchen
 Nightshades reibe kuchen
 Nightshades reibekuchen
-Nightshades hoernchen kartoffel
-Nightshades hoernchenkartoffel
-Nightshades kartoffel hoernchen
-Nightshades kartoffelhoernchen
-Nightshades kartoffeln hoernchen
 Nightshades tonkatsu sauce
 Nightshades tonkatsu sosse
 Nightshades tonkatsusauce
@@ -1730,6 +1730,7 @@ Pork kassler
 Pork rippli
 Pork lachsschinken
 Pork mett
+Pork mettorte
 Pork mortadella
 Pork nduja
 Pork salsiccia

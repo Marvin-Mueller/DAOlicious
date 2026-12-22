@@ -75,4 +75,9 @@ public sealed record TraitEntry(
     /// <summary>Starts of words that rule the entry out right after its key ("Butternuss-<b>Keks</b>e"), folded; null = none.</summary>
     IReadOnlyList<string>? NotBefore = null,
     /// <summary>Starts of the only words the entry holds before when a hyphen joins them ("Butternuss-<b>Würfel</b>"), folded; null = any.</summary>
-    IReadOnlyList<string>? HyphenBefore = null);
+    IReadOnlyList<string>? HyphenBefore = null)
+{
+    /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
+    public bool States =>
+        !Coating && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);
+}

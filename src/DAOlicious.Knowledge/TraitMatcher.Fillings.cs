@@ -1,0 +1,113 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>
+/// The first part of a joined bake ("<b>Hack</b>strudel", "<b>Rum</b>-Kuchen"). The bake itself says
+/// nothing about its filling, so the filling is matched as a food of its own, and one that nobody
+/// knows leaves the line unchecked (<see cref="TraitMatch.OpenFilling"/>).
+/// </summary>
+public sealed partial class TraitMatcher
+{
+    /// <summary>
+    /// Entries that hold only at the end of a word ("rum", "wein", "aal") and are the filling of a
+    /// bake: without this "Rumkuchen" would hold no alcohol, because the word goes on after "rum".
+    /// Ranked below every other entry, so nothing found before is lost ("Kirschkuchen" stays the cherry, not the spirit).
+    /// </summary>
+    private IEnumerable<(int Start, int End, int Rank, TraitEntry Entry)> FillingCandidates(
+        string text, IEnumerable<(int Start, int End, int Rank, TraitEntry Entry)> candidates)
+    {
+        foreach (var bake in candidates.Where(c => c.Entry.Bake).Select(c => c.Start).Distinct())
+        {
+            var wordStart = WordStart(text, bake);
+            var filling = text[wordStart..bake];
+            foreach (var entry in Entries)
+            {
+                var fits = entry.Mode switch
+                {
+                    TraitMatchMode.Word => filling == entry.Key,
+                    TraitMatchMode.Suffix => filling.Length > entry.Key.Length && filling.EndsWith(entry.Key, StringComparison.Ordinal),
+                    TraitMatchMode.Prefix or TraitMatchMode.Part or TraitMatchMode.Name or _ => false,
+                };
+                if (fits)
+                {
+                    yield return (bake - entry.Key.Length, bake, 0, entry);
+                }
+            }
+        }
+    }
+
+    /// <summary>True when the first part of a joined bake is neither a food with an entry nor a reviewed plain word.</summary>
+    private static bool HasOpenFilling(List<(TraitEntry Entry, int End)> found, string text, string joined) =>
+        found.Any(bake =>
+        {
+            if (!bake.Entry.Bake || FillingOf(bake, text, joined) is not (var start, var end))
+            {
+                return false;
+            }
+
+            var filling = text[start..end];
+            return !BunParts.Any(part => filling.EndsWith(part, StringComparison.Ordinal))
+                && !PlainFirstParts.Contains(filling, StringComparer.Ordinal)
+                && !found.Any(f => f.Entry.States && f.End - f.Entry.Key.Length < end && f.End > start);
+        });
+
+    /// <summary>Where the first part stands: in the same word, or before a hyphen; null for a bake on its own.</summary>
+    private static (int Start, int End)? FillingOf((TraitEntry Entry, int End) bake, string text, string joined)
+    {
+        var start = bake.End - bake.Entry.Key.Length;
+        var wordStart = WordStart(text, start);
+        if (wordStart < start)
+        {
+            return (wordStart, start);
+        }
+
+        if (start == 0)
+        {
+            return null;
+        }
+
+        var before = WordStart(text, start - 1);
+        return joined.Contains(text[before..(start - 1)] + bake.Entry.Key, StringComparison.Ordinal) ? (before, start - 1) : null;
+    }
+
+    private static int WordStart(string text, int position) =>
+        text.AsSpan(0, position).LastIndexOf(' ') + 1;
+
+    /// <summary>First parts that name a shape, an occasion or how it is sold, not a filling.</summary>
+    private static readonly string[] PlainFirstParts =
+    [
+        "marmor", "napf", "blech", "ruehr", "sand", "kasten", "topf", "tassen", "streusel", "geburtstags", "hochzeits",
+        "bio", "mini", "tk", "carb",
+    ];
+
+    /// <summary>
+    /// The words that name a food of the line and where they start: the canonical name, or every
+    /// part of a joined one, so "Teig und Butter" holds the dough like "Teig" alone.
+    /// </summary>
+    private static List<(string Name, int Start)> NameHeads(string canonical)
+    {
+        if (JoinedFoods.Parts(canonical) is not { Count: > 0 } parts)
+        {
+            return [NameHead(canonical)];
+        }
+
+        var text = Fold(canonical);
+        var heads = new List<(string Name, int Start)>();
+        var offset = 0;
+        foreach (var part in parts)
+        {
+            var at = text.IndexOf(Fold(part), offset, StringComparison.Ordinal);
+            if (at < 0)
+            {
+                continue;
+            }
+
+            var (name, start) = NameHead(part);
+            heads.Add((name, at + start));
+            offset = at + Fold(part).Length;
+        }
+
+        return heads;
+    }
+}
