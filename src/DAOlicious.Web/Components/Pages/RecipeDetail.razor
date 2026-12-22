@@ -32,7 +32,7 @@ else
     var tone = VerdictText.Tone(_recipe.Verdict);
     var chrome = Chrome(Version);
     @* Blocking ingredients first: they decide the red verdict. *@
-    var flags = _recipe.Flags.OrderByDescending(FlagText.Blocks).ToList();
+    var flags = FlagText.BlockingFirst(_recipe.Flags).ToList();
     var tolerated = _recipe.ToleratedFlags ?? [];
     var small = _recipe.SmallAmountFlags ?? [];
     var cooked = _recipe.CookedFlags ?? [];
@@ -115,21 +115,9 @@ else
                ingredients' own "why?" sheets stay outside it: the "i" on each line opens them too. *@
             @for (var i = 0; i < flags.Count; i++)
             {
-                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@RecipeWhySheet.SheetId(i)" />
+                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@WhyOpener.SheetId(i)" />
             }
-            <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)</p>
-            @if (_recipe.Uncertain)
-            {
-                <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
-            }
-            else if (flags.Count == 0)
-            {
-                <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
-            }
-            else
-            {
-                <VerdictLines Flags="flags" Verdict="_recipe.Verdict" People="_verdictPeople" Ingredients="_recipe.Ingredients" />
-            }
+            <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" />
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
             @* The background as one sheet (redesign direction D): a fact label per person first,
                then gaps, own experience, small amounts and the articles. *@
@@ -287,19 +275,6 @@ else
 
     [Parameter] public string Id { get; set; } = "";
 
-    /// <summary>
-    /// Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028),
-    /// cooked pollen foods (ADR 0071) or the plain explanation.
-    /// </summary>
-    private string GreenText(bool ownExperience, bool smallAmounts, bool cooked) =>
-        (ownExperience, smallAmounts, cooked) switch
-        {
-            (true, _, _) => T["Verdict.Green.Own"],
-            (_, true, _) => T["Verdict.Green.Small"],
-            (_, _, true) => T["Verdict.Green.Cooked"],
-            _ => T.Explanation(_recipe!.Verdict),
-        };
-
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     // Bound as string: a malformed value ("?shopping=x") must not fail the page.
@@ -396,7 +371,9 @@ else
 
     private RenderFragment Steps(string? version) => __builder =>
     {
-        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)" Photos="StepMarkPhotosFor(version)" />
+        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)">
+            <Mark Context="step"><StepMediaMark Recipe="ShownRecipeFor(version)" Step="step" Photos="StepMarkPhotosFor(version)" /></Mark>
+        </RecipeSteps>
         <RecipeNutrition data-version-part="nutrition" Recipe="ShownRecipeFor(version)" Servings="_servings" />
     };
 

@@ -102,7 +102,9 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
-| 18c-4 `app-trip-cooking` | Recipe page and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
+| 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
+| 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
+| 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
 | 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
@@ -285,8 +287,8 @@ for recipes at a start, a sign-in and a pull, but when it only comes back at mos
   app that is too old, while offline and a failing server pass. Without stored data a page shows
   `SyncGap`: the shape of what loads, or the reason with a retry.
 - Signing out always sends what waits first. If the server does not take it, the page says so and a
-  second tap signs out anyway; the warning ends when the data changes meanwhile. A token the server revoked ends the session but keeps unsent changes for
-  the same account's next sign-in.
+  second tap signs out anyway; the warning ends when the data changes meanwhile. A token the server
+  revoked ends the session but keeps unsent changes for the same account's next sign-in.
 - The file lies in a folder of its own: file protection until the first unlock and no backup on
   Apple; Android encrypts app files itself and the manifest turns backups off.
 
@@ -301,6 +303,20 @@ the same components the web page uses; products, prices and restock notes come i
   app's `index.html`; `e2e/tests/app-pages.spec.ts` taps it. Later app pages add theirs there.
 - "Put done items away", clearing the list, moving a line and sharing are not in the sync contract yet; the
   app shows no button for them.
+
+**Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
+bars, put together from the same parts as the web's `RecipeDetail`:
+
+- Shared parts: `VerdictSummary`, `RecipeLine` (one ingredient line), `RecipeSteps`, and below them
+  `AmountLine`, `CheckLine`, `AdaptedText`. The web page keeps what needs the household's stores
+  (adapted view, split portions, homemade lines, photos) and puts it into their slots.
+- `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
+  sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
+- `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
+- Times in a step are plain text in the app until cooking mode brings something that runs them
+  (`Timers="false"`), so there are no dead buttons. Ticks last as long as the page is open.
+- The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
+  code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

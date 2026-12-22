@@ -17,7 +17,7 @@ shopping list each grow their own idea of "which text is this".
 1. **Two kinds of adapted text, one view.** An *adapted view* is the recipe as the party of
    "Today for" can cook it. It comes from one of two sources:
    - **Derived (15b), at runtime:** pure function over stored data
-     (`AdaptedRecipe.For(recipe, evaluation)` in `DAOlicious.Data`, no I/O). It takes the
+     (`AdaptedRecipe.For(recipe, evaluation)` in `DAOlicious.Runtime`, no I/O). It takes the
      substitutes the runtime already picked for the party (`VerdictRule`), scales the amount by
      the substitute's stored `ratio` (knowledge base, default 1:1, written into `flags_json`
      at ingest; `flags_version` bump in 15b) and replaces the original's name in a step only

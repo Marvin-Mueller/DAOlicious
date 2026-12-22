@@ -3,6 +3,7 @@ using DAOlicious.App.Accounts;
 using DAOlicious.App.Demo;
 using DAOlicious.App.Frame;
 using DAOlicious.App.Household;
+using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
@@ -29,7 +30,10 @@ public static class MauiProgram
 #endif
 
         // Texts in the device's language, falling back like the web app's Accept-Language.
-        _ = builder.Services.AddSingleton(Texts.For(UiLanguage.FromAcceptLanguage(CultureInfo.CurrentUICulture.Name)));
+        var texts = Texts.For(UiLanguage.FromAcceptLanguage(CultureInfo.CurrentUICulture.Name));
+        _ = builder.Services.AddSingleton(texts);
+        // Metric like the web's default; the choice comes with the settings.
+        _ = builder.Services.AddSingleton(DeviceMeasures.For(texts, MeasureSystem.Metric));
         _ = builder.Services.AddSingleton(ReadFrameColors());
         _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
