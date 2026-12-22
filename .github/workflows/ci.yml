@@ -162,10 +162,16 @@ jobs:
           PART: ${{ matrix.part }}
         # The few tests for a change to the ingest's food knowledge (@ingest) run in the first part.
         run: |
-          bash scripts/ci-scope.sh | tee scope.txt
-          e2e=$(sed -n 's/^e2e=//p' scope.txt)
-          if [ "$e2e" = true ] || { [ "$e2e" = ingest ] && [ "$PART" = "phone 1/2" ]; }; then run=true; else run=false; fi
-          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+          set -o pipefail
+          e2e=$(bash scripts/ci-scope.sh | sed -n 's/^e2e=//p')
+          case "$e2e" in
+            true) run=true ;;
+            ingest) if [ "$PART" = "phone 1/2" ]; then run=true; else run=false; fi ;;
+            false) run=false ;;
+            *) echo "::error::ci-scope.sh gave no answer for the browser tests: '$e2e'"; exit 1 ;;
+          esac
+          echo "e2e=$e2e run=$run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - if: steps.scope.outputs.run == 'true'
         uses: actions/setup-dotnet@v6
         with:

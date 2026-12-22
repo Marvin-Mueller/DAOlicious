@@ -50,6 +50,8 @@ Such a change reaches these tests in two ways, so in a pull request CI leaves ou
 - **Through the demo data.** `fixtures/demo-data.json` is the seeded data as the ingest rates it.
   When a change rates it differently, CI and `scripts/check.sh dotnet` fail: run
   `scripts/demo-data.py`, read the difference, commit the file. A changed file starts all tests.
+  Two pull requests that are green on their own can together rate a demo recipe differently;
+  the unit job on `master` then fails until the file is written again.
 - **Through what a test rates itself** by importing, editing or scanning. Those tests carry
   `{ tag: '@ingest' }` and always run: `scripts/e2e.sh --project=handy --project=handy-fresh --no-deps --grep @ingest`.
 

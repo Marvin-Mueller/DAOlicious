@@ -39,8 +39,8 @@ image() {
 
 for_path() {
   case "$1" in
-    # The ingest tests and the README screenshots read the demo photos.
-    docs/assets/*) python=true; e2e=true ;;
+    # The ingest tests, the README screenshots and the checked-in demo data read the demo photos.
+    docs/assets/*) python=true; e2e=true; unit=true ;;
     # The roadmap page parses the backlog, the docs tests check links and ADRs.
     docs/*) ;;
     # Shown as "News" in the app; NewsTests parse every entry.
@@ -81,6 +81,8 @@ for_path() {
     ingest/daolicious_ingest/parse_ingredients.py | ingest/daolicious_ingest/spellings.py | ingest/daolicious_ingest/amount_units.py \
       | ingest/daolicious_ingest/structural_role.py | ingest/daolicious_ingest/suspended_compounds.py | ingest/daolicious_ingest/cooking_context.py \
       | ingest/daolicious_ingest/departments.* | ingest/daolicious_ingest/ingredient_icons.*) unit=true python=true; rated ;;
+    # WebRecipeIdTests reads it too.
+    ingest/tests/fixtures/web_recipe_ids.json) web=true python=true ;;
     ingest/tests/*) python=true ;;
     scripts/demo-data.py) unit=true ;;
     # The ingest tests check their icon names against the sprite.
