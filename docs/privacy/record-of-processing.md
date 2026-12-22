@@ -22,7 +22,7 @@ about 14 days after it leaves the app.
 | 8 | **Accounts and sign-in** | account name, device names, public passkey part, invitation tokens | none | sign-in cookie 180 days (`AccountSetup.SignInLifetime`), invitations 7 days (`AccountStore.InvitationLifetime`); accounts until deleted (today on request via feedback) |
 | 9 | **Reminders** | push subscription of the device, chosen time | Apple, Google or Mozilla push service; payload end-to-end encrypted | until switched off or the push service drops the subscription |
 | 10 | **Feedback** | message text, app version, UI language, no name | GitHub (USA), private repo issue | pending until filed (at most 200); filed log `feedback-filed.jsonl` without a limit yet (README, open point 2) |
-| 11 | **Operations**: error log, request timings, web vitals | error messages and stack traces, per area timings, no ids | GitHub issue `prod-error` (paraphrased) | error log last 500 entries (`ErrorJournal.MaxEntries`); timings and vitals in memory until the next deploy |
+| 11 | **Operations**: error log, request timings, web vitals, app start times | error messages and stack traces, per area timings, no ids | GitHub issue `prod-error` (paraphrased) | error log last 500 entries (`ErrorJournal.MaxEntries`); timings, vitals and the last 30 app start times in memory until the next deploy |
 | 12 | **Usage counters** | how often a page or action is used per month, no person, household or recipe | none | 13 months (`UsageCounters.MonthsKept`) |
 | 13 | **Markets map** | the visible map area | Overpass servers (OpenStreetMap data); the browser loads tiles from OpenStreetMap | not stored by the app |
 

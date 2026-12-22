@@ -94,6 +94,21 @@
         view = viewOf(path);
     };
 
+    // Opening the installed app is a full load from the home screen: report where its time went
+    // (first byte, first paint, page ready) once, so a slow start can be told apart into a
+    // machine waking up, the network and the page's own files.
+    const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    const launch = performance.getEntriesByType?.('navigation')[0];
+    if (standalone && launch && !signedOut(first)) {
+        window.addEventListener('load', () => setTimeout(() => {
+            const paint = performance.getEntriesByName('first-contentful-paint')[0];
+            const ms = v => (v > 0 ? Math.round(v) : null);
+            navigator.sendBeacon('/ops/vitals', new Blob(
+                [JSON.stringify({ path: first, launch: { ttfb: ms(launch.responseStart), fcp: ms(paint?.startTime), ready: ms(launch.domContentLoadedEventEnd), type: launch.type } })],
+                { type: 'application/json' }));
+        }, 0), { once: true });
+    }
+
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); });
     window.addEventListener('pagehide', send);
     window.Blazor?.addEventListener('enhancedload', () => {

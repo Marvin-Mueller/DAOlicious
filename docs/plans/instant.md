@@ -43,6 +43,7 @@ the page in place), `js/connection.js` (progress line after 300 ms) and the perf
 | 53g | `instant-scripts` | script bundle, 42 to at most 10 files per page | |
 | 53h | `instant-patch` | cheap patches on long pages (list, week, diary) | |
 | 53i | `instant-budget` | tap and stored-page budget in E2E and the scorecard | `instant-taps`, `instant-pages` |
+| 53j | `instant-launch` | opening the home-screen app: start times from the phone, stored start page at once | `instant-pages` |
 
 53b, 53d, 53g and 53h can run in parallel. The native app's local cache (point 8 of the ADR)
 is part of 18c-2b and takes the stamp and outbox format from 53c and 53d.
@@ -178,6 +179,21 @@ Status: built.
 - `e2e/perf-budget.json` gets `tapMs` (100) and `storedPageMs` (150);
   `perf-budget.spec.ts` measures both with an 800 ms network delay on the core actions and
   tab pages. `scripts/scorecard.py` shows them next to files, LCP and CLS.
+
+### 53j `instant-launch`
+Reported on 2026-12-22: opening the installed app on the iPhone mostly shows an empty (black)
+screen for a while. iOS shows that screen until the first paint, and today the first paint
+waits for the network: the start page is network-first (up to 6 s), the single machine may
+first have to wake from suspend, and after a deploy the page's 41 script files load again.
+- Part 1: the app reports each opening (first byte, first paint, ready) to `/ops/status`
+  (`vitals.launches`, last 30, in memory), so the share of waking, network and files is
+  measured on the phone itself instead of guessed.
+- Part 2, after 53e: an opening shows the stored start page at once even when the device
+  cannot yet tell whether it is current (a new day, a change by someone else while the app
+  was closed), and refreshes it in place when the fresh page differs; without a stored copy
+  the network wait stays.
+- If part 1 shows the machine's wake as the main cost, keeping it running is a cost question
+  for the maintainer (cost brake), with the measured numbers.
 
 ## Out of scope
 - Import, translation, the product scanner's lookup and account flows keep their network

@@ -21,7 +21,7 @@ public static class OpsEndpoints
         // handler parameter: code scanning treats every handler parameter as request input.
         var paths = app.ServiceProvider.GetRequiredService<OpsPaths>();
         _ = app.MapGet("/ops/status", async (
-            ErrorJournal journal, RequestTimings timings, WebVitals vitals, HealthCheckService health, TimeProvider time,
+            ErrorJournal journal, RequestTimings timings, WebVitals vitals, AppLaunches launches, HealthCheckService health, TimeProvider time,
             Household.HouseholdRegistry households, Household.SignUpLimits limits, Reminders.PushKeys pushKeys,
             Reminders.ReminderHealth reminders, UsageCounters usage, EndpointDataSource endpoints, CancellationToken ct) =>
         {
@@ -62,6 +62,8 @@ public static class OpsEndpoints
                     limits = new { minViews = WebVitals.MinViews, lcpMs = WebVitals.GoodLcpMs, inpMs = WebVitals.GoodInpMs },
                     areas = vitals.Areas(),
                     slow = vitals.Slow(),
+                    // The last openings of the installed app: first byte, first paint, ready (ms).
+                    launches = launches.Recent(),
                 },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:
@@ -93,7 +95,7 @@ public static class OpsEndpoints
         });
 
         // One page view's browser measures (js/connection.js), sent once the page is left or hidden.
-        _ = app.MapPost("/ops/vitals", async (HttpContext ctx, WebVitals vitals, CancellationToken ct) =>
+        _ = app.MapPost("/ops/vitals", async (HttpContext ctx, WebVitals vitals, AppLaunches launches, CancellationToken ct) =>
         {
             // Checked before the body is read, so a large post is never parsed. Errors carry a
             // short body, so the status code pages do not re-execute them as a page.
@@ -118,7 +120,11 @@ public static class OpsEndpoints
             }
 
             var area = report?.Path is ['/', ..] path ? RequestTimings.AreaOf(new PathString(path)) : null;
-            if (area is not null)
+            if (area is not null && report!.Launch is { } launch)
+            {
+                launches.Record(area, launch);
+            }
+            else if (area is not null)
             {
                 vitals.Record(area, report!.Lcp, report.Inp, report.Cls);
             }
