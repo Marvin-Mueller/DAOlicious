@@ -65,6 +65,7 @@ public static class AppRoutes
         .. Tabs.Select(tab => new AppRoute(tab.Path, AppRouteKind.Tab)),
 
         new("/recipe/{Id}", AppRouteKind.Page),
+        new("/sign-in", AppRouteKind.Page),
 
         // Only the app has these addresses: number of the reason, blocking ones first.
         new("/recipe/{Id}/why/{Number}", AppRouteKind.Sheet),
@@ -94,7 +95,6 @@ public static class AppRoutes
         new("/profile/areas", AppRouteKind.Browser),
         new("/profile/reminders", AppRouteKind.Browser),
         new("/profile/language", AppRouteKind.Browser),
-        new("/sign-in", AppRouteKind.Browser),
 
         // Rarely read text pages and pages for guests stay on the web (ADR 0037, point 2).
         new("/help", AppRouteKind.Browser),

@@ -165,4 +165,12 @@ public sealed record SlowVital(string Area, string Measure, double P75, double L
 /// <param name="Lcp">Largest Contentful Paint in ms.</param>
 /// <param name="Inp">Slowest interaction in ms.</param>
 /// <param name="Cls">Summed layout shift.</param>
-public sealed record VitalsReport(string? Path, double? Lcp, double? Inp, double? Cls);
+/// <param name="Launch">Set instead of the measures when the installed app was opened.</param>
+public sealed record VitalsReport(string? Path, double? Lcp, double? Inp, double? Cls, LaunchReport? Launch = null);
+
+/// <summary>Where the time of one opening of the installed app went, in ms from the tap.</summary>
+/// <param name="Ttfb">Until the first byte of the page (a waking machine and the network).</param>
+/// <param name="Fcp">Until the first paint (before it, the phone shows an empty screen).</param>
+/// <param name="Ready">Until the page and its scripts were ready.</param>
+/// <param name="Type">The browser's navigation type: <c>navigate</c> or <c>reload</c>.</param>
+public sealed record LaunchReport(double? Ttfb, double? Fcp, double? Ready, string? Type);

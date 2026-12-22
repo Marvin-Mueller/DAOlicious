@@ -8,10 +8,10 @@ public sealed class PageAssetsTests
     [Fact]
     public void Order_TokensAndBaseFirst_PrintLast_AppScriptFirst()
     {
-        var (styles, scripts) = PageAssets.Order(["roadmap.css", "print.css", "tokens.css", "cooking.css"], ["tour.js", "app.js", "cooking.js"]);
+        var (styles, scripts) = PageAssets.Order(["roadmap.css", "print.css", "tokens.css", "cooking.css"], ["tour.js", "outbox.js", "app.js", "cooking.js"]);
 
         Assert.Equal(["css/tokens.css", "app.css", "css/cooking.css", "css/roadmap.css", "css/print.css"], styles);
-        Assert.Equal(["js/app.js", "js/cooking.js", "js/tour.js"], scripts);
+        Assert.Equal(["js/app.js", "js/outbox.js", "js/cooking.js", "js/tour.js"], scripts);
     }
 
     [Fact]
