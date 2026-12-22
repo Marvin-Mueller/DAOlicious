@@ -42,10 +42,10 @@ public sealed partial class KnowledgeBase
         }
 
         var known = parts.Count(Known);
-        return known == parts.Length || (known > 0 && SingleGap(canonicalName, canonicalName) != KnowledgeGap.None) ? parts : null;
+        return known == parts.Length || (known > 0 && SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None) ? parts : null;
     }
 
-    private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName) != KnowledgeGap.Unknown;
+    private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.Unknown;
 
     /// <summary>The recipe's own words, or for a state that took over its food "Mais, tiefgekühlt".</summary>
     private string AlternativeName(string canonicalName, string alternative) =>

@@ -92,7 +92,10 @@ public static class DiaryEndpoints
             var services = ctx.RequestServices;
             var audiences = services.GetRequiredService<AudienceResolver>();
             var diary = services.GetRequiredService<DiaryStore>();
-            return NoComplaintsAt(form["day"].ToString(), audiences, now) is { } at && MarkNoComplaints(diary, person.Id, at, audiences, now)
+            // A day with complaints keeps them alone: both answers would contradict each other in the timeline and the report.
+            return NoComplaintsAt(form["day"].ToString(), audiences, now) is { } at
+                && !HasComplaints(diary, person.Id, audiences.LocalDate(at), audiences)
+                && MarkNoComplaints(diary, person.Id, at, audiences, now)
                 ? "ohne-beschwerden"
                 : NothingSaved;
         });
@@ -337,6 +340,9 @@ public static class DiaryEndpoints
         var servings = extras.Get(recipe.Id).Servings ?? recipe.Servings;
         return DiaryNutrition.Snapshot(recipe.EvaluatedFor([settings]).NutritionPerServing(servings));
     }
+
+    private static bool HasComplaints(DiaryStore diary, string personId, DateOnly day, AudienceResolver audiences) =>
+        diary.For(personId).Any(e => e.Kind == DiaryKind.Complaint && audiences.LocalDate(e.At) == day);
 
     /// <summary>Stores the day mark "without complaints" at a moment, once per person and day (the timeline's day row and the test's day check).</summary>
     internal static bool MarkNoComplaints(DiaryStore diary, string personId, DateTimeOffset at, AudienceResolver audiences, DateTimeOffset now)

@@ -54,7 +54,7 @@ public sealed partial class KnowledgeBase
                 : canonicalName;
 
     private bool IsHarmless(string medium) =>
-        SingleGap(medium, medium) == KnowledgeGap.None
+        SingleGap(medium, medium, medium) == KnowledgeGap.None
             && SingleProfile(medium, medium)?.ToLoad() is null
                 or { Histamine: ToleranceClass.WellTolerated, Lactose: LactoseLoad.None };
 }

@@ -193,4 +193,7 @@ public enum KnowledgeGap
 
     /// <summary>Allergens and lactose were checked, but the histamine list does not name the line.</summary>
     Histamine = 2,
+
+    /// <summary>The histamine list knows the line, but nobody checked its allergens and lactose.</summary>
+    Allergens = 3,
 }
