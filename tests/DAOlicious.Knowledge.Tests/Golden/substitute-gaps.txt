@@ -356,11 +356,7 @@ Almond mandeloel
 Almond mandelschnecke
 Almond marzipan
 Almond mandelhoernchen
-Almond mandelstange
 Almond mandel hoernchen
-Almond mandel stangen
-Almond mandel ecke
-Almond mandelecke
 
 ## open: No substitute fixes AnimalRennet for these entries yet.
 AnimalRennet grana
@@ -655,15 +651,18 @@ Fructans zweikorn
 Fructans boden
 Fructans eierkuchen
 Fructans gipfel
-Fructans haselnussstange
 Fructans hoernchen
-Fructans kaesestange
 Fructans kuchen
 Fructans linzertorte
-Fructans mandelstange
 Fructans nugget
-Fructans nussecke
-Fructans nussstange
+Fructans eckchen
+Fructans ecklein
+Fructans eckli
+Fructans staengchen
+Fructans staengel
+Fructans staenglein
+Fructans ecke
+Fructans stange
 Fructans palatschinke
 Fructans paniert
 Fructans strudel
@@ -672,35 +671,10 @@ Fructans torte
 Fructans torten
 Fructans waehe
 Fructans waehen
-Fructans haselnuss ecke
-Fructans haselnuss stangen
-Fructans haselnussecke
-Fructans kaese stangen
 Fructans linzer torte
 Fructans mettorte
-Fructans mandel stangen
 Fructans milchreis kuchen
 Fructans milchreiskuchen
-Fructans nuss ecke
-Fructans nuss stangen
-Fructans baumnuss ecke
-Fructans baumnuss stangen
-Fructans baumnussecke
-Fructans baumnussstange
-Fructans erdnuss ecke
-Fructans erdnuss stangen
-Fructans erdnussecke
-Fructans erdnussstange
-Fructans mandel ecke
-Fructans mandelecke
-Fructans pekannuss ecke
-Fructans pekannuss stangen
-Fructans pekannussecke
-Fructans pekannussstange
-Fructans walnuss ecke
-Fructans walnuss stangen
-Fructans walnussecke
-Fructans walnussstange
 Fructans berliner
 Fructans berliner mit
 Fructans boerek
@@ -1077,15 +1051,18 @@ Wheat zweikorn
 Gluten boden
 Gluten eierkuchen
 Gluten gipfel
-Gluten haselnussstange
 Gluten hoernchen
-Gluten kaesestange
 Gluten kuchen
 Gluten linzertorte
-Gluten mandelstange
 Gluten nugget
-Gluten nussecke
-Gluten nussstange
+Gluten eckchen
+Gluten ecklein
+Gluten eckli
+Gluten staengchen
+Gluten staengel
+Gluten staenglein
+Gluten ecke
+Gluten stange
 Gluten palatschinke
 Gluten paniert
 Gluten strudel
@@ -1097,15 +1074,18 @@ Gluten waehen
 Wheat boden
 Wheat eierkuchen
 Wheat gipfel
-Wheat haselnussstange
 Wheat hoernchen
-Wheat kaesestange
 Wheat kuchen
 Wheat linzertorte
-Wheat mandelstange
 Wheat nugget
-Wheat nussecke
-Wheat nussstange
+Wheat eckchen
+Wheat ecklein
+Wheat eckli
+Wheat staengchen
+Wheat staengel
+Wheat staenglein
+Wheat ecke
+Wheat stange
 Wheat palatschinke
 Wheat paniert
 Wheat strudel
@@ -1114,64 +1094,14 @@ Wheat torte
 Wheat torten
 Wheat waehe
 Wheat waehen
-Gluten haselnuss ecke
-Gluten haselnuss stangen
-Gluten haselnussecke
-Gluten kaese stangen
 Gluten linzer torte
 Gluten mettorte
-Gluten mandel stangen
 Gluten milchreis kuchen
 Gluten milchreiskuchen
-Gluten nuss ecke
-Gluten nuss stangen
-Wheat haselnuss ecke
-Wheat haselnuss stangen
-Wheat haselnussecke
-Wheat kaese stangen
 Wheat linzer torte
 Wheat mettorte
-Wheat mandel stangen
 Wheat milchreis kuchen
 Wheat milchreiskuchen
-Wheat nuss ecke
-Wheat nuss stangen
-Gluten baumnuss ecke
-Gluten baumnuss stangen
-Gluten baumnussecke
-Gluten baumnussstange
-Gluten erdnuss ecke
-Gluten erdnuss stangen
-Gluten erdnussecke
-Gluten erdnussstange
-Gluten mandel ecke
-Gluten mandelecke
-Gluten pekannuss ecke
-Gluten pekannuss stangen
-Gluten pekannussecke
-Gluten pekannussstange
-Gluten walnuss ecke
-Gluten walnuss stangen
-Gluten walnussecke
-Gluten walnussstange
-Wheat baumnuss ecke
-Wheat baumnuss stangen
-Wheat baumnussecke
-Wheat baumnussstange
-Wheat erdnuss ecke
-Wheat erdnuss stangen
-Wheat erdnussecke
-Wheat erdnussstange
-Wheat mandel ecke
-Wheat mandelecke
-Wheat pekannuss ecke
-Wheat pekannuss stangen
-Wheat pekannussecke
-Wheat pekannussstange
-Wheat walnuss ecke
-Wheat walnuss stangen
-Wheat walnussecke
-Wheat walnussstange
 Gluten berliner
 Gluten berliner mit
 Gluten boerek
@@ -1335,10 +1265,6 @@ Hazelnut haselnusseis
 Hazelnut haselnussoel
 Hazelnut haselnussschnecke
 Hazelnut nutella
-Hazelnut haselnussstange
-Hazelnut haselnuss ecke
-Hazelnut haselnuss stangen
-Hazelnut haselnussecke
 
 ## open: No substitute fixes Honey for these entries yet.
 Honey honigkuchen
@@ -1764,9 +1690,7 @@ Milk weisse schoggi
 Milk weisse schokolade
 Milk zaziki
 Milk eierkuchen
-Milk kaesestange
 Milk palatschinke
-Milk kaese stangen
 Milk milchreis kuchen
 Milk milchreiskuchen
 Milk casein
@@ -1795,6 +1719,14 @@ Molluscs frutti
 Molluscs meeresfruechte
 Molluscs burgunderschnecke
 Molluscs seeschnecke
+Molluscs achat schnecke
+Molluscs burgunder schnecke
+Molluscs meer schnecke
+Molluscs meeres schnecke
+Molluscs see schnecke
+Molluscs strand schnecke
+Molluscs turm schnecke
+Molluscs wellhorn schnecke
 Molluscs turmschnecke
 
 ## open: No substitute fixes MugwortPollenFoods for these entries yet (spices and herbs: leaving them out is often the swap).
@@ -1987,39 +1919,11 @@ Nickel walnusskern
 Nickel walnussmehl
 Nickel walnussstueck
 Nickel zimtstern
-Nickel haselnussstange
 Nickel linzertorte
 Nickel vollkornreiskuchen
 Nickel mandelhoernchen
-Nickel mandelstange
-Nickel nussecke
-Nickel nussstange
-Nickel haselnuss ecke
-Nickel haselnuss stangen
-Nickel haselnussecke
 Nickel linzer torte
 Nickel mandel hoernchen
-Nickel mandel stangen
-Nickel nuss ecke
-Nickel nuss stangen
-Nickel baumnuss ecke
-Nickel baumnuss stangen
-Nickel baumnussecke
-Nickel baumnussstange
-Nickel erdnuss ecke
-Nickel erdnuss stangen
-Nickel erdnussecke
-Nickel erdnussstange
-Nickel mandel ecke
-Nickel mandelecke
-Nickel pekannuss ecke
-Nickel pekannuss stangen
-Nickel pekannussecke
-Nickel pekannussstange
-Nickel walnuss ecke
-Nickel walnuss stangen
-Nickel walnussecke
-Nickel walnussstange
 Nickel brownie
 Nickel gyoza dip
 Nickel gyoza sauce
@@ -2096,16 +2000,8 @@ Nightshades tonkatsusosse
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
 Peanut erdnussoel
-Peanut erdnuss ecke
-Peanut erdnuss stangen
-Peanut erdnussecke
-Peanut erdnussstange
 
 ## open: No substitute fixes Pecan for these entries yet (backlog nut-sesame-soy-swaps).
-Pecan pekannuss ecke
-Pecan pekannuss stangen
-Pecan pekannussecke
-Pecan pekannussstange
 
 ## open: No substitute fixes PineNuts for these entries yet.
 PineNuts pignolen
@@ -2392,46 +2288,14 @@ TreeNuts vanillekipferl
 TreeNuts walnusseis
 TreeNuts walnussoel
 TreeNuts zimtstern
-TreeNuts haselnussstange
 TreeNuts linzertorte
 TreeNuts mandelhoernchen
-TreeNuts mandelstange
-TreeNuts nussecke
-TreeNuts nussstange
-TreeNuts haselnuss ecke
-TreeNuts haselnuss stangen
-TreeNuts haselnussecke
 TreeNuts linzer torte
 TreeNuts mandel hoernchen
-TreeNuts mandel stangen
-TreeNuts nuss ecke
-TreeNuts nuss stangen
-TreeNuts baumnuss ecke
-TreeNuts baumnuss stangen
-TreeNuts baumnussecke
-TreeNuts baumnussstange
-TreeNuts mandel ecke
-TreeNuts mandelecke
-TreeNuts pekannuss ecke
-TreeNuts pekannuss stangen
-TreeNuts pekannussecke
-TreeNuts pekannussstange
-TreeNuts walnuss ecke
-TreeNuts walnuss stangen
-TreeNuts walnussecke
-TreeNuts walnussstange
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnusseis
 Walnut walnussoel
-Walnut baumnuss ecke
-Walnut baumnuss stangen
-Walnut baumnussecke
-Walnut baumnussstange
-Walnut walnuss ecke
-Walnut walnuss stangen
-Walnut walnussecke
-Walnut walnussstange
 
 ## open: Sulphites named as an additive on a label (sulphured dried fruit has the swap "ungeschwefelt"). The swap is the same product without the additive, which needs a product hint rather than another ingredient.
 Sulphites schwefeldioxid
