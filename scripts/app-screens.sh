@@ -16,11 +16,10 @@
 set -euo pipefail
 
 # Name, then the addresses to open one after the other (a sheet lies over its page). Add a
-# page when it gets real content in the app.
+# page when it gets real content in the app. The sheets of the list (/for, /filter, /sort) are
+# empty without a signed-in household, so they wait for a made-up one.
 PAGES="
 recipes /
-for /for
-filter /filter
 recipe /recipe/demo-3
 why /recipe/demo-3 /recipe/demo-3/why/1
 swap /recipe/demo-3 /recipe/demo-3/swap/1
@@ -112,15 +111,16 @@ crash_log() {
 
 take() {
   mkdir -p "$OUT"
-  # The first start is the slowest: the system is still busy after booting.
-  local wait=25 failed=false name addresses file
+  # The first start is the slowest: the system is still busy after booting. A sheet has been
+  # seen without its content after 12 s.
+  local wait=30 failed=false name addresses file
   # Through descriptor 3: adb would swallow the list from standard input.
   while read -r name addresses <&3; do
     [ -n "$name" ] || continue
     look light
     start "$addresses"
     sleep "$wait"
-    wait=12
+    wait=20
     file="$OUT/$platform-$name"
     shoot "$file-light.png"
     look dark
