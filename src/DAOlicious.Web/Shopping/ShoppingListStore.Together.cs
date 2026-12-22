@@ -34,8 +34,9 @@ public sealed partial class ShoppingListStore
     }
 
     /// <summary>
-    /// Starts (or replaces) the split for the current trip. Needs a chosen market and at least
-    /// <see cref="MinShoppersTogether"/> parts; returns false otherwise and changes nothing.
+    /// Starts (or replaces) the split of the list. Needs at least <see cref="MinShoppersTogether"/>
+    /// parts; returns false otherwise and changes nothing. Without a chosen market the parts are
+    /// departments in the default walking order; choosing a market later ends that split.
     /// <paramref name="byMarket"/>: the parts are markets of the trip (42c), not departments.
     /// </summary>
     public bool StartTogether(IReadOnlyList<ShoppingPart> parts, DateTimeOffset now, bool byMarket = false)
@@ -43,7 +44,7 @@ public sealed partial class ShoppingListStore
         ArgumentNullException.ThrowIfNull(parts);
         lock (_gate)
         {
-            if (TripMarketId() is null || parts.Count < MinShoppersTogether)
+            if (parts.Count < MinShoppersTogether)
             {
                 return false;
             }
