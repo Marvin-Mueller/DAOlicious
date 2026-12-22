@@ -32,6 +32,13 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
             "el",
             "dill und petersilie",
         ),
+        ("je 1 Orange und Zitrone, Saft", 2.0, None, "orange und zitrone"),
+        ("je 1 Orange und Zitrone, Saft und abgeriebene Schale", 2.0, None, "orange und zitrone"),
+        ("je 1 rote und gelbe Peperoni, Kerne entfernt", 2.0, None, None),
+        ("je 3 Zweige Thymian und Rosmarin, Blättchen abgezupft", 6.0, "zweig", None),
+        ("je 1 EL fein gehackte Petersilie und Schnittlauch", 2.0, "el", None),
+        ("je 1 TL Salz und frisch gemahlener Pfeffer", 2.0, "tl", None),
+        ("je 1 el thymian und rosmarin", 2.0, "el", "thymian und rosmarin"),
         ("2 Schnitze Bio-Limetten", 2.0, "schnitz", "bio-limetten"),
         ("1 Schnitz Melone", 1.0, "schnitz", "melone"),
         ("je 1 rote und gelbe Peperoni (oder Tomate und Gurke)", 2.0, None, None),
@@ -60,6 +67,9 @@ def test_amounts(line: str, amount: float, unit: str | None, name: str | None) -
         ("2 Zwiebeln geschält und fein gehackt", "zwiebel"),
         ("2 Tomaten geschält und gehackt", "tomate"),
         ("2 Tomaten gehackt und entkernt", "tomate"),
+        ("2 Tomaten gehäutet und gewürfelt", "tomate"),
+        ("2 Zwiebeln geschält & gewürfelt", "zwiebel"),
+        ("2 Karotten gewürfelt oder geraspelt", "karotte"),
         ("Zwiebeln und Knoblauch fein gehackt", "zwiebeln und knoblauch"),
         ("100 g geröstete Mandeln grob gemahlen", "geröstete mandeln"),
         ("schwarze und grüne Oliven entsteint", "schwarze oliven und grüne oliven"),
@@ -90,6 +100,18 @@ def test_preparation_behind_the_food_is_dropped(line: str, name: str) -> None:
         ("Schweinsschulter gehackt", "schweinsschulter gehackt"),
         ("Kalbsnuss fein gehackt", "kalbsnuss fein gehackt"),
         ("Lachs gehackt", "lachs gehackt"),
+        ("Rindfleisch gehackt oder gewürfelt", "rindfleisch gehackt oder gewürfelt"),
+        # a state that stays keeps the one joined to it
+        ("500 g Kartoffeln gekocht und geschält", "kartoffeln gekocht und geschält"),
+        ("4 Eier gekocht und halbiert", "eier gekocht und halbiert"),
+        (
+            "100 g Tomaten getrocknet und in Streifen geschnitten",
+            "tomaten getrocknet und in streifen geschnitten",
+        ),
+        (
+            "200 g Lachs geräuchert und in Streifen geschnitten",
+            "lachs geräuchert und in streifen geschnitten",
+        ),
         ("1 dl Orangensaft frisch gepresst", "orangensaft frisch gepresst"),
         ("100 g Tomaten getrocknet", "tomaten getrocknet"),
         ("200 g Lachs geräuchert", "lachs geräuchert"),
@@ -118,3 +140,24 @@ def test_a_state_that_names_the_food_stays(line: str, name: str) -> None:
 )
 def test_colours_share_their_noun(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+_STATES = (
+    "gekocht",
+    "geräuchert",
+    "blanchiert",
+    "geschält",
+    "fein gehackt",
+    "gepresst",
+    "am Stück",
+)
+_JOINERS = ("und", "oder", "&", "sowie", "bzw.", "/", "+")
+
+
+@pytest.mark.parametrize("joiner", _JOINERS)
+def test_no_name_ends_in_a_joiner(joiner: str) -> None:
+    for food in ("Kartoffeln", "Rindfleisch", "Lachs", "Knoblauch"):
+        for first in _STATES:
+            for last in _STATES:
+                name = parse_ingredient(f"200 g {food} {first} {joiner} {last}").name
+                assert not name.endswith((*_JOINERS, "-", ",")), name

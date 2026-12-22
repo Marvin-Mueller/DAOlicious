@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from daolicious_ingest.prepared_states import HOW
+
 # Every fraction Unicode has a sign for. A sign missing here would stay in the name ("⅕ kg
 # kalbsbrust") and take its amount and unit along; the value comes from Unicode itself.
 _FRACTION_SIGNS = "¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞"
@@ -19,9 +21,9 @@ _EACH_RE = re.compile(rf"^je\s+(?=[\d{_FRACTION_SIGNS}])", re.IGNORECASE)
 
 _BRACKET_RE = re.compile(r"\([^()]*\)")
 _PURPOSE_RE = re.compile(r"\s+(?:zum|zur|f(?:ü|ue)r|nach)\s.*$", re.IGNORECASE)
-_LIST_RE = re.compile(r"\s*(?:,|&|\bund\b)\s*")
-# A noun, with adjectives in front: "Pfeffer", "gehackte Petersilie".
-_FOOD_RE = re.compile(r"(?:[a-zäöüß]+(?:e|er|es|en)\s+)*[A-ZÄÖÜ]")
+_AND_RE = re.compile(r"\s*(?:&|\bund\b)\s*")
+# A noun, with adjectives in front: "Pfeffer", "frisch gemahlener Pfeffer".
+_FOOD_RE = re.compile(rf"(?:{HOW}[a-zäöüß]+(?:e|er|es|en)\s+)*[A-ZÄÖÜ]")
 
 
 def read_amount(text: str) -> tuple[float | None, str]:
@@ -53,12 +55,19 @@ def of_each(amount: float | None, line: str, foods: str) -> float | None:
 
 
 def _count_foods(text: str) -> int:
-    """How many foods *text* lists with commas, "und" or "&"; a cut ("in Streifen") is none."""
+    """How many foods *text* joins with "und" or "&": "Salz, Pfeffer und Zucker" are three.
+
+    Commas list foods only in front of the first joiner; behind it they start the preparation
+    ("Orange und Zitrone, Saft und Schale" are two).
+    """
     listed = _PURPOSE_RE.sub("", _BRACKET_RE.sub("", text)).strip()
-    pieces = _LIST_RE.split(listed)
+    first, *joined = _AND_RE.split(listed, maxsplit=1)
+    if not joined:
+        return 1
+    pieces = [*first.split(","), *_AND_RE.split(joined[0].split(",")[0])]
     if listed.islower():
-        return len(pieces) if "," not in listed else 1
-    return sum(bool(_FOOD_RE.match(piece)) for piece in pieces)
+        return len(pieces)
+    return sum(bool(_FOOD_RE.match(piece.strip())) for piece in pieces)
 
 
 def _mixed_number(whole: float, rest: str) -> tuple[float, str]:
