@@ -1,0 +1,35 @@
+@if (Refused is { } refused)
+{
+    <Notice Kind="warn" Title="@T["App.Refused"]">
+        @if (refused.Count > 0)
+        {
+            if (Texts)
+            {
+                foreach (var text in refused)
+                {
+                    <p class="recipe-note__text notice__quote">@text</p>
+                }
+            }
+            else
+            {
+                <p>@string.Join(", ", refused)</p>
+            }
+        }
+        <p>@Text</p>
+        <span class="notice__action"><button type="button" class="btn btn--quiet" @onclick="OnSeen">@T["Common.Close"]</button></span>
+    </Notice>
+}
+
+@code {
+    /// <summary>What the server did not take, empty when it has no words of its own; null when it took all.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string>? Refused { get; set; }
+
+    /// <summary>They are whole texts someone wrote, shown as written; otherwise names for one line.</summary>
+    [Parameter] public bool Texts { get; set; }
+
+    /// <summary>What the person can do about it.</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The person closed the notice.</summary>
+    [Parameter] public EventCallback OnSeen { get; set; }
+}

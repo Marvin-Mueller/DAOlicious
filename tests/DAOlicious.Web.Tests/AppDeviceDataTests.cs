@@ -333,6 +333,162 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         Assert.Empty(Home.MealPlan.GetAll());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADishPlannedAndMovedOfflineArrivesOnceOnItsNewDay(bool answersGetLost)
+    {
+        _ = await _device.SyncAsync();
+        var tomorrow = _device.WeekPlan()!.Today.AddDays(1);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        var shown = Assert.Single(_device.WeekPlan()!.Meals).Id;
+        _device.MoveMeal(shown, tomorrow.AddDays(1), MealSlot.Lunch);
+        Assert.Equal((tomorrow.AddDays(1), MealSlot.Lunch), Where(_device.WeekPlan()!.Meals));
+        if (answersGetLost)
+        {
+            _network.LoseAnswers = true;
+            _ = await _device.SendAsync();
+            _ = await _device.SendAsync();
+            _network.LoseAnswers = false;
+        }
+
+        Assert.Null(await _device.SyncAsync());
+
+        Assert.Equal((tomorrow.AddDays(1), MealSlot.Lunch), Where(Home.MealPlan.GetAll()));
+        Assert.Equal((tomorrow.AddDays(1), MealSlot.Lunch), Where(_device.WeekPlan()!.Meals));
+        Assert.Empty(_device.Refused());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AMovedDishCanBeRemovedBeforeTheMoveWasSent(bool answersGetLost)
+    {
+        _ = await _device.SyncAsync();
+        var tomorrow = _device.WeekPlan()!.Today.AddDays(1);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        _device.MoveMeal(Assert.Single(_device.WeekPlan()!.Meals).Id, tomorrow.AddDays(1), MealSlot.Dinner);
+        if (answersGetLost)
+        {
+            _network.LoseAnswers = true;
+            _ = await _device.SendAsync();
+            _network.LoseAnswers = false;
+        }
+
+        _device.RemoveMeal(Assert.Single(_device.WeekPlan()!.Meals).Id);
+        Assert.Empty(_device.WeekPlan()!.Meals);
+
+        Assert.Null(await _device.SyncAsync());
+        Assert.Empty(_device.WeekPlan()!.Meals);
+        Assert.Empty(Home.MealPlan.GetAll());
+    }
+
+    [Fact]
+    public async Task ADishMovedTwiceAndPlannedAgainBetweenStaysTwoDishesWhenAnswersGetLost()
+    {
+        _ = await _device.SyncAsync();
+        var first = _device.WeekPlan()!.Today;
+        _device.Plan(first, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        Assert.Null(await _device.SendAsync());
+        var id = Assert.Single(_device.WeekPlan()!.Meals).Id;
+
+        _device.MoveMeal(id, first.AddDays(1), MealSlot.Dinner);
+        _device.MoveMeal(id, first.AddDays(2), MealSlot.Dinner);
+        _device.Plan(first.AddDays(1), MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        for (var i = 0; i < 3; i++)
+        {
+            _network.LoseAnswers = true;
+            _ = await _device.SendAsync();
+            _network.LoseAnswers = false;
+            _ = await _device.SendAsync();
+        }
+
+        Assert.Equal([first.AddDays(1), first.AddDays(2)], Home.MealPlan.GetAll().Select(m => m.Day).Order());
+        Assert.Equal([first.AddDays(1), first.AddDays(2)], _device.WeekPlan()!.Meals.Select(m => m.Day));
+    }
+
+    [Theory]
+    [InlineData("r1")]
+    [InlineData("r2")]
+    public async Task ADishPlannedAgainStaysRemovedWhileAMoveWaits(string moved)
+    {
+        _ = await _device.SyncAsync();
+        var today = _device.WeekPlan()!.Today;
+        var tomorrow = today.AddDays(1);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        _device.Plan(tomorrow, MealSlot.Lunch, _device.Recipe("r2")!, "alle");
+        Assert.Null(await _device.SyncAsync());
+        string IdOf(string recipe)
+        {
+            return _device.WeekPlan()!.Meals.Single(m => m.RecipeId == recipe).Id;
+        }
+
+        Home.MealPlan.Remove(IdOf("r1"), today);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, _me);
+        _device.MoveMeal(IdOf(moved), tomorrow.AddDays(1), MealSlot.Dinner);
+        _device.RemoveMeal(IdOf("r1"));
+
+        Assert.Null(await _device.SyncAsync());
+        Assert.Equal("r2", Assert.Single(Home.MealPlan.GetAll()).RecipeId);
+        Assert.Equal("r2", Assert.Single(_device.WeekPlan()!.Meals).RecipeId);
+    }
+
+    [Fact]
+    public async Task ADishIsFoundUnderTheIdItHadBeforeTheServerGaveItOne()
+    {
+        _ = await _device.SyncAsync();
+        _device.Plan(_device.WeekPlan()!.Today, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        var local = Assert.Single(_device.WeekPlan()!.Meals).Id;
+        Assert.Null(await _device.SendAsync());
+
+        Assert.NotEqual(local, _device.PlannedMeal(local)!.Id);
+        Assert.Null(_device.PlannedMeal("weg"));
+    }
+
+    [Fact]
+    public async Task AMoveTheServerRefusesNamesTheDish_WhichStaysWhereItWas()
+    {
+        _ = await _device.SyncAsync();
+        var today = _device.WeekPlan()!.Today;
+        _device.Plan(today, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        Assert.Null(await _device.SendAsync());
+        Assert.Null(_device.RefusedMeals());
+
+        _device.MoveMeal(Assert.Single(_device.WeekPlan()!.Meals).Id, today.AddDays(PlanDays.Ahead + 1), MealSlot.Dinner);
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Equal(["Suppe"], _device.RefusedMeals());
+        Assert.Equal((today, MealSlot.Dinner), Where(_device.WeekPlan()!.Meals));
+    }
+
+    [Fact]
+    public async Task ACookedDishIsLoggedOncePerPerson_AndOnlyToday()
+    {
+        _ = Home.People.Save(null, "Kim", Histamine);
+        _ = await _device.SyncAsync();
+        var today = DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime);
+        var meal = new PlannedMeal("m1", today, MealSlot.Dinner, "r1", "Suppe", "alle");
+        Assert.Null(_device.IsCooked(meal with { Day = today.AddDays(1) }));
+        Assert.Null(_device.IsCooked(meal with { Day = today.AddDays(-1) }));
+
+        _device.LogMeal(_me, DateTimeOffset.UtcNow, _device.Recipe("r1"));
+        Assert.False(_device.IsCooked(meal));
+        _device.LogCooked(meal);
+        Assert.True(_device.IsCooked(meal));
+        _device.LogCooked(meal);
+        var deleted = meal with { RecipeId = "weg", RecipeTitle = "Auflauf" };
+        _device.LogCooked(deleted);
+        Assert.True(_device.IsCooked(deleted));
+        _device.LogCooked(deleted);
+        Assert.Null(await _device.SyncAsync());
+        Assert.True(_device.IsCooked(deleted));
+
+        var people = _device.Household!.People.Count;
+        Assert.True(people > 1);
+        Assert.Equal(people, _device.Diary()!.Entries.Count(e => e.RecipeId == "r1"));
+        Assert.Equal(people, _device.Diary()!.Entries.Count(e => e.Title == "Auflauf"));
+    }
+
     [Fact]
     public async Task ALongOwnLineKeepsTheTickMadeBeforeTheFirstAnswer()
     {
@@ -369,7 +525,9 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         Assert.Equal("r1", Assert.Single(refused.OfType<MealPlanned>()).RecipeId);
         Assert.Equal(["Reis", DeviceNetwork.Unreadable], refused.OfType<DiaryAdded>().Select(d => d.Entry.Text).Order(StringComparer.Ordinal));
 
-        _device.ClearRefused();
+        _device.ClearRefused(OutboxLane.Diary);
+        Assert.Equal("r1", Assert.IsType<MealPlanned>(Assert.Single(_device.Refused())).RecipeId);
+        _device.ClearRefused(OutboxLane.Plan);
         Assert.Empty(_device.Refused());
         _network.Requests.Clear();
         _ = await _device.SendAsync();
@@ -445,6 +603,125 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     private DeviceData Open() => new(Path.Combine(_dir, "device.db"), _api);
+
+    [Fact]
+    public async Task WhatIsKeptWithARecipeCountsOfflineAndArrivesOnce()
+    {
+        _ = await _device.SyncAsync();
+        _network.Offline = true;
+
+        _device.SetFavorite("r1", true);
+        _device.SetServings("r1", 6);
+        _device.SetNote("r1", "  Mehr Zitrone\r\nund Dill ");
+        var expected = new AppRecipeExtras(Favorite: true, 6, "Mehr Zitrone\nund Dill");
+        Assert.Equal(expected, _device.StoredRecipe("r1")!.Extras);
+        Assert.Equal(AppApiFailure.Offline, await _device.SendAsync());
+        Restart();
+        // The shopping list says "not synced yet" only for its own changes.
+        Assert.Equal((true, false), (_device.IsWaiting(OutboxLane.Recipes), _device.IsWaiting(OutboxLane.Shopping)));
+        Assert.Equal([expected, null], _device.Recipes().Select(r => r.Extras));
+
+        _network.Offline = false;
+        Assert.Null(await _device.SendAsync());
+
+        Assert.False(_device.HasWaiting);
+        Assert.Equal([expected, null], _device.Recipes().Select(r => r.Extras));
+        var stored = Home.Extras.Get("r1");
+        Assert.Equal((true, 6, "Mehr Zitrone\nund Dill"), (stored.Favorite, stored.Servings, stored.Note));
+        _ = Assert.NotNull(stored.FavoriteSince);
+
+        _device.SetNote("r1", null);
+        _device.SetFavorite("r1", false);
+        Assert.Null(await _device.SendAsync());
+        Assert.Equal(new AppRecipeExtras(Favorite: false, 6, null), _device.StoredRecipe("r1")!.Extras);
+        Assert.Null(Home.Extras.Get("r1").Note);
+    }
+
+    /// <summary>The stored recipes are then no longer what the server's version names, so "nothing changed" would keep the old state.</summary>
+    [Fact]
+    public async Task AChangeTakenBackOnTheWebArrivesOnTheDevice()
+    {
+        _ = await _device.SyncAsync();
+        _device.SetFavorite("r1", true);
+        Assert.Null(await _device.SendAsync());
+        Assert.True(_device.StoredRecipe("r1")!.Extras!.Favorite);
+
+        Home.Extras.SetFavorite("r1", false);
+        Assert.Null(await _device.SyncAsync());
+
+        Assert.Null(_device.StoredRecipe("r1")!.Extras);
+        Assert.Null(_device.Recipes()[0].Extras);
+    }
+
+    [Fact]
+    public async Task TheRecipesOwnPortionsStoreNothing()
+    {
+        _query.Setup("r1", _query.GetById("r1")! with { Servings = 4 });
+        _ = await _device.SyncAsync();
+        _device.SetServings("r1", 6);
+        Assert.Null(await _device.SendAsync());
+        Assert.Equal(6, Home.Extras.Get("r1").Servings);
+
+        _device.SetServings("r1", 4);
+        Assert.Null(_device.StoredRecipe("r1")!.Extras);
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Null(_device.StoredRecipe("r1")!.Extras);
+        Assert.Null(Home.Extras.Get("r1").Servings);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => _device.SetServings("r1", Portions.MaxServings + 1));
+    }
+
+    [Fact]
+    public async Task AChangeToARecipeThatIsGoneIsNamedAndTheOthersArrive()
+    {
+        _ = await _device.SyncAsync();
+        _device.SetFavorite("weg", true);
+        _device.SetNote("r2", "Mit Dill");
+
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Equal([new FavoriteSet("weg", true)], _device.Refused());
+        Assert.Equal("Mit Dill", Home.Extras.Get("r2").Note);
+        Assert.False(Home.Extras.Get("weg").Favorite);
+    }
+
+    [Fact]
+    public async Task ANoteOnARecipeInTheTrashIsRefused()
+    {
+        _ = await _device.SyncAsync();
+        Home.Extras.SetDeleted("r1", DateTimeOffset.UtcNow);
+        _device.SetNote("r1", "Mehr Salz");
+
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Equal([new NoteWritten("r1", "Mehr Salz")], _device.Refused());
+        Assert.Null(Home.Extras.Get("r1").Note);
+    }
+
+    [Fact]
+    public async Task TheServerRefusesTooManyOrImpossibleChangesToRecipes()
+    {
+        var refused = await Assert.ThrowsAsync<AppApiException>(() => _api.SyncRecipesAsync(
+            new([.. Enumerable.Repeat(new AppRecipeChange(AppRecipeChangeKind.Favorite, "r1"), 201)])));
+        Assert.Equal(AppApiFailure.Rejected, refused.Failure);
+
+        var answer = await _api.SyncRecipesAsync(new(
+        [
+            new(AppRecipeChangeKind.Servings, "r1", Servings: 0),
+            new(AppRecipeChangeKind.Servings, "r1", Servings: 51),
+            new(AppRecipeChangeKind.Favorite, null, Favorite: true),
+            new(AppRecipeChangeKind.Favorite, "r1", Favorite: true),
+        ]));
+
+        Assert.Equal([0, 1, 2], answer.Rejected);
+        Assert.Equal([new AppRecipeKept("r1", new AppRecipeExtras(Favorite: true, null, null))], answer.Recipes);
+    }
+
+    private static (DateOnly Day, MealSlot Meal) Where(IEnumerable<PlannedMeal> meals)
+    {
+        var meal = Assert.Single(meals);
+        return (meal.Day, meal.Meal);
+    }
 
     private void Restart()
     {

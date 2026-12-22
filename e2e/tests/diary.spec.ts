@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet, deleteDiaryEntry } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // Food and symptom diary (/diary, ADR 0025): both sheets open with a tap, an entry
@@ -35,9 +35,9 @@ test('Diary: log a meal and complaints, then delete them', async ({ page }, test
   await expectNoHorizontalScroll(page);
 
   // Delete both again.
-  await complaint.getByRole('button', { name: /Eintrag löschen/ }).click();
+  await deleteDiaryEntry(complaint);
   await expect(page.locator('.diary-item', { hasText: note })).toHaveCount(0);
-  await page.locator('.diary-item', { hasText: meal }).getByRole('button', { name: /Eintrag löschen/ }).click();
+  await deleteDiaryEntry(page.locator('.diary-item', { hasText: meal }));
   await expect(page.locator('.diary-item', { hasText: meal })).toHaveCount(0);
 });
 

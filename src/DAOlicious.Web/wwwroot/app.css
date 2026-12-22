@@ -584,7 +584,7 @@ fieldset.field > .field__label { padding: 0; }
 .row__meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-1) var(--space-2);
     font: var(--type-subhead);
 }
@@ -720,6 +720,8 @@ fieldset.field > .field__label { padding: 0; }
 .notice__icon { width: 1.25rem; height: 1.25rem; margin-top: 1px; }
 .notice__body { display: grid; gap: 2px; }
 .notice__title { font-weight: var(--weight-strong); }
+/* A text someone wrote, of several lines: set apart from the next one and from the notice's own words. */
+.notice__quote { margin-bottom: var(--space-3); }
 .notice--success { background: var(--color-ok-bg);   color: var(--color-ok); }
 .notice--warn    { background: var(--color-warn-bg); color: var(--color-warn); }
 .notice--error   { background: var(--color-stop-bg); color: var(--color-stop); }
@@ -1489,6 +1491,8 @@ fieldset.field > .field__label { padding: 0; }
 }
 .portions__for .icon { width: 1rem; height: 1rem; color: var(--color-text-2); }
 .portions__set {
+    display: inline-flex;
+    align-items: center;
     padding: 0;
     border: 0;
     background: none;
@@ -1599,6 +1603,9 @@ fieldset.field > .field__label { padding: 0; }
 
 .sheet .field + .toggle, .sheet .toggle + .field { margin-top: var(--space-2); }
 .sheet > * + * { margin-top: var(--space-4); }
+/* A form in one of the app's native sheets, which have no .sheet around their content. */
+.sheet__title + form { margin-top: var(--space-3); }
+.sheet__title + form .sheet__actions { margin-top: var(--space-4); }
 .sheet fieldset { border: 0; padding: 0; min-width: 0; }
 .sheet__actions { display: grid; gap: var(--space-2); }
 
@@ -1617,13 +1624,15 @@ fieldset.field > .field__label { padding: 0; }
 .recipe-note__text { white-space: pre-line; overflow-wrap: anywhere; line-height: var(--leading-body); }
 
 /* "Tolerated it?" per person: name with answer on the left, yes/no or "Change" on the right. */
-/* On the recipe page "Wie war's?" folds away; the heading is the toggle. */
-.tried__summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); cursor: pointer; list-style: none; }
-.tried__summary::-webkit-details-marker { display: none; }
-.tried__summary .section__title { margin: 0; }
-.tried__chevron { width: 1.125rem; height: 1.125rem; margin-left: auto; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
-.tried__fold[open] .tried__chevron { transform: rotate(180deg); }
-.tried__fold[open] > .tried__summary { margin-bottom: var(--space-2); }
+/* A section that folds away under its heading (SectionFold.razor). */
+.fold__summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); cursor: pointer; list-style: none; }
+.fold__summary::-webkit-details-marker { display: none; }
+.fold__summary .section__title { margin: 0; }
+.fold__value { margin-left: auto; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.fold__chevron { flex: none; width: 1.125rem; height: 1.125rem; margin-left: auto; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
+.fold__value + .fold__chevron { margin-left: 0; }
+.fold[open] > .fold__summary { margin-bottom: var(--space-2); }
+.fold[open] > .fold__summary .fold__chevron { transform: rotate(180deg); }
 .tried__hint { margin-bottom: var(--space-3); }
 .tried__list { list-style: none; display: grid; gap: var(--space-2); }
 .tried__row {

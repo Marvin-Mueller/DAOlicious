@@ -1,15 +1,15 @@
-import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openSavedRecipe, fillRows } from './fixtures';
 
 // Lines no rating list knows (ADR 0070): "Why?" names them for the people they matter to, and
 // they alone make the recipe yellow "Ungeprüft", never "Passt" or "Mit Anpassung" (ADR 0074).
-test('Recipe page: "Why?" names an ingredient that is on none of our lists', async ({ page }, testInfo) => {
+test('Recipe page: "Why?" names an ingredient that is on none of our lists', { tag: '@ingest' }, async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/draft\//);
 
   const title = `Reis mit Asant ${testInfo.project.name}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill('200 g Reis\n1 Prise Asant');
+  await fillRows(page, 'Ingredient', '200 g Reis\n1 Prise Asant');
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await openSavedRecipe(page, title, 20_000);
   await expect(page.locator('h1')).toHaveText(title);
@@ -27,7 +27,7 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
 
 // "Vertrage ich" right in that row: one tap puts the line on the person's "tolerates" list, the
 // note is gone and the recipe is no longer "Ungeprüft" for them.
-test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ page }, testInfo) => {
+test('Recipe page: tapping a line under "Why?" notes it as tolerated', { tag: '@ingest' }, async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/draft\//);
@@ -36,7 +36,7 @@ test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ 
   const spice = `Testkraut${testInfo.project.name.replace(/[^a-z]/gi, '')}`;
   const title = `Wasser mit ${spice}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill(`500 ml Wasser\n1 TL ${spice}`);
+  await fillRows(page, 'Ingredient', `500 ml Wasser\n1 TL ${spice}`);
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await openSavedRecipe(page, title, 20_000);
   await expect(page.locator('.verdict-panel__label')).toHaveText('Ungeprüft');

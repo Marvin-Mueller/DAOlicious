@@ -1,0 +1,39 @@
+@using DAOlicious.Web.Diary
+@* What somebody feels and how strongly. The web posts the fields, the app binds them. *@
+<fieldset class="field">
+    <legend class="field__label">@T["Diary.Complaint.Kinds"]</legend>
+    <div class="chip-choices">
+        @foreach (var kind in DiaryEntry.ComplaintKinds)
+        {
+            <label class="chip">
+                <input type="checkbox" name="complaint" value="@kind" checked="@Kinds.HasFlag(kind)" @onchange="() => KindsChanged.InvokeAsync(Kinds ^ kind)" class="visually-hidden" />
+                <Icon Name="check" Class="chip__check" />@DiaryText.Complaint(kind, T)
+            </label>
+        }
+    </div>
+</fieldset>
+<fieldset class="field">
+    <legend class="field__label">@T["Diary.Strength"]</legend>
+    <div class="segmented segmented--fill segmented--radio">
+        @foreach (var strength in DiaryEntry.Strengths)
+        {
+            <label class="segmented__item">
+                <input type="radio" name="strength" value="@strength" checked="@(strength == Strength)" @onchange="() => StrengthChanged.InvokeAsync(strength)" class="visually-hidden" />@DiaryText.Strength(strength, T)
+            </label>
+        }
+    </div>
+</fieldset>
+
+@code {
+    /// <summary>The chosen kinds.</summary>
+    [Parameter] public Complaints Kinds { get; set; }
+
+    /// <summary>A kind was switched on or off.</summary>
+    [Parameter] public EventCallback<Complaints> KindsChanged { get; set; }
+
+    /// <summary>The chosen strength (1 to 3).</summary>
+    [Parameter] public int Strength { get; set; } = 2;
+
+    /// <summary>Another strength was chosen.</summary>
+    [Parameter] public EventCallback<int> StrengthChanged { get; set; }
+}

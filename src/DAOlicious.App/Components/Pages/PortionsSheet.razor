@@ -1,0 +1,22 @@
+@page "/recipe/{Id}/portions"
+@inherits HouseholdView
+
+@* The portions the recipe is written for, in a native sheet (ADR 0088); saving leads back to the recipe, which closes the sheet. *@
+@if (_shown is { } shown && !Recipes.Samples)
+{
+    <RecipePortionsSheet Servings="shown.Servings" Eaten="shown.Eaten" People="shown.Party.People" OnSave="Save" />
+}
+
+@code {
+    private ShownRecipe? _shown;
+
+    [Parameter] public string Id { get; set; } = "";
+
+    protected override void Read() => _shown = Recipes.Find(Id);
+
+    private void Save(int servings)
+    {
+        _ = Household.ChangeAsync(data => data.SetServings(Id, servings));
+        Navigation.NavigateTo(AppRoutes.Recipe(Id));
+    }
+}

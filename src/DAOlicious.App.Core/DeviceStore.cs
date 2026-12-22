@@ -18,7 +18,7 @@ internal sealed record OutboxEntry(long Seq, bool Sent, DeviceChange Change);
 /// loaded again, so an answer an older app version stored and this one cannot read counts as
 /// not stored. Every call opens its own pooled connection and may run on any thread.
 /// </summary>
-internal sealed class DeviceStore : IDisposable
+internal sealed partial class DeviceStore : IDisposable
 {
     /// <summary>State names.</summary>
     public const string Account = "account", Household = "household", Shopping = "shopping", Plan = "plan", Diary = "diary", RecipesVersion = "recipes", Today = "today";
@@ -28,7 +28,11 @@ internal sealed class DeviceStore : IDisposable
 
     private readonly string _connectionString;
 
-    private sealed record RecipesStamp(string Version, string Build);
+    /// <summary>Names one state of the stored recipes.</summary>
+    /// <param name="Version">The server's version of its last answer.</param>
+    /// <param name="Build">The build that stored it.</param>
+    /// <param name="Edit">Set when an answer to a change made here has replaced a part since.</param>
+    internal sealed record RecipesStamp(string Version, string Build, string? Edit = null);
 
     /// <summary>Opens the file, creating it and its tables when missing.</summary>
     public DeviceStore(string path)
@@ -74,54 +78,72 @@ internal sealed class DeviceStore : IDisposable
     {
         using var db = Open();
         using var transaction = db.BeginTransaction(deferred: true);
-        return (Read<T>(db, name), [.. Waiting(db, lane).Select(e => e.Change)]);
+        return (Read<T>(db, name), WaitingChanges(db, lane));
     }
 
     /// <summary>
     /// Makes the file the account's: another account's data and unsent changes are deleted, so
     /// they are neither shown to nor sent for someone else.
     /// </summary>
-    public void UseAccount(string accountId)
+    /// <returns>Whether another account's data was deleted.</returns>
+    public bool UseAccount(string accountId)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
-        if (Read<string>(db, Account) is { } stored && stored != accountId)
+        var other = Read<string>(db, Account) is { } stored && stored != accountId;
+        if (other)
         {
             Clear(db);
         }
 
         Write(db, Account, accountId);
         transaction.Commit();
+        return other;
     }
 
     /// <summary>Deletes everything (signing out).</summary>
     /// <param name="unlessWaiting">Deletes nothing while the outbox holds changes.</param>
-    public void Clear(bool unlessWaiting = false)
+    /// <returns>Whether it was deleted.</returns>
+    public bool Clear(bool unlessWaiting = false)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
         if (unlessWaiting && LastSeq(db) > 0)
         {
-            return;
+            return false;
         }
 
         Clear(db);
         transaction.Commit();
+        return true;
     }
 
-    /// <summary>All stored recipes in the list's order.</summary>
-    public IReadOnlyList<AppStoredRecipe> Recipes()
+    /// <summary>
+    /// All stored recipes in the list's order as the server sent them, and the changes waiting on
+    /// top of them, from the same moment.
+    /// </summary>
+    /// <param name="known">The state the caller still has; its recipes are not read again (null in the answer).</param>
+    public (RecipesStamp? Stamp, IReadOnlyList<AppStoredRecipe>? Recipes, IReadOnlyList<DeviceChange> Waiting) RecipesWithWaiting(RecipesStamp? known)
     {
         using var db = Open();
-        return [.. Rows(db, "SELECT json FROM recipe ORDER BY position", r => Parse<AppStoredRecipe>(r.GetString(0))).OfType<AppStoredRecipe>()];
+        using var transaction = db.BeginTransaction(deferred: true);
+        var stamp = Read<RecipesStamp>(db, RecipesVersion);
+        return (stamp, stamp is not null && stamp == known ? null : Recipes(db), WaitingChanges(db, OutboxLane.Recipes));
     }
 
-    /// <summary>One stored recipe, or null.</summary>
-    public AppStoredRecipe? Recipe(string id)
+    /// <summary>One stored recipe, or null, and the changes waiting on top of it.</summary>
+    public (AppStoredRecipe? Recipe, IReadOnlyList<DeviceChange> Waiting) RecipeWithWaiting(string id)
     {
         using var db = Open();
-        return Rows(db, "SELECT json FROM recipe WHERE id = $id", r => Parse<AppStoredRecipe>(r.GetString(0)), ("$id", id)).FirstOrDefault();
+        using var transaction = db.BeginTransaction(deferred: true);
+        return (Recipe(db, id), WaitingChanges(db, OutboxLane.Recipes));
     }
+
+    private static List<AppStoredRecipe> Recipes(SqliteConnection db) =>
+        [.. Rows(db, "SELECT json FROM recipe ORDER BY position", r => Parse<AppStoredRecipe>(r.GetString(0))).OfType<AppStoredRecipe>()];
+
+    private static AppStoredRecipe? Recipe(SqliteConnection db, string id) =>
+        Rows(db, "SELECT json FROM recipe WHERE id = $id", r => Parse<AppStoredRecipe>(r.GetString(0)), ("$id", id)).FirstOrDefault();
 
     /// <summary>Replaces the stored recipes with the server's.</summary>
     public void WriteRecipes(string version, IReadOnlyList<AppStoredRecipe> recipes)
@@ -143,9 +165,11 @@ internal sealed class DeviceStore : IDisposable
     /// The version of the stored recipes. Null after an app update: the recipes were stored with
     /// the fields the old app knew, so a flag detail that is new in this one is missing in them
     /// although nothing changed on the server, and all of them are loaded again. Null too when
-    /// none of them can be read.
+    /// none of them can be read, and after <see cref="CompleteRecipes"/>: what is stored is then no
+    /// longer the answer this version names.
     /// </summary>
-    public string? KnownRecipes() => Read<RecipesStamp>(RecipesVersion) is { } stamp && stamp.Build == Build && HasRecipes() ? stamp.Version : null;
+    public string? KnownRecipes() =>
+        Read<RecipesStamp>(RecipesVersion) is { Edit: null } stamp && stamp.Build == Build && HasRecipes() ? stamp.Version : null;
 
     /// <summary>Whether the server's recipes were ever stored, by any build, in a form this one can read; also when there are none.</summary>
     public bool HasRecipes()
@@ -153,7 +177,7 @@ internal sealed class DeviceStore : IDisposable
         using var db = Open();
         // The first row answers for all in the usual case; reading every one costs too much here.
         return Read<RecipesStamp>(db, RecipesVersion) is not null
-            && (Rows(db, "SELECT json FROM recipe ORDER BY position LIMIT 1", r => Parse<AppStoredRecipe>(r.GetString(0))) is not [null] || Recipes().Count > 0);
+            && (Rows(db, "SELECT json FROM recipe ORDER BY position LIMIT 1", r => Parse<AppStoredRecipe>(r.GetString(0))) is not [null] || Recipes(db).Count > 0);
     }
 
     /// <summary>The server's recipes did not change, only their version.</summary>
@@ -186,31 +210,18 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
-    /// <summary>Takes a planned meal off the plan (<see cref="MealUndo"/>).</summary>
-    public void RemoveMeal(string mealId)
-    {
-        using var db = Open();
-        using var transaction = db.BeginTransaction();
-        var undo = MealUndo.Of(
-            MealIds(db).GetValueOrDefault(mealId, mealId), Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], Waiting(db, OutboxLane.Plan));
-        foreach (var entry in undo.Dropped)
-        {
-            Delete(db, entry.Seq);
-        }
-
-        if (undo.Removal is { } removal)
-        {
-            Add(db, removal);
-        }
-
-        transaction.Commit();
-    }
-
     /// <summary>The position of the newest waiting change, 0 when none waits; every later change gets a higher one.</summary>
     public long LastSeq()
     {
         using var db = Open();
         return LastSeq(db);
+    }
+
+    /// <summary>The position of the lane's newest waiting change, 0 when none waits.</summary>
+    public long LastSeq(OutboxLane lane)
+    {
+        using var db = Open();
+        return Rows(db, "SELECT IFNULL(MAX(seq), 0) FROM outbox WHERE lane = $lane", r => r.GetInt64(0), ("$lane", (int)lane)).Single();
     }
 
     private static long LastSeq(SqliteConnection db) =>
@@ -250,6 +261,33 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
+    /// <summary>
+    /// Takes over the server's answer to changes of recipes in one step: they leave the outbox, and
+    /// the recipes they were about keep what the server has now.
+    /// </summary>
+    public void CompleteRecipes(IReadOnlyList<AppRecipeKept> kept, IReadOnlyList<OutboxEntry> batch, IEnumerable<DeviceChange> refused)
+    {
+        using var db = Open();
+        using var transaction = db.BeginTransaction();
+        Drop(db, batch, refused);
+        var changed = false;
+        foreach (var (id, extras) in kept)
+        {
+            if (Recipe(db, id) is { } stored && stored.Extras != extras)
+            {
+                _ = Run(db, "UPDATE recipe SET json = $json WHERE id = $id", ("$id", id), ("$json", Json(stored with { Extras = extras })));
+                changed = true;
+            }
+        }
+
+        if (changed && Read<RecipesStamp>(db, RecipesVersion) is { } stamp)
+        {
+            Write(db, RecipesVersion, stamp with { Edit = Guid.NewGuid().ToString("N") });
+        }
+
+        transaction.Commit();
+    }
+
     /// <summary>Takes a change the server refuses to read out of the outbox and keeps it for a notice.</summary>
     public void Refuse(OutboxEntry entry)
     {
@@ -266,11 +304,20 @@ internal sealed class DeviceStore : IDisposable
         return [.. Rows(db, "SELECT json FROM refused ORDER BY seq", r => Parse<DeviceChange>(r.GetString(0))).OfType<DeviceChange>()];
     }
 
-    /// <summary>Forgets the refused changes once the person has seen them.</summary>
-    public void ClearRefused()
+    /// <summary>Forgets the lane's refused changes once the person has seen them.</summary>
+    public void ClearRefused(OutboxLane lane)
     {
         using var db = Open();
-        _ = Run(db, "DELETE FROM refused");
+        using var transaction = db.BeginTransaction();
+        foreach (var (seq, change) in Rows(db, "SELECT seq, json FROM refused", r => (r.GetInt64(0), Parse<DeviceChange>(r.GetString(1)))))
+        {
+            if (change?.Lane == lane)
+            {
+                _ = Run(db, "DELETE FROM refused WHERE seq = $seq", ("$seq", seq));
+            }
+        }
+
+        transaction.Commit();
     }
 
     private SqliteConnection Open()
@@ -301,10 +348,6 @@ internal sealed class DeviceStore : IDisposable
     private static void Clear(SqliteConnection db) =>
         _ = Run(db, "DELETE FROM state; DELETE FROM recipe; DELETE FROM outbox; DELETE FROM meal_id; DELETE FROM refused;");
 
-    /// <summary>The server's ids of the meals planned on this device.</summary>
-    private static Dictionary<string, string> MealIds(SqliteConnection db) =>
-        Rows(db, "SELECT local, id FROM meal_id", r => (Local: r.GetString(0), Id: r.GetString(1))).ToDictionary(m => m.Local, m => m.Id, StringComparer.Ordinal);
-
     /// <summary>
     /// The lane's changes in order, meals named by the server's id where it is known. A row this
     /// version cannot read (written by a newer one before going back) stays for the version that can.
@@ -319,9 +362,12 @@ internal sealed class DeviceStore : IDisposable
             {
                 MealRemoved removed => removed with { MealId = ids.GetValueOrDefault(removed.MealId, removed.MealId) },
                 LeftoversSet set => set with { MealId = ids.GetValueOrDefault(set.MealId, set.MealId) },
+                MealMoved moved => moved with { MealId = ids.GetValueOrDefault(moved.MealId, moved.MealId) },
                 _ => e.Change!,
             }))];
     }
+
+    private static IReadOnlyList<DeviceChange> WaitingChanges(SqliteConnection db, OutboxLane lane) => [.. Waiting(db, lane).Select(e => e.Change)];
 
     private static T? Read<T>(SqliteConnection db, string name)
         where T : class =>

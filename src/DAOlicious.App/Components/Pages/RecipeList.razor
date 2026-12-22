@@ -33,6 +33,8 @@
     <Notice>@Stale(failure)</Notice>
 }
 
+<RefusedNotice Refused="_refused" Texts Text="@T["App.Refused.Recipe"]" OnSeen="() => Household.ClearRefused(OutboxLane.Recipes)" />
+
 @if (_recipes.Count > 0)
 {
     @* The shared row (DAOlicious.UI): the same card as on the web. *@
@@ -81,6 +83,7 @@ else if (_today is { } party)
     private DeviceParty? _today;
     private RecipeListView _view = new();
     private IReadOnlyList<RecipeListItem> _recipes = [];
+    private IReadOnlyList<string>? _refused;
     private int _all;
     private AppRecipesState _state;
 
@@ -104,9 +107,10 @@ else if (_today is { } party)
     {
         _state = Recipes.State;
         _today = Recipes.Today();
+        _refused = Recipes.RefusedNotes();
         _view = RecipeListView.FromAddress(Address);
         var all = Recipes.All();
         _all = all.Count;
-        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current, T.Language.Content).Shown(_view);
+        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current, T.Language.Content, Recipes.Kept()).Shown(_view);
     }
 }

@@ -72,7 +72,7 @@ public sealed class ArticlePageTests : IDisposable
         var rating = html.IndexOf("href=\"/knowledge/rating?returnUrl=%2Fhelp%23wissen\"", StringComparison.Ordinal);
         Assert.True(rating > section);
         Assert.True(rating < html.IndexOf("href=\"/knowledge/dao?", StringComparison.Ordinal));
-        Assert.Contains("Min. Lesezeit", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("1 Min. Lesezeit", html, StringComparison.Ordinal); // says nothing on every row
     }
 
     [Fact]

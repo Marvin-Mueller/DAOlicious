@@ -88,6 +88,21 @@ public sealed class AppApiClient(HttpClient http)
         }
     }
 
+    /// <summary>A recipe picture by the web path the recipe names (<see cref="RecipePhotoPaths"/>); null when the server has none.</summary>
+    public async Task<byte[]?> PhotoAsync(string path, CancellationToken cancel = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        using var request = Request(HttpMethod.Get, path);
+        try
+        {
+            return await CallAsync(request, static (response, stop) => response.Content.ReadAsByteArrayAsync(stop), cancel).ConfigureAwait(false);
+        }
+        catch (AppApiException e) when (e.Failure == AppApiFailure.NotFound)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Asks for the product of a normalised barcode; the server starts looking up one it does not know.</summary>
     public Task<AppProductResponse> CheckProductAsync(string barcode, CancellationToken cancel = default) =>
         PostAsync<AppProductResponse>("/products/" + Uri.EscapeDataString(barcode), cancel);
@@ -119,6 +134,10 @@ public sealed class AppApiClient(HttpClient http)
     /// <summary>Sends the device's diary changes and returns the diaries after them.</summary>
     public Task<AppDiaryResponse> SyncDiaryAsync(AppDiarySyncRequest changes, CancellationToken cancel = default) =>
         PostAsync<AppDiarySyncRequest, AppDiaryResponse>("/diary/sync", changes, cancel);
+
+    /// <summary>Sends the device's changes to recipes, oldest first; the answer has the changed recipes and names the changes the server could not apply.</summary>
+    public Task<AppRecipeSyncResponse> SyncRecipesAsync(AppRecipeSyncRequest changes, CancellationToken cancel = default) =>
+        PostAsync<AppRecipeSyncRequest, AppRecipeSyncResponse>("/recipes/sync", changes, cancel);
 
     /// <summary>Ends this device's token on the server and forgets it here.</summary>
     public async Task SignOutAsync(CancellationToken cancel = default)

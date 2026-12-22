@@ -86,6 +86,79 @@ public sealed class AppRecipesTests : IDisposable
     }
 
     [Fact]
+    public async Task BothVersionsShowTheOwnPhoto_WithoutTheColourOfTheSourcePicture()
+    {
+        var source = Recipe("r1", "Suppe") with { ImagePath = "/recipe-images/r1.jpg", ImageTone = "#aa5500" };
+        _server.Recipes = [new(source with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", source, Photo: "/recipes/photo/0a.jpg")];
+        await SignInAsync();
+
+        Assert.Equal(("/recipes/photo/0a.jpg", null), (_recipes.Find("r1")!.Recipe.ImagePath, _recipes.Find("r1")!.Recipe.ImageTone));
+        Assert.Equal("/recipes/photo/0a.jpg", _recipes.Find("r1", original: true)!.Recipe.ImagePath);
+
+        _server.Recipes = [new(source, "2026-12-01")];
+        await _household.RefreshAsync();
+        Assert.Equal((source.ImagePath, source.ImageTone), (_recipes.Find("r1")!.Recipe.ImagePath, _recipes.Find("r1")!.Recipe.ImageTone));
+    }
+
+    [Fact]
+    public async Task WithoutAConnection_PagesReadAgainAndLeaveOutPicturesTheDeviceLacks()
+    {
+        _server.Recipes = [new(Recipe("r1", "Suppe") with { ImagePath = "/recipe-images/r1.jpg" }, "2026-12-01")];
+        await SignInAsync();
+        Assert.Equal("/recipe-images/r1.jpg", _recipes.All()[0].ImagePath);
+        List<string?> seen = [];
+        _household.Changed += (_, _) => seen.Add(_recipes.All()[0].ImagePath);
+
+        _server.Offline = true;
+        Assert.Null(await _data.Photos.OpenAsync("/recipe-images/r1.jpg"));
+        Assert.Equal([null], seen);
+
+        _server.Offline = false;
+        await _household.RefreshAsync();
+        Assert.Equal("/recipe-images/r1.jpg", seen[^1]);
+    }
+
+    [Fact]
+    public async Task BothVersionsShareTheNumberTheSheetSets()
+    {
+        // The original names none, our version four: the page must not offer to set what the sheet already knows.
+        _server.Recipes = [new(Recipe("r1", "Unsere Suppe") with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", Recipe("r1", "Suppe") with { Servings = null })];
+        await SignInAsync();
+
+        Assert.Equal((4, 0.5), (_recipes.Find("r1")!.Servings, _recipes.Find("r1")!.Factor));
+        Assert.False(_recipes.Find("r1")!.Unscaled);
+        // An original without a number stays as written, and the page says so.
+        Assert.True(_recipes.Find("r1", original: true)!.Unscaled);
+        Assert.Equal((4, 1), (_recipes.Find("r1", original: true)!.Servings, _recipes.Find("r1", original: true)!.Factor));
+    }
+
+    [Fact]
+    public async Task EachVersionsAmountsCountInItsOwnPortions()
+    {
+        _server.Recipes = [new(Recipe("r1", "Unsere Suppe") with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", Recipe("r1", "Suppe") with { Servings = 8 })];
+        await SignInAsync();
+
+        Assert.Equal(0.5, _recipes.Find("r1")!.Factor);
+        Assert.Equal(0.25, _recipes.Find("r1", original: true)!.Factor);
+    }
+
+    [Fact]
+    public async Task ANoteTheServerRefused_IsKeptUntilSeen()
+    {
+        await SignInAsync();
+        Assert.Null(_recipes.RefusedNotes());
+
+        await _household.ChangeAsync(data => data.SetFavorite("weg", true));
+        Assert.Empty(_recipes.RefusedNotes()!);
+
+        await _household.ChangeAsync(data => data.SetNote("weg", "Mehr Salz"));
+        Assert.Equal(["Mehr Salz"], _recipes.RefusedNotes());
+
+        _household.ClearRefused(OutboxLane.Recipes);
+        Assert.Null(_recipes.RefusedNotes());
+    }
+
+    [Fact]
     public async Task RedRecipesAreListedAsRed_AndOpen()
     {
         _server.Recipes = [new(Recipe("r2", "Shakshuka", core: true), null)];
@@ -361,6 +434,7 @@ public sealed class AppRecipesTests : IDisposable
                 "/me" => new AppMeResponse(Account, new AppDeviceInfo("d1", "iPhone", DateTimeOffset.UnixEpoch)),
                 "/household" => new AppHouseholdResponse(Account, [Alex, Robin], [new CookingGroup("g1", "Paar", ["p-alex", "p-robin"], IsDefault: true)]),
                 "/stored-recipes" => new AppStoredRecipesResponse(string.Join(',', Recipes.Select(r => r.Recipe.Id)), Recipes),
+                "/recipes/sync" => new AppRecipeSyncResponse([], [0]),
                 "/shopping-list" => new AppShoppingListResponse("1", null, []),
                 "/week-plan" => new AppWeekPlanResponse(new(2026, 12, 22), new(2027, 1, 4), []),
                 "/diary" => new AppDiaryResponse([], []),
