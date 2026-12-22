@@ -23,9 +23,17 @@
             {
                 <p class="hint adapt__changes-line">@T["Recipe.Adapt.StepNumbers", steps]</p>
             }
-            @if (LeftOutNames.Count > 0)
+            @if (LeftOutFlags.Count > 0)
             {
-                <p class="hint adapt__changes-line" data-testid="left-out">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", LeftOutNames.Distinct(StringComparer.OrdinalIgnoreCase))</p>
+                @* The lines leave the list, and with them their "i": each name opens its reason here. *@
+                <p class="hint adapt__changes-line" data-testid="left-out">
+                    @T["Recipe.Adapt.LeftOut"]
+                    @for (var i = 0; i < LeftOutFlags.Count; i++)
+                    {
+                        var flag = LeftOutFlags[i];
+                        @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Reasons.ToList().IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
+                    }
+                </p>
             }
         </div>
     }
@@ -128,8 +136,11 @@ else
     /// <summary>Render only what the adapted view changed (for the "Warum?" sheet), not the switch.</summary>
     [Parameter] public bool Changes { get; set; }
 
-    /// <summary>The lines the adapted view leaves out, by name (<see cref="Changes"/> only).</summary>
-    [Parameter] public IReadOnlyList<string> LeftOutNames { get; set; } = [];
+    /// <summary>The reasons of the lines the adapted view leaves out (<see cref="Changes"/> only).</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto> LeftOutFlags { get; set; } = [];
+
+    /// <summary>All reasons in the order of the page's "why?" sheets, to find each left-out one's sheet.</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto> Reasons { get; set; } = [];
 
     private bool ShowsAdaptedSummary => Adapts && Version is null;
 

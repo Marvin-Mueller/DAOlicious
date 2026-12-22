@@ -11,7 +11,7 @@ else if (Flags.Count == 0)
 {
     <p class="verdict-panel__text">@GreenText()</p>
 }
-else if (!Brief || Recipe.Verdict != Verdict.Yellow)
+else if (!Brief || Recipe.Verdict != Verdict.Yellow || !EveryReasonOnALine())
 {
     <VerdictLines Flags="Flags" Verdict="Recipe.Verdict" People="People" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
 }
@@ -34,6 +34,13 @@ else if (!Brief || Recipe.Verdict != Verdict.Yellow)
 
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
+
+    // Brief needs every reason's "i" on its ingredient line; otherwise the sentence's names are the only way to its sheet.
+    private bool EveryReasonOnALine()
+    {
+        var marked = IngredientMarks.Match(Recipe.Ingredients, Flags).OfType<FlaggedIngredientDto>().ToHashSet();
+        return Flags.All(marked.Contains);
+    }
 
     /// <summary>
     /// Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028),

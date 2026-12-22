@@ -40,7 +40,7 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
 
   // What changed is in the "Warum?" sheet (left-out lines: RecipePrintTests; the demo excerpt in
   // CI leaves nothing out here, the full SIGHI list does).
-  const changes = page.getByTestId('adapt-changes');
+  const changes = page.locator('[data-version-part="why-changes"]').getByTestId('adapt-changes');
   await expect(changes).toBeHidden();
   await tap(page.locator('.verdict-panel__why'));
   await expect(changes).toBeVisible();

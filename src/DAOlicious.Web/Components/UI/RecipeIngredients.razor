@@ -172,6 +172,9 @@
     public static IReadOnlyList<string> LeftOutNames(RecipeDetail recipe) =>
         [.. LeftOutMarks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>The reasons of the left-out lines, once each, so "Warum?" can open each one's sheet; empty for Red.</summary>
+    public static IReadOnlyList<FlaggedIngredientDto> LeftOutFlags(RecipeDetail recipe) => [.. LeftOutMarks(recipe).Distinct()];
+
     private static IEnumerable<FlaggedIngredientDto> LeftOutMarks(RecipeDetail recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);

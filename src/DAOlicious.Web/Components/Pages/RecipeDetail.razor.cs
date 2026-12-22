@@ -32,6 +32,7 @@ public partial class RecipeDetail
 
     /// <summary>Names of those lines, marked in the steps of the adapted view.</summary>
     private IReadOnlyList<string> _leftOutNames = [];
+    private IReadOnlyList<DAOlicious.Data.FlaggedIngredientDto> _leftOutFlags = [];
 
     /// <summary>There is an adapted view: a substitute, a line to leave out, or a portion taken out.</summary>
     private bool Adapts => _adapted is not null || _leftOut > 0

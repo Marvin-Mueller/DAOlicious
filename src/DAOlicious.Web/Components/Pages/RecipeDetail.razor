@@ -124,11 +124,7 @@ else
             <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]" Open="GapNoted">
                 <div class="why-all">
                 <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" />
-                @if (ShowAdapted)
-                {
-                    <RecipeAdaptSwitch Changes Adapted="_adapted" LeftOut="_leftOut" Split="_split" LeftOutNames="_leftOutNames" Party="@T.Text(_audience.Label)" />
-                    <RecipeWrittenVariant RecipeId="@Id" State="_written" Answered />
-                }
+                @WhyChanges(flags, Version, answered: true)
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
                 @if (tolerated.Count > 0)
                 {
@@ -253,6 +249,8 @@ else
         </div>
         @Dock(Version)
         <RecipeTimers />
+        @* What changed, on paper: the "Warum?" sheet does not print. *@
+        @WhyChanges(flags, Version, answered: false, print: true)
         @if (Alternative is (true, var other))
         {
             @* The other text, ready to swap in on the device (js/version-swap.js): same parts, other version.
@@ -264,6 +262,8 @@ else
                 @Ingredients(flags, other)
                 @Steps(other)
                 @Dock(other)
+                @WhyChanges(flags, other, answered: true)
+                @WhyChanges(flags, other, answered: false, print: true)
             </template>
         }
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
@@ -371,6 +371,22 @@ else
         }
     };
 
+    // What the adapted view changed, for the "Warum?" sheet (with the written version's answer) and,
+    // without its forms, for paper; a version part each, so the switch swaps them along.
+    private RenderFragment WhyChanges(List<FlaggedIngredientDto> flags, string? version, bool answered, bool print = false) => __builder =>
+    {
+        <div class="@(print ? "print-only" : null)" data-version-part="@(print ? "print-changes" : "why-changes")">
+            @if (ShowAdaptedFor(version))
+            {
+                <RecipeAdaptSwitch Changes Adapted="_adapted" LeftOut="_leftOut" Split="_split" LeftOutFlags="_leftOutFlags" Reasons="flags" Party="@T.Text(_audience.Label)" />
+                @if (answered)
+                {
+                    <RecipeWrittenVariant RecipeId="@Id" State="_written" Answered />
+                }
+            }
+        </div>
+    };
+
     private RenderFragment Steps(string? version) => __builder =>
     {
         <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)">
@@ -403,6 +419,7 @@ else
             _leftOut   = adaptable is null ? 0 : UI.RecipeIngredients.LeftOutLines(adaptable);
             _split     = _recipe is null || adaptable is null ? 0 : _recipe.Flags.Count - adaptable.Flags.Count;
             _leftOutNames = adaptable is null ? [] : UI.RecipeIngredients.LeftOutNames(adaptable);
+            _leftOutFlags = adaptable is null ? [] : UI.RecipeIngredients.LeftOutFlags(adaptable);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
