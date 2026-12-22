@@ -29,7 +29,7 @@ public static partial class FoodNotes
         // Same length, so that positions fit both: a word of the name never comes from a bracket.
         var withoutBrackets = Brackets().Replace(rawText, m => new string(' ', m.Length));
         var notes = foods.Select(_ => new StringBuilder()).ToList();
-        var owner = 0;
+        var owner = starts is [0, ..] ? 0 : -1; // a note in front of the first food may be another food's
         var end = 0;
         foreach (Match word in Words().Matches(canonicalName))
         {
@@ -41,7 +41,7 @@ public static partial class FoodNotes
 
             foreach (Match note in Brackets().Matches(rawText[end..at]))
             {
-                _ = notes[owner].Append(' ').Append(note.Value);
+                _ = owner < 0 ? null : notes[owner].Append(' ').Append(note.Value);
             }
 
             owner = Math.Max(owner, starts.FindLastIndex(s => s <= word.Index));

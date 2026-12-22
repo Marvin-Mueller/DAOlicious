@@ -100,7 +100,7 @@ public static partial class FoodInMedium
     private static partial Regex JoinedStates();
 
     /// <summary>How a food in such a state is cut behind an "und".</summary>
-    [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?:in\s+(?:\w+\s+){{1,2}}geschnitten|(?:(?:{HowDone}|frisch|klein)\s+)*(?:{Cut}))$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?:in\s+(?:\w+\s+){{1,2}}geschnitten|(?:(?:{HowDone}|frisch|klein)\s+)*(?:{Cut}))(?=(?:{PackBehind})?$)", RegexOptions.CultureInvariant)]
     private static partial Regex JoinedCut();
 
     /// <summary>
@@ -217,6 +217,30 @@ public static partial class FoodInMedium
 
     [GeneratedRegex($@"(?:\s+(?:{HowDone}|klein|{SameFood}|tk|{Cut}))+$", RegexOptions.CultureInvariant)]
     private static partial Regex TrailingStates();
+
+    /// <summary>
+    /// The food of a name that says behind it how it is kept, also when that makes another food of
+    /// it ("reis mariniert aus der dose" → "reis"); null when the name says nothing of the kind.
+    /// </summary>
+    internal static string? FoodOfKept(string canonicalName)
+    {
+        var name = MediumOf(canonicalName) is null ? canonicalName : InMedium().Match(canonicalName.Trim()).Groups["food"].Value;
+        name = WithoutJoinedStates(name);
+        for (var before = string.Empty; before != name;)
+        {
+            before = name;
+            name = TrailingPreparation().Replace(KeptAtEnd().Replace(WithoutTrailing(name), string.Empty), string.Empty);
+            name = TrailingJoiner().Replace(name, string.Empty);
+        }
+
+        return name == canonicalName ? null : name;
+    }
+
+    [GeneratedRegex(@"\s+(?:luftgetrocknet|geräuchert|gepökelt|gebeizt|fermentiert|gedörrt)$", RegexOptions.CultureInvariant)]
+    private static partial Regex KeptAtEnd();
+
+    [GeneratedRegex(@"\s+(?:und|&)$", RegexOptions.CultureInvariant)]
+    private static partial Regex TrailingJoiner();
 
     private static bool IsOnlyPack(string alternative) => OutOfPack().Replace($" {alternative}", string.Empty).Length == 0;
 }

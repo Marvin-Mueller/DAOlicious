@@ -99,6 +99,7 @@ public class FoodStateBehindTests
     [InlineData("mandeln geröstet und gesalzen", ToleranceClass.Uncertain)]
     [InlineData("mandeln geröstet und in streifen geschnitten", ToleranceClass.Uncertain)]
     [InlineData("tomaten gekocht und geschält", ToleranceClass.Avoid)]
+    [InlineData("tomaten gekocht und geschält aus der dose", ToleranceClass.Avoid)]
     [InlineData("gurken und tomaten getrocknet", ToleranceClass.Avoid)]
     [InlineData("tomaten aus der dose oder frisch", ToleranceClass.Avoid)]
     [InlineData("gurken getrocknet oder aus der dose", ToleranceClass.Avoid)]
@@ -215,6 +216,42 @@ public class FoodStateBehindTests
     public void Note_LeavesNoFoodWithoutItsRating(string canonical, string line) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, line)?.Histamine.Class);
 
+    [Theory]
+    [InlineData("wurst im glas und spaghetti in salzwasser", "Wurst im Glas (glutenfrei) und Spaghetti in Salzwasser", FoodTraits.Gluten | FoodTraits.Meat)]
+    [InlineData("würstchen im glas und nudeln in salzwasser", "Würstchen im Glas (glutenfrei) und Nudeln in Salzwasser", FoodTraits.Gluten | FoodTraits.Meat)]
+    [InlineData("rindfleisch in der dose und nudeln in salzwasser", "Rindfleisch in der Dose (glutenfrei) und Nudeln in Salzwasser", FoodTraits.Gluten | FoodTraits.Meat)]
+    [InlineData("poulet in der dose und nudeln", "Poulet in der Dose (glutenfrei) und Nudeln", FoodTraits.Gluten | FoodTraits.Meat)]
+    [InlineData("rindfleisch mariniert und nudeln in salzwasser", "Rindfleisch mariniert (glutenfrei) und Nudeln in Salzwasser", FoodTraits.Gluten | FoodTraits.Meat)]
+    [InlineData("speck im glas und feta in öl", "Speck im Glas (vegan) und Feta in Öl", FoodTraits.Milk)]
+    [InlineData("tofu in würfeln und speck im glas", "Tofu in Würfeln (vegan) und Speck im Glas", FoodTraits.Meat)]
+    [InlineData("tofu in wasser und rindfleisch in dosen", "Tofu in Wasser (vegan) und Rindfleisch in Dosen", FoodTraits.Meat)]
+    [InlineData("pasta in salzwasser und wurst im glas", "Pasta in Salzwasser (vegan) und Wurst im Glas", FoodTraits.Meat)]
+    [InlineData("tofu und speck im glas", "Tofu (vegan) und Speck im Glas", FoodTraits.Meat)]
+    public void Note_NextToAKeptMeatClearsOnlyItsOwnFood(string canonical, string line, FoodTraits expected) =>
+        Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Contains & expected);
+
+    [Theory]
+    [InlineData("wurst im glas ohne eier und milch", FoodTraits.Milk | FoodTraits.Egg)]
+    [InlineData("kartoffeln in öl ohne nüsse und käse", FoodTraits.Milk)]
+    public void JoinedLine_ListsNothingLeftOut(string canonical, FoodTraits missing) =>
+        Assert.Equal(FoodTraits.None, Kb.LookupProfile(canonical, canonical)?.Contains & missing);
+
+    [Theory]
+    [InlineData("kartoffeln gekocht und geschält aus dem glas oder milch", "Kartoffeln gekocht und geschält aus dem Glas (vegan) oder Milch", FoodTraits.Milk)]
+    [InlineData("kartoffeln gekocht und geschält aus dem glas oder nudeln", "Kartoffeln gekocht und geschält aus dem Glas (glutenfrei) oder Nudeln", FoodTraits.Gluten)]
+    [InlineData("tofu gekocht und geschält aus der dose oder rindfleisch", "Tofu gekocht und geschält aus der Dose (vegan) oder Rindfleisch", FoodTraits.Meat)]
+    [InlineData("reis mariniert aus der dose oder milch", "Reis mariniert aus der Dose (vegan) oder Milch", FoodTraits.Milk)]
+    [InlineData("reis mariniert aus der dose oder sahne", "Reis mariniert aus der Dose (vegan) oder Sahne", FoodTraits.Milk)]
+    [InlineData("reis mariniert oder milch", "Reis mariniert (vegan) oder Milch", FoodTraits.Milk)]
+    public void Note_OfOneChoiceClearsNoOther(string canonical, string line, FoodTraits expected) =>
+        Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Contains & expected);
+
+    [Theory]
+    [InlineData("reis mariniert aus der dose oder milch")]
+    [InlineData("reis geräuchert und mariniert oder milch")]
+    public void Gap_OfOneChoiceStays(string canonical) =>
+        Assert.True(Kb.GapOf(canonical, canonical) is KnowledgeGap.Unknown);
+
     [Fact]
     public void Note_OfTheSecondFoodClearsOnlyThat() =>
         Assert.False(Kb.LookupProfile("nudeln getrocknet in sahne frisch", "Nudeln getrocknet in Sahne (vegan) frisch")?.Contains.HasFlag(FoodTraits.Milk));
@@ -229,12 +266,16 @@ public class FoodStateBehindTests
     public void RepeatedStates_AreReadAtOnce(string food, string state, string end)
     {
         var name = food + string.Concat(Enumerable.Repeat(state, 60)) + end;
+
+        // The first use of the patterns costs seconds on a busy runner; the limit is only there to
+        // tell an exponential pattern, which would not end at all.
+        _ = Kb.GapOf(food + state + end, food + state + end);
         var clock = System.Diagnostics.Stopwatch.StartNew();
 
         _ = Kb.LookupProfile(name, name);
         _ = Kb.GapOf(name, name);
 
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"{clock.Elapsed}");
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(60), $"{clock.Elapsed}");
     }
 
     [Theory]

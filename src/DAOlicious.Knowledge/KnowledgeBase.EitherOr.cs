@@ -41,9 +41,19 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        var known = parts.Count(Known);
-        return known == parts.Length || (known > 0 && SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None) ? parts : null;
+        var unknown = parts.Where(p => !Known(p)).ToList();
+        return unknown.Count == 0
+            || (unknown.Count < parts.Length
+                && (unknown.Exists(IsKeptFood) || SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None))
+                    ? parts
+                    : null;
     }
+
+    /// <summary>
+    /// "Reis mariniert aus der Dose" is a food nobody rated, not a state of the next one, so the
+    /// line stays split although its last word is known.
+    /// </summary>
+    private bool IsKeptFood(string alternative) => FoodInMedium.FoodOfKept(alternative) is { } food && Known(food);
 
     private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.Unknown;
 

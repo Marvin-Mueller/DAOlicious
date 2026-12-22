@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -98,7 +99,10 @@ public sealed partial class KnowledgeBase
         return load.Histamine is null ? load with { Histamine = LookupOne(food.Name, food.Name).Histamine } : load;
     }
 
-    /// <summary>The foods of the parts of a line that say what they lie in; none for a line without "in".</summary>
+    /// <summary>
+    /// Every food of a line in which one says what it lies in or, next to another food, how a meat
+    /// is kept; none for any other line.
+    /// </summary>
     private List<LineFood> FoodsInMedium(string canonicalName, string? rawText)
     {
         if (IsKnownWhole(canonicalName))
@@ -108,15 +112,31 @@ public sealed partial class KnowledgeBase
 
         var name = FoodInMedium.WithoutJoinedStates(canonicalName);
         var joined = JoinedFoods.Parts(name);
-        List<FoodPart> foods = [.. (joined.Count == 0 ? [name] : joined).SelectMany(FoodAndMedium)];
-        if (foods.Count == 0)
+        var parts = joined.Count == 0 ? [name] : joined;
+        var split = parts.Select(FoodAndMedium).ToList();
+        if (split.All(f => f.Count == 0) && (joined.Count == 0 || !joined.Any(p => KeptMeat(p) is not null)))
         {
             return [];
+        }
+
+        // A part that is one food ("Wurst im Glas") is listed too, or its note would be read for the
+        // next food. Behind "ohne" or "für" the "und" joins what is left out or the purpose.
+        var foods = new List<FoodPart>();
+        for (var i = 0; i < parts.Count; i++)
+        {
+            foods.AddRange(split[i]);
+            if (split[i].Count == 0 && !parts.Take(i).Any(p => OpensAList().IsMatch(p)))
+            {
+                foods.Add(new(parts[i], parts[i]));
+            }
         }
 
         var said = FoodInMedium.SaidOfTheFood(canonicalName);
         return [.. foods.Zip(FoodNotes.Of(canonicalName, rawText, [.. foods.Select(f => f.Written)]), (f, note) => new LineFood(f.Name, f.Name + said + note))];
     }
+
+    [GeneratedRegex(@"\s(?:ohne|für|zum|zur)\s", RegexOptions.CultureInvariant)]
+    private static partial Regex OpensAList();
 
     /// <summary>
     /// The traits of the whole line and of every food in it that lies in something. Entries that
