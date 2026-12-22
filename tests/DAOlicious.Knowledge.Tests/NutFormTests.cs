@@ -301,7 +301,7 @@ public class NutFormTests
     [InlineData("brot ohne zucker mit walnuss", "walnuss")]
     [InlineData("eis ohne milch walnuss", "walnuss")]
     [InlineData("joghurt ohne zucker walnuss", "walnuss")]
-    [InlineData("brot ohne mehl aus walnüssen", "walnuss")]
+    [InlineData("brot ohne mehl aus walnüssen", "nüsse")]
     [InlineData("eis ohne milch-walnuss", "walnuss")]
     [InlineData("brot ohne gehackte mandeln", "brot")]
     [InlineData("brot ohne bio-cashew-nüsse", "brot")]

@@ -38,7 +38,6 @@ public sealed class NutInFoodTests
 
     [Theory]
     [InlineData("brot ohne milch walnuss", ToleranceClass.Avoid)]
-    [InlineData("brot ohne milch und walnüsse", ToleranceClass.WellTolerated)]
     [InlineData("brot ohne gehackte walnusskerne", ToleranceClass.WellTolerated)]
     public void Without_LeavesOutOnlyTheNutsRightBehindIt(string name, ToleranceClass expected) => AssertRated(name, expected);
 

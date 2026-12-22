@@ -93,9 +93,9 @@ internal static partial class NutForms
 
     private const string Excluded = @"(?:(?!\bmit\b)[^,()])*";
 
-    /// <summary>Adjectives ("ohne gehackte Mandeln") and the other foods of a list ("ohne Milch und Nüsse").</summary>
+    /// <summary>Only adjectives ("ohne gehackte Mandeln"); a list is split at "und" and "oder" before it gets here.</summary>
     private const string BetweenOhneAndNut =
-        @"(?:(?:(?:un|fein|grob)?ge\p{L}+(?:t|en)|\p{L}+iert|ganz)en?\s|\p{L}+\s(?:und|oder)\s)*";
+        @"(?:(?:(?:un|fein|grob)?ge\p{L}+(?:t|en)|\p{L}+iert|ganz)en?\s)*";
 
     /// <summary>
     /// "Nüsse ohne Mandelkerne": the food in front of the nuts it does not contain. The nuts have to
