@@ -24,6 +24,8 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest.spellings import fold_cured_fish_sauce
+
 OTHER = "other"
 FROZEN = "frozen"
 #: Stems this short match whole words only ("ei" must not catch "Brei").
@@ -35,6 +37,8 @@ _WHOLE_WORD = "="
 _WEAKEST = "~"
 _VOCABULARY = Path(__file__).with_name("departments.json")
 _PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
+#: Separates two foods of a name ("Graved Lachs - Senfsauce"); a hyphen inside a word does not.
+_BETWEEN_FOODS = re.compile(r"[,;:/()+&]|\s[-\u2013\u2014]|[-\u2013\u2014]\s")
 _FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
@@ -84,7 +88,8 @@ def _word_matches(word: str, stem: str, department: str) -> bool:
 def content_words(name: str | None) -> list[str]:
     """Normalized words of a name without "-frei" adjectives: they say what is missing, not
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
-    words = normalize(name or "").split(" ")
+    parts = (fold_cured_fish_sauce(normalize(part)) for part in _BETWEEN_FOODS.split(name or ""))
+    words = " ".join(parts).split(" ")
     return [word for word in words if word and not _FREE_ADJECTIVE.search(word)]
 
 

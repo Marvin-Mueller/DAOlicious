@@ -42,6 +42,7 @@ Fish barbe
 Fish barramundi
 Fish barsch
 Fish baudroie
+Fish beizlachs
 Fish blauhai
 Fish blauleng
 Fish bottarga
@@ -78,15 +79,32 @@ Fish flussbarbe
 Fish flusswels
 Fish fogosch
 Fish forelle
+Fish gebeizte forelle
+Fish gebeizte lachsforelle
+Fish gebeizten lachs
+Fish gebeizter lachs
+Fish gebeizter saibling
+Fish gebeizter wildlachs
 Fish gelbschwanzmakrele
 Fish geraeucherte forelle
 Fish geraeucherter fisch
 Fish geraeucherter lachs
 Fish glattbutt
 Fish goldbutt
+Fish gravad lachs
+Fish gravad lax
+Fish gravadlachs
+Fish gravadlax
+Fish graved forelle
+Fish graved lachs
+Fish graved lax
+Fish gravedlachs
+Fish gravlachs
+Fish gravlax
 Fish grouper
 Fish hai
 Fish hamachi
+Fish hausgebeizter lachs
 Fish hecht
 Fish heilbutt
 Fish hering
@@ -1731,6 +1749,7 @@ MugwortPollenFoods fenchel
 MugwortPollenFoods five spice
 MugwortPollenFoods fuenf gewuerz
 MugwortPollenFoods fuenfgewuerz
+MugwortPollenFoods graved lachs sauce
 MugwortPollenFoods karotte
 MugwortPollenFoods koriander
 MugwortPollenFoods kreuzkuemmel
@@ -1749,6 +1768,7 @@ MugwortPollenFoods rueebli
 
 ## open: No substitute fixes Mustard for these entries yet.
 Mustard dijon
+Mustard graved lachs sauce
 Mustard piccalilli
 Mustard moutarde
 Mustard senf
