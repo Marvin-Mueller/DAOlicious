@@ -81,7 +81,7 @@ playbook it needs:
 - `scripts/guardrails.sh` runs in every CI as job **Guardrails**: Fly cost cap (one
   machine `shared-cpu-1x`/512 MB, `min_machines_running = 0`, `--ha=false`), no recipe
   DB, images or PDFs in the repo. Auto PRs must also not change `fly.toml`, `deploy.yml`,
-  `ci.yml`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
+  `ci.yml`, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
   `prod-access.md`) plus `scripts/run-budget.sh` and `scripts/auto-triage.py`.
