@@ -178,7 +178,8 @@ jobs:
   # so they can be split or renamed freely.
   dotnet:
     needs: [scope, unit, web, e2e]
-    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
+    # always(), not !cancelled(): skipped by a cancelled run, it would count as passed.
+    if: ${{ always() && github.event.pull_request.draft != true }}
     name: .NET (build, tests, E2E phone + desktop)
     runs-on: ubuntu-latest
     steps:
