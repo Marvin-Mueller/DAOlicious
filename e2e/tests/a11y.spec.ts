@@ -20,6 +20,8 @@ const pages = [
   '/guest/kein-gueltiger-link', '/invite/kein-gueltiger-link', '/sign-in', '/offline', '/not-found',
 ];
 
+// Every test only looks at its own page, so the CI parts can share this long file.
+test.describe.configure({ mode: 'parallel' });
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the layout that most people use; desktop adds CI time, not new rules.');
 
 // The market map loads its tiles from OpenStreetMap, which CI cannot rely on: answer every

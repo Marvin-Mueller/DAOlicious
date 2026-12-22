@@ -75,7 +75,7 @@ public static class SplitLines
             return t["Split.Portion.Without", Names(split), flag.DisplayName];
         }
 
-        var measure = portion.MeasureFor(line.Unit);
+        var measure = portion.MeasureFor(line.Unit, line.Amount);
         var amount = line.Amount is > 0
             ? $"{Portions.FormatAmount(line.Amount.Value * factor * split.Share * measure.Ratio, measure.Unit)} {(measure.Unit is { Length: > 0 } unit ? unit + " " : "")}"
             : "";

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -13,11 +14,16 @@ namespace DAOlicious.Web.Appearance;
 /// </summary>
 public abstract class AssetBundle
 {
+    /// <summary>
+    /// Smallest size takes about a second per app start. One process can host the app many times
+    /// (the tests do), always with the same files, so equal content is compressed only once.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, Lazy<Compressed>> CompressedByHash = new(StringComparer.Ordinal);
+
     private readonly string _folder;
     private readonly string _contentType;
     private readonly byte[] _plain;
-    private readonly byte[] _brotli;
-    private readonly byte[] _gzip;
+    private readonly Compressed _compressed;
 
     /// <summary>Takes the joined text; <paramref name="folder"/> is both the folder it is served from and the file extension.</summary>
     protected AssetBundle(string text, string folder, string mediaType)
@@ -27,8 +33,9 @@ public abstract class AssetBundle
         _contentType = mediaType + "; charset=utf-8";
         _plain = Encoding.UTF8.GetBytes(text);
         Hash = Convert.ToHexStringLower(SHA256.HashData(_plain))[..12];
-        _brotli = Compress(_plain, s => new BrotliStream(s, CompressionLevel.SmallestSize));
-        _gzip = Compress(_plain, s => new GZipStream(s, CompressionLevel.SmallestSize));
+        _compressed = CompressedByHash.GetOrAdd(Hash, _ => new Lazy<Compressed>(() => new Compressed(
+            Compress(_plain, s => new BrotliStream(s, CompressionLevel.SmallestSize)),
+            Compress(_plain, s => new GZipStream(s, CompressionLevel.SmallestSize))))).Value;
     }
 
     /// <summary>The joined files.</summary>
@@ -78,13 +85,13 @@ public abstract class AssetBundle
         if (accepts.Contains("br", StringComparison.OrdinalIgnoreCase))
         {
             headers.ContentEncoding = "br";
-            return Results.Bytes(_brotli, _contentType);
+            return Results.Bytes(_compressed.Brotli, _contentType);
         }
 
         if (accepts.Contains("gzip", StringComparison.OrdinalIgnoreCase))
         {
             headers.ContentEncoding = "gzip";
-            return Results.Bytes(_gzip, _contentType);
+            return Results.Bytes(_compressed.Gzip, _contentType);
         }
 
         return Results.Bytes(_plain, _contentType);
@@ -112,4 +119,6 @@ public abstract class AssetBundle
 
         return output.ToArray();
     }
+
+    private sealed record Compressed(byte[] Brotli, byte[] Gzip);
 }

@@ -1,14 +1,5 @@
-/* Product scanner on the shopping list (ADR 0032): the quiet entry below the
-   add form, the camera viewport (.scan-view, a design-system building block that later
+/* Product scanner on the shopping list (ADR 0032): the camera viewport (.scan-view, a design-system building block that later
    camera uses such as the pantry scan reuse), the number field and the answer card. */
-.shop-scan {
-    gap: var(--space-2);
-    /* Close to the add form it belongs with; the icon lines up with the field's edge. */
-    margin-top: calc(-1 * var(--space-3));
-    padding-inline: 0;
-    min-height: 2.75rem;
-}
-
 .scan-view {
     position: relative;
     overflow: hidden;

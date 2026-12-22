@@ -2463,6 +2463,27 @@
     "gurke|s||1 kleine Gurke, entkernt",
     "sesam|g|Sesame|1 EL Sesam"
    ]
+  },
+  {
+   "id": "spaetzli-pfanne",
+   "title": "Spätzli-Pfanne mit Pilzen",
+   "lines": [
+    "spätzli|d|Gluten,Egg|500 g Spätzli",
+    "champignon|s||250 g Champignons",
+    "obers|s|Milk,Lactose|1.5 dl Obers",
+    "peterli|g||2 EL gehackter Peterli",
+    "salz|g||1 TL Salz"
+   ]
+  },
+  {
+   "id": "topfencreme",
+   "title": "Topfencreme mit Beeren",
+   "lines": [
+    "topfen|d|Milk,Lactose|250 g Topfen",
+    "schlagobers|s|Milk,Lactose|200 ml Schlagobers",
+    "himbeere|s||200 g Himbeeren",
+    "zucker|s||2 EL Zucker"
+   ]
   }
  ]
 }

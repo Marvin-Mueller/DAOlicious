@@ -248,6 +248,23 @@ the safe. Decisions later stages build on:
   sign iOS with the associated-domains entitlement, give Mac Catalyst the same entitlements (an
   unsigned Mac build with them does not start), then try the dialog on real devices.
 
+**Sheets as built (18c-3e).** A `Sheet` row in `AppRoutes` makes a link open in a `FrameSheet`
+(`Frame/FrameSheet.Apple.cs`, `FrameSheet.Android.cs`) over the current page. Only the app has these
+addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in a popover.
+
+- Shared content without a frame: `WhyReason` and `SubstituteFacts` in `DAOlicious.UI`. What needs
+  the household's stores (keeping a substitute, splitting a portion) stays in the web's
+  `RecipeWhySheet` and `SubstituteSheet` and comes in through slots; the app fills them in 18c-4.
+- A sheet opened from a sheet lies on top of it. A link from a sheet to a page or tab closes all
+  sheets first; a link back to the page underneath only closes them.
+- iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
+- Android puts the web view at its full height into a nested scroll view: a web view alone does not
+  pass its scrolling on to the bottom sheet. The dialog brings its own Material 3 theme, because
+  MAUI's activity theme lacks the colours of the drag handle. Built in CI, not yet tried on a device
+  or emulator.
+- A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
+  over it.
+
 **Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
 app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a
 second version for the app and 18c-4 can move pages without touching these spots:

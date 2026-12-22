@@ -25,8 +25,8 @@ public sealed record AdaptedSwap(
     string Original, string Substitute, IReadOnlyList<string> Names, double Ratio,
     IReadOnlyList<UnitSwapDto>? Units = null, UnitSwapDto? InUnit = null, string? Icon = null)
 {
-    /// <summary>How much of the substitute, in which unit, for a line measured in <paramref name="unit"/>.</summary>
-    public SubstituteMeasure MeasureFor(string? unit) => SubstituteMeasure.For(Units, Ratio, unit);
+    /// <summary>How much of the substitute, in which unit, for a line of <paramref name="amount"/> <paramref name="unit"/>.</summary>
+    public SubstituteMeasure MeasureFor(string? unit, double? amount) => SubstituteMeasure.For(Units, Ratio, unit, amount);
 }
 
 /// <summary>An ingredient line of the adapted view.</summary>
@@ -234,7 +234,7 @@ public sealed record AdaptedRecipe(
             return null;
         }
 
-        var measure = swap.MeasureFor(line.Unit);
+        var measure = swap.MeasureFor(line.Unit, line.Amount);
         if (measure.ChangesUnit)
         {
             // The substitute has its own unit ("6 Blatt Gelatine" → "¾ TL Agar-Agar"): the
@@ -258,7 +258,8 @@ public sealed record AdaptedRecipe(
     private static UnitSwapDto? UnitOfLines(RecipeDetail recipe, List<AdaptedLine> lines, AdaptedSwap swap) =>
         lines
             .Where(l => l.Original == swap.Original)
-            .Select(l => swap.MeasureFor(recipe.Ingredients[l.Index].Unit).Swap)
+            .Select(l => recipe.Ingredients[l.Index])
+            .Select(l => swap.MeasureFor(l.Unit, l.Amount).Swap)
             .FirstOrDefault(u => u is not null);
 
     /// <summary>Amount (× <paramref name="factor"/>, the portions and the substitute's ratio) and unit, then the substitute.</summary>

@@ -157,6 +157,18 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
 
         return new DateTimeOffset(reset, zone.GetUtcOffset(reset));
     }
+
+    /// <summary>
+    /// How long "today" stands: until midnight, or until <see cref="NextReset"/> after it. A page
+    /// kept on the device is out of date from then on, even when nobody changed anything.
+    /// </summary>
+    public TimeSpan UntilNextDay()
+    {
+        var now = time.GetUtcNow();
+        var midnight = FromLocal(Today().AddDays(1).ToDateTime(TimeOnly.MinValue));
+        var reset = NextReset();
+        return (midnight < reset ? midnight : reset) - now;
+    }
 }
 
 /// <summary>Finds the household's time zone for the nightly reset.</summary>
