@@ -357,7 +357,7 @@ Fructans conchiglie
 Fructans cracker
 Fructans crepe
 Fructans croissant
-Fructans croutons
+Fructans crouton
 Fructans dinkel
 Fructans dunst
 Fructans eierteigwaren
@@ -505,8 +505,8 @@ Wheat cracker
 Gluten crepe
 Wheat crepe
 Wheat croissant
-Gluten croutons
-Wheat croutons
+Gluten crouton
+Wheat crouton
 Gluten dinkel
 Wheat dinkel
 Gluten dinkelmilch
@@ -863,7 +863,10 @@ MammalMeat wild
 MammalMeat wildbret
 MammalMeat wildfleisch
 MammalMeat wildfond
+MammalMeat wild gulasch
+MammalMeat wild ragout
 MammalMeat wildgulasch
+MammalMeat wildragout
 MammalMeat wildschwein
 MammalMeat zicklein
 MammalMeat ziegenfleisch
@@ -971,7 +974,10 @@ Meat wild
 Meat wildbret
 Meat wildfleisch
 Meat wildfond
+Meat wild gulasch
+Meat wild ragout
 Meat wildgulasch
+Meat wildragout
 Meat wildschwein
 Meat zicklein
 Meat ziegenfleisch

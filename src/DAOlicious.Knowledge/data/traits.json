@@ -254,7 +254,7 @@
     { "key": "ciabatta",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "brezel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "laugen",      "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"] },
-    { "key": "croutons",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
+    { "key": "crouton",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "tortilla",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Wheat tortilla; corn tortillas are gluten-free" },
     { "key": "maistortilla","match": "part" },
     { "key": "wrap",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -1417,6 +1417,9 @@
     { "key": "wildschwein", "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "wildfleisch", "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "wildgulasch", "match": "part",   "contains": ["Meat", "MammalMeat"] },
+    { "key": "wildragout",  "match": "part",   "contains": ["Meat", "MammalMeat"] },
+    { "key": "wild gulasch", "match": "part",  "contains": ["Meat", "MammalMeat"], "note": "Also written with a hyphen, which is read as a space" },
+    { "key": "wild ragout", "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "wildfond",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "hirsch",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     // Only as the name: "Brombeeren, wild", "1 Strauss Petersilie" (Swiss for a bunch).

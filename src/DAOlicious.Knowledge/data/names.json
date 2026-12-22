@@ -94,9 +94,17 @@
     "en": "Bacon",
     "es": "Beicon"
   },
+  "Baconwürfel": {
+    "en": "Diced bacon",
+    "es": "Dados de beicon"
+  },
   "Baguette": {
     "en": "Baguette",
     "es": "Baguette"
+  },
+  "Baguette vom Vortag": {
+    "en": "Day-old baguette",
+    "es": "Baguette del día anterior"
   },
   "Balsamico": {
     "en": "Balsamic vinegar",
@@ -157,6 +165,14 @@
   "Brötchen": {
     "en": "Bread rolls",
     "es": "Panecillos"
+  },
+  "Brötchen vom Vortag": {
+    "en": "Day-old bread rolls",
+    "es": "Panecillos del día anterior"
+  },
+  "Burgerbrötchen": {
+    "en": "Burger buns",
+    "es": "Panes de hamburguesa"
   },
   "Brühe": {
     "en": "Broth",
@@ -247,7 +263,15 @@
     "en": "Croutons",
     "es": "Picatostes"
   },
+  "Crouton": {
+    "en": "Croutons",
+    "es": "Picatostes"
+  },
   "Croûtons": {
+    "en": "Croutons",
+    "es": "Picatostes"
+  },
+  "Croûton": {
     "en": "Croutons",
     "es": "Picatostes"
   },
@@ -260,6 +284,10 @@
     "es": "La receta te deja elegir: usa esta opción."
   },
   "Dinkelkörner": {
+    "en": "Spelt grains",
+    "es": "Granos de espelta"
+  },
+  "Dinkelkorn": {
     "en": "Spelt grains",
     "es": "Granos de espelta"
   },
@@ -644,6 +672,10 @@
     "en": "Semi-hard cheese",
     "es": "Queso semiduro"
   },
+  "Hamburgerbrötchen": {
+    "en": "Burger buns",
+    "es": "Panes de hamburguesa"
+  },
   "Hartkase": {
     "en": "Hard cheese",
     "es": "Queso duro",
@@ -755,6 +787,10 @@
     "en": "Young Gouda",
     "es": "Gouda tierno",
     "de-CH": "Junger Gouda"
+  },
+  "Junger Goudakäse": {
+    "en": "Young Gouda",
+    "es": "Gouda tierno"
   },
   "Kaffee": {
     "en": "Coffee",
@@ -1048,9 +1084,17 @@
     "en": "Landjäger (dried sausage)",
     "es": "Landjäger (salchicha seca)"
   },
+  "Laugenbrötchen": {
+    "en": "Pretzel rolls",
+    "es": "Panecillos de lejía"
+  },
   "Lardo": {
     "en": "Lardo",
     "es": "Lardo"
+  },
+  "Lardo di Colonnata": {
+    "en": "Lardo di Colonnata",
+    "es": "Lardo di Colonnata"
   },
   "Leber": {
     "en": "Liver",
@@ -1330,6 +1374,10 @@
     "en": "Rocket leaves",
     "es": "Hojas de rúcula"
   },
+  "Rucolablatt": {
+    "en": "Rocket leaves",
+    "es": "Hojas de rúcula"
+  },
   "Sahne": {
     "en": "Cream",
     "es": "Nata",
@@ -1567,6 +1615,10 @@
     "en": "Whole milk",
     "es": "Leche entera"
   },
+  "Vollkornbrötchen": {
+    "en": "Wholemeal rolls",
+    "es": "Panecillos integrales"
+  },
   "Walnussöl": {
     "en": "Walnut oil",
     "es": "Aceite de nuez"
@@ -1606,6 +1658,10 @@
   "Wildgulasch": {
     "en": "Game goulash",
     "es": "Gulasch de caza"
+  },
+  "Wildragout": {
+    "en": "Game ragout",
+    "es": "Ragú de caza"
   },
   "Wildschwein frisch": {
     "en": "Fresh wild boar",
@@ -3052,6 +3108,10 @@
   "Brot": {
     "en": "Bread",
     "es": "Pan"
+  },
+  "Brot vom Vortag": {
+    "en": "Day-old bread",
+    "es": "Pan del día anterior"
   },
   "Brüsseler Kohl": {
     "en": "Brussels sprouts",

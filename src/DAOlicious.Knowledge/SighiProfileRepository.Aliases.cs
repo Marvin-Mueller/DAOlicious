@@ -38,8 +38,20 @@ public sealed partial class SighiProfileRepository
     /// <summary>Bread, dough and pasta entries: with a filling in front the name is a dish, not the plain food.</summary>
     private static readonly string[] FillableKeys = ["teigwaren", "brot", "backwaren"];
 
-    /// <summary>Fillings the list has no entry of its own for, so <see cref="Known"/> cannot tell them apart.</summary>
-    private static readonly string[] FillingWords = ["käse", "schinken", "wurst", "belegt", "gefüllt"];
+    /// <summary>
+    /// Fillings the list has no entry of its own for, so <see cref="Known"/> cannot tell them apart.
+    /// Matched anywhere in the word: "Frischkäse", "Bratwurst" and "Kräuterbutter" fill bread too.
+    /// </summary>
+    private static readonly string[] FillingWords =
+    [
+        "käse", "schinken", "wurst", "fleisch", "frikadelle", "schnitzel", "döner", "kebab", "gyros", "falafel",
+        "fisch", "matjes", "krabben", "butter", "schoko", "belegt", "gefüllt",
+    ];
+
+    /// <summary>Cured and game meat entries: a plant version is another food. Not cheese, where "vegetarisch" only names the rennet.</summary>
+    private static readonly string[] MeatKeys = ["speck", "trockenfleisch", "wildfleisch"];
+
+    private static readonly string[] MeatFreeWords = ["vegetarisch", "veggie", "pflanzlich", "fleischlos"];
 
     private static Dictionary<string, string> BuildHistamineAliases()
     {
@@ -307,11 +319,13 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// An earlier word only describes the last one ("rote", "Bio", "Rapsöl oder"): it is no base
-    /// word, no food of its own with another list entry and no filling ("Käse-Spätzle").
+    /// word, no food of its own with another list entry, no filling ("Käse-Spätzle") and does not
+    /// take the meat out of a meat ("vegetarischer Bacon").
     /// </summary>
     private bool DescribesOnly(string word, string lastKey) =>
         !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
-        && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.StartsWith(f, StringComparison.Ordinal)))
+        && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.Contains(f, StringComparison.Ordinal)))
+        && !(MeatKeys.Contains(lastKey, StringComparer.Ordinal) && MeatFreeWords.Any(m => word.StartsWith(m, StringComparison.Ordinal)))
         && (Known(word) is not { } own || own == lastKey);
 
     private string? Known(string word)
