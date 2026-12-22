@@ -39,6 +39,8 @@ public sealed class SubstitutionUnitsTests
     [InlineData("baumnusskerne", "8 Baumnusskerne", CookingContext.Baking, 4)]
     [InlineData("walnusshälften", "8 Walnusshälften", CookingContext.RawTopping, 2)]
     [InlineData("baumnusshälften", "12 Baumnusshälften", CookingContext.Baking, 2)]
+    [InlineData("halbe walnüsse", "10 halbe Walnüsse", CookingContext.Baking, 2)]
+    [InlineData("halbe baumnüsse", "10 halbe Baumnüsse", CookingContext.RawTopping, 2)]
     public void PumpkinSeeds_ForWalnutsInPieces_AreGivenInGrams(string canonical, string line, CookingContext context, double grams)
     {
         var seeds = Kb.FindAll(canonical, line, context).First(s => s.ToDisplay.EndsWith("Kürbiskerne", StringComparison.Ordinal));

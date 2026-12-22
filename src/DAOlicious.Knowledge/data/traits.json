@@ -956,6 +956,8 @@
     { "key": "walnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "baumnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "baumnusshaelfte","match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe walnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe baumnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },

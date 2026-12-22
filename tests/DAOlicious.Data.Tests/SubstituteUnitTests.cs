@@ -44,16 +44,39 @@ public sealed class SubstituteUnitTests
     // 12 halves are 24 g, rounded to a kitchen amount.
     public void NutsInPieces_BecomeGramsOfSeeds_NotAsManySeeds(string raw, double count, double grams, string amount)
     {
-        var seeds = new SubstitutionDto("Gemahlene Kürbiskerne", "Baking", "Noticeable", "", Units: [new(["Stück", "Stk"], 1, grams, "g")]);
-        var cake = Panna() with
+        var segments = Assert.Single(AdaptedRecipe.For(Walnuts(raw, count, grams))!.Lines).Segments;
+
+        Assert.Equal([amount, "Gemahlene Kürbiskerne"], segments.Select(s => s.Substitute ?? s.Text));
+    }
+
+    [Theory]
+    [InlineData("Walnüsse zum Garnieren", "Gemahlene Kürbiskerne zum Garnieren")]
+    [InlineData("einige Walnüsse", "einige Gemahlene Kürbiskerne")]
+    public void LineWithoutAnAmount_KeepsItsWording_AndGetsNoStrayUnit(string raw, string adapted)
+    {
+        var cake = Walnuts(raw, null, 4);
+        var result = AdaptedRecipe.For(cake)!;
+
+        Assert.Equal(adapted, string.Concat(Assert.Single(result.Lines).Segments.Select(s => s.Substitute ?? s.Text)));
+        Assert.Null(result.MarkStep("Walnüsse hacken").Single(s => s.Substitute is not null).InUnit);
+        Assert.Null(Pantry.Cooked(cake, 1, result)[0].Unit);
+
+        var nutFree = new ShoppingPerson("Robin", new IntoleranceSettings(false, false, false, Avoid: FoodTraits.TreeNuts));
+        var bought = Assert.Single(ShoppingList.FromRecipe(cake, [nutFree], NewId), e => e.Replaces == "Walnüsse");
+        Assert.Equal(("Gemahlene Kürbiskerne", null, null), (bought.Name, bought.Amount, bought.Unit));
+    }
+
+    private static RecipeDetail Walnuts(string raw, double? count, double grams)
+    {
+        var seeds = new SubstitutionDto(
+            "Gemahlene Kürbiskerne", "Baking", "Noticeable", "",
+            Remaining: new LoadDto("WellTolerated", false, "None", [], []),
+            Units: [new(["Stück", "Stk"], 1, grams, "g")]);
+        return Panna() with
         {
             Ingredients = [new(raw, "walnuss", count, null, "Supporting")],
             Flags = [new("Walnüsse", "Supporting", "WellTolerated", [], false, "None", seeds, Contains: ["TreeNuts"], Alternatives: [seeds], CanonicalName: "walnuss")],
         };
-
-        var segments = Assert.Single(AdaptedRecipe.For(cake)!.Lines).Segments;
-
-        Assert.Equal([amount, "Gemahlene Kürbiskerne"], segments.Select(s => s.Substitute ?? s.Text));
     }
 
     [Fact]
@@ -101,12 +124,12 @@ public sealed class SubstituteUnitTests
 
         Assert.True(perEgg.Matches(null));
         Assert.True(perEgg.Matches("Stk."));
-        Assert.Equal(new SubstituteMeasure(3, "EL", perEgg), new SubstitutionDto("Aquafaba", "Baking", "Noticeable", "", Units: [perEgg]).MeasureFor(null));
+        Assert.Equal(new SubstituteMeasure(3, "EL", perEgg), new SubstitutionDto("Aquafaba", "Baking", "Noticeable", "", Units: [perEgg]).MeasureFor(null, 2));
     }
 
     [Fact]
     public void Measure_WithoutAMatchingUnit_IsTheRatioInTheOriginalsUnit() =>
-        Assert.Equal(new SubstituteMeasure(0.5, "g", null), (Agar with { Ratio = 0.5 }).MeasureFor("g"));
+        Assert.Equal(new SubstituteMeasure(0.5, "g", null), (Agar with { Ratio = 0.5 }).MeasureFor("g", 10));
 
     [Fact]
     public void CookedSheet_UsesTheSubstituteInItsUnit()

@@ -1029,6 +1029,8 @@ Nickel gruene bohnen
 Nickel hafer
 Nickel hafermehl
 Nickel hafersahne
+Nickel halbe baumnuesse
+Nickel halbe walnuesse
 Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnussbutter

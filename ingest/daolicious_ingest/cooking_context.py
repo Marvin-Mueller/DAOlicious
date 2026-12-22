@@ -194,9 +194,16 @@ _EGG_WHITE = re.compile(r"^(?:eiwei(?:ss|ß)|eiklar|eischnee)(?!\w)")
 _EGG_WHITE_WHIP = re.compile(r"(?<!\w)(?:halb)?steif|schnee|auf(?:ge)?schlagen|schaumig")
 # How a nut was cut, in front of its name. Never "getrocknet" or "geräuchert": dried tomatoes
 # and smoked salmon are other foods than the bare noun.
+_CUT_ADVERBS = ("grob", "fein", "frisch")
 _CUT_ADJECTIVES = re.compile(
-    r"^(?:(?:grob|fein|frisch)\s+)?"
+    rf"^(?:(?:{'|'.join(_CUT_ADVERBS)})\s+)?"
     r"(?:(?:gemahlen|gehackt|gehobelt|gerieben|gestiftelt|geschält|blanchiert)e[nrs]?\s+)+"
+)
+# Kernels, halves and pieces are the nut itself, and steps say just "die Walnüsse". Never flour
+# ("walnussmehl"), which stands next to whole nuts as a line of its own.
+_HALF_NUT = re.compile(r"^halbe[nrs]?\s+(?=\w*n[uü]ss)")
+_NUT_PIECE = re.compile(
+    r"(nuss|mandel|cashew|pistazie)n?(?:kern(?:e|en)?|(?:kern)?hälften?|stück(?:e|en|chen)?)$"
 )
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
@@ -291,15 +298,21 @@ def eggs_cooked_in_base(instructions: Sequence[str]) -> bool:
 def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
     """The pattern that finds the ingredient in a step.
 
-    A step rarely repeats how the nut was cut ("gemahlene mandeln" is just "die Mandeln"), so
-    the bare noun counts too, but only when no step uses the full name: with "gemahlene
-    Mandeln" in the dough and "Mandeln" on top, the bare noun may be the other line.
+    A step rarely repeats how the nut was cut ("gemahlene mandeln" is just "die Mandeln",
+    "walnusskerne" are "die Walnüsse"), so the bare noun counts too, but only when no step uses
+    the full name: with "gemahlene Mandeln" in the dough and "Mandeln" on top, the bare noun
+    may be the other line.
     """
     parts = alternatives(name)
     full = _whole_word(parts)
     if any(full.search(s) for s in _sentences(instructions)):
         return full
-    return _whole_word([_CUT_ADJECTIVES.sub("", part) for part in parts])
+    return _whole_word([_bare_noun(part) for part in parts])
+
+
+def _bare_noun(name: str) -> str:
+    uncut = _HALF_NUT.sub("", _CUT_ADJECTIVES.sub("", name))
+    return _NUT_PIECE.sub(r"\1", uncut)
 
 
 def _whole_word(names: Sequence[str]) -> re.Pattern[str]:
@@ -309,8 +322,24 @@ def _whole_word(names: Sequence[str]) -> re.Pattern[str]:
     # Umlaut plurals only for nuts ("walnuss" -> "Walnüsse"): the general rule would find
     # "topfen" (quark) in "in zwei Töpfen".
     words = [*names, *(umlaut_last(n) for n in names if n.endswith("nuss"))]
-    either = "|".join(re.escape(w) for w in words)
+    either = "|".join(_inflected_adjectives(w) for w in words)
     return re.compile(r"(?<!\w)(?:" + either + r")(?:e|n|en|s|es|er)?(?!\w)")
+
+
+def _inflected_adjectives(name: str) -> str:
+    """The name as a pattern whose cut adjectives take any ending.
+
+    "Die gemahlenen Mandeln" is the full name of ``gemahlene mandeln``, and "die gehackten
+    Nüsse" the one of ``grob gehackte nüsse``.
+    """
+    cut = _CUT_ADJECTIVES.match(name)
+    if cut is None:
+        return re.escape(name)
+    adjectives = "".join(
+        rf"(?:{w}\s+)?" if w in _CUT_ADVERBS else re.sub(r"e[nrs]?$", "", w) + r"e[mnrs]?\s+"
+        for w in cut.group().split()
+    )
+    return adjectives + re.escape(name[cut.end() :])
 
 
 def _is_cream(name: str) -> bool:

@@ -329,6 +329,14 @@ _NUT_CAKE = ["Mehl und {} unterheben.", "Den Teig in die Form füllen und backen
         ("10 Walnüsse", "Teig mit den Walnüssen"),
         ("200 g Haselnüsse", "Haselnüsse zum Teig"),
         ("100 g gemahlene Mandeln", "Mandeln zum Teig"),
+        ("100 g Walnusskerne", "Walnüsse zum Teig"),
+        ("80 g Walnusshälften", "Walnüsse zum Teig"),
+        ("50 g Walnussstücke", "Walnüsse zum Teig"),
+        ("50 g gehackte Walnusskerne", "die Walnüsse zum Teig"),
+        ("10 halbe Walnüsse", "Walnüsse zum Teig"),
+        ("100 g Baumnusskerne", "Baumnüsse zum Teig"),
+        ("50 g Mandelkerne", "Mandeln zum Teig"),
+        ("50 g Pistazienkerne", "Pistazien zum Teig"),
     ],
 )
 def test_nuts_in_a_dough_are_baking_from_line_and_steps(line: str, in_step: str) -> None:
@@ -336,13 +344,28 @@ def test_nuts_in_a_dough_are_baking_from_line_and_steps(line: str, in_step: str)
     assert detect_context(line, parse_ingredient(line).name, steps) == BAKING
 
 
-def test_full_name_in_a_step_beats_the_bare_noun() -> None:
-    # The bare "Mandeln" on top are another line; the ground ones only go into the dough.
+@pytest.mark.parametrize(
+    ("name", "in_step"),
+    [
+        ("gemahlene mandeln", "Gemahlene Mandeln"),
+        ("gemahlene mandeln", "Die gemahlenen Mandeln"),
+        ("grob gehackte mandeln", "Die grob gehackten Mandeln"),
+        ("grob gehackte mandeln", "Die gehackten Mandeln"),
+        ("mandelkerne", "Die Mandelkerne"),
+    ],
+)
+def test_full_name_in_a_step_beats_the_bare_noun(name: str, in_step: str) -> None:
+    # The bare "Mandeln" on top are another line; these only go into the dough.
     steps = [
-        "Gemahlene Mandeln unter den Teig kneten.",
+        f"{in_step} unter den Teig kneten.",
         "Mit Mandeln bestreuen. Mit Mandeln garnieren.",
     ]
-    assert detect_context("100 g gemahlene Mandeln", "gemahlene mandeln", steps) == BAKING
+    assert detect_context(f"100 g {name}", name, steps) == BAKING
+
+
+def test_nut_flour_is_not_the_whole_nut() -> None:
+    steps = ["Die Walnüsse in den Teig geben."]
+    assert detect_context("100 g Walnussmehl", "walnussmehl", steps) == ANY
 
 
 @pytest.mark.parametrize(
