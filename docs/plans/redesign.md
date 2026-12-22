@@ -177,6 +177,7 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R6 Diary "Was sonst war" as chips on the page for today (today: "Spielte noch etwas mit?" opens the sheet); hints panel is reworked in the overload pass
 - [x] R6 Eating out (`auswaerts`): card as food label, questions folded (open in full screen and print), language chips, restaurant in one row, no sub-lines
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
+- [x] R6 Edit recipe body: one row per ingredient and step, "+" and "×", paste spreads lines, one hint line (back bar still with the sub-pages below)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
 - [x] R6 Shopping head: title "Einkauf", scanner and "⋯" (print, share) on the title line, serif department headings, square tick boxes
 - [x] R6 Shopping rows: name on its own line, amount · dish (when several recipes) below

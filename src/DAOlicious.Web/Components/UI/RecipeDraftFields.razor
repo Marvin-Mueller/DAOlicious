@@ -1,39 +1,63 @@
-@* Editable recipe fields (title, ingredients, steps), one ingredient or step per line.
-   Only the fields: the page owns the form and decides what happens on submit. Used by
-   the draft review after reading a photo, PDF, text or post; recipe editing can reuse it. *@
+@* Editable recipe fields (title, ingredients, steps): one row per ingredient and per step, as in
+   the prototype's edit screen. Rows post as Prefix + "IngredientRows[n]" / "StepRows[n]"; one empty
+   row at the end adds a line without script, js/recipe-rows.js adds "+", removing, and pasting a
+   whole list. Only the fields: the page owns the form and decides what happens on submit. *@
 <div class="field">
     <label for="draft-title" class="field__label">@T["Draft.Field.Title"]</label>
     <input id="draft-title" name="@($"{Prefix}Title")" value="@Title" class="input" maxlength="200" required />
 </div>
 
-<div class="field">
-    <label for="draft-ingredients" class="field__label">@T["Draft.Field.Ingredients"]</label>
-    <textarea id="draft-ingredients" name="@($"{Prefix}Ingredients")" rows="@Rows(Ingredients)"
-              class="input input--area" aria-describedby="draft-ingredients-hint" required>@Ingredients</textarea>
-    <p id="draft-ingredients-hint" class="field__hint">@T["Draft.Field.Ingredients.Hint"]</p>
-</div>
+<fieldset class="field rows" data-rows="Ingredient">
+    <legend class="field__label">@T["Draft.Field.Ingredients"]</legend>
+    <ol class="rows__list" data-rows-list data-name="@($"{Prefix}IngredientRows")">
+        @for (var i = 0; i <= Ingredients.Count; i++)
+        {
+            var text = i < Ingredients.Count ? Ingredients[i] : null;
+            <li class="rows__row">
+                <input name="@($"{Prefix}IngredientRows[{i}]")" value="@text" class="input" data-row-field enterkeyhint="next"
+                       aria-label="@T["Draft.Row.Ingredient"]" placeholder="@(i == Ingredients.Count ? T["Draft.Row.Ingredient.Example"] : null)" />
+                @RemoveButton
+            </li>
+        }
+    </ol>
+    @AddButton(T["Draft.Row.AddIngredient"])
+</fieldset>
 
-<div class="field">
-    <label for="draft-steps" class="field__label">@T["Draft.Field.Steps"]</label>
-    <textarea id="draft-steps" name="@($"{Prefix}Steps")" rows="@Rows(Steps)"
-              class="input input--area" aria-describedby="draft-steps-hint">@Steps</textarea>
-    <p id="draft-steps-hint" class="field__hint">@T["Draft.Field.Steps.Hint"]</p>
-</div>
+<fieldset class="field rows" data-rows="Step">
+    <legend class="field__label">@T["Draft.Field.Steps"]</legend>
+    <ol class="rows__list rows__list--steps" data-rows-list data-name="@($"{Prefix}StepRows")">
+        @for (var i = 0; i <= Steps.Count; i++)
+        {
+            var text = i < Steps.Count ? Steps[i] : null;
+            <li class="rows__row">
+                <textarea name="@($"{Prefix}StepRows[{i}]")" class="input input--area" rows="@Rows(text)" data-row-field
+                          aria-label="@T["Draft.Row.Step"]">@text</textarea>
+                @RemoveButton
+            </li>
+        }
+    </ol>
+    @AddButton(T["Draft.Row.AddStep"])
+</fieldset>
 
 @code {
-    /// <summary>Prefix of the form field names (e.g. "Draft."), so the page can bind them.</summary>
+    /// <summary>Prefix of the form field names (e.g. "Form."), so the page can bind them.</summary>
     [Parameter] public string Prefix { get; set; } = string.Empty;
 
     [Parameter] public string? Title { get; set; }
 
-    /// <summary>Ingredients, one per line.</summary>
-    [Parameter] public string? Ingredients { get; set; }
+    /// <summary>The ingredient lines.</summary>
+    [Parameter] public IReadOnlyList<string> Ingredients { get; set; } = [];
 
-    /// <summary>Steps, one per line.</summary>
-    [Parameter] public string? Steps { get; set; }
+    /// <summary>The steps.</summary>
+    [Parameter] public IReadOnlyList<string> Steps { get; set; } = [];
 
-    // Tall enough to see the list, without a wall of empty lines. Long steps wrap, so a
-    // line counts once per ~40 characters (phone width).
-    private static int Rows(string? text) =>
-        Math.Clamp((text ?? string.Empty).Split('\n').Sum(line => 1 + (line.Length / 40)) + 1, 4, 18);
+    // Shown by js/recipe-rows.js: without script the empty last row adds a line.
+    private RenderFragment RemoveButton =>
+        @<button type="button" class="icon-btn rows__remove" data-row-remove hidden aria-label="@T["Draft.Row.Remove"]"><Icon Name="x" /></button>;
+
+    private static RenderFragment AddButton(string label) =>
+        @<button type="button" class="btn btn--secondary btn--block rows__add" data-row-add hidden><Icon Name="plus" />@label</button>;
+
+    // A long step wraps, so it gets a line per ~40 characters (phone width).
+    private static int Rows(string? text) => Math.Clamp(1 + ((text?.Length ?? 0) / 40), 2, 8);
 }
