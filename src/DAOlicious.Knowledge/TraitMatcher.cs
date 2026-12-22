@@ -177,7 +177,7 @@ public sealed partial class TraitMatcher
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
         var without = $"{canonicalWithout} {rawWithout}";
-        var excluded = Excludes(FindInText(without));
+        var excluded = WithoutAddedBack(Excludes(FindInText(without)), $"{canonicalName}, {rawText}");
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
@@ -272,7 +272,8 @@ public sealed partial class TraitMatcher
     /// Separates asides from the ingredient: purposes ("Öl <b>zum Anbraten</b>") and replaced
     /// ingredients ("Tofu (<b>statt Hähnchen</b>)") are dropped; exclusions
     /// ("Tamari <b>ohne Weizen</b>") are returned separately because they remove traits.
-    /// An aside runs to the next comma or parenthesis.
+    /// An aside runs to the next comma or parenthesis, an exclusion also ends at a "mit"
+    /// ("Brot ohne Zucker <b>mit Haselnüssen</b>": the nuts are in it).
     /// </summary>
     private static (string Content, string Without) SplitAsides(string text)
     {
@@ -289,7 +290,7 @@ public sealed partial class TraitMatcher
         return (content, without.ToString());
     }
 
-    [GeneratedRegex(@"(?<![\p{L}])(?<word>zum|zur|statt|anstatt|anstelle|ohne)(?![\p{L}])(?<rest>[^,()]*)",
+    [GeneratedRegex(@"(?<![\p{L}])(?:(?<word>zum|zur|statt|anstatt|anstelle)(?![\p{L}])(?<rest>[^,()]*)|" + ExclusionPattern + ")",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AsideRegex();
 

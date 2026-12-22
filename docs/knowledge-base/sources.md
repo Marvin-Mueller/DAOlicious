@@ -86,7 +86,10 @@
   `SubstitutionInvariantTests`). If it does bring it along, shrink `fixes`
   (gluten-free pasta: depending on the product with egg, so only `Gluten`).
 - Purpose ("zum Anbraten"), replaced ingredient ("statt Hähnchen") and exclusion
-  ("ohne Weizen") do not count as content. Qualifiers ("vegan") never apply in an
+  ("ohne Weizen") do not count as content. An exclusion ends at a later "mit": "Müsli ohne Nüsse
+  mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. The histamine
+  entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,
+  not as sugar). Qualifiers ("vegan") never apply in an
   alternative ("Hackfleisch oder veganes Hack" stays meat).
 - A spice mix named after meat ("Gyrosgewürz", "Hähnchen-Gewürzmischung") never takes the meat of
   its first part; every other trait stays, and nightshades depend on the product. Seasonings named
