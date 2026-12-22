@@ -81,6 +81,8 @@ test('Reduced motion: nothing slides, scales or spins, only fades', async ({ pag
   await page.goBack();
   await page.locator('.tabbar a[href="/week"]').click();
   await expect(page).toHaveURL(/\/week/);
+  // The address changes before the page does: a sheet picked too early belongs to the list.
+  await expect(page.locator('main .plan-nav')).toBeVisible();
   const sheet = await page.evaluate(() => {
     const s = document.querySelector<HTMLElement>('.sheet[popover]');
     s?.showPopover();
