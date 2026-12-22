@@ -1,0 +1,40 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@inject ShoppingPriceStore Prices
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
+@* The list at a glance under the switch (prototype): how many lines are still open of all, and
+   what the open ones cost about, from the household's own paid prices at the trip's market. *@
+<p class="hint shop-count" data-testid="shop-count">
+    @T["Shopping.OpenOf", Open.Count, Total]
+    @if (Cost() is { } cost)
+    {
+        <span class="shop-count__cost"> · @(cost.Known == cost.Items
+            ? T["Shopping.Section.Cost", Money(cost.Sum)]
+            : T["Shopping.Section.CostPartial", Money(cost.Sum), cost.Known, cost.Items])</span>
+    }
+</p>
+
+@code {
+    /// <summary>The open lines.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ShoppingLine> Open { get; set; } = [];
+
+    /// <summary>All lines, open and ticked off.</summary>
+    [Parameter] public int Total { get; set; }
+
+    /// <summary>The trip's market (prices are noted per market), null when none is chosen.</summary>
+    [Parameter] public string? Market { get; set; }
+
+    // Only when the budget area shows and some open line has a price.
+    private (decimal Sum, int Known, int Items)? Cost()
+    {
+        if (!Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget))
+        {
+            return null;
+        }
+
+        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.All(Market), Open.Select(l => l.Name), Market);
+        return known > 0 ? (sum, known, items) : null;
+    }
+
+    private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
+}

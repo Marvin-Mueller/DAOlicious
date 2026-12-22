@@ -40,12 +40,12 @@
             }
         </div>
     </div>
-    @if (_open.Count > 0)
-    {
-        <p class="page-subtitle">@T.Plural("Shopping.Open", _open.Count)@(_recipes.Count > 0 ? " " + T.Plural("Shopping.FromRecipes", _recipes.Count) : "")</p>
-    }
 </header>
 <ShopViewSwitch />
+@if (_lines.Count > 0)
+{
+    <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" />
+}
 
 @* What the list is for comes first: the recipes, each with the people it was scaled to. *@
 @if (_recipes.Count > 0)
@@ -83,14 +83,6 @@
     </Notice>
 }
 
-<form method="post" data-enhance action="/shopping/own" class="shop-add" data-tour="shop-add">
-    <AntiforgeryToken />
-    <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
-    <input id="shop-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
-           placeholder="@T["Shopping.AddPlaceholder"]" autocomplete="off" required />
-    <ShopAddDepartment />
-    <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
-</form>
 <ProductScanSheet Scan="@ScanStep" Job="ScanJob" Invalid="@ScanInvalid" Busy="ScanBusy is not null" Audience="Audiences.Resolve(HttpContext)" />
 
 @* js/offline.js shows this while lines ticked off or typed in without a connection wait to be sent. *@
@@ -112,6 +104,7 @@
             <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
         </EmptyState>
     </div>
+    @AddLine()
     @TripCard()
     @MarketsSection()
 }
@@ -137,6 +130,7 @@ else
     {
         <Notice Kind="success" Title="@T["Shopping.AllDone"]">@T["Shopping.AllDone.Text"]</Notice>
     }
+    @AddLine()
 
     @if (_done.Count > 0)
     {
@@ -281,6 +275,19 @@ else
             <TripMarketCard Market="_trip" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" Groups="_groups" />
             <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
         }
+    };
+
+    // An own line goes in under the list, where the list ends (prototype).
+    private RenderFragment AddLine() => __builder =>
+    {
+        <form method="post" data-enhance action="/shopping/own" class="shop-add" data-tour="shop-add">
+            <AntiforgeryToken />
+            <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
+            <input id="shop-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
+                   placeholder="@T["Shopping.AddPlaceholder"]" autocomplete="off" required />
+            <ShopAddDepartment />
+            <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
+        </form>
     };
 
     // Reachable with an empty list too: choosing markets does not need anything to buy.
