@@ -151,7 +151,7 @@
     .menu-paper { padding: 0; box-shadow: none; border-radius: 0; background: none; break-after: page; }
     .menu-paper:last-child { break-after: auto; }
     .menu-cover--card .menu-cover__head { margin-top: auto; }
-    .menu-cover__title { font-size: var(--text-3xl); }
+    .menu-cover__title { font-size: var(--size-large-title); }
     .menu-cover__icons .amount-line__icon { display: block; }
 }
 /* Fills the page so the disclaimer sits at its foot; landscape is lower than this and would spill over. */
