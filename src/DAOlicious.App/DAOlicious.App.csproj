@@ -49,6 +49,8 @@
     <Content Include="..\DAOlicious.Web\wwwroot\app.css" Link="wwwroot\app.css" />
     <Content Include="..\DAOlicious.Web\wwwroot\css\**\*.css" Link="wwwroot\css\%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="..\DAOlicious.Web\wwwroot\fonts\*.woff2" Link="wwwroot\fonts\%(Filename)%(Extension)" />
+    <!-- Scripts of the shared pages, only the ones index.html loads. -->
+    <Content Include="..\DAOlicious.Web\wwwroot\js\recipe-checks.js;..\DAOlicious.Web\wwwroot\js\cooking.js;..\DAOlicious.Web\wwwroot\js\timer-hero.js" Link="wwwroot\js\%(Filename)%(Extension)" />
     <!-- The drawn ingredient icons (docs/features/ingredient-icons.md). -->
     <Content Include="..\DAOlicious.Web\wwwroot\img\ingredients.svg" Link="wwwroot\img\ingredients.svg" />
     <!-- The native frame reads its colours from the same tokens (ADR 0088, point 6). -->

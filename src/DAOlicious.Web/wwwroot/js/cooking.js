@@ -384,7 +384,13 @@
         notify(t);
     };
 
+    // The native app has a web view per page over the same timers: only the one on screen that
+    // shows them may ring, or a hidden page would use up the ring unseen. A browser tab always may.
+    const inApp = document.documentElement.hasAttribute('data-app');
+    const mayRing = () => !inApp || (document.visibilityState === 'visible' && $('[data-cook-timers]') !== null);
+
     const tick = () => {
+        if (!mayRing()) return;
         const list = timers();
         if (!list.length) return;
         let changed = false;
@@ -485,7 +491,7 @@
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('touchcancel', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('wheel', e => { if (root() && !e.target.closest?.('dialog, [popover]')) onWheel(e); }, { passive: false });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); render(); } });
 
     // Guide /guide/timer: the switch for the Clock app and a 10-second test.
     const initClockGuide = () => {
@@ -518,5 +524,6 @@
     window.addEventListener('hashchange', () => { if (root()) show(fromHash(), false); });
     window.addEventListener('pageshow', init);
     window.Blazor?.addEventListener('enhancedload', init);
+    window.daoCook.start = init; // the native app renders the page after this script ran
     init();
 })();
