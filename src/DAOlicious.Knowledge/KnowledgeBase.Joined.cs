@@ -122,8 +122,8 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// Every food of a line in which one says what it lies in or, next to another food, how a meat
-    /// is kept; none for any other line.
+    /// Every food of a line in which one says what it lies in or how a meat is kept; none for any
+    /// other line.
     /// </summary>
     private List<LineFood> FoodsInMedium(string canonicalName, string? rawText)
     {
@@ -136,7 +136,8 @@ public sealed partial class KnowledgeBase
         var joined = JoinedFoods.Parts(name);
         var parts = joined.Count == 0 ? [name] : joined;
         var split = parts.Select(FoodAndMedium).ToList();
-        if (split.All(f => f.Count == 0) && (joined.Count == 0 || !joined.Any(p => KeptMeat(p) is not null)))
+        var isKeptMeat = parts.Any(p => KeptMeat(p) is not null);
+        if (split.All(f => f.Count == 0) && !isKeptMeat)
         {
             return [];
         }
@@ -155,7 +156,13 @@ public sealed partial class KnowledgeBase
         }
 
         var said = FoodInMedium.SaidOfTheFood(canonicalName);
-        return [.. foods.Zip(FoodNotes.Of(canonicalName, rawText, [.. foods.Select(f => f.Written)]), (f, note) => new LineFood(f.Name, f.Name + said + note))];
+        var read = foods.Zip(FoodNotes.Of(canonicalName, rawText, [.. foods.Select(f => f.Written)]), (f, note) => new LineFood(f.Name, f.Name + said + note));
+
+        // "Linsen (vegan) bzw. Rindfleisch im Glas" is one name to the meat rule, whatever joins the two.
+        // The note still ends the first food, so what follows it is read without it.
+        return isKeptMeat
+            ? [.. read, .. FoodNotes.Sections(canonicalName, rawText).Select(s => new LineFood(s.Name, s.Name + said + s.Note))]
+            : [.. read];
     }
 
     [GeneratedRegex(@"\s(?:ohne|für|zum|zur)\s", RegexOptions.CultureInvariant)]

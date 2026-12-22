@@ -26,8 +26,7 @@ public static partial class FoodNotes
             return none;
         }
 
-        // Same length, so that positions fit both: a word of the name never comes from a bracket.
-        var withoutBrackets = Brackets().Replace(rawText, m => new string(' ', m.Length));
+        var withoutBrackets = WithoutBrackets(rawText);
         var notes = foods.Select(_ => new StringBuilder()).ToList();
         var owner = starts is [0, ..] ? 0 : -1; // a note in front of the first food may be another food's
         var end = 0;
@@ -51,6 +50,53 @@ public static partial class FoodNotes
         var behind = ", " + rawText[end..];
         return [.. notes.Select(n => n.Append(behind).ToString())];
     }
+
+    /// <summary>
+    /// The name cut behind every note in brackets, each section with the note that ends it and what
+    /// stands behind the whole name. None when the line has no note inside the name or does not hold
+    /// every word of it.
+    /// </summary>
+    public static IReadOnlyList<(string Name, string Note)> Sections(string canonicalName, string? rawText)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        if (string.IsNullOrWhiteSpace(rawText))
+        {
+            return [];
+        }
+
+        var withoutBrackets = WithoutBrackets(rawText);
+        var sections = new List<(string Name, string Note)>();
+        var start = 0;
+        var end = 0;
+        foreach (Match word in Words().Matches(canonicalName))
+        {
+            var at = IndexOfWord(withoutBrackets, word.Value, end);
+            if (at < 0)
+            {
+                return [];
+            }
+
+            var note = string.Join(' ', Brackets().Matches(rawText[end..at]).Select(n => n.Value));
+            if (note.Length > 0 && word.Index > start)
+            {
+                sections.Add((canonicalName[start..word.Index].Trim(), " " + note));
+                start = word.Index;
+            }
+
+            end = at + word.Length;
+        }
+
+        if (sections.Count == 0)
+        {
+            return [];
+        }
+
+        sections.Add((canonicalName[start..].Trim(), string.Empty));
+        return [.. sections.Select(s => (s.Name, $"{s.Note}, {rawText[end..]}"))];
+    }
+
+    /// <summary>Same length, so that positions fit both: a word of the name never comes from a bracket.</summary>
+    private static string WithoutBrackets(string rawText) => Brackets().Replace(rawText, m => new string(' ', m.Length));
 
     /// <summary>
     /// Where each food begins in the name. Its words are looked for one by one, because a joiner

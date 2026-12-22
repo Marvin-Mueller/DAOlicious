@@ -21,6 +21,7 @@ public partial class FoodStateBehindTests
           { "name": "Mandel", "canonical_name": "mandel", "category": "FruitsNutsSeeds", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Rindfleisch (frisch)", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Schnitzel", "canonical_name": "schnitzel", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geflügelfleisch (frisch)", "canonical_name": "geflügelfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Hackfleisch", "canonical_name": "hackfleisch vorverpackt", "category": "MeatEggs", "class": "Uncertain", "mechanisms": [], "freshness_dependent": true },
           { "name": "Getrocknetes Fleisch", "canonical_name": "getrocknetes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
@@ -315,6 +316,37 @@ public partial class FoodStateBehindTests
     [InlineData("rindfleisch in der dose fein gehackt", ToleranceClass.Avoid)]
     public void Pack_CountsForTheFoodInFrontOfIt(string line, ToleranceClass expected) =>
         Assert.Equal(expected, Kb.LookupProfile(WithoutNote(line), line)?.Histamine.Class);
+
+    /// <summary>The meat rule reads such a name as one food; the joiner is not one the lists know.</summary>
+    [Theory]
+    [InlineData("Linsen (glutenfrei) bzw. paniertes Schnitzel im Glas", FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Linsen (glutenfrei) und/oder paniertes Schnitzel in der Dose", FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Linsen (vegan) bzw. Rindfleisch in der Dose", FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Nudeln (vegan) bzw. Rindfleisch in der Dose", FoodTraits.Meat | FoodTraits.Gluten, LactoseLoad.None)]
+    [InlineData("Linsen (vegan) und/oder Rindfleisch im Glas", FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Tofu (vegan) alternativ Rindfleisch in der Dose", FoodTraits.Meat | FoodTraits.Soy, LactoseLoad.None)]
+    [InlineData("Tofu (vegan) ersatzweise Rindfleisch im Glas", FoodTraits.Meat | FoodTraits.Soy, LactoseLoad.None)]
+    [InlineData("Milch (vegan) und/oder Rindfleisch im Glas", FoodTraits.Meat | FoodTraits.Milk, LactoseLoad.High)]
+    [InlineData("Linsen (vegan) bzw. Rindfleisch aus der Dose", FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Tofu (vegan) ersatzweise Rindfleisch mariniert", FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Brot (vegan) dazu Speck aus der Dose", FoodTraits.Meat | FoodTraits.Gluten, LactoseLoad.None)]
+    [InlineData("Mais (glutenfrei) respektive paniertes Schnitzel geräuchert", FoodTraits.Gluten | FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("Linsen (vegan) bzw. Rindfleisch im Glas und Reis", FoodTraits.Meat, LactoseLoad.None)]
+    public void Note_InFrontOfAnyJoinerDoesNotClearTheKeptMeat(string line, FoodTraits expected, LactoseLoad lactose)
+    {
+        var profile = Kb.LookupProfile(WithoutNote(line), line);
+
+        Assert.Equal(expected, profile?.Contains & expected);
+        Assert.Equal(lactose, profile?.Lactose.Load);
+        Assert.Equal(ToleranceClass.Avoid, profile?.Histamine.Class);
+    }
+
+    [Theory]
+    [InlineData("Wurst (vegan) im Glas")]
+    [InlineData("Wurst im Glas (vegan)")]
+    [InlineData("Vegane Wurst (500 g) mariniert")]
+    public void Note_OfTheKeptFoodItselfStillCounts(string line) =>
+        Assert.False(Kb.LookupProfile(WithoutNote(line), line)?.Contains.HasFlag(FoodTraits.Meat));
 
     /// <summary>The canonical name as the parser writes it: lower case, no bracket.</summary>
     private static string WithoutNote(string line) => string.Concat(NoteInBrackets().Replace(line, string.Empty).Select(char.ToLowerInvariant));

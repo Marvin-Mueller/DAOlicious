@@ -87,17 +87,17 @@ public sealed partial class KnowledgeBase(
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {
         var whole = LookupOne(canonicalName, rawText);
-        if (Joined(canonicalName) is not { Count: > 0 } parts)
+        var parts = Joined(canonicalName);
+        var foods = FoodsInMedium(canonicalName, rawText);
+        if (parts.Count == 0 && foods.Count == 0)
         {
-            // "Wurst (vegan) im Glas": the note takes the meat trait away, but not how the name says it is kept.
-            return whole.Histamine is null ? whole with { Histamine = KeptMeat(canonicalName) } : whole;
+            return whole;
         }
 
         // Word matches see every food in the whole line, entries for a bare name only see a food that
         // lies in something on its own. Histamine and lactose take the worst load of the foods.
         // "Filet in Streifen (Lachs)" says behind the name which food it is, so there the whole line counts too.
         // What the line says of a food ("(laktosefrei)") holds for its load as well; next to "und" it is open which food is meant.
-        var foods = FoodsInMedium(canonicalName, rawText);
         var loads = JoinedFoods.Parts(canonicalName).Count == 0
             ? foods.ConvertAll(LookupLineFood)
             : [.. parts.Select(p => LookupOne(p, p))];
