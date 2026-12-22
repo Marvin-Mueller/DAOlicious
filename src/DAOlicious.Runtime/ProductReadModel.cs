@@ -42,7 +42,8 @@ public sealed record ProductReadModel(
         Lines,
         [.. Flags.Select(RecipeEvaluation.ToDomain)],
         Unknown,
-        RecipeEvaluation.ParseTraits(Traces));
+        RecipeEvaluation.ParseTraits(Traces),
+        LactoseFree);
 
     /// <summary>The date the shown data is from: the product's last change, else the fetch or save.</summary>
     [JsonIgnore]
