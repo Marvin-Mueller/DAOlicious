@@ -293,9 +293,29 @@
     { "key": "buttergipfeli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "alternativesOf": "croissant" },
     { "key": "kipferl",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "note": "Austrian croissant or soft milk roll [UNK]", "alternativesOf": "croissant" },
     { "key": "vanillekipferl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Walnut", "Milk", "Egg"], "lactose": "Low", "note": "Nut biscuit, mostly ground almonds; butter or margarine [UNK]" },
+    { "key": "vanille kipferl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Walnut", "Milk", "Egg"], "lactose": "Low" },
     // Rolled yeast buns; written apart, "Schnecken" alone would be the mollusc.
     { "key": "zimtschnecke", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg"], "lactose": "Low", "note": "Cinnamon bun" },
     { "key": "zimt schnecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    // "prefix": "Pekannuss-Schnecken" keep the pecan. Buns named after a dough ("Blätterteig") have their wheat from it.
+    { "key": "hefeschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "hefe schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "nussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "nuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "haselnussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "haselnuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "mandelschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "mandel schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "rosinenschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Salicylates"], "may": ["Milk", "Egg", "Sulphites"], "lactose": "Low" },
+    { "key": "rosinen schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Salicylates"], "may": ["Milk", "Egg", "Sulphites"], "lactose": "Low" },
+    { "key": "mohnschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "mohn schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "quarkschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "High" },
+    { "key": "quark schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "High" },
+    { "key": "schokoschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low" },
+    { "key": "schoko schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low" },
+    { "key": "apfelschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Sorbitol"], "may": ["Milk", "Egg"], "lactose": "Low" },
+    { "key": "apfel schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Sorbitol"], "may": ["Milk", "Egg"], "lactose": "Low" },
     { "key": "croissant",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Croissants", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Als glutenfrei gekennzeichnete Aufbackware, mit Milch und Ei, oft mit Margarine statt Butter. Kann glutenfreie Weizenstärke und Zichorienfaser enthalten: bei Weizenallergie oder FODMAP-Diät nicht geeignet." } ] },
     // Gluten-free croissants [GFB]: made with gluten-free wheat starch, chicory fibre, milk and egg.
@@ -385,6 +405,7 @@
     { "key": "magronen",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "note": "Swiss macaroni", "alternativesOf": "pasta" },
     // In a recipe the pasta shape; a ready dish brings cream, cheese, potatoes and onions.
     { "key": "aelplermagronen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk", "AnimalRennet", "Nightshades"], "alternativesOf": "pasta" },
+    { "key": "aelpler magronen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk", "AnimalRennet", "Nightshades"], "alternativesOf": "pasta" },
     { "key": "ebly",        "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "note": "Precooked durum wheat grains", "alternativesOf": "bulgur" },
     { "key": "freekeh",     "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "note": "Roasted green durum wheat", "alternativesOf": "bulgur" },
     { "key": "frikeh",      "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
@@ -547,8 +568,13 @@
     { "key": "krake",       "match": "word",   "contains": ["Molluscs"] },
     { "key": "pulpo",       "match": "part",   "contains": ["Molluscs"] },
     { "key": "sepia",       "match": "part",   "contains": ["Molluscs"] },
-    { "key": "schnecke",    "match": "word",   "contains": ["Molluscs"] },
-    { "key": "schnecken",   "match": "word",   "contains": ["Molluscs"] },
+    // Only the name itself: after another word a "Schnecke" is mostly a rolled bun ("Hefe-Schnecke").
+    { "key": "schnecke",    "match": "name",   "contains": ["Molluscs"] },
+    { "key": "schnecken",   "match": "name",   "contains": ["Molluscs"] },
+    { "key": "schnecken in", "match": "prefix", "contains": ["Molluscs"] },
+    { "key": "schnecken mit", "match": "prefix", "contains": ["Molluscs"] },
+    { "key": "schnecken aus", "match": "prefix", "contains": ["Molluscs"] },
+    { "key": "weinberg schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "weinbergschnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "vongole",     "match": "part",   "contains": ["Molluscs"] },
 
@@ -684,7 +710,10 @@
         { "toDisplay": "Tamari ohne Weizen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat"], "note": "Etikett prüfen: als glutenfrei gekennzeichnet." },
         { "toDisplay": "Kokos-Aminos", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Wheat", "Nickel"], "note": "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; milder, leicht süsslich und weniger salzig. Vergoren wie Sojasauce, hilft also nicht bei Histamin." } ] },
     { "key": "shoyu",       "match": "part",   "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "alternativesOf": "sojasauce" },
-    { "key": "ponzu",       "match": "part",   "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Fish", "Alcohol"], "note": "Soy sauce with citrus, often with bonito [UNK]", "alternativesOf": "sojasauce" },
+    { "key": "ponzu",       "match": "part",   "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Fish", "Alcohol"], "note": "Soy sauce with citrus, often with bonito [UNK]",
+      "alternatives": [
+        { "toDisplay": "Tamari ohne Weizen mit etwas Zitronensaft", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat"], "note": "Den Saft nach Geschmack zugeben. Etikett prüfen: als glutenfrei gekennzeichnet." },
+        { "toDisplay": "Kokos-Aminos mit etwas Zitronensaft", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Wheat", "Nickel"], "note": "Den Saft nach Geschmack zugeben. Kokos-Aminos sind milder und leicht süsslich; vergoren wie Sojasauce, helfen also nicht bei Histamin." } ] },
     { "key": "tamari",      "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten", "Wheat"],
       "alternatives": [
         { "toDisplay": "Kokos-Aminos", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Wheat", "Nickel"], "note": "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; milder, leicht süsslich und weniger salzig. Vergoren wie Sojasauce, hilft also nicht bei Histamin." } ] },
@@ -871,9 +900,11 @@
       "alternatives": [
         { "toDisplay": "Sojajoghurt, mit Sojadrink verdünnt", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Mit etwas Sojadrink glatt rühren, bis er trinkdick ist; weniger prickelnd als Kefir." } ] },
     // "word" and "suffix": "klassisch" has "lassi" in it.
-    { "key": "ayran",       "match": "word",   "contains": ["Milk"], "lactose": "High", "note": "Yoghurt, water and salt [UNK]", "alternativesOf": "kefir" },
-    { "key": "lassi",       "match": "word",   "contains": ["Milk"], "lactose": "High", "note": "Indian yoghurt drink", "alternativesOf": "kefir" },
-    { "key": "lassi",       "match": "suffix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "kefir" },
+    { "key": "ayran",       "match": "word",   "contains": ["Milk"], "lactose": "High", "note": "Yoghurt, water and salt [UNK]",
+      "alternatives": [
+        { "toDisplay": "Sojajoghurt, mit Wasser verdünnt", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Mit kaltem Wasser glatt rühren, dann salzen oder süssen wie das Original; schmeckt leicht nach Soja." } ] },
+    { "key": "lassi",       "match": "word",   "contains": ["Milk"], "lactose": "High", "note": "Indian yoghurt drink", "alternativesOf": "ayran" },
+    { "key": "lassi",       "match": "suffix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "ayran" },
     { "key": "molke",       "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "butter",      "match": "part",   "contains": ["Milk"], "lactose": "Low",
       "alternatives": [
@@ -962,6 +993,8 @@
     { "key": "schabziger",  "match": "part",   "contains": ["Milk", "Legumes"], "lactose": "Low", "note": "Glarus hard Ziger [UNK]" },
     { "key": "schabzigerklee", "match": "part", "contains": ["Legumes"], "note": "Blue fenugreek, the herb: no milk" },
     { "key": "zigerklee",   "match": "part",   "contains": ["Legumes"], "note": "Blue fenugreek" },
+    { "key": "schabziger klee", "match": "part", "contains": ["Legumes"] },
+    { "key": "ziger klee",  "match": "prefix", "contains": ["Legumes"] },
     { "key": "mascarpone",  "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Pflanzlicher Frischkäse", "toCanonical": "pflanzenfrischkäse", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Weniger fett und etwas säuerlicher als Mascarpone; zum Verfeinern oder als Klecks obendrauf." } ] },
