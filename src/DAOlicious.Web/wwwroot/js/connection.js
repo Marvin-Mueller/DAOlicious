@@ -55,7 +55,8 @@
 // (Operations/WebVitals.cs): Largest Contentful Paint of the full load, the slowest tap
 // (Interaction to Next Paint) and the layout shift without input. Sent without ids or cookies
 // beyond the sign-in, once per page: when it is hidden or left, and before an enhanced
-// navigation moves on (LCP only exists for the full load). Browsers without these entry
+// navigation moves on (LCP only exists for the full load). The opening of the installed
+// app is a report of its own, sent as soon as it is measured. Browsers without these entry
 // types (older Safari) send what they have, or nothing.
 (() => {
     if (!('PerformanceObserver' in window) || !navigator.sendBeacon) return;
@@ -94,8 +95,44 @@
         view = viewOf(path);
     };
 
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); });
-    window.addEventListener('pagehide', send);
+    // Opening the installed app is a full load from the home screen: report once where its time went
+    // (first byte, first paint, page ready), so a slow start can be told apart into a machine
+    // waking up, the network and the page's own files. sessionStorage lives as long as the opened
+    // app, so later full loads in it (a reload, another language) are no opening.
+    const OPENED_KEY = 'dao-opened';
+    const PAINT_WAIT_MS = 5000;
+    const opensApp = () => {
+        if (navigator.standalone !== true && !matchMedia('(display-mode: standalone)').matches) return false;
+        try {
+            if (sessionStorage.getItem(OPENED_KEY)) return false;
+            sessionStorage.setItem(OPENED_KEY, '1');
+            return true;
+        } catch { return false; } // no storage: rather no reading than one for every load
+    };
+    let sendLaunch = () => {};
+    const timing = performance.getEntriesByType?.('navigation')[0];
+    // opensApp first: an app opened on the sign-in page is open too, so a load after it is no opening.
+    if (timing && opensApp() && !signedOut(first)) {
+        const ms = v => (v > 0 ? Math.round(v) : null);
+        let fcp = null;
+        let loaded = document.readyState === 'complete';
+        sendLaunch = () => {
+            sendLaunch = () => {};
+            navigator.sendBeacon('/ops/vitals', new Blob(
+                [JSON.stringify({ path: first, launch: { ttfb: ms(timing.responseStart), fcp: ms(fcp), ready: ms(timing.domContentLoadedEventEnd), type: timing.type } })],
+                { type: 'application/json' }));
+        };
+        // The browser may add the paint entry only after load, so both are waited for; without a
+        // paint entry the report goes out after a while, or when the app is left (below).
+        const whenComplete = () => { if (loaded && fcp !== null) sendLaunch(); };
+        watch('paint', e => { if (e.name === 'first-contentful-paint') { fcp = e.startTime; whenComplete(); } });
+        const onLoad = () => { loaded = true; whenComplete(); setTimeout(() => sendLaunch(), PAINT_WAIT_MS); };
+        if (loaded) onLoad(); else window.addEventListener('load', () => setTimeout(onLoad, 0), { once: true });
+    }
+
+    const leave = () => { sendLaunch(); send(); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
+    window.addEventListener('pagehide', leave);
     window.Blazor?.addEventListener('enhancedload', () => {
         if (location.pathname === view.path) return;
         send();

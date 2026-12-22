@@ -115,7 +115,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     {
         ArgumentNullException.ThrowIfNull(items);
         var fresh = items
-            .Where(i => IsDeviceId(i.Id) && !string.IsNullOrWhiteSpace(i.Name))
+            .Where(i => StoreText.IsDeviceId(i.Id) && !string.IsNullOrWhiteSpace(i.Name))
             .Select(i => (i.Id, Name: ShoppingList.CleanName(i.Name)))
             .DistinctBy(i => i.Id, StringComparer.Ordinal)
             .ToList();
@@ -141,9 +141,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// <summary>A known department key; "other" and anything unknown are stored as null, like before.</summary>
     private static string? KnownDepartment(string? key) =>
         ShoppingDepartments.Normalize(key) is var known && known != ShoppingDepartments.Other ? known : null;
-
-    private static bool IsDeviceId(string? id) =>
-        id is { Length: >= 8 and <= 64 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 
     /// <summary>Ticks a merged line off, or back on when all its entries are already done.</summary>
     public void Toggle(string? key)

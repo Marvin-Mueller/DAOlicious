@@ -240,18 +240,26 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
         Change(recipeId, e => e with { Videos = [.. (e.Videos ?? []).Where(v => v != url)] });
 
     /// <summary>
-    /// Stores whether a person tolerated the recipe; replaces that person's earlier answer.
+    /// Stores whether a person tolerated the recipe; replaces that person's earlier answer. An
+    /// answer of a later day stays: a tap that waited on a phone without a connection arrives after it.
     /// The note is cleaned with <see cref="TriedEntry.CleanNote"/>.
     /// </summary>
-    public void SetTried(string recipeId, string personId, bool tolerated, string? note, DateOnly on)
+    /// <returns>False when nothing was stored, so the page can show the answer that counts.</returns>
+    public bool SetTried(string recipeId, string personId, bool tolerated, string? note, DateOnly on)
     {
         if (string.IsNullOrWhiteSpace(personId))
         {
-            return;
+            return false;
         }
 
         var entry = new TriedEntry(personId, tolerated, on, TriedEntry.CleanNote(note));
-        Change(recipeId, e => e with { Tried = [.. (e.Tried ?? []).Where(t => t.PersonId != personId), entry] });
+        var stored = false;
+        Change(recipeId, e =>
+        {
+            stored = e.Tried?.Any(t => t.PersonId == personId && t.On > on) != true;
+            return stored ? e with { Tried = [.. (e.Tried ?? []).Where(t => t.PersonId != personId), entry] } : e;
+        });
+        return stored;
     }
 
     /// <summary>Removes a person's answer.</summary>
@@ -260,26 +268,35 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
 
     /// <summary>
     /// Stores how many stars a person gave the recipe; replaces that person's earlier stars
-    /// (the date moves). Null, a value outside 1 to 5 or the same stars again clear them.
+    /// (the date moves). Null or a value outside 1 to 5 clears them. Stars of a later day stay: a tap
+    /// that waited on a phone without a connection arrives after them.
     /// </summary>
-    public void SetRating(string recipeId, string personId, int? stars, DateOnly on)
+    /// <returns>False when nothing was stored, so the page can show the stars that count.</returns>
+    public bool SetRating(string recipeId, string personId, int? stars, DateOnly on)
     {
         if (string.IsNullOrWhiteSpace(personId))
         {
-            return;
+            return false;
         }
 
+        var stored = false;
         Change(recipeId, e =>
         {
+            stored = e.Ratings?.Any(r => r.PersonId == personId && r.On > on) != true;
+            if (!stored)
+            {
+                return e;
+            }
+
             var others = (e.Ratings ?? []).Where(r => r.PersonId != personId).ToList();
-            var same = e.Ratings?.Any(r => r.PersonId == personId && r.Stars == stars) == true;
-            if (stars is { } value && RatingEntry.IsValid(value) && !same)
+            if (stars is { } value && RatingEntry.IsValid(value))
             {
                 others.Add(new RatingEntry(personId, value, on));
             }
 
             return e with { Ratings = others.Count > 0 ? others : null };
         });
+        return stored;
     }
 
     /// <summary>Stores the household's review of a written variant (accepted or declined); a later answer replaces it.</summary>
