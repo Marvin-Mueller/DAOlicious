@@ -36,7 +36,7 @@ test('Week plan: same dish two days in a row shows the leftovers hint', async ({
   await expectNoHorizontalScroll(page);
 
   await page.goto(`/week?from=${today}`);
-  await expect(mealOn(today).locator('[data-tour=plan-leftovers]')).toContainText('Morgen gibt');
+  await expect(mealOn(today).locator('[data-tour=plan-leftovers]')).toContainText('Friere die Portion für morgen');
 
   // Tidy up: remove both dishes; the hint goes with them.
   for (const day of [today, tomorrow]) {
