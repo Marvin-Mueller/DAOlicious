@@ -1339,11 +1339,11 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 200 ml Sahne mit Hafer                 => Gluten, Milk, Nickel ; -
 200 g Reis, Sahne                      => Milk ; -
 300 ml Mandel-Sahne-Sauce              => Milk, TreeNuts, Almond, Nickel ; -
-1 Stück Mandelsahne-Torte              => Milk, TreeNuts, Almond, Nickel ; -
+1 Stück Mandelsahne-Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
 200 ml Haselnuss-Sahne                 => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
 200 ml Soja-Sahne (enthält Milch)      => Soy, Milk, Nickel, BirchPollenFoods ; -
 2 dl Kokosrahm Suppe                   => Milk ; -
-1 Stück Mandelsahne Torte              => Milk, TreeNuts, Almond, Nickel ; -
+1 Stück Mandelsahne Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
 200 ml Hafer-Sahne zum Kochen          => Gluten, Nickel ; -
 
 # --- plain foods without data (everyday-gaps-plain) ---
