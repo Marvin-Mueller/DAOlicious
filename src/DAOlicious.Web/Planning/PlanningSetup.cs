@@ -21,6 +21,7 @@ public static class PlanningSetup
         _ = app.MapVoteEndpoints();
         _ = app.MapGuestEndpoints();
         _ = app.MapSavedMenuEndpoints();
+        _ = app.MapMenuDesignEndpoints();
         return app;
     }
 }

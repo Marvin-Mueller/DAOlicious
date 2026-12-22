@@ -189,6 +189,12 @@
     --paper-fir:    #24503D;
     --paper-petrol: #1F6170;
     --paper-leaf:   #47682F;
+    --paper-lavender: #66508F;
+    --paper-rose:   #A63C5B;
+    --paper-rust:   #9C4128;
+    --paper-night:  #2C3F68;
+    --paper-wine:   #6E2F56;
+    --paper-slate:  #4A4F55;
 
     /* Accent in use: links, primary button, active tab. Mapped below by data-accent. */
     --color-accent:      var(--accent-blueberry);

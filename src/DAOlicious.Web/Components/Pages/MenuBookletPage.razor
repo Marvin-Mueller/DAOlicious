@@ -7,6 +7,9 @@
 @inject MealPlanStore Plan
 @inject OccasionStore Occasions
 @inject SavedMenuStore Menus
+@inject MenuDesignStore Designs
+@inject DAOlicious.Web.Import.DraftReading Reading
+@inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject AudienceResolver Audiences
 @inject FeatureAreaStore Areas
 @inject IRecipeQuery RecipeQuery
@@ -49,7 +52,11 @@
     }
     @if (_booklet.Days.Count > 0)
     {
-        <MenuDesignPicker Name="@DesignParam" Chosen="_design" Suggested="_suggested" />
+        <MenuDesignPicker Name="@DesignParam" Chosen="_design" Suggested="_suggested" Own="_own" OwnSheet="@(Reading.Enabled ? MenuOwnDesign.SheetId : null)" />
+    }
+    @if (_designing)
+    {
+        <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@JobRaw" />
     }
     @* Always sent, so "both off" is not read as "no choice yet". *@
     <input type="hidden" name="show" value="menu" />
@@ -90,6 +97,7 @@ else if (_booklet.Days.Count == 0)
 }
 else
 {
+    <MenuOwnDesign State="State" Chosen="_design" Working="_designing" Failed="_designFailed" Replaces="@(_own.Count >= MenuDesignStore.MaxDesigns ? _own[^1].Name : null)" />
     <div class="menu-booklet__actions">
         <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
         <button type="button" class="btn btn--secondary" popovertarget="menu-save">@T["Common.Save"]</button>
@@ -100,20 +108,7 @@ else
             <button type="button" class="btn btn--quiet" popovertarget="menu-save" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
         <form method="post" data-enhance data-close-sheet action="@SavedMenuEndpoints.SavePath" class="form">
-            <AntiforgeryToken />
-            <input type="hidden" name="occasion" value="@_range.Occasion?.Id" />
-            <input type="hidden" name="from" value="@MealPlanEndpoints.Iso(_range.From)" />
-            <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(_range.To)" />
-            <input type="hidden" name="title" value="@_typed" />
-            <input type="hidden" name="@DesignParam" value="@MenuDesign.Find(DesignRaw)?.Key" />
-            @foreach (var value in ToleranceRaw ?? [])
-            {
-                <input type="hidden" name="@ToleranceParam" value="@value" />
-            }
-            @foreach (var part in _parts)
-            {
-                <input type="hidden" name="@ShowParam" value="@part" />
-            }
+            @State
             <div class="field">
                 <label for="menu-save-name" class="field__label">@T["Common.Name"]</label>
                 <input id="menu-save-name" name="name" class="input" required maxlength="@Occasion.MaxName" autocomplete="off" value="@_title" />
@@ -177,10 +172,17 @@ else
     [SupplyParameterFromQuery(Name = DesignParam)] private string? DesignRaw { get; set; }
     [SupplyParameterFromQuery(Name = ToleranceParam)] private string[]? ToleranceRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = MenuDesignEndpoints.JobParam)] private string? JobRaw { get; set; }
+
     private bool _tolerance;
     private bool _toleranceDefault;
     private MenuDesign _design = MenuDesign.Plain;
     private MenuDesign _suggested = MenuDesign.Plain;
+    private IReadOnlyList<MenuDesign> _own = [];
+    // Picked by hand or made from the description; null while the look follows the name.
+    private string? _designKey;
+    private bool _designing;
+    private bool _designFailed;
     private IReadOnlyList<SavedMenu> _menus = [];
     private DateOnly _today;
     private string _for = "";
@@ -203,7 +205,7 @@ else
     public static string WeekHref(DateOnly weekStart) => $"{PagePath}?from={MealPlanEndpoints.Iso(weekStart)}";
 
     /// <summary>The menu of a range under a typed name, with the parts the look and the verdict switch chosen for it, if any.</summary>
-    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null, string? design = null, IEnumerable<string?>? tolerance = null)
+    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null, string? design = null, IEnumerable<string?>? tolerance = null, string? designing = null)
     {
         ArgumentNullException.ThrowIfNull(range);
         var what = range.Occasion is { } o
@@ -212,8 +214,14 @@ else
         var parts = string.Concat((show ?? []).OfType<string>().Select(s => $"&{ShowParam}={Uri.EscapeDataString(s)}")
             .Concat((tolerance ?? []).OfType<string>().Select(s => $"&{ToleranceParam}={Uri.EscapeDataString(s)}")));
         return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts
-            + (MenuDesign.Find(design) is { } look ? $"&{DesignParam}={look.Key}" : "");
+            + (MenuDesign.IsKey(design) ? $"&{DesignParam}={design}" : "")
+            + (Guid.TryParse(designing, out var job) ? $"&{MenuDesignEndpoints.JobParam}={job}" : "");
     }
+
+    private RenderFragment State => __builder =>
+    {
+        <MenuState Range="_range" Typed="@_typed" Design="@_designKey" Designing="@(_designing ? JobRaw : null)" Tolerance="ToleranceRaw" Parts="_parts" />
+    };
 
     private List<string> Unfit => [.. _booklet.Days.SelectMany(d => d.Dishes).Where(d => d.Unfit).Select(d => d.Title).Distinct()];
 
@@ -245,6 +253,20 @@ else
         _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Dishes).Select(d => d.Occasion).OfType<string>().FirstOrDefault() ?? T["Booklet.Name.Default"];
         _title = _typed.Length > 0 ? _typed : _named;
         _suggested = MenuDesign.Suggest(_title, _booklet.Days.FirstOrDefault(d => d.Dishes.Any(x => x.Occasion is not null))?.Day);
-        _design = MenuDesign.Find(DesignRaw) ?? _suggested;
+        ReadDesign();
+    }
+
+    private void ReadDesign()
+    {
+        // The job before the designs: one that finishes in between then counts as still being made, not as failed.
+        var job = Guid.TryParse(JobRaw, out var id) ? Jobs.Find(id) : null;
+        _own = Designs.GetAll();
+        var made = job?.DraftId is { } draft ? MenuDesign.Find(MenuDesignStore.IdOf(draft), _own) : null;
+        var chosen = made ?? MenuDesign.Find(DesignRaw, _own);
+        _designKey = chosen?.Key;
+        _design = chosen ?? _suggested;
+        _designing = made is null && job is { IsFinished: false };
+        // Finished without a design, or forgotten by a restart.
+        _designFailed = JobRaw is not null && !_designing && (job is null ? chosen is null : made is null);
     }
 }

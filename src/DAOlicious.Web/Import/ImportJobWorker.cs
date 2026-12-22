@@ -74,6 +74,7 @@ public sealed partial class ImportJobWorker(
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
                     DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
                 ImportJobKind.ReadMenu => await ReadMenuAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
@@ -179,6 +180,27 @@ public sealed partial class ImportJobWorker(
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         drafts.DeleteInputs(draftId);
         return outcome;
+    }
+
+    /// <summary>Keeps the picked print design for the household that described it, then drops the folder with the words.</summary>
+    private static async Task<ImportOutcome> DesignMenuAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, CancellationToken ct)
+    {
+        var drafts = DraftsOf(scope, job);
+        var id = job.DraftId!;
+        try
+        {
+            var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(id), ct).ConfigureAwait(false);
+            var designs = job.HouseholdId is { } household
+                ? scope.ServiceProvider.GetRequiredService<Household.HouseholdRegistry>().Find(household)?.MenuDesigns
+                : scope.ServiceProvider.GetRequiredService<Planning.MenuDesignStore>();
+            return !outcome.IsSuccess || (drafts.DesignOf(id) is { } design && designs?.Add(design) == true)
+                ? outcome
+                : ImportOutcome.Failed(new TextRef("Booklet.Design.Own.Failed"));
+        }
+        finally
+        {
+            drafts.Delete(id);
+        }
     }
 
     /// <summary>Stores the checked list of a label photo for the household, then drops the folder: the label row holds it now.</summary>
