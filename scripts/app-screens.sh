@@ -19,8 +19,11 @@ set -euo pipefail
 # page when it gets real content in the app. The sheets of the list (/for, /filter, /sort) are
 # empty without a signed-in household, so they wait for a made-up one.
 PAGES="
-ask /
-second /
+recipes /
+recipe /recipe/demo-3
+why /recipe/demo-3 /recipe/demo-3/why/1
+swap /recipe/demo-3 /recipe/demo-3/swap/1
+sign-in /sign-in
 "
 OUT=out/screens
 
@@ -106,27 +109,8 @@ crash_log() {
   fi
 }
 
-tap() { # text on the screen
-  local spot
-  adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1 || true
-  spot=$(adb shell cat /sdcard/w.xml | python3 -c '
-import re, sys
-for node in re.findall("<node[^>]*>", sys.stdin.read()):
-    if "text=\"" + sys.argv[1] + "\"" in node:
-        x, y, X, Y = map(int, re.search(r"bounds=.\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node).groups())
-        print((x + X) // 2, (y + Y) // 2)
-        break' "$1")
-  echo "@@tap $1: ${spot:-not there}"
-  [ -z "$spot" ] || adb shell input tap $spot
-}
-
 take() {
   mkdir -p "$OUT"
-  if [ "$platform" = ios ]; then
-    local bin; bin=$(xcrun simctl get_app_container "$device" "$app" app)
-    echo "@@info signed:"; codesign -d --entitlements - --xml "$bin" 2>&1 | tail -c 2000; echo
-    echo "@@info section:"; otool -X -s __TEXT __entitlements "$bin/$(basename "$bin" .app)" | head -20
-  fi
   # The first start is the slowest: the system is still busy after booting. A sheet has been
   # seen without its content after 12 s.
   local wait=30 failed=false name addresses file
@@ -138,24 +122,11 @@ take() {
     sleep "$wait"
     wait=20
     file="$OUT/$platform-$name"
-    if [ "$platform" = android ]; then adb shell getprop ro.build.version.sdk; adb logcat -d | grep -F '@@probe' || true; fi
     shoot "$file-light.png"
     look dark
     shoot_dark "$file-dark" "$(brightness "$file-light.png")"
     small "$file-light.png" "$file-light.jpg"
     small "$file-dark.png" "$file-dark.jpg"
-    if [ "$platform" = android ]; then
-      for label in "Get started" "Allow all" "Allow"; do
-        tap "$label"; sleep 4
-        shoot "$file-$(echo "$label" | tr -d ' ' | tr 'A-Z' 'a-z').png"
-        small "$file-$(echo "$label" | tr -d ' ' | tr 'A-Z' 'a-z').png" "$file-$(echo "$label" | tr -d ' ' | tr 'A-Z' 'a-z').jpg"
-      done
-      sleep 6; shoot "$file-end.png"; small "$file-end.png" "$file-end.jpg"
-      echo "@@info"; adb logcat -d | grep -F '@@probe' || true
-      adb logcat -b crash -d | tail -60 || true
-      adb shell dumpsys activity exit-info "$app" | head -40 || true
-      adb shell dumpsys package "$app" | grep -F WRITE_NUTRITION || true
-    fi
     if ! running; then
       echo "::error::The app is no longer running after opening: $addresses"
       crash_log
@@ -203,6 +174,9 @@ case "${1:-}" in
     ;;
   android)
     platform=android app=$2
+    PAGES="$PAGES
+widgets /widgets
+widgets-small /widgets/small"
     activity=$(adb shell cmd package resolve-activity --brief "$app" | tail -1 | tr -d '\r')
     take
     ;;

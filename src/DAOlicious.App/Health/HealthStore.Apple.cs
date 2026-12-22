@@ -24,7 +24,6 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
         (HKQuantityTypeIdentifier.DietarySodium, HKUnit.FromGramUnit(HKMetricPrefix.Milli), meal => meal.SodiumMg),
     ];
 
-    public static string PROBE = "";
     private readonly HKHealthStore _health = new();
 
     /// <inheritdoc/>
@@ -38,7 +37,6 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
         var (asked, unasked) = await _health.RequestAuthorizationToShareAsync(share, null);
         if (!asked)
         {
-            PROBE = unasked?.ToString() ?? "no error";
             LogFailure(log, "ask", unasked?.LocalizedDescription);
             return HealthWrite.Failed;
         }
