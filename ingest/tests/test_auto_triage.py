@@ -35,7 +35,7 @@ class GitHub:
         self.conflicts: dict[int, list[bool | None]] = {}
         self.heads: dict[str, int] = {}
         self.errors: list[dict] = []
-        self.red_deploy = False
+        self.deploys: list[tuple[str, int]] = []
         self.issues: list[dict] = []
         self.budget = dict(BUDGET)
         self.paused = False
@@ -45,6 +45,9 @@ class GitHub:
         monkeypatch.setattr(triage, "free_entries", lambda _: ([], 0, [], "track=wishes"))
         monkeypatch.setattr(triage.time, "sleep", lambda _: None)
         monkeypatch.setattr(triage.subprocess, "run", lambda *_, **__: None)
+
+    def red_deploy(self) -> None:
+        self.deploys = [("failure", 60)]
 
     def at(self, minutes: float) -> str:
         return (self.t.NOW - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -85,12 +88,11 @@ class GitHub:
             page = int(path.partition("&page=")[2] or 1)
             answer = self.comments.get(int(tail[-2]), [])[(page - 1) * 100 : page * 100]
         elif tail[-1] in ("runs", "check-runs"):
-            red = (
-                [{"conclusion": "failure", "html_url": "x", "created_at": self.at(60)}]
-                if self.red_deploy
-                else []
-            )
-            answer = {"workflow_runs": red, "check_runs": []}
+            deploys = [
+                {"conclusion": end, "html_url": "x", "created_at": self.at(minutes)}
+                for end, minutes in self.deploys
+            ]
+            answer = {"workflow_runs": deploys, "check_runs": []}
         elif "labels=auto:needs-human" in path:
             answer = self.issues
         elif tail[-1] == "files":
@@ -187,7 +189,7 @@ def test_what_only_the_maintainer_can_repair_starts_nobody(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
     github.errors = [{"number": 1, "labels": [{"name": "auto:needs-human"}]}]
-    github.red_deploy = True
+    github.red_deploy()
     assert result(github, capsys) == "handback_fires=1"
     github.issues = [{"title": "Deploy blocked", "created_at": github.at(9000)}]
     assert result(github, capsys) == "handback_fires=1"
@@ -195,11 +197,36 @@ def test_what_only_the_maintainer_can_repair_starts_nobody(
     assert result(github, capsys) == "handback_fires=0"
 
 
+def test_a_later_red_deploy_keeps_the_open_issue(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.deploys = [("failure", 60), ("cancelled", 80), ("failure", 100), ("success", 200)]
+    github.issues = [{"title": "Deploy needs a new token", "created_at": github.at(90)}]
+    assert result(github, capsys) == "handback_fires=0"
+    github.deploys.insert(1, ("success", 70))
+    assert result(github, capsys) == "handback_fires=1"
+
+
+def test_a_half_done_fix_covers_its_error_only_while_someone_works_on_it(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.red_deploy()
+    github.pr(1, "auto:in-progress", ref="auto/fix-deploy-a", draft=True)
+    assert result(github, capsys) == "handback_fires=0"
+    github.prs.clear()
+    github.pr(1, ref="auto/fix-deploy-a", draft=True)
+    assert result(github, capsys) == "handback_fires=1"
+    github.comment(1, "<!-- auto-watchdog stuck sha=s1 -->", 5)
+    assert result(github, capsys) == "handback_fires=1"
+
+
 def test_a_fix_stands_only_for_its_own_error(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
     github.errors = [{"number": 1, "labels": []}]
     github.pr(1, "auto:in-progress", ref="auto/fix-other", body=f"{FIX}2")
+    assert result(github, capsys) == "handback_fires=1"
+    github.pr(4, "auto:in-progress", body=FIX.replace("Fixes", "Not fixed here:"))
     assert result(github, capsys) == "handback_fires=1"
     github.pr(2, "auto:needs-human", ref="auto/fix-error", body=FIX)
     assert result(github, capsys) == "handback_fires=1"
@@ -210,7 +237,7 @@ def test_a_fix_stands_only_for_its_own_error(
 def test_a_red_deploy_is_covered_by_a_deploy_fix_only(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    github.red_deploy = True
+    github.red_deploy()
     github.pr(1, "auto:in-progress", ref="auto/fix-colours")
     assert result(github, capsys) == "handback_fires=1"
     github.pr(2, "auto:in-progress", ref="auto/fix-deploy-2026-12-22")
