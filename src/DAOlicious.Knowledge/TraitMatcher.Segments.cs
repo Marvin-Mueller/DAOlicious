@@ -98,51 +98,6 @@ public sealed partial class TraitMatcher
         return starts;
     }
 
-    /// <summary>Linking letters between a protein word and the cut ("Linse<b>n</b>schnitzel").</summary>
-    private static readonly string[] CutLinks = ["", "n", "s", "e", "en"];
-
-    /// <summary>
-    /// A bare meat cut or dish ("Filetstreifen", "Steak", "Geschnetzeltes") right after a fish,
-    /// seafood or plant protein in the same word or the word before ("Lachsfiletstreifen",
-    /// "Tofu-Geschnetzeltes", "Thunfisch Steak") is that protein, not meat: the cut loses its
-    /// meat traits and its meat substitutes, but keeps those for its breading ("Fischnuggets").
-    /// One rule instead of a counter-entry per pair. A meat dish behind a comma or "+" is a food of
-    /// its own ("Lachs, Pulled Pork"), while a cut or a breading there still describes the fish ("Lachs, Filet", "Lachs, Nuggets").
-    /// </summary>
-    private static List<(TraitEntry Entry, int End)> WithoutMeatOfProteinCuts(List<(TraitEntry Entry, int End)> found, string text, List<int> gaps)
-    {
-        const FoodTraits meat = FoodTraits.Meat | MeatKinds.All;
-        const FoodTraits seafood = FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
-        static bool IsProtein(TraitEntry e)
-        {
-            return (e.Protein || (e.Contains & seafood) != FoodTraits.None) && (e.Contains & meat) == FoodTraits.None;
-        }
-
-        return found.ConvertAll(f =>
-        {
-            if (!f.Entry.Cut)
-            {
-                return f;
-            }
-
-            var start = f.End - f.Entry.Key.Length;
-            var afterProtein = found.Any(p => IsProtein(p.Entry) && p.End <= start
-                && !(f.Entry.Bake && f.Entry.Contains.HasFlag(FoodTraits.Meat) && gaps.Exists(g => p.End <= g && g < start))
-                && TrimOneSpace(text[p.End..start]) is var gap
-                && (CutLinks.Contains(gap, StringComparer.Ordinal) || OnlyCutsBetweenRegex().IsMatch(gap)));
-            return afterProtein
-                ? (f.Entry with
-                {
-                    Contains = f.Entry.Contains & ~meat,
-                    MayContain = f.Entry.MayContain & ~meat,
-                    Alternatives = [.. f.Entry.Alternatives.Where(a => a.FixesTraits != FoodTraits.None && (a.FixesTraits & meat) == FoodTraits.None)],
-                }, f.End)
-                : f;
-        });
-    }
-
-    private static string TrimOneSpace(string gap) => gap is [.. var rest, ' '] ? rest : gap;
-
     private static readonly string[] ListWords = ["und", "sowie"];
 
     [GeneratedRegex(@"[,;&+]", RegexOptions.CultureInvariant)]

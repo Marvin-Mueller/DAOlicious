@@ -70,7 +70,7 @@ public class UnknownDishesTests
     [Theory]
     [InlineData("Lachs, Pulled Pork", true)]
     [InlineData("Lachs + Pulled Pork", true)]
-    [InlineData("Lachs (Spareribs)", true)]
+    [InlineData("Lachs & Spareribs", true)]
     [InlineData("Tofu, Cordon bleu", true)]
     [InlineData("Lachs, Filet", false)]
     [InlineData("Lachs, Nuggets", false)]
