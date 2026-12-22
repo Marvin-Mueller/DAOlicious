@@ -67,9 +67,9 @@
       "reason": "Fruit, coconut, chestnuts and tiger nuts; coconut and chestnut are no tree nuts in Annex II [EU]",
       "foods": [
         "zitrone", "limette", "limone", "orange", "apfelsine", "blutorange", "mandarine", "clementine", "klementine",
-        "satsuma", "grapefruit", "pomelo", "kumquat", "yuzu", "bergamotte", "zitrusfrucht", "zitrusfrüchte", "holunder",
-        "carob", "banane", "ananas", "kiwi", "papaya", "guave", "guava", "kaki", "persimone", "sharonfrucht", "litschi",
-        "litchi", "lychee", "karambole", "carambola", "sternfrucht", "drachenfrucht", "pitaya", "passionsfrucht",
+        "satsuma", "kumquat", "yuzu", "bergamotte", "zitrusfrucht", "zitrusfrüchte", "holunder",
+        "carob", "banane", "ananas", "kiwi", "papaya", "kaki", "persimone", "sharonfrucht", "litschi",
+        "litchi", "lychee", "karambole", "carambola", "sternfrucht", "passionsfrucht",
         "maracuja", "melone", "cantaloupe", "granatapfel", "quitte", "rhabarber", "traube", "hagebutte", "sanddorn",
         "acerola", "cassis", "jostabeere", "maulbeere", "stachelbeere", "holunderbeere", "holunderblüte",
         "holunderdolde", "holunderblütendolde", "moosbeere", "kokosnuss", "kokos", "kokosraspel", "kokosflocke",
@@ -78,8 +78,12 @@
       ],
       // Coconut milk only by its whole name: "Kokosmilchpulver" often holds milk protein (traits.json).
       "names": ["guacamol", "konfitüre", "marmelade", "fruchtgelee", "kokosmilch", "kokosnussmilch",
-        "orangenkonfitüre", "orangenmarmelade", "bitterorangenkonfitüre", "bitterorangenmarmelade", "zitronenkonfitüre", "zitronenmarmelade"],
-      // Only here: "rosa Pfeffer" comes from the cashew family.
+        "orangenkonfitüre", "orangenmarmelade", "bitterorangenkonfitüre", "bitterorangenmarmelade", "zitronenkonfitüre", "zitronenmarmelade"]
+    },
+    {
+      "reason": "Fruit with pink varieties [EU]",
+      "foods": ["grapefruit", "pomelo", "guave", "guava", "drachenfrucht", "pitaya"],
+      // Only here: "rosa Pfeffer" comes from the cashew family, and pink coconut flakes are dyed.
       "describing": ["rosa", "pink"]
     },
     {

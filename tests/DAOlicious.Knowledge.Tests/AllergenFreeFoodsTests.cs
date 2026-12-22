@@ -121,6 +121,9 @@ public class AllergenFreeFoodsTests
     [InlineData("scharfe nachos")] // flavoured, often with milk powder
     [InlineData("nicht getrocknete papaya")] // "nicht" vouches for no word that is open itself
     [InlineData("rosa pfeffer")] // cashew family
+    [InlineData("rosa kokosraspel")] // dyed, maybe with carmine
+    [InlineData("rosa kokosflocken")]
+    [InlineData("pink kokosraspel")]
     [InlineData("salzgurken")] // pickled, often with mustard seed
     [InlineData("nori-snack")] // roasted with soy sauce or sesame oil
     [InlineData("snackoliven")] // often marinated
