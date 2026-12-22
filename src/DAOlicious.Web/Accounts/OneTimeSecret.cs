@@ -1,3 +1,4 @@
+using DAOlicious.Web.Operations;
 using Microsoft.AspNetCore.DataProtection;
 
 namespace DAOlicious.Web.Accounts;
@@ -52,11 +53,13 @@ public static class OneTimeSecret
     public static bool IsWaiting(HttpContext? context, string kind) =>
         context?.Request.Cookies.ContainsKey(CookiePrefix + kind) == true;
 
-    /// <summary>Reads and deletes the secret; null when there is none (or it was tampered with).</summary>
+    /// <summary>Reads and deletes the secret; null when there is none, it was tampered with or the page is only loaded ahead.</summary>
     public static string? Take(HttpContext context, string kind, string path)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (!context.Request.Cookies.TryGetValue(CookiePrefix + kind, out var value) || string.IsNullOrEmpty(value))
+        // A page loaded ahead is seen by nobody yet: the secret waits for the real view.
+        if (UsageCounting.IsPrefetch(context.Request)
+            || !context.Request.Cookies.TryGetValue(CookiePrefix + kind, out var value) || string.IsNullOrEmpty(value))
         {
             return null;
         }
