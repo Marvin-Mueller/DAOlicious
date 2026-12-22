@@ -144,7 +144,7 @@ public sealed partial class KnowledgeBase(
 
     private static LactoseLoad? LactoseOfLongerName(TraitMatch match, string canonicalName)
     {
-        var start = TraitMatcher.Fold(canonicalName) + " ";
+        var start = TraitMatcher.Fold(PlantCreams.Respell(canonicalName)) + " ";
         return match.Entries.FirstOrDefault(e => e.Lactose is not null && e.Key.StartsWith(start, StringComparison.Ordinal))?.Lactose;
     }
 
