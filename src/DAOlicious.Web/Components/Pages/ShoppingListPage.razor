@@ -129,32 +129,9 @@ else
             }
         </div>
     }
-    else if (_open.Count > 0 && _groups.Count > 1)
-    {
-        @* In the store's walking order: one short heading per department (ADR 0024). *@
-        <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
-            @foreach (var (department, lines) in _groups)
-            {
-                <section class="shop-group" aria-labelledby="shop-dept-@department">
-                    <h2 id="shop-dept-@department" class="shop-group__title">@T.DepartmentName(department)</h2>
-                    <ul class="list shop-list">
-                        @foreach (var line in lines)
-                        {
-                            <li>@LineRow(line)</li>
-                        }
-                    </ul>
-                </section>
-            }
-        </div>
-    }
     else if (_open.Count > 0)
     {
-        <ul class="list shop-list" aria-label="@T["Shopping.ToBuy"]">
-            @foreach (var line in _open)
-            {
-                <li>@LineRow(line)</li>
-            }
-        </ul>
+        <ShopDepartments Groups="_groups" Line="LineRow" />
     }
     else
     {
@@ -165,12 +142,7 @@ else
     {
         <details class="section shop-done" open="@(NotedPrices is not null)">
             <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
-            <ul class="list shop-list" aria-label="@T["Shopping.DoneList"]">
-                @foreach (var line in _done)
-                {
-                    <li>@LineRow(line)</li>
-                }
-            </ul>
+            <ShopLines Lines="_done" Line="LineRow" Label="@T["Shopping.DoneList"]" />
             <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
             <ShopDoneActions />
         </details>
@@ -341,10 +313,6 @@ else
         return notes.GetValueOrDefault(line.Key);
     }
 
-    // The dishes only tell lines apart when the list holds more than one.
-    private string SubLine(ShoppingLine line) =>
-        string.Join(" · ", new[] { line.Quantity }.Concat(_recipes.Count > 1 ? line.Recipes : []).Where(s => s.Length > 0));
-
     private RenderFragment LineRow(ShoppingLine line) => __builder =>
     {
         @if (line.Done)
@@ -372,43 +340,14 @@ else
         <form method="post" data-enhance action="/shopping/tick">
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@line.Key" />
-            <button type="submit" class="shop-item shop-item--line @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
-                @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
-                <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
-                <span class="shop-item__body">
-                    <span class="shop-item__name">@line.Name</span>
-                    @* Amount and the dishes it is for on one quiet line under the name (prototype). *@
-                    @if (SubLine(line) is { Length: > 0 } sub)
-                    {
-                        <span class="shop-item__qty">@sub</span>
-                    }
-                    @if (line.Replaces.Count > 0)
-                    {
-                        <span class="shop-item__note shop-item__note--swap">
-                            <Icon Name="swap" />@T.ShoppingHint(line)
-                        </span>
-                    }
-                    else if (line.NoSubstituteKnown)
-                    {
-                        <span class="shop-item__note shop-item__note--warn">
-                            <Icon Name="alert" />@T.ShoppingHint(line)
-                        </span>
-                    }
-                    @if (!line.Done && line.Hints is { Count: > 0 } hints)
-                    {
-                        @* What to look for on the shelf, from the knowledge base (not a rating). *@
-                        <span class="shop-item__note shop-item__note--product">
-                            <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
-                        </span>
-                    }
+            <ShopItem Line="line" Today="_today" ShowAddedBy="_showAddedBy" ShowRecipes="_recipes.Count > 1">
+                <Restock>
                     @if (!line.Done && _restock.Contains(line.Key))
                     {
                         <span class="shop-item__note shop-item__note--restock" data-restock-note><Icon Name="refresh" />@T["Shopping.Restock"]</span>
                     }
-                    @if (!line.Done && line.FreshOn is { Count: > 0 } freshOn)
-                    {
-                        <ShopFreshNote Days="freshOn" Today="_today" />
-                    }
+                </Restock>
+                <Household>
                     @if (!line.Done && ShoppingProductStore.For(_products, line.Name) is { } product)
                     {
                         <ShopLineProduct Product="product" Here="@HereMarket(line)" />
@@ -417,16 +356,14 @@ else
                     {
                         <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
                     }
-                    @if (_showAddedBy && line.AddedBy is { Count: > 0 } by)
+                </Household>
+                <End>
+                    @if (!line.Done)
                     {
-                        <span class="shop-item__by">@T["Shopping.AddedBy", string.Join(", ", by)]</span>
+                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
                     }
-                </span>
-                @if (!line.Done)
-                {
-                    <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
-                }
-            </button>
+                </End>
+            </ShopItem>
         </form>
     };
 }
