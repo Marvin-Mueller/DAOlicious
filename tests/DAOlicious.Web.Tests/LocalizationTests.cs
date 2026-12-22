@@ -26,7 +26,7 @@ public sealed partial class LocalizationTests
     private static readonly IReadOnlyDictionary<string, string> German = TextCatalog.ReadFile(UiLanguage.German);
 
     /// <summary>Internal tool page with sample content, not part of the user-facing app.</summary>
-    private static readonly string[] ExemptRazor = ["DesignSystem.razor", "DesignSettingsRows.razor", "DesignTypeRoles.razor", "DesignIcons.razor", "DesignCode.razor", "DesignFoundations.razor", "DesignColors.razor", "DesignTimeline.razor"];
+    private static readonly string[] ExemptRazor = ["DesignSystem.razor", "DesignSettingsRows.razor", "DesignTypeRoles.razor", "DesignIcons.razor", "DesignCode.razor", "DesignFoundations.razor", "DesignColors.razor", "DesignTimeline.razor", "DesignGuideAndRows.razor"];
 
     public static TheoryData<string> CompleteLanguages() =>
         [.. UiLanguage.All.Where(l => l.MustBeComplete && l != UiLanguage.German).Select(l => l.Code)];
@@ -49,6 +49,35 @@ public sealed partial class LocalizationTests
         {
             Assert.Empty(TextCatalog.ReadFile(lang).Keys.Except(German.Keys));
         }
+    }
+
+    /// <summary>Longest text a person meets without asking for it: about two short sentences on a phone.</summary>
+    private const int MaxTextLength = 140;
+
+    /// <summary>
+    /// Texts that people open to read, with the length they may have. Legal texts, the guides
+    /// and the about page are articles and have no limit.
+    /// </summary>
+    private static readonly (string Prefix, int Max)[] LongerTexts =
+    [
+        ("Help.", 660), ("Tour.", 160),
+        ("Privacy.", int.MaxValue), ("Guide.", int.MaxValue), ("TimerGuide.", int.MaxValue), ("About.", int.MaxValue),
+    ];
+
+    [Fact]
+    public void Texts_StayShort_InEveryLanguage()
+    {
+        var tooLong =
+            from lang in UiLanguage.All
+            from entry in TextCatalog.ReadFile(lang)
+                // Plain language explains more on purpose.
+            where !entry.Key.EndsWith(TextCatalog.PlainSuffix, StringComparison.Ordinal)
+            let max = LongerTexts.Where(t => entry.Key.StartsWith(t.Prefix, StringComparison.Ordinal))
+                .Select(t => t.Max).DefaultIfEmpty(MaxTextLength).First()
+            where entry.Value.Length > max
+            select $"{lang.Code} {entry.Key}: {entry.Value.Length} characters, at most {max}";
+
+        Assert.Empty(tooLong);
     }
 
     [Fact]

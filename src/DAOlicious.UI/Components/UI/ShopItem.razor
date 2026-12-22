@@ -28,7 +28,7 @@
         {
             @* What to look for on the shelf, from the knowledge base (not a rating). *@
             <span class="shop-item__note shop-item__note--product">
-                <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@string.Join(" · ", hints)
+                <Icon Name="tag" /><span class="visually-hidden">@T["Shopping.ProductHint"]</span><span class="shop-item__hint">@string.Join(" · ", hints)</span>
             </span>
         }
         @Restock

@@ -106,7 +106,8 @@ Every rule is a review finding when violated.
 **Texts** (details and glossary: `docs/design/README.md`, section "Texts")
 - From the person's point of view: settings describe the person ("Histamine intolerance"),
   not the function ("… take into account").
-- Short: labels 1 to 3 words, hints one line, explanations max. two sentences.
+- Short: labels 1 to 3 words, hints one line, explanations max. two sentences
+  and 140 characters (checked by a test).
 - Buttons = verb (+ object). Success brief, errors with the next step.
 - Only terms from the glossary; enter new terms there before they go into the UI.
 - Dependent options directly below their switch and only visible when it is on.

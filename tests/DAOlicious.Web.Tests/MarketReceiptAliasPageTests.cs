@@ -11,7 +11,7 @@ public sealed partial class MarketEndpointsTests
 
         var first = await ReadReceiptAsync(text);
         Assert.Contains("1 Zeile gelesen, 0 passen zu deiner Liste.", first, StringComparison.Ordinal);
-        Assert.Contains("Fehlt die Zeile zu einem Artikel?", first, StringComparison.Ordinal);
+        Assert.Contains("Fehlt eine Zeile?", first, StringComparison.Ordinal);
         Assert.Contains("<option value=\"1.40|1000 ml|Drink UHT 1l\">", first, StringComparison.Ordinal);
 
         var saved = await PostAsync(Shopping.ShoppingPriceEndpoints.Path, new()

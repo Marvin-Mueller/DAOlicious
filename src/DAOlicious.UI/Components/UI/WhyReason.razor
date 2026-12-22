@@ -32,7 +32,10 @@
         @if (T.Measured(Flag, concerns.Histamine) is { } measured)
         {
             @* What studies measured in the food group (ADR 0075): detail, never a reason of its own. *@
-            <p class="why__note">@measured</p>
+            <div class="why__note" data-measured>
+                <p>@measured.Title</p>
+                <Facts Rows="measured.Rows" />
+            </div>
         }
         @AfterReason
         @if (Flag.SuggestedSubstitution is { Note.Length: > 0 } noted)

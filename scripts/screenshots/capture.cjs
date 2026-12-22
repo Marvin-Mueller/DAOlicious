@@ -17,12 +17,12 @@ const DESKTOP = { width: 1440, height: 900 };
 const THEMES = ['light', 'dark'];
 
 // One entry per feature in the README gallery. `scroll` brings a part of the page to
-// the top of the first screen; `heroOnly` shots appear only in the hero image.
+// the top of the first screen, `tap` opens a sheet; `heroOnly` shots appear only in the hero image.
 const PHONE_SHOTS = [
   { name: 'recipes', path: '/' },
   { name: 'recipe', path: scenario.RECIPES.gratin, heroOnly: true },
   { name: 'check', path: '/?q=tomato&showRed=true', scroll: 'input[name=q]' },
-  { name: 'why', path: scenario.RECIPES.gratin, scroll: '.verdict-panel' },
+  { name: 'why', path: scenario.RECIPES.gratin, tap: '.verdict-panel__why' },
   { name: 'person', path: '/profile/person/sam', scroll: 'legend:text("Allergies and more")' },
   { name: 'week', path: '/week' },
   { name: 'shopping', path: '/shopping' },
@@ -49,6 +49,7 @@ async function shoot(page, shot) {
     const target = page.locator(shot.scroll).first();
     await target.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 84));
   }
+  if (shot.tap) await page.locator(shot.tap).first().click();
   await page.waitForTimeout(400);
   return page.screenshot({ animations: 'disabled', caret: 'hide' });
 }

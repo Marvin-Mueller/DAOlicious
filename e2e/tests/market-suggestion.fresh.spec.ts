@@ -13,7 +13,9 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
   await context.addCookies([{ name: 'maerkte-ketten', value: 'migros', url: baseURL! }]);
 
   await page.goto('/shopping');
-  const section = page.locator('section[aria-labelledby="shop-markets-heading"]');
+  // The first suggestion is the card on top, a tap opens all of them.
+  await page.locator('.shop-market-card').click();
+  const section = page.locator('#shop-markets');
   await expect(section.getByText('Aus deinen Ketten in der Nähe.')).toBeVisible();
   await expect(section.locator('.market__name')).toHaveText([market, 'Migros Demoweg']);
   await expectNoHorizontalScroll(page);
@@ -21,7 +23,7 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
   // Shop at the first suggestion: the trip starts there and the hint is gone.
   await afterPost(page, () => section.getByRole('button', { name: new RegExp(`einkaufen \\(${market}\\)`) }).click());
   await expect(page.getByRole('button', { name: 'Nicht mehr hier' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Lieber woanders?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lieber woanders?' })).toBeVisible();
   await expect(page.getByText('Aus deinen Ketten in der Nähe.')).toHaveCount(0);
 
   // The market is now one of the household's markets.
@@ -35,7 +37,9 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
   if (await end.count() > 0) {
     await afterPost(page, () => end.click());
   }
+  await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${market} nicht mehr als Lieblingsmarkt` }).click());
   await page.goto('/shopping');
+  await page.locator('.shop-market-card').click();
   await expect(page.getByText('Aus deinen Ketten in der Nähe.')).toBeVisible();
 });

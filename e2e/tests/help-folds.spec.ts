@@ -35,9 +35,16 @@ test('Help: a group name finds its whole group, and the search leaves no group o
   const search = page.locator('[data-help-search] input');
   await search.fill('Rundgang');
   await expect(page.locator('#rundgaenge a[href="/?tour=start"]')).toBeVisible();
+  // A name of several words too.
+  await search.fill('Häufige Fragen');
+  await expect(page.locator('#fragen summary:visible').nth(5)).toBeVisible();
   // Words a row no longer shows still find it.
   await search.fill('Geplant, in Arbeit');
   await expect(page.locator('a[href="/roadmap"]')).toBeVisible();
+
+  // Part of a heading's word does not bring its whole group.
+  await search.fill('grund');
+  expect(await page.locator('#wissen a.row:visible').count()).toBeLessThan(await page.locator('#wissen a.row').count());
 
   await search.fill('Histamin');
   await expect(page.locator('#wissen > .fold')).toHaveAttribute('open', '');
@@ -64,9 +71,13 @@ test('A tour step inside a closed fold points at the fold\'s heading', async ({ 
   await expect.poll(async () => Math.round((await heading.boundingBox())!.y - (await spot.boundingBox())!.y)).toBe(6);
 });
 
-test('The nutrition label stays open when the version changes', async ({ page }) => {
+test('The nutrition label stays as left when the version changes', async ({ page }) => {
   await page.goto('/recipe/yellow-kartoffelgratin');
   await page.locator('.nutri .fold__summary').click();
   await page.locator('.segmented__item', { hasText: 'Original' }).first().click();
   await expect(page.locator('.nutri .fold')).toHaveAttribute('open', '');
+
+  await page.locator('.nutri .fold__summary').click();
+  await page.locator('.segmented__item', { hasText: 'Angepasst' }).first().click();
+  await expect(page.locator('.nutri .fold')).not.toHaveAttribute('open', '');
 });

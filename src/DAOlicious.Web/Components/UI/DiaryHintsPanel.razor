@@ -8,11 +8,14 @@
     <DiaryThresholdOffers Offers="Offers" PersonId="@PersonId" Saved="@Saved" UpTo="UpTo" />
     @if (!Result.Enough)
     {
-        <p class="hint">@T["Diary.Hints.NotYet", DiaryPatterns.MinMeals, DiaryPatterns.MinMealsWithComplaints, Result.Meals, Result.MealsWithComplaints]</p>
+        <p class="hint">@T["Diary.Hints.NotYet"]</p>
+        <div class="diary-hints__list" data-hints-progress>
+            <ShareRow Name="@T["Diary.Hints.Meals"]" Count="@Reached(Result.Meals, DiaryPatterns.MinMeals)" Value="Result.Meals" Of="DiaryPatterns.MinMeals" />
+            <ShareRow Name="@T["Diary.Hints.MealsWithComplaints"]" Count="@Reached(Result.MealsWithComplaints, DiaryPatterns.MinMealsWithComplaints)" Value="Result.MealsWithComplaints" Of="DiaryPatterns.MinMealsWithComplaints" />
+        </div>
     }
     else
     {
-        <p class="diary-hints__base">@T["Diary.Hints.Base", Result.MealsWithComplaints, Result.Meals]</p>
         <h3 class="diary-hints__title">@T["Diary.Hints.Suspects"]</h3>
         @if (Result.Suspects.Count == 0)
         {
@@ -20,12 +23,21 @@
         }
         else
         {
+            @* What every row below counts, said once. *@
+            <p class="hint">@T["Diary.Hints.Followed"]</p>
             <ul class="diary-hints__list">
+                @* The person's average comes first: only next to it a long bar says something. *@
+                <li class="diary-hint diary-hint--base">
+                    <span class="diary-hint__name">@T["Diary.Hints.Base"]</span>
+                    <span class="diary-hint__count">@T["Diary.Hints.CountOf", Result.MealsWithComplaints, Result.Meals]</span>
+                    <ShareBar Value="Result.MealsWithComplaints" Of="Result.Meals" />
+                </li>
                 @foreach (var hint in Result.Suspects)
                 {
                     <li class="diary-hint">
                         <span class="diary-hint__name">@(hint.Food is { } food ? DiaryText.FoodName(food) : DiaryText.Load(hint.Load, T))</span>
-                        <span class="diary-hint__count">@T["Diary.Hints.Count", hint.WithComplaints, hint.Meals]</span>
+                        <span class="diary-hint__count">@T["Diary.Hints.CountOf", hint.WithComplaints, hint.Meals]</span>
+                        <ShareBar Value="hint.WithComplaints" Of="hint.Meals" />
                     </li>
                 }
             </ul>
@@ -80,6 +92,7 @@
                 <li class="diary-hint">
                     <span class="diary-hint__name">@DiaryText.Factor(hint.Factor, T)</span>
                     <span class="diary-hint__count">@T["Diary.Hints.DaysCount", hint.WithComplaints, hint.Days]</span>
+                    <ShareBar Value="hint.WithComplaints" Of="hint.Days" />
                 </li>
             }
         </ul>
@@ -92,10 +105,21 @@
     {
         <p class="hint diary-hints__left-out">@T.Plural("Diary.Hints.LeftOut", Result.LeftOut, T.Plural("Diary.Hints.LeftOutDays", Result.LeftOutDays))</p>
     }
-    <p class="hint diary-hints__how">@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours] @T["Diary.Hints.Marked"]</p>
+    <p class="hint">@T["Diary.Hints.NoDiagnosis"]</p>
+    <details class="diary-hints__more" open="@Open">
+        <summary class="diary-hints__summary">@T["Diary.Hints.Counting"]</summary>
+        <div class="hint diary-hints__how">
+            <p>@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours]</p>
+            <p>@T["Diary.Hints.HowFine"]</p>
+            <p>@T["Diary.Hints.Marked"]</p>
+        </div>
+    </details>
 </section>
 
 @code {
+    // A goal that is reached stays full: "10 von 10", not "14 von 10".
+    private string Reached(int value, int goal) => T["Diary.Hints.CountOf", Math.Min(value, goal), goal];
+
     /// <summary>What the counting found.</summary>
     [Parameter, EditorRequired] public DiaryPatternResult Result { get; set; } = null!;
 

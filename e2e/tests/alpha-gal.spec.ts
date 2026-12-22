@@ -16,7 +16,7 @@ test('Mammal meat can be avoided on its own', async ({ page }) => {
   await expect(mammalMeat).toBeChecked();
   await expect(pork).not.toBeChecked();
   await expect(page.locator('[data-trait-hint="MammalMeat"]')).toBeVisible();
-  await expect(page.locator('[data-trait-hint="MammalMeat"]')).toContainText('Geflügel und Fisch passen');
+  await expect(page.locator('[data-trait-hint="MammalMeat"]')).toContainText('Rind, Schwein, Lamm');
   await expect(more).toHaveAttribute('open', '');
   await expectNoHorizontalScroll(page);
 });

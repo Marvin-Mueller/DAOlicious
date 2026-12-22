@@ -41,7 +41,7 @@ public sealed partial class DiaryEndpointTests
 
         Assert.Contains("data-nutrient-gap", page, StringComparison.Ordinal);
         Assert.Contains("Ballaststoffe letzte Woche", page, StringComparison.Ordinal);
-        Assert.Contains("im Schnitt 2 g pro Mahlzeit, vor dem Start 8 g.", page, StringComparison.Ordinal);
+        Assert.Contains("share-row__count\">8 g<", page, StringComparison.Ordinal);
         Assert.Contains("href=\"/recipe/pasta\"", page, StringComparison.Ordinal);
         Assert.Contains("5 g pro Portion", page, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/recipe/shak\"", page, StringComparison.Ordinal);
@@ -66,7 +66,7 @@ public sealed partial class DiaryEndpointTests
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
         Assert.Contains("Calcium letzte Woche", page, StringComparison.Ordinal);
-        Assert.Contains("im Schnitt 100 mg pro Mahlzeit, vor dem Start 400 mg.", page, StringComparison.Ordinal);
+        Assert.Contains("share-row__count\">400 mg<", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Ballaststoffe letzte Woche", page, StringComparison.Ordinal);
     }
 }

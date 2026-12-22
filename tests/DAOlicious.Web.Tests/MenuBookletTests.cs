@@ -296,7 +296,7 @@ public sealed partial class MealPlanEndpointsTests
     [Fact]
     public async Task Menu_Leftovers_SayWhenTheyWereCooked_AndTheSheetHowToKeepThem()
     {
-        const string freeze = "gleich nach dem Abkühlen portionsweise einfrieren";
+        const string freeze = "gleich nach dem Abkühlen einfrieren";
         var tomorrow = _today.AddDays(1);
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
         _ = _plan.Add(tomorrow, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);

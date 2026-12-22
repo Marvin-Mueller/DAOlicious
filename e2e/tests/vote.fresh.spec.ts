@@ -52,8 +52,8 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
 
     const [first] = await pickable(ballot);
     await afterPost(page, () => ballot.getByRole('button', { name: `Wählen: ${first}` }).click());
-    await expect(ballot.getByRole('status')).toContainText('Gewählt:');
-    await expect(ballot.getByRole('status')).toContainText('Noch offen:');
+    await expect(ballot.getByRole('status')).toContainText('Gewählt');
+    await expect(ballot.getByRole('status')).toContainText('Noch offen');
     // The next person who has not voted yet is chosen on its own.
     await expect(ballot.getByRole('link', { name: 'Wahl Test' })).toHaveAttribute('aria-current', 'true');
     await expect(ballot.getByRole('button', { name: 'Jetzt entscheiden' })).toBeVisible();
@@ -149,7 +149,7 @@ test('Vote: a guest of tonight picks on the invitation page and sits at the winn
 
     // The household sees Lena's ballot, decides, and Lena sits at tonight's dish.
     await page.reload();
-    await expect(ballot.getByRole('status')).toContainText('Gewählt: Lena');
+    await expect(ballot.getByRole('status')).toContainText(/Gewählt\s*Lena/);
     await afterPost(page, () => ballot.getByRole('button', { name: 'Jetzt entscheiden' }).click());
     await expect(dinnerIn(card, pick)).toContainText('Lena');
     await expect(page.getByTestId('vote-result').locator('summary')).toHaveText('Gewählt mit 1 von 1 Stimmen, steht im Wochenplan.');
@@ -190,7 +190,7 @@ test('Vote: swap a candidate through the pick mode and share the link', async ({
     // One person picks the candidate that is swapped next.
     const [old] = await pickable(ballot);
     await afterPost(page, () => ballot.getByRole('button', { name: `Wählen: ${old}` }).click());
-    await expect(ballot.getByRole('status')).toContainText('Gewählt:');
+    await expect(ballot.getByRole('status')).toContainText('Gewählt');
     const candidates = await ballot.locator('.vote__recipe').evaluateAll(els => els.map(e => e.getAttribute('href')));
 
     await ballot.getByRole('link', { name: `„${old}“ tauschen` }).click();

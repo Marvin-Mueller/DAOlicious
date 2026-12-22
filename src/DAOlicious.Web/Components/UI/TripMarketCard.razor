@@ -9,6 +9,7 @@
                 <input type="hidden" name="id" value="@Market.Id" />
                 <button type="submit" class="btn btn--quiet btn--sm market__trip">@T["Shopping.Trip.End"]</button>
             </form>
+            <button type="button" class="btn btn--quiet btn--sm" popovertarget="@TripMarkets.SheetId" aria-haspopup="dialog">@T["Shopping.Trip.Other"]</button>
             <WalkOrderSheet Market="Market" Order="WalkOrder" />
         </Actions>
     </MarketRow>

@@ -187,6 +187,38 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 150 g Räucherlachsstreifen             => Fish ; -
 150 g geräucherter Lachs               => Fish ; -
 2 Räucherforellenfilets                => Fish ; -
+150 g Graved Lachs                     => Fish ; -
+150 g Graved-Lachs in Scheiben         => Fish ; -
+200 g Gravlax                          => Fish ; -
+200 g Gravad Lax                       => Fish ; -
+200 g Lachs, gebeizt                   => Fish ; -
+2 gebeizte Forellenfilets              => Fish ; -
+100 g Graved-Lachs-Sauce               => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+100 ml Gravlaxsauce                    => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+2 EL Graved-Lachs-Gewürz               => - ; BirchPollenFoods, Celery, Mustard, Salicylates, Nightshades, MugwortPollenFoods
+200 g Graved Lachs gewürzt             => Fish ; -
+200 g Gravlax gewürzt mit Dill         => Fish, MugwortPollenFoods ; Salicylates
+100 g Graved Lachssauce                => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+100 g Gravlachssauce                   => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+100 g Gravadlachs-Sauce                => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+2 EL Graved Lachsgewürz                => - ; BirchPollenFoods, Celery, Mustard, Salicylates, Nightshades, MugwortPollenFoods
+100 g Gravlax-Senfsauce                => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+100 g Gravlax-Dillsauce                => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+100 g Gravlax-Senf-Dill-Sauce          => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+100 g Gravlax Dressing                 => Mustard, MugwortPollenFoods ; Egg, Milk, Honey, Fructose, Salicylates
+100 g Senfsauce für Gravlax            => Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+100 g Sahnesauce für Gravlax           => Milk, Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+200 g Gravlax, dazu Senfsauce          => Fish, Mustard ; -
+100 g Gravlax-Sahne-Sauce              => Fish, Milk ; -
+200 g Graved Lachs - Senfsauce         => Fish, Mustard ; -
+200 g Graved Lachs – Honig-Senf-Sauce  => Fish, Mustard, Honey, Fructose, Salicylates ; -
+200 g Graved Lachs Honig-Senf-Sauce    => Fish, Mustard, Honey, Fructose, Salicylates, MugwortPollenFoods ; Egg
+200 g Gravlax Dillsauce                => Fish, Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+2 EL Gravlax-Beize                     => - ; BirchPollenFoods, Celery, Mustard, Salicylates, Nightshades, MugwortPollenFoods
+100 ml Fischsauce für Gravlax          => Fish, Mustard, MugwortPollenFoods ; Egg, Honey, Fructose, Salicylates
+200 g Lachs, gravad                    => Fish ; -
+1 Lachsseite, gebeizt                  => Fish ; -
+200 g Kabeljau, gebeizt                => Fish ; -
 200 g Garnelen, geschält               => Crustaceans ; -
 500 g Miesmuscheln                     => Molluscs ; -
 300 g Tintenfischringe                 => Molluscs ; -
@@ -500,6 +532,27 @@ Butter zum Ausbraten                   => Milk ; -
 80 g Walnusshälften                    => TreeNuts, Walnut, Nickel ; -
 100 g Baumnusskerne, gemahlen          => TreeNuts, Walnut, Nickel ; -
 12 Baumnusshälften                     => TreeNuts, Walnut, Nickel ; -
+# shapes of a nut read as the nut (NutForms.cs): no wheat from "mehl" or "griess"
+50 g Haselnussblättchen                => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; - ; H=Uncertain
+100 g Haselnusskerne                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; - ; H=Uncertain
+50 g Haselnussgriess                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+50 g Mandelgriess                      => TreeNuts, Almond, Nickel ; - ; H=Uncertain
+2 EL Mandel-Stifte                     => TreeNuts, Almond, Nickel ; - ; H=Uncertain
+100 g Mandeln                          => TreeNuts, Almond, Nickel ; - ; H=Uncertain
+100 g Baumnussmehl                     => TreeNuts, Walnut, Nickel ; - ; H=Avoid
+8 halbe Walnusskerne                   => TreeNuts, Walnut, Nickel ; - ; H=Avoid
+50 g Walnussbruch                      => TreeNuts, Walnut, Nickel ; - ; H=Avoid
+50 g Cashewstücke                      => TreeNuts, Cashew, Gos, Nickel ; - ; H=Uncertain
+50 g Cashewmehl                        => TreeNuts, Cashew, Gos, Nickel ; -
+50 g Pistazienmehl                     => TreeNuts, Pistachio, Gos, Nickel ; - ; H=WellTolerated
+50 g Pekannussmehl                     => TreeNuts, Pecan, Nickel ; -
+50 g Nussmehl                          => TreeNuts, Nickel ; AllNutKinds, BirchPollenFoods
+50 g Erdnussmehl                       => Peanut, Nickel, GrassPollenFoods ; - ; H=Avoid
+50 g Erdmandelmehl                     => - ; -
+50 g Kokosnussmehl                     => - ; -
+50 g Butternusskerne                   => - ; -
+300 g Kalbsnussstück                   => Meat, MammalMeat ; -
+4 Mandelblättchen-Kekse                => Gluten, Wheat, Fructans, Nickel, TreeNuts, Almond ; Milk, Egg, Soy
 200 g Nussmischung                     => TreeNuts, Nickel ; AllNutKinds, Peanut, BirchPollenFoods, GrassPollenFoods
 1 EL Walnussöl                         => TreeNuts, Walnut ; -
 30 g Pinienkerne, geröstet               => PineNuts ; -
@@ -1652,12 +1705,43 @@ Butter, Schnecken                      => Milk ; -
 200 g Okraschoten                      => - ; -
 500 g Schwarzwurzeln                   => Fructans ; -
 50 g Kokosmehl                         => - ; -
-50 g Kokosnussmehl                     => - ; -
+50 g Walnussmehl-Mischung               => TreeNuts, Walnut, Nickel ; -
+50 g Walnusskern-Mischung               => TreeNuts, Walnut, Nickel ; -
+50 g Mandelgriess Pudding               => Gluten, Wheat, Fructans, TreeNuts, Almond, Nickel ; Milk, Egg
+50 g Haselnuss Griess Pudding           => Gluten, Wheat, Fructans, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; Milk, Egg
 2 EL Reissirup                         => - ; -
 1 TL Zatar                             => - ; Sesame
 1 TL Za'atar                           => - ; Sesame
 1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
 1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
+
+# --- gaps of the fourth accuracy audit (audit4-gaps) ---
+250 g Shirataki                        => - ; -
+200 g Shirataki-Nudeln                 => - ; -
+200 g Konjaknudeln                     => - ; -
+1 TL Konjakmehl                        => - ; -
+150 g Teffmehl                         => - ; -
+150 g Teff-Mehl                        => - ; -
+200 g Riso Venere                      => - ; -
+400 g Kürbispüree                      => - ; -
+300 g tiefgekühlte Beerenmischung      => Salicylates, Sorbitol ; -
+2 dl Ginger Beer                       => Salicylates ; Alcohol, Fructose, Sorbitol
+1 EL Bratcrème                         => Milk ; -
+2 Kugeln Gelato Fior di Latte          => Milk ; -
+1 Burratina                            => Milk ; AnimalRennet
+1 EL Sauerteigextrakt                  => Gluten, Fructans ; Wheat
+1 EL Sauerteig-Extrakt                 => Gluten, Fructans ; Wheat
+200 g Shiratakinudeln                  => - ; -
+200 g Shirataki Spaghetti              => - ; -
+200 g Konjak-Spaghetti                 => - ; -
+200 g Konjak-Pasta                     => - ; -
+200 g Konjac-Nudeln                    => - ; -
+200 g Konjac Spaghetti                 => - ; -
+1 TL Konjacmehl                        => - ; -
+200 g Aalfiletwürfeli                  => Fish ; -
+300 g Beeren-Mischung                  => Salicylates, Sorbitol ; -
+300 g Beeren-Mix                       => Salicylates, Sorbitol ; -
+12 Zuckeraugen                         => - ; Soy, Meat, Pork, MammalMeat
 
 # --- the food before "in", and what it lies in (food-before-in) ---
 200 g getrocknete Tomaten in Olivenöl  => Nightshades, GrassPollenFoods ; - ; H=Avoid
