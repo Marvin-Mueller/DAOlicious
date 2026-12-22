@@ -46,7 +46,8 @@ async function scrollTo(page: Page, row: Row): Promise<number> {
 /** Playwright's own click may scroll first (e.g. while the page still slides in), which would move the row under test. */
 const tapInPlace = (button: Row) => button.evaluate((el: HTMLElement) => el.click());
 
-const deleteButtons = (day: Row) => day.getByRole('button', { name: /Pochiertes Hähnchen/ });
+// "Löschen" waits in each entry's "⋯" sheet; a script click reaches it there without opening the sheet.
+const deleteButtons = (day: Row) => day.getByRole('button', { name: /^Eintrag löschen: Pochiertes Hähnchen/, includeHidden: true });
 
 test('Long diary: far days are skipped; back, reload and delete keep the entry in place', async ({ page }, testInfo) => {
   await withLongDiary(page, `Lang ${testInfo.project.name} ${testInfo.repeatEachIndex}`, async days => {
@@ -95,10 +96,10 @@ test('Long diary: two quick deletes both count, a double tap only once', async (
     const entries = page.locator('.diary-item');
     const count = await entries.count();
     const first = deleteButtons(days.nth(0)).first();
-    await first.click();
-    await first.click();
+    await tapInPlace(first);
+    await tapInPlace(first);
     expect(posts).toBe(1);
-    await deleteButtons(days.nth(1)).first().click();
+    await tapInPlace(deleteButtons(days.nth(1)).first());
     await expect(entries).toHaveCount(count - 2);
     expect(posts).toBe(2);
   });
@@ -120,7 +121,7 @@ test('A tour points at an element far down although the rows above grow on the w
   });
 });
 
-test('Diary: the delete button stays on the line of its entry, at the right', async ({ page }, testInfo) => {
+test('Diary: the "⋯" stays on the line of its entry, at the right', async ({ page }, testInfo) => {
   const { personId, post } = await ownPerson(page, `Zeile ${testInfo.project.name} ${testInfo.repeatEachIndex}`);
   try {
     const day = addDays(new Date().toISOString().slice(0, 10), -1);
@@ -132,7 +133,7 @@ test('Diary: the delete button stays on the line of its entry, at the right', as
     await expect(entries).toHaveCount(2);
     for (const entry of await entries.all()) {
       const [row, title, button] = await Promise.all(
-        [entry, entry.locator('.diary-item__title'), entry.getByRole('button')].map(async part => (await part.boundingBox())!));
+        [entry, entry.locator('.diary-item__title'), entry.getByRole('button', { name: /^Mehr zu / })].map(async part => (await part.boundingBox())!));
       expect(button.x).toBeGreaterThanOrEqual(title.x + title.width);
       expect(Math.abs(row.x + row.width - (button.x + button.width))).toBeLessThanOrEqual(24);
       expect(button.y).toBeLessThan(title.y + title.height);

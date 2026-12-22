@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, deleteDiaryEntry } from './fixtures';
 
 // Log by plate photo (docs/features/plate-photo.md): "Foto vom Teller" in the diary's meal sheet uploads
 // a photo, the matching job runs for real with the fixed model answer of scripts/e2e.sh (two
@@ -48,7 +48,7 @@ test('Diary: a plate photo offers own recipes and one tap logs it', async ({ pag
   await expect(sheet.getByRole('group', { name: 'Ist es eines davon?' })).toHaveCount(0);
   await page.keyboard.press('Escape');
 
-  await item.getByRole('button', { name: /Eintrag löschen/ }).click();
+  await deleteDiaryEntry(item);
   await expect(page.locator('.diary-item', { hasText: 'Kartoffelstock mit Sahne' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
