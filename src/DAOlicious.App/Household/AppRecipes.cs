@@ -10,16 +10,16 @@ namespace DAOlicious.App.Household;
 /// The recipes the pages and sheets show: the household's from this device, rated for today's
 /// party, or the samples while nobody is signed in.
 /// </summary>
-/// <param name="keeper">The household on this device.</param>
+/// <param name="household">The household on this device.</param>
 /// <param name="session">Whether someone is signed in.</param>
 /// <param name="demo">The samples.</param>
-public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoRecipes demo)
+public sealed class AppRecipes(HouseholdSync household, AppSession session, DemoRecipes demo)
 {
     /// <summary>The samples are shown, because nobody is signed in.</summary>
     public bool Samples => session.State != AppSessionState.SignedIn;
 
     /// <summary>Today's party; null with the samples and before the first sync.</summary>
-    public DeviceParty? Today() => Samples ? null : keeper.Data?.Today();
+    public DeviceParty? Today() => Samples ? null : household.Data?.Today();
 
     /// <summary>Every recipe rated for the party, in the server's order.</summary>
     public IReadOnlyList<RecipeListItem> All() => Samples ? demo.All : HouseholdRecipes();
@@ -39,10 +39,10 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
         Find(recipeId) is { } recipe ? FlagText.BlockingFirst(recipe.Flags).ElementAtOrDefault(number - 1) : null;
 
     private IReadOnlyList<RecipeListItem> HouseholdRecipes() =>
-        keeper.Data is { } data && data.Today() is { } today ? data.RecipesFor(today.Party) : [];
+        household.Data is { } data && data.Today() is { } today ? data.RecipesFor(today.Party) : [];
 
     private RecipeDetail? HouseholdRecipe(string recipeId) =>
-        keeper.Data is { } data && data.Recipe(recipeId) is { } stored && data.Today() is { } today
+        household.Data is { } data && data.Recipe(recipeId) is { } stored && data.Today() is { } today
             ? DeviceHousehold.Rate(stored, today.Party)
             : null;
 }

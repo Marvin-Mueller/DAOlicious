@@ -68,7 +68,7 @@ public sealed partial class NativeAppSignInTests : IDisposable
         {
             Assert.Equal("Alex", session.Account?.Name);
             Assert.Equal("iPhone", (await client.MeAsync()).Device.Name);
-            Assert.True(await session.SignOutAsync());
+            Assert.Null(await session.SignOutAsync());
         }
         else
         {

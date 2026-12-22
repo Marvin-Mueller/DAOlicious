@@ -53,6 +53,9 @@ public sealed record ProductFacts(
 /// "May contain" traits that someone avoids even as traces (<see cref="IntoleranceSettings.TracesToo"/>):
 /// they make the answer Red, whatever the list says (ADR 0032 item 6). Empty for everyone else.
 /// </param>
+/// <param name="GlutenMayBeWheat">
+/// The label names traces of gluten without saying wheat, and someone avoids wheat only.
+/// </param>
 public sealed record ProductAnswer(
     Verdict? Verdict,
     ProductState State,
@@ -60,7 +63,8 @@ public sealed record ProductAnswer(
     IReadOnlyList<FlaggedIngredient> Problems,
     FoodTraits AvoidedTraces,
     IReadOnlyList<FlaggedIngredient> Lifted,
-    FoodTraits CountedTraces = FoodTraits.None)
+    FoodTraits CountedTraces = FoodTraits.None,
+    bool GlutenMayBeWheat = false)
 {
     /// <summary>True when the answer is a traffic light.</summary>
     public bool IsKnown => Verdict is not null;
@@ -79,7 +83,11 @@ public sealed record ProductAnswer(
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(audience);
+        return Rate(facts, audience) with { GlutenMayBeWheat = TraceRule.GlutenMayBeWheat(facts.Traces, audience) };
+    }
 
+    private static ProductAnswer Rate(ProductFacts facts, IReadOnlyList<IntoleranceSettings> audience)
+    {
         var (traces, counted) = TraceRule.For(facts.Traces, audience);
         if (facts.State != ProductState.Ok || facts.Lines.Count == 0)
         {

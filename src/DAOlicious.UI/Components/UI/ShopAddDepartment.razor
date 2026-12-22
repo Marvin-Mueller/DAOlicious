@@ -6,10 +6,17 @@
    it is, so the line sits in the walking order. Shown only once the field has text
    (css/shop-add.css), so it is clearly part of adding. *@
 <label for="shop-add-dept" class="visually-hidden">@T["Shopping.AddDept"]</label>
-<select id="shop-add-dept" name="department" class="input select shop-add__dept">
-    <option value="@OwnEntryDepartment.GuessValue" selected>@T["Shopping.AddDept.Guess"]</option>
+<select id="shop-add-dept" name="department" class="input select shop-add__dept" @onchange="PickAsync">
+    <option value="@ShoppingDepartments.Automatic" selected>@T["Shopping.AddDept.Guess"]</option>
     @foreach (var department in ShoppingDepartments.Order)
     {
         <option value="@department">@T.DepartmentName(department)</option>
     }
 </select>
+
+@code {
+    /// <summary>The department picked, null for "automatic"; only the app listens, the web posts the form.</summary>
+    [Parameter] public EventCallback<string?> OnPick { get; set; }
+
+    private Task PickAsync(ChangeEventArgs e) => OnPick.InvokeAsync(e.Value is string { Length: > 0 } department ? department : null);
+}

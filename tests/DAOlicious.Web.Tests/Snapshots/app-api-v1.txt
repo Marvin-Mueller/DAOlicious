@@ -5,6 +5,7 @@ GET household -> AppHouseholdResponse
 GET recipes -> AppRecipeListResponse
 GET recipes/{id} -> RecipeDetail
 GET stored-recipes -> AppStoredRecipesResponse
+POST products/{barcode}, GET products/{barcode}?job= -> AppProductResponse
 GET shopping-list -> AppShoppingListResponse
 POST shopping-list/sync (request) -> AppShoppingSyncRequest
 GET week-plan -> AppWeekPlanResponse
@@ -75,6 +76,13 @@ AppPlanSyncRequest
 AppPlanSyncResponse
   plan: AppWeekPlanResponse
   rejected: int[]
+
+AppProductResponse
+  job: Guid?
+  product: ProductReadModel?
+  state: AppProductState
+
+AppProductState = "Found" | "Looking" | "Failed" | "Busy"
 
 AppRecipeListResponse
   recipes: AppRecipeSummary[]
@@ -218,7 +226,7 @@ FodmapGroup = "None" | "Fructose" | "Lactose" | "Sorbitol" | "Mannitol" | "Gos" 
 
 FoodLoads = "None" | "Histamine" | "Amines" | "Liberator" | "DaoBlocker" | "Freshness" | "Lactose"
 
-FoodTraits = "None" | "Gluten" | "Crustaceans" | "Egg" | "Fish" | "Peanut" | "Soy" | "Milk" | "TreeNuts" | "Celery" | "Mustard" | "Sesame" | "Sulphites" | "Lupin" | "Molluscs" | "Meat" | "Pork" | "Honey" | "AnimalRennet" | "Alcohol" | "Fructose" | "Sorbitol" | "Fructans" | "Gos" | "Mannitol" | "Salicylates" | "Nickel" | "Almond" | "Hazelnut" | "Walnut" | "Cashew" | "Pecan" | "BrazilNut" | "Pistachio" | "Macadamia" | "Legumes" | "Nightshades" | "PineNuts" | "PollenFoods" | "BirchPollenFoods" | "GrassPollenFoods" | "MugwortPollenFoods" | "MammalMeat" | "Wheat" | "Buckwheat"
+FoodTraits = "None" | "Gluten" | "Crustaceans" | "Egg" | "Fish" | "Peanut" | "Soy" | "Milk" | "TreeNuts" | "Celery" | "Mustard" | "Sesame" | "Sulphites" | "Lupin" | "Molluscs" | "Meat" | "Pork" | "Honey" | "AnimalRennet" | "Alcohol" | "Fructose" | "Sorbitol" | "Fructans" | "Gos" | "Mannitol" | "Salicylates" | "Nickel" | "Almond" | "Hazelnut" | "Walnut" | "Cashew" | "Pecan" | "BrazilNut" | "Pistachio" | "Macadamia" | "Legumes" | "Nightshades" | "PineNuts" | "PollenFoods" | "BirchPollenFoods" | "GrassPollenFoods" | "MugwortPollenFoods" | "MammalMeat" | "Wheat" | "Buckwheat" | "Insects"
 
 GuestVisit
   day: date
@@ -317,6 +325,28 @@ PlannedMeal
   meal: MealSlot
   recipeId: string
   recipeTitle: string
+
+ProductLabelLine
+  canonicalName: string
+  nested: bool
+  raw: string
+
+ProductReadModel
+  barcode: string
+  brand: string
+  fetchedAt: date-time
+  flags: FlaggedIngredientDto[]
+  fromLabel: bool
+  lactoseFree: bool
+  lines: ProductLabelLine[]
+  name: string
+  quantity: string
+  sourceModified: date-time?
+  state: ProductState
+  traces: string[]
+  unknown: string[]
+
+ProductState = "Ok" | "NoIngredients" | "OtherLanguage" | "NotFound"
 
 RecipeDetail
   chosenCandidates: int?[]?
@@ -423,6 +453,7 @@ SubstitutionDto
   cookedAway: string[]?
   cooks: bool
   department: string?
+  germanName: string?
   icon: string?
   labelCheck: bool
   note: string

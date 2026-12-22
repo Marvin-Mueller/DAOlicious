@@ -7,7 +7,8 @@
 //    per recipe, shared with the recipe page: js/recipe-checks.js);
 //  - on an iPhone a timer can go to the Clock app through a one-time Shortcut
 //    (/guide/timer), so it runs on the lock screen; a web app cannot show one there.
-// Without it the page is a long list of steps. Timers ring on any page of the app.
+// Without it the page is a long list of steps. In the web app timers ring on any
+// page; in the native app on the page on screen that shows them and can make a sound.
 (() => {
     const timersKey = 'dao-cook-timers';
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -289,8 +290,10 @@
         b.className = 'icon-btn';
         b.setAttribute('aria-label', texts().textCancel ?? '');
         b.title = texts().textCancel ?? '';
-        const x = root()?.querySelector('template[data-icon="x"]');
-        if (x) b.append(x.content.cloneNode(true));
+        // Blazor in the native app builds the template node by node, so its icon is a plain child there.
+        const template = root()?.querySelector('template[data-icon="x"]');
+        const icon = template?.content.firstElementChild ?? template?.firstElementChild;
+        if (icon) b.append(icon.cloneNode(true));
         return b;
     };
 
@@ -372,28 +375,51 @@
         } catch { /* not allowed here: sound and screen are enough */ }
     };
 
+    // Shows a finished timer large and tells screen readers, once per page. It needs no sound, so
+    // it never waits for one.
+    const shown = new Set();
+    const showFinish = t => {
+        const finish = `${t.id}/${t.end}`; // a minute more makes it a new finish
+        if (shown.has(finish)) return;
+        shown.add(finish);
+        window.daoTimerHero?.open(t.id);
+        announce(`${texts().textNotify ?? ''}: ${t.label}`);
+    };
+
     // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
     const ringOut = t => {
-        window.daoTimerHero?.open(t.id); // the finish is worth seeing large
-        if (t.clock) { announce(`${texts().textNotify ?? ''}: ${t.label}`); return; } // the Clock app rings
+        if (t.clock) return; // the Clock app rings
         beep();
         setTimeout(beep, 5000);
         setTimeout(beep, 10000);
         navigator.vibrate?.([400, 200, 400, 200, 400]);
-        announce(`${texts().textNotify ?? ''}: ${t.label}`);
         notify(t);
     };
 
+    // The native app has a web view per page over the same timers, and each needs a touch of its
+    // own before it can make a sound. A page that is hidden or still silent must not use up the
+    // only ring: a silent one shows the finished timer and rings from its first touch or key on. A
+    // browser tab always may ring, and so may a timer that the Clock app sounds.
+    const inApp = document.documentElement.hasAttribute('data-app');
+    const watching = () => !inApp || (document.visibilityState === 'visible' && $('[data-cook-timers]') !== null);
+    const mayRing = t => {
+        if (!inApp || t.clock) return true;
+        if (audio && audio.state !== 'running') audio.resume().catch(() => {}); // after a call or another app's sound
+        return audio?.state === 'running';
+    };
+
     const tick = () => {
+        if (!watching()) return;
         const list = timers();
         if (!list.length) return;
         let changed = false;
         for (const t of list) {
-            if (!t.rung && Date.now() >= t.end) {
-                t.rung = true;
-                changed = true;
-                ringOut(t);
-            }
+            if (t.rung || Date.now() < t.end) continue;
+            showFinish(t);
+            if (!mayRing(t)) continue;
+            t.rung = true;
+            changed = true;
+            ringOut(t);
         }
         if (changed) writeTimers(list);
         render();
@@ -474,7 +500,11 @@
         else removeTimer(pill.dataset.timerOpen ?? pill.dataset.cookTimerOff);
     };
     document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', () => { if (root() || $('[data-cook-timers]')) wakeAudio(); }, { passive: true });
+    // A finger's pointerdown does not count as a user activation by the HTML standard, its pointerup
+    // and click do; keys page through the steps too. Capture: the click handler above stops the event.
+    for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) {
+        document.addEventListener(type, () => { if (root() || $('[data-cook-timers]')) wakeAudio(); }, { capture: true, passive: true });
+    }
     // Anywhere on the cooking page, not only on the step's text: a short step leaves most of the
     // screen empty, and a swipe there must turn the step too. Not on the top bar (pulled down to
     // close), in sheets or dialogs, or on a range or text input.
@@ -485,7 +515,7 @@
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('touchcancel', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('wheel', e => { if (root() && !e.target.closest?.('dialog, [popover]')) onWheel(e); }, { passive: false });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); render(); } });
 
     // Guide /guide/timer: the switch for the Clock app and a 10-second test.
     const initClockGuide = () => {
@@ -518,5 +548,6 @@
     window.addEventListener('hashchange', () => { if (root()) show(fromHash(), false); });
     window.addEventListener('pageshow', init);
     window.Blazor?.addEventListener('enhancedload', init);
+    window.daoCook.start = init; // the native app renders the page after this script ran
     init();
 })();

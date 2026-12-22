@@ -43,6 +43,17 @@ public static class TraceRule
         return (avoided, counted);
     }
 
+    /// <summary>
+    /// True when the label names gluten but not wheat and someone avoids wheat but not gluten: the
+    /// gluten may be wheat, which only the producer knows. A note, it never changes the light.
+    /// </summary>
+    public static bool GlutenMayBeWheat(FoodTraits traces, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(audience);
+        return traces.HasFlag(FoodTraits.Gluten) && !traces.HasFlag(FoodTraits.Wheat)
+            && audience.Any(s => (s.EffectiveAvoid & (FoodTraits.Wheat | FoodTraits.Gluten)) == FoodTraits.Wheat);
+    }
+
     /// <summary>The same for a group: a trace concerns the group when it concerns anyone in it.</summary>
     public static (FoodTraits Avoided, FoodTraits Counted) For(FoodTraits traces, IReadOnlyList<IntoleranceSettings> audience)
     {

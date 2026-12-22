@@ -55,7 +55,10 @@ must never be better than the data behind it (no medical promise).
    product Red, also when the list is missing or not recognised, and the trace becomes a "why" row
    instead of its own line (`TraceRule`, pure). A "may contain" statement inside the ingredient text is read the same way and
    never rated as an ingredient; where its end or a word in it is unclear, the text stays in the list
-   and counts as contained (`label_traces.py`). Recipes have no "may contain" list and never change.
+   and counts as contained (`label_traces.py`). A note that the factory also processes an allergen
+   ("Hergestellt in einem Betrieb, der auch Nüsse verarbeitet") is such a statement too. Traces of
+   gluten are not traces of wheat: for someone who avoids wheat alone the answer says that they can
+   be, and the light stays. Recipes have no "may contain" list and never change.
 7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
    recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
@@ -176,3 +179,11 @@ must never be better than the data behind it (no medical promise).
   the amount class of item 5; `product_import --label` reads it with the same
   `serving_grams` rules as Open Food Facts' `serving_size` text. Without a printed serving
   in grams the amount class stays `unknown`, as for Open Food Facts.
+
+## Addendum (2026-12-22, `native-scanner`)
+
+The native app scans with the system's own camera functions (AVFoundation on Apple devices, Google's
+code scanner on Android) instead of the web's barcode reader. Everything behind the number stays as
+decided here: the server looks the product up at ingest and stores it with flags, the app gets them
+through `/api/app/v1/products/{barcode}` and rates them on the device with the same `VerdictRule`.
+The picture never leaves the phone; on Android, Google Play services read the barcode on the device.
