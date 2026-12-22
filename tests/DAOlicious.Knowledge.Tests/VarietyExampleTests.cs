@@ -19,16 +19,23 @@ public class VarietyExampleTests
     [InlineData("kartoffel", "800 g Kartoffeln (Sorte: Granola)")]
     [InlineData("kartoffel", "800 g Kartoffel(n) (z. B. Granola)")]
     [InlineData("kartoffeln z. b. granola", "Kartoffeln (z. B. Granola")]
+    [InlineData("kartoffel", "1 kg Kartoffeln (z. B. Granola, mehligkochend)")]
+    [InlineData("kartoffel", "1 kg Kartoffeln (Drillinge, z. B. Granola)")]
+    [InlineData("kartoffel", "1 kg Pellkartoffeln (z. B. Granola)")]
+    [InlineData("kartoffel", "1 kg Kartoffeln (z. B. Granola (Bio))")]
     public void APotatoVarietyIsOnlyAPotato(string canonical, string line) => AssertSameAs("kartoffel", canonical, line);
 
     [Theory]
     [InlineData("apfel", "3 Äpfel (z. B. Cox Orange, Champagner-Renette)")]
     [InlineData("säuerliche äpfel", "3 säuerliche Äpfel (z. B. Schafsnase)")]
+    [InlineData("apfel", "3 Äpfel (z. B. Altländer Pfannkuchenapfel oder Boskoop)")]
     public void AnAppleVarietyIsOnlyAnApple(string canonical, string line) => AssertSameAs("apfel", canonical, line);
 
     [Theory]
     [InlineData("birne", "2 Birnen (z. B. Williams, Forelle)")]
-    [InlineData("birne", "2 reife Birnen (wie Forelle)")]
+    [InlineData("birne", "2 reife Birnen (z. B. Nordhäuser Winterforelle)")]
+    [InlineData("birne", "2 Birnen (z. B. Forelle, saftig)")]
+    [InlineData("birne", "2 Birnen, Sorte Forelle")]
     public void APearVarietyIsOnlyAPear(string canonical, string line) => AssertSameAs("birne", canonical, line);
 
     [Theory]
@@ -45,6 +52,26 @@ public class VarietyExampleTests
     [InlineData("kartoffel", "Kartoffeln, z. B. Charlotte, Butter", FoodTraits.Milk)]
     [InlineData("kartoffel", "Kartoffeln, z. B. Charlotte oder Butter", FoodTraits.Milk)]
     [InlineData("kartoffel", "Kartoffeln, z. B. Charlotte und Butter", FoodTraits.Milk)]
+    [InlineData("kartoffel", "Kartoffeln (z. B. Charlotte, Butter)", FoodTraits.Milk)]
+    [InlineData("kartoffel", "Kartoffeln (z. B. Charlotte und Sellerie)", FoodTraits.Celery)]
+    [InlineData("apfel", "Äpfel (z. B. Elstar, Walnüsse)", FoodTraits.TreeNuts)]
+    [InlineData("birne", "Birnen (z. B. Williams, Roquefort)", FoodTraits.Milk)]
+    [InlineData("kartoffel", "800 g Kartoffeln z. B. Charlotte sowie Butter", FoodTraits.Milk)]
+    [InlineData("kartoffel", "Kartoffeln z. B. Charlotte plus Butter", FoodTraits.Milk)]
+    [InlineData("kartoffel", "Kartoffeln z. B. Charlotte - Butter", FoodTraits.Milk)]
+    [InlineData("kartoffel", "Kartoffeln, etwa gleich viel Butter", FoodTraits.Milk)]
+    [InlineData("kartoffel", "Kartoffeln, wie Sellerie gewürfelt", FoodTraits.Celery)]
+    [InlineData("apfel", "Äpfel wie Nüsse gehackt", FoodTraits.TreeNuts)]
+    [InlineData("kartoffel", "Kartoffeln (z. B. Tortilla)", FoodTraits.Gluten)]
+    [InlineData("apfel", "Äpfel (z. B. Calvados)", FoodTraits.Alcohol)]
+    [InlineData("kartoffel", "Kartoffeln (z. B. Charlotte) und Granola", FoodTraits.Gluten)]
+    [InlineData("kartoffel", "Kartoffeln (und Müesli, z. B. Granola)", FoodTraits.Gluten)]
+    [InlineData("kartoffel", "Kartoffeln (z. B. mit Granola)", FoodTraits.Gluten)]
+    [InlineData("birne", "Birnen (z. B. Williams) und Forelle", FoodTraits.Fish)]
+    [InlineData("birne", "Birnen, z. B. Williams und Forelle", FoodTraits.Fish)]
+    [InlineData("birne", "Birnen (z. B. Forellenfilet)", FoodTraits.Fish)]
+    [InlineData("apfel", "Äpfel (z. B. Forelle)", FoodTraits.Fish)]
+    [InlineData("apfel", "Äpfel (z. B. Champagner)", FoodTraits.Alcohol)]
     [InlineData("apfel", "Äpfel (z. B. Apfelwein)", FoodTraits.Alcohol)]
     public void AnythingElseGivenAsAnExampleCounts(string canonical, string line, FoodTraits expected) =>
         Assert.True(Traits.Match(canonical, line).Contains.HasFlag(expected), line);

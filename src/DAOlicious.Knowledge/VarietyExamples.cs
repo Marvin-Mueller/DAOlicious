@@ -3,46 +3,66 @@ using System.Text.RegularExpressions;
 namespace DAOlicious.Knowledge;
 
 /// <summary>
-/// Potatoes, apples and pears are sold by variety, and the varieties carry the names of other
-/// foods: the potato "Granola", the pear "Forelle" (trout), the apple "Champagner-Renette". As an
-/// example after the plain food ("Kartoffeln (z. B. Charlotte, Granola)") such a name says nothing
-/// about allergens, so it leaves the text before the traits are read. Everywhere else an example is
-/// the food the recipe has in mind and counts ("Käse (z. B. Tofu)").
+/// Some varieties of potato, apple and pear carry the name of another food: the potato "Granola",
+/// the pear "Forelle" (trout), the apple "Champagner-Renette". As an example of the plain food
+/// ("Kartoffeln (z. B. Charlotte, Granola)") such a name brings no allergens, so it leaves the text
+/// before the traits are read.
 ///
-/// When in doubt the example stays: a prepared food ("Kartoffeln (z. B. Kroketten)") or anything
-/// that adds one ("z. B. mit Butter") is no variety.
+/// Only the names listed here go, and only behind their own food; every other word of the line
+/// stays and counts ("Kartoffeln (z. B. Charlotte, Butter)", "Müesli (z. B. Granola)"). A variety
+/// belongs in the list when its name matches an entry in traits.json; the others need nothing.
 /// </summary>
 internal static partial class VarietyExamples
 {
-    /// <summary>Only the raw food itself: "Bratkartoffeln" may come with bacon, "Granatapfel" is no apple.</summary>
-    private const string Food =
-        @"(?<!\p{L})(?:(?:speise|tafel|koch|back|salat|raclette|früh|sommer|herbst|winter|lager)-?)?"
-        + @"(?:kartoffel(?:n|\(n\))?|erdäpfel|erdapfel|äpfel|apfel|birnen?)(?!\p{L})";
-
-    private const string Description =
-        "(?:vorwiegend|überwiegend|fest|mehlig|kochend|säuerlich|süss|süß|sauer|saur|klein|mittel|gross|groß|neu|reif|saftig|knackig|mürb|rot|grün|geschält|ungeschält|bio)"
-        + @"(?:kochend|gross|groß)?(?:e|er|es|en)?(?!\p{L})";
+    /// <summary>Words that describe the food and may stand between it and its examples.</summary>
+    private const string Described =
+        @"(?:[,\s]*(?<!\p{L})(?:drilling|vorwiegend|überwiegend|festkochend|mehligkochend|fest|mehlig|kochend|säuerlich|süss|süß|sauer|klein|mittelgross|mittelgroß|gross|groß|neu|reif|saftig|knackig|mürb|geschält|ungeschält|bio)(?:er|es|en|e)?(?!\p{L}))*";
 
     private const string Marker =
-        @"(?<!\p{L})(?:z\.?\s?b(?!\p{L})\.?|zum\s+beispiel|beispielsweise|bspw\.?|etwa|wie|sorten?)(?!\p{L}):?";
+        @"(?<!\p{L})(?:z\.?\s?b(?!\p{L})\.?|zum\s+beispiel|beispielsweise|bspw\.?|sorten?)(?!\p{L}):?";
 
-    /// <summary>The text without the variety names given as examples; any other text unchanged.</summary>
-    public static string Drop(string text) =>
-        ExamplesRegex().Replace(text, m => NoVarietyRegex().IsMatch(m.Groups["names"].Value) ? m.Value : m.Groups["food"].Value + " ");
+    /// <summary>The line without the listed variety names given as examples; any other text unchanged.</summary>
+    public static string Drop(string text) => ExamplesRegex().Replace(text, m =>
+    {
+        var variety = (m.Groups["potato"].Success, m.Groups["apple"].Success) switch
+        {
+            (true, _) => PotatoRegex(),
+            (_, true) => AppleRegex(),
+            _ => PearRegex(),
+        };
+        // Without brackets only the first name is surely an example: "Birnen, z. B. Williams und
+        // Forelle" may be two foods. Split keeps the separators at the odd places.
+        var parts = SeparatorRegex().Split(m.Groups["names"].Value);
+        var examples = m.Groups["bracket"].Success ? parts.Length : 1;
+        for (var i = 0; i < examples; i += 2)
+        {
+            parts[i] = variety.IsMatch(parts[i]) ? string.Empty : parts[i];
+        }
 
-    // In brackets every name counts as an example, without them only the first: what follows the
-    // next comma, "und" or "oder" may be another food.
+        return m.Groups["lead"].Value + string.Concat(parts);
+    });
+
+    // Only the raw food itself: "Bratkartoffeln" are a dish and "Granatapfel" is no apple.
     [GeneratedRegex(
-        $@"(?<food>{Food}(?:[,\s]+{Description})*)\s*(?:\(\s*(?:{Description}[,\s]+)*{Marker}(?<names>[^()]*)(?:\)|$)"
-        + $@"|[,\s]\s*{Marker}(?<names>(?:(?!\s(?:und|oder)\s)[^,;()&+/])*))",
+        @"(?<lead>(?<!\p{L})(?:(?:speise|tafel|koch|back|salat|raclette|pell|früh|sommer|herbst|winter|lager)-?)?"
+        + @"(?:(?<potato>kartoffel(?:n|\(n\))?|erdäpfel|erdapfel)|(?<apple>äpfel|apfel)|birnen?)(?!\p{L})"
+        + Described + @"\s*(?:(?<bracket>\()\s*" + Described + @"[,\s]*|[,\s]\s*)" + Marker + @")(?<names>[^()]*)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ExamplesRegex();
 
+    [GeneratedRegex(@"([,;/]|\s(?:und|oder|bzw\.?|sowie)\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SeparatorRegex();
+
+    [GeneratedRegex(@"^\s*granola\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PotatoRegex();
+
     [GeneratedRegex(
-        @"(?<!\p{L})(?:mit|in|im|aus|als|zu|zum|für|ohne|nach|vom)(?!\p{L})"
-        + @"|\d|\p{L}-?kartoffel|brat|krokett|gnocchi|rösti|pommes|frites|chips|wedges|puffer|püree|stock|knödel|klöss|klöß|nudel|salat|auflauf|gratin"
-        + @"|kuchen|strudel|teig|brot|mus(?!\p{L})|saft|wein(?!\p{L})|most(?!\p{L})|schnaps|brand|cidre|cider|kompott|gelee|mehl"
-        + @"|gebacken|gefüllt|getrocknet|gedörrt|dörr|konserve|dose|schwefelt",
+        @"^\s*(?:champagner[-\s]?renetten?|(?:rheinische\s)?schafs?nasen?|(?:altländer\s)?pfannkuchen(?:apfel|äpfel)|himbeer(?:apfel|äpfel))\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex NoVarietyRegex();
+    private static partial Regex AppleRegex();
+
+    [GeneratedRegex(
+        @"^\s*(?:(?:nordhäuser\s)?(?:winter)?forellen?|speckbirnen?|champagner[-\s]?bratbirnen?)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PearRegex();
 }
