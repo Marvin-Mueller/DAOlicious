@@ -16,8 +16,9 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from daolicious_ingest.amount_units import total_grams
+from daolicious_ingest.amount_units import line_grams, total_grams
 from daolicious_ingest.cooking_context import detect_context, eggs_cooked_in_base
+from daolicious_ingest.dish_carrier import DishLine, carriers
 from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
 from daolicious_ingest.parse_ingredients import parse_ingredient
@@ -27,6 +28,7 @@ from daolicious_ingest.structural_role import (
     build_ingredient_signals,
     clamp_role,
     is_borderline,
+    is_optional,
 )
 
 WHOLE_EGG = "ei"
@@ -102,7 +104,8 @@ def build_recipe_dict(
     # Eggs cooked in the base ("Mulden formen, Eier hineinschlagen") are the dish, however
     # few steps name them: shakshuka without eggs is another dish.
     eggs_are_the_dish = eggs_cooked_in_base(instructions)
-    ingredient_dicts = []
+    ingredient_dicts: list[dict[str, Any]] = []
+    kept_indices: set[int] = set()
     borderline_names: list[str] = []
     borderline_indices: list[int] = []
     borderline_signals: dict[int, IngredientSignals] = {}
@@ -111,6 +114,7 @@ def build_recipe_dict(
         kept = remaining.get(p.raw.strip())
         if kept:
             role = kept.pop(0)
+            kept_indices.add(idx)
         else:
             signals = build_ingredient_signals(
                 p,
@@ -140,6 +144,17 @@ def build_recipe_dict(
                 "heat": detect_heat(p.raw, p.name, cooking_context, instructions),
             }
         )
+
+    # The food the dish is built on carries it even when title and steps do not name it. Kept
+    # roles stand; a borderline line stays borderline, so the tie-breaker may still disagree.
+    for idx in carriers(
+        [
+            DishLine(p.name, line_grams(p), line["role"].lower() == "defining", is_optional(p.raw))
+            for p, line in zip(parsed, ingredient_dicts, strict=True)
+        ]
+    ):
+        if idx not in kept_indices:
+            ingredient_dicts[idx]["role"] = "defining"
 
     if role_classifier is not None and borderline_names:
         context = RecipeContext(

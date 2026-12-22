@@ -14,7 +14,7 @@ from daolicious_ingest.write_variant import WrittenVariant, variant_input
 
 NOW = "2026-12-09T10:00:00+00:00"
 LINES = ["4 Tomaten", "3 Eier", "1 Zwiebel", "1 EL Pflanzenöl"]
-# Hand-set like the demo Shakshuka: the heuristic alone calls the tomato "supporting".
+# Hand-set like the demo Shakshuka: the heuristic alone calls the eggs "supporting".
 STORED = [
     {"raw": "4 Tomaten", "canonical_name": "tomate", "role": "Defining"},
     {"raw": "3 Eier", "canonical_name": "ei", "role": "Defining"},
@@ -106,10 +106,10 @@ def test_stored_roles_of_nothing_or_broken_json() -> None:
 # --- build_recipe_dict ---------------------------------------------------------------------
 
 
-def test_heuristic_alone_would_flip_the_tomato() -> None:
-    """Guards the premise of the other tests: without kept roles the tomato changes."""
+def test_heuristic_alone_would_flip_the_eggs() -> None:
+    """Guards the premise of the other tests: without kept roles the eggs change."""
     built = build_recipe_dict("manual", "x", {"title": "Shakshuka", "ingredients": LINES})
-    assert built["ingredients"][0]["role"] != "Defining"
+    assert built["ingredients"][1]["role"] == "supporting"
 
 
 def test_unchanged_lines_keep_their_role_and_are_not_sent_to_the_llm() -> None:

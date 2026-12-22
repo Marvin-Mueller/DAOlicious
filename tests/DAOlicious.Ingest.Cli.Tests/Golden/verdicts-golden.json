@@ -2023,7 +2023,7 @@
           "canonical_name": "butterbohnen",
           "amount": 200,
           "unit": "g",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -2081,9 +2081,9 @@
       },
       "avoid": {
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "Gos": "Yellow: Butterbohnen (omit), Kidneybohnen (omit)",
-        "Nickel": "Yellow: Butterbohnen (omit), Kidneybohnen (omit)",
-        "Legumes": "Yellow: Butterbohnen (omit), Kidneybohnen (omit)",
+        "Gos": "Red: Butterbohnen (no substitute), Kidneybohnen (omit)",
+        "Nickel": "Red: Butterbohnen (no substitute), Kidneybohnen (omit)",
+        "Legumes": "Red: Butterbohnen (no substitute), Kidneybohnen (omit)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },
@@ -2171,7 +2171,7 @@
           "canonical_name": "rinderhack",
           "amount": 500,
           "unit": "g",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -2219,17 +2219,17 @@
         "histamine-avoid-only": "Yellow (uncertain): Rinderhack, Tomatenmark",
         "lactose": "Green",
         "lactose-strict": "Green",
-        "vegetarian": "Yellow: Rinderhack (omit)",
-        "vegan": "Yellow: Rinderhack (omit)",
+        "vegetarian": "Red: Rinderhack (no substitute)",
+        "vegan": "Red: Rinderhack (no substitute)",
         "gluten": "Yellow: Spaghetti → Glutenfreie Spaghetti",
-        "default+vegan": "Yellow: Rinderhack (omit)",
+        "default+vegan": "Red: Rinderhack (no substitute)",
         "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün, Spaghetti → Glutenfreie Spaghetti",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Yellow: Rinderhack (omit), Spaghetti → Glutenfreie Spaghetti"
+        "household": "Red: Rinderhack (no substitute), Spaghetti → Glutenfreie Spaghetti"
       },
       "avoid": {
         "Gluten": "Yellow: Spaghetti → Glutenfreie Spaghetti",
-        "Meat": "Yellow: Rinderhack (omit)",
+        "Meat": "Red: Rinderhack (no substitute)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün, Spaghetti → Glutenfreie Spaghetti",
         "Salicylates": "Yellow: Tomatenmark (omit)",
         "Nightshades": "Yellow: Tomatenmark (omit)",
@@ -2335,7 +2335,7 @@
           "canonical_name": "mehl",
           "amount": 150,
           "unit": "g",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
