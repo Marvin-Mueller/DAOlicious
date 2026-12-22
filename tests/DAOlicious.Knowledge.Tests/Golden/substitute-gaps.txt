@@ -1910,7 +1910,6 @@ Nickel baumnussstueck
 Nickel bohne
 Nickel borlotti
 Nickel brechbohne
-Nickel buchweizen
 Nickel buschbohne
 Nickel butterbohne
 Nickel cannellini
@@ -1946,7 +1945,6 @@ Nickel granola
 Nickel gruene bohne
 Nickel gruene bohnen
 Nickel hafer
-Nickel hafermehl
 Nickel haferobers
 Nickel hafersahne
 Nickel halbe baumnuesse
@@ -1972,8 +1970,6 @@ Nickel hummus
 Nickel humus
 Nickel kakao
 Nickel kakaobohne
-Nickel kascha
-Nickel kasha
 Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant

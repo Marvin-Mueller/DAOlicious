@@ -124,6 +124,8 @@
   //             still hold gluten-free wheat starch, so "Wheat" then depends on the product [LAEKH]
   //             (TraitMatcher.Bakes.cs). In a joined name the first part is matched as a food of its own; a
   //             filling nobody knows leaves the line unchecked (TraitMatcher.Fillings.cs)
+  //   allergensOpen true = says nothing about allergens: the line counts as checked only by another entry or by
+  //             allergen-free.json ("Hirse" is, "Hirsebällchen" is not)
   //   coating   true = says how the food is coated ("paniert", "nugget"), not what it is: an unknown food stays unknown
   //   grain     what a word with gluten stands for next to a bake or a coating: "Dough" (a dough or batter),
   //             "Breading", "Flour" (flour and crumbs, both), "Cereal" (a grain mostly baked as flour: the dough
@@ -201,7 +203,8 @@
     // wheat allergy: the entries below keep "Wheat" although "glutenfrei" removes the gluten.
     { "key": "weizen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
     { "key": "buchweizen",  "match": "part",   "contains": ["Nickel", "Buckwheat"], "note": "Knotweed family, gluten-free [DZG]; an allergen of its own, not on the EU list [BW]",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weizenstaerke", "match": "part", "contains": ["Gluten", "Wheat"], "grain": "Dough", "note": "Starch carries no fructans [FOD]",
       "alternatives": [ { "toDisplay": "Maisstärke", "toCanonical": "maisstaerke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat"], "note": "Bindet und lockert wie Weizenstärke, gleiche Menge." } ] },
     { "key": "glutenfreie weizenstaerke", "match": "word", "contains": ["Wheat"], "note": "Codex wheat starch: gluten-free, still wheat [BFR]", "alternativesOf": "weizenstaerke" },
@@ -242,17 +245,35 @@
     { "key": "boulghour", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
     { "key": "boulgour", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
     { "key": "couscous",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
-      "alternatives": [ { "toDisplay": "Hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Grössere Körner und weniger locker als Couscous; länger garen." } ] },
     { "key": "griess",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Maisgriess (Polenta)", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Gröber und gelber, sonst ähnlich." } ] },
     { "key": "maisgriess",  "match": "part" },
     { "key": "reisgriess",  "match": "part" },
-    { "key": "hirsegriess", "match": "part" },
+    { "key": "hirsegriess", "match": "part",   "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [ { "toDisplay": "Maisgriess (Polenta)", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Gelber und gröber, sonst ähnlich; glutenfrei wie Hirse. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirse griess", "match": "word",  "together": true, "hyphenBefore": [], "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsegriess", "note": "The same with a hyphen; \"Hirse, Griess\" keeps the wheat" },
+    // Millet: low-nickel diets avoid it like buckwheat [NI]. "allergensOpen": a dish named after it
+    // ("Hirsebällchen", "Hirsebrei") may hold egg or milk; allergen-free.json knows the plain grain.
+    { "key": "hirse",       "match": "word",   "contains": ["Nickel"], "allergensOpen": true, "notBefore": ["brot", "broetchen", "broetli", "nudel", "pasta", "spaghetti"], "hyphenBefore": [], "alternativesOf": "hirsekorn" },
+    { "key": "hirse",       "match": "suffix", "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsekorn", "note": "\"Goldhirse\", \"Braunhirse\"" },
+    { "key": "hirse",       "match": "part",   "contains": ["Nickel"], "allergensOpen": true, "note": "\"Hirsebrot\", \"Hirse-Pasta\", \"Hirsebrei\": the nickel, but no swap, which would name the grain only" },
+    { "key": "hirsekorn",   "match": "word",   "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [ { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Glutenfrei wie Hirse, milder und weniger körnig; etwas länger garen, weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirsekoerner", "match": "word",  "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsekorn" },
+    { "key": "hirseflocke", "match": "part",   "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [ { "toDisplay": "Reisflocken", "toCanonical": "reis", "context": "Any", "quality": "Acceptable", "fixes": ["Nickel"], "note": "Zart und mild wie Hirseflocken; keine Vollkornsorte nehmen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirse flocken", "match": "word", "together": true, "hyphenBefore": [], "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirseflocke" },
     // Flours of rye, barley and oats: gluten, no wheat (swallow "mehl", keep its swaps). "bridges":
     // also with word parts in between ("Roggenvollkornmehl", "Hafer-Vollkornmehl"), TraitMatcher.Bridges.cs.
     { "key": "roggenmehl",  "match": "part",   "contains": ["Gluten", "Fructans"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true },
     { "key": "gerstenmehl", "match": "part",   "contains": ["Gluten", "Fructans"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true },
-    { "key": "hafermehl",   "match": "part",   "contains": ["Gluten", "Nickel"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true },
+    // Its own starch swap: starch takes the nickel of oat flour away too, which the one of "mehl" must
+    // not claim ("Mehl mit Kakao" keeps the nickel of the cocoa).
+    { "key": "hafermehl",   "match": "part",   "contains": ["Gluten", "Nickel"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true,
+      "alternatives": [
+        { "toDisplay": "Speisestärke", "context": "Sauce", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans", "Nickel"], "ratio": 0.5, "note": "Zum Binden: halbe Menge, kalt anrühren. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     // Wheat flour by its own name, so a grain before it ("Roggen-Weissmehl") cannot bridge to "mehl".
     { "key": "weissmehl",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "mehl" },
     { "key": "mehlig",      "match": "part",   "note": "\"mehligkochend\" (floury potatoes)" },
@@ -274,7 +295,10 @@
     { "key": "erbsenmehl",          "match": "part", "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "linsenmehl",          "match": "part", "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "huelsenfruchtmehl",   "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Soy", "Lupin"] },
-    { "key": "hirsemehl",           "match": "part" },
+    { "key": "hirsemehl",           "match": "part", "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Glutenfrei wie Hirsemehl und milder; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirse mehl",          "match": "word", "together": true, "hyphenBefore": [], "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsemehl", "note": "The same with a hyphen; \"Hirse, Mehl\" keeps the wheat" },
     { "key": "teff",                "match": "word", "lactose": "None", "note": "A grain without gluten [GAP]" },
     { "key": "teffmehl",            "match": "part", "lactose": "None", "note": "A grain without gluten [GAP]" },
     { "key": "teff mehl",           "match": "part", "lactose": "None" },
@@ -728,9 +752,11 @@
     { "key": "galette",     "match": "prefix", "may": ["Buckwheat"] },
     { "key": "blini",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Buckwheat"], "lactose": "High" },
     { "key": "kascha",      "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "kasha",       "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "pizzoccheri", "match": "part",   "contains": ["Buckwheat", "Nickel", "Gluten", "Wheat", "Fructans"], "note": "Valtellina pasta of buckwheat and wheat flour" },
     { "key": "sarrasin",    "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "French for buckwheat" },
     { "key": "heidenmehl",  "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Austrian for buckwheat flour",
