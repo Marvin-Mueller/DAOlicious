@@ -58,6 +58,7 @@ public sealed class AppProductsTests : IAsyncDisposable
 
         Assert.Equal(AppProductState.Found, answer.State);
         Assert.Equal(Json(stored), Json(answer.Product!));
+        Assert.DoesNotContain("\"facts\"", Json(stored), StringComparison.Ordinal);
         IReadOnlyList<IntoleranceSettings> party = [IntoleranceSettings.Default];
         var (onDevice, reasons) = ProductEvaluation.Evaluate(answer.Product!, party);
         Assert.Equal(Verdict.Red, onDevice.Verdict);

@@ -120,7 +120,8 @@ public sealed class AppApiContractSnapshotTests
             return string.Join(" | ", Enum.GetNames(type).Select(n => JsonSerializer.Serialize(Enum.Parse(type, n), options)));
         }
 
-        var properties = options.GetTypeInfo(type).Properties;
+        // A [JsonIgnore] property stays in the metadata without a getter and a setter.
+        var properties = options.GetTypeInfo(type).Properties.Where(p => p.Get is not null || p.Set is not null).ToList();
         return properties.Count == 0
             ? "{}"
             : string.Join("\n", properties
