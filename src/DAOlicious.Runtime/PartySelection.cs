@@ -86,6 +86,58 @@ public sealed record PartySelection(
         return Build(selected, household, groups, chosenGroup, tokens);
     }
 
+    /// <summary>Key after tapping a person: adds or removes them, never empties the selection.</summary>
+    /// <param name="key">The current key, kept when nothing changes.</param>
+    /// <param name="chosen">The people it stands for.</param>
+    /// <param name="personId">Who was tapped.</param>
+    /// <param name="people">Everyone in display order.</param>
+    public static string Toggle(string key, IEnumerable<PersonProfile> chosen, string? personId, IReadOnlyList<PersonProfile> people)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        ArgumentNullException.ThrowIfNull(people);
+        if (!people.Any(p => p.Id == personId))
+        {
+            return key;
+        }
+
+        var ids = chosen.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        if (!ids.Remove(personId!))
+        {
+            _ = ids.Add(personId!);
+        }
+
+        return ids.Count == 0 ? key : string.Join(',', people.Where(p => ids.Contains(p.Id)).Select(p => p.Id));
+    }
+
+    /// <summary>Guests after a tap on the stepper: "plus" or "minus", within 0..<see cref="Portions.MaxGuests"/>.</summary>
+    /// <param name="current">Guests before the tap.</param>
+    /// <param name="change">The button's value.</param>
+    public static int NextGuests(int current, string? change) => change switch
+    {
+        "plus" => Math.Min(current + 1, Portions.MaxGuests),
+        "minus" => Math.Max(current - 1, 0),
+        _ => current,
+    };
+
+    /// <summary>Local hour at which a day's selection falls back to the default group.</summary>
+    public const int ResetHour = 4;
+
+    /// <summary>When a selection made now expires: the next <see cref="ResetHour"/> o'clock local time.</summary>
+    /// <param name="now">The current moment.</param>
+    /// <param name="zone">The zone whose clock counts.</param>
+    public static DateTimeOffset NextReset(DateTimeOffset now, TimeZoneInfo zone)
+    {
+        ArgumentNullException.ThrowIfNull(zone);
+        var local = TimeZoneInfo.ConvertTime(now, zone);
+        var reset = local.Date.AddHours(ResetHour);
+        if (local.TimeOfDay >= TimeSpan.FromHours(ResetHour))
+        {
+            reset = reset.AddDays(1);
+        }
+
+        return new DateTimeOffset(reset, zone.GetUtcOffset(reset));
+    }
+
     private static PartySelection Build(
         List<PersonProfile> selected,
         List<PersonProfile> household,

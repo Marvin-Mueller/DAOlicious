@@ -28,8 +28,8 @@ The audits above sample real recipes once; the gold set keeps a fixed yardstick 
 (Swiss, German, Mediterranean, Asian, Indian, Mexican, baking, breakfast, drinks): per line
 the canonical name, the structural role, every flag a careful person expects (including what
 depends on the product, "check label") and the line as a recipe writes it, with amounts,
-plurals, adjectives and Swiss or German names. No third-party texts; the amounts fit the line,
-not always the dish.
+plurals, adjectives and Swiss or German names, plus own short steps. No third-party texts; the
+amounts fit the line, not always the dish.
 
 `AccuracyGoldTests` runs every recipe through the real ingest with the shipped knowledge base
 and reports, per judged flag, precision (how many of its flags were expected) and recall (how
@@ -48,6 +48,16 @@ The parser's output is the generated table `accuracy-gold.parsed.tsv`; after cha
 line or the parser, regenerate it first with
 `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py` (in `ingest/`).
 
+**Structural roles** are judged on the Python side: `ingest/tests/test_accuracy_roles.py` runs
+title, steps and written lines through `build_recipe_dict` without the LLM tie-breaker and
+compares the roles with the hand-set ones. The generated table `accuracy-gold.roles.tsv` holds
+precision and recall per role and every line that differs, marked "borderline" where the import
+would ask the LLM. After a change to the heuristic, the parser, the title or step matching or
+the gold set, regenerate it with `DAO_UPDATE_GOLDEN=1 pytest tests/test_accuracy_roles.py` (in
+`ingest/`) and read the diff: it names each line that got better or worse. A defining line
+detected as garnish always fails. The C# accuracy run keeps the hand-set roles, so a role error
+never hides a flag error.
+
 - **Judged flags:** the 14 EU allergens, meat, pork, mammal meat, honey, alcohol, legumes,
   nightshades, pine nuts, lactose (any load) and histamine (a class other than well
   tolerated). FODMAP groups, salicylates, nickel, pollen kinds and the single tree nuts are not
@@ -63,6 +73,12 @@ line or the parser, regenerate it first with
   green, recall 1.000 for every flag. One extra difference to the names: "Pita-Brote" carry the
   "check label" warnings of any bread, "Pita" does not. Found and fixed: "Cervelas" had no meat,
   "Gschwellti" no nightshades and "Vanille-Extrakt" no alcohol (`spellings.py`).
+- **Roles (2026-12-22, first baseline):** defining precision 0.687 and recall 0.525, supporting
+  0.699 and 0.796, garnish 0.645 and 0.586. No defining line is garnish, but 151 of 318 defining
+  lines are only supporting (minced meat in a chili, cheese in a fondue, flour in a bread), and the
+  LLM would be asked about 52 of them. Such a recipe can be rated too mildly: a problem without a
+  substitute is Red only on a defining line. A lower threshold alone trades one mistake for the
+  other (at 2.5: precision 0.600, recall 0.770), so the fix needs better signals.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and

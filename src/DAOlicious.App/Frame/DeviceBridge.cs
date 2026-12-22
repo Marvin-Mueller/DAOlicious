@@ -45,6 +45,15 @@ public sealed class DeviceBridge(Texts texts)
         }
     }
 
+    /// <summary>A firmer tap than a tick: what was chosen changed a verdict.</summary>
+    public void VerdictChanged()
+    {
+        if (HapticFeedback.Default.IsSupported)
+        {
+            HapticFeedback.Default.Perform(HapticFeedbackType.LongPress);
+        }
+    }
+
     /// <summary>Asks before something is removed, the way the system does.</summary>
     /// <param name="title">What is removed.</param>
     /// <param name="hint">What that means, may be empty.</param>
