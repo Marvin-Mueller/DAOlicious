@@ -108,8 +108,8 @@ public sealed partial class TraitMatcher
     private static partial Regex OnlyCutsBetweenRegex();
 
     private const string Link = "(?:en|n|e|s)?";
-    private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|en|n|e|s)?)";
-    private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|en|n|e|s)?)";
+    private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|li|en|n|e|s|i)?)";
+    private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|li|en|n|e|s|i)?)";
 
     /// <summary>
     /// True when the word right after the key makes the whole name something else, so its parts are
