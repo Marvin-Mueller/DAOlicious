@@ -171,6 +171,16 @@ Status: built (`ScriptBundle`, [ADR 0023](../adr/0023-conflict-free-parallel-prs
   target 10.
 
 ### 53h `instant-patch`
+Status: built. Containers of long pages carry `data-skip-far` (design README, "Motion"): far
+rows are neither styled nor laid out, the way back restores the real row heights with the
+spot. Measured with 300 recipes at 4x CPU, from the answer to the first frame: Rezepte about
+1000 to 1700 ms before, 310 to 330 ms after. Elements styled on landing: week 735 to 154,
+diary 2531 to 185. The 50 ms target is not reached: what is left is parsing the HTML,
+Blazor's merge and the fixed cost of the page around the list. The next lever is less markup,
+one shared sheet per page instead of one per day or dish (about half of the week's and a
+third of the diary's HTML).
+
+Original brief:
 - Long pages (recipe list, week, diary month) pay a large DOM patch on each visit. Measure
   with CPU throttling (4x) first; then `content-visibility: auto` with an intrinsic size for
   rows below the fold, fewer wrapper elements per row, and no work in scripts that runs for

@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@using DAOlicious.Web.Navigation
 @inject NavigationManager Nav
 @inject DAOlicious.Web.Profiles.AudienceResolver Audiences
 
@@ -13,23 +14,24 @@
         @* Not on help itself: a sub-page with only its way back (prototype). *@
         @if (!OnHelpPage)
         {
+            var (help, settings) = (AppChrome.Help(T, HelpFrom), AppChrome.Settings(T));
             @* Help and feedback: a place you visit rarely, so not a tab but the "?" every app has
                at the top right. Active on its pages (help, news). *@
-            <a href="@HelpHref" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
-                <Icon Name="help" />
+            <a href="@PathOf(help)" class="icon-btn topbar__help" aria-label="@help.Label" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
+                <Icon Name="@help.Icon" />
             </a>
             @* Household and settings: set up once, changed rarely, so the round button at the far
                right that iOS apps use for the profile, not a tab. Shows the initial of the person
                signed in on this device, else of the household's first person; the people icon only
                for a household without people. *@
-            <a href="/profile" class="topbar__me" aria-label="@T["Nav.Settings.Button"]" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
+            <a href="@PathOf(settings)" class="topbar__me" aria-label="@settings.Label" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
                 @if (Initial is { } initial)
                 {
                     <span class="topbar__initial" aria-hidden="true">@initial</span>
                 }
                 else
                 {
-                    <Icon Name="users" />
+                    <Icon Name="@settings.Icon" />
                 }
             </a>
         }
@@ -92,14 +94,9 @@
     }
 
     // The "?" opens the help for the page you are on (context help, components/UI/HelpHere).
-    private string HelpHref
-    {
-        get
-        {
-            var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
-            return IsHelp ? "/help" : $"/help?from={Uri.EscapeDataString("/" + path)}";
-        }
-    }
+    private string? HelpFrom => IsHelp ? null : "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+
+    private static string PathOf(ChromeItem item) => ((ChromeOpen)item.Action).Path;
 
     private bool IsSettings => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].StartsWith("profile", StringComparison.Ordinal);
 

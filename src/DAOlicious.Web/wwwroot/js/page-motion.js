@@ -74,16 +74,63 @@
     // Back and forward: the browser would scroll the leaving page to the old spot before its
     // picture is taken (the photo jumps out of view, the page slides in the wrong place). So the
     // spot is kept here per path and restored once the page that comes back is in.
+    // Rows skipped far off screen (app.css, [data-skip-far]) only have an estimated height, so the
+    // same spot would show other rows on the way back: their heights are kept with the spot.
+    // Blazor's patch drops them again (they are inline styles the server does not send), so every
+    // load of the same page puts them back. Kept by row and not by position: a day can be gone
+    // after a delete.
+    const farRows = () => [...document.querySelectorAll('[data-skip-far] > :is(li, section)')];
+    const rowKey = row => row.getAttribute('aria-labelledby') ?? row.querySelector('a[href]')?.pathname ?? '';
+    const heightsKey = path => `dao-heights:${path}`;
+    // What padding adds to a row's height, read once per container (all its rows share it).
+    const roomReader = () => {
+        const rooms = new Map();
+        return row => {
+            if (!rooms.has(row.parentElement)) {
+                const style = getComputedStyle(row);
+                rooms.set(row.parentElement, parseFloat(style.paddingTop) + parseFloat(style.paddingBottom));
+            }
+            return rooms.get(row.parentElement);
+        };
+    };
+    const keepHeights = path => {
+        const rows = farRows();
+        try {
+            if (rows.length === 0) { sessionStorage.removeItem(heightsKey(path)); return; }
+            const roomOf = roomReader();
+            const heights = rows.map(row => [rowKey(row), Math.round((row.getBoundingClientRect().height - roomOf(row)) * 100) / 100]);
+            sessionStorage.setItem(heightsKey(path), JSON.stringify({ width: window.innerWidth, heights }));
+        } catch { }
+    };
+    const restoreHeights = path => {
+        try {
+            const kept = JSON.parse(sessionStorage.getItem(heightsKey(path)) ?? 'null');
+            if (kept?.width !== window.innerWidth) return;
+            const heights = new Map(kept.heights);
+            farRows().forEach(row => {
+                const height = heights.get(rowKey(row));
+                if (height > 0) row.style.containIntrinsicBlockSize = `auto ${height}px`;
+            });
+        } catch { }
+    };
+    const restoreSpot = (path, top) => {
+        restoreHeights(path);
+        window.scrollTo({ top, behavior: 'instant' });
+    };
     const scrollKey = path => `dao-scroll:${path}`;
-    const keepSpot = path => { try { sessionStorage.setItem(scrollKey(path), String(Math.round(window.scrollY))); } catch { } };
+    const keepSpot = path => {
+        try { sessionStorage.setItem(scrollKey(path), String(Math.round(window.scrollY))); } catch { }
+        keepHeights(path);
+    };
     const savedSpot = path => { try { return Number(sessionStorage.getItem(scrollKey(path))) || 0; } catch { return 0; } };
     let restoreTo = null;
+    let leftPath = null; // the page the running navigation started on
     if (window.Blazor && 'scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
         window.addEventListener('pagehide', () => keepSpot(location.pathname));
         const entry = performance.getEntriesByType?.('navigation')[0];
         if (entry && (entry.type === 'reload' || entry.type === 'back_forward') && !location.hash) {
-            window.addEventListener('load', () => window.scrollTo({ top: savedSpot(location.pathname), behavior: 'instant' }), { once: true });
+            window.addEventListener('load', () => restoreSpot(location.pathname, savedSpot(location.pathname)), { once: true });
         }
     }
 
@@ -115,6 +162,7 @@
         const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
+            leftPath = from;
             restoreTo = traversed ? savedSpot(to) : null;
         }
         popped = false;
@@ -150,7 +198,7 @@
 
     const landed = () => {
         shownPath = location.pathname;
-        if (restoreTo !== null && !location.hash) window.scrollTo({ top: restoreTo, behavior: 'instant' });
+        if (restoreTo !== null && !location.hash) restoreSpot(location.pathname, restoreTo);
         restoreTo = null;
         const done = pending;
         pending = null;
@@ -158,6 +206,8 @@
     };
 
     if (window.Blazor) {
+        // js/app.js scrolls to the old spot before landed() runs: it asks for the heights first.
+        window.dao.keepRows = () => { if (leftPath === location.pathname) restoreHeights(leftPath); };
         Blazor.addEventListener('enhancednavigationstart', start);
         Blazor.addEventListener('enhancedload', landed);
     }

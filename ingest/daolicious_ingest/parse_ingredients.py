@@ -104,8 +104,8 @@ _UNIT_RE = re.compile(
 # ("Schale von 1 Zitrone", "Schale einer Orange"), a citrus fruit ("1 Schale (Bio-)Zitrone"),
 # a cut ("Schale, abgerieben") or nothing at all.
 _PEEL_AFTER_SCHALE_RE = re.compile(
-    r"^(?:$|[,;(]?\s*(?:\(?Bio-?\)?\s*-?)?"
-    r"(?:Zitrone|Limette|Orange|Mandarine|Clementine|Grapefruit|Pomelo|Kumquat|Yuzu|Zitrus)"
+    r"^(?:$|[,;(]?\s*(?:\d+\s+)?(?:\(?Bio-?\)?\s*-?)?"
+    r"(?:Zitrone|Limette|Orange|Mandarine|[CK]lementine|Grapefruit|Pomelo|Kumquat|Yuzu|Zitrus)"
     r"|[,;]|(?:von|vom|einer|eines|der|des|davon|abgerieben\w*|unbehandelt\w*|fein)\b)",
     re.IGNORECASE,
 )
@@ -175,7 +175,6 @@ _PLURAL_TO_SINGULAR: dict[str, str] = {
     "karotten": "karotte",
     "möhren": "möhre",
     "auberginen": "aubergine",
-    "zucchini": "zucchini",  # invariant (singular = plural)
     "erbsen": "erbse",
     "bohnen": "bohne",
     "oliven": "olive",
@@ -198,6 +197,9 @@ _PLURAL_TO_SINGULAR: dict[str, str] = {
     "aprikosen": "aprikose",
     "pfirsiche": "pfirsich",
     "orangen": "orange",
+    "mandarinen": "mandarine",
+    "clementinen": "clementine",
+    "kiwis": "kiwi",
     "zitronen": "zitrone",
     "himbeeren": "himbeere",
     "heidelbeeren": "heidelbeere",
@@ -218,12 +220,10 @@ _PLURAL_TO_SINGULAR: dict[str, str] = {
     "shrimps": "shrimp",
     "muscheln": "muschel",
     "krabben": "krabbe",
-    "innereien": "innereien",  # invariant
     # Legumes / grains
     "linsen": "linse",
     "kichererbsen": "kichererbse",
     # Spices / herbs
-    "kräuter": "kräuter",  # invariant
     "gewürze": "gewürz",
     # Miscellaneous
     "konserven": "konserve",
