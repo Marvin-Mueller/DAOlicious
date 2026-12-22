@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using DAOlicious.Data;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Pwa;
 using Microsoft.Net.Http.Headers;
 
@@ -29,7 +30,7 @@ internal static class AppApiStoredRecipes
                 return;
             }
 
-            var recipes = Read(ctx.RequestServices.GetRequiredService<IRecipeQuery>());
+            var recipes = Read(ctx.RequestServices.GetRequiredService<IRecipeQuery>(), ctx.RequestServices.GetRequiredService<RecipeExtrasStore>());
             var hash = await HashAsync(recipes, ctx.RequestAborted).ConfigureAwait(false);
             var same = known?.EndsWith("." + hash, StringComparison.Ordinal) == true;
             await WriteAsync(ctx, new AppStoredRecipesResponse($"{stamp}.{hash}", same ? null : recipes)).ConfigureAwait(false);
@@ -38,10 +39,14 @@ internal static class AppApiStoredRecipes
         return signedIn;
     }
 
-    private static List<AppStoredRecipe> Read(IRecipeQuery query) =>
+    private static List<AppStoredRecipe> Read(IRecipeQuery query, RecipeExtrasStore extras) =>
         [.. query.Query(RecipeFilter.Default with { HideRed = false })
-            .Select(item => query.GetById(item.Id) is { } recipe ? new AppStoredRecipe(recipe, item.AddedAt) : null)
+            .Select(item => query.GetById(item.Id) is { } recipe ? new AppStoredRecipe(
+                recipe, item.AddedAt, recipe.Own is null ? null : query.GetOriginal(item.Id), ExtrasOf(extras.Get(item.Id))) : null)
             .OfType<AppStoredRecipe>()];
+
+    private static AppRecipeExtras? ExtrasOf(RecipeExtras extras) =>
+        extras is { Favorite: false, Servings: null, Note: null or "" } ? null : new(extras.Favorite, extras.Servings, extras.Note);
 
     private static async Task<string> HashAsync(List<AppStoredRecipe> recipes, CancellationToken cancel)
     {

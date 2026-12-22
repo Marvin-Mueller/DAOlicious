@@ -99,14 +99,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public ActiveAudience Resolve(string? key, string? ownPersonId = null)
     {
         var party = PartySelection.Resolve(key, ownPersonId, people.GetAll(), groups.GetAll());
-        var label = (party.Group, party.IsEveryone && party.HouseholdSize > 1) switch
-        {
-            ({ } named, _) => TextRef.Raw(named.Name),
-            (null, true) => new TextRef("Audience.Everyone"),
-            _ => TextRef.List(party.People.Select(p => p.Name)),
-        };
-
-        return new ActiveAudience(party.Key, label, party.People, party.Group?.Id, party.IsEveryone);
+        return new ActiveAudience(party.Key, party.Label(), party.People, party.Group?.Id, party.IsEveryone);
     }
 
     /// <summary>Selection key after tapping a person: adds or removes them, never empties the selection.</summary>

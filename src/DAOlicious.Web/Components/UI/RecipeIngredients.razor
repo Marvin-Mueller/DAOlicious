@@ -9,7 +9,7 @@
 
 <aside id="@RecipeSections.Ingredients" @attributes="Attributes" class="section recipe__aside" aria-labelledby="ingredients-heading">
     @* The switch's summary names the left-out lines (with substitutes and steps) when tapped. *@
-    <CascadingValue Name="@LeftOutNamesKey" Value="LeftOutNames()">@ChildContent</CascadingValue>
+    <CascadingValue Name="@RecipeAdaptSwitch.LeftOutNamesKey" Value="LeftOutLine()">@ChildContent</CascadingValue>
     <div class="ingredients__head">
         <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
         <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
@@ -22,25 +22,11 @@
         {
             @if (AdaptedView && flag is not null && _splits.GetValueOrDefault(flag) is { } split)
             {
-                @* Adapted view with "take one portion out" (docs/plans/split-portion.md stage 2b): the
-                   original for the others' share, the separate portion on its own sub-line. *@
-                <li class="ingredients__item ingredients__item--split" data-split-line>
-                    <CheckLine CheckKey="index">
-                        <AmountLine Text="@SplitLine(ing, split)" Unit="@ing.Unit" Icon="@ing.Icon">@(" ")<span class="adapted__was">@T["Split.Line.Others", Names(split)]</span></AmountLine>
-                    </CheckLine>
-                    @WhyButton(flag)
-                    <p class="ingredients__portion"><Icon Name="users" />@PortionText(ing, flag, split)</p>
-                </li>
+                <SplitLine Index="index" Line="ing" Flag="flag" Split="split" Factor="Factor">@WhyButton(flag)</SplitLine>
             }
             else if (Adapted?.LineAt(index) is { } adapted)
             {
-                @* Adapted view: the original struck through, the substitute as a yellow swap chip after it. *@
-                <li class="ingredients__item ingredients__item--adapted">
-                    <CheckLine CheckKey="index">
-                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon"><Lead><span class="visually-hidden">@T["Recipe.Adapt.Replaced"]@(" ")</span><s class="adapted__was">@adapted.Original</s>@(" ")</Lead></AmountLine>
-                    </CheckLine>
-                    @WhyButton(flag)
-                </li>
+                <SwappedLine Index="index" Line="ing" Adapted="adapted">@WhyButton(flag)</SwappedLine>
             }
             else if (LeftOut(flag))
             {
@@ -84,9 +70,6 @@
 </aside>
 
 @code {
-    /// <summary>Name of the cascading value with the left-out lines (<see cref="RecipeAdaptSwitch"/>).</summary>
-    public const string LeftOutNamesKey = "RecipeLeftOutNames";
-
     /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
@@ -123,80 +106,17 @@
 
     protected override void OnParametersSet()
     {
-        _splits = SplitLines.Picked(Recipe, Audience);
+        _splits = SplitLines.Picked(Recipe, Audience.People, Audience.Guests);
         Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
         _leftOut = [.. Marks.OfType<FlaggedIngredientDto>().Where(LeftOut).Distinct()];
     }
 
-    // "Weggelassen: Ingwer, Sojasauce", each name opening its "why?" sheet; null when nothing is left out.
-    private RenderFragment? LeftOutNames() => _leftOut.Count == 0 ? null : __builder =>
+    private RenderFragment? LeftOutLine() => _leftOut.Count == 0 ? null : __builder =>
     {
-        <p class="hint adapt__changes-line" data-testid="left-out">
-            @T["Recipe.Adapt.LeftOut"]
-            @for (var i = 0; i < _leftOut.Count; i++)
-            {
-                var flag = _leftOut[i];
-                @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
-            }
-        </p>
+        <LeftOutNames Flags="_leftOut" Reasons="Flags" />
     };
 
-    private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeavesOut(flag, Flags) && !_splits.ContainsKey(flag!);
-
-    private static string Names(PickedSplit split) => SplitLines.Names(split);
-
-    private string SplitLine(RecipeIngredientDto line, PickedSplit split) =>
-        SplitLines.OthersLine(line, split, Portions.Factor(Servings, Audience.Portions));
-
-    private string PortionText(RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split) =>
-        SplitLines.PortionText(T, line, flag, split, Portions.Factor(Servings, Audience.Portions));
-
-    /// <summary>
-    /// No substitute and not load-bearing: "leave out" or "leave out or use sparingly". Only with a
-    /// "why?" sheet to point at (<paramref name="reasons"/>), so the reason stays one tap away.
-    /// </summary>
-    public static bool LeavesOut(FlaggedIngredientDto? flag, IReadOnlyList<FlaggedIngredientDto> reasons) =>
-        flag is { SuggestedSubstitution: null } && reasons.Contains(flag)
-        && !string.Equals(flag.Role, "Defining", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// How many lines the adapted view leaves out. A Yellow recipe whose only advice is to leave
-    /// lines out has an adapted view too, without any substitute; a Red one has none.
-    /// </summary>
-    public static int LeftOutLines(RecipeDetail recipe) => LeftOutMarks(recipe).Count();
-
-    /// <summary>
-    /// The indexes of the lines the adapted view leaves out, by the same rule as the list here, so the
-    /// cooking mode drops the same lines as the recipe page. A line one person takes out as their own
-    /// portion (<paramref name="splits"/>) stays. Empty for Red.
-    /// </summary>
-    public static IReadOnlySet<int> LeftOutLineIndexes(RecipeDetail recipe, IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit>? splits = null)
-    {
-        ArgumentNullException.ThrowIfNull(recipe);
-        if (recipe.Verdict == DAOlicious.Domain.Verdict.Red)
-        {
-            return new HashSet<int>();
-        }
-        return IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Index()
-            .Where(m => LeavesOut(m.Item, recipe.Flags) && splits?.ContainsKey(m.Item!) != true)
-            .Select(m => m.Index)
-            .ToHashSet();
-    }
-
-    /// <summary>
-    /// The names the left-out lines go by, so the steps of the adapted view can mark them
-    /// (<see cref="AdaptedRecipe.MarkStep(string, AdaptedRecipe?, IReadOnlyList{string})"/>); empty for Red.
-    /// </summary>
-    public static IReadOnlyList<string> LeftOutNames(RecipeDetail recipe) =>
-        [.. LeftOutMarks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
-
-    private static IEnumerable<FlaggedIngredientDto> LeftOutMarks(RecipeDetail recipe)
-    {
-        ArgumentNullException.ThrowIfNull(recipe);
-        return recipe.Verdict == DAOlicious.Domain.Verdict.Red
-            ? []
-            : IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Where(m => LeavesOut(m, recipe.Flags)).OfType<FlaggedIngredientDto>();
-    }
+    private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeftOutLines.Applies(flag, Flags) && !_splits.ContainsKey(flag!);
 
     // "i" beside a marked line: reason, substitute and notes in the line's RecipeWhySheet
     // (rendered once in the traffic light). Not on paper: the reasons print in full there.
@@ -231,5 +151,7 @@
     };
 
     private string Line(RecipeIngredientDto line) =>
-        Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Audience.Portions));
+        Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor);
+
+    private double Factor => Portions.Factor(Servings, Audience.Portions);
 }

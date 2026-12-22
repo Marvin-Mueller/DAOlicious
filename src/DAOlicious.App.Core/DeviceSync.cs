@@ -85,6 +85,21 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         }
     }
 
+    /// <summary>Deletes the file's content after a run that is still going on.</summary>
+    public async Task ForgetAsync(CancellationToken cancel)
+    {
+        await _one.WaitAsync(cancel).ConfigureAwait(false);
+        try
+        {
+            _checkedToken = null;
+            store.Clear();
+        }
+        finally
+        {
+            _ = _one.Release();
+        }
+    }
+
     /// <summary>A server error stays with its own part; anything else (offline, signed out) ends the run.</summary>
     private static async Task<AppApiFailure?> TryAsync(Func<Task> part)
     {

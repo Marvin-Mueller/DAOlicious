@@ -357,9 +357,9 @@ else
             <RecipeIngredients data-version-part="ingredients" Recipe="ShownRecipeFor(version)" Flags="flags" Servings="_servings" Audience="_audience"
                                Adapted="ShownAdaptedFor(version)" AdaptedView="ShowAdaptedFor(version)">
                 @* Original or adapted text: it changes the lines right below, so it sits with them. *@
-                @if (Adapts || _own is not null)
+                @if (_view.Changes || _own is not null)
                 {
-                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Split="_split" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
+                    <RecipeAdaptSwitch View="_view" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
                     @if (ShowAdaptedFor(version))
                     {
                         <RecipeWrittenVariant RecipeId="@Id" State="_written" />
@@ -396,15 +396,11 @@ else
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
-            var adaptable = _recipe is null ? null : SplitLines.WithoutPicked(_recipe, _audience); // a split line stays the original
-            _adapted   = adaptable is null ? null : AdaptedRecipe.For(adaptable, _factor);
-            _leftOut   = adaptable is null ? 0 : UI.RecipeIngredients.LeftOutLines(adaptable);
-            _split     = _recipe is null || adaptable is null ? 0 : _recipe.Flags.Count - adaptable.Flags.Count;
-            _leftOutNames = adaptable is null ? [] : UI.RecipeIngredients.LeftOutNames(adaptable);
+            _view      = _recipe is null ? AdaptedView.None : AdaptedView.For(_recipe, _audience.People, _factor, _audience.Guests);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
-            var priced = ShowOriginal && !T.Language.Content.IsOriginal ? Recipes.RecipeVersion.Load(RecipeQuery, Id, T.Language.Content, Version) : stored;
+            var priced = ShowOriginal && !T.Language.Content.IsOriginal ? Recipes.RecipeVersionText.Load(RecipeQuery, Id, T.Language.Content, Version) : stored;
             _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());
             _loadError = false;
         }

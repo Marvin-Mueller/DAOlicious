@@ -1,4 +1,5 @@
 using System.Globalization;
+using DAOlicious.Web.Components.UI;
 
 namespace DAOlicious.Web.Navigation;
 
@@ -135,12 +136,16 @@ public static class AppRoutes
     /// <summary>Address of the sheet that says why an ingredient is marked.</summary>
     /// <param name="recipeId">The recipe.</param>
     /// <param name="number">Position of the reason, from 1.</param>
-    public static string Why(string recipeId, int number) => string.Create(CultureInfo.InvariantCulture, $"/recipe/{recipeId}/why/{number}");
+    /// <param name="version">The text it is a reason in (<see cref="Recipes.RecipeVersion"/>).</param>
+    public static string Why(string recipeId, int number, string? version = null) =>
+        string.Create(CultureInfo.InvariantCulture, $"/recipe/{Uri.EscapeDataString(recipeId)}/why/{number}{RecipeAdaptSwitch.Query(untranslated: false, version)}");
 
     /// <summary>Address of the sheet about a reason's substitute.</summary>
     /// <param name="recipeId">The recipe.</param>
     /// <param name="number">Position of the reason, from 1.</param>
-    public static string Swap(string recipeId, int number) => string.Create(CultureInfo.InvariantCulture, $"/recipe/{recipeId}/swap/{number}");
+    /// <param name="version">The text it is a reason in (<see cref="Recipes.RecipeVersion"/>).</param>
+    public static string Swap(string recipeId, int number, string? version = null) =>
+        string.Create(CultureInfo.InvariantCulture, $"/recipe/{Uri.EscapeDataString(recipeId)}/swap/{number}{RecipeAdaptSwitch.Query(untranslated: false, version)}");
 
     /// <summary>The path without query, fragment and trailing slash, always with a leading one.</summary>
     public static string PathOnly(string path)

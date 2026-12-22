@@ -3,9 +3,8 @@
 @using DAOlicious.Web.Recipes
 
 @* The recipe page of the native app below its bars (docs/plans/native-app.md, 18c-4): verdict,
-   ingredients and steps from the parts the web page is made of. Reasons and substitutes open as
-   native sheets, so every one is a link to its route. It shows the text as written; the adapted
-   view follows with the household's data. *@
+   ingredients and steps from the parts the web page is made of, as written or adapted for the
+   party. Reasons and substitutes open as native sheets, so every one is a link to its route. *@
 <article class="recipe">
     <div class="recipe__layout">
         <div class="recipe__main">
@@ -17,12 +16,18 @@
                 }
             </header>
             <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@VerdictText.Tone(Recipe.Verdict)" aria-label="@T["Recipe.Verdict"]">
-                <VerdictSummary Recipe="Recipe" Flags="_flags" SheetHref="WhyHref" />
+                <VerdictSummary Recipe="Recipe" Flags="_flags" People="Each" SheetHref="WhyHref" />
             </section>
         </div>
         @if (Recipe.Ingredients.Count > 0)
         {
             <aside id="@RecipeSections.Ingredients" class="section recipe__aside" aria-labelledby="ingredients-heading">
+                @if (_view.Changes || Own is not null)
+                {
+                    <CascadingValue Name="@RecipeAdaptSwitch.LeftOutNamesKey" Value="LeftOutLine()">
+                        <RecipeAdaptSwitch View="_view" Own="Own" Version="@Version" Party="@Party" />
+                    </CascadingValue>
+                }
                 <div class="ingredients__head">
                     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
                 </div>
@@ -30,19 +35,31 @@
                     @foreach (var (index, line) in Recipe.Ingredients.Index())
                     {
                         var flag = _marks[index];
-                        var reason = flag is null ? -1 : _flags.IndexOf(flag);
-                        <RecipeLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)"
-                                    Season="Recipe.Season" Flag="flag" Number="reason + 1">
-                            @if (flag is not null)
-                            {
-                                <WhyOpener Class="ingredients__why" Index="reason" Name="@flag.DisplayName" Href="@WhyHref(reason)"><Icon Name="info" /></WhyOpener>
-                            }
-                        </RecipeLine>
+                        @if (Adapted && flag is not null && _splits.GetValueOrDefault(flag) is { } split)
+                        {
+                            <SplitLine Index="index" Line="line" Flag="flag" Split="split" Factor="Factor">@Why(flag)</SplitLine>
+                        }
+                        else if (Adapted && _view.Swaps?.LineAt(index) is { } swapped)
+                        {
+                            <SwappedLine Index="index" Line="line" Adapted="swapped">@Why(flag)</SwappedLine>
+                        }
+                        else if (flag is null || !_leftOut.Contains(flag))
+                        {
+                            <RecipeLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)"
+                                        Season="Recipe.Season" Flag="flag" Number="@(flag is null ? 0 : _flags.IndexOf(flag) + 1)">@Why(flag)</RecipeLine>
+                        }
                     }
                 </ul>
             </aside>
         }
-        <RecipeSteps Recipe="Recipe" Timers="false" />
+        <RecipeSteps Recipe="Recipe" Adapted="@(Adapted ? _view.Swaps : null)" LeftOut="@(Adapted ? _view.LeftOutNames : [])" Timers="false" />
+        @if (Note is { Length: > 0 })
+        {
+            <section class="section recipe-note" aria-labelledby="note-heading">
+                <div class="recipe-note__head"><h2 id="note-heading" class="section__title">@T["Recipe.Note"]</h2></div>
+                <p class="recipe-note__text">@Note</p>
+            </section>
+        }
     </div>
 </article>
 
@@ -53,14 +70,53 @@
     /// <summary>What the amounts are multiplied by for the people eating along.</summary>
     [Parameter] public double Factor { get; set; } = 1.0;
 
+    /// <summary>The people eating along.</summary>
+    [Parameter] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>What they are called together.</summary>
+    [Parameter] public string Party { get; set; } = "";
+
+    /// <summary>Each person's own verdict, for the verdict card.</summary>
+    [Parameter] public IReadOnlyList<VerdictLines.Person> Each { get; set; } = [];
+
+    /// <summary>What the household's own version changed; null when it keeps none.</summary>
+    [Parameter] public OwnVersionNote? Own { get; set; }
+
+    /// <summary>The text chosen (<see cref="RecipeVersion.Normalize"/>): null = the best one.</summary>
+    [Parameter] public string? Version { get; set; }
+
+    /// <summary>The household's note, if any.</summary>
+    [Parameter] public string? Note { get; set; }
+
     private List<FlaggedIngredientDto> _flags = [];
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
+    private AdaptedView _view = AdaptedView.None;
+    private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
+    private List<FlaggedIngredientDto> _leftOut = [];
+
+    private bool Adapted => _view.Changes && Version is null;
 
     protected override void OnParametersSet()
     {
         _flags = [.. FlagText.BlockingFirst(Recipe.Flags)];
         _marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+        _view = AdaptedView.For(Recipe, People, Factor);
+        _splits = SplitLines.Picked(Recipe, People);
+        _leftOut = Adapted
+            ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct()]
+            : [];
     }
 
-    private string WhyHref(int index) => AppRoutes.Why(Recipe.Id, index + 1);
+    private RenderFragment? LeftOutLine() => _leftOut.Count == 0 ? null : __builder =>
+    {
+        <LeftOutNames Flags="_leftOut" Reasons="_flags" SheetHref="WhyHref" />
+    };
+
+    private RenderFragment? Why(FlaggedIngredientDto? flag) => flag is null ? null : __builder =>
+    {
+        var reason = _flags.IndexOf(flag);
+        <WhyOpener Class="ingredients__why" Index="reason" Name="@flag.DisplayName" Href="@WhyHref(reason)"><Icon Name="info" /></WhyOpener>
+    };
+
+    private string WhyHref(int index) => AppRoutes.Why(Recipe.Id, index + 1, Version);
 }

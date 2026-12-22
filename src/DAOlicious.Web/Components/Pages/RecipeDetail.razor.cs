@@ -21,25 +21,12 @@ public partial class RecipeDetail
     /// <summary>The gallery draws a strip only with the household's own photos; the heading follows it.</summary>
     private bool OwnPhotos => _extras.PhotoCount > 0 || MediaProblem is not null;
 
-    /// <summary>The recipe as the party can cook it; null when no substitute changes anything or Red.</summary>
-    private DAOlicious.Data.AdaptedRecipe? _adapted;
-
-    /// <summary>Lines the adapted view leaves out (no substitute, not load-bearing); 0 for Red.</summary>
-    private int _leftOut;
-
-    /// <summary>Lines whose portion is taken out for this table; they stay the original in the adapted view.</summary>
-    private int _split;
-
-    /// <summary>Names of those lines, marked in the steps of the adapted view.</summary>
-    private IReadOnlyList<string> _leftOutNames = [];
-
-    /// <summary>There is an adapted view: a substitute, a line to leave out, or a portion taken out.</summary>
-    private bool Adapts => _adapted is not null || _leftOut > 0
-        || (_recipe?.SplitPicks is { Count: > 0 } && Recipes.SplitLines.Picked(_recipe, _audience).Count > 0);
+    /// <summary>The recipe as the party can cook it.</summary>
+    private AdaptedView _view = AdaptedView.None;
 
     private bool ShowAdapted => ShowAdaptedFor(Version);
 
-    private bool ShowAdaptedFor(string? version) => Adapts && version is null;
+    private bool ShowAdaptedFor(string? version) => _view.Changes && version is null;
 
     /// <summary>
     /// The other text the switch can show in place, on the device: only the
@@ -52,7 +39,7 @@ public partial class RecipeDetail
     {
         get
         {
-            if (!Adapts)
+            if (!_view.Changes)
             {
                 return (false, null);
             }
@@ -115,7 +102,7 @@ public partial class RecipeDetail
 
     /// <summary>The derived adapted view, unless the accepted written version replaces it.</summary>
     private DAOlicious.Data.AdaptedRecipe? ShownAdaptedFor(string? version) =>
-        ShowAdaptedFor(version) && _writtenRecipe is null ? _adapted : null;
+        ShowAdaptedFor(version) && _writtenRecipe is null ? _view.Swaps : null;
 
     /// <summary>
     /// Split lines for the share text, as the adapted ingredient list shows them; none for the
@@ -128,7 +115,7 @@ public partial class RecipeDetail
             return null;
         }
 
-        var splits = Recipes.SplitLines.Picked(_recipe, _audience);
+        var splits = Recipes.SplitLines.Picked(_recipe, _audience.People, _audience.Guests);
         return (line, flag) => splits.GetValueOrDefault(flag) is { } split
             ? Recipes.SplitLines.ShareText(T, line, flag, split, _factor)
             : null;
@@ -136,13 +123,13 @@ public partial class RecipeDetail
 
     /// <summary>The left-out names the shown steps mark; none for the original or a written version.</summary>
     private IReadOnlyList<string> ShownLeftOutFor(string? version) =>
-        ShowAdaptedFor(version) && _writtenRecipe is null ? _leftOutNames : [];
+        ShowAdaptedFor(version) && _writtenRecipe is null ? _view.LeftOutNames : [];
 
     private void LoadWritten()
     {
         // Written versions adapt the household's base text: our version where it keeps
         // one, else the original. "?version=" shows a text as written, so no adapted view.
-        _written = _adapted is null
+        _written = _view.Swaps is null
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
         // Opening "Angepasst" asks for the written version by itself: one

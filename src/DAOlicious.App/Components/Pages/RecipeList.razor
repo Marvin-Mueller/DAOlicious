@@ -1,19 +1,45 @@
 @page "/"
-@inject DAOlicious.App.Demo.DemoRecipes Recipes
+@inherits RecipesView
 
 <FrameBars Chrome="_chrome" />
 <SignInHint />
 
-@* The recipe list with the shared row (DAOlicious.UI): the same card as on the web. *@
-<ul class="list recipe-list" aria-label="@T["Home.List"]">
-    @foreach (var recipe in Recipes.All)
+@if (_list is null)
+{
+    @* Signed in, but the household has not arrived yet. *@
+    @if (Recipes.Problem is null)
     {
-        <li><RecipeRow Recipe="recipe" Season="false" Chevron="false" /></li>
+        <p class="hint" role="status">@T["App.Loading"]</p>
     }
-</ul>
+    else
+    {
+        <Notice Kind="error" Title="@T["Home.LoadError"]">@T["Client.Failed.Hint"]</Notice>
+    }
+}
+else if (_list.Count == 0)
+{
+    <p class="hint">@T["Home.Empty"]</p>
+}
+else
+{
+    @* The recipe list with the shared row (DAOlicious.UI): the same card as on the web. *@
+    <ul class="list recipe-list" aria-label="@T["Home.List"]">
+        @foreach (var recipe in _list)
+        {
+            <li @key="recipe.Id"><RecipeRow Recipe="recipe" Chevron="false" /></li>
+        }
+    </ul>
+}
 
 @code {
     private PageChrome _chrome = null!;
+    private IReadOnlyList<RecipeListItem>? _list;
 
-    protected override void OnInitialized() => _chrome = AppChrome.ForTab(T, AppRoutes.Tabs[0]);
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _chrome = AppChrome.ForTab(T, AppRoutes.Tabs[0]);
+    }
+
+    protected override void Read() => _list = Recipes.List();
 }

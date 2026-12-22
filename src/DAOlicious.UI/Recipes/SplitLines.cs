@@ -1,7 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Localization;
-using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
 
@@ -23,23 +22,23 @@ public sealed record PickedSplit(SplitPoint Point, IReadOnlyList<PersonProfile> 
 /// </summary>
 public static class SplitLines
 {
-    /// <summary>The picked splits per flag of a recipe already evaluated for <paramref name="audience"/>.</summary>
-    public static IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> Picked(RecipeDetail recipe, ActiveAudience audience)
+    /// <summary>The picked splits per flag of a recipe already evaluated for <paramref name="people"/>.</summary>
+    public static IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> Picked(RecipeDetail recipe, IReadOnlyList<PersonProfile> people, int guests = 0)
     {
         ArgumentNullException.ThrowIfNull(recipe);
-        ArgumentNullException.ThrowIfNull(audience);
+        ArgumentNullException.ThrowIfNull(people);
         if (recipe.SplitPicks is not { Count: > 0 })
         {
             return new Dictionary<FlaggedIngredientDto, PickedSplit>();
         }
 
-        var weights = audience.People.Select(PortionFactors.Default.For).ToList();
+        var weights = people.Select(PortionFactors.Default.For).ToList();
         var picked = new Dictionary<FlaggedIngredientDto, PickedSplit>(ReferenceEqualityComparer.Instance);
         foreach (var flag in recipe.Flags)
         {
-            if (RecipeEvaluation.PickedSplitFor(recipe, flag, audience.Settings, weights, audience.Portions) is { } split)
+            if (RecipeEvaluation.PickedSplitFor(recipe, flag, [.. people.Select(p => p.Settings)], weights, PortionFactors.Default.Sum(people, guests)) is { } split)
             {
-                picked[flag] = new PickedSplit(split.Point, [.. split.Affected.Select(i => audience.People[i])], split.Portion, split.Share);
+                picked[flag] = new PickedSplit(split.Point, [.. split.Affected.Select(i => people[i])], split.Portion, split.Share);
             }
         }
 
@@ -50,9 +49,9 @@ public static class SplitLines
     /// The recipe without the flags whose portion is taken out, for the adapted view
     /// (<see cref="AdaptedRecipe.For"/>): the others keep the original line and steps.
     /// </summary>
-    public static RecipeDetail WithoutPicked(RecipeDetail recipe, ActiveAudience audience)
+    public static RecipeDetail WithoutPicked(RecipeDetail recipe, IReadOnlyList<PersonProfile> people, int guests = 0)
     {
-        var picked = Picked(recipe, audience);
+        var picked = Picked(recipe, people, guests);
         return picked.Count == 0 ? recipe : recipe with { Flags = [.. recipe.Flags.Where(f => !picked.ContainsKey(f))] };
     }
 
@@ -91,7 +90,7 @@ public static class SplitLines
     }
 
     /// <summary>
-    /// The split line as plain text for the share text (<see cref="RecipeShareText"/>): the others'
+    /// The split line as plain text for the share text (<c>RecipeShareText</c>): the others'
     /// line, then the portion on its own indented line, as the page shows them.
     /// </summary>
     public static string ShareText(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor)

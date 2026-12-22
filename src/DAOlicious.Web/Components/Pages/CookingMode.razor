@@ -255,15 +255,15 @@ else
         try
         {
             var audience = Audiences.Resolve(HttpContext);
-            var stored = RecipeVersion.Load(RecipeQuery, Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);
+            var stored = RecipeVersionText.Load(RecipeQuery, Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);
             // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
             _recipe = stored?.EvaluatedFor(audience.Settings);
             var extras = _extras = Extras.Get(Id);
             _ownPhotos = true;
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
-            _leftOut = _recipe is null || AsWritten ? [] : RecipeIngredients.LeftOutNames(_recipe);
-            _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : RecipeIngredients.LeftOutLineIndexes(_recipe, SplitLines.Picked(_recipe, audience));
+            _leftOut = _recipe is null || AsWritten ? [] : LeftOutLines.NamesOf(_recipe);
+            _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, SplitLines.Picked(_recipe, audience.People, audience.Guests));
             _lineNames = _recipe is null ? [] : AdaptedRecipe.LineNames(_recipe);
             // An accepted written version is what the recipe page shows under "Angepasst".
             // Written versions adapt the household's base text, our version included.

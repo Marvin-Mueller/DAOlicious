@@ -33,6 +33,9 @@ public sealed class DeviceData : IDisposable
     /// <summary>One recipe with its flags, or null when the device does not have it.</summary>
     public RecipeDetail? Recipe(string id) => _store.Recipe(id)?.Recipe;
 
+    /// <summary>One recipe with what the household keeps with it, or null when the device does not have it.</summary>
+    public AppStoredRecipe? StoredRecipe(string id) => _store.Recipe(id);
+
     /// <summary>The shopping list with the changes made here; null before the first sync.</summary>
     public AppShoppingListResponse? ShoppingList() =>
         _store.ReadWithWaiting<AppShoppingListResponse>(DeviceStore.Shopping, OutboxLane.Shopping) is ({ } list, var waiting)
@@ -113,6 +116,9 @@ public sealed class DeviceData : IDisposable
     /// Without a connection it throws and keeps both, so a token is never left behind unseen.
     /// </summary>
     public Task SignOutAsync(CancellationToken cancel = default) => _sync.SignOutAsync(cancel);
+
+    /// <summary>Deletes everything stored here, unsent changes included, once the sign-in has ended.</summary>
+    public Task ForgetAsync(CancellationToken cancel = default) => _sync.ForgetAsync(cancel);
 
     /// <inheritdoc/>
     public void Dispose()
