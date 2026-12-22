@@ -43,13 +43,16 @@ async function scrollTo(page: Page, row: Row): Promise<number> {
   return at;
 }
 
+/** Playwright's own click may scroll first (e.g. while the page still slides in), which would move the row under test. */
+const tapInPlace = (button: Row) => button.evaluate((el: HTMLElement) => el.click());
+
 const deleteButtons = (day: Row) => day.getByRole('button', { name: /Pochiertes Hähnchen/ });
 
 test('Long diary: far days are skipped; back, reload and delete keep the entry in place', async ({ page }, testInfo) => {
   await withLongDiary(page, `Lang ${testInfo.project.name} ${testInfo.repeatEachIndex}`, async days => {
     expect(await days.last().evaluate(el => getComputedStyle(el).contentVisibility)).toBe('auto');
 
-    const day = days.nth(DAYS - 3);
+    const day = days.nth(DAYS - 4); // three meals: still there after two deletes
     const meal = day.locator('a.diary-item__title').first();
     const before = await scrollTo(page, meal);
     const inPlace = () => expect.poll(async () => Math.abs(await topOf(meal) - before)).toBeLessThanOrEqual(2);
@@ -63,13 +66,13 @@ test('Long diary: far days are skipped; back, reload and delete keep the entry i
     // Blazor's patch drops the kept heights: they must be back before the page scrolls.
     const entries = page.locator('.diary-item');
     const count = await entries.count();
-    await afterPost(page, () => deleteButtons(day).last().click());
+    await afterPost(page, () => tapInPlace(deleteButtons(day).last()));
     await expect(entries).toHaveCount(count - 1);
     await inPlace();
 
     await page.reload();
     await inPlace();
-    await afterPost(page, () => deleteButtons(day).last().click());
+    await afterPost(page, () => tapInPlace(deleteButtons(day).last()));
     await expect(entries).toHaveCount(count - 2);
     await expect(page.getByText('Eintrag gelöscht.')).toBeVisible();
     await inPlace();
