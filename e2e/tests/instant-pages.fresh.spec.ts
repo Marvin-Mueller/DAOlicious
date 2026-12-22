@@ -433,7 +433,7 @@ test('Opening the app: a complaint on a copy of yesterday does not carry its day
   expect(html).toContain(`checked ${mark}`);
 
   // The tap waits for the page of today and then opens the sheet there, ready to be sent.
-  await app.locator('.diary__actions [popovertarget="diary-complaint"]').click();
+  await app.locator('.diary-today [popovertarget="diary-complaint"]').click();
   const sheet = app.locator('#diary-complaint');
   expect(await sheet.evaluate(el => el.matches(':popover-open'))).toBe(false);
   await expect(sheet).toBeVisible();

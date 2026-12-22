@@ -11,7 +11,7 @@ else if (Flags.Count == 0)
 {
     <p class="verdict-panel__text">@GreenText()</p>
 }
-else
+else if (!Brief || Recipe.Verdict != Verdict.Yellow || !EveryReasonOnALine())
 {
     <VerdictLines Flags="Flags" Verdict="Recipe.Verdict" People="People" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
 }
@@ -26,8 +26,30 @@ else
     /// <summary>The people eating along, each with their own verdict.</summary>
     [Parameter] public IReadOnlyList<VerdictLines.Person> People { get; set; } = [];
 
+    /// <summary>
+    /// Yellow shows only its label: the lines show each substitute inline and "Warum?" holds the rest.
+    /// Green keeps its sentence (what green promises) and red its reasons (why it does not fit).
+    /// </summary>
+    [Parameter] public bool Brief { get; set; }
+
+    /// <summary>
+    /// Every ingredient list the page can show besides the original (our or the written version):
+    /// the brief label holds only when each reason keeps its "i" in all of them.
+    /// </summary>
+    [Parameter] public IReadOnlyList<IReadOnlyList<RecipeIngredientDto>> Shown { get; set; } = [];
+
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
+
+    // Brief needs every reason's "i" on its ingredient line; otherwise the sentence's names are the only way to its sheet.
+    private bool EveryReasonOnALine()
+    {
+        return Shown.Prepend(Recipe.Ingredients).All(lines =>
+        {
+            var marked = IngredientMarks.Match(lines, Flags).OfType<FlaggedIngredientDto>().ToHashSet();
+            return Flags.All(marked.Contains);
+        });
+    }
 
     /// <summary>
     /// Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028),

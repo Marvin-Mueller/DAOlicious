@@ -90,7 +90,7 @@ test('Outbox: "Ohne Beschwerden" marked offline is in the diary once back online
     const day = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     await post('/diary/meal', { personId, what: 'Reis', at: `${day}T12:00` });
     await page.goto(`/diary?person=${personId}`);
-    const form = page.locator('form[action="/diary/no-symptoms"]');
+    const form = page.locator('form[action="/diary/no-symptoms"][data-instant]');
 
     await context.setOffline(true);
     await form.getByRole('button').tap();
