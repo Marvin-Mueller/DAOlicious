@@ -74,12 +74,17 @@ public sealed partial class AppFrameTests
     public void AnOpenPage_FollowsALinkThatNamesAPlace(string path, bool follows) =>
         Assert.Equal(follows, AppRoutes.NamesAPlace(path));
 
-    /// <summary>MAUI throws without it, and the bridge script hides that: the phone would just stay silent.</summary>
-    [Fact]
-    public void AndroidManifest_AllowsVibrating()
+    /// <summary>
+    /// Nobody would notice a missing one: MAUI throws without vibration and the bridge script hides that,
+    /// and Android leaves a running timer out of the status bar without a word.
+    /// </summary>
+    [Theory]
+    [InlineData("VIBRATE")]
+    [InlineData("POST_PROMOTED_NOTIFICATIONS")]
+    public void AndroidManifest_AllowsWhatFailsSilently(string permission)
     {
         var manifest = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Platforms", "Android", "AndroidManifest.xml"));
-        Assert.Contains("<uses-permission android:name=\"android.permission.VIBRATE\" />", manifest, StringComparison.Ordinal);
+        Assert.Contains($"<uses-permission android:name=\"android.permission.{permission}\" />", manifest, StringComparison.Ordinal);
     }
 
     [Fact]

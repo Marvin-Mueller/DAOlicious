@@ -165,7 +165,7 @@ plain('Instant: an answer "nothing stored" brings the page up to date', async ({
     const day = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     await post('/diary/meal', { personId, what: 'Reis', at: `${day}T12:00` });
     await page.goto(`/diary?person=${personId}`);
-    const form = page.locator('form[action="/diary/no-symptoms"]');
+    const form = page.locator('form[action="/diary/no-symptoms"][data-instant]');
     await expect(form).toHaveCount(1);
     // Meanwhile recorded on another device.
     await page.request.post('/diary/no-symptoms', { form: Object.fromEntries(await form.evaluate((el: HTMLFormElement) => [...new FormData(el)].map(([k, v]) => [k, String(v)]))) });

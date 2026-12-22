@@ -63,6 +63,7 @@ GRAMS_PER_UNIT: dict[str, float] = {
     "bund": 30.0,
     "cm": 5.0,
     "zehe": 5.0,
+    "schnitz": 15.0,  # a wedge of citrus or apple
     "zweig": 2.0,
     "stiel": 2.0,
     "blatt": 2.0,

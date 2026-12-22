@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 
 namespace DAOlicious.Knowledge;
@@ -17,7 +16,7 @@ public sealed class NeutralFoods
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    private static readonly Lazy<NeutralFoods> EmbeddedFoods = new(LoadEmbedded);
+    private static readonly Lazy<NeutralFoods> EmbeddedFoods = new(() => LoadFromJson(EmbeddedData.Read("neutral.json")));
 
     /// <summary>Endings a non-food stem may take in a recipe line: plural, diminutive, Swiss "-li".</summary>
     private static readonly string[] NonFoodEndings = ["", "e", "en", "n", "s", "chen", "li"];
@@ -102,15 +101,6 @@ public sealed class NeutralFoods
         return foods.Concat(nonFood).FirstOrDefault(f => string.IsNullOrWhiteSpace(f.Name) || string.IsNullOrWhiteSpace(f.Reason)) is { } bad
             ? throw new InvalidOperationException($"Neutral entry without name or reason: '{bad.Name}'.")
             : new NeutralFoods(foods.Select(f => f.Name!.Trim()), nonFood.Select(f => f.Name!));
-    }
-
-    private static NeutralFoods LoadEmbedded()
-    {
-        const string resourceName = "DAOlicious.Knowledge.data.neutral.json";
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' not found.");
-        using var reader = new StreamReader(stream);
-        return LoadFromJson(reader.ReadToEnd());
     }
 
     private sealed record FileRaw(IReadOnlyList<FoodRaw>? Foods, IReadOnlyList<FoodRaw>? NonFood);

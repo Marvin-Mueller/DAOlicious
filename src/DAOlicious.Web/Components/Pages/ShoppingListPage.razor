@@ -335,6 +335,8 @@ else
         }
         else
         {
+            @* Swipe right to tick (prototype): CSS scroll snap moves the row over the "done" underlay, js/swipe-tick.js submits. *@
+            <div class="shop-swipe" data-swipe-tick data-tour="shop-swipe">
             <div class="shop-row">
                 @CheckRow(line)
                 <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
@@ -345,6 +347,8 @@ else
                         aria-label="@T["Shopping.Item.Open", line.Name]" title="@T["Shopping.Item.Open", line.Name]">
                     <Icon Name="signpost" />
                 </button>
+            </div>
+            <span class="shop-swipe__under" aria-hidden="true"><Icon Name="check-strong" />@T["Shopping.Swipe.Done"]</span>
             </div>
         }
     };

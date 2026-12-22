@@ -25,9 +25,8 @@
             <aside id="@RecipeSections.Ingredients" class="section recipe__aside" aria-labelledby="ingredients-heading">
                 @if (_view.Changes || Own is not null)
                 {
-                    <CascadingValue Name="@RecipeAdaptSwitch.LeftOutNamesKey" Value="LeftOutLine()">
-                        <RecipeAdaptSwitch View="_view" Own="Own" Version="@Version" Party="@Party" />
-                    </CascadingValue>
+                    <RecipeAdaptSwitch View="_view" Own="Own" Version="@Version" Party="@Party" />
+                    <RecipeAdaptSwitch Changes View="_view" Version="@Version" Party="@Party" LeftOutFlags="_leftOut" Reasons="_flags" SheetHref="WhyHref" />
                 }
                 <div class="ingredients__head">
                     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
@@ -166,11 +165,6 @@
             ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct()]
             : [];
     }
-
-    private RenderFragment? LeftOutLine() => _leftOut.Count == 0 ? null : __builder =>
-    {
-        <ReasonNames Label="@T["Recipe.Adapt.LeftOut"]" TestId="left-out" Flags="_leftOut" Reasons="_flags" SheetHref="WhyHref" />
-    };
 
     private RenderFragment? Why(FlaggedIngredientDto? flag) => flag is null ? null : __builder =>
     {

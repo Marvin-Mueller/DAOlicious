@@ -56,6 +56,16 @@ public sealed class AppShell : Shell
         }
 
         Items.Add(bar);
+#if APP_SCREENS
+        Loaded += async (_, _) =>
+        {
+            foreach (var path in LaunchPaths.Read())
+            {
+                await Task.Delay(SettleDelay);
+                await OpenAsync(AppRoutes.Decide("/", path), path);
+            }
+        };
+#endif
     }
 
     /// <summary>The frame's colours.</summary>

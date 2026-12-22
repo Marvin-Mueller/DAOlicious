@@ -95,7 +95,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 500 ml Haferdrink                      => Gluten, Nickel ; -
 200 ml Mandelmilch                     => Almond, TreeNuts, Nickel ; -
 1 l laktosefreie Milch                 => Milk ; -
-100 g vegane Butter                    => - ; -
+100 g vegane Butter                    => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
 200 g Joghurt, 3,5 %                   => Milk ; -
 100 ml Buttermilch                     => Milk ; -
 50 g Parmesan, frisch gerieben         => AnimalRennet, Milk ; -
@@ -283,7 +283,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 1 Rumpsteak                            => MammalMeat, Meat ; -
 300 g Wildreis                         => - ; -
 1 Handvoll Wildkräuter                 => - ; -
-1 EL Mayonnaise, vegan                 => - ; Mustard
+1 EL Mayonnaise, vegan                 => - ; Mustard, Soy
 2 EL Senfkörner                        => Mustard ; -
 1 EL Kapern                            => - ; -
 2 EL Ketchup                           => Nightshades, GrassPollenFoods ; -
@@ -296,7 +296,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 2 EL Butterschmalz                     => Milk ; - ; H=WellTolerated
 1 EL Gänseschmalz                      => Meat ; - ; H=WellTolerated
 400 g Hackfleisch oder veganes Hack    => Meat ; MammalMeat, Pork, Soy, Gluten, Wheat
-200 g Butter oder vegane Margarine     => Milk ; -
+200 g Butter oder vegane Margarine     => Milk ; Soy
 2 EL Öl zum Anbraten                   => - ; -
 Butter zum Ausbraten                   => Milk ; -
 1 EL Rapsöl zum Braten                 => - ; -
@@ -580,6 +580,8 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Erdnussbutter                     => Peanut, Nickel, GrassPollenFoods ; -
 2 EL Walnussöl                         => TreeNuts, Walnut ; -
 200 ml Kokosmilch                      => - ; -
+2 EL Kokosmilchpulver                  => - ; Milk
+2 EL Kokosmilch-Pulver                 => - ; Milk
 1 Dose Tomaten, gehackt                => Nickel, Nightshades, GrassPollenFoods ; -
 # --- nickel review (#199): shared traits survive an "ohne" aside, swallowing entries ---
 200 g Vollkornbrot ohne Nüsse          => Fructans, Gluten, Nickel, Wheat ; Lupin, Milk, Sesame, Soy
@@ -632,7 +634,7 @@ Butter zum Ausbraten                   => Milk ; -
 200 g Soja-Geschnetzeltes              => Soy, Nickel, BirchPollenFoods ; -
 200 g Sojageschnetzeltes               => Soy, Nickel, BirchPollenFoods ; -
 250 g Tofu-Geschnetzeltes              => Soy, Nickel, BirchPollenFoods ; -
-300 g Veggie-Geschnetzeltes            => - ; -
+300 g Veggie-Geschnetzeltes            => - ; Soy, Gluten, Wheat, Egg, Milk
 12 Schenkeli                           => Gluten, Fructans, Egg, Wheat ; Milk
 
 # --- fish or plant protein before a bare cut cancels its meat (bare-cut-protein-rule) ---
@@ -738,7 +740,7 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 EL helle Misopaste                             => Soy, Nickel ; Gluten ; H=Avoid
 200 g Paneer                                     => Milk ; - ; H=WellTolerated
 2 Kumquats                                       => - ; - ; H=Avoid
-50 g Orangeat                                    => - ; - ; H=Avoid
+50 g Orangeat                                    => - ; Sulphites ; H=Avoid
 2 Noriblätter                                    => - ; - ; H=Avoid
 1 TL Koriandersamen                              => MugwortPollenFoods ; - ; H=WellTolerated
 1 TL Fenchelsamen                                => MugwortPollenFoods ; - ; H=WellTolerated
@@ -866,7 +868,12 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 12 Heuschrecken, frittiert             => Crustaceans, Molluscs, Insects ; -
 2 EL Insektenmehl                      => Crustaceans, Insects ; Molluscs
 200 g Insektenpasta                    => Crustaceans, Gluten, Fructans, Wheat, Insects ; Molluscs, Egg
-600 g Gemüse zum Grillen               => - ; -
+600 g Gemüse zum Grillen               => - ; Celery, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
+500 g gemischtes Gemüse                => - ; Celery, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
+300 g TK-Gemüse                        => - ; Celery, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
+500 g Wurzelgemüse                     => - ; Celery, Fructans, BirchPollenFoods, MugwortPollenFoods
+1 Wurzelgemüsekuchen                   => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy
+300 g Gemüse, paniert                  => Gluten, Fructans, Wheat ; Egg, Milk, Celery, Soy, Nightshades, Legumes, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
 #
 # --- carmine, the red colour made from scale insects (carmine-animal) ---
 1 Msp. Karmin                          => Insects ; -
@@ -895,7 +902,7 @@ etwas blaue Lebensmittelfarbe          => - ; -
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
 2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
-2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
+2 Gurken, sauer eingelegt              => - ; Mustard ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---
@@ -922,8 +929,8 @@ etwas blaue Lebensmittelfarbe          => - ; -
 500 g Hackfleisch, Gewürze             => Meat ; Pork, MammalMeat
 50 g Kräuterbutter                     => Milk ; -
 1 Butternuss                           => - ; -
-4 Butternussecken                      => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
-4 Butternuss-Ecken                     => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
+4 Butternussecken                      => Gluten, Fructans, Wheat, Milk, Nickel, TreeNuts ; Egg, Soy, AllNutKinds, BirchPollenFoods
+4 Butternuss-Ecken                     => Gluten, Fructans, Wheat, Milk, Nickel, TreeNuts ; Egg, Soy, AllNutKinds, BirchPollenFoods
 10 Butternuss-Kekse                    => Gluten, Milk, Nickel, Fructans, TreeNuts, Wheat ; Egg, Soy, AllNutKinds, BirchPollenFoods
 4 Butternuss-Cookies                   => Fructans, Gluten, Milk, Nickel, TreeNuts, Wheat ; AllNutKinds, BirchPollenFoods, Egg, Soy
 200 g Kräuterbutterpilze               => Mannitol, Milk ; -
@@ -1025,6 +1032,9 @@ Backwaren                              => Gluten, Fructans, Wheat ; Milk, Egg, S
 Kräuter wild                           => - ; -
 1 EL Meerrettichcreme                  => - ; Milk, Mustard, Sulphites
 1 EL Meerrettich                       => - ; -
+1 EL Tafelmeerrettich                  => - ; Milk, Sulphites
+1 EL Tafel-Meerrettich                 => - ; Milk, Sulphites
+1 EL Tafelkren                         => - ; Milk, Sulphites
 500 g Zander-Filet                     => Fish ; -
 500 g Makrelen-Filets                  => Fish ; -
 500 g Hähnchen-Filet                   => Meat ; -
@@ -1053,6 +1063,20 @@ Kräuter wild                           => - ; -
 1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
 10 Holunderblütendolden                => - ; -
 200 g Nachos                           => - ; -
+# --- foods whose allergens were lost because only the histamine list knew them (allergen-checked-gap) ---
+50 g Caramel                           => - ; Milk
+2 EL Essig                             => - ; Sulphites
+1 EL weisser Essig                     => - ; Sulphites
+2 EL Kräuteressig                      => - ; -
+50 g Zitronat                          => - ; Sulphites
+6 Cornichons                           => - ; Mustard
+4 Essiggurken                          => - ; Mustard
+4 Gewürzgurken                         => - ; Mustard
+4 Salzgurken                           => - ; -
+4 saure Gurken                         => - ; Mustard
+4 Delikatessgurken                     => - ; Mustard
+8 Burgergurken                         => - ; Mustard
+1 kg Einlegegurken                     => - ; Mustard
 
 # --- fish the histamine list only knows as fillet, further fish names (2026-12-22) ---
 2 Hechtfilets                          => Fish ; -
@@ -1175,7 +1199,7 @@ Butter für die Palatschinken           => Milk ; -
 2 Baumnuss-Stangen                     => Fructans, Gluten, Nickel, TreeNuts, Walnut, Wheat ; Egg, Milk
 2 Mandelecken                          => Almond, Fructans, Gluten, Nickel, TreeNuts, Wheat ; Egg, Soy, Milk
 2 Pekannussecken                       => Fructans, Gluten, Nickel, Pecan, TreeNuts, Wheat ; Egg, Soy, Milk
-2 Cashewnussecken                      => Cashew, Gos, Nickel, TreeNuts ; -
+2 Cashewnussecken                      => Cashew, Fructans, Gluten, Gos, Nickel, TreeNuts, Wheat ; Egg, Soy, Milk
 12 Seeschnecken                        => Molluscs ; -
 12 Burgunderschnecken                  => Molluscs ; -
 6 Turmschnecken                        => Molluscs ; -
@@ -1424,8 +1448,8 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 4 Hefeschnecken                        => Gluten, Fructans, Wheat ; Milk, Egg
 4 Nuss-Schnecken                       => Gluten, Fructans, Wheat, TreeNuts, Nickel ; Milk, Egg, AllNutKinds, BirchPollenFoods
 4 Haselnuss-Schnecken                  => Gluten, Fructans, Wheat, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; Milk, Egg
-4 Pekannuss-Schnecken                  => TreeNuts, Pecan, Nickel ; -
-4 Blätterteig-Schnecken                => Gluten, Fructans, Wheat ; Milk, Egg
+4 Pekannuss-Schnecken                  => Fructans, Gluten, Wheat, TreeNuts, Pecan, Nickel ; Milk, Egg, Almond, Hazelnut, Walnut, Cashew, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
+4 Blätterteig-Schnecken                => Fructans, Gluten, Wheat ; Milk, Egg, TreeNuts, AllNutKinds, BirchPollenFoods
 4 Mohn-Schnecken                       => Gluten, Fructans, Wheat ; Milk, Egg
 4 Rosinenschnecken                     => Gluten, Fructans, Wheat, Fructose, Salicylates ; Milk, Egg, Sulphites
 100 g Lakritz-Schnecken                => - ; Gluten, Wheat
@@ -1440,16 +1464,77 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 12 Schnecken in Knoblauch-Kräuterbutter => Molluscs, Milk, Fructans ; -
 24 Schnecken aus der Dose              => Molluscs, Nickel ; -
 1 Dose Schnecken                       => Molluscs, Nickel ; -
-8 Blätterteig-Schnecken mit Spinat     => Gluten, Fructans, Wheat ; Milk, Egg
-8 Blätterteig-Schnecken mit Kräuterbutter => Gluten, Fructans, Wheat, Milk ; Egg
-8 Schinken-Käse-Schnecken aus Blätterteig => Gluten, Fructans, Wheat, Meat, MammalMeat, Pork, Milk ; Egg, AnimalRennet
-8 Pizza-Schnecken mit Käse             => Milk ; AnimalRennet
+8 Blätterteig-Schnecken mit Spinat     => Fructans, Gluten, Wheat ; Milk, Egg, TreeNuts, AllNutKinds, BirchPollenFoods
+8 Blätterteig-Schnecken mit Kräuterbutter => Fructans, Gluten, Wheat, Milk ; Egg, TreeNuts, AllNutKinds, BirchPollenFoods
+8 Schinken-Käse-Schnecken aus Blätterteig => Fructans, Gluten, Wheat, Meat, MammalMeat, Pork, Milk ; Egg, AnimalRennet, TreeNuts, AllNutKinds, BirchPollenFoods
+8 Pizza-Schnecken mit Käse             => Fructans, Gluten, Wheat, Milk ; Egg, AnimalRennet, TreeNuts, AllNutKinds, BirchPollenFoods
 8 Schnecken mit Zimt                   => Gluten, Fructans, Wheat, Salicylates ; Milk, Egg
 8 Schnecken aus Hefeteig               => Gluten, Fructans, Wheat ; Milk, Egg
 100 g Lakritz-Schnecken mit Salz       => - ; Gluten, Wheat
 4 Schokoladenschnecken                 => Gluten, Fructans, Wheat, Nickel ; Milk, Egg, Soy
 4 Schokoladen-Schnecken                => Gluten, Fructans, Wheat, Nickel ; Milk, Egg, Soy
 100 g Nattobohnen                      => Soy, Nickel ; Gos
+
+# --- variety names as examples (bracket-examples-traits) ---
+1 kg Kartoffeln (z. B. Charlotte, Granola)=> Nightshades ; -
+1 kg Kartoffeln, festkochend (z.B. Granola)=> Nightshades ; -
+800 g Kartoffeln (Sorte Granola)       => Nightshades ; -
+3 Äpfel (z. B. Champagner-Renette)     => BirchPollenFoods, Fructose, Sorbitol ; -
+2 Birnen (z. B. Williams, Forelle)     => BirchPollenFoods, Fructose, Sorbitol ; -
+Kartoffeln (z. B. Kroketten)           => Gluten, Nightshades, Wheat ; Egg, Fructans, Milk
+Essbare Blüten (z. B. Gänseblümchen)   => - ; -
+Birnen (z. B. mit Käse, Forelle)       => BirchPollenFoods, Fish, Fructose, Milk, Sorbitol ; AnimalRennet
+80 g Birchermüesli                     => Gluten, Nickel ; AllNutKinds, BirchPollenFoods, Fructose, GrassPollenFoods, Milk, Peanut, Soy, TreeNuts, Wheat
+Käse (z. B. Tofu)                      => BirchPollenFoods, Milk, Nickel, Soy ; AnimalRennet
+
+# --- the rest of the filled bakery names (bakery-forms-rest) ---
+8 Käse-Schnecken                       => Fructans, Gluten, Wheat, Milk ; Egg, AnimalRennet, TreeNuts, AllNutKinds, BirchPollenFoods
+8 Käse Schnecken                       => Fructans, Gluten, Wheat, Milk ; Egg, AnimalRennet, TreeNuts, AllNutKinds, BirchPollenFoods
+8 Pizza-Schnecken                      => Fructans, Gluten, Wheat ; Egg, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
+8 Schinken-Schnecken                   => Fructans, Gluten, Wheat, Meat, MammalMeat, Pork ; Egg, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
+12 Mond-Schnecken                      => Fructans, Gluten, Wheat ; Egg, Milk, Molluscs, TreeNuts, AllNutKinds, BirchPollenFoods
+12 Meeres-Schnecken                    => Molluscs ; -
+4 Grill-Schnecken                      => - ; -
+2 Cashew-Ecken                         => Cashew, Fructans, Gluten, Gos, Nickel, TreeNuts, Wheat ; Egg, Soy, Milk
+2 Pistazienecken                       => Pistachio, Fructans, Gluten, Gos, Nickel, TreeNuts, Wheat ; Egg, Soy, Milk
+6 Käseecken                            => Milk ; AnimalRennet
+4 Parmesanstangen                      => AnimalRennet, Milk, Fructans, Gluten, Wheat ; Egg
+1 Parmesan-Stange                      => AnimalRennet, Milk, Fructans, Gluten, Wheat ; Egg
+1 Käse-Stange                          => Milk, Fructans, Gluten, Wheat ; AnimalRennet, Egg
+1 Käsestängeli                         => Milk, Fructans, Gluten, Wheat ; AnimalRennet, Egg
+1 Nuss-Stange                          => Fructans, Gluten, Wheat, TreeNuts, Nickel ; Egg, Milk, AllNutKinds, BirchPollenFoods
+10 Sesamstangen                        => Fructans, Gluten, Wheat, Sesame ; Egg, Milk
+1 Stange Käse                          => Milk ; AnimalRennet
+2 Stangen Käse                         => Milk ; AnimalRennet
+1 Zimt-Stange                          => Salicylates ; -
+1 Nougatstange                         => TreeNuts, Nickel ; Milk, Soy, AllNutKinds, BirchPollenFoods
+2 Käsestangerl                         => Milk, Fructans, Gluten, Wheat ; AnimalRennet, Egg
+4 Nusseckerl                           => Fructans, Gluten, Wheat, TreeNuts, Nickel ; Egg, Soy, Milk, AllNutKinds, BirchPollenFoods
+2 Käse-Stängchen                       => Milk, Fructans, Gluten, Wheat ; AnimalRennet, Egg
+2 Edamer-Stangen                       => Milk, Fructans, Gluten, Wheat ; AnimalRennet, Egg
+Parmesan (1 Stange)                    => AnimalRennet, Milk ; -
+100 g Mandeln, 1 Stange Zimt           => Almond, Nickel, TreeNuts, Salicylates ; -
+Butter, Schnecken                      => Milk ; -
+200 g Butter für die Nussecken         => Milk ; -
+50 g Zucker für die Haselnussecken     => - ; -
+200 g Mehl für Käsestangen             => Fructans, Gluten, Wheat ; -
+1 Mürbeteig für Nussecken              => Fructans, Gluten, Wheat ; Egg, Milk, Soy, TreeNuts, Nickel, AllNutKinds, BirchPollenFoods
+12 Bio-Schnecken                       => Molluscs ; -
+12 Mini-Schnecken                      => Molluscs ; Gluten, Egg, Milk, TreeNuts, Fructans, AllNutKinds, BirchPollenFoods, Wheat
+4 Nuss‑Ecken                           => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Egg, Soy, Milk, AllNutKinds, BirchPollenFoods
+4 Nuss–Ecken                           => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Egg, Soy, Milk, AllNutKinds, BirchPollenFoods
+4 Nuss­ecken                           => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Egg, Soy, Milk, AllNutKinds, BirchPollenFoods
+2 Käse‑Stangen                         => Gluten, Milk, Fructans, Wheat ; Egg, AnimalRennet
+4 Erdmandelecken                       => Gluten, Fructans, Wheat ; Egg, Soy, Milk
+2 Erdmandelstangen                     => Gluten, Fructans, Wheat ; Egg, Milk
+4 Pecannussecken                       => Gluten, TreeNuts, Fructans, Nickel, Pecan, Wheat ; Egg, Soy, Milk
+4 Pecanecken                           => Gluten, TreeNuts, Fructans, Nickel, Pecan, Wheat ; Egg, Soy, Milk
+2 Goudakäsestangen                     => Gluten, Milk, Fructans, Wheat ; Egg, AnimalRennet
+2 Pecorinostangen                      => Gluten, Milk, AnimalRennet, Fructans, Wheat ; Egg
+4 Kokosnussecken                       => Gluten, Fructans, Wheat ; Egg, Soy, Milk
+12 TK-Schnecken                        => Molluscs ; Gluten, Egg, Milk, TreeNuts, Fructans, AllNutKinds, BirchPollenFoods, Wheat
+12 Tiefsee-Schnecken                   => Molluscs ; -
+12 Nordsee-Schnecken                   => Molluscs ; -
 
 # --- everyday spellings of listed foods (everyday-names-histamine) ---
 100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet
@@ -1490,6 +1575,21 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 1 Stück Mandelsahne Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
 200 ml Hafer-Sahne zum Kochen          => Gluten, Nickel ; -
 
+# --- game by cut and dish (wild-may-be-pork) ---
+600 g Wildgulasch                      => Meat, MammalMeat ; Pork
+600 g Wild-Ragout                      => Meat, MammalMeat ; Pork
+4 Wildfilets                           => Meat, MammalMeat ; Pork
+500 g Wildhackfleisch                  => Meat, MammalMeat ; Pork
+4 dl Wildfond                          => Meat, MammalMeat ; Pork
+800 g Wildgulasch vom Reh              => Meat, MammalMeat ; -
+800 g Rehgulasch                       => Meat, MammalMeat ; -
+4 Hirschmedaillons                     => Meat, MammalMeat ; -
+800 g Wildschweinragout                => Meat, MammalMeat, Pork ; -
+600 g Wildpfeffer                      => Salicylates ; Meat, MammalMeat, Pork
+1 Wildente                             => Meat ; -
+1 TL Hirschhornsalz                    => - ; -
+4 Wildlachsfilets                      => Fish ; -
+
 # --- plain foods without data (everyday-gaps-plain) ---
 1 kleiner Romanesco                    => Mannitol ; -
 200 g Romanesco-Röschen                => Mannitol ; -
@@ -1503,3 +1603,82 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 1 TL Za'atar                           => - ; Sesame
 1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
 1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
+
+# --- plant substitutes that do not name their plant (vegan-products-allergens) ---
+2 dl veganer Rahm                      => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+200 ml pflanzliche Sahne               => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+150 g veganes Joghurt                  => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+150 g veganer Mozzarella               => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+50 g veganer Parmesan                  => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+200 g veganer Quark-Ersatz             => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+180 g veganer Jogurt-Ersatz            => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+500 ml vegane Milch                    => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+2 Kugeln veganes Vanilleeis            => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+50 g vegane Margarine                  => - ; Soy
+300 g veganes Poulet                   => - ; Soy, Gluten, Wheat
+4 vegane Bratwürste                    => - ; Soy, Gluten, Wheat
+150 g veganer Thunfisch                => - ; Soy, Gluten, Wheat
+4 vegetarische Schnitzel               => - ; Soy, Gluten, Wheat, Egg, Milk
+150 g vegetarischer Gouda              => Milk ; -
+150 g veganer Soja-Joghurt             => Soy, Nickel, BirchPollenFoods ; -
+150 g veganer Joghurt auf Haferbasis   => Gluten, Nickel ; -
+100 g glutenfreier veganer Käse        => - ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+1 Päckchen vegane Gelatine             => - ; -
+4 vegetarische Soja-Würstchen          => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+2 vegetarische Soja-Schnitzel          => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+300 g vegetarisches Hackfleisch        => - ; Soy, Gluten, Wheat, Egg, Milk
+2 vegetarische St. Galler Bratwürste   => Milk ; Soy, Gluten, Wheat, Egg, Celery, Fructans, BirchPollenFoods, MugwortPollenFoods
+150 g veganer Kokos-Joghurt            => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+4 vegane Dinkel-Pfannkuchen            => Gluten, Fructans, Wheat ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+2 dl vegane Sahne ohne Gluten          => - ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+4 Veggiewürstchen                      => - ; Soy, Gluten, Wheat, Egg, Milk
+4 Sojawürstchen                        => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+4 Tofuwürstchen                        => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+2 vegetarische Tofuschnitzel           => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+2 Kugeln veganes Mandeleis             => TreeNuts, Almond, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia
+2 Kugeln Haselnusseis                  => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; Egg
+200 g vegane Mailänderli               => Gluten, Fructans, Wheat ; Soy
+150 g veganer Käse und Cashew-Käse     => TreeNuts, Cashew, Gos, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Almond, Hazelnut, Walnut, Pecan, BrazilNut, Pistachio, Macadamia
+
+# --- further fish names, sushi, and mustard inside "Brachsenfilet" (fish-names-rest) ---
+400 g Turbot                           => Fish ; -
+2 Turbotfilets                         => Fish ; -
+400 g Glattbuttfilet                   => Fish ; -
+400 g Buttfilet                        => Fish ; -
+2 Brachsen                             => Fish ; -
+400 g Brachsenfilet                    => Fish ; -
+400 g Brachsmenfilet                   => Fish ; -
+2 Barben                               => Fish ; -
+400 g Barbenfilet                      => Fish ; -
+4 Rougets                              => Fish ; -
+4 Rougetfilets                         => Fish ; -
+500 g Meeraal                          => Fish ; -
+500 g Seeaal                           => Fish ; -
+2 Plötzen                              => Fish ; -
+400 g Plötzenfilet                     => Fish ; -
+400 g Kingklip                         => Fish ; -
+400 g Karauschenfilet                  => Fish ; -
+2 Rapfenfilets                         => Fish ; -
+4 Kingfish-Steaks                      => Fish ; -
+300 g Baccalà                          => Fish ; -
+2 Dauraden                             => Fish ; -
+12 Stück Sushi                         => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard
+200 g gemischtes Sushi                 => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard
+200 g Sashimi                          => - ; Fish, Crustaceans, Molluscs
+300 g Sushi-Reis                       => - ; -
+200 g Lachs in Sushi-Qualität          => Fish ; -
+400 g Hasenfilet                       => Meat, MammalMeat ; -
+400 g Gämsfilet                        => Meat, MammalMeat ; -
+400 g Gemsenfilet                      => Meat, MammalMeat ; -
+100 g Gamssalami                       => Meat, MammalMeat ; Pork
+100 g Gamssalsiz                       => Meat, MammalMeat ; Pork
+100 g Hirschsalsiz                     => Meat, MammalMeat ; Pork
+400 g Gemspfeffer                      => Meat, MammalMeat ; -
+2 Little Gems                          => - ; -
+3 dl Kingfisher Bier                   => Alcohol, Gluten ; Wheat
+400 g Honigsenffilet                   => Mustard, Honey, Fructose, Salicylates ; -
+2 EL Dijonsenf                         => Mustard ; -
+200 g Hülsenfrüchte                    => Gos, Legumes, Nickel ; Soy, Lupin
+100 g Hülsenfruchtmehl                 => Gos, Legumes, Nickel ; Soy, Lupin
+500 g Rhabarber                        => - ; -
+300 g Turbotomaten                     => Nightshades, GrassPollenFoods ; -

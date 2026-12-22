@@ -537,6 +537,8 @@ Butter zum Ausbraten	butter
 2 EL Erdnussbutter	erdnussbutter
 2 EL Walnussöl	walnussöl
 200 ml Kokosmilch	kokosmilch
+2 EL Kokosmilchpulver	kokosmilchpulver
+2 EL Kokosmilch-Pulver	kokosmilch-pulver
 1 Dose Tomaten, gehackt	tomate
 200 g Vollkornbrot ohne Nüsse	vollkornbrot ohne nüsse
 100 g Zartbitterschokolade (ohne Soja)	zartbitterschokolade
@@ -790,6 +792,11 @@ Roggen, Mehl	roggen
 2 EL Insektenmehl	insektenmehl
 200 g Insektenpasta	insektenpasta
 600 g Gemüse zum Grillen	gemüse
+500 g gemischtes Gemüse	gemischtes gemüse
+300 g TK-Gemüse	tk-gemüse
+500 g Wurzelgemüse	wurzelgemüse
+1 Wurzelgemüsekuchen	wurzelgemüsekuchen
+300 g Gemüse, paniert	gemüse
 1 Msp. Karmin	karmin
 1 TL Cochenille	cochenille
 1 Msp. Indigokarmin	indigokarmin
@@ -941,6 +948,9 @@ Backwaren	backwaren
 Kräuter wild	kräuter wild
 1 EL Meerrettichcreme	meerrettichcreme
 1 EL Meerrettich	meerrettich
+1 EL Tafelmeerrettich	tafelmeerrettich
+1 EL Tafel-Meerrettich	tafel-meerrettich
+1 EL Tafelkren	tafelkren
 500 g Zander-Filet	zander-filet
 500 g Makrelen-Filets	makrelen-filets
 500 g Hähnchen-Filet	hähnchen-filet
@@ -967,6 +977,19 @@ Kräuter wild	kräuter wild
 1 EL Soßenbinder, hell	soßenbinder
 10 Holunderblütendolden	holunderblütendolden
 200 g Nachos	nachos
+50 g Caramel	caramel
+2 EL Essig	essig
+1 EL weisser Essig	weisser essig
+2 EL Kräuteressig	kräuteressig
+50 g Zitronat	zitronat
+6 Cornichons	cornichon
+4 Essiggurken	essiggurke
+4 Gewürzgurken	gewürzgurke
+4 Salzgurken	salzgurke
+4 saure Gurken	saure gurken
+4 Delikatessgurken	delikatessgurken
+8 Burgergurken	burgergurken
+1 kg Einlegegurken	einlegegurken
 2 Hechtfilets	hechtfilets
 400 g Limandesfilet	limandesfilet
 4 Rotzungenfilets	rotzungenfilets
@@ -1358,6 +1381,63 @@ Backmischung für Linzertorte	backmischung für linzertorte
 4 Schokoladenschnecken	schokoladenschnecken
 4 Schokoladen-Schnecken	schokoladen-schnecken
 100 g Nattobohnen	nattobohnen
+1 kg Kartoffeln (z. B. Charlotte, Granola)	kartoffel
+1 kg Kartoffeln, festkochend (z.B. Granola)	kartoffel
+800 g Kartoffeln (Sorte Granola)	kartoffel
+3 Äpfel (z. B. Champagner-Renette)	apfel
+2 Birnen (z. B. Williams, Forelle)	birne
+Kartoffeln (z. B. Kroketten)	kartoffel
+Essbare Blüten (z. B. Gänseblümchen)	essbare blüten
+Birnen (z. B. mit Käse, Forelle)	birne
+80 g Birchermüesli	birchermüesli
+Käse (z. B. Tofu)	käse
+8 Käse-Schnecken	käse-schnecken
+8 Käse Schnecken	käse schnecken
+8 Pizza-Schnecken	pizza-schnecken
+8 Schinken-Schnecken	schinken-schnecken
+12 Mond-Schnecken	mond-schnecken
+12 Meeres-Schnecken	meeres-schnecken
+4 Grill-Schnecken	grill-schnecken
+2 Cashew-Ecken	cashew-ecken
+2 Pistazienecken	pistazienecken
+6 Käseecken	käseecken
+4 Parmesanstangen	parmesanstangen
+1 Parmesan-Stange	parmesan-stange
+1 Käse-Stange	käse-stange
+1 Käsestängeli	käsestängeli
+1 Nuss-Stange	nuss-stange
+10 Sesamstangen	sesamstangen
+1 Stange Käse	käse
+2 Stangen Käse	käse
+1 Zimt-Stange	zimt-stange
+1 Nougatstange	nougatstange
+2 Käsestangerl	käsestangerl
+4 Nusseckerl	nusseckerl
+2 Käse-Stängchen	käse-stängchen
+2 Edamer-Stangen	edamer-stangen
+Parmesan (1 Stange)	parmesan
+100 g Mandeln, 1 Stange Zimt	mandel
+Butter, Schnecken	butter
+200 g Butter für die Nussecken	butter
+50 g Zucker für die Haselnussecken	zucker
+200 g Mehl für Käsestangen	mehl für käsestangen
+1 Mürbeteig für Nussecken	mürbeteig für nussecken
+12 Bio-Schnecken	bio-schnecken
+12 Mini-Schnecken	mini-schnecken
+4 Nuss‑Ecken	nuss‑ecken
+4 Nuss–Ecken	nuss–ecken
+4 Nuss­ecken	nuss­ecken
+2 Käse‑Stangen	käse‑stangen
+4 Erdmandelecken	erdmandelecken
+2 Erdmandelstangen	erdmandelstangen
+4 Pecannussecken	pecannussecken
+4 Pecanecken	pecanecken
+2 Goudakäsestangen	goudakäsestangen
+2 Pecorinostangen	pecorinostangen
+4 Kokosnussecken	kokosnussecken
+12 TK-Schnecken	tk-schnecken
+12 Tiefsee-Schnecken	tiefsee-schnecken
+12 Nordsee-Schnecken	nordsee-schnecken
 100 g Cheddarkäse, gerieben	cheddarkäse
 150 g Goudakäse	goudakäse
 50 g Parmesankäse	parmesankäse
@@ -1393,6 +1473,19 @@ Backmischung für Linzertorte	backmischung für linzertorte
 2 dl Kokosrahm Suppe	kokosrahm suppe
 1 Stück Mandelsahne Torte	mandelsahne torte
 200 ml Hafer-Sahne zum Kochen	hafer-sahne
+600 g Wildgulasch	wildgulasch
+600 g Wild-Ragout	wild-ragout
+4 Wildfilets	wildfilets
+500 g Wildhackfleisch	wildhackfleisch
+4 dl Wildfond	wildfond
+800 g Wildgulasch vom Reh	wildgulasch vom reh
+800 g Rehgulasch	rehgulasch
+4 Hirschmedaillons	hirschmedaillons
+800 g Wildschweinragout	wildschweinragout
+600 g Wildpfeffer	wildpfeffer
+1 Wildente	wildente
+1 TL Hirschhornsalz	hirschhornsalz
+4 Wildlachsfilets	wildlachsfilets
 1 kleiner Romanesco	romanesco
 200 g Romanesco-Röschen	romanesco-röschen
 1 Radicchio	radicchio
@@ -1405,3 +1498,78 @@ Backmischung für Linzertorte	backmischung für linzertorte
 1 TL Za'atar	za'atar
 1 TL Fünf-Gewürze-Pulver	fünf-gewürze-pulver
 1 TL Fünfgewürzpulver	fünfgewürzpulver
+2 dl veganer Rahm	veganer rahm
+200 ml pflanzliche Sahne	pflanzliche sahne
+150 g veganes Joghurt	veganes joghurt
+150 g veganer Mozzarella	veganer mozzarella
+50 g veganer Parmesan	veganer parmesan
+200 g veganer Quark-Ersatz	veganer quark-ersatz
+180 g veganer Jogurt-Ersatz	veganer jogurt-ersatz
+500 ml vegane Milch	vegane milch
+2 Kugeln veganes Vanilleeis	veganes vanilleeis
+50 g vegane Margarine	vegane margarine
+300 g veganes Poulet	veganes poulet
+4 vegane Bratwürste	vegane bratwürste
+150 g veganer Thunfisch	veganer thunfisch
+4 vegetarische Schnitzel	vegetarische schnitzel
+150 g vegetarischer Gouda	vegetarischer gouda
+150 g veganer Soja-Joghurt	veganer soja-joghurt
+150 g veganer Joghurt auf Haferbasis	veganer joghurt auf haferbasis
+100 g glutenfreier veganer Käse	glutenfreier veganer käse
+1 Päckchen vegane Gelatine	vegane gelatine
+4 vegetarische Soja-Würstchen	vegetarische soja-würstchen
+2 vegetarische Soja-Schnitzel	vegetarische soja-schnitzel
+300 g vegetarisches Hackfleisch	vegetarisches hackfleisch
+2 vegetarische St. Galler Bratwürste	vegetarische st. galler bratwürste
+150 g veganer Kokos-Joghurt	veganer kokos-joghurt
+4 vegane Dinkel-Pfannkuchen	vegane dinkel-pfannkuchen
+2 dl vegane Sahne ohne Gluten	vegane sahne ohne gluten
+4 Veggiewürstchen	veggiewürstchen
+4 Sojawürstchen	sojawürstchen
+4 Tofuwürstchen	tofuwürstchen
+2 vegetarische Tofuschnitzel	vegetarische tofuschnitzel
+2 Kugeln veganes Mandeleis	veganes mandeleis
+2 Kugeln Haselnusseis	haselnusseis
+200 g vegane Mailänderli	vegane mailänderli
+150 g veganer Käse und Cashew-Käse	veganer käse und cashew-käse
+400 g Turbot	turbot
+2 Turbotfilets	turbotfilets
+400 g Glattbuttfilet	glattbuttfilet
+400 g Buttfilet	buttfilet
+2 Brachsen	brachsen
+400 g Brachsenfilet	brachsenfilet
+400 g Brachsmenfilet	brachsmenfilet
+2 Barben	barben
+400 g Barbenfilet	barbenfilet
+4 Rougets	rougets
+4 Rougetfilets	rougetfilets
+500 g Meeraal	meeraal
+500 g Seeaal	seeaal
+2 Plötzen	plötzen
+400 g Plötzenfilet	plötzenfilet
+400 g Kingklip	kingklip
+400 g Karauschenfilet	karauschenfilet
+2 Rapfenfilets	rapfenfilets
+4 Kingfish-Steaks	kingfish-steaks
+300 g Baccalà	baccalà
+2 Dauraden	dauraden
+12 Stück Sushi	sushi
+200 g gemischtes Sushi	gemischtes sushi
+200 g Sashimi	sashimi
+300 g Sushi-Reis	sushi-reis
+200 g Lachs in Sushi-Qualität	lachs in sushi-qualität
+400 g Hasenfilet	hasenfilet
+400 g Gämsfilet	gämsfilet
+400 g Gemsenfilet	gemsenfilet
+100 g Gamssalami	gamssalami
+100 g Gamssalsiz	gamssalsiz
+100 g Hirschsalsiz	hirschsalsiz
+400 g Gemspfeffer	gemspfeffer
+2 Little Gems	little gems
+3 dl Kingfisher Bier	kingfisher bier
+400 g Honigsenffilet	honigsenffilet
+2 EL Dijonsenf	dijonsenf
+200 g Hülsenfrüchte	hülsenfrüchte
+100 g Hülsenfruchtmehl	hülsenfruchtmehl
+500 g Rhabarber	rhabarber
+300 g Turbotomaten	turbotomaten
