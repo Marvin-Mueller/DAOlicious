@@ -67,7 +67,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 | 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
 | 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
 | 18e-3 `app-widgets` | Home screen widgets: today's dish and the open shopping lines, WidgetKit and an Android widget in C# | 18c-4d | open |
-| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | open |
+| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | done, see "Health apps as built" |
 
 **Running timers as built (18e-1).** `TimerAlarms` posts a silent, ongoing notification with the
 system's own countdown (`Chronometer`) next to the alarm it sets, so nothing in the app has to run
@@ -81,6 +81,26 @@ while it counts.
 - From Android 14 it can be swiped away on an unlocked phone. The timer goes on and rings.
 - No buttons: the page keeps the timers, so stopping one without the page would need a second
   owner. A tap opens the step.
+
+**Health apps as built (18e-4).** The "⋯" of a meal with nutrition values has a row "Add to Apple Health"
+or "Add to Health Connect", and once it is there "Remove from ...". `DiaryHealthRow` (`DAOlicious.UI`) is the row,
+`HealthLog` (`DAOlicious.App.Core`) the logic, `Health/HealthStore` in the app writes, one file per platform.
+
+- **One tap per meal, as with the shortcut.** Nothing is written on its own. Only the account's own diary
+  has the row, because the values are about the body of the phone's owner.
+- **Same numbers as the web.** `HealthMeal` (`DAOlicious.Runtime`) rounds and turns salt into sodium for both.
+- **Never twice.** What is written carries the diary entry's id; writing again replaces it.
+- **Deleting an entry** takes its values out too, also when it was deleted on the web or another
+  device: `HealthLog` compares after every sync and tries again after a failure. It leaves everything alone when
+  the own diary is not in the answer. Which entries were written is kept on the device; signing
+  out forgets it, and the values then stay in the health app.
+- **Write only.** The app asks for no permission to read. On an iPhone each value can be allowed alone; only
+  the allowed ones are written. Without any, the row says where to allow it.
+- **Health Connect from Android 14**, where it is part of the system. Below that it is a separate app with a
+  library of its own; the row does not show there, nor on a Mac.
+- For 18g: the HealthKit capability needs the team's profile, and Google Play asks for a declaration of the
+  health permission. `HealthPrivacyActivity` is the page Android demands for it.
+- The web keeps its shortcut for the installed web app.
 
 ### 18h `native-store-map` (big wish)
 

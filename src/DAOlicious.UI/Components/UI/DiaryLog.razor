@@ -20,6 +20,7 @@
         <DiaryDaySection @key="day.Date" Day="day" Today="Today" Look="Look" Photos="false" DayRow="RowOf(day)">
             <Actions Context="entry">
                 <MoreSheet Id="@($"diary-more-{entry.Id}")" Title="@DiaryText.Label(entry, T)" Label="@T["Diary.More.Label", DiaryText.Label(entry, T)]" ButtonClass="diary-item__more">
+                    @More?.Invoke(entry)
                     <div class="more-sheet__danger">
                         <button type="button" class="more-row more-row--danger" @onclick="() => DeleteAsync(entry)"
                                 aria-label="@T["Diary.Delete", DiaryText.Label(entry, T)]"><Icon Name="x" /><span>@T["Diary.Delete.Row"]</span></button>
@@ -62,6 +63,9 @@
 
     /// <summary>The person wants to log complaints.</summary>
     [Parameter, EditorRequired] public EventCallback OnComplaints { get; set; }
+
+    /// <summary>What else can be done with an entry, above "Delete" in its "⋯".</summary>
+    [Parameter] public RenderFragment<DiaryEntry>? More { get; set; }
 
     /// <summary>An entry goes.</summary>
     [Parameter, EditorRequired] public EventCallback<DiaryEntry> OnDelete { get; set; }

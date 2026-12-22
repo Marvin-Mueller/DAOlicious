@@ -1,6 +1,7 @@
 using System.Globalization;
 using DAOlicious.App.Accounts;
 using DAOlicious.App.Frame;
+using DAOlicious.App.Health;
 using DAOlicious.App.Household;
 using DAOlicious.App.Scanner;
 using DAOlicious.App.Timers;
@@ -39,7 +40,7 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton(TimeProvider.System);
-        _ = builder.Services.AddSignIn().AddHousehold().AddScanner();
+        _ = builder.Services.AddSignIn().AddHousehold().AddScanner().AddHealth();
         _ = builder.Services.AddSingleton<TimerAlarms>();
         var app = builder.Build();
 #if IOS || MACCATALYST

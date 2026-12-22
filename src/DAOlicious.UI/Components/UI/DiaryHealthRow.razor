@@ -1,0 +1,57 @@
+@using DAOlicious.Data
+@* A meal's row for the phone's health app in its "⋯": adds its nutrition values there or takes them out
+   again. One button for both, so the focus stays where it was tapped. *@
+<ul class="more-sheet__list">
+    <li>
+        <button type="button" class="more-row" aria-disabled="@(_busy ? "true" : null)" @onclick="ToggleAsync">
+            <Icon Name="@(Added ? "x" : "share")" /><span>@T[Added ? "Diary.Health.Remove" : "Diary.Health.Add", Name]</span>
+        </button>
+    </li>
+</ul>
+<div class="diary-health__state" role="status">
+    @if (_trouble is { } trouble)
+    {
+        <p class="hint"><Icon Name="alert" />@(trouble == HealthWrite.Refused ? T["Diary.Health.Refused", Name] : T["Diary.Health.Failed"])</p>
+    }
+    else if (Added)
+    {
+        <p class="hint"><Icon Name="check" />@T["Diary.Health.In", Name]</p>
+    }
+</div>
+
+@code {
+    private bool _busy;
+    private HealthWrite? _trouble;
+
+    /// <summary>The phone's health app.</summary>
+    [Parameter, EditorRequired] public HealthApp App { get; set; }
+
+    /// <summary>The meal was handed over from this device.</summary>
+    [Parameter, EditorRequired] public bool Added { get; set; }
+
+    /// <summary>Adds the meal (true) or takes it out again (false).</summary>
+    [Parameter, EditorRequired] public Func<bool, Task<HealthWrite>> OnChange { get; set; } = _ => Task.FromResult(HealthWrite.Failed);
+
+    private string Name => App == HealthApp.HealthConnect ? "Health Connect" : T["Diary.Health.App"];
+
+    private async Task ToggleAsync()
+    {
+        // Not "disabled" while it runs: that would drop the focus.
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _trouble = null;
+        try
+        {
+            var outcome = await OnChange(!Added);
+            _trouble = outcome == HealthWrite.Done ? null : outcome;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

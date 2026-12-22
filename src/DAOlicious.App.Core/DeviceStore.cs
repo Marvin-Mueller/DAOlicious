@@ -21,7 +21,7 @@ internal sealed record OutboxEntry(long Seq, bool Sent, DeviceChange Change);
 internal sealed partial class DeviceStore : IDisposable
 {
     /// <summary>State names.</summary>
-    public const string Account = "account", Household = "household", Shopping = "shopping", Plan = "plan", Diary = "diary", RecipesVersion = "recipes", Today = "today";
+    public const string Account = "account", Household = "household", Shopping = "shopping", Plan = "plan", Diary = "diary", RecipesVersion = "recipes", Today = "today", Health = "health";
 
     /// <summary>Names the build of the recipe model the stored recipes were written with.</summary>
     private static readonly string Build = typeof(RecipeDetail).Module.ModuleVersionId.ToString("N");
