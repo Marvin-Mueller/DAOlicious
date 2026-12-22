@@ -97,7 +97,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | first part done (#658): text catalogue, verdict badge, icon, recipe row, season mark |
 | 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, not in `DAOlicious.slnx`; each OS restores only its targets: Apple on macOS, Android elsewhere, so neither runner needs the other's workloads): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | first build: recipe list over made-up demo recipes, recipes tab only |
 | 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | done (#771), see "Frame as built" |
-| 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | open |
+| 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | done (#786) without context menus, see "Chrome as built" |
 | 18c-3e `app-sheets` | Sheet routes (why, substitutes, today for, filters) as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; the web keeps `<dialog>`; a haptic when "Today for" changes a verdict (moved here from 18c-3f) | no | open |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
@@ -138,11 +138,31 @@ stages build on:
 - MAUI's Shell paints opaque bars and has no large titles on iOS, so `Frame/AppleFrame.cs`
   replaces its bar appearance with the system's own and ties the scroll view to the bars.
 - Web views of pages that left their stack are ended by hand (`AppShell.ReleasePopped`): each is a
-  process of its own. **Open:** whether WebKit then ends the process is not confirmed, see below.
+  process of its own.
 - Android has no spare web view: Shell gives every page its own context there, and MAUI starts a
   web view again when the context changes.
-- A pushed page has no title in the bar until its chrome record exists (18c-3d). Plan, shopping
+- A pushed page has no title in the bar until it has rendered and handed over its chrome. Plan, shopping
   and diary show one line of text until their pages move.
+
+**Chrome as built (18c-3d).** A page declares a `PageChrome` (`DAOlicious.UI/Navigation`): title,
+buttons, menu, dock. Each entry has one of a few actions (open a link, open the source, raise a
+sheet, submit a form, change the recipe, print). `RecipeChrome` builds it for the recipe page,
+`AppChrome` the help and settings buttons.
+
+- The web renders the recipe page's bar, "⋯" sheet (`RecipeMoreRow`) and dock from the record and
+  looks the same as before. The other web pages keep their back link and heading; each gets a
+  record when it moves into `DAOlicious.UI`.
+- In the app a page hands its record to the frame through `<FrameBars>`. Buttons and menu are MAUI
+  toolbar items, which are the navigation bar's own buttons and pull-down menu on iOS. The dock is
+  the navigation controller's toolbar on Apple platforms and a button row on Android (`FrameDock`).
+- `PageChrome.ForApp` drops entries the app cannot carry out yet, so there are no dead buttons. The
+  stage that adds an action sets its `InApp`: sheets with 18c-3e (the recipe's "Share" opens one),
+  forms and changes with 18c-4.
+- Whether a route is a sheet stays in the route table (18c-3e), not in the record.
+- No context menus: no page of the web app has one, so there is nothing to map. A recipe row's
+  menu is a new function and gets its own decision with 18c-4.
+- The demo recipes exist only in the app, so "Cook" and "Edit" open a page the web app does not
+  know until the app reads the household's recipes.
 
 Measured in the iPhone simulator on the CI runner (Debug build, slower than a release build on a
 device; from the tap to the page's render):
@@ -154,9 +174,9 @@ device; from the tap to the page's render):
 | Push without it | 699 ms | 1072 ms |
 
 Memory: about 21 MB per web view process, 120 to 135 MB for the app itself; four pages deep plus
-the spare is about 260 MB together. Two seconds after going back to the list the processes of the
-popped pages were still there. WebKit may keep them for reuse, or something still holds them;
-18c-4 must settle this before cooking mode adds a third level.
+the spare is about 260 MB together.
+The processes of popped pages end: after five rounds forward and back there were still two (the
+list and the spare), and a push with the spare took about 100 ms (run 50932642675).
 
 **Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
 app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a

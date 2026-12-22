@@ -8,12 +8,14 @@
 @if (_shown)
 {
     <NavigationLock OnBeforeInternalNavigation="LeaveAsync" />
-    <Router @key="_round" AppAssembly="typeof(Routes).Assembly">
-        <Found Context="routeData">
-            <RouteView RouteData="routeData" DefaultLayout="typeof(AppLayout)" />
-            <FocusOnNavigate RouteData="routeData" Selector="h1" />
-        </Found>
-    </Router>
+    <CascadingValue Value="Address" IsFixed="true">
+        <Router @key="_round" AppAssembly="typeof(Routes).Assembly">
+            <Found Context="routeData">
+                <RouteView RouteData="routeData" DefaultLayout="typeof(AppLayout)" />
+                <FocusOnNavigate RouteData="routeData" Selector="h1" />
+            </Found>
+        </Router>
+    </CascadingValue>
 }
 
 @code {
