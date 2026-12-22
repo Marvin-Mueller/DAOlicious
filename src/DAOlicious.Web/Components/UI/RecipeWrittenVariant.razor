@@ -8,7 +8,7 @@
    (data-autorefresh) until the job is done. *@
 @switch (State.Step)
 {
-    case WrittenVariantStep.CanRequest:
+    case WrittenVariantStep.CanRequest when !Answered:
         @* Only after a failed attempt: the page asks by itself otherwise (RecipeDetail.LoadWritten). *@
         <form class="written" method="post" action="@RecipeVariantEndpoints.RequestPath" data-enhance data-tour="recipe-written">
             <AntiforgeryToken />
@@ -17,13 +17,13 @@
             <button type="submit" class="btn btn--secondary"><Icon Name="pencil" />@T["Recipe.Variant.Request"]</button>
         </form>
         break;
-    case WrittenVariantStep.Writing:
+    case WrittenVariantStep.Writing when !Answered:
         <div class="written" aria-live="polite" data-autorefresh="3000">
             <LoadingShape Shape="lines" Count="4" />
             <p class="hint">@T["Recipe.Variant.Writing"]</p>
         </div>
         break;
-    case WrittenVariantStep.Accepted or WrittenVariantStep.Declined when State.Variant is { } variant:
+    case WrittenVariantStep.Accepted or WrittenVariantStep.Declined when Answered && State.Variant is { } variant:
         var taken = State.Step == WrittenVariantStep.Accepted;
         <details class="written written--answered @(taken ? null : "written--declined")">
             <summary>
@@ -57,4 +57,10 @@
 
     /// <summary>Where the written version stands for the party.</summary>
     [Parameter, EditorRequired] public WrittenVariantState State { get; set; } = WrittenVariantState.Nothing;
+
+    /// <summary>
+    /// The answered version with its reasons and "nicht mehr verwenden", for the "Warum?" sheet; otherwise
+    /// only the states that need the page itself (writing, or asking again after a failure).
+    /// </summary>
+    [Parameter] public bool Answered { get; set; }
 }

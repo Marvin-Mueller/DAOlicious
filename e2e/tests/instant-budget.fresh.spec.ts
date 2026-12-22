@@ -128,7 +128,8 @@ test('Instant budget: "Ohne Beschwerden" in the diary', async ({ page }) => {
     await slowNetwork(page);
     const tries: number[] = [];
     for (let left = 3; left > 0; left--) {
-      const forms = page.locator('form[action="/diary/no-symptoms"]');
+      // The timeline's day marks; the today card's "Gut" posts to the same endpoint.
+      const forms = page.locator('form[action="/diary/no-symptoms"][data-instant]');
       await expect(forms).toHaveCount(left, { timeout: 10_000 });
       tries.push(await tap(forms.first().getByRole('button'), forms.first().locator('[data-instant-done]')));
     }
