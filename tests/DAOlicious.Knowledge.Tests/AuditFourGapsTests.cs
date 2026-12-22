@@ -89,6 +89,35 @@ public class AuditFourGapsTests
     public void WoodForSmoking_IsNoFood(string canonical) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
 
+    /// <summary>A cut that starts with "s" may follow the animal with one "s" or two; made-up classes.</summary>
+    private static readonly KnowledgeBase Cuts = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+        """
+        [
+          { "name": "Schweinefleisch frisch", "canonical_name": "schweinefleisch frisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Rindfleisch frisch", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Kalbfleisch", "canonical_name": "kalbfleisch frisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Schnitzel", "canonical_name": "schnitzel", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true }
+        ]
+        """, "[]"));
+
+    [Theory]
+    [InlineData("schweinschnitzel")]
+    [InlineData("schweinsschnitzel")]
+    [InlineData("schweineschnitzel")]
+    [InlineData("schweinsteak")]
+    [InlineData("schweinsteaks")]
+    [InlineData("schweinschenkel")]
+    [InlineData("rindschnitzel")]
+    [InlineData("rindsteak")]
+    [InlineData("rindssteak")]
+    [InlineData("rindsteaks")]
+    [InlineData("rindschenkel")]
+    [InlineData("kalbsteak")]
+    [InlineData("kalbssteak")]
+    [InlineData("kalbschnitzel")]
+    public void CutWithOneOrTwoS_TakesTheAnimalNotTheGeneralCut(string canonical) =>
+        Assert.Equal(ToleranceClass.Avoid, Cuts.LookupProfile(canonical, canonical)?.Histamine.Class);
+
     /// <summary>The ending joins only by a hyphen, and only to the word right before it.</summary>
     [Fact]
     public void PowderAsAWordOfItsOwn_NamesNoFood() =>

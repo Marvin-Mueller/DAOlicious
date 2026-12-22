@@ -37,6 +37,7 @@ public sealed partial class SighiProfileRepository
         ["schwein"] = FreshPork,
         ["lamm"] = FreshMutton,
         ["kalbs"] = FreshVeal,
+        ["kalb"] = FreshVeal,
         ["enten"] = FreshDuck,
     };
 
@@ -87,20 +88,22 @@ public sealed partial class SighiProfileRepository
             return word[..^part.Length];
         }
 
-        var stem = MeatStems.Keys.Where(s => word.StartsWith(s, StringComparison.Ordinal))
-            .OrderByDescending(s => s.Length)
-            .FirstOrDefault();
-        if (stem is null)
+        // Every stem that fits, not only the longest: "Schweinschnitzel" is "Schwein|schnitzel", no "Schweins|chnitzel".
+        foreach (var stem in MeatStems.Keys.Where(s => word.StartsWith(s, StringComparison.Ordinal))
+            .OrderByDescending(s => s.Length))
         {
-            return null;
+            var cut = word[stem.Length..];
+            if (MinceCuts.Contains(cut, StringComparer.Ordinal))
+            {
+                return MincedMeat;
+            }
+
+            if (MeatCuts.Contains(cut, StringComparer.Ordinal))
+            {
+                return MeatStems[stem];
+            }
         }
 
-        var cut = word[stem.Length..];
-        return cut switch
-        {
-            _ when MinceCuts.Contains(cut, StringComparer.Ordinal) => MincedMeat,
-            _ when MeatCuts.Contains(cut, StringComparer.Ordinal) => MeatStems[stem],
-            _ => null,
-        };
+        return null;
     }
 }
