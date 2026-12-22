@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using DAOlicious.Domain;
 using Microsoft.Data.Sqlite;
+using static DAOlicious.Data.RecipeListFacts;
 
 namespace DAOlicious.Data;
 
@@ -44,7 +45,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         List<RecipeListItem> results = [.. HouseholdRows()
             .Where(r => Matches(filter, r.StoredVerdict, r.StoredUnfixableCore))
             .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, r.DefaultRelevant, language, r.Scores?.Default,
-                Unchecked(r.DefaultUncertain, r.Flags, [IntoleranceSettings.Default], language)))];
+                Unchecked(r.DefaultUncertain, r.Flags, [IntoleranceSettings.Default], NameIn(language))))];
         return Localize(results, language);
     }
 
@@ -57,9 +58,13 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
     private static RecipeListItem Item(
         ListRow r, Verdict verdict, bool unfixable, IReadOnlyList<FlaggedIngredientDto> relevant, ContentLanguage language, RecipeScore? score,
         IReadOnlyList<string>? uncheckedNames) => new(
-        r.Id, r.Title, r.SourceUrl, verdict, unfixable, Summary(relevant, language), r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
+        r.Id, r.Title, r.SourceUrl, verdict, unfixable, Summary(relevant, NameIn(language)), r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
         r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames, Score: score, Season: r.Season,
         Swaps: Swaps(relevant), Unchecked: uncheckedNames, Hot: r.Ingredients.Any(i => i.Hot));
+
+    /// <summary>A flag's name in the chosen language.</summary>
+    private static Func<FlaggedIngredientDto, string> NameIn(ContentLanguage language) =>
+        flag => RecipeTranslations.Localize(flag, language).DisplayName;
 
     /// <summary>Translated titles (where stored) and the list re-sorted by them.</summary>
     private List<RecipeListItem> Localize(List<RecipeListItem> items, ContentLanguage language)
@@ -182,7 +187,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             if (Matches(filter, verdict, unfixable))
             {
                 results.Add(Item(row, verdict, unfixable, relevant, language, row.Scores?.For(row.Flags, audience),
-                    Unchecked(uncertain, row.Flags, audience, language)));
+                    Unchecked(uncertain, row.Flags, audience, NameIn(language))));
             }
         }
 
@@ -229,10 +234,6 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
     // Helpers — query building
     // -----------------------------------------------------------------------
 
-    /// <summary>Everything the recipe contains as written, before any substitution (diet filter).</summary>
-    private static FoodTraits ContainedTraits(IEnumerable<FlaggedIngredientDto> flags) =>
-        flags.Aggregate(FoodTraits.None, (all, f) => all | RecipeEvaluation.ParseTraits(f.Contains));
-
     /// <summary>Current flags format written by ingest (contract, <see cref="RecipeDbSchema.FlagsVersion"/>).</summary>
     private const int CurrentFlagsVersion = RecipeDbSchema.FlagsVersion;
 
@@ -274,16 +275,6 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         int? cook = reader.IsDBNull(ordinal + 2) ? null : reader.GetInt32(ordinal + 2);
         return prep is null && cook is null ? null : (prep ?? 0) + (cook ?? 0);
     }
-
-    /// <summary>
-    /// Ingredient names for search (canonical name, else the raw line) and the canonical names
-    /// alone, for tastes.
-    /// </summary>
-    private static (string[] Search, string[] Canonical) IngredientNames(RecipeIngredientDto[] ingredients) => (
-        [.. ingredients
-            .Select(i => string.IsNullOrWhiteSpace(i.CanonicalName) ? i.RawText : i.CanonicalName)
-            .Where(n => !string.IsNullOrWhiteSpace(n))],
-        [.. ingredients.Select(i => i.CanonicalName ?? "").Where(n => !string.IsNullOrWhiteSpace(n))]);
 
     private static bool IsLegacy(SqliteDataReader reader, int ordinal) =>
         reader.IsDBNull(ordinal) || reader.GetInt32(ordinal) < CurrentFlagsVersion;
