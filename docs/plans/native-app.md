@@ -93,7 +93,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-1 `runtime-library` | `src/DAOlicious.Runtime` (ADR 0072): move the pure read models, `RecipeEvaluation`, portions, shopping-list and week-plan logic (and the step and season helpers they use) out of `Data`, namespaces unchanged; no behaviour change | yes | done (#403) |
 | 18c-2a `app-contract` | move the `/api/app/v1` contract records (and `ErrorResponse`) from `Web` into `Runtime`, with the contract's JSON settings and route prefix (`AppApiContract`) and a snapshot test of every request and answer shape (`tests/DAOlicious.Web.Tests/Snapshots/app-api-v1.txt`) | yes | done (#576) |
 | 18c-2b1 `app-core-client` | `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, party resolution and on-device verdicts with a fixture test "device = server" | yes | done (#732): `AppApiClient`, `DeviceHousehold`, `PartySelection` moved into `Runtime`; the layer rule for `App.Core` is a self-test in `tests/DAOlicious.App.Core.Tests` until the maintainer adds it to `LayerRulesTests` |
-| 18c-2b2 `app-core-cache` | local SQLite cache (recipes with flags, household, list, plan, diary) and the outbox replaying ticks, plan and diary changes in order (ADR 0017 rules) in `DAOlicious.App.Core`; a recipe list that carries the flags (`/recipes?flags=true`) fills the cache in one call, and a line the server cannot parse (400) is dropped with a notice instead of retried forever (review notes on #732) | yes | open |
+| 18c-2b2 `app-core-cache` | `DeviceData` in `DAOlicious.App.Core`: SQLite cache (recipes with flags, household, list, plan, diary) and the outbox replaying ticks, plan and diary changes in order (ADR 0017 rules); `/stored-recipes` fills the recipe cache in one call | yes | done (#783), see "Data on the device" |
 | 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | first part done (#658): text catalogue, verdict badge, icon, recipe row, season mark |
 | 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, not in `DAOlicious.slnx`; each OS restores only its targets: Apple on macOS, Android elsewhere, so neither runner needs the other's workloads): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | first build: recipe list over made-up demo recipes, recipes tab only |
 | 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | done (#771), see "Frame as built" |
@@ -218,6 +218,46 @@ second version for the app and 18c-4 can move pages without touching these spots
 - A changed verdict has no haptic yet: nothing in the app changes one until "Today for" moves
   (18c-3h). It then calls `DeviceBridge.Vibrate`.
 
+### Data on the device (18c-2b2)
+
+Screens read and change the household only through `DeviceData`; `SendAsync` after a tap,
+`SyncAsync` when the app opens or comes back. Rules later stages build on:
+
+- **The server's answer plus what waits.** The file keeps the server's last answers as contract
+  JSON, and reads put the waiting changes on top (`PendingChanges`, pure). A refused change
+  therefore needs no undo: it stops waiting and disappears.
+- **Order and repeats.** One queue per list, plan and diary, so a part the server fails on does not
+  hold back the others. A change stays until the server answered; sent twice, it changes nothing.
+  A batch ends where one request would not keep the order (`DeviceSync.Batch`).
+- **Refused changes** (day full or past, recipe gone, not readable for the server) are kept in
+  `Refused()` for a notice; the screens bring its text. When the server answers 400 for a whole request, the
+  batch is halved until the one change it cannot read is alone. For that, every answer of a
+  route names the contract version, also when the body could not be parsed.
+- **Meals planned offline** have an id starting with `local-`; the outbox replaces it with the
+  server's in later changes, also when a screen still shows the old one. A dish planned twice
+  for a meal shows once; removing it takes back every waiting plan it stands for (`MealUndo`).
+  When one of them was already sent, the removal waits for its answer: only that names the id
+  the meal has now.
+- **Recipes** come in one compressed answer with a version; without a change the answer is empty.
+  An app update loads them again, because a flag detail the old app did not know is missing in
+  what it stored.
+- **Accounts.** Before a token's first request the file is checked against its account; another
+  account's data and unsent changes are deleted. A run keeps the token it started with, also
+  when a sign-in happens meanwhile, and sends only what waited before it started; later changes
+  go with the next run.
+
+For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
+again after any household change (the stamp has to move with it, because the household's substitute
+picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
+app open.
+
+For 18c-5: give the `HttpClient` automatic decompression, keep the token in the system's
+keychain, and ask before signing out while changes wait (`SignOutAsync` deletes them). The
+file holds the diary, which is health data: give it the system's file protection and keep it
+out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked the account: the
+check deletes everything that waits when the account is another one, so a change a screen writes
+before it would be lost.
+
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
 app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
@@ -230,7 +270,7 @@ so that `-f <tfm>-android` restores on Linux without the Apple workloads.
 
 **Architecture tests** (`LayerRulesTests`): `Runtime` references only `Domain` and stays free
 of storage, HTTP and ASP.NET; `UI` references only `Domain` and `Runtime`, without storage,
-hosting or HTTP (added with 18c-3a). `App.Core` gets the same rule when 18c-2b adds it.
+hosting or HTTP (added with 18c-3a). `App.Core` may use SQLite for its cache but no ASP.NET and no server project (self-test in its test project).
 
 **Tests.** 18c-1: the whole suite stays green (pure move). 18c-2a: a snapshot test pins
 the JSON shape of every `/api/app/v1` request and answer (names, types, nullability, enum
