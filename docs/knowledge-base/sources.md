@@ -97,7 +97,14 @@
   `SubstitutionInvariantTests`). If it does bring it along, shrink `fixes`
   (gluten-free pasta: depending on the product with egg, so only `Gluten`).
 - Purpose ("zum Anbraten"), replaced ingredient ("statt Hähnchen") and exclusion
-  ("ohne Weizen") do not count as content. Qualifiers ("vegan") never apply in an
+  ("ohne Weizen") do not count as content. An exclusion ends at a later "mit": "Müsli ohne Nüsse
+  mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. The histamine
+  entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,
+  not as sugar). A qualifier behind that "mit" describes only the food it stands with ("Quiche ohne
+  Speck mit veganer Sahne" keeps the milk of the quiche), and so does a species there ("Schnitzel
+  ohne Panade mit Hühnerbrühe" may still be pork). Leaving out one product settles nothing for the
+  added food ("ohne Schinken mit Hackfleisch" may still be pork); only the allergen itself does
+  ("ohne Milch", "ohne Schweinefleisch", `AllergenWords` in `TraitMatcher.Exclusions.cs`). Qualifiers ("vegan") never apply in an
   alternative ("Hackfleisch oder veganes Hack" stays meat).
 - A qualifier that takes the milk, meat, fish or egg away leaves a substitute whose plant the name
   does not say ("veganer Rahm", "vegetarische Wurst"): what such products are commonly made of depends
@@ -193,6 +200,24 @@ stays one line but is rated by every food it names (`JoinedFoods`): the worst hi
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
 whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
 whole stay one food.
+A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
+Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
+the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
+Bio-Qualität"), brine and the food's own juice are no food and drop out, but a food named with a pack or cut
+stays ("in Rotwein aus der Flasche", "in Tomaten Würfeln"); an unknown medium ("in Marinade")
+leaves a gap. "in Öl mit Kräutern" names two media, and "in aufgelöster Butter" the butter. A state
+after "oder" is the same food again; only "getrocknet" leaves its allergens open, because dried food
+is often sulphited. The food's curated swaps are offered only when the medium
+carries no load of its own. "Thunfisch in Öl oder Wasser" is tuna in both cases, and
+"Mais in der Dose oder tiefgekühlt" corn, but "Butter in Stückchen oder Öl" stays a choice of two
+foods, and so does "Thunfisch in Öl oder Lachs in Öl". Fish the list rates by how it is kept
+("Hering in Essig", "Lachs aus der Dose") keeps that entry. Allergens come from the whole
+line and from each of its foods by its own name, so "Köhler in Öl" carries the fish, "Gemüse in
+Streifen" may contain celery, and "in veganer Sauce" does not clear the schnitzel. What the line says of a food counts for its
+allergens and its lactose (`FoodNotes`): "(vegan)" or "ohne Sellerie" behind the name holds for every
+food of the line, a note in brackets in front of "in" ("Nudeln (glutenfrei) in Salzwasser") only for
+the food it follows. "Zwiebeln in Öl eingelegt" are pickles, so their histamine stays open. A swap of one food never claims to
+settle what another food of the line brings ("Salami in Rotwein").
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new

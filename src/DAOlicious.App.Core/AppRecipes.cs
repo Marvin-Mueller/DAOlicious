@@ -111,15 +111,22 @@ public sealed class AppRecipes(HouseholdSync household, AppSession session, Samp
         var (stored, party, guests) = Samples
             ? (samples.Recipes.FirstOrDefault(r => r.Recipe.Id == recipeId), _sampleParty, 0)
             : (Arrived?.StoredRecipe(recipeId), Today()?.Party, Today()?.Guests ?? 0);
-        return stored is null || party is null ? null : Show(stored, party, guests, original);
+        return stored is null || party is null
+            ? null
+            : Show(stored, party, guests, original, Samples ? null : household.Data?.Photos.Shown(DeviceData.PhotoOf(stored)));
     }
 
     private IReadOnlyList<RecipeListItem> HouseholdRecipes() =>
         Arrived is { } data && data.Today() is { } today ? data.RecipesFor(today.Party) : [];
 
-    private static ShownRecipe Show(AppStoredRecipe stored, PartySelection party, int guests, bool original)
+    private static ShownRecipe Show(AppStoredRecipe stored, PartySelection party, int guests, bool original, string? photo)
     {
-        var text = original && stored.Original is { } first ? first : stored.Recipe;
+        // One picture for both versions, as on the web. The stored colour is the source picture's.
+        var text = (original && stored.Original is { } first ? first : stored.Recipe) with
+        {
+            ImagePath = photo,
+            ImageTone = stored.Photo is null ? stored.Recipe.ImageTone : null,
+        };
         // The portions sheet sets one number for the recipe, not for a version, so it is only offered when the kept one has none.
         var servings = stored.Extras?.Servings ?? stored.Recipe.Servings;
         // Each text's amounts belong to its own number: our version may be written for other portions than the original.
