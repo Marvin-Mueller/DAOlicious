@@ -102,7 +102,7 @@
   //             ("Butter für den Kuchen") it does not count, only as the ingredient. A gluten-free one may
   //             still hold gluten-free wheat starch, so "Wheat" then depends on the product [LAEKH]
   //             (TraitMatcher.Bakes.cs)
-  //   coating   true = says how the food is coated ("paniert"), not what it is: an unknown food stays unknown
+  //   coating   true = says how the food is coated ("paniert", "nugget"), not what it is: an unknown food stays unknown
   //   notBefore words (by their start) that rule the entry out when one comes right after the key:
   //             "Butternuss" is a squash, "Butternuss Kekse" are not
   //   hyphenBefore words (by their start) the entry holds before when a hyphen joins them; any
@@ -343,8 +343,8 @@
     { "key": "waehe",        "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
     { "key": "waehen",       "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
     { "key": "waehen",       "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
-    { "key": "hoernchen",    "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Crescent, or pasta: a wheat dough either way" },
-    { "key": "hoernchen",    "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "hoernchen",    "match": "word",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "notBefore": ["nudel", "pasta", "teigware"], "note": "Crescent, or pasta: a wheat dough either way" },
+    { "key": "hoernchen",    "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "notBefore": ["nudel", "pasta", "teigware"] },
     { "key": "bamberger hoernchen", "match": "word", "contains": ["Nightshades"], "note": "Potato variety" },
     { "key": "kartoffelhoernchen", "match": "part", "contains": ["Nightshades"], "note": "Potato variety" },
     { "key": "kartoffel hoernchen", "match": "word", "contains": ["Nightshades"], "note": "Potato variety" },
@@ -387,7 +387,7 @@
     { "key": "pekannuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
     { "key": "erdnussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
     { "key": "erdnuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "kaesestange",  "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet"], "lactose": "Low", "bake": true },
+    { "key": "kaesestange",  "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet"], "lactose": "Low", "bake": true },
     { "key": "kaese stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet"], "lactose": "Low", "bake": true },
     { "key": "mandelhoernchen", "match": "part",     "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Fructans", "Milk", "Egg"], "bake": true, "note": "Almond paste, mostly without flour" },
     { "key": "mandel hoernchen", "match": "part",     "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Fructans", "Milk", "Egg"], "bake": true },
@@ -403,12 +403,14 @@
     { "key": "milchreis kuchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "TreeNuts", "Soy"], "lactose": "High", "bake": true },
     { "key": "fischkuchen",  "match": "part",     "contains": ["Fish"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
     { "key": "fisch kuchen", "match": "part",     "contains": ["Fish"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    { "key": "tintenfischkuchen", "match": "part", "contains": ["Molluscs"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    { "key": "tintenfisch kuchen", "match": "part", "contains": ["Molluscs"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
     // Breaded: flour, crumbs and mostly egg around the food, which keeps its own traits.
     { "key": "paniert",      "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "coating": true, "bake": true, "note": "Breaded, in any form of the word" },
     { "key": "unpaniert",    "match": "part" },
     { "key": "nicht paniert", "match": "part" },
     { "key": "ungepaniert",  "match": "part" },
-    { "key": "nugget",       "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "cut": true, "may": ["Milk", "Egg", "Soy", "Meat"], "lactose": "Low", "bake": true, "note": "Battered or breaded pieces, also of tofu or vegetables" },
+    { "key": "nugget",       "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "cut": true, "may": ["Milk", "Egg", "Soy", "Meat"], "lactose": "Low", "bake": true, "coating": true, "note": "Battered or breaded pieces, also of tofu or vegetables" },
     { "key": "cracker",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     // A gluten-free sponge base is rarely sold; the swap is baking it with a gluten-free flour mix.
     { "key": "biskuit",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"],

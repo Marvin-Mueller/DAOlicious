@@ -70,7 +70,7 @@ public sealed record TraitEntry(
     bool Fruit = false,
     /// <summary>true = a finished bake or dish that may be the purpose of a line ("für den Kuchen"), see TraitMatcher.Bakes.cs.</summary>
     bool Bake = false,
-    /// <summary>true = how the food is coated ("paniert"), not what it is: an unknown food in the line stays a gap.</summary>
+    /// <summary>true = how the food is coated ("paniert", "nugget"), not what it is: an unknown food in the line stays a gap.</summary>
     bool Coating = false,
     /// <summary>Starts of words that rule the entry out right after its key ("Butternuss-<b>Keks</b>e"), folded; null = none.</summary>
     IReadOnlyList<string>? NotBefore = null,

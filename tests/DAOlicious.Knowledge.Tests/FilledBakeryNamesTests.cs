@@ -39,6 +39,15 @@ public class FilledBakeryNamesTests
     [InlineData("zucker-mischung", "Zucker-Mischung für den Kuchen")]
     [InlineData("gewürz-mischung für kuchen", "Gewürz-Mischung für Kuchen")]
     [InlineData("butter", "Für den Kuchen: 100 g Butter")]
+    [InlineData("für den kuchen butter", "Für den Kuchen Butter")]
+    [InlineData("für einen kleinen kuchen butter", "Für einen kleinen Kuchen Butter")]
+    [InlineData("für 1 kuchen 3 eier", "Für 1 Kuchen 3 Eier")]
+    [InlineData("für kuchen butter", "für kuchen butter")]
+    [InlineData("eier", "Teig: 3 Eier für den Kuchen")]
+    [InlineData("eier", "3 Eier (Teig) für den Kuchen")]
+    [InlineData("öl", "Öl für die panierten Schnitzel")]
+    [InlineData("bratwurstschnecken", "2 Bratwurstschnecken")]
+    [InlineData("grillschnecke", "1 Grillschnecke")]
     [InlineData("torten-guss", "1 Pck. Torten-Guss")]
     [InlineData("kuchen-glasur", "Kuchen-Glasur")]
     public void Bake_NamedAsThePurpose_IsNoIngredient(string canonical, string line) =>
@@ -54,6 +63,9 @@ public class FilledBakeryNamesTests
     [InlineData("mischung", "1 Mischung für Kuchen")]
     [InlineData("für die gäste kuchen", "Für die Gäste Kuchen")]
     [InlineData("kuchen", "Kuchen, in Stücken")]
+    [InlineData("kuchen", "Für die Gäste Kuchen, in Stücken")]
+    [InlineData("backmischung", "Backmischung (hell) für den Schokokuchen")]
+    [InlineData("schnitzel", "4 Schnitzel für 4 Personen paniert")]
     [InlineData("kuchen-reste", "200 g Kuchen-Reste")]
     public void Bake_NamedAsTheProduct_Counts(string canonical, string line) =>
         Assert.True(Contains(canonical, line).HasFlag(FoodTraits.Gluten | FoodTraits.Wheat), line);
@@ -82,6 +94,8 @@ public class FilledBakeryNamesTests
     {
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("panierte quorndinger", "200 g panierte Quorndinger"));
         Assert.True(Contains("panierte quorndinger", "200 g panierte Quorndinger").HasFlag(FoodTraits.Gluten));
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("quorn-nuggets", "200 g Quorn-Nuggets"));
+        Assert.NotEqual(KnowledgeGap.Unknown, Kb.GapOf("chicken nuggets", "200 g Chicken Nuggets"));
     }
 
     [Fact]
@@ -89,31 +103,50 @@ public class FilledBakeryNamesTests
         Assert.Contains(Kb.FindAll("cookies", "100 g Cookies", CookingContext.Baking),
             s => s.ToDisplay == "Glutenfreie Cookies" && s.Fixes?.Traits.HasFlag(FoodTraits.Gluten) == true);
 
-    /// <summary>A pastry key must never swallow the longer name of a nut: "Erdnussecken" hold peanut.</summary>
+    /// <summary>
+    /// A pastry key must never swallow the longer name of another food: "Erdnussecken" hold peanut,
+    /// a "Leberkäsestange" may hold pork.
+    /// </summary>
     [Fact]
-    public void NutPastry_KeepsTheNutItNames()
+    public void Pastry_KeepsTheAllergensAndMeatOfItsFilling()
     {
-        const FoodTraits nuts = FoodTraits.Peanut | FoodTraits.TreeNuts | TreeNutKinds.All;
+        const FoodTraits stated = FoodTraits.Peanut | FoodTraits.TreeNuts | TreeNutKinds.All | FoodTraits.Milk | FoodTraits.Egg
+            | FoodTraits.Soy | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs | FoodTraits.Celery | FoodTraits.Mustard
+            | FoodTraits.Sesame | FoodTraits.Lupin | FoodTraits.Meat | MeatKinds.All;
         var matcher = TraitMatcher.LoadEmbedded();
         var lost =
             from entry in matcher.Entries
-            where (entry.Contains & nuts) != FoodTraits.None
-                && (entry.Key.EndsWith("nuss", StringComparison.Ordinal) || entry.Key is "mandel" or "cashew" or "pekan" or "pistazie" or "macadamia")
+            where ((entry.Contains | entry.MayContain) & stated) != FoodTraits.None && !entry.Bake
+            from start in new[] { entry.Key, $"{entry.Key}-" }
+            let alone = matcher.Match(start + "xxx") // what the filling says in front of a word nobody knows
             from pastry in Pastries
-            from name in new[] { entry.Key + pastry, $"{entry.Key}-{pastry}" }
-            where (entry.Contains & nuts & ~matcher.Match(name).Contains) != FoodTraits.None
+            let name = start + pastry
+            let filled = matcher.Match(name)
+            where (alone.Contains & stated & ~filled.Contains) != FoodTraits.None
+                || (alone.MayContain & stated & ~(filled.Contains | filled.MayContain)) != FoodTraits.None
             select name;
-        Assert.Empty(lost);
+        Assert.Equal("", string.Join(" ", lost.Distinct()));
     }
 
     [Theory]
     [InlineData("zimtschnecken", false)]
     [InlineData("nussschnecken", false)]
     [InlineData("heidelbeerschnecken", false)]
+    [InlineData("butterschnecken", false)]
+    [InlineData("kräuterschnecken", true)]
+    [InlineData("kräuterbutterschnecken", true)]
+    [InlineData("knoblauchschnecken", true)]
     [InlineData("mondschnecken", true)]
     [InlineData("kegelschnecke", true)]
     public void Snail_NobodyListed_MayBeAMollusc(string canonical, bool mollusc) =>
         Assert.Equal(mollusc, Kb.LookupProfile(canonical, canonical)!.MayContain.HasFlag(FoodTraits.Molluscs));
+
+    /// <summary>The line names the swap next to the food it replaces, and still holds the gluten.</summary>
+    [Theory]
+    [InlineData("bulgur mit quinoa", "200 g Bulgur mit Quinoa", "Quinoa")]
+    [InlineData("couscous und hirse", "Couscous und Hirse", "Hirse")]
+    public void Swap_NamedNextToTheFoodItReplaces_StaysOffered(string canonical, string line, string swap) =>
+        Assert.Contains(Kb.FindAll(canonical, line, CookingContext.Any), s => s.ToDisplay == swap && !s.LabelCheck);
 
     [Fact]
     public void GlutenFreeCookies_AreNoSwapForThemselves()
