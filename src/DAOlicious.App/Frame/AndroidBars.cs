@@ -46,18 +46,17 @@ internal static class AndroidBars
 
     /// <summary>
     /// The strip behind the system buttons. MAUI paints it only together with the tab bar, so on a
-    /// page without one it would keep the old theme's colour. Android 15 and newer ignore this:
-    /// there the page itself lies behind the buttons.
+    /// page without one it would keep the old theme's colour. From Android 15 on this counts only for
+    /// three-button navigation; with gestures the page itself lies there.
     /// </summary>
     /// <param name="window">The app's window.</param>
     /// <param name="color">Both themes' colours.</param>
     /// <param name="dark">The bars are dark.</param>
     public static void PaintNavigationBar(Android.Views.Window? window, FrameColor color, bool dark)
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
-        {
-            window?.SetNavigationBarColor(In(color, dark));
-        }
+#pragma warning disable CA1422 // Deprecated since Android 15, but there is no other way to colour the three-button strip.
+        window?.SetNavigationBarColor(In(color, dark));
+#pragma warning restore CA1422
     }
 
     /// <summary>The colour for the theme the app shows now.</summary>
