@@ -112,6 +112,13 @@ public sealed class AllergenFreeFoods
             .All(word => own.Contains(word) || _addsNothing.Contains(word) || Stems(word, AdjectiveEndings).Any(_describing.Contains));
     }
 
+    /// <summary>The folded text without its amounts and other words that add nothing ("2 Stück Zucchini" → "zucchini").</summary>
+    public string WithoutFillers(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return string.Join(' ', TraitMatcher.Fold(text).Split(' ').Where(word => !_addsNothing.Contains(word)));
+    }
+
     private IEnumerable<string> ChangingWords(string line)
     {
         var words = TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries);

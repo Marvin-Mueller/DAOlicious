@@ -33,6 +33,13 @@ public static class DataStamp
     /// </summary>
     public const string SecondsHeader = "X-DAO-Stamp-Seconds";
 
+    /// <summary>
+    /// <c>1</c> on a page made for people or guests chosen for today, else <c>0</c>. The choice ends
+    /// with the day, so the service worker never opens such a copy on a later one: its verdicts are
+    /// for other people. Always sent, so that a copy from before this header is recognised as one.
+    /// </summary>
+    public const string DayChoiceHeader = "X-DAO-Day-Choice";
+
     private static readonly object PageKey = new();
 
     /// <summary>The stamp now, for the household, party and day of <paramref name="context"/>.</summary>
@@ -99,6 +106,10 @@ public static class DataStamp
             context.Response.Headers[Header] = reads ? before : Of(context);
             context.Response.Headers[SecondsHeader] = seconds.ToString(CultureInfo.InvariantCulture);
             context.Response.Headers[DeviceLook.Header] = DeviceLook.Of(context);
+            var cookies = context.Request.Cookies;
+            var chosen = cookies.ContainsKey(AudienceResolver.CookieName) || cookies.ContainsKey(AudienceResolver.GuestCookieName);
+            context.Response.Headers[DayChoiceHeader] = chosen ? "1" : "0";
+
             // Checked after the stamp was read: without the "before" the page takes nothing over
             // and follows the stream, which also shows what someone else changed meanwhile.
             if (allOwn?.Invoke() == true)

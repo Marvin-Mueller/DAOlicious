@@ -167,12 +167,15 @@ public sealed class HouseholdSync : IDisposable
             Problem = null;
         }
 
-        Notify();
         if (load)
         {
+            // Tells the pages itself, when they can see that the loading runs.
             _ = RefreshAsync();
+            return;
         }
-        else if (_session.State == AppSessionState.SignedOut)
+
+        Notify();
+        if (_session is { State: AppSessionState.SignedOut, KeptUnread: false })
         {
             _ = ForgetAsync();
         }
@@ -180,7 +183,8 @@ public sealed class HouseholdSync : IDisposable
 
     /// <summary>
     /// A session that ended without <see cref="SignOutAsync"/> (a revoked token) leaves nothing on the
-    /// device, except while unsent changes wait for the same account's next sign-in.
+    /// device, except while unsent changes wait for the same account's next sign-in. Nor is anything
+    /// deleted while the safe cannot be read: the sign-in may still be in there.
     /// </summary>
     private async Task ForgetAsync()
     {

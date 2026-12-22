@@ -51,7 +51,7 @@ public sealed partial class KnowledgeBase
         // lactose value alone says nothing about allergens: neither counts as checked. Nor does a
         // bake whose filling nobody knows ("Blubberstrudel").
         var allergensChecked = match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
-            || (allergenFree.Contains(canonicalName, line) && !SighiProfileRepository.NamesSnackFlavour(canonicalName, line));
+            || (allergenFree.Contains(TraitNameOf(canonicalName, rawText), line) && !SighiProfileRepository.NamesSnackFlavour(canonicalName, line));
         return (histamine is not null, allergensChecked) switch
         {
             (true, true) => KnowledgeGap.None,

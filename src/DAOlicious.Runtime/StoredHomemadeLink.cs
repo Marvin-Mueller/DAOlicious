@@ -19,4 +19,12 @@ public sealed record StoredHomemadeLink(string CanonicalName, string RecipeId, s
         string.Join(' ', (name ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant()
             .Replace("ß", "SS", StringComparison.Ordinal)
             .Replace("ẞ", "SS", StringComparison.Ordinal);
+
+    /// <summary>The link among <paramref name="links"/> that <paramref name="ingredient"/> follows; null when there is none.</summary>
+    public static StoredHomemadeLink? Of(IReadOnlyList<StoredHomemadeLink> links, string? ingredient)
+    {
+        ArgumentNullException.ThrowIfNull(links);
+        var key = links.Count == 0 ? "" : Key(ingredient);
+        return key.Length == 0 ? null : links.FirstOrDefault(l => Key(l.CanonicalName) == key);
+    }
 }
