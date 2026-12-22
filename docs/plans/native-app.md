@@ -100,13 +100,8 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | done (#786) without context menus, see "Chrome as built" |
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
-<<<<<<< HEAD
 | 18c-3g `app-screens` | Pictures of the main pages (light and dark, iPhone and Android) in `app.yml` for the visual review, see "Pictures of the app" | no | done |
-| 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
-=======
-| 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
->>>>>>> origin/master
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
