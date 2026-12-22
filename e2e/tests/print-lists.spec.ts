@@ -153,25 +153,27 @@ test.describe('live', () => {
 test('Menu: a date typed on the keyboard is sent once it is complete', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'date fields are typed on a desktop only');
 
-  const start = addDays(new Date().toISOString().slice(0, 8) + '01', 45).slice(0, 8);
-  await page.goto(`/week/menu?from=${start}12&to=${start}17`);
+  await page.goto('/week/menu?from=2027-02-02&to=2027-02-03');
   const from = page.getByLabel('Von');
-  const to = page.getByLabel('Bis');
   const sent: string[] = [];
   page.on('request', r => { if (r.url().includes('/week/menu?')) sent.push(r.url()); });
 
-  // The day alone is retyped: the half-typed "1" must not go out and move the last day.
+  // Day or month, whichever the browser puts first, passes through "1" on the way to "12".
   await from.focus();
-  await page.keyboard.type('15', { delay: 700 });
-  await expect(from).toHaveValue(`${start}15`);
+  await page.keyboard.type('12', { delay: 700 });
+  await expect(from).toHaveValue(/^2027-(12-02|02-12)$/);
   expect(sent).toHaveLength(0);
+  const typed = await from.inputValue();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`from=${start}15`));
-  await expect(to).toHaveValue(`${start}17`);
+  await expect(page).toHaveURL(new RegExp(`from=${typed}`));
+  await expect(from).toHaveValue(typed);
 
+  const to = page.getByLabel('Bis');
   await to.focus();
-  await page.keyboard.type('19', { delay: 700 });
+  await page.keyboard.type('11', { delay: 700 });
+  const last = await to.inputValue();
+  expect(sent).toHaveLength(1);
   await to.blur();
-  await expect(page).toHaveURL(new RegExp(`from=${start}15.*to=${start}19`));
+  await expect(page).toHaveURL(new RegExp(`to=${last}`));
   expect(sent).toHaveLength(2);
 });

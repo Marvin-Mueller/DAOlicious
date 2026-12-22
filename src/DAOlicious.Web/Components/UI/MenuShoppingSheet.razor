@@ -13,7 +13,7 @@
                 <ul>
                     @foreach (var line in lines)
                     {
-                        <li>@line.Name@Quantity(line)@foreach (var note in Notes(line)) {<text> </text><span class="menu-recipe__swap">@note</span>}</li>
+                        <li>@line.Name@Quantity(line)@NotesOf(line)</li>
                     }
                 </ul>
             </section>
@@ -40,6 +40,14 @@
     private static RenderFragment? Quantity(ShoppingLine line) => string.IsNullOrEmpty(line.Quantity) ? null : __builder =>
     {
         @(" ")<span class="menu-shopping__qty">@line.Quantity</span>
+    };
+
+    private RenderFragment NotesOf(ShoppingLine line) => __builder =>
+    {
+        @foreach (var note in Notes(line))
+        {
+            @(" ")<span class="menu-recipe__swap">@note</span>
+        }
     };
 
     // The same notes as on /shopping. The days are named, never "tomorrow": paper is read later.
