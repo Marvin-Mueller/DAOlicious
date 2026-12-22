@@ -140,12 +140,12 @@ public sealed partial class MealPlanEndpointsTests
         _ = _people.Save(ProfileStore.DefaultId, "Luca", new IntoleranceSettings(false, false, true));
         _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
         _ = _plan.Add(_today, MealSlot.Dinner, "shakshuka", "Shakshuka", ProfileStore.DefaultId, _today);
-        Assert.DoesNotContain("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu"), StringComparison.Ordinal);
+        Assert.DoesNotContain("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu&tolerance=off&tolerance=yes"), StringComparison.Ordinal);
 
         _ = _plan.Add(tomorrow, MealSlot.Dinner, "shakshuka", "Shakshuka", _robin.Id, _today);
         _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
 
-        Assert.Contains("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu"), StringComparison.Ordinal);
+        Assert.Contains("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu&tolerance=off&tolerance=yes"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -279,9 +279,9 @@ public sealed partial class MealPlanEndpointsTests
     public async Task Menu_ShoppingList_NamesTheDayToBuyItFresh_NeverTomorrow()
     {
         _query.Setup("poulet", new RecipeDetail(
-            "poulet", "Poulet", "manual", Verdict.Yellow, false,
+            "poulet", "Poulet", "manual", Verdict.Green, false,
             [new("400 g Poulet", "poulet", 400, "g", "Supporting")],
-            [new("Poulet", "Supporting", "ModeratelyTolerated", [], true, "High", null, CanonicalName: "poulet")],
+            [new("Poulet", "Supporting", "WellTolerated", [], true, "None", null, CanonicalName: "poulet")],
             []));
         _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
         var tomorrow = _today.AddDays(1);
@@ -326,8 +326,9 @@ public sealed partial class MealPlanEndpointsTests
         var page = await MenuPage(Days(0, 0) + "&show=menu");
 
         Assert.Equal(2, Count(page, "class=\"menu-item__label\">Hauptgang"));
-        Assert.Contains("menu-day__occasion\">Taufe", page, StringComparison.Ordinal);
-        Assert.Contains("menu-day__occasion\">Geburtstag", page, StringComparison.Ordinal);
+        // The menu is titled "Taufe" already, so only its meal is left to say.
+        Assert.Contains("menu-day__occasion\">Mittagessen", page, StringComparison.Ordinal);
+        Assert.Contains("menu-day__occasion\">Geburtstag · Abendessen", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -339,7 +340,7 @@ public sealed partial class MealPlanEndpointsTests
 
         _ = _plan.Add(_today.AddDays(1), MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
 
-        Assert.Contains("menu-day__occasion\">Geburtstag", await MenuPage(Days(0, 1)), StringComparison.Ordinal);
+        Assert.Contains("menu-day__occasion\">Abendessen", await MenuPage(Days(0, 1)), StringComparison.Ordinal);
     }
 
     [Fact]

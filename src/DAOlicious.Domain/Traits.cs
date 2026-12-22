@@ -409,7 +409,14 @@ public sealed record SubstitutionFixes(
     /// a <see cref="SubstituteKey"/>) every pollen kind too. A pollen cross-reaction belongs to
     /// the food itself (ADR 0071); the substitute brings only its own, so no "fixes" list names them.
     /// </summary>
-    public FoodTraits RemovedTraits => string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | PollenKinds.All;
+    public FoodTraits RemovedTraits =>
+        string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | (PollenKinds.All & ~KeptPollen);
+
+    /// <summary>
+    /// Pollen kinds of a food that stays in the dish, because the swap changes only another part of the
+    /// line: "Glutenfrei Paniertes" for "panierter Sellerie" changes the breading, not the celery.
+    /// </summary>
+    public FoodTraits KeptPollen { get; init; }
 
     /// <summary>
     /// The same food, cooked ("fixes": ["Cooked"], docs/features/pollen-food-fit.md point 6): it takes away the
