@@ -254,7 +254,7 @@ Decisions later stages build on:
   device's row equal to the server's.
 - Not on the device yet, so not offered: search, hearts, own categories, stars, "Tolerated by
   everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
-  initial). The best-fitting order has no score to break ties with, so it can differ from the web.
+  initial).
 
 ### Data on the device (18c-2b2)
 

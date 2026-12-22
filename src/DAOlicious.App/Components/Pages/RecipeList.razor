@@ -32,7 +32,7 @@
 {
     @if (_all > 0)
     {
-        <Notice>@T[failure switch { AppApiFailure.Offline => "Offline.Bar", AppApiFailure.WrongVersion => "App.TooOld", _ => "App.Stale" }]</Notice>
+        <Notice>@Stale(failure)</Notice>
     }
     else
     {
@@ -93,6 +93,14 @@ else if (_today is { } party)
     private int _all;
 
     private string FilterLabel => _view.FilterCount > 0 ? T.Plural("Home.Filter.Count", _view.FilterCount) : T["Home.Filter"];
+
+    /// <summary>Why the recipes on show may not be the newest.</summary>
+    private string Stale(AppApiFailure failure) => failure switch
+    {
+        AppApiFailure.Offline => T["Offline.Bar"],
+        AppApiFailure.WrongVersion => T["App.TooOld"],
+        _ => T["App.Stale"],
+    };
 
     protected override void OnInitialized()
     {

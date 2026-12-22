@@ -10,7 +10,7 @@
    the verdict. *@
 <div class="audience" data-tour="audience">
     <button type="button" class="chip audience__pill" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="guest">
-        <AudiencePillText Names="@([.. _audience.People.Select(p => p.Name)])" Label="_audience.Label" Guests="_audience.Guests" />
+        <AudiencePillText Names="@([.. _audience.People.Select(p => p.Name)])" Label="@_audience.Label" Guests="_audience.Guests" />
     </button>
     @if (_audience.People.Count == 1)
     {
