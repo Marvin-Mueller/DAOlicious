@@ -54,7 +54,7 @@ public static class PantryEndpoints
         });
 
         _ = app.MapPost(ScanPath, (IFormCollection form, IProductQuery products, PantryStore pantry, OwnEntryDepartment departments, AudienceResolver audiences) =>
-            Results.LocalRedirect(PutAwayScanned(form["code"].ToString(), products, pantry, name => departments.For(OwnEntryDepartment.GuessValue, name), audiences.Today())));
+            Results.LocalRedirect(PutAwayScanned(form["code"].ToString(), products, pantry, name => departments.For(ShoppingDepartments.Automatic, name), audiences.Today())));
 
         _ = app.MapPost(UpdatePath, (IFormCollection form, PantryStore pantry, StapleStore staples) =>
         {

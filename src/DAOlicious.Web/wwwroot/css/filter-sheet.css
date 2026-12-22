@@ -62,7 +62,7 @@
 .filter-chip__count,
 .filter-toggle__count {
     color: var(--color-text-2);
-    font-size: var(--text-xs);
+    font: var(--type-caption);
     font-weight: var(--weight-medium);
     font-variant-numeric: tabular-nums;
 }
@@ -98,7 +98,8 @@
     gap: var(--space-1);
     min-height: var(--tap-min);
     color: var(--color-text-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
 }
 .list-tools__sort .icon { width: 1rem; height: 1rem; }
 .sort-choices__item {

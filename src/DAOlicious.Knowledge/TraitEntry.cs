@@ -23,6 +23,19 @@ public enum TraitMatchMode
     /// Each key that may follow an adjective needs its endings in TraitMatcher.Names.cs.
     /// </summary>
     Name = 4,
+
+    /// <summary>
+    /// The whole word, also in the plural or followed only by names of cuts ("stör" in "Störe" and
+    /// "Störrückenfilet", not in "Störung"): for short animal names that hide in other words.
+    /// </summary>
+    Cuts = 5,
+
+    /// <summary>
+    /// Only right before the name of a cut, joined or as a word of its own ("köhler" in "Köhlerfilet" and
+    /// "Köhler Rückenfilet"): for animal names that alone mean something else. Wins over an entry for the
+    /// same word alone ("Brosmen" are breadcrumbs, "Brosmen Filet" is a fish).
+    /// </summary>
+    BeforeCut = 6,
 }
 
 /// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>
@@ -68,7 +81,16 @@ public sealed record TraitEntry(
     bool Bridges = false,
     /// <summary>true = a fruit that passes its swaps on to longer names of the fruit itself, see KnowledgeBase.Fruit.cs.</summary>
     bool Fruit = false,
+    /// <summary>true = a finished bake or dish that may be the purpose of a line ("für den Kuchen"), see TraitMatcher.Bakes.cs.</summary>
+    bool Bake = false,
+    /// <summary>true = how the food is coated ("paniert", "nugget"), not what it is: an unknown food in the line stays a gap.</summary>
+    bool Coating = false,
     /// <summary>Starts of words that rule the entry out right after its key ("Butternuss-<b>Keks</b>e"), folded; null = none.</summary>
     IReadOnlyList<string>? NotBefore = null,
     /// <summary>Starts of the only words the entry holds before when a hyphen joins them ("Butternuss-<b>Würfel</b>"), folded; null = any.</summary>
-    IReadOnlyList<string>? HyphenBefore = null);
+    IReadOnlyList<string>? HyphenBefore = null)
+{
+    /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
+    public bool States =>
+        !Coating && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);
+}

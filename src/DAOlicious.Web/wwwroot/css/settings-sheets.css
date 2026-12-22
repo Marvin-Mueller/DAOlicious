@@ -50,8 +50,7 @@ button.settings-row {
     gap: var(--space-2);
 }
 .settings-sheet__title {
-    font-size: var(--text-lg);
-    font-weight: var(--weight-strong);
+    font: var(--type-headline);
     text-align: center;
 }
 .settings-sheet__close { justify-self: end; color: var(--color-text-2); }

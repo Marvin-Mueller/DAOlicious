@@ -56,7 +56,9 @@ Keep the groups and comment headers in the files.
   knowledge gap, so a missing trait entry means a wrong Green for people with that allergy.
   `"match": "name"` matches only the canonical name, alone or after adjectives ("wild" and
   "frisches wild" for game, not "Brombeeren, wild"); add the adjective endings that agree with
-  the new key to `NameEndings` (TraitMatcher.Names.cs).
+  the new key to `NameEndings` (TraitMatcher.Names.cs). `"cuts"` is for short animal names that
+  hide in other words ("Störe", "Störfilet", not "Störung"); `"beforeCut"` for names that alone
+  mean something else ("Brosmen Filet" is a fish, "Brosmen" are breadcrumbs).
 - Traits: the longest word part wins. Always check a new word part against false matches
   ("wein" in "Schwein") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.

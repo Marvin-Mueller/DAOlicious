@@ -18,7 +18,7 @@
     width: auto;
     max-width: 100%;
     min-height: 2.75rem;
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     color: var(--color-text-2);
 }
 .shop-add:has(#shop-add-name:placeholder-shown) > .shop-add__dept { display: none; }

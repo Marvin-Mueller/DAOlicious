@@ -67,7 +67,7 @@
     font-variant-numeric: tabular-nums lining-nums;
     transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-.timer-hero__label { font-size: var(--text-lg); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.timer-hero__label { font: var(--type-headline); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .timer-hero__clock[hidden] { display: none; }
 
 /* Last minute: the ring turns warm and breathes, slowly. */
@@ -141,7 +141,7 @@
     position: absolute;
     top: calc(50% + clamp(1.75rem, 9vw, 3rem));
     color: var(--color-text-2);
-    font-size: var(--text-md);
+    font: var(--type-body);
     font-variant-numeric: tabular-nums;
 }
 .timer-hero.is-done .timer-hero__ends { opacity: 0; }
