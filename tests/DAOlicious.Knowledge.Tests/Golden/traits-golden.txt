@@ -799,6 +799,10 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 glutenfreies Croissant               => Milk, Egg ; Wheat, Fructans
 4 glutenfreie Gipfeli                  => Milk, Egg ; Wheat, Fructans
 1 glutenfreies Gipfeli                 => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Buttergipfeli            => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Buttergipfeli           => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Buttercroissants         => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Buttercroissant         => Milk, Egg ; Wheat, Fructans
 1 glutenfreier Zopf                    => - ; Milk, Egg
 # --- nut butters (nut-swap-histamine) ---
 2 EL Haselnussmus                      => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -

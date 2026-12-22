@@ -268,13 +268,17 @@
     { "key": "gipfeli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss croissant; butter only when the name says so", "alternativesOf": "croissant" },
     { "key": "buttergipfeli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "alternativesOf": "croissant" },
     { "key": "croissant",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"],
-      "alternatives": [ { "toDisplay": "Glutenfreie Croissants", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Als glutenfrei gekennzeichnete Aufbackware, mit Milch und Ei, meist mit Margarine statt Butter. Enthält oft glutenfreie Weizenstärke und Zichorienfaser: bei Weizenallergie oder FODMAP-Diät nicht geeignet." } ] },
+      "alternatives": [ { "toDisplay": "Glutenfreie Croissants", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Als glutenfrei gekennzeichnete Aufbackware, mit Milch und Ei, meist mit Margarine statt Butter. Kann glutenfreie Weizenstärke und Zichorienfaser enthalten: bei Weizenallergie oder FODMAP-Diät nicht geeignet." } ] },
     // Gluten-free croissants [GFB]: made with gluten-free wheat starch, chicory fibre, milk and egg.
     // They name no gluten here, so "glutenfrei" does not take the wheat and the fructans away.
     { "key": "glutenfreie croissant",  "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low", "note": "Gluten-free wheat starch and chicory fibre in the product sold in Switzerland" },
     { "key": "glutenfreies croissant", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
     { "key": "glutenfreie gipfeli",    "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
     { "key": "glutenfreies gipfeli",   "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreie buttercroissant", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreies buttercroissant", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreie buttergipfeli", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
+    { "key": "glutenfreies buttergipfeli", "match": "part", "contains": ["Milk", "Egg"], "may": ["Wheat", "Fructans"], "lactose": "Low" },
     // A gluten-free Zopf is hardly sold; Swiss recipes bake it with a gluten-free flour mix [GFB].
     { "key": "zopf",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss plaited loaf",
       "alternatives": [ { "toDisplay": "Zopf aus glutenfreier Mehlmischung", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Milch, Butter und Ei wie im gewohnten Rezept. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen." } ] },

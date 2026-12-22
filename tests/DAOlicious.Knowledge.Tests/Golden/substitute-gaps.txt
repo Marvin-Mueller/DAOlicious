@@ -273,8 +273,12 @@ Egg eidotter
 Egg eierlikoer
 Egg eierteigwaren
 Egg eigelb
+Egg glutenfreie buttercroissant
+Egg glutenfreie buttergipfeli
 Egg glutenfreie croissant
 Egg glutenfreie gipfeli
+Egg glutenfreies buttercroissant
+Egg glutenfreies buttergipfeli
 Egg glutenfreies croissant
 Egg glutenfreies gipfeli
 Egg grana
@@ -914,8 +918,12 @@ Milk fondue
 Milk fontina
 Milk ghee
 Milk glace
+Milk glutenfreie buttercroissant
+Milk glutenfreie buttergipfeli
 Milk glutenfreie croissant
 Milk glutenfreie gipfeli
+Milk glutenfreies buttercroissant
+Milk glutenfreies buttergipfeli
 Milk glutenfreies croissant
 Milk glutenfreies gipfeli
 Milk gorgonzola

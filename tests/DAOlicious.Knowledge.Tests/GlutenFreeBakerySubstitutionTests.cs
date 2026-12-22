@@ -78,6 +78,19 @@ public class GlutenFreeBakerySubstitutionTests
         }
     }
 
+    /// <summary>The adapted recipe shows a swap without its bracket, so "gluten-free" has to stand before it.</summary>
+    [Theory]
+    [InlineData(Croissants)]
+    [InlineData(Zopf)]
+    [InlineData(ButterZopf)]
+    public void TranslatedSwap_SaysGlutenFreeBeforeItsBracket(string display)
+    {
+        var found = new NameTranslations().For(display)!;
+
+        Assert.Contains("gluten-free", found["en"].Split('(')[0], StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("sin gluten", found["es"].Split('(')[0], StringComparison.OrdinalIgnoreCase);
+    }
+
     private static (Verdict Verdict, Substitution? Swap) Rate(string ingredient, FoodTraits avoid)
     {
         var settings = new IntoleranceSettings(false, false, true) with { Avoid = avoid };
