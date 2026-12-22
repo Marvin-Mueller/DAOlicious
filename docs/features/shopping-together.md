@@ -11,13 +11,13 @@ each other's ticks live. The live half was already there: `GET /live`
 are explicit states (ADR 0017). What the feature adds is **who takes which part**.
 
 ## How it works
-1. **A split of the trip, not a new page or mode.** "Gemeinsam einkaufen" is a quiet button
-   in the trip card (`TripTogether.razor` inside `TripMarketCard`). Its sheet picks who
+1. **A split of the list, not a new page or mode.** "Gemeinsam einkaufen" is a quiet link
+   at the end of the count line under the switch (`TripTogether.razor`). Its sheet picks who
    shops along (chips of the household's people, this device's person preselected);
-   "Los geht's" stores the suggested split. While it runs, the card shows each person's part
+   "Los geht's" stores the suggested split. While it runs, the row below the count shows each person's part
    with its open count, every department or market as a chip that gives it to the next
-   person, and "Beenden". Without a chosen market or with fewer than two people (guests do
-   not count) the button is not shown.
+   person, and "Beenden". Without a chosen market the departments follow the default walking
+   order. With fewer than two people (guests do not count) the link is not shown.
 2. **One market (42b): parts are departments, in walking order.** `ShoppingSplit.Suggest`
    (pure, `DAOlicious.Data`) cuts the departments with open lines, in the market's walking
    order, into one contiguous run per person so that the largest part is as small as
@@ -50,7 +50,7 @@ are explicit states (ADR 0017). What the feature adds is **who takes which part*
 ## Rejected alternatives
 - **Websockets, SignalR or a Blazor circuit for live ticks:** the version stream already
   does it with one idle connection per open list and works with the offline sync.
-- **A separate "shopping together" page or tab:** the trip card is where the household
+- **A separate "shopping together" page or tab:** the list itself is where the household
   already says where and how it shops.
 - **Assigning single lines to people:** dozens of taps before leaving; departments and
   markets are what people actually split.
