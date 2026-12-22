@@ -114,6 +114,16 @@
         };
     };
 
+    // Enhanced navigation parses the next page in a document of its own and moves the nodes over.
+    // iOS 27 plays a camera stream in a <video> born there but never paints it (WebKit bugs
+    // 320979 and 323213): the stream gets a copy that this page's document made itself.
+    const ownVideo = video => {
+        const copy = document.importNode(video, true);
+        copy.muted = true; // a copied `muted` attribute alone does not mute
+        video.replaceWith(copy);
+        return copy;
+    };
+
     const start = async el => {
         const view = el.querySelector('[data-scan-view]');
         const form = el.querySelector('[data-scan-form]');
@@ -124,10 +134,11 @@
             if (noCamera) noCamera.hidden = false;
             return;
         }
-        const video = view.querySelector('video');
+        let video = view.querySelector('video');
         // Already live in this very sheet, or already starting for it: nothing to do.
         if ((stream && video.srcObject === stream) || startingFor === video) return;
         stop();
+        video = ownVideo(video);
         const mine = generation;
         const lost = () => mine !== generation || !el.isConnected || !el.matches(':popover-open');
         startingFor = video;

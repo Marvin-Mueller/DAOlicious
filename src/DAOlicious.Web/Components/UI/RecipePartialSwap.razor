@@ -4,11 +4,11 @@
 @* When no substitute works for everyone at the table: the one that helps the most people,
    with who it helps and for whom the ingredient stays a problem. Information only, the
    traffic light stays the strictest one of the table. *@
-@if (Partial is { } partial)
+@if (Text(T, Flag, People) is { } text)
 {
     <p class="partial-swap">
         <Icon Name="users" />
-        <span>@T["Why.Partial", partial.Substitution.ToDisplay, Names(partial.Helped), Names(partial.StillAffected)]</span>
+        <span>@text</span>
     </p>
 }
 
@@ -18,10 +18,19 @@
     /// <summary>The people at the table, in the same order as the settings the recipe was rated for.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
 
-    private (SubstitutionDto Substitution, IReadOnlyList<int> Helped, IReadOnlyList<int> StillAffected)? Partial =>
-        Flag.SuggestedSubstitution is null
-            ? RecipeEvaluation.PartialSubstitutionFor(Flag, [.. People.Select(p => p.Settings)])
-            : null;
+    /// <summary>Who the best substitute helps and who not; null when one works for everyone or for nobody.</summary>
+    public static string? Text(Texts t, FlaggedIngredientDto flag, IReadOnlyList<PersonProfile> people)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(people);
+        string Names(IReadOnlyList<int> positions)
+        {
+            return string.Join(", ", positions.Select(i => people[i].Name));
+        }
 
-    private string Names(IReadOnlyList<int> positions) => string.Join(", ", positions.Select(i => People[i].Name));
+        return flag.SuggestedSubstitution is null && RecipeEvaluation.PartialSubstitutionFor(flag, [.. people.Select(p => p.Settings)]) is { } partial
+            ? t["Why.Partial", partial.Substitution.ToDisplay, Names(partial.Helped), Names(partial.StillAffected)]
+            : null;
+    }
 }

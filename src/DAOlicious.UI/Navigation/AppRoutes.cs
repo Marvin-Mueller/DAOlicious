@@ -153,6 +153,17 @@ public static class AppRoutes
                 _ => FrameAction.OpenBrowser,
             };
 
+    /// <summary>
+    /// True when a link also says what to show on its page (a filter, a step). Then a page that is
+    /// already open has to follow it, instead of only coming to the front.
+    /// </summary>
+    /// <param name="path">The link's path.</param>
+    public static bool NamesAPlace(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return path.AsSpan().ContainsAny('?', '#');
+    }
+
     /// <summary>Address of a recipe.</summary>
     /// <param name="recipeId">The recipe.</param>
     public static string Recipe(string recipeId) => "/recipe/" + Uri.EscapeDataString(recipeId);
