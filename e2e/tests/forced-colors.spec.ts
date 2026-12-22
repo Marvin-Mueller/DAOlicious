@@ -83,3 +83,24 @@ test('High contrast: the field you type in has a ring, the page title has none',
   await expect(title).toBeFocused();
   expect(await style(title, 'outline-style')).toBe('none');
 });
+
+test('High contrast: a ring in a clipped box stays inside it', async ({ page }) => {
+  await page.goto('/recipe/yellow-kartoffelgratin');
+  await page.getByRole('button', { name: 'Mehr', exact: true }).click();
+  const row = page.locator('#recipe-more').getByRole('button', { name: 'Rezept löschen' });
+  await expect(row).toBeVisible();
+  // A key press first, so the browser treats the focus as keyboard focus.
+  await page.keyboard.press('Tab');
+  await row.focus();
+  expect(await style(row, 'outline-style')).toBe('solid');
+  expect(await style(row, 'outline-width')).toBe('3px');
+  expect(parseFloat(await style(row, 'outline-offset'))).toBeLessThan(0);
+});
+
+test('High contrast: the number in a chosen segment is readable', async ({ page }) => {
+  await page.goto('/roadmap');
+  const chosen = page.locator('.segmented__item[aria-current="page"]');
+  const text = await system(chosen, 'HighlightText');
+  expect(await style(chosen, 'color')).toBe(text);
+  expect(await style(chosen.locator('.roadmap__count'), 'color')).toBe(text);
+});

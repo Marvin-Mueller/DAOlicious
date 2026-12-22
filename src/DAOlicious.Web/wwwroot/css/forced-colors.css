@@ -57,6 +57,8 @@
             background: Highlight;
             color: HighlightText;
         }
+        /* forced-color-adjust is inherited, so a child with its own colour keeps it on the fill. */
+        .segmented__item[aria-current="page"] .roadmap__count { color: inherit; }
         .nav-item__pill { background: Highlight; }
         .person-pick[aria-pressed="true"] .avatar { outline: 3px solid Highlight; }
         .person-pick__tick,
@@ -71,9 +73,15 @@
         .accent-picker__item[aria-current="page"] .accent-picker__swatch { outline-color: Highlight; }
 
         /* Focus: fields that show it as a glow, and rings on top of a chosen fill. Not the
-           page title Blazor focuses after a navigation (app.css). */
-        :focus-visible:not([tabindex="-1"]) { outline: 3px solid CanvasText; outline-offset: 2px; }
-        .switch:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+           page title Blazor focuses after a navigation (app.css). The offset stays with the
+           component: rows in a clipped box draw their ring inside, or it would be cut off. */
+        :focus-visible:not([tabindex="-1"]) {
+            outline-width: 3px;
+            outline-style: solid;
+            outline-color: CanvasText;
+        }
+        .switch:focus-visible,
+        .section-dock__item:focus-visible { outline-offset: 2px; }
         .input:focus,
         .fsearch:focus-within,
         .chip:has(input:focus-visible),
