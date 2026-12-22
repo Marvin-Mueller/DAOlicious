@@ -37,9 +37,9 @@ internal static partial class NutForms
     private const string DescribesGround =
         "natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt|geschält|ungeschält|gesalzen|ungesalzen|weiss|weiß|roh|gehackt|hell|dunkel";
 
-    /// <summary>The grade of a wheat flour ("405", ", Type 405", "(T 55)"), but not an amount ("100 g").</summary>
+    /// <summary>The grade of a wheat flour ("405", ", Type 405", "(T 55)"), but not an amount ("100 g", "100 %").</summary>
     private const string WheatGrade =
-        @"[\x20,(]+(?:(?:type?|t)\.?\x20*\d{2,4}|\d{3,4})\b(?!\x20*(?:g|gr|gramm|ml)\b)";
+        @"[\x20,(]+(?:(?:type?|t)\.?\x20*\d{2,4}|\d{3,4})\b(?!(?:[.,]\d+)?\x20*(?:%|(?:g|gr|gramm|ml|prozent)\b))";
 
     /// <summary>
     /// After a ground nut only words that add no food. In "Mandelgriess Pudding" the last word is the
@@ -74,11 +74,12 @@ internal static partial class NutForms
     private static partial Regex HasHalfEntry();
 
     /// <summary>
-    /// Behind a hyphen that is followed by a space any word joins ("Hart- und/oder", "Ruch- resp.",
-    /// "Ruch- plus"): the hyphen already says that the word before it lacks its end.
+    /// Behind a hyphen that is followed by a space any words join ("Hart- und/oder", "Ruch- resp.",
+    /// "Ruch- wie auch"): the hyphen already says that the word before it lacks its end. Atomic, because
+    /// "- und " fits both ways, so a long row of them would take exponential time.
     /// </summary>
     private const string Joining =
-        @"-(?:\x20*(?:und|u\.|oder|bzw\.?|sowie|[,/&+])\x20*|\x20+\p{L}+\.?(?:\x20*/\x20*\p{L}+\.?)?\x20+)";
+        @"(?>-(?:\x20*(?:und|u\.|oder|bzw\.?|sowie|[,/&+])\x20*|\x20+\p{L}+\.?(?:(?:\x20*/\x20*|\x20+)\p{L}+\.?){0,3}\x20+))";
 
     /// <summary>"Ruch- und", also at the start of a longer list ("Ruch-, Hasel- und").</summary>
     private const string SharesTheFlour =
