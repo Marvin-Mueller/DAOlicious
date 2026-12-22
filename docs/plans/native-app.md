@@ -579,7 +579,7 @@ what to use instead, and the running timers with "+1 min" and cancel.
 - **Fit.** No concept of its own: it is the cooking mode's second screen. The steps, substitutes and amounts are
   read off the phone's page (`wwwroot/watch-link.js`), so the watch cannot show an original where the phone
   shows a substitute, and what the page learns next (our version, scaled amounts) is on the watch without a change.
-- **One state, one way.** On every change the phone sends everything (`WatchState` in `DAOlicious.UI`), with the
+- **One state, one way.** On every change, and only once a page has reported, the phone sends everything (`WatchState` in `DAOlicious.UI`), with the
   words and the accent colour; the newest wins. The watch keeps nothing and rates nothing. Both sides read the
   same sample (`Preview Content/cooking.json`, `WatchStateTests`), so a renamed field fails a test on Linux.
 - **Taps go to the page.** The page owns the timers; a tap on the watch is a command that the page carries out like
