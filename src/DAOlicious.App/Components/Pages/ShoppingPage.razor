@@ -1,0 +1,46 @@
+@page "/shopping"
+@inherits HouseholdView
+@using DAOlicious.Web.Api
+@inject TimeProvider Time
+
+<FrameBars Chrome="_chrome" />
+
+@if (_list is not null)
+{
+    <ShoppingTrip Lines="_list.Lines" Today="_today" Me="@Session.Account?.Name" Trouble="_trouble" Unsent="_unsent"
+                  Refused="_refused" OnRefusedSeen="Household.ClearRefused" OnTick="Tick" OnAdd="Add" />
+}
+else
+{
+    <HouseholdGap IconName="bag" />
+}
+
+@code {
+    private PageChrome _chrome = null!;
+    private AppShoppingListResponse? _list;
+    private DateOnly _today;
+    private SyncTrouble? _trouble;
+    private bool _unsent;
+    private IReadOnlyList<string>? _refused;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _chrome = AppChrome.ForShopping(T);
+    }
+
+    protected override void Read()
+    {
+        _list = Household.Data?.ShoppingList();
+        _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+        _trouble = SyncTroubles.Of(Household.Problem);
+        _unsent = Household.Data?.HasWaiting == true;
+        var refused = Household.Data?.Refused().Where(change => change.Lane == OutboxLane.Shopping).ToList();
+        _refused = refused is { Count: > 0 } ? [.. refused.OfType<LineAdded>().Select(line => line.Name)] : null;
+    }
+
+    // Not awaited: the tick counts on the device, the sending goes on behind it.
+    private void Tick(ShoppingLine line) => _ = Household.ChangeAsync(data => data.Tick(line.Key, !line.Done));
+
+    private void Add((string Name, string? Department) line) => _ = Household.ChangeAsync(data => data.AddLine(line.Name, line.Department));
+}

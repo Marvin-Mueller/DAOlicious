@@ -72,15 +72,23 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolic
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
   > "$fresh/web.log" 2>&1 &
 fresh_app=$!
+# The native app's content (tests/DAOlicious.AppPages.Host), for app-pages.spec.ts.
+app_pages_port=$((port + 2))
+dotnet build tests/DAOlicious.AppPages.Host --nologo -v quiet -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project tests/DAOlicious.AppPages.Host --no-build --no-launch-profile \
+  --urls "http://localhost:$app_pages_port" > "$data/app-pages.log" 2>&1 &
+app_pages=$!
 # Wait for both apps to exit before removing their folders: a dying app can still write a store
 # file, and a failing rm in the trap turns a green run red.
-trap 'kill $app $fresh_app 2>/dev/null || true; wait $app $fresh_app 2>/dev/null || true; rm -rf "$data" "$fresh" || true' EXIT
+trap 'kill $app $fresh_app $app_pages 2>/dev/null || true; wait $app $fresh_app $app_pages 2>/dev/null || true; rm -rf "$data" "$fresh" || true' EXIT
 
-for p in "$port" "$fresh_port"; do
+for p in "$port" "$fresh_port" "$app_pages_port"; do
   for _ in $(seq 60); do curl -sf "localhost:$p/healthz" >/dev/null && break; sleep 1; done
 done
 curl -sf "localhost:$port/healthz" >/dev/null || { cat "$data/web.log"; echo "App does not start"; exit 1; }
 curl -sf "localhost:$fresh_port/healthz" >/dev/null || { cat "$fresh/web.log"; echo "Fresh app does not start"; exit 1; }
+
+curl -sf "localhost:$app_pages_port/healthz" >/dev/null || { cat "$data/app-pages.log"; echo "App pages do not start"; exit 1; }
 
 # E2E_RUN_CMD runs another check against the two demo apps instead of Playwright (the weekly
 # security scan, .github/workflows/zap.yml); it gets E2E_BASE_URL and E2E_FRESH_URL.
@@ -92,5 +100,6 @@ fi
 
 cd e2e
 [ -d node_modules ] || npm ci --no-audit --no-fund
-E2E_BASE_URL="http://localhost:$port" E2E_FRESH_URL="http://localhost:$fresh_port" npx playwright test "$@" \
+E2E_BASE_URL="http://localhost:$port" E2E_FRESH_URL="http://localhost:$fresh_port" \
+  E2E_APP_PAGES_URL="http://localhost:$app_pages_port" npx playwright test "$@" \
   || { tail -50 "$data/web.log"; tail -20 "$fresh/web.log"; exit 1; }

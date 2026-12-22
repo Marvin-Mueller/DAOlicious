@@ -4,6 +4,8 @@
 <dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Reads the barcode of a product. The picture stays on your phone.</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

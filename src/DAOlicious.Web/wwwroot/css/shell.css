@@ -124,7 +124,7 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
     padding-right: var(--space-4);
     border: 0;
     outline: none;
-    font-size: var(--text-md); /* 16px: iOS does not zoom into the field */
+    font: var(--type-body); /* 16px: iOS does not zoom into the field */
     color: var(--color-text);
     background: none;
 }
@@ -159,5 +159,5 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
     /* The rail always has room for its short labels; the phone's fit-the-bar rules for a
        larger text size (css/text-size.css) do not apply to it. */
     :root[data-text] nav.tabbar { container: none; }
-    :root[data-text] nav.tabbar .nav-item span { font-size: var(--text-xs); }
+    :root[data-text] nav.tabbar .nav-item span { font-size: inherit; }
 }

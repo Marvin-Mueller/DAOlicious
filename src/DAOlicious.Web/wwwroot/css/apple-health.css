@@ -20,4 +20,4 @@
 /* Help answer with set-up steps (Components/UI/HelpAppleHealth.razor). */
 .faq__a > p + p, .faq__a > ol + p { margin-top: var(--space-2); }
 .faq__steps { margin: var(--space-2) 0 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
-.faq__code { font-size: var(--text-sm); overflow-wrap: anywhere; }
+.faq__code { font: var(--type-footnote); font-family: var(--font-mono); overflow-wrap: anywhere; }

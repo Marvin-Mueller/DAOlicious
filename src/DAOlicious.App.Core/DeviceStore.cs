@@ -95,10 +95,16 @@ internal sealed class DeviceStore : IDisposable
     }
 
     /// <summary>Deletes everything (signing out).</summary>
-    public void Clear()
+    /// <param name="unlessWaiting">Deletes nothing while the outbox holds changes.</param>
+    public void Clear(bool unlessWaiting = false)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
+        if (unlessWaiting && LastSeq(db) > 0)
+        {
+            return;
+        }
+
         Clear(db);
         transaction.Commit();
     }
@@ -190,12 +196,15 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
-    /// <summary>The position of the newest waiting change; every later change gets a higher one.</summary>
+    /// <summary>The position of the newest waiting change, 0 when none waits; every later change gets a higher one.</summary>
     public long LastSeq()
     {
         using var db = Open();
-        return Rows(db, "SELECT IFNULL(MAX(seq), 0) FROM outbox", r => r.GetInt64(0)).Single();
+        return LastSeq(db);
     }
+
+    private static long LastSeq(SqliteConnection db) =>
+        Rows(db, "SELECT IFNULL(MAX(seq), 0) FROM outbox", r => r.GetInt64(0)).Single();
 
     /// <summary>The lane's next changes to send as <paramref name="choose"/> picks them, marked as sent.</summary>
     public IReadOnlyList<OutboxEntry> Take(OutboxLane lane, Func<IReadOnlyList<OutboxEntry>, IReadOnlyList<OutboxEntry>> choose)

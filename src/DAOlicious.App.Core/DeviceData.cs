@@ -18,20 +18,23 @@ public sealed partial class DeviceData : IDisposable
 
     private sealed record ParsedRecipes(string Version, IReadOnlyList<AppStoredRecipe> Recipes);
 
-    /// <summary>Opens the device's file, creating it when missing.</summary>
-    /// <param name="path">Where the file is.</param>
-    /// <param name="api">The server.</param>
-    /// <param name="time">The device's clock, for when "today" ends.</param>
+    /// <summary>Opens the device's file at <paramref name="path"/>, creating it when missing.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="api">The way to the server.</param>
+    /// <param name="time">The device's clock, for when "today" ends and when recipes are old; the system's when left out.</param>
     public DeviceData(string path, AppApiClient api, TimeProvider? time = null)
     {
         _time = time ?? TimeProvider.System;
         ArgumentNullException.ThrowIfNull(api);
         _store = new DeviceStore(path);
-        _sync = new DeviceSync(_store, api);
+        _sync = new DeviceSync(_store, api, _time);
     }
 
-    /// <summary>Whose data is stored here; null before the first sync.</summary>
+    /// <summary>Whose data this is; null before the first sync.</summary>
     public string? AccountId => _store.Read<string>(DeviceStore.Account);
+
+    /// <summary>Whether changes made here still wait for the server.</summary>
+    public bool HasWaiting => _store.LastSeq() > 0;
 
     /// <summary>People and groups for "Today for" and the verdicts; null before the first sync.</summary>
     public DeviceHousehold? Household =>
@@ -125,19 +128,19 @@ public sealed partial class DeviceData : IDisposable
         new DiaryRemoved(entryId), change => change is DiaryAdded added && added.EntryId == entryId);
 
     /// <summary>Sends the waiting changes; null when all arrived, else why not (they stay and go with the next call).</summary>
-    public Task<AppApiFailure?> SendAsync(CancellationToken cancel = default) => _sync.RunAsync(refresh: false, cancel);
+    public Task<AppApiFailure?> SendAsync(CancellationToken cancel = default) => _sync.RunAsync(DeviceRefresh.None, stored: null, cancel);
 
     /// <summary>Sends the waiting changes, then loads what changed on the server; null when all of it worked.</summary>
-    public Task<AppApiFailure?> SyncAsync(CancellationToken cancel = default) => _sync.RunAsync(refresh: true, cancel);
+    /// <param name="recipesOnlyWhenOld">Leaves the recipes out while the last answer is less than an hour old.</param>
+    /// <param name="stored">Called after each part that was loaded; the recipes, which take longest, come last.</param>
+    /// <param name="cancel">Ends the sync.</param>
+    public Task<AppApiFailure?> SyncAsync(bool recipesOnlyWhenOld = false, Action? stored = null, CancellationToken cancel = default) =>
+        _sync.RunAsync(recipesOnlyWhenOld ? DeviceRefresh.WhenOld : DeviceRefresh.Everything, stored, cancel);
 
-    /// <summary>
-    /// Ends the device's token and deletes everything stored here, unsent changes included.
-    /// Without a connection it throws and keeps both, so a token is never left behind unseen.
-    /// </summary>
-    public Task SignOutAsync(CancellationToken cancel = default) => _sync.SignOutAsync(cancel);
-
-    /// <summary>Deletes everything stored here when the session has already ended without this class.</summary>
-    public Task ForgetAsync(CancellationToken cancel = default) => _sync.ForgetAsync(cancel);
+    /// <summary>Deletes everything stored here (signing out, <see cref="HouseholdSync.SignOutAsync"/>).</summary>
+    /// <param name="unlessWaiting">Keeps all of it while changes made here still wait for the server.</param>
+    /// <param name="cancel">Ends the wait for a running sync.</param>
+    public Task ForgetAsync(bool unlessWaiting = false, CancellationToken cancel = default) => _sync.ForgetAsync(unlessWaiting, cancel);
 
     /// <inheritdoc/>
     public void Dispose()

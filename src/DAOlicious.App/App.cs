@@ -9,14 +9,24 @@ namespace DAOlicious.App;
 /// <param name="texts">Tab names in the device's language.</param>
 /// <param name="colors">The frame's colours, from the web app's tokens.</param>
 /// <param name="session">The sign-in, read from the device's safe at the start.</param>
-/// <param name="household">The household on this device; it follows the sign-in once it exists.</param>
-public sealed class App(Texts texts, FrameColors colors, AppSession session, HouseholdKeeper household) : Application
+/// <param name="household">The household's data, brought up to date whenever the app or the connection comes back.</param>
+public sealed class App(Texts texts, FrameColors colors, AppSession session, HouseholdSync household) : Application
 {
     /// <inheritdoc />
-    protected override void OnStart() => _ = session.RestoreAsync();
+    protected override void OnStart()
+    {
+        _ = session.RestoreAsync();
+        Connectivity.Current.ConnectivityChanged += (_, e) =>
+        {
+            if (e.NetworkAccess == NetworkAccess.Internet)
+            {
+                _ = household.RefreshAsync(recipesOnlyWhenOld: true);
+            }
+        };
+    }
 
     /// <inheritdoc />
-    protected override void OnResume() => _ = household.SyncAsync();
+    protected override void OnResume() => _ = household.RefreshAsync(recipesOnlyWhenOld: true);
 
     /// <inheritdoc />
     protected override Window CreateWindow(IActivationState? activationState) =>

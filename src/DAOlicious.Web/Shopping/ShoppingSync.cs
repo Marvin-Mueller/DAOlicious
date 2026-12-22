@@ -1,3 +1,5 @@
+using DAOlicious.Data;
+
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>An own line typed in on a device without a connection, with the id the device gave it.</summary>
@@ -50,7 +52,7 @@ public sealed class ShoppingSync(
 
         var added = list.AddOwnOffline(
             [.. own.Select(o => (o.Id ?? "", o.Name ?? ""))], addedBy,
-            item => departments.For(picked.GetValueOrDefault(item.Id)?.Department ?? OwnEntryDepartment.GuessValue, item.Name));
+            item => departments.For(picked.GetValueOrDefault(item.Id)?.Department ?? ShoppingDepartments.Automatic, item.Name));
         // Like the online form: a hand-picked department is remembered, but only for a line
         // that is really new, so a replayed sync never undoes a later move.
         foreach (var id in added)
