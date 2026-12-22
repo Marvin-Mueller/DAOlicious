@@ -158,7 +158,7 @@ public static partial class ShoppingList
                 // that way, scaled in one go like the adapted line on the recipe page.
                 (double? Amount, string? Unit) AmountAt(SubstitutionDto chosen)
                 {
-                    var measure = chosen.MeasureFor(Clean(line.Unit));
+                    var measure = chosen.MeasureFor(Clean(line.Unit), line.Amount);
                     return (DAOlicious.Data.Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio), measure.Unit);
                 }
 

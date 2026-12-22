@@ -1277,7 +1277,7 @@ fieldset.field > .field__label { padding: 0; }
     height: 1.5rem;
     margin-top: 1px;
     border: 2px solid var(--color-control-line);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-small);
 }
 .shop-item__check .icon { width: 1rem; height: 1rem; }
 .shop-item:not(.shop-item--done) .shop-item__check .icon { visibility: hidden; }
@@ -1420,12 +1420,11 @@ fieldset.field > .field__label { padding: 0; }
     color: var(--color-text-2);
     margin-bottom: var(--space-1);
 }
-/* Department headings on the list (ADR 0024): quiet labels, the items stay the focus. */
-.shop-group + .shop-group { margin-top: var(--space-4); }
+/* Department headings on the list (ADR 0024): small serif headings, like the prototype's. */
+.shop-group + .shop-group { margin-top: var(--space-5); }
 .shop-group__title {
-    font-size: var(--text-xs);
-    font-weight: var(--weight-strong);
-    color: var(--color-text-2);
+    font: var(--type-headline);
+    font-family: var(--font-display);
     margin-bottom: var(--space-1);
 }
 .shop-recipe { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap-min); }

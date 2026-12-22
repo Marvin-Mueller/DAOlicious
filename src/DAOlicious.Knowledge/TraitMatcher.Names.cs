@@ -1,0 +1,85 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>Entries that hold only for the name of the ingredient itself (<see cref="TraitMatchMode.Name"/>).</summary>
+public sealed partial class TraitMatcher
+{
+    /// <summary>
+    /// The word an ingredient is named by and where it starts in the folded canonical name: the
+    /// whole name, or its last word when only describing words stand before it ("gepökelte zunge"
+    /// → "zunge"). The histamine list knows such names by their last word too, so without this the
+    /// food would count as known and its traits would be missing.
+    /// </summary>
+    private static (string Name, int Start) NameHead(string canonical)
+    {
+        var name = Fold(canonical);
+        var words = name.Split(' ');
+        var head = words[^1];
+        return words.Length > 1
+            && NameEndings.TryGetValue(head, out var endings)
+            && words[..^1].All(w => Describes(w, endings))
+                ? (head, name.Length - head.Length)
+                : (name, 0);
+    }
+
+    /// <summary>
+    /// Adjective endings that agree with each noun. German nouns end like adjectives too, so any
+    /// ending would turn "Orangen-Filets" into meat and "Heidelbeeren wild" into game; the ending
+    /// the noun asks for keeps them apart.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> NameEndings = new(StringComparer.Ordinal)
+    {
+        ["wild"] = ["es", "em"],
+        ["filet"] = ["es", "em"],
+        ["gluten"] = ["es", "em"],
+        ["strauss"] = ["er"],
+        ["dunst"] = ["er"],
+        ["zunge"] = ["e", "er"],
+        ["laktose"] = ["e", "er"],
+        ["lactose"] = ["e", "er"],
+        ["zungen"] = ["e"],
+        ["filets"] = ["e"],
+    };
+
+    /// <summary>Words without an ending that say how the food is cut, kept or sold, not what it is.</summary>
+    private static readonly string[] PlainWords =
+    [
+        "tk", "bio", "ch", "rosa", "gut", "fein", "grob", "frisch", "roh", "duenn", "dick", "leicht",
+    ];
+
+    /// <summary>Herbs whose name ends like the adjective of "Strauss": a bunch of them is no ostrich.</summary>
+    private static readonly string[] BunchHerbs = ["kraeuter", "koriander"];
+
+    private static bool Describes(string word, string[] endings) =>
+        PlainWords.Contains(word, StringComparer.Ordinal)
+        || (word.Length > 3
+            && endings.Any(e => word.EndsWith(e, StringComparison.Ordinal))
+            && !BunchHerbs.Any(h => word.EndsWith(h, StringComparison.Ordinal)));
+
+    /// <summary>
+    /// A bare cut that may be meat or fish ("Filet") says nothing more once the animal stands right
+    /// next to it: "Filet (Rind)" is no fish, "Filets (Lachs)" and "Lachs Filets" no meat. Only
+    /// right next to it: "Filet in Fischfond" leaves the animal open.
+    /// </summary>
+    private static bool IsSettledCut((TraitEntry Entry, int End) cut, List<(TraitEntry Entry, int End)> found, string text)
+    {
+        const FoodTraits either = FoodTraits.Meat | FoodTraits.Fish;
+        return cut.Entry.Mode == TraitMatchMode.Name
+            && (cut.Entry.MayContain & either) == either
+            && found.Any(f => f.Entry != cut.Entry
+                && (f.Entry.Species || (f.Entry.Contains & (FoodTraits.Pork | FoodTraits.Fish)) != FoodTraits.None)
+                && (IsRightBefore(f.End, cut, text)
+                    || CutLinkWords.Any(link => text[..(f.End - f.Entry.Key.Length)].EndsWith($" {cut.Entry.Key} {link}", StringComparison.Ordinal))));
+    }
+
+    /// <summary>"schweine filets": only the rest of the animal's own word lies between it and the cut.</summary>
+    private static bool IsRightBefore(int animalEnd, (TraitEntry Entry, int End) cut, string text)
+    {
+        var cutStart = cut.End - cut.Entry.Key.Length;
+        return animalEnd < cutStart && !text[animalEnd..(cutStart - 1)].Contains(' ', StringComparison.Ordinal);
+    }
+
+    /// <summary>What may stand between a cut and its animal ("Filet <b>vom</b> Rind").</summary>
+    private static readonly string[] CutLinkWords = ["", "vom ", "von "];
+}

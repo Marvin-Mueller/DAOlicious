@@ -2,11 +2,16 @@
 
 @* The substitute of a swap: its name, plus the optional product hint. Shared by the recipe
    "why?" rows and the ingredient check, so both read the same. With a sheet id the name is a
-   button that opens the substitute sheet (docs/features/substitutes.md); without one (print, share) plain text. *@
+   button that opens the substitute sheet (docs/features/substitutes.md); with an address it is a
+   link to that sheet's route (native app, ADR 0088); without either (print, share) plain text. *@
 @if (SheetId is { Length: > 0 } sheet)
 {
     <button type="button" class="swap-link" popovertarget="@sheet" aria-haspopup="dialog"
             aria-label="@T["Swap.Sheet.Open", Sub.ToDisplay]">@Sub.ToDisplay</button>
+}
+else if (Href is { Length: > 0 } href)
+{
+    <a class="swap-link" href="@href" aria-label="@T["Swap.Sheet.Open", Sub.ToDisplay]">@Sub.ToDisplay</a>
 }
 else
 {
@@ -20,6 +25,9 @@ else
 @code {
     [Parameter, EditorRequired] public SubstitutionDto Sub { get; set; } = null!;
 
-    /// <summary>Id of the <see cref="SubstituteSheet"/> the name opens; null = plain text.</summary>
+    /// <summary>Id of the substitute sheet the name opens; null = plain text.</summary>
     [Parameter] public string? SheetId { get; set; }
+
+    /// <summary>Address of the substitute's sheet route; used when there is no <see cref="SheetId"/>.</summary>
+    [Parameter] public string? Href { get; set; }
 }

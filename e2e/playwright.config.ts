@@ -15,9 +15,10 @@ const firstRun = /.*\.first-run\.spec\.ts/;
 // Specs that switch areas of the app on and off (ADR 0078) change the whole fresh household's
 // tabs and pages: they run alone, after the first-run specs and before the fresh specs.
 const areas = /.*\.areas\.spec\.ts/;
-// Specs that count how often a page refreshes: any write of another spec to the household refreshes
-// it too, so they run alone on the fresh household, one after the other, before the fresh specs.
-const alone = /(live|instant)-pages\.fresh\.spec\.ts/;
+// Specs that count how often a page refreshes, or time taps and page changes: any write of another
+// spec to the household refreshes the page and takes time too, so they run alone on the fresh
+// household, one after the other, before the fresh specs.
+const alone = /(live-pages|instant-pages|instant-budget)\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.
@@ -41,6 +42,7 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'only-on-failure',
   },
+  // CI starts the projects by name: a new one belongs into scripts/ci-scope.sh too.
   projects: [
     { name: 'handy', testIgnore: [fresh, firstRun, areas, sharedPlan], use: { ...devices['Pixel 7'], channel, launchOptions } },
     { name: 'handy-plan', testMatch: sharedPlan, workers: 1, use: { ...devices['Pixel 7'], channel, launchOptions } },

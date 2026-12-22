@@ -246,7 +246,7 @@
     };
 
     const send = (pending, own, markets, staples, walk, antiforgery) => {
-        const body = new FormData();
+        const body = new URLSearchParams(); // not multipart: sw.js carries only plain forms and learns when they are through
         body.append('__RequestVerificationToken', antiforgery);
         for (const [key, done] of Object.entries(pending)) {
             body.append('key', key);
