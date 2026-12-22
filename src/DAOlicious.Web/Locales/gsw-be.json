@@ -2121,6 +2121,7 @@
   "SignIn.Title": "Aamäude",
   "SignIn.Lead": "Mit dim Passkey, ganz ohni Passwort.",
   "SignIn.Failed": "Aamäude het nid klappet. Probier no mau oder nimm es angers Grät.",
+  "SignIn.TooManyAttempts": "Z viu Versüech. Probier’s i nere Viertustund no einisch.",
   "SignIn.Already": "Du bisch scho aagmäudet.",
   "SignIn.WithPasskey": "Mit Passkey aamäude",
   "SignIn.NoAccess": "No ke Zuegang? Lah di vo öpperem us dim Hushaut iilade.",

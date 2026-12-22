@@ -29,7 +29,13 @@ public sealed class NativeAppOptions
 public static class NativeAppIdentity
 {
     private const string AndroidOriginPrefix = "android:apk-key-hash:";
-    private static readonly string[] SharedPasskeys = ["delegate_permission/common.get_login_creds"];
+
+    /// <summary>
+    /// The relations Android's Credential Manager guide asks for. The first alone would only allow
+    /// app links, which the app does not register for.
+    /// </summary>
+    private static readonly string[] SharedPasskeys =
+        ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"];
 
     /// <summary>Reads the options and sets the passkey origin check.</summary>
     public static IServiceCollection AddNativeAppIdentity(this IServiceCollection services, IConfiguration configuration)
@@ -61,7 +67,7 @@ public static class NativeAppIdentity
                         {
                             @namespace = "android_app",
                             package_name = options.Value.AppId,
-                            sha256_cert_fingerprints = options.Value.AndroidCertificates,
+                            sha256_cert_fingerprints = options.Value.AndroidCertificates.Select(Published),
                         },
                     },
                 })).AllowAnonymous();
@@ -95,6 +101,10 @@ public static class NativeAppIdentity
 
     private static bool SameSite(string origin, string other) =>
         Uri.TryCreate(origin, UriKind.Absolute, out var a) && Uri.TryCreate(other, UriKind.Absolute, out var b) && a.Equals(b);
+
+    /// <summary>The form Android compares with (<c>AB:CD:…</c>), however the fingerprint was typed in.</summary>
+    private static string Published(string text) =>
+        Fingerprint(text) is { } hash ? BitConverter.ToString(hash).Replace('-', ':') : text;
 
     private static byte[]? Fingerprint(string text)
     {

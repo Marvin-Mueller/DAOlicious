@@ -11,12 +11,22 @@ namespace DAOlicious.App.Accounts;
 internal sealed partial class DeviceSafe(ILogger<DeviceSafe> log) : ISecretStore
 {
     private const string Key = "sign-in";
+    private const string Installed = "installed";
 
     /// <inheritdoc/>
     public async Task<string?> ReadAsync()
     {
         try
         {
+            // The Keychain outlives a deleted app, preferences do not: without this mark the entry
+            // is from an earlier installation, maybe somebody else's.
+            if (!Preferences.Default.ContainsKey(Installed))
+            {
+                Clear();
+                Preferences.Default.Set(Installed, true);
+                return null;
+            }
+
             return await SecureStorage.Default.GetAsync(Key);
         }
 #pragma warning disable CA1031 // Every platform throws its own kinds; the contract is "never throws".

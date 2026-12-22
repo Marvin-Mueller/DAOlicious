@@ -2121,6 +2121,7 @@
   "SignIn.Title": "Anmelden",
   "SignIn.Lead": "Mit deinem Passkey, ganz ohne Passwort.",
   "SignIn.Failed": "Anmelden hat nicht geklappt. Versuche es nochmal oder nimm ein anderes Gerät.",
+  "SignIn.TooManyAttempts": "Zu viele Versuche. Versuche es in einer Viertelstunde nochmal.",
   "SignIn.Already": "Du bist schon angemeldet.",
   "SignIn.WithPasskey": "Mit Passkey anmelden",
   "SignIn.NoAccess": "Noch kein Zugang? Lass dich von jemandem aus deinem Haushalt einladen.",

@@ -2121,6 +2121,7 @@
   "SignIn.Title": "Sign in",
   "SignIn.Lead": "With your passkey, no password needed.",
   "SignIn.Failed": "Signing in didn't work. Try again or use another device.",
+  "SignIn.TooManyAttempts": "Too many attempts. Try again in a quarter of an hour.",
   "SignIn.Already": "You're already signed in.",
   "SignIn.WithPasskey": "Sign in with passkey",
   "SignIn.NoAccess": "No access yet? Ask someone in your household to invite you.",

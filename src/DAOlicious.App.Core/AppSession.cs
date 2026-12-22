@@ -33,6 +33,9 @@ public enum SignInOutcome
 
     /// <summary>The server speaks a newer contract: the app needs an update.</summary>
     AppTooOld = 4,
+
+    /// <summary>Too many failed attempts: the server accepts none for some minutes.</summary>
+    TooManyAttempts = 5,
 }
 
 /// <summary>
@@ -118,6 +121,7 @@ public sealed class AppSession(AppApiClient client, IPasskeyDialog dialog, ISecr
             return e.Failure switch
             {
                 AppApiFailure.Offline or AppApiFailure.ServerError => SignInOutcome.Unreachable,
+                AppApiFailure.TooManyAttempts => SignInOutcome.TooManyAttempts,
                 AppApiFailure.WrongVersion => SignInOutcome.AppTooOld,
                 _ => SignInOutcome.Refused,
             };

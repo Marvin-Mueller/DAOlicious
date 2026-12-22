@@ -168,6 +168,8 @@ the safe. Decisions later stages build on:
 - An app sends no `Origin` header, so Identity's own origin check refused every app. The server
   now accepts, for the app's routes only, its own address (Apple) and the hash of a configured
   signing certificate (Android); see `NativeAppIdentity`.
+- The Keychain outlives a deleted app, so the first start after an installation empties it
+  (`DeviceSafe`); nobody ends up signed in as the person who had the app before.
 - Android keeps no backup of the app's data (`allowBackup="false"`): the token stays on the
   device, everything else comes from the server.
 - For 18g: set the Android fingerprint and the Apple team id ([hosting](../hosting.md#native-app)),

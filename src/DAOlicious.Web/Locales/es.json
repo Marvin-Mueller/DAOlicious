@@ -2121,6 +2121,7 @@
   "SignIn.Title": "Iniciar sesión",
   "SignIn.Lead": "Con tu llave de acceso, sin contraseña.",
   "SignIn.Failed": "No se pudo iniciar sesión. Inténtalo de nuevo o usa otro dispositivo.",
+  "SignIn.TooManyAttempts": "Demasiados intentos. Vuelve a intentarlo en un cuarto de hora.",
   "SignIn.Already": "Ya has iniciado sesión.",
   "SignIn.WithPasskey": "Iniciar sesión con llave de acceso",
   "SignIn.NoAccess": "¿Aún sin acceso? Pide a alguien de tu hogar que te invite.",

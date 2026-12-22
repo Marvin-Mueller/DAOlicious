@@ -45,6 +45,7 @@
         SignInOutcome.Done => null,
         SignInOutcome.Cancelled => T["Passkey.Cancelled"],
         SignInOutcome.Unreachable => Offline,
+        SignInOutcome.TooManyAttempts => T["SignIn.TooManyAttempts"],
         SignInOutcome.AppTooOld => T["App.TooOld"],
         _ => T["SignIn.Failed"],
     });

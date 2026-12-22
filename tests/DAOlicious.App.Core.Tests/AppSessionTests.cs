@@ -65,7 +65,7 @@ public sealed class AppSessionTests : IDisposable
 
     [Theory]
     [InlineData(HttpStatusCode.Unauthorized, "1", SignInOutcome.Refused)]
-    [InlineData(HttpStatusCode.TooManyRequests, "1", SignInOutcome.Refused)]
+    [InlineData(HttpStatusCode.TooManyRequests, "1", SignInOutcome.TooManyAttempts)]
     [InlineData(HttpStatusCode.InternalServerError, "1", SignInOutcome.Unreachable)]
     [InlineData(HttpStatusCode.OK, "2", SignInOutcome.AppTooOld)]
     [InlineData(HttpStatusCode.OK, null, SignInOutcome.Unreachable)]

@@ -37,7 +37,8 @@ dotnet build src/DAOlicious.App -f net11.0-android
 
 # iOS simulator and Mac Catalyst (macOS with Xcode)
 dotnet workload install maui-ios maui-maccatalyst
-dotnet build src/DAOlicious.App -f net11.0-ios
+# (without the simulator's RuntimeIdentifier the build asks for a provisioning profile)
+dotnet build src/DAOlicious.App -f net11.0-ios -p:RuntimeIdentifier=iossimulator-arm64
 dotnet build src/DAOlicious.App -f net11.0-maccatalyst
 ```
 

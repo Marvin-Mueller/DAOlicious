@@ -122,15 +122,19 @@ public sealed partial class NativeAppSignInTests : IDisposable
         Assert.Equal(expected, answer.Headers.Location?.OriginalString);
     }
 
-    [Fact]
-    public async Task TheSiteNamesItsAppOnceItIsSigned()
+    [Theory]
+    [InlineData(Fingerprint)]
+    [InlineData("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff")]
+    public async Task TheSiteNamesItsAppOnceItIsSigned(string configured)
     {
-        await using var factory = new Factory(_dir, Fingerprint, "TEAM123456");
+        await using var factory = new Factory(_dir, configured, "TEAM123456");
         using var http = factory.CreateClient();
 
         using var android = JsonDocument.Parse(await http.GetStringAsync(new Uri("/.well-known/assetlinks.json", UriKind.Relative)));
         var statement = Assert.Single(android.RootElement.EnumerateArray());
-        Assert.Equal("delegate_permission/common.get_login_creds", statement.GetProperty("relation")[0].GetString());
+        Assert.Equal(
+            ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+            statement.GetProperty("relation").EnumerateArray().Select(r => r.GetString()));
         var target = statement.GetProperty("target");
         Assert.Equal("android_app", target.GetProperty("namespace").GetString());
         Assert.Equal("dev.daolicious.app", target.GetProperty("package_name").GetString());

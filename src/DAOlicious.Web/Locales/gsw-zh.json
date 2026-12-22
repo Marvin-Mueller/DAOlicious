@@ -2121,6 +2121,7 @@
   "SignIn.Title": "Aamälde",
   "SignIn.Lead": "Mit dim Passkey, ganz ohni Passwort.",
   "SignIn.Failed": "Aamälde hät nöd klappt. Probier nomal oder nimm es anders Grät.",
+  "SignIn.TooManyAttempts": "Z vill Versüech. Probier’s i nere Viertelstund nomal.",
   "SignIn.Already": "Du bisch scho aagmäldet.",
   "SignIn.WithPasskey": "Mit Passkey aamälde",
   "SignIn.NoAccess": "Nonig Zuegang? Lah dich vo öpperem us dim Huushalt iilade.",
