@@ -95,7 +95,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 500 ml Haferdrink                      => Gluten, Nickel ; -
 200 ml Mandelmilch                     => Almond, TreeNuts, Nickel ; -
 1 l laktosefreie Milch                 => Milk ; -
-100 g vegane Butter                    => - ; -
+100 g vegane Butter                    => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
 200 g Joghurt, 3,5 %                   => Milk ; -
 100 ml Buttermilch                     => Milk ; -
 50 g Parmesan, frisch gerieben         => AnimalRennet, Milk ; -
@@ -283,7 +283,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 1 Rumpsteak                            => MammalMeat, Meat ; -
 300 g Wildreis                         => - ; -
 1 Handvoll Wildkräuter                 => - ; -
-1 EL Mayonnaise, vegan                 => - ; Mustard
+1 EL Mayonnaise, vegan                 => - ; Mustard, Soy
 2 EL Senfkörner                        => Mustard ; -
 1 EL Kapern                            => - ; -
 2 EL Ketchup                           => Nightshades, GrassPollenFoods ; -
@@ -296,7 +296,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 2 EL Butterschmalz                     => Milk ; - ; H=WellTolerated
 1 EL Gänseschmalz                      => Meat ; - ; H=WellTolerated
 400 g Hackfleisch oder veganes Hack    => Meat ; MammalMeat, Pork, Soy, Gluten, Wheat
-200 g Butter oder vegane Margarine     => Milk ; -
+200 g Butter oder vegane Margarine     => Milk ; Soy
 2 EL Öl zum Anbraten                   => - ; -
 Butter zum Ausbraten                   => Milk ; -
 1 EL Rapsöl zum Braten                 => - ; -
@@ -634,7 +634,7 @@ Butter zum Ausbraten                   => Milk ; -
 200 g Soja-Geschnetzeltes              => Soy, Nickel, BirchPollenFoods ; -
 200 g Sojageschnetzeltes               => Soy, Nickel, BirchPollenFoods ; -
 250 g Tofu-Geschnetzeltes              => Soy, Nickel, BirchPollenFoods ; -
-300 g Veggie-Geschnetzeltes            => - ; -
+300 g Veggie-Geschnetzeltes            => - ; Soy, Gluten, Wheat, Egg, Milk
 12 Schenkeli                           => Gluten, Fructans, Egg, Wheat ; Milk
 
 # --- fish or plant protein before a bare cut cancels its meat (bare-cut-protein-rule) ---
@@ -1564,6 +1564,43 @@ Käse (z. B. Tofu)                      => BirchPollenFoods, Milk, Nickel, Soy ;
 400 g Rindfleisch in Rotwein           => Meat, MammalMeat, Sulphites, Alcohol, Salicylates ; - ; H=Avoid
 200 g Kartoffeln in der Schale         => Nightshades ; - ; H=WellTolerated
 50 g Rosinen in Rum eingelegt          => Alcohol, Fructose, Salicylates ; Sulphites ; H=Avoid
+
+# --- plant substitutes that do not name their plant (vegan-products-allergens) ---
+2 dl veganer Rahm                      => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+200 ml pflanzliche Sahne               => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+150 g veganes Joghurt                  => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+150 g veganer Mozzarella               => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+50 g veganer Parmesan                  => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+200 g veganer Quark-Ersatz             => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+180 g veganer Jogurt-Ersatz            => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+500 ml vegane Milch                    => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+2 Kugeln veganes Vanilleeis            => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+50 g vegane Margarine                  => - ; Soy
+300 g veganes Poulet                   => - ; Soy, Gluten, Wheat
+4 vegane Bratwürste                    => - ; Soy, Gluten, Wheat
+150 g veganer Thunfisch                => - ; Soy, Gluten, Wheat
+4 vegetarische Schnitzel               => - ; Soy, Gluten, Wheat, Egg, Milk
+150 g vegetarischer Gouda              => Milk ; -
+150 g veganer Soja-Joghurt             => Soy, Nickel, BirchPollenFoods ; -
+150 g veganer Joghurt auf Haferbasis   => Gluten, Nickel ; -
+100 g glutenfreier veganer Käse        => - ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+1 Päckchen vegane Gelatine             => - ; -
+4 vegetarische Soja-Würstchen          => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+2 vegetarische Soja-Schnitzel          => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+300 g vegetarisches Hackfleisch        => - ; Soy, Gluten, Wheat, Egg, Milk
+2 vegetarische St. Galler Bratwürste   => Milk ; Soy, Gluten, Wheat, Egg, Celery, Fructans, BirchPollenFoods, MugwortPollenFoods
+150 g veganer Kokos-Joghurt            => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+4 vegane Dinkel-Pfannkuchen            => Gluten, Fructans, Wheat ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+2 dl vegane Sahne ohne Gluten          => - ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+4 Veggiewürstchen                      => - ; Soy, Gluten, Wheat, Egg, Milk
+4 Sojawürstchen                        => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+4 Tofuwürstchen                        => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+2 vegetarische Tofuschnitzel           => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+2 Kugeln veganes Mandeleis             => TreeNuts, Almond, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia
+2 Kugeln Haselnusseis                  => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; Egg
+200 g vegane Mailänderli               => Gluten, Fructans, Wheat ; Soy
+150 g veganer Käse und Cashew-Käse     => TreeNuts, Cashew, Gos, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Almond, Hazelnut, Walnut, Pecan, BrazilNut, Pistachio, Macadamia
+
 # --- further fish names, sushi, and mustard inside "Brachsenfilet" (fish-names-rest) ---
 400 g Turbot                           => Fish ; -
 2 Turbotfilets                         => Fish ; -

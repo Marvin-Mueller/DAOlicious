@@ -1,0 +1,25 @@
+@* Content of the app's native sheet for the note; the web has the same fields in a popover (RecipeNote). *@
+<h1 class="sheet__title">@T["Recipe.Note"]</h1>
+<form @onsubmit="() => OnSave.InvokeAsync(_text)">
+    <RecipeNoteFields Text="@_text" Changed="@(text => _text = text)" />
+    <div class="sheet__actions">
+        <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+        @if (!string.IsNullOrEmpty(Note))
+        {
+            <button type="button" class="btn btn--quiet btn--block" @onclick="() => OnSave.InvokeAsync(null)">@T["Recipe.Note.Delete"]</button>
+        }
+    </div>
+</form>
+
+@code {
+    /// <summary>The note as it is kept; null without one.</summary>
+    [Parameter] public string? Note { get; set; }
+
+    /// <summary>The person is done: the new note, null to remove it.</summary>
+    [Parameter] public EventCallback<string?> OnSave { get; set; }
+
+    // Taken over once: a sync that ends while someone is typing must not replace their words.
+    private string? _text;
+
+    protected override void OnInitialized() => _text = Note;
+}

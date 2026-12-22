@@ -131,7 +131,8 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
 | 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
-| 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite, note and portions as native sheets, sent through the outbox; photos over the device token and cached | UI half: yes | open, after 18c-4b |
+| 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite on the top bar, note and portions as native sheets, sent through the outbox | UI half: yes | done, see "Changing a recipe as built" |
+| 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, cached on the device, on the list and the recipe page | server and cache: yes | open, after 18c-4f |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -248,7 +249,7 @@ are on their way, failed to come, or are none; a page without them shows `SyncGa
   it. When the server has refused the token, the session ends even if the safe cannot be read.
 - `/stored-recipes` also carries the original next to our version, and favourite, corrected portions
   and note (`AppRecipeExtras`), and which lines an own recipe stands for (`Homemade`). The amounts
-  need the portions; the favourite waits for 18c-4f.
+  need the portions, the bar the favourite.
 - `AdaptedView` and `LeftOutLines` (`DAOlicious.UI`) decide what the adapted view changes, for both
   pages; `SwappedLine`, `SplitLine` and `RecipeAdaptSwitch` draw it. The sheets and the cooking mode
   carry the chosen text in `?version=`, because our version and the original have different reasons.
@@ -320,6 +321,28 @@ Decisions later stages build on:
   everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
   initial).
 
+**Changing a recipe as built (18c-4f).** Favourite, portions and note are changes like a ticked line:
+they count on the device at once and wait in an outbox lane of their own (`OutboxLane.Recipes`).
+
+- `POST /recipes/sync` takes them in order and answers with what the household now keeps with the
+  changed recipes. Each change names the state wanted, so sent twice it changes nothing. The rules
+  both sides share are in the runtime library (`RecipeNotes.Clean`, `Portions.Correction`: the
+  recipe's own number stores nothing).
+- The answer replaces that part of the stored recipes. They are then no longer what the server's
+  version names, so the next load asks for all of them (`DeviceStore.CompleteRecipes`); otherwise a
+  favourite taken back on the web would answer "nothing changed" and stay on the device.
+- The last one to write a note wins, as on the web. A note written offline replaces one that
+  someone else wrote meanwhile.
+- On the bars: `ChromeChange.OnDevice` hands the favourite to the page, `ChromeSheet.AppPath` names
+  the native sheet that has a web popover's content. The samples offer neither.
+- `RecipeNoteFields` and `RecipePortionsFields` are the web's fields too. The app's sheets take over
+  what is kept once, so a sync cannot replace what someone is typing.
+- The household's correction counts for both versions of a recipe. Without one, each version's amounts
+  count in the portions it is written for, as on the web's recipe page.
+- A refused change (usually the recipe was deleted meanwhile) shows on the recipe list until closed,
+  with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
+- The list's filter "Favourites" works in the app now, and its search finds words from the notes.
+
 ### Data on the device (18c-2b2)
 
 Screens read and change the household only through `DeviceData`; `SendAsync` after a tap,
@@ -332,7 +355,8 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   hold back the others. A change stays until the server answered; sent twice, it changes nothing.
   A batch ends where one request would not keep the order (`DeviceSync.Batch`).
 - **Refused changes** (day full or past, recipe gone, not readable for the server) are kept in
-  `Refused()` for a notice; the screens bring its text. When the server answers 400 for a whole request, the
+  `Refused()` for a notice; the screens bring its text. Each screen clears and counts only its own
+  part (`ClearRefused(lane)`, `IsWaiting(lane)`). When the server answers 400 for a whole request, the
   batch is halved until the one change it cannot read is alone. For that, every answer of a
   route names the contract version, also when the body could not be parsed.
 - **Meals planned offline** have an id starting with `local-`; the outbox replaces it with the
@@ -348,7 +372,7 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   when a sign-in happens meanwhile, and sends only what waited before it started; later changes
   go with the next run.
 
-Recipe photos are not cached yet (18c-4f), and `/stored-recipes` reads and hashes every recipe
+Recipe photos are not cached yet (18c-4g), and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
 picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
 (before compression) per recipe; the real DB on the server's shared CPU is not measured yet. So the

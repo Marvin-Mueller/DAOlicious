@@ -1,12 +1,15 @@
 @page "/recipe/{Id}"
 @inherits HouseholdView
+@inject DeviceBridge Device
 
 @* The recipe between the native bars; the content is shared (docs/plans/native-app.md, 18c-4). *@
-<FrameBars Chrome="_chrome" />
+<FrameBars Chrome="_chrome" OnChange="Change" />
 @if (_shown is { } shown)
 {
     <RecipeContent Recipe="shown.Recipe" Factor="shown.Factor" People="shown.Party.People" Guests="shown.Guests" Party="@T.Text(PartyText.Label(shown.Party))"
-                   Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" Homemade="shown.Homemade" />
+                   Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" Homemade="shown.Homemade"
+                   NoteHref="@(Recipes.Samples ? null : AppRoutes.Note(Id))"
+                   PortionsHref="@(Recipes.Samples || shown.Servings is not null ? null : AppRoutes.Portions(Id))" />
 }
 else if (_pending)
 {
@@ -46,8 +49,19 @@ else
             [.. _shown.Each.Select(e => new VerdictLines.Person(e.Person.Name, e.Recipe.Verdict, [.. FlagText.BlockingFirst(e.Recipe.Flags)]))];
         _chrome = _shown is not { Recipe: var recipe } ? new(_pending ? "" : T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)
         {
+            Sample = Recipes.Samples,
+            Favorite = _shown.Extras?.Favorite == true,
+            HasNote = _shown.Extras?.Note is not null,
             CookPath = recipe.Instructions.Count > 0 ? $"/recipe/{Uri.EscapeDataString(Id)}/cook{RecipeAdaptSwitch.Query(untranslated: false, _version)}" : null,
             SourceUrl = Uri.TryCreate(recipe.SourceUrl, UriKind.Absolute, out var source) && source.Scheme is "https" or "http" ? recipe.SourceUrl : null,
         });
+    }
+
+    // The favourite is the only one so far. Not awaited: it counts on the device, the sending goes on behind it.
+    private void Change(ChromeChange change)
+    {
+        var on = _shown?.Extras?.Favorite != true;
+        Device.Vibrate(strong: false);
+        _ = Household.ChangeAsync(data => data.SetFavorite(change.RecipeId, on));
     }
 }
