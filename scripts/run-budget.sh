@@ -15,7 +15,8 @@
 #   (limits.md, "Reserve exception").
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
 # do not fire. With "review" as the first argument the parallel review limit also blocks, and
-# another review run next to active ones needs 3 waiting PRs per run that already works.
+# another review run next to active ones needs 3 waiting PRs per run that already works,
+# or one waiting PR with the label auto:urgent while no fired run is still starting.
 # Usage: scripts/run-budget.sh [dev|review|idea] [--ignore-own-heartbeat <run-id>]
 #          [--usage <utilization 0..1 or percent> --resets-at <epoch seconds>] [--no-record]
 # --usage/--resets-at: the seven_day utilization and resetsAt of the calling session's newest
@@ -206,10 +207,14 @@ if [ "$kind" = "review" ] && [ "$review_runs" -gt 0 ]; then
   if [ "$review_runs" -ge "$max_review" ]; then
     fire=no
   else
+    # An urgent PR does not wait for a longer queue, only for a free review slot. A run that
+    # was fired moments ago takes it, so it opens one more slot, not all of them.
+    urgent=$([ "$review_starting" -eq 0 ] && echo 100 || echo 1)
     waiting=${RUN_BUDGET_WAITING:-$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '
       [ .[] | select(.draft | not) | select(.auto_merge == null) | [.labels[].name]
         | select(index("auto:review-requested") and (index("auto:in-progress") | not)
-                 and (index("auto:needs-human") | not)) ] | length')} || waiting=0
+                 and (index("auto:needs-human") | not))
+        | if index("auto:urgent") then '"$urgent"' else 1 end ] | add // 0')} || waiting=0
     [ "$waiting" -ge $((review_runs * 3)) ] || fire=no
   fi
 fi

@@ -1,5 +1,7 @@
+using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Api;
 using DAOlicious.Web.Household;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
 
 namespace DAOlicious.Web.Security;
@@ -30,6 +32,10 @@ public static class AccessSetup
         {
             _ = services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
         }
+
+        // The form key outlives the browser session: a page the device stored (ADR 0089 point 5)
+        // would otherwise hold a key that no longer fits after the app was closed.
+        _ = services.Configure<AntiforgeryOptions>(o => o.Cookie.MaxAge = AccountSetup.SignInLifetime);
 
         return services;
     }

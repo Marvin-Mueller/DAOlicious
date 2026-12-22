@@ -72,6 +72,7 @@ playbook it needs:
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:core` | built from the core track (developer.md 4a counts it for the 70/30 split) |
+| `auto:urgent` | fixes a security hole, or food shown as tolerable that is not (missed allergen or intolerance, false green or yellow); reviewed and reworked before everything else. Nothing else gets it, Dependabot updates neither (reviewer-deps.md) |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), the maintainer decides |
 
 
@@ -80,7 +81,7 @@ playbook it needs:
 - `scripts/guardrails.sh` runs in every CI as job **Guardrails**: Fly cost cap (one
   machine `shared-cpu-1x`/512 MB, `min_machines_running = 0`, `--ha=false`), no recipe
   DB, images or PDFs in the repo. Auto PRs must also not change `fly.toml`, `deploy.yml`,
-  `ci.yml`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
+  `ci.yml`, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
   `prod-access.md`) plus `scripts/run-budget.sh` and `scripts/auto-triage.py`.
