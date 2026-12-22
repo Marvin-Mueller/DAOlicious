@@ -20,7 +20,7 @@ async function waitUntilRated(page: Page) {
   await expect(page.getByTestId('homemade-busy')).toHaveCount(0, { timeout: 45_000 });
 }
 
-test('Recipe: use an own recipe as homemade and take it back', async ({ page }, info) => {
+test('Recipe: use an own recipe as homemade and take it back', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   test.setTimeout(120_000);
   const ingredient = `Hausbrühe ${Date.now() % 100000}`;
@@ -79,7 +79,7 @@ async function trash(page: Page, path: string) {
 
 // Stage c2: the own recipe is offered where the bought ingredient does not fit. Both recipes are
 // the test's own and quark is in no demo recipe, so nothing another spec reads changes.
-test('Substitute sheet: the own recipe stands in for the ingredient from now on', async ({ page }, info) => {
+test('Substitute sheet: the own recipe stands in for the ingredient from now on', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   test.setTimeout(180_000);
   const n = Date.now() % 100000;

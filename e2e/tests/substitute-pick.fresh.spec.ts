@@ -6,7 +6,7 @@ import { deletePerson, formPost } from './diary-person';
 // list and the traffic light follow, and "Wieder den Vorschlag nehmen" goes back. A person who
 // avoids nightshades joins "Today for", so the potatoes of the gratin get two substitutes that
 // fit. Fresh household: the pick and the person must not leak into the shared demo specs.
-test('Substitute sheet: pick another substitute for this recipe and go back', async ({ page }, info) => {
+test('Substitute sheet: pick another substitute for this recipe and go back', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

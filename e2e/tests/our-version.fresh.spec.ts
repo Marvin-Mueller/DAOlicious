@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // The demo recipes count as recipes from elsewhere. Second household (project "handy-fresh"),
 // and only a step is added to the red Shakshuka: plan-budget.fresh plans it, but reads only its
 // lines, which stay the same. The test ends by deleting our version again.
-test('Our version: save it from the edit page, switch to the original, delete it', async ({ page }, info) => {
+test('Our version: save it from the edit page, switch to the original, delete it', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
