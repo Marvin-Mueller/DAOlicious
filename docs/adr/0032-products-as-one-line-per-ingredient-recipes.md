@@ -180,6 +180,21 @@ must never be better than the data behind it (no medical promise).
   `serving_grams` rules as Open Food Facts' `serving_size` text. Without a printed serving
   in grams the amount class stays `unknown`, as for Open Food Facts.
 
+## Addendum (2026-12-22, `scan-unchecked-allergens`)
+
+Item 4 also covers a line whose histamine is known but whose allergens and lactose nobody checked (the
+stored gap `allergens`, [ADR 0070](0070-knowledge-gaps-as-flags.md)): the answer is "not sure" for the
+people that gap counts for (`KnowledgeGapRule`) and names the line apart from the unrecognised ones.
+Known problems still win. Two exceptions to the rules above:
+
+- Brackets do not settle such a line. A name nobody recognises ("Gewürze (Pfeffer, Muskat)") counts as
+  known once all its contents are, but the brackets of "Aroma (Vanille)" or "Hefeextrakt (Hefe, Salz)"
+  do not list everything in it, so the line itself stays unchecked.
+- On a product with a lactose-free claim (item 9) the gap counts only for people who avoid a trait, and
+  the answer then says that the allergens are not checked, without lactose.
+
+Products rated before flags version 10 get the gap with their next fetch.
+
 ## Addendum (2026-12-22, `native-scanner`)
 
 The native app scans with the system's own camera functions (AVFoundation on Apple devices, Google's

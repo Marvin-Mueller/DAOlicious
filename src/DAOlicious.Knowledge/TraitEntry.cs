@@ -137,6 +137,11 @@ public sealed record TraitEntry(
     /// folded; null = none.
     /// </summary>
     IReadOnlyList<string>? SpansBefore = null,
+    /// <summary>
+    /// true = says nothing about allergens: only allergen-free.json or another entry answers for them, so
+    /// "Hirse" is checked and "Hirsebällchen", which may hold egg, is not.
+    /// </summary>
+    bool AllergensOpen = false,
     /// <summary>true = what meat is made into ("Hack", "Würstchen", "Frikadelle"): right after a plant protein it is no meat, see TraitMatcher.PlantMeats.cs.</summary>
     bool MeatForm = false,
     /// <summary>true = a brand that only sells meat substitutes ("Quorn"): no meat word right after it is meat, a species neither.</summary>
@@ -147,5 +152,5 @@ public sealed record TraitEntry(
 
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
-        !Coating && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);
+        !Coating && !AllergensOpen && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);
 }
