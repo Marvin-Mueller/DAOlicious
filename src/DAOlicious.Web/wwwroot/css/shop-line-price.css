@@ -10,6 +10,6 @@
   margin-inline-start: auto;
   padding-top: 0.125rem;
   color: var(--color-text-2);
-  font-size: var(--text-sm);
+  font: var(--type-subhead);
   font-variant-numeric: tabular-nums;
 }
