@@ -67,4 +67,8 @@ public sealed record TraitEntry(
     /// <summary>true = grain + head compound ("roggenbrot") that also holds with parts in between, see TraitMatcher.Bridges.cs.</summary>
     bool Bridges = false,
     /// <summary>true = a fruit that passes its swaps on to longer names of the fruit itself, see KnowledgeBase.Fruit.cs.</summary>
-    bool Fruit = false);
+    bool Fruit = false,
+    /// <summary>true = a finished bake that may be the purpose of a line ("für den Kuchen"), see TraitMatcher.Bakes.cs.</summary>
+    bool Bake = false,
+    /// <summary>true = how the food is coated ("paniert"), not what it is: an unknown food in the line stays a gap.</summary>
+    bool Coating = false);

@@ -130,7 +130,8 @@ public sealed partial class KnowledgeBase(
     }
 
     private static bool States(TraitEntry entry) =>
-        entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null;
+        !entry.Coating
+        && (entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null);
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {

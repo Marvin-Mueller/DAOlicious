@@ -94,6 +94,12 @@ Molluscs sepia
 Molluscs tintenfisch
 Molluscs vongole
 Molluscs weinbergschnecke
+Fish fischkuchen
+Molluscs achatschnecke
+Molluscs meeresschnecke
+Molluscs meerschnecke
+Molluscs strandschnecke
+Molluscs wellhornschnecke
 
 ## deliberate: The egg is the dish itself (fried, scrambled, quail or duck egg); a swap would be another dish.
 Egg entenei
@@ -214,6 +220,8 @@ Almond cantucci
 Almond mandelmilch
 Almond mandeloel
 Almond marzipan
+Almond mandelhoernchen
+Almond mandelstange
 
 ## open: No substitute fixes AnimalRennet for these entries yet.
 AnimalRennet grana
@@ -326,6 +334,8 @@ Egg spaetzli
 Egg tortellini
 Egg tortelloni
 Egg zimtstern
+Egg eierkuchen
+Egg palatschinke
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -440,6 +450,29 @@ Fructans wrap
 Fructans wraps
 Fructans zichorie
 Fructans zweikorn
+Fructans boden
+Fructans eierkuchen
+Fructans gipfel
+Fructans haselnussstange
+Fructans hoernchen
+Fructans kaesestange
+Fructans kipferl
+Fructans kuchen
+Fructans linzertorte
+Fructans mandelstange
+Fructans nugget
+Fructans nussecke
+Fructans nussstange
+Fructans palatschinke
+Fructans paniert
+Fructans schnecken
+Fructans strudel
+Fructans strudelblaetter
+Fructans torte
+Fructans torten
+Fructans vanillekipferl
+Fructans waehe
+Fructans waehen
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -696,6 +729,52 @@ Wheat grissini
 Wheat muffin
 Wheat vitalgluten
 Wheat zweikorn
+Gluten boden
+Gluten eierkuchen
+Gluten gipfel
+Gluten haselnussstange
+Gluten hoernchen
+Gluten kaesestange
+Gluten kipferl
+Gluten kuchen
+Gluten linzertorte
+Gluten mandelstange
+Gluten nugget
+Gluten nussecke
+Gluten nussstange
+Gluten palatschinke
+Gluten paniert
+Gluten schnecken
+Gluten strudel
+Gluten strudelblaetter
+Gluten torte
+Gluten torten
+Gluten vanillekipferl
+Gluten waehe
+Gluten waehen
+Wheat boden
+Wheat eierkuchen
+Wheat gipfel
+Wheat haselnussstange
+Wheat hoernchen
+Wheat kaesestange
+Wheat kipferl
+Wheat kuchen
+Wheat linzertorte
+Wheat mandelstange
+Wheat nugget
+Wheat nussecke
+Wheat nussstange
+Wheat palatschinke
+Wheat paniert
+Wheat schnecken
+Wheat strudel
+Wheat strudelblaetter
+Wheat torte
+Wheat torten
+Wheat vanillekipferl
+Wheat waehe
+Wheat waehen
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -734,6 +813,7 @@ GrassPollenFoods tomatenmark
 Hazelnut gianduja
 Hazelnut haselnussoel
 Hazelnut nutella
+Hazelnut haselnussstange
 
 ## open: No substitute fixes Honey for these entries yet.
 Honey honigkuchen
@@ -772,6 +852,8 @@ Lactose weisse kuvertuere
 Lactose weisse schoggi
 Lactose weisse schokolade
 Lactose zaziki
+Lactose eierkuchen
+Lactose palatschinke
 
 ## open: No substitute fixes Legumes for these entries yet.
 Legumes bockshornklee
@@ -1063,6 +1145,9 @@ Milk weisse kuvertuere
 Milk weisse schoggi
 Milk weisse schokolade
 Milk zaziki
+Milk eierkuchen
+Milk kaesestange
+Milk palatschinke
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
@@ -1228,6 +1313,13 @@ Nickel walnusskern
 Nickel walnussmehl
 Nickel walnussstueck
 Nickel zimtstern
+Nickel haselnussstange
+Nickel linzertorte
+Nickel mandelhoernchen
+Nickel mandelstange
+Nickel nussecke
+Nickel nussstange
+Nickel vanillekipferl
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
@@ -1524,6 +1616,13 @@ TreeNuts pistazienoel
 TreeNuts studentenfutter
 TreeNuts walnussoel
 TreeNuts zimtstern
+TreeNuts haselnussstange
+TreeNuts linzertorte
+TreeNuts mandelhoernchen
+TreeNuts mandelstange
+TreeNuts nussecke
+TreeNuts nussstange
+TreeNuts vanillekipferl
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnussoel

@@ -120,7 +120,7 @@ public sealed partial class TraitMatcher
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
         var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}")), NameHead(canonicalContent)), text);
-        _ = found.RemoveAll(f => IsSettledCut(f, found, text));
+        _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, Fold(canonicalContent).Length));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
