@@ -1332,3 +1332,13 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 1 TL Za'atar                           => - ; Sesame
 1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
 1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
+
+# --- the food before "in", and what it lies in (food-before-in) ---
+200 g getrocknete Tomaten in Olivenöl  => Nightshades, GrassPollenFoods ; - ; H=Avoid
+1 Dose Thon im Wasser                  => Fish, Nickel ; - ; H=Avoid
+100 g Rohschinken in Butter            => Meat, MammalMeat, Pork, Milk ; - ; H=Avoid
+100 g Oliven in Öl                     => - ; - ; H=Avoid
+1 Dose Ananas im eigenen Saft          => Nickel ; - ; H=Avoid
+400 g Rindfleisch in Rotwein           => Meat, MammalMeat, Sulphites, Alcohol, Salicylates ; - ; H=Avoid
+200 g Kartoffeln in der Schale         => Nightshades ; - ; H=WellTolerated
+50 g Rosinen in Rum eingelegt          => Alcohol, Fructose, Salicylates ; Sulphites ; H=Avoid

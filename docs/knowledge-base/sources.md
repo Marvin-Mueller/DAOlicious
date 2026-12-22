@@ -174,6 +174,13 @@ stays one line but is rated by every food it names (`JoinedFoods`): the worst hi
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
 whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
 whole stay one food.
+A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
+Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
+the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
+Bio-Qualität"), brine and the food's own juice are no food and drop out; an unknown medium
+("in Marinade") leaves a gap. The food's curated swaps are offered only when the medium
+carries no load of its own. "Thunfisch in Öl oder Wasser" is tuna in both cases. Fish the list
+rates by how it is kept ("Hering in Essig", canned fish) keeps that entry.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new

@@ -3796,6 +3796,23 @@
     "himbeere|s||200 g Himbeeren",
     "zucker|s||2 EL Zucker"
    ]
+  },
+  {
+   "id": "spaghetti-trockentomaten",
+   "title": "Spaghetti mit getrockneten Tomaten",
+   "steps": [
+    "Spaghetti in Salzwasser al dente kochen.",
+    "Tomaten in Streifen schneiden, mit dem Knoblauch andünsten.",
+    "Kichererbsen abspülen, zugeben und erwärmen.",
+    "Spaghetti untermischen und mit Basilikum bestreuen."
+   ],
+   "lines": [
+    "spaghetti|d|Gluten,Egg|400 g Spaghetti",
+    "getrocknete tomaten in olivenöl|d|Nightshades,Histamine|150 g getrocknete Tomaten in Olivenöl",
+    "kichererbsen im glas|s|Legumes|200 g Kichererbsen im Glas",
+    "knoblauch|s||1 Knoblauchzehe, gehackt",
+    "basilikum|g||1 Handvoll Basilikum"
+   ]
   }
  ]
 }

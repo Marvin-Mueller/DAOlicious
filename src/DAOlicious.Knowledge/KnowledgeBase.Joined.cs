@@ -1,0 +1,60 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>
+/// Lines that name more than one food: joined by "und" (<see cref="JoinedFoods"/>) or a food and
+/// what it lies in (<see cref="FoodInMedium"/>). Every food is rated, the line carries the worst.
+/// </summary>
+public sealed partial class KnowledgeBase
+{
+    /// <summary>
+    /// The foods of a joined line ("salz und pfeffer", "tomaten in olivenöl"), or none when the
+    /// name is one food or the lists know the whole name (a neutral food or an exact histamine
+    /// entry or alias).
+    /// </summary>
+    private IReadOnlyList<string> Joined(string canonicalName)
+    {
+        if (IsKnownWhole(canonicalName))
+        {
+            return [];
+        }
+
+        var joined = JoinedFoods.Parts(canonicalName);
+        return joined.Count == 0
+            ? FoodAndMedium(canonicalName)
+            : [.. joined.SelectMany(p => FoodAndMedium(p) is { Count: > 0 } foods ? foods : [p])];
+    }
+
+    /// <summary>
+    /// A fish the list rates by how it is kept ("Hering in Essig", "Lachs in der Dose") stays one
+    /// food: its fresh entry does not count for it.
+    /// </summary>
+    private IReadOnlyList<string> FoodAndMedium(string name) =>
+        IsKnownWhole(name)
+            || (sighi.HistamineOfPreservedFish(name) is not null && traits.Match(name).Contains.HasFlag(FoodTraits.Fish))
+                ? []
+                : FoodInMedium.Parts(name);
+
+    private bool IsKnownWhole(string canonicalName) =>
+        neutral.Contains(canonicalName)
+            || sighi.HistamineOf(canonicalName) is not null
+            || sighi.HistamineOfAlias(canonicalName) is not null;
+
+    /// <summary>
+    /// The food whose curated swaps fit the line: "Ananas in Wasser" takes the pineapple's. A
+    /// medium with a load of its own ("in Rotwein", "in Butter") stays in the pan after the swap,
+    /// so such a line keeps its whole name and gets no swap that claims to settle it.
+    /// </summary>
+    private string FoodToSwap(string canonicalName) =>
+        JoinedFoods.Parts(canonicalName).Count == 0
+            && Joined(canonicalName) is { Count: > 0 } parts
+            && parts.Skip(1).All(IsHarmless)
+                ? parts[0]
+                : canonicalName;
+
+    private bool IsHarmless(string medium) =>
+        SingleGap(medium, medium) == KnowledgeGap.None
+            && SingleProfile(medium, medium)?.ToLoad() is null
+                or { Histamine: ToleranceClass.WellTolerated, Lactose: LactoseLoad.None };
+}

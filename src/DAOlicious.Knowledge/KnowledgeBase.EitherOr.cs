@@ -34,7 +34,8 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        var parts = canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        string[] parts = [.. FoodInMedium.Alternatives(
+            canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))];
         if (parts.Length < 2)
         {
             return null;

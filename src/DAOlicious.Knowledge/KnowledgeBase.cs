@@ -150,18 +150,6 @@ public sealed partial class KnowledgeBase(
         return (whole.Match, histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
 
-    /// <summary>
-    /// The foods of a joined line ("salz und pfeffer"), or none when the whole name is a known
-    /// food of its own (a neutral food or an exact histamine entry or alias).
-    /// </summary>
-    private IReadOnlyList<string> Joined(string canonicalName) =>
-        JoinedFoods.Parts(canonicalName) is { Count: > 0 } parts
-            && !neutral.Contains(canonicalName)
-            && sighi.HistamineOf(canonicalName) is null
-            && sighi.HistamineOfAlias(canonicalName) is null
-                ? parts
-                : [];
-
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
         var match = traits.Match(canonicalName, rawText ?? string.Empty);
@@ -298,9 +286,11 @@ public sealed partial class KnowledgeBase(
                 },
             };
 
-        var own = substitutions.FindAll(canonicalName, context);
+        var food = FoodToSwap(canonicalName);
+        var own = substitutions.FindAll(food, context);
         return [.. own
-            .Concat(own.Count == 0 ? Inherited(canonicalName, context) : [])
+            .Concat(own.Count == 0 ? Inherited(food, context) : [])
+            .Select(s => s with { FromCanonical = canonicalName })
             .Concat(fromTraits)
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
