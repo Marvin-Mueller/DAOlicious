@@ -132,6 +132,9 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         return Task.FromResult(ImportOutcome.Success("reevaluated"));
     }
 
+    /// <summary>What the ingest would leave in a draft folder.</summary>
+    public Action<string>? OnExtract { get; set; }
+
     /// <summary>Gets the draft folders and files the worker handed over.</summary>
     public List<string> DraftCalls { get; } = [];
 
@@ -139,6 +142,7 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     public Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct)
     {
         DraftCalls.Add(draftFolder);
+        OnExtract?.Invoke(draftFolder);
         return Task.FromResult(_outcome);
     }
 

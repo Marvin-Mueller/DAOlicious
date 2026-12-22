@@ -182,11 +182,13 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    the branch is not `auto/*`. A developer's merge of `master` that only changes conflict
    spots is likewise reviewed as a delta.
 5. **Hand back right away:** whenever you set `auto:changes-requested` (findings, red CI,
-   conflict), fire the scheduled task "DAOlicious developer agent" (`fire_trigger`
-   without text, id via `list_triggers`, following the fire rules in limits.md) at the
-   end of the run, once per run, so the fix
-   starts within minutes instead of at the next hourly run. Same after a merge that left
-   other open approved PRs in conflict (`mergeable=false`).
+   conflict), and after a merge that left other open PRs in conflict (`mergeable=false`), the
+   fix should start within minutes. At the end of the run, `scripts/auto-triage.py review
+   --end` (same `--usage`/`--resets-at`) prints `handback_fires=<n>`: fire the scheduled task
+   "DAOlicious developer agent" that many times (`fire_trigger` without text, id via
+   `list_triggers`, one ledger comment per fire, fire rules in limits.md). One run rarely gets
+   through more than one PR, so a single run for all of them leaves the others waiting for
+   hours.
 
 ## 2a. PR hygiene (every run, before the end)
 
@@ -200,12 +202,12 @@ No open PR may be left lying around. Go through **all** open PRs:
   review the delta, approve the new SHA and turn auto-merge on again. On 2026-12-07 #70 and
   #74 sat approved with auto-merge on and a conflict, and nobody acted, because GitHub
   never merges a conflicting PR and the guard below only looked at the SHA. Not `auto/*`
-  (a `claude/…` branch): fire the developer trigger, which adopts it, except on protected
+  (a `claude/…` branch): `handback_fires` counts it and a developer adopts it, except on protected
   paths (watchdog, next point).
 - **Watchdog (30 minutes):** a PR waits too long when it has `auto:changes-requested` or a
   conflict, no active lock and no change for 30 min, or `auto:review-requested` without a
-  verdict for its head SHA for 30 min. Review the latter in this run; for the former fire
-  the developer trigger (once per run). This also covers handed-over `claude/…` PRs: the
+  verdict for its head SHA for 30 min. Review the latter in this run; the former count into
+  `handback_fires` (section 2, step 5). This also covers handed-over `claude/…` PRs: the
   developer adopts them (developer.md section 2). Exception: a `claude/…` PR that changes
   guardrail-protected paths (`scripts/guardrails.sh`) cannot be adopted and the developer
   triage leaves it out. Do not fire for it; post the stuck alert below right away, saying
@@ -213,7 +215,8 @@ No open PR may be left lying around. Go through **all** open PRs:
 - **Stale locks (30/60 minutes):** `auto:in-progress` without an unreleased
   `<!-- auto-lock run=… -->` comment and without activity for 30 min, or with one but no
   activity (commit, comment, label) for 60 min: remove the label, post one line
-  "Lock released: no activity since <time>", and fire the developer trigger (once per run).
+  "Lock released: no activity since <time>", and on a draft set `auto:changes-requested`
+  (otherwise it waits another 2 h); `handback_fires` then counts the PR.
 - **Stuck alert (60 minutes):** any open PR, draft or not, with no activity for 60 min that
   no rule in this run moved forward: alert once per head SHA. Post a PR comment
   `<!-- auto-watchdog stuck sha=<head-sha> -->` with one line on what it waits for (skip

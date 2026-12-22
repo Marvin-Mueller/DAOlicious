@@ -36,7 +36,8 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var shell = new AppShell(texts, colors, photos);
-        shell.Loaded += (_, _) => alarms.OpenWith(shell.OpenLinkAsync);
+        Func<string, Task> open = shell.OpenLinkAsync;
+        shell.Loaded += (_, _) => alarms.OpenWith(open);
         if (Environment.GetEnvironmentVariable("DAO_TIMER") is { } probe)
         {
             var end = DateTimeOffset.UtcNow.AddSeconds(int.Parse(probe, System.Globalization.CultureInfo.InvariantCulture)).ToUnixTimeMilliseconds();
@@ -55,6 +56,8 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
             };
         }
 
-        return new Window(shell) { Title = "DAOlicious" };
+        var window = new Window(shell) { Title = "DAOlicious" };
+        window.Destroying += (_, _) => alarms.CloseWith(open);
+        return window;
     }
 }

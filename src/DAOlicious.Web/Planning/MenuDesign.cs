@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 
@@ -16,10 +17,28 @@ public enum MenuPalette
     Fir = 2,
 
     /// <summary>Petrol.</summary>
-    Party = 3,
+    Petrol = 3,
 
     /// <summary>Leaf green.</summary>
-    Lemon = 4,
+    Leaf = 4,
+
+    /// <summary>Lavender.</summary>
+    Lavender = 5,
+
+    /// <summary>Deep rose.</summary>
+    Rose = 6,
+
+    /// <summary>Rust red.</summary>
+    Rust = 7,
+
+    /// <summary>Night blue.</summary>
+    Night = 8,
+
+    /// <summary>Red wine.</summary>
+    Wine = 9,
+
+    /// <summary>Slate grey, the quietest.</summary>
+    Slate = 10,
 }
 
 /// <summary>The drawing that grows out of the corner of a sheet; each value is a file in <c>img/menu/</c>.</summary>
@@ -34,11 +53,32 @@ public enum MenuOrnament
     /// <summary>Fir, eucalyptus and berries.</summary>
     Fir = 2,
 
-    /// <summary>Balloons and confetti.</summary>
-    Balloons = 3,
+    /// <summary>Paper fans and bunting.</summary>
+    Garland = 3,
 
     /// <summary>A lemon tree in blossom.</summary>
     Lemon = 4,
+
+    /// <summary>Lavender.</summary>
+    Lavender = 5,
+
+    /// <summary>Cherry blossom.</summary>
+    Blossom = 6,
+
+    /// <summary>Eucalyptus.</summary>
+    Eucalyptus = 7,
+
+    /// <summary>Maple leaves and berries.</summary>
+    Autumn = 8,
+
+    /// <summary>Fireworks and stars.</summary>
+    Stars = 9,
+
+    /// <summary>Vine leaves and grapes.</summary>
+    Vine = 10,
+
+    /// <summary>Coloured arcs, modern.</summary>
+    Arcs = 11,
 }
 
 /// <summary>The face of the menu's name.</summary>
@@ -49,6 +89,9 @@ public enum MenuLettering
 
     /// <summary>Italic.</summary>
     Italic = 1,
+
+    /// <summary>Without serifs.</summary>
+    Modern = 2,
 }
 
 /// <summary>
@@ -59,7 +102,9 @@ public enum MenuLettering
 /// <param name="Palette">The colours.</param>
 /// <param name="Ornament">The drawing.</param>
 /// <param name="Lettering">The face of the menu's name.</param>
-public sealed record MenuDesign(string Key, MenuPalette Palette, MenuOrnament Ornament, MenuLettering Lettering = MenuLettering.Upright)
+/// <param name="Name">What the household's own design is called; null for the app's designs.</param>
+public sealed record MenuDesign(
+    string Key, MenuPalette Palette, MenuOrnament Ornament, MenuLettering Lettering = MenuLettering.Upright, string? Name = null)
 {
     /// <summary>As the app itself looks.</summary>
     public static readonly MenuDesign Plain = new("plain", MenuPalette.Accent, MenuOrnament.None);
@@ -71,10 +116,10 @@ public sealed record MenuDesign(string Key, MenuPalette Palette, MenuOrnament Or
     public static readonly MenuDesign Christmas = new("christmas", MenuPalette.Fir, MenuOrnament.Fir);
 
     /// <summary>For birthdays.</summary>
-    public static readonly MenuDesign Birthday = new("birthday", MenuPalette.Party, MenuOrnament.Balloons);
+    public static readonly MenuDesign Birthday = new("birthday", MenuPalette.Petrol, MenuOrnament.Garland);
 
     /// <summary>For summer evenings.</summary>
-    public static readonly MenuDesign Summer = new("summer", MenuPalette.Lemon, MenuOrnament.Lemon);
+    public static readonly MenuDesign Summer = new("summer", MenuPalette.Leaf, MenuOrnament.Lemon);
 
     /// <summary>All designs in the order of the picker.</summary>
     public static readonly IReadOnlyList<MenuDesign> All = [Plain, Festive, Christmas, Birthday, Summer];
@@ -95,12 +140,24 @@ public sealed record MenuDesign(string Key, MenuPalette Palette, MenuOrnament Or
         {
             MenuPalette.Gold => "menu-look--gold",
             MenuPalette.Fir => "menu-look--fir",
-            MenuPalette.Party => "menu-look--party",
-            MenuPalette.Lemon => "menu-look--lemon",
+            MenuPalette.Petrol => "menu-look--petrol",
+            MenuPalette.Leaf => "menu-look--leaf",
+            MenuPalette.Lavender => "menu-look--lavender",
+            MenuPalette.Rose => "menu-look--rose",
+            MenuPalette.Rust => "menu-look--rust",
+            MenuPalette.Night => "menu-look--night",
+            MenuPalette.Wine => "menu-look--wine",
+            MenuPalette.Slate => "menu-look--slate",
             MenuPalette.Accent => null,
             _ => null,
         },
-        Lettering == MenuLettering.Italic ? "menu-lettering--italic" : null,
+        Lettering switch
+        {
+            MenuLettering.Italic => "menu-lettering--italic",
+            MenuLettering.Modern => "menu-lettering--modern",
+            MenuLettering.Upright => null,
+            _ => null,
+        },
     }.OfType<string>());
 
     /// <summary>Its drawing under <c>wwwroot</c>; null for type only.</summary>
@@ -108,14 +165,24 @@ public sealed record MenuDesign(string Key, MenuPalette Palette, MenuOrnament Or
     {
         MenuOrnament.Gilded => "img/menu/festive.svg",
         MenuOrnament.Fir => "img/menu/christmas.svg",
-        MenuOrnament.Balloons => "img/menu/birthday.svg",
+        MenuOrnament.Garland => "img/menu/birthday.svg",
         MenuOrnament.Lemon => "img/menu/summer.svg",
+        MenuOrnament.Lavender => "img/menu/lavender.svg",
+        MenuOrnament.Blossom => "img/menu/blossom.svg",
+        MenuOrnament.Eucalyptus => "img/menu/eucalyptus.svg",
+        MenuOrnament.Autumn => "img/menu/autumn.svg",
+        MenuOrnament.Stars => "img/menu/stars.svg",
+        MenuOrnament.Vine => "img/menu/vine.svg",
+        MenuOrnament.Arcs => "img/menu/arcs.svg",
         MenuOrnament.None => null,
         _ => null,
     };
 
-    /// <summary>The design of an address; null when it names none.</summary>
-    public static MenuDesign? Find(string? key) => All.FirstOrDefault(d => d.Key == key);
+    /// <summary>The design of an address, one of the app's or of the household's <paramref name="own"/>; null when it names none.</summary>
+    public static MenuDesign? Find(string? key, IReadOnlyList<MenuDesign> own) => All.Concat(own).FirstOrDefault(d => d.Key == key);
+
+    /// <summary>Whether an address may carry the key: a design of the app or the form of an own one, which may still be in the making.</summary>
+    public static bool IsKey([NotNullWhen(true)] string? key) => All.Any(d => d.Key == key) || MenuDesignStore.IsId(key);
 
     /// <summary>
     /// The design that suits a menu when nobody chose one: by its name, then by the occasion's
