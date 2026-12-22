@@ -22,9 +22,16 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   await expect(page.getByText('Diese Übersetzung ist noch nicht geprüft.')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  // The questions are folded on the page and shown in full screen.
+  // The questions are folded on the page: a tap opens and closes them, full screen shows them.
   const ask = card.locator('.allergy-card__ask .allergy-card__list');
   await expect(ask).toBeHidden();
+  const askSummary = card.locator('.allergy-card__ask > summary');
+  await askSummary.click();
+  await expect(ask).toBeVisible();
+  await askSummary.click();
+  await expect(ask).toBeHidden();
+  // The caution stays on the page, outside the card.
+  await expect(page.locator('.eat__hint')).toHaveText('Keine Garantie: Frag nach, wenn du unsicher bist.');
 
   const full = page.locator('[data-card-full]');
   await expect(full).toBeVisible();
@@ -42,6 +49,13 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   await expect(full).toBeFocused();
 
   expect(errors).toEqual([]);
+});
+
+test('The chosen language is in view, also the last one', async ({ page }) => {
+  await page.goto('/eating-out?language=pt');
+  const chosen = page.locator('.eat__languages').getByRole('button', { name: 'Português' });
+  await expect(chosen).toHaveAttribute('aria-pressed', 'true');
+  await expect(chosen).toBeInViewport();
 });
 
 test('A person\'s kitchen card opens from their settings page', async ({ page }) => {
