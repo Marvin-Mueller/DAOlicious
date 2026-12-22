@@ -29,6 +29,8 @@ public sealed class FrameWebView : BlazorWebView
     /// A recipe picture is no file of the app: its address is the web's, and the device answers it.
     /// An empty answer is a picture that cannot be read, which the page then leaves out.
     /// </summary>
+    /// <param name="request">Any request of the web view.</param>
+    /// <param name="photos">The recipe pictures on the device.</param>
     private static void AnswerPhoto(WebViewWebResourceRequestedEventArgs request, DevicePhotos photos)
     {
         var path = Uri.UnescapeDataString(request.Uri.AbsolutePath);
