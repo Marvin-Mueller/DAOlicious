@@ -29,6 +29,14 @@
                 }
                 <div class="ingredients__head">
                     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+                    @if (PortionsHref is not null)
+                    {
+                        @* Without portions nothing can scale: the only case worth a control on the page, as on the web. *@
+                        <div class="portions">
+                            <p class="portions__for"><Icon Name="users" />@T["Portions.AsWritten"]</p>
+                            <a class="portions__set" href="@PortionsHref">@T["Portions.Set"]</a>
+                        </div>
+                    }
                 </div>
                 @if (_unmarked.Count > 0)
                 {
@@ -70,7 +78,13 @@
         @if (Note is { Length: > 0 })
         {
             <section class="section recipe-note" aria-labelledby="note-heading">
-                <div class="recipe-note__head"><h2 id="note-heading" class="section__title">@T["Recipe.Note"]</h2></div>
+                <div class="recipe-note__head">
+                    <h2 id="note-heading" class="section__title">@T["Recipe.Note"]</h2>
+                    @if (NoteHref is not null)
+                    {
+                        <a class="btn btn--quiet" href="@NoteHref"><Icon Name="pencil" />@T["Recipe.Note.Edit"]</a>
+                    }
+                </div>
                 <p class="recipe-note__text">@Note</p>
             </section>
         }
@@ -105,6 +119,12 @@
 
     /// <summary>The household's note, if any.</summary>
     [Parameter] public string? Note { get; set; }
+
+    /// <summary>Where the note is changed; null where it cannot be.</summary>
+    [Parameter] public string? NoteHref { get; set; }
+
+    /// <summary>Where the recipe's portions are set; null when they are known or cannot be set.</summary>
+    [Parameter] public string? PortionsHref { get; set; }
 
     /// <summary>The own recipes that stand for a line (ADR 0073).</summary>
     [Parameter] public IReadOnlyList<StoredHomemadeLink> Homemade { get; set; } = [];
