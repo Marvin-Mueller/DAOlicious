@@ -133,3 +133,72 @@ test('Portions sheet: suggests what the table eats, saves the number and refuses
   await field.press('Enter');
   await expect(page.getByTestId('saved')).toHaveText('6');
 });
+
+const openScan = async (page: Page, query = '') => {
+  await page.goto(`/shopping/scan${query}`);
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+const typeNumber = async (page: Page, number: string) => {
+  await page.getByLabel('Oder Nummer eintippen').fill(number);
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click();
+};
+
+test('Scan: the camera comes first, its product is rated per person and ticks its line off', async ({ page }) => {
+  await openScan(page, '?camera=2000000000015');
+  await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  const panel = page.locator('.verdict-panel');
+  await expect(panel).toContainText('Passt nicht');
+  await expect(panel.locator('.why__item')).toContainText('Tomate');
+  await expect(panel.locator('.people__item', { hasText: 'Robin' })).toContainText('Passt');
+  await expect(page.getByText(/Daten: Open Food Facts, Stand/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Tomatensauce abhaken' }).click();
+  await expect(page.getByText('Tomatensauce abgehakt.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tomatensauce abhaken' })).toHaveCount(0);
+
+  // "Next product" reads again right away.
+  await page.getByRole('button', { name: 'Nächstes Produkt' }).click();
+  await expect(page.getByText('Wird bei Open Food Facts gesucht')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  await expect(page.getByText('Tomatensauce abgehakt.')).toHaveCount(0);
+});
+
+test('Scan: a typed number is checked, a wrong one stays for correction, a new product goes on the list', async ({ page }) => {
+  await openScan(page);
+  await expect(page.getByText('Kamera nicht verfügbar')).toBeVisible();
+  await typeNumber(page, '2000000000023');
+  await expect(page.getByRole('alert')).toContainText('Diese Nummer stimmt nicht.');
+  await expect(page.getByLabel('Oder Nummer eintippen')).toHaveValue('2000000000023');
+
+  await typeNumber(page, '2000 0000 0002 2');
+  await expect(page.locator('.verdict-panel')).toContainText('Passt laut Liste');
+  await page.getByRole('button', { name: 'Auf die Liste' }).click();
+  await expect(page.getByRole('button', { name: 'Haferdrink abhaken' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auf die Liste' })).toHaveCount(0);
+});
+
+test('Scan: a closed camera can be opened again, a failed one too, a refused one leaves the number field', async ({ page }) => {
+  await openScan(page, '?camera=closed');
+  await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toBeVisible();
+  await expect(page.getByText('Kamera nicht verfügbar')).toHaveCount(0);
+
+  await openScan(page, '?camera=failed');
+  await expect(page.getByText('Kamera nicht verfügbar')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toBeVisible();
+
+  await openScan(page, '?camera=refused');
+  await expect(page.getByText('Kamera nicht erlaubt')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toHaveCount(0);
+});
+
+test('Scan: an unknown product and a missing connection say so', async ({ page }) => {
+  await openScan(page);
+  await typeNumber(page, '2000000000039');
+  await expect(page.getByText('Produkt nicht gefunden')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auf die Liste' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Nächstes Produkt' }).click();
+  await typeNumber(page, '4006381333931');
+  await expect(page.getByText('Ohne Verbindung kann ich keine Produkte nachschlagen.')).toBeVisible();
+  await expect(page.getByLabel('Oder Nummer eintippen')).toHaveValue('4006381333931');
+});

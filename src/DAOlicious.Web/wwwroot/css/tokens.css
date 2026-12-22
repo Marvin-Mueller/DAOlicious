@@ -49,6 +49,7 @@
     --size-title-2:     1.375rem;  /* 22 */
     --size-title-3:     1.25rem;   /* 20 */
     --size-tab:         0.6875rem; /* 11 */
+    --size-card-read:   1.375rem;  /* 22, full-screen allergy card: reading text, so it grows fully with the text size */
     --type-large-title: var(--weight-strong) var(--size-large-title)/1.05 var(--font-display); /* page title */
     --type-title-1:   var(--weight-strong) var(--size-title-1)/1.15 var(--font-display);     /* recipe title, h1 */
     --type-title-2:   var(--weight-strong) var(--size-title-2)/1.2 var(--font-display); /* 22 sub-page and sheet title */

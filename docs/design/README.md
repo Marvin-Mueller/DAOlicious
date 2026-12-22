@@ -149,7 +149,9 @@ Picking a role: a line of facts (time, amount, state) is `subhead`, a sentence t
 `headline`. A component may add one line after the role: the weight (`--weight-strong` for a
 small heading or a button), the face or `font-variant-numeric`; `font` resets all of them, so it
 comes first. There are no loose text sizes; Stylelint refuses the old `--text-*` ones and any
-`font-size` token other than `--size-*` (a title that grows on wide screens).
+`font-size` token other than `--size-*` (a title that grows on wide
+screens, the full-screen allergy card). The mock-ups in `mockups/` are historical and may still
+name the old sizes.
 
 ### Dark mode
 
@@ -205,6 +207,8 @@ Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or
 `rem` follows, media queries keep their breakpoints. Rules for building with it:
 - Size text, spacing and tap targets in `rem` (they grow); a hard minimum that must not grow
   is `--tap-floor` (44 px). Pictures without text may keep their pixel size.
+- Text that is read, not a title, never takes a title role: titles grow less. The full-screen
+  allergy card uses `--size-card-read`, which grows in full.
 - `--size-title-1` and `--size-large-title` keep their normal pixel size at every text size: they
   are large already.
 - Large-text exceptions live in `css/text-size.css` under `:root[data-text]`, never on a page.

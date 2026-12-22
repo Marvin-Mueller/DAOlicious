@@ -52,7 +52,7 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 |---|---|
 | 18b `native-api` | Authenticated JSON API for household data (recipes with flags, profiles, groups, list, plan, diary), versioned contract, token per device after passkey sign-in, `.well-known` files for passkeys in apps |
 | 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.UI` and `src/DAOlicious.App` (ADR 0084): shared Razor screens for list, recipe page, shopping trip, cooking mode in a `BlazorWebView`; local SQLite cache and outbox; CI workflow `app.yml` |
-| 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating |
+| 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating (built, see "Product scanner as built") |
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
 | 18g `native-distribution` | TestFlight and Play internal testing; the maintainer's account decision |
@@ -399,6 +399,27 @@ web page fills its slots with what needs the household (pictures, how-tos, "How 
   timer on both pages. The drawn ingredient icons do not show there (an SVG sprite through `<use>`
   from `app://`); open, for 18c-4b.
 
+**Product scanner as built (18d).** The barcode button on the shopping list opens the sheet
+`/shopping/scan`; the camera comes first, the number field stays below it.
+
+- **Fit.** One answer for both: `ProductVerdict` (`DAOlicious.UI`) is what the web's
+  `ProductScanAnswer` and the app's `ProductScan` show. The rating is ADR 0032's, unchanged:
+  the server stores a product with flags, and `ProductEvaluation` (`DAOlicious.Runtime`) rates it on
+  the device for "Today for", like a recipe.
+- **Lookup.** `POST /api/app/v1/products/{barcode}` answers a known product, or starts the same import
+  job as the web and names it; `ProductLookup` (`DAOlicious.App.Core`) asks again until the job is
+  done, for 45 s at most. Only the number leaves the phone, never a picture.
+- **Camera.** iPhone and iPad: AVFoundation in a view of our own with light, close button and hint.
+  Android: Google's code scanner, which needs no camera permission and brings its own screen. Mac: no
+  camera, only the number field. A refused camera leaves the
+  number field and names the settings; one that only failed to start can be tried again.
+- **After the answer:** tick off the matching line, or put the product on the list. Both go through
+  `HouseholdSync` and work offline; the lookup needs a connection and says so.
+- **Only on the web so far:** label photo for a product without a German list, "keep as our product"
+  and "put away at home", because the app API has no routes for them.
+- **Not yet seen on a real device:** the camera itself, the light and the permission dialog. The
+  simulator has no camera, so CI only compiles them.
+
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
 app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
@@ -425,7 +446,7 @@ follows the renames, and the namespaces stay, so callers need no change; merge `
 right before handing over. MAUI workload
 downloads may be blocked in cloud containers; then 18c-3 to 18c-5 rely on `app.yml`.
 
-**Out of scope.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
+**Out of scope of 18c.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
 pantry and the remaining tabs (later stages of their own wishes).
 
 ## Test strategy

@@ -13,7 +13,8 @@ namespace DAOlicious.Web.Api;
 /// household's passkeys and gets a token per device; every other route needs that token as
 /// <c>Authorization: Bearer</c>. The routes only read stored data: recipes with the flags the
 /// ingest stored (the app rates on the device with the same domain code), people and groups.
-/// No import, no scoring, no network on this path (CLAUDE.md, ADR 0001).
+/// No import, no scoring, no network on this path (CLAUDE.md, ADR 0001); an unknown product is
+/// only queued for the ingest (<see cref="AppApiProducts"/>).
 /// </summary>
 public static class AppApi
 {
@@ -71,6 +72,8 @@ public static class AppApi
                 : Results.Json(new ErrorResponse("not_found"), statusCode: StatusCodes.Status404NotFound));
 
         _ = signedIn.MapAppStoredRecipes();
+
+        _ = signedIn.MapAppProducts();
 
         // Shopping list, week plan, diary and the household's additions to recipes with the outbox sync (18b part 2, 18c-4f).
         _ = signedIn.MapAppShopping().MapAppWeekPlan().MapAppDiary().MapAppRecipeSync();

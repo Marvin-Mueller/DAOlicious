@@ -42,6 +42,7 @@
             <span class="shop-item__by">@T["Shopping.AddedBy", string.Join(", ", by)]</span>
         }
     </span>
+    @End
 </button>
 
 @code {
@@ -71,6 +72,9 @@
 
     /// <summary>Slot for what the household noted about the item: its product and prices.</summary>
     [Parameter] public RenderFragment? Household { get; set; }
+
+    /// <summary>Slot at the row's end, after the name and notes: the last price.</summary>
+    [Parameter] public RenderFragment? End { get; set; }
 
     private string SubLine => string.Join(" · ", new[] { Line.Quantity }.Concat(ShowRecipes ? Line.Recipes : []).Where(s => s.Length > 0));
 
