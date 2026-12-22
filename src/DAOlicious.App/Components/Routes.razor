@@ -75,9 +75,6 @@
             _shown = true;
             StateHasChanged();
         }
-#if IOS
-        Spike.Shown(Address.Path ?? "");
-#endif
     }
 
     private async Task LeaveAsync(LocationChangingContext context)

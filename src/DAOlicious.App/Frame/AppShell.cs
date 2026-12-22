@@ -53,16 +53,13 @@ public sealed class AppShell : Shell
         }
 
         Items.Add(bar);
-#if IOS
-        _ = Spike.RunAsync(this);
-#endif
     }
 
     /// <summary>The frame's colours.</summary>
     public FrameColors Colors { get; }
 
     /// <summary>A started web view without a page, taken by the next push.</summary>
-    internal FrameWebView? Spare { get; private set; }
+    private FrameWebView? Spare { get; set; }
 
     private async Task OpenAsync(FrameAction action, string path)
     {
@@ -118,8 +115,6 @@ public sealed class AppShell : Shell
         });
         return page;
     }
-
-    internal void DropSpare() { Spare?.Release(); Spare = null; }
 
     private FrameWebView NewWebView() => new(new FrameAddress(OpenAsync));
 
