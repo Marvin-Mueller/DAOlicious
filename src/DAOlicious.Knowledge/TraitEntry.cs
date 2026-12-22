@@ -94,7 +94,12 @@ public sealed record TraitEntry(
     /// <summary>true = the words of the key count only as one name ("Pulled-Pork-Sauce", not "Pulled Pork + Sauce"), see TraitMatcher.Together.cs.</summary>
     bool Together = false,
     /// <summary>true = only a part of the food its trait names: "ohne Kasein" does not exclude milk, whey may remain.</summary>
-    bool Component = false)
+    bool Component = false,
+    /// <summary>
+    /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
+    /// folded; null = none.
+    /// </summary>
+    IReadOnlyList<string>? SpansBefore = null)
 {
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
