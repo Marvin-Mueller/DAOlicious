@@ -107,3 +107,35 @@ test('an opening left before it was complete still reports what is known', async
   const [opened] = await openings(page);
   expect(opened.ttfb).toBeGreaterThan(0);
 });
+
+test('an app opened on the sign-in page counts no later load as its opening', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone run only');
+  await asInstalledApp(page);
+  await page.goto('/sign-in', { waitUntil: 'load' });
+  expect(new URL(page.url()).pathname).toBe('/sign-in');
+
+  await page.goto('/week', { waitUntil: 'load' });
+  await expect.poll(async () => { await leave(page); return (await reported(page)).length; }).toBeGreaterThan(0);
+  expect(await openings(page)).toHaveLength(0);
+});
+
+// "Show me" on the news about the start times: the entries of the privacy page are long, and next
+// to a tall spot the text box lands outside the screen.
+for (const height of [844, 700]) {
+  test(`the step at the privacy page's speed entry is on the screen (${height} px high)`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'handy', 'phone run only');
+    await page.setViewportSize({ width: 390, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    // The news itself leaves the app with time; a step as long as its longest translation stays.
+    const step = { path: '/privacy', target: 'privacy-speed', title: 'Tiempos de arranque de la app', text: 'La app instalada mide ahora. '.repeat(7), page: false };
+    await page.route('**/privacy?*', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace('"tours":{', `"tours":{"probe":${JSON.stringify([step])},`) });
+    });
+    await page.goto('/privacy?tour=probe&new=1');
+
+    const tip = page.locator('.tour-tip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toBeInViewport({ ratio: 1 });
+  });
+}

@@ -111,7 +111,8 @@
     };
     let sendLaunch = () => {};
     const timing = performance.getEntriesByType?.('navigation')[0];
-    if (timing && !signedOut(first) && opensApp()) {
+    // opensApp first: an app opened on the sign-in page is open too, so a load after it is no opening.
+    if (timing && opensApp() && !signedOut(first)) {
         const ms = v => (v > 0 ? Math.round(v) : null);
         let fcp = null;
         let loaded = document.readyState === 'complete';

@@ -24,13 +24,14 @@ else
 
 @foreach (var (id, heading, items, note) in Sections())
 {
-    <section class="section" aria-labelledby="@id" data-tour="@(id is "privacy-legal" or "privacy-browser" ? id : null)">
+    <section class="section" aria-labelledby="@id" data-tour="@(id is "privacy-legal" ? id : null)">
         <h2 id="@id" class="section__title">@heading</h2>
         <ul class="list news-list">
             @foreach (var (title, text) in items)
             {
                 <li class="news-item">
-                    <p><strong class="news-item__title">@title</strong> @text</p>
+                    @* The title only: a whole entry fills a phone screen and pushes the text box of "Show me" off it. *@
+                    <p><strong class="news-item__title" data-tour="@(title == T["Privacy.Browser.Speed.Title"] ? "privacy-speed" : null)">@title</strong> @text</p>
                 </li>
             }
         </ul>

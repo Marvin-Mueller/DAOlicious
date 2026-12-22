@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /privacy privacy-browser
+spot: /privacy privacy-speed
 ---
 
 ## en
