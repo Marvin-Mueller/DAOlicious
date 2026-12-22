@@ -1,0 +1,151 @@
+/* Windows high contrast (`forced-colors: active`, design README "Contrast"). The browser swaps
+   every colour for the person's own few and drops shadows and gradients, so whatever only a
+   fill or a shadow showed is gone. This file gives those states back in system colours:
+   a chosen thing is Highlight, a surface gets an edge, glass turns solid.
+   `forced-color-adjust: none` stands only where a fill is the information itself.
+   :root:root outweighs the component rules, wherever they stand in the bundle. */
+@media (forced-colors: active) {
+    :root:root {
+        /* The traffic light keeps its colours; the ring shows the dot on any background. */
+        .verdict__dot,
+        .ingredients__dot,
+        .why__item::before {
+            forced-color-adjust: none;
+            outline: 1px solid CanvasText;
+        }
+
+        /* Tinted blocks and grouped controls: an edge instead of the tint. An outline, so
+           nothing moves. */
+        .verdict-panel,
+        .verdict--chip,
+        .notice,
+        .segmented,
+        .section-dock__item,
+        .cook-timer,
+        .plan-strip__day,
+        .avatar {
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+
+        /* Substitutes: the browser gives <mark> black text and then lays its own dark backplate
+           behind the chip in a step, black on black. The backplate only goes with `none`. */
+        mark.adapted {
+            forced-color-adjust: none;
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+            background: Canvas;
+            color: CanvasText;
+        }
+
+        /* Switch: a framed track with a knob; on is filled. */
+        .switch {
+            forced-color-adjust: none;
+            background: Canvas;
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+        .switch::after { background: CanvasText; }
+        .switch:checked { background: Highlight; }
+        .switch:checked::after { background: HighlightText; }
+        .switch:disabled { outline-color: GrayText; }
+        .switch:disabled::after { background: GrayText; }
+
+        /* Chosen: chips, segments, the active tab, pressed answers, a running timer. */
+        .chip:is([aria-pressed="true"], [aria-current="true"]),
+        .chip-choices .chip:has(input:checked),
+        .segmented__item[aria-current="page"],
+        .segmented--radio .segmented__item:has(input:checked),
+        .nav-item.active,
+        .plan-strip__day.is-today,
+        .tried__quick .btn[aria-pressed="true"],
+        .scan-view__torch[aria-pressed="true"],
+        .cook-voice[aria-pressed="true"],
+        .timer-chip.is-running,
+        .cook-timer--done,
+        .shop-item--done .shop-item__check {
+            forced-color-adjust: none;
+            border-color: Highlight;
+            background: Highlight;
+            color: HighlightText;
+        }
+        /* forced-color-adjust is inherited, so a child with its own colour keeps it on the fill. */
+        .segmented__item[aria-current="page"] .roadmap__count { color: inherit; }
+        .nav-item__pill { background: Highlight; }
+        .person-pick[aria-pressed="true"] .avatar { outline: 3px solid Highlight; }
+        .person-pick__tick,
+        .filter-group__mark {
+            forced-color-adjust: none;
+            background: Highlight;
+            color: HighlightText;
+        }
+
+        /* The accent swatches show the colour one picks; only the chosen one has the ring. */
+        .accent-picker__swatch { forced-color-adjust: none; }
+        .accent-picker__item[aria-current="page"] .accent-picker__swatch { outline-color: Highlight; }
+
+        /* Focus: fields that show it as a glow, and rings on top of a chosen fill. Not the
+           page title Blazor focuses after a navigation (app.css). The offset stays with the
+           component: rows in a clipped box draw their ring inside, or it would be cut off. */
+        :focus-visible:not([tabindex="-1"]) {
+            outline-width: 3px;
+            outline-style: solid;
+            outline-color: CanvasText;
+        }
+        .switch:focus-visible,
+        .section-dock__item:focus-visible { outline-offset: 2px; }
+        .input:focus,
+        .fsearch:focus-within,
+        .chip:has(input:focus-visible),
+        .segmented__item:has(input:focus-visible) { outline: 3px solid CanvasText; outline-offset: 2px; }
+
+        /* Glass and scroll edges: solid, so nothing shines through under the labels. */
+        .tabbar,
+        .section-dock,
+        .sheet,
+        .finder,
+        .fsearch,
+        .cook__top,
+        .glass-btn,
+        .back-link,
+        .photo-card__chip,
+        .photo-tile__label,
+        .today-hero__cap,
+        .recipe__timers .cook-timer:not(.cook-timer--done) {
+            background: Canvas;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+        .topbar::before,
+        .recipe__bar::before {
+            background: Canvas;
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+        .topbar::before { inset: 0; }
+
+        /* Progress: how far it is lies in the fill alone. */
+        .progress,
+        .cook__progress,
+        .cook__progress span { forced-color-adjust: none; }
+        .progress,
+        .cook__progress { border: 1px solid CanvasText; background: Canvas; }
+        .cook__progress { height: 0.5rem; }
+        .progress::-webkit-progress-bar { background: Canvas; }
+        .progress::-webkit-progress-value { background: Highlight; }
+        .progress::-moz-progress-bar { background: Highlight; }
+        .progress:not([value]) { background: repeating-linear-gradient(90deg, Highlight 0 0.5rem, Canvas 0.5rem 1rem); }
+        .cook__progress span { background: Highlight; }
+
+        /* Timer rings are SVG strokes, which the browser leaves alone. */
+        .cook-timer__track,
+        .timer-hero__track { stroke: GrayText; }
+        .cook-timer__arc,
+        .timer-hero__arc,
+        .timer-hero__tick { stroke: Highlight; }
+        .cook-timer--done :is(.cook-timer__label, .icon) { color: HighlightText; }
+        .cook-timer--done :is(.cook-timer__track, .cook-timer__tick) { stroke: HighlightText; }
+        .cook-timer--done .cook-timer__arc { stroke: transparent; }
+        .cook-timer--done .btn { background: HighlightText; color: Highlight; }
+    }
+}

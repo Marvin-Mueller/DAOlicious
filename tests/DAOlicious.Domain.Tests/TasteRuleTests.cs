@@ -13,6 +13,9 @@ public sealed class TasteRuleTests
     [InlineData("Käse", "butterkäse")]
     [InlineData("Koriander", "koriander")]
     [InlineData("alter Gouda", "alter gouda")]
+    [InlineData("Artischockenherzen", "artischockenherz")]
+    [InlineData("Tees", "tee")]
+    [InlineData("Ei", "ei")]
     [InlineData("  KORIANDER ", "koriander")]
     public void Matches_WordSingularOrCompoundHead(string dislike, string canonical) =>
         Assert.True(TasteRule.Matches(dislike, canonical));
@@ -20,11 +23,14 @@ public sealed class TasteRuleTests
     [Theory]
     [InlineData("Oliven", "olivenöl")] // head is the oil
     [InlineData("Eis", "reis")]        // too short for a compound tail
+    [InlineData("Eis", "ei")]          // ice cream is no plural of egg
+    [InlineData("x", "x")]             // too short to be a word
+    [InlineData(null, null)]
     [InlineData("Reis", "reibekäse")]
     [InlineData("Ei", "eigelb")]
     [InlineData("Tomate", "")]
     [InlineData("", "tomate")]
-    public void Matches_NotOtherIngredients(string dislike, string canonical) =>
+    public void Matches_NotOtherIngredients(string? dislike, string? canonical) =>
         Assert.False(TasteRule.Matches(dislike, canonical));
 
     [Theory]
@@ -33,6 +39,7 @@ public sealed class TasteRuleTests
     [InlineData("Mandeln", "mandelmus")]
     [InlineData("Cashews", "cashewmus")]
     [InlineData("Mandeln", "weisses mandelmus")]
+    [InlineData("Nuss", "nussmus")]
     [InlineData("Mandeln", "mandel")] // the plain match still holds
     [InlineData("Mandeln", "mandelbutter")]
     [InlineData("Cashews", "cashewbutter")]
@@ -85,6 +92,14 @@ public sealed class TasteRuleTests
     }
 
     [Fact]
+    public void Clean_NothingTyped_IsEmpty_AndTwoLettersAreEnough()
+    {
+        Assert.Empty(TasteRule.Clean((string?)null));
+        Assert.Empty(TasteRule.Clean((IEnumerable<string>?)null));
+        Assert.Equal(["Ei"], TasteRule.Clean([null!, "Ei"]));
+    }
+
+    [Fact]
     public void Find_OneNotePerPersonAndDislike_NeverAboutTheVerdict()
     {
         PersonProfile[] people =
@@ -118,6 +133,9 @@ public sealed class TasteRuleTests
     [InlineData("aceitunas", "aceituna")]
     [InlineData("limones", "limones")]
     [InlineData("Cilantro", "cilantro")]
+    [InlineData("Melonen", "melon")] // German plurals of words the languages share
+    [InlineData("Falafeln", "falafel")]
+    [InlineData("Filete", "filet")]
     public void MatchesTranslated_WholeNameInTheSingular(string dislike, string translated) =>
         Assert.True(TasteRule.MatchesTranslated(dislike, translated));
 
@@ -126,6 +144,7 @@ public sealed class TasteRuleTests
     [InlineData("aceituna", "aceite de oliva")]
     [InlineData("oliva", "aceite de oliva")] // Spanish head at the start
     [InlineData("rice", "rice vinegar")]
+    [InlineData("celeriac", "celery")]       // only "ies" turns into "y"
     [InlineData("olive", "")]
     [InlineData("", "olive")]
     public void MatchesTranslated_NotPhrasesWithAnotherHead(string dislike, string translated) =>
@@ -141,6 +160,14 @@ public sealed class TasteRuleTests
 
         Assert.Equal([new TasteNote("Robin", "olive", "olive"), new TasteNote("Robin", "Koriander", "koriander")], notes);
         Assert.Empty(english);
+    }
+
+    [Fact]
+    public void Find_OnlyTheTranslatedNameMatches_NamesIt()
+    {
+        PersonProfile[] people = [new("a", "Robin", IntoleranceSettings.Default, ["tomato"])];
+
+        Assert.Equal([new TasteNote("Robin", "tomato", "tomatoes")], TasteRule.Find(people, ["tomate"], ["tomatoes"]));
     }
 
     [Fact]
