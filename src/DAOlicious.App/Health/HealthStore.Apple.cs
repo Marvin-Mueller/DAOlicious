@@ -98,7 +98,7 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
     private Task<bool> DeleteAsync(HKObjectType type, NSPredicate which)
     {
         var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _health.DeleteObjects(type, which, (deleted, count, error) =>
+        _health.DeleteObjects(type, which, (deleted, _, error) =>
         {
             var fine = deleted || error is null || error.Code == (nint)(long)HKErrorCode.NoData;
             if (!fine)
@@ -106,7 +106,7 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
                 LogFailure(log, "delete", error?.LocalizedDescription);
             }
 
-            _ = done.TrySetResult(fine);
+            done.SetResult(fine);
         });
         return done.Task;
     }
