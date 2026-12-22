@@ -114,7 +114,7 @@ Take these in the order of the triage's `work:` lines, together with section 2: 
 does not wait until every handed-back PR is done.
 
 Draft PR on `auto/…`, not locked (see 0.6), either with `auto:changes-requested` or
-without activity for 2 h or with a stuck alert for its head: set the lock, take over and finish it (developer-build.md section 4d, then sections 5 and 6). This
+without activity for 2 h or with a stuck alert for its head that nobody has answered: set the lock, take over and finish it (developer-build.md section 4d, then sections 5 and 6). This
 also applies to drafts with `auto:changes-requested`: remove the label and bring the PR to
 "ready" via section 5. If a feature is not finished in one run, push the intermediate
 state, leave the PR as a draft and remove the lock; a later run will take it over.

@@ -215,7 +215,8 @@ No open PR may be left lying around. Go through **all** open PRs:
 - **Stale locks (30/60 minutes):** `auto:in-progress` without an unreleased
   `<!-- auto-lock run=… -->` comment and without activity for 30 min, or with one but no
   activity (commit, comment, label) for 60 min: remove the label, post one line
-  "Lock released: no activity since <time>"; `handback_fires` then counts the PR.
+  "Lock released: no activity since <time>", and on a draft set `auto:changes-requested`
+  (otherwise it waits another 2 h); `handback_fires` then counts the PR.
 - **Stuck alert (60 minutes):** any open PR, draft or not, with no activity for 60 min that
   no rule in this run moved forward: alert once per head SHA. Post a PR comment
   `<!-- auto-watchdog stuck sha=<head-sha> -->` with one line on what it waits for (skip
