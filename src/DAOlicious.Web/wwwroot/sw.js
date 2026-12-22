@@ -232,6 +232,21 @@ const until = res => Number(res.headers.get('x-dao-until') ?? 0);
 const isCurrent = res => known.follows && known.stamp !== null && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since && Date.now() < until(res)
     && res.headers.get('x-dao-stamp') === known.stamp && res.headers.get('x-dao-look') === known.look;
 
+// Opening the app (home screen icon, a new window) is a full load with no page of ours on
+// screen yet. Until the first paint the phone shows an empty screen, so a stored copy is shown
+// even when the device cannot tell yet whether it is current: a new day, or someone else's change
+// while the app was closed. The fetch behind it refreshes the page in place when it differs. A
+// copy older than our own last post, from another look or of a polling page still waits.
+const OPENING_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
+async function opening(event, req) {
+    if (req.mode !== 'navigate') return false;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    return windows.every(client => client.id === event.resultingClientId);
+}
+
+const opensOnOpening = res => known.follows && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since
+    && Date.now() - askedAt(res) < OPENING_MAX_AGE_MS && res.headers.get('x-dao-look') === known.look;
+
 // A full load of a copy from before a deploy names the script files of that time. Without them the
 // page would be dead, so it only opens when they are still here; a tab change keeps its scripts.
 async function hasFiles(res) {
@@ -324,8 +339,9 @@ async function page(event, req, url) {
     const path = url.pathname + url.search;
     checks.delete(path);
     const stored = opensAtOnce(req, url) ? await caches.open(PAGES).then(c => c.match(pageKey(url))) : undefined;
-    if (stored && isCurrent(stored) && (req.mode !== 'navigate' || await hasFiles(stored))) {
-        if (at - askedAt(stored) > RECENT_MS) {
+    const current = stored && (isCurrent(stored) || (await opening(event, req) && opensOnOpening(stored)));
+    if (current && (req.mode !== 'navigate' || await hasFiles(stored))) {
+        if (!isCurrent(stored) || at - askedAt(stored) > RECENT_MS) {
             const behind = check(url, stored.clone());
             checks.set(path, behind);
             event.waitUntil(behind);

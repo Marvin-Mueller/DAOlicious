@@ -265,6 +265,23 @@ test('Stored pages: a full load waits for the server when files of the copy are 
   expect(await load()).not.toContain('from the store');
 });
 
+test('Stored pages: opening the app shows a stored page at once, also one from yesterday, then the fresh one', async ({ page }) => {
+  await start(page, '/week');
+  await page.goto('/shopping');
+  await age(page, '/week', { 'x-dao-until': String(Date.now() - 1000) }, ['</h1>', ' from the store</h1>']);
+  // Opening the app: a full load with no other window of ours on screen.
+  const app = await page.context().newPage();
+  await page.close();
+  expect(await (await app.goto('/week'))!.text()).toContain('from the store');
+  await expect(app.locator('h1')).not.toContainText('from the store', { timeout: 10_000 });
+
+  // A full load while a window is open is no opening: a copy from yesterday waits for the server.
+  await app.goto('/shopping');
+  await age(app, '/week', { 'x-dao-until': String(Date.now() - 1000) }, ['</h1>', ' from the store</h1>']);
+  const second = await app.context().newPage();
+  expect(await (await second.goto('/week'))!.text()).not.toContain('from the store');
+});
+
 /** Holds back what the service worker asks for at this path: the first request, the second, … */
 const delayInTurn = async (page: Page, path: string, delays: number[]) => page.context().route(`**${path}`, async route => {
   const wait = route.request().serviceWorker() ? delays.shift() ?? 0 : 0;
