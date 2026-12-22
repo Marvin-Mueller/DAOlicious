@@ -6,7 +6,7 @@
 
 @if (Person is { } person)
 {
-    <SyncNotices Trouble="_trouble" Unsent="_unsent" Refused="_refused" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Diary)" />
+    <SyncNotices Trouble="_trouble" Unsent="_unsent" Refused="_refused" RefusedText="@T["Diary.Refused"]" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Diary)" />
     <DiaryLog People="_people" Person="(person.Id, person.Name)" Private="Session.Account?.PersonId == person.Id" Timeline="_timeline"
               Today="DateOnly.FromDateTime(Now)" Look="LookOf" OnGood="Good" OnComplaints="Complain" OnDelete="Delete" OnOlder="ShowAll" />
 }
@@ -27,6 +27,7 @@ else
     private SyncTrouble? _trouble;
     private bool _unsent;
     private IReadOnlyList<string>? _refused;
+    private readonly Dictionary<string, DiaryRecipeLook?> _looks = [];
 
     protected override void Read()
     {
@@ -37,15 +38,20 @@ else
             return;
         }
 
+        _looks.Clear();
         _people = [.. diary.People.Select(p => (p.Id, p.Name))];
         _timeline = DiaryTimeline.Of([.. diary.Entries.Where(e => e.PersonId == Person?.Id)], [], DateOnly.FromDateTime(Now), _all, data.ToLocal);
         _trouble = SyncTroubles.Of(Household.Problem);
         _unsent = data.IsWaiting(OutboxLane.Diary);
         var refused = data.Refused().Where(change => change.Lane == OutboxLane.Diary).ToList();
-        _refused = refused.Count == 0 ? null : [.. refused.OfType<DiaryAdded>().Select(added => added.RecipeTitle ?? added.Entry.Text).OfType<string>()];
+        _refused = refused.Count == 0 ? null : [.. refused.OfType<DiaryAdded>().Select(added => DiaryText.Label(added.Entry, added.RecipeTitle, T))];
     }
 
+    // A dish is often logged many times; reading and rating it once per state is enough.
     private DiaryRecipeLook? LookOf(string recipeId) =>
+        _looks.TryGetValue(recipeId, out var look) ? look : _looks[recipeId] = Rate(recipeId);
+
+    private DiaryRecipeLook? Rate(string recipeId) =>
         Household.Data is { } data && data.Recipe(recipeId) is { } stored && data.Household?.People.FirstOrDefault(p => p.Id == Person?.Id) is { } person
         && stored.EvaluatedFor([person.Settings]) is var rated
             ? new(null, rated.Verdict, rated.Uncertain)

@@ -19,8 +19,12 @@
     {
         <DiaryDaySection @key="day.Date" Day="day" Today="Today" Look="Look" Photos="false" DayRow="RowOf(day)">
             <Actions Context="entry">
-                <button type="button" class="btn btn--quiet btn--sm" @onclick="() => DeleteAsync(entry)"
-                        aria-label="@T["Diary.Delete", DiaryText.Label(entry, T)]"><Icon Name="x" /></button>
+                <MoreSheet Id="@($"diary-more-{entry.Id}")" Title="@DiaryText.Label(entry, T)" Label="@T["Diary.More.Label", DiaryText.Label(entry, T)]" ButtonClass="diary-item__more">
+                    <div class="more-sheet__danger">
+                        <button type="button" class="more-row more-row--danger" @onclick="() => DeleteAsync(entry)"
+                                aria-label="@T["Diary.Delete", DiaryText.Label(entry, T)]"><Icon Name="x" /><span>@T["Diary.Delete.Row"]</span></button>
+                    </div>
+                </MoreSheet>
             </Actions>
         </DiaryDaySection>
     }

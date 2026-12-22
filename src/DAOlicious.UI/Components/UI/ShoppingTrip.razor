@@ -16,7 +16,7 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
-<SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="Refused" OnRefusedSeen="OnRefusedSeen" />
+<SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="Refused" RefusedText="@T["App.Refused.Text"]" OnRefusedSeen="OnRefusedSeen" />
 
 @if (Lines.Count == 0)
 {

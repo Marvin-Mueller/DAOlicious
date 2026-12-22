@@ -259,13 +259,24 @@ test('Diary: "Gut" marks today, and an earlier day gets its answer with one tap'
 
 test('Diary: a deleted entry goes, earlier days come on request', async ({ page }) => {
   await openDiary(page);
-  await page.getByRole('button', { name: 'Eintrag löschen: Käsebrot' }).click();
+  const more = page.getByRole('button', { name: 'Mehr zu Käsebrot' });
+  const size = (await more.boundingBox())!;
+  expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44);
+  await more.click();
+  const remove = page.getByRole('button', { name: 'Eintrag löschen: Käsebrot' });
+  await expect(remove).toBeVisible();
+  await page.getByRole('dialog', { name: 'Käsebrot' }).getByRole('button', { name: 'Fertig' }).click();
+  await expect(remove).toBeHidden();
+  await expect(day(page, 'Montag').locator('.diary-item__title', { hasText: 'Käsebrot' })).toBeVisible();
+
+  await more.click();
+  await remove.click();
   await expect(page.getByText('Käsebrot')).toHaveCount(0);
   await expect(page.locator('.diary__days')).toBeFocused();
 
   await expect(page.getByText('Alte Mahlzeit')).toHaveCount(0);
   await page.locator('.diary__older').click();
-  await expect(page.getByText('Alte Mahlzeit')).toBeVisible();
+  await expect(page.locator('.diary-item__title', { hasText: 'Alte Mahlzeit' })).toBeVisible();
   await expect(page.locator('.diary__older')).toHaveCount(0);
 });
 
@@ -300,6 +311,15 @@ test('Diary: a meal is a planned dish or a typed text, at the time somebody pick
   await openDiary(page, '/diary/meal');
   await page.getByRole('button', { name: 'Kürbissuppe' }).click();
   await expect(day(page, 'Heute').locator('.diary-item', { hasText: 'Kürbissuppe' })).toHaveCount(2);
+});
+
+test('Diary: a refused entry is named and says to log it again', async ({ page }) => {
+  await openDiary(page, '/diary?refused=Kopfschmerzen');
+  const notice = page.getByRole('alert').filter({ hasText: 'Nicht alles wurde übernommen' });
+  await expect(notice).toContainText('Kopfschmerzen');
+  await expect(notice).toContainText('Trag es nochmal ein.');
+  await notice.getByRole('button', { name: 'Schließen' }).click();
+  await expect(notice).toHaveCount(0);
 });
 
 test('Diary: another person has a diary of their own', async ({ page }) => {

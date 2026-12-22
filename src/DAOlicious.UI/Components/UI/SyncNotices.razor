@@ -11,7 +11,7 @@ else if (Unsent && Trouble is { } trouble)
     </Notice>
 }
 
-<RefusedNotice Refused="Refused" Text="@T["App.Refused.Text"]" OnSeen="OnRefusedSeen" />
+<RefusedNotice Refused="Refused" Text="@RefusedText" OnSeen="OnRefusedSeen" />
 
 @code {
     /// <summary>Why the page is not in step with the server; null when it is.</summary>
@@ -22,6 +22,9 @@ else if (Unsent && Trouble is { } trouble)
 
     /// <summary>Names of what the server did not take, empty when only changes without a name were refused; null when it took all.</summary>
     [Parameter] public IReadOnlyList<string>? Refused { get; set; }
+
+    /// <summary>What the person can do about <see cref="Refused"/>.</summary>
+    [Parameter, EditorRequired] public string RefusedText { get; set; } = "";
 
     /// <summary>The person closed the notice about <see cref="Refused"/>.</summary>
     [Parameter] public EventCallback OnRefusedSeen { get; set; }

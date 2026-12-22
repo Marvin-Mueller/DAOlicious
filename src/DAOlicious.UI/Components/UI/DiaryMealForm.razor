@@ -5,7 +5,7 @@
     @if (Dishes.Count > 0)
     {
         <fieldset class="field">
-            <legend class="field__label">@T["Diary.Meal.Planned"]</legend>
+            <legend class="field__label">@T["Diary.Meal.PlannedToday"]</legend>
             <div class="chip-choices">
                 @foreach (var (id, title) in Dishes)
                 {

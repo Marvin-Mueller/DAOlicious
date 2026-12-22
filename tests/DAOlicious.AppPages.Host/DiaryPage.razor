@@ -3,8 +3,10 @@
 @page "/diary/complaint"
 @rendermode InteractiveServer
 @inject NavigationManager Navigation
+@inject Texts T
 @using DAOlicious.Domain
 @using DAOlicious.Web.Diary
+@using DAOlicious.Web.Localization
 @using DAOlicious.Web.Navigation
 @* The app's diary tab and its two sheets over entries in memory: here a sheet takes the page's place
    until it logs. ?empty=, ?trouble=, ?unsent= and ?refused= set the states around it. *@
@@ -19,7 +21,7 @@ else if (_path == AppRoutes.DiaryComplaint)
 }
 else
 {
-    <SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="_refused" OnRefusedSeen="() => _refused = null" />
+    <SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="_refused" RefusedText="@T["Diary.Refused"]" OnRefusedSeen="() => _refused = null" />
     <DiaryLog People="_people" Person="_people.First(p => p.Id == _person)" Private="@(_person == "alex")" Timeline="Timeline" Today="_today"
               Look="@(id => id == "soup" ? new(null, Verdict.Yellow, false) : null)"
               OnGood="@(day => Add(new("", _person, At(day.ToDateTime(new(12, 0))), DiaryKind.NoComplaints)))"

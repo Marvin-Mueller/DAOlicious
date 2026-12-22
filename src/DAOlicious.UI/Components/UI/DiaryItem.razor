@@ -100,5 +100,8 @@
     /// <summary>Slot at the row's end: deleting the entry and more.</summary>
     [Parameter] public RenderFragment<DiaryEntry>? Actions { get; set; }
 
-    private DiaryRecipeLook? Recipe => (Row.Entry?.RecipeId ?? Row.RecipeId) is { } id ? Look(id) : null;
+    private DiaryRecipeLook? Recipe { get; set; }
+
+    // Once per row: in the app a look reads the recipe from the device and rates it.
+    protected override void OnParametersSet() => Recipe = (Row.Entry?.RecipeId ?? Row.RecipeId) is { } id ? Look(id) : null;
 }

@@ -1,5 +1,7 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Api;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
@@ -60,6 +62,19 @@ public sealed class DiaryTimelineTests
     [InlineData(DiaryMood.Complaints, new[] { DiaryKind.NoComplaints, DiaryKind.Complaint })]
     public void Mood_IsWhatTodaysEntriesSay(DiaryMood mood, DiaryKind[] today) =>
         Assert.Equal(mood, Of([.. today.Select(kind => Entry(0, 12, kind)), Entry(1, 12, DiaryKind.Complaint)]).Mood);
+
+    [Fact]
+    public void Label_NamesWhatADeviceLogged_WhateverItsKind()
+    {
+        var texts = Texts.For(UiLanguage.German);
+        Assert.Equal("Suppe", DiaryText.Label(Add(DiaryKind.Meal), "Suppe", texts));
+        Assert.Equal("Käsebrot", DiaryText.Label(Add(DiaryKind.Meal, "Käsebrot"), null, texts));
+        Assert.Equal("Übelkeit", DiaryText.Label(Add(DiaryKind.Complaint, complaints: Complaints.Nausea), null, texts));
+        Assert.Equal("Ohne Beschwerden", DiaryText.Label(Add(DiaryKind.NoComplaints), null, texts));
+    }
+
+    private static AppDiaryAdd Add(DiaryKind kind, string? text = null, Complaints complaints = Complaints.None) =>
+        new("id", "p1", DateTimeOffset.UnixEpoch, kind, Text: text, Complaints: complaints);
 
     private static DiaryTimeline Of(IReadOnlyList<DiaryEntry> entries, bool all = false) =>
         DiaryTimeline.Of(entries, [], Today, all, at => at.DateTime);
