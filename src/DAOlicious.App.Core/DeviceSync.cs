@@ -8,7 +8,7 @@ namespace DAOlicious.App.Core;
 /// a sent change needs no second call. One run at a time; a lane the server fails on keeps its
 /// changes and does not hold back the others.
 /// </summary>
-internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvider time) : IDisposable
+internal sealed class DeviceSync(DeviceStore store, DevicePhotos photos, AppApiClient api, TimeProvider time) : IDisposable
 {
     /// <summary>Starts the id of a meal the server does not know yet.</summary>
     public const string LocalMealPrefix = "local-";
@@ -89,7 +89,10 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
         {
             _checkedToken = null;
             _recipes = default;
-            store.Clear(unlessWaiting);
+            if (store.Clear(unlessWaiting))
+            {
+                photos.Clear();
+            }
         }
         finally
         {
@@ -114,7 +117,11 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
     private async Task CheckAccountAsync(AppApiClient account, CancellationToken cancel)
     {
         var household = await account.HouseholdAsync(cancel).ConfigureAwait(false);
-        store.UseAccount(household.Me.Id);
+        if (store.UseAccount(household.Me.Id))
+        {
+            photos.Clear();
+        }
+
         store.Write(DeviceStore.Household, household);
         _checkedToken = account.Token;
     }
@@ -129,6 +136,7 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
         if (answer.Recipes is { } recipes)
         {
             store.WriteRecipes(answer.Version, recipes);
+            photos.KeepOnly(recipes.Select(DeviceData.PhotoOf));
         }
         else
         {
