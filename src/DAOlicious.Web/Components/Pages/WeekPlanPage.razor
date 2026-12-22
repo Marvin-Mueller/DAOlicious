@@ -30,7 +30,7 @@
                 <form method="post" data-enhance action="/week/shopping" class="plan-shop">
                     <AntiforgeryToken />
                     <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
-                    <button type="submit" class="icon-btn plan-shop__btn" data-tour="plan-shop" aria-label="@T["Plan.ToShopping"]" title="@T["Plan.ToShopping"]"><Icon Name="bag" /></button>
+                    <button data-day-bound type="submit" class="icon-btn plan-shop__btn" data-tour="plan-shop" aria-label="@T["Plan.ToShopping"]" title="@T["Plan.ToShopping"]"><Icon Name="bag" /></button>
                 </form>
             }
             </AreaGate>
@@ -118,10 +118,10 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     <form method="post" data-enhance action="/week/fill" class="plan-fill" data-tour="plan-fill">
         <AntiforgeryToken />
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
-        <button type="submit" class="btn btn--secondary"><Icon Name="sparkle" />@T["Plan.Fill"]</button>
+        <button data-day-bound type="submit" class="btn btn--secondary"><Icon Name="sparkle" />@T["Plan.Fill"]</button>
         @if (_canSurprise)
         {
-            <button type="submit" name="@MealPlanEndpoints.ModeParam" value="@WeekFillMode.LikedValue" class="btn btn--secondary" data-tour="plan-surprise"><Icon Name="star" />@T["Plan.Surprise"]</button>
+            <button data-day-bound type="submit" name="@MealPlanEndpoints.ModeParam" value="@WeekFillMode.LikedValue" class="btn btn--secondary" data-tour="plan-surprise"><Icon Name="star" />@T["Plan.Surprise"]</button>
         }
     </form>
 }

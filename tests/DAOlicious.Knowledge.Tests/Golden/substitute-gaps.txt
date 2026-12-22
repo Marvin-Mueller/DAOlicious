@@ -34,6 +34,7 @@ Fish aal
 Fish aalrutte
 Fish aesche
 Fish aitel
+Fish albacore
 Fish anchovi
 Fish bacalao
 Fish baccala
@@ -112,6 +113,7 @@ Fish lodde
 Fish lotte
 Fish loup de mer
 Fish lumb
+Fish mahi
 Fish mahi mahi
 Fish mahimahi
 Fish makrele
@@ -180,9 +182,11 @@ Fish thon
 Fish thunfisch
 Fish tilapia
 Fish tobiko
+Fish tonno
 Fish truesche
 Fish trueschenleber
 Fish turbot
+Fish tuna
 Fish unagi
 Fish waller
 Fish wels
@@ -520,6 +524,7 @@ Fructans crepe
 Fructans croissant
 Fructans crouton
 Fructans dinkel
+Fructans dinkelmilch
 Fructans dunst
 Fructans eierteigwaren
 Fructans einkorn
