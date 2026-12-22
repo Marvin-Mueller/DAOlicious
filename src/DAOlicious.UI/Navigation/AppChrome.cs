@@ -15,6 +15,14 @@ public static class AppChrome
         return new(t[tab.TextKey]) { Actions = [Help(t, tab.Path), Settings(t)] };
     }
 
+    /// <summary>Chrome of the native app's shopping list: the product check stands first, as on the web's title line.</summary>
+    /// <param name="t">Texts in the reader's language.</param>
+    public static PageChrome ForShopping(Texts t)
+    {
+        var tab = ForTab(t, AppRoutes.Tabs.First(tab => tab.Path == "/shopping"));
+        return tab with { Actions = [new("scan", "barcode", t["Scan.Open"], new ChromeOpen(AppRoutes.Scan)), .. tab.Actions] };
+    }
+
     /// <summary>Help for the page it is tapped on.</summary>
     /// <param name="t">Texts in the reader's language.</param>
     /// <param name="from">Path of that page; null on the help pages themselves.</param>

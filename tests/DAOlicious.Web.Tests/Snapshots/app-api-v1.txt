@@ -5,6 +5,7 @@ GET household -> AppHouseholdResponse
 GET recipes -> AppRecipeListResponse
 GET recipes/{id} -> RecipeDetail
 GET stored-recipes -> AppStoredRecipesResponse
+POST products/{barcode}, GET products/{barcode}?job= -> AppProductResponse
 GET shopping-list -> AppShoppingListResponse
 POST shopping-list/sync (request) -> AppShoppingSyncRequest
 GET week-plan -> AppWeekPlanResponse
@@ -75,6 +76,13 @@ AppPlanSyncRequest
 AppPlanSyncResponse
   plan: AppWeekPlanResponse
   rejected: int[]
+
+AppProductResponse
+  job: Guid?
+  product: ProductReadModel?
+  state: AppProductState
+
+AppProductState = "Found" | "Looking" | "Failed" | "Busy"
 
 AppRecipeListResponse
   recipes: AppRecipeSummary[]
@@ -317,6 +325,28 @@ PlannedMeal
   meal: MealSlot
   recipeId: string
   recipeTitle: string
+
+ProductLabelLine
+  canonicalName: string
+  nested: bool
+  raw: string
+
+ProductReadModel
+  barcode: string
+  brand: string
+  fetchedAt: date-time
+  flags: FlaggedIngredientDto[]
+  fromLabel: bool
+  lactoseFree: bool
+  lines: ProductLabelLine[]
+  name: string
+  quantity: string
+  sourceModified: date-time?
+  state: ProductState
+  traces: string[]
+  unknown: string[]
+
+ProductState = "Ok" | "NoIngredients" | "OtherLanguage" | "NotFound"
 
 RecipeDetail
   chosenCandidates: int?[]?

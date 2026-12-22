@@ -34,6 +34,11 @@
     font: var(--type-headline);
     font-weight: var(--weight-regular);
     line-height: var(--leading-body);
+    /* Allergen words are long ("Nachtschattengewächse") and must never leave the screen; short
+       food names stay whole. */
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 14 5 5;
 }
 
 .allergy-card__title {
@@ -98,9 +103,8 @@
     box-shadow: none;
     overflow-y: auto;
     padding: var(--space-12) var(--space-6) var(--space-8);
-    font: var(--type-title-2);
-    font-family: var(--font-body);
-    font-weight: var(--weight-regular);
+    font: var(--type-body);
+    font-size: var(--size-card-read);
     line-height: var(--leading-body);
 }
 
@@ -109,8 +113,12 @@
 }
 
 .allergy-card--full .allergy-card__heading {
-    font: var(--type-title-2);
-    font-family: var(--font-body);
+    font: var(--type-headline);
+    font-size: var(--size-card-read);
+}
+
+.allergy-card--full .allergy-card__person {
+    font-size: var(--size-card-read);
 }
 
 .eat__actions {
