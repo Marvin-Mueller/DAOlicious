@@ -56,6 +56,24 @@ public sealed partial class NameTranslationsTests
     }
 
     [Fact]
+    public void EveryTraitAlternative_HasEnglishAndSpanish()
+    {
+        var missing = TraitMatcher.LoadEmbedded().Entries
+            .SelectMany(e => e.Alternatives)
+            .SelectMany(a => new[] { a.ToDisplay, a.Note })
+            .Where(text => text.Length > 0 && !Complete(text))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    [Theory]
+    [InlineData(KnowledgeBase.LabelCheckNote)]
+    [InlineData(KnowledgeBase.EitherOrNote)]
+    public void EveryNoteFromCode_HasEnglishAndSpanish(string note) => Assert.True(Complete(note));
+
+    [Fact]
     public void EveryLactoseOnlyName_HasEnglishAndSpanish()
     {
         var json = File.ReadAllText(Path.Combine(RepoRoot, "src", "DAOlicious.Knowledge", "data", "lactose.json"));
