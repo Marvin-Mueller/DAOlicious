@@ -16,8 +16,10 @@
         <p class="menu-paper__numeral" aria-hidden="true">@number</p>
     }
     <div class="menu-paper__main">
-        <p class="menu-paper__kicker">@Dates</p>
-        <h2 id="menu-title" class="menu-cover__title">@Title</h2>
+        <div class="menu-paper__name">
+            <p class="menu-paper__kicker">@Dates</p>
+            <h2 id="menu-title" class="menu-cover__title">@Title</h2>
+        </div>
         <div class="menu-cover__days">
         @foreach (var day in Booklet.Days)
         {

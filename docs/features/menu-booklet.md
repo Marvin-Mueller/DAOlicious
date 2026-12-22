@@ -58,8 +58,8 @@ by day, one sheet per recipe and the shopping list.
    default that was shown, so only a switch moved by hand counts as a choice.
 10. **One picture per sheet, and it leads:** a recipe opens with its photo, edge to edge at the top,
     taking the height the text leaves free, and melts into the paper towards the text. The fade is drawn into
-    the picture itself (`js/menu-photos.js`), starts earlier in a dark photo and ends in the paper's
-    white. A long recipe (over 20 lines) has photo and ingredients on
+    the picture itself (`js/menu-photos.js`) and ends in the paper's white. A dark photo (its lower
+    corners decide) would turn to grey fog on the way: it runs into its own dark instead, and the name stands on it in white. A long recipe (over 20 lines) has photo and ingredients on
     one sheet and the steps on the next. A photo narrower than 800 px takes the top right
     corner instead of blurring, and melts towards the name beside it as well. Without a photo the design's drawing takes the corner, in the plain
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
@@ -73,4 +73,5 @@ by day, one sheet per recipe and the shopping list.
 - **A boxed photo with rounded corners:** looks like a web card on paper.
 - **A straight edge between photo and paper:** too hard next to the quiet type.
 - **A fade as CSS mask or gradient:** depends on the PDF viewer (point 6).
+- **A dark photo fading to white:** a grey veil over the dish.
 - **A torn or cloudy edge:** compared on four photos; it draws the eye away from the dish.
