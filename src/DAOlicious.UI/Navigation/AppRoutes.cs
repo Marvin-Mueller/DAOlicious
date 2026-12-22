@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace DAOlicious.Web.Navigation;
 
 /// <summary>How the native app shows a route (ADR 0088, point 4).</summary>
@@ -11,6 +13,9 @@ public enum AppRouteKind
 
     /// <summary>A page of the web app, opened in the in-app browser.</summary>
     Browser = 2,
+
+    /// <summary>A sheet over the page it was opened from. The web shows the same content in a popover, without a route.</summary>
+    Sheet = 3,
 }
 
 /// <summary>What the frame does with a tapped link.</summary>
@@ -27,6 +32,9 @@ public enum FrameAction
 
     /// <summary>Open the web app's page in the in-app browser.</summary>
     OpenBrowser = 3,
+
+    /// <summary>Show a native sheet with its own web view over the current page.</summary>
+    Present = 4,
 }
 
 /// <summary>One route of the app; <paramref name="Template"/> is written like a Razor <c>@page</c>.</summary>
@@ -57,6 +65,10 @@ public static class AppRoutes
         .. Tabs.Select(tab => new AppRoute(tab.Path, AppRouteKind.Tab)),
 
         new("/recipe/{Id}", AppRouteKind.Page),
+
+        // Only the app has these addresses: number of the reason, blocking ones first.
+        new("/recipe/{Id}/why/{Number}", AppRouteKind.Sheet),
+        new("/recipe/{Id}/swap/{Number}", AppRouteKind.Sheet),
 
         // Not in the shared components yet.
         new("/recipe/{Id}/cook", AppRouteKind.Browser),
@@ -116,9 +128,20 @@ public static class AppRoutes
             {
                 AppRouteKind.Tab => FrameAction.SwitchTab,
                 AppRouteKind.Page => FrameAction.Push,
+                AppRouteKind.Sheet => FrameAction.Present,
                 AppRouteKind.Browser => FrameAction.OpenBrowser,
                 _ => FrameAction.OpenBrowser,
             };
+
+    /// <summary>Address of the sheet that says why an ingredient is marked.</summary>
+    /// <param name="recipeId">The recipe.</param>
+    /// <param name="number">Position of the reason, from 1.</param>
+    public static string Why(string recipeId, int number) => string.Create(CultureInfo.InvariantCulture, $"/recipe/{recipeId}/why/{number}");
+
+    /// <summary>Address of the sheet about a reason's substitute.</summary>
+    /// <param name="recipeId">The recipe.</param>
+    /// <param name="number">Position of the reason, from 1.</param>
+    public static string Swap(string recipeId, int number) => string.Create(CultureInfo.InvariantCulture, $"/recipe/{recipeId}/swap/{number}");
 
     /// <summary>The path without query, fragment and trailing slash, always with a leading one.</summary>
     public static string PathOnly(string path)
