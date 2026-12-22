@@ -31,6 +31,13 @@ public class FoodInMediumTests
     [InlineData("gurken in einer marinade", new[] { "gurken", "marinade" })]
     [InlineData("sardinen in zitronensaft", new[] { "sardinen", "zitronensaft" })]
     [InlineData("tomaten in scheiben in öl", new[] { "tomaten", "öl" })]
+    [InlineData("pfirsiche in rum-sirup", new[] { "pfirsiche", "rum-sirup" })] // the hyphen hides no food
+    [InlineData("pfirsiche in rum sirup", new[] { "pfirsiche", "rum sirup" })]
+    [InlineData("hähnchen in tomaten saft", new[] { "hähnchen", "tomaten saft" })]
+    [InlineData("gurken in tomaten-würfeln", new[] { "gurken", "tomaten-würfeln" })]
+    [InlineData("hähnchen in tomaten-saft", new[] { "hähnchen", "tomaten-saft" })]
+    [InlineData("speisestärke in milch angerührt", new[] { "speisestärke", "milch" })]
+    [InlineData("fisch in würzigem sud", new[] { "fisch", "würzigem sud" })]
     public void Parts_AreTheFoodAndWhatItLiesIn(string canonical, string[] expected) =>
         Assert.Equal(expected, FoodInMedium.Parts(canonical));
 
@@ -42,6 +49,19 @@ public class FoodInMediumTests
     [InlineData("karotten in feine würfel geschnitten", "karotten")]
     [InlineData("eier in grösse m", "eier")]
     [InlineData("milch in bio-qualität", "milch")]
+    [InlineData("pfirsiche in leicht gezuckertem sirup", "pfirsiche")]
+    [InlineData("butter in flöckchen", "butter")]
+    [InlineData("parmesan im stück", "parmesan")]
+    [InlineData("parmesan in spänen", "parmesan")]
+    [InlineData("huhn im ganzen", "huhn")]
+    [InlineData("äpfel in spalten", "äpfel")]
+    [InlineData("mandeln in blättchen", "mandeln")]
+    [InlineData("schokolade in raspeln", "schokolade")]
+    [InlineData("pizzatomaten im tetra pak", "pizzatomaten")]
+    [InlineData("mozzarella in stücke gezupft", "mozzarella")]
+    [InlineData("karotten in 2-cm-würfel", "karotten")]
+    [InlineData("thunfisch im eigenen sud", "thunfisch")]
+    [InlineData("thunfisch in eigenem aufguss", "thunfisch")]
     public void Parts_LeaveOutPacksCutsAndGrades(string canonical, string food) =>
         Assert.Equal([food], FoodInMedium.Parts(canonical));
 
@@ -59,6 +79,7 @@ public class FoodInMediumTests
     [InlineData("rohschinken in butter", ToleranceClass.Avoid)]
     [InlineData("gurken in tomaten", ToleranceClass.Avoid)] // the worse of both, also when it is the medium
     [InlineData("gurken in rotwein", ToleranceClass.Avoid)]
+    [InlineData("gurken in rotwein-sirup", ToleranceClass.Avoid)]
     [InlineData("gurken in olivenöl", ToleranceClass.WellTolerated)]
     [InlineData("gurken und tomaten in öl", ToleranceClass.Avoid)]
     [InlineData("tomaten in öl und gurken", ToleranceClass.Avoid)]
@@ -87,6 +108,33 @@ public class FoodInMediumTests
         Assert.Equal(["tomaten in öl", "tomaten in wasser"], picks);
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile("tomaten in wasser", string.Empty)?.Histamine.Class);
     }
+
+    [Theory]
+    [InlineData(new[] { "butter in stückchen", "öl" }, new[] { "butter in stückchen", "öl" })]
+    [InlineData(new[] { "speck in würfeln", "rapsöl" }, new[] { "speck in würfeln", "rapsöl" })]
+    [InlineData(new[] { "speck in würfeln", "in öl eingelegte tomaten" }, new[] { "speck in würfeln", "in öl eingelegte tomaten" })]
+    [InlineData(new[] { "in öl eingelegte tomaten", "wasser" }, new[] { "in öl eingelegte tomaten", "wasser" })]
+    [InlineData(new[] { "thunfisch im eigenen saft", "öl" }, new[] { "thunfisch im eigenen saft", "thunfisch in öl" })]
+    [InlineData(new[] { "thunfisch in öl eingelegt", "wasser" }, new[] { "thunfisch in öl eingelegt", "thunfisch in wasser" })]
+    [InlineData(new[] { "mais im glas", "dose" }, new[] { "mais im glas", "mais in dose" })]
+    [InlineData(new[] { "mais in der dose", "tiefgekühlt" }, new[] { "mais in der dose", "tiefgekühlte mais" })]
+    [InlineData(new[] { "erbsen in der dose", "tk" }, new[] { "erbsen in der dose", "tk erbsen" })]
+    [InlineData(new[] { "erbsen in der dose", "frische bohnen" }, new[] { "erbsen in der dose", "frische bohnen" })]
+    public void Alternatives_CarryTheFoodOnlyToItsOwnMediumOrState(string[] alternatives, string[] expected) =>
+        Assert.Equal(expected, FoodInMedium.Alternatives(alternatives));
+
+    [Theory]
+    [InlineData("butter in stückchen oder öl", "öl")]
+    [InlineData("rohschinken in würfeln oder rapsöl", "rapsöl")]
+    public void OilAfterACut_StaysAChoice(string canonical, string pick) =>
+        Assert.Contains(pick, Kb.FindAll(canonical, "", CookingContext.Any).Select(s => s.Fixes?.SubstituteKey));
+
+    [Theory]
+    [InlineData("gurken in der dose oder tiefgekühlt")]
+    [InlineData("gurken in der dose oder frisch")]
+    [InlineData("gurken in der dose oder getrocknet")]
+    public void StateAfterOder_LeavesNoGap(string canonical) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
 
     [Fact]
     public void AnotherFoodAfterOder_StaysAChoice()
