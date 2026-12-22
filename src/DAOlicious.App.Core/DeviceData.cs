@@ -1,0 +1,125 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Api;
+
+namespace DAOlicious.App.Core;
+
+/// <summary>
+/// The household's data on the device: what the app's screens read and change, with or without a
+/// connection. Reads answer from the device at once and already show every change made here;
+/// changes wait in the outbox and go to the server in order (<see cref="SendAsync"/> after a tap,
+/// <see cref="SyncAsync"/> when the app opens). One instance per app.
+/// </summary>
+public sealed class DeviceData : IDisposable
+{
+    private readonly DeviceStore _store;
+    private readonly DeviceSync _sync;
+
+    /// <summary>Opens the device's file at <paramref name="path"/>, creating it when missing.</summary>
+    public DeviceData(string path, AppApiClient api)
+    {
+        ArgumentNullException.ThrowIfNull(api);
+        _store = new DeviceStore(path);
+        _sync = new DeviceSync(_store, api);
+    }
+
+    /// <summary>People and groups for "Today for" and the verdicts; null before the first sync.</summary>
+    public DeviceHousehold? Household =>
+        _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;
+
+    /// <summary>All recipes with their flags in the list's order, not rated for anyone (<see cref="DeviceHousehold.Rate"/>).</summary>
+    public IReadOnlyList<AppStoredRecipe> Recipes() => _store.Recipes();
+
+    /// <summary>One recipe with its flags, or null when the device does not have it.</summary>
+    public RecipeDetail? Recipe(string id) => _store.Recipe(id)?.Recipe;
+
+    /// <summary>The shopping list with the changes made here; null before the first sync.</summary>
+    public AppShoppingListResponse? ShoppingList() =>
+        _store.ReadWithWaiting<AppShoppingListResponse>(DeviceStore.Shopping, OutboxLane.Shopping) is ({ } list, var waiting)
+            ? PendingChanges.On(list, waiting) : null;
+
+    /// <summary>The week plan with the changes made here; null before the first sync.</summary>
+    public AppWeekPlanResponse? WeekPlan() =>
+        _store.ReadWithWaiting<AppWeekPlanResponse>(DeviceStore.Plan, OutboxLane.Plan) is ({ } plan, var waiting)
+            ? PendingChanges.On(plan, waiting) : null;
+
+    /// <summary>The diaries with the changes made here; null before the first sync.</summary>
+    public AppDiaryResponse? Diary() =>
+        _store.ReadWithWaiting<AppDiaryResponse>(DeviceStore.Diary, OutboxLane.Diary) is ({ } diary, var waiting)
+            ? PendingChanges.On(diary, waiting) : null;
+
+    /// <summary>
+    /// Changes the server did not take (a day that is full or past, a recipe that is gone, a
+    /// change it cannot read), for a notice; they are not sent again.
+    /// </summary>
+    public IReadOnlyList<DeviceChange> Refused() => _store.Refused();
+
+    /// <summary>The person has seen the notice about <see cref="Refused"/>.</summary>
+    public void ClearRefused() => _store.ClearRefused();
+
+    /// <summary>Ticks a shopping line off or opens it again.</summary>
+    public void Tick(string key, bool done) => _store.Add(new LineTicked(key, done));
+
+    /// <summary>
+    /// Adds an own shopping line; without a department the server guesses one. The name is cut
+    /// here as the server cuts it, so a tick made before the first answer names the same line.
+    /// </summary>
+    public void AddLine(string name, string? department = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        _store.Add(new LineAdded(NewId(), Data.ShoppingList.CleanName(name), department));
+    }
+
+    /// <summary>Switches "Immer im Haus" for a line.</summary>
+    public void SetStaple(string name, string? department, bool on) => _store.Add(new StapleSet(name, department, on));
+
+    /// <summary>Plans a recipe for a day, meal and party.</summary>
+    public void Plan(DateOnly day, MealSlot meal, RecipeDetail recipe, string party)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        _store.Add(new MealPlanned(DeviceSync.LocalMealPrefix + NewId(), day, meal, recipe.Id, recipe.Title, party));
+    }
+
+    /// <summary>Removes a planned meal.</summary>
+    public void RemoveMeal(string mealId) => _store.RemoveMeal(mealId);
+
+    /// <summary>Marks a planned meal as leftovers or as cooked fresh.</summary>
+    public void SetLeftovers(string mealId, bool leftovers) => _store.Add(new LeftoversSet(mealId, leftovers));
+
+    /// <summary>Logs a meal, eaten from a recipe or as free text.</summary>
+    public void LogMeal(string personId, DateTimeOffset at, RecipeDetail? recipe, string? text = null, string? note = null) =>
+        _store.Add(new DiaryAdded(new AppDiaryAdd(NewId(), personId, at, DiaryKind.Meal, recipe?.Id, text, Note: note), recipe?.Title));
+
+    /// <summary>Logs complaints with their strength (1 to 3).</summary>
+    public void LogComplaints(string personId, DateTimeOffset at, Complaints complaints, int strength, string? note = null) =>
+        _store.Add(new DiaryAdded(new AppDiaryAdd(NewId(), personId, at, DiaryKind.Complaint, Complaints: complaints, Strength: strength, Note: note)));
+
+    /// <summary>Logs a day without complaints.</summary>
+    public void LogNoComplaints(string personId, DateTimeOffset at) =>
+        _store.Add(new DiaryAdded(new AppDiaryAdd(NewId(), personId, at, DiaryKind.NoComplaints)));
+
+    /// <summary>Removes a diary entry.</summary>
+    public void RemoveDiaryEntry(string entryId) => _store.AddUndo(
+        new DiaryRemoved(entryId), change => change is DiaryAdded added && added.EntryId == entryId);
+
+    /// <summary>Sends the waiting changes; null when all arrived, else why not (they stay and go with the next call).</summary>
+    public Task<AppApiFailure?> SendAsync(CancellationToken cancel = default) => _sync.RunAsync(refresh: false, cancel);
+
+    /// <summary>Sends the waiting changes, then loads what changed on the server; null when all of it worked.</summary>
+    public Task<AppApiFailure?> SyncAsync(CancellationToken cancel = default) => _sync.RunAsync(refresh: true, cancel);
+
+    /// <summary>
+    /// Ends the device's token and deletes everything stored here, unsent changes included.
+    /// Without a connection it throws and keeps both, so a token is never left behind unseen.
+    /// </summary>
+    public Task SignOutAsync(CancellationToken cancel = default) => _sync.SignOutAsync(cancel);
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _sync.Dispose();
+        _store.Dispose();
+    }
+
+    private static string NewId() => Guid.NewGuid().ToString("N");
+}

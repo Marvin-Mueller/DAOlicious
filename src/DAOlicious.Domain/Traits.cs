@@ -210,8 +210,8 @@ public enum FoodTraits : long
     Wheat = 1L << 56,
 
     /// <summary>
-    /// Buckwheat: a knotweed seed, gluten-free and no EU label allergen, so a label never warns
-    /// "may contain" for it; a rare but often severe allergy in its own right. Flour, groats,
+    /// Buckwheat: a knotweed seed, gluten-free and no EU label allergen, so a label need not
+    /// warn "may contain" for it; a rare but often severe allergy in its own right. Flour, groats,
     /// soba, buckwheat galettes and blinis. Bit 57: 56 is the wheat allergy.
     /// </summary>
     Buckwheat = 1L << 57,
