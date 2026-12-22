@@ -61,7 +61,8 @@ draft, and [limits.md](limits.md) before your first `fire_trigger` or new backlo
   as in README, "Keeping runs lean").
   - Caused by the code: fix on `auto/fix-deploy-<date>`, PR as in section 5.
   - Caused by secrets, the Fly account or cost: open an issue with label
-    `auto:needs-human` (unless one is already open) and stop. Do not guess, change nothing
+    `auto:needs-human` and "deploy" in its title (unless one is already open for this
+    failure; the triage reads the title and the date) and stop. Do not guess, change nothing
     on Fly.
 - After your fix for a `prod-error` is merged and deployed, `scripts/live-check.sh` must pass
   before you close the issue ([prod-access.md](prod-access.md)).

@@ -708,7 +708,7 @@ Butter zum Ausbraten                   => Milk ; -
 200 g Garnelen-Spiesse                 => Crustaceans ; -
 300 g Lachs und Hähnchenbrust          => Fish, Meat ; -
 400 g Pilz-Rahmschnitzel               => Mannitol, Meat, Milk ; MammalMeat, Pork
-2 Tofu-Würstchen und 2 Schnitzel       => Soy, Nickel, Meat, BirchPollenFoods ; MammalMeat, Pork
+2 Tofu-Würstchen und 2 Schnitzel       => Soy, Nickel, Meat, BirchPollenFoods ; MammalMeat, Pork, Gluten, Wheat, Egg, Milk
 
 # --- plant dairy alternatives (plant-dairy-swaps): no milk, the base depends on the product ---
 250 g Pflanzenbutter                   => - ; Soy
@@ -1861,3 +1861,24 @@ Butter, Schnecken                      => Milk ; -
 100 g Weingummi                        => - ; Meat, MammalMeat, Pork, Insects, Honey, Fructose, Sorbitol
 100 g vegane Gummibärchen              => - ; Fructose, Sorbitol
 200 g Streusel                         => - ; -
+
+# --- Mince, sausages and roasts of a plant or fungus protein ---
+300 g Tofu-Hack                        => Soy, Nickel, BirchPollenFoods ; -
+300 g Soja-Hackfleisch                 => Soy, Nickel, BirchPollenFoods ; -
+4 Tofu-Bratwürste                      => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+200 g Räuchertofu-Würstchen            => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+4 Seitan-Rouladen                      => Gluten, Wheat ; Egg, Milk
+1 Seitanbraten                         => Gluten, Wheat ; -
+300 g Quorn Hack                       => Egg ; Gluten, Wheat, Milk
+4 Quorn-Würstchen                      => Egg ; Gluten, Wheat, Milk
+200 g Planted Chicken                  => - ; Legumes, Gos, Nickel, Soy, Gluten, Wheat
+200 g planted.chicken                  => - ; Legumes, Gos, Nickel, Soy, Gluten, Wheat
+2 planted.schnitzel                    => - ; Legumes, Gos, Nickel, Soy, Gluten, Wheat
+200 g Erbsenprotein-Hack               => Gos, Legumes, Nickel ; -
+200 g Tofu, 200 g Hackfleisch          => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
+300 g Tofu-Hackfleisch-Mischung        => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
+200 g Quorn, 200 g Chicken             => Egg, Meat ; Gluten, Wheat, Milk
+300 g Tofu-Hackfleisch-Suppe           => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
+300 g Quorn-Hackfleisch-Mischung       => Egg, Meat ; Gluten, Wheat, Milk, MammalMeat, Pork
+1 Tofu-Hackbraten                      => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+100 g Sonnenblumenhack                 => - ; -

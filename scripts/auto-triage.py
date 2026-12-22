@@ -29,7 +29,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from itertools import count
+from itertools import count, takewhile
 from pathlib import Path
 
 REPO = "Marvin-Mueller/DAOlicious"
@@ -289,12 +289,13 @@ def dev_runs(prs: list[dict]) -> int:
     )
 
 
-def deploy_needs_human(run: dict) -> bool:
-    """A run has already found that only the maintainer can repair this deploy. An issue from
-    before the failure is about something else."""
+def deploy_needs_human(runs: list[dict]) -> bool:
+    """A run has already found that only the maintainer can repair the deploy. An issue from
+    before the first failure since the last good deploy is about something else."""
+    failed = [r for r in takewhile(lambda r: r["conclusion"] != "success", runs) if r["conclusion"] == "failure"]
     issues = api(f"repos/{REPO}/issues?labels=auto:needs-human&state=open&per_page=50")
     return any(
-        "pull_request" not in i and "deploy" in i["title"].lower() and ts(i["created_at"]) > ts(run["created_at"])
+        "pull_request" not in i and "deploy" in i["title"].lower() and ts(i["created_at"]) > ts(failed[-1]["created_at"])
         for i in issues  # type: ignore[union-attr]
     )
 
@@ -321,9 +322,9 @@ def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
     for issue in api(f"repos/{DATA_REPO}/issues?labels=prod-error&state=open&per_page=20"):  # type: ignore[union-attr]
         if "auto:needs-human" not in labels(issue):
             work.append(f"prod-error: {DATA_REPO}#{issue['number']}")
-    runs = api(f"repos/{REPO}/actions/workflows/deploy.yml/runs?branch=master&per_page=1")
+    runs = api(f"repos/{REPO}/actions/workflows/deploy.yml/runs?branch=master&per_page=30")
     last = runs["workflow_runs"][:1]  # type: ignore[index]
-    if last and last[0]["conclusion"] == "failure" and not deploy_needs_human(last[0]):
+    if last and last[0]["conclusion"] == "failure" and not deploy_needs_human(runs["workflow_runs"]):
         work.append(f"red deploy: {last[0]['html_url']}")
 
     for pr in sorted(prs, key=urgent_first):
@@ -354,13 +355,18 @@ def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
 def unheld(work: list[str], prs: list[dict]) -> list[str]:
     """The hand-backs worth a run of their own. A production error or red deploy stays open
     until its fix is live, so its open fix PR stands for it: held, or in the list itself."""
-    fixes = [pr for pr in prs if "auto:needs-human" not in labels(pr)]
+    fixes = [
+        pr
+        for pr in prs
+        if "auto:needs-human" not in labels(pr)
+        and (not pr["draft"] or locked(pr) or any(f": #{pr['number']} " in w for w in work))
+    ]
 
     def fixing(line: str) -> bool:
         if line.startswith("red deploy:"):
             return any(pr["head"]["ref"].startswith("auto/fix-deploy-") for pr in fixes)
         issue = line.removeprefix("prod-error: ")
-        return issue != line and any(re.search(rf"{re.escape(issue)}\b", pr["body"] or "", re.I) for pr in fixes)
+        return issue != line and any(re.search(rf"\bFixes {re.escape(issue)}\b", pr["body"] or "", re.I) for pr in fixes)
 
     return [w for w in work if not w.startswith(("fanout reservation:", "new work:")) and not fixing(w)]
 
