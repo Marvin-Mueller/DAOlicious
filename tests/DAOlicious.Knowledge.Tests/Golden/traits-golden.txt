@@ -1487,59 +1487,6 @@ Birnen (z. B. mit Käse, Forelle)       => BirchPollenFoods, Fish, Fructose, Mil
 80 g Birchermüesli                     => Gluten, Nickel ; AllNutKinds, BirchPollenFoods, Fructose, GrassPollenFoods, Milk, Peanut, Soy, TreeNuts, Wheat
 Käse (z. B. Tofu)                      => BirchPollenFoods, Milk, Nickel, Soy ; AnimalRennet
 
-# --- everyday spellings of listed foods (everyday-names-histamine) ---
-100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet
-150 g Goudakäse                        => Milk ; AnimalRennet
-50 g Parmesankäse                      => AnimalRennet, Milk ; -
-100 g Pancetta, in Würfeln             => MammalMeat, Meat, Pork ; -
-80 g Bresaola                          => MammalMeat, Meat ; -
-400 g Eierspätzli                      => Gluten, Egg, Fructans, Wheat ; -
-2 Brötchen vom Vortag                  => Gluten, Fructans, Wheat ; Soy, Milk, Sesame, Lupin
-3 EL Weckmehl                          => Gluten, Fructans, Wheat ; -
-1 Handvoll Rucolablätter               => - ; -
-100 g Schinkenwürfel                   => MammalMeat, Meat, Pork ; -
-#
-# --- plant creams and milks by every spelling; dairy cream next to a plant stays milk ---
-200 ml Hafer-Sahne                     => Gluten, Nickel ; -
-2 dl Hafer-Rahm                        => Gluten, Nickel ; -
-200 ml Hafer-Schlagobers               => Gluten, Nickel ; -
-250 ml Soja-Kochsahne                  => Soy, Nickel, BirchPollenFoods ; -
-200 ml Reissahne                       => - ; -
-200 ml Mandelsahne                     => TreeNuts, Almond, Nickel ; Milk
-2 dl Mandel-Rahm                       => TreeNuts, Almond, Nickel ; Milk
-200 ml Kokos-Sahne                     => - ; -
-2 dl Kokosrahm                         => - ; -
-150 ml Bio-Cashew-Sahne                => TreeNuts, Cashew, Gos, Nickel ; -
-200 ml Dinkel-Sahne                    => Gluten, Wheat, Fructans ; -
-200 ml Dinkel-Milch                    => Gluten, Wheat, Fructans ; -
-200 ml Hanf-Sahne                      => - ; -
-200 ml Pflanzenrahm                    => - ; Soy, Gluten, TreeNuts, AllNutKinds, BirchPollenFoods
-500 ml Hafer-Milch                     => Gluten, Nickel ; -
-1 l Hanfmilch                          => - ; -
-200 ml Sahne mit Hafer                 => Gluten, Milk, Nickel ; -
-200 g Reis, Sahne                      => Milk ; -
-300 ml Mandel-Sahne-Sauce              => Milk, TreeNuts, Almond, Nickel ; -
-1 Stück Mandelsahne-Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
-200 ml Haselnuss-Sahne                 => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
-200 ml Soja-Sahne (enthält Milch)      => Soy, Milk, Nickel, BirchPollenFoods ; -
-2 dl Kokosrahm Suppe                   => Milk ; -
-1 Stück Mandelsahne Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
-200 ml Hafer-Sahne zum Kochen          => Gluten, Nickel ; -
-
-# --- plain foods without data (everyday-gaps-plain) ---
-1 kleiner Romanesco                    => Mannitol ; -
-200 g Romanesco-Röschen                => Mannitol ; -
-1 Radicchio                            => - ; -
-200 g Okraschoten                      => - ; -
-500 g Schwarzwurzeln                   => Fructans ; -
-50 g Kokosmehl                         => - ; -
-50 g Kokosnussmehl                     => - ; -
-2 EL Reissirup                         => - ; -
-1 TL Zatar                             => - ; Sesame
-1 TL Za'atar                           => - ; Sesame
-1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
-1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
-
 # --- the rest of the filled bakery names (bakery-forms-rest) ---
 8 Käse-Schnecken                       => Fructans, Gluten, Wheat, Milk ; Egg, AnimalRennet, TreeNuts, AllNutKinds, BirchPollenFoods
 8 Käse Schnecken                       => Fructans, Gluten, Wheat, Milk ; Egg, AnimalRennet, TreeNuts, AllNutKinds, BirchPollenFoods
@@ -1588,3 +1535,114 @@ Butter, Schnecken                      => Milk ; -
 12 TK-Schnecken                        => Molluscs ; Gluten, Egg, Milk, TreeNuts, Fructans, AllNutKinds, BirchPollenFoods, Wheat
 12 Tiefsee-Schnecken                   => Molluscs ; -
 12 Nordsee-Schnecken                   => Molluscs ; -
+
+# --- everyday spellings of listed foods (everyday-names-histamine) ---
+100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet
+150 g Goudakäse                        => Milk ; AnimalRennet
+50 g Parmesankäse                      => AnimalRennet, Milk ; -
+100 g Pancetta, in Würfeln             => MammalMeat, Meat, Pork ; -
+80 g Bresaola                          => MammalMeat, Meat ; -
+400 g Eierspätzli                      => Gluten, Egg, Fructans, Wheat ; -
+2 Brötchen vom Vortag                  => Gluten, Fructans, Wheat ; Soy, Milk, Sesame, Lupin
+3 EL Weckmehl                          => Gluten, Fructans, Wheat ; -
+1 Handvoll Rucolablätter               => - ; -
+100 g Schinkenwürfel                   => MammalMeat, Meat, Pork ; -
+#
+# --- plant creams and milks by every spelling; dairy cream next to a plant stays milk ---
+200 ml Hafer-Sahne                     => Gluten, Nickel ; -
+2 dl Hafer-Rahm                        => Gluten, Nickel ; -
+200 ml Hafer-Schlagobers               => Gluten, Nickel ; -
+250 ml Soja-Kochsahne                  => Soy, Nickel, BirchPollenFoods ; -
+200 ml Reissahne                       => - ; -
+200 ml Mandelsahne                     => TreeNuts, Almond, Nickel ; Milk
+2 dl Mandel-Rahm                       => TreeNuts, Almond, Nickel ; Milk
+200 ml Kokos-Sahne                     => - ; -
+2 dl Kokosrahm                         => - ; -
+150 ml Bio-Cashew-Sahne                => TreeNuts, Cashew, Gos, Nickel ; -
+200 ml Dinkel-Sahne                    => Gluten, Wheat, Fructans ; -
+200 ml Dinkel-Milch                    => Gluten, Wheat, Fructans ; -
+200 ml Hanf-Sahne                      => - ; -
+200 ml Pflanzenrahm                    => - ; Soy, Gluten, TreeNuts, AllNutKinds, BirchPollenFoods
+500 ml Hafer-Milch                     => Gluten, Nickel ; -
+1 l Hanfmilch                          => - ; -
+200 ml Sahne mit Hafer                 => Gluten, Milk, Nickel ; -
+200 g Reis, Sahne                      => Milk ; -
+300 ml Mandel-Sahne-Sauce              => Milk, TreeNuts, Almond, Nickel ; -
+1 Stück Mandelsahne-Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
+200 ml Haselnuss-Sahne                 => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+200 ml Soja-Sahne (enthält Milch)      => Soy, Milk, Nickel, BirchPollenFoods ; -
+2 dl Kokosrahm Suppe                   => Milk ; -
+1 Stück Mandelsahne Torte              => Milk, TreeNuts, Almond, Nickel, Fructans, Gluten, Wheat ; Egg, Soy, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
+200 ml Hafer-Sahne zum Kochen          => Gluten, Nickel ; -
+
+# --- game by cut and dish (wild-may-be-pork) ---
+600 g Wildgulasch                      => Meat, MammalMeat ; Pork
+600 g Wild-Ragout                      => Meat, MammalMeat ; Pork
+4 Wildfilets                           => Meat, MammalMeat ; Pork
+500 g Wildhackfleisch                  => Meat, MammalMeat ; Pork
+4 dl Wildfond                          => Meat, MammalMeat ; Pork
+800 g Wildgulasch vom Reh              => Meat, MammalMeat ; -
+800 g Rehgulasch                       => Meat, MammalMeat ; -
+4 Hirschmedaillons                     => Meat, MammalMeat ; -
+800 g Wildschweinragout                => Meat, MammalMeat, Pork ; -
+600 g Wildpfeffer                      => Salicylates ; Meat, MammalMeat, Pork
+1 Wildente                             => Meat ; -
+1 TL Hirschhornsalz                    => - ; -
+4 Wildlachsfilets                      => Fish ; -
+
+# --- plain foods without data (everyday-gaps-plain) ---
+1 kleiner Romanesco                    => Mannitol ; -
+200 g Romanesco-Röschen                => Mannitol ; -
+1 Radicchio                            => - ; -
+200 g Okraschoten                      => - ; -
+500 g Schwarzwurzeln                   => Fructans ; -
+50 g Kokosmehl                         => - ; -
+50 g Kokosnussmehl                     => - ; -
+2 EL Reissirup                         => - ; -
+1 TL Zatar                             => - ; Sesame
+1 TL Za'atar                           => - ; Sesame
+1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
+1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
+
+# --- further fish names, sushi, and mustard inside "Brachsenfilet" (fish-names-rest) ---
+400 g Turbot                           => Fish ; -
+2 Turbotfilets                         => Fish ; -
+400 g Glattbuttfilet                   => Fish ; -
+400 g Buttfilet                        => Fish ; -
+2 Brachsen                             => Fish ; -
+400 g Brachsenfilet                    => Fish ; -
+400 g Brachsmenfilet                   => Fish ; -
+2 Barben                               => Fish ; -
+400 g Barbenfilet                      => Fish ; -
+4 Rougets                              => Fish ; -
+4 Rougetfilets                         => Fish ; -
+500 g Meeraal                          => Fish ; -
+500 g Seeaal                           => Fish ; -
+2 Plötzen                              => Fish ; -
+400 g Plötzenfilet                     => Fish ; -
+400 g Kingklip                         => Fish ; -
+400 g Karauschenfilet                  => Fish ; -
+2 Rapfenfilets                         => Fish ; -
+4 Kingfish-Steaks                      => Fish ; -
+300 g Baccalà                          => Fish ; -
+2 Dauraden                             => Fish ; -
+12 Stück Sushi                         => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard
+200 g gemischtes Sushi                 => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard
+200 g Sashimi                          => - ; Fish, Crustaceans, Molluscs
+300 g Sushi-Reis                       => - ; -
+200 g Lachs in Sushi-Qualität          => Fish ; -
+400 g Hasenfilet                       => Meat, MammalMeat ; -
+400 g Gämsfilet                        => Meat, MammalMeat ; -
+400 g Gemsenfilet                      => Meat, MammalMeat ; -
+100 g Gamssalami                       => Meat, MammalMeat ; Pork
+100 g Gamssalsiz                       => Meat, MammalMeat ; Pork
+100 g Hirschsalsiz                     => Meat, MammalMeat ; Pork
+400 g Gemspfeffer                      => Meat, MammalMeat ; -
+2 Little Gems                          => - ; -
+3 dl Kingfisher Bier                   => Alcohol, Gluten ; Wheat
+400 g Honigsenffilet                   => Mustard, Honey, Fructose, Salicylates ; -
+2 EL Dijonsenf                         => Mustard ; -
+200 g Hülsenfrüchte                    => Gos, Legumes, Nickel ; Soy, Lupin
+100 g Hülsenfruchtmehl                 => Gos, Legumes, Nickel ; Soy, Lupin
+500 g Rhabarber                        => - ; -
+300 g Turbotomaten                     => Nightshades, GrassPollenFoods ; -

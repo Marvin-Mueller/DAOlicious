@@ -37,7 +37,8 @@ public sealed partial class TraitMatcher
                 e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)),
                 e.AlternativesOf is null ? null : Fold(e.AlternativesOf),
                 e.ByTitle, e.Sausage, e.Bridges, e.Fruit, e.Bake, e.Coating,
-                e.NotBefore?.ConvertAll(Fold), e.HyphenBefore?.ConvertAll(Fold), e.Mixture, e.Together, e.Component, After(e, raw.Entries ?? []));
+                e.NotBefore?.ConvertAll(Fold), e.HyphenBefore?.ConvertAll(Fold), e.Mixture, e.Together, e.Component,
+                After(e, raw.Entries ?? []), e.SpansBefore?.ConvertAll(Fold));
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -182,7 +183,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("afterOf")] string? AfterOf = null,
         [property: JsonPropertyName("mixture")] bool Mixture = false,
         [property: JsonPropertyName("together")] bool Together = false,
-        [property: JsonPropertyName("component")] bool Component = false);
+        [property: JsonPropertyName("component")] bool Component = false,
+        [property: JsonPropertyName("spansBefore")] List<string>? SpansBefore = null);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,

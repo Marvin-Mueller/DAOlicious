@@ -96,7 +96,12 @@ public sealed record TraitEntry(
     /// <summary>true = only a part of the food its trait names: "ohne Kasein" does not exclude milk, whey may remain.</summary>
     bool Component = false,
     /// <summary>Keys of the only foods the entry holds right behind ("<b>Käse</b>stange", not "Zimtstange"), folded; null = any. The word may go on after the key ("Käsestange<b>rl</b>").</summary>
-    IReadOnlyList<string>? After = null)
+    IReadOnlyList<string>? After = null,
+    /// <summary>
+    /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
+    /// folded; null = none.
+    /// </summary>
+    IReadOnlyList<string>? SpansBefore = null)
 {
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
