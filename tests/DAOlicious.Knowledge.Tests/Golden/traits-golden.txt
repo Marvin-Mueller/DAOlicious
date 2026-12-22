@@ -860,7 +860,10 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 12 Heuschrecken, frittiert             => Crustaceans, Molluscs ; -
 2 EL Insektenmehl                      => Crustaceans ; Molluscs
 200 g Insektenpasta                    => Crustaceans, Gluten, Fructans, Wheat ; Molluscs, Egg
-600 g Gemüse zum Grillen               => - ; -
+600 g Gemüse zum Grillen               => - ; Celery, Nightshades, Legumes, Fructans, Gos, Mannitol, Salicylates, Nickel, BirchPollenFoods, MugwortPollenFoods
+500 g gemischtes Gemüse                => - ; Celery, Nightshades, Legumes, Fructans, Gos, Mannitol, Salicylates, Nickel, BirchPollenFoods, MugwortPollenFoods
+300 g TK-Gemüse                        => - ; Celery, Nightshades, Legumes, Fructans, Gos, Mannitol, Salicylates, Nickel, BirchPollenFoods, MugwortPollenFoods
+500 g Wurzelgemüse                     => - ; Celery, BirchPollenFoods, MugwortPollenFoods
 #
 # --- a preserved form after the comma names the food (smoked, dried, pickled) ---
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid

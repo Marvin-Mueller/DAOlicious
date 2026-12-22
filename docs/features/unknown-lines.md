@@ -37,6 +37,10 @@ names the food. That list is strict: every word of the name must be a listed foo
 A compound counts only when its first part is a listed food, a describing word or a reviewed prefix
 ("Spitzkohl", "Sushi-Reis"), so "Bratreis" and "Gewürzzucker" stay open. Words that change what is
 in the product never describe: "süss-sauer" anywhere, "getrocknet" next to fruit (often sulphited).
+Drying, pickling and filling words count wherever they stand in the recipe line ("Papaya, getrocknet",
+"Oliven, gefüllt"), because the parser drops them from the name. Vegetables nobody
+named ("gemischtes Gemüse", "Wurzelgemüse") may contain celery and the other vegetable traits
+(`traits.json`), and corn chips count only without a flavour.
 For the FODMAP groups, salicylates and nickel the lists hold only the high sources, so for these
 "checked" means "no known high source" (`sources.md`, row AFR).
 Foods that depend on the product (flavourings, sweeteners, olive spreads) stay out on purpose.

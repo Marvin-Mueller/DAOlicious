@@ -41,10 +41,10 @@ public sealed partial class KnowledgeBase
         }
 
         var known = parts.Count(Known);
-        return known == parts.Length || (known > 0 && SingleGap(canonicalName, canonicalName) != KnowledgeGap.None) ? parts : null;
+        return known == parts.Length || (known > 0 && SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None) ? parts : null;
     }
 
-    private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName) != KnowledgeGap.Unknown;
+    private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.Unknown;
 
     /// <summary>Worst of the alternatives on every axis; null when none of them carries anything.</summary>
     private IntoleranceProfile? EitherOrProfile(string[] alternatives)

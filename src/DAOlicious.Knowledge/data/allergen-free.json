@@ -9,8 +9,8 @@
   //
   // "foods" match a word of the name, also as the end of a compound whose first part is a listed
   //   food, a word of "describing" or one of "prefixes" ("Spitz|kohl", "Sushi-Reis"). Any other
-  //   first part stays open: "Bratreis" is a dish, "Gewürzzucker" a mixture. Every other word must be a listed food, a form or a word of "describing": "Sauce Zitrone" is
-  //   not checked.
+  //   first part stays open: "Bratreis" is a dish, "Gewürzzucker" a mixture. Every other word must
+  //   be a listed food, a form or a word of "describing": "Sauce Zitrone" is not checked.
   //   Traits are looked up first, so "Erdnussöl" stays peanut.
   // "names" match only the whole name (plus describing words), for words that also end the names
   //   of other foods ("Öl", "Pfeffer") or name a dish.
@@ -20,6 +20,9 @@
   //   ("Natrium|citrat").
   // A group's own "describing" words count only next to its foods: herbs and mushrooms are dried
   //   without additives, dried fruit is often sulphited, so "Papaya getrocknet" stays open.
+  // "changing" words stand for something added or done to the food. They are looked for in the whole
+  //   recipe line, because the parser drops them behind a comma ("Papaya, getrocknet"): the food
+  //   counts as checked only when it also does with that word in its name ("Basilikum getrocknet").
   // The shared "describing" says how a food is cut, kept or sold; stems, matched with adjective endings.
   //   Never a word that changes what is in it ("süss-sauer" may mean mustard and vinegar).
   //
@@ -41,8 +44,9 @@
         "endiviensalat", "friséesalat", "romanasalat", "rucolasalat", "pflücksalat", "schnittsalat", "salatherz",
         "brennnessel", "brennessel", "bambussprosse", "palmherz"
       ],
-      // "gemüse allgemein" is the canonical name the parser gives a bare "Gemüse".
-      "names": ["eisberg", "gemüse", "gemüse allgemein", "blattgemüse", "saisongemüse", "wurzelgemüse"]
+      // No "Gemüse" or "Wurzelgemüse": vegetables nobody named may be celery (traits.json).
+      "names": ["eisberg"],
+      "describing": ["mild"]
     },
     {
       "reason": "Mushrooms and seaweed, fresh or dried, nothing added [EU]",
@@ -72,10 +76,14 @@
       "foods": [
         "reis", "reisnudel", "puffreis", "mais", "zuckermais", "maisgriess", "polenta", "maisstärke", "maizena",
         "hirse", "quinoa", "amaranth", "amarant", "sago", "tapioka", "tapiokastärke", "kürbiskern", "sonnenblumenkern",
-        "leinsamen", "chia", "hanfsamen", "flohsamen", "mohn", "mohnsamen", "tortenguss", "nacho", "nachochip",
-        "tortillachip", "tortilla chips"
+        "leinsamen", "chia", "hanfsamen", "flohsamen", "mohn", "mohnsamen", "tortenguss"
       ],
-      "names": ["maisdunst", "pseudogetreide"]
+      // Plain corn chips only; a flavour in the name or behind it often brings milk powder.
+      "names": [
+        "maisdunst", "pseudogetreide", "nacho", "nachos", "nachochip", "nachochips", "tortillachip", "tortillachips",
+        "tortilla chip", "tortilla chips", "mais nachos", "mais tortillachips", "mais tortilla chips"
+      ],
+      "describing": ["getrocknet"]
     },
     {
       "reason": "Pure plant oils and fats; oils from nuts, sesame, soy and peanut have their own trait entries [EU]",
@@ -85,7 +93,8 @@
         "kokosnussfett", "palmöl", "palmkernöl", "palmfett", "nachtkerzenöl", "pflanzenöl", "speiseöl", "bratöl",
         "frittieröl", "kakaobutter"
       ],
-      "names": ["öl", "pflanzenfett"]
+      "names": ["öl", "pflanzenfett"],
+      "describing": ["mild"]
     },
     {
       "reason": "Kitchen herbs and single spices; mustard, celery and mixtures have their own trait entries [EU]",
@@ -96,8 +105,8 @@
         "vanilleschote", "vanillestange", "vanillestängel", "vanillemark", "vanillin", "nigella", "sumach",
         "gerbersumach", "schabzigerklee", "safran", "süssholz", "süssholzwurzel"
       ],
-      "names": ["kräuter", "küchenkräuter", "gartenkräuter", "vanillepaste", "pfeffermischung"],
-      "describing": ["getrocknet", "gerebelt"]
+      "names": ["kräuter", "küchenkräuter", "gartenkräuter", "vanillepaste"],
+      "describing": ["getrocknet", "gerebelt", "scharf", "mild"]
     },
     {
       "reason": "Sugars and syrups; caramel, honey and malt have their own trait entries [EU]",
@@ -157,6 +166,10 @@
     "körner", "korn", "sprosse", "würfel", "scheibe", "schnitz", "streifen", "ring", "stück", "kapsel", "raspel",
     "flocke", "pulver", "mehl", "gries", "griess", "stärke", "mark", "sirup", "bohne"
   ],
+  "changing": [
+    "getrocknet", "gedörrt", "dörr", "kandiert", "sauer", "saur", "süsssauer", "eingelegt", "mariniert",
+    "gewürzt", "gefüllt", "paniert"
+  ],
   "describing": [
     "frisch", "gepresst", "gehackt", "gehobelt", "gemahlen", "gerieben", "geraspelt",
     "geschnitten", "geschält", "gewürfelt", "gekocht", "gegart", "vorgekocht", "gedämpft", "geröstet", "gefroren",
@@ -164,7 +177,7 @@
     "abgerieben", "ungesüsst", "gebrannt", "getrennt", "gezupft", "zerstossen", "ganz", "halb", "klein", "gross",
     "mittelgross", "dick", "dünn", "lang", "kurz", "rund", "fein", "grob", "zart", "jung", "alt", "reif", "überreif",
     "roh", "rot", "grün", "gelb", "weiss", "schwarz", "braun", "bunt", "violett", "blau", "orange", "hell", "dunkel",
-    "kistchen", "scharf", "mild", "neutral", "nativ", "kaltgepresst", "raffiniert", "desodoriert",
+    "kistchen", "neutral", "nativ", "kaltgepresst", "raffiniert", "desodoriert",
     "hitzebeständig", "warm", "lauwarm", "heiss", "kalt", "kochend", "siedend", "still", "stark", "löslich",
     "koffeinfrei", "entkoffeiniert", "echt", "wild", "gemischt", "gesalzen", "ungesalzen",
     "essbar", "natürlich", "biologisch", "glatt", "kraus", "klar", "bio", "tk", "ch", "extra", "vergine", "breit", "schmal", "von", "vom",

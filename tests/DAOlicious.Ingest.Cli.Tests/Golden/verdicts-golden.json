@@ -376,12 +376,23 @@
         "vegan": "Yellow: Hähnchenschenkel → Fester Tofu",
         "gluten": "Green",
         "default+vegan": "Yellow: Hähnchenschenkel → Fester Tofu",
-        "fructans-small-fine": "Green",
+        "fructans-small-fine": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "own-experience": "Green",
         "household": "Yellow: Hähnchenschenkel → Fester Tofu"
       },
       "avoid": {
-        "Meat": "Yellow: Hähnchenschenkel → Fester Tofu"
+        "Celery": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Meat": "Yellow: Hähnchenschenkel → Fester Tofu",
+        "Fructans": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Gos": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Mannitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Salicylates": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Nickel": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Nightshades": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "BirchPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "MugwortPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)"
       }
     },
     {
@@ -506,12 +517,22 @@
         "vegan": "Green",
         "gluten": "Green",
         "default+vegan": "Green",
-        "fructans-small-fine": "Green",
+        "fructans-small-fine": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "own-experience": "Green",
         "household": "Green"
       },
       "avoid": {
-        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
+        "Celery": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Fructans": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Gos": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Mannitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Salicylates": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Nickel": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel, Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "BirchPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "MugwortPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)"
       }
     },
     {

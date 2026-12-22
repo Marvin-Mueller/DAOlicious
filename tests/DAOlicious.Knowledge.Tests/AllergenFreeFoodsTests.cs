@@ -17,6 +17,8 @@ public class AllergenFreeFoodsTests
 
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(Listed, "[]"));
 
+    private static readonly KnowledgeBase Full = KnowledgeBase.Create(TestSighi.Load());
+
     /// <summary>
     /// Aliases whose allergens depend on the product, so "not checked" is the honest answer:
     /// olive spreads often hold anchovies.
@@ -74,7 +76,51 @@ public class AllergenFreeFoodsTests
     [InlineData("gewürzzucker")]
     [InlineData("gewürzkohl")]
     [InlineData("zitronensaftkonzentrat")]
+    [InlineData("gemüse")] // a mixture nobody named may hold celery
+    [InlineData("gemüse allgemein")]
+    [InlineData("gemischtes gemüse")]
+    [InlineData("tk-gemüse")]
+    [InlineData("saisongemüse")]
+    [InlineData("wurzelgemüse")]
+    [InlineData("pfeffermischung")]
+    [InlineData("paniertes gemüse")]
+    [InlineData("scharfe nachos")] // flavoured, often with milk powder
     public void DoesNotVouchFor_AnythingElse(string name) => Assert.False(AllergenFreeFoods.Embedded.Contains(name));
+
+    [Theory]
+    [InlineData("papaya", "Papaya, getrocknet")]
+    [InlineData("trauben", "100 g Trauben, sonnengetrocknete")]
+    [InlineData("mais", "Mais, süss-sauer eingelegt")]
+    [InlineData("gurken", "Gurken, süß-sauer")]
+    [InlineData("gurken", "Gurken (saure)")]
+    [InlineData("olive", "Oliven, gefüllt")]
+    [InlineData("zucchini", "2 Zucchini, paniert")]
+    [InlineData("nachos", "200 g Nachos, scharf")]
+    [InlineData("basilikum und papaya", "Basilikum und Papaya, getrocknet")]
+    [InlineData("papaya oder guave", "Papaya oder Guave, getrocknet")]
+    public void AWordBehindTheComma_ReopensTheAllergens(string canonical, string raw) =>
+        Assert.Contains(Full.GapOf(canonical, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
+
+    [Theory]
+    [InlineData("basilikum", "1 TL Basilikum, getrocknet")]
+    [InlineData("morcheln", "20 g Morcheln (getrocknet)")]
+    [InlineData("reisnudeln", "200 g Reisnudeln, getrocknet")]
+    [InlineData("papaya", "1 Papaya, in Würfeln")]
+    [InlineData("mais", "1 Dose Mais, ungewürzt")]
+    [InlineData("nachos", "200 g Nachos, gesalzen")]
+    public void AWordThatAddsNothing_KeepsTheAllergensChecked(string canonical, string raw) =>
+        Assert.DoesNotContain(Full.GapOf(canonical, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
+
+    [Theory]
+    [InlineData("wurzelgemüse")]
+    [InlineData("gemüse")]
+    [InlineData("gemüse allgemein")]
+    [InlineData("gemischtes gemüse")]
+    [InlineData("tk-gemüse")]
+    [InlineData("tiefkühlgemüse")]
+    [InlineData("saisongemüse")]
+    public void VegetablesNobodyNamed_MayContainCelery(string name) =>
+        Assert.True(Full.LookupProfile(name, name)!.MayContain.HasFlag(FoodTraits.Celery));
 
     [Fact]
     public void ListedFoods_StateNoTraitOrLactose_InTheOtherLists()

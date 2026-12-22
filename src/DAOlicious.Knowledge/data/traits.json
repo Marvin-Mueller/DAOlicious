@@ -1142,6 +1142,17 @@
     { "key": "sellerie",    "match": "part",   "contains": ["Celery"] },
     { "key": "suppengruen", "match": "part",   "contains": ["Celery"] },
     { "key": "suppengemuese","match": "part",  "contains": ["Celery"] },
+    { "key": "wurzelgemuese","match": "part",  "may": ["Celery", "BirchPollenFoods", "MugwortPollenFoods"], "note": "Usually with celeriac and carrots [AFR]" },
+    // A mixture nobody named: any vegetable may be in it. Only as the whole name:
+    // "Gemüse" also ends dishes, and "paniertes Gemüse" must stay open.
+    { "key": "gemuese", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "gemuese allgemein", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "tk gemuese", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "gemischtes gemuese", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "buntes gemuese", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "frisches gemuese", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "tiefkuehlgemuese", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "saisongemuese", "match": "name", "may": ["Celery", "Nightshades", "Legumes", "Fructans", "Gos", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "MugwortPollenFoods"] },
     { "key": "bruehe",      "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
     { "key": "gemuesebruehe","match": "part",  "may": ["Celery", "Gluten", "Wheat", "Fructans"] },

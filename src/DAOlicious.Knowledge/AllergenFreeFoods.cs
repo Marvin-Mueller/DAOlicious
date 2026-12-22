@@ -30,6 +30,7 @@ public sealed class AllergenFreeFoods
     private readonly HashSet<string> _describing;
     private readonly HashSet<string> _prefixes;
     private readonly HashSet<string> _forms;
+    private readonly string[] _changing;
     private readonly string[] _endings;
     private readonly int _longestFood;
 
@@ -50,6 +51,7 @@ public sealed class AllergenFreeFoods
         _describing = [.. Folded(raw.Describing ?? []), .. Folded(ownDescribing)];
         _prefixes = [.. Folded(raw.Prefixes ?? [])];
         _forms = [.. Folded(raw.Forms ?? [])];
+        _changing = [.. Folded(raw.Changing ?? [])];
         _endings = [.. Folded(raw.Endings ?? [])];
         _longestFood = _foods.Max(f => f.Split(' ').Length);
         _ownWords = [];
@@ -73,6 +75,27 @@ public sealed class AllergenFreeFoods
             || Matches(canonicalName.Replace("-", string.Empty, StringComparison.Ordinal))
             || _ownWords.Any(own => own.Contains(canonicalName));
     }
+
+    /// <summary>
+    /// Whether the food stays a checked one with every drying, pickling or filling word of its
+    /// recipe line, wherever the word stands: the parser drops what follows a comma, so
+    /// "Papaya, getrocknet" is only "papaya" by name.
+    /// </summary>
+    public bool Contains(string canonicalName, string line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return Contains(canonicalName)
+            && TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Select(ChangingWord).OfType<string>().Distinct()
+                .All(word => Contains($"{canonicalName} {word}"));
+    }
+
+    /// <summary>The listed word behind an adjective, also as its last part ("sonnen|getrocknet|e").</summary>
+    private string? ChangingWord(string word) =>
+        Stems(word, AdjectiveEndings)
+            .Where(stem => !stem.StartsWith("un", StringComparison.Ordinal)) // "ungewürzt"
+            .Select(stem => _changing.FirstOrDefault(c => stem == c || (c.Length > 5 && stem.EndsWith(c, StringComparison.Ordinal))))
+            .FirstOrDefault(c => c is not null);
 
     private bool Matches(string name)
     {
@@ -156,6 +179,7 @@ public sealed class AllergenFreeFoods
         IReadOnlyList<string>? Endings,
         IReadOnlyList<string>? Prefixes,
         IReadOnlyList<string>? Forms,
+        IReadOnlyList<string>? Changing,
         IReadOnlyList<string>? Describing);
 
     private sealed record GroupRaw(string? Reason, IReadOnlyList<string>? Foods, IReadOnlyList<string>? Names, IReadOnlyList<string>? Describing);

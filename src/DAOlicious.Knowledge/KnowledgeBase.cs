@@ -96,11 +96,14 @@ public sealed partial class KnowledgeBase(
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         return AlternativesOf(canonicalName) is { } alternatives
-            ? KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a)))
-            : SingleGap(canonicalName, rawText);
+            ? KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, rawText)))
+            : SingleGap(canonicalName, rawText, rawText);
     }
 
-    private KnowledgeGap SingleGap(string canonicalName, string rawText)
+    /// <param name="canonicalName">The food.</param>
+    /// <param name="rawText">The text its traits are read from.</param>
+    /// <param name="line">The whole recipe line, which may say behind the food how it was changed.</param>
+    private KnowledgeGap SingleGap(string canonicalName, string rawText, string line)
     {
         if (string.IsNullOrWhiteSpace(canonicalName))
         {
@@ -116,14 +119,17 @@ public sealed partial class KnowledgeBase(
         // "Salz und Pfeffer": every food of a joined line must be known (JoinedFoods).
         if (Joined(canonicalName) is { Count: > 0 } parts)
         {
-            return KnowledgeGapRule.Combine(parts.Select(p => GapOf(p, p)));
+            return KnowledgeGapRule.Combine(parts.Select(p => AlternativesOf(p) is { } either
+                ? KnowledgeGapRule.Combine(either.Select(a => SingleGap(a, a, line)))
+                : SingleGap(p, p, line)));
         }
 
         var (match, histamine, _) = Lookup(canonicalName, rawText);
 
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
         // lactose value alone says nothing about allergens: neither counts as checked.
-        var allergensChecked = match.Entries.Any(States) || allergenFree.Contains(canonicalName);
+        var allergensChecked = match.Entries.Any(States)
+            || (allergenFree.Contains(canonicalName, line) && !SighiProfileRepository.NamesSnackFlavour(canonicalName, line));
         return (histamine is not null, allergensChecked) switch
         {
             (true, true) => KnowledgeGap.None,
