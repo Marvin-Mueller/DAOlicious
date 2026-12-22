@@ -38,7 +38,7 @@ _SPICE_UNITS = frozenset(
 )
 
 #: Cuts that fish and meat share: the animal in front picks the icon ("Störsteak").
-_CUT = re.compile(r"(?<=[a-z]{3})(?:filet|steak|loin)s?$")
+_CUT = re.compile(r"(?<=[a-z]{3})(?:(?:filet|steak|loin|ruecken|baeckchen)s?)+$")
 _FISH_ICONS = frozenset({"fish", "salmon"})
 
 

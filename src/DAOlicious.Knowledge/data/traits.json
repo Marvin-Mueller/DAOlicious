@@ -78,6 +78,8 @@
   //   match     word | prefix | suffix | part  (relative to one word of the ingredient text)
   //             cuts  (the whole word, also in the plural or followed only by names of cuts: "stoer" in "Störe",
   //                    "Störsteak", "Störrückenfilet", for short animal names that hide in other words)
+  //             beforeCut  (only before the name of a cut, joined or as a word of its own: "koehler" in
+  //                    "Köhlerfilet" and "Köhler Steak", for animal names that alone mean something else)
   //             name  (the canonical name, alone or after adjectives: for words that mean something else in a longer line)
   //   contains  certainly contained       may  depends on the product ("check label")
   //   lactose   High | Low | None — fallback only, when lactose.json knows nothing
@@ -607,6 +609,10 @@
     { "key": "saibling",    "match": "part",   "contains": ["Fish"] },
     { "key": "karpfen",     "match": "part",   "contains": ["Fish"] },
     { "key": "wels",        "match": "cuts",   "contains": ["Fish"] },
+    { "key": "welsfilet",   "match": "part",   "contains": ["Fish"] },
+    { "key": "raubwels",    "match": "part",   "contains": ["Fish"] },
+    { "key": "silberwels",  "match": "part",   "contains": ["Fish"] },
+    { "key": "raeucherwels", "match": "part",  "contains": ["Fish"] },
     { "key": "waller",      "match": "cuts",   "contains": ["Fish"] },
     { "key": "pangasius",   "match": "part",   "contains": ["Fish"] },
     { "key": "tilapia",     "match": "part",   "contains": ["Fish"] },
@@ -642,7 +648,7 @@
     { "key": "hundszunge",     "match": "part", "contains": ["Fish"], "note": "Another name for Rotzunge" },
     { "key": "kliesche",       "match": "part", "contains": ["Fish"] },
     { "key": "flunder",        "match": "part", "contains": ["Fish"] },
-    { "key": "merlan",         "match": "part", "contains": ["Fish"] },
+    { "key": "merlan",         "match": "cuts", "contains": ["Fish"] },
     { "key": "wittling",       "match": "part", "contains": ["Fish"] },
     { "key": "barramundi",     "match": "part", "contains": ["Fish"] },
     { "key": "steinbeisser",   "match": "part", "contains": ["Fish"] },
@@ -652,8 +658,7 @@
     { "key": "aalrutte",       "match": "part", "contains": ["Fish"] },
     { "key": "truesche",       "match": "part", "contains": ["Fish"] },
     { "key": "brosme",         "match": "cuts", "contains": ["Fish"] },
-    { "key": "brosmenfilet",    "match": "part", "contains": ["Fish"], "note": "\"Brosmen\" alone are Swiss breadcrumbs" },
-    { "key": "brosmensteak",    "match": "part", "contains": ["Fish"] },
+    { "key": "brosmen",        "match": "beforeCut", "contains": ["Fish"], "note": "\"Brosmen\" alone are Swiss breadcrumbs" },
     { "key": "snapper",        "match": "part", "contains": ["Fish"] },
     { "key": "schnapper",      "match": "part", "contains": ["Fish"] },
     { "key": "pollack",        "match": "part", "contains": ["Fish"] },
@@ -661,7 +666,7 @@
     { "key": "knurrhahn",      "match": "part", "contains": ["Fish"] },
     { "key": "drachenkopf",    "match": "part", "contains": ["Fish"] },
     { "key": "meerbarbe",       "match": "part", "contains": ["Fish"] },
-    { "key": "goldbutt",        "match": "part", "contains": ["Fish"] },
+    { "key": "goldbutt",        "match": "cuts", "contains": ["Fish"], "note": "\"Goldbutter\" is butter" },
     { "key": "kretzer",         "match": "cuts", "contains": ["Fish"], "note": "Perch at Lake Constance" },
     { "key": "fogosch",         "match": "part", "contains": ["Fish"], "note": "Austrian name for Zander" },
     { "key": "escolar",         "match": "part", "contains": ["Fish"] },
@@ -675,6 +680,7 @@
     { "key": "rochen",         "match": "cuts", "contains": ["Fish"] },
     { "key": "nagelrochen",    "match": "part", "contains": ["Fish"] },
     { "key": "stoer",          "match": "cuts", "contains": ["Fish"] },
+    { "key": "raeucherstoer",  "match": "part", "contains": ["Fish"] },
     { "key": "aesche",         "match": "cuts", "contains": ["Fish"] },
     { "key": "leng",           "match": "cuts", "contains": ["Fish"] },
     { "key": "blauleng",       "match": "part", "contains": ["Fish"] },
@@ -686,11 +692,10 @@
     { "key": "stint",          "match": "cuts", "contains": ["Fish"] },
     { "key": "lodde",          "match": "cuts", "contains": ["Fish"] },
     { "key": "hai",            "match": "cuts", "contains": ["Fish"] },
+    { "key": "blauhai",        "match": "part", "contains": ["Fish"] },
+    { "key": "dornhai",        "match": "part", "contains": ["Fish"] },
     { "key": "koehler",        "match": "name", "contains": ["Fish"], "note": "Saithe; also a surname in brand names" },
-    { "key": "koehlerfilet",    "match": "part", "contains": ["Fish"] },
-    { "key": "koehlersteak",    "match": "part", "contains": ["Fish"] },
-    { "key": "koehler filet",   "match": "prefix", "contains": ["Fish"] },
-    { "key": "koehler steak",   "match": "prefix", "contains": ["Fish"] },
+    { "key": "koehler",        "match": "beforeCut", "contains": ["Fish"] },
     { "key": "flussaal",       "match": "part", "contains": ["Fish"] },
     { "key": "flusswels",      "match": "part", "contains": ["Fish"] },
     // Names from other kitchens: bacalao = dried salt cod, branzino = sea bass, hamachi = yellowtail, unagi = eel

@@ -33,19 +33,19 @@ Fish bacalao
 Fish barramundi
 Fish barsch
 Fish baudroie
+Fish blauhai
 Fish blauleng
 Fish bottarga
 Fish branzino
 Fish brasse
 Fish brosme
-Fish brosmenfilet
-Fish brosmensteak
 Fish bueckling
 Fish butterfisch
 Fish buttermakrele
 Fish cabillaud
 Fish colin
 Fish dorade
+Fish dornhai
 Fish dorsch
 Fish dorschleber
 Fish drachenkopf
@@ -79,10 +79,6 @@ Fish kaviar
 Fish kliesche
 Fish knurrhahn
 Fish koehler
-Fish koehler filet
-Fish koehler steak
-Fish koehlerfilet
-Fish koehlersteak
 Fish kretzer
 Fish lachs
 Fish lachsforelle
@@ -112,6 +108,9 @@ Fish raeucheraal
 Fish raeucherfisch
 Fish raeucherforelle
 Fish raeucherlachs
+Fish raeucherstoer
+Fish raeucherwels
+Fish raubwels
 Fish rauchlachs
 Fish reinanke
 Fish renke
@@ -133,6 +132,7 @@ Fish seelachs
 Fish seeteufel
 Fish seewolf
 Fish seezunge
+Fish silberwels
 Fish skrei
 Fish snapper
 Fish sprotte
@@ -151,6 +151,7 @@ Fish trueschenleber
 Fish unagi
 Fish waller
 Fish wels
+Fish welsfilet
 Fish wittling
 Fish wolfsbarsch
 Fish zander

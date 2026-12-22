@@ -88,7 +88,17 @@ public sealed partial class TraitMatcher
     /// The rest of a word after an animal name: a plural or linking ending, then only names of cuts,
     /// up to the end of the word ("<b>en</b>", "<b>nrückenfilets</b>").
     /// </summary>
-    [GeneratedRegex(@"\G(?:en|n|e|s)?(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|stueck|streifen|wuerfel|haelfte|spiess)(?:chen|en|n|e|s)?)*(?![a-z])",
-        RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"\G{Link}(?:{Cut}|{Piece})*(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex OnlyCutsRegex();
+
+    /// <summary>
+    /// The same with at least one cut, which may be a word of its own. A mere piece is not enough:
+    /// "Brosmen (1 Stück)" are still breadcrumbs.
+    /// </summary>
+    [GeneratedRegex($@"\G{Link} ?{Cut}(?:{Cut}|{Piece})*(?![a-z])", RegexOptions.CultureInvariant)]
+    private static partial Regex BeforeCutRegex();
+
+    private const string Link = "(?:en|n|e|s)?";
+    private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|en|n|e|s)?)";
+    private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|en|n|e|s)?)";
 }

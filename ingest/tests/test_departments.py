@@ -68,6 +68,9 @@ def test_marked_stems_match_whole_words_and_plurals_only() -> None:
     assert department_of("Pad Thai") == "other"
     assert department_of("gebrochene Mandeln") == "pantry"
     assert department_of("Schalotten") == "produce"
+    assert department_of("Goldbutter") == "dairy"
+    assert department_of("Blaufelchen") == "meat-fish"
+    assert department_of("Waffelchen") == "other"
 
 
 def test_order_lists_every_department_once_with_other_last() -> None:

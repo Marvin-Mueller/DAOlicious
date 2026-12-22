@@ -103,6 +103,20 @@ public partial class FishNameTests
     [InlineData("kretzerfilet")]
     [InlineData("fogosch")]
     [InlineData("brosmenfilet")]
+    [InlineData("brosmen filet")]
+    [InlineData("brosmen-filet")]
+    [InlineData("brosmenrückenfilet")]
+    [InlineData("brosmenloin")]
+    [InlineData("köhlerrückenfilet")]
+    [InlineData("köhler rückenfilet")]
+    [InlineData("raubwelsfilet")]
+    [InlineData("silberwelsfilet")]
+    [InlineData("welsbäckchen")]
+    [InlineData("störbäckchen")]
+    [InlineData("räucherstör")]
+    [InlineData("räucherstörfilet")]
+    [InlineData("blauhaifilet")]
+    [InlineData("dornhai")]
     public void FishAllergy_IsNeverGreen(string name)
     {
         var settings = new IntoleranceSettings(HistamineActive: false, LactoseActive: false, AssumeFresh: true, Avoid: FoodTraits.Fish);
@@ -131,10 +145,30 @@ public partial class FishNameTests
     [InlineData("brosmen")]
     [InlineData("brotbrosmen")]
     [InlineData("zwiebackbrosmen")]
+    [InlineData("brosmen (1 stück)")]
     public void Breadcrumbs_AreGlutenAndNoFish(string name)
     {
         var match = Matcher.Match(name, $"3 EL {name}");
         Assert.True(match.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
+        Assert.False(match.Contains.HasFlag(FoodTraits.Fish));
+    }
+
+    [Theory]
+    [InlineData("brosmen filet")]
+    [InlineData("brosmenrückenfilet")]
+    [InlineData("brosmenloin")]
+    public void CutOfBrosme_IsNoBreadcrumbs(string name)
+    {
+        var match = Matcher.Match(name, $"300 g {name}");
+        Assert.Equal(FoodTraits.Fish, match.Contains);
+        Assert.Equal(FoodTraits.None, match.MayContain);
+    }
+
+    [Fact]
+    public void Goldbutter_IsMilkAndNoFish()
+    {
+        var match = Matcher.Match("goldbutter", "100 g Goldbutter");
+        Assert.True(match.Contains.HasFlag(FoodTraits.Milk));
         Assert.False(match.Contains.HasFlag(FoodTraits.Fish));
     }
 
@@ -173,6 +207,8 @@ public partial class FishNameTests
     [InlineData("störung")]
     [InlineData("schalotte")]
     [InlineData("charlotte")]
+    [InlineData("ammerland butter")]
+    [InlineData("schlemmerland käse")]
     public void WordThatOnlyHoldsAFishName_IsNoFish(string name) =>
         Assert.False(Matcher.Match(name, $"1 {name}").Contains.HasFlag(FoodTraits.Fish));
 
