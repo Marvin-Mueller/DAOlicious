@@ -42,16 +42,16 @@
         "kohl", "butterkohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
         "broccoli", "wirsing", "wirz", "pak choi", "pak choy", "pok choi", "bok choy", "spinat", "mangold",
         "krautstiel", "gurke", "kürbis", "butternut", "butternuss", "nusskürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
-        "rande", "rote bete", "rote beete", "rübe", "steckrübe", "räbe", "pastinake", "schwarzwurzel", "rettich",
+        "rande", "rote bete", "rote beete", "rübe", "steckrübe", "räbe", "pastinake", "rettich",
         "radieschen", "radiesli", "daikon", "meerrettich", "kren", "süsskartoffel", "batate", "yamswurzel", "maniok",
-        "okra", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "lollo", "lollo rosso",
+        "okra", "okraschote", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "lollo", "lollo rosso",
         "lollo bionda", "batavia", "romana", "frisée", "radicchio", "portulak", "rapunzel", "nüssler", "blattsalat",
         "buttersalat", "butterkopfsalat", "kopfsalat", "eisbergsalat", "feldsalat", "nüsslisalat", "ackersalat", "vogerlsalat", "eichblattsalat",
         "endiviensalat", "friséesalat", "romanasalat", "rucolasalat", "römersalat", "römersalatherz", "pflücksalat", "schnittsalat", "salatherz",
         "brennnessel", "brennessel", "bambussprosse", "palmherz"
       ],
       // No "Gemüse" or "Wurzelgemüse": vegetables nobody named may be celery (traits.json).
-      "names": ["eisberg"],
+      "names": ["eisberg", "radicchio rosso", "radicchio di treviso", "radicchiosalat", "cicorino rosso"],
       "describing": ["mild"]
     },
     {

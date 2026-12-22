@@ -31,23 +31,24 @@
   allergens and lactose. Counts only for people who avoid lactose or a trait. Before, such a line
   passed as checked, so a food whose trait entry was missing came out Green ("Spätzli" for gluten).
 
-Allergens count as checked when a trait entry states something, or when `allergen-free.json`
-names the food. That list is strict: every word of the name must be a listed food, a part of it
-("Limettenabrieb", "Blätter Basilikum") or a describing word, so "Sauce Zitrone" stays open.
-A compound counts only when its first part is a listed food, a describing word or a reviewed prefix
+Allergens count as checked when a trait entry states something, or when `allergen-free.json` names
+the food. That list is strict: every word of the name must be a listed food, a part of it
+("Limettenabrieb", "Blätter Basilikum") or a describing word, so "Sauce Zitrone" stays open. A
+compound counts only when its first part is a listed food, a describing word or a reviewed prefix
 ("Spitzkohl", "Sushi-Reis"), so "Bratreis" and "Gewürzzucker" stay open. Words that change what is
 in the product never describe: "süss-sauer" anywhere, "getrocknet" next to fruit (often sulphited).
-Drying, pickling and filling words count wherever they stand in the recipe line ("Papaya, getrocknet",
-"Oliven, gefüllt"), and so does a sauce or crust ("Mais, in Marinade", not "Öl für die Marinade"), because the parser drops them from the name. Vegetables nobody
-named ("gemischtes Gemüse", "Wurzelgemüse") may contain celery and the other vegetable traits
-(`traits.json`, `mixture`), but only as plain food: every other word of the line must be an amount, a cut
-or a reviewed word such as "nach Wahl" (`addsNothing`). Any other word ("Gemüse, im Teigmantel") leaves
-the allergens open and keeps the celery hint, so a word the list lacks never makes a line Green. Corn chips count only without a flavour.
-For the FODMAP groups, salicylates and nickel the lists hold only the high sources, so for these
-"checked" means "no known high source" (`sources.md`, row AFR).
-Foods that depend on the product (flavourings, sweeteners, olive spreads) stay out on purpose.
-A joined or either-or line keeps every open question: one food open for histamine and another
-for allergens make the line unknown (`KnowledgeGapRule.Combine`).
+Drying, pickling and filling words count wherever they stand in the recipe line ("Papaya,
+getrocknet", "Oliven, gefüllt"), and so does a sauce or crust ("Mais, in Marinade", not "Öl für die
+Marinade"), because the parser drops them from the name. Vegetables nobody named ("gemischtes
+Gemüse", "Wurzelgemüse") may contain celery and the other vegetable traits (`traits.json`,
+`mixture`), but only as plain food: every other word of the line must be an amount, a cut or a
+reviewed word such as "nach Wahl" (`addsNothing`). Any other word ("Gemüse, im Teigmantel") leaves
+the allergens open and keeps the celery hint, so a word the list lacks never makes a line Green.
+Corn chips count only without a flavour. For the FODMAP groups, salicylates and nickel the lists
+hold only the high sources, so for these "checked" means "no known high source" (`sources.md`, row
+AFR). Foods that depend on the product (flavourings, sweeteners, olive spreads) stay out on purpose.
+A joined or either-or line keeps every open question: one food open for histamine and another for
+allergens make the line unknown (`KnowledgeGapRule.Combine`).
 
 ## Rules
 - Stored as a field `gap` on the flag (flags version 7, no schema change); a pure gap flag

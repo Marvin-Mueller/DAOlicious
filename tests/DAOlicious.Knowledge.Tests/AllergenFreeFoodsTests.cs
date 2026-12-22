@@ -174,6 +174,42 @@ public class AllergenFreeFoodsTests
     public void VegetablesNobodyNamed_MayContainCelery(string name) =>
         Assert.True(Full.LookupProfile(name, name)!.MayContain.HasFlag(FoodTraits.Celery));
 
+    /// <summary>
+    /// Vegetables a bare "Gemüse" may stand for, reviewed by hand: with a trait one of them carries
+    /// left out, the closed allergen question would turn an honest "not checked" into Green.
+    /// </summary>
+    [Theory]
+    [InlineData("gemüse",
+        "artischocke", "aubergine", "avocado", "blumenkohl", "bohnen", "brokkoli", "champignons", "chicorée", "chinakohl",
+        "edamame", "erbsen", "fenchel", "frühlingszwiebel", "grüne bohnen", "grünkohl", "gurke", "karotte", "kartoffel",
+        "kichererbsen", "kefen", "knoblauch", "knollensellerie", "kohlrabi", "kürbis", "lauch", "linsen", "mais", "mangold",
+        "okra", "paprika", "pastinake", "peperoni", "petersilienwurzel", "pilze", "radieschen", "rosenkohl", "rote bete",
+        "rotkohl", "schwarzwurzel", "sojasprossen", "spargel", "spinat", "spitzkohl", "stangensellerie", "steckrübe",
+        "süsskartoffel", "tomate", "topinambur", "weisskohl", "wirsing", "zucchini", "zuckerschoten", "zwiebel")]
+    [InlineData("wurzelgemüse",
+        "karotte", "knollensellerie", "kohlrabi", "pastinake", "petersilienwurzel", "radieschen", "rettich", "rote bete",
+        "schwarzwurzel", "steckrübe", "topinambur")]
+    public void VegetablesNobodyNamed_MayContain_WhatAnyOfThemCarries(string mixture, params string[] vegetables)
+    {
+        var stated = Full.LookupProfile(mixture, mixture)!.MayContain;
+        var missing = vegetables
+            .Select(name => (Name: name, Traits: Full.LookupProfile(name, name) is { } p ? (p.Contains | p.MayContain) & ~stated : FoodTraits.None))
+            .Where(v => v.Traits != FoodTraits.None);
+
+        Assert.Empty(missing);
+    }
+
+    [Theory]
+    [InlineData("gemüse allgemein")]
+    [InlineData("tk-gemüse")]
+    [InlineData("gemischtes gemüse")]
+    [InlineData("buntes gemüse")]
+    [InlineData("frisches gemüse")]
+    [InlineData("tiefkühlgemüse")]
+    [InlineData("saisongemüse")]
+    public void EveryNameOfUnnamedVegetables_StatesTheSame(string name) =>
+        Assert.Equal(Full.LookupProfile("gemüse", "gemüse")!.MayContain, Full.LookupProfile(name, name)!.MayContain);
+
     [Fact]
     public void ChangedVegetables_StillMayContainCelery() =>
         Assert.True(Full.LookupProfile("gemüse", "300 g Gemüse, paniert")!.MayContain.HasFlag(FoodTraits.Celery));
@@ -192,12 +228,30 @@ public class AllergenFreeFoodsTests
     [InlineData("kokosnussmilch", "50 g Kokosnussmilch (Pulver)")]
     [InlineData("meerrettich", "2 EL Meerrettich (Glas)")]
     [InlineData("meerrettich", "1 Glas Meerrettich")]
+    [InlineData("meerrettich aus dem glas", "2 EL Meerrettich aus dem Glas")]
     public void AReadyMadeProduct_IsTheSameInEverySpelling(string canonical, string raw)
     {
         var profile = Full.LookupProfile(canonical, raw)!;
 
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Milk));
         Assert.Equal(LactoseLoad.Low, profile.Lactose.Load);
+    }
+
+    /// <summary>One product, one histamine answer: a spelling left open would lose its "not sure" on a scanned label.</summary>
+    [Theory]
+    [InlineData("kokosmilch-pulver", "kokosmilch")]
+    [InlineData("kokosmilch pulver", "kokosmilch")]
+    [InlineData("kokosnussmilch-pulver", "kokosmilch")]
+    [InlineData("meerrettich glas", "meerrettich")]
+    [InlineData("meerrettich aus dem glas", "meerrettich")]
+    public void AReadyMadeProduct_TakesTheHistamineAnswerOfItsFood(string canonical, string food)
+    {
+        var knowledge = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings($$"""
+            [{ "name": "{{food}}", "canonical_name": "{{food}}", "category": "Spices", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false }]
+            """, "[]"));
+
+        Assert.Equal(KnowledgeGap.None, knowledge.GapOf(canonical, canonical));
+        Assert.Equal(ToleranceClass.Uncertain, knowledge.LookupProfile(canonical, canonical)!.Histamine.Class);
     }
 
     [Fact]

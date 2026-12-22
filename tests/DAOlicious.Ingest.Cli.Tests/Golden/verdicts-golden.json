@@ -381,8 +381,11 @@
         "household": "Yellow: Hähnchenschenkel → Fester Tofu"
       },
       "avoid": {
+        "Soy": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Celery": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Meat": "Yellow: Hähnchenschenkel → Fester Tofu",
+        "Fructose": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Sorbitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Fructans": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Gos": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Mannitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -392,6 +395,7 @@
         "Nightshades": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "BirchPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "GrassPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "MugwortPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)"
       }
     },
@@ -522,7 +526,10 @@
         "household": "Green"
       },
       "avoid": {
+        "Soy": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Celery": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Fructose": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Sorbitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Fructans": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Gos": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Mannitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -532,6 +539,7 @@
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel, Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "BirchPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "GrassPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "MugwortPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)"
       }
     },
@@ -1367,13 +1375,13 @@
         "histamine": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
         "histamine-not-fresh": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
         "histamine-avoid-only": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
-        "lactose": "Yellow (uncertain): Zucker",
-        "lactose-strict": "Yellow (uncertain): Zucker",
+        "lactose": "Green",
+        "lactose-strict": "Green",
         "vegetarian": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft",
         "vegan": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft",
-        "gluten": "Yellow (uncertain): Zucker",
+        "gluten": "Green",
         "default+vegan": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft",
-        "fructans-small-fine": "Yellow (uncertain): Zucker",
+        "fructans-small-fine": "Green",
         "own-experience": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
         "household": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft"
       },
