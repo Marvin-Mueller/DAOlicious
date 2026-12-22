@@ -28,12 +28,14 @@ public sealed record ProductLabelLine(string Raw, string CanonicalName, bool Nes
 /// <param name="Flags">Flags of the potentially problematic lines (every line load-bearing).</param>
 /// <param name="Unknown">Canonical names the knowledge base does not know.</param>
 /// <param name="Traces">Traits of the "may contain" list.</param>
+/// <param name="LactoseFree">The product claims to be lactose-free (ADR 0032, item 9).</param>
 public sealed record ProductFacts(
     ProductState State,
     IReadOnlyList<ProductLabelLine> Lines,
     IReadOnlyList<FlaggedIngredient> Flags,
     IReadOnlyCollection<string> Unknown,
-    FoodTraits Traces);
+    FoodTraits Traces,
+    bool LactoseFree = false);
 
 /// <summary>
 /// The answer for a scanned product and the people of "Today for" (ADR 0032, item 4 and 6):
@@ -66,14 +68,26 @@ public sealed record ProductAnswer(
     FoodTraits CountedTraces = FoodTraits.None,
     bool GlutenMayBeWheat = false)
 {
+    /// <summary>
+    /// Label lines, as printed, whose histamine the lists know but whose allergens and lactose nobody
+    /// checked (<see cref="KnowledgeGap.Allergens"/>), for someone who avoids lactose or a trait. On a
+    /// product that claims to be lactose-free only the allergens are open.
+    /// </summary>
+    public IReadOnlyList<string> Unchecked { get; init; } = [];
+
+    /// <summary>Same text as <c>LACTOSE_FREE_MARK</c> in the ingest's <c>products.py</c>.</summary>
+    private const string LactoseFreeMark = " (laktosefrei)";
+
     /// <summary>True when the answer is a traffic light.</summary>
     public bool IsKnown => Verdict is not null;
 
     /// <summary>
     /// The answer for the audience. A problem someone has wins over unrecognised lines (one known
-    /// problem is enough); otherwise any unrecognised line makes it "not sure". A compound
+    /// problem is enough); otherwise any unrecognised line, or one with unchecked allergens that
+    /// matter to someone (<see cref="Unchecked"/>), makes it "not sure". A compound
     /// ingredient ("Gewürze (Pfeffer, Muskat)") whose bracketed lines are all recognised does not
-    /// count as missing itself: its contents are known. Without problems and missing lines, a line
+    /// count as missing itself: its contents are known. A line with unchecked allergens gets no such
+    /// exemption: the brackets of "Aroma (Vanille)" name a flavour, not everything in it. Without problems and missing lines, a line
     /// that counts only because of a small amount per serving makes it Yellow, not Green: the
     /// amount holds for the producer's serving, so more than one serving can be too much.
     /// A trace that someone avoids even as a trace is a known problem too: the answer is Red,
@@ -97,23 +111,26 @@ public sealed record ProductAnswer(
             return new ProductAnswer(traceLight, state, [], [], traces, [], counted);
         }
 
+        var problems = facts.Flags.Where(f => VerdictRule.IsProblematicForAny(f, audience)).ToList();
+        var unknown = facts.Unknown.ToHashSet(StringComparer.Ordinal);
+        var missing = Printed(facts, facts.Lines.Where((line, i) =>
+            unknown.Contains(line.CanonicalName) && !HasKnownContents(facts.Lines, i, unknown)));
+        var uncheckedNames = UncheckedNames(facts, unknown, audience);
+        var uncheckedLines = Printed(facts, facts.Lines.Where(line => uncheckedNames.Contains(line.CanonicalName)));
         if (counted != FoodTraits.None)
         {
-            var listed = facts.Flags.Where(f => VerdictRule.IsProblematicForAny(f, audience)).ToList();
-            return new ProductAnswer(Domain.Verdict.Red, ProductState.Ok, MissingLines(facts.Lines, facts.Unknown), listed, traces, [], counted);
+            return new ProductAnswer(Domain.Verdict.Red, ProductState.Ok, missing, problems, traces, [], counted) { Unchecked = uncheckedLines };
         }
 
-        var problems = facts.Flags.Where(f => VerdictRule.IsProblematicForAny(f, audience)).ToList();
-        var missing = MissingLines(facts.Lines, facts.Unknown);
         if (problems.Count > 0)
         {
             var verdict = VerdictRule.Evaluate(facts.Flags, audience).Verdict;
-            return new ProductAnswer(verdict, ProductState.Ok, missing, problems, traces, []);
+            return new ProductAnswer(verdict, ProductState.Ok, missing, problems, traces, []) { Unchecked = uncheckedLines };
         }
 
-        if (missing.Count > 0)
+        if (missing.Count > 0 || uncheckedLines.Count > 0)
         {
-            return new ProductAnswer(null, ProductState.Ok, missing, [], traces, []);
+            return new ProductAnswer(null, ProductState.Ok, missing, [], traces, []) { Unchecked = uncheckedLines };
         }
 
         var lifted = facts.Flags.Where(f => VerdictRule.IsLiftedBySmallAmount(f, audience)).ToList();
@@ -121,23 +138,27 @@ public sealed record ProductAnswer(
         return new ProductAnswer(light, ProductState.Ok, [], [], traces, lifted);
     }
 
-    /// <summary>Unrecognised lines, without compound parents whose contents are all known.</summary>
-    private static List<string> MissingLines(IReadOnlyList<ProductLabelLine> lines, IReadOnlyCollection<string> unknown)
-    {
-        var unknownNames = unknown.ToHashSet(StringComparer.Ordinal);
-        var missing = new List<string>();
-        for (var i = 0; i < lines.Count; i++)
-        {
-            if (!unknownNames.Contains(lines[i].CanonicalName) || HasKnownContents(lines, i, unknownNames))
-            {
-                continue;
-            }
+    /// <summary>
+    /// Canonical names whose allergens nobody checked, for people that matters to
+    /// (<see cref="KnowledgeGapRule"/>). A name that is unknown altogether is reported as that only.
+    /// </summary>
+    private static HashSet<string> UncheckedNames(
+        ProductFacts facts, HashSet<string> unknown, IReadOnlyList<IntoleranceSettings> audience) =>
+        [.. facts.Flags
+            .Where(f => f.Gap == KnowledgeGap.Allergens && KnowledgeGapRule.CountsForAny(f, audience, facts.LactoseFree))
+            .Select(VerdictRule.NameOf)
+            .Where(name => !unknown.Contains(name))];
 
-            missing.Add(lines[i].Raw);
-        }
-
-        return missing;
-    }
+    /// <summary>
+    /// The lines as the label prints them, each name once: without the claim the ingest writes
+    /// behind every line of a lactose-free product.
+    /// </summary>
+    private static List<string> Printed(ProductFacts facts, IEnumerable<ProductLabelLine> lines) =>
+        [.. lines
+            .Select(line => facts.LactoseFree && line.Raw.EndsWith(LactoseFreeMark, StringComparison.Ordinal)
+                ? line.Raw[..^LactoseFreeMark.Length]
+                : line.Raw)
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>True when the line at <paramref name="index"/> has bracketed lines and all of them are known.</summary>
     private static bool HasKnownContents(IReadOnlyList<ProductLabelLine> lines, int index, HashSet<string> unknown)

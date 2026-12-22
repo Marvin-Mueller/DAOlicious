@@ -15,7 +15,13 @@ public static class KnowledgeGapRule
     /// The person's own experience comes first: a line they marked as tolerated is no gap for
     /// them, one they marked as not tolerated is a problem anyway (not a gap).
     /// </summary>
-    public static bool Counts(FlaggedIngredient flag, IntoleranceSettings settings)
+    /// <param name="flag">The stored line.</param>
+    /// <param name="settings">The person.</param>
+    /// <param name="lactoseFree">
+    /// The product claims to be lactose-free (ADR 0032, item 9): unchecked allergens then count only
+    /// for an avoided trait.
+    /// </param>
+    public static bool Counts(FlaggedIngredient flag, IntoleranceSettings settings, bool lactoseFree = false)
     {
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(settings);
@@ -24,14 +30,16 @@ public static class KnowledgeGapRule
         {
             KnowledgeGap.Unknown => settings.HistamineActive || AvoidsAny(settings),
             KnowledgeGap.Histamine => settings.HistamineActive,
-            KnowledgeGap.Allergens => AvoidsAny(settings),
+            KnowledgeGap.Allergens => lactoseFree ? AvoidsATrait(settings) : AvoidsAny(settings),
             KnowledgeGap.None => false,
             _ => false,
         };
     }
 
     private static bool AvoidsAny(IntoleranceSettings settings) =>
-        settings.LactoseActive || settings.EffectiveAvoid != FoodTraits.None;
+        settings.LactoseActive || AvoidsATrait(settings);
+
+    private static bool AvoidsATrait(IntoleranceSettings settings) => settings.EffectiveAvoid != FoodTraits.None;
 
     /// <summary>
     /// The gap of a line that names several foods, or of an either-or line: what is open for one
@@ -49,12 +57,12 @@ public static class KnowledgeGapRule
         };
     }
 
-    /// <summary>Whether the gap counts for at least one person in the audience.</summary>
-    public static bool CountsForAny(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
+    /// <summary>Whether the gap counts for at least one person in the audience (<see cref="Counts"/>).</summary>
+    public static bool CountsForAny(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience, bool lactoseFree = false)
     {
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
-        return audience.Any(s => Counts(flag, s));
+        return audience.Any(s => Counts(flag, s, lactoseFree));
     }
 
     /// <summary>
