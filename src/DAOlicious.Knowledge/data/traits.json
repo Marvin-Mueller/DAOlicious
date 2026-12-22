@@ -815,7 +815,7 @@
     { "key": "bunte streusel", "match": "word", "hyphenBefore": [], "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
     { "key": "bunten streuseln", "match": "word", "hyphenBefore": [], "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
     { "key": "streusel bunt", "match": "word", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
-    { "key": "zucker streusel", "match": "word", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "zucker streusel", "match": "name", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
     { "key": "sprinkles", "match": "word", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
     { "key": "dekostreusel", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
     { "key": "dekorstreusel", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },

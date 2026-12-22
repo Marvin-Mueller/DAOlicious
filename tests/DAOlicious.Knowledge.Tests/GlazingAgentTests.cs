@@ -41,6 +41,22 @@ public sealed class GlazingAgentTests
         Assert.Equal(FoodTraits.None, AllTraits(canonical));
 
     [Theory]
+    [InlineData("zucker", "100 g Zucker (Streusel)")]
+    [InlineData("zucker", "100 g Zucker, Streusel")]
+    [InlineData("zimt-zucker-streusel", "Zimt-Zucker-Streusel")]
+    [InlineData("butter-zucker-streusel", "Butter-Zucker-Streusel")]
+    public void SugarForACrumble_IsNoSprinkle(string canonical, string raw)
+    {
+        var profile = Kb.LookupProfile(canonical, raw);
+
+        Assert.False(((profile?.Contains | profile?.MayContain) ?? FoodTraits.None).HasFlag(FoodTraits.Insects));
+    }
+
+    [Fact]
+    public void SugarSprinklesWrittenApart_AskToCheckTheLabel() =>
+        Assert.True(AllTraits("zucker streusel").HasFlag(FoodTraits.Insects | FoodTraits.Honey));
+
+    [Theory]
     [InlineData(Diet.Pescetarian)]
     [InlineData(Diet.Vegetarian)]
     [InlineData(Diet.Vegan)]
