@@ -10,7 +10,7 @@ public static class ThemeEndpoints
     /// <summary>
     /// Maps <c>/appearance?mode=auto|hell|dunkel&amp;returnUrl=…</c> and
     /// <c>/appearance?accent=salbei|heidelbeere|pflaume|rande&amp;returnUrl=…</c> and
-    /// <c>/appearance?text=normal|gross|sehr-gross&amp;returnUrl=…</c> and
+    /// <c>/appearance?text=auto|normal|gross|sehr-gross&amp;returnUrl=…</c> and
     /// <c>/appearance?plain=an|aus&amp;returnUrl=…</c> (plain language) and
     /// <c>/appearance?units=metrisch|us&amp;returnUrl=…</c> (measures, ADR 0080).
     /// </summary>
@@ -34,8 +34,8 @@ public static class ThemeEndpoints
 
             if (text is not null)
             {
-                var size = TextSizePreference.Parse(text);
-                Store(ctx, TextSizePreference.CookieName, size == TextSize.Normal ? null : TextSizePreference.Key(size));
+                // Normal is stored too: on a phone set to large text it is a choice against "Automatic".
+                Store(ctx, TextSizePreference.CookieName, TextSizePreference.ParseChoice(text) is { } size ? TextSizePreference.Key(size) : null);
                 return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 

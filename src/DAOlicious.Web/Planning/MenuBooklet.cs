@@ -52,6 +52,9 @@ public sealed record MenuRecipe(
 
     /// <summary>A later meal eats what was <see cref="Stored"/>: the sheet also says how to thaw it.</summary>
     public bool EatenLater { get; init; }
+
+    /// <summary>How often to cook it: once per meal it feeds while nobody knows its portions, as the shopping list buys it.</summary>
+    public int Times { get; init; } = 1;
 }
 
 /// <summary>The printable menu of a stretch of the week plan (docs/features/menu-booklet.md).</summary>
@@ -89,6 +92,13 @@ public sealed record MenuRange(DateOnly From, DateOnly To, Occasion? Occasion = 
 {
     /// <summary>Longest stretch of one menu.</summary>
     public const int MaxDays = 14;
+
+    /// <summary>The range of an address or form: one occasion when it names one, else the days (<see cref="For"/>).</summary>
+    public static MenuRange Of(
+        string? occasion, string? from, string? to, string? shownFrom, IReadOnlyList<PlannedMeal> plan, IReadOnlyList<Occasion> occasions, DateOnly today) =>
+        occasions.FirstOrDefault(o => o.Id == occasion) is { } one
+            ? new MenuRange(one.Day, one.Day, one)
+            : For(MealPlanEndpoints.ParseDay(from), MealPlanEndpoints.ParseDay(to), MealPlanEndpoints.ParseDay(shownFrom), plan, today);
 
     /// <summary>
     /// The range an address asks for. With both days given they count; when they cross or lie too

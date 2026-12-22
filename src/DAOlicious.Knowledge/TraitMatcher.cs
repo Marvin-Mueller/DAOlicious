@@ -124,9 +124,11 @@ public sealed partial class TraitMatcher
         ArgumentNullException.ThrowIfNull(rawText);
         var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(WithPlainHyphens(canonicalName)));
         var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(WithPlainHyphens(rawText)));
-        var text = Fold($"{canonicalContent} {rawContent}");
-        var joined = Fold(JoinHyphens($"{canonicalContent} {rawContent}"));
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), LineShape.Of(canonicalContent, rawContent)), text);
+        var written = $"{canonicalContent} {rawContent}";
+        var text = Fold(written);
+        var joined = Fold(JoinHyphens(written));
+        var shape = LineShape.Of(canonicalContent, rawContent);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), written, shape), text);
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent));
         if (found.Count == 0)
@@ -176,8 +178,8 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = Excludes(FindLongestMatches(
-            Fold($"{canonicalWithout} {rawWithout}"), Fold(JoinHyphens($"{canonicalWithout} {rawWithout}"))));
+        var without = $"{canonicalWithout} {rawWithout}";
+        var excluded = Excludes(FindInText(without));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
@@ -218,12 +220,19 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, List<(string Name, int Start)>? heads = null, LineShape? shape = null)
+    /// <summary>The matches of a text as written, for texts that need nothing but its entries.</summary>
+    private List<(TraitEntry Entry, int End)> FindInText(string written) =>
+        FindLongestMatches(Fold(written), Fold(JoinHyphens(written)), written: written);
+
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(
+        string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null, LineShape? shape = null)
     {
+        var gaps = LooseGaps(written ?? text);
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries.Where(e => e.After is null))
         {
-            foreach (var start in Occurrences(text, entry.Key, entry.Mode).Where(s => !IsRuledOut(entry, text, joined, s)))
+            foreach (var start in Occurrences(text, entry.Key, entry.Mode)
+                .Where(s => !IsRuledOut(entry, text, joined, s) && StandsTogether(entry, s, gaps)))
             {
                 candidates.Add((start, start + entry.Key.Length, RankOf(entry), entry));
             }
