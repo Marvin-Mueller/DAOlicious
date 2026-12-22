@@ -66,9 +66,9 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// Foods that lose their last "e" before the ending, although the short form is listed or part of
-    /// a listed word too: "Gemüsebrühwürfel", "Kirschkonzentrat" ("Kirsch" alone is the spirit).
+    /// a listed word too: "Gemüsebrühwürfel", "Pilzpulver", "Kirschkonzentrat" ("Kirsch" alone is the spirit).
     /// </summary>
-    private static readonly string[] ShortenedStems = ["brüh", "brueh", "kirsch"];
+    private static readonly string[] ShortenedStems = ["brüh", "brueh", "kirsch", "pilz"];
 
     /// <summary>
     /// The word lost its last "e" before the ending ("Himbeerpulver", "Walderdbeerpulver",
@@ -126,12 +126,12 @@ public sealed partial class SighiProfileRepository
             && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal);
         var word = joins ? words[^2] + words[^1] : words[^1];
 
-        // "Soja-Milch-Pulver" is no dairy milk: an earlier word may make another food of the last one.
-        // "Laktosefreies Milchpulver" still is.
-        string? IfOnlyDescribed(string? key)
+        // "Soja-Milch-Pulver" is no dairy milk: a plant word before a dairy entry makes another food of it.
+        // "Laktosefreies Milchpulver" still is, and in "Haferkekse mit Milchpulver" the plant is a food of its own.
+        string? UnlessPlantMilk(string? key)
         {
-            return key is null || words[..^(joins ? 2 : 1)]
-                .All(w => w.StartsWith("laktosefrei", StringComparison.Ordinal) || DescribesOnly(w, key)) ? key : null;
+            var before = words.SkipLast(joins ? 2 : 1).Skip(Array.LastIndexOf(words, "mit") + 1);
+            return key is not null && _sighiIndex[key].Category == SighiCategory.Dairy && before.Any(IsPlantBase) ? null : key;
         }
 
         // A powder or paste with an entry of its own goes by that entry, not by its milder food.
@@ -144,7 +144,7 @@ public sealed partial class SighiProfileRepository
 
             if (Known(word) is { } own)
             {
-                return IfOnlyDescribed(own);
+                return UnlessPlantMilk(own);
             }
         }
 
@@ -176,6 +176,6 @@ public sealed partial class SighiProfileRepository
             .OrderByDescending(k => k.Length)
             .FirstOrDefault();
 
-        return joins ? IfOnlyDescribed(key) : key;
+        return joins ? UnlessPlantMilk(key) : key;
     }
 }

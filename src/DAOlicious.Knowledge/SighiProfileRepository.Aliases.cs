@@ -369,6 +369,9 @@ public sealed partial class SighiProfileRepository
         && !(MeatKeys.Contains(lastKey, StringComparer.Ordinal) && MeatFreeWords.Any(m => word.StartsWith(m, StringComparison.Ordinal)))
         && (Known(word) is not { } own || own == lastKey);
 
+    private static bool IsPlantBase(string word) =>
+        !word.StartsWith("laktosefrei", StringComparison.Ordinal) && BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal));
+
     private string? Known(string word)
     {
         // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".

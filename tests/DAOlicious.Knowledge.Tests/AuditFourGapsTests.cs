@@ -125,6 +125,10 @@ public class AuditFourGapsTests
     public void PowderAsAWordOfItsOwn_NamesNoFood() =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("weisses pulver", "weisses pulver"));
 
+    [Fact]
+    public void LinkingWordRightBeforeTheEnding_IsNoFoodEither() =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("tee mit-pulver", "tee mit-pulver"));
+
     /// <summary>
     /// The classes are made up for the test: what counts is that the powder has a stricter entry
     /// than its food, and that neither a hyphen nor an adjective brings back the milder one.
@@ -145,9 +149,31 @@ public class AuditFourGapsTests
           { "name": "Himbeere", "canonical_name": "himbeere", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Erdbeere", "canonical_name": "erdbeere", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Minze", "canonical_name": "minze", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Kakaopulver", "canonical_name": "kakaopulver", "category": "Other", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Tomatenwürfel", "canonical_name": "tomatenwürfel", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Zwiebel", "canonical_name": "zwiebel", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Vanille", "canonical_name": "vanille", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Pilze", "canonical_name": "pilze", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Ente", "canonical_name": "ente", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """, "[]"));
+
+    /// <summary>Only a plant word before a dairy entry makes another food of it; every other word keeps the rating.</summary>
+    [Theory]
+    [InlineData("vegane brühwürfel")]
+    [InlineData("veganes brühpulver")]
+    [InlineData("veganes kakaopulver")]
+    [InlineData("vanille-kakaopulver")]
+    [InlineData("zwiebel-tomatenwürfel")]
+    [InlineData("vegane tomatenwürfel")]
+    [InlineData("geräuchertes pilzpulver")]
+    [InlineData("vegane pilzpaste")]
+    [InlineData("vanille-milchpulver")]
+    [InlineData("tomate mit milchpulver")]
+    [InlineData("haferkekse mit milchpulver")]
+    public void WordInFrontOfAPowder_NeverTakesItsRatingAway(string canonical) =>
+        Assert.Equal(ToleranceClass.Avoid, Powders.LookupProfile(canonical, canonical)?.Histamine.Class);
 
     [Theory]
     [InlineData("milchpulver")]
@@ -185,6 +211,7 @@ public class AuditFourGapsTests
     [InlineData("reis-milch-pulver")]
     [InlineData("mandel-milch-pulver")]
     [InlineData("soja milchpulver")]
+    [InlineData("veganes milchpulver")]
     public void PlantMilkPowder_IsNoDairyMilk(string canonical) =>
         Assert.True(Powders.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
 
