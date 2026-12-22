@@ -5,7 +5,7 @@
 <section class="menu-paper menu-cover @Css" aria-labelledby="menu-title" data-testid="menu-cover">
     @if (Photo is { } photo)
     {
-        <div class="menu-paper__photo"><img src="@photo" alt="" /></div>
+        <div class="menu-paper__photo" data-permanent="@photo"><img src="@photo" alt="" /></div>
     }
     @if (Art is { } art)
     {

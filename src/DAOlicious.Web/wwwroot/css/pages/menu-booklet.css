@@ -44,9 +44,10 @@
 .menu-paper mark.adapted { padding: 0; background: none; font: inherit; font-weight: var(--weight-strong); color: var(--color-warn); text-decoration: none; white-space: normal; }
 .menu-paper .adapted__arrow { display: none; }
 
-/* Edge to edge at the top, taking the height the text leaves free: a sheet is always full. */
-.menu-paper__photo { position: relative; flex: 1 1 0; margin-inline: -1px; min-height: 84mm; max-height: 172mm; overflow: hidden; }
-.menu-paper__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Edge to edge at the top, taking the height the text leaves free: a sheet is always full. Its lower
+   part melts into the paper (js/menu-photos.js), so it reaches down to the text. */
+.menu-paper__photo { position: relative; flex: 1 1 0; margin: 0 -1px -8mm; min-height: 92mm; max-height: 172mm; overflow: hidden; }
+.menu-paper__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
 /* A sheet of its own only when the steps follow on the next one. */
 .menu-paper__first { display: contents; }
 .menu-recipe--spread { display: block; }
@@ -122,12 +123,11 @@
 .menu-recipe--long .menu-recipe__steps { margin-top: 9mm; }
 .menu-recipe--long .menu-recipe__steps ol { columns: 2; column-gap: 12mm; }
 .menu-paper__next { position: relative; min-height: 297mm; padding: 14mm 18mm; border-top: 1px solid var(--color-line); }
-/* The photo is too small to fill the width (js/print.js): it takes the corner, and the
-   name stands beside it on the look's colour, so the two fill the width together. */
-.menu-paper--small .menu-paper__photo { position: absolute; top: 0; right: 0; flex: none; width: 114mm; height: 96mm; min-height: 0; }
+/* The photo is too small to fill the width (js/menu-photos.js): it takes the corner and melts
+   towards the name beside it and the text below. */
+.menu-paper--small .menu-paper__photo { position: absolute; top: 0; right: 0; flex: none; width: 144mm; height: 116mm; min-height: 0; margin: 0; }
 .menu-paper--small .menu-paper__main { padding-top: 0; }
-.menu-paper--small .menu-recipe__name { display: flex; flex-direction: column; justify-content: flex-end; width: 96.4mm; min-height: 96mm; margin: 0 0 8mm -18mm; padding: 12mm 9mm 9mm 18mm; background: var(--color-accent); }
-.menu-paper--small .menu-recipe__name * { color: var(--color-surface); }
+.menu-paper--small .menu-recipe__name { display: flex; flex-direction: column; justify-content: flex-end; width: 84mm; min-height: 100mm; margin-bottom: 6mm; }
 .menu-paper--small .menu-recipe__title { margin-bottom: 0 !important; font: var(--type-paper-title-s); hyphens: auto; }
 /* The steps start where the photo does. */
 .menu-paper--small:not(.menu-recipe--long) .menu-recipe__body { grid-template-columns: 66mm minmax(0, 1fr); margin-top: 12mm; }

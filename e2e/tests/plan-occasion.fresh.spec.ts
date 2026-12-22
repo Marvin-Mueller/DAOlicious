@@ -59,6 +59,19 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expect(card).toContainText(/Vorspeise|Hauptgang|Dessert/);
   await expect(card).toContainText('Kartoffelstock');
   await expectNoHorizontalScroll(page);
+
+  await page.goto(`/week/menu?from=${day}&to=${day}&show=recipes`);
+  // The photo's fade is part of the picture (js/menu-photos.js): its last row is the paper's white.
+  const photo = page.getByTestId('menu-recipe').locator('.menu-paper__photo img').first();
+  await expect(photo).toHaveAttribute('src', /^blob:/);
+  expect(await photo.evaluate((img: HTMLImageElement) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = 1;
+    const pen = canvas.getContext('2d')!;
+    pen.drawImage(img, 0, 1 - img.naturalHeight);
+    return Math.min(...pen.getImageData(0, 0, canvas.width, 1).data);
+  })).toBeGreaterThanOrEqual(253);
   await page.goto(`/week?from=${day}`);
 
   // Removing the occasion keeps the dish, which shows its meal again.

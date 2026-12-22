@@ -35,7 +35,7 @@ by day, one sheet per recipe and the shopping list.
    sheet scaled to the screen, always light. The page has no margins of its own (`@page`), so photos and
    drawings run to the edge; a printer that cannot print there crops or shrinks the
    sheet, which only leaves a white frame: text keeps 10 mm from every edge. No sheet has a full-page fill, and
-   nothing uses gradients, masks or transparency: Apple's PDF viewer showed a photo's fade as solid pink.
+   nothing uses CSS gradients, masks or transparency: Apple's PDF viewer showed such a fade as solid pink.
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
    week from a chosen day on, for the people cooked for right now (its sheet names them): a menu stores no people, so
@@ -57,16 +57,20 @@ by day, one sheet per recipe and the shopping list.
    page (not the paper) names dishes that do not suit everyone. The address carries the
    default that was shown, so only a switch moved by hand counts as a choice.
 10. **One picture per sheet, and it leads:** a recipe opens with its photo, edge to edge at the top,
-    taking the height the text leaves free. A long recipe (over 20 lines) has photo and ingredients on
-    one sheet and the steps on the next. A photo narrower than 800 px shares the top with the
-    name on a field in the design's colour instead of blurring. Without a photo the design's drawing takes the corner, in the plain
+    taking the height the text leaves free, and melts into the paper towards the text. The fade is drawn into
+    the picture itself (`js/menu-photos.js`), starts earlier in a dark photo and ends in the paper's
+    white. A long recipe (over 20 lines) has photo and ingredients on
+    one sheet and the steps on the next. A photo narrower than 800 px takes the top right
+    corner instead of blurring, and melts towards the name beside it as well. Without a photo the design's drawing takes the corner, in the plain
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
     in the plain design the first dish's photo. The card for the table has no photo, in the plain
-    design its day as the number. Printing waits up to four seconds for photos still loading.
+    design its day as the number. Printing waits up to four seconds for photos still loading or melting. Without script a photo ends in a straight edge.
 
 ## Rejected alternatives
 - **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.
 - **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog
   already saves a PDF on every platform.
-- **A photo that fades into the paper, or a boxed one with rounded corners:** looks like a web card on
-  paper, and the fade depends on the PDF viewer (point 6).
+- **A boxed photo with rounded corners:** looks like a web card on paper.
+- **A straight edge between photo and paper:** too hard next to the quiet type.
+- **A fade as CSS mask or gradient:** depends on the PDF viewer (point 6).
+- **A torn or cloudy edge:** compared on four photos; it draws the eye away from the dish.

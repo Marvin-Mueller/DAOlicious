@@ -24,21 +24,14 @@
     // Photos that are still loading would leave holes on the paper; a dead one must not stop it.
     const printWithPhotos = () => {
         const missing = [...document.querySelectorAll('.menu-sheets img')].filter(img => !img.complete);
-        if (missing.length === 0) { print(); return; }
+        const melting = window.dao?.menuPhotos?.() ?? [];
+        if (missing.length + melting.length === 0) { print(); return; }
         const path = location.pathname;
         Promise.race([
-            Promise.allSettled(missing.map(img => img.decode())),
+            Promise.allSettled([...missing.map(img => img.decode()), ...melting]),
             new Promise(done => setTimeout(done, photoMs)),
         ]).then(() => { if (location.pathname === path) print(); });
     };
-
-    // A small photo stretched across the sheet prints as mush: it takes the corner of the sheet instead.
-    const sharpFrom = 800;
-    const sizeUp = img => {
-        if (img.matches?.('.menu-paper__photo img') && img.naturalWidth > 0)
-            img.closest('.menu-paper').classList.toggle('menu-paper--small', img.naturalWidth < sharpFrom);
-    };
-    document.addEventListener('load', e => sizeUp(e.target), true);
 
     document.addEventListener('click', e => {
         const button = e.target.closest?.('[data-print]');
@@ -53,10 +46,8 @@
     document.addEventListener('DOMContentLoaded', reveal);
     window.Blazor?.addEventListener('enhancedload', () => {
         reveal();
-        document.querySelectorAll('.menu-paper__photo img').forEach(sizeUp);
         if (Date.now() < printBy && location.pathname === printPath) printWithPhotos();
         printBy = 0;
     });
     reveal();
-    document.querySelectorAll('.menu-paper__photo img').forEach(sizeUp);
 })();
