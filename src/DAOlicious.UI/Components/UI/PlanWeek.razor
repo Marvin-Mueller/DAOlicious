@@ -7,8 +7,7 @@
     <PlanWeekNav WeekStart="WeekStart" Today="Today" Address="@Address" />
 </header>
 
-<UnsentNotice Trouble="Trouble" Unsent="Unsent" />
-<RefusedNotice Refused="Refused" Text="@T["App.Refused.Plan"]" OnSeen="OnRefusedSeen" />
+<SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="Refused" RefusedText="@T["App.Refused.Plan"]" OnRefusedSeen="OnRefusedSeen" />
 
 @if (Meals.Count == 0)
 {

@@ -1,0 +1,19 @@
+@using DAOlicious.Web.Navigation
+@* Whose diary: one entry per person this account may see. *@
+@if (People.Count > 1)
+{
+    <nav class="segmented diary__people" aria-label="@T["Diary.Whose"]">
+        @foreach (var (id, name) in People)
+        {
+            <a href="@AppRoutes.For("/diary", id)" class="segmented__item" aria-current="@(id == Current ? "page" : null)"><Avatar Name="@name" Small />@name</a>
+        }
+    </nav>
+}
+
+@code {
+    /// <summary>The people, own diary first.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Id, string Name)> People { get; set; } = [];
+
+    /// <summary>Id of the person whose diary shows.</summary>
+    [Parameter, EditorRequired] public string Current { get; set; } = "";
+}

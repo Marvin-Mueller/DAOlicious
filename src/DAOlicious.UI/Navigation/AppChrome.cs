@@ -41,6 +41,22 @@ public static class AppChrome
             ],
         };
 
+    /// <summary>Chrome of the native app's diary: what only the web has yet is in the menu.</summary>
+    /// <param name="t">Texts in the reader's language.</param>
+    /// <param name="personId">Whose diary shows; null while there is none.</param>
+    public static PageChrome ForDiary(Texts t, string? personId)
+    {
+        var tab = ForTab(t, AppRoutes.Tabs.First(tab => tab.Path == "/diary"));
+        return personId is null ? tab : tab with
+        {
+            Menu =
+            [
+                new("hints", "external", t["Diary.OnTheWeb"], new ChromeWeb(AppRoutes.For("/diary", personId))),
+                new("report", "printer", t["Diary.Report"], new ChromeOpen(AppRoutes.For("/diary/report", personId))),
+            ],
+        };
+    }
+
     /// <summary>Help for the page it is tapped on.</summary>
     /// <param name="t">Texts in the reader's language.</param>
     /// <param name="from">Path of that page; null on the help pages themselves.</param>
