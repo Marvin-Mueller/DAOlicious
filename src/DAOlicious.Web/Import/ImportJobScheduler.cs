@@ -160,6 +160,9 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         return Enqueue(ImportJobKind.Homemade, url: null, ingredient: ingredient, homemadeRecipe: recipeId);
     }
 
+    /// <inheritdoc />
+    public ImportJob EnqueueHomemadeRefresh() => EnqueueHomemadeRefresh(_household());
+
     /// <summary>
     /// Queues rating what <paramref name="householdId"/>'s homemade links change after it saved or
     /// imported a recipe. The worker's call: a job runs outside any request, so it names the household.
@@ -275,12 +278,13 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     {
         ImportJob job;
         var household = householdId is Household.HouseholdRegistry.HomeId ? null : householdId;
+        var isRefresh = kind == ImportJobKind.Homemade && ingredient is null;
         lock (_gate)
         {
             PruneLocked();
 
             var existing = _jobs.Values.FirstOrDefault(j =>
-                !j.IsFinished && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
+                !j.IsFinished && !(isRefresh && j.State == ImportJobState.Running) && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
                 && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)
                 && string.Equals(j.Barcode, barcode, StringComparison.Ordinal)
                 && string.Equals(j.HouseholdId, household, StringComparison.Ordinal)
