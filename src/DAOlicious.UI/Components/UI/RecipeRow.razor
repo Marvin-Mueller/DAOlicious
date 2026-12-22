@@ -33,7 +33,10 @@
             }
         </span>
     </span>
-    <Icon Name="chevron-right" Class="row__chevron" />
+    @if (Chevron)
+    {
+        <Icon Name="chevron-right" Class="row__chevron" />
+    }
 </a>
 
 @code {
@@ -51,6 +54,9 @@
 
     /// <summary>Show the "in season" leaf; off on the recipe list, whose cards stay short.</summary>
     [Parameter] public bool Season { get; set; } = true;
+
+    /// <summary>The arrow at the row's end; off on the photo cards, which never show it.</summary>
+    [Parameter] public bool Chevron { get; set; } = true;
 
     /// <summary>The <c>data-tour</c> target on the whole card (first card of the list only): the traffic light sits on its photo.</summary>
     [Parameter] public string? MetaTour { get; set; }
