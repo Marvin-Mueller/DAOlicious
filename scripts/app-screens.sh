@@ -122,6 +122,11 @@ for node in re.findall("<node[^>]*>", sys.stdin.read()):
 
 take() {
   mkdir -p "$OUT"
+  if [ "$platform" = ios ]; then
+    local bin; bin=$(xcrun simctl get_app_container "$device" "$app" app)
+    echo "@@info signed:"; codesign -d --entitlements - --xml "$bin" 2>&1 | tail -c 2000; echo
+    echo "@@info section:"; otool -X -s __TEXT __entitlements "$bin/$(basename "$bin" .app)" | head -20
+  fi
   # The first start is the slowest: the system is still busy after booting. A sheet has been
   # seen without its content after 12 s.
   local wait=30 failed=false name addresses file

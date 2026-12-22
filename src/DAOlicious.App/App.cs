@@ -41,11 +41,15 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
             text = $"{store.App} before: {await store.RemoveAsync("probe")}";
             text += $" write: {await store.WriteAsync(meal)} again: {await store.WriteAsync(meal)} remove: {await store.RemoveAsync("probe")} gone: {await store.RemoveAsync("probe")}";
         }
+#pragma warning disable
         catch (Exception e)
         {
             text = e.ToString();
         }
 
+#if IOS
+        text += " " + DAOlicious.App.Health.HealthStore.PROBE;
+#endif
         Console.Error.WriteLine("@@probe " + text);
         await MainThread.InvokeOnMainThreadAsync(() => Windows[0].Page!.DisplayAlertAsync("Probe", text, "OK"));
     }
