@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPer
 // Red; once they mark small amounts of fructose as fine it is Yellow with honey as the reason.
 // Phone only: the scan sheet is a phone tool, and the test writes a person into the shared
 // demo settings (deleted again at the end).
-test('Check a product: a small amount late on the label is Yellow with the switch', async ({ page, context, baseURL }, info) => {
+test('Check a product: a small amount late on the label is Yellow with the switch', { tag: '@ingest' }, async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool, writes the shared demo settings');
   const name = `Riegel ${Date.now() % 100000}`;
 
