@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
 
 // Scan to tick off: the answer for a scanned product lists the open list lines it
 // probably is; a tap ticks the line off and the sheet stays on the answer with a confirmation.
@@ -39,7 +39,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
 
   // Behind the sheet the line is ticked off; opening it again shows the kept product.
   await sheet.getByRole('button', { name: 'Fertig' }).click();
-  await page.locator('.shop-done__summary').click();
+  await openDone(page);
   const line = page.locator('.shop-done .shop-item', { hasText: 'Kartoffel-Pfanne' });
   await expect(line).toHaveAttribute('aria-pressed', 'true');
   await afterPost(page, () => line.click()); // open again

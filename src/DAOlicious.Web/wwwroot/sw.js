@@ -138,8 +138,8 @@ self.addEventListener('fetch', event => {
 const isFormPost = (req, url) => !bypass(url.pathname)
     && (req.headers.get('content-type') ?? '').startsWith('application/x-www-form-urlencoded');
 
-// Pages whose stored copy is older than an instant tap the server has stored (js/instant.js), with
-// the moment that tap was known to be stored.
+// Pages whose stored copy is older than a tap the server has stored (js/instant.js, js/outbox.js),
+// with the moment that tap was known to be stored.
 const outdated = new Map();
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -384,7 +384,9 @@ let signedOutAt = 0;
 async function formPost(event, req, url) {
     const res = await throughRestart(req);
     if (endsSignIn(url)) signedOutAt = Date.now();
-    if (res.ok && req.headers.has('x-dao-instant') && req.referrer) outdated.set(new URL(req.referrer).pathname, Date.now());
+    // The shopping sync may go out from any page; it changes the list, not that page.
+    if (res.ok && url.pathname === '/shopping/sync') outdated.set('/shopping', Date.now());
+    else if (res.ok && req.headers.has('x-dao-instant') && req.referrer) outdated.set(new URL(req.referrer).pathname, Date.now());
     // Pages asked for while it ran may show the time before it.
     event.waitUntil(distrust());
     event.waitUntil(learn(res, Date.now()));

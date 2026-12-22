@@ -1,0 +1,7 @@
+@inherits SessionView
+
+@* Says that the recipes are samples while nobody is signed in, with the way to one's own. *@
+@if (Session.State == AppSessionState.SignedOut)
+{
+    <Notice>@T["App.Sample"] <a href="/sign-in">@T["SignIn.Title"]</a></Notice>
+}
