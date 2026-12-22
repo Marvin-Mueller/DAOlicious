@@ -30,12 +30,12 @@
   margin-block: calc(-1 * var(--space-2)) var(--space-4);
 }
 
-.plan-budget__line > span + span::before {
-  content: "· ";
-}
-
 .plan-budget__edit {
   min-height: 44px;
+}
+
+.plan-budget--box .plan-budget__notes {
+  flex-basis: 100%;
 }
 
 .plan-budget--box .plan-budget__edit {

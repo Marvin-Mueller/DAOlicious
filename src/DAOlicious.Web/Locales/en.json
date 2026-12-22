@@ -949,6 +949,8 @@
   "Plan.Surprised.None.Text": "Everything everyone liked is already planned this week or last week.",
   "Plan.Cost.Rest": "Rest of the week",
   "Plan.Cost.Source": "from the prices you paid",
+  "Plan.Cost.Sum": "about {0}",
+  "Plan.Cost.NoBasics": "without basics",
   "Plan.Cost.Unpriced.one": "{0} ingredient without a price",
   "Plan.Cost.Unpriced.other": "{0} ingredients without a price",
   "Plan.Budget.Of": "Budget {0} a week",

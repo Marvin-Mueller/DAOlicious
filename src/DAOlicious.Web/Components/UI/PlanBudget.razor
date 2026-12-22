@@ -11,17 +11,13 @@
         <b class="plan-budget__title">@T["Plan.Cost.Rest"]</b>
         @if (Sum is { } sum)
         {
-            <span class="plan-budget__sum" data-testid="shop-cost">@Money(sum)</span>
+            <span class="plan-budget__sum" data-testid="shop-cost">@T["Plan.Cost.Sum", Money(sum)]</span>
         }
     }
     <p class="hint plan-budget__line" data-testid="plan-budget">
-        @if (Budget is { } budget)
+        @if (string.Join(" · ", Notes()) is { Length: > 0 } notes)
         {
-            <span>@(new PlanSettings(budget).Over(Cost) is { } over ? T["Plan.Budget.Over", Money(over), Money(budget)] : T["Plan.Budget.Of", Money(budget)])</span>
-        }
-        @if (Priced is { } cost)
-        {
-            <span>@(!cost.Estimable ? T["Shopping.Cost.TooFew"] : cost.Unpriced > 0 ? T.Plural("Plan.Cost.Unpriced", cost.Unpriced) : Budget is null ? T["Plan.Cost.Source"] : null)</span>
+            <span class="plan-budget__notes">@notes</span>
         }
         <button type="button" class="btn btn--quiet plan-budget__edit" popovertarget="plan-budget-sheet">
             @(Budget is null ? T["Plan.Budget.Set"] : T["Plan.Budget.Change"])
@@ -60,8 +56,40 @@
     /// <summary>Monday of the shown week (the form comes back to it).</summary>
     [Parameter] public DateOnly WeekStart { get; set; }
 
-    /// <summary>The cost, when at least one counted item has a price.</summary>
-    private ShoppingCost? Priced => Cost is { NoPrices: false } cost ? cost : null;
+    /// <summary>Whether the cost itself may show (it needs the shopping area); the budget check uses it either way.</summary>
+    [Parameter] public bool ShowCost { get; set; } = true;
+
+    /// <summary>The cost to show, when at least one counted item has a price.</summary>
+    private ShoppingCost? Priced => ShowCost && Cost is { NoPrices: false } cost ? cost : null;
+
+    /// <summary>The muted notes under the title: the budget, then why the sum is what it is.</summary>
+    private IEnumerable<string> Notes()
+    {
+        if (Budget is { } budget)
+        {
+            yield return new PlanSettings(budget).Over(Cost) is { } over ? T["Plan.Budget.Over", Money(over), Money(budget)] : T["Plan.Budget.Of", Money(budget)];
+        }
+        if (Priced is not { } cost)
+        {
+            yield break;
+        }
+        if (!cost.Estimable)
+        {
+            yield return T["Shopping.Cost.TooFew"];
+        }
+        else if (cost.Unpriced > 0)
+        {
+            yield return T.Plural("Plan.Cost.Unpriced", cost.Unpriced);
+        }
+        else if (Budget is null)
+        {
+            yield return T["Plan.Cost.Source"];
+        }
+        if (cost is { Estimable: true, Unpriced: 0, BasicsLeftOut: > 0 })
+        {
+            yield return T["Plan.Cost.NoBasics"];
+        }
+    }
 
     /// <summary>The sum to show large: only once enough items have a price.</summary>
     private decimal? Sum => Priced is { Estimable: true } cost ? cost.Sum : null;

@@ -135,7 +135,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 }
 @if (_budget is not null || _upcoming > 0)
 {
-    <PlanBudget Budget="_budget" Cost="@(Areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping) ? _cost : null)" WeekStart="_weekStart" />
+    <PlanBudget Budget="_budget" Cost="_cost" ShowCost="@Areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping)" WeekStart="_weekStart" />
 }
 </AreaGate>
 

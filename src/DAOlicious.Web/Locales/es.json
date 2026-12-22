@@ -949,6 +949,8 @@
   "Plan.Surprised.None.Text": "Todo lo que gustó a todos ya está en el plan de esta semana o de la anterior.",
   "Plan.Cost.Rest": "Resto de la semana",
   "Plan.Cost.Source": "según los precios que pagasteis",
+  "Plan.Cost.Sum": "aprox. {0}",
+  "Plan.Cost.NoBasics": "sin ingredientes básicos",
   "Plan.Cost.Unpriced.one": "{0} ingrediente sin precio",
   "Plan.Cost.Unpriced.other": "{0} ingredientes sin precio",
   "Plan.Budget.Of": "Presupuesto {0} por semana",
