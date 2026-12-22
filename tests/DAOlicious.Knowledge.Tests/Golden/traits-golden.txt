@@ -998,3 +998,26 @@ Kräuter wild                           => - ; -
 3 EL Weckmehl                          => Gluten, Fructans, Wheat ; -
 1 Handvoll Rucolablätter               => - ; -
 100 g Schinkenwürfel                   => MammalMeat, Meat, Pork ; -
+#
+# --- plant creams and milks by every spelling; dairy cream next to a plant stays milk ---
+200 ml Hafer-Sahne                     => Gluten, Nickel ; -
+2 dl Hafer-Rahm                        => Gluten, Nickel ; -
+200 ml Hafer-Schlagobers               => Gluten, Nickel ; -
+250 ml Soja-Kochsahne                  => Soy, Nickel, BirchPollenFoods ; -
+200 ml Reissahne                       => - ; -
+200 ml Mandelsahne                     => TreeNuts, Almond, Nickel ; -
+2 dl Mandel-Rahm                       => TreeNuts, Almond, Nickel ; -
+200 ml Kokos-Sahne                     => - ; -
+2 dl Kokosrahm                         => - ; -
+150 ml Bio-Cashew-Sahne                => TreeNuts, Cashew, Gos, Nickel ; -
+200 ml Dinkel-Sahne                    => Gluten, Wheat, Fructans ; -
+200 ml Hanf-Sahne                      => - ; -
+200 ml Pflanzenrahm                    => - ; -
+500 ml Hafer-Milch                     => Gluten, Nickel ; -
+1 l Hanfmilch                          => - ; -
+200 ml Sahne mit Hafer                 => Gluten, Milk, Nickel ; -
+200 g Reis, Sahne                      => Milk ; -
+300 ml Mandel-Sahne-Sauce              => Milk, TreeNuts, Almond, Nickel ; -
+1 Stück Mandelsahne-Torte              => Milk, TreeNuts, Almond, Nickel ; -
+200 ml Haselnuss-Sahne                 => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+200 ml Soja-Sahne (enthält Milch)      => Soy, Milk, Nickel, BirchPollenFoods ; -

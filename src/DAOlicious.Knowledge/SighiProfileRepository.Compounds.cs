@@ -27,7 +27,7 @@ public sealed partial class SighiProfileRepository
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
     private static readonly string[] PlantBases = ["soja", "hafer", "reis", "mandel", "kokos", "dinkel", "cashew", "erbsen"];
 
-    private static readonly string[] PlantProductForms = ["drink", "kochcreme", "cuisine", "sahne", "creme", "schlagcreme"];
+    private static readonly string[] PlantProductForms = ["drink", "kochcreme", "cuisine", "sahne", "creme", "schlagcreme", PlantCreams.Cream];
 
     /// <summary>
     /// Histamine profile via a known alias (the one table in SighiProfileRepository.Aliases.cs,
@@ -45,7 +45,7 @@ public sealed partial class SighiProfileRepository
 
     private HistamineProfile? PlantDrinkHistamine(string name)
     {
-        var joined = name.Replace("-", string.Empty, StringComparison.Ordinal).Replace(" ", string.Empty, StringComparison.Ordinal);
+        var joined = PlantCreams.Respell(name).Replace("-", string.Empty, StringComparison.Ordinal).Replace(" ", string.Empty, StringComparison.Ordinal);
         var plant = PlantBases.FirstOrDefault(p => joined.StartsWith(p, StringComparison.Ordinal)
             && PlantProductForms.Contains(joined[p.Length..], StringComparer.Ordinal));
         return plant is not null && _sighiIndex.TryGetValue(plant + "milch", out var milk) ? MapHistamine(milk) : null;
