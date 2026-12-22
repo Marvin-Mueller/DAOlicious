@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 
 namespace DAOlicious.Knowledge;
@@ -18,7 +17,7 @@ public sealed class AllergenFreeFoods
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    private static readonly Lazy<AllergenFreeFoods> EmbeddedFoods = new(LoadEmbedded);
+    private static readonly Lazy<AllergenFreeFoods> EmbeddedFoods = new(() => LoadFromJson(EmbeddedData.Read("allergen-free.json")));
 
     /// <summary>Plural and linking endings of a food ("Kürbis|se", "Limette|n|saft").</summary>
     private static readonly string[] FoodEndings = ["", "e", "n", "en", "s", "se"];
@@ -130,15 +129,6 @@ public sealed class AllergenFreeFoods
             && groups.All(g => !string.IsNullOrWhiteSpace(g.Reason) && g.Foods is { Count: > 0 })
                 ? new AllergenFreeFoods(raw)
                 : throw new InvalidOperationException("allergen-free.json needs groups, each with a reason and foods.");
-    }
-
-    private static AllergenFreeFoods LoadEmbedded()
-    {
-        const string resourceName = "DAOlicious.Knowledge.data.allergen-free.json";
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' not found.");
-        using var reader = new StreamReader(stream);
-        return LoadFromJson(reader.ReadToEnd());
     }
 
     private sealed record FileRaw(IReadOnlyList<GroupRaw>? Groups, IReadOnlyList<string>? Forms, IReadOnlyList<string>? Describing);
