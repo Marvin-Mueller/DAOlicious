@@ -132,6 +132,18 @@ def mergeable(number: int) -> bool | None:
     return api(f"repos/{REPO}/pulls/{number}").get("mergeable")  # type: ignore[union-attr]
 
 
+def owner_only(pr: dict) -> bool:
+    """A manual thread's PR on paths no `auto/` branch may change: a run cannot adopt it."""
+    if pr["head"]["ref"].startswith("auto/"):
+        return False
+    guardrails = (ROOT / "scripts/guardrails.sh").read_text(encoding="utf-8")
+    rule = re.search(r"protected='(.+)'", guardrails)
+    if rule is None:
+        raise SystemExit("protected paths not found in guardrails.sh")
+    files = api(f"repos/{REPO}/pulls/{pr['number']}/files?per_page=100")
+    return any(re.match(rule.group(1), f["filename"]) for f in files)  # type: ignore[union-attr]
+
+
 # --- backlog ---------------------------------------------------------------------------
 
 
@@ -251,7 +263,14 @@ def is_auto(pr: dict) -> bool:
 def dev(passthrough: list[str]) -> list[str]:
     end = "--end" in passthrough
     passthrough = [a for a in passthrough if a != "--end"]
-    work = []
+    work: list[str] = []
+
+    def rework(pr: dict, line: str) -> None:
+        if owner_only(pr):
+            print(f"left to its own thread (protected paths): {line}")
+        else:
+            work.append(line)
+
     for issue in api(f"repos/{DATA_REPO}/issues?labels=prod-error&state=open&per_page=20"):  # type: ignore[union-attr]
         work.append(f"prod-error: {DATA_REPO}#{issue['number']}")
     runs = api(f"repos/{REPO}/actions/workflows/deploy.yml/runs?branch=master&per_page=1")
@@ -267,16 +286,16 @@ def dev(passthrough: list[str]) -> list[str]:
         n = pr["number"]
         if pr["draft"]:
             if "auto:changes-requested" in lab or age_min(pr["updated_at"]) > 120:
-                work.append(f"draft left behind: #{n} {pr['head']['ref']}")
+                rework(pr, f"draft left behind: #{n} {pr['head']['ref']}")
             continue
         if "auto:changes-requested" in lab:
-            work.append(f"changes requested: #{n} {pr['head']['ref']}")
+            rework(pr, f"changes requested: #{n} {pr['head']['ref']}")
         elif "auto:stacked" in lab and pr["base"]["ref"] not in {p["head"]["ref"] for p in prs}:
-            work.append(f"stacked, base merged: #{n}")
+            rework(pr, f"stacked, base merged: #{n}")
         elif mergeable(n) is False:
-            work.append(f"conflict: #{n} {pr['head']['ref']}")
+            rework(pr, f"conflict: #{n} {pr['head']['ref']}")
         elif ci_red(pr["head"]["sha"]):
-            work.append(f"red CI: #{n} {pr['head']['ref']}")
+            rework(pr, f"red CI: #{n} {pr['head']['ref']}")
 
     b = budget("dev", passthrough)
     auto_open = [p for p in prs if is_auto(p) and p["user"]["login"] != "dependabot[bot]"]

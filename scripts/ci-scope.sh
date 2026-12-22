@@ -3,8 +3,9 @@
 #   unit       build of the whole solution with all analyzers, tests of everything but the web app
 #   web        true: all tests of the web app; light: only those that read files all over the
 #              repo (docs links, backlog, changelog, knowledge base), for every change; false: none
-#   e2e        browser tests, as the JSON list of parallel parts to start ([] = none)
-#   python, extension, docker
+#   e2e, python, extension, docker
+# Every job asks for itself in its first step: a job of its own would make all others wait for a
+# runner a second time.
 #
 #   scripts/ci-scope.sh              the pull request or push of this CI run
 #   scripts/ci-scope.sh - < files    try it: one changed path per line
@@ -13,18 +14,19 @@
 # below starts everything. So a new folder is checked in full until someone adds it here.
 # The guardrails job (cost cap, stylelint, duplication) always runs and needs no entry.
 #
-# Pushes to master run everything plus the desktop E2E. A master push that a newer push has
+# Pushes to master run everything (ci.yml adds the desktop E2E). A master push that a newer push has
 # overtaken runs nothing: the newer run checks the combined state. (Master runs never cancel
 # each other, a cancelled run turns the README badge to "failing".)
 #
 # Needs the PR merge commit with its first parent (actions/checkout with fetch-depth: 2).
 set -euo pipefail
 
-unit=false web=light e2e=false python=false extension=false docker=false desktop=false
+unit=false web=light e2e=false python=false extension=false docker=false
 everything() { unit=true web=true e2e=true python=true extension=true docker=true; }
 
-# The image copies what publish makes of these files, which the .NET jobs compile and test. New
-# projects, packages and data files can break the image alone.
+# The image copies what publish makes of these files, which the .NET jobs compile and test (in
+# Debug; an error only a Release build shows would surface on master). New projects, packages
+# and data files can break the image alone.
 image() {
   case "$1" in
     *.cs | *.razor | *.css | *.js | src/DAOlicious.Web/Locales/*) ;;
@@ -48,7 +50,7 @@ for_path() {
     # Tools of the automation and the maintainer: no build, no test and no page reads them.
     scripts/auto-triage.py | scripts/run-budget.sh | scripts/scorecard.py | scripts/guardrails.sh | scripts/stylelint.sh \
       | scripts/duplication.sh | scripts/check.sh | scripts/live-check.sh | scripts/setup-cloud.sh | scripts/zap-* \
-      | scripts/screenshots.sh | scripts/screenshots/* | scripts/icons.sh | scripts/icons/* | scripts/phosphor.sh | scripts/phosphor/*)
+      | scripts/screenshots.sh | scripts/app-screens.sh | scripts/screenshots/* | scripts/icons.sh | scripts/icons/* | scripts/phosphor.sh | scripts/phosphor/*)
       ;;
     scripts/coverage-floor.py | tests/coverage-floor.json) unit=true ;;
     scripts/e2e.sh) e2e=true ;;
@@ -95,23 +97,10 @@ elif [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/
     echo "master is at $tip already; that push runs CI on the combined state." >&2
   else
     everything
-    desktop=true
   fi
 else
   everything
-  desktop=true
 fi
-
-# Each part starts its own app and demo households. The fresh household is one part, because
-# its projects depend on each other and Playwright would repeat that chain in every shard.
-parts=()
-if [ "$e2e" = true ]; then
-  parts+=('{"name":"phone 1/2","args":"--project=handy --project=handy-plan --shard=1/2"}')
-  parts+=('{"name":"phone 2/2","args":"--project=handy --project=handy-plan --shard=2/2"}')
-  parts+=('{"name":"fresh household","args":"--project=handy-fresh"}')
-  [ "$desktop" = false ] || parts+=('{"name":"desktop","args":"--project=desktop"}')
-fi
-e2e="[$(IFS=,; echo "${parts[*]:-}")]"
 
 for job in unit web e2e python extension docker; do
   echo "$job=${!job}"
