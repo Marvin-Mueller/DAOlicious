@@ -49,23 +49,6 @@ public static class SubstituteText
             Portions.FormatAmount(unit.Amount, unit.Unit), unit.Unit, Portions.FormatAmount(unit.Per, from), from];
     }
 
-    /// <summary>
-    /// What a step adds after a substitute, because an amount written in the step stays the
-    /// original's: "(¾ TL statt 6 Blatt)" for its own unit, "(Menge × 0,5)" for a ratio, else null.
-    /// </summary>
-    public static string? StepNote(this Texts t, AdaptedSegment segment)
-    {
-        ArgumentNullException.ThrowIfNull(t);
-        ArgumentNullException.ThrowIfNull(segment);
-        return segment switch
-        {
-            { Substitute: null } => null,
-            { InUnit: { } unit } => $"({t.InUnit(unit)})",
-            { HasRatio: true } => t["Adapted.StepRatio", segment.Ratio.ToString("0.##", t.Language.Culture)],
-            _ => null,
-        };
-    }
-
     /// <summary>"überall" for any context, "nur zum Backen" otherwise; null for an unknown context.</summary>
     public static string? Use(this Texts t, SubstitutionDto sub)
     {

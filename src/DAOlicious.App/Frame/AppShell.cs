@@ -18,6 +18,7 @@ public sealed class AppShell : Shell
     private readonly Color _paperLight;
     private readonly Color _paperDark;
     private readonly List<FramePage> _pushed = [];
+    private readonly List<FrameSheet> _sheets = [];
     private bool _opening;
 
     /// <summary>Creates the tabs.</summary>
@@ -72,10 +73,17 @@ public sealed class AppShell : Shell
         _opening = true;
         try
         {
+            // A page or tab opened from a sheet shows behind it, so the sheets go first.
+            if (action is FrameAction.Push or FrameAction.SwitchTab)
+            {
+                await CloseSheetsAsync();
+            }
+
             await (action switch
             {
                 FrameAction.SwitchTab => SwitchTabAsync(path),
                 FrameAction.Push => PushAsync(path),
+                FrameAction.Present => PresentAsync(path),
                 FrameAction.OpenBrowser => Browser.Default.OpenAsync(new Uri(WebApp, path), BrowserLaunchMode.SystemPreferred),
                 FrameAction.Stay => Task.CompletedTask,
                 _ => Task.CompletedTask,
@@ -89,9 +97,58 @@ public sealed class AppShell : Shell
 
     private async Task PushAsync(string path)
     {
+        // A sheet's link back to the page it lies over: closing the sheet was all it takes.
+        if (CurrentPage is FramePage current && current.WebView.Address.Path is { } shown
+            && AppRoutes.Decide(shown, path) == FrameAction.Stay)
+        {
+            if (path.Contains('?', StringComparison.Ordinal))
+            {
+                current.WebView.Address.Show(path);
+            }
+
+            return;
+        }
+
         var page = NewPage(TakeWebView(), path, isRoot: false, title: "");
         await Navigation.PushAsync(page);
         _pushed.Add(page);
+    }
+
+    private async Task PresentAsync(string path)
+    {
+        if (Handler?.MauiContext is not { } context)
+        {
+            return;
+        }
+
+        var webView = TakeWebView();
+        webView.Address.Show(path);
+        var sheet = new FrameSheet(webView, context, Colors.Background);
+        sheet.Closed += Drop;
+        _sheets.Add(sheet);
+        if (!await sheet.PresentAsync())
+        {
+            Drop();
+        }
+
+        _ = Dispatcher.DispatchDelayed(SettleDelay, WarmUp);
+
+        void Drop()
+        {
+            _ = _sheets.Remove(sheet);
+
+            // A link that closed the sheet is still being answered inside its web view.
+            _ = Dispatcher.DispatchDelayed(SettleDelay, webView.Release);
+        }
+    }
+
+    /// <summary>Closes the sheets from the top one down.</summary>
+    private async Task CloseSheetsAsync()
+    {
+        foreach (var sheet in _sheets.AsEnumerable().Reverse().ToList())
+        {
+            await sheet.CloseAsync();
+        }
     }
 
     private async Task SwitchTabAsync(string path)

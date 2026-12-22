@@ -33,7 +33,9 @@ may change.
    shows a substitute (the "why" rows, "Check an ingredient"), its name becomes a button that
    opens a bottom sheet (`[popover].sheet`, design system) for that flag. No new page, no new
    navigation (#53 decided that the check stays in the search). One component
-   `<SubstituteSheet Flag Sub People>` serves both places, so they never drift apart.
+   `<SubstituteSheet Flag Sub People>` serves both places, so they never drift apart. Its content
+   (`<SubstituteFacts>`, and `<WhyReason>` for the "why" sheet) lives in `DAOlicious.UI`; the
+   native app shows it in its own sheets.
    The cooking mode opens the same sheet: a line with a substitute (prepare screen, a
    step's "Dafür brauchst du", the "watch out" list) gets a quiet info button at its end, next to
    the tick-off target rather than inside it (same row pattern as the shopping list's aisle
