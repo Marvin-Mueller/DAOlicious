@@ -62,7 +62,7 @@ public sealed record TraitEntry(
     string? AlternativesOf = null,
     /// <summary>true = generic meat ("Hackfleisch") whose species the recipe title may settle, like a <see cref="Cut"/>.</summary>
     bool ByTitle = false,
-    /// <summary>true = a sausage: casing and fat need not follow the species it names, so a species keeps its "may be pork".</summary>
+    /// <summary>true = a sausage or a dish with ham in it: casing, fat or ham need not follow the species it names, so a species keeps its "may be pork", and its own pork names no species.</summary>
     bool Sausage = false,
     /// <summary>true = grain + head compound ("roggenbrot") that also holds with parts in between, see TraitMatcher.Bridges.cs.</summary>
     bool Bridges = false,

@@ -275,6 +275,8 @@ BirchPollenFoods trockenaprikose
 BirchPollenFoods trockenpflaume
 BirchPollenFoods weichsel
 BirchPollenFoods zwetsch
+BirchPollenFoods donut pfirsich
+BirchPollenFoods donutpfirsich
 
 ## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes; sarrasin names the grain in French recipes).
 Buckwheat heidensterz
@@ -560,6 +562,15 @@ Fructans tartes
 Fructans tiramisu
 Fructans windbeutel
 Fructans yufka
+Fructans bagel gewuerz
+Fructans bagel gewuerzmischung
+Fructans bagel seasoning
+Fructans bagelgewuerz
+Fructans bagelgewuerzmischung
+Fructans boeregi
+Fructans borek
+Fructans gemuese cordon bleu
+Fructans quiche teig
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -964,6 +975,16 @@ Gluten tartes
 Gluten tiramisu
 Gluten windbeutel
 Gluten yufka
+Gluten boeregi
+Gluten borek
+Gluten gemuese cordon bleu
+Gluten gyoza dip
+Gluten gyoza sauce
+Gluten gyoza sosse
+Gluten gyozadip
+Gluten gyozasauce
+Gluten gyozasosse
+Gluten quiche teig
 Wheat berliner
 Wheat berliner mit
 Wheat boerek
@@ -1008,6 +1029,16 @@ Wheat tartes
 Wheat tiramisu
 Wheat windbeutel
 Wheat yufka
+Wheat boeregi
+Wheat borek
+Wheat gemuese cordon bleu
+Wheat gyoza dip
+Wheat gyoza sauce
+Wheat gyoza sosse
+Wheat gyozadip
+Wheat gyozasauce
+Wheat gyozasosse
+Wheat quiche teig
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -1444,6 +1475,7 @@ Milk vanille sosse
 Milk vanillesauce
 Milk vanillesosse
 Milk windbeutel
+Milk gemuese cordon bleu
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
@@ -1648,6 +1680,12 @@ Nickel walnuss stangen
 Nickel walnussecke
 Nickel walnussstange
 Nickel brownie
+Nickel gyoza dip
+Nickel gyoza sauce
+Nickel gyoza sosse
+Nickel gyozadip
+Nickel gyozasauce
+Nickel gyozasosse
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
@@ -1864,6 +1902,11 @@ Sesame gomasio
 Sesame halva
 Sesame halwa
 Sesame sesamoel
+Sesame bagel gewuerz
+Sesame bagel gewuerzmischung
+Sesame bagel seasoning
+Sesame bagelgewuerz
+Sesame bagelgewuerzmischung
 
 ## open: No substitute fixes Sorbitol for these entries yet.
 Sorbitol aepfel
@@ -1899,6 +1942,8 @@ Sorbitol trockenobst
 Sorbitol trockenpflaume
 Sorbitol weichsel
 Sorbitol zwetsch
+Sorbitol donut pfirsich
+Sorbitol donutpfirsich
 
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
 Soy edamame
@@ -1931,6 +1976,12 @@ Soy tofuhack
 Soy tofuschnitzel
 Soy tofuwuerstchen
 Soy tofuwurst
+Soy gyoza dip
+Soy gyoza sauce
+Soy gyoza sosse
+Soy gyozadip
+Soy gyozasauce
+Soy gyozasosse
 
 ## open: No substitute fixes Sulphites for these entries yet.
 Sulphites cava

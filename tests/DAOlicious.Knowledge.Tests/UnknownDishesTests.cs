@@ -31,6 +31,26 @@ public class UnknownDishesTests
     public void CordonBleu_OfANamedSpecies_MayStillHoldPork(string name) =>
         Assert.True(Kb.LookupProfile(name, name)!.MayContain.HasFlag(FoodTraits.Pork));
 
+    /// <summary>A title with one species settles the cutlet, never the ham in it.</summary>
+    [Theory]
+    [InlineData("Poulet Cordon bleu mit Pommes")]
+    [InlineData("Kalbs-Cordon-bleu")]
+    public void CordonBleu_UnderATitleWithASpecies_MayStillHoldPork(string title)
+    {
+        var profile = Kb.ForTitle(title)!.LookupProfile("cordon bleu", "2 Cordon bleu")!;
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Pork));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.MammalMeat));
+    }
+
+    /// <summary>Saltimbocca holds raw ham, but the dish is veal: its cutlets must not turn into pork.</summary>
+    [Fact]
+    public void Saltimbocca_InATitle_IsNoPorkDish()
+    {
+        Assert.Null(Traits.SpeciesOfTitle("Saltimbocca"));
+        Assert.Null(Traits.SpeciesOfRecipe("Abendessen", ["Saltimbocca"]));
+        Assert.Equal(FoodTraits.MammalMeat, Traits.SpeciesOfTitle("Kalbs-Saltimbocca"));
+    }
+
     /// <summary>In a title the liver is a garnish: it must not turn the fillet of the recipe into poultry.</summary>
     [Fact]
     public void FoieGras_InATitle_SettlesNoOtherMeat() =>
@@ -41,11 +61,39 @@ public class UnknownDishesTests
     [InlineData("glutenfreie bagels")]
     [InlineData("glutenfreie donuts")]
     [InlineData("glutenfreie salzstangen")]
+    [InlineData("glutenfreier gyozateig")]
+    [InlineData("glutenfreier gyoza-teig")]
+    [InlineData("glutenfreie gyozablätter")]
+    [InlineData("glutenfreie gyoza-blätter")]
+    [InlineData("glutenfreier frühlingsrollenteig")]
+    [InlineData("glutenfreier frühlingsrollen-teig")]
+    [InlineData("glutenfreie frühlingsrollenblätter")]
+    [InlineData("glutenfreie frühlingsrollen-blätter")]
     public void GlutenFreeBake_MayStillContainWheat(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
         Assert.False(profile.Contains.HasFlag(FoodTraits.Gluten));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Wheat));
+    }
+
+    private static readonly string[] Vanilla = ["vanille", "vanille-"];
+    private static readonly string[] Sauce = ["sauce", "saucen", "soße", "soßen"];
+    private static readonly string[] Powder = ["pulver", "-pulver"];
+
+    /// <summary>All spellings of the powder are starch and flavour, not the milky sauce.</summary>
+    [Fact]
+    public void VanillaSaucePowder_InAnySpelling_HoldsNoMilkForCertain()
+    {
+        var spellings = from vanilla in Vanilla
+                        from sauce in Sauce
+                        from powder in Powder
+                        select vanilla + sauce + powder;
+        Assert.All(spellings, name =>
+        {
+            var profile = Kb.LookupProfile(name, name)!;
+            Assert.Equal(FoodTraits.None, profile.Contains);
+            Assert.Equal(FoodTraits.Milk, profile.MayContain);
+        });
     }
 
     [Theory]
