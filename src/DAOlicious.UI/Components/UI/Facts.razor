@@ -1,0 +1,15 @@
+@* Several facts as rows of their own, label and value side by side, instead of one sentence that
+   strings them together (docs/design/README.md, "Texts"). No box around it: it sits in the
+   text's place. *@
+<dl class="facts facts--small">
+    @foreach (var (label, value) in Rows)
+    {
+        <dt>@label</dt>
+        <dd>@value</dd>
+    }
+</dl>
+
+@code {
+    /// <summary>Label and value of each fact.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Label, string Value)> Rows { get; set; } = [];
+}

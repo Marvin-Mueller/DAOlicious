@@ -102,3 +102,13 @@ test('Help is a sub-page: back to the page of the "?", no tab bar, logo and vers
   await page.locator('.back-link').click();
   await expect(page).toHaveURL(/\/week$/);
 });
+
+test('Sub-pages on the phone: the nav bar holds back and the title, no "?" or profile button', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Phone only: wider screens keep them on the rail side.');
+  await page.goto('/roadmap');
+  await expect(page.locator('.back-link')).toBeVisible();
+  await expect(page.locator('.topbar__help')).toBeHidden();
+  await expect(page.locator('.topbar__me')).toBeHidden();
+  await page.goto('/week');
+  await expect(page.locator('.topbar__help')).toBeVisible();
+});

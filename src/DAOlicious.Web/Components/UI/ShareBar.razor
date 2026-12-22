@@ -1,0 +1,17 @@
+@* How much of a whole, as a thin neutral bar: a share is compared faster as a length than as
+   "7 von 10" in a sentence. Never alone: the numbers stand next to it as text, so the bar is
+   hidden from screen readers and needs no colour meaning. *@
+<span class="share-bar" style="--share: @Percent(Value)%@(From is { } from ? $"; --from: {Percent(from)}%" : null)" data-from="@(From is null ? null : "")" aria-hidden="true"></span>
+
+@code {
+    /// <summary>The part.</summary>
+    [Parameter, EditorRequired] public int Value { get; set; }
+
+    /// <summary>The whole.</summary>
+    [Parameter, EditorRequired] public int Of { get; set; }
+
+    /// <summary>Marks where a goal range starts; it ends with the bar.</summary>
+    [Parameter] public int? From { get; set; }
+
+    private int Percent(int value) => Of <= 0 ? 0 : Math.Clamp(value * 100 / Of, 0, 100);
+}

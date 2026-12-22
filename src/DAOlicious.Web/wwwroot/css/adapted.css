@@ -9,9 +9,10 @@
 }
 .adapt__summary { margin: 0; }
 
-/* What changed, in the "Warum?" sheet: the sentence, then substitutes, steps and left-out lines. */
+/* What changed, in the "Warum?" sheet: substitutes, steps and left-out lines, one per row. */
 .adapt-changes { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
-.adapt-changes__sentence { margin: 0; font-weight: var(--weight-strong); }
+/* A left-out name is a tap target taller than its text: rows meet on the text, not on their tops. */
+.adapt-changes .facts { align-items: baseline; margin: 0; }
 .adapt__changes-line { margin: 0; }
 
 mark.adapted {
