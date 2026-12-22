@@ -23,6 +23,12 @@ public enum TraitMatchMode
     /// Each key that may follow an adjective needs its endings in TraitMatcher.Names.cs.
     /// </summary>
     Name = 4,
+
+    /// <summary>
+    /// The whole word, also in the plural or followed only by names of cuts ("stör" in "Störe" and
+    /// "Störrückenfilet", not in "Störung"): for short animal names that hide in other words.
+    /// </summary>
+    Cuts = 5,
 }
 
 /// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>

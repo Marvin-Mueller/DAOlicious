@@ -62,6 +62,14 @@ def test_short_stems_match_whole_words_only() -> None:
     assert department_of("Polenta-Brei") == "pantry"
 
 
+def test_marked_stems_match_whole_words_and_plurals_only() -> None:
+    assert department_of("Haie") == "meat-fish"
+    assert department_of("Renken") == "meat-fish"
+    assert department_of("Pad Thai") == "other"
+    assert department_of("gebrochene Mandeln") == "pantry"
+    assert department_of("Schalotten") == "produce"
+
+
 def test_order_lists_every_department_once_with_other_last() -> None:
     order = departments.departments()
     assert order[-1] == OTHER

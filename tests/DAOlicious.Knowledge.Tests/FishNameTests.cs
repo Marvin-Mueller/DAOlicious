@@ -29,25 +29,34 @@ public partial class FishNameTests
     /// <summary>Roe is sold as such, never as a fillet.</summary>
     private static readonly string[] Roe = ["rogen", "tobiko", "ikura", "masago"];
 
-    /// <summary>Every single-word fish of the trait list; plurals ("aale") are covered by their singular.</summary>
+    /// <summary>Every single-word fish of the trait list; entries for a cut are covered by their fish.</summary>
     public static TheoryData<string> FishKeys()
     {
         var keys = Matcher.Entries.Where(e => e.Contains == FoodTraits.Fish && !e.Key.Contains(' ', StringComparison.Ordinal))
             .Select(e => e.Key)
             .ToHashSet(StringComparer.Ordinal);
-        return [.. keys.Where(k => !Roe.Contains(k, StringComparer.Ordinal) && !keys.Contains(k[..^1]))];
+        return [.. keys.Where(k => !Roe.Contains(k, StringComparer.Ordinal) && !IsCut(k))];
     }
 
+    private static bool IsCut(string key) =>
+        key.EndsWith("filet", StringComparison.Ordinal) || key.EndsWith("steak", StringComparison.Ordinal);
+
+    /// <summary>The cut decides nothing: not the allergen, and a fish steak is no meat either.</summary>
     [Theory]
     [MemberData(nameof(FishKeys))]
-    public void FilletOfAKnownFish_IsFish(string fish)
+    public void CutOfAKnownFish_IsFishAndNoMeat(string fish)
     {
         ArgumentNullException.ThrowIfNull(fish);
         // "Renke" links with an n: "Renkenfilet".
         var stem = fish.EndsWith('e', StringComparison.Ordinal) ? fish + "n" : fish;
-        foreach (var cut in (string[])["filet", "filets"])
+        foreach (var cut in (string[])["filet", "filets", "steak", "steaks"])
         {
-            Assert.True(Matcher.Match(stem + cut, $"500 g {stem}{cut}").Contains.HasFlag(FoodTraits.Fish), stem + cut);
+            Assert.All((string[])[stem + cut, $"{fish} {cut}"], name =>
+            {
+                var match = Matcher.Match(name, $"500 g {name}");
+                Assert.True(match.Contains.HasFlag(FoodTraits.Fish), name);
+                Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Meat | FoodTraits.MammalMeat));
+            });
         }
     }
 
@@ -81,11 +90,52 @@ public partial class FishNameTests
     [InlineData("rochenflügel")]
     [InlineData("steinbeisser")]
     [InlineData("seehasenrogen")]
+    [InlineData("marlinsteak")]
+    [InlineData("störsteak")]
+    [InlineData("köhler filet")]
+    [InlineData("welssteak")]
+    [InlineData("hairückenfilet")]
+    [InlineData("haie")]
+    [InlineData("lottefilet")]
+    [InlineData("colinfilet")]
+    [InlineData("meerbarbe")]
+    [InlineData("goldbuttfilet")]
+    [InlineData("kretzerfilet")]
+    [InlineData("fogosch")]
+    [InlineData("brosmenfilet")]
     public void FishAllergy_IsNeverGreen(string name)
     {
         var settings = new IntoleranceSettings(HistamineActive: false, LactoseActive: false, AssumeFresh: true, Avoid: FoodTraits.Fish);
         var line = new RecipeIngredient($"250 g {name}", name, null, StructuralRole.Supporting, CookingContext.Any);
         Assert.NotEqual(Verdict.Green, new RecipeScorer(Kb, Kb).Score([line], settings).Verdict);
+    }
+
+    /// <summary>The cream horn is filled with whipped cream; roe spread holds little milk, if any.</summary>
+    [Theory]
+    [InlineData("schillerlocken", LactoseLoad.High)]
+    [InlineData("taramas", LactoseLoad.Low)]
+    [InlineData("taramosalata", LactoseLoad.Low)]
+    public void ProductThatMayHoldMilk_CarriesItsLactose(string name, LactoseLoad load) =>
+        Assert.Equal(load, Matcher.Match(name, $"250 g {name}").Lactose);
+
+    [Fact]
+    public void Schillerlocken_AreNeverGreenForLactose()
+    {
+        var settings = new IntoleranceSettings(HistamineActive: false, LactoseActive: true, AssumeFresh: true, Avoid: FoodTraits.None);
+        var line = new RecipeIngredient("4 Schillerlocken", "schillerlocken", null, StructuralRole.Supporting, CookingContext.Any);
+        Assert.NotEqual(Verdict.Green, new RecipeScorer(Kb, Kb).Score([line], settings).Verdict);
+    }
+
+    /// <summary>Swiss breadcrumbs share their name with the fish Brosme.</summary>
+    [Theory]
+    [InlineData("brosmen")]
+    [InlineData("brotbrosmen")]
+    [InlineData("zwiebackbrosmen")]
+    public void Breadcrumbs_AreGlutenAndNoFish(string name)
+    {
+        var match = Matcher.Match(name, $"3 EL {name}");
+        Assert.True(match.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
+        Assert.False(match.Contains.HasFlag(FoodTraits.Fish));
     }
 
     /// <summary>Fish livers are no mammal meat, butterfish no butter.</summary>
@@ -107,6 +157,9 @@ public partial class FishNameTests
     [InlineData("taramas")]
     [InlineData("taramosalata")]
     [InlineData("ikura")]
+    [InlineData("rogen")]
+    [InlineData("seehasenrogen")]
+    [InlineData("forellenrogen")]
     public void SaltedOrDriedFish_RatesLikeIt(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Sighi.HistamineOfFish(name)?.Class);
 
@@ -117,6 +170,9 @@ public partial class FishNameTests
     [InlineData("welschriesling")]
     [InlineData("thaifilet")]
     [InlineData("köhler senf")]
+    [InlineData("störung")]
+    [InlineData("schalotte")]
+    [InlineData("charlotte")]
     public void WordThatOnlyHoldsAFishName_IsNoFish(string name) =>
         Assert.False(Matcher.Match(name, $"1 {name}").Contains.HasFlag(FoodTraits.Fish));
 

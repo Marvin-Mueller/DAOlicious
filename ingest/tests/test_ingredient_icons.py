@@ -31,6 +31,10 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Süsskartoffel", None, "potato"),
         ("Paprika (Gemüse)", None, "bell-pepper"),
         ("Eier", None, "egg"),
+        ("Störsteak", None, "fish"),
+        ("Lachssteak", None, "salmon"),
+        ("Rindersteak", None, "meat"),
+        ("Schalotte", None, "onion"),
         ("Ei", None, "egg"),
         ("Pilze (allgemein)", None, "mushroom"),
         # "-frei" adjectives say what is missing.

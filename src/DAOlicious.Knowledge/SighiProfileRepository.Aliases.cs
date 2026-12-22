@@ -106,7 +106,7 @@ public sealed partial class SighiProfileRepository
             // Not egg white: the full list rates raw egg white as a liberator, the leaflet has no entry for it.
             ("ei", ["eier", "eigelb"]),
             ("knoblauch", ["knoblauchzehe"]),
-            ("backwaren", ["paniermehl", "panko", "brösmeli", "semmelbrösel"]),
+            ("backwaren", ["paniermehl", "panko", "brösmeli", "brosmen", "brotbrosmen", "semmelbrösel"]),
             ("maisstärke", ["maizena"]),
             ("erbse", ["erbsli"]),
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),

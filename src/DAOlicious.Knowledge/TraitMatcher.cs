@@ -289,6 +289,7 @@ public sealed partial class TraitMatcher
                 TraitMatchMode.Prefix => atWordStart,
                 TraitMatchMode.Suffix => atWordEnd && !atWordStart,
                 TraitMatchMode.Part => true,
+                TraitMatchMode.Cuts => atWordStart && OnlyCutsRegex().IsMatch(text, end),
                 TraitMatchMode.Name => false,
                 _ => false,
             };

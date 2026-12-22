@@ -28,7 +28,7 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
   line in `ingredients_json` and on each substitute in `flags_json` (data contract:
   `docs/data-contract.md`). The runtime only reads the id; no matching, no lookup.
 - Stem rules of the department matcher: the head of a German compound decides, the
-  longest stem wins, stems of one or two letters match whole words only. The canonical
+  longest stem wins, stems of one or two letters and stems marked with "=" match whole words only. The canonical
   name decides, else the raw line's head (up to the first comma, bracket or joining word,
   so "in kaltem Wasser eingeweicht" never picks the water). A generic canonical name
   ("gemüse allgemein") gives way to the raw head. A bare "Paprika" measured in spoons or

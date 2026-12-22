@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -82,4 +83,12 @@ public sealed partial class TraitMatcher
 
     /// <summary>What may stand between a cut and its animal ("Filet <b>vom</b> Rind").</summary>
     private static readonly string[] CutLinkWords = ["", "vom ", "von "];
+
+    /// <summary>
+    /// The rest of a word after an animal name: a plural or linking ending, then only names of cuts,
+    /// up to the end of the word ("<b>en</b>", "<b>nrückenfilets</b>").
+    /// </summary>
+    [GeneratedRegex(@"\G(?:en|n|e|s)?(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|stueck|streifen|wuerfel|haelfte|spiess)(?:chen|en|n|e|s)?)*(?![a-z])",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyCutsRegex();
 }

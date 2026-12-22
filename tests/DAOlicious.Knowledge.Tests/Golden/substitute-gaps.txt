@@ -26,49 +26,50 @@ Crustaceans scampi
 Crustaceans schalentier
 Crustaceans shrimp
 Fish aal
-Fish aale
-Fish aalfilet
 Fish aalrutte
 Fish aesche
-Fish aeschen
-Fish aeschenfilet
 Fish anchovi
 Fish bacalao
 Fish barramundi
 Fish barsch
+Fish baudroie
 Fish blauleng
 Fish bottarga
 Fish branzino
 Fish brasse
 Fish brosme
+Fish brosmenfilet
+Fish brosmensteak
 Fish bueckling
 Fish butterfisch
 Fish buttermakrele
+Fish cabillaud
+Fish colin
 Fish dorade
 Fish dorsch
 Fish dorschleber
 Fish drachenkopf
 Fish egli
+Fish escolar
 Fish felchen
 Fish fisch
 Fish fischleber
 Fish flunder
 Fish flussaal
 Fish flusswels
+Fish fogosch
 Fish forelle
 Fish gelbschwanzmakrele
 Fish geraeucherte forelle
 Fish geraeucherter fisch
 Fish geraeucherter lachs
+Fish goldbutt
 Fish hai
-Fish haifilet
-Fish haisteak
 Fish hamachi
 Fish hecht
 Fish heilbutt
 Fish hering
 Fish hoki
-Fish hokifilet
 Fish huchen
 Fish hundszunge
 Fish ikura
@@ -78,25 +79,28 @@ Fish kaviar
 Fish kliesche
 Fish knurrhahn
 Fish koehler
+Fish koehler filet
+Fish koehler steak
 Fish koehlerfilet
+Fish koehlersteak
+Fish kretzer
 Fish lachs
 Fish lachsforelle
 Fish leng
-Fish lengfilet
 Fish limande
 Fish lodde
+Fish lotte
 Fish loup de mer
 Fish lumb
-Fish lumbfilet
 Fish mahi mahi
 Fish mahimahi
 Fish makrele
 Fish maraene
 Fish marlin
-Fish marlinfilet
 Fish masago
 Fish matjes
 Fish meeraesche
+Fish meerbarbe
 Fish merlan
 Fish nagelrochen
 Fish pangasius
@@ -111,11 +115,7 @@ Fish raeucherlachs
 Fish rauchlachs
 Fish reinanke
 Fish renke
-Fish renken
-Fish renkenfilet
 Fish rochen
-Fish rochenfilet
-Fish rochenfluegel
 Fish rogen
 Fish rollmops
 Fish rotauge
@@ -125,8 +125,6 @@ Fish saibling
 Fish sardelle
 Fish sardine
 Fish schleie
-Fish schleien
-Fish schleienfilet
 Fish schnapper
 Fish scholle
 Fish schwertfisch
@@ -141,11 +139,7 @@ Fish sprotte
 Fish steinbeisser
 Fish steinbutt
 Fish stint
-Fish stinte
-Fish stintfilet
 Fish stoer
-Fish stoere
-Fish stoerfilet
 Fish tarama
 Fish taramosalata
 Fish thon
@@ -156,9 +150,7 @@ Fish truesche
 Fish trueschenleber
 Fish unagi
 Fish waller
-Fish wallerfilet
 Fish wels
-Fish welsfilet
 Fish wittling
 Fish wolfsbarsch
 Fish zander
@@ -840,6 +832,7 @@ Lactose raita
 Lactose sahneeis
 Lactose schafsjoghurt
 Lactose schafsmilch
+Lactose schillerlocke
 Lactose schokoeis
 Lactose schokoladeneis
 Lactose semmelknoedel
