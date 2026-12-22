@@ -19,12 +19,13 @@ public sealed class FramePage : ContentPage
         WebView = webView;
         IsRoot = isRoot;
 #if ANDROID
+        View content = isRoot ? PullToRefresh(webView) : webView;
         _dock = new FrameDock(colors, webView.Address);
         Grid.SetRow(_dock, 1);
         Content = new Grid
         {
             RowDefinitions = [new RowDefinition(GridLength.Star), new RowDefinition(GridLength.Auto)],
-            Children = { webView, _dock },
+            Children = { content, _dock },
         };
 #else
         _ = colors;
@@ -41,6 +42,25 @@ public sealed class FramePage : ContentPage
 #endif
         webView.Address.ChromeChanged += () => Dispatcher.Dispatch(ShowChrome);
     }
+
+#if ANDROID
+    private static RefreshView PullToRefresh(FrameWebView webView)
+    {
+        var view = new RefreshView { Content = webView };
+        view.Refreshing += async (_, _) =>
+        {
+            try
+            {
+                await webView.Address.RefreshAsync();
+            }
+            finally
+            {
+                view.IsRefreshing = false;
+            }
+        };
+        return view;
+    }
+#endif
 
     /// <summary>The content.</summary>
     public FrameWebView WebView { get; }
