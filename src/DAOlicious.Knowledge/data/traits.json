@@ -682,7 +682,7 @@
     { "key": "salzstange",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame"], "bake": true, "note": "Pretzel sticks with barley malt" },
     { "key": "salzstaengel", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame"], "bake": true },
     { "key": "mailaenderli", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Swiss butter biscuit", "alternativesOf": "butterkeks" },
-    { "key": "spitzbub",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true, "note": "Jam sandwich biscuit; butter or margarine, some with egg white or almonds", "alternativesOf": "keks" },
+    { "key": "spitzbub",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true, "note": "Jam sandwich biscuit; butter or margarine, some with egg white or almonds", "alternativesOf": "butterkeks" },
     // Ham of pork or turkey, so a named species does not settle the pork ("sausage"); fish and tofu ones hold no meat ("cut").
     { "key": "cordon bleu",  "match": "part", "cut": true, "sausage": true, "contains": ["Meat", "Gluten", "Wheat", "Fructans", "Milk"], "may": ["Pork", "Egg"], "lactose": "Low", "bake": true, "note": "Breaded cutlet filled with ham and cheese" },
     { "key": "mostbroeckli", "match": "part",   "contains": ["Meat", "MammalMeat"], "note": "Dried smoked beef", "alternativesOf": "buendnerfleisch" },
