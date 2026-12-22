@@ -16,6 +16,17 @@ file sealed class MilkOnlyLookup : IIntoleranceProfileLookup
     public string DisplayName(string canonicalName) => canonicalName;
 }
 
+/// <summary>Knows the histamine of everything; nobody checked the allergens.</summary>
+file sealed class HistamineOnlyLookup : IIntoleranceProfileLookup
+{
+    public IntoleranceProfile? LookupProfile(string canonicalName) =>
+        new(new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false), new LactoseProfile(LactoseLoad.None));
+
+    public string DisplayName(string canonicalName) => canonicalName;
+
+    public KnowledgeGap GapOf(string canonicalName, string rawText) => KnowledgeGap.Allergens;
+}
+
 file sealed class NoSubstitutions : ISubstitutionLookup
 {
     public Substitution? Find(string canonicalName, CookingContext context) => null;
@@ -74,6 +85,18 @@ public sealed class UnknownIngredientsTests
         Assert.Contains("\"gap\":\"unknown\"", json, StringComparison.Ordinal);
         // Known lines leave the field out: three gap lines, three "gap" keys.
         Assert.Equal(3, json.Split("\"gap\"").Length - 1);
+    }
+
+    [Fact]
+    public void ReportUnknown_LeavesUncheckedAllergensToTheGapFlag()
+    {
+        // The app names such a line only for people who avoid lactose or a trait (ProductAnswer.Unchecked).
+        var result = new IngestProcessor(new HistamineOnlyLookup(), new NoSubstitutions()).Process(new RecipeInputDto(
+            Id: "product-3", Title: "Brühe", SourceUrl: "manual", Ingredients: [Line("Aroma", "aroma")])
+        { ReportUnknown = true });
+
+        Assert.Empty(result.UnknownIngredients ?? []);
+        Assert.Equal("allergens", Assert.Single(result.Flags).Gap);
     }
 
     [Fact]

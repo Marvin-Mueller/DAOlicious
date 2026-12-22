@@ -19,6 +19,12 @@
     private static readonly FlaggedIngredientDto _tomato =
         new FlaggedIngredientDto("Tomate", "defining", "Avoid", ["HighHistamineContent"], FreshnessDependent: false, Lactose: "None", SuggestedSubstitution: null);
 
+    private static readonly FlaggedIngredientDto _uncheckedYeast =
+        new("Hefeextrakt", "defining", "WellTolerated", [], FreshnessDependent: false, Lactose: "None", SuggestedSubstitution: null,
+            CanonicalName: "hefeextrakt", Gap: "allergens");
+
+    private static readonly DateTimeOffset _day = new(2026, 12, 20, 0, 0, 0, TimeSpan.Zero);
+
     private List<ShoppingLine> _list = [Line("Tomatensauce"), Line("Brot")];
     private bool _ready;
 
@@ -48,6 +54,9 @@
         {
             "2000000000015" => new(Product(barcode, "Tomatensauce Demo", ProductState.Ok, _tomato)),
             "2000000000022" => new(Product(barcode, "Haferdrink", ProductState.Ok)),
+            "2000000000046" => new(new ProductReadModel(barcode, "Gemüsebrühe", "Demo", "200 g", ProductState.Ok,
+                [new("Würze", "würze", false), new("Hefeextrakt", "hefeextrakt", false)],
+                [_uncheckedYeast], ["würze"], [], false, null, _day)),
             "2000000000039" => new(Product(barcode, "", ProductState.NotFound)),
             _ => new(null, ProductScanProblem.Offline),
         };
@@ -58,8 +67,7 @@
     private void Add(string name) => _list = [.. _list, Line(name)];
 
     private static ProductReadModel Product(string barcode, string name, ProductState state, params FlaggedIngredientDto[] flags) =>
-        new(barcode, name, "Demo", "500 g", state, [new ProductLabelLine(name, "x", false)], flags, [], [], false, null,
-            new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero));
+        new(barcode, name, "Demo", "500 g", state, [new ProductLabelLine(name, "x", false)], flags, [], [], false, null, _day);
 
     private static ShoppingLine Line(string name) =>
         new(ShoppingList.KeyOf(name), name, "", [], [], NoSubstituteKnown: false, [], Done: false, Department: ShoppingDepartments.Other);

@@ -249,6 +249,15 @@ test('Scan: a closed camera can be opened again, a failed one too, a refused one
   await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toHaveCount(0);
 });
 
+test('Scan: lines nobody recognised or whose allergens nobody checked are named, never green', async ({ page }) => {
+  await openScan(page, '?camera=2000000000046');
+  const notice = page.getByRole('alert').filter({ hasText: 'Nicht sicher bewertbar' });
+  await expect(notice).toContainText('Nicht erkannt: Würze');
+  await expect(notice).toContainText('Allergene und Laktose nicht geprüft: Hefeextrakt');
+  await expect(notice).toContainText('Prüfe das Etikett selbst.');
+  await expect(page.locator('.verdict-panel')).toHaveCount(0);
+});
+
 test('Scan: an unknown product and a missing connection say so', async ({ page }) => {
   await openScan(page);
   await typeNumber(page, '2000000000039');

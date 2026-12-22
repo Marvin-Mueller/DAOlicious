@@ -1,7 +1,8 @@
 @using DAOlicious.Data
 @* The answer for a scanned product (ADR 0032, items 4, 6 and 10): the same verdict panel and
    "why" rows as a recipe, for the people of "Today for". Never Green on missing data: a list
-   that is missing, not German or has an unrecognised line says "not sure" and what is missing.
+   that is missing, not German or has a line nobody recognised, or whose allergens nobody checked,
+   says "not sure" and names it.
    "May contain" is its own line; it makes the light Red only for someone who avoids that
    allergen even as a trace (then it is a "why" row instead). A line that is only a small amount
    per serving by the label order, for someone who takes small amounts, makes it Yellow with that
@@ -63,6 +64,10 @@
         {
             <p class="hint">@T["Scan.AlsoUnknown", string.Join(", ", _answer.Missing)]</p>
         }
+        @if (_answer.Unchecked.Count > 0)
+        {
+            <p class="hint" data-scan-unchecked>@T["Scan.Unchecked", string.Join(", ", _answer.Unchecked)]</p>
+        }
         @if (_perPerson.Count > 1)
         {
             <ul class="people" aria-label="@T["Recipe.PerPerson"]">
@@ -93,7 +98,28 @@ else if (_answer.State == ProductState.NotFound)
 }
 else
 {
-    <Notice Kind="warn" Title="@T["Scan.Unsure"]">@UnsureText</Notice>
+    <Notice Kind="warn" Title="@T["Scan.Unsure"]">
+        @if (_answer.State == ProductState.OtherLanguage)
+        {
+            <p>@T["Scan.Unsure.Language"]</p>
+        }
+        else if (_answer.State == ProductState.NoIngredients)
+        {
+            <p>@T["Scan.Unsure.NoList"]</p>
+        }
+        else
+        {
+            @if (_answer.Missing.Count > 0)
+            {
+                <p>@T["Scan.Unknown", string.Join(", ", _answer.Missing)]</p>
+            }
+            @if (_answer.Unchecked.Count > 0)
+            {
+                <p data-scan-unchecked>@T["Scan.Unchecked", string.Join(", ", _answer.Unchecked)]</p>
+            }
+            <p>@T["Scan.Unsure.Check"]</p>
+        }
+    </Notice>
 }
 
 @if (NoList is { } noList && _answer.State is ProductState.NotFound or ProductState.NoIngredients or ProductState.OtherLanguage)
@@ -131,14 +157,6 @@ else
     private string SourceText => Product.FromLabel
         ? T["Scan.Source.Label", Product.DataDate.ToString("d", T.Language.Culture)]
         : T["Scan.Source", Product.DataDate.ToString("d", T.Language.Culture)];
-
-    /// <summary>Why there is no light: the state, or the lines that were not recognised.</summary>
-    private string UnsureText => _answer.State switch
-    {
-        ProductState.OtherLanguage => T["Scan.Unsure.Language"],
-        ProductState.NoIngredients => T["Scan.Unsure.NoList"],
-        _ => T["Scan.Unsure.Lines", string.Join(", ", _answer.Missing)],
-    };
 
     protected override void OnParametersSet()
     {
