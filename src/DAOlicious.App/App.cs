@@ -43,15 +43,19 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
             var end = DateTimeOffset.UtcNow.AddSeconds(int.Parse(probe, System.Globalization.CultureInfo.InvariantCulture)).ToUnixTimeMilliseconds();
             shell.Loaded += async (_, _) =>
             {
+                var log = Path.Combine(FileSystem.AppDataDirectory, "probe.txt");
+                void Say(string line) => File.AppendAllText(log, DateTimeOffset.UtcNow.ToString("HH:mm:ss.fff ", System.Globalization.CultureInfo.InvariantCulture) + line + "\n");
                 await Task.Delay(6000);
+                Say("start");
                 try
                 {
                     await alarms.SetAsync($$"""[{"id":"1","label":"Step 3: 12 minutes","end":{{end}},"url":"/recipe/demo-3"}]""");
-                    File.WriteAllText("/tmp/probe/app.txt", "set; rings: " + string.Join(",", await alarms.RingingAsync()) + " stored " + Preferences.Default.Get("cook-alarms", "-"));
+                    Say("set, stored " + Preferences.Default.Get("cook-alarms", "-"));
+                    Say("rings " + string.Join(",", await alarms.RingingAsync()));
                 }
                 catch (Exception e)
                 {
-                    File.WriteAllText("/tmp/probe/app.txt", e.ToString());
+                    Say(e.ToString());
                 }
             };
         }
