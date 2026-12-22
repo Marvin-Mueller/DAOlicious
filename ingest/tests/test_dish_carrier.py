@@ -50,6 +50,41 @@ def test_a_thin_dough_carries() -> None:
     assert _carried(*lines) == ["ausgewallter kuchenteig"]
 
 
+def test_a_side_starch_does_not_hide_a_thin_dough() -> None:
+    cake = [DishLine("kuchenteig", 250), DishLine("linsen", 300), DishLine("karotte", 900)]
+    assert _carried(*cake) == ["kuchenteig"]
+    wraps = [DishLine("tortillas", 120), DishLine("reis", 250), DishLine("karotte", 900)]
+    assert _carried(*wraps) == ["tortillas"]
+
+
+@pytest.mark.parametrize(
+    "beans", ["grüne bohnen", "feine bohnen", "buschbohnen", "stangenbohnen", "dörrbohnen"]
+)
+def test_green_beans_are_a_side_vegetable(beans: str) -> None:
+    roast = [DishLine("lammkeule", 1000), DishLine(beans, 600), DishLine("karotte", 200)]
+    assert _carried(*roast) == ["lammkeule"]
+
+
+def test_a_green_bean_is_known_by_its_written_line() -> None:
+    pork = DishLine("schweinshals", 800)
+    assert _carried(pork, DishLine("bohne", 600, raw="600 g Bohnen, grün")) == ["schweinshals"]
+    assert _carried(pork, DishLine("bohne", 600, raw="600 g Bohnen")) == ["schweinshals", "bohne"]
+    white = DishLine("weisse bohnen", 600, raw="600 g weisse Bohnen mit grünem Pfeffer")
+    assert _carried(pork, white) == ["schweinshals", "weisse bohnen"]
+
+
+@pytest.mark.parametrize("beans", ["kidneybohnen", "schwarze bohnen", "borlottibohnen"])
+def test_dried_beans_are_a_base(beans: str) -> None:
+    lines = [DishLine(beans, 400), DishLine("tomate", 600), DishLine("zwiebel", 100)]
+    assert _carried(*lines) == [beans]
+
+
+@pytest.mark.parametrize("flesh", ["kürbisfleisch", "fruchtfleisch"])
+def test_the_flesh_of_a_fruit_is_no_meat(flesh: str) -> None:
+    lines = [DishLine(flesh, 500), DishLine("reis", 300)]
+    assert _carried(*lines) == ["reis"]
+
+
 def test_without_any_defining_line_less_is_enough() -> None:
     lines = [DishLine("milch", 500), DishLine("haferflocken", 100), DishLine("apfel", 200)]
     assert _carried(*lines) == ["haferflocken"]
@@ -57,9 +92,27 @@ def test_without_any_defining_line_less_is_enough() -> None:
     assert _carried(*named) == []
 
 
+def test_the_milk_around_the_oats_does_not_count() -> None:
+    lines = [DishLine("milch", 500), DishLine("haferflocken", 60), DishLine("apfel", 200)]
+    assert _carried(*lines) == ["haferflocken"]
+
+
 def test_last_resort_is_the_heaviest_line() -> None:
     lines = [DishLine("broccoli", 500), DishLine("peperoni", 300), DishLine("ingwer", 20)]
     assert _carried(*lines) == ["broccoli"]
+
+
+@pytest.mark.parametrize(
+    "liquid", ["rapsöl", "frittierfett", "rotwein", "gemüsebouillon", "milch", "kokosmilch"]
+)
+def test_a_heavier_liquid_or_fat_gives_way_to_a_food(liquid: str) -> None:
+    lines = [DishLine(liquid, 900), DishLine("kartoffel", 800), DishLine("salz", 5)]
+    assert _carried(*lines) == ["kartoffel"]
+
+
+def test_a_liquid_carries_when_no_food_is_heavy_enough() -> None:
+    lines = [DishLine("olivenöl", 60), DishLine("weinessig", 30), DishLine("senf", 10)]
+    assert _carried(*lines) == ["olivenöl"]
 
 
 def test_many_small_lines_name_no_carrier() -> None:
@@ -67,7 +120,7 @@ def test_many_small_lines_name_no_carrier() -> None:
 
 
 def test_an_optional_line_never_carries() -> None:
-    lines = [DishLine("rindfleisch", 600, optional=True), DishLine("broccoli", 500)]
+    lines = [DishLine("rindfleisch", 600, ruled_out=True), DishLine("broccoli", 500)]
     assert _carried(*lines) == ["broccoli"]
 
 
@@ -92,6 +145,16 @@ NAAN = {
     "instructions": ["Mehl, Joghurt und Salz zu einem Teig kneten.", "Fladen backen."],
 }
 
+BIBIMBAP = {
+    "title": "Bibimbap",
+    "ingredients": ["200 g Reis", "400 g Rindshackfleisch", "300 g Spinat", "400 g Rüebli"],
+    "instructions": [
+        "Reis erwärmen.",
+        "Rindshackfleisch anbraten.",
+        "Rindshackfleisch mit Spinat und Rüebli auf dem Reis anrichten.",
+    ],
+}
+
 
 def _role(built: dict[str, Any], name: str) -> str:
     return next(line["role"] for line in built["ingredients"] if name in line["canonical_name"])
@@ -107,16 +170,15 @@ def test_a_kept_role_stands() -> None:
 
 
 def test_the_tie_breaker_may_still_disagree_on_a_borderline_line() -> None:
-    raw = {
-        "title": "Bibimbap",
-        "ingredients": ["200 g Reis", "400 g Rindshackfleisch", "300 g Spinat", "200 g Rüebli"],
-        "instructions": [
-            "Reis erwärmen.",
-            "Rindshackfleisch anbraten.",
-            "Rindshackfleisch mit Spinat und Rüebli auf dem Reis anrichten.",
-        ],
-    }
     judge = _Judge()
-    assert _role(build_recipe_dict("", "b", raw), "hackfleisch") == "defining"
-    assert _role(build_recipe_dict("", "b", raw, judge), "hackfleisch") == "supporting"
+    assert _role(build_recipe_dict("", "b", BIBIMBAP), "hackfleisch") == "defining"
+    assert _role(build_recipe_dict("", "b", BIBIMBAP, judge), "hackfleisch") == "supporting"
     assert "rindshackfleisch" in judge.asked
+
+
+def test_a_dish_the_tie_breaker_emptied_is_built_on_the_next_food() -> None:
+    judge = _Judge()
+    built = build_recipe_dict("", "b", BIBIMBAP, judge)
+    assert "rüebli" not in judge.asked
+    assert _role(built, "hackfleisch") == "supporting"
+    assert _role(built, "rüebli") == "defining"

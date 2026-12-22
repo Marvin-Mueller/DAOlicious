@@ -1,7 +1,7 @@
 # Generated from accuracy-gold.json with build_recipe_dict, without the LLM tie-breaker.
 # Per role: precision, recall, right lines / detected lines / expected lines.
-# defining	0.720	0.720	229/318/318
-# supporting	0.755	0.777	538/713/692
+# defining	0.721	0.723	230/319/318
+# supporting	0.756	0.777	538/712/692
 # garnish	0.645	0.586	136/211/232
 # Differences: recipe, line, expected, detected, borderline (the LLM is asked).
 shakshuka	2 Knoblauchzehen, gepresst	supporting	garnish
@@ -26,9 +26,7 @@ moules-frites	1 EL Butter zum Anbraten	supporting	garnish
 crevetten-risotto	1 kleine Zwiebel, in Ringen	supporting	garnish
 hummus	2 EL Tahin	defining	supporting
 hummus	1 Fladenbrot	supporting	defining
-birchermuesli	100 g Haferflocken	defining	supporting
 birchermuesli	etwas Zitronensaft	garnish	supporting
-birchermuesli	500 ml Milch	supporting	defining
 apfelwaehe	3 EL gemahlene Haselnüsse	supporting	garnish
 chili-con-carne	1 Dose Kidneybohnen (400 g)	defining	supporting
 chili-con-carne	½ TL Kreuzkümmel, gemahlen	garnish	supporting
@@ -256,6 +254,7 @@ lupinen-burger	4 EL HOLL-Rapsöl	supporting	garnish
 gemuesecurry-linsen	1 Dose Kokosmilch (400 ml)	supporting	defining
 gemuesecurry-linsen	2 EL Currypaste	supporting	defining
 gemuesecurry-linsen	1 EL frischer Ingwer, gehackt	supporting	garnish
+bohnen-chili-vegan	250 g Kidneybohnen, abgetropft	supporting	defining
 bohnen-chili-vegan	½ Zwiebel	supporting	garnish
 kartoffel-lauch-suppe	5 dl Gemüsebouillon	supporting	defining
 broccoli-quiche	300 g Brokkoli	defining	supporting

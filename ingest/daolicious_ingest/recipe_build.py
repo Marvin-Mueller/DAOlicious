@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Sequence, Set
 from typing import Any
 
 from daolicious_ingest.amount_units import line_grams, total_grams
@@ -21,7 +21,7 @@ from daolicious_ingest.cooking_context import detect_context, eggs_cooked_in_bas
 from daolicious_ingest.dish_carrier import DishLine, carriers
 from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
-from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.parse_ingredients import ParsedIngredient, parse_ingredient
 from daolicious_ingest.structural_role import (
     IngredientSignals,
     assign_role,
@@ -56,6 +56,31 @@ def stored_roles(ingredients_json: str | None) -> dict[str, list[str]]:
         if raw and isinstance(role, str) and role:
             kept[raw].append(role)
     return dict(kept)
+
+
+def _is_defining(line: dict[str, Any]) -> bool:
+    return str(line["role"]).lower() == "defining"
+
+
+def _lift_carriers(
+    parsed: Sequence[ParsedIngredient],
+    lines: list[dict[str, Any]],
+    kept: Set[int],
+    judged: Set[int],
+) -> None:
+    """Make the lines that carry the dish 'defining' (in place).
+
+    ``kept`` lines are weighed but stay as stored; ``judged`` ones, settled by the tie-breaker,
+    are passed over, so that another food can carry the dish.
+    """
+    candidates = [
+        DishLine(
+            p.name, line_grams(p), _is_defining(line), is_optional(p.raw) or idx in judged, p.raw
+        )
+        for idx, (p, line) in enumerate(zip(parsed, lines, strict=True))
+    ]
+    for idx in carriers(candidates) - kept:
+        lines[idx]["role"] = "defining"
 
 
 def build_recipe_dict(
@@ -147,14 +172,7 @@ def build_recipe_dict(
 
     # The food the dish is built on carries it even when title and steps do not name it. Kept
     # roles stand; a borderline line stays borderline, so the tie-breaker may still disagree.
-    for idx in carriers(
-        [
-            DishLine(p.name, line_grams(p), line["role"].lower() == "defining", is_optional(p.raw))
-            for p, line in zip(parsed, ingredient_dicts, strict=True)
-        ]
-    ):
-        if idx not in kept_indices:
-            ingredient_dicts[idx]["role"] = "defining"
+    _lift_carriers(parsed, ingredient_dicts, kept_indices, frozenset())
 
     if role_classifier is not None and borderline_names:
         context = RecipeContext(
@@ -165,10 +183,13 @@ def build_recipe_dict(
         llm_roles = role_classifier.classify(context, borderline_names)
         # Only the borderline lines change; a second, clear-cut line with the
         # same ingredient (e.g. butter for the pan) keeps its heuristic role.
-        for idx in borderline_indices:
-            llm_role = llm_roles.get(parsed[idx].name)
-            if llm_role is not None:
-                ingredient_dicts[idx]["role"] = clamp_role(llm_role, borderline_signals[idx])
+        judged = [idx for idx in borderline_indices if llm_roles.get(parsed[idx].name) is not None]
+        for idx in judged:
+            role = clamp_role(llm_roles[parsed[idx].name], borderline_signals[idx])
+            ingredient_dicts[idx]["role"] = role
+        # Its answers may leave the dish without any 'defining' line; then the next food counts.
+        if not any(_is_defining(line) for line in ingredient_dicts):
+            _lift_carriers(parsed, ingredient_dicts, kept_indices, frozenset(judged))
 
     return {
         "id": recipe_id,

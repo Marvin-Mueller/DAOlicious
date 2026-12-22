@@ -2023,7 +2023,7 @@
           "canonical_name": "butterbohnen",
           "amount": 200,
           "unit": "g",
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -2032,7 +2032,7 @@
           "canonical_name": "kidneybohnen",
           "amount": 1,
           "unit": "dose",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -2081,9 +2081,9 @@
       },
       "avoid": {
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "Gos": "Red: Butterbohnen (no substitute), Kidneybohnen (omit)",
-        "Nickel": "Red: Butterbohnen (no substitute), Kidneybohnen (omit)",
-        "Legumes": "Red: Butterbohnen (no substitute), Kidneybohnen (omit)",
+        "Gos": "Red: Butterbohnen (omit), Kidneybohnen (no substitute)",
+        "Nickel": "Red: Butterbohnen (omit), Kidneybohnen (no substitute)",
+        "Legumes": "Red: Butterbohnen (omit), Kidneybohnen (no substitute)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
     },

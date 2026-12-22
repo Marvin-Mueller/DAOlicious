@@ -9,13 +9,16 @@ line *is* helps: most dishes have one main protein and one base.
   and other cured cuts season more dishes than they carry, so they never count here.
 - **Base** (dough, flatbread, pasta, rice, bread, flour, grains, legumes): the heaviest one. A
   dough or wrap shapes the dish however thin it is; the others need a bigger share, because
-  rice, bread and pasta are also served on the side and flour also thickens a sauce.
+  rice, bread and pasta are also served on the side and flour also thickens a sauce. Green
+  beans are a vegetable here, not a legume.
 - **Nothing found:** a dish without any 'defining' line is built on something all the same.
-  Then a smaller share of a protein or base is enough, else the heaviest line counts.
+  Then a smaller share of a protein or base among the foods is enough, else the heaviest
+  line counts; a liquid or fat only when no other line is heavy enough (drinks, dressings).
 
 Kinds come from the icon vocabulary (``ingredient_icons.json``), which already knows most
-foods; ``_CUTS`` adds meat cuts that have no icon. The shares are tuned on the gold set
-(``accuracy-gold.roles.tsv``). Deterministic; no I/O apart from that cached vocabulary.
+foods; ``_CUTS`` and ``_LEGUMES`` add foods whose icon does not tell. The shares are tuned on
+the gold set (``accuracy-gold.roles.tsv``). Deterministic; no I/O apart from that cached
+vocabulary.
 """
 
 from __future__ import annotations
@@ -42,8 +45,10 @@ class DishLine(NamedTuple):
     grams: float
     #: Already 'defining' by title, soup base or score.
     defining: bool = False
-    #: The recipe says it may be left out.
-    optional: bool = False
+    #: Can never carry the dish: the recipe says it may be left out, or its role is settled.
+    ruled_out: bool = False
+    #: The written line; it says "grün" where the name is only "Bohne".
+    raw: str = ""
 
 
 class _Kind(NamedTuple):
@@ -73,7 +78,26 @@ _CUTS: tuple[str, ...] = (
     "schulter", "hals", "haxe", "rippe", "ragout", "voressen", "plaetzli", "nierstueck",
     "karree", "leber", "brueste", "bauch", "kalbsnuss", "sauerbraten", "rollbraten",
     "kaninchen", "spareribs", "=ente", "=thon",
+    "gigot",
 )  # fmt: skip
+
+# Drawn as a tin like coconut milk, so the icon does not say what is in it.
+_LEGUMES: tuple[str, ...] = ("kidneybohne",)
+
+# Beans eaten as pods: by name, or by the word in front ("grüne", "feine", "breite").
+_POD_BEANS: tuple[str, ...] = (
+    "buschbohne", "stangenbohne", "prinzessbohne", "keniabohne", "brechbohne", "schnittbohne",
+    "bobbybohne", "wachsbohne", "doerrbohne",
+)  # fmt: skip
+_POD_WORDS = ("gruen", "fein", "breit", "gelb")
+
+# "Fleisch" of a fruit.
+_FRUIT_FLESH: tuple[str, ...] = ("fruchtfleisch", "kuerbisfleisch", "kokosfleisch")
+
+_LIQUID_ICONS = frozenset(
+    {"beer", "broth", "juice", "milk", "oil", "sparkling", "vinegar", "water", "wine"}
+)
+_LIQUIDS_AND_FATS: tuple[str, ...] = ("kokosmilch", "kokosnussmilch", "fett", "schmalz")
 
 # Cured meat and small fish that season a dish more often than they carry it.
 _SEASONING: tuple[str, ...] = (
@@ -82,45 +106,75 @@ _SEASONING: tuple[str, ...] = (
 )  # fmt: skip
 
 
-def _kind(name: str) -> _Kind | None:
-    words = content_words(name)
-    if any(stem_in(words, stem) for stem in _SEASONING):
+def _any_stem(words: list[str], stems: Iterable[str]) -> bool:
+    return any(stem_in(words, stem) for stem in stems)
+
+
+def _kind(line: DishLine) -> _Kind | None:
+    words = content_words(line.name)
+    if _any_stem(words, (*_SEASONING, *_FRUIT_FLESH)):
         return None
-    kind = _KIND_OF_ICON.get(icon_of(name) or "")
-    if kind is None and any(stem_in(words, stem) for stem in _CUTS):
+    icon = icon_of(line.name)
+    if icon == "bean" and _is_pod_bean(words, content_words(line.raw)):
+        return None
+    if _any_stem(words, _LEGUMES):
+        return _STARCH
+    kind = _KIND_OF_ICON.get(icon or "")
+    if kind is None and _any_stem(words, _CUTS):
         return _MAIN
     return kind
 
 
+def _is_pod_bean(words: list[str], written: list[str]) -> bool:
+    if _any_stem(words, _POD_BEANS) or any(word.startswith(_POD_WORDS) for word in words):
+        return True
+    # "Bohnen, grün" is named "bohne"; a colour behind a named bean belongs to something else.
+    return len(words) == 1 and any(word.startswith("gruen") for word in written)
+
+
+def _is_liquid_or_fat(name: str) -> bool:
+    return icon_of(name) in _LIQUID_ICONS or _any_stem(content_words(name), _LIQUIDS_AND_FATS)
+
+
 def carriers(lines: Sequence[DishLine]) -> frozenset[int]:
-    """Indexes of the lines that carry the dish. Optional lines never do."""
+    """Indexes of the lines that carry the dish. Ruled-out lines never do."""
     total = sum(line.grams for line in lines)
     if total <= 0:
         return frozenset()
-    shares = [0.0 if line.optional else line.grams / total for line in lines]
-    kinds = [_kind(line.name) for line in lines]
+    shares = [0.0 if line.ruled_out else line.grams / total for line in lines]
+    kinds = [_kind(line) for line in lines]
 
     found = _heaviest_of_each_group(shares, kinds, None)
     if found or any(line.defining for line in lines):
         return found
-    return _heaviest_of_each_group(shares, kinds, _LAST_RESORT_KIND) or _heaviest(
-        shares, range(len(lines)), _LAST_RESORT_ANY
+    solid = [i for i, line in enumerate(lines) if not _is_liquid_or_fat(line.name)]
+    # Oats soaked in milk are weighed against the other foods, not against the milk.
+    food = sum(lines[i].grams for i in solid) / total
+    return (
+        _heaviest_of_each_group(shares, kinds, _LAST_RESORT_KIND * food)
+        or _heaviest(shares, solid, _LAST_RESORT_ANY)
+        or _heaviest(shares, range(len(lines)), _LAST_RESORT_ANY)
     )
 
 
 def _heaviest_of_each_group(
     shares: Sequence[float], kinds: Sequence[_Kind | None], at_least: float | None
 ) -> frozenset[int]:
-    """The heaviest protein and the heaviest base with ``at_least`` (or their kind's) share."""
+    """The heaviest protein and the heaviest base with ``at_least`` (or their kind's) share.
+
+    The share comes first: a side of rice too light to carry must not hide the thin dough
+    that does.
+    """
     found: frozenset[int] = frozenset()
     for group in (_PROTEIN, _BASE):
-        members = [i for i, kind in enumerate(kinds) if kind is not None and kind.group == group]
-        found |= frozenset(
+        members = [
             i
-            for i in _heaviest(shares, members, 0.0)
-            if (kind := kinds[i]) is not None
+            for i, kind in enumerate(kinds)
+            if kind is not None
+            and kind.group == group
             and shares[i] >= (kind.share if at_least is None else at_least)
-        )
+        ]
+        found |= _heaviest(shares, members, 0.0)
     return found
 
 
