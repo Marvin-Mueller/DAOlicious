@@ -42,7 +42,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, "Today for" resolution (`PartySelection`), verdict per party over stored flags (`RecipeEvaluation`), portions, shopping-list and week-plan logic, the `/api/app/v1` contract; no I/O, types keep their namespace (`DAOlicious.Data`, contract `DAOlicious.Web.Api`) | Domain |
 | `DAOlicious.App.Core` | the native app's logic without UI (ADR 0072 point 4): typed client for `/api/app/v1` (`AppApiClient`: timeouts, version check, failures as `AppApiFailure`), "Today for" party and verdicts on the device (`DeviceHousehold`); cache and outbox follow (18c-2b2) | Domain, Runtime |
 | `DAOlicious.Data` | SQLite read path, stores, search (ADR 0012) | Domain, Runtime |
-| `DAOlicious.UI` | Razor components shared by the web app and the native app (ADR 0084), the UI text catalogue (`Texts`, `Locales/*.json` embedded from `DAOlicious.Web`), the native app's route table and frame colours (`Navigation/`, ADR 0088); data through parameters or interfaces declared here; types keep their namespaces (`DAOlicious.Web.*`) | Domain, Runtime |
+| `DAOlicious.UI` | Razor components shared by the web app and the native app (ADR 0084), the UI text catalogue (`Texts`, `Locales/*.json` embedded from `DAOlicious.Web`), the native app's route table and frame colours and what a page puts on its bars (`Navigation/`, ADR 0088); data through parameters or interfaces declared here; types keep their namespaces (`DAOlicious.Web.*`) | Domain, Runtime |
 | `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Runtime, Data, UI |
 | `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process |
 | `extension/` (TS) | traffic light on chefkoch.de | verdict API |
@@ -152,7 +152,9 @@ choice per device (`dao-masse`, `Measures`, [ADR 0080](adr/0080-german-metric-re
 Every page sits behind `SitePasswordMiddleware`: a passkey sign-in (cookie `dao-auth`,
 Identity with an own store on `accounts.json`, [ADR 0015](adr/0015-accounts-with-passkeys.md)).
 The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for machines
-(ops check, deploy, backups). Endpoints marked `AllowAnonymous` (sign-in, invitation links,
+(ops check, deploy, backups). With a passkey, `/ops/*` opens only for accounts of household
+one, the operator household ([ADR 0036](adr/0036-households-as-tenants.md)); every signed-in
+browser may post its page timings to `/ops/vitals`. Endpoints marked `AllowAnonymous` (sign-in, invitation links,
 passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/share/…` stay open;
 they check for themselves. `POST /share/image` takes only the account's share key in
 `X-DAO-Share` and can only add a photo draft ([ADR 0081](adr/0081-share-key-for-the-image-shortcut.md)).

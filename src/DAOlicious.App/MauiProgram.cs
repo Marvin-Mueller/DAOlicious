@@ -29,6 +29,7 @@ public static class MauiProgram
         // Texts in the device's language, falling back like the web app's Accept-Language.
         _ = builder.Services.AddSingleton(Texts.For(UiLanguage.FromAcceptLanguage(CultureInfo.CurrentUICulture.Name)));
         _ = builder.Services.AddSingleton(ReadFrameColors());
+        _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton<DemoRecipes>();
         return builder.Build();

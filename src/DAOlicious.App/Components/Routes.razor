@@ -1,21 +1,27 @@
 @implements IDisposable
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
+@inject DeviceBridge Device
 
 @* One web view's content: the route its native page asks for. A link to another page never
    navigates in here, the frame opens it (ADR 0088, point 4). *@
 @if (_shown)
 {
     <NavigationLock OnBeforeInternalNavigation="LeaveAsync" />
-    <Router AppAssembly="typeof(Routes).Assembly">
-        <Found Context="routeData">
-            <RouteView RouteData="routeData" DefaultLayout="typeof(AppLayout)" />
-            <FocusOnNavigate RouteData="routeData" Selector="h1" />
-        </Found>
-    </Router>
+    <CascadingValue Value="Address" IsFixed="true">
+        <Router @key="_round" AppAssembly="typeof(Routes).Assembly">
+            <Found Context="routeData">
+                <RouteView RouteData="routeData" DefaultLayout="typeof(AppLayout)" />
+                <FocusOnNavigate RouteData="routeData" Selector="h1" />
+            </Found>
+        </Router>
+    </CascadingValue>
 }
 
 @code {
     private bool _shown;
+    private int _round;
+    private DotNetObjectReference<DeviceBridge>? _device;
 
     /// <summary>What to show, set by the native page.</summary>
     [Parameter, EditorRequired] public FrameAddress Address { get; set; } = null!;
@@ -25,21 +31,33 @@
     protected override void OnInitialized()
     {
         Address.Changed += Follow;
+        Address.Refreshing += ReloadAsync;
         Navigation.LocationChanged += Arrive;
     }
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             Follow();
+            _device = DotNetObjectReference.Create(Device);
+            try
+            {
+                await Js.InvokeVoidAsync("daoDevice.connect", _device);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The page was left while its web view was still starting.
+            }
         }
     }
 
     public void Dispose()
     {
         Address.Changed -= Follow;
+        Address.Refreshing -= ReloadAsync;
         Navigation.LocationChanged -= Arrive;
+        _device?.Dispose();
     }
 
     // Every web view starts at "/", also the spare one, and gets its route from here.
@@ -58,6 +76,13 @@
         {
             Navigation.NavigateTo(path, replace: true);
         }
+    });
+
+    // A new key starts the page over, so it reads its data again.
+    private Task ReloadAsync() => InvokeAsync(() =>
+    {
+        _round++;
+        StateHasChanged();
     });
 
     private void Arrive(object? sender, LocationChangedEventArgs e)

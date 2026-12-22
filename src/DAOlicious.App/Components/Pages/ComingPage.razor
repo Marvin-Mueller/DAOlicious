@@ -1,6 +1,19 @@
 @page "/week"
 @page "/shopping"
 @page "/diary"
+@inject NavigationManager Navigation
+
+<FrameBars Chrome="_chrome" />
 
 @* The tabs whose pages are not in DAOlicious.UI yet (docs/plans/native-app.md). *@
 <p class="hint">@T["App.Coming"]</p>
+
+@code {
+    private PageChrome _chrome = null!;
+
+    protected override void OnInitialized()
+    {
+        var path = AppRoutes.PathOnly(Navigation.ToBaseRelativePath(Navigation.Uri));
+        _chrome = AppChrome.ForTab(T, AppRoutes.Tabs.First(tab => tab.Path == path));
+    }
+}

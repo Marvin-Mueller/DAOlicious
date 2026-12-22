@@ -16,20 +16,13 @@ internal static class AppleFrame
 {
     /// <summary>
     /// Ties a page's scroll view to the bars, so the large title collapses and the content fades
-    /// under them. The navigation bar looks at the controller directly on its stack, which for a
-    /// tab's first page is Shell's wrapper around it.
+    /// under them.
     /// </summary>
     public static void LinkToBars(FramePage page)
     {
-        if (page.WebView.Handler?.PlatformView is not WKWebView { ScrollView: { } scroll }
-            || (page.Handler as IPlatformViewHandler)?.ViewController is not { } controller)
+        if (page.WebView.Handler?.PlatformView is not WKWebView { ScrollView: { } scroll } || OnStack(page) is not { } controller)
         {
             return;
-        }
-
-        while (controller.ParentViewController is { } parent and not UINavigationController)
-        {
-            controller = parent;
         }
 
         // MAUI turns the bounce off, which a large title needs to come back.
@@ -40,6 +33,96 @@ internal static class AppleFrame
         controller.NavigationItem.LargeTitleDisplayMode = page.IsRoot
             ? UINavigationItemLargeTitleDisplayMode.Always
             : UINavigationItemLargeTitleDisplayMode.Never;
+
+        // The keyboard goes down with the finger, as in the system's own lists.
+        scroll.KeyboardDismissMode = UIScrollViewKeyboardDismissMode.Interactive;
+        if (page.IsRoot && scroll.RefreshControl is null)
+        {
+            scroll.RefreshControl = PullToRefresh(page.WebView.Address);
+        }
+    }
+
+    /// <summary>
+    /// Where a part of the current page's content is in the view that presents a popover. The page
+    /// measures from below the bars, the web view itself reaches under them.
+    /// </summary>
+    /// <param name="inContent">The rectangle as the page measures it.</param>
+    /// <returns>The same place in the presenting view.</returns>
+    public static Rect OnScreen(Rect inContent)
+    {
+        if ((Shell.Current.CurrentPage as FramePage)?.WebView.Handler?.PlatformView is not WKWebView web
+            || Platform.GetCurrentUIViewController()?.View is not { } target)
+        {
+            return inContent;
+        }
+
+        var inset = web.ScrollView.AdjustedContentInset;
+        return web.ConvertRectToView(inContent.Offset(inset.Left, inset.Top).ToCGRect(), target).ToRectangle();
+    }
+
+    /// <summary>
+    /// The system's own control instead of MAUI's <c>RefreshView</c>, which lays it over the content
+    /// of a web view and does not know the large title.
+    /// </summary>
+    private static UIRefreshControl PullToRefresh(FrameAddress address)
+    {
+        var control = new UIRefreshControl();
+        control.ValueChanged += async (sender, _) =>
+        {
+            try
+            {
+                await address.RefreshAsync();
+            }
+            finally
+            {
+                (sender as UIRefreshControl)?.EndRefreshing();
+            }
+        };
+        return control;
+    }
+
+    /// <summary>
+    /// Shows the page's next steps on the navigation controller's own toolbar at the bottom and hides
+    /// it on a page without any.
+    /// </summary>
+    public static void ShowDock(FramePage page)
+    {
+        if (OnStack(page) is not { NavigationController: { } navigation } controller || navigation.TopViewController != controller)
+        {
+            return;
+        }
+
+        var address = page.WebView.Address;
+        List<UIBarButtonItem> items = [];
+        foreach (var item in address.Chrome?.Dock ?? [])
+        {
+            items.Add(new UIBarButtonItem(UIBarButtonSystemItem.FlexibleSpace));
+            items.Add(new UIBarButtonItem(item.Label, UIBarButtonItemStyle.Plain, async (_, _) => await address.RunAsync(item))
+            {
+                AccessibilityLabel = item.Spoken ?? item.Label,
+                AccessibilityIdentifier = item.Id,
+            });
+        }
+
+        if (items.Count > 0)
+        {
+            items.Add(new UIBarButtonItem(UIBarButtonSystemItem.FlexibleSpace));
+        }
+
+        controller.SetToolbarItems([.. items], animated: false);
+        navigation.SetToolbarHidden(items.Count == 0, animated: true);
+    }
+
+    /// <summary>The page's controller directly on its navigation stack: itself, or Shell's wrapper around it.</summary>
+    private static UIViewController? OnStack(FramePage page)
+    {
+        var controller = (page.Handler as IPlatformViewHandler)?.ViewController;
+        while (controller?.ParentViewController is { } parent and not UINavigationController)
+        {
+            controller = parent;
+        }
+
+        return controller;
     }
 }
 
@@ -69,6 +152,7 @@ internal sealed class SystemBars(FrameColors colors) : IShellNavBarAppearanceTra
         bar.Translucent = true;
         bar.PrefersLargeTitles = true;
         bar.TintColor = _accent;
+        controller.Toolbar.TintColor = _accent;
     }
 
     /// <inheritdoc />

@@ -2188,6 +2188,14 @@
     "en": "Lychee",
     "es": "Lichi"
   },
+  "Clementine": {
+    "en": "Clementine",
+    "es": "Clementina"
+  },
+  "Klementine": {
+    "en": "Clementine",
+    "es": "Clementina"
+  },
   "Mandarine": {
     "en": "Mandarin",
     "es": "Mandarina"
@@ -4165,6 +4173,10 @@
   "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne die Säure der Kiwi. Die Histaminliste führt Heidelbeeren als gut verträglich, Kiwis als zu meiden.": {
     "en": "As a topping, in muesli, fruit salad or on a cake: just as juicy, but milder and without the tartness of kiwi. The histamine list rates blueberries as well tolerated, kiwis as to be avoided.",
     "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosos, pero más suaves y sin la acidez del kiwi. La lista de histamina considera los arándanos bien tolerados y los kiwis, a evitar."
+  },
+  "Als Fruchtstücke im Obstsalat, im Müsli oder auf dem Kuchen: in feinen Schnitzen ähnlich saftig und frisch, aber fester und ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Mandarinen und Clementinen als zu meiden.": {
+    "en": "As fruit pieces in fruit salad, muesli or on a cake: in thin wedges similarly juicy and fresh, but firmer and without the citrus flavour. For juice or grated zest, apple is no substitute. The histamine list rates apples as well tolerated, mandarins and clementines as to be avoided.",
+    "es": "En trozos en la macedonia, en el muesli o sobre la tarta: en gajos finos es igual de jugosa y fresca, pero más firme y sin aroma cítrico. Para zumo o ralladura, la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las mandarinas y clementinas, a evitar."
   },
   "Als Fruchtstücke im Salat, im Obstsalat oder auf dem Kuchen: ähnlich saftig und frisch, aber ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Orangen als zu meiden.": {
     "en": "As pieces of fruit in a salad, fruit salad or on a cake: similarly juicy and fresh, but without the citrus flavour. For juice or grated zest the apple is no substitute. The histamine list rates apples as well tolerated, oranges as to be avoided.",
