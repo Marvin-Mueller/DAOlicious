@@ -26,6 +26,18 @@ public sealed partial class SighiProfileRepository
     /// <summary>Trailing words that only describe the kind ("Joghurt nature").</summary>
     private static readonly string[] TrailingKindWords = ["nature", "natur"];
 
+    /// <summary>The name without the words at its end that only describe the kind.</summary>
+    internal static string WithoutTrailingKind(string name)
+    {
+        var text = name.TrimEnd();
+        while (TrailingKindWords.FirstOrDefault(k => text.EndsWith(" " + k, StringComparison.OrdinalIgnoreCase)) is { } kind)
+        {
+            text = text[..^kind.Length].TrimEnd();
+        }
+
+        return text;
+    }
+
     private static readonly string[] PluralEndings = ["n", "s", "e"];
 
     /// <summary>
@@ -35,7 +47,7 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] BaseWords =
     [
         "soja", "hafer", "mandel", "reis", "kokos", "cashew", "dinkel", "erbsen", "hanf", "haselnuss",
-        "lupinen", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
+        "lupinen", "shirataki", "konjak", "konjac", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
     ];
 
     /// <summary>Bread, dough and pasta entries: with a filling in front the name is a dish, not the plain food.</summary>
@@ -138,8 +150,9 @@ public sealed partial class SighiProfileRepository
             ("maisstärke", ["maizena"]),
             ("erbse", ["erbsli"]),
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
-            ("walnuss", ["baumnuss", "baumnusskern"]),
-            ("nüsse", ["haselnuss", "mandel", "mandelblättchen", "mandelstifte", "pistazie", "pekannuss", "paranuss"]),
+            ("walnuss", ["baumnuss"]),
+            ("mandeln", ["mandel", "mandelmus", "rauchmandel"]),
+            ("nüsse", ["haselnuss", "pistazie", "pekannuss", "paranuss"]),
             ("apfel", ["äpfel"]),
             ("kokosnuss", ["kokosraspel", "kokosflocken"]),
             ("agavendicksaft", ["agavensirup"]),
@@ -164,9 +177,8 @@ public sealed partial class SighiProfileRepository
             ("teigwaren", ["bandnudel", "eiernudel", "mie-nudel", "mienudel", "lasagneblatt", "lasagneblätter", "spätzli", "knöpfli", "pastateig", "fettuccine", "orecchiette"]),
             ("küchenkräuter", ["oreganoblättchen", "oreganoblätter"]),
             ("gemüse allgemein", ["lauchzwiebel"]),
-            ("walnuss", ["baumnusshälfte", "walnusskern", "walnusshälfte"]),
-            ("nüsse", ["mandelstift", "mandelsplitter", "mandelmehl", "mandelmus", "mandelkern", "rauchmandel", "haselnusskern", "haselnussmus"]),
-            ("pilze", ["shiitake", "austernpilz", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
+            ("haselnuss", ["haselnussmus"]),
+            ("pilze", ["shiitake", "austernpilz", "austernseitling", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
             ("tierische fette", ["butterschmalz", "bratbutter", "ghee"]),
             ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
             ("mate-tee", ["mate", "mate tee"]),
@@ -268,7 +280,7 @@ public sealed partial class SighiProfileRepository
             ("trockenfleisch", ["bresaola"]),
             (Game, ["wildgulasch", "wildragout"]),
             (FreshWildBoar, ["wildschwein"]),
-            ("cashewnuss", ["cashew", "cashewkern", "cashewmus"]),
+            ("cashewnuss", ["cashew", "cashewmus"]),
             ("rucola", ["rucolablatt", "rucolablätter"]),
             ("teigwaren", ["spätzle", "eierspätzle", "eierspätzli", "knöpfle"]),
             ("getreide", ["gerstengraupen", "perlgraupen", "dinkelkorn", "dinkelkörner"]),
@@ -280,11 +292,28 @@ public sealed partial class SighiProfileRepository
             // variety, radicchio the same chicory variety as Chicorée, coconut flour ground dried
             // coconut. Bamboo shoots and jackfruit stay a gap: they come canned in brine, and the
             // group entry is for fresh and frozen vegetables only.
-            ("blumenkohl", ["romanesco", "romanescoröschen"]),
+            ("blumenkohl", ["romanesco", "romanescoröschen", "käsekohl"]),
             ("chicorée", ["radicchio", "radicchio rosso", "radicchio di treviso", "radicchiosalat", "cicorino rosso"]),
             ("okra", ["okraschote", "okraschoten"]),
             ("gemüse allgemein", ["schwarzwurzel", "schwarzwurzeln"]),
             ("kokosnuss", ["kokosmehl", "kokosnussmehl"]),
+            // Gaps of the fourth accuracy audit (sources.md GAP). Burrata is a mozzarella shell around
+            // cream, both well tolerated; teff is a grain; a berry mix holds strawberries and
+            // raspberries, so it takes the stricter berry. Peanut and sesame oil, ice cream ("Glace"),
+            // shirataki, sugar eyes and baby-leaf salad (often with spinach and rocket) stay a gap.
+            ("entrecôte", ["entrecôte double", "entrecôtes doubles"]),
+            ("salami", ["salamischeibe", "salamitranche"]),
+            ("schokolade", ["schokowürfel", "schokowürfeli"]),
+            ("haferflocken", ["haferflöckli"]),
+            ("eiweiß", ["eiweiss"]),
+            ("mozzarella", ["burrata", "burratina"]),
+            ("apfel", ["apfelsaft"]),
+            ("reis", ["riso venere"]),
+            ("getreide", ["teff", "teffmehl", "teff-mehl"]),
+            ("kürbis", ["kürbispüree", "kürbismus"]),
+            ("himbeere", ["beerenmischung", "beerenmix", "gemischte beeren"]),
+            ("ingwer", ["ginger beer", "gingerbeer"]),
+            ("tierische fette", ["bratcrème", "bratcreme"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)
@@ -350,7 +379,19 @@ public sealed partial class SighiProfileRepository
         !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
         && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.Contains(f, StringComparison.Ordinal)))
         && !(MeatKeys.Contains(lastKey, StringComparer.Ordinal) && MeatFreeWords.Any(m => word.StartsWith(m, StringComparison.Ordinal)))
-        && (Known(word) is not { } own || own == lastKey);
+        && (Known(word) is not { } own || own == lastKey)
+        && !IsShapeOfAStricterNut(word, lastKey);
+
+    /// <summary>
+    /// "Walnusskern-Nudeln": the pasta alone would hide the walnut, also when the walnut's own rating is
+    /// not combined with it. A nut no stricter than the food ("Pistazienkern-Pesto") changes nothing.
+    /// </summary>
+    private bool IsShapeOfAStricterNut(string word, string lastKey) =>
+        NutForms.RatedName(word) is { } name && Known(name) is { } nut
+        && MapHistamine(_sighiIndex[nut]).Class < MapHistamine(_sighiIndex[lastKey]).Class;
+
+    private static bool IsPlantBase(string word) =>
+        !word.StartsWith("laktosefrei", StringComparison.Ordinal) && BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal));
 
     private string? Known(string word)
     {

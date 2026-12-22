@@ -8,7 +8,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost, afterInstant, savePe
 // Not linked by other fresh specs: they run in parallel and would see it on the today card.
 const recipe = 'yellow-pasta-cremefraiche';
 
-test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ page, context, baseURL }, info) => {
+test('Week plan: "Überrasch mich" plans only dishes everyone liked', { tag: '@ingest' }, async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

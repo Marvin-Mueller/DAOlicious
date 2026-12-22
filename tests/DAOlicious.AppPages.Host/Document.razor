@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-app>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,6 +14,7 @@
     <Router AppAssembly="typeof(Document).Assembly">
         <Found Context="routeData"><main class="main"><RouteView RouteData="routeData" /></main></Found>
     </Router>
+    <script src="js/hash-fold.js"></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 </html>

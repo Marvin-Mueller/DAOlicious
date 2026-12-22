@@ -35,7 +35,7 @@
             @foreach (var week in DiaryNutrition.Weeks(Entries, LocalDate))
             {
                 <dt>@T["Diary.Report.Nutrition.Week", PlanDates.Date(week.Monday, T)]</dt>
-                <dd>@T["Diary.Report.Nutrition.WeekTotal", NutritionTable.Whole(week.Total.Values.EnergyKcal), NutritionTable.Whole(week.Total.Values.EnergyKcal / week.Days)]</dd>
+                <dd>@T["Diary.Report.Nutrition.WeekTotal", NutritionText.Whole(week.Total.Values.EnergyKcal), NutritionText.Whole(week.Total.Values.EnergyKcal / week.Days)]</dd>
             }
         </dl>
         <p class="hint">@T["Nutrition.Note.Estimate"]</p>

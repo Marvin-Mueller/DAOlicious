@@ -1,0 +1,36 @@
+/* A share as an element of its own (ShareRow): name left, numbers right, no box. */
+.share-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); font: var(--type-footnote); }
+.share-row__count { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+
+/* A share as a length (ShareBar): neutral, because the traffic light owns the loud colours. */
+.share-bar {
+    --share: 0%;
+    --from: 0%;
+    position: relative;
+    display: block;
+    flex: 1 0 100%;
+    overflow: hidden;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+    print-color-adjust: exact;
+}
+.share-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--share);
+    border-radius: inherit;
+    background: var(--color-text-2);
+    print-color-adjust: exact;
+}
+
+/* Start of a goal range: a gap in the bar. */
+.share-bar[data-from]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: var(--from);
+    width: 3px;
+    background: var(--color-surface);
+}

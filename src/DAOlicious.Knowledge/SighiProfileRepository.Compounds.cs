@@ -6,7 +6,7 @@ namespace DAOlicious.Knowledge;
 public sealed partial class SighiProfileRepository
 {
     /// <summary>Endings that are not the head of a compound ("Hühnerbrühe<b>pulver</b>").</summary>
-    private static readonly string[] NonHeadEndings = ["pulver", "paste", "konzentrat", "granulat", "würfel", "wuerfel"];
+    private static readonly string[] NonHeadEndings = ["pulver", "paste", "konzentrat", "granulat", "würfel", "wuerfel", "würfeli", "wuerfeli"];
 
     /// <summary>
     /// Spices called pepper that are none (allspice, Sichuan, pink peppercorns, long pepper): the
@@ -65,6 +65,42 @@ public sealed partial class SighiProfileRepository
     }
 
     /// <summary>
+    /// Foods that lose their last "e" before the ending, although the short form is listed or part of
+    /// a listed word too: "Gemüsebrühwürfel", "Pilzpulver", "Kirschkonzentrat" ("Kirsch" alone is the spirit).
+    /// </summary>
+    private static readonly string[] ShortenedStems = ["brüh", "brueh", "kirsch", "pilz"];
+
+    /// <summary>
+    /// The word lost its last "e" before the ending ("Himbeerpulver", "Walderdbeerpulver",
+    /// "Minzpaste"): only with it does it name a food. A four-letter head counts only as the whole
+    /// word, it hits by chance: "Pimente" ends in "Ente".
+    /// </summary>
+    private bool LostItsE(string word) =>
+        ShortenedStems.Any(s => word.EndsWith(s, StringComparison.Ordinal))
+        || (Known(word) is null && CompoundHeadKey(word) is null
+            && (Known(word + "e") is not null || CompoundHeadKey(word + "e") is { Length: > 4 }));
+
+    /// <summary>
+    /// The food a powder, paste or cube is made of, however it is joined: "erdnussbutter" for
+    /// "Erdnussbutterpulver" and "Erdnussbutter-Pulver". It is then rated as that whole food, not by
+    /// the last word of it ("Butter"). Null when the powder has an entry of its own ("Milchpulver").
+    /// </summary>
+    public string? FoodOfPowder(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var name = Normalize(canonicalName);
+        if (NonHeadEndings.FirstOrDefault(e => name.EndsWith(e, StringComparison.Ordinal)) is not { } ending)
+        {
+            return null;
+        }
+
+        var food = name[..^ending.Length].TrimEnd('-');
+        var last = food.Split([' ', '-'])[^1];
+        var hasOwnEntry = CommonNameKey(name) is not null || Known(last + ending) is not null;
+        return last.Length > 3 && !hasOwnEntry ? food + (LostItsE(last) ? "e" : string.Empty) : null;
+    }
+
+    /// <summary>
     /// Histamine profile via the head of a German compound when the exact name is not listed:
     /// the longest listed single-word ingredient (at least 4 letters) the last word ends with,
     /// e.g. "Gemüsebrühe" → "Brühe", "Kirschtomaten" → "Tomate", "Trockenhefe" → "Hefe".
@@ -85,7 +121,33 @@ public sealed partial class SighiProfileRepository
             return null;
         }
 
-        var word = words[^1];
+        // "Hühnerbouillon-Pulver", "Schokoladen-Würfeli": the hyphen joins the ending to its food.
+        var joins = words.Length > 1 && NonHeadEndings.Contains(words[^1], StringComparer.Ordinal)
+            && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal);
+        var word = joins ? words[^2] + words[^1] : words[^1];
+
+        // "Soja-Milch-Pulver" is no dairy milk: a plant word before a dairy entry makes another food of it.
+        // "Laktosefreies Milchpulver" still is, and in "Haferkekse mit Milchpulver" the plant is a food of its own.
+        string? UnlessPlantMilk(string? key)
+        {
+            var before = words.SkipLast(joins ? 2 : 1).Skip(Array.LastIndexOf(words, "mit") + 1);
+            return key is not null && _sighiIndex[key].Category == SighiCategory.Dairy && before.Any(IsPlantBase) ? null : key;
+        }
+
+        // A powder or paste with an entry of its own goes by that entry, not by its milder food.
+        if (!IsNotPepper(words) && NonHeadEndings.Any(e => word.EndsWith(e, StringComparison.Ordinal)))
+        {
+            if (CommonNameKey(canonicalName) is { } listed)
+            {
+                return listed;
+            }
+
+            if (Known(word) is { } own)
+            {
+                return UnlessPlantMilk(own);
+            }
+        }
+
         var linked = false;
         foreach (var ending in NonHeadEndings)
         {
@@ -106,12 +168,14 @@ public sealed partial class SighiProfileRepository
             // The linking form drops a final e: "Gemüsebrühwürfel" is a cube of "Gemüsebrühe".
             linked ? word + "e" : word,
         ];
-        return IsNotPepper(words) || forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
+        var key = IsNotPepper(words) || forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
             ? null
             : forms.FirstOrDefault(_sighiIndex.ContainsKey) ?? _sighiIndex.Keys
             .Where(k => k.Length >= 4 && !k.Contains(' ', StringComparison.Ordinal)
                 && forms.Any(f => f.Length > k.Length && f.EndsWith(k, StringComparison.Ordinal)))
             .OrderByDescending(k => k.Length)
             .FirstOrDefault();
+
+        return joins ? UnlessPlantMilk(key) : key;
     }
 }

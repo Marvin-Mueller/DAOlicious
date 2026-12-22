@@ -1,0 +1,23 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* One ingredient's name that opens its reason: the sheet on this page, or its own route in the app. *@
+@if (SheetHref is null)
+{
+    <button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Reasons.IndexOf(Flag))" aria-haspopup="dialog">@Flag.DisplayName</button>
+}
+else
+{
+    <a class="swap-link" href="@SheetHref(Reasons.IndexOf(Flag))">@Flag.DisplayName</a>
+}
+
+@code {
+    /// <summary>The flag to name.</summary>
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    /// <summary>All reasons, blocking first; a sheet goes by its position.</summary>
+    [Parameter, EditorRequired] public List<FlaggedIngredientDto> Reasons { get; set; } = [];
+
+    /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
+    [Parameter] public Func<int, string>? SheetHref { get; set; }
+}

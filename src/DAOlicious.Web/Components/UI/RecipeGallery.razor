@@ -18,7 +18,7 @@
             @foreach (var (photo, index) in Strip)
             {
                 <li class="gallery__item">
-                    <button type="button" class="gallery__thumb" popovertarget="@ViewerId" data-viewer-index="@index"
+                    <button type="button" class="gallery__thumb" popovertarget="@RecipeSections.PhotoViewer" data-viewer-index="@index"
                             aria-label="@Label(photo, index)">
                         <img src="@RecipeImage.PhotoPath(photo.Photo)" alt="" loading="lazy" decoding="async" width="112" height="112" />
                         @if (photo.Step is { } step)
@@ -42,8 +42,8 @@
 
 @if (Items.Count > 0)
 {
-    <div id="@ViewerId" popover class="viewer" role="dialog" aria-label="@T["Recipe.Gallery"]" data-viewer>
-        <button type="button" class="icon-btn glass-btn viewer__close" popovertarget="@ViewerId" popovertargetaction="hide"
+    <div id="@RecipeSections.PhotoViewer" popover class="viewer" role="dialog" aria-label="@T["Recipe.Gallery"]" data-viewer>
+        <button type="button" class="icon-btn glass-btn viewer__close" popovertarget="@RecipeSections.PhotoViewer" popovertargetaction="hide"
                 aria-label="@T["Common.Close"]" title="@T["Common.Close"]">
             <Icon Name="x" />
         </button>
@@ -131,9 +131,6 @@
 }
 
 @code {
-    /// <summary>Id of the photo viewer, for the hero and the steps' marks.</summary>
-    public const string ViewerId = "photo-viewer";
-
     /// <summary>Id of the add sheet, for the more sheet's row.</summary>
     public const string AddSheetId = DAOlicious.Web.Recipes.RecipeChrome.PhotoSheet;
 

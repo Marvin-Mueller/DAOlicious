@@ -1,12 +1,10 @@
 @using DAOlicious.Web.Diary
-@using DAOlicious.Data
 @using DAOlicious.Web.Recipes
-
 @* One diary entry (prototype): time, the recipe's photo, what it was and its traffic light for the
-   person. Delete and "Apple Health" wait in a "⋯" sheet instead of sitting on every row. *@
-<li class="diary-item @(Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
-    <span class="diary-item__time">@(Time?.ToString("t", T.Language.Culture) ?? "")</span>
-    @if (Recipe is not null)
+   person. What can be done with an entry comes in through the slot. *@
+<li class="diary-item @(Row.Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
+    <span class="diary-item__time">@(Row.Time?.ToString("t", T.Language.Culture) ?? "")</span>
+    @if (Photos && Recipe is not null)
     {
         <span class="diary-item__photo" aria-hidden="true">
             @if (Recipe?.Image is { } image)
@@ -16,7 +14,7 @@
         </span>
     }
     <span class="diary-item__body">
-        @if (Entry is { Kind: DiaryKind.Complaint } c)
+        @if (Row.Entry is { Kind: DiaryKind.Complaint } c)
         {
             <span class="diary-item__title">@DiaryText.ComplaintList(c.Complaints, T)</span>
             <span class="diary-item__meta">
@@ -27,16 +25,16 @@
                 }
             </span>
         }
-        else if (Entry is { Kind: DiaryKind.Phase } phase)
+        else if (Row.Entry is { Kind: DiaryKind.Phase } phase)
         {
             <span class="diary-item__title">@DiaryText.Label(phase, T)</span>
             <span class="diary-item__meta">@T["Diary.Phase.Label"]</span>
         }
-        else if (Entry is { Kind: DiaryKind.NoComplaints })
+        else if (Row.Entry is { Kind: DiaryKind.NoComplaints })
         {
             <span class="diary-item__title"><DiaryNoComplaintsDone Shown="true" /></span>
         }
-        else if (Entry is { } meal)
+        else if (Row.Entry is { } meal)
         {
             @if (meal.RecipeId is { } id)
             {
@@ -64,14 +62,14 @@
                     }
                     @if (meal.Nutrition is { } eaten)
                     {
-                        <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
+                        <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionText.Whole(eaten.Values.EnergyKcal)]</span>
                     }
                 </span>
             }
         }
-        else if (Tried is { } tried)
+        else if (Row.Tried is { } tried)
         {
-            <a class="diary-item__title" href="@($"/recipe/{Uri.EscapeDataString(RecipeId!)}#vertragen")">@TriedTitle</a>
+            <a class="diary-item__title" href="@($"/recipe/{Uri.EscapeDataString(Row.RecipeId!)}#vertragen")">@Row.TriedTitle</a>
             <span class="diary-item__meta">
                 <span class="tried__state @(tried.Tolerated ? "tried__state--ok" : "tried__state--no")">
                     <Icon Name="@(tried.Tolerated ? "check" : "x")" />@(tried.Tolerated ? T["Recipe.Tried.Yes.State"] : T["Recipe.Tried.No.State"])
@@ -83,51 +81,27 @@
             </span>
         }
     </span>
-    @if (Entry is { } own)
+    @if (Row.Entry is { } own && Actions is not null)
     {
-        var label = DiaryText.Label(own, T);
-        <MoreSheet Id="@($"diary-more-{own.Id}")" Title="@label" Label="@T["Diary.More.Label", label]" ButtonClass="diary-item__more">
-            <ul class="more-sheet__list">
-                @if (Health && AppleHealth.ShortcutLink(own) is { } healthLink)
-                {
-                    @* Only iPhone and iPad have Apple Health; js/apple-health.js reveals it there. *@
-                    <li hidden data-apple-health>
-                        <a class="more-row" href="@healthLink"><Icon Name="share" /><span>@T["Diary.Health.Add"]</span></a>
-                    </li>
-                }
-            </ul>
-            <div class="more-sheet__danger">
-                <button type="submit" form="@DeleteForm" name="id" value="@own.Id" class="more-row more-row--danger"
-                        aria-label="@T["Diary.Delete", label]"><Icon Name="x" /><span>@T["Diary.Delete.Row"]</span></button>
-            </div>
-        </MoreSheet>
+        @Actions(own)
     }
 </li>
 
 @code {
-    /// <summary>When it was; null for a whole-day entry.</summary>
-    [Parameter] public DateTime? Time { get; set; }
-
-    /// <summary>The diary's own entry; null for a "tolerated" note from a recipe page.</summary>
-    [Parameter] public DiaryEntry? Entry { get; set; }
-
-    /// <summary>A "tolerated" note from a recipe page.</summary>
-    [Parameter] public TriedEntry? Tried { get; set; }
-
-    /// <summary>The recipe of that note.</summary>
-    [Parameter] public string? RecipeId { get; set; }
-
-    /// <summary>The title of that recipe.</summary>
-    [Parameter] public string? TriedTitle { get; set; }
+    /// <summary>The row.</summary>
+    [Parameter, EditorRequired] public DiaryRow Row { get; set; } = null!;
 
     /// <summary>Photo and verdict of a logged recipe, by its id; null when it is gone.</summary>
     [Parameter, EditorRequired] public Func<string, DiaryRecipeLook?> Look { get; set; } = _ => null;
 
-    /// <summary>Whether the meal may go to Apple Health (the phone owner's own diary).</summary>
-    [Parameter] public bool Health { get; set; }
+    /// <summary>Leaves room for the recipe's photo; the app has none yet.</summary>
+    [Parameter] public bool Photos { get; set; } = true;
 
-    /// <summary>The page's one delete form.</summary>
-    [Parameter, EditorRequired] public string DeleteForm { get; set; } = "";
+    /// <summary>Slot at the row's end: deleting the entry and more.</summary>
+    [Parameter] public RenderFragment<DiaryEntry>? Actions { get; set; }
 
-    private DiaryRecipeLook? Recipe => (Entry?.RecipeId ?? RecipeId) is { } id ? Look(id) : null;
+    private DiaryRecipeLook? Recipe { get; set; }
+
+    // Once per row: in the app a look reads the recipe from the device and rates it.
+    protected override void OnParametersSet() => Recipe = (Row.Entry?.RecipeId ?? Row.RecipeId) is { } id ? Look(id) : null;
 }

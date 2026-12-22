@@ -204,6 +204,25 @@ public class TraitMatcherTests
     public void EggTomato_HidesNoEggOfADish(string text, bool egg) =>
         Assert.Equal(egg, Matcher.Match(string.Empty, text).Contains.HasFlag(FoodTraits.Egg));
 
+    /// <summary>The borrowed name alone is harmless; with the real food next to it or in a dish the allergen stays.</summary>
+    [Theory]
+    [InlineData("Hirschhornsalz und Hirschfilet", FoodTraits.Meat)]
+    [InlineData("Austernseitlinge mit Austern", FoodTraits.Molluscs)]
+    [InlineData("Speckbirnen mit Speck", FoodTraits.Pork)]
+    [InlineData("Speckbirnen-Kuchen", FoodTraits.Pork)]
+    [InlineData("Kräuterbutterrüben", FoodTraits.Milk)]
+    [InlineData("Käsekohlauflauf", FoodTraits.Milk)]
+    [InlineData("Eierkürbisauflauf", FoodTraits.Egg)]
+    [InlineData("Mehlkartoffelknödel", FoodTraits.Gluten)]
+    [InlineData("Mandelkartoffelbällchen", FoodTraits.Almond)]
+    [InlineData("Kokos + Mehl", FoodTraits.Gluten)]
+    [InlineData("Kokos-Mehlspeise", FoodTraits.Gluten)]
+    [InlineData("Kokos-Mehl-Mischung", FoodTraits.Wheat)]
+    [InlineData("Kokos-Mehl-Streusel", FoodTraits.Wheat)]
+    [InlineData("Rehrücken, Kuchenbrösel", FoodTraits.Meat)]
+    public void BorrowedName_HidesNoRealAllergenNextToIt(string text, FoodTraits kept) =>
+        Assert.True(Matcher.Match(string.Empty, text).Contains.HasFlag(kept));
+
     [Fact]
     public void SpiceMix_KeepsOtherTraits_AndNamesNoSpeciesInTheTitle()
     {

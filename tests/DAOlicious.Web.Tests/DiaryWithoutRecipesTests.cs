@@ -30,7 +30,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("popovertarget=\"diary-meal\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("database is locked", page, StringComparison.Ordinal);
         Assert.Contains("Rezepte gerade nicht erreichbar", report, StringComparison.Ordinal);
-        Assert.Contains("Die Hinweise fehlen in diesem Bericht", report, StringComparison.Ordinal);
+        Assert.Contains("Die Hinweise fehlen gerade", report, StringComparison.Ordinal);
         Assert.Contains("print-only", report, StringComparison.Ordinal);
         Assert.DoesNotContain("class=\"diary-hints\"", report, StringComparison.Ordinal);
         Assert.Contains("Shakshuka", report, StringComparison.Ordinal);

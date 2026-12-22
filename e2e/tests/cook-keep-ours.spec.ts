@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, rowsText } from './fixtures';
 
 // Keep what we cooked (docs/features/our-version.md point 10): after cooking the adapted view of a
 // recipe from elsewhere, the last screen offers "Mit Ersatz als unsere Fassung behalten";
@@ -13,7 +13,7 @@ test('The last cooking screen opens the edit page with the substitutes in place'
 
   // As written: nothing to keep.
   await page.goto('/recipe/yellow-pasta-cremefraiche/edit');
-  const plain = await page.locator('textarea[name="Form.Ingredients"]').inputValue();
+  const plain = await rowsText(page, 'Ingredient');
 
   await page.goto(cook);
   const last = await page.locator('[data-step]').last().getAttribute('id');
@@ -26,7 +26,7 @@ test('The last cooking screen opens the edit page with the substitutes in place'
 
   await expect(page).toHaveURL(/\/recipe\/yellow-pasta-cremefraiche\/edit\?with=ersatz$/);
   await expect(page.getByText('Der Ersatz von heute steht schon drin.', { exact: false })).toBeVisible();
-  const adapted = await page.locator('textarea[name="Form.Ingredients"]').inputValue();
+  const adapted = await rowsText(page, 'Ingredient');
   expect(adapted).not.toEqual(plain);
   expect(adapted.split('\n')).toHaveLength(plain.split('\n').length);
   await expect(page.getByRole('button', { name: 'Als unsere Fassung speichern' })).toBeVisible();

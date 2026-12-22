@@ -1,0 +1,31 @@
+@* What a page of the native app says about changes that did not reach the server: they wait, or
+   the server did not take them. *@
+@if (Trouble == SyncTrouble.AppTooOld)
+{
+    <Notice Kind="warn" Title="@(Unsent ? T["Shopping.Offline.Pending"] : null)">@T["App.TooOld"]</Notice>
+}
+else if (Unsent && Trouble is { } trouble)
+{
+    <Notice Title="@T["Shopping.Offline.Pending"]">
+        @(trouble == SyncTrouble.Offline ? T["App.Offline.Pending"] : T["App.ServerFailed.Pending"])
+    </Notice>
+}
+
+<RefusedNotice Refused="Refused" Text="@RefusedText" OnSeen="OnRefusedSeen" />
+
+@code {
+    /// <summary>Why the page is not in step with the server; null when it is.</summary>
+    [Parameter] public SyncTrouble? Trouble { get; set; }
+
+    /// <summary>Changes wait on the device for the server.</summary>
+    [Parameter] public bool Unsent { get; set; }
+
+    /// <summary>Names of what the server did not take, empty when only changes without a name were refused; null when it took all.</summary>
+    [Parameter] public IReadOnlyList<string>? Refused { get; set; }
+
+    /// <summary>What the person can do about <see cref="Refused"/>.</summary>
+    [Parameter, EditorRequired] public string RefusedText { get; set; } = "";
+
+    /// <summary>The person closed the notice about <see cref="Refused"/>.</summary>
+    [Parameter] public EventCallback OnRefusedSeen { get; set; }
+}

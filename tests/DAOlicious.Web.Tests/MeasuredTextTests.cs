@@ -16,24 +16,28 @@ public sealed class MeasuredTextTests
     private static FlaggedIngredientDto Flag(MeasuredHistamine? measured, decimal? grams) =>
         new("Parmesan", "garnish", "Avoid", ["HighHistamineContent"], false, "Low", null, Grams: grams, HistamineMeasured: measured);
 
+    /// <summary>The facts as the page shows them, one per line.</summary>
+    private static string Lines(MeasuredFacts? facts) =>
+        string.Join('\n', [facts!.Title, .. facts.Rows.Select(r => $"{r.Label} {r.Value}")]);
+
     [Fact]
     public void WithGrams_GivesMilligramsPerServing() =>
         Assert.Equal(
-            "Gemessen in Rohmilchkäse: typisch 0,4 mg, höchstens 7,8 mg Histamin pro Portion (20 Proben).",
-            De.Measured(Flag(RawMilkCheese, 20m), histamineMatters: true));
+            "Histamin in Rohmilchkäse, pro Portion\ntypisch 0,4 mg\nhöchstens 7,8 mg\nProben 20",
+            Lines(De.Measured(Flag(RawMilkCheese, 20m), histamineMatters: true)));
 
     [Fact]
     public void WithoutGrams_GivesMilligramsPerKilogram() =>
         Assert.Equal(
-            "Measured in raw milk cheese: typically 18 mg, at most 390 mg histamine per kg (20 samples).",
-            En.Measured(Flag(RawMilkCheese, null), histamineMatters: true));
+            "Histamine in raw milk cheese, per kg\ntypically 18 mg\nat most 390 mg\nsamples 20",
+            Lines(En.Measured(Flag(RawMilkCheese, null), histamineMatters: true)));
 
     [Fact]
     public void WithoutMedian_SaysOnAverage()
     {
         var spinach = new MeasuredHistamine("spinach", "SP18", 18, null, 31.77m, 69.71m);
 
-        Assert.StartsWith("Gemessen in Spinat: im Mittel 3,2 mg,", De.Measured(Flag(spinach, 100m), histamineMatters: true), StringComparison.Ordinal);
+        Assert.Equal("Histamin in Spinat, pro Portion\nim Mittel 3,2 mg\nhöchstens 7,0 mg\nProben 18", Lines(De.Measured(Flag(spinach, 100m), histamineMatters: true)));
     }
 
     [Fact]
@@ -41,7 +45,7 @@ public sealed class MeasuredTextTests
     {
         var fish = new MeasuredHistamine("fresh-fish", "CB20", 136, 0m, 0.79m, 36.55m);
 
-        Assert.StartsWith("Gemessen in frischem Fisch: typisch nicht nachweisbar, höchstens 5,5 mg", De.Measured(Flag(fish, 150m), histamineMatters: true), StringComparison.Ordinal);
+        Assert.Equal("Histamin in frischem Fisch, pro Portion\ntypisch nicht nachweisbar\nhöchstens 5,5 mg\nProben 136", Lines(De.Measured(Flag(fish, 150m), histamineMatters: true)));
     }
 
     [Fact]
@@ -50,8 +54,8 @@ public sealed class MeasuredTextTests
         var wine = new MeasuredHistamine("red-wine", "CB20", 260, 1.9m, 3.81m, 55m);
 
         Assert.Equal(
-            "Gemessen in Rotwein: typisch 1,9 mg, höchstens 55 mg Histamin pro Liter (260 Proben).",
-            De.Measured(Flag(wine, null), histamineMatters: true));
+            "Histamin in Rotwein, pro Liter\ntypisch 1,9 mg\nhöchstens 55 mg\nProben 260",
+            Lines(De.Measured(Flag(wine, null), histamineMatters: true)));
     }
 
     [Fact]
@@ -60,8 +64,8 @@ public sealed class MeasuredTextTests
         var sekt = new MeasuredHistamine("sparkling-wine", "EFSA-BA", 45, 0.1m, 1m, 9.8m);
 
         Assert.Equal(
-            "Gemessen in Schaumwein: typisch 0,1 mg, höchstens 9,8 mg Histamin pro Liter (45 Proben).",
-            De.Measured(Flag(sekt, null), histamineMatters: true));
+            "Histamin in Schaumwein, pro Liter\ntypisch 0,1 mg\nhöchstens 9,8 mg\nProben 45",
+            Lines(De.Measured(Flag(sekt, null), histamineMatters: true)));
     }
 
     [Fact]
@@ -70,8 +74,8 @@ public sealed class MeasuredTextTests
         var sauce = new MeasuredHistamine("fish-sauce", "EFSA-BA", 72, 180m, 197m, 758m);
 
         Assert.Equal(
-            "Gemessen in Fischsauce: typisch 180 mg, höchstens 758 mg Histamin pro kg (72 Proben).",
-            De.Measured(Flag(sauce, null), histamineMatters: true));
+            "Histamin in Fischsauce, pro kg\ntypisch 180 mg\nhöchstens 758 mg\nProben 72",
+            Lines(De.Measured(Flag(sauce, null), histamineMatters: true)));
     }
 
     [Fact]

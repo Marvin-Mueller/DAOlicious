@@ -1,0 +1,17 @@
+@page "/diary/complaint"
+@inherits DiaryPersonView
+
+@* "Beschwerden eintragen" in a native sheet over the diary (ADR 0088). *@
+@if (Person is not null)
+{
+    <DiaryComplaintForm Now="Now" OnLog="LogComplaints" />
+}
+else
+{
+    <HouseholdGap IconName="notebook" />
+}
+
+@code {
+    private void LogComplaints(DiaryComplaintForm.Entry entry) =>
+        Log((data, person) => data.LogComplaints(person, data.FromLocal(entry.At), entry.Kinds, entry.Strength, entry.Note));
+}

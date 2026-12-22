@@ -159,7 +159,7 @@
                                 }
                                 @if (entry.Nutrition is { } eaten)
                                 {
-                                    @($" · {T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]}")
+                                    @($" · {T["Nutrition.Kcal", NutritionText.Whole(eaten.Values.EnergyKcal)]}")
                                 }
                             }
                             @if (_parts.Notes && entry.Note is { Length: > 0 } note)

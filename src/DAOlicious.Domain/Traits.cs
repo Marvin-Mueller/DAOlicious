@@ -66,7 +66,7 @@ public enum FoodTraits : long
     /// <summary>Pork (subset of <see cref="Meat"/>; e.g. for a pork-free diet).</summary>
     Pork = 1L << 21,
 
-    /// <summary>Honey (not vegan).</summary>
+    /// <summary>Honey and other bee products such as beeswax, E 901 (vegetarian, not vegan).</summary>
     Honey = 1L << 22,
 
     /// <summary>Animal rennet (e.g. Parmigiano Reggiano): not vegetarian.</summary>
@@ -220,7 +220,7 @@ public enum FoodTraits : long
 
     /// <summary>
     /// Insects and what is made of them: mealworms, crickets, insect flour, and the red colour
-    /// carmine (E 120) from scale insects. No diet without meat includes them, but they are neither
+    /// carmine (E 120) and the glaze shellac (E 904), both from scale insects. No diet without meat includes them, but they are neither
     /// <see cref="Meat"/> (no alpha-gal) nor <see cref="Crustaceans"/> (carmine is no shellfish
     /// warning), so they carry a trait of their own, reached through a diet only.
     /// </summary>
@@ -409,7 +409,14 @@ public sealed record SubstitutionFixes(
     /// a <see cref="SubstituteKey"/>) every pollen kind too. A pollen cross-reaction belongs to
     /// the food itself (ADR 0071); the substitute brings only its own, so no "fixes" list names them.
     /// </summary>
-    public FoodTraits RemovedTraits => string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | PollenKinds.All;
+    public FoodTraits RemovedTraits =>
+        string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | (PollenKinds.All & ~KeptPollen);
+
+    /// <summary>
+    /// Pollen kinds of a food that stays in the dish, because the swap changes only another part of the
+    /// line: "Glutenfrei Paniertes" for "panierter Sellerie" changes the breading, not the celery.
+    /// </summary>
+    public FoodTraits KeptPollen { get; init; }
 
     /// <summary>
     /// The same food, cooked ("fixes": ["Cooked"], docs/features/pollen-food-fit.md point 6): it takes away the

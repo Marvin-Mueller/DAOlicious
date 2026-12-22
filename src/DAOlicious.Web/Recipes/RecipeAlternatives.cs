@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// "Tolerable alternatives" on a yellow or red recipe: up to three green recipes of the same
+/// "Tolerable alternatives" on a red recipe: up to three green recipes of the same
 /// category for the chosen party, so red is not a dead end. A plain comparison over the list
 /// that was already evaluated for the party (precomputed flags, <see cref="VerdictRule"/>), no
 /// scoring and no network.
@@ -14,8 +14,8 @@ public static class RecipeAlternatives
     /// <summary>Most alternatives shown.</summary>
     public const int MaxCount = 3;
 
-    /// <summary>true when the recipe page offers alternatives: only on yellow and red.</summary>
-    public static bool Offered(Verdict verdict) => verdict is Verdict.Yellow or Verdict.Red;
+    /// <summary>true when the recipe page offers alternatives: only on red; yellow says itself how to cook it.</summary>
+    public static bool Offered(Verdict verdict) => verdict == Verdict.Red;
 
     /// <summary>
     /// Picks the alternatives for <paramref name="recipeId"/> with the categories

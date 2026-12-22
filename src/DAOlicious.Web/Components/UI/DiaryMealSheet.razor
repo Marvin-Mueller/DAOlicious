@@ -70,18 +70,7 @@
         {
             <input type="hidden" name="@PlateEndpoints.PlateParam" value="@PlateId" />
         }
-        <div class="field">
-            <label for="diary-what" class="field__label">@T["Diary.Meal.What"]</label>
-            <input id="diary-what" name="what" class="input" list="diary-recipes" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
-                   placeholder="@T["Diary.Meal.What.Placeholder"]" aria-describedby="diary-what-hint" autofocus="@(_match is { Count: 0 })" />
-            <datalist id="diary-recipes">
-                @foreach (var title in Titles)
-                {
-                    <option value="@title"></option>
-                }
-            </datalist>
-            <p id="diary-what-hint" class="hint">@T["Diary.Meal.What.Hint"]</p>
-        </div>
+        <DiaryWhatField Titles="Titles" Focus="@(_match is { Count: 0 })" />
         <div class="field">
             <label for="diary-meal-at" class="field__label">@T["Diary.When"]</label>
             <input id="diary-meal-at" name="at" type="datetime-local" class="input" value="@Now" max="@Now" data-now="@NowMs" />

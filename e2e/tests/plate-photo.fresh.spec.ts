@@ -11,7 +11,7 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
   'base64');
 
-test('Diary: a plate photo offers own recipes and one tap logs it', async ({ page }) => {
+test('Diary: a plate photo offers own recipes and one tap logs it', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

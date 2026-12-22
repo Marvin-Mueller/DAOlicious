@@ -19,6 +19,13 @@ internal sealed record MealUndo(IReadOnlyList<OutboxEntry> Dropped, MealRemoved?
             return new MealUndo([], new MealRemoved(mealId));
         }
 
+        // A moved dish is no longer where it was planned, so its plans cannot be found by day and meal:
+        // everything goes out in order then, the removal last.
+        if (waiting.Any(e => e.Change is MealMoved moved && (DishOf(moved.MealId, stored, waiting)?.RecipeId ?? dish.RecipeId) == dish.RecipeId))
+        {
+            return new MealUndo([], new MealRemoved(LastName(mealId, stored, waiting)));
+        }
+
         var onServer = stored.FirstOrDefault(m => (m.Day, m.Meal, m.RecipeId) == dish)?.Id;
         var plans = waiting.Where(e => IsPlanOf(e, dish)).ToList();
         HashSet<string> names = [with(StringComparer.Ordinal), .. plans.Select(e => ((MealPlanned)e.Change).LocalId)];
@@ -38,6 +45,13 @@ internal sealed record MealUndo(IReadOnlyList<OutboxEntry> Dropped, MealRemoved?
         return new MealUndo(
             [.. since.Where(e => !e.Sent && (IsPlanOf(e, dish) || (e.Change is LeftoversSet set && names.Contains(set.MealId))))],
             id is null ? null : new MealRemoved(id));
+    }
+
+    /// <summary>The meal named after its last waiting plan, which may create it anew under another id than the stored one.</summary>
+    private static string LastName(string mealId, IReadOnlyList<PlannedMeal> stored, IReadOnlyList<OutboxEntry> waiting)
+    {
+        var shown = PendingChanges.ShownIds(stored, waiting.Select(e => e.Change));
+        return waiting.Select(e => e.Change).OfType<MealPlanned>().LastOrDefault(p => shown(p.LocalId) == shown(mealId))?.LocalId ?? mealId;
     }
 
     private static (DateOnly Day, MealSlot Meal, string RecipeId)? DishOf(string mealId, IReadOnlyList<PlannedMeal> stored, IReadOnlyList<OutboxEntry> waiting)

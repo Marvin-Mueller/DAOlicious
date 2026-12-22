@@ -2,6 +2,17 @@
 
 @* The verdict card's words: the label, then why in one sentence, for the web's recipe page and
    the native app's. *@
+@if (InSheet)
+{
+    @* Only the reasons some shown list leaves without its "i" (every reason once a list gives up
+       matching), always as ways to their sheets: "Warum?" is then their only way there. *@
+    var unmarked = Brief && Recipe is { Verdict: Verdict.Yellow, Uncertain: false } ? Unmarked() : [];
+    if (unmarked.Count > 0)
+    {
+        <VerdictLines Flags="unmarked" Sheets="Flags" Verdict="Recipe.Verdict" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
+    }
+    return;
+}
 <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(Recipe.Verdict, Recipe.Uncertain)</p>
 @if (Recipe.Uncertain)
 {
@@ -11,7 +22,7 @@ else if (Flags.Count == 0)
 {
     <p class="verdict-panel__text">@GreenText()</p>
 }
-else if (!Brief || Recipe.Verdict != Verdict.Yellow || !EveryReasonOnALine())
+else if (!Brief || Recipe.Verdict != Verdict.Yellow)
 {
     <VerdictLines Flags="Flags" Verdict="Recipe.Verdict" People="People" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
 }
@@ -34,21 +45,25 @@ else if (!Brief || Recipe.Verdict != Verdict.Yellow || !EveryReasonOnALine())
 
     /// <summary>
     /// Every ingredient list the page can show besides the original (our or the written version):
-    /// the brief label holds only when each reason keeps its "i" in all of them.
+    /// a reason without its "i" in one of them is named in "Warum?" (<see cref="InSheet"/>).
     /// </summary>
     [Parameter] public IReadOnlyList<IReadOnlyList<RecipeIngredientDto>> Shown { get; set; } = [];
+
+    /// <summary>Inside the "Warum?" sheet: only the reasons a brief card leaves without a way to their sheet.</summary>
+    [Parameter] public bool InSheet { get; set; }
 
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
-    // Brief needs every reason's "i" on its ingredient line; otherwise the sentence's names are the only way to its sheet.
-    private bool EveryReasonOnALine()
+    // A reason counts as unmarked when any list the page can show lacks its "i" (by name, so an
+    // ingredient listed twice counts once). One carried from an own recipe is always named here,
+    // even where its line shows the "i": a second way to its sheet, never a missing one.
+    private List<FlaggedIngredientDto> Unmarked()
     {
-        return Shown.Prepend(Recipe.Ingredients).All(lines =>
-        {
-            var marked = IngredientMarks.Match(lines, Flags).OfType<FlaggedIngredientDto>().ToHashSet();
-            return Flags.All(marked.Contains);
-        });
+        var unmarked = Shown.Prepend(Recipe.Ingredients)
+            .SelectMany(lines => IngredientMarks.Unmarked(IngredientMarks.Match(lines, Flags), Flags))
+            .ToHashSet();
+        return [.. Flags.Where(unmarked.Contains)];
     }
 
     /// <summary>

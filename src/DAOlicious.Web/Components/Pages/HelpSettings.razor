@@ -52,7 +52,13 @@
         {
             <details class="faq__item">
                 <summary class="faq__q">@q<Icon Name="chevron-down" Class="faq__chevron" /></summary>
-                <p class="faq__a">@a</p>
+                @* One piece of information per line: the texts carry the line breaks. *@
+                <div class="faq__a">
+                    @foreach (var line in a.Split('\n'))
+                    {
+                        <p>@line</p>
+                    }
+                </div>
             </details>
         }
         <HelpAppleHealth Tour="apple-health" />

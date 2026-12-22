@@ -1,0 +1,36 @@
+@page "/recipe/{Id}/plan"
+@inherits PlanSlotView
+@using DAOlicious.Web.Planning
+
+@* Plans the recipe in a native sheet (ADR 0088); saving leads to the day in the week, which closes the sheet. *@
+@if (_shown is { } shown && _plan is { } plan && !Recipes.Samples)
+{
+    <PlanRecipeSheet RecipeId="@Id" Title="@shown.Recipe.Title" Party="shown.Party" Today="Today" Plan="plan"
+                     Day="Day" Meal="Meal" OnPlan="Save" />
+}
+else
+{
+    <HouseholdGap IconName="calendar" />
+}
+
+@code {
+    private ShownRecipe? _shown;
+    private IReadOnlyList<PlannedMeal>? _plan;
+
+    [Parameter] public string Id { get; set; } = "";
+
+    protected override void Read()
+    {
+        _shown = Recipes.Find(Id);
+        _plan = Household.Data?.WeekPlan()?.Meals;
+    }
+
+    private void Save((DateOnly Day, MealSlot Meal) slot)
+    {
+        if (_shown is { } shown)
+        {
+            _ = Household.ChangeAsync(data => data.Plan(slot.Day, slot.Meal, shown.Recipe, shown.Party.Key));
+            Navigation.NavigateTo(PlanLinks.Day(slot.Day));
+        }
+    }
+}

@@ -31,6 +31,7 @@ public enum OutboxLane
 [JsonDerivedType(typeof(MealPlanned), "plan")]
 [JsonDerivedType(typeof(MealRemoved), "unplan")]
 [JsonDerivedType(typeof(LeftoversSet), "leftovers")]
+[JsonDerivedType(typeof(MealMoved), "move")]
 [JsonDerivedType(typeof(DiaryAdded), "log")]
 [JsonDerivedType(typeof(DiaryRemoved), "unlog")]
 [JsonDerivedType(typeof(FavoriteSet), "favorite")]
@@ -104,6 +105,16 @@ public sealed record MealRemoved(string MealId) : DeviceChange
 /// <param name="MealId">Its id, from the server or still the device's own.</param>
 /// <param name="Leftovers">The state the person set.</param>
 public sealed record LeftoversSet(string MealId, bool Leftovers) : DeviceChange
+{
+    /// <inheritdoc/>
+    public override OutboxLane Lane => OutboxLane.Plan;
+}
+
+/// <summary>A planned meal moved to another day or meal.</summary>
+/// <param name="MealId">Its id, from the server or still the device's own.</param>
+/// <param name="Day">The new day.</param>
+/// <param name="Meal">The new meal of the day.</param>
+public sealed record MealMoved(string MealId, DateOnly Day, MealSlot Meal) : DeviceChange
 {
     /// <inheritdoc/>
     public override OutboxLane Lane => OutboxLane.Plan;

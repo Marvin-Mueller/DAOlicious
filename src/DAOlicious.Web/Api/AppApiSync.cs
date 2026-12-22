@@ -63,12 +63,13 @@ internal static class AppApiSync
             var host = services.GetRequiredService<Guests.GuestHost>();
             var audiences = services.GetRequiredService<AudienceResolver>();
             var recipes = services.GetRequiredService<IRecipeQuery>();
+            var list = services.GetRequiredService<ShoppingListStore>();
             var me = AppApi.Device(ctx).Account.ProfileId;
             var today = audiences.Today();
             List<int> rejected = [];
             for (var i = 0; i < changes.Count; i++)
             {
-                if (!Apply(changes[i], plan, host, audiences, recipes, me, today))
+                if (!Apply(changes[i], plan, host, audiences, recipes, list, me, today))
                 {
                     rejected.Add(i);
                 }
@@ -82,10 +83,10 @@ internal static class AppApiSync
 
     /// <summary>
     /// One plan change with the web page's rules: only days in the planning window, only stored
-    /// recipes, at most <see cref="MealPlan.MaxPerDay"/> a day. Removing or marking a meal that
+    /// recipes, at most <see cref="MealPlan.MaxPerDay"/> a day. Removing, marking or moving a meal that
     /// is already gone counts as done, so a replayed outbox does not report it again.
     /// </summary>
-    private static bool Apply(AppPlanChange change, MealPlanStore plan, Guests.GuestHost host, AudienceResolver audiences, IRecipeQuery recipes, string? me, DateOnly today)
+    private static bool Apply(AppPlanChange change, MealPlanStore plan, Guests.GuestHost host, AudienceResolver audiences, IRecipeQuery recipes, ShoppingListStore list, string? me, DateOnly today)
     {
         switch (change?.Kind)
         {
@@ -101,6 +102,11 @@ internal static class AppApiSync
             case AppPlanChangeKind.Leftovers:
                 plan.SetLeftovers(change.Id, change.Leftovers, today);
                 return !string.IsNullOrEmpty(change.Id);
+            case AppPlanChangeKind.Move:
+                return change is { Id.Length: > 0, Day: { } to, Meal: { } slot }
+                    && Enum.IsDefined(slot)
+                    && MealPlanEndpoints.CanPlan(to, today)
+                    && MealPlanEndpoints.Move(host, list, change.Id, to, slot, today).Result != PlanMoveResult.Full;
             default:
                 return false;
         }

@@ -134,7 +134,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
         Assert.Contains("(histamine)", html[standard..], StringComparison.Ordinal);
         Assert.Contains("2 people at this table", html, StringComparison.Ordinal);
         Assert.Contains("Für <strong>Nur Laktose, Standard</strong>", html, StringComparison.Ordinal);
-        var form = html[html.IndexOf("class=\"eat__languages\"", StringComparison.Ordinal)..html.IndexOf("id=\"eat-language\"", StringComparison.Ordinal)];
+        var form = html[html.IndexOf("class=\"eat__languages", StringComparison.Ordinal)..html.IndexOf("</form>", html.IndexOf("class=\"eat__languages", StringComparison.Ordinal), StringComparison.Ordinal)];
         Assert.Contains($"name=\"person\" value=\"{LactoseOnly.Id}\"", form, StringComparison.Ordinal);
         Assert.Contains($"name=\"for\" value=\"{LactoseOnly.Id}\"", form, StringComparison.Ordinal);
         Assert.Contains($"name=\"for\" value=\"{ProfileStore.DefaultId}\"", form, StringComparison.Ordinal);

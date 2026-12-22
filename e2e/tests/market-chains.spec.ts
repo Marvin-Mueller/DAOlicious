@@ -9,6 +9,9 @@ test('Market chains: a chain chip narrows the list and "All" resets it', async (
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   await page.goto('/shopping/markets');
   const chips = page.getByRole('group', { name: 'Ketten' });
+  const fold = page.locator('.market-chains summary');
+  await expect(fold).toContainText('Alle');
+  await fold.click();
   const rows = page.locator('section[aria-labelledby="markets-near-heading"] .market__name');
   await expect(rows).toHaveCount(4);
   await expect(chips.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
@@ -18,6 +21,8 @@ test('Market chains: a chain chip narrows the list and "All" resets it', async (
 
   await afterPost(page, () => chips.getByRole('button', { name: 'Coop' }).click());
   await expect(rows).toHaveText(['Coop Musterstrasse']);
+  // The fold stays open between taps and names the choice.
+  await expect(fold).toContainText('Coop');
   await expect(chips.getByRole('button', { name: 'Coop' })).toHaveAttribute('aria-pressed', 'true');
   await expect(chips.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'false');
   // The chips stay in view after the tap.

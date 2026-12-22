@@ -65,6 +65,9 @@ Keep the groups and comment headers in the files.
   ("wein" in "Schwein"; `"spansBefore"` lists the letters after a key that show it only spans two
   parts of a compound, "senf" in "Brachsenfilet") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.
+- "Demo data is rated differently now" (`scripts/check.sh dotnet`, CI): your change reaches a demo
+  recipe or product. Run `scripts/demo-data.py`, check that the difference is intended, commit
+  `e2e/fixtures/demo-data.json`; CI then runs all browser tests ([e2e/README.md](../../../e2e/README.md)).
 - Substitute gaps: every entry with a trait or a high lactose load either has a substitute
   that fixes it or is listed in `tests/DAOlicious.Knowledge.Tests/Golden/substitute-gaps.txt`
   under a `## deliberate:` or `## open:` reason (`SubstituteGapTests`). A new swap that

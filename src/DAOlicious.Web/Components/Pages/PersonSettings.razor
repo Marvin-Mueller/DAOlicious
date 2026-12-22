@@ -13,12 +13,14 @@
 
 <div class="narrow">
 <a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
-<header class="page-header">
-    <h1 class="page-title">@_title</h1>
-    @if (IsMe)
+<header class="page-header person-head">
+    @if (_person is not null)
     {
-        <p class="page-subtitle">@T["People.You"]</p>
+        @* Your own person is marked by the accent ring, as in the overview; screen readers hear "Du". *@
+        <span class="person-head__avatar@(IsMe ? " person-head__avatar--me" : "")" role="@(IsMe ? "img" : null)"
+              aria-label="@(IsMe ? T["People.You.Mark"] : null)" aria-hidden="@(IsMe ? null : "true")">@Avatar.Of(_title)</span>
     }
+    <h1 class="page-title">@_title</h1>
 </header>
 
 @if (IsMe && Welcome)
@@ -89,9 +91,6 @@ else
 
     private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
-    // "?household=0": added from "Weitere Personen" in Settings, so not part of the household.
-    [SupplyParameterFromQuery(Name = "household")] private string? HouseholdParam { get; set; }
-
     /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
     [SupplyParameterFromQuery(Name = "welcome")] private string? WelcomeParam { get; set; }
 
@@ -140,7 +139,7 @@ else
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
-        _inHousehold = _person is null ? HouseholdParam != "0" : Groups.InHousehold(_person.Id);
+        _inHousehold = _person is null || Groups.InHousehold(_person.Id);
         // Alone in the household: the only member of the default group, or the only person at all.
         _lastInHousehold = _person is not null
             && (Groups.Default is { } home ? home.MemberIds is [var only] && only == _person.Id : all.Count == 1);
@@ -163,7 +162,7 @@ else
         }
         <div class="group__set">
             @Toggle("household", _inHousehold, T["People.Household"],
-                _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
+                _lastInHousehold ? T["People.Household.Last"] : null, master: true, disabled: _lastInHousehold)
         </div>
         @* Everything they eat as one list of rows (docs/plans/settings-as-sheets.md):
            each group opens as a sheet, the row shows the saved value. The sheets stay inside this form,

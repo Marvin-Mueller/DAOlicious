@@ -1,21 +1,20 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
-
 @* Day and meal of the week plan as two selects (form names "day" and "meal"): planning a
    recipe and moving a planned dish share them, so both offer the same window of days. *@
 <div class="plan-form__fields">
     <label class="field">
         <span class="field__label">@T["Plan.Day"]</span>
-        <select name="day" class="input select">
-            @foreach (var day in Enumerable.Range(0, MealPlanEndpoints.DaysAhead + 1).Select(Today.AddDays))
+        <select name="day" class="input select" @onchange="e => PickAsync(PlanDays.Parse(e.Value?.ToString()), Meal)">
+            @foreach (var day in Enumerable.Range(0, PlanDays.Ahead + 1).Select(Today.AddDays))
             {
-                <option value="@MealPlanEndpoints.Iso(day)" selected="@(day == Day)">@PlanDates.Relative(day, Today, T, brief: true)</option>
+                <option value="@PlanDays.Iso(day)" selected="@(day == Day)">@PlanDates.Relative(day, Today, T, brief: true)</option>
             }
         </select>
     </label>
     <label class="field">
         <span class="field__label">@T["Plan.MealLabel"]</span>
-        <select name="meal" class="input select">
+        <select name="meal" class="input select" @onchange="e => PickAsync(Day, PlanDays.ParseMeal(e.Value?.ToString()))">
             @foreach (var meal in Enum.GetValues<MealSlot>())
             {
                 <option value="@meal" selected="@(meal == Meal)">@PlanDates.Meal(meal, T)</option>
@@ -33,4 +32,10 @@
 
     /// <summary>Preselected meal.</summary>
     [Parameter] public MealSlot Meal { get; set; } = MealSlot.Dinner;
+
+    /// <summary>Another day or meal was picked (native app); on the web the form posts them.</summary>
+    [Parameter] public EventCallback<(DateOnly Day, MealSlot Meal)> OnPick { get; set; }
+
+    private Task PickAsync(DateOnly? day, MealSlot? meal) =>
+        day is { } d && meal is { } m ? OnPick.InvokeAsync((d, m)) : Task.CompletedTask;
 }

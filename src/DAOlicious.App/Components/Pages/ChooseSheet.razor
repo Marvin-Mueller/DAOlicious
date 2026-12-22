@@ -1,0 +1,32 @@
+@page "/week/choose"
+@inherits PlanSlotView
+@using DAOlicious.Web.Planning
+@inject ISeasonMonth Month
+
+@* Which recipe for this meal, in a native sheet (ADR 0088); a tap leads on to the sheet that plans it. *@
+@if (_recipes is { } recipes)
+{
+    <PlanChooseSheet Day="Day" Meal="Meal" Today="Today"
+                     Find="@(query => recipes.Shown(new RecipeListView(Query: query)))" />
+}
+else if (_empty)
+{
+    <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
+}
+else
+{
+    <HouseholdGap IconName="calendar" />
+}
+
+@code {
+    private DeviceRecipeList? _recipes;
+    private bool _empty;
+
+    protected override void Read()
+    {
+        _empty = Recipes.State == AppRecipesState.Empty;
+        _recipes = Recipes.Today() is { } today && Recipes.State == AppRecipesState.Ready
+            ? new DeviceRecipeList(Recipes.All(), today.Party.People, Month.Current, T.Language.Content, Recipes.Kept())
+            : null;
+    }
+}

@@ -1,0 +1,59 @@
+@page "/week"
+@inherits HouseholdView
+@using DAOlicious.App.Accounts
+@using DAOlicious.Web.Planning
+@inject TimeProvider Time
+
+<FrameBars Chrome="_chrome" />
+
+@if (_meals is not null)
+{
+    <PlanWeek Meals="_meals" WeekStart="_weekStart" Address="@Address.Split('#')[0]" Today="_today" ShowEaters="_showEaters" RecipesMissing="_recipesMissing"
+              Trouble="_trouble" Unsent="_unsent" Refused="_refused" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Plan)" />
+}
+else
+{
+    <HouseholdGap IconName="calendar" />
+}
+
+@code {
+    private PageChrome _chrome = null!;
+    private IReadOnlyList<ShownMeal>? _meals;
+    private DateOnly _today;
+    private DateOnly _weekStart;
+    private bool _showEaters;
+    private bool _recipesMissing;
+    private SyncTrouble? _trouble;
+    private bool _unsent;
+    private IReadOnlyList<string>? _refused;
+
+    /// <summary>A day of the week to show; the current week without one.</summary>
+    [SupplyParameterFromQuery(Name = PlanLinks.WeekParam)] private string? From { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Read();
+    }
+
+    protected override void Read()
+    {
+        _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+        var week = MealPlan.WeekStart(PlanDays.Parse(From) ?? _today);
+        if (_chrome is null || week != _weekStart)
+        {
+            _weekStart = week;
+            _chrome = AppChrome.ForWeek(T, week, SignInSetup.Server);
+        }
+
+        var household = Household.Data?.Household;
+        _meals = household is not null && Household.Data is { } data && data.WeekPlan() is { } plan
+            ? ShownMeal.Week(plan.Meals, week, key => MealParty.Of(household.Party(key)), data.Recipe)
+            : null;
+        _showEaters = household is { People.Count: > 1 };
+        _recipesMissing = Household.Data?.HasRecipes != true;
+        _trouble = SyncTroubles.Of(Household.Problem);
+        _unsent = Household.Data?.IsWaiting(OutboxLane.Plan) == true;
+        _refused = Household.Data?.RefusedMeals();
+    }
+}

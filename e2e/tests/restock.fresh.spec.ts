@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './fixtures';
 
 // (docs/features/restock.md points 2 to 4): "Immer im Haus" in the item sheet of "Zu Hause";
 // once the item is used up it is back on the shopping list by itself, marked "Nachkaufen".
@@ -48,7 +48,7 @@ test('A staple marked on the list shows as "Nicht da" at home', async ({ page })
   await page.goto('/shopping');
   await page.locator('#shop-add-name').fill('Reisnudeln');
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
-  await page.getByRole('button', { name: /Reisnudeln/ }).and(page.locator('.shop-move__open')).click();
+  await openItem(page, 'Reisnudeln');
   const sheet = page.locator('.shop-move:popover-open');
   const staple = sheet.getByRole('switch', { name: /Immer im Haus/ });
   await expect(staple).not.toBeChecked();
@@ -57,7 +57,7 @@ test('A staple marked on the list shows as "Nicht da" at home', async ({ page })
   await expect(page.locator('.shop-move:popover-open')).toHaveCount(0);
 
   // Opened again, the switch is on.
-  await page.getByRole('button', { name: /Reisnudeln/ }).and(page.locator('.shop-move__open')).click();
+  await openItem(page, 'Reisnudeln');
   await expect(page.locator('.shop-move:popover-open').getByRole('switch', { name: /Immer im Haus/ })).toBeChecked();
   await page.keyboard.press('Escape');
 
@@ -81,7 +81,7 @@ test('A missing staple goes on the list from its sheet at home', async ({ page }
   await page.goto('/shopping');
   await page.locator('#shop-add-name').fill('Kokosmilch');
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
-  await page.getByRole('button', { name: /Kokosmilch/ }).and(page.locator('.shop-move__open')).click();
+  await openItem(page, 'Kokosmilch');
   const sheet = page.locator('.shop-move:popover-open');
   await afterPost(page, () => sheet.locator('label.toggle', { hasText: 'Immer im Haus' }).click());
   await expect(page.locator('.shop-move:popover-open')).toHaveCount(0);
@@ -122,8 +122,7 @@ test('A staple marked on the list offline is kept once back online', async ({ pa
   await page.waitForTimeout(500);
 
   await context.setOffline(true);
-  const open = page.getByRole('button', { name: /Dinkelnudeln/ }).and(page.locator('.shop-move__open'));
-  await open.click();
+  await openItem(page, 'Dinkelnudeln');
   const sheet = page.locator('.shop-move:popover-open');
   await expect(sheet.getByRole('switch', { name: /Immer im Haus/ })).not.toBeChecked();
   await sheet.locator('label.toggle', { hasText: 'Immer im Haus' }).click();
@@ -131,7 +130,7 @@ test('A staple marked on the list offline is kept once back online', async ({ pa
   await expect(page.locator('[data-shop-pending]')).toBeVisible();
 
   // Opened again on the phone, the switch shows what was set.
-  await open.click();
+  await openItem(page, 'Dinkelnudeln');
   await expect(page.locator('.shop-move:popover-open').getByRole('switch', { name: /Immer im Haus/ })).toBeChecked();
   await page.keyboard.press('Escape');
 
@@ -141,7 +140,7 @@ test('A staple marked on the list offline is kept once back online', async ({ pa
 
   // The household has it now: the list sheet shows it from the server, "Zu Hause" lists it.
   await page.reload();
-  await open.click();
+  await openItem(page, 'Dinkelnudeln');
   await expect(page.locator('.shop-move:popover-open').getByRole('switch', { name: /Immer im Haus/ })).toBeChecked();
   await page.keyboard.press('Escape');
   await page.goto('/shopping/pantry');

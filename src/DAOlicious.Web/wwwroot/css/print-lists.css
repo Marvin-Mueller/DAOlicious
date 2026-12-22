@@ -9,7 +9,7 @@
 @media print {
     /* Shopping list: the open lines with an empty box to tick with a pen. */
     .page-header__tools, .shop-add, .shop-recipe form, .shop-done, .shop-more,
-    .trip-market, section[aria-labelledby="shop-markets-heading"],
+    .trip-market, .shop-market-card, section[aria-labelledby="shop-markets-heading"],
     [data-shop-queued], [data-shop-pending], [data-shop-empty] {
         display: none !important;
     }
@@ -36,8 +36,8 @@
     .plan-meal__link { padding: var(--space-1) 0; color: inherit; text-decoration: none; }
 }
 
-/* The nutrition label prints even while it is folded on the screen. */
+/* The nutrition label and the list's recipes print even while they are folded on the screen. */
 @media print {
-    .nutri .fold::details-content { content-visibility: visible; block-size: auto; }
-    .nutri :is(.fold__value, .fold__chevron) { display: none; }
+    :is(.nutri, .shop-recipes) .fold::details-content { content-visibility: visible; block-size: auto; }
+    :is(.nutri, .shop-recipes) :is(.fold__value, .fold__chevron) { display: none; }
 }

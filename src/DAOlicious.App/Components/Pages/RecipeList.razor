@@ -33,7 +33,7 @@
     <Notice>@Stale(failure)</Notice>
 }
 
-<RefusedNotice Refused="_refused" Text="@T["App.Refused.Recipe"]" OnSeen="() => Household.ClearRefused(OutboxLane.Recipes)" />
+<RefusedNotice Refused="_refused" Texts Text="@T["App.Refused.Recipe"]" OnSeen="() => Household.ClearRefused(OutboxLane.Recipes)" />
 
 @if (_recipes.Count > 0)
 {

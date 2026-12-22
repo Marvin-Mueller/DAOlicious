@@ -73,7 +73,7 @@ public class StapleHistamineTests
     [InlineData("hühnerbrühe")]
     [InlineData("rinderbrühe")]
     [InlineData("lachsfilet")] // fish goes by the fish
-    [InlineData("entenbrust")] // no duck entry
+    [InlineData("entenleber")] // offal, no cut of fresh duck
     [InlineData("knoblauchöl")]
     [InlineData("parmesanrinde")]
     [InlineData("lachs und hähnchenbrust")]

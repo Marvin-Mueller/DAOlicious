@@ -79,7 +79,20 @@ else if (Vote is { IsOpen: true } open)
             <p class="vote__lead" data-testid="vote-voted">@T["Vote.Voted", _voter.Name]</p>
         }
         <div class="vote__foot">
-            <p class="vote__status" role="status">@Status(open)</p>
+            <div class="vote__status" role="status">
+                @if (_notice == VoteEndpoints.NoWinner)
+                {
+                    <p>@T["Vote.NoWinner"]</p>
+                }
+                else if (open.Ballots.Count == 0)
+                {
+                    <p>@T["Vote.Status.None"]</p>
+                }
+                else
+                {
+                    <Facts Rows="Status(open)" />
+                }
+            </div>
             @if (open.Ballots.Count > 0)
             {
                 <form method="post" action="/today/vote/decide" data-enhance class="vote__actions">
@@ -167,20 +180,11 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
     private string NameOf(string personId) => _party!.People.FirstOrDefault(p => p.Id == personId)?.Name ?? "";
 
     // Who has voted and who not, by first name; what each picked stays hidden until the end.
-    private string Status(DishVote vote)
+    private List<(string Label, string Value)> Status(DishVote vote)
     {
-        if (_notice == VoteEndpoints.NoWinner)
-        {
-            return T["Vote.NoWinner"];
-        }
-
-        var done = _party!.People.Where(p => vote.Ballots.ContainsKey(p.Id)).Select(p => p.Name).ToList();
-        var missing = _party.People.Where(p => !vote.Ballots.ContainsKey(p.Id)).Select(p => p.Name).ToList();
-        return (done.Count, missing.Count) switch
-        {
-            (0, _) => T["Vote.Status.None"],
-            (_, 0) => T["Vote.Status.Voted", T.Text(TextRef.List(done))],
-            _ => T["Vote.Status.VotedMissing", T.Text(TextRef.List(done)), T.Text(TextRef.List(missing))],
-        };
+        var picked = _party!.People.ToLookup(p => vote.Ballots.ContainsKey(p.Id), p => p.Name);
+        return [.. from done in new[] { true, false }
+                   where picked[done].Any()
+                   select (done ? T["Vote.Status.Voted"] : T["Vote.Status.Open"], T.Text(TextRef.List(picked[done])))];
     }
 }

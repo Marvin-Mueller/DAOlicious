@@ -128,6 +128,11 @@ body:has(.recipe__bar) .topbar { display: none; }
         aspect-ratio: auto;
         min-height: 14rem;
     }
+    /* The native app's bars are outside the page: no room for buttons above the drawing. */
+    [data-app] .main > .recipe > .recipe-hero.recipe-hero--drawn {
+        padding-top: var(--space-3);
+        min-height: 10rem;
+    }
     /* Under a notice (deleted recipe) the buttons need room above it. */
     .main:has(> .notice + .recipe) {
         padding-top: calc(env(safe-area-inset-top) + var(--tap-min) + var(--space-6));
@@ -214,6 +219,7 @@ body:has(.recipe__bar) .topbar { display: none; }
    column (ingredients, steps, the rest), so nothing floats beside the steps. The buttons stay on
    the photo's corners, the dock floats under the text. */
 @media (min-width: 64rem) {
+    [data-app] { --rail-space: 0px; } /* the native app has no rail */
     :root { --split-w: calc((100vw - var(--rail-space)) * 0.46); }
     /* A notice before the recipe (deleted, restored) moves over with the text, off the photo. */
     .recipe:has(> .recipe-hero),

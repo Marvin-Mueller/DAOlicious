@@ -9,7 +9,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // for a moment (scanner-traces avoids traces of nuts), and the whole household would then
 // turn the green product red.
 
-test('Check a product: number field, answer, next product, wrong number', async ({ page, context, baseURL }, info) => {
+test('Check a product: number field, answer, next product, wrong number', { tag: '@ingest' }, async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
   await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
@@ -61,7 +61,7 @@ test('Check a product: number field, answer, next product, wrong number', async 
   await expect(page).not.toHaveURL(/scan=/);
 });
 
-test('Check a product: the app-icon shortcut opens the sheet right away', async ({ page }, info) => {
+test('Check a product: the app-icon shortcut opens the sheet right away', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
   await page.goto('/shopping?scan=1');
@@ -69,7 +69,7 @@ test('Check a product: the app-icon shortcut opens the sheet right away', async 
   await expect(page.getByLabel('Oder Nummer eintippen')).toBeVisible();
 });
 
-test('Check a product: an unknown barcode is looked up in the background', async ({ page }, info) => {
+test('Check a product: an unknown barcode is looked up in the background', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
   await page.goto('/shopping?scan=1');

@@ -143,7 +143,7 @@ public static class RecipeChrome
 
         if (recipe.CanPlan)
         {
-            yield return new("plan", "calendar", recipe.PlanLabel ?? t["Plan.Cta"], new ChromeSheet(PlanSheet));
+            yield return new("plan", "calendar", recipe.PlanLabel ?? t["Plan.Cta"], new ChromeSheet(PlanSheet, AppRoutes.Plan(recipe.Id)));
         }
 
         if (recipe.ShopForm is { } form)

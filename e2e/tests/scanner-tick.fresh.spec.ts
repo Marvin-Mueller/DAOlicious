@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone, openItem } from './fixtures';
 
 // Scan to tick off: the answer for a scanned product lists the open list lines it
 // probably is; a tap ticks the line off and the sheet stays on the answer with a confirmation.
@@ -7,7 +7,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './f
 // "handy-fresh"), so it does not share the list or the scanned demo product with
 // scanner.spec.ts, and it puts the list back as it found it.
 
-test('Scan to tick off: the matching line is offered, ticked off and the product kept', async ({ page }) => {
+test('Scan to tick off: the matching line is offered, ticked off and the product kept', { tag: '@ingest' }, async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
@@ -46,7 +46,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   await expect(page.locator('.shop-item', { hasText: 'Kartoffel-Pfanne' })).toContainText(/Unser Produkt( bei [^:]+)?: Reis-Kartoffel-Pfanne Demo/);
 
   // Clean up: forget the product and tick the line off again.
-  await page.getByRole('button', { name: 'Kartoffel-Pfanne: Abteilung und Produkt' }).click();
+  await openItem(page, 'Kartoffel-Pfanne');
   const itemSheet = page.locator('#shop-move');
   await itemSheet.getByLabel('Produkt', { exact: true }).fill('');
   await afterPost(page, () => itemSheet.getByRole('button', { name: 'Produkt speichern' }).click());

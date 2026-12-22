@@ -1,9 +1,8 @@
 @using DAOlicious.Web.Shopping
 @inject AudienceResolver Audiences
 @* The household's first market on top of the list while no trip is chosen (prototype): its name
-   and whether it is open now, one tap to the markets. Choosing the market for the trip stays in
-   "Wo kaufst du ein?" under the list. *@
-<a href="@MarketEndpoints.PagePath" class="shop-market-card" data-tour="shop-market-card">
+   and whether it is open now; a tap opens "Wo kaufst du ein?" (TripMarkets). *@
+<button type="button" class="shop-market-card" popovertarget="@TripMarkets.SheetId" aria-haspopup="dialog" data-tour="shop-market-card">
     <span class="shop-market-card__pin" aria-hidden="true"><Icon Name="locate" /></span>
     <span class="shop-market-card__body">
         <span class="shop-market-card__name">@Market.Name</span>
@@ -13,7 +12,7 @@
         }
     </span>
     <Icon Name="chevron-right" />
-</a>
+</button>
 
 @code {
     /// <summary>The market: the household's first in trip order (open and near ones first).</summary>

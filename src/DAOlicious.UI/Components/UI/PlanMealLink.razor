@@ -1,0 +1,52 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Navigation
+@using DAOlicious.Web.Planning
+@* A planned dish in the week, a link to its recipe: meal, title, traffic light and what to know before cooking it. *@
+<a href="@AppRoutes.Recipe(Meal.Entry.RecipeId)" class="plan-meal__link" data-offline-keep="@(Past ? null : "")">
+    @if (Meal.Image is { } image)
+    {
+        <span class="plan-meal__photo" aria-hidden="true"><img src="@image" alt="" loading="lazy" decoding="async" /></span>
+    }
+    else
+    {
+        <span class="plan-meal__photo row__thumb--empty" aria-hidden="true">@RecipeInitial.Of(Meal.Title)</span>
+    }
+    <span class="plan-meal__slot">@(Slot ?? PlanDates.Meal(Meal.Entry.Meal, T))</span>
+    <span class="plan-meal__title row__title">@Meal.Title</span>
+    <PlanMealMeta Verdict="Meal.Verdict" Uncertain="Meal.Uncertain" LoadError="LoadError" Party="Meal.Party" ShowParty="ShowParty" />
+    @if (!Past && (Meal.FromLeftovers || Meal.CookFor is not null))
+    {
+        <PlanCookOnceHint Portions="Meal.CookFor" Freezer="Meal.Entry.FreezerPortions" ForTomorrow="Meal.ForTomorrow" CookedOn="Meal.CookedOn" />
+    }
+    @if (Meal.Entry.FromFreezer)
+    {
+        <PlanFreezerHint Meal="Meal.Entry" />
+    }
+    @if (!Past && Meal.Leftover is { } leftover)
+    {
+        <PlanLeftoverHint Role="leftover" />
+    }
+    @if (Meal.Entry.Day > Today && !Meal.Entry.FromFreezer && Meal.Leftover?.EatsEarlierCooking() != true && Meal.Fresh.Count > 0)
+    {
+        <PlanFreshHint Items="Meal.Fresh" />
+    }
+</a>
+
+@code {
+    /// <summary>The dish.</summary>
+    [Parameter, EditorRequired] public ShownMeal Meal { get; set; } = null!;
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Said instead of the meal: its course in an occasion.</summary>
+    [Parameter] public string? Slot { get; set; }
+
+    /// <summary>The recipes could not be read, so nothing is known about this one.</summary>
+    [Parameter] public bool LoadError { get; set; }
+
+    /// <summary>Whether to name the party.</summary>
+    [Parameter] public bool ShowParty { get; set; }
+
+    private bool Past => Meal.Entry.Day < Today;
+}

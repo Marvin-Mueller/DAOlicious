@@ -41,7 +41,6 @@
             }
             @if (Recipe.Ingredients.Count > 0)
             {
-                <p class="hint">@T["Cook.Prepare.Hint"]</p>
                 <ul class="list cook-step__list">
                     @foreach (var i in Enumerable.Range(0, Recipe.Ingredients.Count).Where(i => !LeftOutLines.Contains(i)))
                     {

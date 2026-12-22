@@ -18,6 +18,7 @@ public sealed class FullListAliasTests
           { "name": "Tierische Fette", "canonical_name": "tierische fette", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Pilze (allgemein)", "canonical_name": "pilze", "category": "VegetablesMushrooms", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Nüsse (allgemein)", "canonical_name": "nüsse", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Mandeln", "canonical_name": "mandeln", "category": "FruitsNutsSeeds", "class": "Uncertain", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Schwarztee", "canonical_name": "schwarztee", "category": "Beverages", "class": "Uncertain", "mechanisms": ["DaoInhibitor"], "freshness_dependent": false }
         ]
         """;
@@ -35,7 +36,8 @@ public sealed class FullListAliasTests
     [InlineData("butterkeks", "backwaren")]
     [InlineData("butterschmalz", "tierische fette")]
     [InlineData("eierschwämmli", "pilze")]
-    [InlineData("gemahlene mandeln", "nüsse")]
+    [InlineData("geröstete pistazien", "nüsse")]
+    [InlineData("mandel", "mandeln")]
     [InlineData("earl grey", "schwarztee")]
     [InlineData("schwarzer pfeffer", "pfeffer")]
     public void Name_FindsTheEntryThatRatesIt(string name, string key) =>

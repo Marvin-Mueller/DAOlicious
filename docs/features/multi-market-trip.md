@@ -65,7 +65,8 @@ one list, the trip card and the item sheet instead of adding a second shopping f
 
 ## What was built where
 - 48b (#385): `ShoppingEntry.MarketId`, `ShoppingSections.Build`, `ShopMarketSection`,
-  "Wo kaufen?" (`ShopLineMarket`), ordered trip (`TripNextStops`, "Auch hier" in
+  "Wo kaufen?" (`ShopLineMarket`), the sheet of markets behind the market card or "Lieber
+  woanders?" (`TripMarkets`), ordered trip (`TripNextStops`, "Auch hier" in
   `TripMarkets`), usual market for new lines (`ShoppingListStore.UsualMarket`), share text and
   print by market. Form field `step` (not `action`: a control named `action` shadows
   `form.action` and breaks enhanced posts). "Wo kaufen?" appears with two or more markets.

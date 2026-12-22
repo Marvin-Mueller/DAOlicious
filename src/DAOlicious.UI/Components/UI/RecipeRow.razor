@@ -5,14 +5,14 @@
    initial, title, traffic light and time, then what the list adds (ChildContent: favourite,
    flags, "Tolerated it?"), and the taste note, which is a second axis (ADR 0006) and never
    part of the badge. *@
-<a href="/recipe/@Uri.EscapeDataString(Recipe.Id)" class="row" data-offline-keep="@(OfflineKeep ? "" : null)" data-tour="@MetaTour">
+<a href="@(Href ?? DAOlicious.Web.Navigation.AppRoutes.Recipe(Recipe.Id))" class="row" data-offline-keep="@(OfflineKeep ? "" : null)" data-tour="@MetaTour">
     @if (!string.IsNullOrWhiteSpace(Recipe.ImagePath))
     {
         <img class="row__thumb" src="@Recipe.ImagePath" alt="" loading="lazy" width="56" height="56" />
     }
     else
     {
-        <span class="row__thumb row__thumb--empty" aria-hidden="true">@Initial(Recipe.Title)</span>
+        <span class="row__thumb row__thumb--empty" aria-hidden="true">@RecipeInitial.Of(Recipe.Title)</span>
     }
     <span class="row__body">
         <span class="row__title">@Recipe.Title</span>
@@ -42,6 +42,9 @@
 @code {
     /// <summary>The recipe as listed.</summary>
     [Parameter, EditorRequired] public RecipeListItem Recipe { get; set; } = null!;
+
+    /// <summary>Where the row leads instead of to the recipe, e.g. to planning it.</summary>
+    [Parameter] public string? Href { get; set; }
 
     /// <summary>Taste notes for the chosen party; empty = none shown.</summary>
     [Parameter] public IReadOnlyList<TasteNote>? Tastes { get; set; }
@@ -75,7 +78,4 @@
 
         return string.Join(", ", parts);
     }
-
-    private static string Initial(string title) =>
-        title.FirstOrDefault(char.IsLetter) is var c and not '\0' ? char.ToUpperInvariant(c).ToString() : "·";
 }

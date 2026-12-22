@@ -66,7 +66,7 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
 
-  await page.locator('#weitere a.row', { hasText: 'Picker' }).click();
+  await page.locator('li[data-other] a.row', { hasText: 'Picker' }).click();
   const sesame = page.locator('input[name="avoid"][value="Sesame"]');
   await expect(sesame).toHaveCount(1);
   await expect(page.locator('.traits__chosen input[value="Sesame"]')).toBeChecked();

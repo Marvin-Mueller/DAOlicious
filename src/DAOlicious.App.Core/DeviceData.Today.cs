@@ -54,15 +54,15 @@ public sealed partial class DeviceData
     }
 
     /// <summary>
-    /// The recipe list for the chosen party, rated on the device. Without pictures: their
-    /// addresses only work on the server.
+    /// The recipe list for the chosen party, rated on the device, with the pictures that can be
+    /// shown (<see cref="DevicePhotos.Shown"/>).
     /// </summary>
     /// <param name="party">Who it is for.</param>
     public IReadOnlyList<RecipeListItem> RecipesFor(PartySelection party)
     {
         ArgumentNullException.ThrowIfNull(party);
         var settings = party.Settings;
-        return [.. Recipes().Select(r => r.Recipe.ListItem(r.AddedAt, settings) with { ImagePath = null })];
+        return [.. Recipes().Select(r => r.Recipe.ListItem(r.AddedAt, settings) with { ImagePath = Photos.Shown(PhotoOf(r)) })];
     }
 }
 

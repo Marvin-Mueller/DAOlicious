@@ -114,6 +114,17 @@ public sealed class SplitPickTests : IDisposable
     }
 
     [Fact]
+    public void WithoutLeftOutLines_KeepsTheLineOnlyOnePortionGoesWithout()
+    {
+        var pasta = Pasta();
+        pasta = pasta with { Flags = [pasta.Flags[0] with { SuggestedSubstitution = null, Alternatives = [] }] };
+        ShoppingPerson[] people = [new("Alex", EatsAll), new("Robin", LactoseOnly)];
+
+        Assert.Equal(["250 g Pasta"], LeftOutLines.Without(pasta, people).Ingredients.Select(i => i.RawText));
+        Assert.Equal(2, LeftOutLines.Without(pasta with { SplitPicks = ["crème fraîche"] }, people).Ingredients.Count);
+    }
+
+    [Fact]
     public void Picked_GuestsCountWithTheOthers()
     {
         var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([EatsAll, LactoseOnly]);

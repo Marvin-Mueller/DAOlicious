@@ -36,7 +36,7 @@ test('Week plan: same dish two days in a row shows the leftovers hint', async ({
   await expectNoHorizontalScroll(page);
 
   await page.goto(`/week?from=${today}`);
-  await expect(mealOn(today).locator('[data-tour=plan-leftovers]')).toContainText('Morgen gibt');
+  await expect(mealOn(today).locator('[data-tour=plan-leftovers]')).toContainText('Friere die Portion für morgen');
 
   // Tidy up: remove both dishes; the hint goes with them.
   for (const day of [today, tomorrow]) {
@@ -135,6 +135,7 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
   await expect(page.locator('.shop-item--done', { hasText: 'schenkel' }).locator('[data-tour=shop-fresh]')).toHaveCount(0);
 
   // Tidy up: take off what the week put on the list, then the dish.
+  await page.locator('.shop-recipes summary').click();
   for (const id of (await recipeIds()).filter(id => !before.has(id))) {
     await afterPost(page, () => page.locator(`.shop-recipe:has(input[value="${id}"]) button`).click());
   }

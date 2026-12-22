@@ -30,6 +30,11 @@ test('The nutrition label shows the values per serving after the steps', async (
   await expectNoHorizontalScroll(page);
 });
 
+test('Rough values already say so while folded', async ({ page }) => {
+  await page.goto('/recipe/yellow-pasta-cremefraiche');
+  await expect(page.locator('.nutri .fold__value')).toHaveText(/^ca\. \d+ kcal$/);
+});
+
 test('A recipe with too few counted lines shows no nutrition', async ({ page, isMobile }) => {
   // Phone only: on the desktop, core-flows "Edit recipe and re-score" re-parses the shakshuka,
   // its onion line then counts and the label rightly appears (on the phone that spec edits the gratin).
