@@ -181,7 +181,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R6 Shopping: count line "N von M offen · ca. …" under the switch (the header subtitle goes), own-line field at the end of the list
 - [x] R6 Shopping: market card on top while no trip is chosen
 - [x] R6 Shopping: "Gemeinsam einkaufen" at the end of the count line (also without a market)
-- [ ] R6 Shopping: swipe to tick
+- [x] R6 Shopping: swipe right to tick (CSS scroll snap over a "done" underlay, js/swipe-tick.js submits the tick form)
 - [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
 - [x] R5 Recipe split (photo left) from 1024 px: photo fixed left at 46 % next to the rail, one reading column on the right, dock under the text
 
