@@ -31,8 +31,8 @@ _COLOUR_AFTER_RE = re.compile(
 # depends on the noun's gender and number, so only listed pairs are rewritten; other foods keep
 # the plain comma rule.
 _FORM_AFTER_RE = re.compile(
-    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
-    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
+    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus)[-\s]*)?"
+    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert|gebeizt|graved)"
     r"(?:e|er|es|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
 )
@@ -74,10 +74,23 @@ _FORMS: dict[str, dict[str, str]] = {
         "gurke": "essiggurke",
         "gurken": "essiggurken",
     },
+    "gebeizt": {
+        **_fish(("lachs",), "gebeizter lachs"),
+        **_fish(("wildlachs",), "gebeizter wildlachs"),
+        **_fish(("forelle", "forellen"), "gebeizte forelle"),
+        **_fish(("lachsforelle", "lachsforellen"), "gebeizte lachsforelle"),
+        **_fish(("saibling", "saiblings"), "gebeizter saibling"),
+        **_fish(("zander",), "gebeizter zander"),
+        **_fish(("felchen",), "gebeizte felchen"),
+        **_fish(("makrele", "makrelen"), "gebeizte makrele"),
+        **_fish(("heilbutt",), "gebeizter heilbutt"),
+        "fisch": "gebeizter fisch",
+    },
     "gesalzen": {"fisch": "gesalzene fische"},
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
 }
+_FORMS["graved"] = _FORMS["gebeizt"]
 _FORMS["gedörrt"] = _FORMS["getrocknet"]
 _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
 

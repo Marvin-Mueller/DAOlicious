@@ -1110,6 +1110,73 @@
     "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
     "notWhenDefining": true
   },
+  // Cured fish ("Graved Lachs", "gebeizte Forelle") is listed like salted fish: the same frozen fish, for cooked lines only.
+  {
+    "fromCanonical": "graved lachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "graved lachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "graved lachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "gebeizte forelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "gebeizte forelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "gebeizte forelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
   {
     "fromCanonical": "räucherfisch",
     "toDisplay": "Seelachs (tiefgekühlt)",
