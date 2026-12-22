@@ -114,31 +114,45 @@ public sealed partial class KnowledgeBase(
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
         var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
-        // Exact SIGHI entry first, then the one alias table by whole name or a part word after
-        // the food ("Parmesan" → "Hartkäse", "Knoblauchzehen" → "Knoblauch", "Sojadrink" →
-        // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
-        // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Fish goes by the fish, not
-        // by the cut: "Lachsfilet" would otherwise take the meat entry "Filet". Then the head of
-        // the compound ("Gemüsebrühe" → "Brühe"). Last, the last word of a longer name
-        // ("rote Zwiebeln"), see docs/knowledge-base/sources.md. A plant cream or milk goes by its
-        // plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
-        // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it.
-        var food = TraitMatcher.WithoutExclusions(canonicalName);
-        var histamine = sighi.IsSnackWithFlavourInText(food, rawText) ? null : sighi.HistamineOf(canonicalName)
-            ?? sighi.HistamineOfAlias(canonicalName)
-            ?? (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
-            ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
-            ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
-            ?? (PlantCreams.IsLastWord(food, out var plant)
-                ? sighi.HistamineOfPlantCream(plant)
-                : sighi.HistamineOfCompoundHead(food) ?? sighi.HistamineOfCommonName(food));
+        var histamine = sighi.IsSnackWithFlavourInText(TraitMatcher.WithoutExclusions(canonicalName), rawText)
+            ? null : HistamineOfName(canonicalName, match.Contains);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
             : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
         return (match, histamine, lactose);
     }
+
+    /// <summary>
+    /// Exact list entry first, then the one alias table by whole name or a part word after
+    /// the food ("Parmesan" → "Hartkäse", "Knoblauchzehen" → "Knoblauch", "Sojadrink" →
+    /// "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
+    /// alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Fish goes by the fish, not
+    /// by the cut: "Lachsfilet" would otherwise take the meat entry "Filet". Then the head of
+    /// the compound ("Gemüsebrühe" → "Brühe"). Last, the last word of a longer name
+    /// ("rote Zwiebeln"), see docs/knowledge-base/sources.md. A plant cream or milk goes by its
+    /// plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
+    /// A powder or paste without an entry of its own is rated like its food, so it is never milder.
+    /// </summary>
+    private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
+    {
+        // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it.
+        var food = TraitMatcher.WithoutExclusions(canonicalName);
+        return sighi.HistamineOf(canonicalName)
+            ?? sighi.HistamineOfAlias(canonicalName)
+            ?? (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
+            ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
+            ?? (contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
+            ?? (PlantCreams.IsLastWord(food, out var plant)
+                ? sighi.HistamineOfPlantCream(plant)
+                : HistamineOfPowderOrHead(food, contains));
+    }
+
+    private HistamineProfile? HistamineOfPowderOrHead(string canonicalName, FoodTraits contains) =>
+        sighi.FoodOfPowder(canonicalName) is { } food
+            ? HistamineOfName(food, contains)
+            : sighi.HistamineOfCompoundHead(canonicalName) ?? sighi.HistamineOfCommonName(canonicalName);
 
     private static LactoseLoad? LactoseOfLongerName(TraitMatch match, string canonicalName)
     {
