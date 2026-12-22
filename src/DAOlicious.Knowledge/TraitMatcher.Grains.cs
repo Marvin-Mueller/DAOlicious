@@ -14,6 +14,7 @@ public sealed partial class TraitMatcher
         List<(TraitEntry Entry, int End)> found, string text, string joined, string canonical, string raw)
     {
         var hasBake = found.Exists(f => f.Entry.Bake);
+        var hasFlour = found.Exists(f => f.Entry.Grain == GrainRole.Flour);
         return found.ConvertAll(f =>
         {
             var role = RoleInLine(f);
@@ -23,7 +24,8 @@ public sealed partial class TraitMatcher
             }
 
             // The recipe needs the flour, so a swap for the pasta it is made into is none for the line.
-            var alternatives = role == GrainRole.Purpose ? [] : f.Entry.Alternatives;
+            // Butter for the bread has no swap for gluten itself, so there the bread keeps its own.
+            var alternatives = role == GrainRole.Purpose && hasFlour ? [] : f.Entry.Alternatives;
             return (f.Entry with { Grain = role, Alternatives = alternatives }, f.End);
         });
 

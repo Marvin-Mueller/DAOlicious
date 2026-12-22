@@ -261,6 +261,11 @@ public class BakeSwapTests
         Assert.Equal(expected, Rate(ingredient, FoodTraits.Fructans).Swap?.ToDisplay);
     }
 
+    /// <summary>Without flour in the line the bread it is for is the only thing to swap.</summary>
+    [Fact]
+    public void ButterForTheBread_KeepsTheSwapOfTheBread() =>
+        Assert.Equal("Glutenfreies Brot", Rate("Butter für Brot", FoodTraits.Gluten).Swap?.ToDisplay);
+
     /// <summary>Onion flour is onion, not flour for onions.</summary>
     [Fact]
     public void OnionCrumbs_KeepTheirFructans() =>
