@@ -1,0 +1,19 @@
+@* What the "For ..." pill says; what it opens is the web's popover or the app's native sheet. *@
+<AvatarStack Names="Names" />
+<span class="audience__pill-text">@T["Audience.Pill"] <strong>@T.Text(Label)</strong></span>
+@if (Guests > 0)
+{
+    <span class="audience__pill-guests">+@Guests<span class="visually-hidden"> @T["Audience.Guests"]</span></span>
+}
+<Icon Name="chevron-down" Class="audience__pill-chevron" />
+
+@code {
+    /// <summary>Names of the chosen people.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Names { get; set; } = [];
+
+    /// <summary>The party's name.</summary>
+    [Parameter, EditorRequired] public TextRef Label { get; set; } = null!;
+
+    /// <summary>Guests who only count for the amounts.</summary>
+    [Parameter] public int Guests { get; set; }
+}
