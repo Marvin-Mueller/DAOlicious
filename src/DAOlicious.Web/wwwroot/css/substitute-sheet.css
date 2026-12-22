@@ -17,12 +17,17 @@
 .swap-link:hover,
 .swap-link:focus-visible { text-decoration-color: currentColor; }
 
+/* As a link (native app) it centres its text in the tap target like the button does. */
+a.swap-link { display: inline-flex; align-items: center; }
+
 .facts {
     display: grid;
     grid-template-columns: max-content 1fr;
     gap: var(--space-2) var(--space-3);
     margin: 0 0 var(--space-4);
 }
+/* In the native sheet the title stands alone, without the web sheet's head row. */
+.sheet__title + .facts { margin-top: var(--space-3); }
 .facts dt { color: var(--color-text-2); font-size: var(--text-sm); padding-top: 2px; }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 
