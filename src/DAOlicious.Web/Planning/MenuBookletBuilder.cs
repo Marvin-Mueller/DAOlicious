@@ -50,8 +50,9 @@ public sealed class MenuBookletBuilder(
             var portions = Portions.ToBuy(MealPlanEndpoints.PortionsFor(meals, cooking.Meal.FreezerPortions, audiences));
             var eatenLater = table.HistamineSensitive && cooking.Leftovers.Any(l => l.Day > cooking.Meal.Day);
             var stored = eatenLater || (table.HistamineSensitive && cooking.Meal.FreezerPortions > 0);
+            var times = meals.Count + (cooking.Meal.FreezerPortions > 0 ? 1 : 0);
             // The same dish for the same people twice needs its page only once.
-            var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater, meals.Count);
+            var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater, times);
             if (!seen.TryGetValue(key, out var number))
             {
                 if (Recipe(printed.Count + 1, dishes.First(d => d.Meal.Id == cooking.Meal.Id), table, portions, recipes, language) is not { } recipe)
@@ -59,7 +60,7 @@ public sealed class MenuBookletBuilder(
                     continue;
                 }
 
-                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater, Times = recipe.Portions is null ? meals.Count : 1 });
+                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater, Times = recipe.Portions is null ? times : 1 });
                 seen[key] = number = recipe.Number;
             }
 

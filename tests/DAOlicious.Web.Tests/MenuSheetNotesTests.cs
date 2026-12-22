@@ -26,6 +26,18 @@ public sealed partial class MealPlanEndpointsTests
     }
 
     [Fact]
+    public async Task Menu_UnknownPortions_CountsTheFreezerAsOneMoreCooking()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        _plan.SaveBatch(Assert.Single(_plan.GetAll()).Id, [], 2, _today);
+
+        var page = await MenuPage(Days(0, 0));
+
+        Assert.Contains("Koch das Rezept 2-mal", page, StringComparison.Ordinal);
+        Assert.Contains("1600 g", page[page.IndexOf("data-testid=\"menu-shopping\"", StringComparison.Ordinal)..], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Menu_CookedAWeekBefore_NamesTheDate()
     {
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);

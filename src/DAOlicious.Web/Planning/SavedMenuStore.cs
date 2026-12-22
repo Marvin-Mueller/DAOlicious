@@ -17,7 +17,10 @@ public sealed record SavedDish(int Offset, MealSlot Meal, string RecipeId, strin
 /// <param name="Meal">The meal.</param>
 /// <param name="Name">Its name.</param>
 /// <param name="ServeAt">Its serving time.</param>
-public sealed record SavedOccasion(int Offset, MealSlot Meal, string Name, TimeOnly ServeAt);
+/// <param name="MainGap">Minutes from the first course to the main dish.</param>
+/// <param name="DessertGap">Minutes from the main dish to the dessert.</param>
+public sealed record SavedOccasion(
+    int Offset, MealSlot Meal, string Name, TimeOnly ServeAt, int MainGap = Occasion.DefaultMainGap, int DessertGap = Occasion.DefaultDessertGap);
 
 /// <summary>
 /// A menu kept under a name (docs/features/menu-booklet.md point 7): dishes without dates and
@@ -32,6 +35,9 @@ public sealed record SavedMenu(string Id, string Name, IReadOnlyList<SavedDish> 
 {
     /// <summary>Days from the first to the last dish.</summary>
     public int Days => Dishes.Max(d => d.Offset) + 1;
+
+    /// <summary>The latest first day on which all its days still lie in the plan's window.</summary>
+    public DateOnly LastStart(DateOnly today) => today.AddDays(MealPlanEndpoints.DaysAhead - Days + 1);
 }
 
 /// <summary>The household's saved menus in <c>saved-menus.json</c>. Changes run under the household's gate.</summary>
@@ -83,10 +89,12 @@ public sealed class SavedMenuStore(HouseholdFolder household)
             var saved = new SavedMenu(
                 old?.Id ?? StoreText.NewId(),
                 clean,
-                [.. meals.OrderBy(m => m.Day).ThenBy(m => m.Meal).Select(m => new SavedDish(m.Day.DayNumber - first.DayNumber, m.Meal, m.RecipeId, m.RecipeTitle, m.Leftovers))],
+                [.. meals.OrderBy(m => m.Day).ThenBy(m => m.Meal).Select(m => new SavedDish(m.Day.DayNumber - first.DayNumber, m.Meal, m.RecipeId, m.RecipeTitle,
+                    // Cooked before the first saved day: here it is a meal of its own.
+                    m.Leftovers && CookOnce.CanBeLeftovers(m, meals)))],
                 [.. occasions
                     .Where(o => meals.Any(m => m.Day == o.Day && m.Meal == o.Meal))
-                    .Select(o => new SavedOccasion(o.Day.DayNumber - first.DayNumber, o.Meal, o.Name, o.ServeAt))]);
+                    .Select(o => new SavedOccasion(o.Day.DayNumber - first.DayNumber, o.Meal, o.Name, o.ServeAt, o.MainGap, o.DessertGap))]);
             _ = old is not null && all.Remove(old);
             all.Insert(0, saved);
             _file.Save(all);

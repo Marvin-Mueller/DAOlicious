@@ -31,7 +31,7 @@
                         <div class="field">
                             <label for="@($"{sheet}-day")" class="field__label">@T["Menus.FirstDay"]</label>
                             <input id="@($"{sheet}-day")" name="day" type="date" class="input" required value="@MealPlanEndpoints.Iso(Today)"
-                                   min="@MealPlanEndpoints.Iso(Today)" max="@MealPlanEndpoints.Iso(Today.AddDays(MealPlanEndpoints.DaysAhead))" />
+                                   min="@MealPlanEndpoints.Iso(Today)" max="@MealPlanEndpoints.Iso(menu.LastStart(Today))" />
                         </div>
                         <button type="submit" class="btn btn--primary btn--block">@T["Plan.Cta"]</button>
                     </form>

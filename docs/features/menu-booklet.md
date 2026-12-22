@@ -37,8 +37,9 @@ by day, one sheet per recipe and the shopping list.
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
    week from a chosen day on, for the people cooked for right now: a menu stores no people, so
    substitutes always fit who is at the table. Meal-prep and freezer links are not kept, those
-   dishes come back as cooked fresh. A dish whose recipe is gone or whose day is full is named
-   as missing. The same name replaces. The week's button also shows for an empty week once a
+   dishes come back as cooked fresh. The first day can be chosen so that
+   the whole menu lies in the plan's window. A dish whose recipe is gone or in the trash, or whose
+   day is full, is named as not planned. The same name replaces. The week's button also shows for an empty week once a
    menu is saved.
 
 ## Rejected alternatives

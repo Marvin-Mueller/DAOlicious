@@ -4,6 +4,7 @@ using DAOlicious.Web.Components.Pages;
 using DAOlicious.Web.Guests;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Planning;
 
@@ -29,8 +30,23 @@ public static class SavedMenuEndpoints
     /// <summary>Query parameter: how many dishes were planned.</summary>
     public const string PlannedParam = "planned";
 
-    /// <summary>Query parameter: how many dishes could not be planned.</summary>
+    /// <summary>Query parameter: the saved menu that was planned.</summary>
+    public const string MenuParam = "menu";
+
+    /// <summary>Query parameter: positions of its dishes that could not be planned, separated by commas.</summary>
     public const string MissingParam = "missing";
+
+    /// <summary>Query parameter: why nothing was saved or planned, one of the values below.</summary>
+    public const string ProblemParam = "problem";
+
+    /// <summary>The menu has no name.</summary>
+    public const string ProblemName = "name";
+
+    /// <summary>The household keeps the most menus already.</summary>
+    public const string ProblemFull = "full";
+
+    /// <summary>The menu does not fit into the plan from that day on.</summary>
+    public const string ProblemDay = "day";
 
     /// <summary>Maps the saved-menu routes.</summary>
     public static IEndpointRouteBuilder MapSavedMenuEndpoints(this IEndpointRouteBuilder app)
@@ -40,35 +56,55 @@ public static class SavedMenuEndpoints
             var named = occasions.GetAll();
             var all = plan.GetAll();
             var range = MenuRange.Of(form["occasion"], form["from"], form["to"], null, all, named, audiences.Today());
-            var saved = menus.Save(form["name"], [.. all.Where(range.Holds)], named);
-            return Results.LocalRedirect(MenuBookletPage.Href(range, saved?.Name) + (saved is null ? "" : $"&{SavedParam}=1"));
+            if (string.IsNullOrWhiteSpace(form["name"]))
+            {
+                return Results.LocalRedirect($"{MenuBookletPage.Href(range, null)}&{ProblemParam}={ProblemName}");
+            }
+
+            List<PlannedMeal> shown = [.. all.Where(range.Holds)];
+            if (menus.Save(form["name"], shown, named) is { } saved)
+            {
+                return Results.LocalRedirect($"{MenuBookletPage.Href(range, saved.Name)}&{SavedParam}=1");
+            }
+
+            // Without dishes the page says so itself.
+            return Results.LocalRedirect(MenuBookletPage.Href(range, null) + (shown.Count > 0 ? $"&{ProblemParam}={ProblemFull}" : ""));
         });
 
         _ = app.MapPost(PlanPath, (
-            IFormCollection form, HttpContext ctx, SavedMenuStore menus, OccasionStore occasions, IRecipeQuery recipes, AudienceResolver audiences, GuestHost host, MealPlanStore plan) =>
+            IFormCollection form, HttpContext ctx, SavedMenuStore menus, OccasionStore occasions, IRecipeQuery recipes, AudienceResolver audiences, GuestHost host, MealPlanStore plan, RecipeExtrasStore extras) =>
         {
             var today = audiences.Today();
             var id = form["id"].ToString();
-            if (menus.GetAll().FirstOrDefault(m => m.Id == id) is not { } menu
-                || MealPlanEndpoints.ParseDay(form["day"]) is not { } first || !MealPlanEndpoints.CanPlan(first, today))
+            if (menus.GetAll().FirstOrDefault(m => m.Id == id) is not { } menu)
             {
                 return Results.LocalRedirect(MenuBookletPage.PagePath);
             }
 
+            if (MealPlanEndpoints.ParseDay(form["day"]) is not { } first || first < today || first > menu.LastStart(today))
+            {
+                return Results.LocalRedirect($"{MenuBookletPage.PagePath}?{ProblemParam}={ProblemDay}");
+            }
+
             var language = LanguagePreference.Resolve(ctx).Content;
             var party = audiences.Resolve(ctx).Key;
-            var planned = 0;
-            foreach (var dish in menu.Dishes)
+            var trash = extras.DeletedIds();
+            var planned = new List<SavedDish>();
+            var missing = new List<int>();
+            foreach (var (index, dish) in menu.Dishes.Index())
             {
                 var day = first.AddDays(dish.Offset);
-                if (!MealPlanEndpoints.CanPlan(day, today) || recipes.GetById(dish.RecipeId, language) is not { } recipe
+                if (trash.Contains(dish.RecipeId) || recipes.GetById(dish.RecipeId, language) is not { } recipe
                     || !host.Plan(day, dish.Meal, recipe.Id, recipe.Title, party, today))
                 {
+                    missing.Add(index);
                     continue;
                 }
 
-                planned++;
-                if (dish.Leftovers)
+                // Leftovers of a dish that found no place would attach to whatever else is planned the day before.
+                var cooked = planned.Any(d => d.RecipeId == dish.RecipeId && d.Offset == dish.Offset - 1);
+                planned.Add(dish);
+                if (dish.Leftovers && cooked)
                 {
                     plan.SetLeftovers(plan.GetAll().FirstOrDefault(m => m.Day == day && m.Meal == dish.Meal && m.RecipeId == recipe.Id)?.Id, true, today);
                 }
@@ -78,17 +114,17 @@ public static class SavedMenuEndpoints
             foreach (var occasion in menu.Occasions ?? [])
             {
                 var day = first.AddDays(occasion.Offset);
-                if (MealPlanEndpoints.CanPlan(day, today) && occasions.Find(day, occasion.Meal) is null
+                if (occasions.Find(day, occasion.Meal) is null
                     && plan.GetAll().Any(m => m.Day == day && m.Meal == occasion.Meal))
                 {
-                    _ = occasions.Set(day, occasion.Meal, occasion.Name, occasion.ServeAt, today);
+                    _ = occasions.Set(day, occasion.Meal, occasion.Name, occasion.ServeAt, today, occasion.MainGap, occasion.DessertGap);
                 }
             }
 
-            var missing = menu.Dishes.Count - planned;
             return Results.LocalRedirect(string.Create(
                 CultureInfo.InvariantCulture,
-                $"{MenuBookletPage.Href(new MenuRange(first, first.AddDays(menu.Days - 1)), menu.Name)}&{PlannedParam}={planned}&{MissingParam}={missing}"));
+                $"{MenuBookletPage.Href(new MenuRange(first, first.AddDays(menu.Days - 1)), menu.Name)}&{MenuParam}={Uri.EscapeDataString(menu.Id)}&{PlannedParam}={planned.Count}")
+                + (missing.Count > 0 ? $"&{MissingParam}={string.Join(',', missing)}" : ""));
         });
 
         _ = app.MapPost(DeletePath, (IFormCollection form, SavedMenuStore menus) =>

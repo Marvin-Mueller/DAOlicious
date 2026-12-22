@@ -3,6 +3,7 @@ using DAOlicious.Data;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
@@ -54,6 +55,28 @@ public sealed class SavedMenuStoreTests : IDisposable
     }
 
     [Fact]
+    public void Save_LeftoversOfADishOutsideTheMenu_AreAMealOfTheirOwn()
+    {
+        var store = new SavedMenuStore(new HouseholdFolder(_dir));
+
+        var menu = store.Save("Rest", [Dish(1, "gratin") with { Leftovers = true }, Dish(2, "gratin") with { Leftovers = true }], []);
+
+        Assert.Equal([false, true], menu!.Dishes.Select(d => d.Leftovers));
+    }
+
+    [Fact]
+    public void Save_KeepsTheGapsBetweenTheCourses()
+    {
+        var folder = new HouseholdFolder(_dir);
+        var feast = new Occasion("a", Day, MealSlot.Dinner, "Festessen", new TimeOnly(18, 30), 50, 70);
+
+        var kept = Assert.Single(new SavedMenuStore(folder).Save("Fest", [Dish(0, "gratin")], [feast])!.Occasions!);
+        var again = new OccasionStore(folder).Set(Day, MealSlot.Dinner, kept.Name, kept.ServeAt, Day, kept.MainGap, kept.DessertGap);
+
+        Assert.Equal((50, 70), (again!.MainGap, again.DessertGap));
+    }
+
+    [Fact]
     public void TheFile_IsPartOfTheBackup() => Assert.Contains(SavedMenuStore.FileName, DataFiles.NextToProfiles);
 }
 
@@ -75,7 +98,7 @@ public sealed partial class MealPlanEndpointsTests
 
         var planned = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(_today.AddDays(10)) });
 
-        Assert.Contains("planned=2&missing=0", planned.Headers.Location!.ToString(), StringComparison.Ordinal);
+        Assert.EndsWith("planned=2", planned.Headers.Location!.ToString(), StringComparison.Ordinal);
         Assert.Equal([false, true], _plan.GetAll().Where(m => m.Day >= _today.AddDays(10)).OrderBy(m => m.Day).Select(m => m.Leftovers));
         Assert.Equal("Geburtstag", new OccasionStore(folder).Find(_today.AddDays(10), MealSlot.Dinner)!.Name);
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(planned.Headers.Location));
@@ -96,7 +119,9 @@ public sealed partial class MealPlanEndpointsTests
 
         var planned = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(_today) });
 
-        Assert.Contains("planned=1&missing=1", planned.Headers.Location!.ToString(), StringComparison.Ordinal);
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(planned.Headers.Location));
+        Assert.Contains("1 Gericht eingeplant.", page, StringComparison.Ordinal);
+        Assert.Contains("Nicht eingeplant: Weg.", page, StringComparison.Ordinal);
         Assert.Equal("gratin", Assert.Single(_plan.GetAll()).RecipeId);
     }
 
@@ -111,5 +136,56 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains("Gespeicherte Menüs", await MenuPage(""), StringComparison.Ordinal);
         // The empty week still leads to the saved menus.
         Assert.Contains("href=\"/week/menu?from=", await _client.GetStringAsync(new Uri("/week", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SavedMenu_StartsOnlyWhereItFitsTheWindow()
+    {
+        var menu = new SavedMenuStore(new HouseholdFolder(_dir)).Save(
+            "Drei Tage",
+            [new PlannedMeal("a", _today, MealSlot.Dinner, "gratin", "Kartoffelgratin", ""), new PlannedMeal("b", _today.AddDays(2), MealSlot.Dinner, "gratin", "Kartoffelgratin", "")],
+            [])!;
+        var last = _today.AddDays(MealPlanEndpoints.DaysAhead - 2);
+        Assert.Contains($"max=\"{Iso(last)}\"", await MenuPage(""), StringComparison.Ordinal);
+
+        var late = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(last.AddDays(1)) });
+        Assert.Empty(_plan.GetAll());
+        Assert.Contains("passt das Menü nicht in den Plan", WebUtility.HtmlDecode(await _client.GetStringAsync(late.Headers.Location)), StringComparison.Ordinal);
+
+        _ = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(last) });
+        Assert.Equal(2, _plan.GetAll().Count);
+    }
+
+    [Fact]
+    public async Task SavedMenu_ARecipeInTheTrash_IsNotPlanned()
+    {
+        var folder = new HouseholdFolder(_dir);
+        var menu = new SavedMenuStore(folder).Save("Alt", [new PlannedMeal("a", _today, MealSlot.Dinner, "gratin", "Kartoffelgratin", "")], [])!;
+        new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName)).SetDeleted("gratin", DateTimeOffset.UnixEpoch);
+
+        var planned = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(_today) });
+
+        Assert.Empty(_plan.GetAll());
+        Assert.Contains("Nicht eingeplant: Kartoffelgratin.", WebUtility.HtmlDecode(await _client.GetStringAsync(planned.Headers.Location)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SavedMenu_NotSaved_SaysWhy()
+    {
+        var store = new SavedMenuStore(new HouseholdFolder(_dir));
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        async Task<string> Save(string name)
+        {
+            var answer = await PostAsync("/week/menu" + Days(0, 0), SavedMenuEndpoints.SavePath, new() { ["name"] = name, ["from"] = Iso(_today), ["to"] = Iso(_today) });
+            return WebUtility.HtmlDecode(await _client.GetStringAsync(answer.Headers.Location));
+        }
+
+        Assert.Contains("Gib dem Menü einen Namen.", await Save("  "), StringComparison.Ordinal);
+        for (var i = 0; i < SavedMenuStore.MaxMenus; i++)
+        {
+            _ = store.Save($"Menü {i}", _plan.GetAll(), []);
+        }
+
+        Assert.Contains("Du hast schon 100 gespeicherte Menüs.", await Save("Noch eins"), StringComparison.Ordinal);
     }
 }

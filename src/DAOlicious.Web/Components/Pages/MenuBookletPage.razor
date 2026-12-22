@@ -23,18 +23,7 @@
     <h1 class="page-title">@T["Booklet.Heading"]</h1>
 </header>
 
-@if (SavedRaw is not null)
-{
-    <Notice Kind="success">@T["Common.Saved"]</Notice>
-}
-@if (_planned > 0)
-{
-    <Notice Kind="success">@T.Plural("Menus.Planned", _planned)</Notice>
-}
-@if (_missing > 0)
-{
-    <Notice Kind="warn">@T.Plural("Menus.Missing", _missing)</Notice>
-}
+<SavedMenuNotices Menus="_menus" />
 
 <form method="get" action="@PagePath" data-enhance data-autosubmit class="menu-options@(_range.Occasion is null ? "" : " menu-options--card")" data-tour="menu-options">
     @if (_range.Occasion is { } occasion)
@@ -150,14 +139,8 @@ else
     [SupplyParameterFromQuery(Name = "title")] private string? TitleRaw { get; set; }
     [SupplyParameterFromQuery(Name = "show")] private string[]? ShowRaw { get; set; }
 
-    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.SavedParam)] private string? SavedRaw { get; set; }
-    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.PlannedParam)] private string? PlannedRaw { get; set; }
-    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.MissingParam)] private string? MissingRaw { get; set; }
-
     private IReadOnlyList<SavedMenu> _menus = [];
     private DateOnly _today;
-    private int _planned;
-    private int _missing;
     private MenuRange _range = null!;
     private MenuBooklet _booklet = new([], [], []);
     private string _title = "";
@@ -188,8 +171,6 @@ else
     {
         _today = Audiences.Today();
         _menus = Menus.GetAll();
-        _planned = Number(PlannedRaw);
-        _missing = Number(MissingRaw);
         _range = MenuRange.Of(OccasionRaw, FromRaw, ToRaw, ShownFromRaw, Plan.GetAll(), Occasions.GetAll(), _today);
         var one = _range.Occasion;
         // One occasion is a card for the table; the days are a booklet for the kitchen.
@@ -209,7 +190,4 @@ else
         _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Dishes).Select(d => d.Occasion).OfType<string>().FirstOrDefault() ?? T["Booklet.Name.Default"];
         _title = _typed.Length > 0 ? _typed : _named;
     }
-
-    private static int Number(string? raw) =>
-        int.TryParse(raw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0;
 }
