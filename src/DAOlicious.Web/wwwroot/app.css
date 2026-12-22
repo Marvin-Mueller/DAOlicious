@@ -784,6 +784,9 @@ fieldset.field > .field__label { padding: 0; }
         overflow-y: auto;
         overscroll-behavior: contain;
         margin-top: var(--space-6);
+        /* The column scrolls, so it clips: room for the dots and ticks hanging left of the amounts. */
+        margin-inline-start: calc(-1 * var(--space-4));
+        padding-inline-start: var(--space-4);
     }
     .recipe__aside .ingredients__item > .check { padding: var(--space-2) 0; }
 }
@@ -1285,6 +1288,8 @@ fieldset.field > .field__label { padding: 0; }
 .shop-item__body { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
 .shop-item__name { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .shop-item__qty { color: var(--color-text-2); font-size: var(--text-sm); }
+/* A line of the shopping list: the name alone, amount and dish on a quiet line below (prototype). */
+.shop-item--line :is(.shop-item__name, .shop-item__qty) { flex-basis: 100%; overflow-wrap: anywhere; }
 .shop-item--done .shop-item__name { color: var(--color-text-2); text-decoration: line-through; }
 .shop-item__note {
     display: inline-flex;
