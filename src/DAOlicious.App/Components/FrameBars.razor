@@ -1,0 +1,19 @@
+@* Hands the page's chrome to the native bars; draws nothing itself (ADR 0088, point 3). *@
+@code {
+    private PageChrome? _shown;
+
+    /// <summary>What the page puts on the bars.</summary>
+    [Parameter, EditorRequired] public PageChrome Chrome { get; set; } = null!;
+
+    /// <summary>The native page around this web view.</summary>
+    [CascadingParameter] private FrameAddress Address { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(Chrome, _shown))
+        {
+            _shown = Chrome;
+            Address.ShowChrome(Chrome);
+        }
+    }
+}

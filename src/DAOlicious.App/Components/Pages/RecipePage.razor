@@ -3,8 +3,9 @@
 
 @* Head of a demo recipe, so a tap on the list has a page to push until the shared recipe page
    moves into DAOlicious.UI (docs/plans/native-app.md, 18c-4). *@
-@if (Recipes.All.FirstOrDefault(r => r.Id == Id) is { } recipe)
+@if (_recipe is { } recipe && _chrome is not null)
 {
+    <FrameBars Chrome="_chrome" />
     <article class="recipe">
         <h1 class="recipe__title">@recipe.Title</h1>
         <p class="recipe__meta">
@@ -18,5 +19,17 @@
 }
 
 @code {
+    private RecipeListItem? _recipe;
+    private PageChrome? _chrome;
+
     [Parameter] public string Id { get; set; } = "";
+
+    protected override void OnParametersSet()
+    {
+        _recipe = Recipes.All.FirstOrDefault(r => r.Id == Id);
+        _chrome = _recipe is null ? null : RecipeChrome.For(T, new(_recipe.Id, _recipe.Title)
+        {
+            CookPath = $"/recipe/{Uri.EscapeDataString(Id)}/cook",
+        });
+    }
 }
