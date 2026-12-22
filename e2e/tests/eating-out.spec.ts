@@ -33,8 +33,10 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   const close = card.locator('[data-card-close]');
   await expect(close).toBeVisible();
   await expect(close).toBeFocused();
+  await expect(card.locator('.allergy-card__ask')).toHaveAttribute('open', '');
   await expect(ask).toBeVisible();
   await close.click();
+  await expect(card.locator('.allergy-card__ask')).not.toHaveAttribute('open', '');
   await expect(card).not.toHaveClass(/allergy-card--full/);
   await expect(close).toBeHidden();
   await expect(full).toBeFocused();

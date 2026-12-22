@@ -121,8 +121,6 @@
     line-height: var(--leading-body);
 }
 
-/* The waiter sees every question, and so does paper. */
-.allergy-card--full .allergy-card__ask::details-content { content-visibility: visible; }
 .allergy-card--full .allergy-card__ask > summary::after { content: none; }
 
 .allergy-card--full .allergy-card__title {
@@ -158,7 +156,6 @@
         display: none;
     }
 
-    .allergy-card__ask::details-content { content-visibility: visible; }
     .allergy-card__ask > summary::after { content: none; }
 }
 
