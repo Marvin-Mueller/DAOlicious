@@ -37,27 +37,7 @@
             <WeekMenuLink WeekStart="_weekStart" HasMeals="_meals.Count > 0" />
         </div>
     </div>
-    @* The week's dates between its arrows: the title line keeps room for the page's actions. *@
-    <p class="page-subtitle plan-week-nav">
-        <a href="@MealPlanEndpoints.WeekUrl(_weekStart.AddDays(-7))" class="plan-week-nav__step" aria-label="@T["Plan.Previous"]" title="@T["Plan.Previous"]"><Icon Name="chevron-left" /></a>
-        <span>@PlanDates.Week(_weekStart, T)</span>
-        <a href="@MealPlanEndpoints.WeekUrl(_weekStart.AddDays(7))" class="plan-week-nav__step" aria-label="@T["Plan.Next"]" title="@T["Plan.Next"]"><Icon Name="chevron-right" /></a>
-        @if (_weekStart != MealPlan.WeekStart(_today))
-        {
-            <a href="@MealPlanEndpoints.WeekUrl(_today)" class="plan-nav__now">@T["Plan.ThisWeek"]</a>
-        }
-    </p>
-    @* The week at a glance: one chip per day, today in ink; a tap jumps to the day. *@
-    <nav class="plan-strip" aria-label="@PlanDates.Week(_weekStart, T)">
-        @foreach (var day in MealPlan.Days(_weekStart))
-        {
-            <a href="@StripHref(day)" class="plan-strip__day@(day == _today ? " is-today" : "")"
-               aria-current="@(day == _today ? "date" : null)">
-                <span class="plan-strip__name">@PlanDates.ShortWeekday(day, T)</span>
-                <span class="plan-strip__no">@day.Day</span>
-            </a>
-        }
-    </nav>
+    <PlanWeekNav WeekStart="_weekStart" Today="_today" Address="@($"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}")" />
 </header>
 
 @if (AddedRecipes is { } added)
@@ -165,14 +145,14 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         // Who eats shows once beside the day; a meal names its party only when the day's meals differ.
         var oneParty = meals.Select(m => m.Entry.AudienceKey).Distinct(StringComparer.Ordinal).Count() == 1;
         var eaters = oneParty && (Audiences.People.Count > 1 || meals[0].Eaters.Count > 1) ? meals[0].Eaters : [];
-        return @<section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="day-@day.DayNumber">
-            <h2 id="day-@day.DayNumber" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]@if (eaters.Count > 0)
+        return @<section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="@PlanLinks.DayId(day)">
+            <h2 id="@PlanLinks.DayId(day)" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]@if (eaters.Count > 0)
                 {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack Names="eaters" />}</h2>
             @if (MealPlanEndpoints.CanPlan(day, _today))
             {
                 @* One "⋯" per day: recipe, occasion and guests in its sheet. *@
                 <PlanDayAdd Day="day" Today="_today"
-                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={DefaultMeal(meals)}" : null)"
+                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? PlanLinks.Choose(day, PlanLinks.NextMeal(meals.Select(m => m.Entry))) : null)"
                             OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
                             GuestsSheet="@PlanGuests.SheetIdOf(day)" />
             }
@@ -184,42 +164,16 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     @foreach (var meal in meals)
                     {
                         <li class="plan-meal">
-                            <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
-                                <span class="plan-meal__photo" aria-hidden="true">
-                                    @if (meal.Image is { } image)
-                                    {
-                                        <img src="@image" alt="" loading="lazy" decoding="async" />
-                                    }
-                                </span>
-                                <span class="plan-meal__slot">@SlotLabel(meal.Entry)</span>
-                                <span class="plan-meal__title row__title">@meal.Title</span>
-                                <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1 && !oneParty)" />
-                                @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
-                                {
-                                    <PlanCookOnceHint Portions="meal.CookFor" Freezer="meal.Entry.FreezerPortions" ForTomorrow="meal.ForTomorrow" CookedOn="meal.CookedOn" />
-                                }
-                                @if (meal.Entry.FromFreezer)
-                                {
-                                    <PlanFreezerHint Meal="meal.Entry" />
-                                }
-                                @if (!past && meal.Leftover is { } leftover)
-                                {
-                                    <PlanLeftoverHint Role="leftover" />
-                                }
-                                @if (day > _today && !meal.Entry.FromFreezer && meal.Leftover?.EatsEarlierCooking() != true && meal.Fresh.Count > 0)
-                                {
-                                    <PlanFreshHint Items="meal.Fresh" />
-                                }
-                            </a>
+                            <PlanMealLink Meal="meal" Today="_today" Slot="@CourseLabel(meal.Entry)" LoadError="_loadError" ShowParty="@(Audiences.People.Count > 1 && !oneParty)" />
                             @{ var cookFresh = !past && meal.FromLeftovers; }
                             <PlanMealMore Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" CanMove="!past"
-                                          CookFresh="cookFresh" Prep="@(!cookFresh && meal.BatchDays is not null)"
+                                          CookFresh="cookFresh" Prep="@(!cookFresh && _batchDays.ContainsKey(meal.Entry.Id))"
                                           MoveTour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
                             @if (!past)
                             {
                                 <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
                             }
-                            @if (!cookFresh && meal.BatchDays is { } batchDays)
+                            @if (!cookFresh && _batchDays.GetValueOrDefault(meal.Entry.Id) is { } batchDays)
                             {
                                 <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
                             }
@@ -229,7 +183,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             }
             @if (MealPlanEndpoints.CanPlan(day, _today) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) && meals.Count < MealPlan.MaxPerDay)
             {
-                <a href="@($"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={MealSlot.Dinner}")" class="plan-day__dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</a>
+                <a href="@PlanLinks.Choose(day, MealSlot.Dinner)" class="plan-day__dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</a>
             }
             <div class="plan-day__actions">
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
