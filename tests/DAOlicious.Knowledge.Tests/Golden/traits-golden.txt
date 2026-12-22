@@ -638,6 +638,12 @@ Butter zum Ausbraten                   => Milk ; -
 # --- fish or plant protein before a bare cut cancels its meat (bare-cut-protein-rule) ---
 200 g Fischfiletstreifen               => Fish ; -
 2 Thunfischsteaks                      => Fish ; -
+300 g frischer Thon                    => Fish ; -
+2 Thonsteaks                           => Fish ; -
+400 g Tunafilet                        => Fish ; -
+1 Dose Tonno                           => Fish, Nickel ; -
+200 g Albacore                         => Fish ; -
+4 Mahi-Mahi-Filets                     => Fish ; -
 2 Lachssteaks                          => Fish ; -
 4 Kabeljau-Steaks                      => Fish ; -
 400 g Tofusteak                        => Soy, Nickel, BirchPollenFoods ; -

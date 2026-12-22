@@ -175,14 +175,14 @@ Status: built.
   same stamp the content decides (without form key, nonce and made-up ids), so what no stamp covers
   is corrected too: opening hours, a roadmap that was out of reach.
 - A stamp stands for one day only: `X-DAO-Stamp-Seconds` says how long it still can (midnight, or
-  04:00 when "Today for" starts anew), and a copy from before is not opened at once.
+  04:00 when "Today for" starts anew), and a copy from before is not opened at once (except at an opening of the app, 53j).
 - "When" fields of the diary carry the moment they were filled (`data-now`); `js/app.js` moves
   value and limit on when the page or its sheet opens. A time someone picked stays.
 - Every post, and every address that only redirects (choose people, language, theme), makes the
   copies from before untrusted, also when the stamp stays: a page can show what the stamp does
   not cover (a running import). Pages that follow a running job (`data-autorefresh`) are never
   answered from the store.
-- Everything else stays network-first with the 6 s fallback of ADR 0017: older or unknown copies,
+- Everything else stays network-first with the 6 s fallback of ADR 0017: older or unknown copies (openings: 53j),
   a reload, the cooking mode and the edit forms (they hold refreshes back, so an old copy would
   stay), the kitchen card (full screen holds them back as well, and a waiter must not read a card
   without the newest allergy), a full load whose script files are no longer stored (after a
@@ -278,12 +278,32 @@ first have to wake from suspend, and after a deploy the page's style and script 
   measured on the phone itself instead of guessed. Only the first full load of an opened app
   counts. How to read them: the service worker answers a slow start from the stored page after
   6 s (`NETWORK_WAIT_MS`), so a first byte of about 6000 ms means "6 s or longer", and with
-  53e a few ms mean the stored page opened at once. Part 2 changes that code and marks such
-  openings.
-- Part 2, after 53e: an opening shows the stored start page at once even when the device
-  cannot yet tell whether it is current (a new day, a change by someone else while the app
-  was closed), and refreshes it in place when the fresh page differs; without a stored copy
-  the network wait stays.
+  53e a few ms mean the stored page opened at once.
+- Part 2 (built, `sw.js` "Opening the app"): an opening is a full load, not a reload, with no
+  other window of ours. It shows the stored page at once even when the device cannot yet tell
+  whether it is current (a new day, a change by someone else while the app was closed), and
+  refreshes it in place when the fresh page differs; without a stored copy the wait stays.
+  - Still waiting for the server: a copy older than the own last post, from another look, of a
+    running job, older than a week, without its script files, or past its day when it was made for
+    people or guests chosen for that day (`X-DAO-Day-Choice`: the expired cookie changes nothing
+    the worker would hear of, and the verdicts are for other people).
+  - Past its day, "today" on the copy is the day before: submit buttons marked `data-day-bound`
+    (cooked, no complaints, day marks, planning, filling the week) come up disabled until the fresh page is there. A new
+    form that stores something for a fixed day marks its button the same way.
+  - Until the check has answered the copy, also one with the newest stamp the device knows, carries `data-opening`, and `js/opening.js` keeps a tap that
+    would open a sheet with a form: the sheet opens on the page that is right. So no sheet
+    starts from yesterday's day marks or an old note, and none holds the refresh back with a button that
+    is off. The tapped button (or the one that opened the sheet it was in) shows as busy with the progress
+    line until then. A sheet needs nothing for this. `/profile…` and copies with a sheet open from the start wait.
+  - A copy without `X-DAO-Day-Choice` is from before this release and waits as well.
+  - An own post makes the stored start page untrusted, so the worker fetches it again 1 s after
+    the last post; closing the app after a tap no longer costs the next opening.
+  - The check behind an opening waits for a restarting server (like a page does). When the fresh page
+    names other files than the copy, they are stored first. When its scripts are not the ones running
+    (`js/app.js` compares, for every check), the app loads in full once it is idle, on whichever page is
+    open by then; a kept tap comes along. A copy from before a deploy under current scripts refreshes in place.
+  - Tests: "Opening the app" in `instant-pages.fresh.spec.ts`, `DeviceLookTests`. Not testable
+    here: iOS itself; the launches on `/ops/status` show it.
 - If part 1 shows the machine's wake as the main cost, keeping it running is a cost question
   for the maintainer (cost brake), with the measured numbers.
 
@@ -296,7 +316,8 @@ first have to wake from suspend, and after a deploy the page's style and script 
 ## Risks
 - A stored page shown with a stale verdict after a settings change on another device: the
   stamp covers settings too (they are household store writes), and settings changes are not
-  instant actions, so the device that changed them gets fresh pages.
+  instant actions, so the device that changed them gets fresh pages. An opening of the app (53j)
+  skips the stamp: there the old verdict shows until the check has answered.
 - Double effects from replays: explicit states and device ids (53c).
 - Flicker when a refreshed page lands: the refresh in place keeps scroll and open sections
   (`liveCheck` does already); E2E watches for layout shift during the refresh.
