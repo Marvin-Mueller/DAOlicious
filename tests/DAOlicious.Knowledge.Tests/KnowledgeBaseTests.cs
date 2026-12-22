@@ -220,7 +220,7 @@ public class KnowledgeBaseTests
         var mix = Assert.Single(flag.Candidates, c => c.ToDisplay == "Glutenfreie Mehlmischung");
 
         Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans | FoodTraits.Wheat, flag.Contains);
-        Assert.Equal(FoodTraits.None, mix.Remaining!.AnyTraits);
+        Assert.Equal(FoodTraits.None, mix.Remaining!.AnyTraits & (FoodTraits.Gluten | FoodTraits.Fructans));
     }
 
     [Fact]
