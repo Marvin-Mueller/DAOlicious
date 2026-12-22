@@ -7,20 +7,21 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject NavigationManager Navigation
+@inject SamplePlan Shared
 @* The app's week and its sheets over one plan in memory: a sheet stands on a page of its own here, and
    leads back to the week as in the app. *@
-@if (MealId is not null && _plan.Find(m => m.Id == MealId) is { } meal)
+@if (MealId is not null && Shared.Plan.Find(m => m.Id == MealId) is { } meal)
 {
-    <PlanMealSheet @key="MealId" Meal="meal" Title="@Recipes[meal.RecipeId].Title" Today="Today" Plan="_plan" Cooked="@(meal.Day == Today ? _cooked : null)"
-                   FromLeftovers="CookOnce.CookedIn(_plan).ContainsKey(MealId)"
-                   OnMove="slot => Leave(slot.Day, [.. MealPlan.Move(_plan, MealId, slot.Day, slot.Meal).Entries])" OnCooked="() => _cooked = true"
-                   OnCookFresh="() => Leave(meal.Day, [.. _plan.Select(m => m.Id == MealId ? m with { Leftovers = false } : m)])"
-                   OnRemove="() => Leave(meal.Day, [.. _plan.Where(m => m.Id != MealId)])" />
+    <PlanMealSheet @key="MealId" Meal="meal" Title="@Recipes[meal.RecipeId].Title" Today="Today" Plan="Shared.Plan" Cooked="@(meal.Day == Today ? Shared.Cooked : null)"
+                   FromLeftovers="CookOnce.CookedIn(Shared.Plan).ContainsKey(MealId)"
+                   OnMove="slot => Leave(slot.Day, [.. MealPlan.Move(Shared.Plan, MealId, slot.Day, slot.Meal).Entries])" OnCooked="() => Shared.Cooked = true"
+                   OnCookFresh="() => Leave(meal.Day, [.. Shared.Plan.Select(m => m.Id == MealId ? m with { Leftovers = false } : m)])"
+                   OnRemove="() => Leave(meal.Day, [.. Shared.Plan.Where(m => m.Id != MealId)])" />
 }
 else if (RecipeId is not null)
 {
-    <PlanRecipeSheet @key="RecipeId" RecipeId="@RecipeId" Title="@Recipes[RecipeId].Title" Party="Everyone" Today="Today" Plan="_plan" Day="PlanDays.Parse(DayRaw)"
-                     Meal="@(PlanDays.ParseMeal(MealRaw) ?? MealSlot.Dinner)" OnPlan="@(slot => Leave(slot.Day, [.. _plan, Planned(slot.Day, slot.Meal, RecipeId)]))" />
+    <PlanRecipeSheet @key="RecipeId" RecipeId="@RecipeId" Title="@Recipes[RecipeId].Title" Party="Everyone" Today="Today" Plan="Shared.Plan" Day="PlanDays.Parse(DayRaw)"
+                     Meal="@(PlanDays.ParseMeal(MealRaw) ?? MealSlot.Dinner)" OnPlan="@(slot => Leave(slot.Day, [.. Shared.Plan, SamplePlan.Planned(slot.Day, slot.Meal, RecipeId)]))" />
 }
 else if (PlanDays.Parse(DayRaw) is { } day && PlanDays.ParseMeal(MealRaw) is { } chosen)
 {
@@ -29,7 +30,7 @@ else if (PlanDays.Parse(DayRaw) is { } day && PlanDays.ParseMeal(MealRaw) is { }
 else
 {
     var week = MealPlan.WeekStart(PlanDays.Parse(From) ?? Today);
-    <PlanWeek Meals="@ShownMeal.Week(_plan, week, _ => MealParty.Of(Everyone), Recipes.GetValueOrDefault)" WeekStart="week" Today="Today" ShowEaters="true" />
+    <PlanWeek Meals="@ShownMeal.Week(Shared.Plan, week, _ => MealParty.Of(Everyone), Recipes.GetValueOrDefault)" WeekStart="week" Today="Today" ShowEaters="true" />
 }
 
 @if (_ready)
@@ -38,8 +39,7 @@ else
 }
 
 @code {
-    // A Wednesday, so the week has days that are over.
-    private static readonly DateOnly Today = new(2026, 12, 23);
+    private static DateOnly Today => SamplePlan.Today;
 
     private static readonly PersonProfile Alex = new("alex", "Alex", new IntoleranceSettings(HistamineActive: true, LactoseActive: true, AssumeFresh: true)),
         Kim = new("kim", "Kim", IntoleranceSettings.Default);
@@ -52,13 +52,6 @@ else
         Recipe("bake", "Kartoffelgratin", "kartoffel"),
     }.ToDictionary(r => r.Id, StringComparer.Ordinal);
 
-    private List<PlannedMeal> _plan =
-    [
-        Planned(Today.AddDays(-2), MealSlot.Dinner, "bake"), Planned(Today, MealSlot.Lunch, "rice"), Planned(Today, MealSlot.Dinner, "soup"),
-        Planned(Today.AddDays(1), MealSlot.Dinner, "soup"), Planned(Today.AddDays(2), MealSlot.Dinner, "trout"),
-    ];
-
-    private bool _cooked;
     private bool _ready;
 
     [Parameter] public string? MealId { get; set; }
@@ -78,15 +71,12 @@ else
 
     private void Leave(DateOnly day, List<PlannedMeal> plan)
     {
-        _plan = plan;
+        Shared.Plan = plan;
         Navigation.NavigateTo(PlanLinks.Day(day));
     }
 
     private static IReadOnlyList<RecipeListItem> Find(string query) =>
         new DeviceRecipeList([.. Recipes.Values.Select(r => r.ListItem("2026-12-01", Everyone.Settings))], Everyone.People, 12).Shown(new RecipeListView(Query: query));
-
-    private static PlannedMeal Planned(DateOnly day, MealSlot meal, string recipe) =>
-        new(string.Create(CultureInfo.InvariantCulture, $"{recipe}-{day.Day}-{meal}"), day, meal, recipe, "", PartySelection.AllKey);
 
     private static RecipeDetail Recipe(string id, string title, string ingredient) => new(id, title, "", Verdict.Green, HasUnfixableCore: false,
         [new RecipeIngredientDto($"500 g {ingredient}", ingredient, 500, "g", "Defining")], [], [], TotalTimeMinutes: 35);

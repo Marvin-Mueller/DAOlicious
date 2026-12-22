@@ -133,6 +133,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
 | 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite on the top bar, note and portions as native sheets, sent through the outbox | UI half: yes | done, see "Changing a recipe as built" |
 | 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, cached on the device, on the list and the recipe page | server and cache: yes | open, after 18c-4f |
+| 18c-4h `app-week-plan` | The tab "Woche": the week with dishes and lights, plan, move and remove a dish, "cooked" | UI half, move and "cooked": yes | done, see "Week plan as built" |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -342,6 +343,27 @@ they count on the device at once and wait in an outbox lane of their own (`Outbo
 - A refused change (usually the recipe was deleted meanwhile) shows on the recipe list until closed,
   with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
 - The list's filter "Favourites" works in the app now, and its search finds words from the notes.
+
+**Week plan as built (18c-4h).** `PlanWeek` (`DAOlicious.UI`) is the tab "Woche"; the web's
+`/week` shares its week strip, dish link and hints (`PlanWeekNav`, `PlanMealLink`) and the rating of the
+dishes (`ShownMeal.Week`: each dish for its own party, leftovers and fresh buying included).
+
+- Three native sheets: `/week/choose` asks for a recipe for one meal (fitting ones for "Today for", with a
+  search), `/recipe/{id}/plan` plans it (also from the recipe's bar), `/week/meal/{id}` changes one dish. Each
+  leads back to the day in the week.
+- **Moving** is a change of its own in `/week-plan/sync` (`AppPlanChangeKind.Move`), with the rules of the web's
+  "Verschieben" (`MealPlanEndpoints.Move`). It names the day wanted, so sent twice it changes nothing. An
+  older server does not know it and refuses the change, which the week then says.
+- A request never plans a dish and takes one away from its meal: repeated after a lost answer, the plan would
+  find the meal empty and bring the dish back (`DeviceSync.Batch`). Once a move waits, removing the dish
+  takes nothing back but goes out last.
+- "Cooked" writes the diary of everyone the dish was planned for whose diary this account may write
+  (`CookedMeals`, the web's rule too), once a day.
+- The lines to buy fresh on the cooking day follow a moved dish on the server; the shopping list on the
+  device shows it after the next sync.
+- On the web only, behind "⋯" in the bar: the printed menu, and the week itself for occasions, guests, meal prep,
+  freezer, filling the week, budget and shopping for it. Photos come with 18c-4g; until then a dish shows
+  its first letter.
 
 ### Data on the device (18c-2b2)
 

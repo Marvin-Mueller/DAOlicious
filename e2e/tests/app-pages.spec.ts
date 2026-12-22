@@ -251,7 +251,7 @@ test('Week: a free evening asks for a recipe, which lands on that day', async ({
   await page.locator('.row', { hasText: 'Kartoffelgratin' }).click();
   await page.getByRole('button', { name: 'Einplanen' }).click();
   await expect(day(page, 'Samstag')).toContainText('Kartoffelgratin');
-  await expect(day(page, 'Samstag').getByRole('link', { name: 'Abendessen' })).toHaveCount(0);
+  await expect(day(page, 'Samstag').getByRole('link', { name: 'Abendessen', exact: true })).toHaveCount(0);
 });
 
 test('Week: a dish moves to another day and meal, and can be removed', async ({ page }) => {
