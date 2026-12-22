@@ -399,8 +399,9 @@ public static partial class ShoppingList
     private static string WithoutQuantity(string raw, string? unit, bool hasAmount)
     {
         var tokens = (raw ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var start = 0;
-        while (start < tokens.Length && tokens[start].Any(c => char.IsDigit(c) || c is '½' or '¼' or '¾'))
+        // "je 1 gelbe und rote Peperoni": the stored amount already counts both.
+        var start = hasAmount && tokens.Length > 1 && IngredientAmount.IsEach(tokens, 1) && tokens[1].Any(IsNumberSign) ? 1 : 0;
+        while (start < tokens.Length && tokens[start].Any(IsNumberSign))
         {
             start++;
         }
@@ -418,6 +419,8 @@ public static partial class ShoppingList
 
         return string.Join(' ', tokens.Skip(start));
     }
+
+    private static bool IsNumberSign(char c) => char.IsDigit(c) || FractionSigns.Value(c) is not null;
 
     private static string FormatQuantity(IEnumerable<ShoppingEntry> entries)
     {
