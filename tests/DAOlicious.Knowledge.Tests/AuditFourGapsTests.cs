@@ -1,0 +1,93 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Names of the fourth accuracy audit (docs/knowledge-base/accuracy-audits.md, sources.md GAP): each
+/// one takes the histamine rating of the list entry whose wording covers it, new foods state their
+/// allergens, and what no entry covers stays a gap on purpose. A fixture with only the target
+/// entries keeps the test independent of the full list.
+/// </summary>
+public class AuditFourGapsTests
+{
+    private const string TargetFixture = """
+        [
+          { "name": "Rindfleisch frisch", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Schweinefleisch frisch", "canonical_name": "schweinefleisch frisch", "category": "MeatEggs", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Kalbfleisch", "canonical_name": "kalbfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Ente", "canonical_name": "ente", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Entrecôte", "canonical_name": "entrecôte", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Salami", "canonical_name": "salami", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Eiweiß", "canonical_name": "eiweiß", "category": "MeatEggs", "class": "Uncertain", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Schokolade", "canonical_name": "schokolade", "category": "Other", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines"], "freshness_dependent": false },
+          { "name": "Haferflocken", "canonical_name": "haferflocken", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Getreide", "canonical_name": "getreide", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Teigwaren", "canonical_name": "teigwaren", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Reis", "canonical_name": "reis", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Mozzarella", "canonical_name": "mozzarella", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Bouillon", "canonical_name": "bouillon", "category": "Other", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Apfel", "canonical_name": "apfel", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Himbeere", "canonical_name": "himbeere", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Kürbis", "canonical_name": "kürbis", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Ingwer", "canonical_name": "ingwer", "category": "Spices", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Tierische Fette", "canonical_name": "tierische fette", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """;
+
+    private static readonly KnowledgeBase Kb =
+        KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(TargetFixture, "[]"));
+
+    [Theory]
+    [InlineData("rindshuft", ToleranceClass.WellTolerated)]
+    [InlineData("entrecôtes doubles", ToleranceClass.WellTolerated)]
+    [InlineData("schweinsbrust", ToleranceClass.Uncertain)]
+    [InlineData("kalbsbrust", ToleranceClass.WellTolerated)]
+    [InlineData("entenbrüstli", ToleranceClass.WellTolerated)]
+    [InlineData("salamischeiben", ToleranceClass.Avoid)]
+    [InlineData("schokoladen-würfeli", ToleranceClass.Avoid)]
+    [InlineData("schokowürfeli", ToleranceClass.Avoid)]
+    [InlineData("feine haferflöckli", ToleranceClass.WellTolerated)]
+    [InlineData("frisches eiweiss", ToleranceClass.Uncertain)]
+    [InlineData("hühnerbouillon-pulver", ToleranceClass.Avoid)]
+    [InlineData("burrata", ToleranceClass.WellTolerated)]
+    [InlineData("naturtrüber apfelsaft", ToleranceClass.WellTolerated)]
+    [InlineData("riso venere", ToleranceClass.WellTolerated)]
+    [InlineData("teffmehl", ToleranceClass.WellTolerated)]
+    [InlineData("kürbispüree", ToleranceClass.WellTolerated)]
+    [InlineData("tiefgekühlte beerenmischung", ToleranceClass.Avoid)]
+    [InlineData("ginger beer", ToleranceClass.Uncertain)]
+    [InlineData("bratcrème", ToleranceClass.WellTolerated)]
+    public void AuditName_TakesTheClassOfTheEntryThatCoversIt(string canonical, ToleranceClass expected)
+    {
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+        Assert.Equal(expected, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
+    }
+
+    [Theory]
+    [InlineData("erdnussöl")]
+    [InlineData("sesamöl")]
+    [InlineData("glace")]
+    [InlineData("gelato fior di latte")]
+    [InlineData("shirataki")]
+    [InlineData("shirataki-nudeln")]
+    [InlineData("sauerteigextrakt")]
+    [InlineData("zuckeraugen")]
+    public void NoListEntryCoversIt_StaysAHistamineGap(string canonical) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
+
+    /// <summary>Some mixes hold spinach and rocket, both to be avoided: a lettuce rating would be too kind.</summary>
+    [Fact]
+    public void BabyLeafSalad_StaysUnknown() =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("jungsalat", "jungsalat"));
+
+    [Theory]
+    [InlineData("räucherchips")]
+    [InlineData("räucherspäne")]
+    public void WoodForSmoking_IsNoFood(string canonical) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+
+    /// <summary>The ending joins only by a hyphen, and only to the word right before it.</summary>
+    [Fact]
+    public void PowderAsAWordOfItsOwn_NamesNoFood() =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("weisses pulver", "weisses pulver"));
+}

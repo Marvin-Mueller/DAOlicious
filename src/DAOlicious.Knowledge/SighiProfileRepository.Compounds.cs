@@ -6,7 +6,7 @@ namespace DAOlicious.Knowledge;
 public sealed partial class SighiProfileRepository
 {
     /// <summary>Endings that are not the head of a compound ("Hühnerbrühe<b>pulver</b>").</summary>
-    private static readonly string[] NonHeadEndings = ["pulver", "paste", "konzentrat", "granulat", "würfel", "wuerfel"];
+    private static readonly string[] NonHeadEndings = ["pulver", "paste", "konzentrat", "granulat", "würfel", "wuerfel", "würfeli", "wuerfeli"];
 
     /// <summary>
     /// Spices called pepper that are none (allspice, Sichuan, pink peppercorns, long pepper): the
@@ -72,7 +72,11 @@ public sealed partial class SighiProfileRepository
             return null;
         }
 
-        var word = words[^1];
+        // "Hühnerbouillon-Pulver", "Schokoladen-Würfeli": the hyphen joins the ending to its food.
+        var word = words.Length > 1 && NonHeadEndings.Contains(words[^1], StringComparer.Ordinal)
+            && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal)
+                ? words[^2] + words[^1]
+                : words[^1];
         var linked = false;
         foreach (var ending in NonHeadEndings)
         {

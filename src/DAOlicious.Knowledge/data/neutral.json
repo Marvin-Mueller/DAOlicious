@@ -84,6 +84,9 @@
     { "name": "muffinförmchen", "reason": "Paper cake case, not eaten [NF]" },
     { "name": "muffinpapierförmchen", "reason": "Paper cake case, not eaten [NF]" },
     { "name": "gefrierbeutel", "reason": "Freezer bag, not eaten [NF]" },
-    { "name": "spritzbeutel", "reason": "Piping bag, not eaten [NF]" }
+    { "name": "spritzbeutel", "reason": "Piping bag, not eaten [NF]" },
+    { "name": "räucherchip", "reason": "Wood chips for smoking, burnt and not eaten [NF]" },
+    { "name": "räucherspän", "reason": "Wood shavings for smoking, burnt and not eaten [NF]" },
+    { "name": "räuchermehl", "reason": "Sawdust for smoking, burnt and not eaten [NF]" }
   ]
 }

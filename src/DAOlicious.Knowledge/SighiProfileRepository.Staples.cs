@@ -14,6 +14,8 @@ public sealed partial class SighiProfileRepository
     private const string FreshBeef = "rindfleisch frisch";
     private const string FreshPork = "schweinefleisch frisch";
     private const string FreshMutton = "schaffleisch";
+    private const string FreshVeal = "kalbfleisch frisch";
+    private const string FreshDuck = "ente";
     private const string MincedMeat = "hackfleisch vorverpackt";
 
     /// <summary>Animal word at the start of a meat cut ("Hähnchen|brustfilet", "Rinder|hack").</summary>
@@ -28,10 +30,14 @@ public sealed partial class SighiProfileRepository
         ["poulet"] = FreshPoultry,
         ["geflügel"] = FreshPoultry,
         ["rinder"] = FreshBeef,
+        ["rinds"] = FreshBeef,
         ["rind"] = FreshBeef,
         ["schweine"] = FreshPork,
+        ["schweins"] = FreshPork,
         ["schwein"] = FreshPork,
         ["lamm"] = FreshMutton,
+        ["kalbs"] = FreshVeal,
+        ["enten"] = FreshDuck,
     };
 
     /// <summary>Fresh cuts, longest first so "brustfilet" wins over "filet".</summary>
@@ -39,7 +45,8 @@ public sealed partial class SighiProfileRepository
     [
         "oberschenkelfilets", "oberschenkelfilet", "brustfilets", "brustfilet", "innenfilet",
         "oberschenkel", "geschnetzeltes", "schnitzel", "schenkel", "keulen", "keule", "filets",
-        "filet", "brust", "braten", "gulasch", "steaks", "steak", "fleisch",
+        "filet", "brust", "brüste", "brüstli", "braten", "gulasch", "steaks", "steak", "fleisch",
+        "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hohrücken",
     ];
 
     private static readonly string[] MinceCuts = ["hackfleisch", "hack"];

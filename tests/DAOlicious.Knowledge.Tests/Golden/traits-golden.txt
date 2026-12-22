@@ -1332,3 +1332,21 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 1 TL Za'atar                           => - ; Sesame
 1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
 1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
+
+# --- gaps of the fourth accuracy audit (audit4-gaps) ---
+250 g Shirataki                        => - ; -
+200 g Shirataki-Nudeln                 => - ; -
+200 g Konjaknudeln                     => - ; -
+1 TL Konjakmehl                        => - ; -
+150 g Teffmehl                         => - ; -
+150 g Teff-Mehl                        => - ; -
+200 g Riso Venere                      => - ; -
+400 g Kürbispüree                      => - ; -
+300 g tiefgekühlte Beerenmischung      => Salicylates, Sorbitol ; -
+2 dl Ginger Beer                       => Salicylates ; Alcohol, Fructose, Sorbitol
+1 EL Bratcrème                         => Milk ; -
+2 Kugeln Gelato Fior di Latte          => Milk ; -
+1 Burratina                            => Milk ; AnimalRennet
+1 EL Sauerteigextrakt                  => Gluten, Fructans ; Wheat
+1 EL Sauerteig-Extrakt                 => Gluten, Fructans ; Wheat
+12 Zuckeraugen                         => - ; Soy, Meat, Pork, MammalMeat
