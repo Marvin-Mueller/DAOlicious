@@ -68,6 +68,22 @@ public sealed partial class NameTranslationsTests
         Assert.Empty(missing);
     }
 
+    /// <summary>The substitute sheet tells a line's swaps apart by the shown name.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void SwapsOfOneEntry_KeepDistinctNames(string language)
+    {
+        var merged = TraitMatcher.LoadEmbedded().Entries
+            .SelectMany(e => e.Alternatives.Select(a => a.ToDisplay).Distinct(StringComparer.Ordinal)
+                .GroupBy(german => Names.For(german)![language], StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Count() > 1)
+                .Select(g => $"{e.Key}: {string.Join(", ", g)}"))
+            .ToList();
+
+        Assert.Empty(merged);
+    }
+
     [Theory]
     [InlineData(KnowledgeBase.LabelCheckNote)]
     [InlineData(KnowledgeBase.EitherOrNote)]
