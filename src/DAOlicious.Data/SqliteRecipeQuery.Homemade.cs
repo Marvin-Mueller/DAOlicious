@@ -52,6 +52,64 @@ public sealed partial class SqliteRecipeQuery
         return links;
     }
 
+    /// <inheritdoc/>
+    public IReadOnlyList<string> RecipesWith(string ingredient) =>
+        Visible(texts => texts.ByIngredient.GetValueOrDefault(StoredHomemadeLink.Key(ingredient)) ?? []);
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> RecipesNamed(string ingredient) =>
+        Visible(texts => texts.Titles.Where(t => HomemadeTitles.Names(t.Title, ingredient)).Select(t => t.Id));
+
+    /// <summary>Titles and ingredients of every stored recipe, for the homemade sheets.</summary>
+    private sealed record HomemadeTexts(IReadOnlyList<(string Id, string Title)> Titles, IReadOnlyDictionary<string, List<string>> ByIngredient);
+
+    private (string Key, HomemadeTexts Texts)? _texts;
+
+    private IReadOnlyList<string> Visible(Func<HomemadeTexts, IEnumerable<string>> pick)
+    {
+        using var conn = OpenConnection();
+        // Same cache rule as the names: read again only after an import or a delete.
+        var key = Stamp(conn);
+        HomemadeTexts? texts;
+        lock (_namesLock)
+        {
+            texts = _texts is { } cached && cached.Key == key ? cached.Texts : null;
+        }
+
+        if (texts is null)
+        {
+            texts = ReadTexts(conn);
+            lock (_namesLock)
+            {
+                _texts = (key, texts);
+            }
+        }
+
+        string[] found = [.. pick(texts)];
+        return found.Length == 0 ? [] : [.. found.Where(RecipeHouseholds.Visibility(conn, household ?? RecipeHouseholds.Home))];
+    }
+
+    private static HomemadeTexts ReadTexts(SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, title, ingredients_json FROM recipes ORDER BY title, id";
+        var titles = new List<(string, string)>();
+        var byIngredient = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            var id = reader.GetString(0);
+            titles.Add((id, reader.IsDBNull(1) ? "" : reader.GetString(1)));
+            foreach (var name in (reader.IsDBNull(2) ? [] : DeserializeIngredients(reader.GetString(2)))
+                .Select(l => StoredHomemadeLink.Key(l.CanonicalName)).Where(n => n.Length > 0).Distinct(StringComparer.Ordinal))
+            {
+                (byIngredient.TryGetValue(name, out var ids) ? ids : byIngredient[name] = []).Add(id);
+            }
+        }
+
+        return new HomemadeTexts(titles, byIngredient);
+    }
+
     private static bool HasTable(SqliteConnection conn, string table)
     {
         using var exists = conn.CreateCommand();

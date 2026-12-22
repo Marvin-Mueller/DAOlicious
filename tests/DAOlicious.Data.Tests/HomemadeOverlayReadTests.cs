@@ -158,4 +158,53 @@ public sealed class HomemadeOverlayReadTests : IDisposable
     [InlineData("Weißbrot", "Weissbrot")]
     public void Key_IgnoresCaseAndSpaces(string one, string other) =>
         Assert.Equal(StoredHomemadeLink.Key(one), StoredHomemadeLink.Key(other));
+
+    [Fact]
+    public void RecipesWithAndNamed_ReadOnlyTheHouseholdsRecipes()
+    {
+        Create(null);
+        using (var conn = new SqliteConnection(Cs))
+        {
+            conn.Open();
+            conn.Execute("""
+                INSERT INTO recipes (id, title, source_url, verdict, has_unfixable_core, ingredients_json, flags_json, ingested_at) VALUES
+                ('stock', 'Unsere Gem\u00FCsebouillon', 'manual', 0, 0, '[]', '[]', 'x'),
+                ('theirs', 'Gem\u00FCsebouillon', 'manual', 0, 0, '[{"raw":"1 l","canonical_name":"gem\u00FCsebouillon"}]', '[]', 'x'),
+                ('stew', 'Eintopf', 'manual', 0, 0, '[{"raw":"1 l","canonical_name":"Gem\u00FCsebouillon"}]', '[]', 'x')
+                """.Replace("\\u00FC", "\u00FC", StringComparison.Ordinal));
+            conn.Execute("INSERT INTO recipe_households VALUES ('stock', 'home', 'x'), ('stew', 'home', 'x'), ('theirs', 'family-2', 'x')");
+        }
+
+        var query = new SqliteRecipeQuery(Cs, "home");
+
+        Assert.Equal(["stew"], query.RecipesWith("GEM\u00DCSEBOUILLON"));
+        Assert.Equal(["stock"], query.RecipesNamed("gem\u00FCsebouillon"));
+        Assert.Empty(query.RecipesWith("pesto"));
+    }
+
+    [Theory]
+    [InlineData("Unsere Gem\u00FCsebouillon", "gem\u00FCsebouillon", true)]
+    [InlineData("Pesto selber machen", "pesto", true)]
+    [InlineData("Pesto, selbst gemacht", "Pesto", true)]
+    [InlineData("Basilikum-Pesto (250 g)", "pesto", true)]
+    [InlineData("Bouillon ohne Hefe", "bouillon", true)]
+    [InlineData("Pasta mit Pesto", "pesto", false)]
+    [InlineData("Pesto-Pasta", "pesto", false)]
+    [InlineData("Spaghetti al Pesto", "pesto", false)]
+    [InlineData("Penne alla Panna", "panna", false)]
+    [InlineData("Poulet \u00E0 la Moutarde", "moutarde", false)]
+    [InlineData("Sole au Beurre", "beurre", false)]
+    [InlineData("Pesto alla Genovese", "pesto", true)]
+    [InlineData("Erdnussbutter", "butter", false)]
+    [InlineData("Cr\u00E8me de Cassis", "cr\u00E8me de cassis", true)]
+    [InlineData("Unsere Cr\u00E8me de Cassis, selbst gemacht", "cr\u00E8me de cassis", true)]
+    [InlineData("Kir mit Cr\u00E8me de Cassis", "cr\u00E8me de cassis", false)]
+    [InlineData("Cr\u00E8me de Cassis (500 ml)", "cr\u00E8me de cassis", true)]
+    [InlineData("Leche de coco", "leche", false)]
+    [InlineData("Leche de coco (1 l)", "leche", false)]
+    [InlineData("Leche de coco", "leche de coco", true)]
+    [InlineData("", "butter", false)]
+    [InlineData("Butter", "", false)]
+    public void Title_IsTheIngredient_OnlyAsItsName(string title, string ingredient, bool expected) =>
+        Assert.Equal(expected, HomemadeTitles.Names(title, ingredient));
 }

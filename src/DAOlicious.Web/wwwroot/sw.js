@@ -24,8 +24,12 @@ const MAX_PAGES = 80;
 const MAX_ASSETS = 200;
 // Tab icons: browsers may ask for them at any time, offline too, so they are stored on install.
 const ICONS = ['/favicon.svg', '/favicon.png'];
+// All styles and all scripts of the app, one file each: every stored page needs them, so they are
+// never trimmed, and only the newest of each kind is kept.
+const BUNDLE = /^\/(css|js)\/bundle\.[0-9a-f]+\.\1$/;
 const MAX_KEEP = 30;
 const NETWORK_WAIT_MS = 6000;
+const BUNDLE_WAIT_MS = 2000; // shorter: a page's styles block it from showing at all
 const RESTART_WAIT_MS = 45000;
 const RESTART_CODES = [502, 503, 504];
 
@@ -231,16 +235,44 @@ async function savePage(url, res) {
 async function asset(event, req, url) {
     const cache = await caches.open(ASSETS);
     const cached = await cache.match(req);
-    const refresh = fetch(req).then(async res => {
-        if (res.ok && res.type === 'basic') {
+    const isBundle = BUNDLE.test(url.pathname);
+    if (cached && isBundle) return cached;
+    // Past the browser's HTTP cache: it would answer an older bundle with the immutable header from
+    // the days when that one was current, and it would replace the newest.
+    const refresh = fetch(req, isBundle ? { cache: 'reload' } : undefined).then(async res => {
+        // An old bundle address answers with today's content, not immutable: never stored as the old one.
+        const current = !isBundle || (res.headers.get('cache-control') ?? '').includes('immutable');
+        if (res.ok && res.type === 'basic' && current) {
             await cache.put(req, res.clone());
-            await trim(cache, MAX_ASSETS);
+            if (isBundle) await dropOtherBundles(cache, url.pathname);
+            await trim(cache, MAX_ASSETS, key => BUNDLE.test(new URL(key.url).pathname));
         }
         return res;
     });
+    if (isBundle) {
+        event.waitUntil(refresh.catch(() => { /* offline */ })); // may arrive after the stored one was shown
+        return bundleOrStored(cache, url.pathname, refresh);
+    }
     if (!cached) return refresh;
     if (!fingerprinted(url.pathname)) event.waitUntil(refresh.catch(() => { /* offline: keep the copy */ }));
     return cached;
+}
+
+const bundlesLike = async (cache, path) => (await cache.keys())
+    .filter(k => new URL(k.url).pathname.match(BUNDLE)?.[1] === path.match(BUNDLE)[1]);
+
+async function dropOtherBundles(cache, path) {
+    for (const key of await bundlesLike(cache, path)) if (new URL(key.url).pathname !== path) await cache.delete(key);
+}
+
+// A page stored before a deploy names an older bundle: without a connection, or with one that does
+// not answer in time, it gets the one the device holds, as the server does for old addresses.
+async function bundleOrStored(cache, path, network) {
+    const [key] = await bundlesLike(cache, path);
+    const stored = key && await cache.match(key);
+    const answer = network.catch(() => undefined);
+    const res = await (stored ? Promise.race([answer, sleep(BUNDLE_WAIT_MS)]) : answer);
+    return res?.ok ? res : stored ?? res ?? Response.error();
 }
 
 // Pre-stores pages the person will likely want offline (favourites, recipes on the
