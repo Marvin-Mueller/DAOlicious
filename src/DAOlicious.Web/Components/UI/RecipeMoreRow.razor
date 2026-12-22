@@ -1,0 +1,53 @@
+@using DAOlicious.Web.Navigation
+
+@* One entry of the page's menu (PageChrome.Menu) as a row of the "⋯" sheet. *@
+@switch (Item.Action)
+{
+    case ChromeSheet sheet:
+        <button type="button" class="more-row" popovertarget="@sheet.Id" data-more-then data-testid="@TestId">
+            <Icon Name="@Item.Icon" /><span>@Item.Label</span>
+        </button>
+        break;
+    case ChromeOpen link:
+        <a href="@link.Path" class="more-row" data-more-close data-testid="@TestId">
+            <Icon Name="@Item.Icon" /><span>@Item.Label</span>
+        </a>
+        break;
+    case ChromeSource source:
+        <a href="@source.Url" target="_blank" rel="noopener noreferrer" class="more-row" data-more-close>
+            <Icon Name="@Item.Icon" /><span>@Item.Label</span>
+        </a>
+        break;
+    case ChromePrint:
+        @* Revealed by js/print.js, which also closes this sheet before the print dialog. *@
+        <button type="button" class="more-row" data-print hidden>
+            <Icon Name="@Item.Icon" /><span>@Item.Label</span>
+        </button>
+        break;
+    case ChromeChange { Confirm: { } confirm } change:
+        @* The same inline confirmation as discarding a draft. *@
+        <details class="confirm recipe__own-delete">
+            <summary class="btn btn--quiet btn--danger"><Icon Name="@Item.Icon" />@Item.Label</summary>
+            <p class="hint">@confirm.Text</p>
+            <form method="post" action="@change.Path" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="recipeId" value="@change.RecipeId" />
+                <button type="submit" class="btn btn--secondary btn--danger">@confirm.Button</button>
+            </form>
+        </details>
+        break;
+    case ChromeChange change:
+        <form method="post" action="@change.Path" data-enhance data-close-sheet>
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@change.RecipeId" />
+            <button type="submit" class="more-row more-row--danger"><Icon Name="@Item.Icon" /><span>@Item.Label</span></button>
+        </form>
+        break;
+}
+
+@code {
+    /// <summary>The menu entry.</summary>
+    [Parameter, EditorRequired] public ChromeItem Item { get; set; } = null!;
+
+    private string TestId => $"{Item.Id}-open";
+}

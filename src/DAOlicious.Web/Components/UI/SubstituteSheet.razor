@@ -52,6 +52,10 @@
             <button type="submit" class="btn btn--quiet" data-testid="swap-unpick">@T["Swap.Sheet.Unpick"]</button>
         </form>
     }
+    @if (RecipeId is { Length: > 0 } recipeId)
+    {
+        <HomemadeSwapGroup Flag="Flag" RecipeId="@recipeId" People="People" />
+    }
     @if (Others.Count > 0)
     {
         <h3 class="swap-sheet__group">@T["Swap.Sheet.Others"]</h3>

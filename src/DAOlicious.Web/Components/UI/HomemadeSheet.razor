@@ -23,7 +23,13 @@
             @foreach (var link in _mine)
             {
                 <li>
-                    <span class="swap-sheet__name">@Capital(link.CanonicalName)</span>
+                    <span class="swap-sheet__name">
+                        @Capital(link.CanonicalName)
+                        @if (Homemade.Uses(link.CanonicalName) is > 0 and var uses)
+                        {
+                            <span class="why__detail">@T.Plural("Homemade.Uses", uses)</span>
+                        }
+                    </span>
                     <form method="post" action="@HomemadeEndpoints.UnlinkPath" data-enhance data-close-sheet>
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
@@ -46,6 +52,10 @@
                     <label class="chip">
                         <input type="radio" name="ingredient" value="@_suggested[i]" class="visually-hidden" checked="@(i == 0)" />
                         <Icon Name="check" Class="chip__check" />@Capital(_suggested[i])
+                        @if (Homemade.Uses(_suggested[i]) is > 0 and var uses)
+                        {
+                            <small class="chip__so-far">@T.Plural("Homemade.Uses", uses)</small>
+                        }
                         @if (_replaces.GetValueOrDefault(_suggested[i]) is { } other)
                         {
                             <small class="chip__so-far">@T["Homemade.SoFar", other.Title]</small>
@@ -65,7 +75,7 @@
 
 @code {
     /// <summary>Id of the sheet, opened from <see cref="RecipeMoreSheet"/>.</summary>
-    public const string SheetId = "homemade-sheet";
+    public const string SheetId = DAOlicious.Web.Recipes.RecipeChrome.HomemadeSheet;
 
     /// <summary>How many ingredients of the title are offered as chips.</summary>
     private const int MaxSuggested = 3;

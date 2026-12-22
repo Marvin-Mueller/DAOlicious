@@ -73,7 +73,7 @@
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 
     /// <summary>Id of the add sheet, for the more sheet's row.</summary>
-    public const string AddSheetId = "video-add";
+    public const string AddSheetId = DAOlicious.Web.Recipes.RecipeChrome.VideoSheet;
 
     /// <summary>Stored video addresses.</summary>
     [Parameter] public IReadOnlyList<string> Videos { get; set; } = [];
