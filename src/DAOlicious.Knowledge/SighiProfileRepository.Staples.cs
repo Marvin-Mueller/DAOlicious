@@ -52,6 +52,13 @@ public sealed partial class SighiProfileRepository
     private static partial Regex FlourGrade();
 
     /// <summary>
+    /// "Nuss" without a kind, also with an adjective ("gehackte Nuss"). No alias, because an alias
+    /// also counts as the last word of a name: "Para Nuss" and "Nuss Öl" are no nuts in general.
+    /// </summary>
+    [GeneratedRegex(@"^(?:\S+e )*nuss$", RegexOptions.CultureInvariant)]
+    private static partial Regex AnyNut();
+
+    /// <summary>
     /// Histamine profile of an everyday staple through the SIGHI group entry that covers it,
     /// by whole name or by a part word after the food. null when none applies.
     /// </summary>
@@ -66,6 +73,11 @@ public sealed partial class SighiProfileRepository
         if (HistamineAliases.TryGetValue(name, out var alias))
         {
             return alias;
+        }
+
+        if (AnyNut().IsMatch(name))
+        {
+            return "nüsse";
         }
 
         if (name.Contains(' ', StringComparison.Ordinal))

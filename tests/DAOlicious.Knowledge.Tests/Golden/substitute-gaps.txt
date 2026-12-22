@@ -1402,6 +1402,7 @@ Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
 Nickel walnusshaelfte
+Nickel walnussmehl
 Nickel zimtstern
 
 ## open: No substitute fixes Nightshades for these entries yet.

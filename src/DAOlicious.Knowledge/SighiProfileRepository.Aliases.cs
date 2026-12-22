@@ -130,7 +130,7 @@ public sealed partial class SighiProfileRepository
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
             ("walnuss", ["baumnuss"]),
             ("mandeln", ["mandel", "mandelmus", "rauchmandel"]),
-            ("nüsse", ["nuss", "haselnuss", "pistazie", "pekannuss", "paranuss"]),
+            ("nüsse", ["haselnuss", "pistazie", "pekannuss", "paranuss"]),
             ("apfel", ["äpfel"]),
             ("kokosnuss", ["kokosraspel", "kokosflocken"]),
             ("agavendicksaft", ["agavensirup"]),

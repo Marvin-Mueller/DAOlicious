@@ -14,14 +14,18 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 internal static partial class NutForms
 {
-    private const string Hyphen = @"[-\u2010\u2011]?";
+    /// <summary>
+    /// Written as one word, with a hyphen or apart ("Walnuss Kerne"). Not after "Mandeln ": next to
+    /// a plural, "Mehl" is a food of its own and its wheat has to stay.
+    /// </summary>
+    private const string Gap = @"(?:[-\u2010\u2011]|(?<!mandeln)\x20)?";
     private const string Half = "h(?:ä|ae)lften?";
 
     private const string Cut =
-        $"kern(?:e|en)?|st(?:ü|ue)ck(?:e|en|chen|li)?|(?:bl|pl)(?:ä|ae)ttchen|bl(?:ä|ae)tter|stift(?:e|en|chen|li)?|splittern?|scheiben?|bruch|{Half}";
+        $"kern(?:e|en)?|st(?:ü|ue)ck(?:e|en|chen|li)?|(?:bl|pl)(?:ä|ae)ttchen|bl(?:ä|ae)tter|stift(?:e|en|chen|li)?|splittern?|scheiben?|flocken|bruch|{Half}";
 
     [GeneratedRegex(
-        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?{Hyphen}(?:kern)?(?:(?<ground>mehl|grie(?:ß|ss)|schrot)|(?<half>{Half})|{Cut})(?!\p{{L}}|[-\u2010\u2011])",
+        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?{Gap}(?:kern{Gap})?(?:(?<ground>mehl|grie(?:ß|ss)|schrot)|(?<half>{Half})|{Cut})(?!\p{{L}}|[-\u2010\u2011])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Shape();
 
@@ -46,12 +50,24 @@ internal static partial class NutForms
         };
     });
 
+    /// <summary>"Nüsse ohne Mandelkerne": the food in front of the nuts it does not contain.</summary>
+    [GeneratedRegex(
+        @"^(?<food>.*\S)\s+ohne\s.*(?:nuss|nuß|nüss|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeavesOutNuts();
+
     /// <summary>
-    /// The nut a name ends in without its shape ("gehackte haselnusskerne" → "gehackte haselnuss"),
-    /// for the histamine list, which rates the nut and not its cut. null when there is no shape.
+    /// The name the histamine list should rate instead: the nut without its shape ("gehackte
+    /// haselnusskerne" → "gehackte haselnuss"), since the list rates the nut and not its cut, or the
+    /// food in front of excluded nuts ("nüsse ohne mandelkerne" → "nüsse"). null when neither applies.
     /// </summary>
-    public static string? WithoutShape(string name)
+    public static string? RatedName(string name)
     {
+        if (LeavesOutNuts().Match(name) is { Success: true } without)
+        {
+            return RatedName(without.Groups["food"].Value) ?? without.Groups["food"].Value;
+        }
+
         var last = Shape().Matches(name).LastOrDefault(m => m.Index + m.Length == name.TrimEnd().Length);
         return last is null ? null : name[..(last.Groups["nut"].Index + last.Groups["nut"].Length)];
     }
