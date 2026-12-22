@@ -2063,6 +2063,8 @@
   "Why.Gap.Unknown.Plain": "No lo conocemos. Mira tú si te va bien.",
   "Why.Gap.Histamine": "No está en la lista de histamina. Alérgenos y lactosa están comprobados.",
   "Why.Gap.Histamine.Plain": "No sabemos nada de su histamina. Alérgenos y lactosa sí los hemos comprobado.",
+  "Why.Gap.Allergens": "Conocemos su histamina. Alérgenos y lactosa no están comprobados.",
+  "Why.Gap.Allergens.Plain": "Conocemos su histamina. No hemos comprobado alérgenos ni lactosa, míralo tú.",
   "Why.Gap.Tolerated.Ask": "¿Ya lo has probado? Toca lo que {0} tolera:",
   "Why.Gap.Tolerated.Label": "{1}: {0} lo tolera",
   "Why.Gap.Tolerated.Noted": "{0} está ahora en «Lo tolera de todos modos» de {1}.",

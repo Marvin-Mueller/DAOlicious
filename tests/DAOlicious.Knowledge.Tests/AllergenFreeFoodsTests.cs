@@ -1,0 +1,116 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Never Green when nobody checked the allergens (ADR 0070): the histamine list says nothing about
+/// them, so a food only it knows needs a trait entry or a place in allergen-free.json.
+/// </summary>
+public class AllergenFreeFoodsTests
+{
+    private const string Listed = """
+        [
+          { "name": "Zitrone", "canonical_name": "zitrone", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Drachenwurz", "canonical_name": "drachenwurz", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """;
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(Listed, "[]"));
+
+    /// <summary>
+    /// Aliases whose allergens depend on the product, so "not checked" is the honest answer:
+    /// olive spreads often hold anchovies.
+    /// </summary>
+    private static readonly string[] DependOnTheProduct = ["olivenaufstrich", "olivenpaste", "tapenade"];
+
+    [Theory]
+    [InlineData("zitrone")]
+    [InlineData("bio-zitrone")]
+    [InlineData("zitronen, frisch gepresst")]
+    [InlineData("limettenabrieb")] // food and form
+    [InlineData("abgeriebene schale von 1 zitrone")]
+    [InlineData("spitzkohl")] // end of a compound
+    [InlineData("sushi-reis")]
+    [InlineData("weisse kürbisse")]
+    [InlineData("rote bete")] // two words, one food
+    [InlineData("olivenöl extra vergine")]
+    [InlineData("blätter basilikum")]
+    [InlineData("naturreismehl")]
+    [InlineData("agar-agar")]
+    [InlineData("natriumcitrat")]
+    [InlineData("neutrales öl")]
+    public void KnowsAPlainFood_InTheSpellingsOfARecipe(string name) => Assert.True(AllergenFreeFoods.Embedded.Contains(name));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("frisch gehackt")] // only describing words
+    [InlineData("blätter")] // only a form
+    [InlineData("sauce zitrone")] // a word nobody checked
+    [InlineData("zitronenkuchen")]
+    [InlineData("reissalat")]
+    [InlineData("kürbispüree")] // ready purée may hold cream
+    [InlineData("pizza romana")]
+    [InlineData("eiskaffee")]
+    [InlineData("natriumcaseinat")]
+    [InlineData("aroma")]
+    [InlineData("süssstoff")]
+    [InlineData("hefeextrakt")]
+    [InlineData("tapenade")]
+    public void DoesNotVouchFor_AnythingElse(string name) => Assert.False(AllergenFreeFoods.Embedded.Contains(name));
+
+    [Fact]
+    public void ListedFoods_StateNoTraitOrLactose_InTheOtherLists()
+    {
+        var traits = TraitMatcher.LoadEmbedded();
+        var contradicting = AllergenFreeFoods.Embedded.Names
+            .Where(name => traits.Match(name, name) is var m
+                && (m.Contains != FoodTraits.None || m.MayContain != FoodTraits.None || m.Lactose is not null and not LactoseLoad.None))
+            .ToList();
+
+        Assert.Empty(contradicting);
+    }
+
+    [Fact]
+    public void EveryHistamineAlias_HasItsAllergensChecked()
+    {
+        // Without any histamine entry a name is unknown exactly when its allergens are unchecked too.
+        var allergensOnly = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
+        var open = SighiProfileRepository.AliasNames
+            .Where(alias => allergensOnly.GapOf(alias, alias) == KnowledgeGap.Unknown)
+            .Order(StringComparer.Ordinal);
+
+        // A new alias here: give it a trait entry, or list it in allergen-free.json when it carries none.
+        Assert.Equal(DependOnTheProduct, open);
+    }
+
+    [Theory]
+    [InlineData("zitrone", KnowledgeGap.None)]
+    [InlineData("drachenwurz", KnowledgeGap.Allergens)]
+    [InlineData("limette", KnowledgeGap.Histamine)]
+    [InlineData("asant", KnowledgeGap.Unknown)]
+    [InlineData("zitrone und drachenwurz", KnowledgeGap.Allergens)]
+    [InlineData("limette und drachenwurz", KnowledgeGap.Unknown)] // one open list each
+    [InlineData("zitrone oder drachenwurz", KnowledgeGap.Allergens)]
+    public void GapOf_AnswersHistamineAndAllergensApart(string canonical, KnowledgeGap expected) =>
+        Assert.Equal(expected, Kb.GapOf(canonical, canonical));
+
+    [Fact]
+    public void AFoodOnlyTheHistamineListKnows_IsUncheckedForAnAllergy_AndGreenForHistamine()
+    {
+        var flags = new RecipeScorer(Kb, Kb).CollectFlags(
+            [new RecipeIngredient("2 EL Drachenwurz", "drachenwurz", null, StructuralRole.Supporting, CookingContext.Any)]);
+
+        var gluten = KnowledgeGapRule.EvaluateRecipe(flags, [new IntoleranceSettings(false, false, false, Avoid: FoodTraits.Gluten)]);
+        var lactose = KnowledgeGapRule.EvaluateRecipe(flags, [new IntoleranceSettings(false, true, false)]);
+        var histamine = KnowledgeGapRule.EvaluateRecipe(flags, [new IntoleranceSettings(true, false, false)]);
+
+        Assert.Equal((Verdict.Yellow, true), (gluten.Verdict, gluten.Uncertain));
+        Assert.Equal((Verdict.Yellow, true), (lactose.Verdict, lactose.Uncertain));
+        Assert.Equal((Verdict.Green, false), (histamine.Verdict, histamine.Uncertain));
+    }
+
+    [Fact]
+    public void AGroupWithoutAReason_IsRefused() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            AllergenFreeFoods.LoadFromJson("""{ "groups": [{ "reason": " ", "foods": ["reis"] }] }"""));
+}

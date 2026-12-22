@@ -2063,6 +2063,8 @@
   "Why.Gap.Unknown.Plain": "Das kenned mir nöd. Lueg sälber, öbs für eu passt.",
   "Why.Gap.Histamine": "Nöd uf de Histaminliste. Allergene und Laktose sind prüeft.",
   "Why.Gap.Histamine.Plain": "Zu Histamin wüssed mir dezue nüt. Allergene und Laktose händ mir prüeft.",
+  "Why.Gap.Allergens": "Zu Histamin wüssed mir Bscheid. Allergene und Laktose sind nöd prüeft.",
+  "Why.Gap.Allergens.Plain": "Zu Histamin wüssed mir Bscheid. Allergene und Laktose händ mir nöd prüeft, lueg sälber.",
   "Why.Gap.Tolerated.Ask": "Scho vertreit? Tipp aa, was {0} verträit:",
   "Why.Gap.Tolerated.Label": "{1}: {0} verträit s",
   "Why.Gap.Tolerated.Noted": "{0} staht bi {1} jetzt under «Verträit s trotzdem».",

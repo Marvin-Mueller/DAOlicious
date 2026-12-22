@@ -19,24 +19,33 @@
   `/recipes/gap/tolerates`) and confirms under the group. Lines without a canonical name get no
   chip, because the list could never match them again.
 
-## Two kinds of gap (decided at ingest, `KnowledgeBase.GapOf`)
+## Three kinds of gap (decided at ingest, `KnowledgeBase.GapOf`)
 - **Unknown:** no list knows the line at all (no histamine entry, no trait entry that states
-  something, not in `neutral.json`), or the parser found no canonical name. A line that
+  something, not in `neutral.json` or `allergen-free.json`), or the parser found no canonical name. A line that
   is not eaten (skewers, toothpicks, kitchen twine, baking paper, foil: `neutral.json`,
   section `nonFood`) is never a gap and never takes a trait from its text. Counts for anyone
   with any setting (histamine, lactose or an avoided trait).
 - **Histamine:** a trait entry knows the line (allergens and lactose checked), the histamine
   list does not, also not through a synonym or a common name. Counts only with histamine on.
 
-Lactose and traits have no gap of their own: dairy is matched by trait patterns with a
-lactose fallback, and trait patterns catch every word that carries a trait.
+- **Allergens** (since flags version 10): the histamine list knows the line, but nobody checked its
+  allergens and lactose. Counts only for people who avoid lactose or a trait. Before, such a line
+  passed as checked, so a food whose trait entry was missing came out Green ("Spätzli" for gluten).
+
+Allergens count as checked when a trait entry states something, or when `allergen-free.json`
+names the food. That list is strict: every word of the name must be a listed food, a part of it
+("Limettenabrieb", "Blätter Basilikum") or a describing word, so "Sauce Zitrone" stays open.
+Foods that depend on the product (flavourings, sweeteners, olive spreads) stay out on purpose.
+A joined or either-or line keeps every open question: one food open for histamine and another
+for allergens make the line unknown (`KnowledgeGapRule.Combine`).
 
 ## Rules
 - Stored as a field `gap` on the flag (flags version 7, no schema change); a pure gap flag
   has an empty load, so an older app image rates it as before (ADR 0070).
 - The runtime only compares: `KnowledgeGapRule.Counts` per person, `EvaluateRecipe` for the
   verdict (ADR 0074). Every role counts, a garnish too. In a group one person is enough.
-- Recipes only. Scanned products keep their own "not sure" answer (ADR 0032, same `GapOf`);
+- Recipes only. Scanned products keep their own "not sure" answer (ADR 0032, same `GapOf`; a name
+  only the histamine list knows is not reported as unchecked there yet);
   menu dishes keep their own "likely" uncertainty (ADR 0033).
 - Coverage: after every re-rate (each app start) and batch import the ingest writes
   `knowledge_coverage` into `ingest_meta` (`coverage.py`): lines per gap kind, recipes with a

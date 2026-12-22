@@ -14,11 +14,14 @@ public sealed partial class KnowledgeBase(
     SubstitutionRepository substitutions,
     NeutralFoods? neutralFoods = null,
     ENumbers? eNumbers = null,
-    NameTranslations? nameTranslations = null) : IIntoleranceProfileLookup, ISubstitutionLookup
+    NameTranslations? nameTranslations = null,
+    AllergenFreeFoods? allergenFreeFoods = null) : IIntoleranceProfileLookup, ISubstitutionLookup
 {
     private readonly NameTranslations names = nameTranslations ?? NameTranslations.Embedded;
 
     private readonly NeutralFoods neutral = neutralFoods ?? NeutralFoods.Embedded;
+
+    private readonly AllergenFreeFoods allergenFree = allergenFreeFoods ?? AllergenFreeFoods.Embedded;
 
     /// <summary>A label line written as an E number ("e330") is looked up under its name ("citronensäure").</summary>
     private readonly ENumbers additives = eNumbers ?? ENumbers.Embedded;
@@ -83,16 +86,17 @@ public sealed partial class KnowledgeBase(
 
     /// <summary>
     /// Which rating lists do not know the line (ADR 0070), the one place that decides it:
-    /// known is a histamine entry (with alias, fish and compound-head fallbacks) or a checked
-    /// neutral food; a trait entry that states traits or lactose leaves only a histamine gap.
-    /// A line without a name, or one only a trait-less guard entry or the lactose list knows,
-    /// is unknown.
+    /// two questions, histamine and allergens (with lactose), each answered by its own lists.
+    /// Histamine is known by a histamine entry (with alias, fish and compound-head fallbacks),
+    /// allergens by a trait entry that states something or a checked allergen-free food; a
+    /// checked neutral food answers both. One open question is a gap of its own kind; a line
+    /// that answers neither, or has no name, is unknown.
     /// </summary>
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         return AlternativesOf(canonicalName) is { } alternatives
-            ? alternatives.Max(a => SingleGap(a, a))
+            ? KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a)))
             : SingleGap(canonicalName, rawText);
     }
 
@@ -112,21 +116,21 @@ public sealed partial class KnowledgeBase(
         // "Salz und Pfeffer": every food of a joined line must be known (JoinedFoods).
         if (Joined(canonicalName) is { Count: > 0 } parts)
         {
-            var gaps = parts.Select(p => GapOf(p, p)).ToList();
-            return gaps.Contains(KnowledgeGap.Unknown) ? KnowledgeGap.Unknown : gaps.Max(); // Histamine > None
+            return KnowledgeGapRule.Combine(parts.Select(p => GapOf(p, p)));
         }
 
         var (match, histamine, _) = Lookup(canonicalName, rawText);
-        if (histamine is not null)
-        {
-            return KnowledgeGap.None;
-        }
 
-        // Allergens and lactose count as checked only through a trait entry that states something.
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
-        // lactose value alone says nothing about allergens: both stay unknown.
-        var checkedOtherwise = match.Entries.Any(States);
-        return checkedOtherwise ? KnowledgeGap.Histamine : KnowledgeGap.Unknown;
+        // lactose value alone says nothing about allergens: neither counts as checked.
+        var allergensChecked = match.Entries.Any(States) || allergenFree.Contains(canonicalName);
+        return (histamine is not null, allergensChecked) switch
+        {
+            (true, true) => KnowledgeGap.None,
+            (true, false) => KnowledgeGap.Allergens,
+            (false, true) => KnowledgeGap.Histamine,
+            _ => KnowledgeGap.Unknown,
+        };
     }
 
     private static bool States(TraitEntry entry) =>

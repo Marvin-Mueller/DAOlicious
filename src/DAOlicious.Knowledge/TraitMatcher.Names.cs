@@ -34,6 +34,7 @@ public sealed partial class TraitMatcher
         ["filet"] = ["es", "em"],
         ["gluten"] = ["es", "em"],
         ["strauss"] = ["er"],
+        ["essig"] = ["er"],
         ["dunst"] = ["er"],
         ["zunge"] = ["e", "er"],
         ["laktose"] = ["e", "er"],

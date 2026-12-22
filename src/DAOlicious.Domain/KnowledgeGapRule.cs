@@ -11,7 +11,7 @@ public static class KnowledgeGapRule
     /// <summary>
     /// Whether the line's gap counts for this person: an unknown line for anyone with a setting
     /// (histamine, lactose or an avoided trait), a line missing from the histamine list only with
-    /// histamine on. The person's own experience comes first: a line they marked as tolerated is
+    /// histamine on, one whose allergens nobody checked only with lactose or an avoided trait. The person's own experience comes first: a line they marked as tolerated is
     /// no gap for them, one they marked as not tolerated is a problem anyway (not a gap).
     /// </summary>
     public static bool Counts(FlaggedIngredient flag, IntoleranceSettings settings)
@@ -21,10 +21,30 @@ public static class KnowledgeGapRule
         var name = VerdictRule.NameOf(flag);
         return !settings.Tolerates(name, flag.Grams) && !settings.DoesNotTolerate(name) && flag.Gap switch
         {
-            KnowledgeGap.Unknown => settings.HistamineActive || settings.LactoseActive || settings.EffectiveAvoid != FoodTraits.None,
+            KnowledgeGap.Unknown => settings.HistamineActive || AvoidsAny(settings),
             KnowledgeGap.Histamine => settings.HistamineActive,
+            KnowledgeGap.Allergens => AvoidsAny(settings),
             KnowledgeGap.None => false,
             _ => false,
+        };
+    }
+
+    private static bool AvoidsAny(IntoleranceSettings settings) =>
+        settings.LactoseActive || settings.EffectiveAvoid != FoodTraits.None;
+
+    /// <summary>
+    /// The gap of a line that names several foods, or of an either-or line: what is open for one
+    /// of them is open for the line, and two different open lists leave nothing known.
+    /// </summary>
+    public static KnowledgeGap Combine(IEnumerable<KnowledgeGap> gaps)
+    {
+        ArgumentNullException.ThrowIfNull(gaps);
+        var open = gaps.Where(g => g != KnowledgeGap.None).Distinct().ToList();
+        return open switch
+        {
+            [] => KnowledgeGap.None,
+            [var only] => only,
+            _ => KnowledgeGap.Unknown,
         };
     }
 

@@ -16,6 +16,7 @@ description: Add or correct ingredients, lactose load or substitutes in the DAOl
 | `src/DAOlicious.Knowledge/data/traits.json` | Traits per word part: 14 EU allergens, meat, pork, honey, rennet, alcohol; `contains`/`may`, lactose fallback, substitute (ADR 0007) | own data, sources in `docs/knowledge-base/sources.md` |
 | `src/DAOlicious.Knowledge/data/nutrition-foods.json` | Ingredient → food in the nutrition table, piece weights and densities, negligible seasonings (ADR 0031); unmatched names stay "not counted", never guessed | own data |
 | `src/DAOlicious.Knowledge/data/neutral.json` | Checked foods that carry nothing to rate (water, salt), each with its reason: never a knowledge gap (ADR 0070). A name merely missing from a list does **not** belong here; give it a real entry with a source | own data |
+| `src/DAOlicious.Knowledge/data/allergen-free.json` | Foods checked to carry no allergen, lactose or other trait (says nothing about histamine): without a trait entry or a place here a line reads "allergens not checked" (ADR 0070). Own groups and words, never a copy of the histamine list; anything that depends on the product stays out | own data, source `AFR` |
 | `src/DAOlicious.Knowledge/data/e-numbers.json` | E number → additive name (`e330` → `citronensäure`); the knowledge base looks a line written as an E number up under its name, so no other list keeps an `e…` entry of its own. Only names, never a judgement | own data, source `ENR` |
 | `data/nutrition-demo.json` | Demo excerpt of the food table (rounded typical values, **not** BLS figures); production reads `data/nutrition-cache.json` (BLS 4.0, private data repo) | demo only |
 | `ingest/daolicious_ingest/parse_ingredients.py` | Plural→singular table, normalization to `canonicalName` | code |
@@ -52,8 +53,9 @@ Keep the groups and comment headers in the files.
   "Roggen-Vollkornmehl") instead of the generic wheat of "brot"/"mehl"; a longer entry
   ("mischbrot") still wins. Only the parts in `BridgeParts` (TraitMatcher.Bridges.cs) may stand
   in between; add one there only if it can never name wheat.
-- A new histamine alias or list name needs its traits too: a food the histamine list knows is no
-  knowledge gap, so a missing trait entry means a wrong Green for people with that allergy.
+- A new histamine alias or list name needs its allergens checked too: give it a trait entry, or list
+  it in `allergen-free.json` when it carries none. Without either it reads "allergens not checked"
+  (`EveryHistamineAlias_HasItsAllergensChecked` fails for an alias).
   `"match": "name"` matches only the canonical name, alone or after adjectives ("wild" and
   "frisches wild" for game, not "Brombeeren, wild"); add the adjective endings that agree with
   the new key to `NameEndings` (TraitMatcher.Names.cs).

@@ -2063,6 +2063,8 @@
   "Why.Gap.Unknown.Plain": "Das kennen wir nicht. Schau selbst, ob es für euch passt.",
   "Why.Gap.Histamine": "Nicht auf der Histaminliste. Allergene und Laktose sind geprüft.",
   "Why.Gap.Histamine.Plain": "Zu Histamin wissen wir dazu nichts. Allergene und Laktose haben wir geprüft.",
+  "Why.Gap.Allergens": "Zu Histamin wissen wir Bescheid. Allergene und Laktose sind nicht geprüft.",
+  "Why.Gap.Allergens.Plain": "Zu Histamin wissen wir Bescheid. Allergene und Laktose haben wir nicht geprüft, schau selbst.",
   "Why.Gap.Tolerated.Ask": "Schon vertragen? Antippen, was {0} verträgt:",
   "Why.Gap.Tolerated.Label": "{1}: {0} verträgt es",
   "Why.Gap.Tolerated.Noted": "{0} steht bei {1} jetzt unter „Verträgt trotzdem“.",

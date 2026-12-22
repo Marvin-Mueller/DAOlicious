@@ -2063,6 +2063,8 @@
   "Why.Gap.Unknown.Plain": "Das kenne mir nid. Lueg säuber, öb's für öich passt.",
   "Why.Gap.Histamine": "Nid uf dr Histaminliste. Allergene u Laktose si prüeft.",
   "Why.Gap.Histamine.Plain": "Zu Histamin wüsse mir derzue nüt. Allergene u Laktose hei mir prüeft.",
+  "Why.Gap.Allergens": "Zu Histamin wüsse mir Bscheid. Allergene u Laktose si nid prüeft.",
+  "Why.Gap.Allergens.Plain": "Zu Histamin wüsse mir Bscheid. Allergene u Laktose hei mir nid prüeft, lueg säuber.",
   "Why.Gap.Tolerated.Ask": "Scho vertreit? Tipp a, was {0} verträit:",
   "Why.Gap.Tolerated.Label": "{1}: {0} verträit s",
   "Why.Gap.Tolerated.Noted": "{0} steit bi {1} jitz under «Verträit s glych».",

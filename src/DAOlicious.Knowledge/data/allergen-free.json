@@ -1,0 +1,150 @@
+{
+  // Foods checked for allergens and lactose that carry none (ADR 0070, gap kind "allergens"). The
+  // histamine list says nothing about allergens, so a food only it knows counts as checked only
+  // when it stands here, in traits.json or in neutral.json. Says nothing about histamine.
+  //
+  // Own curated data in own groups, never a copy of the histamine list (ADR 0016). A name that
+  // depends on the product (flavourings, sweeteners, yeast extract, ready food, olive spreads)
+  // stays out on purpose: a missing name is an honest "not checked", a wrong one a wrong Green.
+  //
+  // "foods" match a word of the name, also as the end of a compound ("Spitz|kohl", "Sushi-Reis").
+  //   Every other word must be a listed food, a form or a word of "describing": "Sauce Zitrone" is
+  //   not checked.
+  //   Traits are looked up first, so "Erdnussöl" stays peanut.
+  // "names" match only the whole name (plus describing words), for words that also end the names
+  //   of other foods ("Öl", "Pfeffer") or name a dish.
+  // "forms" may follow a listed food ("Limetten|abrieb", "Zitronen Filets") or name its part
+  //   ("Blätter Basilikum").
+  // "describing" says how a food is cut, kept or sold; stems, matched with adjective endings.
+  //
+  // Sources (details: docs/knowledge-base/sources.md, row AFR):
+  //   [EU]  Regulation (EU) No 1169/2011, Annex II: none of the 14 major allergens
+  //   [ADD] Regulation (EU) No 231/2012: additives of one defined compound or a plant gum
+  "groups": [
+    {
+      "reason": "Plain vegetables, salads, mushrooms and seaweed, one plant and nothing added [EU]",
+      "foods": [
+        "kohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
+        "broccoli", "wirsing", "wirz", "pak choi", "pak choy", "pok choi", "bok choy", "spinat", "mangold",
+        "krautstiel", "gurke", "kürbis", "butternut", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
+        "rande", "rote bete", "rote beete", "rübe", "steckrübe", "räbe", "pastinake", "schwarzwurzel", "rettich",
+        "radieschen", "radiesli", "daikon", "meerrettich", "kren", "süsskartoffel", "batate", "yamswurzel", "maniok",
+        "okra", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "lollo", "lollo rosso",
+        "lollo bionda", "batavia", "romana", "frisée", "radicchio", "portulak", "rapunzel", "nüssler", "blattsalat",
+        "kopfsalat", "eisbergsalat", "feldsalat", "nüsslisalat", "ackersalat", "vogerlsalat", "eichblattsalat",
+        "endiviensalat", "friséesalat", "romanasalat", "rucolasalat", "pflücksalat", "schnittsalat", "salatherz",
+        "brennnessel", "brennessel", "bambussprosse", "palmherz", "pfifferling", "kräuterseitling", "austernpilz",
+        "eierschwamm", "eierschwämmli", "enoki", "reishi", "morchel", "nori", "noriblatt", "wakame", "kombu", "kelp",
+        "seetang", "alge", "spirulina"
+      ],
+      "names": ["eisberg", "gemüse", "blattgemüse", "saisongemüse", "wurzelgemüse"]
+    },
+    {
+      "reason": "Fruit, coconut, chestnuts and tiger nuts; coconut and chestnut are no tree nuts in Annex II [EU]",
+      "foods": [
+        "zitrone", "limette", "limone", "orange", "apfelsine", "blutorange", "mandarine", "clementine", "klementine",
+        "satsuma", "grapefruit", "pomelo", "kumquat", "yuzu", "bergamotte", "zitrusfrucht", "zitrusfrüchte", "holunder",
+        "carob", "banane", "ananas", "kiwi", "papaya", "guave", "guava", "kaki", "persimone", "sharonfrucht", "litschi",
+        "litchi", "lychee", "karambole", "carambola", "sternfrucht", "drachenfrucht", "pitaya", "passionsfrucht",
+        "maracuja", "melone", "cantaloupe", "granatapfel", "quitte", "rhabarber", "traube", "hagebutte", "sanddorn",
+        "acerola", "cassis", "jostabeere", "maulbeere", "stachelbeere", "holunderbeere", "holunderblüte",
+        "holunderdolde", "holunderblütendolde", "moosbeere", "kokosnuss", "kokos", "kokosraspel", "kokosflocke",
+        "kokosmilch", "kokoswasser", "kokossahne", "kokosobers", "kokoscreme", "erdmandel", "marone", "maroni",
+        "marroni", "kastanie"
+      ],
+      "names": ["guacamol", "konfitüre", "marmelade", "fruchtgelee"]
+    },
+    {
+      "reason": "Grains without gluten, pseudo-grains, starches and seeds that are no Annex II allergen [EU]",
+      "foods": [
+        "reis", "reisnudel", "puffreis", "mais", "zuckermais", "maisgriess", "polenta", "maisstärke", "maizena",
+        "hirse", "quinoa", "amaranth", "amarant", "sago", "tapioka", "tapiokastärke", "kürbiskern", "sonnenblumenkern",
+        "leinsamen", "chia", "hanfsamen", "flohsamen", "mohn", "mohnsamen", "tortenguss", "nacho", "nachochip",
+        "tortillachip", "tortilla chips"
+      ],
+      "names": ["maisdunst", "pseudogetreide"]
+    },
+    {
+      "reason": "Pure plant oils and fats; oils from nuts, sesame, soy and peanut have their own trait entries [EU]",
+      "foods": [
+        "olivenöl", "rapsöl", "rapskernöl", "sonnenblumenöl", "maiskeimöl", "maisöl", "distelöl", "safloröl", "leinöl",
+        "leinsamenöl", "kürbiskernöl", "traubenkernöl", "hanföl", "kokosöl", "kokosnussöl", "kokosfett",
+        "kokosnussfett", "palmöl", "palmkernöl", "palmfett", "nachtkerzenöl", "pflanzenöl", "speiseöl", "bratöl",
+        "frittieröl", "kakaobutter"
+      ],
+      "names": ["öl", "neutrales öl", "pflanzenfett", "pflanzliche fette"]
+    },
+    {
+      "reason": "Kitchen herbs and single spices; mustard, celery and mixtures have their own trait entries [EU]",
+      "foods": [
+        "basilikum", "salbei", "schnittlauch", "kerbel", "majoran", "quendel", "liebstöckel", "bohnenkraut",
+        "gurkenkraut", "zitronenmelisse", "zitronengras", "kresse", "lorbeer", "lorbeerblatt", "wacholderbeere",
+        "kardamom", "kardamomkapsel", "muskatnuss", "muskat", "nelke", "gewürznelke", "gelbwurz", "vanille",
+        "vanilleschote", "vanillestange", "vanillestängel", "vanillemark", "vanillin", "nigella", "sumach",
+        "gerbersumach", "schabzigerklee", "safran", "süssholz", "süssholzwurzel"
+      ],
+      "names": ["kräuter", "küchenkräuter", "gartenkräuter", "vanillepaste", "pfeffermischung"]
+    },
+    {
+      "reason": "Sugars and syrups; caramel, honey and malt have their own trait entries [EU]",
+      "foods": [
+        "zucker", "saccharose", "maltose", "invertzuckersirup", "zuckersirup", "ahornsirup", "holunderblütensirup",
+        "holundersirup", "stevia", "steviosid", "sucralose", "zuckerkulör", "zuckercouleur"
+      ],
+      "names": []
+    },
+    {
+      "reason": "Coffee, tea, water and soft drinks; milk drinks and beer have their own trait entries [EU]",
+      "foods": [
+        "wasser", "filterkaffee", "instantkaffee", "kaffeepulver", "espresso", "earl grey", "assam", "darjeeling",
+        "rooibos", "verveine", "limonade", "energydrink", "cola"
+      ],
+      "names": [
+        "kaffee", "mate", "energy drink", "energy drinks", "coca cola", "o saft", "mineralwasser mit kohlensäure",
+        "mineralwasser ohne kohlensäure", "bitter lemon", "tonic water", "reisdrink", "reismilch"
+      ]
+    },
+    {
+      "reason": "Distilled, cider or rice vinegar and baking yeast; wine vinegar and bare \"Essig\" have trait entries [EU]",
+      "foods": [
+        "branntweinessig", "weingeistessig", "apfelessig", "reisessig", "essigessenz", "backhefe", "bäckerhefe",
+        "trockenhefe"
+      ],
+      "names": ["hefe", "frischhefe", "frische hefe"]
+    },
+    {
+      "reason": "Additives of one defined compound, plant gums and vitamins, found by the end of the name; sulphites, lecithin, gelatine and sugar alcohols have trait entries [ADD]",
+      "foods": [
+        "acetat", "alginat", "ascorbat", "benzoat", "bicarbonat", "bikarbonat", "carbonat", "karbonat", "citrat",
+        "zitrat", "gallat", "gluconat", "glutamat", "guanylat", "inosinat", "lactat", "laktat", "nitrit", "nitrat",
+        "phosphat", "sorbat", "tartrat", "chlorid", "jodid", "iodid", "jodat", "iodat", "cellulose", "zellulose",
+        "essigsäure", "milchsäure", "weinsäure", "zitronensäure", "citronensäure", "ascorbinsäure", "sorbinsäure",
+        "benzoesäure", "alginsäure", "glutaminsäure", "folsäure", "salzsäure", "phosphorsäure", "xanthan",
+        "xanthangummi", "guarkernmehl", "johannisbrotkernmehl", "gummi arabicum", "carrageen", "carrageenan",
+        "karrageen", "agar", "traganth", "tragant", "pektin", "glycerin", "glycerol", "glyzerin", "natron", "backsoda",
+        "pottasche", "weinstein", "titandioxid", "tocopherol", "carotin", "karotin", "annatto", "kurkumin", "anthocyan",
+        "chlorophyll", "beetenrot", "tartrazin", "pflanzenkohle", "menthol", "koffein", "chinin"
+      ],
+      "names": ["vitamin c", "vitamin e", "calcium", "kalzium", "jod", "iod", "iodsalz", "jodsalz", "kochsalz", "agar agar"]
+    }
+  ],
+  "forms": [
+    "abrieb", "zeste", "schale", "saft", "saftkonzentrat", "fruchtfleisch", "filet", "kern", "samen", "blatt",
+    "blätter", "blüte", "röschen", "röllchen", "stiel", "stängel", "zweig", "herz", "knolle", "wurzel", "kolben",
+    "körner", "korn", "sprosse", "würfel", "scheibe", "schnitz", "streifen", "ring", "stück", "kapsel", "raspel",
+    "flocke", "pulver", "mehl", "gries", "griess", "stärke", "mark", "sirup", "bohne"
+  ],
+  "describing": [
+    "frisch", "gepresst", "getrocknet", "gerebelt", "gehackt", "gehobelt", "gemahlen", "gerieben", "geraspelt",
+    "geschnitten", "geschält", "gewürfelt", "gekocht", "gegart", "vorgekocht", "gedämpft", "geröstet", "gefroren",
+    "tiefgekühlt", "tiefgefroren", "unbehandelt", "gewaschen", "geputzt", "entsteint", "entkernt", "abgetropft",
+    "abgerieben", "ungesüsst", "gebrannt", "getrennt", "gezupft", "zerstossen", "ganz", "halb", "klein", "gross",
+    "mittelgross", "dick", "dünn", "lang", "kurz", "rund", "fein", "grob", "zart", "jung", "alt", "reif", "überreif",
+    "roh", "rot", "grün", "gelb", "weiss", "schwarz", "braun", "bunt", "violett", "blau", "orange", "hell", "dunkel",
+    "süss", "sauer", "scharf", "mild", "neutral", "nativ", "kaltgepresst", "raffiniert", "desodoriert",
+    "hitzebeständig", "warm", "lauwarm", "heiss", "kalt", "kochend", "siedend", "still", "stark", "löslich",
+    "koffeinfrei", "entkoffeiniert", "echt", "wild", "gemischt", "gesalzen", "ungesalzen", "allgemein", "kistchen", "gemein", "essbar", "natürlich", "biologisch", "glatt",
+    "kraus", "lose", "leer", "bio", "tk", "ch", "extra", "vergine", "klar", "gut", "breit", "schmal", "von", "vom",
+    "thai", "baby", "mini", "bourbon", "bund", "kräftig", "festkochend", "mehligkochend"
+  ]
+}

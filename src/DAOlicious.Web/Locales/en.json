@@ -2063,6 +2063,8 @@
   "Why.Gap.Unknown.Plain": "We do not know this. Check yourself if it suits you.",
   "Why.Gap.Histamine": "Not on the histamine list. Allergens and lactose are checked.",
   "Why.Gap.Histamine.Plain": "We know nothing about its histamine. We checked allergens and lactose.",
+  "Why.Gap.Allergens": "We know its histamine. Allergens and lactose are not checked.",
+  "Why.Gap.Allergens.Plain": "We know its histamine. We have not checked allergens and lactose, so look yourself.",
   "Why.Gap.Tolerated.Ask": "Had it before? Tap what {0} tolerates:",
   "Why.Gap.Tolerated.Label": "{1}: {0} tolerates it",
   "Why.Gap.Tolerated.Noted": "{0} is now under “Tolerates it anyway” for {1}.",

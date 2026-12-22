@@ -732,7 +732,7 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 EL helle Misopaste                             => Soy, Nickel ; Gluten ; H=Avoid
 200 g Paneer                                     => Milk ; - ; H=WellTolerated
 2 Kumquats                                       => - ; - ; H=Avoid
-50 g Orangeat                                    => - ; - ; H=Avoid
+50 g Orangeat                                    => - ; Sulphites ; H=Avoid
 2 Noriblätter                                    => - ; - ; H=Avoid
 1 TL Koriandersamen                              => MugwortPollenFoods ; - ; H=WellTolerated
 1 TL Fenchelsamen                                => MugwortPollenFoods ; - ; H=WellTolerated
@@ -866,7 +866,7 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
 2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
-2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
+2 Gurken, sauer eingelegt              => - ; Mustard ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- names only the histamine list knew: allergens and lactose hidden before (silent-allergens) ---
@@ -986,3 +986,13 @@ Kräuter wild                           => - ; -
 1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
 10 Holunderblütendolden                => - ; -
 200 g Nachos                           => - ; -
+# --- foods whose allergens were lost because only the histamine list knew them (allergen-checked-gap) ---
+50 g Caramel                           => - ; Milk
+2 EL Essig                             => - ; Sulphites
+1 EL weisser Essig                     => - ; Sulphites
+2 EL Kräuteressig                      => - ; -
+50 g Zitronat                          => - ; Sulphites
+6 Cornichons                           => - ; Mustard
+4 Essiggurken                          => - ; Mustard
+4 Gewürzgurken                         => - ; Mustard
+4 Salzgurken                           => - ; -
