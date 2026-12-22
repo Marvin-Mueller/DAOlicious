@@ -73,7 +73,7 @@ public sealed class DataFilesTests
         Assert.All(DataFiles.NextToProfiles, name => Assert.Contains(name, restored));
     }
 
-    private static string RepoRoot()
+    internal static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "deploy")))

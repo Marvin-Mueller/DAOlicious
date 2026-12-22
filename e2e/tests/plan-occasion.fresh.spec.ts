@@ -79,6 +79,19 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   const after = firstLines(await page.pdf({ preferCSSPageSize: true }));
   expect(after.length).toBeGreaterThan(before.length);
   for (const top of after) expect(top).toBeGreaterThan(10);
+
+  // A design of one's own: described, made in the background, shown, deleted.
+  await page.locator('.menu-designs__new').click();
+  const own = page.locator('#menu-own');
+  await expect(own).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await own.getByLabel('Kurz beschreiben').fill('Omas 80., Lavendel, schlicht');
+  await own.getByRole('button', { name: 'Gestalten' }).click();
+  await expect(page.locator('.menu-sheets')).toHaveClass(/menu-look--lavender/, { timeout: 30_000 });
+  await expect(own).toBeHidden();
+  await page.locator('.menu-designs__new').click();
+  await afterPost(page, () => own.getByRole('button', { name: /löschen/ }).click());
+  await expect(page.locator('.menu-look--lavender')).toHaveCount(0);
   await page.goto(`/week?from=${day}`);
 
   // Removing the occasion keeps the dish, which shows its meal again.

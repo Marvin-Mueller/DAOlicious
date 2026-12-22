@@ -5,7 +5,7 @@
 <fieldset class="menu-designs">
     <legend class="field__label">@T["Booklet.Design"]</legend>
     <div class="menu-designs__options">
-        @foreach (var design in MenuDesign.All)
+        @foreach (var design in MenuDesign.All.Concat(Own))
         {
             <label class="menu-designs__item">
                 <input type="radio" name="@Name" value="@(design == Suggested ? "" : design.Key)" checked="@(design == Chosen)" class="visually-hidden" />
@@ -23,6 +23,13 @@
                 <span class="menu-designs__name">@Label(design)</span>
             </label>
         }
+        @if (OwnSheet is { } sheet)
+        {
+            <button type="button" class="menu-designs__item menu-designs__new" popovertarget="@sheet">
+                <span class="menu-designs__sheet"><Icon Name="plus" /></span>
+                <span class="menu-designs__name">@T["Booklet.Design.Own"]</span>
+            </button>
+        }
     </div>
 </fieldset>
 
@@ -36,7 +43,13 @@
     /// <summary>The design that suits the menu.</summary>
     [Parameter, EditorRequired] public MenuDesign Suggested { get; set; } = MenuDesign.Plain;
 
-    private string Label(MenuDesign design) => design.Key switch
+    /// <summary>The household's own designs.</summary>
+    [Parameter] public IReadOnlyList<MenuDesign> Own { get; set; } = [];
+
+    /// <summary>Id of the sheet that makes an own design; null when that is not possible.</summary>
+    [Parameter] public string? OwnSheet { get; set; }
+
+    private string Label(MenuDesign design) => design.Name ?? design.Key switch
     {
         "festive" => T["Booklet.Design.Festive"],
         "christmas" => T["Booklet.Design.Christmas"],

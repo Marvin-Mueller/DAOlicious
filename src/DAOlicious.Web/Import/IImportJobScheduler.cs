@@ -32,6 +32,9 @@ public interface IImportJobScheduler
     /// <summary>Queues matching a plate photo folder (<see cref="DraftStore.CreatePlateAsync"/>).</summary>
     ImportJob EnqueueMatchPlate(string draftId);
 
+    /// <summary>Queues picking a print design for a description (<see cref="DraftStore.CreateDesign"/>).</summary>
+    ImportJob EnqueueDesignMenu(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 

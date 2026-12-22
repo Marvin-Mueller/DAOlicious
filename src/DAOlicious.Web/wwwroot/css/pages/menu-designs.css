@@ -4,9 +4,17 @@
 
 .menu-look--gold { --color-accent: var(--paper-gold); }
 .menu-look--fir { --color-accent: var(--paper-fir); }
-.menu-look--party { --color-accent: var(--paper-petrol); }
-.menu-look--lemon { --color-accent: var(--paper-leaf); }
+.menu-look--petrol { --color-accent: var(--paper-petrol); }
+.menu-look--leaf { --color-accent: var(--paper-leaf); }
+.menu-look--lavender { --color-accent: var(--paper-lavender); }
+.menu-look--rose { --color-accent: var(--paper-rose); }
+.menu-look--rust { --color-accent: var(--paper-rust); }
+.menu-look--night { --color-accent: var(--paper-night); }
+.menu-look--wine { --color-accent: var(--paper-wine); }
+.menu-look--slate { --color-accent: var(--paper-slate); }
 .menu-lettering--italic :is(.menu-cover__title, .menu-recipe__title) { font-style: italic; }
+/* The type roles are resolved at the root, so the face is set on the text itself. */
+.menu-lettering--modern :is(.menu-cover__title, .menu-recipe__title, .menu-item__title) { font-family: var(--font-body); }
 
 /* The picker: each look as a small sheet of paper. */
 .menu-designs { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -34,6 +42,9 @@
 .menu-designs__sheet img { position: absolute; top: 0; right: 0; width: 92%; height: auto; }
 .menu-designs__title, .menu-designs__line { display: block; height: 2px; width: 55%; background: var(--color-line-strong); }
 .menu-designs__title { height: 5px; width: 75%; margin-bottom: var(--space-1); background: var(--color-accent); border-radius: var(--radius-pill); }
+/* The last tile makes a design of one's own: an empty sheet, in the app's own colours. */
+.menu-designs__new { padding: 0; border: 0; background: none; color: inherit; }
+.menu-designs__new .menu-designs__sheet { color-scheme: inherit; align-items: center; justify-content: center; background: none; box-shadow: none; outline-style: dashed; color: var(--color-text-2); }
 /* A little wider than its sheet: "Weihnachten" fits on one line on a phone. */
 .menu-designs__name { margin-inline: calc(-1 * var(--space-1)); font: var(--type-caption); font-weight: var(--weight-regular); color: var(--color-text-2); text-align: center; hyphens: auto; overflow-wrap: anywhere; }
 .menu-designs__item:has(input:checked) .menu-designs__ring { outline: 3px solid var(--color-text); outline-offset: 2px; }

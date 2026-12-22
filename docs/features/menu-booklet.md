@@ -65,6 +65,13 @@ by day, one sheet per recipe and the shopping list.
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
     in the plain design the first dish's photo. The card for the table has no photo, in the plain
     design its day as the number. Printing waits up to four seconds for photos still loading or melting. Without script a photo ends in a straight edge.
+11. **A design of one's own** (`menu-designs.json`, `MenuDesignStore`): the picker's last tile takes a
+    short description ("Grandma's 80th, lavender, simple"). A background job (`DesignMenu`,
+    `menu_design.py`) asks Claude once for a palette, an ornament, a lettering and a short name, all
+    but the name from the fixed sets, so an own design prints as safely as the app's. Only the
+    description is sent, and its folder is deleted afterwards. The address names the design before it exists: the
+    page waits, then shows it, or says that it failed and keeps the look that suits the menu. A
+    household keeps the latest five and makes at most ten a day. Without a Claude key there is no tile.
 
 ## Rejected alternatives
 - **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.

@@ -179,7 +179,7 @@
     @page menu-flow { margin: 0 0 12mm; }
 
     .menu-booklet { max-width: none; }
-    .menu-booklet > .page-header, .menu-options, .menu-booklet__actions, .menu-kept { display: none !important; }
+    .menu-booklet > .page-header, .menu-options, .menu-booklet__actions, .menu-kept, .menu-own { display: none !important; }
     /* Empty, but it follows the last sheet and would start a blank page of its own kind. */
     blazor-focus-on-navigate { display: none; }
     .menu-sheets { container-type: normal; margin: 0; }

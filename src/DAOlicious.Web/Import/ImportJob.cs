@@ -55,6 +55,9 @@ public enum ImportJobKind
     /// rebuild after a recipe was saved (<c>refresh</c>).
     /// </summary>
     Homemade = 13,
+
+    /// <summary>Pick a print design for a description (Claude, docs/features/menu-booklet.md).</summary>
+    DesignMenu = 14,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -134,6 +137,7 @@ public sealed record ImportJob(
         ImportJobKind.ExtractLabel => new TextRef("Scan.Label.Reading"),
         ImportJobKind.SaveLabel => new TextRef("Scan.Label.Saving"),
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
+        ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
         ImportJobKind.Recipe or ImportJobKind.Product => null,
         _ => null,
     };

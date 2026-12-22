@@ -1,0 +1,189 @@
+using System.Net;
+using System.Text.Json;
+using DAOlicious.Data;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Operations;
+using DAOlicious.Web.Planning;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Print designs of one's own (docs/features/menu-booklet.md point 11).</summary>
+public sealed class MenuOwnDesignTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-designs-" + Guid.NewGuid().ToString("N"));
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    private static MenuDesign Design(string? name = "Lavendel", MenuPalette palette = MenuPalette.Lavender) =>
+        new(MenuDesignStore.IdOf(Guid.NewGuid().ToString("N")), palette, MenuOrnament.Lavender, MenuLettering.Italic, name);
+
+    [Fact]
+    public void Store_KeepsTheLatest_AndRefusesWhatIsNotFromTheSets()
+    {
+        var store = new MenuDesignStore(new HouseholdFolder(_dir));
+        var designs = Enumerable.Range(0, MenuDesignStore.MaxDesigns + 1).Select(i => Design("D" + i)).ToList();
+
+        Assert.All(designs, d => Assert.True(store.Add(d)));
+        Assert.False(store.Add(Design(name: "")));
+        Assert.False(store.Add(Design(name: new string('x', MenuDesignStore.MaxName + 1))));
+        Assert.False(store.Add(Design(palette: (MenuPalette)99)));
+        Assert.False(store.Add(Design() with { Key = "own-1\"><script>" }));
+
+        var kept = new MenuDesignStore(new HouseholdFolder(_dir)).GetAll();
+        Assert.Equal(designs.AsEnumerable().Reverse().Take(MenuDesignStore.MaxDesigns), kept);
+        store.Delete(kept[0].Key);
+        Assert.DoesNotContain(kept[0], store.GetAll());
+    }
+
+    [Fact]
+    public void TheFile_IsPartOfTheBackup() => Assert.Contains(MenuDesignStore.FileName, DataFiles.NextToProfiles);
+
+    [Fact]
+    public void Draft_CarriesTheWordsOnly_AndIsCappedPerDay()
+    {
+        var drafts = new DraftStore(_dir, TimeProvider.System);
+
+        var id = drafts.CreateDesign("  " + new string('a', DraftStore.MaxDesignText + 9))!;
+
+        Assert.Equal(["kind.txt", "text.txt"], Directory.GetFiles(drafts.FolderOf(id)).Select(Path.GetFileName).Order());
+        Assert.Equal(DraftStore.MaxDesignText, File.ReadAllText(Path.Combine(drafts.FolderOf(id), "text.txt")).Length);
+        for (var i = 1; i < DraftStore.MaxDesignsPerDay; i++)
+        {
+            Assert.NotNull(drafts.CreateDesign("Herbst"));
+        }
+
+        Assert.Null(drafts.CreateDesign("Herbst"));
+        // The recipes drafted from leftovers have a cap of their own.
+        Assert.Equal(0, drafts.GeneratedToday());
+    }
+
+    [Theory]
+    [InlineData("""{"v":1,"name":"Lavendel","palette":"lavender","ornament":"lavender","lettering":"italic"}""", true)]
+    [InlineData("""{"v":1,"name":"Lavendel","palette":"neon","ornament":"lavender","lettering":"italic"}""", false)]
+    [InlineData("""{"v":2,"name":"Lavendel","palette":"lavender","ornament":"lavender","lettering":"italic"}""", false)]
+    [InlineData("nonsense", false)]
+    public void DesignOf_ReadsOnlyKnownValues(string json, bool read)
+    {
+        var drafts = new DraftStore(_dir, TimeProvider.System);
+        var id = drafts.CreateDesign("Lavendel")!;
+        File.WriteAllText(Path.Combine(drafts.FolderOf(id), "design.json"), json);
+
+        Assert.Equal(
+            read ? new MenuDesign(MenuDesignStore.IdOf(id), MenuPalette.Lavender, MenuOrnament.Lavender, MenuLettering.Italic, "Lavendel") : null,
+            drafts.DesignOf(id));
+    }
+
+    /// <summary>The names the ingest may answer with are the names of the enums (menu_design.py).</summary>
+    [Fact]
+    public void Ingest_OffersExactlyTheSetsOfTheApp()
+    {
+        var python = File.ReadAllText(Path.Combine(DataFilesTests.RepoRoot(), "ingest", "daolicious_ingest", "menu_design.py"));
+
+        // The accent is a setting of the person, not a look of one's own.
+        Assert.Equal(Names<MenuPalette>().Where(n => n != "accent"), Keys("PALETTES"));
+        Assert.Equal(Names<MenuOrnament>(), Keys("ORNAMENTS"));
+        Assert.Equal(Names<MenuLettering>(), Keys("LETTERINGS"));
+
+        static IEnumerable<string> Names<T>()
+            where T : struct, Enum
+        {
+            return Enum.GetNames<T>().Select(JsonNamingPolicy.CamelCase.ConvertName).Order();
+        }
+
+        IEnumerable<string> Keys(string set)
+        {
+            var from = python.IndexOf(set + " = {", StringComparison.Ordinal);
+            var lines = python[from..python.IndexOf("\n}", from, StringComparison.Ordinal)].Split('\n').Skip(1);
+            return lines.Select(l => l.Split('"')[1]).Order();
+        }
+    }
+}
+
+/// <summary>From the description to the design on <c>/week/menu</c>.</summary>
+public sealed partial class MealPlanEndpointsTests
+{
+    private HttpClient WithClaude(FakeRecipeImporter importer) => _factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+    {
+        _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
+        _ = s.RemoveAll<IRecipeImporter>().AddSingleton<IRecipeImporter>(importer);
+    })).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    private async Task<HttpResponseMessage> DescribeAsync(HttpClient client, string action, Dictionary<string, string> fields)
+    {
+        var html = await client.GetStringAsync(new Uri("/week/menu" + Days(0, 0), UriKind.Relative));
+        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
+        fields["from"] = fields["to"] = Iso(_today);
+        using var form = new FormUrlEncodedContent(fields);
+        return await client.PostAsync(new Uri(action, UriKind.Relative), form);
+    }
+
+    private static async Task<string> FinishedAsync(HttpClient client, Uri address)
+    {
+        for (var i = 0; ; i++)
+        {
+            var page = WebUtility.HtmlDecode(await client.GetStringAsync(address));
+            if (i == 300 || !page.Contains("Dein Design entsteht", StringComparison.Ordinal))
+            {
+                return page;
+            }
+
+            await Task.Delay(10);
+        }
+    }
+
+    [Fact]
+    public async Task OwnDesign_IsMadeFromADescription_PrintsAndCanBeDeleted()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        using var client = WithClaude(new FakeRecipeImporter
+        {
+            OnExtract = folder => File.WriteAllText(
+                Path.Combine(folder, "design.json"),
+                """{"v":1,"name":"Lavendel","palette":"lavender","ornament":"lavender","lettering":"italic"}"""),
+        });
+
+        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new() { [MenuDesignEndpoints.TextField] = "Omas 80., Lavendel" });
+        var page = await FinishedAsync(client, sent.Headers.Location!);
+
+        Assert.Contains("menu-look--lavender menu-lettering--italic", Sheets(page), StringComparison.Ordinal);
+        Assert.Contains("„Lavendel“ löschen", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Das hat nicht geklappt", page, StringComparison.Ordinal);
+
+        var key = Assert.Single(new MenuDesignStore(new HouseholdFolder(_dir)).GetAll()).Key;
+        using var gone = await DescribeAsync(client, MenuDesignEndpoints.DeletePath, new() { ["design"] = key });
+        Assert.Empty(new MenuDesignStore(new HouseholdFolder(_dir)).GetAll());
+        Assert.DoesNotContain("design=", gone.Headers.Location!.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OwnDesign_WithoutAnAnswer_SaysSo_AndTheMenuKeepsItsLook()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        using var client = WithClaude(new FakeRecipeImporter());
+
+        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new() { [MenuDesignEndpoints.TextField] = "Herbst", ["title"] = "Geburtstag" });
+        var page = await FinishedAsync(client, sent.Headers.Location!);
+
+        Assert.Contains("Das hat nicht geklappt", page, StringComparison.Ordinal);
+        Assert.Contains("menu-look--petrol", Sheets(page), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OwnDesign_WithoutClaude_IsNotOffered()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+
+        Assert.DoesNotContain("menu-designs__new", await MenuPage(Days(0, 0)), StringComparison.Ordinal);
+    }
+}

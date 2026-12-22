@@ -7,6 +7,8 @@
 @inject MealPlanStore Plan
 @inject OccasionStore Occasions
 @inject SavedMenuStore Menus
+@inject MenuDesignStore Designs
+@inject DAOlicious.Web.Import.DraftReading Reading
 @inject AudienceResolver Audiences
 @inject FeatureAreaStore Areas
 @inject IRecipeQuery RecipeQuery
@@ -49,7 +51,7 @@
     }
     @if (_booklet.Days.Count > 0)
     {
-        <MenuDesignPicker Name="@DesignParam" Chosen="_design" Suggested="_suggested" />
+        <MenuDesignPicker Name="@DesignParam" Chosen="_design" Suggested="_suggested" Own="_own" OwnSheet="@(Reading.Enabled ? MenuOwnDesign.SheetId : null)" />
     }
     @* Always sent, so "both off" is not read as "no choice yet". *@
     <input type="hidden" name="show" value="menu" />
@@ -90,6 +92,7 @@ else if (_booklet.Days.Count == 0)
 }
 else
 {
+    <MenuOwnDesign State="State" Chosen="_design" Key="@DesignRaw" />
     <div class="menu-booklet__actions">
         <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
         <button type="button" class="btn btn--secondary" popovertarget="menu-save">@T["Common.Save"]</button>
@@ -100,20 +103,7 @@ else
             <button type="button" class="btn btn--quiet" popovertarget="menu-save" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
         <form method="post" data-enhance data-close-sheet action="@SavedMenuEndpoints.SavePath" class="form">
-            <AntiforgeryToken />
-            <input type="hidden" name="occasion" value="@_range.Occasion?.Id" />
-            <input type="hidden" name="from" value="@MealPlanEndpoints.Iso(_range.From)" />
-            <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(_range.To)" />
-            <input type="hidden" name="title" value="@_typed" />
-            <input type="hidden" name="@DesignParam" value="@MenuDesign.Find(DesignRaw)?.Key" />
-            @foreach (var value in ToleranceRaw ?? [])
-            {
-                <input type="hidden" name="@ToleranceParam" value="@value" />
-            }
-            @foreach (var part in _parts)
-            {
-                <input type="hidden" name="@ShowParam" value="@part" />
-            }
+            @State
             <div class="field">
                 <label for="menu-save-name" class="field__label">@T["Common.Name"]</label>
                 <input id="menu-save-name" name="name" class="input" required maxlength="@Occasion.MaxName" autocomplete="off" value="@_title" />
@@ -181,6 +171,7 @@ else
     private bool _toleranceDefault;
     private MenuDesign _design = MenuDesign.Plain;
     private MenuDesign _suggested = MenuDesign.Plain;
+    private IReadOnlyList<MenuDesign> _own = [];
     private IReadOnlyList<SavedMenu> _menus = [];
     private DateOnly _today;
     private string _for = "";
@@ -212,8 +203,13 @@ else
         var parts = string.Concat((show ?? []).OfType<string>().Select(s => $"&{ShowParam}={Uri.EscapeDataString(s)}")
             .Concat((tolerance ?? []).OfType<string>().Select(s => $"&{ToleranceParam}={Uri.EscapeDataString(s)}")));
         return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts
-            + (MenuDesign.Find(design) is { } look ? $"&{DesignParam}={look.Key}" : "");
+            + (MenuDesign.IsKey(design) ? $"&{DesignParam}={design}" : "");
     }
+
+    private RenderFragment State => __builder =>
+    {
+        <MenuState Range="_range" Typed="@_typed" Design="@MenuDesign.Find(DesignRaw, _own)?.Key" Tolerance="ToleranceRaw" Parts="_parts" />
+    };
 
     private List<string> Unfit => [.. _booklet.Days.SelectMany(d => d.Dishes).Where(d => d.Unfit).Select(d => d.Title).Distinct()];
 
@@ -245,6 +241,7 @@ else
         _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Dishes).Select(d => d.Occasion).OfType<string>().FirstOrDefault() ?? T["Booklet.Name.Default"];
         _title = _typed.Length > 0 ? _typed : _named;
         _suggested = MenuDesign.Suggest(_title, _booklet.Days.FirstOrDefault(d => d.Dishes.Any(x => x.Occasion is not null))?.Day);
-        _design = MenuDesign.Find(DesignRaw) ?? _suggested;
+        _own = Designs.GetAll();
+        _design = MenuDesign.Find(DesignRaw, _own) ?? _suggested;
     }
 }

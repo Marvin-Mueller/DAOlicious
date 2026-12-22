@@ -1,0 +1,66 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Planning
+@inject IImportJobScheduler Jobs
+
+@* A print design of one's own (docs/features/menu-booklet.md point 11): what became of the last
+   description, and the sheet the picker's last tile opens. *@
+@if (_working)
+{
+    <div class="menu-own" aria-live="polite" data-autorefresh="2000">
+        <LoadingShape Shape="rows" />
+        <p class="hint">@T["Booklet.Design.Own.Working"]</p>
+    </div>
+}
+else if (_failed)
+{
+    <Notice Kind="error">@T["Booklet.Design.Own.Failed"]</Notice>
+}
+<div id="@SheetId" popover class="sheet" aria-labelledby="menu-own-title">
+    <div class="sheet__head">
+        <h2 id="menu-own-title" class="sheet__title">@T["Booklet.Design.Own.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <form method="post" data-enhance data-close-sheet action="@MenuDesignEndpoints.CreatePath" class="form">
+        @State
+        <div class="field">
+            <label for="menu-own-text" class="field__label">@T["Booklet.Design.Own.Label"]</label>
+            <input id="menu-own-text" name="@MenuDesignEndpoints.TextField" class="input" required maxlength="@DraftStore.MaxDesignText" autocomplete="off" placeholder="@T["Booklet.Design.Own.Placeholder"]" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">@T["Booklet.Design.Own.Submit"]</button>
+    </form>
+    @if (Chosen.Name is { } name)
+    {
+        <form method="post" data-enhance data-close-sheet action="@MenuDesignEndpoints.DeletePath" class="form">
+            @State
+            <button type="submit" class="btn btn--quiet btn--block">@T["Booklet.Design.Own.Delete", name]</button>
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>Id of the sheet, for the button that opens it.</summary>
+    public const string SheetId = "menu-own";
+
+    /// <summary>The hidden fields that lead back to the same menu (<see cref="MenuState"/>).</summary>
+    [Parameter, EditorRequired] public RenderFragment State { get; set; } = null!;
+
+    /// <summary>The design in use.</summary>
+    [Parameter, EditorRequired] public MenuDesign Chosen { get; set; } = MenuDesign.Plain;
+
+    /// <summary>The design's key in the address.</summary>
+    [Parameter] public string? Key { get; set; }
+
+    [SupplyParameterFromQuery(Name = MenuDesignEndpoints.JobParam)] private string? JobRaw { get; set; }
+
+    private bool _working;
+    private bool _failed;
+
+    protected override void OnParametersSet()
+    {
+        var job = Guid.TryParse(JobRaw, out var id) ? Jobs.Find(id) : null;
+        var missing = JobRaw is not null && Key != Chosen.Key;
+        _working = missing && job is { IsFinished: false };
+        // Finished without a design, or forgotten by a restart.
+        _failed = missing && !_working;
+    }
+}

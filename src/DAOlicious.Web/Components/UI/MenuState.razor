@@ -1,0 +1,35 @@
+@using DAOlicious.Web.Components.Pages
+@using DAOlicious.Web.Planning
+
+@* What the menu page shows, as hidden fields: a form in one of its sheets leads back to the same menu. *@
+<AntiforgeryToken />
+<input type="hidden" name="occasion" value="@Range.Occasion?.Id" />
+<input type="hidden" name="from" value="@MealPlanEndpoints.Iso(Range.From)" />
+<input type="hidden" name="to" value="@MealPlanEndpoints.Iso(Range.To)" />
+<input type="hidden" name="title" value="@Typed" />
+<input type="hidden" name="@MenuBookletPage.DesignParam" value="@Design" />
+@foreach (var value in Tolerance ?? [])
+{
+    <input type="hidden" name="@MenuBookletPage.ToleranceParam" value="@value" />
+}
+@foreach (var part in Parts)
+{
+    <input type="hidden" name="@MenuBookletPage.ShowParam" value="@part" />
+}
+
+@code {
+    /// <summary>The days or the occasion.</summary>
+    [Parameter, EditorRequired] public MenuRange Range { get; set; } = null!;
+
+    /// <summary>The typed name; empty when it follows the days.</summary>
+    [Parameter] public string Typed { get; set; } = "";
+
+    /// <summary>Key of the design picked by hand; null when it follows the name.</summary>
+    [Parameter] public string? Design { get; set; }
+
+    /// <summary>What the verdict switch sent.</summary>
+    [Parameter] public IReadOnlyList<string>? Tolerance { get; set; }
+
+    /// <summary>The chosen parts; empty while nothing was chosen.</summary>
+    [Parameter] public IReadOnlyList<string> Parts { get; set; } = [];
+}
