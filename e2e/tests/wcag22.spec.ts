@@ -4,6 +4,8 @@ import { settled } from './axe';
 // The WCAG 2.2 criteria axe cannot measure (axe.ts checks target size): focus that disappears
 // behind the floating bars (2.4.11) and motion with "reduce motion" switched on (2.3.3).
 
+// Every test only looks at its own page, so the CI parts can share this long file.
+test.describe.configure({ mode: 'parallel' });
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the floating tab bar and the sticky top bar cover the page there.');
 
 const bars = '.tabbar, .topbar, [data-section-dock]';
