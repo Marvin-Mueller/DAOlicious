@@ -1,5 +1,5 @@
 // Recipe form rows (RecipeDraftFields.razor): "+" adds a row, "×" removes one, Enter starts a new
-// row right below (Shift+Enter keeps a line break inside a step), and pasting several lines into
+// row right below (with Shift too: a step keeps no line breaks, it is one line), and pasting several lines into
 // a row spreads them over rows of their own. Names stay "<prefix>Rows[0..n]" without gaps, because
 // the form binding stops at the first missing index; the spoken names ("Zutat 2") follow the
 // position. Delegated, so it survives Blazor's enhanced navigation.
@@ -58,7 +58,7 @@
 
     document.addEventListener('keydown', e => {
         const field = e.target.closest?.('[data-rows] [data-row-field]');
-        if (!field || e.key !== 'Enter' || e.isComposing || (e.shiftKey && field.tagName === 'TEXTAREA')) return;
+        if (!field || e.key !== 'Enter' || e.isComposing) return;
         e.preventDefault();
         const row = field.closest('li');
         const next = row.nextElementSibling;

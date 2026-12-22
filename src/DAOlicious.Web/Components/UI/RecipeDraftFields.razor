@@ -32,7 +32,7 @@
         {
             var text = i < Steps.Count ? Steps[i] : null;
             <li class="rows__row">
-                <textarea name="@($"{Prefix}StepRows[{i}]")" class="input input--area" rows="@Rows(text)" data-row-field
+                <textarea name="@($"{Prefix}StepRows[{i}]")" class="input input--area" rows="@Rows(text)" data-row-field enterkeyhint="next"
                           aria-label="@T["Draft.Row.Step", i + 1]">@text</textarea>
                 @RemoveButton(T["Draft.Row.Step", i + 1])
             </li>

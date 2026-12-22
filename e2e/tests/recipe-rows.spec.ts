@@ -47,7 +47,7 @@ test('"×" near the top of a long list keeps the place and focuses the row that 
   expect(Math.abs(await page.evaluate(() => window.scrollY) - y)).toBeLessThan(80);
 });
 
-test('Enter in a step starts a new step right below; Shift+Enter breaks the line', async ({ page }) => {
+test('Enter in a step starts a new step right below; Shift+Enter does too, a step has no line breaks', async ({ page }) => {
   await page.goto('/recipe/yellow-kartoffelstock/edit');
   const steps = page.locator('[data-rows="Step"] [data-row-field]');
   const before = await steps.count();
@@ -60,8 +60,9 @@ test('Enter in a step starts a new step right below; Shift+Enter breaks the line
   await expect(steps.nth(2)).toHaveValue(second);
   await steps.nth(1).pressSequentially('Neu');
   await steps.nth(1).press('Shift+Enter');
-  await expect(steps).toHaveCount(before + 1);
-  await expect(steps.nth(1)).toHaveValue('Neu\n');
+  await expect(steps).toHaveCount(before + 2);
+  await expect(steps.nth(1)).toHaveValue('Neu');
+  await expect(steps.nth(2)).toBeFocused();
 });
 
 test('Pasting a list over a selection replaces it; one word with a line break stays in the row', async ({ page }) => {
