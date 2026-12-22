@@ -808,7 +808,8 @@
     { "key": "sojadrink",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD][MON-D]" },
     { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten", "Wheat"] },
     { "key": "erbsenmilch", "match": "part",   "contains": ["Legumes", "Nickel"] },
-    { "key": "pflanzenmilch", "match": "part" },
+    // The plant is not named and is often soy or oat, so the label decides.
+    { "key": "pflanzenmilch", "match": "part", "may": ["Soy", "Gluten", "TreeNuts"] },
     { "key": "hanfmilch",   "match": "part" },
     { "key": "drink",       "match": "suffix", "note": "Plant drinks (oat, soy, almond drink): the trait comes from the start of the word" },
     { "key": "sahne",       "match": "part",   "contains": ["Milk"], "lactose": "High",
@@ -848,7 +849,11 @@
     { "key": "kokossahne",  "match": "part" },
     { "key": "sojasahne",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "hafersahne",  "match": "part",   "contains": ["Gluten", "Nickel"] },
-    // Any plant cream by its whole name ("Mandel-Rahm", "Reissahne") reads as the plant plus this entry (PlantCreams.cs).
+    // On its own the name does not say which plant, often soy or oat, so the label decides.
+    { "key": "pflanzensahne","match": "word", "may": ["Soy", "Gluten", "TreeNuts"] },
+    // Also the name of whipped dairy cream with almonds, so the milk stays "depends on the product".
+    { "key": "mandelpflanzensahne", "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Milk"] },
+    // Any other plant cream ("Mandel-Rahm", "Reissahne") reads as the plant plus this entry (PlantCreams.cs).
     { "key": "pflanzensahne","match": "part" },
     // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".
     { "key": "rahm",        "match": "part",   "contains": ["Milk"], "lactose": "High",

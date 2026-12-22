@@ -230,6 +230,7 @@ Almond cantucci
 Almond frangipane
 Almond mandel schnecke
 Almond mandelmilch
+Almond mandelpflanzensahne
 Almond mandeloel
 Almond mandelschnecke
 Almond marzipan
@@ -1333,6 +1334,7 @@ Nickel mandel schnecke
 Nickel mandelbutter
 Nickel mandelmehl
 Nickel mandelmilch
+Nickel mandelpflanzensahne
 Nickel mandelmus
 Nickel mandelschnecke
 Nickel marzipan
@@ -1709,6 +1711,7 @@ TreeNuts krokant
 TreeNuts macadamiaoel
 TreeNuts mandel schnecke
 TreeNuts mandelmilch
+TreeNuts mandelpflanzensahne
 TreeNuts mandeloel
 TreeNuts mandelschnecke
 TreeNuts marzipan

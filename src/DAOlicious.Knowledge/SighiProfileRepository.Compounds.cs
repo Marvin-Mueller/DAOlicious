@@ -27,7 +27,7 @@ public sealed partial class SighiProfileRepository
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
     private static readonly string[] PlantBases = ["soja", "hafer", "reis", "mandel", "kokos", "dinkel", "cashew", "erbsen"];
 
-    private static readonly string[] PlantProductForms = ["drink", "kochcreme", "cuisine", "sahne", "creme", "schlagcreme", PlantCreams.Cream];
+    private static readonly string[] PlantProductForms = ["drink", "kochcreme", "cuisine", "sahne", "creme", "schlagcreme"];
 
     /// <summary>
     /// Histamine profile via a known alias (the one table in SighiProfileRepository.Aliases.cs,
@@ -45,10 +45,23 @@ public sealed partial class SighiProfileRepository
 
     private HistamineProfile? PlantDrinkHistamine(string name)
     {
-        var joined = PlantCreams.Respell(name).Replace("-", string.Empty, StringComparison.Ordinal).Replace(" ", string.Empty, StringComparison.Ordinal);
+        var joined = name.Replace("-", string.Empty, StringComparison.Ordinal).Replace(" ", string.Empty, StringComparison.Ordinal);
         var plant = PlantBases.FirstOrDefault(p => joined.StartsWith(p, StringComparison.Ordinal)
             && PlantProductForms.Contains(joined[p.Length..], StringComparer.Ordinal));
         return plant is not null && _sighiIndex.TryGetValue(plant + "milch", out var milk) ? MapHistamine(milk) : null;
+    }
+
+    /// <summary>
+    /// Histamine profile of a plant cream or milk by its plant, however it is spelled: the listed
+    /// plant drink ("Bio-Soja-Sahne" → "Sojamilch"), else the plant itself ("Cashewrahm" →
+    /// "Cashewnuss"). null when neither is listed: the dairy word at the end says nothing about it.
+    /// </summary>
+    public HistamineProfile? HistamineOfPlantCream(string plant)
+    {
+        ArgumentNullException.ThrowIfNull(plant);
+        var name = Normalize(plant);
+        string[] keys = [name + "milch", name, name + "nuss", name + "samen"];
+        return name.Length > 0 && keys.FirstOrDefault(_sighiIndex.ContainsKey) is { } key ? MapHistamine(_sighiIndex[key]) : null;
     }
 
     /// <summary>

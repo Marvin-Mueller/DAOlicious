@@ -9,17 +9,26 @@ namespace DAOlicious.Knowledge;
 /// reads "Hafermilch". What the plant itself carries (nuts, soy, gluten) stays.
 /// Only a plant right in front of the dairy word, in the same word or joined by a hyphen, and only
 /// where the name ends there: "Hafer, Sahne" and "Sahne mit Hafer" are two foods, and
-/// "Mandel-Sahne-Sauce" or "Mandelsahne-Torte" may be made with dairy cream. Plants that rather
-/// flavour or accompany dairy cream (hazelnut, peas) are not listed, so those keep the milk.
+/// "Mandel-Sahne-Sauce" or "Mandelsahne Torte" may be made with dairy cream. After a space only
+/// words known not to name a dish may follow, because an unknown one that keeps the milk is the
+/// safe mistake. Plants that rather flavour or accompany dairy cream (hazelnut, peas) are not
+/// listed, so those keep the milk.
 /// </summary>
 internal static partial class PlantCreams
 {
     /// <summary>The word every plant cream ends in after <see cref="Respell"/>.</summary>
     public const string Cream = "pflanzensahne";
 
+    private const string Hyphen = @"[-\u2010\u2011]";
+
+    private const string NoDish =
+        "(?:oder|und|bzw|alternativ|ersatzweise|statt|anstatt|anstelle|zum|zur|für|mit|ohne|aus|von|vom|nach|als|wie|in|im|z|ca"
+        + @"|\p{L}+frei|vegan\p{L}*|pflanzlich\p{L}*|bio|natur|nature|light|barista|cuisine|(?:un)?gesü(?:ß|ss)t"
+        + @"|kalt|warm|lauwarm|gekühlt|geschlagen|aufgeschlagen|aufschlagbar|steif)(?![\p{L}-])";
+
     [GeneratedRegex(
-        @"(?<=(?<![\p{L}-])(?:bio-)?)(?:(?<plant>hafer|soja|reis|mandel|kokosnuss|kokos|cashew|dinkel|hanf)|pflanzen)-?"
-        + @"(?:(?:schlag|koch|sprüh|kaffee|saucen)?(?:sahne|rahm|obers)|(?<milk>milch))(?![\p{L}-])",
+        $@"(?<=(?<!\p{{L}}|{Hyphen})(?:bio{Hyphen})?)(?:(?<plant>hafer|soja|reis|mandel|kokos)(?:(?<=kokos)nuss)?|(?<plant>cashew|dinkel|hanf)|pflanzen){Hyphen}?"
+        + $@"(?:(?:schlag|koch|sprüh|kaffee|saucen)?(?:sahne|rahm|obers)|(?<milk>milch))(?!\p{{L}}|{Hyphen}|\s+(?!{NoDish})\p{{L}})",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Name();
 
@@ -31,4 +40,15 @@ internal static partial class PlantCreams
             (var plant, true) => plant + "milch",
             (var plant, false) => plant + Cream,
         });
+
+    /// <summary>
+    /// True when the name's last word is a plant cream or milk; <paramref name="plant"/> is empty
+    /// when it does not say which plant ("Pflanzenrahm").
+    /// </summary>
+    public static bool IsLastWord(string name, out string plant)
+    {
+        var last = Name().Matches(name).LastOrDefault(m => m.Index + m.Length == name.TrimEnd().Length);
+        plant = last?.Groups["plant"].Value ?? string.Empty;
+        return last is not null;
+    }
 }
