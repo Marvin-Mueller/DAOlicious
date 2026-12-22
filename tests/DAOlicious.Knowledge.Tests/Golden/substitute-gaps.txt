@@ -13,11 +13,15 @@ Crustaceans butterkrebs
 Crustaceans crevette
 Crustaceans gamba
 Crustaceans garnele
+Crustaceans garnelenrogen
 Crustaceans hummer
+Crustaceans hummerrogen
 Crustaceans kaisergranat
 Crustaceans krabbe
 Crustaceans krabben
+Crustaceans krabbenrogen
 Crustaceans krebs
+Crustaceans krebsrogen
 Crustaceans krevette
 Crustaceans krustentier
 Crustaceans languste
@@ -161,6 +165,7 @@ Molluscs calamar
 Molluscs kalmar
 Molluscs krake
 Molluscs muschel
+Molluscs muschelrogen
 Molluscs oktopus
 Molluscs pulpo
 Molluscs schalentier
@@ -177,6 +182,7 @@ Molluscs schnecken mit knoblauchbutter
 Molluscs schnecken mit kraeuterbutter
 Molluscs sepia
 Molluscs tintenfisch
+Molluscs tintenfischrogen
 Molluscs vongole
 Molluscs weinberg schnecke
 Molluscs weinbergschnecke

@@ -80,6 +80,14 @@ def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
         assert ingredient_icons.icon_of(name) == "fish"
 
 
+def test_the_glaze_for_eel_is_a_sauce() -> None:
+    names = ("Unagi-Sauce", "Unagi Sauce", "Unagisauce", "Unagisoße", "Unagi Tare", "Aal-Sauce")
+    for name in (*names, "Aalsauce"):
+        assert department_of(name) == "pantry"
+        assert ingredient_icons.icon_of(name) == "sauce-bottle"
+    assert department_of("Unagi") == "meat-fish"
+
+
 def test_order_lists_every_department_once_with_other_last() -> None:
     order = departments.departments()
     assert order[-1] == OTHER

@@ -19,7 +19,8 @@ public partial class FishNameTests
           { "name": "Filet", "canonical_name": "filet", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Frischfisch", "canonical_name": "frischfisch ladenregal", "category": "Fish", "class": "Uncertain", "mechanisms": [], "freshness_dependent": true },
           { "name": "Getrocknete Fische", "canonical_name": "getrocknete fische", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sojasauce", "canonical_name": "sojasauce", "category": "Other", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
         ]
         """,
         "[]");
@@ -163,6 +164,57 @@ public partial class FishNameTests
         Assert.Equal(FoodTraits.Fish, match.Contains);
         Assert.Equal(FoodTraits.None, match.MayContain);
     }
+
+    /// <summary>Gluten-free crumbs may be made with gluten-free wheat starch.</summary>
+    [Theory]
+    [InlineData("glutenfreie brosmen")]
+    [InlineData("glutenfreie brotbrosmen")]
+    [InlineData("brosmen, glutenfrei")]
+    [InlineData("brotbrosmen (glutenfrei)")]
+    [InlineData("glutenfreie semmelbrösel")]
+    [InlineData("glutenfreie brösmeli")]
+    [InlineData("glutenfreie brösel")]
+    [InlineData("glutenfreies weckmehl")]
+    [InlineData("glutenfreies panko")]
+    [InlineData("paniermehl, glutenfrei")]
+    public void GlutenFreeBreadcrumbs_MayStillHoldWheat(string name)
+    {
+        var match = Matcher.Match(name, $"3 EL {name}");
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Gluten));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat));
+    }
+
+    [Theory]
+    [InlineData("garnelenrogen", FoodTraits.Crustaceans)]
+    [InlineData("hummerrogen", FoodTraits.Crustaceans)]
+    [InlineData("jakobsmuschelrogen", FoodTraits.Molluscs)]
+    [InlineData("seeigelrogen", FoodTraits.None)]
+    public void RoeOfShellfish_IsNoFish(string name, FoodTraits animal)
+    {
+        var match = Matcher.Match(name, $"50 g {name}");
+        Assert.Equal(animal, (match.Contains | match.MayContain) & (FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs));
+    }
+
+    [Theory]
+    [InlineData("störrückensteak")]
+    [InlineData("köhlerrückensteak")]
+    [InlineData("lachsrückensteak")]
+    public void StackedCutOfAFish_IsNoMeat(string name)
+    {
+        var match = Matcher.Match(name, $"2 {name}");
+        Assert.True(match.Contains.HasFlag(FoodTraits.Fish));
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Meat | FoodTraits.MammalMeat));
+    }
+
+    [Theory]
+    [InlineData("unagi-sauce")]
+    [InlineData("unagisoße")]
+    [InlineData("unagi sosse")]
+    [InlineData("unagi tare")]
+    [InlineData("aal-sauce")]
+    [InlineData("aalsauce")]
+    public void EelGlaze_HasTheHistamineRatingOfSoySauce(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Sighi.HistamineOfCommonName(name)?.Class);
 
     [Fact]
     public void Goldbutter_IsMilkAndNoFish()

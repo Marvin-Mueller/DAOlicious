@@ -1063,6 +1063,14 @@ Kräuter wild                           => - ; -
 2 EL Unagi Sauce                       => Soy, Gluten, Wheat, Nickel ; Fish, Alcohol, Sesame
 2 EL Unagisauce                        => Soy, Gluten, Wheat, Nickel ; Fish, Alcohol, Sesame
 200 g Unagi                            => Fish ; Soy, Gluten, Wheat
+3 EL glutenfreie Brosmen               => - ; Wheat
+50 g glutenfreie Brotbrosmen           => - ; Wheat, Milk, Sesame, Soy, Lupin
+3 EL Brosmen, glutenfrei               => - ; Wheat
+50 g Garnelenrogen                     => Crustaceans ; -
+50 g Hummerrogen                       => Crustaceans ; -
+50 g Jakobsmuschelrogen                => Molluscs ; -
+50 g Seeigelrogen                      => - ; -
+2 Störrückensteaks                     => Fish ; -
 # --- names that hide what is in them, and look-alikes that must stay clean (unknown-names-allergens) ---
 200 g Fideli                           => Gluten, Fructans, Wheat ; Egg
 300 g Magronen                         => Gluten, Fructans, Wheat ; Egg

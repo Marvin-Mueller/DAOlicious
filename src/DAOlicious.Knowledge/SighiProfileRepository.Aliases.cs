@@ -71,7 +71,12 @@ public sealed partial class SighiProfileRepository
             ("kakao", ["kakaobohne", "kakaobohnen", "kakaonibs"]),
             // Soy sauce under other spellings: all brewed like the listed "Sojasauce".
             ("sojasauce", ["sojasoße", "sojasosse", "soja-sauce", "shoyu", "tamari", "kecap manis", "teriyaki-sauce",
-                "teriyakisauce", "teriyaki", "unagi-sauce", "unagi sauce", "unagisauce"]),
+                "teriyakisauce", "teriyaki",
+                .. from eel in (string[])["unagi", "aal"]
+                   from link in (string[])["", " ", "-"]
+                   from sauce in (string[])["sauce", "sosse", "soße"]
+                   select eel + link + sauce,
+                "unagi tare", "unagi-tare"]),
             // Group entries ("all other vegetables", "kitchen herbs", "citrus fruits", "vegetable oils"):
             // only foods the list does not name on their own (an exact entry is looked up first).
             // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and

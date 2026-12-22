@@ -35,6 +35,7 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Lachssteak", None, "salmon"),
         ("Hairückenfilet", None, "fish"),
         ("Störrückenfilet", None, "fish"),
+        ("Bodenseefelchen", None, "fish"),
         ("Goldbutter", None, "butter"),
         ("Waffelchen", None, None),
         ("Rindersteak", None, "meat"),

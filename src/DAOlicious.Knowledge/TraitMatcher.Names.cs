@@ -98,6 +98,10 @@ public sealed partial class TraitMatcher
     [GeneratedRegex($@"\G{Link} ?{Cut}(?:{Cut}|{Piece})*(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex BeforeCutRegex();
 
+    /// <summary>Further cuts between an animal and its last cut ("Stör<b>rücken</b>steak").</summary>
+    [GeneratedRegex($@"\A{Link}(?:{Cut}|{Piece})+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyCutsBetweenRegex();
+
     private const string Link = "(?:en|n|e|s)?";
     private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|en|n|e|s)?)";
     private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|en|n|e|s)?)";
