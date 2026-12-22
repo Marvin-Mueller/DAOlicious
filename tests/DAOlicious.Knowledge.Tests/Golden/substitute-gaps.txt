@@ -478,6 +478,7 @@ Fructans schoko schnecke
 Fructans schokoladen schnecke
 Fructans schokoladenschnecke
 Fructans schokoschnecke
+Fructans schwarzwurzel
 Fructans semmel
 Fructans semmelknoedel
 Fructans spaetzle
@@ -1028,6 +1029,7 @@ Mannitol champignon
 Mannitol egerling
 Mannitol kaiserschote
 Mannitol karfiol
+Mannitol romanesco
 Mannitol kefe
 Mannitol mannit
 Mannitol pilz
@@ -1230,6 +1232,9 @@ MugwortPollenFoods anis
 MugwortPollenFoods cumin
 MugwortPollenFoods dill
 MugwortPollenFoods fenchel
+MugwortPollenFoods five spice
+MugwortPollenFoods fuenf gewuerz
+MugwortPollenFoods fuenfgewuerz
 MugwortPollenFoods karotte
 MugwortPollenFoods koriander
 MugwortPollenFoods kreuzkuemmel
@@ -1529,6 +1534,9 @@ Salicylates dattel
 Salicylates doerrpflaume
 Salicylates edelsuess
 Salicylates feigen getrocknet
+Salicylates five spice
+Salicylates fuenf gewuerz
+Salicylates fuenfgewuerz
 Salicylates garam masala
 Salicylates getrocknete aprikose
 Salicylates getrocknete feige
@@ -1748,6 +1756,19 @@ Crustaceans insektenmehl
 Crustaceans mealworm
 Crustaceans mehlwuerm
 Crustaceans mehlwurm
+Insects buffalowuerm
+Insects buffalowurm
+Insects cricket
+Insects grillenmehl
+Insects grillenpulver
+Insects hausgrille
+Insects heimchen
+Insects heuschrecke
+Insects insekt
+Insects insektenmehl
+Insects mealworm
+Insects mehlwuerm
+Insects mehlwurm
 Molluscs cricket
 Molluscs grillenmehl
 Molluscs grillenpulver

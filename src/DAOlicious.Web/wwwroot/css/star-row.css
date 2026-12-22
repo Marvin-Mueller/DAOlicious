@@ -10,4 +10,4 @@
 .star-row__star .icon { width: 1.5rem; height: 1.5rem; }
 .star-row__star--on { color: var(--color-accent); }
 .star-row__star:hover { background: var(--color-surface-2); }
-.star-row__words { font-size: var(--text-sm); color: var(--color-text-2); }
+.star-row__words { font: var(--type-footnote); color: var(--color-text-2); }
