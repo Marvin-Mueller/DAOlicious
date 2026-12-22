@@ -4,7 +4,7 @@
 
 /* Recipe page: "3 von 8 bereit · Alle Häkchen weg" above the list, and a tick before each ready
    line in the amount column (where a flagged line's dot sits), so a ticked line reads as done. */
-.checks-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-ok); font-weight: var(--weight-medium); }
+.checks-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-2); font: var(--type-subhead); color: var(--color-ok); }
 .checks-progress[hidden] { display: none; }
 .checks-progress > .icon { width: 1rem; height: 1rem; }
 .checks-progress .checks-reset { margin: 0 0 0 auto; font-size: inherit; }

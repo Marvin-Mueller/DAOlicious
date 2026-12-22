@@ -23,6 +23,19 @@
         ]
       }
     ],
+    "declaration-property-value-disallowed-list": [
+      {
+        "/.*/": [
+          "/--text-(xs|sm|md|lg|\\d?xl)/"
+        ],
+        "font-size": [
+          "/^var\\(--(?!size-)/"
+        ]
+      },
+      {
+        "message": "Text takes a type role: `font: var(--type-…)` (docs/design/README.md, \"Type roles\"); only a title that grows on wide screens sets `font-size: var(--size-…)`."
+      }
+    ],
     "scale-unlimited/declaration-strict-value": [
       [
         "/color$/",

@@ -8,7 +8,7 @@
    the bar shows icons only; the label stays the link's accessible name. */
 :root[data-text] .tabbar { container: tabbar / inline-size; }
 :root[data-text] .tabbar .nav-item { min-width: 0; }
-:root[data-text] .tabbar .nav-item span { font-size: min(var(--text-xs), 3cqi); white-space: nowrap; }
+:root[data-text] .tabbar .nav-item span { font-size: min(var(--size-tab), 3cqi); white-space: nowrap; }
 @container tabbar (max-width: 359px) {
     :root[data-text] .tabbar .nav-item span {
         position: absolute;
