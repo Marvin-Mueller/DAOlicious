@@ -42,7 +42,7 @@ public sealed class WebVitals
     /// </summary>
     /// <param name="area">The page's area (<see cref="RequestTimings.AreaOf"/>).</param>
     /// <param name="lcpMs">Largest Contentful Paint, if the browser measures it.</param>
-    /// <param name="inpMs">Slowest interaction of the view, if there was one.</param>
+    /// <param name="inpMs">Slowest interaction of the view, if there was one; 40 stands for "40 or faster".</param>
     /// <param name="cls">Layout shift without input, summed over the view.</param>
     public void Record(string area, double? lcpMs, double? inpMs, double? cls)
     {

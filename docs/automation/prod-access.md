@@ -8,7 +8,7 @@ Decision and reasons: [ADR 0038](../adr/0038-agent-key-for-cloud-checks.md).
 | Request | Auth | Result |
 |---|---|---|
 | `GET /healthz` | none | `Healthy` / `Unhealthy` |
-| `GET /ops/status` | agent key (added by the proxy) | JSON: version, health, errors, disk, timings, `vitals` (LCP, INP and CLS per area as the browser measured them; `vitals.slow` lists areas over the Web Vitals "good" limit with 10 or more views), households against the sign-up limit and `capacity` (`tight` from 80 %; `scripts/live-check.sh` prints a WARN line) and `knowledgeCoverage` (recipe lines no rating list knows, with the 50 most frequent names; [features/unknown-lines.md](../features/unknown-lines.md)) ([operations.md](operations.md#reading-the-status-agents)) |
+| `GET /ops/status` | agent key (added by the proxy) | JSON: version, health, errors, disk, timings, `vitals` (LCP, INP and CLS per area as the browser measured them, an INP of 40 ms means 40 or faster; `vitals.slow` lists areas over the Web Vitals "good" limit with 10 or more views), households against the sign-up limit and `capacity` (`tight` from 80 %; `scripts/live-check.sh` prints a WARN line) and `knowledgeCoverage` (recipe lines no rating list knows, with the 50 most frequent names; [features/unknown-lines.md](../features/unknown-lines.md)) ([operations.md](operations.md#reading-the-status-agents)) |
 | `GET /`, recipes, `/week`, `/shopping`, `/profile`, `/diary`, `/eating-out`, help and news, and their forms | agent key | the **demo household** (made-up Alex and Sam, five demo recipes), read and write |
 | accounts, import, export, feedback, backups, API, Bring!, market search | agent key | 403 |
 
