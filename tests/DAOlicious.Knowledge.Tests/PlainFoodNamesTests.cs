@@ -48,15 +48,20 @@ public sealed class PlainFoodNamesTests
     /// <summary>No source covers them, so the app keeps saying that it does not know.</summary>
     [Theory]
     [InlineData("jackfruit")]
-    [InlineData("bambussprossen")]
     [InlineData("galgant")]
     [InlineData("tamarindenpaste")]
-    [InlineData("kaffirlimettenblätter")]
     [InlineData("melasse")]
-    [InlineData("zuckerrübensirup")]
     [InlineData("hefeflocken")]
     public void FoodWithoutASource_StaysUnknown(string canonical) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, canonical));
+
+    /// <summary>allergen-free.json answers the allergens of these; the histamine question stays open.</summary>
+    [Theory]
+    [InlineData("bambussprossen")]
+    [InlineData("kaffirlimettenblätter")]
+    [InlineData("zuckerrübensirup")]
+    public void PlainFoodWithoutAHistamineSource_StaysOpenForHistamine(string canonical) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
 
     [Theory]
     [InlineData("zatar")]

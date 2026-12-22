@@ -125,9 +125,10 @@ public sealed record RecipeOutputDto(
     /// 6 = flags carry the grams of the food per serving (<c>grams</c>, docs/features/personal-thresholds.md);
     /// 7 = lines a rating list does not know are flags too, with <c>gap</c> (ADR 0070);
     /// 8 = flags carry the heat state of pollen lines (ADR 0071);
-    /// 9 = a flag carried from a household's homemade recipe names it in <c>via</c> (ADR 0073).
+    /// 9 = a flag carried from a household's homemade recipe names it in <c>via</c> (ADR 0073);
+    /// 10 = <c>gap</c> also says when nobody checked the allergens of a line (<c>allergens</c>, ADR 0070).
     /// </summary>
-    public const int CurrentFlagsVersion = 9;
+    public const int CurrentFlagsVersion = 10;
 }
 
 /// <summary>
@@ -155,7 +156,7 @@ public sealed record FlagOutputDto(
     // Grams of the food per serving (docs/features/personal-thresholds.md); left out when they cannot be known.
     [property: JsonPropertyName("grams"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     decimal? Grams = null,
-    // Which rating lists do not know the line: "unknown" or "histamine" (ADR 0070); left out when all do.
+    // Which rating lists do not know the line: "unknown", "histamine" or "allergens" (ADR 0070); left out when all do.
     [property: JsonPropertyName("gap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     string? Gap = null,
     // Raw or heated on the plate (ADR 0071): "heated", "raw" or "unknown"; only on a line with a pollen kind.
