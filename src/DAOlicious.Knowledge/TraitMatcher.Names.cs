@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -82,6 +83,28 @@ public sealed partial class TraitMatcher
 
     /// <summary>What may stand between a cut and its animal ("Filet <b>vom</b> Rind").</summary>
     private static readonly string[] CutLinkWords = ["", "vom ", "von "];
+
+    /// <summary>
+    /// The rest of a word after an animal name: a plural or linking ending, then only names of cuts,
+    /// up to the end of the word ("<b>en</b>", "<b>nrückenfilets</b>").
+    /// </summary>
+    [GeneratedRegex($@"\G{Link}(?:{Cut}|{Piece})*(?![a-z])", RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyCutsRegex();
+
+    /// <summary>
+    /// The same with at least one cut, which may be a word of its own. A mere piece is not enough:
+    /// "Brosmen (1 Stück)" are still breadcrumbs.
+    /// </summary>
+    [GeneratedRegex($@"\G{Link} ?{Cut}(?:{Cut}|{Piece})*(?![a-z])", RegexOptions.CultureInvariant)]
+    private static partial Regex BeforeCutRegex();
+
+    /// <summary>Further cuts between an animal and its last cut ("Stör<b>rücken</b>steak").</summary>
+    [GeneratedRegex($@"\A{Link}(?:{Cut}|{Piece})+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyCutsBetweenRegex();
+
+    private const string Link = "(?:en|n|e|s)?";
+    private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|en|n|e|s)?)";
+    private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|en|n|e|s)?)";
 
     /// <summary>
     /// True when the word right after the key makes the whole name something else, so its parts are

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Serves content of the native app to a browser, so Playwright can tap it (e2e/tests/app-pages.spec.ts):
+    the shared components with sample data and exactly the stylesheets of the app's index.html.
+    Only for tests; never deployed.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DAOlicious.UI\DAOlicious.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="AppIndex" Value="$(MSBuildThisFileDirectory)..\..\src\DAOlicious.App\wwwroot\index.html" />
+    <AssemblyMetadata Include="WebRoot" Value="$(MSBuildThisFileDirectory)..\..\src\DAOlicious.Web\wwwroot" />
+  </ItemGroup>
+
+</Project>
