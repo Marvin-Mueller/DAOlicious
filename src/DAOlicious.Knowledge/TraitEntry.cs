@@ -75,13 +75,13 @@ public sealed record TraitEntry(
     string? AlternativesOf = null,
     /// <summary>true = generic meat ("Hackfleisch") whose species the recipe title may settle, like a <see cref="Cut"/>.</summary>
     bool ByTitle = false,
-    /// <summary>true = a sausage: casing and fat need not follow the species it names, so a species keeps its "may be pork".</summary>
+    /// <summary>true = a sausage or a dish with ham in it: casing, fat or ham need not follow the species it names, so a species keeps its "may be pork", and its own pork names no species.</summary>
     bool Sausage = false,
     /// <summary>true = grain + head compound ("roggenbrot") that also holds with parts in between, see TraitMatcher.Bridges.cs.</summary>
     bool Bridges = false,
     /// <summary>true = a fruit that passes its swaps on to longer names of the fruit itself, see KnowledgeBase.Fruit.cs.</summary>
     bool Fruit = false,
-    /// <summary>true = a finished bake or dish that may be the purpose of a line ("für den Kuchen"), see TraitMatcher.Bakes.cs.</summary>
+    /// <summary>true = a finished bake, dish or its sauce or spice mix that may be the purpose of a line ("für den Kuchen"), see TraitMatcher.Bakes.cs.</summary>
     bool Bake = false,
     /// <summary>true = how the food is coated ("paniert", "nugget"), not what it is: an unknown food in the line stays a gap.</summary>
     bool Coating = false,
@@ -89,6 +89,10 @@ public sealed record TraitEntry(
     IReadOnlyList<string>? NotBefore = null,
     /// <summary>Starts of the only words the entry holds before when a hyphen joins them ("Butternuss-<b>Würfel</b>"), folded; null = any.</summary>
     IReadOnlyList<string>? HyphenBefore = null,
+    /// <summary>true = the words of the key count only as one name ("Pulled-Pork-Sauce", not "Pulled Pork + Sauce"), see TraitMatcher.Together.cs.</summary>
+    bool Together = false,
+    /// <summary>true = only a part of the food its trait names: "ohne Kasein" does not exclude milk, whey may remain.</summary>
+    bool Component = false,
     /// <summary>
     /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
     /// folded; null = none.

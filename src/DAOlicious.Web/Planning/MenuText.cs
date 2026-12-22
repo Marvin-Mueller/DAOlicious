@@ -34,15 +34,24 @@ public static class MenuText
         return string.Join(" / ", days.Select(d => oneWeek ? PlanDates.Weekday(d, t) : Day(d, t)));
     }
 
-    /// <summary>"Vorgekocht am Mittwoch", or that it comes out of the freezer; null for a dish cooked for its meal.</summary>
+    /// <summary>
+    /// "Vorgekocht am Mittwoch" (with the date from a week before the meal on, when the weekday
+    /// alone reads as the meal's own day), or that it comes out of the freezer; null for a dish
+    /// cooked for its meal.
+    /// </summary>
     public static string? Kept(MenuDish dish, Texts t)
     {
         ArgumentNullException.ThrowIfNull(dish);
         ArgumentNullException.ThrowIfNull(t);
+        string On(DateOnly day)
+        {
+            return dish.Meal.Day.DayNumber - day.DayNumber < 7 ? PlanDates.Weekday(day, t) : Day(day, t);
+        }
+
         return dish switch
         {
-            { CookedOn: { } day, Frozen: true } => t["Booklet.CookedOn.Frozen", PlanDates.Weekday(day, t)],
-            { CookedOn: { } day } => t["Booklet.CookedOn", PlanDates.Weekday(day, t)],
+            { CookedOn: { } day, Frozen: true } => t["Booklet.CookedOn.Frozen", On(day)],
+            { CookedOn: { } day } => t["Booklet.CookedOn", On(day)],
             { Frozen: true } => t["Booklet.Frozen"],
             _ => null,
         };
