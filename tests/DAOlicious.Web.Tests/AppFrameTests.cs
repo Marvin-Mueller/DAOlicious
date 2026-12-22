@@ -263,7 +263,8 @@ public sealed partial class AppFrameTests
     /// <summary>The template with its parameters' names and constraints left out.</summary>
     private static string Shape(string template) => Parameter().Replace(template, "{}");
 
-    private static string Root
+    /// <summary>The repository's folder, for tests over the app's files.</summary>
+    internal static string Root
     {
         get
         {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 20dp: --radius-card of the web app's tokens. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+	<solid android:color="@color/widget_paper" />
+	<corners android:radius="20dp" />
+</shape>

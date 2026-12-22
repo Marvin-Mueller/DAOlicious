@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names in the launcher's list of widgets, from Locales/en.json; HomeGlanceTests compares them. -->
+<resources>
+	<string name="widget_today">Today</string>
+	<string name="widget_shopping">Shopping</string>
+</resources>

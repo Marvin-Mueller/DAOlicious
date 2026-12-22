@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The web app's css/tokens.css for the home screen widgets, which the launcher draws; HomeGlanceTests compares them. -->
+<resources>
+	<color name="widget_paper">#141311</color>
+	<color name="widget_text">#EFE9DF</color>
+	<color name="widget_text_2">#B5AC9E</color>
+	<color name="widget_accent">#ADB1F2</color>
+	<color name="widget_ok">#5DB07A</color>
+	<color name="widget_warn">#D9A13E</color>
+	<color name="widget_stop">#E0705A</color>
+</resources>

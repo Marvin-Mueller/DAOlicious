@@ -174,6 +174,8 @@ case "${1:-}" in
     ;;
   android)
     platform=android app=$2
+    PAGES="$PAGES
+widgets /widgets"
     activity=$(adb shell cmd package resolve-activity --brief "$app" | tail -1 | tr -d '\r')
     take
     ;;
