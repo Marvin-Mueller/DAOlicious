@@ -101,7 +101,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3e `app-sheets` | Sheet routes (why, substitutes, today for, filters) as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; the web keeps `<dialog>` | no | open |
 | 18c-3f `app-native-feel` | System share sheet, haptics on tick, verdict change and timer end (MAUI `HapticFeedback`), native alerts and confirmations, pull to refresh, keyboard toolbar; a simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review | no | open |
 | 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
-| 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
+| 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
 
@@ -156,6 +156,23 @@ Memory: about 21 MB per web view process, 120 to 135 MB for the app itself; four
 the spare is about 260 MB together. Two seconds after going back to the list the processes of the
 popped pages were still there. WebKit may keep them for reuse, or something still holds them;
 18c-4 must settle this before cooking mode adds a third level.
+
+**Sign-in as built (18c-5).** `AppSession` in `DAOlicious.App.Core` runs the exchange (options,
+dialog, token) and holds who is signed in; `Accounts/` in the app has the two system dialogs and
+the safe. Decisions later stages build on:
+
+- The app starts without a wall: while nobody is signed in the list shows the samples and a
+  line with the way to sign in. 18c-4 replaces the samples with the household from the cache.
+- A start without a connection stays signed in; only a server that refuses the token ends the
+  session. Signing out needs the server, otherwise the token would stay valid there.
+- An app sends no `Origin` header, so Identity's own origin check refused every app. The server
+  now accepts, for the app's routes only, its own address (Apple) and the hash of a configured
+  signing certificate (Android); see `NativeAppIdentity`.
+- Android keeps no backup of the app's data (`allowBackup="false"`): the token stays on the
+  device, everything else comes from the server.
+- For 18g: set the Android fingerprint and the Apple team id ([hosting](../hosting.md#native-app)),
+  sign iOS with the associated-domains entitlement, give Mac Catalyst the same entitlements (an
+  unsigned Mac build with them does not start), then try the dialog on real devices.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

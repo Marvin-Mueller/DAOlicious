@@ -15,6 +15,7 @@ verdict on the device matches the web app.
 |---|---|
 | `MauiProgram.cs`, `App.cs` | start-up and services |
 | `Frame/` | the native frame: tabs and page stacks (`AppShell`), one web view per page, the bars on Apple platforms |
+| `Accounts/` | sign-in: the system's passkey dialog per platform, the device's safe for the token; the logic is `AppSession` in `DAOlicious.App.Core` |
 | `Components/` | what a web view renders: router, layout without bars, the app's own pages |
 | `Demo/` | built-in demo recipes until the app syncs with a household |
 | `Platforms/` | platform glue from the MAUI templates |
@@ -43,6 +44,15 @@ dotnet build src/DAOlicious.App -f net11.0-maccatalyst
 CI builds it in [`.github/workflows/app.yml`](../../.github/workflows/app.yml) when the
 app, the shared UI or the web CSS changes, plus once a week. The builds are unsigned and
 kept as short-lived artifacts; signed store builds are a later stage.
+
+## Signing in
+
+The app signs in with the household's passkeys of `daolicious.fly.dev` and keeps a token for
+the device in the Keychain or Keystore. The systems only offer a site's passkeys to an app
+the site names, so the dialog works once the app is signed and the server knows the signature
+([hosting](../../docs/hosting.md#native-app)). Until then "Sign in with passkey" ends with
+"Signing in didn't work"; the whole exchange is tested against the real server with a made-up
+passkey (`tests/DAOlicious.Web.Tests/NativeAppSignInTests.cs`).
 
 ## More
 
