@@ -17,15 +17,32 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("je ½ TL Salz und Pfeffer", 1.0, "tl", "salz und pfeffer"),
         ("je 1 gelbe und rote Peperoni", 2.0, None, "gelbe peperoni und rote peperoni"),
         ("je 2 Zweige Thymian", 2.0, "zweig", "thymian"),
+        ("ca. je 1 EL Petersilie und Dill", 2.0, "el", "petersilie und dill"),
+        ("je 100 g Mehl & Zucker", 200.0, "g", "mehl & zucker"),
+        ("je 1 Prise Salz, Pfeffer und Zucker", 3.0, "prise", "salz"),
+        (
+            "je 1 rote und gelbe Peperoni, in Streifen",
+            2.0,
+            None,
+            "rote peperoni und gelbe peperoni",
+        ),
+        (
+            "je 1 EL Dill und Petersilie zum Garnieren und Bestreuen",
+            2.0,
+            "el",
+            "dill und petersilie",
+        ),
         ("2 Schnitze Bio-Limetten", 2.0, "schnitz", "bio-limetten"),
         ("1 Schnitz Melone", 1.0, "schnitz", "melone"),
+        ("je 1 rote und gelbe Peperoni (oder Tomate und Gurke)", 2.0, None, None),
         ("2 Schnitzel", 2.0, None, "schnitzel"),
     ],
 )
-def test_amounts(line: str, amount: float, unit: str | None, name: str) -> None:
+def test_amounts(line: str, amount: float, unit: str | None, name: str | None) -> None:
     parsed = parse_ingredient(line)
     assert parsed.amount == pytest.approx(amount)
-    assert (parsed.unit, parsed.name, parsed.raw) == (unit, name, line)
+    assert (parsed.unit, parsed.raw) == (unit, line)
+    assert name in (None, parsed.name)
 
 
 @pytest.mark.parametrize(
@@ -40,6 +57,12 @@ def test_amounts(line: str, amount: float, unit: str | None, name: str) -> None:
         ("2 Tomaten gewaschen und klein gewürfelt", "tomate"),
         ("1 Lauch in feine Ringe geschnitten", "lauch"),
         ("2 Peperoni entkernt, in Streifen", "peperoni"),
+        ("2 Zwiebeln geschält und fein gehackt", "zwiebel"),
+        ("2 Tomaten geschält und gehackt", "tomate"),
+        ("2 Tomaten gehackt und entkernt", "tomate"),
+        ("Zwiebeln und Knoblauch fein gehackt", "zwiebeln und knoblauch"),
+        ("100 g geröstete Mandeln grob gemahlen", "geröstete mandeln"),
+        ("schwarze und grüne Oliven entsteint", "schwarze oliven und grüne oliven"),
         ("2 Knoblauchzehen gepresst", "knoblauchzehen"),
         ("100 g Butter weich", "butter"),
         ("5 beiseite gestellte Zwetschgen", "zwetschgen"),
@@ -56,6 +79,17 @@ def test_preparation_behind_the_food_is_dropped(line: str, name: str) -> None:
     [
         # another food, or a state the histamine list rates on its own
         ("300 g Rindfleisch gehackt", "rindfleisch gehackt"),
+        ("300 g Rindfleisch frisch gehackt", "rindfleisch frisch gehackt"),
+        ("300 g Rindfleisch fein gehackt", "rindfleisch fein gehackt"),
+        ("300 g Rindsfilet grob gehackt", "rindsfilet grob gehackt"),
+        ("300 g Rindfleisch gewaschen und gehackt", "rindfleisch gewaschen und gehackt"),
+        ("Rindfleisch und Zwiebeln gehackt", "rindfleisch und zwiebeln gehackt"),
+        ("Pouletbrust gehackt", "pouletbrust gehackt"),
+        ("Truthahn gehackt", "truthahn gehackt"),
+        ("Rindshuft gehackt", "rindshuft gehackt"),
+        ("Schweinsschulter gehackt", "schweinsschulter gehackt"),
+        ("Kalbsnuss fein gehackt", "kalbsnuss fein gehackt"),
+        ("Lachs gehackt", "lachs gehackt"),
         ("1 dl Orangensaft frisch gepresst", "orangensaft frisch gepresst"),
         ("100 g Tomaten getrocknet", "tomaten getrocknet"),
         ("200 g Lachs geräuchert", "lachs geräuchert"),

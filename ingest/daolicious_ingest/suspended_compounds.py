@@ -54,7 +54,7 @@ _STEM_SPLIT_RE = re.compile(r"\s*[,/]\s*")
 _COLOUR = r"(?:rot|gelb|gr(?:ü|ue)n|schwarz|wei(?:ß|ss)|braun|blau|orang|hell|dunkl)(?:e|er|es|en)"
 _COLOURS_RE = re.compile(
     rf"^(?P<first>{_COLOUR}(?:\s*,\s*{_COLOUR})*)\s+(?:und|&)\s+(?P<last>{_COLOUR})"
-    r"\s+(?P<noun>[A-ZÄÖÜ][\w-]+)(?=\s*(?:[,(]|$))"
+    r"\s+(?P<noun>[A-ZÄÖÜ][\w-]+)(?![\w-])(?!\s*(?:/|(?:oder|bzw|beziehungsweise)\b))"
 )
 
 

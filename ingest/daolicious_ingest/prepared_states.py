@@ -11,35 +11,65 @@ from __future__ import annotations
 import re
 
 _HOW = r"(?:(?:sehr|ganz|fein|grob|klein|frisch|l(?:ä|ae)ngs|quer|gut|leicht|d(?:ü|ue)nn|dick)\s+)*"
+# Harmless on some foods only: minced meat and fish have histamine entries of their own (and
+# must never read as the fresh cut), and freshly pressed juice or cold-pressed oil is a product.
+_MINCED = r"(?:gehackt|gemahlen)"
+_PRESSED = r"gepresst"
 _STATE = (
     r"(?:entgr(?:ä|ae)tet|entkernt|entsteint|ger(?:ü|ue)stet|geputzt|gewaschen|gesch(?:ä|ae)lt"
     r"|halbiert|geviertelt|gew(?:ü|ue)rfelt|aufgeschnitten|geschnitten|gehobelt|geraspelt"
     r"|gerieben|zerdr(?:ü|ue)ckt|abgetropft|abgezupft|verquirlt|zimmerwarm|k(?:ü|ue)chenfertig"
-    r"|in\s+(?:[\w-]+\s+){1,2}geschnitten|(?:am|im|an\s+einem)\s+st(?:ü|ue)ck)"
+    r"|in\s+(?:[\w-]+\s+){1,2}geschnitten|(?:am|im|an\s+einem)\s+st(?:ü|ue)ck"
+    rf"|{_MINCED}|{_PRESSED})"
 )
-_TRAILING_STATE_RE = re.compile(rf"\s+{_HOW}{_STATE}(?:\s+und\s+{_HOW}{_STATE})*$", re.IGNORECASE)
+# The food takes as little as it can, so every adverb and state behind it is in the chain.
+_CHAIN_RE = re.compile(
+    rf"^(?P<food>.*?\S)(?P<chain>\s+{_HOW}{_STATE}(?:(?:\s+und)?\s+{_HOW}{_STATE})*)$",
+    re.IGNORECASE,
+)
+_ONLY_HOW_RE = re.compile(_HOW, re.IGNORECASE)
+_MINCED_RE = re.compile(rf"\b{_MINCED}\b", re.IGNORECASE)
+_PRESSED_RE = re.compile(rf"\b{_PRESSED}\b", re.IGNORECASE)
 
-# States that change some foods: minced meat has a histamine entry of its own, freshly pressed
-# juice and cold-pressed oil too, and a soft cheese is another cheese.
-_NOT_MINCED_RE = re.compile(
-    rf"(?<!fleisch)(?<!rind)(?<!kalb)(?<!lamm)(?<!schwein)(?<!poulet)(?<!huhn)(?<!fisch)"
-    rf"(?<!lachs)(?<!filet)(?<!filets)\s+{_HOW}(?:gehackt|gemahlen)$",
-    re.IGNORECASE,
+# Plants (and eggs, chocolate) that stay the same food when chopped or ground, matched on the
+# end of the last word. An unlisted food keeps its state: a gap is safer than fresh meat. No
+# bare "nuss": "Kalbsnuss" is a cut.
+_CHOPPED_WORDS = """
+    zwiebel zwiebeln schalotte schalotten knoblauch knoblauchzehe knoblauchzehen lauch
+    petersilie basilikum koriander dill minze pfefferminze schnittlauch rosmarin thymian salbei
+    estragon majoran oregano kerbel kräuter bärlauch rucola spinat
+    tomate tomaten peperoni peperoncini peperoncino paprika chili chilis chilischote chilischoten
+    karotte karotten rüebli möhre möhren sellerie ingwer pilze champignons steinpilze gurke gurken
+    cornichons oliven kapern kürbis kürbiskerne pinienkerne sonnenblumenkerne cashewkerne
+    mandel mandeln haselnuss haselnüsse walnuss walnüsse baumnuss baumnüsse erdnüsse cashewnüsse
+    pekannüsse macadamianüsse paranüsse pistazien schokolade
+    pfeffer kümmel kreuzkümmel zimt nelken kardamom fenchelsamen leinsamen mohn sesam
+"""
+_CHOPPED = "|".join(_CHOPPED_WORDS.split())
+_CHOPPED_FOOD_RE = re.compile(
+    rf"(?:[\w-]+(?:e|er|es|en)\s+)*(?:[\w-]*(?:{_CHOPPED})|nüsse|eier|ei)", re.IGNORECASE
 )
-_ONE_FOOD_RE = re.compile(
-    rf"(?:(?<=knoblauch)|(?<=zehe)|(?<=zehen))\s+{_HOW}gepresst$"
-    r"|(?<=butter)\s+(?:weich|kalt|fl(?:ü|ue)ssig)$",
-    re.IGNORECASE,
-)
-_ONLY_HOW_RE = re.compile(rf"{_HOW}", re.IGNORECASE)
+_GARLIC_RE = re.compile(r"(?:.*\s)?knoblauch(?:zehen?)?", re.IGNORECASE)
+_JOINER_RE = re.compile(r"\s+(?:und|oder|&)\s+", re.IGNORECASE)
+_BUTTER_RE = re.compile(r"(?<=butter)\s+(?:weich|kalt|fl(?:ü|ue)ssig)$", re.IGNORECASE)
 
 
 def drop_trailing_state(text: str) -> str:
-    """*text* without the preparation written behind the food; a bare state stays as it is."""
-    while True:
-        shorter = text
-        for pattern in (_TRAILING_STATE_RE, _NOT_MINCED_RE, _ONE_FOOD_RE):
-            shorter = pattern.sub("", shorter)
-        if shorter == text or _ONLY_HOW_RE.fullmatch(f"{shorter} "):
-            return text
-        text = shorter
+    """*text* without the preparation written behind the food.
+
+    A bare state ("fein gehackt") and a chain with a state that may change this food
+    ("Rindfleisch geputzt und gehackt") stay whole.
+    """
+    text = _BUTTER_RE.sub("", text)
+    match = _CHAIN_RE.match(text)
+    if match is None:
+        return text
+    food, chain = match["food"], match["chain"]
+    foods = _JOINER_RE.split(food)
+    if (
+        _ONLY_HOW_RE.fullmatch(f"{food} ")
+        or (_MINCED_RE.search(chain) and not all(map(_CHOPPED_FOOD_RE.fullmatch, foods)))
+        or (_PRESSED_RE.search(chain) and not all(map(_GARLIC_RE.fullmatch, foods)))
+    ):
+        return text
+    return food

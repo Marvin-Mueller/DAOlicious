@@ -123,8 +123,16 @@ public static class IngredientAmount
         return digits;
     }
 
-    /// <summary>True when token <paramref name="i"/> follows a leading "je" ("je 1 gelbe und rote Peperoni").</summary>
-    internal static bool IsEach(string[] tokens, int i) => i == 1 && tokens[0].Equals("je", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// True when token <paramref name="i"/> is the line's first number and follows "je" ("je 1 gelbe
+    /// und rote Peperoni", "ca. je 1 EL Petersilie und Dill").
+    /// </summary>
+    internal static bool IsEach(string[] tokens, int i) =>
+        i > 0 && tokens[i - 1].Equals("je", StringComparison.OrdinalIgnoreCase)
+        && HasNumber(tokens[i]) && !tokens[..i].Any(HasNumber);
+
+    /// <summary>True when the token holds a digit or a fraction sign.</summary>
+    internal static bool HasNumber(string token) => token.Any(c => char.IsDigit(c) || FractionSigns.Value(c) is not null);
 
     private static bool GluedUnit(string token, string? unit)
     {

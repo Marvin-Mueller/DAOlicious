@@ -292,7 +292,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
-    amount = of_each(amount, counted, name)
+    amount = of_each(amount, counted, remainder)
 
     return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)
 

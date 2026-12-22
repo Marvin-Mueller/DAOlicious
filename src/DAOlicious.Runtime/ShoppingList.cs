@@ -400,8 +400,9 @@ public static partial class ShoppingList
     {
         var tokens = (raw ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         // "je 1 gelbe und rote Peperoni": the stored amount already counts both.
-        var start = hasAmount && tokens.Length > 1 && IngredientAmount.IsEach(tokens, 1) && tokens[1].Any(IsNumberSign) ? 1 : 0;
-        while (start < tokens.Length && tokens[start].Any(IsNumberSign))
+        var first = Array.FindIndex(tokens, IngredientAmount.HasNumber);
+        var start = hasAmount && first > 0 && IngredientAmount.IsEach(tokens, first) ? first : 0;
+        while (start < tokens.Length && IngredientAmount.HasNumber(tokens[start]))
         {
             start++;
         }
@@ -419,8 +420,6 @@ public static partial class ShoppingList
 
         return string.Join(' ', tokens.Skip(start));
     }
-
-    private static bool IsNumberSign(char c) => char.IsDigit(c) || FractionSigns.Value(c) is not null;
 
     private static string FormatQuantity(IEnumerable<ShoppingEntry> entries)
     {

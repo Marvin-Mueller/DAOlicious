@@ -48,6 +48,8 @@ public sealed class PortionsTests
     [InlineData("1⅖ dl Milch", 1.4, "dl", 2.0, "2.8 dl Milch")]
     [InlineData("1½ EL Öl", 1.5, "el", 2.0, "3 EL Öl")]
     [InlineData("je 1 gelbe und rote Peperoni", 2.0, null, 2.0, "je 2 gelbe und rote Peperoni")]
+    [InlineData("ca. je 1 EL Petersilie und Dill", 2.0, "el", 2.0, "ca. je 2 EL Petersilie und Dill")]
+    [InlineData("2 Dosen Bohnen, je 400 g", 2.0, "dose", 2.0, "4 Dosen Bohnen, je 400 g")]
     [InlineData("2 Schnitze Zitrone", 2.0, "schnitz", 0.75, "2 Schnitze Zitrone")]
     public void ScaleLine_ReplacesTheAmount_KeepsTheWording(string raw, double amount, string? unit, double factor, string expected) =>
         Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));

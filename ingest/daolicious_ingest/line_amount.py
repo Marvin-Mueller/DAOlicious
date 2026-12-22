@@ -17,6 +17,12 @@ _NUMBER_RE = re.compile(
 # "je 1 rote und gelbe Peperoni": one of each. Only before a number, "je nach Grösse" is none.
 _EACH_RE = re.compile(rf"^je\s+(?=[\d{_FRACTION_SIGNS}])", re.IGNORECASE)
 
+_BRACKET_RE = re.compile(r"\([^()]*\)")
+_PURPOSE_RE = re.compile(r"\s+(?:zum|zur|f(?:ü|ue)r|nach)\s.*$", re.IGNORECASE)
+_LIST_RE = re.compile(r"\s*(?:,|&|\bund\b)\s*")
+# A noun, with adjectives in front: "Pfeffer", "gehackte Petersilie".
+_FOOD_RE = re.compile(r"(?:[a-zäöüß]+(?:e|er|es|en)\s+)*[A-ZÄÖÜ]")
+
 
 def read_amount(text: str) -> tuple[float | None, str]:
     """The amount *text* starts with and the rest, or (None, text) without one.
@@ -35,15 +41,24 @@ def read_amount(text: str) -> tuple[float | None, str]:
     return None, text
 
 
-def of_each(amount: float | None, text: str, name: str) -> float | None:
+def of_each(amount: float | None, line: str, foods: str) -> float | None:
     """The amount of the whole line: "je 1 gelbe und rote Peperoni" are two peppers.
 
-    *text* is the line as ``read_amount`` got it, *name* the canonical name with its foods
-    joined by "und". Any other line keeps its amount.
+    *line* is the text as ``read_amount`` got it, *foods* what follows amount and unit, before
+    the name is shortened to its first food. Any other line keeps its amount.
     """
-    if amount is None or not _EACH_RE.match(text):
+    if amount is None or not _EACH_RE.match(line):
         return amount
-    return amount * (name.count(" und ") + 1)
+    return amount * max(1, _count_foods(foods))
+
+
+def _count_foods(text: str) -> int:
+    """How many foods *text* lists with commas, "und" or "&"; a cut ("in Streifen") is none."""
+    listed = _PURPOSE_RE.sub("", _BRACKET_RE.sub("", text)).strip()
+    pieces = _LIST_RE.split(listed)
+    if listed.islower():
+        return len(pieces) if "," not in listed else 1
+    return sum(bool(_FOOD_RE.match(piece)) for piece in pieces)
 
 
 def _mixed_number(whole: float, rest: str) -> tuple[float, str]:
