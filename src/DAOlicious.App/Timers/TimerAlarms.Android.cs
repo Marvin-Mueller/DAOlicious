@@ -191,10 +191,14 @@ public sealed partial class TimerAlarms
     private static Intent RingIntent(string id) =>
         new Intent(Device, typeof(TimerAlarmReceiver)).SetData(AndroidUri.Parse($"cook-timer:{id}"));
 
-    private static PendingIntent? OpenIntent(AndroidUri? timer, string? url)
+    /// <summary>A tap that opens a page of the app, see <see cref="OpenFrom"/>; the widgets use it too.</summary>
+    /// <param name="timer">What was tapped; tells the taps apart.</param>
+    /// <param name="url">The page.</param>
+    internal static PendingIntent? OpenIntent(AndroidUri? timer, string? url)
     {
         using var intent = new Intent(Device, typeof(MainActivity));
-        _ = intent.SetData(timer).PutExtra(UrlKey, url).AddFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop);
+        _ = intent.SetData(timer).PutExtra(UrlKey, url).AddFlags(
+            ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop); // back to the one open activity, also from a browser page above it
         return PendingIntent.GetActivity(Device, 0, intent, Flags);
     }
 }

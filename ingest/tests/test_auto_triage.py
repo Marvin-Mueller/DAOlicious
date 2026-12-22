@@ -1,0 +1,187 @@
+"""How many developer runs the automation starts (scripts/auto-triage.py), with made-up PRs."""
+
+from __future__ import annotations
+
+import importlib.util
+from datetime import timedelta
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts/auto-triage.py"
+BUDGET = {"max_parallel": "12", "fired_60m": "3/30", "fired_24h": "255/300", "fire": "yes"}
+
+
+@pytest.fixture
+def triage() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("auto_triage", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class GitHub:
+    """Stands in for the API; every PR is quiet for five minutes unless told otherwise."""
+
+    def __init__(self, triage: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.t = triage
+        self.prs: list[dict] = []
+        self.comments: dict[int, list[dict]] = {}
+        self.conflicts: dict[int, list[bool | None]] = {}
+        self.heads: dict[str, int] = {}
+        self.errors = 0
+        self.budget = dict(BUDGET)
+        self.paused = False
+        monkeypatch.setattr(triage, "api", self.api)
+        monkeypatch.setattr(triage, "budget", lambda *_: self.budget)
+        monkeypatch.setattr(triage, "paused", lambda: self.paused)
+        monkeypatch.setattr(triage, "free_entries", lambda _: ([], 0, [], "track=wishes"))
+        monkeypatch.setattr(triage.time, "sleep", lambda _: None)
+        monkeypatch.setattr(triage.subprocess, "run", lambda *_, **__: None)
+
+    def at(self, minutes: float) -> str:
+        return (self.t.NOW - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def pr(self, n: int, *labels: str, ref: str = "", draft: bool = False, quiet: int = 5) -> None:
+        repo = {"full_name": self.t.REPO}
+        self.prs.append(
+            {
+                "number": n,
+                "labels": [{"name": name} for name in ("auto", *labels)],
+                "draft": draft,
+                "updated_at": self.at(quiet),
+                "created_at": self.at(300 - n),
+                "head": {"ref": ref or f"auto/x{n}", "sha": f"s{n}", "repo": repo},
+                "base": {"ref": "master"},
+                "user": {"login": "Marvin-Mueller"},
+            }
+        )
+
+    def comment(self, issue: int, body: str, minutes: float) -> None:
+        self.comments.setdefault(issue, []).append({"body": body, "created_at": self.at(minutes)})
+
+    def api(self, path: str) -> Any:
+        tail = path.partition("?")[0].split("/")
+        answer: Any = self.prs
+        if "/DAOlicious-data/" in path:
+            answer = [{"number": 1}] * self.errors if "prod-error" in path else []
+        elif tail[-1] == "comments":
+            answer = self.comments.get(int(tail[-2]), [])
+        elif tail[-1] in ("runs", "check-runs"):
+            answer = {"workflow_runs": [], "check_runs": []}
+        elif tail[-1] == "files":
+            answer = []
+        elif tail[-2] == "commits":
+            answer = {"commit": {"committer": {"date": self.at(self.heads.get(tail[-1], 300))}}}
+        elif tail[-2] == "pulls":
+            answers = self.conflicts.get(int(tail[-1]), [True])
+            answer = {"mergeable": answers.pop(0) if len(answers) > 1 else answers[0]}
+        return answer
+
+
+@pytest.fixture
+def github(triage: ModuleType, monkeypatch: pytest.MonkeyPatch) -> GitHub:
+    return GitHub(triage, monkeypatch)
+
+
+def result(github: GitHub, capsys: pytest.CaptureFixture[str], role: str = "review") -> str:
+    capsys.readouterr()
+    getattr(github.t, role)(["--end"])
+    return capsys.readouterr().out.strip().splitlines()[-1].split(" ")[0]
+
+
+def test_handback_one_run_per_waiting_pr(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, "auto:changes-requested")
+    github.pr(2, "auto:changes-requested", "auto:in-progress")
+    github.pr(3, "auto:changes-requested", "auto:urgent")
+    github.pr(4, "auto:review-requested")
+    github.pr(5, "auto:review-requested")
+    github.conflicts[5] = [None, False]
+    assert result(github, capsys) == "handback_fires=3"
+
+
+def test_handback_stays_within_the_caps(github: GitHub, capsys: pytest.CaptureFixture[str]) -> None:
+    for n in range(1, 5):
+        github.pr(n, "auto:changes-requested")
+    github.budget["fired_24h"] = "298/300"
+    assert result(github, capsys) == "handback_fires=2"
+    github.budget["fire"] = "no"
+    assert result(github, capsys) == "handback_fires=0"
+
+
+def test_handback_none_while_paused(github: GitHub, capsys: pytest.CaptureFixture[str]) -> None:
+    github.pr(1, "auto:changes-requested")
+    github.paused = True
+    assert result(github, capsys) == "handback_fires=0"
+
+
+def test_handback_a_starting_run_takes_one(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, "auto:changes-requested")
+    github.pr(2, "auto:changes-requested")
+    github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=rev-a -->", 8)
+    assert result(github, capsys) == "handback_fires=1"
+    # The fired run has its PR by now, so it is no longer about to take one of the others.
+    github.pr(3, "auto:changes-requested", "auto:in-progress")
+    github.comment(3, "<!-- auto-lock run=dev-b -->", 5)
+    assert result(github, capsys) == "handback_fires=2"
+
+
+def test_handback_a_fan_out_run_takes_none(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, "auto:changes-requested")
+    github.comment(github.t.LEDGER, "<!-- auto-fanout slug=a run=dev-a until=x -->", 4)
+    github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 4)
+    assert result(github, capsys) == "handback_fires=1"
+
+
+@pytest.mark.parametrize("label", ["auto:in-progress", "auto:review-requested"])
+def test_production_error_with_a_fix_on_its_way_starts_nobody(
+    github: GitHub, capsys: pytest.CaptureFixture[str], label: str
+) -> None:
+    github.errors = 1
+    github.budget["finish_only"] = "yes"
+    assert result(github, capsys) == "handback_fires=1"
+    assert result(github, capsys, "dev") == "successor=yes"
+    github.pr(1, label, ref="auto/fix-error")
+    assert result(github, capsys) == "handback_fires=0"
+    assert result(github, capsys, "dev") == "successor=no"
+
+
+def test_successor_under_finish_only_leaves_the_pr_to_a_starting_run(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.budget["finish_only"] = "yes"
+    github.pr(1, "auto:changes-requested")
+    assert result(github, capsys, "dev") == "successor=yes"
+    github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 1)
+    assert result(github, capsys, "dev") == "successor=no"
+
+
+def test_draft_with_a_stuck_alert_waits_no_longer_until_someone_answers(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, draft=True, quiet=10)
+    assert result(github, capsys) == "handback_fires=0"
+    github.comment(1, "<!-- auto-watchdog stuck sha=s1 -->\nWaits.", 10)
+    assert result(github, capsys) == "handback_fires=1"
+    github.comment(1, "<!-- auto-lock released run=dev-a -->", 8)
+    assert result(github, capsys) == "handback_fires=0"
+
+
+def test_manual_pr_is_left_alone_while_its_head_is_fresh(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, "auto:changes-requested", ref="claude/a")
+    github.pr(2, "auto:changes-requested", ref="claude/b", draft=True)
+    github.heads["s1"] = 10
+    assert result(github, capsys) == "handback_fires=0"
+    github.heads["s1"] = 40
+    assert result(github, capsys) == "handback_fires=1"
