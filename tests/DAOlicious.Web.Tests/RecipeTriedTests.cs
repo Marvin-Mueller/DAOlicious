@@ -38,6 +38,18 @@ public sealed class RecipeTriedStoreTests : IDisposable
     }
 
     [Fact]
+    public void AnAnswerFromAnEarlierDay_DoesNotReplaceANewerOne()
+    {
+        var path = Path.Combine(_dir, RecipeExtrasStore.FileName);
+        var store = new RecipeExtrasStore(path);
+        store.SetTried("gratin", "a", tolerated: false, "Kopfweh", Day);
+
+        store.SetTried("gratin", "a", tolerated: true, null, Day.AddDays(-1));
+
+        Assert.Equal([new TriedEntry("a", false, Day, "Kopfweh")], new RecipeExtrasStore(path).Get("gratin").Tried);
+    }
+
+    [Fact]
     public void RemovingTheLastAnswer_DropsTheEmptyEntry()
     {
         var path = Path.Combine(_dir, RecipeExtrasStore.FileName);

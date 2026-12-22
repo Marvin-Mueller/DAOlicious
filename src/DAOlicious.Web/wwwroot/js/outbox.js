@@ -10,14 +10,20 @@
 //  - key names what the entry sets: a newer entry with the same path and key replaces it;
 //  - batch: neighbouring entries of the same path go out as one post (the sync of the shopping
 //    list takes lists of fields); ago names a field that gets the milliseconds since the tap.
-// Events on window: "dao:synced" once everything is through (detail.paths: what was sent),
-// "dao:unsent" when a try failed and the entries keep waiting.
+// An entry that has to wait holds back only its own path; without a connection all of them wait.
+// Events on window, in every open tab (only one tab sends):
+//  - "dao:sent" after each stored post (detail.entries);
+//  - "dao:synced" once everything of some paths is through (detail.paths, detail.refused: those
+//    of them the server took nothing of); a listener that re-renders the page calls
+//    preventDefault, so the "not saved" message outlives that re-render;
+//  - "dao:unsent" when a try failed and entries keep waiting.
 (() => {
     const storeKey = 'dao-outbox';
     const maxBatch = 200; // well below ShoppingSync.MaxChanges
     const maxRefusals = 5;
     const sendDelayMs = 400;
     const timeoutMs = 20000;
+    const restartMs = 50000; // longer than the service worker repeats a post (sw.js, RESTART_WAIT_MS)
     const retryMs = [10000, 30000, 60000];
 
     const list = () => {
@@ -39,13 +45,23 @@
         ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
     // By time of the tap: a post that failed late still goes before the taps made after it.
-    const add = entry => {
-        const full = { id: newId(), at: Date.now(), ...entry };
-        const others = list().filter(e => !(full.key && e.key === full.key && e.path === full.path));
-        const stored = write([...others, full].sort((a, b) => a.at - b.at));
+    // All of them or none are kept.
+    const addAll = added => {
+        const full = added.map(entry => ({ id: newId(), at: Date.now(), ...entry }));
+        const others = list().filter(e => !full.some(f => f.key && e.key === f.key && e.path === f.path));
+        const stored = write([...others, ...full].sort((a, b) => a.at - b.at));
         if (stored) schedule();
         return stored;
     };
+    const add = entry => addAll([entry]);
+
+    const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel(storeKey) : null;
+    const dispatch = (type, detail) => window.dispatchEvent(new CustomEvent(type, { detail, cancelable: true }));
+    const announce = (type, detail = {}) => {
+        tabs?.postMessage({ type, detail });
+        return dispatch(type, detail);
+    };
+    tabs?.addEventListener('message', e => dispatch(e.data.type, e.data.detail));
 
     const token = root => root.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
 
@@ -58,14 +74,21 @@
     const post = async (group, antiforgery) => {
         const [first] = group;
         const age = entry => String(Math.max(0, Math.round(Date.now() - entry.at)));
-        const body = new FormData();
+        // Url-encoded like a plain post: the service worker repeats only those through a restart.
+        const body = new URLSearchParams();
         body.append('__RequestVerificationToken', antiforgery);
         for (const entry of group) {
             for (const [name, value] of entry.fields) body.append(name, value);
             if (entry.ago) body.append(entry.ago, age(entry));
         }
         const abort = new AbortController();
-        const timer = setTimeout(() => abort.abort(), timeoutMs);
+        let timer = setTimeout(() => abort.abort(), timeoutMs);
+        const wait = e => {
+            if (e.data?.type !== 'restarting') return;
+            clearTimeout(timer);
+            timer = setTimeout(() => abort.abort(), restartMs);
+        };
+        navigator.serviceWorker?.addEventListener('message', wait);
         try {
             return await fetch(first.path, {
                 method: 'POST',
@@ -76,6 +99,7 @@
             });
         } finally {
             clearTimeout(timer);
+            navigator.serviceWorker?.removeEventListener('message', wait);
         }
     };
 
@@ -86,14 +110,22 @@
         return entries.slice(0, Math.min(end < 0 ? entries.length : end, maxBatch));
     };
 
-    // Sends one group: 'sent', 'refused' (the server will never take it) or 'waiting'.
+    // Sends one group: 'sent', 'refused' (the server will never take it), 'waiting' (other paths
+    // may still go) or 'stopped' (nothing gets through now).
     const deliver = async group => {
-        let res = await post(group, token(document));
-        if (res.status === 400) res = await post(group, await freshToken());
+        let res;
+        try {
+            res = await post(group, token(document));
+            if (res.status === 400) res = await post(group, await freshToken());
+        } catch (error) {
+            return error?.name === 'AbortError' ? 'waiting' : 'stopped'; // no answer in time, or no connection
+        }
         if (res.ok && !res.redirected) return 'sent';
-        // Signed out (a redirect or 401/403), still running (409), too many (429) or a server in
-        // trouble: later. A 400 may still be an old token from a stored page, so it gets a few tries.
-        if (res.redirected || res.status >= 500 || [401, 403, 408, 409, 425, 429].includes(res.status)) return 'waiting';
+        // Signed out (a redirect or 401/403) or too many.
+        if (res.redirected || [401, 403, 429].includes(res.status)) return 'stopped';
+        // Still running (409) or a server in trouble: later. A 400 may still be an old token from
+        // a stored page, so it gets a few tries.
+        if (res.status >= 500 || [408, 409, 425].includes(res.status)) return 'waiting';
         if (res.status !== 400) return 'refused';
         const ids = new Set(group.map(e => e.id));
         const refusals = (group[0].refusals ?? 0) + 1;
@@ -106,31 +138,44 @@
     let running = false;
     const schedule = (delay = sendDelayMs) => { clearTimeout(timer); timer = setTimeout(flush, delay); };
 
+    const through = new Set(); // paths sent or refused, not announced as synced yet
+    const refused = new Set(); // those of them with a refused entry
     const sendAll = async () => {
-        const paths = new Set();
-        let refused = false;
-        for (let entries = list(); entries.length > 0; entries = list()) {
+        const held = new Set(); // paths with an entry that has to wait
+        const next = () => list().filter(e => !held.has(e.path));
+        let stopped = !navigator.onLine;
+        for (let entries = next(); entries.length > 0 && !stopped; entries = next()) {
             const group = nextGroup(entries);
-            let result = 'waiting';
-            try { result = navigator.onLine ? await deliver(group) : 'waiting'; } catch { /* no connection */ }
-            if (result === 'waiting') {
-                window.dispatchEvent(new Event('dao:unsent'));
-                if (navigator.onLine) schedule(retryMs[Math.min(failures++, retryMs.length - 1)]);
-                return;
-            }
+            const { path } = group[0];
+            const result = await deliver(group);
+            if (result === 'waiting') held.add(path);
+            stopped = result === 'stopped' || !navigator.onLine;
+            if (result !== 'sent' && result !== 'refused') continue;
             // By id: a line tapped again meanwhile is a new entry and stays.
             const ids = new Set(group.map(e => e.id));
             if (!write(list().filter(e => !ids.has(e.id)))) return;
-            paths.add(group[0].path);
-            refused ||= result === 'refused';
+            through.add(path);
+            if (result === 'refused') refused.add(path);
+            else announce('dao:sent', { entries: group });
         }
-        failures = 0;
-        if (refused) window.dao.showError?.(document.getElementById('dao-texts')?.dataset.textNotSaved ?? '', '', null);
-        if (paths.size) window.dispatchEvent(new CustomEvent('dao:synced', { detail: { paths: [...paths] } }));
+        const waiting = new Set(list().map(e => e.path));
+        if (waiting.size) {
+            announce('dao:unsent');
+            if (navigator.onLine) schedule(retryMs[Math.min(failures++, retryMs.length - 1)]);
+        } else {
+            failures = 0;
+        }
+        if (stopped) return; // the page could not re-render now either
+        const paths = [...through].filter(path => !waiting.has(path));
+        if (paths.length === 0) return;
+        const failed = paths.filter(path => refused.has(path));
+        paths.forEach(path => { through.delete(path); refused.delete(path); });
+        const rerenders = !announce('dao:synced', { paths, refused: failed });
+        if (failed.length) window.dao.showError?.(document.getElementById('dao-texts')?.dataset.textNotSaved ?? '', '', null, rerenders);
     };
 
     const flush = async () => {
-        if (running || !navigator.onLine || list().length === 0) return;
+        if (running || !navigator.onLine || (list().length === 0 && through.size === 0)) return;
         running = true;
         try {
             // One open tab at a time; the others find an empty outbox afterwards.
@@ -143,7 +188,7 @@
         if (failures === 0 && navigator.onLine && list().length > 0) schedule();
     };
 
-    window.dao.outbox = { add, list, newId, flush: () => schedule() };
+    window.dao.outbox = { add, addAll, list, newId, flush: () => schedule() };
     window.dao.pendingSync = () => list().length > 0; // js/app.js opens the live stream after the sync
 
     ['online', 'pageshow'].forEach(type => window.addEventListener(type, () => { failures = 0; schedule(); }));

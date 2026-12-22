@@ -41,10 +41,9 @@ public sealed class RecipeRatingTests : IDisposable
 
     [Theory]
     [InlineData(null)]
-    [InlineData(4)]
     [InlineData(0)]
     [InlineData(6)]
-    public void SetRating_NullSameOrOutOfRange_Clears(int? stars)
+    public void SetRating_NullOrOutOfRange_Clears(int? stars)
     {
         var store = Store();
         store.SetRating("gratin", "kim", 4, Day);
@@ -52,6 +51,30 @@ public sealed class RecipeRatingTests : IDisposable
         store.SetRating("gratin", "kim", stars, Day);
 
         Assert.Empty(Store().GetAll());
+    }
+
+    [Fact]
+    public void SetRating_TheSameStarsAgain_StayStored()
+    {
+        var store = Store();
+        store.SetRating("gratin", "kim", 4, Day);
+
+        store.SetRating("gratin", "kim", 4, Day);
+
+        Assert.Equal([new RatingEntry("kim", 4, Day)], Store().Get("gratin").Ratings);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(null)]
+    public void SetRating_ATapFromAnEarlierDay_DoesNotReplaceNewerStars(int? stars)
+    {
+        var store = Store();
+        store.SetRating("gratin", "kim", 5, Day);
+
+        store.SetRating("gratin", "kim", stars, Day.AddDays(-1));
+
+        Assert.Equal([new RatingEntry("kim", 5, Day)], Store().Get("gratin").Ratings);
     }
 
     [Fact]

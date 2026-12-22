@@ -117,12 +117,13 @@ self.addEventListener('fetch', event => {
 const isFormPost = (req, url) => !bypass(url.pathname)
     && (req.headers.get('content-type') ?? '').startsWith('application/x-www-form-urlencoded');
 
-// Pages whose stored copy is older than an instant tap the server has stored (js/instant.js).
+// Pages whose stored copy is older than a tap the server has stored (js/instant.js, js/outbox.js).
 const outdated = new Set();
 
 async function post(req) {
     const res = await throughRestart(req);
-    if (res.ok && req.headers.has('x-dao-instant') && req.referrer) outdated.add(new URL(req.referrer).pathname);
+    const tap = req.headers.has('x-dao-instant') || new URL(req.url).pathname === '/shopping/sync';
+    if (res.ok && tap && req.referrer) outdated.add(new URL(req.referrer).pathname);
     return res;
 }
 

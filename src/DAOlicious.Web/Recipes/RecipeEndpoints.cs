@@ -109,8 +109,8 @@ public static class RecipeEndpoints
             return InstantResults.Done(request, stored, Results.LocalRedirect(RecipePath(id) + "#vertragen"));
         });
 
-        // Stars per person (docs/features/rating.md): taste only, never the traffic light. The chosen star
-        // again (or 0) clears them.
+        // Stars per person (docs/features/rating.md): taste only, never the traffic light. 0 clears them,
+        // which is what the chosen star sends; the same stars twice are stored once.
         _ = app.MapPost("/recipes/stars", (HttpRequest request, IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
         {
             var recipeId = form["recipeId"].ToString();

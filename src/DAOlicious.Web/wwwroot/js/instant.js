@@ -212,8 +212,12 @@
     };
 
     window.addEventListener('dao:synced', e => {
-        const forms = [...document.querySelectorAll('form[data-instant]')].filter(form => e.detail.paths.includes(pathOf(form)));
-        if (forms.length === 0) return;
+        // The page shows the taps already; only what the server adds, or a refused tap shown as
+        // stored, needs a re-render. The cooking mode never does: it would start from the top.
+        const forms = [...document.querySelectorAll('form[data-instant]')].filter(form => e.detail.paths.includes(pathOf(form))
+            && (form.hasAttribute('data-instant-refresh') || e.detail.refused.includes(pathOf(form))));
+        if (forms.length === 0 || document.querySelector('[data-cook]')) return;
+        e.preventDefault();
         dropKeys = forms.flatMap(form => (form.dataset.instantRefresh ?? '').split(' ').filter(Boolean));
         refresh();
     });

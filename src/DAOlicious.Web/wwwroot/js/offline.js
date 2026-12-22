@@ -93,11 +93,12 @@
     // Each change is an entry of the outbox (js/outbox.js) with the fields /shopping/sync takes;
     // its key names the kind and the line, so the last word per line replaces the one before.
     const outbox = window.dao.outbox;
-    const waitFor = (kind, key, fields, more = {}) =>
-        outbox.add({ path: syncPath, batch: true, key: `${kind}:${key}`, fields: Object.entries(fields), ...more });
-    const waiting = kind => outbox.list()
+    const change = (kind, key, fields, more = {}) =>
+        ({ path: syncPath, batch: true, key: `${kind}:${key}`, fields: Object.entries(fields), ...more });
+    const kindOf = (kind, entries) => entries
         .filter(e => e.path === syncPath && e.key?.startsWith(kind + ':'))
         .map(e => [e.key.slice(kind.length + 1), Object.fromEntries(e.fields)]);
+    const waiting = kind => kindOf(kind, outbox.list());
 
     const readPending = () => Object.fromEntries(waiting('tick').map(([key, f]) => [key, f.done === 'true']));
     const readMarkets = () => Object.fromEntries(waiting('market').map(([key, f]) => [key, f.market]));
@@ -106,34 +107,34 @@
     const hasPending = () => outbox.list().some(e => e.path === syncPath);
 
     // When it was ticked goes along: the walk through the store is learnt from it (ADR 0079).
-    const waitTick = (key, done, more = {}) => waitFor('tick', key,
+    const tickChange = (key, done, more = {}) => change('tick', key,
         { key, done: String(done), ...(done ? { walkKey: key } : {}) }, done ? { ago: 'walkAgo', ...more } : more);
-    const waitOwn = (id, name, department) =>
-        waitFor('own', id, { ownId: id, ownName: name, ownDepartment: department }); // '' = automatic
-    const waitMarket = (key, market) => waitFor('market', key, { marketKey: key, market }); // '' = anywhere
-    const waitStaple = (key, name, department, on) =>
-        waitFor('staple', key, { stapleName: name, stapleDepartment: department, stapleOn: String(on) });
+    const ownChange = (id, name, department) =>
+        change('own', id, { ownId: id, ownName: name, ownDepartment: department }); // '' = automatic
+    const marketChange = (key, market) => change('market', key, { marketKey: key, market }); // '' = anywhere
+    const stapleChange = (key, name, department, on) =>
+        change('staple', key, { stapleName: name, stapleDepartment: department, stapleOn: String(on) });
 
-    // Changes a phone kept before there was one outbox (until 53c) move into it once.
+    // Changes a phone kept before there was one outbox (until 53c) move into it once. The old
+    // keys go only when the outbox holds all of them.
     const moveOld = () => {
-        const take = name => {
+        const names = ['dao-shop-pending', 'dao-shop-own', 'dao-shop-market', 'dao-shop-staples', 'dao-shop-walk'];
+        const read = name => {
             try {
                 const kept = JSON.parse(localStorage.getItem(name) ?? 'null');
-                localStorage.removeItem(name);
                 return kept && typeof kept === 'object' ? kept : {};
             } catch { return {}; }
         };
-        const walk = take('dao-shop-walk');
-        for (const [key, done] of Object.entries(take('dao-shop-pending'))) {
-            waitTick(key, done === true, typeof walk[key] === 'number' ? { at: walk[key] } : {});
-        }
-        for (const own of Object.values(take('dao-shop-own'))) {
-            if (own?.id && own.name) waitOwn(String(own.id), String(own.name), own.department ?? '');
-        }
-        for (const [key, market] of Object.entries(take('dao-shop-market'))) waitMarket(key, String(market ?? ''));
-        for (const [key, s] of Object.entries(take('dao-shop-staples'))) {
-            if (s?.name) waitStaple(key, s.name, s.department ?? '', s.on === true);
-        }
+        const [ticks, own, markets, staples, walk] = names.map(read);
+        const known = new Set(outbox.list().map(e => e.key)); // changed again since a move that failed
+        const changes = [
+            ...Object.entries(ticks).map(([key, done]) => tickChange(key, done === true, typeof walk[key] === 'number' ? { at: walk[key] } : {})),
+            ...Object.values(own).filter(o => o?.id && o.name).map(o => ownChange(String(o.id), String(o.name), o.department ?? '')),
+            ...Object.entries(markets).map(([key, market]) => marketChange(key, String(market ?? ''))),
+            ...Object.entries(staples).filter(([, s]) => s?.name).map(([key, s]) => stapleChange(key, s.name, s.department ?? '', s.on === true)),
+        ].filter(c => !known.has(c.key));
+        if (changes.length && !outbox.addAll(changes)) return;
+        try { names.forEach(name => localStorage.removeItem(name)); } catch { /* storage blocked */ }
     };
 
     // Own lines waiting to be sent, as quiet rows above the list (not tickable yet).
@@ -226,14 +227,32 @@
     };
 
     window.addEventListener('dao:unsent', () => { overdue = true; showWaiting(); });
-    window.addEventListener('dao:synced', e => {
-        // Show the server's list (sorted, other people's changes) once everything is through.
-        if (e.detail.paths.includes(syncPath) && location.pathname === '/shopping' && window.Blazor) {
-            window.dao.remember();
-            Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
-        } else {
-            applyPending();
+    // The server has these now: they are what the page falls back to until it re-renders.
+    window.addEventListener('dao:sent', e => {
+        const ticks = Object.fromEntries(kindOf('tick', e.detail.entries).map(([key, f]) => [key, f.done]));
+        for (const form of tickForms()) {
+            const button = form.querySelector('button');
+            if (button && form.elements.key?.value in ticks) button.dataset.serverDone = ticks[form.elements.key.value];
         }
+        const markets = Object.fromEntries(kindOf('market', e.detail.entries).map(([key, f]) => [key, f.market]));
+        for (const opener of $$('[data-move-key]:not(input)')) {
+            if (opener.dataset.moveKey in markets) opener.dataset.serverMarket = markets[opener.dataset.moveKey];
+        }
+        for (const form of $$(`form[action="${staplePath}"][data-staple-keys]`)) {
+            const keys = new Set((form.dataset.serverStapleKeys ?? form.dataset.stapleKeys ?? '').split('|').filter(Boolean));
+            for (const [key, f] of kindOf('staple', e.detail.entries)) {
+                if (f.stapleOn === 'true') keys.add(key);
+                else keys.delete(key);
+            }
+            form.dataset.serverStapleKeys = [...keys].join('|');
+        }
+    });
+    window.addEventListener('dao:synced', e => {
+        applyPending();
+        // Show the server's list (sorted, other people's changes) once everything is through.
+        if (!e.detail.paths.includes(syncPath) || location.pathname !== '/shopping' || !window.Blazor) return;
+        e.preventDefault();
+        window.dao.refresh();
     });
 
     // Runs before js/app.js and Blazor see the submit: no round trip per tap.
@@ -245,7 +264,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         const done = form.querySelector('button')?.getAttribute('aria-pressed') !== 'true';
-        waitTick(key, done);
+        outbox.add(tickChange(key, done));
         applyPending();
     }, true);
 
@@ -259,7 +278,7 @@
         e.stopImmediatePropagation();
         if (!name) return;
         const department = form.elements.department?.value ?? '';
-        waitOwn(outbox.newId(), name, department);
+        outbox.add(ownChange(outbox.newId(), name, department));
         input.value = '';
         if (form.elements.department) form.elements.department.value = ''; // back to automatic, like after a save online
         applyPending();
@@ -275,7 +294,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (!key || !chip || chip.name !== 'market') return;
-        waitMarket(key, chip.value);
+        outbox.add(marketChange(key, chip.value));
         applyPending();
         form.closest('[popover]')?.hidePopover?.();
     }, true);
@@ -290,7 +309,7 @@
         e.stopImmediatePropagation();
         const key = form.elements.key?.value ?? '';
         const name = (form.elements.name?.value ?? '').trim().slice(0, maxNameLength);
-        if (key && name) waitStaple(key, name, form.elements.department?.value ?? '', form.elements.staple?.checked === true);
+        if (key && name) outbox.add(stapleChange(key, name, form.elements.department?.value ?? '', form.elements.staple?.checked === true));
         try { form.closest('[popover]')?.hidePopover(); } catch { /* no popover support */ }
         applyPending();
     }, true);

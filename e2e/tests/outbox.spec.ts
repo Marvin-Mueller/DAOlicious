@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import type { BrowserContext, Page } from '@playwright/test';
+import { test as plain, type BrowserContext, type Page } from '@playwright/test';
 import { ownPerson } from './diary-person';
 
 // The outbox for taps without a connection (docs/plans/instant.md 53c): a heart and a diary mark
@@ -11,9 +11,20 @@ const underServiceWorker = async (page: Page) => {
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 };
+type Outbox = { add: (entry: object) => boolean };
+const keep = (page: Page, entry: object) => page.evaluate(e => (window as unknown as { dao: { outbox: Outbox } }).dao.outbox.add(e), entry);
+const favorite = (id: string) => ({ path: '/recipes/favorite', fields: [['recipeId', id], ['favorite', 'true']] });
+const addLine = async (page: Page, name: string) => {
+  await page.locator('#shop-add-name').fill(name);
+  await page.locator('form[action="/shopping/own"] button[type=submit]').tap();
+  const line = page.locator('form[action="/shopping/tick"] button', { hasText: name });
+  await expect(line).toBeVisible();
+  return line;
+};
 const countPosts = (context: BrowserContext, path: string) => {
   const ids: string[] = [];
-  context.on('request', r => { if (r.method() === 'POST' && r.url().endsWith(path)) ids.push(r.headers()['x-dao-action-id'] ?? ''); });
+  // The page's own posts: the service worker passes each one on as a request of its own.
+  context.on('request', r => { if (!r.serviceWorker() && r.method() === 'POST' && r.url().endsWith(path)) ids.push(r.headers()['x-dao-action-id'] ?? ''); });
   return ids;
 };
 
@@ -111,7 +122,62 @@ test('Outbox: ticks a phone kept before the update move along and are sent', asy
   await page.reload();
   const answer = await synced;
   expect(answer.status()).toBe(204);
-  expect(answer.request().postData() ?? '').toContain(key);
+  expect(new URLSearchParams(answer.request().postData() ?? '').getAll('key')).toContain(key);
   await expect.poll(() => waiting(page)).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('dao-shop-pending'))).toBeNull();
+});
+
+// Plain tests: the browser logs the made-up 500 as a console error, which is the point here.
+plain('Outbox: a tap the server cannot store does not hold back the shopping list', async ({ page, context }, info) => {
+  plain.skip(info.project.name !== 'handy', 'phone run only');
+  await context.route('**/recipes/favorite', route => route.fulfill({ status: 500 }));
+  await page.goto('/shopping');
+  const line = await addLine(page, `Stau-Reis ${Date.now()}`);
+  await keep(page, favorite('no-such-recipe'));
+  await expect.poll(() => waiting(page)).toEqual(['/recipes/favorite']);
+
+  const synced = page.waitForResponse(r => r.url().endsWith('/shopping/sync'));
+  await line.tap();
+  expect((await synced).status()).toBe(204);
+  await expect.poll(() => waiting(page)).toEqual(['/recipes/favorite']);
+});
+
+plain('Outbox: a stored tick stays ticked while a later one has to wait', async ({ page, context }, info) => {
+  plain.skip(info.project.name !== 'handy', 'phone run only');
+  await page.goto('/shopping');
+  const first = await addLine(page, `Erst-Reis ${Date.now()}`);
+  const second = await addLine(page, `Dann-Reis ${Date.now()}`);
+  let posts = 0;
+  await context.route('**/shopping/sync', async route => {
+    if (posts++ > 0) { await route.fulfill({ status: 500 }); return; }
+    await new Promise(resolve => setTimeout(resolve, 1000)); // time for the second tap
+    await route.continue();
+  });
+
+  const stored = page.waitForResponse(r => r.url().endsWith('/shopping/sync') && r.status() === 204);
+  const sending = page.waitForRequest(r => r.url().endsWith('/shopping/sync'));
+  await first.tap();
+  await sending;
+  await second.tap();
+  await stored;
+  await expect(page.locator('[data-shop-pending]')).toBeVisible();
+  expect(await waiting(page)).toEqual(['/shopping/sync']);
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Outbox: another open tab hears that everything is through', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone run only');
+  const other = await context.newPage();
+  await other.goto('/help');
+  await other.evaluate(() => {
+    const w = window as unknown as { heard: string[] };
+    w.heard = [];
+    window.addEventListener('dao:synced', e => w.heard.push(...(e as CustomEvent<{ paths: string[] }>).detail.paths));
+  });
+  await page.goto('/shopping');
+  const line = await addLine(page, `Tab-Reis ${Date.now()}`);
+  await line.tap();
+  await expect.poll(() => other.evaluate(() => (window as unknown as { heard: string[] }).heard)).toEqual(['/shopping/sync']);
+  await other.close();
 });

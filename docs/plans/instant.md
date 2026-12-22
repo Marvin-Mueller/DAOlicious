@@ -102,20 +102,23 @@ Status: built.
   milliseconds since the tap). The native app's outbox (18c-2b2) takes the same format.
 - A tap goes there when the device is offline, the connection fails, no answer comes within
   10 s, or older taps still wait there. It is sent on `online`, on every page load and after
-  each new entry; a failed try repeats after 10, 30, then every 60 s. One tab sends at a time.
+  each new entry; a failed try repeats after 10, 30, then every 60 s. One tab sends at a time
+  and tells the others. An entry the server cannot store now holds back only its own path.
 - Each instant post carries `X-DAO-Action-Id`. `Pwa/InstantReplays` remembers the last 500
   stored ids per household and answers a repeat with `204` without running it (`409` while the
   first try still runs), so a tap sent again never undoes a later change of someone else. The
   set is in memory: after a restart a repeat stores the same explicit state again.
-  `X-DAO-Action-Age` lets "tolerated on" keep the day of the tap.
+  `X-DAO-Action-Age` lets "tolerated on" keep the day of the tap; stars and "tolerated" of a
+  later day are not replaced by an older tap that arrives after them.
 - A refused tap (`422`, ...) leaves the outbox with "Nicht gespeichert"; signed out, `409`,
   `429` and server errors keep it waiting; a `400` (old antiforgery token) gets five tries.
 - A page that does not know the waiting taps (a stored copy) shows them: a button that would
-  send exactly a waiting tap is shown as tapped. Once all is through, the page re-renders.
+  send exactly a waiting tap is shown as tapped. Once a path is through, the page re-renders if the
+  form asks for it (`data-instant-refresh`) or a tap was refused, but never the cooking mode.
 - The shopping sync of ADR 0017 is one user of the outbox (`js/offline.js`): each tick, own
   line, market and staple is a `batch` entry with the fields `/shopping/sync` always took. The
   "waiting" rows and the offline pill are unchanged. Changes kept in the old `dao-shop-*` keys
-  move over once.
+  move over once, and only go when the outbox holds all of them.
 - Not offline: the people count (`data-instant-online`). Only the server scales the amounts, and
   a new count above old amounts would mislead the cook.
 - Tests: `InstantReplaysTests`, `e2e/tests/outbox.spec.ts` and the offline spec of ADR 0017.
