@@ -105,3 +105,6 @@ export function addDays(day: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** The floating "Nicht gespeichert". By class: it speaks once, so a re-render puts it back without role="alert". */
+export const notSaved = (page: Page) => page.locator('.notice--toast.notice--client', { hasText: 'Nicht gespeichert' });

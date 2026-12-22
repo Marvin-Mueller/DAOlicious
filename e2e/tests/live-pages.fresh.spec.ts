@@ -1,4 +1,4 @@
-import { test, expect, afterInstant } from './fixtures';
+import { test, expect, afterInstant, notSaved } from './fixtures';
 import { test as plain, type Browser, type Page } from '@playwright/test';
 
 // Live pages (ADR 0089, docs/plans/instant.md 53d): what another device changes appears on any
@@ -164,7 +164,6 @@ plain('Live: "not saved" outlives the refresh after a reconnect, not the next pa
   await context.route('**/recipes/stars', route => route.fulfill({ status: 422 }));
   await page.goto('/week');
   const before = await stamp(page);
-  const alert = page.getByRole('alert');
 
   await context.setOffline(true);
   await refusedTap(page);
@@ -172,11 +171,11 @@ plain('Live: "not saved" outlives the refresh after a reconnect, not the next pa
   await context.setOffline(false);
 
   await expect.poll(() => stamp(page)).not.toBe(before);
-  await expect(alert).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
 
   await page.locator('.tabbar a[href="/shopping"]').tap();
   await expect(page).toHaveURL(/\/shopping/);
-  await expect(alert).toHaveCount(0);
+  await expect(notSaved(page)).toHaveCount(0);
   await heartElsewhere(browser, info.project.use);
 });
 
@@ -195,10 +194,34 @@ plain('Live: "not saved" said while a refresh is on its way stays', async ({ pag
   await heartElsewhere(browser, info.project.use);
   await refreshing.promise;
   await refusedTap(page);
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
   said.resolve();
 
   await expect.poll(() => stamp(page)).not.toBe(before);
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
   await heartElsewhere(browser, info.project.use);
+});
+
+plain('Live: later changes elsewhere do not play "not saved" again', async ({ page, context, browser }, info) => {
+  await context.route('**/recipes/stars', route => route.fulfill({ status: 422 }));
+  await page.goto('/week');
+  await refusedTap(page);
+  await expect(notSaved(page)).toBeVisible();
+  const shown = Date.now();
+  // Its place in its animation: at least as far as the time since it first showed.
+  const played = () => notSaved(page).evaluate(el => Math.min(...el.getAnimations().map(a => Number(a.currentTime))));
+
+  const before = await stamp(page);
+  await heartElsewhere(browser, info.project.use);
+  await expect.poll(() => stamp(page)).not.toBe(before);
+  const since = Date.now() - shown;
+  expect(await played()).toBeGreaterThanOrEqual(since);
+  await expect(page.getByRole('alert')).toHaveCount(0); // a screen reader says it once
+  await expect(notSaved(page)).toBeHidden({ timeout: 10_000 });
+
+  // Gone for good, also when the page refreshes once more.
+  const later = await stamp(page);
+  await heartElsewhere(browser, info.project.use);
+  await expect.poll(() => stamp(page)).not.toBe(later);
+  await expect(notSaved(page)).toBeHidden();
 });

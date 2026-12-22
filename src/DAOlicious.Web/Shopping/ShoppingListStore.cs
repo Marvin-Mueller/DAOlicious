@@ -22,7 +22,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     public const string TripFileName = "shopping-trip.json";
 
     /// <summary>Maximum length of an own entry.</summary>
-    public const int MaxNameLength = 80;
+    public const int MaxNameLength = ShoppingList.MaxNameLength;
 
     private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<ShoppingEntry> _file = new(filePath, stamp);
@@ -92,7 +92,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             return false;
         }
 
-        var clean = Clean(name);
+        var clean = ShoppingList.CleanName(name);
         Change(all => all.AddRange(WithLineMarkets(all, [new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false,
             AddedBy: addedBy, Department: KnownDepartment(department))])));
         return true;
@@ -116,7 +116,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         ArgumentNullException.ThrowIfNull(items);
         var fresh = items
             .Where(i => StoreText.IsDeviceId(i.Id) && !string.IsNullOrWhiteSpace(i.Name))
-            .Select(i => (i.Id, Name: Clean(i.Name)))
+            .Select(i => (i.Id, Name: ShoppingList.CleanName(i.Name)))
             .DistinctBy(i => i.Id, StringComparer.Ordinal)
             .ToList();
         if (fresh.Count == 0)
@@ -141,12 +141,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// <summary>A known department key; "other" and anything unknown are stored as null, like before.</summary>
     private static string? KnownDepartment(string? key) =>
         ShoppingDepartments.Normalize(key) is var known && known != ShoppingDepartments.Other ? known : null;
-
-    private static string Clean(string name)
-    {
-        var clean = name.Trim();
-        return clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
-    }
 
     /// <summary>Ticks a merged line off, or back on when all its entries are already done.</summary>
     public void Toggle(string? key)

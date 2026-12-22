@@ -176,6 +176,24 @@ def test_name_brand_quantity_traces_and_date_are_kept():
     assert product.source_modified == "2025-12-08"
 
 
+def test_wheat_and_buckwheat_traces_come_from_the_printed_statement():
+    product = parse_product(
+        EAN13,
+        _payload(
+            ingredients_text_de="Reismehl, Salz. Kann Spuren von Weizen und Buchweizen enthalten.",
+            traces_tags=["en:gluten"],
+        ),
+    )
+    assert product.traces == ["Buckwheat", "Gluten", "Wheat"]
+    assert [line.raw for line in product.lines] == ["Reismehl", "Salz"]
+
+
+def test_a_label_with_only_a_statement_has_no_ingredients_but_keeps_the_traces():
+    product = parse_product(EAN13, _payload(ingredients_text_de="Kann Spuren von Sesam enthalten."))
+    assert product.state == STATE_NO_INGREDIENTS
+    assert product.traces == ["Sesame"]
+
+
 # --- lactose-free claim (ADR 0032, item 9) -----------------------------------------
 
 

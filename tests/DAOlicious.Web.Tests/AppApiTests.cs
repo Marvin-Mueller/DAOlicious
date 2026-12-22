@@ -112,7 +112,7 @@ public sealed class AppApiTests : IDisposable
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         var extension = store.CreateApiToken("a1");
 
-        foreach (var route in new[] { "/me", "/household", "/recipes", "/recipes/chefkoch-1" })
+        foreach (var route in new[] { "/me", "/household", "/recipes", "/recipes/chefkoch-1", "/stored-recipes" })
         {
             Assert.Equal(HttpStatusCode.Unauthorized, (await GetAsync(client, route, token: null)).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await GetAsync(client, route, "daoapp_falsch")).StatusCode);

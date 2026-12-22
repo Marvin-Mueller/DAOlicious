@@ -46,6 +46,14 @@ public sealed partial class AppFrameTests
     public void Decide_FollowsTheTable(string from, string to, FrameAction expected) =>
         Assert.Equal(expected, AppRoutes.Decide(from, to));
 
+    /// <summary>MAUI throws without it, and the bridge script hides that: the phone would just stay silent.</summary>
+    [Fact]
+    public void AndroidManifest_AllowsVibrating()
+    {
+        var manifest = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Platforms", "Android", "AndroidManifest.xml"));
+        Assert.Contains("<uses-permission android:name=\"android.permission.VIBRATE\" />", manifest, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Tabs_HaveATextAndTheirIconAsAnAppImage()
     {

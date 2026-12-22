@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, notSaved } from './fixtures';
 import { test as plain, type BrowserContext, type Page } from '@playwright/test';
 import { ownPerson } from './diary-person';
 
@@ -234,16 +234,16 @@ plain('Outbox: a refused tap is reported although another of its path waits, in 
   await inView(page, 'hidden');
   await keep(page, favorite('refused'));
   await keep(page, favorite('waits'));
-  await expect(other.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(other)).toBeVisible();
   await expect.poll(() => waiting(page)).toEqual(['/recipes/favorite']);
   await inView(page, 'visible');
-  await expect(page.getByRole('alert')).toHaveCount(0); // said once is enough
+  await expect(notSaved(page)).toHaveCount(0); // said once is enough
 
   await inView(page, 'hidden');
   await inView(other, 'hidden');
   await keep(page, { path: '/recipes/stars', fields: [['recipeId', 'refused']] });
   await expect.poll(() => waiting(page)).toEqual(['/recipes/favorite']);
   await inView(page, 'visible');
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
   await other.close();
 });

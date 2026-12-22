@@ -8,64 +8,6 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
-/// <summary>How a key must sit in a word of the ingredient text.</summary>
-public enum TraitMatchMode
-{
-    /// <summary>The whole word (or several words for keys with spaces).</summary>
-    Word = 0,
-
-    /// <summary>Start of a word ("eier" in "Eiernudeln").</summary>
-    Prefix = 1,
-
-    /// <summary>End of a longer compound word ("hack" in "Rinderhack", not "Hack" alone).</summary>
-    Suffix = 2,
-
-    /// <summary>Anywhere inside a word ("weizen" in "Weizenmehl").</summary>
-    Part = 3,
-}
-
-/// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>
-public sealed record TraitAlternative(
-    string ToDisplay,
-    string? ToCanonical,
-    CookingContext Context,
-    SubstitutionQuality Quality,
-    string Note,
-    FoodTraits FixesTraits,
-    bool FixesHistamine,
-    bool FixesLactose,
-    /// <summary>Amount of the substitute per amount of the original; null = 1:1.</summary>
-    double? Ratio = null,
-    /// <summary>true = only for a line that is not the defining part of the dish.</summary>
-    bool NotWhenDefining = false,
-    /// <summary>The substitute in its own unit for originals in given units; null = none.</summary>
-    IReadOnlyList<UnitSwap>? Units = null);
-
-/// <summary>One curated entry of traits.json.</summary>
-public sealed record TraitEntry(
-    string Key,
-    TraitMatchMode Mode,
-    FoodTraits Contains,
-    FoodTraits MayContain,
-    LactoseLoad? Lactose,
-    IReadOnlyList<TraitAlternative> Alternatives,
-    /// <summary>true = names a non-pork animal species ("Rind", "Huhn"): cancels "may be pork or mammal meat".</summary>
-    bool Species = false,
-    /// <summary>true = a bare meat cut or dish ("Brust", "Steak"): a fish or plant protein right before it is no meat.</summary>
-    bool Cut = false,
-    /// <summary>true = a plant protein ("Tofu", "Seitan") that makes a following cut meat-free, like fish does.</summary>
-    bool Protein = false,
-    /// <summary>Pollen kinds whose cross-reaction cooking removes for this food (ADR 0071); the rest stays heat stable.</summary>
-    FoodTraits HeatLabile = FoodTraits.None,
-    /// <summary>Key of the main entry this word variant inherits its swaps from ("vollei" → "ei"), see <see cref="KnowledgeBase"/>.</summary>
-    string? AlternativesOf = null,
-    /// <summary>true = generic meat ("Hackfleisch") whose species the recipe title may settle, like a <see cref="Cut"/>.</summary>
-    bool ByTitle = false,
-    /// <summary>true = a sausage: casing and fat need not follow the species it names, so a species keeps its "may be pork".</summary>
-    bool Sausage = false,
-    /// <summary>true = grain + head compound ("roggenbrot") that also holds with parts in between, see TraitMatcher.Bridges.cs.</summary>
-    bool Bridges = false);
-
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
     FoodTraits Contains,

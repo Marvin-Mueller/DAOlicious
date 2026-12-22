@@ -113,8 +113,8 @@ Status: built.
   and the page shows the newer ones. Known limit: a cleared answer leaves no day behind, so an
   older tap that arrives later brings its answer back.
 - A refused tap (`422`, ...) leaves the outbox with "Nicht gespeichert", at once and in the tab
-  in view, also while other taps wait; signed out, `409`,
-  `429` and server errors keep it waiting; a `400` (old antiforgery token) gets five tries.
+  in view, also while other taps wait. The message stays through refreshes for 7 s and goes with
+  the next page or action; signed out, `409`, `429` and server errors keep the tap waiting; a `400` (old antiforgery token) gets five tries.
 - A page that does not know the waiting taps (a stored copy) shows them: a button that would
   send exactly a waiting tap is shown as tapped. Once a path is through, the page re-renders if the
   form asks for it (`data-instant-refresh`) or a tap was refused, but never the cooking mode.

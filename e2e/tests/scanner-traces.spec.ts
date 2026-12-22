@@ -1,21 +1,25 @@
 import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
 
 // "Avoid traces too" (ADR 0032 item 6): the demo "Reis-Kartoffel-Pfanne" has no nuts in its
-// list but says "may contain nuts". For a person who avoids nuts it is Green with the traces
-// line; once they switch on "avoid traces too" for nuts it is Red with the traces as the reason.
+// list but says "may contain nuts and wheat". For a person who avoids one of them it is Green with
+// the traces line; once they switch on "avoid traces too" it is Red with the traces as the reason.
+// Wheat stands only in the printed statement: Open Food Facts files it under gluten.
 // Phone only: the scan sheet is a phone tool, and the test writes a person into the shared
 // demo settings (deleted again at the end).
-test('Check a product: traces count once the person avoids traces too', async ({ page, context, baseURL }, info) => {
+for (const [trait, word] of [['TreeNuts', 'Nüsse'], ['Wheat', 'Weizen']]) {
+test(`Check a product: ${trait} traces count once the person avoids traces too`, async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool, writes the shared demo settings');
   const name = `Spuren ${Date.now() % 100000}`;
 
-  // A new person who avoids nuts: the traces switch shows only once the chip is ticked.
+  // A new person who avoids the trait: the traces switch shows only once the chip is ticked.
   await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
   await openPersonSheet(page, 'allergies');
-  const traces = page.locator('label[for="tracesToo-TreeNuts"]');
+  const traces = page.locator(`label[for="tracesToo-${trait}"]`);
   await expect(traces).toBeHidden();
-  await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="TreeNuts"]') }).first().click();
+  const chip = page.locator('label.chip', { has: page.locator(`input[name="avoid"][value="${trait}"]`) }).first();
+  if (!(await chip.isVisible())) await page.locator('details.traits__all .more__summary').click();
+  await chip.click();
   await expect(traces).toBeVisible();
   await expect(page.locator('label[for="tracesToo-Peanut"]')).toBeHidden();
   await expectNoHorizontalScroll(page);
@@ -38,22 +42,22 @@ test('Check a product: traces count once the person avoids traces too', async ({
     // Without the switch: Green, and the traces stand on their own line.
     let sheet = await check();
     await expect(sheet.locator('.verdict-panel')).toHaveClass(/verdict-panel--ok/);
-    await expect(sheet.locator('.scan-answer__traces')).toContainText('Kann Spuren enthalten: Nüsse');
+    await expect(sheet.locator('.scan-answer__traces')).toContainText(`Kann Spuren enthalten: ${word}`);
 
-    // Traces of nuts count for this person now: Red, with the traces as the reason.
+    // These traces count for this person now: Red, with the traces as the reason.
     await page.goto(href!);
     await openPersonSheet(page, 'allergies');
-    await page.locator('label[for="tracesToo-TreeNuts"]').click();
-    await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();
+    await page.locator(`label[for="tracesToo-${trait}"]`).click();
+    await expect(page.locator(`#tracesToo-${trait}`)).toBeChecked();
     await savePerson(page);
     await expect(page).toHaveURL(/saved=1/);
     await page.goto(href!);
-    await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();
+    await expect(page.locator(`#tracesToo-${trait}`)).toBeChecked();
 
     sheet = await check();
     const panel = sheet.locator('.verdict-panel');
     await expect(panel).toContainText('Passt nicht');
-    await expect(panel.locator('[data-scan-traces]')).toContainText('Kann Spuren enthalten: Nüsse');
+    await expect(panel.locator('[data-scan-traces]')).toContainText(`Kann Spuren enthalten: ${word}`);
     await expect(sheet.locator('.scan-answer__traces')).toHaveCount(0);
     await expectNoHorizontalScroll(page);
   } finally {
@@ -64,3 +68,4 @@ test('Check a product: traces count once the person avoids traces too', async ({
     await expect(page).toHaveURL(/\/profile\?deleted=1/);
   }
 });
+}
