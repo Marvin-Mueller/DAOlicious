@@ -49,8 +49,13 @@
     };
 
     const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    // A row inside a closed "⋯" sheet is shown through the button that opens the sheet.
+    const opener = name => {
+        const sheet = document.querySelector(`[data-more-sheet] [data-tour="${CSS.escape(name)}"]`)?.closest('[data-more-sheet]');
+        return sheet?.id ? [...document.querySelectorAll(`[popovertarget="${CSS.escape(sheet.id)}"]`)].find(visible) ?? null : null;
+    };
     const findTarget = name => name
-        ? [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? null
+        ? [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? opener(name)
         : [...document.querySelectorAll('main h1, h1')].find(visible) ?? null;
     // "/recipe/*" matches /recipe/<id> (one more segment), not /recipe/<id>/cook.
     const matches = (path, pathname) => path.endsWith('/*')
