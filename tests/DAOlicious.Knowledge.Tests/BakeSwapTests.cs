@@ -150,6 +150,18 @@ public class BakeSwapTests
     [InlineData("Emmerbratlinge, paniert")]
     [InlineData("200 g Seitan, mit Paniermehl paniert")]
     [InlineData("panierte Nudeln mit Paniermehl")]
+    [InlineData("Strudel mit Spinat, Dinkel und Feta")]
+    [InlineData("Strudel mit Spinat, Weizen und Feta")]
+    [InlineData("Strudel mit Feta (und Dinkel)")]
+    [InlineData("Strudel mit Linsen aus der Dose, Dinkel und Feta")]
+    [InlineData("Wähe mit Lauch, Dinkel und Käse")]
+    [InlineData("Strudel gefüllt Dinkel")]
+    [InlineData("Strudel, gefüllt: Dinkel, Lauch")]
+    [InlineData("panierte vegane Schnitzel")]
+    [InlineData("Vegane Schnitzel, paniert")]
+    [InlineData("panierte Veggie-Schnitzel")]
+    [InlineData("paniertes veganes Cordon bleu")]
+    [InlineData("Wähe mit veganem Speck")]
     public void FoodInsideWithGluten_GetsNoSwap(string ingredient)
     {
         Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
@@ -160,6 +172,28 @@ public class BakeSwapTests
     [Fact]
     public void FoodInsideThatMayHoldGluten_IsNotSolved() =>
         Assert.Null(Rate("panierte Knödel", FoodTraits.Gluten).Swap);
+
+    /// <summary>The swap for nuggets replaces the whole product, so nothing of the vegan one stays.</summary>
+    [Fact]
+    public void VeganNuggets_KeepTheirSwap() =>
+        Assert.Equal("Glutenfreie Nuggets", Rate("vegane Nuggets", FoodTraits.Gluten).Swap?.ToDisplay);
+
+    /// <summary>The celery, carrot or soy under the breading, or the apple in the bread, still cross-reacts.</summary>
+    [Theory]
+    [InlineData("panierter Sellerie")]
+    [InlineData("panierte Selleriescheiben")]
+    [InlineData("panierte Karotten")]
+    [InlineData("panierter Tofu")]
+    [InlineData("Tofu-Nuggets")]
+    [InlineData("Karotten-Nuggets")]
+    [InlineData("Apfelstrudel")]
+    [InlineData("Apfelbrot")]
+    public void FoodInside_KeepsItsPollenKinds(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.BirchPollenFoods).Swap);
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten | FoodTraits.BirchPollenFoods).Swap);
+        Assert.NotNull(Rate(ingredient, FoodTraits.Gluten).Swap);
+    }
 
     /// <summary>Oats count as gluten but are no wheat, so the patty inside only matters without gluten.</summary>
     [Fact]
@@ -184,6 +218,8 @@ public class BakeSwapTests
     [InlineData("Schnitzel, mit Weizenmehl paniert", "Glutenfrei Paniertes")]
     [InlineData("paniertes Cordon bleu", "Glutenfrei Paniertes")]
     [InlineData("Hafer-Cookies", "Glutenfreie Cookies")]
+    [InlineData("gefüllter Dinkelstrudel", "Glutenfreier Strudel")]
+    [InlineData("Strudel mit Äpfeln, Dinkelmehl", "Glutenfreier Strudel")]
     [InlineData("Laugengipfel", "Glutenfreie Gipfel")]
     public void WordForTheDoughOrBreading_KeepsTheSwap(string ingredient, string expected) =>
         Assert.Equal(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
@@ -207,7 +243,18 @@ public class BakeSwapTests
     [InlineData("Pizzamehl", "Glutenfreie Mehlmischung")]
     [InlineData("Spätzle-Mehl", "Glutenfreie Mehlmischung")]
     [InlineData("Gersten-Mehl", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl für Kuchen und Spätzle", "Glutenfreie Mehlmischung")]
+    [InlineData("500 g Mehl für Pizza und Brot", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl für Nudeln", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl für die Brötchen", "Glutenfreie Mehlmischung")]
+    [InlineData("200 g Mehl mit 1 TL Backpulver", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl und Backpulver", "Glutenfreie Mehlmischung")]
+    [InlineData("Gersten- und Weizenmehl", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl aus Grünkern", "Glutenfreie Mehlmischung")]
     [InlineData("Paniermehl aus alten Brötchen", "Glutenfreies Paniermehl")]
+    [InlineData("Paniermehl aus dem alten Brot", "Glutenfreies Paniermehl")]
+    [InlineData("Semmelbrösel, selbst gemacht aus altem Brot", "Glutenfreies Paniermehl")]
+    [InlineData("Paniermehl (oder Zwieback)", "Glutenfreies Paniermehl")]
     public void WordAboutTheFlour_KeepsItsSwap(string ingredient, string expected)
     {
         Assert.Equal(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);

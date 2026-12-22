@@ -244,7 +244,10 @@ public sealed partial class KnowledgeBase(
             .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
             {
                 Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,
-                    a.ToCanonical ?? SubstituteKey(a.ToDisplay)),
+                    a.ToCanonical ?? SubstituteKey(a.ToDisplay))
+                {
+                    KeptPollen = a.KeptPollen,
+                },
                 Ratio = a.Ratio,
                 Units = a.Units ?? [],
                 NotWhenDefining = a.NotWhenDefining,

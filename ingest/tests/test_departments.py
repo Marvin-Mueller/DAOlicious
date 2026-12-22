@@ -91,6 +91,17 @@ def test_a_finished_bake_counts_only_without_another_food() -> None:
     assert department_of("Reiskuchen") == "other"
 
 
+def test_a_frozen_bake_is_found_by_the_written_line() -> None:
+    recipe = {
+        "ingredients": [
+            {"canonical_name": "strudel", "raw": "1 Strudel, tiefgekühlt"},
+            {"canonical_name": "strudel", "raw": "1 Strudel mit Sahne"},
+        ]
+    }
+    annotate(recipe)
+    assert [line["department"] for line in recipe["ingredients"]] == ["frozen", "bakery"]
+
+
 def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
     assert department_of("Brosmen") == "pantry"
     for name in ("Brosmen Filet", "Brosmen-Filets", "Brosmen Rückenfilet", "Brosmen Steaks"):

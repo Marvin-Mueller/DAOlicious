@@ -82,7 +82,11 @@ public sealed record TraitAlternative(
     /// <summary>true = only for a line that is not the defining part of the dish.</summary>
     bool NotWhenDefining = false,
     /// <summary>The substitute in its own unit for originals in given units; null = none.</summary>
-    IReadOnlyList<UnitSwap>? Units = null);
+    IReadOnlyList<UnitSwap>? Units = null)
+{
+    /// <summary>Pollen kinds of the other foods in the line, which the swap leaves there (<see cref="SubstitutionFixes.KeptPollen"/>).</summary>
+    public FoodTraits KeptPollen { get; init; }
+}
 
 /// <summary>One curated entry of traits.json.</summary>
 public sealed record TraitEntry(

@@ -30,6 +30,9 @@ public sealed record TraitMatch(
     /// </summary>
     public bool OpenFilling { get; init; }
 
+    /// <summary>What a plant substitute in the line may be made of, per food it stands for ("vegane <b>Schnitzel</b>" may be wheat protein).</summary>
+    public IReadOnlyList<(TraitEntry Entry, FoodTraits May)> PlantMays { get; init; } = [];
+
     /// <summary>
     /// Pollen kinds of the line whose cross-reaction cooking removes (ADR 0071): a kind counts
     /// only when every matched entry that brings it marks it heat labile, so a heat-stable food
@@ -180,10 +183,17 @@ public sealed partial class TraitMatcher
         var segments = SegmentStarts(text, canonicalContent, rawContent);
         var named = NamedBySpecies(found, segments);
         var line = IngredientLine.Of(text, segments, canonicalContent);
+        var plantMays = new List<(TraitEntry Entry, FoodTraits May)>();
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | BakeMayOf(f, text, qualified) | (PlantSubstituteMayOf(f, found, line, qualified) & ~settled) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            var plantMay = PlantSubstituteMayOf(f, found, line, qualified) & ~settled;
+            if (plantMay != FoodTraits.None)
+            {
+                plantMays.Add((f.Entry, plantMay));
+            }
+
+            return all | BakeMayOf(f, text, qualified) | plantMay | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
@@ -203,6 +213,7 @@ public sealed partial class TraitMatcher
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],
             OpenFilling = HasOpenFilling(found, text, joined),
+            PlantMays = plantMays,
         };
     }
 

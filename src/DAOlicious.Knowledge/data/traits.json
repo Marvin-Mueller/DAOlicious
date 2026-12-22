@@ -115,8 +115,10 @@
   //             (TraitMatcher.Bakes.cs). In a joined name the first part is matched as a food of its own; a
   //             filling nobody knows leaves the line unchecked (TraitMatcher.Fillings.cs)
   //   coating   true = says how the food is coated ("paniert", "nugget"), not what it is: an unknown food stays unknown
-  //   grain     what a word with gluten stands for next to a bake or a coating: "Dough" (grain, dough), "Breading",
-  //             "Flour" (flour and crumbs, both). Without it the word is a food of its own (seitan, pasta) that
+  //   grain     what a word with gluten stands for next to a bake or a coating: "Dough" (a dough or batter),
+  //             "Breading", "Flour" (flour and crumbs, both), "Cereal" (a grain mostly baked as flour: the dough
+  //             in "Dinkelkuchen", a food of its own in "Strudel mit Dinkel"), "Whole" (a grain mostly cooked
+  //             whole, like Grünkern: a food of its own unless the word goes on with flour). Without it the word is a food of its own (seitan, pasta) that
   //             keeps its gluten when the bake or the coating is swapped (KnowledgeBase.GrainSwaps.cs)
   //   component true = only a part of the food its trait names (casein of milk): "ohne Kasein" leaves milk open, whey may remain
   //   notBefore words (by their start) that rule the entry out when one comes right after the key:

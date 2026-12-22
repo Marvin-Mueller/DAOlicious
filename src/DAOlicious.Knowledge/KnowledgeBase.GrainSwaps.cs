@@ -21,21 +21,45 @@ public sealed partial class KnowledgeBase
             return swap;
         }
 
-        var rest = line.Entries
-            .Where(e => !e.Grain.HasFlag(GrainRole.Purpose) && IsOtherPart(e, source)
-                && e.Alternatives.All(a => a.ToDisplay != swap.ToDisplay))
+        bool IsAnother(TraitEntry entry)
+        {
+            return !entry.Grain.HasFlag(GrainRole.Purpose) && entry.Alternatives.All(a => a.ToDisplay != swap.ToDisplay);
+        }
+
+        var others = line.Entries.Where(IsAnother).ToList();
+        var rest = others.Where(e => IsOtherPart(e, source, line))
             .Aggregate(FoodTraits.None, (all, e) => all | e.Contains | e.MayContain);
-        return swap with { FixesTraits = swap.FixesTraits & ~(rest & GrainTraits) };
+        if (source.Bake)
+        {
+            // Also a breaded product: a vegan cordon bleu may hold wheat protein under its breading.
+            rest = line.PlantMays.Where(p => IsAnother(p.Entry)).Aggregate(rest, (all, p) => all | p.May);
+        }
+
+        return swap with
+        {
+            FixesTraits = swap.FixesTraits & ~(rest & GrainTraits),
+            KeptPollen = PollenOf(source).Contains == FoodTraits.None
+                ? others.Select(PollenOf).Aggregate(FoodTraits.None, (all, p) => all | p.Contains | p.May)
+                : FoodTraits.None,
+        };
     }
 
-    private static bool IsOtherPart(TraitEntry entry, TraitEntry source) => source switch
+    private static bool IsOtherPart(TraitEntry entry, TraitEntry source, TraitMatch line) => source switch
     {
         { Coating: true } => !entry.Grain.HasFlag(GrainRole.Breading),
         { Bake: true } => !entry.Grain.HasFlag(GrainRole.Dough),
-        // Flour and crumbs belong to any dough or breading, but not to the pasta next to them.
-        { Grain: GrainRole.Flour } => entry.Grain is GrainRole.None or GrainRole.Whole,
+        // Crumbs are the breading of "panierte Nudeln mit Paniermehl", not its pasta. Without a coating the
+        // other words mostly describe the flour ("Mehl mit Backpulver", "Brösel aus altem Brot").
+        { Grain: GrainRole.Flour } when line.Entries.Any(e => e.Coating) =>
+            entry.Bake ? !entry.Coating : entry.Grain == GrainRole.None && entry.Contains.HasFlag(FoodTraits.Gluten),
         _ => entry.Bake,
     };
+
+    private static (FoodTraits Contains, FoodTraits May) PollenOf(TraitEntry entry)
+    {
+        var (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(entry.Contains, entry.MayContain));
+        return (contains & PollenKinds.All, may & PollenKinds.All);
+    }
 
     /// <summary>
     /// Fructans come from the grain or from a food like onion, and a swap changes only one of the two:

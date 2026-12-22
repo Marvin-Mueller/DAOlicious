@@ -14,13 +14,25 @@ public sealed partial class TraitMatcher
         List<(TraitEntry Entry, int End)> found, string text, string joined, string canonical, string raw)
     {
         var hasBake = found.Exists(f => f.Entry.Bake);
-        return found.ConvertAll(f => RoleInLine(f) is var role && role == f.Entry.Grain ? f : (f.Entry with { Grain = role }, f.End));
+        return found.ConvertAll(f =>
+        {
+            var role = RoleInLine(f);
+            if (role == f.Entry.Grain)
+            {
+                return f;
+            }
+
+            // The recipe needs the flour, so a swap for the pasta it is made into is none for the line.
+            var alternatives = role == GrainRole.Purpose ? [] : f.Entry.Alternatives;
+            return (f.Entry with { Grain = role, Alternatives = alternatives }, f.End);
+        });
 
         GrainRole RoleInLine((TraitEntry Entry, int End) f)
         {
             var start = f.End - f.Entry.Key.Length;
             var (part, offset) = PartAt(start, canonical, raw);
-            if (PurposeSpans(part, raw).Any(span => span.Start <= start - offset && start - offset < span.NounEnd)
+            var at = start - offset;
+            if (PurposeSpans(part, raw).Any(span => span.Start <= at && at < (IsAfterFlour(span.Start, offset) ? span.End : span.NounEnd))
                 || DescribesFlour(f, found, text, joined))
             {
                 return GrainRole.Purpose;
@@ -35,7 +47,14 @@ public sealed partial class TraitMatcher
             var (product, _) = found.Find(p => p.Entry.Grain is GrainRole.Flour or GrainRole.Dough
                 && HeadStart(p) >= f.End && JoinsOnly(text[f.End..HeadStart(p)]));
             return product?.Grain
-                ?? (hasBake && (IsWholeGrain(text, start, f.End) || IsAdded(start - offset, part)) ? GrainRole.Whole : f.Entry.Grain);
+                ?? (hasBake && (IsWholeGrain(text, start, f.End) || IsAdded(at, part)) ? GrainRole.Whole : f.Entry.Grain);
+        }
+
+        // Behind flour the whole purpose is about it ("Mehl für Kuchen und Spätzle"); behind another food
+        // words after the first noun may belong to that food ("Schnitzel für 4 Personen paniert").
+        bool IsAfterFlour(int purposeStart, int offset)
+        {
+            return found.Exists(p => p.Entry.Grain == GrainRole.Flour && p.End > offset && p.End - offset <= purposeStart);
         }
     }
 
@@ -66,17 +85,25 @@ public sealed partial class TraitMatcher
     private static bool IsWholeGrain(string text, int start, int end) =>
         WholeGrainRegex().IsMatch(text[end..]) || text[..start].EndsWith("zart", StringComparison.Ordinal);
 
-    /// <summary>True when the word follows a "mit": added to the bake ("Strudel mit Dinkel"), unless "aus" names the dough again.</summary>
+    /// <summary>
+    /// True when the word follows a "mit" or "gefüllt": added to the bake ("Strudel mit Spinat, Dinkel und Feta"),
+    /// unless "aus" names the dough again.
+    /// </summary>
     private static bool IsAdded(int start, string part) =>
-        AddedRegex().Matches(part).Any(added =>
-            Fold(part[..added.Index]).Length <= start && start < Fold(part[..(added.Index + added.Length)]).Length);
+        AddedRegex().Match(part) is { Success: true } added
+        && Fold(part[..added.Index]).Length <= start
+        && !MadeFromRegex().Matches(part, added.Index).Any(from =>
+            Fold(part[..from.Index]).Length <= start && start < Fold(part[..(from.Index + from.Length)]).Length);
 
-    [GeneratedRegex(@"^[a-z]* (?:aus|von|vom) (?:[a-z]+ )?[a-z]*$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^[a-z]* (?:[a-z]+ ){0,2}(?:aus|von|vom) (?:[a-z]+ ){0,2}[a-z]*$", RegexOptions.CultureInvariant)]
     private static partial Regex MadeOfRegex();
 
     [GeneratedRegex(@"^s? ?(?:koern|korn|kern|reis|graupe|gruetze|risotto)", RegexOptions.CultureInvariant)]
     private static partial Regex WholeGrainRegex();
 
-    [GeneratedRegex(@"(?<!\p{L})mit(?!\p{L})(?:(?!(?<!\p{L})aus(?!\p{L}))[^,():;])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})(?:mit|gef(?:ü|ue)llt)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddedRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})aus(?!\p{L})[^,():;]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MadeFromRegex();
 }

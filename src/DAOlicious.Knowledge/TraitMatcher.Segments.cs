@@ -105,7 +105,8 @@ public sealed partial class TraitMatcher
     /// A bare meat cut or dish ("Filetstreifen", "Steak", "Geschnetzeltes") right after a fish,
     /// seafood or plant protein in the same word or the word before ("Lachsfiletstreifen",
     /// "Tofu-Geschnetzeltes", "Thunfisch Steak") is that protein, not meat: the cut loses its
-    /// meat traits and its meat substitutes, but keeps those for its breading ("Fischnuggets"). One rule instead of a counter-entry per pair.
+    /// meat traits and its meat substitutes, but keeps those for its breading ("Fischnuggets").
+    /// One rule instead of a counter-entry per pair.
     /// </summary>
     private static List<(TraitEntry Entry, int End)> WithoutMeatOfProteinCuts(List<(TraitEntry Entry, int End)> found, string text)
     {
