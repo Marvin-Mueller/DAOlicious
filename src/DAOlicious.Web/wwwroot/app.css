@@ -1283,8 +1283,8 @@ fieldset.field > .field__label { padding: 0; }
 .shop-item:not(.shop-item--done) .shop-item__check .icon { visibility: hidden; }
 .shop-item--done .shop-item__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 .shop-item__body { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
-.shop-item__name { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
-.shop-item__qty { color: var(--color-text-2); font-size: var(--text-sm); }
+.shop-item__name { flex-basis: 100%; font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.shop-item__qty { flex-basis: 100%; color: var(--color-text-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .shop-item--done .shop-item__name { color: var(--color-text-2); text-decoration: line-through; }
 .shop-item__note {
     display: inline-flex;
