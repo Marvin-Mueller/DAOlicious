@@ -377,7 +377,7 @@
     { "key": "granola",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Honey", "Milk"] },
     { "key": "pfannkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "crepe",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
-    // Buckwheat dishes [BW]: buckwheat is no EU label allergen, so a label never warns about it.
+    // Buckwheat dishes [BW]: buckwheat is no EU label allergen, so a label need not warn about it.
     // Galettes are buckwheat crêpes in Brittany, but potato and puff-pastry galettes exist too;
     // blinis are made with wheat flour, often half buckwheat.
     { "key": "galette",     "match": "prefix", "may": ["Buckwheat"] },

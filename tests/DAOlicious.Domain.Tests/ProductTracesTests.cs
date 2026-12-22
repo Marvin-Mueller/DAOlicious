@@ -58,6 +58,15 @@ public class ProductTracesTests
     }
 
     [Fact]
+    public void WheatTrace_CountsForWheat_ButAGlutenTraceDoesNot()
+    {
+        var wheat = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Wheat, TracesToo = FoodTraits.Wheat };
+
+        Assert.Equal(Verdict.Red, ProductAnswer.For(Facts(FoodTraits.Gluten | FoodTraits.Wheat), [wheat]).Verdict);
+        Assert.Equal(Verdict.Green, ProductAnswer.For(Facts(FoodTraits.Gluten), [wheat]).Verdict);
+    }
+
+    [Fact]
     public void NutsTrace_CountsForSomeoneWhoAvoidsOneNut()
     {
         var hazelnut = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Hazelnut, TracesToo = FoodTraits.Hazelnut };

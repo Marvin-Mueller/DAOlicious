@@ -1,0 +1,264 @@
+"""label_traces.py -- What a product label says under "may contain", pure (ADR 0032 item 6).
+
+Two sources name traces: the ``traces_tags`` of Open Food Facts and the statement itself
+("Kann Spuren von Weizen und Buchweizen enthalten"), which many ingredient texts still carry.
+The tags alone are not enough: Open Food Facts files wheat under gluten and has no tag of its
+own for buckwheat, which is no EU label allergen.
+
+The statement is cut out of the ingredient list, because a trace is no ingredient: left in, it
+would be rated as contained. Only what the label names counts; "Gluten" never becomes wheat.
+
+Cutting too much hides a contained allergen, so every doubt leaves the text in the list: a
+statement ends at its own verb, a list without one is cut whole only when it holds nothing but
+allergen names, and a word we do not know stays a line.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+# Open Food Facts trace tags -> our trait names (FoodTraits in the domain). Tags we do not
+# rate are dropped; the label still says them. A name Open Food Facts does not know stays a
+# tag in the language it was typed in ("de:buchweizen").
+_TAG_TRAITS = {
+    "en:gluten": "Gluten",
+    "en:crustaceans": "Crustaceans",
+    "en:eggs": "Egg",
+    "en:fish": "Fish",
+    "en:peanuts": "Peanut",
+    "en:soybeans": "Soy",
+    "en:milk": "Milk",
+    "en:nuts": "TreeNuts",
+    "en:celery": "Celery",
+    "en:mustard": "Mustard",
+    "en:sesame-seeds": "Sesame",
+    "en:sulphur-dioxide-and-sulphites": "Sulphites",
+    "en:lupin": "Lupin",
+    "en:molluscs": "Molluscs",
+    "en:wheat": "Wheat",
+    "de:weizen": "Wheat",
+    "en:buckwheat": "Buckwheat",
+    "de:buchweizen": "Buckwheat",
+    "en:pine-nuts": "PineNuts",
+    "de:pinienkerne": "PineNuts",
+}
+#: Trace tag -> trait name, for sources that name traits (label photo).
+TRACE_TAGS = dict(_TAG_TRAITS)
+#: The trait names a "may contain" list can name, as the app reads them (label photo answer).
+TRACE_TRAIT_NAMES = sorted(set(_TAG_TRAITS.values()))
+
+_NUT = r"n(?:ü|ue|u)(?:ss|ß)"
+_EGG = (
+    r"\b(?:(?:h(?:ü|ue)hner|voll|trocken|fl(?:ü|ue)ssig)-?)*"
+    r"ei(?:er\w*|wei(?:ß|ss)\w*|gelb\w*|klar\w*|pulver|-?(?:bestandteil|produkt|erzeugnis)\w*)?\b"
+)
+# Words of the statement -> traits. A single nut stands for "nuts", as in the tags. Chickpeas,
+# lentils and peas are missing on purpose: "Legumes" covers soy, peanut and lupin, which the
+# label does not name there, so they stay lines like any word we do not know.
+_WORD_TRAITS = [
+    (re.compile(pattern, re.IGNORECASE), traits)
+    for pattern, traits in (
+        (
+            r"(?<!buch)weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|khorasan|triticale",
+            {"Wheat"},
+        ),
+        (r"buchweizen", {"Buckwheat"}),
+        (r"gluten(?!frei)|roggen|gerste|hafer", {"Gluten"}),
+        (r"krebs|krusten|garnele|krabbe|hummer", {"Crustaceans"}),
+        # "Schalentiere" means crustaceans and shellfish alike.
+        (r"schalentier|schalen-", {"Crustaceans", "Molluscs"}),
+        (_EGG, {"Egg"}),
+        (r"(?<!tinten)fisch", {"Fish"}),
+        (rf"erd(?:{_NUT}|-)", {"Peanut"}),
+        (r"soja", {"Soy"}),
+        (r"(?<!kokos)milch|la[kc]tose|molke", {"Milk"}),
+        (
+            rf"(?<!erd)(?<!kokos)(?<!muskat){_NUT}|schalenfr(?:ü|ue|u)cht|schalenobst"
+            r"|(?<!erd)mandel|cashew|pistazie|pe[kc]an|ma[kc]adamia|\b(?:hasel|wal|para)-",
+            {"TreeNuts"},
+        ),
+        (r"sellerie", {"Celery"}),
+        (r"senf", {"Mustard"}),
+        (r"sesam", {"Sesame"}),
+        (r"sulfit|schwefeldioxid", {"Sulphites"}),
+        (r"lupine", {"Lupin"}),
+        (r"weichtier|muschel|schnecke|tintenfisch|kalmar", {"Molluscs"}),
+        (r"pinienkern", {"PineNuts"}),
+        (r"h(?:ü|ue)lsenfr(?:ü|ue)cht", {"Legumes"}),
+    )
+]
+# The plain name of an allergen ("Milch", "Haselnüssen", "Sojaprodukte"), unlike an ingredient
+# made from it ("Milchpulver"): only plain names tell a list of traces from the recipe going on.
+_PLAIN = re.compile(
+    r"(?:(?:buch)?weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|roggen|gerste|hafer|gluten"
+    r"|glutenhaltig|krebstier|krustentier|schalentier|weichtier|garnele|krabbe|hummer|muschel"
+    rf"|(?:h(?:ü|ue)hner|voll)?ei|(?:tinten)?fisch|soja(?:bohne)?|milch|la[kc]tose|\w*{_NUT}"
+    r"|mandel|(?:cashew|pinien)kern|cashew|pistazie|schalenfr(?:ü|ue|u)cht|schalenobst|sellerie"
+    r"|senf(?:saat|k(?:ö|oe)rner)?|sesam(?:samen|saat)?|sulfit|schwefeldioxid|lupine"
+    r"|h(?:ü|ue)lsenfr(?:ü|ue)cht)"
+    r"(?:-|e[nrms]?|ern|n|s)?(?:-?(?:produkt|erzeugnis|bestandteil)\w*)?",
+    re.IGNORECASE,
+)
+# Words of a statement that name no food.
+_FILLER = re.compile(
+    r"vo[nm]|an|auch|de[rnm]|die|das|deren|ander\w+|sonstig\w+|weiter\w+|allergen\w*|daraus"
+    r"|hergestellt\w*|gewonnen\w*|produkt\w*|erzeugnis\w*|bestandteil\w*|getreide\w*|etc|usw"
+    r"|wie|z|b|a|sind|ist",
+    re.IGNORECASE,
+)
+
+_CAN = r"\b(?:kann|k(?:ö|oe)nn(?:en|ten?))\b"
+_LEAD = (
+    r"(?:\ballerg\w*\s*:\s*)?"
+    r"(?:\b(?:(?:dieses|das|der)\s+)?(?:produkt|erzeugnis|artikel)\s+(?=kann|k(?:ö|oe)nn|enth))?"
+)
+_START = re.compile(
+    _LEAD
+    + "(?:"
+    # "Kann (auch) Spuren von …"; a food between the two words is checked in split_traces
+    + rf"(?P<can>{_CAN})(?P<between>(?:\s+[\w-]+\.?){{0,5}}?)\s+spuren\b"
+    # "Enthält Spuren von …", "Spuren von …", "Enthält möglicherweise …"
+    + r"|(?:\benth(?:ä|ae)lt\s+(?:(?:m(?:ö|oe)glicherweise|eventuell|evtl\.)\s+)?)?\bspuren\b"
+    + r"|\benth(?:ä|ae)lt\s+(?:m(?:ö|oe)glicherweise|eventuell|evtl\.)"
+    # "Kann … enthalten" without the word "Spuren"
+    + rf"|(?P<plain>{_CAN})"
+    + ")",
+    re.IGNORECASE,
+)
+_DENIAL = re.compile(r"\b(?:kein\w*|ohne|frei\s+von|nicht)(?:\s+\w+)?\s+spuren$", re.IGNORECASE)
+_VERB = re.compile(r"\b(?:enthalten|beinhalten|aufweisen|vorkommen)\b", re.IGNORECASE)
+_CLOSING = re.compile(
+    rf"(?:(?:{_CAN}|\bsind\b|\bist\b)\s+)?(?:\bnicht\s+(?:\w+\s+)?(?:ausgeschlossen|auszuschlie(?:ß|ss)en)"
+    r"|\b(?:enthalten|beinhalten|aufweisen|vorkommen|vorhanden|m(?:ö|oe)glich))\b"
+    r"(?:\s+(?:sein|werden|sind|ist)\b)?",
+    re.IGNORECASE,
+)
+# Where one of these stands, the statement is over: another statement, a denial or a sentence
+# about something else ("kann abführend wirken") begins.
+_FOREIGN = re.compile(
+    rf"{_CAN}|\b(?:spuren|enth(?:ä|ae)lt|kein\w*|ohne|nicht|frei|wirken|zutaten)\b", re.IGNORECASE
+)
+_ABBREVIATION = re.compile(r"\b(?:z\.\s?b|u(?:\.\s?a)?|bzw|evtl|ggf|etc|usw)\.", re.IGNORECASE)
+_BRACKET = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
+_CHUNK = re.compile(r"(?:\([^()]*\)|\[[^\[\]]*\]|[^,;])+")
+_PART_ENDS = re.compile(
+    r"[,;/&+()\[\]]|\b(?:und|oder|sowie|bzw)\b\.?|\bu\.(?!\s?a\.)", re.IGNORECASE
+)
+
+
+@dataclass(frozen=True)
+class _Body:
+    """What a statement lists: ``text[start:end]``; the text goes on at ``after``."""
+
+    start: int
+    end: int
+    after: int
+    #: The word that ends the statement ("enthalten", "möglich"), empty without one.
+    closing: str
+    #: False when something else begins before the sentence is over.
+    clean: bool
+
+
+def split_traces(text: str) -> tuple[str, set[str]]:
+    """The ingredient text without its "may contain" statements, and the traits they name."""
+    text = text.replace("_", "")
+    named: set[str] = set()
+    out: list[str] = []
+    copied = position = 0
+    while start := _START.search(text, position):
+        position = start.end()
+        between = start["between"] or ""
+        if _DENIAL.search(text[: start.end()]) or _named(between):
+            continue
+        cut = _cut(text, start)
+        if cut is None:
+            continue
+        traits, kept, after = cut
+        named |= traits
+        # What stood before and after the statement stays two separate lines.
+        out += [text[copied : start.start()], ",", "".join(f" {k}," for k in kept)]
+        copied = position = after
+    return "".join(out) + text[copied:], named
+
+
+def _cut(text: str, start: re.Match[str]) -> tuple[set[str], list[str], int] | None:
+    """Traits of the statement, its unknown words and where the list goes on; None: leave it."""
+    body = _body(text, start.end())
+    own_verb = bool((start["can"] or start["plain"]) and _VERB.match(body.closing))
+    if own_verb and not text[body.start : body.end].strip(" :"):
+        # "Kann enthalten: Nüsse, Ei", "Kann Spuren enthalten von Weizen": the list comes after.
+        body, own_verb = _body(text, body.after), False
+    elif start["plain"] and not own_verb:
+        return None
+
+    chunks = [
+        (m.end() + body.start, _parts(m.group()))
+        for m in _CHUNK.finditer(text[body.start : body.end])
+    ]
+    parts = [part for _, chunk in chunks for part in chunk]
+    if start["plain"] and own_verb and not all(_named(p) for p in parts):
+        return None
+    if own_verb or (body.clean and all(_is_plain(p) for p in parts)):
+        after = body.after
+    elif chunks:
+        after, parts = chunks[0]  # where the list of traces ends is unclear
+        if len(chunks) == 1:
+            after = body.after
+    traits = {trait for part in parts for trait in _named(part)}
+    if not traits:
+        return None
+    return traits, [part for part in parts if not _named(part)], after
+
+
+def _body(text: str, start: int) -> _Body:
+    position = start
+    while position < len(text):
+        if closing := _CLOSING.match(text, position):
+            return _Body(start, position, closing.end(), closing.group(), clean=True)
+        if _FOREIGN.match(text, position):
+            return _Body(start, position, position, "", clean=False)
+        if text[position] in "([":
+            bracket = _BRACKET.match(text, position)
+            if bracket is None or _FOREIGN.search(bracket.group()):
+                return _Body(start, position, position, "", clean=False)
+            position = bracket.end()
+        elif abbreviation := _ABBREVIATION.match(text, position):
+            position = abbreviation.end()
+        elif text[position] in ".)]":
+            break
+        else:
+            position += 1
+    return _Body(start, position, position, "", clean=True)
+
+
+def _parts(chunk: str) -> list[str]:
+    """The foods a chunk names, without the words that name none."""
+    parts = (p.strip(" .:*") for p in _PART_ENDS.split(chunk))
+    return [p for p in parts if _foods(p)]
+
+
+def _foods(part: str) -> list[str]:
+    return [w for w in re.findall(r"[\w-]+", part) if not _FILLER.fullmatch(w)]
+
+
+def _is_plain(part: str) -> bool:
+    return all(_PLAIN.fullmatch(word) for word in _foods(part))
+
+
+def trace_traits(tags: object, named: Iterable[str] = ()) -> list[str]:
+    """Trait names of the trace tags and the statement together, sorted, without duplicates.
+
+    Wheat always brings gluten along: a label that names only wheat concerns both.
+    """
+    known = tags if isinstance(tags, list) else []
+    traits = {_TAG_TRAITS[t] for t in known if isinstance(t, str) and t in _TAG_TRAITS}
+    traits.update(named)
+    if "Wheat" in traits:
+        traits.add("Gluten")
+    return sorted(traits)
+
+
+def _named(statement: str) -> set[str]:
+    return {t for pattern, traits in _WORD_TRAITS if pattern.search(statement) for t in traits}
