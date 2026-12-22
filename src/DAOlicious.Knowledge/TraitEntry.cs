@@ -16,6 +16,13 @@ public enum TraitMatchMode
 
     /// <summary>Anywhere inside a word ("weizen" in "Weizenmehl").</summary>
     Part = 3,
+
+    /// <summary>
+    /// The canonical name, alone or after describing words only ("wild" and "frisches wild" for
+    /// game): for words that mean something else inside a longer line ("Brombeeren, wild").
+    /// Each key that may follow an adjective needs its endings in TraitMatcher.Names.cs.
+    /// </summary>
+    Name = 4,
 }
 
 /// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>
