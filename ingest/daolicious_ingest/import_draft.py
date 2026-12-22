@@ -39,7 +39,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest import homemade
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.households import refuse_shared
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
@@ -276,7 +275,6 @@ def _save_own_version(draft: dict[str, Any], db_path: str, household: str) -> in
         household=household,
         written_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
     )
-    homemade.refresh(db_path, household)
     print(f"  OK      {draft.get('id')}  verdict={enriched.get('verdict_name', '')}  own-version")
     print("\nSummary: 1 refreshed, 0 skipped, 0 failed.")
     return 0
@@ -304,7 +302,6 @@ def main(argv: list[str] | None = None) -> int:
             household=args.household,
             keep_roles=True,
         )
-        homemade.refresh(args.db, args.household)
     except (OSError, ValueError) as exc:
         print(f"  ERR     {path}  -- {exc}")
         print("Error-Code: invalid_draft")

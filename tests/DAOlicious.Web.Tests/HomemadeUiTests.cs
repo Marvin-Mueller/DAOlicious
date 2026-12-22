@@ -116,6 +116,8 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
             PythonRecipeImporter.HomemadeArguments("r.db", null, " Gemüsebouillon ", "stock"));
         Assert.Equal(["-m", "daolicious_ingest.homemade", "--db", "r.db", "--household", "abcdefgh23", "unlink", "pesto"],
             PythonRecipeImporter.HomemadeArguments("r.db", "abcdefgh23", "pesto", null));
+        Assert.Equal(["-m", "daolicious_ingest.homemade", "--db", "r.db", "--household", "abcdefgh23", "refresh"],
+            PythonRecipeImporter.RefreshArguments("r.db", "abcdefgh23"));
         Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "-x", "stock"));
         Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "pesto", "--db"));
         Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "  ", "stock"));
@@ -218,6 +220,20 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
     }
 
     [Fact]
+    public async Task FlaggedLine_DoesNotOfferARecipeThatContainsTheIngredient()
+    {
+        SetupSoupAndStock(StockFlag());
+        Query.Setup("stock", TestData.MakeDetail("stock", Verdict.Green) with
+        {
+            Title = "Kr\u00E4uter-Gem\u00FCsebouillon",
+            Ingredients = [new("1 l Gem\u00FCsebouillon", "Gem\u00FCsebouillon", 1, "l", "Defining")],
+        });
+        Query.ByIngredient[StoredHomemadeLink.Key("gem\u00FCsebouillon")] = (["soup", "stock"], ["stock"]);
+
+        Assert.DoesNotContain("data-testid=\"homemade-swap\"", await PageAsync("soup"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task LinkFromTheSubstituteSheet_StaysOnTheRecipeBeingRead()
     {
         SetupSoupAndStock(StockFlag());
@@ -243,8 +259,11 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
         ];
 
         Assert.Equal([own, null], IngredientMarks.Match(lines, [own, carried]));
-        Assert.Same(carried, IngredientMarks.Carried([own, carried], "stock"));
-        Assert.Null(IngredientMarks.Carried([own, carried], "other"));
+        Assert.Same(carried, IngredientMarks.Carried([own, null], [own, carried], "stock"));
+        Assert.Same(carried, IngredientMarks.Carried([null, null], [carried], "stock"));
+        Assert.Null(IngredientMarks.Carried([own, null], [own, carried], "other"));
+        // No line could be matched, so none is marked: a single dot would make the others look safe.
+        Assert.Null(IngredientMarks.Carried([null, null], [own, carried], "stock"));
     }
 
     [Fact]

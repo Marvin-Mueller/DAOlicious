@@ -11,7 +11,8 @@ Freshness: ``links_stamp`` hashes the links a recipe uses, the flags of each hom
 and the host's lines, flags, servings and ``rules_stamp``, so a re-import or edit under the
 same rules rebuilds the row too. Setting or removing a link and every start (``rerate``)
 rebuild the rows whose stamp no longer matches; rows nothing needs any more go. Saving or
-importing a recipe does the same for the saving household (:func:`refresh`).
+importing a recipe does the same for the saving household (:func:`refresh`), in a run of its own
+after the save, so a stock used in every soup never makes the save itself time out.
 
 A household's own version of a recipe (``own:<household>`` in ``recipe_variants``) belongs to
 one household only, so it needs no overlay: its row is rated with the links in place, and
@@ -21,6 +22,7 @@ CLI (web app)::
 
     python -m daolicious_ingest.homemade --db <db> --household <id> link <ingredient> <recipe id>
     python -m daolicious_ingest.homemade --db <db> --household <id> unlink <ingredient>
+    python -m daolicious_ingest.homemade --db <db> --household <id> refresh
     python -m daolicious_ingest.homemade --db <db> rebuild
 """
 
@@ -186,9 +188,7 @@ def refresh(db_path: str, household: str | None, score_many: ScoreMany | None = 
         create_schema(conn)
         if household is None:
             return rebuild_all(conn, db_path, score_many)
-        if not conn.execute(
-            "SELECT 1 FROM homemade_links WHERE household_id = ? LIMIT 1", (household,)
-        ).fetchone():
+        if household not in _households(conn):
             return 0
         rated = rebuild(conn, db_path, household, score_many)
         conn.commit()
@@ -226,19 +226,23 @@ def _score(score: ScoreMany, due: list[Due]) -> list[tuple[dict[str, Any], str, 
     return rated
 
 
-def rebuild_all(conn: sqlite3.Connection, db_path: str, score_many: ScoreMany | None = None) -> int:
-    """Every household with a link or an overlay row (the start after an update).
-
-    Commits per household, so a problem in one household keeps the others' fresh rows.
-    """
+def _households(conn: sqlite3.Connection) -> set[str]:
     rows = conn.execute(
         "SELECT household_id FROM homemade_links"
         " UNION SELECT household_id FROM recipe_homemade_flags"
     ).fetchall()
+    return {str(household) for (household,) in rows} | homemade_own.households(conn)
+
+
+def rebuild_all(conn: sqlite3.Connection, db_path: str, score_many: ScoreMany | None = None) -> int:
+    """Every household that links or still has something rated with a link (every start).
+
+    Commits per household, so a problem in one household keeps the others' fresh rows.
+    """
     rated = 0
-    for (household,) in rows:
+    for household in sorted(_households(conn)):
         try:
-            rated += rebuild(conn, db_path, str(household), score_many)
+            rated += rebuild(conn, db_path, household, score_many)
             conn.commit()
         except (sqlite3.Error, *_SCORE_ERRORS):
             conn.rollback()
@@ -298,6 +302,8 @@ def _run(args: argparse.Namespace) -> int:
         return link(args.db, args.household, args.ingredient, args.recipe, linked_at=now)
     if args.action == "unlink":
         return unlink(args.db, args.household, args.ingredient)
+    if args.action == "refresh":
+        return refresh(args.db, args.household)
     conn = connect(args.db)
     try:
         create_schema(conn)
@@ -318,6 +324,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     linking.add_argument("ingredient")
     linking.add_argument("recipe")
     actions.add_parser("unlink").add_argument("ingredient")
+    actions.add_parser("refresh")
     actions.add_parser("rebuild")
     try:
         rated = _run(parser.parse_args(argv))

@@ -45,7 +45,8 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
     /// <summary>
     /// Own recipes that can stand in for a flagged line of the recipe <paramref name="hostId"/>, by
     /// their title. None for a flag that already comes from an own recipe, or while its ingredient
-    /// is linked (the rating follows as soon as the job is done).
+    /// is linked (the rating follows as soon as the job is done). A recipe with a line of the
+    /// ingredient itself ("Kräuterbutter" with butter) is none: the ingest drops such a cycle.
     /// </summary>
     public IReadOnlyList<RecipeDetail> CandidatesFor(FlaggedIngredientDto flag, string hostId)
     {
@@ -55,12 +56,14 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
             return [];
         }
 
+        var key = StoredHomemadeLink.Key(ingredient);
         var deleted = extras.DeletedIds();
         return [.. recipes.RecipesNamed(ingredient)
             .Where(id => !deleted.Contains(id) && !string.Equals(id, hostId, StringComparison.Ordinal))
-            .Take(MaxCandidates)
             .Select(id => recipes.GetById(id))
-            .OfType<RecipeDetail>()];
+            .OfType<RecipeDetail>()
+            .Where(r => !r.Ingredients.Any(l => string.Equals(StoredHomemadeLink.Key(l.CanonicalName), key, StringComparison.Ordinal)))
+            .Take(MaxCandidates)];
     }
 
     /// <summary>What the own recipe <paramref name="recipeId"/> stands for, by ingredient.</summary>

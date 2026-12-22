@@ -5,23 +5,35 @@ share is known only when the recipe says what it makes: in its title ("Bouillon 
 or in a step ("Ergibt ca. 1,5 Liter."). Nothing is estimated from the ingredient lines, and a
 text that names two different amounts gives none: the amount class then stays unknown, which
 counts in full.
+
+A batch read too large makes a dose look smaller than it is, so every doubt means "none": an
+amount of something else ("aus 5 kg Tomaten", "500 g Pasta"), or a number that is only part of
+one ("1/2 Liter").
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterator, Sequence
 
 _AMOUNT = (
     # A range counts by its first number: a smaller batch means a larger share, the safe side.
     r"(?P<n>\d+(?:[.,]\d+)?)(?:\s*(?:-|\u2013|bis|to)\s*\d+(?:[.,]\d+)?)?\s*"
     r"(?P<u>ml|cl|dl|l|liters?|litres?|litros?|g|gramm?|kg|kilo)\b"
-    r"(?!\s*(?:pro|je|per|por)\b)"
+    r"(?!\s*\(?\s*(?:pro|je|per|por)\b)"
+    # What the amount is of; :func:`_only` takes no word, or one the title names.
+    r"(?P<rest>\s*(?:$|[.,;:!()\n]|[^\W\d_][\w-]*))"
 )
 _IN_TITLE = re.compile(_AMOUNT, re.IGNORECASE)
 _IN_STEP = re.compile(
-    r"\b(?:ergibt|ergeben|reicht für|makes|yields|rinde)\b[\s:]*"
+    r"\b(?:ergibt|ergeben|makes|yields|rinde)\b[\s:]*"
     r"(?:(?:ca|etwa|rund|ungefähr|about|around|unos|aprox)\b\.?\s*)?" + _AMOUNT,
+    re.IGNORECASE,
+)
+_NOT_THE_BATCH = re.compile(
+    # An amount of what goes in or what it is for, or the rest of a number, fraction or range.
+    r"\b(?:aus|mit|für|von|zu|from|with|for|of|con|para|de)\b"
+    r"|[\d½¼¾⅓⅔]\s*(?:[-\u2013/.,]|bis|to)?\s*$|/\s*$",
     re.IGNORECASE,
 )
 
@@ -32,12 +44,30 @@ _BASE = {"ml": 1.0, "cl": 10.0, "dl": 100.0, "l": 1000.0, "g": 1.0, "kg": 1000.0
 
 def read_yield(title: str, steps: Sequence[str]) -> tuple[float, str] | None:
     """What the recipe makes as (amount, unit): the title's amount, else the steps' one."""
-    return _only(_IN_TITLE.finditer(title)) or _only(
-        match for step in steps for match in _IN_STEP.finditer(step)
-    )
+    return _only(_title_amounts(title)) or _only(_step_amounts(title, steps))
 
 
-def _only(matches: Iterable[re.Match[str]]) -> tuple[float, str] | None:
+def _title_amounts(title: str) -> Iterator[re.Match[str]]:
+    for match in _IN_TITLE.finditer(title):
+        if not _word(match) and not _NOT_THE_BATCH.search(title[: match.start()]):
+            yield match
+
+
+def _step_amounts(title: str, steps: Sequence[str]) -> Iterator[re.Match[str]]:
+    named = set(re.findall(r"\w+", title.casefold()))
+    for step in steps:
+        for match in _IN_STEP.finditer(step):
+            if not (word := _word(match)) or word in named:
+                yield match
+
+
+def _word(match: re.Match[str]) -> str:
+    """The word right after the amount ("500 g Pasta"), empty when it stands alone."""
+    rest = match["rest"].strip().casefold()
+    return rest if rest[:1].isalpha() else ""
+
+
+def _only(matches: Iterator[re.Match[str]]) -> tuple[float, str] | None:
     found: dict[tuple[float, bool], tuple[float, str]] = {}
     for match in matches:
         amount = float(match["n"].replace(",", "."))

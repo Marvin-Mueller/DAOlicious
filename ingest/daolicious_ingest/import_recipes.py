@@ -223,13 +223,13 @@ def main() -> None:
     )
 
     _print_results(results)
-    sys.stdout.flush()
-    homemade.refresh(args.db, args.household)
     # A single URL is the web importer, which waits for this process: its recipe is stored
-    # already, so the full recount waits for the next start (rerate.py) instead of eating
-    # into the import timeout. Batches and --refresh-all recount right away.
+    # already, so the full recount waits for the next start (rerate.py) and what homemade links
+    # change for a job of its own, instead of eating into the import timeout. Batches and
+    # --refresh-all do both right away.
     if len(all_urls) > 1:
         sys.stdout.flush()
+        homemade.refresh(args.db, args.household)
         coverage.refresh(args.db)
 
     err_count = sum(1 for r in results if r["status"] == "error")

@@ -387,6 +387,34 @@ def test_a_newly_saved_recipe_follows_the_links(db):
     assert "stew" in _overlay(db)
 
 
+def test_own_version_left_over_from_a_failed_unlink_is_caught_up_on_start(db):
+    bought = [{"canonical_name": "Gemüsebouillon"}]
+    _keep_own(db, "soup", "Gemüsebouillon", flags=bought)
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
+    homemade.unlink(db, "home", "Gemüsebouillon", score_many=FailingOn("soup"))
+    assert _own_flags(db, "soup") == ([], 0)
+    assert _overlay(db) == {}
+
+    conn = connect(db)
+    try:
+        assert homemade.rebuild_all(conn, db, FakeScorer()) == 1
+    finally:
+        conn.close()
+
+    assert _own_flags(db, "soup") == (bought, 1)
+
+
+def test_refresh_command_rates_for_the_named_household(db, monkeypatch):
+    calls: list[tuple[str, str]] = []
+    monkeypatch.setattr(
+        homemade, "refresh", lambda path, household: calls.append((path, household)) or 0
+    )
+
+    assert homemade.main(["--db", db, "--household", "h2", "refresh"]) == 0
+
+    assert calls == [(db, "h2")]
+
+
 def test_refresh_without_links_scores_nothing_and_never_raises(db):
     scorer = FakeScorer()
     assert homemade.refresh(db, "home", scorer) == 0
@@ -427,6 +455,21 @@ def test_the_homemade_recipes_yield_reaches_the_scorer(db):
         ("Pesto", ["Ergibt 200 g.", "Ergibt 1 kg."], None),
         ("Suppe", ["Ergibt 300 ml pro Portion."], None),
         ("Unsere Gemüsebouillon", ["Kochen."], None),
+        ("Gemüsebouillon 1,5 Liter", [], (1.5, "l")),
+        ("Basilikum-Pesto", ["Ergibt 250 g Pesto."], (250.0, "g")),
+        # Every amount below would make the batch too large, and a dose look small.
+        ("Pesto", ["Reicht für 500 g Pasta."], None),
+        ("Tomatensauce aus 5 kg Tomaten", [], None),
+        ("Tomatensauce (aus reifen Tomaten, 5 kg)", [], None),
+        ("Marinade für Fleisch (2 kg)", [], None),
+        ("Tomatensauce, 5 kg Tomaten", [], None),
+        ("Gemüsebouillon (1/2 Liter)", [], None),
+        ("Gemüsebouillon (1 1/2 Liter)", [], None),
+        ("Gemüsebouillon (1/2-1 Liter)", [], None),
+        ("Gemüsebouillon (½ bis 1 Liter)", [], None),
+        ("Bouillon", ["Ergibt 1/2 Liter."], None),
+        ("Bouillon", ["Ergibt 3 l Kochwasser."], None),
+        ("Pesto (250 g pro Glas)", [], None),
     ],
 )
 def test_yield_is_read_only_where_the_text_says_so(title, steps, expected):

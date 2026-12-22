@@ -35,12 +35,17 @@ public static class IngredientMarks
 
     /// <summary>
     /// The problem a line the household makes itself brings from the own recipe
-    /// <paramref name="recipeId"/>: a blocking one first, null when it brings none.
+    /// <paramref name="recipeId"/>: a blocking one first, null when it brings none. Also null when
+    /// <see cref="Match"/> gave up (<paramref name="marks"/>): one marked line would make the
+    /// unmarked ones look safe.
     /// </summary>
-    public static FlaggedIngredientDto? Carried(IReadOnlyList<FlaggedIngredientDto> flags, string? recipeId)
+    public static FlaggedIngredientDto? Carried(
+        IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> flags, string? recipeId)
     {
+        ArgumentNullException.ThrowIfNull(marks);
         ArgumentNullException.ThrowIfNull(flags);
-        return recipeId is null ? null : flags
+        var gaveUp = flags.Any(f => f.Via is null) && marks.All(m => m is null);
+        return recipeId is null || gaveUp ? null : flags
             .Where(f => string.Equals(f.Via, recipeId, StringComparison.Ordinal))
             .OrderByDescending(FlagText.Blocks)
             .FirstOrDefault();

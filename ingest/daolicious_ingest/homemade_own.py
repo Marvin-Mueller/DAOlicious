@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
 from typing import Any
 
 from daolicious_ingest import variant_store
@@ -50,6 +51,14 @@ def due(home: Household) -> list[Due]:
         if record != f"{stamp}:{_digest(row['flags_json'])}":
             found.append((row, carried, stamp))
     return found
+
+
+def households(conn: sqlite3.Connection) -> set[str]:
+    """Households with an own version rated with links, also when the last link is gone since."""
+    keys = conn.execute(
+        "SELECT key FROM ingest_meta WHERE substr(key, 1, ?) = ?", (len(_OWN_KEY), _OWN_KEY)
+    ).fetchall()
+    return {str(key).removeprefix(_OWN_KEY).split(":", 1)[0] for (key,) in keys}
 
 
 def _forget(home: Household, recipe_id: str) -> None:

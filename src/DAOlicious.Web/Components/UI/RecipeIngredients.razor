@@ -46,7 +46,7 @@
             {
                 @* Adapted view: a line to leave out is left out, named behind the switch's summary. *@
             }
-            else if (flag is null && IngredientMarks.Carried(Recipe.Flags, Homemade.ForLine(ing)?.RecipeId) is { } carried)
+            else if (flag is null && IngredientMarks.Carried(Marks, Recipe.Flags, Homemade.ForLine(ing)?.RecipeId) is { } carried)
             {
                 @* Homemade, and the own recipe brings a problem along (ADR 0073): its dot and reason, the fix sits there. *@
                 <li class="ingredients__item ingredients__item--@(FlagText.Blocks(carried) ? "stop" : "warn")">
