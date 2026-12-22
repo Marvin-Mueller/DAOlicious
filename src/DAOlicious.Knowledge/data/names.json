@@ -90,6 +90,22 @@
     "en": "Baked goods (from tolerated grains)",
     "es": "Productos horneados (de cereales tolerados)"
   },
+  "Bacon": {
+    "en": "Bacon",
+    "es": "Beicon"
+  },
+  "Baconwürfel": {
+    "en": "Diced bacon",
+    "es": "Dados de beicon"
+  },
+  "Baguette": {
+    "en": "Baguette",
+    "es": "Baguette"
+  },
+  "Baguette vom Vortag": {
+    "en": "Day-old baguette",
+    "es": "Baguette del día anterior"
+  },
   "Balsamico": {
     "en": "Balsamic vinegar",
     "es": "Vinagre balsámico"
@@ -130,6 +146,10 @@
     "en": "Nettle tea",
     "es": "Té de ortiga"
   },
+  "Bresaola": {
+    "en": "Bresaola",
+    "es": "Bresaola"
+  },
   "Brombeere": {
     "en": "Blackberry",
     "es": "Mora"
@@ -137,6 +157,22 @@
   "Brotaufstrich (Fleisch)": {
     "en": "Meat spread",
     "es": "Paté de carne para untar"
+  },
+  "Brösel": {
+    "en": "Breadcrumbs",
+    "es": "Pan rallado"
+  },
+  "Brötchen": {
+    "en": "Bread rolls",
+    "es": "Panecillos"
+  },
+  "Brötchen vom Vortag": {
+    "en": "Day-old bread rolls",
+    "es": "Panecillos del día anterior"
+  },
+  "Burgerbrötchen": {
+    "en": "Burger buns",
+    "es": "Panes de hamburguesa"
   },
   "Brühe": {
     "en": "Broth",
@@ -166,9 +202,21 @@
     "en": "Carob",
     "es": "Algarroba"
   },
+  "Cashew": {
+    "en": "Cashews",
+    "es": "Anacardos"
+  },
+  "Cashewkerne": {
+    "en": "Cashews",
+    "es": "Anacardos"
+  },
   "Cashewmilch": {
     "en": "Cashew milk",
     "es": "Bebida de anacardo"
+  },
+  "Cashewmus": {
+    "en": "Cashew butter",
+    "es": "Crema de anacardos"
   },
   "Cashewnüsse": {
     "en": "Cashews",
@@ -190,6 +238,14 @@
     "en": "Cheddar",
     "es": "Cheddar"
   },
+  "Cheddarkäse": {
+    "en": "Cheddar",
+    "es": "Cheddar"
+  },
+  "Ciabatta": {
+    "en": "Ciabatta",
+    "es": "Chapata"
+  },
   "Cranberries": {
     "en": "Cranberries",
     "es": "Arándanos rojos"
@@ -203,6 +259,22 @@
     "en": "Prawns",
     "es": "Gambas"
   },
+  "Croutons": {
+    "en": "Croutons",
+    "es": "Picatostes"
+  },
+  "Crouton": {
+    "en": "Croutons",
+    "es": "Picatostes"
+  },
+  "Croûtons": {
+    "en": "Croutons",
+    "es": "Picatostes"
+  },
+  "Croûton": {
+    "en": "Croutons",
+    "es": "Picatostes"
+  },
   "Crème fraîche": {
     "en": "Crème fraîche",
     "es": "Crème fraîche"
@@ -210,6 +282,14 @@
   "Das Rezept lässt die Wahl: nimm diese Variante.": {
     "en": "The recipe leaves the choice to you: take this option.",
     "es": "La receta te deja elegir: usa esta opción."
+  },
+  "Dinkelkörner": {
+    "en": "Spelt grains",
+    "es": "Granos de espelta"
+  },
+  "Dinkelkorn": {
+    "en": "Spelt grains",
+    "es": "Granos de espelta"
   },
   "Dorsch": {
     "en": "Cod",
@@ -227,6 +307,10 @@
     "en": "Edam",
     "es": "Edam"
   },
+  "Edamerkäse": {
+    "en": "Edam",
+    "es": "Edam"
+  },
   "Egli": {
     "en": "Perch",
     "es": "Perca"
@@ -239,7 +323,19 @@
     "en": "Eggs (quail)",
     "es": "Huevos (codorniz)"
   },
+  "Eierspätzle": {
+    "en": "Egg spaetzle",
+    "es": "Spätzle al huevo"
+  },
+  "Eierspätzli": {
+    "en": "Egg spaetzle",
+    "es": "Spätzle al huevo"
+  },
   "Emmentaler": {
+    "en": "Emmental",
+    "es": "Emmental"
+  },
+  "Emmentalerkäse": {
     "en": "Emmental",
     "es": "Emmental"
   },
@@ -310,6 +406,10 @@
   "Fischöl": {
     "en": "Fish oil",
     "es": "Aceite de pescado"
+  },
+  "Fladenbrote": {
+    "en": "Flatbreads",
+    "es": "Panes planos"
   },
   "Fleischkonserven": {
     "en": "Canned meat",
@@ -434,6 +534,10 @@
     "es": "Queso rallado",
     "de-CH": "Geriebener Käse"
   },
+  "Gerstengraupen": {
+    "en": "Pearl barley",
+    "es": "Cebada perlada"
+  },
   "Geräucherte Fische": {
     "en": "Smoked fish",
     "es": "Pescado ahumado"
@@ -486,6 +590,10 @@
     "en": "Gouda",
     "es": "Gouda"
   },
+  "Goudakäse": {
+    "en": "Gouda",
+    "es": "Gouda"
+  },
   "Grapefruit": {
     "en": "Grapefruit",
     "es": "Pomelo"
@@ -506,6 +614,10 @@
   "Grüntee": {
     "en": "Green tea",
     "es": "Té verde"
+  },
+  "Guanciale": {
+    "en": "Guanciale",
+    "es": "Guanciale"
   },
   "Guave": {
     "en": "Guava",
@@ -559,6 +671,10 @@
   "Halbhartkäse": {
     "en": "Semi-hard cheese",
     "es": "Queso semiduro"
+  },
+  "Hamburgerbrötchen": {
+    "en": "Burger buns",
+    "es": "Panes de hamburguesa"
   },
   "Hartkase": {
     "en": "Hard cheese",
@@ -672,6 +788,10 @@
     "es": "Gouda tierno",
     "de-CH": "Junger Gouda"
   },
+  "Junger Goudakäse": {
+    "en": "Young Gouda",
+    "es": "Gouda tierno"
+  },
   "Kaffee": {
     "en": "Coffee",
     "es": "Café"
@@ -719,6 +839,10 @@
   "Knoblauch frisch": {
     "en": "Fresh garlic",
     "es": "Ajo fresco"
+  },
+  "Knöpfle": {
+    "en": "Spaetzle",
+    "es": "Spätzle"
   },
   "Kochsalz": {
     "en": "Table salt",
@@ -960,6 +1084,18 @@
     "en": "Landjäger (dried sausage)",
     "es": "Landjäger (salchicha seca)"
   },
+  "Laugenbrötchen": {
+    "en": "Pretzel rolls",
+    "es": "Panecillos de lejía"
+  },
+  "Lardo": {
+    "en": "Lardo",
+    "es": "Lardo"
+  },
+  "Lardo di Colonnata": {
+    "en": "Lardo di Colonnata",
+    "es": "Lardo di Colonnata"
+  },
   "Leber": {
     "en": "Liver",
     "es": "Hígado"
@@ -1017,6 +1153,10 @@
     "es": "Malta"
   },
   "Manchego": {
+    "en": "Manchego",
+    "es": "Manchego"
+  },
+  "Manchegokäse": {
     "en": "Manchego",
     "es": "Manchego"
   },
@@ -1108,6 +1248,14 @@
     "en": "Oranges",
     "es": "Naranjas"
   },
+  "Pancetta": {
+    "en": "Pancetta",
+    "es": "Panceta"
+  },
+  "Pancettawürfel": {
+    "en": "Diced pancetta",
+    "es": "Dados de panceta"
+  },
   "Papaya": {
     "en": "Papaya",
     "es": "Papaya"
@@ -1116,10 +1264,18 @@
     "en": "Parmesan",
     "es": "Parmesano"
   },
+  "Parmesankäse": {
+    "en": "Parmesan",
+    "es": "Parmesano"
+  },
   "Pasteurisierte milch": {
     "en": "Pasteurised milk",
     "es": "Leche pasteurizada",
     "de-CH": "Pasteurisierte Milch"
+  },
+  "Perlgraupen": {
+    "en": "Pearl barley",
+    "es": "Cebada perlada"
   },
   "Pfirsich": {
     "en": "Peach",
@@ -1213,6 +1369,14 @@
   "Rooibos nature": {
     "en": "Plain rooibos",
     "es": "Rooibos natural"
+  },
+  "Rucolablätter": {
+    "en": "Rocket leaves",
+    "es": "Hojas de rúcula"
+  },
+  "Rucolablatt": {
+    "en": "Rocket leaves",
+    "es": "Hojas de rúcula"
   },
   "Sahne": {
     "en": "Cream",
@@ -1356,6 +1520,10 @@
     "en": "Spinach",
     "es": "Espinacas"
   },
+  "Spätzle": {
+    "en": "Spaetzle",
+    "es": "Spätzle"
+  },
   "Steinpilze": {
     "en": "Porcini",
     "es": "Boletus"
@@ -1391,6 +1559,10 @@
   "Tierische Fette": {
     "en": "Animal fats",
     "es": "Grasas animales"
+  },
+  "Tilsiterkäse": {
+    "en": "Tilsit",
+    "es": "Tilsit"
   },
   "Tofu": {
     "en": "Tofu",
@@ -1443,6 +1615,10 @@
     "en": "Whole milk",
     "es": "Leche entera"
   },
+  "Vollkornbrötchen": {
+    "en": "Wholemeal rolls",
+    "es": "Panecillos integrales"
+  },
   "Walnussöl": {
     "en": "Walnut oil",
     "es": "Aceite de nuez"
@@ -1454,6 +1630,10 @@
   "Wasser": {
     "en": "Water",
     "es": "Agua"
+  },
+  "Weckmehl": {
+    "en": "Breadcrumbs",
+    "es": "Pan rallado"
   },
   "Weichkäse (gereift)": {
     "en": "Soft cheese (aged)",
@@ -1474,6 +1654,14 @@
   "Wildfleisch": {
     "en": "Game",
     "es": "Carne de caza"
+  },
+  "Wildgulasch": {
+    "en": "Game goulash",
+    "es": "Gulasch de caza"
+  },
+  "Wildragout": {
+    "en": "Game ragout",
+    "es": "Ragú de caza"
   },
   "Wildschwein frisch": {
     "en": "Fresh wild boar",
@@ -2921,6 +3109,10 @@
     "en": "Bread",
     "es": "Pan"
   },
+  "Brot vom Vortag": {
+    "en": "Day-old bread",
+    "es": "Pan del día anterior"
+  },
   "Brüsseler Kohl": {
     "en": "Brussels sprouts",
     "es": "Coles de Bruselas"
@@ -3428,6 +3620,22 @@
   "Kürbiskerne": {
     "en": "Pumpkin seeds",
     "es": "Pipas de calabaza"
+  },
+  "Gemahlene Kürbiskerne": {
+    "en": "Ground pumpkin seeds",
+    "es": "Pipas de calabaza molidas"
+  },
+  "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos.": {
+    "en": "Finely ground instead of ground nuts, coarsely chopped instead of chopped nuts. The bake turns slightly green inside and tastes stronger, which is harmless.",
+    "es": "Molidas finas en lugar de nueces molidas, picadas gruesas en lugar de nueces picadas. La masa queda algo verdosa por dentro y sabe más intensa, es inofensivo."
+  },
+  "Kürbiskernmus": {
+    "en": "Pumpkin seed butter",
+    "es": "Crema de semillas de calabaza"
+  },
+  "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger.": {
+    "en": "Binds much like the original, is dark green and tastes stronger.",
+    "es": "Liga de forma parecida al original, es verde oscura y sabe más intensa."
   },
   "Kürbiskernöl": {
     "en": "Pumpkin seed oil",

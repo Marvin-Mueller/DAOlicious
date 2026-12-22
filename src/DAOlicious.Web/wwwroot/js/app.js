@@ -59,7 +59,9 @@
     const text = key => texts()['text' + key[0].toUpperCase() + key.slice(1)] ?? '';
 
     // keep: a re-render of this page is about to follow and must not take the message away.
+    // Nor may a refresh the person did not start (quiet), before or after the message shows.
     let keptNotice = null;
+    let shownAt = 0;
     const showError = (title, message, button, keep = false) => {
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
         const el = document.createElement('div');
@@ -74,8 +76,22 @@
         el.append(body);
         if (button?.isConnected) (button.parentElement ?? button).before(el);
         else document.body.append(el);
-        keptNotice = keep ? el : null;
+        keptNotice = keep || (quiet && !button) ? el : null;
+        shownAt = performance.now();
     };
+    // Back after a re-render as if it had never left: no second entry, the same end, and no
+    // second announcement by a screen reader (the role is what makes it speak).
+    const putBack = el => {
+        el.removeAttribute('role');
+        document.body.append(el);
+        el.getAnimations().forEach(a => { a.currentTime = performance.now() - shownAt; });
+    };
+    // The next action makes a floating message old. On the window, because js/instant.js and
+    // js/offline.js keep the submits they handle from the document.
+    window.addEventListener('submit', () => {
+        document.querySelectorAll('.notice--toast.notice--client').forEach(el => el.remove());
+        keptNotice = null;
+    }, true);
 
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
 
@@ -374,6 +390,7 @@
         openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
         remember();
         quiet = true;
+        keptNotice ??= document.querySelector('.notice--toast.notice--client');
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
     // js/instant.js: what only the server can show after an instant action.
@@ -401,10 +418,50 @@
     // that was up to date before shows the action already, so it takes over the new stamp.
     window.dao.adoptStamp = (before, after) => {
         const el = liveEl();
+        if (after) tellWorker({ type: 'stamp', stamp: after, own: true });
         if (!el || !before || !after || el.dataset.liveVersion !== before) return;
         passed.add(before);
         el.dataset.liveVersion = after;
     };
+    // Stored pages open at once (sw.js, "Current pages"). Every page on screen reports itself;
+    // when the service worker opened it from its store and the server's copy has turned out
+    // newer, it answers and the page refreshes in place like for a live change. A browser
+    // without a live stream reports nothing: it would not hear of changes in between.
+    const worker = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+    const tellWorker = message => { if (typeof EventSource === 'function') worker?.controller?.postMessage(message); };
+    const here = () => location.pathname + location.search;
+    let newerTimer;
+    const reportShown = () => {
+        clearTimeout(newerTimer);
+        tellWorker({ type: 'shown', path: here() });
+    };
+    const showNewer = path => {
+        clearTimeout(newerTimer);
+        if (path !== here() || document.querySelector('[data-live-hold]')) return;
+        if (busyHere()) newerTimer = setTimeout(() => showNewer(path), 2000);
+        else refreshInPlace(path);
+    };
+    worker?.addEventListener('message', e => {
+        const { type, path, stamp } = e.data ?? {};
+        // Already refreshed by the live stream: the page shows that stamp.
+        if (type === 'newer' && !(stamp && liveEl()?.dataset.liveVersion === stamp)) showNewer(path);
+    });
+    // A stored page opens hours after it was made: its "when" fields (data-now holds the moment the
+    // server filled them) move on by the time since. A time the person typed stays.
+    const wallClock = ms => new Date(ms).toISOString().slice(0, 16);
+    const moveNow = () => document.querySelectorAll('input[data-now]').forEach(el => {
+        // The field shows whole minutes, so whole minutes are counted: rests would add up.
+        const made = Math.floor(Number(el.dataset.now) / 60000);
+        const minutes = Math.floor(Date.now() / 60000) - made;
+        if (!(minutes >= 1)) return;
+        const now = wallClock(Date.parse(el.defaultValue + 'Z') + minutes * 60000);
+        const typed = el.value !== el.defaultValue;
+        el.max = now;
+        el.defaultValue = now;
+        if (!typed) el.value = now;
+        el.dataset.now = String((made + minutes) * 60000);
+    });
+    document.addEventListener('toggle', e => { if (e.newState === 'open') moveNow(); }, true);
     const liveCheck = latest => {
         clearTimeout(liveTimer);
         latestStamp = latest;
@@ -459,7 +516,10 @@
         if (!url || typeof EventSource !== 'function') return;
         const live = source = new EventSource(url);
         live.onopen = () => { retryDelay = 5000; };
-        live.onmessage = e => liveCheck(e.data);
+        live.onmessage = e => {
+            tellWorker({ type: 'stamp', stamp: e.data });
+            liveCheck(e.data);
+        };
         live.onerror = () => {
             if (live !== source || live.readyState !== EventSource.CLOSED) return; // browser retries itself
             retryTimer = setTimeout(armLive, retryDelay);
@@ -511,7 +571,7 @@
         // Blazor patches the body only; keep <html lang> in step after a language switch.
         if (texts().lang) document.documentElement.lang = texts().lang;
         document.querySelectorAll('.notice--client').forEach(el => { if (el !== keptNotice) el.remove(); });
-        if (keptNotice && !keptNotice.isConnected) document.body.append(keptNotice); // the patch drops what the server did not send
+        if (keptNotice && !keptNotice.isConnected) putBack(keptNotice); // the patch drops what the server did not send
         keptNotice = null;
         window.dao.keepRows?.(); // js/page-motion.js: real row heights, or the old spot shows other rows
         if (origin && origin.path === location.pathname && !location.hash) {
@@ -528,13 +588,15 @@
         armShare();
         if (!refreshed) openMarkedSheet();
         // A repeated action (save twice) keeps the same toast element: play it again.
-        if (!refreshed) document.querySelectorAll('.notice--toast').forEach(el => {
+        if (!refreshed) document.querySelectorAll('.notice--toast:not(.notice--client)').forEach(el => {
             el.getAnimations().forEach(a => { a.cancel(); a.play(); });
         });
         keepTyped();
         keepDetails();
         armAutoRefresh();
         armLive();
+        moveNow();
+        reportShown();
         // The stream speaks for the cookies it was opened with ("Today for"): once a page of its
         // own differs from what it last sent, a new stream says what is current. Comparing with
         // the old one would refresh the page over and over after choosing other people.
@@ -554,4 +616,6 @@
     scrollToMarked();
     armAutoRefresh();
     armLive();
+    moveNow();
+    reportShown();
 })();

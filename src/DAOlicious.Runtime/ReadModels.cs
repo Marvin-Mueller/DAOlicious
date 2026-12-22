@@ -305,10 +305,10 @@ public sealed record SubstitutionDto(
     /// <summary>
     /// How much of the substitute, in which unit, for an original measured in
     /// <paramref name="unit"/>: the matching <see cref="Units"/> entry, else <see cref="Ratio"/>
-    /// in the original's unit.
+    /// in the original's unit. A line without an <paramref name="amount"/> never changes its unit.
     /// </summary>
-    public SubstituteMeasure MeasureFor(string? unit) =>
-        SubstituteMeasure.For(Units, Ratio is > 0 and var r ? r : 1.0, unit);
+    public SubstituteMeasure MeasureFor(string? unit, double? amount) =>
+        SubstituteMeasure.For(Units, Ratio is > 0 and var r ? r : 1.0, unit, amount);
 }
 
 /// <summary>Persisted unit change of a substitute: <c>Per</c> of the original in a <c>From</c> unit take <c>Amount</c> <c>Unit</c>.</summary>
@@ -339,9 +339,13 @@ public sealed record SubstituteMeasure(double Ratio, string? Unit, UnitSwapDto? 
     /// <summary>True when the substitute is measured in another unit than the original.</summary>
     public bool ChangesUnit => Swap is not null;
 
-    /// <summary>The entry of <paramref name="units"/> for <paramref name="unit"/>, else <paramref name="ratio"/> in the original's unit.</summary>
-    public static SubstituteMeasure For(IReadOnlyList<UnitSwapDto>? units, double ratio, string? unit) =>
-        units?.FirstOrDefault(u => u.Matches(unit)) is { } swap
+    /// <summary>
+    /// The entry of <paramref name="units"/> for <paramref name="unit"/>, else <paramref name="ratio"/> in the
+    /// original's unit. Without an <paramref name="amount"/> there is nothing to convert, and the new unit would
+    /// stand alone: "Walnüsse zum Garnieren" would become "g Geröstete Kürbiskerne".
+    /// </summary>
+    public static SubstituteMeasure For(IReadOnlyList<UnitSwapDto>? units, double ratio, string? unit, double? amount) =>
+        amount is > 0 && units?.FirstOrDefault(u => u.Matches(unit)) is { } swap
             ? new SubstituteMeasure(swap.Ratio, swap.Unit, swap)
             : new SubstituteMeasure(ratio, unit, null);
 }

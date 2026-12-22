@@ -2,7 +2,7 @@
 
 > Feature design for wish 53 (maintainer, 2026-12-20): the app should feel instant
 > everywhere, on the installed iPhone PWA first and later in the native app. Decision:
-> [ADR 0089](../adr/0089-instant-by-default.md). Rows 53a to 53i in
+> [ADR 0089](../adr/0089-instant-by-default.md). Rows 53a to 53j in
 > [ideas.md](../automation/ideas.md). Deleted once live; what lasts moves to
 > `docs/features/instant.md`.
 
@@ -43,6 +43,7 @@ the page in place), `js/connection.js` (progress line after 300 ms) and the perf
 | 53g | `instant-scripts` | script bundle, 42 to at most 10 files per page | |
 | 53h | `instant-patch` | cheap patches on long pages (list, week, diary) | |
 | 53i | `instant-budget` | tap and stored-page budget in E2E and the scorecard | `instant-taps`, `instant-pages` |
+| 53j | `instant-launch` | opening the home-screen app: start times from the phone, stored start page at once | `instant-pages` |
 
 53b, 53d, 53g and 53h can run in parallel. The native app's local cache (point 8 of the ADR)
 is part of 18c-2b and takes the stamp and outbox format from 53c and 53d.
@@ -71,11 +72,11 @@ restart, and a slow re-render after a stored tap no longer falls back to the old
   nothing (recipe gone, unknown person, rejected value) answers `422`.
 - Failure (non-2xx or a redirect): the state before the oldest unconfirmed tap of the form
   comes back, the control shakes once, a toast says "Nicht gespeichert" (keys in all
-  Locales). No answer after 10 s: the post may still be stored, so the page re-renders from
-  the server instead. A re-render a form asks for (`data-instant-refresh`) waits until no
+  Locales). No answer after 10 s: the tap waits in the outbox (53c); a form that
+  needs a connection (the people count) re-renders from the server instead. A re-render a form asks for (`data-instant-refresh`) waits until no
   instant post of the page is on its way. The cooking mode's "Wie war's?" stays a full
   post, so its redirect to the recipe page keeps `#vertragen` and the learning step. Offline the
-  action waits in the outbox (53c); until 53c the action stays a normal post when offline.
+  action waits in the outbox (53c).
 - Busy state: none. The control is never disabled while its post runs; a second tap sends
   the newer explicit state and the older answer is ignored (sequence number per control).
 - First actions: favourite, stars, tolerated, substitute worked, cooking-mode step and
@@ -93,14 +94,38 @@ restart, and a slow re-render after a stored tap no longer falls back to the old
   answer reverts it and shows the toast; without script the form post still works.
 
 ### 53c `instant-outbox`
-- One outbox in `localStorage` (`dao-outbox`): entries `{id, path, fields, at}` with an id
-  made on the device. Replayed in order when online, before the live stream reconnects
-  (today's `dao:synced` event). The server skips ids it has already seen for the household
-  (a small rolling set, like the shopping `o-<id>` lines).
-- The shopping sync of ADR 0017 becomes one user of the outbox; its explicit states, own
-  lines and walk timings keep their fields. Offline pill and "waiting" rows stay as they are.
-- Tests: the offline spec of ADR 0017 plus a favourite and a diary mark made offline, sent
-  once after reconnecting, also when the page was reloaded in between.
+Status: built.
+- One outbox in `localStorage` (`dao-outbox`, `js/outbox.js`), oldest tap first. An entry is
+  `{id, path, fields, at}`: an id made on the device, the form's path, its fields as
+  `[name, value]` pairs (explicit states, no antiforgery token) and the time of the tap.
+  Optional: `key` (a newer entry with the same path and key replaces the older one), `batch`
+  (neighbours of the same path go out as one post) and `ago` (a field that gets the
+  milliseconds since the tap). The native app's outbox (18c-2b2) takes the same format.
+- A tap goes there when the device is offline, the connection fails, no answer comes within
+  10 s, or older taps still wait there. It is sent on `online`, on every page load and after
+  each new entry; a failed try repeats after 10, 30, then every 60 s. One tab sends at a time
+  and tells the others. An entry the server cannot store now holds back only its own path.
+- Each instant post carries `X-DAO-Action-Id`. `Pwa/InstantReplays` remembers the last 500
+  stored ids per household and answers a repeat with `204` without running it (`409` while the
+  first try still runs), so a tap sent again never undoes a later change of someone else. The
+  set is in memory: after a restart a repeat stores the same explicit state again.
+  `X-DAO-Action-Age` lets "tolerated on" keep the day of the tap; stars and "tolerated" of a
+  later day are not replaced by an older tap that arrives after them: the server answers `422`
+  and the page shows the newer ones. Known limit: a cleared answer leaves no day behind, so an
+  older tap that arrives later brings its answer back.
+- A refused tap (`422`, ...) leaves the outbox with "Nicht gespeichert", at once and in the tab
+  in view, also while other taps wait. The message stays through refreshes for 7 s and goes with
+  the next page or action; signed out, `409`, `429` and server errors keep the tap waiting; a `400` (old antiforgery token) gets five tries.
+- A page that does not know the waiting taps (a stored copy) shows them: a button that would
+  send exactly a waiting tap is shown as tapped. Once a path is through, the page re-renders if the
+  form asks for it (`data-instant-refresh`) or a tap was refused, but never the cooking mode.
+- The shopping sync of ADR 0017 is one user of the outbox (`js/offline.js`): each tick, own
+  line, market and staple is a `batch` entry with the fields `/shopping/sync` always took. The
+  "waiting" rows and the offline pill are unchanged. Changes kept in the old `dao-shop-*` keys
+  move over once, and only go when the outbox holds all of them.
+- Not offline: the people count (`data-instant-online`). Only the server scales the amounts, and
+  a new count above old amounts would mislead the cook.
+- Tests: `InstantReplaysTests`, `e2e/tests/outbox.spec.ts` and the offline spec of ADR 0017.
 
 ### 53d `instant-stamp`
 Status: built.
@@ -136,20 +161,50 @@ Status: built.
   stream (`live` option in `e2e/tests/fixtures.ts`).
 
 ### 53e `instant-pages`
-- `sw.js` keeps the stamp with each stored page (cache metadata). A navigation or enhanced-nav
-  fetch to a stored page is answered from the cache at once when its stamp equals the newest
-  the device knows (from the last response, a `204`, or the live stream); the page is then
-  fetched again in the background and the cache updated. When the fresh copy has a newer
-  stamp, the page asks the open tab to refresh in place (same path as `liveCheck`).
-- The stamp does not cover how a page looks on this device (language, theme, accent, text size,
-  plain language are cookies): changing one of them drops the stored pages.
-- Pages whose stamp is older, and pages never stored, stay network-first with the 6 s
-  fallback of ADR 0017. Signing out still clears everything.
-- Pages added to the stored set: every tab page and its first-level sub-pages that only read
-  household data (`/diary`, `/profile`, help and news). Pages with forms that create things
-  (import, accounts) are not stored.
-- Tests: E2E with a delayed network: a tab visited once opens within 150 ms; after a write in
-  a second context the stored copy is not shown again without the refresh.
+Status: built.
+- Pages carry two headers: `X-DAO-Stamp` (53d) and `X-DAO-Look`, a hash of the cookies the
+  device has after the answer (language, theme, accent, a dish being picked, hints seen, the
+  form key; all but the sign-in, `Pwa/DeviceLook.cs`). All cookies instead of a list, so a new
+  preference cannot be forgotten; nothing has to be dropped by hand when one changes.
+- `sw.js` ("Current pages") remembers the newest stamp and look the device has heard of: from a
+  page, from the live stream, or from the `204` of an own instant action. A stored page with the
+  same two opens at once and is fetched again behind it, unless it is younger than 3 s.
+- A page on screen reports itself to the worker ("shown"). When the fetch behind it brought
+  something newer, the worker answers "newer" and the page refreshes in place, with the same
+  waiting rules as a live change. So the message never meets a page that is still loading. With the
+  same stamp the content decides (without form key, nonce and made-up ids), so what no stamp covers
+  is corrected too: opening hours, a roadmap that was out of reach.
+- A stamp stands for one day only: `X-DAO-Stamp-Seconds` says how long it still can (midnight, or
+  04:00 when "Today for" starts anew), and a copy from before is not opened at once.
+- "When" fields of the diary carry the moment they were filled (`data-now`); `js/app.js` moves
+  value and limit on when the page or its sheet opens. A time someone picked stays.
+- Every post, and every address that only redirects (choose people, language, theme), makes the
+  copies from before untrusted, also when the stamp stays: a page can show what the stamp does
+  not cover (a running import). Pages that follow a running job (`data-autorefresh`) are never
+  answered from the store.
+- Everything else stays network-first with the 6 s fallback of ADR 0017: older or unknown copies,
+  a reload, the cooking mode and the edit forms (they hold refreshes back, so an old copy would
+  stay), the kitchen card (full screen holds them back as well, and a waiter must not read a card
+  without the newest allergy), a full load whose script files are no longer stored (after a
+  deploy), and browsers without a live stream, which would not hear of changes.
+- After a sign-out nothing asked for before it is stored, also when its answer comes later.
+- A page answered with 401 or the sign-in page means the sign-in ended elsewhere: the store is
+  emptied, so the diary does not stay readable on that device.
+- What a check found before a post is not reported after it, and when the fresh copy cannot be
+  stored (storage full), the old one is no longer trusted.
+- An answer that comes after the 6 s fallback was shown is still stored, a slower answer never
+  replaces a copy asked for later, and a copy from before an own instant tap does not end the wait
+  for the page after it.
+- Stored in addition, only without a query: `/diary`, `/profile` with groups, areas and
+  language, `/help`, `/news`, `/roadmap`. Pages that create things (import, accounts) are not. A
+  page that shows a secret once (`X-DAO-Once`) is never stored.
+- The form key cookie now lives as long as the sign-in instead of the browser session, so forms
+  on a stored page still work after the app was closed.
+- Tests: `DeviceLookTests` and `instant-pages.fresh.spec.ts` (delay on the worker's own
+  requests: a tab seen before opens at once, an older copy refreshes itself, after an own post,
+  other people or another language the old copy does not come back; a copy from yesterday, the
+  kitchen card, sign-out during a check, missing script files, answers that come late or out of
+  order; no page refreshes for nothing).
 
 ### 53f `instant-prefetch`
 - After `enhancedload` and `requestIdleCallback`, the page sends the service worker the tab
@@ -186,9 +241,42 @@ Original brief:
   every row on `enhancedload`. Target: tab Rezepte patch under 50 ms on the throttled phone.
 
 ### 53i `instant-budget`
-- `e2e/perf-budget.json` gets `tapMs` (100) and `storedPageMs` (150);
-  `perf-budget.spec.ts` measures both with an 800 ms network delay on the core actions and
-  tab pages. `scripts/scorecard.py` shows them next to files, LCP and CLS.
+Status: built.
+- `e2e/perf-budget.json` has `tapMs` (100) and `storedPageMs` (150). `instant-budget.fresh.spec.ts`
+  checks both while every request to the server is held back for 800 ms: heart, stars, people
+  count, shopping tick, cooking tick and the diary's "Ohne Beschwerden"; the four tabs and a
+  recipe opened before. Measured in the page, up to the frame that shows the change; the median
+  of several tries counts, so one busy moment of the CI machine does not fail the run.
+- A spec of its own instead of `perf-budget.spec.ts`: that one runs beside other specs on the
+  shared household and without a live stream, where no stored page opens at once. This one runs
+  alone (`handy-alone` in `e2e/playwright.config.ts`).
+- `scripts/scorecard.py` reads the "perf" lines of the newest measured `master` run and shows the
+  slowest tap, the slowest stored page, the largest LCP and the largest CLS against the budget.
+- Limit: the CI machine is faster than a phone, so this catches a tap or page that waits for the
+  network again, not a slightly slower script. Real phones show in the live INP (`/ops/status`).
+- The first measurements showed a page change that froze for 500 ms (`--nav-wait`) about once in 30:
+  the stored page landed before the browser had begun the view transition, which then waited for
+  a landing that was over. `js/page-motion.js` now skips the move in that case.
+- A new instant action adds its tap to the spec.
+
+### 53j `instant-launch`
+Reported on 2026-12-22: opening the installed app on the iPhone mostly shows an empty (black)
+screen for a while. iOS shows that screen until the first paint, and today the first paint
+waits for the network: the start page is network-first (up to 6 s), the single machine may
+first have to wake from suspend, and after a deploy the page's style and script files load again.
+- Part 1: the app reports each opening (first byte, first paint, ready) to `/ops/status`
+  (`vitals.launches`, last 30, in memory), so the share of waking, network and files is
+  measured on the phone itself instead of guessed. Only the first full load of an opened app
+  counts. How to read them: the service worker answers a slow start from the stored page after
+  6 s (`NETWORK_WAIT_MS`), so a first byte of about 6000 ms means "6 s or longer", and with
+  53e a few ms mean the stored page opened at once. Part 2 changes that code and marks such
+  openings.
+- Part 2, after 53e: an opening shows the stored start page at once even when the device
+  cannot yet tell whether it is current (a new day, a change by someone else while the app
+  was closed), and refreshes it in place when the fresh page differs; without a stored copy
+  the network wait stays.
+- If part 1 shows the machine's wake as the main cost, keeping it running is a cost question
+  for the maintainer (cost brake), with the measured numbers.
 
 ## Out of scope
 - Import, translation, the product scanner's lookup and account flows keep their network

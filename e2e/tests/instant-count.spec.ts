@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, notSaved } from './fixtures';
 import { test as plain, type Page } from '@playwright/test';
 import { cookForStandard } from './cook-for';
 import { ownPerson } from './diary-person';
@@ -115,10 +115,30 @@ plain('Instant count: a stored tap before a failed one still moves the amounts',
   await hold(page, 300, 0, 500);
   await more(page).click();
   await more(page).click();
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
   await expect(count(page)).toHaveText(`${start + 1} Personen`);
   await expect.poll(() => amounts(page)).not.toEqual(before);
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert'); // outlives the re-render
+  await expect(notSaved(page)).toBeVisible(); // outlives the re-render
+  await expectLikeServer(page, before);
+});
+
+plain('Instant count: "not saved" goes with the next tap, once that is stored too', async ({ page }, info) => {
+  plain.skip(info.project.name !== 'handy', 'phone run only');
+  await cookForStandard(page);
+  await page.goto(`/recipe/${recipe}`);
+  const start = await people(page);
+  const before = await amounts(page);
+  const shown = await count(page).innerText();
+  await hold(page, 100, 500);
+  await more(page).click();
+  await expect(notSaved(page)).toBeVisible();
+  await expect(count(page)).toHaveText(shown);
+  await more(page).click();
+  // Right at the tap, long before the message would fade by itself.
+  await expect(notSaved(page)).toHaveCount(0, { timeout: 1500 });
+  await expect(count(page)).toHaveText(`${start + 1} Personen`);
+  await expect.poll(() => amounts(page)).not.toEqual(before);
+  await expect(notSaved(page)).toHaveCount(0);
   await expectLikeServer(page, before);
 });
 
@@ -132,7 +152,7 @@ plain('Instant count: nothing goes on the list with a count that was not saved',
   await page.context().route('**/shopping/recipes', route => { listed++; return route.fulfill({ status: 204 }); });
   await more(page).click();
   await listButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
   await expect(count(page)).toHaveText(shown);
   await page.waitForTimeout(500);
   expect(listed).toBe(0);
@@ -155,7 +175,7 @@ plain('Instant: an answer "nothing stored" brings the page up to date', async ({
     });
     await form.getByRole('button').press('Enter');
     await expect(form.locator('[data-instant-done]')).toBeFocused({ timeout: 1000 });
-    await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+    await expect(notSaved(page)).toBeVisible();
     await expect(page.locator('.diary-item', { hasText: 'Ohne Beschwerden' })).toBeVisible();
     await expect(form).toHaveCount(0);
   } finally {

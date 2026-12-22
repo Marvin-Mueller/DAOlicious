@@ -41,6 +41,7 @@ public sealed partial class AppFrameTests
     [Theory]
     [InlineData("/", "/recipe/42", FrameAction.Push)]
     [InlineData("/recipe/42", "/recipe/43?portions=2", FrameAction.Push)]
+    [InlineData("/", "/sign-in", FrameAction.Push)]
     [InlineData("/recipe/42", "/recipe/42/why/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42/swap/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42", FrameAction.Push)]

@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import type { Page } from '@playwright/test';
 
 // Timer by dragging the ring (docs/plans/calm-recipe-details.md): a time named in the
 // step opens the large timer already set, with its end time; dragging around the ring and the
@@ -81,7 +82,8 @@ test('The clock opens at its own time at once, not at the last timer\'s', async 
   expect(shown).toBe('5:00');
 });
 
-test('In the native app a page nobody touched shows a finished timer but keeps its ring', async ({ page }) => {
+/** A page of the native app with a timer that finished a second ago and has not rung yet. */
+async function openAppPageWithFinishedTimer(page: Page) {
   // The app's own page carries this mark (src/DAOlicious.App/wwwroot/index.html).
   await page.addInitScript(() => {
     new MutationObserver((_, seen) => {
@@ -95,16 +97,28 @@ test('In the native app a page nobody touched shows a finished timer but keeps i
       { id: `${now}`, label: 'Ofen', start: now - 60_000, end: now - 1000, rung: false, clock: false, url: '/' },
     ]));
   });
-  const rung = () => page.evaluate(() => JSON.parse(localStorage.getItem('dao-cook-timers') ?? '[]')[0]?.rung);
-
   await page.goto(cook);
+}
+
+const rung = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('dao-cook-timers') ?? '[]')[0]?.rung);
+
+test('In the native app a page nobody touched shows a finished timer but keeps its ring', async ({ page }) => {
+  await openAppPageWithFinishedTimer(page);
+  await expect(page.locator('[data-timer-hero]')).toBeVisible();
+  await expect(page.locator('[data-cook-announce]')).toContainText('Ofen');
   await expect(page.locator('.cook-timer--done')).toHaveCount(1);
   await page.waitForTimeout(2500); // two ticks
-  expect(await rung()).toBe(false);
-  await expect(page.locator('[data-timer-hero]')).toBeHidden();
+  expect(await rung(page)).toBe(false);
 
-  // The first touch gives the page its sound, and the timer rings.
-  await page.locator('[data-step].is-current').click({ position: { x: 4, y: 4 } });
-  await expect.poll(rung).toBe(true);
+  // The first touch gives the page its sound, and the timer rings. The view shows only once.
+  await page.getByRole('button', { name: 'Zum Schritt' }).click();
+  await expect.poll(() => rung(page)).toBe(true);
+  await expect(page.locator('[data-timer-hero]')).toBeHidden();
+});
+
+test('In the native app a key gives the page its sound too', async ({ page }) => {
+  await openAppPageWithFinishedTimer(page);
   await expect(page.locator('[data-timer-hero]')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect.poll(() => rung(page)).toBe(true);
 });

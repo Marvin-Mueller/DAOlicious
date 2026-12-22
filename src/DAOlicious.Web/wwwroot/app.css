@@ -1280,7 +1280,7 @@ fieldset.field > .field__label { padding: 0; }
     height: 1.5rem;
     margin-top: 1px;
     border: 2px solid var(--color-control-line);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-small);
 }
 .shop-item__check .icon { width: 1rem; height: 1rem; }
 .shop-item:not(.shop-item--done) .shop-item__check .icon { visibility: hidden; }
@@ -1423,12 +1423,11 @@ fieldset.field > .field__label { padding: 0; }
     color: var(--color-text-2);
     margin-bottom: var(--space-1);
 }
-/* Department headings on the list (ADR 0024): quiet labels, the items stay the focus. */
-.shop-group + .shop-group { margin-top: var(--space-4); }
+/* Department headings on the list (ADR 0024): small serif headings, like the prototype's. */
+.shop-group + .shop-group { margin-top: var(--space-5); }
 .shop-group__title {
-    font-size: var(--text-xs);
-    font-weight: var(--weight-strong);
-    color: var(--color-text-2);
+    font: var(--type-headline);
+    font-family: var(--font-display);
     margin-bottom: var(--space-1);
 }
 .shop-recipe { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap-min); }
@@ -1538,9 +1537,8 @@ fieldset.field > .field__label { padding: 0; }
 }
 /* A toast with an action (undo a delete) can be tapped, stays longer and holds while touched: css/calm-loading.css. */
 .notice__action .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
-/* Client-side errors (js/app.js) stay until the next successful page update. */
+/* Client-side errors (js/app.js) next to a button stay until the next successful page update. */
 .notice--client { margin-bottom: var(--space-3); }
-.notice--toast.notice--client { animation: toast-in var(--dur-slow) var(--ease) both; }
 @keyframes toast-in { from { opacity: 0; transform: translate(var(--toast-x), var(--space-3)); } }
 @keyframes toast-out { to { opacity: 0; visibility: hidden; } }
 /* Desktop: no tab bar and a left-aligned content column, so the toast sits bottom right. */
@@ -1554,8 +1552,7 @@ fieldset.field > .field__label { padding: 0; }
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .notice--toast { animation-name: none, toast-out; }
-    .notice--toast.notice--client { animation: none; }
+    .notice.notice--toast { animation-name: none, toast-out; } /* also over the error and warning rule above */
 }
 
 /* ---------------------------------------------------------------------------

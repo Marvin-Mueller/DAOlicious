@@ -1,3 +1,4 @@
+using DAOlicious.App.Core;
 using DAOlicious.App.Frame;
 using DAOlicious.App.Timers;
 using DAOlicious.Web.Localization;
@@ -8,9 +9,13 @@ namespace DAOlicious.App;
 /// <summary>The MAUI application: one window with the native frame (ADR 0088).</summary>
 /// <param name="texts">Tab names in the device's language.</param>
 /// <param name="colors">The frame's colours, from the web app's tokens.</param>
+/// <param name="session">The sign-in, read from the device's safe at the start.</param>
 /// <param name="alarms">Cooking timers as notifications.</param>
-public sealed class App(Texts texts, FrameColors colors, TimerAlarms alarms) : Application
+public sealed class App(Texts texts, FrameColors colors, AppSession session, TimerAlarms alarms) : Application
 {
+    /// <inheritdoc />
+    protected override void OnStart() => _ = session.RestoreAsync();
+
     /// <inheritdoc />
     protected override Window CreateWindow(IActivationState? activationState)
     {
