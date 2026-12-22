@@ -12,6 +12,10 @@ name: App
 # - It runs only when the app itself changes (paths below), plus once a week, so drift in
 #   the shared libraries or a new runner image shows up without a macOS run on every PR.
 #   Domain and Runtime are built and tested on Linux by ci.yml on every PR.
+# - A PR that changes only the web CSS does not start it: the app links the files, so they
+#   cannot break its build, and the run on master shows them.
+# - The macOS job waits for the Android one. In a PR it runs only for the app's own files: a
+#   shared component that no longer fits the app already fails the Android build.
 # - Draft PRs are skipped; "ready for review" starts the run. Agents can start it on a
 #   draft branch by hand (workflow_dispatch with the branch as ref).
 # - A newer push to the same PR cancels the running build.
@@ -22,7 +26,7 @@ name: App
 on:
   push:
     branches: [master]
-    # Keep both lists the same.
+    # Keep both lists the same, apart from the web CSS.
     paths:
       - "src/DAOlicious.App/**"
       - "src/DAOlicious.App.Core/**"
@@ -40,10 +44,8 @@ on:
     paths:
       - "src/DAOlicious.App/**"
       - "src/DAOlicious.App.Core/**"
-      # The app renders the shared components and links the web CSS (ADR 0084).
+      # The app renders the shared components (ADR 0084).
       - "src/DAOlicious.UI/**"
-      - "src/DAOlicious.Web/wwwroot/app.css"
-      - "src/DAOlicious.Web/wwwroot/css/**"
       - "tests/DAOlicious.App*/**"
       - "native/**"
       - "Directory.Build.props"
@@ -71,8 +73,20 @@ jobs:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      apple: ${{ steps.apple.outputs.needed }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a PR's merge commit and its base
+      - id: apple
+        run: |
+          needed=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)
+            grep -Eq '^(src/DAOlicious\.App/|native/|Directory\.|\.github/workflows/app\.yml$)' <<< "$files" || needed=false
+          fi
+          echo "needed=$needed" | tee -a "$GITHUB_OUTPUT"
       # One place for the .NET version (Directory.Build.props): the target framework
       # there decides the SDK and the platform frameworks, so a major upgrade needs no
       # change here.
@@ -130,7 +144,8 @@ jobs:
 
   apple:
     name: App (iOS simulator, Mac Catalyst)
-    if: github.event.pull_request.draft != true
+    needs: android
+    if: needs.android.outputs.apple == 'true'
     # The Xcode 27 image (macOS 27, Apple silicon, standard runner, free for public repos):
     # the .NET 11 iOS workload needs Xcode 27, and macos-latest (macOS 26) tops out at
     # Xcode 26.6 (2026-12-19). Move on with the next Xcode major the workload asks for.
