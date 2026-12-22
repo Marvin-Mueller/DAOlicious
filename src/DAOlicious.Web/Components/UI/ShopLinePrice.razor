@@ -1,16 +1,30 @@
 @using DAOlicious.Web.Shopping
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
-@* The last paid price on an open line ("Last 2.80 at Coop"), plus what the item last cost at
-   up to two other markets ("· Migros 2.40"). Only the household's own notes, no shop data. *@
+@* The last paid price of an open line, only the household's own notes, no shop data. With
+   Amount the bare number at the row's end (prototype); screen readers hear the whole
+   "Last 2.80 at Coop". Without it the note under the name, only when there is more to say:
+   the market the price is from when it is not the line's own, and what the item last cost at
+   up to two other markets ("Migros 2.40"). *@
 @if (Price is { } paid && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget))
 {
-    @* One inline run of text inside the note (a flex row), so the comparison wraps like a sentence. *@
-    <span class="shop-item__note shop-item__note--price"><span>@Shown(paid)
-        @foreach (var other in Others)
-        {
-            @(" · ")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Amount(other), other.Market!]</span>
-        }
-    </span></span>
+    @if (Amount)
+    {
+        <span class="shop-item__price"><span aria-hidden="true">@Money(paid)</span><span class="visually-hidden">@Shown(paid)</span></span>
+    }
+    else if (Elsewhere(paid) || Others.Count > 0)
+    {
+        @* One inline run of text inside the note (a flex row), so the comparison wraps like a sentence. *@
+        <span class="shop-item__note shop-item__note--price"><span>
+            @if (Elsewhere(paid))
+            {
+                @T["Shopping.Prices.At", paid.Market!]
+            }
+            @foreach (var (other, i) in Others.Select((o, i) => (o, i)))
+            {
+                @(i > 0 || Elsewhere(paid) ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Money(other), other.Market!]</span>
+            }
+        </span></span>
+    }
 }
 
 @code {
@@ -23,8 +37,14 @@
     /// <summary>The market the line is listed under (its header); its name is not repeated on the line.</summary>
     [Parameter] public string? Here { get; set; }
 
-    private string Shown(PaidPrice paid) =>
-        paid.Market is null || string.Equals(paid.Market, Here, StringComparison.OrdinalIgnoreCase) ? T["Shopping.Prices.Last", Amount(paid)] : T["Shopping.Prices.LastAt", Amount(paid), paid.Market];
+    /// <summary>The number at the row's end instead of the note.</summary>
+    [Parameter] public bool Amount { get; set; }
 
-    private string Amount(PaidPrice price) => price.Amount.ToString("0.00", T.Language.Culture);
+    private bool Elsewhere(PaidPrice paid) =>
+        paid.Market is not null && !string.Equals(paid.Market, Here, StringComparison.OrdinalIgnoreCase);
+
+    private string Shown(PaidPrice paid) =>
+        Elsewhere(paid) ? T["Shopping.Prices.LastAt", Money(paid), paid.Market!] : T["Shopping.Prices.Last", Money(paid)];
+
+    private string Money(PaidPrice price) => price.Amount.ToString("0.00", T.Language.Culture);
 }

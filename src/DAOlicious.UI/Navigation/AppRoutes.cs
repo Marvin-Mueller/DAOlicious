@@ -59,6 +59,9 @@ public static class AppRoutes
     /// <summary>The recipe list's order; the query is the list's own.</summary>
     public const string Sort = "/sort";
 
+    /// <summary>The sheet that checks a scanned product; the web opens the same steps on its shopping page.</summary>
+    public const string Scan = "/shopping/scan";
+
     /// <summary>The tabs in their order.</summary>
     public static readonly IReadOnlyList<AppTab> Tabs =
     [
@@ -83,6 +86,8 @@ public static class AppRoutes
         new(Sort, AppRouteKind.Sheet),
         new("/recipe/{Id}/why/{Number}", AppRouteKind.Sheet),
         new("/recipe/{Id}/swap/{Number}", AppRouteKind.Sheet),
+
+        new(Scan, AppRouteKind.Sheet),
 
         // Not in the shared components yet.
         new("/recipe/{Id}/edit", AppRouteKind.Browser),
