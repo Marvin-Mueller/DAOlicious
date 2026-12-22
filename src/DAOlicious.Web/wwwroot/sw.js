@@ -344,7 +344,8 @@ async function check(url, shown, asking, opening) {
     const full = String(files) !== String(filesOf(shown));
     if (full) await storeFiles(files).catch(() => { /* offline or storage full: the full load asks for them */ });
     const sameLook = look === shown.headers.get('x-dao-look');
-    if (sameLook && stamp === shown.headers.get('x-dao-stamp') && shownBy(html) === shownBy(await shown.text())) return null;
+    // Past its day the copy went out without its day buttons: only a refresh brings them back.
+    if (!dayIsOver(shown) && sameLook && stamp === shown.headers.get('x-dao-stamp') && shownBy(html) === shownBy(await shown.text())) return null;
     // Storage full: the refresh must not meet the old copy again.
     if (!kept) await distrust();
     return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since, full };

@@ -287,10 +287,17 @@ test('Opening the app: a stored page from yesterday shows at once, then the fres
   await expect(app.locator('h1')).not.toContainText('from the store', { timeout: 10_000 });
   await expect(app.locator('main [data-day-bound]').first()).toHaveJSProperty('disabled', false);
 
-  // A full load while a window is open is no opening: a copy from yesterday waits for the server.
+  // Also when nothing else on the page differs, the buttons come back.
   await app.goto('/shopping');
-  await age(app, recipe, yesterday(), marked);
-  const second = await app.context().newPage();
+  await age(app, recipe, yesterday());
+  const same = await reopen(app, recipe);
+  expect(same.html).toContain(' disabled data-day-bound');
+  await expect(same.app.locator('main [data-day-bound]').first()).toHaveJSProperty('disabled', false);
+
+  // A full load while a window is open is no opening: a copy from yesterday waits for the server.
+  await same.app.goto('/shopping');
+  await age(same.app, recipe, yesterday(), marked);
+  const second = await same.app.context().newPage();
   expect(await (await second.goto(recipe))!.text()).not.toContain('from the store');
 });
 
