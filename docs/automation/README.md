@@ -59,7 +59,7 @@ playbook it needs:
 - **Skills and subagents copy your context.** A skill that runs as a forked subagent
   (e.g. `code-review`) starts with your whole context and pays for it on every one of
   its steps. Call it early, while your context is still small, and only where the
-  playbook asks for it.
+  playbook asks for it. A subagent with an empty context (the reviewers of reviewer.md) does not.
 
 ## States (labels)
 

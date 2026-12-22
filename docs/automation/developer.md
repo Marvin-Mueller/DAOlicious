@@ -224,8 +224,8 @@ The review should start right away, not only at the next safety-net run:
    `fire_trigger`, without extra text; find the trigger id by name via `list_triggers`).
    It starts a fresh, independent session that checks all PRs with `auto:review-requested`.
    Follow the fire rules in [limits.md](limits.md) ("Start budget and run ledger"):
-   run `scripts/run-budget.sh review` first; on `fire=no` (a review run is active and
-   will pick your PR up before it ends, or the start budget is used up) do **not** fire
+   run `scripts/run-budget.sh review` first; on `fire=no` (enough review runs are
+   active and will pick your PR up before they end, or the start budget is used up) do **not** fire
    and go on with step 3.
 2. If firing fails (not if you skipped it on purpose): start a **review subagent** with an empty context (agent tool, type
    `general-purpose`). It gets only: "You are the independent review agent of DAOlicious.
@@ -301,8 +301,8 @@ normal column by date). The conflict brake there blocks fan-out and successors.
   parallel slots).
 - **At the open-PR limit, help the review instead:** if you stop because of the open-PR
   limit and at least **3** PRs with `auto:review-requested` have no active lock, fire the
-  scheduled task "DAOlicious review agent" once (without text, only if no review run is
-  active in the ledger) and stop. Review is then
+  scheduled task "DAOlicious review agent" once (without text, only if
+  `scripts/run-budget.sh review` says `fire=yes`) and stop. Review is then
   the bottleneck, another developer would only hit the same limit.
 - **Backlog running dry:** when free "Core track" and "Ready" entries together drop below the idea-agent threshold
   (check after reserving in 4a and at the end of the run), fire the scheduled task
