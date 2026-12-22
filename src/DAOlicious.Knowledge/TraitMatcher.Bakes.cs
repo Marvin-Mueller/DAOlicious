@@ -62,7 +62,7 @@ public sealed partial class TraitMatcher
     /// <summary>A "Bratwurstschnecke" or "Grillschnecke" is a coiled sausage, not a bun.</summary>
     private static bool IsSausageCoil((TraitEntry Entry, int End) match, string text) =>
         IsSnailWord(match.Entry)
-        && SausageParts.Any(part => text.AsSpan(0, match.End - match.Entry.Key.Length).EndsWith(part, StringComparison.Ordinal));
+        && SausageParts.Any(part => text.AsSpan(0, match.End - match.Entry.Key.Length).TrimEnd(' ').EndsWith(part, StringComparison.Ordinal));
 
     private static readonly string[] SausageParts = ["wurst", "grill"];
 
@@ -158,7 +158,7 @@ public sealed partial class TraitMatcher
         }
 
         var starch = removed.HasFlag(FoodTraits.Gluten) ? entry.Contains & FoodTraits.Wheat : FoodTraits.None;
-        return IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)])
+        return IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
             ? starch | FoodTraits.Molluscs
             : starch;
     }

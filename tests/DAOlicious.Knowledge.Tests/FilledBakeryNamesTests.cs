@@ -242,6 +242,24 @@ public class FilledBakeryNamesTests
         Assert.Contains(swaps, s => s.LabelCheck);
     }
 
+    /// <summary>The filling of a pastry stick or corner is no ingredient to swap: "Käsestangen" ask for no other cheese.</summary>
+    [Theory]
+    [InlineData("käsestangen")]
+    [InlineData("käse-stange")]
+    [InlineData("walnussstangen")]
+    [InlineData("pistazien-ecken")]
+    public void SplitBake_OffersNoSwapForItsFilling(string canonical) =>
+        Assert.DoesNotContain(TraitMatcher.LoadEmbedded().Match(canonical).HeadEntries, e => !e.Bake);
+
+    /// <summary>A typo in "after" would silently drop the gluten again.</summary>
+    [Fact]
+    public void After_NamesOnlyKnownFoods()
+    {
+        var entries = TraitMatcher.LoadEmbedded().Entries;
+        var keys = entries.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+        Assert.Equal("", string.Join(", ", entries.SelectMany(e => e.After ?? []).Where(k => !keys.Contains(k)).Distinct()));
+    }
+
     private static FoodTraits Contains(string canonical, string line) =>
         Kb.LookupProfile(canonical, line)?.Contains ?? FoodTraits.None;
 }

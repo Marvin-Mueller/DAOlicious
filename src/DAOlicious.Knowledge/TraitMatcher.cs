@@ -126,7 +126,7 @@ public sealed partial class TraitMatcher
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
         var joined = Fold(JoinHyphens($"{canonicalContent} {rawContent}"));
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent)), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), Fold(canonicalContent).Length), text);
         _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
@@ -184,7 +184,7 @@ public sealed partial class TraitMatcher
         (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
-            HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],
+            HeadEntries = [.. found.Where(f => IsHead(text, f.End) && !IsFillingOfSplitBake(f, found, text)).Select(f => f.Entry).Distinct()],
             OpenFilling = HasOpenFilling(found, text, joined),
         };
     }
@@ -217,10 +217,10 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, List<(string Name, int Start)>? heads = null)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, List<(string Name, int Start)>? heads = null, int nameEnd = 0)
     {
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
-        foreach (var entry in Entries)
+        foreach (var entry in Entries.Where(e => e.After is null))
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode).Where(s => !IsRuledOut(entry, text, joined, s)))
             {
@@ -235,6 +235,7 @@ public sealed partial class TraitMatcher
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
+        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, nameEnd, candidates));
         candidates.AddRange([.. FillingCandidates(text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
