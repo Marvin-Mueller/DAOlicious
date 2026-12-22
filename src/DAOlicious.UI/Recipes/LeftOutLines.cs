@@ -44,6 +44,36 @@ public static class LeftOutLines
     public static IReadOnlyList<string> NamesOf(RecipeDetail recipe) =>
         [.. Marks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>
+    /// The stored recipe without the lines the adapted view for <paramref name="people"/> leaves out,
+    /// and without their flags; the other flags stay, also those that are no problem for them. A line
+    /// one of them only takes out of their own portion stays: the others eat it.
+    /// </summary>
+    public static RecipeDetail Without(RecipeDetail recipe, IReadOnlyList<ShoppingPerson> people)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(people);
+        IReadOnlyList<IntoleranceSettings> settings = [.. people.Select(p => p.Settings)];
+        IReadOnlyList<double> weights = [.. people.Select(p => p.Portion)];
+        var evaluated = recipe.EvaluatedFor(settings);
+        var shown = IngredientMarks.Match(evaluated.Ingredients, evaluated.Flags);
+        var gone = IndexesOf(evaluated)
+            .Where(i => RecipeEvaluation.PickedSplitFor(evaluated, shown[i]!, settings, weights, weights.Sum()) is null)
+            .ToHashSet();
+        if (gone.Count == 0)
+        {
+            return recipe;
+        }
+
+        var marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
+        var flags = gone.Select(i => marks[i]).ToHashSet();
+        return recipe with
+        {
+            Ingredients = [.. recipe.Ingredients.Index().Where(l => !gone.Contains(l.Index)).Select(l => l.Item)],
+            Flags = [.. recipe.Flags.Where(f => !flags.Contains(f))],
+        };
+    }
+
     /// <summary>The reasons of the left-out lines, once each, so "Warum?" can open each one's sheet; empty for Red.</summary>
     public static IReadOnlyList<FlaggedIngredientDto> FlagsOf(RecipeDetail recipe) => [.. Marks(recipe).Distinct()];
 

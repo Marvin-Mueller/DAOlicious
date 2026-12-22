@@ -21,6 +21,7 @@ public sealed class HouseholdSync : IDisposable
         ArgumentNullException.ThrowIfNull(data);
         (_session, _data) = (session, data);
         _session.Changed += FollowSession;
+        _data.Photos.Changed += FollowPhotos;
     }
 
     /// <summary>Raised after the data, the sign-in or <see cref="Problem"/> changed, on any thread.</summary>
@@ -124,7 +125,13 @@ public sealed class HouseholdSync : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose() => _session.Changed -= FollowSession;
+    public void Dispose()
+    {
+        _session.Changed -= FollowSession;
+        _data.Photos.Changed -= FollowPhotos;
+    }
+
+    private void FollowPhotos(object? sender, EventArgs e) => Notify();
 
     private SignOutOutcome WhyWaiting() => Problem == AppApiFailure.Offline ? SignOutOutcome.Unreachable : SignOutOutcome.ChangesWait;
 
@@ -146,6 +153,11 @@ public sealed class HouseholdSync : IDisposable
         finally
         {
             _ = Interlocked.Decrement(ref _running);
+        }
+
+        if (Problem is null)
+        {
+            _data.Photos.TryAgain();
         }
 
         if (Problem == AppApiFailure.SignedOut && _session.State == AppSessionState.SignedIn)

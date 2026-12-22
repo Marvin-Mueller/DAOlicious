@@ -108,8 +108,8 @@ public sealed partial class TraitMatcher
     private static partial Regex OnlyCutsBetweenRegex();
 
     private const string Link = "(?:en|n|e|s)?";
-    private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|en|n|e|s)?)";
-    private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|en|n|e|s)?)";
+    private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|li|en|n|e|s|i)?)";
+    private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|li|en|n|e|s|i)?)";
 
     /// <summary>
     /// True when the word right after the key makes the whole name something else, so its parts are
@@ -134,9 +134,15 @@ public sealed partial class TraitMatcher
         var word = text[next..WordEnd(text, next)];
         return StartsWithAny(entry.NotBefore, word)
             || (entry.HyphenBefore is { } known
-                && joined?.Contains(entry.Key + word, StringComparison.Ordinal) == true
+                && IsJoinedTo(entry.Key, word, joined)
                 && !StartsWithAny(known, word));
     }
+
+    /// <summary>The words of the key may be joined themselves ("<b>Kokos-Mehl</b>-Mischung") or stand apart ("<b>halbe Walnuss</b>-Ecke").</summary>
+    private static bool IsJoinedTo(string key, string word, string? joined) =>
+        joined is not null
+        && (joined.Contains(key + word, StringComparison.Ordinal)
+            || joined.Contains(key.Replace(" ", string.Empty, StringComparison.Ordinal) + word, StringComparison.Ordinal));
 
     /// <summary>
     /// "Brachsen|filet" holds the letters of "senf" across its two parts. At the start of a word there is

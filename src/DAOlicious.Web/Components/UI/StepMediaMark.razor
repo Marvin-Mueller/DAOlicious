@@ -5,7 +5,7 @@
    The household's own picture opens in the photo viewer from the mark (docs/features/own-photos.md). *@
 @if (RecipeGalleryItems.IndexOfStep(Photos, Step + 1) is { } index)
 {
-    <button type="button" class="steps__media steps__media--open" popovertarget="@RecipeGallery.ViewerId" data-viewer-index="@index"
+    <button type="button" class="steps__media steps__media--open" popovertarget="@RecipeSections.PhotoViewer" data-viewer-index="@index"
             aria-label="@T["Recipe.Step.OpenPhoto"]" title="@T["Recipe.Step.OpenPhoto"]"><Icon Name="camera" /></button>
 }
 else if (StepMedia.At(Recipe.StepMedia, Step, Recipe.Instructions.Count) is not null)

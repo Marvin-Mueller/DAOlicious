@@ -38,6 +38,35 @@ public enum TraitMatchMode
     BeforeCut = 6,
 }
 
+/// <summary>
+/// What a word with gluten stands for next to a bake or a coating. Default is a food of its own, so an
+/// entry nobody marked keeps its gluten when only the dough or the breading is swapped.
+/// </summary>
+[Flags]
+public enum GrainRole
+{
+    /// <summary>A food with its own gluten: seitan, pasta, couscous, another bake.</summary>
+    None = 0,
+
+    /// <summary>The dough a bake is made of ("Mürbeteig", "Biskuit").</summary>
+    Dough = 1,
+
+    /// <summary>A breading, or a food whose gluten is its breading ("Cordon bleu").</summary>
+    Breading = 2,
+
+    /// <summary>Flour and crumbs, in a dough as well as in a breading.</summary>
+    Flour = Dough | Breading,
+
+    /// <summary>A grain mostly cooked whole ("Grünkern", "Gerste"): a food of its own unless the word goes on with flour.</summary>
+    Whole = 4,
+
+    /// <summary>A grain mostly baked as flour: the dough in "Dinkelkuchen", but a food of its own in "Strudel mit Dinkel" (TraitMatcher.Grains.cs).</summary>
+    Cereal = Dough | Whole,
+
+    /// <summary>Not in the line at all, only what its food is for ("Mehl für <b>Spätzle</b>"). Set by the matcher, never in traits.json.</summary>
+    Purpose = 8,
+}
+
 /// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>
 public sealed record TraitAlternative(
     string ToDisplay,
@@ -53,7 +82,11 @@ public sealed record TraitAlternative(
     /// <summary>true = only for a line that is not the defining part of the dish.</summary>
     bool NotWhenDefining = false,
     /// <summary>The substitute in its own unit for originals in given units; null = none.</summary>
-    IReadOnlyList<UnitSwap>? Units = null);
+    IReadOnlyList<UnitSwap>? Units = null)
+{
+    /// <summary>Pollen kinds of the other foods in the line, which the swap leaves there (<see cref="SubstitutionFixes.KeptPollen"/>).</summary>
+    public FoodTraits KeptPollen { get; init; }
+}
 
 /// <summary>One curated entry of traits.json.</summary>
 public sealed record TraitEntry(
@@ -95,6 +128,10 @@ public sealed record TraitEntry(
     bool Together = false,
     /// <summary>true = only a part of the food its trait names: "ohne Kasein" does not exclude milk, whey may remain.</summary>
     bool Component = false,
+    /// <summary>Which part of a bake or a breaded food the word names, see KnowledgeBase.GrainSwaps.cs.</summary>
+    GrainRole Grain = GrainRole.None,
+    /// <summary>Keys of the only foods the entry holds right behind ("<b>Käse</b>stange", not "Zimtstange"), folded; null = any. The word may go on after the key ("Käsestange<b>rl</b>").</summary>
+    IReadOnlyList<string>? After = null,
     /// <summary>
     /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
     /// folded; null = none.

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, fillRows, rowsText } from './fixtures';
 
 // Open drafts: a recipe started on the check page and left unsaved shows on the import
 // page, opens again with what was typed, and goes away after "Discard" and its confirmation.
@@ -13,7 +13,7 @@ test('Import: an unsaved draft can be continued and discarded from the import pa
   // Saving without steps fails on a wrong number, but keeps the typed text.
   const title = `Offener Entwurf ${Date.now()}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill('50 g Haferflocken');
+  await fillRows(page, 'Ingredient', '50 g Haferflocken');
   await page.locator('input[name="Form.Total"]').fill('9999');
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await expect(page.locator('.notice--error')).toBeVisible();
@@ -27,7 +27,7 @@ test('Import: an unsaved draft can be continued and discarded from the import pa
   await row.locator('.open-draft__link').click();
   await expect(page).toHaveURL(draftUrl);
   await expect(page.locator('input[name="Form.Title"]')).toHaveValue(title);
-  await expect(page.locator('textarea[name="Form.Ingredients"]')).toHaveValue('50 g Haferflocken');
+  await expect.poll(() => rowsText(page, 'Ingredient')).toBe('50 g Haferflocken');
 
   // Discard asks once more, then the draft is gone.
   await page.goto('/import');

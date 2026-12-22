@@ -117,13 +117,14 @@ else
             {
                 <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@WhyOpener.SheetId(i)" />
             }
-            <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief Shown="ShownIngredientLists()" />
+            <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief />
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
             @* The background as one sheet (redesign direction D): a fact label per person first,
                then gaps, own experience, small amounts and the articles. *@
             <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]" Open="GapNoted">
                 <div class="why-all">
                 <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" />
+                <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief InSheet Shown="ShownIngredientLists()" />
                 @WhyChanges(flags, Version, answered: true)
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
                 @if (tolerated.Count > 0)

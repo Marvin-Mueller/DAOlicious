@@ -1,0 +1,107 @@
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Recipes
+@* One diary entry (prototype): time, the recipe's photo, what it was and its traffic light for the
+   person. What can be done with an entry comes in through the slot. *@
+<li class="diary-item @(Row.Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
+    <span class="diary-item__time">@(Row.Time?.ToString("t", T.Language.Culture) ?? "")</span>
+    @if (Photos && Recipe is not null)
+    {
+        <span class="diary-item__photo" aria-hidden="true">
+            @if (Recipe?.Image is { } image)
+            {
+                <img src="@image" alt="" loading="lazy" decoding="async" />
+            }
+        </span>
+    }
+    <span class="diary-item__body">
+        @if (Row.Entry is { Kind: DiaryKind.Complaint } c)
+        {
+            <span class="diary-item__title">@DiaryText.ComplaintList(c.Complaints, T)</span>
+            <span class="diary-item__meta">
+                <span class="diary-strength diary-strength--@c.Strength">@DiaryText.Strength(c.Strength, T)</span>
+                @if (c.Note is { Length: > 0 } note)
+                {
+                    <span>@note</span>
+                }
+            </span>
+        }
+        else if (Row.Entry is { Kind: DiaryKind.Phase } phase)
+        {
+            <span class="diary-item__title">@DiaryText.Label(phase, T)</span>
+            <span class="diary-item__meta">@T["Diary.Phase.Label"]</span>
+        }
+        else if (Row.Entry is { Kind: DiaryKind.NoComplaints })
+        {
+            <span class="diary-item__title"><DiaryNoComplaintsDone Shown="true" /></span>
+        }
+        else if (Row.Entry is { } meal)
+        {
+            @if (meal.RecipeId is { } id)
+            {
+                <a class="diary-item__title" href="@($"/recipe/{Uri.EscapeDataString(id)}")">@meal.Title</a>
+            }
+            else
+            {
+                <span class="diary-item__title">@meal.Title</span>
+            }
+            @if (meal.IsTest || Recipe is not null || DiaryText.LoadedCount(meal) > 0 || meal.Nutrition is not null)
+            {
+                <span class="diary-item__meta">
+                    @if (Recipe is { } look && meal.RecipeId is { } reasonsOf)
+                    {
+                        @* The reasons stay one tap away: the chip opens the recipe's "Warum?". *@
+                        <a class="diary-item__verdict" href="@($"/recipe/{Uri.EscapeDataString(reasonsOf)}#{RecipeSections.Verdict}")"><VerdictBadge Verdict="look.Verdict" Uncertain="look.Uncertain" Chip /><span class="visually-hidden">@T["Diary.Meal.Why", meal.Title ?? ""]</span></a>
+                    }
+                    @if (meal.IsTest)
+                    {
+                        <span class="diary-item__test">@T["Diary.Meal.Test.Badge"]</span>
+                    }
+                    @if (Recipe is null && DiaryText.LoadedCount(meal) is > 0 and var loaded)
+                    {
+                        <span>@T.Plural("Diary.Meal.Loaded", loaded)</span>
+                    }
+                    @if (meal.Nutrition is { } eaten)
+                    {
+                        <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionText.Whole(eaten.Values.EnergyKcal)]</span>
+                    }
+                </span>
+            }
+        }
+        else if (Row.Tried is { } tried)
+        {
+            <a class="diary-item__title" href="@($"/recipe/{Uri.EscapeDataString(Row.RecipeId!)}#vertragen")">@Row.TriedTitle</a>
+            <span class="diary-item__meta">
+                <span class="tried__state @(tried.Tolerated ? "tried__state--ok" : "tried__state--no")">
+                    <Icon Name="@(tried.Tolerated ? "check" : "x")" />@(tried.Tolerated ? T["Recipe.Tried.Yes.State"] : T["Recipe.Tried.No.State"])
+                </span>
+                @if (tried.Note is { Length: > 0 } note)
+                {
+                    <span>@note</span>
+                }
+            </span>
+        }
+    </span>
+    @if (Row.Entry is { } own && Actions is not null)
+    {
+        @Actions(own)
+    }
+</li>
+
+@code {
+    /// <summary>The row.</summary>
+    [Parameter, EditorRequired] public DiaryRow Row { get; set; } = null!;
+
+    /// <summary>Photo and verdict of a logged recipe, by its id; null when it is gone.</summary>
+    [Parameter, EditorRequired] public Func<string, DiaryRecipeLook?> Look { get; set; } = _ => null;
+
+    /// <summary>Leaves room for the recipe's photo; the app has none yet.</summary>
+    [Parameter] public bool Photos { get; set; } = true;
+
+    /// <summary>Slot at the row's end: deleting the entry and more.</summary>
+    [Parameter] public RenderFragment<DiaryEntry>? Actions { get; set; }
+
+    private DiaryRecipeLook? Recipe { get; set; }
+
+    // Once per row: in the app a look reads the recipe from the device and rates it.
+    protected override void OnParametersSet() => Recipe = (Row.Entry?.RecipeId ?? Row.RecipeId) is { } id ? Look(id) : null;
+}

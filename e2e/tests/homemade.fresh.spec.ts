@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openSavedRecipe } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openSavedRecipe, fillRows } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Homemade ingredients (ADR 0073, docs/plans/base-recipes-fit.md stage c): on an own recipe,
@@ -20,7 +20,7 @@ async function waitUntilRated(page: Page) {
   await expect(page.getByTestId('homemade-busy')).toHaveCount(0, { timeout: 45_000 });
 }
 
-test('Recipe: use an own recipe as homemade and take it back', async ({ page }, info) => {
+test('Recipe: use an own recipe as homemade and take it back', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   test.setTimeout(120_000);
   const ingredient = `Hausbrühe ${Date.now() % 100000}`;
@@ -64,8 +64,8 @@ async function saveOwn(page: Page, title: string, ingredients: string) {
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/draft\//);
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill(ingredients);
-  await page.locator('textarea[name="Form.Steps"]').fill('Alles verrühren.');
+  await fillRows(page, 'Ingredient', ingredients);
+  await fillRows(page, 'Step', 'Alles verrühren.');
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await openSavedRecipe(page, title, 30_000);
   return new URL(page.url()).pathname;
@@ -79,7 +79,7 @@ async function trash(page: Page, path: string) {
 
 // Stage c2: the own recipe is offered where the bought ingredient does not fit. Both recipes are
 // the test's own and quark is in no demo recipe, so nothing another spec reads changes.
-test('Substitute sheet: the own recipe stands in for the ingredient from now on', async ({ page }, info) => {
+test('Substitute sheet: the own recipe stands in for the ingredient from now on', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   test.setTimeout(180_000);
   const n = Date.now() % 100000;

@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Api;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
 
@@ -58,6 +59,16 @@ public static class DiaryText
             3 => t["Diary.Strength.Strong"],
             _ => t["Diary.Strength.Medium"],
         };
+    }
+
+    /// <summary>Short label of an entry a device made, which the server may not have yet.</summary>
+    /// <param name="add">The entry.</param>
+    /// <param name="recipeTitle">Title of its recipe; null for a typed text or another kind.</param>
+    /// <param name="t">The texts.</param>
+    public static string Label(AppDiaryAdd add, string? recipeTitle, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(add);
+        return Label(new DiaryEntry("", "", add.At, add.Kind, Title: recipeTitle ?? add.Text, Complaints: add.Complaints), t);
     }
 
     /// <summary>Short label of an entry (for the delete button).</summary>

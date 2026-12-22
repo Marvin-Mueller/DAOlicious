@@ -24,8 +24,8 @@ Two findings from real Chefkoch recipes:
   gluten in broth). The structural role stays with the recipe line; the two axes
   stay separate.
 - **A diet is a preset**, not an axis of its own:
-  pescetarian avoids meat, animal rennet and insects (also carmine, E 120), vegetarian
-  additionally fish and seafood, vegan additionally milk, egg and honey (`DietRules`). Together
+  pescetarian avoids meat, animal rennet and insects (also carmine, E 120, and shellac, E 904), vegetarian
+  additionally fish and seafood, vegan additionally milk, egg, honey and other bee products (also beeswax, E 901; `DietRules`). Together
   with the individually chosen traits this gives `IntoleranceSettings.EffectiveAvoid`.
 - **Detection in the ingest** via a curated word-part knowledge base
   (`traits.json`, `TraitMatcher`): an entry matches as a whole word, word start,

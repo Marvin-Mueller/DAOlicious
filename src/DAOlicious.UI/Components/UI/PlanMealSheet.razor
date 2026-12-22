@@ -1,0 +1,78 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@* Content of the app's native sheet for one planned dish: another day or meal, cooked, remove.
+   The web has the same steps behind the dish's "⋯" (PlanMealMore, PlanMoveSheet). *@
+<h1 class="sheet__title">@Title</h1>
+@if (Meal.Day >= Today)
+{
+    <form class="plan-form" @onsubmit="() => OnMove.InvokeAsync((_day, _meal))">
+        <PlanSlotFields Today="Today" Day="_day" Meal="_meal" OnPick="Pick" />
+        @if (!HasRoom)
+        {
+            <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
+        }
+        <button type="submit" class="btn btn--primary btn--block" disabled="@(!HasRoom || (_day, _meal) == (Meal.Day, Meal.Meal))">@T["Plan.Move.Submit"]</button>
+    </form>
+}
+@if (Cooked is not null || FromLeftovers)
+{
+    <ul class="more-sheet__list section">
+        @if (Cooked == true)
+        {
+            <li><span class="more-row" role="status"><Icon Name="check" /><span>@T["Today.Cooked.Done"]</span></span></li>
+        }
+        else if (Cooked == false)
+        {
+            <li><button type="button" class="more-row" aria-label="@T["Today.Cooked.Label", Title]" @onclick="OnCooked"><Icon Name="check" /><span>@T["Today.Cooked"]</span></button></li>
+        }
+        @if (FromLeftovers)
+        {
+            <li><button type="button" class="more-row" @onclick="OnCookFresh"><Icon Name="refresh" /><span>@T["Plan.CookOnce.Unmark"]</span></button></li>
+        }
+    </ul>
+}
+<div class="more-sheet__danger">
+    <button type="button" class="more-row more-row--danger" aria-label="@T["Plan.Remove", Title]" @onclick="OnRemove"><Icon Name="x" /><span>@T["Plan.Remove.Row"]</span></button>
+</div>
+
+@code {
+    private DateOnly _day;
+    private MealSlot _meal;
+
+    /// <summary>The planned dish.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>Title as shown in the week.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The device's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The whole plan, to see whether a day is full.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PlannedMeal> Plan { get; set; } = [];
+
+    /// <summary>Eaten from an earlier cooking: offers cooking it fresh instead.</summary>
+    [Parameter] public bool FromLeftovers { get; set; }
+
+    /// <summary>Whether today's dish is in the diary of everyone it was planned for; null when that is not offered.</summary>
+    [Parameter] public bool? Cooked { get; set; }
+
+    /// <summary>The dish goes to another day or meal.</summary>
+    [Parameter] public EventCallback<(DateOnly Day, MealSlot Meal)> OnMove { get; set; }
+
+    /// <summary>It was cooked: into the diary.</summary>
+    [Parameter] public EventCallback OnCooked { get; set; }
+
+    /// <summary>No leftovers after all.</summary>
+    [Parameter] public EventCallback OnCookFresh { get; set; }
+
+    /// <summary>The dish leaves the plan.</summary>
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    private bool HasRoom => MealPlan.HasRoom([.. Plan.Where(m => m.Id != Meal.Id)], _day, _meal, Meal.RecipeId);
+
+    // Taken over once: a sync must not put back a day someone is changing.
+    protected override void OnInitialized() => (_day, _meal) = (Meal.Day, Meal.Meal);
+
+    private void Pick((DateOnly Day, MealSlot Meal) slot) => (_day, _meal) = slot;
+}
