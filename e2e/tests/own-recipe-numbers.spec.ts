@@ -2,7 +2,7 @@ import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtu
 
 // Own recipe: times and servings typed on the check page reach the recipe page,
 // so the amounts follow "Today for" and the cooking mode knows the times.
-test('Own recipe: times and servings typed on the check page show on the recipe', async ({ page }, testInfo) => {
+test('Own recipe: times and servings typed on the check page show on the recipe', { tag: '@ingest' }, async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/draft\//);

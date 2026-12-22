@@ -530,6 +530,19 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ANoteOnARecipeInTheTrashIsRefused()
+    {
+        _ = await _device.SyncAsync();
+        Home.Extras.SetDeleted("r1", DateTimeOffset.UtcNow);
+        _device.SetNote("r1", "Mehr Salz");
+
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Equal([new NoteWritten("r1", "Mehr Salz")], _device.Refused());
+        Assert.Null(Home.Extras.Get("r1").Note);
+    }
+
+    [Fact]
     public async Task TheServerRefusesTooManyOrImpossibleChangesToRecipes()
     {
         var refused = await Assert.ThrowsAsync<AppApiException>(() => _api.SyncRecipesAsync(

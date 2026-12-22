@@ -31,6 +31,8 @@ for part in "${parts[@]}"; do
       step ".NET: Build + Tests"
       dotnet build DAOlicious.slnx --nologo -v quiet
       dotnet test DAOlicious.slnx --no-build --nologo -v quiet
+      step "Demo data rated as checked in (scripts/demo-data.py)"
+      "$root/ingest/.venv/bin/python" scripts/demo-data.py --check
       ;;
     python)
       step "Python ingest: ruff, mypy, pytest"
