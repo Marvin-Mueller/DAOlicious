@@ -139,6 +139,7 @@ public class FoodStateBehindTests
     [InlineData("pouletbrust mariniert", ToleranceClass.Avoid)]
     [InlineData("eingelegtes rindfleisch", ToleranceClass.Avoid)]
     [InlineData("gepökeltes rindfleisch", ToleranceClass.Avoid)]
+    [InlineData("rindshuft mariniert", ToleranceClass.Avoid)] // a cut that is only known by its animal
     [InlineData("rindfleisch aus der dose", ToleranceClass.Avoid)]
     [InlineData("rindfleisch in der dose", ToleranceClass.Avoid)]
     [InlineData("rindfleisch in dosen", ToleranceClass.Avoid)]
