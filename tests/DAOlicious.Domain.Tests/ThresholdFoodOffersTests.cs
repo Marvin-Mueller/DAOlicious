@@ -11,6 +11,9 @@ public sealed class ThresholdFoodOffersTests
     private static List<CountedMeal> Meals(params decimal?[] grams) =>
         [.. grams.Select((g, i) => Meal(i + 1, g))];
 
+    private static List<CountedMeal> OfFood(string food, int count) =>
+        [.. Enumerable.Range(1, count).Select(i => Meal(i, 20m, food: food))];
+
     private static IReadOnlyList<ThresholdOffer> Offers(
         IReadOnlyList<CountedMeal> meals, IntoleranceSettings? settings = null, IReadOnlyList<ThresholdDismissal>? dismissed = null, IReadOnlySet<string>? notByAmount = null) =>
         ThresholdSuggestions.For(meals, settings ?? IntoleranceSettings.Default, null, dismissed ?? [], Today, notByAmount);
@@ -44,7 +47,10 @@ public sealed class ThresholdFoodOffersTests
     [Theory]
     [InlineData(new[] { 7.6, 8.0, 9.0, 3.0, 2.0 }, 7)]
     [InlineData(new[] { 10.0, 12.0, 14.0, 16.0 }, 10)]
+    [InlineData(new[] { 10.0, 12.0, 20.0, 30.0 }, 15)] // between the two in the middle: 16
+    [InlineData(new[] { 1.0, 1.0, 1.0 }, 1)]
     [InlineData(new[] { 0.4, 0.4, 0.4 }, null)]
+    [InlineData(new double[0], null)]
     public void UpTo_IsTheMedian_InStepsOfFive_WholeGramsBelowTen(double[] grams, int? upTo) =>
         Assert.Equal(upTo, ThresholdSuggestions.UpTo([.. grams.Select(g => (decimal)g)]));
 
@@ -126,4 +132,47 @@ public sealed class ThresholdFoodOffersTests
         List<CountedMeal> more = [.. Enumerable.Range(1, 5).Select(i => new CountedMeal([new DiaryFood("Honig", Doses: large, Grams: 20m)], false, Today.AddDays(-i)))];
         Assert.Equal(("Honig", 20), Assert.Single(Offers(more, avoids)) is var o ? (o.Food, o.UpToGrams) : default);
     }
+
+    [Fact]
+    public void ComplaintsAfterAMealWithoutTheFood_DoNotBlockIt()
+    {
+        var other = Meal(9, 50m, complaints: true, food: "Salami");
+
+        Assert.Equal("Parmesan", Assert.Single(Offers([.. Meals(12m, 30m, 17m, 8m, 25m), other])).Food);
+    }
+
+    [Fact]
+    public void TheSameFoodOnTwoLines_CountsWithItsWholeAmount()
+    {
+        List<CountedMeal> meals =
+        [
+            .. Enumerable.Range(1, 5).Select(i => new CountedMeal(
+                [new DiaryFood("Parmesan", FoodLoads.Histamine, Grams: 10m), new DiaryFood("parmesan", FoodLoads.Histamine, Grams: 15m)],
+                false, Today.AddDays(-i))),
+        ];
+
+        Assert.Equal(25, Assert.Single(Offers(meals)).UpToGrams);
+    }
+
+    [Fact]
+    public void AnAmountOfZero_IsNotAGoodExperience() => Assert.Empty(Offers(Meals(12m, 30m, 17m, 8m, 0m)));
+
+    [Fact]
+    public void AFoodWithoutAnyLoad_IsNotOffered_OnlyBecauseThePersonAvoidsATrait()
+    {
+        List<CountedMeal> potatoes = [.. Enumerable.Range(1, 5).Select(i => Meal(i, 80m, food: "Kartoffel", loads: FoodLoads.None))];
+
+        Assert.Empty(Offers(potatoes, IntoleranceSettings.Default with { Avoid = FoodTraits.Fructose }));
+    }
+
+    [Fact]
+    public void FoodOffers_MostToleratedFirst_ThenByName()
+    {
+        Assert.Equal(["Salami", "Parmesan"], Offers([.. OfFood("Parmesan", 5), .. OfFood("Salami", 6)]).Select(o => o.Food));
+        Assert.Equal(["Parmesan", "Salami"], Offers([.. OfFood("Salami", 5), .. OfFood("Parmesan", 5)]).Select(o => o.Food));
+    }
+
+    [Fact]
+    public void WithoutAmounts_TheCallerIsToldWhichArgumentIsMissing() =>
+        Assert.Throws<ArgumentNullException>("grams", () => GramRange.Of(null!));
 }
