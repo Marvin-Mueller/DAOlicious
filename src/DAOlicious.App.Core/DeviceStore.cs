@@ -18,7 +18,7 @@ internal sealed record OutboxEntry(long Seq, bool Sent, DeviceChange Change);
 /// loaded again, so an answer an older app version stored and this one cannot read counts as
 /// not stored. Every call opens its own pooled connection and may run on any thread.
 /// </summary>
-internal sealed class DeviceStore : IDisposable
+internal sealed partial class DeviceStore : IDisposable
 {
     /// <summary>State names.</summary>
     public const string Account = "account", Household = "household", Shopping = "shopping", Plan = "plan", Diary = "diary", RecipesVersion = "recipes", Today = "today";
@@ -205,33 +205,6 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
-    /// <summary>The server's id of a meal planned here; the id itself while there is none.</summary>
-    public string ServerMealId(string mealId)
-    {
-        using var db = Open();
-        return MealIds(db).GetValueOrDefault(mealId, mealId);
-    }
-
-    /// <summary>Takes a planned meal off the plan (<see cref="MealUndo"/>).</summary>
-    public void RemoveMeal(string mealId)
-    {
-        using var db = Open();
-        using var transaction = db.BeginTransaction();
-        var id = MealIds(db).GetValueOrDefault(mealId, mealId);
-        var undo = MealUndo.Of(id, Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], Waiting(db, OutboxLane.Plan));
-        foreach (var entry in undo.Dropped)
-        {
-            Delete(db, entry.Seq);
-        }
-
-        if (undo.Removal is { } removal)
-        {
-            Add(db, removal);
-        }
-
-        transaction.Commit();
-    }
-
     /// <summary>The position of the newest waiting change, 0 when none waits; every later change gets a higher one.</summary>
     public long LastSeq()
     {
@@ -369,10 +342,6 @@ internal sealed class DeviceStore : IDisposable
 
     private static void Clear(SqliteConnection db) =>
         _ = Run(db, "DELETE FROM state; DELETE FROM recipe; DELETE FROM outbox; DELETE FROM meal_id; DELETE FROM refused;");
-
-    /// <summary>The server's ids of the meals planned on this device.</summary>
-    private static Dictionary<string, string> MealIds(SqliteConnection db) =>
-        Rows(db, "SELECT local, id FROM meal_id", r => (Local: r.GetString(0), Id: r.GetString(1))).ToDictionary(m => m.Local, m => m.Id, StringComparer.Ordinal);
 
     /// <summary>
     /// The lane's changes in order, meals named by the server's id where it is known. A row this
