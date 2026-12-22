@@ -120,6 +120,7 @@ public sealed partial class KnowledgeBase(
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
             ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
+            ?? HistamineOfKeptMeat(canonicalName, match)
             ?? (PlantCreams.IsLastWord(canonicalName, out var plant)
                 ? sighi.HistamineOfPlantCream(plant)
                 : sighi.HistamineOfCompoundHead(canonicalName) ?? sighi.HistamineOfCommonName(canonicalName));

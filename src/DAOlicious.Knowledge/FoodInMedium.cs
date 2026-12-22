@@ -93,7 +93,7 @@ public static partial class FoodInMedium
 
     /// <summary>
     /// The food first, then every medium that is a food of its own; an empty list when the
-    /// canonical name does not say what the food lies in.
+    /// canonical name says neither what the food lies in nor, behind it, its pack or state.
     /// </summary>
     public static IReadOnlyList<string> Parts(string canonicalName)
     {
@@ -101,7 +101,8 @@ public static partial class FoodInMedium
         if (InMedium().Match(canonicalName.Trim()) is not { Success: true } line
             || DescribesNextFood(line.Groups["medium"].Value))
         {
-            return [];
+            var food = StateInFront(canonicalName);
+            return food == canonicalName.Trim() ? [] : [food];
         }
 
         // "Tomaten in Scheiben in Öl" names a cut and then the medium.
@@ -140,6 +141,12 @@ public static partial class FoodInMedium
                 continue;
             }
 
+            if (food.Length > 0 && IsOnlyPack(alternative))
+            {
+                result.Add($"{food} {alternative}");
+                continue;
+            }
+
             var medium = LeadingIn().Replace(alternative, string.Empty);
             var saysIn = medium.Length < alternative.Length && !DescribesNextFood(medium);
             if (food.Length > 0 && (saysIn || WithoutPack(medium).Length == 0 || (liesInLiquid && IsPlainLiquid(medium))))
@@ -151,7 +158,7 @@ public static partial class FoodInMedium
 
             var line = InMedium().Match(alternative);
             var hasFood = line.Success && !DescribesNextFood(line.Groups["medium"].Value);
-            food = hasFood ? line.Groups["food"].Value : string.Empty;
+            food = hasFood ? line.Groups["food"].Value : BareFood(alternative);
             liesInLiquid = hasFood && IsPlainLiquid(line.Groups["medium"].Value);
             result.Add(alternative);
         }

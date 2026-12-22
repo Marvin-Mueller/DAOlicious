@@ -20,21 +20,35 @@ public sealed partial class KnowledgeBase
             return [];
         }
 
-        var joined = JoinedFoods.Parts(canonicalName);
+        var name = FoodInMedium.WithoutJoinedStates(canonicalName);
+        var joined = JoinedFoods.Parts(name);
         return joined.Count == 0
-            ? FoodAndMedium(canonicalName)
+            ? FoodAndMedium(name)
             : [.. joined.SelectMany(p => FoodAndMedium(p) is { Count: > 0 } foods ? foods : [p])];
     }
 
     /// <summary>
     /// A fish the list rates by how it is kept ("Hering in Essig", "Lachs in der Dose") stays one
-    /// food: its fresh entry does not count for it.
+    /// food: its fresh entry does not count for it. So does meat ("Rindfleisch getrocknet").
     /// </summary>
-    private IReadOnlyList<string> FoodAndMedium(string name) =>
-        IsKnownWhole(name)
+    private IReadOnlyList<string> FoodAndMedium(string name)
+    {
+        if (IsKnownWhole(name)
             || (sighi.HistamineOfPreservedFish(name) is not null && traits.Match(name).Contains.HasFlag(FoodTraits.Fish))
-                ? []
-                : FoodInMedium.Parts(name);
+            || HistamineOfKeptMeat(name, traits.Match(name)) is not null)
+        {
+            return [];
+        }
+
+        // "Tomaten aus dem Glas in Öl": the food in front of the medium may name its own pack.
+        var parts = FoodInMedium.Parts(name);
+        return parts.Count > 0 && FoodAndMedium(parts[0]) is { Count: > 0 } food
+            ? [.. food, .. parts.Skip(1)]
+            : parts;
+    }
+
+    private HistamineProfile? HistamineOfKeptMeat(string name, TraitMatch match) =>
+        match.Contains.HasFlag(FoodTraits.Meat) ? sighi.HistamineOfKeptMeat(name) : null;
 
     private bool IsKnownWhole(string canonicalName) =>
         neutral.Contains(canonicalName)

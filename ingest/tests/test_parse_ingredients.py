@@ -134,6 +134,12 @@ class TestParseIngredientCanonicalName:
             ("4 Tomaten, getrocknete", "getrocknete tomaten"),
             ("3 Feigen, getrocknet", "getrocknete feigen"),
             ("50 g Schinken, luftgetrocknet", "luftgetrockneter schinken"),
+            ("100 g Tomaten getrocknet", "getrocknete tomaten"),
+            ("100 g Tomaten getrocknet in Öl", "getrocknete tomaten in öl"),
+            ("500 g Rindfleisch gehackt", "gehacktes rindfleisch"),
+            ("500 g Rindfleisch, fein gehackt", "gehacktes rindfleisch"),
+            ("500 g Rindfleisch, mariniert, in Streifen", "mariniertes rindfleisch"),
+            ("50 g Pilze getrocknet", "pilze getrocknet"),
             ("2 Gurken, sauer eingelegt", "essiggurke"),
         ],
     )

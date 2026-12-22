@@ -197,6 +197,12 @@ carries no load of its own. "Thunfisch in Öl oder Wasser" is tuna in both cases
 "Mais in der Dose oder tiefgekühlt" corn, but "Butter in Stückchen oder Öl" stays a choice of two
 foods, and so does "Thunfisch in Öl oder Lachs in Öl". Fish the list rates by how it is kept
 ("Hering in Essig", "Lachs aus der Dose") keeps that entry.
+A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
+"Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
+another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps
+its gap. Meat goes by how it is kept, in front of or behind the name (`HistamineOfKeptMeat`):
+dried, smoked, marinated or pickled, cured (rated like raw ham), canned and minced meat take the
+list's entry for it, or the meat's own when that is worse.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new

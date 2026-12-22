@@ -1606,3 +1606,16 @@ Käse (z. B. Tofu)                      => BirchPollenFoods, Milk, Nickel, Soy ;
 100 g Hülsenfruchtmehl                 => Gos, Legumes, Nickel ; Soy, Lupin
 500 g Rhabarber                        => - ; -
 300 g Turbotomaten                     => Nightshades, GrassPollenFoods ; -
+
+# A pack or state behind the food, and meat by how it is kept
+400 g Tomaten aus der Dose             => Nightshades, GrassPollenFoods, Nickel ; - ; H=Avoid
+400 g Kichererbsen aus dem Glas        => Gos, Legumes ; - ; H=Avoid
+50 g Pilze getrocknet                  => Mannitol ; - ; H=Avoid
+500 g Kartoffeln gekocht               => Nightshades ; - ; H=WellTolerated
+100 g Mandeln geröstet und gesalzen    => TreeNuts, Nickel, Almond ; - ; H=Uncertain
+500 g Rindfleisch gehackt              => Meat, MammalMeat ; - ; H=Uncertain
+500 g Rindfleisch, fein gehackt        => Meat, MammalMeat ; - ; H=Uncertain
+500 g mariniertes Rindfleisch          => Meat, MammalMeat ; - ; H=Avoid
+100 g Rindfleisch getrocknet           => Meat, MammalMeat ; - ; H=Avoid
+200 g Rindfleisch aus der Dose         => Meat, MammalMeat, Nickel ; - ; H=Avoid
+200 g Pouletbrust geräuchert           => Meat ; - ; H=Avoid

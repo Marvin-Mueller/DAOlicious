@@ -25,15 +25,15 @@ _COLOUR_AFTER_RE = re.compile(
 )
 
 
-# A preserving method written after a one-word food: "Lachs, geräuchert", "Tomaten, getrocknet".
+# A preserving method written after a one-word food: "Lachs, geräuchert", "Tomaten getrocknet".
 # Smoked, dried, pickled, salted or cured food is another entry on the histamine list than the
 # fresh one, so the line keeps its form instead of losing the comma part. The entry's wording
-# depends on the noun's gender and number, so only listed pairs are rewritten; other foods keep
-# the plain comma rule.
+# depends on the noun's gender and number, so only listed pairs and the words ending in
+# "fleisch" are rewritten; other foods keep the plain comma rule. Minced meat is an entry too.
 _FORM_AFTER_RE = re.compile(
-    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
-    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
-    r"(?:e|er|es|en)?(?=[\s,;]|$)",
+    r"^([^\W\d_][\w-]*)(\s*,\s*|\s+)(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*|(?:fein|grob|frisch)\s+)?"
+    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert"
+    r"|gehackt|gemahlen)(?:e|er|es|en)?(?=[\s,;]|$)(.*)",
     re.IGNORECASE,
 )
 
@@ -85,14 +85,21 @@ _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoek
 def form_in_front(text: str) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
-    Anything after the method ("getrocknet, in Öl") goes, as the comma rule would drop it.
+    Behind a comma, anything after the method ("getrocknet, in Öl") goes, as the comma rule would
+    drop it. Without one it stays: "Tomaten getrocknet in Öl" still lie in the oil.
     """
     match = _FORM_AFTER_RE.match(text)
     if match is None:
         return text
-    method = match.group(2).lower()
-    food = match.group(1).lower()
-    return _FORMS[_FORM_SPELLINGS.get(method, method)].get(food, text)
+    food, separator, method, rest = match.groups()
+    food, method = food.lower(), method.lower()
+    method = _FORM_SPELLINGS.get(method, method)
+    form = _FORMS.get(method, {}).get(food)
+    if form is None and food.endswith("fleisch"):
+        form = f"{method}es {food}"
+    if form is None:
+        return text
+    return form if "," in separator else form + rest
 
 
 def colour_in_front(text: str) -> str:
