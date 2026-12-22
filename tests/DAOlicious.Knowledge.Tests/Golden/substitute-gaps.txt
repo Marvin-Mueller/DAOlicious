@@ -603,33 +603,20 @@ Fructans zimtschnecke
 Fructans zweikorn
 Fructans boden
 Fructans eierkuchen
-Fructans gipfel
 Fructans haselnussstange
 Fructans hoernchen
 Fructans kaesestange
-Fructans kuchen
-Fructans linzertorte
 Fructans mandelstange
-Fructans nugget
 Fructans nussecke
 Fructans nussstange
 Fructans palatschinke
-Fructans paniert
-Fructans strudel
 Fructans strudelblaetter
-Fructans torte
-Fructans torten
-Fructans waehe
-Fructans waehen
 Fructans haselnuss ecke
 Fructans haselnuss stangen
 Fructans haselnussecke
 Fructans kaese stangen
-Fructans linzer torte
 Fructans mettorte
 Fructans mandel stangen
-Fructans milchreis kuchen
-Fructans milchreiskuchen
 Fructans nuss ecke
 Fructans nuss stangen
 Fructans baumnuss ecke
@@ -968,64 +955,38 @@ Wheat vitalgluten
 Wheat zweikorn
 Gluten boden
 Gluten eierkuchen
-Gluten gipfel
 Gluten haselnussstange
 Gluten hoernchen
 Gluten kaesestange
-Gluten kuchen
-Gluten linzertorte
 Gluten mandelstange
-Gluten nugget
 Gluten nussecke
 Gluten nussstange
 Gluten palatschinke
-Gluten paniert
-Gluten strudel
 Gluten strudelblaetter
-Gluten torte
-Gluten torten
-Gluten waehe
-Gluten waehen
 Wheat boden
 Wheat eierkuchen
-Wheat gipfel
 Wheat haselnussstange
 Wheat hoernchen
 Wheat kaesestange
-Wheat kuchen
-Wheat linzertorte
 Wheat mandelstange
-Wheat nugget
 Wheat nussecke
 Wheat nussstange
 Wheat palatschinke
-Wheat paniert
-Wheat strudel
 Wheat strudelblaetter
-Wheat torte
-Wheat torten
-Wheat waehe
-Wheat waehen
 Gluten haselnuss ecke
 Gluten haselnuss stangen
 Gluten haselnussecke
 Gluten kaese stangen
-Gluten linzer torte
 Gluten mettorte
 Gluten mandel stangen
-Gluten milchreis kuchen
-Gluten milchreiskuchen
 Gluten nuss ecke
 Gluten nuss stangen
 Wheat haselnuss ecke
 Wheat haselnuss stangen
 Wheat haselnussecke
 Wheat kaese stangen
-Wheat linzer torte
 Wheat mettorte
 Wheat mandel stangen
-Wheat milchreis kuchen
-Wheat milchreiskuchen
 Wheat nuss ecke
 Wheat nuss stangen
 Gluten baumnuss ecke

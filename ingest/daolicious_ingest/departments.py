@@ -30,6 +30,9 @@ FROZEN = "frozen"
 _WHOLE_WORD_MAX = 2
 #: Marks a longer stem that matches whole words (and their plurals) only.
 _WHOLE_WORD = "="
+#: Whole word as well, but any other food in the name wins: a cake is often only the purpose of a
+#: line ("Butter für Kuchen").
+_WEAKEST = "~"
 _VOCABULARY = Path(__file__).with_name("departments.json")
 _PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
 _FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
@@ -65,7 +68,7 @@ def normalize(text: str) -> str:
 
 def word_matches(word: str, stem: str) -> bool:
     """A stem matches at the end of a word with the usual plural endings; short stems whole only."""
-    if stem.startswith(_WHOLE_WORD):
+    if stem.startswith((_WHOLE_WORD, _WEAKEST)):
         return any(word == stem[1:] + ending for ending in _PLURAL_ENDINGS)
     if len(stem) <= _WHOLE_WORD_MAX:
         return word == stem
@@ -106,8 +109,9 @@ def department_of(name: str | None) -> str:
             hit = any(_word_matches(word, stem, department) for word in words)
         if hit and department == FROZEN:
             return FROZEN
-        if hit and (best is None or len(stem) > best[0]):
-            best = (len(stem), department)
+        rank = 0 if stem.startswith(_WEAKEST) else len(stem)
+        if hit and (best is None or rank > best[0]):
+            best = (rank, department)
     return best[1] if best else OTHER
 
 

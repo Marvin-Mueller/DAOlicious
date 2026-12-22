@@ -73,6 +73,14 @@ def test_marked_stems_match_whole_words_and_plurals_only() -> None:
     assert department_of("Waffelchen") == "other"
 
 
+def test_a_finished_bake_counts_only_without_another_food() -> None:
+    assert department_of("Glutenfreier Kuchen ohne Weizenstärke") == "bakery"
+    assert department_of("Glutenfrei Paniertes") == "meat-fish"
+    assert department_of("Butter für Kuchen") == "dairy"
+    assert department_of("Öl für die Nuggets") == "pantry"
+    assert department_of("Reiskuchen") == "other"
+
+
 def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
     assert department_of("Brosmen") == "pantry"
     for name in ("Brosmen Filet", "Brosmen-Filets", "Brosmen Rückenfilet", "Brosmen Steaks"):

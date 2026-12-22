@@ -1,0 +1,102 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Gluten-free swaps for finished bakes and breaded foods (sources.md, BSW). Most are baked or
+/// breaded at home with a gluten-free mix, which may hold wheat starch, so only the swap "ohne
+/// Weizenstärke" is offered for a wheat allergy.
+/// </summary>
+public class BakeSwapTests
+{
+    private const string WithoutStarch = " ohne Weizenstärke";
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+
+    [Theory]
+    [InlineData("Kuchen", "Glutenfreier Kuchen")]
+    [InlineData("Schokoladenkuchen", "Glutenfreier Kuchen")]
+    [InlineData("Milchreiskuchen", "Glutenfreier Kuchen")]
+    [InlineData("Torte", "Glutenfreie Torte")]
+    [InlineData("Nusstorte", "Glutenfreie Torte")]
+    [InlineData("Obsttorten", "Glutenfreie Torte")]
+    [InlineData("Linzertorte", "Glutenfreie Linzertorte")]
+    [InlineData("Apfelstrudel", "Glutenfreier Strudel")]
+    [InlineData("Nussgipfel", "Glutenfreie Gipfel")]
+    [InlineData("Apfelwähe", "Glutenfreie Wähe")]
+    [InlineData("Wähen", "Glutenfreie Wähe")]
+    [InlineData("panierte Schnitzel", "Glutenfrei Paniertes")]
+    [InlineData("paniertes Fischfilet", "Glutenfrei Paniertes")]
+    [InlineData("Schnitzel, paniert", "Glutenfrei Paniertes")]
+    [InlineData("Chicken Nuggets", "Glutenfreie Nuggets")]
+    public void GlutenAvoider_GetsTheSwap(string ingredient, string expected)
+    {
+        var (verdict, swap) = Rate(ingredient, FoodTraits.Gluten);
+
+        Assert.Equal(Verdict.Yellow, verdict);
+        Assert.Equal(expected, swap?.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("Apfelkuchen", "Glutenfreier Kuchen")]
+    [InlineData("Nusstorte", "Glutenfreie Torte")]
+    [InlineData("Apfelstrudel", "Glutenfreier Strudel")]
+    [InlineData("Nussgipfel", "Glutenfreie Gipfel")]
+    [InlineData("Apfelwähe", "Glutenfreie Wähe")]
+    [InlineData("panierte Schnitzel", "Glutenfrei Paniertes")]
+    [InlineData("Chicken Nuggets", "Glutenfreie Nuggets")]
+    public void WheatAvoider_GetsTheSwapWithoutWheatStarch(string ingredient, string swap)
+    {
+        Assert.Equal(swap + WithoutStarch, Rate(ingredient, FoodTraits.Wheat).Swap?.ToDisplay);
+        Assert.Equal(swap + WithoutStarch, Rate(ingredient, FoodTraits.Gluten | FoodTraits.Wheat).Swap?.ToDisplay);
+    }
+
+    /// <summary>A cake the recipe already calls gluten-free may hold wheat starch, nothing else changes.</summary>
+    [Fact]
+    public void GlutenFreeCake_GetsASwapForWheatOnly()
+    {
+        Assert.Equal(Verdict.Green, new RecipeScorer(Kb, Kb).Score([Line("glutenfreier Apfelkuchen")], Avoiding(FoodTraits.Gluten)).Verdict);
+        Assert.True(Kb.LookupProfile("glutenfreier Apfelkuchen")!.MayContain.HasFlag(FoodTraits.Wheat));
+    }
+
+    /// <summary>The swap changes the dough or the coating, never the filling or the food inside.</summary>
+    [Theory]
+    [InlineData("Nussgipfel", FoodTraits.TreeNuts)]
+    [InlineData("Nusstorte", FoodTraits.TreeNuts)]
+    [InlineData("Quarkstrudel", FoodTraits.Milk)]
+    [InlineData("Milchreiskuchen", FoodTraits.Milk)]
+    [InlineData("paniertes Fischfilet", FoodTraits.Fish)]
+    public void Filling_StaysAProblem(string ingredient, FoodTraits filling)
+    {
+        var swap = Rate(ingredient, FoodTraits.Gluten).Swap;
+
+        Assert.True(swap!.Remaining!.Contains.HasFlag(filling));
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten | filling).Swap);
+    }
+
+    /// <summary>A breaded food is dipped in egg, so the swap says nothing for who avoids egg too.</summary>
+    [Fact]
+    public void Breaded_IsNoSwapForGlutenAndEgg() =>
+        Assert.Null(Rate("panierte Schnitzel", FoodTraits.Gluten | FoodTraits.Egg).Swap);
+
+    [Theory]
+    [InlineData("Reiskuchen")]
+    [InlineData("Butter für den Kuchen")]
+    [InlineData("unpanierte Schnitzel")]
+    public void LineWithoutGlutenOfABake_GetsNoBakeSwap(string ingredient) =>
+        Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any),
+            s => s.Fixes?.Traits.HasFlag(FoodTraits.Gluten) == true && !s.LabelCheck);
+
+    private static RecipeIngredient Line(string ingredient) =>
+        new("4 " + ingredient, ingredient, null, StructuralRole.Supporting, CookingContext.Any);
+
+    private static IntoleranceSettings Avoiding(FoodTraits avoid) =>
+        new IntoleranceSettings(false, false, true) with { Avoid = avoid };
+
+    private static (Verdict Verdict, Substitution? Swap) Rate(string ingredient, FoodTraits avoid)
+    {
+        var settings = Avoiding(avoid);
+        var assessment = new RecipeScorer(Kb, Kb).Score([Line(ingredient)], settings);
+        return (assessment.Verdict, VerdictRule.ChooseSubstitution(assessment.Flags.Single(), [settings]));
+    }
+}

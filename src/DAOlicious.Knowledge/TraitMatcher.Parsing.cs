@@ -52,7 +52,8 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// Word variants ("vollei", "jogurt") take the alternatives of their main entry after their
-    /// own, so a swap is written once. Fail-fast on an unknown or chained main entry.
+    /// own, so a swap is written once. A second match mode of the same key ("Apfelkuchen" next to
+    /// "Kuchen") points to its own key. Fail-fast on an unknown or chained main entry.
     /// </summary>
     private static List<TraitEntry> InheritAlternatives(List<TraitEntry> entries)
     {
@@ -64,7 +65,7 @@ public sealed partial class TraitMatcher
                 return e.Bridges ? throw new InvalidOperationException($"'{e.Key}': bridges needs alternativesOf.") : e;
             }
 
-            var main = byKey[of].ToList() switch
+            var main = byKey[of].Where(m => m.AlternativesOf != of).ToList() switch
             {
                 [var only] => only,
                 [] => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry."),
