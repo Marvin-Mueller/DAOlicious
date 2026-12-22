@@ -56,6 +56,88 @@ public sealed class AppShell : Shell
         Items.Add(bar);
     }
 
+#if IOS
+    /// <summary>Temporary probe, removed before review.</summary>
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (!_probing)
+        {
+            _probing = true;
+            _ = ProbeAsync();
+        }
+    }
+
+    private bool _probing;
+
+    private async Task ProbeAsync()
+    {
+        var log = new List<string>();
+        async Task<string> Js(string code)
+        {
+            try
+            {
+                var web = ((CurrentPage as FramePage)?.WebView.Handler?.PlatformView as WebKit.WKWebView)!;
+                return (await web.EvaluateJavaScriptAsync(code))?.ToString() ?? "null";
+            }
+            catch (Exception e)
+            {
+                return e.GetType().Name + " " + e.Message;
+            }
+        }
+
+        const string rects = "(()=>{const r=s=>{const e=[...document.querySelectorAll(s)].find(x=>x.getClientRects().length);if(!e)return s+' none';const b=e.getBoundingClientRect();return s+' '+Math.round(b.top)+'-'+Math.round(b.bottom)};return [innerHeight,scrollY,visualViewport.offsetTop,r('.cook__top'),r('.cook-step__nav'),r('.cook-step__label'),document.visibilityState,typeof AudioContext,'wakeLock' in navigator,localStorage['dao-cook-timers']||''].join(' | ')})()";
+        void Shot(string name)
+        {
+            var window = UIKit.UIApplication.SharedApplication.ConnectedScenes.OfType<UIKit.UIWindowScene>().SelectMany(x => x.Windows).First(w => w.IsKeyWindow);
+            var size = new CoreGraphics.CGSize(window.Bounds.Width * 0.6, window.Bounds.Height * 0.6);
+            var image = new UIKit.UIGraphicsImageRenderer(size, new UIKit.UIGraphicsImageRendererFormat { Scale = 1 })
+                .CreateImage(_ => window.DrawViewHierarchy(new CoreGraphics.CGRect(CoreGraphics.CGPoint.Empty, size), true));
+            var text = Convert.ToBase64String(image.AsJPEG(0.4f)!.ToArray());
+            for (var i = 0; (i * 900) < text.Length; i++)
+            {
+                log.Add($"PIC {name} {i:00} {text.Substring(i * 900, Math.Min(900, text.Length - (i * 900)))}");
+            }
+        }
+
+        try
+        {
+            await Task.Delay(9000);
+            await OpenAsync(FrameAction.Push, "/recipe/demo-3");
+            await Task.Delay(3500);
+            await OpenAsync(FrameAction.Push, "/recipe/demo-3/cook");
+            await Task.Delay(3500);
+            var page = (FramePage)CurrentPage;
+            log.Add($"PROBE cook screenOn={DeviceDisplay.Current.KeepScreenOn} chrome={page.WebView.Address.Chrome} stack={Navigation.NavigationStack.Count}");
+            log.Add("PROBE rects " + await Js(rects));
+            _ = await Js("document.querySelector('.cook-step.is-current [data-cook-go]').click()");
+            await Task.Delay(500);
+            log.Add("PROBE step1 " + await Js(rects));
+            _ = await Js("document.querySelector('.cook-step.is-current .timer-chip').click();document.querySelector('[data-hero-start]').click();document.querySelector('[data-hero-close]').click()");
+            await Task.Delay(1200);
+            Shot("cook");
+            await page.WebView.Address.RunAsync(page.WebView.Address.Chrome!.Actions[0]);
+            await Task.Delay(600);
+            log.Add("PROBE hero " + await Js("String(document.querySelector('[data-timer-hero]').open)"));
+            Shot("hero");
+            await OpenAsync(FrameAction.Push, "/recipe/demo-3");
+            await Task.Delay(2500);
+            log.Add($"PROBE back screenOn={DeviceDisplay.Current.KeepScreenOn} stack={Navigation.NavigationStack.Count} " + await Js("[location.href,document.querySelector('.recipe__timers').innerText,document.visibilityState,localStorage['dao-cook-timers']].join(' | ')"));
+        }
+        catch (Exception e)
+        {
+            log.Add("PROBE failed " + e);
+        }
+
+        foreach (var line in log)
+        {
+            Console.Error.WriteLine(line);
+        }
+
+        Environment.Exit(0);
+    }
+#endif
+
     /// <summary>The frame's colours.</summary>
     public FrameColors Colors { get; }
 
