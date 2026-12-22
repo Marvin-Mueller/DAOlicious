@@ -22,7 +22,7 @@ else
 
     protected override void Read()
     {
-        _party = Household.Data?.Household?.Party(null);
+        _party = Household.Data?.Today()?.Party;
         _lines = Household.Data?.ShoppingList()?.Lines ?? [];
     }
 

@@ -46,6 +46,13 @@ public sealed partial class AppFrameTests
     [InlineData("/recipe/42", "/recipe/42/why/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42/swap/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42", FrameAction.Push)]
+    [InlineData("/recipe/42", "/recipe/42/cook", FrameAction.Push)]
+    [InlineData("/recipe/42/cook", "/recipe/42/cook#schritt-2", FrameAction.Stay)]
+    [InlineData("/recipe/42/cook", "/recipe/42/swap/1", FrameAction.Present)]
+    [InlineData("/", "/for", FrameAction.Present)]
+    [InlineData("/", "/filter?time=30&sort=zeit", FrameAction.Present)]
+    [InlineData("/", "/sort", FrameAction.Present)]
+    [InlineData("/filter?time=30", "/?time=60", FrameAction.SwitchTab)]
     [InlineData("/recipe/42", "/", FrameAction.SwitchTab)]
     [InlineData("/recipe/42", "/shopping?market=x", FrameAction.SwitchTab)]
     [InlineData("/", "/WEEK/", FrameAction.SwitchTab)]
@@ -86,7 +93,7 @@ public sealed partial class AppFrameTests
         Assert.Empty(recipe.Actions);
         Assert.Equal(["tried", "source", "edit"], recipe.Menu.Select(item => item.Id));
         Assert.Equal(["cook"], recipe.Dock.Select(item => item.Id));
-        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. AppChrome.ForShopping(texts).Actions, .. recipe.Menu, .. recipe.Dock],
+        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. AppChrome.ForShopping(texts).Actions, .. recipe.Menu, .. recipe.Dock, .. CookChrome.For(texts, "").Actions],
             item => AssertAppImage("bar", item.Icon));
     }
 
@@ -184,6 +191,23 @@ public sealed partial class AppFrameTests
     public void FrameColors_NameTheMissingToken() =>
         Assert.Contains("--color-accent", Assert.Throws<FormatException>(() => FrameColors.FromTokens(":root { }")).Message, StringComparison.Ordinal);
 
+    [Fact]
+    public void AppPage_LoadsTheScriptsAndStylesItsContentNeeds_AndTheProjectShipsThem()
+    {
+        var app = Path.Combine(Root, "src", "DAOlicious.App");
+        var page = File.ReadAllText(Path.Combine(app, "wwwroot", "index.html"));
+        var project = File.ReadAllText(Path.Combine(app, "DAOlicious.App.csproj"));
+        var scripts = Scripts().Matches(page).Select(m => m.Groups[1].Value).ToList();
+
+        Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js"], scripts);
+        Assert.All(scripts, script => Assert.Contains($"js\\{script}", project, StringComparison.Ordinal));
+        // The project links every stylesheet of the web app, so only the page can miss one.
+        Assert.All(
+            ["checks-reset.css", "shop-move.css", "cooking.css", "timer-hero.css", "cook-swap.css"],
+            style => Assert.Contains($"href=\"css/{style}\"", page, StringComparison.Ordinal));
+        Assert.True(page.IndexOf("js/cooking.js", StringComparison.Ordinal) < page.IndexOf("blazor.webview.js", StringComparison.Ordinal));
+    }
+
     private static IEnumerable<string> WebPages() =>
         typeof(Program).Assembly.GetTypes()
             .SelectMany(type => type.GetCustomAttributes<RouteAttribute>())
@@ -208,4 +232,7 @@ public sealed partial class AppFrameTests
 
     [GeneratedRegex(@"\{[^}]*\}")]
     private static partial Regex Parameter();
+
+    [GeneratedRegex("src=\"js/([^\"]+)\"")]
+    private static partial Regex Scripts();
 }

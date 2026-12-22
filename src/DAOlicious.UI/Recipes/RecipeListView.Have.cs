@@ -1,6 +1,5 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
-using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Recipes;
 
@@ -66,7 +65,7 @@ public sealed partial record RecipeListView
         string.IsNullOrEmpty(name) ? name ?? "" : char.ToUpperInvariant(name[0]) + name[1..];
 
     /// <summary>Reads the repeated <c>habe</c> values; empty fields (the chip input's text box) are dropped.</summary>
-    private static IReadOnlyList<string>? ReadHave(StringValues values) =>
+    private static IReadOnlyList<string>? ReadHave(IEnumerable<string?> values) =>
         Clean(values.SelectMany(v => (v ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)));
 
     /// <summary>Same cleaning as tastes (trimmed, no duplicates, length limit), at most <see cref="MaxHaveWords"/>.</summary>
@@ -75,8 +74,4 @@ public sealed partial record RecipeListView
         IReadOnlyList<string> clean = [.. TasteRule.Clean(words).Take(MaxHaveWords)];
         return clean.Count == 0 ? null : clean;
     }
-
-    /// <summary>Appends one <c>habe</c> parameter per word to a list URL.</summary>
-    private string WithHave(string url) =>
-        HaveWords.Aggregate(url, (current, word) => Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(current, HaveParam, word));
 }

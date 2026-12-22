@@ -118,6 +118,63 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
             JsonSerializer.Serialize(recipes[0].Recipe, AppApiContract.JsonOptions));
     }
 
+    /// <summary>What ingest stored, read from a recipe DB: every part of it has to survive the way to the device.</summary>
+    [Fact]
+    public async Task ARecipeFromTheDatabaseArrivesAsTheServerReadIt()
+    {
+        var db = Path.Combine(_dir, "stored.db");
+        await using (var connection = new SqliteConnection($"Data Source={db}"))
+        {
+            await connection.OpenAsync();
+            await using var create = connection.CreateCommand();
+            create.CommandText = """
+                CREATE TABLE recipes (
+                    id TEXT PRIMARY KEY, title TEXT NOT NULL, source_url TEXT NOT NULL, verdict INTEGER NOT NULL,
+                    has_unfixable_core INTEGER NOT NULL, ingredients_json TEXT NOT NULL, flags_json TEXT NOT NULL,
+                    instructions_json TEXT NOT NULL DEFAULT '[]', prep_time_minutes INTEGER, cook_time_minutes INTEGER,
+                    rest_time_minutes INTEGER, total_time_minutes INTEGER, image_path TEXT, ingested_at TEXT NOT NULL, step_tags_json TEXT);
+                INSERT INTO recipes VALUES
+                    ('pasta', 'Pasta', 'manual', 1, 0,
+                     '[{"raw":"200 ml Sahne","canonical_name":"sahne","amount":200,"unit":"ml","role":"Supporting","split":{"step":1,"at":"pot"}}]',
+                     '[{"display_name":"Sahne","canonical_name":"sahne","role":"supporting","lactose":"High","contains":["Milk"],"doses":{"lactose":"High"},"alternatives":[{"to_display":"Haferrahm","ratio":1,"units":[{"from":["ml"],"per":100,"amount":1,"unit":"Becher"}],"remaining":{"histamine_class":"WellTolerated","lactose":"None"}}]}]',
+                     '["Salat waschen.", "Sahne kochen."]', 5, 10, NULL, NULL, NULL, '2026-12-08', '[["kids"], []]'),
+                    ('brot', 'Brot', 'manual', 0, 0, '[]', '[]', '["Backen."]', NULL, NULL, NULL, NULL, NULL, '2026-12-08', NULL);
+                """;
+            _ = await create.ExecuteNonQueryAsync();
+        }
+
+        var stored = new SqliteRecipeQuery($"Data Source={db}");
+        foreach (var id in new[] { "pasta", "brot" })
+        {
+            _query.Setup(id, stored.GetById(id));
+            _query.Items.Add(new RecipeListItem(id, id, "manual", Verdict.Green, false, []));
+        }
+
+        Assert.Null(await _device.SyncAsync());
+
+        Assert.True(_device.Recipe("pasta")!.StepTags!.Has(0, StepTags.Kids));
+        foreach (var id in new[] { "pasta", "brot" })
+        {
+            Assert.Equal(
+                JsonSerializer.Serialize(stored.GetById(id), AppApiContract.JsonOptions),
+                JsonSerializer.Serialize(_device.Recipe(id), AppApiContract.JsonOptions));
+        }
+    }
+
+    [Fact]
+    public async Task ARecipeInTheTrashIsNotOnTheDevice()
+    {
+        _ = await _device.SyncAsync();
+
+        Home.Extras.SetDeleted("r1", DateTimeOffset.UtcNow);
+        Assert.Null(await _device.SyncAsync());
+        Assert.Equal(["Salat"], _device.Recipes().Select(r => r.Recipe.Title));
+
+        Home.Extras.SetDeleted("r1", null);
+        Assert.Null(await _device.SyncAsync());
+        Assert.Equal(2, _device.Recipes().Count);
+    }
+
     [Fact]
     public async Task ChangesMadeOfflineSurviveARestartAndArriveOnce()
     {

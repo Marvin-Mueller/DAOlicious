@@ -8,6 +8,7 @@ public sealed class FramePage : ContentPage
 #if ANDROID
     private readonly FrameDock _dock;
 #endif
+    private bool _onScreen;
 
     /// <summary>Creates the page.</summary>
     /// <param name="webView">The content.</param>
@@ -38,6 +39,7 @@ public sealed class FramePage : ContentPage
         {
             AppleFrame.LinkToBars(this);
             AppleFrame.ShowDock(this);
+            AppleFrame.ShareSwipes(this);
         };
 #endif
         webView.Address.ChromeChanged += () => Dispatcher.Dispatch(ShowChrome);
@@ -88,12 +90,40 @@ public sealed class FramePage : ContentPage
         }
 
         // The dock takes the tab bar's place, as on the web.
-        Shell.SetTabBarIsVisible(this, chrome.Dock.Count == 0);
+        Shell.SetTabBarIsVisible(this, chrome.Dock.Count == 0 && !chrome.Focus);
+        KeepScreenOn(_onScreen);
 #if ANDROID
         _dock.Show(chrome.Dock);
 #elif IOS || MACCATALYST
         AppleFrame.ShowDock(this);
+        AppleFrame.ShareSwipes(this);
 #endif
+    }
+
+    /// <inheritdoc />
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _onScreen = true;
+        KeepScreenOn(true);
+    }
+
+    /// <inheritdoc />
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _onScreen = false;
+        KeepScreenOn(false);
+    }
+
+    /// <summary>Only a page that asks for it touches the setting, so the next page's start cannot undo it.</summary>
+    /// <param name="on">The page is on screen.</param>
+    private void KeepScreenOn(bool on)
+    {
+        if (WebView.Address.Chrome is { Focus: true })
+        {
+            DeviceDisplay.Current.KeepScreenOn = on;
+        }
     }
 
     private ToolbarItem ToolbarItemFor(ChromeItem item, ToolbarItemOrder order)
