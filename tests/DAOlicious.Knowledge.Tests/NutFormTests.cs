@@ -226,6 +226,17 @@ public class NutFormTests
     [InlineData("vollkorn haselnuss mehl")]
     [InlineData("ruch-nussmehl")]
     [InlineData("mandeln - mehl")]
+    [InlineData("muskatnuss-mehl")]
+    [InlineData("kalbsnuss-mehl")]
+    [InlineData("graham-nussmehl")]
+    [InlineData("weissnussmehl")]
+    [InlineData("weiss nussmehl")]
+    [InlineData("vollwert-nussmehl")]
+    [InlineData("vollkorn geröstetes nussmehl")]
+    [InlineData("nussmehl 405")]
+    [InlineData("pistazienmehl 550")]
+    [InlineData("dinkel-nussmehl")]
+    [InlineData("weizen nussmehl")]
     public void WheatAfterWhatOnlyEndsInNuss_Stays(string name) =>
         Assert.True(TraitMatcher.LoadEmbedded().Match(name).Contains.HasFlag(Wheat), name);
 
@@ -237,6 +248,11 @@ public class NutFormTests
     [InlineData("pistaziengriess ungesalzen")]
     [InlineData("butter mandel mehl")]
     [InlineData("vollkorn mandelmehl")]
+    [InlineData("bio-nussmehl")]
+    [InlineData("tk-haselnussmehl")]
+    [InlineData("para-nussmehl")]
+    [InlineData("gemahlenes nussmehl")]
+    [InlineData("nussmehl 200 g")]
     public void GroundNutWithASpaceOrADescription_HasNoWheat(string name) =>
         Assert.Equal(FoodTraits.None, TraitMatcher.LoadEmbedded().Match(name).Contains & Wheat);
 
@@ -283,11 +299,24 @@ public class NutFormTests
     [InlineData("mandel mehl", "mandeln")]
     [InlineData("mandel - mehl", "mandeln")]
     [InlineData("brot ohne zucker mit walnuss", "walnuss")]
+    [InlineData("eis ohne milch walnuss", "walnuss")]
+    [InlineData("joghurt ohne zucker walnuss", "walnuss")]
+    [InlineData("brot ohne mehl aus walnüssen", "walnuss")]
+    [InlineData("eis ohne milch-walnuss", "walnuss")]
+    [InlineData("brot ohne gehackte mandeln", "brot")]
+    [InlineData("brot ohne bio-cashew-nüsse", "brot")]
+    [InlineData("walnusskerne -", "walnuss")]
     public void Histamine_GoesByTheFoodTheNameMeans(string name, string food)
     {
         Assert.Equal(Kb.LookupProfile(food, food)?.Histamine, Kb.LookupProfile(name, name)?.Histamine);
         Assert.Equal(Kb.GapOf(food, food), Kb.GapOf(name, name));
     }
+
+    [Theory]
+    [InlineData("dinkel-nussmehl", "dinkelmehl")]
+    [InlineData("dinkelnussmehl", "dinkelmehl")]
+    public void GrainWithNuts_KeepsTheSwapsOfTheFlour(string name, string flour) =>
+        Assert.Superset(Swaps(flour, CookingContext.Baking).ToHashSet(), Swaps(name, CookingContext.Baking).ToHashSet());
 
     [Theory]
     [InlineData("pistazie nuss")]

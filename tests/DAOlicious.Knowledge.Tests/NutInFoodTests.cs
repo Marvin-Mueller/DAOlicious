@@ -37,6 +37,12 @@ public sealed class NutInFoodTests
     public void FoodInFront_TheWorstRatingCounts(string name, ToleranceClass expected) => AssertRated(name, expected);
 
     [Theory]
+    [InlineData("brot ohne milch walnuss", ToleranceClass.Avoid)]
+    [InlineData("brot ohne milch und walnüsse", ToleranceClass.WellTolerated)]
+    [InlineData("brot ohne gehackte walnusskerne", ToleranceClass.WellTolerated)]
+    public void Without_LeavesOutOnlyTheNutsRightBehindIt(string name, ToleranceClass expected) => AssertRated(name, expected);
+
+    [Theory]
     [InlineData("cashew-pistazienkerne")]
     [InlineData("mandel pistazienkerne")]
     public void TwoNuts_TheStricterOneCounts(string name) => AssertRated(name, ToleranceClass.Uncertain);

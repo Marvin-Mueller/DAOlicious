@@ -36,10 +36,11 @@ internal static partial class NutForms
 
     /// <summary>
     /// After a ground nut only words that add no food. In "Mandelgriess Pudding" the last word is the
-    /// food and the wheat of "griess" has to stay, so any other word keeps the name as it is.
+    /// food and the wheat of "griess" has to stay, so any other word keeps the name as it is. So does
+    /// the grade of a wheat flour ("Nussmehl 405").
     /// </summary>
     private const string NoOtherFood =
-        @"(?!\x20+(?!(?:und|oder|mit|ohne|für|zum|zur|aus|nach|natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt|geschält|ungeschält|gesalzen|ungesalzen|weiss|weiß|roh|gehackt|hell|dunkel)\b)\p{L})";
+        @"(?!\x20+(?!(?:und|oder|mit|ohne|für|zum|zur|aus|nach|natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt|geschält|ungeschält|gesalzen|ungesalzen|weiss|weiß|roh|gehackt|hell|dunkel)\b)\p{L}|\x20+\d{3,4}\b(?!\x20*(?:g|gr|gramm|ml)\b))";
 
     /// <summary>
     /// Right before "mehl": no space after a word that only ends in "nuss". Nobody sells nutmeg or
@@ -63,11 +64,13 @@ internal static partial class NutForms
     private static partial Regex HasHalfEntry();
 
     /// <summary>
-    /// What stands before a ground nut whose "mehl" is still wheat: a word for grain without an entry
-    /// of its own ("Vollkorn-Nussmehl"), or a nut that is none, written apart ("Muskat Nuss Mehl").
+    /// What stands before a ground nut whose "mehl" is still wheat: a grain ("Vollkorn-Nussmehl",
+    /// "Dinkel Haselnussmehl"), or a nut that is none, written apart ("Muskat Nuss Mehl").
+    /// Joined to a bare "nuss", every word counts that is neither a nut nor describes one
+    /// ("Muskatnuss-Mehl", "Vollwert-Nussmehl"): a wrong wheat warning is the safe side.
     /// </summary>
     [GeneratedRegex(
-        @"(?<=(?:korn|\bruch|halbwei(?:ss|ß))[\x20-]*\p{L}*-?|\b(?:muskat|butter|kalbs?|rinds?|schweins?|lamms?|hirsch|reh)[\x20-]+(?=nu(?:ss|ß)))\G",
+        $@"(?<=(?:korn|\bruch|graham|vollwert|\b(?:halb)?wei(?:ss|ß)|dinkel|(?<!buch)weizen|roggen|gersten?|hafer|emmer|kamut)(?:[\x20-]+\p{{L}}+e[mnrs]?)*[\x20-]*\p{{L}}*-?|\b(?:muskat|butter|kalbs?|rinds?|schweins?|lamms?|hirsch|reh)[\x20-]+(?=nu(?:ss|ß))|\p{{L}}-?(?<!(?:{NutBeforeNuss}|kokos|tiger|nuss|nuß)-?)(?<!\b(?:{DescribingWord})-?)(?=nu(?:ss|ß)))\G",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WheatInFront();
 
@@ -90,12 +93,16 @@ internal static partial class NutForms
 
     private const string Excluded = @"(?:(?!\bmit\b)[^,()])*";
 
+    /// <summary>Adjectives ("ohne gehackte Mandeln") and the other foods of a list ("ohne Milch und Nüsse").</summary>
+    private const string BetweenOhneAndNut =
+        @"(?:(?:(?:un|fein|grob)?ge\p{L}+(?:t|en)|\p{L}+iert|ganz)en?\s|\p{L}+\s(?:und|oder)\s)*";
+
     /// <summary>
-    /// "Nüsse ohne Mandelkerne": the food in front of the nuts it does not contain. What follows
-    /// "mit", a comma or a bracket is in the food again ("Brot ohne Zucker mit Walnuss").
+    /// "Nüsse ohne Mandelkerne": the food in front of the nuts it does not contain. The nuts have to
+    /// follow "ohne" directly: "Eis ohne Milch Walnuss" and "Brot ohne Zucker mit Walnuss" contain them.
     /// </summary>
     [GeneratedRegex(
-        $@"^(?<food>.*\S)\s+ohne\s{Excluded}(?:nuss|nuß|nüss|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia){Excluded}$",
+        $@"^(?<food>.*\S)\s+ohne\s{BetweenOhneAndNut}(?:(?:{DescribingWord}|{NutBeforeNuss})-)*\p{{L}}*(?:nuss|nuß|nüss|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia){Excluded}$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeavesOutNuts();
 
@@ -110,7 +117,7 @@ internal static partial class NutForms
     /// </summary>
     public static string? RatedName(string name)
     {
-        var kind = SighiProfileRepository.WithoutTrailingKind(SpacedGround().Replace(TraitMatcher.WithPlainHyphens(name), "-"));
+        var kind = SighiProfileRepository.WithoutTrailingKind(SpacedGround().Replace(TraitMatcher.WithPlainHyphens(name).TrimEnd(WordBreaks), "-"));
         var last = Shape().Matches(kind).LastOrDefault(m => m.Index + m.Length == kind.Length);
         return last is null ? null : kind[..(last.Groups["nut"].Index + last.Groups["nut"].Length)];
     }
@@ -189,6 +196,8 @@ internal static partial class NutForms
     private static bool DescribesTheNut(string word, string ratedName) =>
         Describing().IsMatch(word) || (IsBareNut(LastWord(ratedName)) && KindOfNut().IsMatch(word));
 
+    private const string NutBeforeNuss = "hasel|wal|baum|erd|para|pekan|pecan|macadamia|cashew|pistazien?|mandel";
+
     private const string DescribingWord =
         "bio|demeter|fairtrade|tk|tiefkühl|natur|roh|back|gourmet|röst|edel|premium|deko|snack|knabber|süss|süß|bitter";
 
@@ -198,7 +207,7 @@ internal static partial class NutForms
     private static partial Regex Describing();
 
     [GeneratedRegex(
-        $@"^(?:(?:{DescribingWord}|hasel|wal|baum|erd|para|pekan|pecan|macadamia|cashew|pistazien?|mandel)(?:-|$))+$",
+        $@"^(?:(?:{DescribingWord}|{NutBeforeNuss})(?:-|$))+$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex KindOfNut();
 }
