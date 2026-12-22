@@ -71,6 +71,7 @@ add per-person options (decided 2026-12-08: features are not bolted on, the app 
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
+| 18c-3i | `app-android-bars` | **Android bars in the app's colours**: seen in the first Android pictures (#837): the status bar is the template's blue, in dark mode the list's toolbar icons stay black and the strip behind "Cook" stays white, and a sheet's top edge and the strip behind it stay light when the phone switches to dark while it is open; check with `scripts/app-screens.sh fetch <run id>`, no paid account needed | |
 | 18c-4e | `app-timer-alarm` | **Cooking timers ring in the app**: a timer rings as a system notification, also in another app or on the lock screen; stage 18c-4e, no paid account needed |  |
 | 18c-4f | `app-recipe-changes` | **Change a recipe in the app**: favourite, note and portions as native sheets, sent through the outbox; stage 18c-4f (from #819), no paid account needed |  |
 | 18c-4g | `app-recipe-photos` | **Recipe photos in the app**: the household's recipe pictures over the device token, cached on the device, in the list and on the recipe page; stage 18c-4g (split off in #855), no paid account needed | `app-recipe-changes` |
@@ -90,8 +91,7 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
-- Pictures of the app in its CI build (18c-3g `app-screens` and `app-android-shot`): touches the
-  protected `app.yml`, so not on an `auto/` branch.
+Nothing open.
 
 ## Core track (about 70 % of the feature work, 30 % while "Wishes first" applies)
 
@@ -329,7 +329,6 @@ Rows with an open auto PR are reserved.
 | `csp-violation-reports` | **CSP violations in the ops check**: a `report-to` endpoint counts violations of the enforced CSP per directive and shows them in `/ops/status` (idea from #682) | 1 | 0 | 1 | 0 | 1.0 | |
 | `sheet-row-live-value` | **Row value follows its sheet**: a settings row shows its new value as soon as its sheet closes, before "Speichern" (idea from #627) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `help-group-names` | **Guides are no tours**: under "Rundgänge" the help also lists news, the share and timer guides, the roadmap and privacy; give those their own heading so the tours stand alone (coherence check 2026-12-21) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `app-android-shot` | **Android picture in the app build**: an emulator screenshot in `app.yml` next to the iOS one (idea from #771) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `page-shared-sheets` | **One sheet per page, not per dish**: week and diary write a sheet for every day or dish, about half of the week's and a third of the diary's HTML; one shared sheet filled on tap, tap to open stays instant (idea from #766) | 2 | 0 | 2 | 0 | 1.0 |  |
 | `usage-pages-only` | **Usage without pictures**: the usage counters in `/ops/status` count the ingredient icon file and list its variants under `neverUsed`, which hides the pages nobody opens; count pages and actions only (principles and quality check, 2026-12-22) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `agent-live-stream` | **Live updates for the demo household**: `/live` answers 403 to the agent key, so every live check shows a console error and cannot see pages follow changes; allow the read-only stream (ADR 0038) (principles and quality check, 2026-12-22) | 1 | 0 | 1 | 0 | 1.0 |  |
@@ -375,7 +374,6 @@ Nothing open.
 
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under the maintainer's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on the maintainer's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). The maintainer decided 2026-12-08: later; 18a–18f run without it.
-- 2026-12-22 · **Pictures of the app in every build** (stage 18c-3g of [plans/native-app.md](../plans/native-app.md)): simulator screenshots of the main pages, light and dark, from `app.yml`. The whole change is in that workflow, a protected path for the automation, so it needs a manual thread.
 
 ## Done
 

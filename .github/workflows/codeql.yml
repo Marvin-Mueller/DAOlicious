@@ -80,7 +80,9 @@ jobs:
             }]
           }' > empty.sarif
           echo "skipped=$(jq '.runs | length' empty.sarif)" >> "$GITHUB_OUTPUT"
+      # Must not stop the analysis of the changed languages; the CodeQL check then stays "neutral".
       - if: steps.pick.outputs.skipped != '0'
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: empty.sarif
