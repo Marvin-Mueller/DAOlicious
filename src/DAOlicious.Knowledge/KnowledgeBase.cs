@@ -14,11 +14,14 @@ public sealed partial class KnowledgeBase(
     SubstitutionRepository substitutions,
     NeutralFoods? neutralFoods = null,
     ENumbers? eNumbers = null,
-    NameTranslations? nameTranslations = null) : IIntoleranceProfileLookup, ISubstitutionLookup
+    NameTranslations? nameTranslations = null,
+    AllergenFreeFoods? allergenFreeFoods = null) : IIntoleranceProfileLookup, ISubstitutionLookup
 {
     private readonly NameTranslations names = nameTranslations ?? NameTranslations.Embedded;
 
     private readonly NeutralFoods neutral = neutralFoods ?? NeutralFoods.Embedded;
+
+    private readonly AllergenFreeFoods allergenFree = allergenFreeFoods ?? AllergenFreeFoods.Embedded;
 
     /// <summary>A label line written as an E number ("e330") is looked up under its name ("citronensäure").</summary>
     private readonly ENumbers additives = eNumbers ?? ENumbers.Embedded;
@@ -81,55 +84,6 @@ public sealed partial class KnowledgeBase(
         };
     }
 
-    /// <summary>
-    /// Which rating lists do not know the line (ADR 0070), the one place that decides it:
-    /// known is a histamine entry (with alias, fish and compound-head fallbacks) or a checked
-    /// neutral food; a trait entry that states traits or lactose leaves only a histamine gap.
-    /// A line without a name, or one only a trait-less guard entry or the lactose list knows,
-    /// is unknown.
-    /// </summary>
-    public KnowledgeGap GapOf(string canonicalName, string rawText)
-    {
-        ArgumentNullException.ThrowIfNull(canonicalName);
-        return AlternativesOf(canonicalName) is { } alternatives
-            ? alternatives.Max(a => SingleGap(a, a))
-            : SingleGap(canonicalName, rawText);
-    }
-
-    private KnowledgeGap SingleGap(string canonicalName, string rawText)
-    {
-        if (string.IsNullOrWhiteSpace(canonicalName))
-        {
-            return KnowledgeGap.Unknown;
-        }
-
-        canonicalName = additives.Resolve(canonicalName);
-        if (neutral.Contains(canonicalName))
-        {
-            return KnowledgeGap.None;
-        }
-
-        // "Salz und Pfeffer": every food of a joined line must be known (JoinedFoods).
-        if (Joined(canonicalName) is { Count: > 0 } parts)
-        {
-            var gaps = parts.Select(p => GapOf(p, p)).ToList();
-            return gaps.Contains(KnowledgeGap.Unknown) ? KnowledgeGap.Unknown : gaps.Max(); // Histamine > None
-        }
-
-        var (match, histamine, _) = Lookup(canonicalName, rawText);
-        if (histamine is not null)
-        {
-            return KnowledgeGap.None;
-        }
-
-        // Allergens and lactose count as checked only through a trait entry that states something.
-        // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
-        // lactose value alone says nothing about allergens: both stay unknown. So does a bake
-        // whose filling nobody knows ("Blubberstrudel").
-        var checkedOtherwise = match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling));
-        return checkedOtherwise ? KnowledgeGap.Histamine : KnowledgeGap.Unknown;
-    }
-
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {
         var whole = LookupOne(canonicalName, rawText);
@@ -164,7 +118,7 @@ public sealed partial class KnowledgeBase(
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
-        var match = traits.Match(canonicalName, rawText ?? string.Empty);
+        var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
         // Exact SIGHI entry first, then the one alias table by whole name or a part word after
         // the food ("Parmesan" → "Hartkäse", "Knoblauchzehen" → "Knoblauch", "Sojadrink" →
         // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
@@ -181,9 +135,17 @@ public sealed partial class KnowledgeBase(
             ?? (PlantCreams.IsLastWord(canonicalName, out var plant)
                 ? sighi.HistamineOfPlantCream(plant)
                 : sighi.HistamineOfCompoundHead(canonicalName) ?? sighi.HistamineOfCommonName(canonicalName));
-        // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
-        var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
+        // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
+        // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
+        var lactose = match.LactoseFree ? LactoseLoad.None
+            : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
         return (match, histamine, lactose);
+    }
+
+    private static LactoseLoad? LactoseOfLongerName(TraitMatch match, string canonicalName)
+    {
+        var start = TraitMatcher.Fold(PlantCreams.Respell(canonicalName)) + " ";
+        return match.Entries.FirstOrDefault(e => e.Lactose is not null && e.Key.StartsWith(start, StringComparison.Ordinal))?.Lactose;
     }
 
     /// <inheritdoc />
@@ -273,7 +235,7 @@ public sealed partial class KnowledgeBase(
 
     private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
     {
-        var match = traits.Match(canonicalName, rawText ?? string.Empty);
+        var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries

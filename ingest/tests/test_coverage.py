@@ -64,10 +64,10 @@ def test_counts_gaps_per_kind_and_role(tmp_path: Path) -> None:
     assert result["recipes_rated_with_gaps"] == 4
     assert result["recipes_green"] == 2
     assert result["lines"] == 8  # blank lines do not count
-    assert result["gap_lines"] == {"unknown": 2, "histamine": 2}
+    assert result["gap_lines"] == {"unknown": 2, "histamine": 2, "allergens": 0}
     # The garnish gap of "b" does not count: it could be left out (plan, design step 8).
-    assert result["recipes_with_gap"] == {"unknown": 1, "histamine": 2}
-    assert result["green_with_gap"] == {"unknown": 1, "histamine": 1}
+    assert result["recipes_with_gap"] == {"unknown": 1, "histamine": 2, "allergens": 0}
+    assert result["green_with_gap"] == {"unknown": 1, "histamine": 1, "allergens": 0}
     assert result["top_gaps"] == [
         {"kind": "histamine", "name": "sumach", "count": 2},
         {"kind": "unknown", "name": "yuzu", "count": 2},
@@ -149,7 +149,7 @@ def test_unnamed_gap_lines_are_counted_without_text(tmp_path: Path) -> None:
         "SELECT value FROM ingest_meta WHERE key = ?", (coverage.COVERAGE_KEY,)
     ).fetchone()[0]
     stored = json.loads(value)
-    assert stored["unnamed"] == {"unknown": 1, "histamine": 0}
+    assert stored["unnamed"] == {"unknown": 1, "histamine": 0, "allergens": 0}
     assert stored["gap_lines"]["unknown"] == 1
     assert stored["top_gaps"] == []
     assert "Hausart" not in value

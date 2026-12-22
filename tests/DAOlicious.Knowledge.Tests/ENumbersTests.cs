@@ -92,8 +92,8 @@ public class ENumbersTests
     [Fact]
     public void UnknownAdditive_StaysAGap_UnderItsReadableName()
     {
-        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("e330", "Säuerungsmittel E 330"));
-        Assert.Equal("Citronensäure", Kb.DisplayName("e330"));
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("e951", "Süßungsmittel E 951"));
+        Assert.Equal("Aspartam", Kb.DisplayName("e951"));
     }
 
     [Fact]
