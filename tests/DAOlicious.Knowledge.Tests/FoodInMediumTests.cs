@@ -46,6 +46,19 @@ public class FoodInMediumTests
     [InlineData("gurken in feine tomaten würfel geschnitten", new[] { "gurken", "feine tomaten" })]
     [InlineData("datteln in speck scheiben", new[] { "datteln", "speck" })]
     [InlineData("rindfleisch in rotwein bester qualität", new[] { "rindfleisch", "rotwein" })]
+    [InlineData("tomaten in aufgelöster butter", new[] { "tomaten", "aufgelöster butter" })] // the butter is what was melted
+    [InlineData("tomaten in gehackter petersilie", new[] { "tomaten", "gehackter petersilie" })]
+    [InlineData("tomaten in fein gehackter petersilie", new[] { "tomaten", "fein gehackter petersilie" })]
+    [InlineData("tomaten in frischer gehackter petersilie", new[] { "tomaten", "frischer gehackter petersilie" })]
+    [InlineData("speck in gebratenen kartoffeln", new[] { "speck", "gebratenen kartoffeln" })]
+    [InlineData("thon in öl abgetropft", new[] { "thon", "öl" })]
+    [InlineData("thunfisch in nativem olivenöl extra", new[] { "thunfisch", "nativem olivenöl" })]
+    [InlineData("tomaten in olivenöl extra vergine", new[] { "tomaten", "olivenöl" })]
+    [InlineData("thunfisch in wasser mit salz", new[] { "thunfisch", "wasser", "salz" })]
+    [InlineData("feta in öl mit kräutern", new[] { "feta", "öl", "kräutern" })]
+    [InlineData("kartoffeln in würfeln mit schale", new[] { "kartoffeln" })]
+    [InlineData("gurken in grösse m rotwein", new[] { "gurken", "grösse m rotwein" })] // a grade hides no food
+    [InlineData("gurken in rotwein-qualität", new[] { "gurken", "rotwein-qualität" })]
     public void Parts_AreTheFoodAndWhatItLiesIn(string canonical, string[] expected) =>
         Assert.Equal(expected, FoodInMedium.Parts(canonical));
 
@@ -56,6 +69,8 @@ public class FoodInMediumTests
     [InlineData("ananas im eigenen saft", "ananas")]
     [InlineData("karotten in feine würfel geschnitten", "karotten")]
     [InlineData("eier in grösse m", "eier")]
+    [InlineData("eier in grösse m-l", "eier")]
+    [InlineData("eier in grösse xl", "eier")]
     [InlineData("milch in bio-qualität", "milch")]
     [InlineData("pfirsiche in leicht gezuckertem sirup", "pfirsiche")]
     [InlineData("butter in flöckchen", "butter")]
@@ -93,6 +108,7 @@ public class FoodInMediumTests
     [InlineData("ingwer")] // "in" inside a word
     [InlineData("in öl eingelegte tomaten")] // the medium describes the food after it
     [InlineData("frische in scheiben geschnittene champignons")]
+    [InlineData("frische in feine scheiben geschnittene champignons")]
     [InlineData("tomaten in 2")]
     public void Parts_KeepOtherNamesWhole(string canonical) =>
         Assert.Empty(FoodInMedium.Parts(canonical));
@@ -100,6 +116,8 @@ public class FoodInMediumTests
     [Theory]
     [InlineData("tomaten in olivenöl", ToleranceClass.Avoid)]
     [InlineData("rohschinken in butter", ToleranceClass.Avoid)]
+    [InlineData("tomaten in aufgelöster butter", ToleranceClass.Avoid)]
+    [InlineData("gurken in öl mit tomaten", ToleranceClass.Avoid)]
     [InlineData("gurken in tomaten", ToleranceClass.Avoid)] // the worse of both, also when it is the medium
     [InlineData("gurken in rotwein", ToleranceClass.Avoid)]
     [InlineData("gurken in rotwein-sirup", ToleranceClass.Avoid)]
@@ -121,6 +139,9 @@ public class FoodInMediumTests
     [InlineData("gurken in blubber", KnowledgeGap.Unknown)] // nor the other way round
     [InlineData("gurken in blubber aus dem glas", KnowledgeGap.Unknown)]
     [InlineData("gurken in blubber scheiben", KnowledgeGap.Unknown)]
+    [InlineData("gurken in öl mit blubber", KnowledgeGap.Unknown)]
+    [InlineData("gurken in nativem olivenöl extra", KnowledgeGap.None)]
+    [InlineData("gurken in olivenöl abgetropft", KnowledgeGap.None)]
     [InlineData("gurken in feinen streifen", KnowledgeGap.None)]
     [InlineData("gurken in 1 cm dicken scheiben", KnowledgeGap.None)]
     public void Gap_CountsFoodAndMedium(string canonical, KnowledgeGap expected) =>
@@ -147,6 +168,7 @@ public class FoodInMediumTests
     [InlineData(new[] { "thunfisch im eigenen saft", "öl" }, new[] { "thunfisch im eigenen saft", "thunfisch in öl" })]
     [InlineData(new[] { "thunfisch in öl eingelegt", "wasser" }, new[] { "thunfisch in öl eingelegt", "thunfisch in wasser" })]
     [InlineData(new[] { "mais im glas", "dose" }, new[] { "mais im glas", "mais in dose" })]
+    [InlineData(new[] { "bohnen im glas", "in der dose" }, new[] { "bohnen im glas", "bohnen in der dose" })]
     [InlineData(new[] { "mais in der dose", "tiefgekühlt" }, new[] { "mais in der dose", "tiefgekühlte mais" })]
     [InlineData(new[] { "erbsen in der dose", "tk" }, new[] { "erbsen in der dose", "tk erbsen" })]
     [InlineData(new[] { "erbsen in der dose", "frische bohnen" }, new[] { "erbsen in der dose", "frische bohnen" })]
@@ -172,16 +194,23 @@ public class FoodInMediumTests
     [Theory]
     [InlineData("gurken in der dose oder tiefgekühlt")]
     [InlineData("gurken in der dose oder frisch")]
-    [InlineData("gurken in der dose oder getrocknet")]
     [InlineData("gurken in der dose oder gekocht")]
     [InlineData("gurken in der dose oder vorgekocht")]
+    [InlineData("gurken in der dose oder vorgegart")]
     [InlineData("gurken in stücken oder passiert")]
+    [InlineData("gurken in stücken oder püriert")]
+    [InlineData("gurken in scheiben oder ungeschält")]
     [InlineData("gurken in scheiben oder gemahlen")]
     [InlineData("gurken in scheiben oder gerieben")]
     [InlineData("gurken in scheiben oder gehackt")]
     [InlineData("gurken in stangen oder pulver")]
     public void StateAfterOder_LeavesNoGap(string canonical) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+
+    [Fact]
+    public void DriedAfterOder_LeavesTheAllergensOpen() =>
+        // Dried food is often sulphited.
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf("gurken in der dose oder getrocknet", "Gurken in der Dose oder getrocknet"));
 
     [Fact]
     public void StateAfterOder_IsShownBehindTheFood()

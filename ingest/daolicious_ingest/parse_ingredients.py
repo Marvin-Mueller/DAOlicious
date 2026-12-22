@@ -142,11 +142,11 @@ _PURPOSE_QUALIFIER_RE = re.compile(r"\s+zu[mr]\s+\w+.*$", re.IGNORECASE)
 # "für die Form", "für das Blech", "fürs Topping" etc. at end of string
 _FOR_QUALIFIER_RE = re.compile(r"\s+f(?:ü|ue)r(?:s|\s+(?:die|den|das|dem))\s+\w+.*$", re.IGNORECASE)
 # How the piece is cut, skinned or served, at the end: "Bratspeck in Tranchen",
-# "Eglifilets ohne Haut",
+# "Eglifilets ohne Haut", also as the second choice ("im Stück oder in Tranchen"),
 # "Bundzwiebel mit dem Grün", "Pfeffer aus der Mühle"
 _CUT_QUALIFIER_RE = re.compile(
-    r"\s+(?:in\s+(?:tranchen|scheiben|w(?:ü|ue)rfel\w*|st(?:ü|ue)cken)"
-    r"|(?:mit|ohne)\s+haut"
+    r"(?:\s+oder)?\s+(?:in\s+(?:tranchen|scheiben|w(?:ü|ue)rfel\w*|st(?:ü|ue)cken)"
+    r"|(?:(?:mit|ohne)\s+oder\s+)?(?:mit|ohne)\s+haut"
     r"|mit\s+dem\s+gr(?:ü|ue)n|aus\s+der\s+m(?:ü|ue)hle)$",
     re.IGNORECASE,
 )

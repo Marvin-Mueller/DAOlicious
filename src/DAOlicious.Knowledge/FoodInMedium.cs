@@ -29,7 +29,7 @@ public static partial class FoodInMedium
     /// <summary>What was done with the food: after the medium ("in Rum eingelegt") it hides the medium's own name.</summary>
     private const string Prepared =
         "eingelegt|eingeweicht|eingekocht|mariniert|geschnitten|gezupft|gewürfelt|gehackt|gehobelt|geteilt|zerteilt|zerkleinert"
-        + "|gekocht|gegart|gebraten|gebacken|geröstet|gedünstet|aufgelöst|angerührt|getaucht|gewendet|verpackt|abgefüllt|konserviert";
+        + "|gekocht|gegart|gebraten|gebacken|geröstet|gedünstet|aufgelöst|angerührt|getaucht|gewendet|verpackt|abgefüllt|konserviert|abgetropft";
 
     [GeneratedRegex(@"^(?<food>.*?\p{L}.*?)\s+(?:im|in(?:\s+(?:der|dem|den|einer|einem))?)\s+(?<medium>.*\p{L}.*)$",
         RegexOptions.CultureInvariant)]
@@ -38,12 +38,15 @@ public static partial class FoodInMedium
     [GeneratedRegex($@"(?:\s+(?:{Prepared}))+$", RegexOptions.CultureInvariant)]
     private static partial Regex TrailingPreparation();
 
-    /// <summary>"in Öl eingelegte Tomaten": the medium belongs to a food that follows it.</summary>
-    [GeneratedRegex($@"\b(?:{Prepared})e[nmrs]?\s+\p{{L}}", RegexOptions.CultureInvariant)]
-    private static partial Regex DescribesNextFood();
+    [GeneratedRegex($@"^(?<front>.*?)\b(?:{Prepared})e[nmrs]?\s+\p{{L}}", RegexOptions.CultureInvariant)]
+    private static partial Regex PreparedFood();
 
-    /// <summary>"in Grösse M", "in Bio-Qualität".</summary>
-    [GeneratedRegex(@"^grö(?:ss|ß)e\b|^\S+-qualität$", RegexOptions.CultureInvariant)]
+    /// <summary>The grade of an oil, named behind it ("Olivenöl extra vergine").</summary>
+    [GeneratedRegex(@"\s+(?:extra(?:\s+(?:vergine|nativ))?|vergine|nativ)$", RegexOptions.CultureInvariant)]
+    private static partial Regex OilGrade();
+
+    /// <summary>"in Grösse M", "in Bio-Qualität"; only a known grade, so that no food in front of it is lost.</summary>
+    [GeneratedRegex(@"^grö(?:ss|ß)e\s+(?:x{0,2}[sl]|m|\d+)(?:\s*[-/]\s*(?:x{0,2}[sl]|m|\d+))?$|^(?:bio|premium|spitzen|top)-qualität$", RegexOptions.CultureInvariant)]
     private static partial Regex Grade();
 
     /// <summary>
@@ -66,7 +69,7 @@ public static partial class FoodInMedium
     [GeneratedRegex(@"^(?:\W*\d.*|[\W½¼¾⅓⅔]+|ca\.?|circa|etwa|ungefähr|cm|mm|zentimeter|millimeter|g|kg|ml|dl|cl|l|sehr|nicht|zu|und|je|mini|bio|tetra|zwei|drei|vier"
         + @"|(?:(?:hauch|papier|finger|daumen|mittel|gleich|biss|mund)?(?:dünn|dick|fein|grob|gröber|gro(?:ss|ß)|klein|lang|kurz|breit|schmal|gerecht)"
         + @"|halb|ganz|einzeln|schräg|gleichmä(?:ss|ß)ig|grö(?:ss|ß)er|länglich|rund|quer|gut|best|hoch|höchst|erstklassig|biologisch"
-        + @"|geschnitten|geschlossen|verschlossen)(?:er|st)?(?:e[mnrs]?)?)$", RegexOptions.CultureInvariant)]
+        + @"|geschnitten|geschlossen|verschlossen|frisch|hei(?:ss|ß)|warm|kalt|weich|flüssig)(?:er|st)?(?:e[mnrs]?)?)$", RegexOptions.CultureInvariant)]
     private static partial Regex OnlyDescribes();
 
     /// <summary>"Rotwein aus der Flasche": the pack belongs to the medium, not to the food in front.</summary>
@@ -96,7 +99,7 @@ public static partial class FoodInMedium
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         if (InMedium().Match(canonicalName.Trim()) is not { Success: true } line
-            || DescribesNextFood().IsMatch(line.Groups["medium"].Value))
+            || DescribesNextFood(line.Groups["medium"].Value))
         {
             return [];
         }
@@ -105,8 +108,16 @@ public static partial class FoodInMedium
         var rest = line.Groups["medium"].Value;
         var media = Parts(rest) is { Count: > 0 } several ? several : [rest];
         return [line.Groups["food"].Value,
-            .. media.Select(WithoutPack).Where(m => m.Length > 0 && !OwnLiquid().IsMatch(m))];
+            .. media.SelectMany(m => m.Split(" mit ")).Select(WithoutPack).Where(m => m.Length > 0 && !OwnLiquid().IsMatch(m))];
     }
+
+    /// <summary>
+    /// "in Öl eingelegte Tomaten": the medium belongs to a food that follows it. "In aufgelöster
+    /// Butter" and "in fein gehackter Petersilie" name nothing in front, so they are the medium.
+    /// </summary>
+    private static bool DescribesNextFood(string medium) =>
+        PreparedFood().Match(medium) is { Success: true } prepared
+            && prepared.Groups["front"].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(w => !OnlyDescribes().IsMatch(w));
 
     /// <summary>
     /// "Thunfisch in Öl oder Wasser" offers two media of one food, not water instead of tuna: a
@@ -123,23 +134,23 @@ public static partial class FoodInMedium
         {
             if (food.Length > 0 && OnlyState().Match(alternative) is { Success: true } state)
             {
-                // The last word carries the name, so the state goes in front of the food.
+                // This is the key to look up, where the last word carries the name; StateBehind builds the shown one.
                 var stem = state.Groups["stem"].Value;
                 result.Add(stem.Length > 0 ? $"{stem}e {food}" : $"{alternative} {food}");
                 continue;
             }
 
             var medium = LeadingIn().Replace(alternative, string.Empty);
-            var saysIn = medium.Length < alternative.Length && !DescribesNextFood().IsMatch(medium);
+            var saysIn = medium.Length < alternative.Length && !DescribesNextFood(medium);
             if (food.Length > 0 && (saysIn || WithoutPack(medium).Length == 0 || (liesInLiquid && IsPlainLiquid(medium))))
             {
-                result.Add($"{food} in {medium}");
+                result.Add(saysIn ? $"{food} {alternative}" : $"{food} in {medium}");
                 liesInLiquid = IsPlainLiquid(medium);
                 continue;
             }
 
             var line = InMedium().Match(alternative);
-            var hasFood = line.Success && !DescribesNextFood().IsMatch(line.Groups["medium"].Value);
+            var hasFood = line.Success && !DescribesNextFood(line.Groups["medium"].Value);
             food = hasFood ? line.Groups["food"].Value : string.Empty;
             liesInLiquid = hasFood && IsPlainLiquid(line.Groups["medium"].Value);
             result.Add(alternative);
@@ -186,6 +197,7 @@ public static partial class FoodInMedium
             before = name;
             name = TrailingPreparation().Replace(name, string.Empty);
             name = OutOfPack().Replace(name, string.Empty);
+            name = OilGrade().Replace(name, string.Empty);
             var cut = SizeBehindCut().Replace(name, string.Empty);
             var words = cut.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (words.Length > 0 && PackOrCut.Contains(CutSize().Replace(words[^1], string.Empty)))

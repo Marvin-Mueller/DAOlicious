@@ -189,7 +189,9 @@ Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or 
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
 Bio-Qualität"), brine and the food's own juice are no food and drop out, but a food named with a pack or cut
 stays ("in Rotwein aus der Flasche", "in Tomaten Würfeln"); an unknown medium ("in Marinade")
-leaves a gap. The food's curated swaps are offered only when the medium
+leaves a gap. "in Öl mit Kräutern" names two media, and "in aufgelöster Butter" the butter. A state
+after "oder" is the same food again; only "getrocknet" leaves its allergens open, because dried food
+is often sulphited. The food's curated swaps are offered only when the medium
 carries no load of its own. "Thunfisch in Öl oder Wasser" is tuna in both cases, and
 "Mais in der Dose oder tiefgekühlt" corn, but "Butter in Stückchen oder Öl" stays a choice of two
 foods, and so does "Thunfisch in Öl oder Lachs in Öl". Fish the list rates by how it is kept
