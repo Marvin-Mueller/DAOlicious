@@ -1,9 +1,12 @@
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Content.Res;
 using Android.OS;
+using DAOlicious.App.Frame;
 using DAOlicious.App.Timers;
 using DAOlicious.App.Widgets;
+using DAOlicious.Web.Navigation;
 
 namespace DAOlicious.App;
 
@@ -17,6 +20,11 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        // MAUI reads the phone's theme when the process starts and on a switch, not when a new activity
+        // starts in a process that lived on: the bars would keep the old theme under new system icons.
+        (Microsoft.Maui.Controls.Application.Current as IApplication)?.ThemeChanged();
+        MatchBars(Resources?.Configuration);
+
 #if APP_SCREENS
         if (Intent?.GetStringExtra("dao.open") is WidgetPictures.Path or WidgetPictures.SmallPath)
         {
@@ -35,6 +43,13 @@ public class MainActivity : MauiAppCompatActivity
     }
 
     /// <inheritdoc />
+    public override void OnConfigurationChanged(Configuration newConfig)
+    {
+        base.OnConfigurationChanged(newConfig);
+        MatchBars(newConfig);
+    }
+
+    /// <inheritdoc />
     protected override void OnResume()
     {
         base.OnResume();
@@ -46,6 +61,16 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnNewIntent(intent);
         OpenTapped(intent);
+    }
+
+    private void MatchBars(Configuration? configuration)
+    {
+        var dark = AndroidBars.IsNight(configuration);
+        AndroidBars.MatchSystemIcons(Window, dark);
+        if (IPlatformApplication.Current?.Services.GetService<FrameColors>() is { } colors)
+        {
+            AndroidBars.PaintNavigationBar(Window, colors.Background, dark);
+        }
     }
 
     private static void OpenTapped(Intent? intent) =>

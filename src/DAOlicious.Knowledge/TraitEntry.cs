@@ -136,8 +136,15 @@ public sealed record TraitEntry(
     /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
     /// folded; null = none.
     /// </summary>
-    IReadOnlyList<string>? SpansBefore = null)
+    IReadOnlyList<string>? SpansBefore = null,
+    /// <summary>true = what meat is made into ("Hack", "Würstchen", "Frikadelle"): right after a plant protein it is no meat, see TraitMatcher.PlantMeats.cs.</summary>
+    bool MeatForm = false,
+    /// <summary>true = a brand that only sells meat substitutes ("Quorn"): no meat word right after it is meat, a species neither.</summary>
+    bool MeatFree = false)
 {
+    /// <summary>true = a meat word that names a plant product in this line ("Tofu-<b>Hack</b>"). Set by the matcher, never in traits.json.</summary>
+    public bool OfPlant { get; init; }
+
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
         !Coating && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);
