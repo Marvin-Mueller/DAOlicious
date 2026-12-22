@@ -53,7 +53,7 @@ test('Week plan: with a dish planned the tour ends at the bag', async ({ page })
   await page.goto('/week?tour=woche');
   const tip = page.locator('.tour-tip');
   const title = tip.locator('.tour-tip__title');
-  await expect(title).toHaveText('Dein Wochenplan');
+  await expect(title).toHaveText('Deine Woche');
   await tip.locator('.btn--primary').click();
   await tip.locator('.btn--primary').click();
   await expect(title).toHaveText('Die Woche einkaufen');
