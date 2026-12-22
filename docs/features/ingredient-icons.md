@@ -9,8 +9,11 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
 
 - Only where a line is read while cooking: `AmountLine` renders the icon column, so the
   recipe page and the cooking mode share it. **Not** on the shopping list (the department
-  heading already does the finding), the week plan, recipe cards, the diary or print
-  (print hides the column). No setting to turn it off: the icons are quiet and carry no
+  heading already does the finding), the week plan, recipe cards, the diary or printed lines
+  (print hides the column). One exception: the overview of a printed menu
+  ([menu-booklet.md](menu-booklet.md)) shows up to seven of its ingredients' icons under the
+  title, as an ornament. There they replace a photo, which costs ink and not every recipe has; they
+  mark no line, so none of the reasons against them in lists applies. No setting to turn it off: the icons are quiet and carry no
   meaning of their own.
 - A list where no line has an icon gets no column (`.list:has(.amount-line__icon)`); a
   line without an icon in a list with icons keeps an empty slot, so names stay aligned.
@@ -28,7 +31,7 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
   line in `ingredients_json` and on each substitute in `flags_json` (data contract:
   `docs/data-contract.md`). The runtime only reads the id; no matching, no lookup.
 - Stem rules of the department matcher: the head of a German compound decides, the
-  longest stem wins, stems of one or two letters match whole words only. The canonical
+  longest stem wins, stems of one or two letters and stems marked with "=" match whole words only. The canonical
   name decides, else the raw line's head (up to the first comma, bracket or joining word,
   so "in kaltem Wasser eingeweicht" never picks the water). A generic canonical name
   ("gemüse allgemein") gives way to the raw head. A bare "Paprika" measured in spoons or
@@ -73,5 +76,6 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
 
 - Photos per ingredient (commercial recipe apps do this): own line drawings fit the app's
   style, work in light and dark and need no third-party images.
-- Icons on the shopping list, week plan, cards or print, colour or filled icons, icons for
+- Icons on the shopping list, week plan, cards or printed lines (the ornament on a printed menu is
+  the exception above), colour or filled icons, icons for
   steps or techniques, a switch to turn them off.

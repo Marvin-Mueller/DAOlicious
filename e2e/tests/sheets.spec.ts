@@ -53,7 +53,7 @@ for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/shopping', '/shoppi
       // A submit button that needs no typing and deletes nothing.
       const button = page.locator(`#${id} form:not([data-close-sheet]) button[type="submit"]:not([disabled]):not([aria-disabled="true"]):visible`)
         .filter({ hasNot: page.locator('xpath=ancestor::form[.//input[@required]]') })
-        .filter({ hasNot: page.locator('xpath=ancestor::form[contains(@action, "loeschen") or contains(@action, "beenden") or contains(@action, "entfernen")]') })
+        .filter({ hasNot: page.locator('xpath=ancestor::form[contains(@action, "delete") or contains(@action, "/end") or contains(@action, "remove")]') })
         // Sending a recipe to another household changes shared state: accounts.spec.ts covers it.
         .filter({ hasNot: page.locator('xpath=ancestor::form[contains(@class, "share-household")]') });
       if (await button.count() === 0) {

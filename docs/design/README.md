@@ -106,7 +106,6 @@ Not linted (judgement, see the sections below): spacing, `box-shadow` and keyfra
 | Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, switches, checks and small selection cues, and the one main action a screen is about (`.btn--accent`); never large fills, the herb green sits too close to "Passt" (ADR 0085); components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type roles | `--type-large-title` 34 · `title-1` 28 · `title-2` 22 · `title-3` 20 · `card-title` 15 (Fraunces) · `headline` 17 · `body` 16 · `callout` 15 · `subhead` 14 · `footnote` 13 · `caption` 12 · `tab` 11 (Hanken), `--tracking-display` | `font: var(--type-…)`; see Type roles |
-| Type sizes (older) | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | being replaced by the roles; no other sizes |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
@@ -143,8 +142,16 @@ component writes one line and cannot mix them up:
 
 Plain `h1`, `h2`, `h3` and `small` without a class get their role in `app.css`, so new markup
 needs no font rule at all; a class takes over completely and names its own role. Title roles grow
-less than text at larger text sizes, so they keep their order (see Text size). The `--text-*` sizes still work
-and move to roles step by step.
+less than text at larger text sizes, so they keep their order (see Text size).
+
+Picking a role: a line of facts (time, amount, state) is `subhead`, a sentence that explains is
+`footnote`, a pill or small group label is `caption`, the title of a row, card or block is
+`headline`. A component may add one line after the role: the weight (`--weight-strong` for a
+small heading or a button), the face or `font-variant-numeric`; `font` resets all of them, so it
+comes first. There are no loose text sizes; Stylelint refuses the old `--text-*` ones and any
+`font-size` token other than `--size-*` (a title that grows on wide
+screens, the full-screen allergy card). The mock-ups in `mockups/` are historical and may still
+name the old sizes.
 
 ### Dark mode
 
@@ -200,8 +207,10 @@ Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or
 `rem` follows, media queries keep their breakpoints. Rules for building with it:
 - Size text, spacing and tap targets in `rem` (they grow); a hard minimum that must not grow
   is `--tap-floor` (44 px). Pictures without text may keep their pixel size.
-- `--text-2xl` and `--text-3xl` keep their normal pixel size at every text size: they are
-  large already.
+- Text that is read, not a title, never takes a title role: titles grow less. The full-screen
+  allergy card uses `--size-card-read`, which grows in full.
+- `--size-title-1` and `--size-large-title` keep their normal pixel size at every text size: they
+  are large already.
 - Large-text exceptions live in `css/text-size.css` under `:root[data-text]`, never on a page.
   Tab bar: labels grow only while the longest one fits (`3cqi`), below 360 px icons only, the
   label stays the link's accessible name.
@@ -272,7 +281,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Ingredient icon | `<IngredientIcon Id>` via `<AmountLine Icon>`, sprite `img/ingredients.svg`, css/ingredient-icons.css | a small drawn ingredient (1.25em, stroke 1.5, `--color-text-2`) in a column between amount and name, on the name's first line; only on the recipe page and in the cooking mode ([features/ingredient-icons.md](../features/ingredient-icons.md)). A list without any icon gets no column. Decorative (`aria-hidden`), never a target, dims with a ticked line, hidden on paper. A swapped line shows the substitute's icon. Not `<Icon>`: those stay the UI's control icons |
 | Fact label | `<FactLabel Title Foot>` (`.fact-label`, `__title`, `__rows`/`__row` or a table, `__value--ok/warn/stop/gap`, `__foot`) in css/fact-label.css | direction D, only for fact boxes: ink border, bold title over an 8px rule, rows split by 1px rules with a 4px first one, tabular numbers. Used by the "Warum?" sheet (`<RecipePeopleLabel>`: one row per person eating along, the marked ingredients or the verdict in its colour) and nutrition. Never on content cards |
 | Nutrition label | `<RecipeNutrition>` (`section.nutri`) holding `<NutritionTable Title>` | after the steps (ADR 0031): heading "Nährwerte", a fact label "Pro Portion" (diary report: "Pro Tag") with the eight values, „davon …“ sub-rows indented in `--color-text-2`, a „vom Tag“ column never coloured, the note on what was counted as the foot. Hidden below 80 % counted lines. Never traffic-light colours |
-| Market section | `<ShopMarketSection>`, `.market-section__head` (`__title` in `--text-lg`, `__count` in `--color-text-2`), `.market-section__off` (css/trip.css) | shopping list with two or more markets on the trip (48b): one section per market above its department headings; a market off the trip says so and offers "Zur Runde hinzufügen" |
+| Market section | `<ShopMarketSection>`, `.market-section__head` (`__title` as `headline`, `__count` in `--color-text-2`), `.market-section__off` (css/trip.css) | shopping list with two or more markets on the trip (48b): one section per market above its department headings; a market off the trip says so and offers "Zur Runde hinzufügen" |
 | Numbered stops | `<TripNextStops>`, `.trip-stops`, `.trip-stop` (`__number`: small round number on `--color-surface`, `__meta`, `__actions`) (css/trip.css) | the next markets of the trip on the trip card ("Danach"), numbered from 2, each with "Jetzt hier" and a way off the trip |
 | Check-off row | `.shop-item` (`--done`, `--absent`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red; `--absent` ("Zu Hause"): a staple not at home, name in `--color-text-2` (AA), never lower opacity |
 | Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/cook` ([features/cooking-mode.md](../features/cooking-mode.md)): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item`. Motion: the next step slides in from its side, a started chip pops and stays filled while it runs, a new timer rises into the tray, its ring empties second by second (`--dur-tick`), a finished one closes the ring with a drawn check and breathes three times |
@@ -291,6 +300,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/pages/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/pages/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Day row | `li.diary-day__row` (css/diary-no-complaints.css, css/diary-day.css) at the top of a day's list, `<DiaryDayRow>` (`.day-marks`, `__mark`, `__note`, `__open`) with its sheet and `<DiaryDayChips>` | day-level marks of the diary: "Ohne Beschwerden" on the left, "Spielte noch etwas mit?" or the marks as quiet chips with "Zählt nicht für Hinweise" and "Ändern" on the right; later day-level marks go here too |
+| Paper sheet | `.menu-paper` (`__kicker`, `__running`, `__foot`) in `css/pages/menu-booklet.css` | the preview of a printed page, first used by the menu ([features/menu-booklet.md](../features/menu-booklet.md)): always light (`color-scheme: light`), on paper every sheet starts a page and loses its shadow and padding; tints print, no full-page fill |
 | Timeline list | `ol.timeline`, `.timeline__line` (`__time`, `__text`, `__title`, `__meta`) in `css/plan-occasion.css` | steps against the clock: a fixed time column with tabular figures and the text beside it, grouped by short headings ("Am Vortag", "Am Tag"); a line without a clock time keeps the column empty; first used by an occasion's "Ablauf" ([features/occasions.md](../features/occasions.md)), reuse for meal prep or the cooking mode |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
@@ -601,6 +611,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Bewertung, Ampel | Urteil, Verdict, Score | result per recipe (assessment, traffic light) |
 | Passt / Mit Anpassung / Passt nicht | Grün / Gelb / Rot, verträglich | the three levels ("fits / with adjustment / doesn't fit", from `VerdictText`); „passt“ covers intolerances **and** diets |
 | Ungeprüft (Rezept) · „Pfeffer: keine Daten“ | Mit Anpassung, Selbst prüfen (als Label) | a yellow recipe whose only reason is a line no list knows (ADR 0074): same colour as „Mit Anpassung“, nothing to replace |
+| Menükarte | Speisekarte | the printed card of one occasion's courses; a restaurant's menu is a „Speisekarte“ |
 | Ersatz, ersetzen | Substitution, Alternative | swapping an ingredient (substitute, substitute for) |
 | Ohne Ersatz: weglassen oder sparsam verwenden | kein geeigneter Ersatz bekannt | no swap ingredient in the list ("no substitute: leave out or use sparingly") |
 | Zu meiden / Unsicher | problematisch, fraglich | rating of an ingredient in the list ("avoid" / "uncertain") |

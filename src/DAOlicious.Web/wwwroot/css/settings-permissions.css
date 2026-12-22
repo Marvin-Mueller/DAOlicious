@@ -9,7 +9,7 @@
     flex: none;
     max-width: 45%;
     text-align: end;
-    font-size: var(--text-sm);
+    font: var(--type-footnote);
     color: var(--color-text-2);
 }
 .permissions__item[data-permission-state="granted"] .permissions__state { color: var(--color-text); }

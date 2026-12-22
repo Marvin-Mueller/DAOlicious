@@ -1281,6 +1281,87 @@
       }
     },
     {
+      "id": "erdbeerboden-roter-guss",
+      "title": "Erdbeerboden mit rotem Guss",
+      "lines": [
+        "500 g Erdbeeren",
+        "1 Pck. roter Tortenguss",
+        "1 Msp. Karmin",
+        "250 ml Wasser",
+        "2 EL Zucker"
+      ],
+      "instructions": [
+        "Erdbeeren halbieren und auf den Boden legen.",
+        "Tortenguss, Karmin und Zucker mit dem Wasser aufkochen und darüber verteilen."
+      ],
+      "ingredients": [
+        {
+          "raw": "500 g Erdbeeren",
+          "canonical_name": "erdbeere",
+          "amount": 500,
+          "unit": "g",
+          "role": "defining",
+          "context": "any",
+          "heat": "unknown"
+        },
+        {
+          "raw": "1 Pck. roter Tortenguss",
+          "canonical_name": "roter tortenguss",
+          "amount": 1,
+          "unit": "packung",
+          "role": "defining",
+          "context": "any",
+          "heat": "heated"
+        },
+        {
+          "raw": "1 Msp. Karmin",
+          "canonical_name": "karmin",
+          "amount": 1,
+          "unit": "msp",
+          "role": "supporting",
+          "context": "any",
+          "heat": "heated"
+        },
+        {
+          "raw": "250 ml Wasser",
+          "canonical_name": "wasser",
+          "amount": 250,
+          "unit": "ml",
+          "role": "supporting",
+          "context": "any",
+          "heat": "heated"
+        },
+        {
+          "raw": "2 EL Zucker",
+          "canonical_name": "zucker",
+          "amount": 2,
+          "unit": "el",
+          "role": "supporting",
+          "context": "any",
+          "heat": "heated"
+        }
+      ],
+      "expected": {
+        "default": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
+        "histamine": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
+        "histamine-not-fresh": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
+        "histamine-avoid-only": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
+        "lactose": "Yellow (uncertain): Zucker",
+        "lactose-strict": "Yellow (uncertain): Zucker",
+        "vegetarian": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft",
+        "vegan": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft",
+        "gluten": "Yellow (uncertain): Zucker",
+        "default+vegan": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft",
+        "fructans-small-fine": "Yellow (uncertain): Zucker",
+        "own-experience": "Yellow (uncertain): Erdbeere, Roter Tortenguss, Karmin, Zucker",
+        "household": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft"
+      },
+      "avoid": {
+        "Salicylates": "Red: Erdbeere (no substitute)",
+        "Insects": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft"
+      }
+    },
+    {
       "id": "lupinen-pfannkuchen",
       "title": "Lupinen-Pfannkuchen",
       "servings": 4,
@@ -1365,7 +1446,7 @@
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Red: Lupinenmehl (no substitute)",
         "Legumes": "Red: Lupinenmehl (no substitute)",
-        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung ohne Weizenstärke"
       }
     },
     {
@@ -1843,7 +1924,7 @@
         "Almond": "Red: Mandelblättchen (no substitute)",
         "PollenFoods": "Red: Apfel (no substitute)",
         "BirchPollenFoods": "Red: Apfel (no substitute)",
-        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung ohne Weizenstärke"
       }
     },
     {
@@ -2311,7 +2392,7 @@
         "Hazelnut": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "PollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "BirchPollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
-        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung ohne Weizenstärke"
       }
     },
     {

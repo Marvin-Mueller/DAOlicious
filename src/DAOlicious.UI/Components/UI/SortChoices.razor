@@ -1,0 +1,38 @@
+@using DAOlicious.Web.Recipes
+
+@* The orders of the recipe list as links, so every order is an address like the filters. *@
+<ul class="list sort-choices">
+    @foreach (var sort in Sorts)
+    {
+        <li>
+            <a class="sort-choices__item" href="@((View with { Sort = sort }).Url())" aria-current="@(sort == View.Sort ? "true" : null)">
+                <span>@RecipeListText.Sort(T, sort)</span>
+                @if (sort == View.Sort)
+                {
+                    <Icon Name="check" />
+                }
+            </a>
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>The list view the page shows.</summary>
+    [Parameter, EditorRequired] public RecipeListView View { get; set; } = new();
+
+    /// <summary>Some recipe has a season: offer "in season first".</summary>
+    [Parameter] public bool OffersSeason { get; set; }
+
+    /// <summary>The household's stars are known here: offer "most stars".</summary>
+    [Parameter] public bool OffersStars { get; set; } = true;
+
+    private IEnumerable<RecipeSort> Sorts => new[]
+    {
+        RecipeSort.Fit, RecipeSort.Season, RecipeSort.Time, RecipeSort.Newest, RecipeSort.Stars, RecipeSort.Title,
+    }.Where(sort => sort == View.Sort || sort switch
+    {
+        RecipeSort.Season => OffersSeason,
+        RecipeSort.Stars => OffersStars,
+        RecipeSort.Fit or RecipeSort.Title or RecipeSort.Time or RecipeSort.Newest or _ => true,
+    });
+}

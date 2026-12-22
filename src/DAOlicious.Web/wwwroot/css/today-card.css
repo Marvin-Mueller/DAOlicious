@@ -17,7 +17,7 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--tap-min);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
 }
 .today-card__more {
     text-decoration: underline;
@@ -32,7 +32,7 @@
     color: var(--color-text);
     text-decoration: none;
 }
-.today-card__none { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.today-card__none { margin: 0; font: var(--type-footnote); color: var(--color-text-2); }
 /* "Gemeinsam wählen" and "Mit Vorrat kochen" side by side, equally wide (prototype). */
 .today-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .today-card__actions > *, .today-card__actions .vote__actions .btn { flex: 1 1 10rem; }
@@ -76,10 +76,10 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     color: var(--color-text-2);
 }
-.today-hero__title { font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.15; }
+.today-hero__title { font: var(--type-headline); font-family: var(--font-display); line-height: 1.15; }
 .today-card__row--hero > .today-card__meal { display: none; }
 .today-card__row--hero { justify-content: flex-end; }
 .today-card__row--hero:not(:has(.today-card__cooked, .today-card__logged)) { display: none; }

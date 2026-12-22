@@ -30,6 +30,19 @@
       }
     },
     {
+      "code": "2000000000053",
+      "product": {
+        "product_name_de": "Reisbeilage Demo",
+        "brands": "Demo",
+        "quantity": "250 g",
+        "lang": "de",
+        "ingredients_text_de": "Reis, Kartoffeln. Hergestellt in einem Betrieb, der auch glutenhaltiges Getreide verarbeitet.",
+        "traces_tags": [],
+        "labels_tags": [],
+        "last_modified_t": 1764547200
+      }
+    },
+    {
       "code": "2000000000039",
       "product": {
         "product_name_de": "Gemüsebrühe Demo",

@@ -37,6 +37,10 @@ _SPICE_UNITS = frozenset(
     {"tl", "el", "msp", "prise", "prisen", "teeloeffel", "essloeffel", "messerspitze"}
 )
 
+#: Cuts that fish and meat share: the animal in front picks the icon ("Störsteak").
+_CUT = re.compile(r"(?<=[a-z]{3})(?:(?:filet|steak|loin|ruecken|baeckchen)s?)+$")
+_FISH_ICONS = frozenset({"fish", "salmon"})
+
 
 @cache
 def _stems() -> tuple[tuple[str, str], ...]:
@@ -62,6 +66,11 @@ def _match(name: str | None) -> str | None:
     words = content_words(name)
     if not words:
         return None
+    animal = _longest([_CUT.sub("", word) for word in words])
+    return animal if animal in _FISH_ICONS else _longest(words)
+
+
+def _longest(words: list[str]) -> str | None:
     return next((icon for stem, icon in _stems() if stem_in(words, stem)), None)
 
 

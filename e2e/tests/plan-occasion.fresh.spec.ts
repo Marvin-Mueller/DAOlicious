@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
 
 // Occasions on the week plan (docs/features/occasions.md): "Anlass" names a day's meal with a serving
 // time, the dish of that meal shows its course, "Ablauf" opens the timeline counted back from
@@ -51,13 +51,23 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await timeline.getByRole('button', { name: 'Fertig' }).click();
   await expect(timeline).toBeHidden();
 
+  // The menu card opens with the occasion's name and the dish under its course.
+  await block.getByRole('link', { name: 'Menükarte für Geburtstag' }).click();
+  await expect(page).toHaveURL(/\/week\/menu\?occasion=/);
+  const card = page.getByTestId('menu-cover');
+  await expect(card.getByRole('heading', { name: 'Geburtstag' })).toBeVisible();
+  await expect(card).toContainText(/Vorspeise|Hauptgang|Dessert/);
+  await expect(card).toContainText('Kartoffelstock');
+  await expectNoHorizontalScroll(page);
+  await page.goto(`/week?from=${day}`);
+
   // Removing the occasion keeps the dish, which shows its meal again.
   await afterPost(page, () => block.getByRole('button', { name: 'Anlass entfernen' }).click());
   await expect(page.getByTestId('plan-occasion')).toHaveCount(0);
   await expect(meal.locator('.plan-meal__slot')).toHaveText('Abendessen');
 
   // Tidy up.
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
   expect(errors).toEqual([]);
 });

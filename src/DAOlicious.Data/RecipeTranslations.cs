@@ -176,7 +176,8 @@ public static class RecipeTranslations
     private static SubstitutionDto Localize(SubstitutionDto sub, ContentLanguage language) =>
         sub with
         {
-            ToDisplay = language.Pick(sub.ToDisplay, sub.ToDisplayNames),
+            GermanName = sub.GermanName ?? sub.ToDisplay,
+            ToDisplay = language.Pick(sub.GermanName ?? sub.ToDisplay, sub.ToDisplayNames),
             Note = language.Pick(sub.Note, sub.NoteNames),
             Product = sub.Product is { } product ? language.Pick(product, sub.ProductNames) : null,
         };

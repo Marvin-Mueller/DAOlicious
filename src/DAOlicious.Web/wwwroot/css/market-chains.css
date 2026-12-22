@@ -4,8 +4,7 @@
 .market-chains { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); scroll-margin-top: var(--space-6); }
 .market-chains__label {
     margin: 0;
-    font-size: var(--text-xs);
-    font-weight: var(--weight-strong);
+    font: var(--type-caption);
     color: var(--color-text-2);
 }
 .market-chains .hint { margin: 0; }
@@ -13,4 +12,4 @@
 /* Grouped by kind of shop: a quiet label above each kind's chips. */
 .market-chains__groups { display: grid; gap: var(--space-3); }
 .market-chains__kind { display: grid; gap: var(--space-1); }
-.market-chains__kind-label { margin: 0; font-size: var(--text-xs); color: var(--color-text-2); }
+.market-chains__kind-label { margin: 0; font: var(--type-footnote); color: var(--color-text-2); }

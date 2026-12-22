@@ -1,0 +1,159 @@
+/* The printed menu (/week/menu, docs/features/menu-booklet.md): on screen the sheets lie under the options as
+   paper, printed each starts a page. Paper is always light, so the preview shows what comes out
+   of the printer; tints print too (print-color-adjust), nothing is a full-page fill. */
+
+.menu-booklet { max-width: var(--content-max); margin-inline: auto; }
+
+.menu-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-4); }
+.menu-options__name { grid-column: 1 / -1; }
+.menu-options .input { width: 100%; min-width: 0; }
+.menu-options .menu-options__part { border: 0; }
+.menu-booklet__print { margin-top: var(--space-4); }
+.menu-booklet__print[hidden] { display: none; }
+
+.menu-sheets { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+.menu-paper {
+    color-scheme: light;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--space-6) var(--space-5);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-card);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+.menu-paper h2, .menu-paper h3, .menu-paper p, .menu-paper ul, .menu-paper ol { margin: 0; }
+.menu-paper ul, .menu-paper ol { padding: 0; list-style: none; }
+/* In running text on paper the swap is a coloured word, not a chip: no gaps, wraps like text. */
+.menu-paper mark.adapted { padding: 0; background: none; font: inherit; font-weight: var(--weight-strong); white-space: normal; }
+.menu-paper__kicker { font: var(--type-subhead); font-weight: var(--weight-strong); color: var(--color-accent); }
+.menu-paper__running {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-line);
+    font: var(--type-footnote);
+    color: var(--color-text-2);
+}
+.menu-paper__foot { font: var(--type-footnote); color: var(--color-text-2); }
+
+/* Overview: name, the menu's own ingredients as drawings, then a block per day. */
+.menu-cover { gap: var(--space-4); }
+.menu-cover__head { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); }
+.menu-cover__title {
+    font: var(--type-large-title);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.menu-cover__icons { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-accent); }
+.menu-cover__icons .amount-line__icon { display: block; width: 2rem; height: 2rem; margin: 0; color: inherit; }
+.menu-cover > .menu-paper__foot { margin-top: auto; padding-top: var(--space-4); }
+
+.menu-day {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface-2);
+    border-radius: var(--radius-inner);
+    break-inside: avoid;
+}
+.menu-day__name { font: var(--type-title-3); }
+.menu-day__date { font: var(--type-footnote); color: var(--color-text-2); }
+.menu-day__occasion { font: var(--type-footnote); font-weight: var(--weight-strong); color: var(--color-accent); }
+.menu-day__meal { font-weight: var(--weight-regular); color: var(--color-text-2); }
+.menu-day__meals, .menu-day__dishes { display: grid; gap: var(--space-2); align-content: start; }
+.menu-dish { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; }
+.menu-dish__label { grid-column: 1; font: var(--type-footnote); color: var(--color-text-2); }
+.menu-dish__title { grid-column: 2; font: var(--type-body); overflow-wrap: anywhere; }
+.menu-dish__kept { display: block; font: var(--type-footnote); color: var(--color-text-2); }
+.menu-dish__no { grid-column: 3; font: var(--type-card-title); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+
+/* One occasion: a card for the table, centred, the dishes in the display face. */
+.menu-cover--card { text-align: center; }
+.menu-cover--card .menu-cover__icons { justify-content: center; }
+.menu-cover--card .menu-day { padding: 0; background: none; }
+.menu-cover--card .menu-day__dishes { gap: var(--space-8); }
+.menu-cover--card .menu-dish { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.menu-cover--card .menu-dish__title { font: var(--type-title-2); text-wrap: balance; }
+
+/* A recipe: number and title, then the ingredients beside the steps where there is room. */
+.menu-recipe { gap: var(--space-5); }
+.menu-recipe__head { display: flex; align-items: flex-start; gap: var(--space-4); }
+.menu-recipe__no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font: var(--type-title-2);
+}
+.menu-recipe__title { font: var(--type-title-1); letter-spacing: var(--tracking-display); text-wrap: balance; overflow-wrap: anywhere; }
+.menu-recipe__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font: var(--type-subhead); color: var(--color-text-2); }
+.menu-recipe__party::before { content: "· "; }
+.menu-recipe__body { display: grid; gap: var(--space-6); }
+.menu-recipe__body h3 { font: var(--type-title-3); margin-bottom: var(--space-3); }
+.menu-recipe__ingredients { align-self: start; padding: var(--space-5); background: var(--color-surface-2); border-radius: var(--radius-inner); }
+.menu-recipe__ingredients ul { display: grid; gap: var(--space-2); font: var(--type-callout); }
+.menu-recipe__ingredients li { break-inside: avoid; }
+.menu-recipe__ingredients .amount-line { grid-template-columns: minmax(3.75em, max-content) minmax(0, 1fr); }
+.menu-recipe__ingredients .amount-line__qty { justify-content: flex-start; text-align: start; font-weight: var(--weight-strong); }
+.menu-recipe__swap { display: block; font: var(--type-footnote); color: var(--color-text-2); }
+.menu-recipe__note { margin-top: var(--space-3) !important; font: var(--type-footnote); color: var(--color-text-2); }
+.menu-recipe__steps ol { display: grid; gap: var(--space-4); counter-reset: menu-step; }
+.menu-recipe__steps li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); counter-increment: menu-step; break-inside: avoid; font: var(--type-body); }
+.menu-recipe__steps li::before { content: counter(menu-step); font: var(--type-title-3); color: var(--color-accent); }
+
+.menu-paper .menu-recipe__split { margin-bottom: var(--space-1); font: var(--type-callout); font-weight: var(--weight-strong); color: var(--color-accent); }
+
+.menu-shopping { gap: var(--space-5); }
+.menu-shopping__groups { columns: 15rem 2; column-gap: var(--space-8); }
+.menu-shopping__group { break-inside: avoid; margin-bottom: var(--space-5); }
+.menu-shopping__group h3 { font: var(--type-headline); margin-bottom: var(--space-2); }
+.menu-shopping__group li { position: relative; padding: var(--space-1) 0 var(--space-1) var(--space-6); font: var(--type-callout); break-inside: avoid; }
+.menu-shopping__group li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 1px solid var(--color-control-line);
+}
+.menu-shopping__qty { color: var(--color-text-2); white-space: nowrap; }
+
+@container (min-width: 34rem) {
+    .menu-day { grid-template-columns: 9rem minmax(0, 1fr); }
+    .menu-cover--card .menu-day { grid-template-columns: minmax(0, 1fr); }
+    .menu-recipe__body { grid-template-columns: 15rem minmax(0, 1fr); }
+}
+@media (min-width: 48rem) {
+    .menu-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .menu-options__name { grid-column: span 2; }
+    .menu-options__part { grid-column: span 2; }
+    /* A menu card has no dates beside its name. */
+    .menu-options--card .menu-options__name { grid-column: 1 / -1; }
+    .menu-paper { padding: var(--space-12); }
+}
+
+@media print {
+    .menu-booklet { max-width: none; }
+    .menu-booklet > .page-header, .menu-options, .menu-booklet__print { display: none !important; }
+    .menu-sheets { display: block; margin: 0; }
+    .menu-paper { padding: 0; box-shadow: none; border-radius: 0; background: none; break-after: page; }
+    .menu-paper:last-child { break-after: auto; }
+    .menu-cover--card .menu-cover__head { margin-top: auto; }
+    .menu-cover__icons .amount-line__icon { display: block; }
+}
+/* Fills the page so the disclaimer sits at its foot; landscape is lower than this and would spill over. */
+@media print and (orientation: portrait) {
+    .menu-cover { min-height: 23cm; }
+}

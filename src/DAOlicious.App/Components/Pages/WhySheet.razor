@@ -1,12 +1,11 @@
 @page "/recipe/{Id}/why/{Number:int}"
-@using DAOlicious.App.Demo
-@inject DemoRecipes Recipes
+@inject AppRecipes Recipes
 
 @* Why an ingredient is marked, in a native sheet (ADR 0088); the content is the web's. *@
 @if (Recipes.Flag(Id, Number) is { } flag)
 {
     <h1 class="sheet__title">@T["Recipe.Why.Open", flag.DisplayName]</h1>
-    <WhyReason Flag="flag" Settings="[.. DemoRecipes.People.Select(p => p.Settings)]" SwapHref="@AppRoutes.Swap(Id, Number)" />
+    <WhyReason Flag="flag" Settings="[.. Recipes.People.Select(p => p.Settings)]" SwapHref="@AppRoutes.Swap(Id, Number)" />
 }
 
 @code {

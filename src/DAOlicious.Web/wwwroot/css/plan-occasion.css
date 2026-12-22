@@ -12,8 +12,8 @@
     scroll-margin-top: var(--space-4);
 }
 .plan-occasion__head { display: grid; gap: var(--space-1); }
-.plan-occasion__title { font-size: var(--text-md); font-weight: var(--weight-strong); margin: 0; }
-.plan-occasion__meta { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+.plan-occasion__title { font: var(--type-headline); margin: 0; }
+.plan-occasion__meta { margin: 0; font: var(--type-subhead); color: var(--color-text-2); }
 .plan-occasion__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .plan-occasion__actions form { margin-left: auto; }
 .plan-occasion__time { max-width: 10rem; }
@@ -28,9 +28,9 @@
 .timeline__time { font-variant-numeric: tabular-nums; font-weight: var(--weight-strong); }
 .timeline__text { display: grid; gap: 2px; min-width: 0; }
 .timeline__title { overflow-wrap: anywhere; }
-.timeline__meta { font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
+.timeline__meta { font: var(--type-subhead); color: var(--color-text-2); overflow-wrap: anywhere; }
 
 @media print {
-    .plan-occasion__actions form,
+    .plan-occasion__actions,
     .plan-day__occasion { display: none; }
 }

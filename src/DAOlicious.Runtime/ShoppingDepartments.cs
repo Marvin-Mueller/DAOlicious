@@ -10,6 +10,9 @@ public static class ShoppingDepartments
     /// <summary>Key for own entries, unknown ingredients and entries added before departments existed.</summary>
     public const string Other = "other";
 
+    /// <summary>Form value of "no department picked": the server guesses one from the name.</summary>
+    public const string Automatic = "";
+
     /// <summary>
     /// All keys in the default walking order for a store the household has not walked yet (ADR
     /// 0079): fresh produce at the entrance, shelf goods in the middle, chilled and frozen last so

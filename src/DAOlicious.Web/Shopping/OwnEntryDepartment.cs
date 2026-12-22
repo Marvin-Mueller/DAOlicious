@@ -13,9 +13,6 @@ namespace DAOlicious.Web.Shopping;
 public sealed partial class OwnEntryDepartment(
     IRecipeQuery recipes, ShoppingAisleMemory memory, ILogger<OwnEntryDepartment> logger)
 {
-    /// <summary>Form value of the "Guess" option.</summary>
-    public const string GuessValue = "";
-
     private IReadOnlyDictionary<string, string>? _known;
 
     /// <summary>

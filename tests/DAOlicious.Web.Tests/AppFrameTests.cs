@@ -42,12 +42,17 @@ public sealed partial class AppFrameTests
     [InlineData("/", "/recipe/42", FrameAction.Push)]
     [InlineData("/recipe/42", "/recipe/43?portions=2", FrameAction.Push)]
     [InlineData("/", "/sign-in", FrameAction.Push)]
+    [InlineData("/shopping", AppRoutes.Scan, FrameAction.Present)]
     [InlineData("/recipe/42", "/recipe/42/why/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42/swap/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42", FrameAction.Push)]
     [InlineData("/recipe/42", "/recipe/42/cook", FrameAction.Push)]
     [InlineData("/recipe/42/cook", "/recipe/42/cook#schritt-2", FrameAction.Stay)]
     [InlineData("/recipe/42/cook", "/recipe/42/swap/1", FrameAction.Present)]
+    [InlineData("/", "/for", FrameAction.Present)]
+    [InlineData("/", "/filter?time=30&sort=zeit", FrameAction.Present)]
+    [InlineData("/", "/sort", FrameAction.Present)]
+    [InlineData("/filter?time=30", "/?time=60", FrameAction.SwitchTab)]
     [InlineData("/recipe/42", "/", FrameAction.SwitchTab)]
     [InlineData("/recipe/42", "/shopping?market=x", FrameAction.SwitchTab)]
     [InlineData("/", "/WEEK/", FrameAction.SwitchTab)]
@@ -102,7 +107,7 @@ public sealed partial class AppFrameTests
         Assert.Empty(recipe.Actions);
         Assert.Equal(["tried", "source", "edit"], recipe.Menu.Select(item => item.Id));
         Assert.Equal(["cook"], recipe.Dock.Select(item => item.Id));
-        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. recipe.Menu, .. recipe.Dock, .. CookChrome.For(texts, "").Actions],
+        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. AppChrome.ForShopping(texts).Actions, .. recipe.Menu, .. recipe.Dock, .. CookChrome.For(texts, "").Actions],
             item => AssertAppImage("bar", item.Icon));
     }
 
@@ -114,6 +119,21 @@ public sealed partial class AppFrameTests
         Assert.Equal("Woche", chrome.Title);
         Assert.Equal([new ChromeOpen("/help?from=%2Fweek"), new ChromeOpen("/profile")], chrome.Actions.Select(item => item.Action));
     }
+
+    [Fact]
+    public void Chrome_OfTheAppsShoppingList_StartsWithTheProductCheck()
+    {
+        var actions = AppChrome.ForShopping(Texts.For(UiLanguage.German)).ForApp().Actions;
+
+        Assert.Equal(["scan", "help", "settings"], actions.Select(item => item.Id));
+        Assert.Equal(new ChromeOpen(AppRoutes.Scan), actions[0].Action);
+    }
+
+    /// <summary>iOS ends an app that asks for the camera without saying why.</summary>
+    [Fact]
+    public void InfoPlist_SaysWhatTheCameraIsFor() =>
+        Assert.Contains("<key>NSCameraUsageDescription</key>",
+            File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Platforms", "iOS", "Info.plist")), StringComparison.Ordinal);
 
     [Fact]
     public void Chrome_OfARecipeInTheTrash_OffersNeitherEditNorDelete()

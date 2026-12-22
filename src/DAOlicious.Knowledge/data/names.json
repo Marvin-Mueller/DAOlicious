@@ -1747,6 +1747,30 @@
     "en": "Creamy and tangy, much like yoghurt.",
     "es": "Cremoso y ácido, parecido al yogur."
   },
+  "Sojajoghurt, mit Wasser verdünnt": {
+    "en": "Plain soy yoghurt thinned with water",
+    "es": "Yogur de soja natural diluido con agua"
+  },
+  "Mit kaltem Wasser glatt rühren, dann salzen oder süssen wie das Original; schmeckt leicht nach Soja.": {
+    "en": "Stir smooth with cold water, then salt or sweeten like the original; tastes slightly of soy.",
+    "es": "Remover con agua fría hasta que quede liso y salar o endulzar como el original; sabe ligeramente a soja."
+  },
+  "Tamari ohne Weizen mit etwas Zitronensaft": {
+    "en": "Wheat-free tamari with a little lemon juice",
+    "es": "Tamari sin trigo con un poco de zumo de limón"
+  },
+  "Den Saft nach Geschmack zugeben. Etikett prüfen: als glutenfrei gekennzeichnet.": {
+    "en": "Add the juice to taste. Check the label: marked gluten-free.",
+    "es": "Añadir el zumo al gusto. Comprobar la etiqueta: marcado como sin gluten."
+  },
+  "Kokos-Aminos mit etwas Zitronensaft": {
+    "en": "Coconut aminos with a little lemon juice",
+    "es": "Aminos de coco con un poco de zumo de limón"
+  },
+  "Den Saft nach Geschmack zugeben. Kokos-Aminos sind milder und leicht süsslich; vergoren wie Sojasauce, helfen also nicht bei Histamin.": {
+    "en": "Add the juice to taste. Coconut aminos are milder and slightly sweet; fermented like soy sauce, so they do not help with histamine.",
+    "es": "Añadir el zumo al gusto. Los aminos de coco son más suaves y algo dulces; fermentados como la salsa de soja, así que no ayudan con la histamina."
+  },
   "Sojajoghurt, mit Sojadrink verdünnt": {
     "en": "Plain soy yoghurt thinned with soy drink",
     "es": "Yogur de soja natural diluido con bebida de soja"
@@ -2666,11 +2690,11 @@
   },
   "Weissmehl, weisser Reis oder helle Nudeln: Low-Nickel-Diäten erlauben sie, Vollkorn nur in kleinen Mengen; weniger Ballaststoffe. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
     "en": "White flour, white rice or plain pasta: low-nickel diets allow them, wholegrain only in small amounts; less fibre. Nickel levels vary widely; this list is less certain than the histamine list.",
-    "es": "Harina blanca, arroz blanco o pasta normal: las dietas bajas en níquel los permiten, lo integral solo en poca cantidad; menos fibra. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+    "es": "Harina blanca, arroz blanco o pasta normal: las dietas bajas en níquel los permiten, lo integral solo en poca cantidad; menos fibra. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
   },
   "Ohne Kakaomasse, also ohne den Nickel aus dem Kakao; schmeckt süsser und nach Vanille statt nach Schokolade. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
     "en": "No cocoa solids, so none of the nickel from cocoa; sweeter and tastes of vanilla rather than chocolate. Nickel levels vary widely; this list is less certain than the histamine list.",
-    "es": "Sin pasta de cacao, así que sin el níquel del cacao; más dulce y sabe a vainilla en vez de a chocolate. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+    "es": "Sin pasta de cacao, así que sin el níquel del cacao; más dulce y sabe a vainilla en vez de a chocolate. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
   },
   "Reisdrink": {
     "en": "Rice drink",
@@ -4155,7 +4179,7 @@
   },
   "Dünner und süsser als Haferdrink; Reis erlauben Low-Nickel-Diäten. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
     "en": "Thinner and sweeter than oat drink; low-nickel diets allow rice. Nickel levels vary widely; this list is less certain than the histamine list.",
-    "es": "Más líquida y dulce que la bebida de avena; las dietas bajas en níquel permiten el arroz. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+    "es": "Más líquida y dulce que la bebida de avena; las dietas bajas en níquel permiten el arroz. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
   },
   "Reismehl": {
     "en": "Rice flour",
@@ -4163,7 +4187,7 @@
   },
   "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
     "en": "Gluten-free like buckwheat, but without its nutty taste; the dough turns out a little more crumbly. Nickel levels vary widely; this list is less certain than the histamine list.",
-    "es": "Sin gluten como el trigo sarraceno, pero sin su sabor a nuez; la masa queda algo más quebradiza. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+    "es": "Sin gluten como el trigo sarraceno, pero sin su sabor a nuez; la masa queda algo más quebradiza. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
   },
   "Krume und Geschmack anders. Bei FODMAP-Diät Etikett prüfen: manche Sorten enthalten Inulin, Zichorienfaser oder Hülsenfruchtmehl.": {
     "en": "Different crumb and taste. On a low FODMAP diet, check the label: some kinds contain inulin, chicory fibre or legume flour.",
@@ -4175,7 +4199,87 @@
   },
   "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
     "en": "Without buckwheat and wheat; finer and without the nutty taste, cook for less time. Nickel levels vary widely; this list is less certain than the histamine list.",
-    "es": "Sin trigo sarraceno ni trigo; más finos y sin el sabor a nuez, cocer menos tiempo. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+    "es": "Sin trigo sarraceno ni trigo; más finos y sin el sabor a nuez, cocer menos tiempo. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Glutenfreies Paniermehl ohne Weizenstärke": {
+    "en": "Gluten-free breadcrumbs without wheat starch",
+    "es": "Pan rallado sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreies Brot ohne Weizenstärke": {
+    "en": "Gluten-free bread without wheat starch",
+    "es": "Pan sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Brötchen ohne Weizenstärke": {
+    "en": "Gluten-free bread rolls without wheat starch",
+    "es": "Panecillos sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreier Zwieback ohne Weizenstärke": {
+    "en": "Gluten-free rusks without wheat starch",
+    "es": "Biscotes sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Kekse ohne Weizenstärke": {
+    "en": "Gluten-free biscuits without wheat starch",
+    "es": "Galletas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Butterkekse ohne Weizenstärke": {
+    "en": "Gluten-free butter biscuits without wheat starch",
+    "es": "Galletas de mantequilla sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie vegane Kekse ohne Weizenstärke": {
+    "en": "Gluten-free vegan biscuits without wheat starch",
+    "es": "Galletas veganas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Ingwerkekse ohne Weizenstärke": {
+    "en": "Gluten-free ginger biscuits without wheat starch",
+    "es": "Galletas de jengibre sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Löffelbiskuits ohne Weizenstärke": {
+    "en": "Gluten-free sponge fingers without wheat starch",
+    "es": "Bizcochos de soletilla sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mehlmischung ohne Weizenstärke": {
+    "en": "Gluten-free flour mix without wheat starch",
+    "es": "Mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Gibt es fertig; oder gemahlene Cornflakes ohne Malz. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Sold ready-made; or use ground cornflakes without malt. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Se vende ya hecho; o usa copos de maíz sin malta, molidos. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Krume und Geschmack anders. Bei FODMAP-Diät Etikett prüfen: manche Sorten enthalten Inulin, Zichorienfaser oder Hülsenfruchtmehl. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Different crumb and taste. On a low FODMAP diet, check the label: some kinds contain inulin, chicory fibre or legume flour. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Miga y sabor distintos. Con una dieta baja en FODMAP, revisa la etiqueta: algunas variedades llevan inulina, fibra de achicoria o harina de legumbres. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch oder Ei. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; may contain milk or egg depending on the kind. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; según la variedad, contiene leche o huevo. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei oder Soja. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; may contain milk, egg or soy depending on the kind. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; según la variedad, contiene leche, huevo o soja. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; die Butter bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; the butter stays. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; la mantequilla se mantiene. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; ohne Butter, schmeckt weniger buttrig. Je nach Sorte mit Soja. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; without butter, tastes less buttery. Some kinds contain soy. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; sin mantequilla, sabe menos a mantequilla. Algunas variedades llevan soja. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; der Ingwer bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; the ginger stays. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; el jengibre se mantiene. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; das Ei bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; the egg stays. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; el huevo se mantiene. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Backverhalten anders; Mischungen mit Bindemittel nehmen. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Bakes differently; use a mix that contains a binder. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Se comporta distinto al hornear; usa una mezcla que lleve aglutinante. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Selbst gebacken: glutenfreie Mehlmischung in gleicher Menge statt Weizenmehl, etwas lockerer mit einem Teil Stärke. Das Ei bleibt. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-baked: the same amount of gluten-free flour mix instead of wheat flour, a little lighter with some starch in it. The egg stays. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecho en casa: la misma cantidad de mezcla de harinas sin gluten en lugar de harina de trigo, algo más esponjoso con una parte de almidón. El huevo se mantiene. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
   },
   "Glutenfreie Croissants": {
     "en": "Gluten-free croissants",
@@ -4474,6 +4578,22 @@
     "en": "Put it in the pan still frozen and cook it through. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
     "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
   },
+  "Klarer Tortenguss": {
+    "en": "Clear cake glaze",
+    "es": "Glaseado transparente para tartas"
+  },
+  "Ohne roten Farbstoff; mit rotem Fruchtsaft statt Wasser angerührt wird er trotzdem rot.": {
+    "en": "No red colouring; stirred with red fruit juice instead of water it still turns red.",
+    "es": "Sin colorante rojo; si lo preparas con zumo rojo en lugar de agua, queda rojo igualmente."
+  },
+  "Rote-Bete-Saft": {
+    "en": "Beetroot juice",
+    "es": "Zumo de remolacha"
+  },
+  "Tropfenweise zugeben, bis der Ton passt; färbt weniger kräftig.": {
+    "en": "Add drop by drop until the shade is right; the colour is less strong.",
+    "es": "Añádelo gota a gota hasta lograr el tono; colorea con menos fuerza."
+  },
   "Guss aus Speisestärke": {
     "en": "Starch glaze",
     "es": "Glaseado de almidón"
@@ -4501,5 +4621,550 @@
   "Soßenbinder": {
     "en": "Sauce thickener",
     "es": "Espesante para salsas"
+  },
+  "Agar-Agar": {
+    "en": "Agar-agar",
+    "es": "Agar-agar"
+  },
+  "Biskuit aus glutenfreier Mehlmischung": {
+    "en": "Sponge made with a gluten-free flour mix",
+    "es": "Bizcocho de mezcla de harinas sin gluten"
+  },
+  "Fester Tofu": {
+    "en": "Firm tofu",
+    "es": "Tofu firme"
+  },
+  "Frühlingszwiebelgrün": {
+    "en": "Spring onion greens",
+    "es": "Parte verde de la cebolleta"
+  },
+  "Geflügelhack (Pute oder Poulet)": {
+    "en": "Minced poultry (turkey or chicken)",
+    "es": "Carne picada de ave (pavo o pollo)"
+  },
+  "Gemahlene Sonnenblumenkerne": {
+    "en": "Ground sunflower seeds",
+    "es": "Pipas de girasol molidas"
+  },
+  "Gemüsebrühe": {
+    "en": "Vegetable broth",
+    "es": "Caldo de verduras"
+  },
+  "Gemüsefond": {
+    "en": "Vegetable stock",
+    "es": "Fondo de verduras"
+  },
+  "Geröstete Kürbiskerne": {
+    "en": "Toasted pumpkin seeds",
+    "es": "Pipas de calabaza tostadas"
+  },
+  "Glutenfreie Brötchen": {
+    "en": "Gluten-free bread rolls",
+    "es": "Panecillos sin gluten"
+  },
+  "Glutenfreie Butterkekse": {
+    "en": "Gluten-free butter biscuits",
+    "es": "Galletas de mantequilla sin gluten"
+  },
+  "Glutenfreie Haferflocken": {
+    "en": "Gluten-free rolled oats",
+    "es": "Copos de avena sin gluten"
+  },
+  "Glutenfreie Ingwerkekse": {
+    "en": "Gluten-free ginger biscuits",
+    "es": "Galletas de jengibre sin gluten"
+  },
+  "Glutenfreie Kekse": {
+    "en": "Gluten-free biscuits",
+    "es": "Galletas sin gluten"
+  },
+  "Glutenfreie Löffelbiskuits": {
+    "en": "Gluten-free sponge fingers",
+    "es": "Bizcochos de soletilla sin gluten"
+  },
+  "Glutenfreie Mehlmischung": {
+    "en": "Gluten-free flour mix",
+    "es": "Mezcla de harinas sin gluten"
+  },
+  "Glutenfreie Nudeln": {
+    "en": "Gluten-free pasta",
+    "es": "Pasta sin gluten"
+  },
+  "Glutenfreie Pasta": {
+    "en": "Gluten-free pasta",
+    "es": "Pasta sin gluten"
+  },
+  "Glutenfreie Penne": {
+    "en": "Gluten-free penne",
+    "es": "Penne sin gluten"
+  },
+  "Glutenfreie Spaghetti": {
+    "en": "Gluten-free spaghetti",
+    "es": "Espaguetis sin gluten"
+  },
+  "Glutenfreie vegane Kekse": {
+    "en": "Gluten-free vegan biscuits",
+    "es": "Galletas veganas sin gluten"
+  },
+  "Glutenfreier Zwieback": {
+    "en": "Gluten-free rusks",
+    "es": "Biscotes sin gluten"
+  },
+  "Glutenfreies Bier": {
+    "en": "Gluten-free beer",
+    "es": "Cerveza sin gluten"
+  },
+  "Glutenfreies Brot": {
+    "en": "Gluten-free bread",
+    "es": "Pan sin gluten"
+  },
+  "Glutenfreies Paniermehl": {
+    "en": "Gluten-free breadcrumbs",
+    "es": "Pan rallado sin gluten"
+  },
+  "Hafer-Kochcreme": {
+    "en": "Oat cooking cream",
+    "es": "Crema de avena para cocinar"
+  },
+  "Hefeflocken": {
+    "en": "Nutritional yeast flakes",
+    "es": "Copos de levadura nutricional"
+  },
+  "Knoblauchöl": {
+    "en": "Garlic oil",
+    "es": "Aceite de ajo"
+  },
+  "Knollensellerie": {
+    "en": "Celeriac",
+    "es": "Apionabo"
+  },
+  "Knollensellerie (als Püree)": {
+    "en": "Celeriac (mashed)",
+    "es": "Apionabo (en puré)"
+  },
+  "Kokosjoghurt (natur)": {
+    "en": "Plain coconut yoghurt",
+    "es": "Yogur de coco natural"
+  },
+  "Kürbis (püriert)": {
+    "en": "Pumpkin (puréed)",
+    "es": "Calabaza (en puré)"
+  },
+  "Lauchgrün": {
+    "en": "Leek greens",
+    "es": "Parte verde del puerro"
+  },
+  "Maisgriess (Polenta)": {
+    "en": "Maize semolina (polenta)",
+    "es": "Sémola de maíz (polenta)"
+  },
+  "Maisstärke": {
+    "en": "Cornflour",
+    "es": "Maicena"
+  },
+  "Paniertes Tofuschnitzel": {
+    "en": "Breaded tofu schnitzel",
+    "es": "Escalope de tofu empanado"
+  },
+  "Rote Bete (gekocht, püriert)": {
+    "en": "Beetroot (cooked, puréed)",
+    "es": "Remolacha (cocida, en puré)",
+    "de-CH": "Rande (gekocht, püriert)"
+  },
+  "Rote Linsen": {
+    "en": "Red lentils",
+    "es": "Lentejas rojas"
+  },
+  "Räuchertofu": {
+    "en": "Smoked tofu",
+    "es": "Tofu ahumado"
+  },
+  "Schnittlauch und etwas Knoblauchöl": {
+    "en": "Chives and a little garlic oil",
+    "es": "Cebollino y un poco de aceite de ajo"
+  },
+  "Soja-Kochcreme": {
+    "en": "Soy cooking cream",
+    "es": "Crema de soja para cocinar"
+  },
+  "Sojahack (Sojagranulat)": {
+    "en": "Soy mince (textured soy granules)",
+    "es": "Soja texturizada fina (granulado de soja)"
+  },
+  "Sojaschnetzel": {
+    "en": "Soy strips (textured soy)",
+    "es": "Soja texturizada en tiras"
+  },
+  "Sonnenblumenkernmus": {
+    "en": "Sunflower seed butter",
+    "es": "Crema de pipas de girasol"
+  },
+  "Süsskartoffel (als Püree)": {
+    "en": "Sweet potato (mashed)",
+    "es": "Boniato (en puré)"
+  },
+  "Tamari ohne Weizen": {
+    "en": "Wheat-free tamari",
+    "es": "Tamari sin trigo"
+  },
+  "Ungeschwefelte Variante": {
+    "en": "Unsulphured version",
+    "es": "Versión sin azufrar"
+  },
+  "Vegane Butterkekse": {
+    "en": "Vegan butter-style biscuits",
+    "es": "Galletas veganas tipo mantequilla"
+  },
+  "Veganer Blätterteig": {
+    "en": "Vegan puff pastry",
+    "es": "Hojaldre vegano"
+  },
+  "Veganer Kuchenteig": {
+    "en": "Vegan tart pastry",
+    "es": "Masa vegana para tarta"
+  },
+  "Veganer Mürbeteig": {
+    "en": "Vegan shortcrust pastry",
+    "es": "Masa quebrada vegana"
+  },
+  "Vegetarische Würstchen": {
+    "en": "Vegetarian sausages",
+    "es": "Salchichas vegetarianas"
+  },
+  "Vegetarischer Brotaufstrich": {
+    "en": "Vegetarian spread",
+    "es": "Paté vegetal para untar"
+  },
+  "Vegetarischer Hartkäse (mikrobielles Lab)": {
+    "en": "Vegetarian hard cheese (microbial rennet)",
+    "es": "Queso curado vegetariano (cuajo microbiano)"
+  },
+  "Vegetarischer Käse (mikrobielles Lab)": {
+    "en": "Vegetarian cheese (microbial rennet)",
+    "es": "Queso vegetariano (cuajo microbiano)"
+  },
+  "Als vegan gekennzeichnet, mit Pflanzenfett statt Butter; schmeckt weniger buttrig. Das Weizenmehl bleibt.": {
+    "en": "Labelled vegan, with vegetable fat instead of butter; tastes less buttery. The wheat flour stays.",
+    "es": "Etiquetado como vegano, con grasa vegetal en lugar de mantequilla; sabe menos a mantequilla. La harina de trigo se mantiene."
+  },
+  "Aus Mais oder Reis; etwas kürzer kochen.": {
+    "en": "Made from maize or rice; cook a little shorter.",
+    "es": "De maíz o arroz; cuécela un poco menos."
+  },
+  "Aus Mais, Reis oder Linsen; etwas kürzer kochen.": {
+    "en": "Made from maize, rice or lentils; cook a little shorter.",
+    "es": "De maíz, arroz o lentejas; cuécela un poco menos."
+  },
+  "Backverhalten anders; Mischungen mit Bindemittel nehmen.": {
+    "en": "Bakes differently; take a mix that contains a binder.",
+    "es": "Se comporta distinto al hornear; elige una mezcla con aglutinante."
+  },
+  "Bindet in Saucen, kocht nicht aus.": {
+    "en": "Binds sauces and does not split when boiled.",
+    "es": "Liga las salsas y no se corta al hervir."
+  },
+  "Bindet und lockert wie Weizenstärke, gleiche Menge.": {
+    "en": "Binds and lightens like wheat starch, same amount.",
+    "es": "Liga y da esponjosidad como el almidón de trigo, la misma cantidad."
+  },
+  "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden.": {
+    "en": "Still nuts, so only for people who tolerate nuts: mild and buttery, use them chopped or ground like the original nuts.",
+    "es": "Siguen siendo frutos secos, así que solo para quien los tolere: suaves y mantecosas, úsalas picadas o molidas como los frutos secos originales."
+  },
+  "Bäckt im Gratin gut, wird nicht ganz so cremig.": {
+    "en": "Bakes well in a gratin, turns out not quite as creamy.",
+    "es": "Se gratina bien, no queda tan cremosa."
+  },
+  "Cremig wie Cashewmus, aber weniger süss; in Saucen und Dressings mit etwas Wasser glatt rühren. Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind.": {
+    "en": "Creamy like cashew butter, but less sweet; for sauces and dressings, stir with a little water until smooth. Check the label to make sure traces of nuts are ruled out.",
+    "es": "Cremosa como la crema de anacardos, pero menos dulce; en salsas y aliños, mézclala con un poco de agua hasta que quede fina. Revisa en la etiqueta que se descarten trazas de frutos secos."
+  },
+  "Cremig, milder und leicht nach Kokos; ungesüsst nehmen. Ohne Soja und arm an FODMAP.": {
+    "en": "Creamy, milder and with a slight coconut taste; take an unsweetened one. Free of soy and low in FODMAPs.",
+    "es": "Cremoso, más suave y con un ligero sabor a coco; elígelo sin azúcar. Sin soja y bajo en FODMAP."
+  },
+  "Die Fruktane lösen sich nicht im Öl: Knoblauch in Öl anbraten und herausnehmen, oder fertiges Knoblauchöl.": {
+    "en": "Fructans do not dissolve in oil: fry garlic in the oil and take it out again, or use ready-made garlic oil.",
+    "es": "Los fructanos no se disuelven en el aceite: sofríe el ajo en aceite y retíralo, o usa aceite de ajo ya preparado."
+  },
+  "Dieselbe Frucht ohne Schwefel: auf «ungeschwefelt» auf der Packung achten. Meist dunkler und etwas fester.": {
+    "en": "The same fruit without sulphur: look for \"unsulphured\" on the pack. Usually darker and a little firmer.",
+    "es": "La misma fruta sin azufre: busca «sin azufrar» o «sin sulfitos» en el envase. Suele ser más oscura y algo más firme."
+  },
+  "Dünner und nussig.": {
+    "en": "Thinner and nutty.",
+    "es": "Más líquida y con sabor a frutos secos."
+  },
+  "Etikett prüfen: als glutenfrei gekennzeichnet.": {
+    "en": "Check the label: it must be marked gluten-free.",
+    "es": "Revisa la etiqueta: debe indicar «sin gluten»."
+  },
+  "Etwa ¾ TL Agar-Agar statt 6 Blatt Gelatine; muss kurz aufkochen.": {
+    "en": "About ¾ tsp agar-agar instead of 6 gelatine leaves; it has to boil briefly.",
+    "es": "Unas ¾ cucharaditas de agar-agar en lugar de 6 hojas de gelatina; tiene que hervir un momento."
+  },
+  "Etwas weniger süss: nach Geschmack mehr nehmen.": {
+    "en": "A little less sweet: add more to taste.",
+    "es": "Algo menos dulce: añade más al gusto."
+  },
+  "Faserig und herzhaft, enthält aber Gluten.": {
+    "en": "Fibrous and savoury, but contains gluten.",
+    "es": "Fibroso y sabroso, pero contiene gluten."
+  },
+  "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos.": {
+    "en": "Finely ground instead of the nuts; a little stronger in taste. With bicarbonate of soda in the dough, the inside sometimes turns greenish, which is harmless.",
+    "es": "Molidas finas en lugar de los frutos secos; de sabor algo más intenso. Con bicarbonato en la masa, el interior a veces se vuelve verdoso; es inofensivo."
+  },
+  "Fein gemahlen statt der Nüsse; zweite Wahl für alle, die auch Sonnenblumenkerne meiden. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos.": {
+    "en": "Finely ground instead of the nuts; second choice for people who avoid sunflower seeds too. The bake turns slightly greenish inside and tastes stronger, which is harmless.",
+    "es": "Molidas finas en lugar de los frutos secos; segunda opción para quien evita también las pipas de girasol. El interior queda algo verdoso y sabe más intenso; es inofensivo."
+  },
+  "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen.": {
+    "en": "Sold ready-made, for example based on sunflower seeds or beans; check the label.",
+    "es": "Se vende listo, por ejemplo a base de pipas de girasol o alubias; revisa la etiqueta."
+  },
+  "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei.": {
+    "en": "Sold ready-made; check the label, often with soy, gluten or egg.",
+    "es": "Se venden listas; revisa la etiqueta, a menudo llevan soja, gluten o huevo."
+  },
+  "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen oder Ei.": {
+    "en": "Sold ready-made; check the label, often with soy, wheat or egg.",
+    "es": "Se venden listas; revisa la etiqueta, a menudo llevan soja, trigo o huevo."
+  },
+  "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder.": {
+    "en": "For a sauce without tomato: cook the pumpkin until soft, purée it and season with a little acidity. Sweeter and milder.",
+    "es": "Para una salsa sin tomate: cuece la calabaza hasta que esté blanda, tritúrala y dale un toque ácido. Más dulce y suave."
+  },
+  "Für eine fleischlose Variante.": {
+    "en": "For a meat-free version.",
+    "es": "Para una versión sin carne."
+  },
+  "Gewürfelt und knusprig angebraten.": {
+    "en": "Diced and fried until crisp.",
+    "es": "En dados y frito hasta que esté crujiente."
+  },
+  "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden.": {
+    "en": "Gives colour and body like tomato, tastes earthier; round off with a little acidity.",
+    "es": "Da color y cuerpo como el tomate, sabe más a tierra; redondea con un toque ácido."
+  },
+  "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden.": {
+    "en": "Gives fruitiness and colour; round off with a little acidity to taste.",
+    "es": "Aporta fruta y color; redondea al gusto con un toque ácido."
+  },
+  "Gibt das Knoblaucharoma ohne Fruktane.": {
+    "en": "Gives the garlic flavour without fructans.",
+    "es": "Da el aroma del ajo sin fructanos."
+  },
+  "Gibt es fertig; oder gemahlene Cornflakes ohne Malz.": {
+    "en": "Sold ready-made; or use ground cornflakes without malt.",
+    "es": "Se vende listo; o usa copos de maíz molidos sin malta."
+  },
+  "Gleiche Menge, etwas flüssiger.": {
+    "en": "Same amount, a little runnier.",
+    "es": "La misma cantidad, algo más líquido."
+  },
+  "Gleiche Menge, etwas würziger.": {
+    "en": "Same amount, a little more aromatic.",
+    "es": "La misma cantidad, algo más aromático."
+  },
+  "Gleiche Menge; Glukosesirup enthält keinen freien Fruchtzucker.": {
+    "en": "Same amount; glucose syrup contains no free fructose.",
+    "es": "La misma cantidad; el jarabe de glucosa no contiene fructosa libre."
+  },
+  "Gröber und gelber, sonst ähnlich.": {
+    "en": "Coarser and yellower, otherwise similar.",
+    "es": "Más gruesa y amarilla, por lo demás parecida."
+  },
+  "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.": {
+    "en": "Drain well, dice and fry until well browned; marinate first.",
+    "es": "Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
+  },
+  "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie.": {
+    "en": "Good mashed, in a gratin and boiled; tastes of celery.",
+    "es": "Bueno en puré, gratinado y cocido; sabe a apio."
+  },
+  "In Currys und Eintöpfen; geben Biss und Eiweiss.": {
+    "en": "In curries and stews; they add bite and protein.",
+    "es": "En currys y guisos; aportan textura y proteína."
+  },
+  "Isomalt süsst nur halb so stark: halbe Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei.": {
+    "en": "Isomalt is only half as sweet: use half the amount of sugar. The recipe is then no longer sugar-free.",
+    "es": "La isomalta endulza solo la mitad: usa la mitad de azúcar. La receta deja de ser sin azúcar."
+  },
+  "Italienischer Hartkäse ohne tierisches Lab.": {
+    "en": "Italian-style hard cheese without animal rennet.",
+    "es": "Queso curado italiano sin cuajo animal."
+  },
+  "Knollensellerie weich kochen und pürieren; feiner und würziger als Kartoffelstock.": {
+    "en": "Cook the celeriac until soft and purée it; finer and more aromatic than mashed potato.",
+    "es": "Cuece el apionabo hasta que esté blando y tritúralo; más fino y aromático que el puré de patata."
+  },
+  "Lactit süsst nur etwa ein Drittel so stark: ein Drittel der Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei.": {
+    "en": "Lactitol is only about a third as sweet: use a third of the amount of sugar. The recipe is then no longer sugar-free.",
+    "es": "El lactitol endulza solo alrededor de un tercio: usa un tercio de la cantidad en azúcar. La receta deja de ser sin azúcar."
+  },
+  "Leicht kokosig.": {
+    "en": "Slight coconut taste.",
+    "es": "Ligero sabor a coco."
+  },
+  "Leicht süsslich; in Saucen und zum Backen gut.": {
+    "en": "Slightly sweet; good in sauces and for baking.",
+    "es": "Ligeramente dulce; buena en salsas y para hornear."
+  },
+  "Löst nur das Gluten, der Alkohol bleibt.": {
+    "en": "Only solves the gluten, the alcohol stays.",
+    "es": "Solo resuelve el gluten, el alcohol se mantiene."
+  },
+  "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen.": {
+    "en": "Leaner than beef or pork: add a little oil and season well.",
+    "es": "Más magra que la de ternera o cerdo: añade un poco de aceite y sazona bien."
+  },
+  "Maltit süsst etwas schwächer: rund zwei Drittel der Menge Zucker, nach Geschmack. Das Rezept ist dann nicht mehr zuckerfrei.": {
+    "en": "Maltitol is a little less sweet: use about two thirds of the amount of sugar, to taste. The recipe is then no longer sugar-free.",
+    "es": "El maltitol endulza algo menos: usa unos dos tercios de la cantidad en azúcar, al gusto. La receta deja de ser sin azúcar."
+  },
+  "Milder als Sesampaste; im Hummus und in Dressings gut.": {
+    "en": "Milder than sesame paste; good in hummus and dressings.",
+    "es": "Más suave que la pasta de sésamo; buena en hummus y aliños."
+  },
+  "Mit Pflanzenfett statt Butter; das Weizenmehl bleibt.": {
+    "en": "With vegetable fat instead of butter; the wheat flour stays.",
+    "es": "Con grasa vegetal en lugar de mantequilla; la harina de trigo se mantiene."
+  },
+  "Neutral im Geschmack, bäckt im Gratin gut.": {
+    "en": "Neutral in taste, bakes well in a gratin.",
+    "es": "De sabor neutro, se gratina bien."
+  },
+  "Neutral im Geschmack.": {
+    "en": "Neutral in taste.",
+    "es": "De sabor neutro."
+  },
+  "Neutral, schäumt und bindet ähnlich wie Milch.": {
+    "en": "Neutral, froths and binds much like milk.",
+    "es": "Neutra, espuma y liga de forma parecida a la leche."
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; bei Zöliakie individuelle Verträglichkeit beachten.": {
+    "en": "Only products labelled gluten-free; with coeliac disease, mind your individual tolerance.",
+    "es": "Solo productos etiquetados sin gluten; con celiaquía, ten en cuenta tu tolerancia individual."
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; das Ei bleibt.": {
+    "en": "Only products labelled gluten-free; the egg stays.",
+    "es": "Solo productos etiquetados sin gluten; el huevo se mantiene."
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; der Ingwer bleibt.": {
+    "en": "Only products labelled gluten-free; the ginger stays.",
+    "es": "Solo productos etiquetados sin gluten; el jengibre se mantiene."
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; die Butter bleibt.": {
+    "en": "Only products labelled gluten-free; the butter stays.",
+    "es": "Solo productos etiquetados sin gluten; la mantequilla se mantiene."
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch oder Ei.": {
+    "en": "Only products labelled gluten-free; contains milk or egg depending on the kind.",
+    "es": "Solo productos etiquetados sin gluten; según la variedad, contiene leche o huevo."
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei oder Soja.": {
+    "en": "Only products labelled gluten-free; contains milk, egg or soy depending on the kind.",
+    "es": "Solo productos etiquetados sin gluten; según la variedad, contiene leche, huevo o soja."
+  },
+  "Nur als glutenfrei gekennzeichnete Ware; ohne Butter, schmeckt weniger buttrig. Je nach Sorte mit Soja.": {
+    "en": "Only products labelled gluten-free; without butter, tastes less buttery. Contains soy depending on the kind.",
+    "es": "Solo productos etiquetados sin gluten; sin mantequilla, sabe menos a mantequilla. Según la variedad, con soja."
+  },
+  "Nur das Grüne nehmen, die weisse Knolle weglassen.": {
+    "en": "Use only the green part, leave out the white bulb.",
+    "es": "Usa solo la parte verde, sin el bulbo blanco."
+  },
+  "Nur die grünen Blätter nehmen, das Weisse weglassen.": {
+    "en": "Use only the green leaves, leave out the white part.",
+    "es": "Usa solo las hojas verdes, sin la parte blanca."
+  },
+  "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen, dann grob hacken; knusprig und nussig wie Sesam obendrauf, nur grösser und grün.": {
+    "en": "Toast in a dry pan until they start to pop, then chop coarsely; crunchy and nutty on top like sesame, only bigger and green.",
+    "es": "Tuéstalas en la sartén sin grasa hasta que empiecen a crujir y pícalas gruesas; crujientes y con sabor a nuez por encima como el sésamo, solo que más grandes y verdes."
+  },
+  "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf.": {
+    "en": "Toast in a dry pan until they start to pop; crunchy and nutty on top like the nuts.",
+    "es": "Tuéstalas en la sartén sin grasa hasta que empiecen a crujir; crujientes y sabrosas por encima como los frutos secos."
+  },
+  "Salzig-würzig, ohne Fischaroma.": {
+    "en": "Salty and savoury, without the fish flavour.",
+    "es": "Salada y sabrosa, sin aroma a pescado."
+  },
+  "Sehr fein gehackt und gut gekühlt; mit nassen Händen zu Kügeli formen. Magerer und lockerer als Brät.": {
+    "en": "Very finely minced and well chilled; shape into small balls with wet hands. Leaner and looser than sausage meat.",
+    "es": "Picada muy fina y bien fría; forma bolitas con las manos mojadas. Más magra y suelta que la masa de salchicha."
+  },
+  "Selbst gebacken: glutenfreie Mehlmischung in gleicher Menge statt Weizenmehl, etwas lockerer mit einem Teil Stärke. Das Ei bleibt.": {
+    "en": "Home-baked: the same amount of gluten-free flour mix instead of wheat flour, a little lighter with some of it as starch. The egg stays.",
+    "es": "Hecho en casa: la misma cantidad de mezcla de harinas sin gluten en lugar de harina de trigo, algo más esponjoso con una parte de almidón. El huevo se mantiene."
+  },
+  "Streicht und bindet ähnlich wie Mandelmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind.": {
+    "en": "Spreads and binds much like almond butter, but tastes more strongly of seeds; check the label to make sure traces of nuts are ruled out.",
+    "es": "Se unta y liga de forma parecida a la crema de almendras, pero sabe más a semillas; revisa en la etiqueta que se descarten trazas de frutos secos."
+  },
+  "Streicht und bindet ähnlich wie Nussmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind.": {
+    "en": "Spreads and binds much like nut butter, but tastes more strongly of seeds; check the label to make sure traces of nuts are ruled out.",
+    "es": "Se unta y liga de forma parecida a la crema de frutos secos, pero sabe más a semillas; revisa en la etiqueta que se descarten trazas de frutos secos."
+  },
+  "Streicht und bindet ähnlich, schmeckt nach Kernen statt nach Erdnuss; Etikett prüfen, ob Spuren von Erdnüssen ausgeschlossen sind.": {
+    "en": "Spreads and binds much the same, tastes of seeds instead of peanut; check the label to make sure traces of peanuts are ruled out.",
+    "es": "Se unta y liga de forma parecida, sabe a semillas en lugar de cacahuete; revisa en la etiqueta que se descarten trazas de cacahuetes."
+  },
+  "Süsser und weicher, gart schneller.": {
+    "en": "Sweeter and softer, cooks faster.",
+    "es": "Más dulce y blando, se hace antes."
+  },
+  "Süsser und weicher.": {
+    "en": "Sweeter and softer.",
+    "es": "Más dulce y blando."
+  },
+  "Tofu in Scheiben, panieren und in Öl braten.": {
+    "en": "Slice the tofu, coat it in breadcrumbs and fry it in oil.",
+    "es": "Corta el tofu en lonchas, empánalo y fríelo en aceite."
+  },
+  "Trocken ein Drittel der Fleischmenge; in Brühe einweichen, dann scharf anbraten.": {
+    "en": "Dry, a third of the amount of meat; soak in broth, then fry over high heat.",
+    "es": "En seco, un tercio de la cantidad de carne; remójala en caldo y dórala a fuego fuerte."
+  },
+  "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen.": {
+    "en": "Dry, a third of the amount of minced meat, left to swell in hot broth; good in sauces (Bolognese, chilli), season well.",
+    "es": "En seco, un tercio de la cantidad de carne picada, hidratada en caldo caliente; buena en salsas (boloñesa, chili), sazona bien."
+  },
+  "Trocken knapp die halbe Hackmenge; andere Textur, sämig.": {
+    "en": "Dry, just under half the amount of minced meat; a different, creamy texture.",
+    "es": "En seco, algo menos de la mitad de la cantidad de carne picada; otra textura, cremosa."
+  },
+  "Viele Käse gibt es mit mikrobiellem Lab; Etikett prüfen.": {
+    "en": "Many cheeses are sold with microbial rennet; check the label.",
+    "es": "Muchos quesos existen con cuajo microbiano; revisa la etiqueta."
+  },
+  "Würzig-käsig zum Bestreuen. Nicht bei Histaminintoleranz (Hefe).": {
+    "en": "Savoury and cheesy, for sprinkling. Not for histamine intolerance (yeast).",
+    "es": "Sabrosos y con gusto a queso, para espolvorear. No con intolerancia a la histamina (levadura)."
+  },
+  "Xylit süsst etwa gleich stark: gleiche Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei.": {
+    "en": "Xylitol is about as sweet: use the same amount of sugar. The recipe is then no longer sugar-free.",
+    "es": "El xilitol endulza casi igual: usa la misma cantidad de azúcar. La receta deja de ser sin azúcar."
+  },
+  "Zum Binden: halbe Menge, kalt anrühren.": {
+    "en": "For thickening: half the amount, stirred in cold water first.",
+    "es": "Para espesar: la mitad de la cantidad, disuelta antes en agua fría."
+  },
+  "Ähnliche Körnung, eigener Geschmack.": {
+    "en": "Similar grain size, a taste of its own.",
+    "es": "Grano parecido, sabor propio."
+  },
+  "Ähnliche Körnung, kürzer garen.": {
+    "en": "Similar grain size, cook it shorter.",
+    "es": "Grano parecido, cuécelo menos."
+  },
+  "Ähnlicher Biss, aber wässriger und milder; kürzer garen.": {
+    "en": "Similar bite, but more watery and milder; cook it shorter.",
+    "es": "Textura parecida, pero más acuoso y suave; cuécelo menos."
+  },
+  "Je nach Produkt. Beim Kauf auf das Etikett achten.": {
+    "en": "Depends on the product. Check the label when you buy it.",
+    "es": "Depende del producto. Revisa la etiqueta al comprarlo."
   }
 }
