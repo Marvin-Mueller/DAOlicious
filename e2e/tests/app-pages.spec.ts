@@ -1,0 +1,168 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// The native app's own content, tapped in a browser: tests/DAOlicious.AppPages.Host serves the
+// shared components with sample data in memory. Every test has a list of its own.
+test.use({ baseURL: process.env.E2E_APP_PAGES_URL ?? 'http://localhost:5243' });
+
+const item = (page: Page, name: string) => page.locator('.shop-item', { hasText: name });
+const group = (page: Page, department: string) => page.locator('.shop-group', { has: page.locator(`#shop-dept-${department}`) });
+
+const open = async (page: Page, query = '') => {
+  await page.goto(`/shopping${query}`);
+  // The page is there before it answers taps; the host marks when it does.
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+
+test('Shopping: a tapped line moves to "Erledigt" and back, and the focus goes on to the next one', async ({ page }) => {
+  await open(page);
+  await expect(page.getByText('4 offen')).toBeVisible();
+
+  await item(page, 'Milch').click();
+  await expect(page.getByText('3 offen')).toBeVisible();
+  await expect(group(page, 'dairy').locator('.shop-item', { hasText: 'Milch' })).toHaveCount(0);
+  await expect(item(page, 'Quark')).toBeFocused();
+
+  await page.getByText('Erledigt (1)').click();
+  await expect(item(page, 'Milch')).toHaveAttribute('aria-pressed', 'true');
+  await item(page, 'Milch').click();
+  await expect(page.getByText('4 offen')).toBeVisible();
+  await expect(group(page, 'dairy').locator('.shop-item', { hasText: 'Milch' })).toBeVisible();
+  await expect(page.getByText(/^Erledigt \(/)).toHaveCount(0);
+  await expect(item(page, 'Milch')).toBeFocused();
+});
+
+test('Shopping: ticking everything off ends with "Alles erledigt"', async ({ page }) => {
+  await open(page);
+  for (const [name, left] of [['Karotten', '3 offen'], ['Brot', '2 offen'], ['Milch', '1 offen']]) {
+    await item(page, name).click();
+    await expect(page.getByText(left)).toBeVisible();
+  }
+  await item(page, 'Quark').click();
+  await expect(page.getByText('Alles erledigt')).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Erledigt (4)' })).toBeFocused();
+});
+
+test('Shopping: after a tick, lines in new departments leave the focus in the field', async ({ page }) => {
+  await open(page);
+  await item(page, 'Karotten').click();
+  await expect(item(page, 'Brot')).toBeFocused();
+
+  const field = page.getByPlaceholder(/./);
+  await field.fill('Erbsen');
+  await page.getByLabel('Abteilung', { exact: true }).selectOption('produce');
+  await field.press('Enter');
+  await expect(group(page, 'produce').getByText('Erbsen')).toBeVisible();
+  await expect(field).toBeFocused();
+
+  await page.keyboard.type('Reis');
+  await page.keyboard.press('Enter');
+  await expect(item(page, 'Reis')).toBeVisible();
+  await expect(item(page, 'Brot')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('5 offen')).toBeVisible();
+});
+
+test('Shopping: an own line lands in the picked department, then field and picker start over', async ({ page }) => {
+  await open(page);
+  const field = page.getByPlaceholder(/./);
+  const picker = page.getByLabel('Abteilung', { exact: true });
+  await expect(picker).toBeHidden();
+
+  await field.fill('Erbsen');
+  await picker.selectOption('frozen');
+  await page.locator('.shop-add__btn').click();
+  await expect(group(page, 'frozen').getByText('Erbsen')).toBeVisible();
+  await expect(field).toHaveValue('');
+  await expect(picker).toBeHidden();
+
+  // The next line must not inherit the department.
+  await field.fill('Kerzen');
+  await expect(picker).toHaveValue('');
+  await field.press('Enter');
+  await expect(group(page, 'other').getByText('Kerzen')).toBeVisible();
+  await expect(page.getByText('6 offen')).toBeVisible();
+});
+
+test('Shopping: what the server refused is named until closed', async ({ page }) => {
+  await open(page, '?refused=Reis');
+  const notice = page.getByRole('alert').filter({ hasText: 'Nicht alles wurde übernommen' });
+  await expect(notice).toContainText('Reis');
+  await notice.getByRole('button', { name: 'Schließen' }).click();
+  await expect(notice).toHaveCount(0);
+});
+
+test('Shopping: without a list the page says why and tries again', async ({ page }) => {
+  await open(page, '?empty=true&trouble=ServerFailed');
+  await expect(page.getByRole('alert')).toContainText('Der Server hat gerade ein Problem');
+  await page.getByRole('button', { name: 'Nochmal versuchen' }).click();
+  await expect(page.locator('.loading-shape')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+const openScan = async (page: Page, query = '') => {
+  await page.goto(`/shopping/scan${query}`);
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+const typeNumber = async (page: Page, number: string) => {
+  await page.getByLabel('Oder Nummer eintippen').fill(number);
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click();
+};
+
+test('Scan: the camera comes first, its product is rated per person and ticks its line off', async ({ page }) => {
+  await openScan(page, '?camera=2000000000015');
+  await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  const panel = page.locator('.verdict-panel');
+  await expect(panel).toContainText('Passt nicht');
+  await expect(panel.locator('.why__item')).toContainText('Tomate');
+  await expect(panel.locator('.people__item', { hasText: 'Robin' })).toContainText('Passt');
+  await expect(page.getByText(/Daten: Open Food Facts, Stand/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Tomatensauce abhaken' }).click();
+  await expect(page.getByText('Tomatensauce abgehakt.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tomatensauce abhaken' })).toHaveCount(0);
+
+  // "Next product" reads again right away.
+  await page.getByRole('button', { name: 'Nächstes Produkt' }).click();
+  await expect(page.getByText('Wird bei Open Food Facts gesucht')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  await expect(page.getByText('Tomatensauce abgehakt.')).toHaveCount(0);
+});
+
+test('Scan: a typed number is checked, a wrong one stays for correction, a new product goes on the list', async ({ page }) => {
+  await openScan(page);
+  await expect(page.getByText('Kamera nicht verfügbar')).toBeVisible();
+  await typeNumber(page, '2000000000023');
+  await expect(page.getByRole('alert')).toContainText('Diese Nummer stimmt nicht.');
+  await expect(page.getByLabel('Oder Nummer eintippen')).toHaveValue('2000000000023');
+
+  await typeNumber(page, '2000 0000 0002 2');
+  await expect(page.locator('.verdict-panel')).toContainText('Passt laut Liste');
+  await page.getByRole('button', { name: 'Auf die Liste' }).click();
+  await expect(page.getByRole('button', { name: 'Haferdrink abhaken' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auf die Liste' })).toHaveCount(0);
+});
+
+test('Scan: a closed camera can be opened again, a failed one too, a refused one leaves the number field', async ({ page }) => {
+  await openScan(page, '?camera=closed');
+  await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toBeVisible();
+  await expect(page.getByText('Kamera nicht verfügbar')).toHaveCount(0);
+
+  await openScan(page, '?camera=failed');
+  await expect(page.getByText('Kamera nicht verfügbar')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toBeVisible();
+
+  await openScan(page, '?camera=refused');
+  await expect(page.getByText('Kamera nicht erlaubt')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toHaveCount(0);
+});
+
+test('Scan: an unknown product and a missing connection say so', async ({ page }) => {
+  await openScan(page);
+  await typeNumber(page, '2000000000039');
+  await expect(page.getByText('Produkt nicht gefunden')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auf die Liste' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Nächstes Produkt' }).click();
+  await typeNumber(page, '4006381333931');
+  await expect(page.getByText('Ohne Verbindung kann ich keine Produkte nachschlagen.')).toBeVisible();
+  await expect(page.getByLabel('Oder Nummer eintippen')).toHaveValue('4006381333931');
+});

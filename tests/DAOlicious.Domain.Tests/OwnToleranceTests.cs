@@ -203,4 +203,19 @@ public class OwnToleranceTests
         Assert.False(VerdictRule.IsLiftedByOwnExperience(tomato, [tolerant, Strict]));
         Assert.False(VerdictRule.IsLiftedByOwnExperience(tomato, [new IntoleranceSettings(false, true, true) { Tolerated = ["Tomate"] }]));
     }
+
+    [Theory]
+    [InlineData("Sonnenblumenkerne", true)]
+    [InlineData("sunflower seed butter", true)]
+    [InlineData("Butter", false)]
+    public void IsRefused_GermanNameBroadly_TranslatedNameStrictly(string refused, bool expected)
+    {
+        var substitute = new Substitution("tahini", "Sonnenblumenkernmus", CookingContext.Any, SubstitutionQuality.Acceptable, "")
+        {
+            TranslatedNames = ["Sunflower seed butter"],
+        };
+
+        Assert.Equal(expected, VerdictRule.IsRefused(substitute, IntoleranceSettings.Default with { NotTolerated = [refused] }));
+        Assert.False(VerdictRule.IsRefused(substitute, IntoleranceSettings.Default));
+    }
 }

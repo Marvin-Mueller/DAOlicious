@@ -1,0 +1,19 @@
+@using DAOlicious.Data
+@* One plain list of shopping lines. *@
+<ul class="list shop-list" aria-label="@Label">
+    @foreach (var line in Lines)
+    {
+        <li @key="line.Key">@Line(line)</li>
+    }
+</ul>
+
+@code {
+    /// <summary>The lines in their order.</summary>
+    [Parameter, EditorRequired] public IEnumerable<ShoppingLine> Lines { get; set; } = [];
+
+    /// <summary>One line as the page draws it.</summary>
+    [Parameter, EditorRequired] public RenderFragment<ShoppingLine> Line { get; set; } = default!;
+
+    /// <summary>Name of the list for screen readers; null when a heading above names it.</summary>
+    [Parameter] public string? Label { get; set; }
+}

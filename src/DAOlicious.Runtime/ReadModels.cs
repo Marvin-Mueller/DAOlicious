@@ -303,6 +303,12 @@ public sealed record SubstitutionDto(
     string? Icon = null)
 {
     /// <summary>
+    /// The German name once <see cref="ToDisplay"/> is shown in another language; null = it still is
+    /// the German one. People's own lists are compared with this name, never with the shown one.
+    /// </summary>
+    public string? GermanName { get; init; }
+
+    /// <summary>
     /// How much of the substitute, in which unit, for an original measured in
     /// <paramref name="unit"/>: the matching <see cref="Units"/> entry, else <see cref="Ratio"/>
     /// in the original's unit. A line without an <paramref name="amount"/> never changes its unit.

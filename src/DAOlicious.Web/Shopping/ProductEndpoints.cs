@@ -109,20 +109,32 @@ public static class ProductEndpoints
         }
 
         var address = $"{ShoppingEndpoints.PagePath}?{ScanParam}={barcode}";
+        var (product, job) = LookUp(barcode, products, jobs, time);
+        return (product, job) switch
+        {
+            (not null, _) => address,
+            (null, { } running) => $"{address}&{JobParam}={running.Id}",
+            (null, null) => $"{address}&{BusyParam}=1",
+        };
+    }
+
+    /// <summary>
+    /// The stored product, however old, and the job that fetches it when it is missing or older than
+    /// <see cref="RefreshAfter"/>. Neither means that <see cref="MaxLookupsPerMinute"/> is reached.
+    /// </summary>
+    /// <param name="barcode">Normalised barcode (<see cref="Gtin.Normalise"/>).</param>
+    /// <param name="products">The stored products.</param>
+    /// <param name="jobs">The import queue.</param>
+    /// <param name="time">The clock.</param>
+    public static (ProductReadModel? Product, ImportJob? Job) LookUp(
+        string barcode, IProductQuery products, IImportJobScheduler jobs, TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(products);
+        ArgumentNullException.ThrowIfNull(jobs);
+        ArgumentNullException.ThrowIfNull(time);
         var product = products.Find(barcode);
-        if (product is not null && time.GetUtcNow() - product.FetchedAt <= RefreshAfter)
-        {
-            return address;
-        }
-
-        if (LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute)
-        {
-            // A stored (old) answer still shows; only a new lookup has to wait.
-            return product is null ? $"{address}&{BusyParam}=1" : address;
-        }
-
-        var job = jobs.EnqueueProduct(barcode);
-        return product is null ? $"{address}&{JobParam}={job.Id}" : address;
+        var fresh = product is not null && time.GetUtcNow() - product.FetchedAt <= RefreshAfter;
+        return (product, fresh || LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute ? null : jobs.EnqueueProduct(barcode));
     }
 
     private static int LookupsInLastMinute(IImportJobScheduler jobs, TimeProvider time)

@@ -71,7 +71,12 @@ public sealed partial class SighiProfileRepository
             ("kakao", ["kakaobohne", "kakaobohnen", "kakaonibs"]),
             // Soy sauce under other spellings: all brewed like the listed "Sojasauce".
             ("sojasauce", ["sojasoße", "sojasosse", "soja-sauce", "shoyu", "tamari", "kecap manis", "teriyaki-sauce",
-                "teriyakisauce", "teriyaki"]),
+                "teriyakisauce", "teriyaki",
+                .. from eel in (string[])["unagi", "aal"]
+                   from link in (string[])["", " ", "-"]
+                   from sauce in (string[])["sauce", "sosse", "soße"]
+                   select eel + link + sauce,
+                "unagi tare", "unagi-tare"]),
             // Group entries ("all other vegetables", "kitchen herbs", "citrus fruits", "vegetable oils"):
             // only foods the list does not name on their own (an exact entry is looked up first).
             // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and
@@ -124,7 +129,7 @@ public sealed partial class SighiProfileRepository
             // Not egg white: the full list rates raw egg white as a liberator, the leaflet has no entry for it.
             ("ei", ["eier", "eigelb"]),
             ("knoblauch", ["knoblauchzehe"]),
-            ("backwaren", ["paniermehl", "panko", "brösmeli", "semmelbrösel"]),
+            ("backwaren", ["paniermehl", "panko", "brösmeli", "brosmen", "brotbrosmen", "semmelbrösel"]),
             ("maisstärke", ["maizena"]),
             ("erbse", ["erbsli"]),
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from daolicious_ingest import departments
+from daolicious_ingest import departments, ingredient_icons
 from daolicious_ingest.departments import OTHER, annotate, department_of
 from daolicious_ingest.write_db import create_schema, upsert_recipe
 
@@ -60,6 +60,32 @@ def test_short_stems_match_whole_words_only() -> None:
     # "ei" must not catch every word ending in -ei.
     assert department_of("Ei") == "dairy"
     assert department_of("Polenta-Brei") == "pantry"
+
+
+def test_marked_stems_match_whole_words_and_plurals_only() -> None:
+    assert department_of("Haie") == "meat-fish"
+    assert department_of("Renken") == "meat-fish"
+    assert department_of("Pad Thai") == "other"
+    assert department_of("gebrochene Mandeln") == "pantry"
+    assert department_of("Schalotten") == "produce"
+    assert department_of("Goldbutter") == "dairy"
+    assert department_of("Blaufelchen") == "meat-fish"
+    assert department_of("Waffelchen") == "other"
+
+
+def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
+    assert department_of("Brosmen") == "pantry"
+    for name in ("Brosmen Filet", "Brosmen-Filets", "Brosmen Rückenfilet", "Brosmen Steaks"):
+        assert department_of(name) == "meat-fish"
+        assert ingredient_icons.icon_of(name) == "fish"
+
+
+def test_the_glaze_for_eel_is_a_sauce() -> None:
+    names = ("Unagi-Sauce", "Unagi Sauce", "Unagisauce", "Unagisoße", "Unagi Tare", "Aal-Sauce")
+    for name in (*names, "Aalsauce"):
+        assert department_of(name) == "pantry"
+        assert ingredient_icons.icon_of(name) == "sauce-bottle"
+    assert department_of("Unagi") == "meat-fish"
 
 
 def test_order_lists_every_department_once_with_other_last() -> None:

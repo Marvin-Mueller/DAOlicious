@@ -96,3 +96,25 @@ public sealed record AppStoredRecipesResponse(string Version, IReadOnlyList<AppS
 public sealed record ErrorResponse(
     [property: JsonPropertyName("error")] string Error,
     [property: JsonPropertyName("detail")] string? Detail = null);
+
+/// <summary>How far the server is with a scanned product.</summary>
+public enum AppProductState
+{
+    /// <summary>The product is in the answer.</summary>
+    Found = 0,
+
+    /// <summary>It is being looked up; ask again with the answer's job.</summary>
+    Looking = 1,
+
+    /// <summary>The lookup did not work, e.g. because the source cannot be reached.</summary>
+    Failed = 2,
+
+    /// <summary>The household looked up too many new products within a minute.</summary>
+    Busy = 3,
+}
+
+/// <summary>Answer to a scanned barcode: the stored product with its flags, not rated for anyone (the device rates it).</summary>
+/// <param name="State">How far the server is.</param>
+/// <param name="Product">The product when <paramref name="State"/> is <see cref="AppProductState.Found"/>, else null.</param>
+/// <param name="Job">The running lookup when <paramref name="State"/> is <see cref="AppProductState.Looking"/>, else null.</param>
+public sealed record AppProductResponse(AppProductState State, ProductReadModel? Product = null, Guid? Job = null);
