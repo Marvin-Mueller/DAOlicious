@@ -118,6 +118,19 @@ public partial class FishNameTests
     [InlineData("räucherstörfilet")]
     [InlineData("blauhaifilet")]
     [InlineData("dornhai")]
+    [InlineData("brachsenfilet")]
+    [InlineData("brachsmen")]
+    [InlineData("turbotfilet")]
+    [InlineData("glattbuttfilet")]
+    [InlineData("barbenfilet")]
+    [InlineData("flussbarbe")]
+    [InlineData("rouget")]
+    [InlineData("meeraal")]
+    [InlineData("plötzenfilet")]
+    [InlineData("kingklip")]
+    [InlineData("sushi")]
+    [InlineData("gemischtes sushi")]
+    [InlineData("sashimi")]
     public void FishAllergy_IsNeverGreen(string name)
     {
         var settings = new IntoleranceSettings(HistamineActive: false, LactoseActive: false, AssumeFresh: true, Avoid: FoodTraits.Fish);
@@ -224,6 +237,41 @@ public partial class FishNameTests
         Assert.False(match.Contains.HasFlag(FoodTraits.Fish));
     }
 
+    /// <summary>"…sen" before a word with f holds the letters of "senf"; mustard itself brings its own f.</summary>
+    [Theory]
+    [InlineData("brachsenfilet", false)]
+    [InlineData("gemsenfilet", false)]
+    [InlineData("hasenfilets", false)]
+    [InlineData("hülsenfrüchte", false)]
+    [InlineData("honigsenffilet", true)]
+    [InlineData("feigensenffrüchte", true)]
+    [InlineData("senffilet", true)]
+    [InlineData("senfilet", true)]
+    [InlineData("dijonsenf", true)]
+    [InlineData("rosenfilet mit senf", true)]
+    public void Mustard_IsOnlyWhereTheWordSaysSo(string name, bool mustard) =>
+        Assert.Equal(mustard, Matcher.Match(name, $"200 g {name}").Contains.HasFlag(FoodTraits.Mustard));
+
+    /// <summary>Sushi names no filling: whatever is common in it may be, and no more is claimed.</summary>
+    [Theory]
+    [InlineData("sushi")]
+    [InlineData("gemischtes sushi")]
+    public void Sushi_MayHoldWhatIsCommonInIt(string name)
+    {
+        const FoodTraits common = FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs | FoodTraits.Egg
+            | FoodTraits.Milk | FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Sesame | FoodTraits.Mustard;
+        var match = Matcher.Match(name, $"12 Stück {name}");
+        Assert.Equal(FoodTraits.None, match.Contains);
+        Assert.Equal(common, match.MayContain);
+    }
+
+    [Theory]
+    [InlineData("sushi-reis")]
+    [InlineData("sushireis")]
+    [InlineData("reis für sushi")]
+    public void RiceForSushi_IsNoSushi(string name) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(name, $"300 g {name}").MayContain);
+
     /// <summary>Fish livers are no mammal meat, butterfish no butter.</summary>
     [Theory]
     [InlineData("dorschleber", FoodTraits.Meat | FoodTraits.MammalMeat)]
@@ -239,6 +287,8 @@ public partial class FishNameTests
 
     [Theory]
     [InlineData("bacalao")]
+    [InlineData("baccalà")]
+    [InlineData("baccala")]
     [InlineData("bottarga")]
     [InlineData("taramas")]
     [InlineData("taramosalata")]
@@ -261,6 +311,12 @@ public partial class FishNameTests
     [InlineData("charlotte")]
     [InlineData("ammerland butter")]
     [InlineData("schlemmerland käse")]
+    [InlineData("rhabarber")]
+    [InlineData("barbecuesauce")]
+    [InlineData("barbera")]
+    [InlineData("berliner krapfen")]
+    [InlineData("turbotomaten")]
+    [InlineData("plötzlich")]
     [InlineData("grapefruit (kerne entfernen, falls sie stören)")]
     [InlineData("unagi-sauce")]
     public void WordThatOnlyHoldsAFishName_IsNoFish(string name) =>

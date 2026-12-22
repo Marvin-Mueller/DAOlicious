@@ -33,22 +33,34 @@ Crustaceans shrimp
 Fish aal
 Fish aalrutte
 Fish aesche
+Fish aitel
 Fish anchovi
 Fish bacalao
+Fish baccala
+Fish barbe
 Fish barramundi
 Fish barsch
 Fish baudroie
 Fish blauhai
 Fish blauleng
 Fish bottarga
+Fish brachme
+Fish brachse
+Fish brachsme
 Fish branzino
 Fish brasse
 Fish brosme
 Fish bueckling
 Fish butterfisch
 Fish buttermakrele
+Fish buttfilet
 Fish cabillaud
+Fish cobia
 Fish colin
+Fish conger
+Fish congeraal
+Fish daurade
+Fish doebel
 Fish dorade
 Fish dornhai
 Fish dorsch
@@ -61,6 +73,7 @@ Fish fisch
 Fish fischleber
 Fish flunder
 Fish flussaal
+Fish flussbarbe
 Fish flusswels
 Fish fogosch
 Fish forelle
@@ -68,19 +81,25 @@ Fish gelbschwanzmakrele
 Fish geraeucherte forelle
 Fish geraeucherter fisch
 Fish geraeucherter lachs
+Fish glattbutt
 Fish goldbutt
+Fish grouper
 Fish hai
 Fish hamachi
 Fish hecht
 Fish heilbutt
 Fish hering
+Fish hiramasa
 Fish hoki
 Fish huchen
 Fish hundszunge
 Fish ikura
 Fish kabeljau
+Fish karausche
 Fish karpfen
 Fish kaviar
+Fish kingfish
+Fish kingklip
 Fish kliesche
 Fish knurrhahn
 Fish koehler
@@ -100,11 +119,16 @@ Fish maraene
 Fish marlin
 Fish masago
 Fish matjes
+Fish meeraal
 Fish meeraesche
 Fish meerbarbe
 Fish merlan
+Fish merluza
+Fish merluzzo
 Fish nagelrochen
+Fish omble
 Fish pangasius
+Fish ploetze
 Fish pollack
 Fish pollock
 Fish quappe
@@ -115,6 +139,7 @@ Fish raeucherforelle
 Fish raeucherlachs
 Fish raeucherstoer
 Fish raeucherwels
+Fish rapfen
 Fish raubwels
 Fish rauchlachs
 Fish reinanke
@@ -125,6 +150,7 @@ Fish rollmops
 Fish rotauge
 Fish rotbarbe
 Fish rotzunge
+Fish rouget
 Fish saibling
 Fish sardelle
 Fish sardine
@@ -132,6 +158,7 @@ Fish schleie
 Fish schnapper
 Fish scholle
 Fish schwertfisch
+Fish seeaal
 Fish seehecht
 Fish seelachs
 Fish seeteufel
@@ -143,8 +170,10 @@ Fish snapper
 Fish sprotte
 Fish steinbeisser
 Fish steinbutt
+Fish sterlet
 Fish stint
 Fish stoer
+Fish streifenbarbe
 Fish tarama
 Fish taramosalata
 Fish thon
@@ -153,6 +182,7 @@ Fish tilapia
 Fish tobiko
 Fish truesche
 Fish trueschenleber
+Fish turbot
 Fish unagi
 Fish waller
 Fish wels
@@ -1078,6 +1108,9 @@ Gos erbsli
 Gos falafel
 Gos hommus
 Gos houmous
+Gos huelsenfrucht
+Gos huelsenfruchtmehl
+Gos huelsenfruecht
 Gos hummus
 Gos humus
 Gos kichererbse
@@ -1186,6 +1219,9 @@ Legumes gruene bohne
 Legumes gruene bohnen
 Legumes hommus
 Legumes houmous
+Legumes huelsenfrucht
+Legumes huelsenfruchtmehl
+Legumes huelsenfruecht
 Legumes hummus
 Legumes humus
 Legumes kefe
@@ -1224,6 +1260,9 @@ MammalMeat cabanossi
 MammalMeat cervelat
 MammalMeat chorizo
 MammalMeat coppa
+MammalMeat gaems
+MammalMeat gams
+MammalMeat gems
 MammalMeat goetterspeise
 MammalMeat griebenschmalz
 MammalMeat hackepeter
@@ -1317,9 +1356,12 @@ Meat ente
 Meat fasan
 Meat fleischkaese
 Meat frikadelle
+Meat gaems
 Meat gaense
+Meat gams
 Meat gans
 Meat gefluegelschinken
+Meat gems
 Meat goetterspeise
 Meat griebenschmalz
 Meat hackbaell
@@ -1577,6 +1619,9 @@ Nickel heidensterz
 Nickel hoisin
 Nickel hommus
 Nickel houmous
+Nickel huelsenfrucht
+Nickel huelsenfruchtmehl
+Nickel huelsenfruecht
 Nickel hummus
 Nickel humus
 Nickel kakao

@@ -88,7 +88,12 @@ public sealed record TraitEntry(
     /// <summary>Starts of words that rule the entry out right after its key ("Butternuss-<b>Keks</b>e"), folded; null = none.</summary>
     IReadOnlyList<string>? NotBefore = null,
     /// <summary>Starts of the only words the entry holds before when a hyphen joins them ("Butternuss-<b>Würfel</b>"), folded; null = any.</summary>
-    IReadOnlyList<string>? HyphenBefore = null)
+    IReadOnlyList<string>? HyphenBefore = null,
+    /// <summary>
+    /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
+    /// folded; null = none.
+    /// </summary>
+    IReadOnlyList<string>? SpansBefore = null)
 {
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>

@@ -41,6 +41,8 @@ public sealed partial class TraitMatcher
         ["lactose"] = ["e", "er"],
         ["zungen"] = ["e"],
         ["filets"] = ["e"],
+        ["sushi"] = ["es", "e"],
+        ["sashimi"] = ["es", "e"],
     };
 
     /// <summary>Words without an ending that say how the food is cut, kept or sold, not what it is.</summary>
@@ -115,6 +117,11 @@ public sealed partial class TraitMatcher
     /// </summary>
     private static bool IsRuledOut(TraitEntry entry, string text, string? joined, int start)
     {
+        if (OnlySpansTwoParts(entry, text, start))
+        {
+            return true;
+        }
+
         var next = start + entry.Key.Length + 1;
         if (next >= text.Length)
         {
@@ -127,6 +134,13 @@ public sealed partial class TraitMatcher
                 && joined?.Contains(entry.Key + word, StringComparison.Ordinal) == true
                 && !StartsWithAny(known, word));
     }
+
+    /// <summary>
+    /// "Brachsen|filet" holds the letters of "senf" across its two parts. At the start of a word there is
+    /// no part before the key, so there it is the food itself.
+    /// </summary>
+    private static bool OnlySpansTwoParts(TraitEntry entry, string text, int start) =>
+        start > 0 && text[start - 1] != ' ' && StartsWithAny(entry.SpansBefore, text[(start + entry.Key.Length)..]);
 
     private static bool StartsWithAny(IReadOnlyList<string>? starts, string word) =>
         starts?.Any(start => word.StartsWith(start, StringComparison.Ordinal)) == true;
