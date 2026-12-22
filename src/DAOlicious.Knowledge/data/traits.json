@@ -113,12 +113,19 @@
   //   sausage   true = a sausage: a named species ("Rindswurst", "Geflügelbratwurst") does not
   //             cancel its "may be pork", because casing and fat need not come from that species
   //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
-  //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
+  //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan), and mince or sausage too
+  //   meatForm  true = what meat is made into ("hack", "wurst", "frikadelle"): right after a "protein"
+  //             word it is no meat ("Tofu-Hack", "Soja-Würstchen"); not after fish. Without "byTitle" it
+  //             is a product that is bound, so egg, milk or wheat then depend on the label [PLS]
+  //   meatFree  true = a brand of meat substitutes only ("quorn", "planted"): no meat word right after it is
+  //             meat, not even a species ("Quorn Chicken")
   //   bake      true = a finished bake or dish ("kuchen", "strudel", "nugget") or its sauce or spice mix: as the purpose of a line
   //             ("Butter für den Kuchen") it does not count, only as the ingredient. A gluten-free one may
   //             still hold gluten-free wheat starch, so "Wheat" then depends on the product [LAEKH]
   //             (TraitMatcher.Bakes.cs). In a joined name the first part is matched as a food of its own; a
   //             filling nobody knows leaves the line unchecked (TraitMatcher.Fillings.cs)
+  //   allergensOpen true = says nothing about allergens: the line counts as checked only by another entry or by
+  //             allergen-free.json ("Hirse" is, "Hirsebällchen" is not)
   //   coating   true = says how the food is coated ("paniert", "nugget"), not what it is: an unknown food stays unknown
   //   grain     what a word with gluten stands for next to a bake or a coating: "Dough" (a dough or batter),
   //             "Breading", "Flour" (flour and crumbs, both), "Cereal" (a grain mostly baked as flour: the dough
@@ -196,7 +203,8 @@
     // wheat allergy: the entries below keep "Wheat" although "glutenfrei" removes the gluten.
     { "key": "weizen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
     { "key": "buchweizen",  "match": "part",   "contains": ["Nickel", "Buckwheat"], "note": "Knotweed family, gluten-free [DZG]; an allergen of its own, not on the EU list [BW]",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weizenstaerke", "match": "part", "contains": ["Gluten", "Wheat"], "grain": "Dough", "note": "Starch carries no fructans [FOD]",
       "alternatives": [ { "toDisplay": "Maisstärke", "toCanonical": "maisstaerke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat"], "note": "Bindet und lockert wie Weizenstärke, gleiche Menge." } ] },
     { "key": "glutenfreie weizenstaerke", "match": "word", "contains": ["Wheat"], "note": "Codex wheat starch: gluten-free, still wheat [BFR]", "alternativesOf": "weizenstaerke" },
@@ -237,17 +245,35 @@
     { "key": "boulghour", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
     { "key": "boulgour", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
     { "key": "couscous",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
-      "alternatives": [ { "toDisplay": "Hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Grössere Körner und weniger locker als Couscous; länger garen." } ] },
     { "key": "griess",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Maisgriess (Polenta)", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Gröber und gelber, sonst ähnlich." } ] },
     { "key": "maisgriess",  "match": "part" },
     { "key": "reisgriess",  "match": "part" },
-    { "key": "hirsegriess", "match": "part" },
+    { "key": "hirsegriess", "match": "part",   "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [ { "toDisplay": "Maisgriess (Polenta)", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Gelber und gröber, sonst ähnlich; glutenfrei wie Hirse. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirse griess", "match": "word",  "together": true, "hyphenBefore": [], "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsegriess", "note": "The same with a hyphen; \"Hirse, Griess\" keeps the wheat" },
+    // Millet: low-nickel diets avoid it like buckwheat [NI]. "allergensOpen": a dish named after it
+    // ("Hirsebällchen", "Hirsebrei") may hold egg or milk; allergen-free.json knows the plain grain.
+    { "key": "hirse",       "match": "word",   "contains": ["Nickel"], "allergensOpen": true, "notBefore": ["brot", "broetchen", "broetli", "nudel", "pasta", "spaghetti"], "hyphenBefore": [], "alternativesOf": "hirsekorn" },
+    { "key": "hirse",       "match": "suffix", "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsekorn", "note": "\"Goldhirse\", \"Braunhirse\"" },
+    { "key": "hirse",       "match": "part",   "contains": ["Nickel"], "allergensOpen": true, "note": "\"Hirsebrot\", \"Hirse-Pasta\", \"Hirsebrei\": the nickel, but no swap, which would name the grain only" },
+    { "key": "hirsekorn",   "match": "word",   "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [ { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Glutenfrei wie Hirse, milder und weniger körnig; etwas länger garen, weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirsekoerner", "match": "word",  "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsekorn" },
+    { "key": "hirseflocke", "match": "part",   "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [ { "toDisplay": "Reisflocken", "toCanonical": "reis", "context": "Any", "quality": "Acceptable", "fixes": ["Nickel"], "note": "Zart und mild wie Hirseflocken; keine Vollkornsorte nehmen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirse flocken", "match": "word", "together": true, "hyphenBefore": [], "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirseflocke" },
     // Flours of rye, barley and oats: gluten, no wheat (swallow "mehl", keep its swaps). "bridges":
     // also with word parts in between ("Roggenvollkornmehl", "Hafer-Vollkornmehl"), TraitMatcher.Bridges.cs.
     { "key": "roggenmehl",  "match": "part",   "contains": ["Gluten", "Fructans"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true },
     { "key": "gerstenmehl", "match": "part",   "contains": ["Gluten", "Fructans"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true },
-    { "key": "hafermehl",   "match": "part",   "contains": ["Gluten", "Nickel"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true },
+    // Its own starch swap: starch takes the nickel of oat flour away too, which the one of "mehl" must
+    // not claim ("Mehl mit Kakao" keeps the nickel of the cocoa).
+    { "key": "hafermehl",   "match": "part",   "contains": ["Gluten", "Nickel"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true,
+      "alternatives": [
+        { "toDisplay": "Speisestärke", "context": "Sauce", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans", "Nickel"], "ratio": 0.5, "note": "Zum Binden: halbe Menge, kalt anrühren. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     // Wheat flour by its own name, so a grain before it ("Roggen-Weissmehl") cannot bridge to "mehl".
     { "key": "weissmehl",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "mehl" },
     { "key": "mehlig",      "match": "part",   "note": "\"mehligkochend\" (floury potatoes)" },
@@ -269,7 +295,10 @@
     { "key": "erbsenmehl",          "match": "part", "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "linsenmehl",          "match": "part", "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "huelsenfruchtmehl",   "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Soy", "Lupin"] },
-    { "key": "hirsemehl",           "match": "part" },
+    { "key": "hirsemehl",           "match": "part", "contains": ["Nickel"], "allergensOpen": true,
+      "alternatives": [
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Glutenfrei wie Hirsemehl und milder; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "hirse mehl",          "match": "word", "together": true, "hyphenBefore": [], "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirsemehl", "note": "The same with a hyphen; \"Hirse, Mehl\" keeps the wheat" },
     { "key": "teff",                "match": "word", "lactose": "None", "note": "A grain without gluten [GAP]" },
     { "key": "teffmehl",            "match": "part", "lactose": "None", "note": "A grain without gluten [GAP]" },
     { "key": "teff mehl",           "match": "part", "lactose": "None" },
@@ -712,9 +741,11 @@
     { "key": "galette",     "match": "prefix", "may": ["Buckwheat"] },
     { "key": "blini",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Buckwheat"], "lactose": "High" },
     { "key": "kascha",      "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "kasha",       "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "pizzoccheri", "match": "part",   "contains": ["Buckwheat", "Nickel", "Gluten", "Wheat", "Fructans"], "note": "Valtellina pasta of buckwheat and wheat flour" },
     { "key": "sarrasin",    "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "French for buckwheat" },
     { "key": "heidenmehl",  "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Austrian for buckwheat flour",
@@ -1168,7 +1199,14 @@
     { "key": "ruehrei",     "match": "part",   "contains": ["Egg"] },
     { "key": "spiegelei",   "match": "part",   "contains": ["Egg"] },
     // Bound with egg white; the products without it say "vegan". Some contain barley malt, breaded ones wheat.
-    { "key": "quorn",       "match": "part", "protein": true, "contains": ["Egg"], "may": ["Gluten", "Wheat", "Milk"], "note": "Mycoprotein [UNK]" },
+    { "key": "quorn",       "match": "part", "protein": true, "meatFree": true, "contains": ["Egg"], "may": ["Gluten", "Wheat", "Milk"], "note": "Mycoprotein [UNK]" },
+    // The Swiss brand writes its names as one word, "planted.chicken"; what it is made of differs per product.
+    { "key": "planted", "match": "word", "protein": true, "meatFree": true, "may": ["Legumes", "Gos", "Nickel", "Soy", "Gluten", "Wheat"], "note": "Pea, sunflower, soy or fungus protein; the breaded ones with wheat [PLM]" },
+    { "key": "mykoprotein", "match": "part", "protein": true, "note": "Fungus protein [PLM]" },
+    { "key": "mycoprotein", "match": "part", "protein": true, "note": "Fungus protein [PLM]" },
+    { "key": "erbsenprotein", "match": "part", "protein": true, "contains": ["Gos", "Legumes", "Nickel"] },
+    { "key": "sojaprotein", "match": "part", "protein": true, "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "weizenprotein", "match": "part", "protein": true, "contains": ["Gluten", "Wheat"] },
     { "key": "mayonnaise",  "match": "part",   "contains": ["Egg"], "may": ["Mustard"] },
     { "key": "mayo",        "match": "word",   "contains": ["Egg"], "may": ["Mustard"] },
     { "key": "remoulade",   "match": "part",   "contains": ["Egg"], "may": ["Mustard"] },
@@ -1729,8 +1767,8 @@
     { "key": "labaneh",     "match": "prefix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "frischkaese" },
     { "key": "huettenkaese","match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High" },
     { "key": "schichtkaese","match": "part",   "contains": ["Milk"], "lactose": "High" },
-    { "key": "leberkaese",  "match": "part",   "contains": ["Meat"], "may": ["Pork"], "note": "Sausage meat, not cheese" },
-    { "key": "fleischkaese","match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "leberkaese",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "note": "Sausage meat, not cheese" },
+    { "key": "fleischkaese","match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "parmesan",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Parmigiano Reggiano PDO: calf rennet required [PDO]",
       "alternatives": [
         { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
@@ -2198,7 +2236,7 @@
     { "key": "schokoladenbohne", "match": "part", "contains": ["Nickel"], "may": ["Milk", "Soy"] },
 
     // ======================= Meat and poultry [PV] =======================
-    { "key": "fleisch",     "match": "part", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "fleisch",     "match": "part", "meatForm": true, "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Seitan", "toCanonical": "seitan", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Faserig und herzhaft, enthält aber Gluten." } ] },
@@ -2213,6 +2251,8 @@
     { "key": "sojahack",    "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "sojagranulat","match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "tofuhack",    "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "sonnenblumenhack", "match": "part", "note": "Made of sunflower seed flour" },
+    { "key": "sonnenblumen hack", "match": "part" },
     { "key": "linsenhack",  "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "erbsenhack",  "match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
@@ -2246,7 +2286,7 @@
     { "key": "sojaschnetzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "gemueseschnitzel","match": "part", "may": ["Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "hackfleisch", "match": "part", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "hackfleisch", "match": "part", "meatForm": true, "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
@@ -2256,25 +2296,25 @@
     { "key": "gemischtes hackfleisch", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
     { "key": "hackfleisch gemischt", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
     { "key": "gemischtes hack", "match": "word", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
-    { "key": "hack",        "match": "word", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "hack",        "match": "word", "meatForm": true, "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
         { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
-    { "key": "hack",        "match": "suffix", "byTitle": true, "contains": ["Meat"],
+    { "key": "hack",        "match": "suffix", "meatForm": true, "byTitle": true, "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
         { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
-    { "key": "gehacktes",   "match": "word", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "gehacktes",   "match": "word", "meatForm": true, "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
         { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
-    { "key": "hackepeter",  "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "hackbaell",   "match": "prefix", "contains": ["Meat"], "may": ["Pork"] },
-    { "key": "frikadelle",  "match": "part",   "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg"] },
-    { "key": "bulette",     "match": "part",   "contains": ["Meat"], "may": ["Pork", "Gluten", "Wheat", "Egg"] },
+    { "key": "hackepeter",  "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
+    { "key": "hackbaell",   "match": "prefix", "meatForm": true, "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "frikadelle",  "match": "part", "meatForm": true,   "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg"] },
+    { "key": "bulette",     "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork", "Gluten", "Wheat", "Egg"] },
     { "key": "rind",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "rinde",       "match": "word" },
     { "key": "rinde",       "match": "suffix" },
@@ -2510,19 +2550,19 @@
     { "key": "gemuese geschnetzeltes", "match": "part" },
     { "key": "pilzgeschnetzeltes", "match": "part" },
     { "key": "pilz geschnetzeltes", "match": "part" },
-    { "key": "gyros",       "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "gyros",       "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Fleischmenge; in Brühe einweichen, dann scharf anbraten." } ] },
-    { "key": "doener",      "match": "part",   "contains": ["Meat"] },
-    { "key": "roulade",     "match": "part",   "contains": ["Meat"] },
-    { "key": "braten",      "match": "suffix", "byTitle": true, "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "doener",      "match": "part", "meatForm": true,   "contains": ["Meat"] },
+    { "key": "roulade",     "match": "part", "meatForm": true,   "contains": ["Meat"] },
+    { "key": "braten",      "match": "suffix", "meatForm": true, "byTitle": true, "contains": ["Meat"], "may": ["Pork"] },
     { "key": "bratensaft",  "match": "part",   "contains": ["Meat"] },
     { "key": "bratenfond",  "match": "part",   "contains": ["Meat"] },
     { "key": "bratensauce", "match": "part",   "contains": ["Meat"], "may": ["Gluten", "Wheat", "Celery"], "note": "Sauce powders often with celery" },
     { "key": "bratensosse", "match": "part",   "contains": ["Meat"], "may": ["Gluten", "Wheat", "Celery"] },
-    { "key": "cevapcici",   "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "cevapcici",   "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "goetterspeise","match": "part",  "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "Traditionally made with gelatine" },
-    { "key": "bratwurst",   "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
+    { "key": "bratwurst",   "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
         { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
@@ -2566,56 +2606,56 @@
     { "key": "kassler",     "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kasseler",    "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "geselchtes", "match": "part", "contains": ["Meat", "Pork"], "note": "Austrian smoked pork", "alternativesOf": "speck" },
-    { "key": "wurst",       "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
+    { "key": "wurst",       "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
         { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
-    { "key": "wuerst",      "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
+    { "key": "wuerst",      "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
         { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
-    { "key": "wuerstchen",  "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
+    { "key": "wuerstchen",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
         { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     // Spreadable sausage: the substitute is a spread, not sausages.
-    { "key": "leberwurst",  "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "leberwurst",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
-    { "key": "teewurst",    "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "teewurst",    "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
     { "key": "sojawuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "brotaufstrich", "match": "part" },
-    { "key": "salami",      "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true },
-    { "key": "chorizo",     "match": "part",   "contains": ["Meat", "Pork", "Nightshades"], "note": "Paprika or chili is part of every chorizo" },
-    { "key": "salsiccia",   "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "mortadella",  "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "cabanossi",   "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "kabanos", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "wurst" },
+    { "key": "salami",      "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true },
+    { "key": "chorizo",     "match": "part", "meatForm": true,   "contains": ["Meat", "Pork", "Nightshades"], "note": "Paprika or chili is part of every chorizo" },
+    { "key": "salsiccia",   "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
+    { "key": "mortadella",  "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
+    { "key": "cabanossi",   "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
+    { "key": "kabanos", "match": "part", "meatForm": true, "contains": ["Meat", "Pork"], "alternativesOf": "wurst" },
     { "key": "coppa", "match": "word", "contains": ["Meat", "Pork"] },
-    { "key": "lyoner", "match": "word", "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "wurst", "sausage": true },
-    { "key": "merguez", "match": "part", "contains": ["Meat", "MammalMeat", "Nightshades"], "note": "Lamb or beef with chili", "sausage": true,
+    { "key": "lyoner", "match": "word", "meatForm": true, "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "wurst", "sausage": true },
+    { "key": "merguez", "match": "part", "meatForm": true, "contains": ["Meat", "MammalMeat", "Nightshades"], "note": "Lamb or beef with chili", "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen, Ei oder Milch." },
         { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
-    { "key": "chipolata", "match": "part", "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
-    { "key": "mett",        "match": "prefix", "contains": ["Meat", "Pork"] },
-    { "key": "cervelat",    "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
-    { "key": "landjaeger",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
+    { "key": "chipolata", "match": "part", "meatForm": true, "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
+    { "key": "mett",        "match": "prefix", "meatForm": true, "contains": ["Meat", "Pork"] },
+    { "key": "cervelat",    "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
+    { "key": "landjaeger",  "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     // Swiss sausages and sausage meat [WURST]: "Wienerli" are pork, beef, bacon and pork rind in
     // sheep casing, but poultry and beef ones exist, so "may be pork" like any sausage. "Brät"
     // is bratwurst meat: veal or pork with bacon, often with milk protein.
-    { "key": "wienerli",    "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true, "alternativesOf": "wurst" },
+    { "key": "wienerli",    "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true, "alternativesOf": "wurst" },
     { "key": "kalbswienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
-    { "key": "braet",       "match": "word",   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true,
+    { "key": "braet",       "match": "word", "meatForm": true,   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Sehr fein gehackt und gut gekühlt; mit nassen Händen zu Kügeli formen. Magerer und lockerer als Brät." } ] },
     { "key": "braetkuegel", "match": "part",   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
     { "key": "kalbsbraet",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "braet" },
-    { "key": "aufschnitt",  "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "aufschnitt",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "nduja",       "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "pastrami",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "bresaola",    "match": "part",   "contains": ["Meat", "MammalMeat"] },

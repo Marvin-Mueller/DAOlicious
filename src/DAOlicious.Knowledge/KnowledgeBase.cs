@@ -261,9 +261,11 @@ public sealed partial class KnowledgeBase(
         var foods = FoodsInMedium(canonicalName, rawText);
         var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
+        var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
+
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
-            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: FixesOwnPart(e, a, match)))
+            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, a, match), match, line)))
             .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithFructansOfTheOtherSide(ToSubstitution(x.Swap, canonicalName), match)))
@@ -292,6 +294,7 @@ public sealed partial class KnowledgeBase(
         }
 
         return [.. curated
+            .Where(s => !IsMeatForPlantProduct(s, match))
             .Select(s => WithFructansOfTheOtherSide(s with { FromCanonical = canonicalName }, match))
             .Concat(fromTraits)
             .Concat(labelCheck)
@@ -378,6 +381,12 @@ public sealed partial class KnowledgeBase(
             & ~(line.Contains | line.MayContain);
         return (removed & traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains) != FoodTraits.None;
     }
+
+    /// <summary>"Seitan-Salami" is no meat, so cooked ham is no swap for it, however well its histamine fits.</summary>
+    private bool IsMeatForPlantProduct(Substitution swap, TraitMatch line) =>
+        line.Entries.Any(e => e.OfPlant)
+        && !(line.Contains | line.MayContain).HasFlag(FoodTraits.Meat)
+        && traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains.HasFlag(FoodTraits.Meat);
 
 #pragma warning disable CA1308 // lookup key is lower case by design
     private static string SubstituteKey(string toDisplay)

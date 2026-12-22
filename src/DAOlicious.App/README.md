@@ -21,6 +21,7 @@ verdict on the device matches the web app.
 | `Scanner/` | the camera that reads a product's barcode, one file per platform (`IProductCamera`); the lookup is `ProductLookup` in `DAOlicious.App.Core` |
 | `Components/` | what a web view renders: router, layout without bars, the app's own pages |
 | `Timers/` | cooking timers as system notifications, on Android also while they run; which ones is decided by `CookAlarms` in `DAOlicious.UI` |
+| `Watch/` | what the Apple Watch app gets and what is tapped there; the app itself is Swift, in [`native/apple/Watch`](../../native/apple/Watch), and is built into the iPhone app |
 | `Widgets/` | Android's home screen widgets; what they show is `HomeGlance` in `DAOlicious.UI` |
 | `Demo/` | built-in demo recipes, shown while nobody is signed in |
 | `Platforms/` | platform glue from the MAUI templates |

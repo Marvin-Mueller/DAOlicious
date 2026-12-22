@@ -34,7 +34,7 @@ public sealed partial class TraitMatcher
     {
         // In "Soja-Schnitzel" the soy already took the meat off the cut; it is a meat substitute all the same.
         var entry = match.Entry;
-        var replaced = entry.Cut ? entry with { Contains = entry.Contains | FoodTraits.Meat } : entry;
+        var replaced = entry.Cut || entry.OfPlant ? entry with { Contains = entry.Contains | FoodTraits.Meat } : entry;
         var open = removed & (replaced.Contains | replaced.MayContain);
         if (open.HasFlag(FoodTraits.Milk)
             && IsSettled(match, found, line, HoldsMilk, m => found.Any(f => IsCuratedPlant(f.Entry) && line.PartOf(f) == line.PartOf(m))))

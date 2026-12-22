@@ -2036,6 +2036,42 @@
     "en": "Maltodextrin",
     "es": "Maltodextrina"
   },
+  "Grössere Körner und weniger locker als Couscous; länger garen.": {
+    "en": "Larger grains and less fluffy than couscous; cook it longer.",
+    "es": "Granos más grandes y menos sueltos que el cuscús; cuécelo más tiempo."
+  },
+  "Weisser Reis": {
+    "en": "White rice",
+    "es": "Arroz blanco"
+  },
+  "Reisflocken": {
+    "en": "Rice flakes",
+    "es": "Copos de arroz"
+  },
+  "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Gluten-free like buckwheat, but finer and without its nutty taste; use white rice, not wholegrain. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Sin gluten como el trigo sarraceno, pero más fino y sin su sabor a nuez; usa arroz blanco, no integral. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Glutenfrei wie Hirse, milder und weniger körnig; etwas länger garen, weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Gluten-free like millet, milder and less grainy; cook a little longer and use white rice, not wholegrain. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Sin gluten como el mijo, más suave y menos granulado; cocer algo más y usar arroz blanco, no integral. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Glutenfrei wie Hirsemehl und milder; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Gluten-free like millet flour and milder; the dough turns out a little more crumbly. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Sin gluten como la harina de mijo y más suave; la masa queda algo más quebradiza. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Gelber und gröber, sonst ähnlich; glutenfrei wie Hirse. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Yellower and coarser, otherwise similar; gluten-free like millet. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Más amarilla y gruesa, por lo demás parecida; sin gluten como el mijo. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Zart und mild wie Hirseflocken; keine Vollkornsorte nehmen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Tender and mild like millet flakes; do not use a wholegrain kind. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Tiernos y suaves como los copos de mijo; no uses una variedad integral. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Zum Binden: halbe Menge, kalt anrühren. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "For thickening: half the amount, stirred into cold water. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Para espesar: la mitad de la cantidad, disuelta en frío. Los valores de níquel varían mucho; esta lista es menos segura que la de histamina."
+  },
   "Hirse": {
     "en": "Millet",
     "es": "Mijo"
