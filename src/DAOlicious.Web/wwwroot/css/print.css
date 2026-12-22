@@ -15,6 +15,8 @@
     @page { margin: 1.5cm; }
 
     body { background: none; min-height: 0; }
+    /* A wide sheet (landscape) matches the rail's media query; the rail itself does not print. */
+    body:has(> .tabbar) { padding-left: 0; }
     .main { max-width: none; padding: 0; }
 
     /* Navigation, overlays and everything that only works on a screen. */
@@ -32,6 +34,7 @@
         position: static;
         max-height: none;
         overflow: visible;
+        margin-inline-start: 0;
         padding: 0;
         border: 0;
         background: none;

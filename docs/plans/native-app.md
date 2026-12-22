@@ -102,7 +102,10 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
-| 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
+| 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
+| 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
+| 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
+| 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -277,12 +280,26 @@ keep it out of device backups. Finish a sign-in only after a `SendAsync` or `Syn
 the account: the check deletes everything that waits when the account is another one, so a change a
 screen writes before it would be lost.
 
+**Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
+bars, put together from the same parts as the web's `RecipeDetail`:
+
+- Shared parts: `VerdictSummary`, `RecipeLine` (one ingredient line), `RecipeSteps`, and below them
+  `AmountLine`, `CheckLine`, `AdaptedText`. The web page keeps what needs the household's stores
+  (adapted view, split portions, homemade lines, photos) and puts it into their slots.
+- `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
+  sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
+- `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
+- Times in a step are plain text in the app until cooking mode brings something that runs them
+  (`Timers="false"`), so there are no dead buttons. Ticks last as long as the page is open.
+- The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
+  code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
+
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
 app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
 for 30 s (smoke run with a screenshot) and keeps unsigned builds as artifacts for 7 days.
-It runs only when the app, `DAOlicious.UI` or the web CSS change, weekly, or by hand (`workflow_dispatch`, also on a
-draft branch), skips drafts, and ends with a notice while `src/DAOlicious.App` does not
+It runs only when the app, `DAOlicious.UI` or (on `master`) the web CSS change, weekly, or by hand
+(`workflow_dispatch`, also on a draft branch); in a PR the macOS job runs only for the app's own files. It skips drafts, and ends with a notice while `src/DAOlicious.App` does not
 exist. It reads the .NET version from `Directory.Build.props` and uses the newest
 Xcode on the runner unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
 so that `-f <tfm>-android` restores on Linux without the Apple workloads.

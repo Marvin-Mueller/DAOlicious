@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
@@ -47,7 +47,7 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
   await expect(page.locator('.shop-item', { hasText: own })).toHaveCount(0);
 });
 
-test('Week plan: print button opens the dialog, paper shows the meals without controls', async ({ page }, info) => {
+test('Week plan: the printer button opens the menu, paper shows its sheets without controls', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
 
   await page.goto('/recipe/yellow-kartoffelgratin');
@@ -55,28 +55,67 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
   await page.locator('.notice a[href^="/week"]').first().click();
   await expect(page).toHaveURL(/\/week/);
+  const week = page.url();
 
-  const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
-  await expect(meal).toBeVisible();
-  const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
-  await expect(print).toBeVisible();
+  await page.getByRole('link', { name: 'Menü drucken' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Menü drucken' })).toBeVisible();
+  const cover = page.getByTestId('menu-cover');
+  const recipe = page.getByTestId('menu-recipe').filter({ hasText: 'Kartoffelgratin' }).first();
+  await expect(cover).toContainText('Kartoffelgratin');
+  await expect(recipe).toBeVisible();
+  await expect(page.getByTestId('menu-shopping')).toBeVisible();
   await expectNoHorizontalScroll(page);
+
+  // The name and the parts apply on change.
+  await page.getByLabel('Titel').fill('Festessen');
+  await page.getByLabel('Titel').blur();
+  await expect(cover.getByRole('heading', { name: 'Festessen' })).toBeVisible();
+  await page.getByRole('switch', { name: 'Einkaufsliste' }).click();
+  await expect(page.getByTestId('menu-shopping')).toHaveCount(0);
+  await expect(recipe).toBeVisible();
+  await expect(cover.getByRole('heading', { name: 'Festessen' })).toBeVisible();
+  await page.getByRole('switch', { name: 'Rezepte' }).click();
+  await expect(page.getByTestId('menu-recipe')).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Rezepte' }).click();
+  await expect(recipe).toBeVisible();
+
+  // A first day after the last one takes the last one along, and back.
+  const from = page.getByLabel('Von');
+  const to = page.getByLabel('Bis');
+  const first = await from.inputValue();
+  const later = addDays(await to.inputValue(), 1);
+  await from.fill(later);
+  await from.blur();
+  await expect(to).toHaveValue(later);
+  await expect(from).toHaveValue(later);
+  await to.fill(first);
+  await to.blur();
+  await expect(from).toHaveValue(first);
+  await expect(to).toHaveValue(first);
+  await expect(recipe).toBeVisible();
+
+  const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
   await stubPrint(page);
   await print.click();
   expect(await printed(page)).toBe(1);
 
   await page.emulateMedia({ media: 'print' });
-  await expect(meal.locator('.plan-meal__title')).toBeVisible();
-  // No controls on paper: neither the meal's forms nor its buttons (meal prep, cook fresh, remove).
-  for (const control of await meal.locator('form, button').all()) await expect(control).toBeHidden();
-  await expect(meal.locator('[data-plan-move]')).toBeHidden();
+  await expect(cover).toBeVisible();
+  await expect(recipe).toBeVisible();
+  await expect(page.getByLabel('Titel')).toBeHidden();
   await expect(print).toBeHidden();
-  // Nor those of the week and its days: only the dates stay on the subtitle line.
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.goto(week);
+  // Printed by the browser's own command, the week shows no controls either: only the dates
+  // stay on the subtitle line.
+  await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.plan-week-nav')).toBeVisible();
   for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
+  const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
   await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
 });
 
@@ -116,4 +155,32 @@ test.describe('live', () => {
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await expect.poll(liveOpen).toBe(1);
   });
+});
+
+test('Menu: a date typed on the keyboard is sent once it is complete', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'date fields are typed on a desktop only');
+
+  await page.goto('/week/menu?from=2027-02-02&to=2027-02-03');
+  const from = page.getByLabel('Von');
+  const sent: string[] = [];
+  page.on('request', r => { if (r.url().includes('/week/menu?')) sent.push(r.url()); });
+
+  // Day or month, whichever the browser puts first, passes through "1" on the way to "12".
+  await from.focus();
+  await page.keyboard.type('12', { delay: 700 });
+  await expect(from).toHaveValue(/^2027-(12-02|02-12)$/);
+  expect(sent).toHaveLength(0);
+  const typed = await from.inputValue();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`from=${typed}`));
+  await expect(from).toHaveValue(typed);
+
+  const to = page.getByLabel('Bis');
+  await to.focus();
+  await page.keyboard.type('11', { delay: 700 });
+  const last = await to.inputValue();
+  expect(sent).toHaveLength(1);
+  await to.blur();
+  await expect(page).toHaveURL(new RegExp(`to=${last}`));
+  expect(sent).toHaveLength(2);
 });

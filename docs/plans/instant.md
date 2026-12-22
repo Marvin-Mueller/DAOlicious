@@ -207,15 +207,24 @@ Status: built.
   order; no page refreshes for nothing).
 
 ### 53f `instant-prefetch`
+Status: built.
 - After `enhancedload` and `requestIdleCallback`, the page sends the service worker the tab
   paths and up to 8 recipe links in the viewport (`IntersectionObserver`); the worker fetches
   those it does not hold with the current stamp, `Purpose: prefetch`, at most 2 at a time.
+- Pages loaded ahead live in a cache of their own (30 pages), so a guess never pushes out a
+  recipe someone read or keeps for offline. Opening one fetches it once more behind the tap:
+  that request is counted as the reading. The page moves to the read ones at once, so it is
+  there offline even when the request fails.
+- Only addresses whose GET changes nothing are loaded ahead (no query on the menu and shopping
+  pages), and a one-time secret (a new guest link) waits for the real view.
+- What a real view starts or uses up waits for it: a prefetch asks for no written version (a paid
+  call) and leaves the "import is running" notice. A page that follows a running job is not kept.
 - `pointerdown` on a same-origin link starts the fetch early; the navigation that follows
   takes the same promise from the worker.
 - Off when `navigator.connection?.saveData`, offline, or the page is hidden. At most 20
-  prefetches per page view.
+  prefetches per page view; a refresh in place is still the same view.
 - Tests: E2E counts the prefetch requests (cap, Save-Data off), and that a prefetched recipe
-  opens within 150 ms with a delayed network.
+  opens in under 400 ms with a delayed network.
 
 ### 53g `instant-scripts`
 Status: built (`ScriptBundle`, [ADR 0023](../adr/0023-conflict-free-parallel-prs.md) item 2).

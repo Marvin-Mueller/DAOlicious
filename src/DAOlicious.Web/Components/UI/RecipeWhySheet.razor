@@ -51,11 +51,8 @@
     /// <summary>Lines whose portion the household takes out for this recipe (<see cref="RecipeDetail.SplitPicks"/>).</summary>
     [Parameter] public IReadOnlyList<string>? SplitPicks { get; set; }
 
-    /// <summary>Sheet id (<see cref="SheetId"/>).</summary>
+    /// <summary>Sheet id (<see cref="WhyOpener.SheetId"/>).</summary>
     [Parameter, EditorRequired] public string Id { get; set; } = "";
-
-    /// <summary>Id of the sheet of the <paramref name="index"/>th reason (blocking first).</summary>
-    public static string SheetId(int index) => $"why-{index + 1}";
 
     /// <summary>Id of the sheet of the suggested substitute; null when there is none.</summary>
     private string? SwapId => FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { } sub

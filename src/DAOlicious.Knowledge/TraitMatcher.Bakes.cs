@@ -23,30 +23,85 @@ public sealed partial class TraitMatcher
         var start = match.End - match.Entry.Key.Length;
         var nameLength = Fold(canonical).Length;
         var (part, offset) = start < nameLength ? (canonical, 0) : (raw, nameLength == 0 ? 0 : nameLength + 1);
-        return PurposeSpans(part).Any(span => span.Start <= start - offset && start - offset < span.End)
+        return IsSausageCoil(match, text)
+            || PurposeSpans(part, raw).Any(span => span.Start <= start - offset && start - offset < span.End
+                && !(match.End - offset == span.End && IsBreadedAtTheEnd(match.Entry)))
             || NamesTopping(match, text, Fold(JoinHyphens(part)));
     }
+
+    /// <summary>
+    /// "4 Schnitzel für 4 Personen paniert": without an ending the word belongs to the food of the
+    /// line, not to the noun of the purpose ("für das panierte Schnitzel").
+    /// </summary>
+    private static bool IsBreadedAtTheEnd(TraitEntry entry) => entry.Key == "paniert";
+
+    /// <summary>A "Bratwurstschnecke" or "Grillschnecke" is a coiled sausage, not a bun.</summary>
+    private static bool IsSausageCoil((TraitEntry Entry, int End) match, string text) =>
+        IsSnailWord(match.Entry)
+        && SausageParts.Any(part => text.AsSpan(0, match.End - match.Entry.Key.Length).EndsWith(part, StringComparison.Ordinal));
+
+    private static readonly string[] SausageParts = ["wurst", "grill"];
+
+    private static bool IsSnailWord(TraitEntry entry) =>
+        entry.Mode == TraitMatchMode.Suffix && entry.Key.StartsWith("schnecke", StringComparison.Ordinal);
 
     /// <summary>
     /// Where the folded line says what the food is for: from "für" to the next comma, colon or
     /// bracket, whatever stands in between ("für den Teig und zwei vegane Kuchen"). For a mix or a
     /// dough the purpose says what the product is ("Backmischung für Schokokuchen"), so there it
-    /// counts, and so it does when the line names nothing else ("Für die Gäste Kuchen").
+    /// counts. A line that starts with the purpose names its food after it, so only the first noun
+    /// is the purpose ("Für die Gäste Kuchen", "Für den Kuchen Butter"), unless a colon ends it.
     /// </summary>
-    private static IEnumerable<(int Start, int End)> PurposeSpans(string line)
+    private static IEnumerable<(int Start, int End)> PurposeSpans(string line, string raw)
     {
         var named = new StringBuilder();
-        var end = 0;
+        var last = 0;
         foreach (Match purpose in PurposeRegex().Matches(line))
         {
-            _ = named.Append(line, end, purpose.Index - end);
-            end = purpose.Index + purpose.Length;
+            _ = named.Append(line, last, purpose.Index - last);
+            last = purpose.Index + purpose.Length;
             var food = named.ToString();
-            if ((Fold(food).Length > 0 || Fold(line[end..]).Length > 0) && !MixRegex().IsMatch(food))
+            var end = last;
+            if (Fold(food).Length == 0 && !(last < line.Length && line[last] == ':'))
+            {
+                end = purpose.Index + FirstNounEnd(purpose.Value, raw);
+                if (Fold(line[end..]).Length == 0)
+                {
+                    continue; // names nothing but the bake
+                }
+            }
+
+            if (!IsMix(food))
             {
                 yield return (Fold(line[..purpose.Index]).Length, Fold(line[..end]).Length);
             }
         }
+    }
+
+    /// <summary>
+    /// Where the first noun after "für" ends. The canonical name is lower case, so the written line
+    /// tells its nouns; without any capital the first word that is no article or number counts.
+    /// </summary>
+    private static int FirstNounEnd(string purpose, string raw)
+    {
+        var words = PurposeWordRegex().Matches(purpose).Skip(1).ToList();
+        var noun = words.Find(w => char.IsUpper(w.Value[0])
+                || raw.Contains(char.ToUpperInvariant(w.Value[0]) + w.Value[1..], StringComparison.Ordinal))
+            ?? words.Find(w => !Determiners.Contains(w.Value, StringComparer.Ordinal));
+        return noun is null ? purpose.Length : noun.Index + noun.Length;
+    }
+
+    private static readonly string[] Determiners =
+        ["der", "die", "das", "den", "dem", "ein", "eine", "einen", "zwei", "drei", "vier", "mein", "meine", "meinen", "unser", "unsere", "unseren"];
+
+    /// <summary>
+    /// True when the food right before the purpose is a mix or a dough. A label before a colon
+    /// ("Teig: 3 Eier für den Kuchen") and a bracket ("3 Eier (Teig) für den Kuchen") only sort the line.
+    /// </summary>
+    private static bool IsMix(string food)
+    {
+        var own = BracketRegex().Replace(food, " ");
+        return MixRegex().IsMatch(own[(own.LastIndexOfAny([':', '(']) + 1)..]);
     }
 
     /// <summary>What a hyphen makes of a bake ("Torten-<b>Guss</b>"): something put on it or used for it.</summary>
@@ -64,7 +119,7 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// What a bake may hold beyond its entry. A gluten-free one may be made with gluten-free wheat
     /// starch, which a wheat allergy still reacts to. A "…schnecke" is a bun only when its first part
-    /// is one of <see cref="BunParts"/>; any other may be a snail nobody listed.
+    /// is a usual filling (<see cref="IsBun"/>); any other may be a snail nobody listed.
     /// </summary>
     private static FoodTraits BakeMayOf((TraitEntry Entry, int End) match, string text, FoodTraits removed)
     {
@@ -75,22 +130,35 @@ public sealed partial class TraitMatcher
         }
 
         var starch = removed.HasFlag(FoodTraits.Gluten) ? entry.Contains & FoodTraits.Wheat : FoodTraits.None;
-        var isSnailWord = entry.Mode == TraitMatchMode.Suffix && entry.Key.StartsWith("schnecke", StringComparison.Ordinal);
-        return isSnailWord && !BunParts.Any(part => text.AsSpan(0, end - entry.Key.Length).EndsWith(part, StringComparison.Ordinal))
+        return IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)])
             ? starch | FoodTraits.Molluscs
             : starch;
     }
 
+    /// <summary>
+    /// True when the text before "…schnecke" ends in the filling of a bun. Butter and leek only as the
+    /// whole first part: snails are cooked in "Kräuterbutter" and "Knoblauch".
+    /// </summary>
+    private static bool IsBun(string before) =>
+        BunParts.Any(part => before.EndsWith(part, StringComparison.Ordinal))
+        || before[(before.LastIndexOf(' ', StringComparison.Ordinal) + 1)..] is "butter" or "lauch";
+
     private static readonly string[] BunParts =
     [
         "zimt", "kardamom", "vanille", "mohn", "nuss", "mandel", "marzipan", "pistazien", "kokos", "rosinen", "apfel",
-        "kirsch", "beer", "zitronen", "schoko", "schokoladen", "schoggi", "nougat", "karamell", "zucker", "butter",
+        "kirsch", "beer", "zitronen", "schoko", "schokoladen", "schoggi", "nougat", "karamell", "zucker",
         "pudding", "quark", "topfen", "hefe", "teig", "plunder", "pizza", "kaese", "schinken", "speck", "spinat",
-        "pesto", "tomaten", "zwiebel", "lauch", "kraeuter", "kuerbis",
+        "pesto", "tomaten", "zwiebel", "kuerbis",
     ];
 
     [GeneratedRegex(@"(?<!\p{L})f(?:ü|ue)rs?(?!\p{L})[^,():;]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PurposeRegex();
+
+    [GeneratedRegex(@"\p{L}[\p{L}-]*", RegexOptions.CultureInvariant)]
+    private static partial Regex PurposeWordRegex();
+
+    [GeneratedRegex(@"\([^()]*\)", RegexOptions.CultureInvariant)]
+    private static partial Regex BracketRegex();
 
     /// <summary>A baking mix or a dough. "Gewürz-Mischung" and "Nuss-Mischung" are none, a bare "Mischung" may be.</summary>
     [GeneratedRegex(@"(?:(?<![\p{L}-])|(?:back|fertig|teig|kuchen)-?)mischung(?:en)?(?!\p{L})|(?:back|fertig)-?mix(?!\p{L})|teig(?!\p{L})",

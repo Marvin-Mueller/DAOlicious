@@ -101,11 +101,11 @@ public sealed class UnknownIngredientsTests
         // The breading has a profile, the food in it does not: the product must stay "not sure".
         var knowledge = VerdictGoldenTests.DemoKnowledge();
         var result = new IngestProcessor(knowledge, knowledge).Process(new RecipeInputDto(
-            Id: "product-1", Title: "Quorndinger", SourceUrl: "manual",
-            Ingredients: [Line("Panierte Quorndinger", "panierte quorndinger"), Line("Paniertes Schnitzel", "paniertes schnitzel")])
+            Id: "product-1", Title: "Jackfruitdinger", SourceUrl: "manual",
+            Ingredients: [Line("Panierte Jackfruitdinger", "panierte jackfruitdinger"), Line("Paniertes Schnitzel", "paniertes schnitzel")])
         { ReportUnknown = true });
 
-        Assert.Equal(["panierte quorndinger"], result.UnknownIngredients);
+        Assert.Equal(["panierte jackfruitdinger"], result.UnknownIngredients);
     }
 
     private static IngredientInputDto Line(string raw, string canonical) =>

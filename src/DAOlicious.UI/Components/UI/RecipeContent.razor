@@ -1,0 +1,66 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Navigation
+@using DAOlicious.Web.Recipes
+
+@* The recipe page of the native app below its bars (docs/plans/native-app.md, 18c-4): verdict,
+   ingredients and steps from the parts the web page is made of. Reasons and substitutes open as
+   native sheets, so every one is a link to its route. It shows the text as written; the adapted
+   view follows with the household's data. *@
+<article class="recipe">
+    <div class="recipe__layout">
+        <div class="recipe__main">
+            <header class="recipe__header">
+                <h1 class="recipe__title">@Recipe.Title</h1>
+                @if (Recipe.TotalTimeMinutes is { } minutes)
+                {
+                    <div class="recipe__facts"><p class="recipe__meta"><Icon Name="clock" />@T.Minutes(minutes)</p></div>
+                }
+            </header>
+            <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@VerdictText.Tone(Recipe.Verdict)" aria-label="@T["Recipe.Verdict"]">
+                <VerdictSummary Recipe="Recipe" Flags="_flags" SheetHref="WhyHref" />
+            </section>
+        </div>
+        @if (Recipe.Ingredients.Count > 0)
+        {
+            <aside id="@RecipeSections.Ingredients" class="section recipe__aside" aria-labelledby="ingredients-heading">
+                <div class="ingredients__head">
+                    <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+                </div>
+                <ul class="list ingredients">
+                    @foreach (var (index, line) in Recipe.Ingredients.Index())
+                    {
+                        var flag = _marks[index];
+                        var reason = flag is null ? -1 : _flags.IndexOf(flag);
+                        <RecipeLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)"
+                                    Season="Recipe.Season" Flag="flag" Number="reason + 1">
+                            @if (flag is not null)
+                            {
+                                <WhyOpener Class="ingredients__why" Index="reason" Name="@flag.DisplayName" Href="@WhyHref(reason)"><Icon Name="info" /></WhyOpener>
+                            }
+                        </RecipeLine>
+                    }
+                </ul>
+            </aside>
+        }
+        <RecipeSteps Recipe="Recipe" Timers="false" />
+    </div>
+</article>
+
+@code {
+    /// <summary>The recipe, evaluated for "Today for".</summary>
+    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>What the amounts are multiplied by for the people eating along.</summary>
+    [Parameter] public double Factor { get; set; } = 1.0;
+
+    private List<FlaggedIngredientDto> _flags = [];
+    private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
+
+    protected override void OnParametersSet()
+    {
+        _flags = [.. FlagText.BlockingFirst(Recipe.Flags)];
+        _marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+    }
+
+    private string WhyHref(int index) => AppRoutes.Why(Recipe.Id, index + 1);
+}

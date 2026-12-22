@@ -220,7 +220,7 @@ public sealed class IngestProcessor(
             .Where(l => profiles.GapOf(l.CanonicalName, l.Raw) switch
             {
                 KnowledgeGap.None => false,
-                // Also with a profile: of "panierte Quorndinger" only the breading is known.
+                // Also with a profile: of "panierte Jackfruitdinger" only the breading is known.
                 KnowledgeGap.Unknown => true,
                 KnowledgeGap.Histamine or _ => profiles.LookupProfile(l.CanonicalName, l.Raw) is null,
             })

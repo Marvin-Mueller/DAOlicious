@@ -119,7 +119,7 @@ public sealed partial class TraitMatcher
         var (canonicalContent, canonicalWithout) = SplitAsides(canonicalName);
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}")), NameHead(canonicalContent)), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, $"{canonicalContent} {rawContent}", NameHead(canonicalContent)), text);
         _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
@@ -166,8 +166,8 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = Excludes(FindLongestMatches(
-            Fold($"{canonicalWithout} {rawWithout}"), Fold(JoinHyphens($"{canonicalWithout} {rawWithout}"))));
+        var without = $"{canonicalWithout} {rawWithout}";
+        var excluded = Excludes(FindLongestMatches(Fold(without), without));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
@@ -207,12 +207,15 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, (string Name, int Start)? head = null)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? written = null, (string Name, int Start)? head = null)
     {
+        var joined = written is null ? null : Fold(JoinHyphens(written));
+        var gaps = LooseGaps(written ?? text);
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
         {
-            foreach (var start in Occurrences(text, entry.Key, entry.Mode))
+            foreach (var start in Occurrences(text, entry.Key, entry.Mode)
+                .Where(s => !IsRuledOut(entry, text, joined, s) && StandsTogether(entry, s, gaps)))
             {
                 candidates.Add((start, start + entry.Key.Length, entry.Key.Length * 2, entry));
             }
@@ -235,7 +238,7 @@ public sealed partial class TraitMatcher
             }
 
             accepted.Add((start, end));
-            result.Add((entry, end));
+            result.Add(WithoutMeatOfSpiceMix((entry, end), text, joined));
         }
 
         return result;

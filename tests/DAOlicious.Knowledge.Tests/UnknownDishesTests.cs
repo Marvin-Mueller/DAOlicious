@@ -111,4 +111,31 @@ public class UnknownDishesTests
     public void Variant_TakesTheSwapsOfItsMainFood(string name, FoodTraits solved) =>
         Assert.Contains(Enum.GetValues<CookingContext>().SelectMany(c => Kb.FindAll(name, name, c)),
             s => s.Fixes?.Traits.HasFlag(solved) == true);
+
+    /// <summary>A dish listed with its sauce is still the dish; only one name of both is the sauce.</summary>
+    [Theory]
+    [InlineData("Pulled-Pork-Sauce", false)]
+    [InlineData("Pulled Pork Sauce", false)]
+    [InlineData("Pulled  Pork  Sauce", false)]
+    [InlineData("Pulled Pork + Sauce", true)]
+    [InlineData("Pulled Pork & Sauce", true)]
+    [InlineData("Pulled Pork, Sauce", true)]
+    [InlineData("Pulled Pork (Sauce)", true)]
+    [InlineData("Pulled Pork - Sauce", true)]
+    [InlineData("Pulled Pork – Sauce", true)]
+    [InlineData("Pulled Pork / Sauce", true)]
+    [InlineData("Pulled Pork 100 ml Sauce", true)]
+    [InlineData("Pulled Pork, Jackfruit", true)]
+    [InlineData("Pulled Pork Jackfruit", false)]
+    public void DishWithItsSauce_KeepsTheMeatOfTheDish(string line, bool meat)
+    {
+        Assert.Equal(meat, Traits.Match(line).Contains.HasFlag(FoodTraits.Meat));
+        Assert.Equal(meat, Traits.Match("Beilage", line).Contains.HasFlag(FoodTraits.Meat));
+    }
+
+    /// <summary>"gewürzt" folds to a word that starts like the spice.</summary>
+    [Fact]
+    public void SeasonedMeat_IsNoSpiceMix() =>
+        Assert.All(["Spareribs gewürzt", "Spare Ribs gewürzt", "Pulled Pork gewürzt"],
+            line => Assert.True(Traits.Match(line).Contains.HasFlag(FoodTraits.Meat)));
 }
