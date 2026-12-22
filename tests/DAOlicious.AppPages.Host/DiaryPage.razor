@@ -19,8 +19,8 @@ else if (_path == AppRoutes.DiaryComplaint)
 }
 else
 {
+    <SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="_refused" OnRefusedSeen="() => _refused = null" />
     <DiaryLog People="_people" Person="_people.First(p => p.Id == _person)" Private="@(_person == "alex")" Timeline="Timeline" Today="_today"
-              Trouble="Trouble" Unsent="Unsent" Refused="_refused" OnRefusedSeen="() => _refused = null"
               OnGood="@(day => Add(new("", _person, At(day.ToDateTime(new(12, 0))), DiaryKind.NoComplaints)))"
               OnComplaints="@(() => _path = AppRoutes.DiaryComplaint)" OnDelete="entry => _entries.Remove(entry)" OnOlder="() => _all = true" />
 }

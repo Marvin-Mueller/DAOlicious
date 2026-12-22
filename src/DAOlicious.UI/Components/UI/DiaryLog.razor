@@ -5,7 +5,6 @@
 @* The diary as the native app shows it: how today is, the days with their entries. Same parts as
    the web's DiaryPage, which adds hints, tests, phases and the month from the household's stores. *@
 <DiaryPeople People="People" Current="@Person.Id" />
-<SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="Refused" OnRefusedSeen="OnRefusedSeen" />
 
 <DiaryTodayCard Name="@Person.Name" Mood="Timeline.Mood" OnGood="() => OnGood.InvokeAsync(Today)" OnComplaints="OnComplaints" />
 <a class="btn btn--secondary btn--block diary__add-meal" href="@AppRoutes.For(AppRoutes.DiaryMeal, Person.Id)"><Icon Name="plus" />@T["Diary.Meal"]</a>
@@ -45,18 +44,6 @@
 
     /// <summary>The device's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
-
-    /// <inheritdoc cref="SyncNotices.Trouble"/>
-    [Parameter] public SyncTrouble? Trouble { get; set; }
-
-    /// <inheritdoc cref="SyncNotices.Unsent"/>
-    [Parameter] public bool Unsent { get; set; }
-
-    /// <inheritdoc cref="SyncNotices.Refused"/>
-    [Parameter] public IReadOnlyList<string>? Refused { get; set; }
-
-    /// <inheritdoc cref="SyncNotices.OnRefusedSeen"/>
-    [Parameter] public EventCallback OnRefusedSeen { get; set; }
 
     /// <summary>A day went without complaints.</summary>
     [Parameter, EditorRequired] public EventCallback<DateOnly> OnGood { get; set; }
