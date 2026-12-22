@@ -893,7 +893,7 @@
     { "key": "makrele",     "match": "part",   "contains": ["Fish"] },
     { "key": "mahi mahi", "match": "word", "contains": ["Fish"], "note": "Dolphinfish" },
     { "key": "mahimahi", "match": "part", "contains": ["Fish"] },
-    { "key": "mahi", "match": "word", "contains": ["Fish"] },
+    { "key": "mahi", "match": "cuts", "contains": ["Fish"] },
     { "key": "bueckling", "match": "part", "contains": ["Fish"], "note": "Smoked herring" },
     { "key": "sardine",     "match": "part",   "contains": ["Fish"] },
     { "key": "sardelle",    "match": "part",   "contains": ["Fish"] },
