@@ -7,8 +7,10 @@ name: CodeQL
 # - A newer push to the same PR cancels its running analysis.
 # - Draft PRs are skipped; "ready for review" starts the analysis.
 # - PRs that only touch docs, Markdown or changelog fragments are skipped.
-# - A PR analyses only the languages it changes; it used a quarter of all runner time in a
-#   burst before (measured 2026-12-22). Master and the weekly scan analyse every language.
+# - A PR analyses only the languages it changes; the four jobs per PR are among the most
+#   expensive checks. The others get an empty result: in a PR, CodeQL only reports alerts on
+#   changed lines, so it finds nothing there anyway, and without a result the CodeQL check
+#   turns "neutral" ("configuration not found"). Master and the weekly scan analyse everything.
 # The default setup must be switched off in the repo settings (Code security, CodeQL
 # analysis), otherwise GitHub rejects these uploads.
 
@@ -38,6 +40,10 @@ jobs:
     name: Languages (which ones this change touches)
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
     outputs:
       list: ${{ steps.pick.outputs.list }}
     steps:
@@ -54,7 +60,6 @@ jobs:
           # A file type without a rule here starts every language.
           list=$(while IFS= read -r file; do
             case "$file" in
-              .github/workflows/codeql.yml) echo actions csharp javascript-typescript python ;;
               .github/*) echo actions ;;
               *.cs | *.razor | *.csproj | *.props | *.targets | *.slnx) echo csharp ;;
               *.js | *.cjs | *.mjs | *.ts | *.tsx | *.html | */package.json | */package-lock.json) echo javascript-typescript ;;
@@ -64,6 +69,21 @@ jobs:
             esac
           done <<< "$files" | tr ' ' '\n' | sort -u | jq -Rnc '[inputs | select(. != "")]')
           echo "list=$list" | tee -a "$GITHUB_OUTPUT"
+          # One empty run per language left out, under the category its analysis has on master.
+          jq -n --argjson list "$list" '{
+            version: "2.1.0",
+            "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+            runs: [(["actions", "csharp", "javascript-typescript", "python"] - $list)[] | {
+              tool: { driver: { name: "CodeQL", rules: [] } },
+              automationDetails: { id: "/language:\(.)/" },
+              results: []
+            }]
+          }' > empty.sarif
+          echo "skipped=$(jq '.runs | length' empty.sarif)" >> "$GITHUB_OUTPUT"
+      - if: steps.pick.outputs.skipped != '0'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: empty.sarif
 
   analyze:
     name: Analyze (${{ matrix.language }})

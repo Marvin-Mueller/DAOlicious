@@ -176,12 +176,15 @@ def master_ci() -> list[Line]:
         if len(flaky) == 10:
             break
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=50")
+        parts = [job for job in (jobs.get("jobs", []) if isinstance(jobs, dict) else [])
+                 if job["name"].startswith("E2E ")]
+        # An overtaken push starts no browser tests, and a part can be cancelled.
+        if not parts or any(job["conclusion"] not in ("success", "failure") for job in parts):
+            continue
         logs = [subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{job['id']}/logs"],
-                               capture_output=True, text=True, check=False).stdout
-                for job in (jobs.get("jobs", []) if isinstance(jobs, dict) else [])
-                if job["name"].startswith("E2E ") and job["conclusion"] in ("success", "failure")]
-        # An overtaken push starts no browser tests, and a log can be gone: no data is not "0 flaky".
-        if not logs or not all(logs):
+                               capture_output=True, text=True, check=False).stdout for job in parts]
+        # Without Playwright's summary (log gone, build failed) there is no data, which is not "0 flaky".
+        if not all(re.search(r"^\S+ +\d+ passed", log, re.M) for log in logs):
             continue
         # Playwright's list reporter only; its GitHub reporter repeats the summary as a notice.
         flaky.append(sum(int(n) for log in logs for n in re.findall(r"^\S+ +(\d+) flaky", log, re.M)))
