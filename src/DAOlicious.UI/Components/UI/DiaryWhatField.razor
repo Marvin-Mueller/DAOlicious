@@ -1,0 +1,28 @@
+@* What was eaten, completed with the titles of the collection. The web posts the field, the app binds it. *@
+<div class="field">
+    <label for="diary-what" class="field__label">@T["Diary.Meal.What"]</label>
+    <input id="diary-what" name="what" class="input" list="diary-recipes" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" enterkeyhint="done"
+           placeholder="@T["Diary.Meal.What.Placeholder"]" aria-describedby="diary-what-hint" autofocus="@Focus"
+           required="@ValueChanged.HasDelegate" value="@Value" @oninput="e => ValueChanged.InvokeAsync(e.Value as string)" />
+    <datalist id="diary-recipes">
+        @foreach (var title in Titles)
+        {
+            <option value="@title"></option>
+        }
+    </datalist>
+    <p id="diary-what-hint" class="hint">@T["Diary.Meal.What.Hint"]</p>
+</div>
+
+@code {
+    /// <summary>Titles of the collection.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Titles { get; set; } = [];
+
+    /// <summary>Starts in the field.</summary>
+    [Parameter] public bool Focus { get; set; }
+
+    /// <summary>The typed text.</summary>
+    [Parameter] public string? Value { get; set; }
+
+    /// <summary>The text changed (app).</summary>
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+}

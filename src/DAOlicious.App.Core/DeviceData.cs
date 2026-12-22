@@ -127,6 +127,9 @@ public sealed partial class DeviceData : IDisposable
     /// <summary>Removes a planned meal.</summary>
     public void RemoveMeal(string mealId) => _store.RemoveMeal(mealId);
 
+    /// <summary>Moves a planned meal to another day or meal.</summary>
+    public void MoveMeal(string mealId, DateOnly day, MealSlot meal) => _store.Add(new MealMoved(mealId, day, meal));
+
     /// <summary>Marks a planned meal as leftovers or as cooked fresh.</summary>
     public void SetLeftovers(string mealId, bool leftovers) => _store.Add(new LeftoversSet(mealId, leftovers));
 

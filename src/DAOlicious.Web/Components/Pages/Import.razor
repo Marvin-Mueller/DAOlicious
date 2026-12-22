@@ -98,7 +98,7 @@
 
     @* Own recipe: an empty draft opens the same check page as a read one; no reading
        step, so it works without a Claude key too. *@
-    <form method="post" data-enhance @formname="own-recipe" @onsubmit="HandleOwnRecipe" class="import-source">
+    <form method="post" data-enhance @formname="own-recipe" @onsubmit="HandleOwnRecipe" class="import-source" data-tour="import-own">
         <AntiforgeryToken />
         <button type="submit" class="btn btn--secondary btn--block"><Icon Name="pencil" />@T["Draft.Own"]</button>
     </form>

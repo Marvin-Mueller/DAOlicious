@@ -31,6 +31,15 @@ public sealed record TraitMatch(
     public bool OpenFilling { get; init; }
 
     /// <summary>
+    /// The entries with what they bring to this line: the noodles of "Strudel ohne Ei mit
+    /// glutenfreien Nudeln" have no gluten here, while <see cref="Entries"/> names them as they are.
+    /// </summary>
+    public IReadOnlyList<TraitEntry> EntriesInLine { get; init; } = Entries;
+
+    /// <summary>What a plant substitute in the line may be made of, per food it stands for ("vegane <b>Schnitzel</b>" may be wheat protein).</summary>
+    public IReadOnlyList<(TraitEntry Entry, FoodTraits May)> PlantMays { get; init; } = [];
+
+    /// <summary>
     /// Pollen kinds of the line whose cross-reaction cooking removes (ADR 0071): a kind counts
     /// only when every matched entry that brings it marks it heat labile, so a heat-stable food
     /// in the same line (celery next to apple) keeps it stable. A kind the whole line carries
@@ -87,7 +96,7 @@ public sealed partial class TraitMatcher
     /// forms of a vegetable ("<b>Lauch</b>stangen", "<b>Zwiebel</b>ringe", "<b>Knoblauch</b>knolle").
     /// </summary>
     private static readonly string[] HeadTails =
-        ["", "n", "s", "e", "en", "er", "es", "pulver", "paste", "konzentrat", "granulat", "wuerfel",
+        ["", "n", "s", "e", "en", "er", "es", "pulver", "paste", "konzentrat", "granulat", "wuerfel", "wuerfeli",
          "stange", "stangen", "ringe", "knolle", "knollen"];
 
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
@@ -137,7 +146,8 @@ public sealed partial class TraitMatcher
             return TraitMatch.Empty;
         }
 
-        found = found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent));
+        found = WithGrainRoles(
+            found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
         var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
@@ -179,12 +189,18 @@ public sealed partial class TraitMatcher
         // cutlet in "Schnitzel ohne Panade mit Hühnerbrühe".
         var named = NamedBySpecies(counted.FindAll(f => !IsAdded(f, added)), segments);
         var namedWhereAdded = NamedBySpecies(counted.FindAll(f => IsAdded(f, added)), foodStarts);
+        var plantMays = new List<(TraitEntry Entry, FoodTraits May)>();
         var may = counted.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, counted, text);
             var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
-            return all | BakeMayOf(f, text, qualified)
-                | (PlantSubstituteMayOf(f, counted, foods, qualified) & ~(along | noWheat))
+            var plantMay = PlantSubstituteMayOf(f, counted, foods, qualified) & ~(along | noWheat);
+            if (plantMay != FoodTraits.None)
+            {
+                plantMays.Add((f.Entry, plantMay));
+            }
+
+            return all | BakeMayOf(f, text, qualified) | plantMay
                 | Own(f.Entry, isNamed ? own & ~MeatKinds.All : own);
         });
         var loads = counted.Where(f => f.Entry.Lactose.HasValue).Select(f => f.Entry.Lactose!.Value).ToList();
@@ -207,6 +223,8 @@ public sealed partial class TraitMatcher
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],
             OpenFilling = HasOpenFilling(found, text, joined),
+            EntriesInLine = counted.ConvertAll(f => f.Entry),
+            PlantMays = plantMays,
         };
     }
 

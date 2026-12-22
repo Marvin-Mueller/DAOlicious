@@ -175,7 +175,8 @@ case "${1:-}" in
   android)
     platform=android app=$2
     PAGES="$PAGES
-widgets /widgets"
+widgets /widgets
+widgets-small /widgets/small"
     activity=$(adb shell cmd package resolve-activity --brief "$app" | tail -1 | tr -d '\r')
     take
     ;;

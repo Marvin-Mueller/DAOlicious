@@ -624,6 +624,8 @@ Fructans roggen
 Fructans rosinen schnecke
 Fructans rosinenschnecke
 Fructans roux
+Fructans sauerteig extrakt
+Fructans sauerteigextrakt
 Fructans schenkeli
 Fructans schnecken in knoblauchbutter
 Fructans schnecken mit knoblauchbutter
@@ -662,11 +664,7 @@ Fructans zimtschnecke
 Fructans zweikorn
 Fructans boden
 Fructans eierkuchen
-Fructans gipfel
 Fructans hoernchen
-Fructans kuchen
-Fructans linzertorte
-Fructans nugget
 Fructans eckchen
 Fructans ecklein
 Fructans eckli
@@ -676,17 +674,8 @@ Fructans staenglein
 Fructans ecke
 Fructans stange
 Fructans palatschinke
-Fructans paniert
-Fructans strudel
 Fructans strudelblaetter
-Fructans torte
-Fructans torten
-Fructans waehe
-Fructans waehen
-Fructans linzer torte
 Fructans mettorte
-Fructans milchreis kuchen
-Fructans milchreiskuchen
 Fructans berliner
 Fructans berliner mit
 Fructans boerek
@@ -809,6 +798,8 @@ Gluten rehruecken kuchen
 Gluten rehrueckenkuchen
 Gluten rosinen schnecke
 Gluten rosinenschnecke
+Gluten sauerteig extrakt
+Gluten sauerteigextrakt
 Gluten schoko schnecke
 Gluten schokoladen schnecke
 Gluten schokoladenschnecke
@@ -1074,11 +1065,7 @@ Wheat vitalgluten
 Wheat zweikorn
 Gluten boden
 Gluten eierkuchen
-Gluten gipfel
 Gluten hoernchen
-Gluten kuchen
-Gluten linzertorte
-Gluten nugget
 Gluten eckchen
 Gluten ecklein
 Gluten eckli
@@ -1088,20 +1075,10 @@ Gluten staenglein
 Gluten ecke
 Gluten stange
 Gluten palatschinke
-Gluten paniert
-Gluten strudel
 Gluten strudelblaetter
-Gluten torte
-Gluten torten
-Gluten waehe
-Gluten waehen
 Wheat boden
 Wheat eierkuchen
-Wheat gipfel
 Wheat hoernchen
-Wheat kuchen
-Wheat linzertorte
-Wheat nugget
 Wheat eckchen
 Wheat ecklein
 Wheat eckli
@@ -1111,21 +1088,9 @@ Wheat staenglein
 Wheat ecke
 Wheat stange
 Wheat palatschinke
-Wheat paniert
-Wheat strudel
 Wheat strudelblaetter
-Wheat torte
-Wheat torten
-Wheat waehe
-Wheat waehen
-Gluten linzer torte
 Gluten mettorte
-Gluten milchreis kuchen
-Gluten milchreiskuchen
-Wheat linzer torte
 Wheat mettorte
-Wheat milchreis kuchen
-Wheat milchreiskuchen
 Gluten berliner
 Gluten berliner mit
 Gluten boerek
@@ -1299,6 +1264,7 @@ Lactose baileys
 Lactose bechamel
 Lactose blini
 Lactose burrata
+Lactose burratina
 Lactose capuns
 Lactose creme double
 Lactose crepe
@@ -1306,6 +1272,7 @@ Lactose dulce de leche
 Lactose eiscreme
 Lactose flaedle
 Lactose flaedli
+Lactose gelato fior di latte
 Lactose glace
 Lactose haselnusseis
 Lactose kokoseis
@@ -1629,6 +1596,7 @@ Milk bechamel
 Milk blini
 Milk brie
 Milk burrata
+Milk burratina
 Milk buttergipfeli
 Milk butterschmalz
 Milk butterzopf
@@ -1643,6 +1611,7 @@ Milk flaedli
 Milk fondue
 Milk fontina
 Milk frangipane
+Milk gelato fior di latte
 Milk ghee
 Milk glace
 Milk glutenfreie buttercroissant
@@ -2105,6 +2074,8 @@ Salicylates getrocknete feige
 Salicylates getrocknete feigen
 Salicylates getrocknete pflaume
 Salicylates getrocknete pflaumen
+Salicylates ginger beer
+Salicylates gingerbeer
 Salicylates gruener tee
 Salicylates gruentee
 Salicylates honigkuchen
@@ -2196,6 +2167,10 @@ Sorbitol aprikose
 Sorbitol aprikosen getrocknet
 Sorbitol avocado
 Sorbitol backpflaume
+Sorbitol beeren mischung
+Sorbitol beeren mix
+Sorbitol beerenmischung
+Sorbitol beerenmix
 Sorbitol birne
 Sorbitol birnel
 Sorbitol birnendicksaft
@@ -2203,6 +2178,7 @@ Sorbitol brombeere
 Sorbitol butterbirne
 Sorbitol doerrpflaume
 Sorbitol eierpflaume
+Sorbitol gemischte beeren
 Sorbitol glucitol
 Sorbitol golden delicious
 Sorbitol guacamole
