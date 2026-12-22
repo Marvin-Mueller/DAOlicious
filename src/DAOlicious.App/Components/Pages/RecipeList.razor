@@ -28,18 +28,9 @@
     </div>
 }
 
-@if (!Recipes.Samples && Household.Problem is { } failure && !Household.Syncing)
+@if (_all > 0 && !Recipes.Samples && Household.Problem is { } failure && !Household.Syncing)
 {
-    @if (_all > 0)
-    {
-        <Notice>@Stale(failure)</Notice>
-    }
-    else
-    {
-        <Notice Kind="error" Title="@T["Home.LoadError"]">
-            @(failure == AppApiFailure.WrongVersion ? T["App.TooOld"] : T["Common.TryLater"])
-        </Notice>
-    }
+    <Notice>@Stale(failure)</Notice>
 }
 
 @if (_recipes.Count > 0)
@@ -60,20 +51,15 @@
         </p>
     }
 }
-else if (Household.Syncing)
+else if (_state is AppRecipesState.Loading or AppRecipesState.Failed)
 {
-    <LoadingShape Shape="rows" Count="6" />
-    <p class="hint" role="status">@T["App.Loading"]</p>
+    <SyncGap Trouble="@SyncTroubles.WithoutRecipes(_state, Household.Problem)" OnRetry="() => Household.RefreshAsync()" />
 }
 else if (_today is { } party)
 {
-    @if (_all == 0)
+    @if (_state == AppRecipesState.Empty)
     {
-        @* After a failed load the notice above says it; "no recipes yet" would be a guess. *@
-        @if (Household.Problem is null)
-        {
-            <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
-        }
+        <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
     }
     else if (_view.FilterCount > 0)
     {
@@ -96,6 +82,7 @@ else if (_today is { } party)
     private RecipeListView _view = new();
     private IReadOnlyList<RecipeListItem> _recipes = [];
     private int _all;
+    private AppRecipesState _state;
 
     private string FilterLabel => _view.FilterCount > 0 ? T.Plural("Home.Filter.Count", _view.FilterCount) : T["Home.Filter"];
 
@@ -115,6 +102,7 @@ else if (_today is { } party)
 
     protected override void Read()
     {
+        _state = Recipes.State;
         _today = Recipes.Today();
         _view = RecipeListView.FromAddress(Address);
         var all = Recipes.All();
