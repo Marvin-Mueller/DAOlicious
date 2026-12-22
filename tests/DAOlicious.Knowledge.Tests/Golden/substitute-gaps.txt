@@ -356,6 +356,7 @@ Egg hollandaise
 Egg japonais
 Egg knoepfle
 Egg knoepfli
+Egg glutenfreie loeffelbiskuits
 Egg loeffelbiskuit
 Egg maultasche
 Egg mayo
@@ -935,7 +936,6 @@ Gluten milchreis kuchen
 Gluten milchreiskuchen
 Gluten nuss ecke
 Gluten nuss stangen
-Wheat cookie
 Wheat haselnuss ecke
 Wheat haselnuss stangen
 Wheat haselnussecke
@@ -1767,6 +1767,7 @@ Salicylates gruentee
 Salicylates honigkuchen
 Salicylates ingwer
 Salicylates ingwerguetzli
+Salicylates glutenfreie ingwerkekse
 Salicylates ingwerkeks
 Salicylates ingwerplaetzchen
 Salicylates ingwerpulver

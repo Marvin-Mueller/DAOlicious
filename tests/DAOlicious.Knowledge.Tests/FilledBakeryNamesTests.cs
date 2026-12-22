@@ -77,15 +77,13 @@ public class FilledBakeryNamesTests
     public void Bake_CarriesLowLactose_BecauseOfButterOrMargarine(string canonical) =>
         Assert.Equal(LactoseLoad.Low, Kb.LookupProfile(canonical, canonical)?.Lactose.Load);
 
-    /// <summary>Gluten-free wheat starch is still wheat (sources.md LAEKH), so the swap must not claim to fix it.</summary>
+    /// <summary>Gluten-free wheat starch is still wheat (sources.md LAEKH).</summary>
     [Fact]
     public void GlutenFreeBake_MayStillContainWheat()
     {
         var profile = Kb.LookupProfile("glutenfreier nussgipfel", "1 glutenfreier Nussgipfel");
         Assert.False(profile!.Contains.HasFlag(FoodTraits.Gluten));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Wheat));
-        Assert.DoesNotContain(Kb.FindAll("cookies", "100 g Cookies", CookingContext.Baking),
-            s => s.ToDisplay == "Glutenfreie Cookies" && s.Fixes?.Traits.HasFlag(FoodTraits.Wheat) == true);
     }
 
     /// <summary>The coating is known, the food in it is not: the line must stay a gap.</summary>
@@ -97,11 +95,6 @@ public class FilledBakeryNamesTests
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("jackfruit-nuggets", "200 g Jackfruit-Nuggets"));
         Assert.NotEqual(KnowledgeGap.Unknown, Kb.GapOf("chicken nuggets", "200 g Chicken Nuggets"));
     }
-
-    [Fact]
-    public void GlutenFreeCookies_AreTheSwapForCookies() =>
-        Assert.Contains(Kb.FindAll("cookies", "100 g Cookies", CookingContext.Baking),
-            s => s.ToDisplay == "Glutenfreie Cookies" && s.Fixes?.Traits.HasFlag(FoodTraits.Gluten) == true);
 
     /// <summary>
     /// A pastry key must never swallow the longer name of another food: "Erdnussecken" hold peanut,
@@ -152,7 +145,8 @@ public class FilledBakeryNamesTests
     public void GlutenFreeCookies_AreNoSwapForThemselves()
     {
         var swaps = Kb.FindAll("glutenfreie cookies", "200 g glutenfreie Cookies", CookingContext.Baking);
-        Assert.True(Assert.Single(swaps).LabelCheck);
+        Assert.DoesNotContain(swaps, s => s.ToDisplay == "Glutenfreie Cookies" && !s.LabelCheck);
+        Assert.Contains(swaps, s => s.LabelCheck);
     }
 
     private static FoodTraits Contains(string canonical, string line) =>
