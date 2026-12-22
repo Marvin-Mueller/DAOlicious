@@ -23,6 +23,15 @@ set -euo pipefail
 unit=false web=light e2e=false python=false extension=false docker=false desktop=false
 everything() { unit=true web=true e2e=true python=true extension=true docker=true; }
 
+# The image copies what publish makes of these files, which the .NET jobs compile and test. New
+# projects, packages and data files can break the image alone.
+image() {
+  case "$1" in
+    *.cs | *.razor | *.css | *.js | src/DAOlicious.Web/Locales/*) ;;
+    *) docker=true ;;
+  esac
+}
+
 for_path() {
   case "$1" in
     # The ingest tests and the README screenshots read the demo photos.
@@ -58,11 +67,11 @@ for_path() {
     src/DAOlicious.App/*) unit=true web=true ;;
     # The web app never references the knowledge base (docs/architecture.md); the browser tests do
     # see it, because the ingest rates their demo recipes with it.
-    src/DAOlicious.Knowledge/* | src/DAOlicious.Ingest.Cli/*) unit=true e2e=true python=true docker=true ;;
+    src/DAOlicious.Knowledge/* | src/DAOlicious.Ingest.Cli/*) unit=true e2e=true python=true; image "$1" ;;
     # The ingest tests check their icon names against the sprite.
-    src/DAOlicious.Web/wwwroot/img/*) unit=true web=true e2e=true python=true docker=true ;;
-    src/DAOlicious.Web/* | src/DAOlicious.UI/* | src/DAOlicious.App.Core/*) unit=true web=true e2e=true docker=true ;;
-    src/* | ingest/* | data/*) unit=true web=true e2e=true python=true docker=true ;;
+    src/DAOlicious.Web/wwwroot/img/*) unit=true web=true e2e=true python=true; image "$1" ;;
+    src/DAOlicious.Web/* | src/DAOlicious.UI/* | src/DAOlicious.App.Core/*) unit=true web=true e2e=true; image "$1" ;;
+    src/* | ingest/* | data/*) unit=true web=true e2e=true python=true; image "$1" ;;
     deploy/*) web=true docker=true ;;
     Dockerfile | .dockerignore) docker=true ;;
 
