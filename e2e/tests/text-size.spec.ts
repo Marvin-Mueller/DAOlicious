@@ -65,6 +65,19 @@ test.describe('with "Sehr gross" at 320 px', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
+  test('The full-screen allergy card grows with the text size, headings included', async ({ page }) => {
+    await page.goto('/eating-out');
+    await page.locator('[data-card-full]').first().click();
+    const card = page.locator('.allergy-card--full');
+    await expect(card).toBeVisible();
+    // 22 px at Normal, so 33 px at 150 %: it is read across a counter.
+    for (const part of [card.locator('.allergy-card__list li').first(), card.locator('.allergy-card__heading').first()]) {
+      await expect(part).toHaveCSS('font-size', '33px');
+    }
+    await expectNoHorizontalScroll(page);
+    expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
   for (const path of ['/', '/profile', '/recipe/yellow-kartoffelgratin']) {
     test(`No serious a11y violation on ${path}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });

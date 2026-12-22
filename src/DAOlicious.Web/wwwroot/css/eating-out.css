@@ -98,9 +98,8 @@
     box-shadow: none;
     overflow-y: auto;
     padding: var(--space-12) var(--space-6) var(--space-8);
-    font: var(--type-title-2);
-    font-family: var(--font-body);
-    font-weight: var(--weight-regular);
+    font: var(--type-body);
+    font-size: var(--size-card-read);
     line-height: var(--leading-body);
 }
 
@@ -109,8 +108,8 @@
 }
 
 .allergy-card--full .allergy-card__heading {
-    font: var(--type-title-2);
-    font-family: var(--font-body);
+    font: var(--type-headline);
+    font-size: var(--size-card-read);
 }
 
 .eat__actions {
