@@ -26,18 +26,25 @@ public static partial class FoodInMedium
     [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?=(?:(?:{HowDone})\s+)*(?:{SameFood})(?:\s|$))", RegexOptions.CultureInvariant)]
     private static partial Regex JoinedStates();
 
-    /// <summary>"Cashewkerne geröstet und gesalzen" is one food in two states, no joined line.</summary>
+    /// <summary>How a food in such a state is cut behind an "und". Not "gehackt": minced meat has an entry of its own.</summary>
+    [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?:in\s+(?:\w+\s+){{1,2}}geschnitten|(?:(?:{HowDone}|klein)\s+)*(?:geschält|gepellt|halbiert|geviertelt|gewürfelt|geschnitten|gerieben|zerdrückt|abgetropft))$", RegexOptions.CultureInvariant)]
+    private static partial Regex JoinedCut();
+
+    /// <summary>
+    /// "Cashewkerne geröstet und gesalzen" is one food in two states, no joined line, and "Eier
+    /// gekocht und geschält" are cooked eggs.
+    /// </summary>
     public static string WithoutJoinedStates(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return JoinedStates().Replace(canonicalName, " ");
+        return JoinedStates().Replace(JoinedCut().Replace(canonicalName, string.Empty), " ");
     }
 
     /// <summary>The name with every state in front and without its pack; unchanged when it names neither.</summary>
     private static string StateInFront(string name)
     {
         var food = OutOfPack().Replace(name.Trim(), string.Empty);
-        return StatesBehind().Match(food) is { Success: true } line
+        return StatesBehind().Match(food) is { Success: true } line && !IsHowDone(line.Groups["food"].Value)
             ? string.Join(' ', line.Groups["state"].Captures.Select(s => s.Value == "tk" ? "tk" : $"{s.Value}e").Append(line.Groups["food"].Value))
             : food;
     }
@@ -46,9 +53,14 @@ public static partial class FoodInMedium
     private static string BareFood(string name)
     {
         var food = OutOfPack().Replace(name, string.Empty);
-        var bare = StatesBehind().Match(food) is { Success: true } line ? line.Groups["food"].Value : food;
+        var bare = StatesBehind().Match(food) is { Success: true } line && !IsHowDone(line.Groups["food"].Value)
+            ? line.Groups["food"].Value
+            : food;
         return bare == name ? string.Empty : bare;
     }
+
+    /// <summary>"Frisch gekocht" names no food.</summary>
+    private static bool IsHowDone(string food) => HowDone.Split('|').Contains(food, StringComparer.Ordinal);
 
     private static bool IsOnlyPack(string alternative) => OutOfPack().Replace($" {alternative}", string.Empty).Length == 0;
 }

@@ -13,7 +13,7 @@ public class FoodStateBehindTests
           { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Pflanzenöl", "canonical_name": "pflanzenöl", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Mandel", "canonical_name": "mandel", "category": "NutsSeeds", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Mandel", "canonical_name": "mandel", "category": "FruitsNutsSeeds", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Rindfleisch (frisch)", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geflügelfleisch (frisch)", "canonical_name": "geflügelfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
@@ -56,6 +56,8 @@ public class FoodStateBehindTests
     [InlineData("tomaten aus dem glas in öl", ToleranceClass.Avoid)]
     [InlineData("gurken aus dem glas", ToleranceClass.WellTolerated)]
     [InlineData("mandeln geröstet und gesalzen", ToleranceClass.Uncertain)]
+    [InlineData("mandeln geröstet und in streifen geschnitten", ToleranceClass.Uncertain)]
+    [InlineData("tomaten gekocht und geschält", ToleranceClass.Avoid)]
     [InlineData("gurken und tomaten getrocknet", ToleranceClass.Avoid)]
     [InlineData("tomaten aus der dose oder frisch", ToleranceClass.Avoid)]
     [InlineData("gurken getrocknet oder aus der dose", ToleranceClass.WellTolerated)]
