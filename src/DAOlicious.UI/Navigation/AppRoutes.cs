@@ -93,6 +93,8 @@ public static class AppRoutes
         new(Sort, AppRouteKind.Sheet),
         new("/recipe/{Id}/why/{Number}", AppRouteKind.Sheet),
         new("/recipe/{Id}/swap/{Number}", AppRouteKind.Sheet),
+        new("/recipe/{Id}/note", AppRouteKind.Sheet),
+        new("/recipe/{Id}/portions", AppRouteKind.Sheet),
 
         new(Scan, AppRouteKind.Sheet),
         new(DiaryMeal, AppRouteKind.Sheet),
@@ -192,6 +194,14 @@ public static class AppRoutes
     /// <param name="version">The text it is a reason in (<see cref="Recipes.RecipeVersion"/>).</param>
     public static string Swap(string recipeId, int number, string? version = null) =>
         string.Create(CultureInfo.InvariantCulture, $"{Recipe(recipeId)}/swap/{number}{RecipeAdaptSwitch.Query(untranslated: false, version)}");
+
+    /// <summary>Address of the sheet for the household's note.</summary>
+    /// <param name="recipeId">The recipe.</param>
+    public static string Note(string recipeId) => Recipe(recipeId) + "/note";
+
+    /// <summary>Address of the sheet for the portions a recipe is written for.</summary>
+    /// <param name="recipeId">The recipe.</param>
+    public static string Portions(string recipeId) => Recipe(recipeId) + "/portions";
 
     /// <summary>The path without query, fragment and trailing slash, always with a leading one.</summary>
     public static string PathOnly(string path)

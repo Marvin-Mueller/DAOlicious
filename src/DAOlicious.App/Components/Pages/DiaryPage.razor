@@ -7,7 +7,7 @@
 @if (Person is { } person)
 {
     <DiaryLog People="_people" Person="(person.Id, person.Name)" Private="Session.Account?.PersonId == person.Id" Timeline="_timeline"
-              Today="DateOnly.FromDateTime(Now)" Trouble="_trouble" Unsent="_unsent" Refused="_refused" OnRefusedSeen="Household.ClearRefused"
+              Today="DateOnly.FromDateTime(Now)" Trouble="_trouble" Unsent="_unsent" Refused="_refused" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Diary)"
               OnGood="Good" OnComplaints="Complain" OnDelete="Delete" OnOlder="ShowAll" />
 }
 else if (Diary is not null)
@@ -40,7 +40,7 @@ else
         _people = [.. diary.People.Select(p => (p.Id, p.Name))];
         _timeline = DiaryTimeline.Of([.. diary.Entries.Where(e => e.PersonId == Person?.Id)], [], DateOnly.FromDateTime(Now), _all, data.ToLocal);
         _trouble = SyncTroubles.Of(Household.Problem);
-        _unsent = data.HasWaiting;
+        _unsent = data.IsWaiting(OutboxLane.Diary);
         var refused = data.Refused().Where(change => change.Lane == OutboxLane.Diary).ToList();
         _refused = refused.Count == 0 ? null : [.. refused.OfType<DiaryAdded>().Select(added => added.RecipeTitle ?? added.Entry.Text).OfType<string>()];
     }

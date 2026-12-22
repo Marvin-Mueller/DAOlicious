@@ -11,17 +11,7 @@ else if (Unsent && Trouble is { } trouble)
     </Notice>
 }
 
-@if (Refused is { } refused)
-{
-    <Notice Kind="warn" Title="@T["App.Refused"]">
-        @if (refused.Count > 0)
-        {
-            <p>@string.Join(", ", refused)</p>
-        }
-        <p>@T["App.Refused.Text"]</p>
-        <span class="notice__action"><button type="button" class="btn btn--quiet" @onclick="OnRefusedSeen">@T["Common.Close"]</button></span>
-    </Notice>
-}
+<RefusedNotice Refused="Refused" Text="@T["App.Refused.Text"]" OnSeen="OnRefusedSeen" />
 
 @code {
     /// <summary>Why the page is not in step with the server; null when it is.</summary>

@@ -84,7 +84,12 @@ public sealed record ChromeWeb(string Path) : ChromeAction
 
 /// <summary>Raises one of the page's sheets.</summary>
 /// <param name="Id">The sheet's element id.</param>
-public sealed record ChromeSheet(string Id) : ChromeAction;
+/// <param name="AppPath">Route of the native sheet with the same content; null while the app has none.</param>
+public sealed record ChromeSheet(string Id, string? AppPath = null) : ChromeAction
+{
+    /// <inheritdoc />
+    public override bool InApp => AppPath is not null;
+}
 
 /// <summary>Presses a button that stands on the page, whose script does the work.</summary>
 /// <param name="Id">The button's element id.</param>
@@ -102,7 +107,14 @@ public sealed record ChromeSubmit(string Id) : ChromeAction;
 /// <param name="Path">Where the change is posted.</param>
 /// <param name="RecipeId">The recipe it is about.</param>
 /// <param name="Confirm">Asked before, null when it can be undone.</param>
-public sealed record ChromeChange(string Path, string RecipeId, ChromeConfirm? Confirm = null) : ChromeAction;
+public sealed record ChromeChange(string Path, string RecipeId, ChromeConfirm? Confirm = null) : ChromeAction
+{
+    /// <summary>The app's page makes this change on the device, from where it is sent.</summary>
+    public bool OnDevice { get; init; }
+
+    /// <inheritdoc />
+    public override bool InApp => OnDevice;
+}
 
 /// <summary>Prints the page.</summary>
 public sealed record ChromePrint : ChromeAction;

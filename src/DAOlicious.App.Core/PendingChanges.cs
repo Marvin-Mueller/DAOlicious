@@ -96,5 +96,32 @@ internal static class PendingChanges
         return diary with { Entries = [.. entries.OrderByDescending(e => e.At)] };
     }
 
+    /// <summary>The recipes with the household's favourites, portions and notes; the same list when none of them changed.</summary>
+    public static IReadOnlyList<AppStoredRecipe> On(IReadOnlyList<AppStoredRecipe> recipes, IEnumerable<DeviceChange> changes)
+    {
+        var byRecipe = changes.OfType<RecipeChange>().ToLookup(c => c.RecipeId, StringComparer.Ordinal);
+        return byRecipe.Count == 0
+            ? recipes
+            : [.. recipes.Select(r => byRecipe.Contains(r.Recipe.Id) ? On(r, byRecipe[r.Recipe.Id]) : r)];
+    }
+
+    /// <summary>One recipe with its waiting changes, by the server's rules.</summary>
+    private static AppStoredRecipe On(AppStoredRecipe stored, IEnumerable<RecipeChange> changes)
+    {
+        var extras = stored.Extras ?? new AppRecipeExtras(Favorite: false, Servings: null, Note: null);
+        foreach (var change in changes)
+        {
+            extras = change switch
+            {
+                FavoriteSet favorite => extras with { Favorite = favorite.On },
+                ServingsSet set => extras with { Servings = Portions.Correction(set.Servings, stored.Recipe.Servings) },
+                NoteWritten written => extras with { Note = RecipeNotes.Clean(written.Note) },
+                _ => extras,
+            };
+        }
+
+        return stored with { Extras = extras is { Favorite: false, Servings: null, Note: null } ? null : extras };
+    }
+
     private static int Find(List<ShoppingLine> lines, string key) => lines.FindIndex(l => l.Key == key);
 }
