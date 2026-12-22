@@ -38,9 +38,10 @@ internal sealed class WidgetViews(Context context, Texts texts)
     /// <summary>How much larger than normal the person has set the text.</summary>
     private float TextScale => Math.Max(1, context.Resources?.Configuration?.FontScale ?? 1);
 
-    // Heights in dp, measured from the layouts. Words grow with the text size, padding does not.
+    /// <summary>The title and the gap below it, in dp like all heights here; words grow with the text size, padding does not.</summary>
     private float HeadHeight => 4 + (24 * TextScale);
 
+    /// <summary>A dish's row, at least as high as a finger needs.</summary>
     private float DishHeight => Math.Max(52, 39 * TextScale);
 
     /// <summary>The widget "Today".</summary>
@@ -135,6 +136,8 @@ internal sealed class WidgetViews(Context context, Texts texts)
     private TextPaint SmallWordsPaint() =>
         new() { TextSize = TypedValue.ApplyDimension(ComplexUnitType.Sp, SmallWords, context.Resources?.DisplayMetrics) };
 
+    /// <summary>A shopping line's row, higher with a warning.</summary>
+    /// <param name="line">The line.</param>
     private float LineHeight(GlanceLine line) => Math.Max(28, 20 * TextScale) + (line.Warning is null ? 0 : 18 * TextScale);
 
     /// <summary>Without a written glance a tap opens the app, which writes one.</summary>
