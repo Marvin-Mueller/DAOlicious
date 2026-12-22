@@ -15,6 +15,9 @@ public enum OutboxLane
 
     /// <summary>The food diary.</summary>
     Diary = 2,
+
+    /// <summary>What the household keeps with its recipes.</summary>
+    Recipes = 3,
 }
 
 /// <summary>
@@ -30,6 +33,9 @@ public enum OutboxLane
 [JsonDerivedType(typeof(LeftoversSet), "leftovers")]
 [JsonDerivedType(typeof(DiaryAdded), "log")]
 [JsonDerivedType(typeof(DiaryRemoved), "unlog")]
+[JsonDerivedType(typeof(FavoriteSet), "favorite")]
+[JsonDerivedType(typeof(ServingsSet), "servings")]
+[JsonDerivedType(typeof(NoteWritten), "note")]
 public abstract record DeviceChange
 {
     /// <summary>Which data the change belongs to.</summary>
@@ -123,3 +129,26 @@ public sealed record DiaryRemoved(string EntryId) : DeviceChange
     /// <inheritdoc/>
     public override OutboxLane Lane => OutboxLane.Diary;
 }
+
+/// <summary>A change to what the household keeps with a recipe.</summary>
+/// <param name="RecipeId">The recipe.</param>
+public abstract record RecipeChange(string RecipeId) : DeviceChange
+{
+    /// <inheritdoc/>
+    public override OutboxLane Lane => OutboxLane.Recipes;
+}
+
+/// <summary>A recipe marked or unmarked as a favourite.</summary>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="On">The state the person set.</param>
+public sealed record FavoriteSet(string RecipeId, bool On) : RecipeChange(RecipeId);
+
+/// <summary>The portions a recipe is written for, corrected.</summary>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="Servings">The number the person set.</param>
+public sealed record ServingsSet(string RecipeId, int Servings) : RecipeChange(RecipeId);
+
+/// <summary>The note on a recipe written, changed or removed.</summary>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="Note">The note, or null without one.</param>
+public sealed record NoteWritten(string RecipeId, string? Note) : RecipeChange(RecipeId);

@@ -70,9 +70,6 @@ public sealed record RecipeExtras(
 
     /// <summary>The own picture of step <paramref name="step"/> (1-based); null when none.</summary>
     public string? StepPhotoOf(int step) => StepPhotos?.FirstOrDefault(p => p.Step == step)?.Photo;
-
-    /// <summary>Longest note that is kept.</summary>
-    public const int MaxNoteLength = 2000;
 }
 
 /// <summary>The household's own picture of one step (docs/features/step-media.md).</summary>
