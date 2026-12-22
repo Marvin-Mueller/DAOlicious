@@ -1,5 +1,6 @@
 #if ANDROID && APP_SCREENS
 using Android.App;
+using Android.Content;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
@@ -51,9 +52,9 @@ public sealed class WidgetPictures : Activity
         var today = DateOnly.FromDateTime(DateTime.Now);
         Add(page, 380, 170, (width, height) => views.Dishes(glance, today, width, height));
         Add(page, 380, 115, (width, height) => views.Dishes(glance, today, width, height));
-        Add(page, 380, 180, (_, height) => views.Shopping(glance, height));
+        Add(page, 380, 180, (width, height) => views.Shopping(glance, width, height));
         Add(page, 380, 90, (width, height) => views.Dishes(HomeGlance.ForNobody, today, width, height));
-        Add(page, 380, 90, (_, height) => views.Shopping(null, height));
+        Add(page, 380, 90, (width, height) => views.Shopping(null, width, height));
     }
 
     private void AddSmall(LinearLayout page)
@@ -64,21 +65,27 @@ public sealed class WidgetPictures : Activity
         var today = DateOnly.FromDateTime(DateTime.Now);
         var red = sample.Dishes[0] with { Title = "Shakshuka mit Feta", Tone = "stop", Verdict = texts["Verdict.Red"], Party = texts["Audience.Everyone"] };
         var glance = sample with { Dishes = [red, sample.Dishes[1]], Lines = [.. sample.Lines.OrderByDescending(line => line.Warning is not null)] };
+        var longQuantity = glance with { Lines = [.. glance.Lines.Select((line, i) => i == 1 ? line with { Quantity = "200 g + 2 EL + 1 Bund" } : line)] };
         Add(page, 250, 115, (width, height) => views.Dishes(glance, today, width, height));
         Add(page, 250, 170, (width, height) => views.Dishes(glance, today, width, height));
-        Add(page, 190, 110, (_, height) => views.Shopping(glance, height));
-        Add(page, 190, 180, (_, height) => views.Shopping(glance, height));
+        Add(page, 190, 110, (width, height) => views.Shopping(glance, width, height));
+        Add(page, 190, 180, (width, height) => views.Shopping(longQuantity, width, height));
         Add(page, 250, 115, (width, height) => views.Dishes(glance, glance.Until.AddDays(1), width, height));
+
+        using var large = new Android.Content.Res.Configuration(Resources?.Configuration) { FontScale = 2 };
+        var largeText = CreateConfigurationContext(large)!;
+        var largeViews = new WidgetViews(largeText, texts);
+        Add(page, 250, 115, (width, height) => largeViews.Dishes(glance, today, width, height), largeText);
     }
 
-    private void Add(LinearLayout page, int width, int height, Func<int, int, RemoteViews> compose)
+    private void Add(LinearLayout page, int width, int height, Func<int, int, RemoteViews> compose, Context? with = null)
     {
         var density = Resources?.DisplayMetrics?.Density ?? 1;
         var margin = (int)(12 * density);
         var size = new LinearLayout.LayoutParams((int)(width * density), (int)(height * density));
         size.SetMargins(margin, margin, margin, 0);
         using var views = compose(width, height);
-        page.AddView(views.Apply(this, page), size);
+        page.AddView(views.Apply(with ?? this, page), size);
     }
 
     private static HomeGlance Sample(Texts texts)
@@ -93,7 +100,7 @@ public sealed class WidgetPictures : Activity
         return HomeGlance.Of(
             [.. meals],
             [.. lines.Select(line => new ShoppingLine(line.Name, line.Name, line.Quantity, [], line.Name == "Zucchini" ? ["Robin"] : [], line.Name == "Zucchini", [], Done: false))],
-            today, key => PartySelection.Resolve(key, null, people, []), id => recipes.Find(recipe => recipe.Id == id), texts);
+            today, people.Length, key => PartySelection.Resolve(key, null, people, []), id => recipes.Find(recipe => recipe.Id == id), texts);
     }
 }
 #endif

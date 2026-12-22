@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A dish of today; the row's height is DishRow in Widgets/WidgetViews.cs. The verdict always keeps
+<!-- A dish of today; the row's height is DishHeight in Widgets/WidgetViews.cs. The verdict always keeps
      its full width: "Passt nicht" cut short would read "Passt". -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:id="@+id/widget_dish"

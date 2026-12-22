@@ -64,7 +64,7 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
         var glance = HomeGlance.Read(Preferences.Default.Get(StoreKey, ""));
         var views = new WidgetViews(Device, texts);
         Draw<TodayWidget>(manager, (width, height) => views.Dishes(glance, Today, width, height));
-        Draw<ShoppingWidget>(manager, (_, height) => views.Shopping(glance, height));
+        Draw<ShoppingWidget>(manager, (width, height) => views.Shopping(glance, width, height));
     }
 
     private static void Draw<TWidget>(AppWidgetManager manager, Func<int, int, Android.Widget.RemoteViews> compose)
@@ -144,7 +144,7 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
     /// <param name="data">The household on the device.</param>
     private HomeGlance? Glance(DeviceData data) =>
         data.Household is { } home && data.WeekPlan() is { } plan && data.ShoppingList() is { } list
-            ? HomeGlance.Of(plan.Meals, list.Lines, Today, home.Party, data.Recipe, texts)
+            ? HomeGlance.Of(plan.Meals, list.Lines, Today, home.People.Count, home.Party, data.Recipe, texts)
             : null;
 }
 

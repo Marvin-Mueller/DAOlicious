@@ -84,7 +84,7 @@ while it counts.
   owner. A tap opens the step.
 
 **Home screen widgets as built (18e-3).** Two widgets, "Today" (the day's dishes, each with the verdict
-for its own party and, in a household of several, whom that is) and "Shopping" (the open lines and how many there are). A tap opens the recipe, the
+for its own party and, unless only one person ever eats, whom that is) and "Shopping" (the open lines and how many there are). A tap opens the recipe, the
 week or the list.
 
 - The app writes a `HomeGlance` (`DAOlicious.UI`, `Widgets/`) whenever the household on the device
@@ -98,6 +98,8 @@ week or the list.
 - **A verdict is never cut:** "Passt nicht" cut short reads "Passt". The title has a row of its own, below
   it come the verdict and whom it is for, and the meal only where it fits beside them. The smallest sizes
   (`xml/widget_*.xml`) follow from that, for the longest words of every language.
+- With large text the widget's title makes room for the first row, so its verdict stays. A long quantity
+  is shortened before the name of what to buy.
 - Only whole rows, as many as fit. "+1" next to "Today" names the dishes left out, the list's title counts
   all open lines. No ticking yet.
 - The launcher draws the layouts, so colours and names are Android resources; `HomeGlanceTests` compares

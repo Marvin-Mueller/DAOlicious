@@ -15,7 +15,7 @@ namespace DAOlicious.Web.Widgets;
 /// <param name="Title">The recipe's title.</param>
 /// <param name="Tone">The verdict's colour (<see cref="VerdictText.Tone"/>); null when the recipe is not on the device.</param>
 /// <param name="Verdict">The verdict for the meal's own party in words; null like <paramref name="Tone"/>.</param>
-/// <param name="Party">Whom the verdict is for; null in a household of one, where it can only be them.</param>
+/// <param name="Party">Whom the verdict is for; null when only one person ever eats, so that it can only be them.</param>
 /// <param name="Path">The page a tap opens.</param>
 public sealed record GlanceDish(DateOnly Day, string Meal, string Title, string? Tone, string? Verdict, string? Party, string Path);
 
@@ -52,6 +52,7 @@ public sealed partial record HomeGlance(
     /// <param name="plan">The week plan.</param>
     /// <param name="list">The shopping list.</param>
     /// <param name="today">Today on this device.</param>
+    /// <param name="eaters">How many people there are to plan for, guests included.</param>
     /// <param name="partyOf">Resolves a meal's "Today for" key.</param>
     /// <param name="recipeOf">The stored recipe by id, not rated; null when the device does not have it.</param>
     /// <param name="texts">The words in the device's language.</param>
@@ -59,6 +60,7 @@ public sealed partial record HomeGlance(
         IReadOnlyList<PlannedMeal> plan,
         IReadOnlyList<ShoppingLine> list,
         DateOnly today,
+        int eaters,
         Func<string, PartySelection> partyOf,
         Func<string, RecipeDetail?> recipeOf,
         Texts texts)
@@ -73,7 +75,7 @@ public sealed partial record HomeGlance(
             [.. plan.Where(meal => meal.Day >= today && meal.Day < today.AddDays(Days))
                 .OrderBy(meal => meal.Day)
                 .ThenBy(meal => meal.Meal)
-                .Select(meal => Dish(meal, partyOf(meal.AudienceKey), recipeOf(meal.RecipeId), texts))],
+                .Select(meal => Dish(meal, eaters > 1, partyOf(meal.AudienceKey), recipeOf(meal.RecipeId), texts))],
             [.. ShoppingList.ByDepartment(open).SelectMany(group => group.Lines).Take(MaxLines).Select(line => Line(line, texts))],
             open.Count,
             Bought: open.Count == 0 && list.Count > 0,
@@ -105,7 +107,7 @@ public sealed partial record HomeGlance(
     /// <summary>Writes the glance for the widgets.</summary>
     public string Write() => JsonSerializer.Serialize(this, GlanceJson.Default.HomeGlance);
 
-    private static GlanceDish Dish(PlannedMeal meal, PartySelection party, RecipeDetail? recipe, Texts texts)
+    private static GlanceDish Dish(PlannedMeal meal, bool sayForWhom, PartySelection party, RecipeDetail? recipe, Texts texts)
     {
         var rated = recipe?.EvaluatedFor(party.Settings);
         return new(
@@ -114,7 +116,7 @@ public sealed partial record HomeGlance(
             rated?.Title ?? meal.RecipeTitle,
             rated is null ? null : VerdictText.Tone(rated.Verdict),
             rated is null ? null : texts.Label(rated.Verdict, rated.Uncertain),
-            party.HouseholdSize > 1 ? texts.Text(PartyText.Label(party)) : null,
+            sayForWhom ? texts.Text(PartyText.Label(party)) : null,
             rated is null ? "/week" : $"/recipe/{Uri.EscapeDataString(meal.RecipeId)}");
     }
 

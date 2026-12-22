@@ -33,14 +33,25 @@ public sealed partial class HomeGlanceTests
     }
 
     [Fact]
-    public void AVerdict_SaysForWhom_UnlessOnlyOnePersonLivesHere()
+    public void AVerdict_SaysForWhom_UnlessOnlyOnePersonEatsHere()
     {
         PlannedMeal[] plan = [Meal("1", Today, MealSlot.Dinner, PartySelection.AllKey)];
 
-        var alone = HomeGlance.Of(plan, [], Today, key => PartySelection.Resolve(key, null, [Kim], []), _ => Shakshuka, German);
+        var alone = HomeGlance.Of(plan, [], Today, eaters: 1, key => PartySelection.Resolve(key, null, [Kim], []), _ => Shakshuka, German);
 
         Assert.Null(Assert.Single(alone.Dishes).Party);
         Assert.Equal(German["Audience.Everyone"], Assert.Single(Glance(plan, []).Dishes).Party);
+    }
+
+    [Fact]
+    public void AGuestsVerdict_DoesNotReadAsTheOnlyResidentsOwn()
+    {
+        var guest = Luca with { Guest = new GuestVisit("invite", Today) };
+        PlannedMeal[] plan = [Meal("1", Today, MealSlot.Lunch, guest.Id), Meal("2", Today, MealSlot.Dinner, $"{Kim.Id},{guest.Id}")];
+
+        var glance = HomeGlance.Of(plan, [], Today, eaters: 2, key => PartySelection.Resolve(key, null, [Kim, guest], []), _ => Shakshuka, German);
+
+        Assert.Equal([("Passt", "Luca"), ("Passt nicht", "Kim und Luca")], glance.Dishes.Select(dish => (dish.Verdict, dish.Party)));
     }
 
     [Fact]
@@ -179,7 +190,7 @@ public sealed partial class HomeGlanceTests
     }
 
     private static HomeGlance Glance(IReadOnlyList<PlannedMeal> plan, IReadOnlyList<ShoppingLine> list) => HomeGlance.Of(
-        plan, list, Today, key => PartySelection.Resolve(key, null, [Kim, Luca], []), id => id == Shakshuka.Id ? Shakshuka : null, German);
+        plan, list, Today, eaters: 2, key => PartySelection.Resolve(key, null, [Kim, Luca], []), id => id == Shakshuka.Id ? Shakshuka : null, German);
 
     private static PlannedMeal Meal(string id, DateOnly day, MealSlot slot, string party = "p-luca") =>
         new(id, day, slot, Shakshuka.Id, Shakshuka.Title, party);

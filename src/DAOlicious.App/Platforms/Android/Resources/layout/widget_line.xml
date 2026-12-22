@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An open shopping line; the row's height is LineRow, with a warning WarnedRow, in Widgets/WidgetViews.cs. -->
+<!-- An open shopping line; the row's height is LineHeight in Widgets/WidgetViews.cs. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
