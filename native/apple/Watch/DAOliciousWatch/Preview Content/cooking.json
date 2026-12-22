@@ -73,7 +73,8 @@
     "plus": "+1 min",
     "cancel": "Cancel timer",
     "dismiss": "OK",
-    "noPhone": "Timers need your iPhone nearby."
+    "noPhone": "Timers need your iPhone nearby.",
+    "empty": "Start cooking mode on your iPhone and the steps show up here too."
   },
   "accent": "#A9ACEB"
 }

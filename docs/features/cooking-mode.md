@@ -90,6 +90,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    has been touched: each page has a web view of its own, which can make a sound only after a touch
    or key inside it, and a hidden or silent one must not use up the ring. An untouched page shows
    the finished timer large and announces it at once, and rings from its first touch on.
+   A paired Apple Watch shows the same step and timers (18f, "Watch app as built").
 
 ## Consequences
 - Moving step parsing into the ingest would need a schema change and a re-rating of every

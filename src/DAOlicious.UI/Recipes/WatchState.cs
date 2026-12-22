@@ -36,7 +36,8 @@ public sealed record WatchCooking(string Recipe, string Title, int Step, IReadOn
 /// <param name="Cancel">Ends a running timer.</param>
 /// <param name="Dismiss">Puts a finished timer away.</param>
 /// <param name="NoPhone">Why no timer can be started right now.</param>
-public sealed record WatchWords(string Timers, string Done, string Plus, string Cancel, string Dismiss, string NoPhone);
+/// <param name="Empty">What the watch shows while nothing is being cooked.</param>
+public sealed record WatchWords(string Timers, string Done, string Plus, string Cancel, string Dismiss, string NoPhone, string Empty);
 
 /// <summary>
 /// Everything the watch app shows, sent as a whole on every change. The Swift side is

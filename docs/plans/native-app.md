@@ -54,7 +54,7 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.UI` and `src/DAOlicious.App` (ADR 0084): shared Razor screens for list, recipe page, shopping trip, cooking mode in a `BlazorWebView`; local SQLite cache and outbox; CI workflow `app.yml` |
 | 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating (built, see "Product scanner as built") |
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
-| 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
+| 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity (built, see "Watch app as built") |
 | 18g `native-distribution` | TestFlight and Play internal testing; the maintainer's account decision |
 | 18h `native-store-map` | Big wish, not before the maintainer says go: see below |
 
@@ -404,6 +404,29 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
   and "put away at home", because the app API has no routes for them.
 - **Not yet seen on a real device:** the camera itself, the light and the permission dialog. The
   simulator has no camera, so CI only compiles them.
+
+**Watch app as built (18f).** `native/apple/Watch` is a SwiftUI app (watchOS 10 and later) that shows the
+recipe the phone is cooking: one step per page like on the phone, its times as buttons, its ingredients with
+what to use instead, and the running timers with "+1 min" and cancel.
+
+- **Fit.** No concept of its own: it is the cooking mode's second screen. The steps, substitutes and amounts are
+  read off the phone's page (`wwwroot/watch-link.js`), so the watch cannot show an original where the phone
+  shows a substitute, and what the page learns next (our version, scaled amounts) is on the watch without a change.
+- **One state, one way.** On every change the phone sends everything (`WatchState` in `DAOlicious.UI`), with the
+  words and the accent colour; the newest wins. The watch keeps nothing and rates nothing. Both sides read the
+  same sample (`Preview Content/cooking.json`, `WatchStateTests`), so a renamed field fails a test on Linux.
+- **Taps go to the page.** The page owns the timers; a tap on the watch is a command that the page carries out like
+  its own button (`daoWatch.run`). The watch feels a tick, or a failure when no page could do it.
+- **Phone away.** All steps are on the watch, so turning pages goes on; starting a timer needs the phone, and the
+  watch says so.
+- **Ring.** The watch taps the wrist when a timer ends while its app is open. Otherwise the phone's notification
+  (18c-4e) comes to the watch by itself when the phone is locked. No second notification of our own: it would ring twice.
+- A recipe left open on the phone disappears from the watch after 12 hours, or as soon as cooking mode is closed.
+- **Build.** The target `BuildWatchApp` in `DAOlicious.App.csproj` runs `xcodebuild` and puts the app into the iPhone
+  app's `Watch` folder before that is signed. The simulator build is signed ad hoc; a build for a real watch
+  needs its own profile (18g).
+- **Not seen yet:** phone and watch talking to each other. CI has no paired simulators, so that part is only compiled;
+  the script's side is tested in the browser (`e2e/tests/app-watch-link.spec.ts`). It needs a look on a real pair at 18g.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

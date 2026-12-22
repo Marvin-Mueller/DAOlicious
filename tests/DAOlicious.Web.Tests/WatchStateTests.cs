@@ -21,7 +21,8 @@ public sealed class WatchStateTests
             new("Step 2 of 2", "Stir in the cream and season.", [], [new("200 ml Cream", "Replace with lactose-free cream", false)]),
         ]),
         [new("1", "Timer: 5 minutes", 1_000_000 + 272_000, "/recipe/demo-3/cook#schritt-1")],
-        new WatchWords("Timers", "Done", "+1 min", "Cancel timer", "OK", "Timers need your iPhone nearby."),
+        new WatchWords("Timers", "Done", "+1 min", "Cancel timer", "OK", "Timers need your iPhone nearby.",
+            "Start cooking mode on your iPhone and the steps show up here too."),
         "#A9ACEB");
 
     /// <summary>The Swift side decodes this very file, so a renamed or missing field shows here.</summary>

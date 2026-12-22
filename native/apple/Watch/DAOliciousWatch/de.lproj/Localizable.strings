@@ -1,2 +1,2 @@
-/* Same text as Watch.Empty in src/DAOlicious.Web/Locales (WatchStateTests); all other words come from the phone. */
+/* Same text as Watch.Empty in src/DAOlicious.Web/Locales (WatchStateTests); shown until the phone has sent its words. */
 "Watch.Empty" = "Starte den Kochmodus auf dem iPhone, dann stehen die Schritte auch hier.";

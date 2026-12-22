@@ -73,7 +73,8 @@ public sealed partial class WatchLink(Texts texts, FrameColors colors, TimeProvi
         texts["Cook.Timer.Plus"],
         texts["Cook.Timer.Cancel"],
         texts["Cook.Timer.Dismiss"],
-        texts["Watch.NoPhone"]);
+        texts["Watch.NoPhone"],
+        texts["Watch.Empty"]);
 
     /// <summary>True where the phone can be paired with an Apple Watch.</summary>
     public static partial bool IsSupported { get; }

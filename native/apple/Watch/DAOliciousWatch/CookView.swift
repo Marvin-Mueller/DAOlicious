@@ -48,7 +48,8 @@ struct CookView: View {
                 .font(.title2)
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
-            Text("Watch.Empty")
+            // Its own text only until the phone has been heard once.
+            (phone.state.map { Text($0.words.empty) } ?? Text("Watch.Empty"))
                 .multilineTextAlignment(.center)
         }
         .padding()

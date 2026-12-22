@@ -43,6 +43,7 @@ struct CookState: Decodable, Equatable {
         let cancel: String
         let dismiss: String
         let noPhone: String
+        let empty: String
     }
 }
 
