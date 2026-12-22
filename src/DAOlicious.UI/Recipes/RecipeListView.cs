@@ -1,8 +1,9 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Web;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Localization;
-using Microsoft.AspNetCore.WebUtilities;
 
 namespace DAOlicious.Web.Recipes;
 
@@ -94,23 +95,25 @@ public sealed partial record RecipeListView(
     public bool HasQuery => !string.IsNullOrWhiteSpace(Query);
 
     /// <summary>Reads the view from query parameters; unknown or invalid values fall back to the default.</summary>
-    public static RecipeListView From(IQueryCollection? query)
+    /// <param name="valuesOf">The values of a parameter, empty or null when the address has none.</param>
+    public static RecipeListView From(Func<string, IEnumerable<string?>?> valuesOf)
     {
-        if (query is null)
+        ArgumentNullException.ThrowIfNull(valuesOf);
+        string One(string name)
         {
-            return new RecipeListView();
+            return string.Join(',', valuesOf(name) ?? []);
         }
 
-        var text = query["q"].ToString().Trim();
+        var text = One("q").Trim();
         if (text.Length > MaxQueryLength)
         {
             text = text[..MaxQueryLength];
         }
 
-        int? minutes = int.TryParse(query["time"], NumberStyles.None, CultureInfo.InvariantCulture, out var m) && m is > 0 and <= 600
+        int? minutes = int.TryParse(One("time"), NumberStyles.None, CultureInfo.InvariantCulture, out var m) && m is > 0 and <= 600
             ? m
             : null;
-        var sort = query["sort"].ToString() switch
+        var sort = One("sort") switch
         {
             "az" => RecipeSort.Title,
             "zeit" => RecipeSort.Time,
@@ -119,27 +122,38 @@ public sealed partial record RecipeListView(
             "saison" => RecipeSort.Season,
             _ => RecipeSort.Fit,
         };
-        var category = query["category"].ToString().Trim();
-        var diet = query["diet"].ToString();
+        var category = One("category").Trim();
+        var diet = One("diet");
 
         return new RecipeListView(
             text.Length == 0 ? null : text,
-            query["showRed"] == "true",
+            One("showRed") == "true",
             minutes,
-            query["favorites"] == "1",
+            One("favorites") == "1",
             sort,
             category.Length is 0 or > RecipeTags.MaxLength ? null : category,
             DietOptions.Where(o => o.Value == diet).Select(o => (Diet?)o.Diet).FirstOrDefault(),
-            query["liked"] == "1",
-            query["tolerated"] == "1",
-            query["season"] == "1",
-            query[PantryParam] == "1",
-            ReadHave(query[HaveParam]));
+            One("liked") == "1",
+            One("tolerated") == "1",
+            One("season") == "1",
+            One(PantryParam) == "1",
+            ReadHave(valuesOf(HaveParam) ?? []));
     }
 
-    /// <summary>URL of this view on the recipe list (only non-default values appear).</summary>
+    /// <summary>Reads the view from an address like the one <see cref="Url"/> writes.</summary>
+    /// <param name="address">Path with an optional query.</param>
+    public static RecipeListView FromAddress(string address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        var start = address.IndexOf('?', StringComparison.Ordinal);
+        var query = HttpUtility.ParseQueryString(start < 0 ? "" : address[(start + 1)..].Split('#')[0]);
+        return From(query.GetValues);
+    }
+
+    /// <summary>URL of this view (only non-default values appear).</summary>
+    /// <param name="path">The page: the recipe list, or one of the app's sheets about it.</param>
 #pragma warning disable CA1055 // relative URL for href attributes and redirects
-    public string Url()
+    public string Url(string path = "/")
     {
         var parameters = new Dictionary<string, string?>(StringComparer.Ordinal);
         if (HasQuery)
@@ -197,7 +211,10 @@ public sealed partial record RecipeListView(
             parameters["sort"] = sort;
         }
 
-        return WithHave(QueryHelpers.AddQueryString("/", parameters));
+        IEnumerable<(string Name, string? Value)> all =
+            [.. parameters.Select(p => (p.Key, p.Value)), .. HaveWords.Select(word => (HaveParam, (string?)word))];
+        var query = string.Join('&', all.Select(p => $"{p.Name}={UrlEncoder.Default.Encode(p.Value ?? "")}"));
+        return query.Length == 0 ? path : $"{path}?{query}";
     }
 #pragma warning restore CA1055
 

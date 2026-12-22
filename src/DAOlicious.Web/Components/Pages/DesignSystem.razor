@@ -6,7 +6,10 @@
 <PageTitle>Design-System — DAOlicious</PageTitle>
 @* Its own styles stay out of PageAssets (subfolders are not loaded on every page), so the
    catalogue does not count against e2e/perf-budget.json. *@
-<HeadContent><link rel="stylesheet" href="@Assets["css/pages/design-catalogue.css"]" /></HeadContent>
+<HeadContent>
+    <link rel="stylesheet" href="@Assets["css/pages/design-catalogue.css"]" />
+    <link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" />
+</HeadContent>
 
 <div class="narrow">
 <header class="page-header">
@@ -329,15 +332,9 @@
     </section>
 </section>
 
-<section class="section" aria-labelledby="ds-timeline">
-    <h2 id="ds-timeline" class="section__title">Ablauf</h2>
-    @* Steps against the clock (occasions, docs/features/occasions.md): time column plus text, short group headings. *@
-    <h3 class="plan-guests__title plan-timeline__group">Am Tag</h3>
-    <ol class="timeline">
-        <li class="timeline__line"><span class="timeline__time">16:30</span><span class="timeline__text"><span class="timeline__title">Rinderbraten beginnen</span><span class="timeline__meta">Hauptgang · 2 Std. 30 Min., fertig um 19:00</span></span></li>
-        <li class="timeline__line"><span class="timeline__time">18:10</span><span class="timeline__text"><span class="timeline__title">Kürbissuppe beginnen</span><span class="timeline__meta">Vorspeise · 20 Min., fertig um 18:30</span></span></li>
-    </ol>
-</section>
+<DesignTimeline />
+
+<DesignPaperSheet Title="Papierblatt" />
 
 <DesignDayRow Title="Tagzeile (Tagebuch)" />
 
