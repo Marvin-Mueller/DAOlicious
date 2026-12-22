@@ -19,8 +19,10 @@
     @if (Session.State == AppSessionState.SignedIn)
     {
         <p>@T["Access.Me", Session.Account?.Name ?? ""]</p>
-        <a class="btn btn--primary btn--block" href="/">@T["Common.ToRecipes"]</a>
-        <button type="button" class="btn btn--block" disabled="@_busy" @onclick="SignOutAsync">@T["Access.SignOut"]</button>
+        <div class="auth__form">
+            <a class="btn btn--primary btn--block" href="/">@T["Common.ToRecipes"]</a>
+        </div>
+        <button type="button" class="btn btn--quiet btn--block" disabled="@_busy" @onclick="SignOutAsync">@T["Access.SignOut"]</button>
     }
     else
     {
