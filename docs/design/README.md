@@ -370,6 +370,11 @@ Motion answers something the person just did or where they are going; it never d
   leaving page before its picture is taken, so the photo vanished and the page slid in the
   wrong place. The page group never morphs up or down between two differently scrolled
   pages; only the sideways move is animated.
+- **Long pages** put `data-skip-far` on the container of their rows (`li` or `section`): the
+  browser skips style and layout of rows far off screen (`content-visibility`, app.css). The
+  container sets `--skip-size` (a typical row height) and, for rows with a shadow or a bleed,
+  `--skip-below` and `--skip-side`, because a skipped row is clipped at its edge. The spot
+  kept for the way back includes the real row heights.
 - **Edges and bars:** slides travel by the viewport width (`100vw`), so a narrower page
   column on wide screens still leaves at the window's edge. Bars and the photo: the bars stay
   on top of everything that moves. On phones the tab bar and the recipe page's pill take
