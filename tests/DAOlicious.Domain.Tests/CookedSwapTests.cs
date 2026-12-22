@@ -94,4 +94,11 @@ public sealed class CookedSwapTests
 
         Assert.False(PartialSubstitution.IsFineFor(Stewed, RawApple(), person));
     }
+
+    [Fact]
+    public void CookedSwap_StillLeavesAProblem_ForAFoodThePersonDoesNotTolerate()
+    {
+        Assert.False(TraitHeatRule.LeavesProblem(Stewed, RawApple(), BirchCooked));
+        Assert.True(TraitHeatRule.LeavesProblem(Stewed, RawApple(), BirchCooked with { NotTolerated = ["Apfel"] }));
+    }
 }
