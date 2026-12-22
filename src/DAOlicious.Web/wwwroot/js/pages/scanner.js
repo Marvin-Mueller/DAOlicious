@@ -196,4 +196,7 @@
         if (el) start(el);
         else if (!sheet()?.querySelector('[data-scan-view]')) stop();
     });
+    // Loaded on demand: the sheet may have been opened before this script arrived.
+    const opened = openCameraSheet();
+    if (opened) start(opened);
 })();

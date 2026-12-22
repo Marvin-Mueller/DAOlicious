@@ -5,7 +5,8 @@ namespace DAOlicious.Web.Appearance;
 /// <summary>
 /// Stylesheets and scripts every page loads, found in wwwroot instead of listed by hand in
 /// App.razor, so a feature adds its own <c>css/x.css</c> or <c>js/x.js</c> without editing a
-/// shared file (ADR 0023). Fixed frame: tokens and the base styles first, print last;
+/// shared file (ADR 0023). Subfolders (<c>css/pages/</c>, <c>js/pages/</c>) are left out: their
+/// files load only on the pages that ask for them. Fixed frame: tokens and the base styles first, print last;
 /// <c>js/app.js</c> (defines <c>window.dao</c>) before the feature scripts. The rest in name order.
 /// Read once at startup.
 /// </summary>
