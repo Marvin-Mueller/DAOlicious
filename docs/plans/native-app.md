@@ -128,6 +128,9 @@ or "Add to Health Connect", and once it is there "Remove from ...". `DiaryHealth
   library of its own; the row does not show there, nor on a Mac.
 - For 18g: the HealthKit capability needs the team's profile, and Google Play asks for a declaration of the
   health permission. `HealthPrivacyActivity` is the page Android demands for it.
+- **Not yet seen on an iPhone:** the unsigned simulator build has no `application-identifier` entitlement, so
+  HealthKit refuses to ask ("Missing application-identifier entitlement"). Check asking, writing and removing
+  with the first signed build (18g).
 - The web keeps its shortcut for the installed web app.
 
 ### 18h `native-store-map` (big wish)
