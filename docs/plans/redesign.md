@@ -210,9 +210,9 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R7 Push/pop slide with 28 % parallax and dim; interactive edge swipe back (35 % or flick)
 - [ ] R7 Card photo grows into the recipe photo; "Kochen" grows into cooking mode
 - [ ] R7 Sheets and menus spring from their origin; sheets drag down to close with velocity (sheets rise with the prototype spring and drag down; menus from their origin open)
-- [ ] R7 Segment knob slides; tab indicator pill follows leading edge first (it slides since PR 664, both edges together); press springs on glass buttons
+- [ ] R7 Segment knob slides; tab indicator pill follows leading edge first (it slides since PR 664, both edges together); press springs on glass buttons (done: css/glass.css)
 - [x] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
-- [ ] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
+- [x] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
 
 **Texts** (Locales, all languages)
 
