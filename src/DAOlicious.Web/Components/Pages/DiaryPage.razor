@@ -167,7 +167,12 @@
 }
 else
 {
-    <div class="diary__days">
+    @* One form for every entry's delete button: a form per row was a third of the page. *@
+    <form id="@DeleteForm" method="post" action="/diary/delete" data-enhance data-busy-per-button>
+        <AntiforgeryToken />
+        <input type="hidden" name="personId" value="@_person.Id" />
+    </form>
+    <div class="diary__days" data-skip-far>
         @foreach (var day in _days)
         {
             <section class="diary-day" aria-labelledby="diary-day-@day.Date.DayNumber">
@@ -271,12 +276,7 @@ else
                             }
                             @if (item.Entry is { } own)
                             {
-                                <form method="post" action="/diary/delete" data-enhance>
-                                    <AntiforgeryToken />
-                                    <input type="hidden" name="personId" value="@_person.Id" />
-                                    <input type="hidden" name="id" value="@own.Id" />
-                                    <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Diary.Delete", DiaryText.Label(own, T)]"><Icon Name="x" /></button>
-                                </form>
+                                <button type="submit" form="@DeleteForm" name="id" value="@own.Id" class="btn btn--quiet btn--sm" aria-label="@T["Diary.Delete", DiaryText.Label(own, T)]"><Icon Name="x" /></button>
                             }
                         </li>
                     }
@@ -303,6 +303,8 @@ else
 @code {
     /// <summary>How many days the timeline shows before "earlier entries".</summary>
     private const int RecentDays = 30;
+
+    private const string DeleteForm = "diary-delete";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 

@@ -9,10 +9,10 @@ public sealed partial class PythonRecipeImporter
     internal const int MaxIngredientLength = 60;
 
     /// <inheritdoc />
-    public async Task<ImportOutcome> HomemadeAsync(string? householdId, string ingredient, string? recipeId, CancellationToken ct)
+    public async Task<ImportOutcome> HomemadeAsync(string? householdId, string? ingredient, string? recipeId, CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        if (HomemadeArguments(dbPath, householdId, ingredient, recipeId) is not { } args)
+        if ((ingredient is null ? RefreshArguments(dbPath, householdId) : HomemadeArguments(dbPath, householdId, ingredient, recipeId)) is not { } args)
         {
             return ImportOutcome.Failed(new TextRef("Homemade.Failed"));
         }
@@ -49,4 +49,8 @@ public sealed partial class PythonRecipeImporter
         args.AddRange(recipeId is null ? ["unlink", name] : ["link", name, recipeId]);
         return args;
     }
+
+    /// <summary><c>-m daolicious_ingest.homemade --db … [--household …] refresh</c>.</summary>
+    internal static IReadOnlyList<string> RefreshArguments(string dbPath, string? householdId) =>
+        ["-m", "daolicious_ingest.homemade", "--db", dbPath, .. HouseholdArgs(householdId), "refresh"];
 }

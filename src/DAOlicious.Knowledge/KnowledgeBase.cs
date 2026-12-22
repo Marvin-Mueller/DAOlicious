@@ -316,13 +316,15 @@ public sealed partial class KnowledgeBase(
     /// the ingredient's own name, never from the rest of the line ("Sahne oder Joghurt" gets no
     /// yoghurt swap), and only when the rest of the name is no food of its own: "Haferjoghurt"
     /// and "Sojaquark" are no dairy yoghurt or quark. The caller asks only when the ingredient
-    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk).
+    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A fruit passes its
+    /// swaps on only to a line that means pieces of it (<see cref="MeansTheFruit"/>).
     /// </summary>
     private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context)
     {
         var name = traits.Match(canonicalName, string.Empty);
         return name.Entries.All(name.HeadEntries.Contains)
             ? name.HeadEntries
+                .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
                 .SelectMany(e => (string?[])[e.Key, e.AlternativesOf])
                 .OfType<string>()
                 .Distinct(StringComparer.Ordinal)
