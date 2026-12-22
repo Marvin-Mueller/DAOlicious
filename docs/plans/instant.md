@@ -48,10 +48,16 @@ the page in place), `js/connection.js` (progress line after 300 ms) and the perf
 is part of 18c-2b and takes the stamp and outbox format from 53c and 53d.
 
 ### 53b `instant-taps`
-Status: built for the heart, stars, "Wie war's?" (tolerated) and "Hat der Ersatz geklappt?".
-Cooking-mode ticks were already on the device (sessionStorage) and need no post. Still open,
-on the same module: the diary's "Ohne Beschwerden" (its answer carries a toast that only the
-redirect shows today) and the portions count (waits for the stepper, below).
+Status: built. Heart, stars, "Wie war's?" (tolerated), "Hat der Ersatz geklappt?" (#736), the
+diary's "Ohne Beschwerden" (day row and test check) and the people count (#760). Cooking-mode
+ticks were already on the device (sessionStorage) and need no post. Two states came with the
+last two: `"count"` (a stepper whose buttons carry the count they lead to, `POST /for/guests`)
+and `"done"` (the button makes room for its done state, which replaces the redirect's toast).
+The re-render that follows waits while a sheet is open or text is typed, and leaves out the
+query keys of an earlier action, so an old toast does not play again. The guest count is a cookie
+only the answer sets, so other forms and links wait for it (`data-instant-first`); a form whose
+count was not saved is not sent. Posts go out url-encoded, so `sw.js` carries them through a
+restart, and a slow re-render after a stored tap no longer falls back to the older stored page.
 - `js/instant.js` (in the script bundle once 53g is live): on submit of `form[data-instant]`
   it applies the form's declared state before sending. The state is declared in markup,
   never computed: `data-instant="pressed"` flips `aria-pressed` on the submit button and
@@ -140,14 +146,23 @@ Status: built.
   same two opens at once and is fetched again behind it, unless it is younger than 3 s.
 - A page on screen reports itself to the worker ("shown"). When the fetch behind it brought
   something newer, the worker answers "newer" and the page refreshes in place, with the same
-  waiting rules as a live change. So the message never meets a page that is still loading.
+  waiting rules as a live change. So the message never meets a page that is still loading. With the
+  same stamp the content decides (without form key, nonce and made-up ids), so what no stamp covers
+  is corrected too: opening hours, a roadmap that was out of reach.
+- A stamp stands for one day only: `X-DAO-Stamp-Seconds` says how long it still can (midnight, or
+  04:00 when "Today for" starts anew), and a copy from before is not opened at once.
+- "When" fields of the diary carry the moment they were filled (`data-now`); `js/app.js` moves
+  value and limit on when the page or its sheet opens. A time someone picked stays.
 - Every post, and every address that only redirects (choose people, language, theme), makes the
   copies from before untrusted, also when the stamp stays: a page can show what the stamp does
   not cover (a running import). Pages that follow a running job (`data-autorefresh`) are never
   answered from the store.
 - Everything else stays network-first with the 6 s fallback of ADR 0017: older or unknown copies,
   a reload, the cooking mode and the edit forms (they hold refreshes back, so an old copy would
-  stay), and browsers without a live stream, which would not hear of changes.
+  stay), the kitchen card (full screen holds them back as well, and a waiter must not read a card
+  without the newest allergy), a full load whose script files are no longer stored (after a
+  deploy), and browsers without a live stream, which would not hear of changes.
+- After a sign-out nothing asked for before it is stored, also when its answer comes later.
 - Stored in addition, only without a query: `/diary`, `/profile` with groups, areas and
   language, `/help`, `/news`, `/roadmap`. Pages that create things (import, accounts) are not. A
   page that shows a secret once (`X-DAO-Once`) is never stored.
@@ -155,7 +170,8 @@ Status: built.
   on a stored page still work after the app was closed.
 - Tests: `DeviceLookTests` and `instant-pages.fresh.spec.ts` (delay on the worker's own
   requests: a tab seen before opens at once, an older copy refreshes itself, after an own post,
-  other people or another language the old copy does not come back).
+  other people or another language the old copy does not come back; a copy from yesterday, the
+  kitchen card, sign-out during a check, missing script files; no page refreshes for nothing).
 
 ### 53f `instant-prefetch`
 Status: built.

@@ -822,9 +822,11 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-panel--stop .verdict-panel__label .verdict__dot { background: var(--color-stop-dot); }
 .verdict-panel .verdict-panel__label .verdict__dot { width: 0.625rem; height: 0.625rem; }
 .verdict-panel__text, .verdict-panel > .verdict-sentence { margin-top: var(--space-3); }
-/* The names stay 44 px to tap, but the extra height overlaps the lines instead of spreading
-   them apart: the sentence keeps its normal line height. */
+/* Names that open a sheet stay 44 px to tap; the extra height overlaps the lines instead of
+   spreading them apart. */
 .verdict-sentence .swap-link { min-height: 0; padding-block: 0.625rem; margin-block: -0.625rem; }
+/* One line per person reads as one paragraph. */
+.verdict-panel > .verdict-sentence + .verdict-sentence { margin-top: var(--space-1); }
 /* "Heute für" on the recipe page is the party line under "Zutaten"; the pill stays on the
    lists, its sheet on this page opens from that line. */
 /* The party line under the ingredients opens the same sheet; recipes without ingredients keep the pill. */
@@ -1435,7 +1437,6 @@ fieldset.field > .field__label { padding: 0; }
 .ingredients__head .section__title { margin-bottom: 0; }
 .portions__stepper { border: 0; gap: var(--space-1); }
 .portions__stepper .stepper__btn { width: 2.25rem; height: 2.25rem; background: var(--color-surface-2); }
-.portions__stepper .stepper__btn[aria-disabled="true"] { color: var(--color-text-2); opacity: 0.45; }
 .portions__count { min-width: 5.25rem; font: var(--type-subhead); font-weight: var(--weight-strong); }
 .portions__party {
     flex-basis: 100%;
@@ -1626,6 +1627,7 @@ fieldset.field > .field__label { padding: 0; }
 }
 .tried__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
 .tried__state { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.tried__state[hidden] { display: none; }
 .tried__state .icon { width: 1rem; height: 1rem; }
 .tried__state--ok { color: var(--color-ok); }
 .tried__state--no { color: var(--color-stop); }

@@ -199,6 +199,22 @@ public partial class RecipeDetail
     /// The ingredients behind one person's verdict, as the verdict sentence names them: for red
     /// only the blocking ones (all of them when too many go without a substitute, ADR 0086).
     /// </summary>
+    /// <summary>The verdict card's line per person; empty for a party of one.</summary>
+    private List<UI.VerdictLines.Person> _verdictPeople = [];
+
+    /// <summary>Each person's own verdict (no scoring: the stored flags against their settings).</summary>
+    private (List<UI.RecipePeopleLabel.Person> Label, List<UI.VerdictLines.Person> Lines) PerPerson(DAOlicious.Data.RecipeDetail? stored)
+    {
+        if (stored is null)
+        {
+            return ([], []);
+        }
+        var each = _audience.People.Select(p => (p.Name, Recipe: DAOlicious.Data.RecipeEvaluation.EvaluatedFor(stored, [p.Settings]))).ToList();
+        return (
+            [.. each.Select(p => new UI.RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain, Deciding(p.Recipe)))],
+            [.. each.Select(p => new UI.VerdictLines.Person(p.Name, p.Recipe.Verdict, [.. p.Recipe.Flags.OrderByDescending(UI.FlagText.Blocks)]))]);
+    }
+
     private static string[] Deciding(DAOlicious.Data.RecipeDetail recipe)
     {
         var blocking = recipe.Verdict == Verdict.Red ? recipe.Flags.Where(DAOlicious.Web.Components.UI.FlagText.Blocks).ToList() : [];

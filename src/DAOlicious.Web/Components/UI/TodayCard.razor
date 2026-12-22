@@ -20,10 +20,12 @@
    stored plan, the pantry and the flags only; hidden when there is nothing to say.
    Opened pantry items past their stored guide value are named with a link to "At home" (PantryStorage.OpenTooLong).
    With no dinner planned and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
+   With no dinner planned and a stocked pantry it offers "Mit Vorrat kochen" (the list's pantry filter), beside the vote when that shows,
+   so the card also appears on an otherwise empty evening.
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
    The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk).
    Each part belongs to its area and is left out when the household switched it off (ADR 0078). *@
-@if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _vote is { IsOpen: true })
+@if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _cookFromPantry || _vote is { IsOpen: true })
 {
     <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
@@ -90,7 +92,11 @@
         {
             <p class="today-card__none">@T["Today.Nothing"]</p>
         }
-        <TodayVote Vote="_vote" Offer="_offerVote" />
+        @if (_cookFromPantry && !_offerVote)
+        {
+            <div class="today-card__actions">@CookFromPantry</div>
+        }
+        <TodayVote Vote="_vote" Offer="_offerVote" Beside="@(_cookFromPantry ? CookFromPantry : null)" />
         <TodayRestaurantAsk Owed="_owed" />
         @foreach (var thaw in _thaw)
         {
@@ -121,6 +127,14 @@
 }
 
 @code {
+    /// <summary>Nothing planned tonight and something at home: the list filtered to what the pantry covers (prototype).</summary>
+    private bool _cookFromPantry;
+
+    private RenderFragment CookFromPantry => __builder =>
+    {
+        <a href="@($"/?{RecipeListView.PantryParam}=1")" class="btn btn--secondary" data-testid="today-pantry"><Icon Name="home" />@T["Today.CookFromPantry"]</a>
+    };
+
     private TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked)
     {
         var rated = recipe.EvaluatedFor(party.Settings);
@@ -189,6 +203,7 @@
             _vote = null;
         }
         _offerVote = _vote is not { IsOpen: true } && VoteEndpoints.CanStart(VoteGuests.PartyOf(Audiences.Resolve(HttpContext), today, VoteEndpoints.Meal), plan, today);
+        _cookFromPantry = pantry.Count > 0 && !TodayGlance.Today(plan, today).Any(m => m.Meal == VoteEndpoints.Meal);
 
         _today = [.. TodayGlance.Today(plan, today).Select(entry =>
         {

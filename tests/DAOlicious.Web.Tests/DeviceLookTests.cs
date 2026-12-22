@@ -91,6 +91,7 @@ public sealed class DeviceLookTests : IDisposable
     private static async Task<(string Look, IReadOnlyList<string> Cookies)> LookOf(HttpClient client, string path)
     {
         using var page = await client.GetAsync(new Uri(path, UriKind.Relative));
+        Assert.InRange(long.Parse(Assert.Single(page.Headers.GetValues(DataStamp.SecondsHeader)), System.Globalization.CultureInfo.InvariantCulture), 0, 24 * 3600);
         return (Assert.Single(page.Headers.GetValues(DeviceLook.Header)),
             page.Headers.TryGetValues("Set-Cookie", out var set) ? [.. set] : []);
     }

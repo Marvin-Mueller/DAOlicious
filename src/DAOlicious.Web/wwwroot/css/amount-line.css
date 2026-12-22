@@ -28,3 +28,21 @@
 
 /* A ticked line in the cooking mode: the amount greys and strikes with the name. */
 .shop-item--done .amount-line__qty { color: var(--color-text-2); text-decoration: line-through; }
+
+/* The recipe page reads like the redesign's ingredient table: amounts start at the left edge in
+   the secondary colour, the names stay the line's voice. A flagged line's dot hangs in the
+   margin left of its amount, so it still tells warn from stop without pushing the amount
+   out of line. */
+.recipe .ingredients .amount-line__qty { position: relative; justify-content: flex-start; text-align: start; color: var(--color-text-2); }
+.recipe .ingredients .amount-line__qty .ingredients__dot {
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--space-3));
+    top: 50%;
+    translate: 0 -50%;
+}
+/* A ticked line's ✓ (css/checks-reset.css) also hangs in that margin, so the amount stays put. */
+.recipe .ingredients .check:has(.check__box:checked) .amount-line__qty::before {
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--space-4));
+    margin: 0;
+}

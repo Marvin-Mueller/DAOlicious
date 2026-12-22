@@ -4,7 +4,7 @@ namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
 /// Sugar for the polyol sweeteners, scaled by each polyol's sweetness (traits.json, source
-/// PTA), and the unsulphured form of sulphured dried fruit. Both close a listed substitute gap.
+/// PTA), a syrup for maltitol syrup, and the unsulphured form of sulphured dried fruit. Both close a listed substitute gap.
 /// </summary>
 public class PolyolSulphiteSwapTests
 {
@@ -29,6 +29,38 @@ public class PolyolSulphiteSwapTests
         Assert.Equal(FoodTraits.Sorbitol, swap.Fixes!.Traits);
         Assert.Equal(ratio, swap.Ratio);
         Assert.Contains("nicht mehr zuckerfrei", swap.Note, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Maltitsirup")]
+    [InlineData("Maltit-Sirup")]
+    [InlineData("Maltitolsirup")]
+    [InlineData("Maltitol-Sirup")]
+    public void MaltitolSyrup_GetsASyrup_InTheSameAmount(string ingredient)
+    {
+        var swaps = Swaps(ingredient);
+
+        Assert.Equal(["Zuckersirup", "Glukosesirup"], swaps.Select(s => s.ToDisplay));
+        Assert.All(swaps, s =>
+        {
+            Assert.Equal(SubstitutionQuality.Noticeable, s.Quality);
+            Assert.Equal(FoodTraits.Sorbitol, s.Fixes!.Traits);
+            Assert.Null(s.Ratio);
+            Assert.Contains("nicht mehr zuckerfrei", s.Note, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public void MaltitolSyrupSwaps_BringNothingNewAlong()
+    {
+        var line = new RecipeIngredient("100 g Maltitsirup", "maltitsirup", null, StructuralRole.Supporting, CookingContext.Baking);
+        var flag = new RecipeScorer(Kb, Kb).CollectFlags([line]).Single();
+
+        Assert.All(flag.Alternatives!, s =>
+        {
+            Assert.Equal(FoodTraits.None, s.Remaining!.Contains);
+            Assert.Equal(FoodTraits.None, s.Remaining.MayContain);
+        });
     }
 
     [Fact]

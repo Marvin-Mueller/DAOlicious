@@ -1,0 +1,8 @@
+@* "Ohne Beschwerden" as a state: in the timeline's entry, and hidden inside the forms that log it,
+   where js/instant.js shows it in place of the button at the tap. *@
+<span class="tried__state tried__state--ok" hidden="@(!Shown)" data-instant-done="@(!Shown)" tabindex="@(Shown ? null : "-1")"><Icon Name="check" />@T["Diary.NoComplaints.State"]</span>
+
+@code {
+    /// <summary>Visible right away (an entry), or waiting for the tap (inside a form).</summary>
+    [Parameter] public bool Shown { get; set; }
+}

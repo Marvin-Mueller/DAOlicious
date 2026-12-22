@@ -22,28 +22,49 @@ async function setToggle(page, id, on) {
   if ((await box.isChecked()) !== on) await page.locator(`label[for="${id}"]`).click();
 }
 
+/** Opens one group of the person page as its sheet; the choices stay in the one form. */
+async function openSheet(page, id) {
+  await page.getByTestId(`person-row-${id}`).click();
+  await page.locator(`#person-${id}`).waitFor();
+}
+
+async function closeSheet(page) {
+  await page.locator('.settings-sheet:popover-open .settings-sheet__close').click();
+}
+
 async function savePerson(page, { path, name, histamine, lactose, dislikes = [], avoid = [] }) {
   await page.goto(path);
   await page.locator('#name').fill(name);
+  await openSheet(page, 'intolerances');
   await setToggle(page, 'histamine', histamine);
   await setToggle(page, 'lactose', lactose);
-  for (const value of avoid) {
-    await page.locator('label.chip', { has: page.locator(`input[name=avoid][value="${value}"]`) }).click();
+  await closeSheet(page);
+  if (avoid.length) {
+    await openSheet(page, 'allergies');
+    for (const value of avoid) {
+      await page.locator('#person-allergies label.chip', { has: page.locator(`input[name=avoid][value="${value}"]`) }).click();
+    }
+    await closeSheet(page);
   }
-  for (const word of dislikes) {
-    await page.locator('#dislikes-input').fill(word);
-    await settle(page, () => page.locator('#dislikes-input').press('Enter'));
+  if (dislikes.length) {
+    await openSheet(page, 'taste');
+    for (const word of dislikes) {
+      await page.locator('#dislikes-input').fill(word);
+      await settle(page, () => page.locator('#dislikes-input').press('Enter'));
+    }
+    await closeSheet(page);
   }
-  await settle(page, () => page.locator('.person-form__footer button[type=submit]').click());
+  await settle(page, () => page.locator('form[action="/profile/save"] .person-form__footer button').click());
 }
 
+/** Plans a recipe from its page: the dock's "Plan" opens the plan sheet. */
 async function planRecipe(page, recipe, dayIndex) {
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
-  const day = page.locator('form[action="/week/plan"] select[name=day]');
+  await page.locator('.section-dock [data-tour=plan]').click();
+  const day = page.locator('#plan-sheet select[name=day]');
   const value = await day.locator('option').nth(dayIndex).getAttribute('value');
   await day.selectOption(value);
-  await settle(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+  await settle(page, () => page.locator('#plan-sheet button[type=submit]').click());
 }
 
 async function run(page) {
@@ -68,7 +89,7 @@ async function run(page) {
 
   for (const recipe of [RECIPES.gratin, RECIPES.chicken]) {
     await page.goto(recipe);
-    await settle(page, () => page.locator('form[action="/shopping/recipes"] button[type=submit]').click());
+    await settle(page, () => page.locator('button[form="shop-cta"]').click());
   }
 
   await page.goto('/diary');

@@ -135,3 +135,120 @@ test('Stored pages: a tab change patches the page, also from a copy of a full lo
   await open(page, '/week');
   expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
 });
+
+/** Changes a stored copy, as if it were from another time. */
+const age = (page: Page, path: string, headers: Record<string, string>, html: [string, string] = ['', '']) => page.evaluate(async ([p, set, [from, to]]) => {
+  const cache = await caches.open('dao-pages-v2');
+  const copy = (await cache.match(p))!;
+  const all = new Headers(copy.headers);
+  for (const [name, value] of Object.entries(set)) all.set(name, value);
+  await cache.put(p, new Response((await copy.text()).replace(from, to), { headers: all }));
+}, [path, headers, html] as const);
+
+const askedAt = (page: Page, path: string) => page.evaluate(async p =>
+  Number((await (await caches.open('dao-pages-v2')).match(p))?.headers.get('x-dao-asked')), path);
+
+test('Stored pages: a copy from yesterday and the kitchen card wait for the server', async ({ page }) => {
+  await start(page, '/week');
+  await open(page, '/eating-out');
+  await open(page, '/diary');
+  await age(page, '/week', { 'x-dao-until': String(Date.now() - 1000) });
+  await slowNetwork(page);
+
+  expect(await open(page, '/week')).toBeGreaterThan(delayMs - 50);
+  expect(await open(page, '/eating-out')).toBeGreaterThan(delayMs - 50);
+  expect(await open(page, '/diary')).toBeLessThan(400);
+});
+
+test('Stored pages: what changed without a new stamp is corrected as well, once', async ({ page }) => {
+  await start(page, '/week');
+  await open(page, '/diary');
+  const title = (await page.locator('h1').textContent())!.trim();
+  await open(page, '/week');
+  await expect.poll(() => askedAt(page, '/diary')).toBeGreaterThan(0);
+  await age(page, '/diary', { 'x-dao-asked': String(Date.now() - 5000) }, [`>${title}</h1>`, '>Old news</h1>']);
+  await page.evaluate(() => {
+    const w = window as unknown as { loads: number; Blazor: { addEventListener: (e: string, f: () => void) => void } };
+    w.loads = 0;
+    w.Blazor.addEventListener('enhancedload', () => { w.loads++; });
+  });
+  await slowNetwork(page);
+
+  await open(page, '/diary');
+  await expect(page.locator('h1')).toHaveText('Old news');
+  await expect(page.locator('h1')).toHaveText(title);
+  await page.waitForTimeout(2 * delayMs);
+  expect(await page.evaluate(() => (window as unknown as { loads: number }).loads)).toBe(2);
+});
+
+test('Stored pages: every stored page looks the same when asked twice, so none refreshes for nothing', async ({ page }) => {
+  await start(page, '/week');
+  const paths = ['/', recipe, '/shopping', '/week', '/diary', '/profile', '/help', '/roadmap', '/eating-out/menu'];
+  for (const path of paths) await open(page, path); // hints that show only once are gone after this
+  for (const path of paths) {
+    await open(page, path);
+    await page.waitForTimeout(200);
+    await open(page, path === '/' ? '/week' : '/');
+    if (!await askedAt(page, path)) continue; // follows a running job
+    await age(page, path, { 'x-dao-asked': String(Date.now() - 3500) });
+    const loads = page.evaluate(() => new Promise<number>(done => {
+      let n = 0;
+      const { Blazor } = window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } };
+      Blazor.addEventListener('enhancedload', () => { n++; });
+      setTimeout(() => done(n), 1500);
+    }));
+    await open(page, path);
+    expect(await loads, path).toBe(1);
+  }
+});
+
+test('Stored pages: the time in the diary is that of opening, not of the stored copy', async ({ page }) => {
+  await page.clock.install();
+  await start(page, '/diary');
+  const field = page.locator('#diary-meal-at');
+  const made = Date.parse(await field.inputValue() + 'Z');
+  await page.clock.fastForward('05:00:00');
+  await page.locator('[popovertarget="diary-meal"]').first().click();
+  await expect.poll(async () => Date.parse(await field.inputValue() + 'Z') - made).toBeGreaterThanOrEqual(5 * 3600_000);
+  expect(await field.evaluate(el => (el as HTMLInputElement).validity.valid)).toBe(true);
+
+  // A time someone picked stays.
+  await field.fill(new Date(made).toISOString().slice(0, 16));
+  await page.clock.fastForward('00:10:00');
+  await page.locator('#diary-meal [popovertargetaction="hide"]').click();
+  await page.locator('[popovertarget="diary-meal"]').first().click();
+  expect(Date.parse(await field.inputValue() + 'Z')).toBe(made);
+});
+
+test('Stored pages: a check still running at sign-out puts nothing back', async ({ page }) => {
+  await start(page, '/week');
+  await open(page, '/shopping');
+  const old = Date.now() - 5000;
+  await age(page, '/week', { 'x-dao-asked': String(old) });
+  await page.context().route('**/week', async route => {
+    await new Promise(done => setTimeout(done, 1500));
+    await route.continue().catch(() => { /* the test is over */ });
+  });
+  await open(page, '/week');
+  // Without the form key the server refuses, so the store stays as it is and shows what the check does.
+  await page.evaluate(() => fetch('/account/sign-out', { method: 'POST', body: new URLSearchParams({ x: '1' }) }));
+  await page.waitForTimeout(2500);
+  expect(await askedAt(page, '/week')).toBe(old);
+});
+
+test('Stored pages: a full load waits for the server when files of the copy are gone', async ({ page }) => {
+  await start(page, '/week');
+  await page.goto('/shopping');
+  await age(page, '/week', {}, ['</h1>', ' from the store</h1>']);
+  // No delayed network here: Playwright's routes make a full load count as a reload.
+  const load = async () => (await page.goto('/week'))!.text();
+  expect(await load()).toContain('from the store');
+
+  await page.goto('/shopping');
+  await age(page, '/week', {}, ['</h1>', ' from the store</h1>']);
+  await page.evaluate(async () => {
+    const cache = await caches.open('dao-assets-v1');
+    for (const key of await cache.keys()) if (/\/app\.[^/]*js$/.test(new URL(key.url).pathname)) await cache.delete(key);
+  });
+  expect(await load()).not.toContain('from the store');
+});
