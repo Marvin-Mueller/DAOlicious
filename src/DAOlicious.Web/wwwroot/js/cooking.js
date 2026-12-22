@@ -7,7 +7,8 @@
 //    per recipe, shared with the recipe page: js/recipe-checks.js);
 //  - on an iPhone a timer can go to the Clock app through a one-time Shortcut
 //    (/guide/timer), so it runs on the lock screen; a web app cannot show one there.
-// Without it the page is a long list of steps. Timers ring on any page of the app.
+// Without it the page is a long list of steps. In the web app timers ring on any
+// page; in the native app on the page on screen that shows them and can make a sound.
 (() => {
     const timersKey = 'dao-cook-timers';
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -378,8 +379,8 @@
     // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
     const ringOut = t => {
         window.daoTimerHero?.open(t.id); // the finish is worth seeing large
-        // The Clock app rings, or the native app's notification already did.
-        if (t.clock || window.daoTimerAlarms?.rang(t)) { announce(`${texts().textNotify ?? ''}: ${t.label}`); return; }
+        // The Clock app rings, or the native app's notification.
+        if (t.clock || systemRings(t)) { announce(`${texts().textNotify ?? ''}: ${t.label}`); return; }
         beep();
         setTimeout(beep, 5000);
         setTimeout(beep, 10000);
@@ -388,18 +389,26 @@
         notify(t);
     };
 
-    // The native app has a web view per page over the same timers: only the one on screen that
-    // shows them may ring, or a hidden page would use up the ring unseen. A browser tab always may.
+    // The native app has a web view per page over the same timers, and each needs a touch of its
+    // own before it can make a sound. A page that is hidden or still silent must not use up the
+    // only ring: a silent one shows the finished timer and rings from its first touch on. A
+    // browser tab always may ring, and so may a timer that the Clock app sounds.
     const inApp = document.documentElement.hasAttribute('data-app');
-    const mayRing = () => !inApp || (document.visibilityState === 'visible' && $('[data-cook-timers]') !== null);
+    const watching = () => !inApp || (document.visibilityState === 'visible' && $('[data-cook-timers]') !== null);
+    const systemRings = t => window.daoTimerAlarms?.rings(t) === true;
+    const mayRing = t => {
+        if (!inApp || t.clock || systemRings(t)) return true;
+        if (audio && audio.state !== 'running') audio.resume().catch(() => {}); // after a call or another app's sound
+        return audio?.state === 'running';
+    };
 
     const tick = () => {
-        if (!mayRing()) return;
+        if (!watching()) return;
         const list = timers();
         if (!list.length) return;
         let changed = false;
         for (const t of list) {
-            if (!t.rung && Date.now() >= t.end) {
+            if (!t.rung && Date.now() >= t.end && mayRing(t)) {
                 t.rung = true;
                 changed = true;
                 ringOut(t);

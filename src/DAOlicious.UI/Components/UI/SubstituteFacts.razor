@@ -35,7 +35,14 @@
 @Picked
 @if (Others.Count > 0)
 {
-    <h3 class="swap-sheet__group">@T["Swap.Sheet.Others"]</h3>
+    @if (UnderPageTitle)
+    {
+        <h2 class="swap-sheet__group">@T["Swap.Sheet.Others"]</h2>
+    }
+    else
+    {
+        <h3 class="swap-sheet__group">@T["Swap.Sheet.Others"]</h3>
+    }
     <ul class="swap-sheet__others">
         @foreach (var other in Others)
         {
@@ -69,6 +76,9 @@
 
     /// <summary>The substitute the facts are about; the others follow below.</summary>
     [Parameter, EditorRequired] public SubstitutionDto Sub { get; set; } = null!;
+
+    /// <summary>True when the title above is the page's <c>h1</c>, as in the app's sheet; the web's popover has an <c>h2</c>.</summary>
+    [Parameter] public bool UnderPageTitle { get; set; }
 
     /// <summary>Before the other candidates: that this one was picked, with the way back, and the household's own recipe.</summary>
     [Parameter] public RenderFragment? Picked { get; set; }

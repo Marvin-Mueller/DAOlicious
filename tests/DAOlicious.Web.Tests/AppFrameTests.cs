@@ -59,6 +59,14 @@ public sealed partial class AppFrameTests
     public void Decide_FollowsTheTable(string from, string to, FrameAction expected) =>
         Assert.Equal(expected, AppRoutes.Decide(from, to));
 
+    /// <summary>MAUI throws without it, and the bridge script hides that: the phone would just stay silent.</summary>
+    [Fact]
+    public void AndroidManifest_AllowsVibrating()
+    {
+        var manifest = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Platforms", "Android", "AndroidManifest.xml"));
+        Assert.Contains("<uses-permission android:name=\"android.permission.VIBRATE\" />", manifest, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Tabs_HaveATextAndTheirIconAsAnAppImage()
     {
@@ -173,6 +181,10 @@ public sealed partial class AppFrameTests
         Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js"], scripts);
         Assert.All(scripts, script => Assert.Contains($"js\\{script}", project, StringComparison.Ordinal));
         Assert.Contains("src=\"timer-alarms.js\"", page, StringComparison.Ordinal);
+        // The project links every stylesheet of the web app, so only the page can miss one.
+        Assert.All(
+            ["checks-reset.css", "shop-move.css", "cooking.css", "timer-hero.css", "cook-swap.css"],
+            style => Assert.Contains($"href=\"css/{style}\"", page, StringComparison.Ordinal));
         Assert.True(page.IndexOf("js/cooking.js", StringComparison.Ordinal) < page.IndexOf("blazor.webview.js", StringComparison.Ordinal));
     }
 

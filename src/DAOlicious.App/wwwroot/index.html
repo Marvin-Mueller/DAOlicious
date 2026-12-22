@@ -22,9 +22,13 @@
     <link rel="stylesheet" href="css/cooking.css" />
     <link rel="stylesheet" href="css/timer-hero.css" />
     <link rel="stylesheet" href="css/cook-swap.css" />
+    <!-- An Android sheet makes its web view as high as the content, which a page of at least the
+         window's height would contradict. The frame paints the space below short content. -->
+    <style>body { min-height: 0; }</style>
 </head>
 <body>
     <div id="app"></div>
+    <script src="device.js"></script>
     <!-- The web app's scripts for ticks and timers (js/cooking.js). They come before Blazor's: its window.Blazor has no page events here. -->
     <script src="js/recipe-checks.js"></script>
     <script src="js/cooking.js"></script>

@@ -23,11 +23,11 @@ public sealed record CookAlarmChanges(IReadOnlyList<string> Cancel, IReadOnlyLis
 /// </summary>
 public static partial class CookAlarms
 {
-    private static readonly string[] RingingPages = ["/recipe/{Id}", "/recipe/{Id}/cook"];
+    private static readonly string[] TimerPages = ["/recipe/{Id}", "/recipe/{Id}/cook"];
 
     /// <summary>Compares the running timers with the alarms set so far.</summary>
     /// <param name="known">The alarms the device knows, also ones that already rang.</param>
-    /// <param name="running">The page's timers that have not rung there.</param>
+    /// <param name="running">The page's timers, finished ones until they are dismissed.</param>
     /// <param name="now">The current time in milliseconds since 1970 (UTC).</param>
     public static CookAlarmChanges Plan(IReadOnlyList<CookAlarm> known, IReadOnlyList<CookAlarm> running, long now)
     {
@@ -41,12 +41,11 @@ public static partial class CookAlarms
     }
 
     /// <summary>
-    /// True when the page rings itself while it is on screen, so the notification would be a second
-    /// ring for the same timer.
+    /// True when the page shows its finished timer itself, so the notification only needs to be heard.
     /// </summary>
     /// <param name="path">The route on screen, null when there is none.</param>
-    public static bool RingsItself(string? path) =>
-        path is not null && AppRoutes.Find(path) is { } route && RingingPages.Contains(route.Template);
+    public static bool ShownOn(string? path) =>
+        path is not null && AppRoutes.Find(path) is { } route && TimerPages.Contains(route.Template);
 
     /// <summary>Reads a list written by <see cref="Write"/> or by the page. An unreadable one is empty.</summary>
     /// <param name="json">The list, may be empty.</param>

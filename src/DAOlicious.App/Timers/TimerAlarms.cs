@@ -1,4 +1,3 @@
-using DAOlicious.App.Frame;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Recipes;
 using Microsoft.JSInterop;
@@ -21,24 +20,17 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
     private Func<string, Task>? _open;
     private string? _tapped;
 
-    /// <summary>False while the app is in the background.</summary>
-    public bool OnScreen { get; set; }
-
-    /// <summary>True when the page on screen rings for its timers itself.</summary>
-    private bool PageRings =>
-        OnScreen && Shell.Current?.CurrentPage is FramePage page && CookAlarms.RingsItself(page.WebView.Address.Path);
-
     /// <summary>Makes the alarms match the page's timers.</summary>
-    /// <param name="running">The timers that have not rung on the page, as JSON.</param>
-    /// <returns>True when the system may ring.</returns>
+    /// <param name="timers">The page's timers, as JSON.</param>
+    /// <returns>Ids of the timers the system rings for; the page rings for the others.</returns>
     [JSInvokable]
-    public async Task<bool> SetAsync(string running)
+    public async Task<IReadOnlyList<string>> SetAsync(string timers)
     {
         await _gate.WaitAsync();
         try
         {
             var known = CookAlarms.Read(Preferences.Default.Get(StoreKey, ""));
-            var changes = CookAlarms.Plan(known, CookAlarms.Read(running), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            var changes = CookAlarms.Plan(known, CookAlarms.Read(timers), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             foreach (var id in changes.Cancel)
             {
                 Cancel(id);
@@ -54,8 +46,9 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
                 }
             }
 
-            Preferences.Default.Set(StoreKey, CookAlarms.Write(allowed ? changes.Known : [.. changes.Known.Except(changes.Set)]));
-            return allowed;
+            IReadOnlyList<CookAlarm> ringing = allowed ? changes.Known : [.. changes.Known.Except(changes.Set)];
+            Preferences.Default.Set(StoreKey, CookAlarms.Write(ringing));
+            return allowed ? IdsOf(ringing) : [];
         }
         finally
         {
@@ -63,9 +56,10 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
         }
     }
 
-    /// <summary>True when the person lets the app show notifications.</summary>
+    /// <summary>Ids of the timers the system rings for, as far as the person still lets it.</summary>
     [JSInvokable]
-    public Task<bool> MayRingAsync() => IsAllowedAsync();
+    public async Task<IReadOnlyList<string>> RingingAsync() =>
+        await IsAllowedAsync() ? IdsOf(CookAlarms.Read(Preferences.Default.Get(StoreKey, ""))) : [];
 
     /// <summary>Says how a tapped notification's page is opened, once the frame can do it.</summary>
     /// <param name="open">Opens a path.</param>
@@ -96,6 +90,11 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
 
     /// <inheritdoc />
     public void Dispose() => _gate.Dispose();
+
+    /// <summary>None when the system may ring late: then the page must ring as well.</summary>
+    private static IReadOnlyList<string> IdsOf(IReadOnlyList<CookAlarm> alarms) => RingsOnTime ? [.. alarms.Select(alarm => alarm.Id)] : [];
+
+    private static partial bool RingsOnTime { get; }
 
     private static partial void Cancel(string id);
 

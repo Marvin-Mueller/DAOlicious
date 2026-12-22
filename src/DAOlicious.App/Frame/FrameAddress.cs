@@ -24,6 +24,12 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
         Changed?.Invoke();
     }
 
+    /// <summary>Raised when the person pulled the page down.</summary>
+    public event Func<Task>? Refreshing;
+
+    /// <summary>Loads the shown page again.</summary>
+    public Task RefreshAsync() => Refreshing?.Invoke() ?? Task.CompletedTask;
+
     /// <summary>What the page puts on the bars, null until it has rendered.</summary>
     public PageChrome? Chrome { get; private set; }
 

@@ -1,17 +1,21 @@
 // Cooking timers as system notifications: tells the device about every change of the timers
-// (js/cooking.js), so they ring on another page, in another app and on the lock screen.
+// (js/cooking.js), so they ring on any page, in another app and on the lock screen.
 // Timers/TimerAlarms.cs is the other end.
 (() => {
     let device = null;
     let waiting = null;
-    let on = false; // the person allowed notifications
+    let ringing = new Set(); // ids the system rings for; the page rings for the others itself
 
+    const ask = async (method, ...args) => {
+        try {
+            ringing = new Set(await device.invokeMethodAsync(method, ...args));
+        } catch { ringing = new Set(); }
+    };
+
+    // A timer that rang stays on the list until it is dismissed: taking it off stops the sound.
     const send = async timers => {
         if (!device) { waiting = timers; return; }
-        const running = timers.filter(t => !t.rung).map(({ id, label, end, url }) => ({ id, label, end, url }));
-        try {
-            on = await device.invokeMethodAsync('SetAsync', JSON.stringify(running));
-        } catch { on = false; /* the page still rings while it is on screen */ }
+        await ask('SetAsync', JSON.stringify(timers.map(({ id, label, end, url }) => ({ id, label, end, url }))));
     };
 
     document.addEventListener('dao-timers-changed', e => { send(e.detail); });
@@ -20,10 +24,9 @@
         async connect(alarms) {
             device = alarms;
             if (waiting) await send(waiting);
-            else on = await device.invokeMethodAsync('MayRingAsync');
+            else await ask('RingingAsync');
             waiting = null;
         },
-        // It ended while no page could ring, so the system did: coming back must not ring again.
-        rang: t => on && Date.now() - t.end > 3000,
+        rings: t => ringing.has(t.id),
     };
 })();

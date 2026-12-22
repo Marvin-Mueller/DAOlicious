@@ -18,8 +18,9 @@ test.beforeEach(async ({ page }) => {
     w.sent = [];
     await w.daoTimerAlarms.connect({
       invokeMethodAsync: async (method: string, json?: string) => {
-        if (method === 'SetAsync') w.sent.push(JSON.parse(json!));
-        return true;
+        if (method !== 'SetAsync') return [];
+        w.sent.push(JSON.parse(json!));
+        return w.sent.at(-1).map((alarm: { id: string }) => alarm.id);
       },
     });
   });
@@ -42,10 +43,21 @@ test('A started timer goes to the device with its step, a cancelled one is taken
   await expect.poll(async () => (await last(page))?.length).toBe(0);
 });
 
-test('A timer the system already rang for does not beep again on return', async ({ page }) => {
-  const rang = (ago: number) =>
-    page.evaluate(ms => (window as any).daoTimerAlarms.rang({ end: Date.now() - ms }) as boolean, ago);
+test('The page stays quiet for a timer the system rings for, and rings when the system may not', async ({ page }) => {
+  const beeps = (allowed: boolean) =>
+    page.evaluate(async ok => {
+      const w = window as any;
+      let count = 0;
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) { count += 1; start.apply(this, args); };
+      await w.daoTimerAlarms.connect({ invokeMethodAsync: async (_: string, json = '[]') => (ok ? JSON.parse(json).map((t: { id: string }) => t.id) : []) });
+      w.daoCook.startTimer({ seconds: 1, label: 'Pasta' });
+      await new Promise(done => setTimeout(done, 2500));
+      OscillatorNode.prototype.start = start;
+      w.daoCook.timers().forEach((t: { id: string }) => w.daoCook.removeTimer(t.id));
+      return count;
+    }, allowed);
 
-  expect(await rang(60_000)).toBe(true);
-  expect(await rang(500)).toBe(false);
+  expect(await beeps(true)).toBe(0);
+  expect(await beeps(false)).toBe(3);
 });

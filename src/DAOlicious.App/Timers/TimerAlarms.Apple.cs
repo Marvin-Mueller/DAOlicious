@@ -1,4 +1,5 @@
 #if IOS || MACCATALYST
+using DAOlicious.App.Frame;
 using DAOlicious.Web.Recipes;
 using Foundation;
 using UserNotifications;
@@ -19,6 +20,8 @@ public sealed partial class TimerAlarms
         _taps = new NotificationTaps(this);
         UNUserNotificationCenter.Current.Delegate = _taps;
     }
+
+    private static partial bool RingsOnTime => true;
 
     private static partial void Cancel(string id)
     {
@@ -66,10 +69,13 @@ public sealed partial class TimerAlarms
         public override void WillPresentNotification(
             UNUserNotificationCenter center,
             UNNotification notification,
-            Action<UNNotificationPresentationOptions> completionHandler) =>
-            completionHandler(alarms.PageRings
-                ? UNNotificationPresentationOptions.None
+            Action<UNNotificationPresentationOptions> completionHandler)
+        {
+            // The page shows the finished timer large, a banner on top would only cover it.
+            completionHandler(Shell.Current?.CurrentPage is FramePage page && CookAlarms.ShownOn(page.WebView.Address.Path)
+                ? UNNotificationPresentationOptions.Sound
                 : UNNotificationPresentationOptions.Banner | UNNotificationPresentationOptions.List | UNNotificationPresentationOptions.Sound);
+        }
 
         /// <inheritdoc />
         public override void DidReceiveNotificationResponse(

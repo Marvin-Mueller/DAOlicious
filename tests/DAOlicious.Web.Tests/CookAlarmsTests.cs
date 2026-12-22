@@ -42,16 +42,16 @@ public sealed class CookAlarmsTests
     }
 
     [Fact]
-    public void ATimerThatRangInTheBackground_KeepsItsNotificationUntilThePageHasRung()
+    public void ATimerThatRang_KeepsItsNotificationUntilItIsDismissed()
     {
         var after = Pasta.End + 1;
 
         var stillOpen = CookAlarms.Plan([Pasta], [Pasta], after);
-        var seen = CookAlarms.Plan(stillOpen.Known, [], after);
+        var dismissed = CookAlarms.Plan(stillOpen.Known, [], after);
 
         Assert.Empty(stillOpen.Cancel);
         Assert.Empty(stillOpen.Set);
-        Assert.Equal(["1"], seen.Cancel);
+        Assert.Equal(["1"], dismissed.Cancel);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class CookAlarmsTests
     [InlineData("/week", false)]
     [InlineData("/", false)]
     [InlineData(null, false)]
-    public void OnlyPagesWithTimers_RingThemselves(string? path, bool rings) => Assert.Equal(rings, CookAlarms.RingsItself(path));
+    public void OnlyRecipeAndCookingMode_ShowTheTimer(string? path, bool shown) => Assert.Equal(shown, CookAlarms.ShownOn(path));
 
     [Fact]
     public void AList_SurvivesWritingAndReading() =>

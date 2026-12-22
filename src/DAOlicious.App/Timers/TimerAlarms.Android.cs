@@ -39,7 +39,7 @@ public sealed partial class TimerAlarms
     public void Ring(Intent intent)
     {
         ArgumentNullException.ThrowIfNull(intent);
-        if (PageRings || Notifications is not { } notifications)
+        if (Notifications is not { } notifications)
         {
             return;
         }
@@ -70,6 +70,8 @@ public sealed partial class TimerAlarms
         return channel;
     }
 
+    private static partial bool RingsOnTime => !OperatingSystem.IsAndroidVersionAtLeast(31) || Alarms?.CanScheduleExactAlarms() == true;
+
     private static partial void Cancel(string id)
     {
         using var intent = RingIntent(id);
@@ -98,7 +100,7 @@ public sealed partial class TimerAlarms
             return Task.CompletedTask;
         }
 
-        if (!OperatingSystem.IsAndroidVersionAtLeast(31) || alarms.CanScheduleExactAlarms())
+        if (RingsOnTime)
         {
             // The only alarm that a sleeping phone never holds back.
             alarms.SetAlarmClock(new AlarmManager.AlarmClockInfo(alarm.End, OpenIntent(intent.Data, alarm.Url)), ring);
