@@ -115,7 +115,7 @@
     const stapleChange = (key, name, department, on) =>
         change('staple', key, { stapleName: name, stapleDepartment: department, stapleOn: String(on) });
 
-    // Changes a phone kept before there was one outbox (until 53c) move into it once. The old
+    // Changes a phone kept before there was one outbox move into it once. The old
     // keys go only when the outbox holds all of them.
     const moveOld = () => {
         const names = ['dao-shop-pending', 'dao-shop-own', 'dao-shop-market', 'dao-shop-staples', 'dao-shop-walk'];

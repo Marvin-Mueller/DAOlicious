@@ -36,6 +36,12 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     public IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => inner.HomemadeLinks();
 
     /// <inheritdoc />
+    public IReadOnlyList<string> RecipesWith(string ingredient) => inner.RecipesWith(ingredient);
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> RecipesNamed(string ingredient) => inner.RecipesNamed(ingredient);
+
+    /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
         (inner as IIngredientCatalog ?? NoIngredientCatalog.Instance).FindIngredient(query, language, excludeIds);
 }

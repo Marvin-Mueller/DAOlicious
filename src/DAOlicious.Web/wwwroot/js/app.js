@@ -59,6 +59,7 @@
     const text = key => texts()['text' + key[0].toUpperCase() + key.slice(1)] ?? '';
 
     // keep: a re-render of this page is about to follow and must not take the message away.
+    // Nor may a refresh the person did not start (quiet), before or after the message shows.
     let keptNotice = null;
     const showError = (title, message, button, keep = false) => {
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
@@ -74,7 +75,7 @@
         el.append(body);
         if (button?.isConnected) (button.parentElement ?? button).before(el);
         else document.body.append(el);
-        keptNotice = keep ? el : null;
+        keptNotice = keep || (quiet && !button) ? el : null;
     };
 
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
@@ -142,7 +143,10 @@
 
     document.addEventListener('submit', e => {
         const form = e.target;
-        if (form.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; } // double tap
+        // Double tap. A form shared by the buttons of many rows (data-busy-per-button, diary) only
+        // holds back the same button: the next row's tap is another action.
+        const sender = (form.hasAttribute('data-busy-per-button') && e.submitter) || form;
+        if (sender.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
         if (!navigator.onLine) {
             e.preventDefault();
             showError(text('offline'), text('offlineHint'), e.submitter);
@@ -371,6 +375,7 @@
         openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
         remember();
         quiet = true;
+        keptNotice ??= document.querySelector('.notice--toast.notice--client');
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
     // js/instant.js: what only the server can show after an instant action.
@@ -510,6 +515,7 @@
         document.querySelectorAll('.notice--client').forEach(el => { if (el !== keptNotice) el.remove(); });
         if (keptNotice && !keptNotice.isConnected) document.body.append(keptNotice); // the patch drops what the server did not send
         keptNotice = null;
+        window.dao.keepRows?.(); // js/page-motion.js: real row heights, or the old spot shows other rows
         if (origin && origin.path === location.pathname && !location.hash) {
             window.scrollTo({ top: origin.y, behavior: 'instant' });
         } else if (origin && !location.hash) {

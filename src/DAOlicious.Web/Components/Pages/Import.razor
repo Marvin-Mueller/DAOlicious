@@ -192,6 +192,8 @@
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {
             ImportJobKind.ExtractReceipt => false,
+            // Without an ingredient it only follows a save: nobody asked for it.
+            ImportJobKind.Homemade when j.Ingredient is null => false,
             ImportJobKind.Reevaluate => j.Progress is not null,
             _ => j.IsFor(household),
         }).Take(5)];

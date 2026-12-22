@@ -388,7 +388,7 @@
   "Help.Health.Step3": "Für jede Wärt, wo du in Health wotsch: „Wörterbuchwert abrufen“ mit em Schlüssel (z. B. energy_kcal), dänn „Health-Messwert protokollieren“ mit em passende Typ (z. B. Nahrungsenergie) und em Wärt vo date als Datum.",
   "Help.Health.Step4": "Fertig. Im Tagebuech tippsch bi ere Mahlziit uf de Sände-Chnopf; s erscht Mal fröget iOS, öb de Kurzbefehl in Health schriibe dörf.",
   "Help.Health.Keys": "Die Schlüssel überchunnt de Kurzbefehl (Natrium in mg, us em Salz grächnet):",
-  "Help.Offline.A": "Ja, fürs Wichtigschte: Rezäpt, wo du scho uftaa häsch, dini Favorite und d Iichaufsliste sind uf em Handy gspeicheret. Im Lade chasch au ohni Empfang abhake, au Favorite, Stärn und «Ohni Beschwärde» gönd, d App glicht ab, sobald du wieder online bisch. Rezäpt importiere und Iistellige ändere bruuched e Verbindig.",
+  "Help.Offline.A": "Ja, fürs Wichtigschte: Rezäpt, wo du scho uftaa häsch, dini Favorite und d Iichaufsliste sind uf em Handy gspeicheret. Im Lade chasch au ohni Empfang abhake, au Favorite, Stärn und „Ohni Beschwärde“ gönd, d App glicht ab, sobald du wieder online bisch. Rezäpt importiere und Iistellige ändere bruuched e Verbindig.",
   "Help.Offline.Q": "Gaht d App au ohni Internet?",
   "Help.EatingOut.A": "S Allergiechärtli findsch im Tab „Uswärts“ oder uf de Siite vo de Person. Es isch zerscht für dich; mit „Für“ nimmsch anderi dezue, und jedi Person überchunnt en eigete Abschnitt. Es seit de Chuchi i sächs Sprache, was weg mues und was du chasch fröge, und gaht au ohni Internet, wänn du s eimal offe gha häsch. Mit „Charte teile“ schicksch es als Bild oder Text oder drucksch es us. D Sprach merkt sich d App uf dem Grät. Under „Speischarte“ fotografiersch d Charte vom Restaurant und gsehsch pro Gricht, öbs eher nöd gaht oder öb d söttsch nachefröge. Tippsch es Gricht aa, gsehsch d Froge i de Sprach vo de Charte, zum em Personal zeige. Under „Beize“ merked ihr eu pro Beiz, wer was gässe hät und öb er’s vertreit hät. Vor em nächschte Bsuech staht det für „Hüt für“ zoberscht, was nöd guet gange isch. Das bliibt i eurem Hushalt und isch kei Urteil über d Beiz.",
   "Help.Plate.Q": "Wie findet s Foti vom Teller mis Rezept?",
@@ -2672,6 +2672,10 @@
   "Homemade.Job": "Sälber gmacht feschtlege",
   "Homemade.Done": "Neu bewertet",
   "Homemade.Failed": "Das isch grad nöd gange. Probiered's grad nomal.",
+  "Homemade.Group": "Sälber gmacht",
+  "Homemade.Always": "Bi eus immer sälber gmacht",
+  "Homemade.Uses.one": "Chunt i {0} vo eune Rezäpt vor",
+  "Homemade.Uses.other": "Chunt i {0} vo eune Rezäpt vor",
   "Help.Homemade.Q": "Mir mached d Bouillon sälber: Zählt das?",
-  "Help.Homemade.A": "Ja. Mached eues Rezäpt uf, öppe „Eusi Gmüesbouillon“, und wähled under „⋯“ „Sälber gmacht für …“ d Zuetat, für die’s staht. Dänn zählt i eune andere Rezäpt mit dere Zuetat, was i eurem Rezäpt drin isch, statt de kaufte; d Ziile füehrt mit „Sälber gmacht: …“ zu eurem Rezäpt, und under „Wieso?“ staht es Problem mit „i …“ det, wo’s drin isch. Das neu Bewerte duuret en Moment. „Nüme sälber gmacht“ im gliiche Blatt nimmt’s zrugg. Es gilt nur für eue Hushalt."
+  "Help.Homemade.A": "Ja. Mached eues Rezäpt uf, öppe „Eusi Gmüesbouillon“, und wähled under „⋯“ „Sälber gmacht für …“ d Zuetat, für die’s staht. Dänn zählt i eune andere Rezäpt mit dere Zuetat, was i eurem Rezäpt drin isch, statt de kaufte; d Ziile füehrt mit „Sälber gmacht: …“ zu eurem Rezäpt, und under „Wieso?“ staht es Problem mit „i …“ det, wo’s drin isch. Das neu Bewerte duuret en Moment. „Nüme sälber gmacht“ im gliiche Blatt nimmt’s zrugg. Es gilt nur für eue Hushalt. Oder tipped bi ere Zuetat, wo nöd passt, uf „i“ und de Ersatz: Händ ihr scho es Rezäpt defür, staht’s det under „Sälber gmacht“."
 }

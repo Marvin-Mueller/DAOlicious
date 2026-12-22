@@ -18,7 +18,7 @@ public static class RecipeEndpoints
     /// delete/restore and the media endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/recipes/favorite", (HttpRequest request, IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
+        _ = app.MapPost(RecipeChrome.FavoritePath, (HttpRequest request, IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -180,7 +180,7 @@ public static class RecipeEndpoints
         });
 
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
-        _ = app.MapPost("/recipes/delete", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs) =>
+        _ = app.MapPost(RecipeChrome.DeletePath, (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)

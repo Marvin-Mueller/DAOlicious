@@ -1,5 +1,5 @@
 import { test, expect, afterInstant } from './fixtures';
-import type { Browser, Page } from '@playwright/test';
+import { test as plain, type Browser, type Page } from '@playwright/test';
 
 // Live pages (ADR 0089, docs/plans/instant.md 53d): what another device changes appears on any
 // open page without a tap; a page never refreshes because of its own instant action, and never
@@ -153,3 +153,52 @@ for (const path of ['/', '/week', '/shopping', '/shopping/pantry', '/diary', '/p
     expect(await refreshes(page)).toBe(0);
   });
 }
+
+/** Puts a heart into the outbox (js/outbox.js) that the server refuses. */
+const refusedTap = (page: Page) => page.evaluate(() =>
+  (window as unknown as { dao: { outbox: { add: (entry: object) => boolean } } }).dao.outbox
+    .add({ path: '/recipes/stars', fields: [['recipeId', 'refused']] }));
+
+// Without the fixture's console check: a refused post and a lost connection are logged as errors.
+plain('Live: "not saved" outlives the refresh after a reconnect, not the next page', async ({ page, context, browser }, info) => {
+  await context.route('**/recipes/stars', route => route.fulfill({ status: 422 }));
+  await page.goto('/week');
+  const before = await stamp(page);
+  const alert = page.getByRole('alert');
+
+  await context.setOffline(true);
+  await refusedTap(page);
+  await heartElsewhere(browser, info.project.use);
+  await context.setOffline(false);
+
+  await expect.poll(() => stamp(page)).not.toBe(before);
+  await expect(alert).toContainText('Nicht gespeichert');
+
+  await page.locator('.tabbar a[href="/shopping"]').tap();
+  await expect(page).toHaveURL(/\/shopping/);
+  await expect(alert).toHaveCount(0);
+  await heartElsewhere(browser, info.project.use);
+});
+
+plain('Live: "not saved" said while a refresh is on its way stays', async ({ page, context, browser }, info) => {
+  await context.route('**/recipes/stars', route => route.fulfill({ status: 422 }));
+  await page.goto('/week');
+  const before = await stamp(page);
+  const refreshing = Promise.withResolvers<void>();
+  const said = Promise.withResolvers<void>();
+  await context.route('**/week', async route => {
+    refreshing.resolve();
+    await said.promise;
+    await route.continue();
+  });
+
+  await heartElsewhere(browser, info.project.use);
+  await refreshing.promise;
+  await refusedTap(page);
+  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  said.resolve();
+
+  await expect.poll(() => stamp(page)).not.toBe(before);
+  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await heartElsewhere(browser, info.project.use);
+});

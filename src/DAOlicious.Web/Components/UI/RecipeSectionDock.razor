@@ -1,37 +1,36 @@
-@using DAOlicious.Web.Household
-@inject FeatureAreaStore Areas
+@using DAOlicious.Web.Navigation
 
 @* The recipe page's three next steps on one floating glass bar (docs/plans/redesign.md, R5):
    cooking as the one filled control, planning opens the plan sheet (PlanRecipe), and the
    list button submits the page's shopping form (form attribute, so the form keeps its hidden
    fields and cost line where they are). On phones it takes the tab bar's place, so with no
-   action at all it stays away and the tab bar keeps its place. *@
-@if (Cook || Plan || Shop)
+   action at all it stays away and the tab bar keeps its place. The steps come from the page's
+   chrome (RecipeChrome); the native app shows them as a bottom toolbar (ADR 0088). *@
+@if (Items.Count > 0)
 {
 <div @attributes="Attributes" class="section-dock" role="group" aria-label="@T["Recipe.Dock"]" data-section-dock data-tour="recipe-dock">
-    @if (Cook)
+    @foreach (var item in Items)
     {
-        <a href="@CookUrl" class="section-dock__item section-dock__cook" data-tour="recipe-cook"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
-    }
-    @if (Plan)
-    {
-        <button type="button" class="section-dock__item" popovertarget="@PlanRecipe.SheetId" aria-haspopup="dialog" data-tour="plan">
-            <Icon Name="calendar" />@(PlanLabel ?? T["Plan.Cta"])
-        </button>
-    }
-    @if (Shop)
-    {
-        @if (Added)
+        @switch (item.Action)
         {
-            <button type="submit" form="@ShopForm" class="section-dock__item section-dock__list section-dock__list--done" aria-label="@T["Recipe.ShoppingUpdate"]" title="@T["Recipe.ShoppingUpdate"]">
-                <Icon Name="check-strong" />
-            </button>
-        }
-        else
-        {
-            <button type="submit" form="@ShopForm" class="section-dock__item section-dock__list" aria-label="@T["Recipe.ShoppingAdd"]">
-                <Icon Name="bag" />@T["Recipe.Dock.List"]
-            </button>
+            case ChromeOpen link:
+                <a href="@link.Path" class="section-dock__item section-dock__cook" data-tour="recipe-cook"><Icon Name="@item.Icon" />@item.Label</a>
+                break;
+            case ChromeSheet sheet:
+                <button type="button" class="section-dock__item" popovertarget="@sheet.Id" aria-haspopup="dialog" data-tour="plan">
+                    <Icon Name="@item.Icon" />@item.Label
+                </button>
+                break;
+            case ChromeSubmit form when item.Done:
+                <button type="submit" form="@form.Id" class="section-dock__item section-dock__list section-dock__list--done" aria-label="@item.Label" title="@item.Label">
+                    <Icon Name="@item.Icon" />
+                </button>
+                break;
+            case ChromeSubmit form:
+                <button type="submit" form="@form.Id" class="section-dock__item section-dock__list" aria-label="@item.Spoken">
+                    <Icon Name="@item.Icon" />@item.Label
+                </button>
+                break;
         }
     }
 </div>
@@ -41,22 +40,6 @@
     /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
-    /// <summary>Link into cooking mode; null when the recipe has no steps to cook along.</summary>
-    [Parameter] public string? CookUrl { get; set; }
-
-    /// <summary>Whether planning is offered; off while a vote candidate is being swapped (VoteSwapRecipe).</summary>
-    [Parameter] public bool CanPlan { get; set; }
-
-    /// <summary>Label of the plan button when a day was picked ("Für Mo planen").</summary>
-    [Parameter] public string? PlanLabel { get; set; }
-
-    /// <summary>Id of the shopping form the list button submits; null without ingredients.</summary>
-    [Parameter] public string? ShopForm { get; set; }
-
-    /// <summary>The recipe is already on the list: the button shows a check and updates it.</summary>
-    [Parameter] public bool Added { get; set; }
-
-    private bool Cook => CookUrl is not null;
-    private bool Plan => CanPlan && Areas.Shows(FeatureArea.WeekPlan);
-    private bool Shop => ShopForm is not null && Areas.Shows(FeatureArea.Shopping);
+    /// <summary>The next steps (<see cref="PageChrome.Dock"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ChromeItem> Items { get; set; } = [];
 }
