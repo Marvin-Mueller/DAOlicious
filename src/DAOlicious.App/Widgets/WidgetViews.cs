@@ -120,6 +120,7 @@ internal sealed class WidgetViews(Context context, Texts texts)
     }
 
     /// <summary>Only whole rows: a widget does not scroll, and half a line looks broken. Rows grow with the person's text size.</summary>
+    /// <typeparam name="T">Dishes or lines.</typeparam>
     /// <param name="items">What there is to show; the first always is.</param>
     /// <param name="height">The widget's height in dp, 0 when the launcher does not say.</param>
     /// <param name="heightOf">A row's height in dp.</param>
