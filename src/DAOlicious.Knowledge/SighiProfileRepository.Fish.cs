@@ -37,6 +37,7 @@ public sealed partial class SighiProfileRepository
         ("dose", "fischkonserven"),
         ("matjes", "gesalzene fische"),
         ("kaviar", "gesalzene fische"),
+        ("bottarga", "gesalzene fische"),
         ("anchovi", "sardelle"),
         ("rollmops", "marinierte fische"),
         ("bismarck", "marinierte fische"),
