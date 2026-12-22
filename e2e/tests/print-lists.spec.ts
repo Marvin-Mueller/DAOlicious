@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, removeMeal } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
@@ -111,12 +111,12 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   // stay on the subtitle line.
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.plan-week-nav')).toBeVisible();
-  for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus').all()) await expect(control).toBeHidden();
+  for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus, .plan-meal__more').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
   const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
+  await afterPost(page, () => removeMeal(meal));
 });
 
 test.describe('live', () => {

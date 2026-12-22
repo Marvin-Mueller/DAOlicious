@@ -1,4 +1,5 @@
-/* "Move" on a planned dish (PlanMoveSheet): on paper the button goes, like the remove form. */
+/* The dish's "⋯" (PlanMealMore): quiet like the day's, gone on paper with its sheet. */
+.plan-meal__more { flex-shrink: 0; background: transparent; color: var(--color-text); }
 @media print {
-    .plan-meal [data-plan-move] { display: none; }
+    .plan-meal__more { display: none; }
 }
