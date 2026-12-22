@@ -92,9 +92,9 @@ public class FilledBakeryNamesTests
     [Fact]
     public void BreadedUnknownFood_StaysUnknown()
     {
-        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("panierte quorndinger", "200 g panierte Quorndinger"));
-        Assert.True(Contains("panierte quorndinger", "200 g panierte Quorndinger").HasFlag(FoodTraits.Gluten));
-        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("quorn-nuggets", "200 g Quorn-Nuggets"));
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("panierte jackfruitdinger", "200 g panierte Jackfruitdinger"));
+        Assert.True(Contains("panierte jackfruitdinger", "200 g panierte Jackfruitdinger").HasFlag(FoodTraits.Gluten));
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("jackfruit-nuggets", "200 g Jackfruit-Nuggets"));
         Assert.NotEqual(KnowledgeGap.Unknown, Kb.GapOf("chicken nuggets", "200 g Chicken Nuggets"));
     }
 
