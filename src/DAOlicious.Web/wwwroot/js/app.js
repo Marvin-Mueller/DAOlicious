@@ -339,6 +339,14 @@
             keepSheets.unshift(sheet.id); // outermost first
         }
     }, true);
+    // Leaving a data-autosubmit field by tapping a button that opens a sheet sends the form first:
+    // the page that arrives keeps that sheet open and fills it with the new values.
+    document.addEventListener('click', e => {
+        const id = e.target instanceof Element ? e.target.closest('button[popovertarget]')?.getAttribute('popovertarget') : null;
+        const sheet = id && document.querySelector('form[data-autosubmit][aria-busy="true"]') ? document.getElementById(id) : null;
+        if (sheet) keepSheets = isOpen(sheet) ? keepSheets.filter(k => k !== id) : [...keepSheets, id];
+    });
+
     const closeSheets = () => {
         let open = [];
         try { open = [...document.querySelectorAll(':popover-open')]; } catch { return; } // no popover support

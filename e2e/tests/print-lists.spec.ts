@@ -116,8 +116,13 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(print).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
-  // Kept under a name, it can be planned again from its sheet, and deleted.
+  // Kept under a name, it can be planned again from its sheet, and deleted. Tapped right after
+  // typing a title, the sheet stays open when the page with that title arrives.
+  await page.getByLabel('Titel').fill('Frisch getippt');
   await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(page.locator('#menu-save').getByLabel('Name')).toHaveValue('Frisch getippt');
+  await expect(cover).toContainText('Frisch getippt');
+  await expect(page.locator('#menu-save')).toBeVisible();
   await page.locator('#menu-save').getByLabel('Name').fill('Testmenü');
   await afterPost(page, () => page.locator('#menu-save').getByRole('button', { name: 'Speichern' }).click());
   const saved = page.getByTestId('menu-kept');

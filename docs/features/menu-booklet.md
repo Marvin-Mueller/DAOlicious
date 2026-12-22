@@ -39,8 +39,9 @@ by day, one sheet per recipe and the shopping list.
    substitutes always fit who is at the table. Meal-prep and freezer links are not kept, those
    dishes come back as cooked fresh. The first day can be chosen so that
    the whole menu lies in the plan's window. A dish whose recipe is gone or in the trash, or whose
-   day is full, is named as not planned. The same name replaces. The week's button also shows for an empty week once a
-   menu is saved.
+   day is full, is named as not planned. An occasion only comes along when one of its
+   dishes was planned, so it never names a dinner that was there before. The same name replaces.
+   The week's button also shows for an empty week once a menu is saved.
 
 ## Rejected alternatives
 - **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog

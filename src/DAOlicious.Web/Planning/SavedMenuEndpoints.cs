@@ -58,17 +58,17 @@ public static class SavedMenuEndpoints
             var range = MenuRange.Of(form["occasion"], form["from"], form["to"], null, all, named, audiences.Today());
             if (string.IsNullOrWhiteSpace(form["name"]))
             {
-                return Results.LocalRedirect($"{MenuBookletPage.Href(range, null)}&{ProblemParam}={ProblemName}");
+                return Results.LocalRedirect($"{MenuBookletPage.Href(range, form["title"], form[MenuBookletPage.ShowParam])}&{ProblemParam}={ProblemName}");
             }
 
             List<PlannedMeal> shown = [.. all.Where(range.Holds)];
             if (menus.Save(form["name"], shown, named) is { } saved)
             {
-                return Results.LocalRedirect($"{MenuBookletPage.Href(range, saved.Name)}&{SavedParam}=1");
+                return Results.LocalRedirect($"{MenuBookletPage.Href(range, saved.Name, form[MenuBookletPage.ShowParam])}&{SavedParam}=1");
             }
 
             // Without dishes the page says so itself.
-            return Results.LocalRedirect(MenuBookletPage.Href(range, null) + (shown.Count > 0 ? $"&{ProblemParam}={ProblemFull}" : ""));
+            return Results.LocalRedirect(MenuBookletPage.Href(range, form["name"], form[MenuBookletPage.ShowParam]) + (shown.Count > 0 ? $"&{ProblemParam}={ProblemFull}" : ""));
         });
 
         _ = app.MapPost(PlanPath, (
@@ -110,12 +110,12 @@ public static class SavedMenuEndpoints
                 }
             }
 
-            // A meal that already has a name keeps it.
+            // Only a meal that got a dish of this menu, and one that already has a name keeps it.
             foreach (var occasion in menu.Occasions ?? [])
             {
                 var day = first.AddDays(occasion.Offset);
                 if (occasions.Find(day, occasion.Meal) is null
-                    && plan.GetAll().Any(m => m.Day == day && m.Meal == occasion.Meal))
+                    && planned.Any(d => d.Offset == occasion.Offset && d.Meal == occasion.Meal))
                 {
                     _ = occasions.Set(day, occasion.Meal, occasion.Name, occasion.ServeAt, today, occasion.MainGap, occasion.DessertGap);
                 }

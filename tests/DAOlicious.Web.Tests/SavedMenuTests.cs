@@ -170,6 +170,62 @@ public sealed partial class MealPlanEndpointsTests
     }
 
     [Fact]
+    public async Task SavedMenu_OccasionWithoutItsDish_LeavesTheOtherDinnerAlone()
+    {
+        var folder = new HouseholdFolder(_dir);
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        var menu = new SavedMenuStore(folder).Save(
+            "Fest",
+            [new PlannedMeal("a", _today, MealSlot.Dinner, "gone", "Weg", ""), new PlannedMeal("b", _today, MealSlot.Lunch, "gratin", "Kartoffelgratin", "")],
+            [new Occasion("o", _today, MealSlot.Dinner, "Weihnachtsessen", new TimeOnly(18, 30)), new Occasion("l", _today, MealSlot.Lunch, "Brunch", new TimeOnly(11, 0))])!;
+
+        _ = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(_today) });
+
+        Assert.Null(new OccasionStore(folder).Find(_today, MealSlot.Dinner));
+        Assert.Equal("Brunch", new OccasionStore(folder).Find(_today, MealSlot.Lunch)!.Name);
+    }
+
+    [Fact]
+    public async Task SavedMenu_LeftoversWithoutTheirCooking_AreCookedFresh()
+    {
+        var gratin = new PlannedMeal("a", _today, MealSlot.Dinner, "gratin", "Kartoffelgratin", "");
+        var menu = new SavedMenuStore(new HouseholdFolder(_dir)).Save("Rest", [gratin, gratin with { Id = "b", Day = _today.AddDays(1), Leftovers = true }], [])!;
+        for (var i = 0; i < MealPlan.MaxPerDay; i++)
+        {
+            _ = _plan.Add(_today, MealSlot.Lunch, $"other{i}", "Anderes", _robin.Id, _today);
+        }
+
+        var planned = await PostAsync("/week/menu", SavedMenuEndpoints.PlanPath, new() { ["id"] = menu.Id, ["day"] = Iso(_today) });
+
+        Assert.Contains("planned=1&missing=0", planned.Headers.Location!.ToString(), StringComparison.Ordinal);
+        Assert.False(Assert.Single(_plan.GetAll(), m => m.RecipeId == "gratin").Leftovers);
+    }
+
+    [Fact]
+    public async Task SavedMenu_Saving_KeepsTheChosenPartsAndTheTitle()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        var page = "/week/menu" + Days(0, 0) + "&title=Fest&show=menu&show=recipes";
+        Assert.Contains("name=\"show\" value=\"menu\"", await MenuPage(Days(0, 0) + "&title=Fest&show=menu"), StringComparison.Ordinal);
+
+        async Task<string> Save(string name)
+        {
+            var fields = new Dictionary<string, string>
+            {
+                ["name"] = name,
+                ["from"] = Iso(_today),
+                ["to"] = Iso(_today),
+                ["title"] = "Fest",
+                ["show"] = "menu",
+            };
+            return (await PostAsync(page, SavedMenuEndpoints.SavePath, fields)).Headers.Location!.ToString();
+        }
+
+        Assert.Contains("&title=Fest&show=menu&problem=name", await Save(" "), StringComparison.Ordinal);
+        Assert.Contains("&title=Festtage&show=menu&saved=1", await Save("Festtage"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SavedMenu_NotSaved_SaysWhy()
     {
         var store = new SavedMenuStore(new HouseholdFolder(_dir));

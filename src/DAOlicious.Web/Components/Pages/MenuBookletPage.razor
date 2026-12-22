@@ -94,6 +94,11 @@ else
             <input type="hidden" name="occasion" value="@_range.Occasion?.Id" />
             <input type="hidden" name="from" value="@MealPlanEndpoints.Iso(_range.From)" />
             <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(_range.To)" />
+            <input type="hidden" name="title" value="@_typed" />
+            @foreach (var part in ShowRaw ?? [])
+            {
+                <input type="hidden" name="@ShowParam" value="@part" />
+            }
             <div class="field">
                 <label for="menu-save-name" class="field__label">@T["Common.Name"]</label>
                 <input id="menu-save-name" name="name" class="input" required maxlength="@Occasion.MaxName" autocomplete="off" value="@_title" />
@@ -131,13 +136,16 @@ else
     /// <summary>The first day the form showed when it was sent.</summary>
     private const string ShownFromParam = "was";
 
+    /// <summary>The parts of the booklet that were chosen.</summary>
+    public const string ShowParam = "show";
+
     // Bound as strings: a malformed value must not fail the page.
     [SupplyParameterFromQuery(Name = "from")] private string? FromRaw { get; set; }
     [SupplyParameterFromQuery(Name = "to")] private string? ToRaw { get; set; }
     [SupplyParameterFromQuery(Name = ShownFromParam)] private string? ShownFromRaw { get; set; }
     [SupplyParameterFromQuery(Name = "occasion")] private string? OccasionRaw { get; set; }
     [SupplyParameterFromQuery(Name = "title")] private string? TitleRaw { get; set; }
-    [SupplyParameterFromQuery(Name = "show")] private string[]? ShowRaw { get; set; }
+    [SupplyParameterFromQuery(Name = ShowParam)] private string[]? ShowRaw { get; set; }
 
     private IReadOnlyList<SavedMenu> _menus = [];
     private DateOnly _today;
@@ -157,14 +165,15 @@ else
     /// <summary>The menu of a week, cut to the days that have dishes.</summary>
     public static string WeekHref(DateOnly weekStart) => $"{PagePath}?from={MealPlanEndpoints.Iso(weekStart)}";
 
-    /// <summary>The menu of a range under a typed name.</summary>
-    public static string Href(MenuRange range, string? title)
+    /// <summary>The menu of a range under a typed name, with the parts chosen for it (<paramref name="show"/>), if any.</summary>
+    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null)
     {
         ArgumentNullException.ThrowIfNull(range);
         var what = range.Occasion is { } o
             ? OccasionHref(o.Id)
             : $"{PagePath}?from={MealPlanEndpoints.Iso(range.From)}&to={MealPlanEndpoints.Iso(range.To)}";
-        return title is null ? what : $"{what}&title={Uri.EscapeDataString(title)}";
+        var parts = string.Concat((show ?? []).OfType<string>().Select(s => $"&{ShowParam}={Uri.EscapeDataString(s)}"));
+        return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts;
     }
 
     protected override void OnParametersSet()
