@@ -22,7 +22,7 @@ public sealed class RecipeEditTests : IDisposable
         var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/edit", UriKind.Relative));
 
         Assert.Contains("value=\"Kartoffelgratin\"", page, StringComparison.Ordinal);
-        Assert.Contains(">200 ml Sahne</textarea>", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"200 ml Sahne\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"Form.Total\" value=\"75\"", page, StringComparison.Ordinal);
     }
 
@@ -69,5 +69,31 @@ public sealed class RecipeEditTests : IDisposable
         var edit = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/edit", UriKind.Relative));
         Assert.Contains("name=\"Form.BookTitle\" value=\"Einfach kochen\"", edit, StringComparison.Ordinal);
         Assert.Contains("<option value=\"Einfach kochen\">", edit, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EditPage_ShowsOneRowPerIngredientAndStep_PlusAnEmptyOne()
+    {
+        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/edit", UriKind.Relative));
+
+        Assert.Contains("name=\"Form.IngredientRows[0]\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"Form.StepRows[0]\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"Form.Ingredients\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Save_WithRows_KeepsTheirLines_AndSkipsEmptyOnes()
+    {
+        var token = await _host.TokenAsync("/recipe/gratin/edit");
+
+        var resp = await _host.PostAsync("/recipe/gratin/edit", token,
+            ("_handler", "recipe-edit"), ("Form.Sent", "1"), ("Form.Title", "Gratin neu"),
+            ("Form.IngredientRows[0]", "300 ml Sahne"), ("Form.IngredientRows[1]", ""), ("Form.IngredientRows[2]", "1 kg Kartoffeln"),
+            ("Form.StepRows[0]", "Alles schichten."), ("Form.Prep", "abc"));
+
+        var page = await resp.Content.ReadAsStringAsync();
+        Assert.Contains("name=\"Form.IngredientRows[0]\" value=\"300 ml Sahne\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"Form.IngredientRows[1]\" value=\"1 kg Kartoffeln\"", page, StringComparison.Ordinal);
+        Assert.Contains("Alles schichten.</textarea>", page, StringComparison.Ordinal);
     }
 }

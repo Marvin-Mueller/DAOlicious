@@ -54,8 +54,19 @@ public static class RecipeFormNumbers
 public class RecipeFormInput
 {
     public string? Title { get; set; }
+
+    /// <summary>All ingredients as one text, one per line (posted by clients without the rows).</summary>
     public string? Ingredients { get; set; }
+
+    /// <summary>All steps as one text, one per line.</summary>
     public string? Steps { get; set; }
+
+    /// <summary>One ingredient per row (RecipeDraftFields); wins over <see cref="Ingredients"/> when posted.</summary>
+    public IReadOnlyList<string?>? IngredientRows { get; set; }
+
+    /// <summary>One step per row; wins over <see cref="Steps"/> when posted.</summary>
+    public IReadOnlyList<string?>? StepRows { get; set; }
+
     public string? Prep { get; set; }
     public string? Cook { get; set; }
     public string? Total { get; set; }
@@ -100,10 +111,10 @@ public class RecipeFormInput
     }
 
     /// <summary>Ingredients, one per non-empty line.</summary>
-    public IReadOnlyList<string> IngredientLines => Lines(Ingredients);
+    public IReadOnlyList<string> IngredientLines => Lines(IngredientRows is { } rows ? string.Join('\n', rows) : Ingredients);
 
     /// <summary>Steps, one per non-empty line.</summary>
-    public IReadOnlyList<string> StepLines => Lines(Steps);
+    public IReadOnlyList<string> StepLines => Lines(StepRows is { } rows ? string.Join('\n', rows) : Steps);
 
     /// <summary>The first problem as a text, or null with the parsed numbers.</summary>
     public TextRef? Check(out RecipeNumbers numbers)
