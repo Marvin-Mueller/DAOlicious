@@ -170,18 +170,29 @@ def master_ci() -> list[Line]:
         return [Line("Tests", "Red CI runs on master (7 days)", "?", "0", None)]
     week = [r for r in runs["workflow_runs"] if days_since(r["created_at"]) <= 7 and r["conclusion"]]
     red = sum(r["conclusion"] == "failure" for r in week)
-    flaky = 0
+    flaky: list[int] = []
     perf: dict[str, dict[str, float]] = {}
-    for run in week[:10]:
+    for run in week[:40]:
+        if len(flaky) == 10:
+            break
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=50")
-        for job in (jobs or {}).get("jobs", []) if isinstance(jobs, dict) else []:
-            if job["name"].startswith("E2E "):
-                log = subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{job['id']}/logs"],
-                                     capture_output=True, text=True, check=False).stdout
-                flaky += sum(int(n) for n in re.findall(r"(\d+) flaky", log))
-                perf = perf or e2e_perf(log)
+        parts = [job for job in (jobs.get("jobs", []) if isinstance(jobs, dict) else [])
+                 if job["name"].startswith("E2E ")]
+        # An overtaken push starts no browser tests, and a part can be cancelled.
+        if not parts or any(job["conclusion"] not in ("success", "failure") for job in parts):
+            continue
+        logs = [subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{job['id']}/logs"],
+                               capture_output=True, text=True, check=False).stdout for job in parts]
+        # Without Playwright's summary (log gone, build failed) there is no data, which is not "0 flaky".
+        if not all(re.search(r"^\S+ +\d+ passed", log, re.M) for log in logs):
+            continue
+        # Playwright's list reporter only; its GitHub reporter repeats the summary as a notice.
+        flaky.append(sum(int(n) for log in logs for n in re.findall(r"^\S+ +(\d+) flaky", log, re.M)))
+        perf = perf or e2e_perf("\n".join(logs))
+    count = sum(flaky)
     return [Line("Tests", "Red CI runs on master (7 days)", f"{red} of {len(week)}", "0", red == 0),
-            Line("Tests", "Flaky E2E tests in the last 10 master runs", str(flaky), "≤ 2", flaky <= 2),
+            Line("Tests", f"Flaky E2E tests in the last {len(flaky)} full master runs",
+                 str(count) if flaky else "?", "≤ 2", count <= 2 if flaky else None),
             *perf_lines(perf)]
 
 
