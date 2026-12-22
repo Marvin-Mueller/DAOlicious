@@ -388,14 +388,17 @@
 
 <section class="section" aria-labelledby="ds-card">
     <h2 id="ds-card" class="section__title">Allergiekarte</h2>
-    @* Eating out (ADR 0033): calm surface, large type, for restaurant staff; full screen via js/allergy-card.js. *@
+    @* Eating out (ADR 0033): drawn like a food label for restaurant staff; the questions fold on the
+       page and open in full screen and print (js/allergy-card.js). *@
     <article class="allergy-card" lang="de" aria-label="Beispiel Allergiekarte">
         <h3 class="allergy-card__title">Bitte beachten</h3>
         <p class="allergy-card__intro">Ich vertrage einige Lebensmittel nicht.</p>
         <p class="allergy-card__heading">Bitte ohne:</p>
         <ul class="allergy-card__list"><li>Milch, Rahm und Frischkäse (Laktose)</li></ul>
-        <p class="allergy-card__heading">Können Sie mir sagen:</p>
-        <ul class="allergy-card__list"><li>Ist Brühe oder ein Bouillonwürfel darin?</li></ul>
+        <details class="allergy-card__ask">
+            <summary class="allergy-card__heading">Können Sie mir sagen:</summary>
+            <ul class="allergy-card__list"><li>Ist Brühe oder ein Bouillonwürfel darin?</li></ul>
+        </details>
         <p class="allergy-card__thanks">Vielen Dank!</p>
         <p class="allergy-card__note">Das ist eine Unverträglichkeit oder Allergie, keine Vorliebe.</p>
     </article>

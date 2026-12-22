@@ -2,15 +2,15 @@
    ink rules, one line per row, high contrast for restaurant staff. Full screen enlarges it and
    keeps the screen awake (js/allergy-card.js). Only tokens, both themes. */
 
-/* One row of language chips; more languages than fit scroll sideways. */
+/* The language chips wrap, so the chosen one is always in view and keeps its focus ring. */
 .eat__languages {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin-block: var(--space-4);
-    overflow-x: auto;
-    scrollbar-width: none;
 }
-.eat__languages .chip { flex: none; }
+
+.eat__hint { margin-block: var(--space-3); }
 
 .allergy-card {
     position: relative;
@@ -121,10 +121,13 @@
     line-height: var(--leading-body);
 }
 
-.allergy-card--full .allergy-card__ask > summary::after { content: none; }
+.allergy-card--full .allergy-card__ask > summary::after,
+.allergy-card--full .allergy-card__ask[open] > summary::after { content: none; }
 
+/* Larger in full screen, but the same body face as on the page: a label, not a page title. */
 .allergy-card--full .allergy-card__title {
     font: var(--type-large-title);
+    font-family: var(--font-body);
 }
 
 .allergy-card--full .allergy-card__heading {
@@ -151,12 +154,14 @@
 @media print {
     .eat__actions,
     .eat__languages,
+    .eat__hint,
     .eat__articles,
     .audience {
         display: none;
     }
 
-    .allergy-card__ask > summary::after { content: none; }
+    .allergy-card__ask > summary::after,
+    .allergy-card__ask[open] > summary::after { content: none; }
 }
 
 .allergy-card__close[hidden] {

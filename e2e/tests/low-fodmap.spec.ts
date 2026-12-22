@@ -23,8 +23,12 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   const groupChip = (value: string) => chipOf(`input[name="avoid"][value="${value}"]`);
 
   await openPersonSheet(page, 'allergies');
+  // What the shortcut ticks is said only once it is chosen.
+  const explained = form.locator('[data-low-fodmap] > .hint');
+  await expect(explained).toBeHidden();
   await chip.click();
   await expect(shortcut).toBeChecked();
+  await expect(explained).toBeVisible();
   for (const g of groups) await expect(box(g)).toBeChecked();
   await expect(lactose).toBeChecked();
   await expect(form.locator('.traits__all')).toHaveAttribute('open', '');
