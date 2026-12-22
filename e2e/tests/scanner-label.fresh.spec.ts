@@ -19,7 +19,7 @@ function freshBarcode(): string {
   return body + ((10 - (sum % 10)) % 10);
 }
 
-test('Scanner: an unknown product is read from a label photo, checked and rated', async ({ page }) => {
+test('Scanner: an unknown product is read from a label photo, checked and rated', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

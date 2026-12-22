@@ -3,7 +3,7 @@ import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtu
 // (docs/features/leftovers.md): when no recipe uses the words under "Ich habe noch", the empty state
 // offers "Rezept daraus entwerfen". scripts/e2e.sh gives the fresh household a fixed model
 // answer (e2e/fixtures/generated-draft.json): the reading job runs for real, no request leaves.
-test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async ({ page }) => {
+test('Ich habe noch: nothing fits, draft a recipe, check it and save it', { tag: '@ingest' }, async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
