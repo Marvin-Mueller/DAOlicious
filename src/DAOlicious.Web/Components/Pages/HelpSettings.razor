@@ -3,64 +3,19 @@
 @using DAOlicious.Web.Recipes
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
-@* Tours and news on the help page (/help): news, the roadmap, every tour at any time, the hint
-   switch, a few short answers (native <details>, no JS) and the running version. The switch sends its GET
-   form on change (js/app.js, data-autosubmit); the redirect comes back here in place. *@
-<section class="section" id="rundgaenge" aria-labelledby="tours-heading">
-    <h2 id="tours-heading" class="section__title">@T["Help.Tours"]</h2>
+@* The help page's groups (/help): the tours with the set-up guides, the background articles
+   and the common questions fold away under their headings, so the page reads at a glance; the
+   search on top finds what is inside. Then what is about the app itself: news, the roadmap,
+   privacy and the hint switch. data-help-words keeps what a row is about for the search. The switch sends its GET form on change (js/app.js,
+   data-autosubmit); the redirect comes back here in place. *@
+<SectionFold Id="rundgaenge" HeadingId="tours-heading" Title="@T["Help.Tours"]" KeepOpen="tours">
     <ul class="list">
-        <li>
-            <a href="/news" class="row row--compact">
-                <span class="row__body">
-                    <span class="row__title">@T["News.Title"]</span>
-                    <span class="row__meta">@T["Help.News.Meta"]</span>
-                </span>
-                <Icon Name="chevron-right" Class="row__chevron" />
-            </a>
-        </li>
-        <li>
-            <a href="@($"{ShareGuide.Path}?from=hilfe")" class="row row--compact">
-                <span class="row__body">
-                    <span class="row__title">@T["Guide.Title"]</span>
-                    <span class="row__meta">@T["Guide.Meta"]</span>
-                </span>
-                <Icon Name="chevron-right" Class="row__chevron" />
-            </a>
-        </li>
-        <li>
-            <a href="@TimerGuide.Path" class="row row--compact">
-                <span class="row__body">
-                    <span class="row__title">@T["TimerGuide.Title"]</span>
-                    <span class="row__meta">@T["TimerGuide.Meta"]</span>
-                </span>
-                <Icon Name="chevron-right" Class="row__chevron" />
-            </a>
-        </li>
-        <li>
-            <a href="/roadmap" class="row row--compact">
-                <span class="row__body">
-                    <span class="row__title">@T["Roadmap.Title"]</span>
-                    <span class="row__meta">@T["Help.Roadmap.Meta"]</span>
-                </span>
-                <Icon Name="chevron-right" Class="row__chevron" />
-            </a>
-        </li>
-        <li>
-            <a href="/privacy" class="row row--compact">
-                <span class="row__body">
-                    <span class="row__title">@T["Privacy.Title"]</span>
-                    <span class="row__meta">@T["Privacy.Meta"]</span>
-                </span>
-                <Icon Name="chevron-right" Class="row__chevron" />
-            </a>
-        </li>
         @foreach (var tour in Tours.All.Where(Areas.Get().Shows))
         {
             <li>
                 <a href="@tour.Href" class="row row--compact">
                     <span class="row__body">
                         <span class="row__title">@T.Text(tour.Name)</span>
-                        <span class="row__meta">@T["Help.Tour"]</span>
                     </span>
                     @if (_done.Contains(tour.Id))
                     {
@@ -70,6 +25,67 @@
                 </a>
             </li>
         }
+        <li>
+            <a href="@($"{ShareGuide.Path}?from=hilfe")" class="row row--compact" data-help-words="@T["Guide.Meta"]">
+                <span class="row__body">
+                    <span class="row__title">@T["Guide.Title"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="@TimerGuide.Path" class="row row--compact" data-help-words="@T["TimerGuide.Words"]">
+                <span class="row__body">
+                    <span class="row__title">@T["TimerGuide.Title"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+    </ul>
+</SectionFold>
+
+<HelpArticles />
+
+<SectionFold Id="fragen" HeadingId="faq-heading" Title="@T["Help.Questions"]" KeepOpen="questions">
+    <div class="faq">
+        @foreach (var (q, a) in Questions())
+        {
+            <details class="faq__item">
+                <summary class="faq__q">@q<Icon Name="chevron-down" Class="faq__chevron" /></summary>
+                <p class="faq__a">@a</p>
+            </details>
+        }
+        <HelpAppleHealth Tour="apple-health" />
+    </div>
+</SectionFold>
+
+<section class="section" aria-labelledby="about-heading">
+    <h2 id="about-heading" class="section__title">@T["Settings.About"]</h2>
+    <ul class="list">
+        <li>
+            <a href="/news" class="row row--compact" data-help-words="@T["Help.News.Words"]">
+                <span class="row__body">
+                    <span class="row__title">@T["News.Title"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="/roadmap" class="row row--compact" data-help-words="@T["Help.Roadmap.Words"]">
+                <span class="row__body">
+                    <span class="row__title">@T["Roadmap.Title"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+        <li>
+            <a href="/privacy" class="row row--compact" data-help-words="@T["Privacy.Meta"]">
+                <span class="row__body">
+                    <span class="row__title">@T["Privacy.Title"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
     </ul>
 
     <form method="get" action="/news/hint" data-enhance data-autosubmit class="help-toggle">
@@ -83,23 +99,6 @@
         </label>
         <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
     </form>
-
-</section>
-
-<HelpArticles />
-
-<section class="section" id="fragen" aria-labelledby="faq-heading">
-    <h2 id="faq-heading" class="section__title">@T["Help.Questions"]</h2>
-    <div class="faq">
-        @foreach (var (q, a) in Questions())
-        {
-            <details class="faq__item">
-                <summary class="faq__q">@q<Icon Name="chevron-down" Class="faq__chevron" /></summary>
-                <p class="faq__a">@a</p>
-            </details>
-        }
-        <HelpAppleHealth Tour="apple-health" />
-    </div>
 </section>
 
 @code {

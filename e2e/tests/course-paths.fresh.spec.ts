@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 test('Cooking course: open it from help, answer on a dish, the step counts as cooked', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
-  await page.goto('/help');
+  await page.goto('/help#kochkurse'); // a link into a folded group opens it
   await page.locator('#kochkurse + ul.list a.row', { hasText: 'Histaminarm kochen' }).click();
   await expect(page).toHaveURL(/\/knowledge\/course\/histamine-basics\?returnUrl=/);
   await expect(page.locator('h1')).toHaveText('Histaminarm kochen: die Grundlagen');
@@ -21,7 +21,7 @@ test('Cooking course: open it from help, answer on a dish, the step counts as co
   // Answer "Wie war's?" on the step's first dish for the first person of the party.
   const href = await step.locator('a.row').first().getAttribute('href');
   await page.goto(href!);
-  await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is folded on the recipe page
+  await page.locator('#vertragen .fold__summary').click(); // "Wie war's?" is folded on the recipe page
   const quick = page.locator('#vertragen form.tried__quick').first();
   await afterPost(page, () => quick.getByRole('button', { name: 'Ja' }).click());
   await expect(page.locator('#vertragen .tried__row').first()).toContainText('Vertragen');
