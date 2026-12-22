@@ -37,7 +37,7 @@ the shopping list by itself, once and quietly.
 5. **Reminders only by opt-in.** When the daily digest (ADR 0049, stage 30b) exists, it may
    name restock lines for people who opted in; nothing else ever notifies.
 6. **Offline.** The list sheet's switch works without a connection: `js/offline.js` keeps
-   it per line key as an explicit state (`dao-shop-staples`, last switch wins) and sends it
+   it per line key as an explicit state (an entry of the outbox, `js/outbox.js`; last switch wins) and sends it
    with the next shopping-list sync (`stapleName`/`stapleDepartment`/`stapleOn` on
    `/shopping/sync`; `Staples` in the native app's `/shopping-list/sync`), applied by
    `ShoppingSync` with the same rule as the online switch, so a replay changes nothing. The

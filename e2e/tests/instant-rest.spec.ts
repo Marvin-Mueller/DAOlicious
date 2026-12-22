@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, notSaved } from './fixtures';
 import { test as plain, type Page } from '@playwright/test';
 import { cookForStandard } from './cook-for';
 import { ownPerson } from './diary-person';
@@ -104,7 +104,7 @@ plain('Instant: a people count that is not saved goes back and says so', async (
 
   await more.click();
   await expect(count).not.toHaveText(before);
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
   await expect(count).toHaveText(before);
   await expect(fewer).toBeDisabled();
 });
