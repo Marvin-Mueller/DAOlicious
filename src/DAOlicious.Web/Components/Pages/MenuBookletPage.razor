@@ -6,6 +6,7 @@
 @inject MenuBookletBuilder Builder
 @inject MealPlanStore Plan
 @inject OccasionStore Occasions
+@inject SavedMenuStore Menus
 @inject AudienceResolver Audiences
 @inject FeatureAreaStore Areas
 @inject IRecipeQuery RecipeQuery
@@ -15,12 +16,14 @@
 <HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /></HeadContent>
 
 @* The menu to print (docs/features/menu-booklet.md): the planned dishes of some days, or of one occasion, as
-   sheets of paper. What is on it lives in the address, nothing is stored. *@
+   sheets of paper. What is on it lives in the address; below it the menus kept under a name. *@
 <div class="menu-booklet">
 <a class="back-link" href="@MealPlanEndpoints.WeekUrl(_range.From)"><Icon Name="chevron-left" />@T["Nav.Plan"]</a>
 <header class="page-header">
-    <h1 class="page-title">@T["Booklet.Title"]</h1>
+    <h1 class="page-title">@T["Booklet.Heading"]</h1>
 </header>
+
+<SavedMenuNotices Menus="_menus" />
 
 <form method="get" action="@PagePath" data-enhance data-autosubmit class="menu-options@(_range.Occasion is null ? "" : " menu-options--card")" data-tour="menu-options">
     @if (_range.Occasion is { } occasion)
@@ -59,6 +62,11 @@
     <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>
 </form>
 
+@if (_menus.Count > 0 && _booklet.Days.Count == 0)
+{
+    <SavedMenus Menus="_menus" Today="_today" For="@_for" />
+}
+
 @if (_failed)
 {
     <Notice Kind="error" Title="@T["Plan.LoadError"]"><span>@T["Common.TryLater"]</span></Notice>
@@ -72,7 +80,37 @@ else if (_booklet.Days.Count == 0)
 }
 else
 {
-    <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+    <div class="menu-booklet__actions">
+        <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+        <button type="button" class="btn btn--secondary" popovertarget="menu-save">@T["Common.Save"]</button>
+    </div>
+    <div id="menu-save" popover class="sheet" aria-labelledby="menu-save-title">
+        <div class="sheet__head">
+            <h2 id="menu-save-title" class="sheet__title">@T["Menus.Save.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="menu-save" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <form method="post" data-enhance data-close-sheet action="@SavedMenuEndpoints.SavePath" class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="occasion" value="@_range.Occasion?.Id" />
+            <input type="hidden" name="from" value="@MealPlanEndpoints.Iso(_range.From)" />
+            <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(_range.To)" />
+            <input type="hidden" name="title" value="@_typed" />
+            @foreach (var part in _parts)
+            {
+                <input type="hidden" name="@ShowParam" value="@part" />
+            }
+            <div class="field">
+                <label for="menu-save-name" class="field__label">@T["Common.Name"]</label>
+                <input id="menu-save-name" name="name" class="input" required maxlength="@Occasion.MaxName" autocomplete="off" value="@_title" />
+                <p class="field__hint">@T["Menus.Save.Hint"]</p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+        </form>
+    </div>
+    @if (_menus.Count > 0)
+    {
+        <SavedMenus Menus="_menus" Today="_today" For="@_for" />
+    }
     var dates = MenuText.Dates(_range, T);
     <div class="menu-sheets">
         <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" />
@@ -98,14 +136,22 @@ else
     /// <summary>The first day the form showed when it was sent.</summary>
     private const string ShownFromParam = "was";
 
+    /// <summary>The parts of the booklet that were chosen.</summary>
+    public const string ShowParam = "show";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     // Bound as strings: a malformed value must not fail the page.
     [SupplyParameterFromQuery(Name = "from")] private string? FromRaw { get; set; }
     [SupplyParameterFromQuery(Name = "to")] private string? ToRaw { get; set; }
     [SupplyParameterFromQuery(Name = ShownFromParam)] private string? ShownFromRaw { get; set; }
     [SupplyParameterFromQuery(Name = "occasion")] private string? OccasionRaw { get; set; }
     [SupplyParameterFromQuery(Name = "title")] private string? TitleRaw { get; set; }
-    [SupplyParameterFromQuery(Name = "show")] private string[]? ShowRaw { get; set; }
+    [SupplyParameterFromQuery(Name = ShowParam)] private string[]? ShowRaw { get; set; }
 
+    private IReadOnlyList<SavedMenu> _menus = [];
+    private DateOnly _today;
+    private string _for = "";
     private MenuRange _range = null!;
     private MenuBooklet _booklet = new([], [], []);
     private string _title = "";
@@ -114,6 +160,8 @@ else
     private string _named = "";
     private bool _recipes;
     private bool _shopping;
+    // What a saved menu's page keeps showing; empty while nothing was chosen, so the default applies.
+    private IReadOnlyList<string> _parts = [];
     private bool _failed;
 
     /// <summary>The menu card of one occasion.</summary>
@@ -122,17 +170,29 @@ else
     /// <summary>The menu of a week, cut to the days that have dishes.</summary>
     public static string WeekHref(DateOnly weekStart) => $"{PagePath}?from={MealPlanEndpoints.Iso(weekStart)}";
 
+    /// <summary>The menu of a range under a typed name, with the parts chosen for it (<paramref name="show"/>), if any.</summary>
+    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null)
+    {
+        ArgumentNullException.ThrowIfNull(range);
+        var what = range.Occasion is { } o
+            ? OccasionHref(o.Id)
+            : $"{PagePath}?from={MealPlanEndpoints.Iso(range.From)}&to={MealPlanEndpoints.Iso(range.To)}";
+        var parts = string.Concat((show ?? []).OfType<string>().Select(s => $"&{ShowParam}={Uri.EscapeDataString(s)}"));
+        return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts;
+    }
+
     protected override void OnParametersSet()
     {
-        var occasions = Occasions.GetAll();
-        var one = occasions.FirstOrDefault(o => o.Id == OccasionRaw);
-        _range = one is not null
-            ? new MenuRange(one.Day, one.Day, one)
-            : MenuRange.For(MealPlanEndpoints.ParseDay(FromRaw), MealPlanEndpoints.ParseDay(ToRaw), MealPlanEndpoints.ParseDay(ShownFromRaw), Plan.GetAll(), Audiences.Today());
+        _today = Audiences.Today();
+        _for = T.Text(TextRef.List(Audiences.Resolve(HttpContext).People.Select(p => p.Name)));
+        _menus = Menus.GetAll();
+        _range = MenuRange.Of(OccasionRaw, FromRaw, ToRaw, ShownFromRaw, Plan.GetAll(), Occasions.GetAll(), _today);
+        var one = _range.Occasion;
         // One occasion is a card for the table; the days are a booklet for the kitchen.
         var chosen = ShowRaw is { Length: > 0 };
         _recipes = chosen ? ShowRaw!.Contains("recipes") : one is null;
         _shopping = Areas.Get().Shows(FeatureArea.Shopping) && (chosen ? ShowRaw!.Contains("shopping") : one is null);
+        _parts = chosen ? ["menu", .. _recipes ? ["recipes"] : Array.Empty<string>(), .. _shopping ? ["shopping"] : Array.Empty<string>()] : [];
 
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<MenuBookletPage>());
         _booklet = Builder.Build(_range, recipes, T.Language.Content);
