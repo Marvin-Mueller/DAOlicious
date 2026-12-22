@@ -95,6 +95,7 @@
   "Cook.Timer.SetTo": "Poner temporizador a {0}",
   "Cook.Timer.ToClock": "Ver temporizadores en la pantalla bloqueada",
   "Cook.Timers": "Temporizadores",
+  "Cook.Timers.Running": "Temporizadores en marcha",
   "Cook.Title": "Cocinar: {0}",
   "Cook.Tried.Hint": "Después de comer: ¿a quién le sentó bien, qué tal estaba? Basta un toque, el semáforo no cambia.",
   "Cook.Uses": "Necesitas",

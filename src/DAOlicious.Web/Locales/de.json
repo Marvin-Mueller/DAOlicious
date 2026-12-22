@@ -95,6 +95,7 @@
   "Cook.Timer.SetTo": "Timer auf {0} stellen",
   "Cook.Timer.ToClock": "Timer auf dem Sperrbildschirm zeigen",
   "Cook.Timers": "Timer",
+  "Cook.Timers.Running": "Laufende Timer",
   "Cook.Title": "{0} kochen",
   "Cook.Tried.Hint": "Nach dem Essen: Wer hat es vertragen, wie hat es geschmeckt? Kurz antippen, die Ampel bleibt gleich.",
   "Cook.Uses": "Dafür brauchst du",

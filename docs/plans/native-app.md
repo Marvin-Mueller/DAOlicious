@@ -53,10 +53,34 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | 18b `native-api` | Authenticated JSON API for household data (recipes with flags, profiles, groups, list, plan, diary), versioned contract, token per device after passkey sign-in, `.well-known` files for passkeys in apps |
 | 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.UI` and `src/DAOlicious.App` (ADR 0084): shared Razor screens for list, recipe page, shopping trip, cooking mode in a `BlazorWebView`; local SQLite cache and outbox; CI workflow `app.yml` |
 | 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating |
-| 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
+| 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes; built in stages, see "18e: stages" |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
 | 18g `native-distribution` | TestFlight and Play internal testing; the maintainer's account decision |
 | 18h `native-store-map` | Big wish, not before the maintainer says go: see below |
+
+### 18e: stages
+
+Each stage is useful alone, and only two of them need Swift. Order by what a cook misses first.
+
+| Stage | Scope | Waits for | State |
+|---|---|---|---|
+| 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16, in the status bar | 18c-4e | done, see "Running timers as built" |
+| 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
+| 18e-3 `app-widgets` | Home screen widgets: today's dish and the open shopping lines, WidgetKit and an Android widget in C# | 18c-4d | open |
+| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | the diary in the app | open |
+
+**Running timers as built (18e-1).** `TimerAlarms` posts a silent, ongoing notification with the
+system's own countdown (`Chronometer`) next to the alarm it sets, so nothing in the app has to run
+while it counts.
+
+- It has the tag and id of the ring: cancelling, adding a minute and dismissing need no second path, and
+  the ring takes its place.
+- It has a channel of its own ("Running timers", low importance): switching it off keeps the ring.
+- From Android 16 (QPR2, API 36.1) it asks to be a Live Update, which adds a countdown to the status bar.
+  The system and the person decide; everywhere else it stays an ordinary notification.
+- From Android 14 it can be swiped away on an unlocked phone. The timer goes on and rings.
+- No buttons: the page keeps the timers, so stopping one without the page would need a second
+  owner. A tap opens the step.
 
 ### 18h `native-store-map` (big wish)
 
