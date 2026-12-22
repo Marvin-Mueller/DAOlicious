@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		DC0000000000000000000004 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ProbeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC0000000000000000000007 = {isa = PBXFileSystemSynchronizedRootGroup; path = ProbeTests; sourceTree = "<group>"; };
+		DC0000000000000000000002 = {isa = PBXGroup; children = (DC0000000000000000000007, DC0000000000000000000003, ); sourceTree = "<group>"; };
+		DC0000000000000000000003 = {isa = PBXGroup; children = (DC0000000000000000000004, ); name = Products; sourceTree = "<group>"; };
+		DC0000000000000000000011 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		DC0000000000000000000012 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		DC0000000000000000000010 = {isa = PBXNativeTarget; buildConfigurationList = DC0000000000000000000013; buildPhases = (DC0000000000000000000011, DC0000000000000000000012, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (DC0000000000000000000007, ); name = ProbeTests; productName = ProbeTests; productReference = DC0000000000000000000004; productType = "com.apple.product-type.bundle.ui-testing"; };
+		DC0000000000000000000001 = {isa = PBXProject; buildConfigurationList = DC000000000000000000000A; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = DC0000000000000000000002; preferredProjectObjectVersion = 77; productRefGroup = DC0000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (DC0000000000000000000010, ); };
+		DC000000000000000000000B = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; ENABLE_TESTABILITY = YES; }; name = Debug; };
+		DC0000000000000000000014 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 26.1; PRODUCT_BUNDLE_IDENTIFIER = dev.daolicious.probe; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		DC000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (DC000000000000000000000B, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		DC0000000000000000000013 = {isa = XCConfigurationList; buildConfigurations = (DC0000000000000000000014, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+	};
+	rootObject = DC0000000000000000000001;
+}

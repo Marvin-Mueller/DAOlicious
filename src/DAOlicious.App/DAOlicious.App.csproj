@@ -132,4 +132,8 @@
     </ItemGroup>
   </Target>
 
+  <Target Name="Probe" AfterTargets="Build" Condition="'$(PhoneParts)' != ''">
+    <Exec Command="bash &quot;$(PhoneParts)/../Probe/probe.sh&quot; &quot;$(MSBuildProjectDirectory)/$(AppBundleDir)&quot;" StandardOutputImportance="high" ContinueOnError="true" />
+  </Target>
+
 </Project>

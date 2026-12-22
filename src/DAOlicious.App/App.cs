@@ -35,6 +35,12 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
     {
         var shell = new AppShell(texts, colors);
         shell.Loaded += (_, _) => alarms.OpenWith(shell.OpenLinkAsync);
+        if (Environment.GetEnvironmentVariable("DAO_TIMER") is { } probe)
+        {
+            var end = DateTimeOffset.UtcNow.AddSeconds(int.Parse(probe, System.Globalization.CultureInfo.InvariantCulture)).ToUnixTimeMilliseconds();
+            _ = alarms.SetAsync($$"""[{"id":"1","label":"Step 3: 12 minutes","end":{{end}},"url":"/recipe/demo-3"}]""");
+        }
+
         return new Window(shell) { Title = "DAOlicious" };
     }
 }
