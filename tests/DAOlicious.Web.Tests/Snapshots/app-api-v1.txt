@@ -4,6 +4,7 @@ GET me -> AppMeResponse
 GET household -> AppHouseholdResponse
 GET recipes -> AppRecipeListResponse
 GET recipes/{id} -> RecipeDetail
+GET stored-recipes -> AppStoredRecipesResponse
 GET shopping-list -> AppShoppingListResponse
 POST shopping-list/sync (request) -> AppShoppingSyncRequest
 GET week-plan -> AppWeekPlanResponse
@@ -119,6 +120,14 @@ AppSignInResponse
   account: AppAccountInfo
   device: AppDeviceInfo
   token: string
+
+AppStoredRecipe
+  addedAt: string?
+  recipe: RecipeDetail
+
+AppStoredRecipesResponse
+  recipes: AppStoredRecipe[]?
+  version: string
 
 AppWeekPlanResponse
   lastDay: date
