@@ -19,6 +19,8 @@ script cover both cases in the browser and in the installed app on iOS and Andro
      list, shopping list and offline page are pinned).
      *Amended 2026-12-21:* a stored page that is still current opens at once and is checked
      behind it ([ADR 0089](0089-instant-by-default.md) point 5); older ones as described here.
+     *Amended 2026-12-22:* opening the app shows an older stored page at once as well, within
+     the limits named there.
      Pages loaded ahead of a tap (point 6) live in a second store of at most 30, so a guess
      never pushes out a page someone read; opening one moves it to the first store.
    - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are

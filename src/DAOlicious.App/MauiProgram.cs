@@ -1,9 +1,9 @@
 using System.Globalization;
 using DAOlicious.App.Accounts;
-using DAOlicious.App.Demo;
 using DAOlicious.App.Frame;
 using DAOlicious.App.Household;
 using DAOlicious.App.Scanner;
+using DAOlicious.App.Timers;
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
@@ -38,10 +38,14 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton(ReadFrameColors());
         _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
-        _ = builder.Services.AddSingleton<DemoRecipes>();
         _ = builder.Services.AddSingleton(TimeProvider.System);
         _ = builder.Services.AddSignIn().AddHousehold().AddScanner();
-        return builder.Build();
+        _ = builder.Services.AddSingleton<TimerAlarms>();
+        var app = builder.Build();
+#if IOS || MACCATALYST
+        app.Services.GetRequiredService<TimerAlarms>().Listen();
+#endif
+        return app;
     }
 
     private static FrameColors ReadFrameColors()

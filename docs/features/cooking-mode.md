@@ -20,7 +20,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    substitute gets lost while cooking. The info button next to a substitute line opens the
    recipe page's substitute sheet ([substitutes.md](substitutes.md)). Lines the adapted
    recipe page leaves out (no substitute, not load-bearing:
-   `RecipeIngredients.LeftOutLineIndexes`) are not laid out or ticked off here either and are
+   `LeftOutLines.IndexesOf`) are not laid out or ticked off here either and are
    named under the list ("Weggelassen: …"); as written (`?version=original`) they stay.
 2. **Static first**: without JavaScript the page is a list of all steps in large type,
    back/next are anchors. `js/cooking.js` turns it into one step per screen (buttons, swipe or a sideways trackpad gesture,
@@ -84,12 +84,12 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    the steps whole.
 
 7. **In the native app** (docs/plans/native-app.md, 18c-4c) the same component and scripts run under
-   the system's bar. A timer rings there only on the page on screen that shows the timers
-   (cooking mode or recipe) and has been touched: each page has a web view of its own, which can
-   make a sound only after a touch or key inside it, and a hidden or silent one must not use up the
-   ring. An untouched page shows the finished timer large and announces it at once, and rings from
-   its first touch on. A system
-   notification that needs no page is still open (18c-4e).
+   the system's bar. A timer rings there as a system notification, on any page, in another app and
+   on the lock screen (18c-4e, "Timer alarms as built"). Where the system may not ring or would not
+   be heard, the page on screen that shows the timers (cooking mode or recipe) rings itself, once it
+   has been touched: each page has a web view of its own, which can make a sound only after a touch
+   or key inside it, and a hidden or silent one must not use up the ring. An untouched page shows
+   the finished timer large and announces it at once, and rings from its first touch on.
 
 ## Consequences
 - Moving step parsing into the ingest would need a schema change and a re-rating of every

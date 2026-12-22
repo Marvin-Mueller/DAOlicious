@@ -16,4 +16,10 @@ public static class SyncTroubles
         AppApiFailure.ServerError or AppApiFailure.Rejected or AppApiFailure.NotFound or AppApiFailure.TooManyAttempts
             or AppApiFailure.SignedOut or _ => SyncTrouble.ServerFailed,
     };
+
+    /// <summary>Why a page has no recipes to show; null while they are on their way.</summary>
+    /// <param name="state">Whether there are recipes.</param>
+    /// <param name="failure">Why the last contact failed; null when only a later one, for something else, worked.</param>
+    public static SyncTrouble? WithoutRecipes(AppRecipesState state, AppApiFailure? failure) =>
+        state == AppRecipesState.Failed ? Of(failure) ?? SyncTrouble.ServerFailed : null;
 }

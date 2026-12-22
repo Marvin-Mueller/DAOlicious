@@ -1,4 +1,5 @@
 using System.Globalization;
+using DAOlicious.Web.Components.UI;
 
 namespace DAOlicious.Web.Navigation;
 
@@ -150,15 +151,34 @@ public static class AppRoutes
                 _ => FrameAction.OpenBrowser,
             };
 
+    /// <summary>
+    /// True when a link also says what to show on its page (a filter, a step). Then a page that is
+    /// already open has to follow it, instead of only coming to the front.
+    /// </summary>
+    /// <param name="path">The link's path.</param>
+    public static bool NamesAPlace(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return path.AsSpan().ContainsAny('?', '#');
+    }
+
+    /// <summary>Address of a recipe.</summary>
+    /// <param name="recipeId">The recipe.</param>
+    public static string Recipe(string recipeId) => "/recipe/" + Uri.EscapeDataString(recipeId);
+
     /// <summary>Address of the sheet that says why an ingredient is marked.</summary>
     /// <param name="recipeId">The recipe.</param>
     /// <param name="number">Position of the reason, from 1.</param>
-    public static string Why(string recipeId, int number) => string.Create(CultureInfo.InvariantCulture, $"/recipe/{recipeId}/why/{number}");
+    /// <param name="version">The text it is a reason in (<see cref="Recipes.RecipeVersion"/>).</param>
+    public static string Why(string recipeId, int number, string? version = null) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Recipe(recipeId)}/why/{number}{RecipeAdaptSwitch.Query(untranslated: false, version)}");
 
     /// <summary>Address of the sheet about a reason's substitute.</summary>
     /// <param name="recipeId">The recipe.</param>
     /// <param name="number">Position of the reason, from 1.</param>
-    public static string Swap(string recipeId, int number) => string.Create(CultureInfo.InvariantCulture, $"/recipe/{recipeId}/swap/{number}");
+    /// <param name="version">The text it is a reason in (<see cref="Recipes.RecipeVersion"/>).</param>
+    public static string Swap(string recipeId, int number, string? version = null) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Recipe(recipeId)}/swap/{number}{RecipeAdaptSwitch.Query(untranslated: false, version)}");
 
     /// <summary>The path without query, fragment and trailing slash, always with a leading one.</summary>
     public static string PathOnly(string path)
