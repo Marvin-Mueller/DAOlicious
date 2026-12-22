@@ -90,7 +90,7 @@
       "reason": "Grains without gluten, pseudo-grains, starches and seeds that are no Annex II allergen [EU]",
       "foods": [
         "reis", "reisnudel", "puffreis", "mais", "zuckermais", "popcornmais", "parfümreis", "parfumreis", "maisgriess", "polenta", "maisstärke", "maizena",
-        "hirse", "quinoa", "amaranth", "amarant", "sago", "tapioka", "tapiokastärke", "kürbiskern", "sonnenblumenkern",
+        "quinoa", "amaranth", "amarant", "sago", "tapioka", "tapiokastärke", "kürbiskern", "sonnenblumenkern",
         "leinsamen", "chia", "hanfsamen", "flohsamen", "mohn", "mohnsamen", "tortenguss"
       ],
       // Plain corn chips only; a flavour in the name or behind it often brings milk powder.

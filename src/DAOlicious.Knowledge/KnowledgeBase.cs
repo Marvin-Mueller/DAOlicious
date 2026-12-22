@@ -261,7 +261,7 @@ public sealed partial class KnowledgeBase(
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
-            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: FixesOwnPart(e, a, match)))
+            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, a, match), match)))
             .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithFructansOfTheOtherSide(ToSubstitution(x.Swap, canonicalName), match)))

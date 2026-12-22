@@ -4,7 +4,7 @@ namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
 /// Low-nickel and low-salicylate swaps (sources.md NI and SAL): refined grain for whole grain,
-/// white chocolate for chocolate, rice for oat drink, buckwheat flour and soba, coconut aminos
+/// white chocolate for chocolate, rice for oat drink, millet, buckwheat and soba, coconut aminos
 /// for every soy sauce, peeled pear for berries and plain stock for wine. Both lists are less certain than SIGHI, and every note says so.
 /// </summary>
 public class NickelSalicylateSubstitutionTests
@@ -46,6 +46,53 @@ public class NickelSalicylateSubstitutionTests
         Assert.Equal(FoodTraits.Nickel | FoodTraits.Buckwheat, swap.Fixes!.Traits);
         Assert.DoesNotContain(Kb.FindAll("buchweizenmehl", "Buchweizenmehl", CookingContext.Sauce), s => s.ToDisplay == "Reismehl");
     }
+
+    [Theory]
+    [InlineData("hirse", "200 g Hirse", CookingContext.Any, "Weisser Reis")]
+    [InlineData("goldhirse", "200 g Goldhirse", CookingContext.Any, "Weisser Reis")]
+    [InlineData("hirseflocken", "3 EL Hirseflocken", CookingContext.Any, "Reisflocken")]
+    [InlineData("hirsegriess", "80 g Hirsegrieß", CookingContext.Any, "Maisgriess (Polenta)")]
+    [InlineData("hirsemehl", "100 g Hirsemehl", CookingContext.Baking, "Reismehl")]
+    [InlineData("buchweizen", "150 g Buchweizen", CookingContext.Any, "Weisser Reis")]
+    [InlineData("kasha", "150 g Kasha", CookingContext.Any, "Weisser Reis")]
+    [InlineData("kascha", "150 g Kascha", CookingContext.Any, "Weisser Reis")]
+    [InlineData("hafermehl", "2 EL Hafermehl", CookingContext.Sauce, "Speisestärke")]
+    public void GrainsRichInNickel_GetASwapWithoutIt(string canonical, string text, CookingContext context, string swapName)
+    {
+        Assert.True(Kb.LookupProfile(canonical, text)!.Contains.HasFlag(FoodTraits.Nickel));
+        var swap = Assert.Single(Kb.FindAll(canonical, text, context), s => s.ToDisplay == swapName);
+
+        Assert.True(swap.Fixes!.Traits.HasFlag(FoodTraits.Nickel));
+        Assert.Contains(NickelCaveat, swap.Note, StringComparison.Ordinal);
+        var own = Kb.LookupProfile(swap.Fixes.SubstituteKey!, swap.ToDisplay);
+        Assert.False(own is not null && (own.Contains | own.MayContain).HasFlag(FoodTraits.Nickel));
+    }
+
+    [Fact]
+    public void MilletForBuckwheat_KeepsTheNickel()
+    {
+        var millet = Assert.Single(Kb.FindAll("buchweizen", "Buchweizen", CookingContext.Any), s => s.ToDisplay == "Hirse");
+
+        Assert.Equal(FoodTraits.Buckwheat, millet.Fixes!.Traits);
+        Assert.True(Kb.LookupProfile("hirse", "Hirse")!.Contains.HasFlag(FoodTraits.Nickel));
+    }
+
+    [Theory]
+    [InlineData("hirse mit kakao", "Hirse mit Kakao", CookingContext.Any, "Weisser Reis")]
+    [InlineData("hirse und linsen", "Hirse und Linsen", CookingContext.Any, "Weisser Reis")]
+    [InlineData("buchweizenmehl mit kakao", "Buchweizenmehl mit Kakao", CookingContext.Baking, "Reismehl")]
+    [InlineData("hafermehl mit kakao", "Hafermehl mit Kakao", CookingContext.Sauce, "Speisestärke")]
+    [InlineData("nussschokolade", "Nussschokolade", CookingContext.Any, "Weisse Schokolade")]
+    public void Swap_LeavesTheNickelOfAnotherFoodInTheLine(string canonical, string text, CookingContext context, string swapName) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, text, context),
+            s => s.ToDisplay == swapName && s.Fixes!.Traits.HasFlag(FoodTraits.Nickel));
+
+    [Theory]
+    [InlineData("hirsebällchen", "Hirsebällchen")]
+    [InlineData("hirse-bällchen", "Hirse-Bällchen")]
+    [InlineData("hirsebrei", "Hirsebrei")]
+    public void DishesNamedAfterMillet_StayUnchecked(string canonical, string text) =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, text));
 
     [Theory]
     [InlineData("shoyu", "Shoyu")]
