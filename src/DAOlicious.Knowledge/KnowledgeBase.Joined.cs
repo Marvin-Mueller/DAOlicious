@@ -23,8 +23,8 @@ public sealed partial class KnowledgeBase
         var name = FoodInMedium.WithoutJoinedStates(canonicalName);
         var joined = JoinedFoods.Parts(name);
         return joined.Count == 0
-            ? FoodAndMedium(name)
-            : [.. joined.SelectMany(p => FoodAndMedium(p) is { Count: > 0 } foods ? foods : [p])];
+            ? [.. FoodAndMedium(name).Select(f => f.Name)]
+            : [.. joined.SelectMany(p => FoodAndMedium(p) is { Count: > 0 } foods ? foods.Select(f => f.Name) : [p])];
     }
 
     /// <summary>
@@ -33,23 +33,48 @@ public sealed partial class KnowledgeBase
     /// kept ("Fischstäbchen in Tomatensauce") keeps that entry next to its medium. Meat that says
     /// how it is kept ("Rindfleisch getrocknet") is one food too.
     /// </summary>
-    private IReadOnlyList<string> FoodAndMedium(string name)
+    private IReadOnlyList<FoodPart> FoodAndMedium(string name)
     {
-        if (IsKnownWhole(name)
-            || KeptMeat(name) is not null
-            || FoodInMedium.Parts(name) is not { Count: > 0 } foods
-            || (KeptFish(name) is { } kept && kept != KeptFish(foods[0])))
+        if (IsKnownWhole(name) || KeptMeat(name) is not null)
+        {
+            return [];
+        }
+
+        if (FoodInMedium.PartsAsWritten(name) is not { Count: > 0 } foods)
+        {
+            return FlaggedFromPickleJar(name);
+        }
+
+        if (KeptFish(name) is { } kept && kept != KeptFish(foods[0].Name))
         {
             return [];
         }
 
         // "Rindfleisch in Öl mariniert": what stands behind the medium is said of the meat. The food in
         // front may also name its own pack ("Tomaten aus dem Glas in Öl").
-        var front = FoodInMedium.WithStateBehindMedium(name, foods[0]) is var treated && KeptMeat(treated) is not null
-            ? treated
+        var front = FoodInMedium.WithStateBehindMedium(name, foods[0].Name) is var treated && KeptMeat(treated) is not null
+            ? foods[0] with { Name = treated }
             : foods[0];
-        return [.. foods.Skip(1).Prepend(front).SelectMany(f => FoodAndMedium(f) is { Count: > 0 } food ? food : [f])];
+        return [.. foods.Skip(1).Prepend(front).SelectMany(FoodsOf)];
     }
+
+    /// <summary>A food of a split line, which may be split again; a rewritten name keeps the words it came from.</summary>
+    private IReadOnlyList<FoodPart> FoodsOf(FoodPart food) => FoodAndMedium(food.Name) switch
+    {
+        [] => [food],
+        [var single] => [single with { Written = food.Written }],
+        var several => several,
+    };
+
+    /// <summary>
+    /// The jar of a vegetable that is usually sold pickled keeps a gap, because the fresh entry would
+    /// be too mild. Chilli or garlic is flagged fresh already, and that flag must not get lost.
+    /// </summary>
+    private IReadOnlyList<FoodPart> FlaggedFromPickleJar(string name) =>
+        FoodInMedium.VegetableFromPickleJar(name) is { } fresh
+            && Lookup(fresh, fresh).Histamine is { Class: not ToleranceClass.WellTolerated }
+                ? FoodsOf(new(fresh, name))
+                : [];
 
     private HistamineProfile? KeptFish(string name) =>
         sighi.HistamineOfPreservedFish(name) is { } kept && traits.Match(name).Contains.HasFlag(FoodTraits.Fish) ? kept : null;
@@ -63,6 +88,16 @@ public sealed partial class KnowledgeBase
     /// <param name="Text">The name and what the line says of it ("nudeln (glutenfrei)").</param>
     private sealed record LineFood(string Name, string Text);
 
+    /// <summary>
+    /// "Speck getrocknet (vegan) in Milch" counts as answered by the bacon's name
+    /// (<see cref="SingleGap"/>), so a note must not leave the food without a histamine rating.
+    /// </summary>
+    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupLineFood(LineFood food)
+    {
+        var load = LookupOne(food.Name, food.Text);
+        return load.Histamine is null ? load with { Histamine = LookupOne(food.Name, food.Name).Histamine } : load;
+    }
+
     /// <summary>The foods of the parts of a line that say what they lie in; none for a line without "in".</summary>
     private List<LineFood> FoodsInMedium(string canonicalName, string? rawText)
     {
@@ -73,14 +108,14 @@ public sealed partial class KnowledgeBase
 
         var name = FoodInMedium.WithoutJoinedStates(canonicalName);
         var joined = JoinedFoods.Parts(name);
-        List<string> foods = [.. (joined.Count == 0 ? [name] : joined).SelectMany(FoodAndMedium)];
+        List<FoodPart> foods = [.. (joined.Count == 0 ? [name] : joined).SelectMany(FoodAndMedium)];
         if (foods.Count == 0)
         {
             return [];
         }
 
         var said = FoodInMedium.SaidOfTheFood(canonicalName);
-        return [.. foods.Zip(FoodNotes.Of(canonicalName, rawText, foods), (f, note) => new LineFood(f, f + said + note))];
+        return [.. foods.Zip(FoodNotes.Of(canonicalName, rawText, [.. foods.Select(f => f.Written)]), (f, note) => new LineFood(f.Name, f.Name + said + note))];
     }
 
     /// <summary>

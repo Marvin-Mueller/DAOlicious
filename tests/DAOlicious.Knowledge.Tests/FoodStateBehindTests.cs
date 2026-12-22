@@ -14,6 +14,8 @@ public class FoodStateBehindTests
           { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Essiggurke", "canonical_name": "essiggurke", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Artischocke", "canonical_name": "artischocke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Knoblauch", "canonical_name": "knoblauch", "category": "VegetablesMushrooms", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Zucchini", "canonical_name": "zucchini", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Pflanzenöl", "canonical_name": "pflanzenöl", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Mandel", "canonical_name": "mandel", "category": "FruitsNutsSeeds", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
@@ -100,6 +102,11 @@ public class FoodStateBehindTests
     [InlineData("gurken und tomaten getrocknet", ToleranceClass.Avoid)]
     [InlineData("tomaten aus der dose oder frisch", ToleranceClass.Avoid)]
     [InlineData("gurken getrocknet oder aus der dose", ToleranceClass.Avoid)]
+    [InlineData("knoblauch im glas", ToleranceClass.Uncertain)] // flagged fresh, so the jar opens no gap
+    [InlineData("knoblauch aus dem glas", ToleranceClass.Uncertain)]
+    [InlineData("knoblauch in scheiben aus dem glas", ToleranceClass.Uncertain)]
+    [InlineData("knoblauch in öl aus dem glas", ToleranceClass.Uncertain)]
+    [InlineData("knoblauch geröstet im glas", ToleranceClass.Uncertain)]
     public void Histamine_IsTheFoods(string canonical, ToleranceClass expected)
     {
         Assert.Equal(expected, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
@@ -113,6 +120,7 @@ public class FoodStateBehindTests
     [InlineData("blubber aus der dose")]
     [InlineData("artischocken aus dem glas")]
     [InlineData("artischocken in öl aus dem glas")]
+    [InlineData("zucchini aus dem glas")]
     [InlineData("marinierte artischocken aus dem glas")]
     [InlineData("artischocken in öl aus grossen gläsern")]
     [InlineData("rindfleisch in artischocken aus dem glas")]
@@ -174,11 +182,60 @@ public class FoodStateBehindTests
     [InlineData("gurken mit mariniertem rindfleisch", ToleranceClass.Avoid)]
     [InlineData("gehacktes rindfleisch in tomaten", ToleranceClass.Avoid)] // the medium still counts
     [InlineData("rindfleisch in mariniertem gemüse", ToleranceClass.WellTolerated)] // not said of the meat
+    [InlineData("pouletbrust in petersilie gehackt", ToleranceClass.WellTolerated)]
+    [InlineData("rindfleisch in kräutern getrocknet", ToleranceClass.WellTolerated)]
+    [InlineData("rindfleisch in kräutern mariniert", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch in streifen gehackt", ToleranceClass.Uncertain)]
+    [InlineData("rindfleisch in öl getrocknet", ToleranceClass.Avoid)]
+    [InlineData("gehacktes mariniertes rindfleisch tk", ToleranceClass.Avoid)]
     [InlineData("rindfleisch gekocht", ToleranceClass.WellTolerated)]
     [InlineData("rindfleisch aus dem kühlregal", ToleranceClass.WellTolerated)]
     [InlineData("pouletbrust", ToleranceClass.WellTolerated)]
     public void Meat_GoesByHowItIsKept(string canonical, ToleranceClass expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
+
+    [Theory]
+    [InlineData("nudeln getrocknet in sahne frisch", "Nudeln getrocknet (vegan) in Sahne frisch")]
+    [InlineData("pasta gekocht in rahm frisch", "Pasta gekocht (vegan) in Rahm frisch")]
+    [InlineData("spinat tk in milch roh", "Spinat TK (vegan) in Milch roh")]
+    [InlineData("nudeln geröstet und gesalzen in sahne frisch", "Nudeln geröstet und gesalzen (vegan) in Sahne frisch")]
+    [InlineData("nudeln getrocknet und sahne frisch", "Nudeln getrocknet (vegan) und Sahne frisch")]
+    [InlineData("nudeln gekocht in sahne frisch", "Nudeln gekocht (laktosefrei) in Sahne frisch")]
+    public void Note_OfTheFirstFoodDoesNotClearTheMilkOfTheSecond(string canonical, string line)
+    {
+        var profile = Kb.LookupProfile(canonical, line);
+
+        Assert.True(profile?.Contains.HasFlag(FoodTraits.Milk));
+        Assert.Equal(LactoseLoad.High, profile?.Lactose.Load);
+    }
+
+    [Theory]
+    [InlineData("speck getrocknet in milch", "Speck getrocknet (vegan) in Milch")]
+    [InlineData("speck getrocknet in nudeln", "Speck getrocknet in Nudeln (vegan)")]
+    public void Note_LeavesNoFoodWithoutItsRating(string canonical, string line) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, line)?.Histamine.Class);
+
+    [Fact]
+    public void Note_OfTheSecondFoodClearsOnlyThat() =>
+        Assert.False(Kb.LookupProfile("nudeln getrocknet in sahne frisch", "Nudeln getrocknet in Sahne (vegan) frisch")?.Contains.HasFlag(FoodTraits.Milk));
+
+    /// <summary>Names come from imported pages, so none may take a pattern exponentially long.</summary>
+    [Theory]
+    [InlineData("tomaten", " frisch", " y")]
+    [InlineData("tomaten gekocht und", " frisch", " y")]
+    [InlineData("artischocken", " frisch", " y")]
+    [InlineData("tomaten", " fein frisch gekocht", " y")]
+    [InlineData("rindfleisch in öl", " frisch gehackt", " y")]
+    public void RepeatedStates_AreReadAtOnce(string food, string state, string end)
+    {
+        var name = food + string.Concat(Enumerable.Repeat(state, 60)) + end;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        _ = Kb.LookupProfile(name, name);
+        _ = Kb.GapOf(name, name);
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"{clock.Elapsed}");
+    }
 
     [Theory]
     [InlineData("rindfleisch mariniert")]

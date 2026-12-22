@@ -18,7 +18,11 @@ public static partial class FoodInMedium
         "tiefgekühlt|tiefgefroren|gefroren|frisch|getrocknet|roh|gekocht|vorgekocht|gegart|vorgegart|gesotten|gedämpft|gedünstet"
         + "|blanchiert|geröstet|gebraten|gebacken|passiert|püriert|gemahlen|gesalzen|ungesalzen|ungeschält";
 
-    private const string HowDone = "hart|weich|fein|grob|frisch|leicht|gut|kurz|ganz|sehr|schonend|selbst";
+    /// <summary>
+    /// "Frisch" is a state (<see cref="SameFood"/>) and missing here on purpose: a word in both lists
+    /// can be read two ways, and a name that repeats it would take a pattern exponentially long.
+    /// </summary>
+    private const string HowDone = "hart|weich|fein|grob|leicht|gut|kurz|ganz|sehr|schonend|selbst";
 
     /// <summary>Not "gehackt": minced meat has an entry of its own.</summary>
     private const string Cut = "geschält|gepellt|halbiert|geviertelt|gewürfelt|geschnitten|gerieben|zerdrückt|abgetropft";
@@ -39,7 +43,7 @@ public static partial class FoodInMedium
     /// with vinegar in a can too. No "mit" in front, where another food would get lost.
     /// </summary>
     [GeneratedRegex($@"^(?:(?!(?:mit|ohne)\s)\S+\s+)*\S*(?:(?<gherkin>(?<can>gurken?))|(?<can>rotkohl|rotkraut|rotkabis|blaukraut)|artischocken?(?:herz(?:en)?|böden)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen|paprika|paprikaschoten?|jalape[nñ]os?"
-        + $@"|wei(?:ss|ß)(?:kohl|kraut|kabis)|blumenkohl|kohlrabi|radieschen|rettiche?|daikon|ingwer|knoblauch(?:zehen?)?|chilis?|chilischoten?|zwiebeln?|zwiebelchen|rande|randen|bete|beete|sellerie|kürbis|maiskölbchen|maiskolben)(?:\s+(?:{HowDone}|{SameFood}|{Cut}))*"
+        + $@"|wei(?:ss|ß)(?:kohl|kraut|kabis)|blumenkohl|kohlrabi|radieschen|rettiche?|daikon|ingwer|knoblauch(?:zehen?)?|chilis?|chilischoten?|zwiebeln?|zwiebelchen|rande|randen|bete|beete|sellerie|kürbis|maiskölbchen|maiskolben|zucchini|zucchetti)(?:\s+(?:{HowDone}|{SameFood}|{Cut}))*"
         + $@"\s+(?:im|in|aus|von|vom){OfThePack}(?:\S*(?:glas|gläsern)|(?(can)\S*(?:dosen?|büchsen?)|(?!)))$", RegexOptions.CultureInvariant)]
     private static partial Regex SoldPickled();
 
@@ -47,12 +51,46 @@ public static partial class FoodInMedium
     [GeneratedRegex(@"(?:^|\s)\S*(?:eingelegt|mariniert|geräuchert|fermentiert|gepökelt|gebeizt)(?:e[nmrs]?)?\s", RegexOptions.CultureInvariant)]
     private static partial Regex AnotherFoodInFront();
 
-    /// <summary>What was done to a meat, written behind what it lies in ("in Öl mariniert"). "Gesalzen" is seasoning there.</summary>
-    [GeneratedRegex(@"\s(?:luft)?(?:getrocknet|gedörrt|geräuchert|mariniert|eingelegt|gepökelt|gehackt|gemahlen)(?=\s|$)", RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// What was done to a meat, written behind what it lies in ("in Öl mariniert"). "Gesalzen" is
+    /// seasoning there, and herbs are chopped or dried themselves ("in Petersilie gehackt").
+    /// </summary>
+    [GeneratedRegex(@"\s(?:luftgetrocknet|geräuchert|mariniert|eingelegt|gepökelt|(?<herbs>getrocknet|gedörrt|gehackt|gemahlen))(?=\s|$)", RegexOptions.CultureInvariant)]
     private static partial Regex KeptBehind();
 
-    [GeneratedRegex($@"^(?<food>.*?\p{{L}}.*?)(?:\s+(?:(?:{HowDone})\s+)*(?<state>{SameFood}|tk))+$", RegexOptions.CultureInvariant)]
-    private static partial Regex StatesBehind();
+    private static readonly HashSet<string> States = new([.. SameFood.Split('|'), "tk"], StringComparer.Ordinal);
+
+    private static readonly HashSet<string> HowDoneWords = new([.. HowDone.Split('|'), "frisch"], StringComparer.Ordinal);
+
+    /// <summary>
+    /// "eier hart gekocht" → "eier" and "gekocht". The food keeps at least one word, and there are no
+    /// states when that word names no food ("frisch gekocht").
+    /// </summary>
+    private static (string Food, IReadOnlyList<string> States) StatesBehind(string name)
+    {
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var firstName = Array.FindIndex(words, w => w.Any(char.IsLetter));
+        var states = new List<string>();
+        var end = words.Length;
+        for (var i = words.Length - 1; i > firstName; i--)
+        {
+            var saysHow = end == i + 1 && states.Count > 0 && HowDoneWords.Contains(words[i]);
+            if (!saysHow && !States.Contains(words[i]))
+            {
+                break;
+            }
+
+            if (!saysHow)
+            {
+                states.Insert(0, words[i]);
+            }
+
+            end = i;
+        }
+
+        var food = string.Join(' ', words[..end]);
+        return states.Count == 0 || HowDoneWords.Contains(food) ? (name, []) : (food, states);
+    }
 
     /// <summary>
     /// Only states may follow: in "Salami gebraten und frisch gehackte Petersilie" a second food does.
@@ -62,7 +100,7 @@ public static partial class FoodInMedium
     private static partial Regex JoinedStates();
 
     /// <summary>How a food in such a state is cut behind an "und".</summary>
-    [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?:in\s+(?:\w+\s+){{1,2}}geschnitten|(?:(?:{HowDone}|klein)\s+)*(?:{Cut}))$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?:in\s+(?:\w+\s+){{1,2}}geschnitten|(?:(?:{HowDone}|frisch|klein)\s+)*(?:{Cut}))$", RegexOptions.CultureInvariant)]
     private static partial Regex JoinedCut();
 
     /// <summary>
@@ -88,11 +126,8 @@ public static partial class FoodInMedium
             return name.Trim();
         }
 
-        var line = StatesBehind().Match(food);
-        return line.Success && !IsHowDone(line.Groups["food"].Value)
-            ? string.Join(' ', line.Groups["state"].Captures.Select(s => s.Value).Where(s => s != "gesalzen")
-                .Select(s => s == "tk" ? s : $"{s}e").Append(line.Groups["food"].Value))
-            : food;
+        var (bare, states) = StatesBehind(food);
+        return string.Join(' ', states.Where(s => s != "gesalzen").Select(s => s == "tk" ? s : $"{s}e").Append(bare));
     }
 
     [GeneratedRegex(@"\s(?:mit|ohne)\s", RegexOptions.CultureInvariant)]
@@ -101,18 +136,35 @@ public static partial class FoodInMedium
     /// <summary>The food in front of a pack or state, or empty when the name has neither.</summary>
     private static string BareFood(string name)
     {
-        var food = OutOfPack().Replace(name, string.Empty);
-        var bare = StatesBehind().Match(food) is { Success: true } line && !IsHowDone(line.Groups["food"].Value)
-            ? line.Groups["food"].Value
-            : food;
+        var bare = StatesBehind(OutOfPack().Replace(name, string.Empty)).Food;
         return bare == name ? string.Empty : bare;
     }
 
     /// <summary>The food with what is said of it behind the medium: "rindfleisch in öl mariniert" → "rindfleisch mariniert".</summary>
-    internal static string WithStateBehindMedium(string canonicalName, string food) =>
-        MediumOf(canonicalName) is { } medium
-            ? food + string.Concat(KeptBehind().Matches(medium).Select(m => m.Value)) + PackBehindMedium(medium)
-            : food;
+    internal static string WithStateBehindMedium(string canonicalName, string food)
+    {
+        if (MediumOf(canonicalName) is not { } medium)
+        {
+            return food;
+        }
+
+        var namesNoFood = SaysNoFood(KeptBehind().Replace(medium, string.Empty));
+        return food + string.Concat(KeptBehind().Matches(medium)
+            .Where(m => namesNoFood || !m.Groups["herbs"].Success).Select(m => m.Value)) + PackBehindMedium(medium);
+    }
+
+    /// <summary>
+    /// The vegetable whose jar keeps a gap, without that jar ("chili in scheiben aus dem glas" →
+    /// "chili"); null for every other name.
+    /// </summary>
+    internal static string? VegetableFromPickleJar(string canonicalName)
+    {
+        var name = canonicalName.Trim();
+        var food = MediumOf(name) is { } medium ? InMedium().Match(name).Groups["food"].Value + PackBehindMedium(medium) : name;
+        return SoldPickled().Match(food) is { Success: true } jar && !jar.Groups["gherkin"].Success
+            ? OutOfPack().Replace(food, string.Empty)
+            : null;
+    }
 
     /// <summary>
     /// "gurken aus dem glas" → "essiggurke"; another vegetable that is sold pickled keeps its jar and
@@ -165,9 +217,6 @@ public static partial class FoodInMedium
 
     [GeneratedRegex($@"(?:\s+(?:{HowDone}|klein|{SameFood}|tk|{Cut}))+$", RegexOptions.CultureInvariant)]
     private static partial Regex TrailingStates();
-
-    /// <summary>"Frisch gekocht" names no food.</summary>
-    private static bool IsHowDone(string food) => HowDone.Split('|').Contains(food, StringComparer.Ordinal);
 
     private static bool IsOnlyPack(string alternative) => OutOfPack().Replace($" {alternative}", string.Empty).Length == 0;
 }

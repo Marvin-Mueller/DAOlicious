@@ -12,23 +12,22 @@ namespace DAOlicious.Knowledge;
 public static partial class FoodNotes
 {
     /// <summary>
-    /// One note per food, in the order of <paramref name="foods"/>. No notes at all when the line
-    /// does not hold every word of the name: the rest could belong to any food, and a "vegan" read
-    /// for the wrong one would clear it.
+    /// One note per food, in the order of <paramref name="foods"/>, each in the words of the name.
+    /// No notes at all when the line does not hold every word of the name, or the name not every
+    /// food: the rest could belong to any food, and a "vegan" read for the wrong one would clear it.
     /// </summary>
     public static IReadOnlyList<string> Of(string canonicalName, string? rawText, IReadOnlyList<string> foods)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(foods);
         var none = foods.Select(_ => string.Empty).ToList();
-        if (string.IsNullOrWhiteSpace(rawText))
+        if (string.IsNullOrWhiteSpace(rawText) || Starts(canonicalName, foods) is not { } starts)
         {
             return none;
         }
 
         // Same length, so that positions fit both: a word of the name never comes from a bracket.
         var withoutBrackets = Brackets().Replace(rawText, m => new string(' ', m.Length));
-        var starts = Starts(canonicalName, foods);
         var notes = foods.Select(_ => new StringBuilder()).ToList();
         var owner = 0;
         var end = 0;
@@ -53,15 +52,30 @@ public static partial class FoodNotes
         return [.. notes.Select(n => n.Append(behind).ToString())];
     }
 
-    private static List<int> Starts(string canonicalName, IReadOnlyList<string> foods)
+    /// <summary>
+    /// Where each food begins in the name. Its words are looked for one by one, because a joiner
+    /// between them may be gone ("mandeln geröstet und gesalzen"). Null when one is not there.
+    /// </summary>
+    private static List<int>? Starts(string canonicalName, IReadOnlyList<string> foods)
     {
         var starts = new List<int>();
-        var from = 0;
+        var end = 0;
         foreach (var food in foods)
         {
-            var at = canonicalName.IndexOf(food, from, StringComparison.Ordinal);
-            starts.Add(at < 0 ? from : at);
-            from = at < 0 ? from : at + food.Length;
+            var start = -1;
+            foreach (Match word in Words().Matches(food))
+            {
+                var at = IndexOfWord(canonicalName, word.Value, end);
+                if (at < 0)
+                {
+                    return null;
+                }
+
+                start = start < 0 ? at : start;
+                end = at + word.Length;
+            }
+
+            starts.Add(Math.Max(start, 0));
         }
 
         return starts;

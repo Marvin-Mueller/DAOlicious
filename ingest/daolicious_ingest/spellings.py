@@ -28,12 +28,12 @@ _COLOUR_AFTER_RE = re.compile(
 # A preserving method written after a one-word food: "Lachs, geräuchert", "Tomaten, getrocknet".
 # Smoked, dried, pickled, salted or cured food is another entry on the histamine list than the
 # fresh one, so the line keeps its form instead of losing the comma part. The entry's wording
-# depends on the noun's gender and number, so only listed pairs and the meats of _MEAT_RE are
-# rewritten; other foods keep the plain comma rule. Minced meat is an entry too.
+# depends on the noun's gender and number, so only listed pairs and the meats of _MEAT_RE
+# (``_kept_meat``) are rewritten; other foods keep the plain comma rule.
 _FORM_AFTER_RE = re.compile(
     r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*|(?:fein|grob|frisch)\s+)?"
-    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert"
-    r"|gehackt|gemahlen)(?:e|er|es|en)?(?=[\s,;]|$)",
+    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
+    r"(?:e|er|es|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
 )
 
@@ -90,21 +90,71 @@ _FORMS["gedörrt"] = _FORMS["getrocknet"]
 _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
 
 
+# What a meat line lists behind the comma, one step at a time: a way of keeping it, or another
+# step that keeps the list going ("gepfeffert", "in Streifen geschnitten").
+_STEP_SPLIT_RE = re.compile(r"\s*(?:[,;&+]|\bund\b)\s*", re.IGNORECASE)
+_KEPT_STEP_RE = re.compile(
+    r"(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*|(?:fein|grob|frisch)\s+)?"
+    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert"
+    r"|gehackt|gemahlen)(?:\s|(?:e|er|es|en)?$)",
+    re.IGNORECASE,
+)
+_OTHER_STEP_RE = re.compile(
+    r"(?:in\s+\S+\s+)?(?:[a-zäöüß]+\s+)*(?:(?:ge|ab|ent|zer)[a-zäöüß]+(?:t|en)|frisch|mager|roh|zart|tk)"
+)
+_MEAT_LINE_RE = re.compile(r"([^\W\d_][\w-]*)\s*,\s*(.+)", re.DOTALL)
+_KEPT_WORDS = frozenset(f"{method}es" for method in (*_FORMS, "gehackt", "gemahlen"))
+
+
+def _method(word: str) -> str:
+    return _FORM_SPELLINGS.get(word.lower(), word.lower())
+
+
+def _kept_meat(text: str) -> str | None:
+    """The meat with every way it is kept in front ("gehacktes mariniertes rindfleisch").
+
+    None when the line is no listed meat or says nothing of the kind. Salt behind a meat is
+    seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing.
+    """
+    line = _MEAT_LINE_RE.match(text)
+    if line is None or not _MEAT_RE.fullmatch(line.group(1).lower()):
+        return None
+    methods: list[str] = []
+    for step in _STEP_SPLIT_RE.split(line.group(2).strip()):
+        if kept := _KEPT_STEP_RE.match(step):
+            methods.append(_method(kept.group(1)))
+        elif not _OTHER_STEP_RE.fullmatch(step):
+            break
+    methods = [m for m in dict.fromkeys(methods) if m != "gesalzen"]
+    if not methods:
+        return None
+    food = line.group(1).lower()
+    # A listed name is the strict entry of its own; a second word in front would hide it.
+    if listed := next((_FORMS[m][food] for m in methods if food in _FORMS.get(m, {})), None):
+        return listed
+    return " ".join([f"{m}es" for m in methods] + [food])
+
+
+def without_kept_state(name: str) -> str:
+    """The meat a line is about, without how it is kept ("mariniertes rindfleisch").
+
+    Titles say "Rindsragout", so only the meat itself can match them.
+    """
+    *kept, meat = name.split() or [""]
+    return meat if _MEAT_RE.fullmatch(meat) and _KEPT_WORDS.issuperset(kept) else name
+
+
 def form_in_front(text: str) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
     Anything after the method ("getrocknet, in Öl") goes, as the comma rule would drop it.
     """
+    if meat := _kept_meat(text):
+        return meat
     match = _FORM_AFTER_RE.match(text)
     if match is None:
         return text
-    method = match.group(2).lower()
-    method = _FORM_SPELLINGS.get(method, method)
-    food = match.group(1).lower()
-    # Salt behind a meat is seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing.
-    if method != "gesalzen" and _MEAT_RE.fullmatch(food):
-        return _FORMS.get(method, {}).get(food, f"{method}es {food}")
-    return _FORMS.get(method, {}).get(food, text)
+    return _FORMS.get(_method(match.group(2)), {}).get(match.group(1).lower(), text)
 
 
 def colour_in_front(text: str) -> str:

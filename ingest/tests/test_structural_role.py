@@ -183,6 +183,11 @@ class TestIngredientMatchesTitle:
     def test_case_insensitive(self):
         assert ingredient_matches_title("Tomate", "Shakshuka mit tomaten")
 
+    def test_kept_meat_matches_by_the_meat_only(self):
+        assert ingredient_matches_title("mariniertes rindfleisch", "Rindsragout")
+        assert ingredient_matches_title("gehacktes mariniertes lammfleisch", "Lamm-Curry")
+        assert not ingredient_matches_title("mariniertes rindfleisch", "Marinierter Tofu mit Gemüse")
+
     def test_plural_in_title(self):
         # "tomaten" is a substring of the lowercased title
         assert ingredient_matches_title("tomaten", "Shakshuka mit Tomaten")

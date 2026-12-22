@@ -98,7 +98,7 @@ public sealed partial class KnowledgeBase(
         // What the line says of a food ("(laktosefrei)") holds for its load as well; next to "und" it is open which food is meant.
         var foods = FoodsInMedium(canonicalName, rawText);
         var loads = JoinedFoods.Parts(canonicalName).Count == 0
-            ? foods.ConvertAll(f => LookupOne(f.Name, f.Text))
+            ? foods.ConvertAll(LookupLineFood)
             : [.. parts.Select(p => LookupOne(p, p))];
         var histamines = loads.Select(l => l.Histamine)
             .Append(foods.Count > 0 ? whole.Histamine : null)

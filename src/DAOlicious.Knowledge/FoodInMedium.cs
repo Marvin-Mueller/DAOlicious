@@ -115,22 +115,34 @@ public static partial class FoodInMedium
     public static IReadOnlyList<string> Parts(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        return [.. PartsAsWritten(canonicalName).Select(p => p.Name)];
+    }
+
+    /// <summary><see cref="Parts"/>, each with the words of the line it was read from.</summary>
+    internal static IReadOnlyList<FoodPart> PartsAsWritten(string canonicalName)
+    {
         var name = canonicalName.Trim();
         if (InMedium().Match(name) is not { Success: true } line
             || DescribesNextFood(line.Groups["medium"].Value))
         {
             var whole = FromPickleJar(name) ?? StateInFront(name);
-            return whole == name ? [] : [whole];
+            return whole == name ? [] : [new(whole, name)];
         }
 
         // "Tomaten in Scheiben in Öl" names a cut and then the medium.
         var rest = line.Groups["medium"].Value;
-        var media = MediumOf(rest) is not null && Parts(rest) is { Count: > 0 } several ? several : [rest];
+        var media = MediumOf(rest) is not null && PartsAsWritten(rest) is { Count: > 0 } several ? several : [new(rest, rest)];
         var food = line.Groups["food"].Value;
         var front = FromPickleJar(food + PackBehindMedium(rest)) ?? food;
-        List<string> foods = [front, .. media.SelectMany(m => m.Split(" mit ")).Select(m => FromPickleJar(m.Trim()) ?? WithoutPack(m)).Where(m => m.Length > 0 && !OwnLiquid().IsMatch(m))];
+        List<FoodPart> foods = [new(front, food), .. media.SelectMany(InMediumOf).Where(m => m.Name.Length > 0 && !OwnLiquid().IsMatch(m.Name))];
         return foods.Count == 1 && SoldPickled().IsMatch(front) ? [] : foods;
     }
+
+    /// <summary>The foods of one medium; a name that was rewritten keeps the words it came from.</summary>
+    private static IEnumerable<FoodPart> InMediumOf(FoodPart medium) =>
+        medium.Name.Split(" mit ").Select(m => new FoodPart(
+            FromPickleJar(m.Trim()) ?? WithoutPack(m),
+            medium.Name == medium.Written ? m : medium.Written));
 
     /// <summary>
     /// "in Öl eingelegte Tomaten": the medium belongs to a food that follows it. "In aufgelöster
