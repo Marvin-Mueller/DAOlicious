@@ -40,6 +40,9 @@ public sealed partial class DeviceData : IDisposable
     public DeviceHousehold? Household =>
         _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;
 
+    /// <summary>Whether recipes this build can read have arrived since the last <see cref="ForgetAsync"/>, also when there are none.</summary>
+    public bool HasRecipes => _store.HasRecipes();
+
     /// <summary>All recipes with their flags in the list's order, not rated for anyone (<see cref="DeviceHousehold.Rate"/>).</summary>
     public IReadOnlyList<AppStoredRecipe> Recipes()
     {
@@ -57,6 +60,9 @@ public sealed partial class DeviceData : IDisposable
 
     /// <summary>One recipe with its flags, or null when the device does not have it.</summary>
     public RecipeDetail? Recipe(string id) => _store.Recipe(id)?.Recipe;
+
+    /// <summary>One recipe with what the household keeps with it, or null when the device does not have it.</summary>
+    public AppStoredRecipe? StoredRecipe(string id) => _store.Recipe(id);
 
     /// <summary>The shopping list with the changes made here; null before the first sync.</summary>
     public AppShoppingListResponse? ShoppingList() =>

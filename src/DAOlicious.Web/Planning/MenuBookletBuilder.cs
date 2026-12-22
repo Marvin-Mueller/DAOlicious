@@ -41,7 +41,7 @@ public sealed class MenuBookletBuilder(
         var cookings = CookOnce.Cookings(dishes.Select(d => d.Meal), all);
         var printed = new List<MenuRecipe>();
         var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
-        var seen = new Dictionary<(string, string, int, bool, bool), int>();
+        var seen = new Dictionary<(string, string, int, bool, bool, int), int>();
         foreach (var cooking in cookings)
         {
             var meals = cooking.Leftovers.Prepend(cooking.Meal).ToList();
@@ -50,8 +50,9 @@ public sealed class MenuBookletBuilder(
             var portions = Portions.ToBuy(MealPlanEndpoints.PortionsFor(meals, cooking.Meal.FreezerPortions, audiences));
             var eatenLater = table.HistamineSensitive && cooking.Leftovers.Any(l => l.Day > cooking.Meal.Day);
             var stored = eatenLater || (table.HistamineSensitive && cooking.Meal.FreezerPortions > 0);
+            var times = meals.Count + (cooking.Meal.FreezerPortions > 0 ? 1 : 0);
             // The same dish for the same people twice needs its page only once.
-            var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater);
+            var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater, times);
             if (!seen.TryGetValue(key, out var number))
             {
                 if (Recipe(printed.Count + 1, dishes.First(d => d.Meal.Id == cooking.Meal.Id), table, portions, recipes, language) is not { } recipe)
@@ -59,7 +60,7 @@ public sealed class MenuBookletBuilder(
                     continue;
                 }
 
-                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater });
+                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater, Times = recipe.Portions is null ? times : 1 });
                 seen[key] = number = recipe.Number;
             }
 
@@ -123,13 +124,13 @@ public sealed class MenuBookletBuilder(
 
         var servings = extras.Get(id).Servings ?? recipe.Servings;
         var factor = Portions.Factor(servings, portions);
-        var adapted = AdaptedRecipe.For(SplitLines.WithoutPicked(recipe, party), factor);
+        var adapted = AdaptedRecipe.For(SplitLines.WithoutPicked(recipe, party.People, party.Guests), factor);
         var written = adapted is not null
             && RecipeVariantEndpoints.StateFor(id, recipes, extras, party, jobs, reading, services.CurrentHousehold().Id) is { } state
                 ? RecipeVariantEndpoints.AcceptedVersion(state, id, recipes, party)
                 : null;
         return new MenuRecipe(
-            number, dish, recipe, written, adapted, party, SplitLines.Picked(written ?? recipe, party, table.Weights, portions),
+            number, dish, recipe, written, adapted, party, SplitLines.Picked(written ?? recipe, party.People, party.Guests, table.Weights, portions),
             servings is null ? null : portions, factor);
     }
 

@@ -84,6 +84,11 @@ AppProductResponse
 
 AppProductState = "Found" | "Looking" | "Failed" | "Busy"
 
+AppRecipeExtras
+  favorite: bool
+  note: string?
+  servings: int?
+
 AppRecipeListResponse
   recipes: AppRecipeSummary[]
 
@@ -131,6 +136,9 @@ AppSignInResponse
 
 AppStoredRecipe
   addedAt: string?
+  extras: AppRecipeExtras?
+  homemade: StoredHomemadeLink[]?
+  original: RecipeDetail?
   recipe: RecipeDetail
 
 AppStoredRecipesResponse
@@ -434,6 +442,11 @@ StepTechnique
   at: int
   id: string
   step: int
+
+StoredHomemadeLink
+  canonicalName: string
+  recipeId: string
+  title: string
 
 StoredNutrition
   coverage: number

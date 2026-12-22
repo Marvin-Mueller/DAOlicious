@@ -1,0 +1,53 @@
+@using System.Globalization
+@using DAOlicious.Web.Planning
+
+@* What became of saving or planning a menu (docs/features/menu-booklet.md point 7), read from the address the form leads to. *@
+@if (_problem is not null)
+{
+    <Notice Kind="error">@_problem</Notice>
+}
+@if (SavedRaw is not null)
+{
+    <Notice Kind="success">@T["Common.Saved"]</Notice>
+}
+@if (_planned > 0)
+{
+    <Notice Kind="success">@T.Plural("Menus.Planned", _planned)</Notice>
+}
+@if (_missing.Count > 0)
+{
+    <Notice Kind="warn">@T["Menus.Missing", string.Join(", ", _missing)]</Notice>
+}
+
+@code {
+    /// <summary>The saved menus.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SavedMenu> Menus { get; set; } = [];
+
+    // Bound as strings: a malformed value must not fail the page.
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.SavedParam)] private string? SavedRaw { get; set; }
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.PlannedParam)] private string? PlannedRaw { get; set; }
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.MenuParam)] private string? MenuRaw { get; set; }
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.MissingParam)] private string? MissingRaw { get; set; }
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.ProblemParam)] private string? ProblemRaw { get; set; }
+
+    private string? _problem;
+    private int _planned;
+    private IReadOnlyList<string> _missing = [];
+
+    protected override void OnParametersSet()
+    {
+        _problem = ProblemRaw switch
+        {
+            SavedMenuEndpoints.ProblemName => T["Menus.Problem.Name"],
+            SavedMenuEndpoints.ProblemFull => T["Menus.Problem.Full", SavedMenuStore.MaxMenus],
+            SavedMenuEndpoints.ProblemDay => T["Menus.Problem.Day"],
+            _ => null,
+        };
+        _planned = Number(PlannedRaw) ?? 0;
+        var dishes = Menus.FirstOrDefault(m => m.Id == MenuRaw)?.Dishes ?? [];
+        _missing = [.. (MissingRaw ?? "").Split(',').Select(Number).OfType<int>().Distinct().Where(i => i < dishes.Count).Select(i => dishes[i].RecipeTitle)];
+    }
+
+    private static int? Number(string? raw) =>
+        int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : null;
+}
