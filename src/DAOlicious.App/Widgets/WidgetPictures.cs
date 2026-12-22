@@ -15,7 +15,7 @@ namespace DAOlicious.App.Widgets;
 /// The widgets with made-up content on one page, for <c>scripts/app-screens.sh</c>: placing real ones
 /// takes a launcher and somebody to drag them. Store builds do not contain this.
 /// </summary>
-[Activity(Theme = "@android:style/Theme.DeviceDefault.DayNight.NoActionBar", Exported = false)]
+[Activity(Theme = "@android:style/Theme.DeviceDefault.NoActionBar", Exported = false)]
 public sealed class WidgetPictures : Activity
 {
     /// <summary>The address that shows this page.</summary>
