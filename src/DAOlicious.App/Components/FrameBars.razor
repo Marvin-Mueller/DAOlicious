@@ -8,10 +8,17 @@
     /// <summary>What the page puts on the bars.</summary>
     [Parameter, EditorRequired] public PageChrome Chrome { get; set; } = null!;
 
+    /// <summary>A change was tapped on the bars (<see cref="ChromeChange.OnDevice"/>).</summary>
+    [Parameter] public EventCallback<ChromeChange> OnChange { get; set; }
+
     /// <summary>The native page around this web view.</summary>
     [CascadingParameter] private FrameAddress Address { get; set; } = null!;
 
-    protected override void OnInitialized() => Address.Pressed += Press;
+    protected override void OnInitialized()
+    {
+        Address.Pressed += Press;
+        Address.Changing += Pass;
+    }
 
     protected override void OnParametersSet()
     {
@@ -22,7 +29,13 @@
         }
     }
 
-    public void Dispose() => Address.Pressed -= Press;
+    public void Dispose()
+    {
+        Address.Pressed -= Press;
+        Address.Changing -= Pass;
+    }
+
+    private void Pass(ChromeChange change) => _ = InvokeAsync(() => OnChange.InvokeAsync(change));
 
     private void Press(string id) => _ = InvokeAsync(async () =>
     {

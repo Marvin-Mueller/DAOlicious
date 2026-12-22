@@ -66,10 +66,11 @@ public sealed class HouseholdSync : IDisposable
             ? RunAsync(cancel => _data.SyncAsync(recipesOnlyWhenOld, Notify, cancel))
             : Task.CompletedTask;
 
-    /// <summary>The person has seen which changes the server did not take (<see cref="DeviceData.Refused"/>).</summary>
-    public void ClearRefused()
+    /// <summary>The person has seen which changes to one part the server did not take (<see cref="DeviceData.Refused"/>).</summary>
+    /// <param name="lane">The part.</param>
+    public void ClearRefused(OutboxLane lane)
     {
-        Data?.ClearRefused();
+        Data?.ClearRefused(lane);
         Notify();
     }
 
