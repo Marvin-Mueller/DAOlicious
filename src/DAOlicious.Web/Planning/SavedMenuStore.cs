@@ -20,7 +20,7 @@ public sealed record SavedDish(int Offset, MealSlot Meal, string RecipeId, strin
 public sealed record SavedOccasion(int Offset, MealSlot Meal, string Name, TimeOnly ServeAt);
 
 /// <summary>
-/// A menu kept under a name (docs/features/menu-booklet.md point 6): dishes without dates and
+/// A menu kept under a name (docs/features/menu-booklet.md point 7): dishes without dates and
 /// without people. Who eats is chosen when it is planned again, so verdicts and substitutes are
 /// always those of the people at the table.
 /// </summary>

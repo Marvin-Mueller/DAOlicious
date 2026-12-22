@@ -855,6 +855,7 @@
   "Booklet.CookedOn": "Vorgekocht am {0}",
   "Booklet.CookedOn.Frozen": "Vorgekocht am {0}, aus dem Tiefkühler",
   "Booklet.Frozen": "Aus dem Tiefkühler",
+  "Booklet.Times": "Koch das Rezept {0}-mal, so reicht es für alle Mahlzeiten.",
   "Booklet.Empty.Title": "Noch keine Gerichte",
   "Booklet.Empty.Text": "Plane Gerichte für diese Tage, dann stehen sie hier als Menü.",
   "Booklet.Heading": "Menü",

@@ -99,6 +99,16 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await print.click();
   expect(await printed(page)).toBe(1);
 
+  // Printed right after typing, without leaving the field: the paper has the new title.
+  await page.evaluate(() => {
+    const w = window as unknown as { printed: number; print: () => void };
+    w.print = () => { w.printed++; document.body.dataset.printedTitle = document.querySelector('.menu-cover__title')?.textContent ?? ''; };
+  });
+  await page.getByLabel('Titel').fill('Gleich gedruckt');
+  await print.click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed-title', 'Gleich gedruckt');
+  expect(await printed(page)).toBe(2);
+
   await page.emulateMedia({ media: 'print' });
   await expect(cover).toBeVisible();
   await expect(recipe).toBeVisible();

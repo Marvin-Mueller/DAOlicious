@@ -855,6 +855,7 @@
   "Booklet.CookedOn": "Cooked ahead on {0}",
   "Booklet.CookedOn.Frozen": "Cooked ahead on {0}, from the freezer",
   "Booklet.Frozen": "From the freezer",
+  "Booklet.Times": "Cook the recipe {0} times to cover all its meals.",
   "Booklet.Empty.Title": "No dishes yet",
   "Booklet.Empty.Text": "Plan dishes for these days and they appear here as a menu.",
   "Booklet.Heading": "Menu",

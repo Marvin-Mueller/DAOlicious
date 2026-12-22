@@ -855,6 +855,7 @@
   "Booklet.CookedOn": "Cocinado por adelantado el {0}",
   "Booklet.CookedOn.Frozen": "Cocinado por adelantado el {0}, del congelador",
   "Booklet.Frozen": "Del congelador",
+  "Booklet.Times": "Cocina la receta {0} veces para cubrir todas las comidas.",
   "Booklet.Empty.Title": "Aún no hay platos",
   "Booklet.Empty.Text": "Planifica platos para estos días y aparecerán aquí como menú.",
   "Booklet.Heading": "Menú",

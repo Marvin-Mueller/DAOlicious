@@ -8,7 +8,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Saved menus on <c>/week/menu</c> (docs/features/menu-booklet.md point 6): keep the shown dishes
+/// Saved menus on <c>/week/menu</c> (docs/features/menu-booklet.md point 7): keep the shown dishes
 /// under a name, plan a saved menu from a day on, delete it. Plain form posts, antiforgery
 /// checked by the form binding.
 /// </summary>

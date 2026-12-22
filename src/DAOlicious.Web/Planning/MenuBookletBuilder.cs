@@ -41,7 +41,7 @@ public sealed class MenuBookletBuilder(
         var cookings = CookOnce.Cookings(dishes.Select(d => d.Meal), all);
         var printed = new List<MenuRecipe>();
         var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
-        var seen = new Dictionary<(string, string, int, bool, bool), int>();
+        var seen = new Dictionary<(string, string, int, bool, bool, int), int>();
         foreach (var cooking in cookings)
         {
             var meals = cooking.Leftovers.Prepend(cooking.Meal).ToList();
@@ -51,7 +51,7 @@ public sealed class MenuBookletBuilder(
             var eatenLater = table.HistamineSensitive && cooking.Leftovers.Any(l => l.Day > cooking.Meal.Day);
             var stored = eatenLater || (table.HistamineSensitive && cooking.Meal.FreezerPortions > 0);
             // The same dish for the same people twice needs its page only once.
-            var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater);
+            var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater, meals.Count);
             if (!seen.TryGetValue(key, out var number))
             {
                 if (Recipe(printed.Count + 1, dishes.First(d => d.Meal.Id == cooking.Meal.Id), table, portions, recipes, language) is not { } recipe)
@@ -59,7 +59,7 @@ public sealed class MenuBookletBuilder(
                     continue;
                 }
 
-                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater });
+                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater, Times = recipe.Portions is null ? meals.Count : 1 });
                 seen[key] = number = recipe.Number;
             }
 

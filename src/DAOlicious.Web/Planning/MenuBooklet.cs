@@ -52,6 +52,9 @@ public sealed record MenuRecipe(
 
     /// <summary>A later meal eats what was <see cref="Stored"/>: the sheet also says how to thaw it.</summary>
     public bool EatenLater { get; init; }
+
+    /// <summary>How often to cook it: once per meal it feeds while nobody knows its portions, as the shopping list buys it.</summary>
+    public int Times { get; init; } = 1;
 }
 
 /// <summary>The printable menu of a stretch of the week plan (docs/features/menu-booklet.md).</summary>

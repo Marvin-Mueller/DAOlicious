@@ -6,7 +6,7 @@ using DAOlicious.Web.Planning;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Menus kept under a name (docs/features/menu-booklet.md point 6).</summary>
+/// <summary>Menus kept under a name (docs/features/menu-booklet.md point 7).</summary>
 public sealed class SavedMenuStoreTests : IDisposable
 {
     private static readonly DateOnly Day = new(2026, 12, 24);

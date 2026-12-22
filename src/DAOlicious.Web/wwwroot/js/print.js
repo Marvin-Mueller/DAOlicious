@@ -8,16 +8,29 @@
 
     // A print button inside a sheet (the kitchen card's share sheet) closes the sheet first,
     // so the paper shows the page and not the sheet on top of it.
+    // An option changed right before the tap (a typed title is sent when its field is left) is
+    // still on its way: print the page that arrives, not the one it replaces.
+    const waitMs = 10000;
+    let printBy = 0;
+    const print = () => {
+        printBy = 0;
+        // Safari only prints once no request is open: let go of the live stream first (js/app.js).
+        window.dao?.pauseLive?.();
+        window.print();
+    };
+
     document.addEventListener('click', e => {
         const button = e.target.closest?.('[data-print]');
         if (!button) return;
         const sheet = button.closest('[popover]');
         if (sheet?.matches(':popover-open')) sheet.hidePopover();
-        // Safari only prints once no request is open: let go of the live stream first (js/app.js).
-        window.dao?.pauseLive?.();
-        window.print();
+        if (document.querySelector('form[data-autosubmit][aria-busy="true"]')) printBy = Date.now() + waitMs;
+        else print();
     });
     document.addEventListener('DOMContentLoaded', reveal);
-    window.Blazor?.addEventListener('enhancedload', reveal);
+    window.Blazor?.addEventListener('enhancedload', () => {
+        reveal();
+        if (Date.now() < printBy) print();
+    });
     reveal();
 })();
