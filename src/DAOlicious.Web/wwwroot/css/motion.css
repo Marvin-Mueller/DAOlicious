@@ -36,4 +36,6 @@
         transition: block-size var(--dur) var(--ease), content-visibility var(--dur) allow-discrete;
     }
     details[open]::details-content { block-size: auto; }
+    /* A link jumps to a place inside the fold (js/hash-fold.js): open at once, then scroll. */
+    details[data-jump]::details-content { transition: none; }
 }

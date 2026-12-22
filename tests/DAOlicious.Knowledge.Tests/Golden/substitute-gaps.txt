@@ -1159,6 +1159,9 @@ Mustard senf
 Nickel amaretti
 Nickel baumnuesse
 Nickel baumnuss
+Nickel baumnusshaelfte
+Nickel baumnusskern
+Nickel baumnussstueck
 Nickel bohne
 Nickel borlotti
 Nickel brechbohne
@@ -1199,6 +1202,8 @@ Nickel hafer
 Nickel hafermehl
 Nickel haferobers
 Nickel hafersahne
+Nickel halbe baumnuesse
+Nickel halbe walnuesse
 Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnussbutter
@@ -1286,6 +1291,10 @@ Nickel vanillekipferl
 Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
+Nickel walnusshaelfte
+Nickel walnusskern
+Nickel walnussmehl
+Nickel walnussstueck
 Nickel zimtstern
 
 ## open: No substitute fixes Nightshades for these entries yet.

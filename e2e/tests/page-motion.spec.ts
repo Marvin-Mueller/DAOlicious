@@ -106,6 +106,30 @@ test.describe('slow network', () => {
   });
 });
 
+test('A page that lands before the move has begun is shown at once', async ({ page }) => {
+  await page.goto('/');
+  // A browser that calls `update` only after the page is in, as happens now and then with stored pages.
+  await page.evaluate(() => {
+    const w = window as unknown as { __waited?: number; __skipped?: boolean; Blazor: { addEventListener: (e: string, f: () => void) => void } };
+    document.startViewTransition = ((arg: { update: () => Promise<void> }) => {
+      const finished = new Promise<void>(done => w.Blazor.addEventListener('enhancedload', () => setTimeout(async () => {
+        const from = performance.now();
+        await arg.update();
+        w.__waited ??= performance.now() - from;
+        done();
+      }, 20)));
+      return { ready: finished, finished, skipTransition: () => { w.__skipped = true; } };
+    }) as unknown as typeof document.startViewTransition;
+  });
+  await page.locator('.recipe-list a.row').first().click();
+  await expect(page.locator('h1.recipe__title')).toBeVisible();
+  const waited = await page.waitForFunction(() => (window as unknown as { __waited?: number }).__waited !== undefined)
+    .then(() => page.evaluate(() => (window as unknown as { __waited: number }).__waited));
+  expect(waited).toBeLessThan(100); // --nav-wait would be several times that
+  expect(await page.evaluate(() => (window as unknown as { __skipped?: boolean }).__skipped)).toBe(true);
+  expect(await page.locator('[data-move-photo]').count()).toBe(0);
+});
+
 test('A sheet closes when pulled down by its top edge', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a pull is a touch gesture');
   await page.goto('/');
