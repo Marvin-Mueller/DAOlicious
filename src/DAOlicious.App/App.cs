@@ -38,6 +38,16 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
         var shell = new AppShell(texts, colors, photos);
         Func<string, Task> open = shell.OpenLinkAsync;
         shell.Loaded += (_, _) => alarms.OpenWith(open);
+#if IOS
+        if (Environment.GetEnvironmentVariable("DAO_SETTINGS") is not null)
+        {
+            shell.Loaded += async (_, _) =>
+            {
+                await Task.Delay(4000);
+                _ = await Launcher.Default.OpenAsync(UIKit.UIApplication.OpenSettingsUrlString);
+            };
+        }
+#endif
         if (Environment.GetEnvironmentVariable("DAO_TIMER") is { } probe)
         {
             var end = DateTimeOffset.UtcNow.AddSeconds(int.Parse(probe, System.Globalization.CultureInfo.InvariantCulture)).ToUnixTimeMilliseconds();

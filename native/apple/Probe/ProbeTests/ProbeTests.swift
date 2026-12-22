@@ -12,6 +12,23 @@ final class ProbeTests: XCTestCase {
     func testTimer() {
         continueAfterFailure = true
         let app = XCUIApplication(bundleIdentifier: "dev.daolicious.app")
+        // The iOS 27 simulator denies without asking; the switch in Settings works.
+        app.launchEnvironment["DAO_SETTINGS"] = "1"
+        app.launch()
+        sleep(12)
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        shot("1-settings")
+        for s in settings.switches.allElementsBoundByIndex { print("PROBE switch \(s.label) = \(s.value ?? "-")") }
+        for c in settings.cells.allElementsBoundByIndex.prefix(20) { print("PROBE button cell \(c.label)") }
+        let alarms = settings.switches.matching(NSPredicate(format: "label CONTAINS[c] 'alarm'")).firstMatch
+        if alarms.waitForExistence(timeout: 5) {
+            if (alarms.value as? String) != "1" { alarms.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
+            sleep(2)
+            print("PROBE switch now \(alarms.value ?? "-")")
+        }
+        shot("2-settings")
+        app.terminate()
+        app.launchEnvironment["DAO_SETTINGS"] = nil
         app.launchEnvironment["DAO_TIMER"] = "150"
         app.launch()
         let started = Date()
