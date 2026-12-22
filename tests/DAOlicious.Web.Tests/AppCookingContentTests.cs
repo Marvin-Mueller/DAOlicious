@@ -20,10 +20,9 @@ public sealed partial class AppCookingContentTests
     [Fact]
     public async Task EveryLink_LeadsSomewhereTheAppKnows_AndNothingNeedsAPopover()
     {
-        var recipes = new DemoRecipes();
-        foreach (var item in recipes.All)
+        foreach (var item in DemoRecipes.Samples.Recipes.Select(r => r.Recipe))
         {
-            var html = await RenderAsync(recipes.Find(item.Id)!);
+            var html = await RenderAsync(AppRecipeContentTests.Demo(item.Id));
 
             var actions = Links().Matches(html).Select(m => AppRoutes.Decide($"/recipe/{item.Id}/cook", m.Groups[1].Value)).ToList();
             Assert.DoesNotContain(FrameAction.OpenBrowser, actions);
@@ -35,7 +34,7 @@ public sealed partial class AppCookingContentTests
     [Fact]
     public async Task Steps_AreOneScreenEach_WithTheirTimersAndIngredients()
     {
-        var html = await RenderAsync(new DemoRecipes().Find("demo-3")!);
+        var html = await RenderAsync(AppRecipeContentTests.Demo("demo-3"));
 
         Assert.Equal(4, Count(html, "data-step>"));
         Assert.Contains("data-timer=\"2400\"", html, StringComparison.Ordinal);
@@ -46,17 +45,17 @@ public sealed partial class AppCookingContentTests
     [Fact]
     public async Task SubstituteLine_OpensItsNativeSheet()
     {
-        var recipes = new DemoRecipes();
-        var html = await RenderAsync(recipes.Find("demo-3")!);
+        var recipe = AppRecipeContentTests.Demo("demo-3");
+        var html = await RenderAsync(recipe);
 
         Assert.Contains($"href=\"{AppRoutes.Swap("demo-3", 1)}\" class=\"icon-btn cook-swap__open\"", html, StringComparison.Ordinal);
-        Assert.NotNull(recipes.Flag("demo-3", 1)?.SuggestedSubstitution);
+        Assert.Equal(AppRoutes.Swap("demo-3", 1, RecipeVersion.Original), CookChrome.SwapHref(recipe, recipe.Flags[0], RecipeVersion.Original));
     }
 
     [Fact]
     public async Task FlagWithoutASubstitute_HasNoSheet()
     {
-        var recipe = new DemoRecipes().Find("demo-4")!;
+        var recipe = AppRecipeContentTests.Demo("demo-4");
 
         Assert.Null(CookChrome.SwapHref(recipe, recipe.Flags[0]));
         Assert.DoesNotContain("cook-swap__open", await RenderAsync(recipe), StringComparison.Ordinal);

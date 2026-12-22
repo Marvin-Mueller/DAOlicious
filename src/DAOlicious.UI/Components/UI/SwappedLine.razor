@@ -1,0 +1,22 @@
+@using DAOlicious.Data
+
+@* An ingredient line of the adapted view: the original struck through, the substitute as a yellow swap chip after it. *@
+<li class="ingredients__item ingredients__item--adapted">
+    <CheckLine CheckKey="Index">
+        <AmountLine Segments="Adapted.Segments" Unit="@Line.Unit" Icon="@Adapted.Icon"><Lead><span class="visually-hidden">@T["Recipe.Adapt.Replaced"]@(" ")</span><s class="adapted__was">@Adapted.Original</s>@(" ")</Lead></AmountLine>
+    </CheckLine>
+    @ChildContent
+</li>
+
+@code {
+    /// <summary>Position of the line in the recipe; the tick is kept under it.</summary>
+    [Parameter, EditorRequired] public int Index { get; set; }
+
+    [Parameter, EditorRequired] public RecipeIngredientDto Line { get; set; } = null!;
+
+    /// <summary>The line with its substitute.</summary>
+    [Parameter, EditorRequired] public AdaptedLine Adapted { get; set; } = null!;
+
+    /// <summary>What opens the reason.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
