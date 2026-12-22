@@ -142,9 +142,19 @@ internal sealed class DeviceStore : IDisposable
     /// <summary>
     /// The version of the stored recipes. Null after an app update: the recipes were stored with
     /// the fields the old app knew, so a flag detail that is new in this one is missing in them
-    /// although nothing changed on the server, and all of them are loaded again.
+    /// although nothing changed on the server, and all of them are loaded again. Null too when
+    /// none of them can be read.
     /// </summary>
-    public string? KnownRecipes() => Read<RecipesStamp>(RecipesVersion) is { } stamp && stamp.Build == Build ? stamp.Version : null;
+    public string? KnownRecipes() => Read<RecipesStamp>(RecipesVersion) is { } stamp && stamp.Build == Build && HasRecipes() ? stamp.Version : null;
+
+    /// <summary>Whether the server's recipes were ever stored, by any build, in a form this one can read; also when there are none.</summary>
+    public bool HasRecipes()
+    {
+        using var db = Open();
+        // The first row answers for all in the usual case; reading every one costs too much here.
+        return Read<RecipesStamp>(db, RecipesVersion) is not null
+            && (Rows(db, "SELECT json FROM recipe ORDER BY position LIMIT 1", r => Parse<AppStoredRecipe>(r.GetString(0))) is not [null] || Recipes().Count > 0);
+    }
 
     /// <summary>The server's recipes did not change, only their version.</summary>
     public void KeepRecipes(string version) => Write(RecipesVersion, new RecipesStamp(version, Build));

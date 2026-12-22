@@ -16,7 +16,7 @@ verdict on the device matches the web app.
 | `MauiProgram.cs`, `App.cs` | start-up and services |
 | `Frame/` | the native frame: tabs and page stacks (`AppShell`), native sheets (`FrameSheet`), one web view per page or sheet, the bars and what a page puts on them, pull to refresh, and what the content may ask of the device (`DeviceBridge`) |
 | `Accounts/` | sign-in: the system's passkey dialog per platform, the device's safe for the token; the logic is `AppSession` in `DAOlicious.App.Core` |
-| `Household/` | the household's data on the device: how it is registered and the recipes a page reads from it (`AppRecipes`); the logic is `HouseholdSync` and `DeviceData` in `DAOlicious.App.Core` |
+| `Household/` | the household's data on the device: how it is registered; the logic is `HouseholdSync`, `DeviceData` and the recipes a page shows (`AppRecipes`) in `DAOlicious.App.Core` |
 | `Scanner/` | the camera that reads a product's barcode, one file per platform (`IProductCamera`); the lookup is `ProductLookup` in `DAOlicious.App.Core` |
 | `Components/` | what a web view renders: router, layout without bars, the app's own pages |
 | `Timers/` | cooking timers as system notifications; which ones is decided by `CookAlarms` in `DAOlicious.UI` |

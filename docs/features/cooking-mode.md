@@ -20,7 +20,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    substitute gets lost while cooking. The info button next to a substitute line opens the
    recipe page's substitute sheet ([substitutes.md](substitutes.md)). Lines the adapted
    recipe page leaves out (no substitute, not load-bearing:
-   `RecipeIngredients.LeftOutLineIndexes`) are not laid out or ticked off here either and are
+   `LeftOutLines.IndexesOf`) are not laid out or ticked off here either and are
    named under the list ("Weggelassen: …"); as written (`?version=original`) they stay.
 2. **Static first**: without JavaScript the page is a list of all steps in large type,
    back/next are anchors. `js/cooking.js` turns it into one step per screen (buttons, swipe or a sideways trackpad gesture,
