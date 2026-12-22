@@ -86,8 +86,9 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
 7. **In the native app** (docs/plans/native-app.md, 18c-4c) the same component and scripts run under
    the system's bar. A timer rings there only on the page on screen that shows the timers
    (cooking mode or recipe) and has been touched: each page has a web view of its own, which can
-   make a sound only after a touch inside it, and a hidden or silent one must not use up the ring.
-   An untouched page shows the finished timer and rings from its first touch on. A system
+   make a sound only after a touch or key inside it, and a hidden or silent one must not use up the
+   ring. An untouched page shows the finished timer large and announces it at once, and rings from
+   its first touch on. A system
    notification that needs no page is still open (18c-4e).
 
 ## Consequences
