@@ -17,6 +17,8 @@ public sealed class NutInFoodTests
           { "name": "Walnuss", "canonical_name": "walnuss", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Nüsse (allgemein)", "canonical_name": "nüsse", "category": "FruitsNutsSeeds", "class": "Uncertain", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Brot", "canonical_name": "brot", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Poulet", "canonical_name": "poulet", "category": "MeatEggs", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Kalb", "canonical_name": "kalb", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Zwieback", "canonical_name": "zwieback", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
@@ -73,6 +75,21 @@ public sealed class NutInFoodTests
     [InlineData("mandelkern-zwieback", ToleranceClass.Uncertain)]
     [InlineData("pistazienkern-zwieback", ToleranceClass.WellTolerated)]
     public void NutBeforeAFood_NeverHidesBehindIt(string name, ToleranceClass expected) => AssertRated(name, expected);
+
+    [Theory]
+    [InlineData("poulet mit mandelkernen", ToleranceClass.Uncertain, false)]
+    [InlineData("poulet ohne haut mandel", ToleranceClass.Uncertain, false)]
+    [InlineData("poulet mit pistazienkernen", ToleranceClass.Uncertain, true)]
+    [InlineData("poulet ohne haut pistazie", ToleranceClass.Uncertain, true)]
+    [InlineData("kalb mit mandelkernen", ToleranceClass.Uncertain, false)]
+    public void FreshFood_NeitherExcusesTheNutNorLosesItsMechanism(string name, ToleranceClass expected, bool freshnessDependent)
+    {
+        AssertRated(name, expected);
+        var histamine = Kb.LookupProfile(name, name)!.Histamine;
+        Assert.Equal(freshnessDependent, histamine.FreshnessDependent);
+        Assert.True(histamine.Mechanisms.HasFlag(HistamineMechanisms.HighHistamineContent));
+        Assert.Equal(!freshnessDependent, histamine.Mechanisms.HasFlag(HistamineMechanisms.HistamineLiberator));
+    }
 
     private static void AssertRated(string name, ToleranceClass expected)
     {

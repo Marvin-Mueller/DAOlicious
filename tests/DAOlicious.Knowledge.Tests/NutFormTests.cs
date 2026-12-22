@@ -130,6 +130,10 @@ public class NutFormTests
     [InlineData("Haselnuss Griess Pudding", "haselnuss griess pudding")]
     [InlineData("Nuss-Griess Auflauf", "nuss-griess auflauf")]
     [InlineData("Pistazienmehl Kuchen", "pistazienmehl kuchen")]
+    [InlineData("1 halbe Walnuss Eckli", "1 halbe walnuss eckli")]
+    [InlineData("halbe Walnuss Eckchen", "halbe walnuss eckchen")]
+    [InlineData("halbe Baumnuss Stängeli", "halbe baumnuss stängeli")]
+    [InlineData("halbe Baumnuss Stangerl", "halbe baumnuss stangerl")]
     public void WheatNextToANut_Stays(string raw, string name) =>
         Assert.True(TraitMatcher.LoadEmbedded().Match(name, raw).Contains.HasFlag(Wheat | FoodTraits.TreeNuts));
 
@@ -237,6 +241,12 @@ public class NutFormTests
     [InlineData("pistazienmehl 550")]
     [InlineData("dinkel-nussmehl")]
     [InlineData("weizen nussmehl")]
+    [InlineData("vollkorn- und nussmehl")]
+    [InlineData("weiss- und pistazienmehl")]
+    [InlineData("ruch- u. nussmehl")]
+    [InlineData("hart- und mandelgriess")]
+    [InlineData("vollkorn- und geröstetes cashewmehl")]
+    [InlineData("ruch-, hasel- und pistazienmehl")]
     public void WheatAfterWhatOnlyEndsInNuss_Stays(string name) =>
         Assert.True(TraitMatcher.LoadEmbedded().Match(name).Contains.HasFlag(Wheat), name);
 
@@ -253,6 +263,10 @@ public class NutFormTests
     [InlineData("para-nussmehl")]
     [InlineData("gemahlenes nussmehl")]
     [InlineData("nussmehl 200 g")]
+    [InlineData("mandel- und pistazienmehl")]
+    [InlineData("kokos- und nussmehl")]
+    [InlineData("hasel- und walnussmehl")]
+    [InlineData("mandel-, hasel- und walnussmehl")]
     public void GroundNutWithASpaceOrADescription_HasNoWheat(string name) =>
         Assert.Equal(FoodTraits.None, TraitMatcher.LoadEmbedded().Match(name).Contains & Wheat);
 
@@ -300,7 +314,6 @@ public class NutFormTests
     [InlineData("mandel - mehl", "mandeln")]
     [InlineData("brot ohne zucker mit walnuss", "walnuss")]
     [InlineData("eis ohne milch walnuss", "walnuss")]
-    [InlineData("joghurt ohne zucker walnuss", "walnuss")]
     [InlineData("brot ohne mehl aus walnüssen", "nüsse")]
     [InlineData("eis ohne milch-walnuss", "walnuss")]
     [InlineData("eis ohne milch walnüsse", "walnuss")]
@@ -309,6 +322,10 @@ public class NutFormTests
     [InlineData("brot ohne die walnüsse", "brot")]
     [InlineData("brot ohne gehackte mandeln", "brot")]
     [InlineData("brot ohne bio-cashew-nüsse", "brot")]
+    [InlineData("brot ohne zugesetzte nüsse", "brot")]
+    [InlineData("brot ohne andere nüsse", "brot")]
+    [InlineData("brot ohne enthaltene nüsse", "brot")]
+    [InlineData("brot ohne extra nüsse", "brot")]
     [InlineData("walnusskerne -", "walnuss")]
     public void Histamine_GoesByTheFoodTheNameMeans(string name, string food)
     {

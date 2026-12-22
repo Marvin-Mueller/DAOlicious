@@ -20,19 +20,31 @@ public sealed partial class KnowledgeBase
         NutForms.BeforeFood(name) is { } parts
             && HistamineOfNut(parts.Nut) is { } nut
             && LookupOne(parts.Food, parts.Food).Histamine is { } food
-                ? Worst([nut, food])
+                ? WorstWithNut([nut, food])
                 : null;
 
     /// <summary>
-    /// A food and the nut behind its "ohne" ("eis ohne milch walnuss"): the rating of the stricter one,
-    /// of the nut when both are equal. When one is not rated, a well tolerated other one would hide
+    /// A food and the nut behind its "ohne" ("eis ohne milch walnuss"): the class of the stricter one with
+    /// the mechanisms of both. When one is not rated, a well tolerated other one would hide
     /// that, so only its warning stays.
     /// </summary>
     private HistamineProfile? HistamineOfBoth(string food, string nut)
     {
         HistamineProfile?[] both = [LookupOne(nut, nut).Histamine, LookupOne(food, food).Histamine];
-        var strictest = both.OfType<HistamineProfile>().MinBy(h => h.Class);
-        return both.Contains(null) && strictest?.Class == ToleranceClass.WellTolerated ? null : strictest;
+        var rated = both.OfType<HistamineProfile>().ToList();
+        return rated.Count == 0 || (rated.Count < both.Length && rated[0].Class == ToleranceClass.WellTolerated)
+            ? null
+            : WorstWithNut(rated);
+    }
+
+    /// <summary>
+    /// The strictest class with the mechanisms of all foods. Buying fresh helps only when it helps every
+    /// food of that class: fresh meat makes the almonds on it no better.
+    /// </summary>
+    private static HistamineProfile WorstWithNut(IReadOnlyList<HistamineProfile> foods)
+    {
+        var worst = Worst(foods);
+        return worst with { FreshnessDependent = foods.Where(h => h.Class == worst.Class).All(h => h.FreshnessDependent) };
     }
 
     /// <summary>
@@ -52,7 +64,7 @@ public sealed partial class KnowledgeBase
         var rated = foods.OfType<HistamineProfile>().ToList();
         return rated.Count < foods.Count && nut.Class == ToleranceClass.WellTolerated
             ? null
-            : Worst([.. rated, nut]);
+            : WorstWithNut([.. rated, nut]);
     }
 
     private HistamineProfile? HistamineOfListed(string name) =>

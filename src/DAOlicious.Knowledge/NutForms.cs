@@ -63,14 +63,21 @@ internal static partial class NutForms
     [GeneratedRegex(@"(?:wal|baum)nu(?:ss|ß)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HasHalfEntry();
 
+    private const string Joining = @"-\x20*(?:und|u\.|oder|bzw\.?|sowie|[,/&+])\x20*";
+
+    /// <summary>"Ruch- und", also at the start of a longer list ("Ruch-, Hasel- und").</summary>
+    private const string SharesTheFlour =
+        $@"(?<!(?:{NutBeforeNuss}|kokos|nuss|nuß)){Joining}(?:\p{{L}}+{Joining})*";
+
     /// <summary>
     /// What stands before a ground nut whose "mehl" is still wheat: a grain ("Vollkorn-Nussmehl",
     /// "Dinkel Haselnussmehl"), or a nut that is none, written apart ("Muskat Nuss Mehl").
     /// Joined to a bare "nuss", every word counts that is neither a nut nor describes one
-    /// ("Muskatnuss-Mehl", "Vollwert-Nussmehl"): a wrong wheat warning is the safe side.
+    /// ("Muskatnuss-Mehl", "Vollwert-Nussmehl"): a wrong wheat warning is the safe side. The same goes
+    /// for a word that shares the "mehl" with the nut ("Ruch- und Pistazienmehl"), unless it is a nut too.
     /// </summary>
     [GeneratedRegex(
-        $@"(?<=(?:korn|\bruch|graham|vollwert|\b(?:halb)?wei(?:ss|ß)|dinkel|(?<!buch)weizen|roggen|gersten?|hafer|emmer|kamut)(?:[\x20-]+\p{{L}}+e[mnrs]?)*[\x20-]*\p{{L}}*-?|\b(?:muskat|butter|kalbs?|rinds?|schweins?|lamms?|hirsch|reh)[\x20-]+(?=nu(?:ss|ß))|\p{{L}}-?(?<!(?:{NutBeforeNuss}|kokos|tiger|nuss|nuß)-?)(?<!\b(?:{DescribingWord})-?)(?=nu(?:ss|ß)))\G",
+        $@"(?<={SharesTheFlour}(?:\p{{L}}+e[mnrs]?\x20+)*\p{{L}}*-?|(?:korn|\bruch|graham|vollwert|\b(?:halb)?wei(?:ss|ß)|dinkel|(?<!buch)weizen|roggen|gersten?|hafer|emmer|kamut)(?:[\x20-]+\p{{L}}+e[mnrs]?)*[\x20-]*\p{{L}}*-?|\b(?:muskat|butter|kalbs?|rinds?|schweins?|lamms?|hirsch|reh)[\x20-]+(?=nu(?:ss|ß))|\p{{L}}-?(?<!(?:{NutBeforeNuss}|kokos|tiger|nuss|nuß)-?)(?<!\b(?:{DescribingWord})-?)(?=nu(?:ss|ß)))\G",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WheatInFront();
 
@@ -95,7 +102,7 @@ internal static partial class NutForms
 
     /// <summary>Only words that describe the nuts ("ohne gehackte Mandeln", "ohne die Nüsse").</summary>
     private const string BetweenOhneAndNut =
-        @"(?:(?:(?:(?:un|fein|grob)?ge\p{L}+(?:t|en)|\p{L}+iert|\p{L}+(?:ig|lich|isch)|ganz|roh|gross|groß|klein|süss|süß|bitter)e?[nrs]?|die|alle|viele|weitere)\s)*";
+        @"(?:(?:(?:(?:un|fein|grob|zu|hinzu|bei)?ge\p{L}+(?:t|en)|enthalten|ander|\p{L}+iert|\p{L}+(?:ig|lich|isch)|ganz|roh|gross|groß|klein|süss|süß|bitter)e?[nrs]?|die|alle|viele|weitere|extra)\s)*";
 
     /// <summary>
     /// "Nüsse ohne Mandelkerne" leaves the nuts out. They have to follow "ohne" directly:

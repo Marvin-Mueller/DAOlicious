@@ -1813,8 +1813,8 @@
     { "key": "baumnusshaelfte","match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe walnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     // Whole words only: "halbe Walnussecke", "halbe Walnuss-Ecke" and "halbe Walnuss Ecke" are pastries and keep their wheat.
-    { "key": "halbe walnuss", "match": "word", "hyphenBefore": [], "notBefore": ["ecke", "stange"], "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
-    { "key": "halbe baumnuss", "match": "word", "hyphenBefore": [], "notBefore": ["ecke", "stange"], "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe walnuss", "match": "word", "hyphenBefore": [], "notBefore": ["eck", "stang", "staeng"], "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe baumnuss", "match": "word", "hyphenBefore": [], "notBefore": ["eck", "stang", "staeng"], "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe baumnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
