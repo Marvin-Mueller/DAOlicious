@@ -41,6 +41,11 @@ test('Shell: compact title and a tab bar that shrinks while scrolling', async ({
   await expect(page).toHaveURL(/\/shopping$/);
   await expect(search).toBeHidden();
   await expectNoHorizontalScroll(page);
+
+  // A second tap on the tab you are on scrolls to the top and stays on the page.
+  await bar.locator('.nav-item.active').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page).toHaveURL(/\/shopping$/);
 });
 
 test('Shell: the nav is a rail on the left on wide screens', async ({ page, isMobile }) => {

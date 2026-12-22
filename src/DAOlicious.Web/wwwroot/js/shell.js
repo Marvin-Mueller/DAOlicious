@@ -4,7 +4,8 @@
 // long page shrinks the tab bar to one round button (html[data-tabbar="min"]), scrolling up
 // tapping it brings it back, exactly as the prototype: the bar opens again only when scrolled
 // back up to 40 px above where it shrank, or near the top. While shrunk, a round search button
-// floats at the right and opens into a field. Survives enhanced navigation.
+// floats at the right and opens into a field. (3) Tapping the tab you are on scrolls to the
+// top. Survives enhanced navigation.
 (() => {
     const root = document.documentElement;
     const phone = matchMedia('(max-width: 47.99rem)');
@@ -91,6 +92,16 @@
         event.preventDefault();
         setMin(false);
     }, true);
+
+    // Tapping the tab you are on scrolls its page to the top instead of reloading it (iOS); on
+    // a page below the tab (aria-current "true") the link goes to the tab's root as usual.
+    document.addEventListener('click', event => {
+        const tab = event.target instanceof Element ? event.target.closest('.nav-item[aria-current="page"]') : null;
+        if (!tab || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
+    });
 
     window.addEventListener('scroll', onScroll, { passive: true });
     phone.addEventListener('change', () => setMin(false));
