@@ -1,0 +1,25 @@
+@inherits SessionView
+@* What a page or sheet shows instead of the household's data: the way to sign in, or why there is
+   none yet with a retry. Nothing while the app still finds out whether someone is signed in. *@
+@if (Session.State == AppSessionState.SignedOut)
+{
+    <EmptyState Title="@T["SignIn.Title"]" IconName="@IconName">
+        <ChildContent><p>@T["SignIn.Lead"]</p></ChildContent>
+        <Actions><a href="/sign-in" class="btn btn--primary">@T["SignIn.WithPasskey"]</a></Actions>
+    </EmptyState>
+}
+else if (Session.State == AppSessionState.SignedIn)
+{
+    <SyncGap Trouble="Trouble" OnRetry="OnRetry" />
+}
+
+@code {
+    /// <summary>The picture above the way to sign in.</summary>
+    [Parameter, EditorRequired] public string IconName { get; set; } = "";
+
+    /// <summary>Why there is no data; null while it loads.</summary>
+    [Parameter, EditorRequired] public SyncTrouble? Trouble { get; set; }
+
+    /// <summary>The person wants another try.</summary>
+    [Parameter, EditorRequired] public EventCallback OnRetry { get; set; }
+}

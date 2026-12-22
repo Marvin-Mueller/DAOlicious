@@ -11,16 +11,9 @@
     <ProductScan Camera="@(Camera.IsAvailable ? ReadAsync : null)" Find="FindAsync" People="_party.People"
                  For="@T.Text(PartyText.Label(_party))" List="_lines" OnTick="Tick" OnAdd="Add" />
 }
-else if (Session.State == AppSessionState.SignedOut)
+else
 {
-    <EmptyState Title="@T["SignIn.Title"]" IconName="barcode">
-        <ChildContent><p>@T["SignIn.Lead"]</p></ChildContent>
-        <Actions><a href="/sign-in" class="btn btn--primary">@T["SignIn.WithPasskey"]</a></Actions>
-    </EmptyState>
-}
-else if (Session.State == AppSessionState.SignedIn)
-{
-    <SyncGap Trouble="SyncTroubles.Of(Household.Problem)" OnRetry="() => Household.RefreshAsync()" />
+    <HouseholdGap IconName="barcode" Trouble="SyncTroubles.Of(Household.Problem)" OnRetry="() => Household.RefreshAsync()" />
 }
 
 @code {

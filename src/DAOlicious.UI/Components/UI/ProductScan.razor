@@ -118,11 +118,11 @@
     /// <summary>The people of "Today for".</summary>
     [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
 
-    /// <summary>What these people are called together.</summary>
-    [Parameter, EditorRequired] public string For { get; set; } = "";
-
     /// <summary>The household's shopping list.</summary>
     [Parameter] public IReadOnlyList<ShoppingLine> List { get; set; } = [];
+
+    /// <summary>What these people are called together.</summary>
+    [Parameter, EditorRequired] public string For { get; set; } = "";
 
     /// <summary>The scanned product ticks this line off.</summary>
     [Parameter, EditorRequired] public EventCallback<string> OnTick { get; set; }
