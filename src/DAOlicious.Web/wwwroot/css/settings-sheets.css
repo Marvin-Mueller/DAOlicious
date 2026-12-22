@@ -83,3 +83,19 @@ button.settings-row {
    under the saved value until "Speichern". */
 .settings-row__changed { color: var(--color-text); font-weight: var(--weight-strong); }
 .settings-row__changed[hidden] { display: none; }
+
+/* The person page opens with who it is: their avatar, your own with the accent ring. */
+.person-head { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+.person-head__avatar {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--size-title-1);
+    font-weight: var(--weight-strong);
+    line-height: 1;
+}
+.person-head__avatar--me { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent); }

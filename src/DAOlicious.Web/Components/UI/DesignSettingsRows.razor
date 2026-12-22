@@ -4,10 +4,16 @@
 <section class="section" aria-labelledby="ds-settings">
     <h2 id="ds-settings" class="section__title">Einstellungen: Zeilen und Blatt</h2>
     <ul class="list">
+        <li><SettingsRow Href="/design" Initial="S" Title="Sam" Meta="Histaminintoleranz" Me="Du" /></li>
         <li><SettingsRow Href="/design" Initial="A" Title="Alex" Meta="Laktoseintoleranz" /></li>
         <li><SettingsRow Sheet="ds-settings-sheet" Icon="sun" Title="Darstellung" Meta="Automatisch · Salbei" /></li>
         <li><SettingsRow Href="/design" Icon="grid" Title="Bereiche" Meta="Alle an" /></li>
     </ul>
+    @* The head of a person page: a round initial, your own with the accent ring. *@
+    <div class="ds-person-heads">
+        <header class="person-head"><span class="person-head__avatar person-head__avatar--me" role="img" aria-label="Du">S</span><p class="page-title">Sam</p></header>
+        <header class="person-head"><span class="person-head__avatar" aria-hidden="true">A</span><p class="page-title">Alex</p></header>
+    </div>
     <SettingsSheet Id="ds-settings-sheet" Title="Darstellung">
         <p class="hint">Jede Einstellung öffnet sich gleich: Griff oben, Titel in der Mitte, × rechts.</p>
     </SettingsSheet>

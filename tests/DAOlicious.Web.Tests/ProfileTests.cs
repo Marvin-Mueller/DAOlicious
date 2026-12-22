@@ -320,16 +320,15 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         Assert.False(groups.InHousehold(kim.Id));
         Assert.True(groups.InHousehold(LactoseOnly.Id));
         var overview = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
-        var others = overview[overview.IndexOf("id=\"weitere\"", StringComparison.Ordinal)..];
-        Assert.Contains($"href=\"/profile/person/{kim.Id}\"", others, StringComparison.Ordinal);
+        Assert.Matches($"<li data-other[^>]*>\\s*<a href=\"/profile/person/{kim.Id}\"", overview);
 
         await Save(kim.Id, household: true);
         Assert.True(groups.InHousehold(kim.Id));
-        // "Weitere Personen" stays (with its add row), without Kim.
+        // Back in the household: no longer marked as another person, and one add row only.
         var after = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
-        var othersAfter = after[after.IndexOf("id=\"weitere\"", StringComparison.Ordinal)..];
-        Assert.DoesNotContain($"href=\"/profile/person/{kim.Id}\"", othersAfter, StringComparison.Ordinal);
-        Assert.Contains("href=\"/profile/person/new?household=0\"", othersAfter, StringComparison.Ordinal);
+        Assert.DoesNotMatch($"<li data-other[^>]*>\\s*<a href=\"/profile/person/{kim.Id}\"", after);
+        Assert.Contains($"href=\"/profile/person/{kim.Id}\"", after, StringComparison.Ordinal);
+        Assert.Equal(after.IndexOf("href=\"/profile/person/new", StringComparison.Ordinal), after.LastIndexOf("href=\"/profile/person/new", StringComparison.Ordinal));
     }
 
     [Fact]
