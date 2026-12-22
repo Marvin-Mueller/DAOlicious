@@ -54,7 +54,11 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
             shell.Loaded += async (_, _) =>
             {
                 var log = Path.Combine(FileSystem.AppDataDirectory, "probe.txt");
-                void Say(string line) => File.AppendAllText(log, DateTimeOffset.UtcNow.ToString("HH:mm:ss.fff ", System.Globalization.CultureInfo.InvariantCulture) + line + "\n");
+                void Say(string line)
+                {
+                    File.AppendAllText(log, DateTimeOffset.UtcNow.ToString("HH:mm:ss.fff ", System.Globalization.CultureInfo.InvariantCulture) + line + "\n");
+                }
+
                 await Task.Delay(6000);
                 Say("start");
                 try
