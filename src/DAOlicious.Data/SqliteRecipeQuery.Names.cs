@@ -118,15 +118,4 @@ public sealed partial class SqliteRecipeQuery
             .Select(c => c.Key)
             .Order(german)];
     }
-
-    /// <summary>
-    /// Canonical names of the lines the ingest rated as defining the dish (role "Defining"):
-    /// what a recipe is "made of", for variety in the week plan. Empty when no role was stored.
-    /// </summary>
-    internal static string[] MainNames(IEnumerable<RecipeIngredientDto> ingredients) =>
-        [.. ingredients
-            .Where(i => string.Equals(i.Role, nameof(StructuralRole.Defining), StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrWhiteSpace(i.CanonicalName))
-            .Select(i => i.CanonicalName)
-            .Distinct(StringComparer.Ordinal)];
 }

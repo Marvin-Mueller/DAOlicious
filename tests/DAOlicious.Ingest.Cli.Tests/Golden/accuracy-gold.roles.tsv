@@ -1,0 +1,394 @@
+# Generated from accuracy-gold.json with build_recipe_dict, without the LLM tie-breaker.
+# Per role: precision, recall, right lines / detected lines / expected lines.
+# defining	0.687	0.525	167/243/318
+# supporting	0.699	0.796	551/788/692
+# garnish	0.645	0.586	136/211/232
+# Differences: recipe, line, expected, detected, borderline (the LLM is asked).
+shakshuka	2 Knoblauchzehen, gepresst	supporting	garnish
+spaghetti-carbonara	3 Eier (Größe M)	defining	supporting	borderline
+spaghetti-carbonara	150 g Speck, gewürfelt	defining	supporting	borderline
+rahmschnitzel	250 g Champignons	supporting	defining
+rahmschnitzel	2 dl Rahm	supporting	defining
+linsen-dal	1 TL Kurkuma	garnish	supporting
+lachs-ofen	1 Zitrone	supporting	defining
+lachs-ofen	1 Bund Dill	garnish	supporting
+erdnuss-nudeln	2 Frühlingszwiebeln	garnish	supporting
+erdnuss-nudeln	1 EL Sesam	garnish	supporting
+erdnuss-nudeln	2 EL Honig	supporting	garnish
+pesto-genovese	1 Bund Basilikum	defining	supporting
+pesto-genovese	Olivenöl zum Braten	supporting	garnish
+pesto-genovese	2 Zehen Knoblauch, fein gehackt	supporting	garnish
+caesar-salat	2 Römersalatherzen	defining	supporting
+caesar-salat	50 g Croûtons	garnish	supporting
+moules-frites	150 ml trockener Weißwein	supporting	defining
+moules-frites	1 EL Butter zum Anbraten	supporting	garnish
+crevetten-risotto	1 kleine Zwiebel, in Ringen	supporting	garnish
+hummus	2 EL Tahin	defining	supporting
+hummus	1 Fladenbrot	supporting	defining
+birchermuesli	100 g Haferflocken	defining	supporting
+birchermuesli	etwas Zitronensaft	garnish	supporting
+apfelwaehe	1 ausgewallter Kuchenteig (ca. 32 cm Ø)	defining	supporting
+apfelwaehe	3 EL gemahlene Haselnüsse	supporting	garnish
+chili-con-carne	500 g Rinderhack	defining	supporting
+chili-con-carne	1 Dose Kidneybohnen (400 g)	defining	supporting
+chili-con-carne	½ TL Kreuzkümmel, gemahlen	garnish	supporting
+chili-con-carne	Rapsöl zum Frittieren	supporting	garnish
+guacamole	1 Bund frischer Koriander	garnish	supporting
+guacamole	1 Chilischote	garnish	supporting
+tiramisu	200 g Löffelbiskuits	defining	supporting	borderline
+minestrone	1 l Gemüsebrühe	supporting	defining
+minestrone	3 EL gutes Olivenöl	supporting	garnish
+minestrone	100 g Parmesan am Stück	garnish	supporting
+kuerbissuppe	20 g Ingwer, fein gerieben	supporting	defining
+kuerbissuppe	8 dl heisse Gemüsebouillon	supporting	defining
+kuerbissuppe	2 EL Kürbiskerne, geröstet	garnish	defining
+gerstensuppe	80 g Bündnerfleisch, in Streifen	supporting	defining
+gerstensuppe	1 l Fleischbouillon	supporting	defining
+ratatouille	2 Auberginen	defining	supporting	borderline
+ratatouille	1 Zucchini, in Würfeln	defining	supporting	borderline
+ratatouille	2 Peperoni	defining	supporting	borderline
+ratatouille	2 reife Tomaten	defining	supporting
+ratatouille	½ Knoblauchzehe	supporting	garnish
+ratatouille	etwas Olivenöl	supporting	garnish
+fondue	400 g Gruyère AOP	defining	supporting
+fondue	400 g Vacherin fribourgeois AOP	defining	supporting
+fondue	1 Schuss Weißwein	supporting	garnish
+fondue	1 Knoblauchzehe, halbiert	supporting	garnish
+raclette	4 Kartoffeln	defining	supporting	borderline
+aelplermagronen	300 g Makkaroni	defining	supporting	borderline
+aelplermagronen	600 g Kartoffeln, geschält und gewürfelt	supporting	defining	borderline
+aelplermagronen	etwas Butter für die Form	supporting	garnish
+spaetzle-pfanne	200 g Emmentaler, gerieben	defining	supporting
+kartoffelsalat	3 EL Rapsöl	supporting	garnish
+bratwurst-zwiebelsauce	2 dl Bratensauce	supporting	defining
+gulasch	600 g Zwiebeln, gewürfelt	defining	supporting	borderline
+gulasch	2 EL Rapsöl	supporting	garnish
+coq-au-vin	250 ml trockener Rotwein	defining	supporting	borderline
+coq-au-vin	60 g Butter, in Stücken	supporting	garnish
+lasagne	500 g Rindshackfleisch	defining	supporting	borderline
+lasagne	1 Stange Staudensellerie, gewürfelt	supporting	garnish
+pizza-margherita	2 dl Tomatensauce	defining	supporting	borderline
+pizza-margherita	150 g Mozzarella	defining	supporting
+risotto-funghi	30 g getrocknete Steinpilze	defining	supporting
+risotto-funghi	1 TL Butter	supporting	garnish
+gnocchi-salbei	12 Salbeiblätter	supporting	defining
+spaghetti-vongole	1 kg Venusmuscheln (Vongole)	defining	supporting
+spaghetti-vongole	2 Knoblauchzehen, gepresst	supporting	garnish
+spaghetti-vongole	2 rote Peperoncini	garnish	supporting
+saltimbocca	8 Scheiben Rohschinken	defining	supporting
+saltimbocca	2 EL Butter	supporting	garnish
+vitello-tonnato	1 kg Kalbsnuss	defining	supporting
+vitello-tonnato	1 Dose Thon, abgetropft	defining	supporting
+vitello-tonnato	3 EL Mayonnaise	defining	supporting
+vitello-tonnato	1 Spritzer Zitronensaft	supporting	garnish
+pad-thai	200 g Reisnudeln	defining	supporting	borderline
+pad-thai	200 g Crevetten	defining	supporting
+pad-thai	1 Ei, verquirlt	supporting	defining
+pad-thai	1 Bund Frühlingszwiebeln	garnish	supporting
+gruenes-curry	200 ml ungesüßte Kokosmilch	defining	supporting	borderline
+gruenes-curry	1 EL Fischsoße	supporting	garnish
+gruenes-curry	1 Bund Thai-Basilikum	garnish	defining
+gebratener-reis	300 g Langkornreis	defining	supporting
+gebratener-reis	1 EL Sesamöl	supporting	garnish
+gebratener-reis	3 Frühlingszwiebel(n), in Ringen	garnish	supporting
+ramen	3 EL helle Misopaste	defining	supporting
+ramen	4 Blätter Nori	garnish	supporting
+ramen	2 Bundzwiebeln mit Grün	garnish	supporting
+sushi	1 Gurke	supporting	defining
+sushi	50 ml Sojasauce	garnish	supporting
+teriyaki-lachs	1 EL gerösteter Sesam	garnish	supporting
+teriyaki-lachs	2 Frühlingszwiebeln	garnish	supporting
+sommerrollen	1 Bund Minze	garnish	supporting
+sommerrollen	100 g Erdnussbutter	supporting	defining
+sommerrollen	3 EL Hoisin-Sauce	supporting	garnish
+pho	100 g feine Reisnudeln	defining	supporting
+pho	400 g Rindfleisch, dünn geschnitten	defining	supporting
+pho	1.5 l Rinderbrühe	supporting	defining
+pho	2 Sternanis	garnish	supporting
+pho	150 g frische Sojasprossen	garnish	supporting
+bibimbap	200 g Reis, gekocht vom Vortag	defining	supporting
+butter-chicken	600 g Pouletschenkel, ausgebeint	defining	supporting
+butter-chicken	1 EL Butter zum Anbraten	supporting	defining
+butter-chicken	2 TL Garam Masala	garnish	supporting
+chana-masala	250 g gekochte Kichererbsen	defining	supporting	borderline
+chana-masala	1 Knoblauchzehe	supporting	garnish
+chana-masala	1 EL Garam masala	garnish	defining
+chana-masala	1 EL Rapsöl zum Braten	supporting	garnish
+lamm-korma	1 EL Ghee	supporting	garnish
+naan	500 g Weissmehl	defining	supporting
+naan	50 g Butter, flüssig	garnish	supporting
+falafel	1 Msp. gemahlener Kreuzkümmel	garnish	supporting
+falafel	100 g Tahini	supporting	defining
+falafel	4 EL HOLL-Rapsöl	supporting	garnish
+taboule	200 g feiner Bulgur	defining	supporting	borderline
+taboule	3 Bund Petersilie, gehackt	defining	supporting
+taboule	400 g vollreife Tomaten	supporting	defining	borderline
+taboule	1 TL Zitronensaft	supporting	garnish
+taboule	2 EL Olivenöl	supporting	garnish
+shawarma	4 Pita-Brote	defining	supporting	borderline
+moussaka	600 g Auberginen, in Scheiben	defining	supporting	borderline
+moussaka	500 g Lammhackfleisch	defining	supporting	borderline
+tzatziki-gyros	600 g Schweinshals, in Streifen	defining	supporting
+zopf	1 kg Weissmehl	defining	supporting
+zopf	30 g kalte Butter, in Würfeln	supporting	defining
+zopf	½ Würfel frische Hefe	supporting	garnish
+zopf	2 Stk. Eier	garnish	supporting
+zopf	2 EL Zucker	garnish	supporting
+gugelhopf	300 g Mehl (Type 405)	defining	supporting
+gugelhopf	250 g weiche Butter	defining	supporting	borderline
+rueblitorte	250 g Mandeln, gemahlen	defining	supporting
+rueblitorte	½ Zitrone, Saft	garnish	supporting
+rueblitorte	100 g Puderzucker	garnish	supporting
+schokoladenkuchen	100 g Butter (zimmerwarm)	defining	supporting
+brownies	150 g dunkle Schokolade (70 % Kakao), gehackt	defining	supporting	borderline
+brownies	Mehl zum Bestäuben	supporting	garnish
+brownies	100 g Baumnüsse	supporting	defining
+cheesecake	600 g Rahmfrischkäse	defining	supporting	borderline
+crepes	1.5 dl lauwarme Milch	defining	supporting	borderline
+crepes	2 Eier, verquirlt	defining	supporting
+crepes	1 TL Zucker	garnish	supporting
+pancakes	300 ml Buttermilch	defining	supporting	borderline
+pancakes	2 EL Ahornsirup	garnish	defining
+pancakes	125 g Heidelbeeren	garnish	supporting
+waffeln	300 g Mehl (Type 405)	defining	supporting	borderline
+waffeln	1 Prise Zucker	supporting	garnish
+mailaenderli	250 g Mehl, gesiebt	defining	supporting	borderline
+mailaenderli	125 g weiche Butter	defining	supporting
+zimtsterne	350 g geschälte, gemahlene Mandeln	defining	supporting	borderline
+zimtsterne	3 Eiweiss	defining	supporting	borderline
+zimtsterne	½ TL Zimtpulver	supporting	defining
+spitzbuben	300 g Mehl	defining	supporting	borderline
+spitzbuben	200 g Butter	defining	supporting
+basler-leckerli	250 g flüssiger Honig	defining	supporting	borderline
+basler-leckerli	250 g Mehl, gesiebt	defining	supporting
+panna-cotta	1 Vanilleschote, Mark	garnish	supporting
+panna-cotta	250 g Himbeeren	garnish	defining
+mousse-au-chocolat	4 Eier, getrennt	defining	supporting	borderline
+creme-brulee	3 Eigelbe	defining	supporting	borderline
+creme-brulee	1 Vanillestängel, längs aufgeschnitten	garnish	supporting
+meringues	4 Eiweiß	defining	supporting
+meringues	100 g Zucker	defining	supporting
+meringues	2 dl Doppelrahm	supporting	defining
+meringues	300 g Erdbeeren, geviertelt	garnish	supporting
+vermicelles	4 Meringues	garnish	supporting
+porridge	6 EL zarte Haferflocken	defining	supporting
+porridge	2,5 dl Milch	defining	supporting	borderline
+porridge	1 Banane	supporting	defining
+porridge	1 TL Zimt	garnish	supporting
+granola	2 EL Rapsöl	supporting	garnish
+granola	50 g Kokosflocken	garnish	supporting
+ruehrei	2 EL Schnittlauchröllchen	garnish	defining
+eggs-benedict	etwas Butter für die Form	supporting	garnish
+avocado-toast	4 Scheiben Vollkornbrot	defining	supporting
+avocado-toast	1 Bio-Limette, in Schnitzen	garnish	supporting
+avocado-toast	1 Prise Chiliflocken	garnish	supporting
+smoothie-bowl	2 reife Bananen	defining	supporting	borderline
+smoothie-bowl	200 g gefrorene Beeren	defining	supporting	borderline
+smoothie-bowl	1 EL Chiasamen	garnish	supporting
+smoothie-bowl	4 EL Granola	garnish	supporting
+quark-beeren	150 g tiefgekühlte Himbeeren	supporting	defining
+quark-beeren	3 EL Akazienhonig	garnish	supporting
+quark-beeren	50 g Baumnüsse, grob gehackt	garnish	supporting
+milchreis	½ Vanilleschote	garnish	supporting
+milchreis	200 g Apfelmus	supporting	defining
+fruehstuecks-burrito	4 Weizentortillas	defining	supporting
+fruehstuecks-burrito	1 Dose schwarze Bohnen	supporting	defining	borderline
+bircher-vegan	80 g feine Haferflocken	defining	supporting
+griechischer-salat	4 Tomaten	defining	supporting	borderline
+griechischer-salat	1 kleine Gurke, entkernt	defining	supporting
+griechischer-salat	100 g Feta, zerbröckelt	defining	supporting
+griechischer-salat	4 EL Olivenöl extra vergine	supporting	garnish
+nuesslisalat	100 g Speckwürfeli	supporting	defining
+nuesslisalat	1 Handvoll Croutons	garnish	supporting
+nuesslisalat	4 EL Sonnenblumenöl	supporting	garnish
+caprese	250 g Mozzarella di Bufala	defining	supporting
+waldorfsalat	1 grosser Apfel	defining	supporting
+linsensalat	150 g Feta, gewürfelt	supporting	defining
+linsensalat	0.5 dl Olivenöl	supporting	garnish
+quinoa-salat	1 Dose Kichererbsen	supporting	defining
+quinoa-salat	3 EL gutes Olivenöl	supporting	garnish
+couscous-salat	½ Salatgurke	supporting	defining
+couscous-salat	etwas Olivenöl	supporting	garnish
+thai-rindfleischsalat	40 g geröstete Erdnüsse, ungesalzen	garnish	supporting
+thai-rindfleischsalat	1 Salatgurke, in Scheiben	supporting	defining
+coleslaw	½ Weisskohl, fein gehobelt	defining	supporting	borderline
+coleslaw	1 Möhre(n)	supporting	defining	borderline
+asia-nudelsalat	250 g Soba-Nudeln	defining	supporting	borderline
+asia-nudelsalat	3 Frühlingszwiebel(n), in Ringen	garnish	supporting
+randensalat	1 EL Meerrettich, frisch gerieben	supporting	defining
+wurstsalat	1 TL mittelscharfer Senf	supporting	garnish
+wurstsalat	3 EL Rapsöl	supporting	garnish
+wurstsalat	3 EL Weissweinessig	supporting	garnish
+thunfischsalat	2 Dosen Thunfisch im eigenen Saft	defining	supporting
+thunfischsalat	Senf nach Belieben	supporting	garnish
+thunfischsalat	50 ml Olivenöl, kalt gepresst	supporting	garnish
+egli-knusper	1 Zitrone, in Schnitzen	garnish	supporting
+forelle-blau	50 g Mandelblättchen	supporting	defining
+forelle-blau	Butter zum Braten	supporting	defining
+forelle-blau	1 Zitrone, abgeriebene Schale und Saft	garnish	supporting
+dorsch-tomaten	300 g Cherrytomaten, halbiert	supporting	defining
+fischsuppe	4 Rotbarben, filetiert	defining	supporting
+fischsuppe	400 g Seeteufel	defining	supporting
+fischsuppe	1 Zehe Knoblauch	supporting	garnish
+fish-tacos	8 Maistortillas	defining	supporting	borderline
+fish-tacos	500 g Zanderfilet	defining	supporting
+fish-tacos	2 Limetten, Saft	garnish	supporting
+fish-tacos	1 Bund frischer Koriander	garnish	supporting
+lachs-tartar	3 Schalotten	supporting	defining	borderline
+lachs-tartar	2 EL Dill, gehackt	garnish	supporting
+lachs-tartar	4 Scheiben Toastbrot, entrindet	supporting	garnish
+garnelen-knoblauch	4 Knoblauchzehen, in Scheiben	defining	supporting
+garnelen-knoblauch	2 EL Olivenöl	defining	supporting
+garnelen-knoblauch	½ Bund glatte Petersilie	garnish	supporting
+hummer	1 TL Butter	supporting	defining
+hummer	1 Zitrone	garnish	defining
+calamari	1 Bio-Zitrone, in Scheiben	garnish	supporting
+jakobsmuscheln	300 g Erbsen	supporting	defining
+jakobsmuscheln	10 Minzeblätter	garnish	supporting
+sardinen-pasta	400 g Bucatini	defining	supporting
+kedgeree	250 g Basmatireis	defining	supporting
+kedgeree	1 EL Currypulver	supporting	garnish
+poulet-ofen	1 ganzes Poulet (ca. 1.2 kg)	defining	supporting
+poulet-ofen	½ Zitrone, Saft	supporting	defining
+poulet-ofen	½ Knoblauchzehe	supporting	garnish
+poulet-ofen	2 Zweige Rosmarin	garnish	supporting
+poulet-ofen	4 EL Olivenöl extra vergine	supporting	garnish
+schweinsbraten	5 dl Dunkelbier	supporting	defining
+schweinsbraten	2 EL grobkörniger Senf	supporting	garnish
+rindsfilet-wellington	800 g Rindsfilet am Stück	defining	supporting
+rindsfilet-wellington	1 Rolle Blätterteig	defining	supporting
+lammkarree	1 EL Thymianblättchen	garnish	supporting
+lammkarree	Olivenöl zum Braten	supporting	garnish
+cordon-bleu	4 Schweinsschnitzel	defining	supporting	borderline
+cordon-bleu	Bratbutter zum Braten	supporting	garnish
+hackbraten	700 g gemischtes Hackfleisch	defining	supporting	borderline
+frikadellen	1 TL mittelscharfer Senf	supporting	garnish
+frikadellen	1 EL Bratbutter	supporting	garnish
+pouletspiesse	2 Pouletbrüste	defining	supporting
+pouletspiesse	½ Limette	garnish	supporting
+kalbsleber	8 Blätter Salbei	garnish	supporting
+ossobuco	4 Kalbshaxen	defining	supporting	borderline
+spareribs	1.5 kg Schweinsrippen	defining	supporting
+spareribs	Paprikapulver	garnish	supporting
+burger	500 g Rindshackfleisch	defining	supporting
+burger	2 Essiggurken	garnish	supporting
+hotdog	4 EL Röstzwiebeln	garnish	supporting
+hotdog	2 EL Tomatenketchup	supporting	garnish
+pulled-pork	2 kg Schweineschulter	defining	supporting
+schinkengipfeli	1 großes Ei	garnish	supporting
+fleischkaese	3 Ei(er)	supporting	defining
+rindsvoressen	1 Flasche Rotwein	supporting	defining
+gemuese-wok	500 g Broccoli	defining	supporting	borderline
+gemuese-wok	2 EL Erdnussöl	supporting	garnish
+tofu-scramble	1 Block Tofu	defining	supporting
+tofu-scramble	½ TL gemahlene Kurkuma	garnish	supporting
+tofu-scramble	3 EL Hefeflocken	garnish	supporting
+tofu-scramble	1 EL Rapsöl zum Braten	supporting	garnish
+lupinen-burger	2 Möhren, gewürfelt	supporting	defining	borderline
+lupinen-burger	4 EL HOLL-Rapsöl	supporting	garnish
+gemuesecurry-linsen	1 Dose Kokosmilch (400 ml)	supporting	defining
+gemuesecurry-linsen	2 EL Currypaste	supporting	defining
+gemuesecurry-linsen	1 EL frischer Ingwer, gehackt	supporting	garnish
+bohnen-chili-vegan	250 g schwarze Bohnen, gekocht	defining	supporting
+bohnen-chili-vegan	½ Zwiebel	supporting	garnish
+kartoffel-lauch-suppe	5 dl Gemüsebouillon	supporting	defining
+broccoli-quiche	1 Rolle Mürbeteig	defining	supporting
+broccoli-quiche	300 g Brokkoli	defining	supporting
+zucchetti-gratin	10 Basilikumblätter	garnish	supporting
+pilz-stroganoff	300 g braune Champignons, in Scheiben	defining	supporting	borderline
+pilz-stroganoff	1 EL scharfer Senf	supporting	garnish
+auberginen-parmigiana	40 g Parmesan, gehobelt	supporting	defining
+auberginen-parmigiana	1 Bund Basilikum	garnish	supporting
+auberginen-parmigiana	3 EL gutes Olivenöl	supporting	garnish
+erbsensuppe	1 l Gemüsebrühe	supporting	defining
+erbsensuppe	3 EL Minze, gehackt	garnish	defining
+erbsensuppe	250 g Schlagsahne	garnish	supporting
+gazpacho	2 Knoblauchzehen, gepresst	supporting	garnish
+ofengemuese	500 g Süsskartoffeln	defining	supporting	borderline
+ofengemuese	100 g Feta, zerbröckelt	supporting	defining
+ofengemuese	3 Thymianzweige	garnish	supporting
+blumenkohl-curry	1 EL Curry	supporting	defining
+pasta-arrabbiata	1 Dose gehackte Pelati	defining	supporting	borderline
+pasta-arrabbiata	1 Knoblauchzehe	supporting	garnish
+spaghetti-aglio	3 Zehe/n Knoblauch	defining	supporting
+spaghetti-aglio	2 EL Olivenöl	defining	supporting
+spaghetti-aglio	1 Peperoncini, entkernt	supporting	defining
+tortellini-panna	100 g Parmesan am Stück	garnish	supporting
+ravioli-salbei	250 g Ricotta	supporting	defining
+ravioli-salbei	12 Salbeiblätter	garnish	supporting
+tagliatelle-lachs	150 g geräucherter Lachs	defining	supporting
+tagliatelle-lachs	2 cl Wodka	garnish	supporting
+mac-and-cheese	150 g geriebener Cheddar	defining	supporting
+mac-and-cheese	etwas Mehl zum Wenden	supporting	garnish
+pasta-puttanesca	500 g Tomaten, gewürfelt	defining	supporting
+pasta-puttanesca	12 Oliven, in Ringen	supporting	defining	borderline
+pasta-puttanesca	2 Zehen Knoblauch, fein gehackt	supporting	garnish
+pasta-puttanesca	4 EL Olivenöl extra vergine	supporting	garnish
+gnocchi-gorgonzola	100 g Baumnüsse	garnish	supporting
+polenta-pilze	250 g Maisgriess	defining	supporting	borderline
+polenta-pilze	200 g Champignons, geviertelt	defining	supporting	borderline
+polenta-pilze	1 Schuss Weißwein	supporting	garnish
+risotto-zitrone	250 g Carnaroli	defining	supporting
+risotto-zitrone	500 g grüner Spargel	supporting	defining
+risotto-zitrone	1 Zitrone, in Schnitzen	supporting	defining
+focaccia	300 g Weissmehl	defining	supporting
+focaccia	1 Rosmarinzweig	garnish	defining
+flammkuchen	200 g Crème fraîche	defining	supporting
+quiche-lorraine	500 g Kuchenteig	defining	supporting
+bruschetta	1 Ciabatta, in Scheiben	defining	supporting
+pizza-tonno	1 Dose Thunfisch, abgetropft	defining	supporting
+calzone	1 ausgewallter Pizzateig	defining	supporting
+arancini	300 g Risottoreis	defining	supporting
+arancini	2 EL Rapsöl	supporting	garnish
+enchiladas	8 Weizentortillas	defining	supporting
+quesadillas	285 g Mais (Dose), abgetropft	supporting	defining
+quesadillas	4 Scheiben Cheddar	defining	supporting
+nachos	200 g Tortilla-Chips	defining	supporting	borderline
+burrito-bowl	1 Tasse Reis	defining	supporting
+burrito-bowl	1 Dose schwarze Bohnen	defining	supporting	borderline
+burrito-bowl	1 Bio-Limette, in Schnitzen	garnish	supporting
+cervelat-grill	1 große Zwiebel	garnish	supporting
+chaeschuechli	1 Rolle Kuchenteig	defining	supporting
+chaeschuechli	80 g Bergkäse	defining	supporting
+capuns	500 g Spätzleteig	defining	supporting
+pizokel	200 g Buchweizenmehl	defining	supporting
+pizokel	300 g Wirz, in Streifen	supporting	defining
+pizokel	60 g Butter, in Stücken	supporting	garnish
+birnbrot	1 EL Birnbrotgewürz	garnish	defining
+birnbrot	1 EL Kirsch	supporting	garnish
+nusstorte	250 g Baumnusskerne, grob gehackt	defining	supporting
+zuger-kirschtorte	1 Biskuitboden	defining	supporting
+zuger-kirschtorte	2 Japonaisböden	defining	supporting
+zuger-kirschtorte	300 g Buttercreme	supporting	defining
+zuger-kirschtorte	2 EL Kirsch	supporting	defining
+zuger-kirschtorte	100 g Puderzucker	garnish	supporting
+caramelchoepfli	2 Eier, verquirlt	defining	supporting
+caramelchoepfli	1 Vanilleschote, Mark	garnish	supporting
+glühwein	2 Zimtstangen	garnish	supporting
+glühwein	4 Gewürznelken	garnish	supporting
+glühwein	1/2 EL Zucker	supporting	garnish
+heisse-schoggi	2 EL Zucker	garnish	supporting
+heisse-schoggi	2 dl Schlagrahm	garnish	supporting
+eistee	4 Beutel Schwarztee	defining	supporting	borderline
+pommes	2 TL edelsüsses Paprikapulver	garnish	supporting
+pommes	4 EL Aioli	supporting	defining
+reis-pilaw	300 g Basmati-Reis	defining	supporting
+reis-pilaw	3 EL Mandelstifte, geröstet	supporting	defining
+reis-pilaw	1 TL Gemüsebouillonpulver	supporting	garnish
+rotkraut	2 Äpfel	supporting	defining
+bechamel	250 ml Vollmilch	defining	supporting	borderline
+bechamel	50 g Butter	defining	supporting
+bechamel	50 g Mehl	defining	supporting
+sauce-hollandaise	3 Eigelbe	defining	supporting
+tomatensauce-basis	2 Zweige Basilikum	garnish	supporting
+tomatensauce-basis	2 EL Zucker	garnish	supporting
+pesto-rosso	150 g getrocknete Tomaten in Öl	defining	supporting
+salatsauce	1 dl Sonnenblumenöl	defining	supporting
+energiekugeln	80 g Cashewkerne, ungesalzen	defining	supporting
+energiekugeln	4 EL Kokosraspel	garnish	supporting
+apero-platte	120 g Rohschinken, dünn geschnitten	defining	supporting
+apero-platte	100 g Salami, in Scheiben	defining	supporting
+apero-platte	100 g Essiggurken, in Scheiben	garnish	supporting
+crostini-leber	½ Baguette, in Scheiben	defining	supporting
+spaetzli-pfanne	2 EL gehackter Peterli	garnish	supporting
+topfencreme	200 g Himbeeren	supporting	defining

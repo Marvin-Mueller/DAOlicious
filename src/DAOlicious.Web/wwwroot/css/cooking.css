@@ -27,6 +27,9 @@ body:has(.cook) .tabbar { display: none; }
     min-height: var(--topbar-h);
 }
 .cook__bar .icon-btn { flex-shrink: 0; }
+/* In the native app the system's bar has the buttons: only the progress line is left here. */
+[data-app] .cook__bar { min-height: var(--space-6); }
+[data-app] .cook__steps { padding-top: var(--space-3); }
 /* One segment per screen (prepare + steps), filled in ink up to the current one: the line is
    cut into segments by a mask, so js/cooking.js only sets the filled width. */
 .cook__progress {

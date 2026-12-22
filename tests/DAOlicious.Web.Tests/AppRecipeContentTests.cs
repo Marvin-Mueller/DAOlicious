@@ -45,7 +45,7 @@ public sealed partial class AppRecipeContentTests
             Assert.All(targets, target => Assert.Equal(FrameAction.Present, AppRoutes.Decide($"/recipe/{recipe.Id}", target)));
             Assert.All(targets.Index(), t => Assert.NotNull(recipes.Flag(recipe.Id, t.Index + 1)));
             Assert.DoesNotContain("popovertarget", html, StringComparison.Ordinal);
-            Assert.DoesNotContain("data-timer", html, StringComparison.Ordinal);
+            Assert.Contains("data-cook-timers", html, StringComparison.Ordinal);
         }
     }
 

@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import type { Page } from '@playwright/test';
 
 // Timer by dragging the ring (docs/plans/calm-recipe-details.md): a time named in the
 // step opens the large timer already set, with its end time; dragging around the ring and the
@@ -62,4 +63,62 @@ test('The clock in the bar sets a timer by hand; closing it starts nothing', asy
   await page.getByRole('button', { name: 'Zum Schritt' }).click();
   await expect(page.locator('[data-timer-hero]')).toBeHidden();
   await expect(page.locator('[data-cook-timers] .cook-timer')).toHaveCount(0);
+});
+
+test('The clock opens at its own time at once, not at the last timer\'s', async ({ page }) => {
+  await page.goto(cook);
+  const time = page.locator('[data-hero-left]');
+  await page.locator('[data-timer-new]').click();
+  await expect(time).toHaveText('5:00');
+  await page.getByRole('slider', { name: 'Dauer' }).press('PageUp');
+  await expect(time).toHaveText('10:00');
+  await page.getByRole('button', { name: 'Zum Schritt' }).click();
+
+  // Read right after the tap: the view also refreshes itself every second.
+  const shown = await page.evaluate(() => {
+    document.querySelector<HTMLElement>('[data-timer-new]')!.click();
+    return document.querySelector('[data-hero-left]')!.textContent;
+  });
+  expect(shown).toBe('5:00');
+});
+
+/** A page of the native app with a timer that finished a second ago and has not rung yet. */
+async function openAppPageWithFinishedTimer(page: Page) {
+  // The app's own page carries this mark (src/DAOlicious.App/wwwroot/index.html).
+  await page.addInitScript(() => {
+    new MutationObserver((_, seen) => {
+      if (!document.documentElement) return;
+      document.documentElement.setAttribute('data-app', '');
+      seen.disconnect();
+    }).observe(document, { childList: true });
+    if (localStorage.getItem('dao-cook-timers')) return;
+    const now = Date.now();
+    localStorage.setItem('dao-cook-timers', JSON.stringify([
+      { id: `${now}`, label: 'Ofen', start: now - 60_000, end: now - 1000, rung: false, clock: false, url: '/' },
+    ]));
+  });
+  await page.goto(cook);
+}
+
+const rung = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('dao-cook-timers') ?? '[]')[0]?.rung);
+
+test('In the native app a page nobody touched shows a finished timer but keeps its ring', async ({ page }) => {
+  await openAppPageWithFinishedTimer(page);
+  await expect(page.locator('[data-timer-hero]')).toBeVisible();
+  await expect(page.locator('[data-cook-announce]')).toContainText('Ofen');
+  await expect(page.locator('.cook-timer--done')).toHaveCount(1);
+  await page.waitForTimeout(2500); // two ticks
+  expect(await rung(page)).toBe(false);
+
+  // The first touch gives the page its sound, and the timer rings. The view shows only once.
+  await page.getByRole('button', { name: 'Zum Schritt' }).click();
+  await expect.poll(() => rung(page)).toBe(true);
+  await expect(page.locator('[data-timer-hero]')).toBeHidden();
+});
+
+test('In the native app a key gives the page its sound too', async ({ page }) => {
+  await openAppPageWithFinishedTimer(page);
+  await expect(page.locator('[data-timer-hero]')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect.poll(() => rung(page)).toBe(true);
 });

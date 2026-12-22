@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Histamine hints in the week plan and the "Today" card on the recipe list. Leftovers: the same dish
@@ -41,7 +41,7 @@ test('Week plan: same dish two days in a row shows the leftovers hint', async ({
   // Tidy up: remove both dishes; the hint goes with them.
   for (const day of [today, tomorrow]) {
     await page.goto(`/week?from=${day}`);
-    await afterPost(page, () => mealOn(day).locator('form[action="/week/remove"] button').first().click());
+    await afterPost(page, () => removeMeal(mealOn(day)));
   }
   await page.goto(`/week?from=${today}`);
   await expect(mealOn(today)).toHaveCount(0);
@@ -58,7 +58,7 @@ test('Week plan: fish or meat later in the week says to buy it fresh', async ({ 
   await expect(meal.locator('[data-tour=plan-fresh]')).toContainText(/schenkel: erst am Kochtag frisch kaufen/);
   await expectNoHorizontalScroll(page);
 
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
 });
 
@@ -89,7 +89,7 @@ test('Recipe list: today\'s dish shows on the Today card, tapping it opens the r
     .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) })
     // The slot label, not the whole card: the move sheet's meal options say "Frühstück" too.
     .filter({ has: page.locator('.plan-meal__slot', { hasText: 'Frühstück' }) });
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
 });
 
@@ -106,7 +106,7 @@ test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the T
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })
     // The slot label, not the whole card: the move sheet's meal options say "Frühstück" too.
     .filter({ has: page.locator('.plan-meal__slot', { hasText: 'Frühstück' }) });
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
 });
 
@@ -142,6 +142,6 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
   const meal = page
     .locator('.plan-day', { has: page.locator(`a[href*="day=${later}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
 });

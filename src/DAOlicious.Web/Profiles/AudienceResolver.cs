@@ -62,7 +62,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public const string AllKey = PartySelection.AllKey;
 
     /// <summary>Local hour at which a day's selection falls back to the default group.</summary>
-    public const int ResetHour = 4;
+    public const int ResetHour = PartySelection.ResetHour;
 
     /// <summary>All people in display order.</summary>
     public IReadOnlyList<PersonProfile> People => people.GetAll();
@@ -84,12 +84,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
             : 0;
 
     /// <summary>Guests after a tap on the stepper: "plus" or "minus", within 0..<see cref="Portions.MaxGuests"/>.</summary>
-    public static int NextGuests(int current, string? change) => change switch
-    {
-        "plus" => Math.Min(current + 1, Portions.MaxGuests),
-        "minus" => Math.Max(current - 1, 0),
-        _ => current,
-    };
+    public static int NextGuests(int current, string? change) => PartySelection.NextGuests(current, change);
 
     /// <summary>
     /// Resolves the audience for a selection key. Without a valid choice: the default group
@@ -99,33 +94,14 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public ActiveAudience Resolve(string? key, string? ownPersonId = null)
     {
         var party = PartySelection.Resolve(key, ownPersonId, people.GetAll(), groups.GetAll());
-        var label = (party.Group, party.IsEveryone && party.HouseholdSize > 1) switch
-        {
-            ({ } named, _) => TextRef.Raw(named.Name),
-            (null, true) => new TextRef("Audience.Everyone"),
-            _ => TextRef.List(party.People.Select(p => p.Name)),
-        };
-
-        return new ActiveAudience(party.Key, label, party.People, party.Group?.Id, party.IsEveryone);
+        return new ActiveAudience(party.Key, PartyText.Label(party), party.People, party.Group?.Id, party.IsEveryone);
     }
 
     /// <summary>Selection key after tapping a person: adds or removes them, never empties the selection.</summary>
     public string Toggle(ActiveAudience current, string? personId)
     {
         ArgumentNullException.ThrowIfNull(current);
-        var all = people.GetAll();
-        if (!all.Any(p => p.Id == personId))
-        {
-            return current.Key;
-        }
-
-        var ids = current.People.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        if (!ids.Remove(personId!))
-        {
-            _ = ids.Add(personId!);
-        }
-
-        return ids.Count == 0 ? current.Key : string.Join(',', all.Where(p => ids.Contains(p.Id)).Select(p => p.Id));
+        return PartySelection.Toggle(current.Key, current.People, personId, people.GetAll());
     }
 
     /// <summary>Today's date in the household's zone (the week plan's "today").</summary>
@@ -153,17 +129,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public DateTime ToLocal(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
 
     /// <summary>When a selection made now expires: the next <see cref="ResetHour"/> o'clock local time.</summary>
-    public DateTimeOffset NextReset()
-    {
-        var local = TimeZoneInfo.ConvertTime(time.GetUtcNow(), zone);
-        var reset = local.Date.AddHours(ResetHour);
-        if (local.TimeOfDay >= TimeSpan.FromHours(ResetHour))
-        {
-            reset = reset.AddDays(1);
-        }
-
-        return new DateTimeOffset(reset, zone.GetUtcOffset(reset));
-    }
+    public DateTimeOffset NextReset() => PartySelection.NextReset(time.GetUtcNow(), zone);
 
     /// <summary>
     /// How long "today" stands: until midnight, or until <see cref="NextReset"/> after it. A page
