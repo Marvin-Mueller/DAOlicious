@@ -118,6 +118,21 @@ public partial class FishNameTests
     [InlineData("räucherstörfilet")]
     [InlineData("blauhaifilet")]
     [InlineData("dornhai")]
+    [InlineData("brachsenfilet")]
+    [InlineData("brachsmen")]
+    [InlineData("turbotfilet")]
+    [InlineData("glattbuttfilet")]
+    [InlineData("barbenfilet")]
+    [InlineData("flussbarbe")]
+    [InlineData("rouget")]
+    [InlineData("meeraal")]
+    [InlineData("plötzenfilet")]
+    [InlineData("kingklip")]
+    [InlineData("kingfishfilet")]
+    [InlineData("kingfish steaks")]
+    [InlineData("sushi")]
+    [InlineData("gemischtes sushi")]
+    [InlineData("sashimi")]
     public void FishAllergy_IsNeverGreen(string name)
     {
         var settings = new IntoleranceSettings(HistamineActive: false, LactoseActive: false, AssumeFresh: true, Avoid: FoodTraits.Fish);
@@ -125,19 +140,22 @@ public partial class FishNameTests
         Assert.NotEqual(Verdict.Green, new RecipeScorer(Kb, Kb).Score([line], settings).Verdict);
     }
 
-    /// <summary>The cream horn is filled with whipped cream; roe spread holds little milk, if any.</summary>
+    /// <summary>The cream horn is filled with whipped cream, some sushi with cream cheese; roe spread holds little milk, if any.</summary>
     [Theory]
     [InlineData("schillerlocken", LactoseLoad.High)]
     [InlineData("taramas", LactoseLoad.Low)]
     [InlineData("taramosalata", LactoseLoad.Low)]
+    [InlineData("sushi", LactoseLoad.High)]
     public void ProductThatMayHoldMilk_CarriesItsLactose(string name, LactoseLoad load) =>
         Assert.Equal(load, Matcher.Match(name, $"250 g {name}").Lactose);
 
-    [Fact]
-    public void Schillerlocken_AreNeverGreenForLactose()
+    [Theory]
+    [InlineData("4 Schillerlocken", "schillerlocken")]
+    [InlineData("12 Stück Sushi", "sushi")]
+    public void ProductWithACreamFilling_IsNeverGreenForLactose(string raw, string name)
     {
         var settings = new IntoleranceSettings(HistamineActive: false, LactoseActive: true, AssumeFresh: true, Avoid: FoodTraits.None);
-        var line = new RecipeIngredient("4 Schillerlocken", "schillerlocken", null, StructuralRole.Supporting, CookingContext.Any);
+        var line = new RecipeIngredient(raw, name, null, StructuralRole.Supporting, CookingContext.Any);
         Assert.NotEqual(Verdict.Green, new RecipeScorer(Kb, Kb).Score([line], settings).Verdict);
     }
 
@@ -224,6 +242,75 @@ public partial class FishNameTests
         Assert.False(match.Contains.HasFlag(FoodTraits.Fish));
     }
 
+    /// <summary>"…sen" before a word with f holds the letters of "senf"; mustard itself brings its own f.</summary>
+    [Theory]
+    [InlineData("brachsenfilet", false)]
+    [InlineData("gemsenfilet", false)]
+    [InlineData("hasenfilets", false)]
+    [InlineData("hülsenfrüchte", false)]
+    [InlineData("honigsenffilet", true)]
+    [InlineData("feigensenffrüchte", true)]
+    [InlineData("senffilet", true)]
+    [InlineData("senfilet", true)]
+    [InlineData("dijonsenf", true)]
+    [InlineData("rosenfilet mit senf", true)]
+    public void Mustard_IsOnlyWhereTheWordSaysSo(string name, bool mustard) =>
+        Assert.Equal(mustard, Matcher.Match(name, $"200 g {name}").Contains.HasFlag(FoodTraits.Mustard));
+
+    /// <summary>Game sausage is commonly made with pork or its fat: naming the game must not hide that.</summary>
+    [Theory]
+    [InlineData("gamssalami")]
+    [InlineData("gamssalsiz")]
+    [InlineData("gemssalami")]
+    [InlineData("hirschsalsiz")]
+    [InlineData("hirschsalami")]
+    public void GameSausage_MayHoldPork(string name)
+    {
+        var match = Matcher.Match(name, $"100 g {name}");
+        Assert.True(match.Contains.HasFlag(FoodTraits.MammalMeat));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Pork));
+    }
+
+    [Theory]
+    [InlineData("gemspfeffer", true)]
+    [InlineData("gemsfilet", true)]
+    [InlineData("gems-rücken", true)]
+    [InlineData("gemsen", true)]
+    [InlineData("gämse", true)]
+    [InlineData("gams", true)]
+    [InlineData("little gems", false)]
+    [InlineData("baby-gems", false)]
+    [InlineData("gemswurz", false)]
+    [InlineData("gamswurz", false)]
+    [InlineData("gämswurz", false)]
+    public void Chamois_IsGameAndNoLettuceOrPlant(string name, bool game) =>
+        Assert.Equal(game, Matcher.Match(name, $"2 {name}").Contains.HasFlag(FoodTraits.MammalMeat));
+
+    /// <summary>A lettuce next to mince says nothing about the mince.</summary>
+    [Fact]
+    public void LittleGemsWithMince_MayStillHoldPork() =>
+        Assert.True(Matcher.Match("little gems", "2 Little Gems mit Hackfleisch").MayContain.HasFlag(FoodTraits.Pork));
+
+    /// <summary>Sushi names no filling: whatever is common in it may be, and no more is claimed.</summary>
+    [Theory]
+    [InlineData("sushi")]
+    [InlineData("gemischtes sushi")]
+    public void Sushi_MayHoldWhatIsCommonInIt(string name)
+    {
+        const FoodTraits common = FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs | FoodTraits.Egg
+            | FoodTraits.Milk | FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Sesame | FoodTraits.Mustard;
+        var match = Matcher.Match(name, $"12 Stück {name}");
+        Assert.Equal(FoodTraits.None, match.Contains);
+        Assert.Equal(common, match.MayContain);
+    }
+
+    [Theory]
+    [InlineData("sushi-reis")]
+    [InlineData("sushireis")]
+    [InlineData("reis für sushi")]
+    public void RiceForSushi_IsNoSushi(string name) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(name, $"300 g {name}").MayContain);
+
     /// <summary>Fish livers are no mammal meat, butterfish no butter.</summary>
     [Theory]
     [InlineData("dorschleber", FoodTraits.Meat | FoodTraits.MammalMeat)]
@@ -239,6 +326,8 @@ public partial class FishNameTests
 
     [Theory]
     [InlineData("bacalao")]
+    [InlineData("baccalà")]
+    [InlineData("baccala")]
     [InlineData("bottarga")]
     [InlineData("taramas")]
     [InlineData("taramosalata")]
@@ -261,6 +350,13 @@ public partial class FishNameTests
     [InlineData("charlotte")]
     [InlineData("ammerland butter")]
     [InlineData("schlemmerland käse")]
+    [InlineData("rhabarber")]
+    [InlineData("barbecuesauce")]
+    [InlineData("barbera")]
+    [InlineData("berliner krapfen")]
+    [InlineData("turbotomaten")]
+    [InlineData("kingfisher bier")]
+    [InlineData("plötzlich")]
     [InlineData("grapefruit (kerne entfernen, falls sie stören)")]
     [InlineData("unagi-sauce")]
     public void WordThatOnlyHoldsAFishName_IsNoFish(string name) =>
