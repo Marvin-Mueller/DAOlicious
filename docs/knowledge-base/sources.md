@@ -81,7 +81,7 @@
   alternative ("Hackfleisch oder veganes Hack" stays meat).
 - A spice mix named after meat ("Gyrosgewürz", "Hähnchen-Gewürzmischung") never takes the meat of
   its first part; every other trait stays, and nightshades depend on the product. Seasonings named
-  after broth, meat extract, bacon, ham or animal fat ("Rinderbrühgewürz", "Speckgewürz") keep the
+  after broth, meat extract, bacon, ham, gravy or animal fat ("Rinderbrühgewürz", "Speckgewürz") keep the
   meat: there the name says what is inside. "Schmalzgewürz" and "Hühnersuppengewürz" can mean
   either and keep it too. Written with a space ("Hähnchen Gewürz", "Gyros Gewürz") it stays meat,
   because the line may list both.

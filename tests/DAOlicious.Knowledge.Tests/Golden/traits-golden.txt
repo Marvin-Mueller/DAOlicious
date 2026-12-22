@@ -1023,3 +1023,4 @@ Kräuter wild                           => - ; -
 1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
 10 Holunderblütendolden                => - ; -
 200 g Nachos                           => - ; -
+4 Butternuss-Cookies                   => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods

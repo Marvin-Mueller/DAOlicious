@@ -129,6 +129,10 @@ public class TraitMatcherTests
     [InlineData("Rinderfettgewürz")]
     [InlineData("Rindertalg-Gewürz")]
     [InlineData("Hühnersuppengewürz")]
+    [InlineData("Bratensaftgewürz")]
+    [InlineData("Bratensaucengewürz")]
+    [InlineData("Bratensaucen-Gewürz")]
+    [InlineData("Bratensossengewürz")]
     public void SeasoningNamedAfterItsContent_KeepsItsMeat(string text)
     {
         var match = Matcher.Match(string.Empty, text);
@@ -167,6 +171,16 @@ public class TraitMatcherTests
     [InlineData("Butternuss-Gebäck")]
     [InlineData("Butternuss-Eis")]
     [InlineData("Butternusskekse")]
+    [InlineData("Butternuss-Cookies")]
+    [InlineData("Butternuss Cookies")]
+    [InlineData("Butternuss-Muffins")]
+    [InlineData("Butternuss Muffins")]
+    [InlineData("Butternuss-Creme")]
+    [InlineData("Butternuss-Plätzli")]
+    [InlineData("Butternuss-Guetzli")]
+    [InlineData("Butternuss-Riegel")]
+    [InlineData("Butternuss-Zauberling")]
+    [InlineData("Bio-Butternuss-Zauberling")]
     public void ButterNutPastry_KeepsMilkAndNutsInEverySpelling(string text) =>
         Assert.True(Matcher.Match(string.Empty, text).Contains.HasFlag(FoodTraits.Milk | FoodTraits.TreeNuts));
 
@@ -174,8 +188,21 @@ public class TraitMatcherTests
     [InlineData("Butternuss, gewürfelt")]
     [InlineData("Butternuss-Kürbis")]
     [InlineData("Butternuss Kürbis")]
+    [InlineData("Butternuss-Würfel")]
+    [InlineData("Butternuss-Püree")]
+    [InlineData("Butternuss-Hälften")]
+    [InlineData("Butternuss in Würfeln")]
+    [InlineData("Butternuss- oder Hokkaidokürbis")]
+    [InlineData("Butternuss - gewürfelt")]
     public void ButternutSquash_HasNoMilkAndNoNuts(string text) =>
         Assert.Equal(FoodTraits.None, Matcher.Match(string.Empty, text).Contains);
+
+    [Theory]
+    [InlineData("Eiertomaten", false)]
+    [InlineData("Eiertomatensalat", true)]
+    [InlineData("Eiertomatenpfanne", true)]
+    public void EggTomato_HidesNoEggOfADish(string text, bool egg) =>
+        Assert.Equal(egg, Matcher.Match(string.Empty, text).Contains.HasFlag(FoodTraits.Egg));
 
     [Fact]
     public void SpiceMix_KeepsOtherTraits_AndNamesNoSpeciesInTheTitle()

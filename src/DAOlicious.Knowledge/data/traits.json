@@ -97,7 +97,9 @@
   //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
   //   notBefore words (by their start) that rule the entry out when one comes right after the key:
-  //             "Butternuss" is a squash, "Butternuss-Kekse" are not
+  //             "Butternuss" is a squash, "Butternuss Kekse" are not
+  //   hyphenBefore words (by their start) the entry holds before when a hyphen joins them; any
+  //             other hyphenated word rules it out: "Butternuss-Würfel", but not "Butternuss-Cookies"
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
   // Longest match wins: an entry without traits neutralizes shorter
@@ -863,9 +865,12 @@
     { "key": "butterbohne", "match": "part",   "contains": ["Legumes", "Gos", "Nickel"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
     // Word, not part: "Butternussecken" and "Butternusskuchen" are made with butter and nuts.
-    // "notBefore" keeps the same pastry with a hyphen or a space ("Butternuss-Ecken") butter and nuts.
+    // "hyphenBefore" and "notBefore" keep the same pastry with a hyphen ("Butternuss-Ecken") or a
+    // space ("Butternuss Ecken") butter and nuts.
     { "key": "butternuss",  "match": "word",   "note": "Butternut squash: no butter, no nut",
-      "notBefore": ["ecke", "eis", "gebaeck", "hoernchen", "keks", "kipferl", "kuchen", "makrone", "plaetzchen", "schnitte", "stollen", "torte"] },
+      "hyphenBefore": ["fleisch", "haelfte", "kuerbis", "pueree", "scheibe", "spalte", "squash", "stueck", "wuerfel"],
+      "notBefore": ["brot", "brownie", "cookie", "creme", "ecke", "eis", "fuellung", "gebaeck", "guetzli", "hoernchen", "keks", "kipferl", "kuchen", "makrone", "muffin",
+                    "plaetzchen", "plaetzli", "riegel", "schnitte", "stollen", "streusel", "taler", "torte", "waffel", "zopf"] },
     { "key": "butternusskuerbis", "match": "part", "note": "Butternut squash: no butter, no nut" },
     { "key": "nusskuerbis", "match": "prefix", "note": "Butternut squash" },
     // Plants, mushrooms and animals named after butter for their colour or texture: no milk.
@@ -2139,7 +2144,9 @@
     { "key": "melanzan",    "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
         { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
-    { "key": "eiertomate",  "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "alternativesOf": "tomate", "note": "Egg-shaped tomato, no egg" },
+    // Word, not part: "Eiertomatensalat" can hold real eggs.
+    { "key": "eiertomate",  "match": "word",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "alternativesOf": "tomate", "note": "Egg-shaped tomato, no egg" },
+    { "key": "eiertomaten", "match": "word",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "alternativesOf": "tomate", "note": "Egg-shaped tomatoes, no egg" },
     { "key": "eierfrucht",  "match": "part",   "contains": ["Nightshades"], "note": "Aubergine, no egg",
       "alternatives": [
         { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
