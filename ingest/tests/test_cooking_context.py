@@ -12,6 +12,7 @@ from daolicious_ingest.cooking_context import (
     context_from_line,
     detect_context,
 )
+from daolicious_ingest.parse_ingredients import parse_ingredient
 
 # ─── Line hints ──────────────────────────────────────────────────────────────
 
@@ -310,3 +311,46 @@ def test_unwhipped_egg_white_keeps_keyword_count() -> None:
 def test_egg_white_protein_powder_is_not_whipped_white() -> None:
     steps = ["Eiweißpulver mit der Milch steif schlagen."]
     assert detect_context("30 g Eiweißpulver", "eiweißpulver", steps) != RAW_TOPPING
+
+
+# ─── Nuts: the step says "Walnüsse", the line "gemahlene Walnüsse" ────────────
+
+_NUT_CAKE = ["Mehl und {} unterheben.", "Den Teig in die Form füllen und backen."]
+
+
+@pytest.mark.parametrize(
+    ("line", "in_step"),
+    [
+        ("100 g Walnüsse", "Walnüsse zum Teig"),
+        ("100 g Walnüsse, gemahlen", "Walnüsse zum Teig"),
+        ("100 g gemahlene Walnüsse", "Walnüsse zum Teig"),
+        ("100 g gemahlene Walnüsse", "die gemahlenen Walnüsse zum Teig"),
+        ("50 g grob gehackte Walnüsse", "Walnüsse zum Teig"),
+        ("10 Walnüsse", "Teig mit den Walnüssen"),
+        ("200 g Haselnüsse", "Haselnüsse zum Teig"),
+        ("100 g gemahlene Mandeln", "Mandeln zum Teig"),
+    ],
+)
+def test_nuts_in_a_dough_are_baking_from_line_and_steps(line: str, in_step: str) -> None:
+    steps = [step.format(in_step) for step in _NUT_CAKE]
+    assert detect_context(line, parse_ingredient(line).name, steps) == BAKING
+
+
+def test_full_name_in_a_step_beats_the_bare_noun() -> None:
+    # The bare "Mandeln" on top are another line; the ground ones only go into the dough.
+    steps = [
+        "Gemahlene Mandeln unter den Teig kneten.",
+        "Mit Mandeln bestreuen. Mit Mandeln garnieren.",
+    ]
+    assert detect_context("100 g gemahlene Mandeln", "gemahlene mandeln", steps) == BAKING
+
+
+@pytest.mark.parametrize(
+    ("name", "steps"),
+    [
+        ("getrocknete tomaten", ["Die Tomaten in die Sauce rühren und köcheln lassen."]),
+        ("topfen", ["Den Teig in zwei Töpfen backen."]),
+    ],
+)
+def test_other_food_is_not_a_mention(name: str, steps: list[str]) -> None:
+    assert detect_context(name, name, steps) == ANY

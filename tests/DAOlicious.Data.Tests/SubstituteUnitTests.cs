@@ -38,6 +38,24 @@ public sealed class SubstituteUnitTests
         Assert.Equal("Agar-Agar", line.Segments[1].Substitute);
     }
 
+    [Theory]
+    [InlineData("10 Walnüsse", 10, 4, "40 g ")]
+    [InlineData("12 Baumnusshälften", 12, 2, "25 g ")]
+    // 12 halves are 24 g, rounded to a kitchen amount.
+    public void NutsInPieces_BecomeGramsOfSeeds_NotAsManySeeds(string raw, double count, double grams, string amount)
+    {
+        var seeds = new SubstitutionDto("Gemahlene Kürbiskerne", "Baking", "Noticeable", "", Units: [new(["Stück", "Stk"], 1, grams, "g")]);
+        var cake = Panna() with
+        {
+            Ingredients = [new(raw, "walnuss", count, null, "Supporting")],
+            Flags = [new("Walnüsse", "Supporting", "WellTolerated", [], false, "None", seeds, Contains: ["TreeNuts"], Alternatives: [seeds], CanonicalName: "walnuss")],
+        };
+
+        var segments = Assert.Single(AdaptedRecipe.For(cake)!.Lines).Segments;
+
+        Assert.Equal([amount, "Gemahlene Kürbiskerne"], segments.Select(s => s.Substitute ?? s.Text));
+    }
+
     [Fact]
     public void Line_ScalesWithThePortions_InTheNewUnit()
     {

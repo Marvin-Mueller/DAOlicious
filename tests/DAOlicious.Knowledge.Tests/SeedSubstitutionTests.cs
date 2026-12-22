@@ -96,6 +96,8 @@ public class SeedSubstitutionTests
     [InlineData("Walnusshälften", "walnusshälfte")]
     [InlineData("Baumnusskerne", "baumnusskern")]
     [InlineData("Baumnusshälften", "baumnusshälfte")]
+    [InlineData("Walnussmehl", "walnussmehl")]
+    [InlineData("Walnussstücke", "walnussstücke")]
     public void WalnutsInBaking_GetGroundPumpkinSeeds(string text, string canonical)
     {
         var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Baking), s => s.ToDisplay == "Gemahlene Kürbiskerne");
