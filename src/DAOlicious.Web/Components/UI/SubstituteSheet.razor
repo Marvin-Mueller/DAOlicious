@@ -13,77 +13,33 @@
         <h2 id="@($"{Id}-title")" class="sheet__title">@T["Swap.Sheet.Title", Sub.ToDisplay, Flag.DisplayName]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
-    <dl class="facts">
-        <dt>@T["Swap.Sheet.Amount"]</dt>
-        <dd>@T.Amount(Sub)</dd>
-        @if (T.Use(Sub) is { } use)
-        {
-            <dt>@T["Swap.Sheet.Use"]</dt>
-            <dd>@use</dd>
-        }
-        @if (T.Taste(Sub) is { } taste)
-        {
-            <dt>@T["Swap.Sheet.Taste"]</dt>
-            <dd>@taste</dd>
-        }
-        @if (T.Fit(Flag, Sub, People, chosen: true) is { } brings)
-        {
-            <dt>@T["Swap.Sheet.Brings"]</dt>
-            <dd>@brings</dd>
-        }
-        @if (Sub.Note is { Length: > 0 } note)
-        {
-            <dt>@T["Swap.Sheet.Note"]</dt>
-            <dd>@note</dd>
-        }
-    </dl>
-    @if (Sub.Product is { Length: > 0 } product)
-    {
-        <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product</span></p>
-    }
-    @if (_pick?.IsPicked(Flag, Sub) == true)
-    {
-        <form class="swap-sheet__picked" method="post" action="/recipes/choose-substitute" data-enhance>
-            <AntiforgeryToken />
-            <input type="hidden" name="recipeId" value="@_pick.RecipeId" />
-            <input type="hidden" name="original" value="@_pick.Original" />
-            <input type="hidden" name="substitute" value="" />
-            <span>@T["Swap.Sheet.Picked"]</span>
-            <button type="submit" class="btn btn--quiet" data-testid="swap-unpick">@T["Swap.Sheet.Unpick"]</button>
-        </form>
-    }
-    @if (Others.Count > 0)
-    {
-        <h3 class="swap-sheet__group">@T["Swap.Sheet.Others"]</h3>
-        <ul class="swap-sheet__others">
-            @foreach (var other in Others)
+    <SubstituteFacts Flag="Flag" Sub="Sub" People="People">
+        <Picked>
+            @if (_pick?.IsPicked(Flag, Sub) == true)
             {
-                <li>
-                    <span class="swap-sheet__name">
-                        @(other.LabelCheck ? T["Swap.Sheet.LabelCheck", other.ToDisplay] : other.ToDisplay)
-                        @if (T.SwapDetail(other) is { } detail)
-                        {
-                            <span class="why__detail">@detail</span>
-                        }
-                    </span>
-                    @if (T.Fit(Flag, other, People, chosen: false) is { } fit)
-                    {
-                        <span class="swap-sheet__fit">@fit</span>
-                    }
-                    @if (PickKey(other) is { } key)
-                    {
-                        <form method="post" action="/recipes/choose-substitute" data-enhance>
-                            <AntiforgeryToken />
-                            <input type="hidden" name="recipeId" value="@_pick!.RecipeId" />
-                            <input type="hidden" name="original" value="@_pick.Original" />
-                            <input type="hidden" name="substitute" value="@key" />
-                            <button type="submit" class="btn btn--secondary swap-sheet__pick" data-testid="swap-pick">@T["Swap.Sheet.Pick"]<span class="visually-hidden">: @other.ToDisplay</span></button>
-                        </form>
-                    }
-                </li>
+                <form class="swap-sheet__picked" method="post" action="/recipes/choose-substitute" data-enhance>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@_pick.RecipeId" />
+                    <input type="hidden" name="original" value="@_pick.Original" />
+                    <input type="hidden" name="substitute" value="" />
+                    <span>@T["Swap.Sheet.Picked"]</span>
+                    <button type="submit" class="btn btn--quiet" data-testid="swap-unpick">@T["Swap.Sheet.Unpick"]</button>
+                </form>
             }
-        </ul>
-    }
+        </Picked>
+        <Pick Context="other">
+            @if (PickKey(other) is { } key)
+            {
+                <form method="post" action="/recipes/choose-substitute" data-enhance>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@_pick!.RecipeId" />
+                    <input type="hidden" name="original" value="@_pick.Original" />
+                    <input type="hidden" name="substitute" value="@key" />
+                    <button type="submit" class="btn btn--secondary swap-sheet__pick" data-testid="swap-pick">@T["Swap.Sheet.Pick"]<span class="visually-hidden">: @other.ToDisplay</span></button>
+                </form>
+            }
+        </Pick>
+    </SubstituteFacts>
 </div>
 
 @code {
@@ -114,8 +70,4 @@
     /// <summary>The stored key to post for a candidate that fits everyone of the party; null = no button.</summary>
     private string? PickKey(SubstitutionDto other) =>
         _pick is not null && SubstituteFit.For(Flag, other, [.. People.Select(p => p.Settings)]).FitsAll ? _pick.KeyOf(Flag, other) : null;
-
-    /// <summary>The flag's other stored candidates, in the knowledge base's order.</summary>
-    private IReadOnlyList<SubstitutionDto> Others =>
-        [.. (Flag.Alternatives ?? []).Where(a => !string.Equals(a.ToDisplay, Sub.ToDisplay, StringComparison.OrdinalIgnoreCase))];
 }
