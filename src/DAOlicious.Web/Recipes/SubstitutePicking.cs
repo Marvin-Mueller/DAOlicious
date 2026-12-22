@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Recipes;
 public static class SubstitutePicking
 {
     /// <summary>Anchor of the "why" rows on the recipe page, where the picked substitute shows.</summary>
-    public const string Anchor = "warum";
+    public const string Anchor = RecipeSections.Verdict;
 
     /// <summary>
     /// Maps <c>POST /recipes/choose-substitute</c>: <c>recipeId</c>, <c>original</c> (canonical name)

@@ -1,5 +1,4 @@
 using DAOlicious.Data;
-using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Appearance;
 
@@ -25,12 +24,4 @@ public static class MeasurePreference
 
     /// <summary>Value used in links and the cookie.</summary>
     public static string Key(MeasureSystem system) => system == MeasureSystem.Us ? "us" : "metrisch";
-
-    /// <summary>The US unit words in the language shown.</summary>
-    public static UsUnitNames UsNames(Texts t)
-    {
-        ArgumentNullException.ThrowIfNull(t);
-        return new(t["Measures.Unit.Cup"], t["Measures.Unit.Cups"], t["Measures.Unit.Tbsp"], t["Measures.Unit.Tsp"],
-            t["Measures.Unit.Oz"], t["Measures.Unit.Lb"]);
-    }
 }

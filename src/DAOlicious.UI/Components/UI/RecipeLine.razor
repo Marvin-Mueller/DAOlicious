@@ -1,0 +1,59 @@
+@using DAOlicious.Data
+
+@* One line of a recipe's ingredient list as written: tick, amount, drawn icon, season leaf, and
+   for a marked line its dot, the short advice and, on paper, the number of its reason under
+   "Why?". What opens from the line sits beside the tick, as ChildContent. *@
+@if (Flag is null)
+{
+    <li class="ingredients__item"><CheckLine CheckKey="Index"><AmountLine Text="@Text" Unit="@Line.Unit" Icon="@Line.Icon"><SeasonMark Season="Season" Line="Index" /></AmountLine></CheckLine>@ChildContent</li>
+}
+else
+{
+    <li class="ingredients__item ingredients__item--@Tone">
+        <CheckLine CheckKey="Index">
+        <AmountLine Text="@Text" Unit="@Line.Unit" Icon="@Line.Icon" Dot="@Tone">
+            <SeasonMark Season="Season" Line="Index" />
+            <sup class="print-only">@Number</sup>
+            @if (Advice)
+            {
+                <span class="ingredients__action">
+                    @if (FlagText.HasSwap(Flag))
+                    {
+                        <Icon Name="chevron-right" Class="ingredients__arrow" />
+                        <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                    }
+                    @T.ShortAction(Flag)
+                </span>
+            }
+        </AmountLine>
+        </CheckLine>
+        @ChildContent
+    </li>
+}
+
+@code {
+    /// <summary>Position of the line in the recipe; the tick is kept under it.</summary>
+    [Parameter, EditorRequired] public int Index { get; set; }
+
+    [Parameter, EditorRequired] public RecipeIngredientDto Line { get; set; } = null!;
+
+    /// <summary>The line as shown, scaled to the party.</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The recipe's season marks; null = neutral.</summary>
+    [Parameter] public RecipeSeason? Season { get; set; }
+
+    /// <summary>The problem the line is marked with; null = none.</summary>
+    [Parameter] public FlaggedIngredientDto? Flag { get; set; }
+
+    /// <summary>Number of the reason under "Why?", from 1.</summary>
+    [Parameter] public int Number { get; set; }
+
+    /// <summary>Say what to do about it on the line; off when the fix sits in another recipe (homemade, ADR 0073).</summary>
+    [Parameter] public bool Advice { get; set; } = true;
+
+    /// <summary>The buttons beside the line and what follows below it.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Tone => FlagText.Blocks(Flag!) ? "stop" : "warn";
+}

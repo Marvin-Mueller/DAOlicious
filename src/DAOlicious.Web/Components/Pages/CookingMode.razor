@@ -9,6 +9,7 @@
 @inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject DAOlicious.Web.Import.DraftReading Reading
 @inject IServiceProvider Services
+@inject DeviceMeasures Device
 
 @* Cooking mode (docs/features/cooking-mode.md): one step per screen, timers from the step text, the screen stays
    on. Static page: without JavaScript all steps are listed below each other and the arrows
@@ -143,12 +144,12 @@ else
                             }
                             else if (_adapted is not null || _leftOut.Count > 0)
                             {
-                                <AdaptedText Segments="AdaptedRecipe.MarkStep(Measures.ConvertStep(part.Text, _measures, _usNames), _adapted, _leftOut, _lineNames)" InStep="true" />
+                                <AdaptedText Segments="AdaptedRecipe.MarkStep(Device.Step(part.Text), _adapted, _leftOut, _lineNames)" InStep="true" />
                             }
                             else
                             {
                                 @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
-                                @Measures.ConvertStep(part.Text, _measures, _usNames)
+                                @Device.Step(part.Text)
                             }
                         }
                     </p>
@@ -212,9 +213,6 @@ else
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    private MeasureSystem _measures;
-    private UsUnitNames _usNames = null!;
-
     [SupplyParameterFromQuery(Name = "original")]
     private string? OriginalRaw { get; set; }
 
@@ -254,8 +252,6 @@ else
 
     protected override void OnParametersSet()
     {
-        _measures = MeasurePreference.Resolve(HttpContext);
-        _usNames = MeasurePreference.UsNames(T);
         try
         {
             var audience = Audiences.Resolve(HttpContext);
@@ -268,7 +264,7 @@ else
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _leftOut = _recipe is null || AsWritten ? [] : RecipeIngredients.LeftOutNames(_recipe);
             _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : RecipeIngredients.LeftOutLineIndexes(_recipe, SplitLines.Picked(_recipe, audience));
-            _lineNames = _recipe is null ? [] : RecipeIngredients.LineNames(_recipe);
+            _lineNames = _recipe is null ? [] : AdaptedRecipe.LineNames(_recipe);
             // An accepted written version is what the recipe page shows under "Angepasst".
             // Written versions adapt the household's base text, our version included.
             if (_adapted is not null

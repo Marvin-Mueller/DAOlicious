@@ -2,6 +2,7 @@ using DAOlicious.App.Core;
 using DAOlicious.App.Demo;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
 
 namespace DAOlicious.App.Household;
 
@@ -24,27 +25,21 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
     public IReadOnlyList<RecipeListItem> All() => Samples ? demo.All : HouseholdRecipes();
 
     /// <summary>Whom the recipes are rated for.</summary>
-    public IReadOnlyList<PersonProfile> People => Samples ? demo.People : Today()?.Party.People ?? [];
+    public IReadOnlyList<PersonProfile> People => Samples ? DemoRecipes.People : Today()?.Party.People ?? [];
 
-    /// <summary>One recipe as the list shows it; null when there is none.</summary>
+    /// <summary>One recipe rated for the party; null when there is none.</summary>
     /// <param name="recipeId">The recipe.</param>
-    public RecipeListItem? Find(string recipeId) => All().FirstOrDefault(r => r.Id == recipeId);
-
-    /// <summary>What is marked in a recipe, blocking ingredients first.</summary>
-    /// <param name="recipeId">The recipe.</param>
-    public IReadOnlyList<FlaggedIngredientDto> FlagsOf(string recipeId) =>
-        Samples ? demo.FlagsOf(recipeId) : HouseholdFlags(recipeId);
+    public RecipeDetail? Find(string recipeId) =>
+        Samples ? demo.Find(recipeId)
+        : keeper.Data is { } data && data.Recipe(recipeId) is { } stored && data.Today() is { } today ? DeviceHousehold.Rate(stored, today.Party)
+        : null;
 
     /// <summary>One reason of a recipe, null when there is none.</summary>
     /// <param name="recipeId">The recipe.</param>
-    /// <param name="number">Its position, from 1.</param>
-    public FlaggedIngredientDto? Flag(string recipeId, int number) => FlagsOf(recipeId).ElementAtOrDefault(number - 1);
+    /// <param name="number">Its position, from 1, blocking ingredients first.</param>
+    public FlaggedIngredientDto? Flag(string recipeId, int number) =>
+        Find(recipeId) is { } recipe ? FlagText.BlockingFirst(recipe.Flags).ElementAtOrDefault(number - 1) : null;
 
     private IReadOnlyList<RecipeListItem> HouseholdRecipes() =>
         keeper.Data is { } data && data.Today() is { } today ? data.RecipesFor(today.Party) : [];
-
-    private IReadOnlyList<FlaggedIngredientDto> HouseholdFlags(string recipeId) =>
-        keeper.Data is { } data && data.Recipe(recipeId) is { } stored && data.Today() is { } today
-            ? DeviceHousehold.Rate(stored, today.Party).Flags
-            : [];
 }

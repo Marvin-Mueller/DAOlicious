@@ -22,6 +22,9 @@
     /// <summary>The reasons in the order of the sheets, when the names must open them; null keeps plain text.</summary>
     [Parameter] public IReadOnlyList<FlaggedIngredientDto>? Sheets { get; set; }
 
+    /// <summary>Address of a reason's sheet route by its position in <see cref="Sheets"/>; null = the sheets are on this page.</summary>
+    [Parameter] public Func<int, string>? SheetHref { get; set; }
+
     private RenderFragment _sentence = _ => { };
 
     private RenderFragment? Lead => Who is null ? null : __builder =>
@@ -48,15 +51,15 @@
             for (var n = 0; n < names.Count; n++)
             {
                 @(n == 0 ? "" : n == names.Count - 1 ? last : ", ")
-                var sheet = Sheets is null ? -1 : Sheets.Select(f => f.DisplayName).ToList().FindIndex(d => string.Equals(d, names[n], StringComparison.OrdinalIgnoreCase));
+                var name = names[n];
+                var sheet = Sheets is null ? -1 : Sheets.Select(f => f.DisplayName).ToList().FindIndex(d => string.Equals(d, name, StringComparison.OrdinalIgnoreCase));
                 if (sheet < 0)
                 {
-                    @names[n]
+                    @name
                 }
                 else
                 {
-                    <button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(sheet)" aria-haspopup="dialog"
-                            aria-label="@T["Recipe.Why.Open", names[n]]">@names[n]</button>
+                    <WhyOpener Class="swap-link" Index="sheet" Name="@name" Href="@SheetHref?.Invoke(sheet)">@name</WhyOpener>
                 }
             }
             @(template.Length > 1 ? template[1] : "")
