@@ -74,12 +74,17 @@ public sealed partial class AppFrameTests
     public void AnOpenPage_FollowsALinkThatNamesAPlace(string path, bool follows) =>
         Assert.Equal(follows, AppRoutes.NamesAPlace(path));
 
-    /// <summary>MAUI throws without it, and the bridge script hides that: the phone would just stay silent.</summary>
-    [Fact]
-    public void AndroidManifest_AllowsVibrating()
+    /// <summary>
+    /// Nobody would notice a missing one: MAUI throws without vibration and the bridge script hides that,
+    /// and Android leaves a running timer out of the status bar without a word.
+    /// </summary>
+    [Theory]
+    [InlineData("VIBRATE")]
+    [InlineData("POST_PROMOTED_NOTIFICATIONS")]
+    public void AndroidManifest_AllowsWhatFailsSilently(string permission)
     {
         var manifest = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Platforms", "Android", "AndroidManifest.xml"));
-        Assert.Contains("<uses-permission android:name=\"android.permission.VIBRATE\" />", manifest, StringComparison.Ordinal);
+        Assert.Contains($"<uses-permission android:name=\"android.permission.{permission}\" />", manifest, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -99,11 +104,43 @@ public sealed partial class AppFrameTests
         var texts = Texts.For(UiLanguage.German);
         var recipe = RecipeChrome.For(texts, EveryStep).ForApp();
 
-        Assert.Empty(recipe.Actions);
-        Assert.Equal(["tried", "source", "edit"], recipe.Menu.Select(item => item.Id));
+        Assert.Equal(["favorite"], recipe.Actions.Select(item => item.Id));
+        Assert.Equal(["note", "portions", "tried", "source", "edit"], recipe.Menu.Select(item => item.Id));
         Assert.Equal(["cook"], recipe.Dock.Select(item => item.Id));
-        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. AppChrome.ForShopping(texts).Actions, .. recipe.Menu, .. recipe.Dock, .. CookChrome.For(texts, "").Actions],
+        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. AppChrome.ForShopping(texts).Actions, .. recipe.Actions, .. recipe.Menu, .. recipe.Dock, .. CookChrome.For(texts, "").Actions],
             item => AssertAppImage("bar", item.Icon));
+    }
+
+    [Fact]
+    public void Chrome_OfAFavourite_ShowsTheFilledHeartAndSaysWhatATapDoes()
+    {
+        var texts = Texts.For(UiLanguage.German);
+
+        var on = Assert.Single(RecipeChrome.For(texts, EveryStep with { Favorite = true }).ForApp().Actions);
+
+        Assert.True(on.Pressed);
+        Assert.Equal("Aus den Favoriten entfernen", on.Spoken);
+        AssertAppImage("bar", on.Icon, on: true);
+        Assert.Null(Assert.Single(RecipeChrome.For(texts, EveryStep).Actions).Spoken);
+    }
+
+    [Fact]
+    public void Chrome_SheetsOfTheApp_AreInTheRouteTable()
+    {
+        var sheets = RecipeChrome.For(Texts.For(UiLanguage.German), EveryStep).Menu.Select(item => item.Action).OfType<ChromeSheet>().Select(s => s.AppPath).OfType<string>().ToList();
+
+        Assert.Equal(["/recipe/1/note", "/recipe/1/portions"], sheets);
+        Assert.All(sheets, sheet => Assert.Equal(FrameAction.Present, AppRoutes.Decide("/recipe/1?version=original", sheet)));
+        Assert.All(sheets, sheet => Assert.Equal(FrameAction.Push, AppRoutes.Decide(sheet, "/recipe/1")));
+    }
+
+    [Fact]
+    public void Chrome_OfASample_OffersNothingAHouseholdKeeps()
+    {
+        var chrome = RecipeChrome.For(Texts.For(UiLanguage.German), EveryStep with { Sample = true });
+
+        Assert.Empty(chrome.Actions);
+        Assert.DoesNotContain(chrome.Menu, item => item.Id is "note" or "portions");
     }
 
     [Fact]
@@ -164,10 +201,10 @@ public sealed partial class AppFrameTests
         ShopForm = "shop-cta",
     };
 
-    private static void AssertAppImage(string kind, string icon)
+    private static void AssertAppImage(string kind, string icon, bool on = false)
     {
-        var image = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Resources", "Images", $"{kind}_{icon}.svg"));
-        Assert.Contains($"d=\"{IconPaths.Phosphor[icon].Line}\"", image, StringComparison.Ordinal);
+        var image = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Resources", "Images", $"{kind}_{icon}{(on ? "_on" : "")}.svg"));
+        Assert.Contains($"d=\"{(on ? IconPaths.Phosphor[icon].Solid : IconPaths.Phosphor[icon].Line)}\"", image, StringComparison.Ordinal);
     }
 
     [Fact]

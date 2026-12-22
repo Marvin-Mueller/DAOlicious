@@ -53,10 +53,34 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | 18b `native-api` | Authenticated JSON API for household data (recipes with flags, profiles, groups, list, plan, diary), versioned contract, token per device after passkey sign-in, `.well-known` files for passkeys in apps |
 | 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.UI` and `src/DAOlicious.App` (ADR 0084): shared Razor screens for list, recipe page, shopping trip, cooking mode in a `BlazorWebView`; local SQLite cache and outbox; CI workflow `app.yml` |
 | 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating (built, see "Product scanner as built") |
-| 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
+| 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes; built in stages, see "18e: stages" |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
 | 18g `native-distribution` | TestFlight and Play internal testing; the maintainer's account decision |
 | 18h `native-store-map` | Big wish, not before the maintainer says go: see below |
+
+### 18e: stages
+
+Each stage is useful alone, and only two of them need Swift. Order by what a cook misses first.
+
+| Stage | Scope | Waits for | State |
+|---|---|---|---|
+| 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
+| 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
+| 18e-3 `app-widgets` | Home screen widgets: today's dish and the open shopping lines, WidgetKit and an Android widget in C# | 18c-4d | open |
+| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | the diary in the app | open |
+
+**Running timers as built (18e-1).** `TimerAlarms` posts a silent, ongoing notification with the
+system's own countdown (`Chronometer`) next to the alarm it sets, so nothing in the app has to run
+while it counts.
+
+- It has the tag and id of the ring: cancelling, adding a minute and dismissing need no second path, and
+  the ring takes its place.
+- It has a channel of its own ("Running timers", low importance): switching it off keeps the ring.
+- From Android 16 (QPR2, API 36.1) it asks to be a Live Update, which adds a countdown to the status bar.
+  The system and the person decide; everywhere else it stays an ordinary notification.
+- From Android 14 it can be swiped away on an unlocked phone. The timer goes on and rings.
+- No buttons: the page keeps the timers, so stopping one without the page would need a second
+  owner. A tap opens the step.
 
 ### 18h `native-store-map` (big wish)
 
@@ -100,14 +124,15 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | done (#786) without context menus, see "Chrome as built" |
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
-| 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
+| 18c-3g `app-screens` | Pictures of the main pages (light and dark, iPhone and Android) in `app.yml` for the visual review, see "Pictures of the app" | no | done |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | The household's recipes in the app (list, recipe page, sheets) from `DeviceData`, rated for "Today for"; adapted view with its switch, our version and the original, amounts for the party, the note | UI half: yes | done (#819), see "Household's recipes as built" |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
 | 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
-| 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite, note and portions as native sheets, sent through the outbox; photos over the device token and cached | UI half: yes | open, after 18c-4b |
+| 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite on the top bar, note and portions as native sheets, sent through the outbox | UI half: yes | done, see "Changing a recipe as built" |
+| 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, cached on the device, on the list and the recipe page | server and cache: yes | open, after 18c-4f |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -224,7 +249,7 @@ are on their way, failed to come, or are none; a page without them shows `SyncGa
   it. When the server has refused the token, the session ends even if the safe cannot be read.
 - `/stored-recipes` also carries the original next to our version, and favourite, corrected portions
   and note (`AppRecipeExtras`), and which lines an own recipe stands for (`Homemade`). The amounts
-  need the portions; the favourite waits for 18c-4f.
+  need the portions, the bar the favourite.
 - `AdaptedView` and `LeftOutLines` (`DAOlicious.UI`) decide what the adapted view changes, for both
   pages; `SwappedLine`, `SplitLine` and `RecipeAdaptSwitch` draw it. The sheets and the cooking mode
   carry the chosen text in `?version=`, because our version and the original have different reasons.
@@ -296,6 +321,28 @@ Decisions later stages build on:
   everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
   initial).
 
+**Changing a recipe as built (18c-4f).** Favourite, portions and note are changes like a ticked line:
+they count on the device at once and wait in an outbox lane of their own (`OutboxLane.Recipes`).
+
+- `POST /recipes/sync` takes them in order and answers with what the household now keeps with the
+  changed recipes. Each change names the state wanted, so sent twice it changes nothing. The rules
+  both sides share are in the runtime library (`RecipeNotes.Clean`, `Portions.Correction`: the
+  recipe's own number stores nothing).
+- The answer replaces that part of the stored recipes. They are then no longer what the server's
+  version names, so the next load asks for all of them (`DeviceStore.CompleteRecipes`); otherwise a
+  favourite taken back on the web would answer "nothing changed" and stay on the device.
+- The last one to write a note wins, as on the web. A note written offline replaces one that
+  someone else wrote meanwhile.
+- On the bars: `ChromeChange.OnDevice` hands the favourite to the page, `ChromeSheet.AppPath` names
+  the native sheet that has a web popover's content. The samples offer neither.
+- `RecipeNoteFields` and `RecipePortionsFields` are the web's fields too. The app's sheets take over
+  what is kept once, so a sync cannot replace what someone is typing.
+- The household's correction counts for both versions of a recipe. Without one, each version's amounts
+  count in the portions it is written for, as on the web's recipe page.
+- A refused change (usually the recipe was deleted meanwhile) shows on the recipe list until closed,
+  with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
+- The list's filter "Favourites" works in the app now, and its search finds words from the notes.
+
 ### Data on the device (18c-2b2)
 
 Screens read and change the household only through `DeviceData`; `SendAsync` after a tap,
@@ -308,7 +355,8 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   hold back the others. A change stays until the server answered; sent twice, it changes nothing.
   A batch ends where one request would not keep the order (`DeviceSync.Batch`).
 - **Refused changes** (day full or past, recipe gone, not readable for the server) are kept in
-  `Refused()` for a notice; the screens bring its text. When the server answers 400 for a whole request, the
+  `Refused()` for a notice; the screens bring its text. Each screen clears and counts only its own
+  part (`ClearRefused(lane)`, `IsWaiting(lane)`). When the server answers 400 for a whole request, the
   batch is halved until the one change it cannot read is alone. For that, every answer of a
   route names the contract version, also when the body could not be parsed.
 - **Meals planned offline** have an id starting with `local-`; the outbox replaces it with the
@@ -324,7 +372,7 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   when a sign-in happens meanwhile, and sends only what waited before it started; later changes
   go with the next run.
 
-Recipe photos are not cached yet (18c-4f), and `/stored-recipes` reads and hashes every recipe
+Recipe photos are not cached yet (18c-4g), and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
 picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
 (before compression) per recipe; the real DB on the server's shared CPU is not measured yet. So the
@@ -428,13 +476,21 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
-app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
-for 30 s (smoke run with a screenshot) and keeps unsigned builds as artifacts for 7 days.
+app test projects (`tests/DAOlicious.App*.Tests`), opens the main pages in an iPhone simulator
+and an Android emulator (smoke run with pictures, below) and keeps unsigned builds as artifacts for 7 days.
 It runs only when the app, `DAOlicious.UI` or (on `master`) the web CSS change, weekly, or by hand
-(`workflow_dispatch`, also on a draft branch); in a PR the macOS job runs only for the app's own files. It skips drafts, and ends with a notice while `src/DAOlicious.App` does not
+(`workflow_dispatch`, also on a draft branch); in a PR the macOS job runs only for the app's own code
+(`App`, `App.Core`). It skips drafts, and ends with a notice while `src/DAOlicious.App` does not
 exist. It reads the .NET version from `Directory.Build.props` and uses the newest
 Xcode on the runner unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
 so that `-f <tfm>-android` restores on Linux without the Apple workloads.
+
+**Pictures of the app (18c-3g).** `scripts/app-screens.sh` starts the installed app on each page of
+its list, takes a picture in light and dark and fails when the app is gone. A page that gets real
+content in the app adds one line there. The pictures are the artifacts `app-ios-screens` and
+`app-android-screens` of an `app.yml` run; `scripts/app-screens.sh fetch <run id>` gets smaller
+copies out of the job log, for sessions that cannot download artifacts. They cost a few minutes on
+top of a build that runs anyway and are not a required check.
 
 **Architecture tests** (`LayerRulesTests`): `Runtime` references only `Domain` and stays free
 of storage, HTTP and ASP.NET; `UI` references only `Domain` and `Runtime`, without storage,

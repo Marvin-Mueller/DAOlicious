@@ -184,6 +184,9 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
             case OutboxLane.Diary:
                 store.Write(DeviceStore.Diary, await account.DiaryAsync(cancel).ConfigureAwait(false));
                 break;
+            case OutboxLane.Recipes:
+                // Part of the recipes, which come last and only when due (RecipesAsync).
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(lane), lane, null);
         }
@@ -264,10 +267,22 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
                 var stored = diary.Entries.Select(e => e.Id).Concat(changes.OfType<DiaryRemoved>().Select(r => r.EntryId)).ToHashSet(StringComparer.Ordinal);
                 store.Complete(DeviceStore.Diary, diary, batch, changes.OfType<DiaryAdded>().Where(a => !stored.Contains(a.EntryId)), mealIds);
                 break;
+            case OutboxLane.Recipes:
+                var kept = await account.SyncRecipesAsync(new AppRecipeSyncRequest([.. changes.Select(ToRecipeChange)]), cancel).ConfigureAwait(false);
+                store.CompleteRecipes(kept.Recipes, batch, kept.Rejected.Where(i => i >= 0 && i < changes.Length).Select(i => changes[i]));
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(lane), lane, null);
         }
     }
+
+    private static AppRecipeChange ToRecipeChange(DeviceChange change) => change switch
+    {
+        FavoriteSet f => new AppRecipeChange(AppRecipeChangeKind.Favorite, f.RecipeId, Favorite: f.On),
+        ServingsSet s => new AppRecipeChange(AppRecipeChangeKind.Servings, s.RecipeId, Servings: s.Servings),
+        NoteWritten n => new AppRecipeChange(AppRecipeChangeKind.Note, n.RecipeId, Note: n.Note),
+        _ => throw new ArgumentException($"Not a change to a recipe: {change.GetType().Name}", nameof(change)),
+    };
 
     private static AppPlanChange ToPlanChange(DeviceChange change) => change switch
     {

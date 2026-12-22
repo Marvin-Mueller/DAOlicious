@@ -42,7 +42,7 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'only-on-failure',
   },
-  // CI starts the projects by name: a new one belongs into scripts/ci-scope.sh too.
+  // CI starts the projects by name: a new one belongs into .github/workflows/ci.yml too.
   projects: [
     { name: 'handy', testIgnore: [fresh, firstRun, areas, sharedPlan], use: { ...devices['Pixel 7'], channel, launchOptions } },
     { name: 'handy-plan', testMatch: sharedPlan, workers: 1, use: { ...devices['Pixel 7'], channel, launchOptions } },

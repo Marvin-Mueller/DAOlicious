@@ -369,7 +369,9 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         Assert.Equal("r1", Assert.Single(refused.OfType<MealPlanned>()).RecipeId);
         Assert.Equal(["Reis", DeviceNetwork.Unreadable], refused.OfType<DiaryAdded>().Select(d => d.Entry.Text).Order(StringComparer.Ordinal));
 
-        _device.ClearRefused();
+        _device.ClearRefused(OutboxLane.Diary);
+        Assert.Equal("r1", Assert.IsType<MealPlanned>(Assert.Single(_device.Refused())).RecipeId);
+        _device.ClearRefused(OutboxLane.Plan);
         Assert.Empty(_device.Refused());
         _network.Requests.Clear();
         _ = await _device.SendAsync();
@@ -445,6 +447,106 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     private DeviceData Open() => new(Path.Combine(_dir, "device.db"), _api);
+
+    [Fact]
+    public async Task WhatIsKeptWithARecipeCountsOfflineAndArrivesOnce()
+    {
+        _ = await _device.SyncAsync();
+        _network.Offline = true;
+
+        _device.SetFavorite("r1", true);
+        _device.SetServings("r1", 6);
+        _device.SetNote("r1", "  Mehr Zitrone\r\nund Dill ");
+        var expected = new AppRecipeExtras(Favorite: true, 6, "Mehr Zitrone\nund Dill");
+        Assert.Equal(expected, _device.StoredRecipe("r1")!.Extras);
+        Assert.Equal(AppApiFailure.Offline, await _device.SendAsync());
+        Restart();
+        // The shopping list says "not synced yet" only for its own changes.
+        Assert.Equal((true, false), (_device.IsWaiting(OutboxLane.Recipes), _device.IsWaiting(OutboxLane.Shopping)));
+        Assert.Equal([expected, null], _device.Recipes().Select(r => r.Extras));
+
+        _network.Offline = false;
+        Assert.Null(await _device.SendAsync());
+
+        Assert.False(_device.HasWaiting);
+        Assert.Equal([expected, null], _device.Recipes().Select(r => r.Extras));
+        var stored = Home.Extras.Get("r1");
+        Assert.Equal((true, 6, "Mehr Zitrone\nund Dill"), (stored.Favorite, stored.Servings, stored.Note));
+        _ = Assert.NotNull(stored.FavoriteSince);
+
+        _device.SetNote("r1", null);
+        _device.SetFavorite("r1", false);
+        Assert.Null(await _device.SendAsync());
+        Assert.Equal(new AppRecipeExtras(Favorite: false, 6, null), _device.StoredRecipe("r1")!.Extras);
+        Assert.Null(Home.Extras.Get("r1").Note);
+    }
+
+    /// <summary>The stored recipes are then no longer what the server's version names, so "nothing changed" would keep the old state.</summary>
+    [Fact]
+    public async Task AChangeTakenBackOnTheWebArrivesOnTheDevice()
+    {
+        _ = await _device.SyncAsync();
+        _device.SetFavorite("r1", true);
+        Assert.Null(await _device.SendAsync());
+        Assert.True(_device.StoredRecipe("r1")!.Extras!.Favorite);
+
+        Home.Extras.SetFavorite("r1", false);
+        Assert.Null(await _device.SyncAsync());
+
+        Assert.Null(_device.StoredRecipe("r1")!.Extras);
+        Assert.Null(_device.Recipes()[0].Extras);
+    }
+
+    [Fact]
+    public async Task TheRecipesOwnPortionsStoreNothing()
+    {
+        _query.Setup("r1", _query.GetById("r1")! with { Servings = 4 });
+        _ = await _device.SyncAsync();
+        _device.SetServings("r1", 6);
+        Assert.Null(await _device.SendAsync());
+        Assert.Equal(6, Home.Extras.Get("r1").Servings);
+
+        _device.SetServings("r1", 4);
+        Assert.Null(_device.StoredRecipe("r1")!.Extras);
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Null(_device.StoredRecipe("r1")!.Extras);
+        Assert.Null(Home.Extras.Get("r1").Servings);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => _device.SetServings("r1", Portions.MaxServings + 1));
+    }
+
+    [Fact]
+    public async Task AChangeToARecipeThatIsGoneIsNamedAndTheOthersArrive()
+    {
+        _ = await _device.SyncAsync();
+        _device.SetFavorite("weg", true);
+        _device.SetNote("r2", "Mit Dill");
+
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Equal([new FavoriteSet("weg", true)], _device.Refused());
+        Assert.Equal("Mit Dill", Home.Extras.Get("r2").Note);
+        Assert.False(Home.Extras.Get("weg").Favorite);
+    }
+
+    [Fact]
+    public async Task TheServerRefusesTooManyOrImpossibleChangesToRecipes()
+    {
+        var refused = await Assert.ThrowsAsync<AppApiException>(() => _api.SyncRecipesAsync(
+            new([.. Enumerable.Repeat(new AppRecipeChange(AppRecipeChangeKind.Favorite, "r1"), 201)])));
+        Assert.Equal(AppApiFailure.Rejected, refused.Failure);
+
+        var answer = await _api.SyncRecipesAsync(new(
+        [
+            new(AppRecipeChangeKind.Servings, "r1", Servings: 0),
+            new(AppRecipeChangeKind.Servings, "r1", Servings: 51),
+            new(AppRecipeChangeKind.Favorite, null, Favorite: true),
+            new(AppRecipeChangeKind.Favorite, "r1", Favorite: true),
+        ]));
+
+        Assert.Equal([0, 1, 2], answer.Rejected);
+        Assert.Equal([new AppRecipeKept("r1", new AppRecipeExtras(Favorite: true, null, null))], answer.Recipes);
+    }
 
     private void Restart()
     {

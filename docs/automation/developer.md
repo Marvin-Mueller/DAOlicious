@@ -93,8 +93,9 @@ in the meantime. Take `auto:urgent` first, then the oldest.
 
 **Handed-over PRs on other branches** (`claude/…` from a manual thread): you may push only
 to `auto/…`, so you cannot fix them in place, and their thread often no longer watches the
-PR. If such a PR needs work (as above) and its head has not changed for **30 minutes**,
-adopt it instead of skipping it:
+PR. The triage leaves out those that change guardrail-protected paths (line "left to its own
+thread"): not your work. If another such PR needs work (as above) and its head has not
+changed for **30 minutes**, adopt it instead of skipping it:
 1. `git checkout -b auto/adopt-<n>-<slug> origin/<their-branch>`, then steps 2 to 4 above
    on this branch (merge `master`, work off the findings, checks green).
 2. If the diff against `master` touches guardrail-protected paths (`scripts/guardrails.sh`,

@@ -279,6 +279,9 @@ test('First visit: setup, then the tour, neither comes back', async ({ page }) =
     await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
     await setup.locator('a[href^="/setup/later"]').click();
     await expect(setup).toHaveCount(0);
+  } else {
+    // Put off all the same: the card comes up as soon as those tests have deleted their people.
+    await page.goto('/setup/later?returnUrl=/');
   }
   await page.locator('.news-hint a[href*="tour%3Dstart"]').click();
   const tip = page.locator('.tour-tip');
