@@ -53,8 +53,11 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary-strength--3 { color: var(--color-stop); }
 
 .diary__older { margin-top: var(--space-4); }
-.diary__visibility { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-8); }
-.diary__visibility .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }
+.diary__visibility, .diary-health__state .hint { display: flex; align-items: flex-start; gap: var(--space-2); }
+.diary__visibility { margin-top: var(--space-8); }
+/* Lines up with the row above it in the entry's "⋯" (DiaryHealthRow). */
+.diary-health__state .hint { margin-inline: var(--space-4); }
+.diary__visibility .icon, .diary-health__state .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }
 
 .tried__diary { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font: var(--type-footnote); }
 .tried__diary .icon { width: 1rem; height: 1rem; }
