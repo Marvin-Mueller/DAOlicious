@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
@@ -25,7 +26,7 @@ public sealed class RecipeLeftOutTests
     {
         var recipe = Recipe(Verdict.Yellow, Flag("Sojasauce", "seasoning"), Flag("Pilze", "supporting"));
 
-        Assert.Equal(2, RecipeIngredients.LeftOutLines(recipe));
+        Assert.Equal(2, LeftOutLines.CountOf(recipe));
         Assert.Null(AdaptedRecipe.For(recipe)); // no substitute: the switch comes from the left-out lines alone
     }
 
@@ -35,7 +36,7 @@ public sealed class RecipeLeftOutTests
         var swap = new SubstitutionDto("Kokosaminos", "Any", "Equivalent", "");
         var recipe = Recipe(Verdict.Yellow, Flag("Sojasauce", "seasoning", swap), Flag("Pilze", "Defining"));
 
-        Assert.Equal(0, RecipeIngredients.LeftOutLines(recipe));
+        Assert.Equal(0, LeftOutLines.CountOf(recipe));
     }
 
     [Fact]
@@ -43,7 +44,7 @@ public sealed class RecipeLeftOutTests
     {
         var recipe = Recipe(Verdict.Red, Flag("Sojasauce", "seasoning"));
 
-        Assert.Equal(0, RecipeIngredients.LeftOutLines(recipe));
+        Assert.Equal(0, LeftOutLines.CountOf(recipe));
     }
 
     [Fact]
@@ -52,7 +53,7 @@ public sealed class RecipeLeftOutTests
         var swap = new SubstitutionDto("Kokosaminos", "Any", "Equivalent", "");
         var recipe = Recipe(Verdict.Yellow, Flag("Sojasauce", "seasoning", swap), Flag("Pilze", "supporting"));
 
-        Assert.Equal([2], RecipeIngredients.LeftOutLineIndexes(recipe));
+        Assert.Equal([2], LeftOutLines.IndexesOf(recipe));
     }
 
     [Fact]
@@ -62,7 +63,7 @@ public sealed class RecipeLeftOutTests
         var recipe = Recipe(Verdict.Yellow, Flag("Sojasauce", "seasoning"), pilze);
         var splits = new Dictionary<FlaggedIngredientDto, DAOlicious.Web.Recipes.PickedSplit> { [pilze] = null! };
 
-        Assert.Equal([1], RecipeIngredients.LeftOutLineIndexes(recipe, splits));
+        Assert.Equal([1], LeftOutLines.IndexesOf(recipe, splits));
     }
 
     [Fact]
@@ -70,6 +71,6 @@ public sealed class RecipeLeftOutTests
     {
         var recipe = Recipe(Verdict.Red, Flag("Sojasauce", "seasoning"));
 
-        Assert.Empty(RecipeIngredients.LeftOutLineIndexes(recipe));
+        Assert.Empty(LeftOutLines.IndexesOf(recipe));
     }
 }
