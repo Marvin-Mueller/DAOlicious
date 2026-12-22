@@ -68,7 +68,7 @@ test('Instant: "Ohne Beschwerden" is a tick at the tap and an entry once saved',
     await expect(page.locator('.notice--toast')).toHaveCount(1);
     await hold(page, '/diary/no-symptoms');
 
-    const form = page.locator('form[action="/diary/no-symptoms"]');
+    const form = page.locator('form[action="/diary/no-symptoms"][data-instant]');
     const button = form.getByRole('button');
     const answer = page.waitForResponse(r => r.url().endsWith('/diary/no-symptoms'));
     await button.click();
