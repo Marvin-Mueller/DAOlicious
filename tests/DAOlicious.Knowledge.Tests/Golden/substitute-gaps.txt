@@ -9,6 +9,7 @@
 # or the lactose.json name. Histamine is not checked here: the full SIGHI list is private.
 
 ## deliberate: The fish, shellfish or mollusc is the dish itself; a recipe without it is another recipe.
+Crustaceans butterkrebs
 Crustaceans crevette
 Crustaceans gamba
 Crustaceans garnele
@@ -298,8 +299,10 @@ AnimalRennet sbrinz
 ## open: No substitute fixes BirchPollenFoods for these entries yet (carrot keeps its cross-reaction when cooked; dried fruit has no cooked form in common use; soy: a plant drink without soy; zwetsch is a word part, the names zwetschge and zwetschgen have the cooked swap).
 BirchPollenFoods aprikosen getrocknet
 BirchPollenFoods backpflaume
+BirchPollenFoods butterbirne
 BirchPollenFoods doerrpflaume
 BirchPollenFoods edamame
+BirchPollenFoods eierpflaume
 BirchPollenFoods getrocknete aprikose
 BirchPollenFoods getrocknete pflaume
 BirchPollenFoods getrocknete pflaumen
@@ -521,6 +524,7 @@ Fructose apfeldicksaft
 Fructose birne
 Fructose birnel
 Fructose birnendicksaft
+Fructose butterbirne
 Fructose dattel
 Fructose feige
 Fructose feigen getrocknet
@@ -949,6 +953,8 @@ MammalMeat ziegenfleisch
 ## open: No substitute fixes Mannitol for these entries yet.
 Mannitol bleichsellerie
 Mannitol blumenkohl
+Mannitol butterpilz
+Mannitol butterroehrling
 Mannitol champignon
 Mannitol egerling
 Mannitol kaiserschote
@@ -1507,7 +1513,9 @@ Sorbitol birne
 Sorbitol birnel
 Sorbitol birnendicksaft
 Sorbitol brombeere
+Sorbitol butterbirne
 Sorbitol doerrpflaume
+Sorbitol eierpflaume
 Sorbitol glucitol
 Sorbitol golden delicious
 Sorbitol guacamole

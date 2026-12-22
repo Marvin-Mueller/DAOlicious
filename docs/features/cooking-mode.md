@@ -28,7 +28,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    cooking mode), keeps the screen on with the Screen Wake Lock API while the page is
    visible, and lets you tick off ingredients on the first screen (sessionStorage).
 3. **Durations and step ingredients are read from the stored step text at display time**
-   (`StepTimers`, `StepIngredients` in `DAOlicious.Web/Recipes`). This is presentation,
+   (`StepTimers` in `DAOlicious.UI`, `StepIngredients` in `DAOlicious.Web/Recipes`). This is presentation,
    like `IngredientMarks`: deterministic string matching on stored fields, German, English
    and Spanish wording, no knowledge-base lookup, no network, no rating. The verdict and
    the substitutes still come from the flags of the import (ADR 0001). Fractions and mixed

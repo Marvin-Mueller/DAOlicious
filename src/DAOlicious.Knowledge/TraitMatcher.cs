@@ -212,7 +212,7 @@ public sealed partial class TraitMatcher
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
         {
-            foreach (var start in Occurrences(text, entry.Key, entry.Mode))
+            foreach (var start in Occurrences(text, entry.Key, entry.Mode).Where(s => !IsRuledOut(entry, text, joined, s)))
             {
                 var rank = (entry.Key.Length * 2) + (entry.Mode == TraitMatchMode.BeforeCut ? 1 : 0);
                 candidates.Add((start, start + entry.Key.Length, rank, entry));
@@ -236,7 +236,7 @@ public sealed partial class TraitMatcher
             }
 
             accepted.Add((start, end));
-            result.Add((entry, end));
+            result.Add(WithoutMeatOfSpiceMix((entry, end), text, joined));
         }
 
         return result;

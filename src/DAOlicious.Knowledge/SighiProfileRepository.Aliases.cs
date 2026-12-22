@@ -71,7 +71,7 @@ public sealed partial class SighiProfileRepository
             ("kakao", ["kakaobohne", "kakaobohnen", "kakaonibs"]),
             // Soy sauce under other spellings: all brewed like the listed "Sojasauce".
             ("sojasauce", ["sojasoße", "sojasosse", "soja-sauce", "shoyu", "tamari", "kecap manis", "teriyaki-sauce",
-                "teriyakisauce", "teriyaki"]),
+                "teriyakisauce", "teriyaki", "unagi-sauce", "unagi sauce", "unagisauce"]),
             // Group entries ("all other vegetables", "kitchen herbs", "citrus fruits", "vegetable oils"):
             // only foods the list does not name on their own (an exact entry is looked up first).
             // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and

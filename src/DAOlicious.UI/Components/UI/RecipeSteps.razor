@@ -1,5 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
+@inject DeviceMeasures Device
 
 @* Steps of the recipe page with the time breakdown; a time in a step starts its timer right
    here, as a glass pill above the dock (js/cooking.js). The way into the cooking mode is the
@@ -33,12 +34,8 @@
             @foreach (var (i, written) in Recipe.Instructions.Index())
             {
                 @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
-                var step = Measures.ConvertStep(written, _measures, _usNames);
-                @* A step with a picture or video gets a quiet mark; the cooking mode shows it (docs/features/step-media.md).
-                   The household's own picture opens in the photo viewer from the mark (docs/features/own-photos.md). *@
-                var own = RecipeGalleryItems.IndexOfStep(Photos, i + 1);
-                var media = own is not null || StepMedia.At(Recipe.StepMedia, i, Recipe.Instructions.Count) is not null;
-                <li class="steps__item"><CheckLine>@MediaMark(media, own)@StepText(i, step)</CheckLine></li>
+                var step = Device.Step(written);
+                <li class="steps__item"><CheckLine>@(Mark is null ? null : Mark(i))@StepText(i, step)</CheckLine></li>
             }
         </ol>
     }
@@ -58,35 +55,14 @@
     /// <summary>The adapted view when it is shown (ADR 0034); null = the original steps.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
-    /// <summary>Names of the lines the adapted view leaves out (<see cref="RecipeIngredients.LeftOutNames"/>); empty = none or the original.</summary>
+    /// <summary>Names of the lines the adapted view leaves out (<see cref="AdaptedRecipe.NamesOf"/>); empty = none or the original.</summary>
     [Parameter] public IReadOnlyList<string> LeftOut { get; set; } = [];
 
-    /// <summary>The household's own photos in viewer order; a step's own picture opens from its mark (docs/features/own-photos.md).</summary>
-    [Parameter] public IReadOnlyList<GalleryPhoto> Photos { get; set; } = [];
+    /// <summary>What sits before a step (its position from 0), e.g. the mark of its picture.</summary>
+    [Parameter] public RenderFragment<int>? Mark { get; set; }
 
-    private RenderFragment MediaMark(bool shown, int? own) => __builder =>
-    {
-        @if (own is { } index)
-        {
-            <button type="button" class="steps__media steps__media--open" popovertarget="@RecipeGallery.ViewerId" data-viewer-index="@index"
-                    aria-label="@T["Recipe.Step.OpenPhoto"]" title="@T["Recipe.Step.OpenPhoto"]"><Icon Name="camera" /></button>
-        }
-        else if (shown)
-        {
-            <span class="steps__media" role="img" aria-label="@T["Recipe.Step.HasMedia"]" title="@T["Recipe.Step.HasMedia"]"><Icon Name="camera" /></span>
-        }
-    };
-
-    [CascadingParameter] private HttpContext? HttpContext { get; set; }
-
-    private MeasureSystem _measures;
-    private UsUnitNames _usNames = null!;
-
-    protected override void OnInitialized()
-    {
-        _measures = MeasurePreference.Resolve(HttpContext);
-        _usNames = MeasurePreference.UsNames(T);
-    }
+    /// <summary>Offer the times in a step as timers; off where nothing runs them yet (the native app).</summary>
+    [Parameter] public bool Timers { get; set; } = true;
 
     private RenderFragment StepText(int index, string step) => __builder =>
     {
@@ -94,7 +70,7 @@
            struck through where it must stay, until a written version replaces the text. Marked on the whole
            step first, so leaving out still sees every sentence; then times become chips. *@
         var segments = Adapted is not null || LeftOut.Count > 0
-            ? AdaptedRecipe.MarkStep(step, Adapted, LeftOut, RecipeIngredients.LineNames(Recipe))
+            ? AdaptedRecipe.MarkStep(step, Adapted, LeftOut, AdaptedRecipe.LineNames(Recipe))
             : [new AdaptedSegment(step)];
         @foreach (var segment in segments)
         {
@@ -106,7 +82,7 @@
             {
                 @foreach (var part in StepTimers.Split(segment.Text))
                 {
-                    @if (part.Seconds is not null)
+                    @if (Timers && part.Seconds is not null)
                     {
                         <button type="button" class="timer-chip" data-timer="@part.Seconds" data-label="@T["Cook.Timer.Label", index + 1, part.Text]"
                                 data-step-no="@(index + 1)" aria-label="@T["Recipe.Timer.Start", part.Text]"><Icon Name="clock" />@part.Text</button>

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from daolicious_ingest import departments
+from daolicious_ingest import departments, ingredient_icons
 from daolicious_ingest.departments import OTHER, annotate, department_of
 from daolicious_ingest.write_db import create_schema, upsert_recipe
 
@@ -71,6 +71,13 @@ def test_marked_stems_match_whole_words_and_plurals_only() -> None:
     assert department_of("Goldbutter") == "dairy"
     assert department_of("Blaufelchen") == "meat-fish"
     assert department_of("Waffelchen") == "other"
+
+
+def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
+    assert department_of("Brosmen") == "pantry"
+    for name in ("Brosmen Filet", "Brosmen-Filets", "Brosmen Rückenfilet", "Brosmen Steaks"):
+        assert department_of(name) == "meat-fish"
+        assert ingredient_icons.icon_of(name) == "fish"
 
 
 def test_order_lists_every_department_once_with_other_last() -> None:

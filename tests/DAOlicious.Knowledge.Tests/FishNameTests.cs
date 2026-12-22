@@ -209,8 +209,25 @@ public partial class FishNameTests
     [InlineData("charlotte")]
     [InlineData("ammerland butter")]
     [InlineData("schlemmerland käse")]
+    [InlineData("grapefruit (kerne entfernen, falls sie stören)")]
+    [InlineData("unagi-sauce")]
     public void WordThatOnlyHoldsAFishName_IsNoFish(string name) =>
         Assert.False(Matcher.Match(name, $"1 {name}").Contains.HasFlag(FoodTraits.Fish));
+
+    /// <summary>The glaze for eel is a soy sauce: naming the eel must not make it a checked fish without soy.</summary>
+    [Theory]
+    [InlineData("unagi-sauce")]
+    [InlineData("unagi sauce")]
+    [InlineData("unagisauce")]
+    [InlineData("unagisoße")]
+    [InlineData("aal-sauce")]
+    public void EelGlaze_IsASoySauce(string name)
+    {
+        var match = Matcher.Match(name, $"2 EL {name}");
+        const FoodTraits soySauce = FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Wheat;
+        Assert.Equal(soySauce, match.Contains & soySauce);
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Fish), name);
+    }
 
     [GeneratedRegex(@"[\p{L}-]+[Ff]ilets?(?![\p{L}])")]
     private static partial Regex FilletName();

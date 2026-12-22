@@ -869,6 +869,44 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
+# --- named after butter, eggs, nuts or a meat dish, but none of it inside ---
+1 Butternusskürbis                     => - ; -
+500 g Butternuss-Kürbis                => - ; -
+1 Nusskürbis                           => - ; -
+3 Eiertomaten                          => Nightshades, GrassPollenFoods ; -
+500 g Eierpflaumen                     => Sorbitol, BirchPollenFoods ; -
+200 g Butterpilze                      => Mannitol ; -
+2 Butterbirnen                         => Fructose, Sorbitol, BirchPollenFoods ; -
+1 Buttersalat                          => - ; -
+1 Butterkohl                           => - ; -
+300 g Butterfisch                      => Fish ; -
+4 Butterkrebse                         => Crustaceans ; -
+2 EL Gyrosgewürz                       => - ; Nightshades
+1 EL Gyros-Gewürz                      => - ; Nightshades
+1 EL Gyros Gewürz                      => Meat ; Pork, MammalMeat
+1 TL Hähnchengewürz                    => - ; Nightshades
+1 TL Hähnchen-Gewürz                   => - ; Nightshades
+1 TL Hackfleischgewürz                 => - ; Nightshades
+1 TL Gulaschgewürz                     => - ; Nightshades
+1 TL Steakgewürz                       => - ; Nightshades
+400 g Gyros                            => Meat ; Pork, MammalMeat
+500 g Hackfleisch, Gewürze             => Meat ; Pork, MammalMeat
+50 g Kräuterbutter                     => Milk ; -
+1 Butternuss                           => - ; -
+4 Butternussecken                      => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
+4 Butternuss-Ecken                     => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
+10 Butternuss-Kekse                    => Gluten, Milk, Nickel, Fructans, TreeNuts, Wheat ; Egg, Soy, AllNutKinds, BirchPollenFoods
+4 Butternuss-Cookies                   => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
+200 g Kräuterbutterpilze               => Mannitol, Milk ; -
+4 Kräuterbutterkrebse                  => Crustaceans, Milk ; -
+2 Butterkohlrabi                       => Milk ; -
+1 TL Rinderbrühgewürz                  => MammalMeat, Meat ; -
+1 TL Rinderbrühe-Gewürz                => MammalMeat, Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+1 TL Hühnerbouillon-Gewürzmischung     => Meat ; Mustard, Nightshades, Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+1 TL Fleischbrühe-Gewürz               => Meat ; Pork, MammalMeat, Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+1 TL Speckgewürz                       => MammalMeat, Meat, Pork ; -
+1 TL Bacon-Gewürz                      => Meat, Pork, MammalMeat ; -
+1 TL Schinken-Gewürz                   => MammalMeat, Meat, Pork ; -
 # --- names only the histamine list knew: allergens and lactose hidden before (silent-allergens) ---
 500 g Spätzli                          => Gluten, Fructans, Wheat, Egg ; -
 500 g Knöpfli                          => Gluten, Fructans, Wheat, Egg ; -
@@ -1021,6 +1059,10 @@ Kräuter wild                           => - ; -
 400 g Lottefilet                       => Fish ; -
 3 EL Brosmen                           => Gluten, Fructans, Wheat ; -
 50 g Brotbrosmen                       => Gluten, Fructans, Wheat ; Milk, Sesame, Soy, Lupin
+2 EL Unagi-Sauce                       => Soy, Gluten, Wheat, Nickel ; Fish, Alcohol, Sesame
+2 EL Unagi Sauce                       => Soy, Gluten, Wheat, Nickel ; Fish, Alcohol, Sesame
+2 EL Unagisauce                        => Soy, Gluten, Wheat, Nickel ; Fish, Alcohol, Sesame
+200 g Unagi                            => Fish ; Soy, Gluten, Wheat
 
 # --- everyday spellings of listed foods (everyday-names-histamine) ---
 100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet
