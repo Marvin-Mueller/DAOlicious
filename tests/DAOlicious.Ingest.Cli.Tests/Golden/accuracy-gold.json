@@ -1,9 +1,16 @@
 {
- "_comment": "Gold set for accuracy (AccuracyGoldTests, docs/knowledge-base/accuracy-audits.md). Own short recipes, hand-checked: per line the canonical name, the structural role (d defining, s supporting, g garnish) and every judged flag a careful person expects, including what depends on the product ('check label'), after 'name|role|'. The most specific trait is enough: single nuts count as nuts, soy, peanut and lupin as legumes, pork as mammal meat and meat. 'Lactose' means any lactose load; 'Histamine' a class other than well tolerated and is judged only on names in the demo excerpt. After the last '|' stands the line as a recipe writes it (own wording: amounts, plurals, adjectives, Swiss and German names); it runs through the Python parser. No third-party recipe texts.",
+ "_comment": "Gold set for accuracy (AccuracyGoldTests, docs/knowledge-base/accuracy-audits.md). Own short recipes, hand-checked: per line the canonical name, the structural role (d defining, s supporting, g garnish) and every judged flag a careful person expects, including what depends on the product ('check label'), after 'name|role|'. The most specific trait is enough: single nuts count as nuts, soy, peanut and lupin as legumes, pork as mammal meat and meat. 'Lactose' means any lactose load; 'Histamine' a class other than well tolerated and is judged only on names in the demo excerpt. After the last '|' stands the line as a recipe writes it (own wording: amounts, plurals, adjectives, Swiss and German names); it runs through the Python parser. 'steps' are own short instructions that name the foods as a recipe does; title, steps and written lines go through the role heuristic (accuracy-gold.roles.tsv). No third-party recipe texts.",
  "recipes": [
   {
    "id": "shakshuka",
    "title": "Shakshuka",
+   "steps": [
+    "Zwiebel und Knoblauch im Olivenöl andünsten.",
+    "Paprika in Streifen schneiden und mitdünsten.",
+    "Tomaten würfeln, mit Kreuzkümmel zugeben und 15 Minuten einkochen.",
+    "Mulden in die Tomaten drücken, Eier hineinschlagen und stocken lassen.",
+    "Mit Petersilie bestreuen."
+   ],
    "lines": [
     "tomate|d|Nightshades,Histamine|4 Tomaten",
     "ei|d|Egg|4 Eier",
@@ -18,6 +25,12 @@
   {
    "id": "spaghetti-carbonara",
    "title": "Spaghetti Carbonara",
+   "steps": [
+    "Spaghetti in Salzwasser bissfest kochen.",
+    "Speck in der Pfanne knusprig braten.",
+    "Eier mit Parmesan und Pfeffer verquirlen.",
+    "Spaghetti abgiessen, mit dem Speck mischen und die Eier unterziehen."
+   ],
    "lines": [
     "spaghetti|d|Gluten|400 g Spaghetti",
     "ei|d|Egg|3 Eier (Größe M)",
@@ -30,6 +43,12 @@
   {
    "id": "rahmschnitzel",
    "title": "Rahmschnitzel mit Champignons",
+   "steps": [
+    "Schnitzel in der Butter beidseitig anbraten und warm stellen.",
+    "Zwiebeln und Champignons in derselben Pfanne braten.",
+    "Mit Weisswein ablöschen, Rahm zugeben und einkochen.",
+    "Schnitzel in der Sauce erwärmen und mit Petersilie bestreuen."
+   ],
    "lines": [
     "kalbsschnitzel|d|MammalMeat|4 Kalbsschnitzel (à ca. 120 g)",
     "champignons|s||250 g Champignons",
@@ -43,6 +62,12 @@
   {
    "id": "kartoffelgratin",
    "title": "Kartoffelgratin",
+   "steps": [
+    "Form mit Knoblauch ausreiben und mit Butter einfetten.",
+    "Kartoffeln in dünne Scheiben schneiden und in die Form schichten.",
+    "Milch und Sahne mit Muskatnuss aufkochen und über die Kartoffeln giessen.",
+    "Gruyère darüberstreuen und 50 Minuten backen."
+   ],
    "lines": [
     "kartoffel|d|Nightshades|800 g Kartoffeln, festkochend",
     "milch|s|Milk,Lactose|2 dl Milch",
@@ -56,6 +81,12 @@
   {
    "id": "linsen-dal",
    "title": "Rotes Linsen-Dal",
+   "steps": [
+    "Zwiebel, Ingwer und Knoblauch im Rapsöl andünsten.",
+    "Kurkuma kurz mitrösten.",
+    "Linsen und Kokosmilch zugeben und 20 Minuten köcheln.",
+    "Mit Koriander bestreuen."
+   ],
    "lines": [
     "rote linsen|d|Legumes|250 g rote Linsen",
     "kokosmilch|s||400 ml Kokosmilch",
@@ -70,6 +101,12 @@
   {
    "id": "lachs-ofen",
    "title": "Lachs aus dem Ofen mit Zitrone",
+   "steps": [
+    "Lachsfilets in eine Form legen und salzen.",
+    "Mit Olivenöl beträufeln und mit Zitronenscheiben belegen.",
+    "Im Ofen 15 Minuten garen.",
+    "Mit Dill servieren."
+   ],
    "lines": [
     "lachsfilet|d|Fish|4 Lachsfilets (à 150 g)",
     "zitrone|s||1 Zitrone",
@@ -81,6 +118,13 @@
   {
    "id": "gemuesecurry-tofu",
    "title": "Gemüsecurry mit Tofu",
+   "steps": [
+    "Reis kochen.",
+    "Tofu goldbraun anbraten und beiseitestellen.",
+    "Currypaste anrösten und mit Kokosmilch ablöschen.",
+    "Karotten und Brokkoli zugeben und 10 Minuten köcheln.",
+    "Tofu und Sojasauce unterrühren und mit dem Reis servieren."
+   ],
    "lines": [
     "tofu|d|Soy|250 g Tofu, gewürfelt",
     "brokkoli|s||1 Brokkoli, in Röschen",
@@ -94,6 +138,12 @@
   {
    "id": "erdnuss-nudeln",
    "title": "Nudeln mit Erdnusssauce",
+   "steps": [
+    "Nudeln nach Packung kochen.",
+    "Erdnussbutter mit Sojasosse, Honig und Limettensaft glatt rühren.",
+    "Nudeln mit der Erdnussbutter mischen.",
+    "Mit Frühlingszwiebeln und Sesam bestreuen."
+   ],
    "lines": [
     "mie-nudeln|d|Gluten,Egg|250 g Mie-Nudeln",
     "erdnussbutter|d|Peanut|4 EL Erdnussbutter",
@@ -107,6 +157,12 @@
   {
    "id": "pesto-genovese",
    "title": "Pasta mit Pesto Genovese",
+   "steps": [
+    "Basilikum, Pinienkerne, Knoblauch und Parmesan fein mixen.",
+    "Olivenöl nach und nach zum Basilikum giessen.",
+    "Teigwaren kochen und etwas Kochwasser aufheben.",
+    "Teigwaren mit dem Pesto mischen."
+   ],
    "lines": [
     "teigwaren|d|Gluten,Egg|400 g Teigwaren (z. B. Trofie)",
     "basilikum|d||1 Bund Basilikum",
@@ -119,6 +175,12 @@
   {
    "id": "caesar-salat",
    "title": "Caesar Salat",
+   "steps": [
+    "Hähnchenbrust braten und in Streifen schneiden.",
+    "Sardellenfilets hacken und mit Mayonnaise, Zitronensaft und der Hälfte des Parmesans verrühren.",
+    "Römersalat in Stücke zupfen und mit der Sauce mischen.",
+    "Hähnchen, Croûtons und restlichen Parmesan darauf verteilen."
+   ],
    "lines": [
     "römersalat|d||2 Römersalatherzen",
     "hähnchenbrust|s|Meat|300 g Hähnchenbrustfilet",
@@ -132,6 +194,13 @@
   {
    "id": "moules-frites",
    "title": "Miesmuscheln in Weißwein",
+   "steps": [
+    "Miesmuscheln gründlich waschen und offene wegwerfen.",
+    "Schalotten und Knoblauch in der Butter andünsten.",
+    "Weisswein zugiessen und aufkochen.",
+    "Miesmuscheln zugeben und zugedeckt 6 Minuten garen.",
+    "Mit Petersilie bestreuen."
+   ],
    "lines": [
     "miesmuscheln|d|Molluscs|2 kg Miesmuscheln",
     "weißwein|s|Alcohol,Sulphites|150 ml trockener Weißwein",
@@ -144,6 +213,13 @@
   {
    "id": "crevetten-risotto",
    "title": "Crevetten-Risotto",
+   "steps": [
+    "Zwiebel in etwas Butter andünsten.",
+    "Reis zugeben und glasig werden lassen.",
+    "Mit Weisswein ablöschen und die Bouillon nach und nach zugiessen.",
+    "Crevetten in Butter braten.",
+    "Parmesan und restliche Butter unter den Reis rühren und die Crevetten darauf anrichten."
+   ],
    "lines": [
     "risottoreis|d||300 g Risottoreis",
     "riesencrevetten|d|Crustaceans|16 Riesencrevetten, geschält",
@@ -157,6 +233,11 @@
   {
    "id": "hummus",
    "title": "Hummus mit Fladenbrot",
+   "steps": [
+    "Kichererbsen mit Tahin, Zitronensaft und Knoblauch fein pürieren.",
+    "Olivenöl unterrühren und mit etwas Wasser cremig mixen.",
+    "Hummus mit dem Fladenbrot servieren."
+   ],
    "lines": [
     "kichererbsen|d|Legumes|1 Dose Kichererbsen (400 g), abgetropft",
     "tahin|d|Sesame|2 EL Tahin",
@@ -169,6 +250,12 @@
   {
    "id": "zuercher-geschnetzeltes",
    "title": "Zürcher Geschnetzeltes",
+   "steps": [
+    "Kalbfleisch mit wenig Mehl bestäuben und portionenweise in Butter anbraten.",
+    "Zwiebel und Champignons im Bratfett dünsten.",
+    "Mit Weisswein ablöschen, Fond zugeben und einkochen.",
+    "Sahne zugeben und das Kalbfleisch darin erwärmen."
+   ],
    "lines": [
     "kalbfleisch|d|MammalMeat|600 g geschnetzeltes Kalbfleisch",
     "champignons|s||300 g braune Champignons, in Scheiben",
@@ -177,12 +264,18 @@
     "kalbsfond|s|MammalMeat,Celery|2 dl Kalbsfond",
     "zwiebel|s||1 Zwiebel(n), gewürfelt",
     "butter|s|Milk,Lactose|80 g Butter, flüssig",
-    "mehl|g|Gluten|200 g Mehl"
+    "mehl|g|Gluten|1 EL Mehl, gestrichen"
    ]
   },
   {
    "id": "roesti",
    "title": "Berner Rösti",
+   "steps": [
+    "Kartoffeln am Vortag kochen, schälen und grob raffeln.",
+    "Salz unter die Kartoffeln mischen.",
+    "Butter in der Pfanne erhitzen, Kartoffeln zugeben und flach drücken.",
+    "Beidseitig goldbraun braten."
+   ],
    "lines": [
     "kartoffel|d|Nightshades|1 kg festkochende Kartoffeln",
     "butter|s|Milk,Lactose|30 g kalte Butter, in Würfeln",
@@ -192,6 +285,12 @@
   {
    "id": "birchermuesli",
    "title": "Birchermüesli",
+   "steps": [
+    "Haferflocken in der Milch einweichen.",
+    "Joghurt, Zitronensaft und Honig unterrühren.",
+    "Äpfel mit der Schale dazuraffeln.",
+    "Mit Haselnüssen bestreuen."
+   ],
    "lines": [
     "haferflocken|d|Gluten|100 g Haferflocken",
     "joghurt|s|Milk,Lactose|180 g Joghurt nature",
@@ -205,9 +304,16 @@
   {
    "id": "apfelwaehe",
    "title": "Apfelwähe",
+   "steps": [
+    "Kuchenteig in ein Blech legen und einstechen.",
+    "Haselnüsse auf dem Teig verteilen.",
+    "Äpfel in Schnitze schneiden und darauflegen.",
+    "Eier, Rahm, Zucker und Zimt verquirlen und über die Äpfel giessen.",
+    "35 Minuten backen."
+   ],
    "lines": [
     "kuchenteig|d|Gluten,Milk,Lactose,Egg|1 ausgewallter Kuchenteig (ca. 32 cm Ø)",
-    "apfel|d||1 Apfel, gerieben",
+    "apfel|d||800 g säuerliche Äpfel",
     "ei|s|Egg|2 frische Eier, verquirlt",
     "sahne|s|Milk,Lactose|1.8 dl Vollrahm",
     "zucker|s||100 g Zucker",
@@ -218,6 +324,13 @@
   {
    "id": "chili-con-carne",
    "title": "Chili con Carne",
+   "steps": [
+    "Hackfleisch im Öl krümelig anbraten.",
+    "Zwiebeln und Peperoncini mitbraten.",
+    "Paprikapulver und Kreuzkümmel zugeben.",
+    "Tomaten zugeben und 30 Minuten köcheln.",
+    "Kidneybohnen und Mais zugeben und erwärmen."
+   ],
    "lines": [
     "rinderhack|d|MammalMeat|500 g Rinderhack",
     "kidneybohnen|d|Legumes|1 Dose Kidneybohnen (400 g)",
@@ -233,6 +346,12 @@
   {
    "id": "guacamole",
    "title": "Guacamole",
+   "steps": [
+    "Avocados halbieren und das Fruchtfleisch zerdrücken.",
+    "Zwiebel und Chilischote fein hacken.",
+    "Mit Limettensaft und Salz unter die Avocados mischen.",
+    "Koriander darüberstreuen."
+   ],
    "lines": [
     "avocado|d||2 reife Avocados",
     "limette|s||2 Limetten, Saft",
@@ -245,19 +364,33 @@
   {
    "id": "tiramisu",
    "title": "Tiramisu",
+   "steps": [
+    "Ei trennen und das Eigelb mit dem Zucker schaumig rühren.",
+    "Mascarpone unterrühren und das steif geschlagene Eiweiss unterheben.",
+    "Löffelbiskuits in Espresso und Amaretto tauchen und in eine Form legen.",
+    "Mascarpone darauf verteilen und eine zweite Schicht Löffelbiskuits einlegen.",
+    "Kalt stellen und mit Kakaopulver bestäuben."
+   ],
    "lines": [
     "mascarpone|d|Milk,Lactose|500 g Mascarpone",
     "löffelbiskuits|d|Gluten,Egg|200 g Löffelbiskuits",
     "ei|s|Egg|1 Ei",
     "espresso|s||2 dl starker Espresso, abgekühlt",
     "zucker|s||1 TL Zucker",
-    "kakaopulver|g||2 EL Kakaopulver",
+    "kakaopulver|g||Kakaopulver zum Bestäuben",
     "amaretto|g|Alcohol,TreeNuts|4 EL Amaretto"
    ]
   },
   {
    "id": "minestrone",
    "title": "Minestrone",
+   "steps": [
+    "Alles Gemüse klein schneiden.",
+    "Rüebli, Sellerie und Lauch im Olivenöl andünsten.",
+    "Tomatenmark kurz mitrösten und die Gemüsebrühe zugiessen.",
+    "Zucchini, Bohnen und Hörnli zugeben und 12 Minuten köcheln.",
+    "Parmesan darüberreiben."
+   ],
    "lines": [
     "karotte|s||3 Rüebli",
     "staudensellerie|s|Celery|2 Stangen Staudensellerie",
@@ -274,6 +407,13 @@
   {
    "id": "kuerbissuppe",
    "title": "Kürbissuppe mit Ingwer",
+   "steps": [
+    "Zwiebeln und Ingwer andünsten.",
+    "Kürbis zugeben und kurz mitdünsten.",
+    "Bouillon zugiessen und 20 Minuten weich kochen.",
+    "Kokosmilch zugeben und die Suppe pürieren.",
+    "Mit Kürbiskernen bestreuen."
+   ],
    "lines": [
     "kürbis|d||1 kg Kürbis (z. B. Hokkaido), gewürfelt",
     "zwiebel|s||150 g Zwiebeln, in Streifen",
@@ -286,6 +426,13 @@
   {
    "id": "gerstensuppe",
    "title": "Bündner Gerstensuppe",
+   "steps": [
+    "Speck in einem grossen Topf anbraten.",
+    "Möhre, Sellerie und Lauch würfeln und mitdünsten.",
+    "Gerste zugeben und die Bouillon zugiessen.",
+    "Eine Stunde köcheln.",
+    "Bündnerfleisch und Sahne zugeben und nochmals erwärmen."
+   ],
    "lines": [
     "rollgerste|d|Gluten|100 g Rollgerste",
     "bündnerfleisch|s|MammalMeat|80 g Bündnerfleisch, in Streifen",
@@ -300,6 +447,12 @@
   {
    "id": "ratatouille",
    "title": "Ratatouille",
+   "steps": [
+    "Auberginen, Zucchini und Peperoni in Würfel schneiden.",
+    "Zwiebel und Knoblauch im Olivenöl andünsten.",
+    "Auberginen und Peperoni mitbraten.",
+    "Tomaten, Zucchini und Thymian zugeben und 30 Minuten schmoren."
+   ],
    "lines": [
     "aubergine|d|Nightshades|2 Auberginen",
     "zucchini|d||1 Zucchini, in Würfeln",
@@ -314,6 +467,12 @@
   {
    "id": "fondue",
    "title": "Käsefondue",
+   "steps": [
+    "Caquelon mit Knoblauch ausreiben.",
+    "Gruyère und Vacherin mit dem Weisswein unter Rühren schmelzen.",
+    "Maizena mit Kirsch anrühren und unter den Käse mischen.",
+    "Mit den Brotwürfeln servieren."
+   ],
    "lines": [
     "gruyère|d|Milk,Lactose|400 g Gruyère AOP",
     "vacherin fribourgeois|d|Milk,Lactose|400 g Vacherin fribourgeois AOP",
@@ -327,6 +486,12 @@
   {
    "id": "raclette",
    "title": "Raclette mit Gschwellti",
+   "steps": [
+    "Kartoffeln in der Schale weich kochen.",
+    "Raclettekäse im Öfeli schmelzen.",
+    "Käse über die Kartoffeln geben und mit Paprikapulver bestreuen.",
+    "Essiggurken und Perlzwiebeln dazu servieren."
+   ],
    "lines": [
     "raclettekäse|d|Milk,Lactose|800 g Raclettekäse, in Scheiben",
     "kartoffel|d|Nightshades|4 Kartoffeln",
@@ -338,6 +503,13 @@
   {
    "id": "aelplermagronen",
    "title": "Älplermagronen",
+   "steps": [
+    "Kartoffeln in Salzwasser 5 Minuten vorkochen.",
+    "Makkaroni zugeben und mit den Kartoffeln bissfest kochen.",
+    "Zwiebel in Butter goldbraun rösten.",
+    "Makkaroni lagenweise mit dem Käse in eine Form schichten und die Sahne darübergiessen.",
+    "Mit den Zwiebeln bestreuen und mit Apfelmus servieren."
+   ],
    "lines": [
     "makkaroni|d|Gluten|300 g Makkaroni",
     "kartoffel|s|Nightshades|600 g Kartoffeln, geschält und gewürfelt",
@@ -351,6 +523,12 @@
   {
    "id": "spaetzle-pfanne",
    "title": "Käsespätzle",
+   "steps": [
+    "Zwiebeln in Ringe schneiden und in der Butter goldbraun rösten.",
+    "Spätzle in der Pfanne erhitzen.",
+    "Emmentaler unterheben und schmelzen lassen.",
+    "Mit den Zwiebeln und Schnittlauch bestreuen."
+   ],
    "lines": [
     "spätzle|d|Gluten,Egg|500 g Spätzle",
     "emmentaler|d|Milk,Lactose|200 g Emmentaler, gerieben",
@@ -362,6 +540,12 @@
   {
    "id": "wiener-schnitzel",
    "title": "Wiener Schnitzel",
+   "steps": [
+    "Schnitzel flach klopfen und salzen.",
+    "Nacheinander in Mehl, Eiern und Paniermehl wenden.",
+    "Schnitzel in der Bratbutter goldbraun braten.",
+    "Mit Zitronenscheiben servieren."
+   ],
    "lines": [
     "kalbsschnitzel|d|MammalMeat|8 kleine Kalbsschnitzel",
     "paniermehl|s|Gluten|100 g Paniermehl",
@@ -374,6 +558,12 @@
   {
    "id": "kartoffelsalat",
    "title": "Schwäbischer Kartoffelsalat",
+   "steps": [
+    "Kartoffeln schälen und in Scheiben schneiden.",
+    "Bouillon mit Essig, Senf und fein gehackter Zwiebel verrühren und über die Kartoffeln giessen.",
+    "30 Minuten ziehen lassen.",
+    "Öl unterheben und mit Schnittlauch bestreuen."
+   ],
    "lines": [
     "kartoffel|d|Nightshades|1.2 kg Gschwellti vom Vortag",
     "fleischbouillon|s|Pork,MammalMeat,Celery,Gluten|3 dl heisse Fleischbouillon",
@@ -387,6 +577,13 @@
   {
    "id": "bratwurst-zwiebelsauce",
    "title": "Bratwurst mit Zwiebelsauce",
+   "steps": [
+    "Rösti nach Packung braten.",
+    "Bratwürste in der Butter rundum braten und herausnehmen.",
+    "Zwiebel im Bratfett goldbraun dünsten.",
+    "Bratensauce zugeben und kurz köcheln.",
+    "Bratwürste mit Sauce und Rösti anrichten."
+   ],
    "lines": [
     "kalbsbratwurst|d|MammalMeat,Pork,Milk|4 Kalbsbratwürste",
     "zwiebel|d||1 kleine Zwiebel, in Ringen",
@@ -398,19 +595,31 @@
   {
    "id": "gulasch",
    "title": "Rindsgulasch",
+   "steps": [
+    "Fleisch im heissen Öl portionenweise anbraten.",
+    "Zwiebeln im selben Topf goldbraun dünsten.",
+    "Paprikapulver, Kümmel und Tomatenmark kurz mitrösten.",
+    "Mit Rotwein ablöschen, das Fleisch zurückgeben und zwei Stunden schmoren."
+   ],
    "lines": [
     "rindsragout|d|MammalMeat|800 g Rindsragout",
-    "zwiebel|d||1 Zwiebel(n), gewürfelt",
+    "zwiebel|d||600 g Zwiebeln, gewürfelt",
     "paprikapulver|s|Nightshades|2 TL edelsüsses Paprikapulver",
     "tomatenmark|s|Nightshades|1 EL Tomatenmark",
     "rotwein|s|Alcohol,Sulphites|2 dl Rotwein",
     "kümmel|g||1 TL Kümmel",
-    "rapsöl|s||1 l Rapsöl zum Ausbacken"
+    "rapsöl|s||2 EL Rapsöl"
    ]
   },
   {
    "id": "coq-au-vin",
    "title": "Coq au Vin",
+   "steps": [
+    "Pouletschenkel in Butter anbraten und herausnehmen.",
+    "Speck, Perlzwiebeln, Karotten und Champignons anbraten.",
+    "Mit dem Rotwein ablöschen.",
+    "Pouletschenkel und Thymian zugeben und eine Stunde im Rotwein schmoren."
+   ],
    "lines": [
     "pouletschenkel|d|Meat|8 Pouletschenkel",
     "rotwein|d|Alcohol,Sulphites|250 ml trockener Rotwein",
@@ -425,13 +634,21 @@
   {
    "id": "lasagne",
    "title": "Lasagne Bolognese",
+   "steps": [
+    "Zwiebeln, Karotte und Sellerie in etwas Butter andünsten.",
+    "Hackfleisch zugeben und anbraten.",
+    "Pelati zugeben und 30 Minuten köcheln.",
+    "Butter schmelzen, Mehl einrühren und mit der Milch zu einer Sauce kochen.",
+    "Lasagneblätter, Hackfleisch und Sauce in eine Form schichten.",
+    "Mit Parmesan bestreuen und 40 Minuten backen."
+   ],
    "lines": [
     "lasagneblätter|d|Gluten,Egg|250 g Lasagneblätter",
     "rindshackfleisch|d|MammalMeat|500 g Rindshackfleisch",
     "pelati|s|Nightshades,Histamine|1 Dose Pelati (400 g)",
     "milch|s|Milk,Lactose|1/2 l Milch",
     "butter|s|Milk,Lactose|Butter zum Braten",
-    "mehl|s|Gluten|300 g Mehl (Type 405)",
+    "mehl|s|Gluten|40 g Mehl",
     "parmesan|s|Milk,Lactose|Parmesan zum Bestreuen",
     "zwiebel|s||2 mittelgroße Zwiebeln, geschält und gehackt",
     "karotte|s||1 große Karotte, grob geraspelt",
@@ -441,6 +658,13 @@
   {
    "id": "pizza-margherita",
    "title": "Pizza Margherita",
+   "steps": [
+    "Pizzateig ausrollen.",
+    "Tomatensauce auf dem Teig verstreichen.",
+    "Mozzarella zupfen und darauf verteilen.",
+    "10 Minuten sehr heiss backen.",
+    "Mit Basilikum belegen und mit Olivenöl beträufeln."
+   ],
    "lines": [
     "pizzateig|d|Gluten|1 Pizzateig",
     "tomatensauce|d|Nightshades,Histamine|2 dl Tomatensauce",
@@ -452,6 +676,13 @@
   {
    "id": "risotto-funghi",
    "title": "Steinpilzrisotto",
+   "steps": [
+    "Steinpilze in warmem Wasser einweichen.",
+    "Schalotte in Butter andünsten und den Reis zugeben.",
+    "Mit Weisswein ablöschen.",
+    "Steinpilze samt Wasser und Bouillonpulver nach und nach zugeben.",
+    "Parmesan unterrühren."
+   ],
    "lines": [
     "risottoreis|d||350 g Risottoreis (z. B. Arborio)",
     "getrocknete steinpilze|d||30 g getrocknete Steinpilze",
@@ -465,6 +696,12 @@
   {
    "id": "gnocchi-salbei",
    "title": "Gnocchi mit Salbeibutter",
+   "steps": [
+    "Gnocchi in Salzwasser ziehen lassen, bis sie oben schwimmen.",
+    "Butter in einer Pfanne aufschäumen.",
+    "Salbeiblätter in der Butter knusprig braten.",
+    "Gnocchi zugeben, schwenken und mit Parmesan bestreuen."
+   ],
    "lines": [
     "kartoffelgnocchi|d|Gluten,Nightshades,Egg|800 g Kartoffelgnocchi",
     "butter|d|Milk,Lactose|50 g Butter",
@@ -475,6 +712,13 @@
   {
    "id": "spaghetti-vongole",
    "title": "Spaghetti alle Vongole",
+   "steps": [
+    "Vongole in kaltem Salzwasser wässern.",
+    "Spaghetti bissfest kochen.",
+    "Knoblauch und Peperoncini im Olivenöl andünsten.",
+    "Vongole und Weisswein zugeben und zugedeckt garen, bis sie offen sind.",
+    "Spaghetti untermischen und mit Petersilie bestreuen."
+   ],
    "lines": [
     "spaghetti|d|Gluten|500 g Spaghetti",
     "venusmuscheln|d|Molluscs|1 kg Venusmuscheln (Vongole)",
@@ -488,6 +732,12 @@
   {
    "id": "saltimbocca",
    "title": "Saltimbocca alla Romana",
+   "steps": [
+    "Schnitzel flach klopfen.",
+    "Mit Rohschinken und Salbei belegen und feststecken.",
+    "Schnitzel in der Butter beidseitig braten.",
+    "Mit Weisswein ablöschen und kurz einkochen."
+   ],
    "lines": [
     "kalbsschnitzel|d|MammalMeat|500 g Kalbsschnitzel",
     "rohschinken|d|Pork|8 Scheiben Rohschinken",
@@ -499,6 +749,12 @@
   {
    "id": "vitello-tonnato",
    "title": "Vitello tonnato",
+   "steps": [
+    "Kalbfleisch in Salzwasser eine Stunde ziehen lassen und auskühlen.",
+    "Thon mit Mayonnaise, Sardellen und Zitronensaft fein pürieren.",
+    "Kalbfleisch dünn aufschneiden und mit der Sauce bestreichen.",
+    "Mit Kapern bestreuen."
+   ],
    "lines": [
     "kalbsnuss|d|MammalMeat|1 kg Kalbsnuss",
     "thon|d|Fish|1 Dose Thon, abgetropft",
@@ -511,6 +767,14 @@
   {
    "id": "pad-thai",
    "title": "Pad Thai",
+   "steps": [
+    "Reisnudeln in warmem Wasser einweichen.",
+    "Fischsauce und Tamarindenpaste verrühren.",
+    "Crevetten im Wok anbraten.",
+    "Ei zugeben und stocken lassen.",
+    "Reisnudeln, Sauce und Sojasprossen zugeben und braten.",
+    "Mit Erdnüssen, Frühlingszwiebeln und Limette servieren."
+   ],
    "lines": [
     "reisnudeln|d||200 g Reisnudeln",
     "crevetten|d|Crustaceans|200 g Crevetten",
@@ -526,6 +790,13 @@
   {
    "id": "gruenes-curry",
    "title": "Grünes Thai-Curry mit Poulet",
+   "steps": [
+    "Reis kochen.",
+    "Currypaste in etwas Kokosmilch anrösten.",
+    "Poulet zugeben und anbraten.",
+    "Restliche Kokosmilch und Aubergine zugeben und 10 Minuten köcheln.",
+    "Mit Fischsauce würzen und mit Basilikum bestreuen."
+   ],
    "lines": [
     "pouletbrust|d|Meat|500 g Pouletbrust, in Streifen",
     "grüne currypaste|d|Crustaceans,Fish,Nightshades,Celery,Mustard|2 EL grüne Currypaste",
@@ -539,6 +810,13 @@
   {
    "id": "gebratener-reis",
    "title": "Gebratener Reis mit Ei",
+   "steps": [
+    "Reis am Vortag kochen.",
+    "Eier verquirlen, im Wok stocken lassen und herausnehmen.",
+    "Rüebli und Erbsen im Sesamöl braten.",
+    "Reis zugeben und kräftig anbraten.",
+    "Sojasauce und Eier unterrühren und mit Frühlingszwiebeln bestreuen."
+   ],
    "lines": [
     "reis|d||300 g Langkornreis",
     "ei|d|Egg|5 Eier, getrennt",
@@ -552,6 +830,13 @@
   {
    "id": "ramen",
    "title": "Miso-Ramen",
+   "steps": [
+    "Schweinebauch zwei Stunden in Wasser köcheln und in Scheiben schneiden.",
+    "Eier 7 Minuten kochen und halbieren.",
+    "Misopaste und Sojasauce in die heisse Brühe rühren.",
+    "Nudeln kochen und in Schalen verteilen.",
+    "Mit Brühe übergiessen und mit Schweinebauch, Eiern, Nori, Bundzwiebeln und Sesam belegen."
+   ],
    "lines": [
     "ramennudeln|d|Gluten,Egg|300 g Ramen-Nudeln",
     "misopaste|d|Soy,Gluten|3 EL helle Misopaste",
@@ -566,6 +851,13 @@
   {
    "id": "sushi",
    "title": "Maki-Sushi mit Lachs und Gurke",
+   "steps": [
+    "Reis kochen, mit Reisessig würzen und auskühlen lassen.",
+    "Lachs und Gurke in Streifen schneiden.",
+    "Reis auf den Noriblättern verteilen.",
+    "Lachs und Gurke darauflegen, aufrollen und schneiden.",
+    "Mit Sojasauce und Wasabi servieren."
+   ],
    "lines": [
     "sushireis|d||300 g Sushi-Reis",
     "lachs|d|Fish|300 g sehr frischer Lachs",
@@ -579,6 +871,12 @@
   {
    "id": "teriyaki-lachs",
    "title": "Teriyaki-Lachs",
+   "steps": [
+    "Lachs in Würfel schneiden und 20 Minuten in der Teriyaki-Sauce marinieren.",
+    "Reis kochen.",
+    "Lachs braten und die Teriyaki-Sauce einkochen.",
+    "Mit Sesam und Frühlingszwiebeln auf dem Reis anrichten."
+   ],
    "lines": [
     "lachsfilet|d|Fish|600 g Lachsfilet ohne Haut",
     "teriyakisauce|d|Soy,Gluten,Alcohol,Sesame|1 dl Teriyaki-Sauce",
@@ -590,6 +888,13 @@
   {
    "id": "sommerrollen",
    "title": "Sommerrollen mit Erdnussdip",
+   "steps": [
+    "Reisnudeln einweichen und Crevetten kochen.",
+    "Möhren und Gurke in feine Streifen schneiden.",
+    "Reispapier kurz in Wasser tauchen.",
+    "Reispapier mit Reisnudeln, Crevetten, Möhren, Gurke und Minze belegen und einrollen.",
+    "Erdnussbutter mit Hoisin-Sauce und Wasser zum Dip verrühren."
+   ],
    "lines": [
     "reispapier|d||12 Blätter Reispapier",
     "reisnudeln|s||250 g breite Reisnudeln",
@@ -604,6 +909,13 @@
   {
    "id": "pho",
    "title": "Pho Bo",
+   "steps": [
+    "Rinderbrühe mit Sternanis 30 Minuten ziehen lassen.",
+    "Mit Fischsauce würzen.",
+    "Reisnudeln kochen und in Schalen verteilen.",
+    "Rohes Rindfleisch darauflegen und mit der kochenden Brühe übergiessen.",
+    "Mit Sojasprossen und Koriander servieren."
+   ],
    "lines": [
     "reisnudeln|d||100 g feine Reisnudeln",
     "rindfleisch|d|MammalMeat|400 g Rindfleisch, dünn geschnitten",
@@ -617,6 +929,14 @@
   {
    "id": "bibimbap",
    "title": "Bibimbap",
+   "steps": [
+    "Hackfleisch in etwas Sesamöl braten.",
+    "Spinat kurz blanchieren und mit Sesamöl würzen.",
+    "Karotten in Streifen schneiden und anbraten.",
+    "Reis erwärmen und in Schalen füllen.",
+    "Hackfleisch, Spinat und Karotten auf dem Reis anrichten.",
+    "Ei als Spiegelei braten, darauflegen und mit Gochujang servieren."
+   ],
    "lines": [
     "reis|d||200 g Reis, gekocht vom Vortag",
     "rindshackfleisch|s|MammalMeat|400 g Rindshackfleisch",
@@ -630,6 +950,13 @@
   {
    "id": "kimchi-pfanne",
    "title": "Kimchi-Reispfanne",
+   "steps": [
+    "Reis kochen und auskühlen lassen.",
+    "Kimchi im Sesamöl anbraten.",
+    "Reis zugeben und mit dem Kimchi braten.",
+    "Tofu würfeln und untermischen.",
+    "Mit Frühlingszwiebeln bestreuen."
+   ],
    "lines": [
     "reis|d||2 Beutel Reis",
     "kimchi|d|Fish,Crustaceans,Nightshades|200 g Kimchi, grob gehackt",
@@ -641,6 +968,12 @@
   {
    "id": "butter-chicken",
    "title": "Butter Chicken",
+   "steps": [
+    "Poulet mit Joghurt, Ingwer und der Hälfte des Garam Masala marinieren.",
+    "Poulet in Butter anbraten.",
+    "Passata und restliches Garam Masala zugeben und 20 Minuten köcheln.",
+    "Cashewkerne mit dem Rahm pürieren und in die Sauce rühren."
+   ],
    "lines": [
     "pouletschenkel|d|Meat|600 g Pouletschenkel, ausgebeint",
     "joghurt|s|Milk,Lactose|150 g Naturjoghurt",
@@ -655,6 +988,13 @@
   {
    "id": "palak-paneer",
    "title": "Palak Paneer",
+   "steps": [
+    "Spinat auftauen und pürieren.",
+    "Paneer im Ghee goldbraun braten und herausnehmen.",
+    "Kreuzkümmel, Zwiebel und Ingwer im Ghee dünsten.",
+    "Tomaten zugeben und einkochen.",
+    "Spinat und Paneer zugeben und erwärmen."
+   ],
    "lines": [
     "spinat|d||500 g Blattspinat, tiefgekühlt",
     "paneer|d|Milk,Lactose|250 g Paneer, gewürfelt",
@@ -668,6 +1008,13 @@
   {
    "id": "chana-masala",
    "title": "Chana Masala",
+   "steps": [
+    "Zwiebeln, Ingwer und Knoblauch im Öl goldbraun dünsten.",
+    "Garam Masala mitrösten.",
+    "Tomate zugeben und einkochen.",
+    "Kichererbsen mit etwas Wasser zugeben und 15 Minuten köcheln.",
+    "Mit Koriander bestreuen."
+   ],
    "lines": [
     "kichererbsen|d|Legumes|250 g gekochte Kichererbsen",
     "tomate|s|Nightshades,Histamine|1 Tomate, entkernt",
@@ -682,6 +1029,13 @@
   {
    "id": "lamm-korma",
    "title": "Lamm-Korma",
+   "steps": [
+    "Lammfleisch würfeln und im Joghurt marinieren.",
+    "Zwiebel und Kardamom im Ghee andünsten.",
+    "Lammfleisch zugeben und anbraten.",
+    "Mandeln und etwas Wasser zugeben und eine Stunde schmoren.",
+    "Rosinen darüberstreuen."
+   ],
    "lines": [
     "lammschulter|d|MammalMeat|1 kg Lammschulter ohne Knochen",
     "joghurt|s|Milk,Lactose|1 Becher Joghurt",
@@ -695,17 +1049,30 @@
   {
    "id": "naan",
    "title": "Naan",
+   "steps": [
+    "Hefe mit Zucker in lauwarmem Wasser auflösen.",
+    "Mehl, Joghurt und Hefewasser zu einem Teig kneten.",
+    "Eine Stunde aufgehen lassen.",
+    "Fladen formen und in der heissen Pfanne backen.",
+    "Mit Butter bestreichen."
+   ],
    "lines": [
     "weißmehl|d|Gluten|500 g Weissmehl",
     "joghurt|s|Milk,Lactose|200 g Joghurt",
     "hefe|s||20 g Hefe",
-    "butter|g|Milk,Lactose|125 g weiche Butter",
+    "butter|g|Milk,Lactose|50 g Butter, flüssig",
     "zucker|g||1 Prise Zucker"
    ]
   },
   {
    "id": "falafel",
    "title": "Falafel mit Tahinsauce",
+   "steps": [
+    "Kichererbsen über Nacht einweichen.",
+    "Kichererbsen mit Zwiebel, Petersilie und Kreuzkümmel fein mixen.",
+    "Kugeln formen und im Öl braten.",
+    "Tahini mit Zitronensaft und Wasser glatt rühren und dazu servieren."
+   ],
    "lines": [
     "getrocknete kichererbsen|d|Legumes|250 g getrocknete Kichererbsen",
     "zwiebel|s||1 Zwiebel, fein gehackt",
@@ -719,10 +1086,17 @@
   {
    "id": "taboule",
    "title": "Taboulé",
+   "steps": [
+    "Bulgur mit heissem Wasser übergiessen und quellen lassen.",
+    "Petersilie und Minze fein hacken.",
+    "Tomaten und Gurke klein würfeln.",
+    "Bulgur mit Petersilie, Minze, Tomaten und Gurke mischen.",
+    "Mit Zitronensaft und Olivenöl abschmecken."
+   ],
    "lines": [
     "bulgur|d|Gluten|200 g feiner Bulgur",
-    "petersilie|d||Petersilie zum Garnieren",
-    "tomate|s|Nightshades,Histamine|800 g vollreife Tomaten",
+    "petersilie|d||3 Bund Petersilie, gehackt",
+    "tomate|s|Nightshades,Histamine|400 g vollreife Tomaten",
     "gurke|s||1 Salatgurke, in Scheiben",
     "minze|s||einige Blätter Minze",
     "zitronensaft|s||1 TL Zitronensaft",
@@ -732,6 +1106,13 @@
   {
    "id": "shawarma",
    "title": "Poulet-Shawarma im Fladenbrot",
+   "steps": [
+    "Pouletfleisch in Streifen schneiden und mit Joghurt, Knoblauch und Paprikapulver marinieren.",
+    "Poulet kräftig anbraten.",
+    "Pita-Brote aufwärmen und aufschneiden.",
+    "Zwiebeln in Ringe schneiden.",
+    "Brote mit Poulet, Tomaten und Zwiebeln füllen."
+   ],
    "lines": [
     "pouletschenkel|d|Meat|4 Pouletschenkel",
     "pita|d|Gluten|4 Pita-Brote",
@@ -745,6 +1126,14 @@
   {
    "id": "moussaka",
    "title": "Moussaka",
+   "steps": [
+    "Auberginen salzen, trocken tupfen und braten.",
+    "Lammhackfleisch anbraten, Tomaten und Zimt zugeben und einkochen.",
+    "Butter schmelzen, Mehl einrühren und die Milch zugiessen.",
+    "Eier unter die Sauce rühren.",
+    "Auberginen und Hackfleisch in eine Form schichten und die Sauce darübergeben.",
+    "Mit Feta bestreuen und 45 Minuten backen."
+   ],
    "lines": [
     "aubergine|d|Nightshades|600 g Auberginen, in Scheiben",
     "lammhackfleisch|d|MammalMeat|500 g Lammhackfleisch",
@@ -760,6 +1149,13 @@
   {
    "id": "tzatziki-gyros",
    "title": "Gyros mit Tzatziki",
+   "steps": [
+    "Fleisch mit Oregano und Zwiebelringen marinieren.",
+    "Gurke raffeln und ausdrücken.",
+    "Joghurt mit Gurke und Knoblauch verrühren.",
+    "Fleisch portionenweise kräftig anbraten.",
+    "Mit dem Tzatziki anrichten."
+   ],
    "lines": [
     "schweinshals|d|Pork|600 g Schweinshals, in Streifen",
     "griechischer joghurt|s|Milk,Lactose|250 g griechischer Joghurt",
@@ -772,6 +1168,13 @@
   {
    "id": "zopf",
    "title": "Butterzopf",
+   "steps": [
+    "Hefe und Zucker in der lauwarmen Milch auflösen.",
+    "Mehl und Salz mischen.",
+    "Milch, Butter und ein Ei zum Mehl geben und zu einem Teig kneten.",
+    "Zugedeckt aufgehen lassen.",
+    "Zopf flechten, mit Ei bestreichen und 40 Minuten backen."
+   ],
    "lines": [
     "weißmehl|d|Gluten|1 kg Weissmehl",
     "butter|s|Milk,Lactose|30 g kalte Butter, in Würfeln",
@@ -785,19 +1188,34 @@
   {
    "id": "gugelhopf",
    "title": "Marmorgugelhopf",
+   "steps": [
+    "Form mit etwas Butter einfetten.",
+    "Butter und Zucker schaumig schlagen und die Eier einzeln unterrühren.",
+    "Mehl und Backpulver mischen und abwechselnd mit der Milch unterrühren.",
+    "Kakaopulver unter die Hälfte des Teigs mischen.",
+    "Beide Teige einfüllen und 50 Minuten backen."
+   ],
    "lines": [
-    "mehl|d|Gluten|1 EL Mehl, gestrichen",
-    "butter|d|Milk,Lactose|etwas Butter für die Form",
+    "mehl|d|Gluten|300 g Mehl (Type 405)",
+    "butter|d|Milk,Lactose|250 g weiche Butter",
     "zucker|s||150 g feiner Zucker",
     "ei|s|Egg|6 Eier, zimmerwarm",
-    "kakaopulver|s||Kakaopulver zum Bestäuben",
-    "milch|s|Milk,Lactose|1 Liter Milch",
+    "kakaopulver|s||3 EL Kakaopulver",
+    "milch|s|Milk,Lactose|1 dl Milch",
     "backpulver|g|Gluten|1 TL Backpulver"
    ]
   },
   {
    "id": "rueblitorte",
    "title": "Aargauer Rüeblitorte",
+   "steps": [
+    "Rüebli fein raffeln.",
+    "Eigelb und Zucker schaumig schlagen.",
+    "Rüebli, Mandeln, Mehl, Zitronensaft und Kirsch unterrühren.",
+    "Eiweiss steif schlagen und unterheben.",
+    "50 Minuten backen.",
+    "Puderzucker mit etwas Zitronensaft verrühren und die Torte glasieren."
+   ],
    "lines": [
     "karotte|d||3 Rüebli",
     "gemahlene mandeln|d|TreeNuts|250 g Mandeln, gemahlen",
@@ -812,17 +1230,30 @@
   {
    "id": "schokoladenkuchen",
    "title": "Schokoladenkuchen",
+   "steps": [
+    "Schokolade und Butter im Wasserbad schmelzen.",
+    "Eier und Zucker schaumig schlagen.",
+    "Schokolade unterrühren.",
+    "Mehl unterheben.",
+    "30 Minuten backen."
+   ],
    "lines": [
     "dunkle schokolade|d|Milk,Lactose,Soy|200 g dunkle Schokolade",
     "butter|d|Milk,Lactose|100 g Butter (zimmerwarm)",
     "ei|s|Egg|3 Eier (Größe M)",
-    "zucker|s||etwas Zucker",
+    "zucker|s||150 g Zucker",
     "mehl|s|Gluten|1 Tasse Mehl"
    ]
   },
   {
    "id": "brownies",
    "title": "Brownies mit Baumnüssen",
+   "steps": [
+    "Schokolade und Butter schmelzen.",
+    "Eier und Zucker unterrühren.",
+    "Mehl und Baumnüsse unterheben.",
+    "Teig in eine Form füllen und 25 Minuten backen."
+   ],
    "lines": [
     "dunkle schokolade|d|Milk,Lactose,Soy|150 g dunkle Schokolade (70 % Kakao), gehackt",
     "butter|s|Milk,Lactose|1 Stück Butter (ca. 20 g)",
@@ -835,6 +1266,12 @@
   {
    "id": "cheesecake",
    "title": "New York Cheesecake",
+   "steps": [
+    "Butterkekse mit der flüssigen Butter mischen und als Boden andrücken.",
+    "Frischkäse mit Zucker und Vanilleextrakt glatt rühren.",
+    "Ei und Sauerrahm unterrühren.",
+    "Frischkäsemasse auf den Boden giessen und eine Stunde backen."
+   ],
    "lines": [
     "rahmfrischkäse|d|Milk,Lactose|600 g Rahmfrischkäse",
     "butterkekse|s|Gluten,Milk,Lactose,Egg,Soy|200 g Butterkekse, fein zerbröselt",
@@ -848,6 +1285,12 @@
   {
    "id": "crepes",
    "title": "Crêpes",
+   "steps": [
+    "Mehl, Zucker und Salz mischen.",
+    "Milch und Eier zum Mehl geben und glatt rühren.",
+    "Teig 30 Minuten ruhen lassen.",
+    "Butter in der Pfanne erhitzen und dünne Crêpes backen."
+   ],
    "lines": [
     "mehl|d|Gluten|200 g Mehl",
     "milch|d|Milk,Lactose|1.5 dl lauwarme Milch",
@@ -860,8 +1303,14 @@
   {
    "id": "pancakes",
    "title": "Pancakes mit Ahornsirup",
+   "steps": [
+    "Mehl und Backpulver mischen.",
+    "Buttermilch und Ei unter das Mehl rühren.",
+    "Kleine Pancakes in der Pfanne backen.",
+    "Mit Heidelbeeren und Ahornsirup servieren."
+   ],
    "lines": [
-    "mehl|d|Gluten|2 EL Mehl",
+    "mehl|d|Gluten|200 g Mehl",
     "buttermilch|d|Milk,Lactose|300 ml Buttermilch",
     "ei|s|Egg|1 Ei, verquirlt",
     "backpulver|s|Gluten|1 Pck. Backpulver",
@@ -872,6 +1321,13 @@
   {
    "id": "waffeln",
    "title": "Waffeln",
+   "steps": [
+    "Butter, Zucker und Vanillezucker schaumig rühren.",
+    "Eigelb unterrühren.",
+    "Mehl und Milch abwechselnd zugeben.",
+    "Eiweiss steif schlagen und unterheben.",
+    "Im Waffeleisen backen."
+   ],
    "lines": [
     "mehl|d|Gluten|300 g Mehl (Type 405)",
     "milch|s|Milk,Lactose|100 ml Milch (3,5 % Fett)",
@@ -884,10 +1340,17 @@
   {
    "id": "mailaenderli",
    "title": "Mailänderli",
+   "steps": [
+    "Butter weich rühren.",
+    "Zucker, Eier und Zitronenschale unterrühren.",
+    "Mehl zugeben und zu einem Teig zusammenfügen.",
+    "Teig ausrollen und Formen ausstechen.",
+    "10 Minuten backen."
+   ],
    "lines": [
-    "mehl|d|Gluten|etwas Mehl zum Wenden",
-    "butter|d|Milk,Lactose|50 g Butter",
-    "zucker|s||2 EL Zucker",
+    "mehl|d|Gluten|250 g Mehl, gesiebt",
+    "butter|d|Milk,Lactose|125 g weiche Butter",
+    "zucker|s||125 g Zucker",
     "ei|s|Egg|2 Bio-Eier",
     "zitronenschale|g||abgeriebene Schale von 1 Zitrone"
    ]
@@ -895,8 +1358,15 @@
   {
    "id": "zimtsterne",
    "title": "Zimtsterne",
+   "steps": [
+    "Eiweiss steif schlagen und den Puderzucker unterrühren.",
+    "Etwas Eiweissmasse für die Glasur beiseitestellen.",
+    "Mandeln und Zimt unter das restliche Eiweiss mischen.",
+    "Teig ausrollen und Sterne ausstechen.",
+    "Mit der Glasur bestreichen und kurz backen."
+   ],
    "lines": [
-    "gemahlene mandeln|d|TreeNuts|50 g geschälte, gemahlene Mandeln",
+    "gemahlene mandeln|d|TreeNuts|350 g geschälte, gemahlene Mandeln",
     "eiweiß|d|Egg|3 Eiweiss",
     "puderzucker|s||250 g Puderzucker, gesiebt",
     "zimt|s||½ TL Zimtpulver"
@@ -905,9 +1375,16 @@
   {
    "id": "spitzbuben",
    "title": "Spitzbuben",
+   "steps": [
+    "Butter und Eigelb schaumig rühren.",
+    "Mehl zugeben und zu einem Teig zusammenfügen.",
+    "Teig ausrollen, runde Guetzli ausstechen und backen.",
+    "Konfitüre erwärmen und auf die Böden streichen.",
+    "Deckel mit Puderzucker bestäuben und aufsetzen."
+   ],
    "lines": [
-    "mehl|d|Gluten|1 EL Mehl, gestrichen",
-    "butter|d|Milk,Lactose|2 EL Butter",
+    "mehl|d|Gluten|300 g Mehl",
+    "butter|d|Milk,Lactose|200 g Butter",
     "puderzucker|s||Puderzucker zum Bestäuben",
     "himbeerkonfitüre|s||200 g Himbeerkonfitüre",
     "eigelb|g|Egg|2 Eigelb"
@@ -916,8 +1393,15 @@
   {
    "id": "basler-leckerli",
    "title": "Basler Leckerli",
+   "steps": [
+    "Honig langsam erwärmen.",
+    "Mandeln, Orangeat, Zitronat und Lebkuchengewürz unter den Honig rühren.",
+    "Kirsch und Mehl zugeben und zu einem Teig kneten.",
+    "Teig auf dem Blech ausrollen und 15 Minuten backen.",
+    "Noch warm in Stücke schneiden."
+   ],
    "lines": [
-    "honig|d|Honey|1 EL flüssiger Honig",
+    "honig|d|Honey|250 g flüssiger Honig",
     "mehl|d|Gluten|250 g Mehl, gesiebt",
     "gemahlene mandeln|s|TreeNuts|200 g gemahlene Mandeln",
     "orangeat|s|Sulphites|50 g Orangeat",
@@ -929,6 +1413,13 @@
   {
    "id": "apfelstrudel",
    "title": "Apfelstrudel",
+   "steps": [
+    "Äpfel schälen und in Scheiben schneiden.",
+    "Äpfel mit Zucker, Zimt, Rosinen und Baumnüssen mischen.",
+    "Paniermehl in Butter rösten und auf dem Strudelteig verteilen.",
+    "Äpfel daraufgeben und den Strudelteig einrollen.",
+    "40 Minuten backen."
+   ],
    "lines": [
     "strudelteig|d|Gluten,Egg,Milk|1 Pck. Strudelteig",
     "apfel|d||800 g säuerliche Äpfel",
@@ -943,6 +1434,13 @@
   {
    "id": "panna-cotta",
    "title": "Panna cotta mit Beeren",
+   "steps": [
+    "Gelatine in kaltem Wasser einweichen.",
+    "Rahm mit Zucker und Vanillemark aufkochen.",
+    "Gelatine ausdrücken und im heissen Rahm auflösen.",
+    "In Förmchen giessen und kalt stellen.",
+    "Mit den Himbeeren servieren."
+   ],
    "lines": [
     "sahne|d|Milk,Lactose|5 dl Rahm",
     "gelatine|s|Pork,MammalMeat,Fish|4 Blatt Gelatine, eingeweicht",
@@ -954,9 +1452,15 @@
   {
    "id": "mousse-au-chocolat",
    "title": "Mousse au Chocolat",
+   "steps": [
+    "Schokolade im Wasserbad schmelzen.",
+    "Eier mit Zucker schaumig schlagen und unter die Schokolade rühren.",
+    "Rahm steif schlagen und unterheben.",
+    "Mousse vier Stunden kalt stellen."
+   ],
    "lines": [
     "dunkle schokolade|d|Milk,Lactose,Soy|200 g Zartbitterschokolade",
-    "ei|d|Egg|1 großes Ei",
+    "ei|d|Egg|4 Eier, getrennt",
     "sahne|s|Milk,Lactose|2 dl Rahm",
     "zucker|g||etwas Zucker"
    ]
@@ -964,6 +1468,13 @@
   {
    "id": "creme-brulee",
    "title": "Crème brûlée",
+   "steps": [
+    "Sahne mit dem Vanillestängel aufkochen.",
+    "Eigelbe mit Zucker verrühren.",
+    "Heisse Sahne unter Rühren zu den Eigelben giessen.",
+    "Im Wasserbad im Ofen stocken lassen.",
+    "Mit Zucker bestreuen und abflämmen."
+   ],
    "lines": [
     "sahne|d|Milk,Lactose|200 ml Sahne",
     "eigelb|d|Egg|3 Eigelbe",
@@ -974,6 +1485,12 @@
   {
    "id": "meringues",
    "title": "Meringues mit Doppelrahm",
+   "steps": [
+    "Eiweiss steif schlagen.",
+    "Zucker nach und nach einrieseln lassen, bis das Eiweiss glänzt.",
+    "Häufchen aufs Blech setzen und zwei Stunden trocknen lassen.",
+    "Mit Doppelrahm und Erdbeeren servieren."
+   ],
    "lines": [
     "eiweiß|d|Egg|4 Eiweiß",
     "zucker|d||100 g Zucker",
@@ -984,6 +1501,13 @@
   {
    "id": "vermicelles",
    "title": "Vermicelles",
+   "steps": [
+    "Marronipüree auftauen lassen.",
+    "Butter und Zucker schaumig rühren.",
+    "Marronipüree und Kirsch unterrühren.",
+    "Meringues in Schalen verteilen und das Marronipüree durch die Presse daraufdrücken.",
+    "Mit Rahm garnieren."
+   ],
    "lines": [
     "marronipüree|d||1 Pack Marronipüree (tiefgekühlt)",
     "butter|s|Milk,Lactose|125 g weiche Butter",
@@ -996,6 +1520,12 @@
   {
    "id": "schoggi-mousse-vegan",
    "title": "Vegane Schokoladenmousse",
+   "steps": [
+    "Schokolade schmelzen.",
+    "Seidentofu mit Ahornsirup und Vanille-Extrakt fein pürieren.",
+    "Schokolade unter den Seidentofu rühren.",
+    "Zwei Stunden kalt stellen."
+   ],
    "lines": [
     "dunkle schokolade|d|Milk,Lactose,Soy|200 g dunkle Schokolade",
     "seidentofu|d|Soy|400 g Seidentofu",
@@ -1006,6 +1536,12 @@
   {
    "id": "porridge",
    "title": "Porridge mit Banane",
+   "steps": [
+    "Haferflocken mit der Milch aufkochen.",
+    "Unter Rühren 5 Minuten quellen lassen.",
+    "Banane in Scheiben schneiden und darauflegen.",
+    "Mit Zimt und Ahornsirup servieren."
+   ],
    "lines": [
     "haferflocken|d|Gluten|6 EL zarte Haferflocken",
     "milch|d|Milk,Lactose|2,5 dl Milch",
@@ -1017,6 +1553,12 @@
   {
    "id": "granola",
    "title": "Knuspermüesli",
+   "steps": [
+    "Haferflocken, Mandeln und Sonnenblumenkerne mischen.",
+    "Honig und Öl erwärmen und unter die Haferflocken rühren.",
+    "Auf einem Blech 25 Minuten rösten.",
+    "Kokosflocken untermischen und auskühlen lassen."
+   ],
    "lines": [
     "haferflocken|d|Gluten|300 g kernige Haferflocken",
     "mandeln|s|TreeNuts|100 g Mandeln",
@@ -1029,6 +1571,12 @@
   {
    "id": "ruehrei",
    "title": "Rührei mit Schnittlauch",
+   "steps": [
+    "Eier mit Milch und Salz verquirlen.",
+    "Butter in der Pfanne schmelzen.",
+    "Eier hineingiessen und unter Rühren stocken lassen.",
+    "Mit Schnittlauch bestreuen."
+   ],
    "lines": [
     "ei|d|Egg|3 Ei(er)",
     "milch|s|Milk,Lactose|2 dl Milch",
@@ -1040,6 +1588,11 @@
   {
    "id": "omelette",
    "title": "Käse-Omelette",
+   "steps": [
+    "Eier mit Pfeffer verquirlen.",
+    "Butter in der Pfanne erhitzen und die Eier hineingiessen.",
+    "Käse darüberreiben und die Omelette zuklappen."
+   ],
    "lines": [
     "ei|d|Egg|2 Stk. Eier",
     "bergkäse|s|Milk,Lactose|200 g rezenter Bergkäse",
@@ -1050,6 +1603,12 @@
   {
    "id": "eggs-benedict",
    "title": "Eggs Benedict",
+   "steps": [
+    "Eigelb mit Zitronensaft im Wasserbad aufschlagen und die Butter langsam einrühren.",
+    "Eier in siedendem Essigwasser pochieren.",
+    "Muffins toasten und mit Schinken belegen.",
+    "Eier daraufsetzen und mit der Sauce übergiessen."
+   ],
    "lines": [
     "ei|d|Egg|6 Eier, zimmerwarm",
     "englische muffins|s|Gluten,Milk,Egg|2 englische Muffins, halbiert",
@@ -1062,6 +1621,11 @@
   {
    "id": "avocado-toast",
    "title": "Avocado-Toast",
+   "steps": [
+    "Brot toasten.",
+    "Avocado zerdrücken und auf dem Brot verstreichen.",
+    "Mit Limettensaft beträufeln und mit Salz und Chiliflocken bestreuen."
+   ],
    "lines": [
     "vollkornbrot|d|Gluten,Sesame,Soy,Milk,Lupin|4 Scheiben Vollkornbrot",
     "avocado|d||1 Avocado",
@@ -1073,6 +1637,11 @@
   {
    "id": "smoothie-bowl",
    "title": "Smoothie Bowl",
+   "steps": [
+    "Bananen, Beeren und Mandelmilch fein mixen.",
+    "In Schalen füllen.",
+    "Mit Granola und Chiasamen bestreuen."
+   ],
    "lines": [
     "banane|d||2 reife Bananen",
     "gefrorene beeren|d||200 g gefrorene Beeren",
@@ -1084,6 +1653,11 @@
   {
    "id": "quark-beeren",
    "title": "Quark mit Beeren",
+   "steps": [
+    "Quark mit etwas Wasser glatt rühren.",
+    "Himbeeren auftauen lassen und unterziehen.",
+    "Mit Honig und Baumnüssen garnieren."
+   ],
    "lines": [
     "magerquark|d|Milk,Lactose|500 g Magerquark",
     "himbeeren|s||150 g tiefgekühlte Himbeeren",
@@ -1094,6 +1668,12 @@
   {
    "id": "griessbrei",
    "title": "Griessbrei",
+   "steps": [
+    "Milch mit Zucker aufkochen.",
+    "Griess unter Rühren in die Milch einrieseln lassen.",
+    "5 Minuten quellen lassen.",
+    "Mit Zimt bestreuen."
+   ],
    "lines": [
     "hartweizengriess|d|Gluten|100 g Hartweizengriess",
     "milch|d|Milk,Lactose|500 ml Milch",
@@ -1104,9 +1684,14 @@
   {
    "id": "milchreis",
    "title": "Milchreis mit Apfelmus",
+   "steps": [
+    "Milch mit Zucker und Vanilleschote aufkochen.",
+    "Reis einrühren und 30 Minuten leise köcheln.",
+    "Mit dem Apfelmus servieren."
+   ],
    "lines": [
     "milchreis|d||250 g Milchreis",
-    "milch|d|Milk,Lactose|1/2 l Milch",
+    "milch|d|Milk,Lactose|1 Liter Milch",
     "zucker|s||2 EL Zucker",
     "vanilleschote|g||½ Vanilleschote",
     "apfelmus|s||200 g Apfelmus"
@@ -1115,6 +1700,12 @@
   {
    "id": "fruehstuecks-burrito",
    "title": "Frühstücks-Burrito",
+   "steps": [
+    "Eier verquirlen und in der Pfanne stocken lassen.",
+    "Bohnen abspülen und erwärmen.",
+    "Tortillas wärmen und mit Eiern, Bohnen, Cheddar und Salsa belegen.",
+    "Koriander darüberstreuen und einrollen."
+   ],
    "lines": [
     "weizentortilla|d|Gluten|4 Weizentortillas",
     "ei|d|Egg|4 Eier",
@@ -1127,6 +1718,12 @@
   {
    "id": "french-toast",
    "title": "French Toast",
+   "steps": [
+    "Eier, Milch und Zimt verquirlen.",
+    "Toastbrot in den Eiern wenden.",
+    "Butter in der Pfanne erhitzen und das Toastbrot goldbraun braten.",
+    "Mit Ahornsirup servieren."
+   ],
    "lines": [
     "toastbrot|d|Gluten,Milk,Soy,Sesame,Lupin|8 Scheiben Toastbrot",
     "ei|d|Egg|3 Eier (Größe M)",
@@ -1139,6 +1736,12 @@
   {
    "id": "bircher-vegan",
    "title": "Veganes Birchermüesli",
+   "steps": [
+    "Haferflocken im Haferdrink über Nacht einweichen.",
+    "Äpfel dazuraffeln.",
+    "Sojajoghurt unterrühren.",
+    "Mit Mandeln bestreuen."
+   ],
    "lines": [
     "haferflocken|d|Gluten|80 g feine Haferflocken",
     "haferdrink|s|Gluten|2 dl Haferdrink",
@@ -1150,6 +1753,12 @@
   {
    "id": "griechischer-salat",
    "title": "Griechischer Salat",
+   "steps": [
+    "Tomaten und Gurke in grobe Stücke schneiden.",
+    "Zwiebel und Oliven zugeben.",
+    "Mit Olivenöl mischen.",
+    "Feta darauf verteilen und mit Oregano bestreuen."
+   ],
    "lines": [
     "tomate|d|Nightshades,Histamine|4 Tomaten",
     "gurke|d||1 kleine Gurke, entkernt",
@@ -1163,6 +1772,12 @@
   {
    "id": "nuesslisalat",
    "title": "Nüsslisalat mit Ei und Speck",
+   "steps": [
+    "Nüsslisalat waschen und trocken schleudern.",
+    "Speck knusprig braten.",
+    "Senf, Essig und Öl verrühren.",
+    "Nüsslisalat mit der Sauce mischen und mit Eiern, Speck und Croutons belegen."
+   ],
    "lines": [
     "nüsslisalat|d||150 g Nüsslisalat",
     "ei|s|Egg|2 Eier, hart gekocht",
@@ -1176,6 +1791,11 @@
   {
    "id": "caprese",
    "title": "Insalata Caprese",
+   "steps": [
+    "Tomaten und Mozzarella in Scheiben schneiden.",
+    "Abwechselnd mit dem Basilikum anrichten.",
+    "Mit Olivenöl und Balsamico beträufeln."
+   ],
    "lines": [
     "tomate|d|Nightshades,Histamine|500 g Tomaten, gewürfelt",
     "mozzarella di bufala|d|Milk,Lactose|250 g Mozzarella di Bufala",
@@ -1187,6 +1807,12 @@
   {
    "id": "waldorfsalat",
    "title": "Waldorfsalat",
+   "steps": [
+    "Sellerie schälen und fein raffeln.",
+    "Apfel in Stifte schneiden und mit Zitronensaft zum Sellerie geben.",
+    "Mayonnaise und Joghurt verrühren und untermischen.",
+    "Mit Baumnüssen bestreuen."
+   ],
    "lines": [
     "knollensellerie|d|Celery|300 g Sellerie (Knolle)",
     "apfel|d||1 grosser Apfel",
@@ -1199,6 +1825,12 @@
   {
    "id": "linsensalat",
    "title": "Linsensalat mit Feta",
+   "steps": [
+    "Linsen 25 Minuten kochen und abgiessen.",
+    "Zwiebeln fein hacken.",
+    "Essig und Öl verrühren und unter die warmen Linsen mischen.",
+    "Feta und Petersilie unterheben."
+   ],
    "lines": [
     "beluga-linsen|d|Legumes|250 g Beluga-Linsen",
     "feta|s|Milk,Lactose|150 g Feta, gewürfelt",
@@ -1211,6 +1843,13 @@
   {
    "id": "quinoa-salat",
    "title": "Quinoa-Salat mit Kichererbsen",
+   "steps": [
+    "Quinoa kochen und auskühlen lassen.",
+    "Kichererbsen abspülen.",
+    "Gurke würfeln und mit Peperoni und Kichererbsen zur Quinoa geben.",
+    "Mit Zitronensaft und Öl würzen.",
+    "Minze darüberzupfen."
+   ],
    "lines": [
     "quinoa|d||200 g Quinoa",
     "kichererbsen|s|Legumes|1 Dose Kichererbsen",
@@ -1224,6 +1863,13 @@
   {
    "id": "couscous-salat",
    "title": "Couscous-Salat",
+   "steps": [
+    "Couscous mit kochendem Wasser übergiessen und quellen lassen.",
+    "Tomaten und Gurke würfeln.",
+    "Couscous mit Tomaten, Gurke und Petersilie mischen.",
+    "Mit Zitronensaft und Olivenöl abschmecken.",
+    "Pinienkerne darüberstreuen."
+   ],
    "lines": [
     "couscous|d|Gluten|250 g Couscous",
     "tomate|s|Nightshades,Histamine|2 reife Tomaten",
@@ -1237,6 +1883,12 @@
   {
    "id": "thai-rindfleischsalat",
    "title": "Thai-Rindfleischsalat",
+   "steps": [
+    "Rindsfilet kurz und kräftig anbraten, ruhen lassen und dünn aufschneiden.",
+    "Fischsauce, Limettensaft und Chili verrühren.",
+    "Gurke und Koriander zugeben.",
+    "Fleisch mit der Sauce mischen und mit Erdnüssen bestreuen."
+   ],
    "lines": [
     "rindsfilet|d|MammalMeat|400 g Rindsfilet",
     "fischsauce|s|Fish|2 EL Fischsauce",
@@ -1250,17 +1902,30 @@
   {
    "id": "coleslaw",
    "title": "Coleslaw",
+   "steps": [
+    "Weisskohl mit etwas Salz kräftig kneten.",
+    "Möhre raffeln.",
+    "Mayonnaise, Essig und Zucker verrühren.",
+    "Mit dem Weisskohl und der Möhre mischen und ziehen lassen."
+   ],
    "lines": [
     "weißkohl|d||½ Weisskohl, fein gehobelt",
     "karotte|s||1 Möhre(n)",
     "mayonnaise|s|Egg,Mustard|100 g Mayonnaise",
     "apfelessig|s||2 EL Apfelessig",
-    "zucker|g||150 g feiner Zucker"
+    "zucker|g||1 EL Zucker"
    ]
   },
   {
    "id": "asia-nudelsalat",
    "title": "Asiatischer Nudelsalat",
+   "steps": [
+    "Nudeln kochen und kalt abspülen.",
+    "Edamame 5 Minuten kochen.",
+    "Sojasauce, Sesamöl und Reisessig verrühren.",
+    "Nudeln mit Edamame und der Sauce mischen.",
+    "Mit Frühlingszwiebeln und Sesam bestreuen."
+   ],
    "lines": [
     "soba-nudeln|d|Gluten,Egg|250 g Soba-Nudeln",
     "edamame|s|Soy|150 g Edamame, tiefgekühlt",
@@ -1274,17 +1939,29 @@
   {
    "id": "randensalat",
    "title": "Randensalat mit Meerrettich",
+   "steps": [
+    "Randen schälen und in Würfel schneiden.",
+    "Meerrettich mit Essig und Öl verrühren.",
+    "Randen mit der Sauce mischen.",
+    "Mit Baumnussöl beträufeln."
+   ],
    "lines": [
     "rande|d||500 g gekochte Randen",
     "meerrettich|s||1 EL Meerrettich, frisch gerieben",
     "apfelessig|s||4 EL Apfelessig",
-    "rapsöl|s||Rapsöl zum Frittieren",
+    "rapsöl|s||3 EL Rapsöl",
     "baumnussöl|g|TreeNuts|2 EL Baumnussöl"
    ]
   },
   {
    "id": "wurstsalat",
    "title": "Wurstsalat",
+   "steps": [
+    "Cervelats schälen und in Scheiben schneiden.",
+    "Essiggurken und Zwiebel zugeben.",
+    "Senf, Essig und Öl verrühren.",
+    "Cervelats und Käse mit der Sauce mischen."
+   ],
    "lines": [
     "cervelat|d|Pork,MammalMeat|4 Cervelats",
     "essiggurken|s|Mustard|1 Glas Essiggurken",
@@ -1298,6 +1975,13 @@
   {
    "id": "thunfischsalat",
    "title": "Salade Niçoise",
+   "steps": [
+    "Kartoffeln und Bohnen separat weich kochen.",
+    "Ei hart kochen und vierteln.",
+    "Senf und Olivenöl verrühren.",
+    "Kartoffeln und Bohnen mit der Sauce mischen.",
+    "Thunfisch, Ei, Oliven und Sardellen darauf anrichten."
+   ],
    "lines": [
     "thunfisch|d|Fish|2 Dosen Thunfisch im eigenen Saft",
     "ei|s|Egg|1 Ei",
@@ -1312,6 +1996,12 @@
   {
    "id": "fischstaebchen",
    "title": "Fischstäbchen mit Kartoffelstock",
+   "steps": [
+    "Kartoffeln schälen, weich kochen und zerstampfen.",
+    "Milch und Butter erhitzen und unter die Kartoffeln rühren.",
+    "Mit Muskatnuss würzen.",
+    "Fischstäbchen in der Pfanne goldbraun braten und dazu servieren."
+   ],
    "lines": [
     "fischstäbchen|d|Fish,Gluten|12 Fischstäbchen",
     "kartoffel|d|Nightshades|800 g Kartoffeln, festkochend",
@@ -1323,6 +2013,12 @@
   {
    "id": "egli-knusper",
    "title": "Knusprige Eglifilets",
+   "steps": [
+    "Eglifilets trocken tupfen und salzen.",
+    "Eglifilets im Mehl wenden.",
+    "In der Butter goldbraun braten.",
+    "Mit Petersilie bestreuen und mit Zitronenschnitzen servieren."
+   ],
    "lines": [
     "eglifilets|d|Fish|500 g Eglifilets",
     "mehl|s|Gluten|1 Tasse Mehl",
@@ -1334,6 +2030,12 @@
   {
    "id": "forelle-blau",
    "title": "Forelle mit Mandelbutter",
+   "steps": [
+    "Forellen innen und aussen salzen.",
+    "Forellen in etwas Butter beidseitig braten und warm stellen.",
+    "Restliche Butter aufschäumen und die Mandelblättchen darin rösten.",
+    "Zitronensaft zugeben und über die Forellen giessen."
+   ],
    "lines": [
     "forelle|d|Fish|4 küchenfertige Forellen",
     "mandelblättchen|s|TreeNuts|50 g Mandelblättchen",
@@ -1344,6 +2046,12 @@
   {
    "id": "dorsch-tomaten",
    "title": "Kabeljau auf Tomaten",
+   "steps": [
+    "Tomaten im Olivenöl kurz schmoren.",
+    "Kapern und Oliven zugeben.",
+    "Kabeljau salzen, auf die Tomaten legen und zugedeckt 10 Minuten garen.",
+    "Mit Basilikum bestreuen."
+   ],
    "lines": [
     "kabeljaufilet|d|Fish|600 g Kabeljaufilet",
     "cherrytomaten|s|Nightshades|300 g Cherrytomaten, halbiert",
@@ -1356,6 +2064,13 @@
   {
    "id": "paella",
    "title": "Paella mit Meeresfrüchten",
+   "steps": [
+    "Pouletschenkel anbraten und herausnehmen.",
+    "Peperoni würfeln und dünsten.",
+    "Reis und Safran zugeben und mit heissem Wasser aufgiessen.",
+    "Pouletschenkel zurückgeben und 15 Minuten garen.",
+    "Tintenfisch, Miesmuscheln, Crevetten und Erbsen auf dem Reis verteilen und fertig garen."
+   ],
    "lines": [
     "paellareis|d||350 g Paella-Reis",
     "crevetten|s|Crustaceans|250 g Crevetten, tiefgekühlt",
@@ -1370,6 +2085,13 @@
   {
    "id": "fischsuppe",
    "title": "Bouillabaisse",
+   "steps": [
+    "Fenchel und Knoblauch andünsten.",
+    "Tomaten und Pastis zugeben.",
+    "Fond und Safran zugeben und 20 Minuten köcheln.",
+    "Rotbarben und Seeteufel in Stücke schneiden.",
+    "Fisch in der heissen Suppe 5 Minuten ziehen lassen."
+   ],
    "lines": [
     "rotbarbe|d|Fish|4 Rotbarben, filetiert",
     "seeteufel|d|Fish|400 g Seeteufel",
@@ -1384,6 +2106,13 @@
   {
    "id": "fish-tacos",
    "title": "Fisch-Tacos",
+   "steps": [
+    "Rotkohl mit Limettensaft mischen.",
+    "Chilischote hacken und unter den Sauerrahm rühren.",
+    "Zanderfilet würzen und braten.",
+    "Tortillas wärmen und mit Rotkohl, Zander und Sauerrahm füllen.",
+    "Mit Koriander bestreuen."
+   ],
    "lines": [
     "maistortillas|d||8 Maistortillas",
     "zander|d|Fish|500 g Zanderfilet",
@@ -1397,6 +2126,12 @@
   {
    "id": "lachs-tartar",
    "title": "Lachstatar",
+   "steps": [
+    "Lachs fein würfeln.",
+    "Schalotten hacken.",
+    "Lachs mit Schalotten, Kapern, Dill und Zitronensaft mischen.",
+    "Brot toasten und dazu servieren."
+   ],
    "lines": [
     "räucherlachs|d|Fish|200 g Räucherlachs",
     "schalotte|s||3 Schalotten",
@@ -1409,6 +2144,12 @@
   {
    "id": "garnelen-knoblauch",
    "title": "Gambas al ajillo",
+   "steps": [
+    "Garnelen schälen und trocken tupfen.",
+    "Knoblauch und Chilischote im Olivenöl langsam erhitzen.",
+    "Garnelen zugeben und 3 Minuten braten.",
+    "Mit Petersilie bestreuen und mit dem Baguette servieren."
+   ],
    "lines": [
     "gambas|d|Crustaceans|500 g Gambas",
     "knoblauch|d||4 Knoblauchzehen, in Scheiben",
@@ -1421,6 +2162,11 @@
   {
    "id": "hummer",
    "title": "Hummer mit Zitronenbutter",
+   "steps": [
+    "Hummer längs halbieren.",
+    "Butter schmelzen und mit Zitronensaft verrühren.",
+    "Hummer mit der Butter bestreichen und kurz grillieren."
+   ],
    "lines": [
     "hummer|d|Crustaceans|2 gekochte Hummer",
     "butter|s|Milk,Lactose|1 TL Butter",
@@ -1430,6 +2176,12 @@
   {
    "id": "calamari",
    "title": "Frittierte Calamari",
+   "steps": [
+    "Tintenfisch trocken tupfen und salzen.",
+    "Im Mehl wenden und überschüssiges Mehl abschütteln.",
+    "Tintenfisch portionenweise im heissen Öl frittieren.",
+    "Mit Zitrone und Aioli servieren."
+   ],
    "lines": [
     "tintenfisch|d|Molluscs|600 g Tintenfisch, in Ringen",
     "mehl|s|Gluten|Mehl zum Bestäuben",
@@ -1441,6 +2193,12 @@
   {
    "id": "jakobsmuscheln",
    "title": "Jakobsmuscheln auf Erbsenpüree",
+   "steps": [
+    "Erbsen weich kochen.",
+    "Erbsen mit Minze und der Hälfte der Butter pürieren.",
+    "Jakobsmuscheln trocken tupfen und in der restlichen Butter kurz braten.",
+    "Mit Zitronensaft beträufeln und auf dem Püree anrichten."
+   ],
    "lines": [
     "jakobsmuscheln|d|Molluscs|12 Jakobsmuscheln",
     "erbsen|s|Legumes|300 g Erbsen",
@@ -1452,6 +2210,13 @@
   {
    "id": "sardinen-pasta",
    "title": "Pasta con le sarde",
+   "steps": [
+    "Fenchel fein schneiden und weich dünsten.",
+    "Sardinen, Rosinen, Pinienkerne und Safran zugeben.",
+    "Bucatini bissfest kochen.",
+    "Mit den Sardinen mischen.",
+    "Semmelbrösel rösten und darüberstreuen."
+   ],
    "lines": [
     "bucatini|d|Gluten|400 g Bucatini",
     "sardinen|d|Fish|2 Dosen Sardinen in Olivenöl",
@@ -1465,6 +2230,13 @@
   {
    "id": "kedgeree",
    "title": "Kedgeree",
+   "steps": [
+    "Reis kochen.",
+    "Fisch in Wasser garziehen lassen und zerpflücken.",
+    "Curry in der Butter anrösten.",
+    "Reis und Fisch zugeben und erwärmen.",
+    "Eier vierteln, darauflegen und mit Koriander bestreuen."
+   ],
    "lines": [
     "basmatireis|d||250 g Basmatireis",
     "geräucherter schellfisch|d|Fish|400 g geräucherter Schellfisch",
@@ -1477,6 +2249,12 @@
   {
    "id": "poulet-ofen",
    "title": "Ofenpoulet mit Zitrone",
+   "steps": [
+    "Poulet innen und aussen salzen.",
+    "Mit Zitrone, Knoblauch und Rosmarin füllen.",
+    "Kartoffeln in Schnitze schneiden und mit dem Olivenöl mischen.",
+    "Poulet auf die Kartoffeln legen und 70 Minuten braten."
+   ],
    "lines": [
     "ganzes poulet|d|Meat|1 ganzes Poulet (ca. 1.2 kg)",
     "zitrone|s||½ Zitrone, Saft",
@@ -1489,6 +2267,13 @@
   {
    "id": "schweinsbraten",
    "title": "Schweinsbraten mit Dunkelbier",
+   "steps": [
+    "Fleisch mit Senf und Kümmel einreiben.",
+    "Fleisch rundum anbraten.",
+    "Zwiebel und Karotten mitbraten.",
+    "Bier zugiessen und zwei Stunden im Ofen schmoren.",
+    "Braten aufschneiden und mit der Sauce servieren."
+   ],
    "lines": [
     "schweinshals|d|Pork|1.2 kg Schweinshals",
     "dunkelbier|s|Alcohol,Gluten|5 dl Dunkelbier",
@@ -1501,6 +2286,13 @@
   {
    "id": "rindsfilet-wellington",
    "title": "Filet Wellington",
+   "steps": [
+    "Rindsfilet rundum anbraten und mit Senf bestreichen.",
+    "Champignons fein hacken und trocken braten.",
+    "Rohschinken auslegen, Champignons darauf verteilen und das Rindsfilet einrollen.",
+    "In den Blätterteig wickeln und mit Eigelb bestreichen.",
+    "35 Minuten backen."
+   ],
    "lines": [
     "rindsfilet|d|MammalMeat|800 g Rindsfilet am Stück",
     "blätterteig|d|Gluten,Milk,Egg|1 Rolle Blätterteig",
@@ -1513,6 +2305,12 @@
   {
    "id": "lammkarree",
    "title": "Lammkarree mit Kräuterkruste",
+   "steps": [
+    "Lammkarrees in Olivenöl rundum anbraten.",
+    "Paniermehl mit Thymian und Rosmarin mischen.",
+    "Lammkarrees mit Senf bestreichen und das Paniermehl andrücken.",
+    "15 Minuten im Ofen garen."
+   ],
    "lines": [
     "lammkarree|d|MammalMeat|2 Lammkarrees à 400 g",
     "paniermehl|s|Gluten|3 EL Paniermehl",
@@ -1525,6 +2323,12 @@
   {
    "id": "cordon-bleu",
    "title": "Cordon bleu",
+   "steps": [
+    "Schnitzel flach klopfen.",
+    "Mit Schinken und Käse belegen und zuklappen.",
+    "In Mehl, Ei und Paniermehl wenden.",
+    "In der Bratbutter langsam goldbraun braten."
+   ],
    "lines": [
     "schweinsschnitzel|d|Pork|4 Schweinsschnitzel",
     "hinterschinken|s|Pork|4 Scheiben Hinterschinken",
@@ -1538,6 +2342,12 @@
   {
    "id": "fleischvogel",
    "title": "Rindsrouladen",
+   "steps": [
+    "Rindsplätzli flach klopfen und mit Senf bestreichen.",
+    "Mit Speck, Zwiebeln und Essiggurke belegen und aufrollen.",
+    "Rouladen rundum anbraten.",
+    "Mit Rotwein ablöschen und 90 Minuten schmoren."
+   ],
    "lines": [
     "rindsplätzli|d|MammalMeat|4 Rindsplätzli à la minute",
     "speck|s|Pork|8 Tranchen Speck",
@@ -1550,6 +2360,12 @@
   {
    "id": "hackbraten",
    "title": "Hackbraten",
+   "steps": [
+    "Toastbrot in Wasser einweichen und ausdrücken.",
+    "Zwiebel und Petersilie hacken.",
+    "Hackfleisch mit Toastbrot, Zwiebel, Petersilie, Eiern und Senf verkneten.",
+    "Einen Laib formen und eine Stunde im Ofen backen."
+   ],
    "lines": [
     "gemischtes hackfleisch|d|MammalMeat,Pork|700 g gemischtes Hackfleisch",
     "ei|s|Egg|5 Eier, getrennt",
@@ -1562,6 +2378,12 @@
   {
    "id": "frikadellen",
    "title": "Fleischküchlein",
+   "steps": [
+    "Zwiebeln fein hacken und andünsten.",
+    "Hackfleisch mit Eiern, Paniermehl, Zwiebeln und Senf verkneten.",
+    "Kleine Küchlein formen.",
+    "In der Bratbutter beidseitig braten."
+   ],
    "lines": [
     "rindshackfleisch|d|MammalMeat|300 g gehacktes Rindfleisch",
     "ei|s|Egg|2 Bio-Eier",
@@ -1574,6 +2396,12 @@
   {
    "id": "pouletspiesse",
    "title": "Satay-Spiesse",
+   "steps": [
+    "Poulet in Streifen schneiden und mit Curry und der Hälfte der Sojasosse marinieren.",
+    "Auf Spiesse stecken.",
+    "Erdnussbutter mit Kokosmilch und restlicher Sojasosse aufkochen.",
+    "Spiesse braten und mit der Sauce und Limette servieren."
+   ],
    "lines": [
     "pouletbrust|d|Meat|2 Pouletbrüste",
     "erdnussbutter|s|Peanut|3 EL Erdnussbutter (crunchy)",
@@ -1586,6 +2414,13 @@
   {
    "id": "entenbrust",
    "title": "Entenbrust mit Orangensauce",
+   "steps": [
+    "Haut der Entenbrüste einschneiden.",
+    "Entenbrüste auf der Hautseite langsam braten und im Ofen fertig garen.",
+    "Orangensaft, Portwein und Honig einkochen.",
+    "Butter unterrühren.",
+    "Entenbrüste aufschneiden und mit der Sauce servieren."
+   ],
    "lines": [
     "entenbrust|d|Meat|2 Entenbrüste",
     "orangensaft|s||2 dl frisch gepresster Orangensaft",
@@ -1597,6 +2432,12 @@
   {
    "id": "kalbsleber",
    "title": "Leberli nach Zürcher Art",
+   "steps": [
+    "Zwiebel in etwas Butter weich dünsten und herausnehmen.",
+    "Leber in der restlichen Butter kurz und heiss anbraten.",
+    "Salbei mitbraten.",
+    "Mit Weisswein ablöschen und die Zwiebel zugeben."
+   ],
    "lines": [
     "kalbsleber|d|MammalMeat|500 g Kalbsleber, geschnetzelt",
     "zwiebel|s||1 Stk. Zwiebel",
@@ -1608,6 +2449,13 @@
   {
    "id": "ossobuco",
    "title": "Ossobuco",
+   "steps": [
+    "Kalbshaxen im Mehl wenden und anbraten.",
+    "Zwiebel, Karotte und Sellerie zugeben und mitdünsten.",
+    "Mit Weisswein ablöschen und die Pelati zugeben.",
+    "Kalbshaxen zwei Stunden schmoren.",
+    "Mit Zitronenschale bestreuen."
+   ],
    "lines": [
     "kalbshaxe|d|MammalMeat|4 Kalbshaxen",
     "weißwein|s|Alcohol,Sulphites|100 ml Weißwein, trocken",
@@ -1622,6 +2470,12 @@
   {
    "id": "spareribs",
    "title": "Spareribs vom Grill",
+   "steps": [
+    "Barbecuesauce mit Honig, Knoblauch und Paprikapulver verrühren.",
+    "Rippchen mit der Hälfte der Sauce einreiben und über Nacht marinieren.",
+    "Rippchen zwei Stunden bei niedriger Hitze garen.",
+    "Mit der restlichen Sauce bestreichen und grillieren."
+   ],
    "lines": [
     "schweinsrippen|d|Pork|1.5 kg Schweinsrippen",
     "barbecuesauce|s|Mustard,Nightshades|2 dl Barbecuesauce",
@@ -1633,6 +2487,12 @@
   {
    "id": "burger",
    "title": "Cheeseburger",
+   "steps": [
+    "Hackfleisch würzen und vier Burger formen.",
+    "Burger braten und mit Cheddar belegen.",
+    "Brötchen halbieren und toasten.",
+    "Brötchen mit Salat, Tomate, Burger, Gurken und Ketchup füllen."
+   ],
    "lines": [
     "burgerbrötchen|d|Gluten,Sesame,Milk,Soy,Lupin|4 Burger-Brötchen",
     "rindshackfleisch|d|MammalMeat|500 g Rindshackfleisch",
@@ -1646,6 +2506,12 @@
   {
    "id": "hotdog",
    "title": "Hot Dog",
+   "steps": [
+    "Wienerli in heissem Wasser ziehen lassen.",
+    "Brötchen aufschneiden und erwärmen.",
+    "Wienerli in die Brötchen legen.",
+    "Mit Senf, Ketchup und Röstzwiebeln belegen."
+   ],
    "lines": [
     "wienerli|d|Pork,MammalMeat|4 Paar Wienerli",
     "hotdog-brötchen|d|Gluten,Milk,Sesame,Soy,Lupin|4 Hotdog-Brötchen",
@@ -1657,6 +2523,11 @@
   {
    "id": "pulled-pork",
    "title": "Pulled Pork",
+   "steps": [
+    "Fleisch mit Zucker und Paprikapulver einreiben und über Nacht kühl stellen.",
+    "Fleisch mit dem Essig in einen Bräter geben und acht Stunden garen.",
+    "Fleisch zerzupfen und mit der BBQ-Sauce mischen."
+   ],
    "lines": [
     "schweineschulter|d|Pork|2 kg Schweineschulter",
     "barbecuesauce|s|Mustard,Nightshades|200 ml BBQ-Sauce",
@@ -1668,6 +2539,12 @@
   {
    "id": "schinkengipfeli",
    "title": "Schinkengipfeli",
+   "steps": [
+    "Schinken mit Quark und Pfeffer mischen.",
+    "Blätterteig in Dreiecke schneiden.",
+    "Schinkenmasse darauf verteilen und den Blätterteig aufrollen.",
+    "Mit Ei bestreichen und 20 Minuten backen."
+   ],
    "lines": [
     "blätterteig|d|Gluten,Milk,Egg|1 Pck. Blätterteig (Kühlregal)",
     "schinken|d|Pork|200 g Schinken, fein gewürfelt",
@@ -1679,6 +2556,11 @@
   {
    "id": "fleischkaese",
    "title": "Fleischkäse mit Spiegelei",
+   "steps": [
+    "Fleischkäse in der Hälfte der Bratbutter beidseitig braten.",
+    "Eier in der restlichen Bratbutter als Spiegeleier braten.",
+    "Eier auf den Fleischkäse legen und mit Senf servieren."
+   ],
    "lines": [
     "fleischkäse|d|Pork,MammalMeat|4 Scheiben Fleischkäse",
     "ei|s|Egg|3 Ei(er)",
@@ -1689,6 +2571,12 @@
   {
    "id": "rindsvoressen",
    "title": "Rindsvoressen mit Rotwein",
+   "steps": [
+    "Fleisch mit etwas Mehl bestäuben und portionenweise anbraten.",
+    "Zwiebeln und Rüebli mitdünsten.",
+    "Mit Rotwein ablöschen und einkochen.",
+    "Fond und Lorbeerblätter zugeben und das Fleisch zwei Stunden schmoren."
+   ],
    "lines": [
     "rindsvoressen|d|MammalMeat|800 g Rindsvoressen",
     "rotwein|s|Alcohol,Sulphites|1 Flasche Rotwein",
@@ -1696,12 +2584,19 @@
     "zwiebel|s||2 Zwiebeln",
     "karotte|s||300 g Rüebli, fein gerieben",
     "lorbeer|g||2 Lorbeerblätter",
-    "mehl|g|Gluten|300 g Mehl (Type 405)"
+    "mehl|g|Gluten|2 EL Mehl"
    ]
   },
   {
    "id": "gemuese-wok",
    "title": "Gemüse-Wok mit Cashews",
+   "steps": [
+    "Reis kochen.",
+    "Ingwer im Öl anbraten.",
+    "Broccoli, Peperoni und Zuckerschoten zugeben und unter Rühren braten.",
+    "Mit Sojasauce ablöschen.",
+    "Cashewkerne darüberstreuen und mit dem Reis servieren."
+   ],
    "lines": [
     "brokkoli|d||500 g Broccoli",
     "peperoni|s|Nightshades|3 Peperoni, entkernt",
@@ -1716,6 +2611,13 @@
   {
    "id": "tofu-scramble",
    "title": "Tofu-Rührei",
+   "steps": [
+    "Tofu mit einer Gabel zerbröckeln.",
+    "Zwiebel im Öl andünsten.",
+    "Tofu und Kurkuma zugeben und 5 Minuten braten.",
+    "Spinat unterheben und zusammenfallen lassen.",
+    "Hefeflocken unter den Tofu rühren."
+   ],
    "lines": [
     "tofu|d|Soy|1 Block Tofu",
     "kurkuma|g||½ TL gemahlene Kurkuma",
@@ -1728,6 +2630,13 @@
   {
    "id": "seitan-geschnetzeltes",
    "title": "Seitan-Geschnetzeltes",
+   "steps": [
+    "Seitan kräftig anbraten und herausnehmen.",
+    "Zwiebel und Champignons braten.",
+    "Brühe zugiessen und einkochen.",
+    "Hafersahne zugeben und den Seitan darin erwärmen.",
+    "Mit Petersilie bestreuen."
+   ],
    "lines": [
     "seitan|d|Gluten|300 g Seitan, geschnetzelt",
     "champignons|s||250 g Champignons",
@@ -1740,6 +2649,13 @@
   {
    "id": "tempeh-bowl",
    "title": "Tempeh-Bowl",
+   "steps": [
+    "Quinoa kochen.",
+    "Tempeh knusprig braten.",
+    "Rotkohl fein hobeln.",
+    "Tahin mit Zitronensaft und Wasser verrühren.",
+    "Quinoa mit Tempeh, Avocado, Edamame und Rotkohl anrichten und mit der Sauce beträufeln."
+   ],
    "lines": [
     "tempeh|d|Soy|200 g Tempeh, in Scheiben",
     "quinoa|s||150 g Quinoa, gut gespült",
@@ -1753,6 +2669,12 @@
   {
    "id": "lupinen-burger",
    "title": "Lupinen-Burger",
+   "steps": [
+    "Haferflocken in heissem Wasser quellen lassen.",
+    "Zwiebel und Möhren andünsten.",
+    "Lupinenmehl, Haferflocken, Möhren, Zwiebel und Sojasauce verkneten.",
+    "Burger formen und im Öl braten."
+   ],
    "lines": [
     "lupinenmehl|d|Lupin|80 g Lupinenmehl",
     "haferflocken|s|Gluten|100 g Haferflocken",
@@ -1765,6 +2687,13 @@
   {
    "id": "gefuellte-peperoni",
    "title": "Gefüllte Peperoni mit Reis",
+   "steps": [
+    "Reis kochen.",
+    "Zwiebeln andünsten und mit Reis und Feta mischen.",
+    "Peperoni aushöhlen und mit dem Reis füllen.",
+    "Tomatensauce in eine Form giessen und die Peperoni hineinsetzen.",
+    "35 Minuten backen und mit Petersilie bestreuen."
+   ],
    "lines": [
     "peperoni|d|Nightshades|2 Peperoni",
     "reis|s||300 g Langkornreis",
@@ -1777,6 +2706,12 @@
   {
    "id": "gemuesecurry-linsen",
    "title": "Linsen-Kokos-Curry",
+   "steps": [
+    "Ingwer und Currypaste anrösten.",
+    "Linsen und Kokosmilch zugeben.",
+    "Süsskartoffel würfeln, zugeben und alles 25 Minuten köcheln.",
+    "Spinat unterheben und zusammenfallen lassen."
+   ],
    "lines": [
     "braune linsen|d|Legumes|200 g braune Linsen",
     "kokosmilch|s||1 Dose Kokosmilch (400 ml)",
@@ -1789,6 +2724,12 @@
   {
    "id": "bohnen-chili-vegan",
    "title": "Veganes Bohnenchili",
+   "steps": [
+    "Zwiebel und Peperoni andünsten.",
+    "Kreuzkümmel mitrösten.",
+    "Tomaten zugeben und 20 Minuten köcheln.",
+    "Bohnen, Kidneybohnen und Mais zugeben und erwärmen."
+   ],
    "lines": [
     "schwarze bohnen|d|Legumes|250 g schwarze Bohnen, gekocht",
     "kidneybohnen|s|Legumes|250 g Kidneybohnen, abgetropft",
@@ -1802,11 +2743,18 @@
   {
    "id": "spinat-knoedel",
    "title": "Spinatknödel",
+   "steps": [
+    "Milch erwärmen und über das Knödelbrot giessen.",
+    "Zwiebeln andünsten, Spinat zugeben und fein hacken.",
+    "Knödelbrot mit Spinat, Eiern und der Hälfte des Parmesans mischen.",
+    "Knödel formen und 15 Minuten ziehen lassen.",
+    "Mit Butter und restlichem Parmesan servieren."
+   ],
    "lines": [
     "knödelbrot|d|Gluten,Milk,Egg,Soy,Sesame,Lupin|250 g Knödelbrot",
     "spinat|d||200 g Spinat",
     "ei|s|Egg|2 Stk. Eier",
-    "milch|s|Milk,Lactose|1 Liter Milch",
+    "milch|s|Milk,Lactose|2 dl Milch",
     "zwiebel|s||150 g Zwiebeln, in Streifen",
     "parmesan|s|Milk,Lactose|80 g geriebener Parmesan",
     "butter|g|Milk,Lactose|80 g Butter, flüssig"
@@ -1815,6 +2763,13 @@
   {
    "id": "kartoffel-lauch-suppe",
    "title": "Kartoffel-Lauch-Suppe",
+   "steps": [
+    "Lauch in Ringe schneiden und andünsten.",
+    "Kartoffeln würfeln und zugeben.",
+    "Bouillon zugiessen und 20 Minuten kochen.",
+    "Sahne zugeben und pürieren.",
+    "Mit Schnittlauch bestreuen."
+   ],
    "lines": [
     "kartoffel|d|Nightshades|4 Kartoffeln",
     "lauch|d||200 g Lauch",
@@ -1826,6 +2781,12 @@
   {
    "id": "broccoli-quiche",
    "title": "Broccoli-Quiche",
+   "steps": [
+    "Mürbeteig in die Form legen und einstechen.",
+    "Brokkoli in Röschen teilen, blanchieren und auf dem Teig verteilen.",
+    "Eier, Rahm, Gruyère und Muskat verquirlen und darübergiessen.",
+    "40 Minuten backen."
+   ],
    "lines": [
     "mürbeteig|d|Gluten,Milk,Lactose,Egg|1 Rolle Mürbeteig",
     "brokkoli|d||300 g Brokkoli",
@@ -1838,6 +2799,13 @@
   {
    "id": "zucchetti-gratin",
    "title": "Zucchetti-Gratin",
+   "steps": [
+    "Zucchetti in Scheiben schneiden und im Olivenöl anbraten.",
+    "Mit den Tomaten in eine Form schichten.",
+    "Mozzarella zupfen und darauf verteilen.",
+    "Mit Parmesan bestreuen und 25 Minuten backen.",
+    "Mit Basilikum garnieren."
+   ],
    "lines": [
     "zucchetti|d||800 g Zucchetti",
     "tomate|s|Nightshades,Histamine|2 Tomaten, in Schnitzen",
@@ -1850,6 +2818,13 @@
   {
    "id": "pilz-stroganoff",
    "title": "Pilz-Stroganoff",
+   "steps": [
+    "Nudeln kochen.",
+    "Zwiebel und Champignons kräftig anbraten.",
+    "Paprikapulver und Senf zugeben.",
+    "Sauerrahm unterrühren und kurz köcheln.",
+    "Champignons mit den Nudeln servieren."
+   ],
    "lines": [
     "champignons|d||300 g braune Champignons, in Scheiben",
     "sauerrahm|s|Milk,Lactose|1 Becher Sauerrahm",
@@ -1862,6 +2837,12 @@
   {
    "id": "auberginen-parmigiana",
    "title": "Parmigiana di melanzane",
+   "steps": [
+    "Auberginen in Scheiben schneiden, salzen und trocken tupfen.",
+    "Auberginen im Olivenöl braten.",
+    "Auberginen, Passata, Mozzarella und Basilikum in eine Form schichten.",
+    "Mit Parmesan bestreuen und 30 Minuten backen."
+   ],
    "lines": [
     "aubergine|d|Nightshades|2 Auberginen",
     "passata|s|Nightshades,Histamine|500 ml Passata",
@@ -1874,8 +2855,15 @@
   {
    "id": "erbsensuppe",
    "title": "Erbsensuppe mit Minze",
+   "steps": [
+    "Zwiebel andünsten.",
+    "Erbsen zugeben und die Gemüsebrühe zugiessen.",
+    "10 Minuten kochen.",
+    "Minze zugeben und fein pürieren.",
+    "Sahne steif schlagen und auf die Suppe geben."
+   ],
    "lines": [
-    "erbsen|d|Legumes|100 g feine Erbsen",
+    "erbsen|d|Legumes|500 g feine Erbsen",
     "zwiebel|s||1 Zwiebel, fein gehackt",
     "gemüsebouillon|s|Celery,Gluten|1 l Gemüsebrühe",
     "minze|g||3 EL Minze, gehackt",
@@ -1885,6 +2873,13 @@
   {
    "id": "gazpacho",
    "title": "Gazpacho",
+   "steps": [
+    "Brot in Wasser einweichen.",
+    "Tomaten, Gurke und Peperoni grob schneiden.",
+    "Tomaten, Gurke, Peperoni, Knoblauch und Brot fein mixen.",
+    "Mit Essig und Olivenöl abschmecken.",
+    "Zwei Stunden kalt stellen."
+   ],
    "lines": [
     "tomate|d|Nightshades,Histamine|6 Tomate(n)",
     "gurke|s||200 g Gurke, gewürfelt",
@@ -1898,6 +2893,12 @@
   {
    "id": "ofengemuese",
    "title": "Ofengemüse mit Feta",
+   "steps": [
+    "Süsskartoffeln und Randen schälen und in Stücke schneiden.",
+    "Mit Zwiebel, Thymian und Olivenöl mischen.",
+    "35 Minuten im Ofen rösten.",
+    "Feta darüberstreuen und mit Honig beträufeln."
+   ],
    "lines": [
     "süßkartoffel|d||500 g Süsskartoffeln",
     "rande|s||2 Randen",
@@ -1911,6 +2912,13 @@
   {
    "id": "blumenkohl-curry",
    "title": "Blumenkohl-Curry",
+   "steps": [
+    "Curry kurz anrösten.",
+    "Tomaten würfeln, zugeben und einkochen.",
+    "Blumenkohl und Kokosmilch zugeben und 15 Minuten köcheln.",
+    "Kichererbsen zugeben und erwärmen.",
+    "Mit Koriander bestreuen."
+   ],
    "lines": [
     "blumenkohl|d||1 Blumenkohl, in Röschen",
     "kichererbsen|s|Legumes|240 g Kichererbsen, abgespült",
@@ -1923,6 +2931,12 @@
   {
    "id": "pasta-arrabbiata",
    "title": "Penne all'arrabbiata",
+   "steps": [
+    "Knoblauch und Peperoncino im Olivenöl andünsten.",
+    "Pelati zugeben und 15 Minuten köcheln.",
+    "Penne bissfest kochen.",
+    "Penne mit der Sauce mischen und mit Petersilie bestreuen."
+   ],
    "lines": [
     "penne|d|Gluten|400 g Penne rigate",
     "pelati|d|Nightshades,Histamine|1 Dose gehackte Pelati",
@@ -1935,6 +2949,12 @@
   {
    "id": "spaghetti-aglio",
    "title": "Spaghetti aglio, olio e peperoncino",
+   "steps": [
+    "Spaghetti bissfest kochen.",
+    "Knoblauch in Scheiben schneiden und im Olivenöl langsam goldgelb braten.",
+    "Peperoncini zugeben.",
+    "Spaghetti mit etwas Kochwasser untermischen und mit Petersilie bestreuen."
+   ],
    "lines": [
     "spaghetti|d|Gluten|400 g Spaghetti",
     "knoblauch|d||3 Zehe/n Knoblauch",
@@ -1946,6 +2966,12 @@
   {
    "id": "tortellini-panna",
    "title": "Tortellini alla panna",
+   "steps": [
+    "Schinken kurz anbraten.",
+    "Sahne und Erbsen zugeben und 5 Minuten köcheln.",
+    "Tortellini kochen und abgiessen.",
+    "Tortellini in der Sauce schwenken und Parmesan darüberreiben."
+   ],
    "lines": [
     "tortellini|d|Gluten,Egg,Milk,Pork|500 g frische Tortellini",
     "sahne|s|Milk,Lactose|100 ml Sahne, flüssig",
@@ -1957,6 +2983,12 @@
   {
    "id": "ravioli-salbei",
    "title": "Ricotta-Ravioli",
+   "steps": [
+    "Ravioli in Salzwasser ziehen lassen.",
+    "Butter aufschäumen und die Salbeiblätter darin braten.",
+    "Ravioli in der Butter schwenken.",
+    "Ricotta in Flocken darauf verteilen."
+   ],
    "lines": [
     "ravioli|d|Gluten,Egg,Milk,Pork|500 g Ravioli",
     "ricotta|s|Milk,Lactose|250 g Ricotta",
@@ -1967,6 +2999,12 @@
   {
    "id": "tagliatelle-lachs",
    "title": "Tagliatelle mit Rauchlachs",
+   "steps": [
+    "Tagliatelle kochen.",
+    "Rahm mit Zitronenschale aufkochen und den Wodka zugeben.",
+    "Lachs in Streifen schneiden und in die Sauce geben.",
+    "Tagliatelle untermischen und mit Dill bestreuen."
+   ],
    "lines": [
     "tagliatelle|d|Gluten,Egg|400 g Tagliatelle",
     "räucherlachs|d|Fish|150 g geräucherter Lachs",
@@ -1979,6 +3017,13 @@
   {
    "id": "mac-and-cheese",
    "title": "Mac and Cheese",
+   "steps": [
+    "Hörnli kochen.",
+    "Butter schmelzen und das Mehl einrühren.",
+    "Milch zugiessen und unter Rühren aufkochen.",
+    "Cheddar und Senfpulver zugeben und schmelzen lassen.",
+    "Hörnli unterrühren."
+   ],
    "lines": [
     "hörnli|d|Gluten|400 g Hörnli",
     "cheddar|d|Milk,Lactose|150 g geriebener Cheddar",
@@ -1991,6 +3036,12 @@
   {
    "id": "pasta-puttanesca",
    "title": "Spaghetti alla puttanesca",
+   "steps": [
+    "Knoblauch und Sardellen im Olivenöl andünsten.",
+    "Tomaten, Oliven und Kapern zugeben und 15 Minuten köcheln.",
+    "Spaghetti bissfest kochen.",
+    "Mit der Sauce mischen."
+   ],
    "lines": [
     "spaghetti|d|Gluten|500 g Spaghetti",
     "tomate|d|Nightshades,Histamine|500 g Tomaten, gewürfelt",
@@ -2004,6 +3055,12 @@
   {
    "id": "gnocchi-gorgonzola",
    "title": "Gnocchi al gorgonzola",
+   "steps": [
+    "Rahm aufkochen und den Gorgonzola darin schmelzen.",
+    "Gnocchi kochen, bis sie oben schwimmen.",
+    "Gnocchi in der Sauce schwenken.",
+    "Baumnüsse darüberstreuen."
+   ],
    "lines": [
     "kartoffelgnocchi|d|Gluten,Nightshades,Egg|500 g Kartoffelgnocchi (Kühlregal)",
     "gorgonzola|d|Milk,Lactose|150 g Gorgonzola",
@@ -2014,6 +3071,13 @@
   {
    "id": "polenta-pilze",
    "title": "Polenta mit Pilzragout",
+   "steps": [
+    "Wasser aufkochen und den Maisgriess einrühren.",
+    "30 Minuten quellen lassen.",
+    "Champignons in etwas Butter braten, Thymian zugeben und mit Weisswein ablöschen.",
+    "Restliche Butter und Parmesan unter die Polenta rühren.",
+    "Champignons auf der Polenta anrichten."
+   ],
    "lines": [
     "maisgriess|d||250 g Maisgriess",
     "champignons|d||200 g Champignons, geviertelt",
@@ -2026,6 +3090,12 @@
   {
    "id": "risotto-zitrone",
    "title": "Zitronenrisotto mit Spargel",
+   "steps": [
+    "Reis in etwas Butter glasig dünsten.",
+    "Mit Weisswein ablöschen und die Bouillon nach und nach zugiessen.",
+    "Spargel in Stücke schneiden und 8 Minuten mitgaren.",
+    "Zitronensaft, Parmesan und restliche Butter unter den Reis rühren."
+   ],
    "lines": [
     "risottoreis|d||250 g Carnaroli",
     "grüner spargel|s||500 g grüner Spargel",
@@ -2039,6 +3109,13 @@
   {
    "id": "focaccia",
    "title": "Focaccia mit Rosmarin",
+   "steps": [
+    "Hefe in lauwarmem Wasser auflösen.",
+    "Mehl und Hefewasser zu einem Teig kneten und aufgehen lassen.",
+    "Teig aufs Blech drücken und mit Olivenöl beträufeln.",
+    "Rosmarin und Fleur de Sel darüberstreuen.",
+    "20 Minuten backen."
+   ],
    "lines": [
     "weißmehl|d|Gluten|300 g Weissmehl",
     "olivenöl|s||Olivenöl zum Braten",
@@ -2050,6 +3127,12 @@
   {
    "id": "flammkuchen",
    "title": "Flammkuchen",
+   "steps": [
+    "Teig dünn ausrollen.",
+    "Crème fraîche auf dem Teig verstreichen.",
+    "Zwiebeln in feine Ringe schneiden.",
+    "Zwiebeln und Speck darauf verteilen und 12 Minuten backen."
+   ],
    "lines": [
     "flammkuchenteig|d|Gluten|1 Pck. Flammkuchenteig",
     "crème fraîche|d|Milk,Lactose,Histamine|200 g Crème fraîche",
@@ -2060,6 +3143,12 @@
   {
    "id": "quiche-lorraine",
    "title": "Quiche Lorraine",
+   "steps": [
+    "Teig in die Form legen und einstechen.",
+    "Speck anbraten und auf dem Teig verteilen.",
+    "Eier, Rahm, Gruyère und Muskatnuss verquirlen und darübergiessen.",
+    "35 Minuten backen."
+   ],
    "lines": [
     "kuchenteig|d|Gluten,Milk,Lactose,Egg|500 g Kuchenteig",
     "speck|s|Pork|100 g geräucherter Speck",
@@ -2072,6 +3161,11 @@
   {
    "id": "bruschetta",
    "title": "Bruschetta",
+   "steps": [
+    "Brot rösten und mit Knoblauch einreiben.",
+    "Tomaten klein würfeln und mit Basilikum und Olivenöl mischen.",
+    "Tomaten auf dem Brot verteilen."
+   ],
    "lines": [
     "ciabatta|d|Gluten|1 Ciabatta, in Scheiben",
     "tomate|d|Nightshades,Histamine|2 reife Tomaten",
@@ -2083,6 +3177,13 @@
   {
    "id": "pizza-tonno",
    "title": "Pizza Tonno",
+   "steps": [
+    "Teig ausrollen und mit Tomatensauce bestreichen.",
+    "Thunfisch und Zwiebel darauf verteilen.",
+    "Mozzarella darüberzupfen.",
+    "12 Minuten backen.",
+    "Mit Kapern bestreuen."
+   ],
    "lines": [
     "pizzateig|d|Gluten|500 g Pizzateig",
     "tomatensauce|s|Nightshades,Histamine|1 Glas Tomatensauce",
@@ -2095,6 +3196,12 @@
   {
    "id": "calzone",
    "title": "Calzone mit Schinken",
+   "steps": [
+    "Champignons braten und auskühlen lassen.",
+    "Teig ausrollen und mit Tomatensauce bestreichen.",
+    "Ricotta, Mozzarella, Schinken und Champignons auf eine Hälfte geben.",
+    "Teig zuklappen, Ränder andrücken und 18 Minuten backen."
+   ],
    "lines": [
     "pizzateig|d|Gluten|1 ausgewallter Pizzateig",
     "hinterschinken|d|Pork|150 g Hinterschinken",
@@ -2107,6 +3214,13 @@
   {
    "id": "arancini",
    "title": "Arancini",
+   "steps": [
+    "Reis mit Safran kochen und Parmesan unterrühren.",
+    "Reis auskühlen lassen.",
+    "Kugeln formen und je ein Stück Mozzarella einschliessen.",
+    "In Eiern und Semmelbröseln wenden.",
+    "Reiskugeln im Öl goldbraun braten."
+   ],
    "lines": [
     "risottoreis|d||300 g Risottoreis",
     "mozzarella|s|Milk,Lactose|2 Kugeln Mozzarella",
@@ -2120,6 +3234,12 @@
   {
    "id": "tacos",
    "title": "Tacos mit Rindfleisch",
+   "steps": [
+    "Hackfleisch mit Chilipulver kräftig anbraten.",
+    "Tomaten würfeln und den Salat in Streifen schneiden.",
+    "Tortillas wärmen.",
+    "Tortillas mit Hackfleisch, Salat, Tomaten und Cheddar füllen und mit saurer Sahne servieren."
+   ],
    "lines": [
     "maistortillas|d||12 kleine Maistortillas",
     "rindshackfleisch|d|MammalMeat|400 g Rindshackfleisch",
@@ -2133,6 +3253,13 @@
   {
    "id": "enchiladas",
    "title": "Enchiladas mit Poulet",
+   "steps": [
+    "Poulet kochen und zerzupfen.",
+    "Poulet mit Bohnen und etwas Tomatensauce mischen.",
+    "Tortillas füllen, einrollen und in eine Form legen.",
+    "Restliche Tomatensauce darübergiessen und mit Cheddar bestreuen.",
+    "20 Minuten backen und mit Koriander bestreuen."
+   ],
    "lines": [
     "weizentortilla|d|Gluten|8 Weizentortillas",
     "pouletbrust|d|Meat|600 g Pouletbrust",
@@ -2145,6 +3272,12 @@
   {
    "id": "quesadillas",
    "title": "Quesadillas mit Käse und Mais",
+   "steps": [
+    "Peperoni klein würfeln und mit dem Mais anbraten.",
+    "Tortillas mit Cheddar, Mais und Peperoni belegen.",
+    "Bundzwiebeln darüberstreuen und zuklappen.",
+    "Tortillas beidseitig braten, bis der Käse schmilzt."
+   ],
    "lines": [
     "weizentortilla|d|Gluten|6 Weizentortillas (ca. 20 cm Ø)",
     "mais|s||285 g Mais (Dose), abgetropft",
@@ -2156,6 +3289,12 @@
   {
    "id": "nachos",
    "title": "Nachos überbacken",
+   "steps": [
+    "Tortilla-Chips auf einem Blech verteilen.",
+    "Cheddar und Jalapeños darüberstreuen.",
+    "8 Minuten überbacken.",
+    "Mit Sauerrahm und Guacamole servieren."
+   ],
    "lines": [
     "tortilla-chips|d||200 g Tortilla-Chips",
     "cheddar|s|Milk,Lactose|150 g geriebener Cheddar",
@@ -2167,6 +3306,13 @@
   {
    "id": "burrito-bowl",
    "title": "Burrito-Bowl",
+   "steps": [
+    "Reis kochen.",
+    "Bohnen und Mais abspülen und erwärmen.",
+    "Avocados in Scheiben schneiden.",
+    "Reis in Schalen füllen und mit Bohnen, Mais, Avocados und Salsa belegen.",
+    "Mit Koriander und Limette servieren."
+   ],
    "lines": [
     "reis|d||1 Tasse Reis",
     "schwarze bohnen|d|Legumes|1 Dose schwarze Bohnen",
@@ -2180,6 +3326,12 @@
   {
    "id": "cervelat-grill",
    "title": "Cervelat vom Grill mit Brot",
+   "steps": [
+    "Cervelats an beiden Enden kreuzweise einschneiden.",
+    "Cervelats über der Glut grillieren.",
+    "Zwiebel in Ringe schneiden.",
+    "Mit Bürli und Senf servieren."
+   ],
    "lines": [
     "cervelat|d|Pork,MammalMeat|2 Cervelas",
     "bürli|s|Gluten,Sesame,Soy,Milk,Lupin|4 Bürli",
@@ -2190,6 +3342,12 @@
   {
    "id": "chaeschuechli",
    "title": "Chäschüechli",
+   "steps": [
+    "Teig ausstechen und in Förmchen legen.",
+    "Käse reiben und auf dem Teig verteilen.",
+    "Eier, Milch und Muskatnuss verquirlen und darübergiessen.",
+    "25 Minuten backen."
+   ],
    "lines": [
     "kuchenteig|d|Gluten,Milk,Lactose,Egg|1 Rolle Kuchenteig",
     "bergkäse|d|Milk,Lactose|80 g Bergkäse",
@@ -2201,6 +3359,13 @@
   {
    "id": "capuns",
    "title": "Capuns",
+   "steps": [
+    "Mangoldblätter kurz blanchieren.",
+    "Salsiz unter den Spätzleteig mischen.",
+    "Je einen Löffel Teig in die Mangoldblätter wickeln.",
+    "Milch und Bouillon aufkochen und die Capuns darin 15 Minuten ziehen lassen.",
+    "Mit Bergkäse bestreuen."
+   ],
    "lines": [
     "mangoldblätter|d||24 Mangoldblätter",
     "spätzleteig|d|Gluten,Egg,Milk|500 g Spätzleteig",
@@ -2213,6 +3378,13 @@
   {
    "id": "pizokel",
    "title": "Pizokel mit Wirz",
+   "steps": [
+    "Buchweizenmehl und Weissmehl mit Ei und Wasser zu einem Teig rühren.",
+    "Kartoffeln und Wirz in Salzwasser kochen.",
+    "Teig vom Brett ins kochende Wasser schaben.",
+    "Pizokel, Kartoffeln und Wirz mit dem Käse in eine Schüssel schichten.",
+    "Butter aufschäumen und darübergiessen."
+   ],
    "lines": [
     "buchweizenmehl|d||200 g Buchweizenmehl",
     "weißmehl|s|Gluten|500 g Weissmehl",
@@ -2226,6 +3398,13 @@
   {
    "id": "birnbrot",
    "title": "Bündner Birnbrot",
+   "steps": [
+    "Birnen über Nacht einweichen und klein schneiden.",
+    "Birnen mit Baumnüssen, Rosinen, Birnbrotgewürz und Kirsch mischen.",
+    "Die Hälfte des Brotteigs unter die Birnen kneten.",
+    "Restlichen Brotteig ausrollen und die Füllung einpacken.",
+    "50 Minuten backen."
+   ],
    "lines": [
     "gedörrte birnen|d||500 g gedörrte Birnen",
     "brotteig|d|Gluten,Egg,Soy,Milk,Sesame,Lupin|500 g Brotteig",
@@ -2238,6 +3417,13 @@
   {
    "id": "nusstorte",
    "title": "Engadiner Nusstorte",
+   "steps": [
+    "Zucker hellbraun karamellisieren.",
+    "Sahne und Honig zugeben und auflösen.",
+    "Baumnüsse unterrühren und auskühlen lassen.",
+    "Zwei Drittel des Mürbeteigs in die Form legen.",
+    "Baumnüsse einfüllen, mit dem restlichen Mürbeteig decken und 45 Minuten backen."
+   ],
    "lines": [
     "mürbeteig|d|Gluten,Milk,Lactose,Egg|600 g Mürbeteig",
     "baumnusskerne|d|TreeNuts|250 g Baumnusskerne, grob gehackt",
@@ -2249,6 +3435,13 @@
   {
    "id": "zuger-kirschtorte",
    "title": "Zuger Kirschtorte",
+   "steps": [
+    "Biskuit mit Kirsch tränken.",
+    "Einen Japonaisboden mit Buttercreme bestreichen.",
+    "Biskuit darauflegen und wieder mit Buttercreme bestreichen.",
+    "Zweiten Japonaisboden aufsetzen und den Rand mit Buttercreme einstreichen.",
+    "Mit Puderzucker bestäuben."
+   ],
    "lines": [
     "biskuitboden|d|Gluten,Egg|1 Biskuitboden",
     "japonaisböden|d|TreeNuts,Egg,Gluten|2 Japonaisböden",
@@ -2260,6 +3453,12 @@
   {
    "id": "caramelchoepfli",
    "title": "Caramelköpfli",
+   "steps": [
+    "Zucker hellbraun karamellisieren und in Förmchen giessen.",
+    "Milch mit dem Vanillemark aufkochen.",
+    "Heisse Milch unter die Eier rühren.",
+    "In die Förmchen füllen und im Wasserbad stocken lassen."
+   ],
    "lines": [
     "milch|d|Milk,Lactose|2 dl Milch",
     "ei|d|Egg|2 Eier, verquirlt",
@@ -2270,6 +3469,11 @@
   {
    "id": "glühwein",
    "title": "Glühwein",
+   "steps": [
+    "Rotwein mit Orange, Zimtstangen, Nelken und Zucker erhitzen.",
+    "Nicht kochen lassen.",
+    "20 Minuten ziehen lassen und absieben."
+   ],
    "lines": [
     "rotwein|d|Alcohol,Sulphites|2 dl Rotwein",
     "orange|s||1 Bio-Orange, in Scheiben",
@@ -2281,16 +3485,27 @@
   {
    "id": "heisse-schoggi",
    "title": "Heisse Schokolade",
+   "steps": [
+    "Milch erhitzen.",
+    "Schokolade und Zucker in die Milch rühren und schmelzen lassen.",
+    "In Tassen füllen und mit Schlagrahm garnieren."
+   ],
    "lines": [
     "milch|d|Milk,Lactose|500 ml Milch",
     "milchschokolade|d|Milk,Lactose,Soy|100 g Milchschokolade, gehackt",
-    "zucker|g||100 g Zucker",
+    "zucker|g||2 EL Zucker",
     "schlagrahm|g|Milk,Lactose|2 dl Schlagrahm"
    ]
   },
   {
    "id": "eistee",
    "title": "Hausgemachter Eistee",
+   "steps": [
+    "Schwarztee mit kochendem Wasser übergiessen und 4 Minuten ziehen lassen.",
+    "Zucker und Zitrone zugeben und auskühlen lassen.",
+    "Pfirsiche in Schnitze schneiden und zugeben.",
+    "Mit Eiswürfeln und Minze servieren."
+   ],
    "lines": [
     "schwarztee|d||4 Beutel Schwarztee",
     "zitrone|s||1 Zitrone, abgeriebene Schale und Saft",
@@ -2302,6 +3517,11 @@
   {
    "id": "erdbeer-shake",
    "title": "Erdbeer-Milchshake",
+   "steps": [
+    "Erdbeeren waschen und rüsten.",
+    "Erdbeeren mit Milch und Zucker mixen.",
+    "Glace zugeben und kurz weitermixen."
+   ],
    "lines": [
     "erdbeeren|d||500 g Erdbeeren",
     "milch|d|Milk,Lactose|1/2 l Milch",
@@ -2312,6 +3532,11 @@
   {
    "id": "pommes",
    "title": "Ofen-Pommes mit Aioli",
+   "steps": [
+    "Kartoffeln mit Olivenöl und Paprikapulver mischen.",
+    "Kartoffeln auf einem Blech verteilen und 35 Minuten backen.",
+    "Mit Fleur de Sel bestreuen und mit Aioli servieren."
+   ],
    "lines": [
     "kartoffel|d|Nightshades|1 kg Kartoffeln, in Stäbchen",
     "olivenöl|s||3 EL gutes Olivenöl",
@@ -2323,6 +3548,12 @@
   {
    "id": "kartoffelstock",
    "title": "Kartoffelstock",
+   "steps": [
+    "Kartoffeln schälen und in Salzwasser weich kochen.",
+    "Kartoffeln durchs Passevite drehen.",
+    "Milch und Butter erhitzen und unterrühren.",
+    "Mit Muskatnuss würzen."
+   ],
    "lines": [
     "mehlige kartoffeln|d|Nightshades|1 kg mehligkochende Kartoffeln",
     "milch|s|Milk,Lactose|3 EL Milch",
@@ -2333,6 +3564,12 @@
   {
    "id": "reis-pilaw",
    "title": "Reis-Pilaw mit Mandeln",
+   "steps": [
+    "Zwiebel in der Butter andünsten.",
+    "Reis zugeben und glasig werden lassen.",
+    "Wasser und Bouillonpulver zugeben und den Reis 15 Minuten zugedeckt garen.",
+    "Mandeln darüberstreuen."
+   ],
    "lines": [
     "basmatireis|d||300 g Basmati-Reis",
     "zwiebel|s||1 kleine Zwiebel, in Ringen",
@@ -2344,6 +3581,13 @@
   {
    "id": "rotkraut",
    "title": "Rotkraut mit Äpfeln",
+   "steps": [
+    "Rotkohl fein hobeln.",
+    "Rotkohl im Schmalz andünsten.",
+    "Mit Rotwein und Essig ablöschen.",
+    "Äpfel würfeln und mit den Nelken zugeben.",
+    "Eine Stunde schmoren."
+   ],
    "lines": [
     "rotkohl|d||1 kg Rotkohl",
     "apfel|s||2 Äpfel",
@@ -2356,19 +3600,31 @@
   {
    "id": "bechamel",
    "title": "Béchamelsauce",
+   "steps": [
+    "Butter schmelzen.",
+    "Mehl zugeben und kurz andünsten.",
+    "Milch unter Rühren zugiessen und 10 Minuten köcheln.",
+    "Mit Muskatnuss würzen."
+   ],
    "lines": [
     "milch|d|Milk,Lactose|250 ml Vollmilch",
     "butter|d|Milk,Lactose|50 g Butter",
-    "mehl|d|Gluten|1 EL Mehl, gestrichen",
+    "mehl|d|Gluten|50 g Mehl",
     "muskatnuss|g||etwas Muskatnuss, gerieben"
    ]
   },
   {
    "id": "sauce-hollandaise",
    "title": "Sauce hollandaise",
+   "steps": [
+    "Weisswein auf die Hälfte einkochen.",
+    "Butter schmelzen.",
+    "Eigelb mit dem Weisswein im Wasserbad schaumig schlagen.",
+    "Butter tropfenweise unter das Eigelb rühren und mit Zitronensaft abschmecken."
+   ],
    "lines": [
-    "butter|d|Milk,Lactose|2 EL Butter",
-    "eigelb|d|Egg|1 Eigelb",
+    "butter|d|Milk,Lactose|200 g Butter, flüssig",
+    "eigelb|d|Egg|3 Eigelbe",
     "zitronensaft|s||1 EL Zitronensaft, frisch gepresst",
     "weißwein|s|Alcohol,Sulphites|1 dl Weisswein"
    ]
@@ -2376,6 +3632,11 @@
   {
    "id": "tomatensauce-basis",
    "title": "Einfache Tomatensauce",
+   "steps": [
+    "Zwiebel und Knoblauch im Olivenöl andünsten.",
+    "Pelati und Zucker zugeben.",
+    "30 Minuten köcheln und Basilikum zugeben."
+   ],
    "lines": [
     "pelati|d|Nightshades,Histamine|1 Dose Pelati (400 g)",
     "zwiebel|s||1 Zwiebel(n), gewürfelt",
@@ -2388,6 +3649,11 @@
   {
    "id": "pesto-rosso",
    "title": "Pesto rosso",
+   "steps": [
+    "Tomaten abtropfen lassen und grob hacken.",
+    "Tomaten mit Pinienkernen, Parmesan und Knoblauch mixen.",
+    "Olivenöl unterrühren."
+   ],
    "lines": [
     "getrocknete tomaten|d|Nightshades|150 g getrocknete Tomaten in Öl",
     "pinienkerne|s|PineNuts|40 g Pinienkerne, geröstet",
@@ -2399,18 +3665,30 @@
   {
    "id": "salatsauce",
    "title": "French Dressing",
+   "steps": [
+    "Senf, Essig, Eigelb und Kräutersalz verrühren.",
+    "Öl langsam einrühren, bis die Sauce bindet.",
+    "Milch unterrühren.",
+    "Kühl stellen."
+   ],
    "lines": [
     "senf|s|Mustard|2 TL Senf",
     "weißweinessig|s|Sulphites|4 EL Weissweinessig",
     "sonnenblumenöl|d||1 dl Sonnenblumenöl",
     "eigelb|s|Egg|2 Eigelb",
-    "milch|s|Milk,Lactose|1 Liter Milch",
+    "milch|s|Milk,Lactose|3 EL Milch",
     "kräutersalz|g|Celery|½ TL Kräutersalz"
    ]
   },
   {
    "id": "popcorn",
    "title": "Popcorn mit Karamell",
+   "steps": [
+    "Butter in einem grossen Topf erhitzen.",
+    "Mais zugeben und zugedeckt poppen lassen.",
+    "Zucker karamellisieren.",
+    "Popcorn mit dem Karamell und Salz mischen."
+   ],
    "lines": [
     "popcornmais|d||100 g Popcorn-Mais",
     "butter|s|Milk,Lactose|1 EL Butter zum Anbraten",
@@ -2421,6 +3699,11 @@
   {
    "id": "energiekugeln",
    "title": "Dattel-Energiekugeln",
+   "steps": [
+    "Datteln und Cashewkerne fein mixen.",
+    "Kakaopulver und Erdnussmus zugeben und weitermixen.",
+    "Kugeln formen und in den Kokosraspeln wenden."
+   ],
    "lines": [
     "datteln|d||200 g entsteinte Datteln",
     "cashewkerne|d|TreeNuts|80 g Cashewkerne, ungesalzen",
@@ -2432,6 +3715,12 @@
   {
    "id": "apero-platte",
    "title": "Apéro-Platte",
+   "steps": [
+    "Rohschinken und Salami auf einem Brett anrichten.",
+    "Sbrinz dazulegen.",
+    "Oliven und Essiggurken in Schälchen füllen.",
+    "Mit Grissini servieren."
+   ],
    "lines": [
     "rohschinken|d|Pork|120 g Rohschinken, dünn geschnitten",
     "salami|d|Pork,MammalMeat|100 g Salami, in Scheiben",
@@ -2444,6 +3733,12 @@
   {
    "id": "crostini-leber",
    "title": "Crostini mit Hühnerleber",
+   "steps": [
+    "Hühnerleber in der Hälfte der Butter anbraten.",
+    "Mit Vin Santo ablöschen.",
+    "Hühnerleber mit Sardellen, Kapern und restlicher Butter fein hacken.",
+    "Baguette rösten und mit der Lebermasse bestreichen."
+   ],
    "lines": [
     "baguette|d|Gluten|½ Baguette, in Scheiben",
     "hühnerleber|d|Meat|300 g Hühnerleber",
@@ -2456,6 +3751,12 @@
   {
    "id": "insekten-bowl",
    "title": "Reisbowl mit gerösteten Mehlwürmern",
+   "steps": [
+    "Reis erwärmen und in Schalen füllen.",
+    "Mehlwürmer ohne Fett in der Pfanne rösten.",
+    "Gurke in Scheiben schneiden.",
+    "Mehlwürmer, Gurke und Grillenpulver auf dem Reis verteilen und mit Sesam bestreuen."
+   ],
    "lines": [
     "reis|d||200 g Reis, gekocht vom Vortag",
     "mehlwürmer|d|Crustaceans|30 g getrocknete Mehlwürmer",
@@ -2467,6 +3768,12 @@
   {
    "id": "spaetzli-pfanne",
    "title": "Spätzli-Pfanne mit Pilzen",
+   "steps": [
+    "Champignons in Scheiben schneiden und anbraten.",
+    "Spätzli zugeben und goldbraun braten.",
+    "Obers und Salz zugeben und kurz köcheln.",
+    "Mit Peterli bestreuen."
+   ],
    "lines": [
     "spätzli|d|Gluten,Egg|500 g Spätzli",
     "champignon|s||250 g Champignons",
@@ -2478,6 +3785,11 @@
   {
    "id": "topfencreme",
    "title": "Topfencreme mit Beeren",
+   "steps": [
+    "Topfen mit Zucker glatt rühren.",
+    "Schlagobers steif schlagen und unterheben.",
+    "Himbeeren daraufgeben und kalt stellen."
+   ],
    "lines": [
     "topfen|d|Milk,Lactose|250 g Topfen",
     "schlagobers|s|Milk,Lactose|200 ml Schlagobers",
