@@ -190,7 +190,11 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
   sheets first; a link back to the page underneath only closes them.
 - iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
 - Android puts the web view at its full height into a nested scroll view: a web view alone does not
-  pass its scrolling on to the bottom sheet. Built in CI, not yet tried on a device or emulator.
+  pass its scrolling on to the bottom sheet. The dialog brings its own Material 3 theme, because
+  MAUI's activity theme lacks the colours of the drag handle. Built in CI, not yet tried on a device
+  or emulator.
+- A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
+  over it.
 
 **Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
 app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a

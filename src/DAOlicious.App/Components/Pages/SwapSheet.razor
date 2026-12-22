@@ -5,7 +5,7 @@
 @if (Recipes.Flag(Id, Number) is { SuggestedSubstitution: { } sub } flag)
 {
     <h1 class="sheet__title">@T["Swap.Sheet.Title", sub.ToDisplay, flag.DisplayName]</h1>
-    <SubstituteFacts Flag="flag" Sub="sub" People="Recipes.People" />
+    <SubstituteFacts Flag="flag" Sub="sub" People="Recipes.People" UnderPageTitle />
 }
 
 @code {

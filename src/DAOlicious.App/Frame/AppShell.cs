@@ -101,6 +101,11 @@ public sealed class AppShell : Shell
         if (CurrentPage is FramePage current && current.WebView.Address.Path is { } shown
             && AppRoutes.Decide(shown, path) == FrameAction.Stay)
         {
+            if (path.Contains('?', StringComparison.Ordinal))
+            {
+                current.WebView.Address.Show(path);
+            }
+
             return;
         }
 
@@ -119,14 +124,22 @@ public sealed class AppShell : Shell
         var webView = TakeWebView();
         webView.Address.Show(path);
         var sheet = new FrameSheet(webView, context, Colors.Background);
-        sheet.Closed += () =>
+        sheet.Closed += Drop;
+        _sheets.Add(sheet);
+        if (!await sheet.PresentAsync())
+        {
+            Drop();
+        }
+
+        _ = Dispatcher.DispatchDelayed(SettleDelay, WarmUp);
+
+        void Drop()
         {
             _ = _sheets.Remove(sheet);
-            webView.Release();
-        };
-        _sheets.Add(sheet);
-        await sheet.PresentAsync();
-        _ = Dispatcher.DispatchDelayed(SettleDelay, WarmUp);
+
+            // A link that closed the sheet is still being answered inside its web view.
+            _ = Dispatcher.DispatchDelayed(SettleDelay, webView.Release);
+        }
     }
 
     /// <summary>Closes the sheets from the top one down.</summary>
