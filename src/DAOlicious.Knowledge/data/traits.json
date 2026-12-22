@@ -25,6 +25,9 @@
   //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
   //   [KAR]  Carmine E 120: Verbraucherzentrale Hamburg and Utopia (origin, foods, not vegetarian);
   //          ingredient lists of strawberry cake glaze and food colours (see sources.md)
+  //   [GLZ]  Glazing agents: Verbraucherzentrale Hamburg, V-Label and Vegetarian Society criteria (shellac
+  //          E 904 not vegetarian, beeswax E 901 vegetarian but not vegan); labels of sprinkles, sugar
+  //          writing and fruit gums (see sources.md)
   //   [PV]   ProVeg / Vegetarierbund: rennet, gelatine, hidden animal ingredients
   //   [FM]   Fructose malabsorption / sorbitol intolerance: Monash University FODMAP
   //          groups "excess fructose" and "sorbitol"; German nutrition society (DGE) and
@@ -64,6 +67,7 @@
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
   //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
   //   [UNK]  Labels and recipes of foods whose name hides the allergen (see sources.md)
+  //   [BOR]  Plants, cakes and pastry named after an animal, milk or nut (see sources.md)
   //   [SEED] Seed swaps for nuts, peanut, sesame and soy: Allergy & Asthma Network and Kids
   //          With Food Allergies substitution pages; coconut aminos: Healthline (see sources.md)
   //          Toasted pumpkin seeds for whole nuts on top (RawTopping) and pumpkin seed butter
@@ -273,6 +277,7 @@
     { "key": "maniokmehl",          "match": "part" },
     { "key": "kokosmehl",           "match": "part" },
     { "key": "kokosnussmehl",       "match": "part", "note": "Ground dried coconut, no cereal" },
+    { "key": "kokos mehl",          "match": "word", "together": true, "hyphenBefore": [], "note": "The same with a hyphen; \"Kokos, Mehl\" keeps the wheat" },
     { "key": "kastanienmehl",       "match": "part" },
     { "key": "maronenmehl",         "match": "part" },
     { "key": "johannisbrotkernmehl","match": "part" },
@@ -721,6 +726,8 @@
     { "key": "pilsner", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsener", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "bierschinken","match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "bierrettich", "match": "word", "hyphenBefore": [], "note": "White radish eaten with beer, none inside [BOR]" },
+    { "key": "bierrettiche", "match": "word", "hyphenBefore": [], "note": "White radish eaten with beer, none inside [BOR]" },
     // Verbs that contain "bier" ("längs halbiert", "probieren"): no beer (accuracy audit 2026-12-09).
     { "key": "halbier",     "match": "part" },
     { "key": "probier",     "match": "part" },
@@ -816,6 +823,35 @@
     { "key": "speisefarben rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
     { "key": "rote gel lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
     { "key": "rote fluessige lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+
+    // Shellac [GLZ]: resin of the lac scale insect, harvested with live insects in it, so like
+    // carmine no meat-free diet includes it.
+    { "key": "schellack", "match": "part", "contains": ["Insects"], "note": "Shellac, E 904 [GLZ]" },
+    { "key": "shellac", "match": "part", "contains": ["Insects"], "note": "Shellac, E 904 [GLZ]" },
+    { "key": "schellackfrei", "match": "part", "note": "Without shellac; what else a sweet holds has its own entry" },
+    // Sugar decorations [GLZ]: coloured with carmine, glazed with shellac or beeswax, or neither. A mixed
+    // decoration may also hold chocolate and cereal pearls. Whole words: "Streusel" alone is crumble dough.
+    { "key": "zuckerstreusel", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "regenbogenstreusel", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "zuckerperle", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "liebesperle", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "nonpareille", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "zuckerkonfetti", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "bunte streusel", "match": "word", "hyphenBefore": [], "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "bunten streuseln", "match": "word", "hyphenBefore": [], "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "streusel bunt", "match": "word", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "zucker streusel", "match": "name", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "sprinkles", "match": "word", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "dekostreusel", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "dekorstreusel", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "streudekor", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "zuckerdekor", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "zuckerschrift", "match": "part", "may": ["Insects", "Milk", "Soy"], "lactose": "Low", "note": "Sugar writing, some with carmine and whey powder [GLZ]" },
+    // Fruit gums [GLZ]: mostly gelatine, often glazed with beeswax, sometimes with shellac; red ones may
+    // hold carmine. Vegan ones say so on the bag.
+    { "key": "gummibaer", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
+    { "key": "fruchtgummi", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
+    { "key": "weingummi", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
     { "key": "indigokarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
     { "key": "indigocarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
     { "key": "cochenillerot","match": "part",  "note": "Synthetic red, E 124 [ENR]" },
@@ -826,6 +862,8 @@
     { "key": "muschel",     "match": "part",   "contains": ["Molluscs"] },
     { "key": "auster",      "match": "part",   "contains": ["Molluscs"] },
     { "key": "austernpilz", "match": "part" },
+    { "key": "austernseitling", "match": "part", "note": "Oyster mushroom" },
+    { "key": "austernsaitling", "match": "part", "note": "Oyster mushroom, old spelling" },
     { "key": "austernsauce","match": "part",   "contains": ["Molluscs"], "may": ["Gluten", "Wheat", "Soy"] },
     { "key": "tintenfisch", "match": "part",   "contains": ["Molluscs"] },
     { "key": "kalmar",      "match": "part",   "contains": ["Molluscs"] },
@@ -1584,6 +1622,11 @@
     { "key": "butterkohl",  "match": "word",   "note": "Cabbage variety" },
     { "key": "buttersalat", "match": "prefix",  "note": "Butterhead lettuce" },
     { "key": "butterkopfsalat", "match": "prefix","note": "Butterhead lettuce" },
+    { "key": "butterruebe",  "match": "word", "hyphenBefore": [], "note": "Swede [BOR]" },
+    { "key": "butterrueben", "match": "word", "hyphenBefore": [], "note": "Swedes [BOR]" },
+    { "key": "butterblume",  "match": "word", "hyphenBefore": [], "note": "Wild flower" },
+    { "key": "butterblumen", "match": "word", "hyphenBefore": [], "note": "Wild flowers" },
+    { "key": "milchlattich", "match": "word", "hyphenBefore": [], "note": "Alpine wild vegetable (Cicerbita), no milk [BOR]" },
     { "key": "butterfisch", "match": "prefix",  "contains": ["Fish"] },
     { "key": "butterkrebs", "match": "prefix",  "contains": ["Crustaceans"], "note": "Soft-shell crab" },
     // Plant dairy alternatives: longer than "butter", "quark", "kaese", so no milk; the base
@@ -2208,6 +2251,9 @@
     { "key": "wildente",    "match": "part",   "contains": ["Meat"], "species": true },
     { "key": "hirschhornsalz", "match": "part", "note": "Ammonium bicarbonate, a raising agent made without any animal" },
     { "key": "hirsch",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    // Names that borrow the animal: a raising agent, a herb, a cake and its tin, a fried pastry.
+    { "key": "hirschhorn salz", "match": "part", "together": true, "note": "Baker's ammonia, E 503: no meat" },
+    { "key": "schafgarbe",  "match": "part",   "note": "Yarrow, a herb" },
     // "Little Gems" are lettuces, "Gemswurz" a plant: "Gems" alone names no animal, only before a cut or in a compound.
     { "key": "gems",        "match": "word" },
     { "key": "gemswurz",    "match": "prefix" },
@@ -2225,8 +2271,13 @@
     { "key": "strauss filet", "match": "prefix", "contains": ["Meat"], "note": "Ostrich", "species": true, "alternativesOf": "brustfilet" },
     { "key": "reh",         "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "reh",         "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "rehrueckenkuchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Nickel"], "may": ["Milk", "TreeNuts", "Soy"], "lactose": "Low", "bake": true, "note": "Chocolate cake with almonds, named after its shape [BOR]" },
+    { "key": "rehruecken kuchen", "match": "part", "together": true, "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Nickel"], "may": ["Milk", "TreeNuts", "Soy"], "lactose": "Low", "bake": true },
+    { "key": "rehrueckenform", "match": "part", "note": "Cake tin" },
     { "key": "hase",        "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "hasen",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "hasenohr",    "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Meat", "Pork"], "lactose": "Low", "bake": true, "note": "Pastry fried in lard or oil, no hare [BOR]" },
+    { "key": "hasenoehr",   "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Meat", "Pork"], "lactose": "Low", "bake": true, "note": "Hasenöhrl [BOR]" },
     { "key": "kaninchen",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "pferd",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "fasan",       "match": "part",   "contains": ["Meat"], "species": true },
@@ -2487,6 +2538,8 @@
     // "heatLabile" names the kinds cooking removes; the default is heat stable, so carrot, soy,
     // celery and the umbellifer spices stay flagged when cooked (stage 2 uses it).
     { "key": "karotte",     "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "ochsenherzkarotte", "match": "part", "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "note": "Short, thick carrot, no tomato" },
+    { "key": "ochsenherz karotte", "match": "part", "together": true, "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
     { "key": "moehre",      "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
     { "key": "mohrruebe",   "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
     { "key": "rueebli",     "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "note": "Carrot (Switzerland)" },
@@ -2501,6 +2554,13 @@
     { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose", "Salicylates"],
       "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose", "Salicylates"], "note": "Gleiche Menge, etwas flüssiger." } ] },
     { "key": "honigmelone", "match": "part" },
+    // Beeswax [GLZ]: a bee product like honey, so vegetarian but not vegan; none of the sugar of honey.
+    { "key": "bienenwachs", "match": "part",   "contains": ["Honey"], "note": "Beeswax, E 901 [GLZ]",
+      "alternatives": [ { "toDisplay": "Pflanzenbutter (Block)", "toCanonical": "pflanzenbutter", "context": "Any", "quality": "Acceptable", "fixes": ["Honey"], "note": "Zum Einfetten von Förmchen: schmelzen und dünn auspinseln." } ] },
+    { "key": "beeswax",     "match": "part",   "contains": ["Honey"], "note": "Beeswax, E 901 [GLZ]", "alternativesOf": "bienenwachs" },
+    { "key": "bienenwachsfrei", "match": "part", "note": "Without beeswax" },
+    { "key": "bienenwachstuch", "match": "part", "note": "Beeswax wrap: a kitchen cloth, not eaten" },
+    { "key": "bienenwachstuecher", "match": "part", "note": "Beeswax wraps: kitchen cloths, not eaten" },
     { "key": "met",         "match": "word",   "contains": ["Honey", "Alcohol", "Salicylates"] },
 
     // ======================= Fructose and sorbitol [FM] =======================
@@ -2531,6 +2591,10 @@
     { "key": "erdaepfel",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "birne",       "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "butterbirne", "match": "prefix",  "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Pear variety, no milk" },
+    { "key": "speckbirne", "match": "word", "hyphenBefore": [], "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Pear variety, no bacon [BOR]" },
+    { "key": "speckbirnen", "match": "word", "hyphenBefore": [], "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Pear variety, no bacon [BOR]" },
+    { "key": "mehlbirne", "match": "word", "hyphenBefore": [], "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Floury wild pear, no flour [BOR]" },
+    { "key": "mehlbirnen", "match": "word", "hyphenBefore": [], "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Floury wild pears, no flour [BOR]" },
     { "key": "mango",       "match": "part",   "contains": ["Fructose", "MugwortPollenFoods"] },
     { "key": "mangold",     "match": "part",   "note": "Chard" },
     { "key": "wassermelone","match": "part",   "contains": ["Fructose"] },
@@ -2671,6 +2735,8 @@
     // Chanterelles (Swiss "Eierschwämme"): no egg; longer than "eier", so it wins.
     { "key": "eierschwamm", "match": "part" },
     { "key": "eierschwaemm", "match": "part" },
+    { "key": "eierkuerbis",   "match": "word", "hyphenBefore": [], "note": "Egg-shaped squash, no egg [BOR]" },
+    { "key": "eierkuerbisse", "match": "word", "hyphenBefore": [], "note": "Egg-shaped squashes, no egg [BOR]" },
     { "key": "butterpilz",  "match": "prefix",  "contains": ["Mannitol"], "note": "Slippery jack, no milk" },
     { "key": "butterroehrling", "match": "prefix","contains": ["Mannitol"], "note": "Slippery jack, no milk" },
     { "key": "champignon",  "match": "part",   "contains": ["Mannitol"] },
@@ -2680,6 +2746,7 @@
     { "key": "shiitake",    "match": "part",   "contains": ["Mannitol"] },
     { "key": "blumenkohl",  "match": "part",   "contains": ["Mannitol"] },
     { "key": "karfiol", "match": "part", "contains": ["Mannitol"], "note": "Austrian word for cauliflower" },
+    { "key": "kaesekohl", "match": "word", "hyphenBefore": [], "contains": ["Mannitol"], "note": "Regional word for cauliflower, no cheese [BOR]" },
     { "key": "romanesco", "match": "part", "contains": ["Mannitol"], "note": "A cauliflower variety, counted like it to be safe [PLN]" },
     { "key": "staudensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
     { "key": "stangensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
@@ -2864,6 +2931,16 @@
       "alternatives": [
         { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." },
         { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
+    { "key": "mehlkartoffel",  "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "alternativesOf": "kartoffel", "note": "Floury potato, no flour" },
+    { "key": "mehlkartoffeln", "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "alternativesOf": "kartoffel", "note": "Floury potatoes, no flour" },
+    // A variety and a cut named after the shape of the nut, but also potatoes coated with it.
+    { "key": "mandelkartoffel",  "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Almond", "Nickel"], "alternativesOf": "kartoffel", "note": "Potato variety [BOR]" },
+    { "key": "mandelkartoffeln", "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Almond", "Nickel"], "alternativesOf": "kartoffel", "note": "Potato variety [BOR]" },
+    { "key": "haselnusskartoffel",  "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Hazelnut", "Nickel", "Milk"], "lactose": "Low", "note": "Pommes noisettes: small balls browned in butter; a plain vegetable instead also leaves the milk out",
+      "alternatives": [
+        { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Lactose"], "note": "Süsser und weicher, gart schneller." },
+        { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Lactose"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
+    { "key": "haselnusskartoffeln", "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Hazelnut", "Nickel", "Milk"], "lactose": "Low", "alternativesOf": "haselnusskartoffel", "note": "Pommes noisettes: small balls browned in butter" },
     { "key": "suesskartoffel","match": "part", "note": "Sweet potato: bindweed family, no nightshade" },
     // Sweet potato dishes: longer than the potato entries they would otherwise fall into.
     { "key": "suesskartoffelpueree","match": "part" },

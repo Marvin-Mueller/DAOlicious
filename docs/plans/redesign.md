@@ -175,7 +175,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R6 Diary head: report as a printer button on the title line, people segment with avatars, card "Wie geht es dir heute, …?" with "Gut · Mit Beschwerden" (marks today's answer), "+ Mahlzeit" under it; month review as a quiet link
 - [x] R6 Diary body: day strip, entries with photo and verdict chip, delete and Apple Health behind "⋯", no "Ohne Beschwerden" for today in the day row (the today card has "Gut"), month review and the phase offer at the end
 - [ ] R6 Diary "Was sonst war" as chips on the page for today (today: "Spielte noch etwas mit?" opens the sheet); hints panel is reworked in the overload pass
-- [ ] R6 Eating out (`auswaerts`)
+- [x] R6 Eating out (`auswaerts`): card as food label, questions folded (open in full screen and print), language chips, restaurant in one row, no sub-lines
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
 - [x] R6 Shopping head: title "Einkauf", scanner and "⋯" (print, share) on the title line, serif department headings, square tick boxes

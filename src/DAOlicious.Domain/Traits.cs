@@ -66,7 +66,7 @@ public enum FoodTraits : long
     /// <summary>Pork (subset of <see cref="Meat"/>; e.g. for a pork-free diet).</summary>
     Pork = 1L << 21,
 
-    /// <summary>Honey (not vegan).</summary>
+    /// <summary>Honey and other bee products such as beeswax, E 901 (vegetarian, not vegan).</summary>
     Honey = 1L << 22,
 
     /// <summary>Animal rennet (e.g. Parmigiano Reggiano): not vegetarian.</summary>
@@ -220,7 +220,7 @@ public enum FoodTraits : long
 
     /// <summary>
     /// Insects and what is made of them: mealworms, crickets, insect flour, and the red colour
-    /// carmine (E 120) from scale insects. No diet without meat includes them, but they are neither
+    /// carmine (E 120) and the glaze shellac (E 904), both from scale insects. No diet without meat includes them, but they are neither
     /// <see cref="Meat"/> (no alpha-gal) nor <see cref="Crustaceans"/> (carmine is no shellfish
     /// warning), so they carry a trait of their own, reached through a diet only.
     /// </summary>
