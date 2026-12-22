@@ -67,3 +67,30 @@ test('Cooking mode: answering "Hat der Ersatz geklappt?" stays on the last scree
     await expect(page.locator('#vertragen-jetzt')).toBeInViewport();
   });
 });
+
+test('Cooking mode: stars given offline are sent later without starting over', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
+
+  await onLastScreen(page, async id => {
+    const stars = page.locator(`#vertragen-jetzt form[action="/recipes/stars"]:has(input[name=personId][value="${id}"])`);
+    const four = stars.locator('[data-instant-step="4"]');
+    await page.evaluate(() => {
+      const w = window as unknown as { renders: number; Blazor: { addEventListener: (e: string, f: () => void) => void } };
+      w.renders = 0;
+      w.Blazor.addEventListener('enhancedload', () => { w.renders++; });
+    });
+
+    await context.setOffline(true);
+    await four.click();
+    await expect(four).toHaveAttribute('aria-pressed', 'true');
+    const saved = page.waitForResponse(r => r.url().endsWith('/recipes/stars') && r.status() === 204);
+    await context.setOffline(false);
+    await saved;
+
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-outbox'))).toBeNull();
+    await page.waitForTimeout(1000); // a re-render would follow at once
+    expect(await page.evaluate(() => (window as unknown as { renders: number }).renders)).toBe(0);
+    await expect(four).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#vertragen-jetzt')).toBeInViewport();
+  });
+});

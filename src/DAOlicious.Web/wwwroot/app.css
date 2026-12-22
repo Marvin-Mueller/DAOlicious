@@ -1534,9 +1534,8 @@ fieldset.field > .field__label { padding: 0; }
 }
 /* A toast with an action (undo a delete) can be tapped, stays longer and holds while touched: css/calm-loading.css. */
 .notice__action .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
-/* Client-side errors (js/app.js) stay until the next successful page update. */
+/* Client-side errors (js/app.js) next to a button stay until the next successful page update. */
 .notice--client { margin-bottom: var(--space-3); }
-.notice--toast.notice--client { animation: toast-in var(--dur-slow) var(--ease) both; }
 @keyframes toast-in { from { opacity: 0; transform: translate(var(--toast-x), var(--space-3)); } }
 @keyframes toast-out { to { opacity: 0; visibility: hidden; } }
 /* Desktop: no tab bar and a left-aligned content column, so the toast sits bottom right. */
@@ -1550,8 +1549,7 @@ fieldset.field > .field__label { padding: 0; }
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .notice--toast { animation-name: none, toast-out; }
-    .notice--toast.notice--client { animation: none; }
+    .notice.notice--toast { animation-name: none, toast-out; } /* also over the error and warning rule above */
 }
 
 /* ---------------------------------------------------------------------------

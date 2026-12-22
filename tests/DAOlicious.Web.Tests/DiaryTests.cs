@@ -262,7 +262,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
     [Fact]
     public async Task TriedAnswers_ShowOnTheirDay()
     {
-        _factory.Services.GetRequiredService<RecipeExtrasStore>().SetTried("pasta", ProfileStore.DefaultId, false, "Bauchweh",
+        _ = _factory.Services.GetRequiredService<RecipeExtrasStore>().SetTried("pasta", ProfileStore.DefaultId, false, "Bauchweh",
             _factory.Services.GetRequiredService<AudienceResolver>().Today());
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
