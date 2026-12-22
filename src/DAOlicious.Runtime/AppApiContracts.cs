@@ -25,6 +25,12 @@ public static class AppApiContract
     public const string Prefix = "/api/app/v1";
 
     /// <summary>
+    /// The server stores a diary entry made on a device under its device id with this prefix, so
+    /// the device knows the entry's stored id before it was sent.
+    /// </summary>
+    public const string DiaryIdPrefix = "a-";
+
+    /// <summary>
     /// The JSON settings of the contract: web defaults (camelCase, case-insensitive reading)
     /// with enums as names, as the server's HTTP JSON options are set up. The app's client
     /// reads and writes with these.
@@ -77,6 +83,14 @@ public sealed record AppRecipeSummary(
 
 /// <summary>The recipe list.</summary>
 public sealed record AppRecipeListResponse(IReadOnlyList<AppRecipeSummary> Recipes);
+
+/// <summary>A stored recipe for the device's cache: what <c>/recipes/{id}</c> answers, and when it was added.</summary>
+public sealed record AppStoredRecipe(RecipeDetail Recipe, string? AddedAt);
+
+/// <summary>Every stored recipe with its flags in one answer, so the device can rate and show them offline.</summary>
+/// <param name="Version">Send it back as <c>known</c>; only compared for equality.</param>
+/// <param name="Recipes">The recipes in the list's order, or null when nothing changed since the <c>known</c> version.</param>
+public sealed record AppStoredRecipesResponse(string Version, IReadOnlyList<AppStoredRecipe>? Recipes);
 
 /// <summary>Uniform error answer of the app API and the extension's verdict API. <c>detail</c> is optional.</summary>
 public sealed record ErrorResponse(
