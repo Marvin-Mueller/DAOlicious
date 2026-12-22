@@ -25,6 +25,8 @@ public static class MauiProgram
         _ = builder.UseMauiApp<App>();
 #if IOS || MACCATALYST
         _ = builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<AppShell, AppleShellRenderer>());
+#elif ANDROID
+        AndroidBars.TintToolbarIcons();
 #endif
         _ = builder.Services.AddMauiBlazorWebView();
 #if DEBUG

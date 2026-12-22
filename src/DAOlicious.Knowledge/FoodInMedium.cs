@@ -91,7 +91,7 @@ public static partial class FoodInMedium
     private static partial Regex OnlyDescribes();
 
     /// <summary>"Rotwein aus der Flasche": the pack belongs to the medium, not to the food in front.</summary>
-    [GeneratedRegex($@"\s+(?:aus|von|vom)\s+(?:(?:der|dem|einer|einem)\s+)?(?:\S+e[nr]\s+)?(?:{Pack}|kühlregal)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"\s+(?:aus|von|vom){OfThePack}(?:{Pack}|kühlregal)$", RegexOptions.CultureInvariant)]
     private static partial Regex OutOfPack();
 
     /// <summary>"Würfel von 2 cm", "Stücke à 50 g".</summary>
@@ -110,23 +110,39 @@ public static partial class FoodInMedium
 
     /// <summary>
     /// The food first, then every medium that is a food of its own; an empty list when the
-    /// canonical name does not say what the food lies in.
+    /// canonical name says neither what the food lies in nor, behind it, its pack or state.
     /// </summary>
     public static IReadOnlyList<string> Parts(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        if (InMedium().Match(canonicalName.Trim()) is not { Success: true } line
+        return [.. PartsAsWritten(canonicalName).Select(p => p.Name)];
+    }
+
+    /// <summary><see cref="Parts"/>, each with the words of the line it was read from.</summary>
+    internal static IReadOnlyList<FoodPart> PartsAsWritten(string canonicalName)
+    {
+        var name = canonicalName.Trim();
+        if (InMedium().Match(name) is not { Success: true } line
             || DescribesNextFood(line.Groups["medium"].Value))
         {
-            return [];
+            var whole = FromPickleJar(name) ?? StateInFront(name);
+            return whole == name ? [] : [new(whole, name)];
         }
 
         // "Tomaten in Scheiben in Öl" names a cut and then the medium.
         var rest = line.Groups["medium"].Value;
-        var media = Parts(rest) is { Count: > 0 } several ? several : [rest];
-        return [line.Groups["food"].Value,
-            .. media.SelectMany(m => m.Split(" mit ")).Select(WithoutPack).Where(m => m.Length > 0 && !OwnLiquid().IsMatch(m))];
+        var media = MediumOf(rest) is not null && PartsAsWritten(rest) is { Count: > 0 } several ? several : [new(rest, rest)];
+        var food = line.Groups["food"].Value;
+        var front = FromPickleJar(food + PackBehindMedium(rest)) ?? food;
+        List<FoodPart> foods = [new(front, food), .. media.SelectMany(InMediumOf).Where(m => m.Name.Length > 0 && !OwnLiquid().IsMatch(m.Name))];
+        return foods.Count == 1 && SoldPickled().IsMatch(front) ? [] : foods;
     }
+
+    /// <summary>The foods of one medium; a name that was rewritten keeps the words it came from.</summary>
+    private static IEnumerable<FoodPart> InMediumOf(FoodPart medium) =>
+        medium.Name.Split(" mit ").Select(m => new FoodPart(
+            FromPickleJar(m.Trim()) ?? WithoutPack(m),
+            medium.Name == medium.Written ? m : medium.Written));
 
     /// <summary>
     /// "in Öl eingelegte Tomaten": the medium belongs to a food that follows it. "In aufgelöster
@@ -191,6 +207,12 @@ public static partial class FoodInMedium
                 continue;
             }
 
+            if (food.Length > 0 && IsOnlyPack(alternative))
+            {
+                result.Add($"{food} {alternative}");
+                continue;
+            }
+
             var medium = LeadingIn().Replace(alternative, string.Empty);
             var saysIn = medium.Length < alternative.Length && !DescribesNextFood(medium);
             if (food.Length > 0 && (saysIn || WithoutPack(medium).Length == 0 || (liesInLiquid && IsPlainLiquid(medium))))
@@ -202,7 +224,7 @@ public static partial class FoodInMedium
 
             var line = InMedium().Match(alternative);
             var hasFood = line.Success && !DescribesNextFood(line.Groups["medium"].Value);
-            food = hasFood ? line.Groups["food"].Value : string.Empty;
+            food = hasFood ? line.Groups["food"].Value : BareFood(alternative);
             liesInLiquid = hasFood && IsPlainLiquid(line.Groups["medium"].Value);
             result.Add(alternative);
         }
