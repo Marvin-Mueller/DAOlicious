@@ -177,7 +177,9 @@ test('Stored pages: what changed without a new stamp is corrected as well, once'
 
 test('Stored pages: every stored page looks the same when asked twice, so none refreshes for nothing', async ({ page }) => {
   await start(page, '/week');
-  for (const path of ['/', recipe, '/shopping', '/week', '/diary', '/profile', '/help', '/roadmap', '/eating-out/menu']) {
+  const paths = ['/', recipe, '/shopping', '/week', '/diary', '/profile', '/help', '/roadmap', '/eating-out/menu'];
+  for (const path of paths) await open(page, path); // hints that show only once are gone after this
+  for (const path of paths) {
     await open(page, path);
     await page.waitForTimeout(200);
     await open(page, path === '/' ? '/week' : '/');
@@ -223,7 +225,7 @@ test('Stored pages: a check still running at sign-out puts nothing back', async 
   });
   await open(page, '/week');
   // Without the form key the server refuses, so the store stays as it is and shows what the check does.
-  await page.evaluate(() => fetch('/account/sign-out', { method: 'POST', body: new URLSearchParams() }));
+  await page.evaluate(() => fetch('/account/sign-out', { method: 'POST', body: new URLSearchParams({ x: '1' }) }));
   await page.waitForTimeout(2500);
   expect(await askedAt(page, '/week')).toBe(old);
 });
@@ -231,13 +233,16 @@ test('Stored pages: a check still running at sign-out puts nothing back', async 
 test('Stored pages: a full load waits for the server when files of the copy are gone', async ({ page }) => {
   await start(page, '/week');
   await page.goto('/shopping');
-  await slowNetwork(page);
-  const load = async () => { const from = Date.now(); await page.goto('/week', { waitUntil: 'commit' }); return Date.now() - from; };
-  expect(await load()).toBeLessThan(700);
+  await age(page, '/week', {}, ['</h1>', ' from the store</h1>']);
+  // No delayed network here: Playwright's routes make a full load count as a reload.
+  const load = async () => (await page.goto('/week'))!.text();
+  expect(await load()).toContain('from the store');
+
   await page.goto('/shopping');
+  await age(page, '/week', {}, ['</h1>', ' from the store</h1>']);
   await page.evaluate(async () => {
     const cache = await caches.open('dao-assets-v1');
     for (const key of await cache.keys()) if (/\/app\.[^/]*js$/.test(new URL(key.url).pathname)) await cache.delete(key);
   });
-  expect(await load()).toBeGreaterThan(delayMs - 50);
+  expect(await load()).not.toContain('from the store');
 });
