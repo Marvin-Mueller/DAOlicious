@@ -179,7 +179,7 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [x] R6 Edit recipe body: one row per ingredient and step, "+" and "×", paste spreads lines, one hint line (back bar still with the sub-pages below)
 - [x] R6 Settings: one people list (others marked "Weitere Person"), one "Person hinzufügen", person page head with avatar and accent ring for your own person, no "Das bist du", fewer hints
-- [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
+- [x] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`); every one has the fixed glass back button and the compact title on scroll; on the phone the bar holds no "?" or profile button
 - [x] R6 Shopping head: title "Einkauf", scanner and "⋯" (print, share) on the title line, serif department headings, square tick boxes
 - [x] R6 Shopping rows: name on its own line, amount · dish (when several recipes) below
 - [x] R6 Shopping: last price at the row's end (screen readers hear "Zuletzt 2.40 bei Coop"); the note under the name only for another market or other markets' prices
