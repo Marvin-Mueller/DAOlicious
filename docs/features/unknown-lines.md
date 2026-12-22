@@ -60,7 +60,8 @@ allergens make the line unknown (`KnowledgeGapRule.Combine`).
 - Scanned products keep their own "not sure" answer (ADR 0032, same `GapOf`). Lines nobody recognises
   and names that do not say which food it is ("Gemüse") make it "not sure" for everyone; a line with an
   allergens gap ("Hefeextrakt") does so for the people it counts for and is named as "Allergene und
-  Laktose nicht geprüft" (`ProductAnswer.Unchecked`). A histamine gap is not reported there yet;
+  Laktose nicht geprüft" (`ProductAnswer.Unchecked`), also when its brackets are recognised ("Aroma
+  (Vanille)"). On a lactose-free product it counts only for an avoided trait. A histamine gap is not reported there yet;
   menu dishes keep their own "likely" uncertainty (ADR 0033).
 - Coverage: after every re-rate (each app start) and batch import the ingest writes
   `knowledge_coverage` into `ingest_meta` (`coverage.py`): lines per gap kind, recipes with a

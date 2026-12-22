@@ -184,6 +184,65 @@ public class ProductAnswerTests
         Assert.Equal(["Aroma"], answer.Unchecked);
     }
 
+    [Theory]
+    [InlineData("Aroma", "Vanille")]
+    [InlineData("Hefeextrakt", "Salz")]
+    public void UncheckedAllergens_StayOpen_WhenTheBracketsAreRecognised(string name, string content)
+    {
+        var lines = new[] { Line("Zucker"), Line(name), Line(content, nested: true) };
+
+        var answer = ProductAnswer.For(Facts(lines, [Gap(name, KnowledgeGap.Allergens)]), [Lactose]);
+
+        Assert.Null(answer.Verdict);
+        Assert.Equal([name], answer.Unchecked);
+    }
+
+    [Fact]
+    public void LactoseFreeProduct_UncheckedAllergensDoNotMatter_ForLactoseOnly()
+    {
+        var answer = ProductAnswer.For(LactoseFreeMilkWithFlavouring(), [Lactose]);
+
+        Assert.Equal(Verdict.Green, answer.Verdict);
+        Assert.Empty(answer.Unchecked);
+    }
+
+    [Fact]
+    public void LactoseFreeProduct_UncheckedAllergensStillMatter_ForAnAvoidedTrait_WithoutTheIngestsMark()
+    {
+        foreach (var audience in new IntoleranceSettings[][] { [Nuts with { LactoseActive = true }], [Lactose, Nuts] })
+        {
+            var answer = ProductAnswer.For(LactoseFreeMilkWithFlavouring(), audience);
+
+            Assert.Null(answer.Verdict);
+            Assert.Equal(["Aroma"], answer.Unchecked);
+        }
+    }
+
+    [Fact]
+    public void LactoseFreeProduct_NamesUnknownLinesWithoutTheIngestsMark()
+    {
+        var facts = Facts([Marked("Würze")], unknown: ["Würze"]) with { LactoseFree = true };
+
+        Assert.Equal(["Würze"], ProductAnswer.For(facts, [Lactose]).Missing);
+    }
+
+    [Fact]
+    public void AFoodThatStandsOnTheLabelTwice_IsNamedOnce()
+    {
+        var lines = new[] { Line("Würze"), Line("Aroma"), Line("Hefeextrakt"), Line("Aroma"), Line("Würze") };
+        var flags = new[] { Gap("Aroma", KnowledgeGap.Allergens), Gap("Hefeextrakt", KnowledgeGap.Allergens) };
+
+        var answer = ProductAnswer.For(Facts(lines, flags, ["Würze"]), [Nuts]);
+
+        Assert.Equal(["Würze"], answer.Missing);
+        Assert.Equal(["Aroma", "Hefeextrakt"], answer.Unchecked);
+    }
+
+    private static ProductLabelLine Marked(string name) => Line(name) with { Raw = name + " (laktosefrei)" };
+
+    private static ProductFacts LactoseFreeMilkWithFlavouring() =>
+        Facts([Marked("Milch"), Marked("Aroma")], [Gap("Aroma", KnowledgeGap.Allergens)]) with { LactoseFree = true };
+
     [Fact]
     public void HistamineGap_IsNotNamedAsUnchecked()
     {

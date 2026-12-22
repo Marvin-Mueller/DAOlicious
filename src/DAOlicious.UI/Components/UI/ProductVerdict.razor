@@ -66,7 +66,7 @@
         }
         @if (_answer.Unchecked.Count > 0)
         {
-            <p class="hint" data-scan-unchecked>@T["Scan.Unchecked", string.Join(", ", _answer.Unchecked)]</p>
+            <p class="hint" data-scan-unchecked>@UncheckedText</p>
         }
         @if (_perPerson.Count > 1)
         {
@@ -115,7 +115,7 @@ else
             }
             @if (_answer.Unchecked.Count > 0)
             {
-                <p data-scan-unchecked>@T["Scan.Unchecked", string.Join(", ", _answer.Unchecked)]</p>
+                <p data-scan-unchecked>@UncheckedText</p>
             }
             <p>@T["Scan.Unsure.Check"]</p>
         }
@@ -152,6 +152,10 @@ else
 
     /// <summary>Brand and package size, as far as known.</summary>
     private string Meta => string.Join(" · ", new[] { Product.Brand, Product.Quantity }.Where(s => s.Length > 0));
+
+    /// <summary>The unchecked lines; a lactose-free claim leaves only the allergens open.</summary>
+    private string UncheckedText =>
+        T[Product.LactoseFree ? "Scan.Unchecked.LactoseFree" : "Scan.Unchecked", string.Join(", ", _answer.Unchecked)];
 
     /// <summary>Where the list comes from and how old it is: Open Food Facts, or the household's checked label photo.</summary>
     private string SourceText => Product.FromLabel

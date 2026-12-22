@@ -1700,6 +1700,7 @@
   "Scan.Unsure.Short": "Nicht sicher",
   "Scan.Unknown": "Nicht erkannt: {0}",
   "Scan.Unchecked": "Allergene und Laktose nicht geprüft: {0}",
+  "Scan.Unchecked.LactoseFree": "Allergene nicht geprüft: {0}",
   "Scan.Unsure.Check": "Prüfe das Etikett selbst.",
   "Scan.Unsure.Language": "Die Zutatenliste gibt es nur in einer anderen Sprache. Prüfe das Etikett selbst.",
   "Scan.Unsure.NoList": "Zu diesem Produkt fehlt die Zutatenliste. Prüfe das Etikett selbst.",

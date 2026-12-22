@@ -258,6 +258,13 @@ test('Scan: lines nobody recognised or whose allergens nobody checked are named,
   await expect(page.locator('.verdict-panel')).toHaveCount(0);
 });
 
+test('Scan: a lactose-free product that does not fit still names the unchecked food, as open allergens only', async ({ page }) => {
+  await openScan(page, '?camera=2000000000053');
+  const panel = page.locator('.verdict-panel');
+  await expect(panel).toContainText('Passt nicht');
+  await expect(panel.locator('[data-scan-unchecked]')).toHaveText('Allergene nicht geprüft: Hefeextrakt');
+});
+
 test('Scan: an unknown product and a missing connection say so', async ({ page }) => {
   await openScan(page);
   await typeNumber(page, '2000000000039');

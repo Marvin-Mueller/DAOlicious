@@ -14,7 +14,7 @@
 
 @code {
     private static readonly PersonProfile[] _people =
-        [new("alex", "Alex", IntoleranceSettings.Default), new("robin", "Robin", IntoleranceSettings.Default with { HistamineActive = false })];
+        [new("alex", "Alex", IntoleranceSettings.Default), new("robin", "Robin", IntoleranceSettings.Default with { HistamineActive = false, Avoid = FoodTraits.Gluten })];
 
     private static readonly FlaggedIngredientDto _tomato =
         new FlaggedIngredientDto("Tomate", "defining", "Avoid", ["HighHistamineContent"], FreshnessDependent: false, Lactose: "None", SuggestedSubstitution: null);
@@ -57,6 +57,9 @@
             "2000000000046" => new(new ProductReadModel(barcode, "Gemüsebrühe", "Demo", "200 g", ProductState.Ok,
                 [new("Würze", "würze", false), new("Hefeextrakt", "hefeextrakt", false)],
                 [_uncheckedYeast], ["würze"], [], false, null, _day)),
+            "2000000000053" => new(new ProductReadModel(barcode, "Fertigsuppe", "Demo", "400 g", ProductState.Ok,
+                [new("Tomate (laktosefrei)", "tomate", false), new("Hefeextrakt (laktosefrei)", "hefeextrakt", false)],
+                [_tomato, _uncheckedYeast], [], [], true, null, _day)),
             "2000000000039" => new(Product(barcode, "", ProductState.NotFound)),
             _ => new(null, ProductScanProblem.Offline),
         };
