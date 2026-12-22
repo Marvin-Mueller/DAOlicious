@@ -212,13 +212,14 @@ public sealed class IngestProcessor(
         [(PlateParts.Vegetables, "vegetables"), (PlateParts.Protein, "protein"), (PlateParts.Starch, "starch")];
 
     /// <summary>
-    /// Lines no rating list knows: no profile at all and not a checked neutral food (ADR 0070).
+    /// Lines no rating list knows: no profile at all and not a checked neutral food (ADR 0070),
+    /// or a name that does not say which food it is ("Gemüse"): on a label it can hide a tomato.
     /// A product answer stays "not sure" for them, so this never names fewer lines than lookup.
     /// </summary>
     private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
         [.. lines
-            .Where(l => profiles.LookupProfile(l.CanonicalName, l.Raw) is null
-                && profiles.GapOf(l.CanonicalName, l.Raw) != KnowledgeGap.None)
+            .Where(l => profiles.GapOf(l.CanonicalName, l.Raw) != KnowledgeGap.None
+                && (profiles.LookupProfile(l.CanonicalName, l.Raw) is null || profiles.LeavesFoodOpen(l.CanonicalName, l.Raw)))
             .Select(l => l.CanonicalName)
             .Distinct(StringComparer.Ordinal)];
 

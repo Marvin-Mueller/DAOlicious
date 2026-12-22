@@ -419,6 +419,12 @@ public interface IIntoleranceProfileLookup
     /// </summary>
     KnowledgeGap GapOf(string canonicalName, string rawText) =>
         LookupProfile(canonicalName, rawText) is null ? KnowledgeGap.Unknown : KnowledgeGap.None;
+
+    /// <summary>
+    /// Whether the name leaves open which food it is ("Gemüse", "Filet"): the lists only say what
+    /// may be in it. Default: no name does.
+    /// </summary>
+    bool LeavesFoodOpen(string canonicalName, string rawText) => false;
 }
 
 public interface ISubstitutionLookup

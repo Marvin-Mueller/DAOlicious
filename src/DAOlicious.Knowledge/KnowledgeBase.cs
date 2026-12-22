@@ -146,6 +146,14 @@ public sealed partial class KnowledgeBase(
     private bool AnswersFor(TraitEntry entry, string line) =>
         entry.Mode != TraitMatchMode.Name || entry.Contains != FoodTraits.None || !allergenFree.IsChanged(line);
 
+    /// <inheritdoc />
+    public bool LeavesFoodOpen(string canonicalName, string rawText)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        return Lookup(canonicalName, rawText).Match.Entries.Any(e =>
+            e.Mode == TraitMatchMode.Name && e.Contains == FoodTraits.None && e.MayContain != FoodTraits.None);
+    }
+
     private static bool States(TraitEntry entry) =>
         entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null;
 

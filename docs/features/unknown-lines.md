@@ -54,7 +54,8 @@ for allergens make the line unknown (`KnowledgeGapRule.Combine`).
 - The runtime only compares: `KnowledgeGapRule.Counts` per person, `EvaluateRecipe` for the
   verdict (ADR 0074). Every role counts, a garnish too. In a group one person is enough.
 - Recipes only. Scanned products keep their own "not sure" answer (ADR 0032, same `GapOf`; a name
-  only the histamine list knows is not reported as unchecked there yet);
+  only the histamine list knows is not reported as unchecked there yet, while a name that does not
+  say which food it is, such as "Gemüse", always is);
   menu dishes keep their own "likely" uncertainty (ADR 0033).
 - Coverage: after every re-rate (each app start) and batch import the ingest writes
   `knowledge_coverage` into `ingest_meta` (`coverage.py`): lines per gap kind, recipes with a

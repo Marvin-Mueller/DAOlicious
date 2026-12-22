@@ -95,6 +95,28 @@ public sealed class UnknownIngredientsTests
         Assert.Equal(["proteindrink", "brotaufstrich"], result.UnknownIngredients);
     }
 
+    [Fact]
+    public void ReportUnknown_NamesALine_ThatDoesNotSayWhichFoodItIs()
+    {
+        // "may contain celery" is known for bare vegetables, which ones they are is not: the
+        // product stays "not sure" for someone who only avoids histamine.
+        var knowledge = VerdictGoldenTests.DemoKnowledge();
+        var result = new IngestProcessor(knowledge, knowledge).Process(new RecipeInputDto(
+            Id: "product-2", Title: "Gemüsebrühe", SourceUrl: "manual",
+            Ingredients:
+            [
+                Line("Gemüse", "gemüse"),
+                Line("Gemüse, getrocknet", "gemüse"),
+                Line("Wurzelgemüse", "wurzelgemüse"),
+                Line("Pflanzenöl", "pflanzenöl"),
+                Line("Würze", "würze"),
+                Line("Salz", "salz"),
+            ])
+        { ReportUnknown = true });
+
+        Assert.Equal(["gemüse", "wurzelgemüse"], result.UnknownIngredients);
+    }
+
     private static IngredientInputDto Line(string raw, string canonical) =>
         new(raw, canonical, null, null, "defining");
 }
