@@ -99,7 +99,7 @@ adopt it instead of skipping it:
    on the old PR with a one-line reason and take the next task.
 3. Open a new PR (not a draft) with the old title and body, plus a line
    `Supersedes #<old>. Last approved SHA: <sha or "none">.`, labels `auto` and
-   `auto:review-requested`. Close the old PR with the comment
+   `auto:review-requested` (plus `auto:urgent` if the old PR had it). Close the old PR with the comment
    `Adopted as #<new> (the branch was not movable by the automation).`
 4. Trigger the review (section 6). If the old PR was approved and you only merged
    `master` in, the reviewer checks only that delta.
