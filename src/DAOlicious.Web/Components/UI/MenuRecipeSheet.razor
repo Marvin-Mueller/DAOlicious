@@ -7,59 +7,59 @@
    already in place with the original beside them, the ingredients next to the steps. Says the
    same as the recipe page: the verdict is the recipe's own, also over a written version, and
    whatever the lines do not show is named below. *@
-<article class="menu-paper menu-recipe" aria-labelledby="@($"menu-recipe-{Entry.Number}")" data-testid="menu-recipe">
-    <p class="menu-paper__running"><span>@T["Plan.DayDate", PlanDates.Weekday(Entry.First.Meal.Day, T), PlanDates.Date(Entry.First.Meal.Day, T)]</span><span>@MenuTitle</span></p>
-    <header class="menu-recipe__head">
-        <span class="menu-recipe__no" aria-hidden="true">@Entry.Number</span>
-        <div>
-            <p class="menu-paper__kicker">@MenuText.Label(Entry.First, T)</p>
-            <h2 id="@($"menu-recipe-{Entry.Number}")" class="menu-recipe__title">@Entry.Recipe.Title</h2>
-        </div>
-    </header>
-    <ul class="menu-recipe__facts">
-        <li>@(Entry.Portions is { } portions ? T.Plural("Freezer.Portions", portions) : T["Portions.AsWritten"])</li>
-        @if ((OccasionView.TotalMinutes(Entry.Written) ?? OccasionView.TotalMinutes(Entry.Recipe)) is { } minutes)
-        {
-            <li>@T.Minutes(minutes)</li>
-        }
-        <li><VerdictBadge Verdict="Entry.Recipe.Verdict" Uncertain="Entry.Recipe.Uncertain" /> <span class="menu-recipe__party">@T["Portions.Party", T.Text(Entry.Party.Label)]</span></li>
-    </ul>
-    <div class="menu-recipe__body">
-        <section class="menu-recipe__ingredients">
-            <h3>@T["Recipe.Ingredients"]</h3>
-            <ul>
-                @foreach (var (index, line) in Entry.Text.Ingredients.Index().Where(l => !_leftOut.Contains(l.Index)))
+<article class="menu-paper menu-recipe @Css" aria-labelledby="@($"menu-recipe-{Entry.Number}")" data-testid="menu-recipe">
+    <div class="menu-paper__first">
+    @if (Photo is { } photo)
+    {
+        <div class="menu-paper__photo" data-permanent="@photo"><img src="@photo" alt="" /></div>
+    }
+    else if (Art is { } art)
+    {
+        <img class="menu-paper__art" src="@Assets[art]" alt="" />
+    }
+    else
+    {
+        <p class="menu-paper__numeral" aria-hidden="true">@Entry.Number</p>
+    }
+    <div class="menu-paper__main">
+        <header class="menu-recipe__head">
+            <div class="menu-paper__name">
+                <p class="menu-paper__kicker">@MenuText.Label(Entry.First, T) · @T["Plan.DayDate", PlanDates.Weekday(Entry.First.Meal.Day, T), PlanDates.Date(Entry.First.Meal.Day, T)]</p>
+                <h2 id="@($"menu-recipe-{Entry.Number}")" class="menu-recipe__title">@Entry.Recipe.Title</h2>
+            </div>
+            <ul class="menu-recipe__facts">
+                <li>@(Entry.Portions is { } portions ? T.Plural("Freezer.Portions", portions) : T["Portions.AsWritten"])</li>
+                @if ((OccasionView.TotalMinutes(Entry.Written) ?? OccasionView.TotalMinutes(Entry.Recipe)) is { } minutes)
                 {
-                    <li>@Line(index, line)</li>
+                    <li>@T.Minutes(minutes)</li>
+                }
+                @if (Tolerance)
+                {
+                    <li><VerdictBadge Verdict="Entry.Recipe.Verdict" Uncertain="Entry.Recipe.Uncertain" /> <span class="menu-recipe__party">@T["Portions.Party", T.Text(Entry.Party.Label)]</span></li>
                 }
             </ul>
-            @foreach (var note in _notes)
+        </header>
+        <div class="menu-recipe__body">
+            @Ingredients
+            @if (!Spread)
             {
-                <p class="menu-recipe__note">@note</p>
+                @Steps
             }
-        </section>
-        <section class="menu-recipe__steps">
-            <h3>@T["Recipe.Steps"]</h3>
-            @if (Entry.Text.Instructions.Count == 0)
-            {
-                <p>@T["Recipe.NoSteps"]</p>
-            }
-            <ol>
-                @foreach (var (index, step) in _steps.Index())
-                {
-                    <li>
-                        <div>
-                            @foreach (var split in SplitsAt(index + 1))
-                            {
-                                <p class="menu-recipe__split">@split</p>
-                            }
-                            <AdaptedText Segments="step" InStep="true" />
-                        </div>
-                    </li>
-                }
-            </ol>
-        </section>
+        </div>
+        @if (Flows && Disclaims)
+        {
+            <p class="menu-recipe__disclaimer">@T["About.Disclaimer"]</p>
+        }
     </div>
+    <p class="menu-paper__folio"><span>@FootText</span><span class="menu-paper__no">@Entry.Number</span></p>
+    </div>
+    @if (Spread)
+    {
+        <div class="menu-paper__next">
+            <div class="menu-paper__top"><p class="menu-paper__running"><span>@Entry.Recipe.Title</span><span class="menu-paper__no">@Entry.Number</span></p></div>
+            @Steps
+        </div>
+    }
 </article>
 
 @code {
@@ -68,6 +68,32 @@
 
     /// <summary>The menu's name, small at the top.</summary>
     [Parameter, EditorRequired] public string MenuTitle { get; set; } = "";
+
+    /// <summary>Print the verdict. Substitutes and left-out lines always print, or someone cooks the wrong version.</summary>
+    [Parameter] public bool Tolerance { get; set; } = true;
+
+    /// <summary>The look's drawing, for a recipe without a photo; null for type only.</summary>
+    [Parameter] public string? Art { get; set; }
+
+    private string? Photo => Entry.First.Image;
+
+    // Much text with a photo: photo and ingredients on one sheet, the steps on the next.
+    private bool Spread => !Entry.OnePage && Photo is not null;
+
+    // Runs over onto further pages, where a foot at the end of the sheet does not print.
+    private bool Flows => !Entry.OnePage && !Spread;
+
+    private string Css => string.Join(' ', new[]
+    {
+        Photo is null ? null : "menu-paper--photo",
+        Photo is null && Art is not null ? "menu-paper--art" : null,
+        Flows ? "menu-paper--flow" : null,
+        Entry.OnePage ? null : "menu-recipe--long",
+        Spread ? "menu-recipe--spread" : null,
+        Entry.Brief ? "menu-recipe--brief" : null,
+        Entry.Full ? "menu-recipe--full" : null,
+        Photo is null && Art is null ? "menu-paper--numeral" : null,
+    }.OfType<string>());
 
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
     private IReadOnlySet<int> _leftOut = new HashSet<int>();
@@ -93,7 +119,7 @@
     // out, flags without a line, and lines without data.
     private IEnumerable<string> Notes(RecipeDetail text)
     {
-        if (Entry.Recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(Entry.Party.Settings))
+        if (Tolerance && Entry.Recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(Entry.Party.Settings))
         {
             yield return $"{T["Recipe.Legacy"]}: {T["Recipe.Legacy.Text"]}";
         }
@@ -123,7 +149,7 @@
         }
 
         var unknown = (Entry.Recipe.GapFlags ?? []).Select(f => f.DisplayName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (unknown.Count > 0)
+        if (Tolerance && unknown.Count > 0)
         {
             yield return T["Verdict.Uncertain.Lines", string.Join(", ", unknown)];
         }
@@ -156,6 +182,74 @@
         let split = Entry.Splits[flag]
         where SaidAtStep(split) && split.Point.Step == step
         select SplitLines.TakeOutText(T, marked.Item, flag, split, Entry.Factor);
+
+    private RenderFragment Ingredients => __builder =>
+    {
+        <section class="menu-recipe__ingredients">
+            <h3>@T["Recipe.Ingredients"]</h3>
+            <ul>
+                @foreach (var (index, line) in Entry.Text.Ingredients.Index().Where(l => !_leftOut.Contains(l.Index)))
+                {
+                    <li>@Line(index, line)</li>
+                }
+            </ul>
+            @foreach (var note in _notes)
+            {
+                <p class="menu-recipe__note">@note</p>
+            }
+        </section>
+    };
+
+    private RenderFragment Steps => __builder =>
+    {
+        <section class="menu-recipe__steps">
+            <h3>@T["Recipe.Steps"]</h3>
+            @if (Entry.Text.Instructions.Count == 0)
+            {
+                <p>@T["Recipe.NoSteps"]</p>
+            }
+            <ol>
+                @foreach (var (index, step) in _steps.Index())
+                {
+                    <li>
+                        <div>
+                            @foreach (var split in SplitsAt(index + 1))
+                            {
+                                <p class="menu-recipe__split">@split</p>
+                            }
+                            @StepText(step)
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    };
+
+    // The disclaimer once in the booklet, where the verdicts start; the menu's name on the other sheets.
+    private bool Disclaims => Tolerance && Entry.Number == 1;
+
+    private string FootText => Disclaims && !Flows ? T["About.Disclaimer"] : MenuTitle;
+
+    // On paper the substitute comes first and the original is named behind it: "cream → coconut milk"
+    // reads as two things to add when the arrow is a millimetre wide.
+    private RenderFragment StepText(IReadOnlyList<AdaptedSegment> step) => __builder =>
+    {
+        foreach (var part in step)
+        {
+            if (part.LeftOut)
+            {
+                <s class="adapted--out">@part.Text</s><span class="visually-hidden"> (@T["Recipe.Adapt.LeaveOutStep"])</span>
+            }
+            else if (part.Substitute is { } substitute)
+            {
+                <mark class="adapted">@substitute</mark>@($" ({T["Recipe.Adapt.Instead", part.Text]})")@(T.StepNote(part) is { } note ? " " + note : "")
+            }
+            else
+            {
+                @part.Text
+            }
+        }
+    };
 
     private RenderFragment Line(int index, RecipeIngredientDto line) => __builder =>
     {

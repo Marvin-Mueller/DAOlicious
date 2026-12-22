@@ -1683,6 +1683,34 @@ Butter, Schnecken                      => Milk ; -
 1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
 1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
 
+# --- gaps of the fourth accuracy audit (audit4-gaps) ---
+250 g Shirataki                        => - ; -
+200 g Shirataki-Nudeln                 => - ; -
+200 g Konjaknudeln                     => - ; -
+1 TL Konjakmehl                        => - ; -
+150 g Teffmehl                         => - ; -
+150 g Teff-Mehl                        => - ; -
+200 g Riso Venere                      => - ; -
+400 g Kürbispüree                      => - ; -
+300 g tiefgekühlte Beerenmischung      => Salicylates, Sorbitol ; -
+2 dl Ginger Beer                       => Salicylates ; Alcohol, Fructose, Sorbitol
+1 EL Bratcrème                         => Milk ; -
+2 Kugeln Gelato Fior di Latte          => Milk ; -
+1 Burratina                            => Milk ; AnimalRennet
+1 EL Sauerteigextrakt                  => Gluten, Fructans ; Wheat
+1 EL Sauerteig-Extrakt                 => Gluten, Fructans ; Wheat
+200 g Shiratakinudeln                  => - ; -
+200 g Shirataki Spaghetti              => - ; -
+200 g Konjak-Spaghetti                 => - ; -
+200 g Konjak-Pasta                     => - ; -
+200 g Konjac-Nudeln                    => - ; -
+200 g Konjac Spaghetti                 => - ; -
+1 TL Konjacmehl                        => - ; -
+200 g Aalfiletwürfeli                  => Fish ; -
+300 g Beeren-Mischung                  => Salicylates, Sorbitol ; -
+300 g Beeren-Mix                       => Salicylates, Sorbitol ; -
+12 Zuckeraugen                         => - ; Soy, Meat, Pork, MammalMeat
+
 # --- the food before "in", and what it lies in (food-before-in) ---
 200 g getrocknete Tomaten in Olivenöl  => Nightshades, GrassPollenFoods ; - ; H=Avoid
 1 Dose Thon im Wasser                  => Fish, Nickel ; - ; H=Avoid

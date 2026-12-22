@@ -14,6 +14,8 @@ public sealed partial class SighiProfileRepository
     private const string FreshBeef = "rindfleisch frisch";
     private const string FreshPork = "schweinefleisch frisch";
     private const string FreshMutton = "schaffleisch";
+    private const string FreshVeal = "kalbfleisch frisch";
+    private const string FreshDuck = "ente";
     private const string FreshWildBoar = "wildschwein frisch";
     private const string Game = "wildfleisch";
     private const string Venison = "hirschfleisch";
@@ -32,10 +34,15 @@ public sealed partial class SighiProfileRepository
         ["poulet"] = FreshPoultry,
         ["geflügel"] = FreshPoultry,
         ["rinder"] = FreshBeef,
+        ["rinds"] = FreshBeef,
         ["rind"] = FreshBeef,
         ["schweine"] = FreshPork,
+        ["schweins"] = FreshPork,
         ["schwein"] = FreshPork,
         ["lamm"] = FreshMutton,
+        ["kalbs"] = FreshVeal,
+        ["kalb"] = FreshVeal,
+        ["enten"] = FreshDuck,
         ["wildschwein"] = FreshWildBoar,
         ["wild"] = Game,
         ["hirsch"] = Venison,
@@ -49,7 +56,8 @@ public sealed partial class SighiProfileRepository
     [
         "oberschenkelfilets", "oberschenkelfilet", "brustfilets", "brustfilet", "innenfilet",
         "oberschenkel", "geschnetzeltes", "schnitzel", "schenkel", "keulen", "keule", "filets",
-        "filet", "brust", "braten", "gulasch", "steaks", "steak", "fleisch",
+        "filet", "brust", "brüste", "brüstli", "braten", "gulasch", "steaks", "steak", "fleisch",
+        "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hüfte", "hohrücken",
     ];
 
     /// <summary>
@@ -112,22 +120,23 @@ public sealed partial class SighiProfileRepository
             return word[..^part.Length];
         }
 
-        var stem = MeatStems.Keys.Where(s => word.StartsWith(s, StringComparison.Ordinal))
-            .OrderByDescending(s => s.Length)
-            .FirstOrDefault();
-        if (stem is null)
+        // Every stem that fits, not only the longest: "Schweinschnitzel" is "Schwein|schnitzel", no "Schweins|chnitzel".
+        foreach (var stem in MeatStems.Keys.Where(s => word.StartsWith(s, StringComparison.Ordinal))
+            .OrderByDescending(s => s.Length))
         {
-            return null;
+            var cut = word[stem.Length..];
+            if (MinceCuts.Contains(cut, StringComparer.Ordinal))
+            {
+                return MincedMeat;
+            }
+
+            if (MeatCuts.Contains(cut, StringComparer.Ordinal)
+                || (GameKeys.Contains(MeatStems[stem], StringComparer.Ordinal) && GameCuts.Contains(cut, StringComparer.Ordinal)))
+            {
+                return MeatStems[stem];
+            }
         }
 
-        var cut = word[stem.Length..];
-        return cut switch
-        {
-            _ when MinceCuts.Contains(cut, StringComparer.Ordinal) => MincedMeat,
-            _ when MeatCuts.Contains(cut, StringComparer.Ordinal) => MeatStems[stem],
-            _ when GameKeys.Contains(MeatStems[stem], StringComparer.Ordinal)
-                && GameCuts.Contains(cut, StringComparer.Ordinal) => MeatStems[stem],
-            _ => null,
-        };
+        return null;
     }
 }

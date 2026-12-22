@@ -8,7 +8,7 @@ by day, one sheet per recipe and the shopping list.
    second list to keep. The printer button of `/week` opens the week, cut to the days that
    have dishes (from today on, while any are left). "Menu card" on an occasion
    ([occasions.md](occasions.md)) opens only that meal as a card with its courses.
-2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`). A menu
+2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`, `design`, `tolerance`). A menu
    covers at most 14 days (`MenuRange`). When the two days cross or lie too far apart, the one
    just changed stays and the other moves along (`was` carries the first day shown before).
    Without a typed name it takes the first occasion's, shown as a placeholder only, so the
@@ -21,8 +21,9 @@ by day, one sheet per recipe and the shopping list.
    lines, lines without data, an old rating. An accepted written version prints its lines and
    steps, but the verdict stays the recipe's own and a note names what was replaced. The page
    never asks for a written version. A dish that does not suit everyone eating from its
-   cooking, leftovers included, says so on the overview too. The shopping list keeps the notes of
-   `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow".
+   cooking, leftovers included, says so while the verdicts print (point 9): on its recipe sheet, and on the overview when it has none there (no recipes printed, or cooked on a day outside the menu). The shopping list keeps the notes of
+   `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow",
+   but not the lines the sheets leave out (`LeftOutLines.Without`). In a step the substitute comes first, "coconut milk (instead of cream)": an arrow as on the screen reads like two things to add.
    A portion taken out for one person ([ADR 0076](../adr/0076-split-point-per-line.md)) is said at the step that adds the
    line; a written version has its own steps, so there the line says it. A substitute that
    helps only some of the table is named with whom it helps.
@@ -30,9 +31,11 @@ by day, one sheet per recipe and the shopping list.
    shopping list; for a recipe without known portions it says how many times to cook it. Who eats twice from one cooking counts twice. A dish from an earlier
    cooking says so on the overview, and the sheet of a cooking that is partly kept says how to
    freeze and thaw it when someone eating it is histamine-sensitive.
-6. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
-   preview is always light. The drawings on the overview are the menu's own ingredient
-   icons ([ingredient-icons.md](ingredient-icons.md)).
+6. **Paper:** a sheet is laid out once, at A4 in millimetres and points, and the preview is that
+   sheet scaled to the screen, always light. The page has no margins of its own (`@page`), so photos and
+   drawings run to the edge; a printer that cannot print there crops or shrinks the
+   sheet, which only leaves a white frame: text keeps 10 mm from every edge, also on the pages a sheet runs onto (`box-decoration-break: clone`; not checked in Safari, which may print the next page of a very long overview or ingredient list from the edge). No sheet has a full-page fill, and
+   nothing uses CSS gradients, masks or transparency: Apple's PDF viewer showed such a fade as solid pink.
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
    week from a chosen day on, for the people cooked for right now (its sheet names them): a menu stores no people, so
@@ -42,7 +45,33 @@ by day, one sheet per recipe and the shopping list.
    day is full, is named as not planned. An occasion only comes along when one of its
    dishes was planned, so it never names a dinner that was there before. The same name replaces.
    The week's button also shows for an empty week once a menu is saved.
+8. **Designs** (`MenuDesign`): plain, festive, Christmas, birthday and summer. A design is
+   data only, picked from fixed sets: palette, ornament and lettering. The layout, the
+   text, the verdict and the substitutes stay the same in every one, so nothing gets hard to
+   read, also in black and white. The name of the menu suggests the design, then the
+   occasion's day; only a design picked by hand stands in the address, so the suggestion keeps
+   following the name.
+9. **Verdicts on paper are a switch** (`tolerance`): on with the recipes, off on a card for the
+   table. The disclaimer prints once and only with verdicts: on the first recipe, at the end of its text when that runs over several pages, or on the overview when no recipe follows. Substitutes and
+   left-out lines always print, or someone cooks the wrong version. With the switch off, the
+   page (not the paper) names dishes that do not suit everyone. The address carries the
+   default that was shown, so only a switch moved by hand counts as a choice.
+10. **One picture per sheet, and it leads:** a recipe opens with its photo, edge to edge at the top,
+    taking the height the text leaves free, and melts into the paper towards the text. The fade is drawn into
+    the picture itself (`js/menu-photos.js`) and ends in the paper's white. A dark photo (its lower
+    corners decide) would turn to grey fog on the way: it runs into its own dark instead, and the name stands on it in white. A long recipe (over 20 lines) has photo and ingredients on
+    one sheet and the steps on the next. A photo narrower than 800 px takes the top right
+    corner instead of blurring, and melts towards the name beside it as well; the overview leaves it out. Without a photo the design's drawing takes the corner, in the plain
+    design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
+    in the plain design the first dish's photo. The card for the table has no photo, in the plain
+    design its day as the number. Printing waits up to four seconds for photos still loading or melting. Without script a photo ends in a straight edge.
 
 ## Rejected alternatives
+- **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.
 - **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog
   already saves a PDF on every platform.
+- **A boxed photo with rounded corners:** looks like a web card on paper.
+- **A straight edge between photo and paper:** too hard next to the quiet type.
+- **A fade as CSS mask or gradient:** depends on the PDF viewer (point 6).
+- **A dark photo fading to white:** a grey veil over the dish.
+- **A torn or cloudy edge:** compared on four photos; it draws the eye away from the dish.

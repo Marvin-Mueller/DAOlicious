@@ -67,6 +67,7 @@
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
   //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
   //   [UNK]  Labels and recipes of foods whose name hides the allergen (see sources.md)
+  //   [GAP]  Labels and lexicon entries of the gaps of the fourth accuracy audit (see sources.md)
   //   [BOR]  Plants, cakes and pastry named after an animal, milk or nut (see sources.md)
   //   [SEED] Seed swaps for nuts, peanut, sesame and soy: Allergy & Asthma Network and Kids
   //          With Food Allergies substitution pages; coconut aminos: Healthline (see sources.md)
@@ -269,7 +270,14 @@
     { "key": "linsenmehl",          "match": "part", "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "huelsenfruchtmehl",   "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Soy", "Lupin"] },
     { "key": "hirsemehl",           "match": "part" },
-    { "key": "teffmehl",            "match": "part" },
+    { "key": "teff",                "match": "word", "lactose": "None", "note": "A grain without gluten [GAP]" },
+    { "key": "teffmehl",            "match": "part", "lactose": "None", "note": "A grain without gluten [GAP]" },
+    { "key": "teff mehl",           "match": "part", "lactose": "None" },
+    { "key": "konjakmehl",          "match": "part", "lactose": "None", "note": "Flour of the konjac root [GAP]" },
+    { "key": "konjak mehl",         "match": "part", "lactose": "None" },
+    { "key": "konjacmehl",          "match": "part", "lactose": "None", "note": "Flour of the konjac root [GAP]" },
+    { "key": "konjac mehl",         "match": "part", "lactose": "None" },
+    { "key": "riso venere",         "match": "word", "lactose": "None", "note": "Black wholegrain rice [GAP]" },
     { "key": "quinoamehl",          "match": "part" },
     { "key": "amaranthmehl",        "match": "part" },
     { "key": "sorghummehl",         "match": "part" },
@@ -573,8 +581,56 @@
     { "key": "glasnudel",   "match": "part",   "may": ["Legumes"], "note": "Mung bean or pea starch, or potato or sweet potato starch" },
     { "key": "zucchininudel","match": "part" },
     { "key": "gemuesenudel","match": "part" },
-    { "key": "konjaknudel", "match": "part" },
-    { "key": "shirataki",   "match": "part" },
+    // Konjac flour, water and calcium hydroxide [GAP]; "lactose": "None" states that they are checked.
+    { "key": "shirataki",               "match": "part", "lactose": "None" },
+    { "key": "shiratakinudel",          "match": "part", "lactose": "None" },
+    { "key": "shirataki nudel",         "match": "part", "lactose": "None" },
+    { "key": "shiratakipasta",          "match": "part", "lactose": "None" },
+    { "key": "shirataki pasta",         "match": "part", "lactose": "None" },
+    { "key": "shiratakispaghetti",      "match": "part", "lactose": "None" },
+    { "key": "shirataki spaghetti",     "match": "part", "lactose": "None" },
+    { "key": "shiratakifettuccine",     "match": "part", "lactose": "None" },
+    { "key": "shirataki fettuccine",    "match": "part", "lactose": "None" },
+    { "key": "shiratakitagliatelle",    "match": "part", "lactose": "None" },
+    { "key": "shirataki tagliatelle",   "match": "part", "lactose": "None" },
+    { "key": "shiratakilinguine",       "match": "part", "lactose": "None" },
+    { "key": "shirataki linguine",      "match": "part", "lactose": "None" },
+    { "key": "shiratakipenne",          "match": "part", "lactose": "None" },
+    { "key": "shirataki penne",         "match": "part", "lactose": "None" },
+    { "key": "shiratakilasagne",        "match": "part", "lactose": "None" },
+    { "key": "shirataki lasagne",       "match": "part", "lactose": "None" },
+    { "key": "konjaknudel",             "match": "part", "lactose": "None" },
+    { "key": "konjak nudel",            "match": "part", "lactose": "None" },
+    { "key": "konjakpasta",             "match": "part", "lactose": "None" },
+    { "key": "konjak pasta",            "match": "part", "lactose": "None" },
+    { "key": "konjakspaghetti",         "match": "part", "lactose": "None" },
+    { "key": "konjak spaghetti",        "match": "part", "lactose": "None" },
+    { "key": "konjakfettuccine",        "match": "part", "lactose": "None" },
+    { "key": "konjak fettuccine",       "match": "part", "lactose": "None" },
+    { "key": "konjaktagliatelle",       "match": "part", "lactose": "None" },
+    { "key": "konjak tagliatelle",      "match": "part", "lactose": "None" },
+    { "key": "konjaklinguine",          "match": "part", "lactose": "None" },
+    { "key": "konjak linguine",         "match": "part", "lactose": "None" },
+    { "key": "konjakpenne",             "match": "part", "lactose": "None" },
+    { "key": "konjak penne",            "match": "part", "lactose": "None" },
+    { "key": "konjaklasagne",           "match": "part", "lactose": "None" },
+    { "key": "konjak lasagne",          "match": "part", "lactose": "None" },
+    { "key": "konjacnudel",             "match": "part", "lactose": "None" },
+    { "key": "konjac nudel",            "match": "part", "lactose": "None" },
+    { "key": "konjacpasta",             "match": "part", "lactose": "None" },
+    { "key": "konjac pasta",            "match": "part", "lactose": "None" },
+    { "key": "konjacspaghetti",         "match": "part", "lactose": "None" },
+    { "key": "konjac spaghetti",        "match": "part", "lactose": "None" },
+    { "key": "konjacfettuccine",        "match": "part", "lactose": "None" },
+    { "key": "konjac fettuccine",       "match": "part", "lactose": "None" },
+    { "key": "konjactagliatelle",       "match": "part", "lactose": "None" },
+    { "key": "konjac tagliatelle",      "match": "part", "lactose": "None" },
+    { "key": "konjaclinguine",          "match": "part", "lactose": "None" },
+    { "key": "konjac linguine",         "match": "part", "lactose": "None" },
+    { "key": "konjacpenne",             "match": "part", "lactose": "None" },
+    { "key": "konjac penne",            "match": "part", "lactose": "None" },
+    { "key": "konjaclasagne",           "match": "part", "lactose": "None" },
+    { "key": "konjac lasagne",          "match": "part", "lactose": "None" },
     { "key": "pastasauce",  "match": "part" },
     { "key": "spaghettikuerbis", "match": "part" },
     { "key": "reisnudel",   "match": "part" },
@@ -1577,6 +1633,7 @@
       "alternatives": [
         { "toDisplay": "Pflanzenbutter (Block)", "toCanonical": "pflanzenbutter", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Schmilzt, bräunt und streicht sich ähnlich wie Butter; Menge 1:1." } ] },
     { "key": "butterschmalz","match": "part",  "contains": ["Milk"], "lactose": "Low" },
+    { "key": "bratcreme",   "match": "part",   "contains": ["Milk"], "lactose": "Low", "note": "Swiss frying cream of butter fractions and clarified butter [GAP]", "alternativesOf": "butter" },
     { "key": "ghee",        "match": "part",   "contains": ["Milk"], "lactose": "Low" },
     { "key": "nussbutter",  "match": "word",   "contains": ["Milk"], "lactose": "Low", "note": "Brown butter (beurre noisette)" },
     { "key": "erdnussbutter","match": "part",  "contains": ["Peanut", "Nickel"],
@@ -1668,6 +1725,7 @@
     { "key": "mozzarella",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High",
       "alternatives": [ { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
     { "key": "burrata",     "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High" },
+    { "key": "burratina",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High", "note": "Small burrata [GAP]" },
     // Raw toppings get a plant swap (plant-raw-dairy-swaps, sources.md DFS); Milk and Lactose only, never Histamine.
     { "key": "feta",        "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
       "alternatives": [
@@ -1757,6 +1815,7 @@
     { "key": "softeis",     "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "eiscreme",    "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "speiseeis",   "match": "part",   "may": ["Milk", "Egg"], "note": "Also sorbet" },
+    { "key": "gelato fior di latte", "match": "word", "contains": ["Milk"], "lactose": "High", "note": "Milk ice cream without egg [GAP]" },
     { "key": "glace",       "match": "suffix", "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Swiss word for ice cream" },
     { "key": "glace",       "match": "word",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "demi-glace",  "match": "part",   "contains": ["Meat"], "note": "Sauce base, not ice cream" },
@@ -1811,6 +1870,7 @@
         { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." },
         { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; zweite Wahl für alle, die auch Sonnenblumenkerne meiden. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
         { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "zuckerauge",  "match": "part",   "lactose": "None", "may": ["Soy", "Meat", "Pork"], "note": "Sugar and starch decoration, some with soy lecithin or gelatine [GAP]" },
     { "key": "marzipan",    "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
     { "key": "krokant",     "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Peanut"] },
     // A single nut names its sub-trait too (wish 10a); entries that name no single nut
@@ -2122,6 +2182,8 @@
     { "key": "fruchtfleisch","match": "part" },
     { "key": "fleischtomate","match": "part",  "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "kuerbisfleisch","match": "part" },
+    { "key": "kuerbispueree","match": "part",  "lactose": "None" },
+    { "key": "kuerbismus",  "match": "word",   "lactose": "None" },
     { "key": "kokosfleisch","match": "part" },
     { "key": "sojafleisch", "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     // Plant-based mince: the longer word swallows the meat suffix "hack".
@@ -2733,6 +2795,8 @@
     { "key": "schwarzwurzel", "match": "part", "contains": ["Fructans"], "note": "Black salsify stores inulin [PLN]" },
     { "key": "inulin",      "match": "part",   "contains": ["Fructans"] },
     { "key": "zichorie",    "match": "part",   "contains": ["Fructans"], "note": "Chicory root (inulin); not the leaves (Chicorée)" },
+    { "key": "sauerteigextrakt", "match": "part", "contains": ["Gluten", "Fructans"], "may": ["Wheat"], "note": "Dried sourdough, mostly rye [GAP]" },
+    { "key": "sauerteig extrakt", "match": "part", "contains": ["Gluten", "Fructans"], "may": ["Wheat"] },
     { "key": "dinkelsauerteig", "match": "part", "contains": ["Gluten", "Wheat"], "grain": "Dough", "may": ["Fructans"], "note": "Traditional spelt sourdough is low in fructans [FOD]" },
     // GOS: legumes (with the legume entries above), cashew and pistachio.
     // Mannitol: mushrooms (not oyster mushrooms), cauliflower, celery stalk, snow peas, the
@@ -2798,6 +2862,12 @@
       "alternatives": [
         { "toDisplay": "Birne (geschält)", "toCanonical": "birne", "context": "Any", "quality": "Noticeable", "fixes": ["Salicylates"], "notWhenDefining": true, "note": "Geschälte Birne gilt in allen Listen als salicylatarm; gewürfelt oder als Mus statt der Beeren, schmeckt milder. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "erdbeer",     "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    // Strawberries, raspberries, blackberries, blueberries and currants on the labels [GAP].
+    { "key": "beerenmischung", "match": "part", "contains": ["Salicylates", "Sorbitol"], "alternativesOf": "himbeer" },
+    { "key": "beeren mischung", "match": "part", "contains": ["Salicylates", "Sorbitol"], "alternativesOf": "himbeer" },
+    { "key": "beeren mix",  "match": "part",   "contains": ["Salicylates", "Sorbitol"], "alternativesOf": "himbeer" },
+    { "key": "beerenmix",   "match": "part",   "contains": ["Salicylates", "Sorbitol"], "alternativesOf": "himbeer" },
+    { "key": "gemischte beeren", "match": "word", "contains": ["Salicylates", "Sorbitol"], "alternativesOf": "himbeer" },
     { "key": "heidelbeer",  "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
     { "key": "blaubeer",    "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
     { "key": "johannisbeer","match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
@@ -2828,6 +2898,8 @@
     { "key": "ingwer",      "match": "word",   "lactose": "None", "contains": ["Salicylates"], "note": "Fresh or ground ginger" },
     { "key": "ingwerwurzel","match": "word",   "lactose": "None", "contains": ["Salicylates"] },
     { "key": "ingwerpulver","match": "word",   "lactose": "None", "contains": ["Salicylates"] },
+    { "key": "ginger beer", "match": "word",   "lactose": "None", "contains": ["Salicylates"], "may": ["Alcohol", "Fructose", "Sorbitol"], "note": "Ginger soft drink without grain; some are fermented or hold pear juice [GAP]" },
+    { "key": "gingerbeer",  "match": "word",   "lactose": "None", "contains": ["Salicylates"], "may": ["Alcohol", "Fructose", "Sorbitol"] },
     // Not Piper nigrum, so not the pepper above: pink peppercorns are the berries of Schinus
     // (cashew family), Sichuan pepper the husks of Zanthoxylum (citrus family). Neither is in
     // the salicylate sources, so neither gets the trait. Pink pepper and cashew/pistachio
