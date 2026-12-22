@@ -33,7 +33,7 @@ COVERAGE_KEY = "knowledge_coverage"
 GAP_FLAGS_VERSION = 7
 #: How many of the most frequent gap names the row keeps.
 TOP_NAMES = 50
-GAP_KINDS = ("unknown", "histamine")
+GAP_KINDS = ("unknown", "histamine", "allergens")
 #: Roles whose gap would cap Green at Yellow in stage 2 (a garnish can be left out).
 _COUNTING_ROLES = frozenset({"defining", "supporting"})
 

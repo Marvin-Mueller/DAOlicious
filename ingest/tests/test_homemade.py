@@ -35,7 +35,7 @@ class FakeScorer:
             ]
             for h in recipe["homemade"]:
                 flags += [{**f, "via": h["recipe_id"]} for f in h["flags"]]
-            out.append({"flags": flags, "flags_version": 9, "verdict": 1 if flags else 0})
+            out.append({"flags": flags, "flags_version": 10, "verdict": 1 if flags else 0})
         return out
 
 

@@ -5,7 +5,7 @@
    recipe Yellow, the panel says "Ungeprüft" and these are the lines to check (ADR 0074). Who has
    eaten a line before marks it right here: one tap puts it on their "tolerates" list. *@
 
-@if (Unknown.Count > 0 || Histamine.Count > 0)
+@if (Flags.Count > 0)
 {
     <ul class="why why--gaps" aria-label="@T["Recipe.WhyGaps"]" data-testid="why-gaps">
         @if (Unknown.Count > 0)
@@ -20,6 +20,13 @@
             <li class="why__item why__item--gap">
                 <p class="why__head"><strong>@Names(Histamine)</strong></p>
                 <p class="why__reason">@T["Why.Gap.Histamine"]</p>
+            </li>
+        }
+        @if (Allergens.Count > 0)
+        {
+            <li class="why__item why__item--gap">
+                <p class="why__head"><strong>@Names(Allergens)</strong></p>
+                <p class="why__reason">@T["Why.Gap.Allergens"]</p>
             </li>
         }
     </ul>
@@ -71,9 +78,13 @@
         : People.FirstOrDefault(p => string.Equals(p.Id, NotedPerson, StringComparison.Ordinal));
 
     // A gap name this app does not know reads as unknown (as in RecipeEvaluation.ToDomain).
-    private List<FlaggedIngredientDto> Histamine => [.. Flags.Where(IsHistamine)];
+    private List<FlaggedIngredientDto> Unknown => OfKind(KnowledgeGap.Unknown);
 
-    private List<FlaggedIngredientDto> Unknown => [.. Flags.Where(f => !IsHistamine(f))];
+    private List<FlaggedIngredientDto> Histamine => OfKind(KnowledgeGap.Histamine);
+
+    private List<FlaggedIngredientDto> Allergens => OfKind(KnowledgeGap.Allergens);
+
+    private List<FlaggedIngredientDto> OfKind(KnowledgeGap kind) => [.. Flags.Where(f => RecipeEvaluation.ToDomain(f).Gap == kind)];
 
     // Per person the lines that are a gap for them; only lines with a canonical name, because
     // that is the word the "tolerates" list stores (a raw line cannot be matched later).
@@ -83,9 +94,6 @@
                 .DistinctBy(f => f.CanonicalName, StringComparer.OrdinalIgnoreCase)
                 .ToList()))
             .Where(o => o.Item2.Count > 0);
-
-    private static bool IsHistamine(FlaggedIngredientDto flag) =>
-        string.Equals(flag.Gap, "histamine", StringComparison.OrdinalIgnoreCase);
 
     private static string Names(IEnumerable<FlaggedIngredientDto> flags) =>
         string.Join(", ", flags.Select(f => f.DisplayName.Trim()).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));

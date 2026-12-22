@@ -17,6 +17,9 @@ public sealed partial class SighiProfileRepository
 {
     private static readonly Dictionary<string, string> HistamineAliases = BuildHistamineAliases();
 
+    /// <summary>Every alias of the table, for consistency checks against the other lists.</summary>
+    public static IReadOnlyCollection<string> AliasNames => HistamineAliases.Keys;
+
     /// <summary>Words that change what the food is: "eingelegte Zwiebeln" are pickles, not fresh vegetables.</summary>
     private static readonly string[] ProcessedMarkers = ["eingelegt", "mariniert", "fermentiert", "geräuchert", "sauer", "saure"];
 
@@ -220,7 +223,9 @@ public sealed partial class SighiProfileRepository
             ("fenchel", ["fenchelsamen", "fenchelsaat", "fenchelkörner"]),
             ("kardamom", ["kardamomkapsel", "kardamomkapseln", "kardamomsamen"]),
             ("gewürznelken", ["nelke", "gewürznelke", "nelkenpulver"]),
-            ("meerrettich", ["wasabi", "wasabipaste", "wasabi-paste"]),
+            ("meerrettich", ["wasabi", "wasabipaste", "wasabi-paste", "meerrettich glas", "glas meerrettich",
+                "meerrettich aus dem glas"]),
+            ("kokosmilch", ["kokosmilch-pulver", "kokosmilch pulver", "kokosnussmilch-pulver", "kokosnussmilch pulver"]),
             ("scharfe gewürze", ["garam masala"]),
             ("birne", ["birnensaft"]),
             ("karotte", ["karottensaft", "rüeblisaft", "möhrensaft"]),
