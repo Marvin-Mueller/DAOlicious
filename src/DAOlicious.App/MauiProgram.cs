@@ -38,6 +38,7 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton<DemoRecipes>();
+        _ = builder.Services.AddSingleton(TimeProvider.System);
         _ = builder.Services.AddSignIn().AddHousehold();
         return builder.Build();
     }
