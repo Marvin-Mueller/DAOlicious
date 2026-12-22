@@ -54,65 +54,7 @@ public sealed class AppShell : Shell
         }
 
         Items.Add(bar);
-        Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(11), () => _ = ProbeAsync());
     }
-
-    private static readonly List<string> ProbeLines = [];
-
-    private async Task ProbeAsync()
-    {
-#if IOS
-        try
-        {
-            await OpenAsync(FrameAction.Push, "/recipe/demo-3");
-            await Task.Delay(1500);
-            await OpenAsync(AppRoutes.Decide("/recipe/demo-3", "/recipe/demo-3/why/1"), "/recipe/demo-3/why/1");
-            await Task.Delay(2500);
-            Snap("why");
-            await OpenAsync(FrameAction.Present, "/recipe/demo-3/swap/1");
-            await Task.Delay(2500);
-            Snap("swap");
-            ProbeLines.Add($"PROBE sheets open {_sheets.Count}");
-            await OpenAsync(FrameAction.Push, "/recipe/demo-3");
-            await Task.Delay(1000);
-            ProbeLines.Add($"PROBE sheets left {_sheets.Count} path {(CurrentPage as FramePage)?.WebView.Address.Path} stack {Navigation.NavigationStack.Count}");
-            await OpenAsync(FrameAction.Present, "/recipe/demo-4/why/1");
-            await Task.Delay(1500);
-            await OpenAsync(FrameAction.SwitchTab, "/week");
-            await Task.Delay(1000);
-            ProbeLines.Add($"PROBE tab sheets left {_sheets.Count} path {(CurrentPage as FramePage)?.WebView.Address.Path}");
-        }
-        catch (Exception e)
-        {
-            ProbeLines.Add("PROBE failed " + e);
-        }
-
-        foreach (var line in ProbeLines)
-        {
-            Console.Error.WriteLine(line);
-        }
-
-        Environment.Exit(1);
-#else
-        await Task.CompletedTask;
-#endif
-    }
-
-#if IOS
-    private static void Snap(string name)
-    {
-        var view = Platform.GetCurrentUIViewController()!.View!.Window!;
-        var size = new CoreGraphics.CGSize(view.Bounds.Width * 0.55, view.Bounds.Height * 0.55);
-        var format = new UIKit.UIGraphicsImageRendererFormat { Scale = 1 };
-        using var renderer = new UIKit.UIGraphicsImageRenderer(size, format);
-        using var image = renderer.CreateImage(_ => view.DrawViewHierarchy(new CoreGraphics.CGRect(CoreGraphics.CGPoint.Empty, size), true));
-        var text = Convert.ToBase64String(image.AsJPEG(0.4f)!.ToArray());
-        for (var i = 0; i * 900 < text.Length; i++)
-        {
-            ProbeLines.Add($"PIC {name} {i:000} {text.Substring(i * 900, Math.Min(900, text.Length - (i * 900)))}");
-        }
-    }
-#endif
 
     /// <summary>The frame's colours.</summary>
     public FrameColors Colors { get; }
