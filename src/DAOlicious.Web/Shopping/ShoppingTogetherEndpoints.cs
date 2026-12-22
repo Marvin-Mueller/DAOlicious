@@ -23,8 +23,8 @@ public static class ShoppingTogetherEndpoints
     /// <summary>Ends the split ("Beenden").</summary>
     public const string EndPath = "/shopping/together/end";
 
-    /// <summary>Anchor of the trip card, so the page comes back to it.</summary>
-    private const string Back = ShoppingEndpoints.PagePath + "#trip-market-heading";
+    /// <summary>Anchor of the count line that holds the split, so the page comes back to it.</summary>
+    private const string Back = ShoppingEndpoints.PagePath + "#shop-together";
 
     /// <summary>Maps the three posts.</summary>
     public static IEndpointRouteBuilder MapShoppingTogetherEndpoints(this IEndpointRouteBuilder app)
@@ -35,14 +35,13 @@ public static class ShoppingTogetherEndpoints
             var known = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
             var picked = Shoppers(form["person"].Select(p => p ?? ""), SignedIn.Account(ctx)?.ProfileId, known);
             var byMarket = OpenByMarket(list, walks, markets);
-            if (ShoppingSplit.ByMarket(byMarket))
-            {
-                _ = list.StartTogether(ShoppingSplit.SuggestMarkets(picked, byMarket), time.GetUtcNow(), byMarket: true);
-            }
-            else if (list.TripMarketId() is { } market)
-            {
-                _ = list.StartTogether(ShoppingSplit.Suggest(picked, OpenByDepartment(list, walks.For(market))), time.GetUtcNow());
-            }
+            var split = ShoppingSplit.ByMarket(byMarket);
+            _ = list.StartTogether(
+                split
+                    ? ShoppingSplit.SuggestMarkets(picked, byMarket)
+                    : ShoppingSplit.Suggest(picked, OpenByDepartment(list, walks.For(list.TripMarketId()))),
+                time.GetUtcNow(),
+                byMarket: split);
 
             return Results.LocalRedirect(Back);
         });

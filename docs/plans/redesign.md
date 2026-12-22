@@ -179,7 +179,9 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R6 Shopping rows: name on its own line, amount · dish (when several recipes) below
 - [x] R6 Shopping: last price at the row's end (screen readers hear "Zuletzt 2.40 bei Coop"); the note under the name only for another market or other markets' prices
 - [x] R6 Shopping: count line "N von M offen · ca. …" under the switch (the header subtitle goes), own-line field at the end of the list
-- [ ] R6 Shopping: market card, "Zusammen einkaufen" beside the count, swipe to tick
+- [x] R6 Shopping: market card on top while no trip is chosen
+- [x] R6 Shopping: "Gemeinsam einkaufen" at the end of the count line (also without a market)
+- [ ] R6 Shopping: swipe to tick
 - [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
 - [x] R5 Recipe split (photo left) from 1024 px: photo fixed left at 46 % next to the rail, one reading column on the right, dock under the text
 
