@@ -23,6 +23,18 @@ public sealed partial class SighiProfileRepository
     /// <summary>Trailing words that only describe the kind ("Joghurt nature").</summary>
     private static readonly string[] TrailingKindWords = ["nature", "natur"];
 
+    /// <summary>The name without the words at its end that only describe the kind.</summary>
+    internal static string WithoutTrailingKind(string name)
+    {
+        var text = name.TrimEnd();
+        while (TrailingKindWords.FirstOrDefault(k => text.EndsWith(" " + k, StringComparison.OrdinalIgnoreCase)) is { } kind)
+        {
+            text = text[..^kind.Length].TrimEnd();
+        }
+
+        return text;
+    }
+
     private static readonly string[] PluralEndings = ["n", "s", "e"];
 
     /// <summary>

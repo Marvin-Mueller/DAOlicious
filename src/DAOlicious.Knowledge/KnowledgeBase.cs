@@ -174,14 +174,14 @@ public sealed partial class KnowledgeBase(
         // by the cut: "Lachsfilet" would otherwise take the meat entry "Filet". Then the head of
         // the compound ("Gemüsebrühe" → "Brühe"). Last, the last word of a longer name
         // ("rote Zwiebeln", "Soja-Milch"), see docs/knowledge-base/sources.md.
-        // Shapes of a nut ("Haselnusskerne", "Mandelblättchen") are rated as the nut, and nuts a
-        // food leaves out ("Nüsse ohne Mandelkerne") do not count.
+        // After alcohol and fish, shapes of a nut ("Haselnusskerne", "Mandelblättchen") are rated as
+        // the nut, and nuts a food leaves out ("Nüsse ohne Mandelkerne") do not count.
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         var histamine = sighi.IsSnackWithFlavourInText(canonicalName, rawText) ? null : sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
-            ?? (NutForms.RatedName(canonicalName) is { } nut ? HistamineOfNut(nut) : null)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
             ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
+            ?? (NutForms.RatedName(canonicalName) is { } nut ? HistamineOfNut(nut) : null)
             ?? sighi.HistamineOfCompoundHead(canonicalName)
             ?? sighi.HistamineOfCommonName(canonicalName);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").

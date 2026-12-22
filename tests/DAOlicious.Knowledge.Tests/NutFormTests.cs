@@ -39,6 +39,9 @@ public class NutFormTests
     [InlineData("haselnussflocken", "haselnuss")]
     [InlineData("walnusskern-stücke", "walnuss")]
     [InlineData("cashewkern-bruch", "cashew")]
+    [InlineData("walnusskerne natur", "walnuss")]
+    [InlineData("cashewkerne natur", "cashew")]
+    [InlineData("mandelblättchen natur", "mandel")]
     public void Shape_HasTheSwapsTraitsAndRatingOfItsNut(string shape, string nut)
     {
         foreach (var context in new[] { CookingContext.Baking, CookingContext.RawTopping, CookingContext.Any })
@@ -94,8 +97,37 @@ public class NutFormTests
     [InlineData("50 g Mehl und Mandelstifte", "mehl und mandelstifte")]
     [InlineData("Mandeln Mehl", "mandeln mehl")]
     [InlineData("Mandelblättchen-Kekse", "mandelblättchen-kekse")]
+    [InlineData("Mandelgriess Pudding", "mandelgriess pudding")]
+    [InlineData("Mandel-Griess Pudding", "mandel-griess pudding")]
+    [InlineData("Mandel Griess Pudding", "mandel griess pudding")]
+    [InlineData("Haselnuss Griess Pudding", "haselnuss griess pudding")]
+    [InlineData("Nuss-Griess Auflauf", "nuss-griess auflauf")]
+    [InlineData("Pistazienmehl Kuchen", "pistazienmehl kuchen")]
     public void WheatNextToANut_Stays(string raw, string name) =>
-        Assert.True(TraitMatcher.LoadEmbedded().Match(name, raw).Contains.HasFlag(FoodTraits.Wheat | FoodTraits.Almond));
+        Assert.True(TraitMatcher.LoadEmbedded().Match(name, raw).Contains.HasFlag(Wheat | FoodTraits.TreeNuts));
+
+    [Theory]
+    [InlineData("walnusskern-mischung", "walnuss")]
+    [InlineData("baumnusskern-mix", "walnuss")]
+    [InlineData("walnussstücke-mix", "walnuss")]
+    [InlineData("cashewkern-mischung", "cashew")]
+    public void MixOfPieces_KeepsTheSwapsOfTheNut(string name, string nut) =>
+        Assert.Equal(Swaps(nut, CookingContext.RawTopping), Swaps(name, CookingContext.RawTopping));
+
+    [Theory]
+    [InlineData("in rum eingelegte haselnusskerne", "alkohol")]
+    [InlineData("rum-haselnusskerne", "alkohol")]
+    [InlineData("lachs mit walnusskernen", "lachs")]
+    public void AlcoholAndFish_RateBeforeTheNut(string name, string food)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
+        Assert.Equal(Kb.LookupProfile(food, food)!.Histamine, Kb.LookupProfile(name, name)!.Histamine);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(name, name));
+    }
 
     [Theory]
     [InlineData("halbe walnuss", 2)]
@@ -136,11 +168,18 @@ public class NutFormTests
     [InlineData("nüsse ohne mandelkerne", "nüsse")]
     [InlineData("nüsse ohne mandel", "nüsse")]
     [InlineData("mandel mehl", "mandeln")]
+    [InlineData("brot ohne zucker mit walnuss", "walnuss")]
     public void Histamine_GoesByTheFoodTheNameMeans(string name, string food)
     {
         Assert.Equal(Kb.LookupProfile(food, food)?.Histamine, Kb.LookupProfile(name, name)?.Histamine);
         Assert.Equal(Kb.GapOf(food, food), Kb.GapOf(name, name));
     }
+
+    [Theory]
+    [InlineData("pistazie nuss")]
+    [InlineData("schokolade nuss")]
+    public void AnotherFoodBeforeNuss_IsNotNutsInGeneral(string name) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
 
     private static List<string> Swaps(string name, CookingContext context) =>
         [.. Kb.FindAll(name, name, context).Where(s => !s.LabelCheck).Select(s => s.ToDisplay)];

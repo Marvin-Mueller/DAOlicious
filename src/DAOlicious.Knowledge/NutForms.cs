@@ -10,7 +10,8 @@ namespace DAOlicious.Knowledge;
 /// the wheat of the last part. One rule instead of an entry per nut and shape.
 ///
 /// The name has to end after the shape: "Mandelsplitterschokolade" and "Mandelblättchen-Kruste"
-/// are foods of their own.
+/// are foods of their own. Only a mix of pieces ("Walnusskern-Mischung") is still the
+/// nut; written as one word it would end in "nussmischung", the entry for mixed nuts.
 /// </summary>
 internal static partial class NutForms
 {
@@ -24,8 +25,17 @@ internal static partial class NutForms
     private const string Cut =
         $"kern(?:e|en)?|st(?:ü|ue)ck(?:e|en|chen|li)?|(?:bl|pl)(?:ä|ae)ttchen|bl(?:ä|ae)tter|stift(?:e|en|chen|li)?|splittern?|scheiben?|flocken|bruch|{Half}";
 
+    private const string WordEnd = @"(?!\p{L}|[-\u2010\u2011])";
+
+    /// <summary>
+    /// After a ground nut only words that add no food. In "Mandelgriess Pudding" the last word is the
+    /// food and the wheat of "griess" has to stay, so any other word keeps the name as it is.
+    /// </summary>
+    private const string NoOtherFood =
+        @"(?!\x20+(?!(?:und|oder|mit|ohne|für|zum|zur|aus|nach|natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt)\b)\p{L})";
+
     [GeneratedRegex(
-        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?{Gap}(?:kern{Gap})?(?:(?<ground>mehl|grie(?:ß|ss)|schrot)|(?<half>{Half})|{Cut})(?!\p{{L}}|[-\u2010\u2011])",
+        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?{Gap}(?:kern{Gap})?(?:(?<ground>mehl|grie(?:ß|ss)|schrot){WordEnd}{NoOtherFood}|(?:(?<half>{Half})|{Cut})(?:{WordEnd}|(?=[-\u2010\u2011](?:mix|mischung)(?!\p{{L}}))))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Shape();
 
@@ -50,9 +60,14 @@ internal static partial class NutForms
         };
     });
 
-    /// <summary>"Nüsse ohne Mandelkerne": the food in front of the nuts it does not contain.</summary>
+    private const string Excluded = @"(?:(?!\bmit\b)[^,()])*";
+
+    /// <summary>
+    /// "Nüsse ohne Mandelkerne": the food in front of the nuts it does not contain. What follows
+    /// "mit", a comma or a bracket is in the food again ("Brot ohne Zucker mit Walnuss").
+    /// </summary>
     [GeneratedRegex(
-        @"^(?<food>.*\S)\s+ohne\s.*(?:nuss|nuß|nüss|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia)",
+        $@"^(?<food>.*\S)\s+ohne\s{Excluded}(?:nuss|nuß|nüss|nuess|mandel|cashew|pistazie|pekan|pecan|macadamia){Excluded}$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeavesOutNuts();
 
@@ -68,7 +83,8 @@ internal static partial class NutForms
             return RatedName(without.Groups["food"].Value) ?? without.Groups["food"].Value;
         }
 
-        var last = Shape().Matches(name).LastOrDefault(m => m.Index + m.Length == name.TrimEnd().Length);
-        return last is null ? null : name[..(last.Groups["nut"].Index + last.Groups["nut"].Length)];
+        var kind = SighiProfileRepository.WithoutTrailingKind(name);
+        var last = Shape().Matches(kind).LastOrDefault(m => m.Index + m.Length == kind.Length);
+        return last is null ? null : kind[..(last.Groups["nut"].Index + last.Groups["nut"].Length)];
     }
 }
