@@ -36,7 +36,7 @@
                     @* Without a line that shows them, these would only be read about in the verdict. *@
                     <ReasonNames Label="@(T["Cook.WatchOut"] + ":")" TestId="unmarked" Flags="_unmarked" Reasons="_flags" SheetHref="WhyHref" />
                 }
-                <CascadingValue Value="Ticks">
+                <CascadingValue Value="Ticks.Lines">
                 <ul class="list ingredients">
                     @foreach (var (index, line) in Recipe.Ingredients.Index())
                     {
@@ -65,7 +65,9 @@
                 </CascadingValue>
             </aside>
         }
-        <RecipeSteps Recipe="Recipe" Adapted="@(Adapted ? _view.Swaps : null)" LeftOut="@(Adapted ? _view.LeftOutNames : [])" Timers="false" />
+        <CascadingValue Value="Ticks.Steps">
+            <RecipeSteps Recipe="Recipe" Adapted="@(Adapted ? _view.Swaps : null)" LeftOut="@(Adapted ? _view.LeftOutNames : [])" Timers="false" />
+        </CascadingValue>
         @if (Note is { Length: > 0 })
         {
             <section class="section recipe-note" aria-labelledby="note-heading">
@@ -104,8 +106,8 @@
     /// <summary>The own recipes that stand for a line (ADR 0073).</summary>
     [Parameter] public IReadOnlyList<StoredHomemadeLink> Homemade { get; set; } = [];
 
-    // Our version and the original are two lists: the same position can be another ingredient.
-    private readonly Dictionary<(string Recipe, bool Original), LineTicks> _ticks = [];
+    // Our version and the original are two texts: the same position can be another ingredient or step.
+    private readonly Dictionary<(string Recipe, bool Original), (LineTicks Lines, LineTicks Steps)> _ticks = [];
 
     private List<FlaggedIngredientDto> _flags = [];
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
@@ -117,12 +119,12 @@
 
     private bool Adapted => _view.Changes && Version is null;
 
-    private LineTicks Ticks
+    private (LineTicks Lines, LineTicks Steps) Ticks
     {
         get
         {
             var text = (Recipe.Id, Own is not null && Version == RecipeVersion.Original);
-            return _ticks.TryGetValue(text, out var ticks) ? ticks : _ticks[text] = new();
+            return _ticks.TryGetValue(text, out var ticks) ? ticks : _ticks[text] = (new(), new());
         }
     }
 

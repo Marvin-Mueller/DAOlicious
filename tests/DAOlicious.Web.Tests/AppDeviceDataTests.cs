@@ -133,6 +133,20 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ARecipeInTheTrash_LeavesTheDevice_AndComesBackWhenRestored()
+    {
+        _ = await _device.SyncAsync();
+        Home.Extras.SetDeleted("r1", DateTimeOffset.UtcNow);
+        _ = await _device.SyncAsync();
+
+        Assert.Equal(["r2"], _device.Recipes().Select(r => r.Recipe.Id));
+
+        Home.Extras.SetDeleted("r1", null);
+        _ = await _device.SyncAsync();
+        Assert.NotNull(_device.Recipe("r1"));
+    }
+
+    [Fact]
     public async Task TheRecipesTravelCompressedAndAreTheOnesTheRecipeRouteGives()
     {
         using var plain = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

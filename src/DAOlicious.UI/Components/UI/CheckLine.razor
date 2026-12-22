@@ -18,21 +18,26 @@
     /// <summary>Index of the ingredient line, shared with the cooking mode's ticks; null = not kept.</summary>
     [Parameter] public int? CheckKey { get; set; }
 
+    /// <summary>Position of a line without a <see cref="CheckKey"/> (a step), for <see cref="LineTicks"/> only.</summary>
+    [Parameter] public int? Position { get; set; }
+
     [CascadingParameter] private LineTicks? Ticks { get; set; }
 
     // The web renders the page once and leaves the tick to the browser and its script.
     private bool Ticked
     {
-        get => CheckKey is { } line ? Ticks?[line] ?? false : _ticked;
+        get => Line is { } line && Ticks is not null ? Ticks[line] : _ticked;
         set
         {
             _ticked = value;
-            if (CheckKey is { } line && Ticks is not null)
+            if (Line is { } line && Ticks is not null)
             {
                 Ticks[line] = value;
             }
         }
     }
+
+    private int? Line => CheckKey ?? Position;
 
     private bool _ticked;
 }

@@ -149,6 +149,66 @@ public sealed class DeviceRecipesTests : IDisposable
     }
 
     [Fact]
+    public async Task ASafeThatCannotBeRead_HidesTheHouseholdButKeepsIt()
+    {
+        await LeaveAHouseholdBehindAsync();
+        _safe.Unreadable = true;
+
+        await _session.RestoreAsync();
+        await _recipes.Following;
+
+        Assert.Equal(AppSessionState.SignedOut, _session.State);
+        Assert.Equal(["Beispiel"], _recipes.List()!.Select(r => r.Title));
+        Assert.NotNull(_data.Household);
+
+        _safe.Unreadable = false;
+        _server.Offline = true;
+        await SignInAsync();
+        Assert.Equal(["r1"], _recipes.List()!.Select(r => r.Id));
+    }
+
+    [Theory]
+    [InlineData("UPDATE state SET json = '{' WHERE name = 'household'")]
+    [InlineData("UPDATE recipe SET json = '{'")]
+    public async Task StoredDataThisBuildCannotRead_CountsAsNotArrived(string damage)
+    {
+        await SignInAsync();
+        await using (var db = new SqliteConnection("Data Source=" + Path.Combine(_dir, "household.db")))
+        {
+            await db.OpenAsync();
+            await using var command = db.CreateCommand();
+#pragma warning disable CA2100 // Literals from the attributes above.
+            command.CommandText = damage;
+#pragma warning restore CA2100
+            Assert.Equal(1, await command.ExecuteNonQueryAsync());
+        }
+
+        _server.Offline = true;
+        await _recipes.RefreshAsync();
+        Assert.Null(_recipes.List());
+        Assert.Equal((DeviceRecipesState.Failed, AppApiFailure.Offline), (_recipes.State, _recipes.Problem));
+
+        _server.Offline = false;
+        await _recipes.RefreshAsync();
+        Assert.Equal(["r1"], _recipes.List()!.Select(r => r.Id));
+        Assert.Equal(DeviceRecipesState.Ready, _recipes.State);
+    }
+
+    [Fact]
+    public async Task TheListIsSortedByTheVerdictForTheParty_ThenByTitle()
+    {
+        _server.Recipes =
+        [
+            new(Recipe("y2", "Zucchinirahm"), null),
+            new(Recipe("y1", "Apfelrahm"), null),
+            new(Recipe("g1", "Kartoffeln") with { Flags = [] }, null),
+        ];
+        await SignInAsync();
+
+        Assert.Equal(["g1", "y1", "y2"], _recipes.List()!.Select(r => r.Id));
+    }
+
+    [Fact]
     public async Task AnotherAccountNeverSeesWhatTheDeviceStillHolds()
     {
         await LeaveAHouseholdBehindAsync();
@@ -287,7 +347,9 @@ public sealed class DeviceRecipesTests : IDisposable
     {
         public string? Content { get; set; }
 
-        public Task<string?> ReadAsync() => Task.FromResult(Content);
+        public bool Unreadable { get; set; }
+
+        public Task<string?> ReadAsync() => Unreadable ? throw new SecretUnreadableException() : Task.FromResult(Content);
 
         public Task WriteAsync(string secret)
         {

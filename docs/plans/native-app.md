@@ -222,13 +222,16 @@ whether the recipes are on their way, failed to come, or are none (`RecipesPendi
 - It loads after a sign-in, when the app comes back and on a pull, and keeps what it has without a
   connection. When a sign-in ends, here or on the server, it deletes the household from the device.
   A start without a kept sign-in deletes too, and stored data shows only for the account it belongs to.
+  When the device's safe cannot be read, nobody is signed in but nothing is deleted
+  (`AppSession.KeptUnread`): unsent changes would go with it.
+- The list is in the web's order (verdict for the party, then title); recipes in the trash stay on the server.
 - `/stored-recipes` also carries the original next to our version, and favourite, corrected portions
   and note (`AppRecipeExtras`), and which lines an own recipe stands for (`Homemade`). The amounts need the portions; the favourite waits for 18c-4f.
 - `AdaptedView` and `LeftOutLines` (`DAOlicious.UI`) decide what the adapted view changes, for both
   pages; `SwappedLine`, `SplitLine` and `RecipeAdaptSwitch` draw it. A why or swap sheet carries the
   chosen text in `?version=`, because our version and the original have different reasons.
 - Every reason stays reachable: from its line, for a homemade one from the line its own recipe stands
-  for, else from "Watch out for" above the list. Ticks live in the page (`LineTicks`), one set per text.
+  for, else from "Watch out for" above the list. Ticks live in the page (`LineTicks`), one set each for the ingredients and the steps of a text.
 - The file lies in a folder of its own that is left out of backups (`HouseholdFile`);
   on Android `data_extraction_rules.xml` also keeps it out of the copy to a new phone.
 - Not in the app yet: versions written by a language model (the app shows the marked substitutes),

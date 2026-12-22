@@ -89,12 +89,12 @@ public sealed class DeviceRecipes : IDisposable
     };
 
     /// <summary>
-    /// What the device holds is this account's and complete: the household comes first, its recipes
-    /// last, and what an earlier account left behind is nobody's to see.
+    /// What the device holds is this account's, complete and readable by this build: the household
+    /// comes first, its recipes last, and what an earlier account left behind is nobody's to see.
     /// </summary>
-    private bool Arrived => _session.Account?.Id is { } id && id == _data.AccountId && _data.HasRecipes;
+    private bool Arrived => _session.Account?.Id is { } id && id == _data.AccountId && _data.HasRecipes && _data.Household is not null;
 
-    /// <summary>The recipe list for the party without red ones, as the web's first look; null until the recipes have arrived.</summary>
+    /// <summary>The recipe list for the party without red ones and in the web's order; null until the recipes have arrived.</summary>
     public IReadOnlyList<RecipeListItem>? List()
     {
         if (Party() is not { } party)
@@ -102,10 +102,20 @@ public sealed class DeviceRecipes : IDisposable
             return null;
         }
 
-        var stored = _session.State == AppSessionState.SignedIn ? _data.Recipes() : _samples.Recipes;
-        var rated = stored.Select(r => (r.AddedAt, Recipe: DeviceHousehold.Rate(r.Recipe, party)));
-        // The samples keep their red one: it shows what the light means.
-        return [.. rated.Where(r => _session.State != AppSessionState.SignedIn || r.Recipe.Verdict != Verdict.Red).Select(r => Item(r.Recipe, r.AddedAt))];
+        if (_session.State != AppSessionState.SignedIn)
+        {
+            // The samples keep their own order and their red one: it shows what the light means.
+            return [.. _samples.Recipes.Select(r => Item(DeviceHousehold.Rate(r.Recipe, party), r.AddedAt))];
+        }
+
+        return
+        [
+            .. _data.Recipes()
+                .Select(r => Item(DeviceHousehold.Rate(r.Recipe, party), r.AddedAt))
+                .Where(r => r.Verdict != Verdict.Red)
+                .OrderBy(r => r.Verdict)
+                .ThenBy(r => r.Title, StringComparer.CurrentCulture),
+        ];
     }
 
     /// <summary>One recipe; null when the device does not have it.</summary>
@@ -174,7 +184,7 @@ public sealed class DeviceRecipes : IDisposable
             if (!_restored || account != _account)
             {
                 (_restored, _account) = (true, account);
-                Following = account is null ? ForgetAsync() : RefreshAsync();
+                Following = account is not null ? RefreshAsync() : ForgetAsync();
             }
         }
 
@@ -184,6 +194,12 @@ public sealed class DeviceRecipes : IDisposable
     private async Task ForgetAsync()
     {
         Problem = null;
+        if (_session.KeptUnread)
+        {
+            // The sign-in may still be there: its data stays, unseen, for the next start.
+            return;
+        }
+
         await _data.ForgetAsync().ConfigureAwait(false);
     }
 

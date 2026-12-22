@@ -36,16 +36,29 @@ internal sealed class TickingRenderer(IServiceProvider services) : StaticHtmlRen
     public Dictionary<int, (bool Ticked, ulong Tap)> Boxes()
     {
         Dictionary<int, (bool, ulong)> boxes = [];
-        Collect(_id!.Value, boxes);
+        Collect(_id!.Value, boxes, []);
         return boxes;
     }
+
+    /// <summary>The steps' boxes in order; they have no key of their own.</summary>
+    public List<(bool Ticked, ulong Tap)> Steps()
+    {
+        List<(bool, ulong)> steps = [];
+        Collect(_id!.Value, [], steps);
+        return steps;
+    }
+
+    public int[] TickedSteps() => [.. Steps().Index().Where(s => s.Item.Ticked).Select(s => s.Index)];
+
+    public Task TickStepAsync(int step) =>
+        Dispatcher.InvokeAsync(() => DispatchEventAsync(Steps()[step].Tap, null, new ChangeEventArgs { Value = true }));
 
     public int[] Ticked() => [.. Boxes().Where(b => b.Value.Ticked).Select(b => b.Key).Order()];
 
     public Task TickAsync(int line) =>
         Dispatcher.InvokeAsync(() => DispatchEventAsync(Boxes()[line].Tap, null, new ChangeEventArgs { Value = true }));
 
-    private void Collect(int component, Dictionary<int, (bool, ulong)> boxes)
+    private void Collect(int component, Dictionary<int, (bool, ulong)> boxes, List<(bool, ulong)> steps)
     {
         var frames = GetCurrentRenderTreeFrames(component);
         for (var i = 0; i < frames.Count; i++)
@@ -53,16 +66,20 @@ internal sealed class TickingRenderer(IServiceProvider services) : StaticHtmlRen
             var frame = frames.Array[i];
             if (frame.FrameType == RenderTreeFrameType.Component)
             {
-                Collect(frame.ComponentId, boxes);
+                Collect(frame.ComponentId, boxes, steps);
             }
             else if (frame is { FrameType: RenderTreeFrameType.Element, ElementName: "input" })
             {
                 var attributes = frames.Array.Skip(i + 1).Take(frame.ElementSubtreeLength - 1)
                     .Where(f => f.FrameType == RenderTreeFrameType.Attribute).ToDictionary(f => f.AttributeName);
+                var box = (attributes.TryGetValue("checked", out var on) && on.AttributeValue is true, attributes["onchange"].AttributeEventHandlerId);
                 if (attributes.TryGetValue("data-check-key", out var key))
                 {
-                    boxes[int.Parse(key.AttributeValue.ToString()!, CultureInfo.InvariantCulture)] =
-                        (attributes.TryGetValue("checked", out var on) && on.AttributeValue is true, attributes["onchange"].AttributeEventHandlerId);
+                    boxes[int.Parse(key.AttributeValue.ToString()!, CultureInfo.InvariantCulture)] = box;
+                }
+                else
+                {
+                    steps.Add(box);
                 }
             }
         }

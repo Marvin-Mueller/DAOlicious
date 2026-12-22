@@ -43,7 +43,7 @@ internal static class AppApiStoredRecipes
     {
         var deleted = extras.DeletedIds();
         List<StoredHomemadeLink> links = [.. query.HomemadeLinks().Where(l => !deleted.Contains(l.RecipeId))];
-        return [.. query.Query(RecipeFilter.Default with { HideRed = false }).Select(Stored).OfType<AppStoredRecipe>()];
+        return [.. query.Query(RecipeFilter.Default with { HideRed = false }).Where(r => !deleted.Contains(r.Id)).Select(Stored).OfType<AppStoredRecipe>()];
 
         AppStoredRecipe? Stored(RecipeListItem item)
         {

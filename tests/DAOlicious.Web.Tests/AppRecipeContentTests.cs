@@ -116,6 +116,29 @@ public sealed partial class AppRecipeContentTests
     }
 
     [Fact]
+    public async Task OurVersionAndTheOriginal_KeepTheirOwnTickedSteps()
+    {
+        var original = Demo("demo-3");
+        var ours = original with { Instructions = ["Ofen vorheizen.", .. original.Instructions] };
+        var own = new OwnVersionNote(1, 0);
+        await using var services = Services(ours, MeasureSystem.Metric);
+        await using var page = new TickingRenderer(services);
+
+        await page.ShowAsync(Parameters(ours, own: own));
+        await page.TickStepAsync(0);
+        await page.TickStepAsync(1);
+        Assert.Equal([0, 1], page.TickedSteps());
+        Assert.Empty(page.Ticked());
+
+        await page.ShowAsync(Parameters(original, version: RecipeVersion.Original, own: own));
+        Assert.Empty(page.TickedSteps());
+        await page.TickStepAsync(2);
+
+        await page.ShowAsync(Parameters(ours, own: own));
+        Assert.Equal([0, 1], page.TickedSteps());
+    }
+
+    [Fact]
     public async Task ASwappedLine_KeepsItsTickAsWritten()
     {
         var recipe = Demo("demo-3");

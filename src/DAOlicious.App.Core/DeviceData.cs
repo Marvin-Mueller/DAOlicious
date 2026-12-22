@@ -30,7 +30,7 @@ public sealed class DeviceData : IDisposable
     /// <summary>Whose data is stored here; null before the first sync.</summary>
     public string? AccountId => _store.Read<string>(DeviceStore.Account);
 
-    /// <summary>Whether the recipes have arrived since the last <see cref="ForgetAsync"/>, also when there are none.</summary>
+    /// <summary>Whether recipes this build can read have arrived since the last <see cref="ForgetAsync"/>, also when there are none.</summary>
     public bool HasRecipes => _store.HasRecipes();
 
     /// <summary>All recipes with their flags in the list's order, not rated for anyone (<see cref="DeviceHousehold.Rate"/>).</summary>
