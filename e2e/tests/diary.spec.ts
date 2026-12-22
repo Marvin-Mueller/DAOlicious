@@ -21,7 +21,7 @@ test('Diary: log a meal and complaints, then delete them', async ({ page }, test
   await expect(mealSheet).toBeHidden();
 
   // Complaints: two chips, strength "Stark", a note.
-  await page.getByRole('button', { name: 'Beschwerden', exact: true }).click();
+  await page.getByRole('button', { name: 'Mit Beschwerden', exact: true }).click();
   const sheet = page.locator('#diary-complaint');
   await expect(sheet).toBeVisible();
   await sheet.locator('label.chip', { hasText: 'Kopfschmerzen' }).click();
@@ -80,9 +80,8 @@ test('Diary: hints offer suspects and note them in the profile', async ({ page }
 
 test('Diary: the report for the doctor opens, switches period and offers printing', async ({ page }) => {
   await page.goto('/diary');
-  await page.locator('[data-tour="diary-report"]').click();
-  await page.getByRole('link', { name: 'Bericht fürs Arztgespräch' }).click();
-  await expect(page.locator('h1')).toHaveText('Bericht fürs Arztgespräch');
+  await page.getByRole('link', { name: 'Tagebuch-Bericht' }).click();
+  await expect(page.locator('h1')).toHaveText('Tagebuch-Bericht');
   await page.locator('.diary-report__tools a', { hasText: '12 Wochen' }).click();
   await expect(page).toHaveURL(/weeks=12/);
   await expect(page.locator('.diary-report__tools a[aria-current="page"]')).toHaveText('12 Wochen');
