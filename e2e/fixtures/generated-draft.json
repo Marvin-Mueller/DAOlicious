@@ -29,5 +29,8 @@
   "ingredients_text": "Wasser, Linsen 30 %, Karotten, Salz",
   "trace_traits": [
     "Celery"
-  ]
+  ],
+  "palette": "lavender",
+  "ornament": "lavender",
+  "lettering": "italic"
 }

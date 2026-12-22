@@ -1,0 +1,61 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Planning
+
+@* A print design of one's own (docs/features/menu-booklet.md point 11): what became of the last
+   description, and the sheet the picker's last tile opens. *@
+@if (Working)
+{
+    <p class="hint menu-own" aria-live="polite" data-autorefresh="2000" data-autorefresh-polite="visible"><Icon Name="refresh" />@T["Booklet.Design.Own.Working"]</p>
+}
+else if (Failed)
+{
+    <Notice Kind="error">@T["Booklet.Design.Own.Failed"]</Notice>
+}
+<div id="@SheetId" popover class="sheet" aria-labelledby="menu-own-title">
+    <div class="sheet__head">
+        <h2 id="menu-own-title" class="sheet__title">@T["Booklet.Design.Own.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <form method="post" data-enhance data-close-sheet action="@MenuDesignEndpoints.CreatePath" class="form">
+        @State
+        <div class="field">
+            <label for="menu-own-text" class="field__label">@T["Booklet.Design.Own.Label"]</label>
+            <input id="menu-own-text" name="@MenuDesignEndpoints.TextField" class="input" required maxlength="@DraftStore.MaxDesignText" autocomplete="off" placeholder="@T["Booklet.Design.Own.Placeholder"]" />
+        </div>
+        @if (Replaces is not null)
+        {
+            <p class="hint">@T["Booklet.Design.Own.Replaces", Replaces]</p>
+        }
+        <button type="submit" class="btn btn--primary btn--block">@T["Booklet.Design.Own.Submit"]</button>
+    </form>
+    @if (Chosen.Name is { } name)
+    {
+        <details class="confirm">
+            <summary class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Booklet.Design.Own.Delete", name]</summary>
+            <form method="post" data-enhance data-close-sheet action="@MenuDesignEndpoints.DeletePath">
+                @State
+                <button type="submit" class="btn btn--secondary btn--danger">@T["Booklet.Design.Own.Delete.Confirm"]</button>
+            </form>
+        </details>
+    }
+</div>
+
+@code {
+    /// <summary>Id of the sheet, for the button that opens it.</summary>
+    public const string SheetId = "menu-own";
+
+    /// <summary>The hidden fields that lead back to the same menu (<see cref="MenuState"/>).</summary>
+    [Parameter, EditorRequired] public RenderFragment State { get; set; } = null!;
+
+    /// <summary>The design in use.</summary>
+    [Parameter, EditorRequired] public MenuDesign Chosen { get; set; } = MenuDesign.Plain;
+
+    /// <summary>Whether a description is being turned into a design right now.</summary>
+    [Parameter] public bool Working { get; set; }
+
+    /// <summary>Whether the last description became nothing.</summary>
+    [Parameter] public bool Failed { get; set; }
+
+    /// <summary>Name of the design the next one pushes out; null while there is room.</summary>
+    [Parameter] public string? Replaces { get; set; }
+}
