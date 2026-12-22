@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace DAOlicious.Knowledge;
 
 /// <summary>
@@ -9,37 +11,55 @@ public sealed partial class TraitMatcher
 {
     /// <summary>The entries of <see cref="TraitEntry.After"/> behind their foods, and buns written in two words.</summary>
     private List<(int Start, int End, int Rank, TraitEntry Entry)> SplitBakeCandidates(
-        string text, string joined, int nameEnd, List<(int Start, int End, int Rank, TraitEntry Entry)> foods)
+        string text, string joined, LineShape shape, List<(int Start, int End, int Rank, TraitEntry Entry)> foods)
     {
         var bakes = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries.Where(e => e.After is not null || IsSnailWord(e)))
         {
-            for (var start = text.IndexOf(entry.Key, StringComparison.Ordinal);
-                start > 0;
-                start = text.IndexOf(entry.Key, start + 1, StringComparison.Ordinal))
+            foreach (var start in Occurrences(text, entry.Key, TraitMatchMode.Part).Where(s => s > 0))
             {
                 var end = start + entry.Key.Length;
                 var twoWords = text[start - 1] == ' ';
-                var endsWord = end == text.Length || text[end] == ' ';
-                // The name and the written line only follow each other: "käse" + "2 Stangen Käse" is no pastry.
-                if (!endsWord || (twoWords && start - 1 == nameEnd))
+                var firstEnd = twoWords ? start - 1 : start;
+                var first = text[WordStart(text, firstEnd)..firstEnd];
+                if (twoWords && !shape.Phrases.Any(p => $" {p}".Contains($" {first} {entry.Key}", StringComparison.Ordinal)))
                 {
                     continue;
                 }
 
-                var firstEnd = twoWords ? start - 1 : start;
-                var holds = entry.After is { } after
-                    ? after.Contains(FoodEndingAt(firstEnd, text, foods), StringComparer.Ordinal)
-                    : twoWords && (IsBun(text[..firstEnd])
-                        || joined.Contains(text[WordStart(text, firstEnd)..firstEnd] + entry.Key, StringComparison.Ordinal));
-                if (holds)
+                if (entry.After is { } after)
                 {
-                    bakes.Add((start, end, RankOf(entry), entry));
+                    if (after.Contains(FoodEndingAt(firstEnd, text, foods), StringComparer.Ordinal))
+                    {
+                        bakes.Add((start, end, RankOf(entry), entry));
+                    }
+                }
+                else if (twoWords && (end == text.Length || text[end] == ' ')
+                    && SnailOrBun(entry, first, text[..firstEnd], joined, isName: firstEnd == first.Length && end == shape.NameEnd) is { } meant)
+                {
+                    bakes.Add((start, end, RankOf(meant), meant));
                 }
             }
         }
 
         return bakes;
+    }
+
+    /// <summary>
+    /// "Käse-Schnecken" are buns like "Käseschnecken". "Bio-Schnecken" only say how they are sold, so they
+    /// read like bare "Schnecken": snails as the name of the line, nothing anywhere else. After a space
+    /// only the usual filling of a bun counts, because any other word may just describe the snails.
+    /// </summary>
+    private TraitEntry? SnailOrBun(TraitEntry bun, string first, string before, string joined, bool isName)
+    {
+        var meant = (SoldAs.Contains(first, StringComparer.Ordinal), isName) switch
+        {
+            (true, true) => TraitMatchMode.Name,
+            (true, false) => (TraitMatchMode?)null,
+            _ when IsBun(before) || joined.Contains(first + bun.Key, StringComparison.Ordinal) => bun.Mode,
+            _ => null,
+        };
+        return meant is { } mode ? Entries.First(e => e.Mode == mode && e.Key == bun.Key) : null;
     }
 
     /// <summary>
@@ -53,11 +73,35 @@ public sealed partial class TraitMatcher
             .Select(f => f.Entry.Key)
             .FirstOrDefault();
 
-    /// <summary>"<b>Käse</b>stangen" are a pastry: the food in front is its filling, so its swaps do not fit.</summary>
-    private static bool IsFillingOfSplitBake((TraitEntry Entry, int End) food, List<(TraitEntry Entry, int End)> found, string text) =>
-        found.Any(bake =>
+    /// <summary>
+    /// The pastry a food is the filling of ("<b>Käse</b>stangen"), null for any other food. Both are one
+    /// product: the filling has no swap of its own, and it goes with the pastry when that is only the
+    /// purpose of the line ("Zucker für die Nussecken").
+    /// </summary>
+    private static (TraitEntry Entry, int End)? SplitBakeAround((TraitEntry Entry, int End) food, List<(TraitEntry Entry, int End)> found, string text)
+    {
+        foreach (var bake in found)
         {
             var gap = bake.End - bake.Entry.Key.Length - food.End;
-            return bake.Entry.After is not null && gap is >= 0 and <= 2 && text.AsSpan(food.End, gap) is "" or "n" or " " or "n ";
-        });
+            if (bake.Entry.After is not null && gap is >= 0 and <= 2 && text.AsSpan(food.End, gap) is "" or "n" or " " or "n ")
+            {
+                return bake;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// What folding hides: where the canonical name ends, and the stretches of the line that hold nothing
+    /// but words, spaces and hyphens. "Parmesan (1 Stange)" and "Mandeln, 1 Stange Zimt" are no pastry.
+    /// </summary>
+    private sealed record LineShape(int NameEnd, IReadOnlyList<string> Phrases)
+    {
+        public static LineShape Of(string canonical, string raw) =>
+            new(Fold(canonical).Length, [.. new[] { canonical, raw }.SelectMany(part => BetweenWordsRegex().Split(part)).Select(Fold)]);
+    }
+
+    [GeneratedRegex(@"[^\p{L}\p{M}\s-]+", RegexOptions.CultureInvariant)]
+    private static partial Regex BetweenWordsRegex();
 }

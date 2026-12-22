@@ -89,7 +89,7 @@ public sealed record TraitEntry(
     IReadOnlyList<string>? NotBefore = null,
     /// <summary>Starts of the only words the entry holds before when a hyphen joins them ("Butternuss-<b>Würfel</b>"), folded; null = any.</summary>
     IReadOnlyList<string>? HyphenBefore = null,
-    /// <summary>Keys of the only foods the entry holds right behind ("<b>Käse</b>stange", not "Zimtstange"), folded; null = any.</summary>
+    /// <summary>Keys of the only foods the entry holds right behind ("<b>Käse</b>stange", not "Zimtstange"), folded; null = any. The word may go on after the key ("Käsestange<b>rl</b>").</summary>
     IReadOnlyList<string>? After = null)
 {
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>

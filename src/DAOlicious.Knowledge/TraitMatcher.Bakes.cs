@@ -12,19 +12,23 @@ public sealed partial class TraitMatcher
     /// ("butter für einen kuchen"), and a "Kuchen-Glasur" is a glaze. Only the bake itself is
     /// dropped, not the filling it names, so nothing known before is lost.
     /// </summary>
-    private static bool IsPurposeBake((TraitEntry Entry, int End) match, string text, string canonical, string raw)
+    private static bool IsPurposeBake(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
     {
-        if (!match.Entry.Bake)
-        {
-            return false;
-        }
+        return SplitBakeAround(match, found, text) is { } filled
+            ? IsInPurpose(filled, text, canonical, raw)
+            : match.Entry.Bake
+                && (IsSausageCoil(match, text)
+                    || IsInPurpose(match, text, canonical, raw)
+                    || NamesTopping(match, text, Fold(JoinHyphens(PartAt(match.End - match.Entry.Key.Length, canonical, raw).Part))));
+    }
 
-        var start = match.End - match.Entry.Key.Length;
+    private static bool IsInPurpose((TraitEntry Entry, int End) bake, string text, string canonical, string raw)
+    {
+        var start = bake.End - bake.Entry.Key.Length;
         var (part, offset) = PartAt(start, canonical, raw);
-        return IsSausageCoil(match, text)
-            || PurposeSpans(part, raw).Any(span => !span.OfDough && span.Start <= start - offset && start - offset < span.End
-                && !(start - offset >= span.NounEnd && IsUninflectedBreaded(match, text)))
-            || NamesTopping(match, text, Fold(JoinHyphens(part)));
+        return PurposeSpans(part, raw).Any(span => !span.OfDough && span.Start <= start - offset && start - offset < span.End
+            && !(start - offset >= span.NounEnd && IsUninflectedBreaded(bake, text)));
     }
 
     /// <summary>
@@ -38,14 +42,16 @@ public sealed partial class TraitMatcher
     /// A dough says what it is made for ("Mürbeteig für Linzertorte"), but it need not hold the
     /// filling of that bake: what the bake contains only depends on the product there.
     /// </summary>
-    private static (TraitEntry Entry, int End) AsPurposeOfDough((TraitEntry Entry, int End) match, string canonical, string raw)
+    private static (TraitEntry Entry, int End) AsPurposeOfDough(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
     {
-        if (!match.Entry.Bake)
+        var (bake, bakeEnd) = SplitBakeAround(match, found, text) ?? match;
+        if (!bake.Bake)
         {
             return match;
         }
 
-        var start = match.End - match.Entry.Key.Length;
+        var start = bakeEnd - bake.Key.Length;
         var (part, offset) = PartAt(start, canonical, raw);
         return PurposeSpans(part, raw).Any(span => span.OfDough && span.Start <= start - offset && start - offset < span.End)
             ? (match.Entry with { Contains = FoodTraits.None, MayContain = match.Entry.Contains | match.Entry.MayContain }, match.End)

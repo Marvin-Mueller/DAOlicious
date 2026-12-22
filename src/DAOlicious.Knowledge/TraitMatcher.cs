@@ -126,14 +126,15 @@ public sealed partial class TraitMatcher
         var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(rawText));
         var text = Fold($"{canonicalContent} {rawContent}");
         var joined = Fold(JoinHyphens($"{canonicalContent} {rawContent}"));
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), Fold(canonicalContent).Length), text);
-        _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), LineShape.Of(canonicalContent, rawContent)), text);
+        var all = found.ToList();
+        _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
         }
 
-        found = found.ConvertAll(f => AsPurposeOfDough(f, canonicalContent, rawContent));
+        found = [.. found.Select(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent))];
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat.
@@ -184,7 +185,7 @@ public sealed partial class TraitMatcher
         (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
-            HeadEntries = [.. found.Where(f => IsHead(text, f.End) && !IsFillingOfSplitBake(f, found, text)).Select(f => f.Entry).Distinct()],
+            HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],
             OpenFilling = HasOpenFilling(found, text, joined),
         };
     }
@@ -217,7 +218,7 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, List<(string Name, int Start)>? heads = null, int nameEnd = 0)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, List<(string Name, int Start)>? heads = null, LineShape? shape = null)
     {
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries.Where(e => e.After is null))
@@ -235,7 +236,7 @@ public sealed partial class TraitMatcher
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
-        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, nameEnd, candidates));
+        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, shape ?? new LineShape(0, [text]), candidates));
         candidates.AddRange([.. FillingCandidates(text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
