@@ -4,28 +4,6 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
-/// <summary>How a key must sit in a word of the ingredient text.</summary>
-public enum TraitMatchMode
-{
-    /// <summary>The whole word (or several words for keys with spaces).</summary>
-    Word = 0,
-
-    /// <summary>Start of a word ("eier" in "Eiernudeln").</summary>
-    Prefix = 1,
-
-    /// <summary>End of a longer compound word ("hack" in "Rinderhack", not "Hack" alone).</summary>
-    Suffix = 2,
-
-    /// <summary>Anywhere inside a word ("weizen" in "Weizenmehl").</summary>
-    Part = 3,
-
-    /// <summary>
-    /// The canonical name, alone or after describing words only ("wild" and "frisches wild" for
-    /// game): for words that mean something else inside a longer line ("Brombeeren, wild").
-    /// </summary>
-    Name = 4,
-}
-
 /// <summary>
 /// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
 /// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
@@ -58,7 +36,7 @@ public sealed partial class TraitMatcher
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
                 e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)),
                 e.AlternativesOf is null ? null : Fold(e.AlternativesOf),
-                e.ByTitle, e.Sausage, e.Bridges);
+                e.ByTitle, e.Sausage, e.Bridges, e.Fruit);
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -186,7 +164,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("alternativesOf")] string? AlternativesOf = null,
         [property: JsonPropertyName("byTitle")] bool ByTitle = false,
         [property: JsonPropertyName("sausage")] bool Sausage = false,
-        [property: JsonPropertyName("bridges")] bool Bridges = false);
+        [property: JsonPropertyName("bridges")] bool Bridges = false,
+        [property: JsonPropertyName("fruit")] bool Fruit = false);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,

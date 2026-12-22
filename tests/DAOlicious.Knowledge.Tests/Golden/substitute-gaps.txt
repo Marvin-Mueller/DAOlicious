@@ -78,6 +78,7 @@ Fish thunfisch
 Fish tilapia
 Fish waller
 Fish wels
+Fish welsfilet
 Fish wolfsbarsch
 Fish zander
 Molluscs auster
@@ -113,6 +114,7 @@ MammalMeat rumpsteak
 MammalMeat t bone
 MammalMeat tafelspitz
 MammalMeat zunge
+MammalMeat zungen
 Meat braten
 Meat carpaccio
 Meat entrecote
@@ -137,6 +139,7 @@ Meat t bone
 Meat tafelspitz
 Meat tatar
 Meat zunge
+Meat zungen
 
 ## open: No substitute fixes Alcohol for these entries yet.
 Alcohol alkohol

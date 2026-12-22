@@ -158,7 +158,7 @@ public sealed class NutritionKnowledge
     /// The last word of a name whose other words all look like inflected adjectives, or null.
     /// "salz und pfeffer" has "und" before the last word, so it stays whole.
     /// </summary>
-    internal static string? AdjectiveHead(string name)
+    private static string? AdjectiveHead(string name)
     {
         var words = name.Split(' ');
         return words.Length > 1

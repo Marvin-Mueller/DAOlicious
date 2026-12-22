@@ -46,6 +46,14 @@ public class HistamineListAllergenTests
     [InlineData("gepökelte zunge", FoodTraits.Meat)]
     [InlineData("frischer strauss", FoodTraits.Meat)]
     [InlineData("frisches filet", FoodTraits.Meat)]
+    [InlineData("gut abgehangenes wild", FoodTraits.Meat)]
+    [InlineData("fein geschnittenes wild", FoodTraits.Meat)]
+    [InlineData("ch-wild", FoodTraits.Meat)]
+    [InlineData("rosa filet", FoodTraits.Meat)]
+    [InlineData("zungen", FoodTraits.Meat)]
+    [InlineData("strauss filet", FoodTraits.Meat)]
+    [InlineData("strauss-filets", FoodTraits.Meat)]
+    [InlineData("welsfilet", FoodTraits.Fish)]
     [InlineData("reines gluten", FoodTraits.Gluten)]
     [InlineData("vitalgluten", FoodTraits.Gluten)]
     [InlineData("feiner dunst", FoodTraits.Gluten)]
@@ -64,8 +72,20 @@ public class HistamineListAllergenTests
     [InlineData("brombeere", "200 g Brombeeren, wild")]
     [InlineData("strauss petersilie", "1 Strauss Petersilie")]
     [InlineData("kräuter wild", "Kräuter wild")]
-    public void WordThatOnlyDescribesTheLine_IsNoMeat(string name, string raw) =>
-        Assert.False(TraitMatcher.LoadEmbedded().Match(name, raw).Contains.HasFlag(FoodTraits.Meat));
+    [InlineData("kräuter wild", "kräuter wild")]
+    [InlineData("heidelbeeren wild", "200 g heidelbeeren wild")]
+    [InlineData("brombeere wild", "brombeeren wild")]
+    [InlineData("kräuter-strauss", "1 Kräuter-Strauss")]
+    [InlineData("koriander strauss", "1 koriander strauss")]
+    [InlineData("petersilien-strauss", "1 Petersilien-Strauss")]
+    [InlineData("orangen-filets", "2 Orangen-Filets")]
+    [InlineData("zitronen filets", "Zitronen Filets")]
+    [InlineData("tomaten filets", "tomaten filets")]
+    public void WordThatOnlyDescribesTheLine_IsNoMeat(string name, string raw)
+    {
+        var match = TraitMatcher.LoadEmbedded().Match(name, raw);
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Meat));
+    }
 
     /// <summary>A cook who writes everything small, or starts the line with a capital, still means the meat.</summary>
     [Theory]
@@ -82,6 +102,24 @@ public class HistamineListAllergenTests
     [InlineData("filet", "500 g Filet im Speckmantel", FoodTraits.Fish, true)]
     public void BareCut_IsSettledByItsAnimal(string name, string raw, FoodTraits trait, bool open) =>
         Assert.Equal(open, TraitMatcher.LoadEmbedded().Match(name, raw).MayContain.HasFlag(trait));
+
+    /// <summary>A cut named by the animal in front of it keeps to that animal, hyphen or not.</summary>
+    [Theory]
+    [InlineData("zander-filet", FoodTraits.Meat)]
+    [InlineData("makrelen-filets", FoodTraits.Meat)]
+    [InlineData("lachs filets", FoodTraits.Meat)]
+    [InlineData("hähnchen-filet", FoodTraits.Fish)]
+    [InlineData("puten filet", FoodTraits.Fish)]
+    [InlineData("hühner-filets", FoodTraits.Fish)]
+    [InlineData("enten filets", FoodTraits.Fish)]
+    [InlineData("schweine-filets", FoodTraits.Fish)]
+    [InlineData("schweine filet", FoodTraits.Fish)]
+    [InlineData("rinder-filet", FoodTraits.Fish)]
+    public void AnimalInFront_SettlesTheCut(string name, FoodTraits other)
+    {
+        var match = TraitMatcher.LoadEmbedded().Match(name, $"500 g {name}");
+        Assert.False((match.Contains | match.MayContain).HasFlag(other));
+    }
 
     [Fact]
     public void LabelWordWithHyphen_BringsNoGluten() =>

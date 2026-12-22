@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -8,58 +7,79 @@ public sealed partial class TraitMatcher
 {
     /// <summary>
     /// The word an ingredient is named by and where it starts in the folded canonical name: the
-    /// whole name, or its last word after adjectives ("gepökelte zunge" → "zunge"). The histamine
-    /// list knows such names by their last word too, so without this the food would count as
-    /// known and its traits would be missing.
+    /// whole name, or its last word when only describing words stand before it ("gepökelte zunge"
+    /// → "zunge"). The histamine list knows such names by their last word too, so without this the
+    /// food would count as known and its traits would be missing.
     /// </summary>
-    private static (string Name, int Start) NameHead(string canonical, string raw)
+    private static (string Name, int Start) NameHead(string canonical)
     {
         var name = Fold(canonical);
-        var described = WithoutTradeWords(name);
-        var head = NutritionKnowledge.AdjectiveHead(described) ?? described;
-        return head == name || IsWildPlant(raw, head) ? (name, 0) : (head, name.Length - head.Length);
-    }
-
-    /// <summary>"tk wild", "bio filet": short words in front that say how the food is sold, not what it is.</summary>
-    private static string WithoutTradeWords(string name)
-    {
-        foreach (var word in TradeWords)
-        {
-            if (name.StartsWith(word, StringComparison.Ordinal))
-            {
-                return name[word.Length..];
-            }
-        }
-
-        return name;
+        var words = name.Split(' ');
+        var head = words[^1];
+        return words.Length > 1
+            && NameEndings.TryGetValue(head, out var endings)
+            && words[..^1].All(w => Describes(w, endings))
+                ? (head, name.Length - head.Length)
+                : (name, 0);
     }
 
     /// <summary>
-    /// "Kräuter wild": the plant in front has an adjective's ending, but it is the noun and "wild"
-    /// the adjective. Told by the capitals; "Frisches wild" with its neuter ending is still game.
+    /// Adjective endings that agree with each noun. German nouns end like adjectives too, so any
+    /// ending would turn "Orangen-Filets" into meat and "Heidelbeeren wild" into game; the ending
+    /// the noun asks for keeps them apart.
     /// </summary>
-    private static bool IsWildPlant(string raw, string head) => head == "wild" && WildPlantRegex().IsMatch(raw);
+    private static readonly Dictionary<string, string[]> NameEndings = new(StringComparer.Ordinal)
+    {
+        ["wild"] = ["es", "em"],
+        ["filet"] = ["es", "em"],
+        ["gluten"] = ["es", "em"],
+        ["strauss"] = ["er"],
+        ["dunst"] = ["er"],
+        ["zunge"] = ["e", "er"],
+        ["laktose"] = ["e", "er"],
+        ["lactose"] = ["e", "er"],
+        ["zungen"] = ["e"],
+        ["filets"] = ["e"],
+    };
+
+    /// <summary>Words without an ending that say how the food is cut, kept or sold, not what it is.</summary>
+    private static readonly string[] PlainWords =
+    [
+        "tk", "bio", "ch", "rosa", "gut", "fein", "grob", "frisch", "roh", "duenn", "dick", "leicht",
+    ];
+
+    /// <summary>Herbs whose name ends like the adjective of "Strauss": a bunch of them is no ostrich.</summary>
+    private static readonly string[] BunchHerbs = ["kraeuter", "koriander"];
+
+    private static bool Describes(string word, string[] endings) =>
+        PlainWords.Contains(word, StringComparer.Ordinal)
+        || (word.Length > 3
+            && endings.Any(e => word.EndsWith(e, StringComparison.Ordinal))
+            && !BunchHerbs.Any(h => word.EndsWith(h, StringComparison.Ordinal)));
 
     /// <summary>
     /// A bare cut that may be meat or fish ("Filet") says nothing more once the animal stands right
-    /// behind it: "Filet (Rind)" is no fish, "Filets (Lachs)" no meat. Only right behind it: "Filet
-    /// in Fischfond" leaves the animal open.
+    /// next to it: "Filet (Rind)" is no fish, "Filets (Lachs)" and "Lachs Filets" no meat. Only
+    /// right next to it: "Filet in Fischfond" leaves the animal open.
     /// </summary>
-    private static bool IsSettledCut(TraitEntry entry, List<(TraitEntry Entry, int End)> found, string text)
+    private static bool IsSettledCut((TraitEntry Entry, int End) cut, List<(TraitEntry Entry, int End)> found, string text)
     {
         const FoodTraits either = FoodTraits.Meat | FoodTraits.Fish;
-        return entry.Mode == TraitMatchMode.Name
-            && (entry.MayContain & either) == either
-            && found.Any(f => f.Entry != entry
+        return cut.Entry.Mode == TraitMatchMode.Name
+            && (cut.Entry.MayContain & either) == either
+            && found.Any(f => f.Entry != cut.Entry
                 && (f.Entry.Species || (f.Entry.Contains & (FoodTraits.Pork | FoodTraits.Fish)) != FoodTraits.None)
-                && CutLinkWords.Any(link => text[..(f.End - f.Entry.Key.Length)].EndsWith($" {entry.Key} {link}", StringComparison.Ordinal)));
+                && (IsRightBefore(f.End, cut, text)
+                    || CutLinkWords.Any(link => text[..(f.End - f.Entry.Key.Length)].EndsWith($" {cut.Entry.Key} {link}", StringComparison.Ordinal))));
     }
 
-    private static readonly string[] TradeWords = ["tk ", "bio "];
+    /// <summary>"schweine filets": only the rest of the animal's own word lies between it and the cut.</summary>
+    private static bool IsRightBefore(int animalEnd, (TraitEntry Entry, int End) cut, string text)
+    {
+        var cutStart = cut.End - cut.Entry.Key.Length;
+        return animalEnd < cutStart && !text[animalEnd..(cutStart - 1)].Contains(' ', StringComparison.Ordinal);
+    }
 
     /// <summary>What may stand between a cut and its animal ("Filet <b>vom</b> Rind").</summary>
     private static readonly string[] CutLinkWords = ["", "vom ", "von "];
-
-    [GeneratedRegex(@"(?<!\p{L})\p{Lu}\p{Ll}*(?<!es) wild(?!\p{L})", RegexOptions.CultureInvariant)]
-    private static partial Regex WildPlantRegex();
 }

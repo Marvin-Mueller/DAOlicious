@@ -582,6 +582,7 @@
     { "key": "saibling",    "match": "part",   "contains": ["Fish"] },
     { "key": "karpfen",     "match": "part",   "contains": ["Fish"] },
     { "key": "wels",        "match": "word",   "contains": ["Fish"] },
+    { "key": "welsfilet",   "match": "part",   "contains": ["Fish"] },
     { "key": "waller",      "match": "word",   "contains": ["Fish"] },
     { "key": "pangasius",   "match": "part",   "contains": ["Fish"] },
     { "key": "tilapia",     "match": "part",   "contains": ["Fish"] },
@@ -1037,7 +1038,7 @@
     { "key": "kokosnuesse", "match": "part" },
     { "key": "muskatnuesse","match": "part" },
     { "key": "erdmandel",   "match": "part",   "note": "Tuber, not an almond" },
-    { "key": "mandarine",   "match": "part" },
+    { "key": "mandarine",   "match": "part",   "fruit": true },
     { "key": "nussknacker", "match": "part" },
 
     // ======================= Pine nuts =======================
@@ -1379,6 +1380,7 @@
     { "key": "wildbret", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
     { "key": "strauss", "match": "name", "contains": ["Meat"], "note": "Ostrich", "species": true },
     { "key": "straussenfilet", "match": "part", "contains": ["Meat"], "note": "Ostrich; the letters of \"senf\" are inside", "species": true, "alternativesOf": "brustfilet" },
+    { "key": "strauss filet", "match": "prefix", "contains": ["Meat"], "note": "Ostrich", "species": true, "alternativesOf": "brustfilet" },
     { "key": "reh",         "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "reh",         "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "hase",        "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
@@ -1539,6 +1541,7 @@
     { "key": "niere",       "match": "word",   "contains": ["Meat"] },
     { "key": "nierli", "match": "part", "contains": ["Meat"] },
     { "key": "zunge", "match": "name", "contains": ["Meat", "MammalMeat"], "note": "\"Seezunge\" is a fish" },
+    { "key": "zungen", "match": "name", "contains": ["Meat", "MammalMeat"], "note": "Plural of \"zunge\"" },
     { "key": "nierchen",    "match": "part",   "contains": ["Meat"] },
     { "key": "kutteln",     "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "innereien",   "match": "part",   "contains": ["Meat"] },
@@ -1662,6 +1665,12 @@
     { "key": "birnel",      "match": "word",   "contains": ["Fructose", "Sorbitol"], "note": "Pear syrup brand" },
     { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
+    // No traits of their own; "fruit" entries hand the histamine swaps (substitutions.json) on to
+    // longer names of the fruit ("reife Kiwis", "Bio-Clementinen"), not to its juice, zest or a
+    // product ("Kiwi-Joghurt"). "mandarine" stands with the nuts, whose "mandel" it is close to.
+    { "key": "kiwi",        "match": "part",   "fruit": true },
+    { "key": "clementine",  "match": "part",   "fruit": true },
+    { "key": "klementine",  "match": "part",   "fruit": true, "alternativesOf": "clementine" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
     { "key": "granataepfel","match": "part" },
     { "key": "erdapfel",    "match": "part",   "contains": ["Nightshades"], "note": "Potato (Austria)",
