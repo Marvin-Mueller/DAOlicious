@@ -51,7 +51,9 @@ public sealed partial class TraitMatcher
             ParseTraits(p.Replaces, "plantSubstitutes"),
             TreeNutKinds.WithKinds(ParseTraits(p.May, "plantSubstitutes")),
             p.Keys?.ConvertAll(Fold),
-            p.NotKeys?.ConvertAll(Fold) ?? []));
+            p.NotKeys?.ConvertAll(Fold) ?? [],
+            ParseTraits(p.Binders, "plantSubstitutes"),
+            p.Flavoured));
 
         return new TraitMatcher(InheritAlternatives(entries), qualifiers, plantSubstitutes);
     }
@@ -154,7 +156,9 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("replaces")] List<string>? Replaces,
         [property: JsonPropertyName("may")] List<string>? May,
         [property: JsonPropertyName("keys")] List<string>? Keys = null,
-        [property: JsonPropertyName("notKeys")] List<string>? NotKeys = null);
+        [property: JsonPropertyName("notKeys")] List<string>? NotKeys = null,
+        [property: JsonPropertyName("binders")] List<string>? Binders = null,
+        [property: JsonPropertyName("flavoured")] bool Flavoured = false);
 
     private sealed record QualifierRaw(
         [property: JsonPropertyName("key")] string? Key,

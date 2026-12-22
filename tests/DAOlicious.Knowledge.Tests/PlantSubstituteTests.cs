@@ -31,7 +31,13 @@ public class PlantSubstituteTests
     [InlineData("veganes Poulet", false)]
     [InlineData("pflanzlicher Lachs", false)]
     [InlineData("vegane Garnelen", false)]
+    [InlineData("vegane St. Galler Bratwurst", false)]
     [InlineData("vegetarische Wurst", true)]
+    [InlineData("vegetarisches Hackfleisch", true)]
+    [InlineData("vegetarisches Hack", true)]
+    [InlineData("vegetarischer Hackbraten", true)]
+    [InlineData("Veggiehack", true)]
+    [InlineData("Pflanzenkäse, vegetarische Wurst", true)]
     [InlineData("Veggie-Schnitzel", true)]
     public void MeatSubstitute_DependsOnTheProduct_WithEggAndMilkOnlyWhenVegetarian(string line, bool eggAndMilk)
     {
@@ -58,13 +64,47 @@ public class PlantSubstituteTests
     [InlineData("vegane Cashew-Crème-fraîche", FoodTraits.Cashew)]
     [InlineData("veganer Joghurt auf Haferbasis", FoodTraits.Gluten)]
     [InlineData("veganer Joghurt auf Basis von Hafer", FoodTraits.Gluten)]
-    [InlineData("veganes Seitan-Schnitzel", FoodTraits.Gluten)]
     public void NamedPlant_StaysAsItIs(string line, FoodTraits plant)
     {
         var match = Matcher.Match(line);
         Assert.True(match.Contains.HasFlag(plant));
         Assert.Equal(FoodTraits.None, match.MayContain & (FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.TreeNuts));
     }
+
+    /// <summary>"Vegetarian" replaces only the meat of a sausage that also holds milk.</summary>
+    [Fact]
+    public void VegetarianSausageMadeWithMilk_TakesTheMeatRule()
+    {
+        var match = Matcher.Match("vegetarische St. Galler Bratwurst");
+        Assert.True(match.Contains.HasFlag(FoodTraits.Milk));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Egg));
+    }
+
+    /// <summary>The plant says nothing about the binder: soy sausages are made with egg or wheat protein too.</summary>
+    [Theory]
+    [InlineData("vegetarische Soja-Würstchen", true)]
+    [InlineData("vegetarische Sojawurst", true)]
+    [InlineData("vegetarisches Soja-Schnitzel", true)]
+    [InlineData("vegetarische Bratwurst aus Soja", true)]
+    [InlineData("vegane Bratwurst aus Soja", false)]
+    public void NamedPlantInMeatSubstitute_LeavesTheBinderOpen(string line, bool eggAndMilk)
+    {
+        var match = Matcher.Match(line);
+        Assert.True(match.Contains.HasFlag(FoodTraits.Soy));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
+        Assert.Equal(eggAndMilk ? FoodTraits.Egg | FoodTraits.Milk : FoodTraits.None, match.MayContain & (FoodTraits.Egg | FoodTraits.Milk));
+    }
+
+    /// <summary>In front of these foods the plant is the flavour or the flour, so the base stays open.</summary>
+    [Theory]
+    [InlineData("veganer Haselnuss-Joghurt")]
+    [InlineData("veganes Haselnuss-Eis")]
+    [InlineData("veganes Mandel-Eis")]
+    [InlineData("veganer Kokos-Joghurt")]
+    [InlineData("vegane Pfannkuchen")]
+    [InlineData("vegane Dinkel-Pfannkuchen")]
+    public void FlavourOrFlour_DoesNotNameTheBase(string line) =>
+        Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Soy));
 
     /// <summary>A plant elsewhere on the line is an ingredient of its own and does not say what the substitute is made of.</summary>
     [Theory]
@@ -91,6 +131,7 @@ public class PlantSubstituteTests
     {
         Assert.False(Matcher.Match("vegane Sahne, sojafrei").MayContain.HasFlag(FoodTraits.Soy));
         Assert.False(Matcher.Match("vegane Sahne ohne Nüsse").MayContain.HasFlag(FoodTraits.TreeNuts));
+        Assert.Equal(FoodTraits.None, Matcher.Match("vegane Sahne ohne Gluten").MayContain & (FoodTraits.Gluten | FoodTraits.Wheat));
         Assert.Equal(FoodTraits.None, Matcher.Match("glutenfreier veganer Käse").MayContain & (FoodTraits.Gluten | FoodTraits.Wheat));
     }
 

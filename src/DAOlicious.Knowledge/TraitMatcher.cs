@@ -157,6 +157,16 @@ public sealed partial class TraitMatcher
             return (e.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
         }
 
+        var without = Fold($"{canonicalWithout} {rawWithout}");
+        var excluded = Excludes(FindLongestMatches(without, Fold(JoinHyphens($"{canonicalWithout} {rawWithout}"))));
+        if (Occurrences(without, "gluten", TraitMatchMode.Word).Any())
+        {
+            excluded |= FoodTraits.Gluten;
+        }
+
+        // A substitute without gluten is not made of spelt or wheat protein either.
+        var settled = excluded.HasFlag(FoodTraits.Gluten) ? along | FoodTraits.Wheat : along;
+
         var matched = found.ConvertAll(f => f.Entry);
         var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | Own(e, e.Contains));
         // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
@@ -168,7 +178,7 @@ public sealed partial class TraitMatcher
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | BakeMayOf(f, text, qualified) | PlantSubstituteMayOf(f.Entry, found, text, segments, qualified, along) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | BakeMayOf(f, text, qualified) | (PlantSubstituteMayOf(f.Entry, found, text, segments, qualified) & ~settled) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
@@ -179,8 +189,6 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = Excludes(FindLongestMatches(
-            Fold($"{canonicalWithout} {rawWithout}"), Fold(JoinHyphens($"{canonicalWithout} {rawWithout}"))));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;

@@ -10,8 +10,11 @@ namespace DAOlicious.Knowledge;
 /// <param name="MayContain">What the substitute may hold instead.</param>
 /// <param name="Keys">Only these entries, also when they only may hold the replaced trait; null = any that surely holds it.</param>
 /// <param name="NotKeys">Entries whose substitute is no such product.</param>
+/// <param name="Binders">The part of <paramref name="MayContain"/> a named plant leaves open: a soy sausage may be bound with egg.</param>
+/// <param name="Flavoured">true = a plant in front of the food is its flavour ("Mandel-Eis"), only "aus" or "-basis" names the base.</param>
 public sealed record PlantSubstitute(
-    FoodTraits Replaces, FoodTraits MayContain, IReadOnlyList<string>? Keys, IReadOnlyList<string> NotKeys);
+    FoodTraits Replaces, FoodTraits MayContain, IReadOnlyList<string>? Keys, IReadOnlyList<string> NotKeys,
+    FoodTraits Binders, bool Flavoured);
 
 /// <summary>
 /// "Veganer Rahm" holds no milk, but it is made of soy, oats, almonds or something else, and the
@@ -21,23 +24,35 @@ public sealed record PlantSubstitute(
 public sealed partial class TraitMatcher
 {
     /// <summary>
-    /// What the line may hold because a qualifier replaced the animal food of this match. A curated plant
-    /// product on the line ("Pflanzenkäse") and a named plant already say what is in it.
+    /// What the line may hold because a qualifier replaced the animal food of this match. Each
+    /// replaced trait takes the first rule that fits: a St. Galler Bratwurst holds meat and milk, and
+    /// "vegetarisch" replaces only the meat. A curated plant product on the line ("Pflanzenkäse")
+    /// already says what stands in for the milk.
     /// </summary>
     private FoodTraits PlantSubstituteMayOf(
-        TraitEntry entry, List<(TraitEntry Entry, int End)> found, string text, List<int> segments, FoodTraits removed, FoodTraits along)
+        TraitEntry entry, List<(TraitEntry Entry, int End)> found, string text, List<int> segments, FoodTraits removed)
     {
-        var rule = _plantSubstitutes.FirstOrDefault(r => Fits(r, entry));
-        if (rule is null
-            || (rule.Replaces & removed & (entry.Contains | entry.MayContain)) == FoodTraits.None
-            || found.Any(f => f.Entry.States && f.Entry.Key.StartsWith("pflanzen", StringComparison.Ordinal))
-            || found.Any(f => f.Entry == entry && NamesPlant(text, f.End - entry.Key.Length, segments)))
+        // In "Soja-Schnitzel" the soy already took the meat off the cut; it is a meat substitute all the same.
+        var replaced = entry.Cut ? entry with { Contains = entry.Contains | FoodTraits.Meat } : entry;
+        var open = removed & (replaced.Contains | replaced.MayContain);
+        if (found.Any(f => f.Entry.States && f.Entry.Key.StartsWith("pflanzen", StringComparison.Ordinal)))
         {
-            return FoodTraits.None;
+            open &= ~FoodTraits.Milk;
         }
 
-        // A gluten-free substitute is not made of spelt or wheat protein either.
-        return (rule.MayContain & removed) != FoodTraits.None ? rule.MayContain & ~along : rule.MayContain;
+        var may = FoodTraits.None;
+        foreach (var rule in _plantSubstitutes.Where(r => Fits(r, replaced)))
+        {
+            if ((rule.Replaces & open) == FoodTraits.None)
+            {
+                continue;
+            }
+
+            open &= ~rule.Replaces;
+            may |= found.Any(f => f.Entry == entry && NamesPlant(text, f, segments, rule)) ? rule.Binders : rule.MayContain;
+        }
+
+        return may;
     }
 
     private static bool Fits(PlantSubstitute rule, TraitEntry entry) =>
@@ -49,19 +64,26 @@ public sealed partial class TraitMatcher
     /// True when the line names the plant the substitute is made of: right before the food
     /// ("Soja-Joghurt", "Cashew Mozzarella") or as its base ("auf Haferbasis", "aus Soja"). Only within
     /// the food's own part of the line: in "Mandeln, Joghurt" and "Joghurt mit Mandeln" the almonds
-    /// are an ingredient of their own.
+    /// are an ingredient of their own. In front of a bake or batter the plant is the flour
+    /// ("Dinkel-Pfannkuchen") and says nothing about the milk.
     /// </summary>
-    private static bool NamesPlant(string text, int start, List<int> segments)
+    private static bool NamesPlant(string text, (TraitEntry Entry, int End) match, List<int> segments, PlantSubstitute rule)
     {
+        var start = match.End - match.Entry.Key.Length;
         var from = segments.Where(s => s <= start).DefaultIfEmpty(0).Max();
         var to = Math.Min(segments.Where(s => s > start).DefaultIfEmpty(text.Length).Min(), text.Length);
-        return PlantBeforeRegex().IsMatch(text[from..start]) || PlantBaseRegex().IsMatch(text[from..to]);
+        return (!rule.Flavoured && !match.Entry.Contains.HasFlag(FoodTraits.Gluten) && PlantBeforeRegex().IsMatch(text[from..start]))
+            || PlantBaseRegex().IsMatch(text[from..to]);
     }
+
+    /// <summary>Plants in front of the food; hazelnut and coconut are left out, they are usually its flavour.</summary>
+    private const string PlantInFront =
+        "(?:soja|tofu|seitan|hafer|dinkel|reis|mandel|cashew|erbsen|kichererbsen|lupinen|hanf|sonnenblumen|jackfruit)";
 
     private const string Plant =
         "(?:soja|tofu|seitan|hafer|dinkel|reis|mandel|cashew|haselnuss|kokos|erbsen|kichererbsen|lupinen|hanf|sonnenblumen|jackfruit)";
 
-    [GeneratedRegex($"(?:^| ){Plant}(?:n|nuss|kern|protein)? ?$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($"(?:^| ){PlantInFront}(?:n|nuss|kern|protein)? ?$", RegexOptions.CultureInvariant)]
     private static partial Regex PlantBeforeRegex();
 
     [GeneratedRegex($"(?:^| )(?:aus {Plant}|auf (?:der )?basis von {Plant}|{Plant}(?:n|nuss|kern|protein)? ?basis)", RegexOptions.CultureInvariant)]
