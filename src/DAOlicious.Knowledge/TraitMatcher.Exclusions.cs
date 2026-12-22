@@ -22,7 +22,11 @@ public sealed partial class TraitMatcher
     /// <param name="Content">What is in the food.</param>
     /// <param name="Without">What it leaves out.</param>
     /// <param name="ExcludedAt">Where in <paramref name="Content"/> the first exclusion stood; null = none.</param>
-    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt);
+    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt)
+    {
+        /// <summary>The food itself: what stands in front of the first exclusion.</summary>
+        public string InFront => ExcludedAt is { } at ? Content[..at] : Content;
+    }
 
     /// <summary>
     /// Separates asides from the ingredient: purposes ("Öl <b>zum Anbraten</b>") and replaced
@@ -108,7 +112,7 @@ public sealed partial class TraitMatcher
     private static List<(string Name, int Start)> NameHeads(AsideSplit name)
     {
         var heads = NameHeads(name.Content);
-        return name.ExcludedAt is { } at ? [.. heads.Union(NameHeads(name.Content[..at]))] : heads;
+        return name.ExcludedAt is null ? heads : [.. heads.Union(NameHeads(name.InFront))];
     }
 
     private static bool IsAdded((TraitEntry Entry, int End) match, List<(int Start, int End)> added)

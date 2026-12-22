@@ -215,6 +215,7 @@ public sealed class ExclusionThenWithTests
     [InlineData("filet ohne butter mit käse", FoodTraits.Meat | FoodTraits.Fish)]
     [InlineData("filet (ohne butter mit käse)", FoodTraits.Meat | FoodTraits.Fish)]
     [InlineData("schnecken ohne knoblauch mit kräutern", FoodTraits.Molluscs)]
+    [InlineData("bio schnecken ohne knoblauch mit kräutern", FoodTraits.Molluscs)]
     [InlineData("gepökelte zunge ohne fett mit senf", FoodTraits.Meat | FoodTraits.MammalMeat)]
     [InlineData("teig ohne zucker mit sesam", FoodTraits.Gluten | FoodTraits.Wheat)]
     public void NameInFrontOfTheOhne_StillNamesTheFood(string name, FoodTraits expected)
