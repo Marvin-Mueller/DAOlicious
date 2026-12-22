@@ -58,6 +58,9 @@
     /// <summary>Query parameter of the choice (<see cref="RecipeVersion"/>); absent = the best text.</summary>
     public const string Param = "version";
 
+    /// <summary>Name of the cascading value with the left-out lines (<see cref="LeftOutNames"/>).</summary>
+    public const string LeftOutNamesKey = "RecipeLeftOutNames";
+
     /// <summary>
     /// Query for links between the recipe page and cooking mode: <paramref name="untranslated"/>
     /// keeps the German original text (<c>?original=1</c>), <paramref name="version"/> a text as
@@ -69,14 +72,8 @@
         return parts.Length == 0 ? "" : "?" + string.Join('&', parts);
     }
 
-    /// <summary>The adapted view for the party; null when no substitute changes anything.</summary>
-    [Parameter] public AdaptedRecipe? Adapted { get; set; }
-
-    /// <summary>Lines the adapted view leaves out (no substitute, not load-bearing).</summary>
-    [Parameter] public int LeftOut { get; set; }
-
-    /// <summary>Lines whose portion is taken out for this table (<see cref="SplitLines"/>).</summary>
-    [Parameter] public int Split { get; set; }
+    /// <summary>The recipe as the party can cook it.</summary>
+    [Parameter, EditorRequired] public AdaptedView View { get; set; } = AdaptedView.None;
 
     /// <summary>What our version changed; null when the household keeps none.</summary>
     [Parameter] public OwnVersionNote? Own { get; set; }
@@ -93,8 +90,10 @@
     // Our version needs substitutes for the party: "Unsere · Angepasst", the original is a link.
     private bool OursThenAdapted => Own is not null && Adapts && Version != RecipeVersion.Original;
 
-    // Substitutes, or only lines to leave out: both make an adapted view.
-    private bool Adapts => Adapted is not null || LeftOut > 0 || Split > 0;
+    private AdaptedRecipe? Adapted => View.Swaps;
+    private int LeftOut => View.LeftOut;
+    private int Split => View.Split;
+    private bool Adapts => View.Changes;
 
     private static string? Current(bool on) => on ? "page" : null;
 
@@ -120,8 +119,8 @@
         @(" ")<a href="@Link(RecipeVersion.Original)" class="adapt__original">@T["Recipe.Adapt.ShowOriginal"]</a>
     };
 
-    /// <summary>"Weggelassen: …" from <see cref="RecipeIngredients"/>; null when the view leaves nothing out.</summary>
-    [CascadingParameter(Name = RecipeIngredients.LeftOutNamesKey)] public RenderFragment? LeftOutNames { get; set; }
+    /// <summary>"Weggelassen: …" from the ingredient list; null when the view leaves nothing out.</summary>
+    [CascadingParameter(Name = LeftOutNamesKey)] public RenderFragment? LeftOutNames { get; set; }
 
     private bool ShowsAdaptedSummary => Adapts && Version is null;
 

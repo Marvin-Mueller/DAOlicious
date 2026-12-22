@@ -123,13 +123,13 @@ public sealed class MenuBookletBuilder(
 
         var servings = extras.Get(id).Servings ?? recipe.Servings;
         var factor = Portions.Factor(servings, portions);
-        var adapted = AdaptedRecipe.For(SplitLines.WithoutPicked(recipe, party), factor);
+        var adapted = AdaptedRecipe.For(SplitLines.WithoutPicked(recipe, party.People, party.Guests), factor);
         var written = adapted is not null
             && RecipeVariantEndpoints.StateFor(id, recipes, extras, party, jobs, reading, services.CurrentHousehold().Id) is { } state
                 ? RecipeVariantEndpoints.AcceptedVersion(state, id, recipes, party)
                 : null;
         return new MenuRecipe(
-            number, dish, recipe, written, adapted, party, SplitLines.Picked(written ?? recipe, party, table.Weights, portions),
+            number, dish, recipe, written, adapted, party, SplitLines.Picked(written ?? recipe, party.People, party.Guests, table.Weights, portions),
             servings is null ? null : portions, factor);
     }
 
