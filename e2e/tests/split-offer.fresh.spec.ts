@@ -22,8 +22,8 @@ test('Recipe: the why sheet offers to take one portion out before a late line', 
     await page.context().addCookies([{ name: 'dao-fuer', value: encodeURIComponent(`${robinId},${alexId}`), url: page.url() }]);
     await page.goto('/recipe/yellow-pasta-cremefraiche');
 
-    // Tap the ingredient's name in the traffic light's sentence, as a person would.
-    await page.locator('.verdict-panel button[popovertarget^="why-"]', { hasText: /Crème fraîche/ }).first().click();
+    // Tap the ingredient's "i", as a person would.
+    await page.getByRole('button', { name: 'Warum Crème fraîche?' }).first().click();
     const sheet = page.locator('.why-sheet:popover-open');
     await expect(sheet).toBeVisible();
     const offer = sheet.locator('[data-split-offer]');

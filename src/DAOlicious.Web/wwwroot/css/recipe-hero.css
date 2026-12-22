@@ -208,3 +208,52 @@ body:has(.recipe__bar) .topbar { display: none; }
     .recipe-hero + .recipe__layout .recipe__header:has(.recipe__kicker) { margin-top: calc(-1 * var(--space-12) + var(--space-5)); }
     .recipe-hero + .recipe__layout .recipe__kicker { color: var(--color-text); }
 }
+
+/* From 64rem the recipe splits like an open cookbook (redesign R5): the photo stands still on
+   the left, full height next to the rail, and the text scrolls on the right in one reading
+   column (ingredients, steps, the rest), so nothing floats beside the steps. The buttons stay on
+   the photo's corners, the dock floats under the text. */
+@media (min-width: 64rem) {
+    :root { --split-w: calc((100vw - var(--rail-space)) * 0.46); }
+    /* A notice before the recipe (deleted, restored) moves over with the text, off the photo. */
+    .recipe:has(> .recipe-hero),
+    .main > .notice:has(~ .recipe > .recipe-hero) {
+        max-width: none;
+        margin-left: calc(var(--split-w) - max(0px, (100vw - var(--rail-space) - var(--page-max)) / 2) - var(--gutter));
+    }
+    .recipe > .recipe-hero {
+        position: fixed;
+        z-index: 0;
+        inset: 0 auto 0 var(--rail-space);
+        width: var(--split-w);
+        height: auto;
+        max-height: none;
+        margin: 0;
+        border-radius: 0;
+        aspect-ratio: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .recipe > .recipe-hero .recipe__hero { animation: none; }
+    .recipe:has(> .recipe-hero) > .recipe__bar {
+        position: fixed;
+        inset: var(--space-4) auto auto calc(var(--rail-space) + var(--space-4));
+        width: calc(var(--split-w) - 2 * var(--space-4));
+    }
+    .recipe-hero + .recipe__layout {
+        display: block;
+        max-width: 47.5rem;
+        padding: var(--space-6) var(--space-6) 0;
+    }
+    .recipe-hero + .recipe__layout .recipe__header,
+    .recipe-hero + .recipe__layout .recipe__header:has(.recipe__kicker) { margin-top: 0; }
+    .recipe-hero + .recipe__layout .recipe__aside {
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+    body:has(.recipe > .recipe-hero) .section-dock[data-section-dock],
+    body:has(.recipe > .recipe-hero) .recipe__timers {
+        left: calc(var(--rail-space) + var(--split-w) + var(--space-6));
+    }
+}

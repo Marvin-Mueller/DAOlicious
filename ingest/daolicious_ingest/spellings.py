@@ -3,11 +3,15 @@
 import re
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
-# "noriblätter", the cabbage "Pack Choi" is "pak choi".
+# "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss names count as spellings too:
+# "Gschwellti" are potatoes boiled in their skin, "Cervelas" the sausage "Cervelat".
 _SPELLINGS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter\b"), "noriblätter"),
     (re.compile(r"^nori[-\s]*blatt\b"), "noriblatt"),
     (re.compile(r"^pa(?:c?ks?)[-\s]*cho[iy]\b"), "pak choi"),
+    (re.compile(r"^cervelas?\b"), "cervelat"),
+    (re.compile(r"^gschwellti\b"), "kartoffel"),
+    (re.compile(r"^vanille[-\s]+extrakt\b"), "vanilleextrakt"),
 ]
 
 # A colour written after a one-word noun, inflected to fit it: "Pfeffer, weißer". White and

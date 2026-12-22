@@ -8,7 +8,7 @@ import { test as plain, type Page } from '@playwright/test';
 // specs of the other projects are not disturbed.
 const recipe = 'yellow-kartoffelstock';
 test.describe.configure({ mode: 'serial' }); // one recipe, one heart
-const slowPosts = (page: Page, status = 0) => page.route('**/recipes/favorite', async route => {
+const slowPosts = (page: Page, status = 0) => page.context().route('**/recipes/favorite', async route => {
   await new Promise(resolve => setTimeout(resolve, 800));
   if (status) await route.fulfill({ status });
   else await route.continue();
@@ -76,7 +76,7 @@ plain('Instant: a failed save brings the old state back and says so', async ({ p
   await page.waitForTimeout(300); // the page handles the second failure right after it lands
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
 
-  await page.unroute('**/recipes/favorite');
+  await page.context().unroute('**/recipes/favorite');
   await page.reload();
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
 });

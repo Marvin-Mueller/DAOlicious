@@ -26,6 +26,9 @@ public sealed partial class DiaryEndpointTests
 
         Assert.Contains("action=\"/diary/no-symptoms\"", page, StringComparison.Ordinal);
         Assert.Contains($"name=\"day\" value=\"{Day(1)}\"", page, StringComparison.Ordinal);
+        // The tap shows the state at once (js/instant.js); an earlier action's toast stays gone in the re-render.
+        Assert.Matches("action=\"/diary/no-symptoms\"[^>]*data-instant=\"done\"[^>]*data-instant-refresh=\"added\"", page);
+        Assert.Matches("<span class=\"tried__state tried__state--ok\" hidden data-instant-done", page);
         Assert.Contains("1 Mahlzeit zählt nicht mit", page, StringComparison.Ordinal);
     }
 
