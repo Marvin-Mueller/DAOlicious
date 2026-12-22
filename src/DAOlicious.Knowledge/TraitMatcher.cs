@@ -94,11 +94,14 @@ public sealed partial class TraitMatcher
          "stange", "stangen", "ringe", "knolle", "knollen"];
 
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
+    private readonly IReadOnlyList<PlantSubstitute> _plantSubstitutes;
 
-    private TraitMatcher(IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers)
+    private TraitMatcher(
+        IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers, IReadOnlyList<PlantSubstitute> plantSubstitutes)
     {
         Entries = entries;
         _qualifiers = qualifiers;
+        _plantSubstitutes = plantSubstitutes;
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>
@@ -155,17 +158,29 @@ public sealed partial class TraitMatcher
             return (e.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
         }
 
+        var without = $"{canonicalWithout} {rawWithout}";
+        var excluded = Excludes(FindInText(without));
+        if (Occurrences(Fold(without), "gluten", TraitMatchMode.Word).Any())
+        {
+            excluded |= FoodTraits.Gluten;
+        }
+
+        // A substitute without gluten is not made of spelt or wheat protein either.
+        var settled = excluded.HasFlag(FoodTraits.Gluten) ? along | FoodTraits.Wheat : along;
+
         var matched = found.ConvertAll(f => f.Entry);
         var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | Own(e, e.Contains));
         // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
         // pork" or "might be mammal meat" of the head word does not apply. Only within the part
         // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
         // still be pork or beef (alpha-gal must not be hidden by a neighbour).
-        var named = NamedBySpecies(found, SegmentStarts(text, canonicalContent, rawContent));
+        var segments = SegmentStarts(text, canonicalContent, rawContent);
+        var named = NamedBySpecies(found, segments);
+        var line = IngredientLine.Of(text, segments, canonicalContent);
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | BakeMayOf(f, text, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | BakeMayOf(f, text, qualified) | (PlantSubstituteMayOf(f, found, line, qualified) & ~settled) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
@@ -176,8 +191,6 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var without = $"{canonicalWithout} {rawWithout}";
-        var excluded = Excludes(FindInText(without));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
