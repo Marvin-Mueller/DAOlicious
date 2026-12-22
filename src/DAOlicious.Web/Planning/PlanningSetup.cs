@@ -10,6 +10,7 @@ public static class PlanningSetup
     {
         _ = services.AddTransient<GuestHost>();
         _ = services.AddTransient<VoteGuests>();
+        _ = services.AddTransient<MenuBookletBuilder>();
         return services;
     }
 
