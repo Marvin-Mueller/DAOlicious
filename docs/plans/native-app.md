@@ -101,9 +101,10 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
-| 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2 | no | open |
+| 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
-| 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
+| 18c-4b `app-recipe-adapted` | The household's recipes in the app (list, recipe page, sheets) from `DeviceData`, rated for the default "Today for"; adapted view with its switch, our version and the original, amounts for the party, the note | UI half: yes | done (#819), see "Household's recipes as built" |
+| 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite, note and portions as native sheets, sent through the outbox; photos over the device token and cached | UI half: yes | open, after 18c-4b |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
 | 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
@@ -193,14 +194,18 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
   sheets first; a link back to the page underneath only closes them.
 - iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
 - Android puts the web view at its full height into a nested scroll view: a web view alone does not
-  pass its scrolling on to the bottom sheet. Built in CI, not yet tried on a device or emulator.
+  pass its scrolling on to the bottom sheet. The dialog brings its own Material 3 theme, because
+  MAUI's activity theme lacks the colours of the drag handle. Built in CI, not yet tried on a device
+  or emulator.
+- A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
+  over it.
 
 **Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
 bars, put together from the same parts as the web's `RecipeDetail`:
 
 - Shared parts: `VerdictSummary`, `RecipeLine` (one ingredient line), `RecipeSteps`, and below them
   `AmountLine`, `CheckLine`, `AdaptedText`. The web page keeps what needs the household's stores
-  (adapted view, split portions, homemade lines, photos) and puts it into their slots.
+  (homemade lines, photos, changing portions) and puts it into their slots.
 - `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
   sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
 - `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
@@ -209,12 +214,27 @@ bars, put together from the same parts as the web's `RecipeDetail`:
 - The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
   code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
 
+**Household's recipes as built (18c-4b).** `DeviceRecipes` (`DAOlicious.App.Core`) is what every recipe
+screen reads: the household's recipes when signed in, else the samples, rated on the device for the
+default "Today for". Pages inherit `RecipesView` and read again when it raises `Changed`.
+
+- It loads after a sign-in, when the app comes back and on a pull, and keeps what it has without a
+  connection. When a sign-in ends, here or on the server, it deletes the household from the device.
+- `/stored-recipes` also carries the original next to our version, and favourite, corrected portions
+  and note (`AppRecipeExtras`). The amounts need the portions; the favourite waits for 18c-4f.
+- `AdaptedView` and `LeftOutLines` (`DAOlicious.UI`) decide what the adapted view changes, for both
+  pages; `SwappedLine`, `SplitLine` and `RecipeAdaptSwitch` draw it. A why or swap sheet carries the
+  chosen text in `?version=`, because our version and the original have different reasons.
+- The file lies in a folder of its own that is left out of backups (`HouseholdFile`).
+- Not in the app yet: versions written by a language model (the app shows the marked substitutes),
+  homemade lines, hard-to-find hints, choosing "Today for" (18c-3h).
+
 **Sign-in as built (18c-5).** `AppSession` in `DAOlicious.App.Core` runs the exchange (options,
 dialog, token) and holds who is signed in; `Accounts/` in the app has the two system dialogs and
 the safe. Decisions later stages build on:
 
 - The app starts without a wall: while nobody is signed in the list shows the samples and a
-  line with the way to sign in. 18c-4 replaces the samples with the household from the cache.
+  line with the way to sign in; signed in, the household's own recipes take their place.
 - A start without a connection stays signed in; only a server that refuses the token ends the
   session. Signing out needs the server, otherwise the token would stay valid there.
 - An app sends no `Origin` header, so Identity's own origin check refused every app. The server
@@ -248,7 +268,7 @@ second version for the app and 18c-4 can move pages without touching these spots
   from the page to the presenting view (`AppleFrame.OnScreen`); check it with the first page that
   shares (18c-4).
 - A changed verdict has no haptic yet: nothing in the app changes one until "Today for" moves
-  (18c-3e). It then calls `DeviceBridge.Vibrate`.
+  (18c-3h). It then calls `DeviceBridge.Vibrate`.
 
 ### Data on the device (18c-2b2)
 
@@ -278,17 +298,15 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   when a sign-in happens meanwhile, and sends only what waited before it started; later changes
   go with the next run.
 
-For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
+Recipe photos are not cached yet (18c-4f), and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
 picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
 app open.
 
-For the stage that puts `DeviceData` into the app (18c-5 only signs in): give the `HttpClient`
-automatic decompression, and ask before signing out while changes wait (`SignOutAsync` deletes
-them). The file holds the diary, which is health data: give it the system's file protection and
-keep it out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
-the account: the check deletes everything that waits when the account is another one, so a change a
-screen writes before it would be lost.
+For the first stage that writes from a screen (18c-4d, 18c-4f): ask before signing out while changes
+wait, because the end of a sign-in deletes them. Finish a sign-in only after a `SendAsync` or
+`SyncAsync` has checked the account: the check deletes everything that waits when the account is
+another one, so a change a screen writes before it would be lost.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
