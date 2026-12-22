@@ -191,8 +191,8 @@ case "${1:-}" in
     platform=android app=$2
     PAGES="$PAGES
 widgets /widgets"
-    probe
     activity=$(adb shell cmd package resolve-activity --brief "$app" | tail -1 | tr -d '\r')
+    probe || true
     take
     ;;
   fetch)
