@@ -33,9 +33,13 @@ Crustaceans shrimp
 Fish aal
 Fish aalrutte
 Fish aesche
+Fish aiglefin
 Fish aitel
 Fish albacore
+Fish anchois
 Fish anchovi
+Fish anchovy
+Fish anguille
 Fish bacalao
 Fish baccala
 Fish barbe
@@ -45,34 +49,56 @@ Fish baudroie
 Fish beizlachs
 Fish blauhai
 Fish blauleng
+Fish bluefish
 Fish bottarga
 Fish brachme
 Fish brachse
 Fish brachsme
 Fish branzino
 Fish brasse
+Fish bream
+Fish brochet
 Fish brosme
 Fish bueckling
 Fish butterfisch
 Fish buttermakrele
 Fish buttfilet
 Fish cabillaud
+Fish carp
+Fish carrelet
+Fish catfish
+Fish caviar
 Fish cobia
+Fish cod
+Fish codfish
+Fish coley
 Fish colin
 Fish conger
 Fish congeraal
 Fish daurade
 Fish doebel
+Fish dogfish
 Fish dorade
 Fish dornhai
 Fish dorsch
 Fish dorschleber
+Fish dover sole
 Fish drachenkopf
+Fish eel
+Fish eglefin
 Fish egli
 Fish escolar
+Fish espadon
 Fish felchen
+Fish filet de sole
+Fish filets de sole
 Fish fisch
+Fish fisch kuchen
+Fish fischkuchen
 Fish fischleber
+Fish fish
+Fish fletan
+Fish flounder
 Fish flunder
 Fish flussaal
 Fish flussbarbe
@@ -102,12 +128,17 @@ Fish gravedlachs
 Fish gravlachs
 Fish gravlax
 Fish grouper
+Fish haddock
 Fish hai
+Fish hake
+Fish halibut
 Fish hamachi
+Fish hareng
 Fish hausgebeizter lachs
 Fish hecht
 Fish heilbutt
 Fish hering
+Fish herring
 Fish hiramasa
 Fish hoki
 Fish huchen
@@ -119,22 +150,32 @@ Fish karpfen
 Fish kaviar
 Fish kingfish
 Fish kingklip
+Fish kipper
 Fish kliesche
 Fish knurrhahn
 Fish koehler
 Fish kretzer
 Fish lachs
 Fish lachsforelle
+Fish lemon sole
 Fish leng
+Fish lieu jaune
+Fish lieu noir
 Fish limande
+Fish lingcod
 Fish lodde
 Fish lotte
 Fish loup de mer
+Fish lox
 Fish lumb
+Fish lumpfish
+Fish mackerel
 Fish mahi
 Fish mahi mahi
 Fish mahimahi
 Fish makrele
+Fish maquereau
+Fish maquereaux
 Fish maraene
 Fish marlin
 Fish masago
@@ -143,12 +184,23 @@ Fish meeraal
 Fish meeraesche
 Fish meerbarbe
 Fish merlan
+Fish merlu
 Fish merluza
 Fish merluzzo
+Fish monkfish
+Fish morue
+Fish mullet
 Fish nagelrochen
 Fish omble
 Fish pangasius
+Fish perch
+Fish perche
+Fish pike
+Fish pike perch
+Fish pilchard
+Fish plaice
 Fish ploetze
+Fish poisson
 Fish pollack
 Fish pollock
 Fish quappe
@@ -159,25 +211,39 @@ Fish raeucherforelle
 Fish raeucherlachs
 Fish raeucherstoer
 Fish raeucherwels
+Fish raie
 Fish rapfen
 Fish raubwels
 Fish rauchlachs
+Fish redfish
 Fish reinanke
 Fish renke
 Fish rochen
+Fish rockfish
 Fish rogen
 Fish rollmops
 Fish rotauge
 Fish rotbarbe
 Fish rotzunge
 Fish rouget
+Fish sablefish
 Fish saibling
+Fish saithe
+Fish salmon
+Fish salmon trout
+Fish saltfish
+Fish sandre
 Fish sardelle
 Fish sardine
+Fish saumon
+Fish saumon fume
 Fish schleie
 Fish schnapper
 Fish scholle
 Fish schwertfisch
+Fish sea bass
+Fish seabass
+Fish seabream
 Fish seeaal
 Fish seehecht
 Fish seelachs
@@ -186,14 +252,21 @@ Fish seewolf
 Fish seezunge
 Fish silberwels
 Fish skrei
+Fish smoked salmon
+Fish smoked trout
 Fish snapper
+Fish sole
+Fish sprat
 Fish sprotte
 Fish steinbeisser
 Fish steinbutt
 Fish sterlet
 Fish stint
+Fish stockfish
 Fish stoer
 Fish streifenbarbe
+Fish striped bass
+Fish swordfish
 Fish tarama
 Fish taramosalata
 Fish thon
@@ -201,21 +274,30 @@ Fish thunfisch
 Fish tilapia
 Fish tobiko
 Fish tonno
+Fish trout
 Fish truesche
 Fish trueschenleber
-Fish turbot
+Fish truite
+Fish truite fumee
 Fish tuna
+Fish turbot
 Fish unagi
 Fish waller
 Fish wels
 Fish welsfilet
+Fish whitebait
+Fish whitefish
+Fish whiting
 Fish wittling
 Fish wolfsbarsch
 Fish zander
+Molluscs achatschnecke
 Molluscs auster
 Molluscs calamar
 Molluscs kalmar
 Molluscs krake
+Molluscs meeresschnecke
+Molluscs meerschnecke
 Molluscs muschel
 Molluscs muschelrogen
 Molluscs oktopus
@@ -233,6 +315,7 @@ Molluscs schnecken mit knoblauch kraeuterbutter
 Molluscs schnecken mit knoblauchbutter
 Molluscs schnecken mit kraeuterbutter
 Molluscs sepia
+Molluscs strandschnecke
 Molluscs tintenfisch
 Molluscs tintenfisch kuchen
 Molluscs tintenfischkuchen
@@ -240,12 +323,6 @@ Molluscs tintenfischrogen
 Molluscs vongole
 Molluscs weinberg schnecke
 Molluscs weinbergschnecke
-Fish fischkuchen
-Fish fisch kuchen
-Molluscs achatschnecke
-Molluscs meeresschnecke
-Molluscs meerschnecke
-Molluscs strandschnecke
 Molluscs wellhornschnecke
 
 ## deliberate: The egg is the dish itself (fried, scrambled, quail or duck egg); a swap would be another dish.
@@ -534,6 +611,12 @@ Fish dashi
 Fish fischfond
 Fish fischgelatine
 Fish fischstaebchen
+Fish batonnet de poisson
+Fish batonnets de poisson
+Fish fish finger
+Fish fish fingers
+Fish fish stick
+Fish fish sticks
 Fish surimi
 Fish worcester
 
@@ -888,6 +971,18 @@ Gluten fettuccine
 Wheat fettuccine
 Gluten fischstaebchen
 Wheat fischstaebchen
+Gluten batonnet de poisson
+Gluten batonnets de poisson
+Gluten fish finger
+Gluten fish fingers
+Gluten fish stick
+Gluten fish sticks
+Wheat batonnet de poisson
+Wheat batonnets de poisson
+Wheat fish finger
+Wheat fish fingers
+Wheat fish stick
+Wheat fish sticks
 Gluten fladenbrot
 Wheat fladenbrot
 Gluten flammkuchen

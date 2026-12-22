@@ -1896,3 +1896,22 @@ Butter, Schnecken                      => Milk ; -
 300 g Quorn-Hackfleisch-Mischung       => Egg, Meat ; Gluten, Wheat, Milk, MammalMeat, Pork
 1 Tofu-Hackbraten                      => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
 100 g Sonnenblumenhack                 => - ; -
+
+# --- English and French fish names (fish-names-languages) ---
+2 salmon fillets, skin on              => Fish ; -
+200 g smoked salmon                    => Fish ; -
+400 g filet de saumon                  => Fish ; -
+100 g saumon fumé                      => Fish ; -
+300 g haddock                          => Fish ; -
+2 truites                              => Fish ; -
+200 g mackerel fillets                 => Fish ; -
+500 g cod fillet                       => Fish ; -
+4 anchovies                            => Fish ; -
+2 EL fish sauce                        => Fish ; -
+8 fish fingers                         => Fish, Gluten, Wheat ; -
+400 g sea bass                         => Fish ; -
+1 filet de sole                        => Fish ; -
+200 g shellfish                        => - ; Crustaceans, Molluscs
+1 Salmon pie                           => Fish ; -
+100 g caviar d'aubergine               => Nightshades ; -
+1 Prise Salz (Salmonellen vermeiden)   => - ; -

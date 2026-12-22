@@ -168,6 +168,12 @@ public sealed partial class SighiProfileRepository
             ("kochschinken", ["hinterschinken"]),
             ("thunfisch", ["thon", "tuna", "tonno", "albacore"]),
             ("mahi mahi", ["mahimahi", "mahi"]),
+            // English and French names of listed fish [FNL].
+            ("makrele", ["mackerel", "maquereau", "maquereaux"]),
+            ("hering", ["herring", "hareng"]),
+            ("sardelle", ["anchovy", "anchois"]),
+            ("forelle", ["trout", "truite"]),
+            ("seelachs", ["saithe", "coley", "lieu noir"]),
             ("mozzarella", ["mozzarella-perlen", "mozzarellaperlen", "mozzarellakugeln"]),
             ("konfitüre", ["apfelgelee"]),
             ("säfte verträglich", ["cassissaft"]),

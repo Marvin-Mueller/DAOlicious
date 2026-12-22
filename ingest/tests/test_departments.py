@@ -117,6 +117,15 @@ def test_the_glaze_for_eel_is_a_sauce() -> None:
     assert department_of("Unagi") == "meat-fish"
 
 
+def test_foreign_fish_names_are_fish() -> None:
+    for name in ("Smoked salmon", "Saumon fumé", "Haddock", "Cod fillets", "Filet de truite", "Sea bass", "Eels"):
+        assert department_of(name) == "meat-fish", name
+    assert ingredient_icons.icon_of("Salmon fillets") == "salmon"
+    assert ingredient_icons.icon_of("Haddock") == "fish"
+    assert department_of("Fish sauce") == "pantry"
+    assert department_of("Milkshake") == "other"
+
+
 def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
     for name in (
         "Gravlax",

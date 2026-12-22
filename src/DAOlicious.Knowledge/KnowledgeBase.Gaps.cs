@@ -75,11 +75,35 @@ public sealed partial class KnowledgeBase
     /// A bare name that only says what may be in it answers for the plain food. "Filet" stops
     /// answering at a drying, pickling or filling word anywhere in the line; a mixture nobody
     /// named ("Gemüse") at any word that is not known to add nothing, because too many ready
-    /// products are called that ("im Teigmantel", "in Panade").
+    /// products are called that ("im Teigmantel", "in Panade"). So does a name from another language
+    /// ("Salmon"), whose dishes ("Salmon pie") the lists do not know.
     /// </summary>
-    private bool AnswersFor(TraitEntry entry, string line) =>
-        entry.Mixture ? allergenFree.AddsNothing(line, entry.Key)
-        : entry.Mode != TraitMatchMode.Name || entry.Contains != FoodTraits.None || !allergenFree.IsChanged(line);
+    private bool AnswersFor(TraitEntry entry, string line) => entry switch
+    {
+        { Mixture: true } => allergenFree.AddsNothing(line, entry.Key),
+        { Foreign: true } => allergenFree.AddsNothingForeign(line, entry.Key),
+        _ => entry.Mode != TraitMatchMode.Name || entry.Contains != FoodTraits.None || !allergenFree.IsChanged(line),
+    };
+
+    /// <summary>
+    /// Histamine of a name, open where the line says more about a foreign name than the lists know ("Trout with
+    /// mustard"): the fish alone would rate the dish too mildly. The worst class stands, no matter what else is in it.
+    /// </summary>
+    private HistamineProfile? HistamineInDish(TraitMatch match, string canonicalName, string? rawText)
+    {
+        var histamine = HistamineOfName(canonicalName, match.Contains);
+        if (histamine is null or { Class: ToleranceClass.Avoid } || !IsUnknownForeignDish(match, $"{canonicalName} {rawText}"))
+        {
+            return histamine;
+        }
+
+        // Without the fish the rest of the name may still be known ("Trout curry").
+        return HistamineOfName(canonicalName, match.Contains & ~FoodTraits.Fish) is { Class: ToleranceClass.Avoid } rest ? rest : null;
+    }
+
+    private bool IsUnknownForeignDish(TraitMatch match, string line) =>
+        match.Entries.Where(e => e.Foreign).ToList() is { Count: > 0 } foreign
+            && !foreign.Any(e => allergenFree.AddsNothingForeign(line, e.Key));
 
     /// <inheritdoc />
     public bool LeavesFoodOpen(string canonicalName, string rawText)

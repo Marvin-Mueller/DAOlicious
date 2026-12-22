@@ -33,6 +33,7 @@ public sealed class AllergenFreeFoods
     private readonly string[] _changing;
     private readonly string[] _coatings;
     private readonly HashSet<string> _addsNothing;
+    private readonly HashSet<string> _foreignAddsNothing;
     private readonly string[] _endings;
     private readonly int _longestFood;
 
@@ -56,6 +57,7 @@ public sealed class AllergenFreeFoods
         _changing = [.. Folded(raw.Changing ?? [])];
         _coatings = [.. Folded(raw.Coatings ?? [])];
         _addsNothing = [.. Folded(raw.AddsNothing ?? [])];
+        _foreignAddsNothing = [.. Folded(raw.ForeignAddsNothing ?? [])];
         _endings = [.. Folded(raw.Endings ?? [])];
         _longestFood = _foods.Max(f => f.Split(' ').Length);
         _ownWords = [];
@@ -109,8 +111,24 @@ public sealed class AllergenFreeFoods
         ArgumentNullException.ThrowIfNull(name);
         var own = name.Split(' ');
         return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .All(word => own.Contains(word) || _addsNothing.Contains(word) || Stems(word, AdjectiveEndings).Any(_describing.Contains));
+            .All(word => own.Contains(word) || AddsNothing(word));
     }
+
+    /// <summary>
+    /// The same for a name from another language ("2 smoked salmon fillets"): with the words of that
+    /// language, and the name also in the plural or joined to a cut.
+    /// </summary>
+    public bool AddsNothingForeign(string line, string name)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(name);
+        var own = name.Split(' ');
+        return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .All(word => own.Any(o => TraitMatcher.IsWithCuts(o, word)) || _foreignAddsNothing.Contains(word) || AddsNothing(word));
+    }
+
+    private bool AddsNothing(string word) =>
+        _addsNothing.Contains(word) || Stems(word, AdjectiveEndings).Any(_describing.Contains);
 
     /// <summary>The folded text without its amounts and other words that add nothing ("2 Stück Zucchini" → "zucchini").</summary>
     public string WithoutFillers(string text)
@@ -233,6 +251,7 @@ public sealed class AllergenFreeFoods
         IReadOnlyList<string>? Changing,
         IReadOnlyList<string>? Coatings,
         IReadOnlyList<string>? AddsNothing,
+        IReadOnlyList<string>? ForeignAddsNothing,
         IReadOnlyList<string>? Describing);
 
     private sealed record GroupRaw(string? Reason, IReadOnlyList<string>? Foods, IReadOnlyList<string>? Names, IReadOnlyList<string>? Describing);
