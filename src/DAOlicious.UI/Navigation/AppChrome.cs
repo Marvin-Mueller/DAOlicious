@@ -6,30 +6,30 @@ namespace DAOlicious.Web.Navigation;
 public static class AppChrome
 {
     /// <summary>Chrome of a tab's first page.</summary>
-    /// <param name="texts">Texts in the reader's language.</param>
+    /// <param name="t">Texts in the reader's language.</param>
     /// <param name="tab">The tab.</param>
-    public static PageChrome ForTab(Texts texts, AppTab tab)
+    public static PageChrome ForTab(Texts t, AppTab tab)
     {
-        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(tab);
-        return new(texts[tab.TextKey]) { Actions = [Help(texts, tab.Path), Settings(texts)] };
+        return new(t[tab.TextKey]) { Actions = [Help(t, tab.Path), Settings(t)] };
     }
 
     /// <summary>Help for the page it is tapped on.</summary>
-    /// <param name="texts">Texts in the reader's language.</param>
+    /// <param name="t">Texts in the reader's language.</param>
     /// <param name="from">Path of that page; null on the help pages themselves.</param>
-    public static ChromeItem Help(Texts texts, string? from)
+    public static ChromeItem Help(Texts t, string? from)
     {
-        ArgumentNullException.ThrowIfNull(texts);
-        return new("help", "help", texts["Help.Title"],
+        ArgumentNullException.ThrowIfNull(t);
+        return new("help", "help", t["Help.Title"],
             new ChromeOpen(from is null ? "/help" : $"/help?from={Uri.EscapeDataString(from)}"));
     }
 
     /// <summary>Household and settings.</summary>
-    /// <param name="texts">Texts in the reader's language.</param>
-    public static ChromeItem Settings(Texts texts)
+    /// <param name="t">Texts in the reader's language.</param>
+    public static ChromeItem Settings(Texts t)
     {
-        ArgumentNullException.ThrowIfNull(texts);
-        return new("settings", "users", texts["Nav.Settings.Button"], new ChromeOpen("/profile"));
+        ArgumentNullException.ThrowIfNull(t);
+        return new("settings", "users", t["Nav.Settings.Button"], new ChromeOpen("/profile"));
     }
 }

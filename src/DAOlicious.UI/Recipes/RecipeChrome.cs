@@ -62,47 +62,47 @@ public static class RecipeChrome
     public const string FavoritePath = "/recipes/favorite", DeletePath = "/recipes/delete", DeleteOwnPath = "/recipes/our-version/delete";
 
     /// <summary>The bars for one recipe.</summary>
-    /// <param name="texts">Texts in the reader's language.</param>
+    /// <param name="t">Texts in the reader's language.</param>
     /// <param name="recipe">What they depend on.</param>
-    public static PageChrome For(Texts texts, RecipeChromeState recipe)
+    public static PageChrome For(Texts t, RecipeChromeState recipe)
     {
-        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
         return new(recipe.Title)
         {
             Actions =
             [
-                new("favorite", "heart", texts["Recipe.Favorite"], new ChromeChange(FavoritePath, recipe.Id)) { Pressed = recipe.Favorite },
+                new("favorite", "heart", t["Recipe.Favorite"], new ChromeChange(FavoritePath, recipe.Id)) { Pressed = recipe.Favorite },
             ],
-            Menu = [.. Menu(texts, recipe)],
-            Dock = [.. Dock(texts, recipe)],
+            Menu = [.. Menu(t, recipe)],
+            Dock = [.. Dock(t, recipe)],
         };
     }
 
-    private static IEnumerable<ChromeItem> Menu(Texts texts, RecipeChromeState recipe)
+    private static IEnumerable<ChromeItem> Menu(Texts t, RecipeChromeState recipe)
     {
-        yield return new("share", "share", texts["Recipe.Share"], new ChromeSheet(ShareSheet));
-        yield return new("note", "notebook", texts[recipe.HasNote ? "Recipe.More.NoteEdit" : "Recipe.Note.Add"], new ChromeSheet(NoteSheet));
-        yield return new("portions", "users", texts["Portions.Fix"], new ChromeSheet(PortionsSheet));
+        yield return new("share", "share", t["Recipe.Share"], new ChromeSheet(ShareSheet));
+        yield return new("note", "notebook", recipe.HasNote ? t["Recipe.More.NoteEdit"] : t["Recipe.Note.Add"], new ChromeSheet(NoteSheet));
+        yield return new("portions", "users", t["Portions.Fix"], new ChromeSheet(PortionsSheet));
         if (recipe.CanAddPhoto)
         {
-            yield return new("photo", "camera", texts["Recipe.Media.AddPhoto"], new ChromeSheet(PhotoSheet));
+            yield return new("photo", "camera", t["Recipe.Media.AddPhoto"], new ChromeSheet(PhotoSheet));
         }
 
         if (recipe.CanAddVideo)
         {
-            yield return new("video", "play", texts["Recipe.Media.AddVideo"], new ChromeSheet(VideoSheet));
+            yield return new("video", "play", t["Recipe.Media.AddVideo"], new ChromeSheet(VideoSheet));
         }
 
         if (recipe.TriedPath is { } tried)
         {
-            yield return new("tried", "star", texts["Recipe.Tried"], new ChromeOpen(tried));
+            yield return new("tried", "star", t["Recipe.Tried"], new ChromeOpen(tried));
         }
 
-        yield return new("print", "printer", texts["Recipe.Print"], new ChromePrint());
+        yield return new("print", "printer", t["Recipe.Print"], new ChromePrint());
         if (recipe.SourceUrl is { } source)
         {
-            yield return new("source", "external", texts["Recipe.More.Original"], new ChromeSource(source));
+            yield return new("source", "external", t["Recipe.More.Original"], new ChromeSource(source));
         }
 
         if (recipe.Deleted)
@@ -110,36 +110,36 @@ public static class RecipeChrome
             yield break;
         }
 
-        yield return new("homemade", "bowl", texts["Homemade.Title"], new ChromeSheet(HomemadeSheet));
-        yield return new("edit", "pencil", texts["Recipe.Edit"], new ChromeOpen($"/recipe/{Uri.EscapeDataString(recipe.Id)}/edit"));
+        yield return new("homemade", "bowl", t["Homemade.Title"], new ChromeSheet(HomemadeSheet));
+        yield return new("edit", "pencil", t["Recipe.Edit"], new ChromeOpen($"/recipe/{Uri.EscapeDataString(recipe.Id)}/edit"));
         if (recipe.HasOwn)
         {
             // The original shows again and our version is gone for good, so this one asks first.
-            var confirm = new ChromeConfirm(texts["Recipe.DeleteOurs.Text"], texts["Recipe.DeleteOurs.Confirm"]);
-            yield return new("delete-own", "trash", texts["Recipe.DeleteOurs"], new ChromeChange(DeleteOwnPath, recipe.Id, confirm)) { Destructive = true };
+            var confirm = new ChromeConfirm(t["Recipe.DeleteOurs.Text"], t["Recipe.DeleteOurs.Confirm"]);
+            yield return new("delete-own", "trash", t["Recipe.DeleteOurs"], new ChromeChange(DeleteOwnPath, recipe.Id, confirm)) { Destructive = true };
         }
 
         // No question before: the recipe list offers "Undo" right after.
-        yield return new("delete", "trash", texts["Recipe.Delete"], new ChromeChange(DeletePath, recipe.Id)) { Destructive = true };
+        yield return new("delete", "trash", t["Recipe.Delete"], new ChromeChange(DeletePath, recipe.Id)) { Destructive = true };
     }
 
-    private static IEnumerable<ChromeItem> Dock(Texts texts, RecipeChromeState recipe)
+    private static IEnumerable<ChromeItem> Dock(Texts t, RecipeChromeState recipe)
     {
         if (recipe.CookPath is { } cook)
         {
-            yield return new("cook", "play", texts["Recipe.Dock.Cook"], new ChromeOpen(cook));
+            yield return new("cook", "play", t["Recipe.Dock.Cook"], new ChromeOpen(cook));
         }
 
         if (recipe.CanPlan)
         {
-            yield return new("plan", "calendar", recipe.PlanLabel ?? texts["Plan.Cta"], new ChromeSheet(PlanSheet));
+            yield return new("plan", "calendar", recipe.PlanLabel ?? t["Plan.Cta"], new ChromeSheet(PlanSheet));
         }
 
         if (recipe.ShopForm is { } form)
         {
             yield return recipe.OnList
-                ? new("list", "check-strong", texts["Recipe.ShoppingUpdate"], new ChromeSubmit(form)) { Done = true }
-                : new("list", "bag", texts["Recipe.Dock.List"], new ChromeSubmit(form)) { Spoken = texts["Recipe.ShoppingAdd"] };
+                ? new("list", "check-strong", t["Recipe.ShoppingUpdate"], new ChromeSubmit(form)) { Done = true }
+                : new("list", "bag", t["Recipe.Dock.List"], new ChromeSubmit(form)) { Spoken = t["Recipe.ShoppingAdd"] };
         }
     }
 }
