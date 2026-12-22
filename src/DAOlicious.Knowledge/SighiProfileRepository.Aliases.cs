@@ -26,6 +26,18 @@ public sealed partial class SighiProfileRepository
     /// <summary>Trailing words that only describe the kind ("Joghurt nature").</summary>
     private static readonly string[] TrailingKindWords = ["nature", "natur"];
 
+    /// <summary>The name without the words at its end that only describe the kind.</summary>
+    internal static string WithoutTrailingKind(string name)
+    {
+        var text = name.TrimEnd();
+        while (TrailingKindWords.FirstOrDefault(k => text.EndsWith(" " + k, StringComparison.OrdinalIgnoreCase)) is { } kind)
+        {
+            text = text[..^kind.Length].TrimEnd();
+        }
+
+        return text;
+    }
+
     private static readonly string[] PluralEndings = ["n", "s", "e"];
 
     /// <summary>
@@ -138,8 +150,9 @@ public sealed partial class SighiProfileRepository
             ("maisstärke", ["maizena"]),
             ("erbse", ["erbsli"]),
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
-            ("walnuss", ["baumnuss", "baumnusskern"]),
-            ("nüsse", ["haselnuss", "mandel", "mandelblättchen", "mandelstifte", "pistazie", "pekannuss", "paranuss"]),
+            ("walnuss", ["baumnuss"]),
+            ("mandeln", ["mandel", "mandelmus", "rauchmandel"]),
+            ("nüsse", ["haselnuss", "pistazie", "pekannuss", "paranuss"]),
             ("apfel", ["äpfel"]),
             ("kokosnuss", ["kokosraspel", "kokosflocken"]),
             ("agavendicksaft", ["agavensirup"]),
@@ -164,8 +177,7 @@ public sealed partial class SighiProfileRepository
             ("teigwaren", ["bandnudel", "eiernudel", "mie-nudel", "mienudel", "lasagneblatt", "lasagneblätter", "spätzli", "knöpfli", "pastateig", "fettuccine", "orecchiette"]),
             ("küchenkräuter", ["oreganoblättchen", "oreganoblätter"]),
             ("gemüse allgemein", ["lauchzwiebel"]),
-            ("walnuss", ["baumnusshälfte", "walnusskern", "walnusshälfte"]),
-            ("nüsse", ["mandelstift", "mandelsplitter", "mandelmehl", "mandelmus", "mandelkern", "rauchmandel", "haselnusskern", "haselnussmus"]),
+            ("haselnuss", ["haselnussmus"]),
             ("pilze", ["shiitake", "austernpilz", "austernseitling", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
             ("tierische fette", ["butterschmalz", "bratbutter", "ghee"]),
             ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
@@ -268,7 +280,7 @@ public sealed partial class SighiProfileRepository
             ("trockenfleisch", ["bresaola"]),
             (Game, ["wildgulasch", "wildragout"]),
             (FreshWildBoar, ["wildschwein"]),
-            ("cashewnuss", ["cashew", "cashewkern", "cashewmus"]),
+            ("cashewnuss", ["cashew", "cashewmus"]),
             ("rucola", ["rucolablatt", "rucolablätter"]),
             ("teigwaren", ["spätzle", "eierspätzle", "eierspätzli", "knöpfle"]),
             ("getreide", ["gerstengraupen", "perlgraupen", "dinkelkorn", "dinkelkörner"]),
@@ -367,7 +379,16 @@ public sealed partial class SighiProfileRepository
         !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
         && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.Contains(f, StringComparison.Ordinal)))
         && !(MeatKeys.Contains(lastKey, StringComparer.Ordinal) && MeatFreeWords.Any(m => word.StartsWith(m, StringComparison.Ordinal)))
-        && (Known(word) is not { } own || own == lastKey);
+        && (Known(word) is not { } own || own == lastKey)
+        && !IsShapeOfAStricterNut(word, lastKey);
+
+    /// <summary>
+    /// "Walnusskern-Nudeln": the pasta alone would hide the walnut, also when the walnut's own rating is
+    /// not combined with it. A nut no stricter than the food ("Pistazienkern-Pesto") changes nothing.
+    /// </summary>
+    private bool IsShapeOfAStricterNut(string word, string lastKey) =>
+        NutForms.RatedName(word) is { } name && Known(name) is { } nut
+        && MapHistamine(_sighiIndex[nut]).Class < MapHistamine(_sighiIndex[lastKey]).Class;
 
     private static bool IsPlantBase(string word) =>
         !word.StartsWith("laktosefrei", StringComparison.Ordinal) && BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal));

@@ -38,8 +38,15 @@ _WEAKEST = "~"
 _VOCABULARY = Path(__file__).with_name("departments.json")
 _PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
 #: Separates two foods of a name ("Graved Lachs - Senfsauce"); a hyphen inside a word does not.
-_BETWEEN_FOODS = re.compile(r"[,;:/()+&]|\s[-\u2013\u2014]|[-\u2013\u2014]\s")
-_FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
+#: "Graved Lachs Honig-Senf-Sauce" reads as the fish and its sauce, as in CuredFishSauces.cs.
+_BETWEEN_FOODS = re.compile(
+    r"[,;:/()+&]|\s[-\u2013\u2014]|[-\u2013\u2014]\s"
+    r"|(?:(?<=lachs)|(?<=lax))\s+(?=honig|senf|dill)",
+    re.IGNORECASE,
+)
+#: "glutenfrei": the word says what is missing.
+FREE_ENDING = r"frei(?:e|er|es|en|em)?"
+_FREE_ADJECTIVE = re.compile(rf"{FREE_ENDING}$")
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
 

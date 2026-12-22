@@ -71,7 +71,7 @@ public sealed partial class SighiProfileRepository
     /// Fish cured raw with salt, sugar and herbs and left to ripen [CURED] ("Graved Lachs",
     /// "hausgebeizte Forelle", "Gravlax").
     /// </summary>
-    [GeneratedRegex(@"gebeizt|beizlachs|\bgrav(?:(?:ed|ad)\b|(?:ed|ad)? ?(?:lachs|lax))")]
+    [GeneratedRegex(@"(?<!un)gebeizt|beizlachs|\bgrav(?:(?:ed|ad)\b|(?:ed|ad)? ?(?:lachs|lax))")]
     private static partial Regex CuredFish();
 
     /// <summary>Cured fish is listed as salted fish.</summary>

@@ -1822,7 +1822,9 @@ Nickel hafermehl
 Nickel haferobers
 Nickel hafersahne
 Nickel halbe baumnuesse
+Nickel halbe baumnuss
 Nickel halbe walnuesse
+Nickel halbe walnuss
 Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnuss schnecke

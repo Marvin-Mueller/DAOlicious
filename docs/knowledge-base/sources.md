@@ -187,7 +187,10 @@ seeds and pods of listed spices, pear and carrot juice → their fruit; sources 
 comment), and everyday spellings of listed foods (pancetta and bacon → "Speck", "Cheddarkäse" →
 "Hartkäse", spaetzle → "Teigwaren", rolls and baguette → "Brot"; source EVD), and the gaps of the fourth audit (source GAP); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
-"Rinderhack" → minced meat, "Rehschulter" → "Rehfleisch"; source GAM); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
+"Rinderhack" → minced meat, "Rehschulter" → "Rehfleisch"; source GAM); the shape of a nut dropped ("Haselnusskerne" → "Haselnuss",
+"Mandelblättchen" → "Mandeln", `NutForms.cs`, which the traits use too, so nut flour is no wheat;
+nuts after "ohne" do not count, a food in front of the nut is rated too, and a nut
+in front of a food, "Walnusskern-Nudeln", too); plain "Nuss" → "Nüsse"; plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish, by any of its names and also as what a dish is made of when the
 fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"), cured fish like salted fish ("Graved Lachs", "gebeizte Forelle"); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
