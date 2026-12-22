@@ -29,17 +29,21 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* The first market as a card above the list while no trip is chosen (prototype): one tap to the markets. */
+/* The first market as a card above the list while no trip is chosen (prototype): a tap opens "Wo kaufst du ein?". */
 .shop-market-card {
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    width: 100%;
     margin-top: var(--space-3);
     padding: var(--space-3) var(--space-4);
+    border: 0;
     border-radius: var(--radius-card);
     background: var(--color-surface-2);
     color: inherit;
-    text-decoration: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
 }
 
 .shop-market-card__pin {

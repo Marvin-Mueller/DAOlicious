@@ -31,9 +31,13 @@ _COLOUR_AFTER_RE = re.compile(
 # depends on the noun's gender and number, so only listed pairs and the meats of _MEAT_RE
 # (``_kept_meat``) are rewritten; other foods keep the plain comma rule.
 _FORM_AFTER_RE = re.compile(
-    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*|(?:fein|grob|frisch)\s+)?"
-    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
-    r"(?:e|er|es|en)?(?=[\s,;]|$)",
+    r"^([^\W\d_][\w-]*)\s*,\s*(?:"
+    # "frisch mariniert" is fresh fish the cook marinates, "frisch gebeizt" is still cured.
+    r"(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild|leicht)[-\s]*)*"
+    r"(?P<cured>ger(?:ä|ae)uchert|gebeizt|grav[ae]d)"
+    r"|(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
+    r"(?P<kept>getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
+    r")(?:e|er|es|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
 )
 
@@ -45,10 +49,12 @@ _MEAT_RE = re.compile(
     r"|enten|g(?:ä|ae)nse|kaninchen|hack|suppen|sied|gulasch|braten|schmor)?-?fleisch"
 )
 
+_FISH_CUTS = ("", "filet", "filets", "seite", "seiten", "scheiben", "rücken")
+
 
 def _fish(names: tuple[str, ...], entry: str) -> dict[str, str]:
-    """The fish, its plural and its fillets under one entry."""
-    return {f"{name}{cut}": entry for name in names for cut in ("", "filet", "filets")}
+    """The fish, its plural and its cuts under one entry."""
+    return {f"{name}{cut}": entry for name in names for cut in _FISH_CUTS}
 
 
 #: Preserving method -> food as written (lower case) -> the name the knowledge base lists.
@@ -82,10 +88,27 @@ _FORMS: dict[str, dict[str, str]] = {
         "gurke": "essiggurke",
         "gurken": "essiggurken",
     },
+    "gebeizt": {
+        **_fish(("lachs",), "gebeizter lachs"),
+        **_fish(("wildlachs",), "gebeizter wildlachs"),
+        **_fish(("forelle", "forellen"), "gebeizte forelle"),
+        **_fish(("lachsforelle", "lachsforellen"), "gebeizte lachsforelle"),
+        **_fish(("saibling", "saiblings", "saiblinge"), "gebeizter saibling"),
+        **_fish(("zander",), "gebeizter zander"),
+        **_fish(("felchen",), "gebeizte felchen"),
+        **_fish(("makrele", "makrelen"), "gebeizte makrele"),
+        **_fish(("heilbutt",), "gebeizter heilbutt"),
+        **_fish(("kabeljau",), "gebeizter kabeljau"),
+        **_fish(("dorsch",), "gebeizter dorsch"),
+        **_fish(("thunfisch",), "gebeizter thunfisch"),
+        **_fish(("wolfsbarsch",), "gebeizter wolfsbarsch"),
+        **_fish(("fisch",), "gebeizter fisch"),
+    },
     "gesalzen": {"fisch": "gesalzene fische"},
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
 }
+_FORMS["graved"] = _FORMS["gravad"] = _FORMS["gebeizt"]
 _FORMS["gedörrt"] = _FORMS["getrocknet"]
 _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
 
@@ -154,12 +177,34 @@ def form_in_front(text: str) -> str:
     match = _FORM_AFTER_RE.match(text)
     if match is None:
         return text
-    return _FORMS.get(_method(match.group(2)), {}).get(match.group(1).lower(), text)
+    method = _method(match["cured"] or match["kept"])
+    return _FORMS[method].get(match.group(1).lower(), text)
 
 
 def colour_in_front(text: str) -> str:
     """Move an inflected colour from after the noun in front of it ("weißer Pfeffer")."""
     return _COLOUR_AFTER_RE.sub(r"\2 \1", text)
+
+
+# Names after normalize(): "Gravlax-Senf-Dill-Sauce", "Graved Lachsgewürz". What goes with cured
+# fish holds none of it, the same rule as CuredFishSauces.cs has for the rating.
+_CURED_FISH = r"(?:grav(?:ed|ad)? ?(?:lachs|lax)|beizlachs)"
+_CURED_FISH_SAUCE = (
+    rf"\b{_CURED_FISH}(?: ?(?:honig|senf|dill))* ?"
+    r"(?:(?P<sauce>saucen?|sossen?|dressings?)|gewuerz(?:e|mischung(?:en)?|zubereitung)?|beize)\b"
+)
+_CURED_FISH_SAUCE_RE = re.compile(_CURED_FISH_SAUCE)
+# Behind another food neither the fish nor its sauce says what is bought.
+_BESIDE_A_FOOD_RE = re.compile(
+    rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}|mit {_CURED_FISH_SAUCE})$"
+)
+
+
+def fold_cured_fish_sauce(name: str) -> str:
+    """The sauce or spice mix named after cured fish as "gravlaxsauce" or "gewuerz"; "dill fuer
+    gravlax" and "lachs mit gravlaxsauce" keep only the food in front. ``name`` is normalized."""
+    food = _BESIDE_A_FOOD_RE.sub("", name)
+    return _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", food)
 
 
 def fold_spelling(name: str) -> str:

@@ -30,6 +30,9 @@
                     <ul class="more-sheet__list">
                         @if (_open.Count > 0)
                         {
+                            <li>
+                                <button type="button" class="more-row" data-shop-edit="on" data-more-close data-tour="shop-move"><Icon Name="pencil" /><span>@T["Shopping.Edit"]</span></button>
+                            </li>
                             <li><PrintButton Tour="shop-print" Row /></li>
                         }
                         <li>
@@ -37,12 +40,13 @@
                         </li>
                     </ul>
                 </MoreSheet>
+                <button type="button" class="btn btn--quiet shop-edit__done" data-shop-edit="off">@T["Common.Done"]</button>
             }
         </div>
     </div>
 </header>
 <ShopViewSwitch />
-@if (_lines.Count > 0 && _trip is null && _markets.FirstOrDefault() is { } first)
+@if (_trip is null && _markets.FirstOrDefault() is { } first)
 {
     <ShopMarketCard Market="first" />
 }
@@ -54,33 +58,10 @@
     </div>
 }
 
-@* What the list is for comes first: the recipes, each with the people it was scaled to. *@
+@* What the list is for: one row, the recipes behind it. *@
 @if (_recipes.Count > 0)
 {
-    <section class="shop-recipes" aria-labelledby="shop-recipes-heading">
-        <h2 id="shop-recipes-heading" class="shop-recipes__title">@T["Shopping.Recipes"]</h2>
-        <ul class="list">
-            @foreach (var (id, title, portions) in _recipes)
-            {
-                <li class="shop-recipe">
-                    <a href="/recipe/@id" class="shop-recipe__link" data-offline-keep>
-                        <span>@title</span>
-                        @if (portions is { } n)
-                        {
-                            <span class="shop-recipe__portions">@T.Plural("Portions.For", n)</span>
-                        }
-                    </a>
-                    <form method="post" data-enhance action="/shopping/remove-recipe">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="recipeId" value="@id" />
-                        <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Shopping.RemoveRecipe", title]">
-                            <Icon Name="x" />
-                        </button>
-                    </form>
-                </li>
-            }
-        </ul>
-    </section>
+    <ShopRecipes Recipes="_recipes" />
 }
 
 @if (_oldRated.Count > 0)
@@ -297,14 +278,14 @@ else
         </form>
     };
 
-    // Reachable with an empty list too: choosing markets does not need anything to buy.
+    // The sheet behind the market card and the trip card; without any market a link to choose some.
     private RenderFragment MarketsSection() => __builder =>
     {
         <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" Suggested="_suggested.Count > 0" OnTrip="@([.. _tripMarkets.Select(m => m.Id)])" />
     };
 
-    // An open line also gets the small button that moves it to another aisle (ShopMoveAisle);
-    // the sheet offers to forget a department remembered for the item (read once per render).
+    // An open line also has the button to its item sheet (ShopMoveAisle), shown while the list is
+    // being adjusted ("⋯" > "Artikel anpassen", js/shop-move.js); the sheet offers to forget a department remembered for the item (read once per render).
     private IReadOnlyDictionary<string, string>? _remembered;
     private IReadOnlyDictionary<string, string> Remembered => _remembered ??= Aisles.Snapshot();
 
@@ -345,7 +326,7 @@ else
                         data-product="@ShoppingProductStore.For(_products, line.Name)?.Product"
                         data-product-market="@ShoppingProductStore.For(_products, line.Name)?.Market"
                         aria-label="@T["Shopping.Item.Open", line.Name]" title="@T["Shopping.Item.Open", line.Name]">
-                    <Icon Name="signpost" />
+                    <Icon Name="chevron-right" />
                 </button>
             </div>
             <span class="shop-swipe__under" aria-hidden="true"><Icon Name="check-strong" />@T["Shopping.Swipe.Done"]</span>

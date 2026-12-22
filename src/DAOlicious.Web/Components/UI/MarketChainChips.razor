@@ -2,44 +2,51 @@
    With more than one kind of shop nearby the chips are grouped by kind (supermarkets,
    drugstores, organic shops, MarketKinds).
    Each tap is a form post that stores the choice in a cookie on this device and comes back
-   to the chips (data-scroll-here). *@
+   to the chips (data-scroll-here). Folded into one row that names the choice; js/hash-fold.js
+   keeps it open between taps. *@
 
 <form method="post" data-enhance action="@($"{MarketEndpoints.PagePath}/chains")" class="market-chains"
       data-tour="market-chains" data-scroll-here="@(ScrollHere ? "" : null)">
     <AntiforgeryToken />
-    <p id="market-chains-label" class="market-chains__label">@T["Markets.Chains"]</p>
-    <div class="market-chains__groups" role="group" aria-labelledby="market-chains-label">
-        <div class="chip-choices">
-            <button type="submit" name="alle" value="1" class="chip" aria-pressed="@Pressed(Active.Count == 0)">@T["Markets.Chains.All"]</button>
-            @if (Groups.Count < 2)
-            {
-                @foreach (var chain in Chains)
+    <details class="fold" data-keep-open="market-chains">
+        <summary class="fold__summary">
+            <span id="market-chains-label">@T["Markets.Chains"]</span>
+            <span class="fold__value">@(Active.Count == 0 ? T["Markets.Chains.All"] : string.Join(", ", Active.Select(MarketChains.Name)))</span>
+            <Icon Name="chevron-down" Class="fold__chevron" />
+        </summary>
+        <div class="market-chains__groups" role="group" aria-labelledby="market-chains-label">
+            <div class="chip-choices">
+                <button type="submit" name="alle" value="1" class="chip" aria-pressed="@Pressed(Active.Count == 0)">@T["Markets.Chains.All"]</button>
+                @if (Groups.Count < 2)
                 {
-                    <ChainChip Chain="@chain" Pressed="Active.Contains(chain)" />
+                    @foreach (var chain in Chains)
+                    {
+                        <ChainChip Chain="@chain" Pressed="Active.Contains(chain)" />
+                    }
+                }
+            </div>
+            @if (Groups.Count > 1)
+            {
+                @* Several kinds of shop nearby: one row of chips per kind, under its name. *@
+                @foreach (var (kind, chains) in Groups)
+                {
+                    <div class="market-chains__kind" role="group" aria-labelledby="@($"market-kind-{kind}")">
+                        <p id="@($"market-kind-{kind}")" class="market-chains__kind-label">@KindLabel(kind)</p>
+                        <div class="chip-choices">
+                            @foreach (var chain in chains)
+                            {
+                                <ChainChip Chain="@chain" Pressed="Active.Contains(chain)" />
+                            }
+                        </div>
+                    </div>
                 }
             }
         </div>
-        @if (Groups.Count > 1)
+        @if (Active.Count > 0)
         {
-            @* Several kinds of shop nearby: one row of chips per kind, under its name. *@
-            @foreach (var (kind, chains) in Groups)
-            {
-                <div class="market-chains__kind" role="group" aria-labelledby="@($"market-kind-{kind}")">
-                    <p id="@($"market-kind-{kind}")" class="market-chains__kind-label">@KindLabel(kind)</p>
-                    <div class="chip-choices">
-                        @foreach (var chain in chains)
-                        {
-                            <ChainChip Chain="@chain" Pressed="Active.Contains(chain)" />
-                        }
-                    </div>
-                </div>
-            }
+            <p class="hint">@T["Markets.Chains.Hint", Shown, Total]</p>
         }
-    </div>
-    @if (Active.Count > 0)
-    {
-        <p class="hint">@T["Markets.Chains.Hint", Shown, Total]</p>
-    }
+    </details>
 </form>
 
 @code {

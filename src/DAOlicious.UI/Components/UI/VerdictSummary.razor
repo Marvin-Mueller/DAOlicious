@@ -4,10 +4,12 @@
    the native app's. *@
 @if (InSheet)
 {
-    @* The reasons no ingredient line marks: "Warum?" is then their only way to their sheets. *@
-    if (Brief && Recipe is { Verdict: Verdict.Yellow, Uncertain: false } && Flags.Count > 0 && !EveryReasonOnALine())
+    @* Only the reasons some shown list leaves without its "i" (every reason once a list gives up
+       matching), always as ways to their sheets: "Warum?" is then their only way there. *@
+    var unmarked = Brief && Recipe is { Verdict: Verdict.Yellow, Uncertain: false } ? Unmarked() : [];
+    if (unmarked.Count > 0)
     {
-        <VerdictLines Flags="Flags" Verdict="Recipe.Verdict" People="People" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
+        <VerdictLines Flags="unmarked" Sheets="Flags" Verdict="Recipe.Verdict" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
     }
     return;
 }
@@ -53,14 +55,15 @@ else if (!Brief || Recipe.Verdict != Verdict.Yellow)
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
-    // Brief needs every reason's "i" on its ingredient line; otherwise the sentence's names are the only way to its sheet.
-    private bool EveryReasonOnALine()
+    // A reason counts as unmarked when any list the page can show lacks its "i" (by name, so an
+    // ingredient listed twice counts once). One carried from an own recipe is always named here,
+    // even where its line shows the "i": a second way to its sheet, never a missing one.
+    private List<FlaggedIngredientDto> Unmarked()
     {
-        return Shown.Prepend(Recipe.Ingredients).All(lines =>
-        {
-            var marked = IngredientMarks.Match(lines, Flags).OfType<FlaggedIngredientDto>().ToHashSet();
-            return Flags.All(marked.Contains);
-        });
+        var unmarked = Shown.Prepend(Recipe.Ingredients)
+            .SelectMany(lines => IngredientMarks.Unmarked(IngredientMarks.Match(lines, Flags), Flags))
+            .ToHashSet();
+        return [.. Flags.Where(unmarked.Contains)];
     }
 
     /// <summary>

@@ -56,15 +56,15 @@ public sealed partial class RecipePrintTests : IDisposable
         var html = ShownPage.Of(await PageAsync(LeaveOutGratin()));
 
         Assert.Contains("adapt__switch", html, StringComparison.Ordinal);
-        Assert.Contains("2 Zutaten weggelassen", html, StringComparison.Ordinal);
-        Assert.Contains("data-testid=\"left-out\"", html, StringComparison.Ordinal);
-        // The count and the names sit together in the "Warum?" sheet, each name opening its reason,
+        Assert.Contains("<dt>Weggelassen</dt>", html, StringComparison.Ordinal);
+        // Every name has its row in the "Warum?" sheet, each name opening its reason,
         // and once more for paper, where the sheet does not print.
         Assert.Contains("data-testid=\"adapt-changes\"", html, StringComparison.Ordinal);
         Assert.Contains("data-version-part=\"why-changes\"", html, StringComparison.Ordinal);
         Assert.Contains("class=\"print-only\" data-version-part=\"print-changes\"", html, StringComparison.Ordinal);
-        Assert.Matches("data-testid=\"left-out\">[^<]*<button type=\"button\" class=\"swap-link\" popovertarget=\"why-", html);
-        Assert.True(html.IndexOf("2 Zutaten weggelassen", StringComparison.Ordinal) < html.IndexOf("data-testid=\"left-out\"", StringComparison.Ordinal));
+        Assert.Matches("data-testid=\"left-out\"><button type=\"button\" class=\"swap-link\" popovertarget=\"why-", html);
+        var sheet = html[html.IndexOf("data-version-part=\"why-changes\"", StringComparison.Ordinal)..html.IndexOf("data-version-part=\"print-changes\"", StringComparison.Ordinal)];
+        Assert.Equal(2, sheet.Split("data-testid=\"left-out\"").Length - 1);
         var list = html[html.IndexOf("class=\"list ingredients\"", StringComparison.Ordinal)..];
         Assert.DoesNotContain("Tomaten", list[..list.IndexOf("</ul>", StringComparison.Ordinal)], StringComparison.Ordinal);
         Assert.Empty(FootnotePattern().Matches(html));

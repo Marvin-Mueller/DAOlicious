@@ -27,14 +27,19 @@
         requestAnimationFrame(() => folds.forEach(f => delete f.dataset.jump));
     };
 
-    const reopen = () => {
+    // swapped: the other text's copy, parked with an old open state, came in. Otherwise an open fold
+    // was opened by the server for something new inside it, and that wins over "closed" from before.
+    const putBack = (swapped = false) => {
         for (const fold of document.querySelectorAll('details[data-keep-open]')) {
-            if (sessionStorage.getItem(key(fold.dataset.keepOpen)) === '1') fold.open = true;
+            const kept = sessionStorage.getItem(key(fold.dataset.keepOpen));
+            if ('searched' in fold.dataset) continue;
+            if (kept === '1') fold.open = true;
+            else if (kept === '0' && swapped) fold.open = false;
         }
     };
 
     const restore = (jumped = false) => {
-        reopen();
+        putBack();
         openTarget(jumped);
     };
 
@@ -42,14 +47,13 @@
     document.addEventListener('toggle', e => {
         const fold = e.target;
         if (!(fold instanceof HTMLDetailsElement) || !fold.dataset.keepOpen || 'searched' in fold.dataset) return;
-        if (fold.open) sessionStorage.setItem(key(fold.dataset.keepOpen), '1');
-        else sessionStorage.removeItem(key(fold.dataset.keepOpen));
+        sessionStorage.setItem(key(fold.dataset.keepOpen), fold.open ? '1' : '0');
     }, true);
 
     // Enhanced navigation swaps the page without a load event; Blazor exists only after load
     // (in the native app without page events).
     window.addEventListener('load', () => window.Blazor?.addEventListener?.('enhancedload', () => restore()));
-    document.addEventListener('dao-swapped', reopen); // the other text swapped in (js/version-swap.js)
+    document.addEventListener('dao-swapped', () => putBack(true)); // the other text swapped in (js/version-swap.js)
     window.addEventListener('hashchange', () => restore(true));
     // Blazor handles a link to a place on the same page itself, without a hashchange.
     document.addEventListener('click', e => {
