@@ -8,11 +8,16 @@ using AndroidUri = Android.Net.Uri;
 
 namespace DAOlicious.App.Timers;
 
-/// <content>Android: an exact alarm that posts the notification.</content>
+/// <content>
+/// Android: a countdown among the notifications while the timer runs, and an exact alarm that turns it
+/// into the ring.
+/// </content>
 public sealed partial class TimerAlarms
 {
     /// <summary>A channel keeps its sound for good once it was created; another sound needs another id.</summary>
     private const string Channel = "cook-timers";
+    /// <summary>A channel of its own: the countdown is silent, and can be switched off without losing the ring.</summary>
+    private const string RunningChannel = "cook-timers-running";
     private const string LabelKey = "label";
     private const string UrlKey = "url";
     private const PendingIntentFlags Flags = PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable;
@@ -56,7 +61,43 @@ public sealed partial class TimerAlarms
             .SetContentIntent(OpenIntent(intent.Data, intent.GetStringExtra(UrlKey)))
             .SetAutoCancel(true)
             .Build();
+        // The countdown goes in any case: a ring the person switched off would not replace it.
+        notifications.Cancel(intent.DataString, 0);
         notifications.Notify(intent.DataString, 0, notification);
+    }
+
+    /// <summary>
+    /// Shows the time left on the lock screen and among the notifications, from Android 16 QPR2 also in the
+    /// status bar. The system counts by itself. Tag and id are those of the ring, so <see cref="Cancel"/> takes away whichever is there.
+    /// </summary>
+    /// <param name="alarm">The timer.</param>
+    /// <param name="ring">The alarm's intent, see <see cref="RingIntent"/>.</param>
+    private void ShowRunning(CookAlarm alarm, Intent ring)
+    {
+        if (Notifications is not { } notifications)
+        {
+            return;
+        }
+
+        notifications.CreateNotificationChannel(
+            new NotificationChannel(RunningChannel, texts["Cook.Timers.Running"], NotificationImportance.Low));
+        using var builder = new Notification.Builder(Device, RunningChannel);
+        _ = builder.SetSmallIcon(Resource.Drawable.bar_clock)
+            .SetContentTitle(alarm.Label)
+            .SetVisibility(NotificationVisibility.Public) // only a step and its time, and the lock screen is the point
+            .SetWhen(alarm.End)
+            .SetShowWhen(true)
+            .SetUsesChronometer(true)
+            .SetChronometerCountDown(true)
+            .SetOngoing(true)
+            .SetContentIntent(OpenIntent(ring.Data, alarm.Url));
+        if (OperatingSystem.IsAndroidVersionAtLeast(36, 1))
+        {
+            _ = builder.SetRequestPromotedOngoing(true);
+        }
+
+        using var notification = builder.Build();
+        notifications.Notify(ring.DataString, 0, notification);
     }
 
     private NotificationChannel NewChannel()
@@ -107,6 +148,33 @@ public sealed partial class TimerAlarms
             return Task.CompletedTask;
         }
 
+        // Before the alarm: a short timer's ring must not be covered.
+        try
+        {
+            ShowRunning(alarm, intent);
+        }
+        catch (Java.Lang.RuntimeException e)
+        {
+            // The ring matters more than the countdown.
+            _ = Android.Util.Log.Warn(nameof(TimerAlarms), e, "No countdown for a running timer");
+        }
+
+        try
+        {
+            SetAlarm(alarms, alarm, intent, ring);
+        }
+        catch (Java.Lang.RuntimeException)
+        {
+            // Without an alarm the timer is not on the known list, so nothing would ever take the countdown away.
+            Cancel(alarm.Id);
+            throw;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static void SetAlarm(AlarmManager alarms, CookAlarm alarm, Intent intent, PendingIntent ring)
+    {
         if (RingsOnTime)
         {
             // The only alarm that a sleeping phone never holds back.
@@ -116,8 +184,6 @@ public sealed partial class TimerAlarms
         {
             alarms.SetAndAllowWhileIdle(AlarmType.RtcWakeup, alarm.End, ring);
         }
-
-        return Task.CompletedTask;
     }
 
     /// <summary>The address in the data tells the timers apart; extras do not count when intents are compared.</summary>
