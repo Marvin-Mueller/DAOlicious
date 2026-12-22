@@ -23,22 +23,10 @@ from dataclasses import dataclass
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
+from daolicious_ingest.line_amount import of_each, read_amount
+from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
-from daolicious_ingest.suspended_compounds import write_out
-
-# --- Vulgar-fraction map -----------------------------------------------------
-
-_VULGAR_FRACTIONS: dict[str, float] = {
-    "½": 0.5,  # 1/2
-    "⅓": 1 / 3,  # 1/3
-    "⅔": 2 / 3,  # 2/3
-    "¼": 0.25,  # 1/4
-    "¾": 0.75,  # 3/4
-    "⅛": 0.125,  # 1/8
-    "⅜": 0.375,  # 3/8
-    "⅝": 0.625,  # 5/8
-    "⅞": 0.875,  # 7/8
-}
+from daolicious_ingest.suspended_compounds import write_out, write_out_colours
 
 # --- Known units (normalised to lowercase) -----------------------------------
 # Ordering matters: longer patterns must precede shorter ones so 'EL' isn't
@@ -89,6 +77,7 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Scheibe[n]?", "scheibe"),
     (r"Stück|Stk\.?", "stück"),
     (r"Zehe[n]?", "zehe"),
+    (r"Schnitze?", "schnitz"),  # a wedge: "2 Schnitze Bio-Limetten"
     (r"Handvoll", "handvoll"),
     (r"Glas|Gl\.?", "glas"),
     (r"Schuss|Spritzer", "schuss"),
@@ -126,7 +115,9 @@ _LEADING_NOISE_RE = re.compile(
     r"|(?:etwas|einige|wenig|reichlich|ein\s+paar|ca\.?|circa|evtl\.?|eventuell|n\.\s*b\.?|nach\s+belieben)(?=[\s,.]|$)"
     r"|(?:gestr\.?|gestrichen(?:e|er|es)?|geh(?:ä|ae)uft(?:e|er|es)?)(?=[\s,.]|$)"
     r"|(?:klein|gro(?:ß|ss)|mittelgro(?:ß|ss)|mittel|m\.-\s?gro(?:ß|ss))(?:e|er|es|en)?(?=\s)"
-    r"|kl\.(?=\s))+",
+    r"|kl\.(?=\s)"
+    # Set aside in another line or step: "beiseite gestellte Zwetschgen" are plums.
+    r"|beiseite\s?(?:gestellt|gelegt)(?:e|er|es|en)(?=\s))+",
     re.IGNORECASE,
 )
 
@@ -271,31 +262,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     remainder = _strip_leading_noise(_PLURAL_SLASH_RE.sub("", line.strip()))
 
     # 1. Extract optional amount (vulgar fraction or numeric)
-    amount: float | None = None
-    frac_match = re.match(
-        r"^\s*([½⅓⅔¼¾⅛⅜⅝⅞])",
-        remainder,
-    )
-    slash_match = re.match(r"^(\d+)/(\d+)(?!\d)", remainder)
-    if frac_match:
-        amount = _VULGAR_FRACTIONS[frac_match.group(1)]
-        remainder = remainder[frac_match.end() :].strip()
-    elif slash_match and int(slash_match.group(2)) > 0:
-        amount = int(slash_match.group(1)) / int(slash_match.group(2))
-        remainder = remainder[slash_match.end() :].strip()
-    else:
-        # The EN DASH (U+2013) inside the regex is intentional: German recipes use it
-        # in amount ranges like "200-300 g". The noqa: RUF001 suppresses the
-        # ambiguous-unicode-character warning for that pattern literal.
-        num_match = re.match(
-            r"^(\d+(?:[,\.]\d+)?)(?:\s*[-–]\s*\d+(?:[,\.]\d+)?)?",  # noqa: RUF001
-            remainder,
-        )
-        if num_match:
-            amount_str = num_match.group(1).replace(",", ".")
-            amount = float(amount_str)
-            remainder = remainder[num_match.end() :].strip()
-            amount, remainder = _mixed_number(amount, remainder)
+    counted = remainder
+    amount, remainder = read_amount(counted)
 
     # 2. Extract optional unit, after a size word in front of it ("1 kl. Dose").
     remainder = _strip_leading_noise(remainder)
@@ -313,7 +281,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             remainder = remainder[unit_match.end() :].strip()
 
     # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
-    remainder = write_out(_strip_leading_noise(remainder))
+    remainder = write_out_colours(write_out(_strip_leading_noise(remainder)))
 
     # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
@@ -324,6 +292,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
+    amount = of_each(amount, counted, remainder)
 
     return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)
 
@@ -387,25 +356,11 @@ def _written_choice(text: str) -> str | None:
     return join_choice(names)
 
 
-def _mixed_number(whole: float, remainder: str) -> tuple[float, str]:
-    """ "1 ½ EL" and "1 1/2 TL": the fraction after the whole number belongs to the amount."""
-    if not whole.is_integer():
-        return whole, remainder
-    vulgar = re.match(r"^([½⅓⅔¼¾⅛⅜⅝⅞])", remainder)
-    if vulgar:
-        return whole + _VULGAR_FRACTIONS[vulgar.group(1)], remainder[vulgar.end() :].strip()
-    slash = re.match(r"^(\d+)/(\d+)(?!\d)", remainder)
-    if slash and 0 < int(slash.group(1)) < int(slash.group(2)):
-        fraction = int(slash.group(1)) / int(slash.group(2))
-        return whole + fraction, remainder[slash.end() :].strip()
-    return whole, remainder
-
-
 def _drop_parens(text: str) -> str:
     """Remove bracketed text, nested brackets too ("Milch (ca. 250-500 ml (je nach Sauce))")."""
     while (stripped := _INNER_PARENS_RE.sub("", text)) != text:
         text = stripped
-    return text.replace("(", "").replace(")", "")
+    return " ".join(text.replace("(", "").replace(")", "").split())
 
 
 def _strip_leading_noise(text: str) -> str:
@@ -434,6 +389,7 @@ def _canonicalise(text: str) -> str:
     3. Remove "zum/zur ..." and "für die/das ..." qualifiers at end:
        "zum Garnieren", "zur Deko", "für die Form".
     4. Remove comma-separated qualifiers (", gehackt"); a listed preserved form names the food.
+       The same without a comma for plain preparation ("Eglifilets entgrätet").
     5. Strip, lowercase, drop shop brands in front ("Betty Bossi Pesto" -> "pesto").
     6. Normalize plural -> singular using curated map.
     """
@@ -443,7 +399,7 @@ def _canonicalise(text: str) -> str:
     text = _FOR_QUALIFIER_RE.sub("", text)
     text = form_in_front(colour_in_front(_skip_adjective_parts(text).strip()))
     text = _COMMA_QUAL_RE.sub("", text)
-    text = _CUT_QUALIFIER_RE.sub("", text.strip())
+    text = drop_trailing_state(_CUT_QUALIFIER_RE.sub("", text.strip()))
     name = drop_brands(text.strip().lower())
     name = fold_spelling(name)
     # Plural -> Singular normalization (curated, no heuristics)

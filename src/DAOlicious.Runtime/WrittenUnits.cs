@@ -16,7 +16,7 @@ internal static class WrittenUnits
         "Zweig", "Zweige", "Zweiglein", "Zweig/e",
         "Msp", "Messerspitze", "Messerspitzen", "Kugel", "Kugeln", "Stange", "Stangen", "Stängel", "Stiel", "Stiele",
         "Tasse", "Tassen", "Tüte", "Tüten", "Beutel", "Flasche", "Flaschen", "Knolle", "Knollen", "Kopf", "Köpfe",
-        "Würfel", "Rolle", "Rollen", "Blatt", "Tropfen", "Scheibe", "Scheiben", "Tranche", "Tranchen", "cm", "Stück", "Stk", "Zehe", "Zehen",
+        "Würfel", "Rolle", "Rollen", "Blatt", "Tropfen", "Scheibe", "Scheiben", "Tranche", "Tranchen", "cm", "Stück", "Stk", "Zehe", "Zehen", "Schnitz", "Schnitze",
         "Handvoll", "Glas", "Gl", "Schuss", "Spritzer",
     ], StringComparer.OrdinalIgnoreCase);
 

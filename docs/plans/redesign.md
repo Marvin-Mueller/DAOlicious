@@ -172,7 +172,9 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R6 Week: party avatars beside the day (a meal names its party only when the day's meals differ)
 - [x] R6 Week: budget box "Rest der Woche" with the sum on the right, budget or source below; only the button without price and budget
 - [ ] R6 Shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
-- [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
+- [x] R6 Diary head: report as a printer button on the title line, people segment with avatars, card "Wie geht es dir heute, …?" with "Gut · Mit Beschwerden" (marks today's answer), "+ Mahlzeit" under it; month review as a quiet link
+- [ ] R6 Diary body: day strip, "Gegessen" with photo and verdict chip, "Was sonst war" chips, hints as cards
+- [ ] R6 Eating out (`auswaerts`)
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
 - [x] R6 Shopping head: title "Einkauf", scanner and "⋯" (print, share) on the title line, serif department headings, square tick boxes
@@ -181,7 +183,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R6 Shopping: count line "N von M offen · ca. …" under the switch (the header subtitle goes), own-line field at the end of the list
 - [x] R6 Shopping: market card on top while no trip is chosen
 - [x] R6 Shopping: "Gemeinsam einkaufen" at the end of the count line (also without a market)
-- [ ] R6 Shopping: swipe to tick
+- [x] R6 Shopping: swipe right to tick (CSS scroll snap over a "done" underlay, js/swipe-tick.js submits the tick form)
 - [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
 - [x] R5 Recipe split (photo left) from 1024 px: photo fixed left at 46 % next to the rail, one reading column on the right, dock under the text
 
@@ -213,7 +215,7 @@ the "Nur im Prototyp" badge) are not built.
 
 - [ ] R6 "Unverträglichkeiten" with short rows; "Allergien und mehr" kept
 - [x] R4 "Zeigen: Passende · Alle" (first in the filter sheet); "Angepasst" kept
-- [ ] R6 "Gut · Mit Beschwerden"; `Diary.Report` = "Tagebuch-Bericht"
+- [x] R6 "Gut · Mit Beschwerden"; `Diary.Report` = "Tagebuch-Bericht"
 - [ ] R6 No sub-lines restating a control; disclaimer only under "So bewerten wir"
 
 **Extras**
