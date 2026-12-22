@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet, o
 // mithelfen" on them only when a child is in today's party. The demo recipes all use the oven,
 // the stove or a knife, so none of their steps is tagged; a cold own recipe (muesli) is.
 // Fresh household, so the shared demo people stay as they are.
-test('Cooking mode: a child in the party sees the steps kids can help with', async ({ page }, info) => {
+test('Cooking mode: a child in the party sees the steps kids can help with', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   // A cold own recipe: wash, stir, spread.

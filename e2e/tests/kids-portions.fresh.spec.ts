@@ -36,7 +36,7 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
 
 // Appetite (docs/plans/kids.md, amendment "Appetite"): "Eher viel" on an adult survives saving, the person
 // page names the quarter, and the recipe's portion sheet names the portions it counts with.
-test('Person: a big eater counts as a quarter more on the recipe page', async ({ page }, info) => {
+test('Person: a big eater counts as a quarter more on the recipe page', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   const name = `Gast ${Date.now() % 100000}`;

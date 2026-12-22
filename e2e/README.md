@@ -42,7 +42,20 @@ Shared helpers are in `tests/fixtures.ts` (console-error guard and more) and
 the five core jobs in taps from their tab (target 2); a job above it has its current count as
 a ceiling in the spec that may only go down.
 
+## Changes to the knowledge base
+
+Such a change reaches these tests in two ways, so in a pull request CI leaves out the rest
+(`scripts/ci-scope.sh`; `master` always runs everything):
+
+- **Through the demo data.** `fixtures/demo-data.json` is the seeded data as the ingest rates it.
+  When a change rates it differently, CI and `scripts/check.sh dotnet` fail: run
+  `scripts/demo-data.py`, read the difference, commit the file. A changed file starts all tests.
+- **Through what a test rates itself** by importing, editing or scanning. Those tests carry
+  `{ tag: '@ingest' }` and always run: `scripts/e2e.sh --project=handy --project=handy-fresh --no-deps --grep @ingest`.
+
 ## Rules
+
+- A test that imports, edits or scans something gets `{ tag: '@ingest' }` (see above).
 
 - Every new or changed interactive control gets a test here that runs on the phone
   ([developer build playbook](../docs/automation/developer-build.md), definition of done).
