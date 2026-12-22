@@ -1,0 +1,20 @@
+@* A chef's hat on your own avatar once a hundred dishes are cooked (docs/plans/redesign.md, R9).
+   Place it inside the avatar's positioned element. Decorative and silent: no text says why. *@
+@if (Earned)
+{
+    <svg class="chef-hat" viewBox="0 0 40 30" aria-hidden="true" focusable="false">
+        <path d="M9 26h22v-6c4-1 7-4 7-8 0-5-5-8-9-6-1-4-5-6-9-6s-8 2-9 6C7 4 2 7 2 12c0 4 3 7 7 8z" />
+        <path d="M9 22h22" />
+    </svg>
+}
+
+@code {
+    /// <summary>Whose avatar this is; the hat shows only when their diary may be seen.</summary>
+    [Parameter, EditorRequired] public string? PersonId { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [Inject] private AudienceResolver Audiences { get; set; } = null!;
+
+    private bool Earned => DAOlicious.Web.Diary.CookedDishes.EarnedHat(HttpContext, Audiences, PersonId);
+}

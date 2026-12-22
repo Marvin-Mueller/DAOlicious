@@ -1,0 +1,44 @@
+@* The DAO enzyme in CSS 3D (docs/plans/redesign.md, R9): turn it with a finger, tap it, drag
+   histamine onto it. Opened by js/pages/dao-enzyme.js: seven taps on the version in help, or the
+   drawing in the article about DAO. Each histamine is a button, so it can be fed by keyboard.
+   data-permanent: a refresh of the page behind it leaves the scene as it is. *@
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/dao-enzyme.css"]" /></HeadContent>
+<div id="@SheetId" class="dao-enzyme" popover role="dialog" aria-label="@T["Dao.Title"]" data-permanent="@($"{SheetId}-{T.Language.Code}")"
+     data-page-script="@Assets["js/pages/dao-enzyme.js"]" data-text-hint="@T["Dao.Hint"]"
+     data-text-count="@T["Dao.Count", "{0}", "{1}"]" data-text-done="@T["Dao.Done"]">
+    <button type="button" class="glass-btn dao-enzyme__close" popovertarget="@SheetId" popovertargetaction="hide"
+            aria-label="@T["Common.Close"]"><Icon Name="x" /></button>
+    <div class="dao-enzyme__scene">
+        <div class="dao-enzyme__mol" aria-hidden="true">
+            @foreach (var (x, y, z, small) in Atoms)
+            {
+                <i class="dao-enzyme__atom @(small ? "dao-enzyme__atom--small" : "")" style="transform: translate3d(@(x)px, @(y)px, @(z)px)"><b></b></i>
+            }
+            <i class="dao-enzyme__atom dao-enzyme__atom--core"><b></b></i>
+        </div>
+        @foreach (var (x, y) in Histamine)
+        {
+            <button type="button" class="dao-enzyme__h" style="--x: @(x)px; --y: @(y)px" data-x="@x" data-y="@y" aria-label="@T["People.Histamine"]"></button>
+        }
+    </div>
+    <p class="dao-enzyme__text" role="status">@T["Dao.Hint"]</p>
+    <button type="button" class="btn btn--secondary dao-enzyme__again" hidden>@T["Dao.Again"]</button>
+</div>
+
+@code {
+    /// <summary>Id of the scene, for its openers.</summary>
+    public const string SheetId = "dao-enzyme";
+
+    // Whole pixels: no decimal separator that a language could write differently.
+    private static readonly (int X, int Y, int Z, bool Small)[] Atoms = [.. Enumerable.Range(0, 22).Select(i =>
+    {
+        var turn = i / 22d * Math.Tau;
+        var ring = i % 2 == 1 ? 52 : 34;
+        return ((int)Math.Round(Math.Cos(turn) * ring),
+            (int)Math.Round((Math.Sin(turn) * ring * 0.8) + (Math.Cos(turn * 2) * 10)),
+            (int)Math.Round(Math.Sin(turn * 3) * 30),
+            i % 5 == 0);
+    })];
+
+    private static readonly (int X, int Y)[] Histamine = [(-120, -150), (110, -140), (-135, 120), (125, 125), (-20, -185), (15, 175)];
+}

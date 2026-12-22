@@ -1,0 +1,80 @@
+/* The DAO enzyme (Components/UI/DaoEnzyme.razor, js/pages/dao-enzyme.js): spheres on fixed
+   places in 3D space, each turned back to face the viewer. The shading that makes a sphere is
+   the one gradient on content the design system allows, and only here. */
+.dao-enzyme {
+    --rx: -18deg;
+    --ry: 0deg;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--color-media) 88%, transparent);
+    color: var(--color-on-media);
+    overflow: clip;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.dao-enzyme:popover-open { display: grid; place-items: center; align-content: center; gap: var(--space-4); }
+.dao-enzyme__close { position: absolute; top: calc(env(safe-area-inset-top) + var(--space-3)); right: var(--gutter); }
+.dao-enzyme__scene { position: relative; display: grid; place-items: center; width: 20rem; height: 27rem; perspective: 700px; }
+.dao-enzyme__mol { position: relative; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+.dao-enzyme__atom { position: absolute; top: 0; left: 0; transform-style: preserve-3d; }
+.dao-enzyme__atom b {
+    --ball: var(--color-ok-dot);
+    position: absolute;
+    display: block;
+    width: 1.625rem;
+    height: 1.625rem;
+    margin: -0.8125rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ball) 25%, white), var(--ball) 45%, color-mix(in srgb, var(--ball) 50%, black));
+    transform: rotateY(calc(var(--ry) * -1)) rotateX(calc(var(--rx) * -1));
+}
+.dao-enzyme__atom--small b { --ball: var(--color-warn-dot); width: 1.125rem; height: 1.125rem; margin: -0.5625rem; }
+.dao-enzyme__atom--core b { width: 3.375rem; height: 3.375rem; margin: -1.6875rem; transition: scale var(--dur-slow) var(--ease-spring); }
+.dao-enzyme__mol.is-hungry .dao-enzyme__atom--core b { scale: 1.25; }
+.dao-enzyme__mol.is-fed .dao-enzyme__atom--core b { animation: dao-fed var(--dur-liquid) var(--ease-spring); }
+@keyframes dao-fed { 30% { scale: 1.35; } }
+
+.dao-enzyme__h {
+    --x: 0px;
+    --y: 0px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin: calc(var(--tap-min) / -2);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--color-stop-dot) 25%, white), color-mix(in srgb, var(--color-stop-dot) 70%, white));
+    color: var(--color-media);
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
+    translate: var(--x) var(--y);
+    transition: translate var(--dur-liquid) var(--ease-spring), scale var(--dur-slow) var(--ease), opacity var(--dur-slow) var(--ease), visibility 0s;
+    cursor: grab;
+}
+.dao-enzyme__h::before { content: "H" / ""; }
+.dao-enzyme__h:focus-visible { outline: 2px solid var(--color-on-media); outline-offset: 2px; }
+.dao-enzyme__h.is-held { z-index: 1; scale: 1.15; transition: none; }
+.dao-enzyme__h.is-gone { translate: 0 0; scale: 0.1; opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0s, var(--dur-slow); }
+.dao-enzyme__text { margin: 0; font: var(--type-title-3); text-align: center; }
+/* Its place is kept, so the scene does not move up when it appears. */
+.dao-enzyme__again[hidden] { display: inline-flex; visibility: hidden; }
+
+.dao-drawing { display: block; width: 100%; margin-bottom: var(--space-6); padding: var(--space-6); border: 0; border-radius: var(--radius-card); background: var(--color-surface-2); cursor: pointer; }
+.dao-drawing svg { display: block; width: 9rem; margin: 0 auto; }
+.dao-drawing__body { fill: var(--color-accent-soft); stroke: var(--color-accent); stroke-width: 2.5; stroke-linejoin: round; }
+.dao-drawing__dot { fill: var(--color-accent); }
+.dao-drawing__h { fill: var(--color-surface); stroke: var(--color-text-2); stroke-width: 2; }
+@media print { .dao-drawing { display: none; } }

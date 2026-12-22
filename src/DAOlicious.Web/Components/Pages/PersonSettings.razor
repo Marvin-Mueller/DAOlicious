@@ -18,7 +18,12 @@
     {
         @* Your own person is marked by the accent ring, as in the overview; screen readers hear "Du". *@
         <span class="person-head__avatar@(IsMe ? " person-head__avatar--me" : "")" role="@(IsMe ? "img" : null)"
-              aria-label="@(IsMe ? T["People.You.Mark"] : null)" aria-hidden="@(IsMe ? null : "true")">@Avatar.Of(_title)</span>
+              aria-label="@(IsMe ? T["People.You.Mark"] : null)" aria-hidden="@(IsMe ? null : "true")">@Avatar.Of(_title)
+            @if (IsMe)
+            {
+                <ChefHat PersonId="@_person.Id" />
+            }
+        </span>
     }
     <h1 class="page-title">@_title</h1>
 </header>

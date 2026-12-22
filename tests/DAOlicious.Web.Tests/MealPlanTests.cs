@@ -267,6 +267,24 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task FillWeek_ByDice_PlansOneEvening()
+    {
+        _query.Items.AddRange(Enumerable.Range(0, 10).Select(i =>
+            new RecipeListItem($"r{i}", $"Rezept {i}", "manual", Verdict.Green, false, [], Tags: ["hauptgericht"])));
+        var week = MealPlanEndpoints.WeekUrl(_today);
+
+        var resp = await PostAsync(week, "/week/fill", new()
+        {
+            [MealPlanEndpoints.WeekParam] = Iso(MealPlan.WeekStart(_today)),
+            [MealPlanEndpoints.ModeParam] = WeekFillMode.DiceValue,
+            [WeekFillMode.RollField] = "4711",
+        });
+
+        Assert.Equal($"{week}&filled=1", resp.Headers.Location?.OriginalString);
+        Assert.Equal((_today, MealSlot.Dinner), (Assert.Single(_plan.GetAll()).Day, _plan.GetAll()[0].Meal));
+    }
+
+    [Fact]
     public async Task FillWeek_PlansGreenDinners_ForTodaysParty()
     {
         _query.Items.AddRange(Enumerable.Range(0, 10).Select(i =>

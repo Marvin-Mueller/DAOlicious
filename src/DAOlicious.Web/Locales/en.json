@@ -2763,5 +2763,12 @@
   "Homemade.Uses.other": "In {0} of your recipes",
   "Help.Homemade.Q": "We make our own stock: does that count?",
   "Help.Homemade.A": "Yes. Open your recipe, such as “Our vegetable stock”, and under “⋯” choose “Homemade for …” and the ingredient it stands for.\nYour other recipes with that ingredient then count what goes into your recipe instead of the bought one; the line leads to your recipe with “Homemade: …”, and under “Why?” a problem says “in …” where it sits.\n“No longer homemade” in the same sheet takes it back.",
-  "Widget.OpenApp": "Open the app to see it here."
+  "Widget.OpenApp": "Open the app to see it here.",
+  "Audience.Pill.Midnight": "Midnight snack for",
+  "Dao.Title": "DAO enzyme",
+  "Dao.Open": "See the DAO enzyme in 3D",
+  "Dao.Hint": "Drag histamine to the enzyme",
+  "Dao.Count": "{0} of {1} broken down",
+  "Dao.Done": "All broken down",
+  "Dao.Again": "Again"
 }
