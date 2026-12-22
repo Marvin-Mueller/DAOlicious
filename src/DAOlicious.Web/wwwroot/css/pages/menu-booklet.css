@@ -51,7 +51,7 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
 }
-.menu-cover__icons { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--color-accent); }
+.menu-cover__icons { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-accent); }
 .menu-cover__icons .amount-line__icon { display: block; width: 2rem; height: 2rem; margin: 0; color: inherit; }
 .menu-cover > .menu-paper__foot { margin-top: auto; padding-top: var(--space-4); }
 
@@ -134,6 +134,8 @@
     .menu-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .menu-options__name { grid-column: span 2; }
     .menu-options__part { grid-column: span 2; }
+    /* A menu card has no dates beside its name. */
+    .menu-options--card .menu-options__name { grid-column: 1 / -1; }
     .menu-paper { padding: var(--space-12); }
 }
 
@@ -143,8 +145,11 @@
     .menu-sheets { display: block; margin: 0; }
     .menu-paper { padding: 0; box-shadow: none; border-radius: 0; background: none; break-after: page; }
     .menu-paper:last-child { break-after: auto; }
-    .menu-cover { min-height: 23cm; }
     .menu-cover--card .menu-cover__head { margin-top: auto; }
     .menu-cover__title { font-size: var(--text-3xl); }
     .menu-cover__icons .amount-line__icon { display: block; }
+}
+/* Fills the page so the disclaimer sits at its foot; landscape is lower than this and would spill over. */
+@media print and (orientation: portrait) {
+    .menu-cover { min-height: 23cm; }
 }

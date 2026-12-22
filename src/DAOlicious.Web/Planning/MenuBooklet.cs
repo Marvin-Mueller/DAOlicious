@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Guests;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Planning;
 
@@ -10,7 +11,7 @@ namespace DAOlicious.Web.Planning;
 /// <param name="Title">Title in the reader's language, else the stored one.</param>
 /// <param name="Course">Its course when the meal is an occasion; null for an ordinary meal.</param>
 /// <param name="Recipe">Number of its recipe in the booklet; null when nothing is cooked for it here.</param>
-/// <param name="Unfit">Red for its party: said on the overview too, never only on the recipe.</param>
+/// <param name="Unfit">Red for everyone who eats from its cooking: said on the overview too, never only on the recipe.</param>
 public sealed record MenuDish(PlannedMeal Meal, string Title, MenuCourse? Course, int? Recipe, bool Unfit);
 
 /// <summary>A day of the menu with at least one dish.</summary>
@@ -22,14 +23,20 @@ public sealed record MenuDay(DateOnly Day, IReadOnlyList<string> Occasions, IRea
 /// <summary>A recipe as the booklet prints it: evaluated for the people who eat it, in their amounts.</summary>
 /// <param name="Number">Its number, as the overview names it.</param>
 /// <param name="First">The first dish cooked from it.</param>
-/// <param name="Recipe">The text to print, evaluated for <paramref name="Party"/>.</param>
-/// <param name="Adapted">Its substitutes in place; null when there are none, when it is Red or when a written version replaces them.</param>
+/// <param name="Recipe">The recipe evaluated for <paramref name="Party"/>: its title, verdict and reasons.</param>
+/// <param name="Written">The accepted written version, whose lines and steps are printed instead; null when there is none.</param>
+/// <param name="Adapted">The substitutes; null when there are none or the recipe is Red.</param>
 /// <param name="Party">Everyone who eats from this cooking.</param>
+/// <param name="Splits">Lines of the printed text with one portion taken out.</param>
 /// <param name="Portions">Portions the amounts are for; null when the recipe does not say how many it makes.</param>
 /// <param name="Factor">Factor from the recipe's amounts to those portions.</param>
-/// <param name="Adapts">The text leaves out lines without a substitute (false for a written version, which already does).</param>
 public sealed record MenuRecipe(
-    int Number, MenuDish First, RecipeDetail Recipe, AdaptedRecipe? Adapted, ActiveAudience Party, int? Portions, double Factor, bool Adapts);
+    int Number, MenuDish First, RecipeDetail Recipe, RecipeDetail? Written, AdaptedRecipe? Adapted, ActiveAudience Party,
+    IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> Splits, int? Portions, double Factor)
+{
+    /// <summary>The text to print: lines and steps.</summary>
+    public RecipeDetail Text => Written ?? Recipe;
+}
 
 /// <summary>The printable menu of a stretch of the week plan (docs/features/menu-booklet.md).</summary>
 /// <param name="Days">The days with dishes.</param>
@@ -68,16 +75,27 @@ public sealed record MenuRange(DateOnly From, DateOnly To, Occasion? Occasion = 
     public const int MaxDays = 14;
 
     /// <summary>
-    /// The range an address asks for. With both days given they count (swapped or too long is
-    /// corrected); with only one, or none, its week, cut to the days that have dishes.
+    /// The range an address asks for. With both days given they count; when they cross or lie too
+    /// far apart, the day just changed stays and the other moves along. With only one, or none,
+    /// its week, cut to the days that have dishes.
     /// </summary>
-    public static MenuRange For(DateOnly? from, DateOnly? to, IReadOnlyList<PlannedMeal> plan, DateOnly today)
+    /// <param name="from">First day asked for.</param>
+    /// <param name="to">Last day asked for.</param>
+    /// <param name="shownFrom">First day the form showed before: when it is still the same, the last day was changed.</param>
+    /// <param name="plan">The planned meals.</param>
+    /// <param name="today">The household's today.</param>
+    public static MenuRange For(DateOnly? from, DateOnly? to, DateOnly? shownFrom, IReadOnlyList<PlannedMeal> plan, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (from is { } a && to is { } b)
         {
-            var (first, last) = a <= b ? (a, b) : (b, a);
-            return new MenuRange(first, last.DayNumber - first.DayNumber < MaxDays ? last : first.AddDays(MaxDays - 1));
+            var tooLong = b.DayNumber - a.DayNumber >= MaxDays;
+            return (a > b || tooLong, a == shownFrom) switch
+            {
+                (false, _) => new MenuRange(a, b),
+                (true, true) => new MenuRange(tooLong ? b.AddDays(1 - MaxDays) : b, b),
+                (true, false) => new MenuRange(a, tooLong ? a.AddDays(MaxDays - 1) : a),
+            };
         }
 
         var week = MealPlan.WeekStart(from ?? to ?? today);

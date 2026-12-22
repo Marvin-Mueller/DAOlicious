@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
@@ -71,6 +71,25 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(page.getByTestId('menu-shopping')).toHaveCount(0);
   await expect(recipe).toBeVisible();
   await expect(cover.getByRole('heading', { name: 'Festessen' })).toBeVisible();
+  await page.getByRole('switch', { name: 'Rezepte' }).click();
+  await expect(page.getByTestId('menu-recipe')).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Rezepte' }).click();
+  await expect(recipe).toBeVisible();
+
+  // A first day after the last one takes the last one along, and back.
+  const from = page.getByLabel('Von');
+  const to = page.getByLabel('Bis');
+  const first = await from.inputValue();
+  const later = addDays(await to.inputValue(), 1);
+  await from.fill(later);
+  await from.blur();
+  await expect(to).toHaveValue(later);
+  await expect(from).toHaveValue(later);
+  await to.fill(first);
+  await to.blur();
+  await expect(from).toHaveValue(first);
+  await expect(to).toHaveValue(first);
+  await expect(recipe).toBeVisible();
 
   const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
   await stubPrint(page);

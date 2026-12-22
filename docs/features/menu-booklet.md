@@ -9,15 +9,22 @@ by day, one sheet per recipe and the shopping list.
    have dishes (from today on, while any are left). "Menu card" on an occasion
    ([occasions.md](occasions.md)) opens only that meal as a card with its courses.
 2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`). A menu
-   covers at most 14 days (`MenuRange`). Without a typed name it takes the first occasion's.
+   covers at most 14 days (`MenuRange`). When the two days cross or lie too far apart, the one
+   just changed stays and the other moves along (`was` carries the first day shown before).
+   Without a typed name it takes the first occasion's, shown as a placeholder only, so the
+   name keeps following the days. The shopping list belongs to its area (ADR 0078).
 3. **One sheet per cooking.** Leftovers and the same dish for the same people share a recipe;
    another party gets its own, because substitutes and amounts differ. The overview names
    recipes by number, not by page: a long recipe may run onto a second page, and
    browsers cannot fill in page numbers.
 4. **Same words as the recipe page:** substitutes in place with "instead of …", left-out
-   lines, lines without data, an accepted written version. The page never asks for a
-   written version. A dish that does not suit its people says so on the overview too.
-5. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
+   lines, lines without data, an old rating. An accepted written version prints its lines and
+   steps, but the verdict stays the recipe's own and a note names what was replaced. The page
+   never asks for a written version. A dish that does not suit everyone eating from its
+   cooking, leftovers included, says so on the overview too.
+5. **Whole portions:** a sheet names the portions its amounts make, rounded up like the
+   shopping list. Who eats twice from one cooking counts twice.
+6. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
    preview is always light. The drawings on the overview are the menu's own ingredient
    icons ([ingredient-icons.md](ingredient-icons.md)).
 

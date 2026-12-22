@@ -4,7 +4,8 @@
 
 @* One recipe of the printed menu (docs/features/menu-booklet.md): the amounts for its table, the substitutes
    already in place with the original beside them, the ingredients next to the steps. Says the
-   same as the recipe page; whatever is flagged and has no line of its own is named below. *@
+   same as the recipe page: the verdict is the recipe's own, also over a written version, and
+   whatever the lines do not show is named below. *@
 <article class="menu-paper menu-recipe" aria-labelledby="@($"menu-recipe-{Entry.Number}")" data-testid="menu-recipe">
     <p class="menu-paper__running"><span>@T["Plan.DayDate", PlanDates.Weekday(Entry.First.Meal.Day, T), PlanDates.Date(Entry.First.Meal.Day, T)]</span><span>@MenuTitle</span></p>
     <header class="menu-recipe__head">
@@ -16,7 +17,7 @@
     </header>
     <ul class="menu-recipe__facts">
         <li>@(Entry.Portions is { } portions ? T.Plural("Freezer.Portions", portions) : T["Portions.AsWritten"])</li>
-        @if (OccasionView.TotalMinutes(Entry.Recipe) is { } minutes)
+        @if ((OccasionView.TotalMinutes(Entry.Written) ?? OccasionView.TotalMinutes(Entry.Recipe)) is { } minutes)
         {
             <li>@T.Minutes(minutes)</li>
         }
@@ -26,7 +27,7 @@
         <section class="menu-recipe__ingredients">
             <h3>@T["Recipe.Ingredients"]</h3>
             <ul>
-                @foreach (var (index, line) in Entry.Recipe.Ingredients.Index().Where(l => !_leftOut.Contains(l.Index)))
+                @foreach (var (index, line) in Entry.Text.Ingredients.Index().Where(l => !_leftOut.Contains(l.Index)))
                 {
                     <li>@Line(index, line)</li>
                 }
@@ -38,7 +39,7 @@
         </section>
         <section class="menu-recipe__steps">
             <h3>@T["Recipe.Steps"]</h3>
-            @if (Entry.Recipe.Instructions.Count == 0)
+            @if (Entry.Text.Instructions.Count == 0)
             {
                 <p>@T["Recipe.NoSteps"]</p>
             }
@@ -62,40 +63,54 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
-    private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
     private IReadOnlySet<int> _leftOut = new HashSet<int>();
     private List<IReadOnlyList<AdaptedSegment>> _steps = [];
     private List<string> _notes = [];
 
     protected override void OnParametersSet()
     {
-        var recipe = Entry.Recipe;
-        _marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
-        _splits = Entry.Adapts ? SplitLines.Picked(recipe, Entry.Party) : new Dictionary<FlaggedIngredientDto, PickedSplit>();
-        _leftOut = Entry.Adapts ? RecipeIngredients.LeftOutLineIndexes(recipe, _splits) : new HashSet<int>();
-        var leftOutNames = Entry.Adapts ? RecipeIngredients.LeftOutNames(SplitLines.WithoutPicked(recipe, Entry.Party)) : [];
-        var lineNames = RecipeIngredients.LineNames(recipe);
+        var text = Entry.Text;
+        _marks = IngredientMarks.Match(text.Ingredients, text.Flags);
+        _leftOut = RecipeIngredients.LeftOutLineIndexes(text, Entry.Splits);
+        // A written version's steps already read right, so nothing is marked in them.
+        var leftOutNames = Entry.Written is null ? RecipeIngredients.LeftOutNames(SplitLines.WithoutPicked(text, Entry.Party)) : [];
+        var lineNames = RecipeIngredients.LineNames(text);
         var (measures, usNames) = (MeasurePreference.Resolve(HttpContext), MeasurePreference.UsNames(T));
-        _steps = [.. recipe.Instructions.Select(s =>
-            AdaptedRecipe.MarkStep(Measures.ConvertStep(s, measures, usNames), Entry.Adapted, leftOutNames, lineNames))];
-        _notes = [.. Notes(recipe)];
+        _steps = [.. text.Instructions.Select(s =>
+            AdaptedRecipe.MarkStep(Measures.ConvertStep(s, measures, usNames), InPlace, leftOutNames, lineNames))];
+        _notes = [.. Notes(text)];
     }
 
-    // What the lines above do not show: left out, flagged without a line, and lines without data.
-    private IEnumerable<string> Notes(RecipeDetail recipe)
+    // The substitutes to put into the lines and steps; a written version has them already.
+    private AdaptedRecipe? InPlace => Entry.Written is null ? Entry.Adapted : null;
+
+    // What the lines above do not show: an old rating, what a written version changed, lines left
+    // out, flags without a line, and lines without data.
+    private IEnumerable<string> Notes(RecipeDetail text)
     {
+        if (Entry.Recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(Entry.Party.Settings))
+        {
+            yield return $"{T["Recipe.Legacy"]}: {T["Recipe.Legacy.Text"]}";
+        }
+
+        if (Entry is { Written: not null, Adapted.Swaps: var swaps })
+        {
+            yield return T["Recipe.Variant.Accepted"];
+            yield return $"{T["Recipe.Adapt.Replaced"]} {string.Join(", ", swaps.Select(s => $"{s.Substitute} {T["Recipe.Adapt.Instead", s.Original]}"))}";
+        }
+
         var gone = _leftOut.Select(i => _marks[i]!.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (gone.Count > 0)
         {
             yield return $"{T["Recipe.Adapt.LeftOut"]} {string.Join(", ", gone)}";
         }
 
-        foreach (var flag in recipe.Flags.Where(f => !_marks.Contains(f)))
+        foreach (var flag in text.Flags.Where(f => !_marks.Contains(f)))
         {
             yield return $"{flag.DisplayName}: {T.ShortAction(flag)}";
         }
 
-        var unknown = (recipe.GapFlags ?? []).Select(f => f.DisplayName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var unknown = (Entry.Recipe.GapFlags ?? []).Select(f => f.DisplayName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (unknown.Count > 0)
         {
             yield return T["Verdict.Uncertain.Lines", string.Join(", ", unknown)];
@@ -105,11 +120,11 @@
     private RenderFragment Line(int index, RecipeIngredientDto line) => __builder =>
     {
         var flag = _marks[index];
-        @if (flag is not null && _splits.GetValueOrDefault(flag) is { } split)
+        @if (flag is not null && Entry.Splits.GetValueOrDefault(flag) is { } split)
         {
             <AmountLine Text="@SplitLines.OthersLine(line, split, Entry.Factor)" Unit="@line.Unit">@Note(SplitLines.PortionText(T, line, flag, split, Entry.Factor))</AmountLine>
         }
-        else if (Entry.Adapted?.LineAt(index) is { } adapted)
+        else if (InPlace?.LineAt(index) is { } adapted)
         {
             <AmountLine Segments="adapted.Segments" Unit="@line.Unit">@Note(T["Recipe.Adapt.Instead", adapted.Original])</AmountLine>
         }

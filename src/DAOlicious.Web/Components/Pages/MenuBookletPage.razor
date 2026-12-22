@@ -1,11 +1,13 @@
 @page "/week/menu"
 @using DAOlicious.Data
+@using DAOlicious.Web.Household
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject MenuBookletBuilder Builder
 @inject MealPlanStore Plan
 @inject OccasionStore Occasions
 @inject AudienceResolver Audiences
+@inject FeatureAreaStore Areas
 @inject IRecipeQuery RecipeQuery
 @inject ILoggerFactory Logs
 
@@ -20,17 +22,19 @@
     <h1 class="page-title">@T["Booklet.Title"]</h1>
 </header>
 
-<form method="get" action="@PagePath" data-enhance data-autosubmit class="menu-options" data-tour="menu-options">
+<form method="get" action="@PagePath" data-enhance data-autosubmit class="menu-options@(_range.Occasion is null ? "" : " menu-options--card")" data-tour="menu-options">
     @if (_range.Occasion is { } occasion)
     {
         <input type="hidden" name="occasion" value="@occasion.Id" />
     }
     <div class="field menu-options__name">
         <label for="menu-name" class="field__label">@T["Draft.Field.Title"]</label>
-        <input id="menu-name" name="title" class="input" maxlength="@Occasion.MaxName" autocomplete="off" value="@_title" />
+        <input id="menu-name" name="title" class="input" maxlength="@Occasion.MaxName" autocomplete="off" value="@_typed" placeholder="@_named" />
     </div>
     @if (_range.Occasion is null)
     {
+        @* Tells which of the two days was changed, so the other one can move along. *@
+        <input type="hidden" name="@ShownFromParam" value="@MealPlanEndpoints.Iso(_range.From)" />
         <div class="field">
             <label for="menu-from" class="field__label">@T["Booklet.From"]</label>
             <input id="menu-from" name="from" type="date" class="input" required value="@MealPlanEndpoints.Iso(_range.From)" />
@@ -46,10 +50,12 @@
         <span class="toggle__text">@T["Nav.Recipes"]</span>
         <input type="checkbox" role="switch" class="switch" name="show" value="recipes" checked="@_recipes" />
     </label>
+    <AreaGate Area="FeatureArea.Shopping">
     <label class="toggle menu-options__part">
         <span class="toggle__text">@T["Shopping.Title"]</span>
         <input type="checkbox" role="switch" class="switch" name="show" value="shopping" checked="@_shopping" />
     </label>
+    </AreaGate>
     <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>
 </form>
 
@@ -89,9 +95,13 @@ else
     /// <summary>Address of the page.</summary>
     public const string PagePath = "/week/menu";
 
+    /// <summary>The first day the form showed when it was sent.</summary>
+    private const string ShownFromParam = "was";
+
     // Bound as strings: a malformed value must not fail the page.
     [SupplyParameterFromQuery(Name = "from")] private string? FromRaw { get; set; }
     [SupplyParameterFromQuery(Name = "to")] private string? ToRaw { get; set; }
+    [SupplyParameterFromQuery(Name = ShownFromParam)] private string? ShownFromRaw { get; set; }
     [SupplyParameterFromQuery(Name = "occasion")] private string? OccasionRaw { get; set; }
     [SupplyParameterFromQuery(Name = "title")] private string? TitleRaw { get; set; }
     [SupplyParameterFromQuery(Name = "show")] private string[]? ShowRaw { get; set; }
@@ -99,6 +109,9 @@ else
     private MenuRange _range = null!;
     private MenuBooklet _booklet = new([], [], []);
     private string _title = "";
+    // The typed name, and the one the menu takes without it: only a placeholder, so it keeps following the days.
+    private string _typed = "";
+    private string _named = "";
     private bool _recipes;
     private bool _shopping;
     private bool _failed;
@@ -115,23 +128,22 @@ else
         var one = occasions.FirstOrDefault(o => o.Id == OccasionRaw);
         _range = one is not null
             ? new MenuRange(one.Day, one.Day, one)
-            : MenuRange.For(MealPlanEndpoints.ParseDay(FromRaw), MealPlanEndpoints.ParseDay(ToRaw), Plan.GetAll(), Audiences.Today());
+            : MenuRange.For(MealPlanEndpoints.ParseDay(FromRaw), MealPlanEndpoints.ParseDay(ToRaw), MealPlanEndpoints.ParseDay(ShownFromRaw), Plan.GetAll(), Audiences.Today());
         // One occasion is a card for the table; the days are a booklet for the kitchen.
         var chosen = ShowRaw is { Length: > 0 };
         _recipes = chosen ? ShowRaw!.Contains("recipes") : one is null;
-        _shopping = chosen ? ShowRaw!.Contains("shopping") : one is null;
+        _shopping = Areas.Get().Shows(FeatureArea.Shopping) && (chosen ? ShowRaw!.Contains("shopping") : one is null);
 
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<MenuBookletPage>());
         _booklet = Builder.Build(_range, recipes, T.Language.Content);
         _failed = recipes.Failed;
 
-        var typed = (TitleRaw ?? "").Trim();
-        var named = one?.Name ?? _booklet.Days.SelectMany(d => d.Occasions).FirstOrDefault() ?? T["Booklet.Name.Default"];
-        _title = typed.Length switch
+        _typed = (TitleRaw ?? "").Trim();
+        if (_typed.Length > Occasion.MaxName)
         {
-            0 => named,
-            > Occasion.MaxName => typed[..Occasion.MaxName].TrimEnd(),
-            _ => typed,
-        };
+            _typed = _typed[..Occasion.MaxName].TrimEnd();
+        }
+        _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Occasions).FirstOrDefault() ?? T["Booklet.Name.Default"];
+        _title = _typed.Length > 0 ? _typed : _named;
     }
 }

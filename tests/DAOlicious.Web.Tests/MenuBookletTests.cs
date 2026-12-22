@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
@@ -16,7 +18,7 @@ public sealed class MenuRangeTests
     [Fact]
     public void AWeek_IsCutToItsDaysWithDishes_FromToday()
     {
-        var range = MenuRange.For(new DateOnly(2026, 12, 21), null, [On(21), On(24), On(26), On(29)], Tuesday);
+        var range = MenuRange.For(new DateOnly(2026, 12, 21), null, null, [On(21), On(24), On(26), On(29)], Tuesday);
 
         Assert.Equal((new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 26)), (range.From, range.To));
     }
@@ -24,23 +26,31 @@ public sealed class MenuRangeTests
     [Fact]
     public void AWeekWithOnlyPastDishes_ShowsThem_AndAnEmptyOneIsWhole()
     {
-        var past = MenuRange.For(null, null, [On(21)], Tuesday);
-        var empty = MenuRange.For(null, null, [], Tuesday);
+        var past = MenuRange.For(null, null, null, [On(21)], Tuesday);
+        var empty = MenuRange.For(null, null, null, [], Tuesday);
 
         Assert.Equal((new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 21)), (past.From, past.To));
         Assert.Equal((new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 27)), (empty.From, empty.To));
     }
 
-    [Fact]
-    public void GivenDays_Count_SwappedOrTooLongIsCorrected()
+    [Theory]
+    // The first day was changed (the form showed the 22nd): it stays, the last one moves along.
+    [InlineData("2027-01-04", "2026-12-27", "2027-01-04", "2027-01-04")]
+    [InlineData("2026-12-01", "2026-12-27", "2026-12-01", "2026-12-14")]
+    // The last day was changed: it stays, the first one moves along.
+    [InlineData("2026-12-22", "2026-12-20", "2026-12-20", "2026-12-20")]
+    [InlineData("2026-12-22", "2027-01-10", "2026-12-28", "2027-01-10")]
+    [InlineData("2026-12-22", "2026-12-27", "2026-12-22", "2026-12-27")]
+    public void GivenDays_Count_AndTheDayNotChangedMovesAlong(string from, string to, string first, string last)
     {
-        var swapped = MenuRange.For(new DateOnly(2026, 12, 26), new DateOnly(2026, 12, 24), [], Tuesday);
-        var year = MenuRange.For(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31), [], Tuesday);
-        var last = MenuRange.For(DateOnly.MaxValue, DateOnly.MaxValue, [], Tuesday);
+        static DateOnly Day(string iso)
+        {
+            return DateOnly.ParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
 
-        Assert.Equal((new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 26)), (swapped.From, swapped.To));
-        Assert.Equal(new DateOnly(2026, 1, MenuRange.MaxDays), year.To);
-        Assert.Equal(DateOnly.MaxValue, last.To);
+        var range = MenuRange.For(Day(from), Day(to), Tuesday, [], Tuesday);
+
+        Assert.Equal((Day(first), Day(last)), (range.From, range.To));
     }
 }
 
@@ -112,6 +122,122 @@ public sealed partial class MealPlanEndpointsTests
     [Theory]
     [InlineData("")]
     [InlineData("?from=x&to=y&occasion=nope")]
+    [InlineData("?from=9999-12-31")]
+    [InlineData("?from=0001-01-01&to=9999-12-31")]
     public async Task Menu_WithoutDishes_SaysSo(string query) =>
         Assert.Contains("Noch keine Gerichte", await MenuPage(query), StringComparison.Ordinal);
+
+    [Fact]
+    public async Task Menu_OverviewWarns_WhenTheDishSuitsOnlyThoseOfItsOwnMeal()
+    {
+        // Luca eats it fresh, Robin the leftovers tomorrow: the pot has to suit both.
+        _query.Setup("shakshuka", new RecipeDetail(
+            "shakshuka", "Shakshuka", "manual", Verdict.Red, true,
+            [new("400 g Tomaten", "tomate", 400, "g", "Defining")],
+            [new("Tomaten", "defining", "PoorlyTolerated", [], false, "High", null, CanonicalName: "tomate")],
+            []));
+        var tomorrow = _today.AddDays(1);
+        _ = _people.Save(ProfileStore.DefaultId, "Luca", new IntoleranceSettings(false, false, true));
+        _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
+        _ = _plan.Add(_today, MealSlot.Dinner, "shakshuka", "Shakshuka", ProfileStore.DefaultId, _today);
+        Assert.DoesNotContain("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu"), StringComparison.Ordinal);
+
+        _ = _plan.Add(tomorrow, MealSlot.Dinner, "shakshuka", "Shakshuka", _robin.Id, _today);
+        _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
+
+        Assert.Contains("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_WrittenVersion_KeepsTheRecipesVerdictAndTime_AndSaysWhatChanged()
+    {
+        _query.Setup("written", _query.GetById("gratin")! with { Id = "written", Instructions = ["Sahne erhitzen."], TotalTimeMinutes = 35 });
+        _query.WrittenVariants["written"] =
+        [
+            new(StoredVariant.OriginalBase, "0=Laktosefreie Sahne", Verdict.Green,
+                [new(new("200 ml Laktosefreie Sahne", "laktosefreie sahne", 200, "ml", "Supporting"), 0)],
+                [], ["Laktosefreie Sahne nur leicht erwärmen."], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
+        ];
+        _ = _plan.Add(_today, MealSlot.Dinner, "written", "Kartoffelgratin", _robin.Id, _today);
+
+        var page = await MenuPage(Days(0, 0));
+
+        Assert.Contains("nur leicht erwärmen", page, StringComparison.Ordinal);
+        Assert.Contains("Mit Anpassung", page, StringComparison.Ordinal);
+        Assert.Contains("Mit angepassten Schritten und Zeiten", page, StringComparison.Ordinal);
+        Assert.Contains("Ersetzt: Laktosefreie Sahne statt Sahne", page, StringComparison.Ordinal);
+        Assert.Contains("35 Min", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_NamesThePortionsItsAmountsAreFor_LikeTheShoppingList()
+    {
+        // 2.5 portions: the sheet and the list both say 3 of the recipe's 4.
+        AddToddlerAndStew();
+        _ = _plan.Add(_today, MealSlot.Dinner, "eintopf", "Kartoffeleintopf", AudienceResolver.AllKey, _today);
+
+        var page = await MenuPage(Days(0, 0));
+
+        Assert.Contains("3 Portionen", page, StringComparison.Ordinal);
+        Assert.Equal(2, Count(page, "600"));
+    }
+
+    [Fact]
+    public async Task Menu_PortionTakenOut_CountsWhoEatsTwice_AlsoInAWrittenVersion()
+    {
+        var coconut = new SubstitutionDto("Kokosmilch", "Any", "Acceptable", "", Remaining: new LoadDto("WellTolerated", false, "None", [], []));
+        var pasta = new RecipeDetail(
+            "pasta", "Pasta", "manual", Verdict.Yellow, false,
+            [
+                new("300 g Crème fraîche", "crème fraîche", 300, "g", "Supporting", Split: new SplitPoint(1, SplitKind.Pot)),
+                new("250 g Pasta", "pasta", 250, "g", "Defining"),
+            ],
+            [new("Crème fraîche", "Supporting", "WellTolerated", [], false, "High", coconut, Contains: ["Milk"], Alternatives: [coconut], CanonicalName: "crème fraîche")],
+            ["Pasta kochen."])
+        { Servings = 3, SplitPicks = ["crème fraîche"] };
+        _query.Setup("pasta", pasta);
+        var tomorrow = _today.AddDays(1);
+        _ = _plan.Add(_today, MealSlot.Dinner, "pasta", "Pasta", $"{ProfileStore.DefaultId},{_robin.Id}", _today);
+        _ = _plan.Add(tomorrow, MealSlot.Dinner, "pasta", "Pasta", _robin.Id, _today);
+        _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
+
+        var page = await MenuPage(Days(0, 1));
+
+        // Robin eats two of the three portions.
+        Assert.Contains("Für Robin: 200 g Kokosmilch", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_OldRating_SaysSoOnTheSheet()
+    {
+        _query.Setup("old", _query.GetById("gratin")! with { Id = "old", HasLegacyFlags = true });
+        _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(false, true, true, AvoidLowLactose: true));
+        _ = _plan.Add(_today, MealSlot.Dinner, "old", "Kartoffelgratin", _robin.Id, _today);
+
+        Assert.Contains("Alte Bewertung: Kann", await MenuPage(Days(0, 0)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_WithoutTheShoppingArea_HasNoListAndNoSwitchForIt()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        new FeatureAreaStore(new HouseholdFolder(_dir)).Save(FeatureAreaChoice.With([FeatureArea.WeekPlan]));
+
+        var page = await MenuPage(Days(0, 0) + "&show=menu&show=shopping");
+
+        Assert.DoesNotContain("data-testid=\"menu-shopping\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("value=\"shopping\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_DefaultNameIsOnlyAPlaceholder_SoItFollowsTheDays()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        _ = new OccasionStore(new HouseholdFolder(_dir)).Set(_today, MealSlot.Dinner, "Geburtstag", new TimeOnly(18, 30), _today);
+
+        var page = await MenuPage(Days(0, 0) + "&title=");
+
+        Assert.Contains("placeholder=\"Geburtstag\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("value=\"Geburtstag\"", page, StringComparison.Ordinal);
+    }
 }

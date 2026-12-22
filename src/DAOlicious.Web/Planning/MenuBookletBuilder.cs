@@ -26,25 +26,32 @@ public sealed class MenuBookletBuilder(
         var all = plan.GetAll();
         var shown = all.Where(range.Holds).ToList();
         var named = occasions.GetAll().Where(o => o.Day >= range.From && o.Day <= range.To).ToDictionary(o => (o.Day, o.Meal));
+        // Who eats from the pot a meal comes from, also when that was cooked on a day not shown.
+        var tables = CookOnce.Cookings(all, all)
+            .Select(c => c.Leftovers.Prepend(c.Meal).ToList())
+            .SelectMany(meals => meals.Select(m => (m.Id, Table: TableOf(meals))))
+            .ToDictionary(t => t.Id, t => t.Table, StringComparer.Ordinal);
         var dishes = shown
-            .Select(m => Dish(m, recipes.GetById(m.RecipeId, language), named.ContainsKey((m.Day, m.Meal))))
+            .Select(m => Dish(m, recipes.GetById(m.RecipeId, language), named.ContainsKey((m.Day, m.Meal)),
+                tables.GetValueOrDefault(m.Id) ?? TableOf([m])))
             .OrderBy(d => d.Meal.Day).ThenBy(d => d.Meal.Meal).ThenBy(d => d.Course)
             .ToList();
 
         var cookings = CookOnce.Cookings(dishes.Select(d => d.Meal), all);
         var printed = new List<MenuRecipe>();
         var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
-        var seen = new Dictionary<(string, string, double), int>();
+        var seen = new Dictionary<(string, string, int), int>();
         foreach (var cooking in cookings)
         {
             var meals = cooking.Leftovers.Prepend(cooking.Meal).ToList();
-            var party = PartyOf(meals);
-            var portions = MealPlanEndpoints.PortionsFor(meals, cooking.Meal.FreezerPortions, audiences);
+            var table = tables[cooking.Meal.Id];
+            // Whole portions, as the shopping list buys them.
+            var portions = Portions.ToBuy(MealPlanEndpoints.PortionsFor(meals, cooking.Meal.FreezerPortions, audiences));
             // The same dish for the same people twice needs its page only once.
-            var key = (cooking.Meal.RecipeId, string.Join(',', party.People.Select(p => p.Id)), portions);
+            var key = (cooking.Meal.RecipeId, table.Key, portions);
             if (!seen.TryGetValue(key, out var number))
             {
-                if (Recipe(printed.Count + 1, dishes.First(d => d.Meal.Id == cooking.Meal.Id), party, portions, recipes, language) is not { } recipe)
+                if (Recipe(printed.Count + 1, dishes.First(d => d.Meal.Id == cooking.Meal.Id), table, portions, recipes, language) is not { } recipe)
                 {
                     continue;
                 }
@@ -70,26 +77,37 @@ public sealed class MenuBookletBuilder(
         return new MenuBooklet(days, printed, Shopping(shown, all, recipes, language));
     }
 
-    private MenuDish Dish(PlannedMeal meal, RecipeDetail? recipe, bool occasion) => new(
+    private MenuDish Dish(PlannedMeal meal, RecipeDetail? recipe, bool occasion, Table table) => new(
         meal,
         recipe?.Title ?? meal.RecipeTitle,
         occasion ? GuestMenu.CourseOf(RecipeTags.Effective(recipe?.Tags, extras.Get(meal.RecipeId))) : null,
         null,
-        recipe?.EvaluatedFor(audiences.Resolve(meal.AudienceKey).Settings).Verdict == Verdict.Red);
+        recipe?.EvaluatedFor(table.Party.Settings).Verdict == Verdict.Red);
 
-    /// <summary>Everyone who eats from one cooking: its own party plus the people of its leftover meals.</summary>
-    private ActiveAudience PartyOf(List<PlannedMeal> meals)
+    /// <summary>Everyone who eats from one cooking, with the portions each of them eats of it.</summary>
+    private sealed record Table(ActiveAudience Party, IReadOnlyList<double> Weights)
     {
-        var own = audiences.Resolve(meals[0].AudienceKey);
-        List<PersonProfile> people = [.. meals.SelectMany(m => audiences.Resolve(m.AudienceKey).People).DistinctBy(p => p.Id)];
-        return people.Count == own.People.Count
-            ? own
-            : new ActiveAudience(string.Join(',', people.Select(p => p.Id)), TextRef.List(people.Select(p => p.Name)), people, null, false);
+        /// <summary>Same people eating the same share: the same recipe sheet.</summary>
+        public string Key => string.Join(',', Party.People.Zip(Weights, (p, w) => FormattableString.Invariant($"{p.Id}:{w}")));
     }
 
-    private MenuRecipe? Recipe(int number, MenuDish dish, ActiveAudience party, double portions, IRecipeQuery recipes, ContentLanguage? language)
+    /// <summary>The party of the cooked meal plus the people of its leftover meals; who eats twice counts twice, as on the shopping list.</summary>
+    private Table TableOf(List<PlannedMeal> meals)
+    {
+        var own = audiences.Resolve(meals[0].AudienceKey);
+        var eaters = meals.SelectMany(m => audiences.Resolve(m.AudienceKey).People).GroupBy(p => p.Id).ToList();
+        List<PersonProfile> people = [.. eaters.Select(g => g.First())];
+        return new Table(
+            people.Count == own.People.Count
+                ? own
+                : new ActiveAudience(string.Join(',', people.Select(p => p.Id)), TextRef.List(people.Select(p => p.Name)), people, null, false),
+            [.. eaters.Select(g => PortionFactors.Default.For(g.First()) * g.Count())]);
+    }
+
+    private MenuRecipe? Recipe(int number, MenuDish dish, Table table, int portions, IRecipeQuery recipes, ContentLanguage? language)
     {
         var id = dish.Meal.RecipeId;
+        var party = table.Party;
         if (recipes.GetById(id, language)?.EvaluatedFor(party.Settings) is not { } recipe)
         {
             return null;
@@ -97,13 +115,14 @@ public sealed class MenuBookletBuilder(
 
         var servings = extras.Get(id).Servings ?? recipe.Servings;
         var factor = Portions.Factor(servings, portions);
-        int? printedFor = servings is null ? null : Portions.ToBuy(portions);
         var adapted = AdaptedRecipe.For(SplitLines.WithoutPicked(recipe, party), factor);
-        return adapted is not null
+        var written = adapted is not null
             && RecipeVariantEndpoints.StateFor(id, recipes, extras, party, jobs, reading, services.CurrentHousehold().Id) is { } state
-            && RecipeVariantEndpoints.AcceptedVersion(state, id, recipes, party) is { } written
-                ? new MenuRecipe(number, dish, written, null, party, printedFor, factor, false)
-                : new MenuRecipe(number, dish, recipe, adapted, party, printedFor, factor, recipe.Verdict != Verdict.Red);
+                ? RecipeVariantEndpoints.AcceptedVersion(state, id, recipes, party)
+                : null;
+        return new MenuRecipe(
+            number, dish, recipe, written, adapted, party, SplitLines.Picked(written ?? recipe, party, table.Weights, portions),
+            servings is null ? null : portions, factor);
     }
 
     private IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Shopping(
