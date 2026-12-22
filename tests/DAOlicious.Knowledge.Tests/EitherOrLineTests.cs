@@ -121,19 +121,19 @@ public class EitherOrLineTests
     [Fact]
     public void UnknownAlternative_DoesNotHideTheKnownOne()
     {
-        // "Tomaten (oder Quorn)": before, the joined name was one unknown food and the
+        // "Tomaten (oder Jackfruit)": before, the joined name was one unknown food and the
         // tomato's histamine was gone. The known part is rated, the line keeps the unknown gap.
-        var profile = Kb.LookupProfile("tomate oder quorn", "Tomaten (oder Quorn)");
+        var profile = Kb.LookupProfile("tomate oder jackfruit", "Tomaten (oder Jackfruit)");
 
         Assert.Equal(ToleranceClass.Avoid, profile?.Histamine.Class);
-        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("tomate oder quorn", "Tomaten (oder Quorn)"));
-        Assert.Equal("Tomate oder Quorn", Kb.DisplayName("tomate oder quorn"), ignoreCase: true);
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("tomate oder jackfruit", "Tomaten (oder Jackfruit)"));
+        Assert.Equal("Tomate oder Jackfruit", Kb.DisplayName("tomate oder jackfruit"), ignoreCase: true);
     }
 
     [Fact]
     public void UnknownAlternative_IsNeverOfferedAsAPick()
     {
-        var all = Kb.FindAll("tomate oder quorn", "Tomaten (oder Quorn)", CookingContext.Any);
+        var all = Kb.FindAll("tomate oder jackfruit", "Tomaten (oder Jackfruit)", CookingContext.Any);
 
         Assert.DoesNotContain(all, s => s.Note == KnowledgeBase.EitherOrNote);
     }

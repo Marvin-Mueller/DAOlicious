@@ -1446,7 +1446,7 @@
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Red: Lupinenmehl (no substitute)",
         "Legumes": "Red: Lupinenmehl (no substitute)",
-        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung ohne Weizenstärke"
       }
     },
     {
@@ -1924,7 +1924,7 @@
         "Almond": "Red: Mandelblättchen (no substitute)",
         "PollenFoods": "Red: Apfel (no substitute)",
         "BirchPollenFoods": "Red: Apfel (no substitute)",
-        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung ohne Weizenstärke"
       }
     },
     {
@@ -2392,7 +2392,7 @@
         "Hazelnut": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "PollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "BirchPollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
-        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung ohne Weizenstärke"
       }
     },
     {

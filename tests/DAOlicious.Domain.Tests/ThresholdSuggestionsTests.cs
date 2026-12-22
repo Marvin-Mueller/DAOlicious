@@ -118,4 +118,26 @@ public sealed class ThresholdSuggestionsTests
 
         Assert.Equal([new ThresholdDismissal("Fructose", new DateOnly(2026, 12, 1), 6)], ThresholdSuggestions.Dismissals(entries));
     }
+
+    [Fact]
+    public void TheWindow_IncludesItsFirstDay_AndToday()
+    {
+        _ = Assert.Single(Offers([.. Small(4), Meal(ThresholdSuggestions.WindowDays, DoseClass.Small)]));
+        _ = Assert.Single(Offers([.. Small(4), Meal(0, DoseClass.Small)]));
+        Assert.Empty(Offers([.. Small(4), Meal(-1, DoseClass.Small)]));
+    }
+
+    [Fact]
+    public void EquallyToleratedTraits_KeepAFixedOrder() =>
+        Assert.Equal(
+            [FoodTraits.Fructose, FoodTraits.Sorbitol],
+            Offers([.. Small(5, FoodTraits.Sorbitol), .. Small(5)]).Select(o => o.Trait));
+
+    [Fact]
+    public void TheLatestNotNow_Counts()
+    {
+        ThresholdDismissal[] dismissed = [new("Fructose", Today.AddDays(-5), 5), new("Fructose", Today.AddDays(-60), 2)];
+
+        Assert.Empty(Offers(Small(9), dismissed: dismissed));
+    }
 }
