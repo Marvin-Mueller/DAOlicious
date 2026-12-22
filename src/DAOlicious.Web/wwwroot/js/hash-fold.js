@@ -46,8 +46,9 @@
         else sessionStorage.removeItem(key(fold.dataset.keepOpen));
     }, true);
 
-    // Enhanced navigation swaps the page without a load event; Blazor exists only after load.
-    window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', () => restore()));
+    // Enhanced navigation swaps the page without a load event; Blazor exists only after load
+    // (in the native app without page events).
+    window.addEventListener('load', () => window.Blazor?.addEventListener?.('enhancedload', () => restore()));
     document.addEventListener('dao-swapped', reopen); // the other text swapped in (js/version-swap.js)
     window.addEventListener('hashchange', () => restore(true));
     // Blazor handles a link to a place on the same page itself, without a hashchange.
