@@ -30,7 +30,7 @@ public static class WebUiSetup
         return services;
     }
 
-    /// <summary>Maps the pages and the shell around them: the style and script bundles, theme, language, manifest, news and feature areas.</summary>
+    /// <summary>Maps the pages and the shell around them: the style and script bundles, theme, language, manifest, news, feature areas and the live stream.</summary>
     public static WebApplication MapAppShell(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -42,6 +42,7 @@ public static class WebUiSetup
         _ = app.MapAppManifest();
         _ = app.MapNewsEndpoints();
         _ = app.MapFeatureAreaEndpoints();
+        _ = app.MapLiveEndpoints();
         return app;
     }
 

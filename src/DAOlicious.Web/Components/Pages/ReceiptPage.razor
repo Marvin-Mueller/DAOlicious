@@ -36,7 +36,7 @@ else if (_items.Count == 0)
 else if (_reading is { Lines.Count: > 0 } reading)
 {
     <Notice Kind="success">@T.Plural("Receipt.Read", reading.Lines.Count, _matched.Count)</Notice>
-    <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form receipt-check">
+    <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form receipt-check" data-live-hold>
         <AntiforgeryToken />
         <input type="hidden" name="@ReceiptCheck.Marker" value="@(FileId ?? "1")" />
         <div class="receipt-check__meta">

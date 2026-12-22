@@ -52,7 +52,7 @@ else
     @* Steps kids can help with (docs/plans/kids.md point 5): only when a child is in today's party. *@
     var firstKids = screens.FindIndex(KidsCanHelp) + 1;
 
-    <div class="cook" data-cook="@_recipe.Id"
+    <div class="cook" data-live-hold data-cook="@_recipe.Id"
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
          data-text-dismiss="@T["Cook.Timer.Dismiss"]" data-text-notify="@T["Cook.Timer.Notify"]"
          data-text-clock="@T["Cook.Timer.InClock"]" data-text-open="@T["Cook.Timer.Open"]" data-page-title="@T["Page.Title", T["Cook.Title", _recipe.Title]]">

@@ -33,7 +33,7 @@ else
         <Notice Kind="error">@T["Menu.Review.Empty"]</Notice>
     }
 
-    <form method="post" action="/eating-out/menu/draft/@DraftId" data-enhance class="form menu-review">
+    <form method="post" action="/eating-out/menu/draft/@DraftId" data-enhance class="form menu-review" data-live-hold>
         <AntiforgeryToken />
         <div class="field">
             <label for="menu-language" class="field__label">@T["Menu.Review.Language"]</label>

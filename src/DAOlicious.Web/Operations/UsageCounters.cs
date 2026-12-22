@@ -237,7 +237,7 @@ public static class UsageCounting
                 ? absolute.AbsolutePath
                 : "/";
 
-    private static bool IsExcluded(string? area) => area is null or "/sign-in" or "/invite" or "/not-found";
+    private static bool IsExcluded(string? area) => area is null or "/sign-in" or "/invite" or "/not-found" or Pwa.LiveEndpoints.LivePath;
 
     /// <summary>
     /// A page stored ahead of time (the service worker's offline copies, the browser's

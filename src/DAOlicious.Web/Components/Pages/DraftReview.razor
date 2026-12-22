@@ -76,7 +76,7 @@ else
         <Notice Kind="error">@T.Text(_error)</Notice>
     }
 
-    <form id="draft-form" method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
+    <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
         <AntiforgeryToken />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)"
