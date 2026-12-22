@@ -49,7 +49,8 @@ public sealed partial class AppRecipeContentTests
     {
         var recipe = Demo("demo-5");
         var parameters = Parameters(recipe, note: "Mehr Zitrone");
-        var asSample = await RenderAsync(recipe, note: "Mehr Zitrone");
+        parameters[nameof(RecipeContent.Unscaled)] = true;
+        var asSample = await RenderAsync(recipe, parameters);
         parameters[nameof(RecipeContent.NoteHref)] = AppRoutes.Note(recipe.Id);
         parameters[nameof(RecipeContent.PortionsHref)] = AppRoutes.Portions(recipe.Id);
         var asHousehold = await RenderAsync(recipe, parameters);
@@ -58,7 +59,9 @@ public sealed partial class AppRecipeContentTests
         Assert.Contains("href=\"/recipe/demo-5/portions\"", asHousehold, StringComparison.Ordinal);
         Assert.Contains("Mehr Zitrone", asSample, StringComparison.Ordinal);
         Assert.DoesNotContain("/recipe/demo-5/note", asSample, StringComparison.Ordinal);
+        Assert.Contains("Mengen wie im Rezept", asSample, StringComparison.Ordinal);
         Assert.DoesNotContain("portions__set", asSample, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mengen wie im Rezept", await RenderAsync(recipe), StringComparison.Ordinal);
     }
 
     [Fact]
