@@ -4,10 +4,11 @@
 
 @* Cooking mode under the native bar; the steps, timers and their scripts are the web's
    (docs/plans/native-app.md, 18c-4). *@
-@if (_recipe is { } recipe && _chrome is not null)
+@if (_shown is { Recipe: var recipe } && _chrome is not null)
 {
     <FrameBars Chrome="_chrome" />
-    <CookingContent Recipe="recipe" RecipeUrl="@RecipeUrl" CookUrl="@($"{RecipeUrl}/cook")" SwapHref="SwapHref">
+    <CookingContent Recipe="recipe" Factor="_shown.Factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
+                    RecipeUrl="@($"{RecipeUrl}{Query}")" CookUrl="@($"{RecipeUrl}/cook{Query}")" SwapHref="SwapHref">
         <Tools>
             @* The native bar's clock presses it. *@
             <button type="button" id="@CookChrome.TimerButton" data-timer-new hidden></button>
@@ -16,22 +17,38 @@
 }
 
 @code {
-    private RecipeDetail? _recipe;
+    private ShownRecipe? _shown;
+    private string? _version;
+    private AdaptedRecipe? _adapted;
+    private IReadOnlyList<string> _leftOut = [];
+    private IReadOnlySet<int> _leftOutLines = new HashSet<int>();
     private PageChrome? _chrome;
 
     [Parameter] public string Id { get; set; } = "";
+
+    /// <summary>The text chosen on the recipe page, so both show the same one.</summary>
+    [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)] private string? VersionRaw { get; set; }
+
+    private string Query => RecipeAdaptSwitch.Query(untranslated: false, _version);
 
     private string RecipeUrl => $"/recipe/{Uri.EscapeDataString(Id)}";
 
     protected override void OnParametersSet()
     {
-        _recipe = Recipes.Find(Id);
-        _chrome = _recipe is null ? null : CookChrome.For(T, _recipe.Title);
+        _version = RecipeVersion.Normalize(VersionRaw);
+        _shown = Recipes.Find(Id, original: _version == RecipeVersion.Original);
+        _chrome = _shown is null ? null : CookChrome.For(T, _shown.Recipe.Title);
+        var adapted = RecipeVersion.AsWritten(_version) ? null : _shown;
+        _adapted = adapted is null ? null : AdaptedRecipe.For(adapted.Recipe, adapted.Factor);
+        _leftOut = adapted is null ? [] : LeftOutLines.NamesOf(adapted.Recipe);
+        _leftOutLines = adapted is null
+            ? new HashSet<int>()
+            : LeftOutLines.IndexesOf(adapted.Recipe, SplitLines.Picked(adapted.Recipe, adapted.Party.People, adapted.Guests));
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || _recipe is null)
+        if (!firstRender || _shown is null)
         {
             return;
         }
@@ -46,5 +63,5 @@
         }
     }
 
-    private string? SwapHref(FlaggedIngredientDto flag) => CookChrome.SwapHref(_recipe!, flag);
+    private string? SwapHref(FlaggedIngredientDto flag) => CookChrome.SwapHref(_shown!.Recipe, flag, _version);
 }

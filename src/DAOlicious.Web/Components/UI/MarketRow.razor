@@ -199,15 +199,18 @@
         ? T["Markets.HintKind.gluten"]
         : T["Markets.HintKind.lactose"];
 
+    /// <summary>"0,9 km", only when measured from the person's location; otherwise empty.</summary>
+    public static string DistanceText(Texts t, Market market) => market.DistanceM is { } m
+        ? t["Markets.Distance", (m / 1000.0).ToString(m < 10000 ? "0.0" : "0", t.Language.Culture)]
+        : "";
+
     /// <summary>
     /// "Own shop" (when added by hand), address and distance as shown ("Limmatstrasse 152 · 0,9 km"); the distance only when
     /// it is measured from the person's location.
     /// </summary>
     public static string MetaText(Texts t, Market market)
     {
-        var distance = market.DistanceM is { } m
-            ? t["Markets.Distance", (m / 1000.0).ToString(m < 10000 ? "0.0" : "0", t.Language.Culture)]
-            : "";
+        var distance = DistanceText(t, market);
         var own = OwnMarket.IsOwn(market) ? t["Markets.Own.Tag"] : "";
         return string.Join(" · ", new[] { own, market.Address, distance }.Where(x => x.Length > 0));
     }

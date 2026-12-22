@@ -33,6 +33,7 @@ Crustaceans shrimp
 Fish aal
 Fish aalrutte
 Fish aesche
+Fish albacore
 Fish anchovi
 Fish bacalao
 Fish barramundi
@@ -93,6 +94,7 @@ Fish lodde
 Fish lotte
 Fish loup de mer
 Fish lumb
+Fish mahi
 Fish mahi mahi
 Fish mahimahi
 Fish makrele
@@ -151,8 +153,10 @@ Fish thon
 Fish thunfisch
 Fish tilapia
 Fish tobiko
+Fish tonno
 Fish truesche
 Fish trueschenleber
+Fish tuna
 Fish unagi
 Fish waller
 Fish wels
@@ -182,10 +186,19 @@ Molluscs schnecken mit knoblauchbutter
 Molluscs schnecken mit kraeuterbutter
 Molluscs sepia
 Molluscs tintenfisch
+Molluscs tintenfisch kuchen
+Molluscs tintenfischkuchen
 Molluscs tintenfischrogen
 Molluscs vongole
 Molluscs weinberg schnecke
 Molluscs weinbergschnecke
+Fish fischkuchen
+Fish fisch kuchen
+Molluscs achatschnecke
+Molluscs meeresschnecke
+Molluscs meerschnecke
+Molluscs strandschnecke
+Molluscs wellhornschnecke
 
 ## deliberate: The egg is the dish itself (fried, scrambled, quail or duck egg); a swap would be another dish.
 Egg entenei
@@ -311,12 +324,19 @@ Almond mandelmilch
 Almond mandeloel
 Almond mandelschnecke
 Almond marzipan
+Almond mandelhoernchen
+Almond mandelstange
+Almond mandel hoernchen
+Almond mandel stangen
+Almond mandel ecke
+Almond mandelecke
 
 ## open: No substitute fixes AnimalRennet for these entries yet.
 AnimalRennet grana
 AnimalRennet parmigiano
 AnimalRennet pecorino
 AnimalRennet sbrinz
+AnimalRennet reblochon
 
 ## open: No substitute fixes BirchPollenFoods for these entries yet (carrot keeps its cross-reaction when cooked; dried fruit has no cooked form in common use; soy: a plant drink without soy; zwetsch is a word part, the names zwetschge and zwetschgen have the cooked swap).
 BirchPollenFoods aprikosen getrocknet
@@ -361,6 +381,8 @@ BirchPollenFoods trockenaprikose
 BirchPollenFoods trockenpflaume
 BirchPollenFoods weichsel
 BirchPollenFoods zwetsch
+BirchPollenFoods donut pfirsich
+BirchPollenFoods donutpfirsich
 
 ## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes; sarrasin names the grain in French recipes).
 Buckwheat heidensterz
@@ -437,6 +459,20 @@ Egg spaetzli
 Egg tortellini
 Egg tortelloni
 Egg zimtstern
+Egg eierkuchen
+Egg palatschinke
+Egg berliner
+Egg berliner mit
+Egg eclair
+Egg kaiserschmarr
+Egg krapfen
+Egg mini berliner
+Egg pandoro
+Egg panettone
+Egg quiche
+Egg quiches
+Egg tiramisu
+Egg windbeutel
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -473,6 +509,7 @@ Fructans crepe
 Fructans croissant
 Fructans crouton
 Fructans dinkel
+Fructans dinkelmilch
 Fructans dunst
 Fructans eierteigwaren
 Fructans einkorn
@@ -584,6 +621,110 @@ Fructans zichorie
 Fructans zimt schnecke
 Fructans zimtschnecke
 Fructans zweikorn
+Fructans boden
+Fructans eierkuchen
+Fructans gipfel
+Fructans haselnussstange
+Fructans hoernchen
+Fructans kaesestange
+Fructans kuchen
+Fructans linzertorte
+Fructans mandelstange
+Fructans nugget
+Fructans nussecke
+Fructans nussstange
+Fructans palatschinke
+Fructans paniert
+Fructans strudel
+Fructans strudelblaetter
+Fructans torte
+Fructans torten
+Fructans waehe
+Fructans waehen
+Fructans haselnuss ecke
+Fructans haselnuss stangen
+Fructans haselnussecke
+Fructans kaese stangen
+Fructans linzer torte
+Fructans mettorte
+Fructans mandel stangen
+Fructans milchreis kuchen
+Fructans milchreiskuchen
+Fructans nuss ecke
+Fructans nuss stangen
+Fructans baumnuss ecke
+Fructans baumnuss stangen
+Fructans baumnussecke
+Fructans baumnussstange
+Fructans erdnuss ecke
+Fructans erdnuss stangen
+Fructans erdnussecke
+Fructans erdnussstange
+Fructans mandel ecke
+Fructans mandelecke
+Fructans pekannuss ecke
+Fructans pekannuss stangen
+Fructans pekannussecke
+Fructans pekannussstange
+Fructans walnuss ecke
+Fructans walnuss stangen
+Fructans walnussecke
+Fructans walnussstange
+Fructans berliner
+Fructans berliner mit
+Fructans boerek
+Fructans brownie
+Fructans burek
+Fructans cordon bleu
+Fructans tonkatsu
+Fructans donut
+Fructans doughnut
+Fructans eclair
+Fructans fruehlingsrolle
+Fructans fruehlingsrollen blaetter
+Fructans fruehlingsrollen teig
+Fructans fruehlingsrollenblaetter
+Fructans fruehlingsrollenteig
+Fructans gyoza
+Fructans gyoza blaetter
+Fructans gyoza teig
+Fructans gyozablaetter
+Fructans gyozateig
+Fructans gyozateigtasche
+Fructans gyoza teigtasche
+Fructans kaiserschmarr
+Fructans krapfen
+Fructans mini berliner
+Fructans pandoro
+Fructans panettone
+Fructans pizza boden
+Fructans pizza boeden
+Fructans pizzaboden
+Fructans pizzaboeden
+Fructans plunder
+Fructans quiche
+Fructans quiches
+Fructans salzstaengel
+Fructans salzstange
+Fructans stollen
+Fructans tarte
+Fructans tarteboden
+Fructans tartelette
+Fructans tartes
+Fructans tiramisu
+Fructans windbeutel
+Fructans yufka
+Fructans bagel gewuerz
+Fructans bagel gewuerze
+Fructans bagel gewuerzmischung
+Fructans bagel seasoning
+Fructans bagelgewuerz
+Fructans bagelgewuerze
+Fructans bagelgewuerzmischung
+Fructans boeregi
+Fructans borek
+Fructans gemuese cordon bleu
+Fructans quiche teig
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -618,6 +759,7 @@ Fructose trockenfruecht
 Fructose trockenobst
 Fructose wassermelone
 Fructose weichsel
+Fructose panettone
 
 ## open: No substitute fixes Gluten for these entries yet.
 Gluten apfel schnecke
@@ -900,6 +1042,218 @@ Wheat zimt schnecke
 Wheat zimtschnecke
 Wheat vitalgluten
 Wheat zweikorn
+Gluten boden
+Gluten eierkuchen
+Gluten gipfel
+Gluten haselnussstange
+Gluten hoernchen
+Gluten kaesestange
+Gluten kuchen
+Gluten linzertorte
+Gluten mandelstange
+Gluten nugget
+Gluten nussecke
+Gluten nussstange
+Gluten palatschinke
+Gluten paniert
+Gluten strudel
+Gluten strudelblaetter
+Gluten torte
+Gluten torten
+Gluten waehe
+Gluten waehen
+Wheat boden
+Wheat eierkuchen
+Wheat gipfel
+Wheat haselnussstange
+Wheat hoernchen
+Wheat kaesestange
+Wheat kuchen
+Wheat linzertorte
+Wheat mandelstange
+Wheat nugget
+Wheat nussecke
+Wheat nussstange
+Wheat palatschinke
+Wheat paniert
+Wheat strudel
+Wheat strudelblaetter
+Wheat torte
+Wheat torten
+Wheat waehe
+Wheat waehen
+Gluten haselnuss ecke
+Gluten haselnuss stangen
+Gluten haselnussecke
+Gluten kaese stangen
+Gluten linzer torte
+Gluten mettorte
+Gluten mandel stangen
+Gluten milchreis kuchen
+Gluten milchreiskuchen
+Gluten nuss ecke
+Gluten nuss stangen
+Wheat haselnuss ecke
+Wheat haselnuss stangen
+Wheat haselnussecke
+Wheat kaese stangen
+Wheat linzer torte
+Wheat mettorte
+Wheat mandel stangen
+Wheat milchreis kuchen
+Wheat milchreiskuchen
+Wheat nuss ecke
+Wheat nuss stangen
+Gluten baumnuss ecke
+Gluten baumnuss stangen
+Gluten baumnussecke
+Gluten baumnussstange
+Gluten erdnuss ecke
+Gluten erdnuss stangen
+Gluten erdnussecke
+Gluten erdnussstange
+Gluten mandel ecke
+Gluten mandelecke
+Gluten pekannuss ecke
+Gluten pekannuss stangen
+Gluten pekannussecke
+Gluten pekannussstange
+Gluten walnuss ecke
+Gluten walnuss stangen
+Gluten walnussecke
+Gluten walnussstange
+Wheat baumnuss ecke
+Wheat baumnuss stangen
+Wheat baumnussecke
+Wheat baumnussstange
+Wheat erdnuss ecke
+Wheat erdnuss stangen
+Wheat erdnussecke
+Wheat erdnussstange
+Wheat mandel ecke
+Wheat mandelecke
+Wheat pekannuss ecke
+Wheat pekannuss stangen
+Wheat pekannussecke
+Wheat pekannussstange
+Wheat walnuss ecke
+Wheat walnuss stangen
+Wheat walnussecke
+Wheat walnussstange
+Gluten berliner
+Gluten berliner mit
+Gluten boerek
+Gluten brownie
+Gluten burek
+Gluten cordon bleu
+Gluten tonkatsu
+Gluten donut
+Gluten doughnut
+Gluten eclair
+Gluten fruehlingsrolle
+Gluten fruehlingsrollen blaetter
+Gluten fruehlingsrollen teig
+Gluten fruehlingsrollenblaetter
+Gluten fruehlingsrollenteig
+Gluten gyoza
+Gluten gyoza blaetter
+Gluten gyoza teig
+Gluten gyozablaetter
+Gluten gyozateig
+Gluten gyozateigtasche
+Gluten gyoza teigtasche
+Gluten hacktaetschli
+Gluten kaiserschmarr
+Gluten koettbullar
+Gluten kottbullar
+Gluten krapfen
+Gluten mini berliner
+Gluten pandoro
+Gluten panettone
+Gluten pizza boden
+Gluten pizza boeden
+Gluten pizzaboden
+Gluten pizzaboeden
+Gluten plunder
+Gluten quiche
+Gluten quiches
+Gluten salzstaengel
+Gluten salzstange
+Gluten stollen
+Gluten tarte
+Gluten tarteboden
+Gluten tartelette
+Gluten tartes
+Gluten tiramisu
+Gluten windbeutel
+Gluten yufka
+Gluten boeregi
+Gluten borek
+Gluten gemuese cordon bleu
+Gluten gyoza dip
+Gluten gyoza sauce
+Gluten gyoza sosse
+Gluten gyozadip
+Gluten gyozasauce
+Gluten gyozasosse
+Gluten quiche teig
+Wheat berliner
+Wheat berliner mit
+Wheat boerek
+Wheat brownie
+Wheat burek
+Wheat cordon bleu
+Wheat tonkatsu
+Wheat donut
+Wheat doughnut
+Wheat eclair
+Wheat fruehlingsrolle
+Wheat fruehlingsrollen blaetter
+Wheat fruehlingsrollen teig
+Wheat fruehlingsrollenblaetter
+Wheat fruehlingsrollenteig
+Wheat gyoza
+Wheat gyoza blaetter
+Wheat gyoza teig
+Wheat gyozablaetter
+Wheat gyozateig
+Wheat gyozateigtasche
+Wheat gyoza teigtasche
+Wheat hacktaetschli
+Wheat kaiserschmarr
+Wheat koettbullar
+Wheat kottbullar
+Wheat krapfen
+Wheat mini berliner
+Wheat pandoro
+Wheat panettone
+Wheat pizza boden
+Wheat pizza boeden
+Wheat pizzaboden
+Wheat pizzaboeden
+Wheat plunder
+Wheat quiche
+Wheat quiches
+Wheat salzstaengel
+Wheat salzstange
+Wheat stollen
+Wheat tarte
+Wheat tarteboden
+Wheat tartelette
+Wheat tartes
+Wheat tiramisu
+Wheat windbeutel
+Wheat yufka
+Wheat boeregi
+Wheat borek
+Wheat gemuese cordon bleu
+Wheat gyoza dip
+Wheat gyoza sauce
+Wheat gyoza sosse
+Wheat gyozadip
+Wheat gyozasauce
+Wheat gyozasosse
+Wheat quiche teig
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -944,6 +1298,10 @@ Hazelnut haselnuss schnecke
 Hazelnut haselnussoel
 Hazelnut haselnussschnecke
 Hazelnut nutella
+Hazelnut haselnussstange
+Hazelnut haselnuss ecke
+Hazelnut haselnuss stangen
+Hazelnut haselnussecke
 
 ## open: No substitute fixes Honey for these entries yet.
 Honey honigkuchen
@@ -991,6 +1349,22 @@ Lactose weisse kuvertuere
 Lactose weisse schoggi
 Lactose weisse schokolade
 Lactose zaziki
+Lactose eierkuchen
+Lactose palatschinke
+Lactose milchreis kuchen
+Lactose milchreiskuchen
+Lactose eclair
+Lactose kaiserschmarr
+Lactose panna cotta
+Lactose quiche
+Lactose quiches
+Lactose tiramisu
+Lactose toffee
+Lactose vanille sauce
+Lactose vanille sosse
+Lactose vanillesauce
+Lactose vanillesosse
+Lactose windbeutel
 
 ## open: No substitute fixes Legumes for these entries yet.
 Legumes bockshornklee
@@ -1071,6 +1445,7 @@ MammalMeat lamm
 MammalMeat lammfleisch
 MammalMeat landjaeger
 MammalMeat mett
+MammalMeat mettorte
 MammalMeat milchlamm
 MammalMeat mortadella
 MammalMeat nduja
@@ -1097,6 +1472,16 @@ MammalMeat wildragout
 MammalMeat wildschwein
 MammalMeat zicklein
 MammalMeat ziegenfleisch
+MammalMeat bison
+MammalMeat gitzi
+MammalMeat luganig
+MammalMeat mostbroeckli
+MammalMeat pulled pork
+MammalMeat rippchen
+MammalMeat saltimbocca
+MammalMeat schaelrippchen
+MammalMeat spare rib
+MammalMeat sparerib
 
 ## open: No substitute fixes Mannitol for these entries yet.
 Mannitol bleichsellerie
@@ -1169,6 +1554,7 @@ Meat lammfleisch
 Meat landjaeger
 Meat leberkaese
 Meat mett
+Meat mettorte
 Meat milchlamm
 Meat mortadella
 Meat nduja
@@ -1211,6 +1597,22 @@ Meat wildragout
 Meat wildschwein
 Meat zicklein
 Meat ziegenfleisch
+Meat bison
+Meat cordon bleu
+Meat tonkatsu
+Meat foie gras
+Meat gitzi
+Meat hacktaetschli
+Meat koettbullar
+Meat kottbullar
+Meat luganig
+Meat mostbroeckli
+Meat pulled pork
+Meat rippchen
+Meat saltimbocca
+Meat schaelrippchen
+Meat spare rib
+Meat sparerib
 
 ## open: No substitute fixes Milk for these entries yet (backlog plant-dairy-swaps).
 Milk appenzeller
@@ -1299,11 +1701,39 @@ Milk weisse kuvertuere
 Milk weisse schoggi
 Milk weisse schokolade
 Milk zaziki
+Milk eierkuchen
+Milk kaesestange
+Milk palatschinke
+Milk kaese stangen
+Milk milchreis kuchen
+Milk milchreiskuchen
+Milk casein
+Milk cordon bleu
+Milk eclair
+Milk kaiserschmarr
+Milk kasein
+Milk pandoro
+Milk panettone
+Milk panna cotta
+Milk quiche
+Milk quiches
+Milk reblochon
+Milk tiramisu
+Milk toffee
+Milk vanille sauce
+Milk vanille sosse
+Milk vanillesauce
+Milk vanillesosse
+Milk windbeutel
+Milk gemuese cordon bleu
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
 Molluscs frutti
 Molluscs meeresfruechte
+Molluscs burgunderschnecke
+Molluscs seeschnecke
+Molluscs turmschnecke
 
 ## open: No substitute fixes MugwortPollenFoods for these entries yet (spices and herbs: leaving them out is often the swap).
 MugwortPollenFoods anis
@@ -1486,6 +1916,46 @@ Nickel walnusskern
 Nickel walnussmehl
 Nickel walnussstueck
 Nickel zimtstern
+Nickel haselnussstange
+Nickel linzertorte
+Nickel vollkornreiskuchen
+Nickel mandelhoernchen
+Nickel mandelstange
+Nickel nussecke
+Nickel nussstange
+Nickel haselnuss ecke
+Nickel haselnuss stangen
+Nickel haselnussecke
+Nickel linzer torte
+Nickel mandel hoernchen
+Nickel mandel stangen
+Nickel nuss ecke
+Nickel nuss stangen
+Nickel baumnuss ecke
+Nickel baumnuss stangen
+Nickel baumnussecke
+Nickel baumnussstange
+Nickel erdnuss ecke
+Nickel erdnuss stangen
+Nickel erdnussecke
+Nickel erdnussstange
+Nickel mandel ecke
+Nickel mandelecke
+Nickel pekannuss ecke
+Nickel pekannuss stangen
+Nickel pekannussecke
+Nickel pekannussstange
+Nickel walnuss ecke
+Nickel walnuss stangen
+Nickel walnussecke
+Nickel walnussstange
+Nickel brownie
+Nickel gyoza dip
+Nickel gyoza sauce
+Nickel gyoza sosse
+Nickel gyozadip
+Nickel gyozasauce
+Nickel gyozasosse
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
@@ -1546,6 +2016,8 @@ Nightshades tabasco
 Nightshades tamarillo
 Nightshades tomatenmark
 Nightshades tomatillo
+Nightshades reibe kuchen
+Nightshades reibekuchen
 Nightshades tonkatsu sauce
 Nightshades tonkatsu sosse
 Nightshades tonkatsusauce
@@ -1553,6 +2025,16 @@ Nightshades tonkatsusosse
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
 Peanut erdnussoel
+Peanut erdnuss ecke
+Peanut erdnuss stangen
+Peanut erdnussecke
+Peanut erdnussstange
+
+## open: No substitute fixes Pecan for these entries yet (backlog nut-sesame-soy-swaps).
+Pecan pekannuss ecke
+Pecan pekannuss stangen
+Pecan pekannussecke
+Pecan pekannussstange
 
 ## open: No substitute fixes PineNuts for these entries yet.
 PineNuts pignolen
@@ -1586,12 +2068,17 @@ Pork kassler
 Pork rippli
 Pork lachsschinken
 Pork mett
+Pork mettorte
 Pork mortadella
 Pork nduja
 Pork salsiccia
 Pork schinken
 Pork schwein
 Pork wildschwein
+Pork luganig
+Pork pulled pork
+Pork saltimbocca
+Pork schaelrippchen
 
 ## open: No substitute fixes Salicylates for these entries yet.
 Salicylates anis
@@ -1679,6 +2166,7 @@ Salicylates zimt
 Salicylates zimt schnecke
 Salicylates zimtschnecke
 Salicylates zimtstern
+Salicylates panettone
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
 Sesame dukkah
@@ -1691,6 +2179,13 @@ Sesame gomasio
 Sesame halva
 Sesame halwa
 Sesame sesamoel
+Sesame bagel gewuerz
+Sesame bagel gewuerze
+Sesame bagel gewuerzmischung
+Sesame bagel seasoning
+Sesame bagelgewuerz
+Sesame bagelgewuerze
+Sesame bagelgewuerzmischung
 
 ## open: No substitute fixes Sorbitol for these entries yet.
 Sorbitol aepfel
@@ -1730,6 +2225,8 @@ Sorbitol trockenobst
 Sorbitol trockenpflaume
 Sorbitol weichsel
 Sorbitol zwetsch
+Sorbitol donut pfirsich
+Sorbitol donutpfirsich
 
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
 Soy edamame
@@ -1764,6 +2261,12 @@ Soy tofuhack
 Soy tofuschnitzel
 Soy tofuwuerstchen
 Soy tofuwurst
+Soy gyoza dip
+Soy gyoza sauce
+Soy gyoza sosse
+Soy gyozadip
+Soy gyozasauce
+Soy gyozasosse
 Soy tonkatsu sauce
 Soy tonkatsu sosse
 Soy tonkatsusauce
@@ -1810,9 +2313,45 @@ TreeNuts vanille kipferl
 TreeNuts vanillekipferl
 TreeNuts walnussoel
 TreeNuts zimtstern
+TreeNuts haselnussstange
+TreeNuts linzertorte
+TreeNuts mandelhoernchen
+TreeNuts mandelstange
+TreeNuts nussecke
+TreeNuts nussstange
+TreeNuts haselnuss ecke
+TreeNuts haselnuss stangen
+TreeNuts haselnussecke
+TreeNuts linzer torte
+TreeNuts mandel hoernchen
+TreeNuts mandel stangen
+TreeNuts nuss ecke
+TreeNuts nuss stangen
+TreeNuts baumnuss ecke
+TreeNuts baumnuss stangen
+TreeNuts baumnussecke
+TreeNuts baumnussstange
+TreeNuts mandel ecke
+TreeNuts mandelecke
+TreeNuts pekannuss ecke
+TreeNuts pekannuss stangen
+TreeNuts pekannussecke
+TreeNuts pekannussstange
+TreeNuts walnuss ecke
+TreeNuts walnuss stangen
+TreeNuts walnussecke
+TreeNuts walnussstange
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnussoel
+Walnut baumnuss ecke
+Walnut baumnuss stangen
+Walnut baumnussecke
+Walnut baumnussstange
+Walnut walnuss ecke
+Walnut walnuss stangen
+Walnut walnussecke
+Walnut walnussstange
 
 ## open: Sulphites named as an additive on a label (sulphured dried fruit has the swap "ungeschwefelt"). The swap is the same product without the additive, which needs a product hint rather than another ingredient.
 Sulphites schwefeldioxid

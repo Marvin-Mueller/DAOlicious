@@ -43,11 +43,28 @@ internal static class AppApiStoredRecipes
     {
         // Recipes in the trash stay in the DB; no list shows them.
         var deleted = extras.DeletedIds();
-        return [.. query.Query(RecipeFilter.Default with { HideRed = false })
-            .Where(item => !deleted.Contains(item.Id))
-            .Select(item => query.GetById(item.Id) is { } recipe ? new AppStoredRecipe(recipe, item.AddedAt) : null)
-            .OfType<AppStoredRecipe>()];
+        List<StoredHomemadeLink> links = [.. query.HomemadeLinks().Where(l => !deleted.Contains(l.RecipeId))];
+        return [.. query.Query(RecipeFilter.Default with { HideRed = false }).Where(r => !deleted.Contains(r.Id)).Select(Stored).OfType<AppStoredRecipe>()];
+
+        AppStoredRecipe? Stored(RecipeListItem item)
+        {
+            if (query.GetById(item.Id) is not { } recipe)
+            {
+                return null;
+            }
+
+            var original = recipe.Own is null ? null : query.GetOriginal(item.Id);
+            List<StoredHomemadeLink> homemade = [.. recipe.Ingredients.Concat(original?.Ingredients ?? [])
+                .Select(line => StoredHomemadeLink.Of(links, line.CanonicalName))
+                .OfType<StoredHomemadeLink>()
+                .Where(l => l.RecipeId != item.Id)
+                .Distinct()];
+            return new(recipe, item.AddedAt, original, ExtrasOf(extras.Get(item.Id)), homemade.Count == 0 ? null : homemade);
+        }
     }
+
+    private static AppRecipeExtras? ExtrasOf(RecipeExtras extras) =>
+        extras is { Favorite: false, Servings: null, Note: null or "" } ? null : new(extras.Favorite, extras.Servings, extras.Note);
 
     private static async Task<string> HashAsync(List<AppStoredRecipe> recipes, CancellationToken cancel)
     {

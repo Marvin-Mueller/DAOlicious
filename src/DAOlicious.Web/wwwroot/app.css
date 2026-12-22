@@ -308,6 +308,8 @@ a:hover { color: var(--color-accent-hover); }
 /* `display` above beats the browser rule for [hidden]: keep hidden buttons hidden
    (e.g. the print button, which only its script shows). */
 .btn[hidden] { display: none; }
+/* Off until the fresh page is there (sw.js, withoutDayButtons). */
+:is(.btn, .icon-btn)[data-day-bound]:disabled { opacity: 0.5; cursor: default; }
 
 .btn--primary { background: var(--color-ink); color: var(--color-on-ink); }
 .btn--primary:hover { background: var(--color-ink-hover); color: var(--color-on-ink); }
@@ -1254,7 +1256,7 @@ fieldset.field > .field__label { padding: 0; }
    swap/warn notes in the verdict tones. Recipe page: full-width call to action.
 --------------------------------------------------------------------------- */
 .shop-cta { margin-top: var(--space-4); }
-.shop-add { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+.shop-add { display: flex; gap: var(--space-2); margin-block: var(--space-4); }
 .shop-add__btn { flex-shrink: 0; width: 3rem; min-height: 3rem; padding: 0; }
 .shop-list form { display: block; }
 .shop-item {
@@ -1505,7 +1507,8 @@ fieldset.field > .field__label { padding: 0; }
     @view-transition { navigation: none; }
 }
 /* Busy feedback only appears if the action takes noticeably long. */
-.btn[aria-busy="true"] {
+.btn[aria-busy="true"],
+[data-tap-kept] {
     cursor: progress;
     animation: busy-fade var(--dur) var(--ease) 300ms both;
 }

@@ -105,12 +105,12 @@ public sealed class SplitPickTests : IDisposable
         var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([EatsAll, LactoseOnly]);
         var audience = new ActiveAudience("x", TextRef.Raw("x"), [Person("Alex", EatsAll), Person("Robin", LactoseOnly)], null, false);
 
-        var split = Assert.Single(SplitLines.Picked(recipe, audience)).Value;
+        var split = Assert.Single(SplitLines.Picked(recipe, audience.People, audience.Guests)).Value;
 
         Assert.Equal("Robin", Assert.Single(split.Affected).Name);
         Assert.Equal("Kokosmilch", split.Portion?.ToDisplay);
         Assert.Equal(0.5, split.Share, 3);
-        Assert.Empty(SplitLines.WithoutPicked(recipe, audience).Flags);
+        Assert.Empty(SplitLines.WithoutPicked(recipe, audience.People, audience.Guests).Flags);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class SplitPickTests : IDisposable
             Guests = 2,
         };
 
-        Assert.Equal(0.25, Assert.Single(SplitLines.Picked(recipe, audience)).Value.Share, 3);
+        Assert.Equal(0.25, Assert.Single(SplitLines.Picked(recipe, audience.People, audience.Guests)).Value.Share, 3);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class SplitPickTests : IDisposable
     {
         var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([EatsAll, LactoseOnly]);
         var audience = new ActiveAudience("x", TextRef.Raw("x"), [Person("Alex", EatsAll), Person("Robin", LactoseOnly)], null, false);
-        var splits = SplitLines.Picked(recipe, audience);
+        var splits = SplitLines.Picked(recipe, audience.People, audience.Guests);
 
         var text = Texts.For(UiLanguage.German).RecipeShare(recipe, "Alex und Robin",
             split: (line, flag) => splits.GetValueOrDefault(flag) is { } s ? SplitLines.ShareText(Texts.For(UiLanguage.German), line, flag, s, 1.0) : null);
@@ -151,7 +151,7 @@ public sealed class SplitPickTests : IDisposable
             ],
         }).EvaluatedFor([EatsAll, LactoseOnly]);
         var audience = new ActiveAudience("x", TextRef.Raw("x"), [Person("Alex", EatsAll), Person("Robin", LactoseOnly)], null, false);
-        var (flag, split) = Assert.Single(SplitLines.Picked(recipe, audience));
+        var (flag, split) = Assert.Single(SplitLines.Picked(recipe, audience.People, audience.Guests));
 
         var text = SplitLines.PortionText(Texts.For(UiLanguage.German), recipe.Ingredients[0], flag, split, 1.0);
 
@@ -164,7 +164,7 @@ public sealed class SplitPickTests : IDisposable
         var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([LactoseOnly, LactoseOnly]);
         var audience = new ActiveAudience("x", TextRef.Raw("x"), [Person("Alex", LactoseOnly), Person("Robin", LactoseOnly)], null, false);
 
-        Assert.Empty(SplitLines.Picked(recipe, audience));
+        Assert.Empty(SplitLines.Picked(recipe, audience.People, audience.Guests));
     }
 
     private static PersonProfile Person(string name, IntoleranceSettings settings) => new("id-" + name, name, settings);

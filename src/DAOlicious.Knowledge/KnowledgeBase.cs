@@ -124,13 +124,11 @@ public sealed partial class KnowledgeBase(
 
         // Allergens and lactose count as checked only through a trait entry that states something.
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
-        // lactose value alone says nothing about allergens: both stay unknown.
-        var checkedOtherwise = match.Entries.Any(States);
+        // lactose value alone says nothing about allergens: both stay unknown. So does a bake
+        // whose filling nobody knows ("Blubberstrudel").
+        var checkedOtherwise = match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling));
         return checkedOtherwise ? KnowledgeGap.Histamine : KnowledgeGap.Unknown;
     }
-
-    private static bool States(TraitEntry entry) =>
-        entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null;
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {
@@ -173,14 +171,16 @@ public sealed partial class KnowledgeBase(
         // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Fish goes by the fish, not
         // by the cut: "Lachsfilet" would otherwise take the meat entry "Filet". Then the head of
         // the compound ("Gemüsebrühe" → "Brühe"). Last, the last word of a longer name
-        // ("rote Zwiebeln", "Soja-Milch"), see docs/knowledge-base/sources.md.
+        // ("rote Zwiebeln"), see docs/knowledge-base/sources.md. A plant cream or milk goes by its
+        // plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         var histamine = sighi.IsSnackWithFlavourInText(canonicalName, rawText) ? null : sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
             ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
-            ?? sighi.HistamineOfCompoundHead(canonicalName)
-            ?? sighi.HistamineOfCommonName(canonicalName);
+            ?? (PlantCreams.IsLastWord(canonicalName, out var plant)
+                ? sighi.HistamineOfPlantCream(plant)
+                : sighi.HistamineOfCompoundHead(canonicalName) ?? sighi.HistamineOfCommonName(canonicalName));
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
         var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
         return (match, histamine, lactose);
@@ -278,7 +278,7 @@ public sealed partial class KnowledgeBase(
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives)
-            .Where(a => a.Context == context || a.Context == CookingContext.Any)
+            .Where(a => (a.Context == context || a.Context == CookingContext.Any) && !IsAlreadyDone(a, match, canonicalName))
             .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
             {
                 Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,
@@ -343,6 +343,13 @@ public sealed partial class KnowledgeBase(
     /// </summary>
     private static bool IsSameFood(string swap, string line) =>
         WordStems(swap).IsSubsetOf(WordStems(line));
+
+    /// <summary>
+    /// "Glutenfreie Cookies" are no swap for themselves. A line that names the swap next to the
+    /// food it replaces ("Bulgur mit Quinoa") still carries the trait, so there the swap stays.
+    /// </summary>
+    private static bool IsAlreadyDone(TraitAlternative swap, TraitMatch line, string canonicalName) =>
+        IsSameFood(swap.ToDisplay, canonicalName) && (swap.FixesTraits & line.Contains) == FoodTraits.None;
 
     private static HashSet<string> WordStems(string name) =>
         [.. TraitMatcher.Fold(name).Split(' ').Select(WithoutAdjectiveEnding)];

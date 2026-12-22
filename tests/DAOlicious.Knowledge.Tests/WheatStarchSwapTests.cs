@@ -19,6 +19,7 @@ public class WheatStarchSwapTests
         { "Brötchen", "Glutenfreie Brötchen" },
         { "Zwieback", "Glutenfreier Zwieback" },
         { "Kekse", "Glutenfreie Kekse" },
+        { "Cookies", "Glutenfreie Cookies" },
         { "Butterkekse", "Glutenfreie Butterkekse" },
         { "Ingwerkekse", "Glutenfreie Ingwerkekse" },
         { "Löffelbiskuits", "Glutenfreie Löffelbiskuits" },
