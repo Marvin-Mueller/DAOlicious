@@ -22,7 +22,7 @@
 /* The bag beside the print button: the whole week onto the shopping list. */
 .plan-shop { display: contents; }
 
-/* The week at a glance: one chip per day, today in ink. Scrolls sideways when narrow. */
+/* The week at a glance: one chip per day, today in ink. All seven fit a phone; with large text the strip scrolls sideways. */
 .plan-strip {
     display: flex;
     gap: var(--space-2);
@@ -34,12 +34,12 @@
     scroll-snap-type: x proximity;
 }
 .plan-strip__day {
-    flex: 0 0 auto;
+    flex: 1 0 2.5rem;
+    max-width: 2.875rem;
     display: grid;
     place-items: center;
     align-content: center;
     gap: 0.125rem;
-    width: 2.875rem;
     height: 3.875rem;
     border-radius: var(--radius-inner);
     background: var(--color-surface-2);

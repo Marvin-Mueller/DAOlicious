@@ -36,9 +36,6 @@ public partial class WeekPlanPage
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.MovedParam)] private string? MovedRaw { get; set; }
 
-    /// <summary>A past day picked in the day strip: its fold opens, so the jump lands on a visible day.</summary>
-    [SupplyParameterFromQuery(Name = "day")] private string? DayRaw { get; set; }
-
     [SupplyParameterFromQuery(Name = PlanBudgetEndpoints.SavedParam)] private string? BudgetRaw { get; set; }
 
     /// <summary>The typed budget was no amount.</summary>
@@ -217,11 +214,13 @@ public partial class WeekPlanPage
         };
     }
 
-    /// <summary>A chip in the day strip: a folded past day reloads with its fold open (not every browser opens a details element for an anchor). Full URLs, since the base href is the root.</summary>
+    /// <summary>
+    /// A chip in the day strip: the same address plus the day, so the jump needs no request.
+    /// js/hash-fold.js opens the fold when the day sits in it. The path is spelled out because
+    /// the base href is the root.
+    /// </summary>
     private string StripHref(DateOnly day) =>
-        _pastDays.Contains(day)
-            ? $"{MealPlanEndpoints.WeekUrl(_weekStart)}&day={MealPlanEndpoints.Iso(day)}#day-{day.DayNumber}"
-            : $"{MealPlanEndpoints.WeekUrl(_weekStart)}#day-{day.DayNumber}";
+        $"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}#day-{day.DayNumber}";
 
     /// <summary>Fill the day in the natural order: dinner first, then lunch, then breakfast.</summary>
     private static MealSlot DefaultMeal(List<ShownMeal> meals) =>
@@ -231,6 +230,6 @@ public partial class WeekPlanPage
     private List<DateOnly> _pastDays = [];
 
     /// <summary>A sheet or notice about a past day keeps the fold open. Open where a past day still waits: its sheet, a moved meal, a freezer step not yet done.</summary>
-    private bool PastOpen => _pastDays.Any(d => SheetDay == MealPlanEndpoints.Iso(d) || MealPlanEndpoints.ParseDay(MovedRaw) == d || MealPlanEndpoints.ParseDay(DayRaw) == d)
+    private bool PastOpen => _pastDays.Any(d => SheetDay == MealPlanEndpoints.Iso(d) || MealPlanEndpoints.ParseDay(MovedRaw) == d)
         || _meals.Any(m => m.Entry.Day < _today && (Freezer.CanPutIn(m.Entry, _today) || Freezer.CanTakeOut(m.Entry, _today)));
 }

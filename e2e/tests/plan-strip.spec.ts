@@ -24,7 +24,7 @@ test('Week plan: a chip in the day strip jumps to its day', async ({ page }) => 
   await expectNoHorizontalScroll(page);
 });
 
-test('Week plan: the chip of a past day opens the fold at that day', async ({ page }) => {
+test('Week plan: the chip of a past day opens the fold at that day', async ({ page }, info) => {
   await page.goto('/week');
   const fold = page.getByTestId('plan-past');
   test.skip(await fold.count() === 0, 'on a Monday nothing is past');
@@ -32,7 +32,12 @@ test('Week plan: the chip of a past day opens the fold at that day', async ({ pa
   await expect(fold.locator('.plan-day').first()).toBeHidden();
   await page.locator('.plan-strip__day').first().click();
   await expect(fold).toHaveAttribute('open', /.*/);
-  await expect(fold.locator('.plan-day__title').first()).toBeInViewport({ ratio: 1 });
+  const title = fold.locator('.plan-day__title').first();
+  await expect(title).toBeInViewport({ ratio: 1 });
+  // On a phone the page is long enough to bring the day right under the top bar.
+  if (info.project.name === 'handy') {
+    await expect.poll(async () => (await title.boundingBox())!.y).toBeLessThan(120);
+  }
 });
 
 test('Week plan: "+ Abendessen" goes straight to the recipe choice for that evening', async ({ page }) => {

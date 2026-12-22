@@ -3,7 +3,7 @@ using DAOlicious.Data;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The week's day strip: one chip per day, and a folded past day opens its fold.</summary>
+/// <summary>The week's day strip: one chip per day, each an anchor on the page itself.</summary>
 public sealed partial class MealPlanEndpointsTests
 {
     [Fact]
@@ -17,19 +17,13 @@ public sealed partial class MealPlanEndpointsTests
     }
 
     [Fact]
-    public async Task DayStrip_PastDay_OpensThePastFold()
+    public async Task DayStrip_KeepsTheAddress_SoTheJumpNeedsNoRequest()
     {
-        // On a Monday yesterday belongs to last week: no fold this week.
-        var yesterday = _today.AddDays(-1);
-        if (MealPlan.WeekStart(yesterday) != MealPlan.WeekStart(_today))
-        {
-            return;
-        }
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/week", UriKind.Relative)));
+        Assert.Contains($"href=\"/week#day-{_today.DayNumber}\"", page, StringComparison.Ordinal);
 
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}", UriKind.Relative)));
-        Assert.Contains($"&day={Iso(yesterday)}#day-{yesterday.DayNumber}", page, StringComparison.Ordinal);
-
-        var opened = await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}&day={Iso(yesterday)}", UriKind.Relative));
-        Assert.Contains(" open", FoldPattern().Match(opened).Value, StringComparison.Ordinal);
+        var later = _today.AddDays(14);
+        page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(later)}", UriKind.Relative)));
+        Assert.Contains($"href=\"/week?from={Iso(later)}#day-{later.DayNumber}\"", page, StringComparison.Ordinal);
     }
 }
