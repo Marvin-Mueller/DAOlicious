@@ -2369,3 +2369,7 @@ Molluscs grillenpulver
 Molluscs hausgrille
 Molluscs heimchen
 Molluscs heuschrecke
+
+## deliberate: Shellac is a coating of the industry on nuts, sweets and coffee beans; nobody adds it in a kitchen, so there is nothing to swap.
+Insects schellack
+Insects shellac
