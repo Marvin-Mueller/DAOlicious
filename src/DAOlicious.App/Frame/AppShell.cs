@@ -53,72 +53,7 @@ public sealed class AppShell : Shell
         }
 
         Items.Add(bar);
-#if IOS
-        Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(11), async () => await SpikeAsync());
-#endif
     }
-
-#if IOS
-    private async Task SpikeAsync()
-    {
-        try
-        {
-            Shot("root");
-            await PushAsync("/recipe/demo-2");
-            await Task.Delay(4000);
-            Shot("recipe");
-            var window = UIKit.UIApplication.SharedApplication.ConnectedScenes.OfType<UIKit.UIWindowScene>().First().Windows[0];
-            window.OverrideUserInterfaceStyle = UIKit.UIUserInterfaceStyle.Dark;
-            await Task.Delay(700);
-            Shot("dark");
-            var controller = (CurrentPage.Handler as IPlatformViewHandler)?.ViewController;
-            while (controller?.ParentViewController is { } parent and not UIKit.UINavigationController)
-            {
-                controller = parent;
-            }
-
-            Console.Error.WriteLine($"SPIKE info right={controller?.NavigationItem.RightBarButtonItems?.Length} toolbar={controller?.ToolbarItems?.Length} hidden={controller?.NavigationController?.ToolbarHidden} frame={controller?.NavigationController?.Toolbar.Frame} title={controller?.NavigationItem.Title}");
-            if (controller?.NavigationItem.RightBarButtonItems?.FirstOrDefault()?.CustomView is UIKit.UIButton button)
-            {
-                button.PerformPrimaryAction();
-                await Task.Delay(1500);
-                Shot("menu");
-            }
-
-            _ = await Navigation.PopAsync();
-            await Task.Delay(1500);
-            Shot("back");
-        }
-        catch (Exception e)
-        {
-            Console.Error.WriteLine("SPIKE error " + e);
-        }
-
-        await Task.Delay(500);
-        Environment.Exit(3);
-    }
-
-    private static void Draw(UIKit.UIWindow[] windows, CoreGraphics.CGRect bounds)
-    {
-        foreach (var window in windows)
-        {
-            _ = window.DrawViewHierarchy(bounds, true);
-        }
-    }
-
-    private static void Shot(string name)
-    {
-        var windows = UIKit.UIApplication.SharedApplication.ConnectedScenes.OfType<UIKit.UIWindowScene>().First().Windows;
-        var bounds = windows[0].Bounds;
-        var renderer = new UIKit.UIGraphicsImageRenderer(bounds.Size, new UIKit.UIGraphicsImageRendererFormat { Scale = 1 });
-        var data = renderer.CreateJpeg(0.45f, _ => Draw(windows, bounds));
-        var text = Convert.ToBase64String(data.ToArray());
-        for (var i = 0; i * 900 < text.Length; i++)
-        {
-            Console.Error.WriteLine($"SPIKE {name} {i:000} {text.Substring(i * 900, Math.Min(900, text.Length - (i * 900)))}");
-        }
-    }
-#endif
 
     /// <summary>The frame's colours.</summary>
     public FrameColors Colors { get; }
