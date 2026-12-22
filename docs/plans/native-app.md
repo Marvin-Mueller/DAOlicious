@@ -326,8 +326,8 @@ initial and the page the drawing (`RecipeHero`, now in `DAOlicious.UI`).
   the device token. `AppStoredRecipe.Photo` names the own photo.
 - A shared component keeps its plain `<img src>`. The web view asks for that address,
   `FrameWebView` answers it (`WebResourceRequested`) from `DevicePhotos`, which has the file or loads it.
-- A picture is loaded when it is first shown and stays from then on. Loading all of them ahead would
-  cost hundreds of megabytes over a mobile connection for pictures nobody may look at.
+- A picture is loaded when it is first shown and stays from then on. Loading all of them ahead
+  would use a lot of mobile data for pictures nobody may look at (a source picture may have up to 10 MB).
 - `DevicePhotos.Shown` withholds the path of a picture that is not here and cannot come, so a page
   shows the initial or the drawing instead of a broken picture. After the next contact with the server
   it is offered again.
@@ -366,9 +366,8 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   when a sign-in happens meanwhile, and sends only what waited before it started; later changes
   go with the next run.
 
-`/stored-recipes` reads and hashes every recipe
-again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
+`/stored-recipes` reads and hashes every recipe again after any household change (the stamp has to
+move with it, because the household's substitute picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
 (before compression) per recipe; the real DB on the server's shared CPU is not measured yet. So the
 app asks for recipes at a start, a sign-in and a pull, but when it only comes back at most once an
 hour (`DeviceSync.RecipesFresh`). A substitute picked on the web can therefore arrive up to an hour later.
