@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, householdDay } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, householdDay, afterInstant } from './fixtures';
 // A failed save logs a console error, which the fixtures' test counts as a failure.
 import { test as plainTest } from '@playwright/test';
 import { ownPerson } from './diary-person';
@@ -41,6 +41,8 @@ test('Diary: today is marked with what else played a part, earlier days through 
 
     await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
     const complaint = page.locator('#diary-complaint');
+    // The page was drawn without a mark, so its fold opens here: a mark is never hidden.
+    await expect(complaint.locator('details.diary__fold').first()).toHaveAttribute('open', '');
     await expect(complaint.locator('label.chip', { hasText: 'Stress' }).locator('input')).toBeChecked();
     await expect(complaint.getByRole('textbox', { name: /Notiz/ })).toBeHidden();
     await tap(complaint.getByRole('button', { name: 'Abbrechen' }));
@@ -150,7 +152,7 @@ plainTest('Diary: a chip whose save does not go out turns back', async ({ page, 
     await page.goto(`/diary?person=${personId}`);
     await page.context().route('**/diary/day', route => route.fulfill({ status: 500 }));
     const chip = page.locator('.diary__else button.chip', { hasText: 'Sport' });
-    // Two quick taps that both fail end where the chip started.
+    // Quick taps that all fail end where the chip started.
     await tap(chip);
     await tap(chip);
     await tap(chip);
@@ -232,6 +234,49 @@ test('Diary: with no entries, a mark for today keeps the empty diary and adds no
     await expect(page.locator('.diary-day')).toHaveCount(0);
     await tap(page.locator('.diary__else button.chip', { hasText: 'Alkohol' }));
     await expect(page.getByText('Noch keine Einträge')).toBeVisible();
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+// The day check of a guided test whose meal was on an earlier day is an instant form
+// (js/instant.js reads and sends it before any submit listener runs). A test meal cannot be
+// moved into the past here, so a form built like that check goes on the page: a chip changed
+// in it must reach the server, the untouched ones must stay as stored.
+test('Diary: chips in an instant form send their change, and keep the other marks of that day', async ({ page }, testInfo) => {
+  const { personId, post } = await ownPerson(page, `Sofort ${testInfo.project.name}`);
+  const yesterday = householdDay(1);
+  try {
+    await post('/diary/meal', { personId, what: 'Brot', at: `${yesterday}T12:00` });
+    await post('/diary/day', { personId, day: yesterday, factor: 'Alcohol' });
+    await page.goto(`/diary?person=${personId}`);
+    await page.evaluate(([person, day]) => {
+      const token = (document.querySelector('input[name="__RequestVerificationToken"]') as HTMLInputElement).value;
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = '/diary/symptoms';
+      form.dataset.enhance = '';
+      form.dataset.instant = 'done';
+      form.id = 'instant-check';
+      form.innerHTML = `
+        <input type="hidden" name="__RequestVerificationToken" value="${token}">
+        <input type="hidden" name="personId" value="${person}">
+        <input type="hidden" name="complaint" value="Headache">
+        <input type="hidden" name="strength" value="2">
+        <input type="hidden" name="at" value="${day}T20:00">
+        <input type="hidden" name="dayFactors" value="1" disabled data-sent-on-change>
+        <label class="chip"><input type="checkbox" name="factor" value="Alcohol" checked>Alkohol</label>
+        <label class="chip"><input type="checkbox" name="factor" value="Stress">Stress</label>
+        <button type="submit">Senden</button>
+        <span data-instant-done hidden tabindex="-1">Gesendet</span>`;
+      document.querySelector('main')!.prepend(form);
+    }, [personId, yesterday]);
+    const form = page.locator('#instant-check');
+    await form.getByText('Stress').click();
+    await afterInstant(page, () => form.getByRole('button', { name: 'Senden' }).click());
+
+    await page.goto(`/diary?person=${personId}`);
+    await expect(page.locator('.day-marks__mark')).toHaveText(['Alkohol', 'Stress']);
   } finally {
     await post('/profile/delete', { id: personId });
   }

@@ -93,7 +93,7 @@ public sealed partial class DiaryEndpointTests
     }
 
     [Fact]
-    public void ChangeDayMark_TwoChangesAtOnce_BothCount()
+    public void ChangeDayMark_AppliesEachChangeToTheStoredMark_AndKeepsTheOthers()
     {
         static DateOnly Local(DateTimeOffset at)
         {

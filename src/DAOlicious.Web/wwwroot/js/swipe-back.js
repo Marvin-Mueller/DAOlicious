@@ -86,9 +86,15 @@
         });
         leave.then(() => {
             if (history.length > 1) history.back(); else link?.click();
-            // Nothing landed (offline, no stored copy): the page comes back instead of staying away.
+            // Nothing landed yet (slow, or offline without a stored copy): the page comes back
+            // into view, but no new swipe is taken while going back may still land; it counts
+            // as failed only after the app's own time limit for a page.
             clearTimeout(fallback);
-            fallback = setTimeout(() => { if (window.dao?.swipedBack) reset(); }, 1500);
+            fallback = setTimeout(() => {
+                if (!window.dao?.swipedBack) return;
+                settle(page());
+                fallback = setTimeout(reset, 10000);
+            }, 1500);
         });
     };
     document.addEventListener('touchend', end);
