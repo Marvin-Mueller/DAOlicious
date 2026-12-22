@@ -113,7 +113,7 @@ self.addEventListener('fetch', event => {
         // Measurements and the app's API change nothing a page shows; sharing starts an import.
         if (bypass(url.pathname) && !url.pathname.startsWith('/share')) return;
         event.waitUntil(distrust());
-        if (isFormPost(req, url)) event.respondWith(formPost(event, req));
+        if (isFormPost(req, url)) event.respondWith(formPost(event, req, url));
         return;
     }
     if (req.method !== 'GET') return;
@@ -128,6 +128,9 @@ self.addEventListener('fetch', event => {
 // (multipart) are left alone: their body is large and they have a longer busy time.
 const isFormPost = (req, url) => !bypass(url.pathname)
     && (req.headers.get('content-type') ?? '').startsWith('application/x-www-form-urlencoded');
+
+// Pages whose stored copy is older than an instant tap the server has stored (js/instant.js).
+const outdated = new Set();
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -213,15 +216,31 @@ async function hear(stamp, own) {
 }
 
 // Not the cooking mode and the edit forms: they never refresh themselves (data-live-hold), so an
-// old copy would stay. A reload asks for the server's page.
-const opensAtOnce = (req, url) => keepUrl(url) && !/^\/recipe\/[^/]+\/./.test(url.pathname)
+// old copy would stay. Not the kitchen card: in full screen it holds a refresh back, and a waiter
+// must not read a card without the newest allergy. A reload asks for the server's page.
+const opensAtOnce = (req, url) => keepUrl(url) && !/^\/recipe\/[^/]+\/./.test(url.pathname) && url.pathname !== '/eating-out'
     && !(req.mode === 'navigate' && ['reload', 'no-cache'].includes(req.cache));
 
 const askedAt = res => Number(res.headers.get('x-dao-asked') ?? 0);
-const isCurrent = res => known.follows && known.stamp !== null && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since
+const until = res => Number(res.headers.get('x-dao-until') ?? 0);
+const isCurrent = res => known.follows && known.stamp !== null && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since && Date.now() < until(res)
     && res.headers.get('x-dao-stamp') === known.stamp && res.headers.get('x-dao-look') === known.look;
 
+// A full load of a copy from before a deploy names the script files of that time. Without them the
+// page would be dead, so it only opens when they are still here; a tab change keeps its scripts.
+async function hasFiles(res) {
+    const cache = await caches.open(ASSETS);
+    const files = JSON.parse(res.headers.get('x-dao-files') ?? '[]');
+    const held = await Promise.all(files.map(file => cache.match(new URL(file, self.location.origin))));
+    return held.every(Boolean);
+}
+
+// What a page shows, without what differs in every answer: the form key, fields that carry the
+// time of the answer (js/app.js moves them on) and Blazor's own markers.
+const shownBy = html => html.replace(/<input\b[^>]*\b(?:__RequestVerificationToken|data-now)\b[^>]*>|<!--[\s\S]*?-->/g, '');
+
 // The fetch behind a page that opened at once: null when it was right, otherwise what is newer.
+// With the same stamp the content decides: opening hours or the roadmap change without one.
 async function check(url, shown) {
     const at = Date.now();
     let res;
@@ -235,9 +254,11 @@ async function check(url, shown) {
     if (!worthKeeping(res, url)) return null;
     await learn(res, at);
     const [stamp, look] = [res.headers.get('x-dao-stamp'), res.headers.get('x-dao-look')];
+    const fresh = res.clone();
     await savePage(url, res, at);
-    if (stamp === shown.stamp && look === shown.look) return null;
-    return { stamp: look === shown.look ? stamp : null };
+    if (look !== shown.headers.get('x-dao-look')) return { stamp: null };
+    if (stamp !== shown.headers.get('x-dao-stamp')) return { stamp };
+    return shownBy(await fresh.text()) === shownBy(await shown.text()) ? null : { stamp: null };
 }
 
 // A page asks after it is on screen, so the answer never meets a page that is still loading.
@@ -251,8 +272,15 @@ async function answerShown(client, path) {
     if (newer) client?.postMessage({ type: 'newer', path, stamp: newer.stamp });
 }
 
-async function formPost(event, req) {
+// Sign-out and the deletion of an account or household all post here; the server then empties the
+// caches (Clear-Site-Data). A page asked for before that must not be put back afterwards.
+const endsSignIn = url => url.pathname.startsWith('/account/');
+let signedOutAt = 0;
+
+async function formPost(event, req, url) {
     const res = await throughRestart(req);
+    if (endsSignIn(url)) signedOutAt = Date.now();
+    if (res.ok && req.headers.has('x-dao-instant') && req.referrer) outdated.add(new URL(req.referrer).pathname);
     // Pages asked for while it ran may show the time before it.
     event.waitUntil(distrust());
     event.waitUntil(learn(res, Date.now()));
@@ -265,9 +293,9 @@ async function page(event, req, url) {
     const path = url.pathname + url.search;
     checks.delete(path);
     const stored = opensAtOnce(req, url) ? await caches.open(PAGES).then(c => c.match(pageKey(url))) : undefined;
-    if (stored && isCurrent(stored)) {
+    if (stored && isCurrent(stored) && (req.mode !== 'navigate' || await hasFiles(stored))) {
         if (at - askedAt(stored) > RECENT_MS) {
-            const behind = check(url, { stamp: known.stamp, look: known.look });
+            const behind = check(url, stored.clone());
             checks.set(path, behind);
             event.waitUntil(behind);
         }
@@ -286,8 +314,10 @@ async function page(event, req, url) {
     const cached = keepUrl(url) ? await matchPage(url) : undefined;
     if (!cached) return network.catch(() => fallback(url));
     // A slow connection shows the stored copy after a few seconds; a restarting server is
-    // waited for instead (the copy would hide that a tap did nothing).
-    const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting) resolve(cached); }, NETWORK_WAIT_MS));
+    // waited for instead (the copy would hide that a tap did nothing). So is a re-render in place
+    // after an instant tap: the page already shows more than the copy.
+    const inPlace = () => outdated.has(url.pathname) && (req.headers.get('accept') ?? '').includes('blazor-enhanced-nav');
+    const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting && !inPlace()) resolve(cached); }, NETWORK_WAIT_MS));
     // A server error that outlasts the wait shows the stored copy as well.
     return Promise.race([network.then(res => (res.status >= 500 ? cached : res)), slow]).catch(() => cached);
 }
@@ -341,12 +371,16 @@ async function savePage(url, res, at) {
     const cache = await caches.open(PAGES);
     const key = pageKey(url);
     const copy = await storedCopy(res, at);
+    if (at <= signedOutAt) return;
+    outdated.delete(url.pathname);
     await cache.delete(key); // re-insert: the most recent page is kept longest
     await cache.put(key, copy);
+    if (at <= signedOutAt) { await cache.delete(key); return; } // signed out while it was written
     await trim(cache, MAX_PAGES, key => pinned(new URL(key.url).pathname), forget);
 }
 
-// The copy notes when it was asked for. Blazor only patches in an answer that carries its
+// The copy notes when it was asked for, until when its stamp stands (the server says for how many
+// seconds, so a wrong clock on the device does no harm) and its own CSS and JS files. Blazor only patches in an answer that carries its
 // header, which the server sends to enhanced navigation alone; a copy from a full load without
 // it would make the next tab change a full load again. A page that follows a running job asks
 // again every few seconds (js/app.js, data-autorefresh) and must not meet its own old copy.
@@ -358,6 +392,8 @@ async function storedCopy(res, at) {
     headers.delete('content-encoding'); // the body is already unpacked
     headers.delete('content-length');
     if (html.includes('data-autorefresh="')) headers.set('x-dao-polls', '1');
+    headers.set('x-dao-until', String(at + 1000 * Number(headers.get('x-dao-stamp-seconds') ?? 0)));
+    headers.set('x-dao-files', JSON.stringify([...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+\.(?:css|js))"/g)].map(m => m[1])));
     return new Response(html, { status: res.status, statusText: res.statusText, headers });
 }
 
@@ -438,6 +474,7 @@ async function readIndexResponse() {
 }
 
 async function clearAll() {
+    signedOutAt = Date.now();
     Object.assign(known, { stamp: null, look: null, since: Date.now(), heard: Date.now(), follows: false });
     for (const name of await caches.keys()) if (name.startsWith('dao-')) await caches.delete(name);
 }

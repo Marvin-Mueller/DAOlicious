@@ -58,7 +58,9 @@
     const texts = () => document.getElementById('dao-texts')?.dataset ?? {};
     const text = key => texts()['text' + key[0].toUpperCase() + key.slice(1)] ?? '';
 
-    const showError = (title, message, button) => {
+    // keep: a re-render of this page is about to follow and must not take the message away.
+    let keptNotice = null;
+    const showError = (title, message, button, keep = false) => {
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
         const el = document.createElement('div');
         el.className = button ? 'notice notice--error notice--client' : 'notice notice--error notice--toast notice--client';
@@ -72,6 +74,7 @@
         el.append(body);
         if (button?.isConnected) (button.parentElement ?? button).before(el);
         else document.body.append(el);
+        keptNotice = keep ? el : null;
     };
 
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
@@ -329,11 +332,11 @@
         try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
     };
     // Typed text counts even without focus (a closed phone keyboard blurs the field).
-    const typedSomewhere = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
-        .some(el => el.value !== el.defaultValue)
-        || !!document.querySelector('[data-fsearch] input:focus')?.value;
+    const typedFields = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
+        .filter(el => el.value !== el.defaultValue);
+    const searching = () => !!document.querySelector('[data-fsearch] input:focus')?.value;
     // So does a choice in a form that is not sent yet (a select, a switch, a picked file), until
-    // it is undone or its sheet is closed.
+    // it is undone or its sheet is closed. A form that already shows its done state has sent it.
     const touched = new Set();
     const isDefault = el => {
         if (el instanceof HTMLSelectElement) {
@@ -345,14 +348,15 @@
     };
     const chosenSomewhere = () => [...touched].some(el => {
         const sheet = el.closest('[popover]');
-        return el.isConnected && (!sheet || isOpen(sheet)) && !isDefault(el);
+        const done = el.closest('form')?.querySelector('[data-instant-done]:not([hidden])');
+        return el.isConnected && !done && (!sheet || isOpen(sheet)) && !isDefault(el);
     });
     document.addEventListener('change', e => {
         if (e.target instanceof Element && e.target.matches('main form[method="post"] :is(select, [type="checkbox"], [type="radio"], [type="range"], [type="date"], [type="time"], [type="file"])')) touched.add(e.target);
     });
     // A view that lives in the page only (the full-screen kitchen card, an open map popup) says
     // so with data-live-busy while it is open; js/instant.js counts its posts on the way.
-    const busyHere = () => chosenSomewhere() || typedSomewhere() || sheetOpen() || window.dao.saving > 0
+    const busyHere = (typed = typedFields().length > 0 || searching()) => typed || chosenSomewhere() || sheetOpen() || window.dao.saving > 0
         || document.querySelector('[aria-busy="true"], [data-live-busy]') !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
@@ -370,7 +374,26 @@
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
     // js/instant.js: what only the server can show after an instant action.
-    window.dao.refresh = () => refreshInPlace(location.pathname + location.search);
+    // Query keys in drop only describe an earlier action: their toast must not come back. Like a
+    // live refresh it waits while a sheet is open or text is typed, but not for text left behind in
+    // a closed sheet: nobody comes back to that, and the page would stay stale. onStart runs when
+    // the re-render really begins.
+    const visible = el => el.checkVisibility?.() ?? el.getClientRects().length > 0;
+    let refreshTimer;
+    window.dao.refresh = (drop = [], onStart = () => {}) => {
+        const path = location.pathname;
+        const whenFree = () => {
+            clearTimeout(refreshTimer);
+            if (location.pathname !== path) return; // the next page came fresh from the server
+            if (busyHere(typedFields().some(visible))) { refreshTimer = setTimeout(whenFree, 400); return; }
+            const query = new URLSearchParams(location.search);
+            drop.forEach(key => query.delete(key));
+            const search = query.toString();
+            onStart();
+            refreshInPlace(path + (search && '?' + search));
+        };
+        whenFree();
+    };
     // js/instant.js: the answer to an instant action names the stamp before and after it. A page
     // that was up to date before shows the action already, so it takes over the new stamp.
     window.dao.adoptStamp = (before, after) => {
@@ -403,6 +426,20 @@
         // Already refreshed by the live stream: the page shows that stamp.
         if (type === 'newer' && !(stamp && liveEl()?.dataset.liveVersion === stamp)) showNewer(path);
     });
+    // A stored page opens hours after it was made: its "when" fields (data-now holds the moment the
+    // server filled them) move on by the time since. A time the person typed stays.
+    const wallClock = ms => new Date(ms).toISOString().slice(0, 16);
+    const moveNow = () => document.querySelectorAll('input[data-now]').forEach(el => {
+        const passedMs = Date.now() - Number(el.dataset.now);
+        if (!(passedMs >= 60000)) return;
+        const now = wallClock(Date.parse(el.defaultValue + 'Z') + passedMs);
+        const typed = el.value !== el.defaultValue;
+        el.max = now;
+        el.defaultValue = now;
+        if (!typed) el.value = now;
+        el.dataset.now = String(Number(el.dataset.now) + passedMs);
+    });
+    document.addEventListener('toggle', e => { if (e.newState === 'open') moveNow(); }, true);
     const liveCheck = latest => {
         clearTimeout(liveTimer);
         latestStamp = latest;
@@ -511,7 +548,9 @@
         quiet = false;
         // Blazor patches the body only; keep <html lang> in step after a language switch.
         if (texts().lang) document.documentElement.lang = texts().lang;
-        document.querySelectorAll('.notice--client').forEach(el => el.remove());
+        document.querySelectorAll('.notice--client').forEach(el => { if (el !== keptNotice) el.remove(); });
+        if (keptNotice && !keptNotice.isConnected) document.body.append(keptNotice); // the patch drops what the server did not send
+        keptNotice = null;
         if (origin && origin.path === location.pathname && !location.hash) {
             window.scrollTo({ top: origin.y, behavior: 'instant' });
         } else if (origin && !location.hash) {
@@ -533,6 +572,7 @@
         keepDetails();
         armAutoRefresh();
         armLive();
+        moveNow();
         reportShown();
         // The stream speaks for the cookies it was opened with ("Today for"): once a page of its
         // own differs from what it last sent, a new stream says what is current. Comparing with
@@ -553,5 +593,6 @@
     scrollToMarked();
     armAutoRefresh();
     armLive();
+    moveNow();
     reportShown();
 })();

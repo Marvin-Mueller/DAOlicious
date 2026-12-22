@@ -84,7 +84,7 @@
         </div>
         <div class="field">
             <label for="diary-meal-at" class="field__label">@T["Diary.When"]</label>
-            <input id="diary-meal-at" name="at" type="datetime-local" class="input" value="@Now" max="@Now" />
+            <input id="diary-meal-at" name="at" type="datetime-local" class="input" value="@Now" max="@Now" data-now="@NowMs" />
         </div>
         @if (Phase is { Phase: DietPhase.Testing, Diet: EliminationDiet.LowFodmap })
         {
@@ -135,6 +135,9 @@
 
     /// <summary>"Now" in the time field's format.</summary>
     [Parameter] public string Now { get; set; } = "";
+
+    /// <summary>The same moment in Unix milliseconds: js/app.js moves the field on when a stored page opens later.</summary>
+    [Parameter] public long NowMs { get; set; }
 
     /// <summary>The plate folder from the upload's redirect.</summary>
     [Parameter] public string? PlateId { get; set; }

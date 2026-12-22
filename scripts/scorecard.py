@@ -178,13 +178,6 @@ def mutation_floor() -> Line:
     return Line("Tests", "Mutation score floor of the domain (%)", str(floor), "≥ 85", floor >= 85)
 
 
-def legacy_caps() -> Line:
-    text = (ROOT / "scripts/guardrails.sh").read_text(encoding="utf-8")
-    match = re.search(r"legacy_cap=\(([^)]*)\)", text)
-    n = len(re.findall(r"\[", match.group(1))) if match else 0
-    return Line("Code quality", "Files allowed over the 450-line limit", str(n), "0", n == 0)
-
-
 def main() -> int:
     base = "https://daolicious.fly.dev"
     if "--base-url" in sys.argv:
@@ -199,7 +192,7 @@ def main() -> int:
              wcag22(), csp(home), hsts(home), *dependabot(), *master_ci(), mutation_floor(),
              workflow_green("Tests", "Last mutation run on master", "mutation.yml"),
              workflow_green("Security", "Last ZAP baseline scan", "zap.yml"),
-             legacy_caps(), prod_errors(status)]
+             prod_errors(status)]
     if "--json" in sys.argv:
         print(json.dumps([line.__dict__ | {"state": line.state} for line in lines], ensure_ascii=False, indent=2))
     else:

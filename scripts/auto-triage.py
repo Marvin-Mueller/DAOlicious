@@ -24,7 +24,9 @@ import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from itertools import count
 from pathlib import Path
 
 REPO = "Marvin-Mueller/DAOlicious"
@@ -40,6 +42,24 @@ NOW = datetime.now(UTC)
 def api(path: str) -> list | dict:
     out = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True)
     return json.loads(out.stdout or "null")
+
+
+def closed_prs() -> list[dict]:
+    """Every closed PR, eight pages at a time (`gh api --paginate` can stop silently after
+    the first page, and one page after the other takes over 10 s)."""
+
+    def page(number: int) -> list[dict]:
+        query = f"state=closed&sort=created&direction=desc&per_page=100&page={number}"
+        return api(f"repos/{REPO}/pulls?{query}")  # type: ignore[return-value]
+
+    result: list[dict] = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for first in count(1, 8):
+            batches = list(pool.map(page, range(first, first + 8)))
+            result += [pr for batch in batches for pr in batch]
+            if len(batches[-1]) < 100:
+                break
+    return result
 
 
 def ts(value: str) -> datetime:
@@ -152,15 +172,17 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
     core = rows("Core track", text)
     ready = rows("Ready", text)
     in_progress = text.split("## In progress", 1)[1].split("\n## ", 1)[0]
-    pending = {slug for slug, _, _ in wishes + core + ready}
 
     open_branches = {pr["head"]["ref"] for pr in open_prs}
-    closed = api(f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100")
-    merged_recent = {
-        pr["head"]["ref"]
-        for pr in closed  # type: ignore[union-attr]
-        if pr.get("merged_at") and NOW - ts(pr["merged_at"]) < timedelta(days=7)
-    }
+    closed = closed_prs()
+    # Rows stay in ideas.md until the next idea run, sometimes much longer, so a slug whose
+    # branch was ever merged is done: neither free nor a dependency still to wait for.
+    merged = {pr["head"]["ref"] for pr in closed if pr.get("merged_at")}
+    backlog = [slug for slug, _, _ in wishes + core + ready]
+    shipped = [slug for slug in backlog if f"auto/{slug}" in merged]
+    if shipped:
+        print(f"shipped, row still in ideas.md: {', '.join(shipped)}")
+    pending = set(backlog) - set(shipped)
     reserved, taken = set(), set()
     for c in ledger_comments(minutes=30):
         m = re.match(r"<!-- auto-fanout slug=(\S+) run=\S+ until=(\S+) -->", c["body"])
@@ -173,7 +195,7 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
 
     def free(slug: str, deps: list[str]) -> bool:
         branch = f"auto/{slug}"
-        if branch in open_branches or branch in merged_recent or slug in reserved | taken:
+        if branch in open_branches or branch in merged or slug in reserved | taken:
             return False
         if f"`{slug}`" in in_progress:
             return False
@@ -189,9 +211,9 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
     # slots when no wish is free, before "Ready".
     wish_section = text.split("## Maintainer wishes", 1)[1].split("\n## ", 1)[0]
     wishes_first = "**Wishes first**" in wish_section and any(
-        all(re.fullmatch(r"[a-z0-9-]+", d) for d in deps) for _, _, deps in wishes
+        slug in pending and all(re.fullmatch(r"[a-z0-9-]+", d) for d in deps) for slug, _, deps in wishes
     )
-    due, core_count, counted = core_due(open_prs, closed, 3 if wishes_first else 7)  # type: ignore[arg-type]
+    due, core_count, counted = core_due(open_prs, closed, 3 if wishes_first else 7)
     if wishes_first:
         order = core + wishes + ready if due else wishes + core + ready
     else:
