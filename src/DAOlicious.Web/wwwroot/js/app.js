@@ -142,7 +142,10 @@
 
     document.addEventListener('submit', e => {
         const form = e.target;
-        if (form.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; } // double tap
+        // Double tap. A form shared by the buttons of many rows (data-busy-per-button, diary) only
+        // holds back the same button: the next row's tap is another action.
+        const sender = (form.hasAttribute('data-busy-per-button') && e.submitter) || form;
+        if (sender.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
         if (!navigator.onLine) {
             e.preventDefault();
             showError(text('offline'), text('offlineHint'), e.submitter);
@@ -553,6 +556,7 @@
         document.querySelectorAll('.notice--client').forEach(el => { if (el !== keptNotice) el.remove(); });
         if (keptNotice && !keptNotice.isConnected) document.body.append(keptNotice); // the patch drops what the server did not send
         keptNotice = null;
+        window.dao.keepRows?.(); // js/page-motion.js: real row heights, or the old spot shows other rows
         if (origin && origin.path === location.pathname && !location.hash) {
             window.scrollTo({ top: origin.y, behavior: 'instant' });
         } else if (origin && !location.hash) {

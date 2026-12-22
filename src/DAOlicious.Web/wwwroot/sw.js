@@ -15,7 +15,8 @@
 //   reached the app.
 // - Nothing else is touched: /api, /ops, the Blazor circuit and other origins go
 //   straight to the network. Ticking off the shopping list offline lives in js/offline.js.
-// The device keeps its own copy only: sign-out clears it ('clear' message below).
+// The device keeps its own copy only: sign-out clears it ('clear' message below), and so does a
+// sign-in that ended elsewhere (signInEnded below).
 
 const PAGES = 'dao-pages-v2'; // v2: page addresses went English (ADR 0082), old pages hold dead links
 const ASSETS = 'dao-assets-v1';
@@ -245,26 +246,33 @@ async function hasFiles(res) {
 const varies = /<input\b[^>]*\b(?:__RequestVerificationToken|data-now)\b[^>]*>|<!--[\s\S]*?-->|\bnonce="[^"]*"|\b[0-9a-f]{32}\b/g;
 const shownBy = html => html.split(varies).join('');
 
-// The fetch behind a page that opened at once: null when it was right, otherwise what is newer.
-// With the same stamp the content decides: opening hours or the roadmap change without one.
+// The fetch behind a page that opened at once: null when it was right, otherwise what is newer and
+// since when that is known (`at`). With the same stamp the content decides: opening hours or the
+// roadmap change without one.
 async function check(url, shown) {
     const at = Date.now();
-    let res;
+    let res, html;
     try {
         res = await fetch(pageKey(url), { credentials: 'same-origin', headers: { accept: 'text/html' } });
+        html = await res.clone().text();
     } catch { return null; } // no connection: the copy stays
-    if (res.redirected || [401, 403, 404].includes(res.status)) { // signed out, recipe gone
+    if (signInEnded(res, url)) {
+        await clearAll();
+        return { stamp: null, at: known.since };
+    }
+    if (res.redirected || [403, 404].includes(res.status)) { // recipe gone
         await distrust();
-        return { stamp: null };
+        return { stamp: null, at: known.since };
     }
     if (!worthKeeping(res, url)) return null;
     await learn(res, at);
     const [stamp, look] = [res.headers.get('x-dao-stamp'), res.headers.get('x-dao-look')];
-    const fresh = res.clone();
-    await savePage(url, res, at);
-    if (look !== shown.headers.get('x-dao-look')) return { stamp: null };
-    if (stamp !== shown.headers.get('x-dao-stamp')) return { stamp };
-    return shownBy(await fresh.text()) === shownBy(await shown.text()) ? null : { stamp: null };
+    const kept = await savePage(url, res, at).then(() => true, () => false);
+    const sameLook = look === shown.headers.get('x-dao-look');
+    if (sameLook && stamp === shown.headers.get('x-dao-stamp') && shownBy(html) === shownBy(await shown.text())) return null;
+    // Storage full: the refresh must not meet the old copy again.
+    if (!kept) await distrust();
+    return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since };
 }
 
 // A page asks after it is on screen, so the answer never meets a page that is still loading.
@@ -275,8 +283,25 @@ async function answerShown(client, path) {
         await writeKnown();
     }
     const newer = await checks.get(path);
-    if (newer) client?.postMessage({ type: 'newer', path, stamp: newer.stamp });
+    // A check from before a post says nothing about the page after it: a refresh would only risk
+    // showing the copy from before the post on a slow connection.
+    if (newer && newer.at >= known.since) client?.postMessage({ type: 'newer', path, stamp: newer.stamp });
+    await restoreOfflinePage();
 }
+
+// Emptying the store (clearAll) took the offline page along; the next page behind the sign-in brings it back.
+async function restoreOfflinePage() {
+    const cache = await caches.open(PAGES);
+    if (await cache.match(OFFLINE_URL)) return;
+    await storePage(new URL(OFFLINE_URL, self.location.origin)).catch(() => { /* next page */ });
+}
+
+// The sign-in can end elsewhere (a removed passkey, a deleted household): the server then refuses
+// the page or leads to the sign-in page. A full load follows that redirect itself, so there it
+// shows as a request for the sign-in page.
+const SIGN_IN_PATH = '/sign-in';
+const signInEnded = (res, url) => res.status === 401
+    || (res.ok && (url.pathname === SIGN_IN_PATH || (res.redirected && new URL(res.url).pathname === SIGN_IN_PATH)));
 
 // Sign-out and the deletion of an account or household all post here; the server then empties the
 // caches (Clear-Site-Data). A page asked for before that must not be put back afterwards.
@@ -313,6 +338,7 @@ async function page(event, req, url) {
     // Registered now: once the slow-connection copy below has answered, the event is over and takes
     // nothing more, but the answer that still arrives has to be stored.
     event.waitUntil(network.then(res => {
+        if (signInEnded(res, url)) return clearAll();
         // An address that only redirects did something first (chose the people, the language).
         const acted = res.redirected || res.type === 'opaqueredirect';
         return Promise.all([
@@ -524,6 +550,7 @@ async function readIndexResponse() {
     return new Response(JSON.stringify(recipes), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 }
 
+// Only what this worker stored: shopping ticks waiting in localStorage (js/offline.js) stay.
 async function clearAll() {
     signedOutAt = Date.now();
     Object.assign(known, { stamp: null, look: null, since: Date.now(), heard: Date.now(), follows: false });

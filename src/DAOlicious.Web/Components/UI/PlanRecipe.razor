@@ -28,7 +28,7 @@ else if (DayFull)
 
 @code {
     /// <summary>Id of the plan sheet, the dock's popover target.</summary>
-    public const string SheetId = "plan-sheet";
+    public const string SheetId = DAOlicious.Web.Recipes.RecipeChrome.PlanSheet;
 
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
