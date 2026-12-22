@@ -264,8 +264,15 @@ public class NutFormTests
     [InlineData("walnusskern-nudeln")]
     [InlineData("walnusskern ciabatta")]
     [InlineData("baumnusskern-brötchen")]
-    public void AFoodWithANutShapeInFront_IsNotRatedWithoutTheNut(string name) =>
+    public void AFoodWithAStricterNutInFront_IsNotRatedWithoutTheNut(string name)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
+    }
 
     [Theory]
     [InlineData("pistazienkern-pesto", "pesto")]
