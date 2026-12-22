@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, openSavedRecipe, removeMeal } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, openSavedRecipe, fillRows, removeMeal } from './fixtures';
 import type { Page } from '@playwright/test';
 import { firstLines, repeatRows } from './pdf-text';
 
@@ -168,7 +168,7 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   }
 });
 
-test('Menu on paper: a recipe over several pages keeps its margin and prints the disclaimer', async ({ page }, info) => {
+test('Menu on paper: a recipe over several pages keeps its margin and prints the disclaimer', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
   test.slow();
 
@@ -176,8 +176,8 @@ test('Menu on paper: a recipe over several pages keeps its margin and prints the
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   const title = `Lange Suppe ${Date.now()}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill('50 g Haferflocken\n1 l Wasser');
-  await page.locator('textarea[name="Form.Steps"]').fill(
+  await fillRows(page, 'Ingredient', '50 g Haferflocken\n1 l Wasser');
+  await fillRows(page, 'Step',
     Array.from({ length: 60 }, (_, i) => `Runde ${i + 1}: Die Haferflocken langsam in das Wasser rühren und warten, bis alles sämig ist.`).join('\n'));
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await openSavedRecipe(page, title);
