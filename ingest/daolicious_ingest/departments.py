@@ -44,7 +44,9 @@ _BETWEEN_FOODS = re.compile(
     r"|(?:(?<=lachs)|(?<=lax))\s+(?=honig|senf|dill)",
     re.IGNORECASE,
 )
-_FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
+#: "glutenfrei": the word says what is missing.
+FREE_ENDING = r"frei(?:e|er|es|en|em)?"
+_FREE_ADJECTIVE = re.compile(rf"{FREE_ENDING}$")
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
 

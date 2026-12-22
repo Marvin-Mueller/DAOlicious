@@ -583,7 +583,7 @@
           "canonical_name": "knoblauchzehen",
           "amount": 2,
           "unit": null,
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -592,7 +592,7 @@
           "canonical_name": "trockener weißwein",
           "amount": 100,
           "unit": "ml",
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "raw"
         },
@@ -626,7 +626,7 @@
         "Sulphites": "Yellow: Trockener Weißwein → Heller Traubensaft",
         "Alcohol": "Yellow: Trockener Weißwein → Heller Traubensaft",
         "Fructans": "Yellow: Knoblauchzehen → Knoblauchöl",
-        "Salicylates": "Red: Trockener Weißwein (no substitute)",
+        "Salicylates": "Yellow: Trockener Weißwein (omit)",
         "PollenFoods": "Yellow: Petersilie (omit)",
         "MugwortPollenFoods": "Yellow: Petersilie (omit)"
       }
@@ -994,7 +994,7 @@
           "canonical_name": "senf",
           "amount": 1,
           "unit": "el",
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -1042,7 +1042,7 @@
         "household": "Yellow (uncertain): Senf, Apfelessig"
       },
       "avoid": {
-        "Mustard": "Red: Senf (no substitute)",
+        "Mustard": "Yellow: Senf (omit)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
@@ -1507,7 +1507,7 @@
           "canonical_name": "weißwein",
           "amount": 200,
           "unit": "ml",
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -1551,7 +1551,7 @@
         "Molluscs": "Red: Miesmuscheln (no substitute)",
         "Alcohol": "Yellow: Weißwein → Heller Traubensaft",
         "Fructans": "Yellow: Schalotte → Frühlingszwiebelgrün",
-        "Salicylates": "Red: Weißwein (no substitute)"
+        "Salicylates": "Yellow: Weißwein (omit)"
       }
     },
     {
@@ -1662,7 +1662,7 @@
           "canonical_name": "honig",
           "amount": 2,
           "unit": "el",
-          "role": "defining",
+          "role": "supporting",
           "context": "raw_topping",
           "heat": "raw"
         },
@@ -1671,7 +1671,7 @@
           "canonical_name": "walnusskerne",
           "amount": 50,
           "unit": "g",
-          "role": "defining",
+          "role": "garnish",
           "context": "raw_topping",
           "heat": "raw"
         }
@@ -1689,16 +1689,16 @@
         "default+vegan": "Yellow: Joghurt → Sojajoghurt (natur), Honig → Ahornsirup",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Joghurt → Laktosefreier Joghurt",
-        "household": "Red: Joghurt → Laktosefreier Joghurt, Walnusskerne (no substitute)"
+        "household": "Yellow: Joghurt → Laktosefreier Joghurt, Walnusskerne → Geröstete Kürbiskerne"
       },
       "avoid": {
         "Milk": "Yellow: Joghurt → Sojajoghurt (natur)",
-        "TreeNuts": "Red: Walnusskerne (no substitute)",
+        "TreeNuts": "Yellow: Walnusskerne → Geröstete Kürbiskerne",
         "Honey": "Yellow: Honig → Ahornsirup",
         "Fructose": "Yellow: Honig → Ahornsirup",
         "Salicylates": "Yellow: Honig → Ahornsirup",
-        "Nickel": "Red: Walnusskerne (no substitute)",
-        "Walnut": "Red: Walnusskerne (no substitute)"
+        "Nickel": "Yellow: Walnusskerne (omit)",
+        "Walnut": "Yellow: Walnusskerne → Geröstete Kürbiskerne"
       }
     },
     {
@@ -1732,7 +1732,7 @@
           "canonical_name": "bier",
           "amount": 1,
           "unit": "flasche",
-          "role": "defining",
+          "role": "supporting",
           "context": "sauce",
           "heat": "heated"
         },
@@ -1782,7 +1782,7 @@
       "avoid": {
         "Gluten": "Yellow: Bier → Glutenfreies Bier",
         "Meat": "Yellow: Rindfleisch → Fester Tofu",
-        "Alcohol": "Red: Bier (no substitute)",
+        "Alcohol": "Yellow: Bier (omit)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Salicylates": "Yellow: Paprikapulver (omit)",
         "Nightshades": "Yellow: Paprikapulver (omit)",
@@ -1921,7 +1921,7 @@
           "canonical_name": "mandelblättchen",
           "amount": 50,
           "unit": "g",
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "raw"
         }
@@ -1939,18 +1939,18 @@
         "default+vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) → Gemahlene Leinsamen mit Wasser",
         "fructans-small-fine": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "own-experience": "Yellow (uncertain): Apfel, Mehl, Zucker, Mandelblättchen",
-        "household": "Red: Mehl → Glutenfreie Mehlmischung, Mandelblättchen (no substitute)"
+        "household": "Yellow: Mehl → Glutenfreie Mehlmischung, Mandelblättchen (omit)"
       },
       "avoid": {
         "Gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Egg": "Yellow: Eier (Huhn) → Gemahlene Leinsamen mit Wasser",
         "Milk": "Yellow: Butter → Pflanzenbutter (Block)",
-        "TreeNuts": "Red: Mandelblättchen (no substitute)",
+        "TreeNuts": "Yellow: Mandelblättchen (omit)",
         "Fructose": "Red: Apfel (no substitute)",
         "Sorbitol": "Red: Apfel (no substitute)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
-        "Nickel": "Red: Mandelblättchen (no substitute)",
-        "Almond": "Red: Mandelblättchen (no substitute)",
+        "Nickel": "Yellow: Mandelblättchen (omit)",
+        "Almond": "Yellow: Mandelblättchen (omit)",
         "PollenFoods": "Red: Apfel (no substitute)",
         "BirchPollenFoods": "Red: Apfel (no substitute)",
         "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung ohne Weizenstärke"
@@ -1985,7 +1985,7 @@
           "canonical_name": "zimtstange",
           "amount": 1,
           "unit": null,
-          "role": "defining",
+          "role": "garnish",
           "context": "any",
           "heat": "unknown"
         },
@@ -2026,7 +2026,7 @@
       "avoid": {
         "Fructose": "Red: Birne (no substitute)",
         "Sorbitol": "Red: Birne (no substitute)",
-        "Salicylates": "Red: Zimtstange (no substitute)",
+        "Salicylates": "Yellow: Zimtstange (omit)",
         "PollenFoods": "Red: Birne (no substitute)",
         "BirchPollenFoods": "Red: Birne (no substitute)"
       }
@@ -2464,7 +2464,7 @@
           "canonical_name": "cashewkerne",
           "amount": 100,
           "unit": "g",
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -2500,17 +2500,17 @@
         "default+vegan": "Yellow: Hähnchenbrust → Fester Tofu",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow (uncertain): Hähnchenbrust, Kokosmilch, Cashewkerne, Currypulver",
-        "household": "Red: Hähnchenbrust → Fester Tofu, Cashewkerne (no substitute)"
+        "household": "Yellow: Hähnchenbrust → Fester Tofu, Cashewkerne (omit)"
       },
       "avoid": {
-        "TreeNuts": "Red: Cashewkerne (no substitute)",
+        "TreeNuts": "Yellow: Cashewkerne (omit)",
         "Celery": "Yellow: Currypulver (check label)",
         "Mustard": "Yellow: Currypulver (check label)",
         "Meat": "Yellow: Hähnchenbrust → Fester Tofu",
-        "Gos": "Red: Cashewkerne (no substitute)",
+        "Gos": "Yellow: Cashewkerne → Macadamianüsse",
         "Salicylates": "Red: Currypulver (no substitute)",
-        "Nickel": "Red: Cashewkerne (no substitute)",
-        "Cashew": "Red: Cashewkerne (no substitute)",
+        "Nickel": "Yellow: Cashewkerne (omit)",
+        "Cashew": "Yellow: Cashewkerne → Macadamianüsse",
         "Legumes": "Yellow: Currypulver (check label)",
         "Nightshades": "Yellow: Currypulver (check label)",
         "PollenFoods": "Yellow: Currypulver (check label)",
