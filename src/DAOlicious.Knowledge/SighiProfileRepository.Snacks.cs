@@ -38,8 +38,14 @@ public sealed partial class SighiProfileRepository
     public bool IsSnackWithFlavourInText(string canonicalName, string? rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        return CommonNameKey(canonicalName) is not null && NamesSnackFlavour(canonicalName, rawText);
+    }
+
+    /// <summary>The same question without the histamine list, for the allergens: a flavour often brings milk powder.</summary>
+    public static bool NamesSnackFlavour(string canonicalName, string? rawText)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
         if (string.IsNullOrEmpty(rawText)
-            || CommonNameKey(canonicalName) is null
             || !MaizeSnacks.Contains(LastWord(canonicalName), StringComparer.Ordinal))
         {
             return false;
