@@ -47,19 +47,26 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// "Käse-Schnecken" are buns like "Käseschnecken". "Bio-Schnecken" only say how they are sold, so they
-    /// read like bare "Schnecken": snails as the name of the line, nothing anywhere else. After a space
-    /// only the usual filling of a bun counts, because any other word may just describe the snails.
+    /// read like bare "Schnecken": snails as the name of the line, nothing anywhere else. Small or frozen
+    /// ones are often pastries, so there the bun is possible too. After a space only the usual filling of
+    /// a bun counts, because any other word may just describe the snails.
     /// </summary>
     private TraitEntry? SnailOrBun(TraitEntry bun, string first, string before, string joined, bool isName)
     {
-        var meant = (SoldAs.Contains(first, StringComparer.Ordinal), isName) switch
+        if (!SoldAs.Contains(first, StringComparer.Ordinal))
         {
-            (true, true) => TraitMatchMode.Name,
-            (true, false) => (TraitMatchMode?)null,
-            _ when IsBun(before) || joined.Contains(first + bun.Key, StringComparison.Ordinal) => bun.Mode,
-            _ => null,
-        };
-        return meant is { } mode ? Entries.First(e => e.Mode == mode && e.Key == bun.Key) : null;
+            return IsBun(before) || joined.Contains(first + bun.Key, StringComparison.Ordinal) ? bun : null;
+        }
+
+        if (!isName)
+        {
+            return null;
+        }
+
+        var snails = Entries.First(e => e.Mode == TraitMatchMode.Name && e.Key == bun.Key);
+        return first is "mini" or "tk"
+            ? snails with { MayContain = snails.MayContain | bun.Contains | bun.MayContain, Lactose = bun.Lactose }
+            : snails;
     }
 
     /// <summary>

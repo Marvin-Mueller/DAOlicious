@@ -260,6 +260,46 @@ public class FilledBakeryNamesTests
         Assert.Equal("", string.Join(", ", entries.SelectMany(e => e.After ?? []).Where(k => !keys.Contains(k)).Distinct()));
     }
 
+    /// <summary>
+    /// The longest name wins, so a spelling missing in "after" would name only its nut: "Pekannussecken"
+    /// held gluten while "Pecannussecken" did not.
+    /// </summary>
+    [Theory]
+    [InlineData("ecke")]
+    [InlineData("stange")]
+    public void After_NamesEverySpellingOfEveryNut(string pastry)
+    {
+        var entries = TraitMatcher.LoadEmbedded().Entries;
+        var after = entries.Single(e => e.Key == pastry && e.After is not null).After!;
+        var missing =
+            from entry in entries
+            where !entry.Bake && entry.Mode == TraitMatchMode.Part && !entry.Key.Contains(' ', StringComparison.Ordinal)
+                && (entry.Contains & (FoodTraits.Peanut | FoodTraits.TreeNuts | FoodTraits.PineNuts)) != FoodTraits.None
+                && NutNames.Any(nut => entry.Key.EndsWith(nut, StringComparison.Ordinal))
+                && !after.Contains(entry.Key, StringComparer.Ordinal)
+            select entry.Key;
+        Assert.Equal("", string.Join(", ", missing));
+    }
+
+    private static readonly string[] NutNames =
+        ["nuss", "nuesse", "mandel", "kern", "pistazie", "cashew", "pekan", "pecan", "macadamia"];
+
+    /// <summary>Scraped text writes the hyphen in many ways: U+2010, U+2011, en dash, minus, soft hyphen.</summary>
+    [Theory]
+    [InlineData('\u2010')]
+    [InlineData('\u2011')]
+    [InlineData('\u2013')]
+    [InlineData('\u2212')]
+    [InlineData('\u00AD')]
+    public void SplitBake_ReadsEveryDashLikeAHyphen(char dash)
+    {
+        foreach (var name in new[] { "nuss-ecken", "käse-stangen", "haselnuss-ecken", "mond-schnecken" })
+        {
+            var written = name.Replace('-', dash);
+            Assert.True(Contains(written, $"4 {written}").HasFlag(FoodTraits.Gluten | FoodTraits.Wheat), $"U+{(int)dash:X4} in {name}");
+        }
+    }
+
     private static FoodTraits Contains(string canonical, string line) =>
         Kb.LookupProfile(canonical, line)?.Contains ?? FoodTraits.None;
 }
