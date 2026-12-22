@@ -138,3 +138,9 @@ export async function pickMarket(page: Page, button: string | RegExp): Promise<v
   await afterPost(page, () => sheet.getByRole('button', { name: button }).click());
   await expect(sheet).toBeHidden();
 }
+
+/** Deletes a diary entry: its "⋯" opens the sheet with "Löschen". */
+export async function deleteDiaryEntry(item: Locator): Promise<void> {
+  await item.getByRole('button', { name: /^Mehr zu / }).click();
+  await item.getByRole('button', { name: /^Eintrag löschen/ }).click();
+}
