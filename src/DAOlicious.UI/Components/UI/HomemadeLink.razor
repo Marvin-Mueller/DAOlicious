@@ -1,0 +1,13 @@
+@* "› Selbst gemacht: Unsere Gemüsebouillon" under a line the household makes itself (ADR 0073):
+   a quiet accent link to that recipe, not a warning; the rating already follows it. *@
+<a class="ingredients__homemade" href="@Href" data-testid="homemade-line">
+    <Icon Name="chevron-right" Class="ingredients__arrow" />@T["Homemade.Line", Title]
+</a>
+
+@code {
+    /// <summary>Address of the own recipe.</summary>
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+
+    /// <summary>Its title.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+}

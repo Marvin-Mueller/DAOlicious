@@ -2,17 +2,33 @@
 @inherits HouseholdView
 
 @* The recipe between the native bars; the content is shared (docs/plans/native-app.md, 18c-4). *@
-@if (_recipe is { } recipe && _chrome is not null)
+<FrameBars Chrome="_chrome" />
+@if (_shown is { } shown)
 {
-    <FrameBars Chrome="_chrome" />
-    <RecipeContent Recipe="recipe" />
+    <RecipeContent Recipe="shown.Recipe" Factor="shown.Factor" People="shown.Party.People" Guests="shown.Guests" Party="@T.Text(PartyText.Label(shown.Party))"
+                   Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" Homemade="shown.Homemade" />
+}
+else if (_pending)
+{
+    <SyncGap Trouble="_trouble" OnRetry="() => Household.RefreshAsync()" />
+}
+else
+{
+    <Notice Title="@T["Recipe.NotFound"]">@T["Recipe.NotFound.Text"]</Notice>
 }
 
 @code {
-    private RecipeDetail? _recipe;
-    private PageChrome? _chrome;
+    private ShownRecipe? _shown;
+    private bool _pending;
+    private SyncTrouble? _trouble;
+    private string? _version;
+    private IReadOnlyList<VerdictLines.Person> _each = [];
+    private PageChrome _chrome = null!;
 
     [Parameter] public string Id { get; set; } = "";
+
+    /// <summary>A text as written instead of the adapted view, as on the web.</summary>
+    [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)] private string? VersionRaw { get; set; }
 
     protected override void OnParametersSet()
     {
@@ -22,10 +38,16 @@
 
     protected override void Read()
     {
-        _recipe = Recipes.Find(Id);
-        _chrome = _recipe is null ? null : RecipeChrome.For(T, new(_recipe.Id, _recipe.Title)
+        _version = RecipeVersion.Normalize(VersionRaw);
+        _shown = Recipes.Find(Id, original: _version == RecipeVersion.Original);
+        _pending = _shown is null && Recipes.State is AppRecipesState.Loading or AppRecipesState.Failed;
+        _trouble = SyncTroubles.WithoutRecipes(Recipes.State, Household.Problem);
+        _each = _shown is null ? [] :
+            [.. _shown.Each.Select(e => new VerdictLines.Person(e.Person.Name, e.Recipe.Verdict, [.. FlagText.BlockingFirst(e.Recipe.Flags)]))];
+        _chrome = _shown is not { Recipe: var recipe } ? new(_pending ? "" : T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)
         {
-            CookPath = $"/recipe/{Uri.EscapeDataString(Id)}/cook",
+            CookPath = recipe.Instructions.Count > 0 ? $"/recipe/{Uri.EscapeDataString(Id)}/cook{RecipeAdaptSwitch.Query(untranslated: false, _version)}" : null,
+            SourceUrl = Uri.TryCreate(recipe.SourceUrl, UriKind.Absolute, out var source) && source.Scheme is "https" or "http" ? recipe.SourceUrl : null,
         });
     }
 }
