@@ -858,3 +858,9 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
+
+# --- names from the live app's coverage list (live-gaps-mixes) ---
+2 Pck. Tortenguss, klar                => - ; -
+1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
+10 Holunderblütendolden                => - ; -
+200 g Nachos                           => - ; -
