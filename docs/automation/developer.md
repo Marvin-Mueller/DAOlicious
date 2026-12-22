@@ -85,8 +85,9 @@ in the meantime. Take `auto:urgent` first, then the oldest.
 4. Local `scripts/check.sh` (or the affected suites) green, commit, push. In the PR, a
    comment with one line per finding. Remove the label `auto:changes-requested`, set
    `auto:review-requested`, remove the lock and **trigger the review** (section 6).
-5. If this is already the 4th round of fixes: set `auto:needs-human` instead and explain
-   in a comment where it is stuck.
+5. There is no round limit: keep fixing until the review passes, without asking. From the
+   4th round of fixes on, read all earlier `auto-review` comments first and fix the common
+   cause instead of the single spot.
 
 **Handed-over PRs on other branches** (`claude/…` from a manual thread): you may push only
 to `auto/…`, so you cannot fix them in place, and their thread often no longer watches the

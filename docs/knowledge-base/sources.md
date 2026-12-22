@@ -166,7 +166,8 @@ comment), and everyday spellings of listed foods (pancetta and bacon → "Speck"
 "Hartkäse", spaetzle → "Teigwaren", rolls and baguette → "Brot"; source EVD); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
-ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
+ingredients; fish by the fish, by any of its names and also as what a dish is made of when the
+fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt", "Käse-Spätzle") or the name says
 pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white under "Ei", mint and

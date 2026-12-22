@@ -66,7 +66,7 @@
                     <AntiforgeryToken />
                     <input type="hidden" name="day" value="@MealPlanEndpoints.Iso(Day)" />
                     <input type="hidden" name="meal" value="@invite.Meal" />
-                    <button type="submit" class="btn btn--quiet btn--sm"><Icon Name="share" />@T["Guests.NewLink"]</button>
+                    <button data-day-bound type="submit" class="btn btn--quiet btn--sm"><Icon Name="share" />@T["Guests.NewLink"]</button>
                 </form>
                 @if (!invite.Ended)
                 {
@@ -121,7 +121,7 @@
                         }
                     </div>
                 </fieldset>
-                <button type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
+                <button data-day-bound type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
             </form>
         }
     </div>
