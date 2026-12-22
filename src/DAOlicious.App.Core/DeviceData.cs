@@ -16,7 +16,7 @@ public sealed partial class DeviceData : IDisposable
     private readonly DeviceSync _sync;
     private volatile ParsedRecipes? _parsed;
 
-    private sealed record ParsedRecipes(string Version, IReadOnlyList<AppStoredRecipe> Recipes);
+    private sealed record ParsedRecipes(DeviceStore.RecipesStamp Stamp, IReadOnlyList<AppStoredRecipe> Recipes);
 
     /// <summary>Opens the device's file at <paramref name="path"/>, creating it when missing.</summary>
     /// <param name="path">The file.</param>
@@ -36,6 +36,10 @@ public sealed partial class DeviceData : IDisposable
     /// <summary>Whether changes made here still wait for the server.</summary>
     public bool HasWaiting => _store.LastSeq() > 0;
 
+    /// <summary>Whether changes to one part of the household still wait for the server.</summary>
+    /// <param name="lane">The part.</param>
+    public bool IsWaiting(OutboxLane lane) => _store.LastSeq(lane) > 0;
+
     /// <summary>People and groups for "Today for" and the verdicts; null before the first sync.</summary>
     public DeviceHousehold? Household =>
         _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;
@@ -47,22 +51,22 @@ public sealed partial class DeviceData : IDisposable
     public IReadOnlyList<AppStoredRecipe> Recipes()
     {
         // Read once per version: the list, its sheets and every tap in "Today for" go through all of them.
-        var version = _store.KnownRecipes();
-        if (version is not null && _parsed is { } parsed && parsed.Version == version)
+        var parsed = _parsed;
+        var (stamp, read, waiting) = _store.RecipesWithWaiting(parsed?.Stamp);
+        if (read is not null)
         {
-            return parsed.Recipes;
+            _parsed = stamp is null ? null : new ParsedRecipes(stamp, read);
         }
 
-        var recipes = _store.Recipes();
-        _parsed = version is null ? null : new ParsedRecipes(version, recipes);
-        return recipes;
+        return PendingChanges.On(read ?? parsed?.Recipes ?? [], waiting);
     }
 
     /// <summary>One recipe with its flags, or null when the device does not have it.</summary>
-    public RecipeDetail? Recipe(string id) => _store.Recipe(id)?.Recipe;
+    public RecipeDetail? Recipe(string id) => StoredRecipe(id)?.Recipe;
 
-    /// <summary>One recipe with what the household keeps with it, or null when the device does not have it.</summary>
-    public AppStoredRecipe? StoredRecipe(string id) => _store.Recipe(id);
+    /// <summary>One recipe with what the household keeps with it, changes made here included, or null when the device does not have it.</summary>
+    public AppStoredRecipe? StoredRecipe(string id) =>
+        _store.RecipeWithWaiting(id) is ({ } recipe, var waiting) ? PendingChanges.On([recipe], waiting)[0] : null;
 
     /// <summary>The shopping list with the changes made here; null before the first sync.</summary>
     public AppShoppingListResponse? ShoppingList() =>
@@ -85,8 +89,9 @@ public sealed partial class DeviceData : IDisposable
     /// </summary>
     public IReadOnlyList<DeviceChange> Refused() => _store.Refused();
 
-    /// <summary>The person has seen the notice about <see cref="Refused"/>.</summary>
-    public void ClearRefused() => _store.ClearRefused();
+    /// <summary>The person has seen the notice about one part's <see cref="Refused"/> changes; the others stay for theirs.</summary>
+    /// <param name="lane">The part.</param>
+    public void ClearRefused(OutboxLane lane) => _store.ClearRefused(lane);
 
     /// <summary>Ticks a shopping line off or opens it again.</summary>
     public void Tick(string key, bool done) => _store.Add(new LineTicked(key, done));
@@ -132,6 +137,20 @@ public sealed partial class DeviceData : IDisposable
     /// <summary>Removes a diary entry.</summary>
     public void RemoveDiaryEntry(string entryId) => _store.AddUndo(
         new DiaryRemoved(entryId), change => change is DiaryAdded added && added.EntryId == entryId);
+
+    /// <summary>Marks a recipe as a favourite or takes the mark away.</summary>
+    public void SetFavorite(string recipeId, bool on) => _store.Add(new FavoriteSet(recipeId, on));
+
+    /// <summary>Corrects the portions a recipe is written for (1 to <see cref="Portions.MaxServings"/>).</summary>
+    public void SetServings(string recipeId, int servings)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(servings, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(servings, Portions.MaxServings);
+        _store.Add(new ServingsSet(recipeId, servings));
+    }
+
+    /// <summary>Writes the note on a recipe; empty removes it.</summary>
+    public void SetNote(string recipeId, string? note) => _store.Add(new NoteWritten(recipeId, RecipeNotes.Clean(note)));
 
     /// <summary>Sends the waiting changes; null when all arrived, else why not (they stay and go with the next call).</summary>
     public Task<AppApiFailure?> SendAsync(CancellationToken cancel = default) => _sync.RunAsync(DeviceRefresh.None, stored: null, cancel);
