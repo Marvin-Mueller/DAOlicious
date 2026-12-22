@@ -18,11 +18,14 @@ public sealed class StepTags(IReadOnlyList<IReadOnlyList<string>> steps)
     /// <summary>No tags (NULL column, older row or an unreadable value).</summary>
     public static readonly StepTags None = new([]);
 
+    /// <summary>The tags of each step, in order; public so the device gets them with the recipe (<c>/stored-recipes</c>).</summary>
+    public IReadOnlyList<IReadOnlyList<string>> Steps { get; } = steps;
+
     /// <summary>Whether any step carries <paramref name="tag"/>.</summary>
-    public bool Any(string tag) => steps.Any(s => s.Contains(tag));
+    public bool Any(string tag) => Steps.Any(s => s.Contains(tag));
 
     /// <summary>Whether the 0-based <paramref name="step"/> carries <paramref name="tag"/>.</summary>
-    public bool Has(int step, string tag) => step >= 0 && step < steps.Count && steps[step].Contains(tag);
+    public bool Has(int step, string tag) => step >= 0 && step < Steps.Count && Steps[step].Contains(tag);
 
     /// <summary>
     /// Reads a <c>step_tags_json</c> value; <see cref="None"/> for NULL or an unreadable value,
