@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, householdDay } from './fixtures';
 // A failed save logs a console error, which the fixtures' test counts as a failure.
 import { test as plainTest } from '@playwright/test';
 import { ownPerson } from './diary-person';
@@ -19,7 +19,7 @@ async function todayMarks(page: Page, personId: string): Promise<string[]> {
 test('Diary: today is marked with what else played a part, earlier days through their row', async ({ page, hasTouch }, testInfo) => {
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Tag ${testInfo.project.name}`);
-  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const yesterday = householdDay(1);
   try {
     await post('/diary/meal', { personId, what: 'Reis' });
     await post('/diary/meal', { personId, what: 'Brot', at: `${yesterday}T12:00` });
@@ -72,7 +72,7 @@ test('Diary: today is marked with what else played a part, earlier days through 
 // Stage 2: a mark that came with complaints on most of its days gets a counting hint of its own.
 test('Diary: a mark with complaints on its days shows up in the hints', async ({ page }, testInfo) => {
   const { personId, post } = await ownPerson(page, `Markiert ${testInfo.project.name}`);
-  const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+  const day = (back: number) => householdDay(back);
   try {
     for (const back of [2, 3, 4]) {
       await post('/diary/day', { personId, day: day(back), factor: 'Stress' });
@@ -169,7 +169,7 @@ plainTest('Diary: a chip whose save does not go out turns back', async ({ page, 
 test('Diary: a complaint for an earlier day keeps that day\'s marks; today without entries has no empty section', async ({ page, hasTouch }, testInfo) => {
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Gestern ${testInfo.project.name}`);
-  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const yesterday = householdDay(1);
   try {
     await post('/diary/meal', { personId, what: 'Brot', at: `${yesterday}T12:00` });
     await post('/diary/day', { personId, day: yesterday, factor: 'Alcohol' });
@@ -188,7 +188,7 @@ test('Diary: a complaint for an earlier day keeps that day\'s marks; today witho
     await expect(page.locator('.day-marks__mark')).toHaveText(['Alkohol']);
 
     // A chip changed in the sheet goes on its own; today's other marks do not come along.
-    await post('/diary/day', { personId, day: new Date().toISOString().slice(0, 10), factor: 'Exercise' });
+    await post('/diary/day', { personId, day: householdDay(), factor: 'Exercise' });
     await page.goto(`/diary?person=${personId}`);
     await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
     // The fold is open: today already carries a mark.
@@ -208,7 +208,7 @@ test('Diary: a complaint for an earlier day keeps that day\'s marks; today witho
     await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
     await expect(sheet.locator('label.chip', { hasText: 'Sport' }).locator('input')).toBeChecked();
     await tap(sheet.getByRole('button', { name: 'Abbrechen' }));
-    await post('/diary/day', { personId, day: new Date().toISOString().slice(0, 10), factor: 'Period' });
+    await post('/diary/day', { personId, day: householdDay(), factor: 'Period' });
     await page.goto(`/diary?person=${personId}`);
     await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
     await tap(sheet.locator('label.chip', { hasText: 'Alkohol' }));
@@ -226,7 +226,7 @@ test('Diary: with no entries, a mark for today keeps the empty diary and adds no
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Leer ${testInfo.project.name}`);
   try {
-    await post('/diary/day', { personId, day: new Date().toISOString().slice(0, 10), factor: 'Stress' });
+    await post('/diary/day', { personId, day: householdDay(), factor: 'Stress' });
     await page.goto(`/diary?person=${personId}`);
     await expect(page.getByText('Noch keine Einträge')).toBeVisible();
     await expect(page.locator('.diary-day')).toHaveCount(0);
