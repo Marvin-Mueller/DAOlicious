@@ -36,9 +36,14 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private IReadOnlyList<FoodPart> FoodAndMedium(string name)
     {
-        if (IsKnownWhole(name) || KeptMeat(name) is not null)
+        if (IsKnownWhole(name))
         {
             return [];
+        }
+
+        if (KeptMeat(name) is not null)
+        {
+            return BesideKeptMeat(name);
         }
 
         if (FoodInMedium.PartsAsWritten(name) is not { Count: > 0 } foods)
@@ -57,6 +62,23 @@ public sealed partial class KnowledgeBase
             ? foods[0] with { Name = treated }
             : foods[0];
         return [.. foods.Skip(1).Prepend(front).SelectMany(FoodsOf)];
+    }
+
+    /// <summary>
+    /// "Nudeln in Tomatensauce mit gehacktem Rindfleisch": the kept meat is only the last food, and
+    /// those in front of it count too, each with its own note. None when the meat is the whole name.
+    /// </summary>
+    private IReadOnlyList<FoodPart> BesideKeptMeat(string name)
+    {
+        const string With = " mit ";
+        var end = name.LastIndexOf(With, StringComparison.Ordinal);
+        if (end < 0 || !FoodInMedium.NamesMedium(name[..end]))
+        {
+            return [];
+        }
+
+        var (front, meat) = (name[..end], name[(end + With.Length)..]);
+        return [.. FoodsOf(new(front, front)), new(meat, meat)];
     }
 
     /// <summary>A food of a split line, which may be split again; a rewritten name keeps the words it came from.</summary>

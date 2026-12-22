@@ -231,6 +231,40 @@ public class FoodStateBehindTests
     public void Note_NextToAKeptMeatClearsOnlyItsOwnFood(string canonical, string line, FoodTraits expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Contains & expected);
 
+    /// <summary>
+    /// The kept meat behind "mit" is only the last food: the ones in front count too, and their
+    /// note clears neither the medium nor the meat.
+    /// </summary>
+    [Theory]
+    [InlineData("nudeln in sojasauce mit mariniertem rindfleisch", "Nudeln (glutenfrei) in Sojasauce mit mariniertem Rindfleisch", FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("nudeln in sojasauce mit geräuchertem speck", "Nudeln (glutenfrei) in Sojasauce mit geräuchertem Speck", FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("nudeln in weizenbier mit gehacktem rindfleisch", "Nudeln (glutenfrei) in Weizenbier mit gehacktem Rindfleisch", FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("tofu in sahnesauce mit gehacktem rindfleisch", "Tofu (vegan) in Sahnesauce mit gehacktem Rindfleisch", FoodTraits.Milk | FoodTraits.Meat, LactoseLoad.High)]
+    [InlineData("nudeln in rahmsauce mit geräuchertem speck", "Nudeln (vegan) in Rahmsauce mit geräuchertem Speck", FoodTraits.Milk | FoodTraits.Meat, LactoseLoad.High)]
+    [InlineData("nudeln in rahmsauce mit zartem mariniertem rindfleisch", "Nudeln (vegan) in Rahmsauce mit zartem mariniertem Rindfleisch", FoodTraits.Milk | FoodTraits.Meat, LactoseLoad.High)]
+    [InlineData("kartoffeln in sahne mit gehacktem rindfleisch", "Kartoffeln (laktosefrei) in Sahne mit gehacktem Rindfleisch", FoodTraits.Milk | FoodTraits.Meat, LactoseLoad.High)]
+    [InlineData("kichererbsen in der dose mit mariniertem poulet", "Kichererbsen in der Dose (vegan) mit mariniertem Poulet", FoodTraits.Meat, LactoseLoad.None)]
+    [InlineData("nudeln in tomatensauce mit gehacktem rindfleisch", "Nudeln in Tomatensauce (vegan) mit gehacktem Rindfleisch", FoodTraits.Meat, LactoseLoad.None)]
+    public void Note_InFrontOfAKeptMeatClearsOnlyItsOwnFood(string canonical, string line, FoodTraits expected, LactoseLoad lactose)
+    {
+        var profile = Kb.LookupProfile(canonical, line);
+
+        Assert.Equal(expected, profile?.Contains & expected);
+        Assert.Equal(lactose, profile?.Lactose.Load);
+    }
+
+    [Theory]
+    [InlineData("nudeln in tomaten mit gehacktem rindfleisch", "Nudeln in Tomaten mit gehacktem Rindfleisch", ToleranceClass.Avoid)] // the tomatoes
+    [InlineData("nudeln in tomaten mit gehacktem rindfleisch", "Nudeln in Tomaten (vegan) mit gehacktem Rindfleisch", ToleranceClass.Avoid)]
+    [InlineData("nudeln in tomaten mit rindfleisch", "Nudeln in Tomaten mit Rindfleisch", ToleranceClass.Avoid)]
+    [InlineData("gurken in öl mit gehacktem rindfleisch", "Gurken in Öl mit gehacktem Rindfleisch", ToleranceClass.Uncertain)] // the minced meat
+    [InlineData("gurken in öl mit rindfleisch mariniert", "Gurken in Öl mit Rindfleisch mariniert", ToleranceClass.Avoid)]
+    [InlineData("gurken in öl mit rindfleisch mariniert", "Gurken in Öl (vegan) mit Rindfleisch mariniert", ToleranceClass.Avoid)]
+    [InlineData("gurken in öl mit rindfleisch aus der dose", "Gurken (vegan) in Öl mit Rindfleisch aus der Dose", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch in der dose mit gehacktem rindfleisch", "Rindfleisch in der Dose mit gehacktem Rindfleisch", ToleranceClass.Avoid)] // the canned meat
+    public void Line_WithAKeptMeatCountsEveryFood(string canonical, string line, ToleranceClass expected) =>
+        Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Histamine.Class);
+
     [Theory]
     [InlineData("wurst im glas ohne eier und milch", FoodTraits.Milk | FoodTraits.Egg)]
     [InlineData("kartoffeln in öl ohne nüsse und käse", FoodTraits.Milk)]

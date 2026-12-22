@@ -230,7 +230,8 @@ One the list flags fresh already (chilli, garlic) keeps that rating instead.
 A line with "mit" keeps its pack and gap too, because only its last food would be rated.
 Meat goes by how it is kept, wherever the name says so (`HistamineOfKeptMeat`): dried, smoked,
 marinated or pickled, cured (rated like raw ham), canned and minced meat take the list's entry for
-it. The worst of all named states and of the meat's own entry counts. Chopped or dried behind
+it. The worst of all named states and of the meat's own entry counts. Behind "in ... mit" the meat is
+one food next to the others ("Nudeln in Tomatensauce mit gehacktem Rindfleisch"). Chopped or dried behind
 herbs ("in Petersilie gehackt") is said of the herbs. "Gesalzen" cures only in
 front ("gesalzenes Rindfleisch"); behind the name it is seasoning.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
