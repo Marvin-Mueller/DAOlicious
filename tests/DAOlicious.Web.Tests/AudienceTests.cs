@@ -416,7 +416,13 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         Assert.Contains("name=\"guests\" value=\"plus\"", html, StringComparison.Ordinal);
         // The stepper beside the heading counts the table and steps the guests (back to the ingredients).
         Assert.Contains(">2 Personen</output>", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/for/choose?guests=minus&amp;returnUrl=%2Frecipe%2Fgratin%23zutaten\"", html, StringComparison.Ordinal);
+        // Its buttons carry the count they lead to, and every count's words are ready for js/instant.js.
+        Assert.Matches("action=\"/for/guests\"[^>]*data-instant=\"count\"", html);
+        Assert.Contains("name=\"returnUrl\" value=\"/recipe/gratin#zutaten\"", html, StringComparison.Ordinal);
+        Assert.Matches("name=\"guests\" value=\"0\"[^>]*data-instant-step=\"-1\"", html);
+        Assert.Matches("name=\"guests\" value=\"2\"[^>]*data-instant-step=\"1\"", html);
+        Assert.Contains("data-words-0=\"1 Person\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-words-20=\"21 Personen\"", html, StringComparison.Ordinal);
         // The recipe's own 4 portions wait in the correction sheet, not as a line on the page.
         Assert.Matches("id=\"portions-input\"[^>]*value=\"4\"", html);
         Assert.DoesNotContain("Rezept: 4 Portionen", html, StringComparison.Ordinal);

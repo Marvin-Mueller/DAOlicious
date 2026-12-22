@@ -1,0 +1,98 @@
+{
+  "Gluten": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Crustaceans": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Egg": {
+    "precision": 0.955,
+    "recall": 1
+  },
+  "Fish": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Peanut": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Soy": {
+    "precision": 0.927,
+    "recall": 1
+  },
+  "Milk": {
+    "precision": 0.977,
+    "recall": 1
+  },
+  "TreeNuts": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Celery": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Mustard": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Sesame": {
+    "precision": 0.964,
+    "recall": 1
+  },
+  "Sulphites": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Lupin": {
+    "precision": 0.923,
+    "recall": 1
+  },
+  "Molluscs": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Meat": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Pork": {
+    "precision": 1,
+    "recall": 1
+  },
+  "MammalMeat": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Honey": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Alcohol": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Legumes": {
+    "precision": 0.986,
+    "recall": 1
+  },
+  "Nightshades": {
+    "precision": 1,
+    "recall": 1
+  },
+  "PineNuts": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Lactose": {
+    "precision": 1,
+    "recall": 1
+  },
+  "Histamine": {
+    "precision": 1,
+    "recall": 1
+  }
+}

@@ -1,7 +1,9 @@
 using System.Globalization;
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Pwa;
 using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Profiles;
@@ -26,12 +28,24 @@ public static class ProfileEndpoints
             Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, group, all));
             if (guests is not null)
             {
-                var count = AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), guests);
-                ctx.Response.Cookies.Append(
-                    AudienceResolver.GuestCookieName, count.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
+                RememberGuests(ctx, audiences, AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), guests));
             }
 
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
+        });
+
+        // The people stepper beside the ingredients (PortionsEditor): the count itself instead of
+        // "one more", so quick taps saved in the background (ADR 0089) end on the last one shown.
+        _ = app.MapPost("/for/guests", (HttpContext ctx, IFormCollection form, AudienceResolver audiences) =>
+        {
+            var known = int.TryParse(form["guests"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var count)
+                && count <= Portions.MaxGuests;
+            if (known)
+            {
+                RememberGuests(ctx, audiences, count);
+            }
+
+            return InstantResults.Done(ctx.Request, known, Results.LocalRedirect(SafeReturnUrl(form["returnUrl"].ToString())));
         });
 
         // Add a guest from the "Today for" sheet. Without details the guest is only counted
@@ -45,9 +59,7 @@ public static class ProfileEndpoints
             if (name.Length == 0 && !settings.HistamineActive && !settings.LactoseActive
                 && settings.Diet == Diet.Omnivore && settings.Avoid == FoodTraits.None)
             {
-                var guests = AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), "plus");
-                ctx.Response.Cookies.Append(
-                    AudienceResolver.GuestCookieName, guests.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
+                RememberGuests(ctx, audiences, AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), "plus"));
                 return Results.LocalRedirect(returnUrl);
             }
 
@@ -207,6 +219,10 @@ public static class ProfileEndpoints
 
     private static void Remember(HttpContext ctx, AudienceResolver audiences, string key) =>
         ctx.Response.Cookies.Append(AudienceResolver.CookieName, key, CookieFor(ctx, audiences));
+
+    private static void RememberGuests(HttpContext ctx, AudienceResolver audiences, int count) =>
+        ctx.Response.Cookies.Append(
+            AudienceResolver.GuestCookieName, count.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
 
     /// <summary>Today's choice lives until the nightly reset, like the selection itself.</summary>
     private static CookieOptions CookieFor(HttpContext ctx, AudienceResolver audiences) => new()

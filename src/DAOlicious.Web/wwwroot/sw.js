@@ -101,7 +101,7 @@ self.addEventListener('fetch', event => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
     if (req.method === 'POST') {
-        if (isFormPost(req, url)) event.respondWith(throughRestart(req));
+        if (isFormPost(req, url)) event.respondWith(post(req));
         return;
     }
     if (req.method !== 'GET') return;
@@ -116,6 +116,15 @@ self.addEventListener('fetch', event => {
 // (multipart) are left alone: their body is large and they have a longer busy time.
 const isFormPost = (req, url) => !bypass(url.pathname)
     && (req.headers.get('content-type') ?? '').startsWith('application/x-www-form-urlencoded');
+
+// Pages whose stored copy is older than an instant tap the server has stored (js/instant.js).
+const outdated = new Set();
+
+async function post(req) {
+    const res = await throughRestart(req);
+    if (res.ok && req.headers.has('x-dao-instant') && req.referrer) outdated.add(new URL(req.referrer).pathname);
+    return res;
+}
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -158,8 +167,10 @@ async function page(event, req, url) {
     const cached = keepPage(url.pathname) ? await matchPage(url) : undefined;
     if (!cached) return network.catch(() => fallback(url));
     // A slow connection shows the stored copy after a few seconds; a restarting server is
-    // waited for instead (the copy would hide that a tap did nothing).
-    const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting) resolve(cached); }, NETWORK_WAIT_MS));
+    // waited for instead (the copy would hide that a tap did nothing). So is a re-render in place
+    // after an instant tap: the page already shows more than the copy.
+    const inPlace = () => outdated.has(url.pathname) && (req.headers.get('accept') ?? '').includes('blazor-enhanced-nav');
+    const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting && !inPlace()) resolve(cached); }, NETWORK_WAIT_MS));
     // A server error that outlasts the wait shows the stored copy as well.
     return Promise.race([network.then(res => (res.status >= 500 ? cached : res)), slow]).catch(() => cached);
 }
@@ -209,6 +220,7 @@ async function storePage(url) {
 }
 
 async function savePage(url, res) {
+    outdated.delete(url.pathname);
     const cache = await caches.open(PAGES);
     const key = pageKey(url);
     await cache.delete(key); // re-insert: the most recent page is kept longest

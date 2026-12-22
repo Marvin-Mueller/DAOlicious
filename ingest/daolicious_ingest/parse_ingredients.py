@@ -1,10 +1,7 @@
 """parse_ingredients.py -- Parse a German recipe ingredient line.
 
 Converts a raw German ingredient line like:
-    "200 g Creme fraiche"
-    "2 EL Olivenoel"
     "1 Dose Tomaten (gewuerfelt)"
-    "Salz"
 
 into a ``ParsedIngredient`` with four fields:
     amount (float | None), unit (str | None), name (str), raw (str)
@@ -24,9 +21,10 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, names_one_food
+from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
+from daolicious_ingest.suspended_compounds import write_out
 
 # --- Vulgar-fraction map -----------------------------------------------------
 
@@ -315,7 +313,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             remainder = remainder[unit_match.end() :].strip()
 
     # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
-    remainder = _strip_leading_noise(remainder)
+    remainder = write_out(_strip_leading_noise(remainder))
 
     # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
@@ -355,7 +353,7 @@ def _bracket_alternative(text: str) -> str | None:
     the alternative's own and is dropped). None for no such bracket, for a bracket that names
     no food ("(oder mehr)", "(oder 1 Prise mehr)", "(oder nach Belieben)"), for the same food
     in another state ("(oder getrocknet)", "(oder TK)"), for more than one alternative bracket
-    and for an alternative that is itself an either-or or a sentence.
+    and for an alternative with an "oder" of its own or a sentence.
     """
     matches = _BRACKET_OR_RE.findall(text)
     if len(matches) != 1:
@@ -364,7 +362,9 @@ def _bracket_alternative(text: str) -> str | None:
     if not words or words[0] in NOT_A_FOOD:
         return None
     name = parse_ingredient(matches[0]).name
-    return name if names_one_food(name) else None
+    # "(oder Gemüse-/Hühnerbrühe)" is one alternative of two foods: each must be a food.
+    names = [name] if " oder " in matches[0] else alternatives(name)
+    return name if all(names_one_food(n) for n in names) else None
 
 
 def _written_choice(text: str) -> str | None:
@@ -372,8 +372,8 @@ def _written_choice(text: str) -> str | None:
 
     "Rahm/Milch" -> "rahm oder milch", "Öl/Butter zum Braten" -> "öl oder butter", seasonings
     used together "Salz/Pfeffer" -> "salz und pfeffer". None for no such choice, for more than
-    three parts, a part with a number, a suspended compound ("Gemüse-/Hühnerbrühe"), a part
-    without a noun ("rote/gelbe Paprika"), a part that names no single food or two equal parts.
+    three parts, a part with a number, a suspended word write_out() left, a part without a
+    noun ("rote/gelbe Paprika"), a part that names no single food or two equal parts.
     """
     pieces = [p.strip() for p in _CHOICE_SPLIT_RE.split(_drop_parens(text))]
     if not _MIN_CHOICE_PARTS <= len(pieces) <= _MAX_CHOICE_PARTS or any(

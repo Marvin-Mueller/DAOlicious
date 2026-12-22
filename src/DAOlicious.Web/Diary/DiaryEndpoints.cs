@@ -3,6 +3,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Diary;
@@ -51,7 +52,7 @@ public static class DiaryEndpoints
                     },
                     now))
             {
-                return "fehlt";
+                return NothingSaved;
             }
 
             // A meal picked from a plate photo's candidates: the folder is no longer needed (docs/features/plate-photo.md).
@@ -81,7 +82,7 @@ public static class DiaryEndpoints
                 DiaryDayEndpoints.FromForm(ctx, form, person, at, now);
             }
 
-            return saved ? "beschwerden" : "fehlt";
+            return saved ? "beschwerden" : NothingSaved;
         });
 
         // "Without complaints" for one day (today or an earlier day of the timeline): only such a
@@ -93,7 +94,7 @@ public static class DiaryEndpoints
             var diary = services.GetRequiredService<DiaryStore>();
             return NoComplaintsAt(form["day"].ToString(), audiences, now) is { } at && MarkNoComplaints(diary, person.Id, at, audiences, now)
                 ? "ohne-beschwerden"
-                : "fehlt";
+                : NothingSaved;
         });
 
         MapPost(app, "/diary/delete", (ctx, form, person, now) =>
@@ -112,7 +113,7 @@ public static class DiaryEndpoints
             if (phase is not { } chosen
                 || !services.GetRequiredService<DiaryStore>().Add(new DiaryEntry("", person.Id, now, DiaryKind.Phase, Phase: chosen, Diet: diet), now))
             {
-                return "fehlt";
+                return NothingSaved;
             }
 
             if (chosen == DietPhase.Avoidance && diet == EliminationDiet.LowFodmap)
@@ -129,12 +130,12 @@ public static class DiaryEndpoints
         {
             if (!Enum.TryParse<FodmapGroup>(form["group"].ToString(), out var group) || !FodmapPhases.Groups.Contains(group))
             {
-                return "fehlt";
+                return NothingSaved;
             }
 
             var settings = FodmapPhases.WithResult(person.Settings, group, form["tolerated"] == "true");
             var saved = ctx.RequestServices.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, settings, person.Dislikes);
-            return saved.Id == person.Id ? "ergebnis" : "fehlt";
+            return saved.Id == person.Id ? "ergebnis" : NothingSaved;
         });
 
         // "Avoid any of these?": suspects from the hints go onto the person's "does not
@@ -150,11 +151,11 @@ public static class DiaryEndpoints
             if (chosen.Count == 0)
             {
                 // Without the recipe DB the names cannot be checked: an outage, not a missing choice.
-                return recipes.Failed ? "rezepte-fehlen" : "fehlt";
+                return recipes.Failed ? "rezepte-fehlen" : NothingSaved;
             }
 
             var saved = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, chosen), person.Dislikes);
-            return saved.Id == person.Id ? "gemerkt" : "fehlt";
+            return saved.Id == person.Id ? "gemerkt" : NothingSaved;
         });
 
         // Threshold offers (docs/features/personal-thresholds.md): "Yes" sets the trait's "small amounts are fine", "Undo"
@@ -166,7 +167,7 @@ public static class DiaryEndpoints
                 || (trait & TraitDoseRule.Dosable) != trait
                 || (person.Settings.EffectiveAvoid & trait) != trait)
             {
-                return "fehlt";
+                return NothingSaved;
             }
 
             var services = ctx.RequestServices;
@@ -175,7 +176,7 @@ public static class DiaryEndpoints
             {
                 var count = int.TryParse(form["count"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var c) ? Math.Min(c, 10_000) : 0;
                 var dismissal = new DiaryEntry("", person.Id, now, DiaryKind.ThresholdDismissed, Title: trait.ToString(), Count: count);
-                return services.GetRequiredService<DiaryStore>().Add(dismissal, now) ? "schwelle-spaeter" : "fehlt";
+                return services.GetRequiredService<DiaryStore>().Add(dismissal, now) ? "schwelle-spaeter" : NothingSaved;
             }
 
             var fine = answer switch
@@ -186,13 +187,13 @@ public static class DiaryEndpoints
             };
             if (fine is not { } small)
             {
-                return "fehlt";
+                return NothingSaved;
             }
 
             var saved = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, person.Settings with { SmallAmountsFine = small }, person.Dislikes);
             return (saved.Id == person.Id, answer) switch
             {
-                (false, _) => "fehlt",
+                (false, _) => NothingSaved,
                 (true, "ja") => $"schwelle-{trait}",
                 _ => "schwelle-zurueck",
             };
@@ -209,7 +210,7 @@ public static class DiaryEndpoints
                 .FirstOrDefault(n => string.Equals(n, food, StringComparison.OrdinalIgnoreCase));
             if (known is null)
             {
-                return "fehlt";
+                return NothingSaved;
             }
 
             var answer = form["answer"].ToString();
@@ -218,7 +219,7 @@ public static class DiaryEndpoints
                 var count = int.TryParse(form["count"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var c) ? Math.Min(c, 10_000) : 0;
                 var key = new ThresholdOffer(FoodTraits.None, count, known).Key;
                 var dismissal = new DiaryEntry("", person.Id, now, DiaryKind.ThresholdDismissed, Title: key, Count: count);
-                return services.GetRequiredService<DiaryStore>().Add(dismissal, now) ? "schwelle-spaeter" : "fehlt";
+                return services.GetRequiredService<DiaryStore>().Add(dismissal, now) ? "schwelle-spaeter" : NothingSaved;
             }
 
             var settings = answer switch
@@ -230,13 +231,13 @@ public static class DiaryEndpoints
             };
             if (settings is null || settings == person.Settings)
             {
-                return "fehlt";
+                return NothingSaved;
             }
 
             var saved = services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, settings, person.Dislikes);
             return (saved.Id == person.Id, answer) switch
             {
-                (false, _) => "fehlt",
+                (false, _) => NothingSaved,
                 (true, "ja") => SavedFood + Uri.EscapeDataString(known),
                 _ => "schwelle-zurueck",
             };
@@ -276,12 +277,21 @@ public static class DiaryEndpoints
         return title is null ? null : new DiaryEntry("", "", default, DiaryKind.Meal, Title: title);
     }
 
-    /// <summary>Every diary post: the person must be visible to the request (ADR 0025); the handler returns the confirmation for the page.</summary>
+    /// <summary>The confirmation of a post that stored nothing.</summary>
+    internal const string NothingSaved = "fehlt";
+
+    /// <summary>
+    /// Every diary post: the person must be visible to the request (ADR 0025); the handler returns the confirmation
+    /// for the page, which an instant post (ADR 0089) does not need.
+    /// </summary>
     internal static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
         _ = app.MapPost(path, (HttpContext ctx, IFormCollection form, AudienceResolver audiences, TimeProvider time) =>
             DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is { } person
-                ? Results.LocalRedirect(PageHref(person.Id, handle(ctx, form, person, time.GetUtcNow())))
-                : Results.LocalRedirect(PagePath));
+                ? Answer(ctx.Request, person.Id, handle(ctx, form, person, time.GetUtcNow()))
+                : InstantResults.Done(ctx.Request, stored: false, Results.LocalRedirect(PagePath)));
+
+    private static IResult Answer(HttpRequest request, string personId, string saved) =>
+        InstantResults.Done(request, saved != NothingSaved, Results.LocalRedirect(PageHref(personId, saved)));
 
     /// <summary>
     /// The meal for a recipe id or a typed text: an id, or a text that is exactly a recipe title
