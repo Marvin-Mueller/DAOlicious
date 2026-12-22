@@ -38,6 +38,12 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
     /// <inheritdoc/>
     public IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => Guard(inner.HomemadeLinks, []);
 
+    /// <inheritdoc/>
+    public IReadOnlyList<string> RecipesWith(string ingredient) => Guard(() => inner.RecipesWith(ingredient), []);
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> RecipesNamed(string ingredient) => Guard(() => inner.RecipesNamed(ingredient), []);
+
     private T Guard<T>(Func<T> read, T fallback)
     {
         if (Failed)
