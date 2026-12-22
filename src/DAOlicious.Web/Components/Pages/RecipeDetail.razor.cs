@@ -24,6 +24,9 @@ public partial class RecipeDetail
     /// <summary>The recipe as the party can cook it.</summary>
     private AdaptedView _view = AdaptedView.None;
 
+    /// <summary>The reasons of the lines that view leaves out, named in the "Warum?" sheet.</summary>
+    private IReadOnlyList<DAOlicious.Data.FlaggedIngredientDto> _leftOutFlags = [];
+
     private bool ShowAdapted => ShowAdaptedFor(Version);
 
     private bool ShowAdaptedFor(string? version) => _view.Changes && version is null;
@@ -35,6 +38,12 @@ public partial class RecipeDetail
     /// version is another text and stays a page load. No alternative while the written version
     /// would be asked for by opening "Angepasst": that request needs the server.
     /// </summary>
+    /// <summary>The ingredient lists the page shows now and can swap to on the device.</summary>
+    private IReadOnlyList<IReadOnlyList<DAOlicious.Data.RecipeIngredientDto>> ShownIngredientLists() =>
+        Alternative is (true, var other)
+            ? [ShownRecipeFor(Version).Ingredients, ShownRecipeFor(other).Ingredients]
+            : [ShownRecipeFor(Version).Ingredients];
+
     private (bool Has, string? Version) Alternative
     {
         get

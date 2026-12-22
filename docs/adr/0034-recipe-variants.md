@@ -46,12 +46,13 @@ shopping list each grow their own idea of "which text is this".
    A changed `source_hash` (base edited, re-rated) makes the variant stale: not shown, the
    derived view takes over until a new one is written on request.
 4. **One switch, everything follows.** The recipe page shows a segmented control
-   "Original · Angepasst" below "Heute für", only when an adapted view exists, with one line
-   naming what changed ("Für Standard und Gast: 1 Zutat ersetzt, 1 Schritt angepasst");
-   a Yellow recipe whose only advice is to leave lines out has one too ("1 Zutat
-   weggelassen", the lines leave the list; decided 2026-12-11), and a tap on the line names
-   what changed in place: substitutes, adapted step numbers and left-out lines (native
-   disclosure; decided 2026-12-12);
+   "Original · Angepasst" below "Heute für", only when an adapted view exists; a Yellow
+   recipe whose only advice is to leave lines out has one too (the lines leave the list;
+   decided 2026-12-11). The lines and steps show each change inline; the sentence naming
+   what changed ("Für Standard und Gast: 1 Zutat ersetzt, 1 Schritt angepasst"), the
+   substitutes, adapted step numbers, left-out lines and the written version's reasons sit
+   together in the verdict's "Warum?" sheet, and a Yellow verdict shows only its label
+   (redesign, 2026-12-22);
    that the other surfaces follow the switch is explained once in the tour and help, not on
    every recipe. The
    choice is a query parameter (`?version=original`, default adapted), not a cookie, so cooking
