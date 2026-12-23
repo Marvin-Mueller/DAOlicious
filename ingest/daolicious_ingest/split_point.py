@@ -156,10 +156,7 @@ def _naming(line: dict[str, Any]) -> list[re.Pattern[str]]:
 
 def _step_sentences(instructions: Sequence[object]) -> list[list[str]]:
     """Per stored step (same index as ``instructions_json``), its lowercased sentences."""
-    steps: list[list[str]] = []
-    for step in instructions or ():
-        steps.append(sentences_of(step) if isinstance(step, str) else [])
-    return steps
+    return [sentences_of(s) if isinstance(s, str) else [] for s in instructions or ()]
 
 
 def _names(patterns: list[re.Pattern[str]], text: str) -> bool:
