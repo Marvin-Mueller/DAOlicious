@@ -185,6 +185,13 @@ public class FishHistamineTests
     [InlineData("gesalzener und gepfefferter Lachs")]
     [InlineData("gepfefferter und gesalzener Lachs")]
     [InlineData("Kartoffeln mit leicht gepfeffertem und gesalzenem Lachs")]
+    [InlineData("Kartoffeln mit gepfeffertem und gesalzenen Lachs")]
+    [InlineData("Kartoffeln mit einem gepfefferten und gesalzenen Lachs")]
+    [InlineData("Kartoffeln mit gepfeffertem und leicht gesalzenem Lachs")]
+    [InlineData("Salat auf gepfeffertem und gesalzenem Lachs")]
+    [InlineData("frischer gepfefferter und gesalzener Lachs")]
+    [InlineData("stark gepfefferter und gesalzener Lachs")]
+    [InlineData("mit Pfeffer gewürzter und gesalzener Lachs")]
     [InlineData("Lachs gewürzt und gesalzen")]
     [InlineData("Lachs gesalzen und mit Pfeffer gewürzt")]
     [InlineData("Lachs leicht gesalzen")]
@@ -250,6 +257,10 @@ public class FishHistamineTests
     [InlineData("Forelle gepfeffert & gesalzene Mandeln", "Forelle und Mandeln")]
     [InlineData("Tofu gewürzt und gesalzene Butter", "Tofu und Butter")]
     [InlineData("Garnelen gewürzt und gesalzene Butter", "Garnelen und Butter")]
+    [InlineData("Lachs mit gewürzter und gesalzener Butter", "Lachs und Butter")]
+    [InlineData("Kabeljau zu gewürzten und gesalzenen Kartoffeln", "Kabeljau und Kartoffeln")]
+    [InlineData("Forelle mit gewürztem und gesalzenem Lachs", "Forelle und Lachs")]
+    [InlineData("Tintenfisch mit gewürzter und gesalzener Butter", "Tintenfisch und Butter")]
     public void SeasonedFoodBesideASaltedOne_KeepsItsRatingAndItsGap(string name, string plain)
     {
         Assert.Equal(Kb.LookupProfile(plain, plain)?.Histamine.Class, Kb.LookupProfile(name, name)?.Histamine.Class);

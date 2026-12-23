@@ -31,11 +31,27 @@ internal static partial class SaltedFish
     }
 
     /// <summary>
-    /// "Gepfefferter und gesalzener Lachs" as "gepfefferter gesalzener Lachs": two words for one food, which would
-    /// otherwise be read as two. Only where a food begins, and with one ending: in "Lachs gewürzt und gesalzene Butter"
-    /// the first word belongs to the fish.
+    /// "Gepfefferter und gesalzener Lachs" says two things of one food, but a name is split at "und", and then the
+    /// salt stands without the seasoning. At the start of a food the "und" goes. Behind other words ("Lachs mit
+    /// gewürzter und gesalzener Butter") it must stay, or the fish in front is no longer rated by itself: there only
+    /// the salt goes, and only from a fish.
     /// </summary>
-    public static string WithSeasoningJoined(string name) => SeasonedAndSaltedRegex().Replace(name, " ");
+    /// <param name="name">A name that is about to be split into its foods.</param>
+    /// <param name="isFish">Tells whether a part of the name is fish.</param>
+    public static string WithSeasoningJoined(string name, Func<string, bool> isFish) =>
+        SeasonedThenSaltedRegex().Replace(
+            SeasonedAndSaltedRegex().Replace(name, " "),
+            m => SaysTheSameFood(m.Groups["first"].Value, m.Groups["second"].Value) && isFish(FirstFood(m.Groups["food"].Value))
+                ? m.Groups["food"].Value
+                : m.Value);
+
+    /// <summary>Both words end alike; "mit gepfeffertem und gesalzenen Lachs" is common too.</summary>
+    private static bool SaysTheSameFood(string first, string second) =>
+        first.Equals(second, StringComparison.OrdinalIgnoreCase)
+            || (first.Equals("em", StringComparison.OrdinalIgnoreCase) && second.Equals("en", StringComparison.OrdinalIgnoreCase));
+
+    private static string FirstFood(string name) =>
+        JointRegex().Match(name) is { Success: true } joint ? name[..joint.Index] : name;
 
     private static bool IsSalted(string name, Range range, Func<string, bool> isFish)
     {
@@ -69,8 +85,12 @@ internal static partial class SaltedFish
     [GeneratedRegex(@"(?<!\S)ge(?:pfeffert|würzt)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonedRegex();
 
-    [GeneratedRegex(@"(?<=(?:^|[,;+&/]|(?<!\S)(?:und|oder|mit|in|zu|für|sowie|plus))\s*(?:(?:gut|leicht|frisch|fein|grob|kräftig|etwas)\s+)*ge(?:pfeffert|würzt)(?<ending>e[nmrs]?))\s+(?:und|&)\s+(?=gesalzen\k<ending>\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<=(?:^|(?<!\S)(?:und|&)\s)\s*(?:(?:gut|leicht|frisch|fein|grob|kräftig|etwas)\s+)*ge(?:pfeffert|würzt)(?<ending>e[nmrs]?))\s+(?:und|&)\s+(?=gesalzen\k<ending>\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonedAndSaltedRegex();
+
+    /// <summary>The salt of "gepfeffertem und leicht gesalzenem Lachs", with the rest of the name as "food".</summary>
+    [GeneratedRegex(@"(?<=(?<!\S)ge(?:pfeffert|würzt)(?<first>e[nmrs]?)\s{1,5}(?:und|&)\s{1,5})(?:(?:gut|leicht|mild|etwas|kräftig)\s+)?gesalzen(?<second>e[nmrs]?)\s+(?<food>.+)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SeasonedThenSaltedRegex();
 
     /// <summary>"Gepfefferter und" in front of the salted fish; "gepfefferte Gurke und" seasons another food.</summary>
     [GeneratedRegex(@"(?<!\S)ge(?:pfeffert|würzt)(?:e[nmrs]?)?\s*(?:[,;&+/]|und)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -21,7 +21,7 @@ public sealed partial class KnowledgeBase
             return [];
         }
 
-        var name = FoodInMedium.WithoutJoinedStates(SaltedFish.WithSeasoningJoined(canonicalName));
+        var name = FoodInMedium.WithoutJoinedStates(SaltedFish.WithSeasoningJoined(canonicalName, IsFish));
         var joined = JoinedFoods.Parts(name);
         return joined.Count == 0
             ? [.. FoodAndMedium(name).Select(f => f.Name)]
@@ -100,7 +100,9 @@ public sealed partial class KnowledgeBase
                 : [];
 
     private HistamineProfile? KeptFish(string name) =>
-        sighi.HistamineOfPreservedFish(name) is { } kept && traits.Match(name).Contains.HasFlag(FoodTraits.Fish) ? kept : null;
+        sighi.HistamineOfPreservedFish(name) is { } kept && IsFish(name) ? kept : null;
+
+    private bool IsFish(string name) => traits.Match(name).Contains.HasFlag(FoodTraits.Fish);
 
     /// <summary>Few names say how a meat is kept, so the costly trait match comes last.</summary>
     private HistamineProfile? KeptMeat(string name) =>

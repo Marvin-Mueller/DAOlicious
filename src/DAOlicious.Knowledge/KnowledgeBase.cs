@@ -163,7 +163,7 @@ public sealed partial class KnowledgeBase(
     }
 
     private HistamineProfile? HistamineOfFish(string food) =>
-        (SaltedFish.IsNamedIn(food, part => traits.Match(part).Contains.HasFlag(FoodTraits.Fish)) ? sighi.HistamineOfSaltedFish() : null)
+        (SaltedFish.IsNamedIn(food, IsFish) ? sighi.HistamineOfSaltedFish() : null)
             ?? sighi.HistamineOfFish(food);
 
     [GeneratedRegex(@"(?<!\p{L})la[ck]tosefrei(?:e[mnrs]?)?(?:\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
