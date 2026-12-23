@@ -139,6 +139,8 @@ Locally the same works with `scripts/upload-data.sh` (upload your own DB).
 
 ## Getting a volume snapshot back (images or the whole volume)
 
+The last step of every deploy run lists the snapshots there are, with their age.
+
 Only with the maintainer, needs `fly` with org access:
 
 ```bash

@@ -284,3 +284,5 @@ jobs:
         run: |
           volume=$(flyctl volumes list --app "$FLY_APP" --json | jq -r '.[0].id')
           flyctl volumes update "$volume" --app "$FLY_APP" --snapshot-retention 14
+          # Dates and sizes only: shows that the daily snapshots really exist.
+          flyctl volumes snapshots list "$volume" --app "$FLY_APP"
