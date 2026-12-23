@@ -378,13 +378,11 @@ public class FoodInMediumTests
     }
 
     [Theory]
-    [InlineData("Nudeln (glutenfrei) in Salzwasser + Lachs", false)]
-    [InlineData("Nudeln in Salzwasser + 1 Pck. (glutenfrei) Tofu", true)]
-    public void GlutenFreeNote_ClearsOnlyItsOwnFood(string raw, bool hasGluten)
+    [InlineData("nudeln in salzwasser und lachs", "Nudeln (glutenfrei) in Salzwasser + Lachs", false)]
+    [InlineData("nudeln in salzwasser und tofu", "Nudeln in Salzwasser + 1 Pck. (glutenfrei) Tofu", true)]
+    public void GlutenFreeNote_ClearsOnlyItsOwnFood(string canonical, string raw, bool hasGluten)
     {
-        var food = raw.Split(' ')[^1].ToLowerInvariant();
-
-        var traits = KnowledgeBase.Create(TestSighi.Load()).LookupProfile($"nudeln in salzwasser und {food}", raw)!.Contains;
+        var traits = KnowledgeBase.Create(TestSighi.Load()).LookupProfile(canonical, raw)!.Contains;
 
         Assert.Equal(hasGluten, traits.HasFlag(FoodTraits.Gluten));
     }
