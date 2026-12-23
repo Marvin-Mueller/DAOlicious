@@ -101,7 +101,11 @@ test('Diary: a histamine test is started with a typed food', async ({ page, hasT
     await expect(page.getByText('Dieses Lebensmittel kennen die Rezepte noch nicht')).toBeVisible();
 
     await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
-    await sheet.getByLabel('Welches Lebensmittel testest du?').fill('Tomate');
+    const food = sheet.getByLabel('Welches Lebensmittel testest du?');
+    // The browser draws the suggestions itself, so read the list the field is tied to.
+    const offered = await food.evaluate((el: HTMLInputElement) => [...(el.list?.options ?? [])].map(o => o.value));
+    expect(offered).toContain('Tomate');
+    await food.fill('Tomate');
     await sheet.locator('input[name=grams1]').fill('20');
     await tap(sheet.getByRole('button', { name: 'Heute starten' }));
 

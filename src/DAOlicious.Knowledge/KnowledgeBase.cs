@@ -139,6 +139,8 @@ public sealed partial class KnowledgeBase(
     /// After alcohol and fish, shapes of a nut ("Haselnusskerne", "Mandelblättchen") are rated as
     /// the nut.
     /// A powder or paste without an entry of its own is rated like its food, so it is never milder.
+    /// "Laktosefreier Parmesan" ripens like any other: only the lactose is taken out, so the word is left out here.
+    /// Not so "vegan", which makes another food of it.
     /// A sauce nobody lists that certainly holds mustard ("Honig-Senf-Sauce") is rated like mustard.
     /// </summary>
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
@@ -149,6 +151,8 @@ public sealed partial class KnowledgeBase(
         var food = TraitMatcher.WithoutExclusions(canonicalName);
         return sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
+            ?? (LactoseFreeWord().Replace(canonicalName, string.Empty).Trim() is { Length: > 0 } plain && plain != canonicalName.Trim()
+                ? HistamineOfName(plain, contains) : null)
             ?? (NutForms.NutThatStays(canonicalName) is { } parts ? HistamineOfBoth(parts.Food, parts.Nut)
                 : (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
                     ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
@@ -157,6 +161,9 @@ public sealed partial class KnowledgeBase(
                     ?? HistamineOfPart(food, contains)
                     ?? (contains.HasFlag(FoodTraits.Mustard) && SauceWord().IsMatch(food) ? sighi.HistamineOf("senf") : null));
     }
+
+    [GeneratedRegex(@"(?<!\p{L})la[ck]tosefrei(?:e[mnrs]?)?(?:\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LactoseFreeWord();
 
     [GeneratedRegex(@"(?:sauce|so(?:ß|ss)e|dressing|vinaigrette|marinade|dip|creme)[ns]?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SauceWord();
@@ -264,6 +271,7 @@ public sealed partial class KnowledgeBase(
         var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
         var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
+        var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(canonicalName);
 
         var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
 
@@ -273,10 +281,15 @@ public sealed partial class KnowledgeBase(
             .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithFructansOfTheOtherSide(ToSubstitution(x.Swap, canonicalName), match)))
-            .Select(x => foods.Count < 2
-                ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside)
-                : SettlingOnlyItsFood(x.Swap, foods, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
+            .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
+            .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
+
+        Substitution? WithinItsFood(Substitution? swap, Func<string, bool> isItsFood)
+        {
+            var settling = foods.Count < 2 || swap is null ? swap : SettlingOnlyItsFood(swap, foods, isItsFood);
+            return settling is null ? null : KeepingOtherPollen(settling, sideBySide, isItsFood);
+        }
 
         var labelCheck = match.MayContain == FoodTraits.None
             ? []
@@ -292,12 +305,17 @@ public sealed partial class KnowledgeBase(
 
         var food = FoodToSwap(canonicalName);
         var curated = Curated(food, context, rawText);
-        var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(food);
         if (sideBySide.Count > 1)
         {
+            bool IsItsFood(Substitution swap, string name)
+            {
+                return Curated(name, context).Any(c => c.ToDisplay == swap.ToDisplay);
+            }
+
             curated = [.. curated
-                .Select(s => SettlingOnlyItsFood(s, sideBySide, f => Curated(f, context).Any(c => c.ToDisplay == s.ToDisplay), keepLactose: foods.Count < 2))
-                .OfType<Substitution>()];
+                .Select(s => SettlingOnlyItsFood(s, sideBySide, f => IsItsFood(s, f), keepLactose: foods.Count < 2))
+                .OfType<Substitution>()
+                .Select(s => KeepingOtherPollen(s, sideBySide, f => IsItsFood(s, f)))];
         }
 
         List<Substitution> candidates = [.. curated

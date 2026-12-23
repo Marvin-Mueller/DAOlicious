@@ -61,8 +61,8 @@ how progress is stored, and what a path may promise.
      `trait:<FoodTraits value>`, only with `yellow`). A pure function
      `CourseStep.Matches(recipe, verdictForPerson)` in `Articles/` decides it; the CI test
      rejects unknown words.
-   - The step lists the household's own matching recipes (Green first, then by "Passt am
-     besten", at most three, each a normal recipe row). With none, it says so and links the
+   - The step lists the household's own matching recipes (Green first, "Ungeprüft" last,
+     then by "Passt am besten", at most three, each a normal recipe row). With none, it says so and links the
      import ("Noch kein passendes Rezept. Importiere eins, z. B. ein Fischgericht.").
    So paths work for every household with its own recipes and never republish anyone's
    text. A curated recipe set of our own is out of scope (rejected alternatives).

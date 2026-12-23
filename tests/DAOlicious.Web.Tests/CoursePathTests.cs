@@ -136,6 +136,16 @@ public sealed class CoursePathTests
     }
 
     [Fact]
+    public void Recipes_PutUncheckedOnesLast()
+    {
+        List<RecipeListItem> list = [Item("unchecked", Verdict.Yellow) with { Unchecked = ["Sumach"] }, Item("swap", Verdict.Yellow), Item("green", Verdict.Green)];
+
+        var recipes = CourseProgress.Recipes(Step("category:hauptgericht"), list, new Dictionary<string, RecipeExtras>());
+
+        Assert.Equal(["green", "swap", "unchecked"], recipes.Select(r => r.Id));
+    }
+
+    [Fact]
     public void Answers_TakeEachPersonsLatestAnswer_OnAnyDishOfTheStep()
     {
         List<RecipeListItem> list = [Item("a", Verdict.Green), Item("b", Verdict.Green), Item("rot", Verdict.Yellow)];
