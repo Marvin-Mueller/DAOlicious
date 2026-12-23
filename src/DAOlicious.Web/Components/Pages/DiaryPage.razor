@@ -103,6 +103,7 @@
     </GoodForm>
 </DiaryTodayCard>
 <button type="button" class="btn btn--secondary btn--block diary__add-meal" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
+<DiaryElseChips PersonId="@_person.Id" Today="_today" Marks="_todayMarks" />
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
                 Phase="_phase" Now="@_now.Field" NowMs="_now.Ms" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
@@ -116,13 +117,18 @@
     </div>
     <DiaryComplaintFields />
     @When("diary-complaint-at")
-    <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" />
-    <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Day.Ask"]" />
-    <div class="field">
-        <label for="diary-complaint-note" class="field__label">@T["Diary.Note"]</label>
+    @* Off unless a chip changed; then only the changed chips go (js/day-chips.js), so a complaint for another day keeps that day's other marks. *@
+    <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" disabled data-sent-on-change />
+    @* Rarely needed, so folded; open when today already carries a mark, so it never hides. *@
+    <details class="fold diary__fold" open="@(_todayMarks != DayFactors.None)">
+        <summary class="fold__summary"><span>@T["Diary.Day.Ask"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+        <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Day.Ask"]" LegendClass="visually-hidden" />
+    </details>
+    <details class="fold diary__fold">
+        <summary class="fold__summary"><span>@T["Diary.Note"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
         <input id="diary-complaint-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
-               placeholder="@T["Diary.Note.Placeholder"]" />
-    </div>
+               aria-label="@T["Diary.Note"]" placeholder="@T["Diary.Note.Placeholder"]" />
+    </details>
     <div class="sheet__actions">
         <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
     </div>
@@ -138,7 +144,7 @@
 <div class="diary__layout">
 <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" Offers="_offers" Saved="@SavedParam" UpTo="_person.Settings.UpTo" Unknown="_unknown" DayHints="_dayHints" />
 <div class="diary__timeline">
-@if (_days.Count == 0)
+@if (_days.Count == 0 && !_hasOlder)
 {
     <EmptyState Title="@T["Diary.Empty.Title"]" IconName="info">@T["Diary.Empty.Text"]</EmptyState>
 }
@@ -152,20 +158,8 @@ else
     <div class="diary__days" data-skip-far>
         @foreach (var day in _days)
         {
-            <DiaryDaySection Day="day" Today="_today" Look="_lookOf">
-                <DayRow>
-                    @if (day.Unknown && day.Date != _today)
-                    {
-                        <form method="post" action="/diary/no-symptoms" data-enhance data-instant="done" data-instant-refresh="added">
-                            <AntiforgeryToken />
-                            <input type="hidden" name="personId" value="@_person.Id" />
-                            <input type="hidden" name="day" value="@day.Date.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
-                            <button data-day-bound type="submit" class="btn btn--secondary btn--sm" aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, _today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
-                            <DiaryNoComplaintsDone />
-                        </form>
-                    }
-                    <DiaryDayRow PersonId="@_person.Id" Date="day.Date" Today="_today" Marks="day.Marks" />
-                </DayRow>
+            @* Today's marks are the chips above ("Was sonst war"), so today has no day row of its own. *@
+            <DiaryDaySection Day="day" Today="_today" Look="_lookOf" DayRow="@(day.Date == _today ? null : DayRowOf(day))">
                 <Actions Context="entry"><DiaryItemMore Entry="entry" Health="_health" DeleteForm="@DeleteForm" /></Actions>
             </DiaryDaySection>
         }
@@ -194,6 +188,21 @@ else
 
 @code {
     private const string DeleteForm = "diary-delete";
+
+    private RenderFragment DayRowOf(DiaryDay day) => __builder =>
+    {
+        @if (day.Unknown)
+        {
+            <form method="post" action="/diary/no-symptoms" data-enhance data-instant="done" data-instant-refresh="added">
+                <AntiforgeryToken />
+                <input type="hidden" name="personId" value="@_person!.Id" />
+                <input type="hidden" name="day" value="@day.Date.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
+                <button data-day-bound type="submit" class="btn btn--secondary btn--sm" aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, _today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
+                <DiaryNoComplaintsDone />
+            </form>
+        }
+        <DiaryDayRow PersonId="@_person!.Id" Date="day.Date" Today="_today" Marks="day.Marks" />
+    };
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
@@ -293,6 +302,8 @@ else
 
         _todayMarks = DiaryDays.Marked(entries, Audiences.LocalDate).GetValueOrDefault(_today);
         (_days, _hasOlder, _mood) = DiaryTimeline.Of(entries, answers, _today, AllParam == "1", Audiences.ToLocal);
+        // Today's marks are the chips above: a today with only a mark has nothing to show below.
+        _days = [.. _days.Where(d => d.Date != _today || d.Rows.Count > 0)];
 
         // Health is the phone owner's: never offer to log someone else's meals there, and only
         // explain the set-up when a listed meal has values to hand over.

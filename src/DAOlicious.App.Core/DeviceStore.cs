@@ -21,7 +21,7 @@ internal sealed record OutboxEntry(long Seq, bool Sent, DeviceChange Change);
 internal sealed partial class DeviceStore : IDisposable
 {
     /// <summary>State names.</summary>
-    public const string Account = "account", Household = "household", Shopping = "shopping", Plan = "plan", Diary = "diary", RecipesVersion = "recipes", Today = "today";
+    public const string Account = "account", Household = "household", Shopping = "shopping", Plan = "plan", Diary = "diary", RecipesVersion = "recipes", Today = "today", Health = "health";
 
     /// <summary>Names the build of the recipe model the stored recipes were written with.</summary>
     private static readonly string Build = typeof(RecipeDetail).Module.ModuleVersionId.ToString("N");
@@ -70,6 +70,26 @@ internal sealed partial class DeviceStore : IDisposable
     {
         using var db = Open();
         Write(db, name, value);
+    }
+
+    /// <summary>
+    /// Changes a state in one step, and only while the file is still the account's: a sign-out may
+    /// have emptied it since the caller looked, and another account's file must not get the change.
+    /// </summary>
+    /// <returns>Whether it was changed.</returns>
+    public bool Change<T>(string accountId, string name, Func<T?, T> change)
+        where T : class
+    {
+        using var db = Open();
+        using var transaction = db.BeginTransaction();
+        if (Read<string>(db, Account) != accountId)
+        {
+            return false;
+        }
+
+        Write(db, name, change(Read<T>(db, name)));
+        transaction.Commit();
+        return true;
     }
 
     /// <summary>A stored answer together with the changes still waiting on top of it, from the same moment.</summary>

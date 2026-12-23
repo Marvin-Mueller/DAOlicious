@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using DAOlicious.Data;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Diary;
@@ -8,7 +9,8 @@ namespace DAOlicious.Web.Diary;
 /// Hands one logged meal to Apple Health (ADR 0031): a web app cannot write to
 /// HealthKit, a one-time iOS Shortcut can. The diary opens the Shortcut by URL with the eaten
 /// serving as JSON text; the Shortcut logs each value as a health sample. Nothing leaves the
-/// phone through our server, and there is no token or account.
+/// phone through our server, and there is no token or account. The native app needs no Shortcut
+/// (<c>HealthLog</c> in DAOlicious.App.Core); both hand over the same <see cref="HealthMeal"/>.
 /// </summary>
 public static class AppleHealth
 {
@@ -22,32 +24,27 @@ public static class AppleHealth
     public static readonly string[] Keys =
         ["energy_kcal", "protein_g", "carbohydrate_g", "fat_g", "saturates_g", "sugars_g", "fibre_g", "sodium_mg", "date", "name"];
 
-    /// <summary>Milligrams of sodium per gram of salt (salt = sodium × 2.5, EU Regulation 1169/2011, Annex I).</summary>
-    public const decimal SodiumMgPerGramSalt = 400m;
-
     /// <summary>The meal as JSON for the Shortcut; null for complaints, phases and meals without values.</summary>
     public static string? Json(DiaryEntry entry)
     {
-        ArgumentNullException.ThrowIfNull(entry);
-        if (entry is not { Kind: DiaryKind.Meal, Nutrition: { } eaten })
+        if (HealthMeal.Of(entry) is not { } meal)
         {
             return null;
         }
 
-        var v = eaten.Values;
         // Keys in English and fixed: the Shortcut reads them by name in every language.
         var sample = new Dictionary<string, object>
         {
-            ["date"] = entry.At.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
-            ["name"] = entry.Title ?? "",
-            ["energy_kcal"] = Math.Round(v.EnergyKcal, 0, MidpointRounding.AwayFromZero),
-            ["fat_g"] = Grams(v.Fat),
-            ["saturates_g"] = Grams(v.Saturates),
-            ["carbohydrate_g"] = Grams(v.Carbohydrate),
-            ["sugars_g"] = Grams(v.Sugars),
-            ["fibre_g"] = Grams(v.Fibre),
-            ["protein_g"] = Grams(v.Protein),
-            ["sodium_mg"] = Math.Round(v.Salt * SodiumMgPerGramSalt, 0, MidpointRounding.AwayFromZero),
+            ["date"] = meal.At.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
+            ["name"] = meal.Name,
+            ["energy_kcal"] = meal.EnergyKcal,
+            ["fat_g"] = meal.Fat,
+            ["saturates_g"] = meal.Saturates,
+            ["carbohydrate_g"] = meal.Carbohydrate,
+            ["sugars_g"] = meal.Sugars,
+            ["fibre_g"] = meal.Fibre,
+            ["protein_g"] = meal.Protein,
+            ["sodium_mg"] = meal.SodiumMg,
         };
         return JsonSerializer.Serialize(sample);
     }
@@ -66,6 +63,4 @@ public static class AppleHealth
     /// <param name="linkedToMe">The shown person is the signed-in account's person.</param>
     /// <param name="signedIn">An account is signed in.</param>
     public static bool IsOwnDiary(bool linkedToMe, bool signedIn) => linkedToMe || !signedIn;
-
-    private static decimal Grams(decimal value) => Math.Round(value, 1, MidpointRounding.AwayFromZero);
 }

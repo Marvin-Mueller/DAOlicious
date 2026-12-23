@@ -6,6 +6,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Reads the barcode of a product. The picture stays on your phone.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>DAOlicious does not read your health data.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Adds the nutrition values of meals from your diary, only the ones you choose.</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

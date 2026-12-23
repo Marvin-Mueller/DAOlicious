@@ -1,5 +1,8 @@
 @page "/diary"
 @inherits DiaryPersonView
+@inject HealthLog Health
+@using DAOlicious.App.Core
+@using DAOlicious.Data
 @using DAOlicious.Web.Diary
 
 <FrameBars Chrome="_chrome" />
@@ -8,7 +11,15 @@
 {
     <SyncNotices Trouble="_trouble" Unsent="_unsent" Refused="_refused" RefusedText="@T["Diary.Refused"]" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Diary)" />
     <DiaryLog People="_people" Person="(person.Id, person.Name)" Private="Session.Account?.PersonId == person.Id" Timeline="_timeline"
-              Today="DateOnly.FromDateTime(Now)" Look="LookOf" OnGood="Good" OnComplaints="Complain" OnDelete="Delete" OnOlder="ShowAll" />
+              Today="DateOnly.FromDateTime(Now)" Look="LookOf" OnGood="Good" OnComplaints="Complain" OnDelete="Delete" OnOlder="ShowAll">
+        <More Context="entry">
+            @* Only the phone owner's own meals belong into their health app. *@
+            @if (Health.App != HealthApp.None && Session.Account?.PersonId == person.Id && HealthMeal.Of(entry) is not null)
+            {
+                <DiaryHealthRow App="Health.App" Added="_inHealth.Contains(entry.Id)" OnChange="add => HealthAsync(entry, add)" />
+            }
+        </More>
+    </DiaryLog>
 }
 else if (Diary is not null)
 {
@@ -27,6 +38,7 @@ else
     private SyncTrouble? _trouble;
     private bool _unsent;
     private IReadOnlyList<string>? _refused;
+    private IReadOnlySet<string> _inHealth = new HashSet<string>();
     private readonly Dictionary<string, DiaryRecipeLook?> _looks = [];
 
     protected override void Read()
@@ -39,6 +51,7 @@ else
         }
 
         _looks.Clear();
+        _inHealth = Health.Added();
         _people = [.. diary.People.Select(p => (p.Id, p.Name, data.Household?.People.FirstOrDefault(h => h.Id == p.Id)?.Photo))];
         _timeline = DiaryTimeline.Of([.. diary.Entries.Where(e => e.PersonId == Person?.Id)], [], DateOnly.FromDateTime(Now), _all, data.ToLocal);
         _trouble = SyncTroubles.Of(Household.Problem);
@@ -59,6 +72,14 @@ else
 
     // Not awaited: the entries count on the device, the sending goes on behind them.
     private void Good(DateOnly day) => _ = Household.ChangeAsync(data => data.LogNoComplaints(Person!.Id, day));
+
+    private async Task<HealthWrite> HealthAsync(DiaryEntry entry, bool add)
+    {
+        var outcome = await Health.ChangeAsync(entry, add);
+        _inHealth = Health.Added();
+        StateHasChanged();
+        return outcome;
+    }
 
     private void Delete(DiaryEntry entry) => _ = Household.ChangeAsync(data => data.RemoveDiaryEntry(entry.Id));
 
