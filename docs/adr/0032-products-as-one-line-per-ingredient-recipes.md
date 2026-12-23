@@ -203,3 +203,13 @@ code scanner on Android) instead of the web's barcode reader. Everything behind 
 decided here: the server looks the product up at ingest and stores it with flags, the app gets them
 through `/api/app/v1/products/{barcode}` and rates them on the device with the same `VerdictRule`.
 The picture never leaves the phone; on Android, Google Play services read the barcode on the device.
+
+## Addendum (2026-12-23, `scan-our-product`)
+
+When a scanned product is Red, the web answer names the household's own product of the same kind
+(kept from an earlier scan, wish 11c), and a tap opens that product's full answer. The bar is that of
+item 4: the own product is rated from its stored label for the same people and is named only when it is
+Green without a "may contain" note that concerns them. A product typed by hand has no label, so the app
+says nothing about it. "Same kind" compares main words (`OwnProductMatch`): "laktosefreie Milch" for a
+scanned "Vollmilch", never for "Milchschokolade" or "Keks mit Milch". Products of other households or
+from Open Food Facts at large are not suggested.

@@ -1,0 +1,53 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Domain.Tests;
+
+/// <summary>Which kept products are the same kind of thing as a scanned one.</summary>
+public sealed class OwnProductMatchTests
+{
+    private const string Scanned = "4006381333931";
+    private const string Own = "2000000000022";
+
+    private static ScanListLine Item(string name, string? barcode = Own) => new(name.ToUpperInvariant(), name.ToUpperInvariant(), barcode);
+
+    private static bool Matches(string item, string product) => OwnProductMatch.Find(product, Scanned, [Item(item)]).Count == 1;
+
+    [Theory]
+    [InlineData("Milch", "Valflora Vollmilch UHT")]
+    [InlineData("Laktosefreie Milch", "Vollmilch 3,5 %")]
+    [InlineData("Milch laktosefrei", "Vollmilch")]
+    [InlineData("Milch ohne Laktose", "Vollmilch")]
+    [InlineData("Vegane Butter", "Die Butter")]
+    [InlineData("Pflanzlicher Rahm", "Vollrahm")]
+    [InlineData("Eis", "Eis Vanille")]
+    [InlineData("Passierte Tomaten", "Tomaten passierte Bio")]
+    [InlineData("Milch", "Mit Liebe Milch")]
+    public void SameKind_Matches(string item, string product) => Assert.True(Matches(item, product));
+
+    [Theory]
+    [InlineData("Milch", "Milchschokolade")]
+    [InlineData("Milch", "Keks mit Milch")]
+    [InlineData("Oliven\u00F6l", "Thon in Oliven\u00F6l")]
+    [InlineData("Eis", "Basmatireis")]
+    [InlineData("Hafermilch", "Vollmilch")]
+    [InlineData("Passierte Tomaten", "Tomaten")]
+    [InlineData("Laktosefrei", "Joghurt laktosefrei")]
+    [InlineData("\u00C0 1", "\u00C0 1")]
+    [InlineData("Milch", "")]
+    public void AnotherKind_DoesNot(string item, string product) => Assert.False(Matches(item, product));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(Scanned)]
+    public void WithoutABarcode_OrTheScannedProductItself_IsNeverNamed(string? barcode) =>
+        Assert.Empty(OwnProductMatch.Find("Vollmilch", Scanned, [Item("Milch", barcode)]));
+
+    [Fact]
+    public void TheMoreSpecificItem_ComesFirst_ThenByName()
+    {
+        var found = OwnProductMatch.Find("Bio Hafermilch", Scanned, [Item("Milch"), Item("Hafermilch"), Item("Bio Milch")]);
+
+        Assert.Equal(["HAFERMILCH", "BIO MILCH", "MILCH"], found.Select(i => i.Key));
+    }
+}
