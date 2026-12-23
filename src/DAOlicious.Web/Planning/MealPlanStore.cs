@@ -23,6 +23,7 @@ public sealed class MealPlanStore(HouseholdFolder household)
 
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<PlannedMeal> _file = household.ListFile<PlannedMeal>(FileName);
+    private readonly UndoBin<PlannedMeal> _removed = new(e => e.Id);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
@@ -158,7 +159,18 @@ public sealed class MealPlanStore(HouseholdFolder household)
     }
 
     /// <summary>Removes one entry.</summary>
-    public void Remove(string? id, DateOnly today) => Change(today, all => all.RemoveAll(e => e.Id == id));
+    public void Remove(string? id, DateOnly today) => Change(today, all => _removed.Remove(all, id ?? "", e => e.Id == id));
+
+    /// <summary>
+    /// Takes a <see cref="Remove"/> back: the dish with its party, leftovers mark and portions. True
+    /// when it is in the plan afterwards. A day filled up meanwhile takes it too, since it was there first.
+    /// </summary>
+    public bool Restore(string? id, DateOnly today)
+    {
+        var there = false;
+        Change(today, all => there = _removed.Restore(all, id ?? "") || all.Exists(e => e.Id == id));
+        return there;
+    }
 
     private void Change(DateOnly today, Action<List<PlannedMeal>> change)
     {

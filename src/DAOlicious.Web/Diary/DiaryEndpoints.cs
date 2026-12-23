@@ -102,8 +102,11 @@ public static class DiaryEndpoints
 
         MapPost(app, "/diary/delete", (ctx, form, person, now) =>
         {
-            ctx.RequestServices.GetRequiredService<DiaryStore>().Remove(form["id"].ToString(), person.Id, now);
-            return "geloescht";
+            var diary = ctx.RequestServices.GetRequiredService<DiaryStore>();
+            var id = form["id"].ToString();
+            return RemovedState.Apply(form, () => diary.Remove(id, person.Id, now), () => diary.Restore(id, person.Id, now))
+                ? "geloescht"
+                : NothingSaved;
         });
 
         // Elimination diet: start a phase or end the diet (ADR 0025, stage 4). Starting the low

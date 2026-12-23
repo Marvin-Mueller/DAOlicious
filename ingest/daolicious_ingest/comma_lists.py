@@ -73,7 +73,8 @@ _ALTERNATIVE_OPENING_RE = re.compile(
     re.IGNORECASE,
 )
 # "Butter, oder Margarine": another food for the one in front.
-_OTHERWISE_RE = re.compile(r"\s*(?:oder|bzw\.?|alternativ|ersatzweise)\s+", re.IGNORECASE)
+OTHERWISE = r"(?:oder|bzw\.?|alternativ|ersatzweise)"
+_OTHERWISE_RE = re.compile(rf"\s*{OTHERWISE}\s+", re.IGNORECASE)
 # A word that alone names a part, a cut or a kind of the food in front of it, not a second food:
 # "Limetten, Saft", "Lachs, Filet", "Butter, Flocken".
 _PART_WORDS = """
