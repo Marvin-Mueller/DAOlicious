@@ -16,11 +16,11 @@ public sealed partial class KnowledgeBase
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var ((name, line), choice, alternatives) = WithoutOffers(canonicalName, rawText);
+        var ((name, line), whole, alternatives) = WithoutOffers(canonicalName, rawText);
         var gap = alternatives is null
             ? SingleGap(name, line, line)
             : KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, line)));
-        return HistamineOfWholeLine(choice, line).IsOpen
+        return HistamineOfWholeLine(whole.Name, whole.Line).IsOpen
             ? KnowledgeGapRule.Combine([gap, KnowledgeGap.Histamine])
             : gap;
     }

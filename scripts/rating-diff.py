@@ -111,6 +111,9 @@ WORDINGS = (
     "Zucchini (oder {a}), Zwiebeln",
     "{a}, laktosefrei, Salz",
     "{a}- und {b}-Sauce",
+    "{a}, bei Bedarf ohne Salz plus {b}",
+    "{a}, bei Bedarf ohne Salz, mit {b}",
+    "{a} / ggf. glutenfreie {a} ohne Salz, mit {b}",
 )
 HISTAMINE = ["WellTolerated", "Uncertain", "Avoid"]
 LACTOSE = ["None", "Low", "High"]

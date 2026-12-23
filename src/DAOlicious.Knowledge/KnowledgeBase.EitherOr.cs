@@ -71,12 +71,31 @@ public sealed partial class KnowledgeBase
         return plain == choice ? (choice, alternatives) : (plain, AlternativesOf(AddingWords.Respell(plain)));
     }
 
-    /// <summary>The line as it is rated: without its offers, with "mit oder ohne" as one word, and what it leaves to choose.</summary>
-    private ((string Name, string Line) Plain, string Choice, string[]? Alternatives) WithoutOffers(string canonicalName, string? rawText)
+    private static string RespelledName(string canonicalName, string? rawText) =>
+        OfferedFreeWords.WithAddedFoods(AddingWords.Respell(canonicalName), rawText ?? string.Empty);
+
+    /// <summary>
+    /// The line as it is rated: without its offers, with "mit oder ohne" as one word, what it leaves to choose, and
+    /// the texts the histamine of everything it adds is read from.
+    /// </summary>
+    private ((string Name, string Line) Plain, (string Name, string Line) Whole, string[]? Alternatives) WithoutOffers(string canonicalName, string? rawText)
     {
-        var name = AddingWords.Respell(canonicalName);
+        var name = RespelledName(canonicalName, rawText);
         var (choice, alternatives) = ChoiceOf(name, rawText);
-        return (OfferedFreeWords.Drop(name, rawText ?? string.Empty), choice, alternatives);
+        var plain = OfferedFreeWords.Drop(name, rawText ?? string.Empty);
+        return (plain, WholeLine(name, rawText, (choice, plain.Line)), alternatives);
+    }
+
+    /// <summary>
+    /// An offered exclusion is gone from the rated line ("Reis, bei Bedarf ohne Salz, mit Tomaten"), but the food
+    /// added behind it still has to be found, so here its "ohne" stays.
+    /// </summary>
+    private (string Name, string Line) WholeLine(string canonicalName, string? rawText, (string Name, string Line) rated)
+    {
+        var (name, line) = (OfferedFreeWords.WithCertainExclusions(canonicalName), OfferedFreeWords.WithCertainExclusions(rawText ?? string.Empty));
+        return name == canonicalName && line == (rawText ?? string.Empty)
+            ? rated
+            : (ChoiceOf(name, line).Name, OfferedFreeWords.Drop(name, line).Line);
     }
 
     /// <summary>

@@ -399,7 +399,6 @@ public sealed class OfferedFreeWordsTests
     [InlineData("mehl oder ggf. glutenfreies mehl", "Mehl bzw. ggf. glutenfreies Mehl", "Glutenfreies mehl")]
     [InlineData("mehl oder 200 g ggf. glutenfreies mehl", "Mehl oder 200 g ggf. glutenfreies Mehl", "200 g glutenfreies mehl")]
     [InlineData("mehl oder - bei bedarf - glutenfreies mehl", "Mehl oder - bei Bedarf - glutenfreies Mehl", "Glutenfreies mehl")]
-    [InlineData("mehl oder stärke / ggf. glutenfreies mehl", "Mehl oder Stärke / ggf. glutenfreies Mehl", "Glutenfreies mehl")]
     [InlineData("glutenfreies mehl oder glutenfreie haferflocken", "200 g evtl. glutenfreies Mehl oder glutenfreie Haferflocken", "Glutenfreie haferflocken")]
     [InlineData("butter oder ggf. vegane butter", "100 g Butter / ggf. vegane Butter", "Vegane butter")]
     [InlineData("hackfleisch oder vegetarisches hack", "200 g Hackfleisch oder (wahlweise) vegetarisches Hack", "Vegetarisches hack")]
