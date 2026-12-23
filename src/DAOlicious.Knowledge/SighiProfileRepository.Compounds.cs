@@ -119,6 +119,14 @@ public sealed partial class SighiProfileRepository
     public HistamineProfile? HistamineOfCompoundHead(string canonicalName) =>
         CompoundHeadKey(canonicalName) is { } key ? MapHistamine(_sighiIndex[key]) : null;
 
+    /// <summary>
+    /// "Apfel Essig" with a plain space is the listed "Apfelessig". Only for a listed vinegar: any
+    /// other word may be a food next to the vinegar, and " - " or a comma separates two foods.
+    /// </summary>
+    private bool IsSpacedVinegar(string canonicalName, string[] words) =>
+        words[^1] == "essig" && Known(words[^2] + "essig") is not null
+        && Normalize(canonicalName).EndsWith(words[^2] + " essig", StringComparison.Ordinal);
+
     /// <summary>The SIGHI key found as head of the compound, or null (exposed for tests).</summary>
     public string? CompoundHeadKey(string canonicalName)
     {
@@ -133,8 +141,9 @@ public sealed partial class SighiProfileRepository
 
         // "Hühnerbouillon-Pulver", "Schokoladen-Würfeli": the hyphen joins the ending to its food. So
         // it does for a vinegar: "Apfel-Essig" is the listed "Apfelessig", not any "Essig".
-        var joins = words.Length > 1 && (words[^1] == "essig" || NonHeadEndings.Contains(words[^1], StringComparer.Ordinal))
-            && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal);
+        var joins = words.Length > 1 && (IsSpacedVinegar(canonicalName, words)
+            || ((words[^1] == "essig" || NonHeadEndings.Contains(words[^1], StringComparer.Ordinal))
+                && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal)));
         var word = joins ? words[^2] + words[^1] : words[^1];
 
         // "Soja-Milch-Pulver" is no dairy milk: a plant word before a dairy entry makes another food of it.

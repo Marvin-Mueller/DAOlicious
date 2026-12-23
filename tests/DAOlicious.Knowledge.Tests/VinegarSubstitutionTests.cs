@@ -5,7 +5,8 @@ namespace DAOlicious.Knowledge.Tests;
 /// <summary>
 /// The histamine list rates wine, sherry and balsamic vinegar as "avoid" and spirit vinegar as
 /// well tolerated, so every high-histamine vinegar gets spirit vinegar as a swap, in any context
-/// but never on a line that defines the dish. Rice, malt and tarragon vinegar go by plain "Essig". Balsamic cream and spirit vinegar itself get none.
+/// but never on a line that defines the dish. Rice, malt and tarragon vinegar go by plain "Essig".
+/// Balsamic cream and spirit vinegar itself get none.
 /// </summary>
 public sealed class VinegarSubstitutionTests
 {
@@ -18,6 +19,7 @@ public sealed class VinegarSubstitutionTests
           { "name": "Apfelessig", "canonical_name": "apfelessig", "category": "Spices", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Aceto balsamico", "canonical_name": "aceto balsamico di modena", "category": "Spices", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Branntweinessig", "canonical_name": "branntweinessig", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Weingeistessig", "canonical_name": "weingeistessig", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Eisessig", "canonical_name": "eisessig", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
@@ -86,6 +88,7 @@ public sealed class VinegarSubstitutionTests
     [InlineData("cognacessig")]
     [InlineData("rum-essig")]
     [InlineData("apfel-essig")]
+    [InlineData("apfel essig")]
     [InlineData("cideressig")]
     [InlineData("cider-essig")]
     [InlineData("apfelcidre-essig")]
@@ -108,7 +111,9 @@ public sealed class VinegarSubstitutionTests
     [InlineData("weiße balsamico-creme")]
     [InlineData("branntweinessig")]
     [InlineData("branntwein-essig")]
+    [InlineData("branntwein essig")]
     [InlineData("weingeist-essig")]
+    [InlineData("weingeist essig")]
     public void CreamAndMildVinegars_GetNoSpiritVinegar(string canonical) =>
         Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.ToDisplay == "Branntweinessig");
 
@@ -224,6 +229,58 @@ public sealed class VinegarSubstitutionTests
         Assert.Equal(expected, profile.Histamine.Class);
         Assert.False(profile.Contains.HasFlag(FoodTraits.Alcohol));
         Assert.False(profile.Contains.HasFlag(FoodTraits.Fructose));
+    }
+
+    [Theory]
+    [InlineData("apfelessig", ToleranceClass.Uncertain)]
+    [InlineData("apfel-essig", ToleranceClass.Uncertain)]
+    [InlineData("apfel essig", ToleranceClass.Uncertain)]
+    [InlineData("naturtrüber apfelessig", ToleranceClass.Uncertain)]
+    [InlineData("naturtrüber apfel-essig", ToleranceClass.Uncertain)]
+    [InlineData("naturtrüber apfel essig", ToleranceClass.Uncertain)]
+    [InlineData("branntweinessig", ToleranceClass.WellTolerated)]
+    [InlineData("branntwein-essig", ToleranceClass.WellTolerated)]
+    [InlineData("branntwein essig", ToleranceClass.WellTolerated)]
+    [InlineData("weingeist-essig", ToleranceClass.WellTolerated)]
+    [InlineData("weingeist essig", ToleranceClass.WellTolerated)]
+    public void ListedVinegar_ReadsTheSameInEverySpelling(string canonical, ToleranceClass expected)
+    {
+        var profile = Kb.LookupProfile(canonical, "2 EL " + canonical)!;
+
+        Assert.Equal(expected, profile.Histamine.Class);
+        Assert.Equal(FoodTraits.None, profile.Contains | profile.MayContain);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, "2 EL " + canonical));
+    }
+
+    [Theory]
+    [InlineData("zwiebel essig")]
+    [InlineData("apfel - essig")]
+    [InlineData("apfel, essig")]
+    public void AnotherFoodBeforeTheVinegar_LeavesItPlainVinegar(string canonical) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)!.Histamine.Class);
+
+    [Theory]
+    [InlineData("gurke", "Gurke, Apfel, Essig", FoodTraits.Fructose | FoodTraits.Sorbitol | FoodTraits.BirchPollenFoods)]
+    [InlineData("rosinen", "Rosinen, Rum, Essig", FoodTraits.Alcohol)]
+    [InlineData("zwiebel", "Zwiebel, Rotwein, Essig", FoodTraits.Alcohol)]
+    [InlineData("zwiebel", "Zwiebel, Bier, Essig", FoodTraits.Alcohol | FoodTraits.Gluten)]
+    public void FoodListedBeforeTheVinegar_KeepsItsTraits(string canonical, string raw, FoodTraits expected) =>
+        Assert.Equal(expected, Kb.LookupProfile(canonical, raw)!.Contains & expected);
+
+    [Fact]
+    public void RiceListedBeforeTheVinegar_IsNoRiceVinegar() =>
+        Assert.False(Kb.LookupProfile("reis", "Reis, Essig, Zucker")?.MayContain.HasFlag(FoodTraits.Sulphites) ?? false);
+
+    [Theory]
+    [InlineData("estragonessig")]
+    [InlineData("estragon-essig")]
+    [InlineData("estragon essig")]
+    public void TarragonVinegar_SwapAlsoSolvesTheSalicylates(string canonical)
+    {
+        var swap = Kb.FindAll(canonical, canonical, CookingContext.Any).Single(s => s.ToDisplay == "Branntweinessig");
+
+        Assert.True(swap.Fixes!.Histamine);
+        Assert.Equal(FoodTraits.Salicylates | FoodTraits.Sulphites, swap.Fixes.Traits & (FoodTraits.Salicylates | FoodTraits.Sulphites));
     }
 
     [Fact]
