@@ -122,7 +122,10 @@ def test_foreign_fish_names_are_fish() -> None:
         assert department_of(name) == "meat-fish", name
     assert ingredient_icons.icon_of("Salmon fillets") == "salmon"
     assert ingredient_icons.icon_of("Haddock") == "fish"
-    assert department_of("Fish sauce") == "pantry"
+    for name in ("Fish sauce", "Fish stock", "Fish broth", "Fumet de poisson"):
+        assert department_of(name) == "pantry", name
+    assert ingredient_icons.icon_of("Fish stock") == "broth"
+    assert department_of("Brochettes") == "other"
     assert department_of("Milkshake") == "other"
 
 

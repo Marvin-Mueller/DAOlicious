@@ -104,7 +104,7 @@ public sealed partial class SighiProfileRepository
     [GeneratedRegex(@"\b(?:salted|salt|sal[ée]e?s?|morue|lox|caviar|roe|(?:œ|oe)ufs)\b")]
     private static partial Regex ForeignSaltedFish();
 
-    [GeneratedRegex(@"\b(?:kippers?|kippered|fumes?)\b")]
+    [GeneratedRegex(@"\b(?:kippers?|kippered|smoked|fum[ée]e?s?)\b")]
     private static partial Regex ForeignSmokedFish();
 
     /// <summary>
@@ -149,7 +149,8 @@ public sealed partial class SighiProfileRepository
             : PreservedFishKey(name)
                 ?? (CuredFish().IsMatch(name) ? CuredFishKey : null)
                 ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
-                ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>().MinBy(k => _sighiIndex[k].ParsedClass)
+                ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>()
+                    .Concat(FishOfTwoWords(name)).MinBy(k => _sighiIndex[k].ParsedClass)
                 ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);
         return key is not null && _sighiIndex.TryGetValue(key, out var entry) ? MapHistamine(entry) : null;
     }
@@ -204,6 +205,11 @@ public sealed partial class SighiProfileRepository
                 .OrderByDescending(name => name.Length)
                 .Select(FishKey)
                 .FirstOrDefault(k => k is not null && _sighiIndex[k].ParsedClass == ToleranceClass.Avoid);
+
+    /// <summary>The listed fish whose name is two words, inside a longer name ("filet de lieu noir").</summary>
+    private IEnumerable<string> FishOfTwoWords(string name) =>
+        FishAliases.Where(a => a.Contains(' ', StringComparison.Ordinal) && $" {name} ".Contains($" {a} ", StringComparison.Ordinal))
+            .Select(FishKey).OfType<string>();
 
     /// <summary>Other names of listed fish, from the one alias table.</summary>
     private IEnumerable<string> FishAliases => HistamineAliases.Where(a => IsFish(a.Value)).Select(a => a.Key);

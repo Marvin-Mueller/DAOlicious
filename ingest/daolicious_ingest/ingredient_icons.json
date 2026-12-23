@@ -95,7 +95,12 @@
       "fond",
       "bratensaft",
       "bruehwuerfel",
-      "bouillonwuerfel"
+      "bouillonwuerfel",
+      "fish stock",
+      "fish broth",
+      "fumet de poisson",
+      "bouillon de poisson",
+      "fond de poisson"
     ],
     "butter": [
       "butter",
@@ -395,7 +400,7 @@
       "hareng",
       "fletan",
       "espadon",
-      "brochet",
+      "=brochet",
       "carrelet",
       "anguille",
       "caviar",

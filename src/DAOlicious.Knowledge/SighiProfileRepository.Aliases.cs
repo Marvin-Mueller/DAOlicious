@@ -172,6 +172,7 @@ public sealed partial class SighiProfileRepository
             ("makrele", ["mackerel", "maquereau", "maquereaux"]),
             ("hering", ["herring", "hareng"]),
             ("sardelle", ["anchovy", "anchois"]),
+            ("sardine", ["pilchard"]),
             ("forelle", ["trout", "truite"]),
             ("seelachs", ["saithe", "coley", "lieu noir"]),
             ("mozzarella", ["mozzarella-perlen", "mozzarellaperlen", "mozzarellakugeln"]),

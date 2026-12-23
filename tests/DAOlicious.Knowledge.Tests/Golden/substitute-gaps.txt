@@ -1351,6 +1351,7 @@ Gos sojamehl
 Gos erbsenprotein
 
 ## open: No substitute fixes GrassPollenFoods for these entries yet (tomato products outside a sauce).
+GrassPollenFoods caviar de tomate
 GrassPollenFoods datteltomate
 GrassPollenFoods fleischtomate
 GrassPollenFoods ketchup
@@ -1574,6 +1575,7 @@ Mannitol bleichsellerie
 Mannitol blumenkohl
 Mannitol butterpilz
 Mannitol butterroehrling
+Mannitol caviar de champignon
 Mannitol champignon
 Mannitol egerling
 Mannitol kaesekohl
@@ -2059,6 +2061,8 @@ Nightshades baba ghanoush
 Nightshades babaganoush
 Nightshades andenbeere
 Nightshades bocksdorn
+Nightshades caviar de poivron
+Nightshades caviar de tomate
 Nightshades cayenne
 Nightshades chili
 Nightshades chiliflocken

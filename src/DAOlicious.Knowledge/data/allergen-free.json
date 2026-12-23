@@ -30,7 +30,8 @@
   //   "describing". Amounts, cuts and "nach Wahl"; no "Glas" or "Dose" (often pickled, with
   //   mustard) and none of the "forms" (flour, starch, powder).
   // "foreignAddsNothing" does the same for names from another language ("Salmon", "foreign" in traits.json):
-  //   English and French amounts, cuts and ways of keeping. Never a dish, a sauce or a coating ("pie", "pané").
+  //   English and French amounts, cuts and ways of keeping. Never a dish, a sauce or a coating ("pie", "pané"),
+  //   and no "can" or "boîte" (often in mustard or tomato sauce, and the can brings nickel).
   // The shared "describing" says how a food is cut, kept or sold; stems, matched with adjective endings.
   //   "nicht" is safe: what it negates must be one of these words too ("nicht kaltgepresst").
   //   Never a word that changes what is in it ("süss-sauer" may mean mustard and vinegar).
@@ -200,9 +201,13 @@
     "stifte", "stiften", "ringe", "ringen", "roeschen", "raspel", "raspeln", "mundgerecht", "mundgerechte", "bissen", "tiefkuehl"
   ],
   "foreignAddsNothing": [
-    "oz", "ounce", "ounces", "lb", "lbs", "pound", "pounds", "tbsp", "tsp", "cup", "cups", "piece", "pieces", "pack", "slice", "slices", "sliced",
+    "oz", "ounce", "ounces", "lb", "lbs", "pound", "pounds", "cup", "cups",
+    "tbsp", "tablespoon", "tablespoons", "tsp", "teaspoon", "teaspoons", "el", "tl", "essloeffel", "teeloeffel", "cas", "cac", "cs", "cc",
+    "ml", "cl", "dl", "l", "litre", "litres", "liter", "liters", "millilitres", "milliliters", "fl", "pint", "pints", "quart", "gram", "grams", "gramme", "grammes", "kilo",
+    "dash", "splash", "drops", "few", "goutte", "gouttes", "bottle", "bouteille",
+    "piece", "pieces", "pack", "slice", "slices", "sliced",
     "morceau", "morceaux", "tranche", "tranches",
-    "a", "an", "of", "the", "or", "about", "each", "de", "du", "des", "d", "la", "le", "les", "l", "au", "naturel", "environ",
+    "a", "an", "of", "the", "or", "and", "ou", "et", "oder", "und", "about", "each", "de", "du", "des", "d", "la", "le", "les", "l", "au", "naturel", "environ",
     "fillet", "fillets", "filet", "filets", "steak", "steaks", "loin", "loins", "side", "tail", "tails", "cutlet", "cutlets",
     "pave", "paves", "dos", "darne", "darnes", "queue", "coeur",
     "skin", "on", "off", "skinless", "skinned", "boneless", "deboned", "pin", "boned", "bones", "removed", "without", "sans", "peau", "aretes", "arete",
@@ -211,7 +216,6 @@
     "frais", "fraiche", "surgele", "surgeles", "surgelee", "surgelees", "decongele", "cru", "crue", "crus", "cuit", "cuite", "cuits",
     "sauvage", "elevage", "entier", "entiere", "entiers", "gros", "petit", "petits", "petite", "coupe", "coupes", "en", "des", "emiette", "egoutte", "vide", "vides",
     "smoked", "hot", "cold", "fume", "fumee", "fumes", "fumees", "salted", "salt", "dried", "sale", "salee", "sales", "seche", "sechee",
-    "canned", "tinned", "tin", "can", "conserve", "boite",
     "atlantic", "pacific", "norwegian", "scottish", "alaskan", "atlantique", "norvege", "ecosse", "white", "blanc", "roe", "rainbow", "brown", "lake", "sea", "river", "to", "serve", "taste"
   ],
   "describing": [

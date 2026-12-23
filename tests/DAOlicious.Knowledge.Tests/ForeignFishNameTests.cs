@@ -17,6 +17,7 @@ public class ForeignFishNameTests
           { "name": "Makrele", "canonical_name": "makrele", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": true },
           { "name": "Hering", "canonical_name": "hering", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": true },
           { "name": "Sardelle", "canonical_name": "sardelle", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Sardine", "canonical_name": "sardine", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": true },
           { "name": "Forelle", "canonical_name": "forelle", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Seelachs", "canonical_name": "seelachs", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Tiefgekühlter Fisch", "canonical_name": "tiefgekühlter fisch", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
@@ -45,6 +46,7 @@ public class ForeignFishNameTests
     [InlineData("rainbow trout fillets", ToleranceClass.WellTolerated)]
     [InlineData("truites", ToleranceClass.WellTolerated)]
     [InlineData("lieu noir", ToleranceClass.WellTolerated)]
+    [InlineData("filet de lieu noir", ToleranceClass.WellTolerated)]
     [InlineData("coley", ToleranceClass.WellTolerated)]
     [InlineData("fish fingers", ToleranceClass.WellTolerated)]
     [InlineData("mackerel", ToleranceClass.Avoid)]
@@ -54,13 +56,13 @@ public class ForeignFishNameTests
     [InlineData("harengs", ToleranceClass.Avoid)]
     [InlineData("anchovy", ToleranceClass.Avoid)]
     [InlineData("anchois", ToleranceClass.Avoid)]
+    [InlineData("pilchards", ToleranceClass.Avoid)]
     [InlineData("fish sauce", ToleranceClass.Avoid)]
     [InlineData("nuoc mam", ToleranceClass.Avoid)]
     [InlineData("smoked salmon", ToleranceClass.Avoid)]
     [InlineData("hot-smoked trout", ToleranceClass.Avoid)]
     [InlineData("truite fumée", ToleranceClass.Avoid)]
     [InlineData("kippers", ToleranceClass.Avoid)]
-    [InlineData("canned trout", ToleranceClass.Avoid)]
     [InlineData("salt cod", ToleranceClass.Avoid)]
     [InlineData("morue", ToleranceClass.Avoid)]
     [InlineData("lox", ToleranceClass.Avoid)]
@@ -79,6 +81,7 @@ public class ForeignFishNameTests
     [Theory]
     [InlineData("pickled herring")]
     [InlineData("fish stock")]
+    [InlineData("canned trout")]
     [InlineData("fumet de poisson")]
     [InlineData("mackerel pie")]
     [InlineData("trout curry")]
@@ -113,6 +116,43 @@ public class ForeignFishNameTests
     public void KnownFoodNextToTheFish_DoesNotRateTheHistamineOfBoth() =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("trout and butter", "trout and butter"));
 
+    /// <summary>The nickel of the can and what the fish lies in are not known, so its allergens must not count as checked.</summary>
+    [Theory]
+    [InlineData("mackerel", "1 can mackerel")]
+    [InlineData("trout", "2 tins of trout")]
+    [InlineData("trout", "1 trout, canned")]
+    [InlineData("truite", "1 boîte de truite")]
+    public void CannedFish_LeavesItsAllergensOpen(string name, string line)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(name, line)!.Histamine.Class);
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(name, line));
+    }
+
+    [Theory]
+    [InlineData("salmon", "200 g salmon, smoked", ToleranceClass.Avoid)]
+    [InlineData("Lachs", "200 g Lachs (Salmon)", ToleranceClass.Uncertain)]
+    [InlineData("Forelle", "1 Forelle (Trout)", ToleranceClass.WellTolerated)]
+    [InlineData("cod or haddock fillets", "1 lb cod or haddock fillets", ToleranceClass.Uncertain)]
+    [InlineData("trout or salmon", "1 trout or salmon", ToleranceClass.Uncertain)]
+    [InlineData("trout", "1 trout (or salmon)", ToleranceClass.Uncertain)]
+    [InlineData("trout or mackerel", "1 trout or mackerel", ToleranceClass.Avoid)]
+    [InlineData("haddock oder Forelle", "1 haddock oder Forelle", ToleranceClass.Uncertain)]
+    public void SeveralNamesInALine_GoByTheStrictestFish(string name, string line, ToleranceClass expected)
+    {
+        Assert.Equal(expected, Kb.LookupProfile(name, line)!.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(name, line));
+    }
+
+    [Theory]
+    [InlineData("2 EL fish sauce")]
+    [InlineData("2 tablespoons fish sauce")]
+    [InlineData("1 teaspoon fish sauce")]
+    [InlineData("50 ml fish sauce")]
+    [InlineData("2 cuillères à soupe de fish sauce")]
+    [InlineData("1 c. à s. de fish sauce")]
+    public void SpoonsAndVolumes_AddNothing(string line) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf("fish sauce", line));
+
     [Theory]
     [InlineData("salmonellen")]
     [InlineData("salmonberries")]
@@ -124,7 +164,15 @@ public class ForeignFishNameTests
     [InlineData("carpaccio")]
     [InlineData("carpe diem")]
     [InlineData("raisin")]
+    [InlineData("code")]
+    [InlineData("brochettes de poulet")]
+    [InlineData("pouletbrochettes")]
+    [InlineData("brochettes de boeuf")]
     [InlineData("caviar d'aubergine")]
+    [InlineData("caviar d'aubergines")]
+    [InlineData("eggplant caviar")]
+    [InlineData("citron caviar")]
+    [InlineData("caviar de tomates")]
     [InlineData("shellfish")]
     [InlineData("shell fish")]
     public void OtherWord_IsNoFish(string name)

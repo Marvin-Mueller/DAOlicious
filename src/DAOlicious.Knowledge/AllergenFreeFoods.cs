@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace DAOlicious.Knowledge;
 
@@ -9,7 +10,7 @@ namespace DAOlicious.Knowledge;
 /// a listed food or a describing word, and a compound needs a known first part, because a wrong
 /// hit would hide a missing allergen. Ingest only.
 /// </summary>
-public sealed class AllergenFreeFoods
+public sealed partial class AllergenFreeFoods
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -112,15 +113,20 @@ public sealed class AllergenFreeFoods
     }
 
     /// <summary>
-    /// The same for a name from another language ("2 smoked salmon fillets"): with the words of that
-    /// language, and the name also in the plural or joined to a cut.
+    /// The same for names from another language ("2 smoked salmon fillets"): with the words of that
+    /// language, and the names also in the plural or joined to a cut.
     /// </summary>
-    public bool AddsNothingForeign(string line, string name)
+    public bool AddsNothingForeign(string line, IReadOnlyCollection<string> names)
     {
-        ArgumentNullException.ThrowIfNull(name);
-        return EveryWord(line, word => name.Split(' ').Any(own => TraitMatcher.IsWithCuts(own, word))
+        ArgumentNullException.ThrowIfNull(names);
+        var own = names.SelectMany(n => n.Split(' ')).ToHashSet();
+        return EveryWord(SpoonRegex().Replace(TraitMatcher.Fold(line), " "), word => own.Any(name => TraitMatcher.IsWithCuts(name, word))
             || _foreignAddsNothing.Contains(word) || AddsNothing(word));
     }
+
+    /// <summary>A French spoon; its "soupe" must not pass as a word of its own ("soupe de saumon").</summary>
+    [GeneratedRegex(@"\b(?:cuilleres?|c) a (?:soupe|cafe|s|c)\b")]
+    private static partial Regex SpoonRegex();
 
     private static bool EveryWord(string line, Func<string, bool> fits)
     {
