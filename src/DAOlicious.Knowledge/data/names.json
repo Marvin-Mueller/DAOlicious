@@ -4910,6 +4910,14 @@
     "en": "Nutritional yeast flakes",
     "es": "Copos de levadura nutricional"
   },
+  "Hefeflocken auf Melassebasis": {
+    "en": "Nutritional yeast grown on molasses",
+    "es": "Levadura nutricional cultivada en melaza"
+  },
+  "Ohne Getreide hergestellt; Etikett prüfen.": {
+    "en": "Made without grain; check the label.",
+    "es": "Elaborada sin cereales; revisa la etiqueta."
+  },
   "Knoblauchöl": {
     "en": "Garlic oil",
     "es": "Aceite de ajo"
@@ -5335,9 +5343,13 @@
     "en": "Many cheeses are sold with microbial rennet; check the label.",
     "es": "Muchos quesos existen con cuajo microbiano; revisa la etiqueta."
   },
-  "Würzig-käsig zum Bestreuen. Nicht bei Histaminintoleranz (Hefe).": {
-    "en": "Savoury and cheesy, for sprinkling. Not for histamine intolerance (yeast).",
-    "es": "Sabrosos y con gusto a queso, para espolvorear. No con intolerancia a la histamina (levadura)."
+  "Würzig-käsig zum Bestreuen.": {
+    "en": "Savoury and cheesy, for sprinkling.",
+    "es": "Sabrosos y con gusto a queso, para espolvorear."
+  },
+  "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen.": {
+    "en": "Savoury and cheesy, for sprinkling. Made without grain; check the label.",
+    "es": "Sabrosos y con gusto a queso, para espolvorear. Elaborados sin cereales; revisa la etiqueta."
   },
   "Xylit süsst etwa gleich stark: gleiche Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei.": {
     "en": "Xylitol is about as sweet: use the same amount of sugar. The recipe is then no longer sugar-free.",
