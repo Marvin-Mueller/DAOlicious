@@ -179,7 +179,9 @@ them, so the line must not become two lines with two amounts.
   or "mit" there the second flour is not cleared by the "glutenfrei" of the first. "Spätzle" are left
   out ("Hefeteig für Spätzle oder Brot" is split), because their egg would stay without a way out. Only
   bakes, bread and biscuits count as made from it: couscous, seitan, pasta or rusks behind the "oder"
-  are a food of their own, which "glutenfreies Mehl" does not clear.
+  are a food of their own, which "glutenfreies Mehl" does not clear. So are bread cubes, crispbread, ice
+  cream wafers and ready-made cakes: the word must be the bake itself, and in front of bread only a listed
+  word may stand (`FrontsOfBread`).
 - One exception: when some parts are known but the whole name is not fully known
   ("tomate oder quorn"), the line is split anyway: the known parts are rated and their own
   swaps offered, no part is offered as a pick, and the line keeps the unknown gap of the other

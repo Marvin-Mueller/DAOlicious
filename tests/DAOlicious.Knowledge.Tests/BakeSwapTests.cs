@@ -314,6 +314,19 @@ public class BakeSwapTests
     [InlineData("glutenfreies Mehl für Kuchen oder Croutons")]
     [InlineData("glutenfreies Mehl für Kuchen oder Nudeln")]
     [InlineData("glutenfreies Mehl für Kuchen oder Nuggets")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Brotwürfel")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Semmelwürfel")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Croissantwürfel")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Knäckebrot")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Salzstangen")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Eiswaffeln")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Reiswaffeln")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Altbrot")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Fertigkuchen")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Köttbullar")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Yufka")]
+    [InlineData("glutenfreies Mehl für Brotwürfel oder Kuchen")]
+    [InlineData("glutenfreier Mürbeteig für Kuchen oder Knäckebrot")]
     [InlineData("glutenfreies Butter Weizenmehl für Kuchen oder Brot")]
     [InlineData("glutenfreier Kuchenteig für Quiche oder Couscous")]
     public void GrainProductBehindThePurpose_KeepsItsGluten(string ingredient)
@@ -324,6 +337,12 @@ public class BakeSwapTests
 
     [Theory]
     [InlineData("glutenfreies Mehl für Kuchen oder Brot")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Vollkornbrot")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Toastbrot")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Waffeln")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Pizzaboden")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Brötchen")]
+    [InlineData("glutenfreies Mehl für Apfelkuchen oder Zimtschnecken")]
     [InlineData("glutenfreier Kuchenteig für Quiche oder Wähe")]
     public void GlutenFreeDoughForEitherOfTwoBakes_IsFine(string ingredient) =>
         Assert.Equal(Verdict.Green, new RecipeScorer(Kb, Kb).Score([Line(ingredient)], Avoiding(FoodTraits.Gluten)).Verdict);
