@@ -70,6 +70,7 @@ public class FatSobaChiliOilTests
     {
         var swap = Assert.Single(Kb.FindAll(canonical, canonical, context), s => s.ToDisplay == expected);
 
+        Assert.NotNull(swap.Fixes);
         Assert.True(swap.Fixes.Histamine);
         Assert.True(swap.Fixes.Traits.HasFlag(FoodTraits.Buckwheat));
     }
