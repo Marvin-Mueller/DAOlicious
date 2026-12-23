@@ -148,7 +148,7 @@ public sealed record TraitEntry(
     bool MeatFree = false,
     /// <summary>true = a meat substitute of no named plant ("Fleischersatz"): a plant in the line leaves only the binders open, see TraitMatcher.PlantSubstitutes.cs.</summary>
     bool Substitute = false,
-    /// <summary>true = a product named after a dish: "Köttbullar-Sauce" holds no meatballs, "Köttbullar-Sauce-Auflauf" may, see TraitMatcher.Together.cs.</summary>
+    /// <summary>true = a product named after a dish: "Köttbullar-Sauce" holds no meatballs, "Köttbullar-Sauce-Auflauf" does, see TraitMatcher.DishProducts.cs.</summary>
     bool EndsName = false,
     /// <summary>
     /// true = a name from another language ("Salmon"): the lists do not know the dishes and coatings of that language

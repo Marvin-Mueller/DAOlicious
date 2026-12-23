@@ -136,6 +136,36 @@ public class UnknownDishesTests
     [InlineData("Köttbullar Rahmsauce (laktosefrei)", false)]
     [InlineData("Pulled Pork Sauce zum Servieren", false)]
     [InlineData("Köttbullar-Rahmsauce mit Kartoffelpüree", false)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne mit Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce nach Omas Art mit Püree", true)]
+    [InlineData("Köttbullar Rahmsauce nach Omas Art auf Püree", true)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne und Klöße", true)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne, Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce zum Abendessen, dazu Püree", true)]
+    [InlineData("Köttbullar Rahmsauce für 4 Personen und Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce für 4 Personen auf Reis", true)]
+    [InlineData("Köttbullar Rahmsauce, ca. 500 g Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce, plus Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept, mit Reis", true)]
+    [InlineData("Köttbullar Rahmsauce im Brot", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml", false)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne", false)]
+    [InlineData("Köttbullar Rahmsauce nach Omas Art, 200 ml", false)]
+    [InlineData("Köttbullar Rahmsauce für 4 Personen", false)]
+    [InlineData("Köttbullar Rahmsauce für die Nudeln", false)]
+    [InlineData("2 EL Pulled Pork Rub, siehe Rezept", false)]
+    [InlineData("2 EL Pulled Pork Rub, plus etwas mehr", false)]
+    [InlineData("2 EL Pulled Pork Rub, plus etwas mehr zum Bestreuen", false)]
+    [InlineData("Pulled Pork Sauce zum Braten und Servieren", false)]
+    [InlineData("Pulled Pork Sauce für Burger und Sandwiches", false)]
+    [InlineData("Pulled Pork Sauce zum Bestreichen von Brot", false)]
+    [InlineData("Pulled Pork Sauce (Heinz)", false)]
+    [InlineData("2 EL Tonkatsu Sauce (Asialaden)", false)]
+    [InlineData("2 EL Tonkatsu Sauce (Bulldog)", false)]
+    [InlineData("Pulled Pork Rub Gewürzmischung", false)]
+    [InlineData("Pulled Pork Rub Gewürz", false)]
+    [InlineData("Pulled Pork Rub BBQ", false)]
     public void SauceOfADish_MayHoldMeatWhenTheLineLeavesItOpen(string line, bool meat)
     {
         foreach (var match in new[] { Traits.Match(line), Traits.Match(line, line) })
@@ -152,6 +182,19 @@ public class UnknownDishesTests
     [InlineData("Himbeerberliner", true)]
     public void Berliner_IsADoughnutOnlyBehindAFilling(string line, bool doughnut) =>
         Assert.Equal(doughnut, Traits.Match(line).Contains.HasFlag(FoodTraits.Wheat));
+
+    /// <summary>A bread stick is bread, not a pastry with egg, whatever is in it.</summary>
+    [Theory]
+    [InlineData("Speck-Stangenbrot", false)]
+    [InlineData("Käse-Stangenbrot", false)]
+    [InlineData("Käse-Stangenweißbrot", false)]
+    [InlineData("Käsestangen", true)]
+    public void BreadStick_IsNoPastry(string line, bool egg)
+    {
+        var match = Traits.Match(line);
+        Assert.True(match.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
+        Assert.Equal(egg, match.MayContain.HasFlag(FoodTraits.Egg));
+    }
 
     /// <summary>What is only named after the ribs holds no meat, a food listed next to them changes nothing.</summary>
     [Theory]

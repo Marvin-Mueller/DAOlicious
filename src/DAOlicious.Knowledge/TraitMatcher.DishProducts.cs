@@ -102,9 +102,14 @@ public sealed partial class TraitMatcher
             return DishInProduct.Possible;
         }
 
-        var listed = text[(end + behind.Length)..Math.Max(end + behind.Length, gaps.EndOfText(text, end))];
-        return StandsApart(product, joined ?? text) && !NoSideRegex().IsMatch(listed) ? DishInProduct.Possible : DishInProduct.None;
+        var start = end + behind.Length;
+        var listed = WithGaps(text[start..Math.Max(start, gaps.EndOfText(text, end))], start, gaps.Loose);
+        return StandsApart(product, joined ?? text) && !OnlyNotesRegex().IsMatch(listed) ? DishInProduct.Possible : DishInProduct.None;
     }
+
+    /// <summary>The text with a "|" for every space that stands for a comma, a bracket or a number: a note ends there.</summary>
+    private static string WithGaps(string listed, int start, List<int> loose) =>
+        string.Concat(listed.Select((c, i) => c == ' ' && loose.Contains(start + i) ? '|' : c));
 
     /// <summary>True when a space, not a hyphen, stands between the dish and its product.</summary>
     private static bool StandsApart(string product, string joined)
@@ -117,7 +122,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>A form of the product, how it is sold or what it is like.</summary>
     private const string ProductForm =
-        "(?:pulver|paste|mix|mischung|basis|ansatz|konzentrat|granulat|wuerfel|fix|zubereitung|bio|tk|instant|light|art|style"
+        "(?:pulver|paste|mix|mischung|gewuerz(?:mischung|zubereitung)?|bbq|barbecue|basis|ansatz|konzentrat|granulat|wuerfel|fix|zubereitung|bio|tk|instant|light|art|style"
         + "|flaschen?|glas|glaeser|dosen?|tuben?|beutel|becher|packung|paeckchen|tuete|eimer|kanister"
         + "|fertig ?produkt|(?:[a-z]+frei|fettarm|fettreduziert|vegan|vegetarisch|fertig|mild|scharf|wuerzig|rauchig|suess|cremig|hell|dunkel|warm|kalt|heiss|fein|grob|frisch|trocken"
         + "|klassisch|schwedisch|japanisch|gekauft|(?:selbst|haus) ?gemacht)(?:e[mnrs]?)?)";
@@ -125,20 +130,45 @@ public sealed partial class TraitMatcher
     [GeneratedRegex($@"\A[ns]?(?: ?{ProductForm})*\z", RegexOptions.CultureInvariant)]
     private static partial Regex ProductTailRegex();
 
+    /// <summary>Words behind which a side may stand, so a note never reads on over them.</summary>
+    private const string AddsFood = "(?:mit|mitsamt|samt|nebst|neben|und|u|sowie|plus|dazu|inkl|inklusive|auf|an|zu|ueber)";
+
+    private const string Article = "(?:der|dem|den|die|das|des|eine[mnrs]?|ein)";
+
     /// <summary>
-    /// What is listed behind the name and is no food next to it: nothing, an amount, a form of the product, or
-    /// words that say what it is for, what replaces it or where it comes from.
+    /// What it is for, how or where it is made or sold, or what may replace it: "in der Pfanne", but not
+    /// "in der Pfanne auf Püree" or "im Brot". Only the first word may be a side ("für die Nudeln"), a later one
+    /// is next to the sauce. "Zum …" and "statt …" are no longer in the text (<see cref="SplitAsides"/>).
     /// </summary>
-    [GeneratedRegex(
-        $@"\A ?(?:(?:zum|zur|nach|fuer|oder|bzw|aus|von|vom|in|im|statt|als|je|ca|evtl|eventuell|optional) .*|(?:(?:{ProductForm}|ml|cl|dl|l|g|kg|el|tl|optional|etwas|oder|nach|belieben|bedarf|z|b)(?: |\z))*)\z",
-        RegexOptions.CultureInvariant)]
-    private static partial Regex NoSideRegex();
+    private const string Circumstance =
+        $"(?>fuer(?: {Article})? {DishWord} (?:und|oder) {DishWord}"
+        + $"|(?:fuer|als|nach|aus|von|vom|bei|oder|bzw|siehe|s|(?:in|im)(?!(?: {Article})? {SideWord}))(?:[ |]+{Article})?"
+        + $@"(?:[ |]+(?!{AddsFood}\b)[a-z]+)?(?: (?!{AddsFood}\b|{SideWord})[a-z]+)*)";
+
+    /// <summary>Single words of a note: an amount, a shop, a maker of such sauces or where the recipe is.</summary>
+    private const string NoteWord =
+        "(?:ml|cl|dl|l|g|kg|el|tl|ca|circa|etwa|ungefaehr|je|bis|evtl|eventuell|optional|etwas|wenig|mehr|reichlich|rest|portion(?:en)?|belieben|bedarf|z|b|und|plus"
+        + "|(?:grund)?rezept|unten|oben|verduennt|erwaermt|aufgewaermt"
+        + "|asia ?(?:laden|shop|markt|regal)|supermarkt|reformhaus|bioladen|ikea|bull ?dog|heinz|kikkoman|otafuku)";
+
+    /// <summary>
+    /// What is listed behind the name and is no food next to it: nothing, or only notes. Any other word may be
+    /// a side, so the line stays open.
+    /// </summary>
+    [GeneratedRegex($@"\A[ |]*(?:(?:{Circumstance}|{ProductForm}|{NoteWord})(?:[ |]+|\z))*\z", RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyNotesRegex();
+
+    private const string DishWord =
+        "(?:[a-z]*(?:pfanne|auflauf|gratin|lasagne|burger|sandwich|toast|wrap|taco|burrito|hotdog|hot dog|pizza|flammkuchen|bowl|teller|platte|topf|suppe|curry|spiess|salat)"
+        + WordForm + ")";
+
+    private const string SideWord =
+        "(?:[a-z]*(?:kartoffel|pueree|pommes|frites|wedges|kroketten|roesti|knoedel|kloesse|spaetzle|nudel|pasta|spaghetti|(?<![a-z])reis|risotto|couscous|bulgur|quinoa|gemuese|bohnen|erbsen|kohl|kraut|brokkoli|mais"
+        + "|brot|broetchen|baguette|bun|semmel)" + WordForm + ")";
+
+    private const string WordForm = "(?:chen|li|en|es|n|e|s)?(?![a-z])";
 
     /// <summary>A word that ends in a dish or a side: with it the line is a meal, not a jar of sauce.</summary>
-    [GeneratedRegex(
-        @"(?:pfanne|auflauf|gratin|lasagne|burger|sandwich|toast|wrap|taco|burrito|hotdog|hot dog|pizza|flammkuchen|bowl|teller|platte|topf|suppe|curry|spiess|salat"
-        + @"|kartoffel|pueree|pommes|frites|wedges|kroketten|roesti|knoedel|kloesse|spaetzle|nudel|pasta|spaghetti|(?<![a-z])reis|risotto|couscous|bulgur|quinoa|gemuese|bohnen|erbsen|kohl|kraut|brokkoli|mais"
-        + @"|brot|broetchen|baguette|bun|semmel)(?:chen|li|en|n|e|s)?(?: |\z)",
-        RegexOptions.CultureInvariant)]
+    [GeneratedRegex($"{DishWord}|{SideWord}", RegexOptions.CultureInvariant)]
     private static partial Regex DishWordRegex();
 }
