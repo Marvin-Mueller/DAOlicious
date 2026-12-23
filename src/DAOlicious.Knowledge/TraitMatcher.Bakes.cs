@@ -83,8 +83,10 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>
-    /// "Kuchenteig für <b>Quiche oder Wähe</b>": the choice is between the bakes, the food is the dough or the flour
-    /// either way. Not for "Spätzle", whose egg the line would keep with no way out. More words behind the "oder" than the bake name a food to take instead ("oder fertige Linzertorte").
+    /// "Kuchenteig für <b>Quiche oder Wähe</b>": the choice is between the bakes, the food is the dough or the
+    /// flour either way. Not for "Spätzle", whose egg the line would keep with no way out. More words behind the
+    /// "oder" than the bake name a food to take instead ("oder fertige Linzertorte"). Only describing words may
+    /// stand before the dough: a second food there ("glutenfreies Mehl oder Weizenmehl für …") is rated on its own.
     /// </summary>
     public bool IsDoughForEither(string canonicalName)
     {
@@ -256,7 +258,8 @@ public sealed partial class TraitMatcher
     private static partial Regex DoughRegex();
 
     [GeneratedRegex("""
-        ^[^,():;]*?(?:teig|mehl)\s+f(?:ü|ue)rs?\s+(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+)
+        ^(?:(?!(?:oder|sowie|ohne|\p{L}*weise)\s)(?:\p{L}[\p{L}-]*e[mnrs]?|bio|tk)\s+)*[\p{L}-]*(?:teig|mehl)
+        \s+f(?:ü|ue)rs?\s+(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+)
         (?:\s+oder\s+(?:f(?:ü|ue)rs?\s+)?(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+))+$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex PurposeOfDoughRegex();

@@ -165,6 +165,9 @@ public class BakeSwapTests
     [InlineData("Strudel mit Füllung aus Dinkel")]
     [InlineData("Strudel mit Apfelfüllung aus feinem Dinkel")]
     [InlineData("Strudel mit Bratlingen aus Dinkel")]
+    [InlineData("Strudel mit Bratlingen aus Dinkelmehl")]
+    [InlineData("Strudel mit Füllung aus Dinkelmehl")]
+    [InlineData("Strudel mit Bratlingen aus Mehl")]
     [InlineData("Strudel mit Kartoffelpuffern aus Dinkel")]
     [InlineData("Strudel mit Hackfleisch aus Weizen")]
     [InlineData("Strudel mit Kochsahne aus Dinkel")]
@@ -226,6 +229,9 @@ public class BakeSwapTests
     [InlineData("Kuchen mit Mürbeteig", "Glutenfreier Kuchen")]
     [InlineData("Kuchen mit Dinkelvollkornmehl", "Glutenfreier Kuchen")]
     [InlineData("Strudel mit Äpfeln aus Dinkel", "Glutenfreier Strudel")]
+    [InlineData("Strudel mit Äpfeln aus Dinkelmehl", "Glutenfreier Strudel")]
+    [InlineData("Kuchen mit Streuseln aus Butter und Mehl", "Glutenfreier Kuchen")]
+    [InlineData("Strudel mit Linsen aus der Dose und Teig aus Dinkelmehl", "Glutenfreier Strudel")]
     [InlineData("Strudel mit Zwetschgen aus Bio-Dinkel", "Glutenfreier Strudel")]
     [InlineData("Strudel mit Zucchini aus Dinkel und Roggen", "Glutenfreier Strudel")]
     [InlineData("Kuchen mit Quark, aus Dinkel", "Glutenfreier Kuchen")]
@@ -276,6 +282,28 @@ public class BakeSwapTests
     [InlineData("Mehl für den Kuchen oder fertige Linzertorte")]
     public void FoodInsteadOfTheDough_StaysAChoice(string ingredient) =>
         Assert.Contains(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
+
+    /// <summary>"glutenfrei" and "vegan" are said of the first food only, also when the line then names two bakes.</summary>
+    [Theory]
+    [InlineData("glutenfreies Mehl oder Weizenmehl für Kuchen oder Brot", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("glutenfreier Mürbeteig oder Blätterteig für Quiche oder Wähe", FoodTraits.Gluten)]
+    [InlineData("glutenfreies Mehl und Weizenmehl für Kuchen oder Brot", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("glutenfreies Mehl sowie Weizenmehl für Kuchen oder Brot", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("glutenfreies Mehl mit Weizenmehl für Kuchen oder Brot", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("veganer Blätterteig oder Butterblätterteig für Quiche oder Wähe", FoodTraits.Milk)]
+    [InlineData("veganer Mürbeteig oder Butterteig für Quiche oder Wähe", FoodTraits.Milk)]
+    public void SecondDoughBeforeThePurpose_KeepsItsTraits(string ingredient, FoodTraits traits)
+    {
+        Assert.Equal(traits, Kb.LookupProfile(ingredient, ingredient)!.Contains & traits);
+        Assert.NotEqual(Verdict.Green, Rate(ingredient, traits).Verdict);
+    }
+
+    [Theory]
+    [InlineData("Reismehl oder Weizenmehl für Kuchen oder Brot", "Reismehl")]
+    [InlineData("Maismehl oder Mehl für Kuchen oder Quiche", "Maismehl, Polenta")]
+    [InlineData("Butter oder Kuchenteig für Quiche oder Wähe", "Butter")]
+    public void SafeFoodBeforeThePurpose_StaysThePick(string ingredient, string expected) =>
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
 
     /// <summary>The flour takes away only the gluten-free swaps of what stands in its purpose.</summary>
     [Theory]
