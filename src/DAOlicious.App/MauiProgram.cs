@@ -30,6 +30,9 @@ public static class MauiProgram
 #elif ANDROID
         AndroidBars.TintToolbarIcons();
 #endif
+#if IOS
+        _ = builder.OpenTappedTimers();
+#endif
         _ = builder.Services.AddMauiBlazorWebView();
 #if DEBUG
         _ = builder.Services.AddBlazorWebViewDeveloperTools();
