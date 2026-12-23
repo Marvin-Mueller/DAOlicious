@@ -2102,5 +2102,12 @@ Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker => Glu
 Reis (oder Mais oder 400 g Tomaten aus der Dose) und Salz => Nightshades, GrassPollenFoods, Nickel ; -
 Zucker (oder Ahornsirup) und Öl (oder ein kleines Stück Butter) => Milk ; -
 Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, MugwortPollenFoods ; -
+# --- ice cream named after a flavour (fruit-ice-milk) ---
+4 Kugeln Erdbeereis                    => Salicylates ; Milk, Egg
+1 Becher Fruchteis                     => - ; Milk, Egg
+200 g Mango-Eis                        => Fructose, MugwortPollenFoods ; Milk, Egg
+4 Kugeln Stracciatella-Eis             => Milk, Nickel ; Egg, Soy
+1 Portion Spaghettieis                 => Milk ; Egg, Soy
+200 g Zitronensorbet                   => - ; -
 200 g vollkorn- und mandelmehl         => Gluten, TreeNuts, Almond, Fructans, Nickel, Wheat ; -
 200 g Vollkorn- und fein gemahlenes Haselnussmehl => Gluten, TreeNuts, Hazelnut, Fructans, Nickel, BirchPollenFoods, Wheat ; -

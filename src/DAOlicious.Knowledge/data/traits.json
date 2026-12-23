@@ -71,6 +71,7 @@
   //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
   //   [FNL]  English and French fish names: UK commercial designations, the list of the canton of Neuchâtel (see sources.md)
   //   [UNK]  Labels and recipes of foods whose name hides the allergen (see sources.md)
+  //   [ICE]  German ice cream guidelines as explained by the Verbraucherzentrale; labels and recipes of fruit ice cream (see sources.md)
   //   [GAP]  Labels and lexicon entries of the gaps of the fourth accuracy audit (see sources.md)
   //   [BOR]  Plants, cakes and pastry named after an animal, milk or nut (see sources.md)
   //   [SEED] Seed swaps for nuts, peanut, sesame and soy: Allergy & Asthma Network and Kids
@@ -198,7 +199,7 @@
         "butterkuchenteig", "buttermuerbeteig", "butter blaetterteig", "butter kuchenteig", "butter muerbeteig"] },
     { "replaces": ["Milk"], "flavoured": true,
       "keys": ["pudding", "eis", "speiseeis", "glace", "vanilleeis", "schokoladeneis", "schokoeis", "sahneeis", "milcheis", "softeis", "eiscreme",
-        "mandeleis", "haselnusseis", "walnusseis", "pistazieneis", "nusseis", "kokoseis"],
+        "mandeleis", "haselnusseis", "walnusseis", "pistazieneis", "nusseis", "kokoseis", "fruchteis", "stracciatellaeis", "stracciatella", "spaghettieis"],
       "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
     { "replaces": ["Milk"], "notKeys": ["laktose", "lactose", "laktosepulver"], "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
     // Stocks, seasoning sauces and lard are no meat substitutes: no source names pea protein or lupin for them.
@@ -2162,7 +2163,14 @@
     { "key": "milcheis",    "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "softeis",     "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "eiscreme",    "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
-    { "key": "speiseeis",   "match": "part",   "may": ["Milk", "Egg"], "note": "Also sorbet" },
+    { "key": "speiseeis",   "match": "part",   "may": ["Milk", "Egg"], "lactose": "High", "note": "Also sorbet" },
+    // Every flavour that names no milk ("Erdbeereis", "Zimt-Eis") is read as this one, see FlavouredIces.cs.
+    { "key": "fruchteis",   "match": "part",   "may": ["Milk", "Egg"], "lactose": "High", "note": "Only the share of fruit is set, many are made with milk or cream [ICE]" },
+    { "key": "fruchteiswuerfel", "match": "part", "note": "Frozen fruit or juice, no ice cream" },
+    { "key": "fruchteistee", "match": "part", "may": ["Salicylates"], "note": "Iced fruit tea, no ice cream" },
+    { "key": "stracciatellaeis", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Egg", "Soy"], "lactose": "High", "note": "Milk ice cream with chocolate shavings [ICE]" },
+    { "key": "stracciatella", "match": "part", "contains": ["Milk"], "may": ["Egg", "Soy", "Nickel"], "lactose": "High", "note": "The ice cream, the cheese inside a burrata, or the soup with egg and Parmesan: all with milk [ICE]" },
+    { "key": "spaghettieis", "match": "part",  "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High", "note": "Vanilla ice cream in the shape of noodles, no pasta [ICE]" },
     { "key": "gelato fior di latte", "match": "word", "contains": ["Milk"], "lactose": "High", "note": "Milk ice cream without egg [GAP]" },
     { "key": "glace",       "match": "suffix", "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Swiss word for ice cream" },
     { "key": "glace",       "match": "word",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
