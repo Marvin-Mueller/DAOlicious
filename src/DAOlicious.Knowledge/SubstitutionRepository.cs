@@ -19,7 +19,8 @@ public sealed record SubstitutionEntry(
     SubstitutionFixes? Fixes = null,
     string? Product = null,
     double? Ratio = null,
-    bool NotWhenDefining = false)
+    bool NotWhenDefining = false,
+    IReadOnlyList<UnitSwap>? Units = null)
 {
     /// <summary>Converts this entry to the domain <see cref="Substitution"/> record.</summary>
     public Substitution ToDomain() =>
@@ -28,6 +29,7 @@ public sealed record SubstitutionEntry(
             Fixes = Fixes,
             Product = Product,
             Ratio = Ratio,
+            Units = Units ?? [],
             Cooks = Fixes?.Cooks ?? false,
             NotWhenDefining = NotWhenDefining,
         };
@@ -178,7 +180,8 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
                 ParseFixes(raw.Fixes, raw.ToCanonical, toDisplay, from),
                 string.IsNullOrWhiteSpace(raw.Product) ? null : raw.Product.Trim(),
                 SubstitutionRatio.Parse(raw.Ratio, from, toDisplay),
-                raw.NotWhenDefining ?? false));
+                raw.NotWhenDefining ?? false,
+                SubstitutionUnits.Parse(raw.PerUnit, from, toDisplay)));
         }
 
         return result;
@@ -255,5 +258,6 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
         [property: JsonPropertyName("toCanonical")] string? ToCanonical = null,
         [property: JsonPropertyName("product")] string? Product = null,
         [property: JsonPropertyName("ratio")] double? Ratio = null,
-        [property: JsonPropertyName("notWhenDefining")] bool? NotWhenDefining = null);
+        [property: JsonPropertyName("notWhenDefining")] bool? NotWhenDefining = null,
+        [property: JsonPropertyName("perUnit")] List<SubstitutionUnits.Raw>? PerUnit = null);
 }

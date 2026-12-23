@@ -37,7 +37,6 @@ Fish aiglefin
 Fish aitel
 Fish albacore
 Fish anchois
-Fish anchovi
 Fish anchovies
 Fish anchovy
 Fish anguille
@@ -148,6 +147,7 @@ Fish hecht
 Fish heilbutt
 Fish hering
 Fish herring
+Fish heringsfilet
 Fish hiramasa
 Fish hoki
 Fish huchen
@@ -185,10 +185,12 @@ Fish mahimahi
 Fish makrele
 Fish maquereau
 Fish maquereaux
+Fish makrelenfilet
 Fish maraene
 Fish marlin
 Fish masago
 Fish matjes
+Fish matjesfilet
 Fish meeraal
 Fish meeraesche
 Fish meerbarbe
@@ -242,7 +244,6 @@ Fish salmon
 Fish salmon trout
 Fish saltfish
 Fish sandre
-Fish sardelle
 Fish sardine
 Fish saumon
 Fish saumon fume
