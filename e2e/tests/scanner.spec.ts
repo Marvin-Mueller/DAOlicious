@@ -234,3 +234,39 @@ test('Check a product: after a page change the camera plays in a video this page
   expect(await video.evaluate((v: HTMLVideoElement) => v.muted && v.playsInline && !v.paused && v.srcObject !== null)).toBe(true);
   expect(await liveTracks(page)).toBe(1);
 });
+
+test('Check a product: tapping a product checked before stops the camera', async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
+  await page.goto('/shopping?scan=1');
+  const sheet = page.locator('#scan');
+  await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000046');
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+
+  // The camera is reading a frame when the row is tapped, and finds another product in it.
+  await page.addInitScript(fakeCamera);
+  await page.addInitScript(() => {
+    const reader = { reading: false, tapped: () => {}, checks: 0 };
+    const tapped = new Promise<void>(resolve => { reader.tapped = resolve; });
+    Object.assign(window, { reader, BarcodeDetector: class {
+      static getSupportedFormats = async () => ['ean_13'];
+      detect = async () => {
+        reader.reading = true;
+        await tapped;
+        return [{ rawValue: '2000000000015', format: 'ean_13' }];
+      };
+    } });
+    document.addEventListener('submit', () => {
+      reader.checks++;
+      reader.tapped();
+    });
+  });
+  await page.goto('/shopping?scan=1');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { reader: { reading: boolean } }).reader.reading)).toBe(true);
+  await afterPost(page, () => sheet.locator('.scan-recent button[value="2000000000046"]').click());
+
+  await expect(page).toHaveURL(/scan=2000000000046/);
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  expect(await page.evaluate(() => (window as unknown as { reader: { checks: number } }).reader.checks)).toBe(1);
+});

@@ -3,6 +3,7 @@ using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Shopping;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DAOlicious.Web.Tests;
 
@@ -33,7 +34,7 @@ public sealed class ProductEndpointsTests : IDisposable
     {
         _products.Add(Product(fetched: _time.GetUtcNow().AddDays(-2)));
 
-        var next = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time);
+        var next = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time, NullLoggerFactory.Instance);
 
         Assert.Equal($"/shopping?scan={Barcode}", next);
         Assert.Empty(_jobs.Recent(10));
@@ -41,10 +42,23 @@ public sealed class ProductEndpointsTests : IDisposable
     }
 
     [Fact]
+    public void HistoryThatCannotBeSaved_StillAnswers()
+    {
+        _products.Add(Product(fetched: _time.GetUtcNow().AddDays(-2)));
+        // A folder where the file belongs: every save fails.
+        _ = Directory.CreateDirectory(_history.FilePath);
+
+        var next = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time, NullLoggerFactory.Instance);
+
+        Assert.Equal($"/shopping?scan={Barcode}", next);
+        Assert.Empty(_history.Newest());
+    }
+
+    [Fact]
     public void UnknownProduct_StartsOneJob_AndFollowsIt()
     {
-        var first = ProductEndpoints.Check("4006 3813 3393 1", _products, _jobs, _history, _time);
-        var again = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time);
+        var first = ProductEndpoints.Check("4006 3813 3393 1", _products, _jobs, _history, _time, NullLoggerFactory.Instance);
+        var again = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time, NullLoggerFactory.Instance);
 
         var job = Assert.Single(_jobs.Recent(10));
         Assert.Equal(ImportJobKind.Product, job.Kind);
@@ -59,7 +73,7 @@ public sealed class ProductEndpointsTests : IDisposable
     {
         _products.Add(Product(fetched: _time.GetUtcNow().AddDays(-31)));
 
-        var next = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time);
+        var next = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time, NullLoggerFactory.Instance);
 
         Assert.Equal($"/shopping?scan={Barcode}", next);
         Assert.Equal(Barcode, Assert.Single(_jobs.Recent(10)).Barcode);
@@ -71,7 +85,7 @@ public sealed class ProductEndpointsTests : IDisposable
     [InlineData("")]
     public void WrongNumber_GoesBackToTheField(string code)
     {
-        var next = ProductEndpoints.Check(code, _products, _jobs, _history, _time);
+        var next = ProductEndpoints.Check(code, _products, _jobs, _history, _time, NullLoggerFactory.Instance);
 
         Assert.StartsWith("/shopping?scan=1&invalid=", next, StringComparison.Ordinal);
         Assert.Empty(_history.Newest());
@@ -86,7 +100,7 @@ public sealed class ProductEndpointsTests : IDisposable
             _ = _jobs.EnqueueProduct($"{i:D12}0");
         }
 
-        var next = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time);
+        var next = ProductEndpoints.Check(Barcode, _products, _jobs, _history, _time, NullLoggerFactory.Instance);
 
         Assert.Equal($"/shopping?scan={Barcode}&wait=1", next);
         Assert.Empty(_history.Newest());

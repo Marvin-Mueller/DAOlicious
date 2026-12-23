@@ -16,14 +16,7 @@
     <p class="scan-answer__for">@T["Scan.For", For]</p>
 </header>
 
-@if ((_answer.AvoidedTraces & ~_answer.CountedTraces) is var shownTraces && shownTraces != FoodTraits.None)
-{
-    <p class="scan-answer__traces"><Icon Name="alert" />@T["Scan.Traces", T.TraitNames(shownTraces)]</p>
-}
-@if (_answer.GlutenMayBeWheat)
-{
-    <p class="scan-answer__traces" data-scan-wheat><Icon Name="alert" />@T["Scan.Traces.Wheat"]</p>
-}
+<ProductTraces Answer="_answer" />
 
 @if (_answer.Verdict is { } verdict)
 {

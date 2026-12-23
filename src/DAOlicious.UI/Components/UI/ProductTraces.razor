@@ -1,0 +1,16 @@
+@* "May contain" of a scanned product that does not change its light: it stands above the light
+   wherever the product's answer shows, so a green answer never hides it. Spans, because a row of
+   the products checked last is a button. *@
+@if (Answer.UncountedTraces != FoodTraits.None)
+{
+    <span class="scan-answer__traces"><Icon Name="alert" />@T["Scan.Traces", T.TraitNames(Answer.UncountedTraces)]</span>
+}
+@if (Answer.GlutenMayBeWheat)
+{
+    <span class="scan-answer__traces" data-scan-wheat><Icon Name="alert" />@T["Scan.Traces.Wheat"]</span>
+}
+
+@code {
+    /// <summary>The product's answer for the people of "Today for".</summary>
+    [Parameter, EditorRequired] public ProductAnswer Answer { get; set; } = null!;
+}

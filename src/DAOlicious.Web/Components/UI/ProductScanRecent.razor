@@ -13,7 +13,7 @@
     <section class="scan-recent" aria-labelledby="scan-recent-title">
         <h3 id="scan-recent-title" class="scan-recent__title">@T["Scan.Recent"]</h3>
         <p class="scan-answer__for">@T["Scan.For", T.Text(Audience.Label)]</p>
-        <form method="post" data-enhance action="@ProductEndpoints.Path">
+        <form method="post" data-enhance action="@ProductEndpoints.Path" data-scan-recent>
             <AntiforgeryToken />
             <ul class="list">
                 @foreach (var (product, answer) in _rows)
@@ -22,6 +22,7 @@
                         <button type="submit" name="code" value="@product.Barcode" class="row row--compact">
                             <span class="row__body">
                                 <span class="row__title">@(product.Name.Length > 0 ? product.Name : product.Barcode)</span>
+                                <ProductTraces Answer="answer" />
                                 <span class="row__meta">
                                     @if (answer.Verdict is { } verdict)
                                     {

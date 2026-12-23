@@ -2,6 +2,7 @@ using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -90,6 +91,31 @@ public sealed class CheckedProductTests : IDisposable
         Assert.Contains("Brühe", rows[2], StringComparison.Ordinal);
         Assert.Contains("Nicht sicher", rows[2], StringComparison.Ordinal);
         Assert.DoesNotContain("verdict--", rows[2], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(FoodTraits.TreeNuts, FoodTraits.None, "TreeNuts", "Kann Spuren enthalten: Nüsse", "verdict--ok")]
+    [InlineData(FoodTraits.Wheat, FoodTraits.None, "Gluten", "Das kann auch Weizen sein", "verdict--ok")]
+    [InlineData(FoodTraits.TreeNuts, FoodTraits.TreeNuts, "TreeNuts", null, "verdict--stop")]
+    public async Task Row_NamesTracesThatDoNotChangeTheLight(FoodTraits avoid, FoodTraits tracesToo, string onLabel, string? warning, string light)
+    {
+        _ = new ProfileStore(Path.Combine(_dir, "profiles.json"))
+            .Save("standard", "Kim", IntoleranceSettings.Default with { Avoid = avoid, TracesToo = tracesToo });
+        var products = new FakeProductQuery();
+        products.Add(Product(Rice, "Reispfanne", ["Reis"], []) with { Traces = [onLabel] });
+        Store.Remember(Rice, Noon);
+
+        var row = Assert.Single(Rows(await PageAsync(products)));
+
+        Assert.Contains(light, row, StringComparison.Ordinal);
+        if (warning is null)
+        {
+            Assert.DoesNotContain("scan-answer__traces", row, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains(warning, row, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

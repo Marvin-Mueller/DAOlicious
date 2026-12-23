@@ -91,6 +91,8 @@
             if (!stream || mine !== generation) return;
             try {
                 const [hit] = await detect(video);
+                // Stopped while this frame was read (another product was tapped): its code comes too late.
+                if (mine !== generation) return;
                 if (hit && /^\d{8,14}$/.test(hit.text)) {
                     submit(form, hit.upce ? upceToUpca(hit.text) : hit.text);
                     return;
@@ -193,7 +195,7 @@
         }, 0);
     }, true);
 
-    document.addEventListener('submit', e => { if (e.target.matches?.('[data-scan-form]')) stop(); }, true);
+    document.addEventListener('submit', e => { if (e.target.matches?.('[data-scan-form], [data-scan-recent]')) stop(); }, true);
     // Hidden (app switched, screen off): free the camera. Visible again with the sheet still
     // on its camera step: start it again, so the viewport does not stay black.
     document.addEventListener('visibilitychange', () => {
