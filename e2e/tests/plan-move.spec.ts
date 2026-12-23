@@ -60,17 +60,18 @@ test('Week plan: the tour points at the first free dinner and ends at the bag', 
   const tip = page.locator('.tour-tip');
   const title = tip.locator('.tour-tip__title');
   const next = tip.locator('.btn--primary');
-  const dinners = page.locator('.plan-day__dinner');
+  // Only Monday is this test's own: plan-guests.spec.ts runs next to it and fills later days of the same week.
+  const mondayDinner = page.locator('.plan-day', { has: page.locator(`a[href*="day=${monday}"]`) }).locator('.plan-day__dinner');
   const toPlanStep = async () => {
     await page.goto(`/week?from=${monday}&tour=woche`);
     await expect(title).toHaveText('Deine Woche');
     await next.click();
     await expect(title).toHaveText('Rezept einplanen');
-    await expectTourSpotOn(page, dinners.first());
+    await expectTourSpotOn(page, page.locator('.plan-day__dinner').first());
   };
 
   await toPlanStep();
-  await expect(dinners).toHaveCount(6);
+  await expect(mondayDinner).toHaveCount(0);
   await next.click();
   await expect(title).toHaveText('Die Woche einkaufen');
   await expect(page.locator('.plan-shop__btn')).toBeInViewport();
@@ -81,5 +82,5 @@ test('Week plan: the tour points at the first free dinner and ends at the bag', 
   const meal = page.locator('.plan-meal').filter({ has: page.locator(`a[href="${recipe}"]`) }).first();
   await afterPost(page, () => removeMeal(meal));
   await toPlanStep();
-  await expect(dinners).toHaveCount(7);
+  await expectTourSpotOn(page, mondayDinner);
 });
