@@ -178,11 +178,15 @@ public static class PantryCoverage
             return true;
         }
 
+        // A shortened word ("Brokk") is too short to be folded, so it is also compared as typed.
         var (start, name) = TasteRule.CompoundKeys(word, canonicalName);
-        return start.Length >= MinCompoundStart && !start.Contains(' ', StringComparison.Ordinal)
-            && name.Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
-                .Any(part => part.StartsWith(start, StringComparison.Ordinal));
+        return StartsAWord(start, name, StringComparison.Ordinal)
+            || StartsAWord(word.Trim(), canonicalName, StringComparison.OrdinalIgnoreCase);
     }
+
+    private static bool StartsAWord(string start, string name, StringComparison comparison) =>
+        start.Length >= MinCompoundStart && !start.Contains(' ', StringComparison.Ordinal)
+        && name.Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries).Any(part => part.StartsWith(start, comparison));
 
     private static bool IsStaple(string name) => Staples.Any(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
 }

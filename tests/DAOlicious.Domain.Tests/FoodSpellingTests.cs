@@ -39,6 +39,8 @@ public sealed class FoodSpellingTests
     [InlineData("M\u00fcsli", "muesli")]
     [InlineData("M\u00fcesli", "m\u00fcsli")]
     [InlineData("Pecanuss", "pekanuss")]
+    [InlineData("Pekannuss", "pecanuss")]
+    [InlineData("Pekann\u00fcsse", "pecann\u00fcsse")]
     [InlineData("Rucola", "ruccola")]
     [InlineData("Rukola", "rucola")]
     [InlineData("Sojasauce", "sojaso\u00dfe")]

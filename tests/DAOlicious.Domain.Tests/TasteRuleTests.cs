@@ -155,6 +155,8 @@ public sealed class TasteRuleTests
     [InlineData("berries", "berry")]
     [InlineData("aceitunas", "aceituna")]
     [InlineData("limones", "limones")]
+    [InlineData("Cocos", "coco")]            // folded to "kokos" the plural would be lost
+    [InlineData("Yoghurt", "yogurt")]
     [InlineData("Cilantro", "cilantro")]
     [InlineData("Melonen", "melon")] // German plurals of words the languages share
     [InlineData("Falafeln", "falafel")]

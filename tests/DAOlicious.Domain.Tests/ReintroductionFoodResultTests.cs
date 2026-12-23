@@ -187,10 +187,12 @@ public sealed class ReintroductionFoodResultTests
         Assert.Equal(before.ToleratedUpTo, undone.ToleratedUpTo);
     }
 
-    [Fact]
-    public void RefusedInAnotherSpelling_IsTheSameFood_AndComesBackOnUndo()
+    [Theory]
+    [InlineData("Clementine")]
+    [InlineData("Clementinen")]
+    public void RefusedInAnotherSpelling_IsTheSameFood_AndComesBackOnUndo(string listed)
     {
-        var before = Histamine with { NotTolerated = ["Clementine"] };
+        var before = Histamine with { NotTolerated = [listed] };
         var prior = ReintroductionResult.Prior(before, Entry("klementine"));
 
         Assert.Null(ReintroductionFoodResult.StillRefusedBy(before, "klementine"));
@@ -199,7 +201,7 @@ public sealed class ReintroductionFoodResultTests
         Assert.True(applied.Tolerates("klementine", 20));
 
         var undone = ReintroductionResult.Undo(applied, Entry("klementine", TestOutcome.UpTo, 20, prior));
-        Assert.Equal(["Clementine"], undone.NotTolerated);
+        Assert.Equal([listed], undone.NotTolerated);
         Assert.Null(undone.Tolerated);
     }
 
@@ -237,5 +239,19 @@ public sealed class ReintroductionFoodResultTests
         Assert.Equal(["parmesan", "Avocado"], finished.Select(f => f.Food));
         Assert.Equal(10, finished[0].Grams);
         Assert.Empty(ReintroductionResult.Finished(entries));
+    }
+
+    [Fact]
+    public void Finished_ANewerResultReplacesTheOtherSpelling()
+    {
+        var day = new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
+        DiaryEntry[] entries =
+        [
+            Entry("Clementine", TestOutcome.Tolerated) with { Id = "a", At = day, ResultAt = day.AddDays(4) },
+            Entry("klementine", TestOutcome.NotTolerated) with { Id = "b", At = day.AddDays(8), ResultAt = day.AddDays(12) },
+        ];
+
+        var finished = Assert.Single(ReintroductionFoodResult.Finished(entries));
+        Assert.Equal(("klementine", TestOutcome.NotTolerated), (finished.Food, finished.Outcome));
     }
 }

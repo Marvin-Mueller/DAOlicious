@@ -72,6 +72,8 @@ public sealed class PantryCoverageTests
     [InlineData("Klementinen", "clementine", true)]
     [InlineData("Brokkoli", "broccoliröschen", true)]
     [InlineData("Rosé", "rosenkohl", false)]
+    [InlineData("Brokk", "brokkoli", true)] // a shortened word, too short to be folded
+    [InlineData("Klement", "klementine", true)]
     public void CoversWord_MeetsOtherSpellings(string word, string canonical, bool expected) =>
         Assert.Equal(expected, PantryCoverage.CoversWord(word, canonical));
 

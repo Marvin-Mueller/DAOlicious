@@ -174,12 +174,18 @@ public static class TasteRule
     /// Strict match against an ingredient name translated at import ("olives", "aceitunas"): the
     /// whole name and the dislike are the same word once both are in the singular. Single words
     /// of a translated name do not count, because the head of a phrase sits at the end in English
-    /// and at the start in Spanish ("olive oil", "aceite de oliva" are not olives).
+    /// and at the start in Spanish ("olive oil", "aceite de oliva" are not olives). The spellings
+    /// are German, so the word as written counts too: folding hides the plural of "cocos".
     /// </summary>
     public static bool MatchesTranslated(string? dislike, string? translatedName)
     {
-        var forms = Forms(Normalize(dislike), otherLanguages: true);
-        return forms.Count > 0 && Forms(Normalize(translatedName), otherLanguages: true).Any(forms.Contains);
+        return Meet(Normalize(dislike), Normalize(translatedName)) || Meet(LowerCase(dislike), LowerCase(translatedName));
+
+        static bool Meet(string word, string name)
+        {
+            var forms = Forms(word, otherLanguages: true);
+            return forms.Count > 0 && Forms(name, otherLanguages: true).Any(forms.Contains);
+        }
     }
 
     /// <summary>

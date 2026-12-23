@@ -169,7 +169,7 @@ public static class ReintroductionResult
         return
         [
             .. (settings.Tolerated ?? []).Where(t => Other(t) && TasteRule.MatchesWhole(t, food)).Select(t => new PriorWord(t, settings.UpTo(t))),
-            .. (settings.NotTolerated ?? []).Where(t => Other(t) && TasteRule.SameWord(t, food)).Select(t => new PriorWord(t, Refused: true)),
+            .. (settings.NotTolerated ?? []).Where(t => Other(t) && TasteRule.MatchesWhole(t, food)).Select(t => new PriorWord(t, Refused: true)),
         ];
     }
 

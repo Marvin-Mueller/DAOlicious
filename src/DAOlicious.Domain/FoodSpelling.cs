@@ -52,6 +52,7 @@ internal static class FoodSpelling
         ("muesli", "m\u00fcsli"),
         ("m\u00fcesli", "m\u00fcsli"),
         ("pekan", "pecan"),
+        ("pecann", "pecan"),
         ("ruccola", "rucola"),
         ("rukola", "rucola"),
         ("sosse", "sauce"),

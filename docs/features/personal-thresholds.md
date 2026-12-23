@@ -39,7 +39,8 @@ experience, in grams.
      fructose as fine".
    - **Ingredient** (16c): an ingredient that counts against the person (a histamine or lactose
      load, or a dosable trait), not on `Tolerated` or `NotTolerated`, with at least **5**
-     tolerated meals with a known amount within 90 days and **no** not-tolerated meal with it.
+     tolerated meals with a known amount within 90 days and **no** not-tolerated meal with it
+     (all spellings of a food count together, "Clementine" and "Klementine").
      Never for a line that also carries a trait the person avoids and that has no published
      threshold (EU allergens, diets): an allergy is not a matter of amount.
      Offer: "count up to *X* g per serving as fine", where *X* is the **median** of the

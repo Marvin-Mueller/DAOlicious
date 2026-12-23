@@ -40,7 +40,7 @@ public static class ReintroductionFoodResult
 
     /// <summary>
     /// The broader "does not tolerate" word that still covers the tested food once the test's own
-    /// word is gone in every spelling (e.g. "tomate" for a test of "Tomatenmark", <see cref="TasteRule.MatchesFood"/>),
+    /// word is gone in every spelling and plural (e.g. "tomate" for a test of "Tomatenmark", <see cref="TasteRule.MatchesFood"/>),
     /// or null. The test result never drops such a word: it says more than the one food, so
     /// "Vertragen" and "Bis X g" would change nothing and are not offered.
     /// </summary>
@@ -78,7 +78,8 @@ public static class ReintroductionFoodResult
 
     /// <summary>
     /// The latest result per food since the latest histamine avoidance start, newest first; only
-    /// real results ("test again later" is no result).
+    /// real results ("test again later" is no result). A result goes once a newer one replaced its
+    /// word on the lists, also in another spelling (<see cref="Apply"/>).
     /// </summary>
     /// <param name="entries">The person's diary: tests and phase entries.</param>
     public static IReadOnlyList<FinishedFoodTest> Finished(IEnumerable<DiaryEntry> entries)
@@ -88,15 +89,12 @@ public static class ReintroductionFoodResult
         var start = all
             .Where(e => e is { Kind: DiaryKind.Phase, Phase: DietPhase.Avoidance, Diet: EliminationDiet.Histamine })
             .MaxBy(e => e.At)?.At ?? DateTimeOffset.MinValue;
-        return
-        [
-            .. all
-                .Where(t => t is { Kind: DiaryKind.Test, TestGroup: FodmapGroup.None, Outcome: not (TestOutcome.None or TestOutcome.Retest), ResultAt: { } at } && at >= start && !string.IsNullOrWhiteSpace(t.Title))
-                .GroupBy(t => t.Title!.Trim(), StringComparer.OrdinalIgnoreCase)
-                .Select(g => g.MaxBy(t => t.ResultAt)!)
-                .OrderByDescending(t => t.ResultAt)
-                .Select(t => new FinishedFoodTest(t.Title!.Trim(), t.Outcome, t.ResultGrams, t.ResultAt!.Value)),
-        ];
+        var results = all
+            .Where(t => t is { Kind: DiaryKind.Test, TestGroup: FodmapGroup.None, Outcome: not (TestOutcome.None or TestOutcome.Retest), ResultAt: { } at } && at >= start && !string.IsNullOrWhiteSpace(t.Title))
+            .OrderByDescending(t => t.ResultAt)
+            .Select(t => new FinishedFoodTest(t.Title!.Trim(), t.Outcome, t.ResultGrams, t.ResultAt!.Value))
+            .ToList();
+        return [.. results.Where((older, i) => !results.Take(i).Any(newer => TasteRule.MatchesWhole(older.Food, newer.Food)))];
     }
 
     private static IntoleranceSettings Tolerated(IntoleranceSettings settings, string word)
@@ -106,7 +104,7 @@ public static class ReintroductionFoodResult
     }
 
     private static IntoleranceSettings Unrefused(IntoleranceSettings settings, string word) =>
-        settings with { NotTolerated = NoneAsNull([.. (settings.NotTolerated ?? []).Where(t => !TasteRule.SameWord(t, word))]) };
+        settings with { NotTolerated = NoneAsNull([.. (settings.NotTolerated ?? []).Where(t => !TasteRule.MatchesWhole(t, word))]) };
 
     private static IntoleranceSettings Refused(IntoleranceSettings settings, string word) =>
         settings with { NotTolerated = NoneAsNull([.. TasteRule.Clean([.. settings.NotTolerated ?? [], word])]) };
