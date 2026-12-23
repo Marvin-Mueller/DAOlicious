@@ -2112,6 +2112,10 @@
     "en": "Maize flour, polenta",
     "es": "Harina de maíz, polenta"
   },
+  "Süsskartoffelplätzchen": {
+    "en": "Sweet potato patties",
+    "es": "Tortitas de boniato"
+  },
   "Süsskartoffel": {
     "en": "Sweet potato",
     "es": "Boniato"
@@ -4285,6 +4289,14 @@
     "en": "Gluten-free ginger biscuits without wheat starch",
     "es": "Galletas de jengibre sin gluten y sin almidón de trigo"
   },
+  "Glutenfreie Ingwerplätzchen ohne Weizenstärke": {
+    "en": "Gluten-free ginger cookies without wheat starch",
+    "es": "Galletitas de jengibre sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Plätzchen ohne Weizenstärke": {
+    "en": "Gluten-free cookies without wheat starch",
+    "es": "Galletitas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreie Löffelbiskuits ohne Weizenstärke": {
     "en": "Gluten-free sponge fingers without wheat starch",
     "es": "Bizcochos de soletilla sin gluten y sin almidón de trigo"
@@ -4866,6 +4878,10 @@
     "en": "Toasted pumpkin seeds",
     "es": "Pipas de calabaza tostadas"
   },
+  "Geröstete Kürbiskerne mit Salz": {
+    "en": "Toasted pumpkin seeds with salt",
+    "es": "Pipas de calabaza tostadas con sal"
+  },
   "Glutenfreie Brötchen": {
     "en": "Gluten-free bread rolls",
     "es": "Panecillos sin gluten"
@@ -4885,6 +4901,14 @@
   "Glutenfreie Kekse": {
     "en": "Gluten-free biscuits",
     "es": "Galletas sin gluten"
+  },
+  "Glutenfreie Ingwerplätzchen": {
+    "en": "Gluten-free ginger cookies",
+    "es": "Galletitas de jengibre sin gluten"
+  },
+  "Glutenfreie Plätzchen": {
+    "en": "Gluten-free cookies",
+    "es": "Galletitas sin gluten"
   },
   "Glutenfreie Löffelbiskuits": {
     "en": "Gluten-free sponge fingers",
@@ -5310,6 +5334,14 @@
   "Nur die grünen Blätter nehmen, das Weisse weglassen.": {
     "en": "Use only the green leaves, leave out the white part.",
     "es": "Usa solo las hojas verdes, sin la parte blanca."
+  },
+  "Erst nach dem Kochen darüberträufeln, nie erhitzen. Schmeckt kräftig nussig und färbt grün, also sparsam beginnen.": {
+    "en": "Drizzle it on after cooking, never heat it. It tastes strongly nutty and colours the dish green, so start with a little.",
+    "es": "Añádelo en un hilo después de cocinar, no lo calientes nunca. Sabe intensamente a nuez y tiñe de verde, así que empieza con poco."
+  },
+  "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen, dann mit etwas Salz fein hacken; nussig und salzig wie Gomasio, nur grün.": {
+    "en": "Toast in a dry pan until they start to pop, then chop finely with a little salt; nutty and salty like gomasio, only green.",
+    "es": "Tuéstalas en la sartén sin grasa hasta que empiecen a crujir y pícalas finas con un poco de sal; con sabor a nuez y saladas como el gomasio, solo que verdes."
   },
   "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen, dann grob hacken; knusprig und nussig wie Sesam obendrauf, nur grösser und grün.": {
     "en": "Toast in a dry pan until they start to pop, then chop coarsely; crunchy and nutty on top like sesame, only bigger and green.",
