@@ -42,7 +42,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    than guessing.
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so
    they survive a reload and an enhanced navigation, and ring on any page of the web app:
-   three beeps (Web Audio, woken on every tap on the cooking page, so a timer that survived
+   a chime of three rising notes (Web Audio, woken on every tap on the cooking page, so a timer that survived
    a reload rings too), vibration, and a notification through the service worker when the
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
    finished timer is announced to screen readers, not the countdown. No server state, no push: a phone that freezes the page in the background rings

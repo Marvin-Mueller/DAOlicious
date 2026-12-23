@@ -38,7 +38,7 @@ copied; its look and motion must be rebuilt on the app's model.
      sheet drag with a spring that keeps the finger's speed.
    - **dotLottie web player** (MIT): the few drawn animations (empty states, the quiet
      easter eggs). Assets are our own `.lottie` files; no account-bound tool.
-   - **SortableJS** (MIT): reordering by drag (shopping list, week plan), with the
+   - **SortableJS** (MIT): reordering by drag (a market's walking order, the rows of the recipe form), with the
      existing forms as the fallback without script.
    Every effect keeps working, or degrades to today's behaviour, without the library.
 4. **Neutral controls, loud verdicts.** Buttons are ink (primary) or paper (secondary),
