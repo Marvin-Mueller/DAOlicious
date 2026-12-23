@@ -22,9 +22,9 @@ const alone = /(live-pages|instant-pages|instant-prefetch|instant-budget)\.fresh
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.
-const sharedPlan = /(plan-cook-once|plan-leftovers|plan-move|print-lists)\.spec\.ts/;
+const sharedPlan = /(plan-cook-once|plan-leftovers|plan-move|plan-refresh|print-lists)\.spec\.ts/;
 // Of those, the specs that are phone-only as a whole (print-lists also has a desktop test).
-const phonePlanOnly = /(plan-cook-once|plan-leftovers|plan-move)\.spec\.ts/;
+const phonePlanOnly = /(plan-cook-once|plan-leftovers|plan-move|plan-refresh)\.spec\.ts/;
 // Claude cloud sessions have a preinstalled Chromium; use it so a newer
 // @playwright/test does not need a browser download there.
 const channel = process.env.CI ? 'chrome' : undefined;

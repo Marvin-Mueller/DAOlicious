@@ -1,22 +1,22 @@
-@* A "⋯" button and the small sheet of rows it opens (week days, planned dishes). Rows that open
-   another sheet hand over to it (data-more-then, js/recipe-more.js). *@
+@* A "⋯" button and the small glass menu of rows it opens (week days, planned dishes), growing
+   out of the button (js/more-menu.js). Rows that open another sheet hand over to it
+   (data-more-then, js/recipe-more.js). Tapping outside, Escape or the close row for
+   screen readers closes it. *@
 <button type="button" class="icon-btn @ButtonClass" popovertarget="@Id" aria-haspopup="dialog"
         aria-label="@Label" title="@Label" data-tour="@Tour">
     <Icon Name="more" />
 </button>
-<div id="@Id" popover class="sheet more-sheet" role="dialog" aria-labelledby="@($"{Id}-title")" data-more-sheet>
-    <div class="sheet__head">
-        <h2 id="@($"{Id}-title")" class="sheet__title">@Title</h2>
-        <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
-    </div>
+<div id="@Id" popover class="more-menu" role="dialog" aria-labelledby="@($"{Id}-title")" data-more-sheet data-more-menu>
+    <h2 id="@($"{Id}-title")" class="visually-hidden">@Title</h2>
     @ChildContent
+    <button type="button" class="more-row more-menu__close" popovertarget="@Id" popovertargetaction="hide"><span>@T["Common.Close"]</span></button>
 </div>
 
 @code {
-    /// <summary>The sheet's id.</summary>
+    /// <summary>The menu's id.</summary>
     [Parameter, EditorRequired] public string Id { get; set; } = "";
 
-    /// <summary>The sheet's heading.</summary>
+    /// <summary>The menu's heading, for screen readers.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
     /// <summary>Accessible name of the "⋯" button.</summary>

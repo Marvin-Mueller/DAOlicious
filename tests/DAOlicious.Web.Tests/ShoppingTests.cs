@@ -221,6 +221,31 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task LineTheRecipeLeavesOut_IsNamedUnderTheList_AndBoughtOnATap()
+    {
+        _query.Setup("nudeln", new RecipeDetail(
+            "nudeln", "Nudeln", "manual", Verdict.Yellow, false,
+            [new("200 g Nudeln", "nudeln", 200, "g", "Defining"), new("50 ml Sahne", "sahne", 50, "ml", "Supporting")],
+            [new("Sahne", "supporting", "WellTolerated", [], false, "High", null, CanonicalName: "sahne")],
+            []));
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+
+        var added = await PostAsync("/recipe/nudeln", "/shopping/recipes", new() { ["recipeId"] = "nudeln" });
+
+        Assert.Equal("/recipe/nudeln?shopping=1", added.Headers.Location?.OriginalString);
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
+        Assert.Contains("Weggelassen:", page, StringComparison.Ordinal);
+        Assert.Contains("Sahne trotzdem kaufen", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("- Sahne", page, StringComparison.Ordinal);
+
+        _ = await PostAsync("/shopping", ShoppingEndpoints.LeftOutPath, new() { ["key"] = "SAHNE" });
+
+        page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
+        Assert.DoesNotContain("Weggelassen:", page, StringComparison.Ordinal);
+        Assert.Contains("- Sahne 50 ml (kein Ersatz bekannt, für Robin)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task OpenLines_AreGroupedByDepartment_InWalkingOrder()
     {
         _list.SetRecipe("x",

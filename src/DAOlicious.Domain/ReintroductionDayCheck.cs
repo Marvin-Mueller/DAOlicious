@@ -64,7 +64,7 @@ public static class ReintroductionDayCheck
         ArgumentNullException.ThrowIfNull(suspects);
         ArgumentNullException.ThrowIfNull(entries);
         var all = entries.ToList();
-        var done = ReintroductionFoodResult.Finished(all).Select(f => f.Food).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var done = ReintroductionFoodResult.Finished(all).Select(f => f.Food).ToList();
         var marked = all
             .Where(e => e is { Kind: DiaryKind.Meal, IsTest: true, TestId: null })
             .OrderByDescending(e => e.At)
@@ -73,7 +73,7 @@ public static class ReintroductionDayCheck
         [
             .. (settings.NotTolerated ?? [])
                 .Concat(suspects.Where(s => !settings.DoesNotTolerate(s)))
-                .Concat(marked.Where(m => !done.Contains(m.Trim())))
+                .Concat(marked.Where(m => !done.Any(food => TasteRule.MatchesWhole(m, food))))
                 .Select(w => w.Trim())
                 .Where(w => w.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase),
