@@ -284,9 +284,9 @@ evtl. Saucenbinder	saucenbinder
 2 EL Estragonessig	estragonessig
 2 EL Apfel-Essig	apfel-essig
 2 EL Branntwein-Essig	branntwein-essig
-Gurke, Apfel, Essig	gurke
-Rosinen, Rum, Essig	rosinen
-Zwiebel, Rotwein, Essig	zwiebel
+Gurke, Apfel, Essig	gurke und apfel und essig
+Rosinen, Rum, Essig	rosinen und rum und essig
+Zwiebel, Rotwein, Essig	zwiebel und rotwein und essig
 50 g Rosinen	rosinen
 2 cl Rum	rum
 2 EL Amaretto	amaretto
@@ -612,7 +612,7 @@ Butter zum Ausbraten	butter
 100 g Hirsemehl	hirsemehl
 100 g Hirse-Mehl	hirse-mehl
 80 g Hirsegrieß	hirsegrieß
-50 g Hirse, 200 g Mehl	hirse
+50 g Hirse, 200 g Mehl	hirse und mehl
 2 Scheiben Hirsebrot	hirsebrot
 2 Hirsebrötchen	hirsebrötchen
 250 g Hirsenudeln	hirsenudeln
@@ -851,7 +851,7 @@ Kaliumhydrogensulfit	kaliumhydrogensulfit
 1 Roggenmischbrot	roggenmischbrot
 300 g Weizenvollkornmehl	weizenvollkornmehl
 200 g Roggen-Weißmehl	roggen-weißmehl
-Roggen, Mehl	roggen
+Roggen, Mehl	roggen und mehl
 1 Pack Blätterteig	blätterteig
 2 Nori-Blätter	noriblätter
 2 Nori Blätter	noriblätter
@@ -937,7 +937,7 @@ etwas blaue Lebensmittelfarbe	blaue lebensmittelfarbe
 1 TL Gulaschgewürz	gulaschgewürz
 1 TL Steakgewürz	steakgewürz
 400 g Gyros	gyros
-500 g Hackfleisch, Gewürze	hackfleisch
+500 g Hackfleisch, Gewürze	hackfleisch und gewürz
 50 g Kräuterbutter	kräuterbutter
 1 Butternuss	butternuss
 4 Butternussecken	butternussecken
@@ -982,7 +982,7 @@ etwas blaue Lebensmittelfarbe	blaue lebensmittelfarbe
 500 g Mehlkartoffeln	mehlkartoffeln
 3 Mehlbirnen	mehlbirnen
 50 g Kokos-Mehl	kokos-mehl
-50 g Kokos, Mehl	kokos
+50 g Kokos, Mehl	kokos und mehl
 1 Bierrettich	bierrettich
 2 Ochsenherzkarotten	ochsenherzkarotten
 2 Ochsenherztomaten	ochsenherztomaten
@@ -1567,7 +1567,7 @@ Käse (z. B. Tofu)	käse
 2 Käse-Stängchen	käse-stängchen
 2 Edamer-Stangen	edamer-stangen
 Parmesan (1 Stange)	parmesan
-100 g Mandeln, 1 Stange Zimt	mandel
+100 g Mandeln, 1 Stange Zimt	mandel und zimt
 Butter, Schnecken	butter
 200 g Butter für die Nussecken	butter
 50 g Zucker für die Haselnussecken	zucker
@@ -1616,7 +1616,7 @@ Butter, Schnecken	butter
 500 ml Hafer-Milch	hafer-milch
 1 l Hanfmilch	hanfmilch
 200 ml Sahne mit Hafer	sahne mit hafer
-200 g Reis, Sahne	reis
+200 g Reis, Sahne	reis und sahne
 300 ml Mandel-Sahne-Sauce	mandel-sahne-sauce
 1 Stück Mandelsahne-Torte	mandelsahne-torte
 200 ml Haselnuss-Sahne	haselnuss-sahne
@@ -1811,9 +1811,9 @@ Butter, Schnecken	butter
 200 g planted.chicken	planted.chicken
 2 planted.schnitzel	planted.schnitzel
 200 g Erbsenprotein-Hack	erbsenprotein-hack
-200 g Tofu, 200 g Hackfleisch	tofu
+200 g Tofu, 200 g Hackfleisch	tofu und hackfleisch
 300 g Tofu-Hackfleisch-Mischung	tofu-hackfleisch-mischung
-200 g Quorn, 200 g Chicken	quorn
+200 g Quorn, 200 g Chicken	quorn und chicken
 300 g Tofu-Hackfleisch-Suppe	tofu-hackfleisch-suppe
 300 g Quorn-Hackfleisch-Mischung	quorn-hackfleisch-mischung
 1 Tofu-Hackbraten	tofu-hackbraten
@@ -1856,7 +1856,7 @@ Butter, Schnecken	butter
 200 ml Köttbullar-Sauce	köttbullar-sauce
 200 ml Köttbullar-Rahmsauce	köttbullar-rahmsauce
 400 g Köttbullar + Sauce	köttbullar + sauce
-200 g Lachs, Pulled Pork	lachs
+200 g Lachs, Pulled Pork	lachs und pulled pork
 200 g Tofu, Cordon bleu	tofu
 200 g Lachs + Spareribs	lachs + spareribs
 200 g Lachs, Filet	lachs
@@ -1916,7 +1916,7 @@ vegane Basler Leckerli	vegane basler leckerli
 100 g Berner Haselnussleckerli	berner haselnussleckerli
 100 g Berner Honigleckerli	berner honigleckerli
 100 g Bernerläckerli	bernerläckerli
-50 g Haselnuss, Leckerli	haselnuss
+50 g Haselnuss, Leckerli	haselnuss und leckerli
 1 EL Leckerli-Gewürz	leckerli-gewürz
 4 Schweinsplätzli	schweinsplätzli
 4 Fischplätzchen	fischplätzchen
