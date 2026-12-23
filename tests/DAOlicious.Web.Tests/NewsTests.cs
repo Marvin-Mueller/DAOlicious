@@ -569,12 +569,12 @@ public sealed class NewsTests : IDisposable
     }
 
     [Fact]
-    public async Task HelpPage_ShowsTheRunningVersion_LinkedToNews()
+    public async Task HelpPage_ShowsTheRunningVersion_AndLinksToNews()
     {
         var html = await Get("/help", "dao-lang=en");
 
-        var expected = $"<a href=\"/news\">Version {NewsCatalog.Shared.Latest} · dev</a>";
-        Assert.Contains(expected, html, StringComparison.Ordinal);
+        Assert.Contains($">Version {NewsCatalog.Shared.Latest} · dev</span>", html, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"/news\" class=\"row", html, StringComparison.Ordinal);
     }
 
     private async Task<string> Get(string url, string? cookie)

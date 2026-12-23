@@ -8,15 +8,12 @@ namespace DAOlicious.Web.Diary;
 /// Every person's food and symptom diary in <c>food-diary.json</c> next to the profiles
 /// (ADR 0025). Health data: read through <see cref="DiaryAccess"/> only. All changes are
 /// serialised (under the household's gate when one is given, ADR 0027); entries older than
-/// <see cref="KeepDays"/> are dropped on the next change.
+/// <see cref="DiaryEntry.KeepDays"/> are dropped on the next change.
 /// </summary>
 public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "food-diary.json";
-
-    /// <summary>How long entries are kept (two years: enough for the doctor, not forever).</summary>
-    public const int KeepDays = 730;
 
     private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<DiaryEntry> _file = new(filePath, stamp);
@@ -156,17 +153,47 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
     }
 
     /// <summary>
+    /// Sets or clears single chips of one day's mark and keeps the others. The day's current mark
+    /// is read inside the same change, so two posts at once (two devices, a queued tap) both count.
+    /// </summary>
+    /// <param name="at">The moment the mark is stored at (noon of the day).</param>
+    /// <param name="change">The day's marks before, to the marks after.</param>
+    /// <param name="localDate">Day of a moment in the household's zone.</param>
+    /// <param name="now">Now, for the retention.</param>
+    public void ChangeDayMark(string personId, DateTimeOffset at, Func<DayFactors, DayFactors> change, Func<DateTimeOffset, DateOnly> localDate, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        ArgumentNullException.ThrowIfNull(localDate);
+        var day = localDate(at);
+        Change(now, all =>
+        {
+            bool OfDay(DiaryEntry e)
+            {
+                return e.Kind == DiaryKind.DayMark && string.Equals(e.PersonId, personId, StringComparison.Ordinal) && localDate(e.At) == day;
+            }
+
+            var current = DiaryDays.Marked(all.Where(OfDay), localDate).GetValueOrDefault(day);
+            var mark = Cleaned(new DiaryEntry("", personId, at, DiaryKind.DayMark, Factors: change(current)));
+            _ = all.RemoveAll(OfDay);
+            if (mark.IsValid)
+            {
+                all.Add(mark);
+            }
+        });
+    }
+
+    /// <summary>
     /// Adds the entries of a restored ZIP: only those of <paramref name="people"/> (whose diary
     /// the restoring account may see, <see cref="DiaryAccess"/>), cleaned like new entries, and
     /// only ones not already there (same id), so a restore never removes or doubles an entry.
-    /// Entries older than <see cref="KeepDays"/> are not taken. Returns how many were added.
+    /// Entries older than <see cref="DiaryEntry.KeepDays"/> are not taken. Returns how many were added.
     /// </summary>
     public int Restore(IEnumerable<DiaryEntry> entries, IReadOnlySet<string> people, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(people);
         var candidates = entries
-            .Where(e => !string.IsNullOrWhiteSpace(e.Id) && people.Contains(e.PersonId) && e.At >= now.AddDays(-KeepDays))
+            .Where(e => !string.IsNullOrWhiteSpace(e.Id) && people.Contains(e.PersonId) && e.At >= now.AddDays(-DiaryEntry.KeepDays))
             .Select(Cleaned)
             .Where(e => e.IsValid)
             .ToList();
@@ -218,7 +245,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
         {
             var all = Load().ToList();
             change(all);
-            _ = all.RemoveAll(e => e.At < now.AddDays(-KeepDays));
+            _ = all.RemoveAll(e => e.At < now.AddDays(-DiaryEntry.KeepDays));
             _file.Save(all);
         }
     }

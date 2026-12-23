@@ -1699,7 +1699,8 @@ fieldset.field > .field__label { padding: 0; }
 
 /* Single choice as a wrap of chips (category filter); the radio sits inside the label. */
 .chip-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.chip-choices .chip:has(input:checked) {
+.chip-choices .chip:has(input:checked),
+.chip-choices .chip[aria-pressed="true"] {
     background: var(--color-accent-soft);
     border-color: var(--color-accent);
     color: var(--color-accent);
@@ -1730,7 +1731,7 @@ fieldset.field > .field__label { padding: 0; }
 
 /* Person settings: allergies as chips (checkbox inside the label), the rest behind "more". */
 .chip__check { display: none; }
-.chip-choices .chip:has(input:checked) .chip__check { display: inline-block; }
+.chip-choices .chip:is(:has(input:checked), [aria-pressed="true"]) .chip__check { display: inline-block; }
 .more { margin-top: var(--space-3); }
 .more__summary {
     display: inline-flex;

@@ -33,6 +33,7 @@
                 {
                     <Icon Name="@settings.Icon" />
                 }
+                <ChefHat PersonId="@Me?.Id" />
             </a>
         }
     </div>
@@ -65,6 +66,12 @@
 </main>
 
 <NavMenu />
+
+@* Where the easter eggs play (css/eggs.css), above the page and without taking taps. Permanent:
+   a page patched while one is playing leaves it alone. *@
+<div id="egg-stage" class="egg-stage" aria-hidden="true" data-permanent="egg-stage">
+    <div class="pull-logo"><LogoBloom /></div>
+</div>
 
 @* Floating search (prototype): while the tab bar is shrunk on a phone, a round glass search
    button sits at the right; a tap opens it into a field, Enter or a second tap searches the
@@ -100,16 +107,19 @@
 
     private bool IsSettings => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].StartsWith("profile", StringComparison.Ordinal);
 
+    // The person of the profile button. A signed-in id that matches no one (the person was
+    // deleted) gives the icon, never another person's initial.
+    private DAOlicious.Domain.PersonProfile? Me =>
+        DAOlicious.Web.Accounts.SignedIn.PersonId(Http) is { } id
+            ? Audiences.People.FirstOrDefault(p => p.Id == id)
+            : Audiences.People.FirstOrDefault();
+
     // First letter of the signed-in person's name, upper case in the page's language.
     private string? Initial
     {
         get
         {
-            var id = DAOlicious.Web.Accounts.SignedIn.PersonId(Http);
-            var people = Audiences.People;
-            // A signed-in id that matches no one (the person was deleted) shows the icon, never
-            // another person's initial.
-            var name = (id is null ? people.FirstOrDefault() : people.FirstOrDefault(p => p.Id == id))?.Name?.Trim();
+            var name = Me?.Name?.Trim();
             return string.IsNullOrEmpty(name)
                 ? null
                 : System.Globalization.StringInfo.GetNextTextElement(name).ToUpper(System.Globalization.CultureInfo.CurrentCulture);

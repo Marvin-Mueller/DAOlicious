@@ -68,7 +68,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 | 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | done, see "Lock screen timers as built" |
 | 18e-3 `app-widgets` | Android: home screen widgets for today's dishes and the open shopping lines, in C# | 18c-4d | done, see "Home screen widgets as built" |
 | 18e-3b `app-widgets-iphone` | The same two widgets on the iPhone with WidgetKit, reading the same `HomeGlance` from an app group | 18e-2 (brings the widget extension) | open |
-| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | open |
+| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | done, see "Health apps as built" |
 
 **Running timers as built (18e-1).** `TimerAlarms` posts a silent, ongoing notification with the
 system's own countdown (`Chronometer`) next to the alarm it sets, so nothing in the app has to run
@@ -101,6 +101,11 @@ Focus. Older systems, the Mac and an alarm the system refuses keep the notificat
   ring has the system's stop button; the finished timer stays in the app until it is dismissed there, as after
   a notification. A tap opens the step.
 - The colour is the app's accent from `tokens.css`, handed over with each timer; the texts come from the page.
+- **Not seen yet: the countdown and the ring.** The iOS 27 simulator denies the permission without ever asking
+  (a [known fault](https://developer.apple.com/forums/thread/849449) of the simulator, iPhones ask). Checked in it
+  (run 51205969407): both Swift parts are in the app, C# and Swift hear each other, and after a refusal the
+  timers go on without an alarm. The question, the look on the lock screen and in the Dynamic Island, the ring on
+  silent, one more minute and the tap need a real iPhone at 18g.
 
 **Home screen widgets as built (18e-3).** Two widgets, "Today" (the day's dishes, each with the verdict
 for its own party and, unless only one person ever eats, whom that is) and "Shopping" (the open lines and how many there are). A tap opens the recipe, the
@@ -128,6 +133,33 @@ week or the list.
 
 Rejected: a widget that reads the household's database itself (it would have to rate, and to know who is
 signed in, which asks the server), and a scrolling list (needs a service of its own below Android 12).
+
+**Health apps as built (18e-4).** The "⋯" of a meal with nutrition values has a row "Add to Apple Health"
+or "Add to Health Connect", and once it is there "Remove from ...". `DiaryHealthRow` (`DAOlicious.UI`) is the row,
+`HealthLog` (`DAOlicious.App.Core`) the logic, `Health/HealthStore` in the app writes, one file per platform.
+
+- **One tap per meal, as with the shortcut.** Nothing is written on its own. Only the account's own diary
+  has the row, because the values are about the body of the phone's owner.
+- **Same numbers as the web.** `HealthMeal` (`DAOlicious.Runtime`) rounds and turns salt into sodium for both.
+- **Never twice.** What is written carries the diary entry's id; writing again replaces it.
+- **Deleting an entry** takes its values out too, also when it was deleted on the web or another
+  device: `HealthLog` starts with the app, compares then and after every sync, and tries again after a failure.
+  It leaves a meal alone when its person's diary is not in the answer, and when the entry got too old
+  for the diary (`DiaryEntry.KeepDays`, a week of margin): nobody deleted that one.
+- **What was written is noted on the device**, before the writing, so a meal is never in the health app
+  unknown to the app: entry, person, time and which values. While one of these values can no longer be deleted
+  because the person turned it off, the meal does not count as removed. Signing out forgets the notes, and
+  the values then stay in the health app.
+- **Write only.** The app asks for no permission to read. On an iPhone each value can be allowed alone; only
+  the allowed ones are written. Without any, the row says where to allow it.
+- **Health Connect from Android 14**, where it is part of the system. Below that it is a separate app with a
+  library of its own; the row does not show there, nor on a Mac.
+- For 18g: the HealthKit capability needs the team's profile, and Google Play asks for a declaration of the
+  health permission. `HealthPrivacyActivity` is the page Android demands for it.
+- **Not yet seen on an iPhone:** the unsigned simulator build has no `application-identifier` entitlement, so
+  HealthKit refuses to ask ("Missing application-identifier entitlement"). Check asking, writing and removing
+  with the first signed build (18g).
+- The web keeps its shortcut for the installed web app.
 
 ### 18h `native-store-map` (big wish)
 
@@ -614,6 +646,8 @@ what to use instead, and the running timers with "+1 min" and cancel.
 - **Not seen yet:** phone and watch talking to each other. CI has no paired simulators, so that part is only compiled;
   the script's side is tested in the browser (`e2e/tests/app-watch-link.spec.ts`). It needs a look on a real pair at 18g.
   Then also check that a tap that felt like a failure, while the phone's page slept, is not carried out later.
+  And turn pages on both sides at once, and with the phone out of reach: both have to end on the same step.
+  Not seen in a picture either: a step's remark, and the timer list's line about the iPhone being away.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

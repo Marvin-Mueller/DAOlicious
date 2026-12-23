@@ -23,11 +23,34 @@ public sealed partial class TraitMatcher
                     || NamesTopping(match, text, Fold(JoinHyphens(PartAt(match.End - match.Entry.Key.Length, canonical, raw).Part))));
     }
 
-    private static bool IsInPurpose((TraitEntry Entry, int End) bake, string text, string canonical, string raw)
+    /// <summary>"Butter für die Gemüsequiche", "Mürbeteig für die Gemüsequiche": the vegetables go with the bake they fill.</summary>
+    private static bool IsMixtureOfPurposeBake(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw) =>
+        match.Entry.Mixture
+        && BakeOfMixture(match, found, text) is { } bake
+        && (IsPurposeBake(bake, found, text, canonical, raw) || IsInPurpose(bake, text, canonical, raw, ofDough: true));
+
+    /// <summary>The bake a mixture is the filling of ("<b>Gemüse</b>quiche"): the mixture is in the line only when that bake is.</summary>
+    private static (TraitEntry Entry, int End)? BakeOfMixture(
+        (TraitEntry Entry, int End) mixture, List<(TraitEntry Entry, int End)> found, string text)
+    {
+        foreach (var bake in found.Where(f => f.Entry.Bake))
+        {
+            var start = bake.End - bake.Entry.Key.Length;
+            if (start == mixture.End || (start == mixture.End + 1 && text[mixture.End] == ' '))
+            {
+                return bake;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsInPurpose((TraitEntry Entry, int End) bake, string text, string canonical, string raw, bool ofDough = false)
     {
         var start = bake.End - bake.Entry.Key.Length;
         var (part, offset) = PartAt(start, canonical, raw);
-        return PurposeSpans(part, raw).Any(span => !span.OfDough && span.Start <= start - offset && start - offset < span.End
+        return PurposeSpans(part, raw).Any(span => span.OfDough == ofDough && span.Start <= start - offset && start - offset < span.End
             && !(start - offset >= span.NounEnd && IsUninflectedBreaded(bake, text)));
     }
 
@@ -142,13 +165,30 @@ public sealed partial class TraitMatcher
     /// <summary>What a hyphen makes of a bake ("Torten-<b>Guss</b>"): something put on it or used for it.</summary>
     private static readonly string[] Toppings = ["guss", "glasur", "deko", "ueberzug", "gewuerz", "aroma", "fett", "form", "creme"];
 
+    /// <summary>"Nussecken-<b>Fettarm</b>" is still the pastry.</summary>
+    private static readonly string[] NoToppings = ["fettarm", "fettfrei", "fettreduziert"];
+
+    /// <summary>
+    /// What a pastry holds without its filling. With an ending or in two words only such a pastry is dropped:
+    /// "Haselnuss-Schnecken-Glasur" keeps the nut that its name may put into the glaze.
+    /// </summary>
+    private const FoodTraits PlainPastry =
+        FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans;
+
+    /// <summary>What a bake may end in before the hyphen ("Kokosecke<b>n</b>-Glasur").</summary>
+    private static readonly string[] BakeEndings = ["", "n", "s", "e", "en", "er"];
+
     private static bool NamesTopping((TraitEntry Entry, int End) match, string text, string joined)
     {
-        var next = match.End + 1;
-        return next < text.Length
-            && text[match.End] == ' '
-            && Toppings.Any(t => text.AsSpan(next).StartsWith(t, StringComparison.Ordinal)
-                && joined.Contains(match.Entry.Key + t, StringComparison.Ordinal));
+        var wordEnd = WordEnd(text, match.End);
+        var ending = text[match.End..wordEnd];
+        var isPlain = match.Entry.Contains != FoodTraits.None && (match.Entry.Contains & ~PlainPastry) == FoodTraits.None;
+        return wordEnd < text.Length
+            && (isPlain || (ending.Length == 0 && !match.Entry.Key.Contains(' ', StringComparison.Ordinal)))
+            && BakeEndings.Contains(ending, StringComparer.Ordinal)
+            && !StartsWithAny(NoToppings, text[(wordEnd + 1)..])
+            && Toppings.Any(t => text.AsSpan(wordEnd + 1).StartsWith(t, StringComparison.Ordinal)
+                && ContainsKey(joined, string.Empty, match.Entry.Key, ending + t));
     }
 
     /// <summary>

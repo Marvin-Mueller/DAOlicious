@@ -61,9 +61,7 @@ public sealed partial class TimerAlarms
 
     private static async Task<bool> AreNotificationsHeardAsync()
     {
-        File.AppendAllText(Path.Combine(FileSystem.AppDataDirectory, "probe.txt"), "notification settings asked\n");
         var settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync();
-        File.AppendAllText(Path.Combine(FileSystem.AppDataDirectory, "probe.txt"), "notification settings " + settings.AuthorizationStatus + "\n");
         return settings is { AuthorizationStatus: UNAuthorizationStatus.Authorized, SoundSetting: UNNotificationSetting.Enabled };
     }
 

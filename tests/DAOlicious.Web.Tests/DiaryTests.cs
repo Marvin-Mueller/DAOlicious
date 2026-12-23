@@ -84,7 +84,7 @@ public sealed class DiaryStoreTests : IDisposable
     public void OldEntries_AreDroppedOnTheNextChange()
     {
         var store = new DiaryStore(FilePath);
-        _ = store.Add(Meal("kim", Now.AddDays(-DiaryStore.KeepDays - 1)), Now.AddDays(-DiaryStore.KeepDays - 1));
+        _ = store.Add(Meal("kim", Now.AddDays(-DiaryEntry.KeepDays - 1)), Now.AddDays(-DiaryEntry.KeepDays - 1));
         _ = store.Add(Meal("kim", Now), Now);
 
         _ = Assert.Single(store.For("kim"));

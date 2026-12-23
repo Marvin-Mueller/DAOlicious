@@ -1,7 +1,10 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Planning
-@* One day of the diary: its name and energy, the day row (what the slot brings) and its entries. *@
+@* One day of the diary: its name and energy, the day row (what the slot brings) and its entries.
+   A day with neither (today before anything is logged) is left out. *@
+@if (Day.Rows.Count > 0 || DayRow is not null)
+{
 <section class="diary-day" aria-labelledby="diary-day-@Day.Date.DayNumber">
     <h2 id="diary-day-@Day.Date.DayNumber" class="plan-day__title diary-day__title">
         <span>@PlanDates.Relative(Day.Date, Today, T)</span>
@@ -21,6 +24,7 @@
         }
     </ul>
 </section>
+}
 
 @code {
     /// <summary>The day.</summary>

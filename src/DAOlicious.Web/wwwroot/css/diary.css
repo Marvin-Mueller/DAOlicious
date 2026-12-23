@@ -24,6 +24,13 @@
 .diary-today__mood .segmented__item:disabled { cursor: default; opacity: 0.5; }
 
 .diary__add-meal { margin: var(--space-3) 0 var(--space-6); }
+.diary__else { margin: 0 0 var(--space-6); }
+.diary__else .section__title { padding: 0; margin-bottom: var(--space-3); }
+.diary__else > .hint { margin: var(--space-2) 0 0; }
+.diary__else:not(:has([aria-pressed="true"])) > .hint { visibility: hidden; }
+.diary__else-chip { display: contents; }
+.diary__fold > .fold__summary { font-weight: var(--weight-medium); color: var(--color-text-2); }
+.diary__fold > .fold__summary > span { flex: 1; }
 
 .diary__days { display: grid; gap: var(--space-6); }
 .diary-item {
@@ -53,8 +60,11 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary-strength--3 { color: var(--color-stop); }
 
 .diary__older { margin-top: var(--space-4); }
-.diary__visibility { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-8); }
-.diary__visibility .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }
+.diary__visibility, .diary-health__state .hint { display: flex; align-items: flex-start; gap: var(--space-2); }
+.diary__visibility { margin-top: var(--space-8); }
+/* Lines up with the row above it in the entry's "⋯" (DiaryHealthRow). */
+.diary-health__state .hint { margin-inline: var(--space-4); }
+.diary__visibility .icon, .diary-health__state .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }
 
 .tried__diary { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font: var(--type-footnote); }
 .tried__diary .icon { width: 1rem; height: 1rem; }

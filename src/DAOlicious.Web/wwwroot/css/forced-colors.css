@@ -56,6 +56,7 @@
         /* Chosen: chips, segments, the active tab, pressed answers, a running timer. */
         .chip:is([aria-pressed="true"], [aria-current="true"]),
         .chip-choices .chip:has(input:checked),
+        .chip-choices .chip[aria-pressed="true"],
         .segmented__item[aria-current="page"],
         .segmented--radio .segmented__item:has(input:checked),
         .nav-item.active,

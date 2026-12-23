@@ -15,6 +15,8 @@ public class ProductAnswerTests
     private static FlaggedIngredient Flag(string name, ToleranceClass histamine = ToleranceClass.WellTolerated, LactoseLoad lactose = LactoseLoad.None) =>
         new(name, StructuralRole.Defining, histamine, HistamineMechanisms.None, false, lactose, null, CanonicalName: name);
 
+    private static FlaggedIngredient Gap(string name, KnowledgeGap gap) => Flag(name) with { Gap = gap };
+
     private static ProductFacts Facts(
         IReadOnlyList<ProductLabelLine> lines,
         IReadOnlyList<FlaggedIngredient>? flags = null,
@@ -103,6 +105,150 @@ public class ProductAnswerTests
         var answer = ProductAnswer.For(Facts([Line("Aroma"), Line("Salz")], unknown: ["Aroma"]), [Histamine]);
 
         Assert.Equal(["Aroma"], answer.Missing);
+    }
+
+    [Fact]
+    public void UncheckedAllergens_AreNotSure_AndNamed_ForSomeoneWhoAvoidsThem()
+    {
+        var facts = Facts([Line("Wasser"), Line("Aroma")], [Gap("Aroma", KnowledgeGap.Allergens)]);
+
+        foreach (var person in new[] { Nuts, Lactose })
+        {
+            var answer = ProductAnswer.For(facts, [Histamine, person]);
+
+            Assert.Null(answer.Verdict);
+            Assert.Equal(["Aroma"], answer.Unchecked);
+            Assert.Empty(answer.Missing);
+        }
+    }
+
+    [Fact]
+    public void UncheckedAllergens_DoNotMatter_ForHistamineOnlyOrWhoToleratesTheFood()
+    {
+        var facts = Facts([Line("Aroma")], [Gap("Aroma", KnowledgeGap.Allergens)]);
+        var tolerant = Nuts with { Tolerated = ["Aroma"] };
+
+        foreach (var person in new[] { Histamine, tolerant })
+        {
+            var answer = ProductAnswer.For(facts, [person]);
+
+            Assert.Equal(Verdict.Green, answer.Verdict);
+            Assert.Empty(answer.Unchecked);
+        }
+    }
+
+    [Fact]
+    public void RedBeatsUncheckedAllergens_ButStillNamesThem()
+    {
+        var facts = Facts(
+            [Line("Milch"), Line("Aroma")], [Flag("Milch", lactose: LactoseLoad.High), Gap("Aroma", KnowledgeGap.Allergens)]);
+
+        var answer = ProductAnswer.For(facts, [Lactose]);
+
+        Assert.Equal(Verdict.Red, answer.Verdict);
+        Assert.Equal(["Aroma"], answer.Unchecked);
+    }
+
+    [Fact]
+    public void CountedTraces_StillNameUncheckedAllergens()
+    {
+        var facts = Facts([Line("Aroma")], [Gap("Aroma", KnowledgeGap.Allergens)], traces: FoodTraits.Hazelnut);
+
+        var answer = ProductAnswer.For(facts, [Nuts with { TracesToo = FoodTraits.TreeNuts }]);
+
+        Assert.Equal(Verdict.Red, answer.Verdict);
+        Assert.Equal(["Aroma"], answer.Unchecked);
+    }
+
+    [Fact]
+    public void UnknownLine_IsNotAlsoNamedAsUnchecked()
+    {
+        var facts = Facts([Line("Gemüse")], [Gap("Gemüse", KnowledgeGap.Allergens)], ["Gemüse"]);
+
+        var answer = ProductAnswer.For(facts, [Nuts]);
+
+        Assert.Equal(["Gemüse"], answer.Missing);
+        Assert.Empty(answer.Unchecked);
+    }
+
+    [Fact]
+    public void Compound_LeavesTheQuestionToItsRecognisedContents()
+    {
+        var lines = new[] { Line("Gewürze"), Line("Pfeffer", nested: true), Line("Aroma", nested: true) };
+
+        var answer = ProductAnswer.For(
+            Facts(lines, [Gap("Aroma", KnowledgeGap.Allergens)], ["Gewürze"]), [Nuts]);
+
+        Assert.Null(answer.Verdict);
+        Assert.Empty(answer.Missing);
+        Assert.Equal(["Aroma"], answer.Unchecked);
+    }
+
+    [Theory]
+    [InlineData("Aroma", "Vanille")]
+    [InlineData("Hefeextrakt", "Salz")]
+    public void UncheckedAllergens_StayOpen_WhenTheBracketsAreRecognised(string name, string content)
+    {
+        var lines = new[] { Line("Zucker"), Line(name), Line(content, nested: true) };
+
+        var answer = ProductAnswer.For(Facts(lines, [Gap(name, KnowledgeGap.Allergens)]), [Lactose]);
+
+        Assert.Null(answer.Verdict);
+        Assert.Equal([name], answer.Unchecked);
+    }
+
+    [Fact]
+    public void LactoseFreeProduct_UncheckedAllergensDoNotMatter_ForLactoseOnly()
+    {
+        var answer = ProductAnswer.For(LactoseFreeMilkWithFlavouring(), [Lactose]);
+
+        Assert.Equal(Verdict.Green, answer.Verdict);
+        Assert.Empty(answer.Unchecked);
+    }
+
+    [Fact]
+    public void LactoseFreeProduct_UncheckedAllergensStillMatter_ForAnAvoidedTrait_WithoutTheIngestsMark()
+    {
+        foreach (var audience in new IntoleranceSettings[][] { [Nuts with { LactoseActive = true }], [Lactose, Nuts] })
+        {
+            var answer = ProductAnswer.For(LactoseFreeMilkWithFlavouring(), audience);
+
+            Assert.Null(answer.Verdict);
+            Assert.Equal(["Aroma"], answer.Unchecked);
+        }
+    }
+
+    [Fact]
+    public void LactoseFreeProduct_NamesUnknownLinesWithoutTheIngestsMark()
+    {
+        var facts = Facts([Marked("Würze")], unknown: ["Würze"]) with { LactoseFree = true };
+
+        Assert.Equal(["Würze"], ProductAnswer.For(facts, [Lactose]).Missing);
+    }
+
+    [Fact]
+    public void AFoodThatStandsOnTheLabelTwice_IsNamedOnce()
+    {
+        var lines = new[] { Line("Würze"), Line("Aroma"), Line("Hefeextrakt"), Line("Aroma"), Line("Würze") };
+        var flags = new[] { Gap("Aroma", KnowledgeGap.Allergens), Gap("Hefeextrakt", KnowledgeGap.Allergens) };
+
+        var answer = ProductAnswer.For(Facts(lines, flags, ["Würze"]), [Nuts]);
+
+        Assert.Equal(["Würze"], answer.Missing);
+        Assert.Equal(["Aroma", "Hefeextrakt"], answer.Unchecked);
+    }
+
+    private static ProductLabelLine Marked(string name) => Line(name) with { Raw = name + " (laktosefrei)" };
+
+    private static ProductFacts LactoseFreeMilkWithFlavouring() =>
+        Facts([Marked("Milch"), Marked("Aroma")], [Gap("Aroma", KnowledgeGap.Allergens)]) with { LactoseFree = true };
+
+    [Fact]
+    public void HistamineGap_IsNotNamedAsUnchecked()
+    {
+        var answer = ProductAnswer.For(Facts([Line("Aroma")], [Gap("Aroma", KnowledgeGap.Histamine)]), [Histamine, Nuts]);
+
+        Assert.Empty(answer.Unchecked);
     }
 
     [Theory]

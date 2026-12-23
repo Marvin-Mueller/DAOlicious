@@ -13,8 +13,11 @@ public sealed partial class DiaryEndpointTests
         _ = await PostAsync("/diary/test/start", ("personId", Person), ("pick", "Lactose:Milch"), ("start", "heute"));
         _ = await PostAsync("/diary/test/eaten", ("personId", Person), ("testId", TestId));
         var page = await PageAsync();
-        Assert.Contains("data-test-check", page, StringComparison.Ordinal);
-        Assert.Contains("Spielte noch etwas mit?", page, StringComparison.Ordinal);
+        var card = page[page.IndexOf("data-test-check", StringComparison.Ordinal)..];
+        card = card[..card.IndexOf("</form>", StringComparison.Ordinal)];
+        // Eaten today: today's marks are the chips on the page, so the check does not repeat (and overwrite) them.
+        Assert.DoesNotContain($"name=\"{DiaryDayEndpoints.FactorField}\"", card, StringComparison.Ordinal);
+        Assert.DoesNotContain(DiaryDayEndpoints.ShownField, card, StringComparison.Ordinal);
 
         var check = await PostAsync("/diary/test/no-symptoms", ("personId", Person), ("testId", TestId), (DiaryDayEndpoints.ShownField, "1"), (DiaryDayEndpoints.FactorField, "Alcohol"));
 

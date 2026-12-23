@@ -53,12 +53,40 @@ html:active-view-transition-type(rise)::view-transition-new(page) { animation-na
 html:active-view-transition-type(sink)::view-transition-old(page) { animation-name: page-sink; z-index: 1; }
 html:active-view-transition-type(sink)::view-transition-new(page) { animation-name: none; }
 
+/* "Kochen" grows into the cooking mode with the floating controls' spring, and the cooking
+   mode shrinks back into it (js/page-motion.js names both "cook"); the rest cross-fades. */
+html:active-view-transition-type(cook)::view-transition-group(cook) {
+    animation-duration: var(--dur-liquid);
+    animation-timing-function: var(--ease-liquid);
+    overflow: clip;
+    border-radius: var(--radius-card);
+}
+html:active-view-transition-type(uncook)::view-transition-group(cook) {
+    animation-duration: var(--dur-slow);
+    animation-timing-function: var(--ease-enter);
+}
+html:active-view-transition-type(cook)::view-transition-old(cook) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+html:active-view-transition-type(uncook)::view-transition-new(cook) { animation: page-fade-in var(--dur-page) var(--ease) both; }
+html:active-view-transition-type(cook)::view-transition-new(cook),
+html:active-view-transition-type(uncook)::view-transition-old(cook) {
+    height: 100%;
+    object-fit: cover;
+    animation: page-fade-in var(--dur-page) var(--ease) both;
+}
+html:active-view-transition-type(uncook)::view-transition-old(cook) { animation-name: page-fade-out; }
+html:active-view-transition-type(cook)::view-transition-group(cook),
+html:active-view-transition-type(uncook)::view-transition-group(cook) { z-index: 2; }
+html:active-view-transition-type(cook)::view-transition-old(page),
+html:active-view-transition-type(uncook)::view-transition-old(page) { animation-name: page-fade-out; }
+html:active-view-transition-type(cook)::view-transition-new(page),
+html:active-view-transition-type(uncook)::view-transition-new(page) { animation-name: page-fade-in; }
+
 /* By the viewport's width, not the page's: on wide screens the page column is narrower than the
    window, and 100% of it would stop short of the edge and then vanish. */
 @keyframes page-in-right   { from { transform: translateX(100vw); } }
-@keyframes page-drift-left { to   { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-drift-left { to   { transform: translateX(-28%); opacity: 0.6; } }
 @keyframes page-out-right  { to   { transform: translateX(100vw); } }
-@keyframes page-drift-in   { from { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-drift-in   { from { transform: translateX(-28%); opacity: 0.6; } }
 @keyframes page-fade-out  { to   { opacity: 0; } }
 @keyframes page-fade-in   { from { opacity: 0; } }
 @keyframes page-rise       { from { transform: translateY(100%); } }
@@ -114,7 +142,14 @@ html:active-view-transition::view-transition-new(section-dock):only-child {
             display var(--dur-page) allow-discrete;
         transform: translateY(100%);
     }
-    .sheet[popover]:popover-open { transform: none; }
+    /* Opening springs into place like the prototype's sheets; closing sinks without bounce. */
+    .sheet[popover]:popover-open {
+        transform: none;
+        transition:
+            transform var(--dur-liquid) var(--ease-liquid),
+            overlay var(--dur-page) allow-discrete,
+            display var(--dur-page) allow-discrete;
+    }
     @starting-style {
         .sheet[popover]:popover-open { transform: translateY(100%); }
     }

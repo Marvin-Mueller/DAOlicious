@@ -1,0 +1,37 @@
+@using DAOlicious.Web.Diary
+
+@* "Was sonst war" on the diary page: today's six day marks as toggle chips. Each chip is an
+   instant form (js/instant.js, ADR 0089): the tap shows at once and posts only that chip's
+   change (toggle + on) in the background, with its timeout, outbox and "Nicht gespeichert" when
+   it fails. Day-bound: an old stored copy of the page turns them off (sw.js). *@
+<section class="section diary__else" role="group" aria-labelledby="diary-else-title" data-tour="diary-else">
+    <h2 id="diary-else-title" class="section__title">@T["Diary.Else"]</h2>
+    <div class="chip-choices">
+        @foreach (var factor in DiaryEntry.FactorKinds)
+        {
+            var on = Marks.HasFlag(factor);
+            <form method="post" action="@DiaryDayEndpoints.Path" data-enhance data-instant="pressed" class="diary__else-chip">
+                <AntiforgeryToken />
+                <input type="hidden" name="personId" value="@PersonId" />
+                <input type="hidden" name="day" value="@Today.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
+                <input type="hidden" name="@DiaryDayEndpoints.ToggleField" value="@factor" />
+                <input type="hidden" name="@DiaryDayEndpoints.OnField" value="@(on ? "false" : "true")" data-instant-flip />
+                <button type="submit" class="chip" aria-pressed="@(on ? "true" : "false")" aria-describedby="diary-else-hint"
+                        data-factor="@factor" data-day-bound><Icon Name="check" Class="chip__check" />@DiaryText.Factor(factor, T)</button>
+            </form>
+        }
+    </div>
+    @* Always there, shown by CSS once a chip is on: its line is kept, so nothing moves on the first tap. *@
+    <p id="diary-else-hint" class="hint">@T["Diary.Day.NotCounted"]</p>
+</section>
+
+@code {
+    /// <summary>The person whose diary this is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>Today, in the household's time zone.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Today's stored marks.</summary>
+    [Parameter] public DayFactors Marks { get; set; }
+}

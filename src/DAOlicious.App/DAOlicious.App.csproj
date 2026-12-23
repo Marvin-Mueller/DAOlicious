@@ -136,10 +136,6 @@
     </ItemGroup>
   </Target>
 
-  <Target Name="Probe" AfterTargets="Build" Condition="'$(PhoneParts)' != ''">
-    <Exec Command="bash &quot;$(PhoneParts)/../Probe/probe.sh&quot; &quot;$(MSBuildProjectDirectory)/$(AppBundleDir)&quot;" StandardOutputImportance="high" ContinueOnError="true" />
-  </Target>
-
   <!--
     The Apple Watch app (18f) is Swift, because MAUI has no watchOS target (ADR 0037): Xcode builds it and it
     travels inside the iPhone app, which has to be signed around it. A signed device build is stage 18g.
