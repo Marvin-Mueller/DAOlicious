@@ -12,8 +12,14 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 internal static partial class NutritionalYeasts
 {
+    /// <summary>
+    /// Any gaps and dashes: the histamine lookup drops them all, so a spelling this misses
+    /// ("Hefe - Flocken") would be rated without ever naming its gluten.
+    /// </summary>
+    private const string Join = @"[\s\p{Pd}\u00AD\u2212]*";
+
     /// <summary>One gap or one hyphen: in "Melasse - Hefeflocken" the dash separates two foods.</summary>
-    private const string Join = @"(?:\s+|[\u002D\u2010\u2011])?";
+    private const string MolassesJoin = @"(?:\s+|[\u002D\u2010\u2011])?";
 
     private const string Flakes = $"(?:{Join}(?:würz|wuerz)?flocken?)";
 
@@ -23,7 +29,7 @@ internal static partial class NutritionalYeasts
     private const string English = $"(?:nutritional{Join}yeast(?:{Join}(?:flakes?|powder))?|yeast{Join}flakes?)";
 
     [GeneratedRegex(
-        $@"(?<!\p{{L}})(?:bio)?(?<molasses>melasse{Join})?(?:{German}|{English})(?!\p{{L}}|{Join}extra[kc]t)"
+        $@"(?<!\p{{L}})(?:bio)?(?<molasses>melasse{MolassesJoin})?(?:{German}|{English})(?!\p{{L}}|{Join}extra[kc]t)"
         + @"(?<molasses>\s+(?:auf|aus)\s+melasse(?:basis)?(?!\p{L}))?",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Name();

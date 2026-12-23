@@ -118,6 +118,27 @@ public sealed class PlainFoodNamesTests
             s => s.ToDisplay == "Hefeflocken auf Melassebasis" && s.Fixes!.Traits.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
     }
 
+    /// <summary>
+    /// The histamine lookup drops every gap and hyphen of a name, so a spelling the other lookups
+    /// miss would be rated without its gluten ever showing up.
+    /// </summary>
+    [Theory]
+    [InlineData("hefe|flocken")]
+    [InlineData("nähr|hefe")]
+    [InlineData("edel|hefe")]
+    [InlineData("nährhefe|flocken")]
+    [InlineData("edel|hefe|flocken")]
+    [InlineData("nutritional|yeast")]
+    [InlineData("yeast|flakes")]
+    public void NutritionalYeast_WrittenApart_KeepsItsReading(string parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        foreach (var gap in new[] { " ", "  ", "-", " - ", " -", "- ", "–", " – " })
+        {
+            NutritionalYeast_HasOneReading(parts.Replace("|", gap, StringComparison.Ordinal));
+        }
+    }
+
     [Theory]
     [InlineData("melasse-hefeflocken")]
     [InlineData("melasse hefeflocken")]
