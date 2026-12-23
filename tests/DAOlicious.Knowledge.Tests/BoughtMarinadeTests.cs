@@ -72,6 +72,12 @@ public sealed class BoughtMarinadeTests
         Assert.True(glutenFree.MayContain.HasFlag(FoodTraits.Mustard));
     }
 
+    [Theory]
+    [InlineData("wildfilet", "Wildfilet vom Hirsch, mariniert")]
+    [InlineData("hackfleisch", "mariniertes Hackfleisch vom Rind")]
+    public void NamedAnimal_StaysNoPorkInAMarinade(string name, string line) =>
+        Assert.False(Matcher.Match(name, line).MayContain.HasFlag(FoodTraits.Pork));
+
     [Fact]
     public void FreeFromWordOfAnotherFood_LeavesTheMarinadeOpen()
     {

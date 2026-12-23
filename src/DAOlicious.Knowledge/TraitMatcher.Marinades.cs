@@ -42,8 +42,18 @@ public sealed partial class TraitMatcher
     /// The marinade goes with its food, so that "glutenfreie Nudeln mit marinierter Pouletbrust" keeps the
     /// gluten of the marinade and "veganes Schnitzel, mariniert" loses the fish.
     /// </summary>
-    private static List<(TraitEntry Entry, int End)> WithMarinade(List<(TraitEntry Entry, int End)> found, string text) =>
-        found.ConvertAll(f => (f.Entry with { MayContain = f.Entry.MayContain | (MayOfMarinade([f.Entry], text) & ~f.Entry.Contains) }, f.End));
+    private static List<(TraitEntry Entry, int End)> WithMarinade(List<(TraitEntry Entry, int End)> found, string text)
+    {
+        if (MayOfMarinade([.. found.Select(f => f.Entry)], text) == FoodTraits.None)
+        {
+            return found;
+        }
+
+        // The species rules compare entries by reference, so one food named twice stays one entry.
+        var marinated = found.Select(f => f.Entry).Distinct<TraitEntry>(ReferenceEqualityComparer.Instance)
+            .ToDictionary(e => e, e => e with { MayContain = e.MayContain | (MayOfMarinade([e], text) & ~e.Contains) }, ReferenceEqualityComparer.Instance);
+        return found.ConvertAll(f => (marinated[f.Entry], f.End));
+    }
 
     /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
     [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?:e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
