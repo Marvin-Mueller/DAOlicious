@@ -54,10 +54,15 @@ internal static partial class ForeignFishStates
     private static readonly FrozenSet<string> PackSizes =
         FrozenSet.ToFrozenSet(["a", "an", "one", "two", "small", "medium", "large", "oz", "ounce", "ounces", "g", "gram", "grams", "ml", "lb"]);
 
-    /// <summary>What the cook does before patting the fish dry.</summary>
+    /// <summary>What the cook does with water before patting the fish dry. Gutting comes before real drying, too.</summary>
     private static readonly FrozenSet<string> Washing = FrozenSet.ToFrozenSet(
-        ["cleaned", "washed", "rinsed", "gutted", "scaled", "nettoye", "nettoyee", "nettoyes", "nettoyees", "lave", "lavee", "laves", "lavees",
-         "rince", "rincee", "rinces", "rincees", "vide", "videe", "vides", "videes"]);
+        ["cleaned", "washed", "rinsed", "nettoye", "nettoyee", "nettoyes", "nettoyees", "lave", "lavee", "laves", "lavees",
+         "rince", "rincee", "rinces", "rincees"]);
+
+    /// <summary>Words that add nothing to a food but end its name: "salt to taste", "salt the trout", "salt and salmon".</summary>
+    private static readonly FrozenSet<string> Joints = FrozenSet.ToFrozenSet(
+        ["and", "or", "ou", "et", "und", "oder", "to", "into", "in", "on", "off", "of", "without", "sans", "a", "an", "the", "each",
+         "de", "du", "des", "d", "la", "le", "les", "l", "au", "en", "about", "serve", "taste"]);
 
     private static readonly FrozenSet<string> Negations =
         FrozenSet.ToFrozenSet(["not", "no", "non", "never", "pas", "nicht", "kein", "keine", "keinen"]);
@@ -109,7 +114,7 @@ internal static partial class ForeignFishStates
         for (var at = 0; at < part.Length; at++)
         {
             if ((negation < 0 || at < negation)
-                && StateAt(part, at, word => IsFish(word) || (!IsState(word) && inNames.Contains(word))) is { } key
+                && StateAt(part, at, word => IsFish(word) || (!IsState(word) && inNames.Contains(word)), words) is { } key
                 && (fish.Count == 0 || fish.Exists(f => Between(part, at, f).All(IsKnown)))
                 && !(English.ContainsKey(part[at]) && at + 1 < part.Length && !IsKnown(part[at + 1])))
             {
@@ -120,7 +125,7 @@ internal static partial class ForeignFishStates
         return null;
     }
 
-    private static string? StateAt(string[] part, int at, Func<string, bool> isFish)
+    private static string? StateAt(string[] part, int at, Func<string, bool> isFish, AllergenFreeFoods words)
     {
         var word = part[at];
         var before = at > 0 ? part[at - 1] : null;
@@ -129,20 +134,32 @@ internal static partial class ForeignFishStates
         {
             "salted" => part.Contains("taste"),
             "sale" or "sales" => before is "on" or "for",
-            // "Smoked salt" is the salt; "smoked salt cod" is the fish.
-            _ when next == "salt" && English.ContainsKey(word) => at + 2 >= part.Length || !isFish(part[at + 2]),
+            // "Smoked salt" and "smoked sea salt" are the salt; "smoked salt cod" is the fish.
+            _ when English.ContainsKey(word) && SaltBehind(part, at) is { } salt => !NamesFishBehind(part, salt, isFish, words),
             // "Cleaned and dried", "rincée et séchée": patted dry.
-            _ => StateOf(word) == Dried && before is "and" or "et",
+            _ => StateOf(word) == Dried && (before is "and" or "et") && part[..at].Any(Washing.Contains),
         };
         return word switch
         {
             _ when isMeantOtherwise => null,
             _ when Packs.Contains(word) => IsPack(part[..at], next, isFish) ? Canned : null,
             // Only "salt cod" is salted; anywhere else the salt is what the cook adds.
-            "salt" => next is not null && isFish(next) ? Salted : null,
+            "salt" => NamesFishBehind(part, at, isFish, words) ? Salted : null,
             _ => StateOf(word),
         };
     }
+
+    private static int? SaltBehind(string[] part, int at) => part[(at + 1)..] switch
+    {
+        ["salt", ..] => at + 1,
+        ["sea", "salt", ..] => at + 2,
+        _ => null,
+    };
+
+    /// <summary>"Salt cod" and "salt Atlantic cod": only words that describe the fish stand between.</summary>
+    private static bool NamesFishBehind(string[] part, int at, Func<string, bool> isFish, AllergenFreeFoods words) =>
+        part.Skip(at + 1).SkipWhile(w => !isFish(w) && !Joints.Contains(w) && words.AddsNothingForeign(w)).FirstOrDefault() is { } word
+        && isFish(word);
 
     /// <summary>"1 can", "2 small tins", "can of trout", "tin salmon", but not the verb ("can be frozen", "you can use").</summary>
     private static bool IsPack(string[] before, string? next, Func<string, bool> isFish) =>

@@ -212,12 +212,13 @@ def fold_cured_fish_sauce(name: str) -> str:
 _FISH_SPICE_RE = re.compile(
     r"\b(?:(?:fish|salmon|trout|cod) (?:seasonings?|spices?|rubs?)"
     r"|seasonings? for fish|(?:epices|assaisonnement) (?:a|pour) poissons?)\b"
+    r"(?! (?:(?:rub|mix|blend|spice|seasoning)s? )*(?:[a-z]{3,}ed|crusts?|roasts?)\b)"
 )
 
 
 def fold_fish_spice(name: str) -> str:
-    """ "Fish seasoning" is a spice, like "Fischgewürz". The twin of ForeignFishSpices.cs;
-    ``name`` is normalized."""
+    """ "Fish seasoning" is a spice, like "Fischgewürz"; "salmon spice crusted" is the fish.
+    The twin of ForeignFishSpices.cs; ``name`` is normalized."""
     return _FISH_SPICE_RE.sub("gewuerz", name)
 
 

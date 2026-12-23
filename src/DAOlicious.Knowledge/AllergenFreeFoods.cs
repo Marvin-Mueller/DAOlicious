@@ -120,7 +120,8 @@ public sealed partial class AllergenFreeFoods
     {
         ArgumentNullException.ThrowIfNull(names);
         var own = names.SelectMany(n => n.Split(' ')).ToHashSet();
-        return EveryWord(SpoonRegex().Replace(TraitMatcher.Fold(line), " "), word => own.Any(name => TraitMatcher.IsWithCuts(name, word))
+        var folded = TraitMatcher.Fold(line);
+        return !StripsRegex().IsMatch(folded) && EveryWord(SpoonRegex().Replace(folded, " "), word => own.Any(name => TraitMatcher.IsWithCuts(name, word))
             || AddsNothingForeign(word));
     }
 
@@ -130,6 +131,10 @@ public sealed partial class AllergenFreeFoods
     /// <summary>A French spoon; its "soupe" must not pass as a word of its own ("soupe de saumon").</summary>
     [GeneratedRegex(@"\b(?:cuilleres?|c) a (?:soupe|cafe|s|c)\b")]
     private static partial Regex SpoonRegex();
+
+    /// <summary>"Fish strips" are mostly breaded; "cut into thin strips" and "strips of salmon" are a cut.</summary>
+    [GeneratedRegex(@"(?<!\b(?:in|into)(?: \p{L}+){0,2} )\bstrips\b(?! of\b)")]
+    private static partial Regex StripsRegex();
 
     private static bool EveryWord(string line, Func<string, bool> fits)
     {

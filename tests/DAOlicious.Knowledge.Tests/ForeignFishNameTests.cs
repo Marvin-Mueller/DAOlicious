@@ -38,7 +38,12 @@ public class ForeignFishNameTests
     [InlineData("salmon", ToleranceClass.Uncertain)]
     [InlineData("salmon fillets", ToleranceClass.Uncertain)]
     [InlineData("filet de saumon", ToleranceClass.Uncertain)]
-    [InlineData("haddock", ToleranceClass.Uncertain)]
+    [InlineData("haddock fillets", ToleranceClass.Uncertain)]
+    [InlineData("fresh haddock", ToleranceClass.Uncertain)]
+    [InlineData("fresh codfish", ToleranceClass.Uncertain)]
+    [InlineData("strips of salmon", ToleranceClass.Uncertain)]
+    [InlineData("fresh haddock fillets", ToleranceClass.Uncertain)]
+    [InlineData("fillet of haddock", ToleranceClass.Uncertain)]
     [InlineData("cod", ToleranceClass.Uncertain)]
     [InlineData("fresh fish", ToleranceClass.Uncertain)]
     [InlineData("dover sole", ToleranceClass.Uncertain)]
@@ -69,6 +74,10 @@ public class ForeignFishNameTests
     [InlineData("kippers", ToleranceClass.Avoid)]
     [InlineData("salt cod", ToleranceClass.Avoid)]
     [InlineData("morue", ToleranceClass.Avoid)]
+    [InlineData("saltfish", ToleranceClass.Avoid)]
+    [InlineData("codfish", ToleranceClass.Avoid)]
+    [InlineData("haddock", ToleranceClass.Avoid)]
+    [InlineData("filet de haddock", ToleranceClass.Avoid)]
     [InlineData("lox", ToleranceClass.Avoid)]
     [InlineData("stockfish", ToleranceClass.Avoid)]
     [InlineData("caviar", ToleranceClass.Avoid)]
@@ -85,6 +94,8 @@ public class ForeignFishNameTests
     [Theory]
     [InlineData("pickled herring")]
     [InlineData("fish stock")]
+    [InlineData("turbot stock")]
+    [InlineData("fish head stock")]
     [InlineData("canned trout")]
     [InlineData("fumet de poisson")]
     [InlineData("mackerel pie")]
@@ -115,6 +126,8 @@ public class ForeignFishNameTests
     [InlineData("creamy trout")]
     [InlineData("vegan salmon")]
     [InlineData("fish cutlets")]
+    [InlineData("fish strips")]
+    [InlineData("cod strips")]
     public void ForeignDish_LeavesHistamineAndAllergensOpen(string name) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(name, name));
 
@@ -149,7 +162,11 @@ public class ForeignFishNameTests
     [InlineData("trout or salmon", "1 trout or salmon", ToleranceClass.Uncertain)]
     [InlineData("trout", "1 trout (or salmon)", ToleranceClass.Uncertain)]
     [InlineData("trout or mackerel", "1 trout or mackerel", ToleranceClass.Avoid)]
-    [InlineData("haddock oder Forelle", "1 haddock oder Forelle", ToleranceClass.Uncertain)]
+    [InlineData("haddock oder Forelle", "1 haddock oder Forelle", ToleranceClass.Avoid)]
+    [InlineData("haddock", "300 g de haddock", ToleranceClass.Avoid)]
+    [InlineData("cod", "1 lb cod (or haddock fillets)", ToleranceClass.Uncertain)]
+    [InlineData("Schellfisch", "200 g Schellfisch (Haddock)", ToleranceClass.Uncertain)]
+    [InlineData("salmon", "400 g salmon, cut into thin strips", ToleranceClass.Uncertain)]
     public void SeveralNamesInALine_GoByTheStrictestFish(string name, string line, ToleranceClass expected)
     {
         Assert.Equal(expected, Kb.LookupProfile(name, line)!.Histamine.Class);
@@ -170,6 +187,9 @@ public class ForeignFishNameTests
     [InlineData("trout", "2 whole trout, cleaned, dried", KnowledgeGap.None)]
     [InlineData("trout", "2 trout, rinsed, dried", KnowledgeGap.Unknown)]
     [InlineData("trout", "2 trout, smoked salt", KnowledgeGap.None)]
+    [InlineData("trout", "2 trout, smoked sea salt", KnowledgeGap.None)]
+    [InlineData("trout", "salt the trout", KnowledgeGap.None)]
+    [InlineData("salmon", "400 g salmon (in stock)", KnowledgeGap.Unknown)]
     [InlineData("trout", "2 trout, with smoked paprika", KnowledgeGap.Histamine)]
     [InlineData("trout with smoked paprika", "2 trout with smoked paprika", KnowledgeGap.Histamine)]
     [InlineData("salmon and smoked paprika", "salmon and smoked paprika", KnowledgeGap.Histamine)]
@@ -195,6 +215,12 @@ public class ForeignFishNameTests
     [InlineData("cod", "100 g cod, dried")]
     [InlineData("cod", "cod, cleaned, dried cod")]
     [InlineData("smoked salt cod", "100 g smoked salt cod")]
+    [InlineData("smoked salt Atlantic cod", "100 g smoked salt Atlantic cod")]
+    [InlineData("dried salt Pacific cod", "100 g dried salt Pacific cod")]
+    [InlineData("salt Atlantic cod", "200 g salt Atlantic cod")]
+    [InlineData("cod", "200 g cod, gutted, dried")]
+    [InlineData("cod", "200 g cod, gutted and dried")]
+    [InlineData("salmon", "400 g salmon, cut into strips and smoked")]
     [InlineData("salt sea bass", "200 g salt sea bass")]
     [InlineData("saumon salé", "200 g saumon salé")]
     [InlineData("truite fumée et citron", "truite fumée et citron")]
@@ -251,6 +277,9 @@ public class ForeignFishNameTests
     [InlineData("trout rubbed with butter")]
     [InlineData("fish spiced with cumin")]
     [InlineData("salmon, rub with butter")]
+    [InlineData("salmon spice crusted with butter")]
+    [InlineData("salmon rub-roasted with butter")]
+    [InlineData("cod spice rub crusted with butter")]
     public void SeasonedFish_IsStillFish(string name)
     {
         Assert.True(Matcher.Match(name, name).Contains.HasFlag(FoodTraits.Fish));

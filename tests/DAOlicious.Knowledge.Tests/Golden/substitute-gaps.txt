@@ -132,6 +132,12 @@ Fish gravlachs
 Fish gravlax
 Fish grouper
 Fish haddock
+Fish fresh codfish
+Fish fresh haddock
+Fish haddock fillet
+Fish haddock fillets
+Fish fillet of haddock
+Fish fillets of haddock
 Fish hai
 Fish hake
 Fish halibut

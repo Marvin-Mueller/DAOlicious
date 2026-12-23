@@ -81,13 +81,14 @@ public sealed partial class SighiProfileRepository
         (ForeignDriedFish(), "getrocknete fische"),
         (ForeignSaltedFish(), CuredFishKey),
         (Kippers(), SmokedFishKey),
+        (SmokedHaddock(), SmokedFishKey),
     ];
 
     [GeneratedRegex(@"\b(?:fish sauces?|sauces? (?:de )?poisson|nuoc[ -]?mam|nam pla)\b")]
     private static partial Regex ForeignFishSauce();
 
-    /// <summary>The fish stands directly in front: "Forelle am Stock" is grilled on a stick.</summary>
-    [GeneratedRegex(@"(?:fish|salmon|trout|haddock|mackerel|herring|anchovy|halibut|\b(?:cod|hake|eel|bass|bream|sole|pike|perch|carp))(?: bones?)?[ -](?:stock|broth)$|\b(?:fumet|bouillon|fond|court[ -]bouillon) de poissons?\b")]
+    /// <summary>"Forelle am Stock" is grilled on a stick, "salmon in stock" is on the shelf.</summary>
+    [GeneratedRegex(@" (?<!\b(?:am|vom|im|dem|den|beim|in) )(?:stocks?|broths?)$|\b(?:fumet|bouillon|fond|court[ -]bouillon) de poissons?\b")]
     private static partial Regex ForeignFishStock();
 
     [GeneratedRegex(@"\b(?:fish (?:fingers?|sticks?)|b[âa]tonnets? de poisson)\b")]
@@ -100,11 +101,15 @@ public sealed partial class SighiProfileRepository
     private static partial Regex ForeignDriedFish();
 
     /// <summary>"Œufs" are eggs of a hen unless a fish follows.</summary>
-    [GeneratedRegex(@"\b(?:morue|lox|caviar|roe|(?:œ|oe)ufs? de (?:poisson|saumon|truite|lompe|lump|cabillaud|morue|hareng|brochet|mulet|capelan))s?\b")]
+    [GeneratedRegex(@"\b(?:morue|saltfish|(?<!fresh )codfish|lox|caviar|roe|(?:œ|oe)ufs? de (?:poisson|saumon|truite|lompe|lump|cabillaud|morue|hareng|brochet|mulet|capelan))s?\b")]
     private static partial Regex ForeignSaltedFish();
 
     [GeneratedRegex(@"\bkippers?\b")]
     private static partial Regex Kippers();
+
+    /// <summary>French and German call the smoked fish "Haddock" [FNL]; only English names the fresh one so.</summary>
+    [GeneratedRegex(@"(?<!\b(?:fresh|fillets? of) )\bhaddocks?\b(?! fillets?\b)")]
+    private static partial Regex SmokedHaddock();
 
     /// <summary>
     /// Fish cured raw with salt, sugar and herbs and left to ripen [CURED] ("Graved Lachs",
