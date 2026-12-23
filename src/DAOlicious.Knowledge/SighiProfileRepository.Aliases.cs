@@ -70,6 +70,14 @@ public sealed partial class SighiProfileRepository
 
     private static readonly string[] MeatFreeWords = ["vegetarisch", "veggie", "pflanzlich", "fleischlos"];
 
+    private const string Buckwheat = "echter buchweizen";
+
+    /// <summary>
+    /// Aliases that never count as the last word of a longer name: "Frischkäsezubereitung 5 % Fett" states
+    /// a fat content and "Fisch mit Fett" is fish.
+    /// </summary>
+    private static readonly string[] WholeNameOnly = ["fett"];
+
     private static Dictionary<string, string> BuildHistamineAliases()
     {
         var groups = new (string Target, string[] Names)[]
@@ -113,7 +121,7 @@ public sealed partial class SighiProfileRepository
                 "rosmarin", "oregano", "salbei", "estragon", "dill", "petersilie", "schnittlauch", "kerbel",
                 "bohnenkraut", "liebstöckel", "kräuter", "basilikumblätter", "rosmarinnadeln", "thymianblättchen",
                 "salbeiblätter", "koriander", "korianderblättchen", "zitronenmelisse", "bärlauch"]),
-            // Grain flours and wheat noodles; buckwheat, legume, glass and soba noodles stay out.
+            // Grain flours and wheat noodles; legume and glass noodles stay out.
             ("getreide", ["mehl", "weizenmehl", "dinkelmehl", "roggenmehl", "vollkornmehl", "weizenvollkornmehl",
                 "dinkelvollkornmehl", "weissmehl", "weißmehl", "halbweissmehl", "ruchmehl", "zopfmehl", "knöpflimehl",
                 "spätzlimehl", "couscous", "bulgur"]),
@@ -133,9 +141,10 @@ public sealed partial class SighiProfileRepository
                 "hühnchen", "huhn", "suppenhuhn", "poulet", "pouletbrust", "pouletbrüstli", "pouletfleisch"]),
             ("schaffleisch", ["lammfleisch", "lamm", "lammrack"]),
             ("hackfleisch vorverpackt", ["hackfleisch", "hack", "gemischtes hackfleisch", "hackfleisch gemischt"]),
-            // Plain fats; generic "Fett" stays out.
-            ("pflanzliche fette", ["margarine", "kokosfett"]),
-            ("tierische fette", ["schweineschmalz", "gänseschmalz", "schmalz", "rindertalg"]),
+            // Plain fats. A bare "Fett" is butter, margarine, lard or oil (sources.md FSC): the list rates
+            // them alike, so either group entry fits. Only as the whole name, see WholeNameOnly.
+            ("pflanzliche fette", ["margarine", "kokosfett", "fett", "pflanzenfett", "pflanzliches fett"]),
+            ("tierische fette", ["tierisches fett", "schweineschmalz", "gänseschmalz", "schmalz", "rindertalg"]),
             // Swiss and other everyday names of listed foods (accuracy audit).
             ("sahne", ["vollrahm", "halbrahm", "doppelrahm", "kaffeerahm", "saucenhalbrahm", "schlagrahm"]),
             ("sauerrahm", ["saurer halbrahm", "saurer rahm", "sauerhalbrahm"]),
@@ -327,6 +336,20 @@ public sealed partial class SighiProfileRepository
             // "fresh / dried" alike (sources.md NYE). Yeast extract stays its own, stricter entry.
             // Its other names are folded onto these two (NutritionalYeasts).
             ("hefe", ["hefeflocken", "melassehefeflocken"]),
+            // The list rates unhulled buckwheat and the plant apart, and shops sell both hulled and
+            // unhulled grain: only a name that says "ungeschält" takes that entry, any other the stricter one.
+            // Soba are noodles of its flour, often with wheat. Chili oil is oil with chili (sources.md FSC).
+            ("buchweizen ungeschält", ["ungeschälter buchweizen", "ungeschälte buchweizenkörner"]),
+            (Buckwheat, ["buchweizen", "buchweizenkorn", "buchweizenkörner", "buchweizengrütze", "buchweizenflocken",
+                "buchweizenmehl", "buchweizenvollkornmehl", "heidenmehl", "kasha", "kascha", "sarrasin",
+                .. from noodle in (string[])["buchweizen", "soba"]
+                   from link in (string[])["", " ", "-"]
+                   from ending in (string[])["nudel", "nudeln"]
+                   select noodle + link + ending,
+                "soba"]),
+            ("scharfe gewürze", [.. from chili in (string[])["chili", "chilli"]
+                   from link in (string[])["", " ", "-"]
+                   select chili + link + "öl"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)
@@ -373,7 +396,7 @@ public sealed partial class SighiProfileRepository
             return null;
         }
 
-        var last = Known(words[^1]);
+        var last = WholeNameOnly.Contains(words[^1], StringComparer.Ordinal) ? null : Known(words[^1]);
         if (last is not null && words[..^1].All(w => DescribesOnly(w, last) && (!MaizeSnacks.Contains(words[^1], StringComparer.Ordinal) || IsUnflavoured(w))))
         {
             return last;

@@ -62,13 +62,11 @@ public class StapleHistamineTests
         Assert.Equal(expectedKey, Sighi.StapleKey(canonical));
 
     [Theory]
-    [InlineData("buchweizenmehl")] // buckwheat is no grain entry here
     [InlineData("kichererbsenmehl")]
     [InlineData("glasnudeln")] // mung bean starch, not wheat pasta
     [InlineData("reisnudeln")]
     [InlineData("walnussöl")] // nut oils differ (own entry)
     [InlineData("sesamöl")] // seed oils other than rapeseed and sunflower stay open
-    [InlineData("fett")] // plant or animal: unknown
     [InlineData("putenschinken")] // processed meat, not fresh
     [InlineData("hühnerbrühe")]
     [InlineData("rinderbrühe")]
