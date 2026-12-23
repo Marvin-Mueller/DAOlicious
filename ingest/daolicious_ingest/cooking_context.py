@@ -221,9 +221,21 @@ _KEPT_FISH = re.compile(
 _SIMMERS = re.compile(r"köcheln|einkochen|ablöschen|schmoren|gar\s?ziehen")
 _SAUCE_GETS_HOT = re.compile(r"kochen|kocht|erhitzen|erwärmen|garen")
 _SAUCE_WORD = re.compile(r"sauce|soße|sosse")
+# The topping swap for sesame oil is a cold oil that must never get hot (sources.md SEED), so for
+# this name only an oil that stays cold to the end counts as a topping.
+_SESAME_OIL = re.compile(r"sesam[\s-]*(?:öl|oel)")
+# Verbs, not the food they made ("gerösteter Sesam"), nor "nicht mehr kochen" and "nach dem Braten".
+_HEATS = re.compile(
+    r"(?<!nicht )(?<!nicht mehr )(?<!nach dem )(?<!\w)(?:"
+    r"(?:auf|ab)?(?:koch|back)(?:en|e|t)?(?!\w)|(?:an|mit)?(?:brat|röst|gar|dämpf)(?:en|e|et|t)?(?!\w)|"
+    r"(?:er|auf)(?:hitz|wärm)|(?:an)?(?:brät|schwitz|dünst)|(?:ein)?köchel|schmor|frittier|"
+    r"grill(?:en|e|t|ieren)(?!\w)|überback|gratinier|(?:back)?ofen(?!\w)|(?:back)?blech(?!\w))"
+)
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
 _CLAUSE_SPLIT = re.compile(r",\s*")
+# Finer: "Das Gemüse braten und mit Sesamöl beträufeln" heats the vegetables, not the oil.
+_ACTION_SPLIT = re.compile(r",\s*|\s+(?:und|dann)\s+")
 
 
 # ─── Public API ──────────────────────────────────────────────────────────────
@@ -260,6 +272,8 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
     name = (canonical_name or "").strip().lower()
     context = _named_context(raw_line, name, instructions)
     if context == SAUCE and _KEPT_FISH.search(name) and not _in_hot_sauce(name, instructions):
+        return ANY
+    if context == RAW_TOPPING and _SESAME_OIL.search(name) and _oil_gets_hot(instructions):
         return ANY
     return context
 
@@ -312,6 +326,17 @@ def _in_hot_sauce(name: str, instructions: Sequence[str]) -> bool:
         _SAUCE_WORD.search(s) and (_SIMMERS.search(s) or _SAUCE_GETS_HOT.search(s))
         for s in _sentences(instructions)
     )
+
+
+def _oil_gets_hot(instructions: Sequence[str]) -> bool:
+    """Whether the action that names the sesame oil, or any later one, heats something."""
+    named = False
+    for sentence in _sentences(instructions or ()):
+        for action in _ACTION_SPLIT.split(sentence):
+            named = named or bool(_SESAME_OIL.search(action))
+            if named and _HEATS.search(action):
+                return True
+    return False
 
 
 def _fixed_context(raw_line: str, name: str, instructions: Sequence[str]) -> str | None:

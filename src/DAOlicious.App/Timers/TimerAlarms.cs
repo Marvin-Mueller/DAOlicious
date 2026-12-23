@@ -46,10 +46,14 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
             // The page has rung for a timer that ended while the question was open.
             foreach (var alarm in changes.Set.Where(alarm => alarm.End > Now))
             {
-                await RingAtAsync(alarm);
+                // Not on the list, so the page rings and the next change tries again.
+                if (await RingAtAsync(alarm) is not { } by)
+                {
+                    continue;
+                }
 
                 // One by one: an alarm missing here after a failure could never be taken back.
-                set.Add(alarm);
+                set.Add(alarm with { By = by });
                 Remember(set);
             }
         }
@@ -61,11 +65,11 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
 
     /// <summary>
     /// Ids of the timers the system rings for, as far as the person hears it; the page rings for the
-    /// others. None when the system may ring late.
+    /// others.
     /// </summary>
     [JSInvokable]
     public async Task<IReadOnlyList<string>> RingingAsync() =>
-        RingsOnTime && await IsHeardAsync() ? [.. Known().Select(alarm => alarm.Id)] : [];
+        CookAlarms.RungByDevice(Known(), await HeardAsync());
 
     /// <summary>Says how a tapped notification's page is opened, once the frame can do it.</summary>
     /// <param name="open">Opens a path.</param>
@@ -113,13 +117,13 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
 
     private static void Remember(IReadOnlyList<CookAlarm> alarms) => Preferences.Default.Set(StoreKey, CookAlarms.Write(alarms));
 
-    private static partial bool RingsOnTime { get; }
-
     private static partial void Cancel(CookAlarm alarm);
 
     private static partial Task<bool> AskAsync();
 
-    private static partial Task<bool> IsHeardAsync();
+    private static partial Task<CookAlarmsHeard> HeardAsync();
 
-    private partial Task RingAtAsync(CookAlarm alarm);
+    /// <summary>Hands one timer to the system. Null when nothing took it.</summary>
+    /// <param name="alarm">The timer.</param>
+    private partial Task<CookAlarmBy?> RingAtAsync(CookAlarm alarm);
 }

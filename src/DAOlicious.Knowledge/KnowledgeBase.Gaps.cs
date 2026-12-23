@@ -49,9 +49,9 @@ public sealed partial class KnowledgeBase
 
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
         // lactose value alone says nothing about allergens: neither counts as checked. Nor does a
-        // bake whose filling nobody knows ("Blubberstrudel").
-        var allergensChecked = match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
-            || (allergenFree.Contains(NutritionalYeasts.Respell(TraitNameOf(canonicalName, rawText)), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line));
+        // bake whose filling nobody knows ("Blubberstrudel"), nor what is next to a caviar of no known kind.
+        var allergensChecked = !OtherCaviars.NamesUnknown(canonicalName) && (match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
+            || (allergenFree.Contains(NutritionalYeasts.Respell(TraitNameOf(canonicalName, rawText)), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line)));
         return (histamine is not null, allergensChecked) switch
         {
             (true, true) => KnowledgeGap.None,
@@ -75,11 +75,75 @@ public sealed partial class KnowledgeBase
     /// A bare name that only says what may be in it answers for the plain food. "Filet" stops
     /// answering at a drying, pickling or filling word anywhere in the line; a mixture nobody
     /// named ("Gemüse") at any word that is not known to add nothing, because too many ready
-    /// products are called that ("im Teigmantel", "in Panade").
+    /// products are called that ("im Teigmantel", "in Panade"). So does a name from another language
+    /// ("Salmon"), whose dishes ("Salmon pie") the lists do not know.
     /// </summary>
-    private bool AnswersFor(TraitEntry entry, string line) =>
-        entry.Mixture ? allergenFree.AddsNothing(line, entry.Key)
-        : entry.Mode != TraitMatchMode.Name || entry.Contains != FoodTraits.None || !allergenFree.IsChanged(line);
+    private bool AnswersFor(TraitEntry entry, string line) => entry switch
+    {
+        { Mixture: true } => allergenFree.AddsNothing(line, entry.Key),
+        { Foreign: true } => allergenFree.AddsNothingForeign(line, FishNames(traits.Match(line))),
+        _ => entry.Mode != TraitMatchMode.Name || entry.Contains != FoodTraits.None || !allergenFree.IsChanged(line),
+    };
+
+    /// <summary>
+    /// Histamine of a name, open where the line says more about a foreign name than the lists know ("Trout with
+    /// mustard"): the fish alone would rate the dish too mildly. The worst class stands, no matter what else is in it.
+    /// </summary>
+    private HistamineProfile? HistamineInDish(TraitMatch match, string canonicalName, string? rawText)
+    {
+        var histamine = HistamineOfName(canonicalName, match.Contains);
+        if (histamine is { Class: ToleranceClass.Avoid } || !match.Entries.Any(e => e.Foreign || NamesFish(e)))
+        {
+            return histamine;
+        }
+
+        // A German name with the foreign one behind it ("Lachs (Salmon)") is rated by the German one.
+        var named = traits.Match(canonicalName);
+        var isForeign = named.Entries.Any(e => e.Foreign);
+
+        // The parser drops what follows a comma, so how the fish is kept may stand in the line only ("salmon, smoked").
+        if (named.Contains.HasFlag(FoodTraits.Fish)
+            && (KeptForeignFish(canonicalName, match) ?? (isForeign ? KeptForeignFish(rawText ?? string.Empty, match) : null))
+                is { Class: ToleranceClass.Avoid } kept)
+        {
+            return kept;
+        }
+
+        if (histamine is null || !isForeign)
+        {
+            return histamine;
+        }
+
+        if (allergenFree.AddsNothingForeign($"{canonicalName} {rawText}", FishNames(match)))
+        {
+            return WorstOfFish(histamine, match);
+        }
+
+        // Without the fish the rest of the name may still be known ("Trout curry").
+        return HistamineOfName(canonicalName, match.Contains & ~FoodTraits.Fish) is { Class: ToleranceClass.Avoid } rest ? rest : null;
+    }
+
+    private HistamineProfile? KeptForeignFish(string text, TraitMatch match) =>
+        ForeignFishStates.KeyOf(text, FishNames(match), allergenFree) is { } key ? sighi.HistamineOf(key) : null;
+
+    /// <summary>
+    /// A line that names several fish ("trout or salmon") goes by the strictest, one nobody listed included.
+    /// </summary>
+    private HistamineProfile? WorstOfFish(HistamineProfile whole, TraitMatch match)
+    {
+        List<HistamineProfile?> all = [whole, .. match.Entries.Where(NamesFish).Select(e => HistamineOfName(e.Key, e.Contains))];
+        var worst = Worst([.. all.OfType<HistamineProfile>()]);
+        return all.Contains(null) && worst.Class != ToleranceClass.Avoid ? null : worst;
+    }
+
+    /// <summary>
+    /// The names a foreign fish may stand next to and still be all there is: the other fish of the line, in any
+    /// language ("Lachs (Salmon)", "cod or haddock").
+    /// </summary>
+    private static IReadOnlyCollection<string> FishNames(TraitMatch match) =>
+        [.. match.Entries.Where(e => e.Foreign || NamesFish(e)).Select(e => e.Key)];
+
+    private static bool NamesFish(TraitEntry entry) => entry.Contains.HasFlag(FoodTraits.Fish);
 
     /// <inheritdoc />
     public bool LeavesFoodOpen(string canonicalName, string rawText)
