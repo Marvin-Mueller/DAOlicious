@@ -415,7 +415,7 @@ public sealed partial class KnowledgeBase(
 
     /// <summary>"Seitan-Salami" is no meat, so cooked ham is no swap for it, however well its histamine fits.</summary>
     private bool IsMeatForPlantProduct(Substitution swap, TraitMatch line) =>
-        line.Entries.Any(e => e.OfPlant)
+        line.Entries.Any(e => e.IsNoMeat)
         && !(line.Contains | line.MayContain).HasFlag(FoodTraits.Meat)
         && traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains.HasFlag(FoodTraits.Meat);
 
