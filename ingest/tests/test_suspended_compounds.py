@@ -7,6 +7,9 @@ all. The lines below are written for this test.
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
@@ -141,6 +144,7 @@ def test_amount_unit_and_raw_stay() -> None:
         ("Pilz-/Tomatenrahmsauce", "Pilzrahmsauce/Tomatenrahmsauce"),
         ("Tomaten-/Rahmsauce", "Tomatensauce/Rahmsauce"),
         ("Pilz-/Käsesauce", "Pilzsauce/Käsesauce"),
+        ("Pilz-/Schmandsauce", "Pilzsauce/Schmandsauce"),
         # Cream, cheese or wine in front of a sauce, soup or powder belongs to both.
         ("Pilz-/Tomatenrahmsoße", "Pilzrahmsoße/Tomatenrahmsoße"),
         ("Pilz-/Tomatenrahmsosse", "Pilzrahmsosse/Tomatenrahmsosse"),
@@ -164,6 +168,9 @@ def test_amount_unit_and_raw_stay() -> None:
         ("Hirsch-/Rotweinsauce", "Hirschsauce/Rotweinsauce"),
         ("Rotwein-/Weissweinsauce", "Rotweinsauce/Weissweinsauce"),
         ("Kirsch-/Rotweinessig", "Kirschessig/Rotweinessig"),
+        ("Sherry-/Weissweinessig", "Sherryweinessig/Weissweinessig"),
+        ("Champagner-/Rotweinessig", "Champagnerweinessig/Rotweinessig"),
+        ("Sherry-/Weissweinsauce", "Sherrysauce/Weissweinsauce"),
         ("Kirsch-/Apfelwein", "Kirschwein/Apfelwein"),
         # A plant's milk, butter or cream is not shared as dairy.
         ("Curry-/Kokosmilchsauce", "Currysauce/Kokosmilchsauce"),
@@ -187,6 +194,34 @@ def test_amount_unit_and_raw_stay() -> None:
 )
 def test_shared_head(text: str, written: str) -> None:
     assert write_out(text) == written
+
+
+def _dairy_names() -> list[str]:
+    """Every one-word dairy of the lactose table, and the ones only traits.json names."""
+    table = Path(__file__).parents[2] / "src/DAOlicious.Knowledge/data/lactose.json"
+    names = re.findall(
+        r'"canonicalName": "([a-zäöüß]+)",\s*"load": "(?:High|Low)"', table.read_text("utf-8")
+    )
+    assert len(names) > _FEWEST_DAIRY_NAMES
+    return [*names, *_TRAIT_DAIRY.split()]
+
+
+_FEWEST_DAIRY_NAMES = 25
+_TRAIT_DAIRY = """
+    obers topfen skyr burrata feta halloumi pecorino sbrinz greyerzer vacherin camembert raclette
+    appenzeller tilsiter fontina taleggio provolone scamorza reblochon gorgonzola roquefort paneer
+    bechamel hollandaise bearnaise
+"""
+
+
+# SharedDairyTests.cs rates the written name: none is free of lactose.
+@pytest.mark.parametrize("name", _dairy_names())
+@pytest.mark.parametrize("dish", ["sauce", "soße", "suppe"])
+def test_the_first_food_keeps_the_dairy_both_share(name: str, dish: str) -> None:
+    first = write_out(f"Pilz-/Kräuter{name}{dish}").split("/")[0].lower()
+    shared = first.removeprefix("pilz").removesuffix(dish)
+    assert shared
+    assert name.endswith(shared)
 
 
 @pytest.mark.parametrize(

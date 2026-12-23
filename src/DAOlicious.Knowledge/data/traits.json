@@ -1832,6 +1832,9 @@
     // Austrian names. "obers" only as a word or its end: "Oberschenkel" is a thigh.
     { "key": "obers", "match": "word", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sahne" },
     { "key": "obers", "match": "suffix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sahne" },
+    { "key": "oberssauce", "match": "part", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sahne" },
+    { "key": "oberssosse", "match": "part", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sahne" },
+    { "key": "oberssuppe", "match": "part", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sahne" },
     { "key": "schlagobers", "match": "part", "contains": ["Milk"], "lactose": "High", "alternativesOf": "schlagsahne" },
     { "key": "kokosobers", "match": "part" },
     { "key": "sojaobers", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"] },

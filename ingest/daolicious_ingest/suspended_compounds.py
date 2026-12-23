@@ -47,10 +47,33 @@ _MILK_KINDS = (
 _MADE_WITH = ("sauce", "soße", "sosse", "suppe", "pulver", "likör")
 _KEPT_FOODS = (
     *("rahm", "sahne", "obers", "creme", "butter", "käse", "joghurt", "jogurt", "quark"),
-    "milch",
+    *(
+        "milch",
+        "schmand",
+        "mascarpone",
+        "ricotta",
+        "mozzarella",
+        "topfen",
+        "skyr",
+        "kefir",
+        "molke",
+    ),
+    *("cremefraiche", "nidel", "ghee", "burrata", "feta", "halloumi", "labneh", "ziger", "paneer"),
+    *("parmesan", "parmigiano", "pecorino", "grana", "sbrinz", "gruyère", "gruyere", "greyerzer"),
+    *("vacherin", "manchego", "gouda", "emmentaler", "edamer", "cheddar", "camembert", "brie"),
+    *("raclette", "appenzeller", "tilsiter", "fontina", "taleggio", "provolone", "scamorza"),
+    *("reblochon", "gorgonzola", "roquefort", "kaese", "kase"),
+    *("bechamel", "hollandaise", "bearnaise"),
 )
 # Foods of their own that end like one above; "Pilz-/Buttermilchsauce" has no plain milk.
-_KEPT_WHOLE = ("buttermilch", "kondensmilch", "sauerrahm", "frischkäse", "schmelzkäse")
+_KEPT_WHOLE = (
+    "buttermilch",
+    "kondensmilch",
+    "sauerrahm",
+    "frischkäse",
+    "schmelzkäse",
+    "hüttenkäse",
+)
 # Behind these the dairy word names a plant product: "Curry-/Kokosmilchsauce" shares "sauce",
 # because a "Currymilchsauce" would hold a milk nobody wrote. An oat or almond cream soup
 # ("Haferrahmsuppe") is made with cream, so each dairy word lists the plants it counts for.
@@ -66,6 +89,12 @@ _PLANTS_IN_FRONT_OF = {
 _WINE_KINDS = (
     *("rot", "weiss", "weiß", "port", "süss", "süß", "schaum", "perl", "glüh", "reis"),
     *("brannt", "dessert"),
+)
+# Wines by name share "weinessig" too: "Sherry-/Weissweinessig". A sauce made with one is a
+# "Sherrysauce".
+_NAMED_WINES = (
+    *("sherry", "champagner", "prosecco", "sekt", "cava", "marsala", "madeira", "malaga"),
+    *("burgunder", "bordeaux", "chianti", "merlot", "riesling", "chardonnay"),
 )
 # Neither is a wine, and both would read as pork; "Kirschwein" is one.
 _NO_WINES = ("fisch", "hirsch")
@@ -172,7 +201,7 @@ def _shared_head(stem: str, last: str) -> str | None:
         rest = word.removesuffix(head).rstrip("-")
         if rest == word or len(rest) < _MIN_STEM or _overlaps(stem, head):
             continue
-        if head == "weinessig" and stem.lower() not in _WINE_KINDS:
+        if head == "weinessig" and stem.lower() not in (*_WINE_KINDS, *_NAMED_WINES):
             continue
         if head.endswith("pulver") and _shares_only_powder(stem, head):
             return _nut_before(stem, "pulver") + "pulver"

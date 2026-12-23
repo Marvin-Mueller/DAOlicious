@@ -12,7 +12,9 @@ namespace DAOlicious.Data;
 /// <param name="Lines">The label's lines in label order.</param>
 /// <param name="Flags">Flags of the potentially problematic lines.</param>
 /// <param name="Unknown">Canonical names the knowledge base does not know.</param>
-/// <param name="Traces">Trait names of the "may contain" list.</param>
+/// <param name="Traces">
+/// Trait names of the "may contain" list, with the <see cref="GlutenGrains"/> its gluten is from.
+/// </param>
 /// <param name="LactoseFree">True when a lactose-free claim was recognised.</param>
 /// <param name="SourceModified">Last change at Open Food Facts; null when unknown.</param>
 /// <param name="FetchedAt">When the ingest fetched it (for a label photo: when the checked list was saved).</param>
@@ -43,7 +45,12 @@ public sealed record ProductReadModel(
         [.. Flags.Select(RecipeEvaluation.ToDomain)],
         Unknown,
         RecipeEvaluation.ParseTraits(Traces),
-        LactoseFree);
+        LactoseFree,
+        ParseGrains(Traces));
+
+    private static GlutenGrains ParseGrains(IEnumerable<string> names) =>
+        names.Aggregate(GlutenGrains.None, (all, name) =>
+            Enum.TryParse<GlutenGrains>(name, ignoreCase: true, out var grain) && Enum.IsDefined(grain) ? all | grain : all);
 
     /// <summary>The date the shown data is from: the product's last change, else the fetch or save.</summary>
     [JsonIgnore]
