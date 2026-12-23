@@ -68,7 +68,13 @@ else
                 <ul class="allergy-card__list">
                     @foreach (var line in part.Avoid)
                     {
-                        <li>@line</li>
+                        <li>
+                            @line.Text
+                            @if (line.Traces is { } traces)
+                            {
+                                <strong class="allergy-card__traces">@traces</strong>
+                            }
+                        </li>
                     }
                 </ul>
             }

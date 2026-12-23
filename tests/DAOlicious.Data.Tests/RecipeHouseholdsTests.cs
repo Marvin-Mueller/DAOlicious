@@ -204,6 +204,16 @@ public sealed class RecipeHouseholdsTests : IDisposable
         Assert.Equal(2, new SqliteRecipeQuery(Cs, "family-2").FindIngredient("Safran")?.RecipeCount);
         Assert.Equal(1, new SqliteRecipeQuery(Cs, RecipeHouseholds.Home).FindIngredient("Safran")?.RecipeCount);
         Assert.Null(new SqliteRecipeQuery(Cs, "family-3").FindIngredient("Safran"));
+
+        var third = new SqliteRecipeQuery(Cs, "family-3");
+        Assert.DoesNotContain(third.Ingredients(), i => i.CanonicalName == "safran");
+        using (var conn = new SqliteConnection(Cs))
+        {
+            conn.Open();
+            conn.Execute("INSERT INTO recipe_households (recipe_id, household_id, added_at) VALUES ('shared', 'family-3', '2026-01-01')");
+        }
+
+        Assert.Contains(third.Ingredients(), i => i.CanonicalName == "safran");
     }
 
     [Fact]

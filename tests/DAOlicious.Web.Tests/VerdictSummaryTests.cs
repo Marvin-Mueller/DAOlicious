@@ -1,5 +1,6 @@
 using System.Net;
 using DAOlicious.Data;
+using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
 using Microsoft.AspNetCore.Components;
@@ -81,7 +82,33 @@ public sealed class VerdictSummaryTests
         Assert.Equal("", sheet.Trim());
     }
 
-    private static async Task<string> RenderAsync(RecipeDetail recipe, bool inSheet, IReadOnlyList<IReadOnlyList<RecipeIngredientDto>>? shown = null)
+    [Fact]
+    public async Task APersonOnlyUncheckedLinesHoldBack_GetsThoseNamed()
+    {
+        var recipe = AppRecipeContentTests.Demo("demo-3") with { Verdict = Verdict.Red };
+        var sumac = recipe.Flags[0] with { CanonicalName = "sumach", DisplayName = "Sumach", Gap = "unknown" };
+        var own = recipe with { Verdict = Verdict.Yellow, Uncertain = true, Flags = [], GapFlags = [sumac] };
+
+        var card = await RenderAsync(recipe, inSheet: false, people:
+            [VerdictLines.Person.For("Sam", recipe), VerdictLines.Person.For("Robin", own)]);
+
+        Assert.Contains("<strong>Robin:</strong> Nicht vollständig geprüft: Sumach.", card, StringComparison.Ordinal);
+        Assert.DoesNotContain("Anpassungen bei .", card, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task APersonWithoutAnyNamedReason_GetsTheWholeSentence()
+    {
+        var recipe = AppRecipeContentTests.Demo("demo-3") with { Verdict = Verdict.Red };
+        var own = recipe with { Verdict = Verdict.Yellow, Uncertain = false, Flags = [recipe.Flags[0] with { DisplayName = " " }] };
+
+        var card = await RenderAsync(recipe, inSheet: false, people:
+            [VerdictLines.Person.For("Sam", recipe), VerdictLines.Person.For("Robin", own)]);
+
+        Assert.Contains("<strong>Robin:</strong> Passt mit kleinen Anpassungen.", card, StringComparison.Ordinal);
+    }
+
+    private static async Task<string> RenderAsync(RecipeDetail recipe, bool inSheet, IReadOnlyList<IReadOnlyList<RecipeIngredientDto>>? shown = null, IReadOnlyList<VerdictLines.Person>? people = null)
     {
         await using var services = new ServiceCollection().AddSingleton(Texts.For(UiLanguage.German)).BuildServiceProvider();
         await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
@@ -93,6 +120,7 @@ public sealed class VerdictSummaryTests
                 [nameof(VerdictSummary.Brief)] = true,
                 [nameof(VerdictSummary.InSheet)] = inSheet,
                 [nameof(VerdictSummary.Shown)] = shown ?? [],
+                [nameof(VerdictSummary.People)] = people ?? [],
             }))).ToHtmlString()));
     }
 }
