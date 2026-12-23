@@ -24,7 +24,11 @@
 <form method="post" data-enhance @formname="import-form" @onsubmit="HandleImport" class="form">
     <AntiforgeryToken />
 
-    <div class="field">
+    @* A refused link shakes the field once, right after the tap (the post answers with this page).
+       Each try counts up, and the shake alternates between two equal animations: the page patch
+       keeps the element, so only a new animation name plays it again. *@
+    <input type="hidden" name="Tries" value="@((Tries ?? 0) + 1)" />
+    <div class="field" data-tour="import-link" data-refused="@(Refused ? (Tries ?? 0) % 2 : null)">
         <label for="recipe-url" class="field__label">@T["Import.Link"]</label>
         <input id="recipe-url"
                type="url"
@@ -35,6 +39,7 @@
                @bind="Url"
                class="input"
                aria-describedby="url-hint"
+               aria-invalid="@(Refused ? "true" : null)"
                required />
         <p id="url-hint" class="field__hint">@T["Import.Link.Hint"]</p>
     </div>
@@ -144,6 +149,9 @@
     [SupplyParameterFromForm]
     private string? Url { get; set; }
 
+    [SupplyParameterFromForm]
+    private int? Tries { get; set; }
+
     // Pre-fills the field, e.g. from the "Nochmal versuchen" link.
     [SupplyParameterFromQuery(Name = "url")]
     private string? Prefill { get; set; }
@@ -178,6 +186,8 @@
     };
 
     private ImportOutcome? _outcome;
+
+    private bool Refused => _outcome is { IsSuccess: false, Kind: ImportOutcome.ResultKind.Invalid };
     private IReadOnlyList<ImportJob> _recent = [];
 
     protected override void OnInitialized()
