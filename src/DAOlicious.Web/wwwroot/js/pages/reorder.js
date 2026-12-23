@@ -49,23 +49,25 @@
         watch.observe(form, { attributeFilter: ['aria-busy'] });
     };
 
-    // The library places its lifted copy in screen coordinates, but in a sheet the glass blur makes
-    // the sheet the frame of a fixed element, and the copy would scroll with it. So the copy is held
-    // where the row was plus the way of the finger (its own transform), also while the list scrolls.
-    // On iOS the library positions the copy itself (absolute) and allows for the sheet.
+    // In a sheet the lifted copy cannot stay a plain child: the glass blur makes the sheet the frame
+    // of a fixed element, the copy would scroll with it and, held at the lower edge, lengthen it
+    // without end. So it becomes a popover of its own, above the sheet and outside its scrolling,
+    // and follows the finger by itself (css/reorder.css switches the library's own way off).
     let letGo = null;
-    const holdUnderFinger = (lifted, row) => {
-        if (lifted?.style.position !== 'fixed') return;
+    const finger = e => e.touches?.[0] ?? e; // some Safari versions hand the library touch events
+    const carryAboveSheet = (lifted, row, start, now) => {
+        if (!lifted?.showPopover || !row.closest('[popover]')) return;
         const from = row.getBoundingClientRect();
-        const hold = () => {
-            const way = new DOMMatrix(getComputedStyle(lifted).transform);
-            const is = lifted.getBoundingClientRect();
-            lifted.style.top = `${parseFloat(lifted.style.top) + from.top + way.f - is.top}px`;
-            lifted.style.left = `${parseFloat(lifted.style.left) + from.left + way.e - is.left}px`;
+        const follow = to => {
+            lifted.style.left = `${from.left + to.clientX - start.clientX}px`;
+            lifted.style.top = `${from.top + to.clientY - start.clientY}px`;
         };
-        hold();
-        document.addEventListener('scroll', hold, { capture: true, passive: true });
-        letGo = () => document.removeEventListener('scroll', hold, { capture: true });
+        lifted.style.position = 'fixed'; // absolute on iOS
+        lifted.popover = 'manual';
+        lifted.showPopover();
+        follow(now);
+        document.addEventListener('pointermove', follow, { capture: true, passive: true });
+        letGo = () => document.removeEventListener('pointermove', follow, { capture: true });
     };
 
     // An answer on its way (a tap on up or down) patches the rows in place: a row held meanwhile
@@ -74,6 +76,7 @@
 
     const start = (Sortable, list) => {
         if (Sortable.get(list)) return;
+        let touched = null; // where the finger took the row
         let before = []; // the rows as they stood, before the library adds its lifted copy
         Sortable.create(list, {
             handle: '[data-reorder-grip]',
@@ -85,9 +88,9 @@
             animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200,
             ghostClass: 'is-gap',
             fallbackClass: 'is-lifted',
-            onChoose: () => { before = [...list.children]; },
+            onChoose: e => { touched = finger(e.originalEvent); before = [...list.children]; },
             onStart: e => {
-                holdUnderFinger(Sortable.ghost, e.item);
+                carryAboveSheet(Sortable.ghost, e.item, touched, finger(e.originalEvent));
                 navigator.vibrate?.(8);
             },
             onEnd: e => {

@@ -20,7 +20,7 @@ async function expectMessageOnTop(page: Page): Promise<void> {
 }
 
 // The carried row lies under the finger, inside the sheet's width.
-const expectUnderFinger = (page: Page) => async (x: number, y: number): Promise<void> => {
+const expectUnderFinger = (page: Page) => (x: number, y: number): Promise<void> => expect(async () => {
   const lifted = page.locator('#walk-order .is-lifted');
   await expect(lifted).toHaveCount(1);
   const row = (await lifted.boundingBox())!;
@@ -29,7 +29,25 @@ const expectUnderFinger = (page: Page) => async (x: number, y: number): Promise<
   expect(row.y + row.height).toBeGreaterThan(y);
   expect(row.x).toBeLessThan(x);
   expect(Math.abs(row.x - list.x)).toBeLessThan(2);
-};
+}).toPass({ timeout: 5000 });
+
+// A failed test leaves neither its market nor its order to the next one or to its own retry.
+base.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus) return;
+  await page.context().unrouteAll({ behavior: 'ignoreErrors' });
+  await page.context().setOffline(false);
+  await page.goto('/shopping');
+  const tap = async (target: Locator) => {
+    if (await target.isVisible()) await afterPost(page, () => target.click({ timeout: 3000 })).catch(() => {});
+  };
+  const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
+  if (await open.isVisible()) {
+    await open.click();
+    await tap(page.locator('#walk-order').getByRole('button', { name: 'Übliche Reihenfolge' }));
+    await page.goto('/shopping');
+  }
+  for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht mehr hier' }).first());
+});
 
 test('Market sheet: a long list scrolls inside the sheet, its head stays reachable', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone height only');
@@ -147,6 +165,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
 
 test('Walking order: the carried row stays under the finger, and waits for an answer on its way', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  test.slow(); // several drags at four sizes, two of them held for two seconds
   await page.goto('/shopping');
   await page.locator('#shop-add-name').fill(`Laufweg-Finger ${Date.now()}`);
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
@@ -184,6 +203,24 @@ test('Walking order: the carried row stays under the finger, and waits for an an
     await expect.poll(top).toBeGreaterThan(before);
     await expectUnderFinger(page)(x, y);
   }));
+
+  // Held at the sheet's lower edge the list scrolls to its end and stops there.
+  const rest = sheet.locator('.walk-order__row:not(.is-lifted)');
+  for (const [height, iPhone] of [[phone.height, false], [420, false], [420, true]] as const) {
+    // On an iPhone the library places the carried row in another way.
+    if (iPhone) await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'iPhone' }));
+    await page.setViewportSize({ width: phone.width, height });
+    await page.goto('/shopping');
+    await openSheet();
+    const box = (await sheet.boundingBox())!;
+    const length = await sheet.evaluate(el => el.scrollHeight);
+    await afterPost(page, () => dragRow(page, grips.nth(1), box.y + box.height - 8, async (x, y) => {
+      await page.waitForTimeout(2000); // long enough for the edge scrolling to run away
+      expect(Math.abs(await sheet.evaluate(el => el.scrollHeight) - length)).toBeLessThan(5); // a line's width may come or go
+      await expect(rest.last()).toBeInViewport();
+      await expectUnderFinger(page)(x, y);
+    }));
+  }
   await page.setViewportSize(phone);
 
   // The answer to a tap on "up" would exchange the rows under a carried one: no drag until then.

@@ -30,3 +30,11 @@ li:has(> .reorder-grip[aria-pressed="true"]) { border-radius: var(--radius-inner
     outline: 1px solid var(--color-line-strong); /* a shadow alone does not read in dark mode */
     cursor: grabbing;
 }
+/* Out of a sheet it is carried as a popover (js/pages/reorder.js), which places it by top and left:
+   the library's own way would count twice, and the browser's popover look goes. */
+.is-lifted:popover-open {
+    border: 0;
+    overflow: visible;
+    color: inherit;
+    transform: none !important; /* the library writes it inline */
+}
