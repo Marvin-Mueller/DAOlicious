@@ -173,3 +173,12 @@ export async function deleteDiaryEntry(item: Locator): Promise<void> {
   await item.getByRole('button', { name: /^Mehr zu / }).click();
   await item.getByRole('button', { name: /^Eintrag löschen/ }).click();
 }
+
+/** The tour's spotlight frames this element (tour.js draws it 6px larger on every side). */
+export async function expectTourSpotOn(page: Page, target: Locator) {
+  await expect(target).toBeInViewport();
+  await expect.poll(async () => {
+    const [spot, box] = await Promise.all([page.locator('.tour-spot').boundingBox(), target.boundingBox()]);
+    return spot && box ? Math.max(Math.abs(spot.x + 6 - box.x), Math.abs(spot.y + 6 - box.y), Math.abs(spot.height - 12 - box.height)) : Infinity;
+  }).toBeLessThanOrEqual(2);
+}
