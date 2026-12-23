@@ -214,6 +214,18 @@ public class CompanyHistamineTests
         Assert.DoesNotContain(Kb.FindAll(name, name, CookingContext.Any), s => s.Fixes is { Histamine: true });
     }
 
+    /// <summary>Whatever the cook picks behind the "mit", the tomatoes in front of it stay.</summary>
+    [Theory]
+    [InlineData("tomaten mit reis oder buchweizen", false)]
+    [InlineData("tomaten mit blubber oder buchweizen", false)]
+    [InlineData("basilikum mit blubber oder buchweizen", true)]
+    public void SwapOfAChoice_DoesNotSettleTheFoodInFront(string name, bool settles)
+    {
+        var swaps = Kb.FindAll("buchweizen", "buchweizen", CookingContext.Any)
+            .Where(s => s.Fixes is { Histamine: true }).Select(s => s.ToDisplay).ToHashSet();
+        Assert.Equal(settles, Kb.FindAll(name, name, CookingContext.Any).Any(s => swaps.Contains(s.ToDisplay) && s.Fixes is { Histamine: true }));
+    }
+
     [Fact]
     public void NoteInFrontOfMit_CountsForItsFood() =>
         Assert.Equal(ToleranceClass.Avoid, Class("tomaten mit basilikum", "400 g Tomaten (geschält) mit Basilikum"));

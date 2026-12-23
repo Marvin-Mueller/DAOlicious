@@ -212,7 +212,13 @@ public class SausageNamesTests
 
         Assert.False(Kb.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
         Assert.NotEqual(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical)?.Histamine.Class);
-        Assert.Equal(Kb.LookupProfile(sameAs)?.Histamine, Kb.LookupProfile(canonical)?.Histamine);
+        // Next to a food that is always a problem, the veal keeps its hint to buy it fresh.
+        Assert.Equal(WithoutFreshHint(sameAs), WithoutFreshHint(canonical));
+
+        static HistamineProfile? WithoutFreshHint(string name)
+        {
+            return Kb.LookupProfile(name)?.Histamine is { } histamine ? histamine with { FreshnessDependent = false } : null;
+        }
     }
 
     /// <summary>Nobody rated the sausage itself, so the line warns of what comes along and stays open.</summary>

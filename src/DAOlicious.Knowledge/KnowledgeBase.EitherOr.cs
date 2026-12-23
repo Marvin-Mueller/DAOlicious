@@ -97,7 +97,8 @@ public sealed partial class KnowledgeBase
     /// load, then the curated swaps of each alternative. "Check the label" candidates of an
     /// alternative are left out: they only clear that one alternative. With an unknown
     /// alternative ("tomate oder jackfruit") no pick is offered, as before the split:
-    /// the line keeps its unknown gap, and only the known parts' own swaps are listed.
+    /// the line keeps its unknown gap, and only the known parts' own swaps are listed. In "oliven mit reis oder
+    /// salami" the olives stay whatever the cook picks, so a swap of the salami does not settle their histamine.
     /// </summary>
     private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, CookingContext context)
     {
@@ -109,8 +110,11 @@ public sealed partial class KnowledgeBase
         {
             Fixes = new SubstitutionFixes(true, true, ~FoodTraits.None, a),
         });
+        List<LineFood> inFront = [.. SplitAtItsWords(alternatives[0]).SkipLast(1).Select(f => new LineFood(f.Name, f.Name))];
         var swaps = known
-            .SelectMany(a => SingleSubstitutions(a, a, context))
+            .SelectMany(a => SingleSubstitutions(a, a, context)
+                .Select(s => a == alternatives[0] ? s : LeavingOtherHistamine(s, inFront, _ => false)))
+            .OfType<Substitution>()
             .Where(s => !s.LabelCheck)
             .Select(s => s with { FromCanonical = canonicalName });
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
