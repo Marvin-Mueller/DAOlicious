@@ -221,3 +221,14 @@ html:active-view-transition::view-transition-new(section-dock):only-child {
     .sheet[popover]::before,
     .cook__top::before { display: none; }
 }
+
+/* Light or dark chosen (js/page-motion.js): the whole new look spreads in a circle from the finger.
+   Nothing else is named, so the bars and the page change together; reduced motion cross-fades. */
+:root { --wipe-x: 50vw; --wipe-y: 50vh; }
+html:active-view-transition-type(theme) *, html:active-view-transition-type(theme) *::before { view-transition-name: none !important; }
+html:active-view-transition-type(theme)::view-transition-old(root) { animation: none; }
+html:active-view-transition-type(theme)::view-transition-new(root) { animation: theme-wipe var(--dur-liquid) var(--ease-out) both; }
+@keyframes theme-wipe {
+    from { clip-path: circle(0 at var(--wipe-x) var(--wipe-y)); }
+    to { clip-path: circle(120vmax at var(--wipe-x) var(--wipe-y)); }
+}

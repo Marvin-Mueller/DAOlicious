@@ -80,6 +80,9 @@ public sealed record ProductAnswer(
     /// <summary>Same text as <c>LACTOSE_FREE_MARK</c> in the ingest's <c>products.py</c>.</summary>
     private const string LactoseFreeMark = " (laktosefrei)";
 
+    /// <summary>"May contain" traits someone avoids that do not change the light, so every view has to name them next to it.</summary>
+    public FoodTraits UncountedTraces => AvoidedTraces & ~CountedTraces;
+
     /// <summary>True when the answer is a traffic light.</summary>
     public bool IsKnown => Verdict is not null;
 

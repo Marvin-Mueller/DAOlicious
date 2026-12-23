@@ -106,7 +106,8 @@ and that is often lacking in histamine intolerance, where the project started.
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
   an ingredient the app does not know makes it "not sure", never green. No list there?
   Photograph the label, check the text it read, and only then is it rated. A scanned product
-  on your list ticks its line off and can be kept as your product for that item.
+  on your list ticks its line off and can be kept as your product for that item, and the
+  products you checked last stay one tap away.
 - **Nutrition per person** at the end of the ingredients, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland

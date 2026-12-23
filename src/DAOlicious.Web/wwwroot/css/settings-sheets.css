@@ -4,15 +4,6 @@
    centred and × on the right. Tokens only (tokens.css).
 --------------------------------------------------------------------------- */
 
-/* A row may be a <button> (opens a sheet): it looks exactly like the link rows. */
-button.settings-row {
-    width: 100%;
-    border: 0;
-    background: none;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-}
 .settings-row { gap: var(--space-3); }
 
 /* The icon or initial in a soft tile, one size for every row. */

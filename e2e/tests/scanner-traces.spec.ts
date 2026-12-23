@@ -44,6 +44,15 @@ test(`Check a product: ${trait} traces count once the person avoids traces too`,
     await expect(sheet.locator('.verdict-panel')).toHaveClass(/verdict-panel--ok/);
     await expect(sheet.locator('.scan-answer__traces')).toContainText(`Kann Spuren enthalten: ${word}`);
 
+    // The row of the products checked last names them too, next to its light.
+    await page.goto('/shopping?scan=1');
+    await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000022');
+    await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+    await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
+    const checked = sheet.locator('.scan-recent .row', { hasText: 'Reis-Kartoffel-Pfanne Demo' });
+    await expect(checked.locator('.scan-answer__traces')).toHaveText(`Kann Spuren enthalten: ${word}`);
+    await expect(checked.locator('.verdict')).toHaveText('Passt');
+
     // These traces count for this person now: Red, with the traces as the reason.
     await page.goto(href!);
     await openPersonSheet(page, 'allergies');
@@ -91,6 +100,15 @@ test('Check a product: a factory note counts as traces, and gluten may be wheat'
     await expect(sheet.getByRole('heading', { name: 'Reisbeilage Demo' })).toBeVisible();
     await expect(sheet.locator('.verdict-panel')).toHaveClass(/verdict-panel--ok/);
     await expect(sheet.locator('.scan-answer__traces')).toHaveText('Kann Spuren von Gluten enthalten. Das kann auch Weizen sein.');
+
+    // The row of the products checked last names them too, next to its light.
+    await page.goto('/shopping?scan=1');
+    await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000053');
+    await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+    await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
+    const checked = sheet.locator('.scan-recent .row', { hasText: 'Reisbeilage Demo' });
+    await expect(checked.locator('.scan-answer__traces')).toHaveText('Kann Spuren von Gluten enthalten. Das kann auch Weizen sein.');
+    await expect(checked.locator('.verdict')).toHaveText('Passt');
     await expectNoHorizontalScroll(page);
     for (const scheme of ['light', 'dark'] as const) {
       if (!process.env.SCAN_SHOTS) break;

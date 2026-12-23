@@ -170,8 +170,9 @@
 
     const tickForms = () => $$(`form[action="${tickPath}"]`);
 
-    // Shows the waiting changes on the (possibly stored, older) page.
-    const applyPending = () => {
+    // Shows the waiting changes on the (possibly stored, older) page. restored: put back as the
+    // page opens, so without the motion of a tap (css/character.css).
+    const applyPending = (restored = false) => {
         const pending = readPending();
         for (const form of tickForms()) {
             const key = form.elements.key?.value;
@@ -179,6 +180,7 @@
             if (!key || !button) continue;
             const serverDone = button.dataset.serverDone ??= button.getAttribute('aria-pressed') ?? 'false';
             const done = key in pending ? pending[key] : serverDone === 'true';
+            if (done !== button.classList.contains('shop-item--done')) button.classList.toggle('shop-item--restored', restored);
             button.classList.toggle('shop-item--done', done);
             button.setAttribute('aria-pressed', String(done));
         }
@@ -319,7 +321,7 @@
 
     const refresh = () => {
         showOnline();
-        applyPending();
+        applyPending(true);
         fillStored();
         keepLinks();
         nameRecipe();

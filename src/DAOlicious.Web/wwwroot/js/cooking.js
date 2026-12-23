@@ -102,10 +102,12 @@
     // Ingredients ticked off ------------------------------------------------------------
     const checksKey = () => `dao-cook-checks:${root()?.dataset.cook ?? ''}`;
     const readChecks = () => { try { return JSON.parse(sessionStorage.getItem(checksKey()) ?? '[]'); } catch { return []; } };
-    const applyChecks = () => {
+    // restored: put back as the page opens, so without the motion of a tap (css/character.css).
+    const applyChecks = (restored = false) => {
         const done = new Set(readChecks());
         for (const button of $$('[data-cook-check]')) {
             const on = done.has(button.dataset.cookCheck);
+            if (on !== button.classList.contains('shop-item--done')) button.classList.toggle('shop-item--restored', restored);
             button.classList.toggle('shop-item--done', on);
             button.setAttribute('aria-pressed', String(on));
         }
@@ -563,7 +565,7 @@
         if (!cook) { letSleep(); baseTitle = ''; render(); return; }
         baseTitle = cook.dataset.pageTitle || document.title; // from the server: never already prefixed
         show(fromHash(), false);
-        applyChecks();
+        applyChecks(true);
         render();
         keepAwake();
     };
