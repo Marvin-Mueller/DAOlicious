@@ -128,5 +128,7 @@ Someone who avoids traces of an allergen too (`IntoleranceSettings.TracesToo`, A
 item 6) needs the kitchen to know it. `CardItem.TracesToo` marks that allergen's line, and the
 card adds the reviewed words "not even traces" under it; other lines stay as they are, because
 people are strict for one allergen and relaxed for another. The "nuts" line takes over the
-switch of a single nut it stands for. Any such line also brings the question about separate
-preparation. The card asks, it does not promise: a kitchen may still say no.
+switch of a single nut it stands for. A sentence that ends on what is fine (wheat: "rye, barley
+and oats are fine") has its own words that name the allergen (`<key>.traces`). Any line
+with traces also brings the question about separate preparation. The card asks, it does not
+promise: a kitchen may still say no.

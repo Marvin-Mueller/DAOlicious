@@ -137,7 +137,7 @@ test('"Avoid traces too" is named on the card, under that allergen only', async 
 
     await page.locator('.eat__languages').getByRole('button', { name: 'English' }).click();
     await expect(card.locator('.allergy-card__traces')).toHaveText('not even traces');
-    await expect(page.locator('#kitchen-card-text')).toContainText('hazelnuts, not even traces');
+    await expect(page.locator('#kitchen-card-text')).toContainText('hazelnuts – not even traces');
     await expectNoHorizontalScroll(page);
   } finally {
     await deletePerson(page, personId);

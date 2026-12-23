@@ -9,6 +9,12 @@ public sealed record CardLanguage(string Code, string Name, bool Reviewed, Froze
 {
     /// <summary>The sentence for a key (the key itself if missing; the completeness test forbids that).</summary>
     public string this[string key] => Texts.TryGetValue(key, out var text) ? text : key;
+
+    /// <summary>
+    /// "Not even traces" for a line. A sentence that ends on what is fine ("rye, barley and oats
+    /// are fine") has its own words that name the allergen, or the limit would seem to be about those.
+    /// </summary>
+    public string TracesFor(string key) => Texts.GetValueOrDefault($"{key}.traces") ?? this["traces"];
 }
 
 /// <summary>

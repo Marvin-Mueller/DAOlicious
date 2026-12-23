@@ -61,7 +61,7 @@ public sealed record KitchenCard(
 
     private static List<KitchenCardLine> AvoidLines(IReadOnlyList<IntoleranceSettings> party, CardLanguage language) =>
         [.. AllergyCard.Compose(party).Where(i => i.Kind == CardItemKind.Avoid)
-            .Select(i => new KitchenCardLine(language[i.Key], i.TracesToo ? language["traces"] : null))];
+            .Select(i => new KitchenCardLine(language[i.Key], i.TracesToo ? language.TracesFor(i.Key) : null))];
 
     private static KitchenCard Build(IReadOnlyList<IntoleranceSettings> party, CardLanguage language, IReadOnlyList<KitchenCardPart> parts)
     {
@@ -101,7 +101,7 @@ public sealed record KitchenCard(
 
                 foreach (var line in part.Avoid)
                 {
-                    _ = text.Append("• ").Append(line.Text).AppendLine(line.Traces is null ? "" : $", {line.Traces}");
+                    _ = text.Append("• ").Append(line.Text).AppendLine(line.Traces is null ? "" : $" – {line.Traces}");
                 }
             }
 

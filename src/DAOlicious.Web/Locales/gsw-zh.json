@@ -822,7 +822,7 @@
   "People.SmallAmounts.Hint": "Under em Gränzwärt pro Portion. Ohni Mängi zellt d Zuetat immer. Teschte dini eigeti Gränze.",
   "People.SmallAmounts.Trait": "Es bitzli {0} pro Portion isch ok",
   "People.Traces": "Spure",
-  "People.Traces.Hint": "Zellt, wänn uf gscannte Produkt «Cha Spure enthalte» staht, und staht uf em Allergiechärtli. Rezept bliibed glich.",
+  "People.Traces.Hint": "Zellt bi gscannte Produkt mit «Cha Spure enthalte» und staht uf em Allergiechärtli. Rezept bliibed glich.",
   "People.Traces.Trait": "{0}: au Spure meide",
   "People.CookedFine": "Kocht",
   "People.CookedFine.Hint": "Choche macht vill Chrüzallergen harmlos. Sellerie, Rüebli, Soja und Gwürz bliibed immer markiert.",
