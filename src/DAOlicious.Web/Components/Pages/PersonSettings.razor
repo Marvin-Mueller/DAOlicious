@@ -186,7 +186,7 @@ else
         <ul class="list settings__group" data-testid="person-rows">
             <li><SettingsRow Sheet="person-portion" Changed="@T["People.Changed"]" Icon="bowl" Title="@T["People.Age"]" Meta="@PortionMeta()" Tour="person-age-group" TestId="person-row-portion" /></li>
             <li><SettingsRow Sheet="person-intolerances" Changed="@T["People.Changed"]" Icon="shield" Title="@T["People.Intolerances"]" Meta="@IntoleranceMeta(s)" TestId="person-row-intolerances" /></li>
-            <li><SettingsRow Sheet="person-allergies" Changed="@T["People.Changed"]" Icon="wheat" Title="@T["People.Allergies"]" Meta="@AllergyMeta(s)" TestId="person-row-allergies" /></li>
+            <li><SettingsRow Sheet="person-allergies" Changed="@T["People.Changed"]" Icon="wheat" Title="@T["People.Allergies"]" Meta="@AllergyMeta(s)" Tour="person-allergies" TestId="person-row-allergies" /></li>
             <li><SettingsRow Sheet="person-own" Changed="@T["People.Changed"]" Icon="notebook" Title="@T["People.Own"]" Meta="@OwnMeta(s)" TestId="person-row-own" /></li>
             <li><SettingsRow Sheet="person-diet" Changed="@T["People.Changed"]" Icon="@TraitIcons.For(s.Diet)" Title="@T["People.Diet.Title"]" Meta="@T.DietName(s.Diet)" TestId="person-row-diet" /></li>
             <li><SettingsRow Sheet="person-taste" Changed="@T["People.Changed"]" Icon="heart" Title="@T["People.Taste"]" Meta="@TasteMeta(dislikes)" Tour="person-mild" TestId="person-row-taste" /></li>

@@ -82,3 +82,33 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await page.locator('form[action="/profile/delete"] button').click();
   await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });
+
+test('A single pulse can be picked below legumes and leads the picker after saving', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'handy', 'writes the shared demo settings');
+
+  await page.goto('/profile/person/new');
+  await page.locator('#name').fill('Linse');
+  await page.locator('label[for="household"]').click();
+  await openPersonSheet(page, 'allergies');
+  const all = page.locator('details.traits__all');
+  await all.locator('.more__summary').click();
+  const pulses = all.locator('[data-trait-family="Legumes"]');
+  await expect(pulses.getByText('Nur bestimmte Hülsenfrüchte?')).toBeVisible();
+  await expect(pulses.locator('label.chip')).toHaveText(['Erbsen', 'Linsen', 'Kichererbsen', 'Bohnen', 'Bockshornklee']);
+  await expectNoHorizontalScroll(page);
+
+  await pulses.locator('label.chip', { hasText: 'Linsen' }).click();
+  await expect(page.locator('input[name="avoid"][value="Lentil"]')).toBeChecked();
+  await expect(page.locator('input[name="avoid"][value="Legumes"]')).not.toBeChecked();
+  // Its own "traces too" switch appears with the chip.
+  await expect(page.locator('.traces-too__switch[data-trait="Lentil"]')).toBeVisible();
+  await expect(page.locator('.traces-too__switch[data-trait="Pea"]')).toBeHidden();
+  await savePerson(page);
+
+  await page.locator('li[data-other] a.row', { hasText: 'Linse' }).click();
+  await expect(page.locator('.traits__chosen input[value="Lentil"]')).toBeChecked();
+
+  // Clean up.
+  await page.locator('form[action="/profile/delete"] button').click();
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
+});

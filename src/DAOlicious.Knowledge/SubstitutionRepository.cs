@@ -220,7 +220,7 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
                     $"Substitution '{from}' → '{toDisplay}': \"{Cooked}\" stands alone in \"fixes\" (the same food, cooked).");
         }
 
-        var traits = MeatKinds.WithKinds(TreeNutKinds.WithKinds(TraitMatcher.ParseTraits(fixes.Where(f => f is not "Histamine" and not "Lactose"), from)));
+        var traits = TraitFamilies.WithKinds(TraitMatcher.ParseTraits(fixes.Where(f => f is not "Histamine" and not "Lactose"), from));
         var key = toCanonical ?? DefaultSubstituteKey(toDisplay);
         return new SubstitutionFixes(fixes.Contains("Histamine"), fixes.Contains("Lactose"), traits, key);
     }

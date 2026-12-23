@@ -84,7 +84,7 @@ get control back when the slowest one is done and a finished verdict must not wa
 > instructions. A red CI check on this SHA is a blocking finding, except a failure this PR
 > cannot have caused (reviewer.md section 2, step 1; for that you may read the check runs of
 > `master` and of other PRs, nothing else of them). Filter big outputs. Remove
-> your worktree at the end. GitHub only through `gh api`; never push.
+> your worktree at the end. GitHub only through `gh api`; never push, never merge, never start CI jobs.
 > Write only these, and only on this PR, in English and without any AI attribution:
 > 1. Your verdict, one comment. First line exactly
 >    `<!-- auto-review verdict=approve|changes sha=<full sha> round=<round> -->` (only blocking
@@ -95,24 +95,21 @@ get control back when the slowest one is done and a finished verdict must not wa
 > 2. Only for `changes`: remove the labels `auto:review-requested` and `auto:in-progress`,
 >    add `auto:changes-requested` (in every round, there is no limit), and edit the lock
 >    comment to `<!-- auto-lock released run=<rev-id> -->`.
-> 3. Only for `approve`: merge or turn on auto-merge exactly as reviewer.md section 2, step 4 on
->    `origin/master` says, with all its conditions (approved SHA is still the head, no `changes`
->    verdict for it, `master` green, base is `master`). On a conflict, leave it to the coordinator.
-> 4. Only for a red check this PR cannot have caused: start the failed jobs again, once per SHA.
->    GitHub refuses that while the run still has jobs going; then add
->    the line `rerun <run id> when finished` to your verdict comment and to your final message.
 >
-> Your final message: `approve`, `changes` or `head moved`, the comment link, and for `approve` one
-> of `merged`, `auto-merge on`, `not merged: <reason>` (conflict, `master` red, stacked …) or
-> `merge refused: <reason>`. If posting or merging is refused, do not work around it; for a
-> refused verdict return the whole text.
+> If a red check is one this PR cannot have caused, add the line `rerun <run id> when finished`
+> to your verdict comment and to your final message; the coordinator starts it.
+>
+> Your final message: `approve`, `changes` or `head moved` and the comment link. If posting
+> is refused, do not work around it: return the whole verdict text instead.
 
-Never drop, soften or overrule a finding. After `approve` the reviewer
-merges itself, so an approved PR does not wait for the slowest review next to it. What is left for you:
-`merged` or `auto-merge on`: clean up labels and lock; `not merged`: step 4, as far as its reason
-allows; `merge refused`: do not try the merge again, send PR, head SHA and reason to the project
-coordinator (`message_coordinator`; without that tool, in your final message) and release the PR,
-the approval stays valid. For `head moved`, release the PR for the next run. A verdict text a reviewer could not post,
+Never drop, soften or overrule a finding. **The reviewer only judges, you merge:** once the
+reviewers are back, start the re-runs they name (section 2, step 1), then take each `approve`
+through step 4, one PR after the other, each merge as its own single command. Keep the merge out
+of the prompt: with it in there, auto mode refused 6 of 16 reviewer starts on 2026-12-23, before
+that 0 of 14. **If a merge is refused**, do not try it again or another way: send PR, head SHA and
+reason to the project coordinator (`message_coordinator`; without that tool, in your final
+message) and release the PR, the approval stays valid.
+For `head moved`, release the PR for the next run. A verdict text a reviewer could not post,
 you post unchanged. If a subagent fails or gives no clear verdict, start it once more; after that
 release the PR for the next run. Light reviews (backlog PRs, deltas of a `master` merge) and
 Dependabot PRs stay in your own run.
@@ -151,12 +148,13 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    `skipped` count as passed (CI skips jobs a change does not
    affect). One red: finding "CI red" with a log excerpt, continue with step 3 as
    *changes needed*. **Not caused by the PR:** the same test is red on `master` or on another
-   PR too, or nothing in the diff can reach it. Then start the failed jobs again once
+   PR too, or nothing in the diff can reach it. Then you start the failed jobs again, once per SHA
    (`gh api -X POST repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write
    a note instead of a blocking finding, and judge the rest as usual; the merge still waits for
-   green. It works only once the whole run is finished: if the reviewer reports `rerun <run id> when
-   finished`, you start it before your run ends; else the next run finds the line in the verdict (section 1, lock step 2). Red again: blocking. Checks still running: **review right away anyway** (steps 2 and 3),
-   only the merge waits for CI (step 4).
+   green. GitHub allows it only once the whole run is finished: if it still runs when your run
+   ends, the next run finds the reviewer's line `rerun <run id> when finished` in the verdict
+   (section 1, lock step 2). Red again: blocking. Checks still running: **review right away
+   anyway** (steps 2 and 3), only the merge waits for CI (step 4).
 2. **Review thoroughly**, skeptical and independent of the developer: a fresh subagent per
    PR follows [reviewer-checklist.md](reviewer-checklist.md) (section 1, "One fresh reviewer
    per PR"; you do not need to read the checklist yourself). Backlog PRs get the light
