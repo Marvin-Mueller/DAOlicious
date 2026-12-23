@@ -7,13 +7,21 @@ namespace DAOlicious.Domain;
 /// </summary>
 /// <param name="Values">Values of the eaten serving, rounded to one decimal.</param>
 /// <param name="Rough">Not every line was counted ("rough estimate", ADR 0031, point 4).</param>
-public sealed record MealNutrition(Nutrients Values, bool Rough = false);
+/// <param name="Estimate">
+/// Set when the values were estimated from a photo (docs/features/plate-photo.md): the span they
+/// lie in, with <paramref name="Values"/> as its middle. Null for values calculated from a recipe.
+/// </param>
+public sealed record MealNutrition(Nutrients Values, bool Rough = false, NutrientSpan? Estimate = null);
+
+/// <summary>Lowest and highest plausible values of a serving nobody weighed.</summary>
+public sealed record NutrientSpan(Nutrients Low, Nutrients High);
 
 /// <summary>Summed values of several meals and how many of them carried values.</summary>
 /// <param name="Values">Sum of the meals with values.</param>
 /// <param name="Counted">Meals with values.</param>
 /// <param name="Meals">All meals in the sum, with or without values.</param>
-public sealed record NutritionTotal(Nutrients Values, int Counted, int Meals)
+/// <param name="Estimated">At least one counted meal was estimated from a photo.</param>
+public sealed record NutritionTotal(Nutrients Values, int Counted, int Meals, bool Estimated = false)
 {
     /// <summary>Every meal carried values.</summary>
     public bool Complete => Counted == Meals;
@@ -40,15 +48,41 @@ public static class DiaryNutrition
             ? new MealNutrition(Nutrients.FromArray(s.Values.ToArray()), s.Certainty == NutritionCertainty.Rough)
             : null;
 
-    /// <summary>Sum of the meals among <paramref name="entries"/>; null when no meal carries values.</summary>
+    /// <summary>
+    /// A meal's values as calculated from a recipe; null for a meal without values and for one
+    /// estimated from a photo. Averages, gaps, exports and Health read only these: a guess is good
+    /// enough to look at, not to conclude from.
+    /// </summary>
+    public static MealNutrition? Calculated(DiaryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return entry.Nutrition is { Estimate: null } values ? values : null;
+    }
+
+    /// <summary>
+    /// Sum of the calculated meals among <paramref name="entries"/> (<see cref="Calculated"/>);
+    /// null when no meal carries such values.
+    /// </summary>
     public static NutritionTotal? Total(IEnumerable<DiaryEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
+        return Sum(entries, Calculated);
+    }
+
+    /// <summary>Like <see cref="Total"/>, with the middle of each photo estimate: the day's line in the diary.</summary>
+    public static NutritionTotal? TotalWithEstimates(IEnumerable<DiaryEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        return Sum(entries, static e => e.Nutrition);
+    }
+
+    private static NutritionTotal? Sum(IEnumerable<DiaryEntry> entries, Func<DiaryEntry, MealNutrition?> valuesOf)
+    {
         var meals = entries.Where(e => e.Kind == DiaryKind.Meal).ToList();
-        var counted = meals.Where(m => m.Nutrition is not null).ToList();
+        var counted = meals.Select(valuesOf).OfType<MealNutrition>().ToList();
         return counted.Count == 0
             ? null
-            : new NutritionTotal(counted.Aggregate(Nutrients.Zero, (sum, m) => sum + m.Nutrition!.Values), counted.Count, meals.Count);
+            : new NutritionTotal(counted.Aggregate(Nutrients.Zero, (sum, n) => sum + n.Values), counted.Count, meals.Count, counted.Exists(n => n.Estimate is not null));
     }
 
     /// <summary>
@@ -62,7 +96,7 @@ public static class DiaryNutrition
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(localDate);
         var meals = entries.Where(e => e.Kind == DiaryKind.Meal).ToList();
-        var days = meals.Where(m => m.Nutrition is not null).Select(m => localDate(m.At)).Distinct().Count();
+        var days = meals.Where(m => Calculated(m) is not null).Select(m => localDate(m.At)).Distinct().Count();
         if (days == 0)
         {
             return null;
@@ -82,7 +116,7 @@ public static class DiaryNutrition
         return [.. entries
             .Where(e => e.Kind == DiaryKind.Meal)
             .GroupBy(e => MondayOf(localDate(e.At)))
-            .Select(week => (Monday: week.Key, Total: Total(week), Days: week.Where(m => m.Nutrition is not null).Select(m => localDate(m.At)).Distinct().Count()))
+            .Select(week => (Monday: week.Key, Total: Total(week), Days: week.Where(m => Calculated(m) is not null).Select(m => localDate(m.At)).Distinct().Count()))
             .Where(w => w.Total is not null)
             .OrderByDescending(w => w.Monday)
             .Select(w => new WeekNutrition(w.Monday, w.Total!, w.Days))];

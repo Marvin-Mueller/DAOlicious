@@ -114,6 +114,16 @@ Two job files in the draft folder, not in `recipes.db`, versioned on their own (
   names no food and in menus kept before they were added); the runtime uses them for the
   party's own experience (`RecipeEvaluation.WithOwnExperience`), like recipe lines.
 
+A dish guessed from a plate photo ([features/plate-photo.md](features/plate-photo.md)) goes through
+the same `rate-dishes` command as one dish and is kept as `dish.json` in the plate folder. Its
+input lines may also carry `likely` and `grams` (`[low, high]` per serving); output lines then
+carry `grams` and `per_100g` (nutrients in contract order, ADR 0031; missing when the food table
+lacks the food), and `unrated: true` for a food no list knows. The dish also carries `language`
+(`de`, `en`, `es`), and foods the person added are lines with `typed: true` in that language: the
+command finds their German name (`TypedFoods`) or the line they mean. The output line lists the
+words it stands for in `typed`, so the app knows which food came back. Menus leave all these
+fields out.
+
 The web app keeps the rated dishes in the household's `menus.json` (flags as a JSON string,
 read with the recipes' flag parser). Tests on both sides: `test_menu_photo.py`,
 `MenuRatingTests`, `MenuDraftTests`.

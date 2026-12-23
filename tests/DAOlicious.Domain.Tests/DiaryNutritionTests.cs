@@ -82,4 +82,45 @@ public sealed class DiaryNutritionTests
     [InlineData(2026, 12, 14, 14)]
     public void MondayOf_IsTheWeeksFirstDay(int year, int month, int day, int monday) =>
         Assert.Equal(new DateOnly(year, month, monday), DiaryNutrition.MondayOf(new DateOnly(year, month, day)));
+
+    /// <summary>A meal with values estimated from a photo.</summary>
+    private static DiaryEntry Guessed(DateTimeOffset at, decimal kcal)
+    {
+        var values = Nutrients.Zero with { EnergyKcal = kcal };
+        return Meal(at, null) with { Nutrition = new MealNutrition(values, Rough: true, new NutrientSpan(values, values)) };
+    }
+
+    [Fact]
+    public void PhotoEstimate_CountsForTheDayLineOnly()
+    {
+        List<DiaryEntry> entries = [Meal(On(7, 8), 400), Guessed(On(7, 12), 700), Guessed(On(8), 900)];
+
+        var day = DiaryNutrition.TotalWithEstimates(entries)!;
+        Assert.Equal((2000m, 3, true), (day.Values.EnergyKcal, day.Counted, day.Estimated));
+
+        var calculated = DiaryNutrition.Total(entries)!;
+        Assert.Equal((400m, 1, 3, false), (calculated.Values.EnergyKcal, calculated.Counted, calculated.Meals, calculated.Estimated));
+
+        var (perDay, days, uncounted) = DiaryNutrition.DailyAverage(entries, Local)!.Value;
+        Assert.Equal((400m, 1, 2), (perDay.EnergyKcal, days, uncounted));
+
+        Assert.Equal(1, Assert.Single(DiaryNutrition.Weeks(entries, Local)).Days);
+    }
+
+    [Fact]
+    public void DayLine_WithoutPhotoEstimates_IsTheSameAsTheCalculatedOne()
+    {
+        List<DiaryEntry> entries = [Meal(On(7, 8), 400), Meal(On(7, 12), null)];
+
+        Assert.Equal(DiaryNutrition.Total(entries), DiaryNutrition.TotalWithEstimates(entries));
+        Assert.Null(DiaryNutrition.TotalWithEstimates([Meal(On(7), null)]));
+    }
+
+    [Fact]
+    public void Calculated_LeavesOutPhotoEstimates()
+    {
+        Assert.NotNull(DiaryNutrition.Calculated(Meal(On(7), 400)));
+        Assert.Null(DiaryNutrition.Calculated(Meal(On(7), null)));
+        Assert.Null(DiaryNutrition.Calculated(Guessed(On(7), 700)));
+    }
 }
