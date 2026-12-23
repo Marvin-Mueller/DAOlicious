@@ -86,7 +86,7 @@
     <Notice Kind="error" Title="@T["Diary.LoadError"]"><span>@T["Diary.LoadError.Text"]</span></Notice>
 }
 
-<DiaryPeople People="[.. _visible.Select(p => (p.Id, p.Name))]" Current="@_person.Id" />
+<DiaryPeople People="[.. _visible.Select(p => (p.Id, p.Name, p.Photo))]" Current="@_person.Id" />
 
 @if (_days.Count > 1)
 {

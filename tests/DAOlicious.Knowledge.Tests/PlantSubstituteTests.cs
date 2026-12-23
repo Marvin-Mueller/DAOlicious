@@ -48,6 +48,121 @@ public class PlantSubstituteTests
         Assert.Equal(eggAndMilk, (may & (FoodTraits.Egg | FoodTraits.Milk)) != FoodTraits.None);
     }
 
+    /// <summary>Pea protein and lupin are as common a base as they are easy to overlook.</summary>
+    [Theory]
+    [InlineData("veganes Poulet")]
+    [InlineData("veganes Hack")]
+    [InlineData("vegetarische Hackfleischalternative")]
+    [InlineData("Fleischersatz")]
+    [InlineData("Veggiewurst")]
+    [InlineData("vegane Garnelen")]
+    public void MeatSubstitute_MayHoldPeaProteinAndLupin(string line) =>
+        Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Lupin | FoodTraits.Legumes | FoodTraits.Gos));
+
+    [Theory]
+    [InlineData("vegane Bratwurst aus Soja")]
+    [InlineData("vegetarische Soja-Würstchen")]
+    [InlineData("vegane Gelatine")]
+    [InlineData("veganer Rahm")]
+    public void NamedPlantOrOtherSubstitute_GetsNoPeaOrLupin(string line) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(line).MayContain & (FoodTraits.Lupin | FoodTraits.Legumes));
+
+    [Theory]
+    [InlineData("veganes Hack aus Soja", FoodTraits.Soy)]
+    [InlineData("veganes Hackfleisch aus Erbsenprotein", FoodTraits.Legumes)]
+    [InlineData("Fleischersatz aus Lupine", FoodTraits.Lupin)]
+    [InlineData("Veggiewurst auf Sojabasis", FoodTraits.Soy)]
+    public void NamedPlantInCuratedSubstitute_LeavesOnlyTheBinderOpen(string line, FoodTraits plant)
+    {
+        var match = Matcher.Match(line);
+        Assert.True(match.Contains.HasFlag(plant));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
+        Assert.Equal(
+            FoodTraits.None,
+            match.MayContain & (FoodTraits.Soy | FoodTraits.Lupin | FoodTraits.Legumes | FoodTraits.Gos | FoodTraits.BirchPollenFoods));
+    }
+
+    /// <summary>Another food of the line does not name what the substitute is made of.</summary>
+    [Theory]
+    [InlineData("Fleischersatz oder Hack aus Soja")]
+    [InlineData("Fleischersatz mit Sojasauce")]
+    public void PlantOfAnotherFood_LeavesTheCuratedSubstituteOpen(string line) =>
+        Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Lupin | FoodTraits.Legumes));
+
+    [Theory]
+    [InlineData("vegane Worcestersauce")]
+    [InlineData("vegane Fischsauce")]
+    [InlineData("vegane Austernsauce")]
+    [InlineData("vegane Hühnerbrühe")]
+    [InlineData("vegane Hühnerbrühwürfel")]
+    [InlineData("vegane Rinderbouillon")]
+    [InlineData("veganer Fischfond")]
+    [InlineData("veganes Schmalz")]
+    public void StockSauceOrLard_NamesNoPeaOrLupin(string line)
+    {
+        var may = Matcher.Match(line).MayContain;
+        Assert.True(may.HasFlag(FoodTraits.Soy | FoodTraits.Gluten));
+        Assert.Equal(FoodTraits.None, may & (FoodTraits.Lupin | FoodTraits.Legumes | FoodTraits.Gos | FoodTraits.Nickel));
+    }
+
+    [Theory]
+    [InlineData("veganes Fleischfondue")]
+    [InlineData("vegane Leberpastete")]
+    public void MeatSubstituteThatOnlySoundsLikeStock_StaysOpen(string line) =>
+        Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Lupin | FoodTraits.Legumes));
+
+    /// <summary>Cooking takes the birch pollen kind off the apple, not off the soy the sausage may be made of.</summary>
+    [Fact]
+    public void PossibleSoyNextToAnApple_KeepsBirchHeatStable()
+    {
+        Assert.True(Matcher.Match("Apfel").HeatLabile.HasFlag(FoodTraits.BirchPollenFoods));
+        Assert.False(Matcher.Match("vegane Bratwurst mit Apfel").HeatLabile.HasFlag(FoodTraits.BirchPollenFoods));
+    }
+
+    /// <summary>The butter of a bake is up to the recipe, so its vegan form may hold soy margarine or a soy drink; the flour settles nothing.</summary>
+    [Theory]
+    [InlineData("veganer Blätterteig")]
+    [InlineData("Kuchenteig (vegan)")]
+    [InlineData("vegane Tarte")]
+    [InlineData("vegane Nussschnecke")]
+    [InlineData("veganer Mürbeteig aus Dinkel")]
+    [InlineData("vegane Zimtschnecken")]
+    [InlineData("vegane Muffins")]
+    [InlineData("vegane Croissants")]
+    [InlineData("vegane Gipfeli")]
+    [InlineData("veganer Zopf")]
+    [InlineData("veganer Hefezopf")]
+    [InlineData("veganer Zwieback")]
+    [InlineData("veganes Gebäck")]
+    [InlineData("veganes Naan")]
+    [InlineData("veganer Flammkuchen")]
+    [InlineData("vegane Mehlschwitze")]
+    [InlineData("veganer Kuchen")]
+    public void VeganBake_MayHoldSoy(string line)
+    {
+        var match = Matcher.Match(line);
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Soy));
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Milk));
+    }
+
+    [Theory]
+    [InlineData("Blätterteig")]
+    [InlineData("vegane Salzstangen")]
+    [InlineData("vegane Spaghetti")]
+    [InlineData("vegane Focaccia")]
+    [InlineData("Muffins")]
+    [InlineData("veganer Blätterteig ohne Soja")]
+    [InlineData("vegane Tarte, sojafrei")]
+    public void OtherOrSoyFreeBake_GetsNoSoy(string line) =>
+        Assert.False(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Soy));
+
+    [Fact]
+    public void PlainMargarine_MayHoldMilkOrSoy()
+    {
+        Assert.Equal(FoodTraits.Milk | FoodTraits.Soy, Matcher.Match("Margarine").MayContain);
+        Assert.Equal(FoodTraits.Milk, Matcher.Match("Margarine ohne Soja").MayContain);
+    }
+
     [Theory]
     [InlineData("vegane Margarine")]
     [InlineData("vegane Mayonnaise")]

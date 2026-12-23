@@ -1,0 +1,66 @@
+@using DAOlicious.Web.Recipes
+@* The head of a person page: their photo or initial, your own with the accent ring (screen readers
+   hear "Du"), and the glass button on it that opens the sheet "Profilbild". A chosen photo is
+   shrunk in the browser and sent at once. Guests of one meal keep the initial. *@
+<div class="person-photo">
+    <span class="person-head__avatar@(IsMe ? " person-head__avatar--me" : "")" role="@(IsMe ? "img" : null)"
+          aria-label="@(IsMe ? T["People.You.Mark"] : null)" aria-hidden="@(IsMe ? null : "true")"><Avatar Name="@Person.Name" Photo="@Person.Photo" />
+        @if (IsMe)
+        {
+            <ChefHat PersonId="@Person.Id" />
+        }
+    </span>
+    @if (Person.Guest is null)
+    {
+        <button type="button" class="glass-btn person-photo__change" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="person-photo">
+            @(Person.Photo is null ? T["Recipe.Media.AddPhoto"] : T["People.Photo.Change"])
+        </button>
+    }
+</div>
+@if (Person.Guest is null)
+{
+    <div id="@SheetId" popover class="sheet more-sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")">
+        <div class="sheet__head">
+            <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["People.Photo"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
+        <ul class="more-sheet__list">
+            @* A phone's camera opens right away; where there is a mouse the row would only repeat the next one. *@
+            <li class="person-photo__camera">@Upload("camera", T["People.Photo.Take"], "user")</li>
+            <li>@Upload("image", T["People.Photo.Pick"], null)</li>
+        </ul>
+        @if (Person.Photo is not null)
+        {
+            <div class="more-sheet__danger">
+                <form method="post" action="@PersonPhotoEndpoints.RemovePath" data-enhance data-close-sheet>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="id" value="@Person.Id" />
+                    <button type="submit" class="more-row more-row--danger"><Icon Name="trash" /><span>@T["People.Photo.Remove"]</span></button>
+                </form>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private const string SheetId = "person-photo";
+
+    /// <summary>Whose page it is.</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    /// <summary>The person signed in on this device.</summary>
+    [Parameter] public bool IsMe { get; set; }
+
+    private RenderFragment Upload(string icon, string label, string? capture) => __builder =>
+    {
+        <form method="post" action="@PersonPhotoEndpoints.SetPath" enctype="multipart/form-data" data-enhance data-upload data-close-sheet data-busy-timeout="60000">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Person.Id" />
+            <label class="more-row upload">
+                <Icon Name="@icon" /><span>@label</span>
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/*" capture="@capture" data-resize="512" class="upload__input" />
+            </label>
+            <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
+        </form>
+    };
+}

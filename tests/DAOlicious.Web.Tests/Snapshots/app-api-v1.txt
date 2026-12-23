@@ -342,6 +342,7 @@ PersonProfile
   listScore: ListScore
   mild: bool?
   name: string
+  photo: string?
   settings: IntoleranceSettings
 
 PlannedMeal

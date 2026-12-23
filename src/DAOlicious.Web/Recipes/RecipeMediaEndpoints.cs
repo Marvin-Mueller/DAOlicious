@@ -97,16 +97,7 @@ public static class RecipeMediaEndpoints
         });
 
         _ = app.MapGet("/recipes/photo/{name}", (string name, RecipePhotoStore photos, HttpContext ctx) =>
-        {
-            if (photos.Find(name) is not { } photo)
-            {
-                return Results.NotFound();
-            }
-
-            // Names are random and never reused: the file can be cached for good.
-            ctx.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
-            return Results.File(photo.Path, photo.ContentType);
-        });
+            PhotoFile(photos.Find(name), ctx));
 
         _ = app.MapPost("/recipes/photo/delete", (IFormCollection form, RecipeExtrasStore extras, RecipePhotoStore photos) =>
         {
@@ -160,4 +151,16 @@ public static class RecipeMediaEndpoints
 
     private static string MediaPath(string id, string? problem) =>
         RecipeEndpoints.RecipePath(id) + (problem is null ? "" : $"?media={problem}") + (problem is "link" or "videos" ? "#medien" : $"#{PhotosAnchor}");
+
+    /// <summary>Answers with a stored photo, or 404. Names are random and never reused: the file can be cached for good.</summary>
+    internal static IResult PhotoFile((string Path, string ContentType)? photo, HttpContext ctx)
+    {
+        if (photo is not { } found)
+        {
+            return Results.NotFound();
+        }
+
+        ctx.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
+        return Results.File(found.Path, found.ContentType);
+    }
 }

@@ -47,7 +47,7 @@
                 aria-describedby="@(locked ? LockedId : null)" @onclick="@(() => Picked.InvokeAsync(p.Id))">
             @if (Avatars)
             {
-                <Avatar Name="@p.Name" />
+                <Avatar Name="@p.Name" Photo="@p.Photo" />
                 @if (on)
                 {
                     <span class="person-pick__tick" aria-hidden="true"><Icon Name="check" /></span>

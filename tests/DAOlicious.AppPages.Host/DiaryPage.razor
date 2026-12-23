@@ -23,7 +23,7 @@ else if (_path == AppRoutes.DiaryComplaint)
 else
 {
     <SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="_refused" RefusedText="@T["Diary.Refused"]" OnRefusedSeen="() => _refused = null" />
-    <DiaryLog People="_people" Person="_people.First(p => p.Id == _person)" Private="@(_person == "alex")" Timeline="Timeline" Today="_today"
+    <DiaryLog People="_people" Person="(_person, _people.First(p => p.Id == _person).Name)" Private="@(_person == "alex")" Timeline="Timeline" Today="_today"
               Look="@(id => id == "soup" ? new(null, Verdict.Yellow, false) : null)"
               OnGood="@(day => Add(new("", _person, At(day.ToDateTime(new(12, 0))), DiaryKind.NoComplaints)))"
               OnComplaints="@(() => _path = AppRoutes.DiaryComplaint)" OnDelete="entry => _entries.Remove(entry)" OnOlder="() => _all = true">
@@ -43,7 +43,7 @@ else
 
 @code {
     private static readonly DateOnly _today = new(2026, 12, 22);
-    private readonly (string Id, string Name)[] _people = [("alex", "Alex"), ("robin", "Robin")];
+    private readonly (string Id, string Name, string? Photo)[] _people = [("alex", "Alex", null), ("robin", "Robin", null)];
     private List<DiaryEntry> _entries = [];
     private readonly HashSet<string> _inHealth = [];
     private IReadOnlyList<string>? _refused;

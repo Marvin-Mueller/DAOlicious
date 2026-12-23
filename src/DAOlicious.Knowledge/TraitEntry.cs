@@ -146,6 +146,8 @@ public sealed record TraitEntry(
     bool MeatForm = false,
     /// <summary>true = a brand that only sells meat substitutes ("Quorn"): no meat word right after it is meat, a species neither.</summary>
     bool MeatFree = false,
+    /// <summary>true = a meat substitute of no named plant ("Fleischersatz"): a plant in the line leaves only the binders open, see TraitMatcher.PlantSubstitutes.cs.</summary>
+    bool Substitute = false,
     /// <summary>true = a product named after a dish: "Köttbullar-Sauce" holds no meatballs, "Köttbullar-Sauce-Auflauf" may, see TraitMatcher.Together.cs.</summary>
     bool EndsName = false)
 {

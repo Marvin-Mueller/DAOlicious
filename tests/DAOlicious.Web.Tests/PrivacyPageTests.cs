@@ -51,6 +51,7 @@ public sealed class PrivacyPageTests : IDisposable
     [Fact]
     public async Task HostedInstance_ShowsThePageBeforeSigningIn_AndLinksItFromSignIn()
     {
+        _ = new ProfileStore(Path.Combine(_dir, "profiles.json")).Save(null, "Robin", DAOlicious.Domain.IntoleranceSettings.Default);
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
@@ -61,6 +62,7 @@ public sealed class PrivacyPageTests : IDisposable
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("id=\"privacy-out\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/sign-in\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"avatar", html, StringComparison.Ordinal);
         Assert.DoesNotContain("<a href=\"/help\" class=\"back-link\"", html, StringComparison.Ordinal);
 
         var signIn = await client.GetStringAsync(new Uri("/sign-in", UriKind.Relative));

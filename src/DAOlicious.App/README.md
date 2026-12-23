@@ -20,7 +20,7 @@ verdict on the device matches the web app.
 | `Health/` | writes a meal's nutrition values to Apple Health or Health Connect, one file per platform (`IHealthStore`); the logic is `HealthLog` in `DAOlicious.App.Core` |
 | `Scanner/` | the camera that reads a product's barcode, one file per platform (`IProductCamera`); the lookup is `ProductLookup` in `DAOlicious.App.Core` |
 | `Components/` | what a web view renders: router, layout without bars, the app's own pages |
-| `Timers/` | cooking timers as system notifications, on Android also while they run; which ones is decided by `CookAlarms` in `DAOlicious.UI` |
+| `Timers/` | cooking timers as system notifications and alarms, on the lock screen also while they run (iPhone: `native/apple/Phone`, in Swift); which ones is decided by `CookAlarms` in `DAOlicious.UI` |
 | `Watch/` | what the Apple Watch app gets and what is tapped there; the app itself is Swift, in [`native/apple/Watch`](../../native/apple/Watch), and is built into the iPhone app |
 | `Widgets/` | Android's home screen widgets; what they show is `HomeGlance` in `DAOlicious.UI` |
 | `Demo/` | built-in demo recipes, shown while nobody is signed in |
@@ -50,7 +50,7 @@ same .NET version as everything else (`Directory.Build.props`).
 dotnet workload install maui-android
 dotnet build src/DAOlicious.App -f net11.0-android
 
-# iOS simulator and Mac Catalyst (macOS with Xcode)
+# iOS simulator and Mac Catalyst (macOS with Xcode, which also builds native/apple/Phone)
 dotnet workload install maui-ios maui-maccatalyst
 # (without the simulator's RuntimeIdentifier the build asks for a provisioning profile)
 dotnet build src/DAOlicious.App -f net11.0-ios -p:RuntimeIdentifier=iossimulator-arm64

@@ -1,15 +1,29 @@
-@* A person as a round initial (profile photos follow in redesign stage R8). Decorative: the
-   name always stands beside it or in the surrounding label. *@
-<span class="avatar@(Small ? " avatar--small" : "")" aria-hidden="true">@Of(Name)</span>
+@using DAOlicious.Data
+@* A person as their round photo, or their initial without one. Decorative: the name always stands
+   beside it or in the surrounding label. The photo lies over the initial, so a photo that cannot
+   load (offline) leaves the initial instead of a broken picture. *@
+<span class="avatar@(Small ? " avatar--small" : "")" aria-hidden="true">@Of(Name)
+    @if (PhotoStyle is not null)
+    {
+        <span class="avatar__photo" style="@PhotoStyle"></span>
+    }
+</span>
 
 @code {
-    /// <summary>The person's name; the avatar shows its first letter.</summary>
+    /// <summary>The person's name; without a photo the avatar shows its first letter.</summary>
     [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>File name of the person's photo (<see cref="PersonProfile.Photo"/>).</summary>
+    [Parameter] public string? Photo { get; set; }
 
     /// <summary>The small size used in stacks (pill, group rows).</summary>
     [Parameter] public bool Small { get; set; }
 
-    /// <summary>First letter of a name, upper case; "?" for an empty name.</summary>
+    private string? PhotoStyle => RecipePhotoPaths.OfPerson(Photo) is { } path ? $"background-image: url('{path}')" : null;
+
+    /// <summary>First letter of a name, upper case in the page's language; "?" for an empty name.</summary>
     public static string Of(string name) =>
-        string.IsNullOrWhiteSpace(name) ? "?" : char.ToUpperInvariant(name.Trim()[0]).ToString();
+        string.IsNullOrWhiteSpace(name)
+            ? "?"
+            : System.Globalization.StringInfo.GetNextTextElement(name.Trim()).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
 }
