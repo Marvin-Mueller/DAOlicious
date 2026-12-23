@@ -12,8 +12,11 @@ public sealed partial class TraitMatcher
 {
     private const string With = @"(?<![\p{L}])mit(?![\p{L}])";
 
+    /// <summary>Words that offer another food instead, folded.</summary>
+    internal static readonly string[] ChoiceMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "wahlweise"];
+
     /// <summary>Words that introduce an alternative, folded; qualifiers after them do not count.</summary>
-    private static readonly string[] AlternativeMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "statt", "z b", "zb"];
+    private static readonly string[] AlternativeMarkers = [.. ChoiceMarkers, "statt", "z b", "zb"];
 
     /// <summary>What separates the foods of a list as written: every alternative, "und", "mit" and signs.</summary>
     private static readonly Regex ListWordRegex = new(

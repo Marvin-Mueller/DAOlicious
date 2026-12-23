@@ -107,7 +107,8 @@ public sealed class SplitOfferTests : IDisposable
         Assert.DoesNotContain("data-split-offer", html, StringComparison.Ordinal);
     }
 
+    /// <summary>No label warns about banana or avocado, but a latex cross-reaction can be as severe.</summary>
     [Fact]
-    public void AllergyTraits_AreTheTraitsALabelNamesAsTraces() =>
-        Assert.Equal(AllergyTraits.All, TraitText.Traceable.Aggregate(FoodTraits.None, (all, t) => all | t));
+    public void AllergyTraits_AreTheTraitsALabelNamesAsTraces_AndLatexFruits() =>
+        Assert.Equal(AllergyTraits.All & ~FoodTraits.LatexFruits, TraitText.Traceable.Aggregate(FoodTraits.None, (all, t) => all | t));
 }

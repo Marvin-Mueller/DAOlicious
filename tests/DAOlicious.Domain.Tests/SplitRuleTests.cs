@@ -77,7 +77,8 @@ public class SplitRuleTests
     [InlineData(FoodTraits.Wheat)]
     [InlineData(FoodTraits.Buckwheat)]
     [InlineData(FoodTraits.PineNuts)]
-    public void SeedAllergyAmongTheAffected_NeverSplits(FoodTraits trait)
+    [InlineData(FoodTraits.LatexFruits)]
+    public void SingleFoodAllergyAmongTheAffected_NeverSplits(FoodTraits trait)
     {
         var line = CremeFraiche() with { Contains = trait };
 

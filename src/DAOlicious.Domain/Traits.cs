@@ -4,7 +4,7 @@ namespace DAOlicious.Domain;
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
 /// an intolerance (fructose, sorbitol and the other FODMAP groups), salicylates, plant families (nightshades)
-/// and nickel for a diagnosed nickel allergy.
+/// and nickel for a diagnosed nickel allergy, and latex cross-reactions.
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -89,7 +89,7 @@ public enum FoodTraits : long
 
     // --- FODMAP groups (with fructose, sorbitol and lactose all six) ---
 
-    /// <summary>Fructans (wheat, rye, barley, onion, garlic, leek, inulin): a FODMAP group.</summary>
+    /// <summary>Fructans (wheat, rye, barley, onion, garlic, leek, inulin, cashew, pistachio): a FODMAP group.</summary>
     Fructans = 1L << 27,
 
     /// <summary>Galacto-oligosaccharides (legumes, cashew, pistachio): a FODMAP group.</summary>
@@ -112,6 +112,14 @@ public enum FoodTraits : long
     /// allergy diagnosed by a doctor. Content varies with soil and cookware.
     /// </summary>
     Nickel = 1L << 31,
+
+    /// <summary>
+    /// Foods that cross-react with natural rubber latex (latex-fruit syndrome, class I chitinases):
+    /// banana, avocado, kiwi and chestnut, the four every source ranks highest. Not one of the
+    /// pollen kinds and not heat labile: people react to chestnuts, which are eaten cooked, and only
+    /// the avocado allergen is shown to lose its effect when heated.
+    /// </summary>
+    LatexFruits = 1L << 32,
 
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
 

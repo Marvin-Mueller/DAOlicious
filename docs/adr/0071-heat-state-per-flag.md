@@ -42,7 +42,8 @@ flags with the profile, as for amount classes (ADR 0028).
   their own mask and never by each other.
 - The heuristic can only err on the safe side (raw); its quality is measured in the golden
   set. A wrong "heated" is the one risk, so the rule needs every step naming the food to heat it.
-- Later heat-labile traits (latex-fruit syndrome) reuse the same field and mask.
+- Later heat-labile traits reuse the same field and mask. (Latex-fruit syndrome was meant to be one; its
+  sources do not show it for every food, so by decision 2 it is heat stable.)
 
 ## Alternatives
 - **Raw or cooked as a context value** (`CookingContext.Raw`): the context picks substitutes

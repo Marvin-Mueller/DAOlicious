@@ -66,6 +66,8 @@
   //   [AWMF] S2k guideline 061-031 (2022), food allergy management
   //   [GGA]  gesundheit.gv.at "Kreuzallergie"     [DAK] DAK "Kreuzallergie" table
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
+  //   [LFS]  Latex-fruit syndrome: Gromek et al. 2024 (J Clin Med 13:4222), Allergy & Asthma Network
+  //          "Latex Allergy and Foods", Sánchez-Monge et al. 2000 (heat; see sources.md)
   //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
   //   [FNL]  English and French fish names: UK commercial designations, the list of the canton of Neuchâtel (see sources.md)
   //   [UNK]  Labels and recipes of foods whose name hides the allergen (see sources.md)
@@ -341,8 +343,8 @@
     { "key": "kokosmehl",           "match": "part" },
     { "key": "kokosnussmehl",       "match": "part", "note": "Ground dried coconut, no cereal" },
     { "key": "kokos mehl",          "match": "word", "together": true, "hyphenBefore": [], "note": "The same with a hyphen; \"Kokos, Mehl\" keeps the wheat" },
-    { "key": "kastanienmehl",       "match": "part" },
-    { "key": "maronenmehl",         "match": "part" },
+    { "key": "kastanienmehl",       "match": "part", "contains": ["LatexFruits"] },
+    { "key": "maronenmehl",         "match": "part", "contains": ["LatexFruits"] },
     { "key": "johannisbrotkernmehl","match": "part" },
     { "key": "guarkernmehl",        "match": "part" },
     { "key": "pfeilwurzelmehl",     "match": "part" },
@@ -825,8 +827,8 @@
     { "key": "tortilla chips", "match": "word", "note": "Corn chips" },
     { "key": "tortilla chip", "match": "word", "note": "Corn chips" },
     { "key": "tortillachip", "match": "part" },
-    { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"] },
-    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"], "note": "Müesli (Switzerland)" },
+    { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits"] },
+    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits"], "note": "Müesli (Switzerland)" },
     { "key": "cornflakes",  "match": "part",   "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice crispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice krispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
@@ -1552,7 +1554,7 @@
     { "key": "unagi",          "match": "cuts", "contains": ["Fish"], "may": ["Soy", "Gluten", "Wheat"], "note": "Mostly sold grilled with its soy glaze" },
     // Ready-made sushi names no filling, so everything common in it depends on the product. Only as the name of
     // the food: "Sushi-Reis" and "Lachs in Sushi-Qualität" go by their own words.
-    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard"], "lactose": "High", "note": "The milk is cream cheese in the roll" },
+    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard", "LatexFruits"], "lactose": "High", "note": "The milk is cream cheese in the roll, the latex fruit avocado" },
     { "key": "sashimi",        "match": "name", "may": ["Fish", "Crustaceans", "Molluscs"] },
     // The sweet soy glaze for eel, a sauce without eel in most bottles
     { "key": "unagisauce", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Fish", "Alcohol", "Sesame"], "alternativesOf": "sojasauce" },
@@ -1787,13 +1789,20 @@
     { "key": "kokosmilch pulver", "match": "word", "may": ["Milk"], "lactose": "Low" },
     { "key": "kokosnussmilch pulver", "match": "word", "may": ["Milk"], "lactose": "Low" },
     { "key": "mandelmilch", "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
+    { "key": "cashewmilch", "match": "part",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Fructans", "Gos"] },
+    { "key": "cashewdrink", "match": "part",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Fructans", "Gos"] },
+    { "key": "pistaziendrink", "match": "part", "contains": ["TreeNuts", "Pistachio", "Nickel"], "may": ["Fructans", "Gos"] },
+    // Often cow's milk with pistachios, so its milk stays.
+    { "key": "pistazienmilch", "match": "word", "hyphenBefore": [], "contains": ["Milk", "TreeNuts", "Pistachio", "Nickel"], "may": ["Fructans", "Gos"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Haferdrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts", "Pistachio"], "note": "Leicht süsslich; in Saucen und zum Backen gut." },
+        { "toDisplay": "Sojadrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts", "Pistachio"], "note": "Neutral, schäumt und bindet ähnlich wie Milch." } ] },
     // Whole words only: "Haselnussmilchreis" and "Haselnussmilchcreme" are made with dairy milk.
     { "key": "haselnussmilch", "match": "word", "contains": ["TreeNuts", "Hazelnut", "Nickel"] },
     { "key": "walnussmilch", "match": "word", "contains": ["TreeNuts", "Walnut", "Nickel"] },
     { "key": "baumnussmilch", "match": "word", "contains": ["TreeNuts", "Walnut", "Nickel"] },
     { "key": "paranussmilch", "match": "word", "contains": ["TreeNuts", "BrazilNut", "Nickel"] },
     { "key": "erdnussmilch", "match": "word", "contains": ["Peanut", "Nickel"] },
-    { "key": "cashewmilch", "match": "part",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Gos"] },
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
     { "key": "hafermilch",  "match": "part",   "contains": ["Gluten", "Nickel"],
       "alternatives": [
@@ -1985,11 +1994,11 @@
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Streicht und bindet ähnlich wie Mandelmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "mandelmus",   "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"], "alternativesOf": "mandelbutter" },
-    { "key": "cashewbutter","match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
+    { "key": "cashewbutter","match": "part",   "contains": ["TreeNuts", "Cashew", "Fructans", "Gos", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Cremig wie Cashewmus, aber weniger süss; in Saucen und Dressings mit etwas Wasser glatt rühren. Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
-    { "key": "cashewmus",   "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"], "alternativesOf": "cashewbutter" },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
+    { "key": "cashewmus",   "match": "part",   "contains": ["TreeNuts", "Cashew", "Fructans", "Gos", "Nickel"], "alternativesOf": "cashewbutter" },
     { "key": "haselnussmus","match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods"], "note": "Streicht und bindet ähnlich wie Nussmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
@@ -2143,7 +2152,7 @@
     { "key": "mandeleis", "match": "part", "contains": ["Milk", "TreeNuts", "Almond", "Nickel"], "may": ["Egg"], "lactose": "High" },
     { "key": "haselnusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Egg"], "lactose": "High" },
     { "key": "walnusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Walnut", "Nickel"], "may": ["Egg"], "lactose": "High" },
-    { "key": "pistazieneis", "match": "part", "contains": ["Milk", "TreeNuts", "Pistachio", "Gos", "Nickel"], "may": ["Egg"], "lactose": "High" },
+    { "key": "pistazieneis", "match": "part", "contains": ["Milk", "TreeNuts", "Pistachio", "Fructans", "Gos", "Nickel"], "may": ["Egg"], "lactose": "High" },
     { "key": "nusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Nickel"], "may": ["Egg"], "lactose": "High" },
     { "key": "kokoseis", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "vanilleeis",  "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Ice cream; plain \"Eis\" may be ice cubes" },
@@ -2191,17 +2200,17 @@
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
     { "key": "walnuesse",   "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "baumnuss",    "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss", "note": "Swiss word for walnut" },
-    { "key": "cashew",      "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
-        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
+    { "key": "cashew",      "match": "part",   "contains": ["TreeNuts", "Cashew", "Fructans", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
     { "key": "pekan",       "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "pecan",       "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "paranuss",    "match": "part",   "contains": ["TreeNuts", "BrazilNut", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
-    { "key": "pistazie",    "match": "part",   "contains": ["TreeNuts", "Pistachio", "Gos", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pistazie",    "match": "part",   "contains": ["TreeNuts", "Pistachio", "Fructans", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "macadamia",   "match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "mandel",      "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"],
@@ -2228,7 +2237,7 @@
     { "key": "baumnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "walnusskern", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "baumnusskern", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
-    { "key": "cashewkern", "match": "part", "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"], "alternativesOf": "cashew" },
+    { "key": "cashewkern", "match": "part", "contains": ["TreeNuts", "Cashew", "Fructans", "Gos", "Nickel"], "alternativesOf": "cashew" },
     { "key": "walnussmehl", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "baumnusshaelfte","match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe walnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
@@ -2236,12 +2245,12 @@
     { "key": "halbe walnuss", "match": "word", "hyphenBefore": [], "notBefore": ["eck", "stang", "staeng"], "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe baumnuss", "match": "word", "hyphenBefore": [], "notBefore": ["eck", "stang", "staeng"], "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe baumnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
-    { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
-        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
-    { "key": "cashewnuesse",  "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
-        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
+    { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Fructans", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
+    { "key": "cashewnuesse",  "match": "part",   "contains": ["TreeNuts", "Cashew", "Fructans", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
     { "key": "pekannuss",     "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "pekannuesse",   "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
@@ -2323,7 +2332,11 @@
     { "key": "sojaoel",     "match": "part",   "contains": ["Soy"] },
     { "key": "sojabohnenoel","match": "part",  "contains": ["Soy"] },
     { "key": "nussoel",     "match": "part",   "contains": ["TreeNuts"] },
+    // Oil and flavouring hold no fructans or GOS. Other spellings are read as these: NutProducts.cs.
     { "key": "pistazienoel","match": "part",   "contains": ["TreeNuts", "Pistachio"] },
+    { "key": "pistazienaroma", "match": "part", "contains": ["TreeNuts", "Pistachio"] },
+    { "key": "cashewaroma", "match": "part", "contains": ["TreeNuts", "Cashew"] },
+    { "key": "cashewoel", "match": "part", "contains": ["TreeNuts", "Cashew"] },
     { "key": "macadamiaoel","match": "part",   "contains": ["TreeNuts", "Macadamia"] },
     // Lecithin is a refined extract: soy allergen yes, nickel no (plan)
     { "key": "sojalecithin","match": "part",   "contains": ["Soy"] },
@@ -2340,14 +2353,14 @@
     // A mixture nobody named: any vegetable may be in it. Only as the whole name:
     // "Gemüse" also ends dishes, and "paniertes Gemüse" must stay open. "mixture": it answers
     // only when the recipe line says nothing else ("Gemüse, im Teigmantel" stays open).
-    { "key": "gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "gemuese allgemein", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "tk gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "gemischtes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "buntes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "frisches gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "tiefkuehlgemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "saisongemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "gemuese allgemein", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tk gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "gemischtes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "buntes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "frisches gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tiefkuehlgemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "saisongemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "mirepoix",    "match": "part",   "contains": ["Celery", "Fructans", "BirchPollenFoods", "MugwortPollenFoods"], "note": "Diced celery, carrot and onion" },
     { "key": "bruehe",      "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
@@ -2439,8 +2452,8 @@
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
     // ======================= Sulfites [EU] (> 10 mg/kg) =======================
-    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
-    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
@@ -2985,6 +2998,58 @@
     { "key": "bienenwachstuecher", "match": "part", "note": "Beeswax wraps: kitchen cloths, not eaten" },
     { "key": "met",         "match": "word",   "contains": ["Honey", "Alcohol", "Salicylates"] },
 
+    // ======================= Latex-fruit syndrome [LFS] =======================
+    // Banana, avocado, kiwi and chestnut only: the four every source ranks highest. Avocado and
+    // the products that may hold these fruits carry the trait where they stand. "allergensOpen": the
+    // foods themselves are in allergen-free.json, a dish named after them ("Bananenshake") is unchecked.
+    // No "heatLabile": reactions to cooked chestnut are published, for banana nothing shows it.
+    { "key": "banane",      "match": "part",   "contains": ["LatexFruits"], "fruit": true, "allergensOpen": true },
+    { "key": "banana",      "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "bananenmehl", "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true, "note": "Dried green banana, no cereal" },
+    // Cooking bananas are starchy: berries or apple (the swaps of "banane") would not replace them.
+    { "key": "kochbanane",  "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "gemuesebanane", "match": "part", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "mehlbanane",  "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true, "note": "Cooking banana, no flour" },
+    { "key": "plantain",    "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "platano",     "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    // Named after the shape of a banana.
+    { "key": "bananenschalotte", "match": "part", "contains": ["Fructans"], "alternativesOf": "schalotte" },
+    { "key": "bananenpaprika", "match": "part", "contains": ["Nightshades"] },
+    { "key": "bananenpeperoni", "match": "part", "contains": ["Nightshades"] },
+    { "key": "bananenpfefferoni", "match": "part", "contains": ["Nightshades"] },
+    { "key": "bananenchili", "match": "part",  "contains": ["Nightshades"] },
+    { "key": "kastanie",    "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    // "prefix": "Camarones" are prawns and "Amarone" is a wine.
+    { "key": "marone",      "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "maroni",      "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "marron",      "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "edelmarone",  "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "vermicelles", "match": "word",   "contains": ["LatexFruits"], "allergensOpen": true, "notBefore": ["de", "chinois"], "note": "Swiss chestnut puree; \"vermicelles de riz\" are noodles" },
+    { "key": "chestnut",    "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "chataigne",   "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "castagn",     "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "kastanien mehl", "match": "word", "together": true, "hyphenBefore": [], "contains": ["LatexFruits"], "allergensOpen": true, "note": "The same with a hyphen" },
+    { "key": "maronen mehl", "match": "word",  "together": true, "hyphenBefore": [], "contains": ["LatexFruits"], "allergensOpen": true },
+    // Named after the colour or the look of chestnuts.
+    { "key": "kastanienhonig", "match": "part", "contains": ["Honey", "Fructose", "Salicylates"], "alternativesOf": "honig", "note": "Honey from the blossom" },
+    { "key": "kastanienchampignon", "match": "part", "contains": ["Mannitol"] },
+    { "key": "kastanienpilz", "match": "part", "contains": ["Mannitol"] },
+    { "key": "kastanienseitling", "match": "part" },
+    { "key": "wasserkastanie", "match": "part", "note": "Tuber of a sedge" },
+    { "key": "water chestnut", "match": "word", "note": "Tuber of a sedge" },
+    { "key": "water chestnuts", "match": "word" },
+    { "key": "chestnut mushroom", "match": "word" },
+    { "key": "chestnut mushrooms", "match": "word" },
+    { "key": "maronenpilz", "match": "part",   "contains": ["Mannitol"] },
+    { "key": "maronenroehrling", "match": "part" },
+    { "key": "maronen roehrling", "match": "word", "together": true, "hyphenBefore": [] },
+    { "key": "maronen roehrlinge", "match": "word", "together": true, "hyphenBefore": [] },
+    // Mixed fruit names no fruit: banana and kiwi are common in it. Nothing else is known about it.
+    { "key": "obstsalat",   "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
+    { "key": "fruchtsalat", "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
+    { "key": "smoothie",    "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
+    { "key": "multivitaminsaft", "match": "part", "may": ["LatexFruits"], "allergensOpen": true },
+
     // ======================= Fructose and sorbitol [FM] =======================
     // Only clearly high sources: excess free fructose (more fructose than glucose) and
     // sorbitol. Fruit with balanced sugars (banana, berries, citrus) is not flagged.
@@ -2998,10 +3063,10 @@
     { "key": "birnel",      "match": "word",   "contains": ["Fructose", "Sorbitol"], "note": "Pear syrup brand" },
     { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
-    // No traits of their own; "fruit" entries hand the histamine swaps (substitutions.json) on to
+    // "fruit" entries hand the histamine swaps (substitutions.json) on to
     // longer names of the fruit ("reife Kiwis", "Bio-Clementinen"), not to its juice, zest or a
     // product ("Kiwi-Joghurt"). "mandarine" stands with the nuts, whose "mandel" it is close to.
-    { "key": "kiwi",        "match": "part",   "fruit": true },
+    { "key": "kiwi",        "match": "part",   "contains": ["LatexFruits"], "fruit": true, "allergensOpen": true },
     { "key": "clementine",  "match": "part",   "fruit": true },
     { "key": "klementine",  "match": "part",   "fruit": true, "alternativesOf": "clementine" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
@@ -3028,7 +3093,8 @@
     { "key": "schattenmorelle", "match": "part", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "note": "Sour cherry", "heatLabile": ["BirchPollenFoods"] },
     { "key": "kirschpaprika","match": "part",  "contains": ["Nightshades"], "note": "Cherry pepper" },
     // Over-matches without the fruit sugars: oils, herbs, vinegar.
-    { "key": "avocadooel",  "match": "part" },
+    { "key": "avocadooel",  "match": "part",   "may": ["LatexFruits"], "note": "Refined oil holds next to no protein, cold-pressed oil may" },
+    { "key": "avokadooel",  "match": "part",   "may": ["LatexFruits"] },
     { "key": "aprikosenkernoel","match": "part" },
     { "key": "apfelminze",  "match": "part",   "contains": ["Salicylates"], "note": "Apple mint (herb)" },
     { "key": "apfelbalsam", "match": "part",   "may": ["Sulphites"], "note": "Vinegar: the sugar is fermented" },
@@ -3071,9 +3137,11 @@
     { "key": "pfirsich",    "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "nektarine",   "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol", "Salicylates"] },
-    { "key": "avocado",     "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "guacamole",   "match": "part",   "contains": ["Sorbitol"], "may": ["Fructans", "Nightshades"],
+    { "key": "avocado",     "match": "part",   "contains": ["Sorbitol", "LatexFruits"] },
+    { "key": "avokado",     "match": "part",   "contains": ["Sorbitol", "LatexFruits"] },
+    { "key": "guacamole",   "match": "part",   "contains": ["Sorbitol", "LatexFruits"], "may": ["Fructans", "Nightshades"],
       "note": "Avocado; onion and chili or tomato in most recipes" },
+    { "key": "guacamol",    "match": "word",   "contains": ["Sorbitol", "LatexFruits"], "may": ["Fructans", "Nightshades"] },
     { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
     { "key": "glucitol", "match": "part", "contains": ["Sorbitol"], "note": "Chemical name of sorbitol" },
     // Other polyols (sugar alcohols) on the sorbitol axis: low-FODMAP diets limit isomalt,
@@ -3152,7 +3220,7 @@
     { "key": "sauerteigextrakt", "match": "part", "contains": ["Gluten", "Fructans"], "may": ["Wheat"], "note": "Dried sourdough, mostly rye [GAP]" },
     { "key": "sauerteig extrakt", "match": "part", "contains": ["Gluten", "Fructans"], "may": ["Wheat"] },
     { "key": "dinkelsauerteig", "match": "part", "contains": ["Gluten", "Wheat"], "grain": "Dough", "may": ["Fructans"], "note": "Traditional spelt sourdough is low in fructans [FOD]" },
-    // GOS: legumes (with the legume entries above), cashew and pistachio.
+    // GOS: legumes (with the legume entries above). Cashew and pistachio bring GOS and fructans [FOD].
     // Mannitol: mushrooms (not oyster mushrooms), cauliflower, celery stalk, snow peas, the
     // sweetener mannitol (E numbers cannot be keys: digits are folded away).
     { "key": "pilz",        "match": "part",   "contains": ["Mannitol"] },
@@ -3313,9 +3381,9 @@
     { "key": "isoglukose",  "match": "part",   "may": ["Fructose"] },
     { "key": "isoglucose",  "match": "part",   "may": ["Fructose"] },
     { "key": "dicksaft",    "match": "part",   "may": ["Fructose", "Sorbitol"] },
-    { "key": "fruchtsaft",  "match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "fruchtsaft",  "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits"] },
     { "key": "fruchtsuesse","match": "part",   "may": ["Fructose", "Sorbitol"] },
-    { "key": "obstsaft",    "match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "obstsaft",    "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits"] },
     { "key": "suessmost",   "match": "part",   "contains": ["Fructose", "Sorbitol"], "note": "Swiss: unfermented apple or pear juice" },
 
     // ======================= Nightshades [SOL] =======================

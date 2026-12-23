@@ -558,6 +558,15 @@ fieldset.field > .field__label { padding: 0; }
 }
 .row:hover { color: var(--color-text); }
 .row:active { background: var(--color-overlay); }
+/* A row may be a <button> (opens a sheet, sends a form): it looks exactly like the link rows. */
+button.row {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
 .row--compact { min-height: var(--tap-min); padding: var(--space-2) 0; }
 
 .row__thumb {
