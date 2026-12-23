@@ -369,6 +369,58 @@ public sealed class ExclusionThenWithTests
         Assert.NotEqual(ToleranceClass.WellTolerated, kb.LookupProfile(name)!.Histamine.Class);
     }
 
+    /// <summary>With several additions the last word of the name rates none of the others.</summary>
+    [Theory]
+    [InlineData("reis mit oder ohne salz mit tomaten", "tomate")]
+    [InlineData("reis mit oder ohne salz plus tomaten", "tomate")]
+    [InlineData("reis mit oder ohne salz und mit tomate", "tomate")]
+    [InlineData("reis mit oder ohne tomate mit mais", "tomate")]
+    [InlineData("reis ohne salz mit tomate mit mais", "tomate")]
+    [InlineData("reis ohne salz mit tomate plus mais", "tomate")]
+    [InlineData("kartoffeln mit oder ohne schale mit spinat", "spinat")]
+    [InlineData("kartoffeln mit/ohne schale samt spinat", "spinat")]
+    [InlineData("brot mit oder ohne kruste mit walnüssen", "walnuss")]
+    [InlineData("brot mit oder ohne kruste plus nüsse", "nüsse")]
+    public void Histamine_CountsEveryAddition(string name, string strictest)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.True(kb.LookupProfile(name)!.Histamine.Class <= kb.LookupProfile(strictest)!.Histamine.Class);
+    }
+
+    /// <summary>The name ends at the comma or bracket, so only the line shows what else is in the food.</summary>
+    [Theory]
+    [InlineData("reis mit oder ohne butter", "Reis mit oder ohne Butter, mit Tomaten")]
+    [InlineData("reis mit oder ohne butter", "Reis mit oder ohne Butter, mit Mais oder Tomaten")]
+    [InlineData("reis mit oder ohne butter", "Reis mit oder ohne Butter (und Tomaten)")]
+    [InlineData("reis mit oder ohne butter oder margarine", "Reis mit oder ohne Butter oder Margarine, mit Tomaten")]
+    [InlineData("reis ohne salz mit mais", "Reis ohne Salz mit Mais, mit oder ohne Tomate")]
+    [InlineData("reis ohne salz", "Reis ohne Salz (mit Tomaten)")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Tomaten gekocht")]
+    public void Histamine_CountsWhatTheLineAddsBehindTheName(string name, string line)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.Equal(kb.LookupProfile("tomate")!.Histamine.Class, kb.LookupProfile(name, line)!.Histamine.Class);
+    }
+
+    [Theory]
+    [InlineData("reis mit oder ohne tomate mit mais", "Reis mit oder ohne Tomate mit Mais", false)]
+    [InlineData("reis mit oder ohne salz mit blubber mit reis", "Reis mit oder ohne Salz mit Blubber mit Reis", true)]
+    [InlineData("reis mit oder ohne reis", "Reis mit oder ohne Reis, mit Blubber", true)]
+    [InlineData("reis mit oder ohne reis", "Reis mit oder ohne Reis, gekocht", false)]
+    [InlineData("reis ohne reis", "Reis ohne Reis, mit der Gabel gelockert", false)]
+    public void UnratedAddition_LeavesTheHistamineOpen(string name, string line, bool isOpen) =>
+        Assert.Equal(isOpen, KnowledgeBase.Create(TestSighi.Load()).GapOf(name, line) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+
+    [Fact]
+    public void ListOfWhatIsLeftOut_AddsNothing()
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.Equal(kb.LookupProfile("reis")!.Histamine, kb.LookupProfile("reis ohne salz", "Reis ohne Salz, Tomaten")!.Histamine);
+    }
+
     [Fact]
     public void WithOrWithout_StaysReadable() =>
         Assert.Equal("Müsli mit oder ohne nüsse", KnowledgeBase.Create(TestSighi.Load()).DisplayName("müsli mit oder ohne nüsse"));

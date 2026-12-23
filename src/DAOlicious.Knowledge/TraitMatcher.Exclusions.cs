@@ -273,23 +273,6 @@ public sealed partial class TraitMatcher
             return (f.Entry with { Contains = FoodTraits.None, MayContain = may }, f.End);
         });
 
-    /// <summary>
-    /// A name taken apart at the first "mit" behind its "ohne", or at a "mit oder ohne": the food in front
-    /// and what is added to it. null for any other name.
-    /// </summary>
-    public static (string Food, string Added, bool Optional)? AddedApart(string name)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-        var split = SplitAsides(name);
-        var optional = OptionalRegex().Match(split.Content);
-        var with = AddedRegex().Match(split.Content, split.ExcludedAt ?? split.Content.Length);
-        var isOptional = optional.Success && (!with.Success || optional.Index <= with.Index);
-        var added = isOptional ? optional : with;
-        var food = split.Content[..(isOptional ? optional.Index : split.ExcludedAt ?? 0)].Trim(' ', ',', '(');
-        var addedFood = added.Groups[isOptional ? "food" : "added"].Value.Trim();
-        return food.Length > 0 && addedFood.Length > 0 ? (food, addedFood, isOptional) : null;
-    }
-
     [GeneratedRegex(@"(?<![\p{L}])mit/ohne(?![\p{L}])(?<food>[^,()]*?)(?=" + With + @"|[,()]|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OptionalRegex();
 

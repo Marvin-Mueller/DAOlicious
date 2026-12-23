@@ -40,20 +40,6 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// A food and what comes with it ("tomate ohne haut mit reis"): the stricter of the two, because the name
-    /// as a whole is rated by its last word only. An unknown one leaves the rating open unless the other warns.
-    /// For "mit oder ohne" an unknown addition changes nothing, since the plain food is on the table too.
-    /// </summary>
-    private HistamineProfile? HistamineWithAdded(HistamineProfile? whole, (string Food, string Added, bool Optional) parts)
-    {
-        var food = LookupOne(parts.Food, parts.Food).Histamine;
-        var added = LookupOne(parts.Added, parts.Added).Histamine;
-        var rated = (parts.Optional ? new[] { food, added } : [whole, food, added]).OfType<HistamineProfile>().ToList();
-        var isOpen = food is null || (!parts.Optional && whole is null && added is null);
-        return rated.Count == 0 || (isOpen && rated.All(h => h.Class == ToleranceClass.WellTolerated)) ? null : WorstWithNut(rated);
-    }
-
-    /// <summary>
     /// The strictest class with the mechanisms of all foods. Buying fresh helps only when it helps every
     /// food of that class: fresh meat makes the almonds on it no better.
     /// </summary>

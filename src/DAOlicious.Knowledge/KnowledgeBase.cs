@@ -58,9 +58,10 @@ public sealed partial class KnowledgeBase(
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         canonicalName = AddingWords.Respell(canonicalName);
-        return AlternativesOf(canonicalName) is { } alternatives
+        var profile = AlternativesOf(canonicalName) is { } alternatives
             ? EitherOrProfile(alternatives)
             : SingleProfile(canonicalName, rawText);
+        return WithHistamineOutsideName(profile, canonicalName, rawText);
     }
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
@@ -148,7 +149,7 @@ public sealed partial class KnowledgeBase(
     {
         canonicalName = AddingWords.Respell(canonicalName);
         return TraitMatcher.AddedApart(canonicalName) is { } parts
-            ? HistamineWithAdded(HistamineOfWholeName(canonicalName, contains), parts)
+            ? HistamineWithAdded(HistamineOfWholeName(canonicalName, contains), parts.Food, parts.Added)
             : HistamineOfWholeName(canonicalName, contains);
     }
 
