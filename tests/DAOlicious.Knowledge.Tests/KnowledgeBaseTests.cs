@@ -228,7 +228,7 @@ public class KnowledgeBaseTests
     {
         var own = Kb.LookupProfile("linse", "Rote Linsen")!;
 
-        Assert.Equal(FoodTraits.Gos | FoodTraits.Legumes | FoodTraits.Nickel, own.Contains);
+        Assert.Equal(FoodTraits.Gos | FoodTraits.Legumes | FoodTraits.Lentil | FoodTraits.Nickel, own.Contains);
     }
 
     [Fact]
