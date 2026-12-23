@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The server side of the easter eggs (docs/plans/redesign.md, R9): hat, midnight snack, dice, enzyme.</summary>
+/// <summary>The server side of the easter eggs (docs/design/README.md, "Character"): hat, midnight snack, dice, enzyme.</summary>
 public sealed class EasterEggTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 6);
