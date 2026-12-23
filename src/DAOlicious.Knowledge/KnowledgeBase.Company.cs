@@ -53,7 +53,7 @@ public sealed partial class KnowledgeBase
     private IReadOnlyList<LineFood> FoodsAtMit(string canonicalName, string? rawText)
     {
         if (!WithWord().IsMatch(canonicalName) || IsKnownWhole(canonicalName)
-            || TraitMatcher.AddedApart(canonicalName) is not null
+            || TraitMatcher.AddedApart(AddingWords.Respell(canonicalName)) is not null
             || SplitAtItsWords(canonicalName).ToList() is not { Count: > 0 } foods)
         {
             return [];
