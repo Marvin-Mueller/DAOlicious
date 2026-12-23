@@ -116,9 +116,11 @@ public sealed partial class TraitMatcher
 
         // Every food of the front counts, not only its head: "Haferflocken" names the oats in front. A dough
         // ("Biskuittorte") is what the flour becomes.
-        bool IsFreeOfGluten(string front) =>
-            Match(front, string.Empty).Entries is { Count: > 0 } foods
-            && foods.All(e => !(e.Contains | e.MayContain).HasFlag(FoodTraits.Gluten) || e.Grain == GrainRole.Dough);
+        bool IsFreeOfGluten(string front)
+        {
+            return Match(front, string.Empty).Entries is { Count: > 0 } foods
+                && foods.All(e => !(e.Contains | e.MayContain).HasFlag(FoodTraits.Gluten) || e.Grain == GrainRole.Dough);
+        }
 
         string? FrontOf(string key)
         {
