@@ -1,0 +1,18 @@
+@using DAOlicious.Data
+@* What the recipes on the list go without, said once under it; a tap puts one on the list anyway. *@
+@if (Foods.Count > 0)
+{
+    <form method="post" data-enhance action="@ShoppingEndpoints.LeftOutPath" class="shop-left-out" data-testid="shop-left-out">
+        <AntiforgeryToken />
+        <span class="hint">@T["Recipe.Adapt.LeftOut"]</span>
+        @foreach (var food in Foods)
+        {
+            <button type="submit" name="key" value="@food.Key" class="chip" aria-label="@T["Shopping.BuyAnyway", food.Name]"><Icon Name="plus" />@food.Name</button>
+        }
+    </form>
+}
+
+@code {
+    /// <summary>The foods left out (<see cref="ShoppingListStore.LeftOut"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<LeftOutFood> Foods { get; set; } = [];
+}

@@ -109,6 +109,6 @@
 
         var deleted = Extras.DeletedIds();
         return [.. words.Where(w => DiaryTestEndpoints.Typed(Catalog, Person.Settings, w, deleted) is { Food.Name: { } name }
-            && string.Equals(name, w.Trim(), StringComparison.OrdinalIgnoreCase)).Take(ReintroductionDayCheck.MaxSuggestions)];
+            && string.Equals(name, w.Trim(), StringComparison.OrdinalIgnoreCase)).DistinctBy(TasteRule.Normalize).Take(ReintroductionDayCheck.MaxSuggestions)];
     }
 }

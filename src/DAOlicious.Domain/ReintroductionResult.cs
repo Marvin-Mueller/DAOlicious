@@ -43,7 +43,14 @@ public sealed record FinishedTest(FodmapGroup Group, string Food, TestOutcome Ou
 /// <param name="Listed">Whether the tested food was on the "tolerates" list.</param>
 /// <param name="Grams">The amount the tested food had there, if any.</param>
 /// <param name="Refused">Whether the tested food was on the "does not tolerate" list (single-food tests).</param>
-public sealed record TestPrior(bool Avoided, bool Listed = false, int? Grams = null, bool Refused = false);
+/// <param name="Others">Other words for the same food on either list (another spelling, a plural), which the result replaced too; null = none.</param>
+public sealed record TestPrior(bool Avoided, bool Listed = false, int? Grams = null, bool Refused = false, IReadOnlyList<PriorWord>? Others = null);
+
+/// <summary>One of <see cref="TestPrior.Others"/>, in the person's own spelling.</summary>
+/// <param name="Word">The word as it was listed.</param>
+/// <param name="Grams">The amount it had on the "tolerates" list, if any.</param>
+/// <param name="Refused">Whether it was on the "does not tolerate" list instead of "tolerates".</param>
+public sealed record PriorWord(string Word, int? Grams = null, bool Refused = false);
 
 /// <summary>
 /// The result of a guided test (docs/features/reintroduction.md, stage 2): which results fit what
@@ -147,7 +154,23 @@ public static class ReintroductionResult
         }
 
         var refused = word.Count == 1 && (settings.NotTolerated ?? []).Any(t => string.Equals(t, word[0], StringComparison.OrdinalIgnoreCase));
-        return new TestPrior(FodmapPhases.Avoids(settings, test.TestGroup), listed, grams, refused);
+        return new TestPrior(
+            FodmapPhases.Avoids(settings, test.TestGroup), listed, grams, refused,
+            word.Count == 1 && OtherWords(settings, word[0]) is { Count: > 0 } others ? others : null);
+    }
+
+    private static List<PriorWord> OtherWords(IntoleranceSettings settings, string food)
+    {
+        bool Other(string word)
+        {
+            return !string.Equals(word, food, StringComparison.OrdinalIgnoreCase);
+        }
+
+        return
+        [
+            .. (settings.Tolerated ?? []).Where(t => Other(t) && TasteRule.MatchesWhole(t, food)).Select(t => new PriorWord(t, settings.UpTo(t))),
+            .. (settings.NotTolerated ?? []).Where(t => Other(t) && TasteRule.MatchesWhole(t, food)).Select(t => new PriorWord(t, Refused: true)),
+        ];
     }
 
     /// <summary>
@@ -189,16 +212,12 @@ public static class ReintroductionResult
         };
     }
 
-    /// <summary>Takes the tested food off the "tolerates" list and back to the amount it had there before, if it was listed.</summary>
+    /// <summary>Takes the tested food off the "tolerates" list and puts back what the list said about it before.</summary>
     internal static IntoleranceSettings RestoreWord(IntoleranceSettings settings, string word, TestPrior prior)
     {
         var without = ToleratedAmounts.Remove(settings, word);
-        return (prior.Listed, prior.Grams) switch
-        {
-            (true, { } grams) => ToleratedAmounts.Add(without, word, grams),
-            (true, null) => without with { Tolerated = TasteRule.Clean([.. without.Tolerated ?? [], word]) },
-            _ => without,
-        };
+        var restored = prior.Listed ? ToleratedAmounts.Restore(without, word, prior.Grams) : without;
+        return (prior.Others ?? []).Where(o => !o.Refused).Aggregate(restored, (s, o) => ToleratedAmounts.Restore(s, o.Word, o.Grams));
     }
 
     /// <summary>

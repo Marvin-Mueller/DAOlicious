@@ -23,6 +23,11 @@
 }
 .shop-add:has(#shop-add-name:placeholder-shown) > .shop-add__dept { display: none; }
 
+/* What the recipes leave out, under the list: a label and one chip per food that adds it anyway. */
+.shop-left-out { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.shop-left-out .hint { margin: 0; }
+.shop-left-out .chip { min-height: var(--tap-min); cursor: pointer; }
+
 /* The list at a glance under the switch: open of all, and the open lines' cost. */
 .shop-count {
     margin: var(--space-3) 0;
