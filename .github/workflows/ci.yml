@@ -321,12 +321,6 @@ jobs:
         name: Enough memory left, and a frozen app comes back
         # The full food lists are private (ADR 0016); the deploy checks with them.
         run: |
-          lscpu | grep -E "Model name|L3"
-          D="--env DAOLICIOUS_SIGHI_CACHE=/app/data/sighi-demo.json --env DAOLICIOUS_NUTRITION_TABLE=/app/data/nutrition-demo.json"
-          for i in 1 2 3; do
-            for g in 0x800000 "" 0x4D00000; do
-              echo "gen0size='$g'"
-              python3 scripts/memory-check.py daolicious:ci $D --env "DOTNET_GCgen0size=$g" || true
-            done
-          done
-          python3 scripts/memory-check.py daolicious:ci $D --recovery || true
+          python3 scripts/memory-check.py daolicious:ci --recovery \
+            --env DAOLICIOUS_SIGHI_CACHE=/app/data/sighi-demo.json \
+            --env DAOLICIOUS_NUTRITION_TABLE=/app/data/nutrition-demo.json

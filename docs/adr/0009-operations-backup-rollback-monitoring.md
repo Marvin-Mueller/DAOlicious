@@ -30,11 +30,11 @@ be noticed and be fixable, without the maintainer and without new accounts or co
   times in a row; `[[restart]]` in `fly.toml` starts it again. SIGKILL is safe for the data:
   stores are replaced in one step, SQLite rolls back. A running import is lost.
 - **Memory is checked before a deploy goes live** (added 2026-12-23): `scripts/memory-check.py`
-  runs the image with a limit of 360 MB and saves recipes while pages are read. 190 MB must
-  stay free. Measured in a cloud session: 216 MB with today's image, 151 to 184 MB without the
-  heap setting of ADR 0003, which is what left production 21 MB. The demo is that much lighter
-  than real use, so the mark is relative: it finds a change that needs more, not the exact
-  amount left in production.
+  runs the image with the server's 461 MB, saves recipes while pages are read, and fails when
+  the processes hold more than 180 MB at once. Measured on GitHub's runner: 148 to 154 MB with
+  the heap setting of ADR 0003, 225 MB with the heap .NET takes on the server without it, which
+  is what left production 21 MB. The demo is lighter than real use, so the limit finds a change
+  that needs more; it does not tell the exact amount left in production.
 - **The watch runs in the public repo** (added 2026-12-23): `watch.yml` reads the lowest memory
   of 24 hours, restarts and the last call of check and backup from `/ops/status` every hour. The
   private repo's jobs had not started for a day, and nothing said so.

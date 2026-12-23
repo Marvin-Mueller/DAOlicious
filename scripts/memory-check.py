@@ -31,8 +31,12 @@ from pathlib import Path
 
 # What the 512 MB machine has; .NET sizes its heap after it.
 SERVER_MB = 461
-# See ADR 0009 for the measurements behind it.
-MAX_USED_MB = 200
+# 225 MB here was the app that left production 21 MB and hung, so this leaves it about 65 (ADR 0009).
+MAX_USED_MB = 180
+# .NET sizes its youngest heap generation after the CPU cache: up to a sixth of the memory on the
+# server, far less on a small runner. An image that no longer sets it is tried with that amount.
+HEAP_SETTING = "DOTNET_GCgen0size"
+SERVER_HEAP = "0x4D00000"
 
 NAME = "dao-memory-check"
 URL = "http://localhost:8098"
@@ -174,6 +178,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if HEAP_SETTING not in docker("inspect", "--format", "{{.Config.Env}}", args.image):
+        args.env.insert(0, f"{HEAP_SETTING}={SERVER_HEAP}")
     limit = f"{SERVER_MB}m"
     docker("rm", "--force", NAME, check=False)
     docker(
