@@ -399,6 +399,10 @@ public sealed class ExclusionThenWithTests
     [InlineData("tomaten mit reis ohne butter mit mais", "tomate")]
     [InlineData("reis mit oder ohne butter mit tomaten + mais", "tomate")]
     [InlineData("reis mit oder ohne butter mit tomaten auf mais", "tomate")]
+    [InlineData("spinat-mais mit oder ohne butter", "spinat")]
+    [InlineData("reis mit oder ohne butter plus spinat-mais", "spinat")]
+    [InlineData("lachs mit oder ohne butter plus spinat-mais", "spinat")]
+    [InlineData("lachs-parmesan mit oder ohne butter", "parmesan")]
     public void Histamine_CountsEveryAddition(string name, string strictest)
     {
         var kb = KnowledgeBase.Create(TestSighi.Load());
@@ -437,8 +441,6 @@ public sealed class ExclusionThenWithTests
     [InlineData("reis mit oder ohne salz mit blubber mit reis", "Reis mit oder ohne Salz mit Blubber mit Reis", true)]
     [InlineData("reis mit oder ohne reis", "Reis mit oder ohne Reis, mit Blubber", true)]
     [InlineData("blubber mit reis mit oder ohne reis", "Blubber mit Reis mit oder ohne Reis", true)]
-    [InlineData("tomaten-mais mit oder ohne reis", "Tomaten-Mais mit oder ohne Reis", true)]
-    [InlineData("reis mit oder ohne salz plus tomaten-mais", "Reis mit oder ohne Salz plus Tomaten-Mais", true)]
     [InlineData("reis ohne salz plus etwas für die form", "Reis ohne Salz plus etwas für die Form", false)]
     [InlineData("reis mit oder ohne reis", "Reis mit oder ohne Reis, gekocht", false)]
     [InlineData("reis ohne reis", "Reis ohne Reis, mit der Gabel gelockert", false)]

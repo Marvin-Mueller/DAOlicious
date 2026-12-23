@@ -47,26 +47,17 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// The rating of one food. When only its last word says that it is well tolerated and a word in front of that is a
-    /// food that warns ("spinat-mais"), it is open which of the two is meant.
+    /// The rating of one food. A name of two foods ("spinat-mais") is looked up by one of them, so a word that alone is
+    /// rated stricter counts too, unless the list knows the name itself.
     /// </summary>
     private HistamineProfile? HistamineOfFood(string name)
     {
         var histamine = LookupOne(name, name).Histamine;
-        if (histamine is null || sighi.HistamineOf(name) is not null || sighi.HistamineOfAlias(name) is not null)
-        {
-            return histamine;
-        }
-
-        var stricter = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).SkipLast(1)
-            .Select(word => LookupOne(word, word).Histamine)
-            .OfType<HistamineProfile>().Where(h => h.Class < histamine.Class).ToList();
-        if (stricter.Count > 0)
-        {
-            histamine = histamine.Class == ToleranceClass.WellTolerated ? null : WorstWithNut([histamine, .. stricter]);
-        }
-
-        return histamine;
+        return histamine is null || sighi.HistamineOf(name) is not null || sighi.HistamineOfAlias(name) is not null
+            ? histamine
+            : WorstWithNut([histamine, .. name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries)
+                .Select(word => LookupOne(word, word).Histamine)
+                .OfType<HistamineProfile>().Where(h => h.Class < histamine.Class)]);
     }
 
     /// <summary>
