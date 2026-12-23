@@ -172,15 +172,7 @@ case "${1:-}" in
   ios)
     platform=ios device=$2 app=$3
     xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
-    take || taken=false
-    # TEMPORARY PROBE
-    bundle=$(xcrun simctl get_app_container "$device" "$app" app)
-    for b in "$bundle" "$bundle/PlugIns/DAOliciousWidgets.appex"; do echo "@@probe $b"; codesign -d --entitlements - "$b" 2>&1 | head -40; otool -s __TEXT __entitlements "$b/$(basename "${b%.*}")" 2>&1 | head -6; done
-    ls -R "$bundle/PlugIns/DAOliciousWidgets.appex" | head -40
-    xcrun simctl get_app_container "$device" "$app" groups || true
-    g=$(xcrun simctl get_app_container "$device" "$app" groups | cut -f2 | head -1)
-    find "$g" -name '*.plist' -exec plutil -p {} \; | cut -c1-900 | head -40 || true
-    [ "${taken:-true}" = true ]
+    take
     ;;
   android)
     platform=android app=$2
