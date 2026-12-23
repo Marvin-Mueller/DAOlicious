@@ -226,7 +226,10 @@ is read as "und", because it is open which foods the choice covers; so is a brac
 ("Zucchini (oder Tomaten), Zwiebeln"), which alone makes no list. How much of a food or whether at
 all ("ca. 200 g Mehl", "evtl. Rahm") is no note. What stands in front of the first comma
 is always a food of the list, without its heading ("Für die Sauce: Tomaten, Rahm" is "tomate und
-rahm"): a note needs a food in front of it. "laktosefrei", "vegan" and
+rahm"): a note needs a food in front of it. Only listed describing words ("sehr reife",
+`describing_words.py`) and a bare purpose ("Für die Form") are skipped there. A line typed without
+capitals follows the same rules: an unknown word that is not listed as describing is a food with a
+gap ("zwiebeln, sauerkraut, salz"). "laktosefrei", "vegan" and
 "pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
 zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
 choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "laktosefrei"
