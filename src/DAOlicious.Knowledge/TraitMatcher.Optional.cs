@@ -14,7 +14,9 @@ public sealed partial class TraitMatcher
     private static List<(int Start, int End)> BehindOptional(
         List<(int Start, int End)> added, List<(int Start, int End)> optional, int lineStart) =>
         added.FindAll(food => !optional.Contains(food)
-            && optional.Exists(o => o.Start < food.Start && o.Start >= lineStart == food.Start >= lineStart));
+            && optional.Exists(o => o.Start < food.Start && (o.Start >= lineStart) == (food.Start >= lineStart)));
+
+    private static FoodTraits Unless(bool isOutOfReach, FoodTraits qualified) => isOutOfReach ? FoodTraits.None : qualified;
 
     private static int? OptionalAt(AsideSplit part) =>
         OptionalRegex().Match(part.Content) is { Success: true } optional ? optional.Index : null;

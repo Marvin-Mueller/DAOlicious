@@ -192,9 +192,10 @@ public sealed partial class TraitMatcher
         var behindOptional = (removes, along, lactoseFree) == default ? [] : BehindOptional(added, optional, lineStart);
         List<(int Start, int End)> outOfReach = [.. optional, .. behindOptional];
         var qualified = removes;
-        FoodTraits QualifiedAt((TraitEntry, int) f) => IsAdded(f, behindOptional) ? FoodTraits.None : qualified;
-        FoodTraits Own((TraitEntry Entry, int) f, FoodTraits traits) =>
-            (f.Entry.Contains & QualifiedAt(f)) != FoodTraits.None ? traits & ~along : traits;
+        FoodTraits Own((TraitEntry Entry, int End) f, FoodTraits traits)
+        {
+            return (f.Entry.Contains & Unless(IsAdded(f, behindOptional), qualified)) != FoodTraits.None ? traits & ~along : traits;
+        }
 
         var contains = counted.Aggregate(FoodTraits.None, (all, f) => all | Own(f, f.Entry.Contains));
         // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
@@ -209,7 +210,8 @@ public sealed partial class TraitMatcher
         {
             var own = MayOf(f, counted, text) & ~SettledByPlant(f, counted, foods);
             var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
-            var plantMay = PlantSubstituteMayOf(f, counted, foods, QualifiedAt(f)) & ~(along | noWheat);
+            var reaching = Unless(IsAdded(f, behindOptional), qualified);
+            var plantMay = PlantSubstituteMayOf(f, counted, foods, reaching) & ~(along | noWheat);
             if (plantMay != FoodTraits.None)
             {
                 plantMays.Add((f.Entry, plantMay));
@@ -217,7 +219,7 @@ public sealed partial class TraitMatcher
 
             // What an optional food certainly holds is only possible here, but no species of the line settles it, and an
             // "ohne" in front ("Suppe ohne Fleisch mit oder ohne Speck") takes away no more than from a food behind a "mit".
-            var traits = BakeMayOf(f, text, QualifiedAt(f)) | plantMay
+            var traits = BakeMayOf(f, text, reaching) | plantMay
                 | Own(f, isNamed ? own & ~(MeatKinds.All & ~whole.Entry.Contains) : own);
             return IsAdded(f, outOfReach)
                 ? (IsOutOfReach: true, Traits: traits & ~WithoutAddedBack(leftOut, settledForAdded, [whole.Entry], FoodTraits.None))
