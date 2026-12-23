@@ -41,6 +41,14 @@ public sealed class TypedFoodsTests
         Assert.Equal(same, Foods.SameWord(b, a));
     }
 
+    [Theory]
+    [InlineData("Butter", "en", true)]
+    [InlineData("peanut butter cups", "en", false)]
+    [InlineData("peanut butter cups", "de", true)]
+    [InlineData("peanut butter cups", null, true)]
+    public void IsWholeName_OnlyDoubtsForeignTextWithoutAnEntry(string text, string? language, bool whole) =>
+        Assert.Equal(whole, Foods.IsWholeName(text, language));
+
     [Fact]
     public void Shown_IsTheTranslation_OrTheGermanName()
     {

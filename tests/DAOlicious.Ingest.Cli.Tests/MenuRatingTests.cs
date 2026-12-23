@@ -153,7 +153,13 @@ public sealed class MenuRatingTests
     [InlineData("en", "Milk", "Milch", "Milk", "High")]
     [InlineData("en", "Cheese", "Käse", "Milk", "Low")]
     [InlineData("en", "walnuts", "Walnüsse", "Walnut", "None")]
-    [InlineData("en", "Shrimp", "Shrimps", "Crustaceans", "None")]
+    [InlineData("en", "Shrimp", "Garnelen", "Crustaceans", "None")]
+    [InlineData("en", "peanut butter", "Erdnussbutter", "Peanut", "None")]
+    [InlineData("en", "grated cheese", "Geriebener Käse", "Milk", "Low")]
+    [InlineData("en", "peppers", "Paprika", "Nightshades", "None")]
+    [InlineData("es", "salsa de pescado", "Fischsauce", "Fish", "None")]
+    [InlineData("es", "tortilla de patatas", "Rührei", "Egg", "None")]
+    [InlineData("es", "queso rallado", "Geriebener Käse", "Milk", "Low")]
     [InlineData("es", "Leche", "Milch", "Milk", "High")]
     [InlineData("es", "Queso", "Käse", "Milk", "Low")]
     [InlineData("es", "nueces", "Walnüsse", "Walnut", "None")]
@@ -188,6 +194,37 @@ public sealed class MenuRatingTests
     public void TypedFood_NoListKnows_SaysSo() =>
         Assert.True(Assert.Single(RateTyped("en", "zorblax").Lines, l => l.Text == "zorblax").Unrated);
 
+    [Theory]
+    [InlineData("en", "coconut butter")]
+    [InlineData("en", "peanut butter cups")]
+    [InlineData("es", "salsa de queso")]
+    public void TypedFood_ThatOnlyPartlyMatchesAGermanWord_IsNotRated(string language, string typed) =>
+        Assert.True(Assert.Single(RateTyped(language, typed).Lines, l => l.Text == typed).Unrated);
+
+    [Fact]
+    public void TypedFood_NextToAProductMadeOfIt_GetsItsOwnLine()
+    {
+        var dish = Rate(new DishInputDto("Pasta", null,
+        [
+            new("Tomatensauce", "Tomatensauce", "tomatensauce", Main: false),
+            new("tomatoes", "tomatoes", "tomatoes", Main: false, Typed: true),
+        ], "en"));
+
+        Assert.Equal(["Tomatensauce", "tomatoes"], dish.Lines.Select(l => l.Text));
+    }
+
+    [Fact]
+    public void OneLikelyFood_NamedTwiceByThePhoto_IsAskedAboutOnce()
+    {
+        var dish = Rate(new DishInputDto("Pasta", null,
+        [
+            new("Sahne", "Sahne", "sahne", Main: false, Likely: true, Grams: [20m, 60m]),
+            new("Rahm", "Rahm", "rahm", Main: false, Likely: true, Grams: [10m, 30m]),
+        ], "de"));
+
+        Assert.Equal("Sahne", Assert.Single(dish.Lines).Text);
+    }
+
     [Fact]
     public void OneFood_UnderTwoNames_IsAskedAboutOnce()
     {
@@ -197,20 +234,22 @@ public sealed class MenuRatingTests
         Assert.Equal(["Kürbis", "Sahne", "Gemüsebrühe"], dish.Lines.Select(l => l.Text));
     }
 
-    private static DishOutputDto RateTyped(string language, params string[] typed)
+    private static DishOutputDto RateTyped(string language, params string[] typed) =>
+        Rate(new DishInputDto("Vellutata", "cream-soup",
+        [
+            new("Kürbis", "Kürbis", "kürbis", Main: true, Grams: [150m, 250m]),
+            new("Sahne", "Sahne", "sahne", Main: false, Likely: true, Grams: [20m, 60m]),
+            new("Gemüsebrühe", "Gemüsebrühe", "gemüsebrühe", Main: false, Likely: true, Grams: [100m, 200m]),
+            .. typed.Select(t => new DishLineInputDto(t, t, t, Main: false, Typed: true)),
+        ], language));
+
+    private static DishOutputDto Rate(DishInputDto dish)
     {
         var knowledge = KnowledgeBase.Create(SighiProfileRepository.LoadFromSighiFile(
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", "sighi-demo.json"))));
         var hidden = HiddenIngredients.LoadFromJson("""
             {"version": 1, "types": [{"type": "cream-soup", "keywords": ["vellutata"], "likely": ["Rahm", "Gemüsebouillon"]}]}
             """);
-        DishInputDto dish = new("Vellutata", "cream-soup",
-        [
-            new("Kürbis", "Kürbis", "kürbis", Main: true, Grams: [150m, 250m]),
-            new("Sahne", "Sahne", "sahne", Main: false, Likely: true, Grams: [20m, 60m]),
-            new("Gemüsebrühe", "Gemüsebrühe", "gemüsebrühe", Main: false, Likely: true, Grams: [100m, 200m]),
-            .. typed.Select(t => new DishLineInputDto(t, t, t, Main: false, Typed: true)),
-        ], language);
         return new MenuRating(new IngestProcessor(knowledge, knowledge), hidden).Rate(new MenuInputDto(1, [dish])).Dishes[0];
     }
 }

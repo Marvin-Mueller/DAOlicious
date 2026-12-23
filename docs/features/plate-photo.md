@@ -31,10 +31,11 @@ a proposal, and the rules below keep it from counting for more than the person c
    chip does, with calculated values.
 5. **The estimate is corrected on its own page** (`/diary/plate/{id}`, `PlateDishPage`): name,
    foods to untick, foods to add, size of the serving. Every tap is kept in the folder
-   (`plate-review.json`); an added food is rated by the same job without a second vision call. It may be typed in the
-   language of the app: `TypedFoods` finds the German name in `names.json` and
-   `data/typed-foods.json`. A food no list knows is named on the page as not rated, so silence is
-   never read as harmless.
+   (`plate-review.json`); an added food is rated by the same job without a
+   second vision call. It may be typed in the language of the app: `TypedFoods` finds the German
+   name in `data/typed-foods.json` and `names.json`. A food no list knows, or one of which only a
+   part would match a German word ("coconut butter"), is named on the page as not rated, so
+   silence is never read as harmless.
 6. **It asks instead of approving.** The answer is "Eher nicht" or "Nachfragen", never "passt"
    ([rejected.md](../product/rejected.md)). Likely foods that matter to the person become
    questions ("Ist Rahm drin?" yes, no, not sure); the others are only named. One food is asked about

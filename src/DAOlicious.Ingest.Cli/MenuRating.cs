@@ -102,7 +102,7 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
             : rated.Flags.Where(f => IsGapOnly(f) && string.Equals(f.Gap, nameof(KnowledgeGap.Unknown), StringComparison.OrdinalIgnoreCase)).Select(f => f.CanonicalName).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new DishOutputDto(
             dish.Name,
-            [.. lines.Select(l => ReadLine(l, unrated.Contains(l.CanonicalName)))],
+            [.. lines.Select(l => ReadLine(l, unrated.Contains(l.CanonicalName) || (l.Typed && !IsTranslated(l, dish.Language))))],
             flags,
             [.. flags.Select(f => f.CanonicalName).OfType<string>().Where(likelyNames.Contains).Distinct(StringComparer.Ordinal)]);
     }
@@ -119,7 +119,15 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
     private List<DishLineInputDto> WithHidden(DishInputDto dish)
     {
         var read = dish.Lines.Where(l => !l.Typed).ToList();
-        List<DishLineInputDto> lines = [.. read.Where(l => !l.Likely || !read.Any(o => !o.Likely && IsSameFood(o.CanonicalName, l.CanonicalName)))];
+        List<DishLineInputDto> lines = [];
+        foreach (var line in read)
+        {
+            if (!line.Likely || !read.Where(o => !o.Likely).Concat(lines).Any(o => IsSameFood(o.CanonicalName, line.CanonicalName)))
+            {
+                lines.Add(line);
+            }
+        }
+
         var weighed = lines.Exists(l => l.Grams is not null);
         lines.AddRange(hidden.For(dish.Name, dish.Type, lines.Select(l => l.CanonicalName))
             .Where(name => !read.Exists(l => IsSameFood(l.CanonicalName, name)))
@@ -138,9 +146,10 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
     {
         foreach (var typed in dish.Lines.Where(l => l.Typed))
         {
-            var german = _foods.InGerman(typed.CanonicalName, dish.Language);
-            IReadOnlyList<string> names = german.Count > 0 ? german : [typed.CanonicalName];
-            var known = lines.FindIndex(l => _foods.SameWord(l.Text, typed.Text) || names.Any(n => IsSameFood(l.CanonicalName, n)));
+            // Names of one translation can differ in what the lists know: the one that says most counts.
+            List<string> german = [.. _foods.InGerman(typed.Text, dish.Language).OrderByDescending(LoadCount)];
+            List<string> names = german.Count > 0 ? german : [typed.CanonicalName];
+            var known = lines.FindIndex(l => _foods.SameWord(l.Text, typed.Text) || names.Any(n => IsSameFood(l.CanonicalName, n) && !IsMadeOf(l.CanonicalName, n)));
             if (known >= 0)
             {
                 var line = lines[known];
@@ -165,9 +174,21 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
         && (_foods.SameWord(a, b)
             || (string.Equals(processor.NameOf(a), processor.NameOf(b), StringComparison.OrdinalIgnoreCase) && LoadsOf(a) == LoadsOf(b)));
 
-    private string LoadsOf(string name) => string.Join('|', processor
-        .Process(new RecipeInputDto("food", "", "menu", [new IngredientInputDto(name, name, null, null, "Supporting")])).Flags
+    /// <summary>"Tomatensauce" shares its entry with "Tomate", but typing tomatoes means more than the sauce.</summary>
+    private bool IsMadeOf(string a, string b) =>
+        !_foods.SameWord(a, b)
+        && (a.Contains(b, StringComparison.OrdinalIgnoreCase) || b.Contains(a, StringComparison.OrdinalIgnoreCase));
+
+    private bool IsTranslated(DishLineInputDto line, string? language) =>
+        _foods.InGerman(line.Text, language).Count > 0 || _foods.IsWholeName(line.Text, language);
+
+    private int LoadCount(string name) => FlagsOf(name).Sum(f => (f.Contains?.Count ?? 0) + (f.Lactose is null or "None" ? 0 : 1));
+
+    private string LoadsOf(string name) => string.Join('|', FlagsOf(name)
         .Select(f => $"{f.HistamineClass} {f.Lactose} {string.Join(',', f.Contains ?? [])} {string.Join(',', f.MayContain ?? [])}"));
+
+    private IReadOnlyList<FlagOutputDto> FlagsOf(string name) =>
+        processor.Process(new RecipeInputDto("food", "", "menu", [new IngredientInputDto(name, name, null, null, "Supporting")])).Flags;
 
     /// <summary>A flag that only marks a knowledge gap: no histamine, lactose or trait load.</summary>
     private static bool IsGapOnly(FlagOutputDto flag) =>

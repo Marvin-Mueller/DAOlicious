@@ -28,7 +28,7 @@ public sealed class TypedFoods
         _names = names;
     }
 
-    /// <summary>The German names behind a typed food, the everyday one first; empty for German text and unknown words.</summary>
+    /// <summary>The German names behind a typed food: the everyday one, or all that share the translation; empty for German text and unknown words.</summary>
     public IReadOnlyList<string> InGerman(string text, string? language)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -39,11 +39,12 @@ public sealed class TypedFoods
 
         foreach (var form in Forms(text.Trim().ToUpperInvariant()))
         {
-            List<string> found =
-            [
-                .. everyday.Where(e => string.Equals(e.Key, form, StringComparison.OrdinalIgnoreCase)).Select(e => e.Value),
-                .. _names.GermanFor(form, language),
-            ];
+            if (everyday.FirstOrDefault(e => string.Equals(e.Key, form, StringComparison.OrdinalIgnoreCase)) is { Value: { } common })
+            {
+                return [common];
+            }
+
+            var found = _names.GermanFor(form, language);
             if (found.Count > 0)
             {
                 return found;
@@ -51,6 +52,16 @@ public sealed class TypedFoods
         }
 
         return [];
+    }
+
+    /// <summary>
+    /// Whether a food typed in <paramref name="language"/> without a translation is a known name as
+    /// a whole. Otherwise a German word inside it may rate only a part: "peanut butter" as butter.
+    /// </summary>
+    public bool IsWholeName(string text, string? language)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return language is null || !_data.ContainsKey(language) || _names.IsKnown(text.Trim());
     }
 
     /// <summary>The name in <paramref name="language"/>, or the German one when nobody translated it.</summary>
