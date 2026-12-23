@@ -149,6 +149,14 @@ _IN_ANOTHER_RE = re.compile(
 )
 # The brackets of "in Essig (oder Buttermilch) eingelegt" offer another medium, no other food.
 _MEDIUM_IN_FRONT_RE = re.compile(r",[^,()]*\bi[nm] [^,()]*\([^()]*\) *eingelegt", re.IGNORECASE)
+_SECOND_PICKLE_RE = re.compile(
+    rf"(?:(?:und|sowie|plus)\s|[&+])\s*{_BEHIND_A_COMMA_RE.pattern}", re.IGNORECASE
+)
+# The form in "(alternativ Sellerie, eingelegt)" is said of the other food only.
+_OTHER_FOOD_PICKLED_RE = re.compile(
+    rf"\(\s*(?:oder|bzw\.?|alternativ)\s[^()]*,\s*(?:{_IN_MEDIUM})?{_HOW}eingelegt\s*\)",
+    re.IGNORECASE,
+)
 _LAST_FOOD_RE = re.compile(rf"(?<![\w-])(?P<food>(?:{_DESCRIBING})*{_VEGETABLE})$", re.IGNORECASE)
 # "Kleine und grosse Zwiebeln" are one food.
 _ONLY_DESCRIBING_RE = re.compile(rf"(?:^|(?<=[\s,]))(?:{_DESCRIBING})+$", re.IGNORECASE)
@@ -260,6 +268,16 @@ def joined_with_and(line: str) -> str:
 def offers_another_medium(line: str, name: str) -> bool:
     """Is what a pickled vegetable's line offers in brackets only what it lies in?"""
     return pickled_vegetable(name) is not None and _MEDIUM_IN_FRONT_RE.search(line) is not None
+
+
+def names_a_second_pickle(note: str) -> bool:
+    """Does the bracket of "Gurken (und Sellerie, eingelegt)" name another food?"""
+    return _SECOND_PICKLE_RE.match(note) is not None
+
+
+def pickles_only_the_choice(line: str) -> bool:
+    """Is the vegetable a line offers in brackets the pickled one, not the food in front?"""
+    return _OTHER_FOOD_PICKLED_RE.search(line) is not None
 
 
 def pickle_in_a_list(text: str, written: str, name_of: Callable[[str], str]) -> str | None:

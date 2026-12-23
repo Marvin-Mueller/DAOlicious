@@ -154,7 +154,7 @@
 else
 {
     @* One form for every entry's delete button: a form per row was a third of the page. *@
-    <form id="@DeleteForm" method="post" action="/diary/delete" data-enhance data-busy-per-button>
+    <form id="@DeleteForm" method="post" action="/diary/delete" data-enhance data-busy-per-button data-removable="id" data-removable-drop="added">
         <AntiforgeryToken />
         <input type="hidden" name="personId" value="@_person.Id" />
     </form>
@@ -162,7 +162,7 @@ else
         @foreach (var day in _days)
         {
             @* Today's marks are the chips above ("Was sonst war"), so today has no day row of its own. *@
-            <DiaryDaySection Day="day" Today="_today" Look="_lookOf" DayRow="@(day.Date == _today ? null : DayRowOf(day))">
+            <DiaryDaySection Day="day" Today="_today" Look="_lookOf" RemoveForm="@DeleteForm" DayRow="@(day.Date == _today ? null : DayRowOf(day))">
                 <Actions Context="entry"><DiaryItemMore Entry="entry" Health="_health" DeleteForm="@DeleteForm" /></Actions>
             </DiaryDaySection>
         }

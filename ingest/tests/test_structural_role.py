@@ -299,6 +299,12 @@ class TestIngredientMatchesTitle:
     ):
         assert ingredient_matches_title(pickled, title, [pickled, other])
 
+    def test_kept_fish_matches_by_the_fish_only(self):
+        assert ingredient_matches_title("gesalzene fische", "Fischcurry")
+        assert ingredient_matches_title("gesalzener kabeljau", "Ofenkabeljau")
+        assert ingredient_matches_title("geräucherte forelle", "Ofenforelle")
+        assert not ingredient_matches_title("gesalzener kabeljau", "Gesalzene Mandeln")
+
     def test_plural_in_title(self):
         # "tomaten" is a substring of the lowercased title
         assert ingredient_matches_title("tomaten", "Shakshuka mit Tomaten")

@@ -32,7 +32,7 @@
         }
     </ul>
     <div class="more-sheet__danger">
-        <form method="post" data-enhance data-close-sheet action="/week/remove">
+        <form id="@RemoveFormOf(Meal)" method="post" data-enhance data-close-sheet action="/week/remove" data-removable="id" data-removable-drop="@($"{MealPlanEndpoints.MovedParam} {MealPlanEndpoints.FilledParam}")">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@Meal.Id" />
             <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
@@ -65,6 +65,9 @@
 
     /// <summary>Tour target on the move row (the first movable dish of the week), else null.</summary>
     [Parameter] public string? MoveTour { get; set; }
+
+    /// <summary>Id of the dish's remove form, which the swipe uses too.</summary>
+    public static string RemoveFormOf(PlannedMeal meal) => $"plan-remove-{meal.Id}";
 
     private string SheetId => $"plan-more-{Meal.Id}";
 }

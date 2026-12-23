@@ -21,6 +21,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
+from daolicious_ingest.bracket_forms import forms_out_of_brackets
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.comma_lists import (
     alternative_mark,
@@ -32,7 +33,11 @@ from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
 from daolicious_ingest.pickled_lines import name_of_pickled_line
-from daolicious_ingest.pickled_vegetables import joined_with_and, offers_another_medium
+from daolicious_ingest.pickled_vegetables import (
+    joined_with_and,
+    offers_another_medium,
+    pickles_only_the_choice,
+)
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
@@ -293,7 +298,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             remainder = remainder[unit_match.end() :].strip()
 
     # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
-    remainder = write_out_colours(write_out(_strip_leading_noise(remainder)))
+    remainder = forms_out_of_brackets(write_out_colours(write_out(_strip_leading_noise(remainder))))
 
     # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
@@ -304,7 +309,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     in_list = _drop_parens(mark_lactose_free(marked))
     joined = joined_with_and(remainder)
     text = _drop_parens(mark_lactose_free(joined))
-    if pickled := name_of_pickled_line(text, joined, _name_in_list, _canonicalise):
+    pickled = name_of_pickled_line(text, joined, _name_in_list, _canonicalise)
+    if pickled and not (alternative and pickles_only_the_choice(remainder)):
         name = pickled
     elif listed := listed_foods(in_list, _name_in_list):
         name = listed
