@@ -13,6 +13,7 @@ public class NotesOfChoicesAndKeptMeatTests
           { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Essiggurke", "canonical_name": "essiggurke", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Apfel", "canonical_name": "apfel", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Zucchini", "canonical_name": "zucchini", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Milch", "canonical_name": "milch", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Rindfleisch (frisch)", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
@@ -61,6 +62,56 @@ public class NotesOfChoicesAndKeptMeatTests
     public void NoteBehindAComma_CountsForEveryPick() =>
         Assert.True(PickOf("Gurken oder Zucchini, mit Sellerie", "gurken oder zucchini", "Gurken").HasFlag(FoodTraits.Celery));
 
+    [Theory]
+    [InlineData("1/2 Essiggurke, mit Sellerie, oder Tomaten", "essiggurke oder tomate", "Essiggurke", "Tomate")] // the slash joins nothing
+    [InlineData("1/2 Glas Essiggurken, mit Sellerie, oder 2 Tomaten", "essiggurke oder tomate", "Essiggurke", "Tomate")]
+    [InlineData("Gurken, mit Dill oder Sellerie, oder Tomaten", "gurken oder tomaten", "Gurken", "Tomaten")]
+    [InlineData("Gurken (mit Dill oder Sellerie) oder Tomaten", "gurken oder tomaten", "Gurken", "Tomaten")]
+    [InlineData("Tomaten oder (mit Sellerie) Essiggurken", "tomaten oder essiggurken", "Essiggurken", "Tomaten")]
+    [InlineData("Tomaten/(mit Sellerie) Essiggurken", "tomate oder essiggurke", "Essiggurke", "Tomate")]
+    [InlineData("Zucchini oder (mit Sellerie) Gurken", "zucchini oder gurken", "Gurken", "Zucchini")]
+    [InlineData("Gurken (mit Sellerie) (oder Zucchini)", "gurken oder zucchini", "Gurken", "Zucchini")]
+    [InlineData("Äpfel (mit Sellerie) oder Tomaten", "apfel oder tomate", "Apfel", "Tomate")]
+    public void Note_StaysWithItsFoodAlone(string raw, string canonical, string noted, string other)
+    {
+        Assert.True(PickOf(raw, canonical, noted).HasFlag(FoodTraits.Celery));
+        Assert.False(PickOf(raw, canonical, other).HasFlag(FoodTraits.Celery));
+    }
+
+    [Theory]
+    [InlineData("Gurken (oder Zucchini) mit Sellerie", "gurken oder zucchini")]
+    [InlineData("Gurken (oder Zucchini oder Milch) mit Sellerie", "gurken oder zucchini oder milch")]
+    public void NoteBehindAnAlternativeInBrackets_CountsForTheFoodInFront(string raw, string canonical) =>
+        Assert.True(PickOf(raw, canonical, "Gurken").HasFlag(FoodTraits.Celery));
+
+    [Fact]
+    public void OptionalNote_IsOnlyPossible() =>
+        Assert.True(FlagFor("Gurken, mit oder ohne Sellerie, oder Tomaten", "gurken oder tomaten")
+            .Alternatives!.Single(s => s.ToDisplay == "Gurken").Remaining!.MayContain.HasFlag(FoodTraits.Celery));
+
+    [Theory]
+    [InlineData("2 Äpfel, geschält, oder 1 Handvoll Walnüsse", "apfel oder walnuss", FoodTraits.TreeNuts)]
+    [InlineData("3 Äpfel, gerieben, oder Milch", "apfel oder milch", FoodTraits.Milk)]
+    [InlineData("2 Äpfel, gerieben, oder Sellerie", "apfel oder sellerie", FoodTraits.Celery)]
+    [InlineData("3 Boskoop, gerieben, oder Milch", "apfel oder milch", FoodTraits.Milk)] // the line spells the apple differently
+    [InlineData("1,5 kg Boskoop oder Milch", "apfel oder milch", FoodTraits.Milk)] // no comma of a note
+    [InlineData("3 Boskoop, gerieben, oder Vollmilch", "apfel oder milch", FoodTraits.Milk)]
+    public void Pick_CarriesNothingOfTheOtherFood(string raw, string canonical, FoodTraits others)
+    {
+        Assert.False(PickOf(raw, canonical, "Apfel").HasFlag(others));
+        Assert.True(Kb.LookupProfile(canonical, raw)!.Contains.HasFlag(others));
+    }
+
+    [Fact]
+    public void NoteOfAFoodTheLineSpellsDifferently_CountsForEveryPick() =>
+        Assert.True(PickOf("3 Boskoop, mit Zimt oder Sellerie, oder Milch", "apfel oder milch", "Apfel").HasFlag(FoodTraits.Celery));
+
+    [Fact]
+    public void Pick_BringsTheLactoseOfItsOwnNote() =>
+        Assert.Equal(
+            LactoseLoad.Low,
+            FlagFor("Gurken (mit Butter) oder Milch", "gurken oder milch").Alternatives!.Single(s => s.ToDisplay == "Gurken").Remaining!.Lactose);
+
     [Fact]
     public void AlternativeInBrackets_IsNoNoteOfTheOther() =>
         Assert.False(PickOf("Zucchini (oder Milch)", "zucchini oder milch", "Zucchini").HasFlag(FoodTraits.Milk));
@@ -104,6 +155,8 @@ public class NotesOfChoicesAndKeptMeatTests
     [InlineData("tomaten in milch + gehacktes rindfleisch")]
     [InlineData("tomaten sowie gehacktes rindfleisch")]
     [InlineData("zucchini + tomaten + gehacktes rindfleisch")]
+    [InlineData("tomaten + zucchini + gehacktes rindfleisch")]
+    [InlineData("tomaten + jackfruit + gehacktes rindfleisch")]
     public void FoodInFrontOfAKeptMeat_KeepsItsHistamine(string canonical)
     {
         var flag = FlagFor(canonical, canonical);

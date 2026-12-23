@@ -83,7 +83,8 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Senf in Sojasauce + gehacktes Lammfleisch": the state is said of the meat alone, and the foods in front of the
-    /// joiner count too. None when the lists do not rate them, so a word that is no food leaves the name whole.
+    /// joiners count too, each on its own. None when the lists rate none of them, so a word that is no food leaves the
+    /// name whole.
     /// </summary>
     private IReadOnlyList<FoodPart> InFrontOfKeptMeat(string name)
     {
@@ -93,7 +94,8 @@ public sealed partial class KnowledgeBase
             var (front, meat) = (name[..joiners[i].Index], name[(joiners[i].Index + joiners[i].Length)..]);
             if (KeptMeat(meat) is not null)
             {
-                return Lookup(front, front).Histamine is null ? [] : [.. FoodsOf(new(front, front)), new(meat, meat)];
+                var foods = JoinerInFront().Split(front).Where(f => Lookup(f, f).Histamine is not null).ToList();
+                return foods.Count == 0 ? [] : [.. foods.SelectMany(f => FoodsOf(new(f, f))), new(meat, meat)];
             }
         }
 

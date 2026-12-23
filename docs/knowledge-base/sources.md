@@ -165,8 +165,10 @@ them, so the line must not become two lines with two amounts.
   whom both fit stays green.
 - A note adds to its own alternative (`FoodNotes.OfAlternatives`): "Essiggurken (mit Sellerie)
   oder Tomaten" contains celery, picking the gherkins keeps it, picking the tomatoes does not.
+  A note between the joiner and a food ("Tomaten oder (mit Sellerie) Essiggurken") belongs to that food.
   What follows a comma behind the last alternative counts for all of them, and so does every note
-  when an alternative is not found in the line. A note never takes anything away: in "Sahne
+  when an alternative is not found in the line. The pick brings only
+  the load of its own note: "Reis (mit Butter) oder Milch" leaves the rice with little lactose. A note never takes anything away: in "Sahne
   oder Milch, laktosefrei" it is open which one is meant.
 - Split only when every part is known on its own; otherwise the line stays one name
   ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact

@@ -116,23 +116,8 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// Picking the gherkins of "Essiggurken (mit Sellerie) oder Tomaten" leaves the celery of their note in
-    /// the dish: the pick settles everything but what the note adds to its own name.
+    /// the dish: the pick settles the whole line and brings what its own note says.
     /// </summary>
-    private SubstitutionFixes FixesOfPick(string alternative, string note)
-    {
-        var own = SingleProfile(alternative, alternative)?.ToLoad();
-        var noted = SingleProfile(alternative, note)?.ToLoad();
-        var ownClass = own?.Histamine ?? ToleranceClass.WellTolerated;
-        if (noted is null)
-        {
-            return new(true, true, ~FoodTraits.None, alternative);
-        }
-
-        var (contains, mayContain) = (own?.Contains ?? FoodTraits.None, own?.MayContain ?? FoodTraits.None);
-        var added = (noted.Contains & ~contains) | (noted.MayContain & ~(contains | mayContain));
-        return new(noted.Histamine >= ownClass, noted.Lactose <= (own?.Lactose ?? LactoseLoad.None), ~added, alternative)
-        {
-            KeptPollen = added & PollenKinds.All,
-        };
-    }
+    private SubstitutionFixes FixesOfPick(string alternative, string note) =>
+        new(true, true, ~FoodTraits.None, alternative) { Brings = SingleProfile(alternative, note)?.ToLoad() };
 }
