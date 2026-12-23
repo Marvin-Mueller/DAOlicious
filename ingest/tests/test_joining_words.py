@@ -451,6 +451,13 @@ def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
     assert not lost
 
 
+@pytest.mark.parametrize("note", ["bzw. mit", "gemahlen oder mit", "oder wenig", "(optional)"])
+def test_doubt_behind_ohne_does_not_end_at_the_next_food(note: str) -> None:
+    assert parse_ingredient(f"Reis (ohne Butter {note}) sowie Mais").name == (
+        "reis und mais oder butter"
+    )
+
+
 @pytest.mark.parametrize("wording", [w for w in _WORDINGS if "(" not in w])
 def test_a_plain_und_line_names_every_choice_or_none(wording: str) -> None:
     # Its traits come from the whole line only while the name holds none of several choices.

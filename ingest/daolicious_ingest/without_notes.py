@@ -91,6 +91,7 @@ def _is_doubted_behind(
     for token in _TOKEN_RE.findall(_WHAT_FOR_OR_HOW_RE.sub(" , ", rest)):
         word = token.lower().strip(".-")
         if not word or not word[0].isalpha():
+            in_doubt = in_doubt or (is_open_ended and token in ",;)")  # "oder mit) sowie Mais"
             depth += {"(": 1, ")": -1}.get(token, 0)
             is_closed = is_closed or (is_in_bracket and depth < 0)
             in_doubt = in_doubt or (token == "?" and not is_closed)
