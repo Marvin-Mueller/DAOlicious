@@ -24,7 +24,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest.spellings import fold_cured_fish_sauce
+from daolicious_ingest.spellings import fold_cured_fish_sauce, fold_sausage
 
 OTHER = "other"
 FROZEN = "frozen"
@@ -95,7 +95,7 @@ def _word_matches(word: str, stem: str, department: str) -> bool:
 def content_words(name: str | None) -> list[str]:
     """Normalized words of a name without "-frei" adjectives: they say what is missing, not
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
-    parts = (fold_cured_fish_sauce(normalize(part)) for part in _BETWEEN_FOODS.split(name or ""))
+    parts = (fold_sausage(fold_cured_fish_sauce(normalize(part))) for part in _BETWEEN_FOODS.split(name or ""))
     words = " ".join(parts).split(" ")
     return [word for word in words if word and not _FREE_ADJECTIVE.search(word)]
 

@@ -208,6 +208,27 @@ def fold_cured_fish_sauce(name: str) -> str:
     return _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", food)
 
 
+# "Wiener" and "Frankfurter" are sausages where no noun follows ("Wiener Schnitzel" is none), the
+# same rule as SausageNames.cs has for the rating.
+_NO_NOUN = (
+    r"und|oder|sowie|bzw|mit|ohne|vom|von|aus|in|im|fuer|zum|zur|nach|a|je|ca|extra|vegan|vegetarisch|bio|tk"
+    r"|heiss|warm|kalt|roh|gut|dick|duenn|fein|grob|klein|quer|laengs"
+    r"|(?:auf|klein|fein|grob|ab|vor|tief)?(?:ge)?(?:schnitten|wuerfelt|viertelt|halbiert|raeuchert"
+    r"|brueht|kocht|braten|grillt|kuehlt|froren|haeutet)"
+)
+_WIENERLI_RE = re.compile(
+    rf"(?<!schnitzel )(?<!kaffee )(?<!boden )(?:wiener|frankfurter)(?:le|l|n|s)?(?= (?:{_NO_NOUN})\b|$)"
+    r"|frankfurterli(?=s?\b)"
+)
+_CERVELAT_RE = re.compile(r"[csz]ervela(?:t|s(?!alat))?")
+
+
+def fold_sausage(name: str) -> str:
+    """The names of two sausages on one spelling each: "gefluegelwiener" is "gefluegelwienerli",
+    "servelas" is "cervelat". ``name`` is normalized."""
+    return _CERVELAT_RE.sub("cervelat", _WIENERLI_RE.sub("wienerli", name))
+
+
 def fold_spelling(name: str) -> str:
     """Fold a known spelling at the start of ``name``; the rest of the name stays.
 

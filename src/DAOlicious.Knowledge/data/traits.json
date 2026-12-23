@@ -2751,9 +2751,12 @@
     { "key": "landjaeger",  "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     // Swiss sausages and sausage meat [WURST]: "Wienerli" are pork, beef, bacon and pork rind in
     // sheep casing, but poultry and beef ones exist, so "may be pork" like any sausage. "Brät"
-    // is bratwurst meat: veal or pork with bacon, often with milk protein.
+    // is bratwurst meat: veal or pork with bacon, often with milk protein. SausageNames.cs reads
+    // "Wiener", "Frankfurter" and "Cervelas" as "wienerli" and "cervelat"; one of poultry is mammal
+    // meat only by its casing or fat (TraitMatcher.PoultrySausages.cs).
     { "key": "wienerli",    "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true, "alternativesOf": "wurst" },
     { "key": "kalbswienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "kalbs wienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
     { "key": "braet",       "match": "word", "meatForm": true,   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Sehr fein gehackt und gut gekühlt; mit nassen Händen zu Kügeli formen. Magerer und lockerer als Brät." } ] },
