@@ -281,6 +281,7 @@ public sealed class WithOrWithoutTests
     [InlineData("lachs aus # aus dem rauch mit oder ohne salz")]
     public void Country_ReadsLikeNone(string line)
     {
+        ArgumentNullException.ThrowIfNull(line);
         var plain = line.Replace("aus # ", string.Empty, StringComparison.Ordinal);
         Assert.All(["italien", "spanien", "norwegen", "deutschland", "der schweiz", "eigenem anbau", "süditalien"], origin =>
         {
