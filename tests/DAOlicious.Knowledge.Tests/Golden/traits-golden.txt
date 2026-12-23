@@ -1896,3 +1896,7 @@ Butter, Schnecken                      => Milk ; -
 300 g Quorn-Hackfleisch-Mischung       => Egg, Meat ; Gluten, Wheat, Milk, MammalMeat, Pork
 1 Tofu-Hackbraten                      => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
 100 g Sonnenblumenhack                 => - ; -
+3 EL Hefeflocken                       => - ; Gluten, Wheat
+2 EL Nährhefe                          => - ; Gluten, Wheat
+1 EL Edelhefeflocken                   => - ; Gluten, Wheat
+1 Würfel Hefe                          => - ; -

@@ -17,6 +17,8 @@ public sealed class PlainFoodNamesTests
           { "name": "Gemüse", "canonical_name": "gemüse allgemein", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Kokosnuss", "canonical_name": "kokosnuss", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Limette", "canonical_name": "limette", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Hefe", "canonical_name": "hefe", "category": "General", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Hefeextrakt", "canonical_name": "hefeextrakt", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Würze", "canonical_name": "würze", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
@@ -51,7 +53,6 @@ public sealed class PlainFoodNamesTests
     [InlineData("galgant")]
     [InlineData("tamarindenpaste")]
     [InlineData("melasse")]
-    [InlineData("hefeflocken")]
     public void FoodWithoutASource_StaysUnknown(string canonical) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, canonical));
 
@@ -85,6 +86,51 @@ public sealed class PlainFoodNamesTests
         Assert.Equal(FoodTraits.Salicylates | FoodTraits.MugwortPollenFoods, Kb.LookupProfile(canonical, canonical)!.Contains);
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
     }
+
+    /// <summary>Dried yeast under all its names; some brands are grown on grain and hold wheat flour (NYE).</summary>
+    [Theory]
+    [InlineData("hefeflocken")]
+    [InlineData("hefeflocke")]
+    [InlineData("bio-hefeflocken")]
+    [InlineData("edelhefeflocken")]
+    [InlineData("würzhefeflocken")]
+    [InlineData("würz-hefeflocken")]
+    [InlineData("nährhefe")]
+    [InlineData("nährhefeflocken")]
+    [InlineData("nährhefepulver")]
+    [InlineData("edelhefe")]
+    [InlineData("nutritional yeast")]
+    public void NutritionalYeast_HasOneReading(string canonical)
+    {
+        var profile = Kb.LookupProfile(canonical, canonical)!;
+        Assert.Equal(ToleranceClass.WellTolerated, profile.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+        Assert.Equal(FoodTraits.None, profile.Contains);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Wheat, profile.MayContain);
+        Assert.Contains(Kb.FindAll(canonical, canonical, CookingContext.Any),
+            s => s.ToDisplay == "Hefeflocken auf Melassebasis" && s.Fixes!.Traits.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
+    }
+
+    [Theory]
+    [InlineData("melasse-hefeflocken")]
+    [InlineData("melasse hefeflocken")]
+    [InlineData("hefeflocken auf melassebasis")]
+    public void YeastGrownOnMolasses_HoldsNoGrain(string canonical)
+    {
+        var profile = Kb.LookupProfile(canonical, canonical)!;
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+        Assert.Equal(FoodTraits.None, profile.Contains | profile.MayContain);
+    }
+
+    [Theory]
+    [InlineData("hefeextrakt")]
+    [InlineData("nährhefeextrakt")]
+    public void YeastExtract_KeepsItsStricterEntry(string canonical) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)!.Histamine.Class);
+
+    [Fact]
+    public void BakingYeast_StaysFreeOfGluten() =>
+        Assert.Equal(FoodTraits.None, Kb.LookupProfile("trockenhefe", "1 Pck. Trockenhefe")?.MayContain ?? FoodTraits.None);
 
     [Fact]
     public void SeasoningSauce_KeepsItsEntry() => Assert.Equal("würze", Sighi.CompoundHeadKey("suppenwürze"));
