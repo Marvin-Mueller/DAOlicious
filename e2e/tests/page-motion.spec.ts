@@ -10,7 +10,7 @@ import type { Page } from '@playwright/test';
 type MotionWindow = Window & {
   __moves: string[];
   __stay?: number;
-  daoPageMove: (from: string, to: string, o?: { popped?: boolean; inBars?: boolean }) => string;
+  daoPageMove: (from: string, to: string, o?: { popped?: boolean; inBars?: boolean; inTabs?: boolean; inSeg?: boolean; inSheet?: boolean }) => string;
 };
 
 // Records every move the script starts (the type of each view transition) for the whole test.
@@ -78,6 +78,9 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/', '/recipe/a', { popped: true })).toBe('forward');
   expect(await move('/recipe/a', '/recipe/a/cook')).toBe('rise');
   expect(await move('/recipe/a/cook', '/recipe/a', { popped: true })).toBe('sink');
+  expect(await move('/eating-out', '/eating-out/menu', { inSeg: true })).toBe('seg');
+  expect(await move('/profile', '/appearance', { inSheet: true })).toBe('none');
+  expect(await move('/eating-out/menu', '/eating-out', { inSeg: true, popped: true })).toBe('back');
 });
 
 test('Reduced motion: pages only cross-fade', async ({ page }) => {

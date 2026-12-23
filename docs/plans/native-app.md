@@ -351,7 +351,7 @@ are on their way, failed to come, or are none; a page without them shows `SyncGa
 - `/stored-recipes` also carries the original next to our version, and favourite, corrected portions
   and note (`AppRecipeExtras`), and which lines an own recipe stands for (`Homemade`). The amounts
   need the portions, the bar the favourite.
-- `AdaptedView` and `LeftOutLines` (`DAOlicious.UI`) decide what the adapted view changes, for both
+- `AdaptedView` (`DAOlicious.UI`) and `LeftOutLines` (`DAOlicious.Runtime`) decide what the adapted view changes, for both
   pages; `SwappedLine`, `SplitLine` and `RecipeAdaptSwitch` draw it. The sheets and the cooking mode
   carry the chosen text in `?version=`, because our version and the original have different reasons.
 - Every reason stays reachable: from its line, for a homemade one from the line its own recipe stands

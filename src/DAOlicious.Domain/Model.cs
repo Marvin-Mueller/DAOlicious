@@ -248,12 +248,14 @@ public sealed record IntoleranceSettings(
     /// Whether the person tolerates this ingredient by their own experience, at this amount:
     /// a word with an amount (<see cref="ToleratedUpTo"/>) only covers a line whose grams per
     /// serving are known and at most that amount; unknown grams always count (docs/features/personal-thresholds.md rule 6).
+    /// When several words match (two spellings, a plural), the smallest amount counts.
     /// </summary>
     /// <param name="canonicalName">Canonical name of the recipe line.</param>
     /// <param name="grams">Grams of the food per serving, or null when unknown.</param>
     public bool Tolerates(string? canonicalName, decimal? grams = null) =>
         !DoesNotTolerate(canonicalName)
-        && (Tolerated ?? []).Any(word => TasteRule.MatchesWhole(word, canonicalName) && Covers(UpTo(word), grams));
+        && (Tolerated ?? []).Any(word => TasteRule.MatchesWhole(word, canonicalName))
+        && Covers(UpToFor(canonicalName), grams);
 
     /// <summary>
     /// The amount the person tolerates this ingredient up to (the smallest of the matching
