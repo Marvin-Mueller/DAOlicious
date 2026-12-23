@@ -75,10 +75,24 @@ _EGG = (
     r"\b(?:(?:h(?:ü|ue)hner|voll|trocken|fl(?:ü|ue)ssig)-?)*"
     r"ei(?:er\w*|wei(?:ß|ss)\w*|gelb\w*|klar\w*|pulver|-?(?:bestandteil|produkt|erzeugnis)\w*)?\b"
 )
-# Beans that are no pulse here, however they are written: "Soja-Bohnen", "Kaffee Bohnen", savory.
+# A pulse read in two parts is another food: "Kicher- erbsen" are peas, "Soja- bohnen" are beans.
+# Labels break these words at the line end, and the photo path joins lines with a space. Twin of
+# PulseNames.cs. "Kicher" alone is no food, so any gaps and dashes belong to the word; a dash with
+# a space on both sides ("Soja - Bohnen") separates two foods.
+_DASH = r"-\u00AD\u2010-\u2015\u2212"
+_ANY_GAP = rf"[{_DASH}\s]*"
+_WORD_GAP = rf"(?:\s+|[{_DASH}]+\s*)?"
+_CHICKPEA = re.compile(
+    rf"(?:k|ch)i{_ANY_GAP}cher{_ANY_GAP}(?:er)?b{_ANY_GAP}s{_ANY_GAP}(?:e|li)", re.IGNORECASE
+)
+_OTHER_BEAN = re.compile(
+    rf"\b(soja|kaffee|espresso|kakao|vanille|tonka){_WORD_GAP}bohne", re.IGNORECASE
+)
+_BEAN_PRODUCT = re.compile(rf"bohne(n?){_WORD_GAP}(kraut|kaffee)", re.IGNORECASE)
+# Not the beans that are no pulse here: "Sojabohnen", "Kaffeebohnen", savory.
 _BEAN = (
-    r"(?:\b(?<!soja[\s-])(?<!kaffee[\s-])(?<!espresso[\s-])(?<!kakao[\s-])(?<!vanille[\s-])"
-    r"(?<!tonka[\s-])|acker|azuki|adzuki|busch|dicke|feuer|kidney|lima|mungo?|sau|stangen|wachs)bohne(?!n?-?(?:kraut|kaffee))"
+    r"(?:\b|acker|azuki|adzuki|busch|dicke|feuer|kidney|lima|mungo?|sau|stangen|wachs)"
+    r"bohne(?!n?(?:kraut|kaffee))"
 )
 # Words of the statement -> traits. A single nut stands for "nuts", as in the tags. A single
 # pulse is stored as itself, never as "Legumes": that covers soy, peanut and lupin too, which the
@@ -113,9 +127,9 @@ _WORD_TRAITS = [
         (r"weichtier|muschel|schnecke|tintenfisch|kalmar", {"Molluscs"}),
         (r"pinienkern", {"PineNuts"}),
         (r"h(?:ü|ue)lsenfr(?:ü|ue)cht", {"Legumes"}),
-        (r"(?<!kicher)(?<!kicher[\s-])erbse", {"Pea"}),
+        (r"(?<!kicher)erbse", {"Pea"}),
         (r"(?:\b|beluga|berg|teller)linse", {"Lentil"}),
-        (r"kicher[\s-]?erbse", {"Chickpea"}),
+        (r"kichererbse", {"Chickpea"}),
         (_BEAN, {"Bean"}),
         (r"bockshornklee", {"Fenugreek"}),
     )
@@ -352,7 +366,13 @@ def _open_grain(statement: str) -> set[str]:
 
 
 def _is_plain(part: str) -> bool:
-    return all(_PLAIN.fullmatch(word) for word in _foods(part))
+    return all(_PLAIN.fullmatch(word) for word in _foods(_in_one_word(part)))
+
+
+def _in_one_word(text: str) -> str:
+    """The text with the pulses and beans written in two parts put together."""
+    text = _CHICKPEA.sub("kichererbse", text)
+    return _BEAN_PRODUCT.sub(r"bohne\1\2", _OTHER_BEAN.sub(r"\1bohne", text))
 
 
 def trace_traits(tags: object, named: Iterable[str] = ()) -> list[str]:
@@ -371,4 +391,5 @@ def trace_traits(tags: object, named: Iterable[str] = ()) -> list[str]:
 
 
 def _named(statement: str) -> set[str]:
+    statement = _in_one_word(statement)
     return {t for pattern, traits in _WORD_TRAITS if pattern.search(statement) for t in traits}

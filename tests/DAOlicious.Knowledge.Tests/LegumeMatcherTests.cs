@@ -66,7 +66,14 @@ public class LegumeMatcherTests
     [InlineData("Kicher - Erbsen")]
     [InlineData("Kicher\u2011Erbsen, gekocht")]
     [InlineData("Eintopf mit Kicher-Erbsen")]
-    public void ChickpeaInTwoParts_IsNoPea(string line)
+    [InlineData("Kicher- erbsen (30%)")]
+    [InlineData("Ki- chererbsen")]
+    [InlineData("1 Dose Kicherbsen")]
+    [InlineData("Kicherbsenmehl")]
+    [InlineData("Chichererbse")]
+    [InlineData("250 g Chichererbsli")]
+    [InlineData("Kichererbsli")]
+    public void ChickpeaInAnotherSpelling_IsNoPea(string line)
     {
         Assert.Equal(FoodTraits.Chickpea, AnyKindOf(line));
         Assert.Equal(FoodTraits.Chickpea, Matcher.Match(line, line).Contains & LegumeKinds.All);
@@ -75,6 +82,7 @@ public class LegumeMatcherTests
     [Theory]
     [InlineData("Soja-Bohnen", FoodTraits.None)]
     [InlineData("Soja Bohnen", FoodTraits.None)]
+    [InlineData("Soja- bohnen", FoodTraits.None)]
     [InlineData("Soja, Bohnen", FoodTraits.Bean)]
     [InlineData("Soja - Bohnen", FoodTraits.Bean)]
     [InlineData("Soja-Bohnensprossen", FoodTraits.Bean)]
