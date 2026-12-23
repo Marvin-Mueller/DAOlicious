@@ -203,7 +203,8 @@ public static class MealPlanEndpoints
 
             // "Surprise me" (docs/features/surprise-me.md): only dishes everyone of the party liked, same rules after that.
             var liked = WeekFillMode.IsLiked(form[ModeParam]);
-            var mode = liked ? WeekFillMode.Liked(all, audience.People) : WeekFillMode.Plain;
+            var dice = WeekFillMode.IsDice(form[ModeParam]);
+            var mode = WeekFillMode.Of(form, all, audience.People);
             // With a weekly budget, cheaper first within the same fit, up to the budget (docs/features/budget.md point 8).
             var language = LanguagePreference.Resolve(ctx).Content;
             var paid = prices.All();
@@ -212,9 +213,9 @@ public static class MealPlanEndpoints
                     recipes, language, audience, extras, paid)
                 : null;
             var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget);
-            var filled = result.Picks.Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
+            var filled = (dice ? result.Picks.Take(1) : result.Picks).Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
             var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
-            var budgetQuery = result.StoppedAtBudget ? $"&{BudgetReachedParam}=1" : string.Empty;
+            var budgetQuery = result.StoppedAtBudget && !(dice && filled > 0) ? $"&{BudgetReachedParam}=1" : string.Empty;
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}{budgetQuery}");
         });
 

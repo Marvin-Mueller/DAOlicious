@@ -568,6 +568,13 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
   the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
   turns warm (`--color-warn-dot`) and breathes, the one loop we allow, because it says "soon";
   at the end it closes, a check is drawn and steam rises three times, then it rests.
+- **Easter eggs** (`css/eggs.css`, redesign R9): rare, silent, never in the way, and never
+  announced in the app or the news. What moves over the page plays on `.egg-stage` (MainLayout,
+  takes no taps, survives a page patch) and stays away with reduced motion: the basket after the
+  last tick, the dice after a shake on the week plan, the blooming logo (`<LogoBloom>`: pull to
+  refresh, bottom of help). In place: the pot at the end of the recipe list (steams only while in
+  view), "Mitternachtssnack für" until 04:00, the chef's hat (`<ChefHat>`) from 100 cooked dishes
+  in the diary, the DAO enzyme (`<DaoEnzyme>`, the one place with shaded spheres).
 - Words stay plain; character is not jokes in labels.
 
 ## Widths (responsive)

@@ -2768,5 +2768,12 @@
   "Homemade.Uses.other": "Chunt i {0} vo eune Rezäpt vor",
   "Help.Homemade.Q": "Mir mached d Bouillon sälber: Zählt das?",
   "Help.Homemade.A": "Ja. Mached eues Rezäpt uf, öppe „Eusi Gmüesbouillon“, und wähled under „⋯“ „Sälber gmacht für …“ d Zuetat, für die’s staht.\nDänn zählt i eune andere Rezäpt mit dere Zuetat, was i eurem Rezäpt drin isch, statt de kaufte; d Ziile füehrt mit „Sälber gmacht: …“ zu eurem Rezäpt, und under „Wieso?“ staht es Problem mit „i …“ det, wo’s drin isch.\n„Nüme sälber gmacht“ im gliiche Blatt nimmt’s zrugg.",
-  "Widget.OpenApp": "Mach d App uf, dänn staht’s da."
+  "Widget.OpenApp": "Mach d App uf, dänn staht’s da.",
+  "Audience.Pill.Midnight": "Mitternachtssnack für",
+  "Dao.Title": "DAO-Enzym",
+  "Dao.Open": "DAO-Enzym in 3D aaluege",
+  "Dao.Hint": "Histamin zum Enzym zieh",
+  "Dao.Count": "{0} vo {1} abbaut",
+  "Dao.Done": "Alles abbaut",
+  "Dao.Again": "Nomal"
 }
