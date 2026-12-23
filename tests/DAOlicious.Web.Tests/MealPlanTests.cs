@@ -52,6 +52,25 @@ public sealed class MealPlanStoreTests : IDisposable
     }
 
     [Fact]
+    public void Restore_PutsARemovedDishBackAsItWas()
+    {
+        foreach (var dish in (string[])["gratin", "pasta", "soup"])
+        {
+            _ = _store.Add(Today, MealSlot.Dinner, dish, dish, "robin", Today);
+        }
+
+        var before = _store.GetAll();
+        _store.Remove(before[1].Id, Today);
+        _store.Remove(before[1].Id, Today); // a repeat keeps the undo
+        Assert.Equal(2, _store.GetAll().Count);
+
+        Assert.True(_store.Restore(before[1].Id, Today));
+        Assert.True(_store.Restore(before[1].Id, Today)); // a repeat finds it there
+        Assert.Equal(before, _store.GetAll());
+        Assert.False(_store.Restore("unknown", Today));
+    }
+
+    [Fact]
     public void Add_SameDishForAnotherParty_MovesItToThatParty()
     {
         _ = _store.Add(Today, MealSlot.Dinner, "gratin", "Gratin", "robin", Today);

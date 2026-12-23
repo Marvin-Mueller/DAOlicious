@@ -67,7 +67,7 @@ main:has(form[data-live-search][aria-busy="true"], form[data-live-search] [aria-
         toast-in var(--dur-slow) var(--ease) both,
         toast-out var(--dur-slow) var(--ease) 10s forwards;
 }
-.notice--toast:has(.notice__action) .notice__body { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.notice--toast:has(.notice__action) .notice__body { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 
 /* A toast holds still while someone is on it: touching, pointing or focused (its action
    button). Lifting the finger lets it run out as before. After the

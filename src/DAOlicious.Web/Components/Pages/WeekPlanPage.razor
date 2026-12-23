@@ -170,20 +170,24 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                 <ul class="list plan-day__list">
                     @foreach (var meal in meals)
                     {
-                        <li class="plan-meal">
-                            <PlanMealLink Meal="meal" Today="_today" Slot="@CourseLabel(meal.Entry)" LoadError="_loadError" ShowParty="@(Audiences.People.Count > 1 && !oneParty)" />
-                            @{ var cookFresh = !past && meal.FromLeftovers; }
-                            <PlanMealMore Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" CanMove="!past"
-                                          CookFresh="cookFresh" Prep="@(!cookFresh && _batchDays.ContainsKey(meal.Entry.Id))"
-                                          MoveTour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
-                            @if (!past)
-                            {
-                                <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
-                            }
-                            @if (!cookFresh && _batchDays.GetValueOrDefault(meal.Entry.Id) is { } batchDays)
-                            {
-                                <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
-                            }
+                        <li>
+                            <SwipeRemove Form="@PlanMealMore.RemoveFormOf(meal.Entry)" Value="@meal.Entry.Id" Text="@T["Plan.Remove.Row"]">
+                                <div class="plan-meal">
+                                    <PlanMealLink Meal="meal" Today="_today" Slot="@CourseLabel(meal.Entry)" LoadError="_loadError" ShowParty="@(Audiences.People.Count > 1 && !oneParty)" />
+                                    @{ var cookFresh = !past && meal.FromLeftovers; }
+                                    <PlanMealMore Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" CanMove="!past"
+                                                  CookFresh="cookFresh" Prep="@(!cookFresh && _batchDays.ContainsKey(meal.Entry.Id))"
+                                                  MoveTour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
+                                    @if (!past)
+                                    {
+                                        <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
+                                    }
+                                    @if (!cookFresh && _batchDays.GetValueOrDefault(meal.Entry.Id) is { } batchDays)
+                                    {
+                                        <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
+                                    }
+                                </div>
+                            </SwipeRemove>
                         </li>
                     }
                 </ul>
