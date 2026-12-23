@@ -95,11 +95,17 @@ def test_more_of_the_same_food_is_no_second_food(line: str, name: str) -> None:
         ("Butter für die Form und Tomaten + Salz", "butter und tomaten und salz"),
         # The dropped amount no longer leaves a gap, so a comma must not hide what follows it.
         ("Reis und 100 g Mais, abgetropft und Tomaten", "reis und mais und tomaten"),
+        ("Butter + 20 g Mais, abgetropft und tomaten", "butter und mais und tomaten"),
         ("Butter + 20 g Mais, Tomaten", "butter und mais und tomaten"),
         ("Nudeln + 1,5 dl Rahm, Tomaten", "nudeln und rahm und tomaten"),
         ("Salz + 20 g gesalzene, geröstete Pistazien", "salz und geröstete pistazien"),
         # Not listed as a state, so it stays and leaves a gap.
-        ("Butter + 1 EL, leicht gebräunt", "butter und leicht gebräunt"),
+        ("Butter + 1 EL, mit Haube", "butter und mit haube"),
+        ("butter + 1 el, leicht gebräunt", "butter und leicht gebräunt"),
+        ("Reis + 100 g Lachs, kaltgeräuchert", "reis und lachs und kaltgeräuchert"),
+        # A food typed small in a line with capitals.
+        ("Butter + 20 g Mais, tomaten", "butter und mais und tomaten"),
+        ("Butter + 20 g Mais, krevetten", "butter und mais und krevetten"),
         (
             "Butter + 1 EL zum Braten, in Würfel geschnittene Tomaten",
             "butter und in würfel geschnittene tomaten",
@@ -137,6 +143,89 @@ def test_a_food_behind_a_dropped_amount_or_purpose_is_not_lost(line: str, name: 
 def test_a_pack_size_in_brackets_does_not_hide_the_food(joiner: str, later: str, food: str) -> None:
     written = joiner if joiner == "&" else "und"
     assert parse_ingredient(f"Reis {joiner} {later}").name == f"reis {written} {food}"
+
+
+@pytest.mark.parametrize("joiner", ["und", "&", "+", "sowie"])
+@pytest.mark.parametrize(
+    ("later", "food"),
+    [
+        ("100 ml (oder Rotwein) Wasser", "wasser oder rotwein"),
+        ("100 ml (bzw. Rotwein) Wasser", "wasser oder rotwein"),
+        ("1 EL (oder Sojasauce) Salz", "salz oder sojasauce"),
+        ("100 g (oder Thunfisch) Lachs", "lachs oder thunfisch"),
+        ("1 Dose (oder Lachs) Thunfisch", "dose thunfisch oder lachs"),
+        ("1 EL Wasser für den Teig (oder Rotwein)", "wasser oder rotwein"),
+        ("1 EL (oder Rotwein)", "rotwein"),
+        ("100 ml (oder mehr Rotwein) Wasser", "wasser oder rotwein"),
+        ("1 EL (ca. 20 g, oder Rotwein) Wasser", "wasser oder rotwein"),
+        ("1 EL (20 g oder Rotwein) Wasser", "wasser oder rotwein"),
+        ("1 EL (Rotwein) Wasser", "wasser oder rotwein"),
+        # No second food.
+        ("100 ml (oder mehr) Wasser", "wasser"),
+        ("1 Pck. (oder 20 g frische) Hefe", "hefe"),
+        ("1 Dose (400 g oder 2 kleine) Mais", "mais"),
+    ],
+)
+def test_an_alternative_in_brackets_stays_with_its_food(joiner: str, later: str, food: str) -> None:
+    written = joiner if joiner == "&" else "und"
+    assert parse_ingredient(f"Reis {joiner} {later}").name == f"reis {written} {food}"
+
+
+@pytest.mark.parametrize("joiner", ["und", "&"])
+def test_each_food_can_have_an_alternative_in_brackets(joiner: str) -> None:
+    line = f"Butter (oder Rotwein) {joiner} 1 EL Wasser (oder Sojasauce)"
+    assert parse_ingredient(line).name == f"butter {joiner} wasser oder rotwein oder sojasauce"
+
+
+@pytest.mark.parametrize("joiner", ["und", "+"])
+@pytest.mark.parametrize(
+    ("later", "food"),
+    [
+        ("1 Dose Kokosmilch, ungesüsst", "kokosmilch"),
+        ("100 g Butter, in Flocken", "butter"),
+        ("100 g Butter, ungesalzen", "butter"),
+        ("1 Bund Petersilie, nur die Blätter", "petersilie"),
+        ("1 dl Weisswein, trocken", "weisswein"),
+        ("1 EL Currypulver, mild", "currypulver"),
+        ("200 g Feta, zerbröckelt", "feta"),
+        ("2 EL Kapern, abgespült", "kapern"),
+        ("1 dl Bouillon, heiss", "bouillon"),
+        ("1 EL Öl, evtl. mehr", "öl"),
+        ("1 dl Milch, je nach Konsistenz", "milch"),
+        ("1 Bund Schnittlauch, in Röllchen", "schnittlauch"),
+        ("1 Dose Mais, abgetropft und gespült", "mais"),
+        ("1 Bund Lauch, geputzt und fein gewürfelt", "lauch"),
+        ("100 g Erbsen, tiefgekühlt oder frisch", "erbsen"),
+        ("1 TL (rosenscharfes) Paprikapulver", "paprikapulver"),
+        # Not listed, but without a capital it names no food.
+        ("100 g Butter, leicht gebräunt", "butter"),
+    ],
+)
+def test_a_description_behind_a_comma_is_no_food(joiner: str, later: str, food: str) -> None:
+    assert parse_ingredient(f"Reis {joiner} {later}").name == f"reis und {food}"
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("1 Zitrone, Saft + Schale", "zitrone"),
+        ("1 Bio-Zitrone, Schale und 2 EL Saft", "bio-zitrone"),
+        ("1 Orange, abgeriebene Schale + Saft", "orange"),
+        ("1 Zitrone, wenig abgeriebene Schale und 1 EL Saft", "zitrone"),
+        ("1 Zitrone, davon 2 EL Saft + Salz", "zitrone und salz"),
+        ("1 Zitrone, Saft + Tomaten", "zitrone und tomaten"),
+        ("Saft + Schale 1 Zitrone", "saft + schale 1 zitrone"),
+        # The juice of no fruit in front is a food nobody named.
+        ("Orangensenf + 1 EL Saft", "orangensenf und saft"),
+        ("Karotten + 1 dl Saft", "karotten und saft"),
+    ],
+)
+def test_juice_and_peel_behind_their_fruit_are_no_foods(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+def test_a_boiled_egg_in_front_of_the_joiner_is_an_egg() -> None:
+    assert parse_ingredient("Eier, hartgekocht + Salz").name == "eier und salz"
 
 
 @pytest.mark.parametrize(

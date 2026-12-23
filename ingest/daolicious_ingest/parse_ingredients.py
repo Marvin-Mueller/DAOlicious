@@ -38,6 +38,7 @@ _COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
 _BRACKET_OR_RE = re.compile(
     r"\(\s*(?:oder|bzw\.?|beziehungsweise|alternativ)\s+([^()]+?)\s*\)", re.IGNORECASE
 )
+_JOINED_RE = re.compile(r"\s+(?:und|&)\s+(?![^()]*\))", re.IGNORECASE)
 # A plural ending after a slash ("Zehe/n", "Dose/n", "Ei/er", "Zweig/e") is no alternative.
 _PLURAL_SLASH_RE = re.compile(r"(?<=[a-zäöüß])/(?:n|en|e|er|s|se|r)(?![a-zäöüß])")
 # A choice written with a slash or "bzw." between foods: "Rahm/Milch", "Rahm bzw. Milch".
@@ -179,7 +180,9 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
-    alternative = _bracket_alternative(remainder)
+    # On a joined line each food can have a bracket of its own: "Butter (oder Öl) und Wasser".
+    per_food = _JOINED_RE.split(remainder) if _JOINED_RE.search(name) else [remainder]
+    alternative = " oder ".join(filter(None, map(_bracket_alternative, per_food)))
     if name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
