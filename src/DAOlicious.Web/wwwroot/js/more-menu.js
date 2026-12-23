@@ -6,17 +6,7 @@
     let open = null; // the open menu: { menu, button, top } with the button's place when it opened
     document.addEventListener('click', e => { invoker = e.target.closest?.('[popovertarget]') ?? invoker; }, true);
 
-    document.addEventListener('beforetoggle', e => {
-        const menu = e.target;
-        if (!(menu instanceof HTMLElement) || !menu.matches('[data-more-menu]')) return;
-        if (e.newState !== 'open') {
-            if (open?.menu === menu) open = null;
-            return;
-        }
-        const button = e.source
-            ?? (invoker?.getAttribute('popovertarget') === menu.id ? invoker : null)
-            ?? document.querySelector(`[popovertarget="${CSS.escape(menu.id)}"]`);
-        if (!button) return;
+    const place = (menu, button) => {
         const b = button.getBoundingClientRect();
         open = { menu, button, top: b.top };
         const below = window.innerHeight - b.bottom >= b.top;
@@ -37,6 +27,20 @@
         const fromRight = window.innerWidth - right - (b.left + b.width / 2);
         menu.style.setProperty('--menu-ox', `calc(100% - ${fromRight}px)`);
         menu.style.setProperty('--menu-oy', below ? '0%' : '100%');
+    };
+
+    document.addEventListener('beforetoggle', e => {
+        const menu = e.target;
+        if (!(menu instanceof HTMLElement) || !menu.matches('[data-more-menu]')) return;
+        if (e.newState !== 'open') {
+            if (open?.menu === menu) open = null;
+            return;
+        }
+        const button = e.source
+            ?? (invoker?.getAttribute('popovertarget') === menu.id ? invoker : null)
+            ?? document.querySelector(`[popovertarget="${CSS.escape(menu.id)}"]`);
+        if (!button) return;
+        place(menu, button);
     }, true);
 
     // The menu is fixed, its button is not: once the page takes the button away, the menu closes.
@@ -46,4 +50,16 @@
     };
     document.addEventListener('scroll', follow, { capture: true, passive: true });
     window.addEventListener('resize', () => open?.menu.hidePopover());
+
+    // A page that refreshes itself keeps an open menu (js/app.js, catchingUp), but the patch drops
+    // the place set here and may move or replace the button.
+    window.addEventListener('load', () => window.Blazor?.addEventListener?.('enhancedload', () => {
+        if (!open) return;
+        const { menu } = open;
+        const button = document.querySelector(`[popovertarget="${CSS.escape(menu.id)}"]`);
+        const b = button?.getBoundingClientRect();
+        if (b?.width > 0 && b.bottom > 0 && b.top < window.innerHeight) { place(menu, button); return; }
+        open = null;
+        if (menu.isConnected) menu.hidePopover();
+    }));
 })();

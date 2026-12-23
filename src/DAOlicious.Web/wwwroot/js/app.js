@@ -365,8 +365,14 @@
     document.addEventListener('input', e => {
         const sheet = e.target instanceof Element ? e.target.closest('[popover]') : null;
         if (!catchingUp && !(sheet && keepSheets.includes(sheet.id) && optionsOnTheWay())) return;
+        typedMeanwhile.delete(e.target); // back to the end: of a group of radios the last one tapped wins
         typedMeanwhile.set(e.target, isCheck(e.target) ? e.target.checked : e.target.value);
     });
+    // A choice in a sheet closed again without sending it is given up (js/filter-sheet.js).
+    document.addEventListener('toggle', e => {
+        if (e.newState !== 'closed' || !(e.target instanceof Element) || !e.target.matches('[popover]')) return;
+        [...typedMeanwhile.keys()].filter(f => isCheck(f) && e.target.contains(f)).forEach(f => typedMeanwhile.delete(f));
+    }, true);
 
     const closeSheets = () => {
         let open = [];
