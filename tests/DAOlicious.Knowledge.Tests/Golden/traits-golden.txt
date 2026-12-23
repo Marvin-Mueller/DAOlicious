@@ -2079,3 +2079,5 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 4 Kugeln Stracciatella-Eis             => Milk, Nickel ; Egg, Soy
 1 Portion Spaghettieis                 => Milk ; Egg, Soy
 200 g Zitronensorbet                   => - ; -
+200 g vollkorn- und mandelmehl         => Gluten, TreeNuts, Almond, Fructans, Nickel, Wheat ; -
+200 g Vollkorn- und fein gemahlenes Haselnussmehl => Gluten, TreeNuts, Hazelnut, Fructans, Nickel, BirchPollenFoods, Wheat ; -
