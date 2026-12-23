@@ -136,6 +136,7 @@ _LACTOSE_FREE_PART_RE = re.compile(
 )
 # In front of "und" the comma stays, a second food follows: "Milch, laktosefrei und Parmesan".
 _LACTOSE_FREE_RE = re.compile(_LACTOSE_FREE, re.IGNORECASE)
+_CHOICE_RE = re.compile(r"\b(?:oder|bzw|od)\b|/", re.IGNORECASE)
 # How such a note is carried behind its food until the foods are told apart: no comma, which would
 # make a list of a line that has none, and no round bracket, which the parser drops.
 _MARK = r" [\g<free>]"
@@ -152,6 +153,41 @@ def alternative_mark(text: str, name_of: Callable[[str], str]) -> str:
     """
     foods = [name for name, _ in _alternative_foods(text, name_of)]
     return f" [oder {'|'.join(foods)}]" if foods else ""
+
+
+def is_note_in_a_list(part: str, line: str) -> bool:
+    """Whether *part* of the list *line* is a part, pack or kind of a food: "Nuss" of the veal.
+
+    Never with an amount of its own: "1 dl Saft" is used too.
+    """
+    if any(c.isdigit() for c in part):
+        return False
+    kinds = frozenset().union(
+        *(
+            kinds
+            for food, kinds in _KINDS_BEHIND_TEXT + _KINDS_BEHIND_NAME
+            if food.search(line.lower())
+        )
+    )
+    words = [w.strip(".:") for w in part.lower().split()]
+    return bool(words) and all(
+        w in _PARTS_OF_A_FOOD or w in kinds or _only_describes(w) for w in words
+    )
+
+
+def lactose_free_food(text: str) -> str:
+    """ "Milch (laktosefrei)" as "laktosefrei Milch", where a joined line looks its foods up.
+
+    A choice stays: in "Rahm oder Milch (laktosefrei)" only one of the two may be lactose-free.
+    """
+    said = _LACTOSE_FREE_BRACKET_RE.search(text)
+    if not said or _CHOICE_RE.search(text):
+        return text
+    return f"{said['free'].lower()} {_LACTOSE_FREE_BRACKET_RE.sub('', text).strip()}"
+
+
+def is_lactose_free_note(part: str) -> bool:
+    return _LACTOSE_FREE_RE.fullmatch(part.strip()) is not None
 
 
 def mark_lactose_free(text: str) -> str:
@@ -236,7 +272,12 @@ class _Foods:
         name = self._name_of(piece)
         foods = self._foods
         # "Erbsen frisch oder TK, Butter": behind the first food a bare state is a note.
-        is_note = bool(foods) and (_opens_a_note(piece) or _only_describes(piece))
+        is_note = bool(foods) and (
+            _opens_a_note(piece)
+            or _only_describes(piece)
+            # "Butter + 1 TL für die Form, Mehl": more of the food in front.
+            or _ONLY_PURPOSE_RE.fullmatch(name) is not None
+        )
         if before_comma and not is_note:
             # A note needs a food and a comma in front of it, so whatever stands first is a food.
             if not name or _only_describes(piece) or _ONLY_PURPOSE_RE.fullmatch(piece):

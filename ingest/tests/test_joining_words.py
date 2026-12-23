@@ -24,7 +24,7 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Salz u Pfeffer", "salz und pfeffer"),
         ("Salz+Pfeffer", "salz und pfeffer"),
         ("Öl plus Butter", "öl und butter"),
-        ("Milch (laktosefrei) sowie Butter", "milch und butter"),
+        ("Milch (laktosefrei) sowie Butter", "laktosefrei milch und butter"),
         ("Pfeffer gem. + Salz", "pfeffer gem. und salz"),
         ("Tomaten + 2 (kleine) Kartoffeln", "tomaten und 2 kartoffeln"),
         ("Butter + 20 g Zucker", "butter und zucker"),
@@ -76,10 +76,10 @@ def test_more_of_the_same_food_is_no_second_food(line: str, name: str) -> None:
         ("Rapsöl + 2 EL zum Braten + Tomaten", "rapsöl und tomaten"),
         ("Butter + 1 TL für die Form + Tomaten", "butter und tomaten"),
         ("Butter und 1 TL für die Form und Tomaten", "butter und tomaten"),
-        ("Butter + 1 TL für die Form, Tomaten", "butter und tomaten"),
-        ("butter + 1 tl für die form, tomaten", "butter und tomaten"),
-        ("Butter + 1 EL, geschmolzen + Tomaten", "butter und tomaten"),
-        ("Butter + 1 EL, geschmolzen, abgekühlt + Tomaten", "butter und tomaten"),
+        ("Butter + 1 TL für die Form, Tomaten", "butter und tomate"),
+        ("butter + 1 tl für die form, tomaten", "butter und tomate"),
+        ("Butter + 1 EL, geschmolzen + Tomaten", "butter und tomate"),
+        ("Butter + 1 EL, geschmolzen, abgekühlt + Tomaten", "butter und tomate"),
         ("Olivenöl + 1 EL zum Beträufeln + 2 EL Rotwein", "olivenöl und rotwein"),
         ("Kartoffeln für den Salat + Tomaten", "kartoffeln und tomaten"),
         ("Salz nach Belieben + Pfeffer", "salz und pfeffer"),
@@ -96,10 +96,10 @@ def test_more_of_the_same_food_is_no_second_food(line: str, name: str) -> None:
         ("Öl zum Braten und Rotwein + Zucker", "öl und rotwein und zucker"),
         ("Butter für die Form und Tomaten + Salz", "butter und tomaten und salz"),
         # The dropped amount no longer leaves a gap, so a comma must not hide what follows it.
-        ("Reis und 100 g Mais, abgetropft und Tomaten", "reis und mais und tomaten"),
+        ("Reis und 100 g Mais, abgetropft und Tomaten", "reis und mais und tomate"),
         ("Butter + 20 g Mais, abgetropft und tomaten", "butter und mais und tomaten"),
-        ("Butter + 20 g Mais, Tomaten", "butter und mais und tomaten"),
-        ("Nudeln + 1,5 dl Rahm, Tomaten", "nudeln und rahm und tomaten"),
+        ("Butter + 20 g Mais, Tomaten", "butter und mais und tomate"),
+        ("Nudeln + 1,5 dl Rahm, Tomaten", "nudeln und rahm und tomate"),
         ("Salz + 20 g gesalzene, geröstete Pistazien", "salz und geröstete pistazien"),
         # Not listed as a state, so it stays and leaves a gap.
         ("Butter + 1 EL, mit Haube", "butter und mit haube"),
@@ -204,7 +204,7 @@ def test_an_alternative_in_brackets_stays_with_its_food(joiner: str, later: str,
         ("20 g (oder gehackte tomaten) Mais", "mais oder gehackte tomaten"),
         ("1 el (butter) öl", "öl oder butter"),
         ("20 g (avocado) mais", "mais oder avocado"),
-        ("20 g tomaten, Mais", "tomaten und mais"),
+        ("20 g tomaten, Mais", "tomate und mais"),
         ("20 g Mais, vermicellen", "mais und vermicellen"),
         ("20 g Mais, gerstenmalzextrakt", "mais und gerstenmalzextrakt"),
         # The food in front of the participle.
@@ -258,7 +258,7 @@ def test_a_description_behind_a_comma_is_no_food(joiner: str, later: str, food: 
         ("1 Orange, abgeriebene Schale + Saft", "orange"),
         ("1 Zitrone, wenig abgeriebene Schale und 1 EL Saft", "zitrone"),
         ("1 Zitrone, davon 2 EL Saft + Salz", "zitrone und salz"),
-        ("1 Zitrone, Saft + Tomaten", "zitrone und tomaten"),
+        ("1 Zitrone, Saft + Tomaten", "zitrone und tomate"),
         ("Saft + Schale 1 Zitrone", "saft + schale 1 zitrone"),
         # The juice of no fruit in front is a food nobody named.
         ("Orangensenf + 1 EL Saft", "orangensenf und saft"),
@@ -270,7 +270,7 @@ def test_juice_and_peel_behind_their_fruit_are_no_foods(line: str, name: str) ->
 
 
 def test_a_boiled_egg_in_front_of_the_joiner_is_an_egg() -> None:
-    assert parse_ingredient("Eier, hartgekocht + Salz").name == "eier und salz"
+    assert parse_ingredient("Eier, hartgekocht + Salz").name == "ei und salz"
 
 
 @pytest.mark.parametrize(
@@ -356,9 +356,18 @@ _WORDINGS = [
         " nach Belieben",
         " zum Braten der Nudeln",
         ", abgetropft",
+        "; Salz",
         "",
     ]
-    for choice in [" oder ", ", oder ", " bzw. ", " / ", " oder 100 ml ", " oder etwas guter "]
+    for choice in [
+        "; ",
+        " oder ",
+        ", oder ",
+        " bzw. ",
+        " / ",
+        " oder 100 ml ",
+        " oder etwas guter ",
+    ]
 ] + [
     f"{{a}} ({inside})"
     for inside in [
@@ -388,6 +397,46 @@ def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
             for written in (line, line.lower()):
                 name = parse_ingredient(written).name
                 named = {food.lower(), parse_ingredient(food).name}
+                assert ";" not in name  # else only the last word is rated
                 if not named & {part.split()[-1] for part in re.split(r" (?:und|oder) ", name)}:
                     lost.append((written, name))
     assert not lost
+
+
+@pytest.mark.parametrize("joiner", ["und", "+", "sowie"])
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Tomaten; Mais {j} 1 Prise Salz", "tomate und mais und salz"),
+        ("Reis {j} 1 EL Öl; Tomaten; Mais", "reis und öl und tomate und mais"),
+        ("Reis; 2 EL Tomaten; Mais {j} 1 Prise Salz", "reis und tomate und mais und salz"),
+        ("Zwiebeln; Tomaten; 2 EL Öl {j} Salz", "zwiebel und tomate und öl und salz"),
+        ("Sojasauce; Mais {j} Salz", "sojasauce und mais und salz"),
+        ("Reis {j} 200 g Mais; abgetropft", "reis und mais"),
+        # What makes one food lactose-free is looked up in the name of that food.
+        ("Milch, laktosefrei {j} 20 g Butter", "laktosefrei milch und butter"),
+        (
+            "Sahne, laktosefrei {j} 2 EL Milch, laktosefrei",
+            "laktosefrei sahne und laktosefrei milch",
+        ),
+        ("Rahm, vegan {j} 2 EL Senf", "vegan rahm und senf"),
+        ("Reis {j} 1 dl Rahm, laktosefrei", "reis und laktosefrei rahm"),
+        ("Milch (laktosefrei) {j} 20 g Butter", "laktosefrei milch und butter"),
+        ("Rahm oder Milch (laktosefrei) {j} 20 g Mais", "rahm oder milch und mais"),
+        ("Reis {j} 1 dl Rahm oder Milch, laktosefrei", "reis und rahm oder milch"),
+        # Notes of a comma list are no foods here either.
+        ("Kalbsschnitzel, Nuss {j} 1 Prise Salz", "kalbsschnitzel und salz"),
+        ("Schokolade, Nuss {j} 1 Prise Salz", "schokolade und nuss und salz"),
+        ("Eier, Grösse M {j} 1 Prise Salz", "eier und salz"),
+        ("Kartoffeln, Sorte Charlotte {j} 1 Prise Salz", "kartoffeln und salz"),
+        ("Erbsen, TK-Ware {j} 1 Prise Salz", "erbse und salz"),
+        ("Thunfisch, Dose, Saft abgegossen {j} 20 g Mais", "thunfisch und mais"),
+        ("Brot, vom Vortag {j} 1 dl Milch", "brot und milch"),
+        ("Reis {j} 1 Dose Kichererbsen, Abtropfgewicht 240 g", "reis und kichererbsen"),
+        # A heading leaves no colon.
+        ("Für die Sauce: Tomaten {j} 1 EL Senf", "tomaten und senf"),
+        ("Reis {j} 200 g Mais oder nach Belieben Eier", "reis und mais und ei"),
+    ],
+)
+def test_commas_and_semicolons_read_like_those_of_a_list(joiner: str, line: str, name: str) -> None:
+    assert parse_ingredient(line.format(j=joiner)).name == name

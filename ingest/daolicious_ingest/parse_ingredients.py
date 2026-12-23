@@ -194,7 +194,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
-    listed = _listed(written) if joined == written else None
+    # Its commas are read in one place, whatever joins the last food.
+    listed = _listed(written)
     # On a joined line each food can have a bracket of its own: "Butter (oder Öl) und Wasser".
     if _JOINED_RE.search(name):
         per_food = map(_bracket_alternatives, _JOINED_RE.split(remainder))
@@ -208,7 +209,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     elif choice := _written_choice(remainder):
         name = choice
     if name and joined != written:
-        name = with_left_out(written, name, _name_of)
+        name = with_left_out(written, name, _name_of, is_list=listed is not None)
     amount = of_each(amount, counted, remainder)
 
     return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)

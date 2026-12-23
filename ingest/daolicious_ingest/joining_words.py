@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from itertools import pairwise
 
 from daolicious_ingest.amount_and_unit import take_amount
+from daolicious_ingest.comma_lists import is_lactose_free_note, lactose_free_food
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.prepared_states import HOW, drop_trailing_state
@@ -33,12 +34,16 @@ _JOINER_RE = re.compile(
     re.IGNORECASE,
 )
 # Outside brackets, and not the decimal comma of "1,5 dl".
-_COMMA_RE = re.compile(r"(?:(?<!\d),|,(?!\d))(?![^()]*\))")
+_COMMA_RE = re.compile(r"(?:(?<!\d),|,(?!\d)|;)(?![^()]*\))")
 _BRACKET_IN_FRONT_RE = re.compile(r"\(([^()]*)\)\s*")
 # "(oder Rotwein)" names another food, wherever on the piece it stands.
 _OR = r"(?:\b(?:oder|bzw\.?|beziehungsweise|alternativ|od\.?)(?:\s*:\s*|\s+)|od\.)"
 _OR_BRACKET_RE = re.compile(rf"\(\s*{_OR}[^()]*\)", re.IGNORECASE)
 _OR_IN_FRONT_RE = re.compile(rf"^{_OR}\s*", re.IGNORECASE)
+# Left behind when "nach Belieben Eier" goes from "Mais oder nach Belieben Eier".
+_DANGLING_OR_RE = re.compile(
+    r"(?:^|\s+)(?:oder|bzw\.?|beziehungsweise|alternativ|od\.?)\s*:?$", re.I
+)
 _OR_RE = re.compile(rf"(?:^|[\s,])(?:{_OR}|z\.\s*b\.\s*:?)\s*", re.IGNORECASE)
 
 # "Saft + Schale von 1 Zitrone": two parts of one fruit, which the last word names.
@@ -61,10 +66,12 @@ _LONE_FRUIT_PART_RE = re.compile(
     re.IGNORECASE,
 )
 
-# What a bracket says of a pack, next to its amount: "(à 400 g)", "(Abtropfgewicht 240 g)".
+# What a bracket or a comma says of a pack or kind, next to its amount: "(à 400 g)",
+# "(Abtropfgewicht 240 g)", ", Sorte Charlotte".
 _SIZE_RE = re.compile(
     r"(?:(?:à|a|je|zu|entspricht|total|insgesamt|netto|brutto)\s*\d[\d.,]*\s*\w*"
-    r"|(?:(?:abtropf|netto|füll)gewicht|einwaage|füllmenge|typ)\b.*|(?:gr(?:ö|oe)(?:ss|ß)e)\s+\w+|\d+\s*%.*)",
+    r"|(?:(?:abtropf|netto|füll)gewicht|einwaage|füllmenge|typ)\b.*|(?:gr(?:ö|oe)(?:ss|ß)e|sorte|klasse)\s+[\w-]+"
+    r"|(?:tk|tiefkühl)-?(?:ware|kost|produkte?)|vom\s+vortag|\d+\s*%.*)",
     re.IGNORECASE,
 )
 
@@ -236,7 +243,10 @@ def _read(piece: str, *, in_front: str, food_in_front: str, has_capitals: bool) 
         what.ends_with_note = i > 0
         bare = None if is_first and i == 0 else _without_amount(part, in_front)
         named = what.foods[-1] if what.foods else food_in_front
-        if _is_part_of(named, part):
+        if _is_part_of(named, part) or (i > 0 and is_size(part)):
+            continue
+        if i > 0 and what.foods and is_lactose_free_note(part):
+            what.foods[-1] = lactose_free_food(f"{what.foods[-1]} ({part})")
             continue
         if i > 0 and bare is None and has_capitals and only_says_how(part):
             continue
@@ -248,9 +258,10 @@ def _read(piece: str, *, in_front: str, food_in_front: str, has_capitals: bool) 
                 food = f"Dose {food}"
         if food and _is_adjective(food) and _NOUN_RE.search("".join(parts[i + 1 : i + 2])):
             continue  # "gesalzene, geröstete Pistazien"
-        if stripped := _PURPOSE_AT_END_RE.sub(_or_brackets, food):
+        if stripped := _DANGLING_OR_RE.sub("", _PURPOSE_AT_END_RE.sub(_or_brackets, food)):
             what.has_purpose |= stripped != food
-            what.foods.append(stripped if bare is None else _with_plain_choices(stripped))
+            food = stripped if bare is None else _with_plain_choices(stripped)
+            what.foods.append(lactose_free_food(food))
             what.ends_with_note = False
     return what
 
@@ -348,7 +359,7 @@ def _food_of(text: str, what: _Piece) -> str:
         return _AND.join(filter(None, [*inside, *choices]))
     if purpose := _PURPOSE_RE.match(text):
         what.has_purpose = True
-        return _food_of(text[purpose.end() :], what)
+        return _food_of(text[purpose.end() :].lstrip(" :"), what)  # "Für die Sauce: Tomaten"
     if not text or _ALSO_FOR_RE.fullmatch(text) or keeps_the_food(text):
         return ""
     if _OTHER_FOOD_RE.fullmatch(text):

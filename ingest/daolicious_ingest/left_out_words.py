@@ -12,6 +12,7 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.amount_and_unit import take_amount
+from daolicious_ingest.comma_lists import is_note_in_a_list
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, STATE_WORDS, VAGUE_HEADS
 from daolicious_ingest.joining_words import (
@@ -56,11 +57,12 @@ _FOOD_WITH_A_CAPITAL = frozenset({"braten", "teig", "kerne", "kern", "grün"})
 _FRUIT_PARTS = frozenset({"saft", "schale", "abrieb", "zeste", "zesten", "fruchtfleisch"})
 
 
-def with_left_out(written: str, name: str, name_of: Callable[[str], str]) -> str:
+def with_left_out(written: str, name: str, name_of: Callable[[str], str], *, is_list: bool) -> str:
     """*name* with what *written* says next to its foods, and that may be a food.
 
     Behind "oder" or in a bracket it is another choice. Anywhere else the cook uses it too, so it
-    is no choice: the app would offer to leave it out.
+    is no choice: the app would offer to leave it out. In a comma list (*is_list*) a part or kind
+    of a food was read as its note, so it is not left out.
     """
     has_capitals = written != written.lower()
     text = _PERCENT_FAT_RE.sub(",", without_purposes(written))
@@ -71,6 +73,8 @@ def with_left_out(written: str, name: str, name_of: Callable[[str], str]) -> str
         if i % 2 == 0:
             separator = piece.strip().lower()
             brackets += {"(": 1, ")": -1}.get(separator, 0)
+            continue
+        if is_list and is_note_in_a_list(piece, written):
             continue
         if food := _food_left_out(piece.strip(), name, name_of, has_capitals=has_capitals):
             is_choice = brackets > 0 or separator in _CHOICE_WORDS
