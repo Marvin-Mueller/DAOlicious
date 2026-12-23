@@ -1,0 +1,34 @@
+namespace DAOlicious.Domain;
+
+/// <summary>
+/// Traits that cover others (ADR 0007): avoiding a family also avoids its members that carry a
+/// trait of their own. The ingredient keeps only its most specific trait, so the "why?" text
+/// names soy, not "soy and legumes", and recipes rated before the family existed need no new flags.
+/// The one place for "avoiding X also avoids Y": new trait hierarchies add their rule here
+/// instead of a mechanism of their own.
+/// </summary>
+public static class TraitFamilies
+{
+    /// <summary>Legumes with an allergen trait of their own.</summary>
+    private const FoodTraits LegumeAllergens = FoodTraits.Soy | FoodTraits.Peanut | FoodTraits.Lupin;
+
+    /// <summary>
+    /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut,
+    /// lupin and the single pulses (<see cref="LegumeKinds"/>); nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
+    /// side also marks generic nuts as "may be any nut"); a pollen allergy of unknown kind
+    /// covers birch, grass and mugwort (<see cref="PollenKinds"/>).
+    /// </summary>
+    public static FoodTraits Expand(FoodTraits avoided) =>
+        PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens | LegumeKinds.All : avoided));
+
+    /// <summary>
+    /// Without "nuts" or "legumes" next to a named member: the parent is always set with its kinds,
+    /// so what a word names is the almond or the lentil, not nuts or legumes as such.
+    /// </summary>
+    public static FoodTraits Narrowest(FoodTraits traits)
+    {
+        var parents = (traits & TreeNutKinds.All) != FoodTraits.None ? FoodTraits.TreeNuts : FoodTraits.None;
+        parents |= (traits & LegumeKinds.All) != FoodTraits.None ? FoodTraits.Legumes : FoodTraits.None;
+        return traits & ~parents;
+    }
+}
