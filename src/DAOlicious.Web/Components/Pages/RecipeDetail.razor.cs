@@ -232,9 +232,9 @@ public partial class RecipeDetail
         {
             return ([], []);
         }
-        var each = _audience.People.Select(p => (p.Name, Recipe: DAOlicious.Data.RecipeEvaluation.EvaluatedFor(stored, [p.Settings]))).ToList();
+        var each = _audience.People.Select(p => (p.Name, p.Photo, Recipe: DAOlicious.Data.RecipeEvaluation.EvaluatedFor(stored, [p.Settings]))).ToList();
         return (
-            [.. each.Select(p => new UI.RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain, Deciding(p.Recipe)))],
+            [.. each.Select(p => new UI.RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain, Deciding(p.Recipe), p.Photo))],
             [.. each.Select(p => new UI.VerdictLines.Person(p.Name, p.Recipe.Verdict, [.. p.Recipe.Flags.OrderByDescending(UI.FlagText.Blocks)]))]);
     }
 

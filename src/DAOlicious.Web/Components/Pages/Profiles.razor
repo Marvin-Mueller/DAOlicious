@@ -201,7 +201,7 @@
     // "Weitere Person" for someone outside the household; a key when they sign in themselves.
     private RenderFragment PersonRow(PersonProfile p, string? kind = null) => __builder =>
     {
-        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Avatar.Of(p.Name)" Title="@p.Name"
+        <SettingsRow Href="@($"/profile/person/{p.Id}")" Person="p" Title="@p.Name"
                      Meta="@(kind is null ? PersonSummary(p) : $"{kind} · {PersonSummary(p)}")"
                      Me="@(p.Id == _myPerson ? T["People.You.Mark"] : null)">
             <Trailing>

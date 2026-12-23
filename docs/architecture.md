@@ -83,7 +83,8 @@ page in the same PR.
 JSON files next to the DB, one folder per household (`households/<id>/` for all but household
 one), each written by one store class in the web app with an atomic write-then-move:
 
-- People: `profiles.json`, `groups.json`. (`accounts.json` is the one global file: the
+- People: `profiles.json`, `groups.json`, and their profile photos as files in `person-photos/`
+  (one per person, named in `profiles.json`; backed up like own recipe photos). (`accounts.json` is the one global file: the
   account index in the data root, [ADR 0015](adr/0015-accounts-with-passkeys.md).)
 - Recipes: `recipe-extras.json` (favourites, notes, tags, books), `dish-votes.json`,
   `substitute-experience.json` (which substitutes worked, wish 36c).
