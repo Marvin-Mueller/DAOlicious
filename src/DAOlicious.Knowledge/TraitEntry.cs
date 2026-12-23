@@ -145,7 +145,9 @@ public sealed record TraitEntry(
     /// <summary>true = what meat is made into ("Hack", "Würstchen", "Frikadelle"): right after a plant protein it is no meat, see TraitMatcher.PlantMeats.cs.</summary>
     bool MeatForm = false,
     /// <summary>true = a brand that only sells meat substitutes ("Quorn"): no meat word right after it is meat, a species neither.</summary>
-    bool MeatFree = false)
+    bool MeatFree = false,
+    /// <summary>true = a product named after a dish: "Köttbullar-Sauce" holds no meatballs, "Köttbullar-Sauce-Auflauf" may, see TraitMatcher.Together.cs.</summary>
+    bool EndsName = false)
 {
     /// <summary>true = a meat word that names a plant product in this line ("Tofu-<b>Hack</b>"). Set by the matcher, never in traits.json.</summary>
     public bool OfPlant { get; init; }

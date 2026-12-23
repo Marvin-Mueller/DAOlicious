@@ -24,6 +24,219 @@ public class UnknownDishesTests
     public void Dish_IsNoLongerUnknown(string name) =>
         Assert.NotEqual(KnowledgeGap.Unknown, Kb.GapOf(name, name));
 
+    /// <summary>An occasion, a size or a named mixture in front leaves no filling open (unknown-dishes-rest).</summary>
+    [Theory]
+    [InlineData("christstollen")]
+    [InlineData("weihnachtsstollen")]
+    [InlineData("faschingskrapfen")]
+    [InlineData("gemüsequiche")]
+    [InlineData("gemüse-quiche")]
+    [InlineData("baby-spareribs")]
+    [InlineData("bourbon-vanillesauce")]
+    [InlineData("bourbonvanillesauce")]
+    [InlineData("schoko-berliner")]
+    [InlineData("kokosecken")]
+    [InlineData("pizzastangen")]
+    [InlineData("mohnstangen")]
+    [InlineData("apfel-weihnachtskuchen")]
+    [InlineData("mini-gemüse-quiche")]
+    [InlineData("low-carb-kuchen")]
+    public void JoinedDish_HasItsAllergensChecked(string name) =>
+        Assert.True(Kb.GapOf(name, name) is KnowledgeGap.None or KnowledgeGap.Histamine);
+
+    /// <summary>A bake with a mixture is checked only because it passes on what that mixture may hold.</summary>
+    [Theory]
+    [InlineData("gemüsequiche", "gemüse")]
+    [InlineData("gemüse-frühlingsrollen", "gemüse")]
+    [InlineData("wurzelgemüsekuchen", "wurzelgemüse")]
+    public void BakeWithAMixture_MayHoldWhatTheMixtureMayHold(string name, string mixture)
+    {
+        Assert.True(Kb.GapOf(name, name) is KnowledgeGap.None or KnowledgeGap.Histamine);
+        var bake = Traits.Match(name);
+        var may = Traits.Match(mixture).MayContain;
+        Assert.NotEqual(FoodTraits.None, may);
+        Assert.Equal(may, may & (bake.Contains | bake.MayContain));
+    }
+
+    /// <summary>Any other word in front may be a filling nobody named: whiskey in a cake, fruit on a tart.</summary>
+    [Theory]
+    [InlineData("bourbon-kuchen")]
+    [InlineData("obsttarte")]
+    [InlineData("blubberquiche")]
+    [InlineData("maronen-kokos-ecken")]
+    [InlineData("amarena-kokos-ecken")]
+    [InlineData("obst-pizza-stangen")]
+    [InlineData("obst-pizza stange")]
+    [InlineData("obst-pizzastangen")]
+    [InlineData("dubai-kokosecken")]
+    [InlineData("blubber-mandel-hörnchen")]
+    [InlineData("maronen-weihnachtskuchen")]
+    [InlineData("maronen-christstollen")]
+    [InlineData("amarena-faschingskrapfen")]
+    [InlineData("maronen-geburtstagskuchen")]
+    [InlineData("blubber-mini-quiche")]
+    [InlineData("maronen-gemüse-quiche")]
+    [InlineData("blubber-gemüsequiche")]
+    [InlineData("blubber-mini-gemüse-quiche")]
+    public void JoinedDish_WithAnOpenFilling_StaysUnchecked(string name) =>
+        Assert.False(Kb.GapOf(name, name) is KnowledgeGap.None or KnowledgeGap.Histamine);
+
+    /// <summary>
+    /// A meat dish behind a separator is a second food. A cut or a breading there still describes the
+    /// fish, and in one name the fish is what the dish is made of.
+    /// </summary>
+    [Theory]
+    [InlineData("Lachs, Pulled Pork", true)]
+    [InlineData("Lachs + Pulled Pork", true)]
+    [InlineData("Lachs & Spareribs", true)]
+    [InlineData("Tofu, Cordon bleu", true)]
+    [InlineData("Lachs, Filet", false)]
+    [InlineData("Lachs, Nuggets", false)]
+    [InlineData("Lachs-Cordon-bleu", false)]
+    [InlineData("Tofu Tonkatsu", false)]
+    public void MeatDish_ListedNextToFishOrTofu_KeepsItsMeat(string line, bool meat) =>
+        Assert.Equal(meat, Traits.Match(line).Contains.HasFlag(FoodTraits.Meat));
+
+    /// <summary>
+    /// A sauce at the end of the name holds none of the dish it is made for. With another dish or side behind
+    /// it the line may be the dish with its sauce, so the meat stays.
+    /// </summary>
+    [Theory]
+    [InlineData("Köttbullar-Rahmsauce-Pfanne", true)]
+    [InlineData("Köttbullar Sauce Kartoffeln", true)]
+    [InlineData("Köttbullarsaucenauflauf", true)]
+    [InlineData("Pulled-Pork-Sauce-Burger", true)]
+    [InlineData("BBQ-Rippchen-Marinade-Pfanne", true)]
+    [InlineData("Tonkatsu-Panko-Auflauf", true)]
+    [InlineData("Köttbullar-Rahmsauce", false)]
+    [InlineData("Köttbullar-Saucen", false)]
+    [InlineData("Köttbullarsaucenpulver", false)]
+    [InlineData("Köttbullar-Sauce, laktosefrei", false)]
+    [InlineData("Köttbullar-Sauce mit Kartoffeln", false)]
+    [InlineData("Pulled Pork Sauce scharf", false)]
+    [InlineData("Pulled Pork Sauce Flasche", false)]
+    public void SauceOfADish_HoldsMeatOnlyWithAnotherDishBehind(string line, bool meat)
+    {
+        Assert.Equal(meat, Traits.Match(line).Contains.HasFlag(FoodTraits.Meat));
+        Assert.Equal(meat, Traits.Match("Beilage", line).Contains.HasFlag(FoodTraits.Meat));
+    }
+
+    /// <summary>
+    /// Behind an unknown word nobody can tell the jar from the meal. Written with a space, a sauce with
+    /// something next to it may be the whole meal as well.
+    /// </summary>
+    [Theory]
+    [InlineData("Tonkatsu Sauce Bulldog", true)]
+    [InlineData("Pulled Pork Rub Smoky", true)]
+    [InlineData("Spareribs Marinade Honig", true)]
+    [InlineData("BBQ-Rippchen-Dip Smoky", true)]
+    [InlineData("Köttbullar Rahmsauce mit Kartoffelpüree", true)]
+    [InlineData("Köttbullar Rahmsauce, Kartoffelpüree", true)]
+    [InlineData("Köttbullar Rahmsauce, 200 ml", false)]
+    [InlineData("Köttbullar Rahmsauce (laktosefrei)", false)]
+    [InlineData("Pulled Pork Sauce zum Servieren", false)]
+    [InlineData("Köttbullar-Rahmsauce mit Kartoffelpüree", false)]
+    public void SauceOfADish_MayHoldMeatWhenTheLineLeavesItOpen(string line, bool meat)
+    {
+        foreach (var match in new[] { Traits.Match(line), Traits.Match(line, line) })
+        {
+            Assert.False(match.Contains.HasFlag(FoodTraits.Meat));
+            Assert.Equal(meat, match.MayContain.HasFlag(FoodTraits.Meat));
+        }
+    }
+
+    /// <summary>A Berliner is a doughnut behind a filling, not behind a part of the city.</summary>
+    [Theory]
+    [InlineData("Westberliner Bulette", false)]
+    [InlineData("Neuberliner Currywurst", false)]
+    [InlineData("Himbeerberliner", true)]
+    public void Berliner_IsADoughnutOnlyBehindAFilling(string line, bool doughnut) =>
+        Assert.Equal(doughnut, Traits.Match(line).Contains.HasFlag(FoodTraits.Wheat));
+
+    /// <summary>What is only named after the ribs holds no meat, a food listed next to them changes nothing.</summary>
+    [Theory]
+    [InlineData("BBQ-Rippchen-Glasur", false)]
+    [InlineData("BBQ-Rippchen-Dip", false)]
+    [InlineData("Barbecue-Rippchen-Chips", false)]
+    [InlineData("Jackfruit-BBQ-Rippchen", false)]
+    [InlineData("BBQ-Rippchen aus Jackfruit", false)]
+    [InlineData("BBQ-Rippchen, Dip", true)]
+    [InlineData("BBQ-Rippchen + Chips", true)]
+    [InlineData("BBQ-Rippchen, Jackfruit", true)]
+    [InlineData("BBQ-Rippchen gewürzt", true)]
+    [InlineData("BBQ-Rippchen Salzkartoffeln", true)]
+    [InlineData("BBQ-Rippchen Chipotle", true)]
+    [InlineData("BBQ-Rippchen Ölmarinade", true)]
+    [InlineData("BBQ-Rippchen-Snackplatte", true)]
+    [InlineData("BBQ-Rippchen-Glasur-Pfanne", true)]
+    [InlineData("BBQ-Rippchen Dip Kartoffeln", true)]
+    public void BbqRibs_AreMeatUnlessTheNameIsAProduct(string line, bool meat) =>
+        Assert.Equal(meat, Traits.Match(line).Contains.HasFlag(FoodTraits.Meat));
+
+    /// <summary>The vegetables of a bake the line is only for are not in the line.</summary>
+    [Theory]
+    [InlineData("Butter für die Gemüsequiche")]
+    [InlineData("Butter für die Gemüse-Quiche")]
+    [InlineData("Öl für den Gemüsekuchen")]
+    [InlineData("Salz für den Gemüsestrudel")]
+    [InlineData("Mürbeteig für die Gemüsequiche")]
+    public void MixtureOfAPurposeBake_IsNotInTheLine(string line)
+    {
+        var match = Traits.Match(line);
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Celery));
+    }
+
+    /// <summary>A topping holds no dough, whatever form the pastry has, but it may hold the filling it is named after.</summary>
+    [Theory]
+    [InlineData("Kokosecken-Glasur", false)]
+    [InlineData("Kokos-Ecken-Glasur", false)]
+    [InlineData("Mohnstangen-Deko", false)]
+    [InlineData("Pizzastangen-Gewürz", false)]
+    [InlineData("Nussecken-Glasur", false)]
+    [InlineData("Schoko-Berliner-Glasur", false)]
+    [InlineData("Haselnuss-Schnecken-Glasur", true)]
+    [InlineData("Nussecken-Fettglasur", false)]
+    [InlineData("Nussecken-Fettarm", true)]
+    public void ToppingOfAPastry_HoldsNoDough(string line, bool gluten) =>
+        Assert.Equal(gluten, Traits.Match(line).Contains.HasFlag(FoodTraits.Gluten));
+
+    [Theory]
+    [InlineData("Haselnuss-Schnecken-Glasur")]
+    [InlineData("Nussecken-Glasur")]
+    [InlineData("Nougat-Berliner-Glasur")]
+    public void ToppingOfANutPastry_KeepsTheNuts(string line) =>
+        Assert.True(Traits.Match(line).Contains.HasFlag(FoodTraits.TreeNuts));
+
+    [Theory]
+    [InlineData("Schinken-Stangenspargel")]
+    [InlineData("Speck Stangenspargel")]
+    [InlineData("Käse-Stangenspargel")]
+    public void AsparagusSpears_AreNoPastry(string line) =>
+        Assert.False(Traits.Match(line).Contains.HasFlag(FoodTraits.Gluten));
+
+    /// <summary>Casein left out says nothing about whey, so the milk stays possible, never certain and never gone.</summary>
+    [Theory]
+    [InlineData("kasein- und glutenfreies brot")]
+    [InlineData("casein- und glutenfreies brot")]
+    [InlineData("kasein-, soja- und glutenfreies brot")]
+    [InlineData("kasein-/glutenfreies brot")]
+    public void CaseinFree_WithASharedEnding_LeavesTheMilkOpen(string name)
+    {
+        var match = Traits.Match(name);
+        Assert.False(match.Contains.HasFlag(FoodTraits.Milk));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Milk));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat));
+    }
+
+    /// <summary>Without a shared "frei" the word is the casein itself, and any other word may be a food of its own.</summary>
+    [Theory]
+    [InlineData("joghurt mit kasein- und molkenprotein", FoodTraits.Milk)]
+    [InlineData("kasein und glutenfreies mehl", FoodTraits.Milk)]
+    [InlineData("ei- und glutenfreie nudeln", FoodTraits.Egg)]
+    [InlineData("gluten- und laktosefreies brot", FoodTraits.Wheat)]
+    public void SharedEnding_TakesNothingElseAway(string name, FoodTraits kept) =>
+        Assert.True(Traits.Match(name).Contains.HasFlag(kept));
+
     /// <summary>The ham in it may be pork whatever the cutlet is.</summary>
     [Theory]
     [InlineData("poulet-cordon-bleu")]
@@ -98,9 +311,15 @@ public class UnknownDishesTests
 
     [Theory]
     [InlineData("frische berliner", true)]
+    [InlineData("schokoberliner", true)]
+    [InlineData("schokoladenberliner", true)]
+    [InlineData("nougat berliner", true)]
+    [InlineData("nutella-berliner", true)]
+    [InlineData("himbeerberliner", true)]
+    [InlineData("altberliner bulette", false)]
     [InlineData("berliner weisse", false)]
     [InlineData("berliner luft", false)]
-    public void Berliner_IsADoughnutOnlyAsTheNameItself(string name, bool doughnut) =>
+    public void Berliner_IsADoughnutAsTheNameItselfOrBehindItsFilling(string name, bool doughnut) =>
         Assert.Equal(doughnut, (Kb.LookupProfile(name, name)?.Contains ?? FoodTraits.None).HasFlag(FoodTraits.Gluten));
 
     [Theory]

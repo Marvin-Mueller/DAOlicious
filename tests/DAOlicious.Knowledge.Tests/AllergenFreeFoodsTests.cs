@@ -172,7 +172,6 @@ public class AllergenFreeFoodsTests
     [InlineData("filet", "2 Filets, in Panade")]
     [InlineData("paniertes wurzelgemüse", "500 g paniertes Wurzelgemüse")]
     [InlineData("wurzelgemüse-gratin", "1 Wurzelgemüse-Gratin")]
-    [InlineData("wurzelgemüsekuchen", "1 Wurzelgemüsekuchen")]
     public void AWordBehindTheComma_ReopensTheAllergens(string canonical, string raw) =>
         Assert.Contains(Full.GapOf(canonical, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
 
