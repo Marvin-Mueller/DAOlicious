@@ -209,7 +209,7 @@
         "worcester", "worcestersauce", "worcestersosse", "worcestershiresauce", "worcestershiresosse"] },
     { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"],
       "binders": ["Gluten", "Wheat", "Egg", "Milk"],
-      "notKeys": ["gelatine", "fischgelatine", "aspik", "goetterspeise", "talg", "tierische fette"] },
+      "notKeys": ["gelatine", "fischgelatine", "aspik", "goetterspeise", "talg", "tierische fette", "marshmallow", "marshmellow", "maeusespeck", "mausespeck"] },
     { "replaces": ["Egg"], "notKeys": ["quorn"], "may": ["Soy"] },
     // Butter becomes margarine, milk a plant drink and egg soy flour or silken tofu. "aus Dinkel" names
     // the flour, so the soy is a "binder": it stays open. Salt sticks, focaccia,
@@ -435,6 +435,12 @@
     { "key": "kartoffelplaetzchen", "match": "part", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried potato patty, bound with egg and flour, crumbs or starch [LKB]",
       "alternatives": [ { "toDisplay": "Süsskartoffelplätzchen", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." } ] },
     { "key": "reibeplaetzchen", "match": "part", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true, "alternativesOf": "kartoffelplaetzchen", "note": "Potato pancake, another word for Reibekuchen" },
+    // "Puffer" is the same fried patty [KPF]: the label read has egg powder and wheat flour, another only potato starch.
+    { "key": "kartoffelpuffer", "match": "part", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true, "alternativesOf": "kartoffelplaetzchen", "note": "Potato pancake, another word for Reibekuchen [KPF]" },
+    { "key": "kartoffel puffer", "match": "word", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "together": true, "bake": true, "alternativesOf": "kartoffelplaetzchen" },
+    { "key": "suesskartoffelpuffer", "match": "part", "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true, "note": "Like potato pancakes, but sweet potato is no nightshade" },
+    { "key": "puffer", "match": "suffix", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true, "note": "Fried patty of grated vegetables or pulses, often with egg and flour, some with cheese" },
+    { "key": "puffer", "match": "word", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true, "note": "Fried patty, usually of potato or vegetables" },
     { "key": "suesskartoffelplaetzchen", "match": "part", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Like potato patties, but sweet potato is no nightshade" },
     { "key": "bratplaetzchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried patty of meat, fish or vegetables, bound with crumbs or flour [LKB]; Patties.cs folds \"Fischplätzchen\" and the like onto it" },
     { "key": "plaetzchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix like Lebkuchengewürz" },
@@ -1016,6 +1022,26 @@
     { "key": "gummibaer", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
     { "key": "fruchtgummi", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
     { "key": "weingummi", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
+    // Marshmallows [MSH] are foamed sugar syrup set with gelatine, some with egg white. Vegan ones say so on the
+    // bag. "Mäusespeck" is another name for them, no bacon. The spread is whipped with egg white, mostly without gelatine.
+    { "key": "marshmallow", "match": "part", "contains": ["Meat", "Fructose"], "may": ["Pork", "Egg"], "note": "Foamed sugar with gelatine [MSH]",
+      "alternatives": [ { "toDisplay": "Vegane Marshmallows", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork", "Egg"], "note": "Mit pflanzlichem Geliermittel statt Gelatine; als vegan gekennzeichnete Ware." } ] },
+    { "key": "marshmellow", "match": "part", "contains": ["Meat", "Fructose"], "may": ["Pork", "Egg"], "alternativesOf": "marshmallow", "note": "Common misspelling" },
+    { "key": "maeusespeck", "match": "part", "contains": ["Meat", "Fructose"], "may": ["Pork", "Egg"], "alternativesOf": "marshmallow", "note": "Marshmallows, no bacon [MSH]" },
+    { "key": "mausespeck", "match": "part", "contains": ["Meat", "Fructose"], "may": ["Pork", "Egg"], "alternativesOf": "marshmallow", "note": "Marshmallows, no bacon [MSH]" },
+    { "key": "marshmallowcreme", "match": "part", "contains": ["Egg", "Fructose"], "may": ["Meat", "Pork"], "note": "Spread of sugar syrup and egg white [MSH]" },
+    { "key": "marshmallow creme", "match": "word", "contains": ["Egg", "Fructose"], "may": ["Meat", "Pork"], "together": true },
+    { "key": "marshmallowfluff", "match": "part", "contains": ["Egg", "Fructose"], "may": ["Meat", "Pork"], "note": "Spread of sugar syrup and egg white [MSH]" },
+    { "key": "marshmallow fluff", "match": "word", "contains": ["Egg", "Fructose"], "may": ["Meat", "Pork"], "together": true },
+    // Sugar-coated chocolate [SML]: Smarties hold wheat flour, milk powder and beeswax; other chocolate drops
+    // differ in the coating (shellac, beeswax, gelatine), and "linse" in the name is only the shape.
+    { "key": "smarties", "match": "part", "contains": ["Milk", "Gluten", "Wheat", "Nickel", "Honey"], "may": ["Fructans", "Soy"], "lactose": "High", "alternativesOf": "schokolade", "note": "Chocolate drops with wheat flour in the coating [SML]" },
+    { "key": "schokolinse", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "alternativesOf": "schokolade", "note": "Chocolate drops, no lentils [SML]" },
+    { "key": "schoko linse", "match": "word", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "together": true, "alternativesOf": "schokolade" },
+    { "key": "schoko linsen", "match": "word", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "together": true, "alternativesOf": "schokolade" },
+    { "key": "schokoladenlinse", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "alternativesOf": "schokolade" },
+    { "key": "schokoladelinse", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "alternativesOf": "schokolade" },
+    { "key": "kakaolinse", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "alternativesOf": "schokolade" },
     { "key": "indigokarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
     { "key": "indigocarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
     { "key": "cochenillerot","match": "part",  "note": "Synthetic red, E 124 [ENR]" },
@@ -1116,6 +1142,23 @@
     { "key": "windbeutel",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Soy", "TreeNuts"], "lactose": "High", "bake": true, "note": "Choux pastry filled with cream" },
     { "key": "eclair",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Soy", "TreeNuts"], "lactose": "High", "bake": true, "note": "Choux pastry filled with cream" },
     { "key": "kaiserschmarr", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Fructose", "Sulphites", "Alcohol"], "lactose": "High", "bake": true, "note": "Torn pancake, raisins optional" },
+    // English and French bakes [BRI]. Without butter and egg a brioche is sold as "vegan", so both are certain;
+    // scones are often made without egg. Pancakes carry what "pfannkuchen" does.
+    { "key": "brioche",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Soy", "Sesame"], "lactose": "Low", "bake": true, "note": "Rich yeast bread with butter and egg [BRI]",
+      "alternatives": [ { "toDisplay": "Glutenfreie Brioche", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet." },
+                        { "toDisplay": "Glutenfreie Brioche ohne Weizenstärke", "toCanonical": "glutenfreie Brioche", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." },
+                        { "toDisplay": "Vegane Brioche", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Egg", "Lactose"], "note": "Mit Pflanzendrink und Öl statt Milch, Butter und Ei; etwas weniger reich im Geschmack. Der Pflanzendrink kann Soja, Nüsse oder Hafer enthalten." } ] },
+    { "key": "scone",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "High", "bake": true, "note": "British tea bake with butter and milk [BRI]",
+      "alternatives": [ { "toDisplay": "Glutenfreie Scones", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet." },
+                        { "toDisplay": "Glutenfreie Scones ohne Weizenstärke", "toCanonical": "glutenfreie Scones", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
+    { "key": "pancake",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true, "note": "Thick American pancake [BRI]",
+      "alternatives": [ { "toDisplay": "Glutenfreie Pancakes", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet." },
+                        { "toDisplay": "Glutenfreie Pancakes ohne Weizenstärke", "toCanonical": "glutenfreie Pancakes", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
+    // What is poured over them holds no batter: a sugar syrup, some with fructose syrup.
+    { "key": "pancakesirup", "match": "part",   "may": ["Fructose"], "note": "Table syrup, no batter in it" },
+    { "key": "pancake sirup", "match": "word",  "may": ["Fructose"], "together": true, "note": "Table syrup, no batter in it" },
+    { "key": "pancakesyrup", "match": "part",   "may": ["Fructose"], "note": "Table syrup, no batter in it" },
+    { "key": "pancake syrup", "match": "word",  "may": ["Fructose"], "together": true, "note": "Table syrup, no batter in it" },
     { "key": "bagel",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Sesame", "Soy", "Lupin"], "bake": true, "alternativesOf": "broetchen" },
     // Spice mixes: "word", because "Spareribs gewürzt" folds to "gewuerzt" and stays the meat.
     // The topping, no dough: sesame, poppy seed, garlic, onion and salt.

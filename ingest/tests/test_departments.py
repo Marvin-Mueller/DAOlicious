@@ -172,6 +172,15 @@ def test_every_spelling_of_a_patty_and_a_spice_lands_on_one_shelf() -> None:
     for name in ("Leckerli-Gewürz", "Leckerligewürz", "Plätzchen-Gewürz"):
         assert department_of(name) == "spices", name
     assert department_of("Mandelplätzchen") == "pantry"
+    for name in ("Kartoffelpuffer", "Kartoffel-Puffer", "Süßkartoffelpuffer"):
+        assert department_of(name) == "chilled", name
+
+
+def test_marshmallows_are_no_bacon_and_syrup_is_no_bake() -> None:
+    for name in ("Marshmallows", "Mäusespeck", "Smarties", "Pancakesirup", "Pancake-Sirup"):
+        assert department_of(name) == "pantry", name
+    for name in ("Brioche", "Scones", "Pancakes"):
+        assert department_of(name) == "bakery", name
 
 
 def test_a_frozen_bake_is_found_by_the_written_line() -> None:

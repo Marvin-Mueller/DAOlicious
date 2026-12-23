@@ -213,6 +213,12 @@
     ],
     "chocolate": [
       "schokolade",
+      "schokolinse",
+      "schoko linse",
+      "schokoladenlinse",
+      "schokoladelinse",
+      "kakaolinse",
+      "smarties",
       "kuvertuere",
       "schoggi"
     ],
@@ -908,6 +914,10 @@
       "erdaepfel",
       "kartoffelplaetzchen",
       "reibeplaetzchen",
+      "kartoffelpuffer",
+      "kartoffel puffer",
+      "suesskartoffelpuffer",
+      "suesskartoffel puffer",
       "kartoffel plaetzchen",
       "suesskartoffel plaetzchen",
       "reibe plaetzchen"
@@ -1178,6 +1188,8 @@
     ]
   },
   "none": [
+    "maeusespeck",
+    "mausespeck",
     "plaetzchen gewuerz",
     "leckerli gewuerz",
     "laeckerli gewuerz",
