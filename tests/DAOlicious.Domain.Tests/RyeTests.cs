@@ -60,11 +60,30 @@ public class RyeTests
     [InlineData(FoodTraits.Gluten, FoodTraits.None, "Haferflocken", true)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Vollkornbrot", true)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Lebkuchen", true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Paniermehl", true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Croutons", true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Laugenbrezel", true)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Weizenmehl", false)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Rye, FoodTraits.None, "Roggenmehl", false)]
     [InlineData(FoodTraits.Milk, FoodTraits.None, "Butter", false)]
     public void OldFlag_MayBeRye_WhereItsGlutenLeavesThatOpen(FoodTraits contains, FoodTraits may, string name, bool expected) =>
         Assert.Equal(expected, GrainKinds.OldFlagMayBeRye(contains, may, name));
+
+    [Theory]
+    [InlineData(FoodTraits.Rye, FoodTraits.Rye, "avoid.trait.Rye.fine")]
+    [InlineData(FoodTraits.Wheat, FoodTraits.Wheat, "avoid.trait.Wheat.fine")]
+    [InlineData(FoodTraits.Wheat | FoodTraits.Rye, FoodTraits.Rye, "avoid.trait.Rye.fine-both")]
+    [InlineData(FoodTraits.Wheat | FoodTraits.Rye, FoodTraits.Wheat, "avoid.trait.Wheat.fine-both")]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Rye, FoodTraits.Rye, null)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.Wheat, null)]
+    [InlineData(FoodTraits.Fructans | FoodTraits.Rye, FoodTraits.Rye, null)]
+    [InlineData(FoodTraits.Nickel | FoodTraits.Wheat, FoodTraits.Wheat, null)]
+    public void Card_CallsNoGrainFine_ThatIsAvoidedToo(FoodTraits avoided, FoodTraits line, string? fine)
+    {
+        var item = Assert.Single(AllergyCard.Compose([Nothing with { Avoid = avoided }]), i => i.Key == AllergyCard.TraitKey(line));
+
+        Assert.Equal(fine, item.FineKey);
+    }
 
     [Fact]
     public void Card_NamesRye_AndCountsAsMedical()

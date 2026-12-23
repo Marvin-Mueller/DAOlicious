@@ -40,6 +40,18 @@ public class RyeTraitTests
     [InlineData("80 g Müesli ohne Weizen")]
     [InlineData("200 g Lebkuchen")]
     [InlineData("100 g Getreideflocken")]
+    [InlineData("50 g Semmelbrösel")]
+    [InlineData("50 g Paniermehl")]
+    [InlineData("50 g Brosmen")]
+    [InlineData("50 g Brösel")]
+    [InlineData("50 g Weckmehl")]
+    [InlineData("50 g Croutons")]
+    [InlineData("4 Semmelknödel")]
+    [InlineData("4 panierte Schnitzel")]
+    [InlineData("4 Frikadellen")]
+    [InlineData("1 Fladenbrot")]
+    [InlineData("2 Laugenbrezeln")]
+    [InlineData("4 Scheiben Knäckebrot")]
     public void MayHoldRye_WhenTheLineLeavesItOpen(string line)
     {
         var match = Matcher.Match(string.Empty, line);
@@ -55,6 +67,9 @@ public class RyeTraitTests
     [InlineData("1 EL Gerstenmalz")]
     [InlineData("1 Brot ohne Roggen")]
     [InlineData("1 glutenfreies Brot")]
+    [InlineData("50 g glutenfreies Paniermehl")]
+    [InlineData("50 g Panko")]
+    [InlineData("4 Zwieback")]
     [InlineData("80 g glutenfreies Müesli")]
     public void OtherGrainsAndRyeFree_HoldNoRye(string line)
     {
@@ -66,6 +81,8 @@ public class RyeTraitTests
     [InlineData("roggenmehl", "200 g Roggenmehl", "Dinkelmehl")]
     [InlineData("roggen", "100 g Roggen", "Dinkel")]
     [InlineData("roggenbrot", "4 Scheiben Roggenbrot", "Brot ohne Roggen")]
+    [InlineData("paniermehl", "50 g Paniermehl", "Paniermehl ohne Roggen")]
+    [InlineData("semmelbrösel", "50 g Semmelbrösel", "Paniermehl ohne Roggen")]
     [InlineData("brötchen", "4 Brötchen", "Brötchen ohne Roggen")]
     public void RyeSwap_SettlesRyeOnly(string name, string line, string swap)
     {

@@ -17,7 +17,8 @@ public enum CardItemKind
 /// <param name="Kind">Leave out or ask.</param>
 /// <param name="Key">Template key.</param>
 /// <param name="TracesToo">Someone avoids even traces of it (<see cref="IntoleranceSettings.TracesToo"/>).</param>
-public sealed record CardItem(CardItemKind Kind, string Key, bool TracesToo = false);
+/// <param name="FineKey">Template key of the ending that names the grains that are fine; null when none may be named.</param>
+public sealed record CardItem(CardItemKind Kind, string Key, bool TracesToo = false, string? FineKey = null);
 
 /// <summary>
 /// Composes the kitchen card for eating out (ADR 0033): from the intolerance
@@ -123,12 +124,19 @@ public static class AllergyCard
     /// <summary>Template key of a diet ("avoid.diet.Vegan").</summary>
     public static string DietKey(Diet diet) => $"avoid.diet.{diet}";
 
+    /// <summary>Avoided on its own, one of these leaves the other grains fine, and the card says so.</summary>
+    private const FoodTraits SingleGrains = FoodTraits.Wheat | FoodTraits.Rye;
+
+    /// <summary>Traits whose own line rules out several grains, so no line may call a grain fine.</summary>
+    private const FoodTraits ManyGrains = FoodTraits.Gluten | FoodTraits.Fructans | FoodTraits.Nickel;
+
     /// <summary>Every key <see cref="Compose"/> can return (for the template completeness test).</summary>
     public static IReadOnlyList<string> AllKeys { get; } =
     [
         Histamine, Lactose, LactoseStrict,
         .. Diets.Select(DietKey),
         .. Traits.Select(TraitKey),
+        .. Traits.Where(t => SingleGrains.HasFlag(t)).SelectMany(t => new[] { $"{TraitKey(t)}.fine", $"{TraitKey(t)}.fine-both" }),
         .. AskOrder,
     ];
 
@@ -166,7 +174,7 @@ public static class AllergyCard
 
         foreach (var trait in ShownTraits(avoided, ticked, diet))
         {
-            items.Add(new(CardItemKind.Avoid, TraitKey(trait), NamesTraces(trait, strict)));
+            items.Add(new(CardItemKind.Avoid, TraitKey(trait), NamesTraces(trait, strict), FineKey(trait, avoided)));
         }
 
         var asks = Questions(histamine, lactose, avoided, strict);
@@ -211,6 +219,19 @@ public static class AllergyCard
         strict.HasFlag(trait)
         || (trait == FoodTraits.TreeNuts && (strict & TreeNutKinds.All) != FoodTraits.None)
         || (trait == FoodTraits.Legumes && (strict & LegumeKinds.All) != FoodTraits.None);
+
+    /// <summary>
+    /// The ending "rye, barley and oats are fine" of a single grain's line. It never names a grain the
+    /// same card rules out: wheat and rye together leave barley and oats, and next to gluten, fructans
+    /// or nickel there is no ending at all.
+    /// </summary>
+    private static string? FineKey(FoodTraits trait, FoodTraits avoided)
+    {
+        var ending = avoided.HasFlag(SingleGrains) ? "fine-both" : "fine";
+        return SingleGrains.HasFlag(trait) && (avoided & ManyGrains) == FoodTraits.None
+            ? $"{TraitKey(trait)}.{ending}"
+            : null;
+    }
 
     private static HashSet<string> Questions(bool histamine, bool lactose, FoodTraits avoided, FoodTraits strict)
     {

@@ -8,9 +8,13 @@ namespace DAOlicious.Domain;
 /// </summary>
 public static class GrainKinds
 {
-    /// <summary>Bakes made from wheat that often hold rye as well; plain flour, pasta and cakes do not.</summary>
+    /// <summary>Bakes made from wheat that often hold rye as well, and what is made from them; plain flour, pasta and cakes do not.</summary>
     private static readonly string[] MixedBakes =
-        ["brot", "bröt", "bürli", "schrippe", "semmel", "toast", "sauerteig", "backware", "lebkuchen", "printen", "honigkuchen", "pfefferkuchen", "pfeffern"];
+    [
+        "brot", "bröt", "bürli", "schrippe", "semmel", "toast", "sauerteig", "backware", "lebkuchen", "printen", "honigkuchen", "pfefferkuchen", "pfeffern",
+        "laugen", "brez", "bagel", "brösel", "brösmeli", "brosmen", "panier", "weckmehl", "crouton", "knödel", "nugget", "tonkatsu", "cordon bleu",
+        "fischstäbchen", "frikadelle", "köttbullar", "hacktätschli",
+    ];
 
     /// <summary>For what a substitute fixes or a qualifier removes: without gluten there is no rye.</summary>
     public static FoodTraits WithKinds(FoodTraits traits) =>

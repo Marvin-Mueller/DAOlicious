@@ -758,7 +758,7 @@
   "People.Allergies.Nickel.Hint": "Nickel only for an allergy diagnosed by a doctor. The content varies with soil and cookware.",
   "People.Allergies.PineNuts.Hint": "Pine nuts are seeds, not tree nuts: “Tree nuts” does not cover them.",
   "People.Allergies.Wheat.Hint": "For coeliac disease, pick “Gluten”: rye, barley and oats stay allowed here, gluten-free wheat starch does not.",
-  "People.Allergies.Rye.Hint": "For rye alone: wheat, spelt and barley stay allowed. For coeliac disease, pick “Gluten”.",
+  "People.Allergies.Rye.Hint": "For rye alone: wheat, spelt, barley and oats stay allowed. For coeliac disease, pick “Gluten”.",
   "People.Allergies.Buckwheat.Hint": "Often found in gluten-free bread and flour mixes. Packages need not warn of traces.",
   "People.Allergies.MammalMeat.Hint": "Beef, pork, lamb, game, offal and gelatine. We do not mark dairy.",
   "People.Allergies.Salicylates.Hint": "Values are less certain and vary. Test your own threshold.",

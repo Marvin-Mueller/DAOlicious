@@ -12,7 +12,10 @@
   //   [BFR]  BfR "Gluten und glutenhaltige Getreide" and "Auch Dinkel kann Allergien auslösen":
   //          kinds of wheat (spelt, einkorn, emmer, kamut); wheat allergy is not coeliac disease
   //   [LBK]  Deutsches Lebensmittelbuch, Leitsätze für Brot und Kleingebäck (2021): a wheat bread or
-  //          roll is at least 90 % wheat, mixed bread is rye and wheat, crispbread and pumpernickel are rye
+  //          roll is at least 90 % wheat, mixed bread is rye and wheat, pumpernickel is rye; crispbread is rye unless it says
+  //          another grain, but shops also sell it from wheat or spelt, so it depends on the product
+  //   [OLB]  Österreichisches Lebensmittelbuch, Codex chapter B 18 (2025), 2.2.2 and 2.2.5: breadcrumbs and
+  //          bread cubes are made of white rolls, which may hold up to 10 % rye flour
   //   [LAEKH] Hessisches Ärzteblatt 6/2024, CME "Krank durch Weizen": a wheat allergy also
   //          reacts to gluten-free wheat starch
   //   [VIS]  Bavarian consumer portal, "Ernährung bei Weizenunverträglichkeiten": gluten-free
@@ -228,7 +231,8 @@
     // rye, barley and oats do not. Gluten-free wheat starch is fine for coeliac disease, not for a
     // wheat allergy: the entries below keep "Wheat" although "glutenfrei" removes the gluten.
     // Rye on its own [LBK]: what is named after rye carries "Rye" next to "Gluten". Bread, rolls,
-    // muesli and gingerbread that name no rye may hold some; plain flour, pasta and cakes do not.
+    // muesli and gingerbread that name no rye may hold some, and so may what is made from bread: crumbs,
+    // croutons, dumplings and breading [OLB]. Plain flour, pasta, white bread and cakes do not.
     { "key": "weizen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
     { "key": "buchweizen",  "match": "part",   "contains": ["Nickel", "Buckwheat"], "note": "Knotweed family, gluten-free [DZG]; an allergen of its own, not on the EU list [BW]",
       "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
@@ -362,15 +366,16 @@
       "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." }, { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; zweite Wahl für alle, die auch Sonnenblumenkerne meiden. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." } ] },
     { "key": "sojamehl",            "match": "part", "contains": ["Soy", "Gos", "Nickel", "BirchPollenFoods"] },
     { "key": "lupinenmehl",         "match": "part", "contains": ["Lupin", "Nickel"] },
-    { "key": "paniermehl",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour",
-      "alternatives": [ { "toDisplay": "Glutenfreies Paniermehl", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Gibt es fertig; oder gemahlene Cornflakes ohne Malz." },
+    { "key": "paniermehl",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"],
+      "alternatives": [ { "toDisplay": "Paniermehl ohne Roggen", "toCanonical": "paniermehl ohne roggen", "context": "Any", "quality": "Equivalent", "fixes": ["Rye"], "note": "Zum Beispiel aus reinem Weizenbrot, gekauft oder selbst gerieben. Zutatenliste prüfen." },
+                        { "toDisplay": "Glutenfreies Paniermehl", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Gibt es fertig; oder gemahlene Cornflakes ohne Malz." },
                         { "toDisplay": "Glutenfreies Paniermehl ohne Weizenstärke", "toCanonical": "glutenfreies paniermehl", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Gibt es fertig; oder gemahlene Cornflakes ohne Malz. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
-    { "key": "semmelbroesel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "paniermehl" },
-    { "key": "broesmeli", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "note": "Swiss word for breadcrumbs", "alternativesOf": "paniermehl" },
-    { "key": "brosmen",   "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "note": "Swiss word for breadcrumbs, also in \"Brotbrosmen\"", "alternativesOf": "paniermehl" },
-    { "key": "broesel",     "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour" },
-    { "key": "broesel",     "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "paniermehl" },
-    { "key": "weckmehl",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "note": "Regional word for breadcrumbs", "alternativesOf": "paniermehl" },
+    { "key": "semmelbroesel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "alternativesOf": "paniermehl" },
+    { "key": "broesmeli", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "note": "Swiss word for breadcrumbs", "alternativesOf": "paniermehl" },
+    { "key": "brosmen",   "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "note": "Swiss word for breadcrumbs, also in \"Brotbrosmen\"", "alternativesOf": "paniermehl" },
+    { "key": "broesel",     "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"] },
+    { "key": "broesel",     "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "alternativesOf": "paniermehl" },
+    { "key": "weckmehl",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "note": "Regional word for breadcrumbs", "alternativesOf": "paniermehl" },
     { "key": "panko",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour" },
     { "key": "brot",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye", "Milk", "Sesame", "Soy", "Lupin"],
       "alternatives": [ { "toDisplay": "Brot ohne Roggen", "toCanonical": "brot ohne roggen", "context": "Any", "quality": "Equivalent", "fixes": ["Rye"], "note": "Zum Beispiel reines Weizen- oder Dinkelbrot. Zutatenliste prüfen: Auch Weizenbrot enthält oft etwas Roggenmehl." },
@@ -398,9 +403,9 @@
     { "key": "ciabatta",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "focaccia",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"], "note": "Italian flat bread [UNK]", "alternativesOf": "brot" },
     { "key": "schrippe",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye", "Milk", "Sesame", "Soy", "Lupin"], "note": "Berlin word for bread rolls [UNK]", "alternativesOf": "broetchen" },
-    { "key": "brezel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
-    { "key": "laugen",      "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Dough" },
-    { "key": "crouton",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
+    { "key": "brezel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye"] },
+    { "key": "laugen",      "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Dough", "may": ["Rye"] },
+    { "key": "crouton",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye"] },
     { "key": "tortilla",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Wheat tortilla; corn tortillas are gluten-free" },
     { "key": "maistortilla","match": "part" },
     { "key": "wrap",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -408,7 +413,7 @@
     { "key": "pita",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "pitaya",      "match": "part",   "note": "Dragon fruit" },
     { "key": "naan",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
-    { "key": "fladenbrot",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Sesame"] },
+    { "key": "fladenbrot",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye", "Sesame"] },
     { "key": "zwieback",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreier Zwieback", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch oder Ei." },
                         { "toDisplay": "Glutenfreier Zwieback ohne Weizenstärke", "toCanonical": "glutenfreier zwieback", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch oder Ei. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
@@ -643,13 +648,13 @@
     { "key": "tintenfischkuchen", "match": "part", "contains": ["Molluscs"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
     { "key": "tintenfisch kuchen", "match": "part", "contains": ["Molluscs"], "may": ["Gluten", "Wheat", "Fructans", "Egg"] },
     // Breaded: flour, crumbs and mostly egg around the food, which keeps its own traits.
-    { "key": "paniert",      "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Breading", "may": ["Milk", "Egg"], "coating": true, "bake": true, "note": "Breaded, in any form of the word",
+    { "key": "paniert",      "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Breading", "may": ["Rye", "Milk", "Egg"], "coating": true, "bake": true, "note": "Breaded, in any form of the word",
       "alternatives": [ { "toDisplay": "Glutenfrei Paniertes", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet." },
                         { "toDisplay": "Glutenfrei Paniertes ohne Weizenstärke", "toCanonical": "glutenfrei paniertes", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
     { "key": "unpaniert",    "match": "part" },
     { "key": "nicht paniert", "match": "part" },
     { "key": "ungepaniert",  "match": "part" },
-    { "key": "nugget",       "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Breading", "cut": true, "may": ["Milk", "Egg", "Soy", "Meat"], "lactose": "Low", "bake": true, "coating": true, "note": "Battered or breaded pieces, also of tofu or vegetables",
+    { "key": "nugget",       "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Breading", "cut": true, "may": ["Rye", "Milk", "Egg", "Soy", "Meat"], "lactose": "Low", "bake": true, "coating": true, "note": "Battered or breaded pieces, also of tofu or vegetables",
       "alternatives": [ { "toDisplay": "Glutenfreie Nuggets", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware, oder selbst paniert mit glutenfreiem Mehl, Ei und glutenfreiem Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war." },
                         { "toDisplay": "Glutenfreie Nuggets ohne Weizenstärke", "toCanonical": "glutenfreie nuggets", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware, oder selbst paniert mit glutenfreiem Mehl, Ei und glutenfreiem Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
     { "key": "cracker",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
@@ -813,9 +818,9 @@
     { "key": "buchweizennudel", "match": "part", "contains": ["Nickel", "Buckwheat"], "may": ["Gluten", "Wheat"], "note": "Like soba, often mixed with wheat flour",
       "alternatives": [
         { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat", "Histamine"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
-    { "key": "knoedel",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Milk", "Fructans"] },
-    { "key": "semmelknoedel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
-    { "key": "kloesse",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Fructans"] },
+    { "key": "knoedel",     "match": "part",   "may": ["Rye", "Gluten", "Wheat", "Egg", "Milk", "Fructans"] },
+    { "key": "semmelknoedel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Rye"], "lactose": "High" },
+    { "key": "kloesse",     "match": "part",   "may": ["Rye", "Gluten", "Wheat", "Egg", "Fructans"] },
     { "key": "granola",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Rye", "Wheat", "TreeNuts", "Honey", "Milk"] },
     { "key": "pfannkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "eierkuchen",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true },
@@ -1164,7 +1169,7 @@
     { "key": "pancake sirup", "match": "word",  "may": ["Fructose"], "together": true, "note": "Table syrup, no batter in it" },
     { "key": "pancakesyrup", "match": "part",   "may": ["Fructose"], "note": "Table syrup, no batter in it" },
     { "key": "pancake syrup", "match": "word",  "may": ["Fructose"], "together": true, "note": "Table syrup, no batter in it" },
-    { "key": "bagel",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Sesame", "Soy", "Lupin"], "bake": true, "alternativesOf": "broetchen" },
+    { "key": "bagel",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye", "Milk", "Egg", "Sesame", "Soy", "Lupin"], "bake": true, "alternativesOf": "broetchen" },
     // Spice mixes: "word", because "Spareribs gewürzt" folds to "gewuerzt" and stays the meat.
     // The topping, no dough: sesame, poppy seed, garlic, onion and salt.
     { "key": "bagelgewuerz", "match": "word", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true },
@@ -1221,10 +1226,10 @@
     { "key": "mailaenderli", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Swiss butter biscuit", "alternativesOf": "butterkeks" },
     { "key": "spitzbub",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true, "note": "Jam sandwich biscuit; butter or margarine, some with egg white or almonds", "alternativesOf": "butterkeks" },
     // Ham of pork or turkey, so a named species does not settle the pork ("sausage"); fish and tofu ones hold no meat ("cut").
-    { "key": "tonkatsu",     "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat", "Fructans"], "grain": "Breading", "may": ["Pork", "Egg", "Milk", "Soy", "Nightshades", "Celery"], "bake": true, "note": "Breaded cutlet, mostly pork, also made with chicken; soy, nightshades and celery come with its sauce" },
-    { "key": "cordon bleu",  "match": "part", "cut": true, "sausage": true, "contains": ["Meat", "Gluten", "Wheat", "Fructans", "Milk"], "grain": "Breading", "may": ["Pork", "Egg", "AnimalRennet"], "lactose": "Low", "bake": true, "note": "Breaded cutlet filled with ham and cheese" },
+    { "key": "tonkatsu",     "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat", "Fructans"], "grain": "Breading", "may": ["Rye", "Pork", "Egg", "Milk", "Soy", "Nightshades", "Celery"], "bake": true, "note": "Breaded cutlet, mostly pork, also made with chicken; soy, nightshades and celery come with its sauce" },
+    { "key": "cordon bleu",  "match": "part", "cut": true, "sausage": true, "contains": ["Meat", "Gluten", "Wheat", "Fructans", "Milk"], "grain": "Breading", "may": ["Rye", "Pork", "Egg", "AnimalRennet"], "lactose": "Low", "bake": true, "note": "Breaded cutlet filled with ham and cheese" },
     // Mostly sold with cheese only, some with ham.
-    { "key": "gemuese cordon bleu", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Breading", "may": ["Egg", "AnimalRennet", "Meat", "Pork"], "lactose": "Low", "bake": true, "together": true },
+    { "key": "gemuese cordon bleu", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Breading", "may": ["Rye", "Egg", "AnimalRennet", "Meat", "Pork"], "lactose": "Low", "bake": true, "together": true },
     { "key": "mostbroeckli", "match": "part",   "contains": ["Meat", "MammalMeat"], "note": "Dried smoked beef", "alternativesOf": "buendnerfleisch" },
     { "key": "luganig",      "match": "part",   "contains": ["Meat", "Pork"], "may": ["Alcohol", "Sulphites", "Milk"], "note": "Ticino pork sausage, often with wine, sometimes with grated cheese" },
     // Only the name: "1 Rippchen Schokolade" is chocolate.
@@ -1283,8 +1288,8 @@
     { "key": "barbecue rippchen aus jackfruit", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"] },
     // Holds ham, but the dish is veal: in a title it must not name the other meat as pork ("sausage").
     { "key": "saltimbocca",  "match": "part", "sausage": true, "contains": ["Meat", "Pork"], "may": ["Alcohol", "Sulphites", "Gluten", "Wheat", "Milk"], "bake": true, "note": "Veal with raw ham and sage, often floured, with wine and butter" },
-    { "key": "koettbullar",  "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "alternativesOf": "frikadelle" },
-    { "key": "kottbullar",   "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "alternativesOf": "frikadelle" },
+    { "key": "koettbullar",  "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Rye", "Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "alternativesOf": "frikadelle" },
+    { "key": "kottbullar",   "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Rye", "Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "alternativesOf": "frikadelle" },
     // The sauce and the seasoning served with the meatballs, no meat.
     { "key": "koettbullarsauce", "match": "part", "contains": ["Milk"], "may": ["Gluten", "Wheat", "Celery", "Soy", "Mustard", "Alcohol", "Sulphites"], "lactose": "High", "bake": true, "note": "Cream sauce (gr\u00e4dds\u00e5s) thickened with flour or starch", "endsName": true },
     { "key": "koettbullar sauce", "match": "part", "contains": ["Milk"], "may": ["Gluten", "Wheat", "Celery", "Soy", "Mustard", "Alcohol", "Sulphites"], "lactose": "High", "bake": true, "together": true, "endsName": true },
@@ -1310,7 +1315,7 @@
     { "key": "kottbullar sahnesauce", "match": "part", "contains": ["Milk"], "may": ["Gluten", "Wheat", "Celery", "Soy", "Mustard", "Alcohol", "Sulphites"], "lactose": "High", "bake": true, "together": true, "endsName": true },
     { "key": "kottbullarsahnesosse", "match": "part", "contains": ["Milk"], "may": ["Gluten", "Wheat", "Celery", "Soy", "Mustard", "Alcohol", "Sulphites"], "lactose": "High", "bake": true, "endsName": true },
     { "key": "kottbullar sahnesosse", "match": "part", "contains": ["Milk"], "may": ["Gluten", "Wheat", "Celery", "Soy", "Mustard", "Alcohol", "Sulphites"], "lactose": "High", "bake": true, "together": true, "endsName": true },
-    { "key": "hacktaetschli", "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Swiss word for Frikadelle", "alternativesOf": "frikadelle" },
+    { "key": "hacktaetschli", "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Rye", "Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Swiss word for Frikadelle", "alternativesOf": "frikadelle" },
     { "key": "gitzi",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true, "note": "Swiss word for kid goat" },
     { "key": "bison",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "bisongras",    "match": "prefix", "note": "Sweet grass, a herb" },
@@ -1507,7 +1512,7 @@
     { "key": "surimi",      "match": "part",   "contains": ["Fish"], "may": ["Egg", "Gluten", "Wheat", "Crustaceans"] },
     { "key": "bonito",      "match": "part",   "contains": ["Fish"] },
     { "key": "dashi",       "match": "part",   "contains": ["Fish"] },
-    { "key": "fischstaebchen", "match": "part", "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "fischstaebchen", "match": "part", "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading", "may": ["Rye"] },
     { "key": "fischsauce",  "match": "part",   "contains": ["Fish"],
       "alternatives": [ { "toDisplay": "Sojasauce", "context": "Any", "quality": "Acceptable", "fixes": ["Fish"], "note": "Salzig-würzig, ohne Fischaroma." } ] },
     { "key": "worcester",   "match": "prefix", "contains": ["Fish", "Salicylates"], "may": ["Gluten", "Sulphites"], "note": "Contains anchovies" },
@@ -1727,12 +1732,12 @@
     { "key": "sauce de poisson",  "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "fischsauce" },
     { "key": "nuoc mam",          "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "fischsauce" },
     { "key": "nam pla",           "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "fischsauce" },
-    { "key": "fish finger",       "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
-    { "key": "fish fingers",      "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
-    { "key": "fish stick",        "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
-    { "key": "fish sticks",       "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
-    { "key": "batonnet de poisson", "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
-    { "key": "batonnets de poisson", "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "fish finger",       "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading", "may": ["Rye"] },
+    { "key": "fish fingers",      "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading", "may": ["Rye"] },
+    { "key": "fish stick",        "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading", "may": ["Rye"] },
+    { "key": "fish sticks",       "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading", "may": ["Rye"] },
+    { "key": "batonnet de poisson", "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading", "may": ["Rye"] },
+    { "key": "batonnets de poisson", "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading", "may": ["Rye"] },
     { "key": "shell fish",        "match": "word", "foreign": true, "may": ["Crustaceans", "Molluscs"] },
     { "key": "shellfish",         "match": "part", "foreign": true, "may": ["Crustaceans", "Molluscs"], "note": "No fish" },
     { "key": "code",              "match": "word", "note": "A number on a label, no cod" },
@@ -1755,7 +1760,7 @@
     { "key": "quappenleber",   "match": "part", "contains": ["Fish"] },
     { "key": "trueschenleber", "match": "part", "contains": ["Fish"] },
     { "key": "fischleber",     "match": "part", "contains": ["Fish"] },
-    { "key": "tarama",         "match": "prefix", "contains": ["Fish"], "may": ["Gluten", "Wheat", "Milk", "Soy"], "lactose": "Low" },
+    { "key": "tarama",         "match": "prefix", "contains": ["Fish"], "may": ["Rye", "Gluten", "Wheat", "Milk", "Soy"], "lactose": "Low" },
     { "key": "taramosalata",   "match": "prefix", "contains": ["Fish"], "may": ["Gluten", "Wheat", "Milk", "Soy"], "lactose": "Low" },
     // "Schillerlocken" are smoked dogfish or cream-filled puff pastry
     { "key": "schillerlocke", "match": "part", "may": ["Fish", "Gluten", "Wheat", "Fructans", "Milk", "Egg"], "lactose": "High" },
@@ -1807,10 +1812,10 @@
     // Breadcrumbs and dip for the cutlet, no meat.
     { "key": "tonkatsupanko", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "endsName": true },
     { "key": "tonkatsu panko", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "together": true, "endsName": true },
-    { "key": "tonkatsupaniermehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "paniermehl", "endsName": true },
-    { "key": "tonkatsu paniermehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "paniermehl", "together": true, "endsName": true },
-    { "key": "tonkatsubroesel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "paniermehl", "endsName": true },
-    { "key": "tonkatsu broesel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "alternativesOf": "paniermehl", "together": true, "endsName": true },
+    { "key": "tonkatsupaniermehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "alternativesOf": "paniermehl", "endsName": true },
+    { "key": "tonkatsu paniermehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "alternativesOf": "paniermehl", "together": true, "endsName": true },
+    { "key": "tonkatsubroesel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "alternativesOf": "paniermehl", "endsName": true },
+    { "key": "tonkatsu broesel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Flour", "may": ["Rye"], "alternativesOf": "paniermehl", "together": true, "endsName": true },
     { "key": "tonkatsudip", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"], "endsName": true },
     { "key": "tonkatsu dip", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"], "together": true, "endsName": true },
     { "key": "lecithin",    "match": "part",   "may": ["Soy"] },
@@ -2648,8 +2653,8 @@
     { "key": "veggiewurst", "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
     { "key": "gemuesewurst","match": "part" },
     { "key": "sojaschnetzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
-    { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "gemueseschnitzel","match": "part", "may": ["Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Rye", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "gemueseschnitzel","match": "part", "may": ["Rye", "Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "hackfleisch", "match": "part", "meatForm": true, "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
@@ -2677,7 +2682,7 @@
         { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
     { "key": "hackepeter",  "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
     { "key": "hackbaell",   "match": "prefix", "meatForm": true, "contains": ["Meat"], "may": ["Pork"] },
-    { "key": "frikadelle",  "match": "part", "meatForm": true,   "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg"] },
+    { "key": "frikadelle",  "match": "part", "meatForm": true,   "contains": ["Meat", "Gluten", "Wheat"], "may": ["Rye", "Pork", "Egg"] },
     { "key": "bulette",     "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork", "Gluten", "Wheat", "Egg"] },
     { "key": "rind",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "rinde",       "match": "word" },
