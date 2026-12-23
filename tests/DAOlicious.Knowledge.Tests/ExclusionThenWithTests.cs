@@ -515,20 +515,20 @@ public sealed class ExclusionThenWithTests
 
     /// <summary>The pack makes the fish stricter, wherever the food stands and whether or not it is optional.</summary>
     [Theory]
-    [InlineData("lachs aus der dose mit oder ohne salz")]
-    [InlineData("lachs in der dose mit oder ohne salz")]
-    [InlineData("lachs in dosen mit oder ohne salz")]
-    [InlineData("lachs aus der dose mit oder ohne salz mit reis")]
-    [InlineData("reis mit oder ohne salz mit lachs aus der dose")]
-    [InlineData("reis mit lachs aus der dose mit oder ohne salz")]
-    [InlineData("reis mit oder ohne lachs aus der dose")]
-    [InlineData("reis mit oder ohne salz, mit lachs aus der dose")]
-    public void CannedFood_KeepsTheRatingOfTheCan(string line)
+    [InlineData("lachs aus der dose mit oder ohne salz", "lachs aus der dose mit oder ohne salz")]
+    [InlineData("lachs in der dose mit oder ohne salz", "lachs in der dose mit oder ohne salz")]
+    [InlineData("lachs in dosen mit oder ohne salz", "lachs in dosen mit oder ohne salz")]
+    [InlineData("lachs aus der dose mit oder ohne salz mit reis", "lachs aus der dose mit oder ohne salz mit reis")]
+    [InlineData("reis mit oder ohne salz mit lachs aus der dose", "reis mit oder ohne salz mit lachs aus der dose")]
+    [InlineData("reis mit lachs aus der dose mit oder ohne salz", "reis mit lachs aus der dose mit oder ohne salz")]
+    [InlineData("reis mit oder ohne lachs aus der dose", "reis mit oder ohne lachs aus der dose")]
+    [InlineData("reis mit oder ohne salz", "reis mit oder ohne salz, mit lachs aus der dose")]
+    public void CannedFood_KeepsTheRatingOfTheCan(string name, string line)
     {
         var kb = KnowledgeBase.Create(TestSighi.Load());
         var canned = kb.LookupProfile("lachs aus der dose", "lachs aus der dose")!.Histamine.Class;
 
-        Assert.True(kb.LookupProfile(line.Split(',')[0], line)!.Histamine.Class <= canned || IsHistamineOpen(kb, line.Split(',')[0], line));
+        Assert.True(kb.LookupProfile(name, line)!.Histamine.Class <= canned || IsHistamineOpen(kb, name, line));
     }
 
     /// <summary>Split at its "und" or "oder", a line no longer shows that the part in front joins two foods.</summary>
