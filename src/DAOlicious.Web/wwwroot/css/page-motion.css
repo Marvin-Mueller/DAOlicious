@@ -51,30 +51,45 @@ html:active-view-transition-type(seg)::view-transition-new(page) { animation: pa
 
 /* The recipe list after a filter: cards that stay glide to their new place, dropped ones fade out
    where they were and new ones fade in once there is room. The rest of the page cross-fades as
-   for a segment. The search row stays above the cards that pass under it. */
+   for a segment. The search row stays above the cards that pass under it, and the tab bar, which a
+   scrolled list had shrunk, shows its live self instead of a stretched picture. After a choice in
+   a sheet the cards wait until it is out of their way. */
+:root { --reflow-wait: 0ms; }
+html:active-view-transition-type(from-sheet) { --reflow-wait: var(--dur-fade); }
 html:active-view-transition-type(filter) [data-move-card] { view-transition-class: card; }
 html:active-view-transition-type(filter) .finder { view-transition-name: finder; }
 html:active-view-transition-type(filter)::view-transition-group(finder) { z-index: 3; }
+html:active-view-transition-type(filter)::view-transition-group(tabbar),
+html:active-view-transition-type(filter)::view-transition-new(tabbar) { animation: none; }
+html:active-view-transition-type(filter)::view-transition-old(tabbar) { display: none; }
 html:active-view-transition-type(filter)::view-transition-old(page) { animation: page-fade-out var(--dur-fade) var(--ease) var(--dur-fade) both; }
 html:active-view-transition-type(filter)::view-transition-new(page) { animation: page-fade-in var(--dur-fade) var(--ease) both; }
 html:active-view-transition-type(filter)::view-transition-group(*.card) {
     animation-duration: var(--dur-slow);
     animation-timing-function: var(--ease-soft);
+    animation-delay: var(--reflow-wait);
 }
-html:active-view-transition-type(filter)::view-transition-old(*.card):only-child { animation: page-fade-out var(--dur-fade) var(--ease) both; }
-html:active-view-transition-type(filter)::view-transition-new(*.card):only-child { animation: page-fade-in var(--dur) var(--ease) var(--dur-fast) both; }
+html:active-view-transition-type(filter)::view-transition-old(*.card):only-child { animation: page-fade-out var(--dur-fade) var(--ease) var(--reflow-wait) both; }
+html:active-view-transition-type(filter)::view-transition-new(*.card):only-child { animation: page-fade-in var(--dur) var(--ease) calc(var(--reflow-wait) + var(--dur-fast)) both; }
 
 /* The sheet the choice was made in is gone at once from the new page, so its picture sinks away
-   above everything; on wide screens and with reduced motion it fades. */
+   above everything while the dimming lifts; on wide screens and with reduced motion it fades. The
+   group moves, not the picture: the group carries the glass blur. */
 html:active-view-transition .sheet[popover] { transition: none; }
 html:active-view-transition-type(filter) .sheet:popover-open,
 html:active-view-transition-type(fade) .sheet:popover-open { view-transition-name: sheet; }
-html:active-view-transition::view-transition-group(sheet) { z-index: 4; }
-html:active-view-transition::view-transition-old(sheet):only-child { animation: page-sink var(--dur-page) var(--ease-exit) both; }
-html:active-view-transition-type(fade)::view-transition-old(sheet):only-child { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+html:active-view-transition-type(filter) .sheet:popover-open::backdrop,
+html:active-view-transition-type(fade) .sheet:popover-open::backdrop { view-transition-name: scrim; }
+html:active-view-transition::view-transition-group(scrim) { z-index: 4; animation: page-fade-out var(--dur-page) var(--ease) both; }
+html:active-view-transition::view-transition-group(sheet) { z-index: 5; animation: sheet-sink var(--dur) var(--ease-exit) both; }
+html:active-view-transition-type(fade)::view-transition-group(scrim),
+html:active-view-transition-type(fade)::view-transition-group(sheet) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+html:active-view-transition::view-transition-old(sheet),
+html:active-view-transition::view-transition-old(scrim) { animation: none; }
 @media (min-width: 48rem) {
-    html:active-view-transition::view-transition-old(sheet):only-child { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+    html:active-view-transition::view-transition-group(sheet) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
 }
+@keyframes sheet-sink { to { translate: 0 110%; } }
 
 /* The cooking mode rises from below like a sheet and sinks back down when it closes. */
 /* Reduced motion: the pages cross-fade (--dur-fade stays above 0), nothing moves. */

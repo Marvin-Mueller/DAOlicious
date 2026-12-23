@@ -75,7 +75,7 @@ test('Cards glide to their new place when a filter comes and goes, every time', 
     await settled(page);
   }
   const seen = await reflows(page);
-  expect(seen.map(r => r.type)).toEqual(['filter', 'filter', 'filter', 'filter']);
+  expect(seen.map(r => r.type)).toEqual(['filter,from-sheet', 'filter', 'filter,from-sheet', 'filter']);
   for (const [i, move] of seen.entries()) {
     expect(move.glided, `move ${i + 1}`).toBeGreaterThan(0);
     expect(i % 2 === 0 ? move.left : move.came, `move ${i + 1}`).toBeGreaterThan(0);
@@ -91,7 +91,7 @@ test('Another order moves the cards, back, a reload and typing do not', async ({
   await expect(page.locator('#sort-sheet')).toBeHidden();
   await expect.poll(() => reflows(page)).toHaveLength(1);
   await settled(page);
-  expect((await reflows(page))[0]).toMatchObject({ type: 'filter' });
+  expect((await reflows(page))[0]).toMatchObject({ type: 'filter,from-sheet' });
   expect((await reflows(page))[0].glided).toBeGreaterThan(0);
 
   await page.goBack();

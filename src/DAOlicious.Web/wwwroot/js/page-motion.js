@@ -68,14 +68,14 @@
         const inSheet = back !== null && new URL(back, location.href).pathname === location.pathname;
         const inSeg = !!link?.closest('.segmented') && !link.closest('[popover]');
         const inTheme = !!link?.closest('[data-theme-switch]') && link.getAttribute('aria-current') !== 'page';
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, inTheme, inFilter: changesList(link), x: e.clientX, y: e.clientY, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, inTheme, inFilter: changesList(link), fromSheet: !!link.closest('[popover]'), x: e.clientX, y: e.clientY, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
     }, true);
 
     // "Anzeigen" in the open filter sheet. The live search sends the same form while typing, and
     // Enter in its field names the same button: neither moves the list.
     document.addEventListener('submit', e => {
         const shows = e.submitter?.matches('[data-filter-apply]') && e.submitter.closest(':popover-open');
-        tap = shows ? { inFilter: true, at: Date.now() } : null;
+        tap = shows ? { inFilter: true, fromSheet: true, at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -286,7 +286,9 @@
                 resolve();
             };
         });
-        const transition = document.startViewTransition({ update, types: [reduced() ? 'fade' : morph ? (move === 'rise' ? 'cook' : 'uncook') : move] });
+        const types = [reduced() ? 'fade' : morph ? (move === 'rise' ? 'cook' : 'uncook') : move];
+        if (reflow && recentTap.fromSheet) types.push('from-sheet');
+        const transition = document.startViewTransition({ update, types });
         running = transition;
         // A stored page can land before the browser has taken its picture of the old one and
         // called `update`. There is nothing left to move from, and waiting for a landing that
