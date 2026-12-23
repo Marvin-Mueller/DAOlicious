@@ -288,11 +288,15 @@ case goes with `H=` into the golden set, which runs through the real parser
 **Offered free-from words**: "Mehl, bei Bedarf glutenfrei" is ordinary flour. A free-from word next to
 "bei Bedarf", "evtl.", "ggf.", "falls nötig", "optional", "wahlweise", "gerne", "nach/auf Wunsch", "auch" or
 "nicht" frees nothing (`OfferedFreeWords`), and neither does an offered "ohne ..." ("bei Bedarf ohne
-Nüsse"). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf" and "Mehl,
-glutenfrei, nach Bedarf" (the amount), "Nudeln (glutenfrei), bei Bedarf mehr", "Nudeln (glutenfrei, auch
-vegan)", and "evtl. vegane Butter" at the start of a line (the butter may be left out). A "nicht" ends at
-a comma: "Brot (nicht vegan, glutenfrei)" is gluten-free. Behind "oder" the offer is an alternative:
-"Mehl oder ggf. glutenfreies Mehl" offers the gluten-free flour as a pick with its own load.
+Nüsse"). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf", "Mehl,
+glutenfrei, nach Bedarf" and "Mehl nach Bedarf, glutenfrei" (the amount), "Nudeln (glutenfrei), bei Bedarf
+mehr", "Nudeln (glutenfrei, auch vegan)", and "evtl. vegane Butter" at the start of a line (the butter may be
+left out). In "Nudeln (glutenfrei, gerne auch vegan)" only the "vegan" is offered. A "nicht" ends at
+a comma: "Brot (nicht vegan, glutenfrei)" is gluten-free. Behind "oder", "/" or "bzw." the offer is an
+alternative: "Mehl oder ggf. glutenfreies Mehl" offers the gluten-free flour as a pick with its own load, but
+"normales oder evtl. glutenfreies Mehl" names one food and stays flour. A shared first part keeps its
+meaning: "laktose- und evtl. glutenfreie Kekse" are lactose-free. Where it could be a food ("Weizen- und
+evtl. glutenfreie Nudeln"), it is read as that food, also in "milch- und evtl. glutenfreies Brot".
 
 ## Dose data (`trait-doses.json`, ADR 0028)
 

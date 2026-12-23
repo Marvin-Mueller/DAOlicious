@@ -57,10 +57,13 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        (canonicalName, rawText) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
-        return AlternativesOf(canonicalName) is { } alternatives
-            ? EitherOrProfile(alternatives)
-            : SingleProfile(canonicalName, rawText);
+        if (AlternativesOf(OfferedFreeWords.DropFromChoice(canonicalName, rawText ?? string.Empty)) is { } alternatives)
+        {
+            return EitherOrProfile(alternatives);
+        }
+
+        var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
+        return SingleProfile(name, line);
     }
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
@@ -188,7 +191,7 @@ public sealed partial class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName, string rawText) =>
-        DisplayName(OfferedFreeWords.Drop(canonicalName ?? string.Empty, rawText ?? string.Empty).Name);
+        DisplayName(OfferedFreeWords.DropFromChoice(canonicalName ?? string.Empty, rawText ?? string.Empty));
 
     private string SingleDisplayName(string canonicalName)
     {
@@ -257,12 +260,18 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        var choice = OfferedFreeWords.DropFromChoice(canonicalName, rawText ?? string.Empty);
+        if (AlternativesOf(choice) is { } alternatives)
+        {
+            return From(canonicalName, EitherOrSubstitutions(choice, alternatives, context));
+        }
+
         var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
-        var swaps = AlternativesOf(name) is { } alternatives
-            ? EitherOrSubstitutions(name, alternatives, context)
-            : SingleSubstitutions(name, line, context);
-        return name == canonicalName ? swaps : [.. swaps.Select(s => s with { FromCanonical = canonicalName })];
+        return From(canonicalName, SingleSubstitutions(name, line, context));
     }
+
+    private static IReadOnlyList<Substitution> From(string canonicalName, IReadOnlyList<Substitution> swaps) =>
+        swaps.All(s => s.FromCanonical == canonicalName) ? swaps : [.. swaps.Select(s => s with { FromCanonical = canonicalName })];
 
     private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)
     {

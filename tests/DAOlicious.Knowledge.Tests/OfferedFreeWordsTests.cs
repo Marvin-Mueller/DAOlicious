@@ -49,6 +49,7 @@ public sealed class OfferedFreeWordsTests
     [InlineData("Mehl (gerne glutenfrei)")]
     [InlineData("Mehl (für Allergiker glutenfrei)")]
     [InlineData("Mehl oder nicht glutenfreies Mehl")]
+    [InlineData("Mehl (nach Bedarf, glutenfrei)")]
     public void GlutenFreeIsPossibleOrNotMeant_KeepsTheGluten(string line) =>
         Assert.True(Matcher.Match("mehl", line).Contains.HasFlag(FoodTraits.Gluten));
 
@@ -65,6 +66,10 @@ public sealed class OfferedFreeWordsTests
     [InlineData("mehl", "Mehl (laktosefrei, auch glutenfrei)")]
     [InlineData("mehl", "Mehl, glutenfrei, nach Bedarf")]
     [InlineData("mehl", "Mehl (Type 405), glutenfrei, nach Belieben")]
+    [InlineData("mehl", "100 g Mehl nach Bedarf, glutenfrei")]
+    [InlineData("salz und glutenfreie nudeln", "Salz nach Bedarf, glutenfreie Nudeln")]
+    [InlineData("nudeln", "Nudeln (glutenfrei, gerne auch vegan)")]
+    [InlineData("gluten- und evtl. laktosefreie kekse", "200 g gluten- und evtl. laktosefreie Kekse")]
     [InlineData("brot", "Brot (nicht vegan, glutenfrei)")]
     [InlineData("laktose- und glutenfreie kekse", "evtl. laktose- und glutenfreie Kekse")]
     public void CertainGlutenFree_StaysFree(string name, string line) =>
@@ -92,6 +97,28 @@ public sealed class OfferedFreeWordsTests
         Assert.Equal("Vegane kekse", Knowledge.DisplayName("vegane und evtl. glutenfreie kekse", "200 g vegane und evtl. glutenfreie Kekse"));
         Assert.Equal(Knowledge.DisplayName("glutenfreies mehl"), Knowledge.DisplayName("glutenfreies mehl", "200 g glutenfreies Mehl"));
     }
+
+    /// <summary>"laktose-" in front of the offer gets the end it shares with it, a food in front of it the noun.</summary>
+    [Theory]
+    [InlineData("laktose- und ggf. glutenfreie kekse", "200 g laktose- und ggf. glutenfreie Kekse", "Laktosefreie kekse")]
+    [InlineData("laktose- und evtl. glutenfreie kekse", "200 g laktose- und evtl. glutenfreie Kekse", "Laktosefreie kekse")]
+    [InlineData("gluten- und evtl. laktosefreie kekse", "200 g gluten- und evtl. laktosefreie Kekse", "Glutenfreie kekse")]
+    [InlineData("gluten- und evtl. laktose- und eifreie kekse", "200 g gluten- und evtl. laktose- und eifreie Kekse", "Glutenfreie kekse")]
+    [InlineData("gluten- und bei bedarf laktosefreies brot", "gluten- und bei Bedarf laktosefreies Brot", "Glutenfreies brot")]
+    [InlineData("gluten-, aber nicht laktosefreies brot", "gluten-, aber nicht laktosefreies Brot", "Glutenfreies brot")]
+    [InlineData("vollkorn- und evtl. glutenfreie nudeln", "200 g Vollkorn- und evtl. glutenfreie Nudeln", "Vollkorn-nudeln")]
+    [InlineData("weizen- und evtl. glutenfreie nudeln", "200 g Weizen- und evtl. glutenfreie Nudeln", "Weizen-nudeln")]
+    [InlineData("müsli und nicht ohne nüsse", "Müsli und nicht ohne Nüsse", "Müsli")]
+    public void OfferBetweenSharedParts_LeavesAWholeName(string name, string line, string shown)
+    {
+        Assert.Equal(shown, Knowledge.DisplayName(name, line));
+        Assert.All(Knowledge.FindAll(name, line, CookingContext.Any), s => Assert.DoesNotContain("- und", s.ToDisplay, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void FoodInFrontOfTheOffer_IsNotReadAsFree() =>
+        Assert.True(Knowledge.LookupProfile("weizen- und evtl. glutenfreie nudeln", "Weizen- und evtl. glutenfreie Nudeln")!
+            .Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
 
     [Theory]
     [InlineData("butter", "Butter, bei Bedarf vegan", FoodTraits.Milk)]
@@ -133,11 +160,43 @@ public sealed class OfferedFreeWordsTests
         Assert.False(both.Contains.HasFlag(FoodTraits.Gluten));
     }
 
-    private static IntoleranceProfile PickOf(string name, string shown)
+    /// <summary>The names as the parser delivers them: it turns "/" and "bzw." into " oder " and drops notes in brackets.</summary>
+    [Theory]
+    [InlineData("haferflocken oder ggf. glutenfreie haferflocken", "100 g Haferflocken / ggf. glutenfreie Haferflocken", "Glutenfreie haferflocken")]
+    [InlineData("haferflocken oder evtl. glutenfreie haferflocken", "100 g Haferflocken/evtl. glutenfreie Haferflocken", "Glutenfreie haferflocken")]
+    [InlineData("haferflocken oder glutenfreie haferflocken", "100 g Haferflocken oder (bei Bedarf) glutenfreie Haferflocken", "Glutenfreie haferflocken")]
+    [InlineData("mehl oder ggf. glutenfreies mehl", "Mehl / ggf. glutenfreies Mehl", "Glutenfreies mehl")]
+    [InlineData("mehl oder ggf. glutenfreies mehl", "Mehl bzw. ggf. glutenfreies Mehl", "Glutenfreies mehl")]
+    [InlineData("mehl oder 200 g ggf. glutenfreies mehl", "Mehl oder 200 g ggf. glutenfreies Mehl", "200 g glutenfreies mehl")]
+    [InlineData("mehl oder - bei bedarf - glutenfreies mehl", "Mehl oder - bei Bedarf - glutenfreies Mehl", "Glutenfreies mehl")]
+    [InlineData("mehl oder stärke / ggf. glutenfreies mehl", "Mehl oder Stärke / ggf. glutenfreies Mehl", "Glutenfreies mehl")]
+    [InlineData("glutenfreies mehl oder glutenfreie haferflocken", "200 g evtl. glutenfreies Mehl oder glutenfreie Haferflocken", "Glutenfreie haferflocken")]
+    [InlineData("butter oder ggf. vegane butter", "100 g Butter / ggf. vegane Butter", "Vegane butter")]
+    [InlineData("hackfleisch oder vegetarisches hack", "200 g Hackfleisch oder (wahlweise) vegetarisches Hack", "Vegetarisches hack")]
+    public void OfferedAlternative_StaysAPickHoweverTheLineJoinsIt(string name, string line, string shown)
     {
-        Assert.NotEqual(FoodTraits.None, Knowledge.LookupProfile(name, name)!.Contains & (FoodTraits.Gluten | FoodTraits.Milk));
+        var pick = PickOf(name, shown, line);
+        Assert.Equal(FoodTraits.None, pick.Contains & (FoodTraits.Gluten | FoodTraits.Milk | FoodTraits.Meat));
+        Assert.EndsWith(" oder " + shown, Knowledge.DisplayName(name, line), StringComparison.Ordinal);
+    }
+
+    /// <summary>Only a food of its own is a pick: elsewhere on an either-or line the offer frees nothing.</summary>
+    [Theory]
+    [InlineData("glutenfreies mehl oder haferflocken", "200 g evtl. glutenfreies Mehl oder Haferflocken")]
+    [InlineData("glutenfreies mehl oder glutenfreie haferflocken", "200 g evtl. glutenfreies Mehl oder glutenfreie Haferflocken")]
+    [InlineData("glutenfreie oder vegane kekse", "200 g evtl. glutenfreie oder vegane Kekse")]
+    [InlineData("normales oder evtl. glutenfreies mehl", "200 g normales oder evtl. glutenfreies Mehl")]
+    [InlineData("normales oder evtl. glutenfreies mehl", "200 g normales / evtl. glutenfreies Mehl")]
+    [InlineData("milch oder mehl und glutenfreie nudeln", "Milch oder Mehl und evtl. glutenfreie Nudeln")]
+    public void OfferThatIsNoPick_KeepsTheGluten(string name, string line) =>
+        Assert.True(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(FoodTraits.Gluten));
+
+    private static IntoleranceProfile PickOf(string name, string shown, string? line = null)
+    {
+        line ??= name;
+        Assert.NotEqual(FoodTraits.None, Knowledge.LookupProfile(name, line)!.Contains & (FoodTraits.Gluten | FoodTraits.Milk | FoodTraits.Meat));
         var pick = Assert.Single(
-            Knowledge.FindAll(name, name, CookingContext.Any),
+            Knowledge.FindAll(name, line, CookingContext.Any),
             s => s.Note == KnowledgeBase.EitherOrNote && s.ToDisplay == shown);
         return Knowledge.LookupProfile(pick.Fixes!.SubstituteKey!, pick.ToDisplay)!;
     }

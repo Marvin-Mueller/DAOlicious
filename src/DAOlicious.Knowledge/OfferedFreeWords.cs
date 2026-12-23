@@ -11,7 +11,7 @@ namespace DAOlicious.Knowledge;
 /// wordings are clear enough to stay: "evtl. vegane Butter" at the start of a line, where the
 /// butter may be left out and not the "vegan" (as in structural_role.py); "glutenfreies Mehl nach
 /// Bedarf" and "Mehl, glutenfrei, nach Bedarf", which are about the amount; and an alternative
-/// ("oder evtl. glutenfreies Mehl"), which is rated on its own (<see cref="WithoutOffer"/>).
+/// ("oder evtl. glutenfreies Mehl"), but only where it is rated on its own (<see cref="DropFromChoice"/>).
 /// </summary>
 internal static partial class OfferedFreeWords
 {
@@ -57,10 +57,19 @@ internal static partial class OfferedFreeWords
 
     private const string Without = @"ohne(?!\p{L})[^,;()]*?(?=(?<!\p{L})mit(?!\p{L})|[,;()]|\z)";
 
-    /// <summary>The "und" of "vegane und evtl. glutenfreie Kekse", which joins nothing once the offer is gone.</summary>
-    private const string JoinedToFree = "(?:(?<=" + FreeWord + @")\s*(?:,|/|&|\+|(?:und|sowie)(?!\p{L}))\s*)?";
+    private const string JoinerOrBut = @"\s{0,3}(?:(?:,\s{0,3})?aber(?!\p{L})|,|" + CloseJoiner + @")\s{0,3}";
+
+    /// <summary>The joiner of "vegane und evtl. glutenfreie Kekse" or "normale oder ggf. glutenfreie Nudeln", which joins nothing once the offer is gone.</summary>
+    private const string JoinedToFree = "(?:(?<=" + FreeWord + @"|(?<!\p{L})normale[mnrs]?)" + JoinerOrBut + ")?";
+
+    private const string NotMeant = "nicht|keine?[mnrs]?";
 
     private const string OfferGap = @")\.?(?:\s*\)\s*|[\s:,(–-]+)" + Filler;
+
+    /// <summary>Loads that are no food: "Laktose-" in front of "und glutenfrei" can only mean lactose-free.</summary>
+    private const string NoFood = "(?:laktose|lactose|gluten|fruktose|fructose|histamin|sorbit|kasein|casein|allergen)";
+
+    private const string PickAmount = @"(?<amount>\d[\d\s.,/½¼¾–-]{0,9}\p{L}{1,12}\.?\s{1,3})?";
 
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
@@ -68,67 +77,144 @@ internal static partial class OfferedFreeWords
     public static (string Name, string Line) Drop(string canonicalName, string rawText)
     {
         var line = DropFrom(rawText);
-        var name = DropFrom(canonicalName);
-        if (line == rawText)
+        return (DropFrom(canonicalName, OfferedIn(rawText, line, line)), line);
+    }
+
+    /// <summary>
+    /// The name of an either-or line whose alternatives are rated one by one: in "Haferflocken oder ggf.
+    /// glutenfreie Haferflocken" whoever picks the second one takes the gluten-free kind, so the words
+    /// that start an alternative stay. This goes by the name, where the parser has already turned "/",
+    /// "bzw." and "(oder ...)" into " oder ". Any other name is read as in <see cref="Drop"/>.
+    /// </summary>
+    public static string DropFromChoice(string canonicalName, string rawText)
+    {
+        var parts = ChoiceRegex().Split(canonicalName);
+        var line = DropFrom(rawText);
+        if (parts.Length < 2)
         {
-            return (name, line);
+            return DropFrom(canonicalName, OfferedIn(rawText, line, line));
         }
 
-        // The parser drops the "evtl." of "200 g evtl. glutenfreies Mehl" from the name, so the name also
-        // loses a word that the line only offers and says nowhere else.
-        var certain = FreeStems(line);
-        var offered = FreeStems(rawText).Except(certain).ToHashSet(StringComparer.Ordinal);
-        var rest = Tidy(OneOfferRegex().Replace(name, m => offered.Contains(StemOf(m.Groups["word"].Value)) ? " " : m.Value));
-        return (rest.Length > 0 ? rest : name, line);
+        var inFront = LineChoiceRegex().Match(line) is { Success: true } word ? word : LineSlashRegex().Match(line);
+        var first = DropFrom(parts[0], OfferedIn(rawText, line, inFront.Success ? line[..inFront.Index] : line));
+        var offered = OfferedIn(rawText, line, line);
+        return string.Join(" oder ", parts.Skip(1).Select(part => DropBehindPick(part, offered)).Prepend(first));
     }
 
     /// <summary>
     /// An alternative of an either-or line without the word that offers it: in "Mehl oder ggf.
     /// glutenfreies Mehl" the cook who takes the second one takes gluten-free flour.
     /// </summary>
-    public static string WithoutOffer(string alternative) => LeadingOfferRegex().Replace(alternative, string.Empty);
+    public static string WithoutOffer(string alternative) => LeadingOfferRegex().Replace(alternative, "${amount}");
+
+    private static string DropBehindPick(string part, HashSet<string> offered)
+    {
+        var pick = PickRegex().Match(part).Length;
+        return pick == part.Length ? part : $"{part[..pick]} {DropFrom(part[pick..], offered).TrimStart()}".TrimStart();
+    }
+
+    /// <summary>
+    /// The parser drops the "evtl." of "200 g evtl. glutenfreies Mehl" from the name, so the name also
+    /// loses a word that the line offers and does not say for certain.
+    /// </summary>
+    private static HashSet<string> OfferedIn(string rawText, string line, string certain) =>
+        line == rawText ? [] : FreeStems(rawText).Except(FreeStems(certain)).ToHashSet(StringComparer.Ordinal);
+
+    private static string DropFrom(string name, HashSet<string> offered)
+    {
+        var text = DropFrom(name);
+        if (offered.Count == 0)
+        {
+            return text;
+        }
+
+        var rest = OneOfferRegex().Replace(text, m => offered.Contains(StemOf(m.Groups["word"].Value)) ? " " : m.Value);
+        var tidy = rest == text ? text : Tidy(rest);
+        return tidy.Length > 0 ? tidy : text;
+    }
 
     private static string DropFrom(string text)
     {
-        var meant = NegatedRegex().Replace(text, " ");
+        var whole = SharedFirstPartRegex().Replace(text, WithItsOwnEnd);
+        var meant = NegatedRegex().Replace(whole, " ");
         var certain = InFrontRegex().Replace(meant, m => IsClear(m, meant) ? m.Value : " ");
         var rest = BehindRegex().Replace(certain, m => IsAmount(m, certain) ? m.Value : " ");
         var tidy = rest == text ? text : Tidy(rest);
         return tidy.Length > 0 ? tidy : text;
     }
 
-    /// <summary>True where the word belongs to a food that may be left out, or to an alternative.</summary>
-    private static bool IsClear(Match offer, string text)
-    {
-        // Only the last few letters, so that a long line with many offers stays cheap.
-        var wordInFront = text[Math.Max(0, offer.Index - 24)..offer.Index];
-        return AlternativeRegex().IsMatch(wordInFront)
-            || (offer.Groups["leavesOut"].Success
-                && !text.Take(offer.Index).Any(char.IsLetterOrDigit)
-                && NamesFoodRegex().IsMatch(text, offer.Groups["free"].Index + offer.Groups["free"].Length));
-    }
+    /// <summary>
+    /// "Laktose- und evtl. glutenfreie Kekse" are lactose-free ones, so the first part gets the end it
+    /// shares with the offer. Behind a food ("Weizen- und evtl. glutenfreie Nudeln") the end is the noun.
+    /// </summary>
+    private static string WithItsOwnEnd(Match first) =>
+        first.Groups["nofood"].Success && first.Groups["frei"].Success
+            ? $"{first.Groups["first"].Value}frei{first.Groups["end"].Value}{first.Groups["joiner"].Value}"
+            : first.Groups["first"].Value + "- ";
+
+    /// <summary>True where the words in front are about a food that may be left out, or about its amount.</summary>
+    private static bool IsClear(Match offer, string text) =>
+        (AmountInFrontRegex().IsMatch(offer.Value) && IsOutsideBrackets(offer.Index, text))
+        || (offer.Groups["leavesOut"].Success
+            && !text.Take(offer.Index).Any(char.IsLetterOrDigit)
+            && NamesFoodRegex().IsMatch(text, offer.Groups["free"].Index + offer.Groups["free"].Length));
 
     /// <summary>"Mehl, glutenfrei, nach Bedarf": behind a comma of its own, outside a note in brackets, it says how much.</summary>
-    private static bool IsAmount(Match offer, string text)
+    private static bool IsAmount(Match offer, string text) =>
+        offer.Groups["amount"].Success && IsOutsideBrackets(offer.Groups["amount"].Index, text);
+
+    private static bool IsOutsideBrackets(int index, string text)
     {
-        var before = text.AsSpan(0, offer.Groups["amount"].Index);
-        return offer.Groups["amount"].Success && before.LastIndexOf('(') <= before.LastIndexOf(')');
+        var before = text.AsSpan(0, index);
+        return before.LastIndexOf('(') <= before.LastIndexOf(')');
     }
 
     private static IEnumerable<string> FreeStems(string text) => FreeWordRegex().Matches(text).Select(m => StemOf(m.Value));
 
     private static string StemOf(string freeWord) => EndingRegex().Replace(TraitMatcher.Fold(freeWord), string.Empty);
 
-    private static string Tidy(string text) => SpacesRegex().Replace(text, " ").Trim();
+    /// <summary>Also joins "Vollkorn- Nudeln" and takes the "und" away that has nothing behind it any more.</summary>
+    private static string Tidy(string text) =>
+        LooseEndRegex().Replace(SplitCompoundRegex().Replace(SpacesRegex().Replace(text, " "), string.Empty), string.Empty).Trim();
 
     [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + InFront + OfferGap + "(?:" + Without + "|" + FreeWords + ")", Options)]
     private static partial Regex InFrontRegex();
 
-    [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:nicht|keine?[mnrs]?" + OfferGap + "(?:" + Without + "|" + NegatedWords + ")", Options)]
+    [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + NotMeant + OfferGap + "(?:" + Without + "|" + NegatedWords + ")", Options)]
     private static partial Regex NegatedRegex();
 
-    [GeneratedRegex(@"\A(?:" + InFront + OfferGap + "(?=" + SharedFree + FreeWord + ")", Options)]
+    /// <summary>"ggf. ", "- bei Bedarf - " or "200 g ggf. " in front of the free-from word that starts an alternative.</summary>
+    [GeneratedRegex(@"\A" + PickAmount + @"[^\p{L}\d]{0,5}(?:" + InFront + OfferGap + "(?=" + SharedFree + FreeWord + ")", Options)]
     private static partial Regex LeadingOfferRegex();
+
+    [GeneratedRegex(@"\A" + PickAmount + @"[^\p{L}\d]{0,5}(?:(?:" + InFront + OfferGap + ")?" + FreeWords, Options)]
+    private static partial Regex PickRegex();
+
+    /// <summary>
+    /// The " oder " between two foods, not the one inside "glutenfreie oder vegane Kekse" or "laktose- oder
+    /// glutenfrei", and the " / " the parser leaves in front of a third food.
+    /// </summary>
+    [GeneratedRegex("(?<!" + FreeWord + @"|\p{L}-) oder | oder (?!" + SharedFree + FreeWord + ")| / (?=(?:" + InFront + OfferGap + SharedFree + FreeWord + ")", Options)]
+    private static partial Regex ChoiceRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:oder|alternativ|ersatzweise|bzw\.?)(?!\p{L})", Options)]
+    private static partial Regex LineChoiceRegex();
+
+    [GeneratedRegex(@"(?<!\d)/(?!\d)")]
+    private static partial Regex LineSlashRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})(?<first>(?<nofood>" + NoFood + @")|\p{L}+)-(?<joiner>" + JoinerOrBut + ")(?=(?:" + InFront + "|" + NotMeant + OfferGap
+        + SharedFree + @"(?:\p{L}+-?(?<frei>frei)(?<end>e[mnrs]?)?(?!\p{L})|" + FreeWord + "))", Options)]
+    private static partial Regex SharedFirstPartRegex();
+
+    [GeneratedRegex(@"\Anach\s+(?:bedarf|belieben)\s*,", Options)]
+    private static partial Regex AmountInFrontRegex();
+
+    [GeneratedRegex(@"(?<=\p{L}-) (?!(?:und|oder|sowie|bzw|aber)(?!\p{L}))(?=\p{L})", Options)]
+    private static partial Regex SplitCompoundRegex();
+
+    [GeneratedRegex(@"(?: ?(?:,|/|&|\+|(?<!\p{L})(?:und|oder|sowie|bzw\.?|aber))){1,3} ?\z", Options)]
+    private static partial Regex LooseEndRegex();
 
     /// <summary>Only up to the end of the note: "Nudeln (glutenfrei), bei Bedarf mehr" are gluten-free.</summary>
     [GeneratedRegex(FreeWords + @"(?:(?<amount>\s*,\s*(?=nach\s+(?:bedarf|belieben)))|[\s:,(–-]+)" + Behind + @"(?!\p{L})\.?(?=\s*(?:[,;.:)]|\z|(?:verwenden|nehmen|benutzen|kaufen)(?!\p{L})))", Options)]
@@ -140,9 +226,6 @@ internal static partial class OfferedFreeWords
     /// <summary>One free-from word with its shared first parts ("laktose- und glutenfreies") and what joined it to the others.</summary>
     [GeneratedRegex("(?:(?<=" + FreeWord + ")" + Joiner + ")?" + SharedFree + "(?<word>" + FreeWord + ")(?:" + Joiner + "(?=" + SharedFree + FreeWord + "))?", Options)]
     private static partial Regex OneOfferRegex();
-
-    [GeneratedRegex(@"(?<!\p{L})(?:oder|alternativ|ersatzweise|bzw\.?)[\s:]*\z", Options)]
-    private static partial Regex AlternativeRegex();
 
     /// <summary>The food behind "vegane" or "laktose- und glutenfreie"; the bare "vegan" names none.</summary>
     [GeneratedRegex(@"\G(?:(?<=e[mnrs]?)\s+|(?<=-))\p{L}", Options)]
