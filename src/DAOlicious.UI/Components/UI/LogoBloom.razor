@@ -1,0 +1,14 @@
+@* The mark with six petals behind it that open once (class "is-blooming", js/eggs.js): at the
+   bottom of help on a tap, and as the pull-to-refresh logo. Decorative. *@
+<span class="logo-bloom @Class" aria-hidden="true">
+    @for (var i = 0; i < 6; i++)
+    {
+        <i class="logo-bloom__petal" style="--petal: @(i * 60)deg"></i>
+    }
+    <BrandMark Class="logo-bloom__mark" />
+</span>
+
+@code {
+    /// <summary>Extra class at the place of use.</summary>
+    [Parameter] public string? Class { get; set; }
+}

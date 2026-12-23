@@ -15,6 +15,12 @@ public sealed class WeekFillMode
     /// <summary>Form value of the "Surprise me" button (<c>mode=geschmeckt</c>).</summary>
     public const string LikedValue = "geschmeckt";
 
+    /// <summary>Form value of a shake on the week plan: one free evening, a dish by chance.</summary>
+    public const string DiceValue = "wuerfel";
+
+    /// <summary>Form field with the number that was rolled; it picks the dish.</summary>
+    public const string RollField = "roll";
+
     /// <summary>Classic "Fill the week": every green dinner of the list.</summary>
     public static readonly WeekFillMode Plain = new(r => r.Verdict == Verdict.Green, string.Empty);
 
@@ -51,6 +57,28 @@ public sealed class WeekFillMode
 
     /// <summary>Mode from the posted form value; anything unknown is the plain fill.</summary>
     public static bool IsLiked(string? value) => string.Equals(value, LikedValue, StringComparison.Ordinal);
+
+    /// <summary>The dishes of the plain fill in an order the roll decides, so every shake can bring another one.</summary>
+    /// <param name="roll">The rolled number as posted.</param>
+    public static WeekFillMode Dice(string? roll) => new(Plain.Keeps, $"{DiceValue}{roll}|");
+
+    /// <summary>The mode a posted fill form asks for; anything unknown is the plain fill.</summary>
+    /// <param name="form">The posted form.</param>
+    /// <param name="extras">Household changes per recipe id, for <see cref="Liked"/>.</param>
+    /// <param name="party">People of the party under "Today for", for <see cref="Liked"/>.</param>
+    public static WeekFillMode Of(IFormCollection form, IReadOnlyDictionary<string, RecipeExtras> extras, IReadOnlyList<PersonProfile> party)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        return form[MealPlanEndpoints.ModeParam].ToString() switch
+        {
+            LikedValue => Liked(extras, party),
+            DiceValue => Dice(form[RollField]),
+            _ => Plain,
+        };
+    }
+
+    /// <summary>Whether the posted form value is a roll of the dice.</summary>
+    public static bool IsDice(string? value) => string.Equals(value, DiceValue, StringComparison.Ordinal);
 
     /// <summary>Whether the mode may pick this evaluated recipe at all.</summary>
     public bool Keeps(RecipeListItem recipe) => _keep(recipe);

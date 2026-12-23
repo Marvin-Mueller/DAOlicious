@@ -376,7 +376,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         var own = html.IndexOf($"value=\"{ProfileStore.DefaultId}\"", StringComparison.Ordinal);
         var other = html.IndexOf($"value=\"{LactoseOnly.Id}\"", StringComparison.Ordinal);
         Assert.True(pill > 0 && sheet > pill && own > sheet && other > own);
-        Assert.Contains("Für <strong>Haushalt</strong>", html, StringComparison.Ordinal);
+        Assert.Matches("(Für|Mitternachtssnack für) <strong>Haushalt</strong>", WebUtility.HtmlDecode(html)); // the clock is real
         // Guests are counted right in the sheet, which says they only change the amounts.
         Assert.Contains("name=\"guests\"", html, StringComparison.Ordinal);
         Assert.Contains("Zählen nur für die Mengen", html, StringComparison.Ordinal);
