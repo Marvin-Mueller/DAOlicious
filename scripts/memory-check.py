@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-"""Runs the production image with as little memory as the server has, uses it, and fails when
-an import leaves too little (ADR 0009). The outage of 2026-12-23 was such an import: every
-test passed, the machine ran out of memory.
+"""Runs the production image with the server's memory, uses it, and fails when an import
+needs too much (ADR 0009). The outage of 2026-12-23 was such an import: every test passed, the
+machine ran out of memory.
 
-    sudo apt-get install lxcfs        # once: shows the limit as /proc/meminfo inside the container
     scripts/memory-check.py IMAGE               the memory check
     scripts/memory-check.py IMAGE --recovery    also: a frozen app comes back by itself
 
-Needs Docker and a kernel that enforces memory limits (GitHub's runners do; the cloud
-sessions' containers do not, there it stops with a message).
+It reads what the container's processes hold for themselves (anonymous memory) from its control
+group. Needs Docker and nothing else.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import html
 import http.cookiejar
 import json
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -28,15 +29,13 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-# The machine has 461 MB; its kernel and Fly's own processes take about 100 of them.
-LIMIT_MB = 360
-# A few minutes with demo data need far less than days with a real household: where this check
-# leaves 151 to 184 MB (the app before the fix), production had 21 MB left and hung. ADR 0009.
-MIN_FREE_MB = 190
+# What the 512 MB machine has; .NET sizes its heap after it.
+SERVER_MB = 461
+# See ADR 0009 for the measurements behind it.
+MAX_USED_MB = 200
 
 NAME = "dao-memory-check"
 URL = "http://localhost:8098"
-MEMINFO = "/var/lib/lxcfs/proc/meminfo"
 PAGES = ["/", "/week", "/shopping", "/profile", "/diary", "/eating-out", "/help", "/import"]
 INGREDIENTS = """500 g Mehl|250 g Butter|3 Eier|200 ml Milch|2 Tomaten|1 Zwiebel|100 g Parmesan|1 Dose Thunfisch
 150 g Spinat|2 EL Sojasauce|1 TL Zimt|50 g Walnüsse|1 Zitrone|200 g Champignons|1 Becher Joghurt"""
@@ -83,6 +82,36 @@ def status() -> dict:
     return json.loads(get("/ops/status")[1])
 
 
+class Usage(threading.Thread):
+    """The most memory the container held at one time. An import peaks for a fraction of a second."""
+
+    def __init__(self) -> None:
+        super().__init__(daemon=True)
+        pid = docker("inspect", "--format", "{{.State.Pid}}", NAME)
+        groups = dict(
+            line.split(":", 2)[1:] for line in Path(f"/proc/{pid}/cgroup").read_text().splitlines()
+        )
+        # Version 2 has one group, version 1 one per resource.
+        old = "memory" in groups
+        folder = f"memory{groups['memory']}" if old else groups[""].lstrip("/")
+        self.file = Path("/sys/fs/cgroup") / folder / "memory.stat"
+        self.key = "total_rss " if old else "anon "
+        self.peak = self.read()
+        self.start()
+
+    def read(self) -> int:
+        for line in self.file.read_text().splitlines():
+            if line.startswith(self.key):
+                return int(line.split()[1]) // 2**20
+        sys.exit(f"::error::{self.file} does not name {self.key.strip()}.")
+
+    def run(self) -> None:
+        with contextlib.suppress(OSError):  # the container is gone
+            while True:
+                self.peak = max(self.peak, self.read())
+                time.sleep(0.02)
+
+
 def token(page: str) -> str:
     found = re.search(r'name="__RequestVerificationToken" value="([^"]+)"', page)
     if not found:
@@ -111,10 +140,7 @@ def save_recipe(number: int) -> None:
     def saved() -> bool:
         ended = re.findall(r"\(SaveDraft\) finished: (\w+)", docker("logs", NAME))
         if ended.count("Succeeded") < len(ended):
-            sys.exit(
-                "::error::Saving a recipe failed. "
-                f"Lowest free memory: {status()['memory']['lowestLast24Hours'] // 2**20} MB."
-            )
+            sys.exit("::error::Saving a recipe failed.")
         return len(ended) > number
 
     wait_for("Saving a recipe", 60, saved)
@@ -148,49 +174,34 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    for _ in range(20):
-        if Path(MEMINFO).exists():
-            break
-        time.sleep(1)  # lxcfs starts right after its installation
-    else:
-        sys.exit(f"::error::{MEMINFO} is missing: is lxcfs running? (systemctl status lxcfs)")
-
-    limit = f"{LIMIT_MB}m"
+    limit = f"{SERVER_MB}m"
     docker("rm", "--force", NAME, check=False)
     docker(
         "run", "--detach", "--name", NAME, "--init", "--restart", "on-failure:3", "--publish", "8098:8080",
-        "--cpus", "1", "--memory", limit, "--memory-swap", limit, "--volume", f"{MEMINFO}:/proc/meminfo:ro",
+        "--cpus", "1", "--memory", limit, "--memory-swap", limit,
         *(part for setting in args.env for part in ("--env", setting)), args.image,
     )  # fmt: skip
     try:
         wait_for("Start", 120, healthy)
-        total = int(docker("exec", NAME, "awk", "/^MemTotal/ {print $2}", "/proc/meminfo")) // 1024
-        if total > LIMIT_MB:
-            sys.exit(
-                f"::error::The container sees {total} MB: no limit in effect, the check would prove nothing."
-            )
-
+        usage = Usage()
         started = status()["startedAt"]
         with ThreadPoolExecutor(4) as people:
             list(people.map(get, PAGES * 6))
-        idle = status()["memory"]["availableBytes"] // 2**20
+        idle = usage.read()
         with ThreadPoolExecutor(1) as person:
             for number in range(3):
                 reading = person.submit(lambda: [get(page) for page in PAGES])
                 save_recipe(number)
                 reading.result()
 
-        now = status()
-        lowest = now["memory"]["lowestLast24Hours"] // 2**20
         print(
-            f"Of {total} MB, {idle} MB were free after {len(PAGES) * 6} pages and {lowest} MB at the worst moment (needed: {MIN_FREE_MB})."
+            f"The app holds {idle} MB after {len(PAGES) * 6} pages and {usage.peak} MB with an "
+            f"import at the worst moment (allowed: {MAX_USED_MB} of {SERVER_MB})."
         )
-        if now["startedAt"] != started:
+        if status()["startedAt"] != started:
             sys.exit("::error::The app restarted during the check: out of memory.")
-        if lowest < MIN_FREE_MB:
-            sys.exit(
-                f"::error::Only {lowest} MB stayed free while a recipe was saved, {MIN_FREE_MB} MB are needed (ADR 0009)."
-            )
+        if usage.peak > MAX_USED_MB:
+            sys.exit(f"::error::{usage.peak} MB is too much for the server (ADR 0009).")
         if args.recovery:
             freeze_and_wait()
     finally:

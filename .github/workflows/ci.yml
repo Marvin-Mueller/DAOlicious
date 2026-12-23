@@ -321,8 +321,6 @@ jobs:
         name: Enough memory left, and a frozen app comes back
         # The full food lists are private (ADR 0016); the deploy checks with them.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lxcfs
-          sudo systemctl restart lxcfs || systemctl status lxcfs --no-pager
           lscpu | grep -E "Model name|L3"
           D="--env DAOLICIOUS_SIGHI_CACHE=/app/data/sighi-demo.json --env DAOLICIOUS_NUTRITION_TABLE=/app/data/nutrition-demo.json"
           for i in 1 2 3; do
