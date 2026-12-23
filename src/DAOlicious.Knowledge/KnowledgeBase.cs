@@ -59,7 +59,7 @@ public sealed partial class KnowledgeBase(
         ArgumentNullException.ThrowIfNull(canonicalName);
         canonicalName = AddingWords.Respell(canonicalName);
         var profile = AlternativesOf(canonicalName) is { } alternatives
-            ? EitherOrProfile(alternatives)
+            ? EitherOrProfile(alternatives, rawText)
             : SingleProfile(canonicalName, rawText);
         return WithHistamineOfWholeLine(profile, canonicalName, rawText);
     }
@@ -269,7 +269,7 @@ public sealed partial class KnowledgeBase(
         ArgumentNullException.ThrowIfNull(canonicalName);
         var name = AddingWords.Respell(canonicalName);
         var swaps = AlternativesOf(name) is { } alternatives
-            ? EitherOrSubstitutions(canonicalName, alternatives, context)
+            ? EitherOrSubstitutions(canonicalName, alternatives, rawText, context)
             : SingleSubstitutions(canonicalName, rawText, context);
         return KeepingHistamineOutsideName(swaps, name, rawText, context);
     }
