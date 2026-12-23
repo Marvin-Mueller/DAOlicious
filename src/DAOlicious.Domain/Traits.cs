@@ -89,7 +89,7 @@ public enum FoodTraits : long
 
     // --- FODMAP groups (with fructose, sorbitol and lactose all six) ---
 
-    /// <summary>Fructans (wheat, rye, barley, onion, garlic, leek, inulin): a FODMAP group.</summary>
+    /// <summary>Fructans (wheat, rye, barley, onion, garlic, leek, inulin, cashew, pistachio): a FODMAP group.</summary>
     Fructans = 1L << 27,
 
     /// <summary>Galacto-oligosaccharides (legumes, cashew, pistachio): a FODMAP group.</summary>

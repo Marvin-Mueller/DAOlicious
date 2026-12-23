@@ -50,7 +50,8 @@ for_path() {
     .github/workflows/ci.yml) everything ;;
     .github/workflows/*) ;;
 
-    scripts/auto-triage.py) python=true ;; # ingest/tests/test_auto_triage.py
+    # ingest/tests/test_auto_triage.py and test_rating_diff.py
+    scripts/auto-triage.py | scripts/rating-diff.py) python=true ;;
     # Tools of the automation and the maintainer: no build, no test and no page reads them.
     scripts/run-budget.sh | scripts/scorecard.py | scripts/guardrails.sh | scripts/stylelint.sh \
       | scripts/duplication.sh | scripts/check.sh | scripts/live-check.sh | scripts/setup-cloud.sh | scripts/zap-* \

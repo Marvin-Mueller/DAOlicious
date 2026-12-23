@@ -5,7 +5,7 @@
 <SettingsSheet Id="@Id" Title="@T["Theme.Title"]" Open="Open">
     <div class="settings__theme">
         <p id="theme-heading" class="settings__label">@T["Theme.Scheme"]</p>
-        <nav class="segmented segmented--fill" aria-labelledby="theme-heading">
+        <nav class="segmented segmented--fill" aria-labelledby="theme-heading" data-theme-switch>
             @foreach (var (mode, label) in Options(T))
             {
                 <a href="@($"/appearance?mode={ThemePreference.Key(mode)}&returnUrl={Back}")"
