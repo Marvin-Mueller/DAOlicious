@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace DAOlicious.Web.Operations;
 
 /// <summary>
-/// When the scheduled check and the backup of the private data repo last called. They stop
-/// silently when GitHub no longer starts that repo's jobs, and nothing there can report it;
+/// When the scheduled check of the private data repo last called. It stops silently when
+/// GitHub no longer starts that repo's jobs, and nothing there can report it;
 /// the watch in the code repo (<c>scripts/watch-live.py</c>) reads it here (ADR 0009).
 /// </summary>
 /// <param name="filePath">The JSON file on the data volume; a missing or broken file starts counting now.</param>
@@ -15,9 +15,6 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
     /// <summary>The check is due hourly, but GitHub leaves gaps of up to half a day.</summary>
     public static readonly TimeSpan CheckOverdueAfter = TimeSpan.FromHours(24);
 
-    /// <summary>The backup is due daily and often starts hours late.</summary>
-    public static readonly TimeSpan BackupOverdueAfter = TimeSpan.FromHours(36);
-
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly Lock _gate = new();
@@ -26,10 +23,7 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
     /// <summary>Notes that the scheduled check called.</summary>
     public void CheckRan() => Note(static (calls, now) => calls with { Check = now });
 
-    /// <summary>Notes that a backup was requested. Whether it arrived and restores, only the data repo's workflow knows.</summary>
-    public void BackupRan() => Note(static (calls, now) => calls with { Backup = now });
-
-    /// <summary>The last calls and whether the next ones are overdue.</summary>
+    /// <summary>The last call and whether the next one is overdue.</summary>
     public OutsideCheckState State()
     {
         lock (_gate)
@@ -38,9 +32,7 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
             var now = time.GetUtcNow();
             return new OutsideCheckState(
                 calls.Check,
-                calls.Backup,
-                now - (calls.Check ?? calls.Since) > CheckOverdueAfter,
-                now - (calls.Backup ?? calls.Since) > BackupOverdueAfter);
+                now - (calls.Check ?? calls.Since) > CheckOverdueAfter);
         }
     }
 
@@ -60,7 +52,7 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
             _calls = OpsJsonFile.Read<Calls>(filePath, Json);
             if (_calls is null)
             {
-                _calls = new Calls(time.GetUtcNow(), null, null);
+                _calls = new Calls(time.GetUtcNow(), null);
                 _ = OpsJsonFile.Write(filePath, _calls, Json);
             }
         }
@@ -89,13 +81,10 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
         }
     }
 
-    private sealed record Calls(DateTimeOffset Since, DateTimeOffset? Check, DateTimeOffset? Backup);
+    private sealed record Calls(DateTimeOffset Since, DateTimeOffset? Check);
 }
 
 /// <summary>What <c>/ops/status</c> tells about the checks from outside.</summary>
 /// <param name="LastCheckAt">Last run of the scheduled check, null when none was seen yet.</param>
-/// <param name="LastBackupAt">Last request for a backup (not proof that it was stored), null when none was seen yet.</param>
 /// <param name="CheckOverdue">No check for longer than GitHub's usual gaps.</param>
-/// <param name="BackupOverdue">No request for a backup for longer than a late daily run explains.</param>
-public sealed record OutsideCheckState(
-    DateTimeOffset? LastCheckAt, DateTimeOffset? LastBackupAt, bool CheckOverdue, bool BackupOverdue);
+public sealed record OutsideCheckState(DateTimeOffset? LastCheckAt, bool CheckOverdue);

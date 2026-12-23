@@ -12,8 +12,8 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 ## Decision
 - **Backup twice:** daily Fly volume snapshots, 14 days (incl. images,
   free up to 10 GB), plus a daily backup outside Fly as a
-  GitHub artifact (14 days): DB as a consistent snapshot (`VACUUM INTO`), people,
-  groups, LLM cache. Without images (artifact quota 500 MB). Every backup is
+  file in the private data repo (the last 14): DB as a consistent snapshot (`VACUUM INTO`), people,
+  groups, LLM cache. Without images. Every backup is
   restored with the same `deploy/restore-data.sh` into a throwaway directory and
   checked. Restoring into production only by hand.
 - **Automatic rollback:** the deploy remembers the running image. If the
@@ -36,8 +36,13 @@ be noticed and be fixable, without the maintainer and without new accounts or co
   is what left production 21 MB. The demo is lighter than real use, so the limit finds a change
   that needs more; it does not tell the exact amount left in production.
 - **The watch runs in the public repo** (added 2026-12-23): `watch.yml` reads the lowest memory
-  of 24 hours, restarts and the last call of check and backup from `/ops/status` every hour. The
+  of 24 hours, restarts and the last call of the check from `/ops/status` every hour. The
   private repo's jobs had not started for a day, and nothing said so.
+- **The backup runs in the public repo and is stored in the private one** (changed 2026-12-23):
+  `backup.yml` puts it into a release of the data repo, so it no longer depends on GitHub
+  starting that repo's jobs, which had stopped. The log is public and says only that the backup
+  was tested and stored. `DATA_REPO_TOKEN` needs `contents: write` for it; the script stops when
+  that repo is not private. The watch looks at the stored files, not at who asked for one.
 - `/ops/*` sits behind the site password (Basic auth for machines); since ADR 0015 people sign
   in with passkeys and the password opens nothing else.
 
@@ -52,12 +57,14 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 
 ## Rejected alternatives
 - External storage (S3, R2, Backblaze) for the backup: new account, declined
-  without the maintainer. Artifacts are enough for DB and profiles.
+  without the maintainer. A file in the data repo is enough for DB and profiles.
 - External monitoring (Sentry, Datadog, Better Stack): new account and data with
   third parties; a JSON endpoint plus a scheduled check is enough for two users.
 - Restarting on a failed health check through Fly: its checks only steer routing and deploys.
 - A memory killer such as earlyoom next to the watchdog: one more package for a case that
   `MemoryGuard` and the watchdog already cover.
+- The backup as an artifact of the public repo, encrypted: everyone could download it, and one
+  lost key would open the household's health data.
 - The memory check on every PR: about four more runner minutes each. The deploy checks every
   image anyway, and a failed check keeps the running version.
 - Hourly check: uses Actions minutes (quota tight) and wakes the

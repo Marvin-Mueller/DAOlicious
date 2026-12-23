@@ -81,7 +81,7 @@ public static class OpsEndpoints
                 },
                 // How often the watchdog had to restart a hanging app (deploy/watchdog.sh).
                 restarts = new { last24Hours = restarts.Count, lastAt = restarts.Count == 0 ? (DateTimeOffset?)null : restarts[^1] },
-                // Whether the scheduled check and the backup still come.
+                // Whether the scheduled check of the data repo still comes.
                 outsideChecks = outside.State(),
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:
@@ -152,7 +152,7 @@ public static class OpsEndpoints
         });
 
         // Backup bundle (?images=1 includes the recipe images), built in a temp file so a failure returns 500 instead of a cut download.
-        _ = app.MapGet("/ops/backup", (HttpContext ctx, TimeProvider time, Household.HouseholdRegistry households, OutsideChecks outside, string? images) =>
+        _ = app.MapGet("/ops/backup", (HttpContext ctx, TimeProvider time, Household.HouseholdRegistry households, string? images) =>
         {
             var file = Path.Combine(Path.GetTempPath(), $"dao-backup-{Guid.NewGuid():N}.tar.gz");
             long recipes;
@@ -162,7 +162,6 @@ public static class OpsEndpoints
             }
 
             ctx.Response.Headers["X-Recipe-Count"] = recipes.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            outside.BackupRan();
             var stream = new FileStream(
                 file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 81920, FileOptions.DeleteOnClose);
             var name = $"daolicious-backup-{time.GetUtcNow():yyyyMMdd-HHmm}.tar.gz";

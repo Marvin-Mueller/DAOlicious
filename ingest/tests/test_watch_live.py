@@ -15,7 +15,7 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts/watch-live.py"
 FINE = {
     "memory": {"availableBytes": 300_000_000, "low": False},
     "restarts": {"last24Hours": 0},
-    "outsideChecks": {"checkOverdue": False, "backupOverdue": False},
+    "outsideChecks": {"checkOverdue": False},
 }
 
 
@@ -60,8 +60,7 @@ def test_fine_and_older_versions_have_no_problem(watch: ModuleType) -> None:
     [
         ({"memory": {"low": True}}, "MEMORY"),
         ({"restarts": {"last24Hours": 2}}, "RESTARTS"),
-        ({"outsideChecks": {"checkOverdue": True, "backupOverdue": False}}, "CHECK"),
-        ({"outsideChecks": {"checkOverdue": False, "backupOverdue": True}}, "BACKUP"),
+        ({"outsideChecks": {"checkOverdue": True}}, "CHECK"),
     ],
 )
 def test_each_finding_is_its_own_problem(watch: ModuleType, change: dict, problem: str) -> None:
@@ -112,6 +111,24 @@ def test_an_issue_with_another_finding_in_it_stays_open(
     monkeypatch.setattr(watch, "github", issues)
     assert watch.report({}, answered=True) == []
     assert issues.closed == []
+
+
+@pytest.mark.parametrize(("hours", "overdue"), [(None, True), (30, False), (40, True)])
+def test_a_backup_counts_only_once_it_is_stored(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch, hours: int | None, overdue: bool
+) -> None:
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    broken = {"state": "starter", "created_at": now.isoformat()}
+    stored = {"state": "uploaded", "created_at": (now - timedelta(hours=hours or 0)).isoformat()}
+    assets = [broken] if hours is None else [broken, stored]
+    releases = [
+        {"tag_name": "other", "assets": [{"state": "uploaded", "created_at": now.isoformat()}]},
+        {"tag_name": "backups", "assets": assets},
+    ]
+    monkeypatch.setattr(watch, "github", lambda path: releases)
+    assert watch.backup_overdue(now) is overdue
+    assert (watch.BACKUP in watch.problems(FINE, no_backup=overdue)) is overdue
+    assert (watch.BACKUP in watch.problems(None, no_backup=overdue)) is overdue
 
 
 def test_only_what_passes_by_itself_is_closed(
