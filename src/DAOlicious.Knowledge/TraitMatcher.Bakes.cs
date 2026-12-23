@@ -85,16 +85,27 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// "Kuchenteig für <b>Quiche oder Wähe</b>": the choice is between the bakes, the food is the dough or the
     /// flour either way. Not for "Spätzle", whose egg the line would keep with no way out. More words behind the
-    /// "oder" than the bake name a food to take instead ("oder fertige Linzertorte"). Only describing words may
-    /// stand before the dough: a second food there ("glutenfreies Mehl oder Weizenmehl für …") is rated on its own.
+    /// "oder" than the bake name a food to take instead ("oder fertige Linzertorte"), and so does a grain product
+    /// nobody makes from that dough ("oder Couscous"). Only describing words may stand before the dough: a second
+    /// food there ("glutenfreies Mehl oder Weizenmehl für …") is rated on its own.
     /// </summary>
     public bool IsDoughForEither(string canonicalName)
     {
         return PurposeOfDoughRegex().Match(canonicalName) is { Success: true } purpose
+            && Match(purpose.Groups["dough"].Value, string.Empty).HeadEntries.Any(e => e.Grain is GrainRole.Flour or GrainRole.Dough)
             && purpose.Groups["bake"].Captures.All(bake => Match(bake.Value, string.Empty).HeadEntries is { Count: > 0 } heads
-                && heads.All(e => e.Contains.HasFlag(FoodTraits.Gluten) && e.Grain == GrainRole.None
-                    && (e.Bake || (e.Contains & ~PlainPastry) == FoodTraits.None)));
+                && heads.All(e => e.Contains.HasFlag(FoodTraits.Gluten) && e is { Grain: GrainRole.None, Coating: false }
+                    && (e.Bake || MadeFromDough.Contains(e.Key))));
     }
+
+    /// <summary>Bread and biscuits baked at home. What is mostly bought ("Zwieback", pasta) may be a food of its own.</summary>
+    private static readonly HashSet<string> MadeFromDough =
+    [
+        "brot", "roggenbrot", "mischbrot", "fladenbrot", "magenbrot", "broetchen", "broetli", "buerli", "semmel", "schrippe",
+        "weggen", "gipfeli", "croissant", "zopf", "brezel", "baguette", "parisette", "ciabatta", "focaccia", "grissini",
+        "tortilla", "pita", "naan", "flammkuchen", "gebaeck", "backwaren", "muffin", "waffel", "keks", "guetzli",
+        "lebkuchen", "pfefferkuchen",
+    ];
 
     /// <summary>The folded text is the canonical name followed by the written line; each is read on its own.</summary>
     private static (string Part, int Offset) PartAt(int start, string canonical, string raw)
@@ -258,7 +269,7 @@ public sealed partial class TraitMatcher
     private static partial Regex DoughRegex();
 
     [GeneratedRegex("""
-        ^(?:(?!(?:oder|sowie|ohne|\p{L}*weise)\s)(?:\p{L}[\p{L}-]*e[mnrs]?|bio|tk)\s+)*[\p{L}-]*(?:teig|mehl)
+        ^(?:(?!(?:oder|sowie|ohne|butter|eier|zucker|\p{L}*weise)\s)(?:\p{L}[\p{L}-]*e[mnrs]?|bio|tk)\s+)*(?<dough>[\p{L}-]+teig|[\p{L}-]*mehl)
         \s+f(?:ü|ue)rs?\s+(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+)
         (?:\s+oder\s+(?:f(?:ü|ue)rs?\s+)?(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+))+$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]

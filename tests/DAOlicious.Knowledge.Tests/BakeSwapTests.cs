@@ -177,6 +177,14 @@ public class BakeSwapTests
     [InlineData("Wähe mit Belag aus Dinkel")]
     [InlineData("Strudel mit Linsen aus der Dose und Dinkel")]
     [InlineData("Strudel mit Äpfeln aus Dinkel mit Grünkern")]
+    [InlineData("Strudel mit Linsen aus der Dose und Bratlingen aus Dinkelmehl")]
+    [InlineData("Strudel mit Teig aus der Packung und Dinkel")]
+    [InlineData("Mit Bratlingen aus Dinkel gefüllter Strudel")]
+    [InlineData("Mit Puffern aus Dinkel gefüllter Strudel")]
+    [InlineData("Torte mit Biskuits aus Dinkel")]
+    [InlineData("Torte mit Löffelbiskuit aus Dinkel")]
+    [InlineData("Biskuit für die Torte mit Butterkeksen")]
+    [InlineData("Biskuit für die Torte und Butterkekse")]
     [InlineData("panierte Knödel mit Paniermehl")]
     [InlineData("panierte Grünkernbratlinge mit Paniermehl")]
     public void FoodInsideWithGluten_GetsNoSwap(string ingredient)
@@ -232,6 +240,17 @@ public class BakeSwapTests
     [InlineData("Strudel mit Äpfeln aus Dinkelmehl", "Glutenfreier Strudel")]
     [InlineData("Kuchen mit Streuseln aus Butter und Mehl", "Glutenfreier Kuchen")]
     [InlineData("Strudel mit Linsen aus der Dose und Teig aus Dinkelmehl", "Glutenfreier Strudel")]
+    [InlineData("Mit Äpfeln gefüllter Strudel aus Dinkel", "Glutenfreier Strudel")]
+    [InlineData("Mit Äpfeln gefüllter Strudel aus Dinkelmehl", "Glutenfreier Strudel")]
+    [InlineData("Torte mit Biskuit aus Dinkel", "Glutenfreie Torte")]
+    [InlineData("Torte mit Biskuit aus Dinkelmehl", "Glutenfreie Torte")]
+    [InlineData("paniertes Schnitzel mit Panade aus Mehl", "Glutenfrei Paniertes")]
+    [InlineData("paniertes Schnitzel mit Panade aus Paniermehl", "Glutenfrei Paniertes")]
+    [InlineData("Schnitzel paniert mit Panierung aus Mehl", "Glutenfrei Paniertes")]
+    [InlineData("Strudel mit Füllung aus Äpfeln und Teig aus Dinkel", "Glutenfreier Strudel")]
+    [InlineData("Strudel mit Füllung aus Äpfeln und Teig aus Dinkelmehl", "Glutenfreier Strudel")]
+    [InlineData("Kuchen mit Streuseln aus Butter und Dinkel", "Glutenfreier Kuchen")]
+    [InlineData("Wähe mit Boden aus Kartoffeln und Dinkel", "Glutenfreie Wähe")]
     [InlineData("Strudel mit Zwetschgen aus Bio-Dinkel", "Glutenfreier Strudel")]
     [InlineData("Strudel mit Zucchini aus Dinkel und Roggen", "Glutenfreier Strudel")]
     [InlineData("Kuchen mit Quark, aus Dinkel", "Glutenfreier Kuchen")]
@@ -283,6 +302,44 @@ public class BakeSwapTests
     public void FoodInsteadOfTheDough_StaysAChoice(string ingredient) =>
         Assert.Contains(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
 
+    /// <summary>Nobody makes these from the flour before them, so "glutenfrei" does not clear them.</summary>
+    [Theory]
+    [InlineData("glutenfreies Mehl für Kuchen oder Couscous")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Bulgur")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Grieß")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Seitan")]
+    [InlineData("glutenfreies Mehl für Brot oder Graupen")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Ebly")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Zwieback")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Croutons")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Nudeln")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Nuggets")]
+    [InlineData("glutenfreies Butter Weizenmehl für Kuchen oder Brot")]
+    [InlineData("glutenfreier Kuchenteig für Quiche oder Couscous")]
+    public void GrainProductBehindThePurpose_KeepsItsGluten(string ingredient)
+    {
+        Assert.True(Kb.LookupProfile(ingredient, ingredient)!.Contains.HasFlag(FoodTraits.Gluten));
+        Assert.NotEqual(Verdict.Green, Rate(ingredient, FoodTraits.Gluten).Verdict);
+    }
+
+    [Theory]
+    [InlineData("glutenfreies Mehl für Kuchen oder Brot")]
+    [InlineData("glutenfreier Kuchenteig für Quiche oder Wähe")]
+    public void GlutenFreeDoughForEitherOfTwoBakes_IsFine(string ingredient) =>
+        Assert.Equal(Verdict.Green, Rate(ingredient, FoodTraits.Gluten).Verdict);
+
+    /// <summary>A bare "Teig" has no entry of its own, so only the choice between the bakes tells its gluten.</summary>
+    [Fact]
+    public void BareDoughForEitherOfTwoBakes_KeepsItsGluten() =>
+        Assert.True(Kb.LookupProfile("Teig für Quiche oder Wähe", "Teig für Quiche oder Wähe")!.Contains.HasFlag(FoodTraits.Gluten));
+
+    /// <summary>A finished biscuit is no swap for the flour it is baked from.</summary>
+    [Theory]
+    [InlineData("Mehl für Butterkekse")]
+    [InlineData("Mehl für Butterkekse oder Kuchen")]
+    public void FlourForABiscuit_GetsNoFinishedBiscuit(string ingredient) =>
+        Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.ToDisplay == "Vegane Butterkekse");
+
     /// <summary>"glutenfrei" and "vegan" are said of the first food only, also when the line then names two bakes.</summary>
     [Theory]
     [InlineData("glutenfreies Mehl oder Weizenmehl für Kuchen oder Brot", FoodTraits.Gluten | FoodTraits.Wheat)]
@@ -301,6 +358,7 @@ public class BakeSwapTests
     [Theory]
     [InlineData("Reismehl oder Weizenmehl für Kuchen oder Brot", "Reismehl")]
     [InlineData("Maismehl oder Mehl für Kuchen oder Quiche", "Maismehl")]
+    [InlineData("Mandelmehl für Kuchen oder Brot", "Mandelmehl")]
     [InlineData("Butter oder Kuchenteig für Quiche oder Wähe", "Butter")]
     public void SafeFoodBeforeThePurpose_StaysThePick(string ingredient, string expected) =>
         Assert.StartsWith(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay, StringComparison.Ordinal);
