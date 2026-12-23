@@ -16,9 +16,13 @@ public sealed partial class KnowledgeBase
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return AlternativesOf(canonicalName) is { } alternatives
+        canonicalName = AddingWords.Respell(canonicalName);
+        var gap = AlternativesOf(canonicalName) is { } alternatives
             ? KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, rawText)))
             : SingleGap(canonicalName, rawText, rawText);
+        return HistamineOfWholeLine(canonicalName, rawText).IsOpen
+            ? KnowledgeGapRule.Combine([gap, KnowledgeGap.Histamine])
+            : gap;
     }
 
     /// <param name="canonicalName">The food.</param>

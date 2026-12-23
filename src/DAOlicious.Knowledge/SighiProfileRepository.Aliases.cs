@@ -321,7 +321,7 @@ public sealed partial class SighiProfileRepository
             // shirataki, sugar eyes and baby-leaf salad (often with spinach and rocket) stay a gap.
             ("entrecôte", ["entrecôte double", "entrecôtes doubles"]),
             ("salami", ["salamischeibe", "salamitranche"]),
-            ("schokolade", ["schokowürfel", "schokowürfeli"]),
+            ("schokolade", ["schokowürfel", "schokowürfeli", "smarties"]),
             ("haferflocken", ["haferflöckli"]),
             ("eiweiß", ["eiweiss"]),
             ("mozzarella", ["burrata", "burratina"]),
