@@ -525,6 +525,9 @@ BirchPollenFoods zwetsch
 BirchPollenFoods donut pfirsich
 BirchPollenFoods donutpfirsich
 
+## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
+BrazilNut paranussmilch
+
 ## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes).
 Buckwheat heidensterz
 Buckwheat pizzoccheri
@@ -1463,6 +1466,7 @@ Hazelnut gianduja
 Hazelnut haselnuss schnecke
 Hazelnut haselnusseis
 Hazelnut haselnussleckerli
+Hazelnut haselnussmilch
 Hazelnut haselnussoel
 Hazelnut haselnussschnecke
 Hazelnut nutella
@@ -2031,6 +2035,7 @@ Nickel baumnuesse
 Nickel baumnuss
 Nickel baumnusshaelfte
 Nickel baumnusskern
+Nickel baumnussmilch
 Nickel baumnussstueck
 Nickel bohne
 Nickel borlotti
@@ -2062,6 +2067,7 @@ Nickel erdnuesse
 Nickel erdnuessli
 Nickel erdnuss
 Nickel erdnussbutter
+Nickel erdnussmilch
 Nickel falafel
 Nickel frangipane
 Nickel fisole
@@ -2083,6 +2089,7 @@ Nickel haselnussbutter
 Nickel haselnusseis
 Nickel haselnussleckerli
 Nickel haselnussmehl
+Nickel haselnussmilch
 Nickel haselnussmus
 Nickel haselnussschnecke
 Nickel heidensterz
@@ -2137,6 +2144,7 @@ Nickel ovomaltine
 Nickel para
 Nickel paranuesse
 Nickel paranuss
+Nickel paranussmilch
 Nickel pecan
 Nickel pecannuesse
 Nickel pecannuss
@@ -2187,6 +2195,7 @@ Nickel walnusseis
 Nickel walnusshaelfte
 Nickel walnusskern
 Nickel walnussmehl
+Nickel walnussmilch
 Nickel walnussstueck
 Nickel zimtstern
 Nickel linzertorte
@@ -2275,6 +2284,7 @@ Nightshades tonkatsu dip
 Nightshades tonkatsudip
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
+Peanut erdnussmilch
 Peanut erdnussoel
 
 ## open: No substitute fixes Pecan for these entries yet (backlog nut-sesame-soy-swaps).
@@ -2550,6 +2560,7 @@ Sulphites vin santo
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
 TreeNuts amaretti
+TreeNuts baumnussmilch
 TreeNuts cantucci
 TreeNuts cashewmilch
 TreeNuts dukkah
@@ -2558,6 +2569,7 @@ TreeNuts gianduja
 TreeNuts haselnuss schnecke
 TreeNuts haselnusseis
 TreeNuts haselnussleckerli
+TreeNuts haselnussmilch
 TreeNuts haselnussoel
 TreeNuts haselnussschnecke
 TreeNuts japonais
@@ -2577,12 +2589,14 @@ TreeNuts nusseis
 TreeNuts nussoel
 TreeNuts nussschnecke
 TreeNuts nutella
+TreeNuts paranussmilch
 TreeNuts pistazieneis
 TreeNuts pistazienoel
 TreeNuts studentenfutter
 TreeNuts vanille kipferl
 TreeNuts vanillekipferl
 TreeNuts walnusseis
+TreeNuts walnussmilch
 TreeNuts walnussoel
 TreeNuts zimtstern
 TreeNuts linzertorte
@@ -2591,7 +2605,9 @@ TreeNuts linzer torte
 TreeNuts mandel hoernchen
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
+Walnut baumnussmilch
 Walnut walnusseis
+Walnut walnussmilch
 Walnut walnussoel
 
 ## open: Sulphites named as an additive on a label (sulphured dried fruit has the swap "ungeschwefelt"). The swap is the same product without the additive, which needs a product hint rather than another ingredient.
