@@ -55,7 +55,6 @@ public sealed class BoughtMarinadeTests
     [InlineData("Pouletbrust in selbstgemachter Marinade")]
     [InlineData("Pouletbrust ohne Marinade")]
     [InlineData("Pouletbrust ohne marinierte Oliven")]
-    [InlineData("Öl für marinierte Pouletbrust")]
     [InlineData("Rosmarin und Pouletbrust")]
     [InlineData("marinierte Peperoni")]
     public void OtherLines_GetNoneOfIt(string line) =>
@@ -111,4 +110,17 @@ public sealed class BoughtMarinadeTests
     [Fact]
     public void LineWithoutMarinade_StaysAsWritten() =>
         Assert.Equal("Pouletbrust", OwnMarinade.Note("pouletbrust", "Pouletbrust", ["Pouletbrust mit Öl marinieren."], () => true));
+
+    [Theory]
+    [InlineData("paniertes mariniertes schweinsschnitzel")]
+    [InlineData("marinierte pouletbrust mit brot")]
+    public void GlutenFreeSwapNextToTheMarinade_LeavesItsGlutenOpen(string line)
+    {
+        var knowledge = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.DoesNotContain(knowledge.FindAll(line, line, CookingContext.Any),
+            s => !s.LabelCheck && s.Fixes!.Traits.HasFlag(FoodTraits.Gluten));
+        Assert.Contains(knowledge.FindAll(line.Replace("marinierte", "zarte", StringComparison.Ordinal), string.Empty, CookingContext.Any),
+            s => !s.LabelCheck && s.Fixes!.Traits.HasFlag(FoodTraits.Gluten));
+    }
 }

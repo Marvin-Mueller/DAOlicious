@@ -2141,3 +2141,8 @@ Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, Mug
 4 Süßkartoffel-Puffer                  => - ; Gluten, Fructans, Wheat, Egg
 4 Zucchinipuffer                       => - ; Gluten, Fructans, Wheat, Egg, Milk
 8 Puffer                               => - ; Nightshades, Gluten, Fructans, Wheat, Egg, Milk
+# --- bought in a marinade (source MAR) ---
+500 g marinierte Pouletbrust           => Meat ; Mustard, Celery, Soy, Gluten, Wheat, Nightshades, Sulphites, Fish, BirchPollenFoods, MugwortPollenFoods
+2 Schweinssteaks, mariniert            => Meat, MammalMeat, Pork ; Mustard, Celery, Soy, Gluten, Wheat, Nightshades, Sulphites, Fish, BirchPollenFoods, MugwortPollenFoods
+200 g marinierter Tofu                 => Soy, Nickel, BirchPollenFoods ; Mustard, Celery, Gluten, Wheat, Nightshades, Sulphites, MugwortPollenFoods
+500 g Pouletbrust, nicht mariniert     => Meat ; -

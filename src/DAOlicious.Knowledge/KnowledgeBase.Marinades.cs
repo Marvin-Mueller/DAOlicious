@@ -1,0 +1,22 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>Swaps on a line with a bought marinade (TraitMatcher.Marinades.cs).</summary>
+public sealed partial class KnowledgeBase
+{
+    /// <summary>
+    /// Gluten-free crumbs or bread leave the marinade of "paniertes mariniertes Schnitzel" as it is, so they do
+    /// not settle what it may hold. Null when nothing is left that the swap settles.
+    /// </summary>
+    private static Substitution? KeepingMarinade(Substitution? swap, TraitEntry source, TraitMatch line, string text)
+    {
+        if (swap?.Fixes is not { } fixes || TraitMatcher.IsSoldMarinated(source))
+        {
+            return swap;
+        }
+
+        var left = fixes with { Traits = fixes.Traits & ~TraitMatcher.MayOfMarinade(line.Entries, text) };
+        return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
+    }
+}

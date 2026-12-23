@@ -21,19 +21,20 @@ public sealed partial class TraitMatcher
     /// <summary>Whether a line says that its food comes in a marinade, whoever made it.</summary>
     internal static bool IsMarinated(string text) => MarinatedRegex().IsMatch(Fold(text));
 
-    /// <summary>
-    /// What the marinade of the line may hold. Anchovies are in some ("Worcester"), but nobody marinates tofu
-    /// for vegans in them.
-    /// </summary>
-    private static FoodTraits MayOfMarinade(List<(TraitEntry Entry, int End)> found, string text)
-    {
-        if (!MarinatedRegex().IsMatch(text) || OwnMarinadeRegex().IsMatch(text))
-        {
-            return FoodTraits.None;
-        }
+    /// <summary>Whether the food itself is sold in a marinade; bread next to it is not.</summary>
+    internal static bool IsSoldMarinated(TraitEntry entry) => entry.Protein || HoldsAnimal(entry);
 
-        return found.Exists(f => (f.Entry.Contains & SoldMarinated) != FoodTraits.None) ? MarinadeMay | FoodTraits.Fish
-            : found.Exists(f => f.Entry.Protein) ? MarinadeMay
+    private static bool HoldsAnimal(TraitEntry entry) => (entry.Contains & SoldMarinated) != FoodTraits.None;
+
+    /// <summary>
+    /// What the marinade of a line may hold. Anchovies are in some, but nobody marinates tofu in them.
+    /// </summary>
+    internal static FoodTraits MayOfMarinade(IReadOnlyList<TraitEntry> foods, string text)
+    {
+        var folded = Fold(text);
+        return !MarinatedRegex().IsMatch(folded) || OwnMarinadeRegex().IsMatch(folded) ? FoodTraits.None
+            : foods.Any(HoldsAnimal) ? MarinadeMay | FoodTraits.Fish
+            : foods.Any(IsSoldMarinated) ? MarinadeMay
             : FoodTraits.None;
     }
 
