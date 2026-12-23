@@ -2598,19 +2598,19 @@
     { "key": "kalb",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbs",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbsnuss",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "note": "Veal cut, not a nut" },
-    { "key": "kalbsleberwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"],
+    { "key": "kalbsleberwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
     // Veal sausages: "Kalbs-" names the main meat, not the only one. A veal bratwurst usually
     // carries pork bacon and milk, so the species must not cancel the sausage's "may be pork".
     // The St. Galler Bratwurst IGP (also as "Kalbsbratwurst") always
     // has pork meat, pork bacon and milk in the filling, celery and onion are optional [PDO].
-    { "key": "kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbs bratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbs bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbswurst",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
-    { "key": "kalbswuerst", "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbs bratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbs bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbswurst",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
+    { "key": "kalbswuerst", "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
     { "key": "galler bratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low",
       "alternatives": [
         // Vegan, not vegetarian: vegetarian sausages may be made with milk [PLS].
@@ -2915,19 +2915,23 @@
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen, Ei oder Milch." },
         { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "chipolata", "match": "part", "meatForm": true, "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
+    { "key": "cipollata", "match": "part", "meatForm": true, "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
     { "key": "mett",        "match": "prefix", "meatForm": true, "contains": ["Meat", "Pork"] },
     { "key": "cervelat",    "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     { "key": "landjaeger",  "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     // Swiss sausages and sausage meat [WURST]: "Wienerli" are pork, beef, bacon and pork rind in
     // sheep casing, but poultry and beef ones exist, so "may be pork" like any sausage. "Brät"
-    // is bratwurst meat: veal or pork with bacon, often with milk protein.
+    // is bratwurst meat: veal or pork with bacon, often with milk protein. SausageNames.cs reads
+    // "Wiener", "Frankfurter" and "Cervelas" as "wienerli" and "cervelat"; one of poultry is mammal
+    // meat only by its casing or fat (TraitMatcher.PoultrySausages.cs).
     { "key": "wienerli",    "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true, "alternativesOf": "wurst" },
-    { "key": "kalbswienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "kalbswienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
+    { "key": "kalbs wienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
     { "key": "braet",       "match": "word", "meatForm": true,   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Sehr fein gehackt und gut gekühlt; mit nassen Händen zu Kügeli formen. Magerer und lockerer als Brät." } ] },
     { "key": "braetkuegel", "match": "part",   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
-    { "key": "kalbsbraet",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "braet" },
+    { "key": "kalbsbraet",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
     { "key": "aufschnitt",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "nduja",       "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "pastrami",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
@@ -3270,7 +3274,7 @@
     // Meat names of the same audit: Salsiz is a raw sausage of beef and mostly pork, Rippli
     // are cured pork ribs (Kulinarisches Erbe der Schweiz). Most wasabi pastes contain
     // mustard flour next to horseradish (product labels).
-    { "key": "salsiz",      "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
+    { "key": "salsiz",      "match": "part", "meatForm": true, "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     { "key": "rippli",      "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "wasabi",      "match": "part",   "may": ["Mustard"] },
     // Hidden in processed ingredients [FM][EUZ]. EU labelling: a syrup with more than 50 %
