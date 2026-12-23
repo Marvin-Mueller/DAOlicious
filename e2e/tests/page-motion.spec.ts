@@ -10,7 +10,7 @@ import type { Page } from '@playwright/test';
 type MotionWindow = Window & {
   __moves: string[];
   __stay?: number;
-  daoPageMove: (from: string, to: string, o?: { popped?: boolean; inBars?: boolean; inTabs?: boolean; inSeg?: boolean; inSheet?: boolean; inTheme?: boolean }) => string;
+  daoPageMove: (from: string, to: string, o?: { popped?: boolean; inBars?: boolean; inTabs?: boolean; inSeg?: boolean; inSheet?: boolean; inTheme?: boolean; inFilter?: boolean }) => string;
 };
 
 // Records every move the script starts (the type of each view transition) for the whole test.
@@ -83,6 +83,8 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/eating-out/menu', '/eating-out', { inSeg: true, popped: true })).toBe('back');
   expect(await move('/profile', '/profile', { inSheet: true, inTheme: true })).toBe('theme');
   expect(await move('/appearance', '/profile', { inTheme: true, popped: true })).not.toBe('theme');
+  expect(await move('/', '/', { inFilter: true })).toBe('filter');
+  expect(await move('/', '/', { inFilter: true, popped: true })).toBe('none');
 });
 
 // Each light/dark choice spreads its new look in a circle from the finger, every time; the
