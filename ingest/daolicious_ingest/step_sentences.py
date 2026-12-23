@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 from daolicious_ingest.suspended_compounds import write_out
 
-_SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
+SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 
 
 def sentences_of(instructions: Sequence[str]) -> list[str]:
@@ -17,5 +17,5 @@ def sentences_of(instructions: Sequence[str]) -> list[str]:
         if not step:
             continue
         text = write_out(step).lower()
-        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(text) if s.strip())
+        result.extend(s.strip() for s in SENTENCE_SPLIT.split(text) if s.strip())
     return result
