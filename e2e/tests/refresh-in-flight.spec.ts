@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, afterPost } from './fixtures';
+import { openHeld } from './held-refresh';
 
 // A page that follows a running job or a change elsewhere refreshes itself only while nobody is
 // busy on it. The person can still open a sheet while that request is on its way: when it lands,
@@ -8,44 +8,6 @@ import { test, expect } from './fixtures';
 // The page's own request is held back here, so no service worker may answer it.
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'handy', 'one screen size is enough'); });
-
-type AppWindow = {
-  dao: { refresh: () => void };
-  Blazor: { addEventListener: (event: string, listener: () => void) => void };
-  __landed?: Promise<void>;
-};
-
-// Opens the page and holds back every later request for it until land().
-async function openHeld(page: Page, path: string, edit = (html: string) => html) {
-  let release = () => {};
-  const released = new Promise<void>(resolve => { release = resolve; });
-  let requests = 0;
-  await page.route(url => url.pathname === path, async route => {
-    const response = await route.fetch();
-    if (++requests === 1) {
-      await route.fulfill({ response, body: edit(await response.text()) });
-      return;
-    }
-    await released;
-    await route.fulfill({ response });
-  });
-  await page.goto(path);
-  return {
-    refresh: () => page.evaluate(() => { (window as unknown as AppWindow).dao.refresh(); }),
-    onItsWay: () => expect.poll(() => requests).toBe(2),
-    land: async () => {
-      // The listener has to be there before the answer: it can land within milliseconds.
-      await page.evaluate(() => {
-        const w = window as unknown as AppWindow;
-        w.__landed = new Promise<void>(resolve => {
-          w.Blazor.addEventListener('enhancedload', () => setTimeout(resolve, 0));
-        });
-      });
-      release();
-      await page.evaluate(() => (window as unknown as AppWindow).__landed);
-    },
-  };
-}
 
 for (const [name, polls] of [['a job on the page', true], ['a change elsewhere', false]] as const) {
   test(`Refresh for ${name} lands while a sheet is open: it stays, with what was typed`, async ({ page }) => {
@@ -110,3 +72,30 @@ test('Refresh lands after a cancelled filter: the choice does not come back', as
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   await expect(sheet.getByRole('radio', { name: 'Passende' })).toBeChecked();
 });
+
+for (const how of ['link', 'back'] as const) {
+  test(`Text typed while a refresh is on its way stays on its recipe (${how})`, async ({ page }) => {
+    const [recipe, other] = ['/recipe/green-haehnchen-reis', '/recipe/yellow-kartoffelstock'];
+    // Inside the page, as a tap on a link: a full page load would forget the text anyway.
+    const goTo = (path: string) => afterPost(page, () => page.evaluate(href => {
+      const link = Object.assign(document.createElement('a'), { href });
+      document.querySelector('main')!.append(link);
+      link.click();
+    }, path));
+    await page.goto(other);
+    const held = await openHeld(page, recipe, undefined, () => goTo(recipe));
+    await held.refresh();
+    await held.onItsWay();
+    await page.locator('.more-btn').first().click();
+    await page.locator('#recipe-more [popovertarget="note-sheet"]').click();
+    const note = page.locator('#note-sheet textarea');
+    await note.fill('Notiz A');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#note-sheet')).toBeHidden();
+    if (how === 'link') await goTo(other);
+    else await afterPost(page, async () => { await page.evaluate(() => history.back()); });
+
+    await expect(page).toHaveURL(new RegExp(`${other}$`));
+    await expect(note).toHaveValue('');
+  });
+}
