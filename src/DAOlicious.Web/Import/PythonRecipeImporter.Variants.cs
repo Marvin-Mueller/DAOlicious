@@ -72,6 +72,6 @@ public sealed partial class PythonRecipeImporter
         var last = outcome.Message.Key == TextRef.RawKey ? ((outcome.Message.Args.Count > 0 ? outcome.Message.Args[0] : null) as string ?? "").Trim() : "";
         return outcome.IsSuccess && last.EndsWith("written", StringComparison.Ordinal)
             ? ImportOutcome.Success(new TextRef("Recipe.Variant.Written"), recipeId)
-            : ImportOutcome.Failed(new TextRef("Recipe.Variant.Failed"));
+            : outcome.FailedAs(new TextRef("Recipe.Variant.Failed"));
     }
 }

@@ -9,6 +9,10 @@
 {
     <span class="scan-answer__traces" data-scan-wheat><Icon Name="alert" />@T["Scan.Traces.Wheat"]</span>
 }
+@if (Answer.GlutenMayBeRye)
+{
+    <span class="scan-answer__traces" data-scan-rye><Icon Name="alert" />@T["Scan.Traces.Rye"]</span>
+}
 
 @code {
     /// <summary>The product's answer for the people of "Today for".</summary>

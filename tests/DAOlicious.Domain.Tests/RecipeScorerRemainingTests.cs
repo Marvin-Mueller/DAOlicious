@@ -100,4 +100,21 @@ public class RecipeScorerRemainingTests
         Assert.True(fixes.RemovedTraits.HasFlag(FoodTraits.Hazelnut | FoodTraits.MugwortPollenFoods));
         Assert.False(fixes.RemovedTraits.HasFlag(FoodTraits.BirchPollenFoods));
     }
+
+    /// <summary>Fresh poultry makes the oat drink next to it no better; where nothing is forgiven, the mark is only a hint to buy fresh.</summary>
+    [Theory]
+    [InlineData(ToleranceClass.WellTolerated, true, ToleranceClass.Uncertain, false, false)]
+    [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.Uncertain, false, false)]
+    [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.Uncertain, true, true)]
+    [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.WellTolerated, false, true)]
+    [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.Avoid, false, true)]
+    [InlineData(ToleranceClass.WellTolerated, true, ToleranceClass.WellTolerated, false, true)]
+    public void Combine_ForgivesOnlyWhenFreshHelpsEveryFoodOfTheWorstClass(
+        ToleranceClass one, bool oneFresh, ToleranceClass other, bool otherFresh, bool expected)
+    {
+        var (a, b) = (IngredientLoad.Harmless with { Histamine = one, FreshnessDependent = oneFresh },
+            IngredientLoad.Harmless with { Histamine = other, FreshnessDependent = otherFresh });
+        Assert.Equal(expected, a.Combine(b).FreshnessDependent);
+        Assert.Equal(expected, b.Combine(a).FreshnessDependent);
+    }
 }

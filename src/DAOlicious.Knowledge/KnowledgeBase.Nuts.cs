@@ -22,7 +22,7 @@ public sealed partial class KnowledgeBase
         NutForms.BeforeFood(name) is { } parts
             && HistamineOfNut(parts.Nut) is { } nut
             && LookupOne(parts.Food, parts.Food).Histamine is { } food
-                ? WorstWithNut([nut, food])
+                ? Worst([nut, food])
                 : null;
 
     /// <summary>
@@ -36,24 +36,7 @@ public sealed partial class KnowledgeBase
         var rated = both.OfType<HistamineProfile>().ToList();
         return rated.Count == 0 || (rated.Count < both.Length && rated[0].Class == ToleranceClass.WellTolerated)
             ? null
-            : WorstWithNut(rated);
-    }
-
-    /// <summary>
-    /// The strictest class with the mechanisms of all foods. Buying fresh helps only when it helps every
-    /// food of that class: fresh meat makes the almonds on it no better.
-    /// </summary>
-    private static HistamineProfile WorstWithNut(IReadOnlyList<HistamineProfile> foods)
-    {
-        var worst = Worst(foods);
-        var decisive = foods.Where(h => h.Class == worst.Class);
-        // A well tolerated class has nothing to forgive; there the mark only says to buy the fish or meat fresh.
-        return worst with
-        {
-            FreshnessDependent = worst.Class == ToleranceClass.WellTolerated
-                ? decisive.Any(h => h.FreshnessDependent)
-                : decisive.All(h => h.FreshnessDependent),
-        };
+            : Worst(rated);
     }
 
     /// <summary>
@@ -73,7 +56,7 @@ public sealed partial class KnowledgeBase
         var rated = foods.OfType<HistamineProfile>().ToList();
         return rated.Count < foods.Count && nut.Class == ToleranceClass.WellTolerated
             ? null
-            : WorstWithNut([.. rated, nut]);
+            : Worst([.. rated, nut]);
     }
 
     private HistamineProfile? HistamineOfListed(string name) =>

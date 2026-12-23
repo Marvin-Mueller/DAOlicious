@@ -29,7 +29,7 @@ public sealed partial class KnowledgeBase
             || added.Zip(additions).Any(a => a.First.Optional && a.Second.Foods.IsOpen && NamesKnownFood(a.First.Name))
             || (!IsListedAsWhole(TraitMatcher.WithoutExclusions(canonicalName)) && additions.Exists(a => !a.Optional && a.Foods.IsOpen));
         var isUnknown = rated.Count == 0 || (isOpen && rated.All(h => h.Class == ToleranceClass.WellTolerated));
-        return (isUnknown ? null : WorstWithNut(rated), isOpen);
+        return (isUnknown ? null : Worst(rated), isOpen);
     }
 
     /// <summary>Whether a text names a food: one some list knows, or one out of a pack. Bones read as meat, but only say how the cut is sold.</summary>
@@ -71,7 +71,7 @@ public sealed partial class KnowledgeBase
         var (food, isFoodOpen) = HistamineOfFood(plain);
         var packed = Lookup(name, name).Histamine;
         HistamineProfile?[] both = [food, packed];
-        return (both.OfType<HistamineProfile>().ToList() is { Count: > 0 } rated ? WorstWithNut(rated) : null,
+        return (both.OfType<HistamineProfile>().ToList() is { Count: > 0 } rated ? Worst(rated) : null,
             (packed is null && isFoodOpen) || SingleGap(name, name, name) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
     }
 
@@ -109,7 +109,7 @@ public sealed partial class KnowledgeBase
         var histamine = LookupOne(name, name).Histamine;
         return histamine is null || IsListedAsWhole(name)
             ? histamine
-            : WorstWithNut([histamine, .. name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries)
+            : Worst([histamine, .. name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries)
                 .Select(word => LookupOne(word, word).Histamine)
                 .OfType<HistamineProfile>().Where(h => h.Class < histamine.Class)]);
     }
@@ -199,7 +199,7 @@ public sealed partial class KnowledgeBase
         var (warnings, _) = HistamineOfWholeLine(canonicalName, rawText);
         return warnings.Count == 0 ? profile : (profile ?? new(warnings[0], new(LactoseLoad.None))) with
         {
-            Histamine = WorstWithNut([.. warnings, .. profile is null ? [] : new[] { profile.Histamine }]),
+            Histamine = Worst([.. warnings, .. profile is null ? [] : new[] { profile.Histamine }]),
         };
     }
 

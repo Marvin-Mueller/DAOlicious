@@ -75,6 +75,18 @@ public sealed class FlagTextTests
     }
 
     [Fact]
+    public void Reason_KeepsGlutenNextToRye()
+    {
+        const FoodTraits both = FoodTraits.Gluten | FoodTraits.Rye;
+
+        var ryeBread = De.Reason(Flag(), new Concerns(false, false, both, FoodTraits.None));
+        var dumplings = De.Reason(Flag(), new Concerns(false, false, FoodTraits.None, both));
+
+        Assert.Equal("Enthält Gluten und Roggen.", ryeBread);
+        Assert.Equal("Kann Gluten und Roggen enthalten.", dumplings);
+    }
+
+    [Fact]
     public void Reason_CertainNuts_DoNotListEverySingleNut()
     {
         var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts, FoodTraits.Hazelnut));

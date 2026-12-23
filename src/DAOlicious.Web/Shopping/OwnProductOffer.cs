@@ -35,6 +35,6 @@ public static class OwnProductOffer
     private static bool Suits(ProductReadModel product, IReadOnlyList<IntoleranceSettings> audience) =>
         ProductAnswer.For(product.Facts, audience) is
         {
-            Verdict: Verdict.Green, AvoidedTraces: FoodTraits.None, GlutenMayBeWheat: false,
+            Verdict: Verdict.Green, AvoidedTraces: FoodTraits.None, GlutenMayBeWheat: false, GlutenMayBeRye: false,
         };
 }

@@ -31,13 +31,21 @@ public sealed partial class TraitMatcher
         }
 
         var traits = TraitFamilies.Narrowest(entry.Contains);
+        if (traits.HasFlag(FoodTraits.Rye))
+        {
+            // "Brot ohne Roggen" still has the gluten of wheat.
+            traits &= ~FoodTraits.Gluten;
+        }
 
         if (namesKind || entry.Species)
         {
             traits &= ~(FoodTraits.Meat | FoodTraits.MammalMeat);
         }
 
-        return TraitFamilies.WithKinds(traits);
+        // "Müesli ohne Weizen" may still hold rye: only a word that can mean rye leaves it out.
+        var canBeRye = entry.Key == "gluten" || (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Rye);
+        var kinds = TraitFamilies.WithKinds(traits);
+        return canBeRye ? kinds | FoodTraits.Rye : kinds & ~FoodTraits.Rye;
     }
 
     /// <summary>
