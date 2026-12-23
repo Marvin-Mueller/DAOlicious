@@ -36,6 +36,9 @@ else
     /// <summary>The problem the line is marked with; null = none.</summary>
     [Parameter] public FlaggedIngredientDto? Flag { get; set; }
 
+    /// <summary>What the portion taken out gets instead ("Für Robin: 75 g ..."); the line itself is for the others. Null = none.</summary>
+    [Parameter] public string? Portion { get; set; }
+
     /// <summary>The substitute in the original's place, as on the recipe page; null = as written.</summary>
     [Parameter] public AdaptedLine? Adapted { get; set; }
 
@@ -63,7 +66,7 @@ else
                     }
                     else
                     {
-                        <AmountLine Text="@Text" Unit="@Line?.Unit" Icon="@Line?.Icon" NameClass="shop-item__name">@FlagNote</AmountLine>
+                        <AmountLine Text="@Text" Unit="@Line?.Unit" Icon="@Line?.Icon" NameClass="shop-item__name">@(Portion is null ? FlagNote : PortionNote)</AmountLine>
                     }
                 </span>
             </button>
@@ -73,6 +76,11 @@ else
             @* A watched ingredient without its own line has no amount, so no column either. *@
             <div class="shop-item cook-step__line"><span class="shop-item__body"><span class="shop-item__name">@Text</span>@FlagNote</span></div>
         }
+    };
+
+    private RenderFragment PortionNote => __builder =>
+    {
+        @(" ")<span class="shop-item__note shop-item__note--portion" data-cook-portion-line><Icon Name="users" />@Portion</span>
     };
 
     /// <summary>The short action for a tricky ingredient, after a real space (read aloud and copied as words, not glued to the name).</summary>

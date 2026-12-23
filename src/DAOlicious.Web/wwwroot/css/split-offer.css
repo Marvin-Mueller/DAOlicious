@@ -13,7 +13,7 @@
 }
 
 /* A split line in the adapted ingredient list: the original for the others, the separate
-   portion indented on its own row below (docs/plans/split-portion.md "Zutat mit Portion"). */
+   portion indented on its own row below (docs/features/split-portion.md "Zutat mit Portion"). */
 .ingredients__item--split { flex-wrap: wrap; }
 /* "ohne die Portion für …" names people and can be longer than the narrow name column. */
 .ingredients__item--split .adapted__was { white-space: normal; }

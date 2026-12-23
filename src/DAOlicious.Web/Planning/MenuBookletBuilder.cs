@@ -131,7 +131,7 @@ public sealed class MenuBookletBuilder(
                 ? RecipeVariantEndpoints.AcceptedVersion(state, id, recipes, party)
                 : null;
         return new MenuRecipe(
-            number, dish, recipe, written, adapted, party, SplitLines.Picked(written ?? recipe, party.People, party.Guests, table.Weights, portions),
+            number, dish, recipe, written, adapted, party, SplitLines.Picked(recipe, party.People, party.Guests, table.Weights, portions),
             servings is null ? null : portions, factor);
     }
 
