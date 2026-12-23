@@ -44,8 +44,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private (List<HistamineProfile> Rated, bool IsOpen) HistaminesIn(string text)
     {
-        // "Lachs aus Norwegen" says where the food is from, "Brot aus Roggen" what is in it.
-        text = OriginBehind().Replace(text, origin => NamesKnownFood(origin.Groups["origin"].Value) ? origin.Value : string.Empty);
+        text = Origins.Without(text);
         var parts = TraitMatcher.FoodsJoinedIn(text);
         if (parts.Count < 2)
         {
@@ -213,10 +212,6 @@ public sealed partial class KnowledgeBase
         + @"|ged(?:ä|ae)mpft|gerieben|geraspelt|gehobelt|gehackt|gemahlen|geschnitten|gew(?:ü|ue)rfelt|gesch(?:ä|ae)lt|zerdr(?:ü|ue)ckt|p(?:ü|ue)riert"
         + "|fein|grob|frisch|roh|wahlweise|optional|(?:in|[ai]m)" + AddingWords.Shape + "|" + AddingWords.OnNoFood + "))+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HarmlessWordsBehindFood();
-
-    /// <summary>What a food comes from, unless that is its pack.</summary>
-    [GeneratedRegex(@"\s+aus(?!\p{L})(?!" + FoodInMedium.PackWords + @")(?<origin>(?:\s+(?:de[rmn]|eine[rm]))?(?:\s+\p{L}+e[rnm])?\s+[\p{L}-]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex OriginBehind();
 
     /// <summary>What else stands behind a food ("mit Tomaten fermentiert", "obendrauf", "vom Vortag") and hides its rating by the last word.</summary>
     [GeneratedRegex(@"\s+(?:\p{Ll}+(?:t|en)|obendrauf|natur|(?:als|vom)\s+\p{L}+)$", RegexOptions.CultureInvariant)]

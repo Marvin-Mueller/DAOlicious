@@ -245,6 +245,68 @@ public sealed class WithOrWithoutTests
     public void OriginOrKeeping_LeavesTheRatingOfTheFood(string name, string food) =>
         Shape_LeavesTheRatingOfTheFood(name, food);
 
+    /// <summary>Curing and ageing change a food, so the line is never milder than the food as named and never silent about it.</summary>
+    [Theory]
+    [InlineData("lachs aus dem rauch mit oder ohne salz", "lachs aus dem rauch")]
+    [InlineData("lachs aus dem rauch mit oder ohne salz mit reis", "lachs aus dem rauch")]
+    [InlineData("lachs aus dem rauch mit reis mit oder ohne butter", "lachs aus dem rauch")]
+    [InlineData("forelle aus dem rauch mit oder ohne salz mit reis", "forelle aus dem rauch")]
+    [InlineData("nudeln mit oder ohne ei mit lachs aus dem rauch", "lachs aus dem rauch")]
+    [InlineData("nudeln mit oder ohne ei mit forelle aus dem rauch", "forelle aus dem rauch")]
+    [InlineData("nudeln ohne ei", "lachs aus dem rauch", "Nudeln ohne Ei, mit Lachs aus dem Rauch")]
+    [InlineData("reis mit oder ohne salz mit lachs aus der räucherkammer", "lachs aus der räucherkammer")]
+    [InlineData("rindfleisch aus dem reifeschrank mit oder ohne salz", "rindfleisch aus dem reifeschrank")]
+    [InlineData("rindfleisch aus dem reifeschrank ohne knochen mit butter", "rindfleisch aus dem reifeschrank")]
+    [InlineData("schweinefleisch aus dem rauch mit oder ohne schwarte", "schweinefleisch aus dem rauch")]
+    [InlineData("weißkohl aus dem fass mit oder ohne kümmel", "weißkohl aus dem fass")]
+    [InlineData("gurken aus dem fass mit oder ohne dill", "gurken aus dem fass")]
+    [InlineData("gurken aus dem essigsud mit oder ohne dill", "gurken aus dem essigsud")]
+    [InlineData("gurken aus der marinade mit oder ohne dill", "gurken aus der marinade")]
+    public void CuringBehindAus_IsNoOrigin(string name, string food, string? line = null)
+    {
+        var profile = Knowledge.LookupProfile(name, line ?? name)?.Histamine.Class ?? ToleranceClass.WellTolerated;
+        var alone = Knowledge.LookupProfile(food, food)?.Histamine.Class ?? ToleranceClass.WellTolerated;
+
+        Assert.True(profile <= alone, $"{profile} is milder than {alone}");
+        Assert.True(profile == ToleranceClass.Avoid || Knowledge.GapOf(name, line ?? name) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+    }
+
+    /// <summary>A country takes no word behind it along, whatever letters it ends in.</summary>
+    [Theory]
+    [InlineData("quiche aus # mit reis mit oder ohne salz")]
+    [InlineData("quiche aus # mit reis ohne salz mit butter")]
+    [InlineData("tomaten aus # aus der dose mit oder ohne salz")]
+    [InlineData("tomaten aus # aus der dose ohne haut mit reis")]
+    [InlineData("reis ohne salz mit tomaten aus # aus der dose")]
+    [InlineData("lachs aus # aus dem rauch mit oder ohne salz")]
+    public void Country_ReadsLikeNone(string line)
+    {
+        var plain = line.Replace("aus # ", string.Empty, StringComparison.Ordinal);
+        Assert.All(["italien", "spanien", "norwegen", "deutschland", "der schweiz", "eigenem anbau", "süditalien"], origin =>
+        {
+            var name = line.Replace("#", origin, StringComparison.Ordinal);
+            Assert.Equal(Knowledge.LookupProfile(plain, plain)?.Histamine.Class, Knowledge.LookupProfile(name, name)?.Histamine.Class);
+            Assert.Equal(Knowledge.GapOf(plain, plain), Knowledge.GapOf(name, name));
+        });
+    }
+
+    /// <summary>A qualifier in front of a "mit oder ohne" is about the food in front, not about what comes with it.</summary>
+    [Theory]
+    [InlineData("vegane Suppe mit oder ohne Speck mit Käse", FoodTraits.Milk)]
+    [InlineData("vegane Suppe mit oder ohne Speck, mit Käse", FoodTraits.Milk)]
+    [InlineData("vegane Suppe ohne Ei mit oder ohne Speck mit Käse", FoodTraits.Milk)]
+    [InlineData("veganer Burger mit oder ohne Zwiebeln plus Schinken", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("glutenfreies Brot mit oder ohne Butter mit Spaghetti", FoodTraits.Gluten | FoodTraits.Wheat)]
+    public void QualifierInFront_LeavesWhatComesBehind(string line, FoodTraits kept) =>
+        Assert.Equal(kept, Match(line).Contains & kept);
+
+    [Fact]
+    public void LactoseFreeInFront_LeavesTheCreamBehind()
+    {
+        Assert.Equal(LactoseLoad.High, Match("laktosefreie Suppe mit oder ohne Speck mit Sahne").Lactose);
+        Assert.Equal(LactoseLoad.None, Match("laktosefreie Sahne mit oder ohne Speck mit Reis").Lactose);
+    }
+
     /// <summary>A known food behind an "aus" is in the dish.</summary>
     [Fact]
     public void FoodBehindAus_StillCounts() =>
