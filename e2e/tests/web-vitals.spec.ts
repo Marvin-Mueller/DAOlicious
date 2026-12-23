@@ -4,7 +4,7 @@ import { test, expect } from './fixtures';
 // The browser reports how fast a page felt (LCP, slowest tap, layout shift) to /ops/status,
 // next to the server time (js/connection.js, Operations/WebVitals.cs).
 
-type Status = { vitals: { areas: { area: string; lcp: { p75: number } | null }[] } };
+type Status = { vitals: { areas: { area: string; lcp: { p75: number } | null; coldLcp: { p75: number } | null }[] } };
 
 test('a page view reports its browser measures per area', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone run only');
@@ -18,7 +18,9 @@ test('a page view reports its browser measures per area', async ({ page }, info)
 
   await expect.poll(async () => {
     const status = await (await page.request.get('/ops/status')).json() as Status;
-    return status.vitals.areas.find(a => a.area === '/diary')?.lcp?.p75 ?? 0;
+    const diary = status.vitals.areas.find(a => a.area === '/diary');
+    // The very first page of a test server counts as cold.
+    return (diary?.lcp ?? diary?.coldLcp)?.p75 ?? 0;
   }).toBeGreaterThan(0);
 });
 
@@ -46,6 +48,42 @@ test('a view whose taps were all fast counts as fast, not as unmeasured', async 
   const reports = () => page.evaluate(async () =>
     (await Promise.all((window as unknown as { sentVitals: Promise<string>[] }).sentVitals)).map(t => JSON.parse(t) as { path: string; inp: number | null }));
   await expect.poll(async () => (await reports()).find(r => r.path === '/diary')?.inp).toBe(40);
+});
+
+for (const [mark, cold] of [['cold', true], ['', false]] as const) {
+  test(`a page ${cold ? 'the machine had to wake up for' : 'from a machine that was awake'} is reported as such`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'handy', 'phone run only');
+    await page.route('**/diary', async route => {
+      const response = await route.fetch();
+      const headers = Object.fromEntries(Object.entries(response.headers()).filter(([name]) => name !== 'server-timing'));
+      await route.fulfill({ response, headers: mark ? { ...headers, 'server-timing': mark } : headers });
+    });
+    await page.goto('/diary', { waitUntil: 'load' });
+    const beacon = page.waitForRequest(r => r.url().endsWith('/ops/vitals') && r.method() === 'POST');
+    await page.locator('a[href="/shopping"]').first().click();
+    expect((await beacon).postDataJSON()).toMatchObject({ path: '/diary', cold });
+  });
+}
+
+test('a stored page shown after a long wait for the server does not count as a slow page', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone run only');
+  await page.goto('/shopping', { waitUntil: 'load' });
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.reload({ waitUntil: 'load' }); // the service worker keeps a copy
+  // Any change makes the copy outdated: the next look at the page asks the server first.
+  await context.route('**/some-change', route => route.fulfill({ status: 204 }));
+  await page.evaluate(() => fetch('/some-change', { method: 'POST' }));
+  await context.route('**/shopping', async route => {
+    await new Promise(resolve => setTimeout(resolve, 8000)); // longer than NETWORK_WAIT_MS
+    await route.continue().catch(() => { /* the page is closed by then */ });
+  });
+  await page.goto('/shopping', { waitUntil: 'load' });
+
+  const beacon = page.waitForRequest(r => r.url().endsWith('/ops/vitals') && r.method() === 'POST');
+  await page.locator('a[href="/diary"]').first().click();
+  const report = (await beacon).postDataJSON() as { path: string; lcp: number; cold: boolean };
+  expect(report).toMatchObject({ path: '/shopping', cold: true });
+  expect(report.lcp).toBeGreaterThan(5000);
 });
 
 type Launch = { area: string; ttfb: number | null; fcp: number | null; ready: number | null };
