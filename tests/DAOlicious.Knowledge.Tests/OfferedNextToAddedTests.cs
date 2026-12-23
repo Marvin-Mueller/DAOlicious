@@ -36,6 +36,57 @@ public sealed class OfferedNextToAddedTests
         Assert.DoesNotContain(Knowledge.FindAll(name, line, CookingContext.Any), s => s.Fixes?.Histamine is true);
     }
 
+    /// <summary>Every word that adds a food ends an offered exclusion, in the line and where the parser made it an "und".</summary>
+    [Theory]
+    [InlineData("nudeln", "Nudeln, bei Bedarf ohne Ei inkl. Speck", FoodTraits.Meat)]
+    [InlineData("nudeln", "Nudeln, auf Wunsch ohne Ei plus 100 g Speck", FoodTraits.Meat)]
+    [InlineData("brot", "Brot, bei Bedarf ohne Nüsse plus Käse", FoodTraits.Milk)]
+    [InlineData("reis", "Reis, evtl. ohne Salz zzgl. 2 EL Butter", FoodTraits.Milk)]
+    [InlineData("salat ohne zucker", "Salat ohne Zucker, auf Wunsch ohne Zwiebeln plus Garnelen", FoodTraits.Crustaceans)]
+    [InlineData("salat", "Salat, evtl. ohne Zwiebeln auf Toast", FoodTraits.Gluten)]
+    [InlineData("nudeln ohne salz", "Nudeln ohne Salz, auf Bedarf glutenfrei", FoodTraits.Gluten)]
+    public void FoodAddedBehindAnOfferedExclusion_Counts(string name, string line, FoodTraits load) =>
+        Assert.Equal(load, Knowledge.LookupProfile(name, line)!.Contains & load);
+
+    [Theory]
+    [InlineData("reis", "Reis, bei Bedarf ohne Salz, mit Tomaten")]
+    [InlineData("reis", "Reis, bei Bedarf ohne Salz mit Tomaten")]
+    [InlineData("reis", "Reis, evtl. ohne Salz, mit Thunfisch")]
+    [InlineData("brot auf wunsch ohne tomaten", "Brot auf Wunsch ohne Tomaten, mit Thunfisch")]
+    [InlineData("salat und wahlweise ohne zwiebeln", "Salat, wahlweise ohne Zwiebeln, dazu Tomaten")]
+    [InlineData("tomaten evtl. ohne haut mit reis", "Tomaten evtl. ohne Haut mit Reis")]
+    [InlineData("joghurt und ggf. ohne zwiebeln und thunfisch", "Joghurt, ggf. ohne Zwiebeln plus Thunfisch")]
+    public void HistamineBehindAnOfferedExclusion_Counts(string name, string line) =>
+        Assert.NotEqual(ToleranceClass.WellTolerated, Knowledge.LookupProfile(name, line)!.Histamine.Class);
+
+    /// <summary>The gap an added food leaves is the same whether the exclusion in front of it is offered or certain.</summary>
+    [Theory]
+    [InlineData("brot", "Brot, bei Bedarf ohne Nüsse, mit Käse", "Brot, ohne Nüsse, mit Käse")]
+    [InlineData("brot", "Brot, bei Bedarf ohne Nüsse und mit Käse", "Brot, ohne Nüsse und mit Käse")]
+    public void GapBehindAnOfferedExclusion_Stays(string name, string offered, string certain)
+    {
+        Assert.NotEqual(KnowledgeGap.None, Knowledge.GapOf(name, certain));
+        Assert.Equal(Knowledge.GapOf(name, certain), Knowledge.GapOf(name, offered));
+    }
+
+    /// <summary>A " / " the parser left in the name is no choice: what only the line adds must not be lost.</summary>
+    [Theory]
+    [InlineData("nudeln / ggf. glutenfreie nudeln ohne ei", "200 g Nudeln / ggf. glutenfreie Nudeln ohne Ei, mit Speck", FoodTraits.Gluten | FoodTraits.Meat)]
+    [InlineData("nudeln / bei bedarf glutenfreie nudeln ohne ei", "200 g Nudeln / bei Bedarf glutenfreie Nudeln ohne Ei, mit Käse", FoodTraits.Gluten | FoodTraits.Milk)]
+    [InlineData("joghurt / bei bedarf laktosefreier joghurt", "Joghurt / bei Bedarf laktosefreier Joghurt, mit Nüssen", FoodTraits.Milk | FoodTraits.TreeNuts)]
+    [InlineData("mehl / wahlweise glutenfreies mehl ohne zusätze", "Mehl / wahlweise glutenfreies Mehl ohne Zusätze, inkl. Ei", FoodTraits.Gluten | FoodTraits.Egg)]
+    [InlineData("nudeln / ggf. vegane nudeln ohne salz", "Nudeln / ggf. vegane Nudeln ohne Salz, mit Tomaten", FoodTraits.Nightshades)]
+    [InlineData("mehl oder stärke / ggf. glutenfreies mehl", "Mehl oder Stärke / ggf. glutenfreies Mehl", FoodTraits.Gluten)]
+    public void OfferBehindASlash_KeepsBothFoods(string name, string line, FoodTraits loads) =>
+        Assert.Equal(loads, Knowledge.LookupProfile(name, line)!.Contains & loads);
+
+    /// <summary>As part of the pick the offered word would free the added food as well.</summary>
+    [Theory]
+    [InlineData("reis oder wahlweise veganer reis mit speck", FoodTraits.Meat)]
+    [InlineData("nudeln oder evtl. vegane nudeln ohne salz auf käse", FoodTraits.Milk)]
+    public void OfferedPickThatAddsAFood_KeepsItsLoad(string line, FoodTraits load) =>
+        Assert.Equal(load, Knowledge.LookupProfile(line, line)!.Contains & load);
+
     [Theory]
     [InlineData("müsli mit oder ohne nüsse", "Müsli mit oder ohne Nüsse, bei Bedarf glutenfrei")]
     [InlineData("suppe ohne zucker inkl. nüsse", "Suppe ohne Zucker inkl. Nüsse, evtl. vegan")]

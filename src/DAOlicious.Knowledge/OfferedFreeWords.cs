@@ -132,7 +132,7 @@ internal static partial class OfferedFreeWords
     /// goes on with what is left out. Where the line adds the food, the name says "mit" again.
     /// </summary>
     public static string WithAddedFoods(string canonicalName, string rawText) =>
-        AddingWords.Respell(rawText) is var line && line == rawText
+        AddingWords.Respell(rawText) is var line && (line == rawText || !OfferedExclusionRegex().IsMatch(rawText))
             ? canonicalName
             : ExcludedAndRegex().Replace(canonicalName, m =>
                 AddedFoodsRegex().Matches(line).Any(a => a.Value.Contains(m.Groups["food"].Value, StringComparison.OrdinalIgnoreCase))
@@ -254,7 +254,7 @@ internal static partial class OfferedFreeWords
     [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + InFront + OfferGap + "(?:" + Without + "|" + FreeWords + ")", Options)]
     private static partial Regex InFrontRegex();
 
-    [GeneratedRegex(@"(?<=(?<!\p{L})ohne [^,;()]{1,80}) und (?=(?<food>\p{L}[\p{L}-]*))", Options)]
+    [GeneratedRegex(@"(?<=(?<!\p{L})ohne [^,;()]{1,80}) und (?=(?!(?:mit|ohne) )(?<food>\p{L}[\p{L}-]*))", Options)]
     private static partial Regex ExcludedAndRegex();
 
     [GeneratedRegex(@"(?<!\p{L})mit(?!\p{L})[^,;()]*", Options)]
