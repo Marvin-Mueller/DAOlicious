@@ -1,0 +1,25 @@
+{
+  // Everyday foods a person may type in English or Spanish that names.json does not translate, because no
+  // list shows them under exactly that name. Lower case; plurals are found by themselves (TypedFoods).
+  "en": {
+    "beef": "Rindfleisch", "capers": "Kapern", "cheese": "Käse", "chicken": "Poulet", "chili": "Chili", "cilantro": "Koriander",
+    "corn": "Mais", "duck": "Ente", "eggplant": "Aubergine", "fish": "Fisch", "flour": "Mehl", "french fries": "Pommes frites",
+    "fries": "Pommes frites", "garlic": "Knoblauch", "goat cheese": "Ziegenkäse", "ham": "Schinken", "lamb": "Lammfleisch",
+    "lemon juice": "Zitronensaft", "lettuce": "Kopfsalat", "lupin": "Lupinen", "mayonnaise": "Mayonnaise", "meat": "Fleisch",
+    "minced meat": "Hackfleisch", "mushroom": "Pilze", "noodles": "Nudeln", "nuts": "Nüsse", "octopus": "Oktopus", "oil": "Öl",
+    "pepper": "Pfeffer", "pork": "Schweinefleisch", "salad": "Salat", "salmon": "Lachs", "salt": "Salz", "sausage": "Wurst",
+    "sesame seeds": "Sesam", "squid": "Tintenfisch", "tomato sauce": "Tomatensauce", "turkey": "Truthahn", "veal": "Kalbfleisch",
+    "yogurt": "Joghurt", "zucchini": "Zucchini"
+  },
+  "es": {
+    "aceite": "Öl", "ajo": "Knoblauch", "alcaparras": "Kapern", "bacalao": "Kabeljau", "bacon": "Speck", "calamares": "Tintenfisch",
+    "carne": "Fleisch", "carne de vaca": "Rindfleisch", "carne picada": "Hackfleisch", "cerdo": "Schweinefleisch", "chorizo": "Chorizo",
+    "cordero": "Lammfleisch", "ensalada": "Salat", "fideos": "Nudeln", "frutos secos": "Nüsse", "harina": "Mehl", "jamón": "Schinken",
+    "langostinos": "Garnelen", "mayonesa": "Mayonnaise", "patatas fritas": "Pommes frites", "pato": "Ente", "pavo": "Truthahn",
+    "pescado": "Fisch", "pimienta": "Pfeffer", "pollo": "Poulet", "pulpo": "Oktopus", "queso": "Käse", "queso de cabra": "Ziegenkäse",
+    "sal": "Salz", "salchicha": "Wurst", "salmón": "Lachs", "salsa de tomate": "Tomatensauce", "setas": "Pilze", "ternera": "Kalbfleisch",
+    "zumo de limón": "Zitronensaft"
+  },
+  // Word endings that mean the same food: "Gemüsebouillon" is "Gemüsebrühe".
+  "same": { "bouillon": "brühe", "fond": "brühe" }
+}

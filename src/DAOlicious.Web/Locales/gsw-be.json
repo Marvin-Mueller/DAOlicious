@@ -1264,6 +1264,7 @@
   "Plate.Ask.Yes": "Ja",
   "Plate.Ask.No": "Nei",
   "Plate.Ask.Unknown": "Weiss nid",
+  "Plate.Unrated": "Chöi mir nid iischetze: {0}. Frag dernah.",
   "Plate.Unasked": "Vermuetlech o drin: {0}.",
   "Plate.Portion": "Portion",
   "Plate.Portion.Small": "Chlii",

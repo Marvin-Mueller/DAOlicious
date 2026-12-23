@@ -178,9 +178,15 @@ def test_added_foods_are_rated_without_a_request(tmp_path: Path) -> None:
     (folder / "plate-added.json").write_text(json.dumps(added), encoding="utf-8")
     assert match_plate(folder, client=None, cli_cmd=cli) == []
     lines = json.loads((folder / "dish.json").read_text(encoding="utf-8"))["dishes"][0]["lines"]
-    assert len(lines) == 3
-    assert (lines[1]["likely"], lines[1]["grams"]) == (False, [10.0, 20.0])
-    assert (lines[2]["text"], lines[2]["grams"]) == ("Erbsen", None)
+    assert (lines[1]["likely"], lines[1]["grams"]) == (True, [10.0, 20.0])
+    assert [(x["text"], x["typed"]) for x in lines[2:]] == [("Erbsen", True), ("Rahm", True)]
+
+
+def test_added_foods_say_their_language() -> None:
+    guess = {"name": "X", "type": None, "lines": []}
+    dish = rating_request(guess, ["Milk"], "en")["dishes"][0]
+    assert dish["language"] == "en"
+    assert (dish["lines"][0]["text"], dish["lines"][0]["canonical_name"]) == ("Milk", "milk")
 
 
 def test_a_failed_rating_keeps_the_own_recipes(tmp_path: Path) -> None:

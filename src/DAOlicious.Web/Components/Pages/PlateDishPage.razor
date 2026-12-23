@@ -10,6 +10,7 @@
 @* A dish guessed from a photo (docs/features/plate-photo.md): what is probably in it, what to ask
    about, and the values as a span. A proposal the person corrects; only then it goes into the
    diary. Every tap keeps the corrections (PlateDishEndpoints) and shows the new span. *@
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/plate-dish.css"]" /></HeadContent>
 <PageTitle>@T["Page.Title", T["Plate.Title"]]</PageTitle>
 
 <div class="narrow plate">
@@ -123,6 +124,10 @@ else
                 </span>
             </h2>
             <p class="hint">@DishWhy.Line(guess.Estimate, T)</p>
+            @if (guess.Unrated.Count > 0)
+            {
+                <p class="hint">@T["Plate.Unrated", TextRef.List(guess.Unrated)]</p>
+            }
             @foreach (var (food, answer) in guess.Questions)
             {
                 <fieldset class="plate__question">

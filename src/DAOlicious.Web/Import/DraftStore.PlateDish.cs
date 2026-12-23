@@ -89,7 +89,8 @@ public sealed partial class DraftStore
                 l.Likely,
                 l.Grams is [var low, _] ? low : null,
                 l.Grams is [_, var high] ? high : null,
-                l.Per100g is { Count: Nutrients.Count or Nutrients.CountWithCalcium } values ? Nutrients.FromArray(values) : null))],
+                l.Per100g is { Count: Nutrients.Count or Nutrients.CountWithCalcium } values ? Nutrients.FromArray(values) : null,
+                l.Unrated))],
             lines.Where(l => l.Role == nameof(StructuralRole.Defining)).Select(l => l.CanonicalName!).ToHashSet(StringComparer.OrdinalIgnoreCase),
             dish.Flags is { ValueKind: JsonValueKind.Array } flags ? flags.GetRawText() : "[]");
     }
@@ -113,5 +114,6 @@ public sealed partial class DraftStore
         [property: JsonPropertyName("canonical_name")] string? CanonicalName,
         [property: JsonPropertyName("role")] string? Role,
         [property: JsonPropertyName("grams")] IReadOnlyList<decimal>? Grams,
-        [property: JsonPropertyName("per_100g")] IReadOnlyList<decimal>? Per100g);
+        [property: JsonPropertyName("per_100g")] IReadOnlyList<decimal>? Per100g,
+        [property: JsonPropertyName("unrated")] bool Unrated);
 }

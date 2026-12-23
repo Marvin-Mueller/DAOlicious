@@ -178,6 +178,39 @@ public sealed partial class DiaryEndpointTests
     }
 
     [Fact]
+    public async Task FoodNoListKnows_IsNamedAsNotRated_UnlessItIsTakenOut()
+    {
+        await using var app = WithPhotos(new FakeRecipeImporter());
+        using var client = PhotoClient(app);
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var id = await GuessedAsync(drafts);
+        Assert.DoesNotContain("nicht einsch", await DishPageAsync(client, id), StringComparison.Ordinal);
+
+        var path = Path.Combine(drafts.FolderOf(id), "dish.json");
+        await File.WriteAllTextAsync(path, GuessedDish.Replace("\"role\": \"Defining\",", "\"role\": \"Defining\", \"unrated\": true,", StringComparison.Ordinal));
+
+        Assert.Contains("einschätzen: Spaghetti.", System.Net.WebUtility.HtmlDecode(await DishPageAsync(client, id)), StringComparison.Ordinal);
+        using var _ = await PostDishAsync(client, id, ("food", "speck"));
+        Assert.DoesNotContain("nicht einsch", await DishPageAsync(client, id), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TypingAFoodAgain_InItsShownName_BringsItBack()
+    {
+        await using var app = WithPhotos(new FakeRecipeImporter());
+        using var client = PhotoClient(app);
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var id = await GuessedAsync(drafts);
+        using var ruledOut = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("ask-rahm", "no"));
+        Assert.Contains("rahm", drafts.PlateReviewOf(id)!.Out);
+
+        // The page shows the table's name of the food, not the one the photo gave it.
+        using var again = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("ask-rahm", "no"), ("add", "Rahm"));
+
+        Assert.DoesNotContain("rahm", drafts.PlateReviewOf(id)!.Out);
+    }
+
+    [Fact]
     public async Task EatingOut_SendsNoRecipes_AndWaitsOnTheReviewPage()
     {
         await using var app = WithPhotos(new FakeRecipeImporter());

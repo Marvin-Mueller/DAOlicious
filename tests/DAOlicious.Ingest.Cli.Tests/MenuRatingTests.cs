@@ -148,4 +148,69 @@ public sealed class MenuRatingTests
         Assert.Null(lines[2].Per100g);
         Assert.All(Rate(Guess).Dishes[0].Lines, l => Assert.Null(l.Per100g));
     }
+
+    [Theory]
+    [InlineData("en", "Milk", "Milch", "Milk", "High")]
+    [InlineData("en", "Cheese", "Käse", "Milk", "Low")]
+    [InlineData("en", "walnuts", "Walnüsse", "Walnut", "None")]
+    [InlineData("en", "Shrimp", "Shrimps", "Crustaceans", "None")]
+    [InlineData("es", "Leche", "Milch", "Milk", "High")]
+    [InlineData("es", "Queso", "Käse", "Milk", "Low")]
+    [InlineData("es", "nueces", "Walnüsse", "Walnut", "None")]
+    [InlineData("es", "Harina", "Mehl", "Gluten", "None")]
+    public void TypedFood_InTheLanguageOfTheApp_IsRatedByItsGermanName(string language, string typed, string german, string contains, string lactose)
+    {
+        var dish = RateTyped(language, typed);
+
+        var line = Assert.Single(dish.Lines, l => l.Text == typed);
+        Assert.Equal((german, false, false), (line.CanonicalName, line.Likely, line.Unrated));
+        var flag = Assert.Single(dish.Flags, f => f.CanonicalName == german);
+        Assert.Contains(contains, flag.Contains!);
+        Assert.Equal(lactose, flag.Lactose);
+    }
+
+    [Theory]
+    [InlineData("de", "Rahm")]
+    [InlineData("de", "Sahne")]
+    [InlineData("en", "cream")]
+    [InlineData("es", "nata")]
+    public void TypedFood_TheDishAlreadyHas_ConfirmsItsLine(string language, string typed)
+    {
+        var dish = RateTyped(language, typed);
+
+        var cream = Assert.Single(dish.Lines, l => l.CanonicalName is "sahne" or "Rahm" or "Sahne");
+        Assert.False(cream.Likely);
+        Assert.Equal([20m, 60m], cream.Grams);
+        Assert.DoesNotContain("sahne", dish.Likely);
+    }
+
+    [Fact]
+    public void TypedFood_NoListKnows_SaysSo() =>
+        Assert.True(Assert.Single(RateTyped("en", "zorblax").Lines, l => l.Text == "zorblax").Unrated);
+
+    [Fact]
+    public void OneFood_UnderTwoNames_IsAskedAboutOnce()
+    {
+        // The table says "Rahm" and "Gemüsebouillon", the photo "Sahne" and "Gemüsebrühe".
+        var dish = RateTyped("de");
+
+        Assert.Equal(["Kürbis", "Sahne", "Gemüsebrühe"], dish.Lines.Select(l => l.Text));
+    }
+
+    private static DishOutputDto RateTyped(string language, params string[] typed)
+    {
+        var knowledge = KnowledgeBase.Create(SighiProfileRepository.LoadFromSighiFile(
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", "sighi-demo.json"))));
+        var hidden = HiddenIngredients.LoadFromJson("""
+            {"version": 1, "types": [{"type": "cream-soup", "keywords": ["vellutata"], "likely": ["Rahm", "Gemüsebouillon"]}]}
+            """);
+        DishInputDto dish = new("Vellutata", "cream-soup",
+        [
+            new("Kürbis", "Kürbis", "kürbis", Main: true, Grams: [150m, 250m]),
+            new("Sahne", "Sahne", "sahne", Main: false, Likely: true, Grams: [20m, 60m]),
+            new("Gemüsebrühe", "Gemüsebrühe", "gemüsebrühe", Main: false, Likely: true, Grams: [100m, 200m]),
+            .. typed.Select(t => new DishLineInputDto(t, t, t, Main: false, Typed: true)),
+        ], language);
+        return new MenuRating(new IngestProcessor(knowledge, knowledge), hidden).Rate(new MenuInputDto(1, [dish])).Dishes[0];
+    }
 }

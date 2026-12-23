@@ -1,6 +1,5 @@
-/* A dish guessed from a photo (docs/features/plate-photo.md): the review page and the upload next to
-   the menu photo. Questions are rows with hairlines; the span is the one large number. */
-.plate-out { display: grid; gap: var(--space-2); margin-block: var(--space-4); }
+/* A dish guessed from a photo (docs/features/plate-photo.md): the review page.
+   Questions are rows with hairlines; the span is the one large number. */
 .plate__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .plate__form .segmented { margin-bottom: 0; }
 .plate__form legend.field__label, .plate__values .field__label { margin-bottom: var(--space-2); }

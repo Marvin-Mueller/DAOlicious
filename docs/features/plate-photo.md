@@ -31,12 +31,17 @@ a proposal, and the rules below keep it from counting for more than the person c
    chip does, with calculated values.
 5. **The estimate is corrected on its own page** (`/diary/plate/{id}`, `PlateDishPage`): name,
    foods to untick, foods to add, size of the serving. Every tap is kept in the folder
-   (`plate-review.json`); an added food is rated by the same job without a second vision call.
+   (`plate-review.json`); an added food is rated by the same job without a second vision call. It may be typed in the
+   language of the app: `TypedFoods` finds the German name in `names.json` and
+   `data/typed-foods.json`. A food no list knows is named on the page as not rated, so silence is
+   never read as harmless.
 6. **It asks instead of approving.** The answer is "Eher nicht" or "Nachfragen", never "passt"
    ([rejected.md](../product/rejected.md)). Likely foods that matter to the person become
-   questions ("Ist Rahm drin?" yes, no, not sure); the others are only named.
+   questions ("Ist Rahm drin?" yes, no, not sure); the others are only named. One food is asked about
+   once, whatever the photo and the table call it (cream as "Sahne" or "Rahm").
 7. **Values are a span.** The low end counts the confirmed foods at their fewest grams, the high
-   end also everything still open at its most, so an answer narrows it (`DishGuess`). Nutrients
+   end also everything still open at its most, so an answer narrows it (`DishGuess`).
+   Confirmed and open foods without grams or values are named below the span as not counted. Nutrients
    come from the food table (ADR 0031), never from the model. Energy is rounded outwards to
    50 kcal. When the table knows less than 80 % of the confirmed grams, no values are shown.
 8. **The diary keeps only what is confirmed.** Foods still open are not stored, so hints never

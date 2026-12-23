@@ -128,6 +128,12 @@ def _read_json(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) and data.get("v") == CONTRACT_VERSION else {}
 
 
+def _language(draft_dir: Path) -> str:
+    """The language the app was shown in at the upload, German when it is none of the known."""
+    language = str(_read_json(draft_dir / "plate-candidates.json").get("language"))
+    return language if language in _LANGUAGES else "de"
+
+
 def read_candidates(draft_dir: Path) -> list[dict[str, Any]]:
     """The recipes the web app sent, cleaned and capped (``[]`` when missing or broken)."""
     data = _read_json(draft_dir / "plate-candidates.json")
@@ -207,24 +213,37 @@ def to_guess(answer: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def rating_request(guess: dict[str, Any], added: list[str]) -> dict[str, Any]:
+def rating_request(guess: dict[str, Any], added: list[str], language: str = "de") -> dict[str, Any]:
     """The guess and the foods the person added as input of ``rate-dishes``.
 
-    One line per canonical name: the person's answers go by it. An added food that was only
-    likely so far is confirmed by that and keeps its grams.
+    One line per canonical name: the person's answers go by it. The added foods are marked
+    ``typed``: they come in the language of the app, and the rating finds their German name or the
+    line of the dish they mean.
     """
-    typed = [
-        {"text": name, "de": name, "main": False, "likely": False, "grams": None} for name in added
-    ]
     lines: dict[str, dict[str, Any]] = {}
-    for line in [*guess["lines"], *typed]:
+    for line in guess["lines"]:
         name = parse_ingredient(str(line["de"])).name or str(line["de"]).lower()
         known = lines.get(name.casefold())
         if known is None:
             lines[name.casefold()] = {**line, "canonical_name": name}
         elif not line["likely"]:
             known["likely"] = False
-    dish = {"name": guess["name"], "type": guess["type"], "lines": list(lines.values())}
+    typed = [
+        {
+            "text": name,
+            "de": name,
+            "canonical_name": parse_ingredient(name).name or name.lower(),
+            "main": False,
+            "typed": True,
+        }
+        for name in added
+    ]
+    dish = {
+        "name": guess["name"],
+        "type": guess["type"],
+        "language": language,
+        "lines": [*lines.values(), *typed],
+    }
     return {"v": CONTRACT_VERSION, "dishes": [dish]}
 
 
@@ -234,7 +253,7 @@ def rate_guess(draft_dir: Path, *, cli_cmd: list[str] | None = None) -> None:
     if not guess:
         return
     added = _read_json(draft_dir / "plate-added.json").get("lines") or []
-    request = rating_request(guess, [_text(v) for v in added if _text(v)])
+    request = rating_request(guess, [_text(v) for v in added if _text(v)], _language(draft_dir))
     rated = rate_dishes(request, cli_cmd=cli_cmd)
     (draft_dir / "dish.json").write_text(json.dumps(rated, ensure_ascii=False), encoding="utf-8")
 
@@ -280,9 +299,8 @@ def match_plate(
             raise DraftError("llm_off")
         recipes = read_candidates(draft_dir)
         ids = [r["id"] for r in recipes]
-        language = _read_json(draft_dir / "plate-candidates.json").get("language")
         request = [
-            f"Language of the names: {_LANGUAGES.get(str(language), 'German')}.",
+            f"Language of the names: {_LANGUAGES[_language(draft_dir)]}.",
             f"Dish types: {', '.join(DISH_TYPES)}.",
             *([_listing(recipes)] if recipes else []),
         ]

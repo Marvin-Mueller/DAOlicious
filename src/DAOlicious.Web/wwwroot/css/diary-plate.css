@@ -6,3 +6,4 @@
 .diary-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .diary-meal__form > * + * { margin-top: var(--space-4); }
 .diary-plate__none { color: var(--color-text-2); }
+#diary-meal legend.field__label { margin-bottom: var(--space-2); }

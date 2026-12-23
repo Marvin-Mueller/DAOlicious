@@ -34,6 +34,12 @@ test('Diary: a plate photo offers own recipes and one tap logs it', { tag: '@ing
   await expect(found.getByRole('link', { name: 'Geschätzt: Spaghetti Carbonara' })).toBeVisible();
   await expectNoHorizontalScroll(page);
 
+  // The guess next to the own recipes leads to its review page; back again the sheet is as before.
+  await found.getByRole('link', { name: 'Geschätzt: Spaghetti Carbonara' }).click();
+  await expect(page.getByLabel('Gericht', { exact: true })).toHaveValue('Spaghetti Carbonara');
+  await page.goBack();
+  await expect(found).toBeVisible();
+
   // "Keins davon" puts the cursor into the text field, without leaving the sheet.
   await found.getByText('Keins davon').click();
   await expect(sheet.getByLabel('Was hast du gegessen?')).toBeFocused();

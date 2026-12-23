@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Import;
@@ -56,7 +57,8 @@ public static class PlateDishEndpoints
                 return Results.LocalRedirect(PageHref(DraftStore.IsValidId(id) ? id : "gone", from));
             }
 
-            var review = Corrected(dish, drafts.PlateReviewOf(id), form, person.Id);
+            var language = ctx.RequestServices.GetRequiredService<Localization.Texts>().Language.Content;
+            var review = Corrected(dish, drafts.PlateReviewOf(id), form, person.Id, language);
             drafts.WritePlateReview(id, review);
             if (Typed(form["add"].ToString()).Count > 0)
             {
@@ -90,7 +92,7 @@ public static class PlateDishEndpoints
     /// The corrections after a post. Only foods of the dish count; one the form did not show (it was
     /// rated in the meantime) keeps its state, and typing a food again brings it back.
     /// </summary>
-    internal static PlateReview Corrected(PlateDish dish, PlateReview? before, IFormCollection form, string personId)
+    internal static PlateReview Corrected(PlateDish dish, PlateReview? before, IFormCollection form, string personId, ContentLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(dish);
         ArgumentNullException.ThrowIfNull(form);
@@ -122,7 +124,11 @@ public static class PlateDishEndpoints
         }
 
         var typed = Typed(form["add"].ToString());
-        isOut.ExceptWith(dish.Foods.Where(f => typed.Contains(f.Name, StringComparer.OrdinalIgnoreCase)).Select(f => f.CanonicalName));
+        var shown = DishRating.ShownNames(dish.FlagsJson, language);
+        isOut.ExceptWith(dish.Foods
+            .Where(f => typed.Contains(f.Name, StringComparer.OrdinalIgnoreCase)
+                || typed.Contains(shown.GetValueOrDefault(f.CanonicalName, f.Name), StringComparer.OrdinalIgnoreCase))
+            .Select(f => f.CanonicalName));
         return new PlateReview(
             personId,
             Clean(form["name"].ToString()),

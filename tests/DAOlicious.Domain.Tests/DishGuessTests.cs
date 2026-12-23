@@ -92,6 +92,15 @@ public sealed class DishGuessTests
     }
 
     [Fact]
+    public void Nutrition_NamesOpenFoodsWithoutValues_UntilTheyAreRuledOut()
+    {
+        GuessedFood[] foods = [Food("pasta"), Food("wein", likely: true, low: null, high: null), Food("yuzu", likely: true, kcal: null)];
+
+        Assert.Equal(["wein", "yuzu"], DishGuess.Nutrition(foods, GuessAnswers.None)!.Uncounted);
+        Assert.Equal(["yuzu"], DishGuess.Nutrition(foods, Answers(isOut: ["wein"]))!.Uncounted);
+    }
+
+    [Fact]
     public void Nutrition_NamesAddedFoodsWithoutGrams_AsNotCounted()
     {
         var guess = DishGuess.Nutrition([Food("pasta"), Food("erbsen", low: null, high: null)], GuessAnswers.None)!;

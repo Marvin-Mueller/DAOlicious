@@ -20,8 +20,9 @@ public enum PortionSize
 /// <param name="GramsLow">Fewest plausible grams per serving; null when nobody estimated any.</param>
 /// <param name="GramsHigh">Most plausible grams per serving.</param>
 /// <param name="Per100g">Values per 100 g; null when the food table lacks the food.</param>
+/// <param name="Unrated">No list knows the food, so nobody can say what it carries.</param>
 public sealed record GuessedFood(
-    string Name, string CanonicalName, bool Likely, decimal? GramsLow = null, decimal? GramsHigh = null, Nutrients? Per100g = null);
+    string Name, string CanonicalName, bool Likely, decimal? GramsLow = null, decimal? GramsHigh = null, Nutrients? Per100g = null, bool Unrated = false);
 
 /// <summary>
 /// What the person said about a guessed dish: <paramref name="In"/> and <paramref name="Out"/> hold
@@ -33,7 +34,7 @@ public sealed record GuessAnswers(IReadOnlySet<string> In, IReadOnlySet<string> 
     public static readonly GuessAnswers None = new(new HashSet<string>(), new HashSet<string>());
 }
 
-/// <summary>Values of a guessed serving and the confirmed foods they leave out.</summary>
+/// <summary>Values of a guessed serving, and the confirmed and open foods they leave out.</summary>
 public sealed record GuessedNutrition(MealNutrition Values, IReadOnlyList<string> Uncounted);
 
 /// <summary>
@@ -63,7 +64,8 @@ public static class DishGuess
 
     /// <summary>
     /// The span of the serving: at least the confirmed foods at their fewest grams, at most those at
-    /// their most grams plus every food still open. Null when too little of the plate is in the food table.
+    /// their most grams plus every open food. Foods without grams or values are named instead
+    /// (<see cref="GuessedNutrition.Uncounted"/>). Null when too little of the plate is in the food table.
     /// </summary>
     public static GuessedNutrition? Nutrition(IEnumerable<GuessedFood> foods, GuessAnswers answers)
     {
@@ -79,10 +81,11 @@ public static class DishGuess
 
         var factor = Factor(answers.Portion);
         var low = Sum(confirmed, f => f.GramsLow!.Value * factor);
-        var high = Sum(confirmed.Concat(all.Where(f => IsOpen(f, answers))), f => f.GramsHigh!.Value * factor);
+        List<GuessedFood> possible = [.. confirmed, .. all.Where(f => IsOpen(f, answers))];
+        var high = Sum(possible, f => f.GramsHigh!.Value * factor);
         return new GuessedNutrition(
             new MealNutrition((low + high).Scale(0.5m), Rough: true, new NutrientSpan(low, high)),
-            [.. confirmed.Where(f => !Counts(f)).Select(f => f.Name)]);
+            [.. possible.Where(f => !Counts(f)).Select(f => f.Name)]);
     }
 
     /// <summary>
