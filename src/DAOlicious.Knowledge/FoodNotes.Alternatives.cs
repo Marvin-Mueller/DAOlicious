@@ -34,7 +34,7 @@ public static partial class FoodNotes
             end = span.End;
         }
 
-        var comma = withoutBrackets.IndexOf(',', end);
+        var comma = withoutBrackets.IndexOf(',', end, StringComparison.Ordinal);
         var behind = comma < 0 ? string.Empty : rawText[comma..];
         return [.. starts.Select((start, i) => i == starts.Count - 1
             ? rawText[start..]
