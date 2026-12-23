@@ -96,8 +96,13 @@ public class ForeignFishNameTests
         var profile = Kb.LookupProfile(name, name)!;
         Assert.True(profile.Contains.HasFlag(FoodTraits.Fish));
         Assert.Equal(ToleranceClass.Avoid, profile.Histamine.Class);
-        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(name, name));
     }
+
+    [Theory]
+    [InlineData("anchovies pie")]
+    [InlineData("anchovies, breaded")]
+    public void ForeignDishToAvoid_LeavesItsAllergensOpen(string name) =>
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(name, name));
 
     [Theory]
     [InlineData("salmon pie")]

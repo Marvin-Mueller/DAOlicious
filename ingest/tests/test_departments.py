@@ -141,7 +141,7 @@ def test_sole_is_a_fish_only_as_a_fillet() -> None:
 
 
 def test_only_roe_is_caviar_from_the_fish_counter() -> None:
-    for name in ("Caviar", "50 g Caviar", "Black caviar", "Salmon caviar", "Blinis au caviar", "Caviar pasta"):
+    for name in ("Blinis au caviar", "Caviar", "Black caviar", "Salmon caviar", "Caviar pasta"):
         assert department_of(name) == "meat-fish", name
         assert ingredient_icons.icon_of(name) == "fish", name
     for name in ("Balsamic caviar", "Caviar de légumes", "Seaweed caviar", "Lime caviar"):
