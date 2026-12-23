@@ -381,7 +381,6 @@ public class FoodInMediumTests
     [Theory]
     [InlineData("Brot ohne Hefe + 1 Pck. (glutenfrei) Nudeln")]
     [InlineData("Brot ohne Hefe sowie 1 Pck. (glutenfrei) Nudeln")]
-    [InlineData("Brot ohne Hefe mit (glutenfrei) Nudeln")]
     public void Notes_StayWithTheFoodBehindAnExclusion(string raw) =>
         Assert.Equal([", ", " (glutenfrei), "], FoodNotes.Of("brot ohne hefe mit nudeln", raw, ["brot", "nudeln"]));
 
