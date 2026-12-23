@@ -237,6 +237,9 @@ rotwein"), and juice or peel behind its fruit is no food of its own ("1 Zitrone,
 Schale"). Tinned fish keeps its "Dose", which has a histamine entry of its own. As a safety net,
 every word of such a line that is neither in the name nor listed as naming no food goes back into
 it (`left_out_words.py`): "Wasser zum Ablöschen oder Rotwein" is "wasser oder rotwein".
+What "ohne" or "frei von" names stays out ("Kekse (ohne Nüsse)" is "kekse").
+A plain "und" line without a dropped amount keeps its name when it offers several choices in
+brackets, so its traits still come from the whole line.
 Commas and semicolons between foods of such a line are read by `comma_lists.py`, like those of any
 other list, and "(laktosefrei)" or "(vegan)" goes into the name of the food it is said of, unless
 the line offers a choice.

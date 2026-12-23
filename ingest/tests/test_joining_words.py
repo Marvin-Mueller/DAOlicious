@@ -408,6 +408,30 @@ def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
     assert not lost
 
 
+@pytest.mark.parametrize("wording", _WORDINGS)
+def test_a_plain_und_line_names_every_choice_or_none(wording: str) -> None:
+    # Its traits come from the whole line only while the name holds none of several choices.
+    for food in _STRICT_FOODS:
+        choices = f"(oder Mais oder {wording.format(a='Hirse', f=food)})"
+        assert parse_ingredient(f"Reis {choices} und Salz").name == "reis und salz"
+
+
+@pytest.mark.parametrize("joiner", ["und", "+", "u."])
+@pytest.mark.parametrize(
+    ("note", "name"),
+    [
+        ("ohne Nüsse", "kekse"),
+        ("ohne die gemahlenen Nüsse", "kekse"),
+        ("frei von Milch", "kekse"),
+        ("ohne Zucker mit Haselnüssen", "kekse oder haselnüssen"),
+        ("ohne Zucker oder Haselnüsse", "kekse oder haselnuss"),
+        ("nicht ohne Butter", "kekse oder butter"),
+    ],
+)
+def test_what_a_food_is_without_is_no_choice(joiner: str, note: str, name: str) -> None:
+    assert parse_ingredient(f"Reis {joiner} 200 g Kekse ({note})").name == f"reis und {name}"
+
+
 @pytest.mark.parametrize("joiner", ["und", "+", "sowie"])
 @pytest.mark.parametrize(
     ("line", "name"),

@@ -33,6 +33,9 @@ _CHOICE_WORDS = frozenset({"oder", "od.", "bzw", "bzw.", "beziehungsweise", "/"}
 _AND = " und "
 _OR = " oder "
 _SHARE_RE = re.compile(SHARE_NOTE, re.IGNORECASE)
+# Not "nicht ohne Butter": that line does have it.
+_WITHOUT_RE = re.compile(r"(?<!nicht )(?<!nie )\b(?:ohne|frei\s+von)\s+(?=\w)", re.IGNORECASE)
+_ARTICLES = frozenset({"die", "der", "das", "den", "dem"})
 # Words of a line that name no food.
 _WORDS = """
     ein eine einen einem einer eines der die das den dem des von vom zu à a aus in im am an auf
@@ -103,6 +106,20 @@ def has_letter(text: str) -> bool:
     return any(c.isalpha() for c in text)
 
 
+def _drop_what_is_not_in_it(part: str) -> str:
+    """*part* without the food "ohne" or "frei von" names: "ohne Nüsse".
+
+    One food only, because what follows may be in the dish ("ohne Zucker mit Haselnüssen").
+    """
+    front, *behind = _WITHOUT_RE.split(part)
+    for text in behind:
+        words = text.split()
+        while len(words) > 1 and (words[0].lower() in _ARTICLES or only_describes(words[0])):
+            del words[0]
+        front += " ".join(words[1:])
+    return front
+
+
 def _food_left_out(
     part: str, name: str, name_of: Callable[[str], str], *, has_capitals: bool
 ) -> str:
@@ -110,7 +127,8 @@ def _food_left_out(
         return ""
     if has_capitals and only_says_how(part):
         return ""
-    words = (word.strip(".,;:!?*\"'") for word in take_amount(part)[2].split())
+    text = _drop_what_is_not_in_it(take_amount(part)[2])
+    words = (word.strip(".,;:!?*\"'") for word in text.split())
     missing = " ".join(
         word
         for word in words
