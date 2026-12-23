@@ -26,8 +26,9 @@
 
     @* A refused link shakes the field once, right after the tap (the post answers with this page).
        Each try counts up, and the shake alternates between two equal animations: the page patch
-       keeps the element, so only a new animation name plays it again. *@
-    <input type="hidden" name="Tries" value="@((Tries ?? 0) + 1)" />
+       keeps the element, so only a new animation name plays it again. The "__" keeps the count out
+       of what js/app.js knows the field by, or a live refresh would drop a link typed meanwhile. *@
+    <input type="hidden" name="__tries" value="@((Tries ?? 0) + 1)" />
     <div class="field" data-tour="import-link" data-refused="@(Refused ? (Tries ?? 0) % 2 : null)">
         <label for="recipe-url" class="field__label">@T["Import.Link"]</label>
         <input id="recipe-url"
@@ -38,7 +39,7 @@
                placeholder="https://…"
                @bind="Url"
                class="input"
-               aria-describedby="url-hint"
+               aria-describedby="@(Refused ? "url-hint url-refused" : "url-hint")"
                aria-invalid="@(Refused ? "true" : null)"
                required />
         <p id="url-hint" class="field__hint">@T["Import.Link.Hint"]</p>
@@ -46,7 +47,7 @@
 
     @if (_outcome is not null && !_outcome.IsSuccess)
     {
-        <Notice Kind="error" Title="@(_outcome.Kind == ImportOutcome.ResultKind.Invalid ? T["Import.Invalid"] : T["Import.Failed"])">
+        <Notice Kind="error" Id="@(Refused ? "url-refused" : null)" Title="@(_outcome.Kind == ImportOutcome.ResultKind.Invalid ? T["Import.Invalid"] : T["Import.Failed"])">
             @T.Text(_outcome.Message)
         </Notice>
     }
@@ -149,7 +150,7 @@
     [SupplyParameterFromForm]
     private string? Url { get; set; }
 
-    [SupplyParameterFromForm]
+    [SupplyParameterFromForm(Name = "__tries")]
     private int? Tries { get; set; }
 
     // Pre-fills the field, e.g. from the "Nochmal versuchen" link.
