@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from daolicious_ingest.bracket_forms import forms_out_of_brackets
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.comma_lists import (
     alternative_mark,
@@ -290,7 +291,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             remainder = remainder[unit_match.end() :].strip()
 
     # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
-    remainder = write_out_colours(write_out(_strip_leading_noise(remainder)))
+    remainder = forms_out_of_brackets(write_out_colours(write_out(_strip_leading_noise(remainder))))
 
     # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and

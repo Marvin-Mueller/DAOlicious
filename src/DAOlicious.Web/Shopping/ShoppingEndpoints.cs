@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Shopping;
@@ -19,6 +20,9 @@ public static class ShoppingEndpoints
 
     /// <summary>Where js/offline.js sends lines ticked off or typed in without a connection (ADR 0017).</summary>
     public const string SyncPath = "/shopping/sync";
+
+    /// <summary>Removes a line someone typed in, or puts it back (<see cref="RemovedState"/>).</summary>
+    public const string RemoveOwnPath = "/shopping/own/remove";
 
     /// <summary>Chooses (or ends) the market for this trip.</summary>
     public const string TripPath = "/shopping/market";
@@ -91,6 +95,13 @@ public static class ShoppingEndpoints
             }
 
             return Results.LocalRedirect(PagePath);
+        });
+
+        _ = app.MapPost(RemoveOwnPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list) =>
+        {
+            var key = form["key"].ToString();
+            var stored = RemovedState.Apply(form, () => list.RemoveOwn(key), () => list.RestoreOwn(key));
+            return InstantResults.Done(ctx.Request, stored, Results.LocalRedirect(PagePath));
         });
 
         _ = app.MapPost("/shopping/tick", (IFormCollection form, ShoppingListStore list) =>

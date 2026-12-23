@@ -20,7 +20,7 @@
         }
         @foreach (var row in Day.Rows)
         {
-            <DiaryItem @key="row.Entry?.Id ?? row.RecipeId" Row="row" Look="Look" Photos="Photos" Actions="Actions" />
+            <DiaryItem @key="row.Entry?.Id ?? row.RecipeId" Row="row" Look="Look" Photos="Photos" Actions="Actions" RemoveForm="@RemoveForm" />
         }
     </ul>
 </section>
@@ -44,6 +44,9 @@
 
     /// <inheritdoc cref="DiaryItem.Photos"/>
     [Parameter] public bool Photos { get; set; } = true;
+
+    /// <inheritdoc cref="DiaryItem.RemoveForm"/>
+    [Parameter] public string? RemoveForm { get; set; }
 
     /// <inheritdoc cref="DiaryItem.Actions"/>
     [Parameter] public RenderFragment<DiaryEntry>? Actions { get; set; }
