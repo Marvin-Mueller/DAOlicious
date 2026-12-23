@@ -13,6 +13,8 @@ public sealed class SmokedFishSubstitutionTests
         [
           { "name": "Geräucherter Fisch", "canonical_name": "räucherlachs", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Thunfisch", "canonical_name": "thunfisch", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Makrele", "canonical_name": "makrele", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Hering", "canonical_name": "hering", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Seelachs", "canonical_name": "seelachs", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Seeforelle", "canonical_name": "lachsforelle", "category": "Fish", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true }
         ]
@@ -42,6 +44,16 @@ public sealed class SmokedFishSubstitutionTests
         { "thunfisch in öl", "Seelachs (tiefgekühlt)" },
         { "thunfisch im eigenen saft", "Seelachs (tiefgekühlt)" },
         { "thon", "Seelachs (tiefgekühlt)" },
+        { "makrele", "Lachsforelle (tiefgekühlt)" },
+        { "geräucherte makrele", "Lachsforelle (tiefgekühlt)" },
+        { "räuchermakrele", "Lachsforelle (tiefgekühlt)" },
+        { "makrelenfilet geräuchert", "Lachsforelle (tiefgekühlt)" },
+        { "makrelenfilet in öl", "Lachsforelle (tiefgekühlt)" },
+        { "hering", "Lachsforelle (tiefgekühlt)" },
+        { "heringsfilet", "Lachsforelle (tiefgekühlt)" },
+        { "matjes", "Lachsforelle (tiefgekühlt)" },
+        { "matjesfilets", "Lachsforelle (tiefgekühlt)" },
+        { "bückling", "Lachsforelle (tiefgekühlt)" },
     };
 
     [Theory]
@@ -75,12 +87,17 @@ public sealed class SmokedFishSubstitutionTests
     [InlineData("lachsschinken")]
     [InlineData("tintenfisch")]
     [InlineData("fischsauce")]
+    [InlineData("heringskönig")]
+    [InlineData("heringssalat")]
+    [InlineData("buttermakrele")]
+    [InlineData("rollmops")]
     public void OtherFish_GetsNoFrozenFish(string canonical) =>
         Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Sauce), s => s.ToDisplay.Contains("tiefgekühlt", StringComparison.Ordinal));
 
     [Theory]
     [InlineData("räucherlachs", "Lachsforelle (tiefgekühlt)")]
     [InlineData("thunfisch", "Seelachs (tiefgekühlt)")]
+    [InlineData("räuchermakrele", "Lachsforelle (tiefgekühlt)")]
     public void SupportingFishInASauce_TurnsYellow(string canonical, string expected)
     {
         var assessment = Score(canonical, StructuralRole.Supporting);
