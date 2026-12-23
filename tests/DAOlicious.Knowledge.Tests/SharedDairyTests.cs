@@ -25,12 +25,33 @@ public class SharedDairyTests
     [MemberData(nameof(Dairy))]
     public void NoPick_IsFreeOfTheSharedDairy(string dairy)
     {
-        foreach (var name in (string[])[$"pilz{dairy}sauce", $"kräuter{dairy}sauce", $"pilz{dairy}suppe"])
+        string[] names =
+        [
+            $"pilz{dairy}sauce", $"kräuter{dairy}sauce", $"pilz{dairy}suppe",
+            $"pilz{dairy}cremesauce", $"pilz{dairy}cremesoße", $"pilz{dairy}cremesuppe",
+        ];
+        foreach (var name in names)
         {
             var profile = Kb.LookupProfile(name, name);
             Assert.NotNull(profile);
             Assert.True(profile.Contains.HasFlag(FoodTraits.Milk), name);
             Assert.NotEqual(LactoseLoad.None, profile.Lactose.Load);
+        }
+    }
+
+    [Theory]
+    [InlineData("soja")]
+    [InlineData("reis")]
+    [InlineData("hafer")]
+    [InlineData("kokos")]
+    public void APlantCream_StaysOne_InASauceOrSoup(string plant)
+    {
+        foreach (var dish in (string[])["", "sauce", "soße", "suppe", "cremesauce", "cremesoße", "cremesuppe"])
+        {
+            var name = $"{plant}obers{dish}";
+            var profile = Kb.LookupProfile(name, name);
+            Assert.False(profile?.Contains.HasFlag(FoodTraits.Milk) ?? false, name);
+            Assert.Equal(LactoseLoad.None, profile?.Lactose.Load ?? LactoseLoad.None);
         }
     }
 }

@@ -182,7 +182,25 @@ def test_amount_unit_and_raw_stay() -> None:
         # These are dairy although a plant stands in front.
         ("Gemüse-/Haferrahmsuppe", "Gemüserahmsuppe/Haferrahmsuppe"),
         ("Pilz-/Haselnussrahmsauce", "Pilzrahmsauce/Haselnussrahmsauce"),
+        ("Curry-/Kokosrahmsuppe", "Curryrahmsuppe/Kokosrahmsuppe"),
+        ("Pilz-/Sojakäsesauce", "Pilzkäsesauce/Sojakäsesauce"),
+        ("Fisch-/Kräuternussbuttersauce", "Fischbuttersauce/Kräuternussbuttersauce"),
         ("Fisch-/Nussbuttersauce", "Fischbuttersauce/Nussbuttersauce"),
+        # Whatever stands behind the dairy goes with it.
+        ("Pilz-/Käsecremesauce", "Pilzkäsecremesauce/Käsecremesauce"),
+        ("Pilz-/Frischkäsecremesuppe", "Pilzfrischkäsecremesuppe/Frischkäsecremesuppe"),
+        ("Speck-/Kräuterkäsefonduesauce", "Speckkäsefonduesauce/Kräuterkäsefonduesauce"),
+        ("Rahm-/Pilzrahmcremesuppe", "Rahmcremesuppe/Pilzrahmcremesuppe"),
+        ("Curry-/Kokosmilchcremesuppe", "Currycremesuppe/Kokosmilchcremesuppe"),
+        ("Pilz-/Tomatencremesauce", "Pilzcremesauce/Tomatencremesauce"),
+        ("Pilz-/Rahmweinsauce", "Pilzsauce/Rahmweinsauce"),
+        ("Fisch-/Kräuterrahmweissweinsauce", "Fischrahmweissweinsauce/Kräuterrahmweissweinsauce"),
+        # A sauce shares its mustard, tomatoes, nuts or fish the same way.
+        ("Honig-/Dillsenfsauce", "Honigsenfsauce/Dillsenfsauce"),
+        ("Basilikum-/Kirschtomatensauce", "Basilikumtomatensauce/Kirschtomatensauce"),
+        ("Curry-/Kokoserdnusssauce", "Curryerdnusssauce/Kokoserdnusssauce"),
+        ("Rinder-/Kirschtomatensuppe", "Rindertomatensuppe/Kirschtomatensuppe"),
+        ("Pilz-/Senfsauce", "Pilzsauce/Senfsauce"),
         # "Schwein" ends in "wein" but is no wine.
         ("Rind-/Schweinsauce", "Rindsauce/Schweinsauce"),
         # A first food with a powder of its own does not take the longer one.
@@ -216,7 +234,9 @@ _TRAIT_DAIRY = """
 
 # SharedDairyTests.cs rates the written name: none is free of lactose.
 @pytest.mark.parametrize("name", _dairy_names())
-@pytest.mark.parametrize("dish", ["sauce", "soße", "suppe"])
+@pytest.mark.parametrize(
+    "dish", ["sauce", "soße", "suppe", "cremesauce", "cremesoße", "cremesuppe"]
+)
 def test_the_first_food_keeps_the_dairy_both_share(name: str, dish: str) -> None:
     first = write_out(f"Pilz-/Kräuter{name}{dish}").split("/")[0].lower()
     shared = first.removeprefix("pilz").removesuffix(dish)

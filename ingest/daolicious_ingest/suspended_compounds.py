@@ -43,7 +43,8 @@ _MILK_KINDS = (
     *("kokos", "soja", "mandel", "hafer", "reis"),
 )
 # In front of these the food decides what the product is: "Tomatenrahmsoße" shares "rahmsoße",
-# because "Pilzsoße" would pass for a sauce without milk.
+# because "Pilzsoße" would pass for a sauce without milk. Everything from the first such food on
+# is shared, so that no word between it and the head can hide it ("Kräuterfrischkäsecremesoße").
 _MADE_WITH = ("sauce", "soße", "sosse", "suppe", "pulver", "likör")
 _KEPT_FOODS = (
     *("rahm", "sahne", "obers", "creme", "butter", "käse", "joghurt", "jogurt", "quark"),
@@ -74,15 +75,32 @@ _KEPT_WHOLE = (
     "schmelzkäse",
     "hüttenkäse",
 )
+_DAIRY = (*_KEPT_WHOLE, *_KEPT_FOODS)
+# The same for what else people avoid: "Honig-/Dillsenfsauce" shares the mustard.
+_KEPT_FOR_OTHERS = (
+    *("senf", "tomaten", "tomate", "bier", "mayonnaise", "sesam", "tahini"),
+    *("erdnuss", "haselnuss", "walnuss", "cashew", "mandel", "pistazien"),
+    *("thunfisch", "lachs", "sardellen", "krabben", "garnelen"),
+)
+_KEPT_RE = re.compile("|".join(sorted((*_DAIRY, *_KEPT_FOR_OTHERS), key=len, reverse=True)))
 # Behind these the dairy word names a plant product: "Curry-/Kokosmilchsauce" shares "sauce",
-# because a "Currymilchsauce" would hold a milk nobody wrote. An oat or almond cream soup
-# ("Haferrahmsuppe") is made with cream, so each dairy word lists the plants it counts for.
-_PLANT_OWNERS = ("kokos", "kokosnuss", "soja", "cashew", "pflanzen")
+# because a "Currymilchsauce" would hold a milk nobody wrote. An oat or coconut cream soup
+# ("Haferrahmsuppe") is made with cream. Only what the knowledge base reads as free of milk
+# stands here, else the first food would pass for the one without milk.
 _PLANTS_IN_FRONT_OF = {
-    "milch": (*_PLANT_OWNERS, "hafer", "reis", "dinkel", "hanf", "erbsen", "mandel", "nuss"),
-    "sahne": (*_PLANT_OWNERS, "hafer", "reis"),
-    "obers": (*_PLANT_OWNERS, "hafer", "reis"),
-    "butter": (*_PLANT_OWNERS, "mandel", "nuss", "kakao", "shea"),
+    "milch": (
+        *("kokos", "kokosnuss", "soja", "cashew", "pflanzen", "hafer", "reis", "dinkel", "hanf"),
+        *("erbsen", "mandel", "nuss"),
+    ),
+    "sahne": ("kokos", "soja", "pflanzen", "hafer"),
+    "obers": ("kokos", "soja", "pflanzen", "hafer", "reis"),
+    "creme": ("kokos", "kokosnuss", "soja", "cashew", "pflanzen"),
+    "butter": ("cashew", "pflanzen", "mandel", "erdnuss", "haselnuss", "kakao", "shea"),
+    "joghurt": ("kokos", "soja"),
+    "jogurt": ("kokos", "soja"),
+    "käse": ("pflanzen",),
+    "frischkäse": ("pflanzen",),
+    "quark": ("pflanzen",),
 }
 # Only a kind of wine shares it: "Fisch-/Weissweinsauce" starts with a fish sauce, and
 # "Fischweinsauce" would read as pork ("schwein").
@@ -234,17 +252,29 @@ def _kept_food(stem: str, rest: str, head: str) -> str:
     first = stem.lower()
     if head not in _MADE_WITH or first == "soja":
         return ""
-    if rest.endswith("wein"):
-        return "wein" if first in _WINE_KINDS else ""
-    foods = (*_KEPT_WHOLE, *(f for f in _KEPT_FOODS if rest != f))
-    food = next((f for f in foods if rest.endswith(f)), "")
-    # "Milch-/Magermilchpulver": the first word already has it.
-    if not food or first.endswith(food):
-        return ""
-    plants = _PLANTS_IN_FRONT_OF.get(food, _PLANT_OWNERS)
-    # "Nussbutter" alone is browned butter.
-    is_plant = rest.removesuffix(food).endswith(plants) and rest != "nussbutter"
-    return "" if is_plant else food
+    for match in _KEPT_RE.finditer(rest):
+        if _is_own_first_part(match, rest) or _is_plant_product(match, rest):
+            continue
+        # "Milch-/Magermilchpulver": the first word already has it.
+        return rest[match.end() if first.endswith(match[0]) else match.start() :]
+    return "wein" if rest.endswith("wein") and first in _WINE_KINDS else ""
+
+
+def _is_own_first_part(match: re.Match[str], rest: str) -> bool:
+    """Whether the food opens the last word, so that the first word has another in its place.
+
+    "Käsecreme" and "Buttermilch" are one food and shared whole: a "Pilzcremesauce" would pass
+    for a sauce without milk.
+    """
+    if match.start() >= _MIN_STEM:
+        return False
+    behind = rest[match.end() :]
+    is_whole = match[0] in _KEPT_WHOLE and not behind
+    return not (is_whole or (match[0] in _DAIRY and behind == "creme"))
+
+
+def _is_plant_product(match: re.Match[str], rest: str) -> bool:
+    return rest[: match.start()].endswith(_PLANTS_IN_FRONT_OF.get(match[0], ()))
 
 
 def _overlaps(stem: str, head: str) -> bool:
