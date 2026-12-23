@@ -123,3 +123,13 @@ def test_annotate_is_idempotent() -> None:
     first = json.dumps(recipe, sort_keys=True)
     departments.annotate(recipe)
     assert json.dumps(recipe, sort_keys=True) == first
+
+
+@pytest.mark.parametrize("name", ["sahne und dill und petersilie", "dill und sahne und petersilie"])
+def test_a_line_goes_in_with_the_first_of_its_foods(name: str) -> None:
+    line = {"canonical_name": name, "raw": "", "role": "garnish"}
+    whole, compound = split_point._patterns(line)
+    steps = [["zwiebeln anbraten"], ["sahne einrühren"], ["mit petersilie bestreuen"]]
+    found = split_point._adding_step(steps, whole, compound)
+    assert found is not None
+    assert found[0] == 1

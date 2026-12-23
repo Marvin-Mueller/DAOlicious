@@ -19,8 +19,10 @@ Pure: no I/O.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
+from daolicious_ingest.either_or import is_joined, named_foods
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
 #: Grams per unit, keyed by the canonical unit of ``parse_ingredients._UNIT_PATTERNS``.
@@ -152,6 +154,9 @@ _WATER_ADJECTIVES: frozenset[str] = frozenset(
 )
 
 
+_SHARED_WATER = re.compile(r"wasser\s+(?:und|&)\s")
+
+
 def _normalise(name: str) -> str:
     """Lowercase with ß as ss, so Swiss and German spellings look the same."""
     return name.lower().replace("ß", "ss")
@@ -184,15 +189,22 @@ def line_grams(ingredient: ParsedIngredient) -> float:
 
     An unknown unit counts like a piece, so a new unit pattern never makes a line
     vanish from the relative amount. A counted food with its own weight keeps it with
-    or without "Stk." ("4 Eier" and "4 Stk. Eier" weigh the same).
+    or without "Stk." ("4 Eier" and "4 Stk. Eier" weigh the same). The amount in front of
+    several foods belongs to the first one ("3 Eier, Salz", "1 l Wasser, Salz").
     """
-    if not ingredient.amount or ingredient.amount <= 0 or is_weightless(ingredient.name):
+    if not ingredient.amount or ingredient.amount <= 0:
+        return 0.0
+    name = ingredient.name
+    # "2 dl Wasser und Milch" shares its amount, so there the water does not hide the milk.
+    if is_joined(name) and not (_SHARED_WATER.search(ingredient.raw.lower())):
+        name = named_foods(name)[0]
+    if is_weightless(name):
         return 0.0
     if not ingredient.unit:
-        per_unit = _piece_grams(ingredient.name, PIECE_GRAMS)
+        per_unit = _piece_grams(name, PIECE_GRAMS)
     elif ingredient.unit == "stück":
-        per_unit = _piece_grams(ingredient.name, GRAMS_PER_UNIT["stück"])
-    elif ingredient.unit == "packung" and _is_sachet(ingredient.name):
+        per_unit = _piece_grams(name, GRAMS_PER_UNIT["stück"])
+    elif ingredient.unit == "packung" and _is_sachet(name):
         per_unit = SACHET_GRAMS
     else:
         per_unit = GRAMS_PER_UNIT.get(ingredient.unit, PIECE_GRAMS)
