@@ -566,6 +566,7 @@
   "Import.Error.Empty": "Paste a link to a recipe.",
   "Import.Error.Host": "The link must point to chefkoch.de.",
   "Import.Error.Https": "The link must start with https://.",
+  "Import.Error.Memory": "Import stopped: the server was short of memory. Please try again.",
   "Import.Error.NoRecipe": "We found no recipe on this page. Check that the link goes straight to the recipe.",
   "Import.Error.NoResult": "Import ended without a result.",
   "Import.Error.NotLink": "Paste a complete link starting with https://.",
