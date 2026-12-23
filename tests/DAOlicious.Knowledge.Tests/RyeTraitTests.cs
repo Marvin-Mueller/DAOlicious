@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge.Tests;
@@ -23,6 +24,9 @@ public class RyeTraitTests
     [InlineData("4 Roggenbrötchen")]
     [InlineData("1 Mischbrot")]
     [InlineData("2 Scheiben Pumpernickel")]
+    [InlineData("100 g Triticale")]
+    [InlineData("200 g Triticalemehl")]
+    [InlineData("200 g Roggen-Piroggen")]
     public void NamedAfterRye_CarriesRyeAndGluten(string line)
     {
         var match = Matcher.Match(string.Empty, line);
@@ -49,6 +53,11 @@ public class RyeTraitTests
     [InlineData("4 Semmelknödel")]
     [InlineData("4 panierte Schnitzel")]
     [InlineData("4 Frikadellen")]
+    [InlineData("4 Buletten")]
+    [InlineData("8 Kroketten")]
+    [InlineData("4 Fischplätzchen")]
+    [InlineData("2 Weggli")]
+    [InlineData("1 Brot ohne Triticale")]
     [InlineData("1 Fladenbrot")]
     [InlineData("2 Laugenbrezeln")]
     [InlineData("4 Scheiben Knäckebrot")]
@@ -70,11 +79,29 @@ public class RyeTraitTests
     [InlineData("50 g glutenfreies Paniermehl")]
     [InlineData("50 g Panko")]
     [InlineData("4 Zwieback")]
+    [InlineData("500 g Piroggen")]
     [InlineData("80 g glutenfreies Müesli")]
     public void OtherGrainsAndRyeFree_HoldNoRye(string line)
     {
         var match = Matcher.Match(string.Empty, line);
         Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Rye), line);
+    }
+
+    /// <summary>Rows rated before the trait existed know the wheat only: every entry with rye must be asked about.</summary>
+    [Fact]
+    public void EveryRyeEntryWithWheat_IsAskedAboutInOldRows()
+    {
+        using var stream = typeof(TraitMatcher).Assembly.GetManifestResourceStream("DAOlicious.Knowledge.data.traits.json")!;
+        using var json = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        static bool Names(JsonElement entry, string field, string trait) =>
+            entry.TryGetProperty(field, out var traits) && traits.EnumerateArray().Any(t => t.GetString() == trait);
+
+        var missed = json.RootElement.GetProperty("entries").EnumerateArray()
+            .Where(e => (Names(e, "contains", "Rye") || Names(e, "may", "Rye")) && Names(e, "contains", "Wheat"))
+            .Select(e => e.GetProperty("key").GetString()!)
+            .Where(key => !GrainKinds.OldFlagMayBeRye(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, key));
+
+        Assert.Empty(missed);
     }
 
     [Theory]

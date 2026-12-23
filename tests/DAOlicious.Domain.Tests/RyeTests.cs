@@ -63,11 +63,23 @@ public class RyeTests
     [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Paniermehl", true)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Croutons", true)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Laugenbrezel", true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Weizen-Roggenmehl", true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Triticalemehl", true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Köttbullar", true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Bâtonnets de poisson", true)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None, "Weizenmehl", false)]
     [InlineData(FoodTraits.Gluten | FoodTraits.Rye, FoodTraits.None, "Roggenmehl", false)]
     [InlineData(FoodTraits.Milk, FoodTraits.None, "Butter", false)]
     public void OldFlag_MayBeRye_WhereItsGlutenLeavesThatOpen(FoodTraits contains, FoodTraits may, string name, bool expected) =>
         Assert.Equal(expected, GrainKinds.OldFlagMayBeRye(contains, may, name));
+
+    [Theory]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Rye, false)]
+    [InlineData(FoodTraits.Gluten, false)]
+    [InlineData(FoodTraits.Milk, false)]
+    public void OldTraces_MayBeRye_WhereWheatHidTheOpenGrain(FoodTraits traces, bool expected) =>
+        Assert.Equal(expected, GrainKinds.OldTracesMayBeRye(traces));
 
     [Theory]
     [InlineData(FoodTraits.Rye, FoodTraits.Rye, "avoid.trait.Rye.fine")]

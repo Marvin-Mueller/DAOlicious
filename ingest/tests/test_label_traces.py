@@ -304,6 +304,8 @@ def test_buckwheat_is_not_wheat_and_gluten_is_not_wheat():
             ["Barley", "Gluten", "Oats", "Rye"],
         ),
         ("Kann Spuren von Roggen und Weizen enthalten", ["Gluten", "Rye", "Wheat"]),
+        # A cross of wheat and rye.
+        ("Kann Spuren von Triticale enthalten", ["Gluten", "Rye", "Wheat"]),
         # The statement leaves open which grains it means, so the gluten can be wheat.
         ("Kann Spuren von Roggen und Gluten enthalten", ["Gluten", "Open", "Rye"]),
         (
@@ -354,6 +356,15 @@ def test_rye_brings_gluten_along_and_next_to_a_gluten_tag_leaves_the_grain_open(
     assert trace_traits(["en:rye"]) == ["Gluten", "Rye"]
     assert trace_traits(["en:gluten", "de:roggen"]) == ["Gluten", "Open", "Rye"]
     assert trace_traits(["en:gluten", "de:roggen"], {"Gluten", "Rye"}) == ["Gluten", "Rye"]
+
+
+def test_wheat_next_to_a_gluten_tag_leaves_the_grain_open_unless_it_is_printed():
+    assert trace_traits(["en:gluten", "en:wheat"]) == ["Gluten", "Open", "Wheat"]
+    assert trace_traits(["en:gluten", "en:wheat"], {"Wheat"}) == ["Gluten", "Wheat"]
+
+
+def test_filled_dumplings_are_no_rye():
+    assert split_traces("Reis. Kann Spuren von Piroggen enthalten.")[1] == set()
 
 
 def test_unknown_tags_are_dropped():

@@ -83,20 +83,24 @@ public sealed class SqliteProductQuery(string connectionString, string? househol
     }
 
     private static ProductReadModel Read(
-        SqliteDataReader reader, DateTimeOffset? sourceModified, DateTimeOffset fetchedAt, bool fromLabel) => new(
-        reader.GetString(0),
-        reader.GetString(1),
-        reader.GetString(2),
-        reader.GetString(3),
-        ParseState(reader.GetString(4)),
-        ReadLines(reader.GetString(5)),
-        SqliteRecipeQuery.DeserializeFlags(reader.GetString(6), reader.IsDBNull(10) ? null : reader.GetInt32(10)),
-        ReadStrings(reader.GetString(7)),
-        ReadStrings(reader.GetString(8)),
-        reader.GetInt32(9) != 0,
-        sourceModified,
-        fetchedAt,
-        fromLabel);
+        SqliteDataReader reader, DateTimeOffset? sourceModified, DateTimeOffset fetchedAt, bool fromLabel)
+    {
+        int? flagsVersion = reader.IsDBNull(10) ? null : reader.GetInt32(10);
+        return new(
+            reader.GetString(0),
+            reader.GetString(1),
+            reader.GetString(2),
+            reader.GetString(3),
+            ParseState(reader.GetString(4)),
+            ReadLines(reader.GetString(5)),
+            SqliteRecipeQuery.DeserializeFlags(reader.GetString(6), flagsVersion),
+            ReadStrings(reader.GetString(7)),
+            SqliteRecipeQuery.WithOpenGrain(ReadStrings(reader.GetString(8)), flagsVersion),
+            reader.GetInt32(9) != 0,
+            sourceModified,
+            fetchedAt,
+            fromLabel);
+    }
 
     /// <summary>The contract's state words; anything unexpected counts as "no list" (never Green).</summary>
     internal static ProductState ParseState(string state) => state switch

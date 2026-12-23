@@ -74,7 +74,9 @@ GLUTEN_GRAINS = frozenset({"Rye", "Barley", "Oats"})
 _GRAIN_OPEN = "Open"
 
 _NUT = r"n(?:ü|ue|u)(?:ss|ß)"
-_WHEAT = r"weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|khorasan|triticale"
+_WHEAT = r"weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|khorasan"
+#: A cross of wheat and rye.
+_TRITICALE = "triticale"
 _EGG = (
     r"\b(?:(?:h(?:ü|ue)hner|voll|trocken|fl(?:ü|ue)ssig)-?)*"
     r"ei(?:er\w*|wei(?:ß|ss)\w*|gelb\w*|klar\w*|pulver|-?(?:bestandteil|produkt|erzeugnis)\w*)?\b"
@@ -107,7 +109,8 @@ _WORD_TRAITS = [
         (rf"(?<!buch)(?:{_WHEAT})", {"Wheat"}),
         (r"buchweizen", {"Buckwheat"}),
         (r"gluten(?!frei)", {"Gluten"}),
-        (r"roggen", {"Gluten", "Rye"}),
+        (r"(?<!pi)roggen", {"Gluten", "Rye"}),  # not the filled dumplings "Piroggen"
+        (_TRITICALE, {"Gluten", "Wheat", "Rye"}),
         (r"gerste", {"Gluten", "Barley"}),
         (r"hafer", {"Gluten", "Oats"}),
         (r"krebs|krusten|garnele|krabbe|hummer", {"Crustaceans"}),
@@ -159,7 +162,7 @@ _FILLER = re.compile(
     re.IGNORECASE,
 )
 # "Glutenhaltiges Getreide (Roggen, Gerste)": the bracket says which grains are meant.
-_GRAIN = rf"(?:{_WHEAT}|roggen|gerste|hafer)n?"
+_GRAIN = rf"(?:{_WHEAT}|{_TRITICALE}|roggen|gerste|hafer)n?"
 _SPELLED_OUT = re.compile(
     r"\bgluten(?:haltig\w*)?(?:\s+getreide\w*)?\s*"
     rf"[(\[]\s*({_GRAIN}(?:\s*(?:,|/|&|\bund\b|\boder\b|\bsowie\b)\s*{_GRAIN})*)\s*[)\]]",
@@ -386,14 +389,15 @@ def trace_traits(tags: object, named: Iterable[str] = ()) -> list[str]:
 
     Wheat and rye always bring gluten along: a label that names only wheat concerns both. A grain
     the statement names stays next to a gluten tag, because Open Food Facts files rye, barley and
-    oats under that tag as well: the printed word is the more exact one. Rye and gluten that both
-    come from a list of tags leave open which other grain is meant.
+    oats under that tag as well: the printed word is the more exact one. Rye or wheat
+    next to gluten, both from a list of tags, leaves open which other grain is meant.
     """
     known = tags if isinstance(tags, list) else []
     traits = {_TAG_TRAITS[t] for t in known if isinstance(t, str) and t in _TAG_TRAITS}
-    if {"Gluten", "Rye"} <= traits and "Rye" not in named:
+    printed = set(named)
+    if "Gluten" in traits and (traits & {"Rye", "Wheat"}) - printed:
         traits.add(_GRAIN_OPEN)
-    traits.update(named)
+    traits.update(printed)
     if traits & {"Wheat", "Rye"}:
         traits.add("Gluten")
     return sorted(traits)

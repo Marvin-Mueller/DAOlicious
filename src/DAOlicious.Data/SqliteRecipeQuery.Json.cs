@@ -135,10 +135,21 @@ public sealed partial class SqliteRecipeQuery
         {
             var isOpen = GrainKinds.OldFlagMayBeRye(
                 RecipeEvaluation.ParseTraits(flag.Contains), RecipeEvaluation.ParseTraits(flag.MayContain),
-                flag.CanonicalName ?? flag.DisplayName);
+                $"{flag.CanonicalName} {flag.DisplayName}");
             return isOpen ? flag with { MayContain = [.. flag.MayContain ?? [], nameof(FoodTraits.Rye)] } : flag;
         }
     }
+
+    /// <summary>
+    /// "May contain" names of a scanned product: a row from before the rye trait leaves the grain open
+    /// where it stored wheat, so the reader gets the note "can be rye".
+    /// </summary>
+    internal static string[] WithOpenGrain(string[] traces, int? version) =>
+        version < FlagsVersionWithRye || version is null
+            ? GrainKinds.OldTracesMayBeRye(RecipeEvaluation.ParseTraits(traces)) && !traces.Contains(nameof(GlutenGrains.Open), StringComparer.OrdinalIgnoreCase)
+                ? [.. traces, nameof(GlutenGrains.Open)]
+                : traces
+            : traces;
 
     internal static FlaggedIngredientDto[] DeserializeFlags(string json)
     {

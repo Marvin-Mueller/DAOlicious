@@ -29,14 +29,14 @@ public static class TraitFamilies
         GrainKinds.WithKinds(LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(traits))));
 
     /// <summary>
-    /// Without "nuts", "legumes" or "gluten" next to a named member: the parent is always set with its kinds,
-    /// so what a word names is the almond, the lentil or the rye, not nuts, legumes or gluten as such.
+    /// Without "nuts" or "legumes" next to a named member: the parent is always set with its kinds,
+    /// so what a word names is the almond or the lentil, not nuts or legumes as such. Gluten stays next
+    /// to rye: a reader does not know one from the other, and mixed bread has it from wheat too.
     /// </summary>
     public static FoodTraits Narrowest(FoodTraits traits)
     {
         var parents = (traits & TreeNutKinds.All) != FoodTraits.None ? FoodTraits.TreeNuts : FoodTraits.None;
         parents |= (traits & LegumeKinds.All) != FoodTraits.None ? FoodTraits.Legumes : FoodTraits.None;
-        parents |= traits.HasFlag(FoodTraits.Rye) ? FoodTraits.Gluten : FoodTraits.None;
         return traits & ~parents;
     }
 }

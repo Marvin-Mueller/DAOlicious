@@ -21,15 +21,15 @@ public static class DishRating
     /// <param name="likely">Canonical names of flags that only come from a likely hidden ingredient.</param>
     /// <param name="lines">The dish's lines with canonical name and role; empty for menus kept before they were stored.</param>
     /// <param name="audience">The party ("Today for"); empty = the default settings.</param>
+    /// <param name="flagsVersion">Format of the flags (<see cref="RecipeDbSchema.FlagsVersion"/>); menus and plates are never re-rated.</param>
     /// <param name="language">Language of the point names; null = German original.</param>
-    /// <param name="flagsVersion">Format of the flags (<see cref="RecipeDbSchema.FlagsVersion"/>); menus are never re-rated.</param>
     public static DishEstimateResult For(
         string flagsJson,
         IReadOnlyCollection<string> likely,
         IReadOnlyList<DishLine> lines,
         IReadOnlyList<IntoleranceSettings> audience,
-        ContentLanguage? language = null,
-        int flagsVersion = RecipeDbSchema.FlagsVersion)
+        int flagsVersion,
+        ContentLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(likely);
         ArgumentNullException.ThrowIfNull(lines);

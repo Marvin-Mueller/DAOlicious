@@ -53,8 +53,9 @@ intolerances. Copy exactly what is printed, never guess or correct:
 - traces: the allergens of a "may contain" or "Kann Spuren von ... enthalten" statement
   or of a note that the factory also processes them ("Hergestellt in einem Betrieb, der auch
   ... verarbeitet"), as the given names only; empty when there is none. Wheat, Rye, Buckwheat
-  and PineNuts only when the statement names them (spelt counts as Wheat), never because it says
-  gluten or nuts; Gluten next to Rye only when it says gluten or other cereals too.
+  and PineNuts only when the statement names them (spelt counts as Wheat, triticale as
+  Wheat and Rye), never because it says gluten or nuts; Gluten next to Rye only when it says
+  gluten or other cereals too.
 If the photo shows no food packaging at all, answer label false."""
 
 _OUTPUT_SCHEMA: dict[str, Any] = {

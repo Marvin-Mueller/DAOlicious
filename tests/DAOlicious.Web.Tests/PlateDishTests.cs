@@ -74,11 +74,32 @@ public sealed partial class DiaryEndpointTests
     {
         var dish = new PlateDish("Toast", [new GuessedFood("peanut butter", "Erdnussbutter", Likely: false)], new HashSet<string>(),
             """[{"display_name": "Erdnussbutter", "canonical_name": "Erdnussbutter", "role": "supporting", "histamine_class": "Avoid", "lactose": "None"}]""",
+            RecipeDbSchema.FlagsVersion,
             new Dictionary<string, string>());
 
         var guess = new PlateGuess(dish, GuessAnswers.None, IntoleranceSettings.Default, new ContentLanguage(["en"]));
 
         Assert.Equal("peanut butter", Assert.Single(guess.Estimate.Points).Name);
+    }
+
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    public async Task PlateRatedBeforeTheRyeTrait_AsksAboutRye(int flagsVersion, bool asks)
+    {
+        await using var app = WithPhotos(new FakeRecipeImporter());
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var id = await GuessedAsync(drafts);
+        await File.WriteAllTextAsync(Path.Combine(drafts.FolderOf(id), "dish.json"), $$"""
+            {"v": 1, "dishes": [{"name": "Znüni", "flags_version": {{flagsVersion}}, "likely": [],
+              "lines": [{"text": "Brot", "canonical_name": "brot", "role": "Defining"}],
+              "flags": [{"display_name": "Brot", "canonical_name": "brot", "role": "defining", "histamine_class": "WellTolerated", "lactose": "None", "contains": ["Gluten", "Wheat"]}]}]}
+            """);
+        var noRye = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Rye };
+
+        var guess = new PlateGuess(drafts.PlateDishOf(id, ProfileStore.DefaultId)!, GuessAnswers.None, noRye, language: null);
+
+        Assert.Equal(asks, guess.Estimate.Points.Count > 0);
     }
 
     [Fact]

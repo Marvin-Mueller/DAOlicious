@@ -31,6 +31,11 @@ public sealed partial class TraitMatcher
         }
 
         var traits = TraitFamilies.Narrowest(entry.Contains);
+        if (traits.HasFlag(FoodTraits.Rye))
+        {
+            // "Brot ohne Roggen" still has the gluten of wheat.
+            traits &= ~FoodTraits.Gluten;
+        }
 
         if (namesKind || entry.Species)
         {

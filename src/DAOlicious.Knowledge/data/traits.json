@@ -260,7 +260,7 @@
     { "key": "vitalgluten", "match": "part", "contains": ["Gluten", "Wheat"], "grain": "Cereal", "note": "Vital wheat gluten" },
     { "key": "kamut",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
     { "key": "khorasan",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
-    { "key": "triticale",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
+    { "key": "triticale",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Rye"], "grain": "Cereal", "component": true, "note": "Cross of wheat and rye [TRI]; without it, wheat and rye as such stay open" },
     { "key": "roggen",      "match": "word", "hyphenBefore": [], "contains": ["Gluten", "Fructans", "Rye"], "grain": "Cereal",
       "alternatives": [ { "toDisplay": "Dinkel", "context": "Any", "quality": "Acceptable", "fixes": ["Rye"], "note": "Milder und nussiger als Roggen." } ] },
     { "key": "roggen",      "match": "part",   "contains": ["Gluten", "Fructans", "Rye"], "grain": "Cereal" },
@@ -299,6 +299,8 @@
     { "key": "hirseflocke", "match": "part",   "contains": ["Nickel"], "allergensOpen": true,
       "alternatives": [ { "toDisplay": "Reisflocken", "toCanonical": "reis", "context": "Any", "quality": "Acceptable", "fixes": ["Nickel"], "note": "Zart und mild wie Hirseflocken; keine Vollkornsorte nehmen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "hirse flocken", "match": "word", "together": true, "hyphenBefore": [], "contains": ["Nickel"], "allergensOpen": true, "alternativesOf": "hirseflocke" },
+    // Not rye, although "roggen" is in the plural.
+    { "key": "pirogge",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk", "Meat", "Pork", "Nightshades"], "lactose": "High", "bake": true, "note": "Filled dumplings of wheat dough [PIR]; the filling is often curd and potato, or meat" },
     // Flours of rye, barley and oats: gluten, no wheat (swallow "mehl", keep its swaps). "bridges":
     // also with word parts in between ("Roggenvollkornmehl", "Hafer-Vollkornmehl"), TraitMatcher.Bridges.cs.
     { "key": "roggenmehl",  "match": "part",   "contains": ["Gluten", "Fructans", "Rye"], "grain": "Flour", "alternativesOf": "mehl", "bridges": true,
@@ -457,7 +459,7 @@
     { "key": "puffer", "match": "suffix", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried patty of grated vegetables or pulses, often with egg and flour, some with cheese" },
     { "key": "puffer", "match": "word", "may": ["Nightshades", "Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried patty, usually of potato or vegetables" },
     { "key": "suesskartoffelplaetzchen", "match": "part", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Like potato patties, but sweet potato is no nightshade" },
-    { "key": "bratplaetzchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried patty of meat, fish or vegetables, bound with crumbs or flour [LKB]; Patties.cs folds \"Fischplätzchen\" and the like onto it" },
+    { "key": "bratplaetzchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried patty of meat, fish or vegetables, bound with crumbs or flour [LKB]; Patties.cs folds \"Fischplätzchen\" and the like onto it" },
     { "key": "plaetzchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix like Lebkuchengewürz" },
     // Leckerli are Basler Leckerli unless the name says otherwise [LKB]; Leckerlis.cs folds the spellings
     // ("Läckerli", "Haselnuss-Leckerli") onto these keys. No source has milk or egg in the Basel ones.
@@ -471,7 +473,7 @@
     // a wheat dough (DZG); milk, egg or nuts only where every usual recipe has them, else "may".
     { "key": "broetli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Rye", "Milk", "Sesame", "Soy", "Lupin"], "note": "Swiss word for bread rolls (Brötchen)", "alternativesOf": "broetchen" },
     { "key": "parisette",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Swiss long white loaf: flour, water, yeast, salt" },
-    { "key": "weggli",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "note": "Swiss milk roll: the dough is made with milk and butter" },
+    { "key": "weggli",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Rye", "Egg"], "lactose": "Low", "note": "Swiss milk roll: the dough is made with milk and butter" },
     { "key": "weggen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss loaf, often a milk dough" },
     { "key": "gipfeli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss croissant; butter only when the name says so", "alternativesOf": "croissant" },
     { "key": "buttergipfeli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "alternativesOf": "croissant" },
@@ -845,7 +847,7 @@
       "alternatives": [
         { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "heidensterz", "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Styrian buckwheat dish" },
-    { "key": "krokette",    "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Egg", "Milk", "Fructans", "Nightshades"] },
+    { "key": "krokette",    "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Rye", "Egg", "Milk", "Fructans", "Nightshades"] },
     { "key": "tortilla chips", "match": "word", "note": "Corn chips" },
     { "key": "tortilla chip", "match": "word", "note": "Corn chips" },
     { "key": "tortillachip", "match": "part" },
@@ -2686,7 +2688,7 @@
     { "key": "hackepeter",  "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
     { "key": "hackbaell",   "match": "prefix", "meatForm": true, "contains": ["Meat"], "may": ["Pork"] },
     { "key": "frikadelle",  "match": "part", "meatForm": true,   "contains": ["Meat", "Gluten", "Wheat"], "may": ["Rye", "Pork", "Egg"] },
-    { "key": "bulette",     "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork", "Gluten", "Wheat", "Egg"] },
+    { "key": "bulette",     "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Rye", "Pork", "Gluten", "Wheat", "Egg"] },
     { "key": "rind",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "rinde",       "match": "word" },
     { "key": "rinde",       "match": "suffix" },
