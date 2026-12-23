@@ -122,7 +122,7 @@ test('Undo during the re-render: the toast does not come back, the row does', as
     let answer = () => {};
     const tapped = new Promise<void>(resolve => { answer = resolve; });
     let asked = 0;
-    await page.route(/\/diary\?/, async route => {
+    await page.context().route(/\/diary\?/, async route => {
       if (route.request().method() === 'GET' && asked++ === 0) await tapped;
       await route.continue();
     });
@@ -134,9 +134,10 @@ test('Undo during the re-render: the toast does not come back, the row does', as
     answer();
     await expect.poll(() => asked).toBeGreaterThan(1); // and then the undo
     await expect(row).toBeVisible();
+    await expect(row.locator(':focus')).toHaveCount(1); // the keyboard goes on where the row came back
     await expect(page.locator('.notice--undo')).toHaveCount(0);
   } finally {
-    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await page.context().unrouteAll({ behavior: 'ignoreErrors' });
     await post('/profile/delete', { id: personId });
   }
 });
