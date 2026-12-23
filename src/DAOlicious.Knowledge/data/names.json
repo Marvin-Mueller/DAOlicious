@@ -4285,6 +4285,10 @@
     "en": "Gluten-free ginger biscuits without wheat starch",
     "es": "Galletas de jengibre sin gluten y sin almidón de trigo"
   },
+  "Glutenfreie Plätzchen ohne Weizenstärke": {
+    "en": "Gluten-free cookies without wheat starch",
+    "es": "Pastas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreie Löffelbiskuits ohne Weizenstärke": {
     "en": "Gluten-free sponge fingers without wheat starch",
     "es": "Bizcochos de soletilla sin gluten y sin almidón de trigo"
@@ -4857,6 +4861,10 @@
   "Glutenfreie Kekse": {
     "en": "Gluten-free biscuits",
     "es": "Galletas sin gluten"
+  },
+  "Glutenfreie Plätzchen": {
+    "en": "Gluten-free cookies",
+    "es": "Pastas sin gluten"
   },
   "Glutenfreie Löffelbiskuits": {
     "en": "Gluten-free sponge fingers",

@@ -71,6 +71,9 @@
       "loeffelbiskuit",
       "butterkeks",
       "guetzli",
+      "plaetzchen",
+      "leckerli",
+      "laeckerli",
       "cookie",
       "amaretti",
       "zwieback",
@@ -814,7 +817,9 @@
       "kartoffel",
       "suesskartoffel",
       "erdapfel",
-      "erdaepfel"
+      "erdaepfel",
+      "kartoffelplaetzchen",
+      "reibeplaetzchen"
     ],
     "pretzel": [
       "brezel",
