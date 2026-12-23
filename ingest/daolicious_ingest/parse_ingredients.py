@@ -32,7 +32,7 @@ from daolicious_ingest.comma_lists import (
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
-from daolicious_ingest.left_out_words import with_left_out
+from daolicious_ingest.left_out_words import with_left_out, without_bare_numbers
 from daolicious_ingest.line_amount import of_each
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
@@ -210,6 +210,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         name = choice
     if name and joined != written:
         name = with_left_out(written, name, _name_of, is_list=listed is not None)
+    name = without_bare_numbers(name)
     amount = of_each(amount, counted, remainder)
 
     return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)

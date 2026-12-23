@@ -119,11 +119,18 @@ _KINDS_BEHIND_NAME: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
 )
 # "Schokolade, 70 % Kakao" says what the food in front holds; "35% Rahm" and "3,5%ige Milch" are
 # foods that say their fat.
-_SHARE = r"(?:\d+(?:[.,]\d+)?\s*)?%(?:ige[mnrs]?)?"
+_NUMBER = r"\d+(?:[.,]\d+)?\s*"
+_SHARE = (
+    r"(?:(?:mindestens\s|maximal\s|(?:mind|min|max)\.)\s*)?"
+    rf"(?:(?:{_NUMBER}[-\u2013]\s*)?{_NUMBER})?%(?:ige[mnrs]?)?"
+)
 _HELD = (
-    r"(?:\w*(?:anteil|gehalt)|[kc]a[kc]ao(?:masse|bestandteile)?|(?:milch)?fett|f\.?\s*i\.?\s*tr"
+    r"(?:\w*(?:anteil|gehalt)|[kc]a[kc]ao(?:masse|bestandteile)?|(?:milch)?fett|f\.?\s*i\.?\s*tr?"
     r"|trockenmasse|säure|frucht|alkohol|vol)\b"
 )
+_DRY_MATTER = r"(?:\s*(?:i\.\s*(?:d\.\s*)?T(?:r\b)?\.?|in\s+(?:der\s+)?Trockenmasse\b))?"
+#: The same as a pattern: "45 % Fett i. Tr.", "3,5 %", never the start of "3,5%ige Milch".
+SHARE_NOTE = rf"{_SHARE}(?!\w)(?:\s*{_HELD}\.?{_DRY_MATTER})?"
 _SHARE_OF_FRONT_RE = re.compile(rf"\s*{_SHARE}\s*{_HELD}", re.IGNORECASE)
 _SHARE_RE = re.compile(rf"\s*{_SHARE}(?:$|\s+(?!{_HELD}))", re.IGNORECASE)
 # These take the lactose out of the one food they are said of (qualifiers in traits.json), and

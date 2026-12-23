@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from itertools import pairwise
 
 from daolicious_ingest.amount_and_unit import take_amount
-from daolicious_ingest.comma_lists import is_lactose_free_note, lactose_free_food
+from daolicious_ingest.comma_lists import SHARE_NOTE, is_lactose_free_note, lactose_free_food
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.prepared_states import HOW, drop_trailing_state
@@ -71,7 +71,8 @@ _LONE_FRUIT_PART_RE = re.compile(
 _SIZE_RE = re.compile(
     r"(?:(?:à|a|je|zu|entspricht|total|insgesamt|netto|brutto)\s*\d[\d.,]*\s*\w*"
     r"|(?:(?:abtropf|netto|füll)gewicht|einwaage|füllmenge|typ)\b.*|(?:gr(?:ö|oe)(?:ss|ß)e|sorte|klasse)\s+[\w-]+"
-    r"|(?:tk|tiefkühl)-?(?:ware|kost|produkte?)|vom\s+vortag|\d+\s*%.*)",
+    r"|(?:tk|tiefkühl)-?(?:ware|kost|produkte?)|vom\s+vortag"
+    rf"|{SHARE_NOTE})",
     re.IGNORECASE,
 )
 

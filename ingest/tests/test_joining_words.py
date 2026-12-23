@@ -356,6 +356,9 @@ _WORDINGS = [
         " nach Belieben",
         " zum Braten der Nudeln",
         ", abgetropft",
+        ", 3,5 % Fett",
+        ", 45 % Fett i. Tr.",
+        " u. ½ TL Salz",
         "; Salz",
         "",
     ]
@@ -387,7 +390,7 @@ _WORDINGS = [
 ]
 
 
-@pytest.mark.parametrize("joiner", ["und", "+"])
+@pytest.mark.parametrize("joiner", ["und", "+", "u."])
 @pytest.mark.parametrize("wording", _WORDINGS)
 def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
     lost = []
@@ -398,7 +401,9 @@ def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
                 name = parse_ingredient(written).name
                 named = {food.lower(), parse_ingredient(food).name}
                 assert ";" not in name  # else only the last word is rated
-                if not named & {part.split()[-1] for part in re.split(r" (?:und|oder) ", name)}:
+                parts = re.split(r" (?:und|oder) ", name)
+                assert all(re.search(r"[a-zäöü]", part) for part in parts)  # else no food is
+                if not named & {part.split()[-1] for part in parts}:
                     lost.append((written, name))
     assert not lost
 
@@ -440,3 +445,39 @@ def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
 )
 def test_commas_and_semicolons_read_like_those_of_a_list(joiner: str, line: str, name: str) -> None:
     assert parse_ingredient(line.format(j=joiner)).name == name
+
+
+@pytest.mark.parametrize("joiner", ["und", "+", "u."])
+@pytest.mark.parametrize(
+    ("later", "food"),
+    [
+        ("2 dl Milch, 3,5 % Fett", "milch"),
+        ("2 dl Milch, 1,5-3,5 % Fett", "milch"),
+        ("200 g Quark, 0,1 % Fett", "quark"),
+        ("100 g Mozzarella, 45 % Fett i. Tr.", "mozzarella"),
+        ("100 g Mozzarella (45% Fett i.Tr.)", "mozzarella"),
+        ("100 g Mozzarella, mind. 45 % F.i.T.", "mozzarella"),
+        ("½ Dose Mais", "mais"),
+        ("¼ l Sojasauce", "sojasauce"),
+        ("1 ½ EL Essig", "essig"),
+    ],
+)
+def test_a_number_is_no_food(joiner: str, later: str, food: str) -> None:
+    # A part without a letter would leave the whole line without a rating.
+    assert parse_ingredient(f"Tomaten {joiner} {later}").name == f"tomaten und {food}"
+
+
+def test_a_food_that_says_its_fat_is_kept() -> None:
+    assert parse_ingredient("Reis und 1 EL Öl, 3,5%ige Milch").name == "reis und öl und milch"
+
+
+@pytest.mark.parametrize("line", ["Tomaten u. ½", "Tomaten + 1/2", "Tomaten und 2"])
+def test_a_number_alone_leaves_the_name(line: str) -> None:
+    assert parse_ingredient(line).name == "tomate"
+
+
+@pytest.mark.parametrize(
+    "line", ["reis (100 g), ei (50 g) und 1 prise salz", "100 g reis, 1 dose ei und 1 prise salz"]
+)
+def test_a_unit_typed_small_is_no_food(line: str) -> None:
+    assert parse_ingredient(line).name == "reis und ei und salz"

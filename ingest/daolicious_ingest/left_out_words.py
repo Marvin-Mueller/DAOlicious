@@ -12,7 +12,7 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.amount_and_unit import take_amount
-from daolicious_ingest.comma_lists import is_note_in_a_list
+from daolicious_ingest.comma_lists import SHARE_NOTE, is_note_in_a_list
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, STATE_WORDS, VAGUE_HEADS
 from daolicious_ingest.joining_words import (
@@ -28,10 +28,11 @@ _BETWEEN_RE = re.compile(
     r"([();:/]|,(?!\d)|\+|\s(?:und|oder|od\.|&|plus|sowie|u|bzw\.?|beziehungsweise)(?=\s)|\su\.(?=\s*\w{2}))",
     re.IGNORECASE,
 )
+_JOINT_RE = re.compile(r"(\s+(?:und|oder|&)\s+)")
 _CHOICE_WORDS = frozenset({"oder", "od.", "bzw", "bzw.", "beziehungsweise", "/"})
 _AND = " und "
 _OR = " oder "
-_PERCENT_FAT_RE = re.compile(r"\d[\d.,]*\s*%(?:\s*Fett\w*)?", re.IGNORECASE)
+_SHARE_RE = re.compile(SHARE_NOTE, re.IGNORECASE)
 # Words of a line that name no food.
 _WORDS = """
     ein eine einen einem einer eines der die das den dem des von vom zu à a aus in im am an auf
@@ -65,7 +66,7 @@ def with_left_out(written: str, name: str, name_of: Callable[[str], str], *, is_
     of a food was read as its note, so it is not left out.
     """
     has_capitals = written != written.lower()
-    text = _PERCENT_FAT_RE.sub(",", without_purposes(written))
+    text = _SHARE_RE.sub(",", without_purposes(written))
     used: list[str] = []
     choices: list[str] = []
     brackets = 0
@@ -82,6 +83,24 @@ def with_left_out(written: str, name: str, name_of: Callable[[str], str], *, is_
     first, *others = name.split(_OR)
     joined = _AND.join(dict.fromkeys([first, *used]))
     return _OR.join(dict.fromkeys([joined, *others, *choices]))
+
+
+def without_bare_numbers(name: str) -> str:
+    """*name* without parts that hold no letter: "tomaten und ½" is "tomaten".
+
+    The knowledge base looks up no food at all of a joined name with such a part.
+    """
+    first, *others = _JOINT_RE.split(name)
+    kept = first if has_letter(first) else ""
+    for joint, part in zip(others[::2], others[1::2], strict=True):
+        if has_letter(part):
+            kept += joint + part if kept else part
+    return kept or name
+
+
+def has_letter(text: str) -> bool:
+    """Whether *text* names anything: "½" and "3,5 %" do not."""
+    return any(c.isalpha() for c in text)
 
 
 def _food_left_out(
@@ -108,7 +127,7 @@ def _is_no_food(word: str, name: str) -> bool:
         return False
     return (
         small in _NO_FOOD
-        or not re.search(r"[^\W\d_]", word)
+        or not has_letter(word)
         or only_describes(word)
         or keeps_the_food(word)
         or _is_unit(word)
@@ -116,8 +135,11 @@ def _is_no_food(word: str, name: str) -> bool:
 
 
 def _is_unit(word: str) -> bool:
-    _, unit, rest = take_amount(f"1 {word}")
-    return unit is not None and not rest
+    # "Prise" is a unit by its capital only, also on a line typed small.
+    return any(
+        unit is not None and not rest
+        for _, unit, rest in (take_amount(f"1 {one}") for one in (word, word.capitalize()))
+    )
 
 
 def _is_in(word: str, name: str, name_of: Callable[[str], str]) -> bool:
