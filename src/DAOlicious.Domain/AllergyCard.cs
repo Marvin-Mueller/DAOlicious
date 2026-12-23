@@ -14,7 +14,10 @@ public enum CardItemKind
 /// One line of the kitchen card as a language-neutral template key (ADR 0033). The sentence
 /// in the restaurant's language comes from reviewed templates, never from code.
 /// </summary>
-public sealed record CardItem(CardItemKind Kind, string Key);
+/// <param name="Kind">Leave out or ask.</param>
+/// <param name="Key">Template key.</param>
+/// <param name="TracesToo">Someone avoids even traces of it (<see cref="IntoleranceSettings.TracesToo"/>).</param>
+public sealed record CardItem(CardItemKind Kind, string Key, bool TracesToo = false);
 
 /// <summary>
 /// Composes the kitchen card for eating out (ADR 0033): from the intolerance
@@ -142,6 +145,8 @@ public static class AllergyCard
         // (a fish allergy next to a vegetarian must not read as a diet choice).
         var ticked = people.Aggregate(FoodTraits.None, (all, p) => all | TraitFamilies.Expand(p.Avoid));
         var avoided = people.Aggregate(FoodTraits.None, (all, p) => all | p.EffectiveAvoid);
+        // As for scanned products: a switch counts only for what its person avoids.
+        var strict = people.Aggregate(FoodTraits.None, (all, p) => all | (TraitFamilies.Expand(p.TracesToo) & p.EffectiveAvoid));
 
         List<CardItem> items = [];
         if (histamine)
@@ -161,10 +166,10 @@ public static class AllergyCard
 
         foreach (var trait in ShownTraits(avoided, ticked, diet))
         {
-            items.Add(new(CardItemKind.Avoid, TraitKey(trait)));
+            items.Add(new(CardItemKind.Avoid, TraitKey(trait), NamesTraces(trait, strict)));
         }
 
-        var asks = Questions(histamine, lactose, avoided);
+        var asks = Questions(histamine, lactose, avoided, strict);
         items.AddRange(AskOrder.Where(asks.Contains).Select(k => new CardItem(CardItemKind.Ask, k)));
         return items;
     }
@@ -192,7 +197,15 @@ public static class AllergyCard
         return Traits.Where(t => avoided.HasFlag(t) && !covered.HasFlag(t));
     }
 
-    private static HashSet<string> Questions(bool histamine, bool lactose, FoodTraits avoided)
+    /// <summary>
+    /// Whether a trait's line also rules out traces. The "nuts" line stands in for the single nuts
+    /// (<see cref="ShownTraits"/>), so it takes over their switches; other families name their
+    /// members on lines of their own.
+    /// </summary>
+    private static bool NamesTraces(FoodTraits trait, FoodTraits strict) =>
+        strict.HasFlag(trait) || (trait == FoodTraits.TreeNuts && (strict & TreeNutKinds.All) != FoodTraits.None);
+
+    private static HashSet<string> Questions(bool histamine, bool lactose, FoodTraits avoided, FoodTraits strict)
     {
         bool Any(FoodTraits traits)
         {
@@ -208,7 +221,7 @@ public static class AllergyCard
             (histamine || Any(InStock), AskStock),
             (lactose || Any(InSauce), AskSauce),
             (Any(InFryer), AskFryer),
-            (Any(Traces), AskSeparate),
+            (Any(Traces) || strict != FoodTraits.None, AskSeparate),
         ];
         return [.. rules.Where(r => r.When).Select(r => r.Key)];
     }
