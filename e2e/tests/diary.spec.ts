@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, openPersonSheet, deleteDiaryEntry } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet, deleteDiaryEntry, expectTourSpotOn } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // Food and symptom diary (/diary, ADR 0025): both sheets open with a tap, an entry
@@ -226,4 +226,20 @@ test('Diary: an ingredient offer is accepted with the amount set in it, shows on
   } finally {
     await post('/profile/delete', { id: personId });
   }
+});
+
+test('Diary: every tour step points at the button it names', async ({ page }) => {
+  await page.goto('/diary?tour=tagebuch');
+  const title = page.locator('.tour-tip__title');
+  const next = page.locator('.tour-tip .btn--primary');
+  await expect(title).toHaveText('Dein Tagebuch');
+  await next.click();
+  await expect(title).toHaveText('Wie geht es dir?');
+  await expectTourSpotOn(page, page.locator('.diary-today'));
+  await next.click();
+  await expect(title).toHaveText('Mahlzeit eintragen');
+  await expectTourSpotOn(page, page.locator('.diary__add-meal'));
+  await next.click();
+  await expect(title).toHaveText('Tagebuch-Bericht');
+  await expectTourSpotOn(page, page.locator('[data-tour="diary-report"]'));
 });
