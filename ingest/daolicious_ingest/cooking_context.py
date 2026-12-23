@@ -47,7 +47,7 @@ from collections.abc import Sequence
 
 from daolicious_ingest.either_or import named_foods
 from daolicious_ingest.name_mentions import umlaut_last
-from daolicious_ingest.suspended_compounds import write_out
+from daolicious_ingest.step_sentences import sentences_of
 
 ANY = "any"
 SEARING = "searing"
@@ -231,7 +231,6 @@ _HEATS = re.compile(
     r"(?:er|auf)(?:hitz|wärm)|(?:an)?(?:brät|schwitz|dünst)|(?:ein)?köchel|schmor|frittier|"
     r"grill(?:en|e|t|ieren)(?!\w)|überback|gratinier|(?:back)?ofen(?!\w)|(?:back)?blech(?!\w))"
 )
-_SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
 _CLAUSE_SPLIT = re.compile(r",\s*")
 # Finer: "Das Gemüse braten und mit Sesamöl beträufeln" heats the vegetables, not the oil.
@@ -299,7 +298,7 @@ def _named_context(raw_line: str, name: str, instructions: Sequence[str]) -> str
             return BAKING if _is_baked(instructions) else RAW_TOPPING
 
     counts: dict[str, int] = dict.fromkeys(_KEYWORD_PATTERNS, 0)
-    for sentence in _sentences(instructions):
+    for sentence in sentences_of(instructions):
         if not mention.search(sentence):
             continue
         for context, patterns in _KEYWORD_PATTERNS.items():
@@ -324,14 +323,14 @@ def _in_hot_sauce(name: str, instructions: Sequence[str]) -> bool:
         if mention.search(step)
     ) or any(
         _SAUCE_WORD.search(s) and (_SIMMERS.search(s) or _SAUCE_GETS_HOT.search(s))
-        for s in _sentences(instructions)
+        for s in sentences_of(instructions)
     )
 
 
 def _oil_gets_hot(instructions: Sequence[str]) -> bool:
     """Whether the action that names the sesame oil, or any later one, heats something."""
     named = False
-    for sentence in _sentences(instructions or ()):
+    for sentence in sentences_of(instructions or ()):
         for action in _ACTION_SPLIT.split(sentence):
             named = named or bool(_SESAME_OIL.search(action))
             if named and _HEATS.search(action):
@@ -357,7 +356,7 @@ def eggs_cooked_in_base(instructions: Sequence[str]) -> bool:
     """
     return any(
         _EGG.search(s) and _COOKED_IN_IT.search(s) and not _DOUGH.search(s)
-        for s in _sentences(instructions or ())
+        for s in sentences_of(instructions or ())
     )
 
 
@@ -371,7 +370,7 @@ def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
     """
     parts = named_foods(name)
     full = _whole_word(parts)
-    if any(full.search(s) for s in _sentences(instructions)):
+    if any(full.search(s) for s in sentences_of(instructions)):
         return full
     return _whole_word([_bare_noun(part) for part in parts])
 
@@ -417,7 +416,7 @@ def _is_whipped(
 ) -> bool:
     return any(
         mention.search(clause) and whip.search(clause)
-        for sentence in _sentences(instructions)
+        for sentence in sentences_of(instructions)
         for clause in _CLAUSE_SPLIT.split(sentence)
     )
 
@@ -430,15 +429,4 @@ def _is_whipped_egg_white(name: str, mention: re.Pattern[str], instructions: Seq
 
 def _is_baked(instructions: Sequence[str]) -> bool:
     """Whether any step of the recipe bakes (oven, tin, tray), whatever it names."""
-    return any(p.search(s) for s in _sentences(instructions) for p in _KEYWORD_PATTERNS[BAKING])
-
-
-def _sentences(instructions: Sequence[str]) -> list[str]:
-    result: list[str] = []
-    for step in instructions:
-        if not step:
-            continue
-        # "Hasel- und Walnüsse" in full, as the name of the line is.
-        text = write_out(step).lower()
-        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(text) if s.strip())
-    return result
+    return any(p.search(s) for s in sentences_of(instructions) for p in _KEYWORD_PATTERNS[BAKING])
