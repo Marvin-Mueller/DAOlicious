@@ -42,6 +42,10 @@ public sealed class ShoppingListSubstituteTests
         ],
         Instructions: []);
 
+    /// <summary>The cream carries the dish: Red without a substitute, so the recipe page leaves nothing out.</summary>
+    private static RecipeDetail LoadBearing(RecipeDetail recipe) =>
+        recipe with { Flags = [recipe.Flags[0] with { Role = "defining" }] };
+
     [Fact]
     public void LactoseOnly_GetsTheFirstCandidate()
     {
@@ -64,21 +68,22 @@ public sealed class ShoppingListSubstituteTests
     }
 
     [Fact]
-    public void NoCandidateAtAll_KeepsTheOriginalAndWarns()
+    public void NoCandidateAtAll_LoadBearing_KeepsTheOriginalAndWarns()
     {
-        var entries = ShoppingList.FromRecipe(Gratin(), [LactoseOnly, MilkAllergy], NewId);
+        var entries = ShoppingList.FromRecipe(LoadBearing(Gratin()), [LactoseOnly, MilkAllergy], NewId);
 
         var cream = Assert.Single(entries, e => e.Name == "Sahne");
         Assert.Null(cream.Replaces);
         Assert.True(cream.NoSubstituteKnown);
         Assert.Equal(["Robin", "Kim"], cream.ForPeople);
+        Assert.Null(cream.LeftOut);
         Assert.Equal(2, entries.Count);
     }
 
     [Fact]
     public void NoCandidateForEveryone_AddsThePartialSubstituteForThoseItHelps()
     {
-        var entries = ShoppingList.FromRecipe(Gratin(LactoseFreeCream), [LactoseOnly, MilkAllergy, Guest], NewId);
+        var entries = ShoppingList.FromRecipe(LoadBearing(Gratin(LactoseFreeCream)), [LactoseOnly, MilkAllergy, Guest], NewId);
 
         var cream = Assert.Single(entries, e => e.Name == "Sahne");
         Assert.True(cream.NoSubstituteKnown);
@@ -98,7 +103,7 @@ public sealed class ShoppingListSubstituteTests
     [Fact]
     public void PartialSubstitute_MergesAsItsOwnLine_WithTheSwapHint()
     {
-        var lines = ShoppingList.Merge(ShoppingList.FromRecipe(Gratin(LactoseFreeCream), [LactoseOnly, MilkAllergy], NewId));
+        var lines = ShoppingList.Merge(ShoppingList.FromRecipe(LoadBearing(Gratin(LactoseFreeCream)), [LactoseOnly, MilkAllergy], NewId));
 
         var extra = Assert.Single(lines, l => l.Name == "Laktosefreie Sahne");
         Assert.Equal(["Sahne"], extra.Replaces);

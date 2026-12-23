@@ -104,7 +104,7 @@
     {
         var text = Entry.Text;
         _marks = IngredientMarks.Match(text.Ingredients, text.Flags);
-        _leftOut = LeftOutLines.IndexesOf(text, Entry.Splits);
+        _leftOut = LeftOutLines.IndexesOf(text, Entry.Splits.Keys);
         // A written version's steps already read right, so nothing is marked in them.
         var leftOutNames = Entry.Written is null ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(text, Entry.Party.People, Entry.Party.Guests)) : [];
         var lineNames = AdaptedRecipe.LineNames(text);

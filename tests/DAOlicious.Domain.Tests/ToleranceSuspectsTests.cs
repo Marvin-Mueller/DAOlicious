@@ -114,4 +114,30 @@ public class ToleranceSuspectsTests
 
         Assert.Same(settings, ToleranceSuspects.NoteTolerated(settings, [""]));
     }
+
+    [Fact]
+    public void NoteTolerated_TakesAnotherSpellingOffDoesNotTolerate()
+    {
+        var noted = ToleranceSuspects.NoteTolerated(IntoleranceSettings.Default with { NotTolerated = ["Clementine"] }, ["klementine"]);
+
+        Assert.Null(noted.NotTolerated);
+        Assert.True(noted.Tolerates("klementine", 500));
+    }
+
+    [Fact]
+    public void NoteTolerated_DropsTheAmountOfAnotherSpelling()
+    {
+        var limited = ToleratedAmounts.Add(IntoleranceSettings.Default, "Clementine", 50);
+
+        Assert.True(ToleranceSuspects.NoteTolerated(limited, ["klementine"]).Tolerates("klementine", 500));
+    }
+
+    [Fact]
+    public void Note_TakesAnotherSpellingOffTolerates()
+    {
+        var noted = ToleranceSuspects.Note(IntoleranceSettings.Default with { Tolerated = ["Clementine"] }, ["klementine"]);
+
+        Assert.Null(noted.Tolerated);
+        Assert.Equal(["klementine"], noted.NotTolerated);
+    }
 }

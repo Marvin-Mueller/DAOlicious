@@ -67,4 +67,17 @@ public sealed class PantryCoverageTests
     [InlineData("", "Reis", false)]
     public void Covers_MatchesNamesWordsAndCompoundHeads(string pantryName, string canonical, bool expected) =>
         Assert.Equal(expected, PantryCoverage.Covers(pantryName, canonical));
+
+    [Theory]
+    [InlineData("Klementinen", "clementine", true)]
+    [InlineData("Brokkoli", "broccoliröschen", true)]
+    [InlineData("Rosé", "rosenkohl", false)]
+    [InlineData("Brokk", "brokkoli", true)] // a shortened word, too short to be folded
+    [InlineData("Klement", "klementine", true)]
+    public void CoversWord_MeetsOtherSpellings(string word, string canonical, bool expected) =>
+        Assert.Equal(expected, PantryCoverage.CoversWord(word, canonical));
+
+    [Fact]
+    public void CoversSubstitute_MeetsOtherSpellings() =>
+        Assert.True(PantryCoverage.CoversSubstitute("Yoghurt laktosefrei", "Laktosefreier Joghurt"));
 }
