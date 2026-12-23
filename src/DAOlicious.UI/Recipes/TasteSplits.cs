@@ -23,12 +23,16 @@ public sealed record TasteSplit(
     public string TakeOutText(Texts t)
     {
         ArgumentNullException.ThrowIfNull(t);
-        return SplitLines.TakeOut(t, Point.At, Names, FoodList(t, "Common.ListOr"));
+        return SplitLines.TakeOut(t, Point.At, Names, AnyFood(t));
     }
 
-    /// <summary>The foods in one phrase, the last one joined by the text <paramref name="join"/>.</summary>
-    internal string FoodList(Texts t, string join) =>
-        Foods.Count == 1 ? Foods[0] : t[join, string.Join(", ", Foods.SkipLast(1)), Foods[^1]];
+    /// <summary>"Sambal oder Chili": any of the foods.</summary>
+    internal string AnyFood(Texts t) =>
+        Foods.Count == 1 ? Foods[0] : t["Common.ListOr", string.Join(", ", Foods.SkipLast(1)), Foods[^1]];
+
+    /// <summary>"Sambal und Chili": all of the foods.</summary>
+    internal string AllFoods(Texts t) =>
+        Foods.Count == 1 ? Foods[0] : t["Common.ListLast", string.Join(", ", Foods.SkipLast(1)), Foods[^1]];
 }
 
 /// <summary>

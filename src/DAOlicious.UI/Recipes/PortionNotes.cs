@@ -43,8 +43,8 @@ public static class PortionNotes
 
             foreach (var taste in tastes.Where(s => s.Point.Step == step))
             {
-                notes.Add((step, Note(t, apart, taste.Point.At, taste.Affected, taste.FoodList(t, "Common.ListOr"),
-                    t["Split.Portion.Without", taste.Names, taste.FoodList(t, "Common.ListLast")], null)));
+                notes.Add((step, Note(t, apart, taste.Point.At, taste.Affected, taste.AnyFood(t),
+                    t["Split.Portion.Without", taste.Names, taste.AllFoods(t)], null)));
             }
         }
 
