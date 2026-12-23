@@ -23,19 +23,20 @@ public static class TraitFamilies
 
     /// <summary>
     /// For what a substitute fixes or an "ohne" removes: meat, nuts and legumes each mean every
-    /// kind below them. One call for all families, so none is forgotten.
+    /// kind below them, gluten means rye. One call for all families, so none is forgotten.
     /// </summary>
     public static FoodTraits WithKinds(FoodTraits traits) =>
-        LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(traits)));
+        GrainKinds.WithKinds(LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(traits))));
 
     /// <summary>
-    /// Without "nuts" or "legumes" next to a named member: the parent is always set with its kinds,
-    /// so what a word names is the almond or the lentil, not nuts or legumes as such.
+    /// Without "nuts", "legumes" or "gluten" next to a named member: the parent is always set with its kinds,
+    /// so what a word names is the almond, the lentil or the rye, not nuts, legumes or gluten as such.
     /// </summary>
     public static FoodTraits Narrowest(FoodTraits traits)
     {
         var parents = (traits & TreeNutKinds.All) != FoodTraits.None ? FoodTraits.TreeNuts : FoodTraits.None;
         parents |= (traits & LegumeKinds.All) != FoodTraits.None ? FoodTraits.Legumes : FoodTraits.None;
+        parents |= traits.HasFlag(FoodTraits.Rye) ? FoodTraits.Gluten : FoodTraits.None;
         return traits & ~parents;
     }
 }

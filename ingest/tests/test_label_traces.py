@@ -67,7 +67,7 @@ from daolicious_ingest.products import split_label
         (
             "Reis. Kann Spuren von Weizen und anderen glutenhaltigen Getreidesorten enthalten",
             ["Reis"],
-            {"Wheat", "Gluten"},
+            {"Wheat", "Gluten", "Open"},
         ),
     ],
 )
@@ -305,16 +305,32 @@ def test_buckwheat_is_not_wheat_and_gluten_is_not_wheat():
         ),
         ("Kann Spuren von Roggen und Weizen enthalten", ["Gluten", "Rye", "Wheat"]),
         # The statement leaves open which grains it means, so the gluten can be wheat.
-        ("Kann Spuren von Roggen und Gluten enthalten", ["Gluten"]),
-        ("Kann Spuren von Roggen und anderem Getreide enthalten", ["Gluten"]),
-        ("Kann Spuren von Roggen und anderen Allergenen enthalten", ["Gluten"]),
-        ("Kann Spuren von glutenhaltigem Getreide (z. B. Roggen) enthalten", ["Gluten"]),
-        ("Kann Spuren von glutenhaltigem Getreide (Roggen, Gerste usw.) enthalten", ["Gluten"]),
+        ("Kann Spuren von Roggen und Gluten enthalten", ["Gluten", "Open", "Rye"]),
+        (
+            "Kann Spuren von Roggen und anderem Getreide enthalten",
+            ["Gluten", "Open", "Rye"],
+        ),
+        (
+            "Kann Spuren von Weizen und anderem Getreide enthalten",
+            ["Gluten", "Open", "Wheat"],
+        ),
+        (
+            "Kann Spuren von Roggen und anderen Allergenen enthalten",
+            ["Gluten", "Open", "Rye"],
+        ),
+        (
+            "Kann Spuren von glutenhaltigem Getreide (z. B. Roggen) enthalten",
+            ["Gluten", "Open", "Rye"],
+        ),
+        (
+            "Kann Spuren von glutenhaltigem Getreide (Roggen, Gerste usw.) enthalten",
+            ["Gluten", "Open", "Rye"],
+        ),
         ("Kann Spuren von glutenhaltigem Getreide wie Hafer enthalten", ["Gluten"]),
         (
             "Kann Spuren von Roggen enthalten. "
             "Hergestellt in einem Betrieb, der auch Gluten verarbeitet",
-            ["Gluten"],
+            ["Gluten", "Open", "Rye"],
         ),
     ],
 )
@@ -332,6 +348,12 @@ def test_a_gluten_tag_alone_names_no_grain():
 def test_wheat_brings_gluten_along():
     assert trace_traits([], {"Wheat"}) == ["Gluten", "Wheat"]
     assert trace_traits(["en:wheat"]) == ["Gluten", "Wheat"]
+
+
+def test_rye_brings_gluten_along_and_next_to_a_gluten_tag_leaves_the_grain_open():
+    assert trace_traits(["en:rye"]) == ["Gluten", "Rye"]
+    assert trace_traits(["en:gluten", "de:roggen"]) == ["Gluten", "Open", "Rye"]
+    assert trace_traits(["en:gluten", "de:roggen"], {"Gluten", "Rye"}) == ["Gluten", "Rye"]
 
 
 def test_unknown_tags_are_dropped():

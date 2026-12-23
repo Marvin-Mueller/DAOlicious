@@ -24,7 +24,7 @@ public sealed class SqliteProductQuery(string connectionString, string? househol
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private const string Columns =
-        "barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json, traces_json, lactose_free";
+        "barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json, traces_json, lactose_free, flags_version";
 
     private const string OffSql = $"SELECT {Columns}, source_modified, fetched_at FROM products WHERE barcode = $barcode";
 
@@ -57,8 +57,8 @@ public sealed class SqliteProductQuery(string connectionString, string? househol
         using var reader = cmd.ExecuteReader();
         return !reader.Read() ? null : Read(
             reader,
-            reader.IsDBNull(10) ? null : ParseDate(reader.GetString(10)),
-            ParseDate(reader.GetString(11)) ?? DateTimeOffset.MinValue,
+            reader.IsDBNull(11) ? null : ParseDate(reader.GetString(11)),
+            ParseDate(reader.GetString(12)) ?? DateTimeOffset.MinValue,
             fromLabel: false);
     }
 
@@ -79,7 +79,7 @@ public sealed class SqliteProductQuery(string connectionString, string? househol
 
         using var reader = cmd.ExecuteReader();
         return !reader.Read() ? null : Read(
-            reader, sourceModified: null, ParseDate(reader.GetString(10)) ?? DateTimeOffset.MinValue, fromLabel: true);
+            reader, sourceModified: null, ParseDate(reader.GetString(11)) ?? DateTimeOffset.MinValue, fromLabel: true);
     }
 
     private static ProductReadModel Read(
@@ -90,7 +90,7 @@ public sealed class SqliteProductQuery(string connectionString, string? househol
         reader.GetString(3),
         ParseState(reader.GetString(4)),
         ReadLines(reader.GetString(5)),
-        SqliteRecipeQuery.DeserializeFlags(reader.GetString(6)),
+        SqliteRecipeQuery.DeserializeFlags(reader.GetString(6), reader.IsDBNull(10) ? null : reader.GetInt32(10)),
         ReadStrings(reader.GetString(7)),
         ReadStrings(reader.GetString(8)),
         reader.GetInt32(9) != 0,

@@ -812,6 +812,7 @@ Fructans spaghettini
 Fructans spekulatius
 Fructans spelz
 Fructans tagliatelle
+Fructans sauerteig
 Fructans teig
 Fructans toast
 Fructans topinambur
@@ -1230,7 +1231,9 @@ Wheat spelz
 Wheat suppenwuerze
 Gluten tagliatelle
 Wheat tagliatelle
+Gluten sauerteig
 Gluten teig
+Wheat sauerteig
 Wheat teig
 Gluten butter blaetterteig
 Wheat butter blaetterteig

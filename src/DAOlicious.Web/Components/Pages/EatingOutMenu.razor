@@ -180,7 +180,7 @@ else
         _restaurant = _menu?.RestaurantId is { } restaurantId ? _restaurants.FirstOrDefault(r => r.Id == restaurantId) : null;
         _estimates = _menu is null
             ? []
-            : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content), DishRating.ShownNames(d.FlagsJson, T.Language.Content)))];
+            : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content, d.FlagsVersion), DishRating.ShownNames(d.FlagsJson, T.Language.Content)))];
     }
 
     // "Letztes Mal: Mia vertragen" from the linked restaurant's answers; never changes the estimate.

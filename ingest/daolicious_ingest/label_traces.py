@@ -9,7 +9,8 @@ einem Betrieb, der auch Nüsse verarbeitet") says the same in other words and is
 The statement is cut out of the ingredient list, because a trace is no ingredient: left in, it
 would be rated as contained. Only what the label names counts; "Gluten" never becomes wheat.
 Rye, barley and oats are gluten too, and their names go along (``GLUTEN_GRAINS``) when they are all
-the gluten the statement can mean: then nobody has to wonder whether it is wheat.
+the gluten the statement can mean: then nobody has to wonder whether it is wheat. Rye is also a
+trait of its own, so it stays in an open statement too, next to ``Open``.
 
 Cutting too much hides a contained allergen, so every doubt leaves the text in the list: a
 statement ends at its own verb, a list without one is cut whole only when it holds nothing but
@@ -42,6 +43,8 @@ _TAG_TRAITS = {
     "en:molluscs": "Molluscs",
     "en:wheat": "Wheat",
     "de:weizen": "Wheat",
+    "en:rye": "Rye",
+    "de:roggen": "Rye",
     "en:buckwheat": "Buckwheat",
     "de:buchweizen": "Buckwheat",
     "en:pine-nuts": "PineNuts",
@@ -66,8 +69,9 @@ TRACE_TRAIT_NAMES = sorted(set(_TAG_TRAITS.values()))
 
 #: Grains with gluten other than wheat, stored next to "Gluten" (``GlutenGrains`` in the domain).
 GLUTEN_GRAINS = frozenset({"Rye", "Barley", "Oats"})
-# Set while reading: a statement can mean more grains than it names. Never leaves this module.
-_GRAIN_UNCLEAR = "GrainUnclear"
+# Stored next to rye, a trait of its own, when the statement can mean more grains than it names
+# (``GlutenGrains.Open``). Without rye or wheat it says no more than "Gluten" and is left out.
+_GRAIN_OPEN = "Open"
 
 _NUT = r"n(?:ü|ue|u)(?:ss|ß)"
 _WHEAT = r"weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|khorasan|triticale"
@@ -269,8 +273,10 @@ def split_traces(text: str) -> tuple[str, set[str]]:
         # What stood before and after the statement stays two separate lines.
         out += [text[copied : start.start()], ",", "".join(f" {k}," for k in kept)]
         copied = position = after
-    if _GRAIN_UNCLEAR in named:
-        named -= GLUTEN_GRAINS | {_GRAIN_UNCLEAR}
+    if _GRAIN_OPEN in named:
+        named -= GLUTEN_GRAINS - {"Rye"}
+        if not named & {"Rye", "Wheat"}:
+            named.discard(_GRAIN_OPEN)
     return "".join(out) + text[copied:], named
 
 
@@ -361,8 +367,8 @@ def _foods(part: str) -> list[str]:
 
 
 def _open_grain(statement: str) -> set[str]:
-    """``_GRAIN_UNCLEAR`` when the statement can mean more grains than the ones it names."""
-    return {_GRAIN_UNCLEAR} if _OPEN_GRAIN.search(_SPELLED_OUT.sub(r"\1", statement)) else set()
+    """``_GRAIN_OPEN`` when the statement can mean more grains than the ones it names."""
+    return {_GRAIN_OPEN} if _OPEN_GRAIN.search(_SPELLED_OUT.sub(r"\1", statement)) else set()
 
 
 def _is_plain(part: str) -> bool:
@@ -378,14 +384,17 @@ def _in_one_word(text: str) -> str:
 def trace_traits(tags: object, named: Iterable[str] = ()) -> list[str]:
     """Trait names of the trace tags and the statement together, sorted, without duplicates.
 
-    Wheat always brings gluten along: a label that names only wheat concerns both. A grain the
-    statement names stays next to a gluten tag, because Open Food Facts files rye, barley and
-    oats under that tag as well: the printed word is the more exact one.
+    Wheat and rye always bring gluten along: a label that names only wheat concerns both. A grain
+    the statement names stays next to a gluten tag, because Open Food Facts files rye, barley and
+    oats under that tag as well: the printed word is the more exact one. Rye and gluten that both
+    come from a list of tags leave open which other grain is meant.
     """
     known = tags if isinstance(tags, list) else []
     traits = {_TAG_TRAITS[t] for t in known if isinstance(t, str) and t in _TAG_TRAITS}
+    if {"Gluten", "Rye"} <= traits and "Rye" not in named:
+        traits.add(_GRAIN_OPEN)
     traits.update(named)
-    if "Wheat" in traits:
+    if traits & {"Wheat", "Rye"}:
         traits.add("Gluten")
     return sorted(traits)
 

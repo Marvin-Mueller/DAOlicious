@@ -328,7 +328,7 @@ public class TraitMatcherTests
     {
         var match = Matcher.Match("sojasauce");
         var tamari = Assert.Single(match.HeadEntries.SelectMany(e => e.Alternatives), a => a.ToDisplay == "Tamari ohne Weizen");
-        Assert.Equal(FoodTraits.Gluten | FoodTraits.Wheat, tamari.FixesTraits);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Rye, tamari.FixesTraits);
     }
 
     [Fact]

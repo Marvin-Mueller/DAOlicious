@@ -22,12 +22,14 @@ public static class DishRating
     /// <param name="lines">The dish's lines with canonical name and role; empty for menus kept before they were stored.</param>
     /// <param name="audience">The party ("Today for"); empty = the default settings.</param>
     /// <param name="language">Language of the point names; null = German original.</param>
+    /// <param name="flagsVersion">Format of the flags (<see cref="RecipeDbSchema.FlagsVersion"/>); menus are never re-rated.</param>
     public static DishEstimateResult For(
         string flagsJson,
         IReadOnlyCollection<string> likely,
         IReadOnlyList<DishLine> lines,
         IReadOnlyList<IntoleranceSettings> audience,
-        ContentLanguage? language = null)
+        ContentLanguage? language = null,
+        int flagsVersion = RecipeDbSchema.FlagsVersion)
     {
         ArgumentNullException.ThrowIfNull(likely);
         ArgumentNullException.ThrowIfNull(lines);
@@ -36,7 +38,7 @@ public static class DishRating
         var ingredients = lines
             .Select(l => new RecipeIngredientDto(l.CanonicalName, l.CanonicalName, null, null, l.Role))
             .ToList();
-        var stored = RecipeEvaluation.WithOwnExperience(SqliteRecipeQuery.DeserializeFlags(flagsJson), ingredients, party);
+        var stored = RecipeEvaluation.WithOwnExperience(SqliteRecipeQuery.DeserializeFlags(flagsJson, flagsVersion), ingredients, party);
         IReadOnlyList<FlaggedIngredient> flags = [.. stored.Select(RecipeEvaluation.ToDomain)];
         var assessment = VerdictRule.Evaluate(flags, party);
         // Likely = the stored likely flags plus every likely line (own experience can flag lines the

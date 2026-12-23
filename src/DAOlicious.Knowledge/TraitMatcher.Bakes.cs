@@ -173,7 +173,7 @@ public sealed partial class TraitMatcher
     /// "Haselnuss-Schnecken-Glasur" keeps the nut that its name may put into the glaze.
     /// </summary>
     private const FoodTraits PlainPastry =
-        FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans;
+        FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Rye | FoodTraits.Fructans;
 
     /// <summary>What a bake may end in before the hyphen ("Kokosecke<b>n</b>-Glasur").</summary>
     private static readonly string[] BakeEndings = ["", "n", "s", "e", "en", "er"];

@@ -171,8 +171,8 @@ public sealed partial class TraitMatcher
         var settledForAdded = Excludes(leftOutFoods.FindAll(f => NamesTheAllergen(f, foldedWithout)));
         if (Occurrences(foldedWithout, "gluten", TraitMatchMode.Word).Any())
         {
-            leftOut |= FoodTraits.Gluten;
-            settledForAdded |= FoodTraits.Gluten;
+            leftOut |= GrainKinds.WithKinds(FoodTraits.Gluten);
+            settledForAdded |= GrainKinds.WithKinds(FoodTraits.Gluten);
         }
 
         // A substitute without gluten is not made of spelt or wheat protein either.

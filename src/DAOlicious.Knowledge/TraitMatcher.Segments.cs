@@ -37,7 +37,10 @@ public sealed partial class TraitMatcher
             traits &= ~(FoodTraits.Meat | FoodTraits.MammalMeat);
         }
 
-        return TraitFamilies.WithKinds(traits);
+        // "Müesli ohne Weizen" may still hold rye: only a word that can mean rye leaves it out.
+        var canBeRye = entry.Key == "gluten" || (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Rye);
+        var kinds = TraitFamilies.WithKinds(traits);
+        return canBeRye ? kinds | FoodTraits.Rye : kinds & ~FoodTraits.Rye;
     }
 
     /// <summary>

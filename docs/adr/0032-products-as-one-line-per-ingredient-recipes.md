@@ -50,7 +50,7 @@ must never be better than the data behind it (no medical promise).
    as its own line above the "why" for every avoided allergen it names. Whether a person avoids
    traces too is a per-trait option inside the trait ([ADR 0029](0029-intolerance-settings-that-scale.md)):
    the mask `IntoleranceSettings.TracesToo`, offered for the EU allergens, the single nuts,
-   legumes and the single pulses, wheat, buckwheat and pine nuts, and counting only for avoided traits (a family covers its members, so a "nuts" trace
+   legumes and the single pulses, wheat, rye, buckwheat and pine nuts, and counting only for avoided traits (a family covers its members, so a "nuts" trace
    counts for someone who avoids hazelnuts traces too). For such a person a named trace makes the
    product Red, also when the list is missing or not recognised, and the trace becomes a "why" row
    instead of its own line (`TraceRule`, pure). A "may contain" statement inside the ingredient text is read the same way and
@@ -59,7 +59,9 @@ must never be better than the data behind it (no medical promise).
    ("Hergestellt in einem Betrieb, der auch Nüsse verarbeitet") is such a statement too. Traces of
    gluten are not traces of wheat: for someone who avoids wheat alone the answer says that they can
    be, and the light stays. When the statement names the grain ("Roggen", "Gerste", "Hafer") and leaves no other
-   open, `traces` holds `Rye`, `Barley` or `Oats` next to `Gluten`, and that note stays away. Recipes have no "may contain" list and never change.
+   open, `traces` holds `Rye`, `Barley` or `Oats` next to `Gluten`, and that note stays away. Rye is a trait
+   of its own, so it is stored in an open statement too ("rye and other cereals"), next to `Open`; the note for
+   someone who avoids rye alone works the same way. Recipes have no "may contain" list and never change.
 7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
    recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
