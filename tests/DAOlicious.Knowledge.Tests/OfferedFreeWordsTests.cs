@@ -44,6 +44,11 @@ public sealed class OfferedFreeWordsTests
     [InlineData("Mehl (auch glutenfrei möglich)")]
     [InlineData("Mehl (glutenfrei möglich)")]
     [InlineData("Mehl, glutenfrei nicht nötig")]
+    [InlineData("Mehl (nicht vegan und glutenfrei)")]
+    [InlineData("Mehl (nicht glutenfrei, auch vegan)")]
+    [InlineData("Mehl (gerne glutenfrei)")]
+    [InlineData("Mehl (für Allergiker glutenfrei)")]
+    [InlineData("Mehl oder nicht glutenfreies Mehl")]
     public void GlutenFreeIsPossibleOrNotMeant_KeepsTheGluten(string line) =>
         Assert.True(Matcher.Match("mehl", line).Contains.HasFlag(FoodTraits.Gluten));
 
@@ -57,6 +62,11 @@ public sealed class OfferedFreeWordsTests
     [InlineData("glutenfreie nudeln", "evtl. glutenfreie Nudeln")]
     [InlineData("glutenfreies mehl", "Optional: glutenfreies Mehl zum Bestäuben")]
     [InlineData("mehl", "Mehl, laktosefrei und auch glutenfrei")]
+    [InlineData("mehl", "Mehl (laktosefrei, auch glutenfrei)")]
+    [InlineData("mehl", "Mehl, glutenfrei, nach Bedarf")]
+    [InlineData("mehl", "Mehl (Type 405), glutenfrei, nach Belieben")]
+    [InlineData("brot", "Brot (nicht vegan, glutenfrei)")]
+    [InlineData("laktose- und glutenfreie kekse", "evtl. laktose- und glutenfreie Kekse")]
     public void CertainGlutenFree_StaysFree(string name, string line) =>
         Assert.False(Matcher.Match(name, line).Contains.HasFlag(FoodTraits.Gluten));
 
@@ -78,6 +88,8 @@ public sealed class OfferedFreeWordsTests
     public void OfferedWord_IsNotPartOfTheShownName()
     {
         Assert.Equal("Mehl", Knowledge.DisplayName("glutenfreies mehl", "200 g evtl. glutenfreies Mehl"));
+        Assert.Equal("Mehl", Knowledge.DisplayName("laktose- und glutenfreies mehl", "200 g evtl. laktose- und glutenfreies Mehl"));
+        Assert.Equal("Vegane kekse", Knowledge.DisplayName("vegane und evtl. glutenfreie kekse", "200 g vegane und evtl. glutenfreie Kekse"));
         Assert.Equal(Knowledge.DisplayName("glutenfreies mehl"), Knowledge.DisplayName("glutenfreies mehl", "200 g glutenfreies Mehl"));
     }
 
@@ -98,12 +110,35 @@ public sealed class OfferedFreeWordsTests
         Assert.True(Matcher.Match("müsli", "Müsli, bei Bedarf ohne Zucker mit Mandeln").Contains.HasFlag(FoodTraits.Almond));
     }
 
-    /// <summary>An offer behind "oder" is an alternative of its own and is still offered as one.</summary>
-    [Fact]
-    public void OfferedAlternative_StaysAPick()
+    /// <summary>An offer behind "oder" is an alternative of its own: whoever picks it gets the free-from food.</summary>
+    [Theory]
+    [InlineData("evtl.")]
+    [InlineData("ggf.")]
+    [InlineData("wahlweise")]
+    [InlineData("bei bedarf")]
+    [InlineData("bei bedarf auch")]
+    [InlineData("bei zöliakie")]
+    [InlineData("auch")]
+    [InlineData("gerne")]
+    public void OfferedAlternative_StaysAPickWithItsOwnLoad(string offer)
     {
-        const string line = "Mehl oder evtl. glutenfreies Mehl";
-        Assert.True(Knowledge.LookupProfile("mehl oder evtl. glutenfreies mehl", line)!.Contains.HasFlag(FoodTraits.Gluten));
-        Assert.Contains(Knowledge.FindAll("mehl oder evtl. glutenfreies mehl", line, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
+        var flour = PickOf($"mehl oder {offer} glutenfreies mehl", "Glutenfreies mehl");
+        Assert.False(flour.Contains.HasFlag(FoodTraits.Gluten));
+
+        var butter = PickOf($"butter oder {offer} vegane butter", "Vegane butter");
+        Assert.False(butter.Contains.HasFlag(FoodTraits.Milk));
+        Assert.True(butter.MayContain.HasFlag(FoodTraits.Soy));
+
+        var both = PickOf($"mehl oder {offer} laktose- und glutenfreies mehl", "Laktose- und glutenfreies mehl");
+        Assert.False(both.Contains.HasFlag(FoodTraits.Gluten));
+    }
+
+    private static IntoleranceProfile PickOf(string name, string shown)
+    {
+        Assert.NotEqual(FoodTraits.None, Knowledge.LookupProfile(name, name)!.Contains & (FoodTraits.Gluten | FoodTraits.Milk));
+        var pick = Assert.Single(
+            Knowledge.FindAll(name, name, CookingContext.Any),
+            s => s.Note == KnowledgeBase.EitherOrNote && s.ToDisplay == shown);
+        return Knowledge.LookupProfile(pick.Fixes!.SubstituteKey!, pick.ToDisplay)!;
     }
 }

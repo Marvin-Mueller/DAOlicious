@@ -35,7 +35,8 @@ public sealed partial class KnowledgeBase
         }
 
         string[] parts = [.. FoodInMedium.Alternatives(
-            canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))];
+            [.. canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                .Select((part, i) => i == 0 ? part : OfferedFreeWords.WithoutOffer(part))])];
         if (parts.Length < 2)
         {
             return null;

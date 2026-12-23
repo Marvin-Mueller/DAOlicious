@@ -272,13 +272,6 @@ another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, s
 its gap. Gherkins from a jar or can are pickled ("essiggurke"), and vegetables usually sold in
 vinegar (artichokes, peppers, beetroot, onions, cabbage ...) keep a gap when they come from a jar.
 One the list flags fresh already (chilli, garlic) keeps that rating instead.
-
-**Offered free-from words**: "Mehl, bei Bedarf glutenfrei" is ordinary flour. A free-from word next to
-"bei Bedarf", "evtl.", "ggf.", "falls nötig", "optional", "wahlweise", "nach/auf Wunsch", "auch" or
-"nicht" frees nothing (`OfferedFreeWords`), and neither does an offered "ohne ..." ("bei Bedarf ohne
-Nüsse"). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf" (the amount),
-"Nudeln (glutenfrei), bei Bedarf mehr", and "evtl. vegane Butter" at the start of a line (the butter may
-be left out).
 A line with "mit" keeps its pack and gap too, because only its last food would be rated.
 Meat goes by how it is kept, wherever the name says so (`HistamineOfKeptMeat`): dried, smoked,
 marinated or pickled, cured (rated like raw ham), canned and minced meat take the list's entry for
@@ -291,6 +284,15 @@ pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper
 (`NotPepper`). Every new
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
+
+**Offered free-from words**: "Mehl, bei Bedarf glutenfrei" is ordinary flour. A free-from word next to
+"bei Bedarf", "evtl.", "ggf.", "falls nötig", "optional", "wahlweise", "gerne", "nach/auf Wunsch", "auch" or
+"nicht" frees nothing (`OfferedFreeWords`), and neither does an offered "ohne ..." ("bei Bedarf ohne
+Nüsse"). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf" and "Mehl,
+glutenfrei, nach Bedarf" (the amount), "Nudeln (glutenfrei), bei Bedarf mehr", "Nudeln (glutenfrei, auch
+vegan)", and "evtl. vegane Butter" at the start of a line (the butter may be left out). A "nicht" ends at
+a comma: "Brot (nicht vegan, glutenfrei)" is gluten-free. Behind "oder" the offer is an alternative:
+"Mehl oder ggf. glutenfreies Mehl" offers the gluten-free flour as a pick with its own load.
 
 ## Dose data (`trait-doses.json`, ADR 0028)
 
