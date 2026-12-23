@@ -5,8 +5,9 @@ when there is none) is matched against the hand-kept vocabulary in ``departments
 A stem matches at the end of a word, so the head of a German compound decides
 ("Schlagsahne" -> dairy, "Kokosmilch" -> pantry because the longer stem wins), with the
 usual plural endings. Stems of one or two letters match whole words only ("Ei"); a longer stem
-that hides in other words does so with a leading "=" ("=hai" is not in "Thai"). Frozen
-markers ("TK", "tiefgekühlt") win over everything and also match at the start of a word.
+that hides in other words does so with a leading "=" ("=hai" is not in "Thai"). Frozen food
+wins over the other food of a name; the words for the state (``frozen_states``: "TK",
+"tiefgekühlt") also match at the start of a word and count in the purpose of a line.
 Unknown ingredients land in ``other``.
 
 ``annotate`` writes the result into the enriched recipe before it is stored: every
@@ -27,12 +28,15 @@ from typing import Any
 from daolicious_ingest.spellings import (
     fold_cured_fish_sauce,
     fold_fish_spice,
+    fold_flavoured_ice,
     fold_other_caviar,
     fold_sausage,
 )
 
 OTHER = "other"
 FROZEN = "frozen"
+#: Says that any food is frozen, unlike a food that is always frozen ("Vanilleeis").
+_STATES = "frozen_states"
 #: Stems this short match whole words only ("ei" must not catch "Brei").
 _WHOLE_WORD_MAX = 2
 #: Marks a longer stem that matches whole words (and their plurals) only.
@@ -58,7 +62,7 @@ _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
 
 @cache
-def _vocabulary() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
+def _vocabulary() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...], frozenset[str]]:
     data = json.loads(_VOCABULARY.read_text(encoding="utf-8"))
     order = tuple(data["order"])
     stems = tuple(
@@ -67,7 +71,10 @@ def _vocabulary() -> tuple[tuple[str, ...], tuple[tuple[str, str], ...]]:
     for _, department in stems:
         if department not in order:
             raise ValueError(f"departments.json: '{department}' is not in 'order'")
-    return order, stems
+    states = frozenset(data[_STATES])
+    if not states.issubset(data["stems"][FROZEN]):
+        raise ValueError(f"departments.json: '{_STATES}' lists a word that is no frozen stem")
+    return order, stems, states
 
 
 def departments() -> tuple[str, ...]:
@@ -93,10 +100,10 @@ def word_matches(word: str, stem: str) -> bool:
     return any(word.endswith(stem + ending) for ending in _PLURAL_ENDINGS)
 
 
-def _word_matches(word: str, stem: str, department: str) -> bool:
-    if department == FROZEN and len(stem) > _WHOLE_WORD_MAX and word.startswith(stem):
-        return True
-    return word_matches(word, stem)
+def _is_state(word: str, stem: str) -> bool:
+    if stem not in _vocabulary()[2]:
+        return False
+    return (len(stem) > _WHOLE_WORD_MAX and word.startswith(stem)) or word_matches(word, stem)
 
 
 def content_words(name: str | None) -> list[str]:
@@ -104,7 +111,7 @@ def content_words(name: str | None) -> list[str]:
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
     parts = (
         fold_other_caviar(fold_fish_spice(fold_cured_fish_sauce(normalize(part))))
-        for part in _BETWEEN_FOODS.split(fold_sausage(name or ""))
+        for part in _BETWEEN_FOODS.split(fold_flavoured_ice(fold_sausage(name or "")))
     )
     words = " ".join(parts).split(" ")
     return [word for word in words if word and not _FREE_ADJECTIVE.search(word)]
@@ -131,11 +138,13 @@ def department_of(name: str | None) -> str:
 def _ranked_department(name: str | None) -> tuple[int, str]:
     """The department with the length of its stem; 0 for a finished bake and for no match.
     The purpose of a line counts only when it says frozen or nothing in front of it is known."""
-    whole = _rank_words(content_words(name))
-    if whole[1] == FROZEN:
+    words = content_words(name)
+    whole = _rank_words(words)
+    if any(_is_state(word, stem) for stem in _vocabulary()[2] for word in words):
         return whole
     food = _rank_words(content_words(without_purpose(name)))
-    return whole if food[1] == OTHER else food
+    # "Waffeln für Vanilleeis" do not belong in the freezer, whatever they are.
+    return whole if food[1] == OTHER and whole[1] != FROZEN else food
 
 
 def _rank_words(words: list[str]) -> tuple[int, str]:
@@ -146,7 +155,7 @@ def _rank_words(words: list[str]) -> tuple[int, str]:
         if " " in stem:
             hit = stem_in(words, stem)
         else:
-            hit = any(_word_matches(word, stem, department) for word in words)
+            hit = any(_is_state(word, stem) or word_matches(word, stem) for word in words)
         if hit and department == FROZEN:
             return len(stem), FROZEN
         rank = 0 if stem.startswith(_WEAKEST) else len(stem)

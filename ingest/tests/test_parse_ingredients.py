@@ -376,6 +376,64 @@ class TestParseIngredientCanonicalName:
         # Smoked or dried food is another histamine entry than the fresh one.
         assert parse_ingredient(line).name == name
 
+    @pytest.mark.parametrize("milk", ["Milch", "Buttermilch", "Sahne", "Joghurt"])
+    @pytest.mark.parametrize(
+        ("rest", "food"),
+        [
+            (" und mit Rotwein abgelöscht", "rotwein"),
+            (" und mit Rotwein aufgegossen", "rotwein"),
+            (" und in Rotwein weich gekocht", "rotwein"),
+            (" und in etwas Rotwein kurz gekocht", "rotwein"),
+            (" und in Rotwein gar gekocht", "rotwein"),
+            (" und in Rotwein ziehen gelassen", "rotwein"),
+            (" und in Rotwein-Sauce serviert", "rotwein"),
+            (", in Rotwein gekocht", "rotwein"),
+            (" (Rotwein)", "rotwein"),
+            (" bzw. mit Rotwein", "rotwein"),
+            (" nach Belieben Rotwein", "rotwein"),
+            (" für die Sauce mit Rotwein", "rotwein"),
+            (" über Nacht und mit Rotwein abgelöscht", "rotwein"),
+            (" und in Rotwein gexyzt", "rotwein"),
+            (" (mit Sojasauce)", "sojasauce"),
+            (", mit Sojasauce mariniert", "sojasauce"),
+            ("; mit Sojasauce mariniert", "sojasauce"),
+            (", in Sojasauce mariniert", "sojasauce"),
+            (" und mit Sojasauce gewürzt", "sojasauce"),
+            (" nach Belieben mit Sojasauce", "sojasauce"),
+            (" zum Marinieren mit Sojasauce", "sojasauce"),
+            (" und mit Parmesan überbacken", "parmesan"),
+            (" und mit Thunfisch gefüllt", "thunfisch"),
+            (" und in Tomatensauce serviert", "tomatensauce"),
+            (" und in Spinat gewickelt", "spinat"),
+            (" und in Schinken gewickelt", "schinken"),
+            (", dazu Sauerkraut", "sauerkraut"),
+        ],
+    )
+    def test_soaked_vegetable_never_hides_a_food_behind_its_milk(self, milk, rest, food):
+        # "eingelegt" left in the name keeps the line unchecked, else the food has to be named.
+        name = parse_ingredient(f"2 Zwiebeln, eingelegt in {milk}{rest}").name
+        assert "eingelegt" in name or food in name
+
+    @pytest.mark.parametrize(
+        "rest",
+        [
+            "",
+            " über Nacht",
+            " (ca. 200 ml)",
+            " (3,5 % Fett)",
+            ", gut abgetropft und trocken getupft",
+            " und in Ringe geschnitten",
+            ", mit Salz gewürzt",
+            ", ohne Salz",
+            " zum Servieren",
+        ],
+    )
+    def test_soaked_vegetable_with_harmless_words_behind_is_fresh(self, rest):
+        assert parse_ingredient(f"2 Zwiebeln, eingelegt in Milch{rest}").name == "zwiebel und milch"
+
+    def test_food_in_brackets_in_front_of_a_soaked_vegetable_is_not_hidden(self):
+        assert "eingelegt" in parse_ingredient("2 Zwiebeln (Rotwein), eingelegt in Milch").name
+
     @pytest.mark.parametrize(
         "joining",
         (
@@ -694,6 +752,18 @@ def test_chefkoch_brackets_and_size_words(line: str, name: str, unit: str | None
         ("200 g Eis (Vanille)", "vanilleeis"),
         ("4 Kugeln Eis (Schoko)", "schokoeis"),
         ("1 Becher Eis (Schokolade)", "schokoladeneis"),
+        ("4 Kugeln Eis (Erdbeere)", "erdbeereis"),
+        ("200 g Eis (Stracciatella)", "stracciatellaeis"),
+        ("200 g Fruchteis (Sorbet)", "fruchtsorbet"),
+        ("4 Kugeln Erdbeereis (Wassereis)", "erdbeersorbet"),
+        ("200 g Eis (Sorbet)", "sorbet"),
+        ("200 g Vanilleeis (Sorbet)", "vanilleeis"),
+        ("200 g Vanille-Eis (Sorbet)", "vanille-eis"),
+        ("Vanille Erdbeer Eis (Sorbet)", "vanille erdbeer eis"),
+        ("Vanille-Kirsch-Eis (Sorbet)", "vanille-kirsch-eis"),
+        ("Schokokirscheis (Sorbet)", "schokokirscheis"),
+        ("200 g gemischtes Fruchteis (Sorbet)", "gemischtes fruchtsorbet"),
+        ("4 Kugeln selbstgemachtes Erdbeereis (Sorbet)", "selbstgemachtes erdbeersorbet"),
         # Any other bracket stays a note, and plain "Eis" stays plain.
         ("Eis (Würfel)", "eis"),
         ("200 g Eis (zum Servieren)", "eis"),

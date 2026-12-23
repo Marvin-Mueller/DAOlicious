@@ -159,6 +159,15 @@ _AND_MORE_RE = re.compile(r"^\s*(?:und|mit)\s+", re.IGNORECASE)
 # Each part behind the medium is read on its own, so the note of "aus dem Glas und Oliven" hides
 # no food.
 _NEXT_PART_RE = re.compile(r"(?:\s+[-\u2013\u2014])?\s+und\s+|\s+[-\u2013\u2014]\s+", re.IGNORECASE)
+# What a line may say around a soaked vegetable without naming a food.
+_NO_FOOD_RE = re.compile(
+    rf"\bohne\s+[^\W\d_]+|\b{_TIME}|\b{_STEP}|\b{_CUT_INTO}|\b{_PURPOSE}|\b{_COOKED}\b|{_AMOUNT}"
+    r"|\b(?:ca\.\s*)?\d[\d.,/]*\s*(?:%\s*fett\b|(?:ml|cl|dl|l|g|kg)\b)?"
+    r"|\b(?:und|mit|in|im|kalt|warm|lauwarm|salz|zucker|wasser|gew(?:ü|ue)rzt)\b",
+    re.IGNORECASE,
+)
+_BRACKETS_RE = re.compile(r"\([^()]*\)")
+_WORD_RE = re.compile(r"[^\W\d_]+")
 _IN_FRONT_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?:{_IN_MEDIUM})?{_HOW}eingelegte[nmrs]?\s+(?:{_DESCRIBING})*"
     rf"(?P<food>{_VEGETABLE})",
@@ -275,6 +284,26 @@ def pickle_in_a_list(text: str, written: str, name_of: Callable[[str], str]) -> 
         return f"{pickled}{behind}"
     # "In Milch aus dem Glas": the milk is not read here, and nothing else would tell of it.
     return f"{front}{match['food']}{behind}" if laid or not behind.strip() else None
+
+
+def drops_a_word(written: str, name: str, name_of: Callable[[str], str]) -> bool:
+    """Does the name of a soaked vegetable's line leave out a word that could be a food?
+
+    Without "eingelegt" in the name nothing else keeps the line strict, so "in Milch und mit Rotwein
+    abgelöscht" may only lose it when the wine is named. ``written`` has its brackets.
+    """
+    said = _LAID_IN_RE.search(written)
+    if said is None or not only_soaked(written):
+        return False
+    behind = written[said.end() :]
+    medium = _SOAKED_RE.match(behind)
+    rest = behind[medium.end() :] if medium else behind
+    around = " ".join([*_BRACKETS_RE.findall(written[: said.start()]), rest])
+    named = set(_WORD_RE.findall(name.lower()))
+    return any(
+        word.lower() not in named and not named.issuperset(_WORD_RE.findall(name_of(word)) or [word])
+        for word in _WORD_RE.findall(_NO_FOOD_RE.sub(" ", around))
+    )
 
 
 def _reads_as_pickled(piece: str, name_of: Callable[[str], str]) -> bool:
