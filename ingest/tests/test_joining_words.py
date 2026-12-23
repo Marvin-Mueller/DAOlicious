@@ -409,6 +409,26 @@ _WORDINGS = [
         "ohne {f} (optional)",
         "ohne {f} oder mit",
         "ohne {f}, wer mag",
+        "ohne {f} oder wenig",
+        "ohne {f} oder nur mit wenig",
+        "ohne {f} oder 1 EL davon",
+        "ohne {f} oder mehr",
+        "ohne {f} bzw. mit",
+        "ohne {f}, bei Bedarf etwas dazu",
+        "ohne {f}, wer möchte mit",
+        "ohne {f}, ganz nach Belieben",
+        "ohne {f}, nach Gusto",
+        "ohne {f} gehackt (optional)",
+        "ohne {f} gemahlen oder mit",
+        "ohne {f} -- optional",
+        "ohne {f}?",
+        "ohne {f} und Zucker, wer mag",
+        "ohne {f}) oder mit (",
+        "ohne zusätzliche {f}",
+        "ohne die übrige {f}",
+        "ohne ganze {f}",
+        "halb ohne {f}",
+        "1/2 ohne {f}",
     ]
 ]
 
@@ -458,6 +478,10 @@ def test_a_plain_und_line_names_every_choice_or_none(wording: str) -> None:
         ("Bio - ohne Nüsse", "kekse"),
         ("ohne Salz, ohne Nüsse", "kekse"),
         ("ohne Salz, mit oder ohne Butter", "kekse oder butter"),
+        ("ohne Nüsse, gut gekühlt", "kekse"),
+        ("ohne Nüsse, in Würfeln", "kekse"),
+        ("ohne Nüsse, zum Garnieren", "kekse"),
+        ("ohne Nüsse) nach Belieben (gehackt", "kekse"),
     ],
 )
 def test_what_a_food_is_without_is_no_choice(joiner: str, note: str, name: str) -> None:

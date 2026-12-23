@@ -117,6 +117,7 @@ def _with_what_may_be_in_it(text: str, name: str, name_of: Callable[[str], str])
             text[: match.start()],
             text[match.end() :],
             is_in=lambda word: _is_in(word, name, name_of),
+            is_dropped=lambda word: _is_no_food(word, name),
             doubtful=_DOUBTFUL,
         )
         return "oder " if is_open else match[0]
