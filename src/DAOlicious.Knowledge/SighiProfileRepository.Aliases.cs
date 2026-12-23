@@ -321,6 +321,10 @@ public sealed partial class SighiProfileRepository
             ("himbeere", ["beerenmischung", "beerenmix", "gemischte beeren"]),
             ("ingwer", ["ginger beer", "gingerbeer"]),
             ("tierische fette", ["bratcrème", "bratcreme"]),
+            // Nutritional yeast is baker's yeast that was heated and dried, and the list rates yeast
+            // "fresh / dried" alike (sources.md NYE). Yeast extract stays its own, stricter entry.
+            // Its other names are folded onto these two (NutritionalYeasts).
+            ("hefe", ["hefeflocken", "melassehefeflocken"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)

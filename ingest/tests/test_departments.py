@@ -128,14 +128,20 @@ def test_foreign_fish_names_are_fish() -> None:
     assert department_of("Brochettes") == "other"
     assert department_of("Eel sauce") == department_of("Unagi sauce") == "pantry"
     assert ingredient_icons.icon_of("Eel sauce") == "sauce-bottle"
-    for name in ("Fish seasoning", "Salmon rub", "Épices pour poisson"):
+    for name in ("Fish seasoning", "Salmon rub", "Trout spices", "Épices pour poisson"):
         assert department_of(name) == "spices", name
         assert ingredient_icons.icon_of(name) is None, name
     assert department_of("Milkshake") == "other"
 
 
+def test_sole_is_a_fish_only_as_a_fillet() -> None:
+    for name in ("Fillet of sole", "Fillets of sole", "Sole fillet", "4 sole fillets"):
+        assert department_of(name) == "meat-fish"
+        assert ingredient_icons.icon_of(name) == "fish"
+
+
 def test_only_roe_is_caviar_from_the_fish_counter() -> None:
-    for name in ("Caviar", "50 g Caviar", "Black caviar", "Salmon caviar", "Blinis au caviar"):
+    for name in ("Caviar", "50 g Caviar", "Black caviar", "Salmon caviar", "Blinis au caviar", "Caviar pasta"):
         assert department_of(name) == "meat-fish", name
         assert ingredient_icons.icon_of(name) == "fish", name
     for name in ("Balsamic caviar", "Caviar de légumes", "Seaweed caviar", "Lime caviar"):

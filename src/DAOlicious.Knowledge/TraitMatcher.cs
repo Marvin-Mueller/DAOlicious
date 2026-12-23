@@ -62,6 +62,8 @@ public sealed record TraitMatch(
                 stable |= kinds & ~entry.HeatLabile;
             }
 
+            // Cooking the apple does nothing for the soy a vegan sausage may be made of.
+            stable |= PlantMays.Aggregate(FoodTraits.None, (all, p) => all | p.May) & PollenKinds.Kinds;
             var line = (Contains | MayContain) & PollenKinds.Kinds;
             stable |= line & ~brought;
             return labile & ~stable & line;
@@ -193,7 +195,7 @@ public sealed partial class TraitMatcher
         var plantMays = new List<(TraitEntry Entry, FoodTraits May)>();
         var may = counted.Aggregate(FoodTraits.None, (all, f) =>
         {
-            var own = MayOf(f, counted, text);
+            var own = MayOf(f, counted, text) & ~SettledByPlant(f, counted, foods);
             var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
             var plantMay = PlantSubstituteMayOf(f, counted, foods, qualified) & ~(along | noWheat);
             if (plantMay != FoodTraits.None)
@@ -257,8 +259,8 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
-    private static string Respell(string text) => OtherCaviars.Respell(CuredFishSauces.Respell(PlantCreams.Respell(NutForms.Respell(
-        VarietyExamples.Drop(WithWholeFreeWords(WithPlainHyphens(text)))))), keepListed: true);
+    private static string Respell(string text) => OtherCaviars.Respell(ForeignFishSpices.Respell(NutritionalYeasts.Respell(CuredFishSauces.Respell(PlantCreams.Respell(
+        NutForms.Respell(VarietyExamples.Drop(WithWholeFreeWords(WithPlainHyphens(text)))))))), keepListed: true);
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);

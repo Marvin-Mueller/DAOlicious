@@ -1,5 +1,5 @@
 @* What the "For ..." pill says; what it opens is the web's popover or the app's native sheet. *@
-<AvatarStack Names="Names" />
+<AvatarStack People="People" />
 <span class="audience__pill-text">@T[Midnight ? "Audience.Pill.Midnight" : "Audience.Pill"] <strong>@T.Text(Label)</strong></span>
 @if (Guests > 0)
 {
@@ -8,8 +8,8 @@
 <Icon Name="chevron-down" Class="audience__pill-chevron" />
 
 @code {
-    /// <summary>Names of the chosen people.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<string> Names { get; set; } = [];
+    /// <summary>The chosen people.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
 
     /// <summary>The party's name.</summary>
     [Parameter, EditorRequired] public TextRef Label { get; set; } = null!;

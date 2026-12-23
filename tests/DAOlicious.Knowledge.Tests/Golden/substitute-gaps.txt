@@ -38,6 +38,7 @@ Fish aitel
 Fish albacore
 Fish anchois
 Fish anchovi
+Fish anchovies
 Fish anchovy
 Fish anguille
 Fish bacalao
@@ -92,6 +93,8 @@ Fish espadon
 Fish felchen
 Fish filet de sole
 Fish filets de sole
+Fish fillet of sole
+Fish fillets of sole
 Fish fisch
 Fish fisch kuchen
 Fish fischkuchen

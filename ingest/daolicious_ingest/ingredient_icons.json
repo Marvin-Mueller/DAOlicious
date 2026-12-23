@@ -434,6 +434,10 @@
       "lieu jaune",
       "filet de sole",
       "filets de sole",
+      "fillet of sole",
+      "fillets of sole",
+      "sole fillet",
+      "sole fillets",
       "fish fillet",
       "fish finger",
       "fish stick",
@@ -1150,6 +1154,7 @@
     "yeast": [
       "hefe",
       "trockenhefe",
+      "hefeflocke",
       "frischhefe"
     ],
     "zucchini": [

@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DAOlicious.Web.Navigation;
@@ -12,10 +15,10 @@ namespace DAOlicious.Web.Recipes;
 public sealed record CookAlarm(string Id, string Label, long End, string Url);
 
 /// <summary>What the device has to do so that its alarms match the running timers.</summary>
-/// <param name="Cancel">Ids whose alarm or shown notification goes away.</param>
+/// <param name="Cancel">Timers whose alarm or shown notification goes away.</param>
 /// <param name="Set">Alarms to set.</param>
 /// <param name="Known">What the device knows afterwards.</param>
-public sealed record CookAlarmChanges(IReadOnlyList<string> Cancel, IReadOnlyList<CookAlarm> Set, IReadOnlyList<CookAlarm> Known);
+public sealed record CookAlarmChanges(IReadOnlyList<CookAlarm> Cancel, IReadOnlyList<CookAlarm> Set, IReadOnlyList<CookAlarm> Known);
 
 /// <summary>
 /// Which cooking timers ring as a system notification in the native app. The page keeps the timers
@@ -35,7 +38,7 @@ public static partial class CookAlarms
         ArgumentNullException.ThrowIfNull(running);
 
         // A timer that got another minute has a new end: its old alarm goes, also one already on screen.
-        var cancel = known.Where(alarm => !running.Contains(alarm)).Select(alarm => alarm.Id).ToList();
+        var cancel = known.Where(alarm => !running.Contains(alarm)).ToList();
         var set = running.Where(alarm => alarm.End > now && !known.Contains(alarm)).ToList();
         return new(cancel, set, [.. running.Where(alarm => alarm.End > now || known.Contains(alarm))]);
     }
@@ -46,6 +49,18 @@ public static partial class CookAlarms
     /// <param name="path">The route on screen, null when there is none.</param>
     public static bool ShownOn(string? path) =>
         path is not null && AppRoutes.Find(path) is { } route && TimerPages.Contains(route.Template);
+
+    /// <summary>
+    /// The name of one ring for a system that only takes UUIDs. It changes with the end, so a timer that got
+    /// another minute never meets its old alarm while the system is still taking that away.
+    /// </summary>
+    /// <param name="alarm">The timer.</param>
+    public static Guid Key(CookAlarm alarm)
+    {
+        ArgumentNullException.ThrowIfNull(alarm);
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{alarm.Id}/{alarm.End}")));
+        return new Guid(hash.AsSpan(0, 16));
+    }
 
     /// <summary>Reads a list written by <see cref="Write"/> or by the page. An unreadable one is empty.</summary>
     /// <param name="json">The list, may be empty.</param>

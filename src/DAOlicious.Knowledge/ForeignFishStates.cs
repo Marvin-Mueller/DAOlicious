@@ -54,6 +54,11 @@ internal static partial class ForeignFishStates
     private static readonly FrozenSet<string> PackSizes =
         FrozenSet.ToFrozenSet(["a", "an", "one", "two", "small", "medium", "large", "oz", "ounce", "ounces", "g", "gram", "grams", "ml", "lb"]);
 
+    /// <summary>What the cook does before patting the fish dry.</summary>
+    private static readonly FrozenSet<string> Washing = FrozenSet.ToFrozenSet(
+        ["cleaned", "washed", "rinsed", "gutted", "scaled", "nettoye", "nettoyee", "nettoyes", "nettoyees", "lave", "lavee", "laves", "lavees",
+         "rince", "rincee", "rinces", "rincees", "vide", "videe", "vides", "videes"]);
+
     private static readonly FrozenSet<string> Negations =
         FrozenSet.ToFrozenSet(["not", "no", "non", "never", "pas", "nicht", "kein", "keine", "keinen"]);
 
@@ -67,7 +72,19 @@ internal static partial class ForeignFishStates
     {
         var inNames = fishNames.SelectMany(n => n.Split(' ')).ToHashSet();
         var names = inNames.Where(n => !words.AddsNothingForeign(n) && !IsState(n)).ToHashSet();
-        return PartRegex().Split(text).Select(part => KeyOfPart(Words(part), names, inNames, words)).FirstOrDefault(key => key is not null);
+        var isWashed = false;
+        foreach (var part in PartRegex().Split(text).Select(Words))
+        {
+            // "Cleaned, dried": patted dry, unless the part names the fish it dries ("dried cod").
+            if (KeyOfPart(part, names, inNames, words) is { } key && !(key == Dried && isWashed && part.All(w => !inNames.Contains(w))))
+            {
+                return key;
+            }
+
+            isWashed |= part.Any(Washing.Contains);
+        }
+
+        return null;
     }
 
     private static string? KeyOfPart(string[] part, HashSet<string> names, HashSet<string> inNames, AllergenFreeFoods words)
@@ -112,6 +129,8 @@ internal static partial class ForeignFishStates
         {
             "salted" => part.Contains("taste"),
             "sale" or "sales" => before is "on" or "for",
+            // "Smoked salt" is the salt; "smoked salt cod" is the fish.
+            _ when next == "salt" && English.ContainsKey(word) => at + 2 >= part.Length || !isFish(part[at + 2]),
             // "Cleaned and dried", "rincée et séchée": patted dry.
             _ => StateOf(word) == Dried && before is "and" or "et",
         };

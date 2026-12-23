@@ -210,13 +210,14 @@ def fold_cured_fish_sauce(name: str) -> str:
 
 
 _FISH_SPICE_RE = re.compile(
-    r"\b(?:(?:fish|salmon|trout|cod) (?:seasoning|spices?|rub)"
-    r"|seasoning for fish|(?:epices (?:a|pour)|assaisonnement pour) poisson)\b"
+    r"\b(?:(?:fish|salmon|trout|cod) (?:seasonings?|spices?|rubs?)"
+    r"|seasonings? for fish|(?:epices|assaisonnement) (?:a|pour) poissons?)\b"
 )
 
 
 def fold_fish_spice(name: str) -> str:
-    """ "Fish seasoning" is a spice, like "Fischgewürz". ``name`` is normalized."""
+    """ "Fish seasoning" is a spice, like "Fischgewürz". The twin of ForeignFishSpices.cs;
+    ``name`` is normalized."""
     return _FISH_SPICE_RE.sub("gewuerz", name)
 
 
@@ -233,6 +234,11 @@ _ROE_WORDS = re.compile(
     r"|schwarze?r?|roter?|deutscher?|echter?|german|danish|russian|iranian|french|italian|aquitaine"
     r"|cans?|tins?|canned|tinned|pickled|salted|smoked"
     r"|g|kg|ml|el|tl|tsp|tbsp|jar|glas|dose|the|fresh|frisch(?:e[rsn]?)?|frais|small|large)"
+)
+_CAVIAR_CARRIERS = re.compile(
+    r"butter|sauces?|cream|creme|dip|spread|dressing|mayo|mayonnaise|pasta|spaghetti|linguine"
+    r"|tagliatelle|tagliolini|noodles?|risotto|toasts?|canapes?|blinis?|sandwich(?:es)?|eggs?"
+    r"|omelettes?|potato(?:es)?|pizza|tartlets?|tartelettes?"
 )
 
 
@@ -254,6 +260,7 @@ def fold_other_caviar(name: str) -> str:
             )
         )
         behind = list(takewhile(lambda w: not _JOINING.fullmatch(w), words[at + 1 :]))
+        behind = [w for w in behind if not _CAVIAR_CARRIERS.fullmatch(w)]
         rest = [part for part in re.split("caviars?", word) if part]
         if not all(_ROE_WORDS.fullmatch(w) or _OF.fullmatch(w) for w in (*before, *rest, *behind)):
             words[at] = word.replace("caviar", "kawiar")

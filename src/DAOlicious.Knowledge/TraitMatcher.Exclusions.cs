@@ -10,7 +10,7 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 public sealed partial class TraitMatcher
 {
-    private const string With = @"(?<![\p{L}])(?:mit|with|avec)(?![\p{L}])";
+    private const string With = @"(?<![\p{L}])mit(?![\p{L}])";
 
     /// <summary>Words that introduce an alternative, folded; qualifiers after them do not count.</summary>
     private static readonly string[] AlternativeMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "statt", "z b", "zb"];
@@ -42,12 +42,7 @@ public sealed partial class TraitMatcher
     /// Casein only: it is never a food of its own, while "Ei- und glutenfreie Nudeln" may hold egg, and
     /// gluten taken out of a bread this way would lose the wheat starch it may still hold.
     /// </summary>
-    private static string WithWholeFreeWords(string text) =>
-        SharedFreeRegex().Replace(ForeignGlutenFreeRegex().Replace(text, "glutenfrei"), "$1frei");
-
-    /// <summary>English and French labels say it in two words, so the qualifier needs one spelling.</summary>
-    [GeneratedRegex(@"(?<!\p{L})(?:gluten[\s-]?free|sans[\s-]gluten)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex ForeignGlutenFreeRegex();
+    private static string WithWholeFreeWords(string text) => SharedFreeRegex().Replace(text, "$1frei");
 
     [GeneratedRegex(@"(?<!\p{L})([kc]asein)-(?=(?:" + And + @"\p{L}+-)*" + And + @"\p{L}+-?frei(?:e[mnrs]?)?(?!\p{L}))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -57,9 +52,9 @@ public sealed partial class TraitMatcher
 
     private const string AsideWord = @"(?<![\p{L}])(?:zum|zur|statt|anstatt|anstelle)(?![\p{L}])";
 
-    /// <summary>"ohne …" (also "without", "sans") up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
+    /// <summary>"ohne …" up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
     private const string ExclusionPattern =
-        @"(?<![\p{L}])(?:ohne|without|sans)(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
+        @"(?<![\p{L}])ohne(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
 
     /// <summary>One text of a line without its asides.</summary>
     /// <param name="Content">What is in the food.</param>

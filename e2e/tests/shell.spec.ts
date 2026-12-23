@@ -100,7 +100,7 @@ test('Shell: no logo row; the large title shares the line with "?" and the profi
   expect(Math.abs((title.y + title.height / 2) - (help.y + help.height / 2))).toBeLessThan(12);
   expect(title.x + title.width).toBeLessThan(help.x);
   // The profile button shows the household's first person's initial, signed in or not.
-  await expect(page.locator('.topbar__initial')).toHaveText(/^\S$/);
+  await expect(page.locator('.topbar__me .avatar')).toHaveText(/^\S$/);
   await expectNoHorizontalScroll(page);
 });
 

@@ -42,6 +42,9 @@ public class ForeignFishNameTests
     [InlineData("cod", ToleranceClass.Uncertain)]
     [InlineData("fresh fish", ToleranceClass.Uncertain)]
     [InlineData("dover sole", ToleranceClass.Uncertain)]
+    [InlineData("fillet of sole", ToleranceClass.Uncertain)]
+    [InlineData("fillets of sole", ToleranceClass.Uncertain)]
+    [InlineData("sole fillets", ToleranceClass.Uncertain)]
     [InlineData("trout", ToleranceClass.WellTolerated)]
     [InlineData("rainbow trout fillets", ToleranceClass.WellTolerated)]
     [InlineData("truites", ToleranceClass.WellTolerated)]
@@ -55,6 +58,7 @@ public class ForeignFishNameTests
     [InlineData("herring", ToleranceClass.Avoid)]
     [InlineData("harengs", ToleranceClass.Avoid)]
     [InlineData("anchovy", ToleranceClass.Avoid)]
+    [InlineData("anchovies", ToleranceClass.Avoid)]
     [InlineData("anchois", ToleranceClass.Avoid)]
     [InlineData("pilchards", ToleranceClass.Avoid)]
     [InlineData("fish sauce", ToleranceClass.Avoid)]
@@ -84,12 +88,15 @@ public class ForeignFishNameTests
     [InlineData("canned trout")]
     [InlineData("fumet de poisson")]
     [InlineData("mackerel pie")]
+    [InlineData("anchovies pie")]
+    [InlineData("anchovies, breaded")]
     [InlineData("trout curry")]
     public void ForeignDishToAvoid_StaysToAvoid(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
         Assert.True(profile.Contains.HasFlag(FoodTraits.Fish));
         Assert.Equal(ToleranceClass.Avoid, profile.Histamine.Class);
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(name, name));
     }
 
     [Theory]
@@ -102,6 +109,7 @@ public class ForeignFishNameTests
     [InlineData("trout with mustard")]
     [InlineData("creamy trout")]
     [InlineData("vegan salmon")]
+    [InlineData("fish cutlets")]
     public void ForeignDish_LeavesHistamineAndAllergensOpen(string name) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(name, name));
 
@@ -154,6 +162,9 @@ public class ForeignFishNameTests
     [InlineData("trout fillets", "2 trout fillets (you can cut the salmon)", KnowledgeGap.Unknown)]
     [InlineData("trout", "2 trout, rinsed and dried", KnowledgeGap.Unknown)]
     [InlineData("trout", "2 trout, cleaned and dried", KnowledgeGap.None)]
+    [InlineData("trout", "2 whole trout, cleaned, dried", KnowledgeGap.None)]
+    [InlineData("trout", "2 trout, rinsed, dried", KnowledgeGap.Unknown)]
+    [InlineData("trout", "2 trout, smoked salt", KnowledgeGap.None)]
     [InlineData("trout", "2 trout, with smoked paprika", KnowledgeGap.Histamine)]
     [InlineData("trout with smoked paprika", "2 trout with smoked paprika", KnowledgeGap.Histamine)]
     [InlineData("salmon and smoked paprika", "salmon and smoked paprika", KnowledgeGap.Histamine)]
@@ -176,6 +187,9 @@ public class ForeignFishNameTests
     [InlineData("can pink salmon", "1 can pink salmon")]
     [InlineData("salmon", "salmon, 1 can")]
     [InlineData("dried cod", "100 g dried cod")]
+    [InlineData("cod", "100 g cod, dried")]
+    [InlineData("cod", "cod, cleaned, dried cod")]
+    [InlineData("smoked salt cod", "100 g smoked salt cod")]
     [InlineData("salt sea bass", "200 g salt sea bass")]
     [InlineData("saumon salé", "200 g saumon salé")]
     [InlineData("truite fumée et citron", "truite fumée et citron")]
@@ -185,8 +199,16 @@ public class ForeignFishNameTests
     public void KeptFish_IsToAvoid(string name, string line) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(name, line)!.Histamine.Class);
 
+    [Fact]
+    public void FishOnAStick_IsNoStock() =>
+        Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile("Forelle am Stock", "2 Forelle am Stock")!.Histamine.Class);
+
     [Theory]
     [InlineData("caviar", true)]
+    [InlineData("caviar butter", true)]
+    [InlineData("caviar pasta", true)]
+    [InlineData("balsamic caviar butter", false)]
+    [InlineData("caviar de betterave au beurre", false)]
     [InlineData("black caviar", true)]
     [InlineData("can caviar", true)]
     [InlineData("salmon caviar", true)]
@@ -212,19 +234,37 @@ public class ForeignFishNameTests
     }
 
     [Theory]
-    [InlineData("gluten-free fish fingers", FoodTraits.Gluten | FoodTraits.Wheat)]
-    [InlineData("gluten free fish fingers", FoodTraits.Gluten | FoodTraits.Wheat)]
-    [InlineData("fish fingers sans gluten", FoodTraits.Gluten | FoodTraits.Wheat)]
-    [InlineData("vegetarian fish sauce", FoodTraits.Fish)]
-    [InlineData("sauce de poisson végétarienne", FoodTraits.Fish)]
-    [InlineData("kimchi without fish sauce", FoodTraits.Fish)]
-    [InlineData("kimchi sans poisson", FoodTraits.Fish)]
     [InlineData("fish seasoning", FoodTraits.Fish)]
     [InlineData("salmon rub", FoodTraits.Fish)]
+    [InlineData("Trout-Spices", FoodTraits.Fish)]
     [InlineData("épices pour poisson", FoodTraits.Fish)]
     [InlineData("eel sauce", FoodTraits.Fish)]
     public void ProductWithoutTheAllergen_DoesNotContainIt(string name, FoodTraits missing) =>
         Assert.Equal(FoodTraits.None, Matcher.Match(name, $"200 g {name}").Contains & missing);
+
+    [Theory]
+    [InlineData("trout rubbed with butter")]
+    [InlineData("fish spiced with cumin")]
+    [InlineData("salmon, rub with butter")]
+    public void SeasonedFish_IsStillFish(string name)
+    {
+        Assert.True(Matcher.Match(name, name).Contains.HasFlag(FoodTraits.Fish));
+        Assert.NotEqual(KnowledgeGap.None, Kb.GapOf(name, name));
+    }
+
+    /// <summary>English and French free-from words are often an offer, not the food; they clear nothing.</summary>
+    [Theory]
+    [InlineData("spaghetti", "400 g spaghetti (or gluten-free)", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("pasta", "200 g pasta (or gluten-free pasta)", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Nudeln", "200 g Nudeln (ou sans gluten)", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Couscous", "200 g Couscous (or quinoa for gluten-free)", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("seitan", "200 g seitan (not gluten free)", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("tuna", "1 can tuna (or a vegetarian alternative)", FoodTraits.Fish)]
+    [InlineData("bacon", "100 g bacon (or vegetarian alternative)", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("parmesan", "50 g parmesan (not suitable for vegetarians)", FoodTraits.AnimalRennet)]
+    [InlineData("Lachs without bones and prawns", "500 g Lachs without bones and prawns", FoodTraits.Fish | FoodTraits.Crustaceans)]
+    public void OfferedAlternative_KeepsTheAllergensOfTheFood(string name, string line, FoodTraits kept) =>
+        Assert.Equal(kept, Matcher.Match(name, line).Contains & kept);
 
     [Fact]
     public void EelSauce_IsTheGlazeOfUnagiSauce()

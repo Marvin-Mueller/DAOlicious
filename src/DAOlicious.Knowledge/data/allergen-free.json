@@ -151,7 +151,7 @@
         "branntweinessig", "weingeistessig", "apfelessig", "reisessig", "essigessenz", "backhefe", "bäckerhefe",
         "trockenhefe"
       ],
-      "names": ["hefe", "frischhefe", "frische hefe", "hefewürfel"],
+      "names": ["hefe", "frischhefe", "frische hefe", "hefewürfel", "melassehefeflocken"],
       "describing": ["trocken"]
     },
     {
@@ -208,7 +208,7 @@
     "piece", "pieces", "pack", "slice", "slices", "sliced",
     "morceau", "morceaux", "tranche", "tranches",
     "a", "an", "of", "the", "or", "and", "ou", "et", "oder", "und", "about", "each", "de", "du", "des", "d", "la", "le", "les", "l", "au", "naturel", "environ",
-    "fillet", "fillets", "filet", "filets", "steak", "steaks", "loin", "loins", "side", "tail", "tails", "cutlet", "cutlets",
+    "fillet", "fillets", "filet", "filets", "steak", "steaks", "loin", "loins", "side", "tail", "tails",
     "pave", "paves", "dos", "darne", "darnes", "queue", "coeur",
     "skin", "on", "off", "skinless", "skinned", "boneless", "deboned", "pin", "boned", "bones", "removed", "without", "sans", "peau", "aretes", "arete",
     "fresh", "frozen", "thawed", "raw", "cooked", "poached", "wild", "farmed", "caught", "line", "organic", "whole", "large", "small", "medium", "thick", "thin",

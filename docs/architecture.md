@@ -83,7 +83,8 @@ page in the same PR.
 JSON files next to the DB, one folder per household (`households/<id>/` for all but household
 one), each written by one store class in the web app with an atomic write-then-move:
 
-- People: `profiles.json`, `groups.json`. (`accounts.json` is the one global file: the
+- People: `profiles.json`, `groups.json`, and their profile photos as files in `person-photos/`
+  (one per person, named in `profiles.json`; backed up like own recipe photos). (`accounts.json` is the one global file: the
   account index in the data root, [ADR 0015](adr/0015-accounts-with-passkeys.md).)
 - Recipes: `recipe-extras.json` (favourites, notes, tags, books), `dish-votes.json`,
   `substitute-experience.json` (which substitutes worked, wish 36c).
@@ -190,5 +191,6 @@ show the web app's Razor components in a `BlazorWebView` (shared library `DAOlic
 same CSS, [ADR 0084](adr/0084-native-app-screens-with-blazor-hybrid.md)) inside a native
 frame of system tab bar, navigation bar, sheets and menus
 ([ADR 0088](adr/0088-native-frame-around-shared-content.md)), with the shared
-`DAOlicious.Domain` rating offline on the device and small Swift extensions for Watch
-(`native/apple/Watch`, shows what the phone cooks) and widgets ([ADR 0037](adr/0037-native-app-with-dotnet-maui.md), wishes 18b to 18g); the PWA stays.
+`DAOlicious.Domain` rating offline on the device and small Swift parts for what only Swift can do
+(`native/apple/Phone`: timers on the lock screen; `native/apple/Watch`: shows what the phone cooks; widgets to come,
+[ADR 0037](adr/0037-native-app-with-dotnet-maui.md), wishes 18b to 18g); the PWA stays.

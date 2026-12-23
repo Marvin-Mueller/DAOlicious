@@ -49,9 +49,9 @@ public sealed partial class KnowledgeBase
 
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
         // lactose value alone says nothing about allergens: neither counts as checked. Nor does a
-        // bake whose filling nobody knows ("Blubberstrudel").
-        var allergensChecked = match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
-            || (allergenFree.Contains(TraitNameOf(canonicalName, rawText), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line));
+        // bake whose filling nobody knows ("Blubberstrudel"), nor what is next to a caviar of no known kind.
+        var allergensChecked = !OtherCaviars.NamesUnknown(canonicalName) && (match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
+            || (allergenFree.Contains(NutritionalYeasts.Respell(TraitNameOf(canonicalName, rawText)), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line)));
         return (histamine is not null, allergensChecked) switch
         {
             (true, true) => KnowledgeGap.None,

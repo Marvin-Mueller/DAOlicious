@@ -257,7 +257,7 @@
     }
 
     // A form inside an open sheet keeps the sheet open across the re-render (js/app.js reopens
-    // it); it must not rise again then. Its motion is finished before the next frame is painted.
+    // it); neither it nor the people in it (recipe-list-head.css) move in again then. Its motion is finished before the next frame is painted.
     let sheetStill = false;
     document.addEventListener('submit', e => {
         sheetStill = e.target instanceof Element && !!e.target.closest('[popover]');
@@ -266,7 +266,7 @@
         if (!sheetStill) return;
         sheetStill = false;
         document.getAnimations()
-            .filter(a => a.effect?.target instanceof Element && a.effect.target.matches('.sheet[popover]'))
+            .filter(a => a.effect?.target instanceof Element && a.effect.target.matches('.sheet[popover], .person-pick'))
             .forEach(a => a.finish());
     });
 

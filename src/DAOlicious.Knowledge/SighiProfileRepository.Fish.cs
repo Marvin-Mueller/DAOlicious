@@ -86,7 +86,8 @@ public sealed partial class SighiProfileRepository
     [GeneratedRegex(@"\b(?:fish sauces?|sauces? (?:de )?poisson|nuoc[ -]?mam|nam pla)\b")]
     private static partial Regex ForeignFishSauce();
 
-    [GeneratedRegex(@"\b(?:stock|broth)$|\b(?:fumet|bouillon|fond|court[ -]bouillon) de poissons?\b")]
+    /// <summary>The fish stands directly in front: "Forelle am Stock" is grilled on a stick.</summary>
+    [GeneratedRegex(@"(?:fish|salmon|trout|haddock|mackerel|herring|anchovy|halibut|\b(?:cod|hake|eel|bass|bream|sole|pike|perch|carp))(?: bones?)?[ -](?:stock|broth)$|\b(?:fumet|bouillon|fond|court[ -]bouillon) de poissons?\b")]
     private static partial Regex ForeignFishStock();
 
     [GeneratedRegex(@"\b(?:fish (?:fingers?|sticks?)|b[âa]tonnets? de poisson)\b")]
