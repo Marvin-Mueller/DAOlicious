@@ -60,6 +60,20 @@ from daolicious_ingest.suspended_compounds import write_out
         ("2 EL Tomaten-/Paprikamark", "tomatenmark oder paprikamark"),
         ("1 TL Senf- und Pfefferkörner", "senfkörner und pfefferkörner"),
         ("5 dl Malz- oder Weizenbier", "malzbier oder weizenbier"),
+        # Without "nuss" the first nut is lost, and "Haselmehl" would pass for a flour.
+        ("100 g Hasel- und Walnussmehl", "haselnussmehl und walnussmehl"),
+        ("100 g Hasel-/Walnussmehl", "haselnussmehl oder walnussmehl"),
+        ("100 g Hasel- und Walnusskerne", "haselnusskerne und walnusskerne"),
+        ("100 g Hasel-/Walnusskerne", "haselnusskerne oder walnusskerne"),
+        ("2 EL Hasel- und Walnussöl", "haselnussöl und walnussöl"),
+        ("2 EL Hasel-/Walnussöl", "haselnussöl oder walnussöl"),
+        ("2 EL Hasel- und Walnussmus", "haselnussmus und walnussmus"),
+        ("2 EL Hasel-/Walnussmus", "haselnussmus oder walnussmus"),
+        ("50 g Erd-, Hasel- und Walnüsse", "erdnüsse und haselnüsse und walnüsse"),
+        ("100 g Mandel- und Haselnussmehl", "mandelmehl und haselnussmehl"),
+        ("100 g Hasel- und Mandelkerne", "haselnusskerne und mandelkerne"),
+        # A first food without milk gets none from the second.
+        ("2 EL Kakao- oder Magermilchpulver", "kakaopulver oder magermilchpulver"),
         # "Soja-" alone hid the wheat of soy sauce.
         ("1 EL Soja-/Fischsauce", "sojasauce oder fischsauce"),
     ],
@@ -90,6 +104,16 @@ def test_amount_unit_and_raw_stay() -> None:
         ("Rinderhack-/Schweinehackfleisch", "Rinderhackfleisch/Schweinehackfleisch"),
         ("Voll-/Magermilchpulver", "Vollmilchpulver/Magermilchpulver"),
         ("Kakao-/Milchpulver", "Kakaopulver/Milchpulver"),
+        ("Kakao-/Magermilchpulver", "Kakaopulver/Magermilchpulver"),
+        ("Kokos-/Vollmilchpulver", "Kokosmilchpulver/Vollmilchpulver"),
+        ("Gemüse-/Hühnerbrühpulver", "Gemüsebrühpulver/Hühnerbrühpulver"),
+        ("Gemüse-/Hühnerbrühepulver", "Gemüsebrühepulver/Hühnerbrühepulver"),
+        ("Gemüse-/Hühnerbouillonpulver", "Gemüsebouillonpulver/Hühnerbouillonpulver"),
+        ("Tomaten-/Zwiebelsuppenpulver", "Tomatensuppenpulver/Zwiebelsuppenpulver"),
+        ("Vanille-/Schokoladenpuddingpulver", "Vanillepuddingpulver/Schokoladenpuddingpulver"),
+        ("Soja-/Erbsenproteinpulver", "Sojaproteinpulver/Erbsenproteinpulver"),
+        # "Hummus" ends in "mus" but is another food.
+        ("Kürbis-/Randenhummus", "Kürbishummus/Randenhummus"),
         ("Pilz-/Tomatenrahmsauce", "Pilzrahmsauce/Tomatenrahmsauce"),
         ("Tomaten-/Rahmsauce", "Tomatensauce/Rahmsauce"),
         # Three shared letters are chance ("Kirsch-" and "schokolade").
@@ -110,6 +134,8 @@ def test_shared_head(text: str, written: str) -> None:
         "ei- und glutenfreie Nudeln",
         # "Schwein" ends in "wein" but is no compound of it.
         "Rind-/Schwein",
+        # Nor is "Alkohol" a cabbage.
+        "Zucker- und Alkohol",
         # A head that is not listed.
         "Kräuter-/Gewürzmischung",
         # A longer head that is not listed: smoked venison is no fresh venison.

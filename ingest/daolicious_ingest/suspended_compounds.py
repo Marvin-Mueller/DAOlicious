@@ -29,11 +29,25 @@ _HEAD_WORDS = """
     bratwurst leberwurst blutwurst trockenwurst fleischwurst
     kohl salat zwiebel zwiebeln bohnen linsen erbsen kartoffeln tomaten kürbis melone pilze
     beeren kirschen nüsse kerne körner samen sprossen schale schalen abrieb
-    mark mus pulver milchpulver bier weizenbier sauce soße sosse rahmsauce
+    mark mus hummus bier weizenbier sauce soße sosse rahmsauce
+    pulver milchpulver brühpulver brühepulver bouillonpulver suppenpulver saucenpulver
+    puddingpulver proteinpulver eiweisspulver eiweißpulver
 """
 _HEADS = sorted(_HEAD_WORDS.split(), key=len, reverse=True)
 # Words that end like a head but are another word: "Rind-/Schwein" is no "Rindwein".
-_NOT_A_COMPOUND = ("schwein",)
+_NOT_A_COMPOUND = ("schwein", "alkohol")
+# Only a kind of milk shares "milchpulver"; "Kakao- oder Magermilchpulver" starts with cocoa
+# powder, which has no milk.
+_MILK_KINDS = (
+    *("voll", "mager", "halbfett", "butter", "kuh", "ziegen", "schaf", "schafs", "stuten"),
+    *("kokos", "soja", "mandel", "hafer", "reis"),
+)
+# Without "nuss" these name no nut: "Hasel- und Walnussmehl" is hazelnut meal, and "Haselmehl"
+# would pass for a flour. "Mandel-" or "Kokos-" stand on their own.
+_NUT_STEMS = ("hasel", "wal", "baum", "erd", "para", "pekan", "pecan", "macadamia")
+# These mean the nut whatever follows: "Hasel- und Mandelkerne".
+_ALWAYS_NUTS = ("hasel", "wal", "para")
+_NUT_PART_RE = re.compile(r"(?<=\w)n(?:u|ü|ue)(?:ss|ß)")
 # A word that ends in one of these before the listed head has a longer, unlisted head
 # ("Lammdörrfleisch" shares "dörrfleisch"): sharing only "fleisch" would name another food.
 _LONGER_HEAD = (
@@ -103,18 +117,25 @@ def _shared_head(stem: str, last: str) -> str | None:
     """The listed head *last* ends in, without what *stem* already carries of it.
 
     "Rotwein-/Weissweinessig" shares "essig", because "Rotwein" already ends in the "wein"
-    of "weinessig".
+    of "weinessig". A nut's first part shares everything from "nuss" on, listed or not.
     """
     word = last.lower()
     if word.endswith(_NOT_A_COMPOUND):
         return None
+    nut_part = _NUT_PART_RE.search(word)
+    if nut_part and stem.lower() in _NUT_STEMS:
+        return word[nut_part.start() :]
     for head in _HEADS:
         rest = word.removesuffix(head).rstrip("-")
         if rest == word or len(rest) < _MIN_STEM or _overlaps(stem, head):
             continue
+        if head == "milchpulver" and stem.lower() not in _MILK_KINDS:
+            continue
         # "Blut-/Leberwurst": "leber" alone is the word's own first part, not a longer head.
         unlisted = rest.endswith(_LONGER_HEAD) and rest not in _LONGER_HEAD
-        return None if unlisted else head
+        if unlisted:
+            return None
+        return f"nuss{head}" if stem.lower() in _ALWAYS_NUTS else head
     return None
 
 
