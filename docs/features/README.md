@@ -70,5 +70,6 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [travel-packs.md](travel-packs.md): travel mode and label words abroad
 
 **App**
+- [redesign.md](redesign.md): the "cookbook under glass" look: two layers, neutral buttons, motion, deliberate deviations from the prototype
 - [feature-areas.md](feature-areas.md): switching whole areas off
 - [usage-counters.md](usage-counters.md): which pages and actions are used, for merging or hiding features

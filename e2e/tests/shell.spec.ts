@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// App shell (ADR 0085, plan redesign R3, css/shell.css, js/shell.js): the large title moves
+// App shell (ADR 0085, docs/features/redesign.md, css/shell.css, js/shell.js): the large title moves
 // into the top bar once it scrolls away, the tab bar shrinks to one round button while
 // scrolling down a long page and opens again on a tap, and wide screens get the nav as a
 // glass rail on the left.

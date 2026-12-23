@@ -1,4 +1,4 @@
-// Removing with undo instead of a question (redesign R7): a form marked data-removable takes its
+// Removing with undo instead of a question (docs/features/redesign.md): a form marked data-removable takes its
 // row (SwipeRemove.razor, [data-remove-row]) off the page at the tap or swipe and offers
 // "Rückgängig" for as long as the toast stays. data-removable names the field with the row's id.
 // Both go through the device's outbox (js/outbox.js) to the same address, "removed" says which:
