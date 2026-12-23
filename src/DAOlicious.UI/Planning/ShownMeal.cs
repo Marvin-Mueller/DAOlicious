@@ -32,8 +32,8 @@ public sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict
     /// <summary>Yellow only because of lines no list knows: "Ungeprüft" (ADR 0074).</summary>
     public bool Uncertain { get; init; }
 
-    /// <summary>Names of the party's people, for the day's avatars.</summary>
-    public IReadOnlyList<string> Eaters { get; init; } = [];
+    /// <summary>The party's people, for the day's avatars.</summary>
+    public IReadOnlyList<PersonProfile> Eaters { get; init; } = [];
 
     /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
     public IReadOnlyList<string> Fresh { get; init; } = [];
@@ -83,7 +83,7 @@ public sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict
         var rated = recipe?.EvaluatedFor([.. party.People.Select(p => p.Settings)]);
         return new(entry, recipe?.Title ?? entry.RecipeTitle, rated?.Verdict, party.Label, leftover)
         {
-            Eaters = [.. party.People.Select(p => p.Name)],
+            Eaters = party.People,
             Uncertain = rated?.Uncertain == true,
             Fresh = recipe is not null && party.HistamineActive ? FreshBuying.Items(recipe) : [],
             Detail = recipe,

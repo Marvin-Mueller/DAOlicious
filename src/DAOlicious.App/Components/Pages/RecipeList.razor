@@ -10,7 +10,7 @@
     @* Whom for, filters and order open as native sheets (ADR 0088); the rest is the web's list head. *@
     <div class="page-toolbar__row">
         <a class="chip audience__pill" href="@AppRoutes.Party">
-            <AudiencePillText Names="@([.. today.Party.People.Select(p => p.Name)])" Label="PartyText.Label(today.Party)" Guests="today.Guests" />
+            <AudiencePillText People="today.Party.People" Label="PartyText.Label(today.Party)" Guests="today.Guests" />
         </a>
         <a class="btn btn--secondary finder__toggle" href="@_view.Url(AppRoutes.Filter)" aria-label="@FilterLabel">
             <Icon Name="filter" />

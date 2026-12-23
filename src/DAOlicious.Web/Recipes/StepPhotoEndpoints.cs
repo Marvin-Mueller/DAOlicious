@@ -84,14 +84,17 @@ public static class StepPhotoEndpoints
 
         using var content = file.OpenReadStream();
         (var result, name) = photos.Save(content, file.Length);
-        return result switch
-        {
-            RecipePhotoStore.SaveResult.Saved => null,
-            RecipePhotoStore.SaveResult.TooLarge => "gross",
-            RecipePhotoStore.SaveResult.StoreFull => "speicher",
-            RecipePhotoStore.SaveResult.WrongType or _ => "typ",
-        };
+        return Problem(result);
     }
+
+    /// <summary>The problem code of a photo that was not stored; null when it was.</summary>
+    internal static string? Problem(RecipePhotoStore.SaveResult result) => result switch
+    {
+        RecipePhotoStore.SaveResult.Saved => null,
+        RecipePhotoStore.SaveResult.TooLarge => "gross",
+        RecipePhotoStore.SaveResult.StoreFull => "speicher",
+        RecipePhotoStore.SaveResult.WrongType or _ => "typ",
+    };
 
     private static string Back(string id, string? original, string? version, int? screen, string? problem)
     {

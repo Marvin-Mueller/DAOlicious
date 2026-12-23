@@ -116,9 +116,9 @@ public sealed partial class TimerAlarms
 
     private static partial bool RingsOnTime => !OperatingSystem.IsAndroidVersionAtLeast(31) || Alarms?.CanScheduleExactAlarms() == true;
 
-    private static partial void Cancel(string id)
+    private static partial void Cancel(CookAlarm alarm)
     {
-        using var intent = RingIntent(id);
+        using var intent = RingIntent(alarm.Id);
         if (PendingIntent.GetBroadcast(Device, 0, intent, Flags) is { } pending)
         {
             Alarms?.Cancel(pending);
@@ -166,7 +166,7 @@ public sealed partial class TimerAlarms
         catch (Java.Lang.RuntimeException)
         {
             // Without an alarm the timer is not on the known list, so nothing would ever take the countdown away.
-            Cancel(alarm.Id);
+            Cancel(alarm);
             throw;
         }
 

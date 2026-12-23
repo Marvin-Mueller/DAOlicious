@@ -92,6 +92,24 @@ public sealed class HouseholdBackupTests : IDisposable
     }
 
     [Fact]
+    public void ProfilePhotos_AreInTheBackupWithImages_PerHousehold()
+    {
+        foreach (var dir in new[] { _dir, OtherDir })
+        {
+            var photos = Directory.CreateDirectory(Path.Combine(dir, DAOlicious.Web.Profiles.PersonPhotoStore.FolderName)).FullName;
+            File.WriteAllText(Path.Combine(photos, dir == _dir ? "home.jpg" : "zweit.jpg"), "jpg");
+        }
+
+        var paths = Paths();
+        HouseholdFiles[] households = [HouseholdFiles.Of(paths), new("zweit", OtherDir, Path.Combine(OtherDir, "profiles.json"))];
+
+        var entries = Backup(paths, true, households);
+        Assert.Contains("person-photos/home.jpg", entries);
+        Assert.Contains("households/zweit/person-photos/zweit.jpg", entries);
+        Assert.DoesNotContain(Backup(paths, households), e => e.Contains("person-photos", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ExportAndRestore_StayInTheirHousehold()
     {
         var home = new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
@@ -140,10 +158,12 @@ public sealed class HouseholdBackupTests : IDisposable
             Path.Combine(_dir, "recipe-images"), "test", Now);
     }
 
-    private static List<string> Backup(OpsPaths paths, params HouseholdFiles[] households)
+    private static List<string> Backup(OpsPaths paths, params HouseholdFiles[] households) => Backup(paths, false, households);
+
+    private static List<string> Backup(OpsPaths paths, bool images, params HouseholdFiles[] households)
     {
         using var output = new MemoryStream();
-        _ = BackupArchive.Write(paths, households, includeImages: false, output);
+        _ = BackupArchive.Write(paths, households, includeImages: images, output);
         output.Position = 0;
         using var gzip = new GZipStream(output, CompressionMode.Decompress);
         using var tar = new TarReader(gzip);

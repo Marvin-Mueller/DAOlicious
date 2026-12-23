@@ -154,7 +154,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         var eaters = oneParty && (Audiences.People.Count > 1 || meals[0].Eaters.Count > 1) ? meals[0].Eaters : [];
         return @<section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="@PlanLinks.DayId(day)">
             <h2 id="@PlanLinks.DayId(day)" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]@if (eaters.Count > 0)
-                {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack Names="eaters" />}</h2>
+                {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack People="eaters" />}</h2>
             @if (MealPlanEndpoints.CanPlan(day, _today))
             {
                 @* One "⋯" per day: recipe, occasion and guests in its sheet. *@

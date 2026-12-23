@@ -36,6 +36,7 @@ public static class HouseholdSetup
         _ = services.AddSingleton<RecipeSharing>();
         PerRequest(services, h => h.Folder);
         PerRequest(services, h => h.People);
+        PerRequest(services, h => h.PersonPhotos);
         PerRequest(services, h => h.Groups);
         PerRequest(services, h => h.ShoppingList);
         PerRequest(services, h => h.Aisles);
