@@ -54,6 +54,10 @@ public class ButterDoughTests
     [InlineData("Butter-Mürbeteig", "butter-mürbeteig", "Veganer Mürbeteig")]
     [InlineData("Butter-Blätterteig", "butter-blätterteig", "Veganer Blätterteig")]
     [InlineData("Butter Kuchenteig", "butter kuchenteig", "Veganer Kuchenteig")]
+    [InlineData("Rolle Blätterteig mit Butter", "blätterteig mit butter", "Veganer Blätterteig")]
+    [InlineData("Rolle Blätterteig (mit Butter)", "blätterteig", "Veganer Blätterteig")]
+    [InlineData("Rolle Kuchenteig mit Butter", "kuchenteig mit butter", "Veganer Kuchenteig")]
+    [InlineData("Rolle Mürbeteig mit Butter", "mürbeteig mit butter", "Veganer Mürbeteig")]
     public void MilkAvoider_GetsTheVeganDough(string ingredient, string canonical, string expected)
     {
         var settings = new IntoleranceSettings(false, false, true) with { Avoid = FoodTraits.Milk };
@@ -67,4 +71,18 @@ public class ButterDoughTests
         Assert.Equal(LactoseLoad.None, swap.Remaining.Lactose);
         Assert.True(swap.Remaining.Contains.HasFlag(FoodTraits.Gluten));
     }
+
+    /// <summary>A vegan dough does not take away butter that is spread on it, and egg stays open as in every ready dough.</summary>
+    [Theory]
+    [InlineData("blätterteig", "1 Rolle Blätterteig, mit Butter bestrichen")]
+    [InlineData("kuchenteig mit butter und zucker", "1 Rolle Kuchenteig mit Butter und Zucker")]
+    public void ButterNextToTheDough_IsNotSettledByAVeganDough(string canonical, string raw) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Baking), s => s.ToDisplay.StartsWith("Vegane", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter")]
+    [InlineData("kuchenteig mit butter", "1 Rolle Kuchenteig mit Butter")]
+    [InlineData("mürbeteig mit butter", "1 Rolle Mürbeteig mit Butter")]
+    public void DoughWithButter_MayStillHoldEgg(string canonical, string raw) =>
+        Assert.True(Kb.LookupProfile(canonical, raw)!.MayContain.HasFlag(FoodTraits.Egg));
 }

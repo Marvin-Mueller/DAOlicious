@@ -627,6 +627,10 @@
     { "key": "butter blaetterteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "lactose": "Low", "alternativesOf": "butterblaetterteig" },
     { "key": "butter kuchenteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "lactose": "Low", "alternativesOf": "butterkuchenteig" },
     { "key": "butter muerbeteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "buttermuerbeteig" },
+    // The same dough with the butter named behind it. Spread on it or next to another food the butter is one of its own.
+    { "key": "blaetterteig mit butter", "match": "word", "notBefore": ["bestreich", "bestrich", "bepinsel", "einstreich", "und", "oder"], "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "butterblaetterteig" },
+    { "key": "kuchenteig mit butter", "match": "word", "notBefore": ["bestreich", "bestrich", "bepinsel", "einstreich", "und", "oder"], "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "butterkuchenteig" },
+    { "key": "muerbeteig mit butter", "match": "word", "notBefore": ["bestreich", "bestrich", "bepinsel", "einstreich", "und", "oder"], "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "buttermuerbeteig" },
     { "key": "teigwaren",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Nudeln", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Aus Mais, Reis oder Linsen; etwas kürzer kochen." } ] },
     { "key": "eierteigwaren", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"] },

@@ -238,8 +238,8 @@ public sealed partial class KnowledgeBase(
         FindAll(canonicalName, string.Empty, context) is [var first, ..] ? first : null;
 
     /// <summary>
-    /// Candidates in order of preference: best quality first, then the exact cooking context,
-    /// the automatic "check label" candidate last among equals. Duplicates (same display) are dropped.
+    /// Candidates in order of preference: in "X mit Y" those of X first (<see cref="SwapsOfCompanyOnly"/>),
+    /// then best quality, then the exact cooking context, the automatic "check label" candidate last among equals. Duplicates (same display) are dropped.
     /// </summary>
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
@@ -295,13 +295,15 @@ public sealed partial class KnowledgeBase(
                 .OfType<Substitution>()];
         }
 
+        var companyOnly = SwapsOfCompanyOnly(canonicalName, rawText, context);
         return [.. curated
             .Where(s => !IsMeatForPlantProduct(s, match))
             .Select(s => WithFructansOfTheOtherSide(s with { FromCanonical = canonicalName }, match))
             .Concat(fromTraits)
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
-            .OrderBy(s => (int)s.Quality)
+            .OrderBy(s => companyOnly.Contains(s.ToDisplay) ? 1 : 0)
+            .ThenBy(s => (int)s.Quality)
             .ThenBy(s => s.Context == context ? 0 : 1)
             .ThenBy(s => s.LabelCheck ? 1 : 0)];
     }
