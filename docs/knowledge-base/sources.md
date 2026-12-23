@@ -267,6 +267,12 @@ allergens and its lactose (`FoodNotes`): "(vegan)" or "ohne Sellerie" behind the
 food of the line, a note in brackets in front of "in" ("Nudeln (glutenfrei) in Salzwasser") only for
 the food it follows. "Zwiebeln in Öl eingelegt" are pickles, so their histamine stays open. A swap of one food never claims to
 settle what another food of the line brings ("Salami in Rotwein").
+A free-from word ("glutenfrei", "vegan", "laktosefrei", "ungeschwefelt" ...) counts for its own food only
+(`TraitMatcher.OwnFood.cs`): "glutenfreie Nudeln und Paniermehl" holds the gluten of the crumbs, and "Schnitzel mit
+veganer Sauce" the meat. Foods are told apart at "und", "mit", "plus", commas and the like. A word with an ending stands in front of its food,
+one without may stand behind it, in a bracket or behind a comma, and then speaks of the nearest food in front ("Nudeln und Paniermehl,
+glutenfrei" frees the crumbs only: too careful, not too mild). "beides" or "alles" in front of it frees every food, and "Pizzateig mit
+glutenfreiem Mehl" is a dough made of that flour. A food that is free already gets no swap.
 A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
 "Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
 another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps

@@ -201,16 +201,8 @@ public sealed partial class TraitMatcher
             .ToList();
         return spans.Count == 0 ? found : found.ConvertAll(f =>
         {
-            var (removes, along, lactoseFree) = spans.Find(food => IsAdded(f, [food.Span])).Qualifiers;
-            var gone = (f.Entry.Contains & removes) != FoodTraits.None ? removes | along : removes;
-            var (contains, may) = TreeNutKinds.Normalize(f.Entry.Contains & ~gone, f.Entry.MayContain & ~gone, removes);
-            return (f.Entry with
-            {
-                Contains = contains,
-                MayContain = may | BakeMayOf(f, foods.Text, removes)
-                    | (PlantSubstituteMayOf(f, found, foods, removes) & ~(along | settled)),
-                Lactose = lactoseFree && f.Entry.Lactose is not null ? LactoseLoad.None : f.Entry.Lactose,
-            }, f.End);
+            var (entry, _) = WithoutFreed(f, found, foods, spans.Find(food => IsAdded(f, [food.Span])).Qualifiers, settled);
+            return (entry, f.End);
         });
     }
 

@@ -100,7 +100,7 @@ public sealed partial class KnowledgeBase(
         // What the line says of a food ("(laktosefrei)") holds for its load as well; next to "und" it is open which food is meant.
         var loads = JoinedFoods.Parts(canonicalName).Count == 0
             ? foods.ConvertAll(LookupLineFood)
-            : [.. parts.Select(p => LookupOne(p, p))];
+            : [.. parts.Select(p => foods.Count > 0 ? LookupOne(p, p) : WithLactoseInLine(LookupOne(p, p), whole.Match))];
         var histamines = loads.Select(l => l.Histamine)
             .Append(foods.Count > 0 ? whole.Histamine : null)
             .OfType<HistamineProfile>().ToList();
@@ -124,6 +124,12 @@ public sealed partial class KnowledgeBase(
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
             : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
+        // "Laktosefreie Milch (und Rahm)": the list knows the milk of the name, not the cream behind it.
+        if (!match.LactoseFree && lactose < match.Lactose && LactoseFreeWord().IsMatch(canonicalName))
+        {
+            lactose = match.Lactose;
+        }
+
         return (match, histamine, lactose);
     }
 
@@ -278,7 +284,8 @@ public sealed partial class KnowledgeBase(
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, a, match), match, line)))
-            .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
+            .Where(x => !IsFreedInLine(x.Entry, x.Swap, match)
+                && (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFructansOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
@@ -360,13 +367,13 @@ public sealed partial class KnowledgeBase(
     private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context, string? rawText)
     {
         var name = traits.MatchName(canonicalName, rawText);
+        var line = traits.Match(canonicalName, rawText ?? string.Empty);
         return name.Entries.All(name.HeadEntries.Contains)
             ? name.HeadEntries
                 .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
-                .SelectMany(e => (string?[])[e.Key, e.AlternativesOf])
-                .OfType<string>()
-                .Distinct(StringComparer.Ordinal)
-                .SelectMany(key => substitutions.FindAll(key, context))
+                .SelectMany(e => new[] { e.Key, e.AlternativesOf }.OfType<string>(), (e, key) => (Entry: e, Key: key))
+                .DistinctBy(x => x.Key, StringComparer.Ordinal)
+                .SelectMany(x => substitutions.FindAll(x.Key, context).Where(s => !IsForFreedFood(x.Entry, s, line)))
                 // A compound of the fruit ("Apfelmus", "Zwetschgenkompott") is usually cooked already.
                 .Where(s => !s.Cooks && !IsSameFood(s.ToDisplay, canonicalName) && !BringsBackRemoved(s, name))
                 .Select(s => s with { FromCanonical = canonicalName })

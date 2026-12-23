@@ -178,12 +178,12 @@ public sealed partial class TraitMatcher
         // A substitute without gluten is not made of spelt or wheat protein either.
         var noWheat = leftOut.HasFlag(FoodTraits.Gluten) ? FoodTraits.Wheat : FoodTraits.None;
 
-        // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
-        var counted = QualifiedWhereAdded(found, foods, added, noWheat);
-
         // Qualifiers only count for the ingredient itself, never inside an alternative:
-        // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds.
-        var (removes, along, lactoseFree) = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
+        // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds, nor for another food.
+        var (byFood, (removes, along, lactoseFree), plantMays) = QualifiedByFood(found, foods, name, line, lineStart, noWheat);
+
+        // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
+        var counted = QualifiedWhereAdded(byFood, foods, added, noWheat);
 
         var qualified = removes;
         FoodTraits Own(TraitEntry e, FoodTraits traits)
@@ -199,7 +199,6 @@ public sealed partial class TraitMatcher
         // cutlet in "Schnitzel ohne Panade mit Hühnerbrühe".
         var named = NamedBySpecies(counted.FindAll(f => !IsAdded(f, added)), segments);
         var namedWhereAdded = NamedBySpecies(counted.FindAll(f => IsAdded(f, added)), foodStarts);
-        var plantMays = new List<(TraitEntry Entry, FoodTraits May)>();
         var may = counted.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, counted, text) & ~SettledByPlant(f, counted, foods);
@@ -239,10 +238,9 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>What the qualifiers of a folded text ("vegan", "glutenfrei") take away.</summary>
-    private (FoodTraits Removes, FoodTraits Along, bool LactoseFree) QualifiersIn(string folded) =>
+    private Freed QualifiersIn(string folded) =>
         _qualifiers.Where(q => Occurrences(folded, q.Key, q.Mode).Any())
-            .Aggregate((Removes: FoodTraits.None, Along: FoodTraits.None, LactoseFree: false), (all, q) =>
-                (all.Removes | q.Removes, all.Along | q.RemovesAlong, all.LactoseFree || q.RemovesLactose));
+            .Aggregate(default(Freed), (all, q) => all.Or(new Freed(q.Removes, q.RemovesAlong, q.RemovesLactose)));
 
     /// <summary>
     /// What one match may contain. A nut word that names no kind right after a named nut

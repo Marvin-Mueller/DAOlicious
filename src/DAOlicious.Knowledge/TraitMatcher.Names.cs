@@ -125,7 +125,8 @@ public sealed partial class TraitMatcher
     /// </summary>
     private static bool IsRuledOut(TraitEntry entry, string text, string? joined, int start, NameGaps gaps)
     {
-        if (OnlySpansTwoParts(entry, text, start) || (entry.EndsLine && !EndsLine(entry, text, gaps)))
+        if (OnlySpansTwoParts(entry, text, start) || TakesTheWordOfTheNextFood(entry, text, start)
+            || (entry.EndsLine && !EndsLine(entry, text, gaps)))
         {
             return true;
         }
