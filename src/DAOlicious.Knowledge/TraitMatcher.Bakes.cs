@@ -82,6 +82,18 @@ public sealed partial class TraitMatcher
             : match;
     }
 
+    /// <summary>
+    /// "Kuchenteig für <b>Quiche oder Wähe</b>": the choice is between the bakes, the food is the dough or the flour
+    /// either way. Not for "Spätzle", whose egg the line would keep with no way out. More words behind the "oder" than the bake name a food to take instead ("oder fertige Linzertorte").
+    /// </summary>
+    public bool IsDoughForEither(string canonicalName)
+    {
+        return PurposeOfDoughRegex().Match(canonicalName) is { Success: true } purpose
+            && purpose.Groups["bake"].Captures.All(bake => Match(bake.Value, string.Empty).HeadEntries is { Count: > 0 } heads
+                && heads.All(e => e.Contains.HasFlag(FoodTraits.Gluten) && e.Grain == GrainRole.None
+                    && (e.Bake || (e.Contains & ~PlainPastry) == FoodTraits.None)));
+    }
+
     /// <summary>The folded text is the canonical name followed by the written line; each is read on its own.</summary>
     private static (string Part, int Offset) PartAt(int start, string canonical, string raw)
     {
@@ -242,4 +254,10 @@ public sealed partial class TraitMatcher
 
     [GeneratedRegex(@"teig(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DoughRegex();
+
+    [GeneratedRegex("""
+        ^[^,():;]*?(?:teig|mehl)\s+f(?:ü|ue)rs?\s+(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+)
+        (?:\s+oder\s+(?:f(?:ü|ue)rs?\s+)?(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+))+$
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex PurposeOfDoughRegex();
 }

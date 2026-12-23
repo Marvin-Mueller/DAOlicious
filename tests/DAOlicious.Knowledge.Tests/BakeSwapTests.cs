@@ -162,6 +162,20 @@ public class BakeSwapTests
     [InlineData("panierte Veggie-Schnitzel")]
     [InlineData("paniertes veganes Cordon bleu")]
     [InlineData("Wähe mit veganem Speck")]
+    [InlineData("Strudel mit Füllung aus Dinkel")]
+    [InlineData("Strudel mit Apfelfüllung aus feinem Dinkel")]
+    [InlineData("Strudel mit Bratlingen aus Dinkel")]
+    [InlineData("Strudel mit Kartoffelpuffern aus Dinkel")]
+    [InlineData("Strudel mit Hackfleisch aus Weizen")]
+    [InlineData("Strudel mit Kochsahne aus Dinkel")]
+    [InlineData("Strudel (Füllung Dinkel)")]
+    [InlineData("Strudel (Dinkelfüllung)")]
+    [InlineData("Strudel, Füllung: Dinkel und Lauch")]
+    [InlineData("Wähe mit Belag aus Dinkel")]
+    [InlineData("Strudel mit Linsen aus der Dose und Dinkel")]
+    [InlineData("Strudel mit Äpfeln aus Dinkel mit Grünkern")]
+    [InlineData("panierte Knödel mit Paniermehl")]
+    [InlineData("panierte Grünkernbratlinge mit Paniermehl")]
     public void FoodInsideWithGluten_GetsNoSwap(string ingredient)
     {
         Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
@@ -212,6 +226,13 @@ public class BakeSwapTests
     [InlineData("Kuchen mit Mürbeteig", "Glutenfreier Kuchen")]
     [InlineData("Kuchen mit Dinkelvollkornmehl", "Glutenfreier Kuchen")]
     [InlineData("Strudel mit Äpfeln aus Dinkel", "Glutenfreier Strudel")]
+    [InlineData("Strudel mit Zwetschgen aus Bio-Dinkel", "Glutenfreier Strudel")]
+    [InlineData("Strudel mit Zucchini aus Dinkel und Roggen", "Glutenfreier Strudel")]
+    [InlineData("Kuchen mit Quark, aus Dinkel", "Glutenfreier Kuchen")]
+    [InlineData("Strudel mit Lauch und Teig aus Dinkel", "Glutenfreier Strudel")]
+    [InlineData("Wähe mit Boden aus Dinkel", "Glutenfreie Wähe")]
+    [InlineData("Strudel aus Dinkel mit Apfelfüllung", "Glutenfreier Strudel")]
+    [InlineData("Strudel, Füllung: Äpfel, Teig: Dinkel", "Glutenfreier Strudel")]
     [InlineData("Apfelstrudel mit Semmelbröseln", "Glutenfreier Strudel")]
     [InlineData("Emmerkuchen", "Glutenfreier Kuchen")]
     [InlineData("Schnitzel, mit Mehl paniert", "Glutenfrei Paniertes")]
@@ -235,6 +256,33 @@ public class BakeSwapTests
             s => !s.LabelCheck && (s.ToDisplay.Contains("Strudel", StringComparison.Ordinal)
                 || s.ToDisplay.Contains("Wähe", StringComparison.Ordinal)
                 || s.ToDisplay.Contains("torte", StringComparison.Ordinal)));
+
+    [Theory]
+    [InlineData("Kuchenteig für Quiche oder Wähe")]
+    [InlineData("Blätterteig für Wähe oder Strudel")]
+    [InlineData("Blätterteig für den Strudel oder die Wähe")]
+    [InlineData("Hefeteig für Brötchen oder Brot")]
+    [InlineData("Hefeteig für Brötchen")]
+    public void DoughForEitherOfTwoBakes_GetsNoGlutenFreeBake(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
+        Assert.NotEqual(Verdict.Green, Rate(ingredient, FoodTraits.Gluten).Verdict);
+        Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
+    }
+
+    /// <summary>Behind the "oder" stands a food to take instead of the dough, so the line keeps both to pick from.</summary>
+    [Theory]
+    [InlineData("Kuchenteig für die Wähe oder Blätterteig")]
+    [InlineData("Mehl für den Kuchen oder fertige Linzertorte")]
+    public void FoodInsteadOfTheDough_StaysAChoice(string ingredient) =>
+        Assert.Contains(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
+
+    /// <summary>The flour takes away only the gluten-free swaps of what stands in its purpose.</summary>
+    [Theory]
+    [InlineData("2 EL Mehl für die Form und 100 g Butter", "Pflanzenbutter (Block)")]
+    [InlineData("Mehl für den Hefeteig mit Milch", "Haferdrink")]
+    public void FoodBehindThePurposeOfFlour_KeepsItsSwap(string ingredient, string expected) =>
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Milk).Swap?.ToDisplay);
 
     /// <summary>What the flour is for or the crumbs are made of is no second food in the line.</summary>
     [Theory]

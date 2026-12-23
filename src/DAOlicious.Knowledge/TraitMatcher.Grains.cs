@@ -14,7 +14,7 @@ public sealed partial class TraitMatcher
         List<(TraitEntry Entry, int End)> found, string text, string joined, string canonical, string raw)
     {
         var hasBake = found.Exists(f => f.Entry.Bake);
-        var hasFlour = found.Exists(f => f.Entry.Grain == GrainRole.Flour);
+        var needsDough = found.Exists(IsFlourOrDough);
         return found.ConvertAll(f =>
         {
             var role = RoleInLine(f);
@@ -23,9 +23,11 @@ public sealed partial class TraitMatcher
                 return f;
             }
 
-            // The recipe needs the flour, so a swap for the pasta it is made into is none for the line.
-            // Butter for the bread has no swap for gluten itself, so there the bread keeps its own.
-            var alternatives = role == GrainRole.Purpose && hasFlour ? [] : f.Entry.Alternatives;
+            // The recipe needs the flour or the dough, so a swap for the pasta it is made into is none for the
+            // line. Butter for the bread has no swap for gluten itself, so there the bread keeps its own.
+            IReadOnlyList<TraitAlternative> alternatives = role == GrainRole.Purpose && needsDough
+                ? [.. f.Entry.Alternatives.Where(a => !a.FixesTraits.HasFlag(FoodTraits.Gluten))]
+                : f.Entry.Alternatives;
             return (f.Entry with { Grain = role, Alternatives = alternatives }, f.End);
         });
 
@@ -34,7 +36,7 @@ public sealed partial class TraitMatcher
             var start = f.End - f.Entry.Key.Length;
             var (part, offset) = PartAt(start, canonical, raw);
             var at = start - offset;
-            if (PurposeSpans(part, raw).Any(span => span.Start <= at && at < (IsAfterFlour(span.Start, offset) ? span.End : span.NounEnd))
+            if (PurposeSpans(part, raw).Any(span => span.Start <= at && at < (IsAfterDough(span.Start, offset) ? span.End : span.NounEnd))
                 || DescribesFlour(f, found, text, joined))
             {
                 return GrainRole.Purpose;
@@ -54,7 +56,7 @@ public sealed partial class TraitMatcher
             var (product, _) = found.Find(p => p.Entry.Grain is GrainRole.Flour or GrainRole.Dough
                 && HeadStart(p) >= f.End && JoinsOnly(text[f.End..HeadStart(p)]));
             return product?.Grain
-                ?? (hasBake && (IsWholeGrain(text, start, f.End) || IsFilling(at, part)) ? GrainRole.Whole : f.Entry.Grain);
+                ?? (hasBake && (IsWholeGrain(text, start, f.End) || IsFilling(at, part, offset, found)) ? GrainRole.Whole : f.Entry.Grain);
         }
 
         // "Paniermehl aus Dinkel", "Paniermehl (Dinkel)": no food of its own next to the crumbs.
@@ -66,13 +68,16 @@ public sealed partial class TraitMatcher
                         && at < Fold(part[..(note.Index + note.Length)]).Length)));
         }
 
-        // Behind flour the whole purpose is about it ("Mehl für Kuchen und Spätzle"); behind another food
+        // Behind flour or a dough the whole purpose is about it ("Mehl für Kuchen und Spätzle"); behind another food
         // words after the first noun may belong to that food ("Schnitzel für 4 Personen paniert").
-        bool IsAfterFlour(int purposeStart, int offset)
+        bool IsAfterDough(int purposeStart, int offset)
         {
-            return found.Exists(p => p.Entry.Grain == GrainRole.Flour && p.End > offset && p.End - offset <= purposeStart);
+            return found.Exists(p => IsFlourOrDough(p) && p.End > offset && p.End - offset <= purposeStart);
         }
     }
+
+    private static bool IsFlourOrDough((TraitEntry Entry, int End) match) =>
+        match.Entry.Grain == GrainRole.Flour || (match.Entry.Grain == GrainRole.Dough && !match.Entry.Bake);
 
     /// <summary>What a bracket says of the word in front of it, unless it adds or offers another food.</summary>
     [GeneratedRegex(@"\s*\((?!\s*(?:\+|(?:mit|und|oder|plus|sowie|dazu|gef(?:ü|ue)llt)(?!\p{L})))[^()]*\)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -106,14 +111,61 @@ public sealed partial class TraitMatcher
         WholeGrainRegex().IsMatch(text[end..]) || text[..start].EndsWith("zart", StringComparison.Ordinal);
 
     /// <summary>
-    /// True when the word follows a "mit" or "gefüllt": added to the bake ("Strudel mit Spinat, Dinkel und Feta"),
-    /// unless "aus" names the dough again.
+    /// True when the word follows a "mit", "gefüllt" or "Füllung": added to the bake ("Strudel mit Spinat, Dinkel
+    /// und Feta"), unless the line goes back to the dough before it ("Strudel mit Äpfeln, Teig aus Dinkel").
     /// </summary>
-    private static bool IsFilling(int start, string part) =>
-        FillingWordRegex().Match(part) is { Success: true } added
-        && Fold(part[..added.Index]).Length <= start
-        && !MadeFromRegex().Matches(part, added.Index).Any(from =>
-            Fold(part[..from.Index]).Length <= start && start < Fold(part[..(from.Index + from.Length)]).Length);
+    private static bool IsFilling(int start, string part, int offset, List<(TraitEntry Entry, int End)> found)
+    {
+        return FillingWordRegex().Match(part) is { Success: true } added
+            && Fold(part[..added.Index]).Length <= start
+            && !DoughLabelRegex().IsMatch(Fold(part)[..start])
+            && !MadeFromRegex().Matches(part, added.Index).Any(IsDoughMadeFrom);
+
+        bool IsDoughMadeFrom(Match from)
+        {
+            return Fold(part[..from.Index]).Length <= start
+                && start < Fold(part[..(from.Index + from.Length)]).Length
+                && NamesOnlyGrain(Fold(part)[Fold(part[..(from.Index + "aus".Length)]).Length..start])
+                && CannotBeOfGrain(part[..from.Index]);
+        }
+
+        // "aus der Dose und Dinkel" tells where the food in front comes from, the grain is another food.
+        bool NamesOnlyGrain(string between)
+        {
+            var words = between[..(between.LastIndexOf(' ') + 1)].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return words.Index().All(w => GrainNoteRegex().IsMatch(w.Item)
+                || IsGrain(w.Item)
+                || (w.Item is "und" or "oder" && w.Index > 0 && IsGrain(words[w.Index - 1])));
+        }
+
+        bool IsGrain(string word)
+        {
+            return found.Exists(f => f.Entry.Grain.HasFlag(GrainRole.Dough) && word.Contains(f.Entry.Key, StringComparison.Ordinal));
+        }
+
+        // Patties and a "Füllung" can be made of spelt, apples and quark cannot, so there "aus" is said of the bake.
+        // A word nobody knows counts as the first kind: no swap is better than one that leaves the gluten.
+        bool CannotBeOfGrain(string before)
+        {
+            var word = LastWordRegex().Match(before).Value;
+            var folded = Fold(word);
+            var end = offset + Fold(before).TrimEnd().Length;
+            return DoughPartRegex().IsMatch(folded)
+                || (!AlsoOfGrainRegex().IsMatch(folded)
+                    && (PlainFoodRegex().IsMatch(folded) || AllergenFreeFoods.Embedded.Contains(word) || found.Exists(IsPlainFood)));
+
+            bool IsPlainFood((TraitEntry Entry, int End) f)
+            {
+                var ending = end - f.End;
+                return ending >= 0 && ending < folded.Length && FoodEndings.Contains(folded[^ending..], StringComparer.Ordinal)
+                    && f.Entry is { MeatForm: false, Bake: false }
+                    && (f.Entry.Contains | f.Entry.MayContain) is var traits
+                    && traits != FoodTraits.None && !traits.HasFlag(FoodTraits.Gluten);
+            }
+        }
+    }
+
+    private static readonly string[] FoodEndings = ["", "n", "s", "e", "en", "er", "es"];
 
     [GeneratedRegex(@"^[a-z]* (?:[a-z]+ ){0,2}(?:aus|von|vom) (?:[a-z]+ ){0,2}[a-z]*$", RegexOptions.CultureInvariant)]
     private static partial Regex MadeOfRegex();
@@ -121,9 +173,35 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"^s? ?(?:koern|korn|kern|reis|graupe|gruetze|risotto)", RegexOptions.CultureInvariant)]
     private static partial Regex WholeGrainRegex();
 
-    [GeneratedRegex(@"(?<!\p{L})(?:mit|gef(?:ü|ue)llt)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})(?:mit|gef(?:ü|ue)llt|[\p{L}-]*(?:f(?:ü|ue)llung(?:en)?|bel(?:a|ä)ge?))(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FillingWordRegex();
 
     [GeneratedRegex(@"(?<!\p{L})aus(?!\p{L})[^,():;]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeFromRegex();
+
+    /// <summary>What a bake is made of around its filling.</summary>
+    [GeneratedRegex("(?:teig|boden|boeden|huelle|kruste|streusel|mantel)[ens]{0,2}$", RegexOptions.CultureInvariant)]
+    private static partial Regex DoughPartRegex();
+
+    /// <summary>Mixtures and foods too general for an entry that ends a longer name.</summary>
+    [GeneratedRegex("(?:gemuese|obst|fruecht|kraeuter|beere|zwetschge)[ens]{0,2}$", RegexOptions.CultureInvariant)]
+    private static partial Regex PlainFoodRegex();
+
+    /// <summary>What is also sold made of grain under the same name ("Kochsahne aus Dinkel", "Schnitzel aus Weizen").</summary>
+    [GeneratedRegex("""
+        milch|drink|sahne|rahm|creme|sauce|sosse|schnitzel|geschnetzelt|gulasch|filet|soja|tofu|tempeh
+        |flocke|korn|koern|keim|spross|griess|gruetze|brei|chip|crunch|kleie|staerke|protein|pulver|sirup|malz
+        """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex AlsoOfGrainRegex();
+
+    /// <summary>"Teig: Dinkel"</summary>
+    [GeneratedRegex("(?:teig|boden) (?:[a-z]+em |bio )?$", RegexOptions.CultureInvariant)]
+    private static partial Regex DoughLabelRegex();
+
+    /// <summary>"aus <b>feinem</b> Dinkel"</summary>
+    [GeneratedRegex("^(?:[a-z]*em|bio|vollkorn|voll|ur)$", RegexOptions.CultureInvariant)]
+    private static partial Regex GrainNoteRegex();
+
+    [GeneratedRegex(@"\p{L}[\p{L}-]*(?=\P{L}*$)", RegexOptions.CultureInvariant)]
+    private static partial Regex LastWordRegex();
 }

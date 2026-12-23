@@ -18,7 +18,7 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// The alternatives of an either-or name, or null when the name is a single food: no
-    /// " oder ", a list entry of its own, or a part the knowledge base does not know at all
+    /// " oder ", a list entry of its own, a dough for either of two bakes, or a part the knowledge base does not know at all
     /// ("frische oder getrocknete Kräuter" is one food with two states, not two foods).
     /// When a part is known but the whole name is not fully known ("tomate oder jackfruit" would
     /// only match the tomato's traits, not its histamine), the line is still split, so the
@@ -29,6 +29,7 @@ public sealed partial class KnowledgeBase
         if (!canonicalName.Contains(Or, StringComparison.Ordinal)
             || sighi.HistamineOf(canonicalName) is not null
             || sighi.HistamineOfAlias(canonicalName) is not null
+            || traits.IsDoughForEither(canonicalName)
             || neutral.Contains(canonicalName))
         {
             return null;
