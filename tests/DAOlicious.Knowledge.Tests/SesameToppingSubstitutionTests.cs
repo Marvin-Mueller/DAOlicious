@@ -84,6 +84,25 @@ public class SesameToppingSubstitutionTests
         Assert.Equal("kürbiskerne", swap.Fixes.SubstituteKey);
     }
 
+    [Theory]
+    [InlineData("sesam-salzstangen")]
+    [InlineData("sesam salzstangen")]
+    [InlineData("sesam-salzstange")]
+    [InlineData("sesamsalzstangen")]
+    public void PretzelSticksWithSesame_AreNotGomasio(string canonical)
+    {
+        var contains = Kb.LookupProfile(canonical, $"100 g {canonical}")!.Contains;
+
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Sesame,
+            contains & (FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Sesame));
+    }
+
+    [Theory]
+    [InlineData("sesam-ölsardinen", "Geröstete Kürbiskerne")]
+    [InlineData("sesam-salzbutter", "Laktosefreie Butter")]
+    public void LongerWordAfterSesame_KeepsItsOwnSwap(string canonical, string swap) =>
+        Assert.Contains(Kb.FindAll(canonical, canonical, CookingContext.RawTopping), s => s.ToDisplay == swap);
+
     [Fact]
     public void SesameOilDrizzle_IsYellowForSesameAllergy()
     {

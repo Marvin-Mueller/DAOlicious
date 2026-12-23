@@ -297,12 +297,12 @@ public sealed partial class SighiProfileRepository
             ("okra", ["okraschote", "okraschoten"]),
             ("gemüse allgemein", ["schwarzwurzel", "schwarzwurzeln"]),
             ("kokosnuss", ["kokosmehl", "kokosnussmehl"]),
+            // Gomasio is toasted sesame ground with salt.
+            ("sesam", ["gomasio", "gomashio", "sesamsalz", "sesam-salz"]),
             // Gaps of the fourth accuracy audit (sources.md GAP). Burrata is a mozzarella shell around
             // cream, both well tolerated; teff is a grain; a berry mix holds strawberries and
             // raspberries, so it takes the stricter berry. Peanut and sesame oil, ice cream ("Glace"),
             // shirataki, sugar eyes and baby-leaf salad (often with spinach and rocket) stay a gap.
-            // Gomasio is toasted sesame ground with salt.
-            ("sesam", ["gomasio", "gomashio", "sesamsalz", "sesam-salz"]),
             ("entrecôte", ["entrecôte double", "entrecôtes doubles"]),
             ("salami", ["salamischeibe", "salamitranche"]),
             ("schokolade", ["schokowürfel", "schokowürfeli"]),
