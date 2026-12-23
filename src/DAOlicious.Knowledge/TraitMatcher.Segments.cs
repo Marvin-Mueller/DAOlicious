@@ -30,18 +30,14 @@ public sealed partial class TraitMatcher
             return FoodTraits.None;
         }
 
-        var traits = entry.Contains;
-        if ((traits & TreeNutKinds.All) != FoodTraits.None)
-        {
-            traits &= ~FoodTraits.TreeNuts;
-        }
+        var traits = TraitFamilies.Narrowest(entry.Contains);
 
         if (namesKind || entry.Species)
         {
             traits &= ~(FoodTraits.Meat | FoodTraits.MammalMeat);
         }
 
-        return TreeNutKinds.WithKinds(MeatKinds.WithKinds(traits));
+        return TraitFamilies.WithKinds(traits);
     }
 
     /// <summary>

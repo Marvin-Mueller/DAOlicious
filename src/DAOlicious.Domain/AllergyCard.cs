@@ -74,7 +74,7 @@ public static class AllergyCard
     private const FoodTraits InSauce =
         FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Egg | FoodTraits.Milk | FoodTraits.Mustard | FoodTraits.Soy | FoodTraits.Sesame
         | FoodTraits.Fish | FoodTraits.TreeNuts | FoodTraits.Peanut | FoodTraits.Alcohol | FoodTraits.Sulphites
-        | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery | FoodTraits.Nightshades | FoodTraits.Legumes
+        | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery | FoodTraits.Nightshades | FoodTraits.Legumes | LegumeKinds.All
         | FoodTraits.Lupin | FoodTraits.Fructans | FoodTraits.PineNuts | FoodTraits.PollenFoods | PollenKinds.Kinds
         | FoodTraits.LatexFruits;
 
@@ -86,7 +86,7 @@ public static class AllergyCard
         FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Crustaceans | FoodTraits.Egg | FoodTraits.Fish | FoodTraits.Peanut
         | FoodTraits.Soy | FoodTraits.Milk | FoodTraits.TreeNuts | FoodTraits.Celery | FoodTraits.Mustard
         | FoodTraits.Sesame | FoodTraits.Lupin | FoodTraits.Molluscs | TreeNutKinds.All | FoodTraits.PineNuts
-        | FoodTraits.Buckwheat | FoodTraits.LatexFruits;
+        | FoodTraits.Buckwheat | FoodTraits.LatexFruits | LegumeKinds.All;
 
     /// <summary>Traits that wine, vinegar and soy sauce bring.</summary>
     private const FoodTraits InWine = FoodTraits.Alcohol | FoodTraits.Sulphites;
@@ -177,7 +177,7 @@ public static class AllergyCard
     /// <summary>
     /// Traits named on their own: what only the diet leaves out is said by the diet line,
     /// but a trait someone ticked themselves is always named. Single nuts are dropped when
-    /// "nuts" covers them, the pollen kinds when "pollen allergy" does. Animal rennet stays with a meat-free diet unless everyone allows
+    /// "nuts" covers them, the single pulses when "legumes" does, the pollen kinds when "pollen allergy" does. Animal rennet stays with a meat-free diet unless everyone allows
     /// it (<see cref="IntoleranceSettings.EffectiveAvoid"/>), because kitchens rarely think of it.
     /// Insects get no line: hardly any dish has them, and every extra line hides the ones that matter.
     /// </summary>
@@ -194,16 +194,23 @@ public static class AllergyCard
             covered |= PollenKinds.Kinds;
         }
 
+        if (avoided.HasFlag(FoodTraits.Legumes))
+        {
+            covered |= LegumeKinds.All;
+        }
+
         return Traits.Where(t => avoided.HasFlag(t) && !covered.HasFlag(t));
     }
 
     /// <summary>
     /// Whether a trait's line also rules out traces. The "nuts" line stands in for the single nuts
-    /// (<see cref="ShownTraits"/>), so it takes over their switches; other families name their
-    /// members on lines of their own.
+    /// and "legumes" for the single pulses (<see cref="ShownTraits"/>), so they take over their
+    /// switches; other families name their members on lines of their own.
     /// </summary>
     private static bool NamesTraces(FoodTraits trait, FoodTraits strict) =>
-        strict.HasFlag(trait) || (trait == FoodTraits.TreeNuts && (strict & TreeNutKinds.All) != FoodTraits.None);
+        strict.HasFlag(trait)
+        || (trait == FoodTraits.TreeNuts && (strict & TreeNutKinds.All) != FoodTraits.None)
+        || (trait == FoodTraits.Legumes && (strict & LegumeKinds.All) != FoodTraits.None);
 
     private static HashSet<string> Questions(bool histamine, bool lactose, FoodTraits avoided, FoodTraits strict)
     {

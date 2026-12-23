@@ -90,6 +90,16 @@ public sealed class FlagTextTests
         Assert.Equal("Enthält Mandeln und kann Haselnüsse enthalten.", text);
     }
 
+    [Theory]
+    [InlineData(FoodTraits.Legumes | FoodTraits.Lentil, FoodTraits.None, "Enthält Linsen.")]
+    [InlineData(FoodTraits.Legumes, LegumeKinds.Pulses, "Enthält Hülsenfrüchte.")]
+    [InlineData(FoodTraits.None, FoodTraits.Legumes | LegumeKinds.Pulses, "Kann Hülsenfrüchte enthalten.")]
+    [InlineData(FoodTraits.None, FoodTraits.Legumes | FoodTraits.Fenugreek, "Kann Bockshornklee enthalten.")]
+    [InlineData(FoodTraits.Legumes | FoodTraits.Chickpea, FoodTraits.Bean, "Enthält Kichererbsen und kann Bohnen enthalten.")]
+    [InlineData(FoodTraits.None, FoodTraits.Pea, "Kann Erbsen enthalten.")]
+    public void Reason_NamesThePulse_OnlyWhereItIsKnown(FoodTraits certain, FoodTraits uncertain, string expected) =>
+        Assert.Equal(expected, De.Reason(Flag(), new Concerns(false, false, certain, uncertain)));
+
     [Fact]
     public void Reason_PineNuts_AreNamedOnTheirOwn_NextToNuts()
     {
