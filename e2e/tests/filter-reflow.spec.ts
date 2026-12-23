@@ -25,14 +25,19 @@ async function recordReflows(page: Page): Promise<void> {
         const before = cards('old');
         const after = cards('new');
         const stay = [...before.keys()].filter(name => after.has(name));
-        const top = (transform: unknown) => new DOMMatrixReadOnly(String(transform)).m42;
+        const place = (transform: unknown) => {
+          const { m41, m42 } = new DOMMatrixReadOnly(String(transform));
+          return { x: m41, y: m42 };
+        };
         const groups = cards('group');
         w.__reflows.push({
           type: arg.types.join(),
           stay: stay.length,
           glided: stay.filter(name => {
             const frames = groups.get(name)?.getKeyframes() ?? [];
-            return frames.length > 1 && Math.abs(top(frames[0].transform) - top(frames.at(-1)!.transform)) > 1;
+            if (frames.length < 2) return false;
+            const [from, to] = [place(frames[0].transform), place(frames.at(-1)!.transform)];
+            return Math.hypot(from.x - to.x, from.y - to.y) > 1;
           }).length,
           left: before.size - stay.length,
           came: after.size - stay.length,
