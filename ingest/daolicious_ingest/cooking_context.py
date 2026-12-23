@@ -205,6 +205,12 @@ _HALF_NUT = re.compile(r"^halbe[nrs]?\s+(?=\w*n[uü]ss)")
 _NUT_PIECE = re.compile(
     r"(nuss|mandel|cashew|pistazie)n?(?:kern(?:e|en)?|(?:kern)?hälften?|stück(?:e|en|chen)?)$"
 )
+# What a food is packed in ("Thunfisch in Öl", "Thon im eigenen Saft"): steps say just "den Thunfisch".
+# Never a sauce it comes in: "in Tomatensauce" is part of the dish.
+_PACKED_IN = re.compile(
+    r"\s+(?:naturell\s+)?(?:in\s+\w*öl|in\s+(?:salz)?(?:wasser|lake)|"
+    r"(?:im|in)\s+eigene[mn]\s+saft|aus\s+der\s+dose)$"
+)
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
 _CLAUSE_SPLIT = re.compile(r",\s*")
@@ -299,7 +305,7 @@ def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
     """The pattern that finds the ingredient in a step.
 
     A step rarely repeats how the nut was cut ("gemahlene mandeln" is just "die Mandeln",
-    "walnusskerne" are "die Walnüsse"), so the bare noun counts too, but only when no step uses
+    "walnusskerne" are "die Walnüsse") or what a food was packed in, so the bare noun counts too, but only when no step uses
     the full name: with "gemahlene Mandeln" in the dough and "Mandeln" on top, the bare noun
     may be the other line.
     """
@@ -311,7 +317,7 @@ def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
 
 
 def _bare_noun(name: str) -> str:
-    uncut = _HALF_NUT.sub("", _CUT_ADJECTIVES.sub("", name))
+    uncut = _HALF_NUT.sub("", _CUT_ADJECTIVES.sub("", _PACKED_IN.sub("", name)))
     return _NUT_PIECE.sub(r"\1", uncut)
 
 

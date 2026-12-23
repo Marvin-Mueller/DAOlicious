@@ -195,6 +195,21 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
+    /// "Oliven mit Sardellen", "mit Sardellen gefüllte Oliven", "Oliven und Räucherlachs": no food lies in the other, but a swap for
+    /// one still leaves the other in the dish. None when the lists know the whole name.
+    /// </summary>
+    private List<LineFood> FoodsSideBySide(string name) =>
+        IsKnownWhole(name)
+            ? []
+            : [.. (JoinedFoods.Parts(name) is { Count: > 0 } parts ? parts : [name])
+                .SelectMany(p => SideBySide().Split(p))
+                .Where(f => f.Length > 0)
+                .Select(f => new LineFood(f, f))];
+
+    [GeneratedRegex(@"(?:^|\s+)mit\s+|\s+gefüllte[nrs]?\s+", RegexOptions.CultureInvariant)]
+    private static partial Regex SideBySide();
+
+    /// <summary>
     /// A swap of one food does not settle what another food of the line brings: without the salami
     /// the wine of "Salami in Rotwein" is still there. Null when nothing is left that it settles.
     /// </summary>

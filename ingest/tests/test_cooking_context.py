@@ -377,3 +377,29 @@ def test_nut_flour_is_not_the_whole_nut() -> None:
 )
 def test_other_food_is_not_a_mention(name: str, steps: list[str]) -> None:
     assert detect_context(name, name, steps) == ANY
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "thunfisch in öl",
+        "thunfisch in olivenöl",
+        "thunfisch in salzwasser",
+        "thunfisch im eigenen saft",
+        "thunfisch naturell aus der dose",
+    ],
+)
+def test_packing_words_do_not_hide_the_food_in_a_step(name: str) -> None:
+    steps = ["Thunfisch beigeben und köcheln lassen."]
+    assert detect_context(f"1 Dose {name}", name, steps) == SAUCE
+
+
+@pytest.mark.parametrize(
+    ("name", "step"),
+    [
+        ("getrocknete tomaten in öl", "Die Tomaten in die Sauce rühren und köcheln lassen."),
+        ("heringsfilet in tomatensauce", "Das Heringsfilet in der Pfanne braten."),
+    ],
+)
+def test_packing_words_leave_other_foods_alone(name: str, step: str) -> None:
+    assert detect_context(name, name, [step]) == ANY

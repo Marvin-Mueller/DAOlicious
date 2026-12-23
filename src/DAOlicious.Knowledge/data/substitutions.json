@@ -1243,6 +1243,84 @@
     "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
     "notWhenDefining": true
   },
+  // Oily fish (fresh, smoked or canned) is listed as "avoid": the fattier salmon trout stands in, in cooked lines only.
+  {
+    "fromCanonical": "makrele",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und weniger fett als Makrele, und der Rauch einer Räuchermakrele fehlt; mit etwas mehr Salz abschmecken. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "makrele",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und weniger fett als Makrele, und der Rauch einer Räuchermakrele fehlt; mit etwas mehr Salz abschmecken. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "makrele",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und weniger fett als Makrele, und der Rauch einer Räuchermakrele fehlt; mit etwas mehr Salz abschmecken. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "hering",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und weniger fett als Hering, und das Salz von Matjes fehlt; kräftiger salzen. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "hering",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und weniger fett als Hering, und das Salz von Matjes fehlt; kräftiger salzen. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "hering",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und weniger fett als Hering, und das Salz von Matjes fehlt; kräftiger salzen. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  // Anchovies season a dish, a piece of fish would not: salt and parsley, in cold dressings too.
+  {
+    "fromCanonical": "sardelle",
+    "toDisplay": "Salz und Petersilie",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Statt weniger Filets als Würze in Saucen, Dressings, Pasta und auf Pizza: gut salzen und zum Schluss frische, fein gehackte Petersilie unterrühren. Salz und Frische bleiben, die herzhafte Tiefe der Sardelle fehlt. Laut Histaminliste sind Kochsalz ohne Jod und Petersilie verträglich.",
+    "fixes": ["Histamine", "Fish"],
+    "toCanonical": "petersilie",
+    "notWhenDefining": true
+  },
 
   // --- Vinegar (histamine; core source C3) ---
   // The histamine list rates wine, sherry, champagne and balsamic vinegar and plain "Essig" as

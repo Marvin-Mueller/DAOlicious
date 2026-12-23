@@ -35,7 +35,6 @@ Fish aalrutte
 Fish aesche
 Fish aitel
 Fish albacore
-Fish anchovi
 Fish bacalao
 Fish baccala
 Fish barbe
@@ -108,6 +107,7 @@ Fish hausgebeizter lachs
 Fish hecht
 Fish heilbutt
 Fish hering
+Fish heringsfilet
 Fish hiramasa
 Fish hoki
 Fish huchen
@@ -135,10 +135,12 @@ Fish mahi
 Fish mahi mahi
 Fish mahimahi
 Fish makrele
+Fish makrelenfilet
 Fish maraene
 Fish marlin
 Fish masago
 Fish matjes
+Fish matjesfilet
 Fish meeraal
 Fish meeraesche
 Fish meerbarbe
@@ -172,7 +174,6 @@ Fish rotbarbe
 Fish rotzunge
 Fish rouget
 Fish saibling
-Fish sardelle
 Fish sardine
 Fish schleie
 Fish schnapper
