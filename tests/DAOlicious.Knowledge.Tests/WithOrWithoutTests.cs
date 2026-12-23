@@ -182,15 +182,16 @@ public sealed class WithOrWithoutTests
         string[] optional = ["Speck", "Salz", "Käse", "Mandeln", "Rindfleisch"];
         string[] added = ["mit veganem Käse", "mit veganer Sahne", "mit Hühnerbrühe", "plus Hähnchenbrust", "mit Wurst", "mit glutenfreien Nudeln",
             "mit Tofu und Käse", "und mit veganem Käse", ", mit veganer Wurst", "auf Dinkelbrot"];
-        var lines =
-            from front in fronts from food in optional from more in added
-            select $"{front} mit oder ohne {food} {more}";
+        var changed = fronts
+            .SelectMany(front => optional.SelectMany(food => added.Select(more => $"{front} mit oder ohne {food} {more}")))
+            .Where(line =>
+            {
+                var (plain, longer) = (Match(line), Match(line + ending));
+                return (plain.Contains, plain.MayContain, plain.Lactose) != (longer.Contains, longer.MayContain, longer.Lactose);
+            })
+            .ToList();
 
-        Assert.Empty(lines.Where(line =>
-        {
-            var (plain, longer) = (Match(line), Match(line + ending));
-            return (plain.Contains, plain.MayContain, plain.Lactose) != (longer.Contains, longer.MayContain, longer.Lactose);
-        }));
+        Assert.Empty(changed);
     }
 
     /// <summary>The tomatoes stay in the dish, whichever fat is taken and whatever the sauce is swapped for.</summary>
@@ -224,7 +225,7 @@ public sealed class WithOrWithoutTests
     [InlineData("reis mit oder ohne butter", "Reis mit oder ohne Butter, mit Tomaten Natur")]
     public void CapitalsBehindTheName_ChangeNothing(string name, string line)
     {
-        var small = line.ToLower(System.Globalization.CultureInfo.InvariantCulture);
+        var small = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToLower(line);
 
         Assert.Equal(Knowledge.LookupProfile(name, small)!.Histamine, Knowledge.LookupProfile(name, line)!.Histamine);
         Assert.Equal(Knowledge.GapOf(name, small), Knowledge.GapOf(name, line));
