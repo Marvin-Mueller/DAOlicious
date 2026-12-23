@@ -23,6 +23,8 @@ public sealed partial class KnowledgeBase
     /// When a part is known but the whole name is not fully known ("tomate oder jackfruit" would
     /// only match the tomato's traits, not its histamine), the line is still split, so the
     /// unknown part does not hide the known part's flags; the line then carries the unknown gap.
+    /// Of three or more foods the whole name is looked up by its last one alone, so an unknown
+    /// one in the middle would hide the first ("salami oder soppressata oder poulet").
     /// </summary>
     private string[]? AlternativesOf(string canonicalName)
     {
@@ -44,7 +46,8 @@ public sealed partial class KnowledgeBase
         var unknown = parts.Where(p => !Known(p)).ToList();
         return unknown.Count == 0
             || (unknown.Count < parts.Length
-                && (unknown.Exists(p => FoodInMedium.NamesPackBehind(p) || IsKeptFood(p))
+                && (parts.Length > 2
+                    || unknown.Exists(p => FoodInMedium.NamesPackBehind(p) || IsKeptFood(p))
                     || parts.Any(p => IsKeptFood(p) && KeptMeat(p) is not null)
                     || SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None))
                     ? parts
@@ -76,9 +79,13 @@ public sealed partial class KnowledgeBase
             : FoodInMedium.StateBehind(alternative));
 
     /// <summary>Worst of the alternatives on every axis; null when none of them carries anything.</summary>
-    private IntoleranceProfile? EitherOrProfile(string canonicalName, string[] alternatives)
+    private IntoleranceProfile? EitherOrProfile(string canonicalName, string[] alternatives, string rawText)
     {
-        var profiles = alternatives.Select(a => SingleProfile(a, a)).OfType<IntoleranceProfile>().ToList();
+        // "Gurken (mit Sellerie) oder Tomaten": a note only adds to its alternative. "Laktosefrei" behind the
+        // last one may be meant for that one alone, so it takes nothing away.
+        var profiles = alternatives.Select(a => SingleProfile(a, a))
+            .Concat(alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), SingleProfile))
+            .OfType<IntoleranceProfile>().ToList();
         if (profiles.Count == 0)
         {
             return null;
@@ -103,15 +110,15 @@ public sealed partial class KnowledgeBase
     /// alternative ("tomate oder jackfruit") no pick is offered, as before the split:
     /// the line keeps its unknown gap, and only the known parts' own swaps are listed.
     /// </summary>
-    private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, CookingContext context)
+    private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, string rawText, CookingContext context)
     {
         var known = alternatives.Where(Known).ToArray();
-        var picks = known.Length < alternatives.Length ? [] : alternatives.Select(a => new Substitution(
+        var picks = known.Length < alternatives.Length ? [] : alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), (a, note) => new Substitution(
             canonicalName,
             AlternativeName(canonicalName, a),
             CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
         {
-            Fixes = new SubstitutionFixes(true, true, ~FoodTraits.None, a),
+            Fixes = FixesOfPick(a, note),
         });
         var swaps = known
             .SelectMany(a => SingleSubstitutions(a, a, context))
@@ -120,4 +127,11 @@ public sealed partial class KnowledgeBase
             .Select(s => s with { FromCanonical = canonicalName });
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
     }
+
+    /// <summary>
+    /// Picking the gherkins of "Essiggurken (mit Sellerie) oder Tomaten" leaves the celery of their note in
+    /// the dish: the pick settles the whole line and brings what its own note says.
+    /// </summary>
+    private SubstitutionFixes FixesOfPick(string alternative, string note) =>
+        new(true, true, ~FoodTraits.None, alternative) { Brings = SingleProfile(alternative, note)?.ToLoad() };
 }

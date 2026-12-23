@@ -26,28 +26,26 @@ public static partial class FoodNotes
             return none;
         }
 
-        var withoutBrackets = WithoutBrackets(rawText);
+        if (Locate(canonicalName, rawText) is not { Count: > 0 } words)
+        {
+            return none;
+        }
+
         var notes = foods.Select(_ => new StringBuilder()).ToList();
         var owner = starts is [0, ..] ? 0 : -1; // a note in front of the first food may be another food's
-        var end = 0;
-        foreach (Match word in Words().Matches(canonicalName))
+        foreach (var word in words)
         {
-            var at = IndexOfWord(withoutBrackets, word.Value, end);
-            if (at < 0)
-            {
-                return none;
-            }
-
-            foreach (Match note in Brackets().Matches(rawText[end..at]))
+            var food = Math.Max(owner, starts.FindLastIndex(s => s <= word.Index));
+            owner = word.IsBehindJoiner ? food : owner;
+            foreach (Match note in Brackets().Matches(rawText[word.From..word.At]))
             {
                 _ = owner < 0 ? null : notes[owner].Append(' ').Append(note.Value);
             }
 
-            owner = Math.Max(owner, starts.FindLastIndex(s => s <= word.Index));
-            end = at + word.Length;
+            owner = food;
         }
 
-        var behind = ", " + rawText[end..];
+        var behind = ", " + rawText[words[^1].End..];
         return [.. notes.Select(n => n.Append(behind).ToString())];
     }
 
@@ -59,31 +57,21 @@ public static partial class FoodNotes
     public static IReadOnlyList<(string Name, string Note)> Sections(string canonicalName, string? rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        if (string.IsNullOrWhiteSpace(rawText))
+        if (string.IsNullOrWhiteSpace(rawText) || Locate(canonicalName, rawText) is not { Count: > 0 } words)
         {
             return [];
         }
 
-        var withoutBrackets = WithoutBrackets(rawText);
         var sections = new List<(string Name, string Note)>();
         var start = 0;
-        var end = 0;
-        foreach (Match word in Words().Matches(canonicalName))
+        foreach (var word in words.Where(w => !w.IsBehindJoiner))
         {
-            var at = IndexOfWord(withoutBrackets, word.Value, end);
-            if (at < 0)
-            {
-                return [];
-            }
-
-            var note = string.Join(' ', Brackets().Matches(rawText[end..at]).Select(n => n.Value));
+            var note = string.Join(' ', Brackets().Matches(rawText[word.From..word.At]).Select(n => n.Value));
             if (note.Length > 0 && word.Index > start)
             {
                 sections.Add((canonicalName[start..word.Index].Trim(), " " + note));
                 start = word.Index;
             }
-
-            end = at + word.Length;
         }
 
         if (sections.Count == 0)
@@ -92,7 +80,64 @@ public static partial class FoodNotes
         }
 
         sections.Add((canonicalName[start..].Trim(), string.Empty));
-        return [.. sections.Select(s => (s.Name, $"{s.Note}, {rawText[end..]}"))];
+        return [.. sections.Select(s => (s.Name, $"{s.Note}, {rawText[words[^1].End..]}"))];
+    }
+
+    /// <param name="Index">Where the word starts in the name.</param>
+    /// <param name="From">Where the word in front of it ends in the line.</param>
+    /// <param name="At">Where the word starts in the line.</param>
+    /// <param name="End">Where the word ends in the line.</param>
+    /// <param name="IsBehindJoiner">
+    /// "Nudeln + 1 Pck. (glutenfrei) Tofu": what stands between a joining word and the next word is
+    /// said of the food behind it.
+    /// </param>
+    private sealed record WrittenWord(int Index, int From, int At, int End, bool IsBehindJoiner);
+
+    /// <summary>
+    /// Every word of the name in the line, or null when one is not there. Ingest writes "+", "sowie"
+    /// and other joining words as "und", behind an "ohne X" as "mit", so for those any of them counts.
+    /// </summary>
+    private static List<WrittenWord>? Locate(string canonicalName, string rawText)
+    {
+        var text = WithoutBrackets(rawText);
+        var words = Words().Matches(canonicalName);
+        var located = new List<WrittenWord>();
+        var end = 0;
+        var isBehindJoiner = false;
+        for (var i = 0; i < words.Count; i++)
+        {
+            var isJoiner = words[i].Value is "und" or "&"
+                || (words[i].Value is "mit" && i + 1 < words.Count && !Precedes(text, "mit", words[i + 1].Value, end));
+            var (at, length) = isJoiner && i + 1 < words.Count
+                ? JoinerBefore(text, words[i + 1].Value, end)
+                : (IndexOfWord(text, words[i].Value, end), words[i].Length);
+            if (at < 0)
+            {
+                return null;
+            }
+
+            located.Add(new(words[i].Index, end, at, at + length, isBehindJoiner));
+            isBehindJoiner = isJoiner && length > 0;
+            end = at + length;
+        }
+
+        return located;
+    }
+
+    /// <summary>Whether the line writes <paramref name="word"/> in front of <paramref name="next"/>.</summary>
+    private static bool Precedes(string text, string word, string next, int from)
+    {
+        var at = IndexOfWord(text, word, from);
+        var nextAt = IndexOfWord(text, next, from);
+        return at >= 0 && (nextAt < 0 || at < nextAt);
+    }
+
+    /// <summary>The joining word in front of <paramref name="next"/>; an empty one at the start when a comma joins the foods.</summary>
+    private static (int At, int Length) JoinerBefore(string text, string next, int from)
+    {
+        var joiner = Joiner().Match(text, from);
+        var nextAt = IndexOfWord(text, next, from);
+        return joiner.Success && (nextAt < 0 || joiner.Index < nextAt) ? (joiner.Index, joiner.Length) : (from, 0);
     }
 
     /// <summary>Same length, so that positions fit both: a word of the name never comes from a bracket.</summary>
@@ -144,6 +189,9 @@ public static partial class FoodNotes
 
     [GeneratedRegex(@"\([^)]*\)")]
     private static partial Regex Brackets();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:und|plus|sowie|u)(?!\p{L})|[+&]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Joiner();
 
     [GeneratedRegex(@"\S+")]
     private static partial Regex Words();

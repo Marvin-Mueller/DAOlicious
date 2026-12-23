@@ -31,6 +31,8 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
 - `errors.lastHour|last6Hours|last24Hours|last7Days`, `recentErrors[]` (time,
   category, message, exception)
 - `disk.freeBytes|totalBytes` of the volume
+- `memory.availableBytes` of the machine: usually over 200 MB of its 461 MB. Close to zero
+  the app hangs instead of failing, see "The app hangs" below
 - `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
   the last 100 requests since the start, slowest first) and `timings.slow[]` (last
   requests over 1 s). In memory, reset by a deploy. The ops check opens a `prod-error`
@@ -56,6 +58,15 @@ comment. Procedure:
 After a **rollback** the broken commit is on `master` but does not run live.
 The next merge deploys it again along with it: fix it first or take it back with a
 revert PR.
+
+## The app hangs, every path answers 502 or 503
+
+Seen on 2026-12-23: a background job used up the memory, and with no swap the machine only
+re-read program code from disk (Fly metrics: `iowait` over 90 %, available memory under
+20 MB). It does not recover by itself, a suspend keeps the state, and Fly does not restart a
+machine for a failed health check. A restart helps at once: run the workflow "Deploy
+(Fly.io)" by hand (`workflow_dispatch`). An import now stops itself before that
+(`MemoryGuard`, ADR 0003).
 
 ## Feedback from the app
 

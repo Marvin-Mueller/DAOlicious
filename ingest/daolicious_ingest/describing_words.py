@@ -54,14 +54,14 @@ _PARTICIPLE_RE = re.compile(rf"(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrm]?)?"
 _ADVERBS = """
     sehr extra leicht etwas eher nicht zu davon dazu evtl eventuell ca und oder längs quer
 """
-_ADVERB_WORDS = frozenset(_ADVERBS.split())
+ADVERBS = frozenset(_ADVERBS.split())
 
 
 def only_describes(text: str) -> bool:
     """Whether every word of *text* is listed: "sehr reife", "rot gefärbte", "gehackt"."""
     words = [word.strip("-.") for word in text.lower().split()]
     return bool(words) and all(
-        word in _ADVERB_WORDS
+        word in ADVERBS
         or _ADJECTIVE_RE.fullmatch(word) is not None
         or _PARTICIPLE_RE.fullmatch(word) is not None
         for word in words

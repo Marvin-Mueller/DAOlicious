@@ -155,6 +155,207 @@ class TestParseIngredientCanonicalName:
             ("200 g Fruchtfleisch, gehackt", "fruchtfleisch"),
             ("200 g Krebsfleisch, gehackt", "krebsfleisch"),
             ("2 Gurken, sauer eingelegt", "essiggurke"),
+            ("50 g Zwiebeln, eingelegt", "eingelegte zwiebeln"),
+            ("2 rote Zwiebeln, sauer eingelegt", "eingelegte rote zwiebeln"),
+            ("50 g Perlzwiebeln, süß-sauer eingelegt, abgetropft", "eingelegte perlzwiebeln"),
+            ("1 Rote Bete, in Essig eingelegt", "eingelegte rote bete"),
+            ("200 g Kürbis, süß-sauer eingelegt", "eingelegter kürbis"),
+            ("1 weißer Rettich, eingelegt", "eingelegter weißer rettich"),
+            ("200 g Weisskraut, eingelegt", "eingelegtes weisskraut"),
+            ("2 Jalapeños, eingelegt", "eingelegte jalapeños"),
+            ("3 Chilis, eingelegt", "eingelegte chilis"),
+            ("2 Paprika, in Öl eingelegt", "eingelegte paprika"),
+            ("4 Paprika, in Essig und Öl eingelegt", "eingelegte paprika"),
+            ("3 Gurken, scharf eingelegt", "eingelegte gurken"),
+            ("3 Peperoni, scharf eingelegt", "eingelegte peperoni"),
+            ("1 Zwiebel, selbst eingelegt", "eingelegte zwiebel"),
+            ("2 Zwiebeln, eingelegt in Essig", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, eingelegt in etwas mildem Essig", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, eingelegt und in Ringe geschnitten", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, eingelegt, in Ringe geschnitten", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, in Buttermilch eingelegt", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Buttermilch", "zwiebel und buttermilch"),
+            ("2 Gurken, eingelegt in Buttermilch", "gurken und buttermilch"),
+            ("2 Zwiebeln, eingelegt über Nacht in Buttermilch", "zwiebel und buttermilch"),
+            ("2 Zwiebeln, eingelegt in Wasser", "zwiebel"),
+            ("2 Zwiebeln, eingelegt für ca. 30 Minuten in kaltem Wasser", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in 1 l Wasser", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in 200 ml Milch", "zwiebel und milch"),
+            ("2 Zwiebeln, eingelegt in kaltes Wasser", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser und abgetropft", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser, gut abgetropft", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser ohne Salz", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Buttermilch, mit Salz gewürzt", "zwiebel und buttermilch"),
+            ("2 Gurken, eingelegt in Salzwasser", "essiggurke"),
+            ("2 Gurken, eingelegt in Marinade", "essiggurke"),
+            ("2 Gurken, eingelegt in Zucker und Essig", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser, Essig und Zucker", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser mit etwas Salz", "essiggurke"),
+            ("3 Gurken, eingelegt und in Stifte geschnitten", "essiggurke"),
+            ("2 Gurken, eingelegt, in Wasser abgespült", "essiggurke"),
+            ("2 Gurken, eingelegt und in Wasser gewaschen", "essiggurke"),
+            ("2 Gurken, sauer eingelegt, in Joghurt", "essiggurke"),
+            ("2 Gurken, eingelegt, in Joghurt", "essiggurke"),
+            ("2 Gurken, sauer eingelegt in Wasser", "essiggurke"),
+            ("2 Gurken, sauer eingelegt in Wasser mit Dill", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser mit Dill", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser, Dill und Senf", "essiggurke"),
+            ("2 Gurken, eingelegt in gesalzenem Wasser", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser und mit Essig gewürzt", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser mit Essigessenz", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser-Essig-Gemisch", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser (Essig, Salz)", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser (mit Essig)", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser, 2 Zweige Dill", "eingelegte gurken und dill"),
+            ("2 Gurken, eingelegt in Wasser und 1 TL Senfkörner", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser und frischem Dill", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser, dill, senf", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser, fermentiert", "essiggurke"),
+            ("2 Gurken, eingelegt in gewürztem Wasser", "essiggurke"),
+            ("2 Gurken, eingelegt in Molke", "eingelegte gurken und molke"),
+            (
+                "2 Gurken, eingelegt in Buttermilch, fermentiert",
+                "eingelegte gurken und buttermilch",
+            ),
+            ("2 Gurken, eingelegt in Buttermilch (mit Essig)", "eingelegte gurken und buttermilch"),
+            ("2 Zwiebeln, eingelegt in Wasser und Milch", "zwiebel und milch"),
+            ("2 Zwiebeln, eingelegt im Wasser", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser (kalt)", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser, dann in feine Ringe geschnitten", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Buttermilch (2 Stunden)", "zwiebel und buttermilch"),
+            ("2 Gurken, eingelegt in Wasser zum Fermentieren", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser für den Essigsud", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser nach Belieben mit Essig", "essiggurke"),
+            ("2 Gurken, eingelegt in Wasser nach Geschmack gesalzen", "essiggurke"),
+            ("2 Zwiebeln (Sorte nach Wahl), eingelegt in Wasser", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser nach Belieben", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser, zum Garnieren", "zwiebel"),
+            ("2 Zwiebeln, eingelegt in Wasser für den Salat", "zwiebel"),
+            ("2 Zwiebeln, eingelegt (in kaltem Wasser)", "zwiebel"),
+            ("2 Zwiebeln, eingelegt (2 Stunden) in Wasser", "zwiebel"),
+            ("2 Zwiebeln, eingelegt (in Buttermilch)", "zwiebel"),
+            ("2 Gurken, eingelegt (in Wasser mit Essig)", "essiggurke"),
+            ("2 Gurken, eingelegt (in Wasser) mit Dill", "essiggurke"),
+            ("2 Zwiebeln, eingelegt in Wasser, kurz kurz abgetropft", "zwiebel"),
+            (
+                "1 Rettich, eingelegt in Reisessig und Sojasauce",
+                "eingelegter rettich und sojasauce",
+            ),
+            (
+                "1 Rettich, eingelegt in Reisessig, Zucker und Sojasauce",
+                "eingelegter rettich und sojasauce",
+            ),
+            ("2 Zwiebeln, eingelegt in Essig und Sahne", "eingelegte zwiebeln und sahne"),
+            ("2 Zwiebeln, eingelegt in Essig mit Sahne", "eingelegte zwiebeln und sahne"),
+            ("2 Zwiebeln, eingelegt in Essig und in Ringe geschnitten", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, eingelegt in Essig und abgetropft", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, eingelegt in Buttermilch über Nacht", "zwiebel und buttermilch"),
+            (
+                "2 Gurken, eingelegt in Sojasauce zum Fermentieren",
+                "eingelegte gurken und sojasauce",
+            ),
+            ("2 lange grüne Peperoni, sauer eingelegt", "eingelegte lange grüne peperoni"),
+            ("200 g gemischtes Gemüse, sauer eingelegt", "eingelegtes gemischtes gemüse"),
+            ("200 g Mischgemüse, eingelegt", "eingelegtes mischgemüse"),
+            ("200 g Gemüse, in Essig eingelegt", "eingelegtes gemüse"),
+            ("2 Zwiebeln, eingelegt in Eiswasser, Kräuter dazu", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, eingelegt mit Dill in Wasser", "eingelegte zwiebeln"),
+            ("Zwiebeln, eingelegt in Essig, Zucker und Salz", "eingelegte zwiebeln"),
+            (
+                "Gurken, eingelegt in Essig, Tomaten und Salz",
+                "eingelegte gurken und tomate und salz",
+            ),
+            (
+                "Tomaten, Zwiebeln, eingelegt in Essig und Zucker, Feta",
+                "tomate und eingelegte zwiebeln und feta",
+            ),
+            ("2 Zwiebeln, eingelegt in Wasser oder Milch", "zwiebel und milch"),
+            ("2 Zwiebeln, eingelegt in Essig oder Öl", "eingelegte zwiebeln"),
+            (
+                "2 Zwiebeln, eingelegt in Milch (oder Sojadrink)",
+                "zwiebel und milch und sojadrink",
+            ),
+            ("2 Zwiebeln, eingelegt in Sesamöl (oder Olivenöl)", "eingelegte zwiebeln"),
+            (
+                "2 Zwiebeln (oder Schalotten), eingelegt in Sesamöl",
+                "eingelegte zwiebeln und eingelegte schalotten",
+            ),
+            ("2 Zwiebeln, in Sesamöl (oder Joghurt) eingelegt", "eingelegte zwiebeln"),
+            ("2 Gurken, eingelegt (oder Kapern)", "eingelegte gurken und kapern"),
+            ("eingelegte Gurken (oder Kapern)", "eingelegte gurken oder kapern"),
+            ("2 rote/gelbe Paprika, eingelegt in Sesamöl", "eingelegte gelbe paprika"),
+            ("Zucchini, eingelegt in Bier oder Sahne", "eingelegte zucchini und bier und sahne"),
+            (
+                "2 Zwiebeln, eingelegt in Joghurt oder in Sojasauce",
+                "zwiebel und joghurt und sojasauce",
+            ),
+            ("2 Zwiebeln, eingelegt in Buttermilch und in Ringe", "zwiebel und buttermilch"),
+            (
+                "2 Zwiebeln, eingelegt in Senf oder in Bier zum Garnieren",
+                "eingelegte zwiebeln und bier",
+            ),
+            (
+                "1 Gurke und 1 Zwiebel, eingelegt in Essig",
+                "eingelegte gurke und eingelegte zwiebel",
+            ),
+            (
+                "Gurken & rote Zwiebeln, sauer eingelegt",
+                "eingelegte gurken und eingelegte rote zwiebeln",
+            ),
+            (
+                "Gurken und Zwiebeln, eingelegt in Essig, Tomaten",
+                "eingelegte gurken und eingelegte zwiebeln und tomate",
+            ),
+            ("Gurken und Zwiebeln, eingelegt in Wasser", "gurken und zwiebeln"),
+            (
+                "1 Sellerie und 200 g Kürbis, eingelegt in Essig",
+                "eingelegter sellerie und eingelegter kürbis",
+            ),
+            ("200 g Feta und Zwiebeln, eingelegt in Essig", "feta und eingelegte zwiebeln"),
+            ("kleine und grosse Zwiebeln, eingelegt in Essig", "eingelegte grosse zwiebeln"),
+            ("200 g Gemuese, eingelegt", "eingelegtes gemuese"),
+            # An unknown word in front does not read as pickled, so the vinegar must stay.
+            (
+                "2 xyzige Paprika, eingelegt in Essig",
+                "xyzige paprika und eingelegt in essig",
+            ),
+            (
+                "2 kleine, feste Gurken, eingelegt in Essig",
+                "feste gurken und eingelegt in essig",
+            ),
+            ("2 spitze Paprika, eingelegt (oder Sauerkraut)", "spitze paprika oder sauerkraut"),
+            # A food behind a medium or a note nobody reads is still a food.
+            (
+                "2 Zwiebeln, eingelegt in Milch - alternativ Rotwein",
+                "zwiebel und eingelegt in milch - alternativ rotwein",
+            ),
+            (
+                "2 Zwiebeln, eingelegt in Milch und in Rotwein gekocht",
+                "zwiebel und milch und rotwein",
+            ),
+            (
+                "2 Zwiebeln, eingelegt in Milch aus dem Glas oder Thunfisch",
+                "zwiebel und eingelegt in milch aus dem glas und thunfisch",
+            ),
+            (
+                "3 Peperoni, eingelegt aus dem Glas oder Oliven",
+                "eingelegte peperoni aus dem glas und olive",
+            ),
+            ("2 Zwiebeln, eingelegt - oder Sahne", "eingelegte zwiebeln und sahne"),
+            ("2 Zwiebeln, eingelegt \u2013 alternativ Salami", "eingelegte zwiebeln und salami"),
+            ("2 Gurken, eingelegt in Rotwein", "eingelegte gurken und rotwein"),
+            (
+                "2 Zwiebeln, eingelegt und in Ringe geschnitten, Tomaten",
+                "eingelegte zwiebeln und tomate",
+            ),
+            ("2 Gurken, in Essig eingelegt, in Sauerrahm", "eingelegte gurken"),
+            ("2 Zwiebeln, sauer eingelegt, in Joghurt", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, sauer eingelegt in Buttermilch", "eingelegte zwiebeln und buttermilch"),
+            ("2 Zwiebeln, eingelegt in Salzwasser", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, eingelegt in Zucker und Essig", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, in Zucker und Essig eingelegt", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, in Salzwasser eingelegt", "eingelegte zwiebeln"),
+            ("2 Zwiebeln, in Ringe geschnitten", "zwiebel"),
             ("200 g Lachs, gebeizt", "gebeizter lachs"),
             ("200 g Lachsfilet, hausgebeizt, in Scheiben", "gebeizter lachs"),
             ("200 g Lachs, graved", "gebeizter lachs"),
@@ -175,8 +376,95 @@ class TestParseIngredientCanonicalName:
         # Smoked or dried food is another histamine entry than the fresh one.
         assert parse_ingredient(line).name == name
 
+    @pytest.mark.parametrize("milk", ["Milch", "Buttermilch", "Sahne", "Joghurt"])
+    @pytest.mark.parametrize(
+        ("rest", "food"),
+        [
+            (" und mit Rotwein abgelöscht", "rotwein"),
+            (" und mit Rotwein aufgegossen", "rotwein"),
+            (" und in Rotwein weich gekocht", "rotwein"),
+            (" und in etwas Rotwein kurz gekocht", "rotwein"),
+            (" und in Rotwein gar gekocht", "rotwein"),
+            (" und in Rotwein ziehen gelassen", "rotwein"),
+            (" und in Rotwein-Sauce serviert", "rotwein"),
+            (", in Rotwein gekocht", "rotwein"),
+            (" (Rotwein)", "rotwein"),
+            (" bzw. mit Rotwein", "rotwein"),
+            (" nach Belieben Rotwein", "rotwein"),
+            (" für die Sauce mit Rotwein", "rotwein"),
+            (" über Nacht und mit Rotwein abgelöscht", "rotwein"),
+            (" und in Rotwein gexyzt", "rotwein"),
+            (" (mit Sojasauce)", "sojasauce"),
+            (", mit Sojasauce mariniert", "sojasauce"),
+            ("; mit Sojasauce mariniert", "sojasauce"),
+            (", in Sojasauce mariniert", "sojasauce"),
+            (" und mit Sojasauce gewürzt", "sojasauce"),
+            (" nach Belieben mit Sojasauce", "sojasauce"),
+            (" zum Marinieren mit Sojasauce", "sojasauce"),
+            (" und mit Parmesan überbacken", "parmesan"),
+            (" und mit Thunfisch gefüllt", "thunfisch"),
+            (" und in Tomatensauce serviert", "tomatensauce"),
+            (" und in Spinat gewickelt", "spinat"),
+            (" und in Schinken gewickelt", "schinken"),
+            (", dazu Sauerkraut", "sauerkraut"),
+        ],
+    )
+    def test_soaked_vegetable_never_hides_a_food_behind_its_milk(self, milk, rest, food):
+        # "eingelegt" left in the name keeps the line unchecked, else the food has to be named.
+        name = parse_ingredient(f"2 Zwiebeln, eingelegt in {milk}{rest}").name
+        assert "eingelegt" in name or food in name
+
+    @pytest.mark.parametrize(
+        "rest",
+        [
+            "",
+            " über Nacht",
+            " (ca. 200 ml)",
+            " (3,5 % Fett)",
+            ", gut abgetropft und trocken getupft",
+            " und in Ringe geschnitten",
+            ", mit Salz gewürzt",
+            ", ohne Salz",
+            " zum Servieren",
+        ],
+    )
+    def test_soaked_vegetable_with_harmless_words_behind_is_fresh(self, rest):
+        assert parse_ingredient(f"2 Zwiebeln, eingelegt in Milch{rest}").name == "zwiebel und milch"
+
+    def test_words_behind_the_medium_do_not_hide_the_pickling(self):
+        # In a list they would stick to the vegetable: "eingelegte gurken im keller" is no pickle.
+        line = "Salz, 2 Gurken, eingelegt in {}"
+        night = parse_ingredient(line.format("Wasser über Nacht und mit Rotwein abgelöscht")).name
+        assert night == "salz und eingelegte gurken"
+        assert "eingelegt in essig" in parse_ingredient(line.format("Essig im Keller")).name
+
+    def test_second_vegetable_soaked_in_water_keeps_its_amount_out_of_the_name(self):
+        line = "1 Gurke und 1 Zwiebel, eingelegt in Wasser über Nacht"
+        assert parse_ingredient(line).name == "gurke und zwiebel"
+
+    def test_food_in_brackets_in_front_of_a_soaked_vegetable_is_not_hidden(self):
+        assert "eingelegt" in parse_ingredient("2 Zwiebeln (Rotwein), eingelegt in Milch").name
+
+    @pytest.mark.parametrize(
+        "joining",
+        (
+            *(" und ", " oder ", " sowie ", " plus ", " bzw. ", " beziehungsweise ", " und/oder "),
+            *(" & ", " + ", "+", "/", " / ", " oder auch ", ", oder ", " alternativ "),
+        ),
+    )
+    def test_every_joining_word_keeps_the_foods_on_both_sides_of_it(self, joining: str) -> None:
+        for line, name in (
+            ("2 Zwiebeln, eingelegt in Joghurt{}Sojasauce", "zwiebel und joghurt und sojasauce"),
+            (
+                "Zucchini{}Paprika, eingelegt in Sesamöl",
+                "eingelegte zucchini und eingelegte paprika",
+            ),
+        ):
+            if "," not in joining or line.startswith("2"):
+                assert parse_ingredient(line.format(joining)).name == name
+
     def test_unlisted_food_or_other_qualifier_keeps_the_comma_rule(self):
-        assert parse_ingredient("2 Zwiebeln, eingelegt").name == "zwiebel"
+        assert parse_ingredient("2 Zitronen, eingelegt").name == "zitrone"
         assert parse_ingredient("400 g Tomaten, geschält").name == "tomate"
         assert parse_ingredient("200 g Lachs, ohne Haut").name == "lachs"
         assert parse_ingredient("200 g Lachs, frisch").name == "lachs"

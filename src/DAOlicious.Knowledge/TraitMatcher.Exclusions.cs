@@ -211,25 +211,17 @@ public sealed partial class TraitMatcher
     /// </summary>
     private List<(TraitEntry Entry, int End)> QualifiedWhereAdded(
         List<(TraitEntry Entry, int End)> found, IngredientLine foods, List<(int Start, int End)> added, FoodTraits settled,
-        List<(int Start, int End)> optional, (FoodTraits Removes, FoodTraits Along, bool LactoseFree) behindOptional)
+        List<(int Start, int End)> optional, Freed behindOptional)
     {
         var spans = added
-            .Select(span => (Span: span, Qualifiers: Both(
-                QualifiersIn(foods.Text[span.Start..span.End]), optional.Contains(span) ? behindOptional : default)))
+            .Select(span => (Span: span, Qualifiers: QualifiersIn(foods.Text[span.Start..span.End])
+                .Or(optional.Contains(span) ? behindOptional : default)))
             .Where(food => food.Qualifiers != default)
             .ToList();
         return spans.Count == 0 ? found : found.ConvertAll(f =>
         {
-            var (removes, along, lactoseFree) = spans.Find(food => IsAdded(f, [food.Span])).Qualifiers;
-            var gone = (f.Entry.Contains & removes) != FoodTraits.None ? removes | along : removes;
-            var (contains, may) = TreeNutKinds.Normalize(f.Entry.Contains & ~gone, f.Entry.MayContain & ~gone, removes);
-            return (f.Entry with
-            {
-                Contains = contains,
-                MayContain = may | BakeMayOf(f, foods.Text, removes)
-                    | (PlantSubstituteMayOf(f, found, foods, removes) & ~(along | settled)),
-                Lactose = lactoseFree && f.Entry.Lactose is not null ? LactoseLoad.None : f.Entry.Lactose,
-            }, f.End);
+            var (entry, _) = WithoutFreed(f, found, foods, spans.Find(food => IsAdded(f, [food.Span])).Qualifiers, settled);
+            return (entry, f.End);
         });
     }
 

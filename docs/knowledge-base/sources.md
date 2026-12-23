@@ -163,6 +163,13 @@ them, so the line must not become two lines with two amounts.
   only its own load (note "Das Rezept lässt die Wahl"), then the curated swaps of each
   alternative. A person for whom one alternative fits gets "with adjustment", someone for
   whom both fit stays green.
+- A note adds to its own alternative (`FoodNotes.OfAlternatives`): "Essiggurken (mit Sellerie)
+  oder Tomaten" contains celery, picking the gherkins keeps it, picking the tomatoes does not.
+  A note between the joiner and a food ("Tomaten oder (mit Sellerie) Essiggurken") belongs to that food.
+  What follows a comma behind the last alternative counts for all of them, and so does every note
+  when an alternative is not found in the line. The pick brings only
+  the load of its own note: "Reis (mit Butter) oder Milch" leaves the rice with little lactose. A note never takes anything away: in "Sahne
+  oder Milch, laktosefrei" it is open which one is meant.
 - Split only when every part is known on its own; otherwise the line stays one name
   ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact
   histamine entry or alias, or a neutral food, is never split.
@@ -246,6 +253,25 @@ stays one line but is rated by every food it names (`JoinedFoods`): the worst hi
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
 whole line. A suspended compound the ingest did not write out ("Salz- und Pfeffermischung") and a name
 the list has as a whole stay one food.
+The parser writes "+", "plus", "sowie" and "u." between two foods as "und" (`joining_words.py`);
+more of the same food ("Butter + 1 TL für die Form") is dropped, and a later food loses its
+amount and unit ("Butter und 20 g Zucker"). Only listed states, purposes and amounts are
+dropped on such a line, and behind a comma listed describing words typed small ("leicht gebräunt"), which
+name no food in German. Any other text stays in the name, so a food it hides is rated or shows
+a gap. A bracketed choice stays with its food ("1 EL (oder Rotwein) Wasser" is "wasser oder
+rotwein"), and juice or peel behind its fruit is no food of its own ("1 Zitrone, Saft +
+Schale"). Tinned fish keeps its "Dose", which has a histamine entry of its own. As a safety net,
+every word of such a line that is neither in the name nor listed as naming no food goes back into
+it (`left_out_words.py`): "Wasser zum Ablöschen oder Rotwein" is "wasser oder rotwein".
+What "ohne" or "frei von" names stays out ("Kekse (ohne Nüsse)" is "kekse").
+Behind an "ohne X" the food after "+", "plus", "sowie" or an amount of its own is one more food, not
+one more thing left out, so the parser writes "mit" there (`open_exclusions.py`): "Brot ohne Hefe +
+Lachs" is "brot ohne hefe mit lachs". "und" and "u." stay as written, they may go on with the "ohne".
+A plain "und" line without a dropped amount keeps its name when it offers several choices in
+brackets, so its traits still come from the whole line.
+Commas and semicolons between foods of such a line are read by `comma_lists.py`, like those of any
+other list, and "(laktosefrei)" or "(vegan)" goes into the name of the food it is said of, unless
+the line offers a choice.
 A line that lists foods with commas ("Salz, Pfeffer", "Zwiebeln, Tomaten und Gurken") is joined
 with "und" by the parser (`comma_lists.py`), so it is rated the same way. A comma that starts a
 note stays one: no noun behind it ("fein gehackt"), a part or cut of the food ("Zitrone, Saft",
@@ -285,6 +311,14 @@ allergens and its lactose (`FoodNotes`): "(vegan)" or "ohne Sellerie" behind the
 food of the line, a note in brackets in front of "in" ("Nudeln (glutenfrei) in Salzwasser") only for
 the food it follows. "Zwiebeln in Öl eingelegt" are pickles, so their histamine stays open. A swap of one food never claims to
 settle what another food of the line brings ("Salami in Rotwein").
+A free-from word ("glutenfrei", "vegan", "laktosefrei", "ungeschwefelt" ...) counts for its own food only
+(`TraitMatcher.OwnFood.cs`): "glutenfreie Nudeln und Paniermehl" holds the gluten of the crumbs, and "Schnitzel mit
+veganer Sauce" the meat. Foods are told apart at "und", "mit", "plus", commas and the like. A word with an ending stands in front of its food,
+one without may stand behind it, in a bracket or behind a comma, and then speaks of the nearest food in front ("Nudeln und Paniermehl,
+glutenfrei" frees the crumbs only: too careful, not too mild). In a bracket that lists foods
+("Sauce (Sahne, vegan, Käse)") it does the same; where the bracket names one food or none, it describes the whole dish. "beides" or "alles" in front of it frees every food, and "Pizzateig mit
+glutenfreiem Mehl" is a dough made of that flour. "z. B. Penne", "in Scheiben", "2 Tage alt" and "30 % Fett" are notes
+on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands. A food that is free already gets no swap.
 A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
 "Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
 another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps
@@ -303,6 +337,31 @@ pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper
 (`NotPepper`). Every new
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
+
+A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Bete, sauer eingelegt",
+"Mixed-Pickles") takes the list's group entry "Eingelegtes Gemüse" (`PickledVegetables.cs`), never the
+fresh vegetable's. In front of "eingelegt" only vinegar, oil, salt, brine, "Sud" and "Marinade" pickle: "in Buttermilch eingelegte
+Zwiebeln" are rated by their foods. Behind it ("Gurken, eingelegt in …") every medium counts as pickling except
+milk products and plain water, so an unknown one never makes a pickle look fresh. Whey counts as pickling too, it ferments vegetables.
+Water is plain only when nothing follows but a step, a time, a purpose that says nothing of the water ("zum Garnieren"), "ohne …" or a milk product, also in brackets; anything
+else ("mit Dill", "(Essig, Salz)", "Kräuter dazu") keeps the pickle, "sauer" or a pickling medium in front of "eingelegt" settles it, and what follows a comma
+("eingelegt, in Joghurt") is another step.
+In a list with commas the vinegar, salt or dill of a pickle goes with the vegetable ("Gurken, eingelegt in Essig, Tomaten
+und Salz" are pickled gherkins, tomatoes and salt); a food joined to the vinegar with "und" or "mit" ("in Reisessig und Sojasauce") stays a food of its own, and milk, buttermilk or wine it lies in is rated as a food of its own.
+The ingest reads the form behind a comma (`pickled_vegetables.py`, the same words as the C# side) and matches a
+recipe title by the vegetable alone.
+In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles;
+"Gurken und Zwiebeln, eingelegt in Essig" says it of both too.
+A swap of a pickle settles the histamine of the line only when every other word of the line is in the name, known as harmless
+or rated well tolerated (`PickledVegetables.Unread.cs`): with "sauer eingelegt samt Thunfisch" the tuna is still there, and an
+unknown word may be a food too. Another vinegar never settles it for a vegetable, the list rates that by the pickling.
+What a pickle may hold goes by the entries of traits.json: gherkins may hold mustard as `essiggurke` does, a pickled mixture and "Mixed Pickles"
+(`einlegegemuese`) everything an unnamed mixture may hold and the mustard of its gherkins, and a bare "Essig" in the line may be wine vinegar with sulphites.
+Written behind a medium without a comma ("Zwiebeln in Öl eingelegt") or as a cut ("eingelegte Paprikastreifen") the name is not
+read this way yet. In brackets it is ("Zwiebeln (rot, eingelegt)"), but of a second food in there only a vegetable behind "und", "oder"
+and the like is named ("Gurken (und Sellerie, eingelegt)"); next to any other food, in the brackets or behind them ("(eingelegt in Milch und Sojasauce)"), gherkins stay pickled, even in milk.
+A pickled topping is not the dish when the recipe has the same vegetable fresh ("Karottensuppe"). Ground pepper
+that the name only calls "paprika" ("1 TL Paprika, edelsüß") counts as the fresh vegetable there.
 
 ## Dose data (`trait-doses.json`, ADR 0028)
 

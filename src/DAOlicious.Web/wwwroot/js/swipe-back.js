@@ -1,4 +1,4 @@
-// Swipe back from the left edge (prototype, plan redesign R7). The installed app runs without the
+// Swipe back from the left edge (prototype, docs/features/redesign.md). The installed app runs without the
 // browser's own back gesture, so on a sub-page (one with a back link) a finger that starts at the
 // left edge pulls the page to the right; let go past 35 % of the width or with a quick flick and
 // the page leaves and the one before shows, else it springs back. Only in the app installed on an
