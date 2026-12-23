@@ -12,13 +12,13 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.amount_and_unit import take_amount
-from daolicious_ingest.describing_words import is_adjective, is_participle
+from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, STATE_WORDS, VAGUE_HEADS
 from daolicious_ingest.joining_words import (
     is_size,
     keeps_the_food,
     names_fruit,
-    only_describes,
+    only_says_how,
     without_purposes,
 )
 
@@ -36,7 +36,7 @@ _WORDS = """
     ein eine einen einem einer eines der die das den dem des von vom zu à a aus in im am an auf
     bei beim mit ohne dem für fürs als davon daraus dazu und oder od bzw beziehungsweise plus
     sowie u b z z.b alternativ ersatzweise evtl eventuell ggf optional wenig bisschen noch extra
-    abgeriebene abgeriebener knochen gräten
+    knochen gräten
     nur auch wer mag möchte wie sehr zimmertemperatur raumtemperatur
     ca circa etwa ungefähr entspricht total insgesamt netto brutto pro person personen
     portion portionen
@@ -85,20 +85,18 @@ def _food_left_out(
 ) -> str:
     if not part or is_size(part) or keeps_the_food(part):
         return ""
-    if has_capitals and only_describes(part):
+    if has_capitals and only_says_how(part):
         return ""
     words = (word.strip(".,;:!?*\"'") for word in take_amount(part)[2].split())
     missing = " ".join(
         word
         for word in words
-        if word
-        and not _is_no_food(word, name, has_capitals=has_capitals)
-        and not _is_in(word, name, name_of)
+        if word and not _is_no_food(word, name) and not _is_in(word, name, name_of)
     )
     return name_of(missing) or missing.lower()
 
 
-def _is_no_food(word: str, name: str, *, has_capitals: bool) -> bool:
+def _is_no_food(word: str, name: str) -> bool:
     small = word.lower()
     if small in _FRUIT_PARTS:
         return names_fruit(name)
@@ -107,9 +105,8 @@ def _is_no_food(word: str, name: str, *, has_capitals: bool) -> bool:
     return (
         small in _NO_FOOD
         or not re.search(r"[^\W\d_]", word)
-        or is_adjective(word)
+        or only_describes(word)
         or keeps_the_food(word)
-        or (has_capitals and is_participle(word))
         or _is_unit(word)
     )
 

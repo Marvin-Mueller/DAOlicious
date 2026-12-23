@@ -16,7 +16,7 @@ from itertools import pairwise
 
 from daolicious_ingest.amount_and_unit import take_amount
 from daolicious_ingest.departments import OTHER, department_of
-from daolicious_ingest.describing_words import is_adjective, is_participle
+from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.prepared_states import HOW, drop_trailing_state
 from daolicious_ingest.spellings import form_in_front
 
@@ -123,6 +123,7 @@ _PRESERVED_RE = re.compile(
     r"|eingelegt|eingemacht|konserv",
     re.IGNORECASE,
 )
+_SMOKED_OR_PICKLED_RE = re.compile(r"räucher|marinier|eingelegt|gereift|gedörrt", re.IGNORECASE)
 # "geräucherten" is a kind of the food next to it, "Sauerkraut" and "Salzzitronen" are foods.
 _PRESERVED_KIND_RE = re.compile(
     r"(?:kalt|heiss|heiß|luft|sonnen)?(?:ge(?:räucher|trockne|salze|reif|dörr|pökel|beiz)|marinier"
@@ -237,7 +238,7 @@ def _read(piece: str, *, in_front: str, food_in_front: str, has_capitals: bool) 
         named = what.foods[-1] if what.foods else food_in_front
         if _is_part_of(named, part):
             continue
-        if i > 0 and bare is None and has_capitals and only_describes(part):
+        if i > 0 and bare is None and has_capitals and only_says_how(part):
             continue
         if i == 0 and bare is None and not _PURPOSE_RE.match(part):
             food = part  # the food itself, "gehackt" too: "Tomaten gewaschen u. gehackt"
@@ -245,7 +246,7 @@ def _read(piece: str, *, in_front: str, food_in_front: str, has_capitals: bool) 
             food = _food_of(part if bare is None else bare, what)
             if bare and _TIN_RE.match(part) and _is_meat_or_fish(food):
                 food = f"Dose {food}"
-        if food and is_adjective(food) and _NOUN_RE.search("".join(parts[i + 1 : i + 2])):
+        if food and _is_adjective(food) and _NOUN_RE.search("".join(parts[i + 1 : i + 2])):
             continue  # "gesalzene, geröstete Pistazien"
         if stripped := _PURPOSE_AT_END_RE.sub(_or_brackets, food):
             what.has_purpose |= stripped != food
@@ -278,10 +279,10 @@ def _is_part_of(food: str, text: str) -> bool:
 
 def _is_note(piece: str, *, has_capitals: bool) -> bool:
     piece = piece.strip()
-    return keeps_the_food(piece) or (has_capitals and only_describes(piece))
+    return keeps_the_food(piece) or (has_capitals and only_says_how(piece))
 
 
-def only_describes(part: str) -> bool:
+def only_says_how(part: str) -> bool:
     """Whether *part*, behind a comma of a line with capitals, only says how the food is.
 
     German writes a food with a capital, so a participle typed small ("leicht gebräunt") names
@@ -289,7 +290,7 @@ def only_describes(part: str) -> bool:
     make another food of it ("kaltgeräuchert") is no mere description.
     """
     return bool(
-        is_participle(part)
+        only_describes(part)
         and not _OTHER_FOOD_RE.fullmatch(part)
         and not _PRESERVED_RE.search(part)
         and department_of(part) == OTHER
@@ -363,9 +364,14 @@ def _other_food(text: str, what: _Piece) -> str:
     return "" if _is_no_food(food) else food
 
 
+def _is_adjective(text: str) -> bool:
+    """Whether *text* is only listed words, and none that makes another food: "geräucherte"."""
+    return only_describes(text.replace(",", " ")) and not _SMOKED_OR_PICKLED_RE.search(text)
+
+
 def _is_no_food(text: str) -> bool:
     text = take_amount(text)[2]
-    is_plain_adjective = is_adjective(text) and not _PRESERVED_RE.search(text)
+    is_plain_adjective = _is_adjective(text) and not _PRESERVED_RE.search(text)
     return not text or is_plain_adjective or bool(_SIZE_RE.fullmatch(text))
 
 

@@ -21,9 +21,15 @@ import re
 from dataclasses import dataclass
 from itertools import chain
 
-from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount
+from daolicious_ingest.amount_and_unit import UNIT_RE, strip_leading_noise, take_amount
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
+from daolicious_ingest.comma_lists import (
+    alternative_mark,
+    alternative_name,
+    listed_foods,
+    mark_lactose_free,
+)
+from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
 from daolicious_ingest.left_out_words import with_left_out
@@ -31,6 +37,9 @@ from daolicious_ingest.line_amount import of_each
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
+
+# The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
+_FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
 
 # Cleanup patterns applied to the ingredient name
 _INNER_PARENS_RE = re.compile(r"\([^()]*\)")
@@ -185,13 +194,16 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
+    listed = _listed(written) if joined == written else None
     # On a joined line each food can have a bracket of its own: "Butter (oder Öl) und Wasser".
     if _JOINED_RE.search(name):
         per_food = map(_bracket_alternatives, _JOINED_RE.split(remainder))
         alternative = " oder ".join(chain.from_iterable(per_food))
     else:
         alternative = _bracket_alternative(remainder) or ""
-    if name and alternative and alternative != name:
+    if listed:
+        name = listed
+    elif name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
@@ -203,10 +215,6 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 
 
 # --- Helpers -----------------------------------------------------------------
-
-
-def _name_of(text: str) -> str:
-    return parse_ingredient(text).name
 
 
 _MIN_CHOICE_PARTS = 2
@@ -223,7 +231,7 @@ def _bracket_alternative(text: str) -> str | None:
     and for an alternative with an "oder" of its own or a sentence.
     """
     matches = _BRACKET_OR_RE.findall(text)
-    return _alternative(matches[0]) if len(matches) == 1 else None
+    return alternative_name(matches[0], _name_of) if len(matches) == 1 else None
 
 
 def _bracket_alternatives(text: str) -> list[str]:
@@ -233,17 +241,19 @@ def _bracket_alternatives(text: str) -> list[str]:
     oder Essig)") is no mere note here: each is named.
     """
     written = chain.from_iterable(map(_OR_RE.split, _BRACKET_OR_RE.findall(text)))
-    return list(dict.fromkeys(filter(None, map(_alternative, written))))
+    names = (alternative_name(one, _name_of) for one in written)
+    return list(dict.fromkeys(filter(None, names)))
 
 
-def _alternative(written: str) -> str | None:
-    words = written.lower().split()
-    if not words or words[0] in NOT_A_FOOD:
-        return None
-    name = parse_ingredient(written).name
-    # "(oder Gemüse-/Hühnerbrühe)" is one alternative of two foods: each must be a food.
-    names = [name] if " oder " in written else alternatives(name)
-    return name if all(names_one_food(n) for n in names) else None
+def _listed(text: str) -> str | None:
+    """The joined name of a line that lists foods with commas, or None."""
+    text = write_out_colours(write_out(text))
+    marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), text)
+    return listed_foods(_drop_parens(mark_lactose_free(marked)), _name_in_list)
+
+
+def _name_of(text: str) -> str:
+    return parse_ingredient(text).name
 
 
 def _written_choice(text: str) -> str | None:
@@ -264,6 +274,18 @@ def _written_choice(text: str) -> str | None:
     if len(set(names)) < len(names) or not all(names_one_food(n) for n in names):
         return None
     return join_choice(names)
+
+
+def _name_in_list(piece: str) -> str:
+    """The canonical name of one piece of a comma list, without its own amount and unit.
+
+    In a line typed without capitals "1 dose thunfisch" gets the capital its unit is known by.
+    """
+    if first := _FIRST_WORD_RE.match(piece):
+        unit = first["word"].capitalize()
+        if UNIT_RE.fullmatch(unit):
+            piece = first["front"] + unit + piece[first.end() :]
+    return parse_ingredient(piece).name
 
 
 def _drop_parens(text: str) -> str:

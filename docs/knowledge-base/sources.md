@@ -225,6 +225,27 @@ rotwein"), and juice or peel behind its fruit is no food of its own ("1 Zitrone,
 Schale"). Tinned fish keeps its "Dose", which has a histamine entry of its own. As a safety net,
 every word of such a line that is neither in the name nor listed as naming no food goes back into
 it (`left_out_words.py`): "Wasser zum Ablöschen oder Rotwein" is "wasser oder rotwein".
+A line that lists foods with commas ("Salz, Pfeffer", "Zwiebeln, Tomaten und Gurken") is joined
+with "und" by the parser (`comma_lists.py`), so it is rated the same way. A comma that starts a
+note stays one: no noun behind it ("fein gehackt"), a part or cut of the food ("Zitrone, Saft",
+"Lachs, Filet"), what the food holds ("Schokolade, 70 % Kakao") or an opening word ("vom", "ohne",
+"Sorte", "z. B."). A pack or a fat content in front of a food takes nothing away from it ("1 dose
+thunfisch", "35% Rahm"). At least one food behind the
+comma must be known by its department; an unknown noun next to it is a gap. "oder" inside a list
+is read as "und", because it is open which foods the choice covers; so is a bracketed alternative
+("Zucchini (oder Tomaten), Zwiebeln"), which alone makes no list. How much of a food or whether at
+all ("ca. 200 g Mehl", "evtl. Rahm") is no note. What stands in front of the first comma
+is always a food of the list, without its heading ("Für die Sauce: Tomaten, Rahm" is "tomate und
+rahm"): a note needs a food in front of it. Only listed describing words ("sehr reife",
+`describing_words.py`) and a bare purpose ("Für die Form") are skipped there. A line typed without
+capitals follows the same rules: an unknown word that is not listed as describing is a food with a
+gap ("zwiebeln, sauerkraut, salz"). "laktosefrei", "vegan" and
+"pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
+zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
+choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "laktosefrei"
+("laktosefreier Parmesan" is rated as Parmesan), but not without "vegan", which is another food. A kind behind its generic name ("Käse,
+Parmesan", "Wein, Rotwein") is read as two foods: the rating is on the safe side, but a generic
+word nobody rated keeps its gap although the line says which kind it is.
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in

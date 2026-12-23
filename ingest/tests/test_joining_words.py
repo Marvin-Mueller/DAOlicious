@@ -324,7 +324,7 @@ def test_each_joined_food_counts_for_je() -> None:
         ("1 dl Wasser (oder ein Ei)", "wasser oder ein ei"),
         ("1 EL Wasser (Rotwein)", "wasser oder rotwein"),
         ("200 g Mais (oder Rotwein, trocken)", "mais oder rotwein"),
-        ("1 EL (oder Öl, Rotwein) Wasser", "wasser oder öl oder rotwein"),
+        ("1 EL (oder Öl, Rotwein) Wasser", "wasser oder öl und rotwein"),
         # Nothing here names another food.
         ("2 EL Öl zum Braten oder mehr", "öl"),
         ("1 EL Öl zum Braten im Wok", "öl"),

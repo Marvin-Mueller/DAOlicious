@@ -23,6 +23,9 @@ public static class DiaryTestEndpoints
     /// <summary>Status of a typed food with an allergen or diet trait the person avoids.</summary>
     public const string AvoidedFood = "test-meiden";
 
+    /// <summary>Status of a typed food nobody checked for the allergens or diet the person avoids.</summary>
+    public const string UncheckedFood = "test-ungeprueft";
+
     /// <summary>Maps the test endpoints.</summary>
     public static IEndpointRouteBuilder MapDiaryTestEndpoints(this IEndpointRouteBuilder app)
     {
@@ -145,23 +148,36 @@ public static class DiaryTestEndpoints
     /// The typed food of a histamine test (stage 3), looked up in what ingest stored for the recipes
     /// (no knowledge-base lookup at runtime): its canonical name, no suggested amount. Null with a
     /// status when the recipes do not know it, know it only from older flags that may lack traits,
-    /// or it carries an allergen or diet trait the person avoids. Recipes in the trash do not count
+    /// or it carries an allergen or diet trait the person avoids or was never checked for it. Recipes in the trash do not count
     /// (<paramref name="deleted"/>, ADR 0013).
     /// </summary>
     public static (ReintroductionFood? Food, string Status) Typed(IIngredientCatalog catalog, IntoleranceSettings settings, string? text, IReadOnlySet<string>? deleted = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(settings);
-        if (catalog.FindIngredient(text, excludeIds: deleted) is not { LegacyOnly: false } info)
+        return catalog.FindIngredient(text, excludeIds: deleted) switch
         {
-            return (null, UnknownFood);
-        }
-
-        var traits = info.Flag is { } flag && RecipeEvaluation.ToDomain(flag) is { } f ? f.Contains | f.MayContain : FoodTraits.None;
-        return Reintroduction.Testable(settings, traits)
-            ? (new ReintroductionFood(FodmapGroup.None, info.CanonicalName, 0), "")
-            : (null, AvoidedFood);
+            null or { LegacyOnly: true } => (null, UnknownFood),
+            var info when Testable(info, settings) => (new ReintroductionFood(FodmapGroup.None, info.CanonicalName, 0), ""),
+            var info when Reintroduction.Testable(settings, Known(info).Traits) => (null, UncheckedFood),
+            _ => (null, AvoidedFood),
+        };
     }
+
+    /// <summary>
+    /// Whether the start form takes this ingredient as a histamine test: known from current flags,
+    /// without an allergen or diet trait the person avoids, and checked for it.
+    /// </summary>
+    public static bool Testable(IngredientInfo info, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(settings);
+        var (traits, gap) = Known(info);
+        return !info.LegacyOnly && Reintroduction.Testable(settings, traits, gap);
+    }
+
+    private static (FoodTraits Traits, KnowledgeGap Gap) Known(IngredientInfo info) =>
+        info.Flag is { } flag && RecipeEvaluation.ToDomain(flag) is { } f ? (f.Contains | f.MayContain, f.Gap) : (FoodTraits.None, KnowledgeGap.None);
 
     /// <summary>The person's running test (pure rule over the stored entries).</summary>
     public static RunningTest? Running(DiaryStore diary, string personId, AudienceResolver audiences)
