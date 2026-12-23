@@ -71,6 +71,14 @@ public sealed partial class KnowledgeBase
         return plain == choice ? (choice, alternatives) : (plain, AlternativesOf(AddingWords.Respell(plain)));
     }
 
+    /// <summary>The line as it is rated: without its offers, with "mit oder ohne" as one word, and what it leaves to choose.</summary>
+    private ((string Name, string Line) Plain, string Choice, string[]? Alternatives) WithoutOffers(string canonicalName, string? rawText)
+    {
+        var name = AddingWords.Respell(canonicalName);
+        var (choice, alternatives) = ChoiceOf(name, rawText);
+        return (OfferedFreeWords.Drop(name, rawText ?? string.Empty), choice, alternatives);
+    }
+
     /// <summary>
     /// "Reis mariniert aus der Dose" is a food nobody rated, not a state of the next one, so the
     /// line stays split although its last word is known. "Suppe aus der Dose" is one by its pack, and

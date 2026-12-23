@@ -57,9 +57,7 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        canonicalName = AddingWords.Respell(canonicalName);
-        var (choice, alternatives) = ChoiceOf(canonicalName, rawText);
-        var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
+        var ((name, line), choice, alternatives) = WithoutOffers(canonicalName, rawText);
         var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(alternatives);
         return WithHistamineOfWholeLine(profile, choice, line);
     }
