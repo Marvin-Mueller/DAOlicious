@@ -12,7 +12,8 @@ public class JoinedFoodsTests
         [
           { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Pfeffer", "canonical_name": "pfeffer", "category": "Spices", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Pfeffer", "canonical_name": "pfeffer", "category": "Spices", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Hartkäse", "canonical_name": "hartkäse", "category": "Dairy", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
         ]
         """;
 
@@ -62,6 +63,36 @@ public class JoinedFoodsTests
 
         Assert.NotNull(profile);
         Assert.NotEqual(LactoseLoad.None, profile.Lactose.Load);
+    }
+
+    /// <summary>The names the ingest writes for "Rahm, laktosefrei, Zucker" (comma_lists.py).</summary>
+    [Theory]
+    [InlineData("laktosefrei rahm und zucker", "Rahm, laktosefrei, Zucker", LactoseLoad.None)]
+    [InlineData("vegan rahm und zucker", "Rahm, vegan, Zucker", LactoseLoad.None)]
+    [InlineData("laktosefrei milch und rahm", "Milch (laktosefrei), Rahm", LactoseLoad.High)]
+    public void LactoseFree_HoldsOnlyForItsFood(string canonical, string raw, LactoseLoad expected)
+    {
+        var profile = Kb.LookupProfile(canonical, raw);
+
+        Assert.NotNull(profile);
+        Assert.Equal(expected, profile.Lactose.Load);
+    }
+
+    /// <summary>Aged cheese ripens with or without its lactose; a vegan one is another food.</summary>
+    [Theory]
+    [InlineData("laktosefrei parmesan und salz", ToleranceClass.Avoid, KnowledgeGap.None)]
+    [InlineData("laktosefreier parmesan", ToleranceClass.Avoid, KnowledgeGap.None)]
+    [InlineData("geriebener laktosefreier parmesan", ToleranceClass.Avoid, KnowledgeGap.None)]
+    [InlineData("vegan parmesan und salz", ToleranceClass.WellTolerated, KnowledgeGap.Histamine)]
+    [InlineData("laktosefreier veganer parmesan", ToleranceClass.WellTolerated, KnowledgeGap.Histamine)]
+    public void LactoseFree_KeepsTheHistamineOfItsFood(string canonical, ToleranceClass histamine, KnowledgeGap gap)
+    {
+        var profile = Kb.LookupProfile(canonical, canonical);
+
+        Assert.NotNull(profile);
+        Assert.Equal(histamine, profile.Histamine.Class);
+        Assert.Equal(LactoseLoad.None, profile.Lactose.Load);
+        Assert.Equal(gap, Kb.GapOf(canonical, canonical));
     }
 
     [Theory]
