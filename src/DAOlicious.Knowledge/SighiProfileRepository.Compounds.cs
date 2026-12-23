@@ -24,6 +24,11 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] CompoundExceptions =
         ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz", "gewürze", "schwein", .. NotPepper];
 
+    /// <summary>"Kirschwein" ends in the letters of "schwein", but it is a wine.</summary>
+    private static bool IsCompoundException(string word) =>
+        !word.EndsWith("kirschwein", StringComparison.Ordinal)
+        && CompoundExceptions.Any(e => word.EndsWith(e, StringComparison.Ordinal));
+
     /// <summary>
     /// Listed words that end another word only by its spelling: "Reisessig" is rice vinegar, not
     /// glacial acetic acid ("Eisessig"), and buckwheat is no wheat. The next shorter head counts instead.
@@ -188,7 +193,7 @@ public sealed partial class SighiProfileRepository
             // The linking form drops a final e: "Gemüsebrühwürfel" is a cube of "Gemüsebrühe".
             linked ? word + "e" : word,
         ];
-        var key = IsNotPepper(words) || forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
+        var key = IsNotPepper(words) || forms.Any(IsCompoundException)
             ? null
             : forms.FirstOrDefault(_sighiIndex.ContainsKey) ?? _sighiIndex.Keys
             .Where(k => k.Length >= 4 && !k.Contains(' ', StringComparison.Ordinal)

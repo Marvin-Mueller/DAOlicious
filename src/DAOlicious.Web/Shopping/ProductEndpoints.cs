@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Shopping;
 /// row and is refreshed once in the background. Everything ends back on the list with the sheet
 /// open (<see cref="ScanParam"/>).
 /// </summary>
-public static class ProductEndpoints
+public static partial class ProductEndpoints
 {
     /// <summary>Where the sheet posts.</summary>
     public const string Path = "/shopping/check-product";
@@ -51,8 +51,9 @@ public static class ProductEndpoints
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(Path, ([FromForm] string? code, IProductQuery products, IImportJobScheduler jobs, TimeProvider time) =>
-            Results.LocalRedirect(Check(code, products, jobs, time)));
+        _ = app.MapPost(Path, ([FromForm] string? code, IProductQuery products, IImportJobScheduler jobs,
+            CheckedProductStore history, TimeProvider time, ILoggerFactory logs) =>
+            Results.LocalRedirect(Check(code, products, jobs, history, time, logs)));
         _ = app.MapPost(TickPath, (IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,
             MarketStore markets, TimeProvider time) =>
             Results.LocalRedirect(Tick(form, products, list, kept, markets, time)));
@@ -94,8 +95,9 @@ public static class ProductEndpoints
         return $"{ShoppingEndpoints.PagePath}?{ScanParam}={barcode}&{TickedParam}={Uri.EscapeDataString(line.Key)}";
     }
 
-    /// <summary>Looks the barcode up, starts the job where needed and returns where the sheet goes next.</summary>
-    public static string Check(string? code, IProductQuery products, IImportJobScheduler jobs, TimeProvider time)
+    /// <summary>Looks the barcode up, remembers the check, starts the job where needed and returns where the sheet goes next.</summary>
+    public static string Check(
+        string? code, IProductQuery products, IImportJobScheduler jobs, CheckedProductStore history, TimeProvider time, ILoggerFactory logs)
     {
         ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(jobs);
@@ -109,7 +111,7 @@ public static class ProductEndpoints
         }
 
         var address = $"{ShoppingEndpoints.PagePath}?{ScanParam}={barcode}";
-        var (product, job) = LookUp(barcode, products, jobs, time);
+        var (product, job) = LookUp(barcode, products, jobs, history, time, logs);
         return (product, job) switch
         {
             (not null, _) => address,
@@ -120,22 +122,49 @@ public static class ProductEndpoints
 
     /// <summary>
     /// The stored product, however old, and the job that fetches it when it is missing or older than
-    /// <see cref="RefreshAfter"/>. Neither means that <see cref="MaxLookupsPerMinute"/> is reached.
+    /// <see cref="RefreshAfter"/>. Neither means that <see cref="MaxLookupsPerMinute"/> is reached;
+    /// anything else counts as a check of the household.
     /// </summary>
     /// <param name="barcode">Normalised barcode (<see cref="Gtin.Normalise"/>).</param>
     /// <param name="products">The stored products.</param>
     /// <param name="jobs">The import queue.</param>
+    /// <param name="history">The household's products checked last.</param>
     /// <param name="time">The clock.</param>
+    /// <param name="logs">Where a check that could not be remembered is logged.</param>
     public static (ProductReadModel? Product, ImportJob? Job) LookUp(
-        string barcode, IProductQuery products, IImportJobScheduler jobs, TimeProvider time)
+        string barcode, IProductQuery products, IImportJobScheduler jobs, CheckedProductStore history, TimeProvider time, ILoggerFactory logs)
     {
         ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(jobs);
+        ArgumentNullException.ThrowIfNull(history);
         ArgumentNullException.ThrowIfNull(time);
+        ArgumentNullException.ThrowIfNull(logs);
         var product = products.Find(barcode);
         var fresh = product is not null && time.GetUtcNow() - product.FetchedAt <= RefreshAfter;
-        return (product, fresh || LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute ? null : jobs.EnqueueProduct(barcode));
+        var job = fresh || LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute ? null : jobs.EnqueueProduct(barcode);
+        if (product is not null || job is not null)
+        {
+            Remember(barcode, history, time, logs);
+        }
+
+        return (product, job);
     }
+
+    /// <summary>The list of checked products is a convenience: a full or read-only disk must not cost the answer.</summary>
+    private static void Remember(string barcode, CheckedProductStore history, TimeProvider time, ILoggerFactory logs)
+    {
+        try
+        {
+            history.Remember(barcode, time.GetUtcNow());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogNotRemembered(logs.CreateLogger(typeof(ProductEndpoints)), ex);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Saving the recently checked products failed")]
+    private static partial void LogNotRemembered(ILogger logger, Exception ex);
 
     private static int LookupsInLastMinute(IImportJobScheduler jobs, TimeProvider time)
     {

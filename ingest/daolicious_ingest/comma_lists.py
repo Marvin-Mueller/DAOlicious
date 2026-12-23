@@ -334,8 +334,9 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     if not words or words[0] in NOT_A_FOOD:
         return None
     name = name_of(text)
-    # "Gemüse-/Hühnerbrühe" is one alternative of two foods: each must be a food.
-    names = [name] if " oder " in text else alternatives(name)
+    # "Gemüse-/Hühnerbrühe" and "Gemüse- und Hühnerbrühe" are one alternative of two foods: each
+    # must be a food.
+    names = [name] if " oder " in text else named_foods(name)
     return name if all(names_one_food(n) for n in names) else None
 
 

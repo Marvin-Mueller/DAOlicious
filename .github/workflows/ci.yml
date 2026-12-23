@@ -92,13 +92,17 @@ jobs:
       - if: steps.scope.outputs.unit == 'true'
         run: dotnet build DAOlicious.slnx
       # Coverage of the core assemblies, checked against the ratchet in tests/coverage-floor.json
-      # (audit 2026-12-19, chapter 7).
+      # (audit 2026-12-19, chapter 7). Generated code stays out before it is instrumented: Coverlet
+      # needed over 10 min for the matchers of [GeneratedRegex], and coverage-floor.py drops them anyway.
+      # SingleHit: only whether a line ran counts, and counting every pass slows the parallel tests down.
       - if: steps.scope.outputs.unit == 'true'
         run: >-
           dotnet test DAOlicious.slnx --no-build
           --filter "FullyQualifiedName!~DAOlicious.Architecture.Tests&FullyQualifiedName!~DAOlicious.Web.Tests"
           --collect:"XPlat Code Coverage" --
           DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Include="[DAOlicious.Domain]*,[DAOlicious.Knowledge]*,[DAOlicious.Data]*"
+          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByAttribute=GeneratedCodeAttribute
+          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.SingleHit=true
       # Without coverage: instrumented assemblies reference Coverlet, which the layer rules forbid.
       - if: steps.scope.outputs.unit == 'true'
         run: dotnet test tests/DAOlicious.Architecture.Tests --no-build

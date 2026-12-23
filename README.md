@@ -48,7 +48,7 @@ and that is often lacking in histamine intolerance, where the project started.
   behind the reasons and listed in the help, plus a first cooking course path ("low-histamine
   cooking: the basics") that ticks off as you cook.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pine nuts, buckwheat and wheat apart from gluten, pork, red meat (alpha-gal), pollen allergy cross-reactions (birch, grass, mugwort) and alcohol,
+  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pine nuts, buckwheat and wheat apart from gluten, pork, red meat (alpha-gal), pollen allergy cross-reactions (birch, grass, mugwort), latex cross-reactions (banana, avocado, kiwi, chestnut) and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
   serving, suggested from the diary).
@@ -107,7 +107,8 @@ and that is often lacking in histamine intolerance, where the project started.
   an ingredient the app does not know makes it "not sure", never green. No list there?
   Photograph the label, check the text it read, and only then is it rated. A scanned product
   on your list ticks its line off and can be kept as your product for that item; when
-  another one does not suit, the answer then names yours if it suits everyone.
+  another one does not suit, the answer then names yours if it suits everyone. The
+  products you checked last stay one tap away.
 - **Nutrition per person** at the end of the ingredients, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland

@@ -1,6 +1,6 @@
 @* Ampel marker: colored dot + text. Never color alone (accessibility). *@
 <span class="verdict verdict--@VerdictText.Tone(Verdict) @(Chip ? "verdict--chip" : "")">
-    <span class="verdict__dot" aria-hidden="true"></span>@(Prefix is null ? "" : $"{Prefix}: ")@T.Label(Verdict, Uncertain)
+    <span class="verdict__dot" aria-hidden="true"></span>@(Prefix is null ? "" : $"{Prefix}: ")@(Label ?? T.Label(Verdict, Uncertain))
 </span>
 
 @code {
@@ -11,6 +11,9 @@
 
     /// <summary>Yellow only because of lines no list knows: "Ungeprüft" instead of "Mit Anpassung" (ADR 0074).</summary>
     [Parameter] public bool Uncertain { get; set; }
+
+    /// <summary>Other words for the light, e.g. a product that is fine in small amounts.</summary>
+    [Parameter] public string? Label { get; set; }
 
     /// <summary>Tinted pill instead of a plain dot + text.</summary>
     [Parameter] public bool Chip { get; set; }
