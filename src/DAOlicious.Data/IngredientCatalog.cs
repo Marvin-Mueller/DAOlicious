@@ -164,7 +164,7 @@ public static class IngredientCatalog
     public static IngredientInfo? Find(IReadOnlyList<IngredientInfo> index, string? query, ContentLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(index);
-        var typed = Key(query);
+        var typed = Fold(query);
         if (typed.Length < MinQueryLength)
         {
             return null;
@@ -176,7 +176,7 @@ public static class IngredientCatalog
                 .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
                 .FirstOrDefault()
             ?? index
-                .Where(i => IsNear(i.CanonicalName, typed))
+                .Where(i => IsNear(Fold(i.CanonicalName), typed))
                 .OrderBy(i => Math.Abs(i.CanonicalName.Length - typed.Length))
                 .ThenByDescending(i => i.RecipeCount)
                 .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
@@ -209,8 +209,8 @@ public static class IngredientCatalog
         return [.. byUse
             .Where(i => !IsCollective(i))
             .Select(i => Localize(i, language).DisplayName.Trim())
-            .Where(n => n.Length is >= MinQueryLength and <= MaxNameLength && answers.TryGetValue(Key(n), out var answer) && !IsCollective(answer) && offered(answer))
-            .DistinctBy(Key)
+            .Where(n => n.Length is >= MinQueryLength and <= MaxNameLength && answers.TryGetValue(Fold(n), out var answer) && !IsCollective(answer) && offered(answer))
+            .DistinctBy(Fold)
             .Take(max)
             .Order(StringComparer.CurrentCultureIgnoreCase)];
     }
@@ -256,10 +256,17 @@ public static class IngredientCatalog
     private static FlaggedIngredientDto Unflagged(IngredientInfo info) => new(
         info.DisplayName, "Supporting", nameof(ToleranceClass.WellTolerated), [], false, nameof(LactoseLoad.None), null);
 
-    private static bool IsCollective(IngredientInfo info) => info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// The list marks its collective entries with "allgemein", some only in the shown name
+    /// ("Nüsse (allgemein)"). A group without the mark ("Küchenkräuter") is what recipes
+    /// themselves write, so it stays a food like any other.
+    /// </summary>
+    private static bool IsCollective(IngredientInfo info) =>
+        info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase)
+        || info.Flag?.DisplayName.Contains("allgemein", StringComparison.OrdinalIgnoreCase) == true;
 
     private static IEnumerable<string> Names(IngredientInfo info) =>
-        [info.CanonicalName, Key(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Key)];
+        [Fold(info.CanonicalName), Fold(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Fold)];
 
     /// <summary>
     /// A flag from a current-format row first; among those, newer flags carry more (traits, all
@@ -281,4 +288,7 @@ public static class IngredientCatalog
 #pragma warning disable CA1308 // Normalisation to lower case matches the stored canonical names
     private static string Key(string? name) => (name ?? "").Trim().ToLowerInvariant();
 #pragma warning restore CA1308
+
+    /// <summary>A name as it is compared: Swiss spelling writes "ss" for the sharp s, on the page and when typed.</summary>
+    private static string Fold(string? name) => Key(name).Replace("\u00df", "ss", StringComparison.Ordinal);
 }

@@ -113,7 +113,7 @@
                     && string.Equals(info.CanonicalName, w.Trim(), StringComparison.OrdinalIgnoreCase)).Take(ReintroductionDayCheck.MaxSuggestions)],
                 IngredientCatalog.TypedNames(index, T.Language.Content, i => DiaryTestEndpoints.Testable(i, Person.Settings)));
         }
-        catch (Exception ex)
+        catch (Exception ex) when (DAOlicious.Web.Recipes.FailSafeRecipeQuery.IsOutage(ex))
         {
             // Only help with typing: the diary stays usable when the recipe DB cannot be read.
             Logs.CreateLogger<DiaryTestSheet>().LogWarning(ex, "Reading the foods to suggest failed");

@@ -36,7 +36,7 @@ public sealed partial class DiaryEndpointTests
     public async Task Histamine_FoodField_OffersWhatTheStartFormTakes()
     {
         await HistamineTestingAsync();
-        Assert.Equal(["Parmesan", "Spinat", "Tomate"], await OfferedAsync());
+        Assert.Equal(["Mochi", "Parmesan", "Spinat", "Tomate"], await OfferedAsync());
 
         var person = Profiles.Find(Person)!;
         _ = Profiles.Save(person.Id, person.Name, person.Settings with { Avoid = person.Settings.Avoid | FoodTraits.Milk }, person.Dislikes);
@@ -59,8 +59,9 @@ public sealed partial class DiaryEndpointTests
     [InlineData("Bergkäse", "20", DiaryTestEndpoints.UnknownFood, "Dieses Lebensmittel kennen die Rezepte noch nicht")]
     [InlineData("Altkäse", "20", DiaryTestEndpoints.UnknownFood, "Dieses Lebensmittel kennen die Rezepte noch nicht")]
     [InlineData("Parmesan", "20", DiaryTestEndpoints.AvoidedFood, "Teste das nicht zu Hause")]
+    [InlineData("Mochi", "20", DiaryTestEndpoints.UncheckedFood, "ist nicht geprüft")]
     [InlineData("Tomate", "", "fehlt", "Nichts eingetragen")]
-    public async Task Histamine_RefusesUnknownAvoidedOrAmountlessFoods(string food, string grams, string status, string notice)
+    public async Task Histamine_RefusesUnknownAvoidedUncheckedOrAmountlessFoods(string food, string grams, string status, string notice)
     {
         await HistamineTestingAsync();
         var person = Profiles.Find(Person)!;
@@ -121,12 +122,13 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("„Tomate“ unter „Verträgt nicht“ deckt dieses Lebensmittel mit ab", page, StringComparison.Ordinal);
     }
 
-    /// <summary>What the recipes of the test DB know (lower-case canonical names as in production): tomato without traits, spinach, parmesan with milk; older flags only for "Altkäse".</summary>
+    /// <summary>What the recipes of the test DB know (lower-case canonical names as in production): tomato without traits, spinach, parmesan with milk, mochi with unchecked allergens; older flags only for "Altkäse".</summary>
     private sealed class FoodCatalog(FakeQuery? recipes) : IIngredientCatalog
     {
         private static readonly IReadOnlyList<IngredientInfo> All =
         [
             new("altkäse", "Altkäse", null, 1, LegacyOnly: true),
+            new("mochi", "Mochi", new FlaggedIngredientDto("Mochi", "Supporting", "WellTolerated", [], false, "None", null, Gap: "Allergens"), 1),
             new("parmesan", "Parmesan", new FlaggedIngredientDto("Parmesan", "Seasoning", "Avoid", [], false, "Low", null, Contains: ["Milk"]), 1),
             new("spinat", "Spinat", new FlaggedIngredientDto("Spinat", "Supporting", "Avoid", [], false, "None", null, DisplayNames: new Dictionary<string, string> { ["en"] = "Spinach" }), 1),
             new("tomate", "Tomate", null, 1),

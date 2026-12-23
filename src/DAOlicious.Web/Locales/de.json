@@ -1571,6 +1571,7 @@
   "Diary.Test.PauseTextFood": "Iss wieder wie in der Karenzphase. Danach kannst du das nächste Lebensmittel testen.",
   "Diary.Test.Unknown": "Dieses Lebensmittel kennen die Rezepte noch nicht. Versuch einen einfacheren Namen, z. B. „Tomate“.",
   "Diary.Test.Allergen": "Darin steckt etwas, das du meidest. Teste das nicht zu Hause, sondern mit deiner Ärztin oder deinem Arzt.",
+  "Diary.Test.Unchecked": "Ob darin etwas steckt, das du meidest, ist nicht geprüft. Teste das nicht zu Hause, sondern mit deiner Ärztin oder deinem Arzt.",
   "Diary.Test.Effect.Food.Tolerated": "Gespeichert. {0} steht jetzt unter „Verträgt trotzdem“: Rezepte damit zählen für dich als passend.",
   "Diary.Test.Effect.Food.UpTo": "Gespeichert. Rezepte mit {1} bis {0} g pro Portion zählen jetzt für dich als passend.",
   "Diary.Test.Effect.Food.NotTolerated": "Gespeichert. {0} steht jetzt unter „Verträgt nicht“ und zählt für die Ampel.",

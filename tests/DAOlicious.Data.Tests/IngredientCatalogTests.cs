@@ -81,7 +81,19 @@ public sealed class IngredientCatalogTests
     public void TypedNames_LeaveOutCollectiveEntries() =>
         Assert.Equal(
             ["Lauch"],
-            IngredientCatalog.TypedNames(IngredientCatalog.Build([([], [Line("gemüse allgemein"), Line("lauch")], false)]), ContentLanguage.Original, _ => true));
+            IngredientCatalog.TypedNames(
+                IngredientCatalog.Build([([Tomato with { CanonicalName = "nüsse", DisplayName = "Nüsse (allgemein)" }], [Line("gemüse allgemein"), Line("lauch")], false)]),
+                ContentLanguage.Original, _ => true));
+
+    [Fact]
+    public void SwissSpelling_FindsAndOffersTheSameFood()
+    {
+        var index = IngredientCatalog.Build([([Tomato with { CanonicalName = "süßkartoffel", DisplayName = "Süßkartoffel" }], [], false)]);
+
+        Assert.Equal(["Süsskartoffel"], IngredientCatalog.TypedNames(index, new ContentLanguage([], SwissSpelling: true), _ => true));
+        Assert.Equal("süßkartoffel", IngredientCatalog.Find(index, "Süsskartoffel")!.CanonicalName);
+        Assert.Equal("süßkartoffel", IngredientCatalog.Find(index, "Süßkartoffeln")!.CanonicalName);
+    }
 
     [Fact]
     public void TypedNames_KeepTheMostUsed_WhenThereAreTooMany() =>
