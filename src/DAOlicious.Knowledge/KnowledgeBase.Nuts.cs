@@ -46,7 +46,14 @@ public sealed partial class KnowledgeBase
     private static HistamineProfile WorstWithNut(IReadOnlyList<HistamineProfile> foods)
     {
         var worst = Worst(foods);
-        return worst with { FreshnessDependent = foods.Where(h => h.Class == worst.Class).All(h => h.FreshnessDependent) };
+        var decisive = foods.Where(h => h.Class == worst.Class);
+        // A well tolerated class has nothing to forgive; there the mark only says to buy the fish or meat fresh.
+        return worst with
+        {
+            FreshnessDependent = worst.Class == ToleranceClass.WellTolerated
+                ? decisive.Any(h => h.FreshnessDependent)
+                : decisive.All(h => h.FreshnessDependent),
+        };
     }
 
     /// <summary>

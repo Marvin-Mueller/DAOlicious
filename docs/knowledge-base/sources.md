@@ -116,7 +116,21 @@
   (gluten-free pasta: depending on the product with egg, so only `Gluten`).
 - Purpose ("zum Anbraten"), replaced ingredient ("statt Hähnchen") and exclusion
   ("ohne Weizen") do not count as content. An exclusion ends at a later "mit": "Müsli ohne Nüsse
-  mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. The histamine
+  mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. "inkl.",
+  "plus", "samt", "auf" and the like behind an "ohne" are read as that "mit" (`AddingWords`), except where no food follows
+  ("auf Zimmertemperatur", "auf der Haut gebraten", "plus extra zum Einfetten"); a "+" is not,
+  because "ohne Ei + Milch" mostly leaves out both. What stands behind "mit oder ohne" depends on the
+  product. Of a food and everything added to it the strictest histamine rating counts ("Tomate ohne Haut mit
+  Reis"), also when it stands behind a comma or in brackets ("Reis mit oder ohne Butter, mit Tomaten"), and
+  an unrated one leaves it open, also next to a milder warning. The food in front and each addition are taken apart
+  the same way ("Tomaten auf Reis", "Tomaten + Reis", "Spinat-Mais"), before any split at "und" or "oder"; a pack stays with its food ("Lachs aus der Dose mit oder ohne Salz"); a serving or cooking word behind a food ("mit
+  Tomaten belegt") is dropped, any other word there leaves the line open. A "vegan" or "laktosefrei" in front of a
+  "mit oder ohne" describes only the food in front ("vegane Suppe mit oder ohne Parmesan" may hold milk, "vegane Suppe mit oder ohne Speck mit Käse" holds it); standing alone
+  behind the comma or bracket after the optional food ("…, vegan") it holds for that food too. An "ohne" in front takes
+  nothing away from an optional food that it would not take from one behind a "mit" ("Suppe ohne Fleisch mit oder ohne
+  Speck" may hold pork). Bones next to a cut of meat or fish are no meat of their own. How a food is cut or kept, or where
+  it is from ("im Stück", "auf Zimmertemperatur", "aus Norwegen"), is no second food. Only known origins count as such (`Origins`); any other word behind an "aus" ("aus dem Rauch", "aus dem Fass") leaves the line open.
+  A swap settles the histamine only when no other food the line adds outside its name warns ("Butter oder Margarine ohne Salz, mit Tomaten"). The histamine
   entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,
   not as sugar). A qualifier behind that "mit" describes only the food it stands with ("Quiche ohne
   Speck mit veganer Sahne" keeps the milk of the quiche), and so does a species there ("Schnitzel
