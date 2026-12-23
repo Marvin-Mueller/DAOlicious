@@ -32,8 +32,13 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"[\s,(]+(?:(?:gefüllt|belegt|umwickelt|gespickt)(?:e[mnrs]?)?\s+)?mit\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Mit();
 
-    /// <summary>The displays of the swaps that belong only to the company, never to the head or to the line as a whole.</summary>
-    private HashSet<string> SwapsOfCompanyOnly(string canonicalName, string? rawText, CookingContext context)
+    /// <summary>
+    /// The swaps that belong only to the company and solve something the head brings too, so that one for the
+    /// head is the better answer. A swap for what only the company brings competes with none of the head's:
+    /// vegetarian cheese in "Sahne mit Käse" keeps its place before "check the label".
+    /// </summary>
+    private HashSet<Substitution> BehindHead(
+        IReadOnlyList<Substitution> candidates, string canonicalName, string? rawText, CookingContext context)
     {
         if (SplitAtMit(canonicalName, rawText) is not { } line)
         {
@@ -42,7 +47,9 @@ public sealed partial class KnowledgeBase
 
         var ofCompany = line.Company.SelectMany(c => OwnSwaps(c, context)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         ofCompany.ExceptWith(OwnSwaps(line.Head, context));
-        return ofCompany;
+        var head = traits.Match(line.Head);
+        return [.. candidates.Where(s => ofCompany.Contains(s.ToDisplay)
+            && (s.Fixes is not { Histamine: false, Lactose: false } fixes || (fixes.Traits & (head.Contains | head.MayContain)) != FoodTraits.None))];
     }
 
     private IEnumerable<string> OwnSwaps(string food, CookingContext context) =>

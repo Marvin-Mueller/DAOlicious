@@ -79,6 +79,43 @@ public class ButterDoughTests
     public void ButterNextToTheDough_IsNotSettledByAVeganDough(string canonical, string raw) =>
         Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Baking), s => s.ToDisplay.StartsWith("Vegane", StringComparison.Ordinal));
 
+    /// <summary>
+    /// The names are what the ingest parser makes of the lines. It cuts what follows a comma or "zum", so the
+    /// name alone would be a butter dough.
+    /// </summary>
+    public static TheoryData<string, string> LinesWithButterOfItsOwn()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var (dough, name) in new[] { ("Blätterteig", "blätterteig"), ("Kuchenteig", "kuchenteig"), ("Mürbeteig", "mürbeteig") })
+        {
+            data.Add(name, $"1 Rolle {dough}, mit Butter eingepinselt");
+            data.Add(name, $"1 Rolle {dough}, mit Butter gut bestrichen");
+            data.Add(name, $"1 Rolle {dough} (mit Butter eingefettet)");
+            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter zum Bestreichen");
+            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter, bestrichen");
+            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter, Zimt und Zucker");
+            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter (50 g)");
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(LinesWithButterOfItsOwn))]
+    public void ButterOfItsOwn_IsWhatTheMilkAvoiderSwaps(string canonical, string raw)
+    {
+        var swaps = Kb.FindAll(canonical, raw, CookingContext.Baking);
+
+        Assert.DoesNotContain(swaps, s => s.ToDisplay.StartsWith("Vegane", StringComparison.Ordinal));
+        Assert.Contains(swaps, s => s.ToDisplay == "Pflanzenbutter (Block)");
+    }
+
+    [Theory]
+    [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter, ausgerollt")]
+    [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter (aus dem Kühlregal)")]
+    public void NoteOnTheDough_KeepsItAButterDough(string canonical, string raw) =>
+        Assert.Contains(Kb.FindAll(canonical, raw, CookingContext.Baking), s => s.ToDisplay == "Veganer Blätterteig");
+
     [Theory]
     [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter")]
     [InlineData("kuchenteig mit butter", "1 Rolle Kuchenteig mit Butter")]

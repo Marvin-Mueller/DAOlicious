@@ -38,6 +38,13 @@ public class HeadFirstSwapTests
     public void OnlyTheFoodBehindHasTheProblem_ItsSwapIsStillChosen() =>
         Assert.Equal("Pflanzenbutter (Block)", ChosenFor("nudeln mit butter", "200 g Nudeln mit Butter", Avoiding(FoodTraits.Milk)));
 
+    /// <summary>Only the cheese may hold animal rennet, so its swap still beats "check the label".</summary>
+    [Theory]
+    [InlineData("sahne mit käse", "200 g Sahne mit Käse")]
+    [InlineData("salami mit käse", "100 g Salami mit Käse")]
+    public void OnlyTheFoodBehindIsOpen_ItsSwapComesBeforeTheLabelCheck(string canonical, string raw) =>
+        Assert.Equal("Vegetarischer Käse (mikrobielles Lab)", ChosenFor(canonical, raw, Avoiding(FoodTraits.AnimalRennet)));
+
     /// <summary>"und" joins equals, so there the better swap leads wherever its food stands.</summary>
     [Fact]
     public void JoinedByUnd_KeepsTheOrderByQuality()
