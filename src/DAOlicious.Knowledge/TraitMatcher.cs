@@ -179,7 +179,7 @@ public sealed partial class TraitMatcher
         var noWheat = leftOut.HasFlag(FoodTraits.Gluten) ? FoodTraits.Wheat : FoodTraits.None;
 
         // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
-        var counted = QualifiedWhereAdded(found, foods, added, noWheat);
+        var counted = OnlyPossible(QualifiedWhereAdded(found, foods, added, noWheat), [.. OptionalFoods(name, 0), .. OptionalFoods(line, lineStart)]);
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds.

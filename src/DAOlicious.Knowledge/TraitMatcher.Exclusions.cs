@@ -13,7 +13,7 @@ public sealed partial class TraitMatcher
     private const string With = @"(?<![\p{L}])mit(?![\p{L}])";
 
     /// <summary>Words that introduce an alternative, folded; qualifiers after them do not count.</summary>
-    private static readonly string[] AlternativeMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "statt", "z b", "zb"];
+    private static readonly string[] AlternativeMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "statt", "z b", "zb", "mit ohne"];
 
     /// <summary>What separates the foods of a list as written: every alternative, "und", "mit" and signs.</summary>
     private static readonly Regex ListWordRegex = new(
@@ -54,7 +54,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>"ohne …" up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
     private const string ExclusionPattern =
-        @"(?<![\p{L}])ohne(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
+        @"(?<![\p{L}]|mit/)ohne(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
 
     /// <summary>One text of a line without its asides.</summary>
     /// <param name="Content">What is in the food.</param>
@@ -159,12 +159,24 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// The words that name a food of the line; the food in front of an "ohne" keeps its name when a
-    /// "mit" follows ("filet ohne butter mit käse" is a filet, although the name ends in the cheese).
+    /// "mit" follows ("filet ohne butter mit käse" is a filet, although the name ends in the cheese), and so
+    /// does the food in front of a "mit oder ohne".
     /// </summary>
     private static List<(string Name, int Start)> NameHeads(AsideSplit name)
     {
         var heads = NameHeads(name.Content);
-        return name.ExcludedAt is null ? heads : [.. heads.Union(NameHeads(name.InFront))];
+        List<string> inFront = [];
+        if (name.ExcludedAt is not null)
+        {
+            inFront.Add(name.InFront);
+        }
+
+        if (OptionalRegex().Match(name.Content) is { Success: true, Index: > 0 } optional)
+        {
+            inFront.Add(name.Content[..optional.Index]);
+        }
+
+        return inFront.Count == 0 ? heads : [.. heads.Union(inFront.SelectMany(NameHeads))];
     }
 
     private static bool IsAdded((TraitEntry Entry, int End) match, List<(int Start, int End)> added)
@@ -214,7 +226,7 @@ public sealed partial class TraitMatcher
     /// <summary>Where the foods an "ohne … mit" adds stand in the folded text that starts at <paramref name="offset"/>.</summary>
     private static List<(int Start, int End)> AddedFoods(AsideSplit part, int offset = 0)
     {
-        var foods = new List<(int Start, int End)>();
+        var foods = OptionalFoods(part, offset);
         if (part.ExcludedAt is not { } from)
         {
             return foods;
@@ -236,6 +248,47 @@ public sealed partial class TraitMatcher
 
         return foods;
     }
+
+    /// <summary>Where the foods of a "mit oder ohne" stand in the folded text that starts at <paramref name="offset"/>.</summary>
+    private static List<(int Start, int End)> OptionalFoods(AsideSplit part, int offset) =>
+        [.. OptionalRegex().Matches(part.Content)
+            .Select(m => (Start: offset + Fold(part.Content[..m.Groups["food"].Index]).Length + 1, Fold(m.Groups["food"].Value).Length))
+            .Where(food => food.Length > 0)
+            .Select(food => (food.Start, food.Start + food.Length))];
+
+    /// <summary>"Müsli mit oder ohne Nüsse": whether the nuts are in it depends on the product.</summary>
+    private static List<(TraitEntry Entry, int End)> OnlyPossible(
+        List<(TraitEntry Entry, int End)> found, List<(int Start, int End)> optional) =>
+        optional.Count == 0 ? found : found.ConvertAll(f =>
+        {
+            if (!IsAdded(f, optional))
+            {
+                return f;
+            }
+
+            var (_, may) = TreeNutKinds.Normalize(FoodTraits.None, f.Entry.Contains | f.Entry.MayContain);
+            return (f.Entry with { Contains = FoodTraits.None, MayContain = may }, f.End);
+        });
+
+    /// <summary>
+    /// A name taken apart at the first "mit" behind its "ohne", or at a "mit oder ohne": the food in front
+    /// and what is added to it. null for any other name.
+    /// </summary>
+    public static (string Food, string Added, bool Optional)? AddedApart(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var split = SplitAsides(name);
+        var optional = OptionalRegex().Match(split.Content);
+        var with = AddedRegex().Match(split.Content, split.ExcludedAt ?? split.Content.Length);
+        var isOptional = optional.Success && (!with.Success || optional.Index <= with.Index);
+        var added = isOptional ? optional : with;
+        var food = split.Content[..(isOptional ? optional.Index : split.ExcludedAt ?? 0)].Trim(' ', ',', '(');
+        var addedFood = added.Groups[isOptional ? "food" : "added"].Value.Trim();
+        return food.Length > 0 && addedFood.Length > 0 ? (food, addedFood, isOptional) : null;
+    }
+
+    [GeneratedRegex(@"(?<![\p{L}])mit/ohne(?![\p{L}])(?<food>[^,()]*?)(?=" + With + @"|[,()]|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OptionalRegex();
 
     [GeneratedRegex(AsideWord + "[^,()]*|" + ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AsideRegex();

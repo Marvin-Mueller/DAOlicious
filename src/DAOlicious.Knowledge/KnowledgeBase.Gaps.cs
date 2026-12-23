@@ -16,6 +16,7 @@ public sealed partial class KnowledgeBase
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        canonicalName = AddingWords.Respell(canonicalName);
         return AlternativesOf(canonicalName) is { } alternatives
             ? KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, rawText)))
             : SingleGap(canonicalName, rawText, rawText);

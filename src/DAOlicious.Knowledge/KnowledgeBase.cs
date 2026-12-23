@@ -57,6 +57,7 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        canonicalName = AddingWords.Respell(canonicalName);
         return AlternativesOf(canonicalName) is { } alternatives
             ? EitherOrProfile(alternatives)
             : SingleProfile(canonicalName, rawText);
@@ -145,6 +146,14 @@ public sealed partial class KnowledgeBase(
     /// </summary>
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
     {
+        canonicalName = AddingWords.Respell(canonicalName);
+        return TraitMatcher.AddedApart(canonicalName) is { } parts
+            ? HistamineWithAdded(HistamineOfWholeName(canonicalName, contains), parts)
+            : HistamineOfWholeName(canonicalName, contains);
+    }
+
+    private HistamineProfile? HistamineOfWholeName(string canonicalName, FoodTraits contains)
+    {
         canonicalName = SausageNames.Respell(NutritionalYeasts.Respell(canonicalName));
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
         // ("Eis ohne Milch Walnuss") is, next to the food in front.
@@ -181,7 +190,7 @@ public sealed partial class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
-        AlternativesOf(canonicalName ?? string.Empty) is { } alternatives
+        AlternativesOf(AddingWords.Respell(canonicalName ?? string.Empty)) is { } alternatives
             ? string.Join(Or, alternatives.Select(a => AlternativeName(canonicalName!, a)))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
@@ -192,6 +201,7 @@ public sealed partial class KnowledgeBase(
             return "Zutat";
         }
 
+        canonicalName = canonicalName.Replace(AddingWords.OptionalMark, "mit oder ohne", StringComparison.Ordinal);
         var resolved = ColourOfListedFood(additives.Resolve(canonicalName));
         var listed = sighi.DisplayName(resolved);
         return OwnName(resolved, listed) ?? listed;
@@ -252,7 +262,7 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return AlternativesOf(canonicalName) is { } alternatives
+        return AlternativesOf(AddingWords.Respell(canonicalName)) is { } alternatives
             ? EitherOrSubstitutions(canonicalName, alternatives, context)
             : SingleSubstitutions(canonicalName, rawText, context);
     }

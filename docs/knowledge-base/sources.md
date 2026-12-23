@@ -111,7 +111,11 @@
   (gluten-free pasta: depending on the product with egg, so only `Gluten`).
 - Purpose ("zum Anbraten"), replaced ingredient ("statt Hähnchen") and exclusion
   ("ohne Weizen") do not count as content. An exclusion ends at a later "mit": "Müsli ohne Nüsse
-  mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. The histamine
+  mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. "inkl.",
+  "plus", "samt", "auf" and the like behind an "ohne" are read as that "mit" (`AddingWords`); a "+" is not,
+  because "ohne Ei + Milch" mostly leaves out both. What stands behind "mit oder ohne" depends on the
+  product. Of a food and what is added to it the stricter histamine rating counts ("Tomate ohne Haut mit
+  Reis"), and an unrated one leaves it open. The histamine
   entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,
   not as sugar). A qualifier behind that "mit" describes only the food it stands with ("Quiche ohne
   Speck mit veganer Sahne" keeps the milk of the quiche), and so does a species there ("Schnitzel

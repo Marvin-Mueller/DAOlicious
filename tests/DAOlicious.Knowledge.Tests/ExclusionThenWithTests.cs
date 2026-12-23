@@ -4,7 +4,7 @@ using Xunit;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// "ohne …" ends at a later "mit": the food behind it is in the line ("Brot ohne Zucker mit
+/// "ohne …" ends at a later "mit" or another word that adds a food: the food behind it is in the line ("Brot ohne Zucker mit
 /// Haselnüssen"), and what is left out never rates it.
 /// </summary>
 public sealed class ExclusionThenWithTests
@@ -277,6 +277,101 @@ public sealed class ExclusionThenWithTests
     [InlineData("Reis ohne Butter mit Schokolade", FoodTraits.Milk)]
     public void ProductLeftOut_KeepsWhatTheAddedFoodMayContain(string line, FoodTraits open) =>
         Assert.Equal(open, MatchWithName(line).MayContain & open);
+
+    /// <summary>Every word that adds a food ends the exclusion as "mit" does.</summary>
+    [Theory]
+    [InlineData("inkl.")]
+    [InlineData("inklusive")]
+    [InlineData("einschl.")]
+    [InlineData("einschließlich")]
+    [InlineData("zzgl.")]
+    [InlineData("zuzüglich")]
+    [InlineData("plus")]
+    [InlineData("samt")]
+    [InlineData("mitsamt")]
+    [InlineData("nebst")]
+    [InlineData("dazu")]
+    [InlineData("auf")]
+    [InlineData("Plus 20 g")]
+    public void AddingWord_CountsLikeMit(string word)
+    {
+        string[] lines =
+        [
+            "Müsli ohne Zucker # Nüsse", "Müsli ohne Nüsse # Mandeln", "Müsli ohne Nüsse, # Mandeln", "Brot (ohne Zucker # Sesam)",
+            "Schnitzel ohne Panade # Hühnerbrühe", "Schnitzel ohne Panade # veganer Sauce", "Tomate ohne Haut # Reis", "Suppe ohne Fleisch # Speck und Käse",
+        ];
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+        Assert.All(lines, line =>
+        {
+            var (added, with) = (line.Replace("#", word, StringComparison.Ordinal), line.Replace("#", "mit", StringComparison.Ordinal));
+            var (match, expected) = (MatchWithName(added), MatchWithName(with));
+
+            Assert.Equal((expected.Contains, expected.MayContain, expected.Lactose), (match.Contains, match.MayContain, match.Lactose));
+            Assert.Equal(kb.LookupProfile(with, with), kb.LookupProfile(added, added));
+            Assert.Equal(kb.GapOf(with, with), kb.GapOf(added, added));
+        });
+    }
+
+    [Theory]
+    [InlineData("Müsli ohne Zucker inkl. Nüsse", FoodTraits.TreeNuts)]
+    [InlineData("Brot ohne Zucker plus Nüsse", FoodTraits.TreeNuts)]
+    [InlineData("Granola ohne Zucker plus Mandeln", FoodTraits.TreeNuts | FoodTraits.Almond)]
+    [InlineData("Quiche ohne Speck auf Mürbeteig mit Sesam", FoodTraits.Gluten | FoodTraits.Sesame)]
+    public void FoodAfterAnAddingWord_IsInTheLine(string line, FoodTraits expected) =>
+        Assert.Equal(expected, MatchWithName(line).Contains & expected);
+
+    /// <summary>"auf veganer Basis" says how the whole food is made.</summary>
+    [Fact]
+    public void OnVeganBasis_AddsNoFood() =>
+        Assert.False(MatchWithName("Quiche ohne Speck, auf veganer Basis").Contains.HasFlag(FoodTraits.Milk));
+
+    [Theory]
+    [InlineData("Müsli mit oder ohne Nüsse", FoodTraits.TreeNuts)]
+    [InlineData("Müsli mit/ohne Nüsse", FoodTraits.TreeNuts)]
+    [InlineData("Müsli ohne oder mit Nüssen", FoodTraits.TreeNuts)]
+    [InlineData("Müsli (mit bzw. ohne Mandeln)", FoodTraits.TreeNuts | FoodTraits.Almond)]
+    [InlineData("Reis, mit und ohne Sesam", FoodTraits.Sesame)]
+    [InlineData("Brot ohne Zucker mit oder ohne Sellerie", FoodTraits.Celery)]
+    [InlineData("Reis mit oder ohne Käse", FoodTraits.Milk)]
+    public void WithOrWithout_DependsOnTheProduct(string line, FoodTraits open)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(FoodTraits.None, match.Contains & open);
+        Assert.Equal(open, match.MayContain & open);
+    }
+
+    /// <summary>What may be added says nothing about the food in front: neither its animal nor whether it is vegan.</summary>
+    [Theory]
+    [InlineData("Schnitzel mit oder ohne Hühnerbrühe", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Schnitzel mit oder ohne vegane Sauce", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("filet mit oder ohne haut", FoodTraits.Meat | FoodTraits.Fish)]
+    public void WithOrWithout_LeavesTheFoodInFrontAlone(string line, FoodTraits expected)
+    {
+        var match = Matcher.Match(line, line);
+
+        Assert.Equal(expected, (match.Contains | match.MayContain) & expected);
+    }
+
+    /// <summary>The stricter food counts, whichever of the two the name ends with.</summary>
+    [Theory]
+    [InlineData("tomate ohne haut mit reis")]
+    [InlineData("tomate ohne haut plus reis")]
+    [InlineData("reis ohne salz plus tomate")]
+    [InlineData("reis mit oder ohne tomate")]
+    [InlineData("tomate mit oder ohne reis")]
+    [InlineData("tomate mit oder ohne haut")]
+    public void Histamine_TakesTheStricterOfFoodAndAddition(string name)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.Equal(kb.LookupProfile("tomate")!.Histamine.Class, kb.LookupProfile(name)!.Histamine.Class);
+        Assert.NotEqual(ToleranceClass.WellTolerated, kb.LookupProfile(name)!.Histamine.Class);
+    }
+
+    [Fact]
+    public void WithOrWithout_StaysReadable() =>
+        Assert.Equal("Müsli mit oder ohne nüsse", KnowledgeBase.Create(TestSighi.Load()).DisplayName("müsli mit oder ohne nüsse"));
 
     [Theory]
     [InlineData("Reis ohne Milch mit Schokolade", FoodTraits.Milk)]
