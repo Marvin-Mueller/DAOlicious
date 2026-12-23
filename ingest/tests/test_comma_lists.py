@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from daolicious_ingest.either_or import named_foods
+from daolicious_ingest.either_or import is_joined, named_foods
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import build_ingredient_signals
 
@@ -35,6 +35,19 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         ("Butter, Zucker, Hokuspokus", "butter und zucker und hokuspokus"),
         ("rot gefärbte, hart gekochte Eier, Salz", "hart gekochte eier und salz"),
         ("Salz, Pfeffer, Salz", "salz und pfeffer"),
+        # Behind meat "Nuss" is the cut, behind anything else a nut.
+        ("Schokolade, Nuss", "schokolade und nuss"),
+        # What makes a food lactose-free must stay with that food, the others are rated without it.
+        ("200 ml Rahm, laktosefrei, Zucker", "laktosefrei rahm und zucker"),
+        ("200 ml Rahm (laktosefrei), Zucker", "laktosefrei rahm und zucker"),
+        ("Rahm, Laktosefrei, Zucker", "laktosefrei rahm und zucker"),
+        ("Zucker, Rahm (laktosefrei)", "zucker und laktosefrei rahm"),
+        ("Rahm, Butter, laktosefrei", "rahm und laktosefrei butter"),
+        ("Joghurt, vegan, Zucker", "vegan joghurt und zucker"),
+        ("laktosefreier Rahm, Zucker", "laktosefreier rahm und zucker"),
+        ("Rahm, laktosefreie Milch", "rahm und laktosefreie milch"),
+        ("Milch, laktosefreie Milch, Zucker", "laktosefreie milch und zucker"),
+        ("Sahne, saure Sahne", "sahne und saure sahne"),
     ],
 )
 def test_every_listed_food_is_named(line: str, name: str) -> None:
@@ -64,6 +77,17 @@ def test_every_listed_food_is_named(line: str, name: str) -> None:
         ("Kuchen ohne Ei, mit Butter oder Margarine", "kuchen ohne ei"),
         ("Butter, Zimmertemperatur", "butter"),
         ("Butter oder Margarine, weich", "butter oder margarine"),
+        ("Milch, laktosefreie Milch", "milch"),
+        ("Rahm (laktosefrei)", "rahm"),
+        ("Weissbrot, Rinde entfernt", "weissbrot"),
+        ("Thunfisch, Dose im eigenen Saft", "thunfisch"),
+        ("Paprika, Schote rot", "paprika"),
+        ("Butter, Flocken", "butter"),
+        ("Butter und Mehl, Form", "butter und mehl"),
+        ("Pfeffer, Mühle", "pfeffer"),
+        ("Kalbsschnitzel, Nuss", "kalbsschnitzel"),
+        ("Schokolade, 70 % Kakao", "schokolade"),
+        ("Schokolade, 70% Kakao", "schokolade"),
         ("Stilton (Käse; z. B. Blauer), zerbröckelt siehe «Gewusst warum»)", "stilton"),
     ],
 )
@@ -91,3 +115,25 @@ def test_a_listed_food_counts_for_the_role_of_its_line() -> None:
     )
     assert signals.in_title
     assert signals.step_mention_ratio == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize(
+    ("name", "joined"),
+    [
+        ("tomate und zwiebel", True),
+        ("tomate oder zwiebel", False),
+        ("salz- und pfeffermischung", False),
+        ("tomate", False),
+        ("", False),
+    ],
+)
+def test_is_joined(name: str, joined: bool) -> None:
+    assert is_joined(name) is joined
+
+
+def test_a_food_of_a_joined_line_keeps_its_word_from_other_lines() -> None:
+    line = parse_ingredient("Frühlingszwiebeln")
+    signals = build_ingredient_signals(
+        line, 0, 2, 100.0, "Salat", "zwiebel schneiden.", [line.name, "zwiebel und salz"]
+    )
+    assert signals.step_mention_ratio == 0.0

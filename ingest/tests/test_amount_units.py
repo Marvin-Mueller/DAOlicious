@@ -101,3 +101,19 @@ def test_golden_roles(recipe: dict) -> None:
         assert roles[name] == "supporting", (name, roles)
     for name in recipe.get("not_defining", []):
         assert roles[name] != "defining", (name, roles)
+
+
+@pytest.mark.parametrize(
+    ("line", "grams"),
+    [
+        ("1 l Wasser, Salz", 0.0),
+        ("3 Eier, Salz", 180.0),
+        ("2 Knoblauchzehen, Zwiebel", 10.0),
+        ("1 Pck. Vanillezucker, Zimt", 10.0),
+        ("1 Zwiebel, Eier", 100.0),
+        # "und" shares the amount, so the water does not hide the milk.
+        ("2 dl Wasser und Milch", 200.0),
+    ],
+)
+def test_the_amount_belongs_to_the_first_food(line: str, grams: float) -> None:
+    assert line_grams(parse_ingredient(line)) == pytest.approx(grams)

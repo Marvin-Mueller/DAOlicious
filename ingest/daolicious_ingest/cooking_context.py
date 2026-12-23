@@ -30,6 +30,10 @@ Signals (in priority order)
 0. A tomato base that eggs are cooked in (shakshuka) is the dish itself: 'any', so no
    sauce swap applies (see ``_TOMATO_BASE``). Passata is otherwise always a sauce base.
 
+A line of several foods ("Sahne, Vanillezucker") takes the signals of all of them, except of
+salt, pepper, sugar and the like next to another food: "mit Salz bestreuen" says nothing about
+the butter of "Butter, Salz".
+
 Conservative by design: no signal, or a tie between contexts, yields 'any'.
 A wrong specific context could suggest an unsuitable substitution (oil instead
 of butter in a cake), whereas 'any' only falls back to the generic entries.
@@ -45,7 +49,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from daolicious_ingest.either_or import alternatives
+from daolicious_ingest.either_or import NO_LOAD, SEASONED_TOGETHER, named_foods
 from daolicious_ingest.name_mentions import umlaut_last
 
 ANY = "any"
@@ -205,6 +209,8 @@ _HALF_NUT = re.compile(r"^halbe[nrs]?\s+(?=\w*n[uü]ss)")
 _NUT_PIECE = re.compile(
     r"(nuss|mandel|cashew|pistazie)n?(?:kern(?:e|en)?|(?:kern)?hälften?|stück(?:e|en|chen)?)$"
 )
+# Steps say just "die Sahne" for "laktosefreie Sahne".
+_FREE_FROM = re.compile(r"^(?:(?:la[kc]tosefrei|glutenfrei|vegan|pflanzlich)(?:e[nrs]?)?\s+)+")
 # What a food is packed in ("Thunfisch in Öl", "Thon im eigenen Saft"): steps say just "Thunfisch".
 # Never a sauce it comes in: "in Tomatensauce" is part of the dish.
 _PACKED_IN = re.compile(
@@ -270,8 +276,10 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
     """
     name = (canonical_name or "").strip().lower()
     context = _named_context(raw_line, name, instructions)
-    if context == SAUCE and _KEPT_FISH.search(name) and not _in_hot_sauce(name, instructions):
-        return ANY
+    if context == SAUCE:
+        fish = [f for f in named_foods(name) if _KEPT_FISH.search(f)]
+        if fish and not _in_hot_sauce(fish, instructions):
+            return ANY
     if context == RAW_TOPPING and _SESAME_OIL.search(name) and _oil_gets_hot(instructions):
         return ANY
     return context
@@ -287,13 +295,13 @@ def _named_context(raw_line: str, name: str, instructions: Sequence[str]) -> str
     if not name or not instructions:
         return ANY
 
-    mention = _mention(name, instructions)
-
-    if _is_cream(name) and _is_whipped(mention, instructions):
+    foods = _telling_foods(name)
+    if any(_is_cream(f) and _is_whipped(_mention([f], instructions), instructions) for f in foods):
         return RAW_TOPPING
-    if _is_whipped_egg_white(name, mention, instructions):
+    if any(_is_whipped_egg_white(f, _mention([f], instructions), instructions) for f in foods):
         return BAKING if _is_baked(instructions) else RAW_TOPPING
 
+    mention = _mention(foods, instructions)
     counts: dict[str, int] = dict.fromkeys(_KEYWORD_PATTERNS, 0)
     for sentence in _sentences(instructions):
         if not mention.search(sentence):
@@ -309,11 +317,17 @@ def _named_context(raw_line: str, name: str, instructions: Sequence[str]) -> str
     return winners[0] if len(winners) == 1 else ANY
 
 
-def _in_hot_sauce(name: str, instructions: Sequence[str]) -> bool:
+def _telling_foods(name: str) -> list[str]:
+    """The foods of the line whose steps say how it is used; the seasonings only when alone."""
+    foods = named_foods(name)
+    return [f for f in foods if f not in NO_LOAD | SEASONED_TOGETHER] or foods
+
+
+def _in_hot_sauce(fish: Sequence[str], instructions: Sequence[str]) -> bool:
     """Whether the fish simmers in the step that names it, or a sauce of the recipe is cooked."""
     if not instructions:
         return False
-    mention = _mention(name, instructions)
+    mention = _mention(fish, instructions)
     return any(
         _SIMMERS.search(step)
         for step in map(str.lower, filter(None, instructions))
@@ -357,22 +371,21 @@ def eggs_cooked_in_base(instructions: Sequence[str]) -> bool:
     )
 
 
-def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
-    """The pattern that finds the ingredient in a step.
+def _mention(foods: Sequence[str], instructions: Sequence[str]) -> re.Pattern[str]:
+    """The pattern that finds any of the line's foods in a step.
 
     A step rarely repeats how the nut was cut ("gemahlene mandeln" is just "die Mandeln",
     "walnusskerne" are "die Walnüsse") or what a food was packed in, so the bare noun counts
     too, but only when no step uses the full name: with "gemahlene Mandeln" in the dough and
     "Mandeln" on top, the bare noun may be the other line.
     """
-    parts = alternatives(name)
-    full = _whole_word(parts)
-    if any(full.search(s) for s in _sentences(instructions)):
-        return full
-    return _whole_word([_bare_noun(part) for part in parts])
+    sentences = _sentences(instructions)
+    in_full = {f for f in foods if any(_whole_word([f]).search(s) for s in sentences)}
+    return _whole_word([f if f in in_full else _bare_noun(f) for f in foods])
 
 
 def _bare_noun(name: str) -> str:
+    name = _FREE_FROM.sub("", name)
     uncut = _HALF_NUT.sub("", _CUT_ADJECTIVES.sub("", _PACKED_IN.sub("", name)))
     return _NUT_PIECE.sub(r"\1", uncut)
 

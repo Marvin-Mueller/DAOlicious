@@ -219,7 +219,11 @@ with "und" by the parser (`comma_lists.py`), so it is rated the same way. A comm
 note stays one: no noun behind it ("fein gehackt"), a part or cut of the food ("Zitrone, Saft",
 "Lachs, Filet"), or an opening word ("vom", "ohne", "Sorte", "z. B."). At least one food behind the
 comma must be known by its department; an unknown noun next to it is a gap. "oder" inside a list
-is read as "und", because it is open which foods the choice covers.
+is read as "und", because it is open which foods the choice covers. "laktosefrei", "vegan" and
+"pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
+zucker"), so they hold for that food and not for the others. A kind behind its generic name ("Käse,
+Parmesan", "Wein, Rotwein") is read as two foods: the rating is on the safe side, but a generic
+word nobody rated keeps its gap although the line says which kind it is.
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in

@@ -263,7 +263,7 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     # The joined name must not count as another line: the last part its own alternatives share
     # ("hackfleisch" in "rinderhackfleisch oder schweinehackfleisch") would name none of them.
     own_name = ingredient.name.strip().lower()
-    others = [o for o in other_names if o.strip().lower() != own_name]
+    others = [f for o in other_names if o.strip().lower() != own_name for f in named_foods(o)]
     in_title = any(
         ingredient_matches_title(n, title, others) for n in names
     ) and not names_only_a_companion(names, title, others)

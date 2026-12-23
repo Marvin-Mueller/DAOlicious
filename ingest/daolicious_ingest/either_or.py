@@ -1,9 +1,11 @@
 """Either-or names ("tomate oder peperoni"): their alternatives and the bracket word lists.
 
 The knowledge base rates each alternative of such a line on its own (sources.md, "Either-or
-lines"); the ingest steps that look for the food in the title and the steps (structural role,
-cooking context, heat) must likewise treat a mention of any alternative as a mention of the
-line, or a joined name that never appears in the text would lose its role and heat.
+lines"), and each food of a line joined with "und". The ingest steps that look for the food in
+the title and the steps (structural role, cooking context, heat, split point) must likewise look
+for every food of the line (``named_foods``), or a joined name that never appears in the text
+would lose its role, context and heat. A choice is one food in the pan, so any alternative
+stands for the line; foods joined with "und" are all in the dish, so heat judges each of them.
 """
 
 from __future__ import annotations
@@ -112,6 +114,11 @@ SEASONED_TOGETHER = frozenset(
 )
 
 
+# Neither an allergen nor a load, and never swapped: next to another food of the line they say
+# nothing about it ("Äpfel, Zucker").
+NO_LOAD = frozenset({"salz", "meersalz", "zucker", "wasser"})
+
+
 def names_one_food(name: str) -> bool:
     """True when the canonical *name* of an alternative names one food the line can join.
 
@@ -155,3 +162,8 @@ def named_foods(canonical_name: str) -> list[str]:
         joined = _AND_RE.split(part)
         foods.extend([part] if any(p.endswith("-") for p in joined) else joined)
     return foods
+
+
+def is_joined(canonical_name: str) -> bool:
+    """True when the line names several foods that all go into the dish, not only a choice."""
+    return len(named_foods(canonical_name)) > len(alternatives(canonical_name))

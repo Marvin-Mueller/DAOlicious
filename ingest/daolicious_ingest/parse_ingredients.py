@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.comma_lists import listed_foods
+from daolicious_ingest.comma_lists import lactose_free_as_note, listed_foods
 from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
@@ -289,7 +289,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
     alternative = _bracket_alternative(remainder)
-    if listed := listed_foods(_skip_adjective_parts(_drop_parens(remainder)), _name_in_list):
+    in_list = _skip_adjective_parts(_drop_parens(lactose_free_as_note(remainder)))
+    if listed := listed_foods(in_list, _name_in_list):
         name = listed
     elif name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
