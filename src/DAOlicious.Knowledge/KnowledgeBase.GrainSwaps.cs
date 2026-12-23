@@ -51,7 +51,10 @@ public sealed partial class KnowledgeBase
         // Crumbs are the breading of "panierte Nudeln mit Paniermehl", not its pasta. Without a coating the
         // other words mostly describe the flour ("Mehl mit Backpulver", "Brösel aus altem Brot").
         { Grain: GrainRole.Flour } when line.Entries.Any(e => e.Coating) =>
-            entry.Bake ? !entry.Coating : entry.Grain == GrainRole.None && entry.Contains.HasFlag(FoodTraits.Gluten),
+            entry.Bake
+                ? !entry.Coating
+                : (entry.Grain == GrainRole.None || entry.Grain.HasFlag(GrainRole.Whole))
+                    && (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Gluten),
         _ => entry.Bake,
     };
 

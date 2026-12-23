@@ -1,0 +1,56 @@
+@using DAOlicious.Web.Recipes
+
+@* One choice per line (docs/features/split-portion.md): kept for the recipe, it replaces a substitute
+   pick of the line and shows in the ingredient list, the shopping list and the cooking mode. For a
+   taste it only shows in the cooking mode and leaves the line's substitute alone. *@
+<form class="split-offer__pick" method="post" action="/recipes/choose-split" data-enhance>
+    <AntiforgeryToken />
+    <input type="hidden" name="recipeId" value="@RecipeId" />
+    @foreach (var original in Originals)
+    {
+        <input type="hidden" name="original" value="@original" />
+    }
+    @if (TastePeople.Count > 0)
+    {
+        <input type="hidden" name="taste" value="true" />
+        @foreach (var person in TastePeople)
+        {
+            <input type="hidden" name="person" value="@person.Id" />
+        }
+    }
+    @if (RecipeVersion.Normalize(VersionRaw) is { } version)
+    {
+        <input type="hidden" name="version" value="@version" />
+    }
+    @if (Untranslated == "1")
+    {
+        <input type="hidden" name="untranslated" value="1" />
+    }
+    <input type="hidden" name="split" value="@(Picked ? "false" : "true")" />
+    @if (Picked)
+    {
+        <span>@T["Split.Picked"]</span>
+        <button type="submit" class="btn btn--quiet" data-testid="split-unpick">@T["Split.Unpick"]</button>
+    }
+    else
+    {
+        <button type="submit" class="btn btn--secondary" data-testid="split-pick">@T["Split.Pick"]</button>
+    }
+</form>
+
+@code {
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Canonical names of the lines the choice is kept for.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Originals { get; set; } = [];
+
+    /// <summary>Whose dislike or "likes it mild" it is for (<see cref="TasteSplit"/>); empty = for what somebody does not tolerate.</summary>
+    [Parameter] public IReadOnlyList<DAOlicious.Domain.PersonProfile> TastePeople { get; set; } = [];
+
+    // The text the page shows, so the post checks and returns to the same one.
+    [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)] private string? VersionRaw { get; set; }
+    [SupplyParameterFromQuery(Name = "original")] private string? Untranslated { get; set; }
+
+    /// <summary>The household takes this portion out for the recipe.</summary>
+    [Parameter] public bool Picked { get; set; }
+}

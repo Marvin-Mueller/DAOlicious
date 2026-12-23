@@ -6,7 +6,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// "One pot, two portions" on the recipe page (ADR 0076, docs/plans/split-portion.md): the "why?"
+/// "One pot, two portions" on the recipe page (ADR 0076, docs/features/split-portion.md): the "why?"
 /// row offers to take the affected person's portion out before the line goes in.
 /// </summary>
 public sealed class SplitOfferTests : IDisposable

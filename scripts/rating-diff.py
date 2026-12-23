@@ -21,7 +21,12 @@ wording to WORDINGS when a review finds one that is missing.
 Groups: LOST and GAP GONE are almost always bugs; in the others look at the names in brackets
 (old > new) for a food that is missing or misread. A line is compared as a whole: when a food
 disappears next to another one with the same load, only NAME LOST shows it.
-Histamine classes are never printed; do not add them by hand in public texts (ADR 0016).
+WEAKER also names traits that are forgiven now (small dose, cooked away) and substitutes that
+carry less.
+Without the full histamine list (data/sighi-cache.json) lost histamine ratings mostly stay
+unseen; the last line then says so.
+"histamine milder" is all the output says about the private list, whatever changed (class,
+freshness, a substitute); do not add the details by hand in public texts (ADR 0016).
 """
 
 from __future__ import annotations
@@ -89,6 +94,7 @@ WORDINGS = (
 )
 HISTAMINE = ["WellTolerated", "Uncertain", "Avoid"]
 LACTOSE = ["None", "Low", "High"]
+SMALL_WORDS = {"und", "oder", "mit", "in", "im", "ohne", "zum", "zur", "für", "aus", "von", "vom"}
 
 # Runs inside each version with that version's ingest package.
 RATE = """
@@ -133,13 +139,15 @@ def shared(path: str) -> Path | None:
     return next((tree / path for tree in (ROOT, main) if (tree / path).is_file()), None)
 
 
+def histamine_list() -> str:
+    given = os.environ.get("DAOLICIOUS_SIGHI_CACHE")
+    return given or str(shared("data/sighi-cache.json") or ROOT / "data/sighi-demo.json")
+
+
 def rate(tree: Path, lines: list[str]) -> list[dict[str, Any]]:
     env = {**os.environ, "PYTHONPATH": str(tree / "ingest")}
     env.pop("DAOLICIOUS_CLI_DIR", None)
-    env.setdefault(
-        "DAOLICIOUS_SIGHI_CACHE",
-        str(shared("data/sighi-cache.json") or ROOT / "data/sighi-demo.json"),
-    )
+    env["DAOLICIOUS_SIGHI_CACHE"] = histamine_list()
     python = shared("ingest/.venv/bin/python")
     done = subprocess.run(
         [str(python or sys.executable), "-c", RATE],
@@ -175,8 +183,72 @@ def summary(ingredients: list[dict[str, Any]], flags: list[dict[str, Any]]) -> d
         "contains": union("contains"),
         "may": union("may_contain"),
         "gap": sorted({f["gap"] for f in flags if f.get("gap")}),
-        "swaps": {s["to_display"] for f in flags for s in f.get("alternatives") or []},
+        "swaps": {
+            s["to_display"]: swap_load(s) for f in flags for s in f.get("alternatives") or []
+        },
+        "forgiven": forgiven(flags),
     }
+
+
+def forgiven(flags: list[dict[str, Any]]) -> dict[str, set[str]]:
+    """Loads of a line the runtime forgives for some people (VerdictRule), with the reason.
+
+    Only when every food with that load has the reason: one that has not keeps the line strict.
+    """
+
+    def reasons(flag: dict[str, Any]) -> dict[str, set[str]]:
+        small = {t for t, dose in (flag.get("doses") or {}).items() if dose == "small"}
+        cooked = set(flag.get("heat_labile") or []) if flag.get("heat") == "heated" else set()
+        # Freshness never forgives the strictest class (VerdictRule).
+        fresh = flag.get("freshness_dependent") and flag["histamine_class"] != HISTAMINE[-1]
+        return {
+            "small dose": small,
+            "cooked away": cooked,
+            "fresh": {"histamine"} if fresh else set(),
+        }
+
+    def loads(flag: dict[str, Any]) -> set[str]:
+        histamine = {"histamine"} if flag["histamine_class"] != HISTAMINE[0] else set()
+        return {*(flag.get("contains") or []), *(flag.get("may_contain") or []), *histamine}
+
+    found: dict[str, set[str]] = {}
+    for load in {load for f in flags for load in loads(f)}:
+        carrying = [reasons(f) for f in flags if load in loads(f)]
+        for reason in carrying[0]:
+            if all(load in r[reason] for r in carrying):
+                found.setdefault(reason, set()).add(load)
+    return found
+
+
+def swap_load(swap: dict[str, Any]) -> dict[str, Any]:
+    """What a substitute still carries; nothing when it solves everything."""
+    left = swap.get("remaining") or {}
+    return {
+        "histamine": left.get("histamine_class", HISTAMINE[0]),
+        "fresh": bool(left.get("freshness_dependent")),
+        "lactose": left.get("lactose", LACTOSE[0]),
+        "contains": set(left.get("contains") or []),
+        "may": set(left.get("may_contain") or []),
+        "cooked": set(swap.get("cooked_away") or []),
+    }
+
+
+def milder_swap(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """What a substitute lost of its load; histamine comes as the bare word (see compare)."""
+    carried = old["contains"] | old["may"]
+    fresh = (
+        old["histamine"] != HISTAMINE[0]
+        and new["fresh"]
+        and not old["fresh"]
+        and new["histamine"] != HISTAMINE[-1]
+    )
+    return [
+        *(["histamine"] if fresh or milder(old["histamine"], new["histamine"], HISTAMINE) else []),
+        *(["less lactose"] if milder(old["lactose"], new["lactose"], LACTOSE) else []),
+        *(f"no {t}" for t in sorted(carried - new["contains"] - new["may"])),
+        *(f"{t} only may" for t in sorted(old["contains"] & new["may"] - new["contains"])),
+        *(f"{t} cooked away" for t in sorted((new["cooked"] - old["cooked"]) & carried)),
+    ]
 
 
 def milder(old: str, new: str, order: list[str]) -> bool:
@@ -188,11 +260,24 @@ def milder(old: str, new: str, order: list[str]) -> bool:
 def compare(old: dict[str, Any], new: dict[str, Any]) -> tuple[str, str] | None:
     """The group a line belongs to and what changed; None when nothing got milder.
 
-    Histamine classes are left out on purpose: with the full list they are private (ADR 0016),
-    and this output ends up in pull requests.
+    Everything the histamine list says about a food is private (ADR 0016), and this output ends up
+    in pull requests. So a class, the freshness mark and what a substitute carries all read
+    "histamine milder", without saying which of them changed.
     """
+    kept = sorted(old["swaps"].keys() & new["swaps"].keys())
+    swaps = {s: milder_swap(old["swaps"][s], new["swaps"][s]) for s in kept}
+    now = {
+        reason: (loads - old["forgiven"].get(reason, set()))
+        & (old["contains"] | old["may"] | {"histamine"})
+        for reason, loads in new["forgiven"].items()
+    }
+    histamine = (
+        milder(old["histamine"], new["histamine"], HISTAMINE)
+        or (old["histamine"] != HISTAMINE[0] and bool(now.get("fresh")))
+        or any("histamine" in changes for changes in swaps.values())
+    )
     lost = [f"-{t}" for t in sorted(old["contains"] - new["contains"] - new["may"])]
-    if milder(old["histamine"], new["histamine"], HISTAMINE):
+    if histamine:
         lost.append("histamine milder")
     if milder(old["lactose"], new["lactose"], LACTOSE):
         lost.append(f"lactose {old['lactose']} > {new['lactose']}")
@@ -202,14 +287,29 @@ def compare(old: dict[str, Any], new: dict[str, Any]) -> tuple[str, str] | None:
         return "GAP GONE", ", ".join(sorted(gone))
     weaker = [f"{t} only may" for t in sorted(old["contains"] & new["may"] - new["contains"])]
     weaker += [f"-may {t}" for t in sorted(old["may"] - new["may"] - new["contains"])]
+    weaker += [f"{t} now {r}" for r, loads in now.items() if r != "fresh" for t in sorted(loads)]
+    weaker += [f"{s}: {', '.join(changes)}" for s, changes in swaps.items() if changes]
     if weaker:
         return "WEAKER", ", ".join(weaker)
-    if swaps := old["swaps"] - new["swaps"]:
-        return "SWAP LOST", ", ".join(sorted(swaps))
+    if gone := old["swaps"].keys() - new["swaps"].keys():
+        return "SWAP LOST", ", ".join(sorted(gone))
     # Another food on the line with the same load hides a lost one from the checks above.
-    if words := [w for w in re.findall(r"[^\W\d_]{4,}", old["name"]) if w not in new["name"]]:
+    if words := lost_words(old["name"], new["name"]):
         return "NAME LOST", ", ".join(words)
     return None
+
+
+def lost_words(old: str, new: str) -> list[str]:
+    """Words of the old name without a match in the new one; only a plural ending may differ ("tomate(n)")."""
+
+    def words(name: str) -> list[str]:
+        return [w for w in re.findall(r"[^\W\d_]{2,}", name.lower()) if w not in SMALL_WORDS]
+
+    def same(a: str, b: str) -> bool:
+        short, long = sorted((a, b), key=len)
+        return a == b or (len(short) > 2 and long in {short + end for end in ("n", "e", "er", "s")})
+
+    return [w for w in words(old) if not any(same(w, n) for n in words(new))]
 
 
 def main() -> int:
@@ -286,6 +386,8 @@ def main() -> int:
             print("\n".join(rows if args.all else rows[:40]))
     counts = ", ".join(f"{group.lower()} {len(rows)}" for group, rows in groups.items())
     print(f"\n{len(pairs)} lines against {base[:9]}: {changed} read or rated differently; {counts}")
+    if Path(histamine_list()).name == "sighi-demo.json":
+        print("demo list used: lost histamine ratings are NOT covered")
     return 0
 
 

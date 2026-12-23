@@ -1,5 +1,5 @@
 {
-  "_comment": "Golden split points (ADR 0076, plan split-portion stage 1). Own short recipes, one per rule: names, amounts and roles only. 'splits' maps a canonical name to its expected split ({step, at}, step 1-based) or null. A wrong or extra split is a false positive and fails the test (a split puts a line into or keeps it out of a portion); a missing one only lowers the reported recall.",
+  "_comment": "Golden split points (ADR 0076, features/split-portion.md). Own short recipes, one per rule: names, amounts and roles only. 'splits' maps a canonical name to its expected split ({step, at}, step 1-based) or null. A wrong or extra split is a false positive and fails the test (a split puts a line into or keeps it out of a portion); a missing one only lowers the reported recall.",
   "recipes": [
     {
       "title": "Pasta mit Zucchini und Crème fraîche",
