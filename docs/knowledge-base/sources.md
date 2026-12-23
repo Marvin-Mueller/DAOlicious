@@ -163,6 +163,13 @@ them, so the line must not become two lines with two amounts.
   only its own load (note "Das Rezept lässt die Wahl"), then the curated swaps of each
   alternative. A person for whom one alternative fits gets "with adjustment", someone for
   whom both fit stays green.
+- A note adds to its own alternative (`FoodNotes.OfAlternatives`): "Essiggurken (mit Sellerie)
+  oder Tomaten" contains celery, picking the gherkins keeps it, picking the tomatoes does not.
+  A note between the joiner and a food ("Tomaten oder (mit Sellerie) Essiggurken") belongs to that food.
+  What follows a comma behind the last alternative counts for all of them, and so does every note
+  when an alternative is not found in the line. The pick brings only
+  the load of its own note: "Reis (mit Butter) oder Milch" leaves the rice with little lactose. A note never takes anything away: in "Sahne
+  oder Milch, laktosefrei" it is open which one is meant.
 - Split only when every part is known on its own; otherwise the line stays one name
   ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact
   histamine entry or alias, or a neutral food, is never split.
@@ -304,6 +311,14 @@ allergens and its lactose (`FoodNotes`): "(vegan)" or "ohne Sellerie" behind the
 food of the line, a note in brackets in front of "in" ("Nudeln (glutenfrei) in Salzwasser") only for
 the food it follows. "Zwiebeln in Öl eingelegt" are pickles, so their histamine stays open. A swap of one food never claims to
 settle what another food of the line brings ("Salami in Rotwein").
+A free-from word ("glutenfrei", "vegan", "laktosefrei", "ungeschwefelt" ...) counts for its own food only
+(`TraitMatcher.OwnFood.cs`): "glutenfreie Nudeln und Paniermehl" holds the gluten of the crumbs, and "Schnitzel mit
+veganer Sauce" the meat. Foods are told apart at "und", "mit", "plus", commas and the like. A word with an ending stands in front of its food,
+one without may stand behind it, in a bracket or behind a comma, and then speaks of the nearest food in front ("Nudeln und Paniermehl,
+glutenfrei" frees the crumbs only: too careful, not too mild). In a bracket that lists foods
+("Sauce (Sahne, vegan, Käse)") it does the same; where the bracket names one food or none, it describes the whole dish. "beides" or "alles" in front of it frees every food, and "Pizzateig mit
+glutenfreiem Mehl" is a dough made of that flour. "z. B. Penne", "in Scheiben", "2 Tage alt" and "30 % Fett" are notes
+on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands. A food that is free already gets no swap.
 A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
 "Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
 another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps

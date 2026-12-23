@@ -90,6 +90,13 @@ public sealed partial class SighiProfileRepository
             && RatedMeat(FoodInMedium.WithoutTrailing(WithoutKept(name[..pack.Index]))) is not null;
     }
 
+    /// <summary>"gehacktes", "geräuchert": says how a meat is kept and names no food.</summary>
+    internal static bool SaysOnlyHowMeatIsKept(string words)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        return WithoutKept(words).Trim().Length == 0;
+    }
+
     private static string WithoutKept(string name) =>
         KeptMeat.Aggregate(name, (rest, k) => k.Kept.Replace(rest, string.Empty)).TrimEnd();
 

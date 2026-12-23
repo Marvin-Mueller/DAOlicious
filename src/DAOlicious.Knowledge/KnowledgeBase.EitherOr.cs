@@ -79,9 +79,13 @@ public sealed partial class KnowledgeBase
             : FoodInMedium.StateBehind(alternative));
 
     /// <summary>Worst of the alternatives on every axis; null when none of them carries anything.</summary>
-    private IntoleranceProfile? EitherOrProfile(string[] alternatives)
+    private IntoleranceProfile? EitherOrProfile(string[] alternatives, string rawText)
     {
-        var profiles = alternatives.Select(a => SingleProfile(a, a)).OfType<IntoleranceProfile>().ToList();
+        // "Gurken (mit Sellerie) oder Tomaten": a note only adds to its alternative. "Laktosefrei" behind the
+        // last one may be meant for that one alone, so it takes nothing away.
+        var profiles = alternatives.Select(a => SingleProfile(a, a))
+            .Concat(alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), SingleProfile))
+            .OfType<IntoleranceProfile>().ToList();
         if (profiles.Count == 0)
         {
             return null;
@@ -106,15 +110,15 @@ public sealed partial class KnowledgeBase
     /// the line keeps its unknown gap, and only the known parts' own swaps are listed. In "oliven mit reis oder
     /// salami" the olives stay whatever the cook picks, so a swap of the salami does not settle their histamine.
     /// </summary>
-    private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, CookingContext context)
+    private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, string rawText, CookingContext context)
     {
         var known = alternatives.Where(Known).ToArray();
-        var picks = known.Length < alternatives.Length ? [] : alternatives.Select(a => new Substitution(
+        var picks = known.Length < alternatives.Length ? [] : alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), (a, note) => new Substitution(
             canonicalName,
             AlternativeName(canonicalName, a),
             CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
         {
-            Fixes = new SubstitutionFixes(true, true, ~FoodTraits.None, a),
+            Fixes = FixesOfPick(a, note),
         });
         List<LineFood> inFront = WithWord().IsMatch(alternatives[0]) ? [.. FoodsSideBySide(alternatives[0]).SkipLast(1)] : [];
         var swaps = known
@@ -125,4 +129,11 @@ public sealed partial class KnowledgeBase
             .Select(s => s with { FromCanonical = canonicalName });
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
     }
+
+    /// <summary>
+    /// Picking the gherkins of "Essiggurken (mit Sellerie) oder Tomaten" leaves the celery of their note in
+    /// the dish: the pick settles the whole line and brings what its own note says.
+    /// </summary>
+    private SubstitutionFixes FixesOfPick(string alternative, string note) =>
+        new(true, true, ~FoodTraits.None, alternative) { Brings = SingleProfile(alternative, note)?.ToLoad() };
 }

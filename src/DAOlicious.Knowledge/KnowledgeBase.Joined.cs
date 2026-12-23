@@ -43,7 +43,7 @@ public sealed partial class KnowledgeBase
 
         if (KeptMeat(name) is not null)
         {
-            return BesideKeptMeat(name);
+            return BesideKeptMeat(name) is { Count: > 0 } beside ? beside : InFrontOfKeptMeat(name);
         }
 
         if (FoodInMedium.PartsAsWritten(name) is not { Count: > 0 } foods)
@@ -80,6 +80,31 @@ public sealed partial class KnowledgeBase
         var (front, meat) = (name[..end], name[(end + With.Length)..]);
         return [.. FoodsOf(new(front, front)), new(meat, meat)];
     }
+
+    /// <summary>
+    /// "Senf in Sojasauce + gehacktes Lammfleisch": the state is said of the meat alone, and the foods in front of the
+    /// joiners count too, each on its own. None when the lists rate none of them, so a word that is no food leaves the
+    /// name whole.
+    /// </summary>
+    private IReadOnlyList<FoodPart> InFrontOfKeptMeat(string name)
+    {
+        var joiners = JoinerInFront().Matches(name);
+        for (var i = joiners.Count - 1; i >= 0; i--)
+        {
+            var (front, meat) = (name[..joiners[i].Index], name[(joiners[i].Index + joiners[i].Length)..]);
+            if (KeptMeat(meat) is not null)
+            {
+                var foods = JoinerInFront().Split(front).Where(f => Lookup(f, f).Histamine is not null).ToList();
+                return foods.Count == 0 ? [] : [.. foods.SelectMany(f => FoodsOf(new(f, f))), new(meat, meat)];
+            }
+        }
+
+        return [];
+    }
+
+    /// <summary>Neither "und" (<see cref="JoinedFoods"/>) nor "oder", which are read before.</summary>
+    [GeneratedRegex(@"\s+(?:[^\p{L}\d\s()]+|plus|sowie|samt|mitsamt|nebst)\s+", RegexOptions.CultureInvariant)]
+    private static partial Regex JoinerInFront();
 
     /// <summary>A food of a split line, which may be split again; a rewritten name keeps the words it came from.</summary>
     private IReadOnlyList<FoodPart> FoodsOf(FoodPart food) => FoodAndMedium(food.Name) switch
@@ -145,7 +170,7 @@ public sealed partial class KnowledgeBase
         var parts = joined.Count == 0 ? [name] : joined;
         var split = parts.Select(FoodAndMedium).ToList();
         var isKeptMeat = parts.Any(p => KeptMeat(p) is not null);
-        if (split.All(f => f.Count == 0) && !isKeptMeat)
+        if (split.All(f => f.Count == 0) && !isKeptMeat && !Enumerable.Range(1, parts.Count - 1).Any(i => HasOwnPackInList(parts, i)))
         {
             return [];
         }
@@ -157,7 +182,7 @@ public sealed partial class KnowledgeBase
         for (var i = 0; i < parts.Count; i++)
         {
             foods.AddRange(split[i]);
-            if (split[i].Count == 0 && (FoodInMedium.NamesMedium(parts[i]) || !parts.Take(i).Any(p => OpensAList().IsMatch(p))))
+            if (split[i].Count == 0 && (HasOwnPack(parts[i]) || !IsInList(parts, i)))
             {
                 foods.Add(new(parts[i], parts[i]));
             }
@@ -168,13 +193,28 @@ public sealed partial class KnowledgeBase
 
         // "Linsen (vegan) bzw. Rindfleisch im Glas" is one name to the meat rule, whatever joins the two.
         // The note still ends the first food, so what follows it is read without it.
-        return isKeptMeat
+        return isKeptMeat && !IsOneMeatWithNote(FoodNotes.Sections(canonicalName, rawText))
             ? [.. read, .. FoodNotes.Sections(canonicalName, rawText).Select(s => new LineFood(s.Name, s.Name + said + s.Note))]
             : [.. read];
     }
 
     [GeneratedRegex(@"\s(?:ohne|für|zum|zur)\s", RegexOptions.CultureInvariant)]
     private static partial Regex OpensAList();
+
+    private static bool IsInList(IReadOnlyList<string> parts, int index) => parts.Take(index).Any(p => OpensAList().IsMatch(p));
+
+    private static bool HasOwnPack(string part) => FoodInMedium.NamesMedium(part) || FoodInMedium.NamesPackBehind(part);
+
+    /// <summary>"Nudeln ohne Ei und Sellerie im Glas" may mean celery next to the noodles; one shown too much is the safer mistake.</summary>
+    private static bool HasOwnPackInList(IReadOnlyList<string> parts, int index) => IsInList(parts, index) && HasOwnPack(parts[index]);
+
+    /// <summary>
+    /// "gehacktes (mageres) Rindfleisch", "Wurst (mit Käse) geräuchert": the note cuts the name of one meat, not two
+    /// foods. Only a single word next to how it is kept is surely one: "eingelegte (vegan) Milch + mariniertes Poulet" is not.
+    /// </summary>
+    private static bool IsOneMeatWithNote(IReadOnlyList<(string Name, string Note)> sections) =>
+        sections.Where(s => !SighiProfileRepository.SaysOnlyHowMeatIsKept(s.Name)).ToList() is [var meat]
+            && !meat.Name.Contains(' ', StringComparison.Ordinal);
 
     /// <summary>
     /// The traits of the whole line and of every food in it that lies in something. Entries that

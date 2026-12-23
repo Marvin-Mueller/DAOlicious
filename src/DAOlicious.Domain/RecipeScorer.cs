@@ -163,7 +163,8 @@ public sealed partial class RecipeScorer(
             FreshnessDependent: !fixes.Histamine && original.FreshnessDependent,
             Lactose: fixes.Lactose ? LactoseLoad.None : original.Lactose,
             Contains: original.Contains & ~fixes.RemovedTraits,
-            MayContain: original.MayContain & ~fixes.RemovedTraits);
+            MayContain: original.MayContain & ~fixes.RemovedTraits)
+            .Combine(fixes.Brings ?? IngredientLoad.Harmless);
         var restLabile = lineHeatLabile & rest.AnyTraits;
 
         if (string.IsNullOrWhiteSpace(fixes.SubstituteKey))
