@@ -31,6 +31,7 @@ test('Diary: a swiped entry goes at once, undo brings it back in its place', asy
       await swipeLeft(row);
       await expect(row).toBeHidden();
       await expect(page.locator('.notice--undo')).toContainText('Entfernt');
+      await expect(page.locator('.notice--undo > .notice__icon')).toBeVisible();
     });
     await expect(titles).toHaveCount(3);
 

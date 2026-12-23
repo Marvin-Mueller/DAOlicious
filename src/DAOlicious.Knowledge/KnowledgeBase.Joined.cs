@@ -188,7 +188,9 @@ public sealed partial class KnowledgeBase
             }
         }
 
-        var said = FoodInMedium.SaidOfTheFood(canonicalName);
+        // FoodNotes gives up when the line writes a word of the name differently ("Rindfleisch, mariniert"), and this
+        // note must not get lost with the rest.
+        var said = FoodInMedium.SaidOfTheFood(canonicalName) + TraitMatcher.OwnMarinadeIn(rawText);
         var read = foods.Zip(FoodNotes.Of(canonicalName, rawText, [.. foods.Select(f => f.Written)]), (f, note) => new LineFood(f.Name, f.Name + said + note));
 
         // "Linsen (vegan) bzw. Rindfleisch im Glas" is one name to the meat rule, whatever joins the two.

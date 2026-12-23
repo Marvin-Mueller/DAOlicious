@@ -107,10 +107,10 @@ Not linted (judgement, see the sections below): spacing, `box-shadow` and keyfra
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type roles | `--type-large-title` 34 · `title-1` 28 · `title-2` 22 · `title-3` 20 · `card-title` 15 (Fraunces) · `headline` 17 · `body` 16 · `callout` 15 · `subhead` 14 · `footnote` 13 · `caption` 12 · `tab` 11 (Hanken), `--tracking-display` | `font: var(--type-…)`; see Type roles |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
-| Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
+| Radius | `--radius-pill` · `card` 20 · `sheet` 38 · `panel` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
 | Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-enter` / `--ease-exit` (the pair for things that come and go), `--ease-soft` (calm glide), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500, `--dur-fade` 150 | feedback, state changes and page moves (see Motion); 0 with reduced-motion, except `--dur-fade` |
-| Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
+| Glass | `--glass-bg`, `--glass-bg-control`, `--glass-bg-sheet`, `--glass-filter`, `--glass-filter-sheet`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layers | `--z-local` 10 · `--z-bar` 100 · `--z-toast` 150 · `--z-skip` 200 · `--z-overlay` 300 · `--z-alert` 1000 | `z-index` above 9 only via these (± 1 with `calc()`) |
 | Mono | `--font-mono` | codes and keys only (passkey secret, version) |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
@@ -310,7 +310,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Note | `<RecipeNote>`: `.recipe-note` (`__text` with line breaks), sheet with `.input--area` | recipe page below the instructions, only when there is a note; "Add a note" is a row of the more sheet |
 | Photos and videos | `<RecipeMedia>`: `.media__photos` (square tiles, remove button top right), `.media__videos` (`details.media__player` loads the player only when opened, otherwise `.media__link`), upload as `.upload` with `input[data-resize]` | recipe page below the note |
 | Row that can go | `<SwipeRemove Form=… Value=…>` around the row's one element, in an `<li>`; the form carries `data-removable` | swipe left over a red underlay removes it at once with a „Entfernt · Rückgängig“ toast, no question (`js/remove-undo.js`, works offline); the row's sheet always has a named remove row too, and with a mouse only that. What cannot be taken back (a person, an account) keeps its confirmation |
-| Toast with an action | `<Notice Toast>` holding one `.notice__action` form (`<UndoNotice>` for undo, class `notice--undo`) | one follow-up such as „Rückgängig“ after deleting: tappable, stays 10 s and holds while a finger, the pointer or the focus is on it (`css/calm-loading.css`); replaces confirmation dialogs |
+| Toast with an action (glass pill) | `<Notice Toast>` holding one `.notice__action` form (`<UndoNotice>` for undo, class `notice--undo`) | one follow-up such as „Rückgängig“ after deleting: tappable, stays 10 s and holds while a finger, the pointer or the focus is on it (`css/calm-loading.css`); replaces confirmation dialogs |
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
 | Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/pages/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/pages/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
@@ -444,17 +444,17 @@ only the floating control layer. Glass is for things that float over content, ne
 content.
 
 - **Where:** the floating pill tab bar, round buttons on photos (back, save, more), the
-  recipe page's dock, sheets, menus, the timer; full list in
+  recipe page's dock, sheets, menus, the timer, toasts with an action; full list in
   [features/redesign.md](../features/redesign.md). Not cards, lists, panels, top bars or
-  toasts (opaque in their notice colour).
+  toasts without an action (opaque in their notice colour).
 - **Top bars are a scroll edge, not a slab** (iOS 26): the bar itself is transparent; under
   its controls the page colour is solid and below them it fades out over `--space-6`, where
   the content blurs slightly as it slides under (`.topbar::before`, a mask). Titles and
   buttons in the bar keep full contrast, the edge has no hard line.
-- **Two tints:** `--glass-bg` (88 % of the page colour) meets AA for `--color-text`,
+- **Two tints** (sheets have their own, below): `--glass-bg` (88 % of the page colour) meets AA for `--color-text`,
   `--color-text-2` and every accent over the worst backdrop, pure black in light and pure
   white in dark (text-2 5.1:1 and 5.3:1, Heidelbeere 4.9:1 and 6.6:1, Salbei 4.5:1 and 5.7:1); every glass surface with
-  secondary or accent text uses it. `--glass-bg-control` (68 %) is only for surfaces that
+  secondary or accent text uses it. `--glass-bg-control` (62 % light, 68 % dark) is only for surfaces that
   carry nothing but `--color-text` and icons (the tab bar: 7.2:1 light, 5.3:1 dark). So the
   tab labels are all `--color-text`; the active tab is marked by a neutral pill
   (`--glass-pill`) and a stronger weight, not by colour. Browsers without
@@ -471,7 +471,15 @@ content.
   capped per theme (at least .6 light, at most .5 dark), so `--color-text` stays above 4.5:1 over the
   worst backdrop (light over black: dock 12.2 plain, at least 8.0 tinted; round buttons 6.7 and
   4.9; dark over white: dock 10.9 and 8.9, lowest value found 4.78); off with reduced transparency and more contrast.
-- **Sheets** (`.sheet`) float as glass: inset from the edges, every corner round.
+- **Sheets** (`.sheet`) float as glass: inset from the edges, every corner round. They are as
+  thin as the prototype's (`--glass-bg-sheet`, 62 % light, 58 % dark) and still carry every
+  text colour at AA, because `--glass-filter-sheet` narrows what shines through: light glass
+  lifts the darkest spot behind it, dark glass dims the brightest. Measured on the painted
+  sheet over black, white and pure colours in `e2e/tests/sheet-glass.spec.ts`; change tint and
+  filter only together. A bar that sticks inside a sheet is `--glass-bg`, never a solid slab.
+- **Toasts with an action** are a glass pill (`--glass-bg-control`): words in `--color-text`,
+  the action in ink. Verdict-like colours never sit on glass, so the kind of message is the
+  icon on its opaque round chip in the notice colour.
 - **Built (49b, revised R2):** the tab bar is glass, the top bar a scroll edge; `.glass-btn` and `.back-link` are the round
   glass buttons (`css/glass.css`). Icon-only round buttons use the thinner
   `--glass-bg-icon` (65 %): no text sits on them and the icon keeps 6.6:1 (light, over
@@ -549,13 +557,14 @@ One set: [Phosphor](https://phosphoricons.com) (MIT), weight **Regular**, drawn 
 
 ## Corners and depth
 
-One corner system (tokens `--radius-pill`, `-card`, `-sheet`, `-inner`, `-small`; applied across all pages in stage 49g, shown on `/design`):
+One corner system (tokens `--radius-pill`, `-card`, `-sheet`, `-panel`, `-inner`, `-small`; applied across all pages in stage 49g, shown on `/design`):
 
 | Shape | Radius | For |
 |---|---|---|
 | Pill | `--radius-pill` | primary and secondary buttons, search field, chips, segmented control, floating controls and docks, round icon buttons (50 %) |
 | Card | 20 px | photo cards, grouped sections (ingredients, verdict panel), the recipe hero below the bars |
-| Sheet | 28 px | top corners of sheets and the cooking mode |
+| Sheet | 38 px | sheets and centred dialogs, all corners |
+| Panel | 28 px | menus, the rail on wide screens, the recipe panel over its photo |
 | Inner | 12 px (card minus 8 px padding; with more padding use `--radius-small`) | anything nested in a card (thumbnail, inner box, option): concentric corners |
 | Small | 8 px | tags, inputs inside rows |
 
@@ -570,7 +579,7 @@ not read on the near-black page, as in Material 3).
 |---|---|---|---|---|---|
 | 0 Page | the page itself, lists | `--color-bg` | none | `#141311` | normal flow |
 | 1 Card | grouped content: ingredients, verdict panel, photo cards | `--color-surface` | `--shadow-card` | `#1E1C19` + `--card-line` | normal flow |
-| 2 Glass | floating controls: tab bar, jump pill, round buttons; toasts float here too, but opaque (`<Notice Toast>`) | `--glass-bg*` | `--glass-rim`, `--shadow-float` | same glass, rim | `--z-bar`, `--z-toast` |
+| 2 Glass | floating controls: tab bar, jump pill, round buttons; toasts with an action; one without floats here too, but opaque (`<Notice Toast>`) | `--glass-bg*` | `--glass-rim`, `--shadow-float` | same glass, rim | `--z-bar`, `--z-toast` |
 | 3 Sheet | sheets, dialogs, the cooking mode | glass sheet over `--color-scrim` | none, the scrim separates | scrim 55 % | top layer (`popover`), never a z-index |
 
 Above the levels only system things: the skip link (`--z-skip`), tour and connection status

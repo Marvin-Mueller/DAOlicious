@@ -50,7 +50,7 @@ public sealed class IngestProcessor(
 
         // 1. Map input ingredients to RecipeIngredient
         var ingredients = input.Ingredients
-            .Select(MapIngredient)
+            .Select(l => input.FullLabel ? MapIngredient(l) with { RawText = TraitMatcher.WithOwnMarinade(l.CanonicalName, l.Raw) } : MapIngredient(l))
             .ToList();
 
         // 2. Collect all potentially problematic ingredients (person-independent).

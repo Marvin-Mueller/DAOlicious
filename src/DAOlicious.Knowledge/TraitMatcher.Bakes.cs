@@ -82,6 +82,96 @@ public sealed partial class TraitMatcher
             : match;
     }
 
+    /// <summary>
+    /// "Kuchenteig für <b>Quiche oder Wähe</b>": the choice is between the bakes, the food is the dough or the
+    /// flour either way. Not for "Spätzle", whose egg the line would keep with no way out. More words behind the
+    /// "oder" than the bake name a food to take instead ("oder fertige Linzertorte"), and so does a grain product
+    /// nobody makes from that dough ("oder Couscous"). Only describing words may stand before the dough: a second
+    /// food there ("glutenfreies Mehl oder Weizenmehl für …") is rated on its own.
+    /// </summary>
+    public bool IsDoughForEither(string canonicalName)
+    {
+        return PurposeOfDoughRegex().Match(canonicalName) is { Success: true } purpose
+            && Match(purpose.Groups["dough"].Value, string.Empty).HeadEntries.Any(e => e.Grain is GrainRole.Flour or GrainRole.Dough)
+            && purpose.Groups["bake"].Captures.All(bake => IsMadeFromDough(bake.Value));
+    }
+
+    /// <summary>
+    /// The word is itself the bake ("Apfelkuchen", "Vollkornbrot"), not what is left or cut of it ("Brotwürfel").
+    /// The words in front of bread are listed, because many of them make it a food to buy ("Knäckebrot",
+    /// "Eiswaffel"). In front of a cake stands a listed word or a food known to hold no gluten ("Apfelkuchen").
+    /// Any other word keeps its gluten, which is the safe side ("Oreotorte"). So does a word that names the
+    /// gluten itself ("Dinkelbrot", "Haferflockenkuchen"): nobody makes that from gluten-free flour.
+    /// </summary>
+    private bool IsMadeFromDough(string word)
+    {
+        return !GlutenGrainRegex().IsMatch(Fold(word))
+            && Match(word, string.Empty).HeadEntries is { Count: > 0 } heads
+            && heads.All(e => e.Contains.HasFlag(FoodTraits.Gluten) && !e.Contains.HasFlag(FoodTraits.Rye)
+                && e is { Grain: GrainRole.None, Coating: false }
+                && FrontOf(e.Key) is { } front
+                && (BakesFromDough.Contains(e.Key)
+                    ? !BoughtBakeRegex().IsMatch(front) && (front.Length == 0 || FrontsOfCake.Contains(front) || IsFreeOfGluten(front))
+                    : BreadsFromDough.Contains(e.Key) && (front.Length == 0 || FrontsOfBread.Contains(front))));
+
+        // Every food of the front counts, not only its head: "Haferflocken" names the oats in front. A dough
+        // ("Biskuittorte") is what the flour becomes.
+        bool IsFreeOfGluten(string front)
+        {
+            return Match(front, string.Empty).Entries is { Count: > 0 } foods
+                && foods.All(e => !(e.Contains | e.MayContain).HasFlag(FoodTraits.Gluten) || e.Grain == GrainRole.Dough);
+        }
+
+        string? FrontOf(string key)
+        {
+            var folded = Fold(word);
+            var at = folded.LastIndexOf(key, StringComparison.Ordinal);
+            return at >= 0 && FoodEndings.Contains(folded[(at + key.Length)..].TrimEnd(), StringComparer.Ordinal)
+                ? folded[..at].TrimEnd()
+                : null;
+        }
+    }
+
+    /// <summary>
+    /// Bakes made at home from a dough or a batter. Meatballs, coated meat, sauces and pastry sheets carry
+    /// <see cref="TraitEntry.Bake"/> too, but are foods of their own.
+    /// </summary>
+    private static readonly HashSet<string> BakesFromDough =
+    [
+        "plaetzchen", "kipferl", "vanillekipferl", "schnecke", "schnecken", "zimtschnecke", "hefeschnecke", "nussschnecke",
+        "haselnussschnecke", "mandelschnecke", "rosinenschnecke", "mohnschnecke", "quarkschnecke", "apfelschnecke",
+        "kuchen", "torte", "torten", "linzertorte", "strudel", "gipfel", "waehe", "waehen", "hoernchen", "cookie",
+        "milchreiskuchen", "rehrueckenkuchen", "eierkuchen", "palatschinke", "pancake", "kaiserschmarr",
+        "quiche", "quiches", "tarte", "tartes", "tartelette", "tarteboden", "pizzaboden", "pizzaboeden", "plunder",
+        "berliner", "krapfen", "donut", "doughnut", "brownie", "stollen", "windbeutel", "eclair", "brioche", "scone",
+        "bagel", "mailaenderli", "spitzbub",
+    ];
+
+    /// <summary>Bread and biscuits baked at home. What is mostly bought ("Zwieback", pasta) may be a food of its own.</summary>
+    private static readonly HashSet<string> BreadsFromDough =
+    [
+        "brot", "fladenbrot", "magenbrot", "broetchen", "broetli", "buerli", "semmel", "schrippe",
+        "weggen", "gipfeli", "croissant", "zopf", "brezel", "baguette", "parisette", "ciabatta", "focaccia", "grissini",
+        "tortilla", "pita", "naan", "flammkuchen", "gebaeck", "backwaren", "muffin", "waffel", "keks", "guetzli",
+        "lebkuchen", "pfefferkuchen",
+    ];
+
+    /// <summary>What a cake is for or looks like, no food. A missing word only keeps the gluten.</summary>
+    private static readonly HashSet<string> FrontsOfCake =
+    [
+        "blech", "ruehr", "marmor", "geburtstags", "hochzeits", "weihnachts", "oster", "sonntags", "napf", "kasten",
+        "tassen", "mini", "obst", "frucht", "beeren", "streusel", "hefe", "vollkorn", "gewuerz", "zimt", "vanille",
+        "gemuese", "zwiebel", "kraeuter", "spinat", "lauch", "kaese", "sahne", "tee", "sand", "guglhupf",
+    ];
+
+    private static readonly HashSet<string> FrontsOfBread =
+    [
+        "weiss", "toast", "vollkorn", "bauern", "haus", "land", "hefe", "sauerteig",
+        "nuss", "walnuss", "koerner", "kartoffel", "kasten", "butter", "milch", "laugen", "sandwich", "burger", "hamburger",
+        "party", "fruehstuecks", "sonntags", "weihnachts", "zwiebel", "oliven", "kraeuter", "knoblauch", "kuerbis",
+        "bananen", "zucchini", "blaubeer", "rosinen", "mohn", "sesam", "mini",
+    ];
+
     /// <summary>The folded text is the canonical name followed by the written line; each is read on its own.</summary>
     private static (string Part, int Offset) PartAt(int start, string canonical, string raw)
     {
@@ -235,6 +325,20 @@ public sealed partial class TraitMatcher
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MixRegex();
 
+    /// <summary>"<b>Fertig</b>kuchen", "<b>Eis</b>torte", "<b>Waffel</b>hörnchen"</summary>
+    [GeneratedRegex("^(?:fertig|tiefkuehl|tk|gefrier|instant|eis|reis|baum|alt|rest|waffel)", RegexOptions.CultureInvariant)]
+    private static partial Regex BoughtBakeRegex();
+
+    [GeneratedRegex("(?<!buch-?)weizen|(?:mehr|drei|vier|fuenf|sechs|sieben|ur)korn|dinkel|roggen|gerste|emmer|einkorn|kamut|khorasan|triticale|durum|graham|gruenkern|griess", RegexOptions.CultureInvariant)]
+    private static partial Regex GlutenGrainRegex();
+
     [GeneratedRegex(@"teig(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DoughRegex();
+
+    [GeneratedRegex("""
+        ^(?:(?!(?:oder|sowie|ohne|butter|eier|zucker|\p{L}*weise)\s)(?:\p{L}[\p{L}-]*e[mnrs]?|bio|tk)\s+)*(?<dough>[\p{L}-]+teig|[\p{L}-]*mehl)
+        \s+f(?:ü|ue)rs?\s+(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+)
+        (?:\s+oder\s+(?:f(?:ü|ue)rs?\s+)?(?:(?:der|die|das|den|dem|eine?n?)\s+)?(?<bake>[\p{L}-]+))+$
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex PurposeOfDoughRegex();
 }

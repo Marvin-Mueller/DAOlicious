@@ -166,6 +166,7 @@ public sealed partial class TraitMatcher
         var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
+        found = WithMarinade(found, text, lineStart, segments);
         List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
         var foods = IngredientLine.Of(text, foodStarts, canonicalContent);
 

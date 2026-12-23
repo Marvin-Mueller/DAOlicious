@@ -27,7 +27,7 @@ copied; its look and motion must be rebuilt on the app's model.
    the recipe page's dock. Top bars are not glass slabs: they use a scroll edge effect
    (progressive blur and a fade to the page colour through a mask) under a large title
    that collapses into a compact bar.
-   Status 2026-12-23: toasts are still opaque; making them glass is backlog row R11b.
+   Only toasts with an action are glass; a plain message stays opaque in its notice colour.
 2. **Platform CSS first.** Tokens, glass, sheets (`<dialog>`, `popover`, anchor positioning
    where supported), scroll-driven effects (`animation-timeline: scroll()`), view
    transitions (ADR 0077) and `linear()` spring easings are plain CSS. A new effect needs a

@@ -64,7 +64,8 @@
         button.addEventListener('click', () => { if (undo()) window.dao.dismissNotice(el); });
         action.append(button);
         body.append(words, action);
-        el.append(body);
+        const icon = document.querySelector('#dao-texts > template[data-icon="check"]')?.content.cloneNode(true);
+        el.append(...(icon ? [icon] : []), body);
         window.dao.showNotice(el);
     };
 

@@ -18,7 +18,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--glass-line);
-    border-radius: var(--radius-sheet);
+    border-radius: var(--radius-panel);
     color: var(--color-text);
     box-shadow: var(--shadow-float);
     transform-origin: var(--menu-ox) var(--menu-oy);

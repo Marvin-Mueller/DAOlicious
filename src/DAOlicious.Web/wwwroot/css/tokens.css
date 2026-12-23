@@ -92,7 +92,8 @@
        anything nested in a card takes --radius-inner, so the corners stay concentric. */
     --radius-pill:  999px; /* buttons, search and text fields, chips, segmented control, floating controls */
     --radius-card:  20px;  /* photo cards, grouped sections (ingredients, verdict panel), notices, hero */
-    --radius-sheet: 28px;  /* top corners of sheets and the cooking mode, centred dialogs */
+    --radius-sheet: 38px;  /* sheets and centred dialogs: concentric with a phone's own corners */
+    --radius-panel: 28px;  /* menus, the rail, the recipe panel over its photo */
     --radius-inner: 12px;  /* nested in a card: thumbnails, inner boxes, options (card minus 8px padding) */
     --radius-small: 8px;   /* tags, inputs inside rows, focus rings */
 
@@ -238,6 +239,12 @@
        than --glass-bg (the prototype's .62), still 6:1 for the text over pure black (ADR
        0085 point 5). Dark keeps .68 (5.3:1 over pure white): thinner would drop below AA. */
     --glass-bg-control:  light-dark(rgba(250, 247, 242, 0.62), rgba(20, 19, 17, 0.68));
+    /* Sheets: the prototype's thin glass (.62 light, .58 dark). They carry secondary, accent and
+       verdict text, which this tint alone cannot hold at AA, so --glass-filter-sheet narrows
+       what shines through: light glass lifts the darkest spot behind it, dark glass dims the
+       brightest (e2e/tests/sheet-glass.spec.ts measures it). Dark counts on the scrim behind. */
+    --glass-bg-sheet:    light-dark(rgba(250, 247, 242, 0.62), rgba(34, 31, 27, 0.58));
+    --glass-filter-sheet: saturate(1.8) contrast(0.26) brightness(1.9) blur(18px);
     /* Soft light under the finger on glass (js/glass-sheen.js), and the neutral pill that
        marks the active tab. */
     --glass-spot:        light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.17));
@@ -265,11 +272,12 @@
 :root[data-theme="dark"]  { color-scheme: dark; }
 @media print { :root, :root[data-theme="dark"] { color-scheme: light; } }
 
-/* A dark map from the light tiles. A filter is no colour, so it cannot use light-dark(). */
+/* Filters for dark mode: the map from its light tiles, and what shines through a sheet. A filter
+   is no colour, so it cannot use light-dark(). */
 @media screen and (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); }
+    :root:not([data-theme="light"]) { --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); --glass-filter-sheet: saturate(1.8) brightness(0.45) blur(18px); }
 }
-@media screen { :root[data-theme="dark"] { --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); } }
+@media screen { :root[data-theme="dark"] { --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); --glass-filter-sheet: saturate(1.8) brightness(0.45) blur(18px); } }
 
 /* ---- Accent choice (after the theme blocks; values resolve per theme) --- */
 :root[data-accent="sage"] {
@@ -316,11 +324,11 @@
 /* Glass turns solid for people who asked for less transparency (ADR 0077); var(--color-bg)
    follows the theme, so one block holds in both. */
 @media (prefers-reduced-transparency: reduce) {
-    :root { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-spot: transparent; }
+    :root { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-bg-sheet: var(--color-bg); --glass-spot: transparent; }
 }
 
 /* "Increase contrast" (iOS, macOS, Windows): glass turns solid as above and every line
    takes the control edge's 3:1. */
 @media (prefers-contrast: more) {
-    :root { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-spot: transparent; --color-line: var(--color-control-line); --color-line-strong: var(--color-control-line); }
+    :root { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-bg-sheet: var(--color-bg); --glass-spot: transparent; --color-line: var(--color-control-line); --color-line-strong: var(--color-control-line); }
 }
