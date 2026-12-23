@@ -2498,7 +2498,7 @@
         "vegan": "Yellow: Hähnchenbrust → Fester Tofu",
         "gluten": "Green",
         "default+vegan": "Yellow: Hähnchenbrust → Fester Tofu",
-        "fructans-small-fine": "Green",
+        "fructans-small-fine": "Yellow: Cashewkerne → Macadamianüsse",
         "own-experience": "Yellow (uncertain): Hähnchenbrust, Kokosmilch, Cashewkerne, Currypulver",
         "household": "Yellow: Hähnchenbrust → Fester Tofu, Cashewkerne (omit)"
       },
@@ -2507,6 +2507,7 @@
         "Celery": "Yellow: Currypulver (check label)",
         "Mustard": "Yellow: Currypulver (check label)",
         "Meat": "Yellow: Hähnchenbrust → Fester Tofu",
+        "Fructans": "Yellow: Cashewkerne → Macadamianüsse",
         "Gos": "Yellow: Cashewkerne → Macadamianüsse",
         "Salicylates": "Red: Currypulver (no substitute)",
         "Nickel": "Yellow: Cashewkerne (omit)",
@@ -2689,7 +2690,7 @@
         "vegan": "Yellow: Honig → Ahornsirup",
         "gluten": "Red: Haferflocken (no substitute)",
         "default+vegan": "Yellow: Honig → Ahornsirup",
-        "fructans-small-fine": "Green",
+        "fructans-small-fine": "Yellow: Pistazien (omit)",
         "own-experience": "Yellow (uncertain): Haferflocken, Pekan-Nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
         "household": "Red: Haferflocken (no substitute), Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)"
       },
@@ -2698,6 +2699,7 @@
         "TreeNuts": "Red: Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)",
         "Honey": "Yellow: Honig → Ahornsirup",
         "Fructose": "Yellow: Honig → Ahornsirup",
+        "Fructans": "Yellow: Pistazien (omit)",
         "Gos": "Yellow: Pistazien (omit)",
         "Salicylates": "Yellow: Honig → Ahornsirup",
         "Nickel": "Red: Haferflocken (no substitute), Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)",
