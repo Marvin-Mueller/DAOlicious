@@ -39,19 +39,17 @@ internal static partial class OfferedFreeWords
     private const string FreeWord =
         @"(?<!\p{L})(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich|ungeschwefelt|veggie)(?:e[mnrs]?)?(?!\p{L})-?";
 
-    /// <summary>"laktose- und glutenfrei", "glutenfrei/vegan": what is offered together.</summary>
+    /// <summary>"laktose- und glutenfrei", "glutenfrei/vegan": what is offered together. The bounds keep long lines cheap.</summary>
     private const string FreeWords =
-        @"(?<free>(?:(?<!\p{L})\p{L}+-" + Joiner + ")*" + FreeWord + "(?:" + Joiner + Filler + @"(?:\p{L}+-" + Joiner + ")*" + FreeWord + ")*)";
+        "(?<free>" + SharedFree + FreeWord + "(?:" + Joiner + Filler + SharedFree + FreeWord + "){0,5})";
+
+    private const string SharedFree = @"(?:(?<!\p{L})\p{L}+-" + Joiner + "){0,5}";
 
     private const string Joiner = @"\s*(?:,|/|&|\+|(?:und|oder|sowie|bzw\.?)(?!\p{L}))\s*";
 
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
     /// <summary>The name and the line without the words that are only offered.</summary>
-    /// <remarks>
-    /// The parser drops the "evtl." of "200 g evtl. glutenfreies Mehl" from the name, so the name also
-    /// loses a word that the line only offers and says nowhere else.
-    /// </remarks>
     public static (string Name, string Line) Drop(string canonicalName, string rawText)
     {
         var line = DropFrom(rawText);
@@ -61,6 +59,8 @@ internal static partial class OfferedFreeWords
             return (name, line);
         }
 
+        // The parser drops the "evtl." of "200 g evtl. glutenfreies Mehl" from the name, so the name also
+        // loses a word that the line only offers and says nowhere else.
         var certain = FreeStems(line);
         var offered = FreeStems(rawText).Except(certain).ToHashSet(StringComparer.Ordinal);
         var rest = Tidy(FreeWordRegex().Replace(name, m => offered.Contains(StemOf(m.Value)) ? " " : m.Value));
