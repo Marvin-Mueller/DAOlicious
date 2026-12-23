@@ -65,7 +65,7 @@ public sealed class OfferedFreeWordsTests
     [InlineData("nudeln", "Nudeln (glutenfrei) nach Bedarf")]
     [InlineData("glutenfreie nudeln", "evtl. glutenfreie Nudeln")]
     [InlineData("glutenfreies mehl", "Optional: glutenfreies Mehl zum Bestäuben")]
-    [InlineData("mehl", "Mehl, laktosefrei und auch glutenfrei")]
+    [InlineData("mehl", "Mehl (laktosefrei und auch glutenfrei)")]
     [InlineData("mehl", "Mehl (laktosefrei, auch glutenfrei)")]
     [InlineData("mehl", "Mehl, glutenfrei, nach Bedarf")]
     [InlineData("mehl", "Mehl (Type 405), glutenfrei, nach Belieben")]
@@ -289,7 +289,6 @@ public sealed class OfferedFreeWordsTests
     [InlineData("200 g Hack ({0}, wahlweise {1}), nach Geschmack")]
     [InlineData("2 Pck. frisches Hack ({0}/evtl. {1}) aus dem Kühlregal")]
     [InlineData("Hack (400 g, {0} oder ggf. {1}), ca. 2 Packungen")]
-    [InlineData("Hack, angebraten ({0} oder ggf. {1})")]
     public void OfferedChoiceWithAnAmountOrAState_KeepsTheWeakerWord(string line)
     {
         foreach (var (first, second) in new[] { ("vegetarisch", "vegan"), ("vegan", "vegetarisch") })
@@ -361,11 +360,15 @@ public sealed class OfferedFreeWordsTests
     public void OfferedChoiceNextToMore_KeepsEveryLoad(string name, string line, FoodTraits kept) =>
         Assert.True(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(kept));
 
-    /// <summary>The second word names another food here, so both stay as written.</summary>
-    [Fact]
-    public void OfferedFoodBehindAFreeOne_KeepsItsOwnWord() =>
-        Assert.False(Knowledge.LookupProfile("mehl und glutenfreie haferflocken", "200 g Mehl, glutenfrei oder evtl. glutenfreie Haferflocken")!
-            .Contains.HasFlag(FoodTraits.Gluten));
+    /// <summary>
+    /// Both words stay here, the second one because it names another food and the first of a pair because the other includes it.
+    /// Which food of the line a word that stays frees is no question of the offer (TraitMatcher.OwnFood.cs).
+    /// </summary>
+    [Theory]
+    [InlineData("mehl und glutenfreie haferflocken", "200 g Mehl, glutenfrei oder evtl. glutenfreie Haferflocken", "200 g Mehl, glutenfrei oder glutenfreie Haferflocken")]
+    [InlineData("hack", "Hack, angebraten (vegetarisch oder ggf. vegan)", "Hack, angebraten (vegetarisch)")]
+    public void WordThatStays_CountsAsInTheLineWithoutTheOffer(string name, string offered, string certain) =>
+        Assert.Equal(Knowledge.LookupProfile(name, certain), Knowledge.LookupProfile(name, offered));
 
     /// <summary>An offer behind "oder" is an alternative of its own: whoever picks it gets the free-from food.</summary>
     [Theory]

@@ -1,7 +1,7 @@
 import { test, expect, afterPost, openMealMenu, removeMeal } from './fixtures';
 import { swipeLeft } from './swipe-left';
 
-// Removing a planned dish with undo instead of a question (redesign R7, js/remove-undo.js).
+// Removing a planned dish with undo instead of a question (docs/features/redesign.md, js/remove-undo.js).
 // Shared week plan: phone run only, in the serial project "handy-plan".
 const recipe = '/recipe/yellow-kartoffelstock';
 

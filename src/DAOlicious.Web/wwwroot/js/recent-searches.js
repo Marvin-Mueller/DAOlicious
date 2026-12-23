@@ -1,4 +1,4 @@
-// Recent searches (redesign R4, prototype "Zuletzt gesucht"): while the recipe search is
+// Recent searches (docs/features/redesign.md, prototype "Zuletzt gesucht"): while the recipe search is
 // focused and empty, the last few searches show as chips under it; a tap searches again.
 // Kept on this device only (localStorage), never sent anywhere; set with textContent.
 // Document-level listeners: they survive Blazor's enhanced navigation.

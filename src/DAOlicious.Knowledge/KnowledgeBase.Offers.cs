@@ -40,7 +40,7 @@ public sealed partial class KnowledgeBase
         var swaps = alternatives is null
             ? SingleSubstitutions(OfferedFreeWords.Drop(reading.Name, reading.Line).Name, line, context)
             : EitherOrSubstitutions(choice, alternatives, line, context);
-        return KeepingHistamineOutsideName(swaps, choice, line, context);
+        return KeepingHistamineBesidePickle(KeepingHistamineOutsideName(swaps, choice, line, context), choice, line);
     }
 
     /// <summary>The line as it is rated: without its offers, with "mit oder ohne" as one word, and what it leaves to choose.</summary>

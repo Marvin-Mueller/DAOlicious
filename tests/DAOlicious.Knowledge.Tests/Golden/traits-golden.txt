@@ -1022,6 +1022,65 @@ etwas blaue Lebensmittelfarbe          => - ; -
 2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => - ; Mustard ; H=Avoid
+2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Buttermilch   => Fructans, Milk ; -
+2 Gurken, eingelegt in Salzwasser      => - ; Mustard ; H=Avoid
+200 g Kuerbis, eingelegt               => - ; - ; H=Avoid
+2 Moehren, eingelegt                   => BirchPollenFoods, MugwortPollenFoods ; - ; H=Avoid
+50 g eingelegte Zwiebeln               => Fructans ; - ; H=Avoid
+1 Glas Mixed Pickles                   => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+200 g gemischtes Gemüse, sauer eingelegt => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+200 g Gemüse, eingelegt in Essig       => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Sulphites ; H=Avoid
+100 g eingelegtes Gemüse               => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+2 Gurken, eingelegt, Feta              => Milk ; Mustard, AnimalRennet ; H=Avoid
+2 Gurken, sauer eingelegt, Tomaten, Zwiebeln => Fructans, Nightshades, GrassPollenFoods ; Mustard ; H=Avoid
+100 g eingelegte Zwiebeln und Gurken   => Fructans ; Mustard ; H=Avoid
+1 Gurke und 1 Zwiebel, eingelegt in Essig => Fructans ; Mustard, Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Essig und Zucker => Fructans ; Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Branntweinessig => Fructans ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Milch (oder Sojadrink) => BirchPollenFoods, Fructans, Milk, Nickel, Soy ; Gos ; H=Avoid
+2 Zwiebeln, eingelegt in Milch (oder Wasser) => Fructans, Milk ; -
+2 Gurken, eingelegt in Joghurt (oder Sojasauce) => Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Joghurt/Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Buttermilch bzw. Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Sesamöl (oder Olivenöl) => Fructans, Sesame ; - ; H=Avoid
+2 Zwiebeln bzw. Schalotten, eingelegt in Sesamöl => Fructans, Sesame ; - ; H=Avoid
+200 g Zucchini/Paprika, eingelegt in Sesamöl => Nightshades, Sesame ; - ; H=Avoid
+200 g Zucchini / Paprika, eingelegt in Erdnussöl => GrassPollenFoods, Nightshades, Peanut ; - ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Senf => Fructans, Mustard ; - ; H=Avoid
+Karotten/Sellerie, eingelegt in Malzessig => BirchPollenFoods, Celery, Gluten, MugwortPollenFoods ; Wheat ; H=Avoid
+2 Zwiebeln, eingelegt in Sojasauce (oder Tamari) => Fructans, Gluten, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Sojasauce/Tamari => Fructans, Gluten, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Essig => Fructans ; Mustard, Sulphites ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Weissweinessig => Fructans ; Mustard, Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Essig (oder Sojasauce) => Fructans, Gluten, Nickel, Soy, Wheat ; Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Joghurt oder Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Buttermilch oder Tomatensaft => Fructans, GrassPollenFoods, Milk, Nightshades ; - ; H=Avoid
+2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
+2 rohe Randen, eingelegt in Essig und Zucker => - ; Sulphites ; H=Avoid
+4 feste Gurken, sauer eingelegt in Essig => - ; Sulphites ; H=Avoid
+2 kleine, feste Gurken, eingelegt in Essig => - ; Sulphites ; H=Avoid
+250 g geraspelte Karotten, eingelegt in Weissweinessig => BirchPollenFoods, MugwortPollenFoods ; Sulphites ; H=Avoid
+1 Pkg. Peperoni, eingelegt in Essig, Salz => Nightshades ; Sulphites ; H=Avoid
+2 stk. Zwiebeln, eingelegt in Senf  => Fructans, Mustard ; - ; H=Avoid
+Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
+2 spitze Paprika, eingelegt in Senf und Honig => Fructose, Honey, Mustard, Nightshades, Salicylates ; - ; H=Avoid
+2 eingelegte Gurken, eingelegt in Senf und Honig => Fructose, Honey, Mustard, Salicylates ; - ; H=Avoid
+2 spitze Paprika, eingelegt (oder Sauerkraut) => Nightshades ; - ; H=Avoid
+2 spitze Paprika, eingelegt in Essig oder Sauerkraut => Nightshades ; Sulphites ; H=Avoid
+2 xyzige Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Milch - alternativ Rotwein => Alcohol, Fructans, Milk, Salicylates, Sulphites ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Milch und in Rotwein gekocht => Alcohol, Fructans, Milk, Salicylates, Sulphites ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Milch aus dem Glas oder Thunfisch => Fish, Fructans, Milk ; - ; H=Avoid
+2 Zwiebeln, eingelegt - oder Sahne  => Fructans, Milk ; - ; H=Avoid
+200 g eingelegte Zwiebeln mit oder ohne Senf => Fructans ; Mustard ; H=Avoid
+200 g eingelegte Zwiebeln ohne Zucker, inkl. Sellerie => BirchPollenFoods, Celery, Fructans, MugwortPollenFoods ; - ; H=Avoid
+200 g Paprika eingelegt mit oder ohne Senf => Nightshades ; Mustard ; H=Avoid
+1 Glas Mixed Pickles mit oder ohne Sellerie => - ; AllPulses, BirchPollenFoods, Celery, Fructans, Fructose, Gos, GrassPollenFoods, LatexFruits, Legumes, Mannitol, MugwortPollenFoods, Mustard, Nickel, Nightshades, Salicylates, Sorbitol, Soy ; H=Avoid
+2 Gurken, eingelegt in Essig, mit oder ohne Sojasauce => - ; Gluten, Mustard, Nickel, Soy, Sulphites, Wheat ; H=Avoid
+2 Zwiebeln, eingelegt in Milch mit oder ohne Parmesan => Fructans, Milk ; AnimalRennet ; H=Avoid
+200 g Reis ohne Zucker, inkl. eingelegten Gurken => - ; Mustard ; H=Avoid
+200 g Reis mit oder ohne eingelegte Zwiebeln => - ; Fructans ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---
@@ -1877,7 +1936,7 @@ Butter, Schnecken                      => Milk ; -
 2 Kugeln veganes Mandeleis             => TreeNuts, Almond, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia
 2 Kugeln Haselnusseis                  => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; Egg
 200 g vegane Mailänderli               => Gluten, Fructans, Wheat ; Soy
-150 g veganer Käse und Cashew-Käse     => TreeNuts, Cashew, Fructans, Gos, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Almond, Hazelnut, Walnut, Pecan, BrazilNut, Pistachio, Macadamia
+150 g veganer Käse und Cashew-Käse     => Milk, TreeNuts, Cashew, Fructans, Gos, Nickel ; AnimalRennet, Soy, Gluten, Wheat, BirchPollenFoods, Almond, Hazelnut, Walnut, Pecan, BrazilNut, Pistachio, Macadamia
 
 # --- further fish names, sushi, and mustard inside "Brachsenfilet" (fish-names-rest) ---
 400 g Turbot                           => Fish ; -
@@ -2139,6 +2198,12 @@ Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, Mug
 200 g Zitronensorbet                   => - ; -
 200 g vollkorn- und mandelmehl         => Gluten, TreeNuts, Almond, Fructans, Nickel, Wheat ; -
 200 g Vollkorn- und fein gemahlenes Haselnussmehl => Gluten, TreeNuts, Hazelnut, Fructans, Nickel, BirchPollenFoods, Wheat ; -
+# --- a free-from word counts for its own food only (free-from-one-food) ---
+300 g glutenfreie Nudeln und Paniermehl => Gluten, Fructans, Wheat ; Egg
+300 g Nudeln (glutenfrei) und Paniermehl => Gluten, Fructans, Wheat ; Egg
+300 g Nudeln mit glutenfreiem Paniermehl => Gluten, Fructans, Wheat ; Egg
+300 g glutenfreie Nudeln und Salz       => - ; Egg
+4 Schnitzel mit veganer Sauce          => Meat ; Pork, MammalMeat
 #
 # --- English bakes, sweets and potato pancakes (unknown-bakes-more) ---
 4 Brioche-Buns                         => Gluten, Fructans, Wheat, Egg, Milk ; Soy, Sesame

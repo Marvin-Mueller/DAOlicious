@@ -25,7 +25,7 @@ test('A filter change keeps the old recipes until the new ones are there', async
     await route.continue();
   });
 
-  // "Zeigen: Alle" sits in the filter sheet (redesign R4).
+  // "Zeigen: Alle" sits in the filter sheet (docs/features/redesign.md).
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   await page.locator('#filter-sheet label.segmented__item', { hasText: 'Alle' }).click();
   await page.locator('#filter-sheet [data-filter-apply]').click();

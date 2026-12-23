@@ -643,3 +643,24 @@ def test_the_size_or_kind_of_a_pack_is_no_food(size: str) -> None:
 def test_one_more_food_is_not_left_out(line: str, name: str) -> None:
     """The knowledge base reads "ohne Hefe und Lachs" as two foods the bread is made without."""
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("200 g Gurken, eingelegt in Essig + Reis", "eingelegte gurken und reis"),
+        ("200 g Reis (Butter) sowie Gurken, eingelegt", "reis und eingelegte gurken und butter"),
+        (
+            "200 g Reis (mit oder ohne Butter) + Gurken, eingelegt in Essig",
+            "reis und eingelegte gurken und butter",
+        ),
+        (
+            "200 g Reis (oder Butter) + 2 Gurken, eingelegt",
+            "reis und butter und eingelegte gurken",
+        ),
+        ("2 kleine + 1 grosse Zwiebel, sauer eingelegt", "eingelegte grosse zwiebel"),
+        ("1 kleine und 1 grosse Zwiebel, eingelegt in Essig", "eingelegte grosse zwiebel"),
+    ],
+)
+def test_a_pickled_vegetable_on_a_joined_line_hides_no_food(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name

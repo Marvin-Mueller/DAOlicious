@@ -27,7 +27,13 @@ public static partial class FoodInMedium
     /// <summary>Not "gehackt": minced meat has an entry of its own.</summary>
     private const string Cut = "geschält|gepellt|halbiert|geviertelt|gewürfelt|geschnitten|gerieben|zerdrückt|abgetropft";
 
-    private const string PickledGherkin = "essiggurke";
+    internal const string PickledGherkin = "essiggurke";
+
+    /// <summary>Vegetables sold in vinegar, next to gherkins; <see cref="PickledVegetables"/> reads the same ones.</summary>
+    internal const string VegetablesInVinegar =
+        "artischocken?(?:herz(?:en)?|b(?:ö|oe)den)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen|paprika|paprikaschoten?|jalape[nñ]os?"
+        + "|wei(?:ss|ß)(?:kohl|kraut|kabis)|blumenkohl|kohlrabi|radieschen|rettiche?|daikon|chilis?|chilischoten?|zwiebeln?|zwiebelchen"
+        + "|rande|randen|bete|beete|sellerie|k(?:ü|ue)rbis|maisk(?:ö|oe)lbchen|maiskolben|zucchini|zucchetti";
 
     /// <summary>
     /// What may stand between "aus" and the pack ("aus einer großen Dose", "vom Glas"). Every pattern
@@ -45,8 +51,7 @@ public static partial class FoodInMedium
     /// too mild. Gherkins have an entry of their own, the others keep a gap; red cabbage is cooked
     /// with vinegar in a can too. No "mit" in front, where another food would get lost.
     /// </summary>
-    [GeneratedRegex($@"^(?:(?!(?:mit|ohne)\s)\S+\s+)*\S*(?:(?<gherkin>(?<can>gurken?))|(?<can>rotkohl|rotkraut|rotkabis|blaukraut)|artischocken?(?:herz(?:en)?|böden)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen|paprika|paprikaschoten?|jalape[nñ]os?"
-        + $@"|wei(?:ss|ß)(?:kohl|kraut|kabis)|blumenkohl|kohlrabi|radieschen|rettiche?|daikon|ingwer|knoblauch(?:zehen?)?|chilis?|chilischoten?|zwiebeln?|zwiebelchen|rande|randen|bete|beete|sellerie|kürbis|maiskölbchen|maiskolben|zucchini|zucchetti)(?:\s+(?:{HowDone}|{SameFood}|{Cut}))*"
+    [GeneratedRegex($@"^(?:(?!(?:mit|ohne)\s)\S+\s+)*\S*(?:(?<gherkin>(?<can>gurken?))|(?<can>rotkohl|rotkraut|rotkabis|blaukraut)|ingwer|knoblauch(?:zehen?)?|{VegetablesInVinegar})(?:\s+(?:{HowDone}|{SameFood}|{Cut}))*"
         + $@"\s+(?:im|in|aus|von|vom){OfThePack}(?:\S*(?:glas|gläsern)|(?(can)\S*(?:dosen?|büchsen?)|(?!)))$", RegexOptions.CultureInvariant)]
     private static partial Regex SoldPickled();
 
