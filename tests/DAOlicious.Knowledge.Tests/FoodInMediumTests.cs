@@ -363,6 +363,37 @@ public class FoodInMediumTests
     public void Notes_BelongToTheFoodTheyFollow(string canonical, string raw, string food, string medium) =>
         Assert.Equal([food, medium], FoodNotes.Of(canonical, raw, FoodInMedium.Parts(canonical)));
 
+    /// <summary>Ingest writes the joining words as "und" and drops a later amount.</summary>
+    [Theory]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser + Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser sowie Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser und Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser, Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln in Salzwasser + 1 Pck. (glutenfrei) Lachs", ", ", " (glutenfrei), ")]
+    public void Notes_StayWithTheirFoodWhateverJoinsTheLine(string raw, string first, string last)
+    {
+        var notes = FoodNotes.Of("nudeln in salzwasser und lachs", raw, ["nudeln", "salzwasser", "lachs"]);
+
+        Assert.Equal([first, ", ", last], notes);
+    }
+
+    /// <summary>Behind an "ohne" ingest writes the joining word as "mit".</summary>
+    [Theory]
+    [InlineData("Brot ohne Hefe + 1 Pck. (glutenfrei) Nudeln")]
+    [InlineData("Brot ohne Hefe sowie 1 Pck. (glutenfrei) Nudeln")]
+    public void Notes_StayWithTheFoodBehindAnExclusion(string raw) =>
+        Assert.Equal([", ", " (glutenfrei), "], FoodNotes.Of("brot ohne hefe mit nudeln", raw, ["brot", "nudeln"]));
+
+    [Theory]
+    [InlineData("nudeln in salzwasser und lachs", "Nudeln (glutenfrei) in Salzwasser + Lachs", false)]
+    [InlineData("nudeln in salzwasser und tofu", "Nudeln in Salzwasser + 1 Pck. (glutenfrei) Tofu", true)]
+    public void GlutenFreeNote_ClearsOnlyItsOwnFood(string canonical, string raw, bool hasGluten)
+    {
+        var traits = KnowledgeBase.Create(TestSighi.Load()).LookupProfile(canonical, raw)!.Contains;
+
+        Assert.Equal(hasGluten, traits.HasFlag(FoodTraits.Gluten));
+    }
+
     [Theory]
     [InlineData("zwiebeln in öl eingelegt")]
     [InlineData("paprika in öl eingelegt")]
