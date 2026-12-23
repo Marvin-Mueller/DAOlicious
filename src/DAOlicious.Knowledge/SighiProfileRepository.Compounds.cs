@@ -24,6 +24,16 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] CompoundExceptions =
         ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz", "gewürze", "schwein", .. NotPepper];
 
+    /// <summary>
+    /// Listed words that end another word only by its spelling: "Reisessig" is rice vinegar, not
+    /// glacial acetic acid ("Eisessig"). The next shorter head counts instead.
+    /// </summary>
+    private static readonly (string Word, string Head)[] AccidentalHeads = [("reisessig", "eisessig")];
+
+    private static bool IsHead(string word, string key) =>
+        word.Length > key.Length && word.EndsWith(key, StringComparison.Ordinal)
+        && !AccidentalHeads.Any(a => a.Head == key && word.EndsWith(a.Word, StringComparison.Ordinal));
+
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
     private static readonly string[] PlantBases = ["soja", "hafer", "reis", "mandel", "kokos", "dinkel", "cashew", "erbsen"];
 
@@ -121,8 +131,9 @@ public sealed partial class SighiProfileRepository
             return null;
         }
 
-        // "Hühnerbouillon-Pulver", "Schokoladen-Würfeli": the hyphen joins the ending to its food.
-        var joins = words.Length > 1 && NonHeadEndings.Contains(words[^1], StringComparer.Ordinal)
+        // "Hühnerbouillon-Pulver", "Schokoladen-Würfeli": the hyphen joins the ending to its food. So
+        // it does for a vinegar: "Apfel-Essig" is the listed "Apfelessig", not any "Essig".
+        var joins = words.Length > 1 && (words[^1] == "essig" || NonHeadEndings.Contains(words[^1], StringComparer.Ordinal))
             && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal);
         var word = joins ? words[^2] + words[^1] : words[^1];
 
@@ -172,7 +183,7 @@ public sealed partial class SighiProfileRepository
             ? null
             : forms.FirstOrDefault(_sighiIndex.ContainsKey) ?? _sighiIndex.Keys
             .Where(k => k.Length >= 4 && !k.Contains(' ', StringComparison.Ordinal)
-                && forms.Any(f => f.Length > k.Length && f.EndsWith(k, StringComparison.Ordinal)))
+                && forms.Any(f => IsHead(f, k)))
             .OrderByDescending(k => k.Length)
             .FirstOrDefault();
 

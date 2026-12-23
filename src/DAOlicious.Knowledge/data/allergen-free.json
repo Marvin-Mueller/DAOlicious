@@ -143,9 +143,9 @@
       ]
     },
     {
-      "reason": "Distilled, cider or rice vinegar and baking yeast; wine vinegar and bare \"Essig\" have trait entries [EU]",
+      "reason": "Distilled or cider vinegar and baking yeast; wine and rice vinegar and bare \"Essig\" have trait entries [EU]",
       "foods": [
-        "branntweinessig", "weingeistessig", "apfelessig", "reisessig", "essigessenz", "backhefe", "bäckerhefe",
+        "branntweinessig", "weingeistessig", "apfelessig", "essigessenz", "backhefe", "bäckerhefe",
         "trockenhefe"
       ],
       "names": ["hefe", "frischhefe", "frische hefe", "hefewürfel"],

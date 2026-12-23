@@ -1246,7 +1246,7 @@
 
   // --- Vinegar (histamine; core source C3) ---
   // The histamine list rates wine, sherry, champagne and balsamic vinegar and plain "Essig" as
-  // "avoid", cider vinegar as uncertain, and spirit vinegar (Branntweinessig) as well tolerated:
+  // "avoid" (rice, malt and herb vinegar go by "Essig"), cider vinegar as uncertain, and spirit vinegar (Branntweinessig) as well tolerated:
   // it is the swap for all of them. "weinessig" and "balsamicoessig" also cover their compounds
   // and hyphenated forms (Rotweinessig, Rotwein-Essig, weisser Balsamico-Essig, Balsamessig)
   // through their traits.json entries; names ending in plain "Balsamico" are not compounds of one
