@@ -4,7 +4,12 @@
    shrunk in the browser and sent at once. Guests of one meal keep the initial. *@
 <div class="person-photo">
     <span class="person-head__avatar@(IsMe ? " person-head__avatar--me" : "")" role="@(IsMe ? "img" : null)"
-          aria-label="@(IsMe ? T["People.You.Mark"] : null)" aria-hidden="@(IsMe ? null : "true")"><Avatar Name="@Person.Name" Photo="@Person.Photo" /></span>
+          aria-label="@(IsMe ? T["People.You.Mark"] : null)" aria-hidden="@(IsMe ? null : "true")"><Avatar Name="@Person.Name" Photo="@Person.Photo" />
+        @if (IsMe)
+        {
+            <ChefHat PersonId="@Person.Id" />
+        }
+    </span>
     @if (Person.Guest is null)
     {
         <button type="button" class="glass-btn person-photo__change" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="person-photo">

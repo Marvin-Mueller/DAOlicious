@@ -135,7 +135,7 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 | R6 | the other places: week, shopping, eating out, diary, settings and sub-pages; text changes | R3 | open |
 | R7 | motion: tab cross-fade, push/pop parallax and dim, swipe back (Motion), sheets from origin, card to photo, reduced-motion cross-fades | R4, R5 | open |
 | R8 | profile photos | R3 | done |
-| R9 | easter eggs (dotLottie, CSS 3D), reorder by drag (SortableJS) | R6, R7 | open |
+| R9 | easter eggs (CSS 3D), reorder by drag (SortableJS) | R6, R7 | in progress |
 | R10 | documentation shows the new state: design README and `/design` catalogue, ADRs touched, glossary, help and tour texts and their spots, knowledge articles that show screens, README screenshots (`scripts/screenshots.sh`); then this plan moves into `docs/features/redesign.md` and is deleted | R1 to R9 | open |
 
 ## Acceptance checklist
@@ -225,13 +225,13 @@ the "Nur im Prototyp" badge) are not built.
 
 - [x] R8 Profile photos: "Foto ändern", "Foto entfernen", initials fallback, shown in profile button, "Heute für" and household list, and wherever else an avatar stands (diary, week, "Warum?")
 - [x] R8 Opening "Heute für" fans the avatars out of one place
-- [ ] R9 Basket rolls through when the shopping list is fully ticked
-- [ ] R9 Steaming pot at the bottom of the recipe list
-- [ ] R9 Pull to refresh grows the logo, blooms on release
-- [ ] R9 Shake on the week plan rolls a dice for a free day
-- [ ] R9 "Mitternachtssnack" in "Heute für" after midnight
-- [ ] R9 Chef's hat on the avatar after 100 cooked recipes
-- [ ] R9 DAO enzyme in CSS 3D (7 taps on the version in Hilfe, or the drawing in "Was DAO macht"): turn, tap, feed histamine
+- [x] R9 Basket rolls through when the shopping list is fully ticked
+- [x] R9 Steaming pot at the bottom of the recipe list
+- [x] R9 Pull to refresh grows the logo, blooms on release (only in the app installed on an iPhone or iPad; browsers and Android have their own)
+- [x] R9 Shake on the week plan rolls a dice for a free evening (iOS asks for motion once per start with "Woche füllen" or "Überrasch mich", never again after a no)
+- [x] R9 "Mitternachtssnack" in "Heute für" after midnight
+- [x] R9 Chef's hat on the avatar after 100 cooked recipes
+- [x] R9 DAO enzyme in CSS 3D (7 taps on the version in Hilfe, or the drawing in "Was DAO macht"): turn, tap, feed histamine
 - [ ] R9 Glass tint from the recipe photo, tilt sheen (with permission), card lift, timer chime
 - [ ] R9 Reorder by drag (SortableJS) where lists are ordered by hand
 

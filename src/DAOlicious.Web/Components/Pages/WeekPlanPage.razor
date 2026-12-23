@@ -101,6 +101,13 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             <button data-day-bound type="submit" name="@MealPlanEndpoints.ModeParam" value="@WeekFillMode.LikedValue" class="btn btn--secondary" data-tour="plan-surprise"><Icon Name="star" />@T["Plan.Surprise"]</button>
         }
     </form>
+    @* Shaking the phone rolls a dice for the next free evening (js/eggs.js sends this form). *@
+    <form method="post" data-enhance action="/week/fill" hidden data-dice>
+        <AntiforgeryToken />
+        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
+        <input type="hidden" name="@MealPlanEndpoints.ModeParam" value="@WeekFillMode.DiceValue" />
+        <input type="hidden" name="@WeekFillMode.RollField" />
+    </form>
 }
 
 @* Budget and the week's cost from the household's own price notes belong to the budget area

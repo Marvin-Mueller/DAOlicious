@@ -177,6 +177,15 @@ else
             ? T.Plural("Home.CountFound", _recipes.Count)
             : ShowRed ? T.Plural("Home.Count", _recipes.Count) : T.Plural("Home.CountTolerated", _recipes.Count))
     </p>
+    @if (!_view.HasQuery && _view.FilterCount == 0)
+    {
+        <div class="recipe-pot" aria-hidden="true">
+            <svg viewBox="0 0 64 58">
+                <g class="recipe-pot__steam"><path d="M22 18c-3-4 3-6 0-10" /><path d="M32 16c-3-4 3-6 0-10" /><path d="M42 18c-3-4 3-6 0-10" /></g>
+                <path d="M10 28h44M14 28v16a8 8 0 0 0 8 8h20a8 8 0 0 0 8-8V28M6 32h8M50 32h8" />
+            </svg>
+        </div>
+    }
 }
 
 @code {

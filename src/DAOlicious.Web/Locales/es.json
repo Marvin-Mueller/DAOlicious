@@ -2773,5 +2773,12 @@
   "Homemade.Uses.other": "Está en {0} de vuestras recetas",
   "Help.Homemade.Q": "Hacemos el caldo nosotros: ¿cuenta?",
   "Help.Homemade.A": "Sí. Abrid vuestra receta, por ejemplo «Nuestro caldo de verduras», y en «⋯» elegid «Casero para …» y el ingrediente al que sustituye.\nVuestras otras recetas con ese ingrediente cuentan entonces lo que lleva vuestra receta en lugar del comprado; la línea lleva a vuestra receta con «Casero: …», y en «¿Por qué?» un problema dice «en …» donde está.\n«Ya no es casero» en la misma hoja lo deshace.",
-  "Widget.OpenApp": "Abre la app para verlo aquí."
+  "Widget.OpenApp": "Abre la app para verlo aquí.",
+  "Audience.Pill.Midnight": "Picoteo nocturno para",
+  "Dao.Title": "Enzima DAO",
+  "Dao.Open": "Ver la enzima DAO en 3D",
+  "Dao.Hint": "Arrastra la histamina a la enzima",
+  "Dao.Count": "{0} de {1} degradadas",
+  "Dao.Done": "Todo degradado",
+  "Dao.Again": "Otra vez"
 }

@@ -33,6 +33,7 @@
                 {
                     <Icon Name="@settings.Icon" />
                 }
+                <ChefHat PersonId="@Me?.Id" />
             </a>
         }
     </div>
@@ -65,6 +66,12 @@
 </main>
 
 <NavMenu />
+
+@* Where the easter eggs play (css/eggs.css), above the page and without taking taps. Permanent:
+   a page patched while one is playing leaves it alone. *@
+<div id="egg-stage" class="egg-stage" aria-hidden="true" data-permanent="egg-stage">
+    <div class="pull-logo"><LogoBloom /></div>
+</div>
 
 @* Floating search (prototype): while the tab bar is shrunk on a phone, a round glass search
    button sits at the right; a tap opens it into a field, Enter or a second tap searches the
