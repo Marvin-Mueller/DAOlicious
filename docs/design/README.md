@@ -380,7 +380,8 @@ Motion answers something the person just did or where they are going; it never d
   back into it (`js/more-menu.js`). The knob of a segmented control and the tab pill glide to
   the new choice under the labels, the edge in the direction of travel first, without overshoot
   (`js/seg-knob.js`; a segment of links cross-fades the page around it, type `seg`; in an open
-  sheet only the knob moves). Bars stay still while the page moves. Tabs
+  sheet only the knob moves, except light or dark: the new look spreads in a circle from the
+  finger over the whole screen, type `theme`). Bars stay still while the page moves. Tabs
   cross-fade and keep their scroll place; tapping the tab you are on scrolls to the top. In
   the installed app a swipe from the left edge goes back (`js/swipe-back.js`, 35 % or a
   flick); the browser keeps its own gesture there.
@@ -574,7 +575,9 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
   icons (round line ends, the accent for one detail, a soft tint, a soft shadow below),
   `<EmptyArt>`. Static. New scenes only in that component and in `/design`.
 - **Things feel physical:** what lands (a check box, a switch knob, a started timer chip)
-  uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`. Pages and
+  uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`. The check mark
+  itself draws from left to right (`--ease-out`) on the tap; a tick put back as the page
+  opens is simply there (`.shop-item--restored`). Pages and
   sheets have weight too: they slide and rise instead of popping, and a sheet follows the
   finger when swiped down (Motion, Glass).
 - **Space, not lines:** content floats on soft cards over a slightly deeper page tone, and

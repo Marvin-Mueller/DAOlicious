@@ -1,0 +1,77 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Profiles
+@using DAOlicious.Web.Shopping
+@inject CheckedProductStore Checked
+@inject IProductQuery Products
+@inject ILoggerFactory Logs
+@* The products the household checked last, on the first step of the scan sheet: each with its answer
+   for the people of "Today for" as it is now. A tap is a normal check of that number, so an old
+   product is fetched again like after a scan. *@
+@if (_rows.Count > 0)
+{
+    <section class="scan-recent" aria-labelledby="scan-recent-title">
+        <h3 id="scan-recent-title" class="scan-recent__title">@T["Scan.Recent"]</h3>
+        <p class="scan-answer__for">@T["Scan.For", T.Text(Audience.Label)]</p>
+        <form method="post" data-enhance action="@ProductEndpoints.Path" data-scan-recent>
+            <AntiforgeryToken />
+            <ul class="list">
+                @foreach (var (product, answer) in _rows)
+                {
+                    <li>
+                        <button type="submit" name="code" value="@product.Barcode" class="row row--compact">
+                            <span class="row__body">
+                                <span class="row__title">@(product.Name.Length > 0 ? product.Name : product.Barcode)</span>
+                                <ProductTraces Answer="answer" />
+                                <span class="row__meta">
+                                    @if (answer.Verdict is { } verdict)
+                                    {
+                                        <VerdictBadge Verdict="verdict" Label="@(answer.Lifted.Count > 0 ? T["Scan.Small.Label"] : null)" />
+                                    }
+                                    else
+                                    {
+                                        <span class="scan-answer__unsure">@T["Scan.Unsure.Short"]</span>
+                                    }
+                                    @if (product.Brand.Length > 0)
+                                    {
+                                        <span class="scan-recent__brand">@product.Brand</span>
+                                    }
+                                </span>
+                            </span>
+                            <Icon Name="chevron-right" Class="row__chevron" />
+                        </button>
+                    </li>
+                }
+            </ul>
+        </form>
+    </section>
+}
+
+@code {
+    /// <summary>Most products shown: what fits below the number field without much scrolling.</summary>
+    public const int MaxShown = 8;
+
+    /// <summary>Who the answers are for ("Today for").</summary>
+    [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    private IReadOnlyList<(ProductReadModel Product, ProductAnswer Answer)> _rows = [];
+
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            _rows = [.. Checked.Newest()
+                .Select(Products.Find)
+                .OfType<ProductReadModel>()
+                .Where(p => p.State != ProductState.NotFound)
+                .Take(MaxShown)
+                .Select(p => (p, ProductAnswer.For(p.Facts, Audience.Settings)))];
+        }
+        catch (Exception ex)
+        {
+            // The sheet is part of the shopping list: without the recipe DB the list still works.
+            _rows = [];
+            Logs.CreateLogger<ProductScanRecent>().LogWarning(ex, "Reading the recently checked products failed");
+        }
+    }
+}
