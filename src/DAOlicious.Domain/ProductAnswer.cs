@@ -29,13 +29,15 @@ public sealed record ProductLabelLine(string Raw, string CanonicalName, bool Nes
 /// <param name="Unknown">Canonical names the knowledge base does not know.</param>
 /// <param name="Traces">Traits of the "may contain" list.</param>
 /// <param name="LactoseFree">The product claims to be lactose-free (ADR 0032, item 9).</param>
+/// <param name="TraceGrains">Grains other than wheat that the gluten of the "may contain" list is from.</param>
 public sealed record ProductFacts(
     ProductState State,
     IReadOnlyList<ProductLabelLine> Lines,
     IReadOnlyList<FlaggedIngredient> Flags,
     IReadOnlyCollection<string> Unknown,
     FoodTraits Traces,
-    bool LactoseFree = false);
+    bool LactoseFree = false,
+    GlutenGrains TraceGrains = GlutenGrains.None);
 
 /// <summary>
 /// The answer for a scanned product and the people of "Today for" (ADR 0032, item 4 and 6):
@@ -56,7 +58,7 @@ public sealed record ProductFacts(
 /// they make the answer Red, whatever the list says (ADR 0032 item 6). Empty for everyone else.
 /// </param>
 /// <param name="GlutenMayBeWheat">
-/// The label names traces of gluten without saying wheat, and someone avoids wheat only.
+/// The label names traces of gluten without naming the grain, and someone avoids wheat only.
 /// </param>
 public sealed record ProductAnswer(
     Verdict? Verdict,
@@ -97,7 +99,7 @@ public sealed record ProductAnswer(
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(audience);
-        return Rate(facts, audience) with { GlutenMayBeWheat = TraceRule.GlutenMayBeWheat(facts.Traces, audience) };
+        return Rate(facts, audience) with { GlutenMayBeWheat = TraceRule.GlutenMayBeWheat(facts.Traces, facts.TraceGrains, audience) };
     }
 
     private static ProductAnswer Rate(ProductFacts facts, IReadOnlyList<IntoleranceSettings> audience)
