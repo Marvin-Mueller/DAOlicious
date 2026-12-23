@@ -19,7 +19,7 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>Where the names of a folded line end: at the <see cref="LooseGaps"/>, and where the canonical name does.</summary>
-    private sealed record NameGaps(List<int> Loose, int NameLength)
+    private sealed record NameGaps(List<int> Loose, int NameLength, bool HasAsides)
     {
         public static NameGaps Of(string written, LineShape? shape)
         {
@@ -30,7 +30,7 @@ public sealed partial class TraitMatcher
                 loose.Add(nameLength);
             }
 
-            return new(loose, nameLength);
+            return new(loose, nameLength, shape?.HasAsides ?? false);
         }
 
         /// <summary>The canonical name and the written line say the same twice, so what follows ends with its own text.</summary>

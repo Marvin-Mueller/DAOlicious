@@ -84,8 +84,25 @@ public class OwnToleranceTests
     [InlineData("Clementinen", "clementine")]
     [InlineData("Mandarinen", "mandarine")]
     [InlineData("Kiwis", "kiwi")]
+    [InlineData("Clementinen", "klementine")]
+    [InlineData("Klementinen", "clementine")]
     public void NotTolerated_PluralWord_MeetsTheStoredSingular(string word, string canonical) =>
         Assert.True((Strict with { NotTolerated = [word] }).DoesNotTolerate(canonical));
+
+    [Fact]
+    public void Tolerated_InTheOtherSpelling_LiftsOnlyThatFood_AndKeepsItsAmount()
+    {
+        var person = Strict with
+        {
+            Tolerated = ["Clementine"],
+            ToleratedUpTo = new Dictionary<string, int> { ["Clementine"] = 50 },
+        };
+
+        Assert.True(person.Tolerates("klementine", 50));
+        Assert.False(person.Tolerates("klementine", 51));
+        Assert.False(person.Tolerates("klementinensaft", 10));
+        Assert.Equal(50, person.UpToFor("klementine"));
+    }
 
     [Fact]
     public void NotTolerated_WinsOverTolerated()

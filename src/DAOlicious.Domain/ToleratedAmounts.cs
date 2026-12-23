@@ -10,7 +10,8 @@ public static class ToleratedAmounts
     public const int MaxGrams = 5000;
 
     /// <summary>
-    /// Adds the word to the "tolerates" list with an amount (a "Yes" to an ingredient offer). A
+    /// Adds the word to the "tolerates" list with an amount (a "Yes" to an ingredient offer),
+    /// in place of what the list said about that food (<see cref="WithoutFood"/>). A
     /// word the person does not tolerate stays untouched: the experience that did not go well wins.
     /// </summary>
     public static IntoleranceSettings Add(IntoleranceSettings settings, string word, int grams)
@@ -23,7 +24,7 @@ public static class ToleratedAmounts
             return settings;
         }
 
-        var tolerated = TasteRule.Clean([.. Without(settings.Tolerated, clean[0]), clean[0]]);
+        var tolerated = TasteRule.Clean([.. WithoutFood(settings, clean[0]).Tolerated ?? [], clean[0]]);
         var amounts = Amounts(settings, tolerated);
         amounts[clean[0]] = grams;
         return Normalized(settings, tolerated, amounts);
@@ -36,6 +37,29 @@ public static class ToleratedAmounts
         ArgumentNullException.ThrowIfNull(word);
         var tolerated = Without(settings.Tolerated, word);
         return Normalized(settings, tolerated, Amounts(settings, tolerated));
+    }
+
+    /// <summary>
+    /// Takes every word off the "tolerates" list that lifts this food (<see cref="TasteRule.MatchesWhole"/>),
+    /// also in another spelling: a new experience of the food replaces them all.
+    /// </summary>
+    internal static IntoleranceSettings WithoutFood(IntoleranceSettings settings, string food)
+    {
+        List<string> tolerated = [.. (settings.Tolerated ?? []).Where(t => !TasteRule.MatchesWhole(t, food) && !SameEntry(t, food))];
+        return Normalized(settings, tolerated, Amounts(settings, tolerated));
+    }
+
+    /// <summary>Puts a word back exactly as it was, next to other spellings of the food.</summary>
+    internal static IntoleranceSettings Restore(IntoleranceSettings settings, string word, int? grams)
+    {
+        var tolerated = TasteRule.Clean([.. Without(settings.Tolerated, word), word]);
+        var amounts = Amounts(settings, Without(tolerated, word));
+        if (grams is { } limit)
+        {
+            amounts[word.Trim()] = limit;
+        }
+
+        return Normalized(settings, tolerated, amounts);
     }
 
     /// <summary>
@@ -59,7 +83,10 @@ public static class ToleratedAmounts
     }
 
     private static List<string> Without(IReadOnlyList<string>? words, string word) =>
-        [.. (words ?? []).Where(t => !string.Equals(t, word.Trim(), StringComparison.OrdinalIgnoreCase))];
+        [.. (words ?? []).Where(t => !SameEntry(t, word))];
+
+    private static bool SameEntry(string entry, string word) =>
+        string.Equals(entry, word.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private static Dictionary<string, int> Amounts(IntoleranceSettings settings, IReadOnlyList<string> tolerated) =>
         (settings.ToleratedUpTo ?? new Dictionary<string, int>())

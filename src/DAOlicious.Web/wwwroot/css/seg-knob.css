@@ -1,0 +1,18 @@
+/* Segmented control knob (js/seg-knob.js, plan redesign R7): with the script the chosen look is
+   one knob under the items that glides to the choice; without it each chosen item keeps its own
+   background (app.css "Segmented control"). Forced colours keep the item's own highlight. */
+.segmented[data-knob] { position: relative; isolation: isolate; }
+.segmented__knob {
+    position: absolute;
+    z-index: -1;
+    border-radius: var(--radius-pill);
+    background: var(--color-control-on);
+    box-shadow: var(--shadow-control);
+    pointer-events: none;
+}
+@media (forced-colors: none) {
+    .segmented[data-knob] > .segmented__item:is([aria-current], [aria-pressed], :has(input)) { background: transparent; box-shadow: none; }
+}
+@media (forced-colors: active) {
+    .segmented__knob { display: none; }
+}

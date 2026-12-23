@@ -143,9 +143,9 @@ public static class PantryCoverage
     }
 
     private static string[] Words(string name) =>
-        name.ToUpperInvariant().Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries);
+        TasteRule.Normalize(name).Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries);
 
-    /// <summary>Equal, or one is an inflected form of the other ("LAKTOSEFREI", "LAKTOSEFREIE").</summary>
+    /// <summary>Equal, or one is an inflected form of the other ("laktosefrei", "laktosefreie").</summary>
     private static bool SameWord(string a, string b)
     {
         if (a == b)
@@ -178,11 +178,15 @@ public static class PantryCoverage
             return true;
         }
 
-        var start = word.Trim().ToUpperInvariant();
-        return start.Length >= MinCompoundStart && !start.Contains(' ', StringComparison.Ordinal)
-            && canonicalName.ToUpperInvariant().Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
-                .Any(part => part.StartsWith(start, StringComparison.Ordinal));
+        // A shortened word ("Brokk") is too short to be folded, so it is also compared as typed.
+        var (start, name) = TasteRule.CompoundKeys(word, canonicalName);
+        return StartsAWord(start, name, StringComparison.Ordinal)
+            || StartsAWord(word.Trim(), canonicalName, StringComparison.OrdinalIgnoreCase);
     }
+
+    private static bool StartsAWord(string start, string name, StringComparison comparison) =>
+        start.Length >= MinCompoundStart && !start.Contains(' ', StringComparison.Ordinal)
+        && name.Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries).Any(part => part.StartsWith(start, comparison));
 
     private static bool IsStaple(string name) => Staples.Any(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
 }

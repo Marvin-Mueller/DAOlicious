@@ -17,7 +17,9 @@ namespace DAOlicious.Web.Api;
 /// <param name="Version">Changes whenever the list changes; the app may skip a download when it is the same.</param>
 /// <param name="TripMarketId">The household's market for this trip, or null.</param>
 /// <param name="Lines">Merged lines; tick one off by its <see cref="ShoppingLine.Key"/>.</param>
-public sealed record AppShoppingListResponse(string Version, string? TripMarketId, IReadOnlyList<ShoppingLine> Lines);
+/// <param name="LeftOut">Foods the recipes on the list go without, to name under it; null from an older server.</param>
+public sealed record AppShoppingListResponse(
+    string Version, string? TripMarketId, IReadOnlyList<ShoppingLine> Lines, IReadOnlyList<string>? LeftOut = null);
 
 /// <summary>A line ticked off or opened again on the device.</summary>
 public sealed record AppShoppingTick(string? Key, bool Done);

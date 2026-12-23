@@ -56,7 +56,8 @@ test('Recipe: use an own recipe as homemade and take it back', { tag: '@ingest' 
   }
 
   sheet = await openSheet(page);
-  await expect(sheet.getByTestId('homemade-links')).toHaveCount(0);
+  // Only its own ingredient: a first try that died half-way leaves its link behind for the retry.
+  await expect(sheet.getByTestId('homemade-links').locator('li', { hasText: ingredient })).toHaveCount(0);
 });
 
 async function saveOwn(page: Page, title: string, ingredients: string) {
