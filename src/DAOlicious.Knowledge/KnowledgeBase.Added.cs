@@ -174,7 +174,7 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"(?:\s+(?:belegt|bestreut|bestrichen|betr(?:ä|ae)ufelt|(?:ü|ue)berbacken|(?:ü|ue)bergossen|gef(?:ü|ue)llt|gew(?:ü|ue)rzt|verfeinert|serviert|garniert"
         + @"|dekoriert|angerichtet|vermischt|gemischt|vermengt|verr(?:ü|ue)hrt|umwickelt|abgeschmeckt|gekocht|gegart|gebraten|gebacken|ger(?:ö|oe)stet|ged(?:ü|ue)nstet"
         + @"|ged(?:ä|ae)mpft|gerieben|geraspelt|gehobelt|gehackt|gemahlen|geschnitten|gew(?:ü|ue)rfelt|gesch(?:ä|ae)lt|zerdr(?:ü|ue)ckt|p(?:ü|ue)riert"
-        + "|fein|grob|frisch|roh|wahlweise|optional))+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        + "|fein|grob|frisch|roh|wahlweise|optional|in" + AddingWords.Shape + "))+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HarmlessWordsBehindFood();
 
     /// <summary>What else stands behind a food ("mit Tomaten fermentiert", "obendrauf", "vom Vortag") and hides its rating by the last word.</summary>

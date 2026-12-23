@@ -21,14 +21,23 @@ internal static partial class AddingWords
     /// </summary>
     private const string OnNoFood =
         @"auf\s+(?:(?:\p{L}+\s+)?(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich)e[rn]?\s+(?:basis|art|weise)"
-        + @"|(?:\p{L}*temperatur|vorrat|lager|wunsch|anfrage|bestellung|eis|(?:de[rmn]|die|das)\s+(?:haut(?:seite)?|grill|punkt|herd|blech|knochen))(?![\p{L}-]))";
+        + @"|(?:\p{L}*temperatur|vorrat|lager|wunsch|anfrage|bestellung|eis|(?:de[rmn]|die|das)\s+(?:haut(?:seite)?|grill|punkt|herd|\p{L}*blech|\p{L}*brett|teller|knochen))(?![\p{L}-]))";
 
     /// <summary>The words themselves, as a pattern.</summary>
     public const string Pattern =
         @"(?:in[kc]l(?:usive)?|einschl(?:ie(?:ß|ss)lich)?|zzgl|zuz(?:ü|ue)glich|plus|(?:mit)?samt|nebst|dazu|auf)(?![\p{L}-])\.?";
 
-    /// <summary>"plus etwas für die Form" and "plus extra zum Einfetten" are more of the same food.</summary>
-    private const string MoreOfIt = @"\s*(?:etwas|mehr|extra)(?:\s+(?:mehr|extra))?\s+(?:f(?:ü|ue)r|zu[mr])(?:\s+\p{L}+){1,2}\s*(?:[,()]|\z)";
+    /// <summary>
+    /// "plus etwas für die Form" and "plus 1 EL zum Einfetten" are more of the same food. The parser cuts the purpose
+    /// off the name, so "plus extra" at its end is that too.
+    /// </summary>
+    private const string MoreOfIt =
+        @"\s*(?:(?:etwas|mehr|extra)(?:\s+(?:mehr|extra))?|\d[\d.,/]*(?:\s*(?:[ET]L|(?:ess|tee)l(?:ö|oe)ffel|k?g|gramm|[mcd]?l|st(?:ü|ue)ck(?:e|chen)?|prisen?|msp|messerspitzen?)\.?)?)"
+        + @"(?:\s+(?:f(?:ü|ue)r|zu[mr])(?:\s+\p{L}+){1,2})?\s*(?:[,()]|\z)";
+
+    /// <summary>How a food is cut, behind its "in": "in Scheiben", "in feinen Würfeln".</summary>
+    internal const string Shape =
+        @"(?:\s+\p{L}+e[nmr]?)?\s+(?:scheib(?:en|chen)|st(?:ü|ue)ck(?:en?|chen)|w(?:ü|ue)rfel(?:n|chen)?|streifen|ringen?|spalten|stiften?|h(?:ä|ae)lften|vierteln?|r(?:ö|oe)schen)(?!\p{L})";
 
     /// <summary>The text with every adding word behind an "ohne" as "mit".</summary>
     public static string Respell(string text)

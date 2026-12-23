@@ -205,10 +205,12 @@ public sealed partial class TraitMatcher
     /// the cheese and of the quiche, not of the cream.
     /// </summary>
     private List<(TraitEntry Entry, int End)> QualifiedWhereAdded(
-        List<(TraitEntry Entry, int End)> found, IngredientLine foods, List<(int Start, int End)> added, FoodTraits settled)
+        List<(TraitEntry Entry, int End)> found, IngredientLine foods, List<(int Start, int End)> added, FoodTraits settled,
+        List<(int Start, int End)> optional, (FoodTraits Removes, FoodTraits Along, bool LactoseFree) behindOptional)
     {
         var spans = added
-            .Select(span => (Span: span, Qualifiers: QualifiersIn(foods.Text[span.Start..span.End])))
+            .Select(span => (Span: span, Qualifiers: Both(
+                QualifiersIn(foods.Text[span.Start..span.End]), optional.Contains(span) ? behindOptional : default)))
             .Where(food => food.Qualifiers != default)
             .ToList();
         return spans.Count == 0 ? found : found.ConvertAll(f =>
@@ -226,11 +228,11 @@ public sealed partial class TraitMatcher
         });
     }
 
-    /// <summary>Where the foods an "ohne … mit" adds stand in the folded text that starts at <paramref name="offset"/>.</summary>
+    /// <summary>Where the foods an "ohne … mit" or a "mit oder ohne … mit" adds stand in the folded text that starts at <paramref name="offset"/>.</summary>
     private static List<(int Start, int End)> AddedFoods(AsideSplit part, int offset = 0)
     {
         var foods = OptionalFoods(part, offset);
-        if (part.ExcludedAt is not { } from)
+        if ((part.ExcludedAt ?? OptionalAt(part)) is not { } from)
         {
             return foods;
         }
@@ -238,43 +240,28 @@ public sealed partial class TraitMatcher
         foreach (Match match in AddedRegex().Matches(part.Content, from))
         {
             var added = match.Groups["added"];
-            foreach (var food in ListWordRegex.EnumerateSplits(added.Value))
-            {
-                var before = Fold(part.Content[..(added.Index + food.Start.Value)]).Length;
-                var length = Fold(added.Value[food]).Length;
-                if (length > 0)
-                {
-                    foods.Add((offset + before + 1, offset + before + 1 + length));
-                }
-            }
+            foods.AddRange(FoodsIn(added, part, offset));
         }
 
         return foods;
     }
 
-    /// <summary>Where the foods of a "mit oder ohne" stand in the folded text that starts at <paramref name="offset"/>.</summary>
-    private static List<(int Start, int End)> OptionalFoods(AsideSplit part, int offset) =>
-        [.. OptionalRegex().Matches(part.Content)
-            .Select(m => (Start: offset + Fold(part.Content[..m.Groups["food"].Index]).Length + 1, Fold(m.Groups["food"].Value).Length))
-            .Where(food => food.Length > 0)
-            .Select(food => (food.Start, food.Start + food.Length))];
-
-    /// <summary>"Müsli mit oder ohne Nüsse": whether the nuts are in it depends on the product.</summary>
-    private static List<(TraitEntry Entry, int End)> OnlyPossible(
-        List<(TraitEntry Entry, int End)> found, List<(int Start, int End)> optional) =>
-        optional.Count == 0 ? found : found.ConvertAll(f =>
+    /// <summary>Where each food of a list stands in the folded text that starts at <paramref name="offset"/>.</summary>
+    private static List<(int Start, int End)> FoodsIn(Group list, AsideSplit part, int offset)
+    {
+        List<(int Start, int End)> foods = [];
+        foreach (var food in ListWordRegex.EnumerateSplits(list.Value))
         {
-            if (!IsAdded(f, optional))
+            var before = Fold(part.Content[..(list.Index + food.Start.Value)]).Length;
+            var length = Fold(list.Value[food]).Length;
+            if (length > 0)
             {
-                return f;
+                foods.Add((offset + before + 1, offset + before + 1 + length));
             }
+        }
 
-            var (_, may) = TreeNutKinds.Normalize(FoodTraits.None, f.Entry.Contains | f.Entry.MayContain);
-            return (f.Entry with { Contains = FoodTraits.None, MayContain = may }, f.End);
-        });
-
-    [GeneratedRegex(@"(?<![\p{L}])mit/ohne(?![\p{L}])(?<food>[^,()]*?)(?=" + With + @"|[,()]|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex OptionalRegex();
+        return foods;
+    }
 
     [GeneratedRegex(AsideWord + "[^,()]*|" + ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AsideRegex();
