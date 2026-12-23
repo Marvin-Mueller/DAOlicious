@@ -12,8 +12,13 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Label">What it is for, e.g. "10 minutes, step 3".</param>
 /// <param name="End">When it ends, in milliseconds since 1970 (UTC), as JavaScript counts.</param>
 /// <param name="Url">The step that started it, opened by a tap on the notification.</param>
-/// <param name="By">What rings for it; null while nothing on the device does.</param>
-public sealed record CookAlarm(string Id, string Label, long End, string Url, CookAlarmBy? By = null);
+/// <param name="By">What rings for it; null while nothing on the device does. The watch never gets to see it.</param>
+public sealed record CookAlarm(
+    string Id,
+    string Label,
+    long End,
+    string Url,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CookAlarmBy? By = null);
 
 /// <summary>What a device rings a timer with. Each has a permission and a sound of its own.</summary>
 public enum CookAlarmBy
