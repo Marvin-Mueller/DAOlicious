@@ -31,13 +31,14 @@ public static class ProductLabelEndpoints
     /// <summary>Query key of a problem with the photo (empty, type, large, off) or the text (list).</summary>
     public const string ProblemParam = "label-problem";
 
-    /// <summary>The allergens a "may contain" statement can name (the EU's 14, wheat, buckwheat and pine nuts, as the ingest maps them).</summary>
+    /// <summary>The allergens a "may contain" statement can name (the EU's 14, wheat, buckwheat, pine nuts and the legumes, as the ingest maps them).</summary>
     public static readonly IReadOnlyList<FoodTraits> TraceTraits =
     [
         FoodTraits.Gluten, FoodTraits.Crustaceans, FoodTraits.Egg, FoodTraits.Fish, FoodTraits.Peanut,
         FoodTraits.Soy, FoodTraits.Milk, FoodTraits.TreeNuts, FoodTraits.Celery, FoodTraits.Mustard,
         FoodTraits.Sesame, FoodTraits.Sulphites, FoodTraits.Lupin, FoodTraits.Molluscs,
         FoodTraits.Wheat, FoodTraits.Buckwheat, FoodTraits.PineNuts,
+        FoodTraits.Pea, FoodTraits.Lentil, FoodTraits.Chickpea, FoodTraits.Bean, FoodTraits.Fenugreek, FoodTraits.Legumes,
     ];
 
     private static readonly HashSet<string> TraceNames = [.. TraceTraits.Select(t => t.ToString())];
