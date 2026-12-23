@@ -35,6 +35,7 @@ export async function afterPost(page: Page, action: () => Promise<void>): Promis
     (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
       .Blazor.addEventListener('enhancedload', () => resolve());
   }));
+  done.catch(() => { /* a tap that never succeeds is the error to report, not this wait */ });
   await action();
   await done;
 }
