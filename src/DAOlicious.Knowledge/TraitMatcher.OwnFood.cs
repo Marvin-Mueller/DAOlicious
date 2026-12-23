@@ -23,9 +23,8 @@ public sealed partial class TraitMatcher
     /// with one food needs no telling apart: there every qualifier holds for the line.
     /// </summary>
     private (List<(TraitEntry Entry, int End)> Found, Freed Line, List<(TraitEntry Entry, FoodTraits May)> PlantMays) QualifiedByFood(
-        List<(TraitEntry Entry, int End)> found, IngredientLine foods, AsideSplit name, AsideSplit line, int lineStart, FoodTraits noWheat)
+        List<(TraitEntry Entry, int End)> found, IngredientLine foods, AsideSplit name, AsideSplit line, int lineStart, Freed whole, FoodTraits noWheat)
     {
-        var whole = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
         if (whole == default)
         {
             return (found, whole, []);
@@ -163,6 +162,7 @@ public sealed partial class TraitMatcher
         var opening = PieceOpening.Food;
         var pieceFrom = 0;
         var opens = false;
+        var optionalIn = 0;
         var choices = new HashSet<int>();
         var parenthesis = new List<int>();
         var isChoice = false;
@@ -190,7 +190,9 @@ public sealed partial class TraitMatcher
                 (piece, pieceFrom) = (piece + 1, token.Index + token.Length);
                 if (bracket == 0 || opens)
                 {
-                    joiners.Add(added.Exists(a => a.Index == token.Index) ? AddedWith : JoinerOf(token.Value, folded));
+                    optionalIn = folded == OptionalWith ? inBracket : optionalIn;
+                    joiners.Add(inBracket > 0 && inBracket == optionalIn ? OptionalWith
+                        : added.Exists(a => a.Index == token.Index) ? AddedWith : JoinerOf(token.Value, folded));
                     food = joiners.Count - 1;
                     bracket = 0;
                 }
@@ -282,6 +284,9 @@ public sealed partial class TraitMatcher
     /// <summary>The "mit" behind an "ohne".</summary>
     private const string AddedWith = "ohne mit";
 
+    /// <summary>A "mit oder ohne", and in a bracket that begins one also every further joiner.</summary>
+    private const string OptionalWith = "mit ohne";
+
     private static string JoinerOf(string written, string folded) => written switch
     {
         "," or ";" or "-" or "–" or "—" => ",",
@@ -291,10 +296,10 @@ public sealed partial class TraitMatcher
 
     private static bool IsJoiner(LineWord word) => JoinerWords.Contains(word.Text, StringComparer.Ordinal);
 
-    private static readonly string[] JoinerWords = ["und", "u", "sowie", "plus", "mit", "samt", "nebst", "inkl", "inklusive", "dazu"];
+    private static readonly string[] JoinerWords = ["und", "u", "sowie", "plus", "mit", OptionalWith, "samt", "nebst", "inkl", "inklusive", "dazu"];
 
     // Not the "und" of "Salz- und Pfeffermischung", not the decimal comma. A dash between spaces separates like a comma.
-    [GeneratedRegex(@"[()]|(?<joiner>(?<![\p{L}\p{M}])(?<!-\s?)(?:und|u(?=\.)|sowie|plus|mit|samt|nebst|inkl|inklusive|dazu)(?![\p{L}\p{M}])|[;&+]|,(?!\d)|(?<=\s)[-–—](?=\s))|[\p{L}\p{M}]+",
+    [GeneratedRegex(@"[()]|(?<joiner>(?<![\p{L}\p{M}])(?<!-\s?)(?:und|u(?=\.)|sowie|plus|mit(?:/ohne)?|samt|nebst|inkl|inklusive|dazu)(?![\p{L}\p{M}])|[;&+]|,(?!\d)|(?<=\s)[-–—](?=\s))|[\p{L}\p{M}]+",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LineTokenRegex();
 

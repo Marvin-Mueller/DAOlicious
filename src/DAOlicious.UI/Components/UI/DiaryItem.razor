@@ -64,7 +64,7 @@
                         }
                         @if (meal.Nutrition is { } eaten)
                         {
-                            <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionText.Whole(eaten.Values.EnergyKcal)]</span>
+                            <span class="diary-item__energy">@NutritionText.Energy(eaten, T)</span>
                         }
                     </span>
                 }

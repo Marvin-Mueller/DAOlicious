@@ -56,7 +56,7 @@ public static class Tours
     public static readonly Tour Plan = new("woche", "/week", new TextRef("Tour.Plan.Name"),
     [
         new("nav-plan", new TextRef("Tour.Plan.Title"), new TextRef("Tour.Plan.Text"), "/week"),
-        new("plan-add", new TextRef("Tour.PlanAdd.Title"), new TextRef("Tour.PlanAdd.Text"), "/week"),
+        new("plan-dinner", new TextRef("Tour.PlanAdd.Title"), new TextRef("Tour.PlanAdd.Text"), "/week"),
         new("plan-shop", new TextRef("Tour.PlanShop.Title"), new TextRef("Tour.PlanShop.Text"), "/week"),
     ]);
 
@@ -65,6 +65,7 @@ public static class Tours
     [
         new("nav-diary", new TextRef("Tour.Diary.Title"), new TextRef("Tour.Diary.Text"), "/diary"),
         new("diary-add", new TextRef("Tour.DiaryAdd.Title"), new TextRef("Tour.DiaryAdd.Text"), "/diary"),
+        new("diary-meal", new TextRef("Tour.DiaryMeal.Title"), new TextRef("Tour.DiaryMeal.Text"), "/diary"),
         new("diary-report", new TextRef("Tour.DiaryReport.Title"), new TextRef("Tour.DiaryReport.Text"), "/diary"),
     ]);
 

@@ -79,6 +79,12 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("nudeln", "Nudeln, nach Wahl, glutenfrei")]
     [InlineData("pizzateig", "Pizzateig, aus dem Kühlregal, glutenfrei")]
     [InlineData("paniermehl", "Paniermehl, glutenfrei und weizenfrei, fein")]
+    [InlineData("brot", "Brot, Scheiben, glutenfrei")]
+    [InlineData("mehl", "Mehl, Type 550, glutenfrei")]
+    [InlineData("nudeln", "nudeln, dünn, glutenfrei")]
+    [InlineData("brot", "Brot, auf Zimmertemperatur, glutenfrei")]
+    [InlineData("glutenfreies brot mit oder ohne butter", "glutenfreies Brot mit oder ohne Butter")]
+    [InlineData("brot", "Brot (mit oder ohne Butter), glutenfrei")]
     public void ItsOwnFoodIsStillFree(string canonical, string line) =>
         Assert.False(Matcher.Match(canonical, line).Contains.HasFlag(FoodTraits.Gluten));
 
@@ -96,11 +102,26 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("vegane butter", "vegane Butter, in Würfeln, Milch", FoodTraits.Milk)]
     [InlineData("sahne", "Sahne, 1 Gurke, vegan", FoodTraits.Milk)]
     [InlineData("fisch", "Fisch, in Butter, vegan", FoodTraits.Fish)]
+    [InlineData("vegane butter und milch mit oder ohne salz", "vegane Butter und Milch mit oder ohne Salz", FoodTraits.Milk)]
+    [InlineData("vegane suppe mit oder ohne speck mit käse", "vegane Suppe mit oder ohne Speck mit Käse", FoodTraits.Milk)]
     public void Vegan_LeavesTheAnimalFoodNextToIt(string canonical, string line, FoodTraits kept) =>
         Assert.True(Matcher.Match(canonical, line).Contains.HasFlag(kept));
 
+    /// <summary>A word behind the bracket speaks of the food in front of it, not of what may come with it.</summary>
+    [Theory]
+    [InlineData("nudeln", "Nudeln (mit oder ohne Käse), vegan", FoodTraits.Milk)]
+    [InlineData("reis", "Reis (mit oder ohne Butter und Käse), vegan", FoodTraits.Milk)]
+    [InlineData("reis", "Reis (mit oder ohne Nudeln), glutenfrei", FoodTraits.Gluten)]
+    [InlineData("vegane butter", "vegane Butter, mit oder ohne Käse", FoodTraits.Milk)]
+    public void OptionalFood_StaysPossible(string canonical, string line, FoodTraits kept) =>
+        Assert.True(Matcher.Match(canonical, line).MayContain.HasFlag(kept));
+
     [Theory]
     [InlineData("milch und rahm", "Milch (laktosefrei) und Rahm", LactoseLoad.High)]
+    [InlineData("butter", "Butter, Zimmertemperatur, laktosefrei", LactoseLoad.None)]
+    [InlineData("joghurt", "Joghurt, Natur, laktosefrei", LactoseLoad.None)]
+    [InlineData("milch", "milch, warm, laktosefrei", LactoseLoad.None)]
+    [InlineData("laktosefreie sahne mit oder ohne butter", "laktosefreie Sahne mit oder ohne Butter", LactoseLoad.Low)]
     [InlineData("laktosefreie milch mit rahm", "laktosefreie Milch mit Rahm", LactoseLoad.High)]
     [InlineData("laktosefreie milch", "laktosefreie Milch (und Rahm)", LactoseLoad.High)]
     [InlineData("rahm und salz", "Rahm (laktosefrei) und Salz", LactoseLoad.None)]

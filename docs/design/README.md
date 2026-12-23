@@ -264,6 +264,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Day total | trailing `<span>` in `.plan-day__title` (`.diary-day__energy`) | a quiet sum for the day in regular weight and `--color-text-2`, right-aligned (diary energy "1 840 von 2 000 kcal") |
 | Segmented | `.segmented` (`--fill`) | 2–3 equivalent views/options, as links without JS |
 | Row with the why in place | `details.menu-dish__why` in a `.row` (`css/menu-photo.css`): name, answer badge (`.verdict` dot + text) and one reason line in the summary, more on tap | estimates that need a short reason and an optional detail (menu dishes); no sheet, works without JS |
+| Question row | `fieldset.plate__question` with a `.segmented--fill` of Ja / Nein / Weiß nicht (`css/pages/plate-dish.css`) | a yes-or-no question whose answer may stay open (likely ingredients of a photographed dish); the tap submits the form |
 | Accent picker | `<AccentPicker>`, `.accent-picker` | color swatches with name, as links without JS; the chosen one has a ring, a check and `aria-current` (only under Settings → Darstellung) |
 | Selection chips | `<AudiencePicker>`, `.audience__pill`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): one pill („Für Haushalt ▾“) in the page toolbar or the traffic-light panel opens a sheet with every choice (groups, household, others, guests); multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads and the sheet stays open |
 | Day strip | `ol.test-strip` of `li.test-strip__day` (`__label`, `__amount`, `__state`), state in `data-state`, today's cell `aria-current="step"`; `css/diary-test.css` | a few days of one running plan side by side with a state per day (the guided test in the diary: three test days and the pause, [features/reintroduction.md](../features/reintroduction.md)); state colours only `--color-ok` and `--color-warn` on text, never traffic-light fills; later the week plan or the month review can reuse it |
@@ -370,12 +371,13 @@ Motion answers something the person just did or where they are going; it never d
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
-  tour step rising into place, progress (the cooking mode's line fills a segment with "Weiter"
-  and empties it with "Zurück", never when the page opens). A number a tap changed rolls to
-  its new value, up when it grew and down when it fell: mark its element
-  `data-count-roll="<what it counts>"` (`js/count-roll.js`; the number stands in the element's
-  first text). A loading placeholder (`<LoadingShape>`, a photo on its way) breathes slowly
-  while it waits: the one loop allowed, it ends with the content.
+  tour step rising into place, "all done" rising in after the last tick on the shopping list,
+  progress (the cooking mode's line fills a segment with "Weiter" and empties it with
+  "Zurück", never when the page opens). A number a tap changed rolls to its new value, up when
+  it grew and down when it fell: mark its element `data-count-roll="<what it counts>"`
+  (`js/count-roll.js`; the number stands in the element's first text). A loading placeholder
+  (`<LoadingShape>`, a photo on its way) breathes slowly while it waits: the one loop allowed,
+  it ends with the content.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
   right over the old one, which drifts 28 % left and dims; back does the reverse. Sheets rise
@@ -680,7 +682,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
 | Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (decided 2026-12-09) |
-| Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu; a menu dish never „passt“ (ADR 0033) |
+| Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu or on a photo of the plate; a menu dish never „passt“ (ADR 0033) |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
 | Einstellungen | Profile, Settings | settings: page `/profile` |
@@ -706,6 +708,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Portion abnehmen, „{Name}s Portion“ | aufteilen, splitten, Extraportion, separat kochen | one pot, and the affected person's portion is taken out before a late line goes in; the others keep the original ([features/split-portion.md](../features/split-portion.md)) |
 | Test, Testtag, Pause; „ging gut“, „Beschwerden danach“ | Challenge, Provokation, bestanden, durchgefallen | one food or FODMAP group eaten over three days in rising amounts, then a pause; the person chooses the result ([features/reintroduction.md](../features/reintroduction.md)) |
 | „Spielte noch etwas mit?“, „zählt nicht mit“; Alkohol, Schmerzmittel, Sport, Periode, Stress, Krank | Kofaktor, Auslöser (as a claim), Risiko, „wegen“ | a day mark in the diary: that day's meals are left out of the hints and the threshold offers ([plans/diary-cofactors.md](../plans/diary-cofactors.md)) |
+| Geschätzt, „ca. 600–900 kcal“ | erkannt, berechnet, a single number | a dish and its values from a photo: always a range and always called an estimate |
 | Teller | optimaler Teller, Tellermodell | the balanced-plate check (vegetables, protein, starch) |
 | Texte: Normal / Einfach | Leichte Sprache, Plain Mode | the device setting for plain language ([plans/display-settings.md](../plans/display-settings.md), point 4) |
 

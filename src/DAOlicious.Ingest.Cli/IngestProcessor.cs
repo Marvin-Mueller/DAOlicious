@@ -37,6 +37,9 @@ public sealed class IngestProcessor(
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
+    /// <summary>The name the knowledge base shows for a food; spellings of one food share it.</summary>
+    public string NameOf(string canonicalName) => profiles.DisplayName(canonicalName);
+
     /// <summary>
     /// Processes a recipe input DTO and returns the enriched output DTO.
     /// Deterministic: same input => same output.

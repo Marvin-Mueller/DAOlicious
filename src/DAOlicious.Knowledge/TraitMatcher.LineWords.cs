@@ -33,7 +33,7 @@ public sealed partial class TraitMatcher
     {
         Food = 0,
 
-        /// <summary>"in Scheiben", "vom Vortag", "2 Tage alt": a note, unless a food is named in it ("in Butter").</summary>
+        /// <summary>"in Scheiben", "vom Vortag", "auf veganer Basis", "2 Tage alt": a note, unless a food is named in it ("in Butter").</summary>
         Note = 1,
 
         /// <summary>"30 % Fett", also behind "mit".</summary>
@@ -130,11 +130,15 @@ public sealed partial class TraitMatcher
             return w => w.Bracket == free.Bracket && w.Piece >= from && w.Piece < to;
         }
 
+        /// <summary>
+        /// The nearest food in front that is certainly in the line: a word behind the bracket of "Butter (mit oder
+        /// ohne Sahne), vegan" speaks of the butter.
+        /// </summary>
         public int? FoodInFrontOf(int food)
         {
             for (var i = food - 1; i >= 0; i--)
             {
-                if (IsFood(i))
+                if (IsFood(i) && _joiners[i] != OptionalWith)
                 {
                     return i;
                 }
@@ -174,7 +178,7 @@ public sealed partial class TraitMatcher
     }
 
     // Only amounts that measure no food: the "2 Gurken" of "Sahne, 2 Gurken, vegan" are one.
-    [GeneratedRegex(@"\G[\s.]*(?:(?<example>z\.?\s?b\.?|bspw\.?|beispielsweise)|(?:ca\.?|mind\.?|mindestens|etwa|max\.?)?\s*\d+(?:[.,]\d+)?\s*(?:(?<share>%|prozent)|cm|mm|tage?|wochen?|monate?|jahre?|stunden?|std|minuten?|min|grad|°)|in|im|vom|von|aus|nach|am|zum|zur|fuer|für|bei)(?!\p{L})",
+    [GeneratedRegex(@"\G[\s.]*(?:(?<example>z\.?\s?b\.?|bspw\.?|beispielsweise)|(?:ca\.?|mind\.?|mindestens|etwa|max\.?)?\s*\d+(?:[.,]\d+)?\s*(?:(?<share>%|prozent)|cm|mm|tage?|wochen?|monate?|jahre?|stunden?|std|minuten?|min|grad|°)|" + AddingWords.OnNoFood + @"|in|im|vom|von|aus|nach|am|zum|zur|fuer|für|bei)(?!\p{L})",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NoteOpeningRegex();
 
@@ -185,7 +189,7 @@ public sealed partial class TraitMatcher
     [GeneratedRegex("^[a-z]{2,}frei(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
     private static partial Regex FreeOfRegex();
 
-    [GeneratedRegex("^(?:bio|typ|sorte|marke|packung|pack|pck|pckg|dose|glas|beutel|am|besten|bitte|nur|auch|roh|frisch|fein|grob|[a-z]+iert|(?:ab|an|auf|aus|ein|tief|vor)?ge[a-z]+(?:t|en))$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(?:bio|typ|type|natur|zimmertemperatur|raumtemperatur|scheiben|stuecke|wuerfel|weich|warm|kalt|duenn|sorte|marke|packung|pack|pck|pckg|dose|glas|beutel|am|besten|bitte|nur|auch|roh|frisch|fein|grob|[a-z]+iert|(?:ab|an|auf|aus|ein|tief|vor)?ge[a-z]+(?:t|en))$", RegexOptions.CultureInvariant)]
     private static partial Regex NoteWordRegex();
 
     [GeneratedRegex("^(?:(?:un)?(?:ge)?(?:paniert|schwefelt)|mehlig)$", RegexOptions.CultureInvariant)]
