@@ -5,6 +5,7 @@ using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Api;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
@@ -58,6 +59,7 @@ public sealed class AppProductsTests : IAsyncDisposable
 
         Assert.Equal(AppProductState.Found, answer.State);
         Assert.Equal(Json(stored), Json(answer.Product!));
+        Assert.Contains(Barcode, await File.ReadAllTextAsync(Path.Combine(_dir, CheckedProductStore.FileName)), StringComparison.Ordinal);
         Assert.DoesNotContain("\"facts\"", Json(stored), StringComparison.Ordinal);
         IReadOnlyList<IntoleranceSettings> party = [IntoleranceSettings.Default];
         var (onDevice, reasons) = ProductEvaluation.Evaluate(answer.Product!, party);
