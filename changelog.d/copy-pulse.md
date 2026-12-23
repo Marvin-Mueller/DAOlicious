@@ -4,7 +4,7 @@ spot: /shopping shop-share
 ---
 
 ## en
-Copying a link or the shopping list now gives a short pulse, every time you copy.
+When you copy a link or the shopping list, the button now gives a short pulse every time.
 
 ## de
 Kopierst du einen Link oder die Einkaufsliste, gibt der Knopf jetzt jedes Mal einen kurzen Puls.
