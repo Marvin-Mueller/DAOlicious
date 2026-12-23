@@ -89,7 +89,7 @@ html:active-view-transition-type(fade)::view-transition-group(sheet) { animation
 html:active-view-transition::view-transition-old(sheet),
 html:active-view-transition::view-transition-old(scrim) { animation: none; }
 @media (min-width: 48rem) {
-    html:active-view-transition-type(filter)::view-transition-group(tabbar) { border-radius: var(--radius-sheet); }
+    html:active-view-transition-type(filter)::view-transition-group(tabbar) { border-radius: var(--radius-panel); }
     html:active-view-transition::view-transition-group(sheet) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
 }
 @keyframes sheet-sink { to { translate: 0 110%; } }

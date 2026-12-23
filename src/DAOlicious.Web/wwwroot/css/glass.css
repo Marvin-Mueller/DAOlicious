@@ -5,7 +5,9 @@
    Two layers (ADR 0085): content is opaque paper; glass is only the floating control
    layer. Top bars are no glass slab but a scroll edge (below).
    Tints: --glass-bg (88 %) meets AA for every text colour over the worst backdrop;
-   --glass-bg-control (68 %) only for surfaces with nothing but --color-text and icons.
+   --glass-bg-control (62 %, dark 68 %) only for surfaces with nothing but --color-text and icons;
+   --glass-bg-sheet is as thin and carries any text, because --glass-filter-sheet evens out
+   what is behind it.
    Verdict text and traffic-light dots never sit on glass; they keep their opaque chip. */
 
 /* Glass surfaces that carry secondary or accent text. */
@@ -16,14 +18,14 @@
 .photo-tile__label,
 .today-hero__cap,
 .fsearch,
-.more-menu,
-.sheet {
+.more-menu {
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
 }
 /* Glass surfaces with only --color-text and icons: the thinner control tint. */
 .tabbar,
+.notice--toast:has(.notice__action),
 .recipe__timers .cook-timer {
     background: var(--glass-bg-control);
     -webkit-backdrop-filter: var(--glass-filter);
@@ -170,9 +172,41 @@
     padding-bottom: var(--space-6);
     border: 1px solid var(--glass-line);
     border-radius: var(--radius-sheet);
-    background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg);
+    background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg-sheet);
+    -webkit-backdrop-filter: var(--glass-filter-sheet);
+    backdrop-filter: var(--glass-filter-sheet);
     box-shadow: var(--glass-rim), var(--shadow-float);
 }
+/* Solid sheets have nothing behind them to filter. */
+@media (prefers-reduced-transparency: reduce) { .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* Paper buttons on a glass sheet would melt into its tint: they take the raised surface
    and a hairline instead (like on the soft today card). */
 .sheet .btn--secondary { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); }
+
+/* A toast with an action ("Rückgängig") is a glass pill (prototype). Its words are --color-text
+   and the action is ink; what kind of message it is says the icon on its opaque chip, because
+   verdict-like colours never sit on glass. Toasts without an action keep their notice colour. */
+.notice--toast:has(.notice__action) {
+    align-items: center;
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+    border-color: var(--glass-line);
+    border-radius: var(--radius-sheet); /* a full pill on one line, still calm on three */
+    color: var(--color-text);
+    font: var(--type-subhead);
+    background: var(--glass-sheen), var(--glass-bg-control);
+    box-shadow: var(--glass-rim), var(--shadow-float);
+}
+.notice--toast:has(.notice__action) .notice__icon {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    padding: var(--space-1);
+    border-radius: 50%;
+    background: var(--color-surface-2);
+}
+.notice--toast.notice--success:has(.notice__action) .notice__icon { color: var(--color-ok); background: var(--color-ok-bg); }
+.notice--toast.notice--warn:has(.notice__action) .notice__icon { color: var(--color-warn); background: var(--color-warn-bg); }
+.notice--toast.notice--error:has(.notice__action) .notice__icon { color: var(--color-stop); background: var(--color-stop-bg); }
+.notice--toast .notice__action :is(.btn, .btn:hover) { padding-inline: var(--space-4); color: var(--color-on-ink); background: var(--color-ink); }
