@@ -103,6 +103,7 @@ public class GrainsSideBySideTests
     [InlineData("nudeln mit ei", "200 g Nudeln mit Ei (z. B. Spaghetti)", "Glutenfreie Nudeln")]
     [InlineData("mehl", "200 g Mehl, mit Backpulver gemischt (z. B. Weizenmehl, Dinkel)", "Glutenfreie Mehlmischung")]
     [InlineData("nudeln", "200 g Nudeln, mit Ei, wahlweise Paniermehl", "Glutenfreie Nudeln")]
+    [InlineData("nudeln und wahlweise paniermehl", "200 g Nudeln, mit Ei, wahlweise Paniermehl", "Glutenfreie Nudeln")]
     [InlineData("nudeln", "200 g Nudeln (nicht mit Paniermehl)", "Glutenfreie Nudeln")]
     [InlineData("mehl", "200 g Mehl (mit Hefe oder Spätzle)", "Glutenfreie Mehlmischung")]
     [InlineData("schnitzel", "2 Schnitzel, mit Mehl und Paniermehl paniert", "Glutenfrei Paniertes")]

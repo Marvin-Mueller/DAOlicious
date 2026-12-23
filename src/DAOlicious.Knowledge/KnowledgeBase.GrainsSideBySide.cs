@@ -204,6 +204,10 @@ public sealed partial class KnowledgeBase
         };
     }
 
+    /// <summary>"Nudeln, mit Ei, wahlweise Paniermehl": the parser joins the choice with "und".</summary>
+    [GeneratedRegex(@"^(?:wahlweise|ersatzweise|alternativ|notfalls)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OfferedInstead();
+
     /// <summary>
     /// What the food is made into, behind a comma: "Mehl, mit Hefe, Pizzateig", "Brötchen eingeweicht, Semmelknödel
     /// formen". A sourdough goes into the dough and brings flour of its own.
@@ -230,7 +234,7 @@ public sealed partial class KnowledgeBase
         if (foods.Count >= 2)
         {
             var made = MadeIntoIt().Matches(rawText).Select(m => m.Value).ToList();
-            return made.Count == 0 ? foods : [.. foods.Where(f => !made.Exists(m => m.Contains(f.Name, StringComparison.OrdinalIgnoreCase)))];
+            return [.. foods.Where(f => !OfferedInstead().IsMatch(f.Name) && !made.Exists(m => m.Contains(f.Name, StringComparison.OrdinalIgnoreCase)))];
         }
 
         var line = JoinedAside().Replace(MadeIntoIt().Replace(rawText, string.Empty), " und ");
