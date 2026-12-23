@@ -188,7 +188,7 @@ public sealed class OfferedFreeWordsTests
     /// rates like the vegetarian one, with its "may contain" and its name. Names as the parser delivers them.
     /// </summary>
     [Theory]
-    [InlineData("{1}{3} {0}", "{1}{3} {0} ({4} {2})")]
+    [InlineData("{1}{3} {0}", "{1}{3} {0} (wahlweise {2})")]
     [InlineData("{1}{3} {0}", "{1}{3} {0} (oder {4} {2})")]
     [InlineData("{1}{3} {0}", "{1}{3} {0}, wahlweise {2}")]
     [InlineData("{1}{3} {0}", "{1}{3} {0} (wahlweise {2}{3})")]
@@ -201,36 +201,30 @@ public sealed class OfferedFreeWordsTests
     [InlineData("{0}", "{0}, {1} oder {4} {2}")]
     public void OfferedChoiceOfWordsThatIncludeEachOther_KeepsTheWeakerOne(string name, string line)
     {
-        (string Food, string Weaker, string Stronger, string Ending, FoodTraits Gone)[] foods =
+        (string Food, string Written, string Weaker, string Stronger, string Ending, FoodTraits Gone)[] foods =
         [
-            ("Hack", "vegetarisch", "vegan", "es", FoodTraits.Meat),
-            ("Hackfleisch", "vegetarisch", "vegan", "es", FoodTraits.Meat),
-            ("Würstchen", "vegetarisch", "vegan", "e", FoodTraits.Meat),
-            ("Schnitzel", "vegetarisch", "pflanzlich", "e", FoodTraits.Meat),
-            ("Aufschnitt", "vegetarisch", "vegan", "er", FoodTraits.Meat),
-            ("Gelatine", "vegetarisch", "vegan", "e", FoodTraits.Meat),
-            ("Milch", "pflanzlich", "vegan", "e", FoodTraits.Milk),
+            ("hack", "Hack", "vegetarisch", "vegan", "es", FoodTraits.Meat),
+            ("hackfleisch", "Hackfleisch", "vegetarisch", "vegan", "es", FoodTraits.Meat),
+            ("würstchen", "Würstchen", "vegetarisch", "vegan", "e", FoodTraits.Meat),
+            ("schnitzel", "Schnitzel", "vegetarisch", "pflanzlich", "e", FoodTraits.Meat),
+            ("aufschnitt", "Aufschnitt", "vegetarisch", "vegan", "er", FoodTraits.Meat),
+            ("gelatine", "Gelatine", "vegetarisch", "vegan", "e", FoodTraits.Meat),
+            ("milch", "Milch", "pflanzlich", "vegan", "e", FoodTraits.Milk),
         ];
-        foreach (var (food, weaker, stronger, ending, gone) in foods)
+        foreach (var (food, foodWritten, weaker, stronger, ending, gone) in foods)
         {
             foreach (var (first, second) in new[] { (weaker, stronger), (stronger, weaker) })
             {
-                foreach (var offer in new[] { "evtl.", "ggf.", "bei Bedarf", "auch", "wahlweise" })
+                foreach (var offer in new[] { "evtl.", "ggf.", "bei bedarf", "auch", "wahlweise" })
                 {
-                    if (offer != "wahlweise" && line.Contains("({4} {2})", StringComparison.Ordinal))
-                    {
-                        continue;
-                    }
-
-                    object[] words = [food, first, second, ending, offer];
-                    var written = string.Format(CultureInfo.InvariantCulture, line, words);
-                    var writtenName = string.Format(CultureInfo.InvariantCulture, name, words).ToLowerInvariant();
-                    var plainName = $"{weaker}{ending} {food}".ToLowerInvariant();
-                    var profile = Knowledge.LookupProfile(writtenName, written);
-                    var plain = Knowledge.LookupProfile(plainName, plainName);
-                    Assert.False(profile?.Contains.HasFlag(gone) == true, written);
-                    Assert.True(profile?.Contains == plain?.Contains && profile?.MayContain == plain?.MayContain, written);
-                    Assert.True(profile?.Lactose == plain?.Lactose, written);
+                    var written = string.Format(CultureInfo.InvariantCulture, line, foodWritten, first, second, ending, offer);
+                    var writtenName = string.Format(CultureInfo.InvariantCulture, name, food, first, second, ending, offer);
+                    var plainName = $"{weaker}{ending} {food}";
+                    var profile = Knowledge.LookupProfile(writtenName, written)!;
+                    var plain = Knowledge.LookupProfile(plainName, plainName)!;
+                    Assert.False(profile.Contains.HasFlag(gone), written);
+                    Assert.True(profile.Contains == plain.Contains && profile.MayContain == plain.MayContain, written);
+                    Assert.True(profile.Lactose == plain.Lactose, written);
                     if (name != "{0}")
                     {
                         Assert.Equal(Knowledge.DisplayName(plainName), Knowledge.DisplayName(writtenName, written));
