@@ -4,10 +4,10 @@ spot: /recipe/* recipe-why
 ---
 
 ## en
-"Why?" on a recipe now shows the verdict next to the title, and below the people which EU allergens are in it and whether it is vegetarian or vegan.
+"Why?" on a recipe now opens a sheet with a label like on a food pack: one row per person at the table, with the ingredients that matter for them. The nutrition values come after the steps, as a label per serving.
 
 ## de
-„Warum?“ beim Rezept zeigt jetzt die Bewertung neben dem Titel und unter den Personen, welche EU-Allergene drin sind und ob es vegetarisch oder vegan ist.
+„Warum?“ bei einem Rezept öffnet jetzt ein Blatt mit einem Etikett wie auf einer Packung: eine Zeile pro Person am Tisch, mit den Zutaten, auf die es bei ihr ankommt. Die Nährwerte stehen nach den Schritten, als Etikett pro Portion.
 
 ## es
-«¿Por qué?» en la receta muestra ahora la valoración junto al título y, debajo de las personas, qué alérgenos de la UE lleva y si es vegetariana o vegana.
+«¿Por qué?» en una receta abre ahora una hoja con una etiqueta como la de un envase: una fila por persona en la mesa, con los ingredientes que importan para ella. Los valores nutricionales van después de los pasos, como etiqueta por ración.
