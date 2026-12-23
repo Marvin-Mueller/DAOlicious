@@ -43,7 +43,7 @@
         _leftOut = adapted is null ? [] : LeftOutLines.NamesOf(adapted.Recipe);
         _leftOutLines = adapted is null
             ? new HashSet<int>()
-            : LeftOutLines.IndexesOf(adapted.Recipe, SplitLines.Picked(adapted.Recipe, adapted.Party.People, adapted.Guests));
+            : LeftOutLines.IndexesOf(adapted.Recipe, SplitLines.Picked(adapted.Recipe, adapted.Party.People, adapted.Guests).Keys);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

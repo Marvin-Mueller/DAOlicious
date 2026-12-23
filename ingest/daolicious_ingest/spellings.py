@@ -7,7 +7,8 @@ from itertools import takewhile
 # "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss
 # names count as spellings too: "Gschwellti" are potatoes boiled in their skin, "Cervelas" the
 # sausage "Cervelat". "Klementinen" only lose their plural: folded onto the C spelling, they
-# would no longer match a title ("Klementinenkuchen") or a person's own word.
+# would no longer match a title ("Klementinenkuchen"); a person's own word meets both spellings
+# at runtime (FoodSpelling.cs).
 _SPELLINGS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter\b"), "noriblätter"),
     (re.compile(r"^nori[-\s]*blatt\b"), "noriblatt"),

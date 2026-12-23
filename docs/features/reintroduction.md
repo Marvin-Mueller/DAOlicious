@@ -193,7 +193,8 @@ so a result **replaces** what the person's lists said about it. "Vertragen" puts
 each takes the word off the other list (`ReintroductionFoodResult`). So "Bis X g" is offered for
 a food on `NotTolerated` too, and a re-test of such a food is the common case: the start sheet
 suggests those words. The test entry's `Prior` keeps whether the word was on either list and
-its amount, so "Rückgängig" restores both lists. The finished histamine tests show as a
+its amount, so "Rückgängig" restores both lists. "That food" means every word on either list that
+names it in another spelling or as a plural; `Prior.Others` keeps those in the person's own words. The finished histamine tests show as a
 "Results" list under the card (latest result per food since the histamine avoidance start);
 the "Getestet" count of marked test meals stays below it.
 

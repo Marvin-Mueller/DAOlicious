@@ -59,7 +59,7 @@ public static class ToleranceSuspects
     /// <summary>
     /// Adds the chosen words to the person's "does not tolerate" list (kept in order, no
     /// duplicates, capped like dislikes by <see cref="TasteRule.Clean(IEnumerable{string})"/>).
-    /// A word on the "tolerates" list is taken off there: the new experience wins.
+    /// A word on the "tolerates" list is taken off there, in any spelling: the new experience wins.
     /// </summary>
     public static IntoleranceSettings Note(IntoleranceSettings settings, IEnumerable<string?> words) =>
         Move(settings, words, tolerated: false);
@@ -67,8 +67,8 @@ public static class ToleranceSuspects
     /// <summary>
     /// The other way round ("Vertrage ich" on a line no list knows, docs/features/unknown-lines.md):
     /// adds the words to the person's "tolerates" list in any amount, and takes them off the
-    /// "does not tolerate" list. An amount stored for one of the words is dropped: it is now
-    /// tolerated in any amount.
+    /// "does not tolerate" list. An amount stored for one of the foods is dropped, also under
+    /// another spelling or a plural: it is now tolerated in any amount.
     /// </summary>
     public static IntoleranceSettings NoteTolerated(IntoleranceSettings settings, IEnumerable<string?> words) =>
         Move(settings, words, tolerated: true);
@@ -91,7 +91,7 @@ public static class ToleranceSuspects
             Tolerated = toleratedList.Count == 0 ? null : toleratedList,
         };
         var amounts = (settings.ToleratedUpTo ?? new Dictionary<string, int>())
-            .Where(e => !tolerated || !Has(added, e.Key))
+            .Where(e => !tolerated || !added.Any(food => TasteRule.MatchesWhole(e.Key, food)))
             .ToDictionary(StringComparer.OrdinalIgnoreCase);
         return ToleratedAmounts.Keep(noted, amounts);
     }
@@ -103,7 +103,7 @@ public static class ToleranceSuspects
         [.. (list ?? []).Where(t => !Has(added, t))];
 
     private static bool Has(IReadOnlyList<string> words, string word) =>
-        words.Any(w => string.Equals(w, word, StringComparison.OrdinalIgnoreCase));
+        words.Any(w => TasteRule.SameWord(w, word));
 
     private static bool HasLoad(FlaggedIngredient flag) =>
         flag.HistamineClass != ToleranceClass.WellTolerated

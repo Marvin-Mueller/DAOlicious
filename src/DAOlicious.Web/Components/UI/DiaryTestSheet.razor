@@ -110,7 +110,7 @@
             var words = ReintroductionDayCheck.StartSuggestions(Person.Settings, Suspects, Diary.For(Person.Id).Concat(Diary.Tests(Person.Id)));
             return (
                 [.. words.Where(w => IngredientCatalog.Find(index, w) is { } info && DiaryTestEndpoints.Testable(info, Person.Settings)
-                    && string.Equals(info.CanonicalName, w.Trim(), StringComparison.OrdinalIgnoreCase)).Take(ReintroductionDayCheck.MaxSuggestions)],
+                    && string.Equals(info.CanonicalName, w.Trim(), StringComparison.OrdinalIgnoreCase)).DistinctBy(TasteRule.Normalize).Take(ReintroductionDayCheck.MaxSuggestions)],
                 IngredientCatalog.TypedNames(index, T.Language.Content, i => DiaryTestEndpoints.Testable(i, Person.Settings)));
         }
         catch (Exception ex) when (DAOlicious.Web.Recipes.FailSafeRecipeQuery.IsOutage(ex))
