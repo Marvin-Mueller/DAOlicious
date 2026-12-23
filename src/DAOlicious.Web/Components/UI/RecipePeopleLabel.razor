@@ -1,10 +1,8 @@
 @using DAOlicious.Domain
-@using DAOlicious.Web.Recipes
 
 @* "Warum?" as a fact label: one row per person eating along, with what decides their verdict
-   (the ingredients, or the verdict itself when nothing is marked), in the verdict's colour. Then
-   what the recipe contains, whoever eats along: green only when nothing is in it or left open,
-   else in the text colour, because an allergen alone is no verdict. *@
+   (the ingredients, or the verdict itself when nothing is marked), in the verdict's colour. Below
+   them goes what the recipe contains (RecipeContentsRows). *@
 <FactLabel Title="@Title">
     <ul class="fact-label__rows" aria-label="@T["Recipe.PerPerson"]">
         @foreach (var row in Rows)
@@ -15,19 +13,7 @@
             </li>
         }
     </ul>
-    @if (Contents is { } contents)
-    {
-        <ul class="fact-label__rows" aria-label="@T["Recipe.Contents"]">
-            <li class="fact-label__row" data-testid="why-allergens">
-                <span>@T["Recipe.Contents.Allergens"]</span>
-                @Fact(Allergens(contents), Maybe(RecipeContents.AllergensIn(contents.MaybeAllergens)), contents.Unchecked)
-            </li>
-            <li class="fact-label__row" data-testid="why-diet">
-                <span>@T["People.Diet.Title"]</span>
-                @Fact(DietOf(contents), Maybe(RecipeContents.NoVegetarianFoodIn(contents.MaybeNotVegetarian)), contents.Unchecked)
-            </li>
-        </ul>
-    }
+    @ChildContent
 </FactLabel>
 
 @code {
@@ -40,47 +26,11 @@
     /// <summary>The people eating along, in the order of "Today for".</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Person> Rows { get; set; } = [];
 
-    /// <summary>What the recipe contains; null leaves the two rows out.</summary>
-    [Parameter] public RecipeContents? Contents { get; set; }
+    /// <summary>What the recipe contains (<see cref="RecipeContentsRows"/>), below the people.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string Value(Person row) =>
         row.Uncertain || row.Ingredients.Count == 0
             ? T.Label(row.Verdict, row.Uncertain)
             : T.Text(TextRef.List(row.Ingredients));
-
-    /// <summary>A known fact with what is open under it; the open part alone when nothing is known.</summary>
-    private RenderFragment Fact((string? Text, bool Clear) known, string? maybe, bool open) => __builder =>
-    {
-        <span class="fact-label__facts">
-            @if (known.Text is { } text)
-            {
-                <strong class="fact-label__value @(known.Clear && maybe is null && !open ? "fact-label__value--ok" : null)">@text</strong>
-            }
-            @if (maybe is not null)
-            {
-                <span class="fact-label__maybe">@T["Recipe.Contents.Maybe", maybe]</span>
-            }
-            @if (open)
-            {
-                <span class="fact-label__maybe">@T["Recipe.Contents.Unchecked"]</span>
-            }
-        </span>
-    };
-
-    // "None" only when that is sure; with something open the open part speaks alone.
-    private (string?, bool) Allergens(RecipeContents contents) =>
-        contents.Allergens != FoodTraits.None ? (Names(RecipeContents.AllergensIn(contents.Allergens)), false)
-        : contents.Unchecked || contents.MaybeAllergens != FoodTraits.None ? (null, false)
-        : (T["Recipe.Contents.None"], true);
-
-    private (string?, bool) DietOf(RecipeContents contents) =>
-        contents.NotVegetarian != FoodTraits.None ? (Names(RecipeContents.NoVegetarianFoodIn(contents.NotVegetarian)), false)
-        : contents.Diet is { } diet ? (T.DietName(diet), true)
-        : (null, false);
-
-    private string? Names(IEnumerable<FoodTraits> traits) => Joined(traits.Select(t => T.TraitName(t)));
-
-    private string? Maybe(IEnumerable<FoodTraits> traits) => Joined(traits.Select(t => T.TraitWord(t)));
-
-    private string? Joined(IEnumerable<string> names) => names.ToList() is { Count: > 0 } all ? T.Text(TextRef.List(all)) : null;
 }

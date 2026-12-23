@@ -93,6 +93,10 @@ public partial class RecipeDetail
     private DAOlicious.Data.RecipeDetail ShownRecipeFor(string? version) =>
         ShowAdaptedFor(version) && _writtenRecipe is { } written ? written : _recipe!;
 
+    /// <summary>The written version as stored, when it is the text shown; its evaluated flags lack what concerns nobody at the table.</summary>
+    private DAOlicious.Data.RecipeDetail? ShownWrittenFor(string? version) =>
+        ShowAdaptedFor(version) && _writtenRecipe is not null ? _written.Variant?.On(_stored!) : null;
+
     /// <summary>The household's own photos in viewer order (docs/features/own-photos.md).</summary>
     private IReadOnlyList<GalleryPhoto> Photos => RecipeGalleryItems.For(_recipe!.ImagePath, _extras);
 
