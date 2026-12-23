@@ -60,7 +60,7 @@ internal static partial class OfferedFreeWords
     {
         var first = FreeWordRegex().Matches(choice.Groups["words"].Value).Select(m => m.Value).ToList();
         return string.Join(" und ", shared.Select(s =>
-            first.Find(w => PromisesIn(w).Contains(s)) ?? $"{s}{EndingOf(first[^1])}"));
+            first.Find(w => PromisesIn(w).Contains(s)) ?? (s + EndingOf(first[^1]))));
     }
 
     /// <summary>
