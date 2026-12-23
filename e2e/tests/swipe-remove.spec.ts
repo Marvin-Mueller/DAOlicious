@@ -1,4 +1,4 @@
-import { test, expect, afterPost, openItem, type Page } from './fixtures';
+import { test, expect, afterPost, expectNoHorizontalScroll, openItem, type Page } from './fixtures';
 import { ownPerson } from './diary-person';
 import { swipeLeft } from './swipe-left';
 
@@ -13,7 +13,11 @@ test('Diary: a swiped entry goes at once, undo brings it back in its place', asy
   try {
     const day = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     for (const [i, what] of ['Apfel', 'Birne', 'Quitte'].entries()) await post('/diary/meal', { personId, what, at: `${day}T1${i}:00` });
+    // A recipe's photo and chip make the widest row: with its underlay it must not widen the page.
+    await post('/diary/meal', { personId, recipeId: 'yellow-kartoffelstock', at: `${day}T13:00` });
     await page.goto(`/diary?person=${personId}`);
+    await expect(page.locator('.diary-item__photo')).toBeVisible();
+    await expectNoHorizontalScroll(page);
     const titles = page.locator('.diary-item__title');
     const before = await titles.allInnerTexts();
     const row = page.locator('[data-swipe-remove]', { hasText: 'Birne' });
@@ -27,7 +31,7 @@ test('Diary: a swiped entry goes at once, undo brings it back in its place', asy
       await expect(row).toBeHidden();
       await expect(page.locator('.notice--undo')).toContainText('Entfernt');
     });
-    await expect(titles).toHaveCount(2);
+    await expect(titles).toHaveCount(3);
 
     await undo(page).tap(); // the toast outlived the re-render
     await expect(titles).toHaveText(before);
