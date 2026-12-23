@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import itertools
+import re
+from pathlib import Path
+
 import pytest
 
+from daolicious_ingest import parse_ingredients
 from daolicious_ingest.either_or import is_joined, named_foods
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import build_ingredient_signals
@@ -106,6 +111,37 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         # A vegan cheese is another food, in whichever order it is said.
         ("Parmesan, laktosefrei, vegan, Salz", "vegan parmesan und salz"),
         ("Parmesan, vegan, laktosefrei, Salz", "vegan parmesan und salz"),
+        # An amount behind the food takes nothing away, and only a whole word is an amount word.
+        ("Tomaten ca. 500 g, Rahm, Salz", "tomaten ca. 500 g und rahm und salz"),
+        ("Zwiebeln, Thunfisch ca. 200 g, Salz", "zwiebel und thunfisch ca. 200 g und salz"),
+        ("Tomaten und evtl. Rahm, Salz", "tomate und rahm und salz"),
+        ("Tapioca, Zucker, Milch", "tapioca und zucker und milch"),
+        ("Jasmin Reis, Salz", "jasmin reis und salz"),
+        # What stands first is a food, whatever opens the line.
+        ("Für die Sauce: Tomaten, Rahm, Salz", "tomate und rahm und salz"),
+        ("Für die Sauce Tomaten, Rahm, Salz", "tomate und rahm und salz"),
+        ("Zum Bestreuen: Parmesan, Petersilie, Salz", "parmesan und petersilie und salz"),
+        ("Belag: Salami, Mozzarella", "belag: salami und mozzarella"),
+        ("Nur Tomaten, Rahm, Salz", "tomate und rahm und salz"),
+        ("Bei Bedarf Parmesan, Rahm, Salz", "parmesan und rahm und salz"),
+        ("Pro Person 1 Tomate, Rahm, Salz", "tomate und rahm und salz"),
+        ("parmesan, Petersilie, Salz", "parmesan und petersilie und salz"),
+        ("tomaten, Rahm, Salz", "tomate und rahm und salz"),
+        ("Schwein, Zwiebeln, Salz", "schwein und zwiebel und salz"),
+        ("Butter und Schwein, Milch", "butter und schwein und milch"),
+        ("Tomaten, Rind und Schwein", "tomate und rind und schwein"),
+        ("Zwiebeln, Schwein, Salz", "zwiebel und schwein und salz"),
+        # "oder" behind the comma reaches to the next "und" and keeps its lactose-free note.
+        ("Butter, oder Margarine und Mehl", "butter und margarine und mehl"),
+        ("Milch, oder Rahm (laktosefrei), Zucker", "milch und laktosefrei rahm und zucker"),
+        ("Peperoni, rot (oder gelb), Zwiebeln", "peperoni und zwiebel"),
+        ("Butter (oder geschmolzen), Mehl", "butter und mehl"),
+        ("Zucchini (oder tomaten), Zwiebeln", "zucchini und tomate und zwiebel"),
+        ("Rindfleisch, mindestens 3 Wochen gereift, Salz", "rindfleisch und salz"),
+        ("Butter, ca. 20 Grad, Zucker", "butter und zucker"),
+        ("Plätzli, vom Kalb, Nuss, Salz", "plätzli und salz"),
+        ("Kichererbsen, Abtropfgewicht 240 g, Salz", "kichererbse und salz"),
+        ("Karotten, TK-Erbsen", "karotte und tk-erbsen"),
     ],
 )
 def test_every_listed_food_is_named(line: str, name: str) -> None:
@@ -166,11 +202,64 @@ def test_every_listed_food_is_named(line: str, name: str) -> None:
         ("Freilandeier, Eiweiss", "freilandeier"),
         ("Couverture, Vollmilch", "couverture"),
         ("butter, flüssig", "butter"),
+        ("Butter, geschmolzen, oder weich", "butter"),
+        ("Zitrone, Saft, oder Schale", "zitrone"),
+        ("Zwiebeln, gewürfelt, oder in Ringe geschnitten", "zwiebel"),
+        ("Butter, oder Margarine (vegan)", "butter oder margarine"),
+        ("Erbsen, TK-Ware", "erbse"),
+        ("Erbsen, Tiefkühlware", "erbse"),
+        ("spinat, tiefgekühlter", "spinat"),
         ("Stilton (Käse; z. B. Blauer), zerbröckelt siehe «Gewusst warum»)", "stilton"),
     ],
 )
 def test_a_note_behind_the_comma_names_no_food(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+_GOLDEN = Path(__file__).parents[2] / "tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt"
+# Where a food may stand in a line with commas. "z. B." is left out: it opens a note.
+_WORDINGS = """
+    {f}, Rahm, Salz|{f} ca. 200 g, Butter|{f} max. 50 g, Butter|{f} (oder mehr), Butter
+    {f}, oder mehr, Butter|{f}, oder weich, Butter|{f}, gehackt, Butter|{f}, TK-Ware, Butter
+    {f}, mindestens 3 Wochen gereift, Butter|sehr reife {f}, Butter
+    sehr reife, frische {f}, Butter|{f} aus der Dose, Butter|1 Dose {f}, Butter
+    100 g {f}, 2 EL Butter|{f} und evtl. Butter, Salz|Für die Sauce: {f}, Butter
+    Für die Sauce {f}, Butter|Zum Bestreuen: {f}, Butter|Belag: {f}, Butter|Nur {f}, Butter
+    Bei Bedarf {f}, Butter|Pro Person 1 {f}, Butter|mit {f}, Butter|Optional: {f}, Mehl
+    {f} (oder Milch), Butter|Butter (oder {f}), Milch|Butter oder {f}, Milch|Butter/{f}, Milch
+    Butter und {f}, Milch|Butter und evtl. {f}, Milch|Zucker, {f}, oder Butter und Mehl
+    Zucker, Butter, oder {f} und Mehl|Mehl, oder Butter und {f}|Zucker, {f} ca. 200 g, Mehl
+    Zucker, ca. 200 g {f}, Mehl|Zucker, evtl. {f} und Mehl|Zucker, Butter und optional {f}
+    Zucker, 35% {f}, Mehl|Zucker, {f} zum Bestreuen|Zucker, {f}; Butter|Tapioca, {f}
+    {f}: gehackt, Mehl|{f} (laktosefrei), Butter|{f}, laktosefrei, Butter
+    laktosefrei, {f}, Butter|{f}, vegan, Butter
+"""
+
+
+def test_no_wording_loses_a_food() -> None:
+    wordings = [w.strip() for line in _WORDINGS.strip().splitlines() for w in line.split("|")]
+    foods = ("Tomate", "Rahm", "Parmesan", "Thunfisch", "Rotwein", "Ei", "Schwein")
+    lines = [w.format(f=f) for w, f in itertools.product(wordings, foods)]
+    lost = [
+        line
+        for line, (_, food) in zip(lines, itertools.product(wordings, foods), strict=True)
+        for text in (line, line.lower())
+        if food.lower() not in re.findall(r"\w+", parse_ingredient(text).name)
+    ]
+    assert not lost
+
+
+def test_a_list_keeps_every_food_the_line_had_without_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    golden = _GOLDEN.read_text(encoding="utf-8").splitlines()
+    lines = [g.split("=>")[0].strip() for g in golden if "," in g and not g.startswith("#")]
+    listed = {line: parse_ingredient(line).name for line in lines}
+    monkeypatch.setattr(parse_ingredients, "listed_foods", lambda *_: None)
+    lost = [
+        line
+        for line, name in listed.items()
+        if not all(food in name for food in named_foods(parse_ingredient(line).name))
+    ]
+    assert lines and not lost
 
 
 @pytest.mark.parametrize(
