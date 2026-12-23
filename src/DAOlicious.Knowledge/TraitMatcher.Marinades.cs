@@ -51,7 +51,7 @@ public sealed partial class TraitMatcher
 
         // The species rules compare entries by reference, so one food named twice stays one entry.
         var marinated = found.Select(f => f.Entry).Distinct<TraitEntry>(ReferenceEqualityComparer.Instance)
-            .ToDictionary(e => e, e => e with { MayContain = e.MayContain | (MayOfMarinade([e], text) & ~e.Contains) }, ReferenceEqualityComparer.Instance);
+            .ToDictionary<TraitEntry, TraitEntry, TraitEntry>(e => e, e => e with { MayContain = e.MayContain | (MayOfMarinade([e], text) & ~e.Contains) }, ReferenceEqualityComparer.Instance);
         return found.ConvertAll(f => (marinated[f.Entry], f.End));
     }
 
