@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import chain
 
 from daolicious_ingest.amount_and_unit import UNIT_RE, strip_leading_noise, take_amount
@@ -35,6 +36,12 @@ from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
 from daolicious_ingest.left_out_words import with_left_out, without_bare_numbers
 from daolicious_ingest.line_amount import of_each
+from daolicious_ingest.pickled_lines import name_of_pickled_line, with_foods_left_out
+from daolicious_ingest.pickled_vegetables import (
+    joined_with_and,
+    offers_another_medium,
+    pickles_only_the_choice,
+)
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
@@ -206,14 +213,20 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         alternative = " oder ".join(chain.from_iterable(per_food))
     else:
         alternative = _bracket_alternative(remainder) or ""
-    if listed:
+    pickled = _pickled_line(written)
+    if pickled and not (alternative and pickles_only_the_choice(remainder)):
+        name = pickled
+    elif listed:
         name = listed
+    elif offers_another_medium(remainder, name):
+        pass
     elif name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
     if name and joined != written:
-        name = with_left_out(written, name, _name_of, is_list=listed is not None)
+        complete = with_foods_left_out if name == pickled else with_left_out
+        name = complete(written, name, _name_of, is_list=listed is not None)
     name = without_bare_numbers(name)
     amount = of_each(amount, counted, remainder)
 
@@ -258,6 +271,16 @@ def _listed(text: str) -> str | None:
     return listed_foods(_drop_parens(mark_lactose_free(marked)), _name_in_list)
 
 
+def _pickled_line(text: str) -> str | None:
+    """The name of a line with a pickled or soaked vegetable, or None.
+
+    Reads the line as written: joined_with_und() would take the states of the vegetable away.
+    """
+    joined = joined_with_and(forms_out_of_brackets(write_out_colours(write_out(text))))
+    in_list = _drop_parens(mark_lactose_free(joined))
+    return name_of_pickled_line(in_list, joined, _name_in_list, _canonicalise)
+
+
 def _name_of(text: str) -> str:
     return parse_ingredient(text).name
 
@@ -282,6 +305,9 @@ def _written_choice(text: str) -> str | None:
     return join_choice(names)
 
 
+# Every note of a list asks again for the food with all notes so far; without the cache a line with
+# twelve notes takes most of a minute.
+@lru_cache(maxsize=4096)
 def _name_in_list(piece: str) -> str:
     """The canonical name of one piece of a comma list, without its own amount and unit.
 
@@ -326,11 +352,12 @@ def _canonicalise(text: str) -> str:
     5. Strip, lowercase, drop shop brands in front ("Betty Bossi Pesto" -> "pesto").
     6. Normalize plural -> singular using curated map.
     """
+    written = text
     text = _drop_parens(text)
     text = _NACH_RE.sub("", text)
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)
-    text = form_in_front(colour_in_front(_skip_adjective_parts(text).strip()))
+    text = form_in_front(colour_in_front(_skip_adjective_parts(text).strip()), written)
     text = _COMMA_QUAL_RE.sub("", text)
     text = drop_trailing_state(_CUT_QUALIFIER_RE.sub("", text.strip()))
     name = drop_brands(text.strip().lower())

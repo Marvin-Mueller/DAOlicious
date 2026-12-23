@@ -277,7 +277,7 @@ public sealed partial class KnowledgeBase(
         var swaps = AlternativesOf(name) is { } alternatives
             ? EitherOrSubstitutions(canonicalName, alternatives, rawText, context)
             : SingleSubstitutions(canonicalName, rawText, context);
-        return KeepingHistamineOutsideName(swaps, name, rawText, context);
+        return KeepingHistamineBesidePickle(KeepingHistamineOutsideName(swaps, name, rawText, context), name, rawText);
     }
 
     private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)
@@ -357,7 +357,7 @@ public sealed partial class KnowledgeBase(
 
     /// <summary>The curated swaps of a name, or else those it inherits.</summary>
     private IReadOnlyList<Substitution> Curated(string canonicalName, CookingContext context, string? rawText = null) =>
-        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : [.. Inherited(canonicalName, context, rawText)];
+        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : PickledOrInherited(canonicalName, context, rawText);
 
     private static Substitution ToSubstitution(TraitAlternative swap, string canonicalName) =>
         new(canonicalName, swap.ToDisplay, swap.Context, swap.Quality, swap.Note)
