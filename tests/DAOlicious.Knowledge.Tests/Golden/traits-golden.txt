@@ -1531,6 +1531,8 @@ Sahne für die Panna cotta              => Milk ; -
 1 Pizza ohne Schinken mit Hackfleisch  => Meat ; Pork, MammalMeat
 80 g Müsli ohne Zucker inkl. Nüsse     => Gluten, TreeNuts, Nickel ; Peanut, Soy, Milk, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat
 200 g Brot ohne Zucker plus Nüsse      => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin, AllNutKinds, BirchPollenFoods
+200 g Brot ohne Hefe + Lachs           => Gluten, Fish, Fructans, Wheat ; Soy, Milk, Sesame, Lupin
+200 g Kekse ohne Nüsse sowie 50 g Mandeln => Gluten, TreeNuts, Fructans, Nickel, Almond, Wheat ; Egg, Milk, Soy
 100 g Granola ohne Zucker plus Mandeln => Gluten, TreeNuts, Nickel, Almond ; Milk, Honey, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods, Wheat
 1 Quiche ohne Speck auf Mürbeteig      => Gluten, Egg, Milk, Fructans, Wheat ; Meat, AnimalRennet, MammalMeat
 80 g Müsli ohne Nüsse, inkl. Mandeln   => Gluten, TreeNuts, Nickel, Almond ; Peanut, Soy, Milk, Fructose, LatexFruits, GrassPollenFoods, Wheat
@@ -2122,6 +2124,12 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 60 g Butter, bei Bedarf vegan          => Milk ; -
 250 g glutenfreies Mehl nach Bedarf    => - ; Wheat
 250 g Nudeln (glutenfrei), bei Bedarf mehr => - ; Egg
+# A plain "und" line with several choices in brackets keeps what each of them holds.
+Rapsöl (oder Kokosöl oder ein kleines Stück Butter) und Salz => Milk ; -
+Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker => Gluten, Fructans, Wheat, Almond, TreeNuts, Nickel ; -
+Reis (oder Mais oder 400 g Tomaten aus der Dose) und Salz => Nightshades, GrassPollenFoods, Nickel ; -
+Zucker (oder Ahornsirup) und Öl (oder ein kleines Stück Butter) => Milk ; -
+Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, MugwortPollenFoods ; -
 # --- ice cream named after a flavour (fruit-ice-milk) ---
 4 Kugeln Erdbeereis                    => Salicylates ; Milk, Egg
 1 Becher Fruchteis                     => - ; Milk, Egg

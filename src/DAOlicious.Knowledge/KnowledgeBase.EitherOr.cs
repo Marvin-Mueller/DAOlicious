@@ -23,6 +23,8 @@ public sealed partial class KnowledgeBase
     /// When a part is known but the whole name is not fully known ("tomate oder jackfruit" would
     /// only match the tomato's traits, not its histamine), the line is still split, so the
     /// unknown part does not hide the known part's flags; the line then carries the unknown gap.
+    /// Of three or more foods the whole name is looked up by its last one alone, so an unknown
+    /// one in the middle would hide the first ("salami oder soppressata oder poulet").
     /// </summary>
     private string[]? AlternativesOf(string canonicalName)
     {
@@ -45,7 +47,8 @@ public sealed partial class KnowledgeBase
         var unknown = parts.Where(p => !Known(p)).ToList();
         return unknown.Count == 0
             || (unknown.Count < parts.Length
-                && (unknown.Exists(p => FoodInMedium.NamesPackBehind(p) || IsKeptFood(p))
+                && (parts.Length > 2
+                    || unknown.Exists(p => FoodInMedium.NamesPackBehind(p) || IsKeptFood(p))
                     || parts.Any(p => IsKeptFood(p) && KeptMeat(p) is not null)
                     || SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None))
                     ? parts

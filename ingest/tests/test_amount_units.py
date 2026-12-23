@@ -13,13 +13,14 @@ from pathlib import Path
 
 import pytest
 
+from daolicious_ingest.amount_and_unit import UNIT_PATTERNS
 from daolicious_ingest.amount_units import (
     GRAMS_PER_UNIT,
     PIECE_GRAMS,
     line_grams,
     total_grams,
 )
-from daolicious_ingest.parse_ingredients import _UNIT_PATTERNS, parse_ingredient
+from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.recipe_build import build_recipe_dict
 
 _GOLDEN = json.loads((Path(__file__).parent / "fixtures" / "golden_roles.json").read_text("utf-8"))
@@ -70,7 +71,7 @@ def test_line_grams(line: str, grams: float) -> None:
 
 def test_every_parsed_unit_has_a_weight() -> None:
     """A new unit pattern needs a weight here, else it silently counts as a piece."""
-    units = {canonical for _, canonical in _UNIT_PATTERNS}
+    units = {canonical for _, canonical in UNIT_PATTERNS}
     assert units <= GRAMS_PER_UNIT.keys(), sorted(units - GRAMS_PER_UNIT.keys())
 
 
