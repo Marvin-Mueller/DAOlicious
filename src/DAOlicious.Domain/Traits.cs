@@ -380,7 +380,10 @@ public sealed record IngredientLoad(
     /// <summary>All traits, certain or product-dependent.</summary>
     public FoodTraits AnyTraits => Contains | MayContain;
 
-    /// <summary>Worst of both loads on every axis (used when a substitute brings its own load).</summary>
+    /// <summary>
+    /// Worst of both loads on every axis (used when a substitute brings its own load). Freshness forgives a class
+    /// only when it helps every food of it; where nothing needs forgiving, it only says what to buy fresh.
+    /// </summary>
     public IngredientLoad Combine(IngredientLoad other)
     {
         ArgumentNullException.ThrowIfNull(other);
@@ -389,7 +392,9 @@ public sealed record IngredientLoad(
         var contains = Contains | other.Contains;
         return new IngredientLoad(
             histamine,
-            FreshnessDependent || other.FreshnessDependent,
+            histamine == ToleranceClass.WellTolerated
+                ? FreshnessDependent || other.FreshnessDependent
+                : (Histamine != histamine || FreshnessDependent) && (other.Histamine != histamine || other.FreshnessDependent),
             (LactoseLoad)Math.Max((int)Lactose, (int)other.Lactose),
             contains,
             (MayContain | other.MayContain) & ~contains);

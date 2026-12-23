@@ -34,7 +34,7 @@ internal static partial class PreparationWords
     [GeneratedRegex("^(?:und|&|,)$", RegexOptions.CultureInvariant)]
     private static partial Regex Joint();
 
-    [GeneratedRegex(@"(?:eingelegt|eingemacht|mariniert|gebeizt|geräuchert|gepökelt|fermentiert|vergoren|gegoren|gesäuert|getrocknet|gedörrt|gereift|paniert)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:eingelegt|eingemacht|mariniert|gebeizt|ger(?:ä|ae)uchert|gep(?:ö|oe)kelt|fermentiert|vergoren|gegoren|ges(?:ä|ae)uert|getrocknet|ged(?:ö|oe)rrt|gereift|konserviert|kandiert|paniert)$", RegexOptions.CultureInvariant)]
     private static partial Regex Changing();
 
     /// <summary>
