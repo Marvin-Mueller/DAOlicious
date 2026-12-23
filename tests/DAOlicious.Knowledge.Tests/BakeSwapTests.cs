@@ -326,7 +326,7 @@ public class BakeSwapTests
     [InlineData("glutenfreies Mehl für Kuchen oder Brot")]
     [InlineData("glutenfreier Kuchenteig für Quiche oder Wähe")]
     public void GlutenFreeDoughForEitherOfTwoBakes_IsFine(string ingredient) =>
-        Assert.Equal(Verdict.Green, Rate(ingredient, FoodTraits.Gluten).Verdict);
+        Assert.Equal(Verdict.Green, new RecipeScorer(Kb, Kb).Score([Line(ingredient)], Avoiding(FoodTraits.Gluten)).Verdict);
 
     /// <summary>A bare "Teig" has no entry of its own, so only the choice between the bakes tells its gluten.</summary>
     [Fact]
