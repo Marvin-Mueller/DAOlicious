@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.comma_lists import lactose_free_as_note, listed_foods
+from daolicious_ingest.comma_lists import listed_foods, mark_lactose_free
 from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
@@ -89,6 +89,9 @@ _UNIT_RE = re.compile(
     r"^(?:" + "|".join(f"(?P<u{i}>{pat})" for i, (pat, _) in enumerate(_UNIT_PATTERNS)) + r")\b",
     re.UNICODE,
 )
+
+# The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
+_FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
 
 # What follows "Schale" when it means peel, not a punnet: a preposition or article
 # ("Schale von 1 Zitrone", "Schale einer Orange"), a citrus fruit ("1 Schale (Bio-)Zitrone"),
@@ -289,7 +292,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
     alternative = _bracket_alternative(remainder)
-    in_list = _skip_adjective_parts(_drop_parens(lactose_free_as_note(remainder)))
+    in_list = _skip_adjective_parts(_drop_parens(mark_lactose_free(remainder)))
     if listed := listed_foods(in_list, _name_in_list):
         name = listed
     elif name and alternative and alternative != name:
@@ -361,7 +364,14 @@ def _written_choice(text: str) -> str | None:
 
 
 def _name_in_list(piece: str) -> str:
-    """The canonical name of one piece of a comma list, without its own amount and unit."""
+    """The canonical name of one piece of a comma list, without its own amount and unit.
+
+    In a line typed without capitals "1 dose thunfisch" gets the capital its unit is known by.
+    """
+    if first := _FIRST_WORD_RE.match(piece):
+        unit = first["word"].capitalize()
+        if _UNIT_RE.fullmatch(unit):
+            piece = first["front"] + unit + piece[first.end() :]
     return parse_ingredient(piece).name
 
 

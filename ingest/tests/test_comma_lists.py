@@ -48,6 +48,24 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         ("Rahm, laktosefreie Milch", "rahm und laktosefreie milch"),
         ("Milch, laktosefreie Milch, Zucker", "laktosefreie milch und zucker"),
         ("Sahne, saure Sahne", "sahne und saure sahne"),
+        ("Rahm (laktosefrei) zum Binden, Zucker", "laktosefrei rahm und zucker"),
+        ("Milch, laktosefrei und Parmesan", "laktosefrei milch und parmesan"),
+        ("Rahm (laktosefrei) oder Butter, Mehl", "laktosefrei rahm und butter und mehl"),
+        # A pack or a measure in front of a food takes nothing away from it.
+        ("zwiebel, 1 dose thunfisch, salz", "zwiebel und thunfisch und salz"),
+        ("1 dose thunfisch, salz", "thunfisch und salz"),
+        ("mehl, 1 packung butter, zucker", "mehl und butter und zucker"),
+        ("salz, 1 glas milch", "salz und milch"),
+        ("butter, 1 zehe knoblauch", "butter und knoblauch"),
+        ("mehl, zitronen saft", "mehl und zitronen saft"),
+        ("Zwiebel, 1 Dose thunfisch", "zwiebel und thunfisch"),
+        # The share says how fat the food is.
+        ("Zucker, 35% Rahm, Eier", "zucker und rahm und ei"),
+        ("Zucker, 2 dl 35 % Rahm", "zucker und rahm"),
+        ("Mehl, 3,5%ige Milch", "mehl und milch"),
+        # A part of the egg or a kind of chocolate only behind those.
+        ("Mehl, 2 Eigelb", "mehl und eigelb"),
+        ("Butter, Vollmilch", "butter und vollmilch"),
     ],
 )
 def test_every_listed_food_is_named(line: str, name: str) -> None:
@@ -88,6 +106,15 @@ def test_every_listed_food_is_named(line: str, name: str) -> None:
         ("Kalbsschnitzel, Nuss", "kalbsschnitzel"),
         ("Schokolade, 70 % Kakao", "schokolade"),
         ("Schokolade, 70% Kakao", "schokolade"),
+        ("Rahm, 35 % Fett", "rahm"),
+        ("Rahm, 35%", "rahm"),
+        ("Schokolade, Vollmilch", "schokolade"),
+        ("thunfisch, dose, saft abgegossen", "thunfisch"),
+        ("tomaten, dose gehackt", "tomate"),
+        # What makes a food lactose-free makes no list of a choice.
+        ("200 ml Milch (laktosefrei) oder Haferdrink", "milch oder haferdrink"),
+        ("100 g Butter (laktosefrei) oder Margarine", "butter oder margarine"),
+        ("Milch, laktosefrei oder Haferdrink", "milch"),
         ("Stilton (Käse; z. B. Blauer), zerbröckelt siehe «Gewusst warum»)", "stilton"),
     ],
 )
