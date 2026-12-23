@@ -208,4 +208,14 @@ public sealed class NutrientGapsTests
 
         Assert.Equal(["a", "d"], picked.Select(r => r.Id));
     }
+
+    [Fact]
+    public void PhotoEstimates_NeitherMakeNorHideAGap()
+    {
+        var guess = Meal(On(12, 2), 50m);
+        var span = new NutrientSpan(guess.Nutrition!.Values, guess.Nutrition.Values);
+        var entries = Diary(8m, 4m).Append(guess with { Nutrition = guess.Nutrition with { Estimate = span } });
+
+        Assert.Equal(new NutrientGap(GapNutrient.Fibre, 8m, 4m, 6, 4), Assert.Single(NutrientGaps.For(entries, Today, Local)));
+    }
 }

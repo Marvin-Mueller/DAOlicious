@@ -5,7 +5,7 @@
 @inject IImportJobScheduler Jobs
 @* The diary's "Mahlzeit eintragen" sheet (ADR 0025, docs/features/plate-photo.md): today's planned and cooked dishes
    as chips first, then "Foto vom Teller" (a plate photo matched against the household's own
-   recipes in the background), then the text field. The sheet is a plain popover holding two
+   recipes in the background, or a guessed dish to check on its own page), then the text field. The sheet is a plain popover holding two
    forms: the photo upload keeps it open, the meal form saves and closes it (data-close-sheet).
    Chips outside the meal form post it through their form attribute. *@
 <div id="diary-meal" popover class="sheet" aria-labelledby="diary-meal-title" data-open="@(Open ? "" : null)">
@@ -22,9 +22,20 @@
                 {
                     <button type="submit" form="diary-meal-form" name="recipeId" value="@id" class="chip diary__planned">@title</button>
                 }
+                @if (_guess is { } other)
+                {
+                    <a href="@PlateDishEndpoints.PageHref(PlateId!)" class="chip">@T["Diary.Plate.Guess", other]</a>
+                }
                 <label for="diary-what" class="chip diary-plate__none">@T["Diary.Plate.None"]</label>
             </div>
         </fieldset>
+    }
+    else if (_guess is { } guess)
+    {
+        <div class="diary-plate">
+            <a href="@PlateDishEndpoints.PageHref(PlateId!)" class="btn btn--primary btn--block diary-plate__guess">@T["Diary.Plate.Guess.Check", guess]</a>
+            <p class="hint">@T["Diary.Plate.Guess.Hint"]</p>
+        </div>
     }
     else if (Planned.Count > 0 && !RecipesFailed)
     {
@@ -51,17 +62,7 @@
         {
             <Notice Kind="@(_match is null ? "error" : "info")">@_notice</Notice>
         }
-        <form method="post" action="@PlateEndpoints.Path" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000"
-              class="diary-plate">
-            <AntiforgeryToken />
-            <input type="hidden" name="personId" value="@Person.Id" />
-            <label class="btn btn--secondary btn--block upload">
-                <Icon Name="camera" />@(_notice is null ? T["Diary.Plate"] : T["Diary.Plate.Again"])
-                <input type="file" name="file" accept="image/*" capture="environment" class="upload__input" data-resize />
-            </label>
-            <p class="hint">@T["Diary.Plate.Hint"]</p>
-            <noscript><button type="submit" class="btn btn--quiet">@T["Diary.Plate.Send"]</button></noscript>
-        </form>
+        <PlatePhotoForm PersonId="@Person.Id" Label="@(_notice is null && _guess is null ? T["Diary.Plate"] : T["Diary.Plate.Again"])" Hint="@T["Diary.Plate.Hint"]" />
     }
     <form id="diary-meal-form" class="diary-meal__form" method="post" action="/diary/meal" data-enhance data-close-sheet>
         <AntiforgeryToken />
@@ -70,7 +71,7 @@
         {
             <input type="hidden" name="@PlateEndpoints.PlateParam" value="@PlateId" />
         }
-        <DiaryWhatField Titles="Titles" Focus="@(_match is { Count: 0 })" />
+        <DiaryWhatField Titles="Titles" Focus="@(_match is { Count: 0 } && _guess is null)" />
         <div class="field">
             <label for="diary-meal-at" class="field__label">@T["Diary.When"]</label>
             <input id="diary-meal-at" name="at" type="datetime-local" class="input" value="@Now" max="@Now" data-now="@NowMs" />
@@ -138,6 +139,7 @@
     [Parameter] public string? Problem { get; set; }
 
     private IReadOnlyList<(string Id, string Title)>? _match;
+    private string? _guess;
     private bool _running;
     private string? _notice;
 
@@ -150,16 +152,12 @@
     protected override void OnParametersSet()
     {
         _match = null;
+        _guess = null;
         _running = false;
         _notice = null;
-        if (Problem is { Length: > 0 } problem)
+        if (PlateEndpoints.ProblemText(Problem, T) is { } problem)
         {
-            _notice = problem switch
-            {
-                "large" => T["Diary.Plate.Large"],
-                "type" => T["Diary.Plate.Type"],
-                _ => T["Diary.Plate.Empty"],
-            };
+            _notice = problem;
             return;
         }
 
@@ -171,7 +169,8 @@
         if (Drafts.PlateMatchOf(PlateId, Person.Id) is { } ids)
         {
             _match = [.. ids.Select(id => (id, TitleOf(id))).Where(m => m.Item2 is not null).Select(m => (m.id, m.Item2!))];
-            _notice = _match.Count == 0 ? T["Diary.Plate.NoneFound"] : null;
+            _guess = Drafts.PlateDishOf(PlateId, Person.Id)?.Name;
+            _notice = _match.Count == 0 && _guess is null ? T["Diary.Plate.NoneFound"] : null;
             return;
         }
 

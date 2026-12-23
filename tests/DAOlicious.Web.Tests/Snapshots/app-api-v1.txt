@@ -303,6 +303,7 @@ LoadDto
   mayContain: string[]
 
 MealNutrition
+  estimate: NutrientSpan?
   rough: bool
   values: Nutrients
 
@@ -316,6 +317,10 @@ MeasuredHistamine
   samples: int
   source: string
   typical: number
+
+NutrientSpan
+  high: Nutrients
+  low: Nutrients
 
 Nutrients
   calcium: number?
