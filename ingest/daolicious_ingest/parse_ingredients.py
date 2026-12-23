@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
+from daolicious_ingest.joining_words import joined_with_und
 from daolicious_ingest.line_amount import of_each, read_amount
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
@@ -281,7 +282,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             remainder = remainder[unit_match.end() :].strip()
 
     # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
-    remainder = write_out_colours(write_out(_strip_leading_noise(remainder)))
+    remainder = joined_with_und(_strip_leading_noise(remainder))
+    remainder = write_out_colours(write_out(remainder))
 
     # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and

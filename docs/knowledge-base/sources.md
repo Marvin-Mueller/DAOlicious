@@ -213,6 +213,8 @@ stays one line but is rated by every food it names (`JoinedFoods`): the worst hi
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
 whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
 whole stay one food.
+The parser writes "+", "plus", "sowie" and "u." between two foods as "und" (`joining_words.py`);
+more of the same food ("Butter + 1 TL für die Form") is dropped.
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
