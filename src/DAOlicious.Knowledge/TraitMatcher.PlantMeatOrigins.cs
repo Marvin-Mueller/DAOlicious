@@ -40,7 +40,10 @@ public sealed partial class TraitMatcher
     private static bool IsMadeOfPlants(
         (TraitEntry Entry, int End) meat, List<(TraitEntry Entry, int End)> found, string text, List<int> gaps)
     {
-        if (OriginBehind(meat.End, text) is not ("aus", var at))
+        // "Rinderhack aus Soja" names its animal and stays meat.
+        var start = meat.End - meat.Entry.Key.Length;
+        if (OriginBehind(meat.End, text) is not ("aus", var at)
+            || found.Exists(f => f.End == start && (f.Entry.Contains & AnyMeat) != FoodTraits.None))
         {
             return false;
         }

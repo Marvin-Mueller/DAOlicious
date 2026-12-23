@@ -38,6 +38,23 @@ public class PlantMeatNameTests
     [InlineData("Tofu-Hack mariniert", FoodTraits.Soy)]
     [InlineData("Tofu-Hack in Sauce", FoodTraits.Soy)]
     [InlineData("Tofu-Fleischstreifen", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack, angebraten", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack gebraten", FoodTraits.Soy)]
+    [InlineData("Quorn Hack, angebraten", FoodTraits.Egg)]
+    [InlineData("Quorn Fleischwurst", FoodTraits.Egg)]
+    [InlineData("Quorn Schinkenspeck", FoodTraits.Egg)]
+    [InlineData("Quorn Hack Frikadellen", FoodTraits.Egg)]
+    [InlineData("Tofu-Würstchen vom Grill", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack aus dem Glas", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack aus Sojabohnen", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack von Taifun", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Soja", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Bio-Tofu, angebraten", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Soja mit Senf", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Soja- und Weizenprotein", FoodTraits.Soy)]
+    [InlineData("Hackfleisch aus Erbsenprotein", FoodTraits.Legumes)]
+    [InlineData("Geschnetzeltes aus Soja", FoodTraits.Soy)]
+    [InlineData("Schnitzel aus Seitan", FoodTraits.Gluten)]
     public void MeatWordAfterAPlantProtein_IsNoMeat_AndKeepsItsAllergens(string line, FoodTraits keeps)
     {
         foreach (var canonical in new[] { string.Empty, line })
@@ -101,6 +118,27 @@ public class PlantMeatNameTests
     [InlineData("Tofu (Hackfleisch)")]
     [InlineData("Tofu Hackfleisch vom Rind")]
     [InlineData("Quorn Hack vom Rind")]
+    [InlineData("Sonnenblumen, Hack")]
+    [InlineData("Sonnenblumen, Hackfleisch")]
+    [InlineData("Quorn Hack Speck")]
+    [InlineData("Quorn-Hack-Speck")]
+    [InlineData("Quorn Steak Speckwürfel")]
+    [InlineData("Quorn Chicken Schinken")]
+    [InlineData("Quorn Hack Salami")]
+    [InlineData("Quorn Hack Leberwurst")]
+    [InlineData("Quorn Hack Rinderbrühe")]
+    [InlineData("Quorn Rinderbrühe")]
+    [InlineData("Planted Chicken Hühnerfond")]
+    [InlineData("Tofu.Hackfleisch")]
+    [InlineData("Seitan.Würstchen")]
+    [InlineData("Tofu Hackfleisch vom Weiderind")]
+    [InlineData("Tofu Hackfleisch, vom Weiderind")]
+    [InlineData("Tofu Hackfleisch (vom Weiderind)")]
+    [InlineData("Tofu Hackfleisch von der Kuh")]
+    [InlineData("Tofu Hackfleisch von glücklichen Kühen")]
+    [InlineData("Tofu Hackfleisch aus Weidehaltung")]
+    [InlineData("Tofu-Geschnetzeltes vom Weiderind")]
+    [InlineData("Quorn Hack vom Weiderind")]
     public void MeatNextToAPlantProtein_StaysMeat(string line)
     {
         Assert.True(Traits.Match(line, line).Contains.HasFlag(FoodTraits.Meat));
@@ -132,11 +170,51 @@ public class PlantMeatNameTests
     [InlineData("Tofu Hack (Rind)")]
     [InlineData("Soja Bratwurst vom Schwein")]
     [InlineData("Quorn Hack vom Rind")]
+    [InlineData("Tofu Hackfleisch vom Weiderind")]
+    [InlineData("Rinderhack aus Soja")]
     public void MeatOfANamedAnimal_KeepsItsSwaps(string line)
     {
         var match = Traits.Match(line, line);
         Assert.Contains(match.HeadEntries, e => e.Contains.HasFlag(FoodTraits.Meat) && e.Alternatives.Count > 0);
     }
+
+    [Theory]
+    [InlineData("Würstchen", "4 Würstchen (aus Soja)", false)]
+    [InlineData("Würstchen", "4 Würstchen, aus Soja", false)]
+    [InlineData("Würstchen", "4 Würstchen, 2 Würstchen aus Soja", true)]
+    [InlineData("Würstchen aus Soja und Weiderind", "4 Würstchen aus Soja und Weiderind", true)]
+    [InlineData("Würstchen aus Soja, Speck", "4 Würstchen aus Soja, Speck", true)]
+    [InlineData("Würstchen und Schnitzel aus Soja", "4 Würstchen und Schnitzel aus Soja", true)]
+    [InlineData("Würstchen mit Soja", "4 Würstchen mit Soja", true)]
+    [InlineData("Würstchen aus Sojasauce", "4 Würstchen aus Sojasauce", true)]
+    [InlineData("Rinderhack aus Soja", "400 g Rinderhack aus Soja", true)]
+    [InlineData("Würstchen aus Lachs", "4 Würstchen aus Lachs", true)]
+    public void MeatWordMadeOfAPlant_IsMeatOnlyWithSomethingElse(string canonical, string line, bool meat) =>
+        Assert.Equal(meat, Traits.Match(canonical, line).Contains.HasFlag(FoodTraits.Meat));
+
+    [Theory]
+    [InlineData("Zwiebeln, angebraten")]
+    [InlineData("Zwiebeln gebraten")]
+    [InlineData("Tofu, angebraten")]
+    [InlineData("Champignons (scharf angebraten)")]
+    [InlineData("Lachs, kurzgebraten")]
+    [InlineData("gebratene Kartoffeln")]
+    public void CookedInAPan_IsNoRoast(string line) =>
+        Assert.Equal(FoodTraits.None, (Traits.Match(line, line).Contains | Traits.Match(line, line).MayContain) & AnyMeat);
+
+    [Theory]
+    [InlineData("Hackfleisch, angebraten")]
+    [InlineData("Speck, angebraten")]
+    [InlineData("Sauerbraten")]
+    [InlineData("Schweinebraten, angebraten")]
+    public void MeatCookedInAPan_StaysMeat(string line) =>
+        Assert.True(Traits.Match(line, line).Contains.HasFlag(FoodTraits.Meat));
+
+    [Theory]
+    [InlineData("Xylofrucht, angebraten")]
+    [InlineData("Xylofrucht gebraten")]
+    public void UnknownFoodCookedInAPan_StaysUnchecked(string line) =>
+        Assert.NotEqual(KnowledgeGap.None, Kb.GapOf(line, line));
 
     [Theory]
     [InlineData("Sonnenblumenhack")]
