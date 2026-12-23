@@ -18,6 +18,9 @@
   // adapted recipe view (ADR 0034) scales the line with it. Only where the note or a
   // source says so; never a guess.
   //
+  // Optional "perUnit" (as in traits.json alternatives): the substitute in its own unit for
+  // originals in the given units, e.g. parsley in teaspoons per anchovy fillet.
+  //
   // Optional "notWhenDefining": true drops the substitute for a line that defines the dish
   // (as in traits.json alternatives): spirit vinegar dresses a salad but cannot carry a
   // balsamic reduction.
@@ -1310,15 +1313,23 @@
     "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
     "notWhenDefining": true
   },
-  // Anchovies season a dish, a piece of fish would not: salt and parsley, in cold dressings too.
+  // Anchovies season a dish, a piece of fish would not: parsley and salt to taste, in cold dressings too.
+  // Amounts: sources.md ANCH.
   {
     "fromCanonical": "sardelle",
-    "toDisplay": "Salz und Petersilie",
+    "toDisplay": "Petersilie",
     "context": "Any",
     "quality": "Noticeable",
-    "note": "Statt weniger Filets als Würze in Saucen, Dressings, Pasta und auf Pizza: gut salzen und zum Schluss frische, fein gehackte Petersilie unterrühren. Salz und Frische bleiben, die herzhafte Tiefe der Sardelle fehlt. Laut Histaminliste sind Kochsalz ohne Jod und Petersilie verträglich.",
+    "note": "Statt weniger Filets als Würze in Saucen, Dressings, Pasta und auf Pizza: pro Filet 1 TL frische, fein gehackte Petersilie zum Schluss unterrühren und gut salzen. Salz und Frische bleiben, die herzhafte Tiefe der Sardelle fehlt. Laut Histaminliste sind Kochsalz ohne Jod und Petersilie verträglich.",
     "fixes": ["Histamine", "Fish"],
     "toCanonical": "petersilie",
+    "perUnit": [
+      { "from": ["Stück", "Stk"], "per": 1, "amount": 1, "unit": "TL" },
+      { "from": ["g"], "per": 12, "amount": 1, "unit": "EL" },
+      { "from": ["TL"], "per": 1, "amount": 2, "unit": "TL" },
+      { "from": ["EL"], "per": 1, "amount": 2, "unit": "EL" },
+      { "from": ["Dose", "Glas", "Packung"], "per": 1, "amount": 4, "unit": "EL" }
+    ],
     "notWhenDefining": true
   },
 

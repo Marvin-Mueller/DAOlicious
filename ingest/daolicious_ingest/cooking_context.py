@@ -208,9 +208,18 @@ _NUT_PIECE = re.compile(
 # What a food is packed in ("Thunfisch in Öl", "Thon im eigenen Saft"): steps say just "Thunfisch".
 # Never a sauce it comes in: "in Tomatensauce" is part of the dish.
 _PACKED_IN = re.compile(
-    r"\s+(?:naturell\s+)?(?:in\s+\w*öl|in\s+(?:salz)?(?:wasser|lake)|"
-    r"(?:im|in)\s+eigene[mn]\s+saft|aus\s+der\s+dose)$"
+    r"(?:\s+(?:naturell\s+)?(?:in\s+\w*öl|in\s+(?:salz)?(?:wasser|lake)|"
+    r"(?:im|in)\s+eigene[mn]\s+saft|aus\s+der\s+dose))+$"
 )
+# Kept fish whose sauce swap is frozen fish that has to cook through. Dressings, marinades and
+# cold cream sauces count as 'sauce' too, so for these names only a sauce that gets hot does.
+_KEPT_FISH = re.compile(
+    r"thunfisch|(?<!\w)(?:thon|tuna)|makrele|(?<!\w)hering|matjes|b(?:ü|ue)ckling|"
+    r"(?:r(?:ä|ae)ucher|gebeizt|graved|ger(?:ä|ae)uchert)\w*[\s-]*(?:lachs|forelle|fisch)"
+)
+_SIMMERS = re.compile(r"köcheln|einkochen|ablöschen|schmoren|gar\s?ziehen")
+_SAUCE_GETS_HOT = re.compile(r"kochen|kocht|erhitzen|erwärmen|garen")
+_SAUCE_WORD = re.compile(r"sauce|soße|sosse")
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
 _CLAUSE_SPLIT = re.compile(r",\s*")
@@ -248,6 +257,16 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
         One of ``ALL_CONTEXTS``.
     """
     name = (canonical_name or "").strip().lower()
+    context = _named_context(raw_line, name, instructions)
+    if context == SAUCE and _KEPT_FISH.search(name) and not _in_hot_sauce(name, instructions):
+        return ANY
+    return context
+
+
+# ─── Internal helpers ────────────────────────────────────────────────────────
+
+
+def _named_context(raw_line: str, name: str, instructions: Sequence[str]) -> str:
     fixed = _fixed_context(raw_line, name, instructions)
     if fixed is not None:
         return fixed
@@ -276,7 +295,19 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
     return winners[0] if len(winners) == 1 else ANY
 
 
-# ─── Internal helpers ────────────────────────────────────────────────────────
+def _in_hot_sauce(name: str, instructions: Sequence[str]) -> bool:
+    """Whether the fish simmers in the step that names it, or a sauce of the recipe is cooked."""
+    if not instructions:
+        return False
+    mention = _mention(name, instructions)
+    return any(
+        _SIMMERS.search(step)
+        for step in map(str.lower, filter(None, instructions))
+        if mention.search(step)
+    ) or any(
+        _SAUCE_WORD.search(s) and (_SIMMERS.search(s) or _SAUCE_GETS_HOT.search(s))
+        for s in _sentences(instructions)
+    )
 
 
 def _fixed_context(raw_line: str, name: str, instructions: Sequence[str]) -> str | None:

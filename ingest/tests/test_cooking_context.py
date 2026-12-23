@@ -387,6 +387,7 @@ def test_other_food_is_not_a_mention(name: str, steps: list[str]) -> None:
         "thunfisch in salzwasser",
         "thunfisch im eigenen saft",
         "thunfisch naturell aus der dose",
+        "thunfisch in öl aus der dose",
     ],
 )
 def test_packing_words_do_not_hide_the_food_in_a_step(name: str) -> None:
@@ -403,3 +404,35 @@ def test_packing_words_do_not_hide_the_food_in_a_step(name: str) -> None:
 )
 def test_packing_words_leave_other_foods_alone(name: str, step: str) -> None:
     assert detect_context(name, name, [step]) == ANY
+
+
+@pytest.mark.parametrize(
+    ("line", "name", "steps"),
+    [
+        ("1 Dose Thunfisch", "thunfisch in olivenöl", ["Thunfisch mit dem Dressing mischen."]),
+        ("1 Dose Thunfisch", "thunfisch", ["Nudeln kochen.", "Thunfisch unterrühren."]),
+        ("8 Matjesfilets", "matjesfilets", ["Matjesfilets in die Sauce legen und ziehen lassen."]),
+        ("Räucherlachs für das Dressing", "räucherlachs", ["Räucherlachs pürieren."]),
+        ("Räucherlachs für die Sauce", "räucherlachs", []),
+    ],
+)
+def test_kept_fish_in_a_cold_sauce_has_no_sauce_context(
+    line: str, name: str, steps: list[str]
+) -> None:
+    assert detect_context(line, name, steps) == ANY
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Thunfisch in die Sauce geben. Alles 5 Minuten köcheln lassen."],
+        ["Die Tomatensauce aufkochen.", "Thunfisch unterrühren."],
+        ["Mit Wein ablöschen, Thunfisch einrühren."],
+    ],
+)
+def test_kept_fish_in_a_hot_sauce_keeps_the_sauce_context(steps: list[str]) -> None:
+    assert detect_context("1 Dose Thunfisch", "thunfisch", steps) == SAUCE
+
+
+def test_only_kept_fish_needs_a_hot_sauce() -> None:
+    assert detect_context("2 EL Joghurt", "joghurt", ["Joghurt zum Dressing geben."]) == SAUCE

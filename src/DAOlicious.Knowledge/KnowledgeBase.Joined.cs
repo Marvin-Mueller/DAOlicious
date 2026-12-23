@@ -195,7 +195,7 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// "Oliven mit Sardellen", "mit Sardellen gefüllte Oliven", "Oliven und Räucherlachs": no food lies in the other, but a swap for
+    /// "Oliven mit Sardellen", "Oliven, gefüllt mit Sardellen", "Oliven und Räucherlachs": no food lies in the other, but a swap for
     /// one still leaves the other in the dish. None when the lists know the whole name.
     /// </summary>
     private List<LineFood> FoodsSideBySide(string name) =>
@@ -203,17 +203,21 @@ public sealed partial class KnowledgeBase
             ? []
             : [.. (JoinedFoods.Parts(name) is { Count: > 0 } parts ? parts : [name])
                 .SelectMany(p => SideBySide().Split(p))
+                .Select(f => f.Trim(' ', ',', '(', ')'))
                 .Where(f => f.Length > 0)
                 .Select(f => new LineFood(f, f))];
 
-    [GeneratedRegex(@"(?:^|\s+)mit\s+|\s+gefüllte[nrs]?\s+", RegexOptions.CultureInvariant)]
+    // The filling verb goes with the "mit": "oliven gefüllt" is no name the lists know, so its olives would count as harmless.
+    [GeneratedRegex(@"(?:^|[\s,(]+)(?:mit|(?:gefüllt|belegt|umwickelt|gespickt)(?:e[mnrs]?)?)(?=[\s,)]|$)", RegexOptions.CultureInvariant)]
     private static partial Regex SideBySide();
 
     /// <summary>
     /// A swap of one food does not settle what another food of the line brings: without the salami
     /// the wine of "Salami in Rotwein" is still there. Null when nothing is left that it settles.
+    /// <paramref name="keepLactose"/>: of dairy foods side by side ("Butter und Sahne") each has its lactose-free
+    /// product, so the one named stands for both.
     /// </summary>
-    private Substitution? SettlingOnlyItsFood(Substitution swap, List<LineFood> foods, Func<string, bool> isItsFood)
+    private Substitution? SettlingOnlyItsFood(Substitution swap, List<LineFood> foods, Func<string, bool> isItsFood, bool keepLactose = false)
     {
         if (swap.Fixes is not { } fixes)
         {
@@ -225,7 +229,7 @@ public sealed partial class KnowledgeBase
         var left = fixes with
         {
             Histamine = fixes.Histamine && others.All(o => o.Histamine == ToleranceClass.WellTolerated),
-            Lactose = fixes.Lactose && others.All(o => o.Lactose == LactoseLoad.None),
+            Lactose = fixes.Lactose && (keepLactose || others.All(o => o.Lactose == LactoseLoad.None)),
             Traits = others.Aggregate(fixes.Traits, (t, o) => t & ~(o.Contains | o.MayContain)),
         };
         return left == fixes || left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
