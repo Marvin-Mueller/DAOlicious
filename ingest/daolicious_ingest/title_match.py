@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from daolicious_ingest.name_mentions import head_parts, starts_a_word
+from daolicious_ingest.name_mentions import head_parts, head_word, starts_a_word
+from daolicious_ingest.pickled_vegetables import pickled_vegetable
 from daolicious_ingest.spellings import without_kept_state
 
 # Minimum stem length for prefix-based title matching.  Prevents short words
@@ -42,6 +43,8 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
        ``name_mentions.head_parts``).
     5. Return False if nothing matches.
 
+    A pickled vegetable matches only where a title word starts with the vegetable itself.
+
     Short-word guard
     ----------------
     Prefixes shorter than ``_MIN_STEM_LENGTH`` (4 chars) are never tested, so
@@ -74,6 +77,14 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
     # "Erdbeer-Holunderblüten-Marmelade" become "erdbeerholunderblütenmarmelade".
     title_norm = title.lower().replace("-", "")
     title_orig = title.lower()
+
+    if vegetable := pickled_vegetable(name_lower):
+        fresh = [o.lower() for o in others if o and not pickled_vegetable(o.lower())]
+        if "eingelegt" not in title_orig and any(head_word(o).startswith(vegetable) for o in fresh):
+            # "Zwiebelkuchen" is about its fresh onions, not about the pickled ones on top.
+            return False
+        words = [vegetable, *head_parts(vegetable, others)]
+        return any(p.search(title_orig) for p in starts_a_word(words))
 
     # Step 1: exact substring against both normalised and original title
     if name_lower in title_norm or name_lower in title_orig:

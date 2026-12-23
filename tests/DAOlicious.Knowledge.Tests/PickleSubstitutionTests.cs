@@ -63,6 +63,10 @@ public sealed class PickleSubstitutionTests
     [InlineData("eingelegter weisser rettich", MixedSwap)]
     [InlineData("eingelegter kürbis", MixedSwap)]
     [InlineData("eingelegte bunte mini paprika", MixedSwap)]
+    [InlineData("in essig und öl eingelegte paprika", MixedSwap)]
+    [InlineData("scharf eingelegte peperoni", MixedSwap)]
+    [InlineData("eingelegter kuerbis", MixedSwap)] // no umlauts on the keyboard
+    [InlineData("eingelegte moehren", MixedSwap)]
     [InlineData("eingelegte zwiebeln", OnionSwap)]
     [InlineData("in weissweinessig eingelegte zwiebeln", OnionSwap)] // another vinegar does not undo the pickling
     [InlineData("selbst eingelegte rote zwiebeln", OnionSwap)]
@@ -94,6 +98,9 @@ public sealed class PickleSubstitutionTests
     [InlineData("eingelegter feta paprika")] // two foods
     [InlineData("eingelegte champignons paprika")]
     [InlineData("eingelegte matjes zwiebeln")]
+    [InlineData("eingelegte heringe zwiebeln")]
+    [InlineData("eingelegte makrele paprika")]
+    [InlineData("eingelegter käse paprika")]
     public void OtherFoods_AreNoPickledVegetable(string canonical)
     {
         Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);

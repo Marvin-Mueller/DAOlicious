@@ -15,21 +15,30 @@ internal static partial class PickledVegetables
     private const string Onions = "eingelegte zwiebeln";
 
     /// <summary>
-    /// Only adjectives may stand next to the vegetable: any other word can be a second food
-    /// ("eingelegte Matjes Zwiebeln") whose own rating and swaps must stay. Foods end in "-er", "-es"
-    /// and "-en" too ("Ingwer", "Matjes", "Sardellen"), so those endings need a known adjective.
+    /// Only known adjectives may stand next to the vegetable: any other word can be a second food
+    /// ("eingelegte Heringe Zwiebeln") whose own rating and swaps must stay.
+    /// <c>pickled_vegetables.py</c> knows the same words.
     /// </summary>
     private const string Describing =
-        @"(?>(?:\p{L}+e|(?:rot|gelb|grün|orange|violett|schwarz|wei(?:ss|ß)|bunt|gemischt|klein|gro(?:ss|ß)|jung|fein|ganz|halb|mild|scharf|sü(?:ss|ß)|sauer|saur)e[nmrs]"
-        + @"|mini|baby|bio)\s+)*";
+        "(?>(?:(?:(?:hell|dunkel)?(?:rot|gelb|gr(?:ü|ue)n|orangen?|violett|schwarz|wei(?:ss|ß)|bunt)"
+        + "|gemischt|klein|gro(?:ss|ß)|jung|fein|ganz|halb|halbiert|frisch|zart|dick|d(?:ü|ue)nn|lang|rund"
+        + "|knackig|w(?:ü|ue)rzig|pikant|mild|scharf|s(?:ü|ue)(?:ss|ß)|sauer|saur"
+        + "|t(?:ü|ue)rkisch|griechisch|italienisch|japanisch|koreanisch|asiatisch"
+        + "|gesch(?:ä|ae)lt|geschnitten|gehobelt|gew(?:ü|ue)rfelt|geviertelt|gegrillt|ger(?:ö|oe)stet|gekocht)"
+        + @"e[nmrs]?|mini|baby|bio|lila|rosa)\s+)*";
 
     /// <summary>"Süss-sauer", "mild", "selbst": how it was pickled, uninflected in front of "eingelegt".</summary>
-    private const string Pickling = @"(?>(?:(?:selbst|selber|hausgemacht|frisch|leicht|mild|scharf|pikant|würzig|sü(?:ss|ß)|sauer|süßsauer|süsssauer)(?:\s*-\s*|\s+))*)(?:(?:sü(?:ss|ß)-?)?sauer)?";
+    private const string Pickling =
+        @"(?>(?:(?:selbst|selber|hausgemacht|frisch|leicht|mild|scharf|pikant|w(?:ü|ue)rzig|s(?:ü|ue)(?:ss|ß)|sauer|s(?:ü|ue)(?:ss|ß)sauer)(?:\s*-\s*|\s+(?:und\s+)?))*)"
+        + "(?:(?:s(?:ü|ue)(?:ss|ß)-?)?sauer|selbst)?";
 
     /// <summary>Media that pickle. In milk, buttermilk or water a vegetable is only soaked.</summary>
-    private const string InPicklingMedium = @"(?:in\s+[^\s,]*(?:essig|essigsud|öl|lake)\s+)?";
+    private const string Medium = @"(?:(?:\p{L}+em|etwas|viel|wenig)\s+)*[^\s,]*(?:essig|essigsud|öl|oel|lake)";
 
-    private const string Vegetable = @"[^\s,]*(?:(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|möhren?|rüebli|gemüse|"
+    private const string InPicklingMedium =
+        $@"(?:in\s+{Medium}(?:\s*(?:,|und|&|\+)\s*(?:{Medium}|zucker|salz|wasser|kr(?:ä|ae)utern?))*\s+)?";
+
+    private const string Vegetable = @"[^\s,]*(?:(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|gemüse|"
         + FoodInMedium.VegetablesInVinegar + ")";
 
     [GeneratedRegex($@"^{Describing}{InPicklingMedium}{Pickling}eingelegte[nmrs]?\s+{Describing}{Vegetable}$", RegexOptions.CultureInvariant)]

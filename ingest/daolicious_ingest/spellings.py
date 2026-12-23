@@ -3,6 +3,8 @@
 import re
 from itertools import takewhile
 
+from daolicious_ingest.pickled_vegetables import only_soaked, pickled_in_front
+
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
 # "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss
 # names count as spellings too: "Gschwellti" are potatoes boiled in their skin, "Cervelas" the
@@ -168,23 +170,6 @@ def without_kept_state(name: str) -> str:
     return meat if _MEAT_RE.fullmatch(meat) and _KEPT_WORDS.issuperset(kept) else name
 
 
-# A vegetable of up to two words that the line calls pickled behind a comma: "rote Zwiebeln, sauer
-# eingelegt". PickledVegetables.cs rates the result and knows the same vegetables and media;
-# gherkins have their own names in _FORMS. The groups say which ending the food needs in front.
-_PICKLED_AFTER_RE = re.compile(
-    r"^((?:[^\W\d_]+e[rs]?\s+)?[\w-]*(?:"
-    r"(?P<er>k(?:ü|ue)rbis|sellerie|rettich|daikon|blumenkohl|kohlrabi|wei(?:ss|ß)(?:kohl|kabis))"
-    r"|(?P<es>wei(?:ss|ß)kraut)"
-    r"|zwiebel(?:n|chen|ringe)?|schalotten?|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|rettiche"
-    r"|artischocken?(?:herz(?:en)?|b(?:ö|oe)den)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen"
-    r"|paprika(?:schoten?)?|jalape[nñ]os?|chilis?|chilischoten?|radieschen|bete|beete|randen?"
-    r"|maisk(?:ö|oe)lbchen|maiskolben|zucchini|zucchetti))"
-    r"\s*,\s*(?:(?:s(?:ü|ue)(?:ß|ss)[-\s]*)?sauer[-\s]*|in\s+[\w-]*(?:essig|essigsud|(?:ö|oe)l|lake)\s+)?"
-    r"eingelegt(?:e[rs]?|en)?(?=[\s,;]|$)",
-    re.IGNORECASE,
-)
-
-
 def form_in_front(text: str) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
@@ -192,14 +177,12 @@ def form_in_front(text: str) -> str:
     """
     if meat := _kept_meat(text):
         return meat
-    if pickled := _PICKLED_AFTER_RE.match(text):
-        ending = "r" if pickled["er"] else "s" if pickled["es"] else ""
-        return f"eingelegte{ending} {pickled.group(1).lower()}"
-    match = _FORM_AFTER_RE.match(text)
-    if match is None:
-        return text
-    method = _method(match["cured"] or match["kept"])
-    return _FORMS[method].get(match.group(1).lower(), text)
+    if match := _FORM_AFTER_RE.match(text):
+        method = _method(match["cured"] or match["kept"])
+        listed = _FORMS[method].get(match.group(1).lower())
+        if listed and not (method == "eingelegt" and only_soaked(text[match.end() :])):
+            return listed
+    return pickled_in_front(text) or text
 
 
 def colour_in_front(text: str) -> str:

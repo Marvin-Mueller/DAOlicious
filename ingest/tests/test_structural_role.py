@@ -188,6 +188,44 @@ class TestIngredientMatchesTitle:
         assert ingredient_matches_title("gehacktes mariniertes lammfleisch", "Lamm-Curry")
         assert not ingredient_matches_title("mariniertes rindfleisch", "Marinierter Tofu")
 
+    @pytest.mark.parametrize(
+        "title",
+        [
+            "Burger mit eingelegtem Rettich",
+            "Tacos mit eingelegten Radieschen",
+            "Weingulasch mit Nudeln",
+            "Schwein-Gemüse-Pfanne",
+            "Rotes Linsencurry",
+        ],
+    )
+    @pytest.mark.parametrize(
+        "name",
+        ["eingelegte rote zwiebeln", "in essig eingelegte zwiebeln", "zwiebeln sauer eingelegt"],
+    )
+    def test_pickled_vegetable_does_not_match_by_the_pickling(self, name: str, title: str):
+        assert not ingredient_matches_title(name, title)
+
+    @pytest.mark.parametrize(
+        ("name", "title"),
+        [
+            ("eingelegte rote zwiebeln", "Tacos mit eingelegten Zwiebeln"),
+            ("eingelegte perlzwiebeln", "Zwiebelkuchen"),
+            ("eingelegte rote bete", "Rote-Bete-Salat"),
+            ("eingelegter weißer rettich", "Bibimbap mit Rettich"),
+            ("eingelegte paprikaschoten", "Paprika-Hähnchen"),
+            ("eingelegtes gemüse", "Gemüsebowl"),
+        ],
+    )
+    def test_pickled_vegetable_matches_by_itself(self, name: str, title: str):
+        assert ingredient_matches_title(name, title)
+
+    def test_title_names_the_fresh_vegetable_next_to_the_pickled_one(self):
+        lines = ["eingelegte zwiebeln", "zwiebel"]
+        assert not ingredient_matches_title("eingelegte zwiebeln", "Zwiebelkuchen", lines)
+        assert ingredient_matches_title(
+            "eingelegte zwiebeln", "Tacos mit eingelegten Zwiebeln", lines
+        )
+
     def test_plural_in_title(self):
         # "tomaten" is a substring of the lowercased title
         assert ingredient_matches_title("tomaten", "Shakshuka mit Tomaten")

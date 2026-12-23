@@ -31,9 +31,9 @@ public static partial class FoodInMedium
 
     /// <summary>Vegetables sold in vinegar, next to gherkins; <see cref="PickledVegetables"/> reads the same ones.</summary>
     internal const string VegetablesInVinegar =
-        "artischocken?(?:herz(?:en)?|böden)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen|paprika|paprikaschoten?|jalape[nñ]os?"
+        "artischocken?(?:herz(?:en)?|b(?:ö|oe)den)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen|paprika|paprikaschoten?|jalape[nñ]os?"
         + "|wei(?:ss|ß)(?:kohl|kraut|kabis)|blumenkohl|kohlrabi|radieschen|rettiche?|daikon|chilis?|chilischoten?|zwiebeln?|zwiebelchen"
-        + "|rande|randen|bete|beete|sellerie|kürbis|maiskölbchen|maiskolben|zucchini|zucchetti";
+        + "|rande|randen|bete|beete|sellerie|k(?:ü|ue)rbis|maisk(?:ö|oe)lbchen|maiskolben|zucchini|zucchetti";
 
     /// <summary>
     /// What may stand between "aus" and the pack ("aus einer großen Dose", "vom Glas"). Every pattern
