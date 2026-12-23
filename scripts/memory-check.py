@@ -26,6 +26,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 # The machine has 461 MB; its kernel and Fly's own processes take about 100 of them.
 LIMIT_MB = 360
@@ -143,6 +144,13 @@ def main() -> None:
         "--env", action="append", default=[], help="NAME=value for the app, to try a setting"
     )
     args = parser.parse_args()
+
+    for _ in range(20):
+        if Path(MEMINFO).exists():
+            break
+        time.sleep(1)  # lxcfs starts right after its installation
+    else:
+        sys.exit(f"::error::{MEMINFO} is missing: is lxcfs running? (systemctl status lxcfs)")
 
     limit = f"{LIMIT_MB}m"
     docker("rm", "--force", NAME, check=False)

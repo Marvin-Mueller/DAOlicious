@@ -157,6 +157,7 @@ jobs:
           IMAGE: ${{ steps.build.outputs.image }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lxcfs
+          sudo systemctl restart lxcfs || systemctl status lxcfs --no-pager
           flyctl auth docker
           docker pull --quiet "$IMAGE"
           python3 scripts/memory-check.py "$IMAGE"
