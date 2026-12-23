@@ -25,7 +25,7 @@ else
         <div class="stepper portions__stepper" role="group" aria-label="@T["Audience.Guests"]">
             <button type="submit" name="guests" value="@(Audience.Guests - 1)" class="stepper__btn" data-instant-step="-1"
                     aria-label="@T["Audience.Guests.Less"]" disabled="@(Audience.Guests == 0)"><Icon Name="minus" /></button>
-            <output class="stepper__value portions__count" aria-live="polite" data-instant-words @attributes="AllCounts()">@Count(Audience.Guests)</output>
+            <output class="stepper__value portions__count" aria-live="polite" data-instant-words data-count-roll="people" @attributes="AllCounts()">@Count(Audience.Guests)</output>
             <button type="submit" name="guests" value="@(Audience.Guests + 1)" class="stepper__btn" data-instant-step="1"
                     aria-label="@T["Audience.Guests.More"]" disabled="@(Audience.Guests >= Portions.MaxGuests)"><Icon Name="plus" /></button>
         </div>
