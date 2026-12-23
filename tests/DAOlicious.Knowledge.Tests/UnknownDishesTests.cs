@@ -136,6 +136,100 @@ public class UnknownDishesTests
     [InlineData("Köttbullar Rahmsauce (laktosefrei)", false)]
     [InlineData("Pulled Pork Sauce zum Servieren", false)]
     [InlineData("Köttbullar-Rahmsauce mit Kartoffelpüree", false)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne mit Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce nach Omas Art mit Püree", true)]
+    [InlineData("Köttbullar Rahmsauce nach Omas Art auf Püree", true)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne und Klöße", true)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne, Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce zum Abendessen, dazu Püree", true)]
+    [InlineData("Köttbullar Rahmsauce für 4 Personen und Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce für 4 Personen auf Reis", true)]
+    [InlineData("Köttbullar Rahmsauce, ca. 500 g Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce, plus Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept, mit Reis", true)]
+    [InlineData("Köttbullar Rahmsauce im Brot", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml", false)]
+    [InlineData("Köttbullar Rahmsauce in der Pfanne", false)]
+    [InlineData("Köttbullar Rahmsauce nach Omas Art, 200 ml", false)]
+    [InlineData("Köttbullar Rahmsauce für 4 Personen", false)]
+    [InlineData("Köttbullar Rahmsauce für die Nudeln", false)]
+    [InlineData("2 EL Pulled Pork Rub, siehe Rezept", false)]
+    [InlineData("2 EL Pulled Pork Rub, plus etwas mehr", false)]
+    [InlineData("2 EL Pulled Pork Rub, plus etwas mehr zum Bestreuen", false)]
+    [InlineData("Pulled Pork Sauce zum Braten und Servieren", false)]
+    [InlineData("Pulled Pork Sauce für Burger und Sandwiches", false)]
+    [InlineData("Pulled Pork Sauce zum Bestreichen von Brot", false)]
+    [InlineData("Pulled Pork Sauce (Heinz)", false)]
+    [InlineData("2 EL Tonkatsu Sauce (Asialaden)", false)]
+    [InlineData("2 EL Tonkatsu Sauce (Bulldog)", false)]
+    [InlineData("Pulled Pork Rub Gewürzmischung", false)]
+    [InlineData("Pulled Pork Rub Gewürz", false)]
+    [InlineData("Pulled Pork Rub BBQ", false)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept Gurkensalat", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept Salat", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Seite 12, Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, bei Bedarf Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, bei Bedarf", false)]
+    [InlineData("Köttbullar Rahmsauce nach Rezept Gurkensalat", true)]
+    [InlineData("Köttbullar Rahmsauce aus Sahne und Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce aus der Packung, Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce für die Pfanne und Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce für Nudeln, Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Seite 12", false)]
+    [InlineData("Köttbullar Rahmsauce, s. o.", false)]
+    [InlineData("Köttbullar Rahmsauce aus Sahne und Senf", false)]
+    [InlineData("Pulled Pork Rub aus Paprika, Zucker und Salz", false)]
+    [InlineData("2 EL Pulled Pork Rub (oder Paprika und Salz)", false)]
+    [InlineData("Tonkatsu Sauce (oder Worcestersauce und Ketchup)", false)]
+    [InlineData("Pulled Pork Rub für Grill und Smoker", false)]
+    [InlineData("Köttbullar Rahmsauce für Nudeln und Reis", false)]
+    [InlineData("Pulled Pork Sauce für Burger, Wraps und Sandwiches", false)]
+    [InlineData("Pulled Pork Sauce für den Burger und das Sandwich", false)]
+    [InlineData("Köttbullar Rahmsauce in einer großen Pfanne", false)]
+    [InlineData("Köttbullar Rahmsauce, ca. 3 Esslöffel", false)]
+    [InlineData("Köttbullar Rahmsauce, je Person 50 ml", false)]
+    [InlineData("Köttbullar Rahmsauce (für 2 bis 3 Personen)", false)]
+    [InlineData("Pulled Pork Rub, optional geräuchert", false)]
+    [InlineData("Pulled Pork Sauce nach Rezept auf der Packung", false)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept, als Beilage Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml, für 4 Personen Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce und in der Schale Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, plus aus dem Glas Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce und nach Omas Art Gurken", true)]
+    [InlineData("Köttbullar Rahmsauce als Beilage Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce und zum Dippen Pommes", true)]
+    [InlineData("Köttbullar Rahmsauce und statt Reis Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce und etwas zum Dippen Pommes", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml in Pita", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml im Fladen", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml in Tacoschalen", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml in der Gemüsepfanne", true)]
+    [InlineData("Pulled Pork Sauce aus Tomatenmark, Essig und Zucker", false)]
+    [InlineData("Pulled Pork Sauce als Dip und Topping", false)]
+    [InlineData("Pulled Pork Sauce für Salate und Dressings", false)]
+    [InlineData("Köttbullar Rahmsauce im Ofen oder in der Pfanne erwärmt", false)]
+    [InlineData("Köttbullar Rahmsauce, in der Pfanne erhitzt und abgekühlt", false)]
+    [InlineData("Köttbullar Rahmsauce, ca. 2 Packungen", false)]
+    [InlineData("Pulled Pork Sauce, je Burger 1 EL", false)]
+    [InlineData("Köttbullar Rahmsauce, evtl. etwas Wasser", false)]
+    [InlineData("Köttbullar Rahmsauce, siehe S. 12", false)]
+    [InlineData("Köttbullar Rahmsauce (oder andere Sauce)", false)]
+    [InlineData("Köttbullar Rahmsauce in Bio-Qualität", false)]
+    [InlineData("Köttbullar Rahmsauce für die ganze Familie", false)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept, als Eintopf", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml, als Hauptgericht", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml, als schnelle Hauptspeise", true)]
+    [InlineData("Tonkatsu Sauce aus dem Asia-Laden", false)]
+    [InlineData("Tonkatsu Sauce aus dem Asia-Laden, Kartoffeln", true)]
+    [InlineData("Tonkatsu Sauce im Asia-Markt", false)]
+    [InlineData("Tonkatsu Sauce von Bull-Dog", false)]
+    [InlineData("Tonkatsu Sauce von Bull-Dog Preiselbeeren", true)]
+    [InlineData("Pulled Pork Rub in Asialäden", false)]
+    [InlineData("Köttbullar Rahmsauce in Fladen", true)]
+    [InlineData("Tonkatsu Sauce im Asialaden erhältlich", false)]
+    [InlineData("Köttbullar Rahmsauce, im Kühlschrank aufbewahrt", false)]
     public void SauceOfADish_MayHoldMeatWhenTheLineLeavesItOpen(string line, bool meat)
     {
         foreach (var match in new[] { Traits.Match(line), Traits.Match(line, line) })
@@ -145,6 +239,21 @@ public class UnknownDishesTests
         }
     }
 
+    /// <summary>Imported pages may hold any text: many notes in a row must not make the matcher try every reading.</summary>
+    [Theory]
+    [InlineData("Pulled Pork Sauce, ", "oder mild ", "Quark")]
+    [InlineData("Pulled Pork Sauce, ", "bzw mild ", "Quark")]
+    [InlineData("Pulled Pork Sauce, ", "oder mild, ", "Quark")]
+    [InlineData("Pulled Pork Sauce ", "gewürzmischung", "x")]
+    public async Task ManyNotesInARow_AreReadInOneGo(string product, string note, string end)
+    {
+        var line = product + string.Concat(Enumerable.Repeat(note, 40)) + end;
+
+        var match = await Task.Run(() => Traits.Match(line)).WaitAsync(TimeSpan.FromSeconds(20));
+
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Meat));
+    }
+
     /// <summary>A Berliner is a doughnut behind a filling, not behind a part of the city.</summary>
     [Theory]
     [InlineData("Westberliner Bulette", false)]
@@ -152,6 +261,25 @@ public class UnknownDishesTests
     [InlineData("Himbeerberliner", true)]
     public void Berliner_IsADoughnutOnlyBehindAFilling(string line, bool doughnut) =>
         Assert.Equal(doughnut, Traits.Match(line).Contains.HasFlag(FoodTraits.Wheat));
+
+    /// <summary>A bread stick is bread, not a pastry with egg, whatever is in it.</summary>
+    [Theory]
+    [InlineData("Speck-Stangenbrot", false)]
+    [InlineData("Käse-Stangenbrot", false)]
+    [InlineData("Käse-Stangenweißbrot", false)]
+    [InlineData("Käsestangen", true)]
+    public void BreadStick_IsNoPastry(string line, bool egg)
+    {
+        var match = Traits.Match(line);
+        Assert.True(match.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
+        Assert.Equal(egg, match.MayContain.HasFlag(FoodTraits.Egg));
+    }
+
+    [Theory]
+    [InlineData("1 TL Stangenbrotgewürz")]
+    [InlineData("1 TL Stangenweißbrotgewürz")]
+    public void BreadStickSpice_HoldsNoBread(string line) =>
+        Assert.Equal(FoodTraits.None, Traits.Match(line).Contains);
 
     /// <summary>What is only named after the ribs holds no meat, a food listed next to them changes nothing.</summary>
     [Theory]

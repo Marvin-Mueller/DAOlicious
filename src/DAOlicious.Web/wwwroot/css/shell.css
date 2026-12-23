@@ -65,6 +65,8 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
 /* Phones: scrolling down a long page shrinks the tab bar to one round button with the
    place you are in (iOS 26); scrolling up or a tap on it brings the full bar back. */
 @media (max-width: 47.99rem) {
+    /* Help and settings: sub-pages with a way back, no tab bar (prototype). */
+    .tabbar--sub { display: none; }
     .tabbar { transition: right var(--dur-liquid) var(--ease-liquid), transform calc(var(--dur-page) / 2) var(--ease) calc(var(--dur-page) / 2), visibility 0s; }
     .tabbar .nav-item { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast); }
     html[data-tabbar="min"] .tabbar {

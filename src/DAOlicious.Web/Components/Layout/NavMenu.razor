@@ -14,10 +14,11 @@
    (recipe, import), like in a native app. An area the household switched off (ADR 0078) has
    no tab; recipes are the core and always there. *@
 @* With every area off only recipes are left: no bar for one place, the logo leads home.
-   Help is a sub-page with its own way back (prototype): no tab bar there. *@
-@if (TabAreas.Any(_areas.Shows) && Path != "help")
+   Help and settings are sub-pages with their own way back (prototype): no tab bar there on
+   phones, the rail of wide screens stays (css/shell.css). *@
+@if (TabAreas.Any(_areas.Shows))
 {
-<nav class="tabbar" aria-label="@T["Nav.Main"]">
+<nav class="@(IsSubPage ? "tabbar tabbar--sub" : "tabbar")" aria-label="@T["Nav.Main"]">
     @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
     @if (_areas.Shows(FeatureArea.WeekPlan))
     {
@@ -46,6 +47,8 @@
     protected override void OnInitialized() => _areas = Areas.Get();
 
     private string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+
+    private bool IsSubPage => Path is "help" or "profile" || Path.StartsWith("profile/", StringComparison.Ordinal);
 
     private bool IsRecipes => Path.Length == 0
         || Path.StartsWith("recipe/", StringComparison.Ordinal)

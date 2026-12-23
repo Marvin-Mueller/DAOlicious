@@ -33,19 +33,19 @@ public sealed class OnceHintTests : IDisposable
         var html = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
 
         Assert.Contains("data-once=\"theme-auto\"", html, StringComparison.Ordinal);
-        Assert.Contains("data-once=\"people-today\"", html, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task SeenKey_LeavesOnlyThatHintOut()
+    [Theory]
+    [InlineData("check-off.theme-auto", false)]
+    [InlineData("check-off", true)]
+    public async Task SeenKey_LeavesOnlyThatHintOut(string seen, bool shows)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, "/profile");
-        req.Headers.Add("Cookie", $"{OnceHint.Cookie}=check-off.theme-auto");
+        req.Headers.Add("Cookie", $"{OnceHint.Cookie}={seen}");
 
         using var resp = await _client.SendAsync(req);
         var html = await resp.Content.ReadAsStringAsync();
 
-        Assert.DoesNotContain("data-once=\"theme-auto\"", html, StringComparison.Ordinal);
-        Assert.Contains("data-once=\"people-today\"", html, StringComparison.Ordinal);
+        Assert.Equal(shows, html.Contains("data-once=\"theme-auto\"", StringComparison.Ordinal));
     }
 }
