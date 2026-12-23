@@ -87,4 +87,17 @@ public class RecipeScorerRemainingTests
 
         Assert.Equal("Sumach", flag.DisplayName);
     }
+
+    /// <summary>A kind another food of the line brings stays, even where the swap names it as fixed.</summary>
+    [Fact]
+    public void KeptPollen_IsNotRemoved_EvenWhenFixesNamesTheKind()
+    {
+        var fixes = new SubstitutionFixes(false, false, FoodTraits.Hazelnut | FoodTraits.BirchPollenFoods, "macadamianuss")
+        {
+            KeptPollen = FoodTraits.BirchPollenFoods,
+        };
+
+        Assert.True(fixes.RemovedTraits.HasFlag(FoodTraits.Hazelnut | FoodTraits.MugwortPollenFoods));
+        Assert.False(fixes.RemovedTraits.HasFlag(FoodTraits.BirchPollenFoods));
+    }
 }
