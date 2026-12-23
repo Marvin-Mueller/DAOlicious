@@ -11,12 +11,13 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private static Substitution? KeepingMarinade(Substitution? swap, TraitEntry source, TraitMatch line, string text)
     {
-        if (swap?.Fixes is not { } fixes || TraitMatcher.IsSoldMarinated(source))
+        var marinade = TraitMatcher.IsSoldMarinated(source) ? FoodTraits.None : TraitMatcher.MayOfMarinade(line.Entries, text);
+        if (swap?.Fixes is not { } fixes || (fixes.Traits & marinade) == FoodTraits.None)
         {
             return swap;
         }
 
-        var left = fixes with { Traits = fixes.Traits & ~TraitMatcher.MayOfMarinade(line.Entries, text) };
+        var left = fixes with { Traits = fixes.Traits & ~marinade };
         return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
     }
 }

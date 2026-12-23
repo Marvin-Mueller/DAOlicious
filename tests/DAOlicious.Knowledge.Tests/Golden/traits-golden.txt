@@ -1530,7 +1530,7 @@ Sahne für die Panna cotta              => Milk ; -
 2 EL Pulled-Pork-Gewürzmischung          => - ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
 2 EL Spareribs-Rub                       => - ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
 100 ml Spareribs-Marinade                => - ; Gluten, Soy, Celery, Mustard, Sulphites, Nightshades, BirchPollenFoods, MugwortPollenFoods, Wheat
-1 kg Spareribs, mariniert                => Meat, MammalMeat ; Pork
+1 kg Spareribs, mariniert                => Meat, MammalMeat ; Pork, Mustard, Celery, Soy, Gluten, Wheat, Nightshades, Sulphites, Fish, BirchPollenFoods, MugwortPollenFoods
 400 g Jackfruit Pulled Pork              => - ; Gluten, Soy, Celery, Mustard, Sulphites, Nightshades, BirchPollenFoods, MugwortPollenFoods, Wheat
 400 g Pulled Pork aus Jackfruit          => - ; Gluten, Soy, Celery, Mustard, Sulphites, Nightshades, BirchPollenFoods, MugwortPollenFoods, Wheat
 4 Kalbs-Saltimbocca                      => Meat, Pork, MammalMeat ; Gluten, Milk, Sulphites, Alcohol, Wheat
@@ -1989,7 +1989,7 @@ Butter, Schnecken                      => Milk ; -
 100 g Mandeln geröstet und gesalzen    => TreeNuts, Nickel, Almond ; - ; H=Uncertain
 500 g Rindfleisch gehackt              => Meat, MammalMeat ; - ; H=Uncertain
 500 g Rindfleisch, fein gehackt        => Meat, MammalMeat ; - ; H=Uncertain
-500 g mariniertes Rindfleisch          => Meat, MammalMeat ; - ; H=Avoid
+500 g mariniertes Rindfleisch          => Meat, MammalMeat ; Mustard, Celery, Soy, Gluten, Wheat, Nightshades, Sulphites, Fish, BirchPollenFoods, MugwortPollenFoods ; H=Avoid
 100 g Rindfleisch getrocknet           => Meat, MammalMeat ; - ; H=Avoid
 200 g Rindfleisch aus der Dose         => Meat, MammalMeat, Nickel ; - ; H=Avoid
 200 g Pouletbrust geräuchert           => Meat ; - ; H=Avoid

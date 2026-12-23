@@ -27,7 +27,8 @@ public sealed partial class TraitMatcher
     private static bool HoldsAnimal(TraitEntry entry) => (entry.Contains & SoldMarinated) != FoodTraits.None;
 
     /// <summary>
-    /// What the marinade of a line may hold. Anchovies are in some, but nobody marinates tofu in them.
+    /// What a bought marinade may add to a food; none for a line without one. Anchovies are in some, but nobody
+    /// marinates tofu in them.
     /// </summary>
     internal static FoodTraits MayOfMarinade(IReadOnlyList<TraitEntry> foods, string text)
     {
@@ -36,6 +37,15 @@ public sealed partial class TraitMatcher
         var anchovies = foods.Any(HoldsAnimal) ? FoodTraits.Fish : FoodTraits.None;
         return isBought ? MarinadeMay | anchovies : FoodTraits.None;
     }
+
+    /// <summary>
+    /// The marinade goes with its food, so that "glutenfreie Nudeln mit marinierter Pouletbrust" keeps the
+    /// gluten of the marinade and "veganes Schnitzel, mariniert" loses the fish.
+    /// </summary>
+    private static List<(TraitEntry Entry, int End)> WithMarinade(List<(TraitEntry Entry, int End)> found, string text) =>
+        found.ConvertAll(f => MayOfMarinade([f.Entry], text) & ~f.Entry.Contains is var may and not FoodTraits.None
+            ? (f.Entry with { MayContain = f.Entry.MayContain | may }, f.End)
+            : f);
 
     /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
     [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?:e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]

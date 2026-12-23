@@ -161,7 +161,7 @@ public sealed partial class TraitMatcher
 
         found = WithGrainRoles(
             found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
-        found = WithNamedPulses(WithPoultrySausages(found, text, canonicalContent, rawContent), text, written, canonicalContent);
+        found = WithMarinade(WithNamedPulses(WithPoultrySausages(found, text, canonicalContent, rawContent), text, written, canonicalContent), text);
         var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
@@ -229,7 +229,7 @@ public sealed partial class TraitMatcher
                 ? (IsOutOfReach: true, Traits: traits & ~WithoutAddedBack(leftOut, settledForAdded, [whole.Entry], FoodTraits.None))
                 : (IsOutOfReach: false, Traits: traits);
         }).ToList();
-        var may = mays.Aggregate(MayOfMarinade([.. found.Select(f => f.Entry)], text), (all, f) => all | f.Traits);
+        var may = mays.Aggregate(FoodTraits.None, (all, f) => all | f.Traits);
         // "Vegane Suppe mit oder ohne Parmesan": only the soup is certainly vegan.
         var mayBeAdded = mays.Where(f => f.IsOutOfReach).Aggregate(FoodTraits.None, (all, f) => all | f.Traits);
         if (lactoseFree && counted.Exists(f => IsAdded(f, outOfReach) && f.Entry.Lactose > LactoseLoad.None))

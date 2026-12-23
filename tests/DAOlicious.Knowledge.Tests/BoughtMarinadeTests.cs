@@ -72,6 +72,14 @@ public sealed class BoughtMarinadeTests
         Assert.True(glutenFree.MayContain.HasFlag(FoodTraits.Mustard));
     }
 
+    [Fact]
+    public void FreeFromWordOfAnotherFood_LeavesTheMarinadeOpen()
+    {
+        const string line = "glutenfreie Nudeln und marinierte Pouletbrust";
+
+        Assert.True(Matcher.Match(line, line).MayContain.HasFlag(FoodTraits.Gluten));
+    }
+
     [Theory]
     [InlineData("pouletbrust mariniert", "Poulet mit Joghurt, Ingwer und der Hälfte des Garam Masala marinieren.")]
     [InlineData("pouletbrust mariniert", "Pouletbrust in Streifen schneiden und mit Joghurt und Paprikapulver marinieren.")]
