@@ -31,12 +31,8 @@ from daolicious_ingest.comma_lists import (
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
-from daolicious_ingest.pickled_vegetables import (
-    is_understood,
-    joined_with_and,
-    offers_another_medium,
-    pickle_in_a_list,
-)
+from daolicious_ingest.pickled_lines import name_of_pickled_line
+from daolicious_ingest.pickled_vegetables import joined_with_and, offers_another_medium
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
@@ -308,15 +304,10 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     in_list = _drop_parens(mark_lactose_free(marked))
     joined = joined_with_and(remainder)
     text = _drop_parens(mark_lactose_free(joined))
-    pickled = pickle_in_a_list(text, joined, _name_in_list)
-    listed = listed_foods(pickled or in_list, _name_in_list)
-    if pickled and not is_understood(joined, listed or _canonicalise(joined), _name_in_list):
-        pickled, listed = None, listed_foods(in_list, _name_in_list)
-    if listed:
+    if pickled := name_of_pickled_line(text, joined, _name_in_list, _canonicalise):
+        name = pickled
+    elif listed := listed_foods(in_list, _name_in_list):
         name = listed
-    elif pickled:
-        # As a choice each option would be rated by its name alone, without what it lies in.
-        name = _canonicalise(joined)
     elif offers_another_medium(remainder, name):
         pass
     elif name and alternative and alternative != name:
