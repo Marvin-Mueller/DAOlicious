@@ -14,7 +14,8 @@ public sealed partial class TraitMatcher
     /// <param name="Capital">Written with a capital.</param>
     /// <param name="Free">What it takes away; default for any other word.</param>
     /// <param name="IsEntry">Part of an entry that begins in its own piece, unlike the "getrocknet" of "Aprikosen, getrocknet".</param>
-    private sealed record LineWord(string Text, int Start, int Food, int Bracket, int Piece, bool Capital, Freed Free, bool IsEntry)
+    /// <param name="Opening">How its piece begins.</param>
+    private sealed record LineWord(string Text, int Start, int Food, int Bracket, int Piece, bool Capital, Freed Free, bool IsEntry, PieceOpening Opening)
     {
         public bool IsFree => Free != default;
 
@@ -25,7 +26,32 @@ public sealed partial class TraitMatcher
         public bool IsShort => Text.Length <= 2 && !IsEntry;
 
         /// <summary>Names no food: "geröstet", and also "paniert", which brings traits of its own; not "Gersten".</summary>
-        public bool IsNote => IsFree || IsShort || StateRegex().IsMatch(Text) || (!IsEntry && NoteWordRegex().IsMatch(Text));
+        public bool IsNote => IsFree || IsShort || FreeOfRegex().IsMatch(Text) || StateRegex().IsMatch(Text) || (!IsEntry && NoteWordRegex().IsMatch(Text));
+    }
+
+    private enum PieceOpening
+    {
+        Food = 0,
+
+        /// <summary>"in Scheiben", "vom Vortag", "2 Tage alt": a note, unless a food is named in it ("in Butter").</summary>
+        Note = 1,
+
+        /// <summary>"30 % Fett", also behind "mit".</summary>
+        Share = 2,
+
+        /// <summary>"z. B. Penne": the food in front once more.</summary>
+        Example = 3,
+    }
+
+    private static PieceOpening OpeningOf(string written, int from)
+    {
+        return NoteOpeningRegex().Match(written, from) switch
+        {
+            { Success: false } => PieceOpening.Food,
+            var match when match.Groups["example"].Success => PieceOpening.Example,
+            var match when match.Groups["share"].Success => PieceOpening.Share,
+            _ => PieceOpening.Note,
+        };
     }
 
     /// <summary>One text of a line, cut into its foods.</summary>
@@ -45,10 +71,11 @@ public sealed partial class TraitMatcher
             _joiners = joiners;
             _hasCapitals = words.Exists(w => w.Capital);
             var byFood = words.Where(w => !IsJoiner(w)).ToLookup(w => w.Food);
-            _isOnlyFree = [.. joiners.Select((_, food) => byFood[food].All(w => w.IsFree))];
+            _isOnlyFree = [.. joiners.Select((_, food) => byFood[food].All(w => w.IsFree || FreeOfRegex().IsMatch(w.Text)))];
 
-            // "Aprikosen, getrocknet, ungeschwefelt"; what "und" or "mit" adds is a food.
-            _isNote = [.. joiners.Select((joiner, food) => joiner == "," && IsOnlyNotes(byFood[food]))];
+            // "Aprikosen, getrocknet, ungeschwefelt"; what "und" or "mit" adds is a food, but for "mit 30 % Fett".
+            _isNote = [.. joiners.Select((joiner, food) => (joiner == "," || (joiner == "mit" && byFood[food].FirstOrDefault()?.Opening is PieceOpening.Share))
+                && IsOnlyNotes(byFood[food]))];
 
             // A note goes with the food in front of it: its "getrocknet" brings the sulphites of the apricots.
             _owners = new int[joiners.Count];
@@ -118,7 +145,7 @@ public sealed partial class TraitMatcher
 
         /// <summary>
         /// The food whose noun follows an adjective without one: "glutenfreie und vegane Nudeln". Null when
-        /// it does not follow, as in "Butter, vegane, Milch".
+        /// it does not follow, as in "Butter, vegane, Milch" or "Paniermehl, glutenfreies und fein gemahlen".
         /// </summary>
         public int? FoodAfterAdjective(int food)
         {
@@ -129,22 +156,34 @@ public sealed partial class TraitMatcher
                 next++;
             }
 
-            return next <= Last && !_isNote[next] && Words.Find(w => w.Food == next && !IsJoiner(w)) is { } first
+            return next <= Last && !_isNote[next] && Words.FindAll(w => w.Food == next && !IsJoiner(w)) is [var first, ..] words && !IsOnlyNotes(words)
                 && (isFirst || Words.Exists(w => w.Food == food + 1 && w.IsInflected) || (_hasCapitals && !first.Capital))
                     ? next
                     : null;
         }
 
-        private bool IsOnlyNotes(IEnumerable<LineWord> words) =>
-            words.All(w => w.IsNote || (_hasCapitals && !w.Capital && !w.IsEntry));
+        private bool IsOnlyNotes(IEnumerable<LineWord> piece)
+        {
+            var words = piece.ToList();
+            return words.TrueForAll(w => w.IsNote || (_hasCapitals && !w.Capital && !w.IsEntry))
+                || words[0].Opening is PieceOpening.Example
+                || (words[0].Opening is not PieceOpening.Food && words.TrueForAll(w => !w.IsEntry || (w.Text == "fett" && w.Opening is PieceOpening.Share)));
+        }
 
         private bool IsFood(int food) => !_isNote[food] && !_isOnlyFree[food];
     }
 
-    private static bool IsNoteWord(string word) => word.Length <= 2 || StateRegex().IsMatch(word) || NoteWordRegex().IsMatch(word);
+    // Only amounts that measure no food: the "2 Gurken" of "Sahne, 2 Gurken, vegan" are one.
+    [GeneratedRegex(@"\G[\s.]*(?:(?<example>z\.?\s?b\.?|bspw\.?|beispielsweise)|(?:ca\.?|mind\.?|mindestens|etwa|max\.?)?\s*\d+(?:[.,]\d+)?\s*(?:(?<share>%|prozent)|cm|mm|tage?|wochen?|monate?|jahre?|stunden?|std|minuten?|min|grad|°)|in|im|vom|von|aus|nach|am|zum|zur|fuer|für|bei)(?!\p{L})",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NoteOpeningRegex();
 
     [GeneratedRegex("(?:frei|vegan|pflanzlich|vegetarisch|schwefelt)e[mnrs]?$", RegexOptions.CultureInvariant)]
     private static partial Regex InflectedRegex();
+
+    /// <summary>Also words that take nothing away here: the "weizenfrei" of "glutenfrei und weizenfrei".</summary>
+    [GeneratedRegex("^[a-z]{2,}frei(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex FreeOfRegex();
 
     [GeneratedRegex("^(?:bio|typ|sorte|marke|packung|pack|pck|pckg|dose|glas|beutel|am|besten|bitte|nur|auch|roh|frisch|fein|grob|[a-z]+iert|(?:ab|an|auf|aus|ein|tief|vor)?ge[a-z]+(?:t|en))$", RegexOptions.CultureInvariant)]
     private static partial Regex NoteWordRegex();

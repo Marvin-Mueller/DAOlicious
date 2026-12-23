@@ -124,8 +124,8 @@ public sealed partial class KnowledgeBase(
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
             : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
-        // "Laktosefreie Milch (und Rahm)": the list knows the milk of the name, not the cream behind it.
-        if (!match.LactoseFree && lactose < match.Lactose && LactoseFreeWord().IsMatch(canonicalName))
+        // "Laktosefreie Milch (und Rahm)", "vegane Butter, 2 EL Ayran": the list knows the food of the name, not the dairy behind it.
+        if (!match.LactoseFree && lactose < match.Lactose && traits.TakesLactose(canonicalName))
         {
             lactose = match.Lactose;
         }

@@ -104,12 +104,16 @@ public sealed partial class TraitMatcher
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
     private readonly IReadOnlyList<PlantSubstitute> _plantSubstitutes;
 
+    /// <summary>Foods with an entry of their own for the gluten-free ware ("paniermehl glutenfrei").</summary>
+    private readonly List<string> _crumbs;
+
     private TraitMatcher(
         IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers, IReadOnlyList<PlantSubstitute> plantSubstitutes)
     {
         Entries = entries;
         _qualifiers = qualifiers;
         _plantSubstitutes = plantSubstitutes;
+        _crumbs = [.. entries.Where(e => e.Key.EndsWith(FreeBehind, StringComparison.Ordinal)).Select(e => e.Key[..^FreeBehind.Length])];
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>
@@ -236,11 +240,6 @@ public sealed partial class TraitMatcher
             PlantMays = plantMays,
         };
     }
-
-    /// <summary>What the qualifiers of a folded text ("vegan", "glutenfrei") take away.</summary>
-    private Freed QualifiersIn(string folded) =>
-        _qualifiers.Where(q => Occurrences(folded, q.Key, q.Mode).Any())
-            .Aggregate(default(Freed), (all, q) => all.Or(new Freed(q.Removes, q.RemovesAlong, q.RemovesLactose)));
 
     /// <summary>
     /// What one match may contain. A nut word that names no kind right after a named nut

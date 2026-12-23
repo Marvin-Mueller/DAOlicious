@@ -25,6 +25,9 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("paniermehl", "Paniermehl, glutenfreie, frische Nudeln")]
     [InlineData("auflauf", "Auflauf (Nudeln, glutenfrei, Paniermehl)")]
     [InlineData("auflauf", "Auflauf (glutenfreie, vegane Nudeln, Paniermehl)")]
+    [InlineData("nudeln", "glutenfreie Nudeln, z. B. Penne, Paniermehl")]
+    [InlineData("nudeln", "glutenfreie Nudeln, z. B. Penne und Paniermehl")]
+    [InlineData("nudeln", "glutenfreie Nudeln, in Stücken, Paniermehl")]
     public void TheOtherFoodKeepsItsGluten(string canonical, string line)
     {
         var profile = Kb.LookupProfile(canonical, line);
@@ -67,6 +70,15 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("schnitzel", "Schnitzel (glutenfrei), paniert")]
     [InlineData("nudeln", "Nudeln in Salzwasser (am besten glutenfrei)")]
     [InlineData("auflauf", "Auflauf (glutenfrei, Nudeln, Paniermehl)")]
+    [InlineData("nudeln", "200 g glutenfreie Nudeln, z.B. Spaghetti")]
+    [InlineData("nudeln", "Nudeln, glutenfrei, z. B. Penne")]
+    [InlineData("brot", "glutenfreies Brot, z. B. Toastbrot")]
+    [InlineData("brot", "Brot, in Scheiben, glutenfrei")]
+    [InlineData("brot", "Brot, vom Vortag, glutenfrei")]
+    [InlineData("brot", "Brot, 2 Tage alt, glutenfrei")]
+    [InlineData("nudeln", "Nudeln, nach Wahl, glutenfrei")]
+    [InlineData("pizzateig", "Pizzateig, aus dem Kühlregal, glutenfrei")]
+    [InlineData("paniermehl", "Paniermehl, glutenfrei und weizenfrei, fein")]
     public void ItsOwnFoodIsStillFree(string canonical, string line) =>
         Assert.False(Matcher.Match(canonical, line).Contains.HasFlag(FoodTraits.Gluten));
 
@@ -81,6 +93,9 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("vegane butter", "vegane Butter, Geflügelbrust", FoodTraits.Meat)]
     [InlineData("vegane butter", "vegane butter, geflügelstreifen", FoodTraits.Meat)]
     [InlineData("sauce", "Sauce (Sahne, vegan, Käse)", FoodTraits.Milk)]
+    [InlineData("vegane butter", "vegane Butter, in Würfeln, Milch", FoodTraits.Milk)]
+    [InlineData("sahne", "Sahne, 1 Gurke, vegan", FoodTraits.Milk)]
+    [InlineData("fisch", "Fisch, in Butter, vegan", FoodTraits.Fish)]
     public void Vegan_LeavesTheAnimalFoodNextToIt(string canonical, string line, FoodTraits kept) =>
         Assert.True(Matcher.Match(canonical, line).Contains.HasFlag(kept));
 
@@ -91,6 +106,12 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("rahm und salz", "Rahm (laktosefrei) und Salz", LactoseLoad.None)]
     [InlineData("milch und rahm", "Milch und Rahm (beides laktosefrei)", LactoseLoad.None)]
     [InlineData("milch und veganes ei", "Milch und veganes Ei", LactoseLoad.High)]
+    [InlineData("vegane butter", "vegane Butter, 2 EL Ayran", LactoseLoad.High)]
+    [InlineData("veganer käse", "veganer Käse, 2 EL Ayran", LactoseLoad.High)]
+    [InlineData("milch", "500 ml Milch, 1,5 % Fett, laktosefrei", LactoseLoad.None)]
+    [InlineData("sahne", "Sahne mit 30 % Fett, laktosefrei", LactoseLoad.None)]
+    [InlineData("butter", "Butter, in Würfeln, laktosefrei", LactoseLoad.None)]
+    [InlineData("milch", "laktosefreie Milch, 30 % Sahne", LactoseLoad.High)]
     public void Lactose_GoesByEachFood(string canonical, string line, LactoseLoad expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Lactose.Load);
 
@@ -123,6 +144,14 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("paniermehl und haferflocken", "Paniermehl (glutenfreies) und Haferflocken")]
     [InlineData("paniermehl", "Paniermehl (glutenfreies), Haferflocken")]
     [InlineData("paniermehl", "Paniermehl, glutenfreies, fein gemahlen")]
+    [InlineData("paniermehl", "Paniermehl, glutenfreies (z. B. Schär)")]
+    [InlineData("paniermehl", "Paniermehl, glutenfreies (gemahlen)")]
+    [InlineData("semmelbrösel", "Semmelbrösel, glutenfreie (z. B. Schär)")]
+    [InlineData("paniermehl", "Paniermehl, glutenfreies - fein")]
+    [InlineData("paniermehl", "Paniermehl, glutenfreies und fein gemahlen")]
+    [InlineData("paniermehl", "Paniermehl, glutenfreies (Schär), Haferflocken")]
+    [InlineData("paniermehl", "paniermehl, glutenfreies, haferflocken")]
+    [InlineData("paniermehl", "Paniermehl glutenfreie Nudeln")]
     public void GlutenFreeCrumbs_MayStillHoldWheat(string canonical, string line)
     {
         var match = Matcher.Match(canonical, line);
@@ -130,6 +159,14 @@ public sealed class FreeFromOwnFoodTests
         Assert.False(match.Contains.HasFlag(FoodTraits.Wheat));
         Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat));
     }
+
+    /// <summary>"z. B." names the food in front once more, so what is said of that food holds for it too.</summary>
+    [Theory]
+    [InlineData("käse", "veganer Käse, z. B. Mozzarella")]
+    [InlineData("sahne", "vegane Sahne, z. B. Sahne aus Hafer")]
+    [InlineData("butter", "Butter, in Stücken, vegan")]
+    public void ExamplesAndNotes_ShowNoMilkOfAVeganFood(string canonical, string line) =>
+        Assert.False(Matcher.Match(canonical, line).Contains.HasFlag(FoodTraits.Milk));
 
     [Fact]
     public void VeganFood_StillTellsWhatItMayBeMadeOf()

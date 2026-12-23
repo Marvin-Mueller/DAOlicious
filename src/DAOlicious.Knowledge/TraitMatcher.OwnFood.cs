@@ -116,31 +116,33 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>
-    /// "Paniermehl + glutenfreie Nudeln": an ending makes the word speak of the noun that follows, so "paniermehl
-    /// glutenfrei" is not named. Not where the name ends and the written line begins: both say the same food. Nor
-    /// where a bracket closes or a note follows: "Paniermehl (glutenfreies), Nudeln", "Paniermehl, glutenfreies, fein".
+    /// "Paniermehl + glutenfreie Nudeln": an ending makes the word speak of a noun that may follow, so "paniermehl
+    /// glutenfrei" is not named. Whose word it is, the foods of the line tell; the plain crumbs it frees may hold
+    /// wheat just the same, see <see cref="StarchOf"/>. Not where the name ends and the written line begins: both
+    /// say the same food.
     /// </summary>
     private static bool TakesTheWordOfTheNextFood(TraitEntry entry, string text, int start, NameGaps gaps)
     {
-        const string Free = " glutenfrei";
         var end = start + entry.Key.Length;
-        if (!entry.Key.EndsWith(Free, StringComparison.Ordinal) || end - Free.Length == gaps.NameLength || end == text.Length || text[end] == ' ')
-        {
-            return false;
-        }
-
-        var wordEnd = WordEnd(text, end);
-        var next = wordEnd + 1;
-        return next < text.Length && !EndsWithTheWord(gaps.Written, wordEnd) && !JoinerWords.Contains(text[next..WordEnd(text, next)], StringComparer.Ordinal);
+        return entry.Key.EndsWith(FreeBehind, StringComparison.Ordinal) && end - FreeBehind.Length != gaps.NameLength
+            && end < text.Length && text[end] != ' ' && WordEnd(text, end) < text.Length;
     }
 
-    /// <summary>Behind the word that ends at this place of the folded line, no noun follows for it.</summary>
-    private static bool EndsWithTheWord(string written, int wordEnd)
-    {
-        var mark = WordClosedRegex().Matches(written).FirstOrDefault(m => Fold(written[..m.Index]).TrimEnd().Length == wordEnd);
-        return mark is not null && (mark.Value[0] == ')' || !char.IsLower(mark.Groups["next"].Value.FirstOrDefault())
-            || Fold(mark.Groups["next"].Value).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(IsNoteWord));
-    }
+    private const string FreeBehind = " glutenfrei";
+
+    /// <summary>The wheat starch gluten-free bakes and crumbs may be made of.</summary>
+    private FoodTraits StarchOf(TraitEntry entry, FoodTraits removed) =>
+        removed.HasFlag(FoodTraits.Gluten) && (entry.Bake || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
+            ? entry.Contains & FoodTraits.Wheat
+            : FoodTraits.None;
+
+    /// <summary>A word in the name says that the food has no lactose ("laktosefreie Milch", "vegane Butter").</summary>
+    internal bool TakesLactose(string name) => QualifiersIn(Fold(name)).LactoseFree;
+
+    /// <summary>What the qualifiers of a folded text ("vegan", "glutenfrei") take away.</summary>
+    private Freed QualifiersIn(string folded) =>
+        _qualifiers.Where(q => Occurrences(folded, q.Key, q.Mode).Any())
+            .Aggregate(default(Freed), (all, q) => all.Or(new Freed(q.Removes, q.RemovesAlong, q.RemovesLactose)));
 
     private static int StartOf((TraitEntry Entry, int End) match) => match.End - match.Entry.Key.Length;
 
@@ -158,6 +160,8 @@ public sealed partial class TraitMatcher
             : [];
         var (food, outer, bracket, inBracket, brackets, piece) = (0, 0, 0, 0, 0, 0);
         var (startedPiece, pieceStart) = (0, offset);
+        var opening = PieceOpening.Food;
+        var pieceFrom = 0;
         var opens = false;
         var choices = new HashSet<int>();
         var parenthesis = new List<int>();
@@ -168,14 +172,14 @@ public sealed partial class TraitMatcher
             {
                 (outer, bracket, opens) = (inBracket > 0 ? outer : food, ++brackets, true);
                 inBracket = bracket;
-                piece++;
+                (piece, pieceFrom) = (piece + 1, token.Index + 1);
                 continue;
             }
 
             if (token.Value == ")")
             {
                 (food, bracket, inBracket, opens) = (outer, 0, 0, false);
-                piece++;
+                (piece, pieceFrom) = (piece + 1, token.Index + 1);
                 continue;
             }
 
@@ -183,7 +187,7 @@ public sealed partial class TraitMatcher
             var isJoiner = token.Groups["joiner"].Success;
             if (isJoiner)
             {
-                piece++;
+                (piece, pieceFrom) = (piece + 1, token.Index + token.Length);
                 if (bracket == 0 || opens)
                 {
                     joiners.Add(added.Exists(a => a.Index == token.Index) ? AddedWith : JoinerOf(token.Value, folded));
@@ -201,6 +205,7 @@ public sealed partial class TraitMatcher
             if (piece != startedPiece)
             {
                 (startedPiece, pieceStart) = (piece, offset);
+                opening = OpeningOf(text, pieceFrom);
             }
 
             // Behind "oder" a qualifier speaks of the other choice, and so it does anywhere in a bracket with
@@ -214,7 +219,7 @@ public sealed partial class TraitMatcher
             var free = isJoiner || isChoice || added.Exists(a => a.Index <= token.Index && token.Index < a.End) ? default : QualifiersIn(folded);
             parenthesis.Add(inBracket);
             words.Add(new(folded, offset, food, bracket, piece, char.IsUpper(token.Value[0]), free,
-                found.Exists(f => pieceStart <= StartOf(f) && StartOf(f) < offset + folded.Length && offset < f.End)));
+                found.Exists(f => pieceStart <= StartOf(f) && StartOf(f) < offset + folded.Length && offset < f.End), opening));
             offset += folded.Length + 1;
         }
 
@@ -295,9 +300,6 @@ public sealed partial class TraitMatcher
 
     [GeneratedRegex("^(?:alles|alle|beides|beide|jeweils|saemtliche|saemtliches|komplett)$", RegexOptions.CultureInvariant)]
     private static partial Regex AllOfThemRegex();
-
-    [GeneratedRegex(@"\)|[,;]\s*(?<next>[^,;()]*)", RegexOptions.CultureInvariant)]
-    private static partial Regex WordClosedRegex();
 
     [GeneratedRegex("(?<!panier)mehl(?:mischung|mix)?$", RegexOptions.CultureInvariant)]
     private static partial Regex FlourRegex();

@@ -277,7 +277,8 @@ veganer Sauce" the meat. Foods are told apart at "und", "mit", "plus", commas an
 one without may stand behind it, in a bracket or behind a comma, and then speaks of the nearest food in front ("Nudeln und Paniermehl,
 glutenfrei" frees the crumbs only: too careful, not too mild). In a bracket that lists foods
 ("Sauce (Sahne, vegan, Käse)") it does the same; where the bracket names one food or none, it describes the whole dish. "beides" or "alles" in front of it frees every food, and "Pizzateig mit
-glutenfreiem Mehl" is a dough made of that flour. A food that is free already gets no swap.
+glutenfreiem Mehl" is a dough made of that flour. "z. B. Penne", "in Scheiben", "2 Tage alt" and "30 % Fett" are notes
+on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands. A food that is free already gets no swap.
 A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
 "Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
 another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps
