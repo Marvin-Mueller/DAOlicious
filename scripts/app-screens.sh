@@ -24,6 +24,8 @@ recipe /recipe/demo-3
 why /recipe/demo-3 /recipe/demo-3/why/1
 swap /recipe/demo-3 /recipe/demo-3/swap/1
 sign-in /sign-in
+widgets /widgets
+widgets-small /widgets/small
 "
 OUT=out/screens
 
@@ -174,9 +176,6 @@ case "${1:-}" in
     ;;
   android)
     platform=android app=$2
-    PAGES="$PAGES
-widgets /widgets
-widgets-small /widgets/small"
     activity=$(adb shell cmd package resolve-activity --brief "$app" | tail -1 | tr -d '\r')
     take
     ;;
