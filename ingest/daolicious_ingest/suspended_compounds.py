@@ -47,8 +47,28 @@ _MILK_KINDS = (
 _MADE_WITH = ("sauce", "soße", "sosse", "suppe", "pulver", "likör")
 _KEPT_FOODS = (
     *("rahm", "sahne", "obers", "creme", "butter", "käse", "joghurt", "jogurt", "quark"),
-    *("milch", "wein"),
+    "milch",
 )
+# Foods of their own that end like one above; "Pilz-/Buttermilchsauce" has no plain milk.
+_KEPT_WHOLE = ("buttermilch", "kondensmilch", "sauerrahm", "frischkäse", "schmelzkäse")
+# Behind these the dairy word names a plant product: "Curry-/Kokosmilchsauce" shares "sauce",
+# because a "Currymilchsauce" would hold a milk nobody wrote. An oat or almond cream soup
+# ("Haferrahmsuppe") is made with cream, so each dairy word lists the plants it counts for.
+_PLANT_OWNERS = ("kokos", "kokosnuss", "soja", "cashew", "pflanzen")
+_PLANTS_IN_FRONT_OF = {
+    "milch": (*_PLANT_OWNERS, "hafer", "reis", "dinkel", "hanf", "erbsen", "mandel", "nuss"),
+    "sahne": (*_PLANT_OWNERS, "hafer", "reis"),
+    "obers": (*_PLANT_OWNERS, "hafer", "reis"),
+    "butter": (*_PLANT_OWNERS, "mandel", "nuss", "kakao", "shea"),
+}
+# Only a kind of wine shares it: "Fisch-/Weissweinsauce" starts with a fish sauce, and
+# "Fischweinsauce" would read as pork ("schwein").
+_WINE_KINDS = (
+    *("rot", "weiss", "weiß", "port", "süss", "süß", "schaum", "perl", "glüh", "reis"),
+    *("brannt", "dessert"),
+)
+# Neither is a wine, and both would read as pork; "Kirschwein" is one.
+_NO_WINES = ("fisch", "hirsch")
 # These have a powder of their own: "Back- und Vanillepuddingpulver" starts with baking powder.
 _OWN_POWDERS = (
     *("back", "kakao", "kaffee", "espresso", "curry", "chili", "paprika", "senf"),
@@ -63,6 +83,11 @@ _ALWAYS_NUTS = ("hasel", "wal", "para")
 # These mean the nut only in front of what is made of nuts: "Erd- und Himbeeren" are strawberries.
 _OFTEN_NUTS = ("erd", "baum")
 _NUT_PRODUCTS = ("mehl", "butter", "mus", "kerne", "öl", "milch")
+# The same for berries, whatever is made of them: "Erd- und Himbeermus" is strawberry mus.
+_BERRY_STEMS = (
+    *("erd", "him", "brom", "heidel", "blau", "johannis", "stachel", "preisel", "maul", "moos"),
+)
+_BERRY_PART_RE = re.compile(r"(?<=\w)beer")
 _NUT_PART_RE = re.compile(r"(?<=\w)n(?:u|ü|ue)(?:ss|ß)")
 # A word that ends in one of these before the listed head has a longer, unlisted head
 # ("Lammdörrfleisch" shares "dörrfleisch"): sharing only "fleisch" would name another food.
@@ -133,23 +158,27 @@ def _shared_head(stem: str, last: str) -> str | None:
     """The listed head *last* ends in, without what *stem* already carries of it.
 
     "Rotwein-/Weissweinessig" shares "essig", because "Rotwein" already ends in the "wein"
-    of "weinessig". A nut's first part shares everything from "nuss" on, listed or not.
+    of "weinessig". The first part of a nut or berry shares everything from "nuss" or "beer"
+    on, listed or not.
     """
     word = last.lower()
     if word.endswith(_NOT_A_COMPOUND):
         return None
-    nut_part = _NUT_PART_RE.search(word)
-    if nut_part and stem.lower() in _NUT_STEMS:
-        return word[nut_part.start() :]
+    for stems, part_re in ((_BERRY_STEMS, _BERRY_PART_RE), (_NUT_STEMS, _NUT_PART_RE)):
+        part = part_re.search(word)
+        if part and stem.lower() in stems:
+            return word[part.start() :]
     for head in _HEADS:
         rest = word.removesuffix(head).rstrip("-")
         if rest == word or len(rest) < _MIN_STEM or _overlaps(stem, head):
+            continue
+        if head == "weinessig" and stem.lower() not in _WINE_KINDS:
             continue
         if head.endswith("pulver") and _shares_only_powder(stem, head):
             return _nut_before(stem, "pulver") + "pulver"
         # "Blut-/Leberwurst": "leber" alone is the word's own first part, not a longer head.
         unlisted = rest.endswith(_LONGER_HEAD) and rest not in _LONGER_HEAD
-        if unlisted:
+        if unlisted or (head == "wein" and stem.lower() in _NO_WINES):
             return None
         return _nut_before(stem, head) + _kept_food(stem, rest, head) + head
     return None
@@ -173,9 +202,20 @@ def _kept_food(stem: str, rest: str, head: str) -> str:
     None in "Rahmsauce" itself: there it is the word's own first part. "Soja-" always means soy
     sauce, whose wheat a "Sojarahmsauce" would hide.
     """
-    if head not in _MADE_WITH or rest.endswith(_NOT_A_COMPOUND) or stem.lower() == "soja":
+    first = stem.lower()
+    if head not in _MADE_WITH or first == "soja":
         return ""
-    return next((f for f in _KEPT_FOODS if rest.endswith(f) and rest != f), "")
+    if rest.endswith("wein"):
+        return "wein" if first in _WINE_KINDS else ""
+    foods = (*_KEPT_WHOLE, *(f for f in _KEPT_FOODS if rest != f))
+    food = next((f for f in foods if rest.endswith(f)), "")
+    # "Milch-/Magermilchpulver": the first word already has it.
+    if not food or first.endswith(food):
+        return ""
+    plants = _PLANTS_IN_FRONT_OF.get(food, _PLANT_OWNERS)
+    # "Nussbutter" alone is browned butter.
+    is_plant = rest.removesuffix(food).endswith(plants) and rest != "nussbutter"
+    return "" if is_plant else food
 
 
 def _overlaps(stem: str, head: str) -> bool:

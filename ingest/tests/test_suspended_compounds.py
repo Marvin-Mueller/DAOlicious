@@ -82,6 +82,16 @@ from daolicious_ingest.suspended_compounds import write_out
         ("1 dl Erd- und Sonnenblumenöl", "erdnussöl und sonnenblumenöl"),
         ("100 g Baum- und Mandelmehl", "baumnussmehl und mandelmehl"),
         ("200 g Erd- und Himbeeren", "erdbeeren und himbeeren"),
+        # Nor in front of what is made of berries.
+        ("100 g Erd- und Himbeermus", "erdbeermus und himbeermus"),
+        ("2 dl Erd- und Himbeermilch", "erdbeermilch und himbeermilch"),
+        ("100 g Erd- und Himbeermarmelade", "erdbeermarmelade und himbeermarmelade"),
+        ("100 g Him-/Brombeergelee", "himbeergelee oder brombeergelee"),
+        ("2 dl Holunder-/Himbeersirup", "holundersirup oder himbeersirup"),
+        # "Fischweinsauce" would hide the fish and read as pork.
+        ("2 dl Fisch-/Weissweinsauce", "fischsauce oder weissweinsauce"),
+        ("2 dl Fisch- und Weissweinsauce", "fischsauce und weissweinsauce"),
+        ("2 dl Curry- und Kokosmilchsuppe", "currysuppe und kokosmilchsuppe"),
         ("2 dl Hasel- und Mandelmilch", "haselnussmilch und mandelmilch"),
         # The whole list in the bracket is the alternative.
         (
@@ -143,7 +153,29 @@ def test_amount_unit_and_raw_stay() -> None:
         ("Erdbeer-/Himbeerjoghurtpulver", "Erdbeerjoghurtpulver/Himbeerjoghurtpulver"),
         ("Soja-/Pfefferrahmsauce", "Sojasauce/Pfefferrahmsauce"),
         ("Vanille-/Magermilchpulver", "Vanillepulver/Magermilchpulver"),
-        ("Pilz-/Buttermilchsauce", "Pilzmilchsauce/Buttermilchsauce"),
+        ("Pilz-/Buttermilchsauce", "Pilzbuttermilchsauce/Buttermilchsauce"),
+        ("Kräuter-/Frischkäsesauce", "Kräuterfrischkäsesauce/Frischkäsesauce"),
+        ("Milch-/Magermilchpulver", "Milchpulver/Magermilchpulver"),
+        ("Rahm-/Pilzrahmsauce", "Rahmsauce/Pilzrahmsauce"),
+        # Only a kind of wine shares the wine.
+        ("Fisch-/Rotweinsoße", "Fischsoße/Rotweinsoße"),
+        ("Fisch-/Weissweinsuppe", "Fischsuppe/Weissweinsuppe"),
+        ("Kirsch-/Rotweinsauce", "Kirschsauce/Rotweinsauce"),
+        ("Hirsch-/Rotweinsauce", "Hirschsauce/Rotweinsauce"),
+        ("Rotwein-/Weissweinsauce", "Rotweinsauce/Weissweinsauce"),
+        ("Kirsch-/Rotweinessig", "Kirschessig/Rotweinessig"),
+        ("Kirsch-/Apfelwein", "Kirschwein/Apfelwein"),
+        # A plant's milk, butter or cream is not shared as dairy.
+        ("Curry-/Kokosmilchsauce", "Currysauce/Kokosmilchsauce"),
+        ("Spinat-/Kokosmilchsuppe", "Spinatsuppe/Kokosmilchsuppe"),
+        ("Pilz-/Haselnussmilchsauce", "Pilzsauce/Haselnussmilchsauce"),
+        ("Tomaten-/Erdnussbuttersauce", "Tomatensauce/Erdnussbuttersauce"),
+        ("Spinat-/Hafersahnesauce", "Spinatsauce/Hafersahnesauce"),
+        ("Pilz-/Sojacremesauce", "Pilzsauce/Sojacremesauce"),
+        # These are dairy although a plant stands in front.
+        ("Gemüse-/Haferrahmsuppe", "Gemüserahmsuppe/Haferrahmsuppe"),
+        ("Pilz-/Haselnussrahmsauce", "Pilzrahmsauce/Haselnussrahmsauce"),
+        ("Fisch-/Nussbuttersauce", "Fischbuttersauce/Nussbuttersauce"),
         # "Schwein" ends in "wein" but is no wine.
         ("Rind-/Schweinsauce", "Rindsauce/Schweinsauce"),
         # A first food with a powder of its own does not take the longer one.
@@ -167,6 +199,9 @@ def test_shared_head(text: str, written: str) -> None:
         "ei- und glutenfreie Nudeln",
         # "Schwein" ends in "wein" but is no compound of it.
         "Rind-/Schwein",
+        # Neither "Fischwein" nor "Hirschwein" is a wine, and both would read as pork.
+        "Fisch-/Rotwein",
+        "Hirsch- und Rotwein",
         # Nor is "Alkohol" a cabbage.
         "Zucker- und Alkohol",
         # A head that is not listed.
