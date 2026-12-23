@@ -160,8 +160,27 @@ def test_a_pack_size_in_brackets_does_not_hide_the_food(joiner: str, later: str,
         ("1 EL (ca. 20 g, oder Rotwein) Wasser", "wasser oder rotwein"),
         ("1 EL (20 g oder Rotwein) Wasser", "wasser oder rotwein"),
         ("1 EL (Rotwein) Wasser", "wasser oder rotwein"),
+        # Several choices for one food.
+        ("1 EL (Rotwein oder Essig) Wasser", "wasser oder rotwein oder essig"),
+        ("1 EL (oder Rotwein oder Essig) Wasser", "wasser oder rotwein oder essig"),
+        ("1 EL Wasser (oder Rotwein oder Essig)", "wasser oder rotwein oder essig"),
+        ("1 EL Wasser (oder etwas Rotwein)", "wasser oder rotwein"),
+        ("1 Dose (Tomaten oder Erbsen) Mais", "mais oder tomate oder erbse"),
+        # Other ways to write the choice.
+        ("1 EL (oder: Rotwein) Wasser", "wasser oder rotwein"),
+        ("1 EL (od. Rotwein) Wasser", "wasser oder rotwein"),
+        ("1 EL (z.B. Rotwein) Wasser", "wasser oder rotwein"),
+        ("1 EL Wasser (od. Rotwein)", "wasser oder rotwein"),
+        ("1 EL (roter Wein) Wasser", "wasser oder roter wein"),
+        # A kind of the food in front of it, and a food with the same letters.
+        ("100 g (oder geräucherten) Lachs", "lachs oder geräucherten lachs"),
+        ("100 g (oder Sauerkraut) Mais", "mais oder sauerkraut"),
         # No second food.
         ("100 ml (oder mehr) Wasser", "wasser"),
+        ("1 Dose (à 400 g) Mais", "mais"),
+        ("1 Dose (Füllmenge 400 g) Mais", "mais"),
+        ("1 Bund (glatte) Petersilie", "petersilie"),
+        ("2 EL (natives) Olivenöl", "olivenöl"),
         ("1 Pck. (oder 20 g frische) Hefe", "hefe"),
         ("1 Dose (400 g oder 2 kleine) Mais", "mais"),
     ],
@@ -169,6 +188,30 @@ def test_a_pack_size_in_brackets_does_not_hide_the_food(joiner: str, later: str,
 def test_an_alternative_in_brackets_stays_with_its_food(joiner: str, later: str, food: str) -> None:
     written = joiner if joiner == "&" else "und"
     assert parse_ingredient(f"Reis {joiner} {later}").name == f"reis {written} {food}"
+
+
+@pytest.mark.parametrize("joiner", ["und", "+"])
+@pytest.mark.parametrize(
+    ("later", "name"),
+    [
+        ("200 g (oder tomaten) peperoni", "peperoni oder tomate"),
+        ("200 g (bzw. tomaten) peperoni", "peperoni oder tomate"),
+        ("1 dose (oder frische tomaten) mais", "mais oder frische tomaten"),
+        ("20 g (oder krevetten) Mais", "mais oder krevetten"),
+        ("20 g (oder sardellen) Mais", "mais oder sardelle"),
+        ("20 g (oder gehackte tomaten) Mais", "mais oder gehackte tomaten"),
+        ("1 el (butter) öl", "öl oder butter"),
+        ("20 g (avocado) mais", "mais oder avocado"),
+        ("20 g tomaten, Mais", "tomaten und mais"),
+        ("20 g Mais, vermicellen", "mais und vermicellen"),
+        ("20 g Mais, gerstenmalzextrakt", "mais und gerstenmalzextrakt"),
+        # The food in front of the participle.
+        ("20 g Mais, mit miso bestrichen", "mais und mit miso bestrichen"),
+        ("20 g Mais, hefeextrakt verrührt", "mais und hefeextrakt verrührt"),
+    ],
+)
+def test_a_food_typed_small_is_no_adjective(joiner: str, later: str, name: str) -> None:
+    assert parse_ingredient(f"reis {joiner} {later}").name == f"reis und {name}"
 
 
 @pytest.mark.parametrize("joiner", ["und", "&"])

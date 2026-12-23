@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from itertools import chain
 
 from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount
 from daolicious_ingest.brand_words import drop_brands
@@ -38,6 +39,7 @@ _COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
 _BRACKET_OR_RE = re.compile(
     r"\(\s*(?:oder|bzw\.?|beziehungsweise|alternativ)\s+([^()]+?)\s*\)", re.IGNORECASE
 )
+_OR_RE = re.compile(r"\s+oder\s+", re.IGNORECASE)
 _JOINED_RE = re.compile(r"\s+(?:und|&)\s+(?![^()]*\))", re.IGNORECASE)
 # A plural ending after a slash ("Zehe/n", "Dose/n", "Ei/er", "Zweig/e") is no alternative.
 _PLURAL_SLASH_RE = re.compile(r"(?<=[a-zäöüß])/(?:n|en|e|er|s|se|r)(?![a-zäöüß])")
@@ -181,8 +183,11 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
     # On a joined line each food can have a bracket of its own: "Butter (oder Öl) und Wasser".
-    per_food = _JOINED_RE.split(remainder) if _JOINED_RE.search(name) else [remainder]
-    alternative = " oder ".join(filter(None, map(_bracket_alternative, per_food)))
+    if _JOINED_RE.search(name):
+        per_food = map(_bracket_alternatives, _JOINED_RE.split(remainder))
+        alternative = " oder ".join(chain.from_iterable(per_food))
+    else:
+        alternative = _bracket_alternative(remainder)
     if name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
@@ -208,14 +213,26 @@ def _bracket_alternative(text: str) -> str | None:
     and for an alternative with an "oder" of its own or a sentence.
     """
     matches = _BRACKET_OR_RE.findall(text)
-    if len(matches) != 1:
-        return None
-    words = matches[0].lower().split()
+    return _alternative(matches[0]) if len(matches) == 1 else None
+
+
+def _bracket_alternatives(text: str) -> list[str]:
+    """Every alternative in the brackets of one food of a joined line.
+
+    Such a line lost the amount that left a gap, so more than one alternative ("(oder Rotwein
+    oder Essig)") is no mere note here: each is named.
+    """
+    written = chain.from_iterable(map(_OR_RE.split, _BRACKET_OR_RE.findall(text)))
+    return list(dict.fromkeys(filter(None, map(_alternative, written))))
+
+
+def _alternative(written: str) -> str | None:
+    words = written.lower().split()
     if not words or words[0] in NOT_A_FOOD:
         return None
-    name = parse_ingredient(matches[0]).name
+    name = parse_ingredient(written).name
     # "(oder Gemüse-/Hühnerbrühe)" is one alternative of two foods: each must be a food.
-    names = [name] if " oder " in matches[0] else alternatives(name)
+    names = [name] if " oder " in written else alternatives(name)
     return name if all(names_one_food(n) for n in names) else None
 
 

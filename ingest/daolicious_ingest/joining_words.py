@@ -16,6 +16,7 @@ from itertools import pairwise
 
 from daolicious_ingest.amount_and_unit import take_amount
 from daolicious_ingest.departments import OTHER, department_of
+from daolicious_ingest.describing_words import is_adjective, is_participle
 from daolicious_ingest.prepared_states import HOW, drop_trailing_state
 from daolicious_ingest.spellings import form_in_front
 
@@ -35,9 +36,9 @@ _JOINER_RE = re.compile(
 _COMMA_RE = re.compile(r"(?:(?<!\d),|,(?!\d))(?![^()]*\))")
 _BRACKET_IN_FRONT_RE = re.compile(r"\(([^()]*)\)\s*")
 # "(oder Rotwein)" names another food, wherever on the piece it stands.
-_OR = r"(?:oder|bzw\.?|beziehungsweise|alternativ)"
-_OR_BRACKET_RE = re.compile(rf"\(\s*{_OR}\s+[^()]*\)", re.IGNORECASE)
-_OR_RE = re.compile(rf"(?:^|[\s,]){_OR}\s+", re.IGNORECASE)
+_OR = r"(?:(?:oder|bzw\.?|beziehungsweise|alternativ|od\.?)(?:\s*:\s*|\s+)|od\.)"
+_OR_BRACKET_RE = re.compile(rf"\(\s*{_OR}[^()]*\)", re.IGNORECASE)
+_OR_RE = re.compile(rf"(?:^|[\s,])(?:{_OR}|z\.\s*b\.\s*:?)\s*", re.IGNORECASE)
 
 # "Saft + Schale von 1 Zitrone": two parts of one fruit, which the last word names.
 _FRUIT_PART = r"(?:Saft|Schale|Abrieb|Zesten?|Fruchtfleisch)"
@@ -56,6 +57,13 @@ _FRUIT_RE = re.compile(
 _LONE_FRUIT_PART_RE = re.compile(
     rf"(?:(?:nur|etwas|fein|[a-zäöüß]+(?:e|er|es|en))\s+)*{_FRUIT_PART}"
     r"(?:\s+(?:davon|(?:fein\s+)?(?:ab)?gerieben|ausgepresst))?",
+    re.IGNORECASE,
+)
+
+# What a bracket says of a pack, next to its amount: "(à 400 g)", "(Abtropfgewicht 240 g)".
+_SIZE_RE = re.compile(
+    r"(?:(?:à|a|je|zu|entspricht|total|insgesamt|netto|brutto)\s*\d[\d.,]*\s*\w*"
+    r"|(?:(?:abtropf|netto|füll)gewicht|einwaage|füllmenge|typ)\b.*|(?:gr(?:ö|oe)(?:ss|ß)e)\s+\w+|\d+\s*%.*)",
     re.IGNORECASE,
 )
 
@@ -108,17 +116,16 @@ _OTHER_FOOD_RE = re.compile(
 )
 # Unlisted words of the same kind ("Lachs, kaltgeräuchert") stay in the name and leave a gap.
 _PRESERVED_RE = re.compile(
-    r"räucher|trockne|gereift|ferment|gegoren|vergoren|salz|sauer|säuer|marinier|beizt|pökel"
+    r"räucher|raeucher|trockne|dörr|doerr|schwefel|gereift|ferment|gegoren|vergoren|salz|sauer|säuer|marinier|beizt|pökel"
     r"|eingelegt|eingemacht|konserv",
     re.IGNORECASE,
 )
-_EITHER_RE = re.compile(r"\s+oder\s+", re.IGNORECASE)  # "tiefgekühlt oder frisch"
-# "leicht gebräunt": how a food is, by the form of the last word.
-_PARTICIPLE_RE = re.compile(
-    r"(?:[a-zäöüß]+\s+)*(?:un|ab|an|auf|aus|durch|ein|vor|hart|weich|klein)?(?:ge|be|zer|ver)"
-    r"[a-zäöüß]{3,}(?:t|en)"
+# "geräucherten" is a kind of the food next to it, "Sauerkraut" and "Salzzitronen" are foods.
+_PRESERVED_KIND_RE = re.compile(
+    r"(?:kalt|heiss|heiß|luft|sonnen)?(?:ge(?:räucher|trockne|salze|reif|dörr|pökel|beiz)|marinier"
+    r"|ferment|einge(?:leg|mach))[a-zäöüß]*e[nrsm]?"
 )
-_ADJECTIVES_RE = re.compile(rf"(?:{HOW}[a-zäöüß]+(?:e|en|er|es|em)(?:\s+|$))+")
+_EITHER_RE = re.compile(r"\s+oder\s+", re.IGNORECASE)  # "tiefgekühlt oder frisch"
 _LONE_ADJECTIVE_RE = re.compile(r"[a-zäöüß]+(?:e|en|er|es)")
 _NOUN_RE = re.compile(r"(?<!\w)[A-ZÄÖÜ]")
 # Tinned fish has a histamine entry of its own, found by the word "Dose".
@@ -233,11 +240,11 @@ def _read(piece: str, *, in_front: str, food_in_front: str, has_capitals: bool) 
             food = _food_of(part if bare is None else bare, what)
             if bare and _TIN_RE.match(part) and _is_meat_or_fish(food):
                 food = f"Dose {food}"
-        if _ADJECTIVES_RE.fullmatch(food) and _NOUN_RE.search("".join(parts[i + 1 : i + 2])):
+        if food and is_adjective(food) and _NOUN_RE.search("".join(parts[i + 1 : i + 2])):
             continue  # "gesalzene, geröstete Pistazien"
         if stripped := _PURPOSE_AT_END_RE.sub(_or_brackets, food):
             what.has_purpose |= stripped != food
-            what.foods.append(stripped)
+            what.foods.append(stripped if bare is None else _with_plain_choices(stripped))
             what.ends_with_note = False
     return what
 
@@ -262,7 +269,7 @@ def _only_describes(part: str) -> bool:
     make another food of it ("kaltgeräuchert") is no mere description.
     """
     return bool(
-        _PARTICIPLE_RE.fullmatch(part)
+        is_participle(part)
         and not _OTHER_FOOD_RE.fullmatch(part)
         and not _PRESERVED_RE.search(part)
         and department_of(part) == OTHER
@@ -275,6 +282,28 @@ def _is_meat_or_fish(food: str) -> bool:
 
 def _or_brackets(dropped: re.Match[str]) -> str:
     return "".join(f" {bracket[0]}" for bracket in _OR_BRACKET_RE.finditer(dropped[0]))
+
+
+def _with_plain_choices(food: str) -> str:
+    """*food* with the brackets behind it as the parser reads them: "(od. etwas Rotwein)"."""
+    choices = [
+        choice
+        for bracket in _OR_BRACKET_RE.findall(food)
+        for other in _OR_RE.split(bracket.strip("()"))
+        if (choice := _other_food(other, _Piece()))
+    ]
+    return _with_choices(_OR_BRACKET_RE.sub("", food).strip(), choices) if choices else food
+
+
+def _with_choices(food: str, choices: list[str]) -> str:
+    """*food* with each other choice in a bracket behind it, where the parser reads them.
+
+    "100 g (oder geräucherten) Lachs" is a choice of two kinds, and only one keeps for long.
+    """
+    named = [
+        f"{choice} {food}" if _PRESERVED_KIND_RE.fullmatch(choice) else choice for choice in choices
+    ]
+    return " ".join([food, *(f"(oder {choice})" for choice in named)])
 
 
 def _food_of(text: str, what: _Piece) -> str:
@@ -292,9 +321,9 @@ def _food_of(text: str, what: _Piece) -> str:
         inside = [_food_of(part, what) for part in _COMMA_RE.split(size)]
         food = _food_of(text[bracket.end() :], what)
         if food:
-            # A known food is no size: "1 Glas (Rotwein) Essig".
-            choices += [word for word in inside if _is_one_known_food(word)]
-            return " ".join([food, *(f"(oder {choice})" for choice in choices)])
+            # What is no size is another food: "1 Glas (Rotwein) Essig".
+            choices = [one for one in inside if one and not _is_no_food(one)] + choices
+            return _with_choices(food, choices)
         return _AND.join(filter(None, [*inside, *choices]))
     if purpose := _PURPOSE_RE.match(text):
         what.has_purpose = True
@@ -311,13 +340,13 @@ def _food_of(text: str, what: _Piece) -> str:
 def _other_food(text: str, what: _Piece) -> str:
     """The food behind "oder" in a bracket, or "" for "mehr", "2 EL" and "20 g frische"."""
     food = _VAGUE_RE.sub("", _food_of(text, what))
-    return "" if _ADJECTIVES_RE.fullmatch(take_amount(food)[2]) else food
+    return "" if _is_no_food(food) else food
 
 
-def _is_one_known_food(word: str) -> bool:
-    # "(rosenscharfes) Paprikapulver" is found among the spices, and is no food.
-    is_adjective = word[:1].islower() and word.endswith(("es", "er"))
-    return " " not in word and not is_adjective and department_of(word) != OTHER
+def _is_no_food(text: str) -> bool:
+    text = take_amount(text)[2]
+    is_plain_adjective = is_adjective(text) and not _PRESERVED_RE.search(text)
+    return not text or is_plain_adjective or bool(_SIZE_RE.fullmatch(text))
 
 
 def _keeps_the_food(state: str) -> bool:
