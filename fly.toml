@@ -36,6 +36,12 @@ primary_region = "fra"
     method = "GET"
     path = "/healthz"
 
+# The watchdog (deploy/watchdog.sh) ends an app that no longer answers; this starts it again,
+# at most ten times in a row. An app that ended by itself stays down until the next request.
+[[restart]]
+  policy = "on-failure"
+  retries = 10
+
 [[mounts]]
   source = "daolicious_data"
   destination = "/data"

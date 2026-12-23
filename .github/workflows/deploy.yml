@@ -149,6 +149,18 @@ jobs:
           flyctl deploy --build-only --push --remote-only --app "$FLY_APP" --image-label "sha-$GITHUB_SHA"
           echo "image=registry.fly.io/$FLY_APP:sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
+      - name: Enough memory left (ADR 0009)
+        # Not when started by hand: that is the way out when the app hangs, nothing may block it.
+        if: github.event_name == 'push' && steps.check.outputs.ready == 'true' && steps.build.outcome == 'success'
+        # The image that is about to go live, with as little memory as the server has. If an
+        # import leaves too little, the job ends here and the running version stays.
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+        run: |
+          flyctl auth docker
+          docker pull --quiet "$IMAGE"
+          python3 scripts/memory-check.py "$IMAGE"
+
       - name: Wait for a quiet moment
         id: quiet
         if: steps.check.outputs.ready == 'true' && steps.build.outcome == 'success'
@@ -272,3 +284,5 @@ jobs:
         run: |
           volume=$(flyctl volumes list --app "$FLY_APP" --json | jq -r '.[0].id')
           flyctl volumes update "$volume" --app "$FLY_APP" --snapshot-retention 14
+          # Dates and sizes only: shows that the daily snapshots really exist.
+          flyctl volumes snapshots list "$volume" --app "$FLY_APP"
