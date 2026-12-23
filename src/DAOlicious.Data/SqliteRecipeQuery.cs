@@ -41,11 +41,12 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             return Localize(QueryForAudience(filter, filter.Audience), language);
         }
 
-        // Rows come sorted by stored verdict and title, so filtering keeps the order.
+        // Rows come sorted by stored verdict and title; the stable sort only moves the unchecked ones back.
         List<RecipeListItem> results = [.. HouseholdRows()
             .Where(r => Matches(filter, r.StoredVerdict, r.StoredUnfixableCore))
             .Select(r => Item(r, r.StoredVerdict, r.StoredUnfixableCore, r.DefaultRelevant, language, r.Scores?.Default,
-                Unchecked(r.DefaultUncertain, r.Flags, [IntoleranceSettings.Default], NameIn(language))))];
+                Unchecked(r.DefaultUncertain, r.Flags, [IntoleranceSettings.Default], NameIn(language))))
+            .OrderBy(r => r.PickOrder)];
         return Localize(results, language);
     }
 
@@ -88,7 +89,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
                     .. terms.GetValueOrDefault(r.Id)?.Items ?? []],
                 TranslatedNames = terms.GetValueOrDefault(r.Id)?.Items,
             })
-            .OrderBy(r => r.Verdict)
+            .OrderBy(r => r.PickOrder)
             .ThenBy(r => r.Title, StringComparer.CurrentCulture)];
     }
 
@@ -192,7 +193,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         }
 
         return [.. results
-            .OrderBy(r => r.Verdict)
+            .OrderBy(r => r.PickOrder)
             .ThenBy(r => r.Title, StringComparer.Ordinal)];
     }
 

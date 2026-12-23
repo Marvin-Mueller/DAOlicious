@@ -235,7 +235,7 @@ public partial class RecipeDetail
         var each = _audience.People.Select(p => (p.Name, p.Photo, Recipe: DAOlicious.Data.RecipeEvaluation.EvaluatedFor(stored, [p.Settings]))).ToList();
         return (
             [.. each.Select(p => new UI.RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain, Deciding(p.Recipe), p.Photo))],
-            [.. each.Select(p => new UI.VerdictLines.Person(p.Name, p.Recipe.Verdict, [.. p.Recipe.Flags.OrderByDescending(UI.FlagText.Blocks)]))]);
+            [.. each.Select(p => UI.VerdictLines.Person.For(p.Name, p.Recipe))]);
     }
 
     private static string[] Deciding(DAOlicious.Data.RecipeDetail recipe)
