@@ -5,9 +5,11 @@
 @inject ShoppingListStore List
 @inject ShoppingProductStore Kept
 @inject MarketStore Markets
+@inject IProductQuery Products
 @inject DAOlicious.Web.Import.DraftReading Reading
 @* A scanned product on the web: the shared answer (ProductVerdict), and what the household can do
-   with it here: photograph the label, tick a line off, add it to the list or put it away at home. *@
+   with it here: see its own product that suits instead, photograph the label, tick a line off, add it
+   to the list or put it away at home. *@
 <div class="scan-answer">
     <ProductVerdict Product="Product" People="Audience.People" For="@T.Text(Audience.Label)">
         <NoList>
@@ -18,6 +20,11 @@
             }
         </NoList>
     </ProductVerdict>
+
+    @if (_own is not null)
+    {
+        <ProductScanOwn Product="_own" />
+    }
 
     @if (Named)
     {
@@ -71,6 +78,7 @@
 
     private IReadOnlyList<ScanListLine> _lines = [];
     private string? _ticked;
+    private ItemProduct? _own;
 
     [SupplyParameterFromQuery(Name = ProductEndpoints.TickedParam)] private string? TickedKey { get; set; }
 
@@ -82,7 +90,12 @@
         ? Product.Name[..ShoppingListStore.MaxNameLength]
         : Product.Name;
 
-    protected override void OnParametersSet() => (_lines, _ticked) = Named
-        ? ProductScanLines.Find(List, Kept, Markets, Product.Name, Product.Barcode, TickedKey)
-        : ([], null);
+    protected override void OnParametersSet()
+    {
+        (_lines, _ticked) = Named
+            ? ProductScanLines.Find(List, Kept, Markets, Product.Name, Product.Barcode, TickedKey)
+            : ([], null);
+        _own = OwnProductOffer.Find(Product, [.. Audience.People.Select(p => p.Settings)],
+            Kept.All(MarketTrip.Chosen(Markets.Favourites(), List.TripMarketId())?.Name), Products);
+    }
 }
