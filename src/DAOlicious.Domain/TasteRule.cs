@@ -84,12 +84,14 @@ public static class TasteRule
     }
 
     /// <summary>
-    /// Endings that make a paste, spread or purée of the food itself ("Sonnenblumenkernmus",
-    /// "Mandelbutter", "Tomatenmark", the Swiss "Tomatenpüree"). Compared with umlauts folded.
-    /// Small on purpose: "öl" stays out (refined oils are often tolerated), and so do "saft" and
-    /// "pulver" (juices and powders can be processed far from the food).
+    /// Endings that make a paste, spread, purée or concentrate of the food itself
+    /// ("Sonnenblumenkernmus", "Mandelbutter", "Tomatenmark", the Swiss "Tomatenpüree",
+    /// "Tomatenkonzentrat"). Compared with umlauts folded. Small on purpose: "öl" stays out
+    /// (refined oils are often tolerated), and so do "saft", its concentrate and "pulver" (juices
+    /// and powders can be processed far from the food).
     /// </summary>
-    private static readonly string[] PasteEndings = ["mus", "butter", "mark", "puree", "pueree"];
+    private static readonly string[] PasteEndings =
+        ["mus", "butter", "mark", "puree", "pueree", "konzentrat", "doppelkonzentrat", "markkonzentrat"];
 
     /// <summary>"Nussbutter" is brown butter (beurre noisette), not a nut paste.</summary>
     private const string BrownButter = "nussbutter";
@@ -98,7 +100,7 @@ public static class TasteRule
     /// <see cref="Matches"/> for what a person does not tolerate: also reaches a paste or butter
     /// made of that food, so "Sonnenblumenkerne" covers "Sonnenblumenkernmus", "Mandeln"
     /// "Mandelbutter", "Erdnüsse" "Erdnussbutter", "Pflaume" "Pflaumenmus" and "Tomate"
-    /// "Tomatenmark". Taste stays with
+    /// "Tomatenmark", also written apart ("Tomaten-Mark"). Taste stays with
     /// <see cref="Matches"/>: disliking almonds says little about almond butter, not tolerating
     /// them says everything.
     /// </summary>
@@ -115,9 +117,26 @@ public static class TasteRule
             .SelectMany<string, string>(form => [form, form + "n"])
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        return stems.Count > 0 && FoldUmlauts(Normalize(canonicalName)).Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
+        return stems.Count > 0 && WordsWithPastesJoined(FoldUmlauts(Normalize(canonicalName)))
             .Any(name => stems.Any(stem => PasteEndings.Any(ending =>
                 name.EndsWith(stem + ending, StringComparison.Ordinal) && name != BrownButter)));
+    }
+
+    /// <summary>
+    /// The words of a name, a paste written apart as one: "tomaten-mark" gives "tomatenmark". A
+    /// slash separates two foods, so nothing is joined across it.
+    /// </summary>
+    private static IEnumerable<string> WordsWithPastesJoined(string name)
+    {
+        foreach (var food in name.Split('/'))
+        {
+            var before = "";
+            foreach (var word in food.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries))
+            {
+                yield return PasteEndings.Contains(word) ? before + word : word;
+                before = word;
+            }
+        }
     }
 
     /// <summary>"Erdnüsse" and "erdnussmus" compare as "erdnusse" and "erdnussmus".</summary>
