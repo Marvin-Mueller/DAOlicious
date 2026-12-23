@@ -49,17 +49,17 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
 /* Room for "?" and the profile button at the end of the title line, on every width. */
 body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { flex: 1; padding-right: calc(2 * var(--tap-min) + var(--space-4)); }
 
-/* The active tab's pill: its own element, so a tab change slides it over (view transition
-   "tab-pill", css/page-motion.css) while the page cross-fades. */
+/* The active tab's pill: its own element, so a tab change slides it over (js/seg-knob.js)
+   while the page cross-fades. The active tab lies below the others, so the pill passes under
+   their labels. */
 .tabbar .nav-item { position: relative; isolation: isolate; }
-.tabbar .nav-item.active { background: transparent; }
+.tabbar .nav-item.active { z-index: -1; background: transparent; }
 .nav-item__pill {
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
     background: var(--glass-pill);
-    view-transition-name: tab-pill;
 }
 
 /* Phones: scrolling down a long page shrinks the tab bar to one round button with the
