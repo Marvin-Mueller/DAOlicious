@@ -160,6 +160,7 @@ _OTHER_FOOD_PICKLED_RE = re.compile(
 _LAST_FOOD_RE = re.compile(rf"(?<![\w-])(?P<food>(?:{_DESCRIBING})*{_VEGETABLE})$", re.IGNORECASE)
 # "Kleine und grosse Zwiebeln" are one food.
 _ONLY_DESCRIBING_RE = re.compile(rf"(?:^|(?<=[\s,]))(?:{_DESCRIBING})+$", re.IGNORECASE)
+_DESCRIBING_RE = re.compile(_DESCRIBING, re.IGNORECASE)
 _FIRST_DESCRIBING_RE = re.compile(
     rf"^(?:{_DESCRIBING})*(?:und|oder|bis)\s+(?={_DESCRIBING})", re.IGNORECASE
 )
@@ -181,7 +182,8 @@ _PACK_RE = re.compile(
     re.IGNORECASE,
 )
 _HOW_LONG_RE = re.compile(rf"^\s+{_TIME}(?=\s|[,;]|$)", re.IGNORECASE)
-_BRACKETS_RE = re.compile(r"\([^()]*\)")
+# "(rot)" or ", mit Sojasauce" in front of "eingelegt": the name leaves both out.
+_NOTE_IN_FRONT_RE = re.compile(r"\([^()]*\)|(?<=,)\s*mit\s[^,;()]*", re.IGNORECASE)
 _WORD_RE = re.compile(r"[^\W\d_]+")
 _IN_FRONT_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?:{_IN_MEDIUM})?{_HOW}eingelegte[nmrs]?\s+(?:{_DESCRIBING})*"
@@ -326,16 +328,36 @@ def is_understood(written: str, name: str, name_of: Callable[[str], str]) -> boo
         foods = _JOINED_RE.split(name)
         named_pickled = [_PACK_RE.sub("", food) for food in foods if _LAID_IN_RE.search(food)]
         return all(pickled_vegetable(food) for food in named_pickled)
-    behind = written[said.end() :]
-    medium = _SOAKED_RE.match(behind)
-    rest = behind[medium.end() :] if medium else behind
-    around = " ".join([*_BRACKETS_RE.findall(written[: said.start()]), rest])
+    notes = " ".join(_NOTE_IN_FRONT_RE.findall(written[: said.start()]))
     named = set(_WORD_RE.findall(name.lower()))
-    words = _WORD_RE.findall(_NO_FOOD_RE.sub(" ", around))
+    words = _unread_words(notes, written[said.end() :])
     return all(
         word.lower() in named or named.issuperset(_WORD_RE.findall(name_of(word)) or [word])
         for word in words
     )
+
+
+def says_only_soaked(note: str, behind: str) -> bool:
+    """Does a bracket only say that the food in front was soaked ("klein, eingelegt in Milch"), with
+    nothing in it or ``behind`` it that could be another food?
+
+    "Eingelegt in Milch und Sojasauce" and "(eingelegt in Milch), mit Sojasauce mariniert" are not.
+    """
+    said = _LAID_IN_RE.search(note)
+    if said is None or not only_soaked(note):
+        return False
+    # A bracket also describes without an ending: "klein", "rot".
+    return all(
+        _DESCRIBING_RE.fullmatch(f"{word} ") or _DESCRIBING_RE.fullmatch(f"{word}e ")
+        for word in _unread_words(f"{note[: said.start()]} {behind}", note[said.end() :])
+    )
+
+
+def _unread_words(front: str, behind: str) -> list[str]:
+    """The words around "eingelegt" and its medium that may name a food."""
+    medium = _SOAKED_RE.match(behind)
+    rest = behind[medium.end() :] if medium else behind
+    return _WORD_RE.findall(_NO_FOOD_RE.sub(" ", f"{front} {rest}"))
 
 
 def _reads_as_pickled(piece: str, name_of: Callable[[str], str]) -> bool:

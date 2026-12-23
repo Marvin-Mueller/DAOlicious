@@ -141,6 +141,9 @@ def test_the_form_of_another_food_in_the_bracket_stays_with_it(line: str, name: 
         ("200 g Zwiebeln (rot, sauer eingelegt)", "eingelegte zwiebeln"),
         ("200 g Gurken (eingelegt in Essig)", "essiggurke"),
         ("200 g Gurken (eingelegt in Milch)", "gurken"),
+        ("200 g Gurken (eingelegt in Milch kalt)", "gurken"),
+        ("200 g Gurken (klein, eingelegt in Buttermilch)", "gurken"),
+        ("200 g Gurken (eingelegt in Wasser)", "gurken"),
         ("200 g Gurken (oder Sellerie), eingelegt", "eingelegte gurken und eingelegter sellerie"),
         ("200 g Gurken (und Sellerie, eingelegt)", "eingelegte gurken und eingelegter sellerie"),
         ("200 g Gurken (& Sellerie, eingelegt)", "eingelegte gurken und eingelegter sellerie"),
@@ -148,6 +151,41 @@ def test_the_form_of_another_food_in_the_bracket_stays_with_it(line: str, name: 
 )
 def test_pickled_vegetables_in_a_bracket(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "eingelegt in Milch und Sojasauce",
+        "eingelegt in Milch, mit Sojasauce mariniert",
+        "eingelegt in Milch und mit Sojasauce gexyzt",
+        "eingelegt in Milch mit Parmesan",
+        "eingelegt in Joghurt und Tomatenmark",
+        "eingelegt in Buttermilch und Rotwein",
+        "klein, eingelegt in Milch und Sojasauce",
+        *(
+            f"{joining} {food}, eingelegt in Milch"
+            for joining in ("und", "/", "mit")
+            for food in ("Sauerkraut", "Thunfisch", "Lachs", "Tofu")
+        ),
+        "mit Sellerie, eingelegt in Milch",
+        "mit Zwiebeln, eingelegt in Milch",
+    ],
+)
+def test_a_soaked_vegetable_stays_strict_next_to_a_food_nobody_reads(note: str) -> None:
+    assert parse_ingredient(f"200 g Gurken ({note})").name == "essiggurke"
+    assert "essiggurke" in parse_ingredient(f"Salz, Gurken ({note}), Tomaten").name
+
+
+def test_a_soaked_vegetable_stays_strict_in_front_of_a_step_nobody_reads() -> None:
+    line = "200 g Gurken (eingelegt in Milch), mit Sojasauce mariniert"
+    assert parse_ingredient(line).name == "essiggurke"
+    assert parse_ingredient("200 g Gurken (eingelegt in Milch), abgetropft").name == "gurken"
+
+
+def test_a_food_between_the_vegetable_and_its_milk_keeps_the_gap() -> None:
+    name = parse_ingredient("200 g Gurken, mit Sojasauce, eingelegt in Milch").name
+    assert "eingelegt" in name
 
 
 def test_salted_and_smoked_fish_behind_a_comma() -> None:

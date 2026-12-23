@@ -2156,3 +2156,22 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 200 g Zitronensorbet                   => - ; -
 200 g vollkorn- und mandelmehl         => Gluten, TreeNuts, Almond, Fructans, Nickel, Wheat ; -
 200 g Vollkorn- und fein gemahlenes Haselnussmehl => Gluten, TreeNuts, Hazelnut, Fructans, Nickel, BirchPollenFoods, Wheat ; -
+#
+# --- English bakes, sweets and potato pancakes (unknown-bakes-more) ---
+4 Brioche-Buns                         => Gluten, Fructans, Wheat, Egg, Milk ; Soy, Sesame
+200 g Brioche vom Vortag               => Gluten, Fructans, Wheat, Egg, Milk ; Soy, Sesame
+1 vegane Brioche                       => Gluten, Fructans, Wheat ; Soy, Sesame, TreeNuts, AllNutKinds, BirchPollenFoods
+6 Scones                               => Gluten, Fructans, Wheat, Milk ; Egg
+8 Pancakes                             => Gluten, Fructans, Wheat, Egg, Milk ; -
+100 ml Pancake-Sirup                   => - ; Fructose
+100 g Mini-Marshmallows                => Meat, Fructose ; Pork, MammalMeat, Fish, Egg
+100 g vegane Marshmallows              => Fructose ; -
+200 g Marshmallow Fluff                => Egg, Fructose ; Meat, Pork, MammalMeat, Fish
+50 g Mäusespeck                        => Meat, Fructose ; Pork, MammalMeat, Fish, Egg
+1 Pck. Smarties                        => Gluten, Wheat, Milk, Nickel, Honey ; Fructans, Soy
+50 g bunte Schokolinsen                => Milk, Nickel ; Soy, Gluten, Wheat, Fructans, TreeNuts, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Peanut, Insects, Honey, Meat, Pork, MammalMeat
+100 g Linsen, 50 g Schokolade          => Gos, Legumes, Lentil, Nickel ; Milk, Soy
+8 Kartoffelpuffer                      => Nightshades ; Gluten, Fructans, Wheat, Egg
+4 Süßkartoffel-Puffer                  => - ; Gluten, Fructans, Wheat, Egg
+4 Zucchinipuffer                       => - ; Gluten, Fructans, Wheat, Egg, Milk
+8 Puffer                               => - ; Nightshades, Gluten, Fructans, Wheat, Egg, Milk
