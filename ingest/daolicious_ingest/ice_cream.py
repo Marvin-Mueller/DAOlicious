@@ -58,6 +58,7 @@ def flavoured_ice(name: str, text: str) -> str:
     if bracket in _NO_MILK:
         if name in _PLAIN:
             return bracket
-        if fold_flavoured_ice(name) == "fruchteis":
+        # The last word: "gemischtes fruchteis" is a fruit ice as well.
+        if fold_flavoured_ice(name).split(" ")[-1] == "fruchteis":
             return f"{name.removesuffix('eis')}sorbet"
     return _FLAVOURED.get(bracket, name) if name == "eis" else name

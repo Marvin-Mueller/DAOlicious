@@ -7,6 +7,7 @@ namespace DAOlicious.Knowledge.Tests;
 public class FlavouredIceTests
 {
     private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
+    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(TestSighi.Load());
 
     [Theory]
     [InlineData("Erdbeereis")]
@@ -53,6 +54,12 @@ public class FlavouredIceTests
     [InlineData("Erdbeereis-Sorbet")]
     [InlineData("Zitronen-Eis (Sorbet)")]
     [InlineData("Speiseeis (Sorbet)")]
+    [InlineData("200 g Eis (Sorbet)")]
+    [InlineData("gemischtes Fruchteis (Sorbet)")]
+    [InlineData("Fruchteis-Würfel")]
+    [InlineData("Fruchteis (Würfel)")]
+    [InlineData("Fruchteis Wuerfel")]
+    [InlineData("Fruchteis Tee")]
     [InlineData("Sorbet (Erdbeereis)")]
     [InlineData("Mangoreis")]
     [InlineData("Kirschreis")]
@@ -70,6 +77,9 @@ public class FlavouredIceTests
     [InlineData("Mango Eis-Würfel")]
     [InlineData("Kaffee-Eis-Wuerfel")]
     [InlineData("Zitronen-Eis-Tee")]
+    [InlineData("Zitronen-Eis Würfel")]
+    [InlineData("Mango Eis (Würfel)")]
+    [InlineData("Zitroneneis Tee")]
     public void HyphenatedIceCubesAndIcedTea_NameNoLactose(string line) => Assert.Null(Matcher.Match(line).Lactose);
 
     [Theory]
@@ -82,6 +92,39 @@ public class FlavouredIceTests
     [InlineData("laktosefreies Erdbeereis")]
     [InlineData("Zitroneneis (laktosefrei)")]
     public void LactoseFreeIce_HasNoLactose(string line) => Assert.Equal(LactoseLoad.None, Matcher.Match(line).Lactose);
+
+    [Theory]
+    [InlineData("Vanilleeis (Sorbet)")]
+    [InlineData("Vanille-Eis (Sorbet)")]
+    [InlineData("Vanille Eis (Sorbet)")]
+    [InlineData("Vanilleeis-Sorbet")]
+    [InlineData("Vanille-Eis-Sorbet")]
+    [InlineData("Haselnuss-Eis (Sorbet)")]
+    [InlineData("Milch-Eis (Sorbet)")]
+    [InlineData("Vanille-Speiseeis (Sorbet)")]
+    [InlineData("Vanille-Erdbeer-Eis (Sorbet)")]
+    public void SorbetBehindAMilkIce_KeepsMilkAndEgg(string line)
+    {
+        var match = Matcher.Match(line);
+        Assert.True((match.Contains | match.MayContain).HasFlag(FoodTraits.Milk | FoodTraits.Egg));
+    }
+
+    [Theory]
+    [InlineData("Fruchteistee")]
+    [InlineData("Fruchteis-Tee")]
+    [InlineData("Früchteeistee")]
+    [InlineData("Zitroneneistee")]
+    public void IcedTea_MayHoldSalicylatesLikeTea(string line) =>
+        Assert.True((Matcher.Match(line).Contains | Matcher.Match(line).MayContain).HasFlag(FoodTraits.Salicylates));
+
+    [Theory]
+    [InlineData("erdbeereis")]
+    [InlineData("himbeereis")]
+    [InlineData("ingwereis")]
+    [InlineData("wassereis")]
+    public void IceThatEndsInReis_IsNotRatedAsRice(string name) =>
+        Assert.Equal(Knowledge.GapOf("mangoeis", string.Empty) is KnowledgeGap.Histamine or KnowledgeGap.Unknown,
+            Knowledge.GapOf(name, string.Empty) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
 
     [Fact]
     public void FruitOfTheIce_StillCounts() =>

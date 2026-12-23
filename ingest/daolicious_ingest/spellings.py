@@ -281,12 +281,14 @@ _ICE_RE = re.compile(
     rf"(?:{_LETTER}+-?)?{_ICE_FLAVOUR}eis(?:-?s?(?:kugeln?|becher|torten?|sorbet))?(?!-?{_LETTER})",
     re.IGNORECASE,
 )
+_ICE_POWDER_RE = re.compile(r"eis[- ](?=pulver)", re.IGNORECASE)
 
 
 def fold_flavoured_ice(name: str) -> str:
     """Ice cream named after its flavour on one spelling: "Zitronen-Eis" is "fruchteis".
     The twin of FlavouredIces.cs, on the name as written; ice cubes, iced tea and "Eis-Pulver"
     are no ice cream from the freezer."""
+    name = _ICE_POWDER_RE.sub("eis", name)
     return _ICE_RE.sub(lambda m: f"{m['milk'].lower()}eis" if m["milk"] else "fruchteis", name)
 
 

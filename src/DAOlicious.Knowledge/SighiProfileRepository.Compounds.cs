@@ -31,9 +31,14 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// Listed words that end another word only by its spelling: "Reisessig" is rice vinegar, not
-    /// glacial acetic acid ("Eisessig"), and buckwheat is no wheat. The next shorter head counts instead.
+    /// glacial acetic acid ("Eisessig"), buckwheat is no wheat, and "Erdbeereis" is no rice. The next shorter head counts instead.
     /// </summary>
-    private static readonly (string Word, string Head)[] AccidentalHeads = [("reisessig", "eisessig"), ("buchweizen", "weizen")];
+    private static readonly (string Word, string Head)[] AccidentalHeads =
+    [
+        ("reisessig", "eisessig"), ("buchweizen", "weizen"),
+        ("beereis", "reis"), ("ingwereis", "reis"), ("holundereis", "reis"), ("rhabarbereis", "reis"),
+        ("likoereis", "reis"), ("liköreis", "reis"), ("wassereis", "reis"),
+    ];
 
     private static bool IsHead(string word, string key) =>
         word.Length > key.Length && word.EndsWith(key, StringComparison.Ordinal)

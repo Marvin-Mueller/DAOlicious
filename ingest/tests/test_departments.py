@@ -46,6 +46,7 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
         ("Spaghetti-Eis", "frozen"),
         ("Zitroneneistee", "drinks"),  # iced tea, no ice cream
         ("Fruchteistee", "drinks"),
+        ("Fruchteis-Pulver", OTHER),
         ("Mangoeistee", "drinks"),
         ("Himbeeren für Vanilleeis", "produce"),
         ("Himbeeren für Erdbeereis", "produce"),
