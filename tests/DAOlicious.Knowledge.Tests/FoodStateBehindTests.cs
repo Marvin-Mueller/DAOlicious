@@ -128,7 +128,7 @@ public partial class FoodStateBehindTests
     [InlineData("artischocken in öl aus grossen gläsern")]
     [InlineData("rindfleisch in artischocken aus dem glas")]
     [InlineData("blubber mit gurken aus dem glas")]
-    [InlineData("tomaten mit gurken aus der dose")]
+    [InlineData("tomaten mit basilikum aus der dose")]
     [InlineData("eingelegte gurken tk")]
     [InlineData("rindfleisch gekocht und mariniert")]
     public void Gap_StaysWhenTheFoodIsOpen(string canonical) =>

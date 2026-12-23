@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DAOlicious.Web.Tests;
@@ -249,7 +250,8 @@ public sealed class ImportJobSchedulerTests
 /// <summary>Tests for <see cref="ImportJobWorker"/> running single jobs.</summary>
 public sealed class ImportJobWorkerTests
 {
-    private static (ImportJobScheduler Jobs, ImportJobWorker Worker) Create(IRecipeImporter importer)
+    private static (ImportJobScheduler Jobs, ImportJobWorker Worker) Create(
+        IRecipeImporter importer, ILogger<ImportJobWorker>? logger = null)
     {
         var services = new ServiceCollection();
         _ = services.AddScoped(_ => importer);
@@ -258,8 +260,43 @@ public sealed class ImportJobWorkerTests
         var worker = new ImportJobWorker(
             jobs,
             provider.GetRequiredService<IServiceScopeFactory>(),
-            NullLogger<ImportJobWorker>.Instance);
+            logger ?? NullLogger<ImportJobWorker>.Instance);
         return (jobs, worker);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RunJob_StoppedForMemory_IsNamedInTheLog(bool stopped)
+    {
+        var importer = new FakeRecipeImporter();
+        importer.SetupOutcome(stopped ? ImportOutcome.OutOfMemory() : ImportOutcome.Failed("kaputt"));
+        var log = new WarningLog();
+        var (jobs, worker) = Create(importer, log);
+        var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+
+        await worker.RunJobAsync(job.Id, CancellationToken.None);
+
+        Assert.Equal(stopped ? [$"Import job {job.Id} (Recipe) stopped: the machine was short of memory"] : [], log.Warnings);
+    }
+
+    private sealed class WarningLog : ILogger<ImportJobWorker>
+    {
+        public List<string> Warnings { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning)
+            {
+                Warnings.Add(formatter(state, exception));
+            }
+        }
     }
 
     [Fact]

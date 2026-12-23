@@ -108,6 +108,15 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void Rye_IsItsOwnChoice_WithTheCoeliacHint()
+    {
+        Assert.Contains(FoodTraits.Rye, TraitText.Choices);
+        Assert.Contains(FoodTraits.Rye, TraitText.Groups[^1].Traits);
+        Assert.Contains(FoodTraits.Rye, TraitText.Traceable);
+        Assert.Equal("People.Allergies.Rye.Hint", TraitText.Hint(FoodTraits.Rye)?.Key);
+    }
+
+    [Fact]
     public void Buckwheat_IsAChoiceUnderOther_AndCarriesItsHint()
     {
         // Gluten-free and no EU label allergen: offered on its own, never under gluten.

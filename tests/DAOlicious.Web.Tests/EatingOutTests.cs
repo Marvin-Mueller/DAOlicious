@@ -226,15 +226,36 @@ public sealed class EatingOutTests : ProfileHostTestBase
         Assert.Contains($"{expected}\n", text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("de", "Weizen und Dinkel", "Roggen, auch in", "Gerste und Hafer sind in Ordnung")]
+    [InlineData("en", "wheat and spelt", "rye, including in", "barley and oats are fine")]
+    [InlineData("es", "trigo y espelta", "centeno, también en", "cebada y avena están bien")]
+    [InlineData("fr", "blé et épeautre", "seigle, y compris", "orge et avoine conviennent")]
+    [InlineData("it", "frumento e farro", "segale, anche in", "orzo e avena vanno bene")]
+    [InlineData("pt", "trigo e espelta", "centeio, também em", "cevada e aveia estão bem")]
+    public void Card_WheatAndRye_CallNeitherFine(string language, string wheat, string rye, string fine)
+    {
+        var both = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Wheat | FoodTraits.Rye };
+        var ryeAndGluten = both with { Avoid = FoodTraits.Gluten | FoodTraits.Rye };
+
+        var lines = KitchenCard.For([both], Templates.Pick(language, "de")).Avoid.Select(l => l.Text).ToList();
+
+        Assert.Equal(2, lines.Count);
+        Assert.StartsWith(wheat, lines[0], StringComparison.Ordinal);
+        Assert.StartsWith(rye, lines[1], StringComparison.Ordinal);
+        Assert.All(lines, l => Assert.Equal(fine, l.Split(';')[1].Trim()));
+        Assert.All(KitchenCard.For([ryeAndGluten], Templates.Pick(language, "de")).Avoid, l => Assert.DoesNotContain(";", l.Text, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Templates_LineThatEndsOnWhatIsFine_NamesTheAllergenInItsTraces()
     {
-        // Such sentences put the exception behind a semicolon in every language.
+        // Such sentences put the exception behind a semicolon in every language, or into an ending of its own.
         foreach (var lang in Templates.Languages)
         {
             var bare = TraitText.Traceable
                 .Select(trait => $"avoid.trait.{trait}")
-                .Where(key => lang[key].Contains(';', StringComparison.Ordinal) && !lang.Texts.ContainsKey($"{key}.traces"));
+                .Where(key => (lang[key].Contains(';', StringComparison.Ordinal) || lang.Texts.ContainsKey($"{key}.fine")) && !lang.Texts.ContainsKey($"{key}.traces"));
             Assert.Empty(bare);
         }
     }

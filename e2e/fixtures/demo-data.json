@@ -116,7 +116,7 @@
    "traces_json": [],
    "coverage": 1.0,
    "lactose_free": 0,
-   "flags_version": 10,
+   "flags_version": 11,
    "source_modified": "2025-12-01",
    "fetched_at": "2026-06-10T10:00:00Z"
   },
@@ -178,7 +178,7 @@
    ],
    "coverage": 1.0,
    "lactose_free": 0,
-   "flags_version": 10,
+   "flags_version": 11,
    "source_modified": "2025-12-01",
    "fetched_at": "2026-06-10T10:00:00Z"
   },
@@ -289,7 +289,7 @@
    "traces_json": [],
    "coverage": 0.6667,
    "lactose_free": 0,
-   "flags_version": 10,
+   "flags_version": 11,
    "source_modified": "2025-12-01",
    "fetched_at": "2026-06-10T10:00:00Z"
   },
@@ -380,7 +380,7 @@
    "traces_json": [],
    "coverage": 1.0,
    "lactose_free": 0,
-   "flags_version": 10,
+   "flags_version": 11,
    "source_modified": "2025-12-01",
    "fetched_at": "2026-06-10T10:00:00Z"
   },
@@ -433,7 +433,7 @@
    ],
    "coverage": 1.0,
    "lactose_free": 0,
-   "flags_version": 10,
+   "flags_version": 11,
    "source_modified": "2025-12-01",
    "fetched_at": "2026-06-10T10:00:00Z"
   }
@@ -1397,7 +1397,7 @@
    "cook_time_minutes": null,
    "rest_time_minutes": null,
    "total_time_minutes": null,
-   "flags_version": 10,
+   "flags_version": 11,
    "source_hash": "54a567b6a6b8f3302f3ae5437fd963d7b0dc0fd38b563f76d67cf5b9743e74ba",
    "written_at": "2026-06-10T10:00:00Z",
    "techniques_json": [],
@@ -1685,7 +1685,7 @@
    "rest_time_minutes": null,
    "total_time_minutes": 30,
    "image_path": null,
-   "flags_version": 10,
+   "flags_version": 11,
    "origin": null,
    "ingested_at": "2026-06-10T10:00:00Z",
    "tags_json": [
@@ -1926,7 +1926,7 @@
    "rest_time_minutes": null,
    "total_time_minutes": 35,
    "image_path": null,
-   "flags_version": 10,
+   "flags_version": 11,
    "origin": null,
    "ingested_at": "2026-06-10T10:00:00Z",
    "tags_json": [
@@ -2486,7 +2486,7 @@
    "rest_time_minutes": null,
    "total_time_minutes": 25,
    "image_path": null,
-   "flags_version": 10,
+   "flags_version": 11,
    "origin": null,
    "ingested_at": "2026-06-10T10:00:00Z",
    "tags_json": [
@@ -3166,7 +3166,7 @@
    "rest_time_minutes": null,
    "total_time_minutes": 75,
    "image_path": null,
-   "flags_version": 10,
+   "flags_version": 11,
    "origin": null,
    "ingested_at": "2026-06-10T10:00:00Z",
    "tags_json": [
@@ -3706,7 +3706,7 @@
    "rest_time_minutes": null,
    "total_time_minutes": 35,
    "image_path": null,
-   "flags_version": 10,
+   "flags_version": 11,
    "origin": null,
    "ingested_at": "2026-06-10T10:00:00Z",
    "tags_json": [

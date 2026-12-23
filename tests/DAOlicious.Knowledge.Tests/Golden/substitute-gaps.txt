@@ -757,6 +757,7 @@ Fructans makkaroni
 Fructans mandel schnecke
 Fructans mandelschnecke
 Fructans maultasche
+Fructans pirogge
 Fructans mehlschwitze
 Fructans mie
 Fructans mirepoix
@@ -812,6 +813,7 @@ Fructans spaghettini
 Fructans spekulatius
 Fructans spelz
 Fructans tagliatelle
+Fructans sauerteig
 Fructans teig
 Fructans toast
 Fructans topinambur
@@ -1148,6 +1150,8 @@ Gluten maultasche
 Wheat mandel schnecke
 Wheat mandelschnecke
 Wheat maultasche
+Gluten pirogge
+Wheat pirogge
 Gluten mehlschwitze
 Wheat mehlschwitze
 Gluten mie
@@ -1230,7 +1234,9 @@ Wheat spelz
 Wheat suppenwuerze
 Gluten tagliatelle
 Wheat tagliatelle
+Gluten sauerteig
 Gluten teig
+Wheat sauerteig
 Wheat teig
 Gluten butter blaetterteig
 Wheat butter blaetterteig
@@ -1266,6 +1272,7 @@ Gluten tortilla
 Wheat tortilla
 Gluten triticale
 Wheat triticale
+Rye triticale
 Gluten udon
 Gluten vitalgluten
 Wheat udon
@@ -1638,6 +1645,7 @@ Lactose pancake
 Lactose schokolinse
 Lactose scone
 Lactose smarties
+Lactose pirogge
 
 ## open: No substitute fixes LatexFruits for these entries yet (avocado, chestnut and cooking banana; "banane" and "kiwi" have berries).
 LatexFruits avocado

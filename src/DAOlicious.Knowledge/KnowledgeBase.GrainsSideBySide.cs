@@ -19,9 +19,16 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private Substitution? WithGrainOfTheFoodsBeside(Substitution swap, TraitEntry source, TraitMatch line, IReadOnlyList<FoodAtPlace> foods)
     {
-        if (foods.Count == 0 || swap.Fixes is not { } fixes || !fixes.Traits.HasFlag(FoodTraits.Gluten))
+        // A swap for the gluten looks at every grain of the line, one for the rye ("Dinkelmehl") at rye only.
+        if (foods.Count == 0 || swap.Fixes is not { } fixes || (fixes.Traits & (FoodTraits.Gluten | FoodTraits.Rye)) == FoodTraits.None)
         {
             return swap;
+        }
+
+        var isForGluten = fixes.Traits.HasFlag(FoodTraits.Gluten);
+        bool HoldsIt(FoodTraits contains, FoodTraits may)
+        {
+            return isForGluten ? contains.HasFlag(FoodTraits.Gluten) : (contains | may).HasFlag(FoodTraits.Rye);
         }
 
         var matches = foods.Select(f => traits.Match(f.Name)).ToList();
@@ -32,7 +39,7 @@ public sealed partial class KnowledgeBase
         for (var i = 0; i < foods.Count; i++)
         {
             // "Mehl und Weizenmehl" is one swap: the second food takes the same.
-            if (i == own || IsEatenWithGrain(source, foods[i].Name) || !matches[i].Contains.HasFlag(FoodTraits.Gluten)
+            if (i == own || IsEatenWithGrain(source, foods[i].Name) || !HoldsIt(matches[i].Contains, matches[i].MayContain)
                 || matches[i].HeadEntries.Any(TakesTheSameSwap)
                 || IsGrainOfTheProduct(source, foods, matches, own, i))
             {
@@ -42,7 +49,7 @@ public sealed partial class KnowledgeBase
             // The line knows what a word stands for ("Mehl für Kuchen und Spätzle"), the bare food does not.
             var keys = matches[i].Entries.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
             rest = line.EntriesInLine
-                .Where(e => keys.Contains(e.Key) && !TakesTheSameSwap(e) && e.Contains.HasFlag(FoodTraits.Gluten) && !BelongsTo(source, e, foods, own, i))
+                .Where(e => keys.Contains(e.Key) && !TakesTheSameSwap(e) && HoldsIt(e.Contains, e.MayContain) && !BelongsTo(source, e, foods, own, i))
                 .Aggregate(rest, (all, e) => all | e.Contains | e.MayContain);
         }
 

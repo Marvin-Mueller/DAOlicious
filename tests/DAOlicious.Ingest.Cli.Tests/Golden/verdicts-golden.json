@@ -3352,6 +3352,80 @@
         "Nickel": "Red: Haferflocken (no substitute)",
         "LatexFruits": "Yellow: Banane → Heidelbeeren, Kiwi → Rote Johannisbeeren"
       }
+    },
+    {
+      "id": "roggenbrot-topf",
+      "title": "Roggenbrot aus dem Topf",
+      "servings": 8,
+      "lines": [
+        "400 g Roggenmehl",
+        "100 g Weizenmehl",
+        "1 TL Salz",
+        "350 ml Wasser"
+      ],
+      "instructions": [
+        "Roggenmehl, Weizenmehl, Salz und Wasser zu einem Teig verrühren.",
+        "Im Topf 50 Minuten backen."
+      ],
+      "ingredients": [
+        {
+          "raw": "400 g Roggenmehl",
+          "canonical_name": "roggenmehl",
+          "amount": 400,
+          "unit": "g",
+          "role": "defining",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "100 g Weizenmehl",
+          "canonical_name": "weizenmehl",
+          "amount": 100,
+          "unit": "g",
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "1 TL Salz",
+          "canonical_name": "salz",
+          "amount": 1,
+          "unit": "tl",
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "350 ml Wasser",
+          "canonical_name": "wasser",
+          "amount": 350,
+          "unit": "ml",
+          "role": "garnish",
+          "context": "baking",
+          "heat": "heated"
+        }
+      ],
+      "expected": {
+        "default": "Yellow (uncertain): Roggenmehl, Weizenmehl",
+        "histamine": "Yellow (uncertain): Roggenmehl, Weizenmehl",
+        "histamine-not-fresh": "Yellow (uncertain): Roggenmehl, Weizenmehl",
+        "histamine-avoid-only": "Yellow (uncertain): Roggenmehl, Weizenmehl",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Green",
+        "vegan": "Green",
+        "gluten": "Yellow: Roggenmehl → Glutenfreie Mehlmischung, Weizenmehl → Glutenfreie Mehlmischung",
+        "default+vegan": "Yellow (uncertain): Roggenmehl, Weizenmehl",
+        "fructans-small-fine": "Yellow: Roggenmehl → Glutenfreie Mehlmischung, Weizenmehl → Glutenfreie Mehlmischung",
+        "own-experience": "Yellow (uncertain): Roggenmehl, Weizenmehl",
+        "household": "Yellow: Roggenmehl → Glutenfreie Mehlmischung, Weizenmehl → Glutenfreie Mehlmischung"
+      },
+      "avoid": {
+        "Gluten": "Yellow: Roggenmehl → Glutenfreie Mehlmischung, Weizenmehl → Glutenfreie Mehlmischung",
+        "Fructans": "Yellow: Roggenmehl → Glutenfreie Mehlmischung, Weizenmehl → Glutenfreie Mehlmischung",
+        "Wheat": "Yellow: Weizenmehl → Glutenfreie Mehlmischung ohne Weizenstärke",
+        "Rye": "Yellow: Roggenmehl → Dinkelmehl"
+      }
     }
   ]
 }

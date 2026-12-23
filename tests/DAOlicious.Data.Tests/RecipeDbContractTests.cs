@@ -146,6 +146,61 @@ public sealed class RecipeDbContractTests : IDisposable
         Assert.Equal("Milch", Assert.Single(reasons).DisplayName);
     }
 
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    public void ReadSide_ProductFromBeforeTheRyeTrait_IsNotFineForRye(int flagsVersion, bool mayBeRye)
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute($$"""
+                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
+                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at)
+                VALUES ('7610000000002', 'Flocken', 'Hof', '500 g', 'ok',
+                    '[{"raw": "Haferflocken", "canonical_name": "haferflocken", "percent": null, "nested": false}]',
+                    '[{"display_name": "Haferflocken", "role": "Defining", "histamine_class": "WellTolerated", "lactose": "None", "contains": ["Gluten"], "canonical_name": "haferflocken"}]',
+                    '[]', '[]', 1, 0, {{flagsVersion}}, 's', '2026-11-30T08:00:00+00:00', '2026-12-08T07:00:00+00:00')
+                """);
+        }
+
+        var product = new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000002");
+
+        Assert.NotNull(product);
+        var rye = new DAOlicious.Domain.IntoleranceSettings(false, false, true, Avoid: DAOlicious.Domain.FoodTraits.Rye);
+        var expected = mayBeRye ? DAOlicious.Domain.Verdict.Red : DAOlicious.Domain.Verdict.Green;
+        Assert.Equal(expected, ProductEvaluation.Evaluate(product, [rye]).Answer.Verdict);
+    }
+
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    public void ReadSide_WheatFromBeforeTheRyeTrait_LeavesRyeOpen(int flagsVersion, bool mayBeRye)
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute($$"""
+                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
+                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at)
+                VALUES ('7610000000003', 'Backmischung', 'Hof', '500 g', 'ok',
+                    '[{"raw": "Weizen-Roggenmehl", "canonical_name": "weizen-roggenmehl", "percent": null, "nested": false}]',
+                    '[{"display_name": "Weizen-Roggenmehl", "role": "Defining", "histamine_class": "WellTolerated", "lactose": "None", "contains": ["Gluten", "Wheat"], "canonical_name": "weizen-roggenmehl"}]',
+                    '[]', '["Gluten", "Wheat"]', 1, 0, {{flagsVersion}}, 's', '2026-11-30T08:00:00+00:00', '2026-12-08T07:00:00+00:00')
+                """);
+        }
+
+        var product = new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000003");
+
+        Assert.NotNull(product);
+        var rye = new DAOlicious.Domain.IntoleranceSettings(false, false, true, Avoid: DAOlicious.Domain.FoodTraits.Rye);
+        var answer = ProductEvaluation.Evaluate(product, [rye]).Answer;
+        Assert.Equal(mayBeRye ? DAOlicious.Domain.Verdict.Red : DAOlicious.Domain.Verdict.Green, answer.Verdict);
+        Assert.Equal(mayBeRye, answer.GlutenMayBeRye);
+    }
+
     [Fact]
     public void ReadSide_ProductDoses_MakeItYellow_WithTheSmallLineAsReason()
     {

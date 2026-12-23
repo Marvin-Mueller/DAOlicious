@@ -28,7 +28,7 @@ public sealed partial class PythonRecipeImporter
             background: true).ConfigureAwait(false);
         return outcome.IsSuccess
             ? ImportOutcome.Success(new TextRef("Homemade.Done"), recipeId)
-            : ImportOutcome.Failed(new TextRef("Homemade.Failed"));
+            : outcome.FailedAs(new TextRef("Homemade.Failed"));
     }
 
     /// <summary>

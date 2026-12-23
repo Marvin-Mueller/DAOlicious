@@ -59,7 +59,7 @@ public sealed partial class KnowledgeBase(
         ArgumentNullException.ThrowIfNull(canonicalName);
         canonicalName = AddingWords.Respell(canonicalName);
         var profile = AlternativesOf(canonicalName) is { } alternatives
-            ? EitherOrProfile(alternatives, rawText)
+            ? EitherOrProfile(canonicalName, alternatives, rawText)
             : SingleProfile(canonicalName, rawText);
         return WithHistamineOfWholeLine(profile, canonicalName, rawText);
     }
@@ -111,17 +111,12 @@ public sealed partial class KnowledgeBase(
         return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
 
-    private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods) => new(
-        foods.Min(h => h.Class),
-        foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
-        foods.Any(h => h.FreshnessDependent));
-
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
         var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         var histamine = sighi.IsSnackWithFlavourInText(TraitMatcher.WithoutExclusions(canonicalName), rawText)
-            ? null : HistamineOfSausageOrDish(match, canonicalName, rawText);
+            ? null : HistamineWithCompany(HistamineOfSausageOrDish(match, canonicalName, rawText), canonicalName, rawText);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
@@ -294,7 +289,7 @@ public sealed partial class KnowledgeBase(
         var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
         var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
-        var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(canonicalName);
+        var sideBySide = foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName);
 
         var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
 
@@ -311,8 +306,9 @@ public sealed partial class KnowledgeBase(
 
         Substitution? WithinItsFood(Substitution? swap, Func<string, bool> isItsFood)
         {
-            var settling = foods.Count < 2 || swap is null ? swap : SettlingOnlyItsFood(swap, foods, isItsFood);
-            return settling is null ? null : KeepingOtherPollen(settling, sideBySide, isItsFood);
+            swap = swap is null || foods.Count < 2 ? swap : SettlingOnlyItsFood(swap, foods, isItsFood);
+            swap = swap is null ? null : LeavingOtherHistamine(swap, sideBySide, isItsFood);
+            return swap is null ? null : KeepingOtherPollen(swap, sideBySide, isItsFood);
         }
 
         var labelCheck = match.MayContain == FoodTraits.None
@@ -337,7 +333,9 @@ public sealed partial class KnowledgeBase(
             }
 
             curated = [.. curated
-                .Select(s => SettlingOnlyItsFood(s, sideBySide, f => IsItsFood(s, f), keepLactose: foods.Count < 2))
+                .Select(s => foods.Count < 2 ? s : SettlingOnlyItsFood(s, foods, f => IsItsFood(s, f)))
+                .OfType<Substitution>()
+                .Select(s => SettlingOnlyItsFood(s, sideBySide, f => IsItsFood(s, f), keepLactose: true))
                 .OfType<Substitution>()
                 .Select(s => KeepingOtherPollen(s, sideBySide, f => IsItsFood(s, f)))];
         }
@@ -435,7 +433,7 @@ public sealed partial class KnowledgeBase(
 
     /// <summary>"Seitan-Salami" is no meat, so cooked ham is no swap for it, however well its histamine fits.</summary>
     private bool IsMeatForPlantProduct(Substitution swap, TraitMatch line) =>
-        line.Entries.Any(e => e.OfPlant)
+        line.Entries.Any(e => e.IsNoMeat)
         && !(line.Contains | line.MayContain).HasFlag(FoodTraits.Meat)
         && traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains.HasFlag(FoodTraits.Meat);
 
