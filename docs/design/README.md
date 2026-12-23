@@ -614,7 +614,7 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
 | < 768px (phone) | bottom tab bar | photo cards, two columns | one column, ingredients before the instructions |
 | ≥ 768px (tablet) | glass rail on the left | photo cards (auto-fill, min. 13rem) | one column at reading width (44rem), hero 16:9 |
 | ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | split like an open cookbook: the photo stands still on the left, the recipe scrolls on the right |
-| ≥ 1600px (wide) | rail | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
+| ≥ 1600px (wide) | rail | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, no overall limit: the photo takes 46 % of the width beside the rail, the text column at most 47.5rem |
 
 Forms and text pages (import, settings, status, `/design`) stay at
 reading width (`.narrow`), on desktop too: wide input fields read poorly.

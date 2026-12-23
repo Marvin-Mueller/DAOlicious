@@ -31,8 +31,10 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
 3. **Top bars.** These use the iOS scroll edge effect: no slab, just one mask that blurs and
    fades the content under the bar. The five places have a large title that turns into a
    compact one once it has scrolled away. Sub-pages have a compact bar with a round back
-   button that is always visible. There is no logo row: the logo appears only on first
-   start, on pull to refresh, on an empty search and at the bottom of the help.
+   button that is always visible. Pages with the tab bar or rail have no logo row. The logo
+   appears only on first start and sign-in, on pull to refresh, in empty and error states
+   without a drawing of their own, at the bottom of the help, and with the app name in the
+   top bar of pages without a tab bar or rail (such as the help).
 4. **Tab bar.** It shrinks to one round button when you scroll down. It comes back only near
    the point where it shrank, at the top of the page, or on a tap, as the prototype does,
    not on every short scroll up. Tapping the active tab scrolls to the top. From 48rem the
@@ -69,7 +71,8 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
 - Dishes on the week plan keep "Verschieben" instead of drag: a day is a choice, not a
   place in a list. Drag (SortableJS) is only for hand-ordered lists (walking order,
   ingredients and steps in the recipe form).
-- Swiping a shopping row only ticks it off.
+- Swiping a shopping row to the right ticks it off. Only a line someone typed in can be
+  swiped away to the left (with undo); the others belong to a recipe.
 - There is no shake on a refused passkey, because that dialog belongs to the system.
 - The prototype's "Versteckte Extras" list, its demo buttons and a birthday easter egg
   (it would need a birth date) are not built. The easter eggs that are built are described
