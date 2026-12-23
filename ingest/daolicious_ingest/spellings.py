@@ -218,11 +218,16 @@ _SEASONING_STEP_RE = re.compile(
     r"(?:^|[,;/&+]|\bund\b|\bu\.)\s*(?:(?!(?:nicht|mit)\b)[a-zäöüß]+\s+)*(?:mit\s+[^,;]+\s)?"
     r"[Gg]e(?:pfeffer|würz|wuerz)t(?![^\W\d_])"
 )
+_PEPPER_RE = re.compile(r"\bpfeffer\b", re.IGNORECASE)
+_LEFT_OUT_RE = re.compile(r"\b(?:ohne|kein\w*|nicht)\b[^,;]*", re.IGNORECASE)
 
 
 def is_seasoned(note: str) -> bool:
     """Whether a note names pepper or spice: salt next to it is what the cook adds, no curing."""
-    return _SEASONING_STEP_RE.search(note) is not None
+    return (
+        _SEASONING_STEP_RE.search(note) is not None
+        or _PEPPER_RE.search(_LEFT_OUT_RE.sub("", note)) is not None
+    )
 
 
 def colour_in_front(text: str) -> str:

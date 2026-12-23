@@ -241,6 +241,18 @@ public class FishHistamineTests
     public void OtherSaucesAndPlants_DoNotTakeTheRatingOfMustard(string name) =>
         Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(name, name)?.Histamine.Class);
 
+    [Theory]
+    [InlineData("Lachs gewürzt und gesalzene Butter", "Lachs und Butter")]
+    [InlineData("Lachs mit Pfeffer gewürzt und gesalzene Butter", "Lachs und Butter")]
+    [InlineData("Forelle gepfeffert & gesalzene Mandeln", "Forelle und Mandeln")]
+    [InlineData("Tofu gewürzt und gesalzene Butter", "Tofu und Butter")]
+    [InlineData("Garnelen gewürzt und gesalzene Butter", "Garnelen und Butter")]
+    public void SeasonedFoodBesideASaltedOne_KeepsItsRatingAndItsGap(string name, string plain)
+    {
+        Assert.Equal(Kb.LookupProfile(plain, plain)?.Histamine.Class, Kb.LookupProfile(name, name)?.Histamine.Class);
+        Assert.Equal(Kb.GapOf(plain, plain), Kb.GapOf(name, name));
+    }
+
     [Fact]
     public void SauceForCuredFish_KeepsTheFishItIsMadeOf() =>
         Assert.Equal(ToleranceClass.Avoid, Histamine("Sardellensauce für Gravlax").Class);

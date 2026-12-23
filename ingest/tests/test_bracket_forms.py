@@ -28,6 +28,12 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("1 Goldbrasse (gesalzen)", "gesalzene goldbrasse"),
         ("4 Heringe (gesalzen)", "gesalzener hering"),
         ("200 g Fisch (gesalzen)", "gesalzene fische"),
+        ("200 g Kabeljau (Bio, gesalzen)", "gesalzener kabeljau"),
+        ("200 g Kabeljau (aus Norwegen, gesalzen)", "gesalzener kabeljau"),
+        ("200 g Kabeljau (getrocknet und gesalzen)", "gesalzener kabeljau"),
+        ("200 g Lachs (gesalzen, ohne Pfeffer)", "gesalzener lachs"),
+        ("200 g Lachs (geräuchert, mit Pfeffer)", "räucherlachs"),
+        ("200 g Lachs (geräuchert, ersatzweise Tofu)", "räucherlachs"),
         ("200 g Tomaten (getrocknet, in Öl)", "getrocknete tomaten"),
         ("200 g Rindfleisch (mariniert)", "mariniertes rindfleisch"),
         ("200 g Lachs (geräuchert) und 1 Gurke", "räucherlachs und 1 gurke"),
@@ -57,6 +63,15 @@ def test_form_in_brackets_names_the_food(line: str, name: str) -> None:
         ("200 g Lachs, gepfeffert und gesalzen", "lachs"),
         ("200 g Lachs, gesalzen und gepfeffert", "lachs"),
         ("200 g Lachs, gesalzen und mit Pfeffer gewürzt", "lachs"),
+        ("200 g Lachs (gesalzen und mit Pfeffer bestreut)", "lachs"),
+        ("200 g Lachs (mit Pfeffer, gesalzen)", "lachs"),
+        ("200 g Lachs (gesalzen, Pfeffer)", "lachs"),
+        ("200 g Lachs, gesalzen, mit Pfeffer", "lachs"),
+        ("200 g Lachs (gewaschen, gesalzen)", "lachs"),
+        ("200 g Fischfilet (gesäubert, gesäuert, gesalzen)", "fischfilet"),
+        ("200 g Fischfilet (mit Zitrone beträufelt, gesalzen)", "fischfilet"),
+        ("200 g Kabeljau (gewaschen, trocken getupft, gesalzen)", "kabeljau"),
+        ("200 g Kabeljau (frisch, gesalzen)", "kabeljau"),
         ("200 g Lachs (leicht gesalzen)", "lachs"),
         ("200 g Lachs (mild gesalzen)", "lachs"),
         ("200 g Lachs (in Streifen)", "lachs"),
@@ -67,6 +82,23 @@ def test_form_in_brackets_names_the_food(line: str, name: str) -> None:
     ],
 )
 def test_other_notes_leave_the_food_as_it_is(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("100 g Speck (alternativ Tofu, geräuchert)", "speck oder tofu"),
+        ("200 g Lachs (alternativ Forelle, geräuchert)", "lachs oder räucherforelle"),
+        ("200 g Rindfleisch (alternativ Tofu, mariniert)", "rindfleisch oder tofu"),
+        ("200 g Gurken (alternativ Sellerie, eingelegt)", "gurken oder sellerie"),
+        ("100 g Speck (ersatzweise Tofu, geräuchert)", "speck"),
+        ("100 g Speck (wahlweise Tofu, geräuchert)", "speck"),
+        ("100 g Speck (alternativ: Tofu, geräuchert)", "speck"),
+        ("100 g Speck (Alternative: Tofu, geräuchert)", "speck"),
+    ],
+)
+def test_the_form_of_another_food_in_the_bracket_stays_with_it(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
 
 
