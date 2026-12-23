@@ -73,6 +73,12 @@
     border-top: 1px solid var(--color-ink);
 }
 
+/* How strict the line is: a line of its own, so staff do not read past it. */
+.allergy-card__traces {
+    display: block;
+    font-weight: var(--weight-strong);
+}
+
 .allergy-card__ask > summary {
     display: flex;
     align-items: center;
