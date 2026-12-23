@@ -89,11 +89,12 @@ test('While the page is pulled, the recipe dock stays on screen', async ({ page,
   await page.goto('/');
   await page.goto('/recipe/green-haehnchen-reis');
   const dock = page.locator('.section-dock');
-  // The dock slides in when the page opens: measure once it stands still.
-  let before = await dock.boundingBox();
+  // The dock slides in when the page opens: measure once it stands still. The first look only
+  // starts the comparison, two looks at once would also agree while it moves.
+  let before: Awaited<ReturnType<typeof dock.boundingBox>> = null;
   await expect.poll(async () => {
     const now = await dock.boundingBox();
-    const still = now?.y === before?.y;
+    const still = now !== null && now.y === before?.y;
     before = now;
     return still;
   }, { intervals: [200] }).toBe(true);

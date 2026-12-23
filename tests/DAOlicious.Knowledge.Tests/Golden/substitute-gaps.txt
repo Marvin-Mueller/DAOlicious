@@ -454,6 +454,8 @@ Alcohol zwetschgenwasser
 Almond amaretti
 Almond cantucci
 Almond frangipane
+Almond leckerli
+Almond zuercherleckerli
 Almond mandel schnecke
 Almond mandeleis
 Almond mandelmilch
@@ -523,10 +525,9 @@ BirchPollenFoods zwetsch
 BirchPollenFoods donut pfirsich
 BirchPollenFoods donutpfirsich
 
-## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes; sarrasin names the grain in French recipes).
+## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes).
 Buckwheat heidensterz
 Buckwheat pizzoccheri
-Buckwheat sarrasin
 
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
 Cashew cashewmilch
@@ -576,6 +577,7 @@ Egg glutenfreies buttergipfeli
 Egg glutenfreies croissant
 Egg glutenfreies gipfeli
 Egg grana
+Egg haselnussleckerli
 Egg hollandaise
 Egg japonais
 Egg knoepfle
@@ -688,6 +690,7 @@ Fructans hasenohr
 Fructans hefe schnecke
 Fructans hefeschnecke
 Fructans honigkuchen
+Fructans honigleckerli
 Fructans inulin
 Fructans kamut
 Fructans khorasan
@@ -698,6 +701,8 @@ Fructans kuchenteig
 Fructans lasagne
 Fructans laugen
 Fructans lebkuchen
+Fructans leckerli
+Fructans bratplaetzchen
 Fructans linguine
 Fructans maccheroni
 Fructans magenbrot
@@ -873,6 +878,7 @@ Fructose apfel
 Fructose apfel schnecke
 Fructose apfeldicksaft
 Fructose apfelschnecke
+Fructose bernerleckerli
 Fructose birne
 Fructose birnel
 Fructose birnendicksaft
@@ -884,8 +890,11 @@ Fructose fruktoseglukose
 Fructose getrocknete feige
 Fructose getrocknete feigen
 Fructose golden delicious
+Fructose haselnussleckerli
 Fructose honigkuchen
+Fructose honigleckerli
 Fructose korinthe
+Fructose leckerli
 Fructose mango
 Fructose mehlbirne
 Fructose mehlbirnen
@@ -921,6 +930,12 @@ Gluten hasenoehr
 Gluten hasenohr
 Gluten hefe schnecke
 Gluten hefeschnecke
+Gluten honigleckerli
+Wheat honigleckerli
+Gluten leckerli
+Gluten bratplaetzchen
+Wheat bratplaetzchen
+Wheat leckerli
 Gluten mandel schnecke
 Gluten mandelschnecke
 Gluten mohn schnecke
@@ -1447,12 +1462,17 @@ GrassPollenFoods tonkatsudip
 Hazelnut gianduja
 Hazelnut haselnuss schnecke
 Hazelnut haselnusseis
+Hazelnut haselnussleckerli
 Hazelnut haselnussoel
 Hazelnut haselnussschnecke
 Hazelnut nutella
 
 ## open: No substitute fixes Honey for these entries yet.
+Honey bernerleckerli
+Honey haselnussleckerli
 Honey honigkuchen
+Honey honigleckerli
+Honey leckerli
 Honey met
 
 ## open: No substitute fixes Lactose for these entries yet (backlog plant-dairy-swaps).
@@ -2061,6 +2081,7 @@ Nickel haselnuss
 Nickel haselnuss schnecke
 Nickel haselnussbutter
 Nickel haselnusseis
+Nickel haselnussleckerli
 Nickel haselnussmehl
 Nickel haselnussmus
 Nickel haselnussschnecke
@@ -2078,6 +2099,8 @@ Nickel kakaobohne
 Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
+Nickel leckerli
+Nickel zuercherleckerli
 Nickel linse
 Nickel linsenhack
 Nickel linsenmehl
@@ -2123,7 +2146,6 @@ Nickel pekannuss
 Nickel pistazie
 Nickel pistazieneis
 Nickel pizzoccheri
-Nickel sarrasin
 Nickel schoko schnecke
 Nickel schokobohne
 Nickel schokoladenbohne
@@ -2307,6 +2329,7 @@ Salicylates anis
 Salicylates apfelminze
 Salicylates aprikosen getrocknet
 Salicylates backpflaume
+Salicylates bernerleckerli
 Salicylates bockshornklee
 Salicylates brombeere
 Salicylates cava
@@ -2334,7 +2357,9 @@ Salicylates ginger beer
 Salicylates gingerbeer
 Salicylates gruener tee
 Salicylates gruentee
+Salicylates haselnussleckerli
 Salicylates honigkuchen
+Salicylates honigleckerli
 Salicylates ingwer
 Salicylates ingwerguetzli
 Salicylates glutenfreie ingwerkekse
@@ -2347,6 +2372,9 @@ Salicylates kreuzkuemmel
 Salicylates kumin
 Salicylates kurkuma
 Salicylates lebkuchengewuerz
+Salicylates leckerli
+Salicylates leckerligewuerz
+Salicylates plaetzchengewuerz
 Salicylates madeira
 Salicylates marsala
 Salicylates matcha
@@ -2529,10 +2557,13 @@ TreeNuts frangipane
 TreeNuts gianduja
 TreeNuts haselnuss schnecke
 TreeNuts haselnusseis
+TreeNuts haselnussleckerli
 TreeNuts haselnussoel
 TreeNuts haselnussschnecke
 TreeNuts japonais
 TreeNuts krokant
+TreeNuts leckerli
+TreeNuts zuercherleckerli
 TreeNuts macadamiaoel
 TreeNuts mandel schnecke
 TreeNuts mandeleis

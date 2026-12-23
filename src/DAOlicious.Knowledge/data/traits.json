@@ -19,6 +19,7 @@
   //   [GFB]  Labels of gluten-free croissants and Swiss gluten-free Zopf recipes (gf-bakery-swaps)
   //   [FBW]  Austrian food code B 18 (bakery wares) and product and recipe ingredient lists of filled
   //          bakes and chicken nuggets (filled-bakery-names)
+  //   [LKB]  Labels, recipes and dictionary entries of Plätzchen, potato patties and Swiss Leckerli (swiss-biscuit-names)
   //   [UDA]  Labels, recipes and product specifications of everyday bakes, meats and milk foods whose
   //          name hides the allergen (unknown-dishes-allergens)
   //   [INS]  EU novel food authorisations of edible insects (Implementing Regulations (EU)
@@ -191,7 +192,7 @@
   "plantSubstitutes": [
     // Margarine, and bakes and doughs whose butter becomes margarine.
     { "replaces": ["Milk"], "may": ["Soy"],
-      "keys": ["margarine", "butterkeks", "butterguetzli", "buttergipfeli", "butterzopf", "sable", "mailaenderli", "weggli", "butterblaetterteig",
+      "keys": ["margarine", "butterkeks", "butterguetzli", "butterplaetzchen", "buttergipfeli", "butterzopf", "sable", "mailaenderli", "weggli", "butterblaetterteig",
         "butterkuchenteig", "buttermuerbeteig", "butter blaetterteig", "butter kuchenteig", "butter muerbeteig"] },
     { "replaces": ["Milk"], "flavoured": true,
       "keys": ["pudding", "eis", "speiseeis", "glace", "vanilleeis", "schokoladeneis", "schokoeis", "sahneeis", "milcheis", "softeis", "eiscreme",
@@ -223,8 +224,8 @@
     // wheat allergy: the entries below keep "Wheat" although "glutenfrei" removes the gluten.
     { "key": "weizen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
     { "key": "buchweizen",  "match": "part",   "contains": ["Nickel", "Buckwheat"], "note": "Knotweed family, gluten-free [DZG]; an allergen of its own, not on the EU list [BW]",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
-                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weizenstaerke", "match": "part", "contains": ["Gluten", "Wheat"], "grain": "Dough", "note": "Starch carries no fructans [FOD]",
       "alternatives": [ { "toDisplay": "Maisstärke", "toCanonical": "maisstaerke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat"], "note": "Bindet und lockert wie Weizenstärke, gleiche Menge." } ] },
     { "key": "glutenfreie weizenstaerke", "match": "word", "contains": ["Wheat"], "note": "Codex wheat starch: gluten-free, still wheat [BFR]", "alternativesOf": "weizenstaerke" },
@@ -305,9 +306,14 @@
         { "toDisplay": "Glutenfreie Mehlmischung ohne Weizenstärke", "toCanonical": "glutenfreie mehlmischung", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Backverhalten anders; Mischungen mit Bindemittel nehmen. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
     // gluten-free flours and starches (swallow "mehl")
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
+    { "key": "buchweizenkorn", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizenkoerner", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizengruetze", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizenflocke", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizenvollkornmehl", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizenmehl" },
     { "key": "buchweizenmehl",      "match": "part", "contains": ["Nickel", "Buckwheat"],
       "alternatives": [
-        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "reismehl",            "match": "part" },
     { "key": "maismehl",            "match": "part" },
     { "key": "kartoffelmehl",       "match": "part",   "contains": ["Nightshades"] },
@@ -411,9 +417,32 @@
       "alternatives": [ { "toDisplay": "Glutenfreie Ingwerkekse", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; der Ingwer bleibt." },
                         { "toDisplay": "Glutenfreie Ingwerkekse ohne Weizenstärke", "toCanonical": "glutenfreie ingwerkekse", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware; der Ingwer bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
     { "key": "ingwerguetzli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg", "Soy"], "alternativesOf": "ingwerkeks" },
-    { "key": "ingwerplaetzchen","match": "part","contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg", "Soy"], "alternativesOf": "ingwerkeks" },
+    { "key": "ingwerplaetzchen","match": "part","contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true,
+      "alternatives": [ { "toDisplay": "Glutenfreie Ingwerplätzchen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; der Ingwer bleibt." },
+                        { "toDisplay": "Glutenfreie Ingwerplätzchen ohne Weizenstärke", "toCanonical": "glutenfreie ingwerplätzchen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware; der Ingwer bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
     { "key": "guetzli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"], "note": "Swiss word for biscuits (Keks)", "alternativesOf": "keks" },
     { "key": "butterguetzli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Soy"], "lactose": "Low", "alternativesOf": "butterkeks" },
+    // "Plätzchen" is any small sweet bake, nut biscuits and macaroons included [LKB], so nuts depend on the
+    // product, unlike for "keks". Potato patties of the same name are a fried side dish, like "reibekuchen";
+    // Patties.cs joins their spellings ("Kartoffel-Plätzchen").
+    { "key": "plaetzchen",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Small sweet biscuits",
+      "alternatives": [ { "toDisplay": "Glutenfreie Plätzchen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Kann glutenfreie Weizenstärke enthalten: bei Weizenallergie nicht geeignet." },
+                        { "toDisplay": "Glutenfreie Plätzchen ohne Weizenstärke", "toCanonical": "glutenfreie plätzchen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
+    { "key": "butterplaetzchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "alternativesOf": "butterkeks" },
+    { "key": "kartoffelplaetzchen", "match": "part", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried potato patty, bound with egg and flour, crumbs or starch [LKB]",
+      "alternatives": [ { "toDisplay": "Süsskartoffelplätzchen", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." } ] },
+    { "key": "reibeplaetzchen", "match": "part", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true, "alternativesOf": "kartoffelplaetzchen", "note": "Potato pancake, another word for Reibekuchen" },
+    { "key": "suesskartoffelplaetzchen", "match": "part", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Like potato patties, but sweet potato is no nightshade" },
+    { "key": "bratplaetzchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Fried patty of meat, fish or vegetables, bound with crumbs or flour [LKB]; Patties.cs folds \"Fischplätzchen\" and the like onto it" },
+    { "key": "plaetzchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix like Lebkuchengewürz" },
+    // Leckerli are Basler Leckerli unless the name says otherwise [LKB]; Leckerlis.cs folds the spellings
+    // ("Läckerli", "Haselnuss-Leckerli") onto these keys. No source has milk or egg in the Basel ones.
+    { "key": "leckerli",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel", "Honey", "Fructose", "Salicylates"], "may": ["Hazelnut", "Walnut", "Sulphites", "Alcohol"], "bake": true, "note": "Basler Leckerli: honey, almonds, candied peel, spices, mostly Kirsch" },
+    { "key": "haselnussleckerli", "match": "part", "contains": ["TreeNuts", "Hazelnut", "Nickel", "Egg", "Honey", "Fructose", "Salicylates"], "may": ["Almond", "Gluten", "Wheat", "Fructans", "Sulphites", "Alcohol"], "bake": true, "note": "From Bern: ground hazelnuts bound with egg white, little or no flour" },
+    { "key": "honigleckerli", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Honey", "Fructose", "Salicylates"], "may": ["TreeNuts", "Nickel", "Milk", "Egg", "Soy", "Sulphites", "Alcohol"], "lactose": "Low", "bake": true, "note": "Honey gingerbread; nuts and milk only in some" },
+    { "key": "bernerleckerli", "match": "part", "contains": ["Honey", "Fructose", "Salicylates"], "may": ["TreeNuts", "Nickel", "Gluten", "Wheat", "Fructans", "Milk", "Egg", "Soy", "Sulphites", "Alcohol"], "lactose": "Low", "bake": true, "note": "Either the hazelnut or the honey kind" },
+    { "key": "zuercherleckerli", "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Hazelnut", "Pistachio", "Honey", "Fructose", "Sorbitol", "Salicylates", "Egg", "Gluten", "Wheat", "Fructans"], "bake": true, "note": "Pressed almond paste; the label read has rice flour, others may differ" },
+    { "key": "leckerligewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix like Lebkuchengewürz" },
     // Swiss bakery names (bakery-words, accuracy audit 2026-12-10; [BAK]). Every one is
     // a wheat dough (DZG); milk, egg or nuts only where every usual recipe has them, else "may".
     { "key": "broetli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"], "note": "Swiss word for bread rolls (Brötchen)", "alternativesOf": "broetchen" },
@@ -756,10 +785,15 @@
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
     { "key": "soba",        "match": "part",   "contains": ["Nickel", "Buckwheat"], "may": ["Gluten", "Wheat"], "note": "Buckwheat noodles, often mixed with wheat flour",
       "alternatives": [
-        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat", "Histamine"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "sobanudel", "match": "part", "contains": ["Nickel", "Buckwheat", "Gluten", "Wheat", "Fructans"], "may": ["Egg"], "note": "Joined word, so the swap is not only the one of \"nudel\", which would keep the buckwheat [FSC]",
+      "alternatives": [
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans", "Nickel", "Buckwheat", "Histamine"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "soba nudel",  "match": "part", "together": true, "contains": ["Nickel", "Buckwheat", "Gluten", "Wheat", "Fructans"], "may": ["Egg"], "alternativesOf": "sobanudel" },
+    { "key": "buchweizen nudel", "match": "part", "together": true, "contains": ["Nickel", "Buckwheat", "Gluten", "Wheat", "Fructans"], "may": ["Egg"], "alternativesOf": "sobanudel", "note": "Often mixed with wheat flour" },
     { "key": "buchweizennudel", "match": "part", "contains": ["Nickel", "Buckwheat"], "may": ["Gluten", "Wheat"], "note": "Like soba, often mixed with wheat flour",
       "alternatives": [
-        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat", "Histamine"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "knoedel",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Milk", "Fructans"] },
     { "key": "semmelknoedel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "kloesse",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Fructans"] },
@@ -776,16 +810,16 @@
     { "key": "galette",     "match": "prefix", "may": ["Buckwheat"] },
     { "key": "blini",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Buckwheat"], "lactose": "High" },
     { "key": "kascha",      "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
-                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "kasha",       "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
-                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "pizzoccheri", "match": "part",   "contains": ["Buckwheat", "Nickel", "Gluten", "Wheat", "Fructans"], "note": "Valtellina pasta of buckwheat and wheat flour" },
-    { "key": "sarrasin",    "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "French for buckwheat" },
+    { "key": "sarrasin",    "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "French for buckwheat", "alternativesOf": "buchweizen" },
     { "key": "heidenmehl",  "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Austrian for buckwheat flour",
       "alternatives": [
-        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "heidensterz", "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Styrian buckwheat dish" },
     { "key": "krokette",    "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Egg", "Milk", "Fructans", "Nightshades"] },
     { "key": "tortilla chips", "match": "word", "note": "Corn chips" },
@@ -2568,19 +2602,19 @@
     { "key": "kalb",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbs",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbsnuss",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "note": "Veal cut, not a nut" },
-    { "key": "kalbsleberwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"],
+    { "key": "kalbsleberwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
     // Veal sausages: "Kalbs-" names the main meat, not the only one. A veal bratwurst usually
     // carries pork bacon and milk, so the species must not cancel the sausage's "may be pork".
     // The St. Galler Bratwurst IGP (also as "Kalbsbratwurst") always
     // has pork meat, pork bacon and milk in the filling, celery and onion are optional [PDO].
-    { "key": "kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbs bratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbs bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
-    { "key": "kalbswurst",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
-    { "key": "kalbswuerst", "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbs bratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbs bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "bratwurst" },
+    { "key": "kalbswurst",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
+    { "key": "kalbswuerst", "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
     { "key": "galler bratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low",
       "alternatives": [
         // Vegan, not vegetarian: vegetarian sausages may be made with milk [PLS].
@@ -2885,19 +2919,23 @@
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen, Ei oder Milch." },
         { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "chipolata", "match": "part", "meatForm": true, "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
+    { "key": "cipollata", "match": "part", "meatForm": true, "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
     { "key": "mett",        "match": "prefix", "meatForm": true, "contains": ["Meat", "Pork"] },
     { "key": "cervelat",    "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     { "key": "landjaeger",  "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     // Swiss sausages and sausage meat [WURST]: "Wienerli" are pork, beef, bacon and pork rind in
     // sheep casing, but poultry and beef ones exist, so "may be pork" like any sausage. "Brät"
-    // is bratwurst meat: veal or pork with bacon, often with milk protein.
+    // is bratwurst meat: veal or pork with bacon, often with milk protein. SausageNames.cs reads
+    // "Wiener", "Frankfurter" and "Cervelas" as "wienerli" and "cervelat"; one of poultry is mammal
+    // meat only by its casing or fat (TraitMatcher.PoultrySausages.cs).
     { "key": "wienerli",    "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true, "alternativesOf": "wurst" },
-    { "key": "kalbswienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "kalbswienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
+    { "key": "kalbs wienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "wurst" },
     { "key": "braet",       "match": "word", "meatForm": true,   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Sehr fein gehackt und gut gekühlt; mit nassen Händen zu Kügeli formen. Magerer und lockerer als Brät." } ] },
     { "key": "braetkuegel", "match": "part",   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
-    { "key": "kalbsbraet",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "braet" },
+    { "key": "kalbsbraet",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
     { "key": "aufschnitt",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "nduja",       "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "pastrami",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
@@ -3240,7 +3278,7 @@
     // Meat names of the same audit: Salsiz is a raw sausage of beef and mostly pork, Rippli
     // are cured pork ribs (Kulinarisches Erbe der Schweiz). Most wasabi pastes contain
     // mustard flour next to horseradish (product labels).
-    { "key": "salsiz",      "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
+    { "key": "salsiz",      "match": "part", "meatForm": true, "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     { "key": "rippli",      "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "wasabi",      "match": "part",   "may": ["Mustard"] },
     // Hidden in processed ingredients [FM][EUZ]. EU labelling: a syrup with more than 50 %

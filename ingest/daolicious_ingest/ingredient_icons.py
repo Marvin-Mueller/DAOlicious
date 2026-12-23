@@ -21,7 +21,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest.departments import content_words, normalize, stem_in
+from daolicious_ingest.departments import content_words, normalize, stem_in, without_purpose
 
 _VOCABULARY = Path(__file__).with_name("ingredient_icons.json")
 #: Marks a ``none`` stem in the stem table: known, but no icon.
@@ -62,8 +62,13 @@ def icon_ids() -> frozenset[str]:
 
 
 def _match(name: str | None) -> str | None:
-    """The longest matching stem's id (``""`` for a ``none`` stem); None when nothing matches."""
-    words = content_words(name)
+    """The longest matching stem's id (``""`` for a ``none`` stem); None when nothing matches.
+    What a food is for ("Butter für Plätzchen") counts only when nothing in front matches."""
+    food = _match_words(content_words(without_purpose(name)))
+    return _match_words(content_words(name)) if food is None else food
+
+
+def _match_words(words: list[str]) -> str | None:
     if not words:
         return None
     animal = _longest([_CUT.sub("", word) for word in words])

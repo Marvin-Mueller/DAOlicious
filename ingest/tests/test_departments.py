@@ -59,6 +59,52 @@ def test_unknown_or_empty_lands_in_other(name: str | None) -> None:
     assert department_of(name) == OTHER
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "wiener",
+        "geflügel-wiener",
+        "wiener vom rind",
+        "Wienerle",
+        "frankfurterli",
+        "servelas",
+        "poulet-cervelas",
+        "Wiener 200 g",
+        "Wiener am Stück",
+        "Wiener extra dick",
+        "Wiener für Hot Dogs",
+    ],
+)
+def test_sausages_named_after_a_city_are_meat(name: str) -> None:
+    assert department_of(name) == "meat-fish"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("wiener boden", OTHER),
+        ("wiener brötchen", "bakery"),
+        ("frankfurter kranz", OTHER),
+        ("cervelasalat", "produce"),
+        ("Tortenboden, Wiener", OTHER),
+        ("Tortenboden (Wiener)", OTHER),
+        ("Wiener Bio-Griessler", department_of("Griessler")),
+        ("Frankfurter Bio Kräuter", department_of("Kräuter")),
+        ("Wiener extra griffiges Mehl", department_of("Mehl")),
+        ("Senf für Wiener", department_of("Senf")),
+        ("Senf für 4 heiße Wiener und Frankfurter", department_of("Senf")),
+        ("Semmeln für Wiener", department_of("Semmeln")),
+        ("Semmeln für Servelas", department_of("Semmeln")),
+        ("Brötchen (Wiener)", "bakery"),
+        ("Frankfurter 7 Kräuter", department_of("Kräuter")),
+        ("Kräuter, Frankfurter", department_of("Kräuter")),
+        ("Grüne Soße (Frankfurter)", department_of("Grüne Soße")),
+    ],
+)
+def test_a_city_word_before_another_food_is_no_sausage(name: str, expected: str) -> None:
+    assert department_of(name) == expected
+
+
 def test_short_stems_match_whole_words_only() -> None:
     # "ei" must not catch every word ending in -ei.
     assert department_of("Ei") == "dairy"
@@ -89,6 +135,22 @@ def test_a_finished_bake_counts_only_without_another_food() -> None:
     assert department_of("Butter für Kuchen") == "dairy"
     assert department_of("Öl für die Nuggets") == "pantry"
     assert department_of("Reiskuchen") == "other"
+
+
+def test_the_purpose_of_a_line_does_not_pick_the_shelf() -> None:
+    assert department_of("Butter für Plätzchen") == "dairy"
+    assert department_of("Butter für Guetzli") == "dairy"
+    assert department_of("Erbsen für Suppe tiefgekühlt") == "frozen"
+    assert department_of("Papier für Kekse") == "pantry"
+
+
+def test_every_spelling_of_a_patty_and_a_spice_lands_on_one_shelf() -> None:
+    patties = ("Kartoffelplätzchen", "Süßkartoffel-Plätzchen", "Reibe-Plätzchen", "Fisch Plätzchen")
+    for name in patties:
+        assert department_of(name) == "chilled", name
+    for name in ("Leckerli-Gewürz", "Leckerligewürz", "Plätzchen-Gewürz"):
+        assert department_of(name) == "spices", name
+    assert department_of("Mandelplätzchen") == "pantry"
 
 
 def test_a_frozen_bake_is_found_by_the_written_line() -> None:

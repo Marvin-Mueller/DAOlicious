@@ -24,7 +24,12 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest.spellings import fold_cured_fish_sauce, fold_fish_spice, fold_other_caviar
+from daolicious_ingest.spellings import (
+    fold_cured_fish_sauce,
+    fold_fish_spice,
+    fold_other_caviar,
+    fold_sausage,
+)
 
 OTHER = "other"
 FROZEN = "frozen"
@@ -44,6 +49,8 @@ _BETWEEN_FOODS = re.compile(
     r"|(?:(?<=lachs)|(?<=lax))\s+(?=honig|senf|dill)",
     re.IGNORECASE,
 )
+#: What a food is bought for ("Butter für Plätzchen"): only the food in front says where it stands.
+_PURPOSE = re.compile(r"(?<=\S)\s+(?:für|fuer)\s[^,;:/()+&]*", re.IGNORECASE)
 #: "glutenfrei": the word says what is missing.
 FREE_ENDING = r"frei(?:e|er|es|en|em)?"
 _FREE_ADJECTIVE = re.compile(rf"{FREE_ENDING}$")
@@ -97,10 +104,15 @@ def content_words(name: str | None) -> list[str]:
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
     parts = (
         fold_other_caviar(fold_fish_spice(fold_cured_fish_sauce(normalize(part))))
-        for part in _BETWEEN_FOODS.split(name or "")
+        for part in _BETWEEN_FOODS.split(fold_sausage(name or ""))
     )
     words = " ".join(parts).split(" ")
     return [word for word in words if word and not _FREE_ADJECTIVE.search(word)]
+
+
+def without_purpose(name: str | None) -> str:
+    """The name without what the food is for: "Butter für Plätzchen" is butter."""
+    return _PURPOSE.sub(" ", name or "")
 
 
 def stem_in(words: list[str], stem: str) -> bool:
@@ -117,8 +129,16 @@ def department_of(name: str | None) -> str:
 
 
 def _ranked_department(name: str | None) -> tuple[int, str]:
-    """The department with the length of its stem; 0 for a finished bake and for no match."""
-    words = content_words(name)
+    """The department with the length of its stem; 0 for a finished bake and for no match.
+    The purpose of a line counts only when it says frozen or nothing in front of it is known."""
+    whole = _rank_words(content_words(name))
+    if whole[1] == FROZEN:
+        return whole
+    food = _rank_words(content_words(without_purpose(name)))
+    return whole if food[1] == OTHER else food
+
+
+def _rank_words(words: list[str]) -> tuple[int, str]:
     if not words:
         return 0, OTHER
     best: tuple[int, str] | None = None
