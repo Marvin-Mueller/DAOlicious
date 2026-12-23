@@ -27,9 +27,9 @@ const settled = (page: Page) => page.evaluate(() => new Promise<void>(done => re
 const running = (page: Page) => page.locator('[data-roll-from], [data-roll-to]');
 
 test('The people count rolls at every tap, up and down, not on load', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy-fresh', 'phone run only');
+  test.skip(info.project.name !== 'handy-alone', 'phone run only');
   const rolls = await watchRolls(page);
-  await cookForStandard(page); // other specs add people to this household
+  await cookForStandard(page);
   await page.goto('/recipe/yellow-kartoffelgratin');
   const count = page.locator('.portions__count');
   const start = Number.parseInt(await count.innerText(), 10);
@@ -56,10 +56,10 @@ test('The people count rolls at every tap, up and down, not on load', async ({ p
 });
 
 test('With reduced motion the people count just changes', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy-fresh', 'phone run only');
+  test.skip(info.project.name !== 'handy-alone', 'phone run only');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const rolls = await watchRolls(page);
-  await cookForStandard(page); // other specs add people to this household
+  await cookForStandard(page);
   await page.goto('/recipe/yellow-kartoffelgratin');
   const count = page.locator('.portions__count');
   const start = Number.parseInt(await count.innerText(), 10);
@@ -71,7 +71,7 @@ test('With reduced motion the people count just changes', async ({ page }, info)
 });
 
 test('The open count of the shopping list rolls after a tick, not on load', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy-fresh', 'phone run only');
+  test.skip(info.project.name !== 'handy-alone', 'phone run only');
   const rolls = await watchRolls(page);
   await page.goto('/shopping');
   const items = [1, 2, 3].map(n => `Rolltest ${n} ${Date.now()}`);
@@ -83,7 +83,6 @@ test('The open count of the shopping list rolls after a tick, not on load', asyn
   await settled(page);
   expect(await rolls('shop-open')).toEqual([]);
 
-  // Other specs share this list, so only the direction and that it ran are certain.
   const downs = async () => (await rolls('shop-open')).filter(r => r.endsWith(' -1')).length;
   await page.locator('.shop-item', { hasText: items[0] }).tap();
   await expect.poll(downs).toBeGreaterThanOrEqual(1);
@@ -100,7 +99,7 @@ test('The open count of the shopping list rolls after a tick, not on load', asyn
 });
 
 test('"Rest der Woche" rolls when a dish goes, not on load or in another week', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy-fresh', 'phone run only');
+  test.skip(info.project.name !== 'handy-alone', 'phone run only');
   const rolls = await watchRolls(page);
   // What both dishes put on the list, a price for each, so the week has a sum.
   const form = new URLSearchParams();
