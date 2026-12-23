@@ -17,12 +17,10 @@
 .fav-btn[data-instant-just][aria-pressed="true"] .icon__solid { animation: heart-fill var(--dur-liquid) var(--ease-spring) both; }
 @keyframes heart-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-10% 0 0 0); } }
 
-/* A check mark draws itself from left to right right at the tap (plan redesign R7): a chip just
-   chosen (its box has focus from the tap) or a toggle js/instant.js just pressed, never when a
-   page opens with it already on. */
-.chip:has(input:checked:focus) .chip__check,
-.chip[aria-pressed="true"][data-instant-just] .chip__check { animation: check-draw var(--dur) var(--ease-out) both; }
-@keyframes check-draw { from { clip-path: inset(0 100% 0 0); } }
+/* The check mark of a chip just switched on draws itself from left to right, only on the change
+   itself (js/chip-check.js and js/instant.js mark that chip), never when a page opens with it on. */
+.chip[data-instant-just]:is(:has(input:checked), [aria-pressed="true"]) .chip__check { animation: check-draw var(--dur) var(--ease-out) both; }
+@keyframes check-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* An instant action that could not be saved (js/instant.js) shakes once as its old state comes
    back, next to the "Nicht gespeichert" toast. With reduced motion only the toast remains. */
