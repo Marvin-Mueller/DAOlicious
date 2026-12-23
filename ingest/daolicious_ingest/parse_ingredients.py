@@ -21,7 +21,13 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
+from daolicious_ingest.comma_lists import (
+    alternative_mark,
+    alternative_name,
+    listed_foods,
+    mark_lactose_free,
+)
+from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
 from daolicious_ingest.prepared_states import drop_trailing_state
@@ -88,6 +94,9 @@ _UNIT_RE = re.compile(
     r"^(?:" + "|".join(f"(?P<u{i}>{pat})" for i, (pat, _) in enumerate(_UNIT_PATTERNS)) + r")\b",
     re.UNICODE,
 )
+
+# The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
+_FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
 
 # What follows "Schale" when it means peel, not a punnet: a preposition or article
 # ("Schale von 1 Zitrone", "Schale einer Orange"), a citrus fruit ("1 Schale (Bio-)Zitrone"),
@@ -288,7 +297,11 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
     alternative = _bracket_alternative(remainder)
-    if name and alternative and alternative != name:
+    marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), remainder)
+    in_list = _drop_parens(mark_lactose_free(marked))
+    if listed := listed_foods(in_list, _name_in_list):
+        name = listed
+    elif name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
@@ -327,13 +340,11 @@ def _bracket_alternative(text: str) -> str | None:
     matches = _BRACKET_OR_RE.findall(text)
     if len(matches) != 1:
         return None
-    words = matches[0].lower().split()
-    if not words or words[0] in NOT_A_FOOD:
-        return None
-    name = parse_ingredient(matches[0]).name
-    # "(oder Gemüse-/Hühnerbrühe)" is one alternative of two foods: each must be a food.
-    names = [name] if " oder " in matches[0] else alternatives(name)
-    return name if all(names_one_food(n) for n in names) else None
+    return alternative_name(matches[0], _name_of)
+
+
+def _name_of(text: str) -> str:
+    return parse_ingredient(text).name
 
 
 def _written_choice(text: str) -> str | None:
@@ -354,6 +365,18 @@ def _written_choice(text: str) -> str | None:
     if len(set(names)) < len(names) or not all(names_one_food(n) for n in names):
         return None
     return join_choice(names)
+
+
+def _name_in_list(piece: str) -> str:
+    """The canonical name of one piece of a comma list, without its own amount and unit.
+
+    In a line typed without capitals "1 dose thunfisch" gets the capital its unit is known by.
+    """
+    if first := _FIRST_WORD_RE.match(piece):
+        unit = first["word"].capitalize()
+        if _UNIT_RE.fullmatch(unit):
+            piece = first["front"] + unit + piece[first.end() :]
+    return parse_ingredient(piece).name
 
 
 def _drop_parens(text: str) -> str:
