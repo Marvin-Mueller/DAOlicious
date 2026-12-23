@@ -1571,6 +1571,7 @@
   "Diary.Test.PauseTextFood": "Eat as in the elimination phase again. Afterwards you can test the next food.",
   "Diary.Test.Unknown": "The recipes don't know this food yet. Try a simpler name, e.g. \"tomato\".",
   "Diary.Test.Allergen": "It contains something you avoid. Do not test it at home, only with your doctor.",
+  "Diary.Test.Unchecked": "Whether it contains something you avoid has not been checked. Do not test it at home, only with your doctor.",
   "Diary.Test.Effect.Food.Tolerated": "Saved. {0} is now under \"Tolerates it anyway\": recipes with it count as fine for you.",
   "Diary.Test.Effect.Food.UpTo": "Saved. Recipes with up to {0} g {1} per serving now count as fine for you.",
   "Diary.Test.Effect.Food.NotTolerated": "Saved. {0} is now under \"Does not tolerate it\" and counts for the traffic light.",

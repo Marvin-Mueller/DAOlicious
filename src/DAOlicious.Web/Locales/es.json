@@ -1571,6 +1571,7 @@
   "Diary.Test.PauseTextFood": "Come otra vez como en la fase de eliminación. Después puedes probar el siguiente alimento.",
   "Diary.Test.Unknown": "Las recetas aún no conocen este alimento. Prueba un nombre más sencillo, p. ej. «tomate».",
   "Diary.Test.Allergen": "Contiene algo que evitas. No lo pruebes en casa, sino con tu médica o tu médico.",
+  "Diary.Test.Unchecked": "No está revisado si contiene algo que evitas. No lo pruebes en casa, sino con tu médica o tu médico.",
   "Diary.Test.Effect.Food.Tolerated": "Guardado. {0} está ahora en «Lo tolera de todos modos»: las recetas con él cuentan como aptas para ti.",
   "Diary.Test.Effect.Food.UpTo": "Guardado. Las recetas con hasta {0} g de {1} por ración cuentan ahora como aptas para ti.",
   "Diary.Test.Effect.Food.NotTolerated": "Guardado. {0} está ahora en «No lo tolera» y cuenta para el semáforo.",

@@ -1571,6 +1571,7 @@
   "Diary.Test.PauseTextFood": "Iss wider wie i dr Karänzphase. När chasch s nächschte Läbesmittu teschte.",
   "Diary.Test.Unknown": "Das Läbesmittu kenne d Rezäpt no nid. Probier e eifachere Name, z. B. „Tomate“.",
   "Diary.Test.Allergen": "Da steckt öppis drin, wo du meidsch. Teschte das nid deheime, sondern mit dyre Ärztin oder dym Arzt.",
+  "Diary.Test.Unchecked": "Öb da öppis drin steckt, wo du meidsch, isch nid prüeft. Teschte das nid deheime, sondern mit dyre Ärztin oder dym Arzt.",
   "Diary.Test.Effect.Food.Tolerated": "Gspicheret. {0} steit jetz under „Verträit s glych“: Rezäpt dermit zeue für di aus passend.",
   "Diary.Test.Effect.Food.UpTo": "Gspicheret. Rezäpt mit {1} bis {0} g pro Portion zeue jetz für di aus passend.",
   "Diary.Test.Effect.Food.NotTolerated": "Gspicheret. {0} steit jetz under „Verträit s nid“ u zeut für d Ampele.",
