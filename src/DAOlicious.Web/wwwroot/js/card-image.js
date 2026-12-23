@@ -13,6 +13,7 @@
         person: { size: 34, weight: 700, gap: 10, line: 1.3, before: 16, muted: true },
         text: { size: 38, weight: 400, gap: 20, line: 1.4 },
         item: { size: 40, weight: 400, gap: 12, line: 1.35, indent: 44 },
+        traces: { size: 40, weight: 700, gap: 12, line: 1.35, before: -12, indent: 44 },
         thanks: { size: 40, weight: 600, gap: 12, line: 1.3, before: 16 },
         note: { size: 30, weight: 400, gap: 0, line: 1.4, before: 16, muted: true },
     };
@@ -33,7 +34,14 @@
     const blocks = card => [...card.children].filter(el => !el.hidden && !el.matches('button')).flatMap(el => {
         if (el.tagName === 'DETAILS') return blocks(el);
         if (el.tagName === 'SUMMARY') return [{ kind: 'heading', text: el.textContent.trim() }];
-        if (el.tagName === 'UL') return [...el.children].map(li => ({ kind: 'item', text: li.textContent.trim() }));
+        if (el.tagName === 'UL') return [...el.children].flatMap(li => {
+            const traces = li.querySelector('.allergy-card__traces')?.textContent.trim() ?? '';
+            const text = li.textContent.trim();
+            return [
+                { kind: 'item', text: text.slice(0, text.length - traces.length).trim() },
+                { kind: 'traces', text: traces },
+            ];
+        });
         const kind = el.tagName === 'H2' ? 'title'
             : el.tagName === 'H3' ? 'heading'
             : el.tagName === 'H4' ? 'person'

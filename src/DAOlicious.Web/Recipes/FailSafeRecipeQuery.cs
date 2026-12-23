@@ -67,7 +67,7 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
     /// SqliteException is a DbException; a missing or locked file can also surface as
     /// IOException or InvalidOperationException (connection could not be opened).
     /// </summary>
-    private static bool IsOutage(Exception ex) =>
+    internal static bool IsOutage(Exception ex) =>
         ex is DbException or IOException or (InvalidOperationException and not ObjectDisposedException);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Reading the recipe DB failed; showing stored data only")]

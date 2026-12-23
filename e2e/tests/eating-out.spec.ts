@@ -125,3 +125,21 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
 
   expect(errors).toEqual([]);
 });
+
+test('"Avoid traces too" is named on the card, under that allergen only', async ({ page }) => {
+  const { personId } = await ownPerson(page, `Spurenkarte ${Date.now() % 100000}`, { avoid: 'Hazelnut', 'tracesToo-Hazelnut': 'true' });
+  try {
+    await page.goto(`/eating-out?person=${personId}&language=de`);
+    const card = page.locator('#kitchen-card');
+    const line = card.locator('.allergy-card__list li', { hasText: 'Haselnüsse' });
+    await expect(line.locator('.allergy-card__traces')).toHaveText('auch keine Spuren');
+    await expect(card.locator('.allergy-card__traces')).toHaveCount(1);
+
+    await page.locator('.eat__languages').getByRole('button', { name: 'English' }).click();
+    await expect(card.locator('.allergy-card__traces')).toHaveText('not even traces');
+    await expect(page.locator('#kitchen-card-text')).toContainText('hazelnuts – not even traces');
+    await expectNoHorizontalScroll(page);
+  } finally {
+    await deletePerson(page, personId);
+  }
+});
