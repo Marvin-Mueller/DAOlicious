@@ -328,9 +328,9 @@ public sealed partial class SighiProfileRepository
             // Its other names are folded onto these two (NutritionalYeasts).
             ("hefe", ["hefeflocken", "melassehefeflocken"]),
             // The list rates unhulled buckwheat and the plant apart, and shops sell both hulled and
-            // unhulled grain: a name that does not say which takes the stricter one. Without the alias
-            // "Buchweizen" would end in "Weizen", which it is not. Soba are noodles of its flour, often
-            // with wheat. Chili oil is oil with chili (sources.md FSC).
+            // unhulled grain: only a name that says "ungeschält" takes that entry, any other the stricter one.
+            // Soba are noodles of its flour, often with wheat. Chili oil is oil with chili (sources.md FSC).
+            ("buchweizen ungeschält", ["ungeschälter buchweizen", "ungeschälte buchweizenkörner"]),
             (Buckwheat, ["buchweizen", "buchweizenkorn", "buchweizenkörner", "buchweizengrütze", "buchweizenflocken",
                 "buchweizenmehl", "buchweizenvollkornmehl", "heidenmehl", "kasha", "kascha", "sarrasin",
                 .. from noodle in (string[])["buchweizen", "soba"]

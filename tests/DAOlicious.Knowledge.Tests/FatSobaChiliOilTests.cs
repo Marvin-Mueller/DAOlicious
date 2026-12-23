@@ -22,8 +22,9 @@ public class FatSobaChiliOilTests
         ]
         """;
 
-    private static readonly KnowledgeBase Kb =
-        KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(SighiFixture, "[]"));
+    private static readonly SighiProfileRepository Sighi = SighiProfileRepository.LoadFromJsonStrings(SighiFixture, "[]");
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(Sighi);
 
     [Theory]
     [InlineData("fett", ToleranceClass.WellTolerated)]
@@ -36,6 +37,11 @@ public class FatSobaChiliOilTests
     [InlineData("buchweizennudeln", ToleranceClass.Avoid)]
     [InlineData("buchweizen", ToleranceClass.Avoid)] // not "Weizen"
     [InlineData("buchweizen ungeschält", ToleranceClass.Uncertain)]
+    [InlineData("ungeschälter buchweizen", ToleranceClass.Uncertain)]
+    [InlineData("geschälter buchweizen", ToleranceClass.Avoid)]
+    [InlineData("gerösteter buchweizen", ToleranceClass.Avoid)]
+    [InlineData("gekochter buchweizen", ToleranceClass.Avoid)]
+    [InlineData("bio-buchweizen", ToleranceClass.Avoid)]
     [InlineData("vollkorn-buchweizenmehl", ToleranceClass.Avoid)]
     [InlineData("kasha", ToleranceClass.Avoid)]
     [InlineData("chiliöl", ToleranceClass.Avoid)]
@@ -58,14 +64,28 @@ public class FatSobaChiliOilTests
     [InlineData("grüntee-sobanudeln")]
     [InlineData("knoblauchöl")]
     public void AnotherFoodInTheName_StaysOpen(string canonical) =>
-        Assert.Null(SighiProfileRepository.LoadFromJsonStrings(SighiFixture, "[]").StapleKey(canonical));
+        Assert.Null(Sighi.StapleKey(canonical));
+
+    public static TheoryData<string, CookingContext, string> BuckwheatNames()
+    {
+        var data = new TheoryData<string, CookingContext, string>();
+        foreach (var name in SighiProfileRepository.AliasNames
+            .Where(n => Sighi.StapleKey(n) == "echter buchweizen").Order(StringComparer.Ordinal))
+        {
+            var (context, swap) = name switch
+            {
+                _ when name.EndsWith("mehl", StringComparison.Ordinal) => (CookingContext.Baking, "Reismehl"),
+                _ when name.Contains("soba", StringComparison.Ordinal) || name.Contains("nudel", StringComparison.Ordinal) => (CookingContext.Any, "Reisnudeln"),
+                _ => (CookingContext.Any, "Weisser Reis"),
+            };
+            data.Add(name, context, swap);
+        }
+
+        return data;
+    }
 
     [Theory]
-    [InlineData("sobanudeln", CookingContext.Any, "Reisnudeln")]
-    [InlineData("soba", CookingContext.Any, "Reisnudeln")]
-    [InlineData("buchweizennudeln", CookingContext.Any, "Reisnudeln")]
-    [InlineData("buchweizen", CookingContext.Any, "Weisser Reis")]
-    [InlineData("buchweizenmehl", CookingContext.Baking, "Reismehl")]
+    [MemberData(nameof(BuckwheatNames))]
     public void Swap_SettlesTheHistamineToo(string canonical, CookingContext context, string expected)
     {
         var swap = Assert.Single(Kb.FindAll(canonical, canonical, context), s => s.ToDisplay == expected);
@@ -75,12 +95,18 @@ public class FatSobaChiliOilTests
         Assert.True(swap.Fixes.Traits.HasFlag(FoodTraits.Buckwheat));
     }
 
-    [Fact]
-    public void SobaNoodles_KeepTheWheatWarning()
+    [Theory]
+    [InlineData("sobanudeln")]
+    [InlineData("soba nudeln")]
+    [InlineData("soba-nudeln")]
+    public void SobaNoodles_AreTheSameInEverySpelling(string canonical)
     {
-        var contains = TraitMatcher.LoadEmbedded().Match("sobanudeln", "200 g Sobanudeln").Contains;
+        var match = TraitMatcher.LoadEmbedded().Match(canonical, "200 g " + canonical);
+        var swap = Assert.Single(Kb.FindAll(canonical, "200 g " + canonical, CookingContext.Any), s => s.ToDisplay == "Reisnudeln");
 
-        Assert.Equal(FoodTraits.Wheat | FoodTraits.Gluten | FoodTraits.Buckwheat,
-            contains & (FoodTraits.Wheat | FoodTraits.Gluten | FoodTraits.Buckwheat));
+        Assert.Equal(FoodTraits.Wheat | FoodTraits.Gluten | FoodTraits.Fructans | FoodTraits.Nickel | FoodTraits.Buckwheat, match.Contains);
+        Assert.Equal(FoodTraits.Egg, match.MayContain);
+        Assert.NotNull(swap.Fixes);
+        Assert.Equal(match.Contains, swap.Fixes.Traits & match.Contains);
     }
 }
