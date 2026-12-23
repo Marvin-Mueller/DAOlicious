@@ -364,7 +364,7 @@ test('Diary: a deleted entry goes, earlier days come on request', async ({ page 
   const size = (await more.boundingBox())!;
   expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44);
   await more.click();
-  const remove = page.getByRole('button', { name: 'Eintrag löschen: Käsebrot' });
+  const remove = page.getByRole('button', { name: 'Eintrag entfernen: Käsebrot' });
   await expect(remove).toBeVisible();
   // It opens right at its button, not somewhere on the page.
   const menu = page.locator('.more-menu:popover-open');
@@ -409,7 +409,7 @@ test('Diary: a meal goes to Apple Health and out again, the sheet stays open', a
   // Without nutrition values there is nothing to hand over.
   await page.getByRole('button', { name: 'Mehr zu Käsebrot' }).click();
   const other = page.getByRole('dialog', { name: 'Käsebrot' });
-  await expect(other.getByRole('button', { name: 'Eintrag löschen: Käsebrot' })).toBeVisible();
+  await expect(other.getByRole('button', { name: 'Eintrag entfernen: Käsebrot' })).toBeVisible();
   await expect(other.getByText('Apple Health')).toHaveCount(0);
 });
 
