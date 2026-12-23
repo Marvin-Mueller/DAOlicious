@@ -346,6 +346,13 @@
         try {
             await navigator.clipboard.writeText(value);
             if (status) status.textContent = status.dataset.copyStatus;
+            // A short pulse confirms each copy, also a second one whose status text stays the same.
+            [button, status].forEach(el => {
+                if (!el) return;
+                el.removeAttribute('data-copied');
+                void el.offsetWidth; // restarts the animation
+                el.setAttribute('data-copied', '');
+            });
         } catch {
             if (field) { field.hidden = false; field.select(); } // copy by hand instead
         }
