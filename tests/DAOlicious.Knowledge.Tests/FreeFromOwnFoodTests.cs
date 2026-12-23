@@ -22,11 +22,31 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("glutenfreie nudeln", "glutenfreie Nudeln (und Paniermehl)")]
     [InlineData("glutenfreie nudeln - paniermehl", "glutenfreie Nudeln - Paniermehl")]
     [InlineData("glutenfreie und vegane nudeln und paniermehl", "Glutenfreie und vegane Nudeln und Paniermehl")]
+    [InlineData("paniermehl", "Paniermehl, glutenfreie, frische Nudeln")]
+    [InlineData("auflauf", "Auflauf (Nudeln, glutenfrei, Paniermehl)")]
+    [InlineData("auflauf", "Auflauf (glutenfreie, vegane Nudeln, Paniermehl)")]
     public void TheOtherFoodKeepsItsGluten(string canonical, string line)
     {
         var profile = Kb.LookupProfile(canonical, line);
 
         Assert.True(profile?.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
+    }
+
+    /// <summary>
+    /// A name that looks like an amount ("Ei") or a participle ("Gersten", "Geflügel") must not become a note of
+    /// the food in front, so this goes through every entry. Breading is a note: "Schnitzel, glutenfrei, paniert".
+    /// </summary>
+    [Theory]
+    [InlineData("glutenfreie Nudeln", FoodTraits.Gluten)]
+    [InlineData("vegane Butter", FoodTraits.Meat | FoodTraits.Fish | FoodTraits.Egg | FoodTraits.Milk)]
+    public void EveryFoodBehindTheComma_KeepsWhatItHolds(string freeFood, FoodTraits freed)
+    {
+        var lost = Matcher.Entries.Where(e => (e.Contains & freed) != FoodTraits.None && e.Key != "paniert")
+            .Select(e => e.Key).Distinct(StringComparer.Ordinal).AsParallel()
+            .Where(key => (Matcher.Match(string.Empty, $"Reis, {key}").Contains & ~Matcher.Match(string.Empty, $"{freeFood}, {key}").Contains & freed) != FoodTraits.None)
+            .ToList();
+
+        Assert.Empty(lost);
     }
 
     [Theory]
@@ -41,6 +61,12 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("glutenfreie und vegane nudeln", "glutenfreie und vegane Nudeln")]
     [InlineData("nudeln und paniermehl", "Nudeln und Paniermehl (beides glutenfrei)")]
     [InlineData("pizzateig mit glutenfreiem mehl", "Pizzateig mit glutenfreiem Mehl")]
+    [InlineData("pizzateig", "Pizzateig, selbstgemacht, mit glutenfreiem Mehl")]
+    [InlineData("nudeln", "Nudeln, gekocht (glutenfrei)")]
+    [InlineData("nudeln", "nudeln, püriert, glutenfrei")]
+    [InlineData("schnitzel", "Schnitzel (glutenfrei), paniert")]
+    [InlineData("nudeln", "Nudeln in Salzwasser (am besten glutenfrei)")]
+    [InlineData("auflauf", "Auflauf (glutenfrei, Nudeln, Paniermehl)")]
     public void ItsOwnFoodIsStillFree(string canonical, string line) =>
         Assert.False(Matcher.Match(canonical, line).Contains.HasFlag(FoodTraits.Gluten));
 
@@ -50,6 +76,11 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("schnitzel mit veganer sauce", "Schnitzel mit veganer Sauce", FoodTraits.Meat)]
     [InlineData("sauce", "Sauce (vegane Sahne und Käse)", FoodTraits.Milk)]
     [InlineData("vegane tarte ohne ei mit käse", "vegane Tarte ohne Ei mit Käse", FoodTraits.Milk)]
+    [InlineData("vegane sahne", "200 ml vegane Sahne, 1 Ei", FoodTraits.Egg)]
+    [InlineData("milch und veganes ei", "Milch und veganes Ei", FoodTraits.Milk)]
+    [InlineData("vegane butter", "vegane Butter, Geflügelbrust", FoodTraits.Meat)]
+    [InlineData("vegane butter", "vegane butter, geflügelstreifen", FoodTraits.Meat)]
+    [InlineData("sauce", "Sauce (Sahne, vegan, Käse)", FoodTraits.Milk)]
     public void Vegan_LeavesTheAnimalFoodNextToIt(string canonical, string line, FoodTraits kept) =>
         Assert.True(Matcher.Match(canonical, line).Contains.HasFlag(kept));
 
@@ -59,12 +90,14 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("laktosefreie milch", "laktosefreie Milch (und Rahm)", LactoseLoad.High)]
     [InlineData("rahm und salz", "Rahm (laktosefrei) und Salz", LactoseLoad.None)]
     [InlineData("milch und rahm", "Milch und Rahm (beides laktosefrei)", LactoseLoad.None)]
+    [InlineData("milch und veganes ei", "Milch und veganes Ei", LactoseLoad.High)]
     public void Lactose_GoesByEachFood(string canonical, string line, LactoseLoad expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, line)?.Lactose.Load);
 
     /// <summary>The dried note brings the sulphites, so a word on the apricots holds for it too.</summary>
     [Theory]
     [InlineData("aprikose", "Aprikosen, getrocknet, ungeschwefelt")]
+    [InlineData("aprikose", "Aprikosen, getrocknet (ungeschwefelt)")]
     [InlineData("ungeschwefelte aprikosen", "ungeschwefelte Aprikosen, getrocknet")]
     [InlineData("ei", "Eier, vegan")]
     public void NotesBehindTheFoodGoWithIt(string canonical, string line) =>
@@ -88,6 +121,8 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("paniermehl", "Paniermehl, glutenfreies")]
     [InlineData("glutenfreies paniermehl", "glutenfreies Paniermehl")]
     [InlineData("paniermehl und haferflocken", "Paniermehl (glutenfreies) und Haferflocken")]
+    [InlineData("paniermehl", "Paniermehl (glutenfreies), Haferflocken")]
+    [InlineData("paniermehl", "Paniermehl, glutenfreies, fein gemahlen")]
     public void GlutenFreeCrumbs_MayStillHoldWheat(string canonical, string line)
     {
         var match = Matcher.Match(canonical, line);
