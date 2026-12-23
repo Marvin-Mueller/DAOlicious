@@ -19,7 +19,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private HistamineProfile? HistamineWithCompany(HistamineProfile? whole, string canonicalName, string? rawText)
     {
-        if (RatedAtMit(whole, canonicalName, rawText) is not { } foods)
+        if (RatedAtMit(canonicalName, rawText) is not { } foods)
         {
             return whole;
         }
@@ -31,12 +31,11 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>True when a food next to a "mit" has no histamine rating, also when another one warns.</summary>
-    private bool HasUnratedFoodAtMit(TraitMatch match, string canonicalName, string? rawText) =>
-        WithWord().IsMatch(canonicalName)
-            && RatedAtMit(HistamineOfSausageOrDish(match, canonicalName, rawText), canonicalName, rawText) is { IsOpen: true };
+    private bool HasUnratedFoodAtMit(string canonicalName, string? rawText) =>
+        RatedAtMit(canonicalName, rawText) is { IsOpen: true };
 
     /// <summary>The foods in front of and behind every "mit"; null for a name without one or one the lists know.</summary>
-    private FoodsAtMit? RatedAtMit(HistamineProfile? whole, string canonicalName, string? rawText)
+    private FoodsAtMit? RatedAtMit(string canonicalName, string? rawText)
     {
         if (!WithWord().IsMatch(canonicalName) || IsKnownWhole(canonicalName)
             || SplitAtItsWords(canonicalName).ToList() is not { Count: > 0 } foods)
@@ -86,7 +85,7 @@ public sealed partial class KnowledgeBase
     /// "ei und verquirlt mit milch" → "ei" and "milch": a part that opens with a preparation says it of the food in
     /// front ("lachs und mariniert mit dill" → "lachs", "lachs mariniert" and "dill").
     /// </summary>
-    private IReadOnlyList<string> WithPreparationsAtTheirFood(IReadOnlyList<string> parts)
+    private List<string> WithPreparationsAtTheirFood(IReadOnlyList<string> parts)
     {
         var foods = new List<string>();
         foreach (var part in parts)

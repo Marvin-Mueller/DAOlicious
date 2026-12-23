@@ -38,6 +38,7 @@ public sealed partial class SighiProfileRepository
         ("reisessig", "eisessig"), ("buchweizen", "weizen"),
         ("beereis", "reis"), ("ingwereis", "reis"), ("holundereis", "reis"), ("rhabarbereis", "reis"),
         ("likoereis", "reis"), ("liköreis", "reis"), ("wassereis", "reis"),
+        ("mäusespeck", "speck"),
     ];
 
     private static bool IsHead(string word, string key) =>

@@ -156,7 +156,7 @@ public sealed partial class KnowledgeBase(
     /// </summary>
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
     {
-        canonicalName = SausageNames.Respell(NutritionalYeasts.Respell(canonicalName));
+        canonicalName = SweetNames.AsListed(SausageNames.Respell(NutritionalYeasts.Respell(canonicalName)));
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
         // ("Eis ohne Milch Walnuss") is, next to the food in front.
         var food = TraitMatcher.WithoutExclusions(canonicalName);
@@ -302,9 +302,12 @@ public sealed partial class KnowledgeBase(
 
         Substitution? WithinItsFood(Substitution? swap, Func<string, bool> isItsFood)
         {
-            var settling = swap is null ? null
-                : foods.Count > 1 ? SettlingOnlyItsFood(swap, foods, isItsFood)
-                : LeavingOtherHistamine(swap, sideBySide, isItsFood);
+            var settling = (swap, foods.Count) switch
+            {
+                (null, _) => null,
+                (_, > 1) => SettlingOnlyItsFood(swap, foods, isItsFood),
+                _ => LeavingOtherHistamine(swap, sideBySide, isItsFood),
+            };
             return settling is null ? null : KeepingOtherPollen(settling, sideBySide, isItsFood);
         }
 

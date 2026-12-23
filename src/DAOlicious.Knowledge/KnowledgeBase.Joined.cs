@@ -237,13 +237,13 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private Substitution? LeavingOtherHistamine(Substitution swap, List<LineFood> foods, Func<string, bool> isItsFood)
     {
-        if (swap.Fixes is not { Histamine: true } fixes
-            || foods.TrueForAll(f => isItsFood(f.Name) || SingleProfile(f.Name, f.Text) is null or { Histamine.Class: ToleranceClass.WellTolerated }))
+        var settlesTheLine = swap.Fixes is not { Histamine: true }
+            || foods.TrueForAll(f => isItsFood(f.Name) || SingleProfile(f.Name, f.Text) is null or { Histamine.Class: ToleranceClass.WellTolerated });
+        return settlesTheLine ? swap : swap.Fixes switch
         {
-            return swap;
-        }
-
-        return fixes.Lactose || fixes.Traits != FoodTraits.None ? swap with { Fixes = fixes with { Histamine = false } } : null;
+            { Lactose: false, Traits: FoodTraits.None } => null,
+            var fixes => swap with { Fixes = fixes! with { Histamine = false } },
+        };
     }
 
     private bool IsKnownWhole(string canonicalName) =>
