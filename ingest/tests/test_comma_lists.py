@@ -66,6 +66,46 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         # A part of the egg or a kind of chocolate only behind those.
         ("Mehl, 2 Eigelb", "mehl und eigelb"),
         ("Butter, Vollmilch", "butter und vollmilch"),
+        ("Mehl, ein wenig Butter, Eigelb", "mehl und butter und eigelb"),
+        ("Butter, für ein Blech, Eigelb, Mehl", "butter und eigelb und mehl"),
+        # A bracketed alternative is rated like "Thymian oder Rosmarin" in a list.
+        ("Zucchini (oder Tomaten), Zwiebeln", "zucchini und tomate und zwiebel"),
+        ("Poulet (oder Thunfisch), Salz", "poulet und thunfisch und salz"),
+        ("Peperoni (alternativ Tomate), Zwiebel", "peperoni und tomate und zwiebel"),
+        ("Salz, Zucchini (oder Tomaten)", "salz und zucchini und tomate"),
+        (
+            "Zucchini (oder Tomaten), Poulet (oder Thunfisch), Salz",
+            "zucchini und tomate und poulet und thunfisch und salz",
+        ),
+        (
+            "Zucchini (oder Aubergine oder Tomaten), Salz",
+            "zucchini und aubergine und tomate und salz",
+        ),
+        ("Rahm (oder Milch), laktosefrei, Zucker", "laktosefrei rahm und milch und zucker"),
+        ("Zucker, oder Tomaten, Mehl", "zucker und tomate und mehl"),
+        ("Zucchini (oder mehr), Zwiebeln", "zucchini und zwiebel"),
+        ("Erbsen (oder TK), Karotten", "erbse und karotte"),
+        # How much of it, or whether at all, takes no food out of the list.
+        ("Zucker, ca. 200 g Mehl", "zucker und mehl"),
+        ("Zucker, circa 2 EL Butter, Mehl", "zucker und butter und mehl"),
+        ("Zucker, evtl. Rahm, Mehl", "zucker und rahm und mehl"),
+        ("Zucker, je 1 TL Zimt, Mehl", "zucker und zimt und mehl"),
+        ("Zucker, nach Belieben Rahm", "zucker und rahm"),
+        ("zwiebel, tomaten geschält, salz", "zwiebel und tomate und salz"),
+        ("butter, gehackten knoblauch, salz", "butter und gehackten knoblauch und salz"),
+        ("mehl, gewürznelken, salz", "mehl und gewürznelken und salz"),
+        ("Zwiebeln, tiefgekühlte Tomaten", "zwiebel und tiefgekühlte tomaten"),
+        ("Himbeeren, Glace", "himbeere und glace"),
+        # A frozen cut and what the food holds are notes inside a list too.
+        ("Lachs, Filet tiefgekühlt, Zitrone", "lachs und zitrone"),
+        ("lachs, filet tk, zitrone", "lachs und zitrone"),
+        ("Quark, 20 % F.i.Tr., Zucker", "quark und zucker"),
+        ("Schokolade, 70 % Cacao, Zucker", "schokolade und zucker"),
+        ("Schokolade, mindestens 70 % Kakao, Zucker", "schokolade und zucker"),
+        ("Essig, 5 % Säure, Salz", "essig und salz"),
+        # A vegan cheese is another food, in whichever order it is said.
+        ("Parmesan, laktosefrei, vegan, Salz", "vegan parmesan und salz"),
+        ("Parmesan, vegan, laktosefrei, Salz", "vegan parmesan und salz"),
     ],
 )
 def test_every_listed_food_is_named(line: str, name: str) -> None:
@@ -115,6 +155,17 @@ def test_every_listed_food_is_named(line: str, name: str) -> None:
         ("200 ml Milch (laktosefrei) oder Haferdrink", "milch oder haferdrink"),
         ("100 g Butter (laktosefrei) oder Margarine", "butter oder margarine"),
         ("Milch, laktosefrei oder Haferdrink", "milch"),
+        # Nor does a bracketed alternative.
+        ("Petersilie (oder Koriander), gehackt", "petersilie oder koriander"),
+        ("Rahm (oder Milch), geschlagen", "rahm oder milch"),
+        ("Butter, oder Margarine", "butter oder margarine"),
+        ("Butter, weich, alternativ Margarine", "butter oder margarine"),
+        ("Butter, oder mehr", "butter"),
+        ("Tomaten, tiefgekühlt", "tomate"),
+        ("Eier, ca. 10 Minuten gekocht", "ei"),
+        ("Freilandeier, Eiweiss", "freilandeier"),
+        ("Couverture, Vollmilch", "couverture"),
+        ("butter, flüssig", "butter"),
         ("Stilton (Käse; z. B. Blauer), zerbröckelt siehe «Gewusst warum»)", "stilton"),
     ],
 )

@@ -21,8 +21,13 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.comma_lists import listed_foods, mark_lactose_free
-from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
+from daolicious_ingest.comma_lists import (
+    alternative_mark,
+    alternative_name,
+    listed_foods,
+    mark_lactose_free,
+)
+from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
 from daolicious_ingest.prepared_states import drop_trailing_state
@@ -292,7 +297,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
     alternative = _bracket_alternative(remainder)
-    in_list = _skip_adjective_parts(_drop_parens(mark_lactose_free(remainder)))
+    marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), remainder)
+    in_list = _skip_adjective_parts(_drop_parens(mark_lactose_free(marked)))
     if listed := listed_foods(in_list, _name_in_list):
         name = listed
     elif name and alternative and alternative != name:
@@ -334,13 +340,11 @@ def _bracket_alternative(text: str) -> str | None:
     matches = _BRACKET_OR_RE.findall(text)
     if len(matches) != 1:
         return None
-    words = matches[0].lower().split()
-    if not words or words[0] in NOT_A_FOOD:
-        return None
-    name = parse_ingredient(matches[0]).name
-    # "(oder Gemüse-/Hühnerbrühe)" is one alternative of two foods: each must be a food.
-    names = [name] if " oder " in matches[0] else alternatives(name)
-    return name if all(names_one_food(n) for n in names) else None
+    return alternative_name(matches[0], _name_of)
+
+
+def _name_of(text: str) -> str:
+    return parse_ingredient(text).name
 
 
 def _written_choice(text: str) -> str | None:
