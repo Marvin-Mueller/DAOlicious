@@ -6,23 +6,32 @@ namespace DAOlicious.Knowledge;
 /// <summary>
 /// Meat, fish, seafood and tofu bought in a marinade ("mariniertes Schweinssteak"): what the marinade holds
 /// depends on the product, and the line names none of it (source MAR in docs/knowledge-base/sources.md).
+/// Steps that marinate the food do not take it back: free text cannot tell for sure that no bought marinade is meant,
+/// and a wrong guess would hide an allergen. Only the line itself can say "selbst mariniert".
 /// </summary>
 public sealed partial class TraitMatcher
 {
-    /// <summary>Written behind a line whose marinade the recipe makes itself (<see cref="OwnMarinade"/>).</summary>
-    internal const string OwnMarinadeNote = "selbst mariniert";
+    /// <summary>Written behind a line whose marinade is made of the other lines.</summary>
+    private const string OwnMarinadeNote = "selbst mariniert";
 
     /// <summary>The same as for a sauce or marinade named after a dish ("Spareribs-Marinade") in traits.json.</summary>
     private const FoodTraits MarinadeMay = FoodTraits.Mustard | FoodTraits.Celery | FoodTraits.Soy | FoodTraits.Gluten
         | FoodTraits.Wheat | FoodTraits.Nightshades | FoodTraits.Sulphites;
 
     /// <summary>What an animal food sold in a marinade holds.</summary>
-    public const FoodTraits SoldMarinated = FoodTraits.Meat | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
+    private const FoodTraits SoldMarinated = FoodTraits.Meat | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
 
     /// <summary>Whether a line says that its food comes in a marinade, whoever made it.</summary>
-    internal static bool IsMarinated(string text) => MarinatedRegex().IsMatch(Fold(text));
+    private static bool IsMarinated(string text) => MarinatedRegex().IsMatch(Fold(text));
 
-    /// <summary>The note <see cref="OwnMarinade"/> wrote behind a line; empty when there is none.</summary>
+    /// <summary>
+    /// The line's text, with a note behind it that its marinade is made of the other lines, as on the full ingredient
+    /// list of a product.
+    /// </summary>
+    public static string WithOwnMarinade(string canonicalName, string rawText) =>
+        IsMarinated($"{canonicalName} {rawText}") ? $"{rawText} ({OwnMarinadeNote})" : rawText;
+
+    /// <summary>The note <see cref="WithOwnMarinade"/> wrote behind a line; empty when there is none.</summary>
     internal static string OwnMarinadeIn(string? rawText) =>
         rawText?.EndsWith($"({OwnMarinadeNote})", StringComparison.Ordinal) == true ? $" ({OwnMarinadeNote})" : string.Empty;
 
@@ -38,7 +47,7 @@ public sealed partial class TraitMatcher
     {
         var wordEnd = text.AsSpan(foodEnd).IndexOf(' ');
         var word = wordEnd < 0 ? text : text[..(foodEnd + wordEnd)];
-        return OwnMarinade.IsSeasoning(word.Split(' ')[^1]);
+        return SeasoningRegex().IsMatch(word.Split(' ')[^1]);
     }
 
     /// <summary>
@@ -109,12 +118,15 @@ public sealed partial class TraitMatcher
     private static bool IsAdjectiveWith(string ending, string word) =>
         ending is not ("" or "en") && word.EndsWith(ending, StringComparison.Ordinal);
 
-    /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
-    [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?<inflected>e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
+    /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade", "an Marinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
+    [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?<inflected>e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit|an)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex MarinatedRegex();
 
     [GeneratedRegex(@"(?<![a-z])(?:selbst|selber|hausgemacht) mariniert(?:e[nmrs]?)?(?![a-z])|(?<![a-z])(?:selbst ?gemachte|hausgemachte|eigene)[nmrs]? [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex OwnMarinadeRegex();
+
+    [GeneratedRegex("(?:bouillon|bruehe|fond|jus|gewuerz|wuerze|sauce|sosse|paste|fett|schmalz|kaviar|rogen|extrakt|pulver)n?$", RegexOptions.CultureInvariant)]
+    private static partial Regex SeasoningRegex();
 
     [GeneratedRegex(@"(?<![a-z])(?:mit|und|oder|in|im|auf|an|zu|zum|zur|fuer|ohne|sowie|plus|samt|nebst|bzw|dazu)(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex BetweenFoodsInTextRegex();
