@@ -14,8 +14,8 @@ internal static partial class OfferedFreeWords
     /// </summary>
     private static readonly Dictionary<string, string[]> Includes = new(StringComparer.Ordinal)
     {
-        ["vegan"] = ["pflanzlich", "vegetarisch", "eifrei"],
-        ["pflanzlich"] = ["vegetarisch", "eifrei"],
+        ["vegan"] = ["pflanzlich", "vegetarisch"],
+        ["pflanzlich"] = ["vegetarisch"],
     };
 
     private static readonly Dictionary<string, string> SameWord = new(StringComparer.Ordinal)
@@ -60,7 +60,7 @@ internal static partial class OfferedFreeWords
     {
         var first = FreeWordRegex().Matches(choice.Groups["words"].Value).Select(m => m.Value).ToList();
         return string.Join(" und ", shared.Select(s =>
-            first.Find(w => PromisesIn(w).Contains(s)) ?? s + EndingOf(first[^1])));
+            first.Find(w => PromisesIn(w).Contains(s)) ?? $"{s}{EndingOf(first[^1])}"));
     }
 
     /// <summary>
