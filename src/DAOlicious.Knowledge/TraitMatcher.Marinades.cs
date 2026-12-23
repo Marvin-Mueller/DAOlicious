@@ -32,10 +32,12 @@ public sealed partial class TraitMatcher
     internal static FoodTraits MayOfMarinade(IReadOnlyList<TraitEntry> foods, string text)
     {
         var folded = Fold(text);
-        return !MarinatedRegex().IsMatch(folded) || OwnMarinadeRegex().IsMatch(folded) ? FoodTraits.None
-            : foods.Any(HoldsAnimal) ? MarinadeMay | FoodTraits.Fish
-            : foods.Any(IsSoldMarinated) ? MarinadeMay
-            : FoodTraits.None;
+        if (!MarinatedRegex().IsMatch(folded) || OwnMarinadeRegex().IsMatch(folded) || !foods.Any(IsSoldMarinated))
+        {
+            return FoodTraits.None;
+        }
+
+        return foods.Any(HoldsAnimal) ? MarinadeMay | FoodTraits.Fish : MarinadeMay;
     }
 
     /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>

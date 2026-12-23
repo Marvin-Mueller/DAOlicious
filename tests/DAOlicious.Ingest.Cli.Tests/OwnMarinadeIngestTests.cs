@@ -5,7 +5,8 @@ namespace DAOlicious.Ingest.Cli.Tests;
 /// <summary>A marinade the recipe makes itself is no bought one: its foods are lines of their own.</summary>
 public sealed class OwnMarinadeIngestTests
 {
-    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(TestSighi.Load());
+    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(
+        SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
 
     [Fact]
     public void RecipeWithoutAMarinatingStep_NamesWhatTheProductMayHold() =>
