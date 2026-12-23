@@ -69,6 +69,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 | 18e-3 `app-widgets` | Android: home screen widgets for today's dishes and the open shopping lines, in C# | 18c-4d | done, see "Home screen widgets as built" |
 | 18e-3b `app-widgets-iphone` | The same two widgets on the iPhone with WidgetKit, reading the same `HomeGlance` from an app group | 18e-2 (brings the widget extension) | open |
 | 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | done, see "Health apps as built" |
+| 18e-5 `app-alarm-heard` | iPhone: no timer stays silent when its alarm or notification cannot be heard | 18e-2 | done, see "Lock screen timers as built" |
 
 **Running timers as built (18e-1).** `TimerAlarms` posts a silent, ongoing notification with the
 system's own countdown (`Chronometer`) next to the alarm it sets, so nothing in the app has to run
@@ -94,7 +95,12 @@ Focus. Older systems, the Mac and an alarm the system refuses keep the notificat
 - **Build.** `BuildPhoneParts` in the app's project runs Xcode, `AddPhoneParts` hands the results to the .NET
   SDK, which embeds and signs them. A device build needs a profile for `dev.daolicious.app.widgets` too (18g).
 - **One question.** Alarms have a permission of their own. Whoever refuses it is not asked for notifications
-  next; the page then rings while it is on screen.
+  next; the page then rings while it is on screen, and notifications allowed earlier still show. A question that
+  failed is no refusal: then the app asks for notifications.
+- **Who rings is known per timer** (`CookAlarm.By`: alarm or notification). When a timer ends, only the
+  permission and the sound of what took it count, so the page rings when that one is silent
+  (`CookAlarms.RungByDevice`). The silent switch and a Focus cannot be asked for: a notification they mute stays
+  silent.
 - **A new key per end time** (`CookAlarms.Key`): with another minute a timer becomes a new alarm, so it cannot
   collide with the old one while the system is still taking that away.
 - **No pause or cancel on the lock screen,** for the same reason as on Android: the page keeps the timers. The

@@ -96,6 +96,10 @@ public sealed partial class TraitMatcher
     [GeneratedRegex($@"\G{Link}(?:{Cut}|{Piece})*(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex OnlyCutsRegex();
 
+    /// <summary>True when the folded word is the name, alone, in the plural or joined to cuts only ("salmons", "salmonfilet").</summary>
+    internal static bool IsWithCuts(string name, string word) =>
+        word.StartsWith(name, StringComparison.Ordinal) && OnlyCutsRegex().IsMatch(word, name.Length);
+
     /// <summary>
     /// The same with at least one cut, which may be a word of its own. A mere piece is not enough:
     /// "Brosmen (1 Stück)" are still breadcrumbs.
@@ -108,7 +112,7 @@ public sealed partial class TraitMatcher
     private static partial Regex OnlyCutsBetweenRegex();
 
     private const string Link = "(?:en|n|e|s)?";
-    private const string Cut = "(?:(?:filet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|li|en|n|e|s|i)?)";
+    private const string Cut = "(?:(?:filet|fillet|steak|loin|ruecken|bauch|schwanz|fluegel|flosse|kotelett|karree|tranche|medaillon|baeckchen)(?:chen|li|en|n|e|s|i)?)";
     private const string Piece = "(?:(?:stueck|streifen|wuerfel|haelfte|spiess)(?:chen|li|en|n|e|s|i)?)";
 
     /// <summary>
