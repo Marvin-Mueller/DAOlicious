@@ -45,6 +45,15 @@ public class GrainsSideBySideTests
     [InlineData("nudeln", "200 g Nudeln (und Paniermehl)")]
     [InlineData("brot", "1 Brot (gefüllt mit Couscous oder Bulgur)")]
     [InlineData("brötchen", "2 Brötchen, mit dem Brotmesser halbiert, mit Paniermehl")]
+    [InlineData("nudeln", "200 g Nudeln (mit Butter oder Öl und Paniermehl)")]
+    [InlineData("nudeln", "200 g Nudeln (mit Paniermehl im Topf gekocht)")]
+    [InlineData("nudeln", "200 g Nudeln, am besten frisch, mit Paniermehl")]
+    [InlineData("nudeln", "250 g Nudeln (mit Ei), für 4 Personen, mit Paniermehl")]
+    [InlineData("couscous mit dinkel", "200 g Couscous mit Dinkel")]
+    [InlineData("brot", "1 Brot, gefüllt mit Grünkern")]
+    [InlineData("nudeln", "200 g Nudeln (mit Ei), gefüllt mit Grieß")]
+    [InlineData("nudeln und brotwürfel", "200 g Nudeln und Brotwürfel")]
+    [InlineData("paniermehl und etwas nudelwasser", "50 g Paniermehl und etwas Nudelwasser")]
     public void SecondFoodOnlyInTheLine_CountsToo(string name, string line) =>
         Assert.Null(Swap(name, line, FoodTraits.Gluten));
 
@@ -97,9 +106,30 @@ public class GrainsSideBySideTests
     [InlineData("nudeln", "500 g Nudeln mit Hartweizengrieß", "Glutenfreie Nudeln")]
     [InlineData("sojasauce", "2 EL Sojasauce (mit Weizen)", "Tamari ohne Weizen")]
     [InlineData("brot", "1 Brot mit Weizenmehl", "Glutenfreies Brot")]
+    [InlineData("nudeln", "200 g Nudeln (mit Ei), am besten Spaghetti", "Glutenfreie Nudeln")]
+    [InlineData("nudeln", "200 g Nudeln (mit Ei), ersatzweise Spätzle", "Glutenfreie Nudeln")]
+    [InlineData("nudeln", "500 g Nudeln (mit Ei), laut Nudelpackung gekocht", "Glutenfreie Nudeln")]
+    [InlineData("brot", "4 Scheiben Brot, mit Öl beträufelt und im Toaster geröstet", "Glutenfreies Brot")]
+    [InlineData("mehl", "500 g Mehl, mit Hefe im Brotbackautomaten verknetet", "Glutenfreie Mehlmischung")]
+    [InlineData("brötchen", "2 Brötchen, mit Butter bestrichen, in Brotwürfel geschnitten", "Glutenfreie Brötchen")]
+    [InlineData("couscous", "200 g Couscous (mit Hartweizen)", "Hirse")]
+    [InlineData("couscous mit hartweizengrieß", "200 g Couscous mit Hartweizengrieß", "Hirse")]
+    [InlineData("bulgur", "200 g Bulgur (mit Weizen)", "Quinoa")]
     [InlineData("panierte schnitzel mit paniermehl", "2 panierte Schnitzel mit Paniermehl aus Dinkel", "Glutenfrei Paniertes")]
     [InlineData("panierte schnitzel mit paniermehl", "2 panierte Schnitzel mit Paniermehl (Dinkel)", "Glutenfrei Paniertes")]
     public void WordsOfTheOneFood_KeepTheSwap(string name, string line, string expected) =>
+        Assert.Equal(expected, Swap(name, line, FoodTraits.Gluten)?.ToDisplay);
+
+    /// <summary>A later word that only takes up the food again brings no gluten of its own.</summary>
+    [Theory]
+    [InlineData("nudeln und etwas nudelwasser", "500 g Nudeln und etwas Nudelwasser", "Glutenfreie Nudeln")]
+    [InlineData("nudeln", "250 g Nudeln (mit Ei), für Nudelauflauf", "Glutenfreie Nudeln")]
+    [InlineData("nudeln und nudelsauce", "300 g Nudeln und Nudelsauce", "Glutenfreie Nudeln")]
+    [InlineData("spaghetti und etwas nudelwasser", "300 g Spaghetti und etwas Nudelwasser", "Glutenfreie Spaghetti")]
+    [InlineData("spaghetti und nudelsauce", "300 g Spaghetti und Nudelsauce", "Glutenfreie Spaghetti")]
+    [InlineData("brot", "4 Scheiben Brot (mit Rinde), Brotscheiben halbiert", "Glutenfreies Brot")]
+    [InlineData("mehl", "200 g Mehl (mit Hefe), Mehlmenge anpassen", "Glutenfreie Mehlmischung")]
+    public void WordOfTheFoodAgain_KeepsTheSwap(string name, string line, string expected) =>
         Assert.Equal(expected, Swap(name, line, FoodTraits.Gluten)?.ToDisplay);
 
     /// <summary>Beer brings no fructans, so the bread swap still settles them.</summary>
