@@ -36,7 +36,19 @@ from daolicious_ingest.products import split_label
             {"Pea", "Chickpea", "Lentil", "Bean", "Fenugreek"},
         ),
         ("Reis. Kann Spuren von Kichererbsen enthalten", ["Reis"], {"Chickpea"}),
+        ("Reis. Kann Spuren von Kicher-Erbsen enthalten", ["Reis"], {"Chickpea"}),
+        ("Reis. Kann Spuren von Kicher Erbsen enthalten", ["Reis"], {"Chickpea"}),
+        (
+            "Reis. Kann Spuren von Kicher-Erbsen und Erbsen enthalten",
+            ["Reis"],
+            {"Chickpea", "Pea"},
+        ),
+        ("Reis. Kann Spuren von Mungbohnen enthalten", ["Reis"], {"Bean"}),
+        ("Reis. Kann Spuren von Mungobohnen enthalten", ["Reis"], {"Bean"}),
+        ("Reis. Kann Spuren von grünen Bohnen enthalten", ["Reis"], {"Bean"}),
         ("Reis. Kann Spuren von Sojabohnen enthalten", ["Reis"], {"Soy"}),
+        ("Reis. Kann Spuren von Soja-Bohnen enthalten", ["Reis"], {"Soy"}),
+        ("Reis. Kann Spuren von Hülsenfrüchten enthalten", ["Reis"], {"Legumes"}),
         ("Reis. Können Spuren von Nüssen enthalten", ["Reis"], {"TreeNuts"}),
         ("Reis. Kann Spuren enthalten von: Milch, Soja.", ["Reis"], {"Milk", "Soy"}),
         ("Reis. Spuren von Senf können nicht ausgeschlossen werden.", ["Reis"], {"Mustard"}),
@@ -95,6 +107,12 @@ def test_statement_is_read_and_cut_out(text, lines, named):
             {"TreeNuts"},
         ),
         ("Reis, Spuren von Nüssen, Weizenmehl", ["Reis", "Weizenmehl"], {"TreeNuts"}),
+        # Pulses are main ingredients too, so without a verb they stay contained.
+        (
+            "Reis, Spuren von Sellerie, Linsen, Erbsen, Bohnen",
+            ["Reis", "Linsen", "Erbsen", "Bohnen"],
+            {"Celery"},
+        ),
         ("Reis, kann Spuren von Nüssen (enthält Milch)", ["Reis", "enthält Milch"], {"TreeNuts"}),
         (
             "Reis, kann Spuren von Nüssen, Weizenmehl, Spuren von Soja möglich",
@@ -119,6 +137,9 @@ def test_an_unknown_part_of_a_statement_stays_a_line():
     "text",
     [
         "Reis. Kann Spuren von Lauch enthalten",
+        "Reis. Kann Spuren von Bohnenkraut enthalten",
+        "Reis. Kann Spuren von Bohnenkaffee enthalten",
+        "Reis. Kann Spuren von Kaffee-Bohnen enthalten",
         "Reis, Salz mit Spuren von Jod",
         "Ohne Spuren von Gluten, Milch",
         "Reis, frei von Spuren von Weizen",

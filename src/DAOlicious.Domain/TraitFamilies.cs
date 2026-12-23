@@ -22,6 +22,13 @@ public static class TraitFamilies
         PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens | LegumeKinds.All : avoided));
 
     /// <summary>
+    /// For what a substitute fixes or an "ohne" removes: meat, nuts and legumes each mean every
+    /// kind below them. One call for all families, so none is forgotten.
+    /// </summary>
+    public static FoodTraits WithKinds(FoodTraits traits) =>
+        LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(traits)));
+
+    /// <summary>
     /// Without "nuts" or "legumes" next to a named member: the parent is always set with its kinds,
     /// so what a word names is the almond or the lentil, not nuts or legumes as such.
     /// </summary>

@@ -528,12 +528,21 @@ async function page(event, req, url) {
     const showCached = () => {
         // Read now, so a later guess must not push it out.
         if (cached.headers.has('x-dao-ahead')) event.waitUntil(moveToRead(url, true).catch(() => { /* storage full */ }));
-        return cached;
+        return afterWaiting(cached);
     };
     const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting && !inPlace()) resolve(null); }, NETWORK_WAIT_MS));
     // A server error that outlasts the wait shows the stored copy as well.
     return Promise.race([network.then(res => (res.status >= 500 ? null : res)), slow])
         .catch(() => null).then(res => res ?? showCached());
+}
+
+// The copy cannot tell a waking machine from a slow connection, but the time was lost on the way and
+// not in the page: marked like a page that woke the machine (Operations/MachineWake.cs), so
+// js/connection.js does not report the page as slow.
+function afterWaiting(copy) {
+    const headers = new Headers(copy.headers);
+    headers.set('server-timing', 'cold');
+    return new Response(copy.body, { status: copy.status, statusText: copy.statusText, headers });
 }
 
 // `loose`: the copy shown may be another week's (matchPage); it moves under its own address.
@@ -644,6 +653,7 @@ async function storedCopy(res, at) {
     headers.set('blazor-enhanced-nav', 'allow');
     headers.delete('content-encoding'); // the body is already unpacked
     headers.delete('content-length');
+    headers.delete('server-timing'); // a waking machine delayed that load, not the next look at the copy
     if (html.includes('data-autorefresh="')) headers.set('x-dao-polls', '1');
     headers.set('x-dao-until', String(at + 1000 * Number(headers.get('x-dao-stamp-seconds') ?? 0)));
     headers.set('x-dao-files', JSON.stringify(filesIn(html)));

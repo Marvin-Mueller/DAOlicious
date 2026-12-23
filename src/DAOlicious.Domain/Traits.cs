@@ -4,7 +4,7 @@ namespace DAOlicious.Domain;
 /// Qualitative food traits of an ingredient (ADR 0007): the 14 EU allergens
 /// (Regulation (EU) No 1169/2011, Annex II), diet-relevant traits and sugars that matter for
 /// an intolerance (fructose, sorbitol and the other FODMAP groups), salicylates, plant families (nightshades)
-/// and nickel for a diagnosed nickel allergy.
+/// and nickel for a diagnosed nickel allergy, and latex cross-reactions.
 /// Like the histamine load they belong to the ingredient, never to the recipe line.
 /// Values are persisted by name, so the bit positions may change; names may not.
 /// </summary>
@@ -112,6 +112,14 @@ public enum FoodTraits : long
     /// allergy diagnosed by a doctor. Content varies with soil and cookware.
     /// </summary>
     Nickel = 1L << 31,
+
+    /// <summary>
+    /// Foods that cross-react with natural rubber latex (latex-fruit syndrome, class I chitinases):
+    /// banana, avocado, kiwi and chestnut, the four every source ranks highest. Not one of the
+    /// pollen kinds and not heat labile: people react to chestnuts, which are eaten cooked, and only
+    /// the avocado allergen is shown to lose its effect when heated.
+    /// </summary>
+    LatexFruits = 1L << 32,
 
     // --- Single pulses (subsets of Legumes, LegumeKinds) ---
 
@@ -405,11 +413,12 @@ public sealed record SubstitutionFixes(
     /// the food itself (ADR 0071); the substitute brings only its own, so no "fixes" list names them.
     /// </summary>
     public FoodTraits RemovedTraits =>
-        string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | (PollenKinds.All & ~KeptPollen);
+        string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : (Traits | PollenKinds.All) & ~KeptPollen;
 
     /// <summary>
     /// Pollen kinds of a food that stays in the dish, because the swap changes only another part of the
-    /// line: "Glutenfrei Paniertes" for "panierter Sellerie" changes the breading, not the celery.
+    /// line: "Glutenfrei Paniertes" for "panierter Sellerie" changes the breading, not the celery. They stay
+    /// even where <see cref="Traits"/> names the kind, as a nut swap does for the hazelnut's own.
     /// </summary>
     public FoodTraits KeptPollen { get; init; }
 

@@ -51,7 +51,8 @@ offers the cooked form of raw fruit as a substitute.
    "Apfelmus" do not inherit it. The shopping list keeps the food itself (the cooking is part of the
    recipe).
 7. **Substitute that is another food:** takes the original's pollen kinds away and brings only its own
-   (`SubstitutionFixes.RemovedTraits`), so no `fixes` list names pollen kinds.
+   (`SubstitutionFixes.RemovedTraits`), so no `fixes` list names pollen kinds. In a line with several
+   foods ("Sellerie und Haselnüsse") the kinds of the others stay (`SubstitutionFixes.KeptPollen`).
 8. **A substitute takes the heat state of its line:** on a `heated` line the scorer stores the heat-labile
    pollen kinds of a substitute's remaining load (its own and the ones of the original it keeps) as
    `cooked_away`, and `TraitHeatRule.RemainingFor` lifts them for a person with "cooked is fine" for
@@ -62,7 +63,10 @@ offers the cooked form of raw fruit as a substitute.
 ## Limits
 
 - No medical promise: Green means "fits according to the list". Lipid transfer protein allergy
-  (heat stable, often stronger) and latex-fruit syndrome are not covered; the article `pollen` says so.
+  (heat stable, often stronger) is not covered. Latex-fruit syndrome is a trait of its own
+  (`LatexFruits`, article `latex-fruits`) and not heat labile: the loss of effect by heat is shown for the avocado
+  allergen only, one of 20 children with a kiwi allergy still reacted to steamed kiwi, and reactions
+  to chestnut, which is eaten cooked, are published (sources LFS).
 - Pollen season or region and amounts (one slice or a whole apple) do not count.
 - No cooked swap for tomato (a cooked tomato is no swap in a salad), carrot and celery (heat stable)
   or dried fruit.

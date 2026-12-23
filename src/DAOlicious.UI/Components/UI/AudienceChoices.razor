@@ -23,7 +23,7 @@
         }
         @if (!Groups.Any(CoversEveryone))
         {
-            @GroupRow("all", "1", T["Audience.All"], People, IsEveryone && GroupId is null)
+            @GroupRow("all", "1", T["Audience.Everyone"], People, IsEveryone && GroupId is null)
         }
     </div>
 }

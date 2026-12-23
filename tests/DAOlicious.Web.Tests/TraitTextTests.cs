@@ -117,6 +117,16 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void LatexFruits_IsAChoiceUnderOther_WithoutACookedOrTracesSwitch()
+    {
+        // Heat does not help for all four foods, and no label warns about a banana.
+        Assert.Contains(FoodTraits.LatexFruits, TraitText.Groups[^1].Traits);
+        Assert.Equal("People.Allergies.LatexFruits.Hint", TraitText.Hint(FoodTraits.LatexFruits)?.Key);
+        Assert.DoesNotContain(FoodTraits.LatexFruits, TraitText.HeatLabile);
+        Assert.DoesNotContain(FoodTraits.LatexFruits, TraitText.Traceable);
+    }
+
+    [Fact]
     public void Salicylates_CarryTheirCertaintyHint()
     {
         // Less certain data than the histamine list: one quiet line under the chip (idea from #198).

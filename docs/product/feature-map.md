@@ -98,6 +98,7 @@ other gaps).
 | Buckwheat (gluten-free, no EU label allergen) | ✅ M | own trait in "Other", hint that labels need not warn about traces; galettes and blinis "check the label"; millet, white rice, rice flour and rice noodles as substitutes |
 | Red meat allergy (alpha-gal: mammal meat, offal, gelatine) | ✅ M | own trait in "Other" (`MeatKinds`: pork is mammal meat, meat without a species "depends on the product"), poultry mince as substitute for mince, dairy not flagged (hint, article `alpha-gal`) |
 | Pollen allergy (birch, grass, mugwort pollen food syndrome) | ✅ | [features/pollen-food-fit.md](../features/pollen-food-fit.md) (ADR 0071): family "kind unknown" with three kinds in "Other", only foods every source lists, celery/hazelnut/peanut bring their kind (`PollenKinds`), a substitute takes the cross-reaction away, article `pollen`; per-person "cooked is fine" switch, heat state per line at ingest (`heat_state.py`, flags version 8), unknown counts as raw; the cooked form of raw fruit as a noticeable substitute for who takes it cooked |
+| Latex allergy (latex-fruit syndrome: banana, avocado, kiwi, chestnut) | ✅ M | own trait `LatexFruits` in "Other" with a hint that names the four foods; raw and cooked count alike; muesli, dried fruit, juice, smoothie and sushi "check the label"; berries as substitute for banana and kiwi; article `latex-fruits` |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`); peas, lentils, chickpeas, beans and fenugreek can be picked one by one below it (`LegumeKinds`), "legumes" without a name may be any pulse |
 | Nightshades (tomato, potato, pepper, aubergine, chilli) | ✅ M | avoidable trait under "More" (wish 10b, #201); noticeable swaps for tomato sauce, potato, aubergine |
 | Salicylates (foods high in every source) | ✅ M | trait under "More"; "why?" and a note under the chip say the data is less certain than SIGHI (wish 9a, #198) |
@@ -223,6 +224,7 @@ other gaps).
 | Changelog for users (`CHANGELOG.md`) | ✅ | mandatory in every feature PR |
 | Health check and smoke test after deploy | ✅ | `/healthz` |
 | Which pages and actions are used: monthly counts per route, no ids or cookies, routes never used listed | ✅ | `/ops/status` `usage`, [features/usage-counters.md](../features/usage-counters.md) |
+| How fast pages feel in real use: LCP, slowest tap and layout shift per area, kept 7 days, waits for the waking machine apart, no ids | ✅ | `/ops/status` `vitals`, [prod-access.md](../automation/prod-access.md) |
 | Version shown in the app (linked to the changelog) | ✅ | under Help (#56) |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/news`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |

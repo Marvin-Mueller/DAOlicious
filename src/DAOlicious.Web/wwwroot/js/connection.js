@@ -69,6 +69,10 @@
     const viewOf = path => ({ path, lcp: null, inp: null, cls: null, tapped: false });
     let view = viewOf(first);
 
+    // Marked by the server when the page woke it (MachineWake.cs) and by the service worker when it
+    // gave up waiting and showed its copy (sw.js, afterWaiting); neither wait is the page's.
+    const cold = performance.getEntriesByType?.('navigation')[0]?.serverTiming?.some(t => t.name === 'cold') ?? false;
+
     const watch = (type, onEntry, options = {}) => {
         try {
             const observer = new PerformanceObserver(list => list.getEntries().forEach(onEntry));
@@ -92,7 +96,7 @@
         if ((lcp === null && inp === null && cls === null) || signedOut(path)) return;
         const round = v => (v === null ? null : Math.round(v * 1000) / 1000);
         navigator.sendBeacon('/ops/vitals', new Blob(
-            [JSON.stringify({ path, lcp: round(lcp), inp: round(inp), cls: round(cls) })],
+            [JSON.stringify({ path, lcp: round(lcp), inp: round(inp), cls: round(cls), cold: cold && lcp !== null })],
             { type: 'application/json' }));
         view = viewOf(path);
     };

@@ -45,7 +45,7 @@ public sealed partial class TraitMatcher
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
             Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
             ParseMode(q.Match, q.Key),
-            LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key)))),
+            TraitFamilies.WithKinds(ParseTraits(q.Removes, q.Key)),
             q.RemovesLactose,
             ParseTraits(q.RemovesAlong, q.Key)));
 
@@ -99,7 +99,7 @@ public sealed partial class TraitMatcher
     private static TraitAlternative ParseAlternative(AlternativeRaw raw, string? key)
     {
         var fixes = raw.Fixes ?? throw new InvalidOperationException($"Alternative for '{key}' without fixes.");
-        var traits = LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key))));
+        var traits = TraitFamilies.WithKinds(ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key));
         return new TraitAlternative(
             raw.ToDisplay ?? throw new InvalidOperationException($"Alternative for '{key}' without toDisplay."),
             raw.ToCanonical,

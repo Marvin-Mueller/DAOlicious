@@ -139,4 +139,27 @@ public sealed class GameNameTests
         var profile = Kb.LookupProfile(canonical, canonical);
         Assert.Equal(FoodTraits.None, ((profile?.Contains ?? FoodTraits.None) | (profile?.MayContain ?? FoodTraits.None)) & (Game | FoodTraits.Pork));
     }
+
+    /// <summary>"Kirsch|wein" has "schwein" in its letters, but no pork.</summary>
+    [Theory]
+    [InlineData("kirschwein")]
+    [InlineData("kirschwein und apfelwein")]
+    [InlineData("kirschwein oder apfelwein")]
+    public void CherryWine_IsWine_NoPork(string canonical)
+    {
+        var profile = Kb.LookupProfile(canonical, canonical)!;
+        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & (FoodTraits.Meat | FoodTraits.Pork));
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Alcohol | FoodTraits.Sulphites));
+        Assert.Equal(ToleranceClass.Avoid, profile.Histamine.Class);
+    }
+
+    [Theory]
+    [InlineData("fischsauce oder weissweinsauce")]
+    [InlineData("fischsuppe und weissweinsuppe")]
+    public void FishNextToWineSauce_StaysFish_NoPork(string canonical)
+    {
+        var profile = Kb.LookupProfile(canonical, canonical)!;
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Fish));
+        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & FoodTraits.Pork);
+    }
 }

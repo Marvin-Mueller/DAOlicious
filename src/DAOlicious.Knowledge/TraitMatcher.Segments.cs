@@ -37,7 +37,7 @@ public sealed partial class TraitMatcher
             traits &= ~(FoodTraits.Meat | FoodTraits.MammalMeat);
         }
 
-        return LegumeKinds.WithKinds(TreeNutKinds.WithKinds(MeatKinds.WithKinds(traits)));
+        return TraitFamilies.WithKinds(traits);
     }
 
     /// <summary>
