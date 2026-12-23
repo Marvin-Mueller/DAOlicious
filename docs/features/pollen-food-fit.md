@@ -51,7 +51,8 @@ offers the cooked form of raw fruit as a substitute.
    "Apfelmus" do not inherit it. The shopping list keeps the food itself (the cooking is part of the
    recipe).
 7. **Substitute that is another food:** takes the original's pollen kinds away and brings only its own
-   (`SubstitutionFixes.RemovedTraits`), so no `fixes` list names pollen kinds.
+   (`SubstitutionFixes.RemovedTraits`), so no `fixes` list names pollen kinds. In a line with several
+   foods ("Sellerie und Haselnüsse") the kinds of the others stay (`SubstitutionFixes.KeptPollen`).
 8. **A substitute takes the heat state of its line:** on a `heated` line the scorer stores the heat-labile
    pollen kinds of a substitute's remaining load (its own and the ones of the original it keeps) as
    `cooked_away`, and `TraitHeatRule.RemainingFor` lifts them for a person with "cooked is fine" for

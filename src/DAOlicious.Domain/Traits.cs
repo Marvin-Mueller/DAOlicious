@@ -410,11 +410,12 @@ public sealed record SubstitutionFixes(
     /// the food itself (ADR 0071); the substitute brings only its own, so no "fixes" list names them.
     /// </summary>
     public FoodTraits RemovedTraits =>
-        string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | (PollenKinds.All & ~KeptPollen);
+        string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : (Traits | PollenKinds.All) & ~KeptPollen;
 
     /// <summary>
     /// Pollen kinds of a food that stays in the dish, because the swap changes only another part of the
-    /// line: "Glutenfrei Paniertes" for "panierter Sellerie" changes the breading, not the celery.
+    /// line: "Glutenfrei Paniertes" for "panierter Sellerie" changes the breading, not the celery. They stay
+    /// even where <see cref="Traits"/> names the kind, as a nut swap does for the hazelnut's own.
     /// </summary>
     public FoodTraits KeptPollen { get; init; }
 
