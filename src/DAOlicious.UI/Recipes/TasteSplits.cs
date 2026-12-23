@@ -5,11 +5,14 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>Everything part of the table does not like (or finds too hot) and that goes in late enough to keep their portion without it.</summary>
-/// <param name="Originals">Canonical names of the lines, chosen together (<see cref="TasteSplits.KeyOf"/>).</param>
+/// <param name="Originals">Canonical names of the lines.</param>
 /// <param name="Foods">What the lines are called in the recipe.</param>
 /// <param name="Point">Step and kind of the split: before the first of the lines goes in.</param>
 /// <param name="Affected">The people whose portion is taken out.</param>
-/// <param name="Picked">The household does it for this recipe (<see cref="RecipeDetail.TastePicks"/>).</param>
+/// <param name="Picked">
+/// The household does it for this recipe (<see cref="RecipeDetail.TastePicks"/>). Kept for the person, not the
+/// lines: these change with a new dislike or with who else eats, the portion stays.
+/// </param>
 public sealed record TasteSplit(
     IReadOnlyList<string> Originals, IReadOnlyList<string> Foods, SplitPoint Point, IReadOnlyList<PersonProfile> Affected, bool Picked)
 {
@@ -20,9 +23,12 @@ public sealed record TasteSplit(
     public string TakeOutText(Texts t)
     {
         ArgumentNullException.ThrowIfNull(t);
-        var foods = Foods.Count == 1 ? Foods[0] : t["Common.ListOr", string.Join(", ", Foods.SkipLast(1)), Foods[^1]];
-        return SplitLines.TakeOut(t, Point.At, Names, foods);
+        return SplitLines.TakeOut(t, Point.At, Names, FoodList(t, "Common.ListOr"));
     }
+
+    /// <summary>The foods in one phrase, the last one joined by the text <paramref name="join"/>.</summary>
+    internal string FoodList(Texts t, string join) =>
+        Foods.Count == 1 ? Foods[0] : t[join, string.Join(", ", Foods.SkipLast(1)), Foods[^1]];
 }
 
 /// <summary>
@@ -65,7 +71,7 @@ public static class TasteSplits
             .. people.Index()
                 .Where(p => minded[p.Index].Any(line => !minded.TrueForAll(m => m.Contains(line))))
                 .GroupBy(p => KeyOf(minded[p.Index].Select(i => lines[i].CanonicalName)), p => p, StringComparer.OrdinalIgnoreCase)
-                .Select(who => Split(recipe, [.. minded[who.First().Index].Order().Select(i => lines[i])], [.. who.Select(p => p.Item)], who.Key))
+                .Select(who => Split(recipe, [.. minded[who.First().Index].Order().Select(i => lines[i])], [.. who.Select(p => p.Item)]))
                 .OrderBy(s => s.Point.Step),
         ];
     }
@@ -74,16 +80,16 @@ public static class TasteSplits
     public static IReadOnlyList<TasteSplit> Picked(RecipeDetail recipe, IReadOnlyList<PersonProfile> people) =>
         [.. For(recipe, people).Where(s => s.Picked)];
 
-    /// <summary>The name a choice is kept under: its lines, whatever their order in the recipe.</summary>
-    public static string KeyOf(IEnumerable<string> originals) =>
+    private static string KeyOf(IEnumerable<string> originals) =>
         string.Join('|', originals.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase));
 
-    private static TasteSplit Split(RecipeDetail recipe, List<RecipeIngredientDto> lines, List<PersonProfile> affected, string key) => new(
+    private static TasteSplit Split(RecipeDetail recipe, List<RecipeIngredientDto> lines, List<PersonProfile> affected) => new(
         [.. lines.Select(l => l.CanonicalName).Distinct(StringComparer.OrdinalIgnoreCase)],
         [.. lines.Select(ShoppingList.NameOf).Distinct(StringComparer.OrdinalIgnoreCase)],
         lines.Select(l => l.Split!).OrderBy(p => p.Step).ThenBy(Rank).First(),
         affected,
-        recipe.TastePicks?.Contains(key, StringComparer.OrdinalIgnoreCase) == true);
+        // One portion for all of them, so whoever joins is in it.
+        recipe.TastePicks is { } picks && affected.Exists(p => picks.Contains(p.Id, StringComparer.Ordinal)));
 
     /// <summary>Within one step the way that suits all lines: an own dish also stays without what is stirred in, serving apart does not.</summary>
     private static int Rank(SplitPoint point) => point.At switch

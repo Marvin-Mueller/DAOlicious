@@ -53,9 +53,9 @@
                     {
                         var flag = _marks[index];
                         var carried = _carried[index];
-                        @if (Adapted && flag is not null && _splits.GetValueOrDefault(flag) is { } split)
+                        @if (Adapted && _splitMarks[index] is { } taken && _splits.GetValueOrDefault(taken) is { } split)
                         {
-                            <SplitLine @key="index" Index="index" Line="line" Flag="flag" Split="split" Factor="Factor">@Why(flag)</SplitLine>
+                            <SplitLine @key="index" Index="index" Line="line" Flag="taken" Split="split" Factor="Factor">@Why(taken)</SplitLine>
                         }
                         else if (Adapted && _view.Swaps?.LineAt(index) is { } swapped)
                         {
@@ -145,6 +145,8 @@
     private List<FlaggedIngredientDto> _unmarked = [];
     private AdaptedView _view = AdaptedView.None;
     private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
+    // Split lines also when _marks gave up; kept apart, so the other lines still count as unmarked.
+    private IReadOnlyList<FlaggedIngredientDto?> _splitMarks = [];
     private List<FlaggedIngredientDto> _leftOut = [];
 
     private bool Adapted => _view.Changes && Version is null;
@@ -164,9 +166,10 @@
         _marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
         _carried = [.. Recipe.Ingredients.Select((line, i) =>
             _marks[i] is null ? IngredientMarks.Carried(_marks, Recipe.Flags, LinkOf(line)?.RecipeId) : null)];
-        _unmarked = [.. IngredientMarks.Unmarked(_marks, _flags).Except(_carried.OfType<FlaggedIngredientDto>())];
         _view = AdaptedView.For(Recipe, People, Factor, Guests);
         _splits = SplitLines.Picked(Recipe, People, Guests);
+        _splitMarks = SplitLines.Marks(Recipe, _splits);
+        _unmarked = [.. IngredientMarks.Unmarked(Adapted ? _splitMarks : _marks, _flags).Except(_carried.OfType<FlaggedIngredientDto>())];
         _leftOut = Adapted
             ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct()]
             : [];

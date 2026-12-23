@@ -46,6 +46,19 @@ public sealed class PantryCookedTests
         Assert.False(use.Unclear);
     }
 
+    [Theory]
+    [InlineData("Laktosefreie Sahne", "Sahne")]
+    [InlineData("Sahne", "Laktosefreie Sahne")]
+    public void Used_EachFoodTakesFromItsOwnRow_WhateverTheOrder(string first, string second)
+    {
+        var uses = Pantry.Used(
+            [Row(first, new PantryAmount(200, "g")), Row(second, new PantryAmount(200, "g"))],
+            [Line("Sahne", 150, "g"), Line("Laktosefreie Sahne", 50, "g")]);
+
+        Assert.Equal([new PantryAmount(50, "g")], uses.Single(u => u.Name == "Sahne").Left);
+        Assert.Equal([new PantryAmount(150, "g")], uses.Single(u => u.Name == "Laktosefreie Sahne").Left);
+    }
+
     [Fact]
     public void Used_SkipsFrozenDishes_EvenWhenTheTitleNamesAnIngredient()
     {

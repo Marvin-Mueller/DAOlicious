@@ -28,8 +28,8 @@ under "Why?" and the recipe stays "Mit Anpassung".
 - **"Was ist aufgebraucht?"** takes out the same two amounts (`Pantry.Cooked`).
 - **Taste notes** (`RecipeTasteSplits`, rule in `TasteSplits`): the same choice for a dislike or
   "likes it mild". It only adds the note at the step: no amount changes and nothing else is bought.
-  It is kept beside the line's substitute or split (`SubstitutePick.Taste`), so it replaces neither,
-  and the cooking mode says it for the text as written too.
+  It is kept per person (`SubstitutePick.Taste`) beside the line's substitute or split, so it replaces
+  neither, and the cooking mode says it for the text as written too.
 
 ## Rules
 
@@ -52,8 +52,17 @@ under "Why?" and the recipe stays "Mit Anpassung".
   a portion is taken out it steps back and the recipe is adapted line by line
   (`RecipeVariantEndpoints.StateFor`; for a taste the recipe page and the cooking mode, because the
   printed menu carries no taste notes); without the split it is back.
-- **Our version** has one line for everyone, so it carries no split, and the cooking mode does not
-  offer to keep the adapted recipe as our version while a portion is taken out.
+- **A taste choice belongs to the person**, not to the lines: these change with a new dislike or when
+  somebody else has a problem with one of them, and the portion stays, without everything the person
+  does not want. Whoever minds the same lines joins it. Undoing forgets it for all of them, deleting
+  the person too.
+- **A portion leaves the pot once** (`PortionNotes`, also in the printed menu): at later steps it is
+  already out, so they only say what it goes without or gets. A portion from the pot still gets its
+  own dish.
+- **Our version** has one line for everyone, so it carries no split. Its original is only shown as
+  written, so next to our version no split is offered there, and one chosen before rests, also for the
+  shopping list (`RankedRecipeQuery`); a taste changes no amount and stays possible. The cooking mode
+  does not offer to keep the adapted recipe as our version while a portion is taken out.
 
 ## Rejected
 

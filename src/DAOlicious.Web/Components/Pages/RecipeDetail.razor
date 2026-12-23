@@ -115,7 +115,7 @@ else
                ingredients' own "why?" sheets stay outside it: the "i" on each line opens them too. *@
             @for (var i = 0; i < flags.Count; i++)
             {
-                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@WhyOpener.SheetId(i)" />
+                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="SplittableLines" SplitPicks="_recipe.SplitPicks" Id="@WhyOpener.SheetId(i)" />
             }
             <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief />
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
@@ -336,7 +336,7 @@ else
     private RenderFragment Share(string? version) => __builder =>
     {
         <RecipeShare data-version-part="share" Title="@_recipe!.Title" RecipeId="@_recipe.Id"
-                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book, SplitShareFor(version))" />
+                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book, SplitShareFor(version), _factor)" />
     };
 
     private RenderFragment ShopVersion(string? version) => __builder =>

@@ -30,7 +30,7 @@ public static partial class Pantry
     /// <summary>
     /// Which pantry rows a cooked recipe used and how much of them (docs/features/pantry.md point 4). An entry
     /// (from <see cref="ShoppingList.FromRecipe"/>: substitutes applied, scaled to the party)
-    /// uses a row with the same item key or one the row's name covers
+    /// uses the row with the same item key, without one the first row whose name covers it
     /// (<see cref="PantryCoverage.Covers"/>, "Basmatireis" for "Reis"). Amounts in the row's unit
     /// (or g/kg, ml/l) are taken out, never below zero; everything else marks the row as unclear.
     /// Staples (salt, pepper, oil, water) are left out, and so are frozen dishes
@@ -47,9 +47,14 @@ public static partial class Pantry
             .ToList();
         var uses = new List<PantryUse>();
         var claimed = new HashSet<ShoppingEntry>(ReferenceEqualityComparer.Instance);
-        foreach (var item in pantry.Where(p => !Freezer.IsDish(p)))
+        var rows = pantry.Where(p => !Freezer.IsDish(p)).ToList();
+        // A food with a row of its own stays out of the rows that merely cover it: cream and its lactose-free
+        // substitute can both be used and both be at home.
+        var own = rows.Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in rows)
         {
-            var used = lines.Where(e => !claimed.Contains(e) && Uses(item, e)).ToList();
+            var used = lines.Where(e => !claimed.Contains(e)
+                && (ShoppingList.KeyOf(e.Name) is var key && own.Contains(key) ? key == item.Key : PantryCoverage.Covers(item.Name, e.Name.Trim()))).ToList();
             if (used.Count == 0)
             {
                 continue;
@@ -130,9 +135,6 @@ public static partial class Pantry
                 ? p with { Amounts = use.Taken.Count > 0 ? use.Left : p.Amounts, Opened = p.Opened ?? today }
                 : p)];
     }
-
-    private static bool Uses(PantryItem item, ShoppingEntry entry) =>
-        ShoppingList.KeyOf(entry.Name) == item.Key || PantryCoverage.Covers(item.Name, entry.Name.Trim());
 
     private static PantryUse TakeOut(PantryItem item, IReadOnlyList<ShoppingEntry> used)
     {

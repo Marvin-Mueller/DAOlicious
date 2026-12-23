@@ -82,6 +82,66 @@ public sealed partial class AppCookingContentTests
     }
 
     [Fact]
+    public async Task APortionAlreadyOut_IsNotTakenOutAgain()
+    {
+        var (recipe, _) = SplitPasta(step: 1);
+        var cheese = recipe.Flags[0] with { DisplayName = "Käse", CanonicalName = "käse", SuggestedSubstitution = null, Alternatives = [] };
+        recipe = recipe with
+        {
+            Ingredients =
+            [
+                recipe.Ingredients[0],
+                new RecipeIngredientDto("Käse", "käse", null, null, "Supporting", Split: new SplitPoint(2, SplitKind.Pot)),
+                recipe.Ingredients[1] with { Split = new SplitPoint(2, SplitKind.Pot) },
+            ],
+            Flags = [recipe.Flags[0], cheese],
+            SplitPicks = ["crème fraîche", "käse"],
+            TastePicks = ["r"],
+        };
+        PersonProfile[] people = [new("a", "Alex", new(false, false, true)), new("r", "Robin", new(false, true, true)) { Dislikes = ["Oliven"] }];
+
+        var html = await RenderAsync(recipe, new()
+        {
+            [nameof(CookingContent.Splits)] = SplitLines.Picked(recipe, people),
+            [nameof(CookingContent.TasteSplits)] = TasteSplits.Picked(recipe, people),
+        });
+        var steps = Whitespace().Replace(html, " ").Split("data-step>");
+
+        Assert.Contains("Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt.", steps[2], StringComparison.Ordinal);
+        Assert.DoesNotContain("abnehmen", steps[3], StringComparison.Ordinal);
+        Assert.Contains("Für Robin: ohne Käse.", steps[3], StringComparison.Ordinal);
+        Assert.Contains("Für Robin: ohne Oliven.", steps[3], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(SplitKind.Pot, SplitKind.Dish, "Die Portion für Robin in eine eigene kleine Form geben, bevor Käse dazukommt.")]
+    [InlineData(SplitKind.Dish, SplitKind.Pot, "Für Robin: ohne Käse.")]
+    [InlineData(SplitKind.Pot, SplitKind.Serve, "Für Robin: ohne Käse.")]
+    [InlineData(SplitKind.Serve, SplitKind.Pot, "Die Portion für Robin abnehmen, bevor Käse dazukommt.")]
+    public void LaterStep_SaysWhatThePortionStillNeeds(SplitKind first, SplitKind then, string expected)
+    {
+        var recipe = SplitPasta(step: 1).Recipe;
+        PersonProfile[] robin = [new("r", "Robin", new(false, true, true))];
+        TasteSplit[] tastes = [new(["olive"], ["Oliven"], new(1, first), robin, true), new(["käse"], ["Käse"], new(2, then), robin, true)];
+
+        var notes = PortionNotes.ByStep(Texts.For(UiLanguage.German), recipe, [null, null], new Dictionary<FlaggedIngredientDto, PickedSplit>(), tastes, 1);
+
+        Assert.Equal(expected, Assert.Single(notes[2]).Text);
+    }
+
+    [Fact]
+    public void SomebodyJoinsAPortionAlreadyOut_OnlyTheirsIsTakenOut()
+    {
+        var recipe = SplitPasta(step: 1).Recipe;
+        PersonProfile robin = new("r", "Robin", new(false, true, true)), lena = new("l", "Lena", new(false, false, true));
+        TasteSplit[] tastes = [new(["olive"], ["Oliven"], new(1, SplitKind.Pot), [robin], true), new(["käse"], ["Käse"], new(2, SplitKind.Pot), [robin, lena], true)];
+
+        var notes = PortionNotes.ByStep(Texts.For(UiLanguage.German), recipe, [null, null], new Dictionary<FlaggedIngredientDto, PickedSplit>(), tastes, 1);
+
+        Assert.Equal(new PortionNote("Die Portion für Lena abnehmen, bevor Käse dazukommt.", "Für Robin, Lena: ohne Käse."), Assert.Single(notes[2]));
+    }
+
+    [Fact]
     public async Task PortionTakenOut_AStepTheTextDoesNotHave_IsSaidAtTheLine()
     {
         var (recipe, parameters) = SplitPasta(step: 9);
@@ -126,7 +186,7 @@ public sealed partial class AppCookingContentTests
                 Contains: ["Milk"], Alternatives: [coconut], CanonicalName: "crème fraîche")],
             Instructions = ["Pasta kochen.", "Crème fraîche und Oliven einrühren."],
             SplitPicks = ["crème fraîche"],
-            TastePicks = ["olive"],
+            TastePicks = ["l"],
         }).EvaluatedFor([.. people.Select(p => p.Settings)]);
         return (recipe, new()
         {

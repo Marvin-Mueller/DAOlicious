@@ -169,8 +169,8 @@ public sealed record RecipeDetail(
     /// </summary>
     IReadOnlyList<string>? SplitPicks = null,
     /// <summary>
-    /// Lines whose portion the household takes out because somebody does not like them or likes it
-    /// mild, one key per choice; kept apart from <see cref="SplitPicks"/>, because it changes no amount.
+    /// People (profile ids) whose portion the household takes out of this recipe because they do not like something
+    /// in it or like it mild; kept apart from <see cref="SplitPicks"/>, because it changes no amount.
     /// </summary>
     IReadOnlyList<string>? TastePicks = null);
 

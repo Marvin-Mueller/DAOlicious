@@ -10,9 +10,13 @@
     {
         <input type="hidden" name="original" value="@original" />
     }
-    @if (Taste)
+    @if (TastePeople.Count > 0)
     {
         <input type="hidden" name="taste" value="true" />
+        @foreach (var person in TastePeople)
+        {
+            <input type="hidden" name="person" value="@person.Id" />
+        }
     }
     @if (RecipeVersion.Normalize(VersionRaw) is { } version)
     {
@@ -40,8 +44,8 @@
     /// <summary>Canonical names of the lines the choice is kept for.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<string> Originals { get; set; } = [];
 
-    /// <summary>For a dislike or "likes it mild" (<see cref="TasteSplit"/>), not for what somebody does not tolerate.</summary>
-    [Parameter] public bool Taste { get; set; }
+    /// <summary>Whose dislike or "likes it mild" it is for (<see cref="TasteSplit"/>); empty = for what somebody does not tolerate.</summary>
+    [Parameter] public IReadOnlyList<DAOlicious.Domain.PersonProfile> TastePeople { get; set; } = [];
 
     // The text the page shows, so the post checks and returns to the same one.
     [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)] private string? VersionRaw { get; set; }

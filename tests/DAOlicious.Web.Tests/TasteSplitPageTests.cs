@@ -19,12 +19,14 @@ public sealed class TasteSplitPageTests : IDisposable
     private readonly FakeRecipeQuery _query = new();
     private readonly SubstitutePickStore _picks;
     private readonly ProfileTestFactory _factory;
+    private readonly ProfileStore _people;
+    private readonly string _lena;
 
     public TasteSplitPageTests()
     {
-        var store = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        var store = _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
         _ = store.Save(store.GetAll()[0].Id, "Robin", new IntoleranceSettings(false, true, true));
-        _ = store.Save(null, "Lena", new IntoleranceSettings(false, false, true), dislikes: ["Oliven"]);
+        _lena = store.Save(null, "Lena", new IntoleranceSettings(false, false, true), dislikes: ["Oliven"]).Id;
         _picks = new SubstitutePickStore(Path.Combine(_dir, SubstitutePickStore.FileName));
         _query.Setup(TestData.ValidId, Pasta());
         _query.WrittenVariants[TestData.ValidId] =
@@ -73,7 +75,7 @@ public sealed class TasteSplitPageTests : IDisposable
     {
         Assert.Contains(Written, await Page("/cook"), StringComparison.Ordinal);
 
-        _query.Setup(TestData.ValidId, Pasta() with { TastePicks = ["olive"] });
+        _query.Setup(TestData.ValidId, Pasta() with { TastePicks = [_lena] });
 
         var cook = await Page("/cook");
         Assert.Contains(Said, cook, StringComparison.Ordinal);
@@ -84,7 +86,7 @@ public sealed class TasteSplitPageTests : IDisposable
     [Fact]
     public async Task Chosen_CookingTheOriginalSaysItToo()
     {
-        _query.Setup(TestData.ValidId, Pasta() with { TastePicks = ["olive"] });
+        _query.Setup(TestData.ValidId, Pasta() with { TastePicks = [_lena] });
         using var client = _factory.CreateClient();
 
         var cook = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook?version=original", UriKind.Relative)));
@@ -97,15 +99,15 @@ public sealed class TasteSplitPageTests : IDisposable
     {
         _ = _picks.Set(TestData.ValidId, "olive", "Zucchini");
 
-        _ = Choose(("original", "olive"), ("taste", "true"), ("split", "true"));
+        _ = Choose(("original", "olive"), ("taste", "true"), ("person", _lena), ("split", "true"));
 
         Assert.Equal("Zucchini", _picks.PickFor(TestData.ValidId)!("olive"));
         Assert.Empty(_picks.SplitsFor(TestData.ValidId));
         var detail = new RankedRecipeQuery(_query, new SubstituteExperienceStore(Path.Combine(_dir, SubstituteExperienceStore.FileName)), _picks).GetById(TestData.ValidId)!;
-        Assert.Equal(["olive"], detail.TastePicks);
+        Assert.Equal([_lena], detail.TastePicks);
         Assert.Null(detail.SplitPicks);
 
-        _ = Choose(("original", "olive"), ("taste", "true"), ("split", "false"));
+        _ = Choose(("original", "olive"), ("taste", "true"), ("person", _lena), ("split", "false"));
         Assert.Equal("Zucchini", Assert.Single(_picks.ForRecipe(TestData.ValidId)).Substitute);
     }
 
@@ -116,17 +118,48 @@ public sealed class TasteSplitPageTests : IDisposable
         _query.Originals[TestData.ValidId] = Pasta();
         _query.Setup(TestData.ValidId, Pasta() with { Ingredients = [new RecipeIngredientDto("Oliven", "olive", null, null, "Supporting")], Own = new OwnVersionNote(1, 0) });
 
-        _ = Choose(("original", "olive"), ("taste", "true"), ("split", "true"));
+        _ = Choose(("original", "olive"), ("taste", "true"), ("person", _lena), ("split", "true"));
         Assert.Empty(_picks.ForRecipe(TestData.ValidId));
 
-        var back = Choose(("original", "olive"), ("taste", "true"), ("split", "true"), ("version", "original"));
+        var back = Choose(("original", "olive"), ("taste", "true"), ("person", _lena), ("split", "true"), ("version", "original"));
         Assert.True(Assert.Single(_picks.ForRecipe(TestData.ValidId)).Taste);
         Assert.Equal($"/recipe/{TestData.ValidId}?version=original#{SubstitutePicking.Anchor}", back);
+    }
+
+    [Fact]
+    public void Choice_IsKeptForPeopleOfTheHouseholdOnly()
+    {
+        _ = Choose(("original", "olive"), ("taste", "true"), ("person", "somebody"), ("split", "true"));
+
+        Assert.Empty(_picks.ForRecipe(TestData.ValidId));
+    }
+
+    private static RecipeDetail Splittable() =>
+        Pasta() with { Ingredients = [Pasta().Ingredients[0] with { Split = new SplitPoint(1, SplitKind.Pot) }, Pasta().Ingredients[1]] };
+
+    [Fact]
+    public async Task NextToOurVersion_APortionThatChangesAmounts_IsNeitherOfferedNorKeptNorBought()
+    {
+        _query.Setup(TestData.ValidId, Splittable());
+        Assert.Contains("data-split-offer", await Page(""), StringComparison.Ordinal);
+        _ = Choose(("original", "crème fraîche"), ("split", "true"));
+        var reader = new RankedRecipeQuery(_query, new SubstituteExperienceStore(Path.Combine(_dir, SubstituteExperienceStore.FileName)), _picks);
+        Assert.Equal(["crème fraîche"], reader.GetById(TestData.ValidId)!.SplitPicks);
+
+        _query.Originals[TestData.ValidId] = Splittable();
+        _query.Setup(TestData.ValidId, Pasta() with { Own = new OwnVersionNote(1, 0) });
+
+        // The shopping list and every page read the choice from the detail, so it rests for all of them.
+        Assert.Null(reader.GetOriginal(TestData.ValidId)!.SplitPicks);
+        Assert.DoesNotContain("data-split-offer", await Page("?version=original"), StringComparison.Ordinal);
+        _picks.SetSplit(TestData.ValidId, "crème fraîche", split: false);
+        _ = Choose(("original", "crème fraîche"), ("split", "true"), ("version", "original"));
+        Assert.Empty(_picks.ForRecipe(TestData.ValidId));
     }
 
     private string Choose(params (string Name, string Value)[] fields)
     {
         var form = new FormCollection(fields.Append(("recipeId", TestData.ValidId)).ToDictionary(f => f.Item1, f => new StringValues(f.Item2)));
-        return Assert.IsType<RedirectHttpResult>(SubstitutePicking.ChooseSplit(form, _query, _picks)).Url;
+        return Assert.IsType<RedirectHttpResult>(SubstitutePicking.ChooseSplit(form, _query, _picks, _people)).Url;
     }
 }

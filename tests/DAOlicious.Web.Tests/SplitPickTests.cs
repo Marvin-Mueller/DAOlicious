@@ -138,6 +138,21 @@ public sealed class SplitPickTests : IDisposable
     }
 
     [Fact]
+    public void ShareText_BothLinesToo_WhenAnotherProblemHasNoLine()
+    {
+        var pasta = Pasta() with { SplitPicks = ["crème fraîche"] };
+        var recipe = (pasta with { Flags = [.. pasta.Flags, pasta.Flags[0] with { DisplayName = "Kapern", CanonicalName = "kapern" }] })
+            .EvaluatedFor([EatsAll, LactoseOnly]);
+
+        var text = Texts.For(UiLanguage.German).RecipeShare(recipe, "Alex und Robin",
+            splits: SplitLines.Picked(recipe, [Person("Alex", EatsAll), Person("Robin", LactoseOnly)]), factor: 2);
+
+        Assert.Contains("- 150 g Crème fraîche (ohne die Portion für Robin)", text, StringComparison.Ordinal);
+        Assert.Contains("- Kapern", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("- Crème fraîche", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ShareText_BothLinesAsOnThePage()
     {
         var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([EatsAll, LactoseOnly]);
@@ -145,7 +160,7 @@ public sealed class SplitPickTests : IDisposable
         var splits = SplitLines.Picked(recipe, audience.People, audience.Guests);
 
         var text = Texts.For(UiLanguage.German).RecipeShare(recipe, "Alex und Robin",
-            split: (line, flag) => splits.GetValueOrDefault(flag) is { } s ? SplitLines.ShareText(Texts.For(UiLanguage.German), line, flag, s, 1.0) : null);
+            splits: splits);
 
         Assert.Contains("- 75 g Crème fraîche (ohne die Portion für Robin)\n  Für Robin: 75 g Kokosmilch statt Crème fraîche.", text, StringComparison.Ordinal);
     }

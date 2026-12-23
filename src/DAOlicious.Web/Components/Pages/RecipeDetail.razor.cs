@@ -114,21 +114,17 @@ public partial class RecipeDetail
         ShowAdaptedFor(version) && _writtenRecipe is null ? _view.Swaps : null;
 
     /// <summary>
-    /// Split lines for the share text, as the adapted ingredient list shows them; none for the
+    /// Portions taken out for the share text, as the adapted ingredient list shows them; none for the
     /// original or a written version (docs/features/split-portion.md).
     /// </summary>
-    private Func<DAOlicious.Data.RecipeIngredientDto, DAOlicious.Data.FlaggedIngredientDto, string?>? SplitShareFor(string? version)
-    {
-        if (!ShowAdaptedFor(version) || _writtenRecipe is not null || _recipe?.SplitPicks is not { Count: > 0 })
-        {
-            return null;
-        }
+    private IReadOnlyDictionary<DAOlicious.Data.FlaggedIngredientDto, Recipes.PickedSplit>? SplitShareFor(string? version) =>
+        ShowAdaptedFor(version) && _writtenRecipe is null ? Recipes.SplitLines.Picked(_recipe!, _audience.People, _audience.Guests) : null;
 
-        var splits = Recipes.SplitLines.Picked(_recipe, _audience.People, _audience.Guests);
-        return (line, flag) => splits.GetValueOrDefault(flag) is { } split
-            ? Recipes.SplitLines.ShareText(T, line, flag, split, _factor)
-            : null;
-    }
+    /// <summary>
+    /// The lines a portion can be offered for: none beside our version, whose original shows no changed
+    /// amounts, so the choice would only be bought, never said (docs/features/split-portion.md).
+    /// </summary>
+    private IReadOnlyList<DAOlicious.Data.RecipeIngredientDto> SplittableLines => _own is null ? _recipe!.Ingredients : [];
 
     /// <summary>The left-out names the shown steps mark; none for the original or a written version.</summary>
     private IReadOnlyList<string> ShownLeftOutFor(string? version) =>

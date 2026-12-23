@@ -30,7 +30,7 @@ public sealed class TasteSplitsTests
         var split = Assert.Single(TasteSplits.For(recipe, [Person("Alex"), Person("Lena", "Oliven")]));
 
         Assert.Equal(("olive", "Lena", 3, false), (Assert.Single(split.Originals), split.Names, split.Point.Step, split.Picked));
-        Assert.True(Assert.Single(TasteSplits.For(recipe with { TastePicks = ["Olive"] }, [Person("Alex"), Person("Lena", "Oliven")])).Picked);
+        Assert.True(Assert.Single(TasteSplits.For(recipe with { TastePicks = ["id-Lena"] }, [Person("Alex"), Person("Lena", "Oliven")])).Picked);
     }
 
     [Fact]
@@ -54,20 +54,37 @@ public sealed class TasteSplitsTests
         Assert.Equal((4, false), (split.Point.Step, split.Picked));
         Assert.Equal(["sambal", "chili"], split.Originals);
         Assert.Equal("Die Portion für Lena abnehmen, bevor Sambal oder Chili dazukommt.", split.TakeOutText(Texts.For(UiLanguage.German)));
-        Assert.False(Assert.Single(TasteSplits.For(hot with { TastePicks = ["sambal"] }, table)).Picked);
-        Assert.True(Assert.Single(TasteSplits.Picked(hot with { TastePicks = [TasteSplits.KeyOf(split.Originals)] }, table)).Picked);
+        Assert.Empty(TasteSplits.Picked(hot with { TastePicks = ["id-Alex"] }, table));
+        Assert.True(Assert.Single(TasteSplits.Picked(hot with { TastePicks = ["id-Lena"] }, table)).Picked);
         Assert.Empty(TasteSplits.For(Recipe(Line("chili", hot: true), Line("sambal", At(5), hot: true)), table));
     }
 
     [Fact]
     public void PeopleWhoMindDifferentLines_AreChosenApart()
     {
-        var recipe = Recipe(Line("chili", At(4), hot: true), Line("sambal", At(5), hot: true)) with { TastePicks = ["chili|sambal"] };
+        var recipe = Recipe(Line("chili", At(4), hot: true), Line("sambal", At(5), hot: true)) with { TastePicks = ["id-Lena"] };
 
         var splits = TasteSplits.For(recipe, [Person("Alex"), Mild("Lena"), Person("Kim", "Sambal")]);
 
         Assert.Equal([("Lena", 4, true), ("Kim", 5, false)], splits.Select(s => (s.Names, s.Point.Step, s.Picked)));
     }
+
+    [Fact]
+    public void Choice_StaysWhenTheLinesChange()
+    {
+        var recipe = Recipe(Line("olive", At(4)), Line("kapern", At(3))) with { TastePicks = ["id-Lena"] };
+        PersonProfile[] table = [Person("Alex"), Person("Lena", "Oliven", "Kapern")];
+        Assert.Equal(["olive", "kapern"], Assert.Single(TasteSplits.Picked(recipe, table)).Originals);
+
+        // Somebody at the table has a problem with one of the lines, or a dislike is new.
+        Assert.Equal(["olive"], Assert.Single(TasteSplits.Picked(recipe with { Flags = [Flag("kapern")] }, table)).Originals);
+        Assert.Equal(["olive"], Assert.Single(TasteSplits.Picked(recipe, [Person("Alex"), Person("Lena", "Oliven")])).Originals);
+    }
+
+    [Fact]
+    public void WhoeverMindsTheSame_JoinsTheChosenPortion() =>
+        Assert.Equal("Lena, Kim", Assert.Single(TasteSplits.Picked(Recipe(Line("olive", At(3))) with { TastePicks = ["id-Lena"] },
+            [Person("Alex"), Person("Lena", "Oliven"), Person("Kim", "Oliven")])).Names);
 
     [Fact]
     public void ALineEveryoneMinds_IsNoReasonForAPortion() =>

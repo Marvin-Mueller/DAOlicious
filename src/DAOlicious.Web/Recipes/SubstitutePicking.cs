@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
 
@@ -35,10 +36,11 @@ public static class SubstitutePicking
     }
 
     /// <summary>
-    /// <c>original</c> names the line, with <c>taste=true</c> every line of the choice. Checked against
-    /// the text the page showed (<c>version</c>): our version carries no split points, its original does.
+    /// <c>original</c> names the line, with <c>taste=true</c> every line of the choice, which is kept for each
+    /// <c>person</c>. Checked against the text the page showed (<c>version</c>): our version carries no split
+    /// points; its original does, but there only a taste is said while cooking.
     /// </summary>
-    internal static IResult ChooseSplit(IFormCollection form, IRecipeQuery recipes, SubstitutePickStore picks)
+    internal static IResult ChooseSplit(IFormCollection form, IRecipeQuery recipes, SubstitutePickStore picks, ProfileStore people)
     {
         var id = form["recipeId"].ToString();
         var version = RecipeVersion.Normalize(form["version"].ToString());
@@ -54,9 +56,10 @@ public static class SubstitutePicking
         {
             if (taste)
             {
-                picks.SetTaste(id, TasteSplits.KeyOf(originals), split);
+                string[] affected = [.. people.GetAll().Select(p => p.Id).Intersect(form["person"].OfType<string>(), StringComparer.Ordinal)];
+                picks.SetTaste(id, affected, split);
             }
-            else
+            else if (kept.Own is null)
             {
                 picks.SetSplit(id, originals[0], split);
             }

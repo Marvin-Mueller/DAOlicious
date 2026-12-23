@@ -30,7 +30,9 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
 
     /// <summary>
     /// "Take one portion out" (docs/features/split-portion.md) rides on the detail, so every
-    /// reader that builds the list or the lines from it applies the same choice.
+    /// reader that builds the list or the lines from it applies the same choice. Beside our version it
+    /// rests: our version has no split points, and its original is only shown as written, so the
+    /// shopping list would buy a portion nobody is told about.
     /// </summary>
     private RecipeDetail? WithSplits(string id, RecipeDetail? detail)
     {
@@ -40,6 +42,11 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
         }
 
         var splits = SubstitutePickStore.SplitsOf(all);
+        if (splits.Count > 0 && Inner.GetById(id)?.Own is not null)
+        {
+            splits = [];
+        }
+
         var tastes = SubstitutePickStore.TastesOf(all);
         return splits.Count + tastes.Count == 0
             ? detail

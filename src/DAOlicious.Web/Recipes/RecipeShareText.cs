@@ -22,12 +22,12 @@ public static class RecipeShareText
     /// changed lines and its steps replace the recipe's, so the text says what the page says.
     /// <paramref name="book"/> is the cookbook it comes from (docs/features/cookbook-pages.md): the text then names the
     /// book instead of the steps, which stay in the book.
-    /// <paramref name="split"/> renders a line whose portion is taken out (docs/features/split-portion.md)
-    /// as the adapted page shows it, or null for any other line.
+    /// <paramref name="splits"/> are the portions taken out (docs/features/split-portion.md) when the page shows
+    /// them, their amounts scaled by <paramref name="factor"/>.
     /// </summary>
     public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,
         Func<RecipeIngredientDto, string>? line = null, AdaptedRecipe? adapted = null, BookReference? book = null,
-        Func<RecipeIngredientDto, FlaggedIngredientDto, string?>? split = null)
+        IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit>? splits = null, double factor = 1.0)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
@@ -46,9 +46,9 @@ public static class RecipeShareText
 
         // Same all-or-nothing matching as the page. Every flag that marks no line (all of them
         // when matching fails, or a second flag with the same name) follows in its own block,
-        // so nothing problematic drops out unseen.
+        // so nothing problematic drops out unseen. A portion taken out always shows at its line.
         line ??= ing => ing.RawText;
-        var marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
+        var marks = splits is null ? IngredientMarks.Match(recipe.Ingredients, recipe.Flags) : SplitLines.Marks(recipe, splits);
         if (recipe.Ingredients.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Ingredients"]]);
@@ -57,7 +57,9 @@ public static class RecipeShareText
 
         string IngredientLine(int i, RecipeIngredientDto ing)
         {
-            var portion = marks[i] is { } flag ? split?.Invoke(ing, flag) : null;
+            var portion = marks[i] is { } flag && splits?.GetValueOrDefault(flag) is { } split
+                ? SplitLines.ShareText(t, ing, flag, split, factor)
+                : null;
             return portion ?? (adapted?.LineAt(i) is { } swapped ? t.AdaptedLine(swapped) : line(ing) + Action(t, marks[i]));
         }
 

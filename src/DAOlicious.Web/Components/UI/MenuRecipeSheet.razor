@@ -96,6 +96,7 @@
     }.OfType<string>());
 
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
+    private ILookup<int, PortionNote> _portions = Enumerable.Empty<PortionNote>().ToLookup(_ => 0);
     private IReadOnlySet<int> _leftOut = new HashSet<int>();
     private List<IReadOnlyList<AdaptedSegment>> _steps = [];
     private List<string> _notes = [];
@@ -104,6 +105,7 @@
     {
         var text = Entry.Text;
         _marks = SplitLines.Marks(text, Entry.Splits);
+        _portions = PortionNotes.ByStep(T, text, _marks, Entry.Splits, [], Entry.Factor);
         _leftOut = LeftOutLines.IndexesOf(text, Entry.Splits.Keys);
         // A written version's steps already read right, so nothing is marked in them.
         var leftOutNames = Entry.Written is null ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(text, Entry.Party.People, Entry.Party.Guests)) : [];
@@ -174,10 +176,6 @@
     private bool SaidAtStep(PickedSplit split) =>
         SplitLines.SaidAtStep(split, Entry.Text.Instructions.Count);
 
-    private IEnumerable<string> SplitsAt(int step) =>
-        SplitLines.TakenOutAt(Entry.Text.Ingredients, _marks, Entry.Splits, step)
-            .Select(s => SplitLines.TakeOutText(T, s.Line, s.Flag, s.Split, Entry.Factor));
-
     private RenderFragment Ingredients => __builder =>
     {
         <section class="menu-recipe__ingredients">
@@ -208,9 +206,9 @@
                 {
                     <li>
                         <div>
-                            @foreach (var split in SplitsAt(index + 1))
+                            @foreach (var (text, gets) in _portions[index + 1])
                             {
-                                <p class="menu-recipe__split">@split</p>
+                                <p class="menu-recipe__split">@text@(gets is null ? "" : " " + gets)</p>
                             }
                             @StepText(step)
                         </div>

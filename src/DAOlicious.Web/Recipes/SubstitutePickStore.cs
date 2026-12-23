@@ -15,9 +15,9 @@ namespace DAOlicious.Web.Recipes;
 /// so a split replaces a substitute pick and the other way round. Older files have no such field.
 /// </param>
 /// <param name="Taste">
-/// A portion taken out for a dislike or "likes it mild"; <paramref name="Original"/> is then the key
-/// of its lines (<see cref="TasteSplits.KeyOf"/>). It changes no amount, so it stands beside the
-/// line's substitute or split instead of replacing it.
+/// A portion taken out for a dislike or "likes it mild"; <paramref name="Original"/> is then the
+/// person's id (<see cref="TasteSplit.Picked"/>). It changes no amount, so it stands beside the
+/// substitute or split of a line instead of replacing it.
 /// </param>
 public sealed record SubstitutePick(string RecipeId, string Original, string Substitute, bool Split = false, bool Taste = false);
 
@@ -69,26 +69,39 @@ public sealed class SubstitutePickStore(string filePath, Lock? gate = null, Hous
     /// <summary>The ingredients among a recipe's <paramref name="picks"/> whose portion is taken out for what somebody does not tolerate.</summary>
     internal static IReadOnlyList<string> SplitsOf(IEnumerable<SubstitutePick> picks) => [.. picks.Where(p => p.Split).Select(p => p.Original)];
 
-    /// <summary>The keys of the portions taken out for a taste among a recipe's <paramref name="picks"/>.</summary>
+    /// <summary>The people whose portion is taken out for a taste among a recipe's <paramref name="picks"/>.</summary>
     internal static IReadOnlyList<string> TastesOf(IEnumerable<SubstitutePick> picks) => [.. picks.Where(p => p.Taste).Select(p => p.Original)];
 
     /// <summary>
-    /// Takes one portion out for a taste (<paramref name="taken"/> true) or not any more. The caller
-    /// has checked the lines behind <paramref name="key"/>.
+    /// Takes the portion of <paramref name="people"/> (ids the caller has checked) out for a taste
+    /// (<paramref name="taken"/> true) or not any more.
     /// </summary>
-    public void SetTaste(string recipeId, string key, bool taken)
+    public void SetTaste(string recipeId, IReadOnlyCollection<string> people, bool taken)
     {
         lock (_gate)
         {
             var all = Load();
             _ = all.RemoveAll(p => p.Taste && string.Equals(p.RecipeId, recipeId, StringComparison.Ordinal)
-                && string.Equals(p.Original, key, StringComparison.OrdinalIgnoreCase));
+                && people.Contains(p.Original, StringComparer.Ordinal));
             if (taken)
             {
-                all.Add(new SubstitutePick(recipeId, key, "", Taste: true));
+                all.AddRange(people.Distinct(StringComparer.Ordinal).Select(person => new SubstitutePick(recipeId, person, "", Taste: true)));
             }
 
             _file.Save(all);
+        }
+    }
+
+    /// <summary>Forgets the taste choices of a deleted person.</summary>
+    public void RemovePerson(string? personId)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            if (all.RemoveAll(p => p.Taste && string.Equals(p.Original, personId, StringComparison.Ordinal)) > 0)
+            {
+                _file.Save(all);
+            }
         }
     }
 

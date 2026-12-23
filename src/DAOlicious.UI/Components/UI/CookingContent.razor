@@ -75,12 +75,12 @@
                 @if (screen.Part == 1)
                 {
                     @* Before the text: the step itself adds the line for the others. *@
-                    foreach (var (takeOut, gets) in PortionsBefore(screen.Step))
+                    foreach (var (text, gets) in _portions[screen.Step])
                     {
                         <p class="cook-step__note cook-step__note--first" data-cook-portion>
                             <Icon Name="users" />
                             <span>
-                                @takeOut
+                                @text
                                 @if (gets is not null)
                                 {
                                     @(" ")<span class="split-offer__portion">@gets</span>
@@ -218,6 +218,7 @@
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
     private List<FlaggedIngredientDto> _unmarked = [];
     private IReadOnlyList<string> _lineNames = [];
+    private ILookup<int, PortionNote> _portions = Enumerable.Empty<PortionNote>().ToLookup(_ => 0);
 
     private int Last => _screens.Count;
 
@@ -227,6 +228,7 @@
         // A name listed twice (dough and filling) goes to one screen each, in list order.
         _used = StepIngredients.ForAll([.. _screens.Select(screen => screen.Text)], Recipe.Ingredients);
         _marks = SplitLines.Marks(Recipe, Splits);
+        _portions = PortionNotes.ByStep(T, Recipe, _marks, Splits, TasteSplits, Factor);
         _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).OrderByDescending(FlagText.Blocks)];
         _lineNames = AdaptedRecipe.LineNames(Recipe);
     }
@@ -256,15 +258,6 @@
     private string? TasteAt(RecipeIngredientDto line) =>
         TasteSplits.Where(s => !SplitLines.SaidAtStep(s.Point, Recipe.Instructions.Count) && s.Originals.Contains(line.CanonicalName, StringComparer.OrdinalIgnoreCase))
             .Select(s => s.TakeOutText(T)).ToList() is { Count: > 0 } texts ? string.Join(' ', texts) : null;
-
-    /// <summary>What to take out before a step, first for what somebody does not tolerate, then for tastes.</summary>
-    private IEnumerable<(string TakeOut, string? Gets)> PortionsBefore(int step) =>
-    [
-        .. SplitLines.TakenOutAt(Recipe.Ingredients, _marks, Splits, step).Select(s => (
-            SplitLines.TakeOut(T, s.Split.Point.At, SplitLines.Names(s.Split), s.Flag.DisplayName),
-            s.Split.Portion is null ? null : SplitLines.PortionGets(T, s.Line, s.Flag, s.Split, Factor))),
-        .. TasteSplits.Where(s => s.Point.Step == step).Select(s => (s.TakeOutText(T), (string?)null)),
-    ];
 
     /// <summary>Back and next as anchors, so they work without JavaScript; the last screen leads back to the recipe.</summary>
     private RenderFragment Nav(int n) => __builder =>
