@@ -227,7 +227,7 @@ _FOOD_OF_THE_CITY_RE = re.compile(
 )
 _LETTER = r"[^\W\d_]"
 _DASH = r"[-\u2010-\u2015]"
-_SKIPPED = r"\s\d½¼¾\"'„“”‚‘’«»"
+_SKIPPED = r"\s\d½¼¾\"'„“”\u201a\u2018\u2019«»"
 _WIENERLI_RE = re.compile(
     rf"(?:wiener|frankfurter)(?:le|l|n|s)?(?!{_LETTER})"
     rf"(?=[{_SKIPPED}]*(?:$|[^{_SKIPPED}\w\u2010-\u2015-]"
