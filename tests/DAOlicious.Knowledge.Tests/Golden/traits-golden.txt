@@ -2072,3 +2072,10 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 100 g caviar d'aubergines              => Nightshades ; -
 200 g Lachs (Salmon)                   => Fish ; -
 250 g Nudeln (Code 1234)               => Gluten, Fructans, Wheat ; Egg
+# --- ice cream named after a flavour (fruit-ice-milk) ---
+4 Kugeln Erdbeereis                    => Salicylates ; Milk, Egg
+1 Becher Fruchteis                     => - ; Milk, Egg
+200 g Mango-Eis                        => Fructose, MugwortPollenFoods ; Milk, Egg
+4 Kugeln Stracciatella-Eis             => Milk, Nickel ; Egg, Soy
+1 Portion Spaghettieis                 => Milk ; Egg, Soy
+200 g Zitronensorbet                   => - ; -

@@ -38,6 +38,8 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
         ("Muskatnuss", "spices"),
         ("TK-Erbsen", "frozen"),  # frozen marker wins
         ("Erbsen, tiefgekühlt", "frozen"),
+        ("Erdbeereis", "frozen"),  # not the "reis" at its end
+        ("Himbeerreis", "pantry"),
         ("Weißwein", "drinks"),
         ("Baguette", "bakery"),
         ("Hafer-Kochcreme", "chilled"),  # the knowledge base's oat cream substitute

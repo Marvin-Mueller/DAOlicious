@@ -1492,6 +1492,7 @@ Lactose dulce de leche
 Lactose eiscreme
 Lactose flaedle
 Lactose flaedli
+Lactose fruchteis
 Lactose gelato fior di latte
 Lactose glace
 Lactose haselnusseis
@@ -1521,6 +1522,10 @@ Lactose sushi
 Lactose semmelknoedel
 Lactose skyr
 Lactose softeis
+Lactose spaghettieis
+Lactose speiseeis
+Lactose stracciatella
+Lactose stracciatellaeis
 Lactose tsatsiki
 Lactose tzatziki
 Lactose vanilleeis
@@ -1919,6 +1924,9 @@ Milk schokoladeneis
 Milk semmelknoedel
 Milk skyr
 Milk softeis
+Milk spaghettieis
+Milk stracciatella
+Milk stracciatellaeis
 Milk taleggio
 Milk tilsiter
 Milk tilsiterkaese
@@ -2178,6 +2186,7 @@ Nickel sojawurst
 Nickel spanische nuessli
 Nickel speckbohne
 Nickel stangenbohne
+Nickel stracciatellaeis
 Nickel studentenfutter
 Nickel tempeh
 Nickel teriyaki
