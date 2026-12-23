@@ -291,6 +291,10 @@ class TestParseIngredientCanonicalName:
             ),
             ("2 Zwiebeln, eingelegt in Buttermilch und in Ringe", "zwiebel und buttermilch"),
             (
+                "2 Zwiebeln, eingelegt in Senf oder in Bier zum Garnieren",
+                "eingelegte zwiebeln und bier",
+            ),
+            (
                 "1 Gurke und 1 Zwiebel, eingelegt in Essig",
                 "eingelegte gurke und eingelegte zwiebel",
             ),

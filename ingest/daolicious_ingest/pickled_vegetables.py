@@ -137,7 +137,7 @@ _JOINED_IN_FRONT_RE = re.compile(
 )
 # "In Joghurt oder in Sojasauce" names a second medium, "und in Ringe geschnitten" a step.
 _IN_ANOTHER_RE = re.compile(
-    rf"(?<=\bund )(?!{_CUT_INTO})i[nm] (?=(?:{_AMOUNT}|{_QUALITY})*+[\w-]+"
+    rf"(?<=\bund )(?!{_CUT_INTO})i[nm] (?=(?:{_AMOUNT}|{_QUALITY})*[\w-]+"
     r"(?:\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s))",
     re.IGNORECASE,
 )
