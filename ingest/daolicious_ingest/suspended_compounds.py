@@ -3,7 +3,8 @@
 German shares the last part of two compounds and leaves a hyphen behind. Read as written, the
 first food is lost or wrong ("Weiß-" is no wine, "Rinder-" no broth). Where a compound splits
 cannot be guessed from its letters ("Schwein" ends in "wein"), so only listed heads are read.
-"Salz- und Pfeffermischung" names one product, not a choice, and stays as it is.
+"Zitronen- und Orangensaft" is written out as two juices; "Salz- und Pfeffermischung" names one
+product and stays as it is, because a mix is no listed head.
 
 Two colours share their noun the same way: "gelbe und rote Peperoni".
 """
@@ -27,7 +28,8 @@ _HEAD_WORDS = """
     schnitzel schinken rohschinken speck wurst würstchen
     bratwurst leberwurst blutwurst trockenwurst fleischwurst
     kohl salat zwiebel zwiebeln bohnen linsen erbsen kartoffeln tomaten kürbis melone pilze
-    beeren kirschen nüsse kerne samen sprossen schale schalen abrieb
+    beeren kirschen nüsse kerne körner samen sprossen schale schalen abrieb
+    mark mus pulver milchpulver bier weizenbier sauce soße sosse rahmsauce
 """
 _HEADS = sorted(_HEAD_WORDS.split(), key=len, reverse=True)
 # Words that end like a head but are another word: "Rind-/Schwein" is no "Rindwein".
@@ -46,9 +48,10 @@ _MIN_OVERLAP = 4
 _STEM = r"[A-ZÄÖÜ][a-zäöüß]{2,}"
 _SUSPENDED_RE = re.compile(
     rf"(?<![\w-])(?P<stems>{_STEM}-(?:\s*[,/]\s*{_STEM}-)*)"
-    r"(?P<joiner>\s*/\s*|\s+(?:oder|bzw\.?|beziehungsweise)\s+)"
+    r"(?P<joiner>\s*/\s*|\s+(?:oder|bzw\.?|beziehungsweise|und(?:\s*/\s*oder)?|&)\s+)"
     r"(?P<last>[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?)(?![\w-])"
 )
+_AND = ("und", "&")
 _STEM_SPLIT_RE = re.compile(r"\s*[,/]\s*")
 
 _COLOUR = r"(?:rot|gelb|gr(?:ü|ue)n|schwarz|wei(?:ß|ss)|braun|blau|orang|hell|dunkl)(?:e|er|es|en)"
@@ -76,15 +79,17 @@ def write_out(text: str) -> str:
 
     "Rinder-, Gemüse- oder Hühnerbrühe" -> "Rinderbrühe oder Gemüsebrühe oder Hühnerbrühe".
     Between two foods the slash or "bzw." stays, so the choice is joined like one between
-    whole words. A longer list takes "oder" throughout: the comma rule would drop the rest, and
-    mixed joiners would stay glued. An unlisted head changes nothing.
+    whole words. A longer list takes "oder" (or "und") throughout: the comma rule would drop the
+    rest, and mixed joiners would stay glued. An unlisted head changes nothing.
     """
     return _SUSPENDED_RE.sub(_write_out_match, text)
 
 
 def _write_out_match(match: re.Match[str]) -> str:
     stems = [piece.removesuffix("-") for piece in _STEM_SPLIT_RE.split(match["stems"])]
-    joiner = match["joiner"] if len(stems) == 1 else " oder "
+    joiner = match["joiner"]
+    if len(stems) > 1 or "oder" in joiner:
+        joiner = " und " if joiner.strip() in _AND else " oder "
     written = ""
     for stem in stems:
         head = _shared_head(stem, match["last"])

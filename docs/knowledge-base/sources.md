@@ -168,7 +168,9 @@ them, so the line must not become two lines with two amounts.
   "mehl", "hackfleisch" …), because the letters do not show where a compound splits
   ("Schwein" ends in "wein"); a new one goes into `_HEAD_WORDS`. A compound with a longer,
   unlisted last part ("Rinderräucherfleisch") leaves the line as written, because sharing only
-  "fleisch" would name another food. "Salz- und Pfeffermischung" is one product and stays whole.
+  "fleisch" would name another food. With "und" both foods are used: "Zitronen- und Orangensaft"
+  is rated as two joined juices and offers no pick. "Salz- und Pfeffermischung" is one product
+  and stays whole, because "mischung" is no listed last part.
 - Cooking context, heat and structural role look at every alternative: a step that names
   any of them counts as a mention, and so does the title ("800 g Tomaten (oder Peperoni)"
   in shakshuka stays load-bearing), and so does the part they share ("Hackfleisch" for
@@ -210,8 +212,8 @@ fruit are checked for allergens only.
 A line that joins several foods with "und" or "&" ("Salz und Pfeffer", "Tomaten und Gurken")
 stays one line but is rated by every food it names (`JoinedFoods`): the worst histamine class,
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
-whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
-whole stay one food.
+whole line. A suspended compound the ingest did not write out ("Salz- und Pfeffermischung") and a name
+the list has as a whole stay one food.
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in

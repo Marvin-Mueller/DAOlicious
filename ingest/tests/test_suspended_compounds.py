@@ -45,6 +45,23 @@ from daolicious_ingest.suspended_compounds import write_out
             "Rindsbouillon (oder Gemüse-/Hühnerbouillon)",
             "rindsbouillon oder gemüsebouillon oder hühnerbouillon",
         ),
+        # Joined with "und" both are used, so none is offered as a choice.
+        ("100 ml Zitronen- und Orangensaft", "zitronensaft und orangensaft"),
+        ("1 l Gemüse- & Hühnerbrühe", "gemüsebrühe & hühnerbrühe"),
+        (
+            "1 l Rinder-, Gemüse- und Hühnerbrühe",
+            "rinderbrühe und gemüsebrühe und hühnerbrühe",
+        ),
+        (
+            "3 EL Sojasauce und Zitronen- und Orangensaft",
+            "sojasauce und zitronensaft und orangensaft",
+        ),
+        ("100 g Hasel- und/oder Walnüsse", "haselnüsse oder walnüsse"),
+        ("2 EL Tomaten-/Paprikamark", "tomatenmark oder paprikamark"),
+        ("1 TL Senf- und Pfefferkörner", "senfkörner und pfefferkörner"),
+        ("5 dl Malz- oder Weizenbier", "malzbier oder weizenbier"),
+        # "Soja-" alone hid the wheat of soy sauce.
+        ("1 EL Soja-/Fischsauce", "sojasauce oder fischsauce"),
     ],
 )
 def test_both_foods_are_named_in_full(line: str, name: str) -> None:
@@ -71,6 +88,10 @@ def test_amount_unit_and_raw_stay() -> None:
         # What the first word already carries is not repeated.
         ("Rotwein-/Weissweinessig", "Rotweinessig/Weissweinessig"),
         ("Rinderhack-/Schweinehackfleisch", "Rinderhackfleisch/Schweinehackfleisch"),
+        ("Voll-/Magermilchpulver", "Vollmilchpulver/Magermilchpulver"),
+        ("Kakao-/Milchpulver", "Kakaopulver/Milchpulver"),
+        ("Pilz-/Tomatenrahmsauce", "Pilzrahmsauce/Tomatenrahmsauce"),
+        ("Tomaten-/Rahmsauce", "Tomatensauce/Rahmsauce"),
         # Three shared letters are chance ("Kirsch-" and "schokolade").
         ("Kirsch-/Zartbitterschokolade", "Kirschschokolade/Zartbitterschokolade"),
     ],
@@ -84,6 +105,9 @@ def test_shared_head(text: str, written: str) -> None:
     [
         # One product, not a choice.
         "Salz- und Pfeffermischung",
+        "Hefe- und Sauerteiggebäck",
+        # What is left out of a food names no second food.
+        "ei- und glutenfreie Nudeln",
         # "Schwein" ends in "wein" but is no compound of it.
         "Rind-/Schwein",
         # A head that is not listed.
@@ -111,6 +135,7 @@ def test_other_text_stays(text: str) -> None:
             "Hackfleischpfanne",
             "hackfleisch anbraten.",
         ),
+        ("500 g Rinder- und Schweinehackfleisch", "Hackfleischpfanne", "hackfleisch anbraten."),
         ("100 g Sonnenblumen-/Kürbiskerne", "Kernesuppe", "kerne rösten."),
     ],
 )
