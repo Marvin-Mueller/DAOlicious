@@ -27,11 +27,11 @@ public class HeadFirstSwapTests
     public void MilkInBothFoods_SwapsTheFoodInFront(string canonical, string raw, string expected) =>
         Assert.Equal(expected, ChosenFor(canonical, raw, Avoiding(FoodTraits.Milk)));
 
+    /// <summary>Only where the swap in front settles the whole line; for two foods with gluten see GrainsSideBySideTests.</summary>
     [Theory]
-    [InlineData("brot mit nudeln", "1 Brot mit Nudeln", "Glutenfreies Brot")]
-    [InlineData("nudeln mit paniermehl", "200 g Nudeln mit Paniermehl", "Glutenfreie Nudeln")]
-    [InlineData("mehl mit sojasauce", "200 g Mehl mit Sojasauce", "Glutenfreie Mehlmischung")]
-    [InlineData("nudeln gefüllt mit paniermehl", "200 g Nudeln, gefüllt mit Paniermehl", "Glutenfreie Nudeln")]
+    [InlineData("brot mit weizenmehl", "1 Brot mit Weizenmehl", "Glutenfreies Brot")]
+    [InlineData("nudeln mit hartweizengriess", "200 g Nudeln mit Hartweizengriess", "Glutenfreie Nudeln")]
+    [InlineData("panierte schnitzel mit paniermehl", "2 panierte Schnitzel mit Paniermehl", "Glutenfrei Paniertes")]
     public void GlutenInBothFoods_SwapsTheFoodInFront(string canonical, string raw, string expected) =>
         Assert.Equal(expected, ChosenFor(canonical, raw, Avoiding(FoodTraits.Gluten)));
 
