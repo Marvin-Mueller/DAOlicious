@@ -6,7 +6,8 @@ Brackets are dropped from a name, so the smoked fish would rate like the fresh o
 import re
 
 from daolicious_ingest.comma_lists import OTHERWISE
-from daolicious_ingest.spellings import form_in_front, is_seasoned_or_cooked
+from daolicious_ingest.kept_fish import is_seasoned_or_cooked
+from daolicious_ingest.spellings import form_in_front
 
 _FOOD_WITH_NOTE_RE = re.compile(
     r"(?<![\w-])(?P<food>[^\W\d_][\w-]*)\s*(?:\((?P<round>[^()]*)\)|\[(?P<square>[^\[\]]*)\])"

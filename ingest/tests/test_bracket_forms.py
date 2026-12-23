@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from daolicious_ingest.kept_fish import FISH_ENDINGS
 from daolicious_ingest.parse_ingredients import parse_ingredient
-from daolicious_ingest.spellings import _FISH_ENDINGS
 
 
 @pytest.mark.parametrize(
@@ -154,7 +154,7 @@ _FISH_ENTRIES = re.findall(
 )
 
 
-@pytest.mark.parametrize("fish", [fish for fish, _ in _FISH_ENDINGS] + ["köhler"])
+@pytest.mark.parametrize("fish", [fish for fish, _ in FISH_ENDINGS] + ["köhler"])
 @pytest.mark.parametrize("form", ["geräuchert", "gesalzen", "gebeizt"])
 def test_every_kept_fish_still_counts_as_fish(fish: str, form: str) -> None:
     name = parse_ingredient(f"1 {fish.capitalize()} ({form})").name

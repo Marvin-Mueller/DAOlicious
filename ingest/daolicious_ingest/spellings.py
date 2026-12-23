@@ -3,6 +3,15 @@
 import re
 from itertools import takewhile
 
+from daolicious_ingest.kept_fish import (
+    COALFISH,
+    KEPT_FISH_WORDS,
+    fish_with_cuts,
+    is_fish_name,
+    is_seasoned_or_cooked,
+    kept_fish,
+)
+
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
 # "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss
 # names count as spellings too: "Gschwellti" are potatoes boiled in their skin, "Cervelas" the
@@ -51,71 +60,14 @@ _MEAT_RE = re.compile(
     r"|enten|g(?:ä|ae)nse|kaninchen|hack|suppen|sied|gulasch|braten|schmor)?-?fleisch"
 )
 
-_FISH_CUTS = ("", "filet", "filets", "seite", "seiten", "scheiben", "rücken")
-
-
-def _fish(names: tuple[str, ...], entry: str) -> dict[str, str]:
-    """The fish, its plural and its cuts under one entry."""
-    return {f"{name}{cut}": entry for name in names for cut in _FISH_CUTS}
-
-
-#: Fish as a name ends, with the ending an adjective takes in front of it. "Tintenfisch" is none.
-_FISH_ENDINGS: tuple[tuple[str, str], ...] = (
-    *((name, "er") for name in (
-        "lachs", "saibling", "zander", "heilbutt", "steinbutt", "kabeljau", "dorsch", "barsch",
-        "thunfisch", "thon", "schellfisch", "butterfisch", "schwertfisch", "weissfisch",
-        "weißfisch", "süsswasserfisch", "süßwasserfisch", "meerfisch",
-        "aal", "hering", "stör", "hecht",
-        "karpfen", "wels", "waller", "pangasius", "seeteufel", "skrei", "tilapia",
-        "pollack", "pollock", "wittling", "steinbeißer", "steinbeisser", "seewolf", "merlan",
-        "knurrhahn", "drachenkopf", "snapper", "schnapper", "goldbutt", "glattbutt", "bonito",
-        "marlin", "rochen", "leng", "lumb", "hoki", "huchen", "stint", "hai", "döbel", "rapfen",
-        "barramundi", "escolar", "kretzer", "fogosch", "sterlet",
-    )),
-    *((name, "e") for name in (
-        "forelle", "makrele", "felchen", "renke", "maräne", "äsche", "sardine", "sardelle",
-        "sprotte", "scholle", "seezunge", "dorade", "egli", "flunder", "brasse", "rotzunge",
-        "hundszunge", "limande", "kliesche", "meerbarbe", "rotbarbe", "flussbarbe",
-        "streifenbarbe", "reinanke", "schleie", "quappe", "aalrutte", "trüsche", "brosme",
-        "brachse", "brachsme", "brachme", "plötze", "karausche", "lodde", "rotauge",
-    )),
-)  # fmt: skip
-# "Räucherlachs (geräuchert)" and "Salzhering, gesalzen" say it already.
-_KEPT_IN_NAME_RE = re.compile(r"r(?:ä|ae)ucher|rauch|salz|beiz|grav")
-_FISH_METHODS = frozenset({"geräuchert", "gebeizt", "gesalzen"})
-_KEPT_FISH_WORDS = frozenset(
-    f"{method}{ending}" for method in _FISH_METHODS for ending in ("e", "er")
-)
-# "Soja-Lachs", "Karottenlachs": no fish is smoked there.
-_PLANT_FISH_RE = re.compile(
-    r"(?:vegan|veggie|soja|tofu|seitan|karotten|m(?:ö|oe)hren|r(?:ü|ue)bli|pflanzen)-?"
-)
-_FISH_CUT_RE = re.compile(r"(?:-?(?:filets?|seiten?|scheiben?|rücken|steaks?|stücke?|loins?))?$")
-
-
-def _kept_fish(food: str, method: str) -> str | None:
-    """ "Saiblingsfilets" and "gesalzen" as "gesalzener saibling"; None for any other food."""
-    if method not in _FISH_METHODS or _KEPT_IN_NAME_RE.match(food) or _PLANT_FISH_RE.match(food):
-        return None
-    whole = _FISH_CUT_RE.sub("", food, count=1)
-    for name in (whole, whole[:-1], whole[:-2]):
-        for fish, ending in _FISH_ENDINGS:
-            if name.endswith(fish) and whole[len(name) :] in ("", "e", "n", "en", "s"):
-                return f"{method}{ending} {name}"
-    return None
-
-
-# With a word in front "Köhler" may be a brand, so the kept fish goes by its trade name.
-_COALFISH = ("köhler", "koehler")
-
 #: Preserving method -> food as written (lower case) -> the name the knowledge base lists.
 _FORMS: dict[str, dict[str, str]] = {
     "geräuchert": {
-        **_fish(("lachs",), "räucherlachs"),
-        **_fish(("forelle", "forellen"), "räucherforelle"),
-        **_fish(("makrele", "makrelen"), "makrelenfilet geräuchert"),
-        **_fish(("fisch",), "räucherfisch"),
-        **_fish(_COALFISH, "geräucherter seelachs"),
+        **fish_with_cuts(("lachs",), "räucherlachs"),
+        **fish_with_cuts(("forelle", "forellen"), "räucherforelle"),
+        **fish_with_cuts(("makrele", "makrelen"), "makrelenfilet geräuchert"),
+        **fish_with_cuts(("fisch",), "räucherfisch"),
+        **fish_with_cuts(COALFISH, "geräucherter seelachs"),
         "speck": "räucherspeck",
         "fleisch": "räucherfleisch",
     },
@@ -141,12 +93,12 @@ _FORMS: dict[str, dict[str, str]] = {
         "gurken": "essiggurken",
     },
     "gebeizt": {
-        **_fish(("fisch",), "gebeizter fisch"),
-        **_fish(_COALFISH, "gebeizter seelachs"),
+        **fish_with_cuts(("fisch",), "gebeizter fisch"),
+        **fish_with_cuts(COALFISH, "gebeizter seelachs"),
     },
     "gesalzen": {
-        **_fish(("fisch",), "gesalzene fische"),
-        **_fish(_COALFISH, "gesalzener seelachs"),
+        **fish_with_cuts(("fisch",), "gesalzene fische"),
+        **fish_with_cuts(COALFISH, "gesalzener seelachs"),
     },
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
@@ -210,8 +162,7 @@ def without_kept_state(name: str) -> str:
     *kept, food = name.split() or [""]
     if _MEAT_RE.fullmatch(food) and _KEPT_WORDS.issuperset(kept):
         return food
-    is_fish = food in ("fisch", "fische") or food.endswith(tuple(fish for fish, _ in _FISH_ENDINGS))
-    return food if is_fish and _KEPT_FISH_WORDS.issuperset(kept) else name
+    return food if is_fish_name(food) and KEPT_FISH_WORDS.issuperset(kept) else name
 
 
 def form_in_front(text: str) -> str:
@@ -228,39 +179,7 @@ def form_in_front(text: str) -> str:
     if method == "gesalzen" and is_seasoned_or_cooked(text[match.end() :]):
         return text
     food = match.group(1).lower()
-    return _FORMS[method].get(food) or _kept_fish(food, method) or text
-
-
-# One step of a note that seasons: "gepfeffert", "kräftig gewürzt", "mit Salz und Pfeffer gewürzt".
-# Case tells it from the next food ("Kartoffeln gewürzt").
-_SEASONING_STEP_RE = re.compile(
-    r"(?:^|[,;/&+]|\bund\b|\bu\.)\s*(?:(?!(?:nicht|mit)\b)[a-zäöüß]+\s+)*(?:mit\s+[^,;]+\s)?"
-    r"[Gg]e(?:pfeffer|würz|wuerz)t(?![^\W\d_])"
-)
-_PEPPER_RE = re.compile(r"\bpfeffer\b", re.IGNORECASE)
-_LEFT_OUT_RE = re.compile(r"\b(?:ohne|kein\w*|nicht)\b[^,;]*", re.IGNORECASE)
-
-# The dish goes on after the salt, unless the salt is soaked out first: that is done to salted fish.
-_SOAKED_RE = re.compile(r"\b(?:gew(?:ä|ae)ssert|entsalzt|eingeweicht)\b", re.IGNORECASE)
-_COOKED_RE = re.compile(
-    r"\b(?:(?:an|kurz|scharf)?gebraten|gebacken|(?:ü|ue)berbacken|gegrillt|grilliert|frittiert|gegart"
-    r"|ged(?:ü|ue)nstet|ged(?:ä|ae)mpft|pochiert|(?:be)?mehliert|paniert|gewendet|gew(?:ä|ae)lzt"
-    r"|betr(?:ä|ae)ufelt|bestreut|best(?:ä|ae)ubt|bestrichen)\b",
-    re.IGNORECASE,
-)
-_IN_CAPITALS_RE = re.compile(r"\b[A-ZÄÖÜ]{2,}\b")
-
-
-def is_seasoned_or_cooked(note: str) -> bool:
-    """Whether a note names pepper, spice or a cooking step: salt next to it is what the cook
-    adds, no curing."""
-    note = _IN_CAPITALS_RE.sub(lambda word: word[0].lower(), note)
-    said = _LEFT_OUT_RE.sub("", note)
-    return (
-        _SEASONING_STEP_RE.search(note) is not None
-        or _PEPPER_RE.search(said) is not None
-        or (_COOKED_RE.search(said) is not None and _SOAKED_RE.search(said) is None)
-    )
+    return _FORMS[method].get(food) or kept_fish(food, method) or text
 
 
 def colour_in_front(text: str) -> str:
