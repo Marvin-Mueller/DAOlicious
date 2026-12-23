@@ -2109,4 +2109,4 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 400 g Tomaten mit Basilikum            => Nightshades, GrassPollenFoods ; - ; H=Avoid
 400 g Tomaten (geschält) mit Basilikum => Nightshades, GrassPollenFoods ; - ; H=Avoid
 Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H=Avoid
-200 g Tomatensauce mit Oregano         => Nightshades, GrassPollenFoods ; - ; H=Avoid
+200 g Tomatensauce mit Oregano         => Nightshades, GrassPollenFoods, Salicylates ; - ; H=Avoid
