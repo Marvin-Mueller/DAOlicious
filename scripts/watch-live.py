@@ -153,6 +153,11 @@ def report(found: dict[Problem, str | None], *, answered: bool) -> list[Problem]
             for i in filed
         )
 
+    # Not left to GitHub: without its label an issue is not found again and gets filed every hour.
+    known = {label["name"] for label in github("labels?per_page=100")} if found else set()
+    for name in {label for problem in found for label in problem.labels} - known:
+        github("labels", "-f", f"name={name}")
+
     new = [p for p, at in found.items() if p.title not in issues and not settled(p, at)]
     for problem in new:
         labels = (part for label in problem.labels for part in ("-f", f"labels[]={label}"))

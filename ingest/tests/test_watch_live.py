@@ -39,11 +39,16 @@ class Issues:
         ]
         self.opened: list[tuple[str, ...]] = []
         self.closed: list[str] = []
+        self.labels: list[str] = []
 
     def __call__(self, path: str, *fields: str) -> list | dict:
         if path.startswith("issues?"):
             return self.filed
-        if path == "issues":
+        if path.startswith("labels?"):
+            return [{"name": "prod-error"}]
+        if path == "labels":
+            self.labels.append(fields[-1])
+        elif path == "issues":
             self.opened.append(fields)
         else:
             self.closed.append(path)
@@ -101,6 +106,15 @@ def test_what_only_the_maintainer_fixes_never_collects_production_errors(watch: 
     for problem in (watch.DOWN, watch.MEMORY, watch.RESTARTS):
         assert "prod-error" in problem.labels
         assert "auto:needs-human" not in problem.labels
+
+
+def test_missing_labels_are_created_before_the_first_issue(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    issues = Issues()
+    monkeypatch.setattr(watch, "github", issues)
+    assert watch.report({watch.BACKUP: None}, answered=True) == [watch.BACKUP]
+    assert sorted(issues.labels) == ["name=auto:needs-human", "name=watch"]
 
 
 def test_an_issue_with_another_finding_in_it_stays_open(
