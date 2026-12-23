@@ -45,11 +45,25 @@ public sealed partial class TraitMatcher
                 return f.Entry.Grain;
             }
 
+            if (SaysWhatFlourIsMadeOf(start, at, part, offset))
+            {
+                return GrainRole.Flour;
+            }
+
             // "Dinkelmehl", "Dinkel-Mürbeteig": the grain is part of that word and has its role.
             var (product, _) = found.Find(p => p.Entry.Grain is GrainRole.Flour or GrainRole.Dough
                 && HeadStart(p) >= f.End && JoinsOnly(text[f.End..HeadStart(p)]));
             return product?.Grain
                 ?? (hasBake && (IsWholeGrain(text, start, f.End) || IsFilling(at, part)) ? GrainRole.Whole : f.Entry.Grain);
+        }
+
+        // "Paniermehl aus Dinkel", "Paniermehl (Dinkel)": no food of its own next to the crumbs.
+        bool SaysWhatFlourIsMadeOf(int start, int at, string part, int offset)
+        {
+            return found.Exists(p => p.Entry.Grain == GrainRole.Flour && p.End >= offset && p.End <= start
+                && ((MadeOfRegex().IsMatch(text[p.End..start]) && !text[p.End..start].Contains(" und ", StringComparison.Ordinal))
+                    || NoteRegex().Matches(part).Any(note => Fold(part[..note.Index]).Length == p.End - offset
+                        && at < Fold(part[..(note.Index + note.Length)]).Length)));
         }
 
         // Behind flour the whole purpose is about it ("Mehl für Kuchen und Spätzle"); behind another food
@@ -59,6 +73,10 @@ public sealed partial class TraitMatcher
             return found.Exists(p => p.Entry.Grain == GrainRole.Flour && p.End > offset && p.End - offset <= purposeStart);
         }
     }
+
+    /// <summary>What a bracket says of the word in front of it, unless it adds or offers another food.</summary>
+    [GeneratedRegex(@"\s*\((?!\s*(?:\+|(?:mit|und|oder|plus|sowie|dazu|gef(?:ü|ue)llt)(?!\p{L})))[^()]*\)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NoteRegex();
 
     /// <summary>A bridged entry ("gerstenmehl" in "Gersten-Vollkornmehl") matches only its head, see TraitMatcher.Bridges.cs.</summary>
     private static int HeadStart((TraitEntry Entry, int End) match) =>
