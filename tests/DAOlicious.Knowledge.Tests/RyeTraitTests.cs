@@ -93,8 +93,10 @@ public class RyeTraitTests
     {
         using var stream = typeof(TraitMatcher).Assembly.GetManifestResourceStream("DAOlicious.Knowledge.data.traits.json")!;
         using var json = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-        static bool Names(JsonElement entry, string field, string trait) =>
-            entry.TryGetProperty(field, out var traits) && traits.EnumerateArray().Any(t => t.GetString() == trait);
+        static bool Names(JsonElement entry, string field, string trait)
+        {
+            return entry.TryGetProperty(field, out var traits) && traits.EnumerateArray().Any(t => t.GetString() == trait);
+        }
 
         var missed = json.RootElement.GetProperty("entries").EnumerateArray()
             .Where(e => (Names(e, "contains", "Rye") || Names(e, "may", "Rye")) && Names(e, "contains", "Wheat"))

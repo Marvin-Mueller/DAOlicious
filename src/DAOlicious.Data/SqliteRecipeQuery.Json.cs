@@ -145,10 +145,10 @@ public sealed partial class SqliteRecipeQuery
     /// where it stored wheat, so the reader gets the note "can be rye".
     /// </summary>
     internal static string[] WithOpenGrain(string[] traces, int? version) =>
-        version < FlagsVersionWithRye || version is null
-            ? GrainKinds.OldTracesMayBeRye(RecipeEvaluation.ParseTraits(traces)) && !traces.Contains(nameof(GlutenGrains.Open), StringComparer.OrdinalIgnoreCase)
-                ? [.. traces, nameof(GlutenGrains.Open)]
-                : traces
+        !(version >= FlagsVersionWithRye)
+        && !traces.Contains(nameof(GlutenGrains.Open), StringComparer.OrdinalIgnoreCase)
+        && GrainKinds.OldTracesMayBeRye(RecipeEvaluation.ParseTraits(traces))
+            ? [.. traces, nameof(GlutenGrains.Open)]
             : traces;
 
     internal static FlaggedIngredientDto[] DeserializeFlags(string json)

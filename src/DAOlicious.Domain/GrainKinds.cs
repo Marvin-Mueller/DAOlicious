@@ -39,7 +39,7 @@ public static class GrainKinds
         return (contains | mayContain).HasFlag(FoodTraits.Gluten)
             && !(contains | mayContain).HasFlag(FoodTraits.Rye)
             && (!contains.HasFlag(FoodTraits.Wheat)
-                || Array.Exists(RyeOrMixedBakes, b => Folded(name).Contains(b, StringComparison.Ordinal)));
+                || Array.Exists(RyeOrMixedBakes, b => Folded(name).Contains(b, StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>
@@ -50,9 +50,9 @@ public static class GrainKinds
     public static bool OldTracesMayBeRye(FoodTraits traces) =>
         traces.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat) && !traces.HasFlag(FoodTraits.Rye);
 
-    private static string Folded(string name) => name.ToLowerInvariant()
-        .Replace("\u00e4", "ae", StringComparison.Ordinal)
-        .Replace("\u00f6", "oe", StringComparison.Ordinal)
-        .Replace("\u00fc", "ue", StringComparison.Ordinal)
-        .Replace("\u00e2", "a", StringComparison.Ordinal);
+    private static string Folded(string name) => name
+        .Replace("\u00e4", "ae", StringComparison.OrdinalIgnoreCase)
+        .Replace("\u00f6", "oe", StringComparison.OrdinalIgnoreCase)
+        .Replace("\u00fc", "ue", StringComparison.OrdinalIgnoreCase)
+        .Replace("\u00e2", "a", StringComparison.OrdinalIgnoreCase);
 }
