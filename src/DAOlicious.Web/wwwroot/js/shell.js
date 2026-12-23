@@ -5,7 +5,8 @@
 // prototype it opens again on a tap, when scrolled back up to 40 px above where it shrank,
 // or near the top. While shrunk, a round search button
 // floats at the right and opens into a field. (3) Tapping the tab you are on scrolls to the
-// top. Survives enhanced navigation.
+// top. (4) The settings' back button leads to the page the round button was tapped on.
+// Survives enhanced navigation.
 (() => {
     const root = document.documentElement;
     const phone = matchMedia('(max-width: 47.99rem)');
@@ -110,9 +111,23 @@
         window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
     }, true);
 
+    // Settings open from any page and lead on to sub-pages and saves, so the page they were
+    // opened from is kept for the tab, not in the address. Capture: before the navigation starts.
+    const openedFrom = 'dao-settings-from';
+    const inSettings = () => /^\/profile(\/|$)/.test(location.pathname);
+    document.addEventListener('click', event => {
+        if (!(event.target instanceof Element) || !event.target.closest('.topbar__me') || inSettings()) return;
+        try { sessionStorage.setItem(openedFrom, location.pathname + location.search); } catch { /* no storage: back leads to the recipes */ }
+    }, true);
+    const pointBack = () => {
+        const link = document.querySelector('[data-settings-back]');
+        if (!link) return;
+        try { link.setAttribute('href', sessionStorage.getItem(openedFrom) ?? '/'); } catch { /* keeps "/" */ }
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
     phone.addEventListener('change', () => setMin(false));
-    const reset = () => { setMin(false); lastY = window.scrollY; onScroll(); watchTitle(); };
+    const reset = () => { setMin(false); lastY = window.scrollY; onScroll(); watchTitle(); pointBack(); };
     document.addEventListener('DOMContentLoaded', reset);
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reset));
     if (document.readyState !== 'loading') reset();

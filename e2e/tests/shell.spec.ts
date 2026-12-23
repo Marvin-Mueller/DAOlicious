@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // App shell (ADR 0085, docs/features/redesign.md, css/shell.css, js/shell.js): the large title moves
@@ -104,15 +105,50 @@ test('Shell: no logo row; the large title shares the line with "?" and the profi
   await expectNoHorizontalScroll(page);
 });
 
-test('Help is a sub-page: back to the page of the "?", no tab bar, logo and version at the bottom', async ({ page }) => {
+// Sub-pages with a way back: no tab bar on phones, the rail stays on wide screens (prototype).
+const expectSubPageBar = async (page: Page, isMobile: boolean) => {
+  await expect(page.locator('.back-link')).toBeVisible();
+  await expect(page.locator('nav.tabbar')).toBeVisible({ visible: !isMobile });
+};
+
+test('Help is a sub-page: back to the page of the "?", no tab bar, logo and version at the bottom', async ({ page, isMobile }) => {
   await page.goto('/week');
   await page.locator('.topbar__help').click();
   await expect(page).toHaveURL(/\/help\?from=%2Fweek/);
-  await expect(page.locator('nav.tabbar')).toHaveCount(0);
+  await expectSubPageBar(page, isMobile);
   await expect(page.locator('.topbar__help')).toHaveCount(0);
   await expect(page.locator('.help-version')).toBeVisible();
   await page.locator('.back-link').click();
   await expect(page).toHaveURL(/\/week$/);
+});
+
+test('Settings are a sub-page: back to where they were opened, also after a person page', async ({ page, isMobile }) => {
+  await page.goto('/?sort=zeit');
+  await page.locator('.topbar__me').click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expectSubPageBar(page, isMobile);
+  await expectNoHorizontalScroll(page);
+
+  // The look comes first, the household after it.
+  const look = (await page.getByTestId('look-row').boundingBox())!;
+  expect(look.y).toBeLessThan((await page.getByTestId('language-row').boundingBox())!.y);
+  if (isMobile) expect(look.y).toBeLessThan((await page.getByTestId('household-people').boundingBox())!.y);
+  await expect(page.locator('[data-testid="household-people"] a[href="/profile/person/standard"]')).toContainText('Histamin, Laktose');
+
+  await page.locator('a.row[href="/profile/person/standard"]').click();
+  await expect(page).toHaveURL(/\/profile\/person\/standard$/);
+  await expectSubPageBar(page, isMobile);
+  await page.locator('.back-link').click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.locator('.back-link').click();
+  await expect(page).toHaveURL(/\/\?sort=zeit$/);
+  await expect(page.locator('nav.tabbar')).toBeVisible();
+});
+
+test('Settings opened by their address lead back to the recipes', async ({ page }) => {
+  await page.goto('/profile');
+  await page.locator('.back-link').click();
+  await expect(page.locator('.nav-item[href="/"]')).toHaveAttribute('aria-current', 'page');
 });
 
 test('Sub-pages on the phone: the nav bar holds back and the title, no "?" or profile button', async ({ page, isMobile }) => {

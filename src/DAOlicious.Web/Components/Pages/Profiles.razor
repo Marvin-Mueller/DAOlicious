@@ -12,10 +12,13 @@
    each opening its own page, like the settings of a phone. Access (passkeys,
    invitations) sits with each person, not on a page of its own. Language, appearance and
    "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
-   in the top bar (/help). Two columns on wide screens.
+   in the top bar (/help). A sub-page like the help: a way back, no tab bar on phones, the look
+   first (prototype). Two columns on wide screens.
    Settings as sheets (docs/plans/settings-as-sheets.md): one pattern for every row, an icon or initial in
    a soft tile, the value in grey, a chevron; the short settings open as sheets in place. *@
 <div class="settings">
+@* Where it leads is the page the round button was tapped on (js/shell.js); the recipes otherwise. *@
+<a href="/" class="back-link" data-settings-back><Icon Name="chevron-left" />@T["Help.Back"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Nav.Settings"]</h1>
 </header>
@@ -28,6 +31,21 @@
 {
     <Notice Kind="success" Toast>@T["People.Deleted"]</Notice>
 }
+
+<div class="settings__col">
+    @* Everything about this device, one row each; the short ones open as sheets. *@
+    <section class="section settings__first" id="app" aria-labelledby="app-heading">
+        <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
+        <ul class="list">
+            @* The news spots for text size and plain texts point at this row: both live in its sheet. *@
+            <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
+            <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageSummary()" Tour="measures" TestId="language-row" /></li>
+            <li><SettingsRow Href="@FeatureAreaEndpoints.Path" Icon="grid" Title="@T["Area.Title"]" Meta="@AreasSummary()" /></li>
+            <ReminderSettingsRow />
+            <li><SettingsRow Sheet="@SettingsPermissionsSheet.Id" Icon="shield" Title="@T["Permissions.Title"]" Meta="@T["Permissions.Summary"]" Tour="permissions" TestId="permissions-row" /></li>
+        </ul>
+    </section>
+</div>
 
 <div class="settings__col">
     @* Household, people, groups and other households are one area: one section under the
@@ -61,7 +79,6 @@
                with grandma), so they sit here. *@
             <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
         </ul>
-        <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
 
         @if (!IsAgent)
         {
@@ -79,21 +96,6 @@
         @* The agent works in its demo household and never sees who has access (ADR 0038). *@
         <AccessOverview />
     }
-</div>
-
-<div class="settings__col">
-    @* Everything about this device, one row each; the short ones open as sheets. *@
-    <section class="section settings__first" id="app" aria-labelledby="app-heading">
-        <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
-        <ul class="list">
-            <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageSummary()" Tour="measures" TestId="language-row" /></li>
-            @* The news spots for text size and plain texts point at this row: both live in its sheet. *@
-            <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
-            <li><SettingsRow Href="@FeatureAreaEndpoints.Path" Icon="grid" Title="@T["Area.Title"]" Meta="@AreasSummary()" /></li>
-            <ReminderSettingsRow />
-            <li><SettingsRow Sheet="@SettingsPermissionsSheet.Id" Icon="shield" Title="@T["Permissions.Title"]" Meta="@T["Permissions.Summary"]" Tour="permissions" TestId="permissions-row" /></li>
-        </ul>
-    </section>
 
     <section class="section" id="bewertung" aria-labelledby="about-heading">
         <h2 id="about-heading" class="section__title">@T["Settings.About"]</h2>
@@ -173,12 +175,12 @@
         List<string> parts = [];
         if (s.HistamineActive)
         {
-            parts.Add(T["People.Histamine"]);
+            parts.Add(T["People.Histamine.Short"]);
         }
 
         if (s.LactoseActive)
         {
-            parts.Add(T["People.Lactose"]);
+            parts.Add(T["People.Lactose.Short"]);
         }
 
         parts.AddRange(TraitText.Choices.Where(t => s.Avoid.HasFlag(t)).Select(t => T.TraitName(t)));
