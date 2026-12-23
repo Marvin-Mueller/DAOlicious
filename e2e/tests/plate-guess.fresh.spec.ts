@@ -36,6 +36,12 @@ test('Eating out: a photographed dish is estimated, corrected and logged', { tag
   await expect(page.getByRole('checkbox', { name: 'Erbsen' })).toBeChecked({ timeout: 60_000 });
   await expect(cream.getByRole('radio', { name: 'Nein' })).toBeChecked();
 
+  // Added after all, under another name: the same food is back, once.
+  await page.getByLabel('Fehlt etwas?').fill('Sahne');
+  await page.getByRole('button', { name: 'Ergänzen' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Rahm' })).toBeChecked({ timeout: 60_000 });
+  await expect(cream).toHaveCount(0);
+
   // A food that was not on the plate is unticked: its fewest grams leave the lower end.
   const withPasta = await energy.textContent();
   await page.locator('.chip-choices').getByText('Spaghetti', { exact: true }).click();

@@ -35,7 +35,8 @@ a proposal, and the rules below keep it from counting for more than the person c
    second vision call. It may be typed in the language of the app: `TypedFoods` finds the German
    name in `data/typed-foods.json` and `names.json`. A food no list knows, or one of which only a
    part would match a German word ("coconut butter"), is named on the page as not rated, so
-   silence is never read as harmless.
+   silence is never read as harmless. A food added again under another name ("Sahne" after "no"
+   to "Rahm") is back on the plate, and one that could not be rated returns to the field.
 6. **It asks instead of approving.** The answer is "Eher nicht" or "Nachfragen", never "passt"
    ([rejected.md](../product/rejected.md)). Likely foods that matter to the person become
    questions ("Ist Rahm drin?" yes, no, not sure); the others are only named. One food is asked about

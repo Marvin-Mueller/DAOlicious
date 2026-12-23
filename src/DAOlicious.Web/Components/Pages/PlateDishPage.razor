@@ -58,7 +58,7 @@ else
     {
         <Notice Kind="error">@T["Plate.NameMissing"]</Notice>
     }
-    @if (_failed is not null)
+    @if (_failed is not null || _handedBack.Length > 0)
     {
         <Notice Kind="error">@T["Plate.AddFailed"]</Notice>
     }
@@ -112,7 +112,7 @@ else
         <div class="field">
             <label for="plate-add" class="field__label">@T["Plate.Add"]</label>
             <div class="plate__add">
-                <input id="plate-add" name="add" class="input" maxlength="@MenuReview.MaxText" autocomplete="off" enterkeyhint="done" />
+                <input id="plate-add" name="add" value="@_handedBack" class="input" maxlength="@MenuReview.MaxText" autocomplete="off" enterkeyhint="done" />
                 <button type="submit" class="btn btn--secondary">@T["Plate.Add.Button"]</button>
             </div>
         </div>
@@ -207,6 +207,7 @@ else
     private bool _running;
     private string? _failed;
     private string _name = "";
+    private string _handedBack = "";
     private string _at = "";
     private string _now = "";
 
@@ -235,6 +236,9 @@ else
             return;
         }
 
+        review = review?.Settled(_dish);
+        // Foods the rating did not return go back into the field instead of being lost.
+        _handedBack = string.Join(", ", review?.Pending ?? []);
         _guess = new PlateGuess(_dish, review?.Answers ?? GuessAnswers.None, _person.Settings, T.Language.Content);
         _name = review?.Name ?? _dish.Name;
         _now = Audiences.LocalNow().ToString(DiaryEndpoints.TimeFormat, System.Globalization.CultureInfo.InvariantCulture);

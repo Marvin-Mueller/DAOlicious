@@ -31,6 +31,8 @@ public sealed class TypedFoodsTests
     [InlineData("Ei", "eier", true)]
     [InlineData("Walnuss", "Walnüsse", true)]
     [InlineData("Gemüsebouillon", "Gemüsebrühe", true)]
+    [InlineData("Rind", "Rinder", true)]
+    [InlineData("Kraut", "Kräuter", false)]
     [InlineData("Milch", "Milchreis", false)]
     [InlineData("Ei", "Eis", false)]
     [InlineData("Reis", "Eis", false)]

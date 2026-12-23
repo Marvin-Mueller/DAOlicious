@@ -186,6 +186,7 @@ public sealed class MenuRatingTests
 
         var cream = Assert.Single(dish.Lines, l => l.CanonicalName is "sahne" or "Rahm" or "Sahne");
         Assert.False(cream.Likely);
+        Assert.Equal([typed], cream.Typed);
         Assert.Equal([20m, 60m], cream.Grams);
         Assert.DoesNotContain("sahne", dish.Likely);
     }

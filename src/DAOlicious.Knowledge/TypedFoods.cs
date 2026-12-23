@@ -77,10 +77,16 @@ public sealed class TypedFoods
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
         var (x, y) = (Fold(a), Fold(b));
-        return x.Length <= y.Length ? IsPluralOf(y, x) : IsPluralOf(x, y);
+        return (x.Length <= y.Length ? IsPluralOf(y, x) : IsPluralOf(x, y))
+            // "Eier" and "Rinder" keep their vowel, but "Kräuter" are herbs, not more "Kraut".
+            && (Math.Abs(x.Length - y.Length) != 2 || !EndsWithEr(x, y) || HasUmlaut(a) == HasUmlaut(b));
     }
 
     private static readonly string[] GermanEndings = ["", "e", "n", "en", "er"];
+
+    private static bool EndsWithEr(string x, string y) => (x.Length > y.Length ? x : y).EndsWith("er", StringComparison.Ordinal);
+
+    private static bool HasUmlaut(string word) => word.IndexOfAny(['ä', 'ö', 'ü', 'Ä', 'Ö', 'Ü']) >= 0;
 
     private const int MinLengthForS = 3;
 

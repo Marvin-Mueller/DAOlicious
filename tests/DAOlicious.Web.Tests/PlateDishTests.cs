@@ -195,19 +195,63 @@ public sealed partial class DiaryEndpointTests
     }
 
     [Fact]
-    public async Task TypingAFoodAgain_InItsShownName_BringsItBack()
+    public async Task AddingAFoodUnderAnotherName_BringsItBack_AfterItWasRuledOut()
     {
         await using var app = WithPhotos(new FakeRecipeImporter());
         using var client = PhotoClient(app);
         var drafts = app.Services.GetRequiredService<DraftStore>();
         var id = await GuessedAsync(drafts);
-        using var ruledOut = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("ask-rahm", "no"));
-        Assert.Contains("rahm", drafts.PlateReviewOf(id)!.Out);
+        using var ruledOut = await PostDishAsync(client, id, ("food", "spaghetti"), ("ask-rahm", "no"));
+        using var added = await PostDishAsync(client, id, ("food", "spaghetti"), ("ask-rahm", "no"), ("add", "Schlagrahm, Speckwürfel"));
+        _ = await RatedAgainAsync(app, added);
 
-        // The page shows the table's name of the food, not the one the photo gave it.
-        using var again = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("ask-rahm", "no"), ("add", "Rahm"));
+        // The rating says which foods the words mean.
+        await File.WriteAllTextAsync(Path.Combine(drafts.FolderOf(id), "dish.json"), GuessedDish
+            .Replace("\"text\": \"Sahne\", \"likely\": true,", "\"text\": \"Sahne\", \"likely\": false, \"typed\": [\"Schlagrahm\"],", StringComparison.Ordinal)
+            .Replace("\"text\": \"Speck\",", "\"text\": \"Speck\", \"typed\": [\"Speckwürfel\"],", StringComparison.Ordinal));
+        using var saved = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("food", "rahm"), ("shown", "rahm"), ("step", "save"));
 
-        Assert.DoesNotContain("rahm", drafts.PlateReviewOf(id)!.Out);
+        Assert.Equal(["rahm", "spaghetti", "speck"], Assert.Single(Diary.For(ProfileStore.DefaultId)).Foods!.Select(f => f.Name).Order());
+    }
+
+    [Fact]
+    public async Task AddedFood_ThatWasNotRated_GoesBackIntoTheField_UntilItIsTakenOut()
+    {
+        await using var app = WithPhotos(new FakeRecipeImporter());
+        using var client = PhotoClient(app);
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var id = await GuessedAsync(drafts);
+        using var added = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("add", "Erbsen"));
+        _ = await RatedAgainAsync(app, added);
+
+        // The fake ingest leaves the dish as it was, like a rating that failed.
+        var page = await DishPageAsync(client, id);
+        Assert.Contains("value=\"Erbsen\"", page, StringComparison.Ordinal);
+        Assert.Contains("nicht geklappt", page, StringComparison.Ordinal);
+
+        using var cleared = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("add", ""));
+        Assert.Empty(drafts.PlateReviewOf(id)!.Added);
+        Assert.DoesNotContain("nicht geklappt", await DishPageAsync(client, id), StringComparison.Ordinal);
+    }
+
+    private static Task<ImportJob> RatedAgainAsync(WebApplicationFactory<Program> app, HttpResponseMessage added) =>
+        app.Services.GetRequiredService<IImportJobScheduler>()
+            .WaitForCompletionAsync(Guid.Parse(added.Headers.Location!.OriginalString.Split("job=")[1]), CancellationToken.None);
+
+    [Fact]
+    public async Task LikelyFoodNoListKnows_IsNamedAsNotRated_OnlyThere()
+    {
+        await using var app = WithPhotos(new FakeRecipeImporter());
+        using var client = PhotoClient(app);
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var id = await GuessedAsync(drafts);
+        await File.WriteAllTextAsync(Path.Combine(drafts.FolderOf(id), "dish.json"), GuessedDish.Replace(
+            "\"canonical_name\": \"pfeffer\",", "\"canonical_name\": \"pfeffer\", \"unrated\": true,", StringComparison.Ordinal));
+
+        var page = System.Net.WebUtility.HtmlDecode(await DishPageAsync(client, id));
+
+        Assert.Contains("einschätzen: Pfeffer.", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("auch drin: Pfeffer", page, StringComparison.Ordinal);
     }
 
     [Fact]

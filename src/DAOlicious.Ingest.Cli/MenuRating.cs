@@ -58,7 +58,7 @@ public sealed record DishOutputDto(
 /// experience (<c>RecipeEvaluation.WithOwnExperience</c>); both null when the line names no food.
 /// <c>grams</c> and <c>per_100g</c> (values in contract order, ADR 0031) only for a line that came
 /// with grams, so the runtime can add up a span without the food table; <c>unrated</c> when no list
-/// knows the food of a guessed dish.
+/// knows the food of a guessed dish; <c>typed</c> the words of the person this line stands for.
 /// </summary>
 public sealed record DishLineOutputDto(
     [property: JsonPropertyName("text")] string Text,
@@ -67,7 +67,8 @@ public sealed record DishLineOutputDto(
     [property: JsonPropertyName("role")] string? Role = null,
     [property: JsonPropertyName("grams")][property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<decimal>? Grams = null,
     [property: JsonPropertyName("per_100g")][property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<decimal>? Per100g = null,
-    [property: JsonPropertyName("unrated")][property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Unrated = false);
+    [property: JsonPropertyName("unrated")][property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Unrated = false,
+    [property: JsonPropertyName("typed")][property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Typed = null);
 
 /// <summary>
 /// Rates the dishes of a reviewed menu exactly like recipes (one "recipe" per dish), with the
@@ -88,7 +89,8 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
 
     private DishOutputDto RateDish(DishInputDto dish, int index)
     {
-        var lines = WithTyped(WithHidden(dish), dish);
+        var lines = WithHidden(dish);
+        var words = AddTyped(lines, dish);
         var named = lines.Where(l => !string.IsNullOrWhiteSpace(l.CanonicalName)).ToList();
         var rated = processor.Process(new RecipeInputDto(
             $"dish-{index + 1}", dish.Name, "menu", [.. named.Where(l => !l.Likely).Concat(named.Where(l => l.Likely)).Select(ToIngredient)]));
@@ -102,7 +104,11 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
             : rated.Flags.Where(f => IsGapOnly(f) && string.Equals(f.Gap, nameof(KnowledgeGap.Unknown), StringComparison.OrdinalIgnoreCase)).Select(f => f.CanonicalName).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new DishOutputDto(
             dish.Name,
-            [.. lines.Select(l => ReadLine(l, unrated.Contains(l.CanonicalName) || (l.Typed && !IsTranslated(l, dish.Language))))],
+            [.. lines.Select((l, i) => ReadLine(l) with
+            {
+                Unrated = unrated.Contains(l.CanonicalName) || (l.Typed && !IsTranslated(l, dish.Language)),
+                Typed = words.GetValueOrDefault(i),
+            })],
             flags,
             [.. flags.Select(f => f.CanonicalName).OfType<string>().Where(likelyNames.Contains).Distinct(StringComparer.Ordinal)]);
     }
@@ -140,10 +146,12 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
 
     /// <summary>
     /// Adds the foods the person typed, in the language of the app. One the dish already has is
-    /// confirmed by that instead of listed twice.
+    /// confirmed by that instead of listed twice. Returns the typed words by line, so the app knows
+    /// which food each of them means.
     /// </summary>
-    private List<DishLineInputDto> WithTyped(List<DishLineInputDto> lines, DishInputDto dish)
+    private Dictionary<int, IReadOnlyList<string>> AddTyped(List<DishLineInputDto> lines, DishInputDto dish)
     {
+        Dictionary<int, IReadOnlyList<string>> words = [];
         foreach (var typed in dish.Lines.Where(l => l.Typed))
         {
             // Names of one translation can differ in what the lists know: the one that says most counts.
@@ -159,10 +167,13 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
             else
             {
                 lines.Add(typed with { German = german.Count > 0 ? german[0] : typed.German, CanonicalName = names[0] });
+                known = lines.Count - 1;
             }
+
+            words[known] = [.. words.GetValueOrDefault(known) ?? [], typed.Text];
         }
 
-        return lines;
+        return words;
     }
 
     /// <summary>
@@ -198,7 +209,7 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
         && flag.Contains is not { Count: > 0 }
         && flag.MayContain is not { Count: > 0 };
 
-    private DishLineOutputDto ReadLine(DishLineInputDto line, bool unrated)
+    private DishLineOutputDto ReadLine(DishLineInputDto line)
     {
         if (string.IsNullOrWhiteSpace(line.CanonicalName))
         {
@@ -206,7 +217,7 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
         }
 
         var name = line.CanonicalName.Trim();
-        return new(line.Text, line.Likely, name, RoleOf(line), line.Grams, line.Grams is null ? null : Per100g(name), unrated);
+        return new(line.Text, line.Likely, name, RoleOf(line), line.Grams, line.Grams is null ? null : Per100g(name));
     }
 
     /// <summary>Values per 100 g; zero for what never counts (water, pepper), null for a food the table lacks.</summary>

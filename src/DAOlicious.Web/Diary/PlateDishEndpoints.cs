@@ -1,4 +1,3 @@
-using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Import;
@@ -57,8 +56,7 @@ public static class PlateDishEndpoints
                 return Results.LocalRedirect(PageHref(DraftStore.IsValidId(id) ? id : "gone", from));
             }
 
-            var language = ctx.RequestServices.GetRequiredService<Localization.Texts>().Language.Content;
-            var review = Corrected(dish, drafts.PlateReviewOf(id), form, person.Id, language);
+            var review = Corrected(dish, drafts.PlateReviewOf(id)?.Settled(dish), form, person.Id);
             drafts.WritePlateReview(id, review);
             if (Typed(form["add"].ToString()).Count > 0)
             {
@@ -90,9 +88,10 @@ public static class PlateDishEndpoints
 
     /// <summary>
     /// The corrections after a post. Only foods of the dish count; one the form did not show (it was
-    /// rated in the meantime) keeps its state, and typing a food again brings it back.
+    /// rated in the meantime) keeps its state; typing a food again brings it back once it is rated
+    /// (<see cref="PlateReview.Settled"/>).
     /// </summary>
-    internal static PlateReview Corrected(PlateDish dish, PlateReview? before, IFormCollection form, string personId, ContentLanguage? language = null)
+    internal static PlateReview Corrected(PlateDish dish, PlateReview? before, IFormCollection form, string personId)
     {
         ArgumentNullException.ThrowIfNull(dish);
         ArgumentNullException.ThrowIfNull(form);
@@ -124,19 +123,17 @@ public static class PlateDishEndpoints
         }
 
         var typed = Typed(form["add"].ToString());
-        var shown = DishRating.ShownNames(dish.FlagsJson, language);
-        isOut.ExceptWith(dish.Foods
-            .Where(f => typed.Contains(f.Name, StringComparer.OrdinalIgnoreCase)
-                || typed.Contains(shown.GetValueOrDefault(f.CanonicalName, f.Name), StringComparer.OrdinalIgnoreCase))
-            .Select(f => f.CanonicalName));
+        // Words handed back into the field and taken out of it are not wanted any more.
+        var added = (before?.Added ?? []).Except(before?.Pending ?? [], StringComparer.OrdinalIgnoreCase);
         return new PlateReview(
             personId,
             Clean(form["name"].ToString()),
             [.. isIn],
             [.. isOut],
-            [.. (before?.Added ?? []).Concat(typed).Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxAdded)],
+            [.. added.Concat(typed).Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxAdded)],
             Enum.TryParse<PortionSize>(form["portion"].ToString(), out var portion) && Enum.IsDefined(portion) ? portion : PortionSize.Normal,
-            form["at"].ToString());
+            form["at"].ToString(),
+            typed);
     }
 
     private static List<string> Typed(string text) => [.. text.Split([',', '\n']).Select(Clean).Where(t => t.Length > 0)];

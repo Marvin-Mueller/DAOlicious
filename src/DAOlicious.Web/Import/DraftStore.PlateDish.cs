@@ -11,7 +11,9 @@ namespace DAOlicious.Web.Import;
 /// <param name="Foods">Its foods, visible ones first.</param>
 /// <param name="Main">Canonical names of the foods the dish is built on.</param>
 /// <param name="FlagsJson">Stored flags, the same JSON as a recipe's <c>flags_json</c>.</param>
-public sealed record PlateDish(string Name, IReadOnlyList<GuessedFood> Foods, IReadOnlySet<string> Main, string FlagsJson);
+/// <param name="Typed">Words the person added, each with the canonical name of the food they mean.</param>
+public sealed record PlateDish(
+    string Name, IReadOnlyList<GuessedFood> Foods, IReadOnlySet<string> Main, string FlagsJson, IReadOnlyDictionary<string, string> Typed);
 
 /// <summary>The person's corrections of a guessed dish, kept in the plate folder until the meal is logged.</summary>
 /// <param name="PersonId">Whose meal it is.</param>
@@ -21,9 +23,28 @@ public sealed record PlateDish(string Name, IReadOnlyList<GuessedFood> Foods, IR
 /// <param name="Added">Foods the person added, as typed.</param>
 /// <param name="Portion">How big the serving was.</param>
 /// <param name="At">The time field as typed.</param>
+/// <param name="Pending">Words of the last post that were not on the page yet.</param>
 public sealed record PlateReview(
-    string PersonId, string Name, IReadOnlyList<string> In, IReadOnlyList<string> Out, IReadOnlyList<string> Added, PortionSize Portion, string? At)
+    string PersonId, string Name, IReadOnlyList<string> In, IReadOnlyList<string> Out, IReadOnlyList<string> Added, PortionSize Portion, string? At,
+    IReadOnlyList<string>? Pending = null)
 {
+    /// <summary>
+    /// The corrections once <paramref name="dish"/> is rated again: a food the person just added is on
+    /// the plate, also when it was ruled out before under another name. What the rating did not
+    /// return stays pending, so the page can hand it back instead of losing it.
+    /// </summary>
+    public PlateReview Settled(PlateDish dish)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        var pending = Pending ?? [];
+        var back = pending.Where(dish.Typed.ContainsKey).Select(p => dish.Typed[p]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return this with
+        {
+            Out = [.. Out.Where(o => !back.Contains(o))],
+            Pending = [.. pending.Where(p => !dish.Typed.ContainsKey(p))],
+        };
+    }
+
     /// <summary>The corrections as the domain rule reads them.</summary>
     [JsonIgnore]
     public GuessAnswers Answers => new(In.ToHashSet(StringComparer.OrdinalIgnoreCase), Out.ToHashSet(StringComparer.OrdinalIgnoreCase), Portion);
@@ -92,7 +113,10 @@ public sealed partial class DraftStore
                 l.Per100g is { Count: Nutrients.Count or Nutrients.CountWithCalcium } values ? Nutrients.FromArray(values) : null,
                 l.Unrated))],
             lines.Where(l => l.Role == nameof(StructuralRole.Defining)).Select(l => l.CanonicalName!).ToHashSet(StringComparer.OrdinalIgnoreCase),
-            dish.Flags is { ValueKind: JsonValueKind.Array } flags ? flags.GetRawText() : "[]");
+            dish.Flags is { ValueKind: JsonValueKind.Array } flags ? flags.GetRawText() : "[]",
+            lines.SelectMany(l => (l.Typed ?? []).Select(t => (Word: t, Food: l.CanonicalName!)))
+                .DistinctBy(t => t.Word, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(t => t.Word, t => t.Food, StringComparer.OrdinalIgnoreCase));
     }
 
     private sealed record AddedFile(
@@ -115,5 +139,6 @@ public sealed partial class DraftStore
         [property: JsonPropertyName("role")] string? Role,
         [property: JsonPropertyName("grams")] IReadOnlyList<decimal>? Grams,
         [property: JsonPropertyName("per_100g")] IReadOnlyList<decimal>? Per100g,
-        [property: JsonPropertyName("unrated")] bool Unrated);
+        [property: JsonPropertyName("unrated")] bool Unrated,
+        [property: JsonPropertyName("typed")] IReadOnlyList<string>? Typed);
 }

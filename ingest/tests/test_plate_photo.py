@@ -240,11 +240,13 @@ def test_long_guesses_are_capped() -> None:
 
 def test_one_line_per_canonical_name() -> None:
     lines = [
-        {"text": "Tomaten", "de": "Tomate", "main": True, "likely": True, "grams": [1, 2]},
-        {"text": "Tomate", "de": "tomate", "main": False, "likely": False, "grams": None},
+        {"text": "Tomaten", "de": "Tomate", "main": False, "likely": True, "grams": [1, 2]},
+        {"text": "Tomate", "de": "tomate", "main": True, "likely": False, "grams": None},
     ]
-    request = rating_request({"name": "X", "type": None, "lines": lines}, [])
-    assert [(x["text"], x["likely"]) for x in request["dishes"][0]["lines"]] == [("Tomaten", False)]
+    for order in (lines, lines[::-1]):
+        request = rating_request({"name": "X", "type": None, "lines": order}, [])
+        (line,) = request["dishes"][0]["lines"]
+        assert (line["text"], line["main"], line["likely"]) == ("Tomate", True, False)
 
 
 def test_candidates_are_cleaned(tmp_path: Path) -> None:

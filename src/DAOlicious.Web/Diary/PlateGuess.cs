@@ -32,12 +32,12 @@ public sealed class PlateGuess
         var names = DishRating.ShownNames(dish.FlagsJson, language);
         var foods = dish.Foods.Select(f => f.Likely && names.TryGetValue(f.CanonicalName, out var shown) ? f with { Name = shown } : f).ToList();
         Visible = [.. foods.Where(f => !f.Likely)];
-        Unrated = [.. Visible.Where(f => f.Unrated && IsIn(f)).Select(f => f.Name)];
+        Unrated = [.. foods.Where(f => f.Unrated && (IsIn(f) || DishGuess.IsOpen(f, answers))).Select(f => f.Name)];
         var likely = foods.Where(f => f.Likely).ToList();
         // Every likely food counts as open here: an answered question stays on the page.
         var asked = Rate(GuessAnswers.None, settings, language).Points.Where(p => p.Likely).Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Questions = [.. likely.Where(f => asked.Contains(f.CanonicalName)).Select(f => new PlateQuestion(f, AnswerTo(f)))];
-        Unasked = [.. likely.Where(f => !asked.Contains(f.CanonicalName)).Select(f => f.Name)];
+        Unasked = [.. likely.Where(f => !f.Unrated && !asked.Contains(f.CanonicalName)).Select(f => f.Name)];
         Estimate = Rate(answers, settings, language);
         Nutrition = DishGuess.Nutrition(foods, answers);
     }
@@ -45,7 +45,7 @@ public sealed class PlateGuess
     /// <summary>Foods seen on the photo or added by the person.</summary>
     public IReadOnlyList<GuessedFood> Visible { get; }
 
-    /// <summary>Names of the foods on the plate that no list knows: the reasons say nothing about them.</summary>
+    /// <summary>Names of the foods that are or may be on the plate and that no list knows: the reasons say nothing about them.</summary>
     public IReadOnlyList<string> Unrated { get; }
 
     /// <summary>Likely foods the person has to watch.</summary>

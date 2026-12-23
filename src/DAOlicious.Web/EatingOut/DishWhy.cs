@@ -11,8 +11,8 @@ public static class DishWhy
     {
         ArgumentNullException.ThrowIfNull(estimate);
         ArgumentNullException.ThrowIfNull(texts);
-        var described = estimate.Points.Where(p => !p.Likely).Select(p => p.Name).ToList();
-        var likely = estimate.Points.Where(p => p.Likely).Select(p => p.Name).ToList();
+        var described = estimate.Points.Where(p => !p.Likely).Select(p => p.Name).Distinct().ToList();
+        var likely = estimate.Points.Where(p => p.Likely).Select(p => p.Name).Distinct().ToList();
         return (described.Count, likely.Count) switch
         {
             (0, 0) => texts["Menu.Why.HowMade"],

@@ -226,8 +226,10 @@ def rating_request(guess: dict[str, Any], added: list[str], language: str = "de"
         known = lines.get(name.casefold())
         if known is None:
             lines[name.casefold()] = {**line, "canonical_name": name}
-        elif not line["likely"]:
-            known["likely"] = False
+        elif known["likely"] and not line["likely"]:
+            # What the photo shows counts more than what is usual, except for grams it lacks.
+            grams = line["grams"] or known["grams"]
+            lines[name.casefold()] = {**line, "canonical_name": name, "grams": grams}
     typed = [
         {
             "text": name,
