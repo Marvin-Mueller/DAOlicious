@@ -248,6 +248,25 @@ stays one line but is rated by every food it names (`JoinedFoods`): the worst hi
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
 whole line. A suspended compound the ingest did not write out ("Salz- und Pfeffermischung") and a name
 the list has as a whole stay one food.
+The parser writes "+", "plus", "sowie" and "u." between two foods as "und" (`joining_words.py`);
+more of the same food ("Butter + 1 TL für die Form") is dropped, and a later food loses its
+amount and unit ("Butter und 20 g Zucker"). Only listed states, purposes and amounts are
+dropped on such a line, and behind a comma listed describing words typed small ("leicht gebräunt"), which
+name no food in German. Any other text stays in the name, so a food it hides is rated or shows
+a gap. A bracketed choice stays with its food ("1 EL (oder Rotwein) Wasser" is "wasser oder
+rotwein"), and juice or peel behind its fruit is no food of its own ("1 Zitrone, Saft +
+Schale"). Tinned fish keeps its "Dose", which has a histamine entry of its own. As a safety net,
+every word of such a line that is neither in the name nor listed as naming no food goes back into
+it (`left_out_words.py`): "Wasser zum Ablöschen oder Rotwein" is "wasser oder rotwein".
+What "ohne" or "frei von" names stays out ("Kekse (ohne Nüsse)" is "kekse").
+Behind an "ohne X" the food after "+", "plus", "sowie" or an amount of its own is one more food, not
+one more thing left out, so the parser writes "mit" there (`open_exclusions.py`): "Brot ohne Hefe +
+Lachs" is "brot ohne hefe mit lachs". "und" and "u." stay as written, they may go on with the "ohne".
+A plain "und" line without a dropped amount keeps its name when it offers several choices in
+brackets, so its traits still come from the whole line.
+Commas and semicolons between foods of such a line are read by `comma_lists.py`, like those of any
+other list, and "(laktosefrei)" or "(vegan)" goes into the name of the food it is said of, unless
+the line offers a choice.
 A line that lists foods with commas ("Salz, Pfeffer", "Zwiebeln, Tomaten und Gurken") is joined
 with "und" by the parser (`comma_lists.py`), so it is rated the same way. A comma that starts a
 note stays one: no noun behind it ("fein gehackt"), a part or cut of the food ("Zitrone, Saft",

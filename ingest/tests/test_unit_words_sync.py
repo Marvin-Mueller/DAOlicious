@@ -1,7 +1,7 @@
 """The shopping list's unit words (C#) stay in sync with the ingest's unit patterns.
 
 `WrittenUnits.Words` in the runtime drops the written unit word from a recipe line
-("3 Tranchen Speck" -> "Speck"). It must know every word `_UNIT_PATTERNS` recognises,
+("3 Tranchen Speck" -> "Speck"). It must know every word `UNIT_PATTERNS` recognises,
 and nothing the ingest never reads as a unit; otherwise a new pattern in the ingest
 leaves the unit word in the shopping list name (idea from #329).
 """
@@ -11,7 +11,7 @@ import re._constants as sre
 import re._parser as sre_parse
 from pathlib import Path
 
-from daolicious_ingest.parse_ingredients import _UNIT_PATTERNS, _UNIT_RE
+from daolicious_ingest.amount_and_unit import UNIT_PATTERNS, UNIT_RE
 
 ROOT = Path(__file__).resolve().parents[2]
 SHOPPING_LIST = ROOT / "src" / "DAOlicious.Runtime" / "WrittenUnits.cs"
@@ -56,7 +56,7 @@ def _expand(items) -> set[str]:
 
 def _ingest_unit_words() -> set[str]:
     words = set()
-    for pattern, _ in _UNIT_PATTERNS:
+    for pattern, _ in UNIT_PATTERNS:
         words |= _expand(sre_parse.parse(pattern))
     # The C# side compares tokens without a trailing dot ("Pck." -> "Pck").
     return {w.rstrip(".") for w in words}
@@ -70,10 +70,10 @@ def test_every_ingest_unit_word_is_known_to_the_shopping_list():
 
 def test_every_shopping_list_unit_word_is_an_ingest_unit():
     def is_unit(word: str) -> bool:
-        return bool(_UNIT_RE.fullmatch(word) or _UNIT_RE.fullmatch(word + "."))
+        return bool(UNIT_RE.fullmatch(word) or UNIT_RE.fullmatch(word + "."))
 
     stray = sorted(w for w in _csharp_unit_words() if not is_unit(w))
-    assert not stray, f"not in _UNIT_PATTERNS, drop from WrittenUnits or add a pattern: {stray}"
+    assert not stray, f"not in UNIT_PATTERNS, drop from WrittenUnits or add a pattern: {stray}"
 
 
 def test_expansion_reads_the_patterns():
