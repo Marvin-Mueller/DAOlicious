@@ -180,19 +180,25 @@ public sealed partial class TraitMatcher
         var noWheat = leftOut.HasFlag(FoodTraits.Gluten) ? FoodTraits.Wheat : FoodTraits.None;
 
         // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
-        var counted = QualifiedWhereAdded(found, foods, added, noWheat);
+        List<(int Start, int End)> optional = [.. OptionalFoods(name, 0), .. OptionalFoods(line, lineStart)];
+        var optionalQualifiers = Both(QualifiersBehindOptional(name), QualifiersBehindOptional(line));
+        var asNamed = QualifiedWhereAdded(found, foods, added, noWheat, optional, optionalQualifiers);
+        var counted = OnlyPossible(asNamed, optional, text);
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds.
         var (removes, along, lactoseFree) = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
 
+        // "Vegane Suppe mit oder ohne Speck mit Käse": only the soup is certainly vegan, so the cheese keeps its milk next to what a vegan one may hold.
+        var behindOptional = (removes, along, lactoseFree) == default ? [] : BehindOptional(added, optional, lineStart);
+        List<(int Start, int End)> outOfReach = [.. optional, .. behindOptional];
         var qualified = removes;
-        FoodTraits Own(TraitEntry e, FoodTraits traits)
+        FoodTraits Own((TraitEntry Entry, int End) f, FoodTraits traits)
         {
-            return (e.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
+            return !IsAdded(f, behindOptional) && (f.Entry.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
         }
 
-        var contains = counted.Aggregate(FoodTraits.None, (all, f) => all | Own(f.Entry, f.Entry.Contains));
+        var contains = counted.Aggregate(FoodTraits.None, (all, f) => all | Own(f, f.Entry.Contains));
         // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
         // pork" or "might be mammal meat" of the head word does not apply. Only within the part
         // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
@@ -201,7 +207,7 @@ public sealed partial class TraitMatcher
         var named = NamedBySpecies(counted.FindAll(f => !IsAdded(f, added)), segments);
         var namedWhereAdded = NamedBySpecies(counted.FindAll(f => IsAdded(f, added)), foodStarts);
         var plantMays = new List<(TraitEntry Entry, FoodTraits May)>();
-        var may = counted.Aggregate(FoodTraits.None, (all, f) =>
+        var mays = counted.Zip(asNamed, (f, whole) =>
         {
             var own = MayOf(f, counted, text) & ~SettledByPlant(f, counted, foods);
             var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
@@ -211,11 +217,24 @@ public sealed partial class TraitMatcher
                 plantMays.Add((f.Entry, plantMay));
             }
 
-            return all | BakeMayOf(f, text, qualified) | plantMay
-                | Own(f.Entry, isNamed ? own & ~MeatKinds.All : own);
-        });
-        var loads = counted.Where(f => f.Entry.Lactose.HasValue).Select(f => f.Entry.Lactose!.Value).ToList();
-        LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
+            // What an optional food certainly holds is only possible here, but no species of the line settles it, and an
+            // "ohne" in front ("Suppe ohne Fleisch mit oder ohne Speck") takes away no more than from a food behind a "mit".
+            var traits = BakeMayOf(f, text, qualified) | plantMay
+                | Own(f, isNamed ? own & ~(MeatKinds.All & ~whole.Entry.Contains) : own);
+            return IsAdded(f, outOfReach)
+                ? (IsOutOfReach: true, Traits: traits & ~WithoutAddedBack(leftOut, settledForAdded, [whole.Entry], FoodTraits.None))
+                : (IsOutOfReach: false, Traits: traits);
+        }).ToList();
+        var may = mays.Aggregate(FoodTraits.None, (all, f) => all | f.Traits);
+        // "Vegane Suppe mit oder ohne Parmesan": only the soup is certainly vegan.
+        var mayBeAdded = mays.Where(f => f.IsOutOfReach).Aggregate(FoodTraits.None, (all, f) => all | f.Traits);
+        if (lactoseFree && counted.Exists(f => IsAdded(f, outOfReach) && f.Entry.Lactose > LactoseLoad.None))
+        {
+            lactoseFree = false;
+            counted = WithoutLactoseInFront(counted, outOfReach);
+        }
+
+        var lactose = counted.Max(f => f.Entry.Lactose);
 
         // "Tamari ohne Weizen": what the line explicitly excludes is not in it. "Nüsse ohne
         // Mandeln" excludes almonds only, not nuts as such; "ohne Nüsse" excludes every nut.
@@ -225,11 +244,13 @@ public sealed partial class TraitMatcher
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
         var addedToTheEnd = counted.Where(f => IsAddedToTheEnd(f, name, 0) || IsAddedToTheEnd(f, line, lineStart));
         var excluded = WithoutAddedBack(leftOut, settledForAdded, addedToTheEnd.Select(f => f.Entry), removes);
-        removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
+        var nuts = excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
+        var kept = counted.Where(f => IsAdded(f, behindOptional)).Aggregate(FoodTraits.None, (all, f) => all | f.Entry.Contains) & ~nuts;
+        removes = (removes | nuts) & ~kept;
 
         contains &= ~removes;
-        may &= ~(removes | excluded | contains);
-        (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, LegumeKinds.Settled(may), removes));
+        may = ((may & ~(removes | excluded)) | mayBeAdded) & ~contains;
+        (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, LegumeKinds.Settled(may), removes & ~mayBeAdded));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, found.ConvertAll(f => f.Entry))
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],
@@ -244,27 +265,6 @@ public sealed partial class TraitMatcher
         _qualifiers.Where(q => Occurrences(folded, q.Key, q.Mode).Any())
             .Aggregate((Removes: FoodTraits.None, Along: FoodTraits.None, LactoseFree: false), (all, q) =>
                 (all.Removes | q.Removes, all.Along | q.RemovesAlong, all.LactoseFree || q.RemovesLactose));
-
-    /// <summary>
-    /// What one match may contain. A nut word that names no kind right after a named nut
-    /// ("Cashew-Nüsse", "Macadamia Nüsse", "Haselnuss-Krokant") is that nut, not any nut:
-    /// it does not add the other kinds as "depends on the product".
-    /// </summary>
-    private static FoodTraits MayOf((TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> all, string text)
-    {
-        var may = match.Entry.MayContain;
-        var namesNoKind = match.Entry.Contains.HasFlag(FoodTraits.TreeNuts) && (match.Entry.Contains & TreeNutKinds.All) == FoodTraits.None;
-        if (!namesNoKind)
-        {
-            return may;
-        }
-
-        var start = match.End - match.Entry.Key.Length;
-        var afterNamedNut = all.Any(other =>
-            (other.Entry.Contains & TreeNutKinds.All) != FoodTraits.None
-            && (other.End == start || (other.End == start - 1 && text[other.End] == ' ')));
-        return afterNamedNut ? may & ~TreeNutKinds.All : may;
-    }
 
     // ------------------------------------------------------------------
     // Matching

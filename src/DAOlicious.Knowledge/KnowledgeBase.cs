@@ -57,13 +57,11 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        if (ChoiceOf(canonicalName, rawText).Alternatives is { } alternatives)
-        {
-            return EitherOrProfile(alternatives);
-        }
-
+        canonicalName = AddingWords.Respell(canonicalName);
+        var (choice, alternatives) = ChoiceOf(canonicalName, rawText);
         var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
-        return SingleProfile(name, line);
+        var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(alternatives);
+        return WithHistamineOfWholeLine(profile, choice, line);
     }
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
@@ -149,7 +147,15 @@ public sealed partial class KnowledgeBase(
     /// </summary>
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
     {
-        canonicalName = SausageNames.Respell(NutritionalYeasts.Respell(canonicalName));
+        canonicalName = AddingWords.Respell(canonicalName);
+        return TraitMatcher.AddedApart(canonicalName) is { } parts
+            ? HistamineWithAdded(canonicalName, contains, parts.Food, parts.Added).Histamine
+            : HistamineOfWholeName(canonicalName, contains);
+    }
+
+    private HistamineProfile? HistamineOfWholeName(string canonicalName, FoodTraits contains)
+    {
+        canonicalName = SweetNames.AsListed(SausageNames.Respell(NutritionalYeasts.Respell(canonicalName)));
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
         // ("Eis ohne Milch Walnuss") is, next to the food in front.
         var food = TraitMatcher.WithoutExclusions(canonicalName);
@@ -189,7 +195,7 @@ public sealed partial class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
-        AlternativesOf(canonicalName ?? string.Empty) is { } alternatives
+        AlternativesOf(AddingWords.Respell(canonicalName ?? string.Empty)) is { } alternatives
             ? string.Join(Or, alternatives.Select(a => AlternativeName(canonicalName!, a)))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
@@ -204,6 +210,7 @@ public sealed partial class KnowledgeBase(
             return "Zutat";
         }
 
+        canonicalName = canonicalName.Replace(AddingWords.OptionalMark, "mit oder ohne", StringComparison.Ordinal);
         var resolved = ColourOfListedFood(additives.Resolve(canonicalName));
         var listed = sighi.DisplayName(resolved);
         return OwnName(resolved, listed) ?? listed;
@@ -264,14 +271,12 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var (choice, picks) = ChoiceOf(canonicalName, rawText);
-        if (picks is { } alternatives)
-        {
-            return From(canonicalName, EitherOrSubstitutions(choice, alternatives, context));
-        }
-
+        var (choice, alternatives) = ChoiceOf(AddingWords.Respell(canonicalName), rawText);
         var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
-        return From(canonicalName, SingleSubstitutions(name, line, context));
+        var swaps = alternatives is null
+            ? SingleSubstitutions(name, line, context)
+            : EitherOrSubstitutions(choice, alternatives, context);
+        return From(canonicalName, KeepingHistamineOutsideName(swaps, choice, line, context));
     }
 
     private static IReadOnlyList<Substitution> From(string canonicalName, IReadOnlyList<Substitution> swaps) =>

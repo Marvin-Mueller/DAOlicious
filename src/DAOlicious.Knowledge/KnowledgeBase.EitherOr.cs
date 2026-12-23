@@ -59,15 +59,16 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private (string Name, string[]? Alternatives) ChoiceOf(string canonicalName, string? rawText)
     {
-        var choice = OfferedFreeWords.DropFromChoice(canonicalName, rawText ?? string.Empty);
-        var alternatives = AlternativesOf(choice);
+        var line = AddingWords.Respell(rawText ?? string.Empty);
+        var choice = OfferedFreeWords.DropFromChoice(canonicalName, line);
+        var alternatives = AlternativesOf(AddingWords.Respell(choice));
         if (alternatives is null || Array.TrueForAll(alternatives, Known))
         {
             return (choice, alternatives);
         }
 
-        var plain = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty).Name;
-        return plain == choice ? (choice, alternatives) : (plain, AlternativesOf(plain));
+        var plain = OfferedFreeWords.Drop(canonicalName, line).Name;
+        return plain == choice ? (choice, alternatives) : (plain, AlternativesOf(AddingWords.Respell(plain)));
     }
 
     /// <summary>
