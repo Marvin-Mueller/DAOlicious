@@ -76,6 +76,16 @@ public class LegumeKindsTests
     }
 
     [Fact]
+    public void AllergyCard_LegumesLine_TakesOverTheTracesOfASinglePulse()
+    {
+        var strictPeas = NoPeas with { TracesToo = FoodTraits.Pea };
+
+        var line = AllergyCard.Compose([strictPeas, NoLegumes]).Single(i => i.Key == AllergyCard.TraitKey(FoodTraits.Legumes));
+
+        Assert.True(line.TracesToo);
+    }
+
+    [Fact]
     public void AllergyCard_NamesTheSinglePulse_UnlessLegumesCoverIt()
     {
         var one = AllergyCard.Compose([NoPeas]).Select(i => i.Key).ToList();

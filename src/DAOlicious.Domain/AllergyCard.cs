@@ -203,11 +203,13 @@ public static class AllergyCard
 
     /// <summary>
     /// Whether a trait's line also rules out traces. The "nuts" line stands in for the single nuts
-    /// (<see cref="ShownTraits"/>), so it takes over their switches; other families name their
-    /// members on lines of their own.
+    /// and "legumes" for the single pulses (<see cref="ShownTraits"/>), so they take over their
+    /// switches; other families name their members on lines of their own.
     /// </summary>
     private static bool NamesTraces(FoodTraits trait, FoodTraits strict) =>
-        strict.HasFlag(trait) || (trait == FoodTraits.TreeNuts && (strict & TreeNutKinds.All) != FoodTraits.None);
+        strict.HasFlag(trait)
+        || (trait == FoodTraits.TreeNuts && (strict & TreeNutKinds.All) != FoodTraits.None)
+        || (trait == FoodTraits.Legumes && (strict & LegumeKinds.All) != FoodTraits.None);
 
     private static HashSet<string> Questions(bool histamine, bool lactose, FoodTraits avoided, FoodTraits strict)
     {

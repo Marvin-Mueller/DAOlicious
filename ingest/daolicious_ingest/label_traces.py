@@ -52,6 +52,8 @@ _TAG_TRAITS = {
     "de:linsen": "Lentil",
     "en:chickpeas": "Chickpea",
     "de:kichererbsen": "Chickpea",
+    "en:beans": "Bean",
+    "de:bohnen": "Bean",
 }
 #: Trace tag -> trait name, for sources that name traits (label photo).
 TRACE_TAGS = dict(_TAG_TRAITS)
