@@ -2757,6 +2757,7 @@
   "Recipe.Why.Who": "{0}:",
   "Recipe.Why.Red": "Can’t be replaced here: {0}.",
   "Recipe.Why.RedLeftOut": "Without {0} it tastes too different.",
+  "Recipe.Why.Unchecked": "Not fully checked: {0}.",
   "Recipe.Why.Open": "Why {0}?",
   "Recipe.Why.Short": "Why?",
   "Plan.Day.Add": "Plan for {0}",

@@ -2757,6 +2757,7 @@
   "Recipe.Why.Who": "{0}:",
   "Recipe.Why.Red": "Laht sich da nöd ersetze: {0}.",
   "Recipe.Why.RedLeftOut": "Ohni {0} schmöckts z andersch.",
+  "Recipe.Why.Unchecked": "Nöd vollständig prüeft: {0}.",
   "Recipe.Why.Open": "Wieso {0}?",
   "Recipe.Why.Short": "Warum?",
   "Plan.Day.Add": "Am {0} plane",
