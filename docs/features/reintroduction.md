@@ -245,10 +245,10 @@ deletes their tests with the diary.
   pass the allergen rule of Design 1 are shown.
 - **While typing:** the food field offers every food the start form would take, in the language
   of the app: what the recipes know from current flags, without collective list entries ("Gemüse
-  allgemein") and without the allergens and diet foods
-  this person avoids (`IngredientCatalog.TypedNames`, the index of "check ingredient"). It is
-  the browser's own list, rendered with the sheet: nothing typed leaves the phone before
-  "Test starten", and it works without script. The server still checks the food on start.
+  allgemein") and without the allergens and diet foods this person avoids
+  (`IngredientCatalog.TypedNames`, the index of "check ingredient"). It is the browser's own
+  list, rendered with the sheet: nothing typed leaves the phone before "Test starten", and it
+  works without script. The server still checks the food on start.
 
 ## Architecture
 
