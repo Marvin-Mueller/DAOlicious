@@ -1387,17 +1387,17 @@ Sahne für die Panna cotta	sahne
 1 kg Spareribs gewürzt	spareribs gewürzt
 500 g Pulled Pork gewürzt	pulled pork gewürzt
 2 Bagels gewürzt	bagels gewürzt
-500 g Pulled Pork + Sauce	pulled pork + sauce
-1 kg Spareribs + Marinade	spareribs + marinade
+500 g Pulled Pork + Sauce	pulled pork und sauce
+1 kg Spareribs + Marinade	spareribs und marinade
 1 kg Spareribs - Marinade fertig	spareribs - marinade fertig
-8 Frühlingsrollen + Sauce	frühlingsrollen + sauce
+8 Frühlingsrollen + Sauce	frühlingsrollen und sauce
 12 Gyoza & Sauce	gyoza & sauce
 300 g Gyoza-Teigtaschen	gyoza-teigtaschen
 12 Gyoza Teigtaschen	gyoza teigtaschen
 12 Gyozateigtaschen	gyozateigtaschen
 20 Gyoza-Teigblätter	gyoza-teigblätter
-200 g Tonkatsu + Sauce	tonkatsu + sauce
-2 Hähnchen-Tonkatsu + Sauce	hähnchen-tonkatsu + sauce
+200 g Tonkatsu + Sauce	tonkatsu und sauce
+2 Hähnchen-Tonkatsu + Sauce	hähnchen-tonkatsu und sauce
 200 g Margarine ohne Kasein	margarine ohne kasein
 1 Roggenbrot ohne Hafer-Vollkornmehl	roggenbrot ohne hafer-vollkornmehl
 1 glutenfreies Brot ohne Roggen-Vollkornbrot	glutenfreies brot ohne roggen-vollkornbrot
@@ -1436,8 +1436,10 @@ Sahne für die Panna cotta	sahne
 500 ml Suppe ohne Ei mit Speck alternativ veganer Speck	suppe ohne ei mit speck alternativ veganer speck
 1 Pizza ohne Schinken mit Hackfleisch	pizza ohne schinken mit hackfleisch
 80 g Müsli ohne Zucker inkl. Nüsse	müsli ohne zucker inkl. nüsse
-200 g Brot ohne Zucker plus Nüsse	brot ohne zucker plus nüsse
-100 g Granola ohne Zucker plus Mandeln	granola ohne zucker plus mandeln
+200 g Brot ohne Zucker plus Nüsse	brot ohne zucker mit nüsse
+200 g Brot ohne Hefe + Lachs	brot ohne hefe mit lachs
+200 g Kekse ohne Nüsse sowie 50 g Mandeln	kekse ohne nüsse mit mandeln
+100 g Granola ohne Zucker plus Mandeln	granola ohne zucker mit mandeln
 1 Quiche ohne Speck auf Mürbeteig	quiche ohne speck auf mürbeteig
 80 g Müsli ohne Nüsse, inkl. Mandeln	müsli ohne nüsse
 80 g Müsli mit oder ohne Nüsse	müsli mit oder ohne nüsse
@@ -1871,7 +1873,7 @@ Butter, Schnecken	butter
 1 kg BBQ-Rippchen	bbq-rippchen
 3 EL BBQ-Rippchen-Sauce	bbq-rippchen-sauce
 2 EL BBQ-Rippchen-Gewürz	bbq-rippchen-gewürz
-1 kg BBQ Rippchen + Sauce	bbq rippchen + sauce
+1 kg BBQ Rippchen + Sauce	bbq rippchen und sauce
 6 Kokosecken	kokosecken
 6 Kokos-Ecken	kokos-ecken
 4 Pizzastangen	pizzastangen
@@ -1888,10 +1890,10 @@ Butter, Schnecken	butter
 3 EL Tonkatsu-Dip	tonkatsu-dip
 200 ml Köttbullar-Sauce	köttbullar-sauce
 200 ml Köttbullar-Rahmsauce	köttbullar-rahmsauce
-400 g Köttbullar + Sauce	köttbullar + sauce
+400 g Köttbullar + Sauce	köttbullar und sauce
 200 g Lachs, Pulled Pork	lachs und pulled pork
 200 g Tofu, Cordon bleu	tofu
-200 g Lachs + Spareribs	lachs + spareribs
+200 g Lachs + Spareribs	lachs und spareribs
 200 g Lachs, Filet	lachs
 200 g Lachs, Nuggets	lachs
 2 Lachs-Cordon-bleu	lachs-cordon-bleu
@@ -1980,6 +1982,11 @@ vegane Basler Leckerli	vegane basler leckerli
 100 g caviar d'aubergines	caviar d'aubergines
 200 g Lachs (Salmon)	lachs
 250 g Nudeln (Code 1234)	nudeln
+Rapsöl (oder Kokosöl oder ein kleines Stück Butter) und Salz	rapsöl und salz
+Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker	mehl und zucker
+Reis (oder Mais oder 400 g Tomaten aus der Dose) und Salz	reis und salz
+Zucker (oder Ahornsirup) und Öl (oder ein kleines Stück Butter)	zucker und öl
+Reis (oder Mais) und Gurke (oder halb Sellerie)	reis und gurke
 4 Kugeln Erdbeereis	erdbeereis
 1 Becher Fruchteis	fruchteis
 200 g Mango-Eis	mango-eis

@@ -39,6 +39,19 @@ public class EitherOrLineTests
         Assert.Equal(HistamineMechanisms.HistamineLiberator, profile?.Histamine.Mechanisms);
     }
 
+    [Theory]
+    [InlineData("tomate oder soppressata oder gurke")]
+    [InlineData("gurke oder tomate oder soppressata oder zucchini")]
+    [InlineData("gurke und tomate oder soppressata oder zucchini")]
+    public void AnUnknownAlternativeInTheMiddle_HidesNoOther(string canonical)
+    {
+        // The last word alone is known and harmless, so the whole name would look harmless too.
+        var profile = Kb.LookupProfile(canonical, canonical);
+
+        Assert.Equal(ToleranceClass.Avoid, profile?.Histamine.Class);
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, canonical));
+    }
+
     [Fact]
     public void Line_TakesTheWorstOfItsAlternatives_OnEveryAxis()
     {
