@@ -62,7 +62,8 @@ public static class IngredientMarks
         return flags.Where(f => f.Via is not null || !shown.Contains(NameOf(f)));
     }
 
-    private static string NameOf(FlaggedIngredientDto flag) => Normalize(flag.CanonicalName ?? flag.DisplayName);
+    /// <summary>The name <see cref="Match"/> compares a flag by.</summary>
+    internal static string NameOf(FlaggedIngredientDto flag) => Normalize(flag.CanonicalName ?? flag.DisplayName);
 
     /// <summary>"Sahne (Rahm)" → "sahne".</summary>
     public static string Normalize(string name)

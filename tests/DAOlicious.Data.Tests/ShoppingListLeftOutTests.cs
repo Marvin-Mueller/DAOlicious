@@ -72,6 +72,29 @@ public sealed class ShoppingListLeftOutTests
     }
 
     [Fact]
+    public void SecondLineWithItsOwnSubstitute_IsNamedAndComesBackByItsOwnWording()
+    {
+        var oat = LactoseFree with { ToDisplay = "Hafersahne", Remaining = new LoadDto("WellTolerated", false, "None", [], []) };
+        var soup = Soup();
+        soup = soup with { Flags = [soup.Flags[0], soup.Flags[0] with { SuggestedSubstitution = oat, Alternatives = [oat] }] };
+
+        var entries = ShoppingList.FromRecipe(soup, [Alex], NewId);
+
+        Assert.Equal(["Kürbis"], ShoppingList.Bought(entries).Select(e => e.Name));
+        Assert.Equal(["Sahne", "Sahne zum Servieren"], ShoppingList.LeftOut(entries).Select(f => f.Name));
+        Assert.Equal("Hafersahne", Assert.Single(entries, e => ShoppingList.ComesBackWith(e, "SAHNE ZUM SERVIEREN")).Name);
+    }
+
+    [Fact]
+    public void FlagThatOnlyThePageMatchesToTheLine_IsNotBoughtByTheSafetyNet()
+    {
+        var soup = Soup();
+        soup = soup with { Ingredients = [soup.Ingredients[0], soup.Ingredients[1] with { CanonicalName = "sahne (30%)" }] };
+
+        Assert.Equal(["Kürbis"], ShoppingList.Bought(ShoppingList.FromRecipe(soup, [Alex], NewId)).Select(e => e.Name));
+    }
+
+    [Fact]
     public void FoodAnotherDishNeeds_IsNotNamedAsLeftOut()
     {
         IReadOnlyList<ShoppingEntry> both =

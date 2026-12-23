@@ -76,9 +76,13 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
                 .Select(e => ShoppingList.KeyOf(e.Name))
                 .ToHashSet(StringComparer.Ordinal);
             var before = ShoppingList.Bought(all).ToList();
-            var putBack = PutBack(all.Where(Replaced), entries);
+            var putBack = PutBack(all.Where(e => e.RecipeId == recipeId), entries);
             _ = all.RemoveAll(Replaced);
-            all.AddRange(WithLineMarkets(before, putBack.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) })));
+            all.AddRange(WithLineMarkets(before, putBack.Select(e => e with
+            {
+                Batch = batch,
+                Done = e.LeftOut is not true && (e.Done || done.Contains(ShoppingList.KeyOf(e.Name))),
+            })));
         });
 
     /// <summary>

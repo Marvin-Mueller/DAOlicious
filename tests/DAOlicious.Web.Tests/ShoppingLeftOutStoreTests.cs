@@ -92,6 +92,40 @@ public sealed class ShoppingLeftOutStoreTests : IDisposable
     }
 
     [Fact]
+    public void TickedBeforeItWasLeftOut_IsAnOpenLineWhenBoughtAnyway()
+    {
+        _store.SetRecipe("pasta", [.. Pasta().Select(e => e with { LeftOut = null })]);
+        _store.Toggle("KNOBLAUCH");
+        _store.SetRecipe("pasta", Pasta());
+        _store.BuyLeftOut("KNOBLAUCH");
+
+        Assert.False(Assert.Single(_store.GetAll(), e => e.Name == "Knoblauch").Done);
+    }
+
+    [Theory]
+    [InlineData("week:2026-12-28")]
+    [InlineData(null)]
+    public void BoughtAnyway_CountsForTheSameDishFromElsewhere(string? batch)
+    {
+        _store.SetRecipe("pasta", Pasta(), "week:2026-12-21");
+        _store.BuyLeftOut("KNOBLAUCH");
+        _store.SetRecipe("pasta", Pasta(), batch);
+
+        Assert.Equal(2, _store.GetAll().Count(e => e.Name == "Knoblauch"));
+    }
+
+    [Fact]
+    public void SubstituteBoughtAnyway_StaysWhenTheRecipeIsAddedAgain()
+    {
+        ShoppingEntry[] swapped = [new("1", "Hafersahne", 100, "ml", "Sahne", ["Alex"], false, "pasta", "Pasta", false, LeftOut: true)];
+        _store.SetRecipe("pasta", swapped);
+        _store.BuyLeftOut("SAHNE");
+        _store.SetRecipe("pasta", swapped);
+
+        Assert.Equal(["Hafersahne"], Bought());
+    }
+
+    [Fact]
     public void LineFromBeforeTheChange_IsLeftOutWhenTheRecipeIsAddedAgain()
     {
         _store.SetRecipe("pasta", [.. Pasta().Select(e => e with { LeftOut = null })]);

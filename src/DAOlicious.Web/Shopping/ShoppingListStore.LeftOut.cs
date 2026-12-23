@@ -26,14 +26,17 @@ public sealed partial class ShoppingListStore
         {
             var back = all.Where(e => ShoppingList.ComesBackWith(e, key)).ToList();
             _ = all.RemoveAll(back.Contains);
-            all.AddRange(WithLineMarkets([.. ShoppingList.Bought(all)], back.Select(e => e with { LeftOut = false })));
+            all.AddRange(WithLineMarkets([.. ShoppingList.Bought(all)], back.Select(e => e with { LeftOut = false, Done = false })));
         });
     }
 
-    /// <summary>A recipe added again (the week changed) keeps the foods the household had put back.</summary>
+    /// <summary>
+    /// A recipe added again keeps the foods the household had put back, also from another week: with one week's
+    /// amount on the list, the food is no longer named as left out, so the rest would be missing unnoticed.
+    /// </summary>
     private static IEnumerable<ShoppingEntry> PutBack(IEnumerable<ShoppingEntry> before, IReadOnlyList<ShoppingEntry> entries)
     {
-        var keys = before.Where(e => e.LeftOut is false).Select(e => ShoppingList.KeyOf(e.Name)).ToList();
+        var keys = before.Where(e => e.LeftOut is false).Select(ShoppingList.LeftOutKeyOf).ToList();
         return entries.Select(e => keys.Exists(key => ShoppingList.ComesBackWith(e, key)) ? e with { LeftOut = false } : e);
     }
 }

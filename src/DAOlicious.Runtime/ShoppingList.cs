@@ -173,11 +173,13 @@ public static partial class ShoppingList
                 unusedFlags.RemoveAt(flagIndex);
             }
 
-            entries.AddRange(leftOut.Contains(index) ? AsLeftOut(bought) : bought);
+            entries.AddRange(leftOut.Contains(index) ? AsLeftOut(entry, bought) : bought);
         }
 
-        // Safety net: a flag without a matching line still reaches the list when it matters.
-        foreach (var (dto, domain) in unusedFlags)
+        // Safety net: a flag without a matching line still reaches the list when it matters, but not one whose
+        // line was just left out (the page matches names more loosely than BelongsTo).
+        var leftOutNames = leftOut.Select(i => IngredientMarks.Normalize(recipe.Ingredients[i].CanonicalName)).ToHashSet(StringComparer.Ordinal);
+        foreach (var (dto, domain) in unusedFlags.Where(f => f.Dto.Via is not null || !leftOutNames.Contains(IngredientMarks.NameOf(f.Dto))))
         {
             var entry = new ShoppingEntry(
                 newId(), dto.DisplayName.Trim(), null, null, null, [], false,
