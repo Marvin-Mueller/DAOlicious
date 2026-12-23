@@ -978,6 +978,9 @@ etwas blaue Lebensmittelfarbe          => - ; -
 2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => - ; Mustard ; H=Avoid
+2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid
+50 g eingelegte Zwiebeln               => Fructans ; - ; H=Avoid
+1 Glas Mixed Pickles                   => - ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---

@@ -307,7 +307,12 @@ public sealed partial class KnowledgeBase(
 
     /// <summary>The curated swaps of a name, or else those it inherits.</summary>
     private IReadOnlyList<Substitution> Curated(string canonicalName, CookingContext context) =>
-        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : [.. Inherited(canonicalName, context)];
+        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : PickledOrInherited(canonicalName, context);
+
+    private IReadOnlyList<Substitution> PickledOrInherited(string canonicalName, CookingContext context) =>
+        PickledVegetables.SwapKey(canonicalName) is { } pickled
+            ? substitutions.FindAll(pickled, context)
+            : [.. Inherited(canonicalName, context)];
 
     private static Substitution ToSubstitution(TraitAlternative swap, string canonicalName) =>
         new(canonicalName, swap.ToDisplay, swap.Context, swap.Quality, swap.Note)

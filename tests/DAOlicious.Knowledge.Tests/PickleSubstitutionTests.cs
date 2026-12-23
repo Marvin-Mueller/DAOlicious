@@ -5,11 +5,14 @@ namespace DAOlicious.Knowledge.Tests;
 /// <summary>
 /// Gherkins, cornichons, salted and mustard pickles ("avoid" on the histamine list) get diced
 /// fresh cucumber with spirit vinegar (both well tolerated) in salads and sauces, never where
-/// the pickle defines the dish.
+/// the pickle defines the dish. Every other pickled vegetable is rated by the list's group entry
+/// and gets fresh vegetables or a white onion the same way.
 /// </summary>
 public sealed class PickleSubstitutionTests
 {
     private const string Swap = "Frische Gurke mit Branntweinessig";
+    private const string MixedSwap = "Frische Gurke und Karotte mit Branntweinessig";
+    private const string OnionSwap = "Weisse Zwiebel mit Branntweinessig";
 
     /// <summary>Rows shaped like the list's own entries (the full list stays private, ADR 0016).</summary>
     private const string SighiJson = """
@@ -20,6 +23,12 @@ public sealed class PickleSubstitutionTests
           { "name": "Essiggurke", "canonical_name": "salzgurke", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Essiggurke", "canonical_name": "senfgurke", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Essiggurke", "canonical_name": "saure gurken", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Eingelegtes Gemüse", "canonical_name": "eingelegtes gemüse", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Zwiebel", "canonical_name": "perlzwiebeln", "category": "VegetablesMushrooms", "class": "Uncertain", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Weisse Zwiebel", "canonical_name": "weisse zwiebel", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Karotte", "canonical_name": "karotte", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Paprika (Gemüse)", "canonical_name": "paprika", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Gurke", "canonical_name": "salatgurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Branntweinessig", "canonical_name": "branntweinessig", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
@@ -43,14 +52,54 @@ public sealed class PickleSubstitutionTests
         Assert.True(swap.NotWhenDefining);
     }
 
-    [Fact]
-    public void Swap_RatesBothParts_AsWellTolerated()
+    [Theory]
+    [InlineData("eingelegtes gemüse", MixedSwap)]
+    [InlineData("eingelegtes mischgemüse", MixedSwap)]
+    [InlineData("mixed pickles", MixedSwap)]
+    [InlineData("mixed-pickles", MixedSwap)]
+    [InlineData("eingelegte paprika", MixedSwap)]
+    [InlineData("in öl eingelegte paprika", MixedSwap)]
+    [InlineData("rote bete eingelegt", MixedSwap)]
+    [InlineData("eingelegte zwiebeln", OnionSwap)]
+    [InlineData("eingelegte rote zwiebeln", OnionSwap)]
+    [InlineData("rote eingelegte zwiebeln", OnionSwap)]
+    [InlineData("süss-sauer eingelegte zwiebeln", OnionSwap)]
+    [InlineData("in essig eingelegte zwiebeln", OnionSwap)]
+    [InlineData("zwiebeln sauer eingelegt", OnionSwap)]
+    [InlineData("eingelegte perlzwiebeln", OnionSwap)] // stricter than the pearl onion's own entry
+    [InlineData("eingelegte gurken", Swap)]
+    public void PickledVegetable_IsRatedAsPickled_AndGetsAFreshOne(string canonical, string swap)
     {
-        var key = Kb.FindAll("essiggurke", "Essiggurke", CookingContext.Any).Single(s => s.ToDisplay == Swap).Fixes!.SubstituteKey!;
-        var own = Kb.LookupProfile(key, Swap);
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)!.Histamine.Class);
+        Assert.False(Kb.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+        var fresh = Assert.Single(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.Fixes!.Histamine);
+        Assert.Equal(swap, fresh.ToDisplay);
+        Assert.True(fresh.NotWhenDefining);
+    }
+
+    [Theory]
+    [InlineData("paprika")]
+    [InlineData("weisse zwiebel")]
+    [InlineData("eingelegte zitronen")]
+    [InlineData("salat mit eingelegtem gemüse")] // the line is the salad
+    [InlineData("paprika und eingelegte eier")]
+    public void OtherFoods_AreNoPickledVegetable(string canonical)
+    {
+        Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
+        Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.Fixes!.Histamine);
+    }
+
+    [Theory]
+    [InlineData("essiggurke", Swap)]
+    [InlineData("eingelegtes gemüse", MixedSwap)]
+    [InlineData("eingelegte zwiebeln", OnionSwap)]
+    public void Swap_RatesAllParts_AsWellTolerated(string canonical, string swap)
+    {
+        var key = Kb.FindAll(canonical, canonical, CookingContext.Any).Single(s => s.ToDisplay == swap).Fixes!.SubstituteKey!;
+        var own = Kb.LookupProfile(key, swap);
 
         Assert.NotNull(own);
         Assert.Equal(ToleranceClass.WellTolerated, own.Histamine.Class);
-        Assert.Equal(KnowledgeGap.None, Kb.GapOf(key, Swap));
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(key, swap));
     }
 }

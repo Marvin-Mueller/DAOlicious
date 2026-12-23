@@ -167,6 +167,17 @@ def without_kept_state(name: str) -> str:
     return meat if _MEAT_RE.fullmatch(meat) and _KEPT_WORDS.issuperset(kept) else name
 
 
+# A vegetable of up to two words that the line calls pickled behind a comma: "rote Zwiebeln, sauer
+# eingelegt". PickledVegetables.cs rates the result; gherkins have their own names in _FORMS.
+_PICKLED_AFTER_RE = re.compile(
+    r"^((?:[^\W\d_]+e\s+)?[\w-]*(?:zwiebel(?:n|chen|ringe)?|schalotten?|paprika(?:schoten?)?|peperoni|peperoncini"
+    r"|bete|beete|randen?|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|radieschen|zucchini|zucchetti|artischocken?(?:herzen)?"
+    r"|maisk(?:ö|oe)lbchen))"
+    r"\s*,\s*(?:(?:s(?:ü|ue)(?:ß|ss)[-\s]*)?sauer[-\s]*|in\s+[\w-]*essig\s+)?eingelegt(?:e|en)?(?=[\s,;]|$)",
+    re.IGNORECASE,
+)
+
+
 def form_in_front(text: str) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
@@ -174,6 +185,8 @@ def form_in_front(text: str) -> str:
     """
     if meat := _kept_meat(text):
         return meat
+    if pickled := _PICKLED_AFTER_RE.match(text):
+        return f"eingelegte {pickled.group(1).lower()}"
     match = _FORM_AFTER_RE.match(text)
     if match is None:
         return text

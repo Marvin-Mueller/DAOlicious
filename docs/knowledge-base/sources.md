@@ -249,6 +249,10 @@ pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
 
+A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Bete, sauer eingelegt",
+"Mixed-Pickles") takes the list's group entry "Eingelegtes Gemüse" (`PickledVegetables.cs`), never the
+fresh vegetable's. Written behind a medium ("Zwiebeln in Öl eingelegt") it still keeps a gap.
+
 ## Dose data (`trait-doses.json`, ADR 0028)
 
 | Abbr. | Source | Used for |
