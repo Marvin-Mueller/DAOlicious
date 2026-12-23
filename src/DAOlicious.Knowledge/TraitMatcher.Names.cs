@@ -116,9 +116,10 @@ public sealed partial class TraitMatcher
     /// matched on their own. A hyphen makes one compound of both, so there every word that
     /// <see cref="TraitEntry.HyphenBefore"/> does not know rules the entry out (the safe side). After
     /// a space the next word may just as well be a unit or "gewürfelt", so only the words of
-    /// <see cref="TraitEntry.NotBefore"/> do.
+    /// <see cref="TraitEntry.NotBefore"/> do, for an entry that must stand <see cref="TraitEntry.Together"/>
+    /// only within its name ("BBQ-Rippchen-Dip", not "BBQ-Rippchen, Dip").
     /// </summary>
-    private static bool IsRuledOut(TraitEntry entry, string text, string? joined, int start)
+    private static bool IsRuledOut(TraitEntry entry, string text, string? joined, int start, List<int> gaps)
     {
         if (OnlySpansTwoParts(entry, text, start))
         {
@@ -132,7 +133,8 @@ public sealed partial class TraitMatcher
         }
 
         var word = text[next..WordEnd(text, next)];
-        return StartsWithAny(entry.NotBefore, word)
+        var isOtherFood = entry.Together && gaps.Contains(next - 1);
+        return (!isOtherFood && StartsWithAny(entry.NotBefore, word))
             || (entry.HyphenBefore is { } known
                 && IsJoinedTo(entry.Key, word, joined)
                 && !StartsWithAny(known, word));

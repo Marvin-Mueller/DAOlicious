@@ -96,8 +96,16 @@ public sealed partial class TraitMatcher
         }
 
         var before = WordStart(text, start - 1);
-        return joined.Contains(text[before..(start - 1)] + bake, StringComparison.Ordinal) ? (before, start - 1) : null;
+        return ContainsKey(joined, text[before..(start - 1)], bake, string.Empty) ? (before, start - 1) : null;
     }
+
+    /// <summary>
+    /// True when the line without its hyphens holds the key between the two words. A hyphen inside the key is
+    /// gone there too ("Maronen-<b>Kokos-Ecken</b>"), while a space stays ("Obst-<b>Pizza Stange</b>").
+    /// </summary>
+    private static bool ContainsKey(string joined, string before, string key, string behind) =>
+        joined.Contains(before + key + behind, StringComparison.Ordinal)
+        || joined.Contains(before + key.Replace(" ", string.Empty, StringComparison.Ordinal) + behind, StringComparison.Ordinal);
 
     private static int WordStart(string text, int position) =>
         text.AsSpan(0, position).LastIndexOf(' ') + 1;

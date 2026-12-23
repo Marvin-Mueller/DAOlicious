@@ -100,13 +100,13 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>
-    /// What folding hides: where the food in the canonical name ends, and the stretches of the line that hold nothing
+    /// What folding hides: where the food in the canonical name ends, how long that name is, and the stretches of the line that hold nothing
     /// but words, spaces and hyphens. "Parmesan (1 Stange)" and "Mandeln, 1 Stange Zimt" are no pastry.
     /// </summary>
-    private sealed record LineShape(int NameEnd, IReadOnlyList<string> Phrases)
+    private sealed record LineShape(int NameEnd, int NameLength, IReadOnlyList<string> Phrases)
     {
         public static LineShape Of(AsideSplit name, AsideSplit line) =>
-            new(Fold(name.InFront).Length, [.. new[] { name.Content, line.Content }.SelectMany(part => BetweenWordsRegex().Split(part)).Select(Fold)]);
+            new(Fold(name.InFront).Length, Fold(name.Content).Length, [.. new[] { name.Content, line.Content }.SelectMany(part => BetweenWordsRegex().Split(part)).Select(Fold)]);
     }
 
     [GeneratedRegex(@"[^\p{L}\p{M}\s-]+", RegexOptions.CultureInvariant)]

@@ -529,9 +529,6 @@ Egg tiramisu
 Egg windbeutel
 Egg konfitueren berliner
 Egg marmeladen berliner
-Egg nougat berliner
-Egg schoko berliner
-Egg schokoladen berliner
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -767,13 +764,10 @@ Fructans mohn staengel
 Fructans mohn stange
 Fructans mohnstaengel
 Fructans mohnstange
-Fructans nougat berliner
 Fructans pizza staengel
 Fructans pizza stange
 Fructans pizzastaengel
 Fructans pizzastange
-Fructans schoko berliner
-Fructans schokoladen berliner
 Fructans tonkatsu panko
 Fructans tonkatsupanko
 
@@ -804,6 +798,7 @@ Fructose rosinen schnecke
 Fructose rosinenschnecke
 Fructose schattenmorelle
 Fructose spargel
+Fructose stangenspargel
 Fructose speckbirne
 Fructose speckbirnen
 Fructose studentenfutter
@@ -1207,13 +1202,10 @@ Gluten mohn staengel
 Gluten mohn stange
 Gluten mohnstaengel
 Gluten mohnstange
-Gluten nougat berliner
 Gluten pizza staengel
 Gluten pizza stange
 Gluten pizzastaengel
 Gluten pizzastange
-Gluten schoko berliner
-Gluten schokoladen berliner
 Gluten tonkatsu panko
 Gluten tonkatsupanko
 Wheat berliner
@@ -1285,13 +1277,10 @@ Wheat mohn staengel
 Wheat mohn stange
 Wheat mohnstaengel
 Wheat mohnstange
-Wheat nougat berliner
 Wheat pizza staengel
 Wheat pizza stange
 Wheat pizzastaengel
 Wheat pizzastange
-Wheat schoko berliner
-Wheat schokoladen berliner
 Wheat tonkatsu panko
 Wheat tonkatsupanko
 
@@ -2076,9 +2065,6 @@ Nickel gyozasauce
 Nickel gyozasosse
 Nickel rehruecken kuchen
 Nickel rehrueckenkuchen
-Nickel nougat berliner
-Nickel schoko berliner
-Nickel schokoladen berliner
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
@@ -2456,7 +2442,6 @@ TreeNuts linzertorte
 TreeNuts mandelhoernchen
 TreeNuts linzer torte
 TreeNuts mandel hoernchen
-TreeNuts nougat berliner
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnusseis
