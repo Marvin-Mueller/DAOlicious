@@ -116,19 +116,19 @@ public enum FoodTraits : long
     // --- Single pulses (subsets of Legumes, LegumeKinds) ---
 
     /// <summary>Pea, incl. snow peas and pea protein (subset of <see cref="Legumes"/>).</summary>
-    Pea = 1L << 32,
+    Pea = 1L << 33,
 
     /// <summary>Lentil (subset of <see cref="Legumes"/>).</summary>
-    Lentil = 1L << 33,
+    Lentil = 1L << 34,
 
     /// <summary>Chickpea (subset of <see cref="Legumes"/>).</summary>
-    Chickpea = 1L << 34,
+    Chickpea = 1L << 35,
 
     /// <summary>Beans: common, green, broad and mung beans, never soy (subset of <see cref="Legumes"/>).</summary>
-    Bean = 1L << 35,
+    Bean = 1L << 36,
 
     /// <summary>Fenugreek, a spice that hides in curry powder (subset of <see cref="Legumes"/>).</summary>
-    Fenugreek = 1L << 36,
+    Fenugreek = 1L << 37,
 
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
 

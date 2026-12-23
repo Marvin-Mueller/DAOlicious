@@ -31,8 +31,8 @@ from daolicious_ingest.products import split_label
         ("Reis. Kann Spuren von Weizen, Milch", ["Reis"], {"Wheat", "Milk"}),
         ("Reis. KANN SPUREN VON PINIENKERNEN ENTHALTEN", ["Reis"], {"PineNuts"}),
         (
-            "Reis. Kann Spuren von Erbsen, Kichererbsen, Linsen, Bohnen und Bockshornklee enthalten",
-            ["Reis"],
+            "Kann Spuren von Erbsen, Kichererbsen, Linsen, Bohnen und Bockshornklee enthalten",
+            [],
             {"Pea", "Chickpea", "Lentil", "Bean", "Fenugreek"},
         ),
         ("Reis. Kann Spuren von Kichererbsen enthalten", ["Reis"], {"Chickpea"}),
