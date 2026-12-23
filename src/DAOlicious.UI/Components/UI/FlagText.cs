@@ -36,7 +36,7 @@ public static class FlagText
 
         contains.AddRange(TraitLabels(t, concerns.Traits, certain: true));
 
-        var uncertain = TraitLabels(t, UncertainNuts(concerns.Traits, concerns.UncertainTraits), certain: false);
+        var uncertain = TraitLabels(t, UncertainLegumes(concerns.Traits, UncertainNuts(concerns.Traits, concerns.UncertainTraits)), certain: false);
         if (uncertain.Count > 0)
         {
             clauses.Add(t["Why.MayContain", TextRef.List(uncertain)]);
@@ -205,6 +205,17 @@ public static class FlagText
         return saysNuts ? uncertain & ~TreeNutKinds.All : uncertain;
     }
 
+    /// <summary>
+    /// The same for the pulses: "may contain legumes" when any pulse is possible, but the pulse by
+    /// name when only some are ("glass noodles may contain peas, beans").
+    /// </summary>
+    private static FoodTraits UncertainLegumes(FoodTraits certain, FoodTraits uncertain)
+    {
+        var saysLegumes = (uncertain.HasFlag(FoodTraits.Legumes) && uncertain.HasFlag(LegumeKinds.Pulses))
+            || (certain.HasFlag(FoodTraits.Legumes) && (certain & LegumeKinds.All) == FoodTraits.None);
+        return saysLegumes ? uncertain & ~LegumeKinds.All : uncertain;
+    }
+
     private static List<string> TraitLabels(Texts t, FoodTraits traits, bool certain)
     {
         // Pork is a kind of mammal meat, mammal meat a kind of meat: name only the narrowest
@@ -224,6 +235,11 @@ public static class FlagText
         if ((traits & TreeNutKinds.All) != FoodTraits.None)
         {
             traits &= ~FoodTraits.TreeNuts;
+        }
+
+        if ((traits & LegumeKinds.All) != FoodTraits.None)
+        {
+            traits &= ~FoodTraits.Legumes;
         }
 
         return [.. Enum.GetValues<FoodTraits>()

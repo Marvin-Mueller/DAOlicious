@@ -30,6 +30,13 @@ from daolicious_ingest.products import split_label
         ("Reis. Enthält möglicherweise Erdnüsse.", ["Reis"], {"Peanut"}),
         ("Reis. Kann Spuren von Weizen, Milch", ["Reis"], {"Wheat", "Milk"}),
         ("Reis. KANN SPUREN VON PINIENKERNEN ENTHALTEN", ["Reis"], {"PineNuts"}),
+        (
+            "Reis. Kann Spuren von Erbsen, Kichererbsen, Linsen, Bohnen und Bockshornklee enthalten",
+            ["Reis"],
+            {"Pea", "Chickpea", "Lentil", "Bean", "Fenugreek"},
+        ),
+        ("Reis. Kann Spuren von Kichererbsen enthalten", ["Reis"], {"Chickpea"}),
+        ("Reis. Kann Spuren von Sojabohnen enthalten", ["Reis"], {"Soy"}),
         ("Reis. Können Spuren von Nüssen enthalten", ["Reis"], {"TreeNuts"}),
         ("Reis. Kann Spuren enthalten von: Milch, Soja.", ["Reis"], {"Milk", "Soy"}),
         ("Reis. Spuren von Senf können nicht ausgeschlossen werden.", ["Reis"], {"Mustard"}),
@@ -103,8 +110,8 @@ def test_what_follows_a_statement_stays_contained(text, lines, named):
 
 
 def test_an_unknown_part_of_a_statement_stays_a_line():
-    rest, traits = split_traces("Reis. Kann Spuren von Milch, Kichererbsen und Soja enthalten")
-    assert [line.raw for line in split_label(rest)] == ["Reis", "Kichererbsen"]
+    rest, traits = split_traces("Reis. Kann Spuren von Milch, Kürbiskernen und Soja enthalten")
+    assert [line.raw for line in split_label(rest)] == ["Reis", "Kürbiskernen"]
     assert traits == {"Milk", "Soy"}
 
 
@@ -181,8 +188,8 @@ def test_other_text_stays_in_the_list(text):
             {"TreeNuts", "Soy"},
         ),
         (
-            "Reis. Hergestellt in einem Betrieb, der auch Milch und Kichererbsen verarbeitet",
-            ["Reis", "Kichererbsen"],
+            "Reis. Hergestellt in einem Betrieb, der auch Milch und Kürbiskerne verarbeitet",
+            ["Reis", "Kürbiskerne"],
             {"Milk"},
         ),
     ],

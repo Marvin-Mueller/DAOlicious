@@ -36,12 +36,17 @@ public sealed partial class TraitMatcher
             traits &= ~FoodTraits.TreeNuts;
         }
 
+        if ((traits & LegumeKinds.All) != FoodTraits.None)
+        {
+            traits &= ~FoodTraits.Legumes;
+        }
+
         if (namesKind || entry.Species)
         {
             traits &= ~(FoodTraits.Meat | FoodTraits.MammalMeat);
         }
 
-        return TreeNutKinds.WithKinds(MeatKinds.WithKinds(traits));
+        return LegumeKinds.WithKinds(TreeNutKinds.WithKinds(MeatKinds.WithKinds(traits)));
     }
 
     /// <summary>

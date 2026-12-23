@@ -111,7 +111,7 @@ public static class Reintroduction
         new(FodmapGroup.Sorbitol, "Avocado", 40),
         new(FodmapGroup.Mannitol, "S\u00fcsskartoffel", 100),
         new(FodmapGroup.Mannitol, "Blumenkohl", 60),
-        new(FodmapGroup.Gos, "Kichererbsen", 80, FoodTraits.Legumes),
+        new(FodmapGroup.Gos, "Kichererbsen", 80, FoodTraits.Legumes | FoodTraits.Chickpea),
         new(FodmapGroup.Fructans, "Brot", 35, FoodTraits.Gluten),
         new(FodmapGroup.Fructans, "Zwiebel", 10),
     ];

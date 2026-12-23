@@ -46,6 +46,12 @@ _TAG_TRAITS = {
     "de:buchweizen": "Buckwheat",
     "en:pine-nuts": "PineNuts",
     "de:pinienkerne": "PineNuts",
+    "en:peas": "Pea",
+    "de:erbsen": "Pea",
+    "en:lentils": "Lentil",
+    "de:linsen": "Lentil",
+    "en:chickpeas": "Chickpea",
+    "de:kichererbsen": "Chickpea",
 }
 #: Trace tag -> trait name, for sources that name traits (label photo).
 TRACE_TAGS = dict(_TAG_TRAITS)
@@ -63,9 +69,9 @@ _EGG = (
     r"\b(?:(?:h(?:ü|ue)hner|voll|trocken|fl(?:ü|ue)ssig)-?)*"
     r"ei(?:er\w*|wei(?:ß|ss)\w*|gelb\w*|klar\w*|pulver|-?(?:bestandteil|produkt|erzeugnis)\w*)?\b"
 )
-# Words of the statement -> traits. A single nut stands for "nuts", as in the tags. Chickpeas,
-# lentils and peas are missing on purpose: "Legumes" covers soy, peanut and lupin, which the
-# label does not name there, so they stay lines like any word we do not know.
+# Words of the statement -> traits. A single nut stands for "nuts", as in the tags. A single
+# pulse is stored as itself, never as "Legumes": that covers soy, peanut and lupin too, which the
+# label does not name there.
 _WORD_TRAITS = [
     (re.compile(pattern, re.IGNORECASE), traits)
     for pattern, traits in (
@@ -96,6 +102,11 @@ _WORD_TRAITS = [
         (r"weichtier|muschel|schnecke|tintenfisch|kalmar", {"Molluscs"}),
         (r"pinienkern", {"PineNuts"}),
         (r"h(?:ü|ue)lsenfr(?:ü|ue)cht", {"Legumes"}),
+        (r"(?<!kicher)erbse", {"Pea"}),
+        (r"\blinse", {"Lentil"}),
+        (r"kichererbse", {"Chickpea"}),
+        (r"\bbohne|(?:acker|feuer|mungo|kidney)bohne", {"Bean"}),
+        (r"bockshornklee", {"Fenugreek"}),
     )
 ]
 # The plain name of an allergen ("Milch", "Haselnüssen", "Sojaprodukte"), unlike an ingredient
@@ -106,7 +117,7 @@ _PLAIN = re.compile(
     rf"|(?:h(?:ü|ue)hner|voll)?ei|(?:tinten)?fisch|soja(?:bohne)?|milch|la[kc]tose|\w*{_NUT}"
     r"|mandel|(?:cashew|pinien)kern|cashew|pistazie|schalenfr(?:ü|ue|u)cht|schalenobst|sellerie"
     r"|senf(?:saat|k(?:ö|oe)rner)?|sesam(?:samen|saat)?|sulfit|schwefeldioxid|lupine"
-    r"|h(?:ü|ue)lsenfr(?:ü|ue)cht)"
+    r"|h(?:ü|ue)lsenfr(?:ü|ue)cht|(?:kicher)?erbse|linse|(?:acker|feuer|mungo|kidney)?bohne|bockshornklee)"
     r"(?:-|e[nrms]?|ern|n|s)?(?:-?(?:produkt|erzeugnis|bestandteil)\w*)?",
     re.IGNORECASE,
 )

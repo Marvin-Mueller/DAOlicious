@@ -472,6 +472,23 @@ AnimalRennet pecorino
 AnimalRennet sbrinz
 AnimalRennet reblochon
 
+## open: No substitute fixes Bean for these entries yet (another pulse would often do).
+Bean bohne
+Bean bohnensprosse
+Bean borlotti
+Bean brechbohne
+Bean buschbohne
+Bean butterbohne
+Bean cannellini
+Bean fisole
+Bean gruene bohne
+Bean gruene bohnen
+Bean keniabohne
+Bean prinzessbohne
+Bean speckbohne
+Bean stangenbohne
+Bean wachsbohne
+
 ## open: No substitute fixes BirchPollenFoods for these entries yet (carrot keeps its cross-reaction when cooked; dried fruit has no cooked form in common use; soy: a plant drink without soy; zwetsch is a word part, the names zwetschge and zwetschgen have the cooked swap).
 BirchPollenFoods aprikosen getrocknet
 BirchPollenFoods backpflaume
@@ -542,6 +559,15 @@ Celery stangensellerie
 Celery staudensellerie
 Celery suppengemuese
 Celery suppengruen
+
+## open: No substitute fixes Chickpea for these entries yet (another pulse would often do).
+Chickpea falafel
+Chickpea hommus
+Chickpea houmous
+Chickpea hummus
+Chickpea humus
+Chickpea kichererbse
+Chickpea kichererbsenmehl
 
 ## open: No substitute fixes Crustaceans for these entries yet.
 Crustaceans belacan
@@ -618,6 +644,15 @@ Egg tiramisu
 Egg windbeutel
 Egg konfitueren berliner
 Egg marmeladen berliner
+
+## open: No substitute fixes Fenugreek for these entries yet (a curry powder without it, or leaving it out).
+Fenugreek bockshornklee
+Fenugreek methi
+Fenugreek schabziger
+Fenugreek schabziger klee
+Fenugreek schabzigerklee
+Fenugreek ziger klee
+Fenugreek zigerklee
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -1614,6 +1649,13 @@ Legumes ziger klee
 Legumes zigerklee
 Legumes zuckerschote
 
+## open: No substitute fixes Lentil for these entries yet (another pulse would often do).
+Lentil dal
+Lentil dhal
+Lentil linse
+Lentil linsenhack
+Lentil linsenmehl
+
 ## open: No substitute fixes Lupin for these entries yet.
 Lupin lupine
 Lupin lupinen
@@ -2273,6 +2315,16 @@ Nightshades tonkatsusauce
 Nightshades tonkatsusosse
 Nightshades tonkatsu dip
 Nightshades tonkatsudip
+
+## open: No substitute fixes Pea for these entries yet (another pulse would often do).
+Pea erbse
+Pea erbsenhack
+Pea erbsenmehl
+Pea erbsenmilch
+Pea erbsenprotein
+Pea erbsli
+Pea kefe
+Pea zuckerschote
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
 Peanut erdnussoel

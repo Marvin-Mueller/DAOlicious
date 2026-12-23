@@ -24,8 +24,8 @@ public sealed partial class TraitMatcher
         var entries = (raw.Entries ?? []).ConvertAll(e =>
         {
             // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
-            // Likewise pork and mammal meat under "meat" (MeatKinds).
-            var (nutContains, nutMay) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
+            // Likewise the single pulses under "legumes" (LegumeKinds), pork and mammal meat under "meat" (MeatKinds).
+            var (nutContains, nutMay) = LegumeKinds.Normalize(TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key)));
             var (contains, may) = MeatKinds.Normalize(nutContains, nutMay, e.Species);
             return new TraitEntry(
                 Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
@@ -45,13 +45,13 @@ public sealed partial class TraitMatcher
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
             Fold(q.Key ?? throw new InvalidOperationException("Qualifier without key.")),
             ParseMode(q.Match, q.Key),
-            MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key))),
+            LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits(q.Removes, q.Key)))),
             q.RemovesLactose,
             ParseTraits(q.RemovesAlong, q.Key)));
 
         var plantSubstitutes = (raw.PlantSubstitutes ?? []).ConvertAll(p => new PlantSubstitute(
             ParseTraits(p.Replaces, "plantSubstitutes"),
-            TreeNutKinds.WithKinds(ParseTraits(p.May, "plantSubstitutes")),
+            LegumeKinds.Normalize((FoodTraits.None, TreeNutKinds.WithKinds(ParseTraits(p.May, "plantSubstitutes")))).MayContain,
             p.Keys?.ConvertAll(Fold),
             p.NotKeys?.ConvertAll(Fold) ?? [],
             ParseTraits(p.Binders, "plantSubstitutes"),
@@ -99,7 +99,7 @@ public sealed partial class TraitMatcher
     private static TraitAlternative ParseAlternative(AlternativeRaw raw, string? key)
     {
         var fixes = raw.Fixes ?? throw new InvalidOperationException($"Alternative for '{key}' without fixes.");
-        var traits = MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key)));
+        var traits = LegumeKinds.WithKinds(MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key))));
         return new TraitAlternative(
             raw.ToDisplay ?? throw new InvalidOperationException($"Alternative for '{key}' without toDisplay."),
             raw.ToCanonical,

@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, wheat, single nuts, pine nuts, pollen kinds, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes, nightshades) from the person's view, and the
+/// Names of diets and food traits (allergens, wheat, single nuts, pine nuts, pollen kinds, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes and single pulses, nightshades) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -32,6 +32,13 @@ public static class TraitText
         FoodTraits.Almond, FoodTraits.Hazelnut, FoodTraits.Walnut, FoodTraits.Cashew,
         FoodTraits.Pistachio, FoodTraits.Pecan, FoodTraits.BrazilNut, FoodTraits.Macadamia,
     ];
+
+    /// <summary>
+    /// The single legumes: members of the family <see cref="FoodTraits.Legumes"/>, for people who
+    /// react to some pulses only. "Legumes" still covers them all, soy, peanut and lupin too.
+    /// </summary>
+    public static readonly FoodTraits[] SingleLegumes =
+        [FoodTraits.Pea, FoodTraits.Lentil, FoodTraits.Chickpea, FoodTraits.Bean, FoodTraits.Fenugreek];
 
     /// <summary>
     /// The three pollen kinds (ADR 0071): members of the family <see cref="FoodTraits.PollenFoods"/>,
@@ -64,11 +71,11 @@ public static class TraitText
 
     /// <summary>
     /// Traits a product label can name under "may contain" (ADR 0032 item 6): the EU allergens,
-    /// the single nuts, legumes (which cover soy, peanut and lupin), and wheat, buckwheat and pine
+    /// the single nuts, legumes (which cover soy, peanut and lupin) and the single pulses, and wheat, buckwheat and pine
     /// nuts, which labels name by their own word. Each offers "traces too".
     /// </summary>
     public static readonly FoodTraits[] Traceable =
-        [.. Groups[0].Traits.SelectMany(t => t == FoodTraits.TreeNuts ? [t, .. SingleNuts] : new[] { t }), FoodTraits.Legumes, FoodTraits.Wheat, FoodTraits.Buckwheat, FoodTraits.PineNuts];
+        [.. Groups[0].Traits.SelectMany(t => t == FoodTraits.TreeNuts ? [t, .. SingleNuts] : new[] { t }), FoodTraits.Legumes, .. SingleLegumes, FoodTraits.Wheat, FoodTraits.Buckwheat, FoodTraits.PineNuts];
 
     /// <summary>
     /// A caution shown right under a trait's chip block wherever the trait appears in the picker
@@ -115,12 +122,21 @@ public static class TraitText
 
     /// <summary>Members of a family parent, shown indented under it (empty for any other trait).</summary>
     public static IReadOnlyList<FoodTraits> Members(FoodTraits parent) =>
-        (parent == FoodTraits.TreeNuts, parent == FoodTraits.PollenFoods) switch
+        parent switch
         {
-            (true, _) => SingleNuts,
-            (_, true) => PollenKindsInOrder,
+            FoodTraits.TreeNuts => SingleNuts,
+            FoodTraits.Legumes => SingleLegumes,
+            FoodTraits.PollenFoods => PollenKindsInOrder,
             _ => [],
         };
+
+    /// <summary>The line above the members of a family: pick only some of them.</summary>
+    public static TextRef MembersHint(FoodTraits parent) => new(parent switch
+    {
+        FoodTraits.PollenFoods => "People.Allergies.PollenKinds",
+        FoodTraits.Legumes => "People.Allergies.SingleLegumes",
+        _ => "People.Allergies.SingleNuts",
+    });
 
     /// <summary>Every trait a person can tick, in catalogue order (parents before their members).</summary>
     public static readonly FoodTraits[] Choices =
@@ -193,6 +209,11 @@ public static class TraitText
             FoodTraits.Nickel => t["Trait.Nickel"],
             FoodTraits.Salicylates => t["Trait.Salicylates"],
             FoodTraits.Legumes => t["Trait.Legumes"],
+            FoodTraits.Pea => t["Trait.Pea"],
+            FoodTraits.Lentil => t["Trait.Lentil"],
+            FoodTraits.Chickpea => t["Trait.Chickpea"],
+            FoodTraits.Bean => t["Trait.Bean"],
+            FoodTraits.Fenugreek => t["Trait.Fenugreek"],
             FoodTraits.Nightshades => t["Trait.Nightshades"],
             FoodTraits.PineNuts => t["Trait.PineNuts"],
             FoodTraits.Wheat => t["Trait.Wheat"],

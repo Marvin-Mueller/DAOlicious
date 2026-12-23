@@ -113,6 +113,23 @@ public enum FoodTraits : long
     /// </summary>
     Nickel = 1L << 31,
 
+    // --- Single pulses (subsets of Legumes, LegumeKinds) ---
+
+    /// <summary>Pea, incl. snow peas and pea protein (subset of <see cref="Legumes"/>).</summary>
+    Pea = 1L << 32,
+
+    /// <summary>Lentil (subset of <see cref="Legumes"/>).</summary>
+    Lentil = 1L << 33,
+
+    /// <summary>Chickpea (subset of <see cref="Legumes"/>).</summary>
+    Chickpea = 1L << 34,
+
+    /// <summary>Beans: common, green, broad and mung beans, never soy (subset of <see cref="Legumes"/>).</summary>
+    Bean = 1L << 35,
+
+    /// <summary>Fenugreek, a spice that hides in curry powder (subset of <see cref="Legumes"/>).</summary>
+    Fenugreek = 1L << 36,
+
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
 
     /// <summary>Almond (subset of <see cref="TreeNuts"/>).</summary>
@@ -258,13 +275,13 @@ public static class TraitFamilies
     private const FoodTraits LegumeAllergens = FoodTraits.Soy | FoodTraits.Peanut | FoodTraits.Lupin;
 
     /// <summary>
-    /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut
-    /// and lupin; nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
+    /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut,
+    /// lupin and the single pulses (<see cref="LegumeKinds"/>); nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
     /// side also marks generic nuts as "may be any nut"); a pollen allergy of unknown kind
     /// covers birch, grass and mugwort (<see cref="PollenKinds"/>).
     /// </summary>
     public static FoodTraits Expand(FoodTraits avoided) =>
-        PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens : avoided));
+        PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens | LegumeKinds.All : avoided));
 }
 
 /// <summary>

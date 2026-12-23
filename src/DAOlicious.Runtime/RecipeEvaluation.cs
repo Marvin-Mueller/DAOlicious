@@ -23,6 +23,7 @@ public static class RecipeEvaluation
             }
         }
 
+        var (contains, mayContain) = LegumeKinds.FromStored(ParseTraits(dto.Contains), ParseTraits(dto.MayContain));
         return new FlaggedIngredient(
             DisplayName: dto.DisplayName,
             Role: ParseOr(dto.Role, StructuralRole.Supporting),
@@ -32,8 +33,8 @@ public static class RecipeEvaluation
             FreshnessDependent: dto.FreshnessDependent,
             Lactose: ParseOr(dto.Lactose, LactoseLoad.High),
             SuggestedSubstitution: dto.SuggestedSubstitution is { } s ? ToDomain(s) : null,
-            Contains: ParseTraits(dto.Contains),
-            MayContain: ParseTraits(dto.MayContain),
+            Contains: contains,
+            MayContain: mayContain,
             Alternatives: dto.Alternatives is { Count: > 0 } all ? [.. all.Select(ToDomain)] : null,
             CanonicalName: dto.CanonicalName,
             Doses: ParseDoses(dto.Doses),
@@ -89,19 +90,23 @@ public static class RecipeEvaluation
             Quality: ParseOr(dto.Quality, SubstitutionQuality.Acceptable),
             Note: dto.Note)
         {
-            Remaining = dto.Remaining is { } r
-                ? new IngredientLoad(
-                    ParseOr(r.HistamineClass, ToleranceClass.Avoid),
-                    r.FreshnessDependent,
-                    ParseOr(r.Lactose, LactoseLoad.High),
-                    ParseTraits(r.Contains),
-                    ParseTraits(r.MayContain))
-                : null,
+            Remaining = dto.Remaining is { } r ? ToDomain(r) : null,
             TranslatedNames = [.. dto.ToDisplayNames?.Values ?? []],
             LabelCheck = dto.LabelCheck,
             Cooks = dto.Cooks,
             CookedAway = ParseTraits(dto.CookedAway) & PollenKinds.Kinds,
         };
+    }
+
+    private static IngredientLoad ToDomain(LoadDto dto)
+    {
+        var (contains, mayContain) = LegumeKinds.FromStored(ParseTraits(dto.Contains), ParseTraits(dto.MayContain));
+        return new IngredientLoad(
+            ParseOr(dto.HistamineClass, ToleranceClass.Avoid),
+            dto.FreshnessDependent,
+            ParseOr(dto.Lactose, LactoseLoad.High),
+            contains,
+            mayContain);
     }
 
     /// <summary>Trait names to flags; unknown names (newer data) are ignored.</summary>
