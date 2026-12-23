@@ -21,7 +21,7 @@ internal static class AppApiProducts
                 return AppApi.BadRequest();
             }
 
-            var (product, job) = ProductEndpoints.LookUp(code, Products(ctx), jobs, time);
+            var (product, job) = ProductEndpoints.LookUp(code, Products(ctx), jobs, ctx.RequestServices.GetRequiredService<CheckedProductStore>(), time);
             return Results.Ok(product is null && job is null
                 ? new AppProductResponse(AppProductState.Busy)
                 : Answer(product, job));

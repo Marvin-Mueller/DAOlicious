@@ -51,8 +51,9 @@ public static class ProductEndpoints
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(Path, ([FromForm] string? code, IProductQuery products, IImportJobScheduler jobs, TimeProvider time) =>
-            Results.LocalRedirect(Check(code, products, jobs, time)));
+        _ = app.MapPost(Path, ([FromForm] string? code, IProductQuery products, IImportJobScheduler jobs,
+            CheckedProductStore history, TimeProvider time) =>
+            Results.LocalRedirect(Check(code, products, jobs, history, time)));
         _ = app.MapPost(TickPath, (IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,
             MarketStore markets, TimeProvider time) =>
             Results.LocalRedirect(Tick(form, products, list, kept, markets, time)));
@@ -94,8 +95,8 @@ public static class ProductEndpoints
         return $"{ShoppingEndpoints.PagePath}?{ScanParam}={barcode}&{TickedParam}={Uri.EscapeDataString(line.Key)}";
     }
 
-    /// <summary>Looks the barcode up, starts the job where needed and returns where the sheet goes next.</summary>
-    public static string Check(string? code, IProductQuery products, IImportJobScheduler jobs, TimeProvider time)
+    /// <summary>Looks the barcode up, remembers the check, starts the job where needed and returns where the sheet goes next.</summary>
+    public static string Check(string? code, IProductQuery products, IImportJobScheduler jobs, CheckedProductStore history, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(jobs);
@@ -109,7 +110,7 @@ public static class ProductEndpoints
         }
 
         var address = $"{ShoppingEndpoints.PagePath}?{ScanParam}={barcode}";
-        var (product, job) = LookUp(barcode, products, jobs, time);
+        var (product, job) = LookUp(barcode, products, jobs, history, time);
         return (product, job) switch
         {
             (not null, _) => address,
@@ -120,21 +121,30 @@ public static class ProductEndpoints
 
     /// <summary>
     /// The stored product, however old, and the job that fetches it when it is missing or older than
-    /// <see cref="RefreshAfter"/>. Neither means that <see cref="MaxLookupsPerMinute"/> is reached.
+    /// <see cref="RefreshAfter"/>. Neither means that <see cref="MaxLookupsPerMinute"/> is reached;
+    /// anything else counts as a check of the household.
     /// </summary>
     /// <param name="barcode">Normalised barcode (<see cref="Gtin.Normalise"/>).</param>
     /// <param name="products">The stored products.</param>
     /// <param name="jobs">The import queue.</param>
+    /// <param name="history">The household's products checked last.</param>
     /// <param name="time">The clock.</param>
     public static (ProductReadModel? Product, ImportJob? Job) LookUp(
-        string barcode, IProductQuery products, IImportJobScheduler jobs, TimeProvider time)
+        string barcode, IProductQuery products, IImportJobScheduler jobs, CheckedProductStore history, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(jobs);
+        ArgumentNullException.ThrowIfNull(history);
         ArgumentNullException.ThrowIfNull(time);
         var product = products.Find(barcode);
         var fresh = product is not null && time.GetUtcNow() - product.FetchedAt <= RefreshAfter;
-        return (product, fresh || LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute ? null : jobs.EnqueueProduct(barcode));
+        var job = fresh || LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute ? null : jobs.EnqueueProduct(barcode);
+        if (product is not null || job is not null)
+        {
+            history.Remember(barcode, time.GetUtcNow());
+        }
+
+        return (product, job);
     }
 
     private static int LookupsInLastMinute(IImportJobScheduler jobs, TimeProvider time)

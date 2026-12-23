@@ -61,6 +61,30 @@ test('Check a product: number field, answer, next product, wrong number', { tag:
   await expect(page).not.toHaveURL(/scan=/);
 });
 
+test('Check a product: a product checked before is one tap away, with its answer', { tag: '@ingest' }, async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
+  await page.goto('/shopping?scan=1');
+  const sheet = page.locator('#scan');
+  await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000015');
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+  await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  // The list belongs to the first step, not to an answer.
+  const recent = sheet.getByRole('region', { name: 'Zuletzt geprüft' });
+  await expect(recent).toHaveCount(0);
+  await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
+
+  // Other specs check products in the same household: only this row counts.
+  const row = recent.getByRole('button', { name: /Tomatensauce Demo/ });
+  await expect(row).toContainText('Passt nicht');
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => row.click());
+  await expect(sheet).toBeVisible();
+  await expect(page).toHaveURL(/scan=2000000000015/);
+  await expect(sheet.locator('.verdict-panel')).toContainText('Passt nicht');
+});
+
 test('Check a product: the app-icon shortcut opens the sheet right away', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
