@@ -196,14 +196,45 @@ public sealed class RecipeScorer(
             return name;
         }
 
-        var at = ingredient.RawText.IndexOf(canonical, StringComparison.OrdinalIgnoreCase);
-        if (at < 0)
+        if (OwnCasing(canonical, ingredient.RawText) is not { } own)
         {
             return name;
         }
 
         // A line in capitals ("THYMIAN") keeps the listed spelling, which names.json can translate.
-        var own = ingredient.RawText.Substring(at, canonical.Length);
         return own.Any(char.IsLower) ? char.ToUpperInvariant(own[0]) + own[1..] : name;
+    }
+
+    /// <summary>
+    /// The name as the line writes it. Ingest writes "+" or "sowie" as "und" and drops the amount of a
+    /// later food, so "tomaten und kartoffeln" is looked up food by food in "Tomaten + 2 EL Kartoffeln".
+    /// </summary>
+    private static string? OwnCasing(string canonical, string rawText)
+    {
+        const string And = " und ";
+        var whole = rawText.IndexOf(canonical, StringComparison.OrdinalIgnoreCase);
+        if (whole >= 0)
+        {
+            return rawText.Substring(whole, canonical.Length);
+        }
+
+        var foods = canonical.Split(And);
+        if (foods.Length < 2)
+        {
+            return null;
+        }
+
+        var from = 0;
+        for (var i = 0; i < foods.Length; i++)
+        {
+            var at = rawText.IndexOf(foods[i], from, StringComparison.OrdinalIgnoreCase);
+            if (at >= 0)
+            {
+                from = at + foods[i].Length;
+                foods[i] = rawText[at..from];
+            }
+        }
+
+        return string.Join(And, foods);
     }
 }

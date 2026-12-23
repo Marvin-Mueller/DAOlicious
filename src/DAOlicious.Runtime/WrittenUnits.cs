@@ -4,8 +4,8 @@ namespace DAOlicious.Data;
 internal static class WrittenUnits
 {
     /// <summary>
-    /// Unit words the ingest recognises after an amount (<c>_UNIT_PATTERNS</c> in
-    /// <c>ingest/daolicious_ingest/parse_ingredients.py</c>), in the forms a recipe writes them.
+    /// Unit words the ingest recognises after an amount (<c>UNIT_PATTERNS</c> in
+    /// <c>ingest/daolicious_ingest/amount_and_unit.py</c>), in the forms a recipe writes them.
     /// <c>ingest/tests/test_unit_words_sync.py</c> fails when the two lists drift apart.
     /// </summary>
     private static readonly HashSet<string> Words = new(

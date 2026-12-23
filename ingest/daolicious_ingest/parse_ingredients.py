@@ -20,107 +20,15 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
-from daolicious_ingest.line_amount import of_each, read_amount
+from daolicious_ingest.line_amount import of_each
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
-
-# --- Known units (normalised to lowercase) -----------------------------------
-# Ordering matters: longer patterns must precede shorter ones so 'EL' isn't
-# matched as just 'E' before 'L'.
-
-_UNIT_PATTERNS: list[tuple[str, str]] = [
-    # metric weight
-    (r"kg", "kg"),
-    (r"g", "g"),
-    # metric volume
-    (r"ml", "ml"),
-    (r"dl", "dl"),
-    (r"cl", "cl"),
-    (r"Liter(?:n)?", "l"),
-    (r"l", "l"),
-    # culinary spoons
-    (r"EL|el|Essl[öo]ffel", "el"),
-    (r"TL|tl|Teel[öo]ffel", "tl"),
-    # containers / vague
-    (r"Dose[n]?", "dose"),
-    (r"Prise[n]?", "prise"),
-    # "Pack" too ("1 Pack Blätterteig"), but not the cabbage "Pack Choi" (_not_a_unit).
-    (r"Packung(?:en)?|Packs?|Pck\.?", "packung"),
-    (r"Becher", "becher"),
-    (r"Bund", "bund"),
-    (r"Zweig(?:lein|/e|e)?", "zweig"),
-    (r"Msp\.?|Messerspitze[n]?", "msp"),
-    (r"Kugel[n]?", "kugel"),
-    (r"Stange[n]?|Stängel", "stange"),
-    (r"Stiel(?:e)?", "stiel"),
-    (r"Tasse[n]?", "tasse"),
-    (r"Tüte[n]?", "tüte"),
-    (r"Beutel", "beutel"),
-    (r"Flasche[n]?", "flasche"),
-    (r"Knolle[n]?", "knolle"),
-    (r"Kopf|Köpfe", "kopf"),
-    (r"Würfel", "würfel"),
-    (r"Rolle[n]?", "rolle"),
-    (r"Blatt", "blatt"),
-    (r"Tropfen", "tropfen"),
-    (r"Päckchen|P(?:ä|ae)ckli|Briefchen", "packung"),  # Swiss "Päckli", "Briefchen Safran"
-    (r"Kistchen|Kistli", "kistchen"),  # Swiss punnet: "1 Kistchen Erdbeeren"
-    # A small bowl or punnet: "1 Schälchen Himbeeren", "1 Schale Erdbeeren". "Schale" is
-    # also peel ("1 Schale einer Zitrone"): _not_a_unit() keeps those lines as they were.
-    (r"Sch(?:ä|ae)lchen|Schale[n]?", "schale"),
-    (r"Tranche[n]?", "scheibe"),  # Swiss "Tranchen Bratspeck"
-    (r"cm", "cm"),  # "2 cm Ingwer"
-    (r"Scheibe[n]?", "scheibe"),
-    (r"Stück|Stk\.?", "stück"),
-    (r"Zehe[n]?", "zehe"),
-    (r"Schnitze?", "schnitz"),  # a wedge: "2 Schnitze Bio-Limetten"
-    (r"Handvoll", "handvoll"),
-    (r"Glas|Gl\.?", "glas"),
-    (r"Schuss|Spritzer", "schuss"),
-]
-
-# Unit regex: built from _UNIT_PATTERNS, each anchored with word-boundary
-_UNIT_RE = re.compile(
-    r"^(?:" + "|".join(f"(?P<u{i}>{pat})" for i, (pat, _) in enumerate(_UNIT_PATTERNS)) + r")\b",
-    re.UNICODE,
-)
-
-# What follows "Schale" when it means peel, not a punnet: a preposition or article
-# ("Schale von 1 Zitrone", "Schale einer Orange"), a citrus fruit ("1 Schale (Bio-)Zitrone"),
-# a cut ("Schale, abgerieben") or nothing at all.
-_PEEL_AFTER_SCHALE_RE = re.compile(
-    r"^(?:$|[,;(]?\s*(?:\d+\s+)?(?:\(?Bio-?\)?\s*-?)?"
-    r"(?:Zitrone|Limette|Orange|Mandarine|[CK]lementine|Grapefruit|Pomelo|Kumquat|Yuzu|Zitrus)"
-    r"|[,;]|(?:von|vom|einer|eines|der|des|davon|abgerieben\w*|unbehandelt\w*|fein)\b)",
-    re.IGNORECASE,
-)
-
-# What follows "Pack" when it is the cabbage "Pack Choi", not a pack.
-_CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
-
-# Vague amounts and fillers at the start ("etwas", "n. B.", "evtl.", "ca."), then
-# measuring qualifiers right after a unit ("TL, gestr.") and sizes ("große", "m.-große", "kl.").
-# Without this, "2 TL, gestr. Hühnerbrühepulver" lost its whole name to the comma rule
-# and "n. B. Butterschmalz" was not found.
-_LEADING_NOISE_RE = re.compile(
-    # "gut", "knapp", "leicht", "voll" only as amount words ("gut 200 g", "1 TL, voll"),
-    # never as the start of a product name ("Leicht & Cremig").
-    r"^(?:,\s*(?:gut|knapp|leicht|voll)(?=[\s,.]|$)"
-    r"|(?:gut|knapp)\s+(?=\d)"
-    r"|[,.;:/\s]+"
-    r"|(?:etwas|einige|wenig|reichlich|ein\s+paar|ca\.?|circa|evtl\.?|eventuell|n\.\s*b\.?|nach\s+belieben)(?=[\s,.]|$)"
-    r"|(?:gestr\.?|gestrichen(?:e|er|es)?|geh(?:ä|ae)uft(?:e|er|es)?)(?=[\s,.]|$)"
-    r"|(?:klein|gro(?:ß|ss)|mittelgro(?:ß|ss)|mittel|m\.-\s?gro(?:ß|ss))(?:e|er|es|en)?(?=\s)"
-    r"|kl\.(?=\s)"
-    # Set aside in another line or step: "beiseite gestellte Zwetschgen" are plums.
-    r"|beiseite\s?(?:gestellt|gelegt)(?:e|er|es|en)(?=\s))+",
-    re.IGNORECASE,
-)
 
 # Cleanup patterns applied to the ingredient name
 _INNER_PARENS_RE = re.compile(r"\([^()]*\)")
@@ -260,32 +168,14 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         Structured representation. ``raw`` always equals the original ``line``.
     """
     raw = line
-    remainder = _strip_leading_noise(_PLURAL_SLASH_RE.sub("", line.strip()))
+    remainder = strip_leading_noise(_PLURAL_SLASH_RE.sub("", line.strip()))
 
-    # 1. Extract optional amount (vulgar fraction or numeric)
+    # 1. Amount and unit in front of the name, then the joining words and shared word parts.
     counted = remainder
-    amount, remainder = read_amount(counted)
+    amount, unit, remainder = take_amount(counted)
+    remainder = write_out_colours(write_out(joined_with_und(remainder)))
 
-    # 2. Extract optional unit, after a size word in front of it ("1 kl. Dose").
-    remainder = _strip_leading_noise(remainder)
-    unit: str | None = None
-    unit_match = _UNIT_RE.match(remainder)
-    if unit_match:
-        # Find which named group matched and look up the canonical unit
-        for i, (_, canonical) in enumerate(_UNIT_PATTERNS):
-            if unit_match.group(f"u{i}") is not None:
-                unit = canonical
-                break
-        if _not_a_unit(unit_match.group(0), remainder[unit_match.end() :]):
-            unit = None
-        else:
-            remainder = remainder[unit_match.end() :].strip()
-
-    # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
-    remainder = joined_with_und(_strip_leading_noise(remainder))
-    remainder = write_out_colours(write_out(remainder))
-
-    # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
+    # 2. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
@@ -303,18 +193,6 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 
 _MIN_CHOICE_PARTS = 2
 _MAX_CHOICE_PARTS = 3
-
-
-def _not_a_unit(word: str, rest: str) -> bool:
-    """True when the unit word before ``rest`` is part of the food's name.
-
-    "Schale" is citrus peel, not a punnet ("Schälchen" never is), and "Pack Choi" is the
-    cabbage (usually "Pak Choi"), not a pack of it.
-    """
-    word = word.lower()
-    if word.startswith("schale"):
-        return bool(_PEEL_AFTER_SCHALE_RE.match(rest.strip()))
-    return word in ("pack", "packs") and bool(_CHOI_RE.match(rest.strip()))
 
 
 def _bracket_alternative(text: str) -> str | None:
@@ -363,11 +241,6 @@ def _drop_parens(text: str) -> str:
     while (stripped := _INNER_PARENS_RE.sub("", text)) != text:
         text = stripped
     return " ".join(text.replace("(", "").replace(")", "").split())
-
-
-def _strip_leading_noise(text: str) -> str:
-    """Remove vague amounts, measuring qualifiers and size adjectives at the start."""
-    return _LEADING_NOISE_RE.sub("", text).strip()
 
 
 def _skip_adjective_parts(text: str) -> str:
