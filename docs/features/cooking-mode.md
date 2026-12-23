@@ -81,7 +81,8 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    before. Remarks at the end ("Anmerkung:", "Hinweis:", "Tipp:", "Note:", "Tip:", "Nota:")
    become a quiet note on the step's last screen. Each part is its own screen with its own
    timers and ingredients ("Schritt 4 von 4 · Teil 2 von 3"); the progress bar counts
-   screens. Deterministic and free, so no LLM at import: the sources' sentences are already
+   screens (a turn fills or empties its segment, opening on a step shows it at once).
+   Deterministic and free, so no LLM at import: the sources' sentences are already
    single actions often enough, and the text stays exactly as written. The recipe page keeps
    the steps whole.
 
