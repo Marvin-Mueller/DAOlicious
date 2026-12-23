@@ -79,12 +79,7 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
     title_orig = title.lower()
 
     if vegetable := pickled_vegetable(name_lower):
-        fresh = [o.lower() for o in others if o and not pickled_vegetable(o.lower())]
-        if "eingelegt" not in title_orig and any(head_word(o).startswith(vegetable) for o in fresh):
-            # "Zwiebelkuchen" is about its fresh onions, not about the pickled ones on top.
-            return False
-        words = [vegetable, *head_parts(vegetable, others)]
-        return any(p.search(title_orig) for p in starts_a_word(words))
+        return _pickled_matches_title(vegetable, title_orig, others)
 
     # Step 1: exact substring against both normalised and original title
     if name_lower in title_norm or name_lower in title_orig:
@@ -100,6 +95,15 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
 
     # Step 3: head word and compound parts at the start of a title word.
     return any(p.search(title_orig) for p in starts_a_word(head_parts(name_lower, others)))
+
+
+def _pickled_matches_title(vegetable: str, title: str, others: Sequence[str]) -> bool:
+    """ "Zwiebelkuchen" is about its fresh onions, if it has any, not about pickled ones on top."""
+    fresh = [head_word(o) for o in others if o and not pickled_vegetable(o.lower())]
+    if "eingelegt" not in title and any(o.startswith(vegetable) for o in fresh):
+        return False
+    words = [vegetable, *head_parts(vegetable, others)]
+    return any(p.search(title) for p in starts_a_word(words))
 
 
 def _shortest_stem(name: str) -> int:
