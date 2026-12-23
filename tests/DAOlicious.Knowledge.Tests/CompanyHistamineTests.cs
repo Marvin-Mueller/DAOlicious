@@ -262,6 +262,11 @@ public class CompanyHistamineTests
         Assert.False(IsOpen(name));
     }
 
+    /// <summary>Canned meat is stricter than frozen meat, and the cook may take either.</summary>
+    [Fact]
+    public void MediumOrState_RatesTheStricterChoice() =>
+        Assert.Equal(Class("rindfleisch in wasser aus der dose"), Class("basilikum mit rindfleisch in wasser aus der dose oder tiefgekühlt"));
+
     /// <summary>Compounds of a state that makes another food are such a state too.</summary>
     [Theory]
     [InlineData("tomaten sonnengetrocknet mit basilikum")]
