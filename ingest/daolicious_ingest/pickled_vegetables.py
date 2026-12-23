@@ -41,25 +41,31 @@ _HOW = (
     r"(?:(?:s(?:ü|ue)(?:ss|ß)-?)?sauer|selbst)?"
 )
 # Behind "eingelegt" everything still says pickled ("in Zucker und Essig", "im Glas", "und in Stifte
-# geschnitten") except a medium known to soak only. A comma or "und" before it starts another step
-# ("eingelegt, in Wasser abgespült"), unless the medium ends the line.
+# geschnitten") except a milk product or plain water right there. A comma or "und" starts another
+# step or says what it is served in ("eingelegt, in Joghurt").
+_AMOUNT = (
+    r"(?:(?:ca\.?|etwa|rund|gut|knapp)\s+)?(?:\d[\d.,/]*|[¼½¾])\s*(?:-\s*\d+\s*)?"
+    r"(?:ml|cl|dl|l|liter|g|kg|el|tl|tassen?|bechern?)\s+"
+)
 _SOAKED_RE = re.compile(
-    r"(?:\s*,\s*(?=in\s[^,;]*$)"
-    r"|\s+(?:(?!(?:in|und|dann|danach|anschlie(?:ß|ss)end)\s)[^\s,;]+\s+){0,7}?)"
-    r"in\s+(?:(?:[^\W\d_]+e[mr]|ein|etwas|viel|wenig|reichlich|warm|kalt)\s+)*"
+    r"\s+(?:(?!(?:in|und|dann|danach|anschlie(?:ß|ss)end)\s)[^\s,;]+\s+){0,7}?"
+    rf"in\s+(?:{_AMOUNT}|(?:[^\W\d_]+e[mrs]|ein|etwas|viel|wenig|reichlich|warm|kalt)\s+)*"
     r"(?:(?P<water>(?:eis|leitungs|mineral)?wasser)"
     r"|[\w-]*(?:milch|sahne|rahm|obers|jogh?urt|quark|kefir|molke|skyr|schmand))\b"
-    r"(?!\s+(?:[^\s,;]+\s+)?(?:ab|aus|ge|blan)[^\W\d_]*(?:t|en)\b)",
+    r"(?!\s+(?:(?!und\s)[^\s,;]+\s+)?(?:ab|aus|ge|blan)[^\W\d_]*(?:t|en)\b)",
     re.IGNORECASE,
 )
-_LIST_SPLIT_RE = re.compile(r"\s*(?:[,;&+]|\b(?:und|mit)\b)\s*", re.IGNORECASE)
-_PICKLES_IN_WATER_RE = re.compile(
-    r"(?:^|\s)[\w-]*(?:essig|sud|(?:ö|oe)l|lake|salz|zucker)$", re.IGNORECASE
+_WITHOUT_RE = re.compile(r"\bohne\s+[^\s,;]+", re.IGNORECASE)
+_PICKLING_RE = re.compile(r"essig|marinade|(?:lake|sud)\b", re.IGNORECASE)
+# Water with anything in it is not plain; a noun behind "und" or a comma is one more thing in it.
+_NOT_PLAIN_RE = re.compile(
+    r"(?i:salz|zucker|sauer|saur|s(?:ä|ae)uer|(?:ö|oe)l\b|\bmit\b)|[&+]|(?:,|\bund)\s+[A-ZÄÖÜ]"
 )
-_PICKLES_IN_MILK_RE = re.compile(r"(?:^|\s)[\w-]*(?:essig|lake)$", re.IGNORECASE)
+# In front of "eingelegt" these settle it, whatever follows.
+_SAID_PICKLED_RE = re.compile(rf"sauer|\b{_IN_MEDIUM}", re.IGNORECASE)
 
 _BEHIND_A_COMMA_RE = re.compile(
-    rf"(?P<food>(?:{_DESCRIBING})?{_VEGETABLE})\s*,\s*(?:{_IN_MEDIUM})?{_HOW}"
+    rf"(?P<food>(?:{_DESCRIBING})?{_VEGETABLE})\s*,\s*(?P<how>(?:{_IN_MEDIUM})?{_HOW})"
     rf"eingelegt(?:e[rs]?|en)?(?=[\s,;(]|$)",
     re.IGNORECASE,
 )
@@ -71,50 +77,91 @@ _IN_FRONT_RE = re.compile(
 _BEHIND_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?P<food>{_VEGETABLE}|[\w-]*gemüse)\s+{_HOW}eingelegt", re.IGNORECASE
 )
-_PIECE_OR_PLURAL_RE = re.compile(
-    r"(?<=\w{4})(?:n?(?:schoten?|ringe?|herz(?:en)?|b(?:ö|oe)den)|(?<=zwiebel)chen|(?<=\w)[nse])$"
+
+# One vegetable per entry, with the names it goes by.
+_KINDS = (
+    r"gurke",
+    r"zwiebel",
+    r"schalotte",
+    r"karotte|m(?:ö|oe)hre|r(?:ü|ue)ebli",
+    r"artischocke",
+    r"peperoni|peperoncini|pepperoni|pfefferoni|pfefferone",
+    r"paprika",
+    r"jalape[nñ]o",
+    r"chili",
+    r"k(?:ü|ue)rbis|hokkaido|butternut",
+    r"sellerie",
+    r"rettich|daikon",
+    r"radieschen",
+    r"blumenkohl",
+    r"kohlrabi",
+    r"wei(?:ss|ß)(?:kohl|kabis|kraut)",
+    r"bete|beete|rande",
+    r"maisk(?:ö|oe)lbchen|maiskolben",
+    r"zucchini|zucchetti",
+    r"gemüse",
+)
+_KIND_RES = tuple(re.compile(kind) for kind in _KINDS)
+_PIECES = (
+    r"(?:schoten?|ringe?n?|w(?:ü|ue)rfel(?:chen|n)?|streifen|scheiben?|st(?:ü|ue)cke?n?|stifte?n?"
+    r"|spalten?|schnitze?n?|raspeln?|r(?:ö|oe)schen|knollen?|stangen?|k(?:ö|oe)pfe?|herz(?:en)?"
+    r"|b(?:ö|oe)den|fleisch|filets?|p(?:ü|ue)ree|mus|nudeln|spaghetti)"
+)
+_FRESH_RES = tuple(
+    re.compile(rf"[\w-]*(?:{kind})(?:[nse]|en|chen|se)?-?{_PIECES}?") for kind in _KINDS
+)
+# Pickles and spices by their own names.
+_NOT_FRESH_RE = re.compile(
+    r"\b(?:essig|gew(?:ü|ue)rz|salz|senf|sauer|silber)-?[gz]"
+    r"|\b(?:dill|delikate(?:ss|ß)|honig|knoblauch|fass|spreewald)-?gurke|spreew(?:ä|ae)lder"
+    r"|(?:rosen|r(?:ä|ae)ucher|gew(?:ü|ue)rz)-?paprika|edels(?:ü|ue)(?:ss|ß)|rosenscharf"
+    r"|ger(?:ä|ae)uchert|gemahlen|getrocknet"
 )
 
-_SOLD_PICKLED_RE = re.compile(
-    r"(?:essig|gew(?:ü|ue)rz|salz|senf|sauer|silber)-?[gz]", re.IGNORECASE
-)
 
-
-def only_soaked(behind: str) -> bool:
-    """Does what follows "eingelegt" name only something that does not pickle ("in Buttermilch")?"""
-    match = _SOAKED_RE.match(behind)
+def only_soaked(how: str, behind: str) -> bool:
+    """Is the food only soaked, by the words around "eingelegt" ("in Buttermilch")?"""
+    match = None if _SAID_PICKLED_RE.search(how) else _SOAKED_RE.match(behind)
     if match is None:
         return False
-    pickles = _PICKLES_IN_WATER_RE if match["water"] else _PICKLES_IN_MILK_RE
-    return not any(pickles.search(part) for part in _LIST_SPLIT_RE.split(behind[match.end() :]))
+    said = _WITHOUT_RE.sub("", behind)
+    return not _PICKLING_RE.search(said) and not (match["water"] and _NOT_PLAIN_RE.search(said))
 
 
 def pickled_in_front(text: str) -> str | None:
     """ "Rote Zwiebeln, sauer eingelegt" as "eingelegte rote zwiebeln", else None."""
     match = _BEHIND_A_COMMA_RE.match(text)
-    if match is None or only_soaked(text[match.end() :]):
+    if match is None or only_soaked(match["how"], text[match.end() :]):
         return None
     ending = "r" if match["er"] else "s" if match["es"] else ""
     return f"eingelegte{ending} {match['food'].lower()}"
 
 
-def _bare(vegetable: str) -> str:
-    return _PIECE_OR_PLURAL_RE.sub("", vegetable)
-
-
-def pickled_vegetable(name: str) -> str | None:
-    """The bare vegetable of a pickled one ("zwiebel" for "eingelegte rote zwiebeln"), or None.
+def pickled_vegetable(name: str) -> tuple[str, str] | None:
+    """The vegetable of a pickled one, as named and bare, or None: "eingelegte rote perlzwiebeln"
+    is ("perlzwiebel", "zwiebel").
 
     Neither the pickling nor a colour may match a title: "Burger mit eingelegtem Rettich" is not
     about the onions on it, and "Rotes Curry" is not about red ones.
     """
     match = _IN_FRONT_RE.fullmatch(name) or _BEHIND_RE.fullmatch(name)
-    return _bare(match["food"]) if match else None
+    if match is None:
+        return None
+    food = match["food"]
+    bare = next(m for kind in _KIND_RES if (m := kind.search(food)))
+    return food[: bare.end()], bare.group()
 
 
-def is_fresh(head: str, vegetable: str) -> bool:
-    """Is ``head``, the last word of another line, the bare ``vegetable`` or a kind of it?
+def is_fresh(name: str, head: str, vegetable: str) -> bool:
+    """Is a line, ``head`` its last word, the bare ``vegetable``, a kind or a cut of it?
 
-    "Hokkaidokürbis" is for "kürbi", "paprikapulver" is no pepper and "essiggurke" not fresh.
+    "Hokkaidokürbis" and "kürbiswürfel" are for "kürbis"; "paprikapulver" is no pepper and
+    "essiggurke" not fresh.
     """
-    return _bare(head).endswith(vegetable) and not _SOLD_PICKLED_RE.match(head)
+    if _NOT_FRESH_RE.search(name):
+        return False
+    return any(
+        fresh.fullmatch(head)
+        for kind, fresh in zip(_KIND_RES, _FRESH_RES, strict=True)
+        if kind.search(vegetable)
+    )

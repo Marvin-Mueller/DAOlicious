@@ -180,7 +180,7 @@ def form_in_front(text: str) -> str:
     if match := _FORM_AFTER_RE.match(text):
         method = _method(match["cured"] or match["kept"])
         listed = _FORMS[method].get(match.group(1).lower())
-        if listed and not (method == "eingelegt" and only_soaked(text[match.end() :])):
+        if listed and not (method == "eingelegt" and only_soaked(match[0], text[match.end() :])):
             return listed
     return pickled_in_front(text) or text
 

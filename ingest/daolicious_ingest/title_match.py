@@ -79,7 +79,7 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
     title_orig = title.lower()
 
     if vegetable := pickled_vegetable(name_lower):
-        return _pickled_matches_title(vegetable, title_orig, others)
+        return _pickled_matches_title(*vegetable, title_orig, others)
 
     # Step 1: exact substring against both normalised and original title
     if name_lower in title_norm or name_lower in title_orig:
@@ -97,12 +97,14 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
     return any(p.search(title_orig) for p in starts_a_word(head_parts(name_lower, others)))
 
 
-def _pickled_matches_title(vegetable: str, title: str, others: Sequence[str]) -> bool:
+def _pickled_matches_title(named: str, bare: str, title: str, others: Sequence[str]) -> bool:
     """ "Zwiebelkuchen" is about its fresh onions, if it has any, not about pickled ones on top."""
-    fresh = [head_word(o) for o in others if o and not pickled_vegetable(o.lower())]
-    if "eingelegt" not in title and any(is_fresh(o, vegetable) for o in fresh):
-        return False
-    words = [vegetable, *head_parts(vegetable, others)]
+    rest = [o.lower() for o in others if o]
+    fresh = [o for o in rest if not pickled_vegetable(o) and is_fresh(o, head_word(o), bare)]
+    words = [named, bare, *head_parts(named, others)]
+    if fresh and "eingelegt" not in title:
+        # "Perlzwiebel-Tarte" still names the pickled ones, "Zwiebelkuchen" does not.
+        words = [] if any(named in o for o in fresh) or named == bare else [named]
     return any(p.search(title) for p in starts_a_word(words))
 
 

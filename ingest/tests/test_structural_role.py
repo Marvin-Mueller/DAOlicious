@@ -232,6 +232,18 @@ class TestIngredientMatchesTitle:
             ("eingelegte zwiebeln", "gemüsezwiebeln", "Zwiebelkuchen"),
             ("eingelegter kürbis", "hokkaidokürbis", "Kürbissuppe"),
             ("eingelegte perlzwiebeln", "gemüsezwiebel", "Zwiebelkuchen"),
+            ("eingelegte karotten", "karotte", "Karottensuppe"),
+            ("eingelegte karotten", "möhre", "Karottensuppe"),
+            ("eingelegte möhren", "möhre", "Möhrensuppe"),
+            ("eingelegte schalotten", "schalotte", "Schalottentarte"),
+            ("eingelegte randen", "rande", "Randensalat"),
+            ("eingelegte gurken", "gurke", "Gurkensalat"),
+            ("eingelegte gurken", "salatgurke", "Gurkensalat"),
+            ("eingelegter kürbis", "kürbiswürfel", "Kürbissuppe"),
+            ("eingelegter kürbis", "kürbisfleisch", "Kürbissuppe"),
+            ("eingelegter kürbis", "hokkaido", "Kürbissuppe"),
+            ("eingelegte paprika", "rote paprikastreifen", "Paprika-Hähnchen"),
+            ("eingelegtes weisskraut", "weißkohl", "Weisskrautsalat"),
         ],
     )
     def test_a_kind_of_the_vegetable_is_the_fresh_one(self, pickled: str, fresh: str, title: str):
@@ -243,6 +255,12 @@ class TestIngredientMatchesTitle:
             ("eingelegte paprika", "paprikapulver", "Paprika-Hähnchen"),
             ("eingelegte zwiebeln", "zwiebelpulver", "Zwiebelkuchen"),
             ("eingelegte gurken", "essiggurke", "Gurkensalat"),
+            ("eingelegte gurken", "dillgurken", "Gurkensalat"),
+            ("eingelegte gurken", "delikatessgurke", "Gurkensalat"),
+            ("eingelegte paprika", "rosenpaprika", "Paprika-Hähnchen"),
+            ("eingelegte paprika", "edelsüßer paprika", "Paprika-Hähnchen"),
+            ("eingelegter kürbis", "kürbiskerne", "Kürbissuppe"),
+            ("eingelegte perlzwiebeln", "zwiebel", "Perlzwiebel-Tarte"),
         ],
     )
     def test_a_spice_or_another_pickle_is_not_the_fresh_one(
