@@ -19,7 +19,7 @@ internal static partial class LockScreenTimers
     /// <summary>The framework is linked into the app itself.</summary>
     private const string Library = "__Internal";
 
-    /// <summary>Same as in <c>CookTimer.swift</c>.</summary>
+    /// <summary>Same as in <c>AppLink.swift</c>.</summary>
     private const string LinkScheme = "daolicious";
 
     /// <summary>True when the system has such alarms.</summary>
@@ -59,9 +59,9 @@ internal static partial class LockScreenTimers
         }
     }
 
-    /// <summary>Opens the step of a tapped countdown, also when the tap has started the app.</summary>
+    /// <summary>Opens the page of a tapped countdown or home screen widget, also when the tap has started the app.</summary>
     /// <param name="builder">The app being built.</param>
-    public static MauiAppBuilder OpenTappedTimers(this MauiAppBuilder builder) =>
+    public static MauiAppBuilder OpenTappedLinks(this MauiAppBuilder builder) =>
         builder.ConfigureLifecycleEvents(events => events.AddiOS(ios => ios
             .SceneWillConnect((_, _, options) => Open(options.UrlContexts))
             .SceneOpenUrl((_, contexts) => Open(contexts))));
