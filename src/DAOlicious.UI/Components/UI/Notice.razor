@@ -1,7 +1,7 @@
 @* Inline message: info / success / warn / error. Title is optional, body is short.
    Toast: floats above the tab bar and fades out, for feedback after an action that
    keeps the scroll position (the top of the page may be out of view). *@
-<div class="@CssClass" role="@(Kind is "error" or "warn" ? "alert" : "status")">
+<div id="@Id" class="@CssClass" role="@(Kind is "error" or "warn" ? "alert" : "status")">
     <Icon Name="@IconName" Class="notice__icon" />
     <div class="notice__body">
         @if (Title is not null)
@@ -18,6 +18,9 @@
     [Parameter] public string? Title { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public bool Toast { get; set; }
+
+    /// <summary>For a field that names this notice in its <c>aria-describedby</c>.</summary>
+    [Parameter] public string? Id { get; set; }
 
     /// <summary>Extra CSS class, e.g. <c>notice--undo</c> for a toast with a button.</summary>
     [Parameter] public string? Class { get; set; }

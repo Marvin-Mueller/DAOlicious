@@ -208,7 +208,7 @@ public sealed partial class SighiProfileRepository
             ("hartkäse", ["pesto", "pesto genovese", "pesto alla genovese", "pesto rosso", "basilikumpesto",
                 "bärlauchpesto"]),
             ("olive", ["tapenade", "olivenpaste", "olivenaufstrich"]),
-            ("kichererbse", ["hummus", "humus", "hommus", "houmous"]),
+            ("kichererbse", ["hummus", "humus", "hommus", "houmous", "kicherbse", "kichererbsli", "chichererbse", "chichererbsli"]),
             ("scharfe gewürze", ["chilisauce", "chili-sauce", "chili sauce", "sweet chili sauce", "sweet-chili-sauce",
                 "sweet chilisauce", "sweet-chilisauce", "süsse chilisauce", "süße chilisauce", "sriracha", "sambal oelek",
                 "sambal olek", "sambal", "harissa", "harissapaste", "harissa-paste", "gochujang", "gochujang-paste"]),
