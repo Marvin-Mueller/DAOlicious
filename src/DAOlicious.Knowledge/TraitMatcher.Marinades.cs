@@ -37,9 +37,6 @@ public sealed partial class TraitMatcher
         return isBought ? MarinadeMay | anchovies : FoodTraits.None;
     }
 
-        return foods.Any(HoldsAnimal) ? MarinadeMay | FoodTraits.Fish : MarinadeMay;
-    }
-
     /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
     [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?:e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex MarinatedRegex();
