@@ -822,7 +822,7 @@
   "People.SmallAmounts.Hint": "Unter dem Grenzwert pro Portion. Ohne Mengenangabe zählt die Zutat immer. Teste deine eigene Grenze.",
   "People.SmallAmounts.Trait": "Wenig {0} pro Portion ist ok",
   "People.Traces": "Spuren",
-  "People.Traces.Hint": "Zählt bei gescannten Produkten, auf denen „Kann Spuren enthalten“ steht. Rezepte bleiben gleich.",
+  "People.Traces.Hint": "Zählt bei gescannten Produkten mit „Kann Spuren enthalten“ und steht auf der Allergiekarte. Rezepte bleiben gleich.",
   "People.Traces.Trait": "{0}: auch Spuren meiden",
   "People.CookedFine": "Gekocht",
   "People.CookedFine.Hint": "Kochen macht viele Kreuzallergene unschädlich. Sellerie, Karotte, Soja und Gewürze bleiben immer markiert.",

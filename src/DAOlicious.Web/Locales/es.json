@@ -822,7 +822,7 @@
   "People.SmallAmounts.Hint": "Por debajo del umbral por ración. Sin cantidad cuenta siempre. Prueba tu propio umbral.",
   "People.SmallAmounts.Trait": "Un poco de {0} por ración está bien",
   "People.Traces": "Trazas",
-  "People.Traces.Hint": "Cuenta en productos escaneados que dicen «puede contener». Las recetas no cambian.",
+  "People.Traces.Hint": "Cuenta cuando un producto escaneado dice «puede contener» y aparece en la tarjeta de alergias. Las recetas no cambian.",
   "People.Traces.Trait": "{0}: evitar también trazas",
   "People.CookedFine": "Cocinado",
   "People.CookedFine.Hint": "Cocinar vuelve inofensivos muchos alérgenos cruzados. Apio, zanahoria, soja y especias siempre quedan marcados.",
