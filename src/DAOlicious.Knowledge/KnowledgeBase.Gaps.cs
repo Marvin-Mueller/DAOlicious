@@ -86,6 +86,25 @@ public sealed partial class KnowledgeBase
     };
 
     /// <summary>
+    /// "Cervelat vom Poulet" is as aged as any cervelat: the fresh meat it is made of, the last word of the
+    /// name, must not rate it milder. Without a rating of the sausage the meat still warns ("Bratwürste vom
+    /// Schwein"), but cannot say that the sausage is well tolerated.
+    /// </summary>
+    private HistamineProfile? HistamineOfSausageOrDish(TraitMatch match, string canonicalName, string? rawText)
+    {
+        var whole = HistamineInDish(match, canonicalName, rawText);
+        return SausageNames.WithoutAnimalBehind(canonicalName, match.Entries) is not { } name
+            ? whole
+            : (HistamineInDish(match, name, rawText), whole) switch
+            {
+                (null, { Class: ToleranceClass.WellTolerated }) => null,
+                ({ } sausage, { } meat) when sausage.Class == meat.Class => Worst([sausage, meat]),
+                ({ } sausage, { } meat) => sausage.Class < meat.Class ? sausage : meat,
+                (var sausage, _) => sausage ?? whole,
+            };
+    }
+
+    /// <summary>
     /// Histamine of a name, open where the line says more about a foreign name than the lists know ("Trout with
     /// mustard"): the fish alone would rate the dish too mildly. The worst class stands, no matter what else is in it.
     /// </summary>

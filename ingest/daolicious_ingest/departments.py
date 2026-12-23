@@ -24,7 +24,12 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest.spellings import fold_cured_fish_sauce, fold_fish_spice, fold_other_caviar
+from daolicious_ingest.spellings import (
+    fold_cured_fish_sauce,
+    fold_fish_spice,
+    fold_other_caviar,
+    fold_sausage,
+)
 
 OTHER = "other"
 FROZEN = "frozen"
@@ -99,7 +104,7 @@ def content_words(name: str | None) -> list[str]:
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
     parts = (
         fold_other_caviar(fold_fish_spice(fold_cured_fish_sauce(normalize(part))))
-        for part in _BETWEEN_FOODS.split(name or "")
+        for part in _BETWEEN_FOODS.split(fold_sausage(name or ""))
     )
     words = " ".join(parts).split(" ")
     return [word for word in words if word and not _FREE_ADJECTIVE.search(word)]
