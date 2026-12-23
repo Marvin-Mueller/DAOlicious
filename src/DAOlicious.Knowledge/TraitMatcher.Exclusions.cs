@@ -16,7 +16,7 @@ public sealed partial class TraitMatcher
     internal static readonly string[] ChoiceMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "wahlweise"];
 
     /// <summary>Words that introduce an alternative, folded; qualifiers after them do not count.</summary>
-    private static readonly string[] AlternativeMarkers = [.. ChoiceMarkers, "statt", "z b", "zb"];
+    private static readonly string[] AlternativeMarkers = [.. ChoiceMarkers, "statt", "z b", "zb", "mit ohne"];
 
     /// <summary>What separates the foods of a list as written: every alternative, "und", "mit" and signs.</summary>
     private static readonly Regex ListWordRegex = new(
@@ -57,7 +57,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>"ohne …" up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
     private const string ExclusionPattern =
-        @"(?<![\p{L}])ohne(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
+        @"(?<![\p{L}]|mit/)ohne(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
 
     /// <summary>One text of a line without its asides.</summary>
     /// <param name="Content">What is in the food.</param>
@@ -162,12 +162,24 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// The words that name a food of the line; the food in front of an "ohne" keeps its name when a
-    /// "mit" follows ("filet ohne butter mit käse" is a filet, although the name ends in the cheese).
+    /// "mit" follows ("filet ohne butter mit käse" is a filet, although the name ends in the cheese), and so
+    /// does the food in front of a "mit oder ohne".
     /// </summary>
     private static List<(string Name, int Start)> NameHeads(AsideSplit name)
     {
         var heads = NameHeads(name.Content);
-        return name.ExcludedAt is null ? heads : [.. heads.Union(NameHeads(name.InFront))];
+        List<string> inFront = [];
+        if (name.ExcludedAt is not null)
+        {
+            inFront.Add(name.InFront);
+        }
+
+        if (OptionalRegex().Match(name.Content) is { Success: true, Index: > 0 } optional)
+        {
+            inFront.Add(name.Content[..optional.Index]);
+        }
+
+        return inFront.Count == 0 ? heads : [.. heads.Union(inFront.SelectMany(NameHeads))];
     }
 
     private static bool IsAdded((TraitEntry Entry, int End) match, List<(int Start, int End)> added)
@@ -193,10 +205,12 @@ public sealed partial class TraitMatcher
     /// the cheese and of the quiche, not of the cream.
     /// </summary>
     private List<(TraitEntry Entry, int End)> QualifiedWhereAdded(
-        List<(TraitEntry Entry, int End)> found, IngredientLine foods, List<(int Start, int End)> added, FoodTraits settled)
+        List<(TraitEntry Entry, int End)> found, IngredientLine foods, List<(int Start, int End)> added, FoodTraits settled,
+        List<(int Start, int End)> optional, (FoodTraits Removes, FoodTraits Along, bool LactoseFree) behindOptional)
     {
         var spans = added
-            .Select(span => (Span: span, Qualifiers: QualifiersIn(foods.Text[span.Start..span.End])))
+            .Select(span => (Span: span, Qualifiers: Both(
+                QualifiersIn(foods.Text[span.Start..span.End]), optional.Contains(span) ? behindOptional : default)))
             .Where(food => food.Qualifiers != default)
             .ToList();
         return spans.Count == 0 ? found : found.ConvertAll(f =>
@@ -214,26 +228,32 @@ public sealed partial class TraitMatcher
         });
     }
 
-    /// <summary>Where the foods an "ohne … mit" adds stand in the folded text that starts at <paramref name="offset"/>.</summary>
+    /// <summary>Where the foods an "ohne … mit" or a "mit oder ohne … mit" adds stand in the folded text that starts at <paramref name="offset"/>.</summary>
     private static List<(int Start, int End)> AddedFoods(AsideSplit part, int offset = 0)
     {
-        var foods = new List<(int Start, int End)>();
-        if (part.ExcludedAt is not { } from)
-        {
-            return foods;
-        }
-
+        var foods = OptionalFoods(part, offset);
+        // An "ohne" at the end does not end what a "mit oder ohne" in front of it began ("mit oder ohne Speck mit veganem Käse ohne Zucker").
+        var from = Math.Min(part.ExcludedAt ?? part.Content.Length, OptionalAt(part) ?? part.Content.Length);
         foreach (Match match in AddedRegex().Matches(part.Content, from))
         {
             var added = match.Groups["added"];
-            foreach (var food in ListWordRegex.EnumerateSplits(added.Value))
+            foods.AddRange(FoodsIn(added, part, offset));
+        }
+
+        return foods;
+    }
+
+    /// <summary>Where each food of a list stands in the folded text that starts at <paramref name="offset"/>.</summary>
+    private static List<(int Start, int End)> FoodsIn(Group list, AsideSplit part, int offset)
+    {
+        List<(int Start, int End)> foods = [];
+        foreach (var food in ListWordRegex.EnumerateSplits(list.Value))
+        {
+            var before = Fold(part.Content[..(list.Index + food.Start.Value)]).Length;
+            var length = Fold(list.Value[food]).Length;
+            if (length > 0)
             {
-                var before = Fold(part.Content[..(added.Index + food.Start.Value)]).Length;
-                var length = Fold(added.Value[food]).Length;
-                if (length > 0)
-                {
-                    foods.Add((offset + before + 1, offset + before + 1 + length));
-                }
+                foods.Add((offset + before + 1, offset + before + 1 + length));
             }
         }
 

@@ -55,6 +55,32 @@ public class PlantMeatNameTests
     [InlineData("Hackfleisch aus Erbsenprotein", FoodTraits.Legumes)]
     [InlineData("Geschnetzeltes aus Soja", FoodTraits.Soy)]
     [InlineData("Schnitzel aus Seitan", FoodTraits.Gluten)]
+    [InlineData("Sojaschnitzel aus dem Backofen", FoodTraits.Soy)]
+    [InlineData("Quorn Chicken Nuggets aus dem Backofen", FoodTraits.Egg)]
+    [InlineData("Tofu-Würstchen aus dem Airfryer", FoodTraits.Soy)]
+    [InlineData("Tofu-Würstchen aus dem Kühlschrank", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack aus der Kühlung", FoodTraits.Soy)]
+    [InlineData("Tofu-Gyros vom Bauernhof", FoodTraits.Soy)]
+    [InlineData("Sojaschnitzel aus Deutschland", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack von Vivera", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack von Hofer", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack von Lord of Tofu", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack aus Räuchertofu", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack aus Naturtofu", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack aus der Sojabohne", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Räuchertofu", FoodTraits.Soy)]
+    [InlineData("Quorn Chicken fettarm", FoodTraits.Egg)]
+    [InlineData("Quorn Chicken Fettuccine", FoodTraits.Egg)]
+    [InlineData("Quorn Chicken Fondue", FoodTraits.Egg)]
+    [InlineData("Quorn Hack Roulade", FoodTraits.Egg)]
+    [InlineData("Quorn Hack Rouladen", FoodTraits.Egg)]
+    [InlineData("Grillwürstchen aus Soja", FoodTraits.Soy)]
+    [InlineData("Mini-Würstchen aus Soja", FoodTraits.Soy)]
+    [InlineData("vegane Würstchen aus Soja", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Soja, in Scheiben geschnitten", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Soja mit Senf und Zwiebeln", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Soja zum Grillen", FoodTraits.Soy)]
+    [InlineData("Würstchen aus Soja aus der Kühlung", FoodTraits.Soy)]
     public void MeatWordAfterAPlantProtein_IsNoMeat_AndKeepsItsAllergens(string line, FoodTraits keeps)
     {
         foreach (var canonical in new[] { string.Empty, line })
@@ -69,6 +95,7 @@ public class PlantMeatNameTests
     [InlineData("Planted Chicken")]
     [InlineData("planted.chicken")]
     [InlineData("planted.schnitzel")]
+    [InlineData("planted.chicken.schnitzel")]
     [InlineData("Planted Pulled Pork")]
     [InlineData("Planted Chicken Curry")]
     [InlineData("planted Hähnchen")]
@@ -139,6 +166,12 @@ public class PlantMeatNameTests
     [InlineData("Tofu Hackfleisch aus Weidehaltung")]
     [InlineData("Tofu-Geschnetzeltes vom Weiderind")]
     [InlineData("Quorn Hack vom Weiderind")]
+    [InlineData("Tofu Hackfleisch vom Rinderhof")]
+    [InlineData("Tofu-Hack aus dem Glas vom Weiderind")]
+    [InlineData("Tofu Hackfleisch vom Metzger")]
+    [InlineData("Quorn Chicken Fett")]
+    [InlineData("Quorn Hühnerbrühpulver")]
+    [InlineData("Tofu.planted.Hackfleisch, Speck")]
     public void MeatNextToAPlantProtein_StaysMeat(string line)
     {
         Assert.True(Traits.Match(line, line).Contains.HasFlag(FoodTraits.Meat));
@@ -172,6 +205,7 @@ public class PlantMeatNameTests
     [InlineData("Quorn Hack vom Rind")]
     [InlineData("Tofu Hackfleisch vom Weiderind")]
     [InlineData("Rinderhack aus Soja")]
+    [InlineData("Rinder-Hack aus Soja")]
     public void MeatOfANamedAnimal_KeepsItsSwaps(string line)
     {
         var match = Traits.Match(line, line);
@@ -191,8 +225,29 @@ public class PlantMeatNameTests
     [InlineData("Würstchen aus Lachs", "4 Würstchen aus Lachs", true)]
     [InlineData("Würstchen aus 50 % Soja", "4 Würstchen aus 50 % Soja", true)]
     [InlineData("Würstchen aus Soja im Naturdarm", "4 Würstchen aus Soja im Naturdarm", true)]
+    [InlineData("Würstchen (aus Soja, Weiderind)", "4 Würstchen (aus Soja, Weiderind)", true)]
+    [InlineData("Würstchen aus Soja, Känguru", "4 Würstchen aus Soja, Känguru", true)]
+    [InlineData("Würstchen aus Soja mit Weiderind", "4 Würstchen aus Soja mit Weiderind", true)]
+    [InlineData("Würstchen aus Soja oder Weiderind", "4 Würstchen aus Soja oder Weiderind", true)]
+    [InlineData("Würstchen aus Soja mit Senf, Känguru", "4 Würstchen aus Soja mit Senf, Känguru", true)]
+    [InlineData("Würstchen aus Soja für Kinder und Weiderind", "4 Würstchen aus Soja für Kinder und Weiderind", true)]
+    [InlineData("Weiderindhack aus Soja", "400 g Weiderindhack aus Soja", true)]
+    [InlineData("Weiderind Hack aus Soja", "400 g Weiderind Hack aus Soja", true)]
+    [InlineData("Weiderind-Hack aus Soja", "400 g Weiderind-Hack aus Soja", true)]
+    [InlineData("Kuhfleisch aus Soja", "400 g Kuhfleisch aus Soja", true)]
+    [InlineData("Wildwürstchen aus Soja", "4 Wildwürstchen aus Soja", true)]
+    [InlineData("Straußensteak aus Soja", "400 g Straußensteak aus Soja", true)]
     public void MeatWordMadeOfAPlant_IsMeatOnlyWithSomethingElse(string canonical, string line, bool meat) =>
         Assert.Equal(meat, Traits.Match(canonical, line).Contains.HasFlag(FoodTraits.Meat));
+
+    [Theory]
+    [InlineData("würstchen aus soja oder weiderind")]
+    [InlineData("hack aus tofu oder känguru")]
+    public void PlantOrAnUnknownAnimal_StaysMeat_AndUnchecked(string name)
+    {
+        Assert.True(Kb.LookupProfile(name, name)!.Contains.HasFlag(FoodTraits.Meat));
+        Assert.NotEqual(KnowledgeGap.None, Kb.GapOf(name, name));
+    }
 
     [Theory]
     [InlineData("Zwiebeln, angebraten")]
@@ -208,6 +263,8 @@ public class PlantMeatNameTests
     [InlineData("Hackfleisch, angebraten")]
     [InlineData("Speck, angebraten")]
     [InlineData("Sauerbraten")]
+    [InlineData("Ziegebraten")]
+    [InlineData("Ziegenbraten")]
     [InlineData("Schweinebraten, angebraten")]
     public void MeatCookedInAPan_StaysMeat(string line) =>
         Assert.True(Traits.Match(line, line).Contains.HasFlag(FoodTraits.Meat));

@@ -42,6 +42,11 @@ public sealed partial class KnowledgeBase
         }
 
         var unknown = parts.Where(p => !Known(p)).ToList();
+        if (unknown.Count > 0 && HasMeatOnlyAsAWhole(canonicalName, parts))
+        {
+            return null;
+        }
+
         return unknown.Count == 0
             || (unknown.Count < parts.Length
                 && (unknown.Exists(p => FoodInMedium.NamesPackBehind(p) || IsKeptFood(p))
@@ -50,6 +55,14 @@ public sealed partial class KnowledgeBase
                     ? parts
                     : null;
     }
+
+    /// <summary>
+    /// "Würstchen aus Soja oder Weiderind" says what one sausage is made of. Split, the sausage would be
+    /// one of soy, and the meat would be gone with the animal nobody knows.
+    /// </summary>
+    private bool HasMeatOnlyAsAWhole(string canonicalName, string[] parts) =>
+        traits.Match(canonicalName, canonicalName).Contains.HasFlag(FoodTraits.Meat)
+        && !Array.Exists(parts, p => traits.Match(p, p).Contains.HasFlag(FoodTraits.Meat));
 
     /// <summary>
     /// "Reis mariniert aus der Dose" is a food nobody rated, not a state of the next one, so the
