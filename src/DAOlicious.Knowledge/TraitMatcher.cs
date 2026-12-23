@@ -224,7 +224,7 @@ public sealed partial class TraitMatcher
                 ? (IsOutOfReach: true, Traits: traits & ~WithoutAddedBack(leftOut, settledForAdded, [whole.Entry], FoodTraits.None))
                 : (IsOutOfReach: false, Traits: traits);
         }).ToList();
-        var may = mays.Aggregate(FoodTraits.None, (all, f) => all | f.Traits);
+        var may = mays.Aggregate(MayOfMarinade(found, text), (all, f) => all | f.Traits);
         // "Vegane Suppe mit oder ohne Parmesan": only the soup is certainly vegan.
         var mayBeAdded = mays.Where(f => f.IsOutOfReach).Aggregate(FoodTraits.None, (all, f) => all | f.Traits);
         if (lactoseFree && counted.Exists(f => IsAdded(f, outOfReach) && f.Entry.Lactose > LactoseLoad.None))

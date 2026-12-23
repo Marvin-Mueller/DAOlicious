@@ -50,7 +50,7 @@ public sealed class IngestProcessor(
 
         // 1. Map input ingredients to RecipeIngredient
         var ingredients = input.Ingredients
-            .Select(MapIngredient)
+            .Select(l => MapIngredient(l) with { RawText = OwnMarinade.Note(l.CanonicalName, l.Raw, input.Instructions, () => IsOnlyMeatOrFish(l, input.Ingredients)) })
             .ToList();
 
         // 2. Collect all potentially problematic ingredients (person-independent).
@@ -235,6 +235,10 @@ public sealed class IngestProcessor(
     // -----------------------------------------------------------------------
     // Private mapping helpers
     // -----------------------------------------------------------------------
+
+    private bool IsOnlyMeatOrFish(IngredientInputDto line, IReadOnlyList<IngredientInputDto> lines) =>
+        !lines.Any(l => l != line
+            && ((profiles.LookupProfile(l.CanonicalName, l.Raw)?.Contains ?? FoodTraits.None) & (FoodTraits.Meat | FoodTraits.Fish)) != FoodTraits.None);
 
     private static RecipeIngredient MapIngredient(IngredientInputDto dto)
     {
