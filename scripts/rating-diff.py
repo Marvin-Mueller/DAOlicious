@@ -80,6 +80,8 @@ WORDINGS = (
     "{a}, laktosefrei, {b}",
     "{a} ohne Zucker mit {b}",
     "{a} mit oder ohne Salz mit {b}",
+    "{a} mit {b} mit oder ohne Salz",
+    "{b} auf Reis mit oder ohne {a}",
     "Reis mit oder ohne {a}, mit {b}",
     "Reis ohne Salz mit {a} plus Mais",
     "frische {a} für die Form",

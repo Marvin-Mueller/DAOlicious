@@ -19,6 +19,13 @@ internal static partial class AddingWords
     private const string OnBasis =
         @"auf\s+(?:\p{L}+\s+)?(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich)e[rn]?\s+(?:basis|art|weise)";
 
+    /// <summary>The words themselves, as a pattern.</summary>
+    public const string Pattern =
+        @"(?:in[kc]l(?:usive)?|einschl(?:ie(?:ß|ss)lich)?|zzgl|zuz(?:ü|ue)glich|plus|(?:mit)?samt|nebst|dazu|auf)(?![\p{L}-])\.?";
+
+    /// <summary>"plus etwas für die Form" is more of the same food.</summary>
+    private const string MoreOfIt = @"\s*(?:etwas|mehr)(?:\s+mehr)?\s+(?:f(?:ü|ue)r|zu[mr])(?:\s+\p{L}+){1,2}\s*(?:[,()]|\z)";
+
     /// <summary>The text with every adding word behind an "ohne" as "mit".</summary>
     public static string Respell(string text)
     {
@@ -36,7 +43,7 @@ internal static partial class AddingWords
 
     /// <summary>A food has to follow: "Müsli ohne Zucker Plus" is a brand.</summary>
     [GeneratedRegex(
-        @"(?<![\p{L}-])(?!" + OnBasis + @")(?:inkl(?:usive)?|einschl(?:ie(?:ß|ss)lich)?|zzgl|zuz(?:ü|ue)glich|plus|(?:mit)?samt|nebst|dazu|auf)(?![\p{L}-])\.?:?(?=\s*[\p{L}\d])",
+        @"(?<![\p{L}-])(?!" + OnBasis + @")" + Pattern + @":?(?=\s*[\p{L}\d])(?!" + MoreOfIt + ")",
         Options)]
     private static partial Regex Adding();
 }

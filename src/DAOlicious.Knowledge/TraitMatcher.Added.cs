@@ -27,19 +27,23 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// The foods a recipe line adds outside its name, which ends at the first comma or bracket
-    /// ("Reis mit oder ohne Butter, mit Tomaten"). Without a "mit" a food counts only behind a "mit oder
+    /// ("Reis mit oder ohne Butter, mit Tomaten", "Reis (mit Tomaten) mit oder ohne Butter"). Without a "mit" a food counts only behind a "mit oder
     /// ohne": "ohne Ei, Milch" goes on with what is left out.
     /// </summary>
     internal static IEnumerable<AddedFood> AddedOutsideName(string name, string line)
     {
-        var (content, start, hasOptional) = FromFirstExclusion(line);
+        var (content, _, hasOptional) = FromFirstExclusion(line);
         var known = $" {Fold(name)} ";
-        return AdditionRegex().Matches(content, start)
+        return AdditionRegex().Matches(content)
             .Select(m => (Text: m.Groups["food"].Value, Optional: m.Groups["optional"].Success))
-            .Concat(hasOptional ? BareAdditionRegex().Matches(content, start).Select(m => (Text: m.Groups["food"].Value, Optional: true)) : [])
+            .Concat(hasOptional ? BareAdditionRegex().Matches(content).Select(m => (Text: m.Groups["food"].Value, Optional: true)) : [])
             .SelectMany(a => ListWordRegex.Split(a.Text).Select(food => new AddedFood(food.Trim(), a.Optional)))
             .Where(a => Fold(a.Name) is { Length: > 0 } food && !known.Contains($" {food} ", StringComparison.Ordinal));
     }
+
+    /// <summary>The foods a text joins with a word or sign: "tomaten mit reis", "tomaten auf reis", "tomaten + reis".</summary>
+    internal static IReadOnlyList<string> FoodsJoinedIn(string text) =>
+        [.. JoiningWordRegex().Split(text).SelectMany(part => ListWordRegex.Split(part)).Select(part => part.Trim(' ', ',', '(', ')')).Where(part => part.Length > 0)];
 
     /// <summary>The text without its asides, and where its first "ohne" or "mit oder ohne" stood (its end when it has none).</summary>
     private static (string Content, int Start, bool HasOptional) FromFirstExclusion(string text)
@@ -52,6 +56,9 @@ public sealed partial class TraitMatcher
 
     [GeneratedRegex(@"(?<!\p{L})mit(?<optional>/ohne)?(?!\p{L})(?<food>[^,()]*?)(?=" + With + @"|[,()]|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AdditionRegex();
+
+    [GeneratedRegex(@"(?<![\p{L}-])(?:" + AddingWords.Pattern + @"|(?:aus|in|im)(?![\p{L}-]))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex JoiningWordRegex();
 
     /// <summary>A food behind a comma or bracket that no "mit" introduces.</summary>
     [GeneratedRegex(@"[,(](?!\s*(?:und\s+)?mit(?!\p{L}))(?<food>[^,()]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

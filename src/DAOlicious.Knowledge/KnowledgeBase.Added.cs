@@ -13,17 +13,60 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private HistamineProfile? HistamineWithAdded(HistamineProfile? whole, string food, IReadOnlyList<AddedFood> added)
     {
-        var inFront = LookupOne(food, food).Histamine;
-        var additions = added.Select(a => (a.Optional, LookupOne(a.Name, a.Name).Histamine)).ToList();
-        var rated = additions.Select(a => a.Histamine)
-            .Append(inFront)
-            .Append(additions.Exists(a => a.Optional) ? null : whole)
-            .OfType<HistamineProfile>().ToList();
+        var (inFront, isFrontOpen) = HistaminesIn(food);
+        var additions = added.Select(a => (a.Optional, Foods: HistaminesIn(a.Name))).ToList();
+        List<HistamineProfile> rated = [.. inFront, .. additions.SelectMany(a => a.Foods.Rated)];
+        if (whole is not null && !additions.Exists(a => a.Optional))
+        {
+            rated.Add(whole);
+        }
 
         // The whole name can stand for its only addition, never for one of several.
-        var isOpen = inFront is null
-            || additions.Exists(a => !a.Optional && a.Histamine is null && (additions.Count > 1 || whole is null));
+        var isOpen = isFrontOpen
+            || additions.Exists(a => !a.Optional && a.Foods.IsOpen && (additions.Count > 1 || whole is null || a.Foods.Rated.Count > 0));
         return rated.Count == 0 || (isOpen && rated.All(h => h.Class == ToleranceClass.WellTolerated)) ? null : WorstWithNut(rated);
+    }
+
+    /// <summary>
+    /// The ratings of every food a text joins ("tomaten mit reis", "tomaten auf reis", "tomaten + reis"), which as
+    /// a whole is rated by its last word, and whether one of them is not rated. What only the last word says
+    /// ("tomaten aus der dose") may be no food.
+    /// </summary>
+    private (List<HistamineProfile> Rated, bool IsOpen) HistaminesIn(string text)
+    {
+        var parts = TraitMatcher.FoodsJoinedIn(text);
+        if (parts.Count < 2)
+        {
+            var single = HistamineOfFood(text);
+            return (single is null ? [] : [single], single is null);
+        }
+
+        var whole = LookupOne(text, text).Histamine;
+        var foods = parts.Select(HistamineOfFood).ToList();
+        return ([.. foods.Append(whole).OfType<HistamineProfile>()], whole is null || foods.SkipLast(1).Contains(null));
+    }
+
+    /// <summary>
+    /// The rating of one food. When only its last word says that it is well tolerated and a word in front of that is a
+    /// food that warns ("spinat-mais"), it is open which of the two is meant.
+    /// </summary>
+    private HistamineProfile? HistamineOfFood(string name)
+    {
+        var histamine = LookupOne(name, name).Histamine;
+        if (histamine is null || sighi.HistamineOf(name) is not null || sighi.HistamineOfAlias(name) is not null)
+        {
+            return histamine;
+        }
+
+        var stricter = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).SkipLast(1)
+            .Select(word => LookupOne(word, word).Histamine)
+            .OfType<HistamineProfile>().Where(h => h.Class < histamine.Class).ToList();
+        if (stricter.Count > 0)
+        {
+            histamine = histamine.Class == ToleranceClass.WellTolerated ? null : WorstWithNut([histamine, .. stricter]);
+        }
+
+        return histamine;
     }
 
     /// <summary>
@@ -44,18 +87,15 @@ public sealed partial class KnowledgeBase
         var isOptional = canonicalName.Contains(AddingWords.OptionalMark, StringComparison.Ordinal);
         foreach (var added in TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)))
         {
-            var (match, histamine, _) = LookupOne(added.Name, added.Name);
-            if (histamine is null && WordBehindFood().Replace(added.Name, string.Empty) is { Length: > 0 } food)
+            var foods = HistaminesIn(added.Name);
+            if (foods.Rated.Count == 0 && WordBehindFood().Replace(added.Name, string.Empty) is { Length: > 0 } food)
             {
-                histamine = LookupOne(food, food).Histamine;
+                foods = HistaminesIn(food);
             }
 
-            if (histamine is { Class: not ToleranceClass.WellTolerated })
-            {
-                warnings.Add(histamine);
-            }
-
-            isOpen |= histamine is null && !added.Optional && (isOptional || match.Entries.Any(e => e.States));
+            warnings.AddRange(foods.Rated.Where(h => h.Class != ToleranceClass.WellTolerated));
+            isOpen |= foods.IsOpen && !added.Optional
+                && (isOptional || traits.Match(added.Name, added.Name).Entries.Any(e => e.States));
         }
 
         return (warnings, isOpen);

@@ -281,6 +281,8 @@ public sealed class ExclusionThenWithTests
     /// <summary>Every word that adds a food ends the exclusion as "mit" does.</summary>
     [Theory]
     [InlineData("inkl.")]
+    [InlineData("incl.")]
+    [InlineData("inclusive")]
     [InlineData("inklusive")]
     [InlineData("einschl.")]
     [InlineData("einschließlich")]
@@ -381,6 +383,22 @@ public sealed class ExclusionThenWithTests
     [InlineData("kartoffeln mit/ohne schale samt spinat", "spinat")]
     [InlineData("brot mit oder ohne kruste mit walnüssen", "walnuss")]
     [InlineData("brot mit oder ohne kruste plus nüsse", "nüsse")]
+    [InlineData("tomaten mit reis mit oder ohne butter", "tomate")]
+    [InlineData("spinat mit sellerie mit oder ohne butter", "spinat")]
+    [InlineData("walnüsse mit reis mit/ohne butter", "walnuss")]
+    [InlineData("parmesan mit brot mit oder ohne butter", "parmesan")]
+    [InlineData("erdnüsse mit butter mit oder ohne salz", "erdnuss")]
+    [InlineData("tomaten auf reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten plus reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten samt reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten inkl. reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten incl. reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten aus reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten in reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten + reis mit oder ohne butter", "tomate")]
+    [InlineData("tomaten mit reis ohne butter mit mais", "tomate")]
+    [InlineData("reis mit oder ohne butter mit tomaten + mais", "tomate")]
+    [InlineData("reis mit oder ohne butter mit tomaten auf mais", "tomate")]
     public void Histamine_CountsEveryAddition(string name, string strictest)
     {
         var kb = KnowledgeBase.Create(TestSighi.Load());
@@ -403,6 +421,9 @@ public sealed class ExclusionThenWithTests
     [InlineData("reis mit oder ohne butter oder margarine", "Reis mit oder ohne Butter oder Margarine, mit Tomaten")]
     [InlineData("reis ohne salz mit mais", "Reis ohne Salz mit Mais, mit oder ohne Tomate")]
     [InlineData("reis ohne salz", "Reis ohne Salz (mit Tomaten)")]
+    [InlineData("reis mit oder ohne butter", "Reis (mit Tomaten) mit oder ohne Butter")]
+    [InlineData("reis mit oder ohne butter", "Reis (Tomaten) mit oder ohne Butter")]
+    [InlineData("reis mit oder ohne butter", "Reis (mit Tomaten auf Mais) mit oder ohne Butter")]
     [InlineData("reis ohne salz", "Reis ohne Salz, mit Tomaten gekocht")]
     public void Histamine_CountsWhatTheLineAddsBehindTheName(string name, string line)
     {
@@ -415,6 +436,10 @@ public sealed class ExclusionThenWithTests
     [InlineData("reis mit oder ohne tomate mit mais", "Reis mit oder ohne Tomate mit Mais", false)]
     [InlineData("reis mit oder ohne salz mit blubber mit reis", "Reis mit oder ohne Salz mit Blubber mit Reis", true)]
     [InlineData("reis mit oder ohne reis", "Reis mit oder ohne Reis, mit Blubber", true)]
+    [InlineData("blubber mit reis mit oder ohne reis", "Blubber mit Reis mit oder ohne Reis", true)]
+    [InlineData("tomaten-mais mit oder ohne reis", "Tomaten-Mais mit oder ohne Reis", true)]
+    [InlineData("reis mit oder ohne salz plus tomaten-mais", "Reis mit oder ohne Salz plus Tomaten-Mais", true)]
+    [InlineData("reis ohne salz plus etwas für die form", "Reis ohne Salz plus etwas für die Form", false)]
     [InlineData("reis mit oder ohne reis", "Reis mit oder ohne Reis, gekocht", false)]
     [InlineData("reis ohne reis", "Reis ohne Reis, mit der Gabel gelockert", false)]
     public void UnratedAddition_LeavesTheHistamineOpen(string name, string line, bool isOpen) =>
@@ -427,6 +452,12 @@ public sealed class ExclusionThenWithTests
 
         Assert.Equal(kb.LookupProfile("reis")!.Histamine, kb.LookupProfile("reis ohne salz", "Reis ohne Salz, Tomaten")!.Histamine);
     }
+
+    /// <summary>"incl." is read like "inkl.", in the traits as well.</summary>
+    [Fact]
+    public void Incl_AddsTheFoodsBehindIt() =>
+        Assert.Equal(FoodTraits.Milk | FoodTraits.Mustard,
+            MatchWithName("Sauce ohne Sahne incl. Parmesan und Senf").Contains & (FoodTraits.Milk | FoodTraits.Mustard));
 
     [Fact]
     public void WithOrWithout_StaysReadable() =>
