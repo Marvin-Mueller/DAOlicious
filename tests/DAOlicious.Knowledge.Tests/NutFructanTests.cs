@@ -36,6 +36,8 @@ public class NutFructanTests
     [InlineData("cashewkernmilch")]
     [InlineData("cashewmilch (aus cashewkernen)")]
     [InlineData("cashewdrink aus gerösteten cashewkernen, ungesüsst")]
+    [InlineData("cashew-drink vanille")]
+    [InlineData("cashewdrink vanille")]
     public void CashewMilk_MayBringFructansAndGetsNoNutSwap(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
@@ -54,6 +56,7 @@ public class NutFructanTests
     [InlineData("pistaziendrink", false)]
     [InlineData("pistazien-drink", false)]
     [InlineData("pistaziendrink (aus pistazien)", false)]
+    [InlineData("pistazien-drink vanille", false)]
     public void PistachioDrink_MayBringFructans(string name, bool milk)
     {
         var profile = Kb.LookupProfile(name, name)!;
@@ -62,6 +65,30 @@ public class NutFructanTests
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.Gos));
         Assert.Equal(milk, profile.Contains.HasFlag(FoodTraits.Milk));
     }
+
+    /// <summary>The drink that replaces the milk leaves the other nuts of the line: they are an allergen.</summary>
+    [Theory]
+    [InlineData("300 ml Pistazienmilch", true)]
+    [InlineData("300 ml Pistazienmilch (oder Mandeln)", true)]
+    [InlineData("300 ml Pistazienmilch mit Mandeln", false)]
+    [InlineData("Pistazienmilch und Haselnüsse", false)]
+    [InlineData("300 ml Pistazienmilch, 1 oder 2 Walnüsse", false)]
+    public void SwapOfPistachioMilk_LeavesTheOtherNuts(string text, bool settled)
+    {
+        var fixes = Kb.FindAll("pistazienmilch", text, CookingContext.Any).Single(s => s.ToDisplay == "Haferdrink").Fixes!.Traits;
+
+        Assert.True(fixes.HasFlag(FoodTraits.Milk));
+        Assert.Equal(settled, fixes.HasFlag(FoodTraits.TreeNuts));
+    }
+
+    /// <summary>The other way round: seeds for the almonds leave the pistachio milk.</summary>
+    [Theory]
+    [InlineData("pistazienmilch mit mandeln")]
+    [InlineData("mandeln und pistazienmilch")]
+    public void SwapOfTheOtherNut_LeavesThePistachioMilk(string name) =>
+        Assert.DoesNotContain(
+            Kb.FindAll(name, name, CookingContext.RawTopping),
+            s => !s.LabelCheck && s.Fixes is { } fixes && fixes.Traits.HasFlag(FoodTraits.TreeNuts));
 
     /// <summary>The nut drink must not hide the cow's milk of a longer name, of a second food or of an ingredient list.</summary>
     [Theory]
@@ -101,6 +128,11 @@ public class NutFructanTests
     [InlineData("cashewaroma")]
     [InlineData("cashew-aroma")]
     [InlineData("pistazienöl (aus pistazien)")]
+    [InlineData("cashew-öl nativ")]
+    [InlineData("pistazienöl nativ")]
+    [InlineData("pistazienkernöl nativ")]
+    [InlineData("pistazien-öl nativ extra")]
+    [InlineData("pistazien-aroma tropfen")]
     public void OtherNutsAndTheOil_BringNoFructans(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
@@ -149,10 +181,20 @@ public class NutFructanTests
     [InlineData("1 rote oder weisse Zwiebel (oder Lauch)", "rote zwiebel", "Frühlingszwiebelgrün")]
     [InlineData("1 Knoblauchzehe (oder Bärlauch)", "knoblauchzehe", "Knoblauchöl")]
     [InlineData("50 g Cashewkerne (oder Pistazien)", "cashewkerne", "Macadamianüsse")]
+    [InlineData("50 g Cashewkerne (oder Pistazien)", "cashew", "Macadamianüsse")]
+    [InlineData("1 Zwiebel (wahlweise Lauch)", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 Zwiebel, wahlweise 1 Stange Lauch", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 Zwiebel, gehackt (bzw. Lauch)", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 oder 2 Zwiebeln oder Lauch", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 Zwiebel oder 1 oder 2 Stangen Lauch", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 Zwiebel oder Lauch oder 1 Knoblauchzehe", "zwiebel", "Frühlingszwiebelgrün")]
     public void AlternativeInTheLine_LeavesTheSwapOfItsFood(string text, string name, string swap) =>
         Assert.Equal([swap], Kb.FindAll(name, text, CookingContext.Any).Where(SettlesFructans).Select(s => s.ToDisplay));
 
-    /// <summary>What comes along with either food, or with the alternative, is still in the dish.</summary>
+    /// <summary>
+    /// What comes along with either food, or with the alternative, is still in the dish. So is a further food
+    /// whose amount or kind is left to the cook.
+    /// </summary>
     [Theory]
     [InlineData("1 Zwiebel oder Lauch mit Knoblauch", "zwiebel")]
     [InlineData("Zwiebeln (oder Lauch), Knoblauch", "zwiebeln")]
@@ -160,8 +202,29 @@ public class NutFructanTests
     [InlineData("1 Zwiebel und/oder Knoblauch", "zwiebel")]
     [InlineData("1 rote oder weisse Zwiebel mit Knoblauch", "rote zwiebel")]
     [InlineData("Petersilie (oder Lauch mit Knoblauch)", "petersilie")]
+    [InlineData("50 g Cashewkerne, 1 oder 2 Zwiebeln", "cashewkerne")]
+    [InlineData("Cashewkerne mit 1 oder 2 Knoblauchzehen", "cashewkerne")]
+    [InlineData("Cashewkerne mit roten oder weissen Zwiebeln", "cashewkerne")]
+    [InlineData("Cashewkerne, Zwiebel oder Lauch", "cashewkerne")]
+    [InlineData("Cashewkerne (Zwiebel oder Lauch)", "cashewkerne")]
+    [InlineData("1 Zwiebel, 1 oder 2 Knoblauchzehen", "zwiebel")]
+    [InlineData("1 Zwiebel und 1 oder 2 Knoblauchzehen", "zwiebel")]
+    [InlineData("1 Zwiebel mit 1 oder 2 Knoblauchzehen", "zwiebel")]
+    [InlineData("1 Zwiebel 1 oder 2 Knoblauchzehen", "zwiebel")]
+    [InlineData("1 Zwiebel, eine oder zwei Knoblauchzehen", "zwiebel")]
+    [InlineData("Zwiebel, frischer oder getrockneter Knoblauch", "zwiebel")]
+    [InlineData("Zwiebel frischer oder getrockneter Knoblauch", "zwiebel")]
+    [InlineData("1 Zwiebel, 1 Knoblauchzehe (oder Bärlauch)", "zwiebel")]
+    [InlineData("1 Zwiebel, 1 Knoblauchzehe, gehackt, oder Bärlauch", "zwiebel")]
     public void FoodNextToAChoice_KeepsItsFructans(string text, string name) =>
         Assert.DoesNotContain(Kb.FindAll(name, text, CookingContext.Any), SettlesFructans);
+
+    /// <summary>A free-from word behind "wahlweise" is only one of two ways to cook it, as behind "oder".</summary>
+    [Theory]
+    [InlineData("Mehl (wahlweise glutenfrei)", "mehl", FoodTraits.Gluten)]
+    [InlineData("Butter, wahlweise vegan", "butter", FoodTraits.Milk)]
+    public void FreeFromAsAChoice_KeepsTheAllergen(string text, string name, FoodTraits trait) =>
+        Assert.True(Kb.LookupProfile(name, text)!.Contains.HasFlag(trait));
 
     /// <summary>The garlic in the name of the dish is the garlic the oil replaces, onions next to it are not.</summary>
     [Theory]

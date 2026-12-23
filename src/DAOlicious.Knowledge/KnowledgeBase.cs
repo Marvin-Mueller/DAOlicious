@@ -270,7 +270,7 @@ public sealed partial class KnowledgeBase(
             .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, a, match), match, line)))
             .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
-            .Select(x => (x.Entry, Swap: WithFructansOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line)))
+            .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFructansOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => foods.Count < 2 ? x.Swap : SettlingOnlyItsFood(x.Swap, foods, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
 

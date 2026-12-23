@@ -7,7 +7,8 @@ namespace DAOlicious.Knowledge;
 /// none of the nut's fructans and GOS, but "Cashewnuss-Drink", "Pistazien-Kernöl" or "Cashewmilch (aus
 /// Cashewkernen)" would read as the nut itself and even get its swaps.
 ///
-/// Only where the name ends: "Cashew-Milch-Schokolade" may be milk chocolate with cashews, so its milk stays.
+/// "Milch" counts only where the name ends: "Cashew-Milch-Schokolade" may be milk chocolate with cashews, so its
+/// milk stays. A drink, an oil or a flavouring may go on ("Cashew-Drink Vanille", "Pistazien-Öl nativ").
 /// "Cashew Milch" written apart may be two foods with a missing comma and keeps its milk too.
 /// </summary>
 internal static partial class NutProducts
@@ -19,7 +20,7 @@ internal static partial class NutProducts
         $@"(?![\p{{L}}-]|\x20+-|\x20+(?!(?:{Describing}|mit|und|oder|sowie|bzw|ohne|aus|für|zum|zur|nach|statt|von|in|im|als|ca|evtl|optional)(?!\p{{L}}))\p{{L}})";
 
     [GeneratedRegex(
-        $@"(?<nut>cashew|pistazie)n?[-\x20]?(?:(?:kern|nuss|nuß)[-\x20]?)?(?<product>(?<!\x20)milch|drink|öl|oel|aroma){NameEnds}",
+        $@"(?<nut>cashew|pistazie)n?[-\x20]?(?:(?:kern|nuss|nuß)[-\x20]?)?(?<product>(?<!\x20)milch{NameEnds}|(?:drink|öl|oel|aroma)(?![\p{{L}}-]))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Product();
 

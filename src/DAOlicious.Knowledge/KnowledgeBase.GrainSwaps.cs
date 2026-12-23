@@ -77,7 +77,7 @@ public sealed partial class KnowledgeBase
         }
 
         var changesGrain = fixes.Traits.HasFlag(FoodTraits.Gluten);
-        var offeredInstead = OnlyInAlternative(source, swap.FromCanonical, text);
+        var offeredInstead = OnlyInAlternative(swap.ToDisplay, swap.FromCanonical, text);
 
         bool IsLeft(TraitEntry entry)
         {
