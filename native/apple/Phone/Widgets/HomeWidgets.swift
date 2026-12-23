@@ -51,7 +51,7 @@ struct GlanceTimeline: TimelineProvider {
         let today = calendar.startOfDay(for: .now)
         let midnights = (0..<daysAhead).compactMap { calendar.date(byAdding: .day, value: $0 + 1, to: today) }
         completion(Timeline(
-            entries: ([.now] + midnights).map { GlanceEntry(date: $0, glance: glance) },
+            entries: ([Date.now] + midnights).map { GlanceEntry(date: $0, glance: glance) },
             policy: midnights.isEmpty ? .never : .atEnd))
     }
 }
