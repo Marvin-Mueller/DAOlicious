@@ -56,6 +56,7 @@ public class FlavouredIceTests
     [InlineData("Speiseeis (Sorbet)")]
     [InlineData("200 g Eis (Sorbet)")]
     [InlineData("gemischtes Fruchteis (Sorbet)")]
+    [InlineData("4 Kugeln selbstgemachtes Walderdbeereis (Sorbet)")]
     [InlineData("Fruchteis-Würfel")]
     [InlineData("Fruchteis (Würfel)")]
     [InlineData("Fruchteis Wuerfel")]
@@ -103,6 +104,19 @@ public class FlavouredIceTests
     [InlineData("Milch-Eis (Sorbet)")]
     [InlineData("Vanille-Speiseeis (Sorbet)")]
     [InlineData("Vanille-Erdbeer-Eis (Sorbet)")]
+    [InlineData("Vanille Erdbeer Eis (Sorbet)")]
+    [InlineData("Vanille Erdbeer-Eis (Sorbet)")]
+    [InlineData("Vanille Erdbeer-Eis-Sorbet")]
+    [InlineData("Vanille Himbeer Eis (Wassereis)")]
+    [InlineData("Vanille-Kirsch-Eis (Sorbet)")]
+    [InlineData("Haselnuss Mango Eis (Sorbet)")]
+    [InlineData("Walnuss Mango Eis (Sorbet)")]
+    [InlineData("Kokos Mango Eis (Sorbet)")]
+    [InlineData("Schoko Kirsch Eis (Sorbet)")]
+    [InlineData("Schoko Bananen Eis (Sorbet)")]
+    [InlineData("Schokokirscheis (Sorbet)")]
+    [InlineData("Milch Mango Eis (Sorbet)")]
+    [InlineData("200 g Vanille Erdbeer Eis (Sorbet)")]
     public void SorbetBehindAMilkIce_KeepsMilkAndEgg(string line)
     {
         var match = Matcher.Match(line);

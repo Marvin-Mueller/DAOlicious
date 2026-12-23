@@ -281,15 +281,35 @@ _ICE_RE = re.compile(
     rf"(?:{_LETTER}+-?)?{_ICE_FLAVOUR}eis(?:-?s?(?:kugeln?|becher|torten?|sorbet))?(?!-?{_LETTER})",
     re.IGNORECASE,
 )
-_ICE_POWDER_RE = re.compile(r"eis[- ](?=pulver)", re.IGNORECASE)
+#: A word behind the ice that makes it another thing: "Fruchteis-Tee", "Mango Eis Würfel".
+_NO_ICE_CREAM_RE = re.compile(
+    rf"({_ICE_FLAVOUR}eis)(?:-(?!(?:s?(?:kugeln?|becher|torten?)|sorbet|wassereis)(?!{_LETTER}))"
+    rf"(?={_LETTER})|(?:\s{{1,3}}|\s{{0,3}}\(\s{{0,3}})"
+    rf"(?=(?:tee|w(?:ü|ue)rfeln?|pulver)(?!{_LETTER})))",
+    re.IGNORECASE,
+)
+_FRUIT_ICE_RE = re.compile(
+    rf"(?:(?!cookies){_LETTER}{{2,30}}es\s+)*"
+    r"(?:wild|wald|garten)?(?:erd|him|brom|heidel|blau|johannis|stachel|preisel|moos|cran|holunder"
+    rf"|wald|sauer|süß|suess|blut|honig|wasser)?{_ICE_FLAVOUR}eis",
+    re.IGNORECASE,
+)
 
 
 def fold_flavoured_ice(name: str) -> str:
     """Ice cream named after its flavour on one spelling: "Zitronen-Eis" is "fruchteis".
     The twin of FlavouredIces.cs, on the name as written; ice cubes, iced tea and "Eis-Pulver"
-    are no ice cream from the freezer."""
-    name = _ICE_POWDER_RE.sub("eis", name)
+    are no ice cream from the freezer and are joined, so their last part decides."""
+    name = _NO_ICE_CREAM_RE.sub(r"\1", name)
     return _ICE_RE.sub(lambda m: f"{m['milk'].lower()}eis" if m["milk"] else "fruchteis", name)
+
+
+def is_fruit_ice(name: str) -> bool:
+    """Whether the whole name is one ice of a flavour without milk of its own, with nothing but
+    adjectives in front ("gemischtes fruchteis"). Any other word there may be a second flavour
+    that brings milk ("vanille erdbeer eis"). The twin of IceThatIsSorbet in FlavouredIces.cs."""
+    match = _FRUIT_ICE_RE.fullmatch(name)
+    return match is not None and not match["milk"]
 
 
 _FISH_SPICE_RE = re.compile(

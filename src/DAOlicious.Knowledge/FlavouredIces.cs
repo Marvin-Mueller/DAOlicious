@@ -9,7 +9,7 @@ namespace DAOlicious.Knowledge;
 /// "Wassereis" (no milk), and "Eiswürfel", "Eistee" behind a fruit. A space joins only a fruit in the form
 /// that stands in front of another word ("Zitronen Eis"): "Minze Eis" and "Rum Eis" are drinks with ice.
 /// "Fruchteis (Sorbet)" and "Erdbeereis-Sorbet" name one ice that is a sorbet; "Erdbeereis oder Sorbet" is a choice.
-/// Plain "Eis (Sorbet)" counts only as the whole name: "Vanille-Eis (Sorbet)" keeps the milk of its flavour.
+/// Any flavour in front of that keeps its milk: "Vanille-Eis (Sorbet)", "Vanille Erdbeer Eis (Sorbet)".
 /// The shelf and the icon read the names through the twin in the ingest (<c>spellings.fold_flavoured_ice</c>).
 /// </summary>
 internal static partial class FlavouredIces
@@ -38,22 +38,34 @@ internal static partial class FlavouredIces
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FruitCubesOrTee();
 
-    private const string OnlyAnAmountInFront =
-        @"(?<=^[\d\s.,/½¼¾⅓⅔–-]{0,12}(?:(?:g|kg|ml|cl|dl|l|liter|el|tl|kugeln?|becher|portion(?:en)?|packung(?:en)?|pck\.?)\s{1,3})?)";
+    /// <summary>
+    /// The start of a fruit's name in front of <see cref="Front"/>. Listed, because any other word there may be a
+    /// second flavour with milk ("Schokokirscheis").
+    /// </summary>
+    private const string FruitStart =
+        "(?<fruit>(?:wild|wald|garten)?(?:erd|him|brom|heidel|blau|johannis|stachel|preisel|moos|cran|holunder|wald|sauer|süß|suess|blut|honig|wasser)?)";
+
+    /// <summary>
+    /// All that may stand in front of an ice a note turns into a sorbet: an amount and adjectives, which end in
+    /// "-es" there ("gemischtes"). Any other word may be a second flavour and keeps the milk.
+    /// </summary>
+    private const string AmountAndAdjectives =
+        @"(?<lead>^[\d\s.,/½¼¾⅓⅔–-]{0,12}(?:(?:g|kg|ml|cl|dl|l|liter|el|tl|kugeln?|becher|portion(?:en)?|packung(?:en)?|pck\.?)\s{1,3})?" +
+        @"(?:(?!cookies)\p{L}{2,30}es\s{1,3}){0,3})";
 
     [GeneratedRegex(
-        @"(?:(?<!\p{L}-\p{L}{0,15})" + Front + "|" + OnlyAnAmountInFront + @"(?:speise)?)eis(?:-(?:sorbet|wassereis)(?![\p{L}-])|\s*\(\s*(?:sorbet|wassereis)\s*\))",
+        AmountAndAdjectives + "(?:" + FruitStart + Front + @"|(?:speise)?)eis(?:-(?:sorbet|wassereis)(?![\p{L}-])|\s{0,3}\(\s{0,3}(?:sorbet|wassereis)\s{0,3}\))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex IceThatIsSorbet();
 
     [GeneratedRegex(
-        @"(?<sorbet>(?:sorbet|wassereis)\s*\(\s*\p{L}*?)" + Front + @"eis\s*\)",
+        @"(?<sorbet>(?:sorbet|wassereis)\s{0,3}\(\s{0,3})" + FruitStart + Front + @"eis\s{0,3}\)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SorbetOfAFlavour();
 
     public static string Respell(string text)
     {
-        var settled = SorbetOfAFlavour().Replace(IceThatIsSorbet().Replace(text, "${front}sorbet"), "${sorbet}${front}sorbet)");
+        var settled = SorbetOfAFlavour().Replace(IceThatIsSorbet().Replace(text, "${lead}${fruit}${front}sorbet"), "${sorbet}${fruit}${front}sorbet)");
         return MilkIce().Replace(Name().Replace(FruitCubesOrTee().Replace(settled, "eis${kind}"), "${front}fruchteis"), "${kind}eis");
     }
 }

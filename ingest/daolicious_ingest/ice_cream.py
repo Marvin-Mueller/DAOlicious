@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 
-from daolicious_ingest.spellings import fold_flavoured_ice
+from daolicious_ingest.spellings import is_fruit_ice
 
 _FLAVOURED: dict[str, str] = {
     "vanille": "vanilleeis",
@@ -58,7 +58,6 @@ def flavoured_ice(name: str, text: str) -> str:
     if bracket in _NO_MILK:
         if name in _PLAIN:
             return bracket
-        # The last word: "gemischtes fruchteis" is a fruit ice as well.
-        if fold_flavoured_ice(name).split(" ")[-1] == "fruchteis":
+        if is_fruit_ice(name):
             return f"{name.removesuffix('eis')}sorbet"
     return _FLAVOURED.get(bracket, name) if name == "eis" else name
