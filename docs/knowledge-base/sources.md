@@ -355,6 +355,32 @@ pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
 
+**Offered free-from words**: "Mehl, bei Bedarf glutenfrei" is ordinary flour. A free-from word next to
+"bei Bedarf", "evtl.", "ev.", "ggf.", "falls nötig", "notfalls", "optional", "wahlweise", "gerne", "nach/auf Wunsch", "auch" or
+"nicht" frees nothing (`OfferedFreeWords`), and neither does an offered "ohne ..." ("bei Bedarf ohne
+Nüsse"). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf", "Mehl,
+glutenfrei, nach Bedarf" and "Mehl nach Bedarf, glutenfrei" (the amount), "Nudeln (glutenfrei), bei Bedarf
+mehr", "Nudeln (glutenfrei, auch vegan)", and "evtl. vegane Butter" at the start of a line (the butter may be
+left out). In "Nudeln (glutenfrei, gerne auch vegan)" only the "vegan" is offered. A "nicht" ends at
+a comma: "Brot (nicht vegan, glutenfrei)" is gluten-free. Behind "oder", "/" or "bzw." the offer is an
+alternative: "Mehl oder ggf. glutenfreies Mehl" offers the gluten-free flour as a pick with its own load, but
+"normales oder evtl. glutenfreies Mehl" names one food and stays flour. Two free-from words with an offer
+behind "oder", "bzw.", "/", "alternativ" or "ersatzweise" are a choice, so neither is certain: "Butter (vegan oder
+evtl. laktosefrei)" is rated as butter. A bare "wahlweise" makes a choice only directly between the two words
+("Butter (vegan, wahlweise laktosefrei)"); behind a food it offers another kind, and "glutenfreie Nudeln, wahlweise
+vegan" stay gluten-free. Where one word includes the other, the weaker one is certain: vegetarian or vegan mince is
+rated and shown as vegetarian mince, plant or vegan milk as plant milk, vegan or egg-free mayonnaise as egg-free
+(`OfferedFreeWords.Shared.cs`). Behind its food such a word would also free the other foods of the line, so next to
+one both words go: "Hack (vegetarisch oder evtl. vegan) und 100 g Speck" is meat. Behind "und" the first one stays ("vegane und evtl. glutenfreie Kekse" are vegan). A shared first part keeps its
+meaning: "laktose- und evtl. glutenfreie Kekse" are lactose-free. Where it could be a food ("Weizen- und
+evtl. glutenfreie Nudeln"), it is read as that food, also in "milch- und evtl. glutenfreies Brot".
+Where an offered "ohne" (also "nicht ohne") ends is a guess, so such a line is read without the offered part, with a certain
+"ohne", and with one that ends at the next food; the strictest reading counts for histamine, lactose, traits and gap, and a
+swap settles only what it settles in each (`KnowledgeBase.Offers.cs`). So "Nudeln, evtl. ohne Knoblauch in Sahnesauce" has
+milk, and "Brot, bei Bedarf ohne Nüsse und Käse" too. The food named first behind the "ohne" is not rated. An offered pick keeps
+its word only when it is a single food: "Reis oder wahlweise veganer Reis und Speck" and "... veganer Reis-Käse" free nothing. Where the parser leaves a " / " in the name, the line
+stays one food, so that nothing only the line says is lost.
+
 A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Bete, sauer eingelegt",
 "Mixed-Pickles") takes the list's group entry "Eingelegtes Gemüse" (`PickledVegetables.cs`), never the
 fresh vegetable's. In front of "eingelegt" only vinegar, oil, salt, brine, "Sud" and "Marinade" pickle: "in Buttermilch eingelegte

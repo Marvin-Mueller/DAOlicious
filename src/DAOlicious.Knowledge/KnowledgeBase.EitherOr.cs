@@ -36,7 +36,8 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        var written = canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        string[] written = [.. canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select((part, i) => i == 0 ? part : OfferedFreeWords.WithoutOffer(part))];
         // "lachs mit basilikum frisch oder geräuchert": two states of what is on the line, not two foods. "In der dose oder
         // tiefgekühlt" must be split, or what the food lies in and the state would be read as one medium. Not so with a food
         // behind the medium ("mozzarella in scheiben mit tomaten frisch oder getrocknet"), whose states they are.
@@ -61,6 +62,25 @@ public sealed partial class KnowledgeBase
                     || SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.None))
                     ? parts
                     : null;
+    }
+
+    /// <summary>
+    /// The name without the free-from words the line only offers, and its alternatives. An alternative keeps its
+    /// own word only next to foods the lists know: "normales oder evtl. glutenfreies Mehl" is one flour, and
+    /// its first half names no food that could be picked instead.
+    /// </summary>
+    private (string Name, string[]? Alternatives) ChoiceOf(string canonicalName, string? rawText)
+    {
+        var line = AddingWords.Respell(rawText ?? string.Empty);
+        var choice = OfferedFreeWords.DropFromChoice(canonicalName, line);
+        var alternatives = AlternativesOf(AddingWords.Respell(choice));
+        if (alternatives is null || Array.TrueForAll(alternatives, Known))
+        {
+            return (choice, alternatives);
+        }
+
+        var plain = OfferedFreeWords.Drop(canonicalName, line).Name;
+        return plain == choice ? (choice, alternatives) : (plain, AlternativesOf(AddingWords.Respell(plain)));
     }
 
     /// <summary>

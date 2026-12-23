@@ -170,7 +170,7 @@ public sealed partial class KnowledgeBase
     private IReadOnlyList<Substitution> KeepingHistamineOutsideName(
         IReadOnlyList<Substitution> swaps, string canonicalName, string rawText, CookingContext context)
     {
-        if (rawText?.Contains("ohne", StringComparison.OrdinalIgnoreCase) is not true || neutral.IsNonFood(canonicalName))
+        if (!rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase) || neutral.IsNonFood(canonicalName))
         {
             return swaps;
         }
