@@ -7,11 +7,12 @@ public sealed partial class KnowledgeBase
 {
     /// <summary>
     /// Gluten-free crumbs or bread leave the marinade of "paniertes mariniertes Schnitzel" as it is, so they do
-    /// not settle what it may hold. Null when nothing is left that the swap settles.
+    /// not settle what it may hold, nor does a swap for the fish sauce next to it. Only a swap for the marinated
+    /// food itself takes its marinade away. Null when nothing is left that the swap settles.
     /// </summary>
     private static Substitution? KeepingMarinade(Substitution? swap, TraitEntry source, TraitMatch line)
     {
-        var marinade = TraitMatcher.IsSoldMarinated(source) ? FoodTraits.None : line.Entries.Aggregate(FoodTraits.None, (all, e) => all | e.Marinade);
+        var marinade = source.Marinade != FoodTraits.None ? FoodTraits.None : line.Entries.Aggregate(FoodTraits.None, (all, e) => all | e.Marinade);
         if (swap?.Fixes is not { } fixes || (fixes.Traits & marinade) == FoodTraits.None)
         {
             return swap;

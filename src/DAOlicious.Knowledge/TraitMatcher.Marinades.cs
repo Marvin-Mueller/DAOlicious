@@ -27,9 +27,19 @@ public sealed partial class TraitMatcher
         rawText?.EndsWith($"({OwnMarinadeNote})", StringComparison.Ordinal) == true ? $" ({OwnMarinadeNote})" : string.Empty;
 
     /// <summary>Whether the food itself is sold in a marinade; bread next to it is not.</summary>
-    internal static bool IsSoldMarinated(TraitEntry entry) => entry.Protein || HoldsAnimal(entry);
+    private static bool IsSoldMarinated(TraitEntry entry) => entry.Protein || HoldsAnimal(entry);
 
-    private static bool HoldsAnimal(TraitEntry entry) => (entry.Contains & SoldMarinated) != FoodTraits.None;
+    /// <summary>Also "Filet" and "Nuggets", which only may be meat.</summary>
+    private static bool HoldsAnimal(TraitEntry entry) =>
+        ((entry.Contains | entry.MayContain) & SoldMarinated) != FoodTraits.None;
+
+    /// <summary>The "Fischsauce" or "Rinderbouillon" that vegetables lie in is no marinated fish or beef.</summary>
+    private static bool IsInSeasoning(int foodEnd, string text)
+    {
+        var wordEnd = text.IndexOf(' ', foodEnd);
+        var word = wordEnd < 0 ? text : text[..wordEnd];
+        return OwnMarinade.IsSeasoning(word[(word.LastIndexOf(' ') + 1)..]);
+    }
 
     /// <summary>
     /// The marinade goes with its food, so that "glutenfreie Nudeln mit marinierter Pouletbrust" keeps the
@@ -44,7 +54,8 @@ public sealed partial class TraitMatcher
         }
 
         // The species rules compare entries by reference, so one food named twice stays one entry.
-        var marinated = found.Where(f => IsSoldMarinated(f.Entry) && IsMarinatedHere(f, text, lineStart, segments)).Select(f => f.Entry)
+        var marinated = found.Where(f => IsSoldMarinated(f.Entry) && !IsInSeasoning(f.End, text)
+                && IsMarinatedHere(f, found, text, lineStart, segments)).Select(f => f.Entry)
             .Distinct<TraitEntry>(ReferenceEqualityComparer.Instance)
             .ToDictionary<TraitEntry, TraitEntry, TraitEntry>(e => e, InMarinade, ReferenceEqualityComparer.Instance);
         return found.ConvertAll(f => (marinated.GetValueOrDefault(f.Entry, f.Entry), f.End));
@@ -59,10 +70,11 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// "marinierte" is said of the food right behind it, "mariniert" and "in Marinade" of those in front. A word that
-    /// stands alone in its part ("Pouletbrust, marinierte", "marinierte und gewürzte Pouletbrust") may mean any
+    /// stands alone in its part or only next to adjectives ("Pouletbrust, marinierte", "marinierte zarte und saftige Pouletbrust") may mean any
     /// food of the name or the line.
     /// </summary>
-    private static bool IsMarinatedHere((TraitEntry Entry, int End) food, string text, int lineStart, List<int> segments)
+    private static bool IsMarinatedHere(
+        (TraitEntry Entry, int End) food, List<(TraitEntry Entry, int End)> found, string text, int lineStart, List<int> segments)
     {
         return MarinatedRegex().Matches(text).Any(IsSaidOfIt);
 
@@ -75,17 +87,27 @@ public sealed partial class TraitMatcher
             }
 
             var partEnd = segments.Where(s => s >= end).Append(text.Length).Min();
-            if (BetweenFoodsInTextRegex().Match(text, end, partEnd - end) is { Success: true } joiner)
+            var joiner = BetweenFoodsInTextRegex().Match(text, end, partEnd - end);
+            if (joiner.Success)
             {
                 partEnd = joiner.Index;
             }
 
-            var isAlone = string.IsNullOrWhiteSpace(text[end..partEnd]);
+            var words = text[end..partEnd].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var isAlone = words.Length == 0
+                || (joiner.Value == "und" && Array.TrueForAll(words, w => IsAdjectiveWith(word.Groups["inflected"].Value, w))
+                    && !found.Exists(f => f.End > end && f.End <= partEnd));
             return word.Groups["inflected"].Success
                 ? isAlone || (food.End > end && food.End <= partEnd)
                 : food.End <= word.Index || (food.End > end && food.End <= partEnd);
         }
     }
+
+    /// <summary>
+    /// "zarte" behind "marinierte": the same ending. "-en" says nothing, it is the plural of "Oliven", too.
+    /// </summary>
+    private static bool IsAdjectiveWith(string ending, string word) =>
+        ending is not ("" or "en") && word.EndsWith(ending, StringComparison.Ordinal);
 
     /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
     [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?<inflected>e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]

@@ -5,8 +5,10 @@ namespace DAOlicious.Ingest.Cli.Tests;
 /// <summary>A marinade the recipe makes itself is no bought one: its foods are lines of their own.</summary>
 public sealed class OwnMarinadeIngestTests
 {
-    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(
-        SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
+    /// <summary>Knows the rice, because a food nobody knows may be the meat of a step.</summary>
+    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+        """[{"name":"Reis","canonical_name":"reis","category":"Grains","class":"WellTolerated","mechanisms":[],"freshness_dependent":false}]""",
+        "[]"));
 
     [Fact]
     public void RecipeWithoutAMarinatingStep_NamesWhatTheProductMayHold() =>
@@ -19,6 +21,8 @@ public sealed class OwnMarinadeIngestTests
     [Theory]
     [InlineData("Reis", false)]
     [InlineData("Rindfleisch", true)]
+    [InlineData("Filet", true)]
+    [InlineData("Medaillons", true)]
     public void TheMeatOfAStep_IsTheLineOnlyWhenItIsTheOnlyMeat(string secondLine, bool isBought) =>
         Assert.Equal(isBought, MayOfFirstLine(["Das Fleisch über Nacht marinieren."], secondLine).Contains("Mustard"));
 

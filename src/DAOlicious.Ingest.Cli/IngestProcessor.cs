@@ -250,8 +250,10 @@ public sealed class IngestProcessor(
                 [.. input.Ingredients.Where(l => !ReferenceEquals(l, line)).Select(l => l.CanonicalName)],
                 IsMeatOrFish);
 
-    private bool IsMeatOrFish(string food) =>
-        ((profiles.LookupProfile(food, food)?.Contains ?? FoodTraits.None) & TraitMatcher.SoldMarinated) != FoodTraits.None;
+    private bool? IsMeatOrFish(string food) =>
+        profiles.LookupProfile(food, food) is { } profile
+            ? ((profile.Contains | profile.MayContain) & TraitMatcher.SoldMarinated) != FoodTraits.None
+            : null;
 
     private static RecipeIngredient MapIngredient(IngredientInputDto dto)
     {
