@@ -103,6 +103,29 @@ from daolicious_ingest.suspended_compounds import write_out
         ),
         # "Soja-" alone hid the wheat of soy sauce.
         ("1 EL Soja-/Fischsauce", "sojasauce oder fischsauce"),
+        # "Vollkorn-" alone hid the wheat, whatever the case, the hyphen or a word in between.
+        ("200 g Vollkorn- und Mandelmehl", "vollkornmehl und mandelmehl"),
+        ("200 g vollkorn- und haselnussmehl", "vollkornmehl und haselnussmehl"),
+        ("VOLLKORN- UND WALNUSSMEHL", "vollkornmehl und walnussmehl"),
+        ("200 g Vollkorn\u2013 und Mandelmehl", "vollkornmehl und mandelmehl"),
+        ("200 g Bio-Vollkorn- und Mandelmehl", "bio-vollkornmehl und mandelmehl"),
+        ("Vollkorn- und fein gemahlenes Mandelmehl", "vollkornmehl und fein gemahlenes mandelmehl"),
+        (
+            "Vollkorn- und sehr fein gemahlenes Mandelmehl",
+            "vollkornmehl und sehr fein gemahlenes mandelmehl",
+        ),
+        (
+            "Vollkorn- bzw. sehr fein gemahlenes Mandelmehl",
+            "vollkornmehl oder sehr fein gemahlenes mandelmehl",
+        ),
+        ("200 g Vollkorn-und Mandelmehl", "vollkornmehl und mandelmehl"),
+        ("200 g vollkorn-oder mandelmehl", "vollkornmehl oder mandelmehl"),
+        ("200 g Vollkorn-&Mandelmehl", "vollkornmehl & mandelmehl"),
+        ("4 Vollkorn- und Maistortillas", "vollkorntortillas und maistortillas"),
+        ("rinder-, gemüse- oder hühnerbrühe", "rinderbrühe oder gemüsebrühe oder hühnerbrühe"),
+        # Typed small, the slash is a choice too.
+        ("vollkorn-/mandelmehl", "vollkornmehl oder mandelmehl"),
+        ("rot- bzw. weisswein", "rotwein oder weisswein"),
     ],
 )
 def test_both_foods_are_named_in_full(line: str, name: str) -> None:
@@ -252,6 +275,15 @@ def test_the_first_food_keeps_the_dairy_both_share(name: str, dish: str) -> None
         "Hefe- und Sauerteiggebäck",
         # What is left out of a food names no second food.
         "ei- und glutenfreie Nudeln",
+        "nuss- und glutenfreies Vollkornbrot",
+        "nuss-und sehr glutenfreies Vollkornbrot",
+        "Soja- und laktosefreie Kokosmilch",
+        "zucker- und fettarmer Magerquark",
+        # The wine, not a "Weinsaft".
+        "Wein- oder Traubensaft",
+        "Rotwein-oder Traubensaft",
+        # A dash behind a space ends the first food.
+        "Wein \u2013 oder Traubensaft",
         # "Schwein" ends in "wein" but is no compound of it.
         "Rind-/Schwein",
         # Neither "Fischwein" nor "Hirschwein" is a wine, and both would read as pork.
