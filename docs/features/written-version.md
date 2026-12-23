@@ -27,7 +27,8 @@ household can stop using it.
   disclosure with the reasons and the way back).
 - A taken version replaces lines and steps on the recipe page, in the share text, on paper
   and in cooking mode (`RecipeVariantEndpoints.AcceptedVersion`); "Original" stays the recipe
-  as written.
+  as written. While the household takes a portion out for somebody
+  ([split-portion.md](split-portion.md)), no written version is shown or asked for.
 
 ## Rules
 

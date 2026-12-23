@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import re
 
+from daolicious_ingest.describing_words import BEFORE_A_NOUN, DEGREE
+
 # The shared last parts, longest first: "Rinder-/Schweinehackfleisch" shares "hackfleisch",
 # "Rot-/Weissweinessig" shares "weinessig", not "essig". A head that is itself a compound and
 # names another food than its last part belongs here too ("dicksaft" is no "saft").
@@ -21,7 +23,7 @@ _HEAD_WORDS = """
     dicksaft kraftbrühe schmalz fett butter margarine milch buttermilch kondensmilch
     rahm sauerrahm sahne joghurt jogurt quark käse frischkäse hartkäse weichkäse leberkäse
     mehl vollkornmehl stärke griess grieß flocken kleie teig sauerteig hefeteig blätterteig
-    brot brötchen vollkornbrot toastbrot knäckebrot nudeln vollkornnudeln
+    brot brötchen vollkornbrot toastbrot knäckebrot tortilla tortillas nudeln vollkornnudeln
     zucker honig konfitüre marmelade gelee schokolade kuvertüre salz pfeffer senf
     fleisch hackfleisch trockenfleisch gehacktes hack
     filet filets brust brustfilet brustfilets keulen
@@ -116,6 +118,8 @@ _NAMED_WINES = (
 )
 # Neither is a wine, and both would read as pork; "Kirschwein" is one.
 _NO_WINES = ("fisch", "hirsch")
+# No juice is made of these: "Wein- oder Traubensaft" names the wine, a "Weinsaft" hides it.
+_NO_JUICES = ("wein", "bier", "sekt")
 # These have a powder of their own: "Back- und Vanillepuddingpulver" starts with baking powder.
 _OWN_POWDERS = (
     *("back", "kakao", "kaffee", "espresso", "curry", "chili", "paprika", "senf"),
@@ -147,11 +151,19 @@ _MIN_STEM = 3
 # Four letters, so "Kirsch-" does not look like the start of "schokolade".
 _MIN_OVERLAP = 4
 
-_STEM = r"[A-ZÄÖÜ][a-zäöüß]{2,}"
+# Any case: a line typed small or in capitals leaves out the same part. Listed heads keep other
+# hyphens out.
+_STEM = r"[a-zäöüß]{3,}"
+# No dash behind a space: "Wein - oder Traubensaft" names the wine, not a "Weinsaft".
+_HYPHEN = r"[-\u2010\u2011\u2013\u2212]"
+# "Nuss- und glutenfreies Vollkornbrot": the first word leaves out "frei", so it names no nut bread.
+_SHARED_ENDING = r"[a-zäöüß]*(?:frei|fettarm)"
 _SUSPENDED_RE = re.compile(
-    rf"(?<![\w-])(?P<stems>{_STEM}-(?:\s*[,/]\s*{_STEM}-)*)"
-    r"(?P<joiner>\s*/\s*|\s+(?:oder|bzw\.?|beziehungsweise|und(?:\s*/\s*oder)?|&)\s+)"
-    r"(?P<last>[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?)(?![\w-])"
+    rf"(?:(?<![\w-])|(?<=\bbio-))(?P<stems>{_STEM}{_HYPHEN}(?:\s*[,/]\s*{_STEM}{_HYPHEN}){{0,8}})"
+    r"(?P<joiner>\s*/\s*|\s*&\s*|\s*(?:oder|bzw\.?|beziehungsweise|und(?:\s*/\s*oder)?)\s+)"
+    rf"(?P<describing>(?:(?:{DEGREE}\s+)?(?!{_SHARED_ENDING}){BEFORE_A_NOUN}\s+){{0,3}})"
+    rf"(?P<last>[a-zäöüß]{{2,}}(?:-[a-zäöüß]{{2,}})?)(?![\w-])",
+    re.IGNORECASE,
 )
 _AND = ("und", "&")
 _STEM_SPLIT_RE = re.compile(r"\s*[,/]\s*")
@@ -188,17 +200,24 @@ def write_out(text: str) -> str:
 
 
 def _write_out_match(match: re.Match[str]) -> str:
-    stems = [piece.removesuffix("-") for piece in _STEM_SPLIT_RE.split(match["stems"])]
+    stems = [piece[:-1] for piece in _STEM_SPLIT_RE.split(match["stems"])]
     joiner = match["joiner"]
-    if len(stems) > 1 or "oder" in joiner:
-        joiner = " und " if joiner.strip() in _AND else " oder "
+    # Without a capital the parser takes neither side of a slash for a food of its own.
+    typed_small = match[0].islower() and joiner.strip() not in _AND
+    # Nor does it see "bzw. sehr fein gemahlenes" as a choice.
+    described = bool(match["describing"])
+    if len(stems) > 1 or typed_small or described or "oder" in joiner.lower():
+        joiner = " und " if joiner.strip().lower() in _AND else " oder "
+    elif joiner.strip() != "/":
+        # "Vollkorn-und Mandelmehl": the hyphen separated them, the written word does not.
+        joiner = f" {joiner.strip()} "
     written = ""
     for stem in stems:
         head = _shared_head(stem, match["last"])
         if head is None:
             return match[0]
         written += f"{stem}{head}{joiner}"
-    return written + match["last"]
+    return written + match["describing"] + match["last"]
 
 
 def _shared_head(stem: str, last: str) -> str | None:
@@ -225,7 +244,9 @@ def _shared_head(stem: str, last: str) -> str | None:
             return _nut_before(stem, "pulver") + "pulver"
         # "Blut-/Leberwurst": "leber" alone is the word's own first part, not a longer head.
         unlisted = rest.endswith(_LONGER_HEAD) and rest not in _LONGER_HEAD
-        if unlisted or (head == "wein" and stem.lower() in _NO_WINES):
+        no_wine = head == "wein" and stem.lower() in _NO_WINES
+        no_juice = head == "saft" and stem.lower().endswith(_NO_JUICES)
+        if unlisted or no_wine or no_juice:
             return None
         return _nut_before(stem, head) + _kept_food(stem, rest, head) + head
     return None

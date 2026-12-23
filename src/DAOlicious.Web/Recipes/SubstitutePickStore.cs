@@ -10,11 +10,16 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Original">Canonical name of the replaced ingredient (<c>sahne</c>).</param>
 /// <param name="Substitute">German display name of the picked substitute, as the ingest stores it; empty for a split.</param>
 /// <param name="Split">
-/// "Take one portion out" instead of a substitute for everyone (docs/plans/split-portion.md stage 2b):
+/// "Take one portion out" instead of a substitute for everyone (docs/features/split-portion.md):
 /// the others eat the original, the affected people's portion is kept apart. One choice per line,
 /// so a split replaces a substitute pick and the other way round. Older files have no such field.
 /// </param>
-public sealed record SubstitutePick(string RecipeId, string Original, string Substitute, bool Split = false);
+/// <param name="Taste">
+/// A portion taken out for a dislike or "likes it mild"; <paramref name="Original"/> is then the
+/// person's id (<see cref="TasteSplit.Picked"/>). It changes no amount, so it stands beside the
+/// substitute or split of a line instead of replacing it.
+/// </param>
+public sealed record SubstitutePick(string RecipeId, string Original, string Substitute, bool Split = false, bool Taste = false);
 
 /// <summary>
 /// The household's substitute picks per recipe in <c>substitute-picks.json</c> next to the
@@ -48,7 +53,7 @@ public sealed class SubstitutePickStore(string filePath, Lock? gate = null, Hous
     /// <summary>The lookup the ranking uses for one recipe: original to picked substitute.</summary>
     public DAOlicious.Data.SubstituteRanking.Pick? PickFor(string recipeId)
     {
-        var picks = ForRecipe(recipeId).Where(p => !p.Split).ToList();
+        var picks = ForRecipe(recipeId).Where(p => p is { Split: false, Taste: false }).ToList();
         if (picks.Count == 0)
         {
             return null;
@@ -59,8 +64,46 @@ public sealed class SubstitutePickStore(string filePath, Lock? gate = null, Hous
     }
 
     /// <summary>The ingredients (canonical names) of a recipe whose portion the household takes out.</summary>
-    public IReadOnlyList<string> SplitsFor(string recipeId) =>
-        [.. ForRecipe(recipeId).Where(p => p.Split).Select(p => p.Original)];
+    public IReadOnlyList<string> SplitsFor(string recipeId) => SplitsOf(ForRecipe(recipeId));
+
+    /// <summary>The ingredients among a recipe's <paramref name="picks"/> whose portion is taken out for what somebody does not tolerate.</summary>
+    internal static IReadOnlyList<string> SplitsOf(IEnumerable<SubstitutePick> picks) => [.. picks.Where(p => p.Split).Select(p => p.Original)];
+
+    /// <summary>The people whose portion is taken out for a taste among a recipe's <paramref name="picks"/>.</summary>
+    internal static IReadOnlyList<string> TastesOf(IEnumerable<SubstitutePick> picks) => [.. picks.Where(p => p.Taste).Select(p => p.Original)];
+
+    /// <summary>
+    /// Takes the portion of <paramref name="people"/> (ids the caller has checked) out for a taste
+    /// (<paramref name="taken"/> true) or not any more.
+    /// </summary>
+    public void SetTaste(string recipeId, IReadOnlyCollection<string> people, bool taken)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            _ = all.RemoveAll(p => p.Taste && string.Equals(p.RecipeId, recipeId, StringComparison.Ordinal)
+                && people.Contains(p.Original, StringComparer.Ordinal));
+            if (taken)
+            {
+                all.AddRange(people.Distinct(StringComparer.Ordinal).Select(person => new SubstitutePick(recipeId, person, "", Taste: true)));
+            }
+
+            _file.Save(all);
+        }
+    }
+
+    /// <summary>Forgets the taste choices of a deleted person.</summary>
+    public void RemovePerson(string? personId)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            if (all.RemoveAll(p => p.Taste && string.Equals(p.Original, personId, StringComparison.Ordinal)) > 0)
+            {
+                _file.Save(all);
+            }
+        }
+    }
 
     /// <summary>
     /// Takes one portion out for an ingredient of a recipe (<paramref name="split"/> true), replacing
@@ -91,7 +134,7 @@ public sealed class SubstitutePickStore(string filePath, Lock? gate = null, Hous
         lock (_gate)
         {
             var all = Load();
-            _ = all.RemoveAll(p => string.Equals(p.RecipeId, recipe, StringComparison.Ordinal)
+            _ = all.RemoveAll(p => !p.Taste && string.Equals(p.RecipeId, recipe, StringComparison.Ordinal)
                 && string.Equals(p.Original, from, StringComparison.OrdinalIgnoreCase));
             if (split)
             {
@@ -109,5 +152,5 @@ public sealed class SubstitutePickStore(string filePath, Lock? gate = null, Hous
 
     /// <summary>A copy: the file's cache must not change before a save.</summary>
     private List<SubstitutePick> Load() =>
-        [.. _file.Load(p => p is { RecipeId.Length: > 0, Original.Length: > 0 } && (p.Split || p.Substitute is { Length: > 0 })) ?? []];
+        [.. _file.Load(p => p is { RecipeId.Length: > 0, Original.Length: > 0 } && (p.Split || p.Taste || p.Substitute is { Length: > 0 })) ?? []];
 }

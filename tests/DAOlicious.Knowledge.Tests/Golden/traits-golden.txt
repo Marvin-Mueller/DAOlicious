@@ -2089,3 +2089,5 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 60 g Butter, bei Bedarf vegan          => Milk ; -
 250 g glutenfreies Mehl nach Bedarf    => - ; Wheat
 250 g Nudeln (glutenfrei), bei Bedarf mehr => - ; Egg
+200 g vollkorn- und mandelmehl         => Gluten, TreeNuts, Almond, Fructans, Nickel, Wheat ; -
+200 g Vollkorn- und fein gemahlenes Haselnussmehl => Gluten, TreeNuts, Hazelnut, Fructans, Nickel, BirchPollenFoods, Wheat ; -

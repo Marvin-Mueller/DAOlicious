@@ -34,6 +34,10 @@
 .instant-fade { animation: instant-fade var(--dur) var(--ease) both; }
 @keyframes instant-fade { from { opacity: 0; } }
 @keyframes instant-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
+/* A field the server refused (the import link) shakes once after each try (Import.razor). */
+[data-refused="0"] { animation: instant-shake var(--dur-slow) var(--ease) both; }
+[data-refused="1"] { animation: refused-shake var(--dur-slow) var(--ease) both; }
+@keyframes refused-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
 
 /* Collapsed sections (FAQ, "More", add forms, done items) glide open and shut instead of
    jumping. Browsers without size interpolation open them instantly, as before. */

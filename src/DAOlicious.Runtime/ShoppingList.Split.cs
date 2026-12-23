@@ -2,11 +2,11 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data;
 
-/// <summary>"Take one portion out" on the shopping list (docs/plans/split-portion.md stage 2b).</summary>
+/// <summary>"Take one portion out" on the shopping list (docs/features/split-portion.md).</summary>
 public static partial class ShoppingList
 {
     /// <summary>
-    /// "Take one portion out" picked for the line (docs/plans/split-portion.md stage 2b): the original
+    /// "Take one portion out" picked for the line (docs/features/split-portion.md): the original
     /// is bought for the others' share, the substitute for the affected people's share, both by
     /// portion weights out of the <paramref name="scaledTo"/> portions the amount is for (guests and freezer
     /// portions get the original); a portion without the line buys only the others' share. Null when
