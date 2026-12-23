@@ -117,6 +117,9 @@ internal static partial class OfferedFreeWords
         + @"|(?:zum|zur|fürs?|für\s+(?:die|den|das))\s+(?:an|be|ver)?(?:braten|servieren|garnieren|bestreuen|bestreichen|binden|verfeinern|kochen|backen|füllen|füllung|sauce|soße|teig)(?!\p{L})"
         + @"|nach\s+(?:geschmack|belieben|bedarf|wahl)(?!\p{L})|(?:aus|von|vom)\s+(?:(?:dem|der)\s+)?(?:kühlregal|dose|glas|packung)(?!\p{L})))*)";
 
+    /// <summary>A list, not the ending: in small letters "butter milch" and "käse hack" look the same and are two foods.</summary>
+    private const string SmallWord = "(?:frisch|roh|fein|grob|mager|fett|gemischt|gehackt|gewürfelt|gerieben|gekocht|gebraten|geräuchert|getrocknet|tiefgekühlt|gekühlt|weich|fest|hart|kalt|warm|klein|groß|dünn|dick|gut|hell|dunkel|weiß|schwarz|rot|grün|gelb|braun|jung|reif|mild|würzig|scharf|süß|ungesüßt|gesalzen|ungesalzen|natur|einfach|normal|fertig|selbstgemacht|hausgemacht|regional)e";
+
     private static string EndingOf(string freeWord) => EndingRegex().Match(freeWord).Value;
 
     [GeneratedRegex(@"/|(?<!\p{L})(?:oder|bzw)(?!\p{L})", Options)]
@@ -126,7 +129,7 @@ internal static partial class OfferedFreeWords
     private static partial Regex NounBehindRegex();
 
     /// <summary>One noun, with only small words, a pack or an amount in front of it: "2 Pck. frisches Hack (".</summary>
-    [GeneratedRegex(@"\A[^\p{L}]*(?:(?!" + Joining + @")(?:" + Unit + @"|bio|frische[mnrs]?|(?-i:\p{Ll})[\p{L}-]{0,40}e[rs]?)\s{1,3}){0,5}(?!" + Joining + @")\p{L}[\p{L}-]{0,60}" + Describing + @"\z", Options)]
+    [GeneratedRegex(@"\A[^\p{L}]*(?:(?!" + Joining + @")(?:" + Unit + @"|bio|" + SmallWord + @"[mnrs]?)\s{1,3}){0,5}(?!" + Joining + @")\p{L}[\p{L}-]{0,60}" + Describing + @"\z", Options)]
     private static partial Regex OneFoodRegex();
 
     [GeneratedRegex(@"\A" + Describing + @"\z", Options)]
