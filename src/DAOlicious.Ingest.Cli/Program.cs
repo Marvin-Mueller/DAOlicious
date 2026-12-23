@@ -60,7 +60,7 @@ try
         // Menu photo: a reviewed menu in, flags per dish out.
         var menu = JsonSerializer.Deserialize<MenuInputDto>(stdinText, jsonOptions)
             ?? throw new InvalidOperationException("Menu could not be deserialised.");
-        var rated = new MenuRating(processor, HiddenIngredients.LoadEmbedded()).Rate(menu);
+        var rated = new MenuRating(processor, HiddenIngredients.LoadEmbedded(), nutritionTable).Rate(menu);
         Console.WriteLine(JsonSerializer.Serialize(rated, jsonOptions));
     }
     else if (node is JsonArray)

@@ -33,12 +33,12 @@ public sealed record HealthMeal(
     /// <summary>Milligrams of sodium per gram of salt (salt = sodium × 2.5, EU Regulation 1169/2011, Annex I).</summary>
     public const decimal SodiumMgPerGramSalt = 400m;
 
-    /// <summary>The meal of a diary entry; null for complaints, phases and meals without values.</summary>
+    /// <summary>The meal of a diary entry; null for complaints, phases, and meals without values or with values only estimated from a photo.</summary>
     /// <param name="entry">The entry.</param>
     public static HealthMeal? Of(DiaryEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return entry is { Kind: DiaryKind.Meal, Nutrition.Values: { } v }
+        return entry.Kind == DiaryKind.Meal && DiaryNutrition.Calculated(entry) is { Values: var v }
             ? new HealthMeal(
                 entry.Id,
                 entry.At,

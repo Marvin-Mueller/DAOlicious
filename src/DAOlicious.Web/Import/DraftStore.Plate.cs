@@ -14,7 +14,7 @@ public sealed record PlateRecipe(
 /// <c>kind.txt</c> = <c>plate</c>, with the person whose diary asked (<c>person.txt</c>) and the
 /// recipes the photo may match (<c>plate-candidates.json</c>). The ingest
 /// (<c>daolicious_ingest.plate_photo</c>) deletes the photo and writes the ids it found to
-/// <c>candidates.json</c>; the folder goes when the meal is logged or after <see cref="PlateLifetime"/>.
+/// <c>candidates.json</c> and the dish it guessed to <c>dish.json</c>; the folder goes when the meal is logged or after <see cref="PlateLifetime"/>.
 /// </summary>
 public sealed partial class DraftStore
 {
@@ -25,14 +25,18 @@ public sealed partial class DraftStore
 
     private sealed record PlateFile(
         [property: JsonPropertyName("v")] int Version,
+        [property: JsonPropertyName("language")] string Language,
         [property: JsonPropertyName("recipes")] IReadOnlyList<PlateRecipe> Recipes);
 
     private sealed record PlateFound(
         [property: JsonPropertyName("v")] int Version,
         [property: JsonPropertyName("recipes")] IReadOnlyList<string>? Recipes);
 
-    /// <summary>Creates a plate folder for <paramref name="personId"/> with one photo and the recipes it may match.</summary>
-    public async Task<string> CreatePlateAsync(DraftFile photo, string personId, IReadOnlyList<PlateRecipe> recipes, CancellationToken ct)
+    /// <summary>
+    /// Creates a plate folder for <paramref name="personId"/> with one photo and the recipes it may match (none
+    /// for a dish in a restaurant). A guessed dish names its foods in <paramref name="language"/> (de, en, es).
+    /// </summary>
+    public async Task<string> CreatePlateAsync(DraftFile photo, string personId, IReadOnlyList<PlateRecipe> recipes, string language, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(photo);
         ArgumentException.ThrowIfNullOrWhiteSpace(personId);
@@ -40,7 +44,7 @@ public sealed partial class DraftStore
         var id = await CreateAsync([photo], text: null, url: null, ct).ConfigureAwait(false);
         var dir = FolderOf(id);
         await File.WriteAllTextAsync(Path.Combine(dir, "person.txt"), personId, ct).ConfigureAwait(false);
-        await File.WriteAllTextAsync(Path.Combine(dir, "plate-candidates.json"), JsonSerializer.Serialize(new PlateFile(1, recipes)), ct).ConfigureAwait(false);
+        await File.WriteAllTextAsync(Path.Combine(dir, "plate-candidates.json"), JsonSerializer.Serialize(new PlateFile(1, language, recipes)), ct).ConfigureAwait(false);
         await File.WriteAllTextAsync(Path.Combine(dir, "kind.txt"), PlateKind, ct).ConfigureAwait(false);
         return id;
     }

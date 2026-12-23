@@ -68,4 +68,14 @@ public sealed class DishRatingTests
 
         Assert.Equal("Tomato", Assert.Single(result.Points).Name);
     }
+
+    [Fact]
+    public void Eaten_KeepsTheNamedFoodsWithTheirLoads_AndNoOthers()
+    {
+        var foods = DishRating.Eaten(Flags, ["TOMATE", "Reis"]);
+
+        Assert.Equal(["TOMATE", "Reis"], foods.Select(f => f.Name));
+        Assert.Equal(DishRating.Eaten(Flags, ["tomate"])[0].Loads, foods[0].Loads);
+        Assert.NotEqual(foods[1].Loads, foods[0].Loads);
+    }
 }

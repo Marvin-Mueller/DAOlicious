@@ -87,7 +87,8 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
-Nothing open.
+- Any dish from a photo, from the diary and from eating out
+  ([features/plate-photo.md](../features/plate-photo.md)); no backlog row.
 
 ## Core track (about 70 % of the feature work, 30 % while "Wishes first" applies)
 

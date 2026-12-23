@@ -134,8 +134,10 @@ and that is often lacking in histamine intolerance, where the project started.
   period or an infection are left out of the hints. In the low FODMAP test phase it walks
   one food over three days in rising amounts and writes the result you choose ("up to
   125 g milk") into your settings. Hints only, never a diagnosis.
-- **Log by plate photo**: today's planned and cooked dishes come first; a photo of the plate
-  suggests up to three of your own recipes (with a Claude key) and is deleted afterwards.
+- **Log by plate photo** (with a Claude key): today's planned and cooked dishes come first; a
+  photo of the plate suggests up to three of your own recipes. Any other dish, also one in a
+  restaurant, is estimated: you check its ingredients, answer what a photo cannot show ("is there
+  cream in it?") and get its nutrition as a range. Never "fine", and the photo is deleted afterwards.
 - **Your month**: a monthly review per person in the diary with plain counts (cooked,
   newly tried, new favourites, tolerated), shareable as an image without health data.
 - **Meals into Apple Health** on iPhone and iPad: one tap hands a logged meal's nutrition
