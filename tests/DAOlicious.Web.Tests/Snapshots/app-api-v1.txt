@@ -124,6 +124,7 @@ AppRecipeSyncResponse
   rejected: int[]
 
 AppShoppingListResponse
+  leftOut: string[]?
   lines: ShoppingLine[]
   tripMarketId: string?
   version: string

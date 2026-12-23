@@ -33,6 +33,11 @@ else
     <ShopDepartments Groups="_groups" Line="Row" />
 }
 
+@if (LeftOut is { Count: > 0 })
+{
+    <p class="hint">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", LeftOut)</p>
+}
+
 @if (_done.Count > 0)
 {
     <details class="section shop-done">
@@ -56,6 +61,9 @@ else
 
     /// <summary>The list's lines, open and done.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<ShoppingLine> Lines { get; set; } = [];
+
+    /// <summary>Foods the recipes on the list go without.</summary>
+    [Parameter] public IReadOnlyList<string>? LeftOut { get; set; }
 
     /// <summary>The device's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }

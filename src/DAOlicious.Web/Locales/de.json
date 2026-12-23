@@ -1791,6 +1791,7 @@
   "Shopping.ForWhom": "{0}, für {1}",
   "Shopping.More": "Weiteres",
   "Shopping.NoSubstitute": "kein Ersatz bekannt",
+  "Shopping.BuyAnyway": "{0} trotzdem kaufen",
   "Shopping.Offline.Pending": "Noch nicht abgeglichen",
   "Shopping.Offline.Pending.Text": "Deine Änderungen sind gespeichert und werden online abgeglichen.",
   "Shopping.Offline.Queued": "Ohne Verbindung hinzugefügt",

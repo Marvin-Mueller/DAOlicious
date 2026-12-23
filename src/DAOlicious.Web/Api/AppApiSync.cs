@@ -115,7 +115,7 @@ internal static class AppApiSync
     private static AppShoppingListResponse ShoppingState(IServiceProvider services)
     {
         var list = services.GetRequiredService<ShoppingListStore>();
-        return new AppShoppingListResponse(list.Version, list.TripMarketId(), ShoppingList.Merge(list.GetAll()));
+        return new AppShoppingListResponse(list.Version, list.TripMarketId(), ShoppingList.Merge(list.GetAll()), [.. list.LeftOut().Select(f => f.Name)]);
     }
 
     private static AppWeekPlanResponse PlanState(IServiceProvider services)

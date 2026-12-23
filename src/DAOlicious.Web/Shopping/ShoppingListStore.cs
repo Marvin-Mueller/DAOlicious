@@ -42,12 +42,12 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// <summary>Changes with every write that changes something; opaque to callers, only compared for equality.</summary>
     public string Version => $"{Boot}.{Interlocked.Read(ref _changes)}";
 
-    /// <summary>All entries in insertion order.</summary>
+    /// <summary>All entries to buy in insertion order; what the recipes leave out is <see cref="LeftOut"/>.</summary>
     public IReadOnlyList<ShoppingEntry> GetAll()
     {
         lock (_gate)
         {
-            return Load();
+            return [.. ShoppingList.Bought(Load())];
         }
     }
 
@@ -64,7 +64,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// next week does not wipe this week's amounts of the same dish.
     /// </summary>
     public void SetRecipe(string recipeId, IReadOnlyList<ShoppingEntry> entries, string? batch) =>
-        Change(all =>
+        ChangeStored(all =>
         {
             bool Replaced(ShoppingEntry e)
             {
@@ -75,9 +75,10 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
                 .Where(e => Replaced(e) && e.Done)
                 .Select(e => ShoppingList.KeyOf(e.Name))
                 .ToHashSet(StringComparer.Ordinal);
-            var before = all.ToList();
+            var before = ShoppingList.Bought(all).ToList();
+            var putBack = PutBack(all.Where(Replaced), entries);
             _ = all.RemoveAll(Replaced);
-            all.AddRange(WithLineMarkets(before, entries.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) })));
+            all.AddRange(WithLineMarkets(before, putBack.Select(e => e with { Batch = batch, Done = e.Done || done.Contains(ShoppingList.KeyOf(e.Name)) })));
         });
 
     /// <summary>
@@ -236,7 +237,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// A planned dish moved to another day: its open lines to buy fresh on the cooking day
     /// (<see cref="ShoppingEntry.FreshOn"/>) follow it.
     /// </summary>
-    public void MoveFreshDay(string? recipeId, DateOnly from, DateOnly to) => Change(all =>
+    public void MoveFreshDay(string? recipeId, DateOnly from, DateOnly to) => ChangeStored(all =>
     {
         for (var i = 0; i < all.Count; i++)
         {
@@ -331,13 +332,25 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         }
     }
 
-    private void Change(Action<List<ShoppingEntry>> change)
+    /// <summary>Changes the entries to buy; the left-out ones only go when their recipe does.</summary>
+    private void Change(Action<List<ShoppingEntry>> change) => ChangeStored(stored =>
+    {
+        var leftOut = stored.Where(e => e.LeftOut is true).ToList();
+        _ = stored.RemoveAll(e => e.LeftOut is true);
+        change(stored);
+        var recipes = stored.Select(e => e.RecipeId).ToHashSet(StringComparer.Ordinal);
+        stored.AddRange(leftOut.Where(e => recipes.Contains(e.RecipeId)));
+    });
+
+    /// <summary>Changes everything stored; left-out entries end up behind the ones to buy.</summary>
+    private void ChangeStored(Action<List<ShoppingEntry>> change)
     {
         lock (_gate)
         {
             var before = Load();
             var all = before.ToList();
             change(all);
+            all = [.. all.OrderBy(e => e.LeftOut is true)];
             // Entries are records replaced via `with`, so a change always leaves a new instance or
             // a different count. Nothing changed: no write, no version bump, no needless re-render.
             if (all.Count == before.Count && all.Zip(before).All(p => ReferenceEquals(p.First, p.Second)))

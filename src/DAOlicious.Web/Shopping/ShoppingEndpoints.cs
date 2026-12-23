@@ -14,6 +14,9 @@ public static class ShoppingEndpoints
     /// <summary>Page of the shopping list.</summary>
     public const string PagePath = "/shopping";
 
+    /// <summary>Puts a food the recipes leave out on the list anyway.</summary>
+    public const string LeftOutPath = "/shopping/left-out";
+
     /// <summary>Where js/offline.js sends lines ticked off or typed in without a connection (ADR 0017).</summary>
     public const string SyncPath = "/shopping/sync";
 
@@ -74,7 +77,7 @@ public static class ShoppingEndpoints
                     recipe, people, StoreText.NewId, audience.PortionsToBuy, extras.Get(recipe.Id).Servings)
                 .Select(e => e with { AddedBy = by }).ToList();
             list.SetRecipe(recipe.Id, entries);
-            return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?shopping={entries.Count}");
+            return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?shopping={ShoppingList.Bought(entries).Count()}");
         });
 
         _ = app.MapPost("/shopping/own", (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
@@ -182,6 +185,12 @@ public static class ShoppingEndpoints
         _ = app.MapPost("/shopping/remove-recipe", (IFormCollection form, ShoppingListStore list) =>
         {
             list.RemoveRecipe(form["recipeId"].ToString());
+            return Results.LocalRedirect(PagePath);
+        });
+
+        _ = app.MapPost(LeftOutPath, (IFormCollection form, ShoppingListStore list) =>
+        {
+            list.BuyLeftOut(form["key"].ToString());
             return Results.LocalRedirect(PagePath);
         });
 

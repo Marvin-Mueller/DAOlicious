@@ -49,6 +49,8 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings, d
 /// Never set for a substitute, which is bought on purpose.</param>
 /// <param name="MarketId">Favourite market the line is bought at (48b, docs/features/multi-market-trip.md); null = anywhere.
 /// All entries of one merged line share it.</param>
+/// <param name="LeftOut">True: the recipe page leaves the line out (<see cref="LeftOutLines"/>), so it is not
+/// bought, only named. False: the household put it back on the list. Null: never left out.</param>
 public sealed record ShoppingEntry(
     string Id,
     string Name,
@@ -68,7 +70,8 @@ public sealed record ShoppingEntry(
     string? Hint = null,
     DateOnly? FreshOn = null,
     bool Basic = false,
-    string? MarketId = null);
+    string? MarketId = null,
+    bool? LeftOut = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
 /// <param name="Key">Merge key (normalised name), used to tick the line off.</param>
@@ -116,7 +119,8 @@ public static partial class ShoppingList
     /// (<see cref="DAOlicious.Data.Portions"/>); <paramref name="servings"/> overrides the
     /// recipe's own number (set by the household). <paramref name="cookDay"/> (from the week plan)
     /// marks freshness-dependent lines with <see cref="ShoppingEntry.FreshOn"/> when someone in the
-    /// audience is histamine-sensitive.
+    /// audience is histamine-sensitive. A line the recipe page leaves out for this audience comes
+    /// back as <see cref="ShoppingEntry.LeftOut"/>: named, never bought.
     /// </summary>
     public static IReadOnlyList<ShoppingEntry> FromRecipe(
         RecipeDetail recipe,
@@ -143,7 +147,8 @@ public static partial class ShoppingList
             return dto.FreshnessDependent ? freshDay : null;
         }
 
-        foreach (var line in recipe.Ingredients)
+        var leftOut = LeftOutLines.IndexesFor(recipe, audience);
+        foreach (var (index, line) in recipe.Ingredients.Index())
         {
             var flagIndex = unusedFlags.FindIndex(f => BelongsTo(f.Dto, line));
             var entry = new ShoppingEntry(
@@ -151,6 +156,7 @@ public static partial class ShoppingList
                 recipe.Id, recipe.Title, Done: false, FromOldRating: recipe.HasLegacyFlags, Portions: scaledTo,
                 Department: line.Department, Basic: line.Basic);
 
+            List<ShoppingEntry> bought = [entry];
             if (flagIndex >= 0)
             {
                 var (dto, domain) = unusedFlags[flagIndex];
@@ -162,15 +168,12 @@ public static partial class ShoppingList
                     return (DAOlicious.Data.Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio), measure.Unit);
                 }
 
-                entries.AddRange(
-                    Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor, scaledTo ?? recipeServings)
-                    ?? Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
+                bought = Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor, scaledTo ?? recipeServings)
+                    ?? Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt);
                 unusedFlags.RemoveAt(flagIndex);
             }
-            else
-            {
-                entries.Add(entry);
-            }
+
+            entries.AddRange(leftOut.Contains(index) ? AsLeftOut(bought) : bought);
         }
 
         // Safety net: a flag without a matching line still reaches the list when it matters.
@@ -266,12 +269,13 @@ public static partial class ShoppingList
     /// <summary>
     /// Merges entries with the same name (case-insensitive); open lines first, then in the default
     /// walking order of the store departments, then by name (so shared text follows it too).
+    /// Left-out entries are not on the list.
     /// </summary>
     public static IReadOnlyList<ShoppingLine> Merge(IEnumerable<ShoppingEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
 
-        return [.. entries
+        return [.. Bought(entries)
             .GroupBy(e => KeyOf(e.Name))
             .Select(g => new ShoppingLine(
                 g.Key,

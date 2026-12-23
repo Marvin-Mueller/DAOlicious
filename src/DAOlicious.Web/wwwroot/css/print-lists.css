@@ -8,7 +8,7 @@
 
 @media print {
     /* Shopping list: the open lines with an empty box to tick with a pen. */
-    .page-header__tools, .shop-add, .shop-recipe form, .shop-done, .shop-more,
+    .page-header__tools, .shop-add, .shop-left-out, .shop-recipe form, .shop-done, .shop-more,
     .trip-market, .shop-market-card, section[aria-labelledby="shop-markets-heading"],
     [data-shop-queued], [data-shop-pending], [data-shop-empty] {
         display: none !important;

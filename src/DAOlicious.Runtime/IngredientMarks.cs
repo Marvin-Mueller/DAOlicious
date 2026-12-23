@@ -1,6 +1,4 @@
-using DAOlicious.Data;
-
-namespace DAOlicious.Web.Components.UI;
+namespace DAOlicious.Data;
 
 /// <summary>
 /// Links problematic flags to the recipe's ingredient lines, so the ingredient list can
@@ -47,7 +45,7 @@ public static class IngredientMarks
         var gaveUp = flags.Any(f => f.Via is null) && marks.All(m => m is null);
         return recipeId is null || gaveUp ? null : flags
             .Where(f => string.Equals(f.Via, recipeId, StringComparison.Ordinal))
-            .OrderByDescending(FlagText.Blocks)
+            .OrderByDescending(RecipeEvaluation.Blocks)
             .FirstOrDefault();
     }
 

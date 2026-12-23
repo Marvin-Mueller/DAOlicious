@@ -1791,6 +1791,7 @@
   "Shopping.ForWhom": "{0}, for {1}",
   "Shopping.More": "More",
   "Shopping.NoSubstitute": "no substitute known",
+  "Shopping.BuyAnyway": "Buy {0} anyway",
   "Shopping.Offline.Pending": "Not synced yet",
   "Shopping.Offline.Pending.Text": "Your changes are saved and sync once you are online.",
   "Shopping.Offline.Queued": "Added without a connection",
