@@ -62,6 +62,12 @@ public sealed class AppShell : Shell
             foreach (var path in LaunchPaths.Read())
             {
                 await Task.Delay(SettleDelay);
+#if IOS
+                if (Widgets.WidgetPictures.Show(path))
+                {
+                    continue;
+                }
+#endif
                 await OpenAsync(AppRoutes.Decide("/", path), path);
             }
         };

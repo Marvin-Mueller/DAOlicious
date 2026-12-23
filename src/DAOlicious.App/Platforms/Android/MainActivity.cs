@@ -26,7 +26,7 @@ public class MainActivity : MauiAppCompatActivity
         MatchBars(Resources?.Configuration);
 
 #if APP_SCREENS
-        if (Intent?.GetStringExtra("dao.open") is WidgetPictures.Path or WidgetPictures.SmallPath)
+        if (Intent?.GetStringExtra("dao.open") is WidgetSamples.Path or WidgetSamples.SmallPath)
         {
             using var pictures = new Intent(this, typeof(WidgetPictures));
             _ = pictures.PutExtras(Intent);
