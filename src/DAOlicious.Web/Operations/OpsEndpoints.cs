@@ -57,6 +57,7 @@ public static class OpsEndpoints
                 usage = new { months = usage.Months(), neverUsed = usage.NeverUsed(UsageCounting.Known(endpoints)) },
                 // What the browser measured per area (LCP, INP, CLS at the 75th percentile, WebVitals);
                 // slow = over the good limit with enough views, the ops check's alarm list.
+                // coldLcp = loads that had to wait for the machine to wake, never counted as slow.
                 vitals = new
                 {
                     limits = new { minViews = WebVitals.MinViews, lcpMs = WebVitals.GoodLcpMs, inpMs = WebVitals.GoodInpMs },
@@ -127,7 +128,7 @@ public static class OpsEndpoints
             }
             else if (area is not null)
             {
-                vitals.Record(area, report!.Lcp, report.Inp, report.Cls);
+                vitals.Record(area, report!.Lcp, report.Inp, report.Cls, report.Cold);
             }
 
             return Results.NoContent();

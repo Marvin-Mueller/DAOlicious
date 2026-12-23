@@ -223,6 +223,7 @@ other gaps).
 | Changelog for users (`CHANGELOG.md`) | ✅ | mandatory in every feature PR |
 | Health check and smoke test after deploy | ✅ | `/healthz` |
 | Which pages and actions are used: monthly counts per route, no ids or cookies, routes never used listed | ✅ | `/ops/status` `usage`, [features/usage-counters.md](../features/usage-counters.md) |
+| How fast pages feel in real use: LCP, slowest tap and layout shift per area, kept 7 days, waits for the waking machine apart, no ids | ✅ | `/ops/status` `vitals`, [prod-access.md](../automation/prod-access.md) |
 | Version shown in the app (linked to the changelog) | ✅ | under Help (#56) |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/news`, ADR 0010 |
 | Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |

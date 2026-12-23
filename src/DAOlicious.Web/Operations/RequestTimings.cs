@@ -188,7 +188,8 @@ public sealed record AreaStats(string Area, int Count, long MedianMs, long P95Ms
 /// <summary>
 /// Times every page request into <see cref="RequestTimings"/> and counts it in
 /// <see cref="UsageCounters"/>; live streams (<c>/live</c>)
-/// count as use but not as server time.
+/// count as use but not as server time. A page that had to wait for the machine to wake says
+/// so to the browser (<see cref="MachineWake"/>).
 /// </summary>
 public static class RequestTimingMiddleware
 {
@@ -198,14 +199,21 @@ public static class RequestTimingMiddleware
         ArgumentNullException.ThrowIfNull(app);
         var timings = app.ApplicationServices.GetRequiredService<RequestTimings>();
         var usage = app.ApplicationServices.GetRequiredService<UsageCounters>();
+        var wake = app.ApplicationServices.GetRequiredService<MachineWake>();
         _ = app.ApplicationServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(usage.Flush);
         return app.Use(async (context, next) =>
         {
             var area = RequestTimings.AreaOf(context.Request.Path);
+            var cold = wake.Arrives(context.Request, isPage: area is not null && HttpMethods.IsGet(context.Request.Method));
             if (area is null)
             {
                 await next(context).ConfigureAwait(false);
                 return;
+            }
+
+            if (cold)
+            {
+                context.Response.Headers["Server-Timing"] = MachineWake.Mark;
             }
 
             var start = Stopwatch.GetTimestamp();

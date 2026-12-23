@@ -1,20 +1,33 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace DAOlicious.Web.Operations;
 
 /// <summary>
-/// What the browser measured on the last page views, per area, in memory only: Largest
+/// What the browser measured on the last page views, per area: Largest
 /// Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift. Next to the server
 /// time in <see cref="RequestTimings"/> this tells "the server is slow" from "the page is slow
 /// to draw or to answer a tap". Holds no user data: only the area and three numbers, no ids,
-/// no cookie, no third party. Lost on restart, on purpose.
+/// no cookie, no third party. Kept for <see cref="DaysKept"/> days in a small JSON file on the
+/// data volume, because with several deploys a day a household never reaches
+/// <see cref="MinViews"/> in between.
 /// </summary>
-public sealed class WebVitals
+/// <param name="filePath">The JSON file; a missing or broken file starts empty.</param>
+/// <param name="time">Clock for the day of a reading.</param>
+public sealed class WebVitals(string filePath, TimeProvider time)
 {
     /// <summary>Readings kept per area and measure.</summary>
     public const int PerArea = 100;
 
     /// <summary>
+    /// Days a reading counts: long enough for a household's week, short enough that a page
+    /// made faster stops being called slow soon.
+    /// </summary>
+    public const int DaysKept = 7;
+
+    /// <summary>
     /// Views an area needs before <see cref="Slow"/> names it. The 75th percentile of fewer
-    /// is one or two slow views (a machine that had to wake up), not a slow page.
+    /// is one or two slow views, not a slow page.
     /// </summary>
     public const int MinViews = 10;
 
@@ -34,7 +47,12 @@ public sealed class WebVitals
     private const double MaxShift = 10;
 
     private readonly Lock _gate = new();
-    private readonly Dictionary<string, Samples> _areas = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, Samples> _areas = Load(filePath);
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
 
     /// <summary>
     /// Records one page view's report. Values out of range count as not measured, so one
@@ -44,7 +62,11 @@ public sealed class WebVitals
     /// <param name="lcpMs">Largest Contentful Paint, if the browser measures it.</param>
     /// <param name="inpMs">Slowest interaction of the view, if there was one; 40 stands for "40 or faster".</param>
     /// <param name="cls">Layout shift without input, summed over the view.</param>
-    public void Record(string area, double? lcpMs, double? inpMs, double? cls)
+    /// <param name="cold">
+    /// The machine had to wake up for the page (<see cref="MachineWake"/>): its LCP is kept apart
+    /// and never makes an area slow. Taps and shifts happen after the wake and count as usual.
+    /// </param>
+    public void Record(string area, double? lcpMs, double? inpMs, double? cls, bool cold = false)
     {
         ArgumentNullException.ThrowIfNull(area);
         var lcp = InRange(lcpMs, MaxMs);
@@ -55,8 +77,10 @@ public sealed class WebVitals
             return;
         }
 
+        var today = Today();
         lock (_gate)
         {
+            DropOld(today);
             if (!_areas.TryGetValue(area, out var samples))
             {
                 if (_areas.Count >= MaxAreas)
@@ -68,9 +92,13 @@ public sealed class WebVitals
                 _areas[area] = samples;
             }
 
-            Add(samples.Lcp, lcp);
-            Add(samples.Inp, inp);
-            Add(samples.Cls, shift);
+            Add(cold ? samples.ColdLcp : samples.Lcp, today, lcp);
+            Add(samples.Inp, today, inp);
+            Add(samples.Cls, today, shift);
+
+            // Every time, not now and then: the machine is suspended soon after the last view and
+            // a deploy replaces it without a stop, so what is not on disk by then is lost.
+            _ = OpsJsonFile.Write(filePath, _areas, Json);
         }
     }
 
@@ -79,8 +107,9 @@ public sealed class WebVitals
     {
         lock (_gate)
         {
+            DropOld(Today());
             return [.. _areas
-                .Select(a => new VitalsStats(a.Key, Stats(a.Value.Lcp), Stats(a.Value.Inp), Stats(a.Value.Cls)))
+                .Select(a => new VitalsStats(a.Key, Stats(a.Value.Lcp), Stats(a.Value.Inp), Stats(a.Value.Cls), Stats(a.Value.ColdLcp)))
                 .OrderByDescending(s => s.Lcp?.P75 ?? -1)
                 .ThenBy(s => s.Area, StringComparer.Ordinal)];
         }
@@ -105,7 +134,38 @@ public sealed class WebVitals
     private static double? InRange(double? value, double max) =>
         value is { } v && double.IsFinite(v) && v >= 0 && v <= max ? v : null;
 
-    private static void Add(Queue<double> queue, double? value)
+    private DateOnly Today() => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+
+    private void DropOld(DateOnly today)
+    {
+        foreach (var (area, samples) in _areas)
+        {
+            var left = 0;
+            foreach (var queue in samples.All)
+            {
+                while (queue.TryPeek(out var oldest) && oldest.Day <= today.AddDays(-DaysKept))
+                {
+                    _ = queue.Dequeue();
+                }
+
+                left += queue.Count;
+            }
+
+            if (left == 0)
+            {
+                _ = _areas.Remove(area);
+            }
+        }
+    }
+
+    private static Dictionary<string, Samples> Load(string filePath) =>
+        new(
+            (OpsJsonFile.Read<Dictionary<string, Samples?>>(filePath, Json) ?? [])
+                .Where(a => a.Value is not null)
+                .Select(a => KeyValuePair.Create(a.Key, a.Value!)),
+            StringComparer.Ordinal);
+
+    private static void Add(Queue<Reading> queue, DateOnly day, double? value)
     {
         if (value is not { } v)
         {
@@ -117,40 +177,52 @@ public sealed class WebVitals
             _ = queue.Dequeue();
         }
 
-        queue.Enqueue(v);
+        queue.Enqueue(new Reading(day, v));
     }
 
     /// <summary>
     /// The 75th percentile is what Core Web Vitals judge a page by; the worst reading shows
     /// whether a few views pull it up.
     /// </summary>
-    private static MeasureStats? Stats(Queue<double> values)
+    private static MeasureStats? Stats(Queue<Reading> values)
     {
         if (values.Count == 0)
         {
             return null;
         }
 
-        var sorted = values.Order().ToArray();
+        var sorted = values.Select(r => r.Value).Order().ToArray();
         var p75 = sorted[Math.Clamp((int)Math.Ceiling(0.75 * sorted.Length) - 1, 0, sorted.Length - 1)];
         return new MeasureStats(sorted.Length, Math.Round(p75, 3), Math.Round(sorted[^1], 3));
     }
 
     private sealed class Samples
     {
-        public Queue<double> Lcp { get; } = new(PerArea);
+        public Queue<Reading> Lcp { get; init => field = value ?? []; } = [];
 
-        public Queue<double> Inp { get; } = new(PerArea);
+        public Queue<Reading> ColdLcp { get; init => field = value ?? []; } = [];
 
-        public Queue<double> Cls { get; } = new(PerArea);
+        public Queue<Reading> Inp { get; init => field = value ?? []; } = [];
+
+        public Queue<Reading> Cls { get; init => field = value ?? []; } = [];
+
+        [JsonIgnore]
+        public IEnumerable<Queue<Reading>> All => [Lcp, ColdLcp, Inp, Cls];
     }
+
+    private readonly record struct Reading(DateOnly Day, double Value);
 }
 
 /// <summary>One measure of one area: how many views reported it, 75th percentile, worst.</summary>
 public sealed record MeasureStats(int Count, double P75, double Max);
 
 /// <summary>Browser measures of one page area; a measure no view reported is null.</summary>
-public sealed record VitalsStats(string Area, MeasureStats? Lcp, MeasureStats? Inp, MeasureStats? Cls);
+/// <param name="Area">The page's area.</param>
+/// <param name="Lcp">Largest Contentful Paint while the machine was awake.</param>
+/// <param name="Inp">Slowest interaction.</param>
+/// <param name="Cls">Summed layout shift.</param>
+/// <param name="ColdLcp">Largest Contentful Paint of loads that waited for the machine to wake.</param>
+public sealed record VitalsStats(string Area, MeasureStats? Lcp, MeasureStats? Inp, MeasureStats? Cls, MeasureStats? ColdLcp);
 
 /// <summary>One measure of one area that is over its good limit.</summary>
 /// <param name="Area">The page's area.</param>
@@ -166,7 +238,8 @@ public sealed record SlowVital(string Area, string Measure, double P75, double L
 /// <param name="Inp">Slowest interaction in ms.</param>
 /// <param name="Cls">Summed layout shift.</param>
 /// <param name="Launch">Set instead of the measures when the installed app was opened.</param>
-public sealed record VitalsReport(string? Path, double? Lcp, double? Inp, double? Cls, LaunchReport? Launch = null);
+/// <param name="Cold">The page came with <see cref="MachineWake.Mark"/>.</param>
+public sealed record VitalsReport(string? Path, double? Lcp, double? Inp, double? Cls, LaunchReport? Launch = null, bool Cold = false);
 
 /// <summary>Where the time of one opening of the installed app went, in ms from the tap.</summary>
 /// <param name="Ttfb">Until the first byte of the page (a waking machine and the network).</param>

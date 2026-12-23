@@ -644,6 +644,7 @@ async function storedCopy(res, at) {
     headers.set('blazor-enhanced-nav', 'allow');
     headers.delete('content-encoding'); // the body is already unpacked
     headers.delete('content-length');
+    headers.delete('server-timing'); // a waking machine delayed that load, not the next look at the copy
     if (html.includes('data-autorefresh="')) headers.set('x-dao-polls', '1');
     headers.set('x-dao-until', String(at + 1000 * Number(headers.get('x-dao-stamp-seconds') ?? 0)));
     headers.set('x-dao-files', JSON.stringify(filesIn(html)));

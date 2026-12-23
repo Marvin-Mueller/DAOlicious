@@ -48,6 +48,21 @@ test('a view whose taps were all fast counts as fast, not as unmeasured', async 
   await expect.poll(async () => (await reports()).find(r => r.path === '/diary')?.inp).toBe(40);
 });
 
+for (const [mark, cold] of [['cold', true], ['', false]] as const) {
+  test(`a page ${cold ? 'the machine had to wake up for' : 'from a machine that was awake'} is reported as such`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'handy', 'phone run only');
+    await page.route('**/diary', async route => {
+      const response = await route.fetch();
+      const headers = Object.fromEntries(Object.entries(response.headers()).filter(([name]) => name !== 'server-timing'));
+      await route.fulfill({ response, headers: mark ? { ...headers, 'server-timing': mark } : headers });
+    });
+    await page.goto('/diary', { waitUntil: 'load' });
+    const beacon = page.waitForRequest(r => r.url().endsWith('/ops/vitals') && r.method() === 'POST');
+    await page.locator('a[href="/shopping"]').first().click();
+    expect((await beacon).postDataJSON()).toMatchObject({ path: '/diary', cold });
+  });
+}
+
 type Launch = { area: string; ttfb: number | null; fcp: number | null; ready: number | null };
 
 // The home-screen app on the iPhone says so through navigator.standalone. Every load keeps what

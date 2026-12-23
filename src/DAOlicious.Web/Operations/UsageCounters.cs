@@ -126,54 +126,15 @@ public sealed class UsageCounters(string filePath, TimeProvider time)
 
     private void Save(DateTimeOffset now)
     {
-        try
-        {
-            _ = Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_filePath))!);
-            var temp = _filePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(_months, Json));
-            File.Move(temp, _filePath, overwrite: true);
-            _dirty = false;
-        }
-        catch (IOException)
-        {
-            // Disk full or read-only: the counts stay in memory and the next save tries again.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Same as above.
-        }
-
+        // Not written (disk full or read-only): the counts stay in memory and the next save tries again.
+        _dirty = !OpsJsonFile.Write(_filePath, _months, Json);
         _savedAt = now;
     }
 
-    private static Dictionary<string, Dictionary<string, long>> Load(string filePath)
-    {
-        try
-        {
-            if (File.Exists(filePath)
-                && JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, long>>>(File.ReadAllText(filePath), Json) is { } months)
-            {
-                return months.Where(m => m.Value is not null).ToDictionary(
-                    m => m.Key,
-                    m => new Dictionary<string, long>(m.Value, StringComparer.Ordinal),
-                    StringComparer.Ordinal);
-            }
-        }
-        catch (JsonException)
-        {
-            // A broken file: start counting again rather than fail the start.
-        }
-        catch (IOException)
-        {
-            // Same as above.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Permissions after a restore: same as above.
-        }
-
-        return [];
-    }
+    private static Dictionary<string, Dictionary<string, long>> Load(string filePath) =>
+        (OpsJsonFile.Read<Dictionary<string, Dictionary<string, long>>>(filePath, Json) ?? [])
+            .Where(m => m.Value is not null)
+            .ToDictionary(m => m.Key, m => new Dictionary<string, long>(m.Value, StringComparer.Ordinal), StringComparer.Ordinal);
 }
 
 /// <summary>Feeds <see cref="UsageCounters"/> from the request pipeline and lists the routes it can count.</summary>

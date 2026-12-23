@@ -155,6 +155,21 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task ALoadThatWaitedForTheMachineIsMarkedAndKeptApart()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        using var first = await client.GetAsync(new Uri("/week", UriKind.Relative));
+        Assert.Equal([MachineWake.Mark], first.Headers.GetValues("Server-Timing"));
+        using var posted = await PostVitalsAsync(client, """{"path":"/week","lcp":4200,"cold":true}""");
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var week = doc.RootElement.GetProperty("vitals").GetProperty("areas").EnumerateArray().Single();
+        Assert.Equal(JsonValueKind.Null, week.GetProperty("lcp").ValueKind);
+        Assert.Equal(4200, week.GetProperty("coldLcp").GetProperty("p75").GetDouble());
+    }
+
+    [Fact]
     public async Task AnOpeningOfTheAppShowsAsLaunchNotAsPageVitals()
     {
         await using var factory = new OpsFactory(DbPath);
