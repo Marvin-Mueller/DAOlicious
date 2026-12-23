@@ -1,0 +1,83 @@
+/* ---------------------------------------------------------------------------
+   Easter eggs (docs/design/README.md, "Character"; js/eggs.js, js/pull-refresh.js): rare, silent,
+   never in the way. Everything that moves over the page plays on .egg-stage (MainLayout), which
+   takes no taps. With reduced motion the moving ones do not play. The enzyme has its own
+   page styles (css/pages/dao-enzyme.css).
+--------------------------------------------------------------------------- */
+.egg-stage { position: fixed; inset: 0; z-index: var(--z-toast); overflow: clip; pointer-events: none; }
+@media print { .egg-stage, .recipe-pot { display: none; } }
+
+/* The whole shopping list is ticked: a full basket rolls through above the tab bar. */
+.egg-basket {
+    position: absolute;
+    bottom: calc(var(--tabbar-space) + var(--space-4));
+    left: -5rem;
+    width: 4.5rem;
+    animation: egg-roll var(--dur-egg) var(--ease-soft) both;
+}
+.egg-basket svg { display: block; width: 100%; fill: none; stroke: var(--color-text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; animation: egg-bob var(--dur-slow) ease-in-out infinite alternate; }
+.egg-basket .egg-basket__body { fill: var(--color-surface); }
+.egg-basket .egg-basket__green { fill: var(--color-ok-dot); stroke: none; }
+.egg-basket .egg-basket__yellow { fill: var(--color-warn-dot); stroke: none; }
+.egg-basket .egg-basket__red { fill: var(--color-stop-dot); stroke: none; }
+@keyframes egg-roll { to { left: calc(100% + 1rem); } }
+@keyframes egg-bob { to { translate: 0 -4px; } }
+
+/* Shaking the phone on the week plan: a dice falls, rolls and lands. */
+.egg-dice { position: absolute; inset: 0; display: grid; place-items: center; perspective: 600px; }
+.egg-dice__cube { position: relative; width: 4.5rem; height: 4.5rem; transform-style: preserve-3d; animation: egg-dice var(--dur-dice) var(--ease-enter) both; }
+.egg-dice__face { --side: rotateY(0deg); position: absolute; inset: 0; border: 1px solid var(--color-line-strong); border-radius: var(--radius-inner); background: var(--color-surface); backface-visibility: hidden; transform: var(--side) translateZ(2.25rem); }
+.egg-dice__face svg { display: block; width: 100%; height: 100%; fill: var(--color-text); }
+@keyframes egg-dice {
+    from { transform: translateY(-60vh) rotateX(0) rotateY(0); }
+    70% { transform: translateY(10px) rotateX(560deg) rotateY(420deg); }
+    to { transform: rotateX(720deg) rotateY(450deg); }
+}
+
+/* Pull to refresh in the installed app: the logo grows and turns with the pull, blooms on release. */
+.pull-logo {
+    --pull: 0;
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + var(--space-3));
+    left: 50%;
+    opacity: min(1, var(--pull));
+    translate: -50% 0;
+    scale: calc(0.4 + min(1, var(--pull)) * 0.6);
+    rotate: calc(var(--pull) * 180deg);
+}
+.pull-logo.is-held { --pull: 1; rotate: 0deg; transition: rotate var(--dur-liquid) var(--ease-liquid), scale var(--dur-liquid) var(--ease-liquid); }
+.pull-logo.is-leaving { opacity: 0; transition: opacity var(--dur-fade) var(--ease); }
+
+.logo-bloom { position: relative; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-accent); }
+.logo-bloom__mark { position: relative; width: 2.25rem; height: 2.25rem; }
+.logo-bloom__petal { --petal: 0deg; position: absolute; bottom: 50%; left: calc(50% - 0.5rem); width: 1rem; height: 1.875rem; border-radius: 50%; background: var(--color-accent); opacity: 0; transform-origin: 50% 100%; rotate: var(--petal); scale: 0.2; }
+.logo-bloom.is-blooming .logo-bloom__petal { animation: logo-petal var(--dur-bloom) var(--ease-out) both; }
+.logo-bloom.is-blooming .logo-bloom__mark { animation: logo-pop var(--dur-liquid) var(--ease-spring); }
+@keyframes logo-petal { 30% { opacity: 0.6; scale: 1.15; } to { opacity: 0; scale: 1.6; } }
+@keyframes logo-pop { from { scale: 0.8; } }
+.help-logo__btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; background: none; color: var(--color-text); font: var(--type-title-3); }
+
+/* The very bottom of the recipe list: a pot that steams while it is in view. */
+.recipe-pot { display: grid; justify-items: center; margin-top: var(--space-6); color: var(--color-text-2); }
+.recipe-pot svg { width: 4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.recipe-pot__steam path { opacity: 0; animation: pot-steam var(--dur-pulse) ease-in-out infinite; }
+.recipe-pot__steam path:nth-child(2) { animation-delay: calc(var(--dur-pulse) / 4); }
+.recipe-pot__steam path:nth-child(3) { animation-delay: calc(var(--dur-pulse) / 2); }
+@keyframes pot-steam { from { opacity: 0; translate: 0 6px; } 40% { opacity: 0.8; } to { opacity: 0; translate: 0 -10px; } }
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .recipe-pot { animation: pot-in linear both; animation-timeline: view(); animation-range: entry 20% entry 100%; }
+    }
+}
+@keyframes pot-in { from { opacity: 0; } }
+
+/* A hundred cooked dishes: a chef's hat on your own avatar. */
+.topbar__me, .person-head__avatar { position: relative; }
+.chef-hat { position: absolute; top: -26%; left: 50%; width: 70%; translate: -50% 0; rotate: -8deg; fill: var(--color-knob); stroke: var(--color-control-line); stroke-width: 1.5; pointer-events: none; }
+.topbar__me .chef-hat { top: -8%; width: 58%; }
+
+@media (prefers-reduced-motion: reduce) {
+    .recipe-pot__steam path { opacity: 0.6; animation: none; }
+    .pull-logo { rotate: none; scale: none; }
+    .logo-bloom.is-blooming .logo-bloom__petal { animation: none; }
+}

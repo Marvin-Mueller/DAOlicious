@@ -31,11 +31,12 @@
 <FeedbackSettings />
 
 @* The logo at the very bottom of help, one of the few places it shows (prototype). *@
-<div class="help-logo"><BrandLink /></div>
+<div class="help-logo"><button type="button" class="help-logo__btn" data-bloom><LogoBloom />DAOlicious</button></div>
 @* Which version runs: the release date from "News" and the commit, e.g. for a bug report. *@
 <p class="help-version">
-    <a href="/news">@T["Help.Version", DAOlicious.Web.News.NewsCatalog.Shared.Latest ?? "–", DAOlicious.Web.News.AppVersion.ShortCommit(Ops.Version)]</a>
+    <span data-dao-taps>@T["Help.Version", DAOlicious.Web.News.NewsCatalog.Shared.Latest ?? "–", DAOlicious.Web.News.AppVersion.ShortCommit(Ops.Version)]</span>
 </p>
+<DaoEnzyme />
 </div>
 
 @code {

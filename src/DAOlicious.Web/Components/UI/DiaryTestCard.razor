@@ -45,8 +45,13 @@
                     <AntiforgeryToken />
                     <input type="hidden" name="personId" value="@PersonId" />
                     <input type="hidden" name="testId" value="@test.Test.Id" />
-                    <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" />
-                    <DiaryDayChips Marks="_checkMarks" Legend="@T["Diary.Day.Ask"]" />
+                    @* Today's marks are the chips on the page; only an earlier test day asks here, and then only
+                       the changed chips go (js/day-chips.js), so a mark set elsewhere is never overwritten. *@
+                    @if (_checkDay != _today)
+                    {
+                        <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" disabled data-sent-on-change />
+                        <DiaryDayChips Marks="_checkMarks" Legend="@T["Diary.Day.Ask"]" />
+                    }
                     <div class="test-card__actions">
                         <button type="submit" class="btn btn--primary">@T["Diary.NoComplaints.Button"]</button>
                         <DiaryNoComplaintsDone />
@@ -106,6 +111,7 @@ else if (_person is { } person)
 
     // The marks already on the day of the test meal, so the day check shows what the timeline says.
     private DayFactors _checkMarks;
+    private DateOnly _checkDay;
     private IReadOnlyList<FinishedFoodTest> _foods = [];
     private PersonProfile? _person;
     private DateOnly _today;
@@ -115,8 +121,9 @@ else if (_person is { } person)
         _today = Audiences.Today();
         _person = Audiences.People.FirstOrDefault(p => p.Id == PersonId);
         _test = DiaryTestEndpoints.Running(Diary, PersonId, Audiences);
-        _checkMarks = _test is { Step: TestStep.Check, EatenAt: { } eaten }
-            ? DiaryDays.Marked(Diary.For(PersonId), Audiences.LocalDate).GetValueOrDefault(Audiences.LocalDate(eaten))
+        _checkDay = _test is { Step: TestStep.Check, EatenAt: { } eaten } ? Audiences.LocalDate(eaten) : _today;
+        _checkMarks = _test is { Step: TestStep.Check }
+            ? DiaryDays.Marked(Diary.For(PersonId), Audiences.LocalDate).GetValueOrDefault(_checkDay)
             : DayFactors.None;
         _foods = Diet == EliminationDiet.Histamine ? ReintroductionFoodResult.Finished(Diary.For(PersonId).Concat(Diary.Tests(PersonId))) : [];
     }

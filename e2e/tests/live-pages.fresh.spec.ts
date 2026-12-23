@@ -1,5 +1,6 @@
 import { test, expect, afterInstant, notSaved } from './fixtures';
 import { test as plain, type Browser, type Page } from '@playwright/test';
+import { deletePerson, formPost, ownPerson } from './diary-person';
 
 // Live pages (ADR 0089, docs/plans/instant.md 53d): what another device changes appears on any
 // open page without a tap; a page never refreshes because of its own instant action, and never
@@ -68,6 +69,21 @@ test('Live: an own instant action takes over the new stamp without a refresh', a
 
   expect(await refreshes(page)).toBe(0);
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('Live: the diary keeps following after a chip tap', async ({ page, browser }, info) => {
+  const { personId } = await ownPerson(page, `Live ${info.project.name}`);
+  const context = await browser.newContext(info.project.use);
+  const other = await context.newPage();
+  try {
+    await page.goto(`/diary?person=${personId}`);
+    await afterInstant(page, () => page.locator('.diary__else button.chip', { hasText: 'Stress' }).click());
+    await formPost(other)('/diary/meal', { personId, what: 'Apfelmus' });
+    await expect(page.getByText('Apfelmus').first()).toBeVisible();
+  } finally {
+    await deletePerson(other, personId);
+    await context.close();
+  }
 });
 
 test('Live: a page waits while text is typed, then catches up', async ({ page, browser }, info) => {
