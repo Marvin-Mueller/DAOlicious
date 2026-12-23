@@ -346,10 +346,26 @@
         try {
             await navigator.clipboard.writeText(value);
             if (status) status.textContent = status.dataset.copyStatus;
+            // A short pulse confirms each copy, also a second one whose status text stays the same.
+            [button, status].forEach(el => {
+                if (!el) return;
+                el.removeAttribute('data-copied');
+                void el.offsetWidth; // restarts the animation
+                el.setAttribute('data-copied', '');
+            });
         } catch {
             if (field) { field.hidden = false; field.select(); } // copy by hand instead
         }
     });
+
+    // Off again once played or cut short by closing the sheet, which would replay it on opening.
+    // A cancel from a restart arrives late, while the new animation already runs: keep that one.
+    ['animationend', 'animationcancel'].forEach(type => document.addEventListener(type, e => {
+        if (e.animationName !== 'confirm-pulse' && e.animationName !== 'instant-fade') return;
+        const restarted = type === 'animationcancel'
+            && e.target.getAnimations().some(a => a.animationName === e.animationName);
+        if (!restarted) e.target.removeAttribute('data-copied');
+    }));
 
     // A redirect after a form post loses its #fragment in enhanced navigation; the page marks
     // where the person should land instead (e.g. their own settings after "that's me").

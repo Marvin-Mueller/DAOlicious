@@ -359,6 +359,10 @@
     "en": "Peanuts",
     "es": "Cacahuetes"
   },
+  "Erdnussmilch": {
+    "en": "Peanut milk",
+    "es": "Bebida de cacahuete"
+  },
   "Espresso": {
     "en": "Espresso",
     "es": "Café expreso"
@@ -1622,6 +1626,10 @@
   "Walnussöl": {
     "en": "Walnut oil",
     "es": "Aceite de nuez"
+  },
+  "Walnussmilch": {
+    "en": "Walnut milk",
+    "es": "Bebida de nuez"
   },
   "Walnüsse": {
     "en": "Walnuts",
@@ -3105,6 +3113,10 @@
     "en": "Walnut",
     "es": "Nuez"
   },
+  "Baumnussmilch": {
+    "en": "Walnut milk",
+    "es": "Bebida de nuez"
+  },
   "Baumnussöl": {
     "en": "Walnut oil",
     "es": "Aceite de nuez"
@@ -3476,6 +3488,10 @@
   "Haselnuss": {
     "en": "Hazelnut",
     "es": "Avellana"
+  },
+  "Haselnussmilch": {
+    "en": "Hazelnut milk",
+    "es": "Bebida de avellana"
   },
   "Herbstrübe": {
     "en": "Turnip",
@@ -3884,6 +3900,10 @@
   "Paranuss": {
     "en": "Brazil nut",
     "es": "Nuez de Brasil"
+  },
+  "Paranussmilch": {
+    "en": "Brazil nut milk",
+    "es": "Bebida de nuez de Brasil"
   },
   "Pastinaken": {
     "en": "Parsnips",
