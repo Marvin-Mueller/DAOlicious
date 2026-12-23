@@ -41,6 +41,9 @@ public static partial class FoodInMedium
     /// </summary>
     internal const string OfThePack = @"(?:\s+(?:der|dem|den|einer|einem))?(?:\s+\d+)?(?:\s+\S+e[nmr])?\s+";
 
+    /// <summary>A pack behind its "aus" or "in" ("der Dose"), up to the end of the word.</summary>
+    internal const string PackWords = $@"{OfThePack}(?:{Pack})(?!\S)";
+
     private const string PackBehind = $@"\s+(?:im|in|aus|von|vom){OfThePack}(?:{Pack})";
 
     /// <summary>
@@ -256,6 +259,12 @@ public static partial class FoodInMedium
 
     /// <summary>True for "suppe aus der dose": only a food comes out of a pack, also one nobody knows.</summary>
     internal static bool NamesPackBehind(string name) => OutOfPack().IsMatch(name);
+
+    /// <summary>True also for a pack behind an "in" or "im" ("tomaten im glas").</summary>
+    internal static bool EndsWithPack(string name) => PackAtEnd().IsMatch(name);
+
+    [GeneratedRegex(PackBehind + "$", RegexOptions.CultureInvariant)]
+    private static partial Regex PackAtEnd();
 
     private static bool IsOnlyPack(string alternative) => OutOfPack().Replace($" {alternative}", string.Empty).Length == 0;
 }
