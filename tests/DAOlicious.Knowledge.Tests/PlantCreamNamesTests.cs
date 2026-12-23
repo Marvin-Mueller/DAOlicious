@@ -164,10 +164,15 @@ public class PlantCreamNamesTests
     public void PlantCream_TakesTheHistamineOfItsPlant(string name, string plant) =>
         Assert.Equal(Rated.LookupProfile(plant, plant)!.Histamine, Rated.LookupProfile(name, name)!.Histamine);
 
-    [Theory]
-    [InlineData("soja-sahne mit rahm")]
-    public void AnotherFoodBehindAPlantCream_DoesNotTakeThePlantsHistamine(string name) =>
-        Assert.NotEqual(Rated.LookupProfile("sojamilch", "sojamilch")!.Histamine, Rated.LookupProfile(name, name)?.Histamine);
+    /// <summary>Both creams are in the dish, so neither hides the other.</summary>
+    [Fact]
+    public void AnotherFoodBehindAPlantCream_TheStricterOneRatesTheLine()
+    {
+        Assert.Equal((ToleranceClass)Math.Min((int)Class("soja-sahne"), (int)Class("rahm")), Class("soja-sahne mit rahm"));
+        Assert.Equal(Class("soja-sahne mit rahm"), Class("rahm mit soja-sahne"));
+    }
+
+    private static ToleranceClass Class(string name) => Rated.LookupProfile(name, name)!.Histamine.Class;
 
     [Theory]
     [InlineData("pflanzen-sahne")]

@@ -2181,6 +2181,11 @@ Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, Mug
 200 g Zitronensorbet                   => - ; -
 200 g vollkorn- und mandelmehl         => Gluten, TreeNuts, Almond, Fructans, Nickel, Wheat ; -
 200 g Vollkorn- und fein gemahlenes Haselnussmehl => Gluten, TreeNuts, Hazelnut, Fructans, Nickel, BirchPollenFoods, Wheat ; -
+# --- the stricter food of an "X mit Y" line (mit-line-stricter-food) ---
+400 g Tomaten mit Basilikum            => Nightshades, GrassPollenFoods ; - ; H=Avoid
+400 g Tomaten (geschält) mit Basilikum => Nightshades, GrassPollenFoods ; - ; H=Avoid
+Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H=Avoid
+200 g Tomatensauce mit Oregano         => Nightshades, GrassPollenFoods, Salicylates ; - ; H=Avoid
 # --- a free-from word counts for its own food only (free-from-one-food) ---
 300 g glutenfreie Nudeln und Paniermehl => Gluten, Fructans, Wheat ; Egg
 300 g Nudeln (glutenfrei) und Paniermehl => Gluten, Fructans, Wheat ; Egg

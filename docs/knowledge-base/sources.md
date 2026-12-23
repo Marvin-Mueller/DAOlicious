@@ -325,7 +325,20 @@ another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, s
 its gap. Gherkins from a jar or can are pickled ("essiggurke"), and vegetables usually sold in
 vinegar (artichokes, peppers, beetroot, onions, cabbage ...) keep a gap when they come from a jar.
 One the list flags fresh already (chilli, garlic) keeps that rating instead.
-A line with "mit" keeps its pack and gap too, because only its last food would be rated.
+A line with "mit" ("Tomaten mit Basilikum", "Oliven, gefüllt mit Mandeln", `KnowledgeBase.Company.cs`) is rated by
+every food it names, like one with "und": the worst histamine class of them and of the line as one food. A food nobody
+rated leaves a gap, also when another one warns ("Kräutersalz mit Rosmarin"). A name the list has as a whole stays one
+food. What the cook does with the food ("Ei, verquirlt mit Milch", `PreparationWords.cs`) is no food of its own; a state
+that makes another food of it ("eingelegt", "mariniert") is rated next to the food itself. At the end of the line
+("Rindfleisch mit Rosmarin getrocknet") a state counts for the foods in front too; smoked or dried, it leaves no gap there
+when the lists rate the last food with it ("Kartoffeln mit Lachs geräuchert"). A jar belongs to the food next to it, so "Reis mit
+Zwiebeln im Glas" and "Zwiebeln im Glas mit Reis" keep the gap of the onions, also when a medium follows ("im Glas in Öl"). Foods to choose from ("Lachs oder
+Jackfruit mit Reis") are rated one by one; a state to choose behind a cut or medium ("Reis mit Rindfleisch in Streifen oder
+getrocknet") is rated for every food of the line, and a part of the food itself ("mit Kopf", "mit Schale", `FoodParts.cs`)
+needs no rating.
+The freshness mark of an "uncertain" line with several foods ("mit", "und", "oder", "in") holds only when every
+"uncertain" food has it, because there it forgives. The other classes are never forgiven, so there one food with the
+mark is enough: it is a hint to buy fresh.
 Meat goes by how it is kept, wherever the name says so (`HistamineOfKeptMeat`): dried, smoked,
 marinated or pickled, cured (rated like raw ham), canned and minced meat take the list's entry for
 it. The worst of all named states and of the meat's own entry counts. Behind "in ... mit" the meat is
