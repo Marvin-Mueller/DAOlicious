@@ -5,8 +5,8 @@ namespace DAOlicious.Knowledge;
 /// <summary>
 /// Fish kept in salt ("gesalzener Lachs", "Kabeljau gesalzen", "Salzhering"), which the histamine list
 /// rates apart from fresh fish. The salt must belong to the fish: "Lachs mit gesalzener Butter" may be
-/// fresh, and salt next to pepper is what the cook adds. "Leicht gesalzener Lachs" is bought that way,
-/// "Lachs, leicht gesalzen" is a step of the recipe.
+/// fresh, and salt next to pepper is what the cook adds. "Leicht gesalzener Lachs" is bought that way
+/// (so is "wenig gesalzener Lachs"), "Lachs, leicht gesalzen" is a step of the recipe.
 /// Ingest only.
 /// </summary>
 internal static partial class SaltedFish
@@ -72,7 +72,7 @@ internal static partial class SaltedFish
     [GeneratedRegex(@"\s*[,;+&/()\[\]]\s*|\s+-\s+|(?<!\S)(?:und|oder|mit|in|im|auf|zu|zum|zur|für|an|aus|sowie|samt|plus|ohne)(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JointRegex();
 
-    [GeneratedRegex(@"(?<!\S)(?:gesalzene[nmrs]?|(?<!(?:leicht|mild|etwas|gut)\s+)gesalzen)(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\S)(?<!nicht\s+)(?:gesalzene[nmrs]?|(?<!(?:leicht|mild|etwas|gut|wenig|kaum)\s+)gesalzen)(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SaltedRegex();
 
     /// <summary>
@@ -96,8 +96,9 @@ internal static partial class SaltedFish
     [GeneratedRegex(@"(?<!\S)ge(?:pfeffert|würzt)(?:e[nmrs]?)?\s*(?:[,;&+/]|und)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonedInFrontRegex();
 
-    /// <summary>"Und gepfeffert", "und mit Pfeffer gewürzt" behind it; "und gewürzte Gurken" is another food.</summary>
-    [GeneratedRegex(@"^\s*(?:[,;&+/]|und)\s*(?:(?:gut|leicht|frisch|fein|grob|kräftig|etwas)\s+)*(?:mit\s+[^,;]+\s)?ge(?:pfeffert|würzt)(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"Und gepfeffert", "und mit Pfeffer gewürzt" behind it; "und gewürzte Gurken" is another food.
+    /// "Und gebraten", "und in Mehl gewendet" are steps of the recipe too.</summary>
+    [GeneratedRegex(@"^\s*(?:[,;&+/]|und)\s*(?:(?:gut|leicht|frisch|fein|grob|kräftig|etwas)\s+)*(?:(?:mit|in)\s+[^,;]+\s)?(?:ge(?:pfeffert|würzt|braten|backen|grillt|dünstet|dämpft|gart|wendet)|angebraten|mehliert|paniert|frittiert|pochiert|beträufelt|bestreut)(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonedBehindRegex();
 
     /// <summary>Stock goes by the broth entry.</summary>

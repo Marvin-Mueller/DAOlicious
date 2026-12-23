@@ -1,8 +1,13 @@
 """How a food is kept, written in brackets, names the food like the same words behind a comma."""
 
+import re
+import time
+from pathlib import Path
+
 import pytest
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.spellings import _FISH_ENDINGS
 
 
 @pytest.mark.parametrize(
@@ -41,6 +46,15 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("1 Tomate, Lachs (geräuchert)", "tomate und räucherlachs"),
         ("1 Tomate, Makrelenfilet (geräuchert)", "tomate und makrelenfilet geräuchert"),
         ("1 Tomate, Rindfleisch (geräuchert)", "tomate und geräuchertes rindfleisch"),
+        ("1 Köhler (geräuchert)", "geräucherter seelachs"),
+        ("2 Köhlerfilets (gesalzen)", "gesalzener seelachs"),
+        ("200 g LACHS (GESALZEN)", "gesalzener lachs"),
+        ("KABELJAU (NORWEGISCHER WILDFANG, GESALZEN)", "gesalzener kabeljau"),
+        ("200 g Kabeljau (gesalzen, gewässert)", "gesalzener kabeljau"),
+        ("200 g Kabeljau (gesalzen, gewässert, paniert)", "gesalzener kabeljau"),
+        ("200 g Lachs (gesalzen, nicht gebraten)", "gesalzener lachs"),
+        ("Vegane Butter und Lachs (geräuchert)", "vegane butter und räucherlachs"),
+        ("Lachs (geräuchert), vegane Butter", "räucherlachs und vegane butter"),
     ],
 )
 def test_form_in_brackets_names_the_food(line: str, name: str) -> None:
@@ -79,6 +93,16 @@ def test_form_in_brackets_names_the_food(line: str, name: str) -> None:
         ("200 g Tofu (geräuchert)", "tofu"),
         ("200 g Räucherlachs (geräuchert)", "räucherlachs"),
         ("50 g Butter (gesalzen)", "butter"),
+        ("200 g Veganer Lachs (geräuchert)", "veganer lachs"),
+        ("200 g Veganer Bio Lachs (geräuchert)", "veganer bio lachs"),
+        ("200 g Lachs (geräuchert), vegan", "lachs"),
+        ("200 g Soja-Lachs (geräuchert)", "soja-lachs"),
+        ("200 g LACHS (GESALZEN UND GEPFEFFERT)", "lachs"),
+        ("200 g LACHS (GEWASCHEN, GESALZEN)", "lachs"),
+        ("200 g Lachs (gesalzen, in Mehl gewendet)", "lachs"),
+        ("200 g Lachs (gesalzen, mit Zitrone beträufelt)", "lachs"),
+        ("200 g Lachs, gesalzen und gebraten", "lachs"),
+        ("4 Forellen, gesalzen und mehliert", "forellen"),
     ],
 )
 def test_other_notes_leave_the_food_as_it_is(line: str, name: str) -> None:
@@ -106,3 +130,40 @@ def test_salted_and_smoked_fish_behind_a_comma() -> None:
     assert parse_ingredient("200 g Kabeljau, gesalzen").name == "gesalzener kabeljau"
     assert parse_ingredient("1 Lachsforelle, warm geräuchert").name == "geräucherte lachsforelle"
     assert parse_ingredient("1 Heilbutt, geräuchert").name == "geräucherter heilbutt"
+
+
+def _is_fish_with_a_word_in_front(name: str) -> bool:
+    """Whether an entry of ``traits.json`` still reads the fish behind "geräucherter"."""
+    fish = name.translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}))
+    return any(
+        {
+            "part": key in fish,
+            "suffix": fish.endswith(key),
+            "prefix": fish.startswith(key),
+            "word": fish == key,
+            "cuts": fish == key,
+        }.get(match, False)
+        for key, match in _FISH_ENTRIES
+    )
+
+
+_TRAITS = Path(__file__).parents[2] / "src" / "DAOlicious.Knowledge" / "data" / "traits.json"
+_FISH_ENTRIES = re.findall(
+    r'"key": "([^"]+)",\s*"match": "(\w+)",\s*"contains": \["Fish"',
+    _TRAITS.read_text(encoding="utf-8"),
+)
+
+
+@pytest.mark.parametrize("fish", [fish for fish, _ in _FISH_ENDINGS] + ["köhler"])
+@pytest.mark.parametrize("form", ["geräuchert", "gesalzen", "gebeizt"])
+def test_every_kept_fish_still_counts_as_fish(fish: str, form: str) -> None:
+    name = parse_ingredient(f"1 {fish.capitalize()} ({form})").name
+    assert name != fish
+    assert any(_is_fish_with_a_word_in_front(word) for word in name.split())
+
+
+def test_a_long_line_in_capitals_is_read_at_once() -> None:
+    line = "KABELJAU (NORWEGISCHER WILDFANG MSCQABCDEFGHIJKLMNOPQRSTUVWXYZ 1%, GESALZEN)"
+    start = time.perf_counter()
+    assert parse_ingredient(line).name == "kabeljau"
+    assert time.perf_counter() - start < 1

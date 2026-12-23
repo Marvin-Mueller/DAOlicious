@@ -66,7 +66,7 @@ _FISH_ENDINGS: tuple[tuple[str, str], ...] = (
         "thunfisch", "thon", "schellfisch", "butterfisch", "schwertfisch", "weissfisch",
         "weißfisch", "süsswasserfisch", "süßwasserfisch", "meerfisch",
         "aal", "hering", "stör", "hecht",
-        "karpfen", "wels", "waller", "köhler", "pangasius", "seeteufel", "skrei", "tilapia",
+        "karpfen", "wels", "waller", "pangasius", "seeteufel", "skrei", "tilapia",
         "pollack", "pollock", "wittling", "steinbeißer", "steinbeisser", "seewolf", "merlan",
         "knurrhahn", "drachenkopf", "snapper", "schnapper", "goldbutt", "glattbutt", "bonito",
         "marlin", "rochen", "leng", "lumb", "hoki", "huchen", "stint", "hai", "döbel", "rapfen",
@@ -83,12 +83,19 @@ _FISH_ENDINGS: tuple[tuple[str, str], ...] = (
 # "Räucherlachs (geräuchert)" and "Salzhering, gesalzen" say it already.
 _KEPT_IN_NAME_RE = re.compile(r"r(?:ä|ae)ucher|rauch|salz|beiz|grav")
 _FISH_METHODS = frozenset({"geräuchert", "gebeizt", "gesalzen"})
+_KEPT_FISH_WORDS = frozenset(
+    f"{method}{ending}" for method in _FISH_METHODS for ending in ("e", "er")
+)
+# "Soja-Lachs", "Karottenlachs": no fish is smoked there.
+_PLANT_FISH_RE = re.compile(
+    r"(?:vegan|veggie|soja|tofu|seitan|karotten|m(?:ö|oe)hren|r(?:ü|ue)bli|pflanzen)-?"
+)
 _FISH_CUT_RE = re.compile(r"(?:-?(?:filets?|seiten?|scheiben?|rücken|steaks?|stücke?|loins?))?$")
 
 
 def _kept_fish(food: str, method: str) -> str | None:
     """ "Saiblingsfilets" and "gesalzen" as "gesalzener saibling"; None for any other food."""
-    if method not in _FISH_METHODS or _KEPT_IN_NAME_RE.match(food):
+    if method not in _FISH_METHODS or _KEPT_IN_NAME_RE.match(food) or _PLANT_FISH_RE.match(food):
         return None
     whole = _FISH_CUT_RE.sub("", food, count=1)
     for name in (whole, whole[:-1], whole[:-2]):
@@ -98,6 +105,9 @@ def _kept_fish(food: str, method: str) -> str | None:
     return None
 
 
+# With a word in front "Köhler" may be a brand, so the kept fish goes by its trade name.
+_COALFISH = ("köhler", "koehler")
+
 #: Preserving method -> food as written (lower case) -> the name the knowledge base lists.
 _FORMS: dict[str, dict[str, str]] = {
     "geräuchert": {
@@ -105,6 +115,7 @@ _FORMS: dict[str, dict[str, str]] = {
         **_fish(("forelle", "forellen"), "räucherforelle"),
         **_fish(("makrele", "makrelen"), "makrelenfilet geräuchert"),
         **_fish(("fisch",), "räucherfisch"),
+        **_fish(_COALFISH, "geräucherter seelachs"),
         "speck": "räucherspeck",
         "fleisch": "räucherfleisch",
     },
@@ -131,8 +142,12 @@ _FORMS: dict[str, dict[str, str]] = {
     },
     "gebeizt": {
         **_fish(("fisch",), "gebeizter fisch"),
+        **_fish(_COALFISH, "gebeizter seelachs"),
     },
-    "gesalzen": _fish(("fisch",), "gesalzene fische"),
+    "gesalzen": {
+        **_fish(("fisch",), "gesalzene fische"),
+        **_fish(_COALFISH, "gesalzener seelachs"),
+    },
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
 }
@@ -187,12 +202,16 @@ def _kept_meat(text: str) -> str | None:
 
 
 def without_kept_state(name: str) -> str:
-    """The meat a line is about, without how it is kept ("mariniertes rindfleisch").
+    """The meat or fish a line is about, without how it is kept ("mariniertes rindfleisch",
+    "gesalzene fische").
 
-    Titles say "Rindsragout", so only the meat itself can match them.
+    Titles say "Rindsragout" and "Fischcurry", so only the food itself can match them.
     """
-    *kept, meat = name.split() or [""]
-    return meat if _MEAT_RE.fullmatch(meat) and _KEPT_WORDS.issuperset(kept) else name
+    *kept, food = name.split() or [""]
+    if _MEAT_RE.fullmatch(food) and _KEPT_WORDS.issuperset(kept):
+        return food
+    is_fish = food in ("fisch", "fische") or food.endswith(tuple(fish for fish, _ in _FISH_ENDINGS))
+    return food if is_fish and _KEPT_FISH_WORDS.issuperset(kept) else name
 
 
 def form_in_front(text: str) -> str:
@@ -206,7 +225,7 @@ def form_in_front(text: str) -> str:
     if match is None:
         return text
     method = _method(match["cured"] or match["kept"])
-    if method == "gesalzen" and is_seasoned(text[match.end() :]):
+    if method == "gesalzen" and is_seasoned_or_cooked(text[match.end() :]):
         return text
     food = match.group(1).lower()
     return _FORMS[method].get(food) or _kept_fish(food, method) or text
@@ -221,12 +240,26 @@ _SEASONING_STEP_RE = re.compile(
 _PEPPER_RE = re.compile(r"\bpfeffer\b", re.IGNORECASE)
 _LEFT_OUT_RE = re.compile(r"\b(?:ohne|kein\w*|nicht)\b[^,;]*", re.IGNORECASE)
 
+# The dish goes on after the salt, unless the salt is soaked out first: that is done to salted fish.
+_SOAKED_RE = re.compile(r"\b(?:gew(?:ä|ae)ssert|entsalzt|eingeweicht)\b", re.IGNORECASE)
+_COOKED_RE = re.compile(
+    r"\b(?:(?:an|kurz|scharf)?gebraten|gebacken|(?:ü|ue)berbacken|gegrillt|grilliert|frittiert|gegart"
+    r"|ged(?:ü|ue)nstet|ged(?:ä|ae)mpft|pochiert|(?:be)?mehliert|paniert|gewendet|gew(?:ä|ae)lzt"
+    r"|betr(?:ä|ae)ufelt|bestreut|best(?:ä|ae)ubt|bestrichen)\b",
+    re.IGNORECASE,
+)
+_IN_CAPITALS_RE = re.compile(r"\b[A-ZÄÖÜ]{2,}\b")
 
-def is_seasoned(note: str) -> bool:
-    """Whether a note names pepper or spice: salt next to it is what the cook adds, no curing."""
+
+def is_seasoned_or_cooked(note: str) -> bool:
+    """Whether a note names pepper, spice or a cooking step: salt next to it is what the cook
+    adds, no curing."""
+    note = _IN_CAPITALS_RE.sub(lambda word: word[0].lower(), note)
+    said = _LEFT_OUT_RE.sub("", note)
     return (
         _SEASONING_STEP_RE.search(note) is not None
-        or _PEPPER_RE.search(_LEFT_OUT_RE.sub("", note)) is not None
+        or _PEPPER_RE.search(said) is not None
+        or (_COOKED_RE.search(said) is not None and _SOAKED_RE.search(said) is None)
     )
 
 
