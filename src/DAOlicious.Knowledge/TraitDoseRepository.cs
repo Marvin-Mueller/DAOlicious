@@ -19,6 +19,9 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
+    /// <summary>Unit only powders have a weight for (a pinch of a liquid or a fruit is no measure).</summary>
+    private const string PinchUnit = "prise";
+
     /// <summary>Prefix of the key a dried form of a canonical name is stored under.</summary>
     private const string DriedPrefix = "getrocknete ";
 
@@ -53,9 +56,10 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
 
     /// <summary>
     /// The ingest strips qualifiers ("Aprikosen, getrocknet" becomes "aprikose"), so a raw line
-    /// that marks a dried or candied form must not take the fresh value: it takes the entry
+    /// that marks a dried, ground or candied form must not take the fresh value: it takes the entry
     /// "getrocknete &lt;name&gt;" when there is one, otherwise none (unknown, always counts).
     /// A canonical name that already names the dried form ("trockenaprikosen") is used as it is.
+    /// So is a powder: "Zwiebelpulver (getrocknet)" is no drier than "Zwiebelpulver".
     /// A candied form has no value at all.
     /// </summary>
     public DoseContent? Lookup(string canonicalName, string rawText)
@@ -64,11 +68,13 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
         ArgumentNullException.ThrowIfNull(rawText);
         var key = TraitMatcher.Fold(canonicalName);
         var raw = TraitMatcher.Fold(rawText);
-        return (HasMarker(raw, _candiedMarkers), HasMarker(raw, _driedMarkers) && !HasMarker(key, _driedMarkers)) switch
+        var food = _foods.GetValueOrDefault(key);
+        var isDryItself = HasMarker(key, _driedMarkers) || food?.GramsPerUnit.ContainsKey(PinchUnit) == true;
+        return (HasMarker(raw, _candiedMarkers), HasMarker(raw, _driedMarkers) && !isDryItself) switch
         {
             (true, _) => null,
             (_, true) => _foods.GetValueOrDefault(DriedPrefix + key),
-            _ => _foods.GetValueOrDefault(key),
+            _ => food,
         };
     }
 
