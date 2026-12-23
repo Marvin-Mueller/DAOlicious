@@ -108,6 +108,7 @@
         .tabbar,
         .section-dock,
         .sheet,
+        .more-menu,
         .finder,
         .fsearch,
         .cook__top,
@@ -128,6 +129,7 @@
             mask-image: none;
         }
         .topbar::before { inset: 0; }
+        .more-menu[popover] { border: 1px solid CanvasText; }
 
         /* Progress: how far it is lies in the fill alone. */
         .progress,

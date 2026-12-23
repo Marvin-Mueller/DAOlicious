@@ -25,8 +25,12 @@
     // The kind of move, decided from the navigation only (plan look-and-feel, "Which move").
     // from/to: paths; popped: back/forward button or swipe; inBars: the tap was in the tab bar or
     // the top bar (places, not steps); inTabs: the tap was a tab (a cross-fade while the tab
-    // pill slides over, prototype). Pure, mirrored by e2e/tests/page-motion.spec.ts.
-    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false } = {}) => {
+    // pill slides over, prototype); inSeg: the tap was a segment of a segmented control on the
+    // page (a cross-fade while its knob glides, also between two views of one page); inSheet: the
+    // tap was a choice in an open sheet that leads back to this page. Pure, mirrored by e2e/tests/page-motion.spec.ts.
+    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false, inSheet = false } = {}) => {
+        if (inSheet && !popped) return 'none';
+        if (inSeg && !popped) return 'seg';
         if (from === to) return 'none';
         if (inTabs && !popped) return 'tab';
         if (isCooking(to) && !isCooking(from)) return 'rise';
@@ -50,7 +54,12 @@
     window.addEventListener('popstate', () => { popped = true; setTimeout(() => { popped = false; }); }, true);
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
+        // A choice in an open sheet comes back to this page, straight or by way of an address that
+        // stores it (returnUrl): the sheet stays, nothing moves.
+        const back = link?.closest('[popover]') ? new URL(link.href).searchParams.get('returnUrl') : null;
+        const inSheet = back !== null && new URL(back, location.href).pathname === location.pathname;
+        const inSeg = !!link?.closest('.segmented') && !link.closest('[popover]');
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -179,7 +188,7 @@
         // Blazor can announce the navigation from its own popstate listener, before ours ran:
         // the event being handled tells it too.
         const traversed = popped || window.event?.type === 'popstate';
-        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false });
+        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
             keepQuery(from, shownSearch);
