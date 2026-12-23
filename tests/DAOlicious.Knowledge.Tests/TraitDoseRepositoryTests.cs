@@ -125,6 +125,33 @@ public class TraitDoseRepositoryTests
     }
 
     [Theory]
+    [InlineData("knoblauch", "2 g Knoblauch", DoseClass.Small)] // fresh: 0.09 g per serving
+    [InlineData("knoblauch", "2 g Knoblauch, gemahlen", DoseClass.Large)] // dry: 0.44 g
+    [InlineData("knoblauch", "2 g Knoblauch (Pulver)", DoseClass.Large)]
+    [InlineData("knoblauch", "2 g Knoblauch, granuliert", DoseClass.Large)]
+    [InlineData("knoblauch", "2 g Knoblauch, getrocknet", DoseClass.Large)]
+    [InlineData("zwiebelpulver", "2 g Zwiebelpulver (getrocknet)", DoseClass.Large)]
+    [InlineData("mehl", "2 g Mehl, fein gemahlen", DoseClass.Small)] // flour is ground anyway
+    public void Embedded_GroundLine_NeverTakesTheFreshValue(string canonical, string raw, DoseClass expected)
+    {
+        var classes = TraitDoseRule.Classify(
+            FoodTraits.Fructans, new Quantity(2, "g"), 4, Embedded.Lookup(canonical, raw), Embedded.Thresholds);
+
+        Assert.Equal(expected, classes![FoodTraits.Fructans]);
+    }
+
+    [Fact]
+    public void Embedded_PinchesOfGarlicAndOnionPowder_AddUp()
+    {
+        string[] powders = ["Knoblauchpulver", "Zwiebelpulver"];
+        var lines = powders.Select(p => new DoseLine(FoodTraits.Fructans, new Quantity(1, "Prise"), Embedded.Lookup(p))).ToList();
+
+        var classes = TraitDoseRule.ClassifyRecipe(lines, 4, Embedded.Thresholds);
+
+        Assert.All(classes, c => Assert.Equal(DoseClass.Large, c![FoodTraits.Fructans]));
+    }
+
+    [Theory]
     [InlineData("pflaume", "Pflaumen, getrocknet", 6.6)]
     [InlineData("aprikosen getrocknet", "Aprikosen getrocknet", 4.6)]
     [InlineData("pflaumen getrocknet", "Pflaumen getrocknet", 6.6)]
@@ -154,11 +181,15 @@ public class TraitDoseRepositoryTests
     [InlineData("Mehl")]
     [InlineData("Weizenmehl")]
     [InlineData("Weißmehl")]
+    [InlineData("Knoblauchpulver")]
+    [InlineData("Knoblauch-Pulver")]
+    [InlineData("Zwiebelpulver")]
+    [InlineData("Zwiebelgranulat")]
     public void Embedded_KnowsFructanFoods(string name) =>
         Assert.True(Embedded.Lookup(name)!.GramsPer100G[FoodTraits.Fructans] > 0);
 
     [Theory]
-    [InlineData("Knoblauchpulver")]
+    [InlineData("Knoblauchsalz")] // mostly salt, in varying shares
     [InlineData("Dinkelmehl")]
     [InlineData("Vollkornmehl")]
     [InlineData("Zwiebel")]
@@ -175,6 +206,17 @@ public class TraitDoseRepositoryTests
     [InlineData(1, "Prise", "Mehl", 4, DoseClass.Small)] // 0.4 g flour: next to no fructans
     [InlineData(1, "Prise", "Knoblauch", 4, DoseClass.Unknown)] // a pinch is a measure only for powders
     [InlineData(1, "Msp", "Mehl", 4, DoseClass.Small)]
+    [InlineData(1, "Prise", "Knoblauchpulver", 4, DoseClass.Small)] // 0.5 g (upper bound) over 4: 0.11 g fructans
+    [InlineData(1, "Prise", "Knoblauchpulver", 2, DoseClass.Large)] // 0.22 g per serving
+    [InlineData(2, "Prise", "Knoblauchpulver", 4, DoseClass.Large)]
+    [InlineData(1, "Msp", "Knoblauchpulver", 4, DoseClass.Small)]
+    [InlineData(1, "TL", "Knoblauchpulver", 4, DoseClass.Large)] // 0.76 g per serving
+    [InlineData(1, "Prise", "Zwiebelpulver", 4, DoseClass.Small)] // 0.4 g over 4: 0.09 g
+    [InlineData(1, "Prise", "Zwiebelpulver", 2, DoseClass.Large)] // 0.17 g per serving
+    [InlineData(1, "TL", "Zwiebelpulver", 4, DoseClass.Large)]
+    [InlineData(1, "EL", "Zwiebelpulver", 12, DoseClass.Large)]
+    [InlineData(1, "Prise", "Knoblauchgranulat", 4, DoseClass.Unknown)] // granules: no weight per pinch
+    [InlineData(2, "g", "Zwiebelgranulat", 4, DoseClass.Large)]
     public void Embedded_Fructans_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
     {
         var classes = TraitDoseRule.Classify(
