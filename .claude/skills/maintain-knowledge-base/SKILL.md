@@ -92,8 +92,11 @@ Keep the groups and comment headers in the files.
    (own recipes, rated per audience and per single trait): check every diff by hand, then
    regenerate with `DAO_UPDATE_GOLDEN=1 dotnet test tests/DAOlicious.Ingest.Cli.Tests`.
    A new trait needs a golden recipe it changes (`GoldenSet_CoversEveryTrait`).
-5. Mention it in user-friendly words in a new changelog fragment `changelog.d/<slug>.md`
+5. `scripts/rating-diff.py --foods "<name>,<neighbours>"` rates real wordings with `master` and
+   with your change and lists every line that got milder. Fix LOST and GAP GONE before the
+   review, or say in the PR why they are right.
+6. Mention it in user-friendly words in a new changelog fragment `changelog.d/<slug>.md`
    with `kind: improved` or `fixed` ("Oat milk is now suggested as a substitute for
    milk", plus German and Spanish; format in `changelog.d/README.md`).
-6. Existing recipes on the server are re-scored automatically at startup after the
+7. Existing recipes on the server are re-scored automatically at startup after the
    deploy (ADR 0019). No note to the maintainer needed, nothing to tap.

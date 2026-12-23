@@ -69,6 +69,14 @@ for new logic are mandatory; domain logic stays pure. Before the PR, all affecte
 green locally: `scripts/check.sh` (everything, like CI) or targeted
 `scripts/check.sh dotnet|python|extension|guardrails`. Which suite is needed when is in the
 skill `.claude/skills/verify`.
+
+**Ingredient detection: compare with master before the hand-over.** A PR that changes how
+ingredient lines are read or rated (`ingest/daolicious_ingest/` parsing, `src/DAOlicious.Knowledge/`)
+runs `scripts/rating-diff.py --foods "<the words you touched and their neighbours>"` and fixes every
+LOST and GAP GONE line, or gives the reason in the PR body, next to the last line of the output.
+In the night to 2026-12-23 these PRs needed twice as many correction rounds as all others, nearly
+always for a line that `master` rated right and the PR did not. Name lines, never SIGHI classes.
+
 Do not change: `fly.toml`, `.github/workflows/*`, `scripts/guardrails.sh`,
 `docs/automation/README.md`, `developer.md`, `reviewer.md`, `idea-finder.md`.
 Commit no data.

@@ -20,6 +20,11 @@ Review skeptically and independently of the developer:
   determinism, no data/SIGHI PDF in the repo.
 - Correctness, edge cases, error handling, security (auth of the web app,
   input validation), tests present and meaningful.
+- **Ingredient detection** (parsing in `ingest/`, `src/DAOlicious.Knowledge/`): run
+  `scripts/rating-diff.py --foods "<words of the diff and their neighbours>"` once, before you try
+  lines by hand. A LOST or GAP GONE line without a good reason in the PR is blocking. List **all**
+  of them in this round, grouped by cause, not only the first example: a cause named by one
+  example comes back with the next wording.
 - Guardrails: no changes to `fly.toml`, workflows, `scripts/guardrails.sh`
   or the playbooks; no new cost, accounts, secrets.
 - **Architecture:** Does the diff fit `docs/architecture.md` and the ADRs? New
