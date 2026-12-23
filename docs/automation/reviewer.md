@@ -54,12 +54,14 @@ label alone is no lock, because two runs can set it in the same second. For ever
    heartbeat), wait 5 seconds and read the PR's comments again. An older unreleased
    `auto-lock run=rev-…` of another run from the last 60 minutes wins (developer locks are
    covered by the label): edit yours to `<!-- auto-lock released run=rev-<id> -->` and take the next PR.
-2. If the comments hold a verdict for the current head SHA from another run, do not judge
+2. If the comments hold a verdict by `Marvin-Mueller` (README, "Whom the automation trusts";
+   a comment by anyone else is no verdict) for the current head SHA from another run, do not judge
    it again: release the lock and take the next PR. If that verdict has a line
    `rerun <run id> when finished` and the run is finished and still red on its first attempt, start its
-   failed jobs again first (section 2, step 1). Exception: an `approve` for the head whose PR is
-   still open without auto-merge (its run ended before the merge). Keep the lock, do not
-   review again and go straight to step 4, unless the verdict has a line `Merge refused`.
+   failed jobs again first (section 2, step 1). Exception: such an `approve` for the head
+   whose PR is still open without auto-merge (its run ended before the merge). Keep the lock,
+   set `auto:in-progress`, re-read head and comments as in point 3, do not review again and go to
+   section 2, step 4, unless the verdict has a line `Merge refused`.
 3. Set `auto:in-progress` and review. **Right before** you post a verdict, merge or turn on
    auto-merge, read the head SHA and the comments once more: a `changes` verdict of another
    run for this SHA always wins over your approval, then neither merge nor turn on auto-merge.
@@ -108,10 +110,13 @@ Never drop, soften or overrule a finding. **The reviewer only judges, you merge:
 reviewers are back, start the re-runs they name (section 2, step 1), then take each `approve`
 through step 4, one PR after the other, each merge as its own single command. Keep the merge out
 of the prompt: with it in there, auto mode refused 6 of 16 reviewer starts on 2026-12-23, before
-that 0 of 14. **If a merge is refused**, do not try it again or another way: send PR, head SHA and
+that 0 of 14. **If auto mode refuses a merge** (a GitHub
+API error or a conflict is no refusal, step 4 covers those), do not try it again or another way: send PR, head SHA and
 reason to the project coordinator (`message_coordinator`; without that tool, in your final
 message), add the line `Merge refused, waiting for the maintainer.` to the verdict comment, so
-that no later run tries it again, and release the PR; the approval stays valid.
+that no later run tries it again, set `auto:needs-human` (triage and start budget then stop
+counting the PR) and release it; the approval stays valid. Only when the coordinator sends the
+maintainer's own approval, try once more, and after the merge remove the line and the label.
 For `head moved`, release the PR for the next run. A verdict text a reviewer could not post,
 you post unchanged. If a subagent fails or gives no clear verdict, start it once more; after that
 release the PR for the next run. Light reviews (backlog PRs, deltas of a `master` merge) and
@@ -155,9 +160,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    (`gh api -X POST repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write
    a note instead of a blocking finding, and judge the rest as usual; the merge still waits for
    green. GitHub allows it only once the whole run is finished: if it still runs when your run
-   ends, the next run finds the line `rerun <run id> when finished` in the verdict (in a light
-   review you write it yourself)
-   (section 1, lock step 2). Red again: blocking. Checks still running: **review right away
+   ends, the next run finds the line `rerun <run id> when finished` in the verdict
+   (section 1, lock step 2). In a light review you write that line yourself. Red again: blocking. Checks still running: **review right away
    anyway** (steps 2 and 3), only the merge waits for CI (step 4).
 2. **Review thoroughly**, skeptical and independent of the developer: a fresh subagent per
    PR follows [reviewer-checklist.md](reviewer-checklist.md) (section 1, "One fresh reviewer
