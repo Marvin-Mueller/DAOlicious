@@ -96,6 +96,7 @@
     }.OfType<string>());
 
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
+    private ILookup<int, PortionNote> _portions = Enumerable.Empty<PortionNote>().ToLookup(_ => 0);
     private IReadOnlySet<int> _leftOut = new HashSet<int>();
     private List<IReadOnlyList<AdaptedSegment>> _steps = [];
     private List<string> _notes = [];
@@ -103,7 +104,8 @@
     protected override void OnParametersSet()
     {
         var text = Entry.Text;
-        _marks = IngredientMarks.Match(text.Ingredients, text.Flags);
+        _marks = SplitLines.Marks(text, Entry.Splits);
+        _portions = PortionNotes.ByStep(T, text, _marks, Entry.Splits, [], Entry.Factor);
         _leftOut = LeftOutLines.IndexesOf(text, Entry.Splits.Keys);
         // A written version's steps already read right, so nothing is marked in them.
         var leftOutNames = Entry.Written is null ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(text, Entry.Party.People, Entry.Party.Guests)) : [];
@@ -170,18 +172,9 @@
         }
     }
 
-    // The step adds the line for everyone, so whoever cooks from paper reads it there. A written
-    // version has its own steps, the split's step number is the original's: its line says it.
+    // The step adds the line for everyone, so whoever cooks from paper reads it there.
     private bool SaidAtStep(PickedSplit split) =>
-        Entry.Written is null && split.Point.Step >= 1 && split.Point.Step <= Entry.Text.Instructions.Count;
-
-    private IEnumerable<string> SplitsAt(int step) =>
-        from marked in Entry.Text.Ingredients.Index()
-        let flag = _marks[marked.Index]
-        where flag is not null && Entry.Splits.ContainsKey(flag)
-        let split = Entry.Splits[flag]
-        where SaidAtStep(split) && split.Point.Step == step
-        select SplitLines.TakeOutText(T, marked.Item, flag, split, Entry.Factor);
+        SplitLines.SaidAtStep(split, Entry.Text.Instructions.Count);
 
     private RenderFragment Ingredients => __builder =>
     {
@@ -213,9 +206,9 @@
                 {
                     <li>
                         <div>
-                            @foreach (var split in SplitsAt(index + 1))
+                            @foreach (var (text, gets) in _portions[index + 1])
                             {
-                                <p class="menu-recipe__split">@split</p>
+                                <p class="menu-recipe__split">@text@(gets is null ? "" : " " + gets)</p>
                             }
                             @StepText(step)
                         </div>

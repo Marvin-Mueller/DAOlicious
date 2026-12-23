@@ -85,7 +85,15 @@ public static class RecipeVariantEndpoints
         }
 
         var settings = audience.Settings;
-        var adapted = AdaptedRecipe.For(original.EvaluatedFor(settings));
+        var evaluated = original.EvaluatedFor(settings);
+        // A written version replaces its lines for the whole table, so it cannot show a portion taken
+        // out: while one is picked, the page adapts the recipe line by line, as the shopping list buys it.
+        if (SplitLines.Picked(evaluated, audience.People).Count > 0)
+        {
+            return WrittenVariantState.Nothing;
+        }
+
+        var adapted = AdaptedRecipe.For(evaluated);
         var variants = recipes.Variants(id);
         return WrittenVariantState.For(
             id, adapted, variants, v => v.On(original).EvaluatedFor(settings).Verdict,
