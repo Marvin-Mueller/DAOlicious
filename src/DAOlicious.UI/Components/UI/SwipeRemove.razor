@@ -19,10 +19,10 @@ else
     /// <summary>Id of the form that removes the row; null = the row cannot be removed here.</summary>
     [Parameter] public string? Form { get; set; }
 
-    /// <summary>The form's field that names the row.</summary>
-    [Parameter] public string Name { get; set; } = "id";
+    /// <summary>Field in which the button names the row to a form shared by many; null when the form is the row's own and says so itself.</summary>
+    [Parameter] public string? Name { get; set; }
 
-    /// <summary>The row's id in that field.</summary>
+    /// <summary>The row's id.</summary>
     [Parameter] public string Value { get; set; } = "";
 
     /// <summary>Word on the underlay ("Entfernen").</summary>

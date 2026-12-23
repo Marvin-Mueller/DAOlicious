@@ -3,7 +3,7 @@
 @* One diary entry (prototype): time, the recipe's photo, what it was and its traffic light for the
    person. What can be done with an entry comes in through the slot. *@
 <li>
-<SwipeRemove Form="@(Row.Entry is null ? null : RemoveForm)" Value="@(Row.Entry?.Id ?? "")" Text="@T["Diary.Delete.Row"]">
+<SwipeRemove Form="@(Row.Entry is null ? null : RemoveForm)" Name="id" Value="@(Row.Entry?.Id ?? "")" Text="@T["Diary.Delete.Row"]">
     <div class="diary-item @(Row.Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
         <span class="diary-item__time">@(Row.Time?.ToString("t", T.Language.Culture) ?? "")</span>
         @if (Photos && Recipe is not null)

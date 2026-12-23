@@ -11,6 +11,10 @@
     const text = key => document.getElementById('dao-texts')?.dataset[key] ?? '';
     const pathOf = form => new URL(form.getAttribute('action'), location.href).pathname;
     const forms = () => [...document.querySelectorAll('form[data-removable]')];
+    const dropOf = form => (form.dataset.removableDrop ?? '').split(' ').filter(Boolean);
+    // Where something was removed: { page, drop } by path. The last row takes its form along, and
+    // the page still has to follow when the undo is through.
+    const removedHere = new Map();
     // By id each time: a re-render patches rows by position, so an element can become its neighbour's.
     const rowOf = id => document.querySelector(`[data-remove-row="${CSS.escape(id)}"]`)?.closest('li');
 
@@ -66,6 +70,7 @@
         if (!row || !say(true)) return; // nothing to take away, or the browser keeps nothing: a plain post
         e.preventDefault();
         e.stopImmediatePropagation();
+        removedHere.set(path, { page: location.pathname, drop: dropOf(form) });
         try { form.closest('[popover]:popover-open')?.hidePopover(); } catch { /* no popover support */ }
         moveFocus(row);
         hide(row, 'now');
@@ -88,10 +93,11 @@
     };
 
     window.addEventListener('dao:synced', e => {
-        const synced = forms().filter(form => e.detail.paths.includes(pathOf(form)));
-        if (synced.length === 0) return;
+        const path = e.detail.paths.find(p => removedHere.get(p)?.page === location.pathname);
+        const form = forms().find(f => e.detail.paths.includes(pathOf(f)));
+        if (!path && !form) return;
         e.preventDefault();
-        window.dao.refresh((synced[0].dataset.removableDrop ?? '').split(' ').filter(Boolean));
+        window.dao.refresh(path ? removedHere.get(path).drop : dropOf(form));
     });
     window.Blazor?.addEventListener('enhancedload', hideWaiting);
     hideWaiting();

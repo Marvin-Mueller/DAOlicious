@@ -18,7 +18,7 @@ test('Week plan: a dish swiped left goes at once, undo brings it back, its sheet
   await expect(meal).toBeVisible();
 
   await afterPost(page, async () => {
-    await swipeLeft(page.locator('[data-swipe-remove]', { has: meal }));
+    await swipeLeft(meal.locator('xpath=..'));
     await expect(meal).toBeHidden();
   });
   await expect(meal).toHaveCount(0);
