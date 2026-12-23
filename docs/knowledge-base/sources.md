@@ -124,7 +124,9 @@
   "mit oder ohne" describes only the food in front ("vegane Suppe mit oder ohne Parmesan" may hold milk); standing alone
   behind the comma or bracket after the optional food ("…, vegan") it holds for that food too. An "ohne" in front takes
   nothing away from an optional food that it would not take from one behind a "mit" ("Suppe ohne Fleisch mit oder ohne
-  Speck" may hold pork). Bones next to a cut of meat or fish are no meat of their own. The histamine
+  Speck" may hold pork). Bones next to a cut of meat or fish are no meat of their own. How a food is cut or kept, or where
+  it is from ("im Stück", "auf Zimmertemperatur", "aus Norwegen"), is no second food; a word behind "aus" counts only when it is a known one.
+  A swap settles the histamine only when no other food the line adds outside its name warns ("Butter oder Margarine ohne Salz, mit Tomaten"). The histamine
   entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,
   not as sugar). A qualifier behind that "mit" describes only the food it stands with ("Quiche ohne
   Speck mit veganer Sahne" keeps the milk of the quiche), and so does a species there ("Schnitzel

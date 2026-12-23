@@ -44,6 +44,8 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private (List<HistamineProfile> Rated, bool IsOpen) HistaminesIn(string text)
     {
+        // "Lachs aus Norwegen" says where the food is from, "Brot aus Roggen" what is in it.
+        text = OriginBehind().Replace(text, origin => NamesKnownFood(origin.Groups["origin"].Value) ? origin.Value : string.Empty);
         var parts = TraitMatcher.FoodsJoinedIn(text);
         if (parts.Count < 2)
         {
@@ -62,7 +64,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private (HistamineProfile? Histamine, bool IsOpen) HistamineOfPackedFood(string name)
     {
-        if (FoodInMedium.Parts(name) is not [var plain] || !FoodInMedium.NamesPackBehind(name))
+        if (FoodInMedium.Parts(name) is not [var plain] || !FoodInMedium.EndsWithPack(name))
         {
             return HistamineOfFood(name);
         }
@@ -146,7 +148,7 @@ public sealed partial class KnowledgeBase
         // Behind an "ohne" a word no list knows ("mit der Gabel zerdrückt") mostly is no food and leaves the line as it is.
         // A name with a "mit oder ohne" was never checked as a whole, so there it leaves it open.
         var isOptional = canonicalName.Contains(AddingWords.OptionalMark, StringComparison.Ordinal);
-        foreach (var added in TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)))
+        foreach (var added in OutsideName(canonicalName, rawText))
         {
             var (rated, isUnrated) = HistaminesIn(added.Name);
             warnings.AddRange(rated.Where(h => h.Class != ToleranceClass.WellTolerated));
@@ -155,6 +157,41 @@ public sealed partial class KnowledgeBase
 
         return (warnings, isOpen && !IsWorst(warnings));
     }
+
+    /// <summary>In small letters like every name: the patterns for a pack or a word behind the food know no others.</summary>
+    private static IEnumerable<AddedFood> OutsideName(string canonicalName, string rawText) =>
+#pragma warning disable CA1308 // lookup key is lower case by design
+        TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)).Select(a => a with { Name = a.Name.ToLowerInvariant() });
+#pragma warning restore CA1308
+
+    /// <summary>
+    /// A swap changes one food, so it settles the histamine of the line only when nothing else the line adds outside
+    /// its name warns: "Butter oder Margarine ohne Salz, mit Tomaten" keeps the tomatoes whichever fat is taken.
+    /// </summary>
+    private IReadOnlyList<Substitution> KeepingHistamineOutsideName(
+        IReadOnlyList<Substitution> swaps, string canonicalName, string rawText, CookingContext context)
+    {
+        if (rawText?.Contains("ohne", StringComparison.OrdinalIgnoreCase) is not true || neutral.IsNonFood(canonicalName))
+        {
+            return swaps;
+        }
+
+        var warning = OutsideName(canonicalName, rawText)
+            .Where(a => HistaminesIn(a.Name).Rated.Exists(h => h.Class != ToleranceClass.WellTolerated))
+            .Select(a => SingleSubstitutions(a.Name, a.Name, context).Select(s => s.ToDisplay).ToHashSet(StringComparer.OrdinalIgnoreCase))
+            .ToList();
+        return warning.Count == 0 ? swaps : [.. swaps
+            .Select(s => warning.Exists(own => !own.Contains(s.ToDisplay)) ? KeepingHistamine(s) : s)
+            .OfType<Substitution>()];
+    }
+
+    /// <summary>The swap without the histamine it settles; null when it settles nothing else.</summary>
+    private static Substitution? KeepingHistamine(Substitution swap) => swap.Fixes switch
+    {
+        { Histamine: true, Lactose: false, Traits: FoodTraits.None } => null,
+        { Histamine: true } fixes => swap with { Fixes = fixes with { Histamine = false } },
+        _ => swap,
+    };
 
     private static bool IsWorst(List<HistamineProfile> warnings) => warnings.Exists(h => h.Class == ToleranceClass.Avoid);
 
@@ -174,8 +211,12 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"(?:\s+(?:belegt|bestreut|bestrichen|betr(?:ä|ae)ufelt|(?:ü|ue)berbacken|(?:ü|ue)bergossen|gef(?:ü|ue)llt|gew(?:ü|ue)rzt|verfeinert|serviert|garniert"
         + @"|dekoriert|angerichtet|vermischt|gemischt|vermengt|verr(?:ü|ue)hrt|umwickelt|abgeschmeckt|gekocht|gegart|gebraten|gebacken|ger(?:ö|oe)stet|ged(?:ü|ue)nstet"
         + @"|ged(?:ä|ae)mpft|gerieben|geraspelt|gehobelt|gehackt|gemahlen|geschnitten|gew(?:ü|ue)rfelt|gesch(?:ä|ae)lt|zerdr(?:ü|ue)ckt|p(?:ü|ue)riert"
-        + "|fein|grob|frisch|roh|wahlweise|optional|in" + AddingWords.Shape + "))+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        + "|fein|grob|frisch|roh|wahlweise|optional|(?:in|[ai]m)" + AddingWords.Shape + "|" + AddingWords.OnNoFood + "))+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HarmlessWordsBehindFood();
+
+    /// <summary>What a food comes from, unless that is its pack.</summary>
+    [GeneratedRegex(@"\s+aus(?!\p{L})(?!" + FoodInMedium.PackWords + @")(?<origin>(?:\s+(?:de[rmn]|eine[rm]))?(?:\s+\p{L}+e[rnm])?\s+[\p{L}-]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OriginBehind();
 
     /// <summary>What else stands behind a food ("mit Tomaten fermentiert", "obendrauf", "vom Vortag") and hides its rating by the last word.</summary>
     [GeneratedRegex(@"\s+(?:\p{Ll}+(?:t|en)|obendrauf|natur|(?:als|vom)\s+\p{L}+)$", RegexOptions.CultureInvariant)]

@@ -153,6 +153,102 @@ public sealed class WithOrWithoutTests
         Assert.False(Knowledge.GapOf(name, name) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
     }
 
+    /// <summary>A second "ohne" at the end of the line leaves what stands in front of it as it is.</summary>
+    [Theory]
+    [InlineData("Quiche mit oder ohne Speck mit veganer Sahne ohne Zucker", FoodTraits.Soy | FoodTraits.TreeNuts | FoodTraits.Cashew)]
+    [InlineData("Suppe mit oder ohne Speck mit veganem Käse ohne Zucker", FoodTraits.Soy | FoodTraits.TreeNuts | FoodTraits.Gluten)]
+    [InlineData("Brot mit oder ohne Speck, mit veganem Käse (ohne Zucker)", FoodTraits.Soy | FoodTraits.TreeNuts)]
+    [InlineData("Hackfleisch mit oder ohne Zwiebeln mit Hühnerbrühe ohne Zusatzstoffe", FoodTraits.Pork | FoodTraits.MammalMeat)]
+    [InlineData("Schnitzel mit oder ohne Salz mit Hühnerbrühe ohne Zucker", FoodTraits.Pork | FoodTraits.MammalMeat)]
+    [InlineData("Schnitzel mit oder ohne Zwiebeln plus Hähnchenbrust, ohne Zucker", FoodTraits.Pork | FoodTraits.MammalMeat)]
+    public void LaterOhne_LeavesTheRestOpen(string line, FoodTraits open)
+    {
+        var match = Match(line);
+
+        Assert.Equal(open, match.MayContain & open);
+    }
+
+    [Fact]
+    public void LaterOhne_KeepsTheVeganCheeseFreeOfMilk() =>
+        Assert.False(Match("Suppe mit oder ohne Speck mit veganem Käse ohne Zucker").Contains.HasFlag(FoodTraits.Milk));
+
+    [Theory]
+    [InlineData(" ohne Zucker")]
+    [InlineData(", ohne Zucker")]
+    [InlineData(" (ohne Zucker)")]
+    public void LaterOhne_ChangesNoTrait(string ending)
+    {
+        string[] fronts = ["Suppe", "Schnitzel", "Hackfleisch", "Quiche", "Brot", "vegane Suppe", "Suppe ohne Fleisch"];
+        string[] optional = ["Speck", "Salz", "Käse", "Mandeln", "Rindfleisch"];
+        string[] added = ["mit veganem Käse", "mit veganer Sahne", "mit Hühnerbrühe", "plus Hähnchenbrust", "mit Wurst", "mit glutenfreien Nudeln",
+            "mit Tofu und Käse", "und mit veganem Käse", ", mit veganer Wurst", "auf Dinkelbrot"];
+        var lines =
+            from front in fronts from food in optional from more in added
+            select $"{front} mit oder ohne {food} {more}";
+
+        Assert.Empty(lines.Where(line =>
+        {
+            var (plain, longer) = (Match(line), Match(line + ending));
+            return (plain.Contains, plain.MayContain, plain.Lactose) != (longer.Contains, longer.MayContain, longer.Lactose);
+        }));
+    }
+
+    /// <summary>The tomatoes stay in the dish, whichever fat is taken and whatever the sauce is swapped for.</summary>
+    [Theory]
+    [InlineData("reis mit oder ohne butter oder margarine", "Reis mit oder ohne Butter oder Margarine, mit Tomaten")]
+    [InlineData("butter oder margarine ohne salz", "Butter oder Margarine ohne Salz, mit Tomaten")]
+    [InlineData("sojasauce ohne zucker", "Sojasauce ohne Zucker, mit Tomaten")]
+    public void Swap_KeepsTheHistamineOfAFoodOutsideTheName(string name, string line)
+    {
+        var swaps = Knowledge.FindAll(name, line, CookingContext.Any);
+        var ofTomatoes = Knowledge.FindAll("tomaten", "Tomaten", CookingContext.Any).Select(s => s.ToDisplay).ToHashSet();
+
+        Assert.NotEmpty(swaps);
+        Assert.DoesNotContain(swaps, s => s.Fixes?.Histamine is true && !ofTomatoes.Contains(s.ToDisplay));
+    }
+
+    [Fact]
+    public void Swap_StillSettlesTheHistamineNextToAWellToleratedFood()
+    {
+        var swaps = Knowledge.FindAll("tomaten oder gurken ohne haut", "Tomaten oder Gurken ohne Haut, mit Reis", CookingContext.Any);
+
+        Assert.Contains(swaps, s => s.Fixes?.Histamine is true);
+    }
+
+    /// <summary>Behind the name a food keeps its capitals, which change nothing.</summary>
+    [Theory]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Tomaten aus der Dose")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Tomaten im Glas")]
+    [InlineData("reis ohne salz", "REIS OHNE SALZ, MIT TOMATEN AUS DER DOSE")]
+    [InlineData("reis mit oder ohne butter", "Reis mit oder ohne Butter, mit Tomaten vom Vortag")]
+    [InlineData("reis mit oder ohne butter", "Reis mit oder ohne Butter, mit Tomaten Natur")]
+    public void CapitalsBehindTheName_ChangeNothing(string name, string line)
+    {
+        var small = line.ToLower(System.Globalization.CultureInfo.InvariantCulture);
+
+        Assert.Equal(Knowledge.LookupProfile(name, small)!.Histamine, Knowledge.LookupProfile(name, line)!.Histamine);
+        Assert.Equal(Knowledge.GapOf(name, small), Knowledge.GapOf(name, line));
+        Assert.Equal(Knowledge.LookupProfile("tomate")!.Histamine.Class, Knowledge.LookupProfile(name, line)!.Histamine.Class);
+    }
+
+    /// <summary>How the food in front is cut, kept or where it is from is no second food.</summary>
+    [Theory]
+    [InlineData("tomaten im stück ohne haut mit reis", "tomaten")]
+    [InlineData("tomaten am stück ohne haut mit reis", "tomaten")]
+    [InlineData("tomaten aus norwegen ohne haut mit reis", "tomaten")]
+    [InlineData("tomaten aus der region ohne haut mit reis", "tomaten")]
+    [InlineData("tomaten aus biologischem anbau mit oder ohne haut", "tomaten")]
+    [InlineData("tomaten auf zimmertemperatur mit oder ohne salz", "tomaten")]
+    [InlineData("tomaten auf eis ohne haut mit reis", "tomaten")]
+    [InlineData("reis auf vorrat ohne salz mit reis", "reis")]
+    public void OriginOrKeeping_LeavesTheRatingOfTheFood(string name, string food) =>
+        Shape_LeavesTheRatingOfTheFood(name, food);
+
+    /// <summary>A known food behind an "aus" is in the dish.</summary>
+    [Fact]
+    public void FoodBehindAus_StillCounts() =>
+        Assert.Equal(Knowledge.LookupProfile("tomaten")!.Histamine.Class, Knowledge.LookupProfile("reis aus tomaten ohne salz mit reis")!.Histamine.Class);
+
     /// <summary>Fish behind or in front of the "ohne" keeps its "buy fresh" mark next to a food of the same class without one.</summary>
     [Fact]
     public void BuyFreshMark_StaysInTheWellToleratedClass()

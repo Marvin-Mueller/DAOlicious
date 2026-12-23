@@ -232,11 +232,8 @@ public sealed partial class TraitMatcher
     private static List<(int Start, int End)> AddedFoods(AsideSplit part, int offset = 0)
     {
         var foods = OptionalFoods(part, offset);
-        if ((part.ExcludedAt ?? OptionalAt(part)) is not { } from)
-        {
-            return foods;
-        }
-
+        // An "ohne" at the end does not end what a "mit oder ohne" in front of it began ("mit oder ohne Speck mit veganem Käse ohne Zucker").
+        var from = Math.Min(part.ExcludedAt ?? part.Content.Length, OptionalAt(part) ?? part.Content.Length);
         foreach (Match match in AddedRegex().Matches(part.Content, from))
         {
             var added = match.Groups["added"];

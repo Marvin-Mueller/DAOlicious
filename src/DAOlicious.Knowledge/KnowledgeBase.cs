@@ -267,9 +267,11 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return AlternativesOf(AddingWords.Respell(canonicalName)) is { } alternatives
+        var name = AddingWords.Respell(canonicalName);
+        var swaps = AlternativesOf(name) is { } alternatives
             ? EitherOrSubstitutions(canonicalName, alternatives, context)
             : SingleSubstitutions(canonicalName, rawText, context);
+        return KeepingHistamineOutsideName(swaps, name, rawText, context);
     }
 
     private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)
