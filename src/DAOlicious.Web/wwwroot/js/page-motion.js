@@ -25,10 +25,11 @@
     // The kind of move, decided from the navigation only (plan look-and-feel, "Which move").
     // from/to: paths; popped: back/forward button or swipe; inBars: the tap was in the tab bar or
     // the top bar (places, not steps); inTabs: the tap was a tab (a cross-fade while the tab
-    // pill slides over, prototype); inSeg: the tap was a segment of a segmented control (a
-    // cross-fade while its knob glides, also between two views of one page). Pure, mirrored by
-    // e2e/tests/page-motion.spec.ts.
-    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false } = {}) => {
+    // pill slides over, prototype); inSeg: the tap was a segment of a segmented control on the
+    // page (a cross-fade while its knob glides, also between two views of one page); inSheet: the
+    // tap was a choice in an open sheet that leads back to this page. Pure, mirrored by e2e/tests/page-motion.spec.ts.
+    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false, inSheet = false } = {}) => {
+        if (inSheet && !popped) return 'none';
         if (inSeg && !popped) return 'seg';
         if (from === to) return 'none';
         if (inTabs && !popped) return 'tab';
@@ -53,7 +54,12 @@
     window.addEventListener('popstate', () => { popped = true; setTimeout(() => { popped = false; }); }, true);
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg: !!link.closest('.segmented'), row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
+        // A choice in an open sheet comes back to this page, straight or by way of an address that
+        // stores it (returnUrl): the sheet stays, nothing moves.
+        const back = link?.closest('[popover]') ? new URL(link.href).searchParams.get('returnUrl') : null;
+        const inSheet = back !== null && new URL(back, location.href).pathname === location.pathname;
+        const inSeg = !!link?.closest('.segmented') && !link.closest('[popover]');
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -75,13 +81,8 @@
     const uncookName = () => document.querySelectorAll('[data-move-cook]').forEach(el => { el.style.viewTransitionName = ''; delete el.dataset.moveCook; });
     const cookButton = () => document.querySelector('.section-dock__cook');
 
-    // The knob of a segmented control (js/seg-knob.js) glides between the two pages.
-    const knobName = 'seg-knob';
-    const unnameKnobs = () => document.querySelectorAll('.segmented__knob').forEach(el => { el.style.viewTransitionName = ''; });
-
     const finish = () => {
         unname();
-        unnameKnobs();
         uncookName();
         running = null;
     };
@@ -165,23 +166,6 @@
     // The page moves sideways only: two pages scrolled differently would otherwise also slide
     // up or down (the group morphs between their boxes). The group stays where the new page is
     // and the old picture keeps its height offset for the whole move.
-    const tabPill = () => document.querySelector('.tabbar .nav-item__pill');
-    const leadEdge = (group, from, to) => {
-        if (!from || !to || Math.abs(from.left - to.left) < 1) return;
-        const style = getComputedStyle(document.documentElement);
-        const duration = parseFloat(style.getPropertyValue('--dur-liquid'));
-        if (!(duration > 0)) return;
-        const easing = style.getPropertyValue('--ease-liquid').trim() || 'ease';
-        const rightwards = to.left > from.left;
-        const lead = rightwards ? { x: from.left, w: to.right - from.left } : { x: to.left, w: from.right - to.left };
-        const at = (x, y, w, h) => ({ transform: `translate(${x}px, ${y}px)`, width: `${w}px`, height: `${h}px` });
-        document.documentElement.animate([
-            at(from.left, from.top, from.width, from.height),
-            { ...at(lead.x, to.top, lead.w, to.height), offset: 0.4 },
-            at(to.left, to.top, to.width, to.height),
-        ], { duration, easing, pseudoElement: `::view-transition-group(${group})` });
-    };
-
     const keepLevel = transition => {
         const group = document.getAnimations().find(a => a.effect?.pseudoElement === '::view-transition-group(page)');
         const frames = group?.effect?.getKeyframes();
@@ -204,7 +188,7 @@
         // Blazor can announce the navigation from its own popstate listener, before ours ran:
         // the event being handled tells it too.
         const traversed = popped || window.event?.type === 'popstate';
-        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false });
+        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
             keepQuery(from, shownSearch);
@@ -236,18 +220,6 @@
         // The whole page of the cooking mode grows, not just its column: its bars come along.
         if (morph) cookName(move === 'rise' ? fromButton : document.querySelector('.main'));
 
-        // The tab pill stretches towards the new tab first, then its trailing edge follows (prototype).
-        const pillFrom = move === 'tab' && !reduced() ? tabPill()?.getBoundingClientRect() : null;
-        let pillTo = null;
-        // So does the knob of the segmented control that was tapped.
-        const segs = () => [...document.querySelectorAll('.segmented')];
-        const seg = move === 'seg' && !reduced() ? recentTap?.link?.closest('.segmented') : null;
-        const segIndex = seg ? segs().indexOf(seg) : -1;
-        const knobOld = seg?.querySelector(':scope > .segmented__knob:not([hidden])');
-        if (knobOld) knobOld.style.viewTransitionName = knobName;
-        const knobFrom = knobOld?.getBoundingClientRect() ?? null;
-        let knobTo = null;
-
         let timedOut = false;
         let early = false;
         const update = () => new Promise(resolve => {
@@ -263,16 +235,6 @@
                     uncookName();
                     cookName(move === 'rise' ? document.querySelector('.main') : cookButton());
                 }
-                if (pillFrom) pillTo = tabPill()?.getBoundingClientRect() ?? null;
-                if (knobFrom) {
-                    unnameKnobs();
-                    window.dao?.placeKnobs?.();
-                    const knob = segs()[segIndex]?.querySelector(':scope > .segmented__knob:not([hidden])');
-                    if (knob) {
-                        knob.style.viewTransitionName = knobName;
-                        knobTo = knob.getBoundingClientRect();
-                    }
-                }
                 resolve();
             };
         });
@@ -282,12 +244,7 @@
         // called `update`. There is nothing left to move from, and waiting for a landing that
         // is already over would freeze the screen for the whole --nav-wait.
         pending = () => { early = true; transition.skipTransition(); };
-        transition.ready.then(() => {
-            if (timedOut) { transition.skipTransition(); return; }
-            keepLevel(transition);
-            leadEdge('tab-pill', pillFrom, pillTo);
-            if (knobTo) leadEdge(knobName, knobFrom, knobTo);
-        }, () => { });
+        transition.ready.then(() => { if (timedOut) transition.skipTransition(); else keepLevel(transition); }, () => { });
         transition.finished.finally(() => { if (running === transition) finish(); });
     };
 

@@ -36,22 +36,18 @@ html:active-view-transition-type(back)::view-transition-old(page) { animation-na
 html:active-view-transition-type(back)::view-transition-new(page) { animation-name: page-drift-in; }
 
 /* Tabs: the page cross-fades in place and the active tab's pill slides to the new tab
-   (prototype); the pill carries its own name (css/shell.css). */
+   (prototype). The pill glides in the live bar (js/seg-knob.js), under the labels, so the bar
+   shows its new state at once. */
 html:active-view-transition-type(tab)::view-transition-old(page) { animation-name: page-fade-out; }
 html:active-view-transition-type(tab)::view-transition-new(page) { animation-name: page-fade-in; }
-html:active-view-transition-type(tab)::view-transition-group(tab-pill) {
-    animation-duration: var(--dur-liquid);
-    animation-timing-function: var(--ease-liquid);
-}
+html:active-view-transition-type(tab)::view-transition-old(tabbar) { display: none; }
+html:active-view-transition-type(tab)::view-transition-new(tabbar) { animation: none; }
 
-/* A segment of a segmented control: the page cross-fades briefly while the knob glides over
-   (js/seg-knob.js names it "seg-knob"). */
-html:active-view-transition-type(seg)::view-transition-old(page) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+/* A segment of a segmented control: the new page fades in over the old one, which stays opaque
+   until it is covered, so the parts they share do not dim. The knob glides in the live page
+   (js/seg-knob.js), under its labels. */
+html:active-view-transition-type(seg)::view-transition-old(page) { animation: page-fade-out var(--dur-fade) var(--ease) var(--dur-fade) both; }
 html:active-view-transition-type(seg)::view-transition-new(page) { animation: page-fade-in var(--dur-fade) var(--ease) both; }
-html:active-view-transition-type(seg)::view-transition-group(seg-knob) {
-    animation-duration: var(--dur-liquid);
-    animation-timing-function: var(--ease-liquid);
-}
 
 /* The cooking mode rises from below like a sheet and sinks back down when it closes. */
 /* Reduced motion: the pages cross-fade (--dur-fade stays above 0), nothing moves. */
