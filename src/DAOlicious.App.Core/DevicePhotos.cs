@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.App.Core;
 
 /// <summary>
-/// The recipe pictures on the device. A picture is loaded when a page first shows it and stays from
+/// The recipe pictures and profile photos on the device. A picture is loaded when a page first shows it and stays from
 /// then on, so it also shows without a connection. Pages ask <see cref="Shown"/> first: while a
 /// picture is not here and cannot come, they show what they show for a recipe without one.
 /// </summary>
@@ -14,6 +14,8 @@ public sealed class DevicePhotos
     /// same name, which nothing tells the device.
     /// </summary>
     internal static readonly TimeSpan Fresh = TimeSpan.FromDays(30);
+
+    private const string PersonPrefix = "person-";
 
     private readonly string _folder;
     private readonly AppApiClient _api;
@@ -111,7 +113,7 @@ public sealed class DevicePhotos
         }
     }
 
-    /// <summary>Deletes the pictures no recipe shows any more.</summary>
+    /// <summary>Deletes the pictures no recipe and no person shows any more.</summary>
     /// <param name="paths">The web paths of those still shown.</param>
     internal void KeepOnly(IEnumerable<string?> paths)
     {
@@ -120,6 +122,17 @@ public sealed class DevicePhotos
         {
             _missing.Clear();
             Delete([.. _kept.Where(file => !used.Contains(file))]);
+        }
+    }
+
+    /// <summary>Deletes the profile photos no person has any more; recipe pictures stay.</summary>
+    /// <param name="paths">The web paths of those still shown.</param>
+    internal void KeepOnlyPeople(IEnumerable<string?> paths)
+    {
+        var used = paths.Select(FileOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        lock (_gate)
+        {
+            Delete([.. _kept.Where(file => file.StartsWith(PersonPrefix, StringComparison.Ordinal) && !used.Contains(file))]);
         }
     }
 
@@ -146,9 +159,14 @@ public sealed class DevicePhotos
         }
     }
 
-    /// <summary>Its name on the device; both kinds lie in one folder. Null when the path is no recipe picture.</summary>
-    private static string? FileOf(string? path) =>
-        RecipePhotoPaths.Parse(path) is var (kind, name) ? (kind == RecipePhotoPaths.Own ? "own-" : "source-") + name : null;
+    /// <summary>Its name on the device; every kind lies in one folder. Null when the path is no picture.</summary>
+    private static string? FileOf(string? path) => RecipePhotoPaths.Parse(path) switch
+    {
+        (RecipePhotoPaths.Own, var name) => "own-" + name,
+        (RecipePhotoPaths.Person, var name) => PersonPrefix + name,
+        (_, var name) => "source-" + name,
+        null => null,
+    };
 
     private MemoryStream? Read(string file, out bool current)
     {

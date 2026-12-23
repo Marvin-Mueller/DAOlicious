@@ -13,6 +13,10 @@
         document.head.append(script);
     });
 
+    // A list that shows places ("1, 2, 3") counts again at once, not when the answer is in.
+    const count = list => list.querySelectorAll('[data-reorder-pos]').forEach((el, i) => { el.textContent = String(i + 1); });
+    const putBack = (list, before) => { list.append(...before); count(list); };
+
     // A drop the server has not confirmed yet: the list takes no other drag until then, and gets
     // its old order back when the save does not go through.
     let saving = null;
@@ -23,7 +27,7 @@
         watch.disconnect();
         delete list.dataset.saving;
         window.Sortable.get(list)?.option('disabled', false);
-        if (undo) list.append(...before);
+        if (undo) putBack(list, before);
     };
 
     const send = (list, form, row, to, before) => {
@@ -33,7 +37,7 @@
         let stopped = false;
         form.addEventListener('submit', e => { stopped = e.defaultPrevented; }, { once: true });
         form.requestSubmit();
-        if (stopped) { list.append(...before); return; }
+        if (stopped) { putBack(list, before); return; }
         // js/app.js takes "busy" off the form when the save failed or took too long; a page patch
         // does too, and is then followed by enhancedload, which has settled this already.
         const watch = new MutationObserver(() => {
@@ -60,6 +64,7 @@
             onStart: () => navigator.vibrate?.(8),
             onEnd: e => {
                 if (e.oldIndex === e.newIndex) return;
+                count(list);
                 const form = document.getElementById(list.dataset.reorderForm);
                 if (form) send(list, form, e.item, e.newIndex, before);
                 list.dispatchEvent(new CustomEvent('dao:reordered', { bubbles: true }));

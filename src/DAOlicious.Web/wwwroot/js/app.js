@@ -11,7 +11,7 @@
 //    when its field is left; a field marked
 //    data-submit-via="<button id>" sends that button's form with that button when it changes;
 //  - a form marked data-upload is sent as soon as files are chosen (photo import);
-//    photos in an input[data-resize] are shrunk in the browser first;
+//    photos in an input[data-resize] are shrunk in the browser first (to that many pixels);
 //    data-busy-timeout gives slow uploads more time before "failed" shows;
 //  - share boxes ([data-share-from]) offer the system share sheet and copying where the
 //    browser has them; a sheet marked data-open opens after the page loads;
@@ -65,6 +65,13 @@
     // Nor may a refresh the person did not start (quiet), before or after the message shows.
     let keptNotice = null;
     let shownAt = 0;
+    // An open sheet lies above everything in the page: over it the toast has to be a popover too.
+    const float = el => {
+        const covered = document.querySelector(':popover-open');
+        if (covered) el.popover = 'manual'; else el.removeAttribute('popover');
+        document.body.append(el);
+        if (covered) el.showPopover();
+    };
     const showError = (title, message, button, keep = false) => {
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
         const el = document.createElement('div');
@@ -78,7 +85,7 @@
         body.append(strong, document.createTextNode(message));
         el.append(body);
         if (button?.isConnected) (button.parentElement ?? button).before(el);
-        else document.body.append(el);
+        else float(el);
         keptNotice = keep || (quiet && !button) ? el : null;
         shownAt = performance.now();
     };
@@ -86,7 +93,7 @@
     // second announcement by a screen reader (the role is what makes it speak).
     const putBack = el => {
         el.removeAttribute('role');
-        document.body.append(el);
+        float(el);
         el.getAnimations().forEach(a => { a.currentTime = performance.now() - shownAt; });
     };
     // The next action makes a floating message old. On the window, because js/instant.js and
@@ -230,14 +237,14 @@
         }
     };
 
-    // Photos (input[data-resize]) are shrunk to at most 1600 px as JPEG before they are sent:
+    // Photos (input[data-resize]) are shrunk to at most 1600 px (or the number in the attribute) as JPEG before they are sent:
     // phone photos of 4-12 MB become a few hundred KB. Anything that cannot be decoded
     // (or a browser without canvas.toBlob) is sent as it is; the server checks it anyway.
     const maxSide = 1600;
-    const shrink = async file => {
+    const shrink = async (file, side) => {
         try {
             const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-            const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+            const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(bitmap.width * scale);
             canvas.height = Math.round(bitmap.height * scale);
@@ -278,7 +285,7 @@
         if (input.hasAttribute('data-resize') && window.DataTransfer) {
             input.closest('label')?.setAttribute('aria-busy', 'true'); // the form itself is marked on submit
             const files = new DataTransfer();
-            for (const file of input.files) files.items.add(await shrink(file));
+            for (const file of input.files) files.items.add(await shrink(file, Number(input.dataset.resize) || maxSide));
             input.files = files.files;
         }
         upload.requestSubmit();
@@ -324,7 +331,12 @@
     // where the person should land instead (e.g. their own settings after "that's me").
     const scrollToMarked = () => document.querySelector('[data-scroll-here]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
 
-    const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
+    // The mark is used up: a form that is kept over a re-render (data-permanent) would open it again.
+    const openMarkedSheet = () => {
+        const sheet = document.querySelector('[popover][data-open]:not(:popover-open)');
+        sheet?.showPopover();
+        sheet?.removeAttribute('data-open');
+    };
 
     // A form inside an open sheet (a chip, the guest stepper, a note) changes something and the
     // person goes on in the same sheet: it stays open after the enhanced re-render, together

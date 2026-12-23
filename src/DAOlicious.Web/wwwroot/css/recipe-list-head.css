@@ -38,6 +38,7 @@
    pill shows the chosen people as a small stack. */
 
 .avatar {
+    position: relative;
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -49,6 +50,13 @@
     font: var(--type-title-3);
     line-height: 1;
     transition: box-shadow var(--dur) var(--ease);
+}
+/* The photo covers the initial, which stays as the fallback. */
+.avatar__photo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: center / cover no-repeat;
 }
 .avatar--small {
     width: 1.5rem;
@@ -100,9 +108,39 @@
 a.person-pick { text-decoration: none; }
 .person-pick--add .avatar { background: var(--color-surface-2); color: var(--color-text); }
 .person-pick[aria-pressed="false"] .avatar { background: var(--color-surface-2); color: var(--color-text-2); }
+/* Not eating along: the photo steps back towards the surface, as the initial does. */
+.person-pick[aria-pressed="false"] .avatar__photo { filter: grayscale(0.8); }
+.person-pick[aria-pressed="false"] .avatar__photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-surface-2);
+    opacity: 0.4;
+}
 .person-pick[aria-disabled="true"] { cursor: default; }
 .person-pick:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
 .audience__people .audience__divider { display: none; }
+
+/* Opening the sheet deals the people out of the pill's small stack: each starts on the first
+   place of its row and glides to its own. A phone fits four beside each other. */
+@media (prefers-reduced-motion: no-preference) {
+    .sheet:popover-open .audience__people .person-pick {
+        animation: fan-out var(--dur-liquid) var(--ease-liquid) both;
+    }
+    .audience__people .person-pick:nth-of-type(4n + 2) { --place: 1; }
+    .audience__people .person-pick:nth-of-type(4n + 3) { --place: 2; }
+    .audience__people .person-pick:nth-of-type(4n) { --place: 3; }
+}
+/* The wide sheet holds seven. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+    .audience__people .person-pick:nth-of-type(5) { --place: 4; }
+    .audience__people .person-pick:nth-of-type(6) { --place: 5; }
+    .audience__people .person-pick:nth-of-type(7) { --place: 6; }
+}
+@keyframes fan-out {
+    from { transform: translateX(calc(var(--place, 0) * (-4.75rem - var(--space-2)))) scale(0.7); }
+}
 
 .audience__groups { display: grid; margin-top: var(--space-4); border-top: 1px solid var(--color-line); }
 .audience__group {

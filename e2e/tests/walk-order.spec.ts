@@ -8,6 +8,17 @@ import { dragRow } from './drag-row';
 
 const market = 'Quartiermarkt Demo';
 
+// Playwright calls a message visible that a sheet covers: ask the page what lies on top there.
+async function expectMessageOnTop(page: Page): Promise<void> {
+  const notice = page.locator('.notice--client');
+  await expect(notice).toBeVisible();
+  await expect.poll(() => notice.evaluate(el => {
+    (el as HTMLElement).style.pointerEvents = 'auto'; // a toast lets taps through, and so the hit test
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })).toBe(true);
+}
+
 test('Market sheet: a long list scrolls inside the sheet, its head stays reachable', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone height only');
   await page.goto('/shopping');
@@ -77,7 +88,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await page.context().setOffline(true);
   for (const from of [4, stored.length - 1]) {
     await dragRow(page, grips.nth(from), grips.nth(from - 2));
-    await expect(page.locator('.notice--client')).toBeVisible();
+    await expectMessageOnTop(page);
     expect(await order()).toEqual(stored);
   }
   await page.context().setOffline(false);
@@ -94,6 +105,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await afterPost(page, async () => {
     await dragRow(page, grips.nth(2), grips.nth(0));
     await expect(rows.first()).toHaveAttribute('data-department', 'other');
+    await expect(rows.first().locator('.walk-order__pos')).toHaveText('1'); // counted before the answer
     await dragRow(page, grips.nth(4), grips.nth(1));
     expect((await order())[4]).toBe(stored[4]);
     release();
@@ -141,6 +153,7 @@ base('Walking order: a drop that cannot be saved goes back', async ({ page }, in
   await dragRow(page, grips.nth(3), grips.nth(1));
   await refused;
   await expect.poll(order).toEqual(stored);
+  await expectMessageOnTop(page);
   await expect(page.locator('[data-saving]')).toHaveCount(0);
 
   await page.context().unroute('**/shopping/walk');

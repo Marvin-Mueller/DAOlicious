@@ -35,6 +35,7 @@ public static class ProfileSetup
     public static IEndpointRouteBuilder MapPeopleArea(this IEndpointRouteBuilder app)
     {
         _ = app.MapProfileEndpoints();
+        _ = app.MapPersonPhotoEndpoints();
         _ = app.MapFirstSetupEndpoints();
         return app;
     }

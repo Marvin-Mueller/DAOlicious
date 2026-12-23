@@ -65,7 +65,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 | Stage | Scope | Waits for | State |
 |---|---|---|---|
 | 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
-| 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
+| 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | done, see "Lock screen timers as built" |
 | 18e-3 `app-widgets` | Android: home screen widgets for today's dishes and the open shopping lines, in C# | 18c-4d | done, see "Home screen widgets as built" |
 | 18e-3b `app-widgets-iphone` | The same two widgets on the iPhone with WidgetKit, reading the same `HomeGlance` from an app group | 18e-2 (brings the widget extension) | open |
 | 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | done, see "Health apps as built" |
@@ -82,6 +82,30 @@ while it counts.
 - From Android 14 it can be swiped away on an unlocked phone. The timer goes on and rings.
 - No buttons: the page keeps the timers, so stopping one without the page would need a second
   owner. A tap opens the step.
+
+**Lock screen timers as built (18e-2).** From iOS 26.1 `TimerAlarms` hands a timer to AlarmKit instead of the
+notification centre: the system counts, draws the Live Activity and rings, also past the silent switch and a
+Focus. Older systems, the Mac and an alarm the system refuses keep the notification.
+
+- **Two parts in Swift**, one Xcode project `native/apple/Phone`. `DAOliciousAlarms` is a framework with four C
+  functions, because AlarmKit has no Objective-C side that .NET could bind; `Timers/LockScreenTimers.cs` calls
+  them. `DAOliciousWidgets` is the widget extension that draws the countdown; the home screen widgets (18e-3)
+  go into the same one, whose minimum iOS version then goes down.
+- **Build.** `BuildPhoneParts` in the app's project runs Xcode, `AddPhoneParts` hands the results to the .NET
+  SDK, which embeds and signs them. A device build needs a profile for `dev.daolicious.app.widgets` too (18g).
+- **One question.** Alarms have a permission of their own. Whoever refuses it is not asked for notifications
+  next; the page then rings while it is on screen.
+- **A new key per end time** (`CookAlarms.Key`): with another minute a timer becomes a new alarm, so it cannot
+  collide with the old one while the system is still taking that away.
+- **No pause or cancel on the lock screen,** for the same reason as on Android: the page keeps the timers. The
+  ring has the system's stop button; the finished timer stays in the app until it is dismissed there, as after
+  a notification. A tap opens the step.
+- The colour is the app's accent from `tokens.css`, handed over with each timer; the texts come from the page.
+- **Not seen yet: the countdown and the ring.** The iOS 27 simulator denies the permission without ever asking
+  (a [known fault](https://developer.apple.com/forums/thread/849449) of the simulator, iPhones ask). Checked in it
+  (run 51205969407): both Swift parts are in the app, C# and Swift hear each other, and after a refusal the
+  timers go on without an alarm. The question, the look on the lock screen and in the Dynamic Island, the ring on
+  silent, one more minute and the tap need a real iPhone at 18g.
 
 **Home screen widgets as built (18e-3).** Two widgets, "Today" (the day's dishes, each with the verdict
 for its own party and, unless only one person ever eats, whom that is) and "Shopping" (the open lines and how many there are). A tap opens the recipe, the
@@ -567,8 +591,8 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
 - A tap opens the step that started the timer, also when the app has to start first or cooking mode is
   already open on another step (`AppRoutes.NamesAPlace`, `daoDevice.jump`).
 - The sound is the page's chime of three rising notes, again after 5 and 10 seconds (`scripts/timer-sound.py`). On Android it
-  plays at the volume of the alarm clock. On an iPhone the silent switch and Focus still mute it; only
-  AlarmKit (iOS 26, Swift) gets past them, which belongs to the Live Activity of 18e.
+  plays at the volume of the alarm clock. On an iPhone the silent switch and Focus mute a notification; from
+  iOS 26.1 the system's alarm rings instead, see "Lock screen timers as built".
 - Android needs exact alarms (`USE_EXACT_ALARM`, below Android 13 `SCHEDULE_EXACT_ALARM`), which Google Play only
   allows for alarm, timer and calendar functions: declare the cooking timer at the store release (18g).
   Android forgets alarms when the phone restarts; a timer running then only shows in the app.
@@ -622,6 +646,7 @@ what to use instead, and the running timers with "+1 min" and cancel.
 - **Not seen yet:** phone and watch talking to each other. CI has no paired simulators, so that part is only compiled;
   the script's side is tested in the browser (`e2e/tests/app-watch-link.spec.ts`). It needs a look on a real pair at 18g.
   Then also check that a tap that felt like a failure, while the phone's page slept, is not carried out later.
+  And turn pages on both sides at once, and with the phone out of reach: both have to end on the same step.
   Not seen in a picture either: a step's remark, and the timer list's line about the iPhone being away.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the

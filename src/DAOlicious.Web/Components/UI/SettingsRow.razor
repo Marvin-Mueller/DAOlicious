@@ -1,4 +1,4 @@
-@* A row of the settings list: an icon in a soft tile (or a person's initial), title,
+@* A row of the settings list: an icon in a soft tile (or a person's round photo or initial), title,
    the current value in grey and a chevron. With Sheet it opens that sheet in place
    (popovertarget), with Href it opens a page. Every row looks the same either way. *@
 @if (Sheet is not null)
@@ -24,8 +24,8 @@ else
     /// <summary>Line icon in the tile.</summary>
     [Parameter] public string? Icon { get; set; }
 
-    /// <summary>Letter in the tile instead of an icon (people).</summary>
-    [Parameter] public string? Initial { get; set; }
+    /// <summary>A person instead of an icon: their round photo or initial.</summary>
+    [Parameter] public PersonProfile? Person { get; set; }
 
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
@@ -46,16 +46,20 @@ else
 
     [Parameter] public string? TestId { get; set; }
 
-    /// <summary>Your own person: the tile gets an accent ring and screen readers hear this
+    /// <summary>Your own person: the avatar gets an accent ring and screen readers hear this
     /// word ("Du") after the name. Null = someone else.</summary>
     [Parameter] public string? Me { get; set; }
 
+    private string TileClass => "settings-row__tile"
+        + (Person is null ? "" : " settings-row__tile--person")
+        + (Me is null ? "" : " settings-row__tile--me");
+
     private RenderFragment Body => __builder =>
     {
-        <span class="settings-row__tile@(Me is null ? "" : " settings-row__tile--me")" aria-hidden="true">
-            @if (Initial is not null)
+        <span class="@TileClass" aria-hidden="true">
+            @if (Person is not null)
             {
-                <span class="settings-row__initial">@Initial</span>
+                <Avatar Name="@Person.Name" Photo="@Person.Photo" />
             }
             else if (Icon is not null)
             {

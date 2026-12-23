@@ -1523,8 +1523,7 @@ fieldset.field > .field__label { padding: 0; }
     position: fixed;
     z-index: var(--z-toast);
     --toast-x: -50%;
-    left: 50%;
-    bottom: var(--tabbar-space);
+    inset: auto auto var(--tabbar-space) 50%; /* all four: as a popover (js/app.js) the browser sets them to 0 */
     width: min(calc(100% - 2 * var(--gutter)), var(--content-max));
     margin: 0;
     transform: translateX(var(--toast-x));

@@ -125,6 +125,25 @@ public sealed class AppDevicePhotosTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AProfilePhotoStaysOnTheDevice_AsLongAsThePersonHasIt()
+    {
+        await using var content = new MemoryStream(OwnPhoto);
+        var id = Home.People.GetAll()[0].Id;
+        _ = Home.PersonPhotos.Set(Home.People, id, content, OwnPhoto.Length);
+        var path = RecipePhotoPaths.OfPerson(Home.People.Find(id)!.Photo)!;
+
+        _ = await _data.SyncAsync();
+        Assert.Equal(OwnPhoto, await OpenAsync(path));
+        Home.Extras.SetDeleted("r1", DateTimeOffset.UtcNow);
+        _ = await _data.SyncAsync();
+        _ = Assert.Single(Files);
+
+        Home.PersonPhotos.Remove(Home.People, id);
+        _ = await _data.SyncAsync();
+        Assert.Empty(Files);
+    }
+
+    [Fact]
     public async Task SigningOutDeletesThePictures_AlsoOneStillOnItsWay()
     {
         _ = await _data.SyncAsync();
@@ -203,6 +222,8 @@ public sealed class AppDevicePhotosTests : IAsyncDisposable
     [Theory]
     [InlineData("/recipe-images/r1.jpg", "image/jpeg")]
     [InlineData("/recipes/photo/0a.webp", "image/webp")]
+    [InlineData("/profile/photo/0a.jpg", "image/jpeg")]
+    [InlineData("/profile/person/0a.jpg", null)]
     [InlineData("/recipe-images/../r1.jpg", null)]
     [InlineData("/recipe-images/a/r1.jpg", null)]
     [InlineData("/recipe-images/r1.jpg\n", null)]

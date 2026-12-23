@@ -19,11 +19,11 @@
     <div class="audience__groups">
         @foreach (var g in Groups)
         {
-            @GroupRow("group", g.Id, g.Name, [.. People.Where(p => g.MemberIds.Contains(p.Id)).Select(p => p.Name)], g.Id == GroupId)
+            @GroupRow("group", g.Id, g.Name, [.. People.Where(p => g.MemberIds.Contains(p.Id))], g.Id == GroupId)
         }
         @if (!Groups.Any(CoversEveryone))
         {
-            @GroupRow("all", "1", T["Audience.All"], [.. People.Select(p => p.Name)], IsEveryone && GroupId is null)
+            @GroupRow("all", "1", T["Audience.All"], People, IsEveryone && GroupId is null)
         }
     </div>
 }
@@ -72,11 +72,11 @@
 
     private static string Pressed(bool on) => on ? "true" : "false";
 
-    private RenderFragment GroupRow(string name, string value, string label, IReadOnlyList<string> members, bool on) => __builder =>
+    private RenderFragment GroupRow(string name, string value, string label, IReadOnlyList<PersonProfile> members, bool on) => __builder =>
     {
         <button type="submit" name="@name" value="@value" class="audience__group" aria-pressed="@Pressed(on)" @onclick="@(() => PickAsync(name, value))">
             <span class="audience__group-name">@label</span>
-            <AvatarStack Names="members" />
+            <AvatarStack People="members" />
             <Icon Name="check" Class="audience__group-check" />
         </button>
     };

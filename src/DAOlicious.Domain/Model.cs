@@ -321,6 +321,9 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, docs/plans/kids.md).</summary>
     public static bool MildByDefault(AgeGroup group) => group is AgeGroup.Toddler or AgeGroup.Small;
 
+    /// <summary>File name of the profile photo; null shows the initial.</summary>
+    public string? Photo { get; init; }
+
     /// <summary>
     /// Set when the person is a guest who answered an invitation for one meal (docs/features/guests.md);
     /// null for the household's own people (and in every older <c>profiles.json</c>).

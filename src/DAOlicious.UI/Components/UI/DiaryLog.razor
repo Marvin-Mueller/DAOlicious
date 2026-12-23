@@ -41,7 +41,7 @@
     private ElementReference _days;
 
     /// <summary>The people whose diary this account may see.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<(string Id, string Name)> People { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<(string Id, string Name, string? Photo)> People { get; set; } = [];
 
     /// <summary>Whose diary shows.</summary>
     [Parameter, EditorRequired] public (string Id, string Name) Person { get; set; }

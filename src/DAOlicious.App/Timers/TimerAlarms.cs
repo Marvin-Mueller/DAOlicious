@@ -29,9 +29,9 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
         try
         {
             var changes = CookAlarms.Plan(Known(), CookAlarms.Read(timers), Now);
-            foreach (var id in changes.Cancel)
+            foreach (var alarm in changes.Cancel)
             {
-                Cancel(id);
+                Cancel(alarm);
             }
 
             List<CookAlarm> set = [.. changes.Known.Except(changes.Set)];
@@ -115,7 +115,7 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
 
     private static partial bool RingsOnTime { get; }
 
-    private static partial void Cancel(string id);
+    private static partial void Cancel(CookAlarm alarm);
 
     private static partial Task<bool> AskAsync();
 

@@ -154,8 +154,8 @@ sorbitol, the FODMAP groups and the pollen kinds (swap-families-fodmap, sources 
   like "Sojamilch". Oat drink and oat cream carry gluten and nickel; Monash rates oat milk
   high at 250 ml but publishes no group, so no FODMAP trait (a known dose limit). Almond
   drink carries the tree nut and nickel, no FODMAP (Monash: almond milk low, unlike whole
-  almonds). Coconut milk, rice drink, oil and margarine carry nothing; plant butter, quark,
-  cream cheese and cheese "depend on the product" for soy, gluten or nuts.
+  almonds). Coconut milk, rice drink and oil carry nothing; margarine "depends on the
+  product" for soy, plant butter, quark, cream cheese and cheese for soy, gluten or nuts.
 - Gluten: quinoa, polenta, corn starch, rice flour and the gluten-free flour mix carry
   nothing; millet and gluten-free oats carry nickel; gluten-free bread and rolls "depend on the product"
   for soy and milk. Gluten-free bread can also hold inulin, chicory fibre or legume flour

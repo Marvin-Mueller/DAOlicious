@@ -6,7 +6,10 @@ using UserNotifications;
 
 namespace DAOlicious.App.Timers;
 
-/// <content>Local notifications of iPhone, iPad and Mac.</content>
+/// <content>
+/// iPhone and iPad from iOS 26.1: the system's own alarms, see <c>LockScreenTimers</c>. Before that,
+/// on the Mac and when the system refuses an alarm: local notifications.
+/// </content>
 public sealed partial class TimerAlarms
 {
     private const string UrlKey = "url";
@@ -23,21 +26,40 @@ public sealed partial class TimerAlarms
 
     private static partial bool RingsOnTime => true;
 
-    private static partial void Cancel(string id)
+    private static partial void Cancel(CookAlarm alarm)
     {
-        string[] ids = [RequestId(id)];
+#if IOS
+        LockScreenTimers.Cancel(CookAlarms.Key(alarm));
+#endif
+        string[] ids = [RequestId(alarm.Id)];
         UNUserNotificationCenter.Current.RemovePendingNotificationRequests(ids);
         UNUserNotificationCenter.Current.RemoveDeliveredNotifications(ids);
     }
 
-    private static async partial Task<bool> AskAsync()
+#if IOS
+    /// <summary>
+    /// One question at most: whoever refuses alarms is not asked for notifications next, but one allowed
+    /// before still rings.
+    /// </summary>
+    private static async partial Task<bool> AskAsync() => LockScreenTimers.IsAvailable
+        ? await LockScreenTimers.AskAsync() || await AreNotificationsHeardAsync()
+        : await AskForNotificationsAsync();
+
+    private static async partial Task<bool> IsHeardAsync() => LockScreenTimers.IsAllowed || await AreNotificationsHeardAsync();
+#else
+    private static partial Task<bool> AskAsync() => AskForNotificationsAsync();
+
+    private static partial Task<bool> IsHeardAsync() => AreNotificationsHeardAsync();
+#endif
+
+    private static async Task<bool> AskForNotificationsAsync()
     {
         var (granted, _) = await UNUserNotificationCenter.Current.RequestAuthorizationAsync(
             UNAuthorizationOptions.Alert | UNAuthorizationOptions.Sound);
         return granted;
     }
 
-    private static async partial Task<bool> IsHeardAsync()
+    private static async Task<bool> AreNotificationsHeardAsync()
     {
         var settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync();
         return settings is { AuthorizationStatus: UNAuthorizationStatus.Authorized, SoundSetting: UNNotificationSetting.Enabled };
@@ -45,6 +67,21 @@ public sealed partial class TimerAlarms
 
     private async partial Task RingAtAsync(CookAlarm alarm)
     {
+#if IOS
+        if (LockScreenTimers.IsAllowed)
+        {
+            if (await LockScreenTimers.StartAsync(alarm))
+            {
+                return;
+            }
+
+            if (!await AskForNotificationsAsync())
+            {
+                throw new InvalidOperationException("Neither an alarm nor a notification for this timer."); // the page rings
+            }
+        }
+#endif
+
         using var content = new UNMutableNotificationContent
         {
             Title = texts["Cook.Timer.Notify"],

@@ -27,7 +27,7 @@
             var name = T.DepartmentName(department);
             <li class="walk-order__row" data-department="@department" data-reorder-key="@department">
                 <span class="reorder-grip" data-reorder-grip hidden aria-hidden="true"><Icon Name="grip" /></span>
-                <span class="walk-order__pos" aria-hidden="true">@(i + 1)</span>
+                <span class="walk-order__pos" data-reorder-pos aria-hidden="true">@(i + 1)</span>
                 <span class="walk-order__name">@name</span>
                 @MoveButton(department, name, up: true, disabled: i == 0)
                 @MoveButton(department, name, up: false, disabled: i == _order.Count - 1)
