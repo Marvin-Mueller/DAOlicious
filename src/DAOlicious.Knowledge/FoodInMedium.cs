@@ -45,7 +45,8 @@ public static partial class FoodInMedium
         RegexOptions.CultureInvariant)]
     private static partial Regex InMedium();
 
-    [GeneratedRegex($@"(?:\s+(?:{Prepared}))+$", RegexOptions.CultureInvariant)]
+    /// <summary>Not behind "oder": "parmesan frisch oder gehackt" would end in a bare "oder".</summary>
+    [GeneratedRegex($@"(?<!\soder)(?:\s+(?:{Prepared}))+$", RegexOptions.CultureInvariant)]
     private static partial Regex TrailingPreparation();
 
     [GeneratedRegex($@"^(?<front>.*?)\b(?:{Prepared})e[nmrs]?\s+\p{{L}}", RegexOptions.CultureInvariant)]
@@ -108,6 +109,9 @@ public static partial class FoodInMedium
         RegexOptions.CultureInvariant)]
     private static partial Regex OnlyState();
 
+    /// <summary>True for a state that <see cref="Alternatives"/> gives the food named before it.</summary>
+    internal static bool IsState(string alternative) => OnlyState().IsMatch(alternative);
+
     /// <summary>
     /// The food first, then every medium that is a food of its own; an empty list when the
     /// canonical name says neither what the food lies in nor, behind it, its pack or state.
@@ -133,7 +137,10 @@ public static partial class FoodInMedium
         var rest = line.Groups["medium"].Value;
         var media = MediumOf(rest) is not null && PartsAsWritten(rest) is { Count: > 0 } several ? several : [new(rest, rest)];
         var food = line.Groups["food"].Value;
-        var front = FromPickleJar(food + PackBehindMedium(rest)) ?? food;
+        var packed = food + PackBehindMedium(rest);
+
+        // "Reis mit Zwiebeln im Glas": the jar is the onions', and without it they would count as fresh.
+        var front = FromPickleJar(packed) ?? (SoldPickled().IsMatch(BehindLastMit(packed)) ? packed : food);
         List<FoodPart> foods = [new(front, food), .. media.SelectMany(InMediumOf).Where(m => m.Name.Length > 0 && !OwnLiquid().IsMatch(m.Name))];
         return foods.Count == 1 && SoldPickled().IsMatch(front) ? [] : foods;
     }
@@ -153,7 +160,7 @@ public static partial class FoodInMedium
         PreparedFood().Match(medium) is { Success: true } prepared
             && BehindLastMit(prepared.Groups["front"].Value).Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(w => !OnlyDescribes().IsMatch(w));
 
-    private static string BehindLastMit(string front) => $" {front}".Split(" mit ")[^1];
+    internal static string BehindLastMit(string front) => $" {front}".Split(" mit ")[^1];
 
     /// <summary>
     /// True when the line says behind the medium that the food was pickled or marinated ("Zwiebeln in
@@ -203,7 +210,7 @@ public static partial class FoodInMedium
             {
                 // This is the key to look up, where the last word carries the name; StateBehind builds the shown one.
                 var stem = state.Groups["stem"].Value;
-                result.Add(stem.Length > 0 ? $"{stem}e {food}" : $"{alternative} {food}");
+                result.Add(stem.Length > 0 ? WithStateInFront($"{stem}e", food) : $"{alternative} {food}");
                 continue;
             }
 
@@ -243,9 +250,18 @@ public static partial class FoodInMedium
     {
         ArgumentNullException.ThrowIfNull(alternative);
         return alternative.Split(' ', 2) is [var first, var food] && OnlyState().Match(first).Groups["stem"] is { Success: true } stem
-            ? $"{food}, {stem.Value}"
+            ? $"{food.Replace($"{With}{first} ", With, StringComparison.Ordinal)}, {stem.Value}"
             : alternative;
     }
+
+    private const string With = " mit ";
+
+    /// <summary>
+    /// "Reis mit Rindfleisch in Streifen oder getrocknet": it is open which food the state is said of, so each gets it
+    /// and the stricter one counts.
+    /// </summary>
+    private static string WithStateInFront(string state, string food) =>
+        $"{state} {food.Replace(With, $"{With}{state} ", StringComparison.Ordinal)}";
 
     /// <summary>
     /// True for a medium that is no food to choose instead. Only the name itself counts: "Lachs in

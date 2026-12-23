@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the production image with the server's memory, uses it, and fails when an import
-needs too much (ADR 0009). The outage of 2026-12-23 was such an import: every test passed, the
-machine ran out of memory.
+needs too much (ADR 0009). Such an import once hung the app:
+every test had passed.
 
     scripts/memory-check.py IMAGE               the memory check
     scripts/memory-check.py IMAGE --recovery    also: a frozen app comes back by itself

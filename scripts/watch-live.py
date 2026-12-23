@@ -20,12 +20,13 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 
 APP = "https://daolicious.fly.dev"
 DATA_REPO = "Marvin-Mueller/DAOlicious-data"
 RUNBOOK = "Runbook: docs/automation/operations.md in the code repo."
 TRIES = 6
+LABEL = "watch"
 
 
 @dataclass(frozen=True)
@@ -34,8 +35,14 @@ class Problem:
 
     title: str
     text: str
-    # Agents fix it (prod-error), or only the maintainer can (auto:needs-human on top).
+    # Only the maintainer can fix it. Such an issue is never a prod-error: the hourly check adds
+    # its findings to an open one, and agents skip auto:needs-human, so an outage noted there
+    # would go unseen.
     needs_maintainer: bool = False
+
+    @property
+    def labels(self) -> list[str]:
+        return [LABEL, "auto:needs-human" if self.needs_maintainer else "prod-error"]
 
 
 DOWN = Problem(
@@ -60,7 +67,7 @@ CHECK = Problem(
 )
 BACKUP = Problem(
     "Watch: no backup for over 36 hours",
-    "The daily backup has not run. Usually GitHub no longer starts this repo's jobs: see "
+    "Nothing asked the app for the daily backup. Usually GitHub no longer starts this repo's jobs: see "
     "https://github.com/settings/billing. Fly's daily volume snapshots go on.",
     needs_maintainer=True,
 )
@@ -87,18 +94,21 @@ def read_status(password: str) -> dict | None:
     return None
 
 
-def problems(status: dict | None) -> list[Problem]:
-    """What the status says is wrong. A field an older version does not send is no problem."""
+def problems(status: dict | None) -> dict[Problem, str | None]:
+    """What the status says is wrong, and when it last happened if that is known. A field an older
+    version does not send is no problem."""
     if status is None:
-        return [DOWN]
+        return {DOWN: None}
+    memory = status.get("memory") or {}
+    restarts = status.get("restarts") or {}
     outside = status.get("outsideChecks") or {}
-    found = {
-        MEMORY: (status.get("memory") or {}).get("low"),
-        RESTARTS: (status.get("restarts") or {}).get("last24Hours"),
-        CHECK: outside.get("checkOverdue"),
-        BACKUP: outside.get("backupOverdue"),
-    }
-    return [problem for problem, wrong in found.items() if wrong]
+    found = [
+        (MEMORY, memory.get("low"), memory.get("lastLowAt")),
+        (RESTARTS, restarts.get("last24Hours"), restarts.get("lastAt")),
+        (CHECK, outside.get("checkOverdue"), None),
+        (BACKUP, outside.get("backupOverdue"), None),
+    ]
+    return {problem: at for problem, wrong, at in found if wrong}
 
 
 def github(path: str, *fields: str) -> list | dict:
@@ -113,28 +123,31 @@ def github(path: str, *fields: str) -> list | dict:
     return json.loads(done.stdout)
 
 
-def report(found: list[Problem], *, answered: bool) -> list[Problem]:
+def report(found: dict[Problem, str | None], *, answered: bool) -> list[Problem]:
     """Opens an issue for each new problem, closes those that passed; returns the new ones."""
-    filed = github("issues?state=all&labels=prod-error&per_page=100")
-    issues = {i["title"]: i["number"] for i in filed if i["state"] == "open"}
-    # The status looks back 24 hours, so a fixed problem still shows for a while.
-    day_ago = datetime.now(UTC) - timedelta(days=1)
-    settled = {
-        i["title"]
-        for i in filed
-        if i["state"] == "closed" and datetime.fromisoformat(i["closed_at"]) > day_ago
-    } - {p.title for p in PASSING}
-    new = [p for p in found if p.title not in issues and p.title not in settled]
+    filed = github(f"issues?state=all&labels={LABEL}&per_page=100")
+    issues = {i["title"]: i for i in filed if i["state"] == "open"}
+
+    def settled(problem: Problem, at: str | None) -> bool:
+        """The status looks back 24 hours, so what an issue closed since still shows for a while."""
+        return at is not None and any(
+            i["title"] == problem.title
+            and i["state"] == "closed"
+            and datetime.fromisoformat(i["closed_at"]) > datetime.fromisoformat(at)
+            for i in filed
+        )
+
+    new = [p for p, at in found.items() if p.title not in issues and not settled(p, at)]
     for problem in new:
-        labels = ["prod-error", *(["auto:needs-human"] if problem.needs_maintainer else [])]
-        github(
-            "issues", "-f", f"title={problem.title}", "-f", f"body={problem.text}\n\n{RUNBOOK}",
-            *(part for label in labels for part in ("-f", f"labels[]={label}")),
-        )  # fmt: skip
+        labels = (part for label in problem.labels for part in ("-f", f"labels[]={label}"))
+        body = f"body={problem.text}\n\n{RUNBOOK}"
+        github("issues", "-f", f"title={problem.title}", "-f", body, *labels)
     # Without an answer nothing is known about the checks.
     for problem in PASSING if answered else ():
-        if problem not in found and problem.title in issues:
-            github(f"issues/{issues[problem.title]}", "-X", "PATCH", "-f", "state=closed")
+        issue = issues.get(problem.title)
+        # A comment on a prod-error may be another finding of the hourly check: leave it to agents.
+        if issue and problem not in found and (problem.needs_maintainer or not issue["comments"]):
+            github(f"issues/{issue['number']}", "-X", "PATCH", "-f", "state=closed")
             print(f"Over: {problem.title}")
     return new
 

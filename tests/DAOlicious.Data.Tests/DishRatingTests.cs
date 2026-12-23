@@ -12,10 +12,22 @@ public sealed class DishRatingTests
          {"display_name": "Parmesan", "canonical_name": "Parmesan", "role": "supporting", "histamine_class": "Avoid", "lactose": "Low"}]
         """;
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    public void DishFromBeforeTheRyeTrait_AsksAboutRye(int flagsVersion, bool asks)
+    {
+        const string rolls = """[{"display_name": "Brötchen", "canonical_name": "brötchen", "role": "supporting", "histamine_class": "WellTolerated", "lactose": "None", "contains": ["Gluten", "Wheat"]}]""";
+        var noRye = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Rye };
+
+        Assert.Equal(asks, DishRating.For(rolls, [], [], [noRye], flagsVersion).Points.Count > 0);
+    }
+
     [Fact]
     public void DescribedLoadBearingProblem_IsProbablyNot_WithLikelyPointsMarked()
     {
-        var result = DishRating.For(Flags, ["Parmesan"], [], [IntoleranceSettings.Default]);
+        var result = DishRating.For(Flags, ["Parmesan"], [], [IntoleranceSettings.Default], RecipeDbSchema.FlagsVersion);
 
         Assert.Equal(DishAnswer.ProbablyNot, result.Answer);
         Assert.Equal([new("Tomate", false, true, "tomate"), new("Parmesan", true, CanonicalName: "Parmesan")], result.Points);
@@ -24,8 +36,8 @@ public sealed class DishRatingTests
     [Fact]
     public void SameFlagOnlyLikely_IsAsk_AndNoFlagsAtAllIsAskToo()
     {
-        Assert.Equal(DishAnswer.Ask, DishRating.For(Flags, ["tomate", "Parmesan"], [], []).Answer);
-        Assert.Equal(DishAnswer.Ask, DishRating.For("[]", [], [], []).Answer);
+        Assert.Equal(DishAnswer.Ask, DishRating.For(Flags, ["tomate", "Parmesan"], [], [], RecipeDbSchema.FlagsVersion).Answer);
+        Assert.Equal(DishAnswer.Ask, DishRating.For("[]", [], [], [], RecipeDbSchema.FlagsVersion).Answer);
     }
 
     [Fact]
@@ -35,8 +47,8 @@ public sealed class DishRatingTests
         var party = new[] { IntoleranceSettings.Default with { NotTolerated = ["Steinpilz"] } };
         DishLine[] lines = [new("steinpilz", "Defining"), new("Butter", "Supporting")];
 
-        var main = DishRating.For("[]", [], lines, party);
-        var likely = DishRating.For("[]", [], [new("Butter", "Supporting", Likely: true)], [IntoleranceSettings.Default with { NotTolerated = ["Butter"] }]);
+        var main = DishRating.For("[]", [], lines, party, RecipeDbSchema.FlagsVersion);
+        var likely = DishRating.For("[]", [], [new("Butter", "Supporting", Likely: true)], [IntoleranceSettings.Default with { NotTolerated = ["Butter"] }], RecipeDbSchema.FlagsVersion);
 
         Assert.Equal(DishAnswer.ProbablyNot, main.Answer);
         Assert.Equal(new DishPoint("Steinpilz", false, true, "steinpilz"), Assert.Single(main.Points));
@@ -51,7 +63,7 @@ public sealed class DishRatingTests
         var party = new[] { IntoleranceSettings.Default with { NotTolerated = ["Zucker"] } };
         DishLine[] lines = [new("Rahm", "Defining"), new("Zucker", "Supporting", Likely: true)];
 
-        var result = DishRating.For("[]", [], lines, party);
+        var result = DishRating.For("[]", [], lines, party, RecipeDbSchema.FlagsVersion);
 
         Assert.Equal(DishAnswer.Ask, result.Answer);
         Assert.Equal(new DishPoint("Zucker", Likely: true, CanonicalName: "Zucker"), Assert.Single(result.Points));
@@ -64,7 +76,7 @@ public sealed class DishRatingTests
             [{"display_name": "Tomate", "display_names": {"en": "Tomato"}, "canonical_name": "tomate", "role": "defining", "histamine_class": "Avoid", "lactose": "None"}]
             """;
 
-        var result = DishRating.For(Translated, [], [], [], new ContentLanguage(["en"]));
+        var result = DishRating.For(Translated, [], [], [], RecipeDbSchema.FlagsVersion, new ContentLanguage(["en"]));
 
         Assert.Equal("Tomato", Assert.Single(result.Points).Name);
     }

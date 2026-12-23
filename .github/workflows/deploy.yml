@@ -150,7 +150,8 @@ jobs:
           echo "image=registry.fly.io/$FLY_APP:sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Enough memory left (ADR 0009)
-        if: steps.check.outputs.ready == 'true' && steps.build.outcome == 'success'
+        # Not when started by hand: that is the way out when the app hangs, nothing may block it.
+        if: github.event_name == 'push' && steps.check.outputs.ready == 'true' && steps.build.outcome == 'success'
         # The image that is about to go live, with as little memory as the server has. If an
         # import leaves too little, the job ends here and the running version stays.
         env:

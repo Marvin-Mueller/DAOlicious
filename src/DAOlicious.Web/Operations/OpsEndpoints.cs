@@ -24,7 +24,7 @@ public static class OpsEndpoints
             ErrorJournal journal, RequestTimings timings, WebVitals vitals, AppLaunches launches, HealthCheckService health, TimeProvider time,
             Household.HouseholdRegistry households, Household.SignUpLimits limits, Reminders.PushKeys pushKeys,
             Reminders.ReminderHealth reminders, UsageCounters usage, EndpointDataSource endpoints,
-            MemoryWatch memory, OutsideChecks outside, CancellationToken ct) =>
+            MemoryLows memory, OutsideChecks outside, CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
             var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
@@ -36,6 +36,7 @@ public static class OpsEndpoints
 
             var disk = DiskOf(paths.DataDir);
             var lowest = memory.Lowest();
+            var restarts = OutsideChecks.RestartsSince(paths.RestartsPath, now.AddDays(-1));
             var further = households.Index?.All() ?? [];
             var capacity = new CapacityCheck(further.Count, limits.Households, disk?.AvailableFreeSpace, disk?.TotalSize);
             return Results.Ok(new
@@ -74,11 +75,12 @@ public static class OpsEndpoints
                 {
                     availableBytes = Import.MemoryGuard.ReadAvailable(),
                     lowestLast24Hours = lowest,
-                    warnBelowBytes = MemoryWatch.WarnBelowBytes,
-                    low = lowest < MemoryWatch.WarnBelowBytes,
+                    warnBelowBytes = MemoryLows.WarnBelowBytes,
+                    low = lowest < MemoryLows.WarnBelowBytes,
+                    lastLowAt = memory.LastWarningAt(),
                 },
                 // How often the watchdog had to restart a hanging app (deploy/watchdog.sh).
-                restarts = new { last24Hours = OutsideChecks.RestartsSince(paths.RestartsPath, now.AddDays(-1)) },
+                restarts = new { last24Hours = restarts.Count, lastAt = restarts.Count == 0 ? (DateTimeOffset?)null : restarts[^1] },
                 // Whether the scheduled check and the backup still come.
                 outsideChecks = outside.State(),
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },

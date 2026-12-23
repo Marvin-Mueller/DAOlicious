@@ -195,6 +195,14 @@ public class BakeSwapTests
         Assert.NotNull(Rate(ingredient, FoodTraits.Gluten).Swap);
     }
 
+    /// <summary>Bread without rye is still a bread with apple.</summary>
+    [Fact]
+    public void AppleInTheBread_StaysWithTheRyeFreeSwap()
+    {
+        Assert.NotNull(Rate("Apfelbrot", FoodTraits.Rye).Swap);
+        Assert.Null(Rate("Apfelbrot", FoodTraits.Rye | FoodTraits.BirchPollenFoods).Swap);
+    }
+
     /// <summary>Oats count as gluten but are no wheat, so the patty inside only matters without gluten.</summary>
     [Fact]
     public void OatsInside_AreNoWheat()

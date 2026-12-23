@@ -26,7 +26,7 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
     /// <summary>Notes that the scheduled check called.</summary>
     public void CheckRan() => Note(static (calls, now) => calls with { Check = now });
 
-    /// <summary>Notes that a backup was fetched.</summary>
+    /// <summary>Notes that a backup was requested. Whether it arrived and restores, only the data repo's workflow knows.</summary>
     public void BackupRan() => Note(static (calls, now) => calls with { Backup = now });
 
     /// <summary>The last calls and whether the next ones are overdue.</summary>
@@ -68,20 +68,24 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
         return _calls;
     }
 
-    /// <summary>Restarts by <c>deploy/watchdog.sh</c> since <paramref name="since"/>: one line each, "unix-seconds available-kB".</summary>
-    public static int RestartsSince(string logPath, DateTimeOffset since)
+    /// <summary>
+    /// When <c>deploy/watchdog.sh</c> restarted the app since <paramref name="since"/>, oldest first.
+    /// One line each: "unix-seconds available-kB".
+    /// </summary>
+    public static IReadOnlyList<DateTimeOffset> RestartsSince(string logPath, DateTimeOffset since)
     {
         try
         {
             return File.Exists(logPath)
-                ? File.ReadLines(logPath).Count(l =>
-                    long.TryParse(l.Split(' ')[0], NumberStyles.None, CultureInfo.InvariantCulture, out var at)
-                    && at >= since.ToUnixTimeSeconds())
-                : 0;
+                ? [.. File.ReadLines(logPath)
+                    .Select(static l => uint.TryParse(l.Split(' ')[0], NumberStyles.None, CultureInfo.InvariantCulture, out var at) ? at : 0)
+                    .Where(at => at >= since.ToUnixTimeSeconds())
+                    .Select(static at => DateTimeOffset.FromUnixTimeSeconds(at))]
+                : [];
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return 0;
+            return [];
         }
     }
 
@@ -90,8 +94,8 @@ public sealed class OutsideChecks(string filePath, TimeProvider time)
 
 /// <summary>What <c>/ops/status</c> tells about the checks from outside.</summary>
 /// <param name="LastCheckAt">Last run of the scheduled check, null when none was seen yet.</param>
-/// <param name="LastBackupAt">Last fetched backup, null when none was seen yet.</param>
+/// <param name="LastBackupAt">Last request for a backup (not proof that it was stored), null when none was seen yet.</param>
 /// <param name="CheckOverdue">No check for longer than GitHub's usual gaps.</param>
-/// <param name="BackupOverdue">No backup for longer than a late daily run explains.</param>
+/// <param name="BackupOverdue">No request for a backup for longer than a late daily run explains.</param>
 public sealed record OutsideCheckState(
     DateTimeOffset? LastCheckAt, DateTimeOffset? LastBackupAt, bool CheckOverdue, bool BackupOverdue);

@@ -34,7 +34,8 @@ class Issues:
 
     def __init__(self, *titles: str) -> None:
         self.filed: list[dict] = [
-            {"title": title, "number": n, "state": "open"} for n, title in enumerate(titles, 1)
+            {"title": title, "number": n, "state": "open", "comments": 0}
+            for n, title in enumerate(titles, 1)
         ]
         self.opened: list[tuple[str, ...]] = []
         self.closed: list[str] = []
@@ -50,8 +51,8 @@ class Issues:
 
 
 def test_fine_and_older_versions_have_no_problem(watch: ModuleType) -> None:
-    assert watch.problems(FINE) == []
-    assert watch.problems({"memory": {"availableBytes": 1}, "health": "Healthy"}) == []
+    assert watch.problems(FINE) == {}
+    assert watch.problems({"memory": {"availableBytes": 1}, "health": "Healthy"}) == {}
 
 
 @pytest.mark.parametrize(
@@ -64,11 +65,11 @@ def test_fine_and_older_versions_have_no_problem(watch: ModuleType) -> None:
     ],
 )
 def test_each_finding_is_its_own_problem(watch: ModuleType, change: dict, problem: str) -> None:
-    assert watch.problems(FINE | change) == [getattr(watch, problem)]
+    assert list(watch.problems(FINE | change)) == [getattr(watch, problem)]
 
 
 def test_no_answer_is_a_problem(watch: ModuleType) -> None:
-    assert watch.problems(None) == [watch.DOWN]
+    assert watch.problems(None) == {watch.DOWN: None}
 
 
 def test_a_known_problem_is_not_filed_again(
@@ -76,20 +77,41 @@ def test_a_known_problem_is_not_filed_again(
 ) -> None:
     issues = Issues(watch.MEMORY.title)
     monkeypatch.setattr(watch, "github", issues)
-    assert watch.report([watch.MEMORY, watch.BACKUP], answered=True) == [watch.BACKUP]
+    assert watch.report({watch.MEMORY: None, watch.BACKUP: None}, answered=True) == [watch.BACKUP]
     assert len(issues.opened) == 1
     assert "labels[]=auto:needs-human" in issues.opened[0]
 
 
-@pytest.mark.parametrize(("hours", "again"), [(2, False), (30, True)])
-def test_a_fixed_problem_is_filed_again_only_after_a_day(
-    watch: ModuleType, monkeypatch: pytest.MonkeyPatch, hours: int, again: bool
+@pytest.mark.parametrize(("happened_after_closing", "again"), [(-10, False), (10, True)])
+def test_a_closed_problem_is_filed_again_only_when_it_happened_since(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch, happened_after_closing: int, again: bool
 ) -> None:
-    issues = Issues(watch.MEMORY.title)
-    closed = datetime.now(UTC) - timedelta(hours=hours)
+    issues = Issues(watch.RESTARTS.title)
+    closed = datetime(2026, 12, 23, 12, tzinfo=UTC)
     issues.filed[0] |= {"state": "closed", "closed_at": closed.isoformat()}
     monkeypatch.setattr(watch, "github", issues)
-    assert watch.report([watch.MEMORY], answered=True) == ([watch.MEMORY] if again else [])
+    at = (closed + timedelta(minutes=happened_after_closing)).isoformat()
+    found = watch.problems(FINE | {"restarts": {"last24Hours": 1, "lastAt": at}})
+    assert watch.report(found, answered=True) == ([watch.RESTARTS] if again else [])
+
+
+def test_what_only_the_maintainer_fixes_never_collects_production_errors(watch: ModuleType) -> None:
+    for problem in (watch.CHECK, watch.BACKUP):
+        assert "prod-error" not in problem.labels
+        assert "auto:needs-human" in problem.labels
+    for problem in (watch.DOWN, watch.MEMORY, watch.RESTARTS):
+        assert "prod-error" in problem.labels
+        assert "auto:needs-human" not in problem.labels
+
+
+def test_an_issue_with_another_finding_in_it_stays_open(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    issues = Issues(watch.DOWN.title)
+    issues.filed[0]["comments"] = 1
+    monkeypatch.setattr(watch, "github", issues)
+    assert watch.report({}, answered=True) == []
+    assert issues.closed == []
 
 
 def test_only_what_passes_by_itself_is_closed(
@@ -97,7 +119,7 @@ def test_only_what_passes_by_itself_is_closed(
 ) -> None:
     issues = Issues(watch.MEMORY.title, watch.BACKUP.title, "Production: something else")
     monkeypatch.setattr(watch, "github", issues)
-    assert watch.report([], answered=True) == []
+    assert watch.report({}, answered=True) == []
     assert issues.closed == ["issues/2"]
 
 
@@ -106,5 +128,5 @@ def test_without_an_answer_nothing_is_closed(
 ) -> None:
     issues = Issues(watch.BACKUP.title)
     monkeypatch.setattr(watch, "github", issues)
-    assert watch.report([watch.DOWN], answered=False) == [watch.DOWN]
+    assert watch.report({watch.DOWN: None}, answered=False) == [watch.DOWN]
     assert issues.closed == []

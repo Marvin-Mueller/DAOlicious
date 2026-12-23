@@ -32,8 +32,8 @@ public static class OperationsSetup
         _ = builder.Services.AddSingleton(new WebVitals(opsPaths.WebVitalsPath, TimeProvider.System));
         _ = builder.Services.AddSingleton<MachineWake>();
         _ = builder.Services.AddSingleton(new OutsideChecks(opsPaths.OutsideChecksPath, TimeProvider.System));
-        _ = builder.Services.AddSingleton(_ => new MemoryWatch(opsPaths.MemoryPath, Import.MemoryGuard.ReadAvailable, TimeProvider.System));
-        _ = builder.Services.AddHostedService(static sp => sp.GetRequiredService<MemoryWatch>());
+        _ = builder.Services.AddSingleton(_ => new MemoryLows(opsPaths.MemoryPath, Import.MemoryGuard.ReadAvailable, TimeProvider.System));
+        _ = builder.Services.AddHostedService(static sp => sp.GetRequiredService<MemoryLows>());
         _ = builder.Services.AddSingleton<AppLaunches>();
         _ = builder.Services.AddSingleton(new FeedbackStore(Path.Combine(opsPaths.DataDir, "ops"), TimeProvider.System));
         _ = builder.Services.AddSingleton<ILoggerProvider>(sp => new ErrorJournalLoggerProvider(sp.GetRequiredService<ErrorJournal>()));

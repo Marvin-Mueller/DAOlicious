@@ -61,4 +61,5 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 - The memory check on every PR: about four more runner minutes each. The deploy checks every
   image anyway, and a failed check keeps the running version.
 - Hourly check: uses Actions minutes (quota tight) and wakes the
-  machine too often.
+  machine too often. Taken back since: the check became hourly on 2026-12-20, and the watch adds
+  one short wake-up an hour next to the two of the reminders, in a repo where minutes are free.

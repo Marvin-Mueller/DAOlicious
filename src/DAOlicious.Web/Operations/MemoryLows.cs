@@ -12,13 +12,16 @@ namespace DAOlicious.Web.Operations;
 /// <param name="filePath">The JSON file; a missing or broken file starts empty.</param>
 /// <param name="availableBytes">Reads the available memory, null where the system does not say.</param>
 /// <param name="time">Clock for the hour of a reading.</param>
-public sealed class MemoryWatch(string filePath, Func<long?> availableBytes, TimeProvider time) : BackgroundService
+public sealed class MemoryLows(string filePath, Func<long?> availableBytes, TimeProvider time) : BackgroundService
 {
     /// <summary>Below this a warning is due: twice what <see cref="MemoryGuard"/> stops an import at.</summary>
     public const long WarnBelowBytes = 2 * MemoryGuard.MinAvailableBytes;
 
     /// <summary>A new low is only stored when it is this much lower, so a slow decline does not write every second.</summary>
     private const long WorthStoring = 4L * 1024 * 1024;
+
+    /// <summary>While memory stays low, its time is stored this often.</summary>
+    private static readonly TimeSpan WarningStep = TimeSpan.FromMinutes(1);
 
     private static readonly TimeSpan Kept = TimeSpan.FromHours(24);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -36,6 +39,16 @@ public sealed class MemoryWatch(string filePath, Func<long?> availableBytes, Tim
         }
     }
 
+    /// <summary>When memory was last under <see cref="WarnBelowBytes"/> in the last 24 hours, or null.</summary>
+    public DateTimeOffset? LastWarningAt()
+    {
+        lock (_gate)
+        {
+            DropOld();
+            return _hours.Max(static h => h.WarningAt);
+        }
+    }
+
     /// <summary>Takes one reading.</summary>
     public void Read()
     {
@@ -50,17 +63,21 @@ public sealed class MemoryWatch(string filePath, Func<long?> availableBytes, Tim
             var now = time.GetUtcNow();
             var hour = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerHour));
             var at = _hours.FindIndex(h => h.Hour == hour);
+            var known = at < 0 ? new HourLow(hour, long.MaxValue, null) : _hours[at];
+            var warns = bytes < WarnBelowBytes && !(now - known.WarningAt < WarningStep);
+            if (!warns && bytes > known.Bytes - WorthStoring)
+            {
+                return;
+            }
+
+            var next = new HourLow(hour, Math.Min(bytes, known.Bytes), warns ? now : known.WarningAt);
             if (at < 0)
             {
-                _hours.Add(new HourLow(hour, bytes));
-            }
-            else if (bytes <= _hours[at].Bytes - WorthStoring)
-            {
-                _hours[at] = new HourLow(hour, bytes);
+                _hours.Add(next);
             }
             else
             {
-                return;
+                _hours[at] = next;
             }
 
             _ = OpsJsonFile.Write(filePath, _hours, Json);
@@ -87,5 +104,5 @@ public sealed class MemoryWatch(string filePath, Func<long?> availableBytes, Tim
 
     private void DropOld() => _ = _hours.RemoveAll(h => time.GetUtcNow() - h.Hour > Kept);
 
-    private sealed record HourLow(DateTimeOffset Hour, long Bytes);
+    private sealed record HourLow(DateTimeOffset Hour, long Bytes, DateTimeOffset? WarningAt);
 }

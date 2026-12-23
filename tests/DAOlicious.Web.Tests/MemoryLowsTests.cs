@@ -3,14 +3,14 @@ using DAOlicious.Web.Operations;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>What the watch in the code repo reads to warn early (ADR 0009).</summary>
-public sealed class MemoryWatchTests : IDisposable
+public sealed class MemoryLowsTests : IDisposable
 {
     private const long Mb = 1024 * 1024;
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-watch-" + Guid.NewGuid().ToString("N"));
     private readonly Clock _clock = new();
 
-    public MemoryWatchTests()
+    public MemoryLowsTests()
     {
         _ = Directory.CreateDirectory(_dir);
     }
@@ -37,6 +37,27 @@ public sealed class MemoryWatchTests : IDisposable
         _clock.Now += TimeSpan.FromHours(26);
         restarted.Read();
         Assert.Equal(200 * Mb, restarted.Lowest());
+    }
+
+    [Fact]
+    public void LastWarning_FollowsALaterLow_AlsoWhenItIsLessDeep()
+    {
+        var available = 40 * Mb;
+        using var watch = Watch(() => available);
+        watch.Read();
+        var first = _clock.Now;
+        Assert.Equal(first, watch.LastWarningAt());
+
+        available = 200 * Mb;
+        _clock.Now += TimeSpan.FromMinutes(10);
+        watch.Read();
+        Assert.Equal(first, watch.LastWarningAt());
+
+        available = 60 * Mb;
+        _clock.Now += TimeSpan.FromMinutes(10);
+        watch.Read();
+        Assert.Equal(_clock.Now, watch.LastWarningAt());
+        Assert.Equal(40 * Mb, watch.Lowest());
     }
 
     [Fact]
@@ -80,7 +101,7 @@ public sealed class MemoryWatchTests : IDisposable
     public void Restarts_CountsOnlyRecentLines()
     {
         var path = Path.Combine(_dir, "restarts.log");
-        Assert.Equal(0, OutsideChecks.RestartsSince(path, _clock.Now));
+        Assert.Empty(OutsideChecks.RestartsSince(path, _clock.Now));
 
         File.WriteAllLines(path,
         [
@@ -88,10 +109,10 @@ public sealed class MemoryWatchTests : IDisposable
             "half a li",
             $"{_clock.Now.AddHours(-1).ToUnixTimeSeconds()} 21000",
         ]);
-        Assert.Equal(1, OutsideChecks.RestartsSince(path, _clock.Now.AddDays(-1)));
+        Assert.Equal([_clock.Now.AddHours(-1)], OutsideChecks.RestartsSince(path, _clock.Now.AddDays(-1)));
     }
 
-    private MemoryWatch Watch(Func<long?> available) => new(Path.Combine(_dir, "memory.json"), available, _clock);
+    private MemoryLows Watch(Func<long?> available) => new(Path.Combine(_dir, "memory.json"), available, _clock);
 
     private sealed class Clock : TimeProvider
     {

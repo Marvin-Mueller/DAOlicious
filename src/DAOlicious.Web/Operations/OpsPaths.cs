@@ -25,7 +25,7 @@ public sealed record OpsPaths(
     /// <summary>Browser measures of the last days (<see cref="WebVitals"/>).</summary>
     public string WebVitalsPath => Path.Combine(DataDir, "ops", "vitals.json");
 
-    /// <summary>Lowest available memory per hour (<see cref="MemoryWatch"/>).</summary>
+    /// <summary>Lowest available memory per hour (<see cref="MemoryLows"/>).</summary>
     public string MemoryPath => Path.Combine(DataDir, "ops", "memory.json");
 
     /// <summary>Last calls of the scheduled check and the backup (<see cref="OutsideChecks"/>).</summary>

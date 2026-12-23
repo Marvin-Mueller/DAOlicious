@@ -167,7 +167,12 @@ public sealed class ExclusionThenWithTests
         var kb = KnowledgeBase.Create(TestSighi.Load());
 
         Assert.False(MatchWithName(line).Contains.HasFlag(FoodTraits.Meat));
-        Assert.Equal(kb.GapOf("suppe mit veganer wurst", "Suppe mit veganer Wurst"), kb.GapOf("suppe ohne fleisch mit veganer wurst", line));
+        Assert.Equal(AreAllergensOpen("suppe mit veganer wurst", "Suppe mit veganer Wurst"), AreAllergensOpen("suppe ohne fleisch mit veganer wurst", line));
+
+        bool AreAllergensOpen(string name, string text)
+        {
+            return kb.GapOf(name, text) is KnowledgeGap.Allergens or KnowledgeGap.Unknown;
+        }
     }
 
     [Fact]

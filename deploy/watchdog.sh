@@ -33,13 +33,13 @@ probe() {
 
 # Every restart in the last hour doubles the patience: an app that is only slow for a while
 # must not be restarted over and over.
-now() { printf '%(%s)T' -1; }
+printf -v now '%(%s)T' -1
 history=()
 [ -f "$log" ] && mapfile -t history < "$log"
 patience=1
 for line in "${history[@]}"; do
   at=${line%% *}
-  if [[ $at =~ ^[0-9]+$ ]] && (($(now) - at < 3600 && patience < 16)); then patience=$((patience * 2)); fi
+  if [[ $at =~ ^[0-9]+$ ]] && ((now - at < 3600 && patience < 16)); then patience=$((patience * 2)); fi
 done
 
 failed=0
@@ -65,7 +65,8 @@ while kill -0 "$app" 2>/dev/null; do
       [ "$name" = MemAvailable: ] && available=$value
     done < /proc/meminfo
     echo "Watchdog: no answer $failed times in a row, $available kB memory available. Restarting." >&2
-    history+=("$(now) $available")
+    printf -v now '%(%s)T' -1
+    history+=("$now $available")
     kept=$((${#history[@]} > 20 ? ${#history[@]} - 20 : 0))
     printf '%s\n' "${history[@]:kept}" > "$log"
     # Not SIGTERM: the app would then end with code 0, which Fly takes as meant to be. Stores

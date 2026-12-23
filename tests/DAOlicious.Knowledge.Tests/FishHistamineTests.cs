@@ -221,13 +221,18 @@ public class FishHistamineTests
         Assert.NotEqual(ToleranceClass.Avoid, Histamine(name).Class);
 
     [Theory]
-    [InlineData("Lachs mit Gravlaxsauce")]
-    [InlineData("Lachs mit Graved-Lachs-Sauce")]
     [InlineData("Lachs mit Gravad-Gewürz")]
-    [InlineData("Lachs mit Graved Lachssauce")]
-    [InlineData("Lachs mit Gravlax-Senf-Dill-Sauce")]
-    public void FreshFishWithTheSauceOfCuredFish_StaysFresh(string name) =>
+    public void FreshFishWithTheSpicesOfCuredFish_StaysFresh(string name) =>
         Assert.Equal(ToleranceClass.Uncertain, Histamine(name).Class);
+
+    /// <summary>The fish is not read as cured, but the mustard of the sauce is eaten with it.</summary>
+    [Theory]
+    [InlineData("Gravlaxsauce")]
+    [InlineData("Graved-Lachs-Sauce")]
+    [InlineData("Graved Lachssauce")]
+    [InlineData("Gravlax-Senf-Dill-Sauce")]
+    public void FreshFishWithTheSauceOfCuredFish_IsRatedByTheSauce(string sauce) =>
+        Assert.Equal(Histamine(sauce).Class, Histamine($"Lachs mit {sauce}").Class);
 
     [Theory]
     [InlineData("ungebeizter Lachs")]
