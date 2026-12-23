@@ -57,9 +57,9 @@ public class GrainsSideBySideTests
     [InlineData("brötchen mit wurst", "Glutenfreie Brötchen")]
     [InlineData("kuchen mit mürbeteig", "Glutenfreier Kuchen")]
     [InlineData("kuchen mit äpfeln und dinkelmehl", "Glutenfreier Kuchen")]
-    [InlineData("panierte schnitzel mit paniermehl", "Glutenfreies Paniermehl")]
+    [InlineData("panierte schnitzel mit paniermehl", "Glutenfrei Paniertes")]
     [InlineData("schnitzel paniert mit mehl und paniermehl", "Glutenfrei Paniertes")]
-    [InlineData("panierte schnitzel mit paniermehl aus dinkel", "Glutenfreies Paniermehl")]
+    [InlineData("panierte schnitzel mit paniermehl aus dinkel", "Glutenfrei Paniertes")]
     [InlineData("nudeln mit hartweizengriess", "Glutenfreie Nudeln")]
     [InlineData("nudeln mit ei und hartweizengriess", "Glutenfreie Nudeln")]
     [InlineData("brot mit weizenmehl", "Glutenfreies Brot")]
@@ -97,8 +97,8 @@ public class GrainsSideBySideTests
     [InlineData("nudeln", "500 g Nudeln mit Hartweizengrieß", "Glutenfreie Nudeln")]
     [InlineData("sojasauce", "2 EL Sojasauce (mit Weizen)", "Tamari ohne Weizen")]
     [InlineData("brot", "1 Brot mit Weizenmehl", "Glutenfreies Brot")]
-    [InlineData("panierte schnitzel mit paniermehl", "2 panierte Schnitzel mit Paniermehl aus Dinkel", "Glutenfreies Paniermehl")]
-    [InlineData("panierte schnitzel mit paniermehl", "2 panierte Schnitzel mit Paniermehl (Dinkel)", "Glutenfreies Paniermehl")]
+    [InlineData("panierte schnitzel mit paniermehl", "2 panierte Schnitzel mit Paniermehl aus Dinkel", "Glutenfrei Paniertes")]
+    [InlineData("panierte schnitzel mit paniermehl", "2 panierte Schnitzel mit Paniermehl (Dinkel)", "Glutenfrei Paniertes")]
     public void WordsOfTheOneFood_KeepTheSwap(string name, string line, string expected) =>
         Assert.Equal(expected, Swap(name, line, FoodTraits.Gluten)?.ToDisplay);
 
