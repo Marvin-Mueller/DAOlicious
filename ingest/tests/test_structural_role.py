@@ -226,6 +226,30 @@ class TestIngredientMatchesTitle:
             "eingelegte zwiebeln", "Tacos mit eingelegten Zwiebeln", lines
         )
 
+    @pytest.mark.parametrize(
+        ("pickled", "fresh", "title"),
+        [
+            ("eingelegte zwiebeln", "gemüsezwiebeln", "Zwiebelkuchen"),
+            ("eingelegter kürbis", "hokkaidokürbis", "Kürbissuppe"),
+            ("eingelegte perlzwiebeln", "gemüsezwiebel", "Zwiebelkuchen"),
+        ],
+    )
+    def test_a_kind_of_the_vegetable_is_the_fresh_one(self, pickled: str, fresh: str, title: str):
+        assert not ingredient_matches_title(pickled, title, [pickled, fresh])
+
+    @pytest.mark.parametrize(
+        ("pickled", "other", "title"),
+        [
+            ("eingelegte paprika", "paprikapulver", "Paprika-Hähnchen"),
+            ("eingelegte zwiebeln", "zwiebelpulver", "Zwiebelkuchen"),
+            ("eingelegte gurken", "essiggurke", "Gurkensalat"),
+        ],
+    )
+    def test_a_spice_or_another_pickle_is_not_the_fresh_one(
+        self, pickled: str, other: str, title: str
+    ):
+        assert ingredient_matches_title(pickled, title, [pickled, other])
+
     def test_plural_in_title(self):
         # "tomaten" is a substring of the lowercased title
         assert ingredient_matches_title("tomaten", "Shakshuka mit Tomaten")

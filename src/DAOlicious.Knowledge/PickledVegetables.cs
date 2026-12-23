@@ -33,10 +33,13 @@ internal static partial class PickledVegetables
         + "(?:(?:s(?:ü|ue)(?:ss|ß)-?)?sauer|selbst)?";
 
     /// <summary>Media that pickle. In milk, buttermilk or water a vegetable is only soaked.</summary>
-    private const string Medium = @"(?:(?:\p{L}+em|etwas|viel|wenig)\s+)*[^\s,]*(?:essig|essigsud|öl|oel|lake)";
+    private const string Medium =
+        @"(?:(?:\p{L}+e[mr]|etwas|viel|wenig)\s+)*(?:[^\s,]*(?:essig|essigsud|öl|oel|lake|salz|salzwasser)|marinade|sud)";
+
+    private const string BesideMedium = "(?:zucker|wasser|dill|senf|kr(?:ä|ae)utern?|gew(?:ü|ue)rzen?)";
 
     private const string InPicklingMedium =
-        $@"(?:in\s+{Medium}(?:\s*(?:,|und|&|\+)\s*(?:{Medium}|zucker|salz|wasser|kr(?:ä|ae)utern?))*\s+)?";
+        $@"(?:in\s+(?:{BesideMedium}\s*(?:,|und|&|\+)\s*)*{Medium}(?:\s*(?:,|und|&|\+)\s*(?:{Medium}|{BesideMedium}))*\s+)?";
 
     private const string Vegetable = @"[^\s,]*(?:(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|gemüse|"
         + FoodInMedium.VegetablesInVinegar + ")";

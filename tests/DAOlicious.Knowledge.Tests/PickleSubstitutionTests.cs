@@ -75,6 +75,8 @@ public sealed class PickleSubstitutionTests
     [InlineData("rote eingelegte zwiebeln", OnionSwap)]
     [InlineData("süss-sauer eingelegte zwiebeln", OnionSwap)]
     [InlineData("in essig eingelegte zwiebeln", OnionSwap)]
+    [InlineData("in zucker und essig eingelegte zwiebeln", OnionSwap)]
+    [InlineData("in salzwasser eingelegte zwiebeln", OnionSwap)]
     [InlineData("zwiebeln sauer eingelegt", OnionSwap)]
     [InlineData("eingelegte perlzwiebeln", OnionSwap)] // stricter than the pearl onion's own entry
     [InlineData("eingelegte gurken", Swap)]

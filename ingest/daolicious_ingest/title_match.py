@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from daolicious_ingest.name_mentions import head_parts, head_word, starts_a_word
-from daolicious_ingest.pickled_vegetables import pickled_vegetable
+from daolicious_ingest.pickled_vegetables import is_fresh, pickled_vegetable
 from daolicious_ingest.spellings import without_kept_state
 
 # Minimum stem length for prefix-based title matching.  Prevents short words
@@ -100,7 +100,7 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
 def _pickled_matches_title(vegetable: str, title: str, others: Sequence[str]) -> bool:
     """ "Zwiebelkuchen" is about its fresh onions, if it has any, not about pickled ones on top."""
     fresh = [head_word(o) for o in others if o and not pickled_vegetable(o.lower())]
-    if "eingelegt" not in title and any(o.startswith(vegetable) for o in fresh):
+    if "eingelegt" not in title and any(is_fresh(o, vegetable) for o in fresh):
         return False
     words = [vegetable, *head_parts(vegetable, others)]
     return any(p.search(title) for p in starts_a_word(words))

@@ -254,7 +254,9 @@ case goes with `H=` into the golden set, which runs through the real parser
 
 A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Bete, sauer eingelegt",
 "Mixed-Pickles") takes the list's group entry "Eingelegtes Gemüse" (`PickledVegetables.cs`), never the
-fresh vegetable's. Only vinegar, oil and brine pickle: "in Buttermilch eingelegte Zwiebeln" are rated by their foods.
+fresh vegetable's. In front of "eingelegt" only vinegar, oil, salt, brine, "Sud" and "Marinade" pickle: "in Buttermilch eingelegte
+Zwiebeln" are rated by their foods. Behind it ("Gurken, eingelegt in …") every medium counts as pickling except
+milk products and plain water, so an unknown one never makes a pickle look fresh.
 The ingest reads the form behind a comma (`pickled_vegetables.py`, the same words as the C# side) and matches a
 recipe title by the vegetable alone.
 Written behind a medium without a comma ("Zwiebeln in Öl eingelegt"), in brackets or as a cut

@@ -986,6 +986,7 @@ etwas blaue Lebensmittelfarbe          => - ; -
 2 Gurken, sauer eingelegt              => - ; Mustard ; H=Avoid
 2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Buttermilch   => Fructans, Milk ; -
+2 Gurken, eingelegt in Salzwasser      => - ; Mustard ; H=Avoid
 200 g Kuerbis, eingelegt               => - ; - ; H=Avoid
 2 Moehren, eingelegt                   => BirchPollenFoods, MugwortPollenFoods ; - ; H=Avoid
 50 g eingelegte Zwiebeln               => Fructans ; - ; H=Avoid
