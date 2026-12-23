@@ -28,8 +28,9 @@ public sealed partial class TraitMatcher
     /// is a product of the brand.
     /// </summary>
     private List<(TraitEntry Entry, int End)> WithoutMeatOfProteins(
-        List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
+        List<(TraitEntry Entry, int End)> found, string text, AsideSplit name, AsideSplit line)
     {
+        var (canonical, raw) = (name.Content, line.Content);
         // The canonical name and the line as written are two texts, whatever ends the one and starts the other.
         var written = BrandSignRegex().Replace(WithoutDotsInBrands(SignInNameRegex().Replace($"{canonical} {raw}", " ")), string.Empty);
         List<int> gaps = [.. LooseGaps(written), Fold(canonical).Length];
@@ -87,7 +88,9 @@ public sealed partial class TraitMatcher
             }
         }
 
-        return WithoutMeatMadeOfPlants(result, text, gapsWithoutBrackets, Fold(canonical).Length);
+        return name.Asides.Concat(line.Asides).All(AsideSaysNothingOfMeat)
+            ? WithoutMeatMadeOfPlants(result, text, gapsWithoutBrackets, Fold(canonical).Length)
+            : result;
     }
 
     /// <summary>The rest of the name behind a meat word: up to a comma, a bracket or a word like "mit" that starts something else.</summary>

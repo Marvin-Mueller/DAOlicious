@@ -46,7 +46,7 @@ public sealed partial class TraitMatcher
 
         // "Aus 50 % Soja": the other half may be meat. "Rinderhack aus Soja", "Straußensteak aus Soja" name their animal.
         if (OriginBehind(meat.End, text) is not ("aus", var at) || at >= to || gaps.Contains(at - 1)
-            || !SaysNothingOfMeat(from, start, found, text, gaps))
+            || !SaysNothingOfMeat(from, start, found, text))
         {
             return false;
         }
@@ -65,7 +65,7 @@ public sealed partial class TraitMatcher
 
             // Only a list of known animals could tell which unknown word is meat ("aus Soja, Weiderind"), so any of them keeps it.
             return isProtein && (end >= to || gaps.Contains(end) || NextPartRegex().IsMatch(text[end..to]))
-                && SaysNothingOfMeat(end, to, found, text, gaps);
+                && SaysNothingOfMeat(end, to, found, text);
         }
 
         return false;
@@ -75,7 +75,7 @@ public sealed partial class TraitMatcher
     /// True when each word of a stretch of the line is a food without meat or a word that names no food:
     /// an amount, a preparation, how it is served. The word may begin in front of a meat word ("Grill|würstchen").
     /// </summary>
-    private static bool SaysNothingOfMeat(int from, int to, List<(TraitEntry Entry, int End)> found, string text, List<int> gaps)
+    private static bool SaysNothingOfMeat(int from, int to, List<(TraitEntry Entry, int End)> found, string text)
     {
         var start = from;
         while (start < to)
@@ -94,13 +94,7 @@ public sealed partial class TraitMatcher
             }
 
             var word = text[start..end];
-            if (WhatForRegex().IsMatch(word))
-            {
-                // "Zum Grillen", "für Kinder": what follows is no part of the food, up to the next thing named.
-                var part = gaps.Where(g => g >= end && g < to).DefaultIfEmpty(to).Min();
-                end = LinkWordRegex().Match(text[..part], end) is { Success: true } link ? link.Index : part;
-            }
-            else if (OriginWordRegex().IsMatch(word))
+            if (OriginWordRegex().IsMatch(word))
             {
                 if (end + 1 >= to || EndOfOriginWithoutMeat(end + 1, found, text) is not { } known)
                 {
@@ -109,7 +103,7 @@ public sealed partial class TraitMatcher
 
                 end = known;
             }
-            else if (!NoFoodWordRegex().IsMatch(word)
+            else if (!NoFoodWordRegex().IsMatch(word) && !WhatForWordRegex().IsMatch(word)
                 && !foods.Exists(f => f.End >= end || FoodTailRegex().IsMatch(text[f.End..end])))
             {
                 return false;
@@ -119,6 +113,16 @@ public sealed partial class TraitMatcher
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// "Würstchen aus Soja zum Grillen <b>und Speck</b>": an aside is cut off up to the next comma, so meat
+    /// can hide in it. Harmless are what is cooked or replaced and words that name no meat.
+    /// </summary>
+    private bool AsideSaysNothingOfMeat(string aside)
+    {
+        var text = Fold(aside);
+        return SaysNothingOfMeat(AsideStartRegex().Match(text).Length, text.Length, FindInText(aside), text);
     }
 
     /// <summary>
@@ -217,7 +221,7 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"\A[a-z]{0,2} ?(?:kraft)?(?:bruehe?|fond|bouillon|jus|schmalz|fett|talg)(?:n|s|e|es)?(?: ?(?:pulver|wuerfel[ni]?|konzentrat|paste|extrakt))?(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex StockRegex();
 
-    [GeneratedRegex(@"\A(?:(?:bio|texturiert|geraeuchert|fermentiert|mariniert|fest|rein)(?:e[mnrs]?)? )+", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A(?:(?:bio|biologisch|oekologisch|kontrolliert|konventionell|heimisch|regional|texturiert|geraeuchert|fermentiert|mariniert|fest|rein|tk(?= (?:regal|abteilung|theke|truhe|fach))|asia|asiatisch)(?:e[mnrs]?)? )+", RegexOptions.CultureInvariant)]
     private static partial Regex MaterialAdjectiveRegex();
 
     [GeneratedRegex(@"\A(?:n|s|e|en)?(?: ?(?:protein|eiweiss|isolat|konzentrat|granulat|schnetzel|bohnen?|gluten))*(?![a-z])", RegexOptions.CultureInvariant)]
@@ -227,12 +231,23 @@ public sealed partial class TraitMatcher
     private static partial Regex AndRegex();
 
     /// <summary>Words behind the material that start something else.</summary>
-    [GeneratedRegex(@"\A (?:mit|in|im|vom|von|aus|fuer|zum|zur|nach|ohne|gewuerzt|mariniert|(?:an)?gebraten|vegan)(?![a-z])", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A (?:mit|in|im|vom|von|aus|fuer|zum|zur|nach|ohne|gewuerzt|mariniert|(?:an)?gebraten|vegan|trocken|a|je)(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex NextPartRegex();
 
-    /// <summary>Words that start what a food is for or like.</summary>
-    [GeneratedRegex(@"\A(?:fuer|zum|zur|nach|ohne)\z", RegexOptions.CultureInvariant)]
-    private static partial Regex WhatForRegex();
+    /// <summary>How an aside starts: the cooking it is for ("zum Braten" is no roast), or the one word that is left out or replaced.</summary>
+    [GeneratedRegex(
+        @"\A(?:(?:ohne|statt|anstatt|anstelle)(?: (?:von|vom|der|des|dem|den|einer|eines))?(?: [a-z]+)?"
+        + @"|zu[mr](?: (?:(?:scharf|kurz|langsam) )?" + Cooking + "(?: (?:und|oder|bzw) " + Cooking + ")*)?)(?![a-z])",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex AsideStartRegex();
+
+    private const string Cooking = "(?:an|auf|aus|vor|mit|fertig|ueber)?(?:grillen|grillieren|braten|braeteln|kochen|backen|garen|duensten|roesten|waermen|erhitzen|frittieren|schmoren)";
+
+    /// <summary>What and whom a food is for, or how it is chosen: "für die Pfanne", "für Gäste", "nach Belieben".</summary>
+    [GeneratedRegex(
+        @"\A(?:fuer|nach|ohne|alle|das|des|hauses|(?:grill|brat)?(?:pfannen?|abend|fest)|grill|form|ofen|backofen|topf|airfryer|gaesten?|erwachsenen?|familie|vegetariern?|veganern?|wahl|belieben|geschmack|bedarf|wunsch|gusto|hausart|rezept|packungs(?:anweisung|angabe|anleitung)|garnieren|garnitur|dekorieren|dekoration|servieren|bestreuen|belegen|dippen|fuellen|fuellung|einlage|verfeinern|fruehstueck|brotzeit|abendessen|mittagessen|unterwegs|picknick)\z",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex WhatForWordRegex();
 
     /// <summary>What may follow a food in its word: endings and forms that add no other food.</summary>
     [GeneratedRegex(@"\A(?:n|s|e|en|er|es)?(?:protein|eiweiss|isolat|konzentrat|granulat|schnetzel|bohnen?|gluten|pulver|paste|sauce|sosse|dip|creme|oel|saft|stuecke?|scheiben?|wuerfel|streifen|ringe)?\z", RegexOptions.CultureInvariant)]
@@ -244,7 +259,7 @@ public sealed partial class TraitMatcher
     /// </summary>
     [GeneratedRegex(
         @"\A(?:(?:k?g|mg|m?l|[cd]l|el|tl|ca|etwa|circa|evtl|je|a|x|stk|st|gr|pck|pkg|pkt)|(?:gramm|kilo|liter|essloeffel|teeloeffel|stueck|scheibe|packung|paeckchen|paket|beutel|dose|glas|becher|bund|handvoll|portion|person|streifen|wuerfel|ring|hand|kind)(?:chen|er|en|e|n|s)?"
-        + @"|mit|in|im|und|oder|sowie|plus|etwas|wenig|viel|ein(?:e[mnrs]?)?|d(?:er|ie|as|em|en)|nicht|zu|sehr|gut|dazu|bereits|am"
+        + @"|mit|in|im|und|oder|sowie|plus|etwas|wenig|viel|ein(?:e[mnrs]?)?|d(?:er|ie|as|em|en)|nicht|zu|sehr|gut|dazu|trocken|bereits|am"
         + @"|(?:grill|brat|rost|curry|knack|weiss|brueh|koch|mini|cocktail|party|wiener|frankfurter|nuernberger|thueringer|pulled|crispy|knusper)s?"
         + @"|(?:vegan|vegetarisch|pflanzlich|fleischlos|veggie|bio|gross|klein|fein|grob|dick|duenn|lang|kurz|frisch|warm|kalt|heiss|roh|fertig|fest|weich|zart|scharf|mild|wuerzig|knusprig|kross|goldbraun|saftig|lecker|hausgemacht|selbstgemacht|natur|klassisch|tk|tiefgekuehlt|optional|laktosefrei|glutenfrei)(?:e[mnrs]?)?"
         + @"|(?:klein|fein|grob|an|vor|kurz|scharf|heiss|kalt|luft|frisch|durch|tief|ein|un|selbst)?(?:ge(?:schnitten|hackt|wuerfelt|raspelt|rieben|braten|kocht|gart|roestet|grillt|wuerzt|raeuchert|froren|trocknet|schaelt|salzen|mahlen|viertelt|teilt|backen|formt|macht|weicht)|paniert|mariniert|fermentiert|aufgetaut|abgetropft|zerkleinert|zerbroeselt|zerkruemelt|halbiert|texturiert|zerteilt)(?:e[mnrs]?)?"
@@ -265,9 +280,9 @@ public sealed partial class TraitMatcher
     /// Where a product comes from or who makes it, never an animal. A compound counts by its last part ("<b>Back</b>ofen").
     /// </summary>
     [GeneratedRegex(
-        @"\A(?:[a-z]*(?:grill|rost|blech|block|stueck|spiess|ofen|pfanne|wok|topf|fryer|fritteuse|mikrowelle|toaster|raeucherkammer|rauch|vortag|glas|dose|packung|beutel|becher|kuehlregal|kuehltheke|kuehlschrank|kuehlung|kuehlfach|gefrierfach|gefrierschrank|truhe|tiefkuehler|tiefkuehlung|vorrat|bauernhof|biohof|markt|bioladen|asialaden|hofladen|reformhaus|discounter|herstellung|manufaktur)"
-        + @"|hand|gestern|heute|pflanzen|pflanzlich[a-z]*"
-        + @"|deutschland|oesterreich|schweiz|italien|frankreich|spanien|holland|niederlanden|belgien|england|daenemark|schweden|polen|europa|eu|asien|china|japan|thailand|usa"
+        @"\A(?!(?:[a-z]*(?:metzger|fleischer|schlacht|jaeger|rind))|wild)(?:[a-z]*(?:grill|rost|blech|block|stueck|spiess|ofen|pfanne|wok|topf|fryer|fritteuse|mikrowelle|toaster|raeucherkammer|rauch|vortag|glas|dose|packung|beutel|becher|kuehlregal|kuehltheke|kuehlschrank|kuehlung|kuehlfach|gefrierfach|gefrierschrank|truhe|tiefkuehler|tiefkuehlung|vorrat|bauernhof|biohof|biobauern?|markt|laden|regal|abteilung|anbau|landwirtschaft|region|reformhaus|discounter|herstellung|manufaktur)"
+        + @"|bauern?|tk|hand|gestern|heute|pflanzen|pflanzlich[a-z]*"
+        + @"|deutschland|oesterreich|schweiz|italien|frankreich|spanien|holland|niederlanden|belgien|england|daenemark|schweden|polen|europa|eu|norwegen|finnland|island|irland|schottland|grossbritannien|portugal|griechenland|tuerkei|ungarn|tschechien|slowakei|slowenien|kroatien|serbien|rumaenien|bulgarien|ukraine|estland|lettland|litauen|luxemburg|liechtenstein|bayern|tirol|suedtirol|allgaeu|schwarzwald|taiwan|korea|suedkorea|vietnam|indonesien|indien|israel|kanada|brasilien|mexiko|argentinien|australien|neuseeland|asien|china|japan|thailand|usa"
         + @"|taifun|ruegenwalder|alnatura|dmbio|dm|like meat|garden gourmet|beyond|veganz|vivera|lord of tofu|tofutown|viana|wheaty|topas|soto|berief|endori|greenforce|heura|hilcona|iglo|veggyness|vantastic|the vegetarian butcher"
         + @"|migros|coop|rewe|edeka|aldi|lidl|denns|hofer|spar|billa|denner|volg|penny|netto|norma|kaufland|globus|tegut|rossmann)(?![a-z])",
         RegexOptions.CultureInvariant)]
