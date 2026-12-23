@@ -120,23 +120,21 @@ public static class TraitText
         [FoodTraits.TreeNuts] = new TextRef("People.Allergies.TreeNuts.Hint"),
     };
 
+    /// <summary>The families: parent, members and the line above them ("pick only some").</summary>
+    private static readonly Dictionary<FoodTraits, (FoodTraits[] Members, TextRef Hint)> Families = new()
+    {
+        [FoodTraits.TreeNuts] = (SingleNuts, new TextRef("People.Allergies.SingleNuts")),
+        [FoodTraits.Legumes] = (SingleLegumes, new TextRef("People.Allergies.SingleLegumes")),
+        [FoodTraits.PollenFoods] = (PollenKindsInOrder, new TextRef("People.Allergies.PollenKinds")),
+    };
+
     /// <summary>Members of a family parent, shown indented under it (empty for any other trait).</summary>
     public static IReadOnlyList<FoodTraits> Members(FoodTraits parent) =>
-        parent switch
-        {
-            FoodTraits.TreeNuts => SingleNuts,
-            FoodTraits.Legumes => SingleLegumes,
-            FoodTraits.PollenFoods => PollenKindsInOrder,
-            _ => [],
-        };
+        Families.TryGetValue(parent, out var family) ? family.Members : [];
 
-    /// <summary>The line above the members of a family: pick only some of them.</summary>
-    public static TextRef MembersHint(FoodTraits parent) => new(parent switch
-    {
-        FoodTraits.PollenFoods => "People.Allergies.PollenKinds",
-        FoodTraits.Legumes => "People.Allergies.SingleLegumes",
-        _ => "People.Allergies.SingleNuts",
-    });
+    /// <summary>The line above the members of a family parent; null for any other trait.</summary>
+    public static TextRef? MembersHint(FoodTraits parent) =>
+        Families.TryGetValue(parent, out var family) ? family.Hint : null;
 
     /// <summary>Every trait a person can tick, in catalogue order (parents before their members).</summary>
     public static readonly FoodTraits[] Choices =

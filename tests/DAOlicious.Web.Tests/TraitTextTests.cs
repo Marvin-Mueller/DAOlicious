@@ -85,7 +85,7 @@ public sealed class TraitTextTests
     {
         Assert.Equal(TraitText.SingleLegumes, TraitText.Members(FoodTraits.Legumes));
         Assert.Equal(LegumeKinds.All, TraitText.SingleLegumes.Aggregate(FoodTraits.None, (all, t) => all | t));
-        Assert.Equal("People.Allergies.SingleLegumes", TraitText.MembersHint(FoodTraits.Legumes).Key);
+        Assert.Equal("People.Allergies.SingleLegumes", TraitText.MembersHint(FoodTraits.Legumes)?.Key);
     }
 
     [Fact]

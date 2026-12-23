@@ -61,7 +61,10 @@
                     @foreach (var parent in families)
                     {
                         <div class="traits__family" data-trait-family="@parent">
-                            <p class="hint traits__family-hint">@T.Text(TraitText.MembersHint(parent))</p>
+                            @if (TraitText.MembersHint(parent) is { } hint)
+                            {
+                                <p class="hint traits__family-hint">@T.Text(hint)</p>
+                            }
                             @Chips(TraitText.Members(parent).Where(Offered), null)
                         </div>
                     }
