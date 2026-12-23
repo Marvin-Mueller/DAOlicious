@@ -83,6 +83,19 @@ public sealed class FreeFromOwnFoodTests
         Assert.DoesNotContain(notOffered, swaps);
     }
 
+    /// <summary>Gluten-free crumbs may be made of wheat starch, wherever the word stands.</summary>
+    [Theory]
+    [InlineData("paniermehl", "Paniermehl, glutenfreies")]
+    [InlineData("glutenfreies paniermehl", "glutenfreies Paniermehl")]
+    [InlineData("paniermehl und haferflocken", "Paniermehl (glutenfreies) und Haferflocken")]
+    public void GlutenFreeCrumbs_MayStillHoldWheat(string canonical, string line)
+    {
+        var match = Matcher.Match(canonical, line);
+
+        Assert.False(match.Contains.HasFlag(FoodTraits.Wheat));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat));
+    }
+
     [Fact]
     public void VeganFood_StillTellsWhatItMayBeMadeOf()
     {

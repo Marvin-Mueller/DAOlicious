@@ -219,12 +219,21 @@ public sealed partial class TraitMatcher
         }, plantMay);
     }
 
-    /// <summary>"Paniermehl + glutenfreie Nudeln": an ending makes the word speak of what follows, so "paniermehl glutenfrei" is not named.</summary>
-    private static bool TakesTheWordOfTheNextFood(TraitEntry entry, string text, int start)
+    /// <summary>
+    /// "Paniermehl + glutenfreie Nudeln": an ending makes the word speak of the noun that follows, so "paniermehl
+    /// glutenfrei" is not named. Not where the name ends and the written line begins: both say the same food.
+    /// </summary>
+    private static bool TakesTheWordOfTheNextFood(TraitEntry entry, string text, int start, int nameLength)
     {
+        const string Free = " glutenfrei";
         var end = start + entry.Key.Length;
-        return entry.Key.EndsWith(" glutenfrei", StringComparison.Ordinal)
-            && end < text.Length && text[end] != ' ' && text.IndexOf(' ', end, StringComparison.Ordinal) >= 0;
+        if (!entry.Key.EndsWith(Free, StringComparison.Ordinal) || end - Free.Length == nameLength || end == text.Length || text[end] == ' ')
+        {
+            return false;
+        }
+
+        var next = WordEnd(text, end) + 1;
+        return next < text.Length && !JoinerWords.Contains(text[next..WordEnd(text, next)], StringComparer.Ordinal);
     }
 
     private static int StartOf((TraitEntry Entry, int End) match) => match.End - match.Entry.Key.Length;
