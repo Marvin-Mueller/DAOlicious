@@ -57,6 +57,7 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        (canonicalName, rawText) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
         return AlternativesOf(canonicalName) is { } alternatives
             ? EitherOrProfile(alternatives)
             : SingleProfile(canonicalName, rawText);
@@ -185,6 +186,10 @@ public sealed partial class KnowledgeBase(
             ? string.Join(Or, alternatives.Select(a => AlternativeName(canonicalName!, a)))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
+    /// <inheritdoc />
+    public string DisplayName(string canonicalName, string rawText) =>
+        DisplayName(OfferedFreeWords.Drop(canonicalName ?? string.Empty, rawText ?? string.Empty).Name);
+
     private string SingleDisplayName(string canonicalName)
     {
         if (string.IsNullOrWhiteSpace(canonicalName))
@@ -252,9 +257,11 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return AlternativesOf(canonicalName) is { } alternatives
-            ? EitherOrSubstitutions(canonicalName, alternatives, context)
-            : SingleSubstitutions(canonicalName, rawText, context);
+        var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
+        var swaps = AlternativesOf(name) is { } alternatives
+            ? EitherOrSubstitutions(name, alternatives, context)
+            : SingleSubstitutions(name, line, context);
+        return name == canonicalName ? swaps : [.. swaps.Select(s => s with { FromCanonical = canonicalName })];
     }
 
     private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)

@@ -189,7 +189,7 @@ public sealed class RecipeScorer(
     /// </summary>
     private string NameOf(RecipeIngredient ingredient)
     {
-        var name = profiles.DisplayName(ingredient.CanonicalName);
+        var name = profiles.DisplayName(ingredient.CanonicalName, ingredient.RawText);
         var canonical = ingredient.CanonicalName.Trim();
         if (!string.Equals(name, canonical, StringComparison.OrdinalIgnoreCase))
         {

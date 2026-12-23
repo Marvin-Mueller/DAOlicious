@@ -138,6 +138,7 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
+        (canonicalName, rawText) = OfferedFreeWords.Drop(canonicalName, rawText);
         var name = SplitAsides(Respell(canonicalName));
         var line = SplitAsides(Respell(rawText));
         var (canonicalContent, rawContent) = (name.Content, line.Content);

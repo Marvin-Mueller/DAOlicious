@@ -1,7 +1,7 @@
 # Generated from accuracy-gold.json with build_recipe_dict, without the LLM tie-breaker.
 # Per role: precision, recall, right lines / detected lines / expected lines.
-# defining	0.772	0.731	234/303/320
-# supporting	0.761	0.801	556/731/694
+# defining	0.767	0.729	234/305/321
+# supporting	0.760	0.799	558/734/698
 # garnish	0.643	0.588	137/213/233
 # Differences: recipe, line, expected, detected, borderline (the LLM is asked).
 shakshuka	2 Knoblauchzehen, gepresst	supporting	garnish
@@ -324,3 +324,6 @@ crostini-leber	½ Baguette, in Scheiben	defining	supporting
 spaetzli-pfanne	2 EL gehackter Peterli	garnish	supporting
 topfencreme	200 g Himbeeren	supporting	defining
 spaghetti-trockentomaten	1 Knoblauchzehe, gehackt	supporting	garnish
+pfannkuchen-bei-bedarf-glutenfrei	250 g Mehl, bei Bedarf glutenfrei	defining	supporting	borderline
+pfannkuchen-bei-bedarf-glutenfrei	500 ml Milch (evtl. laktosefrei)	supporting	defining	borderline
+pfannkuchen-bei-bedarf-glutenfrei	3 EL Zucker	supporting	defining

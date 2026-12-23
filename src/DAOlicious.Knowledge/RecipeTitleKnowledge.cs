@@ -34,6 +34,9 @@ public sealed class RecipeTitleKnowledge(KnowledgeBase knowledge, TraitMatcher t
     public string DisplayName(string canonicalName) => knowledge.DisplayName(canonicalName);
 
     /// <inheritdoc />
+    public string DisplayName(string canonicalName, string rawText) => knowledge.DisplayName(canonicalName, rawText);
+
+    /// <inheritdoc />
     public KnowledgeGap GapOf(string canonicalName, string rawText) => knowledge.GapOf(canonicalName, rawText);
 
     /// <inheritdoc />
