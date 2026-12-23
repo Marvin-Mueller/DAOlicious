@@ -108,6 +108,11 @@ public sealed partial class SighiProfileRepository
             return "nüsse";
         }
 
+        if (PickledVegetables.Names(name))
+        {
+            return PickledVegetables.Group;
+        }
+
         if (name.Contains(' ', StringComparison.Ordinal))
         {
             return null;

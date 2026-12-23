@@ -20,6 +20,13 @@ enforces this.
   (rootfs and volume only, no CPU/RAM). A cold start remains after a deploy or a host
   migration. Suspend needs ≤ 2 GB memory and no swap; outbound connections may be stale
   after a resume (HTTP clients reconnect).
+- Memory is tight as well: 461 MB usable, no swap (suspend rules it out). On 2026-12-23 an
+  ingest job on top of the web app used it up and the app hung until the next deploy. Since
+  then `DOTNET_GCgen0size` (8 MB, Dockerfile) keeps .NET from sizing its youngest heap
+  generation after the host's large CPU cache: the web app holds about 70 instead of 150 MB,
+  the scorer 35 instead of 68 MB (measured with the demo data). Microsoft does not document
+  the setting, so measure again after a .NET major bump. `MemoryGuard` stops an ingest
+  process when available memory stays under 32 MB: an import fails, the app stays up.
 - Storage for photos/videos is tight: limit uploads, link videos.
 - Growing only with the maintainer's consent (cost).
 

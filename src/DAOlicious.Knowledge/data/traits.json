@@ -2411,6 +2411,9 @@
     { "key": "frisches gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "tiefkuehlgemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "saisongemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    // Every pickled mixture and "Mixed Pickles", see PickledVegetables.cs: what any mixture may hold, and
+    // the mustard of the gherkins that are mostly part of it.
+    { "key": "einlegegemuese", "match": "part", "may": ["Celery", "Mustard", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "mirepoix",    "match": "part",   "contains": ["Celery", "Fructans", "BirchPollenFoods", "MugwortPollenFoods"], "note": "Diced celery, carrot and onion" },
     { "key": "bruehe",      "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },

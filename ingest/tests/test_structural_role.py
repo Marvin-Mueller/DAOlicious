@@ -188,6 +188,117 @@ class TestIngredientMatchesTitle:
         assert ingredient_matches_title("gehacktes mariniertes lammfleisch", "Lamm-Curry")
         assert not ingredient_matches_title("mariniertes rindfleisch", "Marinierter Tofu")
 
+    @pytest.mark.parametrize(
+        "title",
+        [
+            "Burger mit eingelegtem Rettich",
+            "Tacos mit eingelegten Radieschen",
+            "Weingulasch mit Nudeln",
+            "Schwein-Gemüse-Pfanne",
+            "Rotes Linsencurry",
+        ],
+    )
+    @pytest.mark.parametrize(
+        "name",
+        ["eingelegte rote zwiebeln", "in essig eingelegte zwiebeln", "zwiebeln sauer eingelegt"],
+    )
+    def test_pickled_vegetable_does_not_match_by_the_pickling(self, name: str, title: str):
+        assert not ingredient_matches_title(name, title)
+
+    @pytest.mark.parametrize(
+        ("name", "title"),
+        [
+            ("eingelegte rote zwiebeln", "Tacos mit eingelegten Zwiebeln"),
+            ("eingelegte perlzwiebeln", "Zwiebelkuchen"),
+            ("eingelegte rote bete", "Rote-Bete-Salat"),
+            ("eingelegter weißer rettich", "Bibimbap mit Rettich"),
+            ("eingelegte paprikaschoten", "Paprika-Hähnchen"),
+            ("eingelegtes gemüse", "Gemüsebowl"),
+        ],
+    )
+    def test_pickled_vegetable_matches_by_itself(self, name: str, title: str):
+        assert ingredient_matches_title(name, title)
+
+    def test_vegetable_behind_a_pickled_one_is_not_the_fresh_one_of_the_dish(self):
+        lines = ["1 kg Paprika", "50 g eingelegte Zwiebeln und Paprika", "200 g Reis"]
+        fresh, pickled, _ = parsed = [parse_ingredient(line) for line in lines]
+        names = [p.name for p in parsed]
+        in_title = [
+            build_ingredient_signals(p, i, 3, 1250, "Paprika-Hähnchen", "", names).in_title
+            for i, p in enumerate((fresh, pickled))
+        ]
+        assert in_title == [True, False]
+
+    @pytest.mark.parametrize(
+        ("name", "title", "matches"),
+        [
+            ("eingelegte zwiebeln und paprika", "Burger mit eingelegtem Rettich", False),
+            ("eingelegte zwiebeln und paprika", "Paprika-Hähnchen", True),
+            ("eingelegte zwiebeln und käse", "Käsekuchen", True),
+        ],
+    )
+    def test_joined_line_matches_by_its_foods(self, name: str, title: str, matches: bool):
+        assert ingredient_matches_title(name, title, [name]) is matches
+
+    def test_title_names_the_fresh_vegetable_next_to_the_pickled_one(self):
+        lines = ["eingelegte zwiebeln", "zwiebel"]
+        assert not ingredient_matches_title("eingelegte zwiebeln", "Zwiebelkuchen", lines)
+        assert ingredient_matches_title(
+            "eingelegte zwiebeln", "Tacos mit eingelegten Zwiebeln", lines
+        )
+
+    @pytest.mark.parametrize(
+        ("pickled", "fresh", "title"),
+        [
+            ("eingelegte zwiebeln", "gemüsezwiebeln", "Zwiebelkuchen"),
+            ("eingelegter kürbis", "hokkaidokürbis", "Kürbissuppe"),
+            ("eingelegte perlzwiebeln", "gemüsezwiebel", "Zwiebelkuchen"),
+            ("eingelegte karotten", "karotte", "Karottensuppe"),
+            ("eingelegte karotten", "möhre", "Karottensuppe"),
+            ("eingelegte möhren", "möhre", "Möhrensuppe"),
+            ("eingelegte schalotten", "schalotte", "Schalottentarte"),
+            ("eingelegte randen", "rande", "Randensalat"),
+            ("eingelegte gurken", "gurke", "Gurkensalat"),
+            ("eingelegte gurken", "salatgurke", "Gurkensalat"),
+            ("eingelegter kürbis", "kürbiswürfel", "Kürbissuppe"),
+            ("eingelegter kürbis", "kürbisfleisch", "Kürbissuppe"),
+            ("eingelegter kürbis", "hokkaido", "Kürbissuppe"),
+            ("eingelegte paprika", "rote paprikastreifen", "Paprika-Hähnchen"),
+            ("eingelegtes weisskraut", "weißkohl", "Weisskrautsalat"),
+            ("eingelegte zwiebeln", "zwiebeln in ringen", "Zwiebelkuchen"),
+            ("eingelegte zwiebeln", "zwiebeln in feinen scheiben", "Zwiebelkuchen"),
+            ("eingelegte zwiebeln", "karotten und zwiebeln", "Zwiebelkuchen"),
+            ("eingelegte zwiebeln", "zwiebeln oder schalotten", "Zwiebelkuchen"),
+            ("eingelegte gurken", "gurke mit schale", "Gurkensalat"),
+            ("eingelegte randen", "randen und äpfel", "Randensuppe"),
+            ("eingelegte randen", "rote rüben", "Randensuppe"),
+        ],
+    )
+    def test_a_kind_of_the_vegetable_is_the_fresh_one(self, pickled: str, fresh: str, title: str):
+        assert not ingredient_matches_title(pickled, title, [pickled, fresh])
+
+    @pytest.mark.parametrize(
+        ("pickled", "other", "title"),
+        [
+            ("eingelegte paprika", "paprikapulver", "Paprika-Hähnchen"),
+            ("eingelegte zwiebeln", "zwiebelpulver", "Zwiebelkuchen"),
+            ("eingelegte gurken", "essiggurke", "Gurkensalat"),
+            ("eingelegte gurken", "dillgurken", "Gurkensalat"),
+            ("eingelegte gurken", "delikatessgurke", "Gurkensalat"),
+            ("eingelegte paprika", "rosenpaprika", "Paprika-Hähnchen"),
+            ("eingelegte paprika", "edelsüßer paprika", "Paprika-Hähnchen"),
+            ("eingelegter kürbis", "kürbiskerne", "Kürbissuppe"),
+            ("eingelegte perlzwiebeln", "zwiebel", "Perlzwiebel-Tarte"),
+            ("eingelegte paprika", "paprika pulver", "Paprika-Hähnchen"),
+            ("eingelegte zwiebeln", "zwiebeln in essig", "Zwiebelkuchen"),
+            ("eingelegte zwiebeln", "eingelegte gurken und zwiebeln", "Zwiebelkuchen"),
+        ],
+    )
+    def test_a_spice_or_another_pickle_is_not_the_fresh_one(
+        self, pickled: str, other: str, title: str
+    ):
+        assert ingredient_matches_title(pickled, title, [pickled, other])
+
     def test_kept_fish_matches_by_the_fish_only(self):
         assert ingredient_matches_title("gesalzene fische", "Fischcurry")
         assert ingredient_matches_title("gesalzener kabeljau", "Ofenkabeljau")

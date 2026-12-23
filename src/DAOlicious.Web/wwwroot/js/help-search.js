@@ -1,4 +1,4 @@
-// Search on the help page (plan redesign R3b): typing filters every tour, article and answer
+// Search on the help page (docs/features/redesign.md): typing filters every tour, article and answer
 // ([data-help] rows and <details>) by its text; groups with a match open, sections with nothing
 // left hide, and a line says when nothing matches. Pure presentation over the rendered page; without script the
 // field stays hidden. Survives enhanced navigation (delegated input, reveal on every load).

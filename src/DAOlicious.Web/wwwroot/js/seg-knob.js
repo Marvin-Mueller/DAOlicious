@@ -1,5 +1,5 @@
 // The knob of a segmented control glides to the chosen item, and the pill of the tab bar to the
-// new tab (prototype, plan redesign R7): the edge in the direction of travel goes first, the
+// new tab (prototype, docs/features/redesign.md): the edge in the direction of travel goes first, the
 // other follows. Both glide in the live page, under the labels, also while a view transition
 // cross-fades the page around them (js/page-motion.js): a picture of the knob would stretch and
 // cover the words. Without this script the chosen item keeps its own background (app.css), so

@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Head of the recipe list as in the prototype (plan redesign R4): the search as a soft
+   Head of the recipe list as in the prototype (docs/features/redesign.md): the search as a soft
    pill, a round filter button beside it, the "Heute für" pill on its own line below.
    "Zeigen: Passende · Alle" sits first in the filter sheet.
 --------------------------------------------------------------------------- */
@@ -32,7 +32,7 @@
 .recent-searches { margin-top: var(--space-3); }
 .recent-searches__title { margin: 0 0 var(--space-2); font: var(--type-subhead); color: var(--color-text-2); }
 
-/* "Heute für" as in the redesign prototype (docs/plans/redesign.md, R4): people as large
+/* "Heute für" as in the redesign prototype (docs/features/redesign.md): people as large
    avatars in a row that toggle with a green ring and tick, "+ Person" at the end, groups as
    rows with who is in them, guests with two round buttons, one "Fertig" at the bottom. The
    pill shows the chosen people as a small stack. */

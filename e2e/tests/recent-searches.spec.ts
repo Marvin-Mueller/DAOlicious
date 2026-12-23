@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 
-// Recent searches (redesign R4): shown under the empty, focused search; a tap searches again.
+// Recent searches (docs/features/redesign.md): shown under the empty, focused search; a tap searches again.
 test('Recent searches come back as chips', async ({ page }) => {
   await page.goto('/');
   const search = page.locator('form[data-filter-form] input[name="q"]');

@@ -187,7 +187,7 @@ body:has(.recipe__bar) .topbar { display: none; }
 .ds-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); }
 .ds-hero .recipe-hero { width: 100%; margin: 0; border-radius: var(--radius-card); }
 
-/* Recipe page as in the redesign prototype (docs/plans/redesign.md, R5): on phones the photo
+/* Recipe page as in the redesign prototype (docs/features/redesign.md): on phones the photo
    runs full bleed and the content rides up over it as a panel with sheet corners, instead of
    the photo fading into the page. Wide screens keep the photo card until the split layout. */
 
@@ -214,7 +214,7 @@ body:has(.recipe__bar) .topbar { display: none; }
     .recipe-hero + .recipe__layout .recipe__kicker { color: var(--color-text); }
 }
 
-/* From 64rem the recipe splits like an open cookbook (redesign R5): the photo stands still on
+/* From 64rem the recipe splits like an open cookbook (docs/features/redesign.md): the photo stands still on
    the left, full height next to the rail, and the text scrolls on the right in one reading
    column (ingredients, steps, the rest), so nothing floats beside the steps. The buttons stay on
    the photo's corners, the dock floats under the text. */
