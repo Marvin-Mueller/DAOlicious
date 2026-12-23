@@ -28,9 +28,11 @@
     // pill slides over, prototype); inSeg: the tap was a segment of a segmented control on the
     // page (a cross-fade while its knob glides, also between two views of one page); inSheet: the
     // tap was a choice in an open sheet that leads back to this page; inTheme: the tap chose light
-    // or dark (the new look spreads from the finger). Pure, mirrored by e2e/tests/page-motion.spec.ts.
-    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false, inSheet = false, inTheme = false } = {}) => {
+    // or dark (the new look spreads from the finger); inFilter: the tap changed what the recipe list
+    // shows (its cards glide to their new places). Pure, mirrored by e2e/tests/page-motion.spec.ts.
+    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false, inSheet = false, inTheme = false, inFilter = false } = {}) => {
         if (inTheme && !popped) return 'theme';
+        if (inFilter && !popped && from === to) return 'filter';
         if (inSheet && !popped) return 'none';
         if (inSeg && !popped) return 'seg';
         if (from === to) return 'none';
@@ -50,6 +52,10 @@
     let pending = null; // resolves the running transition's update
     let running = null;
 
+    // A filter taken away, a category or an order: a link back to the recipe list with another query.
+    const changesList = link => link.pathname === location.pathname && link.search !== location.search
+        && document.querySelector('form[data-filter-form]') !== null;
+
     // Captured before Blazor's own listeners, so the flags are set when its navigation starts.
     // Reset right after: a popstate Blazor ignores (a step hash in the cooking mode) must not
     // turn the next tap into a "back".
@@ -62,7 +68,14 @@
         const inSheet = back !== null && new URL(back, location.href).pathname === location.pathname;
         const inSeg = !!link?.closest('.segmented') && !link.closest('[popover]');
         const inTheme = !!link?.closest('[data-theme-switch]') && link.getAttribute('aria-current') !== 'page';
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, inTheme, x: e.clientX, y: e.clientY, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, inTheme, inFilter: changesList(link), x: e.clientX, y: e.clientY, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
+    }, true);
+
+    // "Anzeigen" in the open filter sheet. The live search sends the same form while typing, and
+    // Enter in its field names the same button: neither moves the list.
+    document.addEventListener('submit', e => {
+        const shows = e.submitter?.matches('[data-filter-apply]') && e.submitter.closest(':popover-open');
+        tap = shows ? { inFilter: true, at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -79,6 +92,28 @@
     const thumbFor = path => [...document.querySelectorAll('.row img.row__thumb, .photo-card img.photo-card__img')]
         .find(img => img.closest('a')?.pathname === path && inView(img));
 
+    // Recipe cards that are on both lists glide, so each has the same name before and after. Only
+    // those on screen or up to half a screen away: a card pushed just past the edge still leaves by it.
+    const cardNames = new Map();
+    const nearView = el => {
+        const { top, bottom, height } = el.getBoundingClientRect();
+        return height > 0 && bottom > -window.innerHeight / 2 && top < window.innerHeight * 1.5;
+    };
+    const uncard = () => document.querySelectorAll('[data-move-card]').forEach(el => {
+        el.style.viewTransitionName = '';
+        delete el.dataset.moveCard;
+    });
+    const nameCards = () => {
+        uncard();
+        for (const card of document.querySelectorAll('.recipe-list > li')) {
+            const path = card.querySelector('a[href]')?.pathname;
+            if (!path || !nearView(card)) continue;
+            if (!cardNames.has(path)) cardNames.set(path, `card-${cardNames.size}`);
+            card.style.viewTransitionName = cardNames.get(path);
+            card.dataset.moveCard = '';
+        }
+    };
+
     // "Kochen" grows into the cooking mode and the cooking mode shrinks back into it (prototype).
     const cookName = el => { if (el) { el.style.viewTransitionName = 'cook'; el.dataset.moveCook = ''; } };
     const uncookName = () => document.querySelectorAll('[data-move-cook]').forEach(el => { el.style.viewTransitionName = ''; delete el.dataset.moveCook; });
@@ -87,6 +122,7 @@
     const finish = () => {
         unname();
         uncookName();
+        uncard();
         running = null;
     };
 
@@ -191,7 +227,7 @@
         // Blazor can announce the navigation from its own popstate listener, before ours ran:
         // the event being handled tells it too.
         const traversed = popped || window.event?.type === 'popstate';
-        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false, inTheme: recentTap?.inTheme ?? false });
+        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false, inTheme: recentTap?.inTheme ?? false, inFilter: (recentTap?.inFilter ?? false) && location.search !== shownSearch });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
             keepQuery(from, shownSearch);
@@ -223,6 +259,9 @@
         // The whole page of the cooking mode grows, not just its column: its bars come along.
         if (morph) cookName(move === 'rise' ? fromButton : document.querySelector('.main'));
 
+        const reflow = move === 'filter' && !reduced();
+        if (reflow) nameCards();
+
         let timedOut = false;
         let early = false;
         const update = () => new Promise(resolve => {
@@ -239,6 +278,7 @@
                     document.documentElement.style.setProperty('--wipe-x', `${recentTap.x}px`);
                     document.documentElement.style.setProperty('--wipe-y', `${recentTap.y}px`);
                 }
+                if (reflow) nameCards();
                 if (morph) {
                     uncookName();
                     cookName(move === 'rise' ? document.querySelector('.main') : cookButton());
