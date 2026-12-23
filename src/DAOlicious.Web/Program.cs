@@ -54,6 +54,8 @@ if (AccountCommands.TryRun(args, app.Services.GetRequiredService<AccountStore>()
 
 _ = app.CleanUpExpired();
 
+// The watchdog's probe: before everything else, so it is no page view and wakes nothing.
+_ = app.UseAliveProbe();
 // Behind Fly's proxy: https from X-Forwarded-Proto, so redirects and cookies say https.
 _ = app.UseProxyScheme();
 // Server time per page area and use per route for /ops/status (first, so it covers the whole pipeline).

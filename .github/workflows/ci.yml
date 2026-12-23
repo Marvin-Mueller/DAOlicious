@@ -316,3 +316,9 @@ jobs:
         run: bash scripts/ci-scope.sh
       - if: steps.scope.outputs.docker == 'true'
         run: docker build -t daolicious:ci .
+      # Changes to code alone build no image here: the deploy runs the same check on every image.
+      - if: steps.scope.outputs.docker == 'true'
+        name: Enough memory left, and a frozen app comes back
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lxcfs
+          python3 scripts/memory-check.py daolicious:ci --recovery

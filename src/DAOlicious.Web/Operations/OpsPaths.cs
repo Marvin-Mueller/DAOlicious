@@ -24,4 +24,13 @@ public sealed record OpsPaths(
 
     /// <summary>Browser measures of the last days (<see cref="WebVitals"/>).</summary>
     public string WebVitalsPath => Path.Combine(DataDir, "ops", "vitals.json");
+
+    /// <summary>Lowest available memory per hour (<see cref="MemoryWatch"/>).</summary>
+    public string MemoryPath => Path.Combine(DataDir, "ops", "memory.json");
+
+    /// <summary>Last calls of the scheduled check and the backup (<see cref="OutsideChecks"/>).</summary>
+    public string OutsideChecksPath => Path.Combine(DataDir, "ops", "outside-checks.json");
+
+    /// <summary>Restarts of a hanging app, written by <c>deploy/watchdog.sh</c>.</summary>
+    public string RestartsPath => Path.Combine(DataDir, "ops", "restarts.log");
 }

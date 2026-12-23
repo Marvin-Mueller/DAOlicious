@@ -52,8 +52,8 @@ RUN ingest/.venv/bin/pip install --no-cache-dir --no-deps -e ingest/
 COPY data/sighi-*.json data/nutrition-*.json data/
 COPY --from=build /out/ /app/
 COPY deploy/entrypoint.sh /entrypoint.sh
-COPY deploy/restore-data.sh /app/restore-data.sh
-RUN chmod +x /entrypoint.sh /app/restore-data.sh
+COPY deploy/restore-data.sh deploy/watchdog.sh /app/
+RUN chmod +x /entrypoint.sh /app/restore-data.sh /app/watchdog.sh
 
 # .NET sizes its youngest heap generation after the CPU cache, which is a big server's here:
 # the web app and the scorer then keep about 110 MB more than they need on a 512 MB machine

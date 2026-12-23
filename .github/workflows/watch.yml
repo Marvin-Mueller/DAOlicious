@@ -1,0 +1,30 @@
+name: Watch the live app
+
+# Asks the live app whether it was short of memory or had to be restarted, and whether the
+# hourly check and the daily backup of the private data repo still come: those stop silently
+# when GitHub no longer starts that repo's jobs. Here, in the public repo, Actions are free.
+# Findings become issues in the data repo; the log names only the kind (ADR 0009).
+
+on:
+  schedule:
+    # An odd minute: GitHub delays the busy full and half hours most.
+    - cron: "52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/watch-live.py
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}

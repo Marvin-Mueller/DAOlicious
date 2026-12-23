@@ -17,4 +17,6 @@ fi
 set -- /app/src/DAOlicious.Web/bin/Release/*/DAOlicious.Web.dll
 [ -f "$1" ] || { echo "DAOlicious.Web.dll not found under /app/src/DAOlicious.Web/bin/Release" >&2; exit 1; }
 cd "$(dirname "$1")"
+# exec keeps the process id, so the watchdog's parent is the app.
+/app/watchdog.sh "$(dirname "$DB")" &
 exec dotnet DAOlicious.Web.dll

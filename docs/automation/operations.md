@@ -19,6 +19,9 @@ names into public PRs, commits or comments, only describe them in your own words
 | Backup outside Fly + restore test | `ops.yml`, job *Backup* | daily 03:23 UTC |
 | Volume snapshots (incl. images, own photos `recipe-photos/` and profile photos `person-photos/`) | Fly.io, 14 days | daily, automatic |
 | Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Health and errors* | hourly, with the check |
+| Short of memory, restarts, check or backup missing | `.github/workflows/watch.yml` (`scripts/watch-live.py`) in the code repo | hourly at minute 52 |
+| Restart of a hanging app | `deploy/watchdog.sh` on the machine | after about a minute without an answer |
+| Enough memory left for an import | `scripts/memory-check.py` in `deploy.yml`, and in `ci.yml` when the image changes | every deploy, before it goes live |
 | E2E tests phone + desktop | `ci.yml`, jobs *E2E …* (`scripts/e2e.sh`), summed up in the required check *.NET* | phone: every PR; desktop: every master push |
 
 ## Reading the status (agents)
@@ -32,7 +35,10 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
   category, message, exception)
 - `disk.freeBytes|totalBytes` of the volume
 - `memory.availableBytes` of the machine: usually over 200 MB of its 461 MB. Close to zero
-  the app hangs instead of failing, see "The app hangs" below
+  the app hangs instead of failing, see "The app hangs" below. `memory.lowestLast24Hours` is
+  the worst moment, `memory.low` says it was under the warning mark of 64 MB
+- `restarts.last24Hours`: how often the watchdog restarted a hanging app
+- `outsideChecks`: when the hourly check and the backup last came, and whether they are overdue
 - `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
   the last 100 requests since the start, slowest first) and `timings.slow[]` (last
   requests over 1 s). In memory, reset by a deploy. The ops check opens a `prod-error`
@@ -48,7 +54,10 @@ the workflow via `workflow_dispatch` with action `check`.
 Comes from the operations check (outage, 3 or more errors in 6 h, volume below 15 % free,
 slow pages)
 or from the deploy (rollback). There is at most one open; new findings are added as a
-comment. Procedure:
+comment. The watch opens its own, one per kind, with a title starting "Watch:". The ones about
+a missing check or backup also carry `auto:needs-human` (only the maintainer can fix GitHub
+billing) and close by themselves; the run turns red once, so GitHub mails the maintainer.
+Procedure:
 
 1. Read the error in the issue, find the cause in the code with `recentErrors`.
 2. Fix as a PR with a test (if possible an E2E or web test that shows the error).
@@ -63,10 +72,16 @@ revert PR.
 
 Seen on 2026-12-23: a background job used up the memory, and with no swap the machine only
 re-read program code from disk (Fly metrics: `iowait` over 90 %, available memory under
-20 MB). It does not recover by itself, a suspend keeps the state, and Fly does not restart a
-machine for a failed health check. A restart helps at once: run the workflow "Deploy
-(Fly.io)" by hand (`workflow_dispatch`). An import now stops itself before that
-(`MemoryGuard`, ADR 0003).
+20 MB). A suspend keeps that state, and Fly does not restart a machine for a failed health
+check. Since then an import stops itself first (`MemoryGuard`, ADR 0003), and
+`deploy/watchdog.sh` ends an app that gave no answer for about a minute, after which Fly
+starts the machine afresh. Each restart within the last hour doubles that wait, so a slow app
+is not restarted over and over. If it does not help, run the workflow "Deploy (Fly.io)" by
+hand (`workflow_dispatch`).
+
+The restart hides the cause. `ops/restarts.log` on the volume has the time and the memory left
+(kB): little memory means something grew (compare `scripts/memory-check.py` on both versions),
+plenty means the app itself is stuck.
 
 ## Feedback from the app
 

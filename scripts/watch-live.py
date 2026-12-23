@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Asks the live app how it is and files what needs attention as issues in the private data repo
+(.github/workflows/watch.yml, ADR 0009).
+
+It runs from the public code repo on purpose: the data repo's own check and backup stop without
+a word when GitHub no longer starts jobs there, and nobody noticed for a day. The log of this
+run is public, so it only names the kind of problem, never error texts or household data.
+
+SITE_PASSWORD reads the status, GH_TOKEN (DATA_REPO_TOKEN) files the issues.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+APP = "https://daolicious.fly.dev"
+DATA_REPO = "Marvin-Mueller/DAOlicious-data"
+RUNBOOK = "Runbook: docs/automation/operations.md in the code repo."
+TRIES = 6
+
+
+@dataclass(frozen=True)
+class Problem:
+    """One kind of trouble. The title finds its open issue again, so it never changes."""
+
+    title: str
+    text: str
+    # Agents fix it (prod-error), or only the maintainer can (auto:needs-human on top).
+    needs_maintainer: bool = False
+
+
+DOWN = Problem(
+    "Watch: the app does not answer", "`/ops/status` gave no answer for several minutes."
+)
+MEMORY = Problem(
+    "Watch: the server was short of memory",
+    "Available memory fell below the warning mark in the last 24 hours (`memory` in `/ops/status`). "
+    "At 32 MB an import is stopped, below that the app hangs. Find what grew (section "
+    '"The app hangs") before it happens.',
+)
+RESTARTS = Problem(
+    "Watch: the app hung and was restarted",
+    "The watchdog restarted an app that no longer answered (`restarts` in `/ops/status`, "
+    "`ops/restarts.log` on the volume). The restart only hides the cause: find it.",
+)
+CHECK = Problem(
+    "Watch: the hourly check no longer runs",
+    'The workflow "Operations" of this repo has not reached the app for over 24 hours. Usually '
+    "GitHub no longer starts its jobs: see https://github.com/settings/billing.",
+    needs_maintainer=True,
+)
+BACKUP = Problem(
+    "Watch: no backup for over 36 hours",
+    "The daily backup has not run. Usually GitHub no longer starts this repo's jobs: see "
+    "https://github.com/settings/billing. Fly's daily volume snapshots go on.",
+    needs_maintainer=True,
+)
+# These end by themselves; the others stay open until someone found the cause.
+PASSING = (DOWN, CHECK, BACKUP)
+
+
+def read_status(password: str) -> dict | None:
+    """The status, or None when the app does not answer; a deploy or a restart takes about a minute."""
+    login = base64.b64encode(f"dao:{password}".encode()).decode()
+    request = urllib.request.Request(
+        f"{APP}/ops/status", headers={"Authorization": f"Basic {login}"}
+    )
+    for attempt in range(TRIES):
+        if attempt:
+            time.sleep(30)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as error:
+            print(f"Try {attempt + 1}: HTTP {error.code}")
+        except (OSError, ValueError) as error:
+            print(f"Try {attempt + 1}: {type(error).__name__}")
+    return None
+
+
+def problems(status: dict | None) -> list[Problem]:
+    """What the status says is wrong. A field an older version does not send is no problem."""
+    if status is None:
+        return [DOWN]
+    outside = status.get("outsideChecks") or {}
+    found = {
+        MEMORY: (status.get("memory") or {}).get("low"),
+        RESTARTS: (status.get("restarts") or {}).get("last24Hours"),
+        CHECK: outside.get("checkOverdue"),
+        BACKUP: outside.get("backupOverdue"),
+    }
+    return [problem for problem, wrong in found.items() if wrong]
+
+
+def github(path: str, *fields: str) -> list | dict:
+    done = subprocess.run(
+        ["gh", "api", f"repos/{DATA_REPO}/{path}", *fields],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode:
+        sys.exit(f"::error::GitHub refused {path.partition('?')[0]}: {done.stderr.strip()}")
+    return json.loads(done.stdout)
+
+
+def report(found: list[Problem], *, answered: bool) -> list[Problem]:
+    """Opens an issue for each new problem, closes those that passed; returns the new ones."""
+    filed = github("issues?state=all&labels=prod-error&per_page=100")
+    issues = {i["title"]: i["number"] for i in filed if i["state"] == "open"}
+    # The status looks back 24 hours, so a fixed problem still shows for a while.
+    day_ago = datetime.now(UTC) - timedelta(days=1)
+    settled = {
+        i["title"]
+        for i in filed
+        if i["state"] == "closed" and datetime.fromisoformat(i["closed_at"]) > day_ago
+    } - {p.title for p in PASSING}
+    new = [p for p in found if p.title not in issues and p.title not in settled]
+    for problem in new:
+        labels = ["prod-error", *(["auto:needs-human"] if problem.needs_maintainer else [])]
+        github(
+            "issues", "-f", f"title={problem.title}", "-f", f"body={problem.text}\n\n{RUNBOOK}",
+            *(part for label in labels for part in ("-f", f"labels[]={label}")),
+        )  # fmt: skip
+    # Without an answer nothing is known about the checks.
+    for problem in PASSING if answered else ():
+        if problem not in found and problem.title in issues:
+            github(f"issues/{issues[problem.title]}", "-X", "PATCH", "-f", "state=closed")
+            print(f"Over: {problem.title}")
+    return new
+
+
+def main() -> None:
+    password = os.environ.get("SITE_PASSWORD")
+    if not password or not os.environ.get("GH_TOKEN"):
+        print("::warning::SITE_PASSWORD or DATA_REPO_TOKEN missing, nothing watched.")
+        return
+    status = read_status(password)
+    found = problems(status)
+    new = report(found, answered=status is not None)
+    print("\n".join(f"Open: {p.title}" for p in found) or "All good.")
+    # Red only for something new: GitHub mails the maintainer once per problem, not every hour.
+    if new:
+        sys.exit("\n".join(f"::error::{p.title}" for p in new))
+
+
+if __name__ == "__main__":
+    main()

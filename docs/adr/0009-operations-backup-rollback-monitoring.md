@@ -25,6 +25,19 @@ be noticed and be fixable, without the maintainer and without new accounts or co
   free storage as JSON. Logs in production as JSON lines. The workflow
   "Betrieb" (operations) checks every 6 hours and opens a `prod-error` issue on an outage,
   error accumulation (3 or more in 6 hours) or an almost full volume.
+- **A hang ends by itself** (added 2026-12-23, after the app hung until the next deploy):
+  `deploy/watchdog.sh` asks `/alive` every 15 seconds and kills an app that stays silent four
+  times in a row; `[[restart]]` in `fly.toml` starts it again. SIGKILL is safe for the data:
+  stores are replaced in one step, SQLite rolls back. A running import is lost.
+- **Memory is checked before a deploy goes live** (added 2026-12-23): `scripts/memory-check.py`
+  runs the image with a limit of 360 MB and saves recipes while pages are read. 190 MB must
+  stay free. Measured in a cloud session: 216 MB with today's image, 151 to 184 MB without the
+  heap setting of ADR 0003, which is what left production 21 MB. The demo is that much lighter
+  than real use, so the mark is relative: it finds a change that needs more, not the exact
+  amount left in production.
+- **The watch runs in the public repo** (added 2026-12-23): `watch.yml` reads the lowest memory
+  of 24 hours, restarts and the last call of check and backup from `/ops/status` every hour. The
+  private repo's jobs had not started for a day, and nothing said so.
 - `/ops/*` sits behind the site password (Basic auth for machines); since ADR 0015 people sign
   in with passkeys and the password opens nothing else.
 
@@ -42,5 +55,10 @@ be noticed and be fixable, without the maintainer and without new accounts or co
   without the maintainer. Artifacts are enough for DB and profiles.
 - External monitoring (Sentry, Datadog, Better Stack): new account and data with
   third parties; a JSON endpoint plus a scheduled check is enough for two users.
+- Restarting on a failed health check through Fly: its checks only steer routing and deploys.
+- A memory killer such as earlyoom next to the watchdog: one more package for a case that
+  `MemoryGuard` and the watchdog already cover.
+- The memory check on every PR: about four more runner minutes each. The deploy checks every
+  image anyway, and a failed check keeps the running version.
 - Hourly check: uses Actions minutes (quota tight) and wakes the
   machine too often.
