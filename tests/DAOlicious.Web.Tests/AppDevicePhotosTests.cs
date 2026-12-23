@@ -139,7 +139,6 @@ public sealed class AppDevicePhotosTests : IAsyncDisposable
         _ = Assert.Single(Files);
 
         Home.PersonPhotos.Remove(Home.People, id);
-        Home.Extras.SetDeleted("r1", null);
         _ = await _data.SyncAsync();
         Assert.Empty(Files);
     }

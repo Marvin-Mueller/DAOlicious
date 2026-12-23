@@ -15,6 +15,8 @@ public sealed class DevicePhotos
     /// </summary>
     internal static readonly TimeSpan Fresh = TimeSpan.FromDays(30);
 
+    private const string PersonPrefix = "person-";
+
     private readonly string _folder;
     private readonly AppApiClient _api;
     private readonly TimeProvider _time;
@@ -123,6 +125,17 @@ public sealed class DevicePhotos
         }
     }
 
+    /// <summary>Deletes the profile photos no person has any more; recipe pictures stay.</summary>
+    /// <param name="paths">The web paths of those still shown.</param>
+    internal void KeepOnlyPeople(IEnumerable<string?> paths)
+    {
+        var used = paths.Select(FileOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        lock (_gate)
+        {
+            Delete([.. _kept.Where(file => file.StartsWith(PersonPrefix, StringComparison.Ordinal) && !used.Contains(file))]);
+        }
+    }
+
     /// <summary>Deletes all of them.</summary>
     internal void Clear()
     {
@@ -150,7 +163,7 @@ public sealed class DevicePhotos
     private static string? FileOf(string? path) => RecipePhotoPaths.Parse(path) switch
     {
         (RecipePhotoPaths.Own, var name) => "own-" + name,
-        (RecipePhotoPaths.Person, var name) => "person-" + name,
+        (RecipePhotoPaths.Person, var name) => PersonPrefix + name,
         (_, var name) => "source-" + name,
         null => null,
     };

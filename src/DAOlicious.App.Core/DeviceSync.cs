@@ -123,6 +123,7 @@ internal sealed class DeviceSync(DeviceStore store, DevicePhotos photos, AppApiC
         }
 
         store.Write(DeviceStore.Household, household);
+        photos.KeepOnlyPeople(household.People.Select(p => RecipePhotoPaths.OfPerson(p.Photo)));
         _checkedToken = account.Token;
     }
 

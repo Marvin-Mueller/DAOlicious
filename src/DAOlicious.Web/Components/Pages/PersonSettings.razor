@@ -16,11 +16,15 @@
 <header class="page-header person-head">
     @if (_person is not null)
     {
-        <PersonPhoto Person="_person" IsMe="IsMe" Problem="@PhotoProblem" />
+        <PersonPhoto Person="_person" IsMe="IsMe" />
     }
     <h1 class="page-title">@_title</h1>
 </header>
 
+@if (DAOlicious.Web.Recipes.PhotoProblem.Text(T, PhotoProblem) is { } photoProblem)
+{
+    <Notice Kind="error">@photoProblem</Notice>
+}
 @if (IsMe && Welcome)
 {
     <Notice Kind="info">@T["People.Welcome"]</Notice>
@@ -150,9 +154,12 @@ else
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
 
-    /// <summary>Stands for everything the form shows except the photo: the same key means nothing in it changed.</summary>
+    /// <summary>
+    /// Stands for every value the form shows: the same key means nothing in it changed. Neither the photo
+    /// nor the sheet to open counts, or setting a photo on a page opened with <c>?sheet=</c> would drop what was typed.
+    /// </summary>
     private string FormKey() => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
-        new { Person = _person is null ? null : _person with { Photo = null }, _inHousehold, _lastInHousehold, OpenSheet, T.Language.Code })))[..16];
+        new { Person = _person is null ? null : _person with { Photo = null }, _inHousehold, _lastInHousehold, T.Language.Code })))[..16];
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
     // Fine-tuning options belong to their intolerance and only show while it is switched on.

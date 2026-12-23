@@ -9,6 +9,30 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
   'base64');
 
+test('Opened with a sheet: what was typed in it survives a new photo, and the sheet stays closed', async ({ page }) => {
+  const { personId } = await ownPerson(page, 'Blattperson');
+  try {
+    await page.goto(`/profile/person/${personId}?sheet=person-own`);
+    const own = page.locator('#person-own');
+    await expect(own).toBeVisible();
+    const word = own.locator('[data-chip-input-field]').last();
+    await word.fill('Avocado');
+    await word.press('Enter');
+    const kept = own.locator('.chip-input__chip', { hasText: 'Avocado' });
+    await expect(kept).toHaveCount(1);
+    await own.locator('.settings-sheet__close').click();
+    await expect(own).toBeHidden();
+
+    await page.locator('.person-photo__change').click();
+    await page.locator('#person-photo input[type=file]').last().setInputFiles({ name: 'ich.png', mimeType: 'image/png', buffer: png });
+    await expect(page.locator('.person-head .avatar__photo')).toHaveCount(1);
+    await expect(kept).toHaveCount(1);
+    await expect(own).toBeHidden();
+  } finally {
+    await deletePerson(page, personId);
+  }
+});
+
 test('A person gets a photo, keeps what is being typed, and loses the photo again', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

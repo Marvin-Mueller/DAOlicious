@@ -101,11 +101,17 @@
     private bool IsSettings => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].StartsWith("profile", StringComparison.Ordinal);
 
     // Whose photo or initial the profile button shows. A signed-in id that matches no one (the
-    // person was deleted) shows the icon, never another person.
+    // person was deleted) shows the icon, never another person. A stranger on a page that is open
+    // without signing in (/privacy) sees nobody.
     private PersonProfile? Me
     {
         get
         {
+            if (!DAOlicious.Web.Accounts.SignedIn.CanOpenApp(Http))
+            {
+                return null;
+            }
+
             var id = DAOlicious.Web.Accounts.SignedIn.PersonId(Http);
             var person = id is null ? Audiences.People.FirstOrDefault() : Audiences.People.FirstOrDefault(p => p.Id == id);
             return string.IsNullOrWhiteSpace(person?.Name) ? null : person;

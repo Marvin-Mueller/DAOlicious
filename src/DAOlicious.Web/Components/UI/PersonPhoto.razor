@@ -12,10 +12,6 @@
         </button>
     }
 </div>
-@if (PhotoProblem.Text(T, Problem) is { } problem)
-{
-    <Notice Kind="error">@problem</Notice>
-}
 @if (Person.Guest is null)
 {
     <div id="@SheetId" popover class="sheet more-sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")">
@@ -49,9 +45,6 @@
 
     /// <summary>The person signed in on this device.</summary>
     [Parameter] public bool IsMe { get; set; }
-
-    /// <summary>Problem code of the last upload (<c>?photo=</c>).</summary>
-    [Parameter] public string? Problem { get; set; }
 
     private RenderFragment Upload(string icon, string label, string? capture) => __builder =>
     {

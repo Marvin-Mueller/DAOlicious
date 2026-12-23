@@ -324,7 +324,12 @@
     // where the person should land instead (e.g. their own settings after "that's me").
     const scrollToMarked = () => document.querySelector('[data-scroll-here]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
 
-    const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
+    // The mark is used up: a form that is kept over a re-render (data-permanent) would open it again.
+    const openMarkedSheet = () => {
+        const sheet = document.querySelector('[popover][data-open]:not(:popover-open)');
+        sheet?.showPopover();
+        sheet?.removeAttribute('data-open');
+    };
 
     // A form inside an open sheet (a chip, the guest stepper, a note) changes something and the
     // person goes on in the same sheet: it stays open after the enhanced re-render, together
