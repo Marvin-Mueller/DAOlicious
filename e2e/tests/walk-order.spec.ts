@@ -157,6 +157,22 @@ base('Walking order: a drop that cannot be saved goes back', async ({ page }, in
   await expect(page.locator('[data-saving]')).toHaveCount(0);
 
   await page.context().unroute('**/shopping/walk');
+
+  // The message lies over the sheet only while there is one: once it is closed the page follows
+  // the household again, and the message still fades out at its time.
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator('.notice--client')).toBeVisible();
+  await expect(page.locator(':popover-open')).toHaveCount(0);
+  const other = await page.context().newPage();
+  await other.goto('/shopping');
+  const line = `Laufweg-Zweite ${Date.now()}`;
+  await other.locator('#shop-add-name').fill(line);
+  await afterPost(other, () => other.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await other.close();
+  await expect(page.locator('.shop-item__name', { hasText: line })).toBeVisible();
+  await expect(page.locator('.notice--client')).toHaveCount(0, { timeout: 10_000 });
+
   await page.goto('/shopping');
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
 });

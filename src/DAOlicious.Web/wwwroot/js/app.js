@@ -65,13 +65,26 @@
     // Nor may a refresh the person did not start (quiet), before or after the message shows.
     let keptNotice = null;
     let shownAt = 0;
-    // An open sheet lies above everything in the page: over it the toast has to be a popover too.
+    const openSheet = () => {
+        try { return document.querySelector(':popover-open:not(.notice--client)'); } catch { return null; } // no popover support
+    };
+    // An open sheet lies above everything in the page: over it the toast has to be a popover too,
+    // but no longer than that, because an open popover holds refreshes and gestures back.
     const float = el => {
-        const covered = document.querySelector(':popover-open');
+        const covered = openSheet();
         if (covered) el.popover = 'manual'; else el.removeAttribute('popover');
         document.body.append(el);
         if (covered) el.showPopover();
     };
+    const sinkToast = () => {
+        if (!openSheet()) document.querySelectorAll('.notice--client[popover]').forEach(el => el.removeAttribute('popover'));
+    };
+    document.addEventListener('toggle', e => { if (e.newState === 'closed') sinkToast(); }, true); // does not bubble
+    document.addEventListener('animationend', e => {
+        if (e.animationName !== 'toast-out' || !e.target.matches('.notice--client')) return;
+        if (keptNotice === e.target) keptNotice = null;
+        e.target.remove();
+    });
     const showError = (title, message, button, keep = false) => {
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
         const el = document.createElement('div');
@@ -371,7 +384,7 @@
 
     const closeSheets = () => {
         let open = [];
-        try { open = [...document.querySelectorAll(':popover-open')]; } catch { return; } // no popover support
+        try { open = [...document.querySelectorAll(':popover-open:not(.notice--client)')]; } catch { return; } // no popover support
         const keep = keepSheets;
         keepSheets = [];
         typedMeanwhile.forEach((value, field) => { if (field.value !== value) field.value = value; });
@@ -380,6 +393,7 @@
         keep.map(id => document.getElementById(id))
             .filter(el => el?.matches('[popover]') && !isOpen(el))
             .forEach(el => el.showPopover());
+        sinkToast(); // a sheet the patch took away closes without an event
     };
 
     // Live pages (ADR 0089): one stream for every page sends the household's data stamp; one that
@@ -396,9 +410,6 @@
     let passed = new Set(); // stamps this page was at before its own instant actions
     let tried = null; // the stamp the last refresh was made for
     const liveEl = () => document.querySelector('[data-live-hold]') ? null : document.querySelector('[data-live]');
-    const sheetOpen = () => {
-        try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
-    };
     // Typed text counts even without focus (a closed phone keyboard blurs the field).
     const typedFields = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
         .filter(el => el.value !== el.defaultValue);
@@ -424,7 +435,7 @@
     });
     // A view that lives in the page only (the full-screen kitchen card, an open map popup) says
     // so with data-live-busy while it is open; js/instant.js counts its posts on the way.
-    const busyHere = (typed = typedFields().length > 0 || searching()) => typed || chosenSomewhere() || sheetOpen() || window.dao.saving > 0
+    const busyHere = (typed = typedFields().length > 0 || searching()) => typed || chosenSomewhere() || openSheet() !== null || window.dao.saving > 0
         || document.querySelector(`${busy}, [data-live-busy]`) !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
