@@ -48,7 +48,9 @@ public static class TasteRule
         {
             var word = string.Join(' ', (raw ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
             word = word.Length > MaxLength ? word[..MaxLength].TrimEnd() : word;
-            if (Normalize(word).Length < MinLength || !seen.Add(Normalize(word)))
+            // Two spellings of one food may both stay: each is the person's own word, with its own amount.
+            var key = LowerCase(word);
+            if (key.Length < MinLength || !seen.Add(key))
             {
                 continue;
             }
@@ -67,7 +69,8 @@ public static class TasteRule
     /// Whether a dislike matches a canonical ingredient name: the whole name or one of its words is
     /// the dislike or its singular ("Oliven" → "olive", "Bohnen" → "bohne"), or ends with it as the
     /// head of a German compound ("Garnelen" → "riesengarnele"). The head decides what a compound
-    /// is, so "Oliven" does not match "olivenöl".
+    /// is, so "Oliven" does not match "olivenöl". Spellings of one food meet, here and in the
+    /// other matches ("Clementinen" → "klementine", <see cref="FoodSpelling"/>).
     /// </summary>
     public static bool Matches(string? dislike, string? canonicalName)
     {
@@ -214,8 +217,11 @@ public static class TasteRule
         [.. names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n?.Trim() ?? "")];
 
 #pragma warning disable CA1308 // comparison key only, never shown
-    private static string Normalize(string? text) => (text ?? "").Trim().ToLower(CultureInfo.InvariantCulture);
+    private static string LowerCase(string? text) => (text ?? "").Trim().ToLower(CultureInfo.InvariantCulture);
 #pragma warning restore CA1308
+
+    /// <summary>The comparison key of a word or name: lower case, spellings folded.</summary>
+    private static string Normalize(string? text) => FoodSpelling.Fold(LowerCase(text));
 
     /// <summary>
     /// The word and its likely singulars (German plural endings), each long enough. With

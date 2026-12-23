@@ -98,6 +98,10 @@ public sealed class TasteRuleTests
     }
 
     [Fact]
+    public void Clean_KeepsBothSpellings_AsTheyWereTyped() =>
+        Assert.Equal(["Clementinen", "Klementinen"], TasteRule.Clean("Clementinen, Klementinen, clementinen"));
+
+    [Fact]
     public void Clean_SplitsTrimsDeduplicatesAndCaps()
     {
         var cleaned = TasteRule.Clean(" Oliven,  koriander ;\nOLIVEN, , x\r\nRosen  kohl");
