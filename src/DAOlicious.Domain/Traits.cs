@@ -435,4 +435,10 @@ public sealed record SubstitutionFixes(
     /// remaining load keeps them and the runtime lifts them per person (<see cref="TraitHeatRule.RemainingFor"/>).
     /// </summary>
     public bool Cooks { get; init; }
+
+    /// <summary>
+    /// A load the substitute has in this line on top of its own: the celery of "Gurken (mit Sellerie) oder
+    /// Tomaten" when the gherkins are picked. Null when the line says nothing more of it.
+    /// </summary>
+    public IngredientLoad? Brings { get; init; }
 }

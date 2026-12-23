@@ -566,6 +566,7 @@
   "Import.Error.Empty": "Pega un enlace a una receta.",
   "Import.Error.Host": "El enlace debe llevar a chefkoch.de.",
   "Import.Error.Https": "El enlace debe empezar por https://.",
+  "Import.Error.Memory": "Importación detenida: el servidor tenía poca memoria. Inténtalo de nuevo.",
   "Import.Error.NoRecipe": "No encontramos ninguna receta en esta página. Comprueba que el enlace lleve directamente a la receta.",
   "Import.Error.NoResult": "La importación terminó sin resultado.",
   "Import.Error.NotLink": "Pega un enlace completo que empiece por https://.",

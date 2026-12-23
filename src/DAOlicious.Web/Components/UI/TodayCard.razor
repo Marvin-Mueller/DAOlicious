@@ -146,7 +146,7 @@
     private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked, bool Uncertain = false,
         string? ImagePath = null, int? Minutes = null);
 
-    /// <summary>The first dish of today with a photo leads the card as a photo (prototype "hero" card, redesign R4).</summary>
+    /// <summary>The first dish of today with a photo leads the card as a photo (prototype "hero" card, docs/features/redesign.md).</summary>
     private TodayMeal? Hero => _today.FirstOrDefault(m => !string.IsNullOrEmpty(m.ImagePath));
 
     // Nobody whose diary this request may see eats it (no button), someone still owes the entry, or all logged.

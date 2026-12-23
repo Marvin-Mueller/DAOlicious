@@ -11,6 +11,7 @@ from daolicious_ingest.kept_fish import (
     is_seasoned_or_cooked,
     kept_fish,
 )
+from daolicious_ingest.pickled_vegetables import only_soaked, pickled_in_front
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
 # "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss
@@ -165,21 +166,24 @@ def without_kept_state(name: str) -> str:
     return food if is_fish_name(food) and KEPT_FISH_WORDS.issuperset(kept) else name
 
 
-def form_in_front(text: str) -> str:
+def form_in_front(text: str, written: str | None = None, *, soaking: bool = True) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
     Anything after the method ("getrocknet, in Öl") goes, as the comma rule would drop it.
+    ``written`` is the text with its brackets, which can say what else is in the water. Without
+    ``soaking``, a food "eingelegt in Milch" keeps the pickled form too.
     """
     if meat := _kept_meat(text):
         return meat
-    match = _FORM_AFTER_RE.match(text)
-    if match is None:
-        return text
-    method = _method(match["cured"] or match["kept"])
-    if method == "gesalzen" and is_seasoned_or_cooked(text[match.end() :]):
-        return text
-    food = match.group(1).lower()
-    return _FORMS[method].get(food) or kept_fish(food, method) or text
+    if match := _FORM_AFTER_RE.match(text):
+        method = _method(match["cured"] or match["kept"])
+        food = match.group(1).lower()
+        listed = _FORMS[method].get(food) or kept_fish(food, method)
+        only_seasoned = method == "gesalzen" and is_seasoned_or_cooked(text[match.end() :])
+        soaked = soaking and method == "eingelegt" and only_soaked(written or text)
+        if listed and not only_seasoned and not soaked:
+            return listed
+    return pickled_in_front(text, written or text) or text
 
 
 def colour_in_front(text: str) -> str:

@@ -1798,6 +1798,33 @@
     "notWhenDefining": true
   },
 
+  // --- Mixed pickles and pickled onions (histamine; core source C3) ---
+  // The histamine list rates pickled vegetables as "avoid", fresh cucumber, carrot, white onion
+  // and spirit vinegar as well tolerated.
+  // Every other spelling and pickled vegetable reaches these rows through PickledVegetables.cs.
+  {
+    "fromCanonical": "eingelegtes gemüse",
+    "toDisplay": "Frische Gurke und Karotte mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Platten und Brote: frische Gurke und Karotte in feine Scheiben schneiden und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegtes Gemüse als zu meiden, frische Gurke, Karotte und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke und karotte und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke und junge Karotten; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "eingelegte zwiebeln",
+    "toDisplay": "Weisse Zwiebel mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Burger und Brote: weisse Zwiebel in feine Ringe schneiden und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das nimmt die Schärfe. Die Histaminliste führt eingelegtes Gemüse als zu meiden, weisse Zwiebel und Branntweinessig als gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "weisse zwiebel und branntweinessig",
+    "product": "Weisse Zwiebeln; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+
   // --- Bacon, raw ham and salami (histamine; core source C3) ---
   // The histamine list rates cured, smoked and air-dried meat "avoid", cooked ham and fresh
   // chicken well tolerated (both freshness-dependent). Cooked ham comes first, it works in warm

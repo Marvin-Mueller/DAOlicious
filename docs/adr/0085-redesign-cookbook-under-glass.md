@@ -6,7 +6,7 @@
 - Extends: [ADR 0077](0077-page-transitions-and-glass.md) (page transitions, glass tokens)
 - Keeps: [ADR 0084](0084-native-app-screens-with-blazor-hybrid.md) (one UI for web and app)
 
-Design and stages: [docs/plans/redesign.md](../plans/redesign.md).
+How it works: [docs/features/redesign.md](../features/redesign.md).
 
 ## Context
 On 2026-12-19 the maintainer chose a new look for the whole app after comparing directions on a
@@ -27,6 +27,7 @@ copied; its look and motion must be rebuilt on the app's model.
    the recipe page's dock. Top bars are not glass slabs: they use a scroll edge effect
    (progressive blur and a fade to the page colour through a mask) under a large title
    that collapses into a compact bar.
+   Status 2026-12-23: toasts are still opaque; making them glass is backlog row R11b.
 2. **Platform CSS first.** Tokens, glass, sheets (`<dialog>`, `popover`, anchor positioning
    where supported), scroll-driven effects (`animation-timeline: scroll()`), view
    transitions (ADR 0077) and `linear()` spring easings are plain CSS. A new effect needs a
@@ -41,6 +42,8 @@ copied; its look and motion must be rebuilt on the app's model.
    - **SortableJS** (MIT): reordering by drag (a market's walking order, the rows of the recipe form), with the
      existing forms as the fallback without script.
    Every effect keeps working, or degrades to today's behaviour, without the library.
+   Status 2026-12-23: only SortableJS was needed; Motion and the dotLottie player were not
+   added, because CSS and small scripts cover the swipe back and the drawings.
 4. **Neutral controls, loud verdicts.** Buttons are ink (primary) or paper (secondary),
    chosen chips ink; the accent colour marks only small cues (links, switches, checks)
    and, where a screen is about one action, that action. The traffic
@@ -57,8 +60,9 @@ copied; its look and motion must be rebuilt on the app's model.
 ## Consequences
 - The app looks and moves like the prototype without a second navigation model: every
   screen stays a server-rendered Razor page, motion is a progressive layer.
-- Three new client dependencies to keep up to date (Dependabot cannot see vendored files:
-  the plan's maintenance note says how to update them).
+- One new client dependency to keep up to date, SortableJS (see the status under point 3;
+  Dependabot cannot see vendored files:
+  [features/redesign.md](../features/redesign.md#keeping-it-up-to-date) says how to update it).
 - WebKit cannot refract a live page, so the glass has no lens distortion on any platform;
   the liquid feel comes from tint, blur, a lit rim, a sheen and springy motion.
 - Interactive swipe back exists only where the browser does not already own the edge

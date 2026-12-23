@@ -24,7 +24,7 @@ async function pickable(ballot: import('@playwright/test').Locator) {
 }
 
 // Tonight's dinner in the "Today" card (other fresh specs may add a breakfast or lunch to it):
-// a row, or the photo on top when the dish has one (redesign R4).
+// a row, or the photo on top when the dish has one (docs/features/redesign.md).
 const dinnerIn = (card: import('@playwright/test').Locator, title: string) =>
   card.locator('.today-card__meal:visible, .today-hero', { has: card.page().locator('.plan-meal__title, .today-hero__title', { hasText: title }) });
 
@@ -257,7 +257,7 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, con
   await afterPost(page, () => cooked.click());
   await expect(row.getByTestId('today-logged')).toHaveText('Im Tagebuch');
   await expect(row.getByTestId('today-cooked')).toHaveCount(0);
-  // The dish stays reachable: its row, or the photo on top when it has one (redesign R4).
+  // The dish stays reachable: its row, or the photo on top when it has one (docs/features/redesign.md).
   await expect(page.getByTestId('today-card').locator(`a[href="${gratin}"]:visible`).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 

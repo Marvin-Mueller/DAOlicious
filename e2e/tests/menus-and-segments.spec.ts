@@ -3,7 +3,7 @@ import { ownPerson } from './diary-person';
 
 type Page = import('@playwright/test').Page;
 
-// Redesign R7 (docs/plans/redesign.md): the knob of a segmented control glides to the chosen
+// docs/features/redesign.md: the knob of a segmented control glides to the chosen
 // item (js/seg-knob.js), and a "⋯" opens a small glass menu that grows out of its button
 // (js/more-menu.js) instead of a sheet from below.
 

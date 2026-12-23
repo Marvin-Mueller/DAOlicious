@@ -1,4 +1,4 @@
-/* "⋯" menus (MoreSheet, js/more-menu.js, plan redesign R3/R7): a glass menu that grows out of
+/* "⋯" menus (MoreSheet, js/more-menu.js, docs/features/redesign.md): a glass menu that grows out of
    its button with the prototype's spring and shrinks back into it, instead of a sheet from
    below. The script places it next to the button; without it, it sits top right. */
 .more-menu[popover] {

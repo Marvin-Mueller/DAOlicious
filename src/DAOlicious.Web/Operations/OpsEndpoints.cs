@@ -67,6 +67,7 @@ public static class OpsEndpoints
                     // The last openings of the installed app: first byte, first paint, ready (ms).
                     launches = launches.Recent(),
                 },
+                memory = new { availableBytes = Import.MemoryGuard.ReadAvailable() },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:
                 // ids and sizes only, the largest first, never names or content.

@@ -566,6 +566,7 @@
   "Import.Error.Empty": "Füge einen Link zu einem Rezept ein.",
   "Import.Error.Host": "Der Link muss zu chefkoch.de führen.",
   "Import.Error.Https": "Der Link muss mit https:// beginnen.",
+  "Import.Error.Memory": "Import gestoppt: Der Server hatte gerade zu wenig Speicher. Bitte versuch es noch einmal.",
   "Import.Error.NoRecipe": "Auf dieser Seite haben wir kein Rezept gefunden. Prüfe, ob der Link direkt zum Rezept führt.",
   "Import.Error.NoResult": "Import ohne Ergebnis beendet.",
   "Import.Error.NotLink": "Füge einen vollständigen Link ein, der mit https:// beginnt.",

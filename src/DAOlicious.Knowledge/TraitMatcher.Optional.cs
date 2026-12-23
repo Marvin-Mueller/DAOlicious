@@ -47,7 +47,7 @@ public sealed partial class TraitMatcher
     /// Sahne, laktosefrei") hold for it too. Any other word there ("vegane Wurst") makes them another food's, and
     /// behind a choice or several optional foods nobody can tell which one is meant.
     /// </summary>
-    private (FoodTraits Removes, FoodTraits Along, bool LactoseFree) QualifiersBehindOptional(AsideSplit part)
+    private Freed QualifiersBehindOptional(AsideSplit part)
     {
         if (OptionalRegex().Matches(part.Content) is not [var only] || HasAlternativeMarker(Fold(only.Groups["food"].Value)))
         {
@@ -63,10 +63,6 @@ public sealed partial class TraitMatcher
     private bool IsOnlyQualifiers(string folded) =>
         folded.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .All(word => word == "und" || _qualifiers.Any(q => Occurrences(word, q.Key, q.Mode).Any()));
-
-    private static (FoodTraits Removes, FoodTraits Along, bool LactoseFree) Both(
-        (FoodTraits Removes, FoodTraits Along, bool LactoseFree) a, (FoodTraits Removes, FoodTraits Along, bool LactoseFree) b) =>
-        (a.Removes | b.Removes, a.Along | b.Along, a.LactoseFree || b.LactoseFree);
 
     [GeneratedRegex(@"(?<![\p{L}])mit/ohne(?![\p{L}])(?<food>[^,()]*?)(?=" + With + @"|[,()]|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OptionalRegex();

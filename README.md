@@ -204,7 +204,7 @@ lactose and tree nuts and doesn't like courgette.
 <td valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/shopping-dark.png">
-  <img src="docs/assets/screens/shopping-light.png" alt="Shopping list by store department with the substitute instead of the original">
+  <img src="docs/assets/screens/shopping-light.png" alt="Shopping list by store department, with the list and at-home tabs and the scanner">
 </picture>
 <br><b>Shopping list</b> by department, substitutes included.
 </td>
@@ -220,14 +220,14 @@ lactose and tree nuts and doesn't like courgette.
 <td valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/diary-dark.png">
-  <img src="docs/assets/screens/diary-light.png" alt="Food and symptom diary with meals, complaints and hints">
+  <img src="docs/assets/screens/diary-light.png" alt="Food and symptom diary: how are you today, add a meal, what else happened">
 </picture>
 <br><b>Diary</b>: meals, complaints, hints for the doctor.
 </td>
 <td valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/import-dark.png">
-  <img src="docs/assets/screens/import-light.png" alt="Import page: link, photo, text or your own recipe">
+  <img src="docs/assets/screens/import-light.png" alt="Import page: paste a link or write your own recipe">
 </picture>
 <br><b>Import</b> from a link, photo, PDF, text or social media.
 </td>
@@ -236,7 +236,7 @@ lactose and tree nuts and doesn't like courgette.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/desktop-dark.png">
-  <img src="docs/assets/desktop-light.png" alt="Recipe page on the desktop: verdict on the left, ingredients with substitutes on the right" width="100%">
+  <img src="docs/assets/desktop-light.png" alt="Recipe page on the desktop: the photo on the left, verdict and ingredients on the right" width="100%">
 </picture>
 
 ## How it works
