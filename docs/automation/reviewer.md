@@ -57,7 +57,9 @@ label alone is no lock, because two runs can set it in the same second. For ever
 2. If the comments hold a verdict for the current head SHA from another run, do not judge
    it again: release the lock and take the next PR. If that verdict has a line
    `rerun <run id> when finished` and the run is finished and still red on its first attempt, start its
-   failed jobs again first (section 2, step 1).
+   failed jobs again first (section 2, step 1). Exception: an `approve` for the head whose PR is
+   still open without auto-merge (its run ended before the merge). Keep the lock, do not
+   review again and go straight to step 4, unless the verdict has a line `Merge refused`.
 3. Set `auto:in-progress` and review. **Right before** you post a verdict, merge or turn on
    auto-merge, read the head SHA and the comments once more: a `changes` verdict of another
    run for this SHA always wins over your approval, then neither merge nor turn on auto-merge.
@@ -97,7 +99,7 @@ get control back when the slowest one is done and a finished verdict must not wa
 >    comment to `<!-- auto-lock released run=<rev-id> -->`.
 >
 > If a red check is one this PR cannot have caused, add the line `rerun <run id> when finished`
-> to your verdict comment and to your final message; the coordinator starts it.
+> to your verdict comment and to your final message; the review run starts it.
 >
 > Your final message: `approve`, `changes` or `head moved` and the comment link. If posting
 > is refused, do not work around it: return the whole verdict text instead.
@@ -108,7 +110,8 @@ through step 4, one PR after the other, each merge as its own single command. Ke
 of the prompt: with it in there, auto mode refused 6 of 16 reviewer starts on 2026-12-23, before
 that 0 of 14. **If a merge is refused**, do not try it again or another way: send PR, head SHA and
 reason to the project coordinator (`message_coordinator`; without that tool, in your final
-message) and release the PR, the approval stays valid.
+message), add the line `Merge refused, waiting for the maintainer.` to the verdict comment, so
+that no later run tries it again, and release the PR; the approval stays valid.
 For `head moved`, release the PR for the next run. A verdict text a reviewer could not post,
 you post unchanged. If a subagent fails or gives no clear verdict, start it once more; after that
 release the PR for the next run. Light reviews (backlog PRs, deltas of a `master` merge) and
@@ -152,7 +155,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    (`gh api -X POST repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write
    a note instead of a blocking finding, and judge the rest as usual; the merge still waits for
    green. GitHub allows it only once the whole run is finished: if it still runs when your run
-   ends, the next run finds the reviewer's line `rerun <run id> when finished` in the verdict
+   ends, the next run finds the line `rerun <run id> when finished` in the verdict (in a light
+   review you write it yourself)
    (section 1, lock step 2). Red again: blocking. Checks still running: **review right away
    anyway** (steps 2 and 3), only the merge waits for CI (step 4).
 2. **Review thoroughly**, skeptical and independent of the developer: a fresh subagent per
