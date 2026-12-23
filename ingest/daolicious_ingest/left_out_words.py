@@ -22,6 +22,7 @@ from daolicious_ingest.joining_words import (
     only_says_how,
     without_purposes,
 )
+from daolicious_ingest.without_notes import ARTICLES, is_left_out_for_sure
 
 # What stands between two foods or notes. Not the decimal comma of "1,5 dl".
 _BETWEEN_RE = re.compile(
@@ -35,9 +36,6 @@ _OR = " oder "
 _SHARE_RE = re.compile(SHARE_NOTE, re.IGNORECASE)
 _WITHOUT_RE = re.compile(r"\b(?:ohne|frei\s+von)\s+(?=\w)", re.IGNORECASE)
 _PEEL_OR_CORE_RE = re.compile(r"(?:haut|schale|kerne?)\b", re.IGNORECASE)
-_NEGATIONS = frozenset({"nicht", "nie", "niemals", "kaum"})
-_LAST_WORD_RE = re.compile(r"([\w.-]+)\s*$")
-_ARTICLES = frozenset({"die", "der", "das", "den", "dem"})
 # Words of a line that name no food.
 _WORDS = """
     ein eine einen einem einer eines der die das den dem des von vom zu à a aus in im am an auf
@@ -58,7 +56,9 @@ _WORDS = """
     abrunden verfeinern
 """
 _FILLERS = frozenset(_WORDS.split())
-_NO_FOOD = NOT_A_FOOD | STATE_WORDS | VAGUE_HEADS | _FILLERS
+# Unlike a state, none of these says for sure how the food is.
+_DOUBTFUL = NOT_A_FOOD | VAGUE_HEADS | _FILLERS
+_NO_FOOD = _DOUBTFUL | STATE_WORDS
 # "Braten", "Teig" and "Kern" are foods, or parts of one, wherever no purpose stands in front.
 _FOOD_WITH_A_CAPITAL = frozenset({"braten", "teig", "kerne", "kern", "grün"})
 _FRUIT_PARTS = frozenset({"saft", "schale", "abrieb", "zeste", "zesten", "fruchtfleisch"})
@@ -113,30 +113,15 @@ def _with_what_may_be_in_it(text: str, name: str, name_of: Callable[[str], str])
     """*text* with "oder X" for an "ohne X" that leaves X open: "mit oder ohne Butter"."""
 
     def read(match: re.Match[str]) -> str:
-        is_open = not _PEEL_OR_CORE_RE.match(text, match.end()) and not _is_left_out_for_sure(
-            text[: match.start()], name, name_of
+        is_open = not _PEEL_OR_CORE_RE.match(text, match.end()) and not is_left_out_for_sure(
+            text[: match.start()],
+            text[match.end() :],
+            is_in=lambda word: _is_in(word, name, name_of),
+            doubtful=_DOUBTFUL,
         )
         return "oder " if is_open else match[0]
 
     return _WITHOUT_RE.sub(read, text)
-
-
-def _is_left_out_for_sure(front: str, name: str, name_of: Callable[[str], str]) -> bool:
-    """Whether "ohne" behind *front* has the last word on its food.
-
-    It does where a note starts and right behind a food or its description ("Kekse ohne Nüsse").
-    Behind any other word it may not ("mit oder ohne", "nicht ohne", "auch ohne").
-    """
-    front = re.sub(r"\s(?:und|&)\s*$", "", front.rstrip()).rstrip(" /")
-    before = front.rstrip(" ,;:/")
-    last = _LAST_WORD_RE.search(before)
-    if last is None:
-        return not before or before.endswith(("(", ")"))
-    if last[1].lower() in _FILLERS | _NEGATIONS:
-        return False
-    if only_describes(last[1]):  # "nicht ganz ohne"
-        return _is_left_out_for_sure(before[: last.start()], name, name_of)
-    return before != front or keeps_the_food(last[1]) or _is_in(last[1], name, name_of)
 
 
 def _drop_what_is_not_in_it(part: str) -> str:
@@ -147,7 +132,7 @@ def _drop_what_is_not_in_it(part: str) -> str:
     front, *behind = _WITHOUT_RE.split(part)
     for text in behind:
         words = text.split()
-        while len(words) > 1 and (words[0].lower() in _ARTICLES or only_describes(words[0])):
+        while len(words) > 1 and (words[0].lower() in ARTICLES or only_describes(words[0])):
             del words[0]
         front += " ".join(words[1:])
     return front

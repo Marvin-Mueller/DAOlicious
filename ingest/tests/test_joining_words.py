@@ -395,6 +395,20 @@ _WORDINGS = [
         "auch ohne {f}",
         "nicht ganz ohne {f}",
         "nicht frei von {f}",
+        "evtl. ohne {f}",
+        "vegan, evtl. ohne {f}",
+        "eher ohne {f}",
+        "optional ohne {f}",
+        "am besten ohne {f}",
+        "mit - ohne {f}",
+        "/ohne {f}",
+        "mit oder, je nach Geschmack, ohne {f}",
+        "mit oder (je nach Geschmack) ohne {f}",
+        "nicht, wie üblich, ohne {f}",
+        "evtl. fein gehackt, ohne {f}",
+        "ohne {f} (optional)",
+        "ohne {f} oder mit",
+        "ohne {f}, wer mag",
     ]
 ]
 
@@ -439,6 +453,10 @@ def test_a_plain_und_line_names_every_choice_or_none(wording: str) -> None:
         ("Bio, ohne Nüsse", "kekse"),
         ("glutenfrei und ohne Nüsse", "kekse"),
         ("mit oder ohne Schale", "kekse"),
+        ("sehr fein gehackt, ohne Nüsse", "kekse"),
+        ("aus der Dose, ohne Nüsse", "kekse"),
+        ("Bio - ohne Nüsse", "kekse"),
+        ("ohne Salz, ohne Nüsse", "kekse"),
         ("ohne Salz, mit oder ohne Butter", "kekse oder butter"),
     ],
 )
