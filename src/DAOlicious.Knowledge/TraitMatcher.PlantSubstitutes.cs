@@ -12,10 +12,11 @@ namespace DAOlicious.Knowledge;
 /// <param name="NotKeys">Entries whose substitute is no such product.</param>
 /// <param name="Binders">The part of <paramref name="MayContain"/> a named plant leaves open: a soy sausage may be bound with egg.</param>
 /// <param name="Flavoured">true = a plant in front of the food is its flavour ("Mandel-Eis"), only "aus" or "-basis" names the base.</param>
-/// <param name="Bakes">true = only bakes and doughs, also when they only may hold the replaced trait: butter or margarine is up to the recipe.</param>
+/// <param name="Bakes">true = only bakes and doughs, also when they only may hold the replaced trait: butter or margarine is up to the recipe. <paramref name="Keys"/> then adds to them.</param>
+/// <param name="Words">Only where the word the food stands in ends like one of these ("Hühner<b>brühe</b>"); null = anywhere.</param>
 public sealed record PlantSubstitute(
     FoodTraits Replaces, FoodTraits MayContain, IReadOnlyList<string>? Keys, IReadOnlyList<string> NotKeys,
-    FoodTraits Binders, bool Flavoured, bool Bakes);
+    FoodTraits Binders, bool Flavoured, bool Bakes, IReadOnlyList<string>? Words);
 
 /// <summary>
 /// "Veganer Rahm" holds no milk, but it is made of soy, oats, almonds or something else, and the
@@ -44,7 +45,7 @@ public sealed partial class TraitMatcher
         }
 
         var may = FoodTraits.None;
-        foreach (var rule in _plantSubstitutes.Where(r => Fits(r, replaced)))
+        foreach (var rule in _plantSubstitutes.Where(r => Fits(r, replaced) && StandsInWord(r, match, line)))
         {
             if ((rule.Replaces & open) == FoodTraits.None)
             {
@@ -56,6 +57,34 @@ public sealed partial class TraitMatcher
         }
 
         return may;
+    }
+
+    /// <summary>
+    /// What a named plant takes off a curated meat substitute: "Fleischersatz" may be soy, pea or
+    /// lupin, "Fleischersatz aus Soja" is soy and only its binder stays open.
+    /// </summary>
+    private FoodTraits SettledByPlant(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, IngredientLine line)
+    {
+        var entry = match.Entry;
+        return entry.Substitute
+            && _plantSubstitutes.FirstOrDefault(r => r.Words is null && r.Replaces.HasFlag(FoodTraits.Meat)) is { } rule
+            && IsSettled(match, found, line, e => e == entry, m => NamesPlant(line, m, rule))
+                ? entry.MayContain & ~rule.Binders
+                : FoodTraits.None;
+    }
+
+    private static bool StandsInWord(PlantSubstitute rule, (TraitEntry Entry, int End) match, IngredientLine line)
+    {
+        if (rule.Words is not { } words)
+        {
+            return true;
+        }
+
+        var end = line.Text.IndexOf(' ', match.End - 1, StringComparison.Ordinal);
+        var upToEnd = line.Text[..(end < 0 ? line.Text.Length : end)];
+        var word = ProductFormEndRegex().Replace(upToEnd[(upToEnd.LastIndexOf(' ', StringComparison.Ordinal) + 1)..], string.Empty);
+        return words.Any(w => word.EndsWith(w, StringComparison.Ordinal));
     }
 
     private static bool HoldsMilk(TraitEntry entry) => (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Milk);
@@ -87,14 +116,15 @@ public sealed partial class TraitMatcher
 
     private static bool Fits(PlantSubstitute rule, TraitEntry entry)
     {
-        if (rule.Keys is { } keys)
+        var isKey = rule.Keys?.Contains(entry.Key, StringComparer.Ordinal) ?? false;
+        if (rule.Keys is not null && !rule.Bakes)
         {
-            return keys.Contains(entry.Key, StringComparer.Ordinal);
+            return isKey;
         }
 
         var held = rule.Bakes ? entry.Contains | entry.MayContain : entry.Contains;
         return (rule.Replaces & held) != FoodTraits.None
-            && (!rule.Bakes || IsBakeOrDough(entry))
+            && (!rule.Bakes || isKey || IsBakeOrDough(entry))
             && !rule.NotKeys.Contains(entry.Key, StringComparer.Ordinal);
     }
 
@@ -144,12 +174,16 @@ public sealed partial class TraitMatcher
     [GeneratedRegex("(?:^| )(?:oder|bzw) ", RegexOptions.CultureInvariant)]
     private static partial Regex AlternativeRegex();
 
+    /// <summary>Endings that keep the food what it is: "Hühnerbrüh<b>würfel</b>", "Bouillon<b>pulver</b>".</summary>
+    [GeneratedRegex("(?:n|s|pulver|wuerfel|konzentrat|paste)$", RegexOptions.CultureInvariant)]
+    private static partial Regex ProductFormEndRegex();
+
     /// <summary>Plants in front of the food; hazelnut and coconut are left out, they are usually its flavour.</summary>
     private const string PlantInFront =
-        "(?:soja|tofu|seitan|hafer|dinkel|reis|mandel|cashew|erbsen|kichererbsen|lupinen|hanf|sonnenblumen|jackfruit)";
+        "(?:soja|tofu|seitan|hafer|dinkel|reis|mandel|cashew|erbsen|kichererbsen|lupinen?|hanf|sonnenblumen|jackfruit)";
 
     private const string Plant =
-        "(?:soja|tofu|seitan|hafer|dinkel|reis|mandel|cashew|haselnuss|kokos|erbsen|kichererbsen|lupinen|hanf|sonnenblumen|jackfruit)";
+        "(?:soja|tofu|seitan|hafer|dinkel|reis|mandel|cashew|haselnuss|kokos|erbsen|kichererbsen|lupinen?|hanf|sonnenblumen|jackfruit)";
 
     [GeneratedRegex($"(?:^| ){PlantInFront}(?:n|nuss|kern|protein)? ?$", RegexOptions.CultureInvariant)]
     private static partial Regex PlantBeforeRegex();
