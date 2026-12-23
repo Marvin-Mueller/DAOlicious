@@ -4926,6 +4926,46 @@
     "en": "Gluten-free ginger cookies",
     "es": "Galletitas de jengibre sin gluten"
   },
+  "Glutenfreie Brioche": {
+    "en": "Gluten-free brioche",
+    "es": "Brioche sin gluten"
+  },
+  "Glutenfreie Brioche ohne Weizenstärke": {
+    "en": "Gluten-free brioche without wheat starch",
+    "es": "Brioche sin gluten y sin almidón de trigo"
+  },
+  "Vegane Brioche": {
+    "en": "Vegan brioche",
+    "es": "Brioche vegano"
+  },
+  "Glutenfreie Scones": {
+    "en": "Gluten-free scones",
+    "es": "Scones sin gluten"
+  },
+  "Glutenfreie Scones ohne Weizenstärke": {
+    "en": "Gluten-free scones without wheat starch",
+    "es": "Scones sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Pancakes": {
+    "en": "Gluten-free pancakes",
+    "es": "Tortitas sin gluten"
+  },
+  "Glutenfreie Pancakes ohne Weizenstärke": {
+    "en": "Gluten-free pancakes without wheat starch",
+    "es": "Tortitas sin gluten y sin almidón de trigo"
+  },
+  "Vegane Marshmallows": {
+    "en": "Vegan marshmallows",
+    "es": "Nubes veganas"
+  },
+  "Mit Pflanzendrink und Öl statt Milch, Butter und Ei; etwas weniger reich im Geschmack. Der Pflanzendrink kann Soja, Nüsse oder Hafer enthalten.": {
+    "en": "With plant drink and oil instead of milk, butter and egg; tastes a little less rich. The plant drink may contain soy, nuts or oats.",
+    "es": "Con bebida vegetal y aceite en lugar de leche, mantequilla y huevo; de sabor algo menos intenso. La bebida vegetal puede contener soja, frutos secos o avena."
+  },
+  "Mit pflanzlichem Geliermittel statt Gelatine; als vegan gekennzeichnete Ware.": {
+    "en": "With a plant-based gelling agent instead of gelatine; buy those labelled vegan.",
+    "es": "Con gelificante vegetal en lugar de gelatina; compra las etiquetadas como veganas."
+  },
   "Glutenfreie Plätzchen": {
     "en": "Gluten-free cookies",
     "es": "Galletitas sin gluten"
