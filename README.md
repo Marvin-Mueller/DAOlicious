@@ -57,7 +57,7 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Homemade counts.** Say that your own stock, pesto or dough stands in for the bought one,
   and every recipe with that ingredient is rated with what is really in yours.
 - **One pot, two portions.** When only some at the table avoid an ingredient that goes in
-  late, "Why?" says before which step to take their portion out, and the recipe remembers it.
+  late, "Why?" says before which step to take their portion out, and the recipe remembers it. Cooking mode reminds you at that step.
 - **Our version.** Edit a recipe from the web the way you really cook it and keep it as
   *Our version*: rated like any recipe, followed by the list, cooking mode, plan and shopping list,
   with the original one tap away.

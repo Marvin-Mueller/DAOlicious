@@ -180,10 +180,11 @@
         const clean = t => (t ?? '').replace(/\s+/g, ' ').trim();
         // "Schritt 1 von 5, Teil 2 von 2": the dot between them is only drawn by CSS.
         const label = [...($('.cook-step__label', step)?.childNodes ?? [])].map(n => clean(n.textContent)).filter(Boolean).join(', ');
+        const before = $$('[data-cook-portion]', step).map(el => clean(el.textContent)).join(' ');
         const body = clean($('.cook-step__text', step)?.textContent);
         const lines = $$('.cook-step__list .shop-item__body', step).map(el => clean(el.textContent)).filter(Boolean);
         const uses = lines.length ? `${data().textUses ?? ''}: ${lines.join(', ')}` : '';
-        return [label, body, uses].filter(Boolean).map(t => /[.!?:]$/.test(t) ? t : `${t}.`).join(' ');
+        return [label, before, body, uses].filter(Boolean).map(t => /[.!?:]$/.test(t) ? t : `${t}.`).join(' ');
     };
 
     const read = () => {

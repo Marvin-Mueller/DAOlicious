@@ -277,18 +277,21 @@ public sealed partial class KnowledgeBase(
         var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
         var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(canonicalName);
 
+        var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
+
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, a, match), match, line)))
             .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFructansOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
+            .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
             .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
 
-        Substitution? WithinItsFood(Substitution swap, Func<string, bool> isItsFood)
+        Substitution? WithinItsFood(Substitution? swap, Func<string, bool> isItsFood)
         {
-            var settling = foods.Count < 2 ? swap : SettlingOnlyItsFood(swap, foods, isItsFood);
+            var settling = foods.Count < 2 || swap is null ? swap : SettlingOnlyItsFood(swap, foods, isItsFood);
             return settling is null ? null : KeepingOtherPollen(settling, sideBySide, isItsFood);
         }
 

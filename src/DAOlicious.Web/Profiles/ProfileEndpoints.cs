@@ -152,9 +152,9 @@ public static class ProfileEndpoints
 
         _ = app.MapPost("/profile/delete", (
             IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary, PersonPhotoStore photos,
-            Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
+            Recipes.SubstitutePickStore picks, Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
             Results.LocalRedirect(PersonRemoval.Delete(
-                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, time.GetUtcNow())
+                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, picks, time.GetUtcNow())
                 ? "/profile?deleted=1"
                 : "/profile"));
 

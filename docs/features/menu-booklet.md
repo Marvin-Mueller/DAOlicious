@@ -25,7 +25,7 @@ by day, one sheet per recipe and the shopping list.
    `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow",
    but not the lines the sheets leave out (`ShoppingEntry.LeftOut`). In a step the substitute comes first, "coconut milk (instead of cream)": an arrow as on the screen reads like two things to add.
    A portion taken out for one person ([ADR 0076](../adr/0076-split-point-per-line.md)) is said at the step that adds the
-   line; a written version has its own steps, so there the line says it. A substitute that
+   line; no written version prints then ([split-portion.md](split-portion.md)). A substitute that
    helps only some of the table is named with whom it helps.
 5. **Whole portions:** a sheet names the portions its amounts make, rounded up like the
    shopping list; for a recipe without known portions it says how many times to cook it. Who eats twice from one cooking counts twice. A dish from an earlier

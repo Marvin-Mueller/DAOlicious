@@ -46,6 +46,19 @@ public sealed class PantryCookedTests
         Assert.False(use.Unclear);
     }
 
+    [Theory]
+    [InlineData("Laktosefreie Sahne", "Sahne")]
+    [InlineData("Sahne", "Laktosefreie Sahne")]
+    public void Used_EachFoodTakesFromItsOwnRow_WhateverTheOrder(string first, string second)
+    {
+        var uses = Pantry.Used(
+            [Row(first, new PantryAmount(200, "g")), Row(second, new PantryAmount(200, "g"))],
+            [Line("Sahne", 150, "g"), Line("Laktosefreie Sahne", 50, "g")]);
+
+        Assert.Equal([new PantryAmount(50, "g")], uses.Single(u => u.Name == "Sahne").Left);
+        Assert.Equal([new PantryAmount(150, "g")], uses.Single(u => u.Name == "Laktosefreie Sahne").Left);
+    }
+
     [Fact]
     public void Used_SkipsFrozenDishes_EvenWhenTheTitleNamesAnIngredient()
     {
@@ -160,6 +173,30 @@ public sealed class PantryCookedTests
         Assert.Equal(["Kartoffeln", "Sahne"], redLines.Select(l => l.Name));
         var pantry = new[] { Row("Sahne", new PantryAmount(500, "ml")), Row("Laktosefreie Sahne", new PantryAmount(500, "ml")) };
         Assert.Equal(["Sahne"], Pantry.Used(pantry, asWritten).Select(u => u.Name));
+    }
+
+    [Fact]
+    public void Cooked_APortionTakenOut_UsesBothAmounts()
+    {
+        var recipe = Gratin();
+        var portion = recipe.Flags[0].SuggestedSubstitution! with { Ratio = 2 };
+
+        var lines = Pantry.Cooked(recipe, 1, null, new Dictionary<int, PortionTakenOut> { [1] = new(0.25, portion) });
+        var without = Pantry.Cooked(recipe, 1, null, new Dictionary<int, PortionTakenOut> { [1] = new(0.25, null) });
+
+        Assert.Equal([("Kartoffeln", 800.0), ("Sahne", 150.0), ("Laktosefreie Sahne", 100.0)], lines.Select(l => (l.Name, l.Amount!.Value)));
+        Assert.Equal([("Kartoffeln", 800.0), ("Sahne", 150.0)], without.Select(l => (l.Name, l.Amount!.Value)));
+    }
+
+    [Fact]
+    public void Cooked_APortionWithTheCookedForm_UsesTheWholeLine()
+    {
+        var recipe = Gratin();
+        var cooked = recipe.Flags[0].SuggestedSubstitution! with { Cooks = true };
+
+        var lines = Pantry.Cooked(recipe, 1, null, new Dictionary<int, PortionTakenOut> { [1] = new(0.5, cooked) });
+
+        Assert.Equal([("Kartoffeln", 800.0), ("Sahne", 200.0)], lines.Select(l => (l.Name, l.Amount!.Value)));
     }
 
     [Fact]
