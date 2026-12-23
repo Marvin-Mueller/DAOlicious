@@ -211,13 +211,15 @@ def fold_cured_fish_sauce(name: str) -> str:
 # "Wiener" and "Frankfurter" are sausages where no noun follows ("Wiener Schnitzel" is none), the
 # same rule as SausageNames.cs has for the rating.
 _NO_NOUN = (
-    r"und|oder|sowie|bzw|mit|ohne|vom|von|aus|in|im|fuer|zum|zur|nach|a|je|ca|extra|vegan|vegetarisch|bio|tk"
+    r"und|oder|sowie|bzw|mit|ohne|vom|von|aus|in|im|fuer|zum|zur|nach|a|je|ca"
+    r"|extra|vegan|vegetarisch|bio|tk"
     r"|heiss|warm|kalt|roh|gut|dick|duenn|fein|grob|klein|quer|laengs"
     r"|(?:auf|klein|fein|grob|ab|vor|tief)?(?:ge)?(?:schnitten|wuerfelt|viertelt|halbiert|raeuchert"
     r"|brueht|kocht|braten|grillt|kuehlt|froren|haeutet)"
 )
 _WIENERLI_RE = re.compile(
-    rf"(?<!schnitzel )(?<!kaffee )(?<!boden )(?:wiener|frankfurter)(?:le|l|n|s)?(?= (?:{_NO_NOUN})\b|$)"
+    r"(?<!schnitzel )(?<!kaffee )(?<!boden )(?:wiener|frankfurter)(?:le|l|n|s)?"
+    rf"(?= (?:{_NO_NOUN})\b|$)"
     r"|frankfurterli(?=s?\b)"
 )
 _CERVELAT_RE = re.compile(r"[csz]ervela(?:t|s(?!alat))?")

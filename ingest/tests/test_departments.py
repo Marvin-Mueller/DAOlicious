@@ -61,7 +61,15 @@ def test_unknown_or_empty_lands_in_other(name: str | None) -> None:
 
 @pytest.mark.parametrize(
     "name",
-    ["wiener", "geflügel-wiener", "wiener vom rind", "Wienerle", "frankfurterli", "servelas", "poulet-cervelas"],
+    [
+        "wiener",
+        "geflügel-wiener",
+        "wiener vom rind",
+        "Wienerle",
+        "frankfurterli",
+        "servelas",
+        "poulet-cervelas",
+    ],
 )
 def test_sausages_named_after_a_city_are_meat(name: str) -> None:
     assert department_of(name) == "meat-fish"
@@ -69,7 +77,12 @@ def test_sausages_named_after_a_city_are_meat(name: str) -> None:
 
 @pytest.mark.parametrize(
     ("name", "expected"),
-    [("wiener boden", OTHER), ("wiener brötchen", "bakery"), ("frankfurter kranz", OTHER), ("cervelasalat", "produce")],
+    [
+        ("wiener boden", OTHER),
+        ("wiener brötchen", "bakery"),
+        ("frankfurter kranz", OTHER),
+        ("cervelasalat", "produce"),
+    ],
 )
 def test_a_city_word_before_another_food_is_no_sausage(name: str, expected: str) -> None:
     assert department_of(name) == expected
