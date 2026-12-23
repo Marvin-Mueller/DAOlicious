@@ -8,6 +8,8 @@ einem Betrieb, der auch Nüsse verarbeitet") says the same in other words and is
 
 The statement is cut out of the ingredient list, because a trace is no ingredient: left in, it
 would be rated as contained. Only what the label names counts; "Gluten" never becomes wheat.
+Rye, barley and oats are gluten too, and their names go along (``GLUTEN_GRAINS``) when they are all
+the gluten the statement can mean: then nobody has to wonder whether it is wheat.
 
 Cutting too much hides a contained allergen, so every doubt leaves the text in the list: a
 statement ends at its own verb, a list without one is cut whole only when it holds nothing but
@@ -50,7 +52,13 @@ TRACE_TAGS = dict(_TAG_TRAITS)
 #: The trait names a "may contain" list can name, as the app reads them (label photo answer).
 TRACE_TRAIT_NAMES = sorted(set(_TAG_TRAITS.values()))
 
+#: Grains with gluten other than wheat, stored next to "Gluten" (``GlutenGrains`` in the domain).
+GLUTEN_GRAINS = frozenset({"Rye", "Barley", "Oats"})
+# Set while reading: a statement can mean more grains than it names. Never leaves this module.
+_GRAIN_UNCLEAR = "GrainUnclear"
+
 _NUT = r"n(?:ü|ue|u)(?:ss|ß)"
+_WHEAT = r"weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|khorasan|triticale"
 _EGG = (
     r"\b(?:(?:h(?:ü|ue)hner|voll|trocken|fl(?:ü|ue)ssig)-?)*"
     r"ei(?:er\w*|wei(?:ß|ss)\w*|gelb\w*|klar\w*|pulver|-?(?:bestandteil|produkt|erzeugnis)\w*)?\b"
@@ -61,12 +69,12 @@ _EGG = (
 _WORD_TRAITS = [
     (re.compile(pattern, re.IGNORECASE), traits)
     for pattern, traits in (
-        (
-            r"(?<!buch)weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|khorasan|triticale",
-            {"Wheat"},
-        ),
+        (rf"(?<!buch)(?:{_WHEAT})", {"Wheat"}),
         (r"buchweizen", {"Buckwheat"}),
-        (r"gluten(?!frei)|roggen|gerste|hafer", {"Gluten"}),
+        (r"gluten(?!frei)", {"Gluten"}),
+        (r"roggen", {"Gluten", "Rye"}),
+        (r"gerste", {"Gluten", "Barley"}),
+        (r"hafer", {"Gluten", "Oats"}),
         (r"krebs|krusten|garnele|krabbe|hummer", {"Crustaceans"}),
         # "Schalentiere" means crustaceans and shellfish alike.
         (r"schalentier|schalen-", {"Crustaceans", "Molluscs"}),
@@ -107,6 +115,19 @@ _FILLER = re.compile(
     r"vo[nm]|an|auch|ebenfalls|de[rnm]|die|das|deren|ander\w+|sonstig\w+|weiter\w+|allergen\w*|daraus"
     r"|hergestellt\w*|gewonnen\w*|produkt\w*|erzeugnis\w*|bestandteil\w*|getreide\w*|etc|usw"
     r"|wie|z|b|a|sind|ist",
+    re.IGNORECASE,
+)
+# "Glutenhaltiges Getreide (Roggen, Gerste)": the bracket says which grains are meant.
+_GRAIN = rf"(?:{_WHEAT}|roggen|gerste|hafer)n?"
+_SPELLED_OUT = re.compile(
+    r"\bgluten(?:haltig\w*)?(?:\s+getreide\w*)?\s*"
+    rf"[(\[]\s*({_GRAIN}(?:\s*(?:,|/|&|\bund\b|\boder\b|\bsowie\b)\s*{_GRAIN})*)\s*[)\]]",
+    re.IGNORECASE,
+)
+# Words that leave open which grain is meant ("Roggen und anderes Getreide", "Gluten, z. B. Hafer").
+_OPEN_GRAIN = re.compile(
+    r"gluten(?!frei)|getreide|\b(?:ander|sonstig|weiter)\w+|\b(?:etc|usw|wie|beispielsweise)\b"
+    r"|\bz\.?\s?b\b|\bu\.\s?a\b",
     re.IGNORECASE,
 )
 
@@ -211,6 +232,8 @@ def split_traces(text: str) -> tuple[str, set[str]]:
         # What stood before and after the statement stays two separate lines.
         out += [text[copied : start.start()], ",", "".join(f" {k}," for k in kept)]
         copied = position = after
+    if _GRAIN_UNCLEAR in named:
+        named -= GLUTEN_GRAINS | {_GRAIN_UNCLEAR}
     return "".join(out) + text[copied:], named
 
 
@@ -229,7 +252,7 @@ def _split_factory_notes(text: str) -> tuple[str, set[str]]:
         traits = {trait for part in parts for trait in _named(part)}
         if not traits:
             continue
-        named |= traits
+        named |= traits | _open_grain(listed)
         out += [
             text[copied : start.start()],
             ",",
@@ -265,6 +288,7 @@ def _cut(text: str, start: re.Match[str]) -> tuple[set[str], list[str], int] | N
     traits = {trait for part in parts for trait in _named(part)}
     if not traits:
         return None
+    traits |= _open_grain(text[body.start : body.end])
     return traits, [part for part in parts if not _named(part)], after
 
 
@@ -299,6 +323,11 @@ def _foods(part: str) -> list[str]:
     return [w for w in re.findall(r"[\w-]+", part) if not _FILLER.fullmatch(w)]
 
 
+def _open_grain(statement: str) -> set[str]:
+    """``_GRAIN_UNCLEAR`` when the statement can mean more grains than the ones it names."""
+    return {_GRAIN_UNCLEAR} if _OPEN_GRAIN.search(_SPELLED_OUT.sub(r"\1", statement)) else set()
+
+
 def _is_plain(part: str) -> bool:
     return all(_PLAIN.fullmatch(word) for word in _foods(part))
 
@@ -306,7 +335,9 @@ def _is_plain(part: str) -> bool:
 def trace_traits(tags: object, named: Iterable[str] = ()) -> list[str]:
     """Trait names of the trace tags and the statement together, sorted, without duplicates.
 
-    Wheat always brings gluten along: a label that names only wheat concerns both.
+    Wheat always brings gluten along: a label that names only wheat concerns both. A grain the
+    statement names stays next to a gluten tag, because Open Food Facts files rye, barley and
+    oats under that tag as well: the printed word is the more exact one.
     """
     known = tags if isinstance(tags, list) else []
     traits = {_TAG_TRAITS[t] for t in known if isinstance(t, str) and t in _TAG_TRAITS}
