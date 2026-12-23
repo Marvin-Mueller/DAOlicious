@@ -26,6 +26,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<ShoppingEntry> _file = new(filePath, stamp);
+    private readonly UndoBin<ShoppingEntry> _removed = new(e => e.Id);
     private readonly JsonListFile<ShoppingTrip> _trip = new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(filePath))!, TripFileName), stamp);
 
     /// <summary>
@@ -254,6 +255,18 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     /// <summary>Removes every entry of one recipe.</summary>
     public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
+
+    /// <summary>Removes an own line; what recipes need under the same name stays.</summary>
+    public void RemoveOwn(string? key) =>
+        Change(all => _removed.Remove(all, key ?? "", e => e.RecipeId is null && ShoppingList.KeyOf(e.Name) == key));
+
+    /// <summary>Takes a <see cref="RemoveOwn"/> back. True when the line is on the list afterwards.</summary>
+    public bool RestoreOwn(string? key)
+    {
+        var there = false;
+        Change(all => there = _removed.Restore(all, key ?? "") || all.Exists(e => ShoppingList.KeyOf(e.Name) == key));
+        return there;
+    }
 
     /// <summary>Removes all ticked-off entries.</summary>
     public void RemoveDone() => _ = TakeDone();

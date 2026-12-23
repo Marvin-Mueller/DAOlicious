@@ -73,7 +73,8 @@ _ALTERNATIVE_OPENING_RE = re.compile(
     re.IGNORECASE,
 )
 # "Butter, oder Margarine": another food for the one in front.
-_OTHERWISE_RE = re.compile(r"\s*(?:oder|bzw\.?|alternativ|ersatzweise)\s+", re.IGNORECASE)
+OTHERWISE = r"(?:oder|bzw\.?|alternativ|ersatzweise)"
+_OTHERWISE_RE = re.compile(rf"\s*{OTHERWISE}\s+", re.IGNORECASE)
 # A word that alone names a part, a cut or a kind of the food in front of it, not a second food:
 # "Limetten, Saft", "Lachs, Filet", "Butter, Flocken".
 _PART_WORDS = """
@@ -117,8 +118,7 @@ _KINDS_BEHIND_NAME: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
     ),
     (re.compile(r"schoko|kuvertüre|couverture"), frozenset({"vollmilch", "zartbitter"})),
 )
-# "Schokolade, 70 % Kakao" says what the food in front holds; "35% Rahm" and "3,5%ige Milch" are
-# foods that say their fat.
+# "Schokolade, 70 % Kakao" says what its food holds; "35% Rahm" and "3,5%ige Milch" are foods.
 _NUMBER = r"\d+(?:[.,]\d+)?\s*"
 _SHARE = (
     r"(?:(?:mindestens\s|maximal\s|(?:mind|min|max)\.)\s*)?"

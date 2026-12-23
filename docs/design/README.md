@@ -308,6 +308,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Categories | `<RecipeCategories>`: `.recipe-tags__list` (chips as links to the filtered list, pencil chip opens the sheet) | recipe page below the title |
 | Note | `<RecipeNote>`: `.recipe-note` (`__text` with line breaks), sheet with `.input--area` | recipe page below the instructions, only when there is a note; "Add a note" is a row of the more sheet |
 | Photos and videos | `<RecipeMedia>`: `.media__photos` (square tiles, remove button top right), `.media__videos` (`details.media__player` loads the player only when opened, otherwise `.media__link`), upload as `.upload` with `input[data-resize]` | recipe page below the note |
+| Row that can go | `<SwipeRemove Form=… Value=…>` around the row's one element, in an `<li>`; the form carries `data-removable` | swipe left over a red underlay removes it at once with a „Entfernt · Rückgängig“ toast, no question (`js/remove-undo.js`, works offline); the row's sheet always has a named remove row too, and with a mouse only that. What cannot be taken back (a person, an account) keeps its confirmation |
 | Toast with an action | `<Notice Toast>` holding one `.notice__action` form (`<UndoNotice>` for undo, class `notice--undo`) | one follow-up such as „Rückgängig“ after deleting: tappable, stays 10 s and holds while a finger, the pointer or the focus is on it (`css/calm-loading.css`); replaces confirmation dialogs |
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
 | Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/pages/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
@@ -369,8 +370,12 @@ Motion answers something the person just did or where they are going; it never d
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
-  tour step rising into place, progress. A loading placeholder (`<LoadingShape>`, a photo on
-  its way) breathes slowly while it waits: the one loop allowed, it ends with the content.
+  tour step rising into place, progress (the cooking mode's line fills a segment with "Weiter"
+  and empties it with "Zurück", never when the page opens). A number a tap changed rolls to
+  its new value, up when it grew and down when it fell: mark its element
+  `data-count-roll="<what it counts>"` (`js/count-roll.js`; the number stands in the element's
+  first text). A loading placeholder (`<LoadingShape>`, a photo on its way) breathes slowly
+  while it waits: the one loop allowed, it ends with the content.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
   right over the old one, which drifts 28 % left and dims; back does the reverse. Sheets rise

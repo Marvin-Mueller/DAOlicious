@@ -15,16 +15,17 @@ const firstRun = /.*\.first-run\.spec\.ts/;
 // Specs that switch areas of the app on and off (ADR 0078) change the whole fresh household's
 // tabs and pages: they run alone, after the first-run specs and before the fresh specs.
 const areas = /.*\.areas\.spec\.ts/;
-// Specs that count how often a page refreshes or what is loaded ahead, or time taps and page changes:
+// Specs that count how often a page refreshes or what is loaded ahead, follow the household's numbers,
+// or time taps and page changes:
 // any write of another spec to the household refreshes the page and takes time too, so they run alone
 // on the fresh household, one after the other, before the fresh specs.
-const alone = /(live-pages|instant-pages|instant-prefetch|instant-budget)\.fresh\.spec\.ts/;
+const alone = /(live-pages|instant-pages|instant-prefetch|instant-budget|count-roll)\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.
-const sharedPlan = /(plan-cook-once|plan-leftovers|plan-move|plan-refresh|print-lists)\.spec\.ts/;
+const sharedPlan = /(plan-cook-once|plan-leftovers|plan-move|plan-refresh|plan-remove|print-lists)\.spec\.ts/;
 // Of those, the specs that are phone-only as a whole (print-lists also has a desktop test).
-const phonePlanOnly = /(plan-cook-once|plan-leftovers|plan-move|plan-refresh)\.spec\.ts/;
+const phonePlanOnly = /(plan-cook-once|plan-leftovers|plan-move|plan-refresh|plan-remove)\.spec\.ts/;
 // Claude cloud sessions have a preinstalled Chromium; use it so a newer
 // @playwright/test does not need a browser download there.
 const channel = process.env.CI ? 'chrome' : undefined;

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from itertools import chain
 
 from daolicious_ingest.amount_and_unit import UNIT_RE, strip_leading_noise, take_amount
+from daolicious_ingest.bracket_forms import forms_out_of_brackets
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.comma_lists import (
     alternative_mark,
@@ -188,7 +189,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     amount, unit, remainder = take_amount(counted)
     written = remainder
     joined = joined_with_und(written)
-    remainder = write_out_colours(write_out(joined))
+    remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
 
     # 2. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
@@ -252,7 +253,7 @@ def _bracket_alternatives(text: str) -> list[str]:
 
 def _listed(text: str) -> str | None:
     """The joined name of a line that lists foods with commas, or None."""
-    text = write_out_colours(write_out(text))
+    text = forms_out_of_brackets(write_out_colours(write_out(text)))
     marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), text)
     return listed_foods(_drop_parens(mark_lactose_free(marked)), _name_in_list)
 

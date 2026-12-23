@@ -37,7 +37,10 @@
             all[current].classList.add('is-entering');
         }
         const bar = $('[data-cook-bar]');
-        if (bar) bar.style.width = `${((current + 1) / all.length) * 100}%`; // segments up to the current screen
+        if (bar) {
+            bar.toggleAttribute('data-turned', dir !== ''); // the line only moves with a turn (css/cooking.css)
+            bar.style.width = `${((current + 1) / all.length) * 100}%`; // segments up to the current screen
+        }
         const hash = `#schritt-${current}`;
         // replaceState: "back" leaves the cooking mode instead of walking through every step.
         if (push && location.hash !== hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
