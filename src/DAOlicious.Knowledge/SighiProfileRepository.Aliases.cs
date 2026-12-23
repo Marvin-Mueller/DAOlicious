@@ -93,7 +93,7 @@ public sealed partial class SighiProfileRepository
                    from link in (string[])["", " ", "-"]
                    from sauce in (string[])["sauce", "sosse", "soße"]
                    select eel + link + sauce,
-                "unagi tare", "unagi-tare"]),
+                "unagi tare", "unagi-tare", "eel sauce", "eel-sauce"]),
             // Group entries ("all other vegetables", "kitchen herbs", "citrus fruits", "vegetable oils"):
             // only foods the list does not name on their own (an exact entry is looked up first).
             // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and
@@ -168,6 +168,13 @@ public sealed partial class SighiProfileRepository
             ("kochschinken", ["hinterschinken"]),
             ("thunfisch", ["thon", "tuna", "tonno", "albacore"]),
             ("mahi mahi", ["mahimahi", "mahi"]),
+            // English and French names of listed fish [FNL].
+            ("makrele", ["mackerel", "maquereau", "maquereaux"]),
+            ("hering", ["herring", "hareng"]),
+            ("sardelle", ["anchovy", "anchois"]),
+            ("sardine", ["pilchard"]),
+            ("forelle", ["trout", "truite"]),
+            ("seelachs", ["saithe", "coley", "lieu noir"]),
             ("mozzarella", ["mozzarella-perlen", "mozzarellaperlen", "mozzarellakugeln"]),
             ("konfitüre", ["apfelgelee"]),
             ("säfte verträglich", ["cassissaft"]),

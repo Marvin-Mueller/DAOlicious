@@ -2025,3 +2025,27 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 1 TL Plätzchengewürz                   => Salicylates ; MugwortPollenFoods
 100 g Zürcher Leckerli                 => TreeNuts, Nickel, Almond ; Gluten, Egg, Honey, Fructose, Sorbitol, Fructans, Salicylates, Hazelnut, Pistachio, BirchPollenFoods, Wheat
 50 g Haselnuss - Leckerli              => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Hazelnut, BirchPollenFoods, Wheat ; Sulphites, Alcohol, Walnut
+
+# --- English and French fish names (fish-names-languages) ---
+2 salmon fillets, skin on              => Fish ; -
+200 g smoked salmon                    => Fish ; -
+400 g filet de saumon                  => Fish ; -
+100 g saumon fumé                      => Fish ; -
+300 g haddock                          => Fish ; -
+2 truites                              => Fish ; -
+200 g mackerel fillets                 => Fish ; -
+500 g cod fillet                       => Fish ; -
+4 anchovies                            => Fish ; -
+2 EL fish sauce                        => Fish ; -
+8 fish fingers                         => Fish, Gluten, Wheat ; -
+400 g sea bass                         => Fish ; -
+1 filet de sole                        => Fish ; -
+200 g shellfish                        => - ; Crustaceans, Molluscs
+1 Salmon pie                           => Fish ; -
+100 g caviar d'aubergine               => Nightshades ; -
+1 Prise Salz (Salmonellen vermeiden)   => - ; -
+4 brochettes de poulet                 => Meat ; -
+2 brochets                             => Fish ; -
+100 g caviar d'aubergines              => Nightshades ; -
+200 g Lachs (Salmon)                   => Fish ; -
+250 g Nudeln (Code 1234)               => Gluten, Fructans, Wheat ; Egg
