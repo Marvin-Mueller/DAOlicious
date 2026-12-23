@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Domain;
 using Xunit;
 
@@ -10,6 +11,9 @@ namespace DAOlicious.Knowledge.Tests;
 public sealed class OfferedNextToAddedTests
 {
     private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(TestSighi.Load());
+
+    private static readonly IntoleranceProfile Nothing =
+        new(new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false), new LactoseProfile(LactoseLoad.None));
 
     [Theory]
     [InlineData("nudeln mit oder ohne käse", "200 g Nudeln mit oder ohne Käse, bei Bedarf glutenfrei", FoodTraits.Gluten, FoodTraits.Milk)]
@@ -86,6 +90,127 @@ public sealed class OfferedNextToAddedTests
     [InlineData("nudeln oder evtl. vegane nudeln ohne salz auf käse", FoodTraits.Milk)]
     public void OfferedPickThatAddsAFood_KeepsItsLoad(string line, FoodTraits load) =>
         Assert.Equal(load, Knowledge.LookupProfile(line, line)!.Contains & load);
+
+    /// <summary>
+    /// Whatever joins the next food to an offered "ohne", the line is at least as strict as with a certain one, under every
+    /// name the parser may give it: the line itself, commas as "und", or only what stands in front of the comma.
+    /// </summary>
+    [Theory]
+    [InlineData("in")]
+    [InlineData("und")]
+    [InlineData("&")]
+    [InlineData("+")]
+    [InlineData("/")]
+    [InlineData("-")]
+    [InlineData(";")]
+    [InlineData(",")]
+    [InlineData(", mit")]
+    [InlineData("mit")]
+    [InlineData("und mit")]
+    [InlineData("sowie")]
+    [InlineData("u.")]
+    [InlineData("bzw.")]
+    [InlineData("oder")]
+    [InlineData("an")]
+    [InlineData("auf")]
+    [InlineData("aus")]
+    [InlineData("zu")]
+    [InlineData("unter")]
+    [InlineData("plus")]
+    [InlineData("inkl.")]
+    [InlineData(", dazu")]
+    [InlineData("samt")]
+    [InlineData("nebst")]
+    public void OfferedExclusion_IsNeverMilderThanACertainOne(string joiner)
+    {
+        string[] offers = ["bei Bedarf", "auch", "nicht"];
+        string[] foods = ["Sahne", "100 g Thunfisch", "Blubber"];
+        string[] fronts = ["Butter, ", "Reis ("];
+        foreach (var (offer, food, front) in offers.SelectMany(o => foods.SelectMany(f => fronts.Select(a => (o, f, a)))))
+        {
+            var (offered, certain) = (Line($"{offer} "), Line(string.Empty));
+            foreach (var (name, plain) in Names(offered).Zip(Names(certain)))
+            {
+                var expected = Knowledge.LookupProfile(plain, certain) ?? Nothing;
+                var actual = Knowledge.LookupProfile(name, offered) ?? Nothing;
+
+                Assert.True((expected.Contains & ~actual.Contains) == FoodTraits.None, $"{offered} [{name}]: {expected.Contains & ~actual.Contains}");
+                Assert.True((expected.MayContain & ~(actual.Contains | actual.MayContain)) == FoodTraits.None, $"{offered} [{name}]: may {expected.MayContain}");
+                Assert.True(actual.Histamine.Class <= expected.Histamine.Class, $"{offered} [{name}]: histamine");
+                Assert.True(Knowledge.GapOf(name, offered) != KnowledgeGap.None || Knowledge.GapOf(plain, certain) == KnowledgeGap.None, $"{offered} [{name}]: gap");
+                Assert.True(actual.Lactose.Load >= expected.Lactose.Load, $"{offered} [{name}]: lactose");
+            }
+
+            string Line(string offerWord)
+            {
+                return $"{front}{offerWord}ohne Salz {joiner} {food}".Replace(" ,", ",", StringComparison.Ordinal) + (front.EndsWith('(') ? ")" : string.Empty);
+            }
+        }
+
+        static string[] Names(string line)
+        {
+            var lower = CultureInfo.InvariantCulture.TextInfo.ToLower(line);
+            return [lower, lower.Replace(", ", " und ", StringComparison.Ordinal), lower.Split([',', '('])[0].Trim()];
+        }
+    }
+
+    [Theory]
+    [InlineData("lachs auf wunsch ohne haut in sahnesauce", "Lachs auf Wunsch ohne Haut in Sahnesauce", FoodTraits.Milk)]
+    [InlineData("garnelen ggf. ohne schale in sojasauce", "Garnelen ggf. ohne Schale in Sojasauce", FoodTraits.Soy | FoodTraits.Gluten)]
+    [InlineData("brot auf wunsch ohne zwiebeln in speck", "Brot auf Wunsch ohne Zwiebeln in Speck", FoodTraits.Pork)]
+    [InlineData("salat und wahlweise ohne zwiebeln und speck", "Salat, wahlweise ohne Zwiebeln + Speck", FoodTraits.Meat)]
+    [InlineData("nudeln falls nötig ohne nüsse/speck", "Nudeln falls nötig ohne Nüsse/Speck", FoodTraits.Meat)]
+    public void FoodJoinedToAnOfferedExclusion_Counts(string name, string line, FoodTraits load) =>
+        Assert.Equal(load, Knowledge.LookupProfile(name, line)!.Contains & load);
+
+    [Theory]
+    [InlineData("reis evtl. ohne zucker und blubber", "Reis evtl. ohne Zucker, Blubber")]
+    [InlineData("reis und nicht ohne salz", "Reis, nicht ohne Salz, mit Käse")]
+    public void UnratedFoodBehindAnOfferedExclusion_LeavesTheLineOpen(string name, string line) =>
+        Assert.NotEqual(KnowledgeGap.None, Knowledge.GapOf(name, line));
+
+    /// <summary>The butter's own swaps must not take the lactose off the cream, which stays in the dish.</summary>
+    [Fact]
+    public void SwapOfTheFood_KeepsTheLoadOfTheAddedOne()
+    {
+        var swaps = Knowledge.FindAll("butter", "Butter, ggf. ohne Salz, mit Sahne", CookingContext.Any);
+
+        Assert.NotEmpty(swaps);
+        Assert.Single(swaps, s => s.LabelCheck || s.ToDisplay == swaps[0].ToDisplay);
+        Assert.Equal(
+            Knowledge.FindAll("butter", "Butter, ohne Salz, mit Sahne", CookingContext.Any).Where(s => s.Fixes!.Lactose).Select(s => s.ToDisplay).Order(),
+            swaps.Where(s => s.Fixes!.Lactose).Select(s => s.ToDisplay).Order());
+    }
+
+    /// <summary>The offered word stays only with a pick that is one food; anything next to it may be another one.</summary>
+    [Theory]
+    [InlineData("und")]
+    [InlineData("sowie")]
+    [InlineData("u.")]
+    [InlineData("&")]
+    [InlineData("+")]
+    [InlineData("/")]
+    [InlineData("-")]
+    [InlineData(",")]
+    [InlineData(";")]
+    [InlineData("mit")]
+    [InlineData("in")]
+    [InlineData("an")]
+    [InlineData("auf")]
+    [InlineData("plus")]
+    [InlineData("samt")]
+    [InlineData("dazu")]
+    public void OfferedPickJoinedToAFood_KeepsItsLoad(string joiner)
+    {
+        (string Food, FoodTraits Load)[] foods = [("speck", FoodTraits.Meat), ("thunfisch", FoodTraits.Fish), ("eier", FoodTraits.Egg), ("käse", FoodTraits.Milk)];
+        foreach (var (food, load) in foods)
+        {
+            foreach (var line in new[] { $"reis oder wahlweise veganer reis {joiner} {food}", $"reis oder evtl. veganer reis{joiner}{food}" }.Take(joiner is "-" or "/" or "," ? 2 : 1))
+            {
+                Assert.True(Knowledge.LookupProfile(line, line)!.Contains.HasFlag(load), line);
+            }
+        }
+    }
 
     [Fact]
     public void OfferedPickThatAddsAFood_IsShownWithoutTheOffer() =>

@@ -115,34 +115,33 @@ internal static partial class OfferedFreeWords
     public static string WithoutOffer(string alternative) => LeadingOfferRegex().Replace(alternative, "${amount}");
 
     /// <summary>
-    /// "Tomaten, evtl. ohne Haut, mit Reis" as "Tomaten, ohne Haut, mit Reis": the offer leaves nothing out, but the
-    /// "ohne" tells <see cref="TraitMatcher.AddedApart"/> that every food of the line has to be read.
+    /// The other ways to read a line that offers to leave something out, none for any other line. "Tomaten, evtl. ohne Haut
+    /// und Speck" is read with a certain "ohne Haut und Speck", and as "ohne Haut mit Speck": whether the bacon still belongs
+    /// to what may be left out is open, and an offer to leave it out means that the recipe has it.
     /// </summary>
-    public static string WithCertainExclusions(string text) => OfferedExclusionRegex().Replace(text, " ");
+    public static IEnumerable<(string Name, string Line)> WithCertainExclusions(string canonicalName, string rawText) =>
+        !OfferedExclusionRegex().IsMatch(rawText) && !OfferedExclusionRegex().IsMatch(canonicalName) ? [] :
+        [
+            (InFrontOfOhneRegex().Replace(canonicalName, " "), InFrontOfOhneRegex().Replace(rawText, " ")),
+            (WithAddedFoods(canonicalName), WithAddedFoods(rawText)),
+        ];
+
+    private static string WithAddedFoods(string text) =>
+        InFrontOfOhneRegex().Match(text) is { Success: true } offer
+            ? InFrontOfOhneRegex().Replace(text[..offer.Index] + JoinerBehindExclusionRegex().Replace(text[offer.Index..], " mit "), " ")
+            : text;
 
     private static string DropBehindPick(string part, Dictionary<string, string> offered)
     {
         // "Reis oder wahlweise veganer Reis mit Speck": as part of the pick the word would free the bacon as well.
-        if (AddsFoodRegex().IsMatch(part) && LeadingOfferRegex().IsMatch(part))
+        var word = PickRegex().Match(part);
+        if (LeadingOfferRegex().IsMatch(part) && !IsOneFood(part[word.Length..]))
         {
-            var word = PickRegex().Match(part);
             return DropFrom(word.Groups["amount"].Value + part[word.Length..].TrimStart(), offered);
         }
 
-        var pick = PickRegex().Match(part).Length;
-        return pick == part.Length ? part : $"{part[..pick]} {DropFrom(part[pick..], offered).TrimStart()}".TrimStart();
+        return word.Length == part.Length ? part : $"{part[..word.Length]} {DropFrom(part[word.Length..], offered).TrimStart()}".TrimStart();
     }
-
-    /// <summary>
-    /// The parser writes the "plus" of "Reis, ggf. ohne Salz plus Tomaten" as an "und", which behind an "ohne"
-    /// goes on with what is left out. Where the line adds the food, the name says "mit" again.
-    /// </summary>
-    public static string WithAddedFoods(string canonicalName, string rawText) =>
-        AddingWords.Respell(rawText) is var line && (line == rawText || !OfferedExclusionRegex().IsMatch(rawText))
-            ? canonicalName
-            : ExcludedAndRegex().Replace(canonicalName, m =>
-                AddedFoodsRegex().Matches(line).Any(a => a.Value.Contains(m.Groups["food"].Value, StringComparison.OrdinalIgnoreCase))
-                    ? " mit " : m.Value);
 
     /// <summary>
     /// The parser drops the "evtl." of "200 g evtl. glutenfreies Mehl" from the name, so the name also
@@ -260,17 +259,16 @@ internal static partial class OfferedFreeWords
     [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + InFront + OfferGap + "(?:" + Without + "|" + FreeWords + ")", Options)]
     private static partial Regex InFrontRegex();
 
-    [GeneratedRegex(@"(?<=(?<!\p{L})ohne [^,;()]{1,80}) und (?=(?!(?:mit|ohne) )(?<food>\p{L}[\p{L}-]*))", Options)]
-    private static partial Regex ExcludedAndRegex();
+    /// <summary>Not the "/" of "1/2" or "mit/ohne", and not in front of another "ohne".</summary>
+    [GeneratedRegex(@"\s*(?:(?<!\d|mit)/(?!\d)|[&+;]|(?<=\s)[–-](?=\s)|(?<!\p{L})(?:und|oder|sowie|bzw|beziehungsweise|u)(?!\p{L})\.?)\s*(?:mit(?![\p{L}/])\s*)?(?!ohne(?!\p{L}))(?=[\p{L}\d(])", Options)]
+    private static partial Regex JoinerBehindExclusionRegex();
 
-    [GeneratedRegex(@"(?<!\p{L})mit(?!\p{L})[^,;()]*", Options)]
-    private static partial Regex AddedFoodsRegex();
-
-    [GeneratedRegex(@"(?<!\p{L})(?:mit|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern + @")(?!\p{L})|\+|&", Options)]
-    private static partial Regex AddsFoodRegex();
-
-    [GeneratedRegex(@"(?<!\p{L})(?:" + InFront + OfferGap + @"(?=ohne(?!\p{L}))", Options)]
+    [GeneratedRegex(@"(?<!\p{L})(?:" + InFront + "|" + NotMeant + OfferGap + @"(?=ohne(?!\p{L}))", Options)]
     private static partial Regex OfferedExclusionRegex();
+
+    /// <summary>With every "auch": the parser writes the comma of "Butter, auch ohne Salz" as an "und", which makes it look certain.</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?:" + InFront + "|auch|" + NotMeant + OfferGap + @"(?=ohne(?!\p{L}))", Options)]
+    private static partial Regex InFrontOfOhneRegex();
 
     [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + NotMeant + OfferGap + "(?:" + Without + "|" + NegatedWords + ")", Options)]
     private static partial Regex NegatedRegex();
@@ -284,7 +282,7 @@ internal static partial class OfferedFreeWords
 
     /// <summary>
     /// The " oder " between two foods, not the one inside "glutenfreie oder vegane Kekse" or "laktose- oder
-    /// glutenfrei", and the " / " the parser leaves in front of a third food.
+    /// glutenfrei". A " / " the parser leaves in front of a third food is none.
     /// </summary>
     [GeneratedRegex("(?<!" + FreeWord + @"|\p{L}-) oder | oder (?!(?:(?:" + InFront + OfferGap + ")?" + SharedFree + FreeWord + ")", Options)]
     private static partial Regex ChoiceRegex();

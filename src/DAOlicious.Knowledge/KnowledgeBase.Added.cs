@@ -168,9 +168,8 @@ public sealed partial class KnowledgeBase
     /// its name warns: "Butter oder Margarine ohne Salz, mit Tomaten" keeps the tomatoes whichever fat is taken.
     /// </summary>
     private IReadOnlyList<Substitution> KeepingHistamineOutsideName(
-        IReadOnlyList<Substitution> swaps, (string Name, string Line) whole, CookingContext context)
+        IReadOnlyList<Substitution> swaps, string canonicalName, string rawText, CookingContext context)
     {
-        var (canonicalName, rawText) = whole;
         if (!rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase) || neutral.IsNonFood(canonicalName))
         {
             return swaps;

@@ -120,6 +120,8 @@ internal static partial class OfferedFreeWords
     /// <summary>A list, not the ending: in small letters "butter milch" and "käse hack" look the same and are two foods.</summary>
     private const string SmallWord = "(?:frisch|roh|fein|grob|mager|fett|gemischt|gehackt|gewürfelt|gerieben|gekocht|gebraten|geräuchert|getrocknet|tiefgekühlt|gekühlt|weich|fest|hart|kalt|warm|klein|groß|dünn|dick|gut|hell|dunkel|weiß|schwarz|rot|grün|gelb|braun|jung|reif|mild|würzig|scharf|süß|ungesüßt|gesalzen|ungesalzen|natur|einfach|normal|fertig|selbstgemacht|hausgemacht|regional)e";
 
+    private static bool IsOneFood(string pick) => OnePickRegex().IsMatch(pick);
+
     private static string EndingOf(string freeWord) => EndingRegex().Match(freeWord).Value;
 
     [GeneratedRegex(@"/|(?<!\p{L})(?:oder|bzw)(?!\p{L})", Options)]
@@ -131,6 +133,13 @@ internal static partial class OfferedFreeWords
     /// <summary>One noun, with only small words, a pack or an amount in front of it: "2 Pck. frisches Hack (".</summary>
     [GeneratedRegex(@"\A[^\p{L}]*(?:(?!" + Joining + @")(?:" + Unit + @"|bio|" + SmallWord + @"[mnrs]?)\s{1,3}){0,5}(?!" + Joining + @")\p{L}[\p{L}-]{0,60}" + Describing + @"\z", Options)]
     private static partial Regex OneFoodRegex();
+
+    /// <summary>
+    /// The rest of a pick that is a single food: nothing, or one noun and what only describes it. An allow list, because every
+    /// other word or sign may add a food. So may a hyphen ("Reis-Käse").
+    /// </summary>
+    [GeneratedRegex(@"\A[^\p{L}]*(?:(?!" + Joining + @")(?:" + Unit + @"|bio|" + SmallWord + @"[mnrs]?)\s{1,3}){0,5}(?:(?!" + Joining + @")\p{L}{1,60}(?!-\p{L}))?" + Describing + @"\z", Options)]
+    private static partial Regex OnePickRegex();
 
     [GeneratedRegex(@"\A" + Describing + @"\z", Options)]
     private static partial Regex OnlyDescribesRegex();

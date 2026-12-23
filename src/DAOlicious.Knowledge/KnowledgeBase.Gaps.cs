@@ -16,13 +16,7 @@ public sealed partial class KnowledgeBase
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var ((name, line), whole, alternatives) = WithoutOffers(canonicalName, rawText);
-        var gap = alternatives is null
-            ? SingleGap(name, line, line)
-            : KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, line)));
-        return HistamineOfWholeLine(whole.Name, whole.Line).IsOpen
-            ? KnowledgeGapRule.Combine([gap, KnowledgeGap.Histamine])
-            : gap;
+        return KnowledgeGapRule.Combine(ReadingsOf(canonicalName, rawText).Select(GapOf));
     }
 
     /// <param name="canonicalName">The food.</param>
@@ -172,8 +166,11 @@ public sealed partial class KnowledgeBase
     public bool LeavesFoodOpen(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        (canonicalName, rawText) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
-        return Lookup(canonicalName, rawText).Match.Entries.Any(e =>
-            e.Mode == TraitMatchMode.Name && e.Contains == FoodTraits.None && e.MayContain != FoodTraits.None);
+        return ReadingsOf(canonicalName, rawText).Any(reading =>
+        {
+            var (name, line) = OfferedFreeWords.Drop(reading.Name, reading.Line);
+            return Lookup(name, line).Match.Entries.Any(e =>
+                e.Mode == TraitMatchMode.Name && e.Contains == FoodTraits.None && e.MayContain != FoodTraits.None);
+        });
     }
 }

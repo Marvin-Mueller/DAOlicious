@@ -57,9 +57,7 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var ((name, line), whole, alternatives) = WithoutOffers(canonicalName, rawText);
-        var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(alternatives);
-        return WithHistamineOfWholeLine(profile, whole.Name, whole.Line);
+        return Strictest([.. ReadingsOf(canonicalName, rawText).Select(ProfileOf).OfType<IntoleranceProfile>()]);
     }
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
@@ -269,13 +267,8 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var respelled = RespelledName(canonicalName, rawText);
-        var (choice, alternatives) = ChoiceOf(respelled, rawText);
-        var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
-        var swaps = alternatives is null
-            ? SingleSubstitutions(name, line, context)
-            : EitherOrSubstitutions(choice, alternatives, context);
-        return From(canonicalName, KeepingHistamineOutsideName(swaps, WholeLine(respelled, rawText, (choice, line)), context));
+        return From(canonicalName, SettlingEveryReading([.. ReadingsOf(canonicalName, rawText)
+            .Select(reading => (ProfileOf(reading), SwapsOf(reading, context)))]));
     }
 
     private static IReadOnlyList<Substitution> From(string canonicalName, IReadOnlyList<Substitution> swaps) =>
