@@ -244,12 +244,12 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
                 // Process already exited — ignore.
             }
 
-            return ImportOutcome.Failed((memory.Stopped, ct.IsCancellationRequested) switch
+            return (memory.Stopped, ct.IsCancellationRequested) switch
             {
-                (true, _) => MemoryGuard.StoppedText,
-                (_, true) => new TextRef("Import.Error.Cancelled", timeoutSeconds),
-                _ => new TextRef("Import.Error.Timeout", timeoutSeconds),
-            });
+                (true, _) => ImportOutcome.OutOfMemory(),
+                (_, true) => ImportOutcome.Failed(new TextRef("Import.Error.Cancelled", timeoutSeconds)),
+                _ => ImportOutcome.Failed(new TextRef("Import.Error.Timeout", timeoutSeconds)),
+            };
         }
 
         // --- Interpret exit code ---

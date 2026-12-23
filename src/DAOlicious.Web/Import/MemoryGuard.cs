@@ -1,5 +1,4 @@
 using System.Globalization;
-using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Import;
 
@@ -11,9 +10,6 @@ namespace DAOlicious.Web.Import;
 /// </summary>
 internal sealed class MemoryGuard(Func<long?> availableBytes, TimeSpan interval)
 {
-    /// <summary>What the person reads about a run stopped by the guard.</summary>
-    internal static TextRef StoppedText { get; } = new TextRef("Import.Error.Memory");
-
     /// <summary>Below this the web app's own code no longer stays in memory.</summary>
     internal const long MinAvailableBytes = 32L * 1024 * 1024;
 

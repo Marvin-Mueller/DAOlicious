@@ -65,11 +65,22 @@ public sealed class ImportOutcome
     public static ImportOutcome Failed(string message) =>
         new(ResultKind.Failed, TextRef.Raw(message));
 
+    /// <summary>Creates the outcome of a run that <see cref="MemoryGuard"/> stopped.</summary>
+    public static ImportOutcome OutOfMemory() =>
+        new(ResultKind.Failed, new TextRef("Import.Error.Memory")) { StoppedForMemory = true };
+
+    /// <summary>
+    /// The same failure in the words of the feature that started the run. Whether memory was the
+    /// cause stays known, so the log can name it even where the person reads something else.
+    /// </summary>
+    public ImportOutcome FailedAs(TextRef message) =>
+        new(ResultKind.Failed, message) { StoppedForMemory = StoppedForMemory };
+
     /// <summary>Returns true when the import succeeded.</summary>
     public bool IsSuccess => Kind == ResultKind.Success;
 
     /// <summary>True when <see cref="MemoryGuard"/> stopped the process.</summary>
-    public bool StoppedForMemory => Message.Key == MemoryGuard.StoppedText.Key;
+    public bool StoppedForMemory { get; private init; }
 
     /// <summary>ID of the imported recipe as reported by the pipeline, if known.</summary>
     public string? RecipeId { get; private init; }
