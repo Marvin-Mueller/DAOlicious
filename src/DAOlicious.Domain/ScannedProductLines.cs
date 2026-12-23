@@ -59,7 +59,7 @@ public static class ScannedProductLines
         productWord.StartsWith(word, StringComparison.Ordinal) || productWord.EndsWith(word, StringComparison.Ordinal);
 
     /// <summary>Upper-case words of letters and digits; "ß" counts as "ss" so Swiss and German spellings meet.</summary>
-    private static List<string> Words(string? text)
+    internal static List<string> Words(string? text)
     {
         var upper = (text ?? "").Replace("ß", "ss", StringComparison.Ordinal).ToUpperInvariant();
         var separators = upper.Where(c => !char.IsLetterOrDigit(c)).Distinct().ToArray();
