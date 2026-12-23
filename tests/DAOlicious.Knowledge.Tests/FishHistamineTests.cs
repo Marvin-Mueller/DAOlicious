@@ -161,6 +161,66 @@ public class FishHistamineTests
     }
 
     [Theory]
+    [InlineData("gesalzener Lachs")]
+    [InlineData("gesalzener norwegischer Lachs")]
+    [InlineData("Lachs gesalzen")]
+    [InlineData("gesalzene Forelle")]
+    [InlineData("gesalzener Kabeljau")]
+    [InlineData("leicht gesalzener Lachs")]
+    [InlineData("gesalzener Lachs und gewürzte Gurken")]
+    [InlineData("gepfefferte Gurken und gesalzener Lachs")]
+    [InlineData("Salzlachs")]
+    [InlineData("Salz-Lachs")]
+    [InlineData("Salzheringe")]
+    [InlineData("Salzdorschfilet")]
+    [InlineData("Kartoffeln mit gesalzenem Lachs")]
+    [InlineData("gesalzener Seelachs")]
+    [InlineData("Lachs gesalzen und gebratene Kartoffeln")]
+    public void SaltedFish_IsRatedLikeTheListedOne(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("ungesalzener Lachs")]
+    [InlineData("nicht gesalzener Lachs")]
+    [InlineData("Lachs nicht gesalzen")]
+    [InlineData("Lachs wenig gesalzen")]
+    [InlineData("Forelle gesalzen und gebraten")]
+    [InlineData("Forelle gesalzen und in Mehl gewendet")]
+    [InlineData("Lachs mit gesalzener Butter")]
+    [InlineData("Lachs in gesalzenem Wasser")]
+    [InlineData("Lachs gesalzen und gepfeffert")]
+    [InlineData("gesalzener und gepfefferter Lachs")]
+    [InlineData("gepfefferter und gesalzener Lachs")]
+    [InlineData("Kartoffeln mit leicht gepfeffertem und gesalzenem Lachs")]
+    [InlineData("Kartoffeln mit gepfeffertem und gesalzenen Lachs")]
+    [InlineData("Kartoffeln mit einem gepfefferten und gesalzenen Lachs")]
+    [InlineData("Kartoffeln mit gepfeffertem und leicht gesalzenem Lachs")]
+    [InlineData("Salat auf gepfeffertem und gesalzenem Lachs")]
+    [InlineData("frischer gepfefferter und gesalzener Lachs")]
+    [InlineData("stark gepfefferter und gesalzener Lachs")]
+    [InlineData("mit Pfeffer gewürzter und gesalzener Lachs")]
+    [InlineData("Lachs gewürzt und gesalzen")]
+    [InlineData("Lachs gesalzen und mit Pfeffer gewürzt")]
+    [InlineData("Lachs leicht gesalzen")]
+    [InlineData("Salzwasserfisch")]
+    [InlineData("Salzwasserfische")]
+    [InlineData("Salzkrustenfisch")]
+    [InlineData("Salzburger Forelle")]
+    [InlineData("Salzburger Saibling")]
+    [InlineData("Salzkammergut-Forelle")]
+    [InlineData("Salzkammergut Saibling")]
+    [InlineData("Salzarmer Lachs")]
+    [InlineData("Salzfreier Lachs")]
+    [InlineData("Salzreduzierter Lachs")]
+    [InlineData("Lachs Salzkartoffeln")]
+    [InlineData("Salzmandeln Fisch")]
+    [InlineData("Salzzitronen Lachs")]
+    [InlineData("Salzteig Fisch")]
+    [InlineData("Fisch Salzgebäck")]
+    public void SaltOfAnotherFoodOrOfTheCook_LeavesTheFishFresh(string name) =>
+        Assert.NotEqual(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
     [InlineData("Lachs mit Gravad-Gewürz")]
     public void FreshFishWithTheSpicesOfCuredFish_StaysFresh(string name) =>
         Assert.Equal(ToleranceClass.Uncertain, Histamine(name).Class);
@@ -200,6 +260,24 @@ public class FishHistamineTests
     [InlineData("Senfkohl")]
     public void OtherSaucesAndPlants_DoNotTakeTheRatingOfMustard(string name) =>
         Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(name, name)?.Histamine.Class);
+
+    [Theory]
+    [InlineData("Lachs gewürzt und gesalzene Butter", "Lachs und Butter")]
+    [InlineData("Lachs mit Pfeffer gewürzt und gesalzene Butter", "Lachs und Butter")]
+    [InlineData("Lachs gewürzte und gesalzene Butter", "Lachs und Butter")]
+    [InlineData("Lachs gepfefferter und gesalzene Butter", "Lachs und Butter")]
+    [InlineData("Forelle gepfeffert & gesalzene Mandeln", "Forelle und Mandeln")]
+    [InlineData("Tofu gewürzt und gesalzene Butter", "Tofu und Butter")]
+    [InlineData("Garnelen gewürzt und gesalzene Butter", "Garnelen und Butter")]
+    [InlineData("Lachs mit gewürzter und gesalzener Butter", "Lachs und Butter")]
+    [InlineData("Kabeljau zu gewürzten und gesalzenen Kartoffeln", "Kabeljau und Kartoffeln")]
+    [InlineData("Forelle mit gewürztem und gesalzenem Lachs", "Forelle und Lachs")]
+    [InlineData("Tintenfisch mit gewürzter und gesalzener Butter", "Tintenfisch und Butter")]
+    public void SeasonedFoodBesideASaltedOne_KeepsItsRatingAndItsGap(string name, string plain)
+    {
+        Assert.Equal(Kb.LookupProfile(plain, plain)?.Histamine.Class, Kb.LookupProfile(name, name)?.Histamine.Class);
+        Assert.Equal(Kb.GapOf(plain, plain), Kb.GapOf(name, name));
+    }
 
     [Fact]
     public void SauceForCuredFish_KeepsTheFishItIsMadeOf() =>

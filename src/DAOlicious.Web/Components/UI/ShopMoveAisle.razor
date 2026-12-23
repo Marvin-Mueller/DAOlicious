@@ -42,11 +42,19 @@
         <p class="hint" data-move-remembered="@T["Shopping.Move.Remembered", "{0}"]"></p>
         <button type="submit" class="btn btn--quiet">@T["Shopping.Move.Forget"]</button>
     </form>
+    @* An own line only (js/shop-move.js): the same form a swipe to the left sends. *@
+    <form id="@RemoveForm" method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.RemoveOwnPath" data-removable="key" class="shop-move__remove">
+        <AntiforgeryToken />
+        <button type="submit" name="key" value="" class="more-row more-row--danger" data-move-remove hidden><Icon Name="x" /><span>@T["Plan.Remove.Row"]</span></button>
+    </form>
 </div>
 
 @code {
     /// <summary>Id of the sheet, the target of every line's button.</summary>
     public const string SheetId = "shop-move";
+
+    /// <summary>Id of the one form that removes an own line.</summary>
+    public const string RemoveForm = "shop-remove";
 
     /// <summary>The household's walking order at the chosen market; null = default order.</summary>
     [Parameter] public IReadOnlyList<string>? WalkOrder { get; set; }

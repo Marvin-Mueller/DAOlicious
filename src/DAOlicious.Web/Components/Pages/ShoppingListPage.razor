@@ -317,12 +317,14 @@ else
         }
         else
         {
-            @* Swipe right to tick (prototype): CSS scroll snap moves the row over the "done" underlay, js/swipe-tick.js submits. *@
+            @* Swipe right to tick (prototype): CSS scroll snap moves the row over the "done" underlay, js/swipe-rows.js submits. *@
             <div class="shop-swipe" data-swipe-tick data-tour="shop-swipe">
+            @* Only a line someone typed in can go by itself; the others belong to a recipe. *@
+            <SwipeRemove Form="@(IsOwn(line) ? ShopMoveAisle.RemoveForm : null)" Name="key" Value="@line.Key" Text="@T["Plan.Remove.Row"]">
             <div class="shop-row">
                 @CheckRow(line)
                 <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
-                        data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department" data-move-market="@line.MarketId"
+                        data-move-own="@(IsOwn(line) ? "" : null)" data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department" data-move-market="@line.MarketId"
                         data-move-remembered="@Remembered.GetValueOrDefault(line.Key)" data-move-aisle="@AisleOf(line)"
                         data-product="@ShoppingProductStore.For(_products, line.Name)?.Product"
                         data-product-market="@ShoppingProductStore.For(_products, line.Name)?.Market"
@@ -330,10 +332,13 @@ else
                     <Icon Name="chevron-right" />
                 </button>
             </div>
+            </SwipeRemove>
             <span class="shop-swipe__under" aria-hidden="true"><Icon Name="check-strong" />@T["Shopping.Swipe.Done"]</span>
             </div>
         }
     };
+
+    private static bool IsOwn(ShoppingLine line) => line.Recipes.Count == 0;
 
     private RenderFragment CheckRow(ShoppingLine line) => __builder =>
     {

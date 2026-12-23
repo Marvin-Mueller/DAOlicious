@@ -121,6 +121,10 @@ public sealed partial class SighiProfileRepository
     /// <summary>Cured fish is listed as salted fish.</summary>
     private const string CuredFishKey = "gesalzene fische";
 
+    /// <summary>Histamine of fish kept in salt; null when the list lacks the entry (demo excerpt).</summary>
+    public HistamineProfile? HistamineOfSaltedFish() =>
+        _sighiIndex.TryGetValue(CuredFishKey, out var entry) ? MapHistamine(entry) : null;
+
     /// <summary>Generic SIGHI entries for fish the list does not name.</summary>
     private const string SmokedFishKey = "geräucherte fische";
 

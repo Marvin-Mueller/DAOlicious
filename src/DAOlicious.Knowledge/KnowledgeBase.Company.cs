@@ -46,6 +46,7 @@ public sealed partial class KnowledgeBase
 
         // What the line says of the food in front ("Thunfisch (Dose) mit Mais") stands before its "mit".
         var written = Mit().Split(rawText ?? string.Empty, 2);
+        foods = foods.ConvertAll(f => f with { Name = SaltedFish.AsReadIn(f.Name, canonicalName, IsFish) });
         var texts = foods.ConvertAll(f => f.Added || written.Length < 2 ? f.Name : written[0]);
         var unrated = foods.Zip(texts, (f, text) => IsUnrated(f.Name, text)).ToList();
 
