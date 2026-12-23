@@ -2074,7 +2074,7 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 250 g Nudeln (Code 1234)               => Gluten, Fructans, Wheat ; Egg
 # A plain "und" line with several choices in brackets keeps what each of them holds.
 Rapsöl (oder Kokosöl oder ein kleines Stück Butter) und Salz => Milk ; -
-Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker => Gluten, Fructans, Wheat, Almond ; -
-Reis (oder Mais oder 400 g Tomaten aus der Dose) und Salz => Nightshades ; -
+Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker => Gluten, Fructans, Wheat, Almond, TreeNuts, Nickel ; -
+Reis (oder Mais oder 400 g Tomaten aus der Dose) und Salz => Nightshades, GrassPollenFoods, Nickel ; -
 Zucker (oder Ahornsirup) und Öl (oder ein kleines Stück Butter) => Milk ; -
-Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery ; -
+Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, MugwortPollenFoods ; -

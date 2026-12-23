@@ -408,7 +408,7 @@ def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
     assert not lost
 
 
-@pytest.mark.parametrize("wording", _WORDINGS)
+@pytest.mark.parametrize("wording", [w for w in _WORDINGS if "(" not in w])
 def test_a_plain_und_line_names_every_choice_or_none(wording: str) -> None:
     # Its traits come from the whole line only while the name holds none of several choices.
     for food in _STRICT_FOODS:

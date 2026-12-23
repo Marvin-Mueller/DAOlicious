@@ -197,8 +197,9 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # Its commas are read in one place, whatever joins the last food.
     listed = _listed(written)
     # On a rewritten line each food can have a bracket of its own: "Butter (oder Öl) + Wasser".
-    # A line left as it is was rated by its whole text when it offers several choices. Naming only
-    # those the parser can read would hide the others: "Öl (oder Fett oder ein kleines Stück Butter)".
+    # A line left as it is was rated by its whole text when it offers several choices.
+    # Naming only those the parser can read would hide the others: "Öl (oder Fett oder ein
+    # kleines Stück Butter)".
     if joined != written and _JOINED_RE.search(name):
         per_food = map(_bracket_alternatives, _JOINED_RE.split(remainder))
         alternative = " oder ".join(chain.from_iterable(per_food))
