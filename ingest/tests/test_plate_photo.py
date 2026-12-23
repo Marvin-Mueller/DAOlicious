@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -12,7 +13,15 @@ import pytest
 from PIL import Image
 
 from daolicious_ingest.extract_draft import DraftError, main
-from daolicious_ingest.plate_photo import MAX_PICKS, match_plate, picks, read_candidates
+from daolicious_ingest.plate_photo import (
+    MAX_LINES,
+    MAX_PICKS,
+    match_plate,
+    picks,
+    rating_request,
+    read_candidates,
+    to_guess,
+)
 
 
 class FakeClient:
@@ -109,11 +118,135 @@ def test_without_key_the_job_is_refused(tmp_path: Path) -> None:
     assert list((folder / "input").glob("*")) == []
 
 
-def test_no_recipes_means_no_request(tmp_path: Path) -> None:
+def test_without_recipes_only_the_dish_is_asked(tmp_path: Path) -> None:
     folder = _draft(tmp_path, recipes=[])
-    client = FakeClient({"recipe_ids": ["x"]})
+    client = FakeClient({"dish": None})
     assert match_plate(folder, client=client) == []
-    assert client.requests == []
+    request = client.requests[0]
+    assert "recipe_ids" not in request["output_config"]["format"]["schema"]["properties"]
+    assert "Recipes:" not in request["messages"][0]["content"][-1]["text"]
+    assert not (folder / "guess.json").exists()
+
+
+def _line(de: str, *, seen: bool = True, low: Any = 10, high: Any = 20) -> dict[str, Any]:
+    return {"text": de, "de": de, "main": seen, "seen": seen, "grams_low": low, "grams_high": high}
+
+
+def _echo_cli(tmp_path: Path) -> list[str]:
+    """A stand-in for DAOlicious.Ingest.Cli that answers with its input."""
+    script = tmp_path / "echo_cli.py"
+    script.write_text("import sys; sys.stdout.write(sys.stdin.read())", encoding="utf-8")
+    return [sys.executable, str(script)]
+
+
+CARBONARA = {
+    "name": "Spaghetti Carbonara",
+    "type": "pasta",
+    "lines": [_line("Spaghetti", low=80, high=130), _line("Rahm", seen=False)],
+}
+
+
+def test_the_dish_is_guessed_and_rated(tmp_path: Path) -> None:
+    folder = _draft(tmp_path)
+    client = FakeClient({"recipe_ids": [], "dish": CARBONARA})
+    assert match_plate(folder, client=client, cli_cmd=_echo_cli(tmp_path)) == []
+    dish = json.loads((folder / "dish.json").read_text(encoding="utf-8"))["dishes"][0]
+    assert dish["name"] == "Spaghetti Carbonara"
+    assert [(x["canonical_name"], x["likely"], x["grams"]) for x in dish["lines"]] == [
+        ("spaghetti", False, [80.0, 130.0]),
+        ("rahm", True, [10.0, 20.0]),
+    ]
+    assert dish["lines"][1]["main"] is False
+    assert _written(folder)["recipes"] == []
+
+
+def test_names_come_in_the_language_of_the_app(tmp_path: Path) -> None:
+    folder = _draft(tmp_path)
+    sent = {"v": 1, "language": "en", "recipes": []}
+    (folder / "plate-candidates.json").write_text(json.dumps(sent), encoding="utf-8")
+    client = FakeClient({"dish": None})
+    match_plate(folder, client=client)
+    text = client.requests[0]["messages"][0]["content"][-1]["text"]
+    assert "Language of the names: English." in text
+
+
+def test_added_foods_are_rated_without_a_request(tmp_path: Path) -> None:
+    folder = _draft(tmp_path)
+    cli = _echo_cli(tmp_path)
+    match_plate(folder, client=FakeClient({"recipe_ids": [], "dish": CARBONARA}), cli_cmd=cli)
+    added = {"v": 1, "lines": ["Erbsen", "Rahm", " "]}
+    (folder / "plate-added.json").write_text(json.dumps(added), encoding="utf-8")
+    assert match_plate(folder, client=None, cli_cmd=cli) == []
+    lines = json.loads((folder / "dish.json").read_text(encoding="utf-8"))["dishes"][0]["lines"]
+    assert (lines[1]["likely"], lines[1]["grams"]) == (True, [10.0, 20.0])
+    assert [(x["text"], x["typed"]) for x in lines[2:]] == [("Erbsen", True), ("Rahm", True)]
+
+
+def test_added_foods_say_their_language() -> None:
+    guess = {"name": "X", "type": None, "lines": []}
+    dish = rating_request(guess, ["Milk"], "en")["dishes"][0]
+    assert dish["language"] == "en"
+    assert (dish["lines"][0]["text"], dish["lines"][0]["canonical_name"]) == ("Milk", "milk")
+
+
+def test_a_failed_rating_keeps_the_own_recipes(tmp_path: Path) -> None:
+    broken = [sys.executable, "-c", "raise SystemExit(1)"]
+    folder = _draft(tmp_path)
+    client = FakeClient({"recipe_ids": ["salat"], "dish": CARBONARA})
+    assert match_plate(folder, client=client, cli_cmd=broken) == ["salat"]
+    assert not (folder / "dish.json").exists()
+
+    (folder / "input" / "plate.jpg").write_bytes(_jpeg())
+    client = FakeClient({"recipe_ids": [], "dish": CARBONARA})
+    with pytest.raises(DraftError) as err:
+        match_plate(folder, client=client, cli_cmd=broken)
+    assert err.value.code == "rating_failed"
+
+
+def test_guess_is_cleaned() -> None:
+    lines = [
+        _line("Rahm", seen=False),
+        _line("rahm"),
+        _line("Ei", low=60, high=40),
+        _line("Pfeffer", low=0, high=0),
+        _line("Reis", low="viel", high=80),
+        _line("Suppe", low=-5, high=9000),
+        {"text": " "},
+        "junk",
+    ]
+    guess = to_guess({"dish": {"name": " Teller  X ", "type": "unknown", "lines": lines}})
+    assert guess is not None
+    assert (guess["name"], guess["type"]) == ("Teller X", None)
+    assert [(x["de"], x["likely"], x["grams"]) for x in guess["lines"]] == [
+        ("rahm", False, [10.0, 20.0]),
+        ("Ei", False, [40.0, 60.0]),
+        ("Pfeffer", False, None),
+        ("Reis", False, None),
+        ("Suppe", False, [0.0, 1500.0]),
+    ]
+
+
+@pytest.mark.parametrize("dish", [None, {}, {"name": "X", "lines": []}, {"name": "", "lines": []}])
+def test_no_food_is_no_guess(dish: Any) -> None:
+    assert to_guess({"dish": dish}) is None
+
+
+def test_long_guesses_are_capped() -> None:
+    lines = [_line(f"Zutat {i}") for i in range(MAX_LINES + 5)]
+    guess = to_guess({"dish": {"name": "X", "type": None, "lines": lines}})
+    assert guess is not None
+    assert len(guess["lines"]) == MAX_LINES
+
+
+def test_one_line_per_canonical_name() -> None:
+    lines = [
+        {"text": "Tomaten", "de": "Tomate", "main": False, "likely": True, "grams": [1, 2]},
+        {"text": "Tomate", "de": "tomate", "main": True, "likely": False, "grams": None},
+    ]
+    for order in (lines, lines[::-1]):
+        request = rating_request({"name": "X", "type": None, "lines": order}, [])
+        (line,) = request["dishes"][0]["lines"]
+        assert (line["text"], line["main"], line["likely"]) == ("Tomate", True, False)
 
 
 def test_candidates_are_cleaned(tmp_path: Path) -> None:

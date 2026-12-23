@@ -21,6 +21,18 @@
     "yellow-kartoffelstock",
     "yellow-kartoffelgratin"
   ],
+  "dish": {
+    "name": "Spaghetti Carbonara",
+    "type": "pasta",
+    "lines": [
+      { "text": "Spaghetti", "de": "Spaghetti", "main": true, "seen": true, "grams_low": 90, "grams_high": 130 },
+      { "text": "Speck", "de": "Speck", "main": false, "seen": true, "grams_low": 20, "grams_high": 40 },
+      { "text": "Ei", "de": "Ei", "main": false, "seen": true, "grams_low": 40, "grams_high": 70 },
+      { "text": "Petersilie", "de": "Petersilie", "main": false, "seen": true, "grams_low": 2, "grams_high": 5 },
+      { "text": "Rahm", "de": "Rahm", "main": false, "seen": false, "grams_low": 30, "grams_high": 100 },
+      { "text": "Olivenöl", "de": "Olivenöl", "main": false, "seen": false, "grams_low": 5, "grams_high": 15 }
+    ]
+  },
   "label": true,
   "name": "Linsensuppe Etikett",
   "brand": "Demo",
