@@ -213,7 +213,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R7 Segment knob slides (js/seg-knob.js, in the live page also across pages); tab indicator pill and knob lead with the edge in the direction of travel; press springs on glass buttons (css/glass.css)
 - [x] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
 - [x] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
-- [ ] R7 Micro-motion, platform first (View Transitions, CSS), each off under reduced motion: recipe cards reflow when a filter changes; checkmarks draw themselves (shopping, cooking mode, diary); swipe to delete with an undo toast instead of a question (hold to confirm only where nothing can be undone); counting numbers (people, shopping total, budget); details glide open (`interpolate-size`); dark mode spreads from its switch; timer progress ring; shake on a refused input (import link, passkey); a short confirm pulse ("Link kopiert"); the empty state glides in when the last line is ticked; a progress line fills to the next dot
+- [x] R7 A short confirm pulse on every copy (js/app.js, css/motion.css)
+- [ ] R7 Micro-motion, platform first (View Transitions, CSS), each off under reduced motion: recipe cards reflow when a filter changes; checkmarks draw themselves (shopping, cooking mode, diary); swipe to delete with an undo toast instead of a question (hold to confirm only where nothing can be undone); counting numbers (people, shopping total, budget); details glide open (`interpolate-size`); dark mode spreads from its switch; timer progress ring; shake on a refused input (import link, passkey); the empty state glides in when the last line is ticked; a progress line fills to the next dot
 
 **Texts** (Locales, all languages)
 
