@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using DAOlicious.Domain;
+using DAOlicious.Runtime;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Profiles;
@@ -66,6 +67,18 @@ public sealed partial class DiaryEndpointTests
         Assert.DoesNotContain("verdict--ok", page, StringComparison.Ordinal);
         // Seen foods at their fewest grams (350 + 150) up to everything at its most (525 + 200 + 300).
         Assert.Contains("ca. 500\u20131050 kcal", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reasons_NameAFoodLikeItsChip()
+    {
+        var dish = new PlateDish("Toast", [new GuessedFood("peanut butter", "Erdnussbutter", Likely: false)], new HashSet<string>(),
+            """[{"display_name": "Erdnussbutter", "canonical_name": "Erdnussbutter", "role": "supporting", "histamine_class": "Avoid", "lactose": "None"}]""",
+            new Dictionary<string, string>());
+
+        var guess = new PlateGuess(dish, GuessAnswers.None, IntoleranceSettings.Default, new ContentLanguage(["en"]));
+
+        Assert.Equal("peanut butter", Assert.Single(guess.Estimate.Points).Name);
     }
 
     [Fact]

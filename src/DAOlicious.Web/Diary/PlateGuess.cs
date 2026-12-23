@@ -76,12 +76,15 @@ public sealed class PlateGuess
     private DishEstimateResult Rate(GuessAnswers answers, IntoleranceSettings settings, ContentLanguage? language)
     {
         var kept = _dish.Foods.Where(f => !answers.Out.Contains(f.CanonicalName)).ToList();
-        return DishRating.For(
+        var estimate = DishRating.For(
             Without(_dish.FlagsJson, answers.Out),
             [.. kept.Where(f => DishGuess.IsOpen(f, answers)).Select(f => f.CanonicalName)],
             [.. kept.Select(f => new DishLine(f.CanonicalName, RoleOf(f), DishGuess.IsOpen(f, answers)))],
             [settings],
             language);
+        // The reasons name a food like its chip: in the person's own word, where the rating only knows the German one.
+        var shown = Visible.DistinctBy(f => f.CanonicalName).ToDictionary(f => f.CanonicalName, f => f.Name, StringComparer.OrdinalIgnoreCase);
+        return estimate with { Points = [.. estimate.Points.Select(p => shown.TryGetValue(p.Key, out var name) ? p with { Name = name } : p)] };
     }
 
     private string RoleOf(GuessedFood food) => _dish.Main.Contains(food.CanonicalName) ? nameof(StructuralRole.Defining) : nameof(StructuralRole.Supporting);

@@ -159,6 +159,14 @@ public sealed class MenuRatingTests
     [InlineData("en", "peppers", "Paprika", "Nightshades", "None")]
     [InlineData("es", "salsa de pescado", "Fischsauce", "Fish", "None")]
     [InlineData("es", "tortilla de patatas", "Rührei", "Egg", "None")]
+    [InlineData("es", "tortilla francesa", "Rührei", "Egg", "None")]
+    [InlineData("es", "tortilla de trigo", "Weizentortilla", "Gluten", "None")]
+    [InlineData("es", "huevo duro", "Eier", "Egg", "None")]
+    [InlineData("en", "heavy cream", "Schlagsahne", "Milk", "High")]
+    [InlineData("en", "double cream", "Schlagsahne", "Milk", "High")]
+    [InlineData("en", "boiled eggs", "Eier", "Egg", "None")]
+    [InlineData("en", "omelette", "Rührei", "Egg", "None")]
+    [InlineData("en", "cherry tomatoes", "Kirschtomaten", "Nightshades", "None")]
     [InlineData("es", "queso rallado", "Geriebener Käse", "Milk", "Low")]
     [InlineData("es", "Leche", "Milch", "Milk", "High")]
     [InlineData("es", "Queso", "Käse", "Milk", "Low")]
@@ -199,6 +207,8 @@ public sealed class MenuRatingTests
     [InlineData("en", "coconut butter")]
     [InlineData("en", "peanut butter cups")]
     [InlineData("es", "salsa de queso")]
+    [InlineData("es", "tortilla")]
+    [InlineData("es", "tortillas")]
     public void TypedFood_ThatOnlyPartlyMatchesAGermanWord_IsNotRated(string language, string typed) =>
         Assert.True(Assert.Single(RateTyped(language, typed).Lines, l => l.Text == typed).Unrated);
 
@@ -212,6 +222,37 @@ public sealed class MenuRatingTests
         ], "en"));
 
         Assert.Equal(["Tomatensauce", "tomatoes"], dish.Lines.Select(l => l.Text));
+    }
+
+    /// <summary>The spice and the vegetable differ by one "s" in English.</summary>
+    [Theory]
+    [InlineData("Pepper", "Pfeffer", true, "peppers", "Paprika")]
+    [InlineData("Pepper", "Pfeffer", false, "peppers", "Paprika")]
+    [InlineData("Peppers", "Paprika", true, "pepper", "Pfeffer")]
+    [InlineData("Peppers", "Paprika", false, "pepper", "Pfeffer")]
+    public void TypedFood_ThatOnlyLooksLikeAPluralOfALine_GetsItsOwnLine(string text, string german, bool likely, string typed, string typedGerman)
+    {
+        var dish = Rate(new DishInputDto("Pasta", null,
+        [
+            new(text, german, german, Main: false, Likely: likely),
+            new(typed, typed, typed, Main: false, Typed: true),
+        ], "en"));
+
+        Assert.Equal([(text, german, likely), (typed, typedGerman, false)], dish.Lines.Select(l => (l.Text, l.CanonicalName!, l.Likely)));
+        Assert.Contains("Nightshades", Assert.Single(dish.Flags, f => f.CanonicalName == "Paprika").Contains!);
+    }
+
+    /// <summary>The word the page already shows means that line, whatever German name the photo gave it.</summary>
+    [Fact]
+    public void TypedFood_WithTheWordOfALine_ConfirmsThatLine()
+    {
+        var dish = Rate(new DishInputDto("Pasta", null,
+        [
+            new("Cream", "Schlagsahne", "schlagsahne", Main: false, Likely: true),
+            new("cream", "cream", "cream", Main: false, Typed: true),
+        ], "en"));
+
+        Assert.False(Assert.Single(dish.Lines).Likely);
     }
 
     [Fact]

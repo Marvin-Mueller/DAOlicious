@@ -157,7 +157,9 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
             // Names of one translation can differ in what the lists know: the one that says most counts.
             List<string> german = [.. _foods.InGerman(typed.Text, dish.Language).OrderByDescending(LoadCount)];
             List<string> names = german.Count > 0 ? german : [typed.CanonicalName];
-            var known = lines.FindIndex(l => _foods.SameWord(l.Text, typed.Text) || names.Any(n => IsSameFood(l.CanonicalName, n) && !IsMadeOf(l.CanonicalName, n)));
+            // The rules of a German plural hold for German words only: "peppers" are no more of the "Pepper" in the dish.
+            var known = lines.FindIndex(l => (german.Count > 0 ? IsSameText(l.Text, typed.Text) : _foods.SameWord(l.Text, typed.Text))
+                || names.Any(n => IsSameFood(l.CanonicalName, n) && !IsMadeOf(l.CanonicalName, n)));
             if (known >= 0)
             {
                 var line = lines[known];
@@ -175,6 +177,8 @@ public sealed class MenuRating(IngestProcessor processor, HiddenIngredients hidd
 
         return words;
     }
+
+    private static bool IsSameText(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// One food under two names: another spelling, or one name in the knowledge base with the same
