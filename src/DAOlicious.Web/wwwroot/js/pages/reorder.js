@@ -49,11 +49,36 @@
         watch.observe(form, { attributeFilter: ['aria-busy'] });
     };
 
+    // The library places its lifted copy in screen coordinates, but in a sheet the glass blur makes
+    // the sheet the frame of a fixed element, and the copy would scroll with it. So the copy is held
+    // where the row was plus the way of the finger (its own transform), also while the list scrolls.
+    // On iOS the library positions the copy itself (absolute) and allows for the sheet.
+    let letGo = null;
+    const holdUnderFinger = (lifted, row) => {
+        if (lifted?.style.position !== 'fixed') return;
+        const from = row.getBoundingClientRect();
+        const hold = () => {
+            const way = new DOMMatrix(getComputedStyle(lifted).transform);
+            const is = lifted.getBoundingClientRect();
+            lifted.style.top = `${parseFloat(lifted.style.top) + from.top + way.f - is.top}px`;
+            lifted.style.left = `${parseFloat(lifted.style.left) + from.left + way.e - is.left}px`;
+        };
+        hold();
+        document.addEventListener('scroll', hold, { capture: true, passive: true });
+        letGo = () => document.removeEventListener('scroll', hold, { capture: true });
+    };
+
+    // An answer on its way (a tap on up or down) patches the rows in place: a row held meanwhile
+    // would carry another key when it is dropped.
+    const answerOnItsWay = () => document.querySelector('[aria-busy="true"]:not([data-tap-kept])') !== null;
+
     const start = (Sortable, list) => {
         if (Sortable.get(list)) return;
         let before = []; // the rows as they stood, before the library adds its lifted copy
         Sortable.create(list, {
             handle: '[data-reorder-grip]',
+            filter: answerOnItsWay,
+            preventOnFilter: false, // only the drag is held back, not the tap
             // One look everywhere, and the browser's own drag cannot carry a row out of the page.
             forceFallback: true,
             fallbackTolerance: 4, // below this a touch on the grip stays a tap
@@ -61,8 +86,13 @@
             ghostClass: 'is-gap',
             fallbackClass: 'is-lifted',
             onChoose: () => { before = [...list.children]; },
-            onStart: () => navigator.vibrate?.(8),
+            onStart: e => {
+                holdUnderFinger(Sortable.ghost, e.item);
+                navigator.vibrate?.(8);
+            },
             onEnd: e => {
+                letGo?.();
+                letGo = null;
                 if (e.oldIndex === e.newIndex) return;
                 count(list);
                 const form = document.getElementById(list.dataset.reorderForm);

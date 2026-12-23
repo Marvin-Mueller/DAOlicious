@@ -19,6 +19,18 @@ async function expectMessageOnTop(page: Page): Promise<void> {
   })).toBe(true);
 }
 
+// The carried row lies under the finger, inside the sheet's width.
+const expectUnderFinger = (page: Page) => async (x: number, y: number): Promise<void> => {
+  const lifted = page.locator('#walk-order .is-lifted');
+  await expect(lifted).toHaveCount(1);
+  const row = (await lifted.boundingBox())!;
+  const list = (await page.locator('#walk-order .walk-order__list').boundingBox())!;
+  expect(row.y).toBeLessThan(y);
+  expect(row.y + row.height).toBeGreaterThan(y);
+  expect(row.x).toBeLessThan(x);
+  expect(Math.abs(row.x - list.x)).toBeLessThan(2);
+};
+
 test('Market sheet: a long list scrolls inside the sheet, its head stays reachable', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone height only');
   await page.goto('/shopping');
@@ -76,7 +88,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   const grips = sheet.locator('[data-reorder-grip]');
   await expect(grips.first()).toBeVisible();
   await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished))); // springs open
-  await afterPost(page, () => dragRow(page, grips.nth(0), grips.nth(2)));
+  await afterPost(page, () => dragRow(page, grips.nth(0), grips.nth(2), expectUnderFinger(page)));
   await expect(rows.nth(2)).toHaveAttribute('data-department', 'other');
   await expect(rows.locator('.walk-order__pos')).toHaveText(Array.from({ length: await rows.count() }, (_, i) => String(i + 1)));
   await expect(rows.first()).toHaveAttribute('data-department', 'produce');
@@ -131,6 +143,71 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(again).toHaveText(/^Wieder hier einkaufen/);
   await expect(again).toHaveAccessibleName(`Wieder hier einkaufen (${market})`);
   await expectNoHorizontalScroll(page);
+});
+
+test('Walking order: the carried row stays under the finger, and waits for an answer on its way', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  await page.goto('/shopping');
+  await page.locator('#shop-add-name').fill(`Laufweg-Finger ${Date.now()}`);
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
+  const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
+  const sheet = page.locator('#walk-order');
+  const rows = sheet.locator('.walk-order__row');
+  const grips = sheet.locator('[data-reorder-grip]');
+  const order = () => rows.evaluateAll(all => all.map(r => (r as HTMLElement).dataset.department!));
+  const openSheet = async () => {
+    await open.click();
+    await expect(grips.first()).toBeVisible();
+    await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  };
+
+  // On the phone, and on a wide screen, where the sheet stands in the middle.
+  const phone = page.viewportSize()!;
+  for (const size of [phone, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    await openSheet();
+    await afterPost(page, () => dragRow(page, grips.nth(3), grips.nth(1), expectUnderFinger(page)));
+    await sheet.locator('button[popovertargetaction="hide"]').click();
+  }
+
+  // In a low window the list scrolls while the row is held near the sheet's lower edge.
+  await page.setViewportSize({ width: phone.width, height: 420 });
+  await openSheet();
+  const top = () => sheet.evaluate(el => el.scrollTop);
+  await sheet.evaluate(el => { el.scrollTop = 60; });
+  const before = await top();
+  expect(before).toBeGreaterThan(0);
+  await afterPost(page, () => dragRow(page, grips.nth(1), grips.nth(3), async (x, y) => {
+    await expectUnderFinger(page)(x, y);
+    await sheet.evaluate(el => { el.scrollTop += 80; });
+    await expect.poll(top).toBeGreaterThan(before);
+    await expectUnderFinger(page)(x, y);
+  }));
+  await page.setViewportSize(phone);
+
+  // The answer to a tap on "up" would exchange the rows under a carried one: no drag until then.
+  await page.goto('/shopping');
+  await openSheet();
+  const stored = await order();
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let posts = 0;
+  await page.context().route('**/shopping/walk', async route => { posts++; await held; await route.continue(); });
+  await afterPost(page, async () => {
+    await rows.nth(3).locator('button').first().click();
+    await dragRow(page, grips.nth(3), grips.nth(6), async () => {
+      await expect(sheet.locator('.is-lifted')).toHaveCount(0);
+      release();
+    });
+  });
+  await page.context().unroute('**/shopping/walk');
+  expect(await order()).toEqual([...stored.slice(0, 2), stored[3], stored[2], ...stored.slice(4)]);
+  expect(posts).toBe(1);
+
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Übliche Reihenfolge' }).click());
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
 });
 
 // Without the fixtures' console check: the browser itself logs the request that fails here.

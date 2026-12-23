@@ -5,7 +5,8 @@ const sessions = new WeakMap<Page, CDPSession>();
 
 // Drags one row's grip to another one's place: with a finger where the profile has one (real touch
 // events through the browser, so touch-action and the sheet's own gestures count), else by mouse.
-export async function dragRow(page: Page, from: Locator, to: Locator): Promise<void> {
+// "held" looks at the page before the row is let go.
+export async function dragRow(page: Page, from: Locator, to: Locator, held?: (x: number, y: number) => Promise<void>): Promise<void> {
   const a = (await from.boundingBox())!;
   const b = (await to.boundingBox())!;
   const x = a.x + a.width / 2;
@@ -19,6 +20,7 @@ export async function dragRow(page: Page, from: Locator, to: Locator): Promise<v
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x, end, { steps });
+    await held?.(x, end);
     await page.mouse.up();
     return;
   }
@@ -28,5 +30,6 @@ export async function dragRow(page: Page, from: Locator, to: Locator): Promise<v
     cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints });
   await touch('touchStart', [{ x, y }]);
   for (let i = 1; i <= steps; i++) await touch('touchMove', [{ x, y: at(i) }]);
+  await held?.(x, end);
   await touch('touchEnd', []);
 }
