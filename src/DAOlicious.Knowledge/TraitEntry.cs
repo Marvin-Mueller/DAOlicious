@@ -154,7 +154,9 @@ public sealed record TraitEntry(
     /// true = a name from another language ("Salmon"): the lists do not know the dishes and coatings of that language
     /// ("Salmon pie"), so it answers for allergens only in a line that says nothing else, see KnowledgeBase.Gaps.cs.
     /// </summary>
-    bool Foreign = false)
+    bool Foreign = false,
+    /// <summary>true = holds only when nothing but a note on the food follows its key in the line, see TraitMatcher.EndsLine.cs.</summary>
+    bool EndsLine = false)
 {
     /// <summary>true = a meat word that names a plant product in this line ("Tofu-<b>Hack</b>"). Set by the matcher, never in traits.json.</summary>
     public bool OfPlant { get; init; }

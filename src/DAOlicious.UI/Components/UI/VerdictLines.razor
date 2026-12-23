@@ -8,7 +8,7 @@
 {
     @foreach (var person in People.Where(p => p.Verdict != DAOlicious.Domain.Verdict.Green))
     {
-        <VerdictSentence Flags="person.Flags" Verdict="person.Verdict" Who="@person.Name" Sheets="_sheets" SheetHref="SheetHref" />
+        <VerdictSentence Flags="person.Flags" Verdict="person.Verdict" Unchecked="person.Unchecked" Who="@person.Name" Sheets="_sheets" SheetHref="SheetHref" />
     }
 }
 else
@@ -18,7 +18,23 @@ else
 
 @code {
     /// <summary>One person's own verdict and its reasons, blocking first.</summary>
-    public sealed record Person(string Name, DAOlicious.Domain.Verdict Verdict, IReadOnlyList<FlaggedIngredientDto> Flags);
+    /// <param name="Name">Who the line is about.</param>
+    /// <param name="Verdict">Their own verdict.</param>
+    /// <param name="Flags">What counts for them, blocking first.</param>
+    /// <param name="Unchecked">The lines no list knows, when they alone keep the recipe from "Passt" (ADR 0074).</param>
+    public sealed record Person(
+        string Name,
+        DAOlicious.Domain.Verdict Verdict,
+        IReadOnlyList<FlaggedIngredientDto> Flags,
+        IReadOnlyList<FlaggedIngredientDto> Unchecked)
+    {
+        /// <summary>The line for someone from the recipe evaluated for them alone.</summary>
+        public static Person For(string name, RecipeDetail own)
+        {
+            ArgumentNullException.ThrowIfNull(own);
+            return new(name, own.Verdict, FlagText.BlockingFirst(own.Flags), own.Uncertain ? own.GapFlags ?? [] : []);
+        }
+    }
 
     /// <summary>The party's reasons, blocking first.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];

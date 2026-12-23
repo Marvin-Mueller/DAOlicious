@@ -54,6 +54,10 @@ public class ButterDoughTests
     [InlineData("Butter-Mürbeteig", "butter-mürbeteig", "Veganer Mürbeteig")]
     [InlineData("Butter-Blätterteig", "butter-blätterteig", "Veganer Blätterteig")]
     [InlineData("Butter Kuchenteig", "butter kuchenteig", "Veganer Kuchenteig")]
+    [InlineData("Rolle Blätterteig mit Butter", "blätterteig mit butter", "Veganer Blätterteig")]
+    [InlineData("Rolle Blätterteig (mit Butter)", "blätterteig", "Veganer Blätterteig")]
+    [InlineData("Rolle Kuchenteig mit Butter", "kuchenteig mit butter", "Veganer Kuchenteig")]
+    [InlineData("Rolle Mürbeteig mit Butter", "mürbeteig mit butter", "Veganer Mürbeteig")]
     public void MilkAvoider_GetsTheVeganDough(string ingredient, string canonical, string expected)
     {
         var settings = new IntoleranceSettings(false, false, true) with { Avoid = FoodTraits.Milk };
@@ -67,4 +71,62 @@ public class ButterDoughTests
         Assert.Equal(LactoseLoad.None, swap.Remaining.Lactose);
         Assert.True(swap.Remaining.Contains.HasFlag(FoodTraits.Gluten));
     }
+
+    /// <summary>A vegan dough does not take away butter that is spread on it, and egg stays open as in every ready dough.</summary>
+    [Theory]
+    [InlineData("blätterteig", "1 Rolle Blätterteig, mit Butter bestrichen")]
+    [InlineData("kuchenteig mit butter und zucker", "1 Rolle Kuchenteig mit Butter und Zucker")]
+    public void ButterNextToTheDough_IsNotSettledByAVeganDough(string canonical, string raw) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Baking), s => s.ToDisplay.StartsWith("Vegane", StringComparison.Ordinal));
+
+    /// <summary>
+    /// The names are what the ingest parser makes of the lines. It cuts what follows a comma or "zum", so the
+    /// name alone would be a butter dough.
+    /// </summary>
+    public static TheoryData<string, string> LinesWithButterOfItsOwn()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var (dough, name) in new[] { ("Blätterteig", "blätterteig"), ("Kuchenteig", "kuchenteig"), ("Mürbeteig", "mürbeteig") })
+        {
+            foreach (var amount in new[] { "1 Rolle", "1" })
+            {
+                data.Add(name, $"{amount} {dough}, mit Butter eingepinselt");
+                data.Add(name, $"{amount} {dough}, mit Butter gut bestrichen");
+                data.Add(name, $"{amount} {dough} (mit Butter eingefettet)");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter zum Bestreichen");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter, bestrichen");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter, Zimt und Zucker");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter (50 g)");
+            }
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(LinesWithButterOfItsOwn))]
+    public void ButterOfItsOwn_IsWhatTheMilkAvoiderSwaps(string canonical, string raw)
+    {
+        var swaps = Kb.FindAll(canonical, raw, CookingContext.Baking);
+
+        Assert.DoesNotContain(swaps, s => s.ToDisplay.StartsWith("Vegane", StringComparison.Ordinal));
+        Assert.Contains(swaps, s => s.ToDisplay == "Pflanzenbutter (Block)");
+        if (canonical?.EndsWith("butter", StringComparison.Ordinal) == true)
+        {
+            Assert.Contains(swaps, s => s.ToDisplay == "Laktosefreie Butter");
+        }
+    }
+
+    [Theory]
+    [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter, ausgerollt")]
+    [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter (aus dem Kühlregal)")]
+    public void NoteOnTheDough_KeepsItAButterDough(string canonical, string raw) =>
+        Assert.Contains(Kb.FindAll(canonical, raw, CookingContext.Baking), s => s.ToDisplay == "Veganer Blätterteig");
+
+    [Theory]
+    [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter")]
+    [InlineData("kuchenteig mit butter", "1 Rolle Kuchenteig mit Butter")]
+    [InlineData("mürbeteig mit butter", "1 Rolle Mürbeteig mit Butter")]
+    public void DoughWithButter_MayStillHoldEgg(string canonical, string raw) =>
+        Assert.True(Kb.LookupProfile(canonical, raw)!.MayContain.HasFlag(FoodTraits.Egg));
 }
