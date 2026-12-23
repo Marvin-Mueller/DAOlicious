@@ -5,10 +5,10 @@ namespace DAOlicious.Knowledge;
 /// <summary>What a swap leaves in a line that names two foods, one of them grain ("panierter Seitan", "Zwiebelkuchen").</summary>
 public sealed partial class KnowledgeBase
 {
-    private const FoodTraits GrainTraits = FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans;
+    private const FoodTraits GrainTraits = FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Rye | FoodTraits.Fructans;
 
     /// <summary>
-    /// A bake or a coating is one part of the line, a food inside it the other, and a gluten-free swap
+    /// A bake or a coating is one part of the line, a food inside it the other, and a gluten-free or rye-free swap
     /// changes only its own part. The rest keeps what it brings or may bring itself: "Panierter
     /// <b>Seitan</b>" is wheat gluten without its breading too, and millet for the couscous leaves the
     /// breading of "Couscous-<b>Nuggets</b>". A word for the same dough ("<b>Dinkel</b>kuchen") or the
@@ -16,7 +16,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private static TraitAlternative FixesOwnPart(TraitEntry source, TraitAlternative swap, TraitMatch line)
     {
-        if (!swap.FixesTraits.HasFlag(FoodTraits.Gluten))
+        if ((swap.FixesTraits & (FoodTraits.Gluten | FoodTraits.Rye)) == FoodTraits.None)
         {
             return swap;
         }

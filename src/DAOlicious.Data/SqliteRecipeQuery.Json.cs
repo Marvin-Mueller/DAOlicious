@@ -119,6 +119,38 @@ public sealed partial class SqliteRecipeQuery
         }
     }
 
+    /// <summary>First <c>flags_json</c> format with the rye trait.</summary>
+    private const int FlagsVersionWithRye = 11;
+
+    /// <summary>
+    /// Flags of a row nobody re-rates by itself (scanned products, saved menus): one from before the
+    /// rye trait may be rye wherever its gluten leaves that open.
+    /// </summary>
+    internal static FlaggedIngredientDto[] DeserializeFlags(string json, int? version)
+    {
+        var flags = DeserializeFlags(json);
+        return version >= FlagsVersionWithRye ? flags : [.. flags.Select(WithOpenRye)];
+
+        static FlaggedIngredientDto WithOpenRye(FlaggedIngredientDto flag)
+        {
+            var isOpen = GrainKinds.OldFlagMayBeRye(
+                RecipeEvaluation.ParseTraits(flag.Contains), RecipeEvaluation.ParseTraits(flag.MayContain),
+                $"{flag.CanonicalName} {flag.DisplayName}");
+            return isOpen ? flag with { MayContain = [.. flag.MayContain ?? [], nameof(FoodTraits.Rye)] } : flag;
+        }
+    }
+
+    /// <summary>
+    /// "May contain" names of a scanned product: a row from before the rye trait leaves the grain open
+    /// where it stored wheat, so the reader gets the note "can be rye".
+    /// </summary>
+    internal static string[] WithOpenGrain(string[] traces, int? version) =>
+        !(version >= FlagsVersionWithRye)
+        && !traces.Contains(nameof(GlutenGrains.Open), StringComparer.OrdinalIgnoreCase)
+        && GrainKinds.OldTracesMayBeRye(RecipeEvaluation.ParseTraits(traces))
+            ? [.. traces, nameof(GlutenGrains.Open)]
+            : traces;
+
     internal static FlaggedIngredientDto[] DeserializeFlags(string json)
     {
         if (string.IsNullOrWhiteSpace(json) || json == "[]")

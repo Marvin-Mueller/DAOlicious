@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, wheat, single nuts, pine nuts, pollen kinds, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes and single pulses, nightshades) from the person's view, and the
+/// Names of diets and food traits (allergens, wheat, rye, single nuts, pine nuts, pollen kinds, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes and single pulses, nightshades) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -66,16 +66,16 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.LatexFruits, FoodTraits.Wheat, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.LatexFruits, FoodTraits.Wheat, FoodTraits.Rye, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
     /// Traits a product label can name under "may contain" (ADR 0032 item 6): the EU allergens,
-    /// the single nuts, legumes (which cover soy, peanut and lupin) and the single pulses, and wheat, buckwheat and pine
+    /// the single nuts, legumes (which cover soy, peanut and lupin) and the single pulses, and wheat, rye, buckwheat and pine
     /// nuts, which labels name by their own word. Each offers "traces too".
     /// </summary>
     public static readonly FoodTraits[] Traceable =
-        [.. Groups[0].Traits.SelectMany(t => t == FoodTraits.TreeNuts ? [t, .. SingleNuts] : new[] { t }), FoodTraits.Legumes, .. SingleLegumes, FoodTraits.Wheat, FoodTraits.Buckwheat, FoodTraits.PineNuts];
+        [.. Groups[0].Traits.SelectMany(t => t == FoodTraits.TreeNuts ? [t, .. SingleNuts] : new[] { t }), FoodTraits.Legumes, .. SingleLegumes, FoodTraits.Wheat, FoodTraits.Rye, FoodTraits.Buckwheat, FoodTraits.PineNuts];
 
     /// <summary>
     /// A caution shown right under a trait's chip block wherever the trait appears in the picker
@@ -99,6 +99,9 @@ public static class TraitText
         // Wheat allergy is not coeliac disease: say which one the chip is for, and that gluten-free
         // products can still hold gluten-free wheat starch.
         [FoodTraits.Wheat] = new TextRef("People.Allergies.Wheat.Hint"),
+
+        // Rye alone leaves wheat, spelt and barley open, and bread needs a look at the label.
+        [FoodTraits.Rye] = new TextRef("People.Allergies.Rye.Hint"),
         [FoodTraits.Buckwheat] = new TextRef("People.Allergies.Buckwheat.Hint"),
         [FoodTraits.MammalMeat] = new TextRef("People.Allergies.MammalMeat.Hint"),
 
@@ -218,6 +221,7 @@ public static class TraitText
             FoodTraits.Nightshades => t["Trait.Nightshades"],
             FoodTraits.PineNuts => t["Trait.PineNuts"],
             FoodTraits.Wheat => t["Trait.Wheat"],
+            FoodTraits.Rye => t["Trait.Rye"],
             FoodTraits.Buckwheat => t["Trait.Buckwheat"],
             FoodTraits.PollenFoods => t["Trait.PollenFoods"],
             FoodTraits.BirchPollenFoods => t["Trait.BirchPollenFoods"],

@@ -81,6 +81,7 @@ public sealed class PlateGuess
             [.. kept.Where(f => DishGuess.IsOpen(f, answers)).Select(f => f.CanonicalName)],
             [.. kept.Select(f => new DishLine(f.CanonicalName, RoleOf(f), DishGuess.IsOpen(f, answers)))],
             [settings],
+            _dish.FlagsVersion,
             language);
         // The reasons name a food like its chip: in the person's own word, where the rating only knows the German one.
         var shown = Visible.DistinctBy(f => f.CanonicalName).ToDictionary(f => f.CanonicalName, f => f.Name, StringComparer.OrdinalIgnoreCase);

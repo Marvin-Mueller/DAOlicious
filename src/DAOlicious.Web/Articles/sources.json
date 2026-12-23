@@ -136,6 +136,22 @@
     "url": "https://www.gesundheit.gv.at/krankheiten/allergie/nahrungsmittelallergie/kreuzallergie"
   },
   {
+    "id": "bfr-gluten-grains",
+    "author": "Bundesinstitut für Risikobewertung (BfR)",
+    "title": "Gluten und glutenhaltige Getreide: Vorkommen und gesundheitliche Relevanz",
+    "publisher": "BfR",
+    "year": null,
+    "url": "https://www.bfr.bund.de/mitteilung/gluten-und-glutenhaltige-getreide-vorkommen-und-gesundheitliche-relevanz/"
+  },
+  {
+    "id": "leitsaetze-bread-2021",
+    "author": "Deutsche Lebensmittelbuch-Kommission",
+    "title": "Leitsätze für Brot und Kleingebäck",
+    "publisher": "Deutsches Brotinstitut",
+    "year": 2021,
+    "url": "https://www.brotinstitut.de/fileadmin/editorial-content/dokumente/pressemeldungen/Neue_Leits%C3%A4tze_f%C3%BCr_Brot_und_Kleingeb%C3%A4cke-alle_%C3%84nderungen_und_alle_Inhalte.pdf"
+  },
+  {
     "id": "laekh-2024-wheat",
     "author": "Landesärztekammer Hessen",
     "title": "CME: Krank durch Weizen",

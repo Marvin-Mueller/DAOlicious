@@ -241,6 +241,13 @@ public enum FoodTraits : long
     /// </summary>
     Buckwheat = 1L << 57,
 
+    /// <summary>
+    /// Rye, for an allergy or intolerance to this grain alone: rye flour, flakes and bread. Always
+    /// next to <see cref="Gluten"/> (<see cref="GrainKinds"/>); wheat, barley and oats do not carry it.
+    /// A bread or roll that names no rye may still hold some.
+    /// </summary>
+    Rye = 1L << 59,
+
     // --- Insects ---
 
     /// <summary>
