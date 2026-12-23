@@ -39,6 +39,12 @@ public class LegumeKindsTests
         Assert.Equal(FoodTraits.Legumes | FoodTraits.Bean, LegumeKinds.Settled(FoodTraits.Legumes | FoodTraits.Bean));
     }
 
+    [Theory]
+    [InlineData(FoodTraits.Legumes | FoodTraits.Pea | FoodTraits.TreeNuts, FoodTraits.Pea | FoodTraits.TreeNuts)]
+    [InlineData(FoodTraits.TreeNuts | FoodTraits.Almond | FoodTraits.Legumes, FoodTraits.Almond | FoodTraits.Legumes)]
+    public void Narrowest_DropsOnlyTheParentOfANamedKind(FoodTraits traits, FoodTraits expected) =>
+        Assert.Equal(expected, TraitFamilies.Narrowest(traits));
+
     [Fact]
     public void WithKinds_LegumesMeanEveryKind()
     {

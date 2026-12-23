@@ -231,16 +231,8 @@ public static class FlagText
             traits &= ~FoodTraits.MammalMeat;
         }
 
-        // Likewise a named nut: "almonds", not "tree nuts and almonds".
-        if ((traits & TreeNutKinds.All) != FoodTraits.None)
-        {
-            traits &= ~FoodTraits.TreeNuts;
-        }
-
-        if ((traits & LegumeKinds.All) != FoodTraits.None)
-        {
-            traits &= ~FoodTraits.Legumes;
-        }
+        // Likewise a named nut or pulse: "almonds", not "tree nuts and almonds".
+        traits = TraitFamilies.Narrowest(traits);
 
         return [.. Enum.GetValues<FoodTraits>()
             .Where(f => long.IsPow2((long)f) && traits.HasFlag(f)) // single traits only, no diet masks

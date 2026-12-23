@@ -30,16 +30,7 @@ public sealed partial class TraitMatcher
             return FoodTraits.None;
         }
 
-        var traits = entry.Contains;
-        if ((traits & TreeNutKinds.All) != FoodTraits.None)
-        {
-            traits &= ~FoodTraits.TreeNuts;
-        }
-
-        if ((traits & LegumeKinds.All) != FoodTraits.None)
-        {
-            traits &= ~FoodTraits.Legumes;
-        }
+        var traits = TraitFamilies.Narrowest(entry.Contains);
 
         if (namesKind || entry.Species)
         {

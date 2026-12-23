@@ -282,6 +282,17 @@ public static class TraitFamilies
     /// </summary>
     public static FoodTraits Expand(FoodTraits avoided) =>
         PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens | LegumeKinds.All : avoided));
+
+    /// <summary>
+    /// Without "nuts" or "legumes" next to a named member: the parent is always set with its kinds,
+    /// so what a word names is the almond or the lentil, not nuts or legumes as such.
+    /// </summary>
+    public static FoodTraits Narrowest(FoodTraits traits)
+    {
+        var parents = (traits & TreeNutKinds.All) != FoodTraits.None ? FoodTraits.TreeNuts : FoodTraits.None;
+        parents |= (traits & LegumeKinds.All) != FoodTraits.None ? FoodTraits.Legumes : FoodTraits.None;
+        return traits & ~parents;
+    }
 }
 
 /// <summary>
