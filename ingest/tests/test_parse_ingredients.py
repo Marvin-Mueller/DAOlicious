@@ -431,6 +431,17 @@ class TestParseIngredientCanonicalName:
     def test_soaked_vegetable_with_harmless_words_behind_is_fresh(self, rest):
         assert parse_ingredient(f"2 Zwiebeln, eingelegt in Milch{rest}").name == "zwiebel und milch"
 
+    def test_words_behind_the_medium_do_not_hide_the_pickling(self):
+        # In a list they would stick to the vegetable: "eingelegte gurken im keller" is no pickle.
+        line = "Salz, 2 Gurken, eingelegt in {}"
+        night = parse_ingredient(line.format("Wasser über Nacht und mit Rotwein abgelöscht")).name
+        assert night == "salz und eingelegte gurken"
+        assert "eingelegt in essig" in parse_ingredient(line.format("Essig im Keller")).name
+
+    def test_second_vegetable_soaked_in_water_keeps_its_amount_out_of_the_name(self):
+        line = "1 Gurke und 1 Zwiebel, eingelegt in Wasser über Nacht"
+        assert parse_ingredient(line).name == "gurke und zwiebel"
+
     def test_food_in_brackets_in_front_of_a_soaked_vegetable_is_not_hidden(self):
         assert "eingelegt" in parse_ingredient("2 Zwiebeln (Rotwein), eingelegt in Milch").name
 

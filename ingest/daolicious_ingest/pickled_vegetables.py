@@ -166,6 +166,13 @@ _NO_FOOD_RE = re.compile(
     r"|\b(?:und|mit|in|im|kalt|warm|lauwarm|salz|zucker|wasser|gew(?:ü|ue)rzt)\b",
     re.IGNORECASE,
 )
+# FoodInMedium.cs takes these off the name before it is rated.
+_PACK_RE = re.compile(
+    r"\s+(?:im|(?:aus|von|in)\s+(?:de[mrn]|einer|einem)|vom)\s+\S*"
+    r"(?:glas|gl(?:ä|ae)sern|dosen?|b(?:ü|ue)chsen?|k(?:ü|ue)hlregal)$",
+    re.IGNORECASE,
+)
+_HOW_LONG_RE = re.compile(rf"^\s+{_TIME}(?=\s|[,;]|$)", re.IGNORECASE)
 _BRACKETS_RE = re.compile(r"\([^()]*\)")
 _WORD_RE = re.compile(r"[^\W\d_]+")
 _IN_FRONT_RE = re.compile(
@@ -278,31 +285,38 @@ def pickle_in_a_list(text: str, written: str, name_of: Callable[[str], str]) -> 
         behind = behind[laid.end() :]
     elif laid := _LAID_IN_A_FOOD_RE.match(behind):
         behind = f", {laid['medium']}{behind[laid.end() :]}"
+    behind = _HOW_LONG_RE.sub("", behind)
     # "In Reisessig und Sojasauce": what is left there is no part of the vinegar.
     behind = _NEXT_PART_RE.sub(", ", _AND_MORE_RE.sub(", ", behind))
     if not only_soaked(written):
         return f"{pickled}{behind}"
+    # As a list, because "gurke und 1 zwiebel" would keep the amount in its name.
+    front = _JOINED_IN_FRONT_RE.sub(lambda m: f", {m['amount']}" if m["amount"] else m[0], front)
     # "In Milch aus dem Glas": the milk is not read here, and nothing else would tell of it.
     return f"{front}{match['food']}{behind}" if laid or not behind.strip() else None
 
 
-def drops_a_word(written: str, name: str, name_of: Callable[[str], str]) -> bool:
-    """Does the name of a soaked vegetable's line leave out a word that could be a food?
+def is_understood(written: str, name: str, name_of: Callable[[str], str]) -> bool:
+    """Does the name keep a line strict that ``pickle_in_a_list`` took the medium from?
 
-    Without "eingelegt" in the name nothing else keeps the line strict, so "in Milch und mit Rotwein
-    abgelöscht" may only lose it when the wine is named. ``written`` has its brackets.
+    A pickled vegetable has to be read as one, whatever stands behind it by now ("eingelegte Gurken
+    aus dem Keller" is not). A soaked one has nothing left that says so, and "in Milch und mit
+    Rotwein abgelöscht" is only read when the wine is named. ``written`` has its brackets.
     """
     said = _LAID_IN_RE.search(written)
     if said is None or not only_soaked(written):
-        return False
+        foods = _JOINED_RE.split(name)
+        named_pickled = [_PACK_RE.sub("", food) for food in foods if _LAID_IN_RE.search(food)]
+        return all(pickled_vegetable(food) for food in named_pickled)
     behind = written[said.end() :]
     medium = _SOAKED_RE.match(behind)
     rest = behind[medium.end() :] if medium else behind
     around = " ".join([*_BRACKETS_RE.findall(written[: said.start()]), rest])
     named = set(_WORD_RE.findall(name.lower()))
-    return any(
-        word.lower() not in named and not named.issuperset(_WORD_RE.findall(name_of(word)) or [word])
-        for word in _WORD_RE.findall(_NO_FOOD_RE.sub(" ", around))
+    words = _WORD_RE.findall(_NO_FOOD_RE.sub(" ", around))
+    return all(
+        word.lower() in named or named.issuperset(_WORD_RE.findall(name_of(word)) or [word])
+        for word in words
     )
 
 

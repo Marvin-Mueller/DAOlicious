@@ -373,4 +373,4 @@ def test_many_notes_stay_fast() -> None:
 @pytest.mark.parametrize("word", ["kurz ", "Milch oder ", "Milch kalt ", "Milch warm ", "gut "])
 def test_a_repeated_word_behind_the_water_stays_fast(word: str) -> None:
     line = f"2 Zwiebeln, eingelegt in Wasser {word * 200}xyz"
-    assert parse_ingredient(line).name.startswith("eingelegte zwiebeln")
+    assert "eingelegt" in parse_ingredient(line).name

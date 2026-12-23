@@ -32,7 +32,7 @@ from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
 from daolicious_ingest.pickled_vegetables import (
-    drops_a_word,
+    is_understood,
     joined_with_and,
     offers_another_medium,
     pickle_in_a_list,
@@ -310,7 +310,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     text = _drop_parens(mark_lactose_free(joined))
     pickled = pickle_in_a_list(text, joined, _name_in_list)
     listed = listed_foods(pickled or in_list, _name_in_list)
-    if pickled and drops_a_word(joined, listed or _canonicalise(joined), _name_in_list):
+    if pickled and not is_understood(joined, listed or _canonicalise(joined), _name_in_list):
         pickled, listed = None, listed_foods(in_list, _name_in_list)
     if listed:
         name = listed
