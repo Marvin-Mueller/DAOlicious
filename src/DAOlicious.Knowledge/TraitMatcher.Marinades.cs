@@ -43,9 +43,7 @@ public sealed partial class TraitMatcher
     /// gluten of the marinade and "veganes Schnitzel, mariniert" loses the fish.
     /// </summary>
     private static List<(TraitEntry Entry, int End)> WithMarinade(List<(TraitEntry Entry, int End)> found, string text) =>
-        found.ConvertAll(f => MayOfMarinade([f.Entry], text) & ~f.Entry.Contains is var may and not FoodTraits.None
-            ? (f.Entry with { MayContain = f.Entry.MayContain | may }, f.End)
-            : f);
+        found.ConvertAll(f => (f.Entry with { MayContain = f.Entry.MayContain | (MayOfMarinade([f.Entry], text) & ~f.Entry.Contains) }, f.End));
 
     /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
     [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?:e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
