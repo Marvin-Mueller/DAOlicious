@@ -32,8 +32,8 @@ internal static partial class SaltedFish
 
     /// <summary>
     /// "Gepfefferter und gesalzener Lachs" as "gepfefferter gesalzener Lachs": two words for one food, which would
-    /// otherwise be read as two. Without an ending the first word belongs to a food in front of it: "Lachs gewürzt
-    /// und gesalzene Butter".
+    /// otherwise be read as two. Only where a food begins, and with one ending: in "Lachs gewürzt und gesalzene Butter"
+    /// the first word belongs to the fish.
     /// </summary>
     public static string WithSeasoningJoined(string name) => SeasonedAndSaltedRegex().Replace(name, " ");
 
@@ -69,7 +69,7 @@ internal static partial class SaltedFish
     [GeneratedRegex(@"(?<!\S)ge(?:pfeffert|würzt)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonedRegex();
 
-    [GeneratedRegex(@"(?<=(?<!\S)ge(?:pfeffert|würzt)e[nmrs]?)\s+(?:und|&)\s+(?=gesalzene[nmrs]?\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<=(?:^|[,;+&/]|(?<!\S)(?:und|oder|mit|in|zu|für|sowie|plus))\s*(?:(?:gut|leicht|frisch|fein|grob|kräftig|etwas)\s+)*ge(?:pfeffert|würzt)(?<ending>e[nmrs]?))\s+(?:und|&)\s+(?=gesalzen\k<ending>\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonedAndSaltedRegex();
 
     /// <summary>"Gepfefferter und" in front of the salted fish; "gepfefferte Gurke und" seasons another food.</summary>
