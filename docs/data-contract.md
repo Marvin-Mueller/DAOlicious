@@ -32,7 +32,9 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   ignores it rates the same. Version 10 adds the `gap` kind `allergens` (the histamine list knows the
   line, nobody checked its allergens and lactose); a reader that does not know it reads `unknown`. Version 11 adds
   the trait `Rye` next to `Gluten`. Products and saved menus are not re-rated by themselves, so an older
-  row reads as "may be rye" where its gluten leaves that open (`GrainKinds.OldFlagMayBeRye`).
+  row reads as "may be rye" where its gluten leaves that open (`GrainKinds.OldFlagMayBeRye`), and wheat among its traces as "wheat and maybe
+  other cereals" (`GrainKinds.OldTracesMayBeRye`). Known limit: a product whose only trace was the Open Food
+  Facts tag `en:rye` stored no trace at all before version 11, so it shows none until it is fetched again.
   Optional fields of a substitute added without a new version, because a reader that ignores
   them shows the substitute as before: `ratio` (ADR 0034) and `units`
   (`[{"from": ["Blatt"], "per": 6, "amount": 0.75, "unit": "TL"}]`: the substitute in its own
