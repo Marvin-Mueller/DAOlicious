@@ -19,7 +19,7 @@ _DESCRIBING = (
 )
 _VEGETABLE = (
     r"[\w-]*?(?:(?P<er>k(?:ü|ue)rbis|sellerie|rettich|daikon|blumenkohl|kohlrabi|wei(?:ss|ß)(?:kohl|kabis))"
-    r"|(?P<es>wei(?:ss|ß)kraut)"
+    r"|(?P<es>wei(?:ss|ß)kraut|gemüse)"
     r"|gurken?|zwiebel(?:n|chen|ringe?)?|schalotten?|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|rettiche"
     r"|artischocken?(?:herz(?:en)?|b(?:ö|oe)den)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen"
     r"|paprika(?:schoten?)?|jalape[nñ]os?|chilis?|chilischoten?|radieschen|bete|beete|randen?"
@@ -70,15 +70,22 @@ _STEP = (
     r"|gehackt|gew(?:ü|ue)rfelt|halbiert|geviertelt|gesch(?:ä|ae)lt|gehobelt)\b"
 )
 _SOAKED_RE = re.compile(
-    rf"\s+(?:{_TIME}\s+)?i[nm]\s+(?:"
+    rf"\s+(?:\(?{_TIME}\)?\s+)?\(?i[nm]\s+(?:"
     rf"(?P<water>(?:{_AMOUNT}|{_WATER_QUALITY})*(?:eis|leitungs|mineral)?wasser\b)|(?:{_AMOUNT}|{_QUALITY})*{_MILK})"
     r"(?!\s+(?:(?!und\s)[^\s,;]+\s+)?(?:ab|aus|ge|blan)[^\W\d_]*(?:t|en)\b)",
     re.IGNORECASE,
 )
+# What the line is for, with nothing said of the water: "zum Garnieren", but not "zum Fermentieren".
+_PURPOSE = (
+    r"(?:nach\s+(?:belieben|bedarf|wunsch|wahl)|zu[mr]\s+(?:garnieren|garnitur|servieren|bestreuen"
+    r"|belegen|dekorieren|dekoration|deko)|f(?:ü|ue)r\s+(?:die|den|das)\s+(?:garnitur|deko|salat|suppe"
+    r"|sauce|so(?:ß|ss)e|f(?:ü|ue)llung|belag))\b"
+)
 # Water is plain only if nothing follows it but this: anything unknown can be what pickles.
+# Possessive, because "kurz" fits several of these: trying every split doubles with each word.
 _PLAIN_RE = re.compile(
-    rf"(?:[\s,;()]*(?:\b(?:und|oder)\s+)?(?:ohne\s+[^\W\d_]+|{_TIME}|{_STEP}"
-    rf"|(?:in\s+)?(?:{_AMOUNT}|{_QUALITY})*{_MILK}|(?:kalt|warm|lauwarm)\b))*[\s,;().]*",
+    rf"(?:[\s,;()]*+(?:\b(?:und|oder)\s+)?(?:ohne\s+[^\W\d_]+|{_TIME}|{_STEP}|{_PURPOSE}"
+    rf"|(?:in\s+)?(?:{_AMOUNT}|{_QUALITY})*+{_MILK}|(?:kalt|warm|lauwarm)\b))*+[\s,;().]*",
     re.IGNORECASE,
 )
 _WITHOUT_RE = re.compile(r"\bohne\s+[^\s,;]+", re.IGNORECASE)
@@ -89,14 +96,14 @@ _JOINED_RE = re.compile(r"\s*[,&+/]\s*|\s+(?:und|oder|sowie|mit)\s+")
 _SAID_PICKLED_RE = re.compile(rf"sauer|\b{_IN_MEDIUM}", re.IGNORECASE)
 
 _BEHIND_A_COMMA_RE = re.compile(
-    rf"(?P<food>(?:{_DESCRIBING})?{_VEGETABLE})\s*,\s*(?P<how>(?:{_IN_MEDIUM})?{_HOW})"
+    rf"(?P<food>(?:{_DESCRIBING})*{_VEGETABLE})\s*,\s*(?P<how>(?:{_IN_MEDIUM})?{_HOW})"
     rf"eingelegt(?:e[rs]?|en)?(?=[\s,;(]|$)",
     re.IGNORECASE,
 )
 _IN_A_LIST_RE = re.compile(rf"(?<![\w-]){_BEHIND_A_COMMA_RE.pattern}", re.IGNORECASE)
 # What the vegetable lies in and what goes into it, none of it a food to rate next to a pickle.
 _HARMLESS = (
-    rf"(?:{_AMOUNT}|{_QUALITY})*(?:{_MEDIUM}|{_BESIDE}|(?:eis|leitungs|mineral)wasser|glas"
+    rf"(?:{_AMOUNT}|{_QUALITY})*(?:{_MEDIUM}|{_BESIDE}|senfk(?:ö|oe)rnern?|(?:eis|leitungs|mineral)wasser|glas"
     r"|[\w-]*wasser-essig[\w-]*)(?![\w-])"
 )
 _LAID_IN_HARMLESS_RE = re.compile(
@@ -106,16 +113,17 @@ _LAID_IN_HARMLESS_RE = re.compile(
 )
 _LAID_IN_A_FOOD_RE = re.compile(
     rf"\s+(?:{_TIME}\s+)?(?:in|mit)\s+(?:{_AMOUNT}|{_QUALITY})*(?P<medium>[\w-]+)"
-    r"(?=\s*(?:[,;]|$)|\s+(?:und|mit|ohne)\s)",
+    rf"(?:\s+{_TIME})?(?=\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s)",
     re.IGNORECASE,
 )
+_AND_MORE_RE = re.compile(r"^\s*(?:(?:und|sowie|plus|mit)\s|[&+])\s*", re.IGNORECASE)
 _IN_FRONT_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?:{_IN_MEDIUM})?{_HOW}eingelegte[nmrs]?\s+(?:{_DESCRIBING})*"
-    rf"(?P<food>{_VEGETABLE}|[\w-]*gemüse)",
+    rf"(?P<food>{_VEGETABLE})",
     re.IGNORECASE,
 )
 _BEHIND_RE = re.compile(
-    rf"(?:{_DESCRIBING})*(?P<food>{_VEGETABLE}|[\w-]*gemüse)\s+{_HOW}eingelegt", re.IGNORECASE
+    rf"(?:{_DESCRIBING})*(?P<food>{_VEGETABLE})\s+{_HOW}eingelegt", re.IGNORECASE
 )
 
 # One vegetable per entry, with the names it goes by.
@@ -201,10 +209,10 @@ def pickle_in_a_list(text: str, written: str) -> str:
     behind = text[match.end() :]
     if laid := _LAID_IN_HARMLESS_RE.match(behind):
         behind = behind[laid.end() :]
-        # "In Wasser und Milch": the milk is no part of the water.
-        behind = re.sub(r"^\s+und\s+", ", ", behind) if soaked else behind
     elif laid := _LAID_IN_A_FOOD_RE.match(behind):
         behind = f", {laid['medium']}{behind[laid.end() :]}"
+    # "In Reisessig und Sojasauce": what is left there is no part of the vinegar.
+    behind = _AND_MORE_RE.sub(", ", behind)
     return f"{text[: match.start()]}{food}{behind}"
 
 

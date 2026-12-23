@@ -289,15 +289,15 @@ A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Be
 fresh vegetable's. In front of "eingelegt" only vinegar, oil, salt, brine, "Sud" and "Marinade" pickle: "in Buttermilch eingelegte
 Zwiebeln" are rated by their foods. Behind it ("Gurken, eingelegt in …") every medium counts as pickling except
 milk products and plain water, so an unknown one never makes a pickle look fresh. Whey counts as pickling too, it ferments vegetables.
-Water is plain only when nothing follows but a step, a time, "ohne …" or a milk product, also in brackets; anything
+Water is plain only when nothing follows but a step, a time, a purpose that says nothing of the water ("zum Garnieren"), "ohne …" or a milk product, also in brackets; anything
 else ("mit Dill", "(Essig, Salz)", "Kräuter dazu") keeps the pickle, "sauer" or a pickling medium in front of "eingelegt" settles it, and what follows a comma
 ("eingelegt, in Joghurt") is another step.
 In a list with commas the vinegar, salt or dill of a pickle goes with the vegetable ("Gurken, eingelegt in Essig, Tomaten
-und Salz" are pickled gherkins, tomatoes and salt); milk, buttermilk or wine it lies in is rated as a food of its own.
+und Salz" are pickled gherkins, tomatoes and salt); a food joined to the vinegar with "und" or "mit" ("in Reisessig und Sojasauce") stays a food of its own, and milk, buttermilk or wine it lies in is rated as a food of its own.
 The ingest reads the form behind a comma (`pickled_vegetables.py`, the same words as the C# side) and matches a
 recipe title by the vegetable alone.
 In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles.
-Written behind a medium without a comma ("Zwiebeln in Öl eingelegt"), in brackets or as a cut
+Written behind a medium without a comma ("Zwiebeln in Öl eingelegt"), as "(eingelegt)" in brackets or as a cut
 ("eingelegte Paprikastreifen") the name is not read this way yet.
 A pickled topping is not the dish when the recipe has the same vegetable fresh ("Karottensuppe"). Ground pepper
 that the name only calls "paprika" ("1 TL Paprika, edelsüß") counts as the fresh vegetable there.

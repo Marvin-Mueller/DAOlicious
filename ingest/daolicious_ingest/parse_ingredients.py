@@ -408,12 +408,6 @@ def _skip_adjective_parts(text: str) -> str:
     return text
 
 
-def _drop_purpose(text: str) -> str:
-    """Remove "nach Belieben", "zum Garnieren" and "für die Form"."""
-    text = _NACH_RE.sub("", text)
-    return _FOR_QUALIFIER_RE.sub("", _PURPOSE_QUALIFIER_RE.sub("", text))
-
-
 def _canonicalise(text: str) -> str:
     """Produce a canonical ingredient name from the leftover text.
 
@@ -427,8 +421,11 @@ def _canonicalise(text: str) -> str:
     5. Strip, lowercase, drop shop brands in front ("Betty Bossi Pesto" -> "pesto").
     6. Normalize plural -> singular using curated map.
     """
-    written = _drop_purpose(text)
-    text = _drop_purpose(_drop_parens(text))
+    written = text
+    text = _drop_parens(text)
+    text = _NACH_RE.sub("", text)
+    text = _PURPOSE_QUALIFIER_RE.sub("", text)
+    text = _FOR_QUALIFIER_RE.sub("", text)
     text = form_in_front(colour_in_front(_skip_adjective_parts(text).strip()), written)
     text = _COMMA_QUAL_RE.sub("", text)
     text = drop_trailing_state(_CUT_QUALIFIER_RE.sub("", text.strip()))

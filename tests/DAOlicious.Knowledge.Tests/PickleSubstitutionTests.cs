@@ -55,6 +55,8 @@ public sealed class PickleSubstitutionTests
     [Theory]
     [InlineData("eingelegtes gemüse", MixedSwap)]
     [InlineData("eingelegtes mischgemüse", MixedSwap)]
+    [InlineData("eingelegtes gemischtes gemüse", MixedSwap)]
+    [InlineData("eingelegte lange grüne peperoni", MixedSwap)]
     [InlineData("mixed pickles", MixedSwap)]
     [InlineData("mixed-pickles", MixedSwap)]
     [InlineData("eingelegte paprika", MixedSwap)]
@@ -117,7 +119,8 @@ public sealed class PickleSubstitutionTests
     [InlineData("in buttermilch eingelegte zwiebelringe", "Laktosefreie Buttermilch")]
     [InlineData("in sahne eingelegte zwiebeln", "Laktosefreie Sahne")]
     [InlineData("in joghurt eingelegte paprika", "Laktosefreier Joghurt")]
-    public void VegetableSoakedInDairy_KeepsTheLactoseSwap(string canonical, string swap) =>
+    [InlineData("eingelegte zwiebeln und sahne", "Laktosefreie Sahne")]
+    public void VegetableWithDairy_KeepsTheLactoseSwap(string canonical, string swap) =>
         Assert.Contains(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.ToDisplay == swap && s.Fixes!.Lactose);
 
     [Fact]
