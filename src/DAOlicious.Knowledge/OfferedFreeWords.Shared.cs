@@ -111,8 +111,8 @@ internal static partial class OfferedFreeWords
 
     /// <summary>Amounts, packs, states and what is done with the food: nothing that could be a food of its own.</summary>
     private const string Describing = @"(?>(?:[^\p{L}\d]|\d[\d.,/–-]*|(?<!\p{L})(?:" + Unit
-        + @"|(?:ca|circa|etwa|menge|à|je|sehr|optional|zimmerwarm|raumtemperatur|küchenfertig"
-        + @"|(?:fein|grob|klein|dünn|dick)?(?:gehackt|gewürfelt|geschnitten|gerieben|geraspelt|gemahlen|zerkleinert)"
+        + "|(?:ca|circa|etwa|menge|à|je|sehr|optional|zimmerwarm|raumtemperatur|küchenfertig"
+        + "|(?:fein|grob|klein|dünn|dick)?(?:gehackt|gewürfelt|geschnitten|gerieben|geraspelt|gemahlen|zerkleinert)"
         + @"|(?:an|vor|ab|auf)?(?:gebraten|gegart|gekocht|getropft|getaut|gewärmt|geschlagen)|zerbröselt|zerkrümelt|tiefgekühlt|tk|gekühlt|frisch|fein|grob|klein|kalt|warm|lauwarm)(?:e[mnrs]?)?(?!\p{L})"
         + @"|(?:zum|zur|fürs?|für\s+(?:die|den|das))\s+(?:an|be|ver)?(?:braten|servieren|garnieren|bestreuen|bestreichen|binden|verfeinern|kochen|backen|füllen|füllung|sauce|soße|teig)(?!\p{L})"
         + @"|nach\s+(?:geschmack|belieben|bedarf|wahl)(?!\p{L})|(?:aus|von|vom)\s+(?:(?:dem|der)\s+)?(?:kühlregal|dose|glas|packung)(?!\p{L})))*)";
