@@ -135,7 +135,7 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 | R6 | the other places: week, shopping, eating out, diary, settings and sub-pages; text changes | R3 | open |
 | R7 | motion: tab cross-fade, push/pop parallax and dim, swipe back (Motion), sheets from origin, card to photo, reduced-motion cross-fades | R4, R5 | open |
 | R8 | profile photos | R3 | open |
-| R9 | easter eggs (CSS 3D), reorder by drag (SortableJS) | R6, R7 | in progress |
+| R9 | easter eggs (CSS 3D), reorder by drag (SortableJS) | R6, R7 | done |
 | R10 | documentation shows the new state: design README and `/design` catalogue, ADRs touched, glossary, help and tour texts and their spots, knowledge articles that show screens, README screenshots (`scripts/screenshots.sh`); then this plan moves into `docs/features/redesign.md` and is deleted | R1 to R9 | open |
 
 ## Acceptance checklist
