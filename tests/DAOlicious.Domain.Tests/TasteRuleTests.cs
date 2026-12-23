@@ -53,6 +53,18 @@ public sealed class TasteRuleTests
     [InlineData("Tomaten", "Tomatenpueree")]
     [InlineData("Vanille", "vanillemark")]
     [InlineData("Kartoffeln", "kartoffelpüree")]
+    [InlineData("Tomate", "tomatenkonzentrat")]
+    [InlineData("Tomaten", "tomatenkonzentrat")]
+    [InlineData("Tomate", "tomatendoppelkonzentrat")]
+    [InlineData("Tomate", "tomatenmarkkonzentrat")]
+    [InlineData("Kirschen", "kirschkonzentrat")]
+    [InlineData("Tomate", "tomaten-konzentrat")]      // written apart
+    [InlineData("Tomate", "tomaten konzentrat")]
+    [InlineData("Tomate", "bio tomaten-doppelkonzentrat")]
+    [InlineData("Tomate", "tomaten-mark")]
+    [InlineData("Mandeln", "mandel-mus")]
+    [InlineData("Erdnüsse", "erdnuss - butter")]
+    [InlineData("Tomate", "ketchup/tomaten-mark")]
     public void MatchesFood_AlsoReachesAPasteOfTheFood(string word, string canonical)
     {
         Assert.True(TasteRule.MatchesFood(word, canonical));
@@ -66,6 +78,12 @@ public sealed class TasteRuleTests
     [InlineData("Oliven", "olivenöl")]
     [InlineData("Ei", "eimus")]                         // too short for a compound tail
     [InlineData("Tomate", "tomatensaft")]               // juice stays out
+    [InlineData("Tomate", "tomatensaftkonzentrat")]
+    [InlineData("Tomate", "tomaten-saft")]
+    [InlineData("Milch", "milchproteinkonzentrat")]     // only a part of the food
+    [InlineData("Nüsse", "nuss-butter")]                // brown butter, written apart
+    [InlineData("Tomate", "tomaten/butter")]            // two foods
+    [InlineData("Tomate", "konzentrat")]
     [InlineData("Tomate", "mark")]
     [InlineData("Mandeln", "")]
     public void MatchesFood_NotOilsButterOrShortWords(string word, string canonical) =>
@@ -76,6 +94,7 @@ public sealed class TasteRuleTests
     {
         Assert.False(TasteRule.Matches("Sonnenblumenkerne", "sonnenblumenkernmus"));
         Assert.False(TasteRule.Matches("Tomate", "tomatenmark"));
+        Assert.False(TasteRule.Matches("Tomate", "tomatenkonzentrat"));
     }
 
     [Fact]
