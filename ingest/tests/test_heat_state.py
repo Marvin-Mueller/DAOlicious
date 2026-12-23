@@ -377,27 +377,34 @@ def test_fresh_food_and_jam_are_no_heated_products(raw: str, name: str) -> None:
     assert _heat(raw, name, ["Alles mischen."]) == UNKNOWN
 
 
-@pytest.mark.parametrize("line", ["2 Äpfel und Zwiebeln", "2 Zwiebeln und Äpfel"])
-@pytest.mark.parametrize(
-    ("steps", "expected"),
-    [
-        # One raw food keeps its pollen warning, whatever happens to the other.
-        (["Die Zwiebeln in Butter anbraten.", "Die Äpfel roh in den Salat raspeln."], RAW),
-        (["Die Zwiebeln in Butter anbraten.", "Die Äpfel würfeln."], UNKNOWN),
-        (["Die Zwiebeln in Butter anbraten."], UNKNOWN),
-        (["Die Zwiebeln in Butter anbraten.", "Die Äpfel im Topf weich kochen."], HEATED),
-        (["Äpfel und Zwiebeln in Butter anbraten."], HEATED),
-    ],
-)
-def test_foods_used_together_are_heated_only_when_each_is(
-    line: str, steps: list[str], expected: str
-) -> None:
-    assert _heat(line, parse_ingredient(line).name, steps) == expected
+_ONIONS_COOKED_APPLES_RAW = [
+    "Die Zwiebeln in Butter anbraten.",
+    "Die Äpfel in den Salat raspeln und mischen.",
+]
 
 
-def test_a_heated_product_does_not_heat_the_food_next_to_it() -> None:
-    line = "Apfelmus und Äpfel"
-    assert _heat(line, parse_ingredient(line).name, ["Alles mischen."]) == UNKNOWN
+@pytest.mark.parametrize("line", ["2 Äpfel, Zwiebeln", "2 Zwiebeln, Äpfel"])
+def test_one_heated_food_does_not_make_the_whole_line_heated(line: str) -> None:
+    name = parse_ingredient(line).name
+    assert _heat(line, name, _ONIONS_COOKED_APPLES_RAW) == UNKNOWN
+    raw_steps = [_ONIONS_COOKED_APPLES_RAW[0], "Die Äpfel roh in den Salat raspeln."]
+    assert _heat(line, name, raw_steps) == RAW
+
+
+@pytest.mark.parametrize("line", ["Äpfel, Zucker", "Zucker, Äpfel", "Äpfel und Birnen"])
+def test_a_line_is_heated_when_every_food_that_counts_is(line: str) -> None:
+    name = parse_ingredient(line).name
+    steps = ["Die Äpfel im Topf weich kochen.", "Die Birnen im Topf weich kochen."]
+    assert _heat(line, name, steps) == HEATED
+
+
+def test_a_food_no_step_names_keeps_the_line_unknown() -> None:
+    assert _heat("Äpfel, Birnen", "apfel und birne", ["Die Äpfel weich kochen."]) == UNKNOWN
+
+
+@pytest.mark.parametrize("name", ["tomatenmark und apfel", "apfel und tomatenmark"])
+def test_a_food_heated_when_made_does_not_vouch_for_the_other(name: str) -> None:
+    assert _heat(name, name, ["Alles mischen."]) == UNKNOWN
 
 
 @pytest.mark.parametrize(

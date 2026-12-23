@@ -35,6 +35,9 @@ Rules (in this order):
    on with it ("Mit Zucker weich köcheln", "Auf dem Teig verteilen" ... "backen") and heats.
    Any other step that only prepares it ("schälen und schneiden") counts neither way. Otherwise
    unknown.
+5. A line of several foods ("Äpfel, Zwiebeln") is judged food by food: raw when one of them is
+   raw, heated only when all are, or one raw apple would count as cooked with the onions. Salt,
+   sugar and water have no say: no step tells whether they were heated.
 
 Pure function, no I/O, no LLM. Deterministic: same input -> same output.
 """
@@ -48,9 +51,9 @@ from functools import cache
 from pathlib import Path
 
 from daolicious_ingest.cooking_context import RAW_TOPPING
-from daolicious_ingest.either_or import alternatives, used_together
+from daolicious_ingest.either_or import NO_LOAD, alternatives, is_joined, named_foods
 from daolicious_ingest.name_mentions import mention_words
-from daolicious_ingest.step_sentences import sentences_of
+from daolicious_ingest.step_sentences import all_sentences
 
 HEATED = "heated"
 RAW = "raw"
@@ -210,13 +213,13 @@ def detect_heat(
     Returns
     -------
     str
-        One of ``ALL_HEAT_STATES``. A line of several foods ("äpfel und zwiebeln") is heated
-        only when each of them is, and raw as soon as one is.
+        One of ``ALL_HEAT_STATES``.
     """
-    states = {
-        _heat_of_food(raw_line, food, context, instructions)
-        for food in used_together(canonical_name)
-    }
+    if not is_joined(canonical_name):
+        return _heat_of_food(raw_line, canonical_name, context, instructions)
+    foods = named_foods(canonical_name)
+    judged = [f for f in foods if f not in NO_LOAD] or foods
+    states = {_heat_of_food(raw_line, food, context, instructions) for food in judged}
     if RAW in states:
         return RAW
     return HEATED if states == {HEATED} else UNKNOWN
@@ -229,7 +232,7 @@ def _heat_of_food(
         return HEATED
     if _RAW_SIGNS.search((raw_line or "").lower()):
         return RAW
-    sentences = sentences_of(instructions)
+    sentences = all_sentences(instructions)
     whole, compound = _mentions(canonical_name)
     naming = [i for i, sentence in enumerate(sentences) if _names(whole, sentence)]
     in_compound = [

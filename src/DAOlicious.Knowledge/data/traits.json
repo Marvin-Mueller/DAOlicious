@@ -223,8 +223,8 @@
     // wheat allergy: the entries below keep "Wheat" although "glutenfrei" removes the gluten.
     { "key": "weizen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Cereal" },
     { "key": "buchweizen",  "match": "part",   "contains": ["Nickel", "Buckwheat"], "note": "Knotweed family, gluten-free [DZG]; an allergen of its own, not on the EU list [BW]",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
-                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weizenstaerke", "match": "part", "contains": ["Gluten", "Wheat"], "grain": "Dough", "note": "Starch carries no fructans [FOD]",
       "alternatives": [ { "toDisplay": "Maisstärke", "toCanonical": "maisstaerke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat"], "note": "Bindet und lockert wie Weizenstärke, gleiche Menge." } ] },
     { "key": "glutenfreie weizenstaerke", "match": "word", "contains": ["Wheat"], "note": "Codex wheat starch: gluten-free, still wheat [BFR]", "alternativesOf": "weizenstaerke" },
@@ -305,9 +305,14 @@
         { "toDisplay": "Glutenfreie Mehlmischung ohne Weizenstärke", "toCanonical": "glutenfreie mehlmischung", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Backverhalten anders; Mischungen mit Bindemittel nehmen. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
     // gluten-free flours and starches (swallow "mehl")
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
+    { "key": "buchweizenkorn", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizenkoerner", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizengruetze", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizenflocke", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizen" },
+    { "key": "buchweizenvollkornmehl", "match": "part", "contains": ["Nickel", "Buckwheat"], "alternativesOf": "buchweizenmehl" },
     { "key": "buchweizenmehl",      "match": "part", "contains": ["Nickel", "Buckwheat"],
       "alternatives": [
-        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "reismehl",            "match": "part" },
     { "key": "maismehl",            "match": "part" },
     { "key": "kartoffelmehl",       "match": "part",   "contains": ["Nightshades"] },
@@ -752,10 +757,15 @@
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
     { "key": "soba",        "match": "part",   "contains": ["Nickel", "Buckwheat"], "may": ["Gluten", "Wheat"], "note": "Buckwheat noodles, often mixed with wheat flour",
       "alternatives": [
-        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat", "Histamine"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "sobanudel", "match": "part", "contains": ["Nickel", "Buckwheat", "Gluten", "Wheat", "Fructans"], "may": ["Egg"], "note": "Joined word, so the swap is not only the one of \"nudel\", which would keep the buckwheat [FSC]",
+      "alternatives": [
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans", "Nickel", "Buckwheat", "Histamine"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "soba nudel",  "match": "part", "together": true, "contains": ["Nickel", "Buckwheat", "Gluten", "Wheat", "Fructans"], "may": ["Egg"], "alternativesOf": "sobanudel" },
+    { "key": "buchweizen nudel", "match": "part", "together": true, "contains": ["Nickel", "Buckwheat", "Gluten", "Wheat", "Fructans"], "may": ["Egg"], "alternativesOf": "sobanudel", "note": "Often mixed with wheat flour" },
     { "key": "buchweizennudel", "match": "part", "contains": ["Nickel", "Buckwheat"], "may": ["Gluten", "Wheat"], "note": "Like soba, often mixed with wheat flour",
       "alternatives": [
-        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat", "Histamine"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "knoedel",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Milk", "Fructans"] },
     { "key": "semmelknoedel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "kloesse",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Fructans"] },
@@ -772,16 +782,16 @@
     { "key": "galette",     "match": "prefix", "may": ["Buckwheat"] },
     { "key": "blini",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Buckwheat"], "lactose": "High" },
     { "key": "kascha",      "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
-                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "kasha",       "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
-      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
-                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." },
+                        { "toDisplay": "Weisser Reis", "toCanonical": "reis", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, aber feiner und ohne dessen nussigen Geschmack; weisse Sorte nehmen, keinen Vollkornreis. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "pizzoccheri", "match": "part",   "contains": ["Buckwheat", "Nickel", "Gluten", "Wheat", "Fructans"], "note": "Valtellina pasta of buckwheat and wheat flour" },
-    { "key": "sarrasin",    "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "French for buckwheat" },
+    { "key": "sarrasin",    "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "French for buckwheat", "alternativesOf": "buchweizen" },
     { "key": "heidenmehl",  "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Austrian for buckwheat flour",
       "alternatives": [
-        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat", "Histamine"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "heidensterz", "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Styrian buckwheat dish" },
     { "key": "krokette",    "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Egg", "Milk", "Fructans", "Nightshades"] },
     { "key": "tortilla chips", "match": "word", "note": "Corn chips" },

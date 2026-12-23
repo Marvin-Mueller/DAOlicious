@@ -64,6 +64,19 @@ public class JoinedFoodsTests
         Assert.NotEqual(LactoseLoad.None, profile.Lactose.Load);
     }
 
+    /// <summary>The names the ingest writes for "Rahm, laktosefrei, Zucker" (comma_lists.py).</summary>
+    [Theory]
+    [InlineData("laktosefrei rahm und zucker", "Rahm, laktosefrei, Zucker", LactoseLoad.None)]
+    [InlineData("vegan rahm und zucker", "Rahm, vegan, Zucker", LactoseLoad.None)]
+    [InlineData("laktosefrei milch und rahm", "Milch (laktosefrei), Rahm", LactoseLoad.High)]
+    public void LactoseFree_HoldsOnlyForItsFood(string canonical, string raw, LactoseLoad expected)
+    {
+        var profile = Kb.LookupProfile(canonical, raw);
+
+        Assert.NotNull(profile);
+        Assert.Equal(expected, profile.Lactose.Load);
+    }
+
     [Theory]
     [InlineData("salz und asant", KnowledgeGap.Unknown)] // one food no list knows
     [InlineData("gurken und weizenmehl", KnowledgeGap.Histamine)] // flour: traits known, not on this list

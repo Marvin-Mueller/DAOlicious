@@ -526,10 +526,9 @@ BirchPollenFoods donutpfirsich
 ## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
 BrazilNut paranussmilch
 
-## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes; sarrasin names the grain in French recipes).
+## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes).
 Buckwheat heidensterz
 Buckwheat pizzoccheri
-Buckwheat sarrasin
 
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
 Cashew cashewmilch
@@ -2122,7 +2121,6 @@ Nickel pekannuss
 Nickel pistazie
 Nickel pistazieneis
 Nickel pizzoccheri
-Nickel sarrasin
 Nickel schoko schnecke
 Nickel schokobohne
 Nickel schokoladenbohne

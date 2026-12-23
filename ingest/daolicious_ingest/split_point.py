@@ -43,6 +43,7 @@ from collections.abc import Sequence
 from typing import Any, TypedDict
 
 from daolicious_ingest.departments import department_of
+from daolicious_ingest.either_or import named_foods
 from daolicious_ingest.heat_state import (
     _AFTER_HEAT,
     _ASIDE,
@@ -60,7 +61,7 @@ from daolicious_ingest.name_mentions import (
     starts_a_word,
     whole_words,
 )
-from daolicious_ingest.step_sentences import SENTENCE_SPLIT
+from daolicious_ingest.step_sentences import sentences_of
 
 POT = "pot"
 DISH = "dish"
@@ -136,25 +137,26 @@ def _raw_head(line: dict[str, Any]) -> str:
 
 def _patterns(line: dict[str, Any]) -> tuple[list[re.Pattern[str]], list[re.Pattern[str]]]:
     """Whole-word and compound patterns for the line: canonical name and raw head word."""
-    words = sorted(set(mention_words(_line_words(line))) | set(mention_words(_raw_head(line))))
+    words = _mention_words(line)
     return whole_words(words), starts_a_word(words)
+
+
+def _mention_words(line: dict[str, Any]) -> list[str]:
+    """The words of every food of the line, so the first of them to go in is the adding step."""
+    names = [_line_words(line), *named_foods(_line_words(line)), _raw_head(line)]
+    return sorted({w for name in names for w in mention_words(name)})
 
 
 def _naming(line: dict[str, Any]) -> list[re.Pattern[str]]:
     """Patterns that say a step names the line; a short name ("ei", "öl") as a whole word only,
     since it starts too many other words ("einer", "Ölbad")."""
     whole, _ = _patterns(line)
-    words = set(mention_words(_line_words(line))) | set(mention_words(_raw_head(line)))
-    return whole + starts_a_word(sorted(w for w in words if len(w) >= MIN_PART_LENGTH))
+    return whole + starts_a_word(w for w in _mention_words(line) if len(w) >= MIN_PART_LENGTH)
 
 
 def _step_sentences(instructions: Sequence[object]) -> list[list[str]]:
     """Per stored step (same index as ``instructions_json``), its lowercased sentences."""
-    steps: list[list[str]] = []
-    for step in instructions or ():
-        text = step.lower() if isinstance(step, str) else ""
-        steps.append([s.strip() for s in SENTENCE_SPLIT.split(text) if s.strip()])
-    return steps
+    return [sentences_of(s) if isinstance(s, str) else [] for s in instructions or ()]
 
 
 def _names(patterns: list[re.Pattern[str]], text: str) -> bool:

@@ -21,6 +21,7 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
+from daolicious_ingest.comma_lists import lactose_free_as_note, listed_foods
 from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, named_foods, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
@@ -288,7 +289,10 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # so does a choice written "A/B" or "A bzw. B".
     name = flavoured_ice(_canonicalise(remainder), remainder)
     alternative = _bracket_alternative(remainder)
-    if name and alternative and alternative != name:
+    in_list = _skip_adjective_parts(_drop_parens(lactose_free_as_note(remainder)))
+    if listed := listed_foods(in_list, _name_in_list):
+        name = listed
+    elif name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
@@ -355,6 +359,11 @@ def _written_choice(text: str) -> str | None:
     if len(set(names)) < len(names) or not all(names_one_food(n) for n in names):
         return None
     return join_choice(names)
+
+
+def _name_in_list(piece: str) -> str:
+    """The canonical name of one piece of a comma list, without its own amount and unit."""
+    return parse_ingredient(piece).name
 
 
 def _drop_parens(text: str) -> str:
