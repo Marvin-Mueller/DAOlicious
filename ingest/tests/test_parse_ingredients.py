@@ -477,6 +477,10 @@ def test_chefkoch_brackets_and_size_words(line: str, name: str, unit: str | None
         ("1 Becher Eis (Schokolade)", "schokoladeneis"),
         ("4 Kugeln Eis (Erdbeere)", "erdbeereis"),
         ("200 g Eis (Stracciatella)", "stracciatellaeis"),
+        ("200 g Fruchteis (Sorbet)", "fruchtsorbet"),
+        ("4 Kugeln Erdbeereis (Wassereis)", "erdbeersorbet"),
+        ("200 g Eis (Sorbet)", "sorbet"),
+        ("200 g Vanilleeis (Sorbet)", "vanilleeis"),
         # Any other bracket stays a note, and plain "Eis" stays plain.
         ("Eis (Würfel)", "eis"),
         ("200 g Eis (zum Servieren)", "eis"),

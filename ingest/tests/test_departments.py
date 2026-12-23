@@ -40,6 +40,17 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
         ("Erbsen, tiefgekühlt", "frozen"),
         ("Erdbeereis", "frozen"),  # not the "reis" at its end
         ("Himbeerreis", "pantry"),
+        ("Zitronen-Eis", "frozen"),
+        ("Pfirsicheis", "frozen"),
+        ("Kaffeeeis", "frozen"),
+        ("Spaghetti-Eis", "frozen"),
+        ("Zitroneneistee", "drinks"),  # iced tea, no ice cream
+        ("Fruchteistee", "drinks"),
+        ("Mangoeistee", "drinks"),
+        ("Himbeeren für Vanilleeis", "produce"),
+        ("Himbeeren für Erdbeereis", "produce"),
+        ("Waffeln für Vanilleeis", OTHER),
+        ("Himbeeren für Eis, gefroren", "frozen"),
         ("Weißwein", "drinks"),
         ("Baguette", "bakery"),
         ("Hafer-Kochcreme", "chilled"),  # the knowledge base's oat cream substitute

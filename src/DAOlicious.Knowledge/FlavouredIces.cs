@@ -8,22 +8,39 @@ namespace DAOlicious.Knowledge;
 /// in "eis" are no ice at all ("Reis", "Mais"), so only listed flavours are read. What is left out: sorbet and
 /// "Wassereis" (no milk), and "Eiswürfel", "Eistee" behind a fruit. A space joins only a fruit in the form
 /// that stands in front of another word ("Zitronen Eis"): "Minze Eis" and "Rum Eis" are drinks with ice.
+/// "Fruchteis (Sorbet)" and "Erdbeereis-Sorbet" name one ice that is a sorbet; "Erdbeereis oder Sorbet" is a choice.
+/// The shelf and the icon read the names through the twin in the ingest (<c>spellings.fold_flavoured_ice</c>).
 /// </summary>
 internal static partial class FlavouredIces
 {
-    [GeneratedRegex(
+    private const string Front =
         @"(?<front>(?:(?<=\p{L})beer(?:en)?|beeren|fr(?:u|ü|ue)chte?|kirsch(?:en)?|mango|maracuja|passionsfrucht|ananas|bananen|zitronen|limetten|limonen" +
-        @"|orangen|mandarinen|clementinen|klementinen|grapefruit|pfirsich|aprikosen|marillen|nektarinen|apfel|birnen|quitten|pflaumen|zwetschgen" +
+        "|orangen|mandarinen|clementinen|klementinen|grapefruit|pfirsich|aprikosen|marillen|nektarinen|apfel|birnen|quitten|pflaumen|zwetschgen" +
         @"|rhabarber|melonen|kiwi|feigen|granatapfel|trauben|holunder|cassis|litschi|guaven|papaya|dattel)(?:-|\s)?" +
-        @"|(?:kaffee|espresso|cappuccino|mokka|tiramisu|karamell?|caramel|toffee|nougat|cookies?|pfefferminz|minz|zimt|malaga|amarena|rosinen" +
-        @"|honig|ingwer|matcha|lebkuchen|marzipan|krokant|eierlikör|eierlikoer|mohn|lavendel)-?)" +
-        @"eis(?=(?:-|s?(?:kugel|becher|torte|kuchen|pulver)|$|[^\p{L}-]))",
+        "|(?:kaffee|espresso|cappuccino|mokka|tiramisu|karamell?|caramel|toffee|nougat|cookies?|pfefferminz|minz|zimt|malaga|amarena|rosinen" +
+        "|honig|ingwer|matcha|lebkuchen|marzipan|krokant|eierlikör|eierlikoer|mohn|lavendel)-?)";
+
+    [GeneratedRegex(
+        Front + @"eis(?=(?:-(?!würfel|wuerfel|tee)|s?(?:kugel|becher|torte|kuchen|pulver)|$|[^\p{L}-]))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Name();
 
     [GeneratedRegex(@"(?<!\p{L})(?<kind>stracciatella|spaghetti)(?:-|\s)?eis(?=(?:-|s?(?:kugel|becher|torte|kuchen)|$|[^\p{L}-]))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MilkIce();
 
-    public static string Respell(string text) =>
-        MilkIce().Replace(Name().Replace(text, "${front}fruchteis"), "${kind}eis");
+    [GeneratedRegex(
+        "(?:" + Front + @"|speise|(?<!\p{L}))eis(?:-(?:sorbet|wassereis)(?![\p{L}-])|\s*\(\s*(?:sorbet|wassereis)\s*\))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex IceThatIsSorbet();
+
+    [GeneratedRegex(
+        @"(?<sorbet>(?:sorbet|wassereis)\s*\(\s*\p{L}*?)" + Front + @"eis\s*\)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SorbetOfAFlavour();
+
+    public static string Respell(string text)
+    {
+        var settled = SorbetOfAFlavour().Replace(IceThatIsSorbet().Replace(text, "${front}sorbet"), "${sorbet}${front}sorbet)");
+        return MilkIce().Replace(Name().Replace(settled, "${front}fruchteis"), "${kind}eis");
+    }
 }

@@ -6,11 +6,15 @@ parser drops bracketed text, so the line became plain "eis", which may be ice cu
 compound the knowledge base rates as ice cream ("vanilleeis", with milk and high lactose;
 "erdbeereis", which may hold milk). Only flavours whose compound the knowledge base reads
 (`FlavouredIces.cs`, `traits.json`); any other bracket stays a note.
+
+"Fruchteis (Sorbet)" is a sorbet: that bracket settles the milk, so the name keeps it.
 """
 
 from __future__ import annotations
 
 import re
+
+from daolicious_ingest.spellings import fold_flavoured_ice
 
 _FLAVOURED: dict[str, str] = {
     "vanille": "vanilleeis",
@@ -35,14 +39,25 @@ _FLAVOURED: dict[str, str] = {
     "karamell": "karamelleis",
 }
 
+#: Ice without milk.
+_NO_MILK = frozenset({"sorbet", "wassereis"})
+_PLAIN = frozenset({"eis", "speiseeis"})
+
 _BRACKET_RE = re.compile(r"\(\s*([^()]+?)\s*\)")
 
 
 def flavoured_ice(name: str, text: str) -> str:
-    """The flavoured ice cream compound for ``name`` "eis" with a flavour bracket, else ``name``."""
-    if name != "eis":
+    """The ice a bracket names: "eis (Vanille)" -> "vanilleeis", "fruchteis (Sorbet)" ->
+    "fruchtsorbet"; else ``name``."""
+    if not name.endswith("eis"):
         return name
     brackets = _BRACKET_RE.findall(text)
     if len(brackets) != 1:
         return name
-    return _FLAVOURED.get(brackets[0].lower(), name)
+    bracket: str = brackets[0].lower()
+    if bracket in _NO_MILK:
+        if name in _PLAIN:
+            return bracket
+        if fold_flavoured_ice(name) == "fruchteis":
+            return f"{name.removesuffix('eis')}sorbet"
+    return _FLAVOURED.get(bracket, name) if name == "eis" else name

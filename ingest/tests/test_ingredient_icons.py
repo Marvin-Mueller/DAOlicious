@@ -189,6 +189,9 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Vanilleeis", None, "ice-cream"),
         ("Erdbeereis", None, "ice-cream"),  # not the "reis" at its end
         ("Himbeerreis", None, "rice"),
+        ("Zitronen-Eis", None, "ice-cream"),
+        ("Kaffeeeis", None, "ice-cream"),
+        ("Spaghetti-Eis", None, "ice-cream"),
         ("Demi-glace", None, None),
         ("Eiswürfel", None, "ice"),
         ("Milchreis", None, "rice"),

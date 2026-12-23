@@ -2169,7 +2169,7 @@
     { "key": "fruchteiswuerfel", "match": "part", "note": "Frozen fruit or juice, no ice cream" },
     { "key": "fruchteistee", "match": "part", "note": "Iced fruit tea, no ice cream" },
     { "key": "stracciatellaeis", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Egg", "Soy"], "lactose": "High", "note": "Milk ice cream with chocolate shavings [ICE]" },
-    { "key": "stracciatella", "match": "part", "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High", "note": "The ice cream, the cheese inside a burrata, or the soup with egg and Parmesan: all with milk [ICE]" },
+    { "key": "stracciatella", "match": "part", "contains": ["Milk"], "may": ["Egg", "Soy", "Nickel"], "lactose": "High", "note": "The ice cream, the cheese inside a burrata, or the soup with egg and Parmesan: all with milk [ICE]" },
     { "key": "spaghettieis", "match": "part",  "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High", "note": "Vanilla ice cream in the shape of noodles, no pasta [ICE]" },
     { "key": "gelato fior di latte", "match": "word", "contains": ["Milk"], "lactose": "High", "note": "Milk ice cream without egg [GAP]" },
     { "key": "glace",       "match": "suffix", "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Swiss word for ice cream" },

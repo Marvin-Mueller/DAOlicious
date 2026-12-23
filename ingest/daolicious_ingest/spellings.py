@@ -266,6 +266,30 @@ def fold_sausage(name: str) -> str:
     return fold(_CERVELAT_RE, fold(_WIENERLI_RE, name, "wienerli"), "cervelat")
 
 
+_ICE_FLAVOUR = (
+    rf"(?:(?:(?<={_LETTER})beer(?:en)?|beeren|fr(?:u|ü|ue)chte?|kirsch(?:en)?|mango|maracuja"
+    r"|passionsfrucht|ananas|bananen|zitronen|limetten|limonen|orangen|mandarinen|clementinen"
+    r"|klementinen|grapefruit|pfirsich|aprikosen|marillen|nektarinen|apfel|birnen|quitten|pflaumen"
+    r"|zwetschgen|rhabarber|melonen|kiwi|feigen|granatapfel|trauben|holunder|cassis|litschi|guaven"
+    r"|papaya|dattel)(?:-|\s)?"
+    r"|(?:kaffee|espresso|cappuccino|mokka|tiramisu|karamell?|caramel|toffee|nougat|cookies?"
+    r"|pfefferminz|minz|zimt|malaga|amarena|rosinen|honig|ingwer|matcha|lebkuchen|marzipan|krokant"
+    r"|eierlikör|eierlikoer|mohn|lavendel)-?"
+    r"|(?P<milk>stracciatella|spaghetti)(?:-|\s)?)"
+)
+_ICE_RE = re.compile(
+    rf"(?:{_LETTER}+-?)?{_ICE_FLAVOUR}eis(?:-?s?(?:kugeln?|becher|torten?|sorbet))?(?!-?{_LETTER})",
+    re.IGNORECASE,
+)
+
+
+def fold_flavoured_ice(name: str) -> str:
+    """Ice cream named after its flavour on one spelling: "Zitronen-Eis" is "fruchteis".
+    The twin of FlavouredIces.cs, on the name as written; ice cubes, iced tea and "Eis-Pulver"
+    are no ice cream from the freezer."""
+    return _ICE_RE.sub(lambda m: f"{m['milk'].lower()}eis" if m["milk"] else "fruchteis", name)
+
+
 _FISH_SPICE_RE = re.compile(
     r"\b(?:(?:fish|salmon|trout|cod) (?:seasonings?|spices?|rubs?)"
     r"|seasonings? for fish|(?:epices|assaisonnement) (?:a|pour) poissons?)\b"
