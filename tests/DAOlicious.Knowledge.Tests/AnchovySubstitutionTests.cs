@@ -16,7 +16,7 @@ public sealed class AnchovySubstitutionTests
           { "name": "Sardellen", "canonical_name": "sardelle", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Thunfisch", "canonical_name": "thunfisch", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Oliven", "canonical_name": "oliven", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
-          { "name": "Petersilie", "canonical_name": "petersilie", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Salz", "canonical_name": "salz", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
 
@@ -73,7 +73,7 @@ public sealed class AnchovySubstitutionTests
 
     [Fact]
     public void HarmlessFoodNextToTheAnchovy_KeepsTheSwap() =>
-        Assert.Contains(Kb.FindAll("sardellen mit petersilie", "", CookingContext.Any), s => s.Fixes!.Histamine);
+        Assert.Contains(Kb.FindAll("sardellen mit salz", "", CookingContext.Any), s => s.Fixes!.Histamine);
 
     [Fact]
     public void AnchovyInASauce_TurnsYellow_ForHistamineAndFishAllergy()

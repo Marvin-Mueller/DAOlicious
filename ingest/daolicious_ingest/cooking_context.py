@@ -205,7 +205,7 @@ _HALF_NUT = re.compile(r"^halbe[nrs]?\s+(?=\w*n[uü]ss)")
 _NUT_PIECE = re.compile(
     r"(nuss|mandel|cashew|pistazie)n?(?:kern(?:e|en)?|(?:kern)?hälften?|stück(?:e|en|chen)?)$"
 )
-# What a food is packed in ("Thunfisch in Öl", "Thon im eigenen Saft"): steps say just "den Thunfisch".
+# What a food is packed in ("Thunfisch in Öl", "Thon im eigenen Saft"): steps say just "Thunfisch".
 # Never a sauce it comes in: "in Tomatensauce" is part of the dish.
 _PACKED_IN = re.compile(
     r"\s+(?:naturell\s+)?(?:in\s+\w*öl|in\s+(?:salz)?(?:wasser|lake)|"
@@ -305,9 +305,9 @@ def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
     """The pattern that finds the ingredient in a step.
 
     A step rarely repeats how the nut was cut ("gemahlene mandeln" is just "die Mandeln",
-    "walnusskerne" are "die Walnüsse") or what a food was packed in, so the bare noun counts too, but only when no step uses
-    the full name: with "gemahlene Mandeln" in the dough and "Mandeln" on top, the bare noun
-    may be the other line.
+    "walnusskerne" are "die Walnüsse") or what a food was packed in, so the bare noun counts
+    too, but only when no step uses the full name: with "gemahlene Mandeln" in the dough and
+    "Mandeln" on top, the bare noun may be the other line.
     """
     parts = alternatives(name)
     full = _whole_word(parts)
