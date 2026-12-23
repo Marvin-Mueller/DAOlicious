@@ -123,12 +123,18 @@ internal static partial class OfferedFreeWords
     private static string DropBehindPick(string part, Dictionary<string, string> offered)
     {
         // "Reis oder wahlweise veganer Reis mit Speck": as part of the pick the word would free the bacon as well.
-        var pick = AddsFoodRegex().IsMatch(part) ? 0 : PickRegex().Match(part).Length;
+        if (AddsFoodRegex().IsMatch(part) && LeadingOfferRegex().IsMatch(part))
+        {
+            var word = PickRegex().Match(part);
+            return DropFrom(word.Groups["amount"].Value + part[word.Length..].TrimStart(), offered);
+        }
+
+        var pick = PickRegex().Match(part).Length;
         return pick == part.Length ? part : $"{part[..pick]} {DropFrom(part[pick..], offered).TrimStart()}".TrimStart();
     }
 
     /// <summary>
-    /// The parser writes the "plus" of "Joghurt, ggf. ohne Salz plus Thunfisch" as an "und", which behind an "ohne"
+    /// The parser writes the "plus" of "Reis, ggf. ohne Salz plus Tomaten" as an "und", which behind an "ohne"
     /// goes on with what is left out. Where the line adds the food, the name says "mit" again.
     /// </summary>
     public static string WithAddedFoods(string canonicalName, string rawText) =>

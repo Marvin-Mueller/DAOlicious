@@ -51,11 +51,11 @@ public sealed class OfferedNextToAddedTests
     [Theory]
     [InlineData("reis", "Reis, bei Bedarf ohne Salz, mit Tomaten")]
     [InlineData("reis", "Reis, bei Bedarf ohne Salz mit Tomaten")]
-    [InlineData("reis", "Reis, evtl. ohne Salz, mit Thunfisch")]
-    [InlineData("brot auf wunsch ohne tomaten", "Brot auf Wunsch ohne Tomaten, mit Thunfisch")]
+    [InlineData("reis", "Reis, evtl. ohne Salz, inkl. Tomaten")]
+    [InlineData("reis auf wunsch ohne zwiebeln", "Reis auf Wunsch ohne Zwiebeln, mit Tomaten")]
     [InlineData("salat und wahlweise ohne zwiebeln", "Salat, wahlweise ohne Zwiebeln, dazu Tomaten")]
     [InlineData("tomaten evtl. ohne haut mit reis", "Tomaten evtl. ohne Haut mit Reis")]
-    [InlineData("joghurt und ggf. ohne zwiebeln und thunfisch", "Joghurt, ggf. ohne Zwiebeln plus Thunfisch")]
+    [InlineData("reis und ggf. ohne zwiebeln und tomate", "Reis, ggf. ohne Zwiebeln plus Tomaten")]
     public void HistamineBehindAnOfferedExclusion_Counts(string name, string line) =>
         Assert.NotEqual(ToleranceClass.WellTolerated, Knowledge.LookupProfile(name, line)!.Histamine.Class);
 
@@ -86,6 +86,10 @@ public sealed class OfferedNextToAddedTests
     [InlineData("nudeln oder evtl. vegane nudeln ohne salz auf käse", FoodTraits.Milk)]
     public void OfferedPickThatAddsAFood_KeepsItsLoad(string line, FoodTraits load) =>
         Assert.Equal(load, Knowledge.LookupProfile(line, line)!.Contains & load);
+
+    [Fact]
+    public void OfferedPickThatAddsAFood_IsShownWithoutTheOffer() =>
+        Assert.Equal("Mehl oder Mehl mit backpulver", Knowledge.DisplayName("mehl oder evtl. glutenfreies mehl mit backpulver", "Mehl oder evtl. glutenfreies Mehl mit Backpulver"));
 
     [Theory]
     [InlineData("müsli mit oder ohne nüsse", "Müsli mit oder ohne Nüsse, bei Bedarf glutenfrei")]
