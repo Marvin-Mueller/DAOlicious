@@ -127,7 +127,7 @@ public sealed partial class TraitMatcher
         + "|fertig ?produkt|(?:[a-z]+frei|fettarm|fettreduziert|vegan|vegetarisch|fertig|mild|scharf|wuerzig|rauchig|suess|cremig|hell|dunkel|warm|kalt|heiss|fein|grob|frisch|trocken"
         + "|klassisch|schwedisch|japanisch|gekauft|(?:selbst|haus) ?gemacht)(?:e[mnrs]?)?)";
 
-    [GeneratedRegex($@"\A[ns]?(?: ?{ProductForm})*\z", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"\A[ns]?(?> ?{ProductForm})*\z", RegexOptions.CultureInvariant)]
     private static partial Regex ProductTailRegex();
 
     /// <summary>Words behind which a side may stand, so a note never reads on over them.</summary>
@@ -164,7 +164,10 @@ public sealed partial class TraitMatcher
     /// </summary>
     private const string Holder =
         "(?:(?:schale|schaelchen|(?:bio )?[a-z]*(?:schuessel|form|glas|glaeser|dose|packung|beutel|tuete|flasche|tube|becher|eimer|behaelter|kasserolle|braeter|mikrowelle|wasserbad|thermomix|mixer"
-        + "|regal|abteilung|(?<!f)laden|shop|markt|theke|kuehlschrank|gefrierfach|qualitaet|portion|menge|rezept|kochbuch))(?:en|e|n|s)?(?![a-z]))";
+        + "|regal|abteilung|(?<!f)laden|laeden|shop|markt|maerkte|theke|kuehlschrank|gefrierfach|qualitaet|portion|menge|rezept|kochbuch))(?:en|e|n|s)?(?![a-z]))";
+
+    /// <summary>A shop or a maker written in two words, also when a preposition stands in front of it.</summary>
+    private const string TwoWordShop = "(?:asia ?(?:laden|laeden|shops?|markt|maerkten?|regal)|bull ?dog)(?![a-z])";
 
     private const string Comma = @"(?: ?\|[ |]*)";
 
@@ -179,24 +182,25 @@ public sealed partial class TraitMatcher
         + $"|fuer(?: {Article})?{Adjectives} {CookingPlace}(?:(?:{Comma}| (?:und|oder|u) )(?:{Article} )?{CookingPlace})+"
         + $"|fuer(?: {Article})?{Adjectives} (?!{CookingPlace}){Meal}(?:{Comma}(?:{Article} )?{Meal})* (?:und|oder|u)(?: {Article})?{Adjectives} (?:{Meal}|(?:dressing|dip|marinade)s?n?(?![a-z]))"
         + $"|(?:aus|oder|bzw){Adjectives} {SauceFood}(?:(?:{Comma}| (?:und|oder|u) )(?:etwas |{Article} )?{SauceFood})+"
-        + $"|(?:in|im)(?:[ |]+{Article})?{Adjectives}[ |]+(?:{CookingPlace}|{Holder})"
+        + $"|(?:in|im)(?:[ |]+{Article})?{Adjectives}[ |]+(?:{CookingPlace}|{TwoWordShop}|{Holder})"
         + $"|(?:je|pro) {Meal}"
-        + $@"|(?:fuer|als|nach|aus|von|vom|oder|bzw)(?:[ |]+{Article})?{Adjectives}[ |]+(?!{AddsFood}\b|(?:in|im|fuer|als|nach|aus|von|vom)\b)[a-z]+"
+        + $@"|(?:fuer|als(?!{WholeMeal})|nach|aus|von|vom|oder|bzw)(?:[ |]+{Article})?{Adjectives}[ |]+(?!{AddsFood}\b|(?:in|im|fuer|als|nach|aus|von|vom)\b)(?:{TwoWordShop}|[a-z]+)"
         + "|fuer(?![a-z]))";
 
     /// <summary>Single words of a note: an amount, a shop, a maker of such sauces, where the recipe is or what was done to it.</summary>
     private const string NoteWord =
-        "(?:ml|cl|dl|l|g|kg|el|tl|(?:milli)?liter|gramm|(?:ess|tee)?loeffel|tassen?|kellen?|schuss|prisen?|packungen|person(?:en)?|ca|circa|etwa|ungefaehr|je|pro|bis|evtl|eventuell|optional|etwas|wenig|mehr|reichlich"
-        + "|rest|portion(?:en)?|belieben|bedarf|wahl|wasser|z|b|dip|topping|(?:grund)?rezept|unten|oben|verduennt|erwaermt|aufgewaermt|erhitzt|abgekuehlt|gekuehlt|angeruehrt|zubereitet|aufgetaut|geraeuchert"
-        + "|asia ?(?:laden|shop|markt|regal)|supermarkt|reformhaus|bioladen|ikea|bull ?dog|heinz|kikkoman|otafuku)";
+        $"(?:{TwoWordShop}|ml|cl|dl|l|g|kg|el|tl|(?:milli)?liter|gramm|(?:ess|tee)?loeffel|tassen?|kellen?|schuss|prisen?|packungen|person(?:en)?|ca|circa|etwa|ungefaehr|je|pro|bis|evtl|eventuell|optional|etwas|wenig|mehr|reichlich"
+        + "|rest|portion(?:en)?|belieben|bedarf|wahl|wasser|z|b|dip|topping|(?:grund)?rezept|unten|oben|verduennt|erwaermt|aufgewaermt|erhitzt|abgekuehlt|gekuehlt|angeruehrt|zubereitet|aufgetaut|aufbewahrt|erhaeltlich|geraeuchert"
+        + "|supermarkt|reformhaus|bioladen|ikea|heinz|kikkoman|otafuku)";
 
     /// <summary>
     /// What is listed behind the name and is no food next to it: nothing, or only notes. Any other word may be
     /// a side, so the line stays open. So does an "und" with no note behind it: its food may have been cut off
-    /// ("und zum Dippen Pommes").
+    /// ("und zum Dippen Pommes"). "oder mild" can be read in two ways, so each note is atomic: a page with many
+    /// of them would otherwise try every combination.
     /// </summary>
     [GeneratedRegex(
-        $@"\A[ |]*(?:(?:(?:und|u|plus|oder|bzw)[ |]+(?!etwas[ |]*\z))?(?:{Circumstance}|{ProductForm}|{NoteWord})(?:[ |]+|\z))*\z",
+        $@"\A[ |]*(?>(?:(?:und|u|plus|oder|bzw)[ |]+(?!etwas[ |]*\z))?(?:{Circumstance}|{ProductForm}|{NoteWord})(?:[ |]+|\z))*\z",
         RegexOptions.CultureInvariant)]
     private static partial Regex OnlyNotesRegex();
 
@@ -210,6 +214,9 @@ public sealed partial class TraitMatcher
 
     /// <summary>A dish or a side, what a sauce may be meant for.</summary>
     private const string Meal = $"(?:{DishWord}|{SideWord})";
+
+    /// <summary>Behind "als" a dish or a course says that the line is the meal: "als Eintopf", "als Hauptgericht".</summary>
+    private const string WholeMeal = $"(?:[ |]+{Article})?{Adjectives}[ |]+(?:{Meal}|[a-z]*(?:gericht|speise|gang|essen|mahlzeit){WordForm})";
 
     private const string WordForm = "(?:chen|li|en|es|n|e|s)?(?![a-z])";
 

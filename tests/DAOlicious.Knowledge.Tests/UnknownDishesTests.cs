@@ -218,6 +218,18 @@ public class UnknownDishesTests
     [InlineData("Köttbullar Rahmsauce (oder andere Sauce)", false)]
     [InlineData("Köttbullar Rahmsauce in Bio-Qualität", false)]
     [InlineData("Köttbullar Rahmsauce für die ganze Familie", false)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept, als Eintopf", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml, als Hauptgericht", true)]
+    [InlineData("Köttbullar Rahmsauce, etwa 300 ml, als schnelle Hauptspeise", true)]
+    [InlineData("Tonkatsu Sauce aus dem Asia-Laden", false)]
+    [InlineData("Tonkatsu Sauce aus dem Asia-Laden, Kartoffeln", true)]
+    [InlineData("Tonkatsu Sauce im Asia-Markt", false)]
+    [InlineData("Tonkatsu Sauce von Bull-Dog", false)]
+    [InlineData("Tonkatsu Sauce von Bull-Dog Preiselbeeren", true)]
+    [InlineData("Pulled Pork Rub in Asialäden", false)]
+    [InlineData("Köttbullar Rahmsauce in Fladen", true)]
+    [InlineData("Tonkatsu Sauce im Asialaden erhältlich", false)]
+    [InlineData("Köttbullar Rahmsauce, im Kühlschrank aufbewahrt", false)]
     public void SauceOfADish_MayHoldMeatWhenTheLineLeavesItOpen(string line, bool meat)
     {
         foreach (var match in new[] { Traits.Match(line), Traits.Match(line, line) })
@@ -225,6 +237,21 @@ public class UnknownDishesTests
             Assert.False(match.Contains.HasFlag(FoodTraits.Meat));
             Assert.Equal(meat, match.MayContain.HasFlag(FoodTraits.Meat));
         }
+    }
+
+    /// <summary>Imported pages may hold any text: many notes in a row must not make the matcher try every reading.</summary>
+    [Theory]
+    [InlineData("Pulled Pork Sauce, ", "oder mild ", "Quark")]
+    [InlineData("Pulled Pork Sauce, ", "bzw mild ", "Quark")]
+    [InlineData("Pulled Pork Sauce, ", "oder mild, ", "Quark")]
+    [InlineData("Pulled Pork Sauce ", "gewürzmischung", "x")]
+    public async Task ManyNotesInARow_AreReadInOneGo(string product, string note, string end)
+    {
+        var line = product + string.Concat(Enumerable.Repeat(note, 40)) + end;
+
+        var match = await Task.Run(() => Traits.Match(line)).WaitAsync(TimeSpan.FromSeconds(20));
+
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Meat));
     }
 
     /// <summary>A Berliner is a doughnut behind a filling, not behind a part of the city.</summary>
