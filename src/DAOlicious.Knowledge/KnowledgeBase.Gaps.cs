@@ -17,7 +17,7 @@ public sealed partial class KnowledgeBase
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         var (name, line) = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty);
-        return AlternativesOf(OfferedFreeWords.DropFromChoice(canonicalName, rawText ?? string.Empty)) is { } alternatives
+        return ChoiceOf(canonicalName, rawText).Alternatives is { } alternatives
             ? KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, line)))
             : SingleGap(name, line, line);
     }

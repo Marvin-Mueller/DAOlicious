@@ -187,6 +187,7 @@ public sealed class OfferedFreeWordsTests
     [InlineData("glutenfreie oder vegane kekse", "200 g evtl. glutenfreie oder vegane Kekse")]
     [InlineData("normales oder evtl. glutenfreies mehl", "200 g normales oder evtl. glutenfreies Mehl")]
     [InlineData("normales oder evtl. glutenfreies mehl", "200 g normales / evtl. glutenfreies Mehl")]
+    [InlineData("jackfruitdings oder evtl. glutenfreies mehl", "Jackfruitdings oder evtl. glutenfreies Mehl")]
     [InlineData("milch oder mehl und glutenfreie nudeln", "Milch oder Mehl und evtl. glutenfreie Nudeln")]
     public void OfferThatIsNoPick_KeepsTheGluten(string name, string line) =>
         Assert.True(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(FoodTraits.Gluten));

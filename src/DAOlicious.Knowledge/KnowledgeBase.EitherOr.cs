@@ -53,6 +53,24 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
+    /// The name without the free-from words the line only offers, and its alternatives. An alternative keeps its
+    /// own word only next to foods the lists know: "normales oder evtl. glutenfreies Mehl" is one flour, and
+    /// its first half names no food that could be picked instead.
+    /// </summary>
+    private (string Name, string[]? Alternatives) ChoiceOf(string canonicalName, string? rawText)
+    {
+        var choice = OfferedFreeWords.DropFromChoice(canonicalName, rawText ?? string.Empty);
+        var alternatives = AlternativesOf(choice);
+        if (alternatives is null || Array.TrueForAll(alternatives, Known))
+        {
+            return (choice, alternatives);
+        }
+
+        var plain = OfferedFreeWords.Drop(canonicalName, rawText ?? string.Empty).Name;
+        return plain == choice ? (choice, alternatives) : (plain, AlternativesOf(plain));
+    }
+
+    /// <summary>
     /// "Reis mariniert aus der Dose" is a food nobody rated, not a state of the next one, so the
     /// line stays split although its last word is known. "Suppe aus der Dose" is one by its pack, and
     /// in "Suppe oder Poulet mariniert" the state is said of the meat alone.

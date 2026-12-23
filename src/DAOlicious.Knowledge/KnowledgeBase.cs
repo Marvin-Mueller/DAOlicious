@@ -57,7 +57,7 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        if (AlternativesOf(OfferedFreeWords.DropFromChoice(canonicalName, rawText ?? string.Empty)) is { } alternatives)
+        if (ChoiceOf(canonicalName, rawText).Alternatives is { } alternatives)
         {
             return EitherOrProfile(alternatives);
         }
@@ -191,7 +191,7 @@ public sealed partial class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName, string rawText) =>
-        DisplayName(OfferedFreeWords.DropFromChoice(canonicalName ?? string.Empty, rawText ?? string.Empty));
+        DisplayName(ChoiceOf(canonicalName ?? string.Empty, rawText).Name);
 
     private string SingleDisplayName(string canonicalName)
     {
@@ -260,8 +260,8 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var choice = OfferedFreeWords.DropFromChoice(canonicalName, rawText ?? string.Empty);
-        if (AlternativesOf(choice) is { } alternatives)
+        var (choice, picks) = ChoiceOf(canonicalName, rawText);
+        if (picks is { } alternatives)
         {
             return From(canonicalName, EitherOrSubstitutions(choice, alternatives, context));
         }
