@@ -1,4 +1,4 @@
-import { test, expect, afterPost, expectNoHorizontalScroll, openItem, type Page } from './fixtures';
+import { test, expect, afterPost, openItem, type Page } from './fixtures';
 import { ownPerson } from './diary-person';
 import { swipeLeft } from './swipe-left';
 
@@ -17,7 +17,8 @@ test('Diary: a swiped entry goes at once, undo brings it back in its place', asy
     await post('/diary/meal', { personId, recipeId: 'yellow-kartoffelstock', at: `${day}T13:00` });
     await page.goto(`/diary?person=${personId}`);
     await expect(page.locator('.diary-item__photo')).toBeVisible();
-    await expectNoHorizontalScroll(page);
+    // Against clientWidth: a phone's innerWidth grows with content that is too wide.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     const titles = page.locator('.diary-item__title');
     const before = await titles.allInnerTexts();
     const row = page.locator('[data-swipe-remove]', { hasText: 'Birne' });

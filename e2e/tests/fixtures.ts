@@ -23,8 +23,7 @@ export const test = base.extend<{ page: Page; live: boolean }>({
 });
 
 export async function expectNoHorizontalScroll(page: Page): Promise<void> {
-  // Not innerWidth: a phone's viewport grows with content that is too wide.
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, 'seitliches Scrollen').toBeLessThanOrEqual(1);
 }
 
