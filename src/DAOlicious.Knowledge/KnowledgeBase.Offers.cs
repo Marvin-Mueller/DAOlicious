@@ -19,7 +19,7 @@ public sealed partial class KnowledgeBase
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)
     {
         var ((name, line), choice, alternatives) = WithoutOffers(reading);
-        var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(alternatives, line);
+        var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(choice, alternatives, line);
         return WithHistamineOfWholeLine(profile, choice, line);
     }
 
