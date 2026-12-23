@@ -59,13 +59,45 @@ def _fish(names: tuple[str, ...], entry: str) -> dict[str, str]:
     return {f"{name}{cut}": entry for name in names for cut in _FISH_CUTS}
 
 
+#: Fish as a name ends, with the ending an adjective takes in front of it. "Tintenfisch" is none.
+_FISH_ENDINGS: tuple[tuple[str, str], ...] = (
+    *((name, "er") for name in (
+        "lachs", "saibling", "zander", "heilbutt", "steinbutt", "kabeljau", "dorsch", "barsch",
+        "thunfisch", "thon", "schellfisch", "butterfisch", "schwertfisch", "weissfisch",
+        "weißfisch", "süsswasserfisch", "süßwasserfisch", "meerfisch",
+        "aal", "hering", "stör", "hecht",
+        "karpfen", "wels", "köhler", "pangasius",
+    )),
+    *((name, "e") for name in (
+        "forelle", "makrele", "felchen", "renke", "maräne", "äsche", "sardine", "sardelle",
+        "sprotte", "scholle", "seezunge", "dorade", "egli",
+    )),
+)  # fmt: skip
+# "Räucherlachs (geräuchert)" and "Salzhering, gesalzen" say it already.
+_KEPT_IN_NAME_RE = re.compile(r"r(?:ä|ae)ucher|rauch|salz|beiz|grav")
+_FISH_METHODS = frozenset({"geräuchert", "gebeizt", "gesalzen"})
+_FISH_CUT_RE = re.compile(r"(?:-?(?:filets?|seiten?|scheiben?|rücken|steaks?|stücke?|loins?))?$")
+
+
+def _kept_fish(food: str, method: str) -> str | None:
+    """ "Saiblingsfilets" and "gesalzen" as "gesalzener saibling"; None for any other food."""
+    if method not in _FISH_METHODS or _KEPT_IN_NAME_RE.match(food):
+        return None
+    whole = _FISH_CUT_RE.sub("", food, count=1)
+    for name in (whole, whole[:-1], whole[:-2]):
+        for fish, ending in _FISH_ENDINGS:
+            if name.endswith(fish) and whole[len(name) :] in ("", "e", "n", "en", "s"):
+                return f"{method}{ending} {name}"
+    return None
+
+
 #: Preserving method -> food as written (lower case) -> the name the knowledge base lists.
 _FORMS: dict[str, dict[str, str]] = {
     "geräuchert": {
         **_fish(("lachs",), "räucherlachs"),
         **_fish(("forelle", "forellen"), "räucherforelle"),
         **_fish(("makrele", "makrelen"), "makrelenfilet geräuchert"),
-        "fisch": "räucherfisch",
+        **_fish(("fisch",), "räucherfisch"),
         "speck": "räucherspeck",
         "fleisch": "räucherfleisch",
     },
@@ -91,28 +123,15 @@ _FORMS: dict[str, dict[str, str]] = {
         "gurken": "essiggurken",
     },
     "gebeizt": {
-        **_fish(("lachs",), "gebeizter lachs"),
-        **_fish(("wildlachs",), "gebeizter wildlachs"),
-        **_fish(("forelle", "forellen"), "gebeizte forelle"),
-        **_fish(("lachsforelle", "lachsforellen"), "gebeizte lachsforelle"),
-        **_fish(("saibling", "saiblings", "saiblinge"), "gebeizter saibling"),
-        **_fish(("zander",), "gebeizter zander"),
-        **_fish(("felchen",), "gebeizte felchen"),
-        **_fish(("makrele", "makrelen"), "gebeizte makrele"),
-        **_fish(("heilbutt",), "gebeizter heilbutt"),
-        **_fish(("kabeljau",), "gebeizter kabeljau"),
-        **_fish(("dorsch",), "gebeizter dorsch"),
-        **_fish(("thunfisch",), "gebeizter thunfisch"),
-        **_fish(("wolfsbarsch",), "gebeizter wolfsbarsch"),
         **_fish(("fisch",), "gebeizter fisch"),
     },
-    "gesalzen": {"fisch": "gesalzene fische"},
+    "gesalzen": _fish(("fisch",), "gesalzene fische"),
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
 }
-_FORMS["graved"] = _FORMS["gravad"] = _FORMS["gebeizt"]
 _FORMS["gedörrt"] = _FORMS["getrocknet"]
 _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
+_FORM_SPELLINGS |= {"graved": "gebeizt", "gravad": "gebeizt"}
 
 
 # What a meat line lists behind the comma, one step at a time: a way of keeping it, or another
@@ -180,7 +199,16 @@ def form_in_front(text: str) -> str:
     if match is None:
         return text
     method = _method(match["cured"] or match["kept"])
-    return _FORMS[method].get(match.group(1).lower(), text)
+    if method == "gesalzen" and _SEASONED_RE.match(text, match.end()):
+        return text
+    food = match.group(1).lower()
+    return _FORMS[method].get(food) or _kept_fish(food, method) or text
+
+
+# Salt next to other seasoning is what the cook adds, no curing.
+_SEASONED_RE = re.compile(
+    r"\s*(?:und|u\.|[,&+])\s*(?:gut\s+|leicht\s+)?ge(?:pfeffer|würz|wuerz)t", re.IGNORECASE
+)
 
 
 def colour_in_front(text: str) -> str:

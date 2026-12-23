@@ -1,0 +1,58 @@
+"""How a food is kept, written in brackets, names the food like the same words behind a comma."""
+
+import pytest
+
+from daolicious_ingest.parse_ingredients import parse_ingredient
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("200 g Lachs (geräuchert)", "räucherlachs"),
+        ("200 g Lachs [geräuchert]", "räucherlachs"),
+        ("2 Forellen (geraeuchert)", "räucherforelle"),
+        ("200 g Lachs (kalt geräuchert), in Scheiben", "räucherlachs"),
+        ("200 g Lachs (Bio, geräuchert)", "räucherlachs"),
+        ("200 g Lachs (gehäutet und geräuchert)", "räucherlachs"),
+        ("1 Forelle (z. B. geräuchert)", "räucherforelle"),
+        ("200 g Lachs (gebeizt)", "gebeizter lachs"),
+        ("4 Saiblingsfilets (heiß geräuchert)", "geräucherter saibling"),
+        ("200 g Lachs (gesalzen)", "gesalzener lachs"),
+        ("4 Heringe (gesalzen)", "gesalzener hering"),
+        ("200 g Fisch (gesalzen)", "gesalzene fische"),
+        ("200 g Tomaten (getrocknet, in Öl)", "getrocknete tomaten"),
+        ("200 g Rindfleisch (mariniert)", "mariniertes rindfleisch"),
+        ("200 g Lachs (geräuchert) und 1 Gurke", "räucherlachs und 1 gurke"),
+        ("1 Gurke und Lachs (geräuchert)", "gurke und räucherlachs"),
+        ("1 Tomate, Lachs (geräuchert)", "tomate und räucherlachs"),
+        ("1 Tomate, Makrelenfilet (geräuchert)", "tomate und makrelenfilet geräuchert"),
+        ("1 Tomate, Rindfleisch (geräuchert)", "tomate und geräuchertes rindfleisch"),
+    ],
+)
+def test_form_in_brackets_names_the_food(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("200 g Lachs (nicht geräuchert)", "lachs"),
+        ("200 g Lachs (frisch oder geräuchert)", "lachs"),
+        ("200 g Lachs (vegan, geräuchert)", "lachs"),
+        ("200 g Lachs (geräuchert, vegan)", "lachs"),
+        ("200 g Lachs (gesalzen und gepfeffert)", "lachs"),
+        ("200 g Lachs (mild gesalzen)", "lachs"),
+        ("200 g Lachs (in Streifen)", "lachs"),
+        ("200 g Tintenfisch (geräuchert)", "tintenfisch"),
+        ("200 g Tofu (geräuchert)", "tofu"),
+        ("200 g Räucherlachs (geräuchert)", "räucherlachs"),
+        ("50 g Butter (gesalzen)", "butter"),
+    ],
+)
+def test_other_notes_leave_the_food_as_it_is(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+def test_salted_and_smoked_fish_behind_a_comma() -> None:
+    assert parse_ingredient("200 g Kabeljau, gesalzen").name == "gesalzener kabeljau"
+    assert parse_ingredient("1 Heilbutt, geräuchert").name == "geräucherter heilbutt"

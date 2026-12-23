@@ -161,6 +161,27 @@ public class FishHistamineTests
     }
 
     [Theory]
+    [InlineData("gesalzener Lachs")]
+    [InlineData("gesalzener norwegischer Lachs")]
+    [InlineData("Lachs gesalzen")]
+    [InlineData("gesalzene Forelle")]
+    [InlineData("gesalzener Kabeljau")]
+    [InlineData("Salzlachs")]
+    [InlineData("Kartoffeln mit gesalzenem Lachs")]
+    public void SaltedFish_IsRatedLikeTheListedOne(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("ungesalzener Lachs")]
+    [InlineData("Lachs mit gesalzener Butter")]
+    [InlineData("Lachs in gesalzenem Wasser")]
+    [InlineData("Lachs gesalzen und gepfeffert")]
+    [InlineData("gesalzener und gepfefferter Lachs")]
+    [InlineData("Lachs leicht gesalzen")]
+    public void SaltOfAnotherFoodOrOfTheCook_LeavesTheFishFresh(string name) =>
+        Assert.NotEqual(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
     [InlineData("Lachs mit Gravlaxsauce")]
     [InlineData("Lachs mit Graved-Lachs-Sauce")]
     [InlineData("Lachs mit Gravad-Gewürz")]
