@@ -66,24 +66,34 @@ _LONE_FRUIT_PART_RE = re.compile(
     re.IGNORECASE,
 )
 
-# What a bracket or a comma says of a pack or kind, next to its amount: "(à 400 g)",
-# "(Abtropfgewicht 240 g)", ", Sorte Charlotte".
-_SIZE_RE = re.compile(
-    r"(?:(?:à|a|je|zu|entspricht|total|insgesamt|netto|brutto)\s*\d[\d.,]*\s*\w*"
-    r"|(?:(?:abtropf|netto|füll)gewicht|einwaage|füllmenge|typ)\b.*|(?:gr(?:ö|oe)(?:ss|ß)e|sorte|klasse)\s+[\w-]+"
-    r"|(?:tk|tiefkühl)-?(?:ware|kost|produkte?)|vom\s+vortag"
-    rf"|{SHARE_NOTE})",
+_WEIGHT = r"(?:(?:abtropf|netto|füll)?gewicht|einwaage|füllmenge)"
+# What a bracket or a comma says of a pack or kind: "TK-Ware", "45 % Fett i. Tr.".
+_PACK_NOTE_RE = re.compile(
+    rf"(?:(?:tk|tiefkühl)-?(?:ware|kost|produkte?)|vom\s+vortag|{SHARE_NOTE}|{_WEIGHT})",
     re.IGNORECASE,
 )
+# "(à 400 g)", "(Abtropfgewicht: 240 g)": a size only when nothing follows its amount, because
+# "(je 2 Eier)" names a food.
+_SIZE_IN_FRONT_RE = re.compile(
+    r"(?:(?:à|a|je|zu|entspricht|total|insgesamt|netto|brutto)(?![^\W\d_])"
+    rf"|{_WEIGHT}\b)\s*:?\s*(?:von\s+)?",
+    re.IGNORECASE,
+)
+_MEASURE_RE = re.compile(
+    r"(?:gramm|kilo(?:gramm)?|milliliter|mm|port(?:ion(?:en)?|\.)|personen)", re.I
+)
+# "Sorte Charlotte", "Typ 405", "Grösse M"
+_KIND_RE = re.compile(r"(?:gr(?:ö|oe)(?:ss|ß)e|sorte|klasse|typ)\s+([\w-]+)", re.IGNORECASE)
 
 # "etwas mehr", "noch etwas", "extra": an amount in words, when no food follows it.
 _VAGUE_RE = re.compile(
     r"^(?:(?:evtl\.?|eventuell|ggf\.?|etwas|noch|ein\s+wenig|ein\s+bisschen|mehr|extra)(?=[\s,(]|$)\s*)+",
     re.IGNORECASE,
 )
-# One word only ("für die Form", "zum Bestreichen der Brote"): what follows may be a food.
+# One word only ("für die Form", "zum Bestreichen der Brote"): what follows may be a food. Never
+# inside a word: "dafür Sesam" is sesame.
 _PURPOSE_RE = re.compile(
-    r"(?:(?:für|fuer)(?:\s+(?:die|das|den|dem|eine|einen|ein))?|fürs|fuers|zum|zur|(?:je\s+)?nach)"
+    r"(?<![\w-])(?:(?:für|fuer)(?:\s+(?:die|das|den|dem|eine|einen|ein))?|fürs|fuers|zum|zur|(?:je\s+)?nach)"
     r"\s+\w[\w-]*(?:\s+(?:der|des)\s+\w[\w-]*)?",
     re.IGNORECASE,
 )
@@ -273,8 +283,19 @@ def without_purposes(text: str) -> str:
 
 
 def is_size(text: str) -> bool:
-    """Whether *text* only says how much a pack holds: "Abtropfgewicht 240 g"."""
-    return bool(_SIZE_RE.fullmatch(text))
+    """Whether *text* only says how much a pack holds or its kind: "Abtropfgewicht 240 g"."""
+    text = text.strip()
+    if _PACK_NOTE_RE.fullmatch(text):
+        return True
+    if kind := _KIND_RE.fullmatch(text):
+        return department_of(kind[1]) == OTHER
+    opening = _SIZE_IN_FRONT_RE.match(text)
+    if not opening:
+        return False
+    amount, _, rest = take_amount(text[opening.end() :])
+    # "à 4 scheiben": a unit typed small is one by its capital.
+    is_measure = _MEASURE_RE.fullmatch(rest) or take_amount(f"1 {rest.capitalize()}")[2] == ""
+    return amount is not None and bool(is_measure)
 
 
 def names_fruit(name: str) -> bool:
@@ -384,7 +405,7 @@ def _is_adjective(text: str) -> bool:
 def _is_no_food(text: str) -> bool:
     text = take_amount(text)[2]
     is_plain_adjective = _is_adjective(text) and not _PRESERVED_RE.search(text)
-    return not text or is_plain_adjective or bool(_SIZE_RE.fullmatch(text))
+    return not text or is_plain_adjective or is_size(text)
 
 
 def keeps_the_food(state: str) -> bool:

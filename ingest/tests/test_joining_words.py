@@ -429,6 +429,13 @@ _WORDINGS = [
         "ohne ganze {f}",
         "halb ohne {f}",
         "1/2 ohne {f}",
+        "dafür {f}",
+        "ohne Zucker, dafür {f}",
+        "weniger Salz, danach {f}",
+        "je 2 {f}",
+        "insgesamt 2 {f}",
+        "Abtropfgewicht 240 g {f}",
+        "Sorte {f}",
     ]
 ]
 
@@ -568,3 +575,23 @@ def test_a_number_alone_leaves_the_name(line: str) -> None:
 )
 def test_a_unit_typed_small_is_no_food(line: str) -> None:
     assert parse_ingredient(line).name == "reis und ei und salz"
+
+
+@pytest.mark.parametrize(
+    "size",
+    [
+        "à 400 g",
+        "à ca. 400 Gramm",
+        "à 4 scheiben",
+        "total 1,5 kg",
+        "entspricht 2 Tassen",
+        "Abtropfgewicht: 240 g",
+        "240 g Abtropfgewicht",
+        "Füllmenge 400 g / Abtropfgewicht 240 g",
+        "Typ 405",
+        "Sorte Charlotte",
+    ],
+)
+def test_the_size_or_kind_of_a_pack_is_no_food(size: str) -> None:
+    assert parse_ingredient(f"Reis und 1 Dose Mais ({size})").name == "reis und mais"
+    assert parse_ingredient(f"Reis und 1 Dose ({size}) Mais").name == "reis und mais"

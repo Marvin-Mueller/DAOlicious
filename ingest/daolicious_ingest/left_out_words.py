@@ -142,7 +142,8 @@ def _drop_what_is_not_in_it(part: str) -> str:
 def _food_left_out(
     part: str, name: str, name_of: Callable[[str], str], *, has_capitals: bool
 ) -> str:
-    if not part or is_size(part) or keeps_the_food(part):
+    # "Abtropfgewicht 240 g", "240 g Abtropfgewicht"
+    if not part or is_size(part) or is_size(take_amount(part)[2]) or keeps_the_food(part):
         return ""
     if has_capitals and only_says_how(part):
         return ""
