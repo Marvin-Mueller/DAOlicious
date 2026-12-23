@@ -33,6 +33,19 @@ public sealed class ReintroductionFoodResultTests
     }
 
     [Theory]
+    [InlineData(KnowledgeGap.Unknown, false)]
+    [InlineData(KnowledgeGap.Allergens, false)]
+    [InlineData(KnowledgeGap.Histamine, true)]
+    [InlineData(KnowledgeGap.None, true)]
+    public void Testable_UncheckedAllergens_BlockWhoAvoidsOne(KnowledgeGap gap, bool testable)
+    {
+        Assert.Equal(testable, Reintroduction.Testable(Histamine with { Avoid = FoodTraits.Milk }, FoodTraits.None, gap));
+        Assert.Equal(!testable, Reintroduction.AllergensUnchecked(Histamine with { Avoid = FoodTraits.Milk }, gap));
+        Assert.True(Reintroduction.Testable(Histamine, FoodTraits.None, gap));
+        Assert.True(Reintroduction.Testable(Histamine with { Avoid = FoodTraits.Fructose }, FoodTraits.None, gap));
+    }
+
+    [Theory]
     [InlineData(FoodTraits.Mannitol)]
     [InlineData(FoodTraits.Gos)]
     [InlineData(FoodTraits.Fructans)]

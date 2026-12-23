@@ -135,15 +135,29 @@ public static class Reintroduction
     /// Whether a typed food may be tested in a histamine test (stage 3): never one that carries an
     /// allergen or diet trait the person avoids without a threshold (an allergy is not tested at
     /// home, same rule as personal thresholds rule 2). FODMAP traits (fructose, sorbitol, mannitol,
-    /// GOS, fructans) are an intolerance with an amount, not an allergy, and do not block.
+    /// GOS, fructans) are an intolerance with an amount, not an allergy, and do not block. Unchecked
+    /// allergens (<see cref="AllergensUnchecked"/>) block like a known one.
     /// </summary>
     /// <param name="settings">The person's settings.</param>
     /// <param name="traits">The food's stored traits (contains and may contain together).</param>
-    public static bool Testable(IntoleranceSettings settings, FoodTraits traits)
+    /// <param name="gap">What the lists do not know about the food (ADR 0070).</param>
+    public static bool Testable(IntoleranceSettings settings, FoodTraits traits, KnowledgeGap gap = KnowledgeGap.None)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        return (traits & settings.EffectiveAvoid & ~FodmapTraits) == FoodTraits.None;
+        return (traits & NeverTested(settings)) == FoodTraits.None && !AllergensUnchecked(settings, gap);
     }
+
+    /// <summary>
+    /// Whether nobody checked the food for what this person avoids without a threshold: "not
+    /// checked" is not "free of it", so such a food is no home test for them.
+    /// </summary>
+    public static bool AllergensUnchecked(IntoleranceSettings settings, KnowledgeGap gap)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return gap is KnowledgeGap.Unknown or KnowledgeGap.Allergens && NeverTested(settings) != FoodTraits.None;
+    }
+
+    private static FoodTraits NeverTested(IntoleranceSettings settings) => settings.EffectiveAvoid & ~FodmapTraits;
 
     /// <summary>The traits of all FODMAP groups (lactose is the lactose switch, not a trait).</summary>
     private static readonly FoodTraits FodmapTraits =

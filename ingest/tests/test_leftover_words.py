@@ -19,7 +19,7 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("je 2 Zweige Thymian", 2.0, "zweig", "thymian"),
         ("ca. je 1 EL Petersilie und Dill", 2.0, "el", "petersilie und dill"),
         ("je 100 g Mehl & Zucker", 200.0, "g", "mehl & zucker"),
-        ("je 1 Prise Salz, Pfeffer und Zucker", 3.0, "prise", "salz"),
+        ("je 1 Prise Salz, Pfeffer und Zucker", 3.0, "prise", "salz und pfeffer und zucker"),
         (
             "je 1 rote und gelbe Peperoni, in Streifen",
             2.0,
