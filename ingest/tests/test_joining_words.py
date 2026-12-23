@@ -6,6 +6,8 @@ Joined that way, a line was one unknown name rated by its last word alone, so th
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
@@ -311,3 +313,81 @@ def test_an_amount_does_not_hide_the_noun_colours_share(joiner: str) -> None:
 
 def test_each_joined_food_counts_for_je() -> None:
     assert parse_ingredient("je 1 gelbe + rote Peperoni").amount == 2.0
+
+
+@pytest.mark.parametrize("joiner", ["und", "+", "sowie"])
+@pytest.mark.parametrize(
+    ("later", "food"),
+    [
+        ("1 dl Wasser zum Kochen, oder Rotwein", "wasser oder rotwein"),
+        ("1 dl Wasser zum Kochen / Rotwein", "wasser oder rotwein"),
+        ("1 dl Wasser (oder ein Ei)", "wasser oder ein ei"),
+        ("1 EL Wasser (Rotwein)", "wasser oder rotwein"),
+        ("200 g Mais (oder Rotwein, trocken)", "mais oder rotwein"),
+        ("1 EL (oder Öl, Rotwein) Wasser", "wasser oder öl oder rotwein"),
+        # Nothing here names another food.
+        ("2 EL Öl zum Braten oder mehr", "öl"),
+        ("1 EL Öl zum Braten im Wok", "öl"),
+        ("1 dl Milch (3,5 % Fett)", "milch"),
+        ("50 g Zucker (oder nach Geschmack mehr)", "zucker"),
+        ("500 g Pouletbrust (ohne Haut und Knochen)", "pouletbrust"),
+    ],
+)
+def test_a_choice_reads_as_one_and_a_note_goes(joiner: str, later: str, food: str) -> None:
+    assert parse_ingredient(f"Reis {joiner} {later}").name == f"reis und {food}"
+
+
+def test_a_food_nobody_offers_as_a_choice_is_used_too() -> None:
+    name = parse_ingredient("Reis und 2 EL Öl zum Braten mit 100 ml Rotwein").name
+    assert name == "reis und öl und rotwein"
+
+
+def test_a_choice_behind_a_purpose_alone_is_one_of_the_food_in_front() -> None:
+    assert parse_ingredient("Mehl und 1 EL für die Form oder Rotwein").name == "mehl oder rotwein"
+
+
+_STRICT_FOODS = ["Rotwein", "Sojasauce", "Tomaten", "Speck", "Thunfisch", "Ei", "Milch"]
+_AMOUNTS = ["1 dl Wasser", "2 EL Öl", "1 Dose (400 g) Mais"]
+_WORDINGS = [
+    f"{{a}}{purpose}{choice}{{f}}"
+    for purpose in [
+        " zum Ablöschen",
+        " für die Sauce",
+        " nach Belieben",
+        " zum Braten der Nudeln",
+        ", abgetropft",
+        "",
+    ]
+    for choice in [" oder ", ", oder ", " bzw. ", " / ", " oder 100 ml ", " oder etwas guter "]
+] + [
+    f"{{a}} ({inside})"
+    for inside in [
+        "{f}",
+        "oder {f}",
+        "oder {f}, trocken",
+        "oder Salz, {f}",
+        "oder Salz, {f} oder Zucker",
+        "oder ein kleines Stück {f}",
+        "oder ein sehr guter alter {f}",
+        "oder halb {f}",
+        "oder mit {f} ablöschen",
+        "ersatzweise {f}",
+        "wer mag: {f}",
+        "nach Belieben auch {f}",
+    ]
+]
+
+
+@pytest.mark.parametrize("joiner", ["und", "+"])
+@pytest.mark.parametrize("wording", _WORDINGS)
+def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
+    lost = []
+    for food in _STRICT_FOODS:
+        for amount in _AMOUNTS:
+            line = f"Reis {joiner} {wording.format(a=amount, f=food)}"
+            for written in (line, line.lower()):
+                name = parse_ingredient(written).name
+                named = {food.lower(), parse_ingredient(food).name}
+                if not named & {part.split()[-1] for part in re.split(r" (?:und|oder) ", name)}:
+                    lost.append((written, name))
+    assert not lost

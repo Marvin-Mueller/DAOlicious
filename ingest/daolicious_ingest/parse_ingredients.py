@@ -26,6 +26,7 @@ from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
+from daolicious_ingest.left_out_words import with_left_out
 from daolicious_ingest.line_amount import of_each
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
@@ -176,7 +177,9 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # 1. Amount and unit in front of the name, then the joining words and shared word parts.
     counted = remainder
     amount, unit, remainder = take_amount(counted)
-    remainder = write_out_colours(write_out(joined_with_und(remainder)))
+    written = remainder
+    joined = joined_with_und(written)
+    remainder = write_out_colours(write_out(joined))
 
     # 2. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
@@ -192,12 +195,19 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
+    if name and joined != written:
+        name = with_left_out(written, name, _name_of)
     amount = of_each(amount, counted, remainder)
 
     return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)
 
 
 # --- Helpers -----------------------------------------------------------------
+
+
+def _name_of(text: str) -> str:
+    return parse_ingredient(text).name
+
 
 _MIN_CHOICE_PARTS = 2
 _MAX_CHOICE_PARTS = 3

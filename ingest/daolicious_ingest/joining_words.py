@@ -36,8 +36,9 @@ _JOINER_RE = re.compile(
 _COMMA_RE = re.compile(r"(?:(?<!\d),|,(?!\d))(?![^()]*\))")
 _BRACKET_IN_FRONT_RE = re.compile(r"\(([^()]*)\)\s*")
 # "(oder Rotwein)" names another food, wherever on the piece it stands.
-_OR = r"(?:(?:oder|bzw\.?|beziehungsweise|alternativ|od\.?)(?:\s*:\s*|\s+)|od\.)"
+_OR = r"(?:\b(?:oder|bzw\.?|beziehungsweise|alternativ|od\.?)(?:\s*:\s*|\s+)|od\.)"
 _OR_BRACKET_RE = re.compile(rf"\(\s*{_OR}[^()]*\)", re.IGNORECASE)
+_OR_IN_FRONT_RE = re.compile(rf"^{_OR}\s*", re.IGNORECASE)
 _OR_RE = re.compile(rf"(?:^|[\s,])(?:{_OR}|z\.\s*b\.\s*:?)\s*", re.IGNORECASE)
 
 # "Saft + Schale von 1 Zitrone": two parts of one fruit, which the last word names.
@@ -78,7 +79,9 @@ _PURPOSE_RE = re.compile(
     r"\s+\w[\w-]*(?:\s+(?:der|des)\s+\w[\w-]*)?",
     re.IGNORECASE,
 )
-_PURPOSE_AT_END_RE = re.compile(r"\s+(?:für|fuer|fürs|fuers|zum|zur|nach)\s.*$", re.IGNORECASE)
+_PURPOSE_AT_END_RE = re.compile(
+    r"(?![^()]*\))\s+(?:für|fuer|fürs|fuers|zum|zur|nach)\s.*$", re.IGNORECASE
+)
 # What a purpose goes on with: "für Form und Blech", "zum Braten und Frittieren". Only words that
 # name no food: a "Nudelpfanne" or "Nieren" behind it must not get lost, so a "Braten" behind any
 # other joiner than "und" is the roast.
@@ -185,7 +188,9 @@ def _written(foods: list[tuple[str, str]], states: dict[int, str]) -> str:
         # Read like the same food on a line of its own: a listed form ("Lachs, geräuchert") names
         # the food, any other state goes, because its comma would cut off the food behind it.
         stated = form_in_front(f"{food}, {states[i]}") if i in states else food
-        joined += (joiner if joined else "") + (food if stated.startswith(food) else stated)
+        written = food if stated.startswith(food) else stated
+        named = _OR_IN_FRONT_RE.sub("", written)  # "zum Ablöschen, oder Rotwein"
+        joined += (joiner if named == written else " oder ") + named if joined else named
     return joined
 
 
@@ -232,7 +237,7 @@ def _read(piece: str, *, in_front: str, food_in_front: str, has_capitals: bool) 
         named = what.foods[-1] if what.foods else food_in_front
         if _is_part_of(named, part):
             continue
-        if i > 0 and bare is None and has_capitals and _only_describes(part):
+        if i > 0 and bare is None and has_capitals and only_describes(part):
             continue
         if i == 0 and bare is None and not _PURPOSE_RE.match(part):
             food = part  # the food itself, "gehackt" too: "Tomaten gewaschen u. gehackt"
@@ -249,6 +254,21 @@ def _read(piece: str, *, in_front: str, food_in_front: str, has_capitals: bool) 
     return what
 
 
+def without_purposes(text: str) -> str:
+    """*text* with a comma for each purpose in it: "Öl zum Braten oder Rotwein"."""
+    return _PURPOSE_RE.sub(" , ", text)
+
+
+def is_size(text: str) -> bool:
+    """Whether *text* only says how much a pack holds: "Abtropfgewicht 240 g"."""
+    return bool(_SIZE_RE.fullmatch(text))
+
+
+def names_fruit(name: str) -> bool:
+    """Whether *name* has a fruit whose juice or peel is no food of its own."""
+    return bool(_FRUIT_RE.search(name))
+
+
 def _is_part_of(food: str, text: str) -> bool:
     if not _FRUIT_RE.search(food):
         return False
@@ -258,10 +278,10 @@ def _is_part_of(food: str, text: str) -> bool:
 
 def _is_note(piece: str, *, has_capitals: bool) -> bool:
     piece = piece.strip()
-    return _keeps_the_food(piece) or (has_capitals and _only_describes(piece))
+    return keeps_the_food(piece) or (has_capitals and only_describes(piece))
 
 
-def _only_describes(part: str) -> bool:
+def only_describes(part: str) -> bool:
     """Whether *part*, behind a comma of a line with capitals, only says how the food is.
 
     German writes a food with a capital, so a participle typed small ("leicht gebräunt") names
@@ -328,7 +348,7 @@ def _food_of(text: str, what: _Piece) -> str:
     if purpose := _PURPOSE_RE.match(text):
         what.has_purpose = True
         return _food_of(text[purpose.end() :], what)
-    if not text or _ALSO_FOR_RE.fullmatch(text) or _keeps_the_food(text):
+    if not text or _ALSO_FOR_RE.fullmatch(text) or keeps_the_food(text):
         return ""
     if _OTHER_FOOD_RE.fullmatch(text):
         what.state = ", ".join(filter(None, [what.state, text]))
@@ -349,7 +369,8 @@ def _is_no_food(text: str) -> bool:
     return not text or is_plain_adjective or bool(_SIZE_RE.fullmatch(text))
 
 
-def _keeps_the_food(state: str) -> bool:
+def keeps_the_food(state: str) -> bool:
+    """Whether *state* is a listed one that leaves every food what it is."""
     # Any food does: of the states that hang on the food, none is dropped behind an unlisted one.
     return all(
         _SAME_FOOD_RE.fullmatch(one) or drop_trailing_state(f"x {one}") == "x"

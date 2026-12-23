@@ -222,7 +222,9 @@ dropped on such a line, and behind a comma a participle typed small ("leicht geb
 names no food in German. Any other text stays in the name, so a food it hides is rated or shows
 a gap. A bracketed choice stays with its food ("1 EL (oder Rotwein) Wasser" is "wasser oder
 rotwein"), and juice or peel behind its fruit is no food of its own ("1 Zitrone, Saft +
-Schale"). Tinned fish keeps its "Dose", which has a histamine entry of its own.
+Schale"). Tinned fish keeps its "Dose", which has a histamine entry of its own. As a safety net,
+every word of such a line that is neither in the name nor listed as naming no food goes back into
+it (`left_out_words.py`): "Wasser zum Ablöschen oder Rotwein" is "wasser oder rotwein".
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
