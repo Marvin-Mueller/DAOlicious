@@ -128,7 +128,7 @@ public sealed class OwnToleranceAmountTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("verdict-panel--warn", html, StringComparison.Ordinal);
-        Assert.Equal(1, Rows(html));
+        Assert.Equal(1, PeopleRows(html));
     }
 
     [Fact]
@@ -142,10 +142,10 @@ public sealed class OwnToleranceAmountTests : IDisposable
 
         var html = await (await client.SendAsync(request)).Content.ReadAsStringAsync();
 
-        Assert.Equal(2, Rows(html));
+        Assert.Equal(2, PeopleRows(html));
         Assert.Contains("</span>Robin</span>", html, StringComparison.Ordinal);
     }
 
-    private static int Rows(string html) =>
-        html.Split("class=\"fact-label__row\"", StringSplitOptions.None).Length - 1;
+    private static int PeopleRows(string html) =>
+        html.Split("class=\"fact-label__who\"", StringSplitOptions.None).Length - 1;
 }
