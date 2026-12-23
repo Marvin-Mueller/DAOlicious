@@ -392,6 +392,10 @@
         "Salicylates": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nickel": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "LatexFruits": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Pea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Lentil": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Chickpea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Bean": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -537,6 +541,10 @@
         "Salicylates": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nickel": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "LatexFruits": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Pea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Lentil": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Chickpea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "Bean": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel, Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -1131,6 +1139,7 @@
         "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl",
         "Gos": "Red: Kichererbse (no substitute)",
         "Nickel": "Red: Kichererbse (no substitute)",
+        "Chickpea": "Red: Kichererbse (no substitute)",
         "Legumes": "Red: Kichererbse (no substitute)"
       }
     },
@@ -2114,6 +2123,7 @@
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Gos": "Red: Butterbohnen (omit), Kidneybohnen (no substitute)",
         "Nickel": "Red: Butterbohnen (omit), Kidneybohnen (no substitute)",
+        "Bean": "Red: Butterbohnen (omit), Kidneybohnen (no substitute)",
         "Legumes": "Red: Butterbohnen (omit), Kidneybohnen (no substitute)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
@@ -2177,6 +2187,7 @@
       },
       "avoid": {
         "Mannitol": "Red: Zuckerschoten (no substitute)",
+        "Pea": "Red: Zuckerschoten (no substitute)",
         "Legumes": "Red: Zuckerschoten (no substitute)"
       }
     },
@@ -2513,6 +2524,7 @@
         "Gos": "Yellow: Cashewkerne → Macadamianüsse",
         "Salicylates": "Red: Currypulver (no substitute)",
         "Nickel": "Yellow: Cashewkerne (omit)",
+        "Fenugreek": "Yellow: Currypulver (check label)",
         "Cashew": "Yellow: Cashewkerne → Macadamianüsse",
         "Legumes": "Yellow: Currypulver (check label)",
         "Nightshades": "Yellow: Currypulver (check label)",
