@@ -113,6 +113,11 @@ _LAID_IN_HARMLESS_RE = re.compile(
     rf"(?:\s*(?:,|\b(?:und|mit)\b)\s*{_HARMLESS})*",
     re.IGNORECASE,
 )
+HOW_PICKLED_RE = re.compile(
+    rf"(?<![\w-])(?:{_IN_MEDIUM})?{_HOW}(?P<said>eingelegt(?:e[nmrs]?)?)(?![\w-])"
+    rf"(?:{_LAID_IN_HARMLESS_RE.pattern}(?![\w-]))?",
+    re.IGNORECASE,
+)
 _LAID_IN_A_FOOD_RE = re.compile(
     rf"\s+(?:{_TIME}\s+)?(?:in|mit)\s+(?:{_AMOUNT}|{_QUALITY})*(?P<medium>[\w-]+)"
     rf"(?:\s+{_TIME})?(?=\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s)",
@@ -264,7 +269,9 @@ def pickled_in_front(text: str, written: str) -> str | None:
 def joined_with_and(line: str) -> str:
     """The line with every joining word, "/" and "(oder …)" written as "und"."""
     line = _JOINED_BRACKET_RE.sub(r" und \1 ", " ".join(line.split()))
-    return " ".join(_JOINING_RE.sub(" und ", line).split())
+    line = " ".join(_JOINING_RE.sub(" und ", " ".join(line.split())).split())
+    # What is left of "2 kleine + 1 grosse Zwiebel" once the parser took the size word in front.
+    return re.sub(r"^(?:und|\+) (?:\d+ )?", "", line, flags=re.IGNORECASE)
 
 
 def offers_another_medium(line: str, name: str) -> bool:
@@ -327,7 +334,8 @@ def is_understood(written: str, name: str, name_of: Callable[[str], str]) -> boo
     if said is None or not only_soaked(written):
         foods = _JOINED_RE.split(name)
         named_pickled = [_PACK_RE.sub("", food) for food in foods if _LAID_IN_RE.search(food)]
-        return all(pickled_vegetable(food) for food in named_pickled)
+        is_named = named_pickled or any("essiggurke" in food for food in foods)
+        return bool(is_named) and all(pickled_vegetable(food) for food in named_pickled)
     notes = " ".join(_NOTE_IN_FRONT_RE.findall(written[: said.start()]))
     named = set(_WORD_RE.findall(name.lower()))
     words = _unread_words(notes, written[said.end() :])
@@ -377,8 +385,6 @@ def _tail(text: str) -> int:
 
 def _pickled_with(front: str) -> str:
     """The foods joined to the pickled vegetable in front, as a list and the vegetables pickled."""
-    # What is left of "kleine und grosse Zwiebeln" once the parser took the size word in front.
-    front = re.sub(r"^und\s+", "", front, flags=re.IGNORECASE)
     behind = ""
     while joined := _JOINED_IN_FRONT_RE.search(front, _tail(front)):
         front = front[: joined.start()]

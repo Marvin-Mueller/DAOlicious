@@ -36,7 +36,7 @@ from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
 from daolicious_ingest.left_out_words import with_left_out, without_bare_numbers
 from daolicious_ingest.line_amount import of_each
-from daolicious_ingest.pickled_lines import name_of_pickled_line
+from daolicious_ingest.pickled_lines import name_of_pickled_line, with_foods_left_out
 from daolicious_ingest.pickled_vegetables import (
     joined_with_and,
     offers_another_medium,
@@ -224,9 +224,9 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
         name = choice
-    # What a pickled line leaves out was read as what the vegetable lies in.
-    if name and joined != written and name != pickled:
-        name = with_left_out(written, name, _name_of, is_list=listed is not None)
+    if name and joined != written:
+        complete = with_foods_left_out if name == pickled else with_left_out
+        name = complete(written, name, _name_of, is_list=listed is not None)
     name = without_bare_numbers(name)
     amount = of_each(amount, counted, remainder)
 
