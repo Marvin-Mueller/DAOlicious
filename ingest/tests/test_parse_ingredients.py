@@ -269,6 +269,28 @@ class TestParseIngredientCanonicalName:
                 "Tomaten, Zwiebeln, eingelegt in Essig und Zucker, Feta",
                 "tomate und eingelegte zwiebeln und feta",
             ),
+            ("2 Zwiebeln, eingelegt in Wasser oder Milch", "zwiebel und milch"),
+            ("2 Zwiebeln, eingelegt in Essig oder Öl", "eingelegte zwiebeln"),
+            (
+                "1 Gurke und 1 Zwiebel, eingelegt in Essig",
+                "eingelegte gurke und eingelegte zwiebel",
+            ),
+            (
+                "Gurken & rote Zwiebeln, sauer eingelegt",
+                "eingelegte gurken und eingelegte rote zwiebeln",
+            ),
+            (
+                "Gurken und Zwiebeln, eingelegt in Essig, Tomaten",
+                "eingelegte gurken und eingelegte zwiebeln und tomate",
+            ),
+            ("Gurken und Zwiebeln, eingelegt in Wasser", "gurken und zwiebeln"),
+            (
+                "1 Sellerie und 200 g Kürbis, eingelegt in Essig",
+                "eingelegter sellerie und eingelegter kürbis",
+            ),
+            ("200 g Feta und Zwiebeln, eingelegt in Essig", "feta und eingelegte zwiebeln"),
+            ("kleine und grosse Zwiebeln, eingelegt in Essig", "eingelegte grosse zwiebeln"),
+            ("200 g Gemuese, eingelegt", "eingelegtes gemuese"),
             ("2 Gurken, eingelegt in Rotwein", "eingelegte gurken und rotwein"),
             (
                 "2 Zwiebeln, eingelegt und in Ringe geschnitten, Tomaten",

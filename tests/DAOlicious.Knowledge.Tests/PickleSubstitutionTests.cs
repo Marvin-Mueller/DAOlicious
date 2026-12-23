@@ -58,6 +58,7 @@ public sealed class PickleSubstitutionTests
     [InlineData("eingelegtes gemischtes gemüse", MixedSwap)]
     [InlineData("eingelegte lange grüne peperoni", MixedSwap)]
     [InlineData("mixed pickles", MixedSwap)]
+    [InlineData("eingelegte gurke und eingelegte zwiebel", MixedSwap)]
     [InlineData("mixed-pickles", MixedSwap)]
     [InlineData("eingelegte paprika", MixedSwap)]
     [InlineData("in öl eingelegte paprika", MixedSwap)]

@@ -306,7 +306,12 @@ def test_a_list_keeps_every_food_the_line_had_without_it(monkeypatch: pytest.Mon
     lost = [
         line
         for line, name in listed.items()
-        if not all(food in name for food in named_foods(parse_ingredient(line).name))
+        if not all(
+            # A list writes the pickled gherkin out and leaves the amounts away.
+            food.replace("essiggurke", "eingelegte gurken").lstrip("0123456789 ")
+            in name.replace("essiggurke", "eingelegte gurken")
+            for food in named_foods(parse_ingredient(line).name)
+        )
     ]
     assert lines and not lost
 
@@ -353,6 +358,11 @@ def test_a_food_of_a_joined_line_keeps_its_word_from_other_lines() -> None:
         line, 0, 2, 100.0, "Salat", "zwiebel schneiden.", [line.name, "zwiebel und salz"]
     )
     assert signals.step_mention_ratio == 0.0
+
+
+@pytest.mark.parametrize("words", ["Gurken und ", "kleine und ", "1 Zwiebel & ", "1 "])
+def test_many_foods_in_front_of_the_pickling_stay_fast(words: str) -> None:
+    assert parse_ingredient(f"{words * 200}Zwiebeln, eingelegt in Essig").name
 
 
 def test_many_notes_stay_fast() -> None:

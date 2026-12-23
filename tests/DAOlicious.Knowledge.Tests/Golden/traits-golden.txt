@@ -1004,7 +1004,16 @@ etwas blaue Lebensmittelfarbe          => - ; -
 200 g Kuerbis, eingelegt               => - ; - ; H=Avoid
 2 Moehren, eingelegt                   => BirchPollenFoods, MugwortPollenFoods ; - ; H=Avoid
 50 g eingelegte Zwiebeln               => Fructans ; - ; H=Avoid
-1 Glas Mixed Pickles                   => - ; - ; H=Avoid
+1 Glas Mixed Pickles                   => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+200 g gemischtes Gemüse, sauer eingelegt => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+200 g Gemüse, eingelegt in Essig       => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Sulphites ; H=Avoid
+100 g eingelegtes Gemüse               => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+2 Gurken, eingelegt, Feta              => Milk ; Mustard, AnimalRennet ; H=Avoid
+2 Gurken, sauer eingelegt, Tomaten, Zwiebeln => Fructans, Nightshades, GrassPollenFoods ; Mustard ; H=Avoid
+100 g eingelegte Zwiebeln und Gurken   => Fructans ; Mustard ; H=Avoid
+1 Gurke und 1 Zwiebel, eingelegt in Essig => Fructans ; Mustard, Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Essig und Zucker => Fructans ; Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Branntweinessig => Fructans ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---

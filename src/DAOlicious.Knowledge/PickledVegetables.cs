@@ -12,6 +12,9 @@ internal static partial class PickledVegetables
     /// <summary>The list's group entry, and the curated swap every pickled vegetable without its own falls back to.</summary>
     internal const string Group = "eingelegtes gemüse";
 
+    /// <summary>The traits.json entry of a pickled mixture nobody named.</summary>
+    private const string Mixture = "einlegegemüse";
+
     private const string Onions = "eingelegte zwiebeln";
 
     /// <summary>
@@ -41,18 +44,58 @@ internal static partial class PickledVegetables
     private const string InPicklingMedium =
         $@"(?:i[nm]\s+(?:{BesideMedium}\s*(?:,|und|&|\+)\s*)*{Medium}(?:\s*(?:,|und|&|\+)\s*(?:{Medium}|{BesideMedium}))*\s+)?";
 
-    private const string Vegetable = @"[^\s,]*(?<food>(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|gemüse|"
+    private const string Vegetable = @"[^\s,]*(?<food>(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|(?<mixture>gem(?:ü|ue)se)|"
         + FoodInMedium.VegetablesInVinegar + ")";
 
-    // "Eingelegte Gurken und Zwiebeln": the word in front says it of both.
-    [GeneratedRegex($@"^{Describing}{InPicklingMedium}{Pickling}eingelegte[nmrs]?\s+{Describing}{Vegetable}(?:(?:\s*(?:,|&|\+)\s*|\s+(?:und|sowie)\s+){Describing}{Vegetable})*$", RegexOptions.CultureInvariant)]
+    // "Eingelegte Gurken und Zwiebeln": the word in front says it of both, or each has its own.
+    [GeneratedRegex($@"^{Describing}{InPicklingMedium}{Pickling}eingelegte[nmrs]?\s+{Describing}{Vegetable}(?:(?:\s*(?:,|&|\+)\s*|\s+(?:und|sowie)\s+)(?:eingelegte[nmrs]?\s+)?{Describing}{Vegetable})*$", RegexOptions.CultureInvariant)]
     private static partial Regex PickledInFront();
 
     [GeneratedRegex($@"^{Describing}{Vegetable}\s+{Pickling}eingelegt$", RegexOptions.CultureInvariant)]
     private static partial Regex PickledBehind();
 
-    [GeneratedRegex(@"^(?:mixed[\s-]?|mix)pick(?:le|el)s$|^(?:essig|sauer)gemüse$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:mixed[\s-]?|mix)pick(?:le|el)s$|^(?:essig|sauer)gem(?:ü|ue)se$", RegexOptions.CultureInvariant)]
     private static partial Regex MixedPickles();
+
+    private const string WordStart = @"(?<![\p{L}-])";
+    private const string WordEnd = @"(?![\p{L}-])";
+
+    [GeneratedRegex($@"{WordStart}eingelegte[nmrs]?\s+{Describing}{Vegetable}(?:(?:\s*(?:,|&|\+)\s*|\s+(?:und|sowie)\s+){Describing}{Vegetable})*{WordEnd}|{WordStart}{Vegetable}\s+{Pickling}eingelegt{WordEnd}"
+        + $@"|{WordStart}(?<mixture>(?:mixed[\s-]?|mix)pick(?:le|el)s|(?:essig|sauer)gem(?:ü|ue)se){WordEnd}", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex PickledAnywhere();
+
+    /// <summary>A vinegar of no known kind; "Apfel Essig" names one.</summary>
+    [GeneratedRegex($@"(?<=(?:{WordStart}(?:i[nm]|mit|und|oder|etwas|viel|wenig|ml|cl|dl|l|el|tl)|\p{{L}}e[mr])\s+|[,&+/(\d]\s*)essig{WordEnd}", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex BareVinegar();
+
+    /// <summary>
+    /// The text as traits.json knows it: its entries for gherkins, unnamed mixtures and bare vinegar
+    /// match other spellings, and without them what the pickle may hold (mustard, celery, sulphites) gets lost.
+    /// </summary>
+    internal static string Respell(string text)
+    {
+        var laidIn = text.Contains("eingelegt", StringComparison.OrdinalIgnoreCase);
+        if (!laidIn && !text.Contains("pick", StringComparison.OrdinalIgnoreCase) && !text.Contains("gem", StringComparison.OrdinalIgnoreCase))
+        {
+            return text;
+        }
+
+        var respelled = PickledAnywhere().Replace(text, match =>
+        {
+            var line = match.Value;
+            foreach (var word in match.Groups["gherkin"].Captures.Concat(match.Groups["mixture"].Captures).OrderByDescending(c => c.Index))
+            {
+                var at = word.Index - match.Index;
+                // The mixture keeps its own word: "Suppengemüse" says more than that it is one.
+                line = word.Value.StartsWith("gurke", StringComparison.OrdinalIgnoreCase)
+                    ? line.Remove(at, word.Length).Insert(at, FoodInMedium.PickledGherkin)
+                    : line.Insert(at + word.Length, " " + Mixture);
+            }
+
+            return line;
+        });
+        return laidIn ? BareVinegar().Replace(respelled, "weinessig") : respelled;
+    }
 
     internal static bool Names(string canonicalName) => SwapKey(canonicalName) is not null;
 

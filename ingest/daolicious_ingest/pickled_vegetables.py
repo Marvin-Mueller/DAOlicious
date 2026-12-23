@@ -19,7 +19,7 @@ _DESCRIBING = (
 )
 _VEGETABLE = (
     r"[\w-]*?(?:(?P<er>k(?:ü|ue)rbis|sellerie|rettich|daikon|blumenkohl|kohlrabi|wei(?:ss|ß)(?:kohl|kabis))"
-    r"|(?P<es>wei(?:ss|ß)kraut|gemüse)"
+    r"|(?P<es>wei(?:ss|ß)kraut|gem(?:ü|ue)se)"
     r"|gurken?|zwiebel(?:n|chen|ringe?)?|schalotten?|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|rettiche"
     r"|artischocken?(?:herz(?:en)?|b(?:ö|oe)den)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen"
     r"|paprika(?:schoten?)?|jalape[nñ]os?|chilis?|chilischoten?|radieschen|bete|beete|randen?"
@@ -108,7 +108,7 @@ _HARMLESS = (
 )
 _LAID_IN_HARMLESS_RE = re.compile(
     rf"\s+(?:{_TIME}\s+)?(?:(?:mit\s+{_HARMLESS}\s+)?i[nm]|mit)\s+{_HARMLESS}"
-    rf"(?:\s*(?:,|\bund\b|&|\+|\bmit\b)\s*{_HARMLESS})*",
+    rf"(?:\s*(?:,|\b(?:und|oder)\b|&|\+|\bmit\b)\s*{_HARMLESS})*",
     re.IGNORECASE,
 )
 _LAID_IN_A_FOOD_RE = re.compile(
@@ -116,7 +116,19 @@ _LAID_IN_A_FOOD_RE = re.compile(
     rf"(?:\s+{_TIME})?(?=\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s)",
     re.IGNORECASE,
 )
-_AND_MORE_RE = re.compile(r"^\s*(?:(?:und|sowie|plus|mit)\s|[&+])\s*", re.IGNORECASE)
+# "1 Gurke und 1 Zwiebel, eingelegt": the words behind the comma speak of both.
+_JOINED_IN_FRONT_RE = re.compile(
+    r"(?<!-)(?:\s+(?:und|oder|sowie|mit)\s+|\s*[&+]\s*)"
+    r"(?P<amount>(?:(?:\d[\d.,/]*|[¼½¾])\s*(?:[^\W\d_]+\.?\s+)?)?)$",
+    re.IGNORECASE,
+)
+_LAST_FOOD_RE = re.compile(rf"(?<![\w-])(?P<food>(?:{_DESCRIBING})*{_VEGETABLE})$", re.IGNORECASE)
+# "Kleine und grosse Zwiebeln" are one food.
+_ONLY_DESCRIBING_RE = re.compile(rf"(?:^|(?<=[\s,]))(?:{_DESCRIBING})+$", re.IGNORECASE)
+_FIRST_DESCRIBING_RE = re.compile(
+    rf"^(?:{_DESCRIBING})*(?:und|oder|bis)\s+(?={_DESCRIBING})", re.IGNORECASE
+)
+_AND_MORE_RE = re.compile(r"^\s*(?:(?:und|oder|sowie|plus|mit)\s|[&+])\s*", re.IGNORECASE)
 _IN_FRONT_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?:{_IN_MEDIUM})?{_HOW}eingelegte[nmrs]?\s+(?:{_DESCRIBING})*"
     rf"(?P<food>{_VEGETABLE})",
@@ -147,7 +159,7 @@ _KINDS = (
     r"bete|beete|rande",
     r"maisk(?:ö|oe)lbchen|maiskolben",
     r"zucchini|zucchetti",
-    r"gemüse",
+    r"gem(?:ü|ue)se",
 )
 _KIND_RES = tuple(re.compile(kind) for kind in _KINDS)
 _PIECES = (
@@ -187,11 +199,10 @@ def pickled_in_front(text: str, written: str) -> str | None:
 
     ``written`` is the text with its brackets ("eingelegt in Wasser (mit Essig)").
     """
-    match = _BEHIND_A_COMMA_RE.match(text)
+    match = _BEHIND_A_COMMA_RE.match(_FIRST_DESCRIBING_RE.sub("", text))
     if match is None or only_soaked(written):
         return None
-    ending = "r" if match["er"] else "s" if match["es"] else ""
-    return f"eingelegte{ending} {match['food'].lower()}"
+    return _pickled(match).lower()
 
 
 def pickle_in_a_list(text: str, written: str) -> str:
@@ -204,8 +215,8 @@ def pickle_in_a_list(text: str, written: str) -> str:
     if match is None:
         return text
     soaked = only_soaked(written)
-    ending = "r" if match["er"] else "s" if match["es"] else ""
-    food = match["food"] if soaked else f"eingelegte{ending} {match['food']}"
+    front = text[: match.start()]
+    food = match["food"] if soaked else _pickled(match)
     behind = text[match.end() :]
     if laid := _LAID_IN_HARMLESS_RE.match(behind):
         behind = behind[laid.end() :]
@@ -213,7 +224,33 @@ def pickle_in_a_list(text: str, written: str) -> str:
         behind = f", {laid['medium']}{behind[laid.end() :]}"
     # "In Reisessig und Sojasauce": what is left there is no part of the vinegar.
     behind = _AND_MORE_RE.sub(", ", behind)
-    return f"{text[: match.start()]}{food}{behind}"
+    return f"{front if soaked else _pickled_with(front)}{food}{behind}"
+
+
+def _pickled(match: re.Match[str]) -> str:
+    ending = "r" if match["er"] else "s" if match["es"] else ""
+    return f"eingelegte{ending} {match['food']}"
+
+
+def _tail(text: str) -> int:
+    """Where to look for the last food: searching a long list from its start takes seconds."""
+    return max(0, len(text) - 100)
+
+
+def _pickled_with(front: str) -> str:
+    """The foods joined to the pickled vegetable in front, as a list and the vegetables pickled."""
+    behind = ""
+    while joined := _JOINED_IN_FRONT_RE.search(front, _tail(front)):
+        front = front[: joined.start()]
+        if _ONLY_DESCRIBING_RE.search(f"{front} "):
+            front = _ONLY_DESCRIBING_RE.sub("", f"{front} ")
+            break
+        behind = f", {joined['amount']}{behind}"
+        food = _LAST_FOOD_RE.search(front, _tail(front))
+        if food is None:
+            break
+        front, behind = front[: food.start()], f"{_pickled(food)}{behind}"
+    return f"{front}{behind}"
 
 
 def foods_of_pickled_line(name: str) -> list[str]:

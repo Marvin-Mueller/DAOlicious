@@ -297,7 +297,10 @@ In a list with commas the vinegar, salt or dill of a pickle goes with the vegeta
 und Salz" are pickled gherkins, tomatoes and salt); a food joined to the vinegar with "und" or "mit" ("in Reisessig und Sojasauce") stays a food of its own, and milk, buttermilk or wine it lies in is rated as a food of its own.
 The ingest reads the form behind a comma (`pickled_vegetables.py`, the same words as the C# side) and matches a
 recipe title by the vegetable alone.
-In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles.
+In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles;
+"Gurken und Zwiebeln, eingelegt in Essig" says it of both too.
+What a pickle may hold goes by the entries of traits.json: gherkins may hold mustard as `essiggurke` does, a pickled mixture and "Mixed Pickles"
+(`einlegegemuese`) everything an unnamed mixture may hold and the mustard of its gherkins, and a bare "Essig" in the line may be wine vinegar with sulphites.
 Written behind a medium without a comma ("Zwiebeln in Öl eingelegt"), as "(eingelegt)" in brackets or as a cut
 ("eingelegte Paprikastreifen") the name is not read this way yet.
 A pickled topping is not the dish when the recipe has the same vegetable fresh ("Karottensuppe"). Ground pepper
