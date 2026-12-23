@@ -75,6 +75,7 @@ public class SplitRuleTests
 
     [Theory]
     [InlineData(FoodTraits.Wheat)]
+    [InlineData(FoodTraits.Rye)]
     [InlineData(FoodTraits.Buckwheat)]
     [InlineData(FoodTraits.PineNuts)]
     [InlineData(FoodTraits.LatexFruits)]

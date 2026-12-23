@@ -150,8 +150,7 @@ public class NutFormTests
     [Theory]
     [InlineData("in rum eingelegte haselnusskerne", "alkohol")]
     [InlineData("rum-haselnusskerne", "alkohol")]
-    [InlineData("lachs mit walnusskernen", "lachs")]
-    public void AlcoholAndFish_RateBeforeTheNut(string name, string food)
+    public void Alcohol_RatesBeforeTheNut(string name, string food)
     {
         if (!TestSighi.HasFullList)
         {

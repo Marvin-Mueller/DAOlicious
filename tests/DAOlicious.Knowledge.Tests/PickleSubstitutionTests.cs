@@ -109,7 +109,6 @@ public sealed class PickleSubstitutionTests
     [InlineData("paprika")]
     [InlineData("weisse zwiebel")]
     [InlineData("eingelegte zitronen")]
-    [InlineData("salat mit eingelegtem gemüse")] // the line is the salad
     [InlineData("paprika und eingelegte eier")]
     [InlineData("in buttermilch eingelegte zwiebelringe")] // only soaked
     [InlineData("in wasser eingelegte zwiebeln")]
@@ -124,6 +123,15 @@ public sealed class PickleSubstitutionTests
         Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
         Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.Fixes!.Histamine);
     }
+
+    [Theory]
+    [InlineData("salat mit eingelegtem gemüse")]
+    [InlineData("reis mit eingelegten zwiebeln")]
+    [InlineData("eingelegte zwiebeln mit reis")]
+    [InlineData("reis mit eingelegten gurken")]
+    [InlineData("zwiebeln eingelegt mit reis")]
+    public void PickledVegetableAtAMit_WarnsForTheLine(string canonical)
+        => Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
 
     [Theory]
     [InlineData("in buttermilch eingelegte zwiebelringe", "Laktosefreie Buttermilch")]

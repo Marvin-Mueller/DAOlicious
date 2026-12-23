@@ -96,6 +96,7 @@ public sealed class CheckedProductTests : IDisposable
     [Theory]
     [InlineData(FoodTraits.TreeNuts, FoodTraits.None, "TreeNuts", "Kann Spuren enthalten: Nüsse", "verdict--ok")]
     [InlineData(FoodTraits.Wheat, FoodTraits.None, "Gluten", "Das kann auch Weizen sein", "verdict--ok")]
+    [InlineData(FoodTraits.Rye, FoodTraits.None, "Gluten", "Das kann auch Roggen sein", "verdict--ok")]
     [InlineData(FoodTraits.TreeNuts, FoodTraits.TreeNuts, "TreeNuts", null, "verdict--stop")]
     public async Task Row_NamesTracesThatDoNotChangeTheLight(FoodTraits avoid, FoodTraits tracesToo, string onLabel, string? warning, string light)
     {

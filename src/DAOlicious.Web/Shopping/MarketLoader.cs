@@ -96,6 +96,8 @@ public sealed partial class PythonMarketLoader(
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(Timeout);
+        var memory = MemoryGuard.ForMachine.Watch(cts);
+        await using var watching = memory.ConfigureAwait(false);
         Process? process = null;
         try
         {
@@ -115,7 +117,7 @@ public sealed partial class PythonMarketLoader(
         {
             // A late write to markets.json after the page already showed the error would be confusing.
             Stop(process);
-            LogError(log, ex);
+            LogError(log, ex, memory.Stopped);
             return MarketLoad.Failed;
         }
         finally
@@ -154,6 +156,6 @@ public sealed partial class PythonMarketLoader(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Loading markets failed (exit {ExitCode}): {Error}")]
     private static partial void LogFailed(ILogger logger, int exitCode, string error);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Loading markets failed")]
-    private static partial void LogError(ILogger logger, Exception ex);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Loading markets failed (stopped for low memory: {LowMemory})")]
+    private static partial void LogError(ILogger logger, Exception ex, bool lowMemory);
 }

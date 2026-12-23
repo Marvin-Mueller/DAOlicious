@@ -11,9 +11,10 @@ namespace DAOlicious.Web.Import;
 /// <param name="Foods">Its foods, visible ones first.</param>
 /// <param name="Main">Canonical names of the foods the dish is built on.</param>
 /// <param name="FlagsJson">Stored flags, the same JSON as a recipe's <c>flags_json</c>.</param>
+/// <param name="FlagsVersion">Format of the flags; 0 when the ingest wrote none.</param>
 /// <param name="Typed">Words the person added, each with the canonical name of the food they mean.</param>
 public sealed record PlateDish(
-    string Name, IReadOnlyList<GuessedFood> Foods, IReadOnlySet<string> Main, string FlagsJson, IReadOnlyDictionary<string, string> Typed);
+    string Name, IReadOnlyList<GuessedFood> Foods, IReadOnlySet<string> Main, string FlagsJson, int FlagsVersion, IReadOnlyDictionary<string, string> Typed);
 
 /// <summary>The person's corrections of a guessed dish, kept in the plate folder until the meal is logged.</summary>
 /// <param name="PersonId">Whose meal it is.</param>
@@ -114,6 +115,7 @@ public sealed partial class DraftStore
                 l.Unrated))],
             lines.Where(l => l.Role == nameof(StructuralRole.Defining)).Select(l => l.CanonicalName!).ToHashSet(StringComparer.OrdinalIgnoreCase),
             dish.Flags is { ValueKind: JsonValueKind.Array } flags ? flags.GetRawText() : "[]",
+            dish.FlagsVersion,
             lines.SelectMany(l => (l.Typed ?? []).Select(t => (Word: t, Food: l.CanonicalName!)))
                 .DistinctBy(t => t.Word, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(t => t.Word, t => t.Food, StringComparer.OrdinalIgnoreCase));
@@ -130,7 +132,8 @@ public sealed partial class DraftStore
     private sealed record DishFile(
         [property: JsonPropertyName("name")] string? Name,
         [property: JsonPropertyName("lines")] List<DishFileLine>? Lines,
-        [property: JsonPropertyName("flags")] JsonElement? Flags);
+        [property: JsonPropertyName("flags")] JsonElement? Flags,
+        [property: JsonPropertyName("flags_version")] int FlagsVersion);
 
     private sealed record DishFileLine(
         [property: JsonPropertyName("text")] string? Text,

@@ -65,8 +65,13 @@ Seen on 2026-12-23: a background job used up the memory, and with no swap the ma
 re-read program code from disk (Fly metrics: `iowait` over 90 %, available memory under
 20 MB). It does not recover by itself, a suspend keeps the state, and Fly does not restart a
 machine for a failed health check. A restart helps at once: run the workflow "Deploy
-(Fly.io)" by hand (`workflow_dispatch`). An import now stops itself before that
-(`MemoryGuard`, ADR 0003).
+(Fly.io)" by hand (`workflow_dispatch`). Import jobs and the market
+search now stop themselves before that (`MemoryGuard`, ADR 0003); the setup of the demo
+household at a start is the one ingest process without a guard. The Fly logs name what was
+stopped:
+
+- `Import job … (<kind>) stopped: the machine was short of memory`
+- `Loading markets failed (stopped for low memory: True)`
 
 ## Feedback from the app
 
