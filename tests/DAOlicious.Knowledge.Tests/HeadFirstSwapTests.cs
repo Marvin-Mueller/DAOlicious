@@ -30,6 +30,7 @@ public class HeadFirstSwapTests
     [Theory]
     [InlineData("brot mit nudeln", "1 Brot mit Nudeln", "Glutenfreies Brot")]
     [InlineData("nudeln mit paniermehl", "200 g Nudeln mit Paniermehl", "Glutenfreie Nudeln")]
+    [InlineData("mehl mit sojasauce", "200 g Mehl mit Sojasauce", "Glutenfreie Mehlmischung")]
     [InlineData("nudeln gefüllt mit paniermehl", "200 g Nudeln, gefüllt mit Paniermehl", "Glutenfreie Nudeln")]
     public void GlutenInBothFoods_SwapsTheFoodInFront(string canonical, string raw, string expected) =>
         Assert.Equal(expected, ChosenFor(canonical, raw, Avoiding(FoodTraits.Gluten)));
@@ -37,6 +38,22 @@ public class HeadFirstSwapTests
     [Fact]
     public void OnlyTheFoodBehindHasTheProblem_ItsSwapIsStillChosen() =>
         Assert.Equal("Pflanzenbutter (Block)", ChosenFor("nudeln mit butter", "200 g Nudeln mit Butter", Avoiding(FoodTraits.Milk)));
+
+    /// <summary>Butter is no problem with the default lactose settings, so its swap would leave the lactose in the dish.</summary>
+    [Theory]
+    [InlineData("butter mit joghurt", "200 g Butter mit Joghurt", "Laktosefreier Joghurt")]
+    [InlineData("butter mit schmand", "200 g Butter mit Schmand", "Laktosefreier Schmand")]
+    [InlineData("butter mit frischkäse", "200 g Butter mit Frischkäse", "Laktosefreier Frischkäse")]
+    [InlineData("butter mit mozzarella", "200 g Butter mit Mozzarella", "Laktosefreier Mozzarella")]
+    public void MoreLactoseBehind_ItsSwapIsStillChosen(string canonical, string raw, string expected) =>
+        Assert.Equal(expected, ChosenFor(canonical, raw, new IntoleranceSettings(false, true, true)));
+
+    /// <summary>Only one of the swaps for the bacon fixes histamine too, which must not change their order.</summary>
+    [Theory]
+    [InlineData("nudeln mit speck", "200 g Nudeln mit Speck")]
+    [InlineData("kartoffeln mit speck", "200 g Kartoffeln mit Speck")]
+    public void HeadWithoutTheProblem_KeepsTheOrderOfTheSwapsBehind(string canonical, string raw) =>
+        Assert.Equal("Hähnchenbrust", ChosenFor(canonical, raw, Avoiding(FoodTraits.Pork)));
 
     /// <summary>Only the cheese may hold animal rennet, so its swap still beats "check the label".</summary>
     [Theory]

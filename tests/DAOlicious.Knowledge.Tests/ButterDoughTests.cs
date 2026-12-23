@@ -88,13 +88,16 @@ public class ButterDoughTests
         var data = new TheoryData<string, string>();
         foreach (var (dough, name) in new[] { ("Blätterteig", "blätterteig"), ("Kuchenteig", "kuchenteig"), ("Mürbeteig", "mürbeteig") })
         {
-            data.Add(name, $"1 Rolle {dough}, mit Butter eingepinselt");
-            data.Add(name, $"1 Rolle {dough}, mit Butter gut bestrichen");
-            data.Add(name, $"1 Rolle {dough} (mit Butter eingefettet)");
-            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter zum Bestreichen");
-            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter, bestrichen");
-            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter, Zimt und Zucker");
-            data.Add($"{name} mit butter", $"1 Rolle {dough} mit Butter (50 g)");
+            foreach (var amount in new[] { "1 Rolle", "1" })
+            {
+                data.Add(name, $"{amount} {dough}, mit Butter eingepinselt");
+                data.Add(name, $"{amount} {dough}, mit Butter gut bestrichen");
+                data.Add(name, $"{amount} {dough} (mit Butter eingefettet)");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter zum Bestreichen");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter, bestrichen");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter, Zimt und Zucker");
+                data.Add($"{name} mit butter", $"{amount} {dough} mit Butter (50 g)");
+            }
         }
 
         return data;
@@ -108,6 +111,10 @@ public class ButterDoughTests
 
         Assert.DoesNotContain(swaps, s => s.ToDisplay.StartsWith("Vegane", StringComparison.Ordinal));
         Assert.Contains(swaps, s => s.ToDisplay == "Pflanzenbutter (Block)");
+        if (canonical?.EndsWith("butter", StringComparison.Ordinal) == true)
+        {
+            Assert.Contains(swaps, s => s.ToDisplay == "Laktosefreie Butter");
+        }
     }
 
     [Theory]

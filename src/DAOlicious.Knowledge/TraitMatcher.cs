@@ -129,7 +129,12 @@ public sealed partial class TraitMatcher
     /// Matches an ingredient: entries anywhere in the canonical name and the original line,
     /// qualifiers only outside alternatives.
     /// </summary>
-    public TraitMatch Match(string canonicalName, string rawText)
+    public TraitMatch Match(string canonicalName, string rawText) => Match(canonicalName, rawText, somethingFollows: false);
+
+    /// <param name="canonicalName">The food.</param>
+    /// <param name="rawText">The original line.</param>
+    /// <param name="somethingFollows">The caller knows that the line went on behind the name.</param>
+    private TraitMatch Match(string canonicalName, string rawText, bool somethingFollows)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
@@ -140,6 +145,7 @@ public sealed partial class TraitMatcher
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
         var shape = LineShape.Of(name, line);
+        shape = shape with { HasAsides = shape.HasAsides || somethingFollows };
         var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, canonicalContent, rawContent);
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)

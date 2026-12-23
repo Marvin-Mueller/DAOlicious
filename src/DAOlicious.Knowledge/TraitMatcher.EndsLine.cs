@@ -10,6 +10,20 @@ namespace DAOlicious.Knowledge;
 public sealed partial class TraitMatcher
 {
     /// <summary>
+    /// The entries of the name alone, without the foods only the written line names. That line still decides
+    /// whether an entry marked <see cref="TraitEntry.EndsLine"/> holds.
+    /// </summary>
+    internal TraitMatch MatchName(string canonicalName, string? rawText)
+    {
+        var name = Match(canonicalName, string.Empty);
+        return name.Entries.Any(e => e.EndsLine)
+            && !string.IsNullOrWhiteSpace(rawText)
+            && !Match(canonicalName, rawText).Entries.Any(e => e.EndsLine)
+                ? Match(canonicalName, string.Empty, somethingFollows: true)
+                : name;
+    }
+
+    /// <summary>
     /// The canonical name often lost what follows ("…, bestrichen"), so every place that names the food counts,
     /// and a name the written line does not back up is not enough. An aside ("zum Bestreichen") is no longer in
     /// the text, but may well have followed the key.

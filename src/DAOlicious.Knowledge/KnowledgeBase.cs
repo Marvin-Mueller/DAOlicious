@@ -287,7 +287,7 @@ public sealed partial class KnowledgeBase(
             };
 
         var food = FoodToSwap(canonicalName);
-        var curated = Curated(food, context);
+        var curated = Curated(food, context, rawText);
         var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(food);
         if (sideBySide.Count > 1)
         {
@@ -301,18 +301,17 @@ public sealed partial class KnowledgeBase(
             .Select(s => WithFructansOfTheOtherSide(s with { FromCanonical = canonicalName }, match))
             .Concat(fromTraits)
             .Concat(labelCheck)
-            .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
-        var behindHead = BehindHead(candidates, canonicalName, rawText, context);
-        return [.. candidates
-            .OrderBy(s => behindHead.Contains(s) ? 1 : 0)
-            .ThenBy(s => (int)s.Quality)
+            .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(s => (int)s.Quality)
             .ThenBy(s => s.Context == context ? 0 : 1)
             .ThenBy(s => s.LabelCheck ? 1 : 0)];
+        var behindHead = BehindHead(candidates, canonicalName, rawText, context);
+        return [.. candidates.OrderBy(s => behindHead.Contains(s) ? 1 : 0)];
     }
 
     /// <summary>The curated swaps of a name, or else those it inherits.</summary>
-    private IReadOnlyList<Substitution> Curated(string canonicalName, CookingContext context) =>
-        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : [.. Inherited(canonicalName, context)];
+    private IReadOnlyList<Substitution> Curated(string canonicalName, CookingContext context, string? rawText = null) =>
+        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : [.. Inherited(canonicalName, context, rawText)];
 
     private static Substitution ToSubstitution(TraitAlternative swap, string canonicalName) =>
         new(canonicalName, swap.ToDisplay, swap.Context, swap.Quality, swap.Note)
@@ -336,9 +335,9 @@ public sealed partial class KnowledgeBase(
     /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A fruit passes its
     /// swaps on only to a line that means pieces of it (<see cref="MeansTheFruit"/>).
     /// </summary>
-    private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context)
+    private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context, string? rawText)
     {
-        var name = traits.Match(canonicalName, string.Empty);
+        var name = traits.MatchName(canonicalName, rawText);
         return name.Entries.All(name.HeadEntries.Contains)
             ? name.HeadEntries
                 .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
