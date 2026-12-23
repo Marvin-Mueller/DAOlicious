@@ -27,8 +27,10 @@
     // the top bar (places, not steps); inTabs: the tap was a tab (a cross-fade while the tab
     // pill slides over, prototype); inSeg: the tap was a segment of a segmented control on the
     // page (a cross-fade while its knob glides, also between two views of one page); inSheet: the
-    // tap was a choice in an open sheet that leads back to this page. Pure, mirrored by e2e/tests/page-motion.spec.ts.
-    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false, inSheet = false } = {}) => {
+    // tap was a choice in an open sheet that leads back to this page; inTheme: the tap chose light
+    // or dark (the new look spreads from the finger). Pure, mirrored by e2e/tests/page-motion.spec.ts.
+    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false, inSheet = false, inTheme = false } = {}) => {
+        if (inTheme && !popped) return 'theme';
         if (inSheet && !popped) return 'none';
         if (inSeg && !popped) return 'seg';
         if (from === to) return 'none';
@@ -59,7 +61,8 @@
         const back = link?.closest('[popover]') ? new URL(link.href).searchParams.get('returnUrl') : null;
         const inSheet = back !== null && new URL(back, location.href).pathname === location.pathname;
         const inSeg = !!link?.closest('.segmented') && !link.closest('[popover]');
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
+        const inTheme = !!link?.closest('[data-theme-switch]') && link.getAttribute('aria-current') !== 'page';
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, inTheme, x: e.clientX, y: e.clientY, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -188,7 +191,7 @@
         // Blazor can announce the navigation from its own popstate listener, before ours ran:
         // the event being handled tells it too.
         const traversed = popped || window.event?.type === 'popstate';
-        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false });
+        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false, inTheme: recentTap?.inTheme ?? false });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
             keepQuery(from, shownSearch);
@@ -231,6 +234,11 @@
                 unname();
                 if (growing && hero()) name(hero());
                 if (shrinking) name(thumbFor(from));
+                // Set on the new page: the landing replaces the attributes of <html>.
+                if (move === 'theme') {
+                    document.documentElement.style.setProperty('--wipe-x', `${recentTap.x}px`);
+                    document.documentElement.style.setProperty('--wipe-y', `${recentTap.y}px`);
+                }
                 if (morph) {
                     uncookName();
                     cookName(move === 'rise' ? document.querySelector('.main') : cookButton());

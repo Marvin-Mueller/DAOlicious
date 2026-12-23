@@ -223,7 +223,7 @@ public class SeedSubstitutionTests
         Assert.Equal(["Sonnenblumenkernmus", "Kürbiskernmus"], swaps.Select(s => s.ToDisplay));
         var nuts = TreeNutKinds.WithKinds(FoodTraits.TreeNuts);
         Assert.Equal(nuts, swaps[0].Fixes!.Traits);
-        Assert.Equal(cashew ? nuts | FoodTraits.Gos : nuts, swaps[1].Fixes!.Traits);
+        Assert.Equal(cashew ? nuts | FoodTraits.Gos | FoodTraits.Fructans : nuts, swaps[1].Fixes!.Traits);
         Assert.False(swaps[0].Fixes!.Histamine);
         Assert.True(swaps[1].Fixes!.Histamine);
     }

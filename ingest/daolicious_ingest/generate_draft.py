@@ -67,8 +67,10 @@ _RESTRICTIONS = {
     # Trait names the model would not read right on their own (FODMAP groups and the like).
     "trait:Fructose": "fructose malabsorption (no excess free fructose)",
     "trait:Sorbitol": "sorbitol intolerance (no sorbitol, E 420)",
-    "trait:Fructans": "no fructans (no wheat, rye, onion, garlic or leek)",
-    "trait:Gos": "no galacto-oligosaccharides (GOS: no beans, lentils or chickpeas)",
+    "trait:Fructans": "no fructans (no wheat, rye, onion, garlic, leek, cashews or pistachios)",
+    "trait:Gos": (
+        "no galacto-oligosaccharides (GOS: no beans, lentils, chickpeas, cashews or pistachios)"
+    ),
     "trait:Mannitol": "no mannitol (no mushrooms or cauliflower, E 421)",
     "trait:Salicylates": "low salicylate",
     "trait:AnimalRennet": "no cheese made with animal rennet",
