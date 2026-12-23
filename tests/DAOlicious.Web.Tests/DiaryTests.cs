@@ -262,6 +262,28 @@ public sealed partial class DiaryEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task Delete_CanBeTakenBack_InItsPlace_ByThatPersonOnly()
+    {
+        var other = _factory.Services.GetRequiredService<ProfileStore>().Save(null, "Robin", IntoleranceSettings.Default);
+        foreach (var what in (string[])["Käsebrot", "Apfel", "Reis"])
+        {
+            _ = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("what", what), ("at", "2026-12-01T12:00"));
+        }
+
+        var before = Diary.For(ProfileStore.DefaultId);
+        var id = before[1].Id;
+        _ = await PostAsync("/diary/delete", ("personId", ProfileStore.DefaultId), ("id", id), ("removed", "true"));
+        Assert.Equal(2, Diary.For(ProfileStore.DefaultId).Count);
+
+        _ = await PostAsync("/diary/delete", ("personId", other.Id), ("id", id), ("removed", "false"));
+        Assert.Equal(2, Diary.For(ProfileStore.DefaultId).Count);
+        Assert.Empty(Diary.For(other.Id));
+
+        _ = await PostAsync("/diary/delete", ("personId", ProfileStore.DefaultId), ("id", id), ("removed", "false"));
+        Assert.Equal(before.Select(e => e.Id), Diary.For(ProfileStore.DefaultId).Select(e => e.Id));
+    }
+
+    [Fact]
     public async Task TriedAnswers_ShowOnTheirDay()
     {
         _ = _factory.Services.GetRequiredService<RecipeExtrasStore>().SetTried("pasta", ProfileStore.DefaultId, false, "Bauchweh",

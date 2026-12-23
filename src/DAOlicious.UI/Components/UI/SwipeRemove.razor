@@ -1,0 +1,33 @@
+@* A row that can go: swiping it left uncovers the red underlay and removes it, with an undo
+   (js/remove-undo.js, js/swipe-rows.js). The underlay is the submit button of the page's or the row's
+   own [data-removable] form, only out of reach for keyboard and screen reader: every such row also
+   has a named way to remove it in its sheet. Without a form (the app, an answer that is not an
+   entry) the row stays as it is. *@
+@if (Form is null)
+{
+    @ChildContent
+}
+else
+{
+    <div class="swipe-remove" data-swipe-remove data-remove-row="@Value">
+        @ChildContent
+        <button type="submit" form="@Form" name="@Name" value="@Value" class="swipe-remove__under" tabindex="-1" aria-hidden="true"><Icon Name="x" />@Text</button>
+    </div>
+}
+
+@code {
+    /// <summary>Id of the form that removes the row; null = the row cannot be removed here.</summary>
+    [Parameter] public string? Form { get; set; }
+
+    /// <summary>The form's field that names the row.</summary>
+    [Parameter] public string Name { get; set; } = "id";
+
+    /// <summary>The row's id in that field.</summary>
+    [Parameter] public string Value { get; set; } = "";
+
+    /// <summary>Word on the underlay ("Entfernen").</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The row, one element.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+}

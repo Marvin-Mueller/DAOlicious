@@ -1,0 +1,92 @@
+import { test, expect, afterPost, openItem, type Page } from './fixtures';
+import { ownPerson } from './diary-person';
+import { swipeLeft } from './swipe-left';
+
+// Swipe left to remove, with undo (redesign R7, js/remove-undo.js): diary entries and own shopping
+// lines. The week plan's dishes: plan-remove.spec.ts.
+const waiting = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('dao-outbox') ?? '[]').length as number);
+const undo = (page: Page) => page.locator('.notice--undo').getByRole('button', { name: 'Rückgängig' });
+
+test('Diary: a swiped entry goes at once, undo brings it back in its place', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'a swipe is a touch gesture');
+  const { personId, post } = await ownPerson(page, `Wischen ${info.repeatEachIndex}`);
+  try {
+    const day = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    for (const [i, what] of ['Apfel', 'Birne', 'Quitte'].entries()) await post('/diary/meal', { personId, what, at: `${day}T1${i}:00` });
+    await page.goto(`/diary?person=${personId}`);
+    const titles = page.locator('.diary-item__title');
+    const before = await titles.allInnerTexts();
+    const row = page.locator('[data-swipe-remove]', { hasText: 'Birne' });
+
+    await swipeLeft(row, false); // a trackpad or wheel scroll removes nothing
+    await expect.poll(() => row.evaluate(el => el.scrollLeft)).toBe(0);
+    await expect(row).toBeVisible();
+
+    await afterPost(page, async () => {
+      await swipeLeft(row);
+      await expect(row).toBeHidden();
+      await expect(page.locator('.notice--undo')).toContainText('Entfernt');
+    });
+    await expect(titles).toHaveCount(2);
+
+    await undo(page).tap(); // the toast outlived the re-render
+    await expect(titles).toHaveText(before);
+    await expect(page.locator('.notice--undo')).toHaveCount(0);
+    await expect.poll(() => waiting(page)).toBe(0);
+    await page.reload();
+    await expect(titles).toHaveText(before);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+test('Shopping: an own line removed offline stays away, undo keeps it, online it is gone for good', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy', 'one shared list, phone run only');
+  const item = `Wischweg ${Date.now()}`;
+  await page.goto('/shopping');
+  await page.locator('#shop-add-name').fill(item);
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  const row = page.locator('[data-swipe-remove]', { hasText: item });
+  await expect(row).toBeVisible();
+  try {
+    await context.setOffline(true);
+    await swipeLeft(row);
+    await expect(row).toBeHidden();
+    await undo(page).tap();
+    await expect(row).toBeVisible();
+    await swipeLeft(row);
+    await expect(row).toBeHidden();
+    expect(await waiting(page)).toBe(1); // only the last word waits
+  } finally {
+    await context.setOffline(false);
+  }
+  await expect.poll(() => waiting(page)).toBe(0);
+  await page.reload();
+  await expect(page.getByText(item)).toHaveCount(0);
+});
+
+test('Shopping: the item sheet removes an own line', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'one shared list, phone run only');
+  const item = `Blattweg ${Date.now()}`;
+  await page.goto('/shopping');
+  await page.locator('#shop-add-name').fill(item);
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await openItem(page, item);
+  await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: 'Entfernen' }).click());
+  await expect(page.locator('#shop-move')).toBeHidden();
+  await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
+});
+
+test('With a mouse there is nothing to swipe', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop only');
+  const { personId, post } = await ownPerson(page, 'Maus');
+  try {
+    await post('/diary/meal', { personId, what: 'Apfel' });
+    await page.goto(`/diary?person=${personId}`);
+    await expect(page.locator('.diary-item', { hasText: 'Apfel' })).toBeVisible();
+    await expect(page.locator('.swipe-remove__under').first()).toBeHidden();
+    expect(await page.locator('.swipe-remove').first().evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});

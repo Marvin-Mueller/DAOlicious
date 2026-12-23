@@ -1,0 +1,58 @@
+// Rows that act when swiped (prototype): right ticks a shopping line, left removes a row
+// (SwipeRemove.razor, js/remove-undo.js). Each row is a small sideways scroller (CSS scroll snap)
+// that rests on the row without script; when it comes to rest on its underlay, this submits the
+// row's own form, exactly as a tap does, so offline taps and the live pages keep working unchanged.
+// Only a deliberate sideways finger swipe counts: a trackpad, a wheel or a diagonal flick while
+// scrolling the list snaps the row back instead, since an unwanted change is easy to miss.
+(() => {
+    const kinds = [
+        {
+            row: '[data-swipe-tick]', under: '.shop-swipe__under', to: 1, act: row => {
+                const button = row.querySelector('form[action="/shopping/tick"] button[type=submit]');
+                // The tick endpoint toggles: a line already ticked (offline, or still sending) stays ticked.
+                if (button?.getAttribute('aria-pressed') !== 'true') button?.form?.requestSubmit(button);
+            },
+        },
+        {
+            row: '[data-swipe-remove]', under: '.swipe-remove__under', to: -1, act: (row, under) => under.form?.requestSubmit(under),
+        },
+    ];
+    const settle = new WeakMap();
+    const swipes = new WeakSet();
+    let start = null;
+
+    const landed = (row, kind) => {
+        const under = row.querySelector(`:scope > ${kind.under}`);
+        if (!under || Math.abs(row.scrollLeft) < under.offsetWidth - 2) return;
+        const meant = swipes.delete(row);
+        row.scrollLeft = 0;
+        if (meant) kind.act(row, under);
+    };
+
+    document.addEventListener('touchstart', e => {
+        const target = e.target instanceof Element && e.touches.length === 1 ? e.target : null;
+        start = target ? { target, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+        const touch = e.changedTouches[0];
+        if (!start || !touch) return;
+        const dx = touch.clientX - start.x;
+        const dy = Math.abs(touch.clientY - start.y);
+        if (Math.abs(dx) > 24 && Math.abs(dx) > 2 * dy) {
+            const kind = kinds.find(k => k.to === Math.sign(dx));
+            const row = start.target.closest(kind.row);
+            if (row) swipes.add(row);
+        }
+        start = null;
+    }, { passive: true });
+
+    // Debounced scroll instead of scrollend: older iOS versions do not fire scrollend.
+    document.addEventListener('scroll', e => {
+        const row = e.target;
+        const kind = row instanceof Element ? kinds.find(k => row.matches(k.row)) : null;
+        if (!kind) return;
+        clearTimeout(settle.get(row));
+        settle.set(row, setTimeout(() => landed(row, kind), 140));
+    }, { capture: true, passive: true });
+})();

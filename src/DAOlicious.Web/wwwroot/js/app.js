@@ -96,8 +96,14 @@
         if (keptNotice === e.target) keptNotice = null;
         e.target.remove();
     });
+    const showNotice = (el, button = null, keep = false) => {
+        document.querySelectorAll('.notice--client').forEach(old => old.remove());
+        if (button?.isConnected) (button.parentElement ?? button).before(el);
+        else float(el);
+        keptNotice = keep || (quiet && !button) ? el : null;
+        shownAt = performance.now();
+    };
     const showError = (title, message, button, keep = false) => {
-        document.querySelectorAll('.notice--client').forEach(el => el.remove());
         const el = document.createElement('div');
         el.className = button ? 'notice notice--error notice--client' : 'notice notice--error notice--toast notice--client';
         el.setAttribute('role', 'alert');
@@ -108,10 +114,7 @@
         strong.textContent = title;
         body.append(strong, document.createTextNode(message));
         el.append(body);
-        if (button?.isConnected) (button.parentElement ?? button).before(el);
-        else float(el);
-        keptNotice = keep || (quiet && !button) ? el : null;
-        shownAt = performance.now();
+        showNotice(el, button, keep);
     };
     // Back after a re-render as if it had never left: no second entry, the same end, and no
     // second announcement by a screen reader (the role is what makes it speak).
@@ -128,6 +131,7 @@
     }, true);
 
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
+    window.dao.showNotice = showNotice; // js/remove-undo.js: "Entfernt · Rückgängig"
 
     const failed = () => {
         if (!document.querySelector(busy)) return;

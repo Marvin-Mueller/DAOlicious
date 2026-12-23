@@ -75,7 +75,7 @@ test('Long diary: far days are skipped; back, reload and delete keep the entry i
     await inPlace();
     await afterPost(page, () => tapInPlace(deleteButtons(day).last()));
     await expect(entries).toHaveCount(count - 2);
-    await expect(page.getByText('Eintrag gelöscht.')).toBeVisible();
+    await expect(page.locator('.notice--undo')).toBeVisible();
     await inPlace();
   });
 });
@@ -98,7 +98,7 @@ test('Long diary: two quick deletes both count, a double tap only once', async (
     const first = deleteButtons(days.nth(0)).first();
     await tapInPlace(first);
     await tapInPlace(first);
-    expect(posts).toBe(1);
+    await expect.poll(() => posts).toBe(1);
     await tapInPlace(deleteButtons(days.nth(1)).first());
     await expect(entries).toHaveCount(count - 2);
     expect(posts).toBe(2);
