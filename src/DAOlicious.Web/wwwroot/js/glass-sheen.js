@@ -2,6 +2,10 @@
 // pointer is on a glass control, its position goes into --gx/--gy, where the control's
 // --glass-spot-layer draws a soft spot. Pure decoration: without script the spot stays
 // outside the control. Delegated on the document, so it survives enhanced navigation.
+//
+// Without a finger the light follows the tilt of the phone (prototype), one lamp over the whole
+// screen. iOS sends the tilt only after a yes to its motion question, which js/eggs.js asks on
+// the week plan; nothing is asked for a mere shimmer.
 (() => {
     const glass = '.tabbar, .section-dock, .glass-btn, .back-link, .sheet';
     let lit = null;
@@ -22,6 +26,31 @@
         lit.style.removeProperty('--gy');
         lit = null;
     };
+
+    const floating = '.tabbar, .section-dock, .glass-btn, .back-link';
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = v => Math.max(-1, Math.min(1, v));
+    let lamp = null;
+    let frame = 0;
+    const shine = () => {
+        frame = 0;
+        const all = [...document.querySelectorAll(floating)].filter(el => el !== lit);
+        const boxes = all.map(el => el.getBoundingClientRect()); // read all, then write all
+        all.forEach((el, i) => {
+            el.style.setProperty('--gx', `${lamp.x - boxes[i].left}px`);
+            el.style.setProperty('--gy', `${lamp.y - boxes[i].top}px`);
+        });
+    };
+    window.addEventListener('deviceorientation', event => {
+        if (event.gamma === null || event.beta === null || still.matches || document.hidden) return;
+        // 45 degrees is how a phone is held; 30 more to any side reach the edge of the screen.
+        const x = innerWidth * (0.5 + clamp(event.gamma / 30) * 0.6);
+        const y = innerHeight * (0.5 + clamp((event.beta - 45) / 30) * 0.5);
+        // A phone in the hand always trembles: only a move one can see repaints the glass.
+        if (lamp && Math.hypot(x - lamp.x, y - lamp.y) < 6) return;
+        lamp = { x, y };
+        frame ||= requestAnimationFrame(shine);
+    });
 
     document.addEventListener('pointerdown', light, { passive: true });
     document.addEventListener('pointermove', event => {

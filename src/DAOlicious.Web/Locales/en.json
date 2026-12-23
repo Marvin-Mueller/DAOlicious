@@ -185,6 +185,7 @@
   "Draft.Row.Ingredient.Example": "e.g. 200 g flour",
   "Draft.Row.Step": "Step {0}",
   "Draft.Row.Remove": "Remove {0}",
+  "Draft.Row.Move": "Move {0}",
   "Draft.Row.AddIngredient": "Ingredient",
   "Draft.Row.AddIngredient.Label": "Add ingredient",
   "Draft.Row.AddStep": "Step",

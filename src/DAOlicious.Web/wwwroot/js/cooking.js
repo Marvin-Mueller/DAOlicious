@@ -345,22 +345,24 @@
         if (live) live.textContent = text;
     };
 
-    const beep = () => {
+    // Three rising notes that ring out into each other (prototype), as loud as a kitchen needs.
+    const chime = () => {
         if (!audio) return;
         try {
             if (audio.state === 'suspended') audio.resume().catch(() => {});
             const at = audio.currentTime + 0.05;
-            for (let i = 0; i < 3; i++) {
+            [660, 880, 990].forEach((note, i) => {
+                const start = at + i * 0.18;
                 const osc = audio.createOscillator();
                 const gain = audio.createGain();
-                osc.frequency.value = 880;
-                gain.gain.setValueAtTime(0.0001, at + i * 0.4);
-                gain.gain.exponentialRampToValueAtTime(0.4, at + i * 0.4 + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, at + i * 0.4 + 0.3);
+                osc.frequency.value = note;
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.exponentialRampToValueAtTime(0.4, start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + 0.9);
                 osc.connect(gain).connect(audio.destination);
-                osc.start(at + i * 0.4);
-                osc.stop(at + i * 0.4 + 0.32);
-            }
+                osc.start(start);
+                osc.stop(start + 1);
+            });
         } catch { /* no sound: vibration and the screen still show it */ }
     };
 
@@ -387,11 +389,11 @@
         announce(`${texts().textNotify ?? ''}: ${t.label}`);
     };
 
-    // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
+    // Rings each finished timer once (a chime, again after 5 and 10 seconds).
     const ringOut = t => {
-        beep();
-        setTimeout(beep, 5000);
-        setTimeout(beep, 10000);
+        chime();
+        setTimeout(chime, 5000);
+        setTimeout(chime, 10000);
         navigator.vibrate?.([400, 200, 400, 200, 400]);
         notify(t);
     };

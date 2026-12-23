@@ -2,7 +2,7 @@
 @inject MarketWalkOrderStore Walks
 @* "Our walking order" for the chosen market: the order the list follows, learnt from the
    ticks of past trips (ADR 0079) unless the household set its own. The departments with up and
-   down, stored per market for the household. Each move patches the page in place and the sheet
+   down, or dragged by the grip (js/pages/reorder.js), stored per market for the household. Each move patches the page in place and the sheet
    stays open (js/app.js), so a few taps put the whole walk in order; the list behind it follows
    right away. *@
 <button type="button" class="btn btn--quiet btn--sm walk-order__open" popovertarget="walk-order"
@@ -19,12 +19,14 @@
     {
         <p class="hint walk-order__learned">@(_manual is null ? T.Plural("Shopping.Walk.Learned", _learned.Trips) : T["Shopping.Walk.LearnedOwn"])</p>
     }
-    <ol class="walk-order__list">
+    <ol class="walk-order__list" data-page-script="@Assets["js/pages/reorder.js"]"
+        data-reorder="@Assets["lib/sortable/sortable.min.js"]" data-reorder-form="walk-order-drop">
         @for (var i = 0; i < _order.Count; i++)
         {
             var department = _order[i];
             var name = T.DepartmentName(department);
-            <li class="walk-order__row" data-department="@department">
+            <li class="walk-order__row" data-department="@department" data-reorder-key="@department">
+                <span class="reorder-grip" data-reorder-grip hidden aria-hidden="true"><Icon Name="grip" /></span>
                 <span class="walk-order__pos" aria-hidden="true">@(i + 1)</span>
                 <span class="walk-order__name">@name</span>
                 @MoveButton(department, name, up: true, disabled: i == 0)
@@ -32,6 +34,12 @@
             </li>
         }
     </ol>
+    <form id="walk-order-drop" method="post" data-enhance action="@ShoppingEndpoints.WalkPath" hidden>
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@Market.Id" />
+        <input type="hidden" name="department" data-reorder-item />
+        <input type="hidden" name="to" data-reorder-to />
+    </form>
     @if (_manual is not null || _learned.Trips > 0)
     {
         <div class="sheet__actions">

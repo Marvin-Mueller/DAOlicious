@@ -1,0 +1,28 @@
+/* Reorder by drag (js/pages/reorder.js, SortableJS): the grip at the start of a row, the row under
+   the finger as a lifted card, and the gap it leaves. Shown only once the script is there. */
+.reorder-grip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin-inline-start: calc(-1 * var(--space-3)); /* the dots line up with the text above */
+    background: none;
+    color: var(--color-text-2);
+    cursor: grab;
+    touch-action: none; /* a finger on the grip drags, it does not scroll */
+    -webkit-user-select: none;
+    user-select: none;
+}
+.reorder-grip[hidden] { display: none; }
+.reorder-grip .icon { width: 1.25rem; height: 1.25rem; }
+.reorder-grip[aria-pressed="true"] { color: var(--color-accent); }
+li:has(> .reorder-grip[aria-pressed="true"]) { border-radius: var(--radius-inner); background: var(--color-accent-soft); }
+.is-gap { opacity: 0.35; }
+.is-lifted {
+    opacity: 1 !important; /* the library writes 0.8 inline: two rows' texts would mix */
+    border-radius: var(--radius-inner);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lift);
+    cursor: grabbing;
+}

@@ -631,9 +631,9 @@ fieldset.field > .field__label { padding: 0; }
     border-radius: var(--radius-card);
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
-    transition: scale var(--dur-liquid) var(--ease-liquid), translate var(--dur-liquid) var(--ease-liquid);
+    transition: scale var(--dur-liquid) var(--ease-liquid), translate var(--dur-liquid) var(--ease-liquid), box-shadow var(--dur-liquid) var(--ease-liquid);
 }
-.recipe-list .row:active { background: var(--color-surface); scale: 0.985; translate: 0 -2px; transition-duration: var(--dur-fast); }
+.recipe-list .row:active { background: var(--color-surface); scale: 0.985; translate: 0 -4px; box-shadow: var(--shadow-lift); transition-duration: var(--dur-fast); }
 .recipe-list .row__thumb {
     width: 100%;
     height: auto;

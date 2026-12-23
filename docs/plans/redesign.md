@@ -231,8 +231,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R9 "Mitternachtssnack" in "Heute für" after midnight
 - [x] R9 Chef's hat on the avatar after 100 cooked recipes
 - [x] R9 DAO enzyme in CSS 3D (7 taps on the version in Hilfe, or the drawing in "Was DAO macht"): turn, tap, feed histamine
-- [ ] R9 Glass tint from the recipe photo, tilt sheen (with permission), card lift, timer chime
-- [ ] R9 Reorder by drag (SortableJS) where lists are ordered by hand
+- [x] R9 Glass tint from the recipe photo, tilt sheen (iOS: only after the yes to the dice's motion question, no question of its own), card lift, timer chime
+- [x] R9 Reorder by drag (SortableJS) where lists are ordered by hand: a market's walking order, ingredients and steps in the recipe form (dishes on the week plan keep "Verschieben": a day is a choice, not a place in a list)
 
 **Documentation**
 

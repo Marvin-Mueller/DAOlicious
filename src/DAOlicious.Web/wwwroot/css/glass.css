@@ -64,9 +64,20 @@
     box-shadow: var(--glass-rim), var(--shadow-float);
 }
 .tabbar { background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg-control); }
-.section-dock { background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg); }
+.section-dock { background: var(--glass-spot-layer), var(--glass-sheen), color-mix(in srgb, var(--glass-bg), var(--glass-tint) var(--glass-tint-share)); }
 
-/* Soft light under the finger: js/glass-sheen.js sets --gx/--gy on the touched surface;
+/* A recipe's floating glass takes a hint of its photo's colour (prototype). The colour's
+   lightness is capped per theme, so the glass never gets darker (light) or lighter (dark) than
+   the plain glass over the worst backdrop, and AA holds. */
+.recipe[style*="--photo-tone"] {
+    /* stylelint-disable-next-line function-disallowed-list -- caps the photo's own colour, no new one */
+    --glass-tint: light-dark(oklch(from var(--photo-tone) max(l, 0.6) c h), oklch(from var(--photo-tone) min(l, 0.5) c h));
+    --glass-tint-share: 26%;
+}
+@media (prefers-reduced-transparency: reduce) { .recipe[style*="--photo-tone"] { --glass-tint-share: 0%; } }
+@media (prefers-contrast: more) { .recipe[style*="--photo-tone"] { --glass-tint-share: 0%; } }
+
+/* Soft light under the finger, or where the phone's tilt puts it: js/glass-sheen.js sets --gx/--gy on the touched surface;
    without the script (or before the first touch) the spot sits outside and shows nothing. */
 .tabbar, .section-dock, .glass-btn, .back-link, .sheet {
     --gx: -20rem;
@@ -106,7 +117,7 @@
     border: 1px solid var(--color-line-strong);
     border-radius: 50%;
     color: var(--color-text);
-    background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg-icon);
+    background: var(--glass-spot-layer), var(--glass-sheen), color-mix(in srgb, var(--glass-bg-icon), var(--glass-tint) var(--glass-tint-share));
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
     box-shadow: var(--glass-rim), var(--shadow-control);

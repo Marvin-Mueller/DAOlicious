@@ -59,6 +59,25 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(sheet).toBeHidden();
   await expect(headings.first()).toHaveText('Weiteres');
 
+  // Dragged by its grip to the third place: the sheet stays open and the list follows.
+  await open.click();
+  const grips = sheet.locator('[data-reorder-grip]');
+  await expect(grips.first()).toBeVisible();
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished))); // springs open
+  const from = (await grips.nth(0).boundingBox())!;
+  const to = (await grips.nth(2).boundingBox())!;
+  await afterPost(page, async () => {
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height * 0.8, { steps: 12 });
+    await page.mouse.up();
+  });
+  await expect(rows.nth(2)).toHaveAttribute('data-department', 'other');
+  await expect(rows.locator('.walk-order__pos')).toHaveText(Array.from({ length: await rows.count() }, (_, i) => String(i + 1)));
+  await expect(rows.first()).toHaveAttribute('data-department', 'produce');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+
   // Back to the usual order, then end the trip so other tests see the plain list.
   await open.click();
   await afterPost(page, () => sheet.getByRole('button', { name: 'Übliche Reihenfolge' }).click());
