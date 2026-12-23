@@ -55,6 +55,10 @@ test('Automatic follows the iPhone text size until the person chooses one', asyn
   });
   await expect(html).toHaveAttribute('data-text', 'large');
 
+  // The settings have no tab bar on phones: back to a page with one.
+  await page.locator('.back-link').click();
+  await expect(page).not.toHaveURL(/\/profile/);
+
   // A page rendered without knowing the device's size (a stored one) gets it when it opens.
   await context.clearCookies({ name: 'dao-text-device' });
   await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Einkauf' }).click();
