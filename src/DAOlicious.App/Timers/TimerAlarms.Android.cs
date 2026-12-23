@@ -114,7 +114,7 @@ public sealed partial class TimerAlarms
         return channel;
     }
 
-    private static partial bool RingsOnTime => !OperatingSystem.IsAndroidVersionAtLeast(31) || Alarms?.CanScheduleExactAlarms() == true;
+    private static bool RingsOnTime => !OperatingSystem.IsAndroidVersionAtLeast(31) || Alarms?.CanScheduleExactAlarms() == true;
 
     private static partial void Cancel(CookAlarm alarm)
     {
@@ -136,16 +136,18 @@ public sealed partial class TimerAlarms
     private static bool IsAllowed => Notifications?.AreNotificationsEnabled() == true;
 
     /// <summary>The person can silence the channel alone; before the first ring there is none yet.</summary>
-    private static partial Task<bool> IsHeardAsync() => Task.FromResult(IsAllowed
-        && Notifications?.GetNotificationChannel(Channel) is null or { Importance: >= NotificationImportance.Default, Sound: not null });
+    private static partial Task<CookAlarmsHeard> HeardAsync() => Task.FromResult(new CookAlarmsHeard(
+        Notification: RingsOnTime && IsAllowed
+            && Notifications?.GetNotificationChannel(Channel) is null or { Importance: >= NotificationImportance.Default, Sound: not null },
+        SystemAlarm: false));
 
-    private partial Task RingAtAsync(CookAlarm alarm)
+    private partial Task<CookAlarmBy?> RingAtAsync(CookAlarm alarm)
     {
         using var intent = RingIntent(alarm.Id);
         _ = intent.PutExtra(LabelKey, alarm.Label).PutExtra(UrlKey, alarm.Url);
         if (Alarms is not { } alarms || PendingIntent.GetBroadcast(Device, 0, intent, Flags) is not { } ring)
         {
-            return Task.CompletedTask;
+            return Task.FromResult<CookAlarmBy?>(null);
         }
 
         // Before the alarm: a short timer's ring must not be covered.
@@ -170,7 +172,7 @@ public sealed partial class TimerAlarms
             throw;
         }
 
-        return Task.CompletedTask;
+        return Task.FromResult<CookAlarmBy?>(CookAlarmBy.Notification);
     }
 
     private static void SetAlarm(AlarmManager alarms, CookAlarm alarm, Intent intent, PendingIntent ring)
