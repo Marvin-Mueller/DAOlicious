@@ -137,9 +137,12 @@ internal static partial class OfferedFreeWords
         var pick = part[word.Length..];
 
         // "Reis oder wahlweise veganer Reis mit Speck": as part of the pick the word would free the bacon as well.
-        return LeadingOfferRegex().IsMatch(part) && !IsOneFood(pick) ? DropFrom(word.Groups["amount"].Value + pick.TrimStart(), offered)
-            : pick.Length == 0 ? part
-            : $"{part[..word.Length]} {DropFrom(pick, offered).TrimStart()}".TrimStart();
+        return (LeadingOfferRegex().IsMatch(part) && !IsOneFood(pick), pick) switch
+        {
+            (true, _) => DropFrom(word.Groups["amount"].Value + pick.TrimStart(), offered),
+            (_, "") => part,
+            _ => $"{part[..word.Length]} {DropFrom(pick, offered).TrimStart()}".TrimStart(),
+        };
     }
 
     /// <summary>
