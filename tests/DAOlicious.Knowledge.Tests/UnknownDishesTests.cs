@@ -166,6 +166,31 @@ public class UnknownDishesTests
     [InlineData("Pulled Pork Rub Gewürzmischung", false)]
     [InlineData("Pulled Pork Rub Gewürz", false)]
     [InlineData("Pulled Pork Rub BBQ", false)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept Gurkensalat", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept Salat", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Rezept Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Seite 12, Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce nach Rezept Gurkensalat", true)]
+    [InlineData("Köttbullar Rahmsauce aus Sahne und Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce aus der Packung, Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce für die Pfanne und Kartoffeln", true)]
+    [InlineData("Köttbullar Rahmsauce für Nudeln, Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, siehe Seite 12", false)]
+    [InlineData("Köttbullar Rahmsauce, s. o.", false)]
+    [InlineData("Köttbullar Rahmsauce aus Sahne und Senf", false)]
+    [InlineData("Pulled Pork Rub aus Paprika, Zucker und Salz", false)]
+    [InlineData("2 EL Pulled Pork Rub (oder Paprika und Salz)", false)]
+    [InlineData("Tonkatsu Sauce (oder Worcestersauce und Ketchup)", false)]
+    [InlineData("Pulled Pork Rub für Grill und Smoker", false)]
+    [InlineData("Köttbullar Rahmsauce für Nudeln und Reis", false)]
+    [InlineData("Pulled Pork Sauce für Burger, Wraps und Sandwiches", false)]
+    [InlineData("Pulled Pork Sauce für den Burger und das Sandwich", false)]
+    [InlineData("Köttbullar Rahmsauce in einer großen Pfanne", false)]
+    [InlineData("Köttbullar Rahmsauce, ca. 3 Esslöffel", false)]
+    [InlineData("Köttbullar Rahmsauce, je Person 50 ml", false)]
+    [InlineData("Köttbullar Rahmsauce (für 2 bis 3 Personen)", false)]
+    [InlineData("Pulled Pork Rub, optional geräuchert", false)]
+    [InlineData("Pulled Pork Sauce nach Rezept auf der Packung", false)]
     public void SauceOfADish_MayHoldMeatWhenTheLineLeavesItOpen(string line, bool meat)
     {
         foreach (var match in new[] { Traits.Match(line), Traits.Match(line, line) })
@@ -195,6 +220,12 @@ public class UnknownDishesTests
         Assert.True(match.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
         Assert.Equal(egg, match.MayContain.HasFlag(FoodTraits.Egg));
     }
+
+    [Theory]
+    [InlineData("1 TL Stangenbrotgewürz")]
+    [InlineData("1 TL Stangenweißbrotgewürz")]
+    public void BreadStickSpice_HoldsNoBread(string line) =>
+        Assert.Equal(FoodTraits.None, Traits.Match(line).Contains);
 
     /// <summary>What is only named after the ribs holds no meat, a food listed next to them changes nothing.</summary>
     [Theory]

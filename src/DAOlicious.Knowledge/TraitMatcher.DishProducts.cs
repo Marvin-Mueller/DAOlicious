@@ -135,20 +135,47 @@ public sealed partial class TraitMatcher
 
     private const string Article = "(?:der|dem|den|die|das|des|eine[mnrs]?|ein)";
 
+    /// <summary>What may stand between a preposition and its noun: "in der <b>heissen</b> Pfanne", "für <b>leckere</b> Burger".</summary>
+    private const string Adjectives =
+        "(?: (?:gross|klein|heiss|warm|kalt|beschichtet|separat|extra|eigen|lecker|perfekt|schnell|saftig|gegrillt|frisch|selbst ?gemacht|klassisch|echt)(?:e[mnrs]?)?)*";
+
+    /// <summary>Where the note names a recipe or a text, and nothing more: a word behind it ("siehe Rezept Gurkensalat") is open.</summary>
+    private const string Reference =
+        "(?:s[ |]+[uo]|(?:siehe|s)(?: (?:auch|mein|separates|extra|eigenes))*(?: (?:im|in|auf|an))?"
+        + $"(?: {Article})? (?:(?:grund)?rezept|unten|oben|seite|packung|verpackung|tipps?|hinweis|anleitung|link|notiz|anmerkung)"
+        + $"|auf(?: {Article})? (?:packung|verpackung|rueckseite|seite|etikett|flasche|glas|wunsch|vorrat))(?![a-z])";
+
+    /// <summary>
+    /// What such a sauce or rub is made of or replaced by. Only these go on behind "und" or a comma
+    /// ("aus Paprika, Zucker und Salz"): any other food there may lie next to the meat.
+    /// </summary>
+    private const string SauceFood =
+        "(?:[a-z]*(?:pulver|sauce|sosse|salz|zucker|pfeffer|paprika|senf|ketchup|mayonnaise|mayo|sahne|rahm|creme fraiche|schmand|milch|butter|mehl|staerke|bruehe|fond|oel|essig|honig|sirup"
+        + "|melasse|knoblauch|zwiebel|ingwer|chili|curry|kuemmel|koriander|oregano|thymian|majoran|rosmarin|zimt|piment|muskat|muskatnuss|gewuerz|gewuerze|kraeuter|kakao|wasser|wein|bier)n?(?![a-z]))";
+
+    /// <summary>What a product is meant for besides a dish: "für Grill und Smoker".</summary>
+    private const string CookingPlace = "(?:grill|smoker|(?:back|pizza)?ofen|(?:brat|grill)?pfanne|wok|topf|airfryer|kontaktgrill|holzkohlegrill|gasgrill)(?![a-z])";
+
+    private const string Comma = @"(?: ?\|[ |]*)";
+
     /// <summary>
     /// What it is for, how or where it is made or sold, or what may replace it: "in der Pfanne", but not
-    /// "in der Pfanne auf Püree" or "im Brot". Only the first word may be a side ("für die Nudeln"), a later one
-    /// is next to the sauce. "Zum …" and "statt …" are no longer in the text (<see cref="SplitAsides"/>).
+    /// "in der Pfanne auf Püree" or "im Brot". Outside a list ("für Nudeln und Reis") only the first word may be
+    /// a side or a dish ("für die Nudeln"), a later one is next to the sauce. "Zum …" and "statt …" are no
+    /// longer in the text (<see cref="SplitAsides"/>).
     /// </summary>
     private const string Circumstance =
-        $"(?>fuer(?: {Article})? {DishWord} (?:und|oder) {DishWord}"
-        + $"|(?:fuer|als|nach|aus|von|vom|bei|oder|bzw|siehe|s|(?:in|im)(?!(?: {Article})? {SideWord}))(?:[ |]+{Article})?"
-        + $@"(?:[ |]+(?!{AddsFood}\b)[a-z]+)?(?: (?!{AddsFood}\b|{SideWord})[a-z]+)*)";
+        $"(?>{Reference}"
+        + $"|fuer(?: {Article})?{Adjectives} {CookingPlace}(?:(?:{Comma}| (?:und|oder|u) )(?:{Article} )?{CookingPlace})+"
+        + $"|fuer(?: {Article})?{Adjectives} (?!{CookingPlace}){Meal}(?:{Comma}(?:{Article} )?{Meal})* (?:und|oder|u)(?: {Article})?{Adjectives} {Meal}"
+        + $"|(?:aus|oder|bzw){Adjectives} {SauceFood}(?:(?:{Comma}| (?:und|oder|u) )(?:etwas |{Article} )?{SauceFood})+"
+        + $"|(?:fuer|als|nach|aus|von|vom|bei|oder|bzw|(?:in|im)(?!(?: {Article})?{Adjectives} {SideWord}))(?:[ |]+{Article})?{Adjectives}"
+        + $@"(?:[ |]+(?!{AddsFood}\b)[a-z]+)?(?: (?!{AddsFood}\b|{Meal})[a-z]+)*)";
 
     /// <summary>Single words of a note: an amount, a shop, a maker of such sauces or where the recipe is.</summary>
     private const string NoteWord =
-        "(?:ml|cl|dl|l|g|kg|el|tl|ca|circa|etwa|ungefaehr|je|bis|evtl|eventuell|optional|etwas|wenig|mehr|reichlich|rest|portion(?:en)?|belieben|bedarf|z|b|und|plus"
-        + "|(?:grund)?rezept|unten|oben|verduennt|erwaermt|aufgewaermt"
+        "(?:ml|cl|dl|l|g|kg|el|tl|(?:milli)?liter|gramm|(?:ess|tee)?loeffel|tassen?|kellen?|schuss|prisen?|person(?:en)?|ca|circa|etwa|ungefaehr|je|pro|bis|evtl|eventuell|optional|etwas|wenig|mehr|reichlich"
+        + "|rest|portion(?:en)?|belieben|bedarf|z|b|und|plus|(?:grund)?rezept|unten|oben|verduennt|erwaermt|aufgewaermt|geraeuchert"
         + "|asia ?(?:laden|shop|markt|regal)|supermarkt|reformhaus|bioladen|ikea|bull ?dog|heinz|kikkoman|otafuku)";
 
     /// <summary>
@@ -165,6 +192,9 @@ public sealed partial class TraitMatcher
     private const string SideWord =
         "(?:[a-z]*(?:kartoffel|pueree|pommes|frites|wedges|kroketten|roesti|knoedel|kloesse|spaetzle|nudel|pasta|spaghetti|(?<![a-z])reis|risotto|couscous|bulgur|quinoa|gemuese|bohnen|erbsen|kohl|kraut|brokkoli|mais"
         + "|brot|broetchen|baguette|bun|semmel)" + WordForm + ")";
+
+    /// <summary>A dish or a side, what a sauce may be meant for.</summary>
+    private const string Meal = $"(?:{DishWord}|{SideWord})";
 
     private const string WordForm = "(?:chen|li|en|es|n|e|s)?(?![a-z])";
 
