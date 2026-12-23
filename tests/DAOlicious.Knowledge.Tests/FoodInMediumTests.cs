@@ -363,6 +363,32 @@ public class FoodInMediumTests
     public void Notes_BelongToTheFoodTheyFollow(string canonical, string raw, string food, string medium) =>
         Assert.Equal([food, medium], FoodNotes.Of(canonical, raw, FoodInMedium.Parts(canonical)));
 
+    /// <summary>Ingest writes the joining words as "und" and drops a later amount.</summary>
+    [Theory]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser + Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser sowie Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser und Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser, Lachs", " (glutenfrei), ", ", ")]
+    [InlineData("Nudeln in Salzwasser + 1 Pck. (glutenfrei) Lachs", ", ", " (glutenfrei), ")]
+    public void Notes_StayWithTheirFoodWhateverJoinsTheLine(string raw, string first, string last)
+    {
+        var notes = FoodNotes.Of("nudeln in salzwasser und lachs", raw, ["nudeln", "salzwasser", "lachs"]);
+
+        Assert.Equal([first, ", ", last], notes);
+    }
+
+    [Theory]
+    [InlineData("Nudeln (glutenfrei) in Salzwasser + Lachs", false)]
+    [InlineData("Nudeln in Salzwasser + 1 Pck. (glutenfrei) Tofu", true)]
+    public void GlutenFreeNote_ClearsOnlyItsOwnFood(string raw, bool hasGluten)
+    {
+        var food = raw.Split(' ')[^1].ToLowerInvariant();
+
+        var traits = KnowledgeBase.Create(TestSighi.Load()).LookupProfile($"nudeln in salzwasser und {food}", raw)!.Contains;
+
+        Assert.Equal(hasGluten, traits.HasFlag(FoodTraits.Gluten));
+    }
+
     [Theory]
     [InlineData("zwiebeln in öl eingelegt")]
     [InlineData("paprika in öl eingelegt")]

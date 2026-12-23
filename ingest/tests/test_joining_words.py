@@ -56,6 +56,11 @@ def test_every_joining_word_reads_as_und(line: str, name: str) -> None:
         ("Lachs + 100 g, geräuchert", "räucherlachs"),
         ("Butter und 1 TL für Form und Blech", "butter"),
         ("Öl + 2 EL zum Braten und Frittieren", "öl"),
+        ("Öl + 2 EL zum Braten und Rösten", "öl"),
+        ("100 g Butter + 20 g (2 EL)", "butter"),
+        ("Butter + 1 EL geschmolzen", "butter"),
+        ("Butter + 1 EL, für die Form", "butter"),
+        ("Butter + 1 EL (für die Form) geschmolzen", "butter"),
         ("Mehl für den Teig + Arbeitsfläche", "mehl"),
     ],
 )
@@ -71,7 +76,8 @@ def test_more_of_the_same_food_is_no_second_food(line: str, name: str) -> None:
         ("Butter und 1 TL für die Form und Tomaten", "butter und tomaten"),
         ("Butter + 1 TL für die Form, Tomaten", "butter und tomaten"),
         ("butter + 1 tl für die form, tomaten", "butter und tomaten"),
-        ("Butter + 1 EL, geschmolzen + Tomaten", "butter geschmolzen und tomaten"),
+        ("Butter + 1 EL, geschmolzen + Tomaten", "butter und tomaten"),
+        ("Butter + 1 EL, geschmolzen, abgekühlt + Tomaten", "butter und tomaten"),
         ("Olivenöl + 1 EL zum Beträufeln + 2 EL Rotwein", "olivenöl und rotwein"),
         ("Kartoffeln für den Salat + Tomaten", "kartoffeln und tomaten"),
         ("Salz nach Belieben + Pfeffer", "salz und pfeffer"),
@@ -79,10 +85,58 @@ def test_more_of_the_same_food_is_no_second_food(line: str, name: str) -> None:
         ("Rapsöl + 2 EL zum Braten + Nieren", "rapsöl und nieren"),
         ("Rapsöl + 2 EL zum Braten + Reispfanne", "rapsöl und reispfanne"),
         ("Butter + 1 EL (Rotwein)", "butter und rotwein"),
+        ("butter + 1 el (rotwein)", "butter und rotwein"),
+        ("Butter + etwas (Rotwein)", "butter und rotwein"),
+        ("öl + 2 el (sojasauce)", "öl und sojasauce"),
+        ("Butter + 1 EL (Rotwein) für die Form", "butter und rotwein"),
+        ("Butter + 1 EL (für die Form) Tomaten", "butter und tomaten"),
+        ("Öl + 2 EL zum Braten Tomaten", "öl und tomaten"),
+        ("Öl zum Braten und Rotwein + Zucker", "öl und rotwein und zucker"),
+        ("Butter für die Form und Tomaten + Salz", "butter und tomaten und salz"),
+        # The dropped amount no longer leaves a gap, so a comma must not hide what follows it.
+        ("Reis und 100 g Mais, abgetropft und Tomaten", "reis und mais und tomaten"),
+        ("Butter + 20 g Mais, Tomaten", "butter und mais und tomaten"),
+        ("Nudeln + 1,5 dl Rahm, Tomaten", "nudeln und rahm und tomaten"),
+        ("Salz + 20 g gesalzene, geröstete Pistazien", "salz und geröstete pistazien"),
+        # Not listed as a state, so it stays and leaves a gap.
+        ("Butter + 1 EL, leicht gebräunt", "butter und leicht gebräunt"),
+        (
+            "Butter + 1 EL zum Braten, in Würfel geschnittene Tomaten",
+            "butter und in würfel geschnittene tomaten",
+        ),
+        (
+            "Butter + 1 EL zum Braten, fein gehackte reife Tomaten",
+            "butter und fein gehackte reife tomaten",
+        ),
+        (
+            "Öl + 2 EL zum Braten, 200 g fein gehackte Tomaten",
+            "öl und fein gehackte tomaten",
+        ),
     ],
 )
 def test_a_food_behind_a_dropped_amount_or_purpose_is_not_lost(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize("joiner", ["und", "&", "+", "sowie"])
+@pytest.mark.parametrize(
+    ("later", "food"),
+    [
+        ("1 Glas (350 g, abgetropft) Sauerkraut", "sauerkraut"),
+        ("1 Pck. (200 g, gehackt) Spinat", "spinat"),
+        ("1 EL (gehäuft, ca. 20 g) Tomatenmark", "tomatenmark"),
+        ("1 Glas (200 g, passiert) Tomaten", "tomaten"),
+        ("1 Dose (400 g) Mais", "mais"),
+        # Tinned and smoked fish have entries of their own.
+        ("1 Dose (400 g, abgetropft) Thunfisch", "dose thunfisch"),
+        ("1 Dose Lachs", "dose lachs"),
+        ("100 g Lachs, geräuchert", "räucherlachs"),
+        ("100 g (geräuchert) Lachs", "räucherlachs"),
+    ],
+)
+def test_a_pack_size_in_brackets_does_not_hide_the_food(joiner: str, later: str, food: str) -> None:
+    written = joiner if joiner == "&" else "und"
+    assert parse_ingredient(f"Reis {joiner} {later}").name == f"reis {written} {food}"
 
 
 @pytest.mark.parametrize(
@@ -115,6 +169,12 @@ def test_a_second_food_behind_an_amount_stays(line: str, name: str) -> None:
 )
 def test_other_uses_of_the_words_stay(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize("joiner", ["+", "und"])
+def test_an_amount_does_not_hide_the_noun_colours_share(joiner: str) -> None:
+    line = f"1/2 rote {joiner} 1/2 gelbe Paprika"
+    assert parse_ingredient(line).name == "rote paprika und gelbe paprika"
 
 
 def test_each_joined_food_counts_for_je() -> None:
