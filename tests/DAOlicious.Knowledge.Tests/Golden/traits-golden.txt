@@ -746,6 +746,12 @@ Butter zum Ausbraten                   => Milk ; -
 3 EL Kürbiskerne, geröstet            => - ; -
 3 EL Kürbiskernmus                     => - ; -
 2 EL Tahini                            => Sesame ; -
+1 EL Kürbiskernöl                      => - ; -
+1 TL Sesam-Öl                          => Sesame ; -
+1 EL Gomasio                           => Sesame ; -
+1 EL Gomashio                          => Sesame ; -
+1 TL Sesamsalz                         => Sesame ; -
+1 TL Sesam-Salz                        => Sesame ; -
 
 # --- pollen food syndrome (ADR 0071): kinds only where every source lists the food ---
 3 Karotten                             => BirchPollenFoods, MugwortPollenFoods ; -
@@ -791,7 +797,7 @@ Salz und Pfeffer                       => Salicylates ; -
 200 g Magenbrot                        => Gluten, Fructans, Wheat ; Egg, Milk, Soy, Honey, Nickel, Salicylates
 200 g Honigkuchen                      => Gluten, Fructans, Wheat, Honey, Fructose, Salicylates ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy
 150 g Spekulatius                      => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Milk, Soy, Salicylates
-100 g Ingwerplätzchen                  => Gluten, Fructans, Wheat, Salicylates ; Egg, Milk, Soy
+100 g Ingwerplätzchen                  => Gluten, Fructans, Wheat, Salicylates ; Egg, Milk, Soy, TreeNuts, AllNutKinds, BirchPollenFoods
 #
 # --- sulphites and polyols by name (LGL, ENR, ACI, GLX) ---
 1 Msp. Natriummetabisulfit             => Sulphites ; -
@@ -1992,6 +1998,39 @@ Butter, Schnecken                      => Milk ; -
 4 Nutella-Berliner                     => Gluten, Egg, Soy, Milk, TreeNuts, Fructans, Nickel, Hazelnut, BirchPollenFoods, Wheat ; Almond, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia
 4 Himbeerberliner                      => Gluten, Egg, Fructans, Salicylates, Wheat ; Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
 4 Buletten Altberliner Art             => Meat ; Gluten, Egg, Pork, MammalMeat, Wheat
+
+# --- small sweet bakes, potato patties and Swiss Leckerli (swiss-biscuit-names, LKB) ---
+200 g Plätzchen                        => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
+200 g Weihnachtsplätzchen              => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
+100 g Butterplätzchen                  => Gluten, Milk, Fructans, Wheat ; Egg, Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+vegane Butterplätzchen                 => Gluten, Fructans, Wheat ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+glutenfreie Plätzchen                  => - ; Egg, Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods, Wheat
+150 g Mandelplätzchen                  => Gluten, TreeNuts, Fructans, Nickel, Almond, Wheat ; Egg, Soy, Milk, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
+100 g Schoko-Plätzchen                 => Gluten, Fructans, Nickel, Wheat ; Egg, Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
+100 g Dinkelplätzchen                  => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
+Butter für die Plätzchen               => Milk ; -
+8 Kartoffelplätzchen                   => Nightshades ; Gluten, Egg, Milk, Fructans, Wheat
+8 Kartoffel-Plätzchen                  => Nightshades ; Gluten, Egg, Milk, Fructans, Wheat
+6 Süßkartoffelplätzchen                => - ; Gluten, Egg, Milk, Fructans, Wheat
+4 Reibeplätzchen                       => Nightshades ; Gluten, Egg, Fructans, Wheat
+200 g Basler Leckerli                  => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Wheat ; Sulphites, Alcohol, Hazelnut, Walnut, BirchPollenFoods
+200 g Basler Läckerli                  => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Wheat ; Sulphites, Alcohol, Hazelnut, Walnut, BirchPollenFoods
+100 g Basler-Leckerli, zerbröselt      => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Wheat ; Sulphites, Alcohol, Hazelnut, Walnut, BirchPollenFoods
+100 g Leckerly                         => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Wheat ; Sulphites, Alcohol, Hazelnut, Walnut, BirchPollenFoods
+vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, Salicylates, Nickel, Almond, Wheat ; Sulphites, Alcohol, Hazelnut, Walnut, BirchPollenFoods
+100 g Haselnuss-Läckerli               => Egg, TreeNuts, Honey, Fructose, Salicylates, Nickel, Hazelnut, BirchPollenFoods ; Gluten, Sulphites, Alcohol, Fructans, Almond, Wheat
+100 g Berner Haselnussleckerli         => Egg, TreeNuts, Honey, Fructose, Salicylates, Nickel, Hazelnut, BirchPollenFoods ; Gluten, Sulphites, Alcohol, Fructans, Almond, Wheat
+100 g Berner Honigleckerli             => Gluten, Honey, Fructose, Fructans, Salicylates, Wheat ; Egg, Soy, Milk, TreeNuts, Sulphites, Alcohol, Nickel, AllNutKinds, BirchPollenFoods
+100 g Bernerläckerli                   => Honey, Fructose, Salicylates ; Gluten, Egg, Soy, Milk, TreeNuts, Sulphites, Alcohol, Fructans, Nickel, AllNutKinds, BirchPollenFoods, Wheat
+50 g Haselnuss, Leckerli               => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Hazelnut, BirchPollenFoods, Wheat ; Sulphites, Alcohol, Walnut
+1 EL Leckerli-Gewürz                   => Salicylates ; MugwortPollenFoods
+4 Schweinsplätzli                      => Meat, Pork, MammalMeat ; -
+4 Fischplätzchen                       => Gluten, Fish, Fructans, Wheat ; Egg, Milk
+4 Hack-Plätzchen                       => Gluten, Meat, Fructans, Wheat ; Egg, Milk, Pork, MammalMeat
+8 Reibe-Plätzchen                      => Nightshades ; Gluten, Egg, Fructans, Wheat
+1 TL Plätzchengewürz                   => Salicylates ; MugwortPollenFoods
+100 g Zürcher Leckerli                 => TreeNuts, Nickel, Almond ; Gluten, Egg, Honey, Fructose, Sorbitol, Fructans, Salicylates, Hazelnut, Pistachio, BirchPollenFoods, Wheat
+50 g Haselnuss - Leckerli              => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Hazelnut, BirchPollenFoods, Wheat ; Sulphites, Alcohol, Walnut
 
 # --- English and French fish names (fish-names-languages) ---
 2 salmon fillets, skin on              => Fish ; -
