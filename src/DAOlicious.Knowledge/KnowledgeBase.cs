@@ -271,6 +271,7 @@ public sealed partial class KnowledgeBase(
         var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
         var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
+        var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(canonicalName);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
@@ -278,8 +279,14 @@ public sealed partial class KnowledgeBase(
             .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithFructansOfTheOtherSide(ToSubstitution(x.Swap, canonicalName), match)))
-            .Select(x => foods.Count < 2 ? x.Swap : SettlingOnlyItsFood(x.Swap, foods, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
+            .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
+
+        Substitution? WithinItsFood(Substitution swap, Func<string, bool> isItsFood)
+        {
+            var settling = foods.Count < 2 ? swap : SettlingOnlyItsFood(swap, foods, isItsFood);
+            return settling is null ? null : KeepingOtherPollen(settling, sideBySide, isItsFood);
+        }
 
         var labelCheck = match.MayContain == FoodTraits.None
             ? []
@@ -295,12 +302,17 @@ public sealed partial class KnowledgeBase(
 
         var food = FoodToSwap(canonicalName);
         var curated = Curated(food, context, rawText);
-        var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(food);
         if (sideBySide.Count > 1)
         {
+            bool IsItsFood(Substitution swap, string name)
+            {
+                return Curated(name, context).Any(c => c.ToDisplay == swap.ToDisplay);
+            }
+
             curated = [.. curated
-                .Select(s => SettlingOnlyItsFood(s, sideBySide, f => Curated(f, context).Any(c => c.ToDisplay == s.ToDisplay), keepLactose: foods.Count < 2))
-                .OfType<Substitution>()];
+                .Select(s => SettlingOnlyItsFood(s, sideBySide, f => IsItsFood(s, f), keepLactose: foods.Count < 2))
+                .OfType<Substitution>()
+                .Select(s => KeepingOtherPollen(s, sideBySide, f => IsItsFood(s, f)))];
         }
 
         List<Substitution> candidates = [.. curated
