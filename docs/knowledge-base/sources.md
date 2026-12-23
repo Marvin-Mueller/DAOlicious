@@ -323,6 +323,9 @@ rated and shown as vegetarian mince, plant or vegan milk as plant milk, vegan or
 one both words go: "Hack (vegetarisch oder evtl. vegan) und 100 g Speck" is meat. Behind "und" the first one stays ("vegane und evtl. glutenfreie Kekse" are vegan). A shared first part keeps its
 meaning: "laktose- und evtl. glutenfreie Kekse" are lactose-free. Where it could be a food ("Weizen- und
 evtl. glutenfreie Nudeln"), it is read as that food, also in "milch- und evtl. glutenfreies Brot".
+An offered "ohne" ends where the line adds a food again ("bei Bedarf ohne Ei inkl. Speck" has bacon), and a pick that
+adds one frees nothing ("Reis oder wahlweise veganer Reis mit Speck"). Where the parser leaves a " / " in the name, the line
+stays one food, so that nothing only the line says is lost.
 
 ## Dose data (`trait-doses.json`, ADR 0028)
 
