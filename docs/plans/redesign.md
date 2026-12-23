@@ -134,7 +134,7 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 | R5 | recipe page: full-bleed parallax photo, panel, dock, why sheet as label table, cooking-mode morph; split layout from 1024 px | R3 | in progress (top and dock done) |
 | R6 | the other places: week, shopping, eating out, diary, settings and sub-pages; text changes | R3 | open |
 | R7 | motion: tab cross-fade, push/pop parallax and dim, swipe back (Motion), sheets from origin, card to photo, reduced-motion cross-fades | R4, R5 | open |
-| R8 | profile photos | R3 | open |
+| R8 | profile photos | R3 | done |
 | R9 | easter eggs (CSS 3D), reorder by drag (SortableJS) | R6, R7 | in progress |
 | R10 | documentation shows the new state: design README and `/design` catalogue, ADRs touched, glossary, help and tour texts and their spots, knowledge articles that show screens, README screenshots (`scripts/screenshots.sh`); then this plan moves into `docs/features/redesign.md` and is deleted | R1 to R9 | open |
 
@@ -199,7 +199,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R4 "Heute für" sheet as compared 12-20: serif sheet titles, avatars in a row with green ring and tick, "+ Person", two round guest buttons, link to invite guests (week plan); no allergy-card button (the tab leads there)
 - [x] R3 Help as a sub-page (back to the page of the "?", no tab bar, title "Hilfe"): "Neu bei uns" with "Zeig's mir", "Auf dieser Seite", "Rundgänge", "Hintergründe", questions, feedback, logo and version; filled search pill
 - [x] R3 Comparison 12-20: profile button with the initial (signed-in or first person), shopping bag icon, active tab as outline, "?" and profile top right on every width (rail only tabs), serif compact title and the title-line buttons leave with the large title
-- [ ] R8 Profile button with photo (initials already there)
+- [x] R8 Profile button with photo, the initial without one
 - [x] R3 "?" opens context help with "Zeig’s mir" (`?from=`, HelpHere); help page searchable over tours, articles and answers
 - [ ] R3 Menus (⋯) as glass menus from their button (done: MoreSheet, js/more-menu.js); toasts as glass pills with an action
 
@@ -224,7 +224,8 @@ the "Nur im Prototyp" badge) are not built.
 
 **Extras**
 
-- [ ] R8 Profile photos: "Foto ändern", "Foto entfernen", initials fallback, shown in profile button, "Heute für" and household list
+- [x] R8 Profile photos: "Foto ändern", "Foto entfernen", initials fallback, shown in profile button, "Heute für" and household list, and wherever else an avatar stands (diary, week, "Warum?")
+- [x] R8 Opening "Heute für" fans the avatars out of one place
 - [x] R9 Basket rolls through when the shopping list is fully ticked
 - [x] R9 Steaming pot at the bottom of the recipe list
 - [x] R9 Pull to refresh grows the logo, blooms on release (only in the app installed on an iPhone or iPad; browsers and Android have their own)

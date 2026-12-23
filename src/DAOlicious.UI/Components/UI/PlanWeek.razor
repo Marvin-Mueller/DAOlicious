@@ -80,7 +80,7 @@
         var hasDinner = meals.Exists(m => m.Entry.Meal == MealSlot.Dinner);
         return @<section class="plan-day @(day == Today ? "plan-day--today" : "") @(day < Today ? "plan-day--past" : "")" aria-labelledby="@PlanLinks.DayId(day)">
             <h2 id="@PlanLinks.DayId(day)" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]@if (eaters.Count > 0)
-                {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack Names="eaters" />}</h2>
+                {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack People="eaters" />}</h2>
             @if (hasRoom && meals.Count > 0)
             {
                 <a href="@PlanLinks.Choose(day, PlanLinks.NextMeal(meals.Select(m => m.Entry)))" class="icon-btn plan-day__plus" aria-label="@T["Plan.Day.Add", PlanDates.Date(day, T)]"><Icon Name="plus" /></a>

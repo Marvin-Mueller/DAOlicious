@@ -61,6 +61,10 @@ if [ -d "$WORK/households" ]; then
             [ -f "$DATA_DIR/households/$id/$name" ] && cp "$DATA_DIR/households/$id/$name" "$BACKUP_DIR/households-$id-$name.$STAMP"
             mv "$f" "$DATA_DIR/households/$id/$name"
         done
+        if [ -d "$dir/person-photos" ]; then
+            mkdir -p "$DATA_DIR/households/$id/person-photos"
+            cp -R "$dir/person-photos/." "$DATA_DIR/households/$id/person-photos/"
+        fi
     done
 fi
 
@@ -71,10 +75,12 @@ if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ];
 fi
 
 # Own photos cannot be fetched again: always restore them (add missing ones).
-if [ -d "$WORK/recipe-photos" ]; then
-    mkdir -p "$DATA_DIR/recipe-photos"
-    cp -R "$WORK/recipe-photos/." "$DATA_DIR/recipe-photos/"
-fi
+for photos in recipe-photos person-photos; do
+    if [ -d "$WORK/$photos" ]; then
+        mkdir -p "$DATA_DIR/$photos"
+        cp -R "$WORK/$photos/." "$DATA_DIR/$photos/"
+    fi
+done
 
 if [ -d "$WORK/recipe-images" ]; then
     mkdir -p "$DATA_DIR/recipe-images"

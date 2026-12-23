@@ -48,6 +48,7 @@ public sealed class HouseholdStores
         var local = zone ?? TimeZoneInfo.Utc;
         People = new ProfileStore(
             folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime), stamp);
+        PersonPhotos = new PersonPhotoStore(folder);
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
         Products = new ShoppingProductStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate, stamp);
@@ -90,6 +91,9 @@ public sealed class HouseholdStores
 
     /// <summary>File name of the saved groups.</summary>
     public const string GroupsFileName = "groups.json";
+
+    /// <summary>Profile photos of the people.</summary>
+    public PersonPhotoStore PersonPhotos { get; }
 
     /// <summary>Menus read from photos, rated per dish.</summary>
     public MenuStore Menus { get; }

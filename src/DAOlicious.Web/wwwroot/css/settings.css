@@ -12,9 +12,10 @@
 .topbar__help:hover { color: var(--color-text); background: var(--color-line); }
 .topbar__help[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); }
 
-/* Household and settings: the person's initial in a full-size grey circle, like the profile
+/* Household and settings: the person's photo, or their initial in a full-size grey circle, like the profile
    button of iOS apps. */
 .topbar__me {
+    position: relative;
     display: inline-grid;
     place-items: center;
     flex-shrink: 0;
@@ -25,7 +26,7 @@
     color: var(--color-accent);
 }
 .topbar__me .icon,
-.topbar__initial {
+.topbar__me .avatar {
     display: grid;
     place-items: center;
     width: var(--tap-min);
@@ -35,12 +36,13 @@
     color: var(--color-text-2);
 }
 .topbar__me .icon { padding: var(--space-3); }
-.topbar__initial { font: var(--type-headline); font-weight: var(--weight-strong); line-height: 1; }
+.topbar__me .avatar { font: var(--type-headline); font-weight: var(--weight-strong); line-height: 1; }
 .topbar__me:hover .icon,
-.topbar__me:hover .topbar__initial { background: var(--color-control-on); }
+.topbar__me:hover .avatar { background: var(--color-control-on); }
 .topbar__me:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .topbar__me[aria-current] .icon,
-.topbar__me[aria-current] .topbar__initial { color: var(--color-on-accent); background: var(--color-accent); }
+.topbar__me[aria-current] .avatar { color: var(--color-on-accent); background: var(--color-accent); }
+.topbar__me[aria-current] .avatar:has(.avatar__photo) { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent); }
 
 /* Overview: short rows that open a page each; two columns on wide screens. */
 .settings { max-width: var(--content-max); }

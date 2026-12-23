@@ -78,11 +78,10 @@ add per-person options (decided 2026-12-08: features are not bolted on, the app 
 | 18c-4h | `app-week-plan` | **Week plan in the app**: the app's "Woche" tab still shows one line of text; the week with its dishes and lights, plan, move and remove a dish and "cooked", from shared components and the plan data and outbox the device already has; a first stage reads, plans and moves, occasions, guests and the printed menu keep opening the web page; stage 18c-4h, no paid account needed | |
 | 18c-4i | `app-diary` | **Diary in the app**: the app's "Tagebuch" tab still shows one line of text; the day timeline, add a meal or a complaint and "Ohne Beschwerden", also offline, from shared components and the diary data and outbox the device already has; hints, tests and the doctor report keep opening the web page; stage 18c-4i, no paid account needed | |
 | 18e-1 | `native-widgets-health` | **Running timer on Android's lock screen**: the time left of a running cooking timer on the lock screen and among the notifications; stage 18e-1 (#846 splits 18e into stages) | `app-timer-alarm` |
-| 18e-2 | `app-live-activity` | **Timer in the Dynamic Island**: a running cooking timer as a Live Activity on the iPhone, with AlarmKit so that it rings past the silent switch; Swift in `native/apple/`; stage 18e-2 | `app-timer-alarm`, `native-widgets-health` |
 | 18e-3 | `app-widgets` | **Home screen widgets**: today's dish and the open shopping lines, WidgetKit on the iPhone and an Android widget in C#; stage 18e-3 | `native-widgets-health` |
 | 18e-4 | `app-health` | **Diary nutrition to the health apps**: written to Apple Health and Health Connect, replaces the shortcut of 12h; stage 18e-4 | `app-diary` |
-| 18f | `native-watch` | **Cooking mode on the Watch**: small SwiftUI companion with steps and timers, fed by the phone app |  |
-| 18g | `native-distribution` | **On your phone**: TestFlight and Play internal testing for the household; needs the maintainer's Apple developer account (99 USD per year) and Google Play (25 USD once) | the maintainer |
+| 18e-5 | `app-alarm-heard` | **No cooking timer stays silent on the iPhone** (required before 18g; findings 1 to 3 of the approval on #886): the page must know for each timer whether the system alarm or a notification took it, and keep ringing itself when that one cannot be heard; after a refused alarm, notifications that are allowed without sound still show; an error of the alarm question is not a refusal, then ask for notifications. `Timers/TimerAlarms.Apple.cs` and `native/apple/Phone/Alarms/Alarms.swift`; the rule for "who rings" goes into `CookAlarms` with tests, because no simulator can show it |  |
+| 18g | `native-distribution` | **On your phone**: TestFlight and Play internal testing for the household; needs the maintainer's Apple developer account (99 USD per year) and Google Play (25 USD once) | the maintainer, `app-alarm-heard` |
 | 18h | `native-store-map` | **Sketch map of the store** (big wish, 2026-12-10, only when the maintainer says go): in the native app, motion sensors (steps, heading) during a trip draw the path, straightened to a grid and anchored on entrance, checkout and the ticks; averaged over trips into a schematic map per store, drawn like a metro map with the open lines as stops. Builds on the learnt walking order (ADR 0079); positions stay on the device and in the household's files. See [plans/native-app.md](../plans/native-app.md#18h-native-store-map-big-wish) | the maintainer |
 
 ## In progress (manual threads, do not duplicate)
@@ -381,6 +380,7 @@ Nothing open.
 
 ## Done
 
+- Running timers on the iPhone's lock screen (18e-2, #886), cooking mode on the Apple Watch (18f, #859, #928)
 - Our recipe, cooking mode and shopping trip in the native app (18c-4b to 18c-4d, #819, #809, #823), product scanner in the app (18d, #844)
 - Opening the app shows the stored page at once (53j, #802, #841), the last stage of wish 53
 - Filled bakery names (#824), fish fillets (#827), Thon is tuna (#856), plant cream is no milk (#833), carmine (#836), plain foods without data (#842)

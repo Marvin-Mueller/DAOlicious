@@ -18,6 +18,7 @@ public sealed class DataFilesTests
         ["GroupStore"] = "groups.json via HouseholdFiles.GroupsPath",
         ["FeedbackStore"] = "ops/feedback.jsonl and ops/feedback-filed.jsonl",
         ["RecipePhotoStore"] = "recipe-photos/ with ?images=1, otherwise the volume snapshots",
+        ["PersonPhotoStore"] = "person-photos/ with ?images=1, otherwise the volume snapshots",
         ["DraftStore"] = "import drafts are temporary and expire",
     };
 

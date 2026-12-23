@@ -21,13 +21,13 @@
                 <Icon Name="@help.Icon" />
             </a>
             @* Household and settings: set up once, changed rarely, so the round button at the far
-               right that iOS apps use for the profile, not a tab. Shows the initial of the person
+               right that iOS apps use for the profile, not a tab. Shows the photo or initial of the person
                signed in on this device, else of the household's first person; the people icon only
                for a household without people. *@
             <a href="@PathOf(settings)" class="topbar__me" aria-label="@settings.Label" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
-                @if (Initial is { } initial)
+                @if (Me is { } me)
                 {
-                    <span class="topbar__initial" aria-hidden="true">@initial</span>
+                    <Avatar Name="@me.Name" Photo="@me.Photo" />
                 }
                 else
                 {
@@ -107,22 +107,21 @@
 
     private bool IsSettings => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].StartsWith("profile", StringComparison.Ordinal);
 
-    // The person of the profile button. A signed-in id that matches no one (the person was
-    // deleted) gives the icon, never another person's initial.
-    private DAOlicious.Domain.PersonProfile? Me =>
-        DAOlicious.Web.Accounts.SignedIn.PersonId(Http) is { } id
-            ? Audiences.People.FirstOrDefault(p => p.Id == id)
-            : Audiences.People.FirstOrDefault();
-
-    // First letter of the signed-in person's name, upper case in the page's language.
-    private string? Initial
+    // Whose photo or initial the profile button shows. A signed-in id that matches no one (the
+    // person was deleted) shows the icon, never another person. A stranger on a page that is open
+    // without signing in (/privacy) sees nobody.
+    private PersonProfile? Me
     {
         get
         {
-            var name = Me?.Name?.Trim();
-            return string.IsNullOrEmpty(name)
-                ? null
-                : System.Globalization.StringInfo.GetNextTextElement(name).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
+            if (!DAOlicious.Web.Accounts.SignedIn.CanOpenApp(Http))
+            {
+                return null;
+            }
+
+            var id = DAOlicious.Web.Accounts.SignedIn.PersonId(Http);
+            var person = id is null ? Audiences.People.FirstOrDefault() : Audiences.People.FirstOrDefault(p => p.Id == id);
+            return string.IsNullOrWhiteSpace(person?.Name) ? null : person;
         }
     }
 

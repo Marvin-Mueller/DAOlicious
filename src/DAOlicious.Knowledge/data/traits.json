@@ -113,6 +113,8 @@
   //   sausage   true = a sausage: a named species ("Rindswurst", "Geflügelbratwurst") does not
   //             cancel its "may be pork", because casing and fat need not come from that species
   //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
+  //   substitute true = a meat substitute of no named plant ("Fleischersatz"): a plant in the line
+  //             ("aus Soja") leaves only the binders of its "may" (TraitMatcher.PlantSubstitutes.cs)
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan), and mince or sausage too
   //   meatForm  true = what meat is made into ("hack", "wurst", "frikadelle"): right after a "protein"
   //             word it is no meat ("Tofu-Hack", "Soja-Würstchen"); not after fish. Without "byTitle" it
@@ -179,6 +181,9 @@
   //             be bound with egg or wheat protein
   //   flavoured true = a plant in front of the food is its flavour ("Mandel-Eis"), not its base
   //   notKeys   never these entries: their substitute is no such product (agar for gelatine)
+  //   bakes     true = only bakes and doughs, also when they only may hold the replaced trait; "keys"
+  //             then names further ones that carry neither "bake" nor "grain"
+  //   words     only where the word the food stands in ends like this ("Hühnerbrühe")
   "plantSubstitutes": [
     // Margarine, and bakes and doughs whose butter becomes margarine.
     { "replaces": ["Milk"], "may": ["Soy"],
@@ -189,10 +194,21 @@
         "mandeleis", "haselnusseis", "walnusseis", "pistazieneis", "nusseis", "kokoseis"],
       "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
     { "replaces": ["Milk"], "notKeys": ["laktose", "lactose", "laktosepulver"], "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
+    // Stocks, seasoning sauces and lard are no meat substitutes: no source names pea protein or lupin for them.
     { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"],
       "binders": ["Gluten", "Wheat", "Egg", "Milk"],
+      "words": ["bruehe", "brueh", "bouillon", "fond", "schmalz", "fischsauce", "fischsosse", "austernsauce", "austernsosse", "bratensauce", "bratensosse",
+        "worcester", "worcestersauce", "worcestersosse", "worcestershiresauce", "worcestershiresosse"] },
+    { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"],
+      "binders": ["Gluten", "Wheat", "Egg", "Milk"],
       "notKeys": ["gelatine", "fischgelatine", "aspik", "goetterspeise", "talg", "tierische fette"] },
-    { "replaces": ["Egg"], "notKeys": ["quorn"], "may": ["Soy"] }
+    { "replaces": ["Egg"], "notKeys": ["quorn"], "may": ["Soy"] },
+    // Butter becomes margarine, milk a plant drink and egg soy flour or silken tofu. "aus Dinkel" names
+    // the flour, so the soy is a "binder": it stays open. Salt sticks, focaccia,
+    // grissini and crackers are made with oil and stay out.
+    { "replaces": ["Milk", "Egg"], "bakes": true, "notKeys": ["salzstange", "salzstaengel"],
+      "keys": ["muffin", "croissant", "gipfeli", "weggen", "zopf", "zwieback", "gebaeck", "naan", "flammkuchen", "mehlschwitze", "roux"],
+      "may": ["Soy"], "binders": ["Soy"] }
   ],
 
   "entries": [
@@ -816,6 +832,11 @@
     { "key": "saucenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"], "lactose": "Low", "note": "Starch with milk sugar in the common brands [SBI]",
       "alternatives": [ { "toDisplay": "Speisestärke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Milk", "Lactose"], "note": "Mit etwas kaltem Wasser glatt rühren, in die kochende Sauce geben und kurz aufkochen; bindet stärker, also mit weniger anfangen." } ] },
     { "key": "sossenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"], "lactose": "Low", "alternativesOf": "saucenbinder" },
+    // Nutritional yeast: some brands grow it on grain and add wheat flour, others use molasses only.
+    // Its other names ("Nährhefe", "Hefe-Flocken") are folded onto these two (NutritionalYeasts.cs).
+    { "key": "hefeflocke",  "match": "part",   "may": ["Gluten", "Wheat"], "note": "Yeast flakes, grown on grain or molasses [NYE]",
+      "alternatives": [ { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefe", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat"], "note": "Ohne Getreide hergestellt; Etikett prüfen." } ] },
+    { "key": "melassehefeflocke", "match": "part", "note": "Yeast grown on molasses only, no grain [NYE]" },
     { "key": "mehlschwitze","match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "roux",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"], "may": ["Wheat"],
@@ -1835,7 +1856,7 @@
     { "key": "pflanzenfrischkaese", "match": "part", "may": ["TreeNuts", "Soy", "Gluten"] },
     { "key": "pflanzenkaese", "match": "part",  "may": ["TreeNuts", "Soy"] },
     { "key": "fett",        "match": "word",   "may": ["Milk"], "note": "\"Fett für die Form\": butter or margarine" },
-    { "key": "margarine",   "match": "part",   "may": ["Milk"], "note": "Some margarine contains buttermilk or whey" },
+    { "key": "margarine",   "match": "part",   "may": ["Milk", "Soy"], "note": "Some margarine contains buttermilk or whey, some soy oil or soy lecithin [PLS]" },
     { "key": "kaese",       "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
       "alternatives": [ { "toDisplay": "Vegetarischer Käse (mikrobielles Lab)", "toCanonical": "", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Viele Käse gibt es mit mikrobiellem Lab; Etikett prüfen." },
         // Melting cheese on a gratin or bake: plant grated cheese (plant-dairy-swaps).
@@ -1854,7 +1875,8 @@
     { "key": "parmesan",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Parmigiano Reggiano PDO: calf rennet required [PDO]",
       "alternatives": [
         { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
-        { "toDisplay": "Hefeflocken", "toCanonical": "hefe", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Würzig-käsig zum Bestreuen. Nicht bei Histaminintoleranz (Hefe)." } ] },
+        { "toDisplay": "Hefeflocken", "toCanonical": "hefeflocken", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Würzig-käsig zum Bestreuen." },
+        { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefeflocken auf melassebasis", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen." } ] },
     { "key": "parmigiano",  "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low" },
     { "key": "grana",       "match": "word",   "contains": ["Milk", "AnimalRennet", "Egg"], "lactose": "Low", "note": "Grana Padano: calf rennet and lysozyme from egg [PDO]" },
     { "key": "pecorino",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Lamb rennet [PDO]" },
@@ -2247,7 +2269,7 @@
     // Balsamic vinegar by its "-essig" names: the shared swap. "balsam" alone gives none, because it
     // also names balsamic cream.
     { "key": "balsamicoessig",  "match": "part", "may": ["Sulphites"] },
-    { "key": "balsamico essig", "match": "part", "may": ["Sulphites"], "alternativesOf": "balsamicoessig" },
+    { "key": "balsamico essig", "match": "part", "together": true, "may": ["Sulphites"], "alternativesOf": "balsamicoessig" },
     { "key": "balsamessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "balsamicoessig" },
     // Sulphites by name [EU] [ENR] [LGL]: sulphur dioxide and the sulphite salts E 220-228 as a
     // label names them ("Antioxidationsmittel: Natriummetabisulfit", "enthält Sulfite"), and
@@ -2337,33 +2359,33 @@
     { "key": "sonnenblumen hack", "match": "part" },
     { "key": "linsenhack",  "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "erbsenhack",  "match": "part",   "contains": ["Legumes", "Nickel"] },
-    { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "veganhack",   "match": "part",   "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
+    { "key": "veganhack",   "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
     // "Veganes Hack" as two words: the qualifier removes the meat, the plant protein stays open.
-    { "key": "vegane hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "vegane hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "veganes hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "veganes hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "veganer hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "veganer hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "veganem hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "veganem hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "vegetarische hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "vegetarische hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "vegetarisches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "vegetarisches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "pflanzliche hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "pflanzliche hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "pflanzliches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "pflanzliches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "hackfleischalternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "hackfleisch alternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "vegane hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "vegane hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "veganes hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "veganes hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "veganer hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "veganer hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "veganem hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "veganem hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "vegetarische hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
+    { "key": "vegetarische hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
+    { "key": "vegetarisches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
+    { "key": "vegetarisches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
+    { "key": "pflanzliche hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "pflanzliche hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "pflanzliches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "pflanzliches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods"], "substitute": true },
+    { "key": "hackfleischalternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
+    { "key": "hackfleisch alternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
     { "key": "gemuesehack", "match": "part" },
-    { "key": "fleischersatz","match": "part",  "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "fleischersatz","match": "part",  "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
     // Plant-based sausage and strips: the longer words swallow "wurst" and "schnitzel".
     { "key": "sojawurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "tofuwurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "veggiewurst", "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "veggiewurst", "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
     { "key": "gemuesewurst","match": "part" },
     { "key": "sojaschnetzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
@@ -2709,7 +2731,7 @@
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
     { "key": "sojawuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
-    { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
     { "key": "brotaufstrich", "match": "part" },
     { "key": "salami",      "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true },
     { "key": "chorizo",     "match": "part", "meatForm": true,   "contains": ["Meat", "Pork", "Nightshades"], "note": "Paprika or chili is part of every chorizo" },
@@ -3287,13 +3309,16 @@
     { "key": "burgergurke", "match": "part",   "may": ["Mustard"], "alternativesOf": "cornichon" },
     { "key": "einlegegurke", "match": "part",  "may": ["Mustard"], "alternativesOf": "cornichon" },
     // Written with a hyphen ("Weisswein-Essig") it is still vinegar, not wine: no alcohol, no juice swap.
-    { "key": "wein essig",      "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
-    { "key": "rotwein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
-    { "key": "weisswein essig", "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    // "together": in "Gurke, Apfel, Essig" the words are two foods, and the first keeps its traits.
+    { "key": "wein essig",      "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "rotwein essig",   "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "weisswein essig", "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
     // Spirit vinegar is made from distilled alcohol, not from wine, so "weinessig" inside the word
     // does not apply (no wine sulphites).
     { "key": "branntweinessig", "match": "part", "note": "Spirit vinegar" },
     { "key": "weingeistessig",  "match": "part", "note": "Spirit vinegar" },
+    { "key": "branntwein essig", "match": "word", "together": true, "note": "Spirit vinegar" },
+    { "key": "weingeist essig",  "match": "word", "together": true, "note": "Spirit vinegar" },
     { "key": "weinblatt",   "match": "part" },
     { "key": "weinblaetter","match": "part" },
     { "key": "weintraube",  "match": "part",   "contains": ["Salicylates"], "note": "Grapes are high [SAL]" },
@@ -3308,29 +3333,54 @@
     { "key": "champagner",  "match": "part",   "contains": ["Alcohol", "Sulphites"] },
     { "key": "sherry",      "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "sherryessig", "match": "part",   "may": ["Sulphites"], "note": "Vinegar, not sherry" },
-    { "key": "sherry essig", "match": "word",  "may": ["Sulphites"], "alternativesOf": "sherryessig" },
+    { "key": "sherry essig", "match": "word", "together": true,  "may": ["Sulphites"], "alternativesOf": "sherryessig" },
     // The other vinegars named after a drink: the alcohol is fermented to acid, so they carry the
     // vinegar's "may contain sulphites", not the drink's traits. The hyphenated form needs its own
     // entry, else the drink's name wins. Cider vinegars also lose the apple traits, like "apfelessig".
     { "key": "champagneressig",  "match": "part", "may": ["Sulphites"], "note": "Vinegar, not champagne" },
-    { "key": "champagner essig", "match": "word", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "champagner essig", "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "champagneressig" },
     { "key": "sektessig",        "match": "part", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
-    { "key": "sekt essig",       "match": "word", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "sekt essig",       "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "champagneressig" },
     { "key": "proseccoessig",    "match": "part", "may": ["Sulphites"], "note": "Vinegar, not prosecco" },
-    { "key": "prosecco essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "proseccoessig" },
+    { "key": "prosecco essig",   "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "proseccoessig" },
     { "key": "marsalaessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
-    { "key": "marsala essig",    "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "marsala essig",    "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
     { "key": "madeiraessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
-    { "key": "madeira essig",    "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
-    { "key": "portwein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
-    { "key": "reiswein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "madeira essig",    "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "portwein essig",   "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    // Rice vinegar and rice wine vinegar are one product, some of it with E 220 [RVI].
+    { "key": "reiswein essig",   "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "reisessig",        "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "reis essig",       "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "whiskyessig",      "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "whisky essig",     "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "whiskeyessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "whiskey essig",    "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "cognacessig",      "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "cognac essig",     "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "rumessig",         "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "rum essig",        "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },
     { "key": "cidreessig",       "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
-    { "key": "cidre essig",      "match": "word", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "cidre essig",      "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "cideressig",       "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "cider essig",      "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelcidreessig",  "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelcidre essig", "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelcideressig",  "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelcider essig", "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfel essig",      "match": "word", "together": true, "alternativesOf": "apfelessig" },
     { "key": "apfelweinessig",   "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
-    { "key": "apfelwein essig",  "match": "word", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
-    // Beer vinegar is not distilled, so the barley's gluten stays.
+    { "key": "apfelwein essig",  "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    // Beer and malt vinegar are not distilled, so the barley's gluten stays.
     { "key": "bieressig",        "match": "part", "contains": ["Gluten"], "may": ["Wheat"] },
-    { "key": "bier essig",       "match": "word", "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
+    { "key": "bier essig",       "match": "word", "together": true, "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
+    { "key": "malzessig",        "match": "part", "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
+    { "key": "malz essig",       "match": "word", "together": true, "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
+    { "key": "gerstenmalzessig", "match": "part", "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
+    { "key": "gerstenmalz essig", "match": "word", "together": true, "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
+    // Tarragon vinegar: the herb in wine or spirit vinegar.
+    { "key": "estragonessig",    "match": "part", "may": ["Salicylates", "Sulphites"] },
+    { "key": "estragon essig",   "match": "word", "together": true, "may": ["Salicylates", "Sulphites"], "alternativesOf": "estragonessig" },
     { "key": "vin santo",   "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "marsala",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "madeira",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
