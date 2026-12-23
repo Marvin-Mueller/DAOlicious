@@ -317,8 +317,9 @@ food. What the cook does with the food ("Ei, verquirlt mit Milch", `PreparationW
 that makes another food of it ("eingelegt", "mariniert") is rated next to the food itself. At the end of the line
 ("Rindfleisch mit Rosmarin getrocknet") a state counts for the foods in front too; smoked or dried, it leaves no gap there
 when the lists rate the last food with it ("Kartoffeln mit Lachs geräuchert"). A jar belongs to the food next to it, so "Reis mit
-Zwiebeln im Glas" and "Zwiebeln im Glas mit Reis" keep the gap of the onions. Foods to choose from ("Lachs oder
-Jackfruit mit Reis") are rated one by one, and a part of the food itself ("mit Kopf", "mit Schale", `FoodParts.cs`)
+Zwiebeln im Glas" and "Zwiebeln im Glas mit Reis" keep the gap of the onions, also when a medium follows ("im Glas in Öl"). Foods to choose from ("Lachs oder
+Jackfruit mit Reis") are rated one by one; a state to choose behind a cut or medium ("Reis mit Rindfleisch in Streifen oder
+getrocknet") is rated for every food of the line, and a part of the food itself ("mit Kopf", "mit Schale", `FoodParts.cs`)
 needs no rating.
 The freshness mark of an "uncertain" line with several foods ("mit", "und", "oder", "in") holds only when every
 "uncertain" food has it, because there it forgives. The other classes are never forgiven, so there one food with the
