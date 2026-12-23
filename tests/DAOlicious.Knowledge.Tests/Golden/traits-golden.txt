@@ -746,6 +746,12 @@ Butter zum Ausbraten                   => Milk ; -
 3 EL Kürbiskerne, geröstet            => - ; -
 3 EL Kürbiskernmus                     => - ; -
 2 EL Tahini                            => Sesame ; -
+1 EL Kürbiskernöl                      => - ; -
+1 TL Sesam-Öl                          => Sesame ; -
+1 EL Gomasio                           => Sesame ; -
+1 EL Gomashio                          => Sesame ; -
+1 TL Sesamsalz                         => Sesame ; -
+1 TL Sesam-Salz                        => Sesame ; -
 
 # --- pollen food syndrome (ADR 0071): kinds only where every source lists the food ---
 3 Karotten                             => BirchPollenFoods, MugwortPollenFoods ; -
