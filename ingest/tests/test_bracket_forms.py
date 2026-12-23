@@ -18,6 +18,14 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("200 g Lachs (gebeizt)", "gebeizter lachs"),
         ("4 Saiblingsfilets (heiß geräuchert)", "geräucherter saibling"),
         ("200 g Lachs (gesalzen)", "gesalzener lachs"),
+        ("200 g Lachs (gesalzen, nicht gewürzt)", "gesalzener lachs"),
+        ("1 Lachsforelle (warm geräuchert)", "geräucherte lachsforelle"),
+        ("1 Seeteufel (geräuchert)", "geräucherter seeteufel"),
+        ("200 g Skrei (gesalzen)", "gesalzener skrei"),
+        ("200 g Pollack (geräuchert)", "geräucherter pollack"),
+        ("200 g Tilapiafilet (geräuchert)", "geräucherter tilapia"),
+        ("2 Flundern (geräuchert)", "geräucherte flunder"),
+        ("1 Goldbrasse (gesalzen)", "gesalzene goldbrasse"),
         ("4 Heringe (gesalzen)", "gesalzener hering"),
         ("200 g Fisch (gesalzen)", "gesalzene fische"),
         ("200 g Tomaten (getrocknet, in Öl)", "getrocknete tomaten"),
@@ -41,6 +49,15 @@ def test_form_in_brackets_names_the_food(line: str, name: str) -> None:
         ("200 g Lachs (vegan, geräuchert)", "lachs"),
         ("200 g Lachs (geräuchert, vegan)", "lachs"),
         ("200 g Lachs (gesalzen und gepfeffert)", "lachs"),
+        ("200 g Lachs (gepfeffert und gesalzen)", "lachs"),
+        ("200 g Lachs (gewürzt, gesalzen)", "lachs"),
+        ("200 g Lachs (gesalzen und mit Pfeffer gewürzt)", "lachs"),
+        ("200 g Lachs (gesalzen, gehäutet, kräftig gewürzt)", "lachs"),
+        ("200 g Kabeljau (gewürzt und gesalzen)", "kabeljau"),
+        ("200 g Lachs, gepfeffert und gesalzen", "lachs"),
+        ("200 g Lachs, gesalzen und gepfeffert", "lachs"),
+        ("200 g Lachs, gesalzen und mit Pfeffer gewürzt", "lachs"),
+        ("200 g Lachs (leicht gesalzen)", "lachs"),
         ("200 g Lachs (mild gesalzen)", "lachs"),
         ("200 g Lachs (in Streifen)", "lachs"),
         ("200 g Tintenfisch (geräuchert)", "tintenfisch"),
@@ -55,4 +72,5 @@ def test_other_notes_leave_the_food_as_it_is(line: str, name: str) -> None:
 
 def test_salted_and_smoked_fish_behind_a_comma() -> None:
     assert parse_ingredient("200 g Kabeljau, gesalzen").name == "gesalzener kabeljau"
+    assert parse_ingredient("1 Lachsforelle, warm geräuchert").name == "geräucherte lachsforelle"
     assert parse_ingredient("1 Heilbutt, geräuchert").name == "geräucherter heilbutt"

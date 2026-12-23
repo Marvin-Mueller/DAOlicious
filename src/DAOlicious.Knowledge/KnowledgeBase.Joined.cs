@@ -21,7 +21,7 @@ public sealed partial class KnowledgeBase
             return [];
         }
 
-        var name = FoodInMedium.WithoutJoinedStates(canonicalName);
+        var name = FoodInMedium.WithoutJoinedStates(SaltedFish.WithSeasoningJoined(canonicalName));
         var joined = JoinedFoods.Parts(name);
         return joined.Count == 0
             ? [.. FoodAndMedium(name).Select(f => f.Name)]

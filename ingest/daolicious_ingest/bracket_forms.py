@@ -5,7 +5,7 @@ Brackets are dropped from a name, so the smoked fish would rate like the fresh o
 
 import re
 
-from daolicious_ingest.spellings import form_in_front
+from daolicious_ingest.spellings import form_in_front, is_seasoned
 
 _FOOD_WITH_NOTE_RE = re.compile(
     r"(?<![\w-])(?P<food>[^\W\d_][\w-]*)\s*(?:\((?P<round>[^()]*)\)|\[(?P<square>[^\[\]]*)\])"
@@ -18,6 +18,7 @@ _ADVICE_RE = re.compile(
 )
 # In front of the form: takes it back or leaves it to the cook.
 _OPEN_NOTE_RE = re.compile(r"\b(?:nicht|kein\w*|ohne|statt|anstatt|oder|bzw)\b", re.IGNORECASE)
+_SALTED_RE = re.compile(r"(?:\w+\s+)?gesalzen", re.IGNORECASE)
 _PLANT_NOTE_RE = re.compile(r"\b(?:vegan|vegetarisch|pflanzlich)", re.IGNORECASE)
 
 
@@ -40,6 +41,8 @@ def _named(match: re.Match[str]) -> str:
         rest = f",{note}"[step.end() :]
         if _OPEN_NOTE_RE.search(note[: len(note) - len(rest)]):
             break
+        if is_seasoned(note) and _SALTED_RE.match(rest):
+            continue
         line = f"{match['food']}, {_ADVICE_RE.sub('', rest, count=1)}"
         if (named := form_in_front(line)) != line:
             return _spelled_like(match["food"], named)

@@ -35,7 +35,7 @@ _COLOUR_AFTER_RE = re.compile(
 _FORM_AFTER_RE = re.compile(
     r"^([^\W\d_][\w-]*)\s*,\s*(?:"
     # "frisch mariniert" is fresh fish the cook marinates, "frisch gebeizt" is still cured.
-    r"(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild|leicht)[-\s]*)*"
+    r"(?:(?:kalt|warm|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild|leicht)[-\s]*)*"
     r"(?P<cured>ger(?:ä|ae)uchert|gebeizt|grav[ae]d)"
     r"|(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
     r"(?P<kept>getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
@@ -66,11 +66,18 @@ _FISH_ENDINGS: tuple[tuple[str, str], ...] = (
         "thunfisch", "thon", "schellfisch", "butterfisch", "schwertfisch", "weissfisch",
         "weißfisch", "süsswasserfisch", "süßwasserfisch", "meerfisch",
         "aal", "hering", "stör", "hecht",
-        "karpfen", "wels", "köhler", "pangasius",
+        "karpfen", "wels", "waller", "köhler", "pangasius", "seeteufel", "skrei", "tilapia",
+        "pollack", "pollock", "wittling", "steinbeißer", "steinbeisser", "seewolf", "merlan",
+        "knurrhahn", "drachenkopf", "snapper", "schnapper", "goldbutt", "glattbutt", "bonito",
+        "marlin", "rochen", "leng", "lumb", "hoki", "huchen", "stint", "hai", "döbel", "rapfen",
+        "barramundi", "escolar", "kretzer", "fogosch", "sterlet",
     )),
     *((name, "e") for name in (
         "forelle", "makrele", "felchen", "renke", "maräne", "äsche", "sardine", "sardelle",
-        "sprotte", "scholle", "seezunge", "dorade", "egli",
+        "sprotte", "scholle", "seezunge", "dorade", "egli", "flunder", "brasse", "rotzunge",
+        "hundszunge", "limande", "kliesche", "meerbarbe", "rotbarbe", "flussbarbe",
+        "streifenbarbe", "reinanke", "schleie", "quappe", "aalrutte", "trüsche", "brosme",
+        "brachse", "brachsme", "brachme", "plötze", "karausche", "lodde", "rotauge",
     )),
 )  # fmt: skip
 # "Räucherlachs (geräuchert)" and "Salzhering, gesalzen" say it already.
@@ -199,16 +206,23 @@ def form_in_front(text: str) -> str:
     if match is None:
         return text
     method = _method(match["cured"] or match["kept"])
-    if method == "gesalzen" and _SEASONED_RE.match(text, match.end()):
+    if method == "gesalzen" and is_seasoned(text[match.end() :]):
         return text
     food = match.group(1).lower()
     return _FORMS[method].get(food) or _kept_fish(food, method) or text
 
 
-# Salt next to other seasoning is what the cook adds, no curing.
-_SEASONED_RE = re.compile(
-    r"\s*(?:und|u\.|[,&+])\s*(?:gut\s+|leicht\s+)?ge(?:pfeffer|würz|wuerz)t", re.IGNORECASE
+# One step of a note that seasons: "gepfeffert", "kräftig gewürzt", "mit Salz und Pfeffer gewürzt".
+# Case tells it from the next food ("Kartoffeln gewürzt").
+_SEASONING_STEP_RE = re.compile(
+    r"(?:^|[,;/&+]|\bund\b|\bu\.)\s*(?:(?!(?:nicht|mit)\b)[a-zäöüß]+\s+)*(?:mit\s+[^,;]+\s)?"
+    r"[Gg]e(?:pfeffer|würz|wuerz)t(?![^\W\d_])"
 )
+
+
+def is_seasoned(note: str) -> bool:
+    """Whether a note names pepper or spice: salt next to it is what the cook adds, no curing."""
+    return _SEASONING_STEP_RE.search(note) is not None
 
 
 def colour_in_front(text: str) -> str:

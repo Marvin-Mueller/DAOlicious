@@ -5,7 +5,8 @@ namespace DAOlicious.Knowledge;
 /// <summary>
 /// Fish kept in salt ("gesalzener Lachs", "Kabeljau gesalzen", "Salzhering"), which the histamine list
 /// rates apart from fresh fish. The salt must belong to the fish: "Lachs mit gesalzener Butter" may be
-/// fresh, and salt next to pepper or "leicht gesalzen" behind the fish is what the cook adds.
+/// fresh, and salt next to pepper is what the cook adds. "Leicht gesalzener Lachs" is bought that way,
+/// "Lachs, leicht gesalzen" is a step of the recipe.
 /// Ingest only.
 /// </summary>
 internal static partial class SaltedFish
@@ -15,18 +16,39 @@ internal static partial class SaltedFish
     /// <param name="isFish">Tells whether a part of the name is fish.</param>
     public static bool IsNamedIn(string name, Func<string, bool> isFish)
     {
-        var parts = JointRegex().Split(name);
-        for (var i = 0; i < parts.Length; i++)
+        var start = 0;
+        foreach (var joint in JointRegex().EnumerateMatches(name))
         {
-            var part = parts[i];
-            var seasoned = SeasonedRegex().IsMatch(part) || (i + 1 < parts.Length && SeasonedRegex().IsMatch(parts[i + 1]));
-            if (((!seasoned && SaltedRegex().IsMatch(part)) || SaltInNameRegex().IsMatch(part)) && !StockRegex().IsMatch(part) && isFish(part))
+            if (IsSalted(name, start..joint.Index, isFish))
             {
                 return true;
             }
+
+            start = joint.Index + joint.Length;
         }
 
-        return false;
+        return IsSalted(name, start..name.Length, isFish);
+    }
+
+    /// <summary>
+    /// "Gepfefferter und gesalzener Lachs" as "gepfefferter gesalzener Lachs": two words for one food, which would
+    /// otherwise be read as two.
+    /// </summary>
+    public static string WithSeasoningJoined(string name) => SeasonedAndSaltedRegex().Replace(name, " ");
+
+    private static bool IsSalted(string name, Range range, Func<string, bool> isFish)
+    {
+        var part = name[range];
+        if (StockRegex().IsMatch(part))
+        {
+            return false;
+        }
+
+        var salted = SaltedRegex().IsMatch(part)
+            && !SeasonedRegex().IsMatch(part)
+            && !SeasonedInFrontRegex().IsMatch(name[..range.Start.Value])
+            && !SeasonedBehindRegex().IsMatch(name[range.End.Value..]);
+        return (salted && isFish(part)) || SaltInNameRegex().Matches(part).Any(m => isFish(m.Groups["fish"].Value));
     }
 
     /// <summary>Where one food of a name ends and the next, or what it lies in, begins.</summary>
@@ -36,12 +58,26 @@ internal static partial class SaltedFish
     [GeneratedRegex(@"(?<!\S)(?:gesalzene[nmrs]?|(?<!(?:leicht|mild|etwas|gut)\s+)gesalzen)(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SaltedRegex();
 
-    /// <summary>"Salzkrustenfisch" is baked in salt, not kept in it.</summary>
-    [GeneratedRegex(@"(?<!\S)salz(?!krust)\p{L}{3,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// "Salzhering": what follows the salt must be the fish itself, so "Salzburger Forelle" and "Salzkartoffeln"
+    /// drop out. "Salzkrustenfisch" is baked in salt, "Salzwasserfisch" lives in it.
+    /// </summary>
+    [GeneratedRegex(@"(?<!\S)salz-?(?!krust|wasser)(?<fish>\p{L}{3,})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SaltInNameRegex();
 
     [GeneratedRegex(@"(?<!\S)ge(?:pfeffert|würzt)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeasonedRegex();
+
+    [GeneratedRegex(@"(?<=(?<!\S)ge(?:pfeffert|würzt)(?:e[nmrs]?)?)\s+(?:und|&)\s+(?=gesalzene[nmrs]?\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SeasonedAndSaltedRegex();
+
+    /// <summary>"Gepfefferter und" in front of the salted fish; "gepfefferte Gurke und" seasons another food.</summary>
+    [GeneratedRegex(@"(?<!\S)ge(?:pfeffert|würzt)(?:e[nmrs]?)?\s*(?:[,;&+/]|und)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SeasonedInFrontRegex();
+
+    /// <summary>"Und gepfeffert", "und mit Pfeffer gewürzt" behind it; "und gewürzte Gurken" is another food.</summary>
+    [GeneratedRegex(@"^\s*(?:[,;&+/]|und)\s*(?:(?:gut|leicht|frisch|fein|grob|kräftig|etwas)\s+)*(?:mit\s+[^,;]+\s)?ge(?:pfeffert|würzt)(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SeasonedBehindRegex();
 
     /// <summary>Stock goes by the broth entry.</summary>
     [GeneratedRegex(@"(?:brühe|bruehe|bouillon|fond|fumet|sud)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
