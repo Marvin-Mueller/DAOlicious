@@ -93,7 +93,7 @@ test('Refresh lands on an open filter: the choice tapped last counts', async ({ 
   await held.land();
 
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole('radio', { name: 'Alle' })).toBeChecked();
+  await expect(sheet.getByRole('radio', { name: 'Alle', exact: true })).toBeChecked();
 });
 
 test('Refresh lands after a cancelled filter: the choice does not come back', async ({ page }) => {
