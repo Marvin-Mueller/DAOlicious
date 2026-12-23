@@ -1,6 +1,7 @@
 """Spellings of one food folded onto the form the knowledge base knows."""
 
 import re
+from itertools import takewhile
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
 # "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss
@@ -207,6 +208,65 @@ def fold_cured_fish_sauce(name: str) -> str:
     gravlax" and "lachs mit gravlaxsauce" keep only the food in front. ``name`` is normalized."""
     food = _BESIDE_A_FOOD_RE.sub("", name)
     return _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", food)
+
+
+_FISH_SPICE_RE = re.compile(
+    r"\b(?:(?:fish|salmon|trout|cod) (?:seasonings?|spices?|rubs?)"
+    r"|seasonings? for fish|(?:epices|assaisonnement) (?:a|pour) poissons?)\b"
+    r"(?! (?:(?:rub|mix|blend|spice|seasoning)s? )*(?:[a-z]{3,}ed|crusts?|roasts?)\b)"
+)
+
+
+def fold_fish_spice(name: str) -> str:
+    """ "Fish seasoning" is a spice, like "Fischgewürz"; "salmon spice crusted" is the fish.
+    The twin of ForeignFishSpices.cs; ``name`` is normalized."""
+    return _FISH_SPICE_RE.sub("gewuerz", name)
+
+
+_JOINING = re.compile(
+    r"and|with|or|on|for|in|to|from|plus|et|avec|ou|sur|pour|en|a|aux?"
+    r"|und|mit|oder|auf|fuer|zu|zum|zur|aus|dazu|without|sans|ohne"
+)
+_OF = re.compile(r"of|du|des?|d|vo[nm]")
+_ROE_WORDS = re.compile(
+    r"(?:fish|fisch|poissons?|salmon|saumon|lachs|trout|truites?|forellen?|sturgeon|esturgeon|stoer"
+    r"|lump|lumpfish|lompe|capelin|herring|hareng|herings?|cod|cabillaud|carp|carpe|pike|brochet"
+    r"|whitefish|roe|rogen|oeufs?|ufs?|keta|ikura|tobiko|masago|beluga|os+[ei]tra|oscietra|oscietre"
+    r"|sevruga|baeri|baerii|kaluga|amur|malossol|imperial|royal|black|red|golden|noirs?|rouges?"
+    r"|schwarze?r?|roter?|deutscher?|echter?|german|danish|russian|iranian|french|italian|aquitaine"
+    r"|cans?|tins?|canned|tinned|pickled|salted|smoked"
+    r"|g|kg|ml|el|tl|tsp|tbsp|jar|glas|dose|the|fresh|frisch(?:e[rsn]?)?|frais|small|large)"
+)
+_CAVIAR_CARRIERS = re.compile(
+    r"butter|sauces?|cream|creme|dip|spread|dressing|mayo|mayonnaise|pasta|spaghetti|linguine"
+    r"|tagliatelle|tagliolini|noodles?|risotto|toasts?|canapes?|blinis?|sandwich(?:es)?|eggs?"
+    r"|omelettes?|potato(?:es)?|pizza|tartlets?|tartelettes?"
+)
+
+
+_LISTED_CAVIAR = re.compile(r"\b(?:(?:aubergines?|eggplant) caviar|caviar d aubergine)")
+
+
+def fold_other_caviar(name: str) -> str:
+    """ "Caviar de legumes" and "balsamic caviar" are no roe: the word becomes one no stem knows.
+    The twin of OtherCaviars.cs; ``name`` is normalized."""
+    if _LISTED_CAVIAR.search(name):
+        return name
+    words = name.split(" ")
+    for at, word in enumerate(words):
+        if "caviar" not in word:
+            continue
+        before = list(
+            takewhile(
+                lambda w: not (_JOINING.fullmatch(w) or _OF.fullmatch(w)), reversed(words[:at])
+            )
+        )
+        behind = list(takewhile(lambda w: not _JOINING.fullmatch(w), words[at + 1 :]))
+        behind = [w for w in behind if not _CAVIAR_CARRIERS.fullmatch(w)]
+        rest = [part for part in re.split("caviars?", word) if part]
+        if not all(_ROE_WORDS.fullmatch(w) or _OF.fullmatch(w) for w in (*before, *rest, *behind)):
+            words[at] = word.replace("caviar", "kawiar")
+    return " ".join(words)
 
 
 def fold_spelling(name: str) -> str:
