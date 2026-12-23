@@ -187,7 +187,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         per_food = map(_bracket_alternatives, _JOINED_RE.split(remainder))
         alternative = " oder ".join(chain.from_iterable(per_food))
     else:
-        alternative = _bracket_alternative(remainder)
+        alternative = _bracket_alternative(remainder) or ""
     if name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):
