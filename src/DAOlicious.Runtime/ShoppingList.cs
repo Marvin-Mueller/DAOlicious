@@ -6,7 +6,7 @@ namespace DAOlicious.Data;
 /// <summary>A person the shopping list is built for (name for the "for …" hint, settings for the rule).</summary>
 /// <param name="Portion">Portions the person eats from this cooking (age band times appetite,
 /// docs/plans/kids.md, times the meals they eat from it); splits a line between the people's
-/// portions (docs/plans/split-portion.md).</param>
+/// portions (docs/features/split-portion.md).</param>
 public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings, double Portion = 1.0);
 
 /// <summary>

@@ -20,12 +20,17 @@ public sealed record PantryUse(
     public bool UsedUp => !Unclear && Left.Count == 0;
 }
 
+/// <summary>A line one portion goes without (docs/features/split-portion.md), as far as the pantry cares.</summary>
+/// <param name="Share">The portion's share of the dish (0 to 1).</param>
+/// <param name="Portion">What the portion gets instead; null = nothing.</param>
+public sealed record PortionTakenOut(double Share, SubstitutionDto? Portion);
+
 public static partial class Pantry
 {
     /// <summary>
     /// Which pantry rows a cooked recipe used and how much of them (docs/features/pantry.md point 4). An entry
     /// (from <see cref="ShoppingList.FromRecipe"/>: substitutes applied, scaled to the party)
-    /// uses a row with the same item key or one the row's name covers
+    /// uses the row with the same item key, without one the first row whose name covers it
     /// (<see cref="PantryCoverage.Covers"/>, "Basmatireis" for "Reis"). Amounts in the row's unit
     /// (or g/kg, ml/l) are taken out, never below zero; everything else marks the row as unclear.
     /// Staples (salt, pepper, oil, water) are left out, and so are frozen dishes
@@ -42,9 +47,14 @@ public static partial class Pantry
             .ToList();
         var uses = new List<PantryUse>();
         var claimed = new HashSet<ShoppingEntry>(ReferenceEqualityComparer.Instance);
-        foreach (var item in pantry.Where(p => !Freezer.IsDish(p)))
+        var rows = pantry.Where(p => !Freezer.IsDish(p)).ToList();
+        // A food with a row of its own stays out of the rows that merely cover it: cream and its lactose-free
+        // substitute can both be used and both be at home.
+        var own = rows.Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in rows)
         {
-            var used = lines.Where(e => !claimed.Contains(e) && Uses(item, e)).ToList();
+            var used = lines.Where(e => !claimed.Contains(e)
+                && (ShoppingList.KeyOf(e.Name) is var key && own.Contains(key) ? key == item.Key : PantryCoverage.Covers(item.Name, e.Name.Trim()))).ToList();
             if (used.Count == 0)
             {
                 continue;
@@ -63,9 +73,12 @@ public static partial class Pantry
     /// kept, unlike buying), with the substitute in place of the original only where
     /// <paramref name="adapted"/> changed the line (amount × its ratio). Null
     /// <paramref name="adapted"/> = cooked as written (chosen, Red, or nothing to adapt).
+    /// A line in <paramref name="takenOut"/> (by its index) is used for the others' share only, and the
+    /// portion's substitute for the rest.
     /// No shopping hints: no extra substitute of a partial swap, no entry for a flag without a line.
     /// </summary>
-    public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail recipe, double factor, AdaptedRecipe? adapted)
+    public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail recipe, double factor, AdaptedRecipe? adapted,
+        IReadOnlyDictionary<int, PortionTakenOut>? takenOut = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         var entries = new List<ShoppingEntry>(recipe.Ingredients.Count);
@@ -73,15 +86,33 @@ public static partial class Pantry
         {
             var line = recipe.Ingredients[i];
             var unit = string.IsNullOrWhiteSpace(line.Unit) ? null : line.Unit.Trim();
+            // The cooked form of the same food is the food itself, so the whole line was used.
+            if (takenOut?.GetValueOrDefault(i) is { Portion: not { Cooks: true } } split)
+            {
+                entries.Add(Used(ShoppingList.NameOf(line), Portions.Scale(line.Amount, unit, factor * (1 - split.Share)), unit));
+                if (split.Portion is { ToDisplay.Length: > 0 } portion)
+                {
+                    var own = portion.MeasureFor(unit, line.Amount);
+                    entries.Add(Used(portion.ToDisplay, Portions.Scale(line.Amount, own.Unit, factor * split.Share * own.Ratio), own.Unit));
+                }
+
+                continue;
+            }
+
             var swap = adapted?.LineAt(i) is { } changed ? adapted.Swaps.FirstOrDefault(s => s.Original == changed.Original) : null;
             var name = swap?.Substitute ?? ShoppingList.NameOf(line);
             // A substitute in its own unit ("¾ TL Agar-Agar" for "6 Blatt Gelatine") is used in that unit.
             var measure = swap?.MeasureFor(unit, line.Amount) ?? new SubstituteMeasure(1.0, unit, null);
             var amount = Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio);
-            entries.Add(new ShoppingEntry("", name, amount, measure.Unit, null, [], false, recipe.Id, recipe.Title, false));
+            entries.Add(Used(name, amount, measure.Unit));
         }
 
         return entries;
+
+        ShoppingEntry Used(string name, double? amount, string? unit)
+        {
+            return new("", name, amount, unit, null, [], false, recipe.Id, recipe.Title, false);
+        }
     }
 
     /// <summary>
@@ -104,9 +135,6 @@ public static partial class Pantry
                 ? p with { Amounts = use.Taken.Count > 0 ? use.Left : p.Amounts, Opened = p.Opened ?? today }
                 : p)];
     }
-
-    private static bool Uses(PantryItem item, ShoppingEntry entry) =>
-        ShoppingList.KeyOf(entry.Name) == item.Key || PantryCoverage.Covers(item.Name, entry.Name.Trim());
 
     private static PantryUse TakeOut(PantryItem item, IReadOnlyList<ShoppingEntry> used)
     {

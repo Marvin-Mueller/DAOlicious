@@ -37,6 +37,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [own-photos.md](own-photos.md): recipe picture, photo strip and viewer
 - [step-media.md](step-media.md): step pictures and videos
 - [techniques.md](techniques.md): technique how-tos for tagged steps
+- [split-portion.md](split-portion.md): one pot, one portion taken out before a late line
 - [cooking-mode.md](cooking-mode.md): cooking mode and timers
 - [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines
 - [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
