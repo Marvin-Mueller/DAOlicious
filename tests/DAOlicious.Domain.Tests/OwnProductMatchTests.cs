@@ -37,6 +37,20 @@ public sealed class OwnProductMatchTests
     public void AnotherKind_DoesNot(string item, string product) => Assert.False(Matches(item, product));
 
     [Theory]
+    [InlineData("ohne")]
+    [InlineData("in")]
+    [InlineData("im")]
+    [InlineData("aus")]
+    [InlineData("an")]
+    [InlineData("auf")]
+    [InlineData("f\u00FCr")]
+    [InlineData("zum")]
+    [InlineData("zur")]
+    [InlineData("von")]
+    public void WhatFollowsAConnector_IsNotWhatTheProductIs(string connector) =>
+        Assert.False(Matches("Milch", $"Pulver {connector} Milch"));
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData(Scanned)]
@@ -49,5 +63,9 @@ public sealed class OwnProductMatchTests
         var found = OwnProductMatch.Find("Bio Hafermilch", Scanned, [Item("Milch"), Item("Hafermilch"), Item("Bio Milch")]);
 
         Assert.Equal(["HAFERMILCH", "BIO MILCH", "MILCH"], found.Select(i => i.Key));
+
+        var sameLength = OwnProductMatch.Find("Die Bio Milch", Scanned, [Item("Die Milch"), Item("Bio Milch")]);
+
+        Assert.Equal(["BIO MILCH", "DIE MILCH"], sameLength.Select(i => i.Key));
     }
 }
