@@ -122,7 +122,7 @@ public sealed partial class DiaryEndpointTests
     }
 
     /// <summary>What the recipes of the test DB know (lower-case canonical names as in production): tomato without traits, spinach, parmesan with milk; older flags only for "Altkäse".</summary>
-    private sealed class FoodCatalog : IIngredientCatalog
+    private sealed class FoodCatalog(FakeQuery? recipes) : IIngredientCatalog
     {
         private static readonly IReadOnlyList<IngredientInfo> All =
         [
@@ -132,7 +132,7 @@ public sealed partial class DiaryEndpointTests
             new("tomate", "Tomate", null, 1),
         ];
 
-        public IReadOnlyList<IngredientInfo> Ingredients(IReadOnlySet<string>? excludeIds = null) => All;
+        public IReadOnlyList<IngredientInfo> Ingredients(IReadOnlySet<string>? excludeIds = null) => recipes?.Failure is { } f ? throw f : All;
 
         public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
             IngredientCatalog.Find(All, query, language);

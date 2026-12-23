@@ -36,6 +36,10 @@ public sealed class SqliteIngredientCatalogTests : IDisposable
     }
 
     [Fact]
+    public void Ingredients_AreAllTheRecipesKnow_WithoutTheTrash() =>
+        Assert.Equal(["reis", "weizenmehl"], _query.Ingredients(new HashSet<string> { "gone" }).Select(i => i.CanonicalName));
+
+    [Fact]
     public void IngredientsOnlyInOlderRows_AreMarked_AndNeverGreenForAGlutenFreePerson()
     {
         var flour = _query.FindIngredient("Weizenmehl")!;

@@ -188,7 +188,8 @@ public static class IngredientCatalog
     /// Names to offer while a food is typed, in the chosen language and alphabetical, the most
     /// used ones when there are more than <paramref name="max"/>. Every name leads
     /// <see cref="Find"/> to an ingredient that passes <paramref name="offered"/>: one name can
-    /// stand for two ingredients, and the one in most recipes answers for it.
+    /// stand for two ingredients, and the one in most recipes answers for it. Collective entries
+    /// of the list ("Gemüse allgemein") are no single food and stay out.
     /// </summary>
     public static IReadOnlyList<string> TypedNames(IReadOnlyList<IngredientInfo> index, ContentLanguage language, Func<IngredientInfo, bool> offered, int max = 800)
     {
@@ -206,8 +207,9 @@ public static class IngredientCatalog
         }
 
         return [.. byUse
+            .Where(i => !IsCollective(i))
             .Select(i => Localize(i, language).DisplayName.Trim())
-            .Where(n => n.Length is >= MinQueryLength and <= MaxNameLength && answers.TryGetValue(Key(n), out var answer) && offered(answer))
+            .Where(n => n.Length is >= MinQueryLength and <= MaxNameLength && answers.TryGetValue(Key(n), out var answer) && !IsCollective(answer) && offered(answer))
             .DistinctBy(Key)
             .Take(max)
             .Order(StringComparer.CurrentCultureIgnoreCase)];
@@ -253,6 +255,8 @@ public static class IngredientCatalog
     /// <summary>A recipe line ingest did not flag: nothing on the list, only the person's own experience counts.</summary>
     private static FlaggedIngredientDto Unflagged(IngredientInfo info) => new(
         info.DisplayName, "Supporting", nameof(ToleranceClass.WellTolerated), [], false, nameof(LactoseLoad.None), null);
+
+    private static bool IsCollective(IngredientInfo info) => info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase);
 
     private static IEnumerable<string> Names(IngredientInfo info) =>
         [info.CanonicalName, Key(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Key)];

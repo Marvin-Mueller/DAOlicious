@@ -78,6 +78,12 @@ public sealed class IngredientCatalogTests
             IngredientCatalog.TypedNames(Index, new ContentLanguage(["en"]), _ => true));
 
     [Fact]
+    public void TypedNames_LeaveOutCollectiveEntries() =>
+        Assert.Equal(
+            ["Lauch"],
+            IngredientCatalog.TypedNames(IngredientCatalog.Build([([], [Line("gemüse allgemein"), Line("lauch")], false)]), ContentLanguage.Original, _ => true));
+
+    [Fact]
     public void TypedNames_KeepTheMostUsed_WhenThereAreTooMany() =>
         Assert.Equal(["Tomate"], IngredientCatalog.TypedNames(Index, ContentLanguage.Original, i => i.CanonicalName != "ei", max: 1));
 
