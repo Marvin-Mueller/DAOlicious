@@ -49,6 +49,9 @@ test('Order above the list, kept by search and filters', async ({ page }) => {
   await expect(page).toHaveURL(/sort=zeit/);
   await expect(sorts).toBeHidden();
   await expect(page.locator('.list-tools__sort')).toContainText('Schnellste zuerst');
+  // The cards glide first (filter-reflow.spec.ts). A tap that has to be repeated scrolls the page
+  // in between, and scrolling down hides the search row with its filter button.
+  await expect.poll(() => page.evaluate(() => document.documentElement.matches(':active-view-transition'))).toBe(false);
 
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   await page.locator('#filter-sheet label.chip', { hasText: 'Vegetarisch' }).click();
