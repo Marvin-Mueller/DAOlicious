@@ -68,6 +68,21 @@ public static class ShoppingDepartments
     }
 
     /// <summary>
+    /// Puts one department at a place of the walk (0 = first; past the end = last), the others
+    /// close up; an unknown key changes nothing. Returns the whole new order.
+    /// </summary>
+    public static IReadOnlyList<string> MoveTo(IEnumerable<string>? walkingOrder, string? key, int place)
+    {
+        List<string> order = [.. Complete(walkingOrder)];
+        if (key is not null && order.Remove(key))
+        {
+            order.Insert(Math.Clamp(place, 0, order.Count), key);
+        }
+
+        return order;
+    }
+
+    /// <summary>
     /// Plain guess of the department of an own entry ("Bio-Tomaten" -> produce) from the
     /// departments the ingest stored for ingredient names (<paramref name="known"/>: name ->
     /// key). A word of the entry that equals a known name, or starts with one of at least four

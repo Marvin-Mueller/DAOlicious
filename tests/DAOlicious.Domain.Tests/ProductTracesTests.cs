@@ -93,6 +93,19 @@ public class ProductTracesTests
         Assert.Equal(FoodTraits.Gluten, answer.AvoidedTraces);
     }
 
+    [Theory]
+    [InlineData(GlutenGrains.Rye)]
+    [InlineData(GlutenGrains.Barley | GlutenGrains.Oats)]
+    public void GlutenTrace_OfANamedGrain_IsNoWheat(GlutenGrains grains)
+    {
+        var wheat = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Wheat };
+        var gluten = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Gluten };
+        var facts = Facts(FoodTraits.Gluten) with { TraceGrains = grains };
+
+        Assert.False(ProductAnswer.For(facts, [wheat]).GlutenMayBeWheat);
+        Assert.Equal(FoodTraits.Gluten, ProductAnswer.For(facts, [gluten]).AvoidedTraces);
+    }
+
     [Fact]
     public void NutsTrace_CountsForSomeoneWhoAvoidsOneNut()
     {

@@ -58,7 +58,8 @@ must never be better than the data behind it (no medical promise).
    and counts as contained (`label_traces.py`). A note that the factory also processes an allergen
    ("Hergestellt in einem Betrieb, der auch Nüsse verarbeitet") is such a statement too. Traces of
    gluten are not traces of wheat: for someone who avoids wheat alone the answer says that they can
-   be, and the light stays. Recipes have no "may contain" list and never change.
+   be, and the light stays. When the statement names the grain ("Roggen", "Gerste", "Hafer") and leaves no other
+   open, `traces` holds `Rye`, `Barley` or `Oats` next to `Gluten`, and that note stays away. Recipes have no "may contain" list and never change.
 7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
    recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.

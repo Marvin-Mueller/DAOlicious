@@ -64,5 +64,6 @@
   "egg": { "icon": "egg" },
   "nut": { "icon": "acorn" },
   "fish": { "icon": "fish" },
-  "sprout": { "icon": "plant" }
+  "sprout": { "icon": "plant" },
+  "grip": { "icon": "dots-six-vertical" }
 }

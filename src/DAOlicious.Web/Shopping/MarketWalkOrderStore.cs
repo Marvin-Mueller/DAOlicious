@@ -218,7 +218,14 @@ public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null, Hou
     /// list shows (the learnt one while none was set by hand). Back at the default order the entry
     /// is removed, so later changes to the default reach this market again.
     /// </summary>
-    public void Move(string? marketId, string? department, bool up)
+    public void Move(string? marketId, string? department, bool up) =>
+        Change(marketId, order => ShoppingDepartments.Move(order, department, up));
+
+    /// <summary>Puts a department at a place of the market's order (dragged there), else as <see cref="Move"/>.</summary>
+    public void MoveTo(string? marketId, string? department, int place) =>
+        Change(marketId, order => ShoppingDepartments.MoveTo(order, department, place));
+
+    private void Change(string? marketId, Func<IReadOnlyList<string>?, IReadOnlyList<string>> move)
     {
         if (string.IsNullOrWhiteSpace(marketId))
         {
@@ -230,8 +237,7 @@ public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null, Hou
         {
             var all = Load();
             var current = all.FirstOrDefault(o => o.MarketId == marketId)?.Departments ?? learned;
-            var next = ShoppingDepartments.Move(current, department, up);
-            Save(all, marketId, next);
+            Save(all, marketId, move(current));
         }
     }
 
