@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// "Take one portion out" on the shopping list (docs/plans/split-portion.md stage 2b): with the split
+/// "Take one portion out" on the shopping list (docs/features/split-portion.md): with the split
 /// picked, the original is bought for the others' share and the substitute for the affected share,
 /// by portion weights.
 /// </summary>

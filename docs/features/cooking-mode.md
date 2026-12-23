@@ -22,6 +22,8 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    recipe page leaves out (no substitute, not load-bearing:
    `LeftOutLines.IndexesOf`) are not laid out or ticked off here either and are
    named under the list ("Weggelassen: …"); as written (`?version=original`) they stay.
+   A portion taken out for somebody ([split-portion.md](split-portion.md)) is said at the top of
+   the step that adds the line; the line shows the others' amount and what the portion gets.
 2. **Static first**: without JavaScript the page is a list of all steps in large type,
    back/next are anchors. `js/cooking.js` turns it into one step per screen (buttons, swipe or a sideways trackpad gesture,
    arrow keys; the step sits in the URL hash via `replaceState`, so "back" leaves the

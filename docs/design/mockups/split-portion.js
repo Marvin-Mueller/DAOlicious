@@ -1,4 +1,4 @@
-// Mock-up of "One pot, two portions" (docs/plans/split-portion.md): Robin avoids lactose, the
+// Mock-up of "One pot, two portions" (docs/features/split-portion.md): Robin avoids lactose, the
 // others do not, and the crème fraîche goes into the pan late (step 4), so Robin's portion can be
 // taken out before. Not shipped code: it rewrites the live page in the browser so the mock-up uses
 // the real tokens and components. Render: start the app with demo data (skill check-ui), open

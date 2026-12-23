@@ -246,6 +246,28 @@ public sealed partial class AppRecipeContentTests
         };
     }
 
+    [Fact]
+    public async Task PortionTakenOut_ShowsAtItsLine_WhenAnotherProblemHasNoLine()
+    {
+        PersonProfile[] people = [new("a", "Alex", new(false, false, true)), new("r", "Robin", new(false, true, true))];
+        var cream = new FlaggedIngredientDto("Sahne", "Supporting", "WellTolerated", [], false, "High", null, Contains: ["Milk"], CanonicalName: "sahne");
+        var recipe = (TestData.MakeDetail(TestData.ValidId, Verdict.Yellow) with
+        {
+            Ingredients = [new RecipeIngredientDto("200 ml Sahne", "sahne", 200, "ml", "Supporting", Split: new SplitPoint(1, SplitKind.Pot))],
+            Flags = [cream, cream with { DisplayName = "Kapern", CanonicalName = "kapern" }],
+            SplitPicks = ["sahne"],
+        }).EvaluatedFor([.. people.Select(p => p.Settings)]);
+        var parameters = Parameters(recipe);
+        parameters[nameof(RecipeContent.People)] = people;
+
+        var html = await RenderAsync(recipe, parameters);
+
+        Assert.Contains("100 ml", html, StringComparison.Ordinal);
+        Assert.Contains("Für Robin: ohne Sahne.", html, StringComparison.Ordinal);
+        var unmarked = html[html.IndexOf("data-testid=\"unmarked\"", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("Sahne", unmarked[..unmarked.IndexOf("</p>", StringComparison.Ordinal)], StringComparison.Ordinal);
+    }
+
     private static async Task<string> RenderAsync(RecipeDetail recipe, MeasureSystem system = MeasureSystem.Metric, double factor = 1.0,
         string? version = null, OwnVersionNote? own = null, string? note = null, IReadOnlyList<StoredHomemadeLink>? homemade = null) =>
         await RenderAsync(recipe, Parameters(recipe, factor, version, own, note, homemade), system);
