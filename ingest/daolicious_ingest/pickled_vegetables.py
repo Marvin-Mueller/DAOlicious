@@ -59,10 +59,11 @@ _TIME = (
     r"\s*(?:(?:-|bis)\s*\d+\s*)?(?:min(?:uten?)?|stunden?|std|h|tagen?|tage?|nacht)\b\.?|nacht\b|kurz\b)"
     r"(?:\s+lang\b)?"
 )
-_CUT = (
+_CUT_INTO = (
     r"in\s+(?:(?:fein|d(?:ü|ue)nn|dick|klein|grob|gro(?:ss|ß)|halb)e\s+)?"
-    r"(?:ringe|streifen|scheiben|w(?:ü|ue)rfel|st(?:ü|ue)cke|stifte|spalten)\s+"
+    r"(?:ringe|streifen|scheiben|w(?:ü|ue)rfel|st(?:ü|ue)cke|stifte|spalten)\b"
 )
+_CUT = rf"{_CUT_INTO}\s+"
 _STEP = (
     rf"(?:(?:dann|danach|anschlie(?:ß|ss)end|wieder|gut|leicht|kurz|fein|grob|klein|d(?:ü|ue)nn)\s+|{_CUT})*"
     r"(?:ab(?:getropft|gegossen|gesp(?:ü|ue)lt|geschreckt|gek(?:ü|ue)hlt)|ausge(?:dr(?:ü|ue)ckt|presst)"
@@ -108,7 +109,7 @@ _HARMLESS = (
 )
 _LAID_IN_HARMLESS_RE = re.compile(
     rf"\s+(?:{_TIME}\s+)?(?:(?:mit\s+{_HARMLESS}\s+)?i[nm]|mit)\s+{_HARMLESS}"
-    rf"(?:\s*(?:,|\b(?:und|oder)\b|&|\+|\bmit\b)\s*{_HARMLESS})*",
+    rf"(?:\s*(?:,|\b(?:und|mit)\b)\s*{_HARMLESS})*",
     re.IGNORECASE,
 )
 _LAID_IN_A_FOOD_RE = re.compile(
@@ -116,19 +117,39 @@ _LAID_IN_A_FOOD_RE = re.compile(
     rf"(?:\s+{_TIME})?(?=\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s)",
     re.IGNORECASE,
 )
+# Every way to join two foods, a choice too: whichever it is, the line has to be rated for both.
+# Written as "und" before anything else is read, so no pattern below misses one of them.
+_JOINING = (
+    r"(?:und\s*/\s*oder|oder|bzw\.?|beziehungsweise|respektive|resp\.?|alternativ|ersatzweise|wahlweise"
+    r"|sowie|plus|u\.)(?=\s)(?:\s+(?:auch|alternativ|ersatzweise|wahlweise)(?=\s))?"
+)
+_JOINING_RE = re.compile(
+    rf"(?<= ){_JOINING}|(?<![-\s]) ?[&+] ?(?=\w)"
+    r"|(?<=[^\W\d_]) ?/ ?(?=[^\W\d_])|(?<=[^\W\d_]{3}) ?/ ?(?=\d)",
+    re.IGNORECASE,
+)
+_JOINED_BRACKET_RE = re.compile(rf"\(\s*(?:{_JOINING}|und(?=\s)|[&+/])\s*([^()]+)\)", re.IGNORECASE)
 # "1 Gurke und 1 Zwiebel, eingelegt": the words behind the comma speak of both.
 _JOINED_IN_FRONT_RE = re.compile(
-    r"(?<!-)(?:\s+(?:und|oder|sowie|mit)\s+|\s*[&+]\s*)"
+    r"(?<!-)\s+(?:und|mit)\s+"
     r"(?P<amount>(?:(?:\d[\d.,/]*|[¼½¾])\s*(?:[^\W\d_]+\.?\s+)?)?)$",
     re.IGNORECASE,
 )
+# "In Joghurt oder in Sojasauce" names a second medium, "und in Ringe geschnitten" a step.
+_IN_ANOTHER_RE = re.compile(
+    rf"(?<=\bund )(?!{_CUT_INTO})i[nm] (?=(?:{_AMOUNT}|{_QUALITY})*+[\w-]+"
+    r"(?:\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s))",
+    re.IGNORECASE,
+)
+# The brackets of "in Essig (oder Buttermilch) eingelegt" offer another medium, no other food.
+_MEDIUM_IN_FRONT_RE = re.compile(r",[^,()]*\bi[nm] [^,()]*\([^()]*\) *eingelegt", re.IGNORECASE)
 _LAST_FOOD_RE = re.compile(rf"(?<![\w-])(?P<food>(?:{_DESCRIBING})*{_VEGETABLE})$", re.IGNORECASE)
 # "Kleine und grosse Zwiebeln" are one food.
 _ONLY_DESCRIBING_RE = re.compile(rf"(?:^|(?<=[\s,]))(?:{_DESCRIBING})+$", re.IGNORECASE)
 _FIRST_DESCRIBING_RE = re.compile(
     rf"^(?:{_DESCRIBING})*(?:und|oder|bis)\s+(?={_DESCRIBING})", re.IGNORECASE
 )
-_AND_MORE_RE = re.compile(r"^\s*(?:(?:und|oder|sowie|plus|mit)\s|[&+])\s*", re.IGNORECASE)
+_AND_MORE_RE = re.compile(r"^\s*(?:und|mit)\s+", re.IGNORECASE)
 _IN_FRONT_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?:{_IN_MEDIUM})?{_HOW}eingelegte[nmrs]?\s+(?:{_DESCRIBING})*"
     rf"(?P<food>{_VEGETABLE})",
@@ -205,19 +226,32 @@ def pickled_in_front(text: str, written: str) -> str | None:
     return _pickled(match).lower()
 
 
-def pickle_in_a_list(text: str, written: str) -> str:
+def joined_with_and(line: str) -> str:
+    """The line with every joining word, "/" and "(oder …)" written as "und"."""
+    line = _JOINED_BRACKET_RE.sub(r" und \1 ", " ".join(line.split()))
+    return " ".join(_JOINING_RE.sub(" und ", line).split())
+
+
+def offers_another_medium(line: str, name: str) -> bool:
+    """Is what a pickled vegetable's line offers in brackets only what it lies in?"""
+    return pickled_vegetable(name) is not None and _MEDIUM_IN_FRONT_RE.search(line) is not None
+
+
+def pickle_in_a_list(text: str, written: str) -> str | None:
     """The line with how its vegetable was pickled or soaked written in front, for reading a list.
+
+    None for a line without such a vegetable. Both texts come from ``joined_with_and``.
 
     "Zwiebeln, eingelegt in Essig, Zucker und Salz, Tomaten" lists onions and tomatoes, so what
     pickles goes with the onions. Milk or wine is a food of its own and stays in the list.
     """
     match = _IN_A_LIST_RE.search(text)
     if match is None:
-        return text
+        return None
     soaked = only_soaked(written)
     front = text[: match.start()]
     food = match["food"] if soaked else _pickled(match)
-    behind = text[match.end() :]
+    behind = _IN_ANOTHER_RE.sub("", text[match.end() :])
     if laid := _LAID_IN_HARMLESS_RE.match(behind):
         behind = behind[laid.end() :]
     elif laid := _LAID_IN_A_FOOD_RE.match(behind):

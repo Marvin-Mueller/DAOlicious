@@ -31,7 +31,11 @@ from daolicious_ingest.comma_lists import (
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
-from daolicious_ingest.pickled_vegetables import pickle_in_a_list
+from daolicious_ingest.pickled_vegetables import (
+    joined_with_and,
+    offers_another_medium,
+    pickle_in_a_list,
+)
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
@@ -301,8 +305,15 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     alternative = _bracket_alternative(remainder)
     marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), remainder)
     in_list = _drop_parens(mark_lactose_free(marked))
-    if listed := listed_foods(pickle_in_a_list(in_list, remainder), _name_in_list):
+    joined = joined_with_and(remainder)
+    pickled = pickle_in_a_list(_drop_parens(mark_lactose_free(joined)), joined)
+    if listed := listed_foods(pickled or in_list, _name_in_list):
         name = listed
+    elif pickled:
+        # As a choice each option would be rated by its name alone, without what it lies in.
+        name = _canonicalise(joined)
+    elif offers_another_medium(remainder, name):
+        pass
     elif name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
     elif choice := _written_choice(remainder):

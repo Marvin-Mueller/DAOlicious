@@ -44,8 +44,9 @@ internal static partial class PickledVegetables
     private const string InPicklingMedium =
         $@"(?:i[nm]\s+(?:{BesideMedium}\s*(?:,|und|&|\+)\s*)*{Medium}(?:\s*(?:,|und|&|\+)\s*(?:{Medium}|{BesideMedium}))*\s+)?";
 
-    private const string Vegetable = @"[^\s,]*(?<food>(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|(?<mixture>gem(?:ü|ue)se)|"
-        + FoodInMedium.VegetablesInVinegar + ")";
+    /// <summary>The shared list has the onions too; read twice, the time for a line of joined onions doubles with each one.</summary>
+    private const string Vegetable = @"[^\s,]*(?<food>(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|(?<mixture>gem(?:ü|ue)se)|(?!zwiebel)(?:"
+        + FoodInMedium.VegetablesInVinegar + "))";
 
     // "Eingelegte Gurken und Zwiebeln": the word in front says it of both, or each has its own.
     [GeneratedRegex($@"^{Describing}{InPicklingMedium}{Pickling}eingelegte[nmrs]?\s+{Describing}{Vegetable}(?:(?:\s*(?:,|&|\+)\s*|\s+(?:und|sowie)\s+)(?:eingelegte[nmrs]?\s+)?{Describing}{Vegetable})*$", RegexOptions.CultureInvariant)]

@@ -96,6 +96,15 @@ public sealed class PickleSubstitutionTests
         Assert.True(fresh.NotWhenDefining);
     }
 
+    [Fact]
+    public void ManyJoinedOnions_AreReadAtOnce()
+    {
+        var name = "eingelegte " + string.Concat(Enumerable.Repeat("zwiebeln und ", 40)) + "xyz";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        _ = Kb.LookupProfile(name, name);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"took {watch.Elapsed}");
+    }
+
     [Theory]
     [InlineData("paprika")]
     [InlineData("weisse zwiebel")]

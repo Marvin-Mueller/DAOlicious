@@ -272,6 +272,25 @@ class TestParseIngredientCanonicalName:
             ("2 Zwiebeln, eingelegt in Wasser oder Milch", "zwiebel und milch"),
             ("2 Zwiebeln, eingelegt in Essig oder Öl", "eingelegte zwiebeln"),
             (
+                "2 Zwiebeln, eingelegt in Milch (oder Sojadrink)",
+                "zwiebel und milch und sojadrink",
+            ),
+            ("2 Zwiebeln, eingelegt in Sesamöl (oder Olivenöl)", "eingelegte zwiebeln"),
+            (
+                "2 Zwiebeln (oder Schalotten), eingelegt in Sesamöl",
+                "eingelegte zwiebeln und eingelegte schalotten",
+            ),
+            ("2 Zwiebeln, in Sesamöl (oder Joghurt) eingelegt", "eingelegte zwiebeln"),
+            ("2 Gurken, eingelegt (oder Kapern)", "eingelegte gurken und kapern"),
+            ("eingelegte Gurken (oder Kapern)", "eingelegte gurken oder kapern"),
+            ("2 rote/gelbe Paprika, eingelegt in Sesamöl", "eingelegte gelbe paprika"),
+            ("Zucchini, eingelegt in Bier oder Sahne", "eingelegte zucchini und bier und sahne"),
+            (
+                "2 Zwiebeln, eingelegt in Joghurt oder in Sojasauce",
+                "zwiebel und joghurt und sojasauce",
+            ),
+            ("2 Zwiebeln, eingelegt in Buttermilch und in Ringe", "zwiebel und buttermilch"),
+            (
                 "1 Gurke und 1 Zwiebel, eingelegt in Essig",
                 "eingelegte gurke und eingelegte zwiebel",
             ),
@@ -323,6 +342,24 @@ class TestParseIngredientCanonicalName:
     def test_preserved_form_after_the_noun_names_the_food(self, line, name):
         # Smoked or dried food is another histamine entry than the fresh one.
         assert parse_ingredient(line).name == name
+
+    @pytest.mark.parametrize(
+        "joining",
+        (
+            *(" und ", " oder ", " sowie ", " plus ", " bzw. ", " beziehungsweise ", " und/oder "),
+            *(" & ", " + ", "+", "/", " / ", " oder auch ", ", oder ", " alternativ "),
+        ),
+    )
+    def test_every_joining_word_keeps_the_foods_on_both_sides_of_it(self, joining: str) -> None:
+        for line, name in (
+            ("2 Zwiebeln, eingelegt in Joghurt{}Sojasauce", "zwiebel und joghurt und sojasauce"),
+            (
+                "Zucchini{}Paprika, eingelegt in Sesamöl",
+                "eingelegte zucchini und eingelegte paprika",
+            ),
+        ):
+            if "," not in joining or line.startswith("2"):
+                assert parse_ingredient(line.format(joining)).name == name
 
     def test_unlisted_food_or_other_qualifier_keeps_the_comma_rule(self):
         assert parse_ingredient("2 Zitronen, eingelegt").name == "zitrone"

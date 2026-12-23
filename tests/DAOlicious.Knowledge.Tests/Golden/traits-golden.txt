@@ -1014,6 +1014,24 @@ etwas blaue Lebensmittelfarbe          => - ; -
 1 Gurke und 1 Zwiebel, eingelegt in Essig => Fructans ; Mustard, Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Essig und Zucker => Fructans ; Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Branntweinessig => Fructans ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Milch (oder Sojadrink) => BirchPollenFoods, Fructans, Milk, Nickel, Soy ; Gos ; H=Avoid
+2 Zwiebeln, eingelegt in Milch (oder Wasser) => Fructans, Milk ; -
+2 Gurken, eingelegt in Joghurt (oder Sojasauce) => Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Joghurt/Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Buttermilch bzw. Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Sesamöl (oder Olivenöl) => Fructans, Sesame ; - ; H=Avoid
+2 Zwiebeln bzw. Schalotten, eingelegt in Sesamöl => Fructans, Sesame ; - ; H=Avoid
+200 g Zucchini/Paprika, eingelegt in Sesamöl => Nightshades, Sesame ; - ; H=Avoid
+200 g Zucchini / Paprika, eingelegt in Erdnussöl => GrassPollenFoods, Nightshades, Peanut ; - ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Senf => Fructans, Mustard ; - ; H=Avoid
+Karotten/Sellerie, eingelegt in Malzessig => BirchPollenFoods, Celery, Gluten, MugwortPollenFoods ; Wheat ; H=Avoid
+2 Zwiebeln, eingelegt in Sojasauce (oder Tamari) => Fructans, Gluten, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Sojasauce/Tamari => Fructans, Gluten, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Essig => Fructans ; Mustard, Sulphites ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Weissweinessig => Fructans ; Mustard, Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Essig (oder Sojasauce) => Fructans, Gluten, Nickel, Soy, Wheat ; Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Joghurt oder Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Buttermilch oder Tomatensaft => Fructans, GrassPollenFoods, Milk, Nightshades ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---
