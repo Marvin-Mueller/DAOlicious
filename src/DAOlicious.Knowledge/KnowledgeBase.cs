@@ -58,7 +58,7 @@ public sealed partial class KnowledgeBase(
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         return AlternativesOf(canonicalName) is { } alternatives
-            ? EitherOrProfile(alternatives)
+            ? EitherOrProfile(alternatives, rawText)
             : SingleProfile(canonicalName, rawText);
     }
 
@@ -257,7 +257,7 @@ public sealed partial class KnowledgeBase(
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         return AlternativesOf(canonicalName) is { } alternatives
-            ? EitherOrSubstitutions(canonicalName, alternatives, context)
+            ? EitherOrSubstitutions(canonicalName, alternatives, rawText, context)
             : SingleSubstitutions(canonicalName, rawText, context);
     }
 
