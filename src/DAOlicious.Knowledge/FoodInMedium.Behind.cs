@@ -67,7 +67,7 @@ public static partial class FoodInMedium
 
     /// <summary>
     /// "eier hart gekocht" → "eier" and "gekocht". The food keeps at least one word, and there are no
-    /// states when that word names no food ("frisch gekocht").
+    /// states when that word names no food ("frisch gekocht") or the cook picks one ("tomaten frisch oder getrocknet").
     /// </summary>
     private static (string Food, IReadOnlyList<string> States) StatesBehind(string name)
     {
@@ -92,7 +92,7 @@ public static partial class FoodInMedium
         }
 
         var food = string.Join(' ', words[..end]);
-        return states.Count == 0 || HowDoneWords.Contains(food) ? (name, []) : (food, states);
+        return states.Count == 0 || HowDoneWords.Contains(food) || food.EndsWith(" oder", StringComparison.Ordinal) ? (name, []) : (food, states);
     }
 
     /// <summary>
@@ -137,10 +137,18 @@ public static partial class FoodInMedium
     [GeneratedRegex(@"\s(?:mit|ohne|plus|sowie|samt|nebst|[+/–-])\s", RegexOptions.CultureInvariant)]
     private static partial Regex SecondFood();
 
-    /// <summary>The food in front of a pack or state, or empty when the name has neither.</summary>
+    /// <summary>
+    /// The food in front of a pack or state, or empty when the name has neither. A cut counts too: in "haselnüsse
+    /// gehackt oder gemahlen" the nuts are ground.
+    /// </summary>
     private static string BareFood(string name)
     {
         var bare = StatesBehind(OutOfPack().Replace(name, string.Empty)).Food;
+        while (bare.LastIndexOf(' ') is > 0 and var end && OnlyState().IsMatch(bare[(end + 1)..]))
+        {
+            bare = StatesBehind(bare[..end]).Food;
+        }
+
         return bare == name ? string.Empty : bare;
     }
 
@@ -196,7 +204,14 @@ public static partial class FoodInMedium
         var name = TrailingPreparation().Replace(LeftOut().Replace(medium, string.Empty), string.Empty);
         if (InMedium().Match(name) is { Success: true } line)
         {
-            return SaysNoFood(line.Groups["food"].Value) ? PackBehindMedium(line.Groups["medium"].Value) : string.Empty;
+            // "Zwiebeln im Glas in Öl": the pack may also stand in front of the liquid.
+            var (front, behind) = (line.Groups["food"].Value, line.Groups["medium"].Value);
+            if (SaysNoFood(front) && PackBehindMedium(behind) is { Length: > 0 } pack)
+            {
+                return pack;
+            }
+
+            name = front;
         }
 
         var last = name.Split(' ')[^1];
@@ -218,6 +233,10 @@ public static partial class FoodInMedium
 
     /// <summary>True for "rindfleisch in rotwein", whose foods are rated one by one.</summary>
     internal static bool NamesMedium(string name) => MediumOf(name) is not null;
+
+    /// <summary>"poulet in scheiben" → "poulet"; any other name stays.</summary>
+    internal static string InFrontOfMedium(string name) =>
+        NamesMedium(name) ? InMedium().Match(name.Trim()).Groups["food"].Value : name;
 
     /// <summary>The name without the states, cuts and pack that end it.</summary>
     internal static string WithoutTrailing(string name)

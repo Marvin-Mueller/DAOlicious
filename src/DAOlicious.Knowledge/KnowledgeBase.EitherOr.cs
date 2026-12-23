@@ -38,8 +38,9 @@ public sealed partial class KnowledgeBase
 
         var written = canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         // "lachs mit basilikum frisch oder geräuchert": two states of what is on the line, not two foods. "In der dose oder
-        // tiefgekühlt" must be split, or what the food lies in and the state would be read as one medium.
-        var isMediumOrState = FoodInMedium.NamesMedium(written[0]) && written.Skip(1).All(FoodInMedium.IsState);
+        // tiefgekühlt" must be split, or what the food lies in and the state would be read as one medium. Not so with a food
+        // behind the medium ("mozzarella in scheiben mit tomaten frisch oder getrocknet"), whose states they are.
+        var isMediumOrState = FoodInMedium.NamesMedium(FoodInMedium.BehindLastMit(written[0])) && written.Skip(1).All(FoodInMedium.IsState);
         if (WithWord().IsMatch(canonicalName) && written.Skip(1).All(OnlyDescribes) && !isMediumOrState)
         {
             return null;

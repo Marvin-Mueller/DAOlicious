@@ -100,9 +100,10 @@ public sealed partial class KnowledgeBase
             return choices.Length < 2 ? [food] : FoodInMedium.Alternatives(choices);
         }
 
-        // "lachs frisch oder geräuchert" keeps its states, "basilikum weisse oder grüne" would hide its food behind them.
+        // "lachs frisch oder geräuchert" and "lachs mariniert oder tk" keep their states, "basilikum weisse oder grüne"
+        // would hide its food behind them.
         return choices.Skip(1).All(OnlyDescribes) && PreparationWords.Split(food).Words.Count == 0
-            ? [string.Join(' ', choices[0].Split(' ').Reverse().SkipWhile(OnlyDescribes).Reverse())]
+            ? [string.Join(' ', choices[0].Split(' ').Reverse().SkipWhile(w => OnlyDescribes(w) && !PreparationWords.Describes(w)).Reverse())]
             : [food];
     }
 
@@ -111,10 +112,11 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "rindfleisch mit rosmarin getrocknet": it is open whether the state at the end is said of the seasoning or of
-    /// the food in front, so that one is rated with it too.
+    /// the food in front, so that one is rated with it too. In "poulet in scheiben mit butter getrocknet" it is said of
+    /// the poultry, not of its slices.
     /// </summary>
     private IEnumerable<string> WithStateBehind(string food, IReadOnlyList<string> state) =>
-        state.Count == 0 ? [] : WithItsPreparation($"{food} {string.Join(' ', state)}");
+        state.Count == 0 ? [] : WithItsPreparation($"{FoodInMedium.InFrontOfMedium(food)} {string.Join(' ', state)}");
 
     /// <summary>
     /// The food of a text that ends in what was done to it ("mehl gesiebt" → "mehl"), none when it names no food

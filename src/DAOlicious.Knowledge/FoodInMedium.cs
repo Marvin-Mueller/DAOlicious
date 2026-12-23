@@ -45,7 +45,8 @@ public static partial class FoodInMedium
         RegexOptions.CultureInvariant)]
     private static partial Regex InMedium();
 
-    [GeneratedRegex($@"(?:\s+(?:{Prepared}))+$", RegexOptions.CultureInvariant)]
+    /// <summary>Not behind "oder": "parmesan frisch oder gehackt" would end in a bare "oder".</summary>
+    [GeneratedRegex($@"(?<!\soder)(?:\s+(?:{Prepared}))+$", RegexOptions.CultureInvariant)]
     private static partial Regex TrailingPreparation();
 
     [GeneratedRegex($@"^(?<front>.*?)\b(?:{Prepared})e[nmrs]?\s+\p{{L}}", RegexOptions.CultureInvariant)]
@@ -159,7 +160,7 @@ public static partial class FoodInMedium
         PreparedFood().Match(medium) is { Success: true } prepared
             && BehindLastMit(prepared.Groups["front"].Value).Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(w => !OnlyDescribes().IsMatch(w));
 
-    private static string BehindLastMit(string front) => $" {front}".Split(" mit ")[^1];
+    internal static string BehindLastMit(string front) => $" {front}".Split(" mit ")[^1];
 
     /// <summary>
     /// True when the line says behind the medium that the food was pickled or marinated ("Zwiebeln in
@@ -209,7 +210,7 @@ public static partial class FoodInMedium
             {
                 // This is the key to look up, where the last word carries the name; StateBehind builds the shown one.
                 var stem = state.Groups["stem"].Value;
-                result.Add(stem.Length > 0 ? $"{stem}e {food}" : $"{alternative} {food}");
+                result.Add(stem.Length > 0 ? WithStateInFront($"{stem}e", food) : $"{alternative} {food}");
                 continue;
             }
 
@@ -249,9 +250,18 @@ public static partial class FoodInMedium
     {
         ArgumentNullException.ThrowIfNull(alternative);
         return alternative.Split(' ', 2) is [var first, var food] && OnlyState().Match(first).Groups["stem"] is { Success: true } stem
-            ? $"{food}, {stem.Value}"
+            ? $"{food.Replace($"{With}{first} ", With, StringComparison.Ordinal)}, {stem.Value}"
             : alternative;
     }
+
+    private const string With = " mit ";
+
+    /// <summary>
+    /// "Reis mit Rindfleisch in Streifen oder getrocknet": it is open which food the state is said of, so each gets it
+    /// and the stricter one counts.
+    /// </summary>
+    private static string WithStateInFront(string state, string food) =>
+        $"{state} {food.Replace(With, $"{With}{state} ", StringComparison.Ordinal)}";
 
     /// <summary>
     /// True for a medium that is no food to choose instead. Only the name itself counts: "Lachs in

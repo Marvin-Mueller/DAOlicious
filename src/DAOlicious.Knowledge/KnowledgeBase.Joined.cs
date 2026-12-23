@@ -240,6 +240,14 @@ public sealed partial class KnowledgeBase
         return foods;
     }
 
+    /// <summary>
+    /// "Tomaten mit Buchweizen in Öl": what lies in the oil is two foods side by side, and a swap for one leaves the
+    /// other in the dish. The cut of a food ("in Streifen vom Rind") brings nothing of its own.
+    /// </summary>
+    private List<LineFood> SplitFurther(List<LineFood> foods) =>
+        [.. foods.Where(f => !FoodInMedium.IsCutOfTheFood(f.Name))
+            .SelectMany(f => FoodsSideBySide(f.Name) is { Count: > 1 } several ? several : [f])];
+
     private IEnumerable<string> ReadingsOf(LineFood food) =>
         (food.Readings.Count > 0 ? food.Readings : WithItsPreparation(food.Name)).Prepend(food.Name).Distinct();
 
