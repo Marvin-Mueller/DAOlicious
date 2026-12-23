@@ -166,7 +166,9 @@ test('Menus: a button at the left edge keeps its menu on screen', async ({ page 
   const menu = page.locator('#ds-more');
   await expect(menu).toBeVisible();
   await expect.poll(() => menu.evaluate(el => getComputedStyle(el).transform)).toBe('none');
-  expect((await menu.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+  // On the desktop the navigation rail stays free too.
+  const start = await page.locator('#main').evaluate(el => el.getBoundingClientRect().left);
+  expect((await menu.boundingBox())!.x).toBeGreaterThanOrEqual(start);
 });
 
 test('Menus: in a low window the menu keeps to the room beside its button and scrolls inside', async ({ page }) => {

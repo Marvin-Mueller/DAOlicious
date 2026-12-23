@@ -24,7 +24,10 @@
         // has no size before it opens: its width is the one of css/more-menu.css.
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
         const width = Math.min(16 * rem, window.innerWidth - 32);
-        const right = Math.max(gap, Math.min(window.innerWidth - b.right, window.innerWidth - width - gap));
+        // Beside the navigation rail (desktop) it opens to the right instead of over the rail.
+        const start = document.querySelector('.main')?.getBoundingClientRect().left ?? 0;
+        const edge = start > 0 && b.right - width < start ? b.left + width : b.right;
+        const right = Math.max(gap, Math.min(window.innerWidth - edge, window.innerWidth - width - gap));
         menu.style.setProperty('--menu-right', `${right}px`);
         menu.style.setProperty('--menu-top', below ? `${b.bottom + gap}px` : 'auto');
         menu.style.setProperty('--menu-bottom', below ? 'auto' : `${window.innerHeight - b.top + gap}px`);
