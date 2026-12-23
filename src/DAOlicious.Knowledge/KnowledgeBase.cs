@@ -287,10 +287,11 @@ public sealed partial class KnowledgeBase(
 
         var food = FoodToSwap(canonicalName);
         var curated = Curated(food, context);
-        if (foods.Count > 1)
+        var sideBySide = foods.Count > 1 ? foods : FoodsSideBySide(food);
+        if (sideBySide.Count > 1)
         {
             curated = [.. curated
-                .Select(s => SettlingOnlyItsFood(s, foods, f => Curated(f, context).Any(c => c.ToDisplay == s.ToDisplay)))
+                .Select(s => SettlingOnlyItsFood(s, sideBySide, f => Curated(f, context).Any(c => c.ToDisplay == s.ToDisplay), keepLactose: foods.Count < 2))
                 .OfType<Substitution>()];
         }
 
