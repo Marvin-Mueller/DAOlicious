@@ -575,7 +575,8 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
   `<EmptyArt>`. Static. New scenes only in that component and in `/design`.
 - **Things feel physical:** what lands (a check box, a switch knob, a started timer chip)
   uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`. The check mark
-  itself draws from left to right (`--ease-out`), only as the answer to a tap. Pages and
+  itself draws from left to right (`--ease-out`) on the tap; a tick put back as the page
+  opens is simply there (`.shop-item--restored`). Pages and
   sheets have weight too: they slide and rise instead of popping, and a sheet follows the
   finger when swiped down (Motion, Glass).
 - **Space, not lines:** content floats on soft cards over a slightly deeper page tone, and
