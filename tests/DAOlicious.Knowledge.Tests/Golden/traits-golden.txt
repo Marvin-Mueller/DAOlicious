@@ -2206,3 +2206,13 @@ Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, Mug
 4 Süßkartoffel-Puffer                  => - ; Gluten, Fructans, Wheat, Egg
 4 Zucchinipuffer                       => - ; Gluten, Fructans, Wheat, Egg, Milk
 8 Puffer                               => - ; Nightshades, Gluten, Fructans, Wheat, Egg, Milk
+# --- cooked foods, brands and plant products next to meat words (plant-meat-lines) ---
+2 Zwiebeln, angebraten                  => Fructans ; -
+200 g Tofu, angebraten                  => Soy, Nickel, BirchPollenFoods ; -
+300 g Tofu-Hack, angebraten             => Soy, Nickel, BirchPollenFoods ; -
+400 g Hackfleisch, angebraten           => Meat ; MammalMeat, Pork
+100 g Sonnenblumen, Hack                => Meat ; MammalMeat, Pork
+200 g Quorn Hack Speck                  => Egg, Meat, MammalMeat, Pork ; Gluten, Milk, Wheat
+200 g Tofu Hackfleisch vom Weiderind    => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
+4 Würstchen aus Soja                    => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+4 Würstchen (aus Soja)                  => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk

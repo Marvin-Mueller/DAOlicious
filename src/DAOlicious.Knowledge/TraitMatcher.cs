@@ -150,7 +150,7 @@ public sealed partial class TraitMatcher
         var joined = Fold(JoinHyphens(written));
         var shape = LineShape.Of(name, line);
         shape = shape with { HasAsides = shape.HasAsides || somethingFollows };
-        var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, canonicalContent, rawContent);
+        var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, name, line);
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)
             || IsMixtureOfPurposeBake(f, all, text, canonicalContent, rawContent));
