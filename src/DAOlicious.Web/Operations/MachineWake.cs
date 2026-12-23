@@ -28,49 +28,61 @@ public sealed class MachineWake(TimeProvider time)
     private readonly Lock _gate = new();
     private DateTimeOffset? _lastSeen;
     private DateTimeOffset _wokenAt;
-    private bool _pageSeen;
+    private TimeSpan _clockLag;
+    private bool _pageOpened;
 
     /// <summary>
-    /// Notes a request. True when it is a page load that the machine had to wake up or start for.
+    /// Notes a request. True when it has to wait for the machine: it woke it or came right
+    /// behind, or nobody has opened a page since the start (<see cref="PageOpened"/>).
     /// </summary>
     /// <param name="request">Any request, the health probe included.</param>
-    /// <param name="isPage">Whether it asks for a page (<see cref="RequestTimings.AreaOf"/>).</param>
-    public bool Arrives(HttpRequest request, bool isPage)
+    public bool Arrives(HttpRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var at = ArrivalOf(request);
         lock (_gate)
         {
+            var at = ArrivalOf(request);
             if (_lastSeen is not { } last || at - last > Silence)
             {
                 _wokenAt = at;
             }
 
-            _lastSeen = _lastSeen > at ? _lastSeen : at;
-            if (!isPage)
-            {
-                return false;
-            }
+            // Also when that is earlier: one wrong time from outside must not hide later sleeps.
+            _lastSeen = at;
+            return !_pageOpened || (at - _wokenAt).Duration() <= WakeWindow;
+        }
+    }
 
-            var first = !_pageSeen;
-            _pageSeen = true;
-            return first || (at - _wokenAt).Duration() <= WakeWindow;
+    /// <summary>
+    /// A person got a page (<see cref="UsageCounting.IsOpenedPage"/>), so its compiling is paid
+    /// for. The deploy's smoke test, live streams and copies stored ahead do not count: they
+    /// would use up the mark before anyone opens a page.
+    /// </summary>
+    public void PageOpened()
+    {
+        lock (_gate)
+        {
+            _pageOpened = true;
         }
     }
 
     /// <summary>
     /// The proxy's clock where it is ahead: right after a resume the machine's own clock can
-    /// still stand at the moment it was suspended, which would hide the sleep.
+    /// still stand at the moment it was suspended, which would hide the sleep. Requests that
+    /// bypass the proxy (the health probe) are moved by the lag it showed last.
     /// </summary>
     private DateTimeOffset ArrivalOf(HttpRequest request)
     {
         var now = time.GetUtcNow();
-        return request.Headers[ArrivalHeader].ToString() is ['t', '=', .. var micros]
+        if (request.Headers[ArrivalHeader].ToString() is ['t', '=', .. var micros]
             && long.TryParse(micros, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
             && value / 1000 is var ms
-            && ms > now.ToUnixTimeMilliseconds()
-            && ms < (now + MaxClockLag).ToUnixTimeMilliseconds()
-                ? DateTimeOffset.FromUnixTimeMilliseconds(ms)
-                : now;
+            && ms < (now + MaxClockLag).ToUnixTimeMilliseconds())
+        {
+            var lag = DateTimeOffset.FromUnixTimeMilliseconds(ms) - now;
+            _clockLag = lag > TimeSpan.Zero ? lag : TimeSpan.Zero;
+        }
+
+        return now + _clockLag;
     }
 }

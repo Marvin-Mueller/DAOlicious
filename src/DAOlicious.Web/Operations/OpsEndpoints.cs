@@ -57,7 +57,8 @@ public static class OpsEndpoints
                 usage = new { months = usage.Months(), neverUsed = usage.NeverUsed(UsageCounting.Known(endpoints)) },
                 // What the browser measured per area (LCP, INP, CLS at the 75th percentile, WebVitals);
                 // slow = over the good limit with enough views, the ops check's alarm list.
-                // coldLcp = loads that had to wait for the machine to wake, never counted as slow.
+                // coldLcp = loads that had to wait for the machine or were answered from the device's
+                // copy because the server took too long, never counted as slow.
                 vitals = new
                 {
                     limits = new { minViews = WebVitals.MinViews, lcpMs = WebVitals.GoodLcpMs, inpMs = WebVitals.GoodInpMs },
@@ -97,7 +98,7 @@ public static class OpsEndpoints
 
         // One page view's browser measures (js/connection.js), sent once the page is left or hidden,
         // or the start times of the installed app, sent once it is open.
-        _ = app.MapPost("/ops/vitals", async (HttpContext ctx, WebVitals vitals, AppLaunches launches, CancellationToken ct) =>
+        _ = app.MapPost("/ops/vitals", async (HttpContext ctx, WebVitals vitals, AppLaunches launches, EndpointDataSource endpoints, CancellationToken ct) =>
         {
             // Checked before the body is read, so a large post is never parsed. Errors carry a
             // short body, so the status code pages do not re-execute them as a page.
@@ -126,7 +127,7 @@ public static class OpsEndpoints
             {
                 launches.Record(area, launch);
             }
-            else if (area is not null)
+            else if (area is not null && UsageCounting.HasPage(endpoints, area))
             {
                 vitals.Record(area, report!.Lcp, report.Inp, report.Cls, report.Cold);
             }

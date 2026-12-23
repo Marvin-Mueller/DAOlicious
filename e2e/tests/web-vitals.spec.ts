@@ -65,6 +65,27 @@ for (const [mark, cold] of [['cold', true], ['', false]] as const) {
   });
 }
 
+test('a stored page shown after a long wait for the server does not count as a slow page', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone run only');
+  await page.goto('/shopping', { waitUntil: 'load' });
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.reload({ waitUntil: 'load' }); // the service worker keeps a copy
+  // Any change makes the copy outdated: the next look at the page asks the server first.
+  await context.route('**/some-change', route => route.fulfill({ status: 204 }));
+  await page.evaluate(() => fetch('/some-change', { method: 'POST' }));
+  await context.route('**/shopping', async route => {
+    await new Promise(resolve => setTimeout(resolve, 8000)); // longer than NETWORK_WAIT_MS
+    await route.continue().catch(() => { /* the page is closed by then */ });
+  });
+  await page.goto('/shopping', { waitUntil: 'load' });
+
+  const beacon = page.waitForRequest(r => r.url().endsWith('/ops/vitals') && r.method() === 'POST');
+  await page.locator('a[href="/diary"]').first().click();
+  const report = (await beacon).postDataJSON() as { path: string; lcp: number; cold: boolean };
+  expect(report).toMatchObject({ path: '/shopping', cold: true });
+  expect(report.lcp).toBeGreaterThan(5000);
+});
+
 type Launch = { area: string; ttfb: number | null; fcp: number | null; ready: number | null };
 
 // The home-screen app on the iPhone says so through navigator.standalone. Every load keeps what

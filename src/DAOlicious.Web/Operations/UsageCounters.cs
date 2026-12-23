@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Microsoft.AspNetCore.Components.Endpoints;
 using Microsoft.AspNetCore.Routing.Patterns;
 
 namespace DAOlicious.Web.Operations;
@@ -164,6 +165,37 @@ public static class UsageCounting
     }
 
     /// <summary>
+    /// A page a person got to see: no form post, no data for the app, no redirect, no copy
+    /// stored ahead, not the sign-in page and not the automated checks.
+    /// </summary>
+    /// <param name="context">The request, its response about to start.</param>
+    /// <param name="area">Its area (<see cref="RequestTimings.AreaOf"/>).</param>
+    public static bool IsOpenedPage(HttpContext context, string area)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return HttpMethods.IsGet(context.Request.Method)
+            && context.Response.StatusCode is >= 200 and < 300
+            && !IsExcluded(area)
+            && !IsPrefetch(context.Request)
+            && context.GetEndpoint()?.Metadata.GetMetadata<ComponentTypeMetadata>() is not null
+            && !Security.AgentAccessMiddleware.IsAgent(context);
+    }
+
+    /// <summary>True when the app has a page in this area, so made-up paths can be told apart.</summary>
+    /// <param name="endpoints">The app's routes.</param>
+    /// <param name="area">The area to look for (<see cref="RequestTimings.AreaOf"/>).</param>
+    public static bool HasPage(EndpointDataSource endpoints, string area)
+    {
+        ArgumentNullException.ThrowIfNull(endpoints);
+        return !IsExcluded(area) && endpoints.Endpoints
+            .OfType<RouteEndpoint>()
+            .Any(e => e.Metadata.GetMetadata<ComponentTypeMetadata>() is not null && AreaOf(e.RoutePattern) == area);
+    }
+
+    private static string? AreaOf(RoutePattern pattern) =>
+        RequestTimings.AreaOf(new PathString("/" + (pattern.RawText ?? "").TrimStart('/')));
+
+    /// <summary>
     /// A page that answered, or an action that went through: the app's form posts end in a
     /// redirect (302 as well as 303), so any redirect of a non-GET request counts, unless it
     /// sends the person to sign in. Sign-in and invite pages are not features.
@@ -225,9 +257,8 @@ public static class UsageCounting
     {
         foreach (var endpoint in endpoints.Endpoints.OfType<RouteEndpoint>())
         {
-            var raw = endpoint.RoutePattern.RawText ?? "/";
-            if (IsExcluded(RequestTimings.AreaOf(new PathString(raw.StartsWith('/', StringComparison.Ordinal) ? raw : "/" + raw)))
-                || raw.Equals("/Error", StringComparison.OrdinalIgnoreCase))
+            if (IsExcluded(AreaOf(endpoint.RoutePattern))
+                || (endpoint.RoutePattern.RawText ?? "/").Equals("/Error", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }

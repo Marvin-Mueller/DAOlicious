@@ -80,6 +80,31 @@ public sealed class WebVitalsTests : IDisposable
     }
 
     [Fact]
+    public void OnlyTheNewestViewsDecide_SoAPageMadeFasterLeavesTheList()
+    {
+        var vitals = New();
+        Repeat(vitals, 30, "/week", 4000, null);
+        Repeat(vitals, 10, "/week", 900, null);
+        Assert.Equal(new SlowVital("/week", "lcp", 4000, 2500, WebVitals.JudgedViews), Assert.Single(vitals.Slow()));
+
+        Repeat(vitals, 5, "/week", 900, null);
+
+        Assert.Empty(vitals.Slow());
+        Assert.Equal(45, vitals.Areas().Single().Lcp!.Count);
+    }
+
+    [Fact]
+    public void OldReadingsLeaveTheFileWhenTheAppStarts()
+    {
+        New().Record("/week", 3000, null, null);
+        _clock.Advance(TimeSpan.FromDays(WebVitals.DaysKept));
+
+        _ = New();
+
+        Assert.Equal("{}", File.ReadAllText(FilePath));
+    }
+
+    [Fact]
     public void SlowListsBothMeasures_FurthestOverItsLimitFirst()
     {
         var vitals = New();

@@ -69,7 +69,8 @@
     const viewOf = path => ({ path, lcp: null, inp: null, cls: null, tapped: false });
     let view = viewOf(first);
 
-    // The server marks a page it had to wake up for (MachineWake.cs); that wait is not the page's.
+    // Marked by the server when the page woke it (MachineWake.cs) and by the service worker when it
+    // gave up waiting and showed its copy (sw.js, afterWaiting); neither wait is the page's.
     const cold = performance.getEntriesByType?.('navigation')[0]?.serverTiming?.some(t => t.name === 'cold') ?? false;
 
     const watch = (type, onEntry, options = {}) => {

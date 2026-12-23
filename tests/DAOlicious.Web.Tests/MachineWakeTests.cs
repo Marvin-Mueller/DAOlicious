@@ -56,7 +56,7 @@ public sealed class MachineWakeTests
         _ = Page();
         _clock.Advance(TimeSpan.FromMinutes(20));
 
-        Assert.False(_wake.Arrives(Request(), isPage: false));
+        _ = Other();
         Assert.True(Page());
     }
 
@@ -72,6 +72,29 @@ public sealed class MachineWakeTests
         Assert.False(Page());
     }
 
+    [Fact]
+    public void AProbeAfterTheLaggingClockShowedIsNoSecondWake()
+    {
+        _ = Page();
+        _ = Page(arrived: _clock.GetUtcNow().AddMinutes(34));
+        Probe(minutes: 3);
+
+        Assert.False(Page(arrived: _clock.GetUtcNow().AddMinutes(34)));
+    }
+
+    [Fact]
+    public void AWrongTimeFromOutsideDoesNotHideLaterSleeps()
+    {
+        _ = Page();
+        _ = Page(arrived: _clock.GetUtcNow().AddHours(23));
+        _clock.Advance(TimeSpan.FromSeconds(30));
+        Assert.False(Page(arrived: _clock.GetUtcNow()));
+
+        _clock.Advance(TimeSpan.FromMinutes(20));
+
+        Assert.True(Page(arrived: _clock.GetUtcNow()));
+    }
+
     [Theory]
     [InlineData("t=")]
     [InlineData("yesterday")]
@@ -83,22 +106,29 @@ public sealed class MachineWakeTests
         _ = Page();
         _clock.Advance(TimeSpan.FromSeconds(30));
 
-        Assert.False(_wake.Arrives(Request(header), isPage: true));
+        Assert.False(Open(Request(header)));
     }
 
     private void Probe(int minutes)
     {
         for (var i = 0; i < minutes; i++)
         {
-            Assert.False(_wake.Arrives(Request(), isPage: false));
+            _ = Other();
             _clock.Advance(TimeSpan.FromMinutes(1));
         }
     }
 
+    private bool Other() => _wake.Arrives(Request());
+
     private bool Page(DateTimeOffset? arrived = null) =>
-        _wake.Arrives(
-            Request(arrived is { } at ? "t=" + (at.ToUnixTimeMilliseconds() * 1000).ToString(CultureInfo.InvariantCulture) : null),
-            isPage: true);
+        Open(Request(arrived is { } at ? "t=" + (at.ToUnixTimeMilliseconds() * 1000).ToString(CultureInfo.InvariantCulture) : null));
+
+    private bool Open(HttpRequest request)
+    {
+        var cold = _wake.Arrives(request);
+        _wake.PageOpened();
+        return cold;
+    }
 
     private static HttpRequest Request(string? arrival = null)
     {

@@ -204,17 +204,27 @@ public static class RequestTimingMiddleware
         return app.Use(async (context, next) =>
         {
             var area = RequestTimings.AreaOf(context.Request.Path);
-            var cold = wake.Arrives(context.Request, isPage: area is not null && HttpMethods.IsGet(context.Request.Method));
+            var cold = wake.Arrives(context.Request);
             if (area is null)
             {
                 await next(context).ConfigureAwait(false);
                 return;
             }
 
-            if (cold)
+            // Only now is it known who asked and whether a page came of it.
+            context.Response.OnStarting(() =>
             {
-                context.Response.Headers["Server-Timing"] = MachineWake.Mark;
-            }
+                if (UsageCounting.IsOpenedPage(context, area))
+                {
+                    wake.PageOpened();
+                    if (cold)
+                    {
+                        context.Response.Headers["Server-Timing"] = MachineWake.Mark;
+                    }
+                }
+
+                return Task.CompletedTask;
+            });
 
             var start = Stopwatch.GetTimestamp();
             try
