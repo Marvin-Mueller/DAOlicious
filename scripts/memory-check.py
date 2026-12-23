@@ -111,7 +111,10 @@ def save_recipe(number: int) -> None:
     def saved() -> bool:
         ended = re.findall(r"\(SaveDraft\) finished: (\w+)", docker("logs", NAME))
         if ended.count("Succeeded") < len(ended):
-            sys.exit("::error::Saving a recipe failed, perhaps for lack of memory.")
+            sys.exit(
+                "::error::Saving a recipe failed. "
+                f"Lowest free memory: {status()['memory']['lowestLast24Hours'] // 2**20} MB."
+            )
         return len(ended) > number
 
     wait_for("Saving a recipe", 60, saved)

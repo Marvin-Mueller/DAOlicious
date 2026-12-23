@@ -319,7 +319,10 @@ jobs:
       # Changes to code alone build no image here: the deploy runs the same check on every image.
       - if: steps.scope.outputs.docker == 'true'
         name: Enough memory left, and a frozen app comes back
+        # The full food lists are private (ADR 0016); the deploy checks with them.
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lxcfs
           sudo systemctl restart lxcfs || systemctl status lxcfs --no-pager
-          python3 scripts/memory-check.py daolicious:ci --recovery
+          python3 scripts/memory-check.py daolicious:ci --recovery \
+            --env DAOLICIOUS_SIGHI_CACHE=/app/data/sighi-demo.json \
+            --env DAOLICIOUS_NUTRITION_TABLE=/app/data/nutrition-demo.json
