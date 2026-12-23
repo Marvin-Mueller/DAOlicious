@@ -1,0 +1,4 @@
+/* From src/DAOlicious.Web/Locales (HomeGlanceTests compares them): the names in the list of widgets, and what a widget says until the app has sent its words. */
+"Today.Title" = "Today";
+"Nav.Shopping" = "Shopping";
+"Widget.OpenApp" = "Open the app to see it here.";

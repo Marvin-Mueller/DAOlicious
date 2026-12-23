@@ -4,6 +4,7 @@ import WidgetKit
 
 /// A running cooking timer on the lock screen, in StandBy and in the Dynamic Island. The ring itself is
 /// the system's own alarm screen.
+@available(iOS 26.1, *)
 struct CookTimerActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: AlarmAttributes<CookTimer>.self) { context in
@@ -33,6 +34,7 @@ struct CookTimerActivity: Widget {
 }
 
 /// The parts of the alarm that are drawn.
+@available(iOS 26.1, *)
 struct Running {
     let label: LocalizedStringResource
     /// Nil once the timer rings.
@@ -53,6 +55,7 @@ struct Running {
 }
 
 /// Label, time left and a bar that empties.
+@available(iOS 26.1, *)
 struct TimerCard: View {
     @Environment(\.colorScheme) private var scheme
     let timer: Running
@@ -79,6 +82,7 @@ struct TimerCard: View {
     }
 }
 
+@available(iOS 26.1, *)
 struct TimeLeft: View {
     let timer: Running
 
@@ -93,6 +97,7 @@ struct TimeLeft: View {
     }
 }
 
+@available(iOS 26.1, *)
 struct TimerRing: View {
     let timer: Running
 
