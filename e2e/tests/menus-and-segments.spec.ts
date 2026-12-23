@@ -83,13 +83,14 @@ test('Segments in an open sheet: the sheet stays, only the knob moves', async ({
   await page.goto('/profile?sheet=darstellung');
   const sheet = page.locator('.settings-sheet:popover-open');
   await expect(sheet).toBeVisible();
-  const themes = '.settings-sheet:popover-open nav[aria-labelledby="theme-heading"]';
-  await expect(page.locator(`${themes} > .segmented__knob`)).toBeVisible();
-  await sheet.getByRole('link', { name: 'Dunkel' }).click();
-  await expect(sheet.getByRole('link', { name: 'Dunkel' })).toHaveAttribute('aria-current', 'page');
+  // Plain texts; light or dark is the one choice that spreads over the page (page-motion.spec).
+  const texts = '.settings-sheet:popover-open nav[aria-labelledby="plain-heading"]';
+  await expect(page.locator(`${texts} > .segmented__knob`)).toBeVisible();
+  await page.locator(texts).getByRole('link', { name: 'Einfach' }).click();
+  await expect(page.locator(texts).getByRole('link', { name: 'Einfach' })).toHaveAttribute('aria-current', 'page');
   await expect(sheet).toBeVisible();
   await expect.poll(async () =>
-    JSON.stringify(await box(page, `${themes} > .segmented__knob`)) === JSON.stringify(await box(page, `${themes} > [aria-current="page"]`))).toBe(true);
+    JSON.stringify(await box(page, `${texts} > .segmented__knob`)) === JSON.stringify(await box(page, `${texts} > [aria-current="page"]`))).toBe(true);
   expect(await page.evaluate(() => (window as unknown as MotionWindow).__moves)).toBe(0);
 });
 

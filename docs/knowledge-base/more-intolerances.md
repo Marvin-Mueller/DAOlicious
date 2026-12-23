@@ -91,8 +91,8 @@ contract change: use the `change-schema` skill, ADR for the amount class, bump
 without one the trait gets no threshold and stays as it is.
 
 **8a FODMAP groups.** Traits for the groups that are not covered yet: `Fructans` (wheat, rye,
-barley, onion, garlic, leek white, shallot, inulin/chicory root), `Gos` (legumes, cashew,
-pistachio), `Mannitol` (mushrooms, cauliflower, celery stalk, E 421). Excess fructose,
+barley, onion, garlic, leek white, shallot, inulin/chicory root, cashew, pistachio), `Gos`
+(legumes, cashew, pistachio), `Mannitol` (mushrooms, cauliflower, celery stalk, E 421). Excess fructose,
 sorbitol and lactose already exist. A diet-like choice "low FODMAP" on the person avoids all
 six groups at once; each group can also be picked alone. Substitutes where cooking allows:
 garlic-infused oil for garlic, the green of spring onion or leek for onion, lactose-free

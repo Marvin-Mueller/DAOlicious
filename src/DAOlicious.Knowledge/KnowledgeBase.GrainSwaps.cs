@@ -62,12 +62,14 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// Fructans come from the grain or from a food like onion, and a swap changes only one of the two:
-    /// a gluten-free one the grain ("<b>Zwiebel</b>brot" keeps its onion), any other one the food
-    /// ("<b>panierte</b> Zwiebelringe" keep their breading, unless the line calls it gluten-free).
-    /// It does not solve fructans the other side of the line still brings.
+    /// Fructans come from the grain or from a food like onion or cashew, and a swap changes only one of them:
+    /// a gluten-free one the grain ("<b>Zwiebel</b>brot" keeps its onion), any other one its own food
+    /// ("<b>panierte</b> Zwiebelringe" keep their breading, unless the line calls it gluten-free, and
+    /// "Cashewkerne mit <b>Zwiebeln</b>" their onion). It does not solve fructans the rest of the line still
+    /// brings. A food with the same swap ("Cashewkerne und Pistazien") is replaced with it, and one that the line
+    /// only offers instead is not cooked (<see cref="OnlyInAlternative"/>).
     /// </summary>
-    private static Substitution WithFructansOfTheOtherSide(Substitution swap, TraitMatch line)
+    private Substitution WithFructansOfTheRest(TraitEntry source, Substitution swap, TraitMatch line, string text)
     {
         if (swap.LabelCheck || swap.Fixes is not { } fixes || !fixes.Traits.HasFlag(FoodTraits.Fructans))
         {
@@ -75,11 +77,28 @@ public sealed partial class KnowledgeBase
         }
 
         var changesGrain = fixes.Traits.HasFlag(FoodTraits.Gluten);
-        var otherSideHasFructans = (changesGrain || line.Contains.HasFlag(FoodTraits.Gluten))
-            && line.EntriesInLine.Any(e => !e.Grain.HasFlag(GrainRole.Purpose)
-                && e.Contains.HasFlag(FoodTraits.Fructans) && e.Contains.HasFlag(FoodTraits.Gluten) != changesGrain);
-        return otherSideHasFructans
+        var offeredInstead = OnlyInAlternative(swap.ToDisplay, swap.FromCanonical, text);
+
+        bool IsLeft(TraitEntry entry)
+        {
+            return entry.Contains.HasFlag(FoodTraits.Gluten)
+                ? !changesGrain && line.Contains.HasFlag(FoodTraits.Gluten)
+                : changesGrain || (entry.Key != source.Key && entry.Alternatives.All(a => a.ToDisplay != swap.ToDisplay)
+                    && !IsDishOf(entry, source) && !DescribesTheNut(entry, source, text));
+        }
+
+        return line.EntriesInLine.Any(e => !offeredInstead.Contains(e.Key) && !e.Grain.HasFlag(GrainRole.Purpose) && e.Contains.HasFlag(FoodTraits.Fructans) && IsLeft(e))
             ? swap with { Fixes = fixes with { Traits = fixes.Traits & ~FoodTraits.Fructans } }
             : swap;
     }
+
+    /// <summary>"Schnecken in <b>Knoblauch</b>-Kräuterbutter" is a dish whose fructans are those of the garlic in its name.</summary>
+    private static bool IsDishOf(TraitEntry dish, TraitEntry source) =>
+        dish.Mode == TraitMatchMode.Name && dish.Key.Split(' ') is { Length: > 1 } words && words.Contains(source.Key);
+
+    /// <summary>"Cashewmus (aus <b>Cashewkernen</b>)" names one food twice, "Cashewmus mit Cashewkernen" two.</summary>
+    private bool DescribesTheNut(TraitEntry other, TraitEntry source, string text) =>
+        (other.Contains & source.Contains & (FoodTraits.Cashew | FoodTraits.Pistachio)) != FoodTraits.None
+        && PartSeparatorRegex().Split(text).Select(p => traits.Match(p).EntriesInLine)
+            .All(p => p.All(e => e.Key != other.Key) || p.Any(e => e.Key == source.Key));
 }

@@ -51,6 +51,7 @@ public sealed class HouseholdStores
         PersonPhotos = new PersonPhotoStore(folder);
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
         Products = new ShoppingProductStore(folder);
+        Checked = new CheckedProductStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate, stamp);
         // A new line starts at the market its item is usually bought at (48b, 11c's memory).
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
@@ -130,6 +131,9 @@ public sealed class HouseholdStores
 
     /// <summary>"Our product" per item and market.</summary>
     public ShoppingProductStore Products { get; }
+
+    /// <summary>The products checked last in the scan sheet.</summary>
+    public CheckedProductStore Checked { get; }
 
     /// <summary>What is at home (pantry, docs/features/pantry.md).</summary>
     public PantryStore Pantry { get; }
