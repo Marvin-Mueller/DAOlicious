@@ -87,6 +87,21 @@ a porcini risotto), else false.
 - type: the kind of dish from the given list when it clearly is one, else null.
 - If the material is not a menu, return no dishes."""
 
+
+def dish_schema(line: dict[str, Any]) -> dict[str, Any]:
+    """Answer schema of one dish whose lines follow ``line`` (also used by ``plate_photo``)."""
+    return {
+        "type": "object",
+        "properties": {
+            "name": {"type": "string"},
+            "type": {"type": ["string", "null"], "enum": [*DISH_TYPES, None]},
+            "lines": {"type": "array", "items": line},
+        },
+        "required": ["name", "type", "lines"],
+        "additionalProperties": False,
+    }
+
+
 _LINE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -104,16 +119,7 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "language": {"type": "string"},
         "dishes": {
             "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "type": {"type": ["string", "null"], "enum": [*DISH_TYPES, None]},
-                    "lines": {"type": "array", "items": _LINE_SCHEMA},
-                },
-                "required": ["name", "type", "lines"],
-                "additionalProperties": False,
-            },
+            "items": dish_schema(_LINE_SCHEMA),
         },
     },
     "required": ["language", "dishes"],
@@ -225,6 +231,15 @@ def rating_request(menu: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def rate_dishes(request: dict[str, Any], *, cli_cmd: list[str] | None = None) -> dict[str, Any]:
+    """Run ``DAOlicious.Ingest.Cli rate-dishes``; ``DraftError("rating_failed")`` when it cannot."""
+    try:
+        cmd = [*(cli_cmd if cli_cmd is not None else default_cli_cmd()), "rate-dishes"]
+        return score_recipe(request, cli_cmd=cmd)
+    except (ScoreBridgeError, ValueError, OSError) as exc:  # OSError: no dotnet, no CLI build
+        raise DraftError("rating_failed", str(exc)) from exc
+
+
 def rate_menu(draft_dir: Path, *, cli_cmd: list[str] | None = None) -> dict[str, Any]:
     """Rate the reviewed ``menu.json`` like recipes and write ``dishes.json`` (contract v1).
 
@@ -241,11 +256,7 @@ def rate_menu(draft_dir: Path, *, cli_cmd: list[str] | None = None) -> dict[str,
         raise DraftError("rating_failed", str(exc)) from exc
     if not request["dishes"]:
         raise DraftError("not_menu")
-    try:
-        cmd = [*(cli_cmd if cli_cmd is not None else default_cli_cmd()), "rate-dishes"]
-        rated = score_recipe(request, cli_cmd=cmd)
-    except (ScoreBridgeError, ValueError, OSError) as exc:  # OSError: no dotnet, no CLI build
-        raise DraftError("rating_failed", str(exc)) from exc
+    rated = rate_dishes(request, cli_cmd=cli_cmd)
     (draft_dir / "dishes.json").write_text(
         json.dumps(rated, ensure_ascii=False, indent=2), encoding="utf-8"
     )
