@@ -80,4 +80,15 @@ public sealed class DiaryNutritionExportTests
     [Fact]
     public void Csv_RefusesAHeaderOfTheWrongWidth() =>
         Assert.Throws<ArgumentException>(() => DiaryNutritionExport.DaysCsv([], ["Day"]));
+
+    [Fact]
+    public void Meals_LeaveTheValuesOfAPhotoEstimateEmpty()
+    {
+        var guess = Meal(On(7), "Vom Foto", 700);
+        var span = new NutrientSpan(guess.Nutrition!.Values, guess.Nutrition.Values);
+
+        var meal = Assert.Single(DiaryNutritionExport.Meals([guess with { Nutrition = guess.Nutrition with { Estimate = span } }], ToLocal));
+
+        Assert.Equal(("Vom Foto", null), (meal.Title, meal.Nutrition));
+    }
 }

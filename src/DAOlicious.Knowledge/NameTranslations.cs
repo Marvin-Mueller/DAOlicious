@@ -58,6 +58,16 @@ public sealed class NameTranslations
             ? names
             : EitherOr(germanText);
 
+    /// <summary>Whether the German text itself has an entry, ignoring case.</summary>
+    public bool IsKnown(string german) => _names.Keys.Any(k => string.Equals(k, german, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The German texts whose translation into <paramref name="language"/> is <paramref name="text"/>, ignoring case, in a fixed order.</summary>
+    public IReadOnlyList<string> GermanFor(string text, string language) =>
+        [.. _names
+            .Where(n => n.Value.TryGetValue(language, out var name) && string.Equals(name, text, StringComparison.OrdinalIgnoreCase))
+            .Select(n => n.Key)
+            .Order(StringComparer.Ordinal)];
+
     /// <summary>
     /// "Zitrone oder Limette" (an either-or line, <see cref="KnowledgeBase.EitherOrNote"/>): the
     /// parts' translations joined with the language's "or", for every language that knows all parts.

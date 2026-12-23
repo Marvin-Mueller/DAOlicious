@@ -97,7 +97,7 @@ public sealed class DraftStorePlateTests : IDisposable
     {
         await using var photo = new MemoryStream([1, 2, 3]);
         return await _store.CreatePlateAsync(new DraftFile("teller.jpg", "image/jpeg", photo), "kim",
-            [new PlateRecipe("pasta", "Pasta", ["Zucchini"])], CancellationToken.None);
+            [new PlateRecipe("pasta", "Pasta", ["Zucchini"])], "de", CancellationToken.None);
     }
 
     [Fact]

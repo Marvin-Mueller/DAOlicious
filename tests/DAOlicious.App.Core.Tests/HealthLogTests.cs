@@ -362,4 +362,13 @@ public sealed class HealthLogTests : IDisposable
             return Task.FromResult(response);
         }
     }
+
+    [Fact]
+    public void ValuesEstimatedFromAPhoto_AreNoHealthMeal()
+    {
+        var values = Soup.Nutrition!;
+
+        Assert.NotNull(HealthMeal.Of(Soup));
+        Assert.Null(HealthMeal.Of(Soup with { Nutrition = values with { Estimate = new NutrientSpan(values.Values, values.Values) } }));
+    }
 }

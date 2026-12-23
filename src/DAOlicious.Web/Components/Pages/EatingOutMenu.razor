@@ -31,6 +31,10 @@
 
 @if (_menu is { } menu)
 {
+    @if (Reading.Enabled)
+    {
+        <PlatePhotoOut Problem="@PlateProblem" />
+    }
     <section class="section" aria-labelledby="menu-dishes">
         <h2 id="menu-dishes" class="section__title">@T["Menu.Dishes", LocalDate(menu.At)]</h2>
         <MenuRestaurantPick Menu="menu" Restaurants="_restaurants" />
@@ -44,7 +48,7 @@
                             <span class="verdict verdict--@(estimate.Answer == DishAnswer.ProbablyNot ? "stop" : "warn")">
                                 <span class="verdict__dot" aria-hidden="true"></span>@(estimate.Answer == DishAnswer.ProbablyNot ? T["Menu.ProbablyNot"] : T["Menu.Ask"])
                             </span>
-                            <span class="menu-dish__line hint">@WhyLine(estimate)</span>
+                            <span class="menu-dish__line hint">@DishWhy.Line(estimate, T)</span>
                             @foreach (var last in LastTimes(dish))
                             {
                                 <span class="menu-dish__line hint menu-dish__last">@(last.Tolerated ? T["Restaurants.LastTime.Ok", last.Person.Name] : T["Restaurants.LastTime.No", last.Person.Name])</span>
@@ -81,6 +85,7 @@ else
             <p class="hint">@T["Menu.Photo.Hint"]</p>
             <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
         </form>
+        <PlatePhotoOut Problem="@PlateProblem" />
     }
     else
     {
@@ -141,6 +146,8 @@ else
 
     [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
 
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Diary.PlateEndpoints.ProblemParam)] private string? PlateProblem { get; set; }
+
     private SavedMenu? _menu;
     private IReadOnlyList<Restaurant> _restaurants = [];
     private Restaurant? _restaurant;
@@ -191,19 +198,6 @@ else
 
     // Day the menu was read, in the household time zone, as everywhere else in the app (AudienceResolver holds it).
     private string LocalDate(DateTimeOffset at) => Audiences.ToLocal(at).ToString("d", T.Language.Culture);
-
-    private string WhyLine(DishEstimateResult estimate)
-    {
-        var described = estimate.Points.Where(p => !p.Likely).Select(p => p.Name).ToList();
-        var likely = estimate.Points.Where(p => p.Likely).Select(p => p.Name).ToList();
-        return (described.Count, likely.Count) switch
-        {
-            (0, 0) => T["Menu.Why.HowMade"],
-            (> 0, 0) => T["Menu.Why.Described", TextRef.List(described)],
-            (0, > 0) => T["Menu.Why.Likely", TextRef.List(likely)],
-            _ => T["Menu.Why.Both", TextRef.List(described), TextRef.List(likely)],
-        };
-    }
 
     private string? ProblemText => Problem switch
     {
