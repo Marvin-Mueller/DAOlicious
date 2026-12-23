@@ -99,16 +99,24 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// The word is itself the bake ("Apfelkuchen", "Vollkornbrot"), not what is left or cut of it ("Brotwürfel").
     /// The words in front of bread are listed, because many of them make it a food to buy ("Knäckebrot",
-    /// "Eiswaffel"). A word missing there keeps its gluten, which is the safe side.
+    /// "Eiswaffel"). A word missing there keeps its gluten, which is the safe side. So does a word that names the
+    /// gluten itself ("Dinkelbrot", "Zwiebacktorte"): nobody makes that from gluten-free flour.
     /// </summary>
     private bool IsMadeFromDough(string word)
     {
-        return Match(word, string.Empty).HeadEntries is { Count: > 0 } heads
+        return !GlutenGrainRegex().IsMatch(Fold(word))
+            && Match(word, string.Empty).HeadEntries is { Count: > 0 } heads
             && heads.All(e => e.Contains.HasFlag(FoodTraits.Gluten) && e is { Grain: GrainRole.None, Coating: false }
                 && FrontOf(e.Key) is { } front
                 && (BakesFromDough.Contains(e.Key)
-                    ? !BoughtBakeRegex().IsMatch(front)
+                    ? !BoughtBakeRegex().IsMatch(front) && !HoldsGluten(front)
                     : BreadsFromDough.Contains(e.Key) && (front.Length == 0 || FrontsOfBread.Contains(front))));
+
+        // A dough in front ("Biskuittorte") is what the flour becomes.
+        bool HoldsGluten(string front)
+        {
+            return Match(front, string.Empty).HeadEntries.Any(e => e.Contains.HasFlag(FoodTraits.Gluten) && e.Grain != GrainRole.Dough);
+        }
 
         string? FrontOf(string key)
         {
@@ -138,7 +146,7 @@ public sealed partial class TraitMatcher
     /// <summary>Bread and biscuits baked at home. What is mostly bought ("Zwieback", pasta) may be a food of its own.</summary>
     private static readonly HashSet<string> BreadsFromDough =
     [
-        "brot", "roggenbrot", "mischbrot", "fladenbrot", "magenbrot", "broetchen", "broetli", "buerli", "semmel", "schrippe",
+        "brot", "mischbrot", "fladenbrot", "magenbrot", "broetchen", "broetli", "buerli", "semmel", "schrippe",
         "weggen", "gipfeli", "croissant", "zopf", "brezel", "baguette", "parisette", "ciabatta", "focaccia", "grissini",
         "tortilla", "pita", "naan", "flammkuchen", "gebaeck", "backwaren", "muffin", "waffel", "keks", "guetzli",
         "lebkuchen", "pfefferkuchen",
@@ -146,7 +154,7 @@ public sealed partial class TraitMatcher
 
     private static readonly HashSet<string> FrontsOfBread =
     [
-        "weiss", "toast", "vollkorn", "weizen", "dinkel", "roggen", "misch", "bauern", "haus", "land", "hefe", "sauerteig",
+        "weiss", "toast", "vollkorn", "misch", "bauern", "haus", "land", "hefe", "sauerteig",
         "nuss", "walnuss", "koerner", "kartoffel", "kasten", "butter", "milch", "laugen", "sandwich", "burger", "hamburger",
         "party", "fruehstuecks", "sonntags", "weihnachts", "zwiebel", "oliven", "kraeuter", "knoblauch", "kuerbis",
         "bananen", "zucchini", "blaubeer", "rosinen", "mohn", "sesam", "mini",
@@ -305,9 +313,12 @@ public sealed partial class TraitMatcher
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MixRegex();
 
-    /// <summary>"<b>Fertig</b>kuchen", "<b>Eis</b>torte"</summary>
-    [GeneratedRegex("^(?:fertig|tiefkuehl|tk|gefrier|instant|eis|reis|baum|alt|rest)", RegexOptions.CultureInvariant)]
+    /// <summary>"<b>Fertig</b>kuchen", "<b>Eis</b>torte", "<b>Waffel</b>hörnchen"</summary>
+    [GeneratedRegex("^(?:fertig|tiefkuehl|tk|gefrier|instant|eis|reis|baum|alt|rest|waffel)", RegexOptions.CultureInvariant)]
     private static partial Regex BoughtBakeRegex();
+
+    [GeneratedRegex("(?<!buch-?)weizen|dinkel|roggen|gerste|emmer|einkorn|kamut|khorasan|triticale|gruenkern|griess", RegexOptions.CultureInvariant)]
+    private static partial Regex GlutenGrainRegex();
 
     [GeneratedRegex(@"teig(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DoughRegex();
