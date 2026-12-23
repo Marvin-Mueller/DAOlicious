@@ -370,7 +370,9 @@ Motion answers something the person just did or where they are going; it never d
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
-  tour step rising into place, progress. A loading placeholder (`<LoadingShape>`, a photo on
+  tour step rising into place, progress. A number a tap changed rolls to its new value, up when
+  it grew and down when it fell: mark its element `data-count-roll="<what it counts>"`
+  (`js/count-roll.js`; the number stands in the element's first text). A loading placeholder (`<LoadingShape>`, a photo on
   its way) breathes slowly while it waits: the one loop allowed, it ends with the content.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
@@ -382,7 +384,10 @@ Motion answers something the person just did or where they are going; it never d
   the new choice under the labels, the edge in the direction of travel first, without overshoot
   (`js/seg-knob.js`; a segment of links cross-fades the page around it, type `seg`; in an open
   sheet only the knob moves, except light or dark: the new look spreads in a circle from the
-  finger over the whole screen, type `theme`). Bars stay still while the page moves. Tabs
+  finger over the whole screen, type `theme`). After a filter or another order the
+  recipe cards that stay glide to their new place, dropped ones fade out, new ones fade in
+  (type `filter`, plus `from-sheet` when the choice was made in a sheet: they wait for it).
+  Bars stay still while the page moves. Tabs
   cross-fade and keep their scroll place; tapping the tab you are on scrolls to the top. In
   the installed app a swipe from the left edge goes back (`js/swipe-back.js`, 35 % or a
   flick); the browser keeps its own gesture there.
@@ -391,7 +396,7 @@ Motion answers something the person just did or where they are going; it never d
   person is reading.
 - **No:** fly-ins or staggered lists on page load, loops, decorative parallax, a slide on a
   tab change (tabs are places: only a short cross-fade), motion when only the same page
-  updates (filters, forms, "Heute für"), a cross-fade of the whole page (text ghosts).
+  updates (forms, search while typing, "Heute für"), a cross-fade of the whole page (text ghosts).
 - **Curves:** something that arrives takes `--ease-enter` (fast, then settles), the same thing
   leaving takes `--ease-exit` (gathers speed); a state change in place `--ease`, a glide
   (accordion, reflow, counting number) `--ease-soft`, a landing `--ease-spring`.

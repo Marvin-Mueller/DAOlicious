@@ -11,7 +11,7 @@
         <b class="plan-budget__title">@T["Plan.Cost.Rest"]</b>
         @if (Sum is { } sum)
         {
-            <span class="plan-budget__sum" data-testid="shop-cost">@T["Plan.Cost.Sum", Money(sum)]</span>
+            <span class="plan-budget__sum" data-testid="shop-cost" data-count-roll="@($"week-{MealPlanEndpoints.Iso(WeekStart)}")">@T["Plan.Cost.Sum", Money(sum)]</span>
         }
     }
     <p class="hint plan-budget__line" data-testid="plan-budget">
