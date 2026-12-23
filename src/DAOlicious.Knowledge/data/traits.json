@@ -439,6 +439,7 @@
     { "key": "kartoffelpuffer", "match": "part", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true, "alternativesOf": "kartoffelplaetzchen", "note": "Potato pancake, another word for Reibekuchen [KPF]" },
     { "key": "kartoffel puffer", "match": "word", "contains": ["Nightshades"], "may": ["Gluten", "Wheat", "Fructans", "Egg"], "together": true, "bake": true, "alternativesOf": "kartoffelplaetzchen" },
     { "key": "suesskartoffelpuffer", "match": "part", "may": ["Gluten", "Wheat", "Fructans", "Egg"], "bake": true, "note": "Like potato pancakes, but sweet potato is no nightshade" },
+    { "key": "suesskartoffel puffer", "match": "word", "may": ["Gluten", "Wheat", "Fructans", "Egg"], "together": true, "bake": true },
     { "key": "puffer", "match": "suffix", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true, "note": "Fried patty of grated vegetables or pulses, often with egg and flour, some with cheese" },
     { "key": "puffer", "match": "word", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High", "bake": true, "note": "Fried patty, usually of potato or vegetables" },
     { "key": "suesskartoffelplaetzchen", "match": "part", "may": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Like potato patties, but sweet potato is no nightshade" },
@@ -1035,7 +1036,7 @@
     { "key": "marshmallow fluff", "match": "word", "contains": ["Egg", "Fructose"], "may": ["Meat", "Pork"], "together": true },
     // Sugar-coated chocolate [SML]: Smarties hold wheat flour, milk powder and beeswax; other chocolate drops
     // differ in the coating (shellac, beeswax, gelatine), and "linse" in the name is only the shape.
-    { "key": "smarties", "match": "part", "contains": ["Milk", "Gluten", "Wheat", "Nickel", "Honey"], "may": ["Fructans", "Soy"], "lactose": "High", "alternativesOf": "schokolade", "note": "Chocolate drops with wheat flour in the coating [SML]" },
+    { "key": "smarties", "match": "part", "contains": ["Milk", "Gluten", "Wheat", "Nickel", "Honey"], "may": ["Fructans", "Soy"], "lactose": "High", "note": "Chocolate drops with wheat flour in the coating [SML]" },
     { "key": "schokolinse", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "alternativesOf": "schokolade", "note": "Chocolate drops, no lentils [SML]" },
     { "key": "schoko linse", "match": "word", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "together": true, "alternativesOf": "schokolade" },
     { "key": "schoko linsen", "match": "word", "contains": ["Milk", "Nickel"], "may": ["Soy", "Gluten", "Wheat", "Fructans", "TreeNuts", "Peanut", "Insects", "Honey", "Meat", "Pork"], "lactose": "High", "together": true, "alternativesOf": "schokolade" },
