@@ -78,7 +78,7 @@ _EGG = (
 # Beans that are no pulse here, however they are written: "Soja-Bohnen", "Kaffee Bohnen", savory.
 _BEAN = (
     r"(?:\b(?<!soja[\s-])(?<!kaffee[\s-])(?<!espresso[\s-])(?<!kakao[\s-])(?<!vanille[\s-])"
-    r"(?<!tonka[\s-])|acker|feuer|mungo?|kidney)bohne(?!n?-?(?:kraut|kaffee))"
+    r"(?<!tonka[\s-])|acker|azuki|adzuki|busch|dicke|feuer|kidney|lima|mungo?|sau|stangen|wachs)bohne(?!n?-?(?:kraut|kaffee))"
 )
 # Words of the statement -> traits. A single nut stands for "nuts", as in the tags. A single
 # pulse is stored as itself, never as "Legumes": that covers soy, peanut and lupin too, which the
@@ -114,7 +114,7 @@ _WORD_TRAITS = [
         (r"pinienkern", {"PineNuts"}),
         (r"h(?:ü|ue)lsenfr(?:ü|ue)cht", {"Legumes"}),
         (r"(?<!kicher)(?<!kicher[\s-])erbse", {"Pea"}),
-        (r"\blinse", {"Lentil"}),
+        (r"(?:\b|beluga|berg|teller)linse", {"Lentil"}),
         (r"kicher[\s-]?erbse", {"Chickpea"}),
         (_BEAN, {"Bean"}),
         (r"bockshornklee", {"Fenugreek"}),
@@ -122,13 +122,14 @@ _WORD_TRAITS = [
 ]
 # The plain name of an allergen ("Milch", "Haselnüssen", "Sojaprodukte"), unlike an ingredient
 # made from it ("Milchpulver"): only plain names tell a list of traces from the recipe going on.
-# Pulses are left out: they are common main ingredients, so without a verb they stay contained.
+# Single pulses are left out: they are common main ingredients, so without a verb they stay
+# contained.
 _PLAIN = re.compile(
     r"(?:(?:buch)?weizen|dinkel|gr(?:ü|ue)nkern|emmer|einkorn|kamut|roggen|gerste|hafer|gluten"
     r"|glutenhaltig|krebstier|krustentier|schalentier|weichtier|garnele|krabbe|hummer|muschel"
     rf"|(?:h(?:ü|ue)hner|voll)?ei|(?:tinten)?fisch|soja(?:bohne)?|milch|la[kc]tose|\w*{_NUT}"
     r"|mandel|(?:cashew|pinien)kern|cashew|pistazie|schalenfr(?:ü|ue|u)cht|schalenobst|sellerie"
-    r"|senf(?:saat|k(?:ö|oe)rner)?|sesam(?:samen|saat)?|sulfit|schwefeldioxid|lupine)"
+    r"|senf(?:saat|k(?:ö|oe)rner)?|h(?:ü|ue)lsenfr(?:ü|ue)cht|sesam(?:samen|saat)?|sulfit|schwefeldioxid|lupine)"
     r"(?:-|e[nrms]?|ern|n|s)?(?:-?(?:produkt|erzeugnis|bestandteil)\w*)?",
     re.IGNORECASE,
 )

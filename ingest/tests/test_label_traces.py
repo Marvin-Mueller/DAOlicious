@@ -49,6 +49,8 @@ from daolicious_ingest.products import split_label
         ("Reis. Kann Spuren von Sojabohnen enthalten", ["Reis"], {"Soy"}),
         ("Reis. Kann Spuren von Soja-Bohnen enthalten", ["Reis"], {"Soy"}),
         ("Reis. Kann Spuren von Hülsenfrüchten enthalten", ["Reis"], {"Legumes"}),
+        ("Reis. Kann Spuren von Buschbohnen enthalten", ["Reis"], {"Bean"}),
+        ("Reis. Kann Spuren von Berglinsen enthalten", ["Reis"], {"Lentil"}),
         ("Reis. Können Spuren von Nüssen enthalten", ["Reis"], {"TreeNuts"}),
         ("Reis. Kann Spuren enthalten von: Milch, Soja.", ["Reis"], {"Milk", "Soy"}),
         ("Reis. Spuren von Senf können nicht ausgeschlossen werden.", ["Reis"], {"Mustard"}),
@@ -112,6 +114,17 @@ def test_statement_is_read_and_cut_out(text, lines, named):
             "Reis, Spuren von Sellerie, Linsen, Erbsen, Bohnen",
             ["Reis", "Linsen", "Erbsen", "Bohnen"],
             {"Celery"},
+        ),
+        # "Hülsenfrüchte" is an allergen word, not a main ingredient: the list goes on behind it.
+        (
+            "Reis. Enthält Spuren von Hülsenfrüchten, Milch, Nüssen.",
+            ["Reis"],
+            {"Legumes", "Milk", "TreeNuts"},
+        ),
+        (
+            "Reis, Spuren von Milch, Hülsenfrüchten, Soja",
+            ["Reis"],
+            {"Milk", "Legumes", "Soy"},
         ),
         ("Reis, kann Spuren von Nüssen (enthält Milch)", ["Reis", "enthält Milch"], {"TreeNuts"}),
         (

@@ -484,18 +484,11 @@ Bean fisole
 Bean gruene bohne
 Bean gruene bohnen
 Bean keniabohne
-Bean moong daal
-Bean moong dal
-Bean moong dhal
-Bean mung daal
 Bean mung dal
-Bean mung dhal
 Bean prinzessbohne
 Bean speckbohne
 Bean stangenbohne
-Bean urad daal
 Bean urad dal
-Bean urad dhal
 Bean wachsbohne
 
 ## open: No substitute fixes BirchPollenFoods for these entries yet (carrot keeps its cross-reaction when cooked; dried fruit has no cooked form in common use; soy: a plant drink without soy; zwetsch is a word part, the names zwetschge and zwetschgen have the cooked swap).
@@ -574,9 +567,7 @@ Celery suppengemuese
 Celery suppengruen
 
 ## open: No substitute fixes Chickpea for these entries yet (another pulse would often do).
-Chickpea chana daal
 Chickpea chana dal
-Chickpea chana dhal
 Chickpea falafel
 Chickpea hommus
 Chickpea houmous
@@ -1470,12 +1461,8 @@ Gos bohne
 Gos borlotti
 Gos butterbohne
 Gos cannellini
-Gos chana daal
 Gos chana dal
-Gos chana dhal
-Gos daal
 Gos dal
-Gos dhal
 Gos erbse
 Gos erbsenmehl
 Gos erbsli
@@ -1492,25 +1479,14 @@ Gos kichererbsenmehl
 Gos linse
 Gos linsenhack
 Gos linsenmehl
-Gos masoor daal
 Gos masoor dal
-Gos masoor dhal
-Gos moong daal
-Gos moong dal
-Gos moong dhal
-Gos mung daal
 Gos mung dal
-Gos mung dhal
 Gos pistazieneis
 Gos sojabohne
 Gos sojamehl
 Gos erbsenprotein
-Gos toor daal
 Gos toor dal
-Gos toor dhal
-Gos urad daal
 Gos urad dal
-Gos urad dhal
 
 ## open: No substitute fixes GrassPollenFoods for these entries yet (tomato products outside a sauce).
 GrassPollenFoods caviar de tomate
@@ -1674,12 +1650,8 @@ Legumes brechbohne
 Legumes buschbohne
 Legumes butterbohne
 Legumes cannellini
-Legumes chana daal
 Legumes chana dal
-Legumes chana dhal
-Legumes daal
 Legumes dal
-Legumes dhal
 Legumes erbse
 Legumes erbsenhack
 Legumes erbsenprotein
@@ -1705,28 +1677,17 @@ Legumes kichererbsenmehl
 Legumes linse
 Legumes linsenhack
 Legumes linsenmehl
-Legumes masoor daal
 Legumes masoor dal
-Legumes masoor dhal
 Legumes methi
-Legumes moong daal
-Legumes moong dal
-Legumes moong dhal
-Legumes mung daal
 Legumes mung dal
-Legumes mung dhal
 Legumes prinzessbohne
 Legumes schabziger
 Legumes schabziger klee
 Legumes schabzigerklee
 Legumes speckbohne
 Legumes stangenbohne
-Legumes toor daal
 Legumes toor dal
-Legumes toor dhal
-Legumes urad daal
 Legumes urad dal
-Legumes urad dhal
 Legumes wachsbohne
 Legumes ziger klee
 Legumes zigerklee
@@ -1734,15 +1695,11 @@ Legumes zuckererbse
 Legumes zuckerschote
 
 ## open: No substitute fixes Lentil for these entries yet (another pulse would often do).
-Lentil daal
 Lentil dal
-Lentil dhal
 Lentil linse
 Lentil linsenhack
 Lentil linsenmehl
-Lentil masoor daal
 Lentil masoor dal
-Lentil masoor dhal
 
 ## open: No substitute fixes Lupin for these entries yet.
 Lupin lupine
@@ -2183,12 +2140,8 @@ Nickel pistazienmilch
 Nickel cashewmus
 Nickel cashewnuesse
 Nickel cashewnuss
-Nickel chana daal
 Nickel chana dal
-Nickel chana dhal
-Nickel daal
 Nickel dal
-Nickel dhal
 Nickel dose
 Nickel dosen
 Nickel dukkah
@@ -2243,21 +2196,10 @@ Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
 Nickel leckerli
-Nickel masoor daal
 Nickel masoor dal
-Nickel masoor dhal
-Nickel moong daal
-Nickel moong dal
-Nickel moong dhal
-Nickel mung daal
 Nickel mung dal
-Nickel mung dhal
-Nickel toor daal
 Nickel toor dal
-Nickel toor dhal
-Nickel urad daal
 Nickel urad dal
-Nickel urad dhal
 Nickel zuercherleckerli
 Nickel linse
 Nickel linsenhack

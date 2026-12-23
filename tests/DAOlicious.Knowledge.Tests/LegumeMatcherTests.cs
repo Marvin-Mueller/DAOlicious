@@ -59,4 +59,72 @@ public class LegumeMatcherTests
         Assert.Equal(FoodTraits.Legumes | FoodTraits.Pea, entry.Contains);
         Assert.Equal(FoodTraits.Legumes | LegumeKinds.All, Assert.Single(entry.Alternatives).FixesTraits);
     }
+
+    [Theory]
+    [InlineData("Kicher-Erbsen")]
+    [InlineData("Kicher Erbsen")]
+    [InlineData("Kicher - Erbsen")]
+    [InlineData("Kicher\u2011Erbsen, gekocht")]
+    [InlineData("Eintopf mit Kicher-Erbsen")]
+    public void ChickpeaInTwoParts_IsNoPea(string line)
+    {
+        Assert.Equal(FoodTraits.Chickpea, AnyKindOf(line));
+        Assert.Equal(FoodTraits.Chickpea, Matcher.Match(line, line).Contains & LegumeKinds.All);
+    }
+
+    [Theory]
+    [InlineData("Soja-Bohnen", FoodTraits.None)]
+    [InlineData("Soja Bohnen", FoodTraits.None)]
+    [InlineData("Soja, Bohnen", FoodTraits.Bean)]
+    [InlineData("Soja - Bohnen", FoodTraits.Bean)]
+    [InlineData("Soja-Bohnensprossen", FoodTraits.Bean)]
+    public void SoybeanInTwoParts_IsNoBean_ButTwoFoodsStay(string line, FoodTraits kinds)
+    {
+        Assert.True(Matcher.Match(string.Empty, line).Contains.HasFlag(FoodTraits.Soy));
+        Assert.Equal(kinds, AnyKindOf(line));
+    }
+
+    [Theory]
+    [InlineData("Kichererbsen-Dal", FoodTraits.Chickpea)]
+    [InlineData("Kicher-Erbsen-Dahl", FoodTraits.Chickpea)]
+    [InlineData("Mungbohnen Dal", FoodTraits.Bean)]
+    [InlineData("Rote-Linsen-Dal", FoodTraits.Lentil)]
+    [InlineData("Channa Dal", FoodTraits.Chickpea)]
+    [InlineData("Tur-Dal", LegumeKinds.Pulses)]
+    [InlineData("Arhar Daal", LegumeKinds.Pulses)]
+    // Two foods, or a vegetable in the dal: the lentils stay.
+    [InlineData("Kichererbsen, Dal", LegumeKinds.Pulses)]
+    [InlineData("Kichererbsen (Dal)", LegumeKinds.Pulses)]
+    [InlineData("Dal mit Kichererbsen", LegumeKinds.Pulses)]
+    [InlineData("Zuckerschoten-Dal", LegumeKinds.Pulses)]
+    [InlineData("Linsenhummus", FoodTraits.Lentil | FoodTraits.Chickpea)]
+    [InlineData("Kichererbsen-Falafel", FoodTraits.Chickpea | FoodTraits.Bean)]
+    public void DishNamedAfterAPulse_IsMadeOfIt(string line, FoodTraits kinds)
+    {
+        Assert.Equal(kinds, AnyKindOf(line));
+        var match = Matcher.Match(line, line);
+        Assert.Equal(kinds, (match.Contains | match.MayContain) & LegumeKinds.All);
+    }
+
+    [Theory]
+    [InlineData("Kichererbsen, Dal")]
+    [InlineData("Dal mit Kichererbsen")]
+    [InlineData("Zuckerschoten-Dal")]
+    public void DalNextToAnotherPulse_KeepsItsLentils(string line) =>
+        Assert.True(Matcher.Match(line, line).Contains.HasFlag(FoodTraits.Lentil));
+
+    [Fact]
+    public void LentilHummus_ContainsLentils_AndMayContainChickpeas()
+    {
+        var match = Matcher.Match(string.Empty, "Linsenhummus");
+
+        Assert.Equal(FoodTraits.Lentil, match.Contains & LegumeKinds.All);
+        Assert.Equal(FoodTraits.Chickpea, match.MayContain & LegumeKinds.All);
+    }
+
+    private static FoodTraits AnyKindOf(string line)
+    {
+        var match = Matcher.Match(string.Empty, line);
+        return (match.Contains | match.MayContain) & LegumeKinds.All;
+    }
 }

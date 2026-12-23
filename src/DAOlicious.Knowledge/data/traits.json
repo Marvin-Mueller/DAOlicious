@@ -2520,29 +2520,15 @@
     { "key": "linse",       "match": "part",   "contains": ["Gos", "Legumes", "Lentil", "Nickel"] },
     { "key": "huelsenfruecht", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Soy", "Lupin"], "note": "Any legume" },
     { "key": "huelsenfrucht",  "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Soy", "Lupin"], "note": "Any legume" },
-    // A dal that names its pulse; toor (pigeon pea) is none of the four, so it may be any.
+    // A dal that names its pulse (other spellings: PulseNames.cs); toor (pigeon pea) is none of the four, so it may be any.
     { "key": "chana dal", "match": "word", "contains": ["Gos", "Legumes", "Chickpea", "Nickel"] },
-    { "key": "chana dhal", "match": "word", "contains": ["Gos", "Legumes", "Chickpea", "Nickel"] },
-    { "key": "chana daal", "match": "word", "contains": ["Gos", "Legumes", "Chickpea", "Nickel"] },
     { "key": "mung dal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
-    { "key": "mung dhal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
-    { "key": "mung daal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
-    { "key": "moong dal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
-    { "key": "moong dhal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
-    { "key": "moong daal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
     { "key": "urad dal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
-    { "key": "urad dhal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
-    { "key": "urad daal", "match": "word", "contains": ["Gos", "Legumes", "Bean", "Nickel"] },
     { "key": "masoor dal", "match": "word", "contains": ["Gos", "Legumes", "Lentil", "Nickel"] },
-    { "key": "masoor dhal", "match": "word", "contains": ["Gos", "Legumes", "Lentil", "Nickel"] },
-    { "key": "masoor daal", "match": "word", "contains": ["Gos", "Legumes", "Lentil", "Nickel"] },
     { "key": "toor dal", "match": "word", "contains": ["Gos", "Legumes", "Nickel"] },
-    { "key": "toor dhal", "match": "word", "contains": ["Gos", "Legumes", "Nickel"] },
-    { "key": "toor daal", "match": "word", "contains": ["Gos", "Legumes", "Nickel"] },
-    // Plain dal is mostly lentils: the strict reading, and it may be another pulse.
+    // Plain dal is mostly lentils: the strict reading, and it may be another pulse. With a pulse
+    // in front ("Kichererbsen-Dal") it is that one, see TraitMatcher.NamedPulses.cs.
     { "key": "dal",         "match": "word",   "contains": ["Gos", "Legumes", "Lentil", "Nickel"], "may": ["Pea", "Chickpea", "Bean"], "note": "Indian lentil dish" },
-    { "key": "dhal",        "match": "word",   "contains": ["Gos", "Legumes", "Lentil", "Nickel"], "may": ["Pea", "Chickpea", "Bean"] },
-    { "key": "daal",        "match": "word",   "contains": ["Gos", "Legumes", "Lentil", "Nickel"], "may": ["Pea", "Chickpea", "Bean"] },
     { "key": "falafel",     "match": "part",   "contains": ["Gos", "Legumes", "Chickpea", "Nickel"], "may": ["Bean"] },
     { "key": "bockshornklee","match": "part",  "contains": ["Legumes", "Fenugreek", "Salicylates"] },
     { "key": "methi",       "match": "word",   "contains": ["Legumes", "Fenugreek"], "note": "Fenugreek leaves" },
