@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Recipes;
 /// <summary>Order of the recipe list.</summary>
 public enum RecipeSort
 {
-    /// <summary>Best fit first: search relevance, then verdict (green before yellow), then title.</summary>
+    /// <summary>Best fit first: search relevance, then <see cref="RecipeListItem.PickOrder"/>, then title.</summary>
     Fit = 0,
 
     /// <summary>Alphabetical by title.</summary>
@@ -291,22 +291,22 @@ public sealed partial record RecipeListView(
             RecipeSort.Time => hits
                 .OrderBy(x => x.Recipe.TotalTimeMinutes is null)
                 .ThenBy(x => x.Recipe.TotalTimeMinutes)
-                .ThenBy(x => x.Recipe.Verdict),
+                .ThenBy(x => x.Recipe.PickOrder),
             RecipeSort.Newest => hits.OrderByDescending(x => x.Recipe.AddedAt, StringComparer.Ordinal),
             // Taste is an explicit choice, never the default order (docs/features/rating.md); then as by fit.
             RecipeSort.Stars => hits.OrderBy(x => Stars(x.Recipe).Group).ThenByDescending(x => Stars(x.Recipe).Lowest)
-                .ThenByDescending(x => Stars(x.Recipe).Mean).ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
+                .ThenByDescending(x => Stars(x.Recipe).Mean).ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder),
             // In season first, then as by fit; without a month nothing counts as in season.
             RecipeSort.Season => hits.OrderByDescending(x => month is { } m && x.Recipe.Season?.InSeason(m) == true)
-                .ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
+                .ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder),
             // Typed words: the recipes that use most of them first, then fewest missing, then the
             // traffic light (docs/features/leftovers.md point 2); Red is already filtered out for the party.
             RecipeSort.Fit or _ when HasHave => hits.OrderByDescending(x => x.Score).ThenByDescending(x => x.Home.Covered.Count)
-                .ThenBy(x => x.Home.Missing.Count).ThenBy(x => x.Recipe.Verdict),
+                .ThenBy(x => x.Home.Missing.Count).ThenBy(x => x.Recipe.PickOrder),
             // The traffic light first as everywhere, then what is missing least (docs/features/pantry.md point 6).
-            RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict)
+            RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder)
                 .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count),
-            RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
+            RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder),
         };
 
         return [.. ordered.ThenBy(x => x.Recipe.Title, titles).Select(x => x.Recipe)];

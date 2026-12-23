@@ -17,7 +17,7 @@ public static class CourseProgress
     public const int MaxRecipes = 3;
 
     /// <summary>
-    /// The recipes of a cook step: Green first, then in the order of <paramref name="recipes"/>
+    /// The recipes of a cook step by <see cref="RecipeListItem.PickOrder"/>, then in the order of <paramref name="recipes"/>
     /// (the list's own order), at most <see cref="MaxRecipes"/>, deleted ones left out.
     /// </summary>
     public static IReadOnlyList<RecipeListItem> Recipes(CourseStep step, IEnumerable<RecipeListItem> recipes, IReadOnlyDictionary<string, RecipeExtras> extras)
@@ -25,7 +25,7 @@ public static class CourseProgress
         ArgumentNullException.ThrowIfNull(step);
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(extras);
-        return [.. Matching(step, recipes, extras).OrderBy(r => r.Verdict).Take(MaxRecipes)];
+        return [.. Matching(step, recipes, extras).OrderBy(r => r.PickOrder).Take(MaxRecipes)];
     }
 
     /// <summary>Per person of <paramref name="personIds"/> who answered on a dish of the step: their latest answer.</summary>

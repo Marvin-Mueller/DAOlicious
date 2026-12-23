@@ -188,4 +188,58 @@ public class AllergyCardTests
             Assert.All(items, i => Assert.Contains(i.Key, AllergyCard.AllKeys));
         }
     }
+
+    [Fact]
+    public void Compose_TracesToo_MarksOnlyThatAllergensLine()
+    {
+        var person = Nothing with { Avoid = FoodTraits.Gluten | FoodTraits.Hazelnut, TracesToo = FoodTraits.Hazelnut };
+
+        Assert.Equal([AllergyCard.TraitKey(FoodTraits.Hazelnut)], Strict(person));
+        Assert.Empty(Strict(person with { TracesToo = FoodTraits.None }));
+    }
+
+    [Fact]
+    public void Compose_TracesToo_CountsOnlyForWhatItsPersonAvoids()
+    {
+        var stale = Nothing with { Avoid = FoodTraits.Egg, TracesToo = FoodTraits.Sesame };
+        var sesame = Nothing with { Avoid = FoodTraits.Sesame };
+
+        Assert.Empty(Strict(stale, sesame));
+        Assert.Equal([AllergyCard.TraitKey(FoodTraits.Sesame)], Strict(stale, sesame with { TracesToo = FoodTraits.Sesame }));
+    }
+
+    [Fact]
+    public void Compose_TracesToo_NutsLineTakesOverASingleNut()
+    {
+        var nuts = Nothing with { Avoid = FoodTraits.TreeNuts };
+        var hazelnut = Nothing with { Avoid = FoodTraits.Hazelnut, TracesToo = FoodTraits.Hazelnut };
+
+        Assert.Equal([AllergyCard.TraitKey(FoodTraits.TreeNuts)], Strict(nuts, hazelnut));
+    }
+
+    [Fact]
+    public void Compose_TracesToo_FamilyCoversItsMembers_NotTheOtherWayRound()
+    {
+        var legumes = Nothing with { Avoid = FoodTraits.Legumes };
+
+        Assert.Equal(
+            [AllergyCard.TraitKey(FoodTraits.Peanut), AllergyCard.TraitKey(FoodTraits.Soy),
+             AllergyCard.TraitKey(FoodTraits.Lupin), AllergyCard.TraitKey(FoodTraits.Legumes)],
+            Strict(legumes with { TracesToo = FoodTraits.Legumes }));
+        Assert.Equal(
+            [AllergyCard.TraitKey(FoodTraits.Soy)],
+            Strict(legumes with { Avoid = FoodTraits.Legumes | FoodTraits.Soy, TracesToo = FoodTraits.Soy }));
+    }
+
+    [Fact]
+    public void Compose_TracesToo_AsksForSeparatePreparation()
+    {
+        var sulphites = Nothing with { Avoid = FoodTraits.Sulphites };
+
+        Assert.DoesNotContain(AllergyCard.AskSeparate, Ask(sulphites));
+        Assert.Contains(AllergyCard.AskSeparate, Ask(sulphites with { TracesToo = FoodTraits.Sulphites }));
+    }
+
+    private static List<string> Strict(params IntoleranceSettings[] party) =>
+        [.. AllergyCard.Compose(party).Where(i => i.TracesToo).Select(i => i.Key)];
 }

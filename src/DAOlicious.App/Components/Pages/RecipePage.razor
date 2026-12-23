@@ -46,7 +46,7 @@ else
         _pending = _shown is null && Recipes.State is AppRecipesState.Loading or AppRecipesState.Failed;
         _trouble = SyncTroubles.WithoutRecipes(Recipes.State, Household.Problem);
         _each = _shown is null ? [] :
-            [.. _shown.Each.Select(e => new VerdictLines.Person(e.Person.Name, e.Recipe.Verdict, [.. FlagText.BlockingFirst(e.Recipe.Flags)]))];
+            [.. _shown.Each.Select(e => VerdictLines.Person.For(e.Person.Name, e.Recipe))];
         _chrome = _shown is not { Recipe: var recipe } ? new(_pending ? "" : T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)
         {
             Sample = Recipes.Samples,
