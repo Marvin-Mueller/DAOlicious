@@ -112,15 +112,15 @@ public sealed class BoughtMarinadeTests
         Assert.Equal("Pouletbrust", OwnMarinade.Note("pouletbrust", "Pouletbrust", ["Pouletbrust mit Öl marinieren."], () => true));
 
     [Theory]
-    [InlineData("paniertes mariniertes schweinsschnitzel")]
-    [InlineData("marinierte pouletbrust mit brot")]
-    public void GlutenFreeSwapNextToTheMarinade_LeavesItsGlutenOpen(string line)
+    [InlineData("paniertes mariniertes schweinsschnitzel", "paniertes schweinsschnitzel")]
+    [InlineData("marinierte pouletbrust mit brot", "pouletbrust mit brot")]
+    public void GlutenFreeSwapNextToTheMarinade_LeavesItsGlutenOpen(string line, string plain)
     {
         var knowledge = KnowledgeBase.Create(TestSighi.Load());
 
         Assert.DoesNotContain(knowledge.FindAll(line, line, CookingContext.Any),
             s => !s.LabelCheck && s.Fixes!.Traits.HasFlag(FoodTraits.Gluten));
-        Assert.Contains(knowledge.FindAll(line.Replace("marinierte", "zarte", StringComparison.Ordinal), string.Empty, CookingContext.Any),
+        Assert.Contains(knowledge.FindAll(plain, plain, CookingContext.Any),
             s => !s.LabelCheck && s.Fixes!.Traits.HasFlag(FoodTraits.Gluten));
     }
 }
