@@ -281,6 +281,8 @@ milk products and plain water, so an unknown one never makes a pickle look fresh
 Water is plain only when nothing follows but a step, a time, "ohne …" or a milk product, also in brackets; anything
 else ("mit Dill", "(Essig, Salz)", "Kräuter dazu") keeps the pickle, "sauer" or a pickling medium in front of "eingelegt" settles it, and what follows a comma
 ("eingelegt, in Joghurt") is another step.
+In a list with commas the vinegar, salt or dill of a pickle goes with the vegetable ("Gurken, eingelegt in Essig, Tomaten
+und Salz" are pickled gherkins, tomatoes and salt); milk, buttermilk or wine it lies in is rated as a food of its own.
 The ingest reads the form behind a comma (`pickled_vegetables.py`, the same words as the C# side) and matches a
 recipe title by the vegetable alone.
 In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles.

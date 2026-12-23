@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.comma_lists import (
@@ -30,6 +31,7 @@ from daolicious_ingest.comma_lists import (
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
+from daolicious_ingest.pickled_vegetables import pickle_in_a_list
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
@@ -299,7 +301,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     alternative = _bracket_alternative(remainder)
     marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), remainder)
     in_list = _drop_parens(mark_lactose_free(marked))
-    if listed := listed_foods(in_list, _name_in_list):
+    if listed := listed_foods(pickle_in_a_list(in_list, remainder), _name_in_list):
         name = listed
     elif name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
@@ -367,6 +369,9 @@ def _written_choice(text: str) -> str | None:
     return join_choice(names)
 
 
+# Every note of a list asks again for the food with all notes so far; without the cache a line with
+# twelve notes takes most of a minute.
+@lru_cache(maxsize=4096)
 def _name_in_list(piece: str) -> str:
     """The canonical name of one piece of a comma list, without its own amount and unit.
 

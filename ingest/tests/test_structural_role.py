@@ -219,6 +219,16 @@ class TestIngredientMatchesTitle:
     def test_pickled_vegetable_matches_by_itself(self, name: str, title: str):
         assert ingredient_matches_title(name, title)
 
+    def test_vegetable_behind_a_pickled_one_is_not_the_fresh_one_of_the_dish(self):
+        lines = ["1 kg Paprika", "50 g eingelegte Zwiebeln und Paprika", "200 g Reis"]
+        fresh, pickled, _ = parsed = [parse_ingredient(line) for line in lines]
+        names = [p.name for p in parsed]
+        in_title = [
+            build_ingredient_signals(p, i, 3, 1250, "Paprika-Hähnchen", "", names).in_title
+            for i, p in enumerate((fresh, pickled))
+        ]
+        assert in_title == [True, False]
+
     @pytest.mark.parametrize(
         ("name", "title", "matches"),
         [

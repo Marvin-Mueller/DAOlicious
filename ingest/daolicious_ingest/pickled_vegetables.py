@@ -93,6 +93,22 @@ _BEHIND_A_COMMA_RE = re.compile(
     rf"eingelegt(?:e[rs]?|en)?(?=[\s,;(]|$)",
     re.IGNORECASE,
 )
+_IN_A_LIST_RE = re.compile(rf"(?<![\w-]){_BEHIND_A_COMMA_RE.pattern}", re.IGNORECASE)
+# What the vegetable lies in and what goes into it, none of it a food to rate next to a pickle.
+_HARMLESS = (
+    rf"(?:{_AMOUNT}|{_QUALITY})*(?:{_MEDIUM}|{_BESIDE}|(?:eis|leitungs|mineral)wasser|glas"
+    r"|[\w-]*wasser-essig[\w-]*)(?![\w-])"
+)
+_LAID_IN_HARMLESS_RE = re.compile(
+    rf"\s+(?:{_TIME}\s+)?(?:(?:mit\s+{_HARMLESS}\s+)?i[nm]|mit)\s+{_HARMLESS}"
+    rf"(?:\s*(?:,|\bund\b|&|\+|\bmit\b)\s*{_HARMLESS})*",
+    re.IGNORECASE,
+)
+_LAID_IN_A_FOOD_RE = re.compile(
+    rf"\s+(?:{_TIME}\s+)?(?:in|mit)\s+(?:{_AMOUNT}|{_QUALITY})*(?P<medium>[\w-]+)"
+    r"(?=\s*(?:[,;]|$)|\s+(?:und|mit|ohne)\s)",
+    re.IGNORECASE,
+)
 _IN_FRONT_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?:{_IN_MEDIUM})?{_HOW}eingelegte[nmrs]?\s+(?:{_DESCRIBING})*"
     rf"(?P<food>{_VEGETABLE}|[\w-]*gemüse)",
@@ -168,6 +184,28 @@ def pickled_in_front(text: str, written: str) -> str | None:
         return None
     ending = "r" if match["er"] else "s" if match["es"] else ""
     return f"eingelegte{ending} {match['food'].lower()}"
+
+
+def pickle_in_a_list(text: str, written: str) -> str:
+    """The line with how its vegetable was pickled or soaked written in front, for reading a list.
+
+    "Zwiebeln, eingelegt in Essig, Zucker und Salz, Tomaten" lists onions and tomatoes, so what
+    pickles goes with the onions. Milk or wine is a food of its own and stays in the list.
+    """
+    match = _IN_A_LIST_RE.search(text)
+    if match is None:
+        return text
+    soaked = only_soaked(written)
+    ending = "r" if match["er"] else "s" if match["es"] else ""
+    food = match["food"] if soaked else f"eingelegte{ending} {match['food']}"
+    behind = text[match.end() :]
+    if laid := _LAID_IN_HARMLESS_RE.match(behind):
+        behind = behind[laid.end() :]
+        # "In Wasser und Milch": the milk is no part of the water.
+        behind = re.sub(r"^\s+und\s+", ", ", behind) if soaked else behind
+    elif laid := _LAID_IN_A_FOOD_RE.match(behind):
+        behind = f", {laid['medium']}{behind[laid.end() :]}"
+    return f"{text[: match.start()]}{food}{behind}"
 
 
 def foods_of_pickled_line(name: str) -> list[str]:

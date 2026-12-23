@@ -353,3 +353,8 @@ def test_a_food_of_a_joined_line_keeps_its_word_from_other_lines() -> None:
         line, 0, 2, 100.0, "Salat", "zwiebel schneiden.", [line.name, "zwiebel und salz"]
     )
     assert signals.step_mention_ratio == 0.0
+
+
+def test_many_notes_stay_fast() -> None:
+    # Reading them must not double with every note: this line would never end.
+    assert parse_ingredient("2 Gurken, gehackt" + ", gut gekühlt" * 40).name == "gurken"
