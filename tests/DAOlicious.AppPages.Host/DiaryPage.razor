@@ -4,12 +4,13 @@
 @rendermode InteractiveServer
 @inject NavigationManager Navigation
 @inject Texts T
+@using DAOlicious.Data
 @using DAOlicious.Domain
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Localization
 @using DAOlicious.Web.Navigation
 @* The app's diary tab and its two sheets over entries in memory: here a sheet takes the page's place
-   until it logs. ?empty=, ?trouble=, ?unsent= and ?refused= set the states around it. *@
+   until it logs. ?empty=, ?trouble=, ?unsent=, ?refused= and ?health= (what the health app answers) set the states around it. *@
 @if (_path == AppRoutes.DiaryMeal)
 {
     <DiaryMealForm Dishes="@([("soup", "Kürbissuppe")])" Titles="@(["Hirsepfanne", "Kürbissuppe"])" Now="Now"
@@ -25,7 +26,14 @@ else
     <DiaryLog People="_people" Person="_people.First(p => p.Id == _person)" Private="@(_person == "alex")" Timeline="Timeline" Today="_today"
               Look="@(id => id == "soup" ? new(null, Verdict.Yellow, false) : null)"
               OnGood="@(day => Add(new("", _person, At(day.ToDateTime(new(12, 0))), DiaryKind.NoComplaints)))"
-              OnComplaints="@(() => _path = AppRoutes.DiaryComplaint)" OnDelete="entry => _entries.Remove(entry)" OnOlder="() => _all = true" />
+              OnComplaints="@(() => _path = AppRoutes.DiaryComplaint)" OnDelete="entry => _entries.Remove(entry)" OnOlder="() => _all = true">
+        <More Context="entry">
+            @if (HealthMeal.Of(entry) is not null)
+            {
+                <DiaryHealthRow App="HealthApp.AppleHealth" Added="_inHealth.Contains(entry.Id)" OnChange="add => Health(entry, add)" />
+            }
+        </More>
+    </DiaryLog>
 }
 
 @if (_ready)
@@ -37,6 +45,7 @@ else
     private static readonly DateOnly _today = new(2026, 12, 22);
     private readonly (string Id, string Name)[] _people = [("alex", "Alex"), ("robin", "Robin")];
     private List<DiaryEntry> _entries = [];
+    private readonly HashSet<string> _inHealth = [];
     private IReadOnlyList<string>? _refused;
     private string _person = "alex";
     private string _path = "/diary";
@@ -49,6 +58,8 @@ else
     [SupplyParameterFromQuery(Name = "refused")] private string? RefusedName { get; set; }
     [SupplyParameterFromQuery(Name = "person")] private string? PersonId { get; set; }
 
+    [SupplyParameterFromQuery(Name = "health")] private string? HealthName { get; set; }
+
     private static DateTime Now => _today.ToDateTime(new(18, 30));
 
     private SyncTrouble? Trouble => Enum.TryParse<SyncTrouble>(TroubleName, out var trouble) ? trouble : null;
@@ -60,7 +71,7 @@ else
         _refused = RefusedName is null ? null : [RefusedName];
         _entries = Empty ? [] :
         [
-            Entry(0, 12, DiaryKind.Meal) with { RecipeId = "soup", Title = "Kürbissuppe", Foods = [new("rahm", FoodLoads.Lactose)] },
+            Entry(0, 12, DiaryKind.Meal) with { RecipeId = "soup", Title = "Kürbissuppe", Foods = [new("rahm", FoodLoads.Lactose)], Nutrition = new(new Nutrients(420m, 18m, 8m, 45m, 9m, 6m, 12m, 1.5m)) },
             Entry(1, 19, DiaryKind.Meal) with { Title = "Käsebrot" },
             Entry(2, 20, DiaryKind.Complaint) with { Complaints = Complaints.Headache | Complaints.Nausea, Strength = 3, Note = "zwei Stunden lang" },
             Entry(2, 12, DiaryKind.DayMark) with { Factors = DayFactors.Alcohol | DayFactors.Stress },
@@ -82,6 +93,18 @@ else
             _ready = true;
             StateHasChanged();
         }
+    }
+
+    private Task<HealthWrite> Health(DiaryEntry entry, bool add)
+    {
+        var outcome = Enum.TryParse<HealthWrite>(HealthName, out var set) ? set : HealthWrite.Done;
+        if (outcome == HealthWrite.Done)
+        {
+            _ = add ? _inHealth.Add(entry.Id) : _inHealth.Remove(entry.Id);
+            StateHasChanged();
+        }
+
+        return Task.FromResult(outcome);
     }
 
     private void Add(DiaryEntry entry)
