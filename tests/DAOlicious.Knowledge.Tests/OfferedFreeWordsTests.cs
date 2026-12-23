@@ -208,7 +208,6 @@ public sealed class OfferedFreeWordsTests
             ("würstchen", "Würstchen", "vegetarisch", "vegan", "e", FoodTraits.Meat),
             ("schnitzel", "Schnitzel", "vegetarisch", "pflanzlich", "e", FoodTraits.Meat),
             ("aufschnitt", "Aufschnitt", "vegetarisch", "vegan", "er", FoodTraits.Meat),
-            ("gelatine", "Gelatine", "vegetarisch", "vegan", "e", FoodTraits.Meat),
             ("milch", "Milch", "pflanzlich", "vegan", "e", FoodTraits.Milk),
         ];
         foreach (var (food, foodWritten, weaker, stronger, ending, gone) in foods)
@@ -257,6 +256,12 @@ public sealed class OfferedFreeWordsTests
     [InlineData("laktosefreie sahne", "laktosefreie Sahne, wahlweise vegan")]
     public void LactoseFreeWithAPlantKind_StaysLactoseFree(string name, string line) =>
         Assert.Equal(Knowledge.LookupProfile(name, name)!.Lactose.Load, Knowledge.LookupProfile(name, line)!.Lactose.Load);
+
+    [Theory]
+    [InlineData("vegetarische gelatine", "vegetarische Gelatine (wahlweise vegan)")]
+    [InlineData("vegane gelatine", "vegane oder evtl. vegetarische Gelatine")]
+    public void VegetarianOrVeganGelatine_IsNoMeat(string name, string line) =>
+        Assert.False(Matcher.Match(name, line).Contains.HasFlag(FoodTraits.Meat));
 
     [Fact]
     public void WeakerWord_IsWrittenAsTheLineDoes()
