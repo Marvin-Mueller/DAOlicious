@@ -191,8 +191,8 @@ public sealed partial class TraitMatcher
                 if (bracket == 0 || opens)
                 {
                     optionalIn = folded == OptionalWith ? inBracket : optionalIn;
-                    joiners.Add(inBracket > 0 && inBracket == optionalIn ? OptionalWith
-                        : added.Exists(a => a.Index == token.Index) ? AddedWith : JoinerOf(token.Value, folded));
+                    var joiner = added.Exists(a => a.Index == token.Index) ? AddedWith : JoinerOf(token.Value, folded);
+                    joiners.Add(inBracket > 0 && inBracket == optionalIn ? OptionalWith : joiner);
                     food = joiners.Count - 1;
                     bracket = 0;
                 }
