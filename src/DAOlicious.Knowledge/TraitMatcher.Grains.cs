@@ -132,7 +132,7 @@ public sealed partial class TraitMatcher
         // "aus der Dose und Dinkel" tells where the food in front comes from, the grain is another food.
         bool NamesOnlyGrain(string between)
         {
-            var words = between[..(between.LastIndexOf(' ') + 1)].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var words = between[..(between.LastIndexOf(' ', StringComparison.Ordinal) + 1)].Split(' ', StringSplitOptions.RemoveEmptyEntries);
             return words.Index().All(w => GrainNoteRegex().IsMatch(w.Item)
                 || IsGrain(w.Item)
                 || (w.Item is "und" or "oder" && w.Index > 0 && IsGrain(words[w.Index - 1])));
