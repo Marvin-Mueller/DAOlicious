@@ -158,8 +158,8 @@ public sealed record TraitEntry(
     /// <summary>true = holds only when nothing but a note on the food follows its key in the line, see TraitMatcher.EndsLine.cs.</summary>
     bool EndsLine = false)
 {
-    /// <summary>true = a meat word that names a plant product in this line ("Tofu-<b>Hack</b>"). Set by the matcher, never in traits.json.</summary>
-    public bool OfPlant { get; init; }
+    /// <summary>true = a meat word that names a plant or fish product in this line ("Tofu-<b>Hack</b>", "Lachs<b>steak</b>"). Set by the matcher, never in traits.json.</summary>
+    public bool IsNoMeat { get; init; }
 
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
