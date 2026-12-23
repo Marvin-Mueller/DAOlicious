@@ -475,3 +475,27 @@ def test_sesame_oil_without_a_line_hint_reads_its_step() -> None:
 def test_only_sesame_oil_has_to_stay_cold() -> None:
     steps = ["Mit Käse bestreuen. Vor dem Essen erhitzen."]
     assert detect_context("50 g Käse", "käse", steps) == RAW_TOPPING
+
+
+@pytest.mark.parametrize(
+    ("line", "steps", "expected"),
+    [
+        ("Sahne, Vanillezucker", ["Die Sahne steif schlagen."], RAW_TOPPING),
+        ("Vanillezucker, Sahne", ["Die Sahne steif schlagen."], RAW_TOPPING),
+        ("Sahne, Eier", ["Sahne steif schlagen, Eier in den Teig kneten."], RAW_TOPPING),
+        # The eggs are whipped, not the cream.
+        ("Sahne, Eier", ["Eier aufschlagen, Sahne in die Sauce einrühren."], SAUCE),
+        ("2 Eiweiss, Zucker", ["Eiweiss steif schlagen.", "Im Ofen backen."], BAKING),
+        ("Zucker und Eiklar", ["Eiklar steif schlagen."], RAW_TOPPING),
+        ("100 g Butter, Mehl", ["Mit der Butter die Form einfetten."], BAKING),
+        ("2 Zwiebeln, Tomaten", ["Die Zwiebeln anbraten."], SEARING),
+        ("2 Tomaten, Zwiebeln", ["Die Zwiebeln anbraten."], SEARING),
+        ("Butter und Mehl", ["Mit der Butter die Form einfetten."], BAKING),
+        # Salt says nothing about the butter next to it.
+        ("Butter, Salz", ["Das Gemüse mit Salz bestreuen."], ANY),
+        ("Thunfisch, Zwiebeln", ["Zwiebeln in der Sauce köcheln.", "Thunfisch dazu."], SAUCE),
+        ("laktosefreie Sahne", ["Die Sahne steif schlagen."], RAW_TOPPING),
+    ],
+)
+def test_every_food_of_a_line_gives_its_context(line: str, steps: list[str], expected: str) -> None:
+    assert detect_context(line, parse_ingredient(line).name, steps) == expected

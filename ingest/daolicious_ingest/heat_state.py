@@ -35,6 +35,9 @@ Rules (in this order):
    on with it ("Mit Zucker weich köcheln", "Auf dem Teig verteilen" ... "backen") and heats.
    Any other step that only prepares it ("schälen und schneiden") counts neither way. Otherwise
    unknown.
+5. A line of several foods ("Äpfel, Zwiebeln") is judged food by food: raw when one of them is
+   raw, heated only when all are, or one raw apple would count as cooked with the onions. Salt,
+   sugar and water have no say: no step tells whether they were heated.
 
 Pure function, no I/O, no LLM. Deterministic: same input -> same output.
 """
@@ -48,8 +51,9 @@ from functools import cache
 from pathlib import Path
 
 from daolicious_ingest.cooking_context import RAW_TOPPING
-from daolicious_ingest.either_or import alternatives
+from daolicious_ingest.either_or import NO_LOAD, alternatives, is_joined, named_foods
 from daolicious_ingest.name_mentions import mention_words
+from daolicious_ingest.step_sentences import all_sentences
 
 HEATED = "heated"
 RAW = "raw"
@@ -189,8 +193,6 @@ _AFTER_HEAT = re.compile(r"nach\s+dem\s+\w+|zum\s+schluss|vor\s+dem\s+servieren|
 # How many steps after putting the food into the dish may bake it.
 _BAKE_WINDOW = 2
 
-_SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
-
 
 def detect_heat(
     raw_line: str, canonical_name: str, context: str, instructions: Sequence[str]
@@ -213,11 +215,24 @@ def detect_heat(
     str
         One of ``ALL_HEAT_STATES``.
     """
+    if not is_joined(canonical_name):
+        return _heat_of_food(raw_line, canonical_name, context, instructions)
+    foods = named_foods(canonical_name)
+    judged = [f for f in foods if f not in NO_LOAD] or foods
+    states = {_heat_of_food(raw_line, food, context, instructions) for food in judged}
+    if RAW in states:
+        return RAW
+    return HEATED if states == {HEATED} else UNKNOWN
+
+
+def _heat_of_food(
+    raw_line: str, canonical_name: str, context: str, instructions: Sequence[str]
+) -> str:
     if is_heated_product(canonical_name):
         return HEATED
     if _RAW_SIGNS.search((raw_line or "").lower()):
         return RAW
-    sentences = _sentences(instructions)
+    sentences = all_sentences(instructions)
     whole, compound = _mentions(canonical_name)
     naming = [i for i, sentence in enumerate(sentences) if _names(whole, sentence)]
     in_compound = [
@@ -429,12 +444,3 @@ def _mentions(canonical_name: str) -> tuple[list[re.Pattern[str]], list[re.Patte
     ]
     compound = [re.compile(r"(?<!\w)" + re.escape(w) + r"\w+") for w in ordered]
     return whole, compound
-
-
-def _sentences(instructions: Sequence[str]) -> list[str]:
-    result: list[str] = []
-    for step in instructions or ():
-        if not step:
-            continue
-        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(step.lower()) if s.strip())
-    return result
