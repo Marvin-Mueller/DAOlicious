@@ -162,11 +162,15 @@ public sealed partial class KnowledgeBase(
             ?? (NutForms.NutThatStays(canonicalName) is { } parts ? HistamineOfBoth(parts.Food, parts.Nut)
                 : (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
                     ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
-                    ?? (contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
+                    ?? (contains.HasFlag(FoodTraits.Fish) ? HistamineOfFish(food) : null)
                     ?? (contains.HasFlag(FoodTraits.Meat) ? sighi.HistamineOfKeptMeat(FoodInMedium.WithoutJoinedStates(food)) : null)
                     ?? HistamineOfPart(food, contains)
                     ?? (contains.HasFlag(FoodTraits.Mustard) && SauceWord().IsMatch(food) ? sighi.HistamineOf("senf") : null));
     }
+
+    private HistamineProfile? HistamineOfFish(string food) =>
+        (SaltedFish.IsNamedIn(food, IsFish) ? sighi.HistamineOfSaltedFish() : null)
+            ?? sighi.HistamineOfFish(food);
 
     [GeneratedRegex(@"(?<!\p{L})la[ck]tosefrei(?:e[mnrs]?)?(?:\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LactoseFreeWord();

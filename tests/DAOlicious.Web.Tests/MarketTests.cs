@@ -480,8 +480,9 @@ public sealed partial class MarketEndpointsTests : IDisposable
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            _ = builder.ConfigureAppConfiguration((_, config) =>
-                config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
+            // A folder of its own: with this clock the start removes every import draft next to the
+            // database as expired, and next to ":memory:" that is the folder all test hosts share.
+            _ = builder.UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"));
 
             _ = builder.ConfigureServices(services =>
             {
