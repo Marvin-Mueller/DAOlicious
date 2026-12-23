@@ -234,7 +234,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task HomePage_NamesTheWholeHouseholdLikeThePill_NotLikeTheRecipeFilter()
+    public async Task HomePage_NamesEveryoneTogetherLikeThePill_NotLikeTheRecipeFilter()
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, new Uri("/", UriKind.Relative));
         req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={AudienceResolver.AllKey}");

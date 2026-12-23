@@ -7,7 +7,7 @@ spot: / audience
 The choice of who is eating now says “Everyone together” in the sheet too, just like the button that opens it.
 
 ## de
-Bei „Heute für“ heisst die Wahl für den ganzen Haushalt jetzt überall „Alle zusammen“. „Alle“ steht in der Rezeptliste nur noch für alle Rezepte.
+Bei „Heute für“ heisst die Wahl für alle Personen jetzt überall „Alle zusammen“. „Alle“ steht in der Rezeptliste nur noch für alle Rezepte.
 
 ## es
-En «Hoy para», la opción para toda la casa se llama ahora «Todos juntos» en todas partes.
+En «Hoy para», la opción para todas las personas se llama ahora «Todos juntos» en todas partes.

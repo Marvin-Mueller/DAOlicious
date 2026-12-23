@@ -1,9 +1,9 @@
 import { test, expect, expectNoHorizontalScroll, savePerson } from './fixtures';
 import { deletePerson } from './diary-person';
 
-// The row for the whole household carries the pill's words; plain "Alle" means all recipes in the
+// The row for all people carries the pill's words; plain "Alle" means all recipes in the
 // recipe list's filter. Fresh household, so nobody else adds people meanwhile.
-test('"Heute für": the whole household is called the same in the sheet and on the pill', async ({ page }, info) => {
+test('"Heute für": everyone together is called the same in the sheet and on the pill', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   const name = `Besuch ${Date.now() % 100000}`;
