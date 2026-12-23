@@ -534,6 +534,7 @@ Buckwheat pizzoccheri
 
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
 Cashew cashewmilch
+Cashew cashewdrink
 
 ## open: No substitute fixes Celery for these entries yet.
 Celery bleichsellerie
@@ -733,6 +734,7 @@ Fructans pfefferkuchen
 Fructans pfeffernuesse
 Fructans pfeffernuss
 Fructans piccalilli
+Fructans pistazieneis
 Fructans pita
 Fructans pizokel
 Fructans pizzoccheri
@@ -2077,6 +2079,9 @@ Nickel cashew
 Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
+Nickel cashewdrink
+Nickel pistaziendrink
+Nickel pistazienmilch
 Nickel cashewmus
 Nickel cashewnuesse
 Nickel cashewnuss
@@ -2343,6 +2348,10 @@ PineNuts zirbennuss
 ## open: No substitute fixes Pistachio for these entries yet (backlog nut-sesame-soy-swaps).
 Pistachio pistazieneis
 Pistachio pistazienoel
+Pistachio pistaziendrink
+Pistachio pistazienaroma
+Cashew cashewoel
+Cashew cashewaroma
 
 ## open: No substitute fixes Pork for these entries yet.
 Pork cabanossi
@@ -2598,6 +2607,8 @@ TreeNuts amaretti
 TreeNuts baumnussmilch
 TreeNuts cantucci
 TreeNuts cashewmilch
+TreeNuts cashewdrink
+TreeNuts pistaziendrink
 TreeNuts dukkah
 TreeNuts frangipane
 TreeNuts gianduja
@@ -2627,6 +2638,9 @@ TreeNuts nutella
 TreeNuts paranussmilch
 TreeNuts pistazieneis
 TreeNuts pistazienoel
+TreeNuts pistazienaroma
+TreeNuts cashewoel
+TreeNuts cashewaroma
 TreeNuts studentenfutter
 TreeNuts vanille kipferl
 TreeNuts vanillekipferl

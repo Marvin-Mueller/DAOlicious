@@ -247,8 +247,8 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 # --- nuts, peanuts, seeds ---
 100 g gemahlene Haselnüsse             => Hazelnut, TreeNuts, Nickel, BirchPollenFoods ; -
 50 g Walnusskerne                      => TreeNuts, Walnut, Nickel ; -
-100 g Cashewkerne                      => Cashew, TreeNuts, Gos, Nickel ; -
-50 g Pistazien                         => Pistachio, TreeNuts, Gos, Nickel ; -
+100 g Cashewkerne                      => Cashew, TreeNuts, Fructans, Gos, Nickel ; -
+50 g Pistazien                         => Pistachio, TreeNuts, Fructans, Gos, Nickel ; -
 100 g Erdnüsse, geröstet               => Peanut, Nickel, GrassPollenFoods ; -
 1 Prise Muskatnuss                     => - ; -
 2 Msp. Muskatnuss, gerieben            => - ; -
@@ -564,9 +564,9 @@ Butter zum Ausbraten                   => Milk ; -
 100 g Baumnussmehl                     => TreeNuts, Walnut, Nickel ; - ; H=Avoid
 8 halbe Walnusskerne                   => TreeNuts, Walnut, Nickel ; - ; H=Avoid
 50 g Walnussbruch                      => TreeNuts, Walnut, Nickel ; - ; H=Avoid
-50 g Cashewstücke                      => TreeNuts, Cashew, Gos, Nickel ; - ; H=Uncertain
-50 g Cashewmehl                        => TreeNuts, Cashew, Gos, Nickel ; -
-50 g Pistazienmehl                     => TreeNuts, Pistachio, Gos, Nickel ; - ; H=WellTolerated
+50 g Cashewstücke                      => TreeNuts, Cashew, Fructans, Gos, Nickel ; - ; H=Uncertain
+50 g Cashewmehl                        => TreeNuts, Cashew, Fructans, Gos, Nickel ; -
+50 g Pistazienmehl                     => TreeNuts, Pistachio, Fructans, Gos, Nickel ; - ; H=WellTolerated
 50 g Pekannussmehl                     => TreeNuts, Pecan, Nickel ; -
 50 g Nussmehl                          => TreeNuts, Nickel ; AllNutKinds, BirchPollenFoods
 50 g Erdnussmehl                       => Peanut, Nickel, GrassPollenFoods ; - ; H=Avoid
@@ -580,7 +580,7 @@ Butter zum Ausbraten                   => Milk ; -
 30 g Pinienkerne, geröstet               => PineNuts ; -
 200 g Maronen                          => LatexFruits ; -
 1 Kokosnuss                            => - ; -
-200 g Cashew-Nüsse                     => Cashew, TreeNuts, Gos, Nickel ; -
+200 g Cashew-Nüsse                     => Cashew, TreeNuts, Fructans, Gos, Nickel ; -
 100 g Macadamia Nüsse                  => Macadamia, TreeNuts, Nickel ; -
 50 g Pekan-Nüsse                       => Pecan, TreeNuts, Nickel ; -
 50 g Para-Nüsse                        => BrazilNut, TreeNuts, Nickel ; -
@@ -1727,7 +1727,7 @@ Butter, Schnecken                      => Milk ; -
 2 dl Mandel-Rahm                       => TreeNuts, Almond, Nickel ; Milk
 200 ml Kokos-Sahne                     => - ; -
 2 dl Kokosrahm                         => - ; -
-150 ml Bio-Cashew-Sahne                => TreeNuts, Cashew, Gos, Nickel ; -
+150 ml Bio-Cashew-Sahne                => TreeNuts, Cashew, Fructans, Gos, Nickel ; -
 200 ml Dinkel-Sahne                    => Gluten, Wheat, Fructans ; -
 200 ml Dinkel-Milch                    => Gluten, Wheat, Fructans ; -
 200 ml Hanf-Sahne                      => - ; -
@@ -1858,7 +1858,7 @@ Butter, Schnecken                      => Milk ; -
 2 Kugeln veganes Mandeleis             => TreeNuts, Almond, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia
 2 Kugeln Haselnusseis                  => Milk, TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; Egg
 200 g vegane Mailänderli               => Gluten, Fructans, Wheat ; Soy
-150 g veganer Käse und Cashew-Käse     => TreeNuts, Cashew, Gos, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Almond, Hazelnut, Walnut, Pecan, BrazilNut, Pistachio, Macadamia
+150 g veganer Käse und Cashew-Käse     => TreeNuts, Cashew, Fructans, Gos, Nickel ; Soy, Gluten, Wheat, BirchPollenFoods, Almond, Hazelnut, Walnut, Pecan, BrazilNut, Pistachio, Macadamia
 
 # --- further fish names, sushi, and mustard inside "Brachsenfilet" (fish-names-rest) ---
 400 g Turbot                           => Fish ; -
