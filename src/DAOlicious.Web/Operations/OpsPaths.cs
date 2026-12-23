@@ -21,4 +21,7 @@ public sealed record OpsPaths(
 
     /// <summary>Monthly use counts per route (<see cref="UsageCounters"/>).</summary>
     public string UsageCountsPath => Path.Combine(DataDir, "ops", "usage.json");
+
+    /// <summary>Browser measures of the last days (<see cref="WebVitals"/>).</summary>
+    public string WebVitalsPath => Path.Combine(DataDir, "ops", "vitals.json");
 }

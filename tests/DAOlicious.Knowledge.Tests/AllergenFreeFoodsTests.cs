@@ -351,7 +351,7 @@ public class AllergenFreeFoodsTests
         var traits = TraitMatcher.LoadEmbedded();
         var contradicting = AllergenFreeFoods.Embedded.Names
             .Where(name => traits.Match(name, name) is var m
-                // Millet carries nickel, which is no allergen: its entries leave the allergens to this list.
+                // Millet carries nickel and banana a latex cross-allergen, no allergens of Annex II: such entries leave the allergens to this list.
                 && ((m.Contains & ~OfOpenEntries(m)) != FoodTraits.None || m.MayContain != FoodTraits.None || m.Lactose is not null and not LactoseLoad.None))
             .ToList();
 
@@ -359,7 +359,8 @@ public class AllergenFreeFoodsTests
 
         static FoodTraits OfOpenEntries(TraitMatch match)
         {
-            return match.Entries.Where(e => e.AllergensOpen).Aggregate(FoodTraits.None, (all, e) => all | e.Contains) & FoodTraits.Nickel;
+            return match.Entries.Where(e => e.AllergensOpen).Aggregate(FoodTraits.None, (all, e) => all | e.Contains)
+                & (FoodTraits.Nickel | FoodTraits.LatexFruits);
         }
     }
 

@@ -2362,7 +2362,7 @@
     "context": "Any",
     "quality": "Noticeable",
     "note": "Im Müsli, im Porridge, im Smoothie oder als Topping: fruchtig-frisch statt cremig, und weniger süss. Die Histaminliste führt Heidelbeeren als gut verträglich, Bananen als zu meiden.",
-    "fixes": ["Histamine"],
+    "fixes": ["Histamine", "LatexFruits"],
     "toCanonical": "heidelbeere",
     "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
     "notWhenDefining": true
@@ -2373,7 +2373,7 @@
     "context": "Baking",
     "quality": "Noticeable",
     "note": "In Muffins, Pancakes oder Rührteig: fein gerieben bringt der Apfel ähnlich viel Feuchtigkeit, aber weniger Süsse und Bindung als zerdrückte Banane. Die Histaminliste führt Äpfel als gut verträglich, Bananen als zu meiden.",
-    "fixes": ["Histamine"],
+    "fixes": ["Histamine", "LatexFruits"],
     "toCanonical": "apfel",
     "product": "Ein saftiger, süsslicher Apfel wie Gala oder Elstar; mit der Schale fein reiben.",
     "notWhenDefining": true
@@ -2395,7 +2395,7 @@
     "context": "Any",
     "quality": "Noticeable",
     "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ähnlich frisch-säuerlich, aber kleiner und ohne das Kiwiaroma. Die Histaminliste führt rote Johannisbeeren als gut verträglich, Kiwis als zu meiden.",
-    "fixes": ["Histamine"],
+    "fixes": ["Histamine", "LatexFruits"],
     "toCanonical": "rote johannisbeere",
     "product": "Frisch im Juli, sonst tiefgekühlt; die Beeren mit einer Gabel von den Rispen streifen.",
     "notWhenDefining": true
@@ -2406,7 +2406,7 @@
     "context": "Any",
     "quality": "Noticeable",
     "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne die Säure der Kiwi. Die Histaminliste führt Heidelbeeren als gut verträglich, Kiwis als zu meiden.",
-    "fixes": ["Histamine"],
+    "fixes": ["Histamine", "LatexFruits"],
     "toCanonical": "heidelbeere",
     "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
     "notWhenDefining": true
