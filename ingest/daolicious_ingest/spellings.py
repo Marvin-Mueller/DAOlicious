@@ -209,6 +209,62 @@ def fold_cured_fish_sauce(name: str) -> str:
     return _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", food)
 
 
+# "Wiener" and "Frankfurter" are sausages where no noun follows ("Wiener Schnitzel" is none) and
+# no food of the city stands in front ("Tortenboden, Wiener"): the rule SausageNames.cs has for
+# the rating, on the name as written.
+_DESCRIBING = (
+    r"(?:extra|vegan|vegetarisch|bio|tk|frisch|fertig|heiß|heiss|warm|kalt|roh|gut|dick|dünn|duenn"
+    r"|fein|grob|klein|quer|längs|laengs)"
+)
+_NO_NOUN = (
+    r"(?:und|oder|sowie|bzw|mit|ohne|vom|von|aus|in|im|am|für|fuer|zum|zur|nach|à|je|pro|ca"
+    r"|k?g|gramm|stk|stück|stueck|paar|er|packung|pack|dose|glas"
+    r"|(?:auf|klein|fein|grob|ab|vor|tief)?(?:ge)?(?:schnitten|würfelt|wuerfelt|viertelt|halbiert"
+    r"|räuchert|raeuchert|brüht|brueht|kocht|braten|grillt|kühlt|kuehlt|froren|häutet|haeutet"
+    r"|macht|wärmt|waermt|tropft|pellt|waschen|hackt))"
+)
+_LETTER = r"[^\W\d_]"
+_DASH = r"[-\u2010-\u2015]"
+_FOOD_OF_THE_CITY_RE = re.compile(
+    r"(?:(?:schnitzel|kaffee|boden)[\s,(]+"
+    r"|(?:mehl|grie(?:ß|ss)(?:ler)?|kr(?:ä|ae)uter|kranz|melange|gr(?:ü|ue)ne\s+(?:so(?:ß|ss)e|sauce))"
+    r"\s*[,(]\s*"
+    r"|(?:br(?:ö|oe)tchen|salat)\s*\(\s*)$",
+    re.IGNORECASE,
+)
+_MEANT_FOR_RE = re.compile(
+    r"\bf(?:ü|ue)r\s(?:(?:die|den|das|eine?n?|\d+|hei(?:ß|ss)en?|warmen?|kleinen?)\s)*"
+    rf"(?:(?:wiener|frankfurter|w(?:ü|ue)rstchen){_LETTER}*\s(?:und|oder)\s)?(?:{_LETTER}|{_DASH})*$",
+    re.IGNORECASE,
+)
+_SKIPPED = r"\s\d½¼¾\"'„“”\u201a\u2018\u2019«»"
+_WIENERLI_RE = re.compile(
+    rf"(?:wiener|frankfurter)(?:le|l|n|s)?(?!{_LETTER})"
+    rf"(?=[{_SKIPPED}]*(?:(?:{_DASH}\s[{_SKIPPED}]*)?{_DESCRIBING}(?!{_DASH}?{_LETTER})[{_SKIPPED}]*)*"
+    rf"(?:$|[^{_SKIPPED}\w\u2010-\u2015-]"
+    rf"|(?:{_DASH}\s[{_SKIPPED}]*)?{_NO_NOUN}(?!{_DASH}?{_LETTER})))"
+    rf"|frankfurterli(?=s?(?!{_LETTER}))",
+    re.IGNORECASE,
+)
+_CERVELAT_RE = re.compile(r"[csz]ervela(?:t|s(?!alat))?", re.IGNORECASE)
+
+
+def fold_sausage(name: str) -> str:
+    """The names of two sausages on one spelling each: "Geflügelwiener" is "Geflügelwienerli",
+    "Servelas" is "cervelat"."""
+
+    def fold(pattern: re.Pattern[str], text: str, spelling: str) -> str:
+        def one(match: re.Match[str]) -> str:
+            front = text[: match.start()]
+            is_city_word = pattern is _WIENERLI_RE and not match[0].lower().endswith("li")
+            city = is_city_word and _FOOD_OF_THE_CITY_RE.search(front)
+            return match[0] if city or _MEANT_FOR_RE.search(front) else spelling
+
+        return pattern.sub(one, text)
+
+    return fold(_CERVELAT_RE, fold(_WIENERLI_RE, name, "wienerli"), "cervelat")
+
+
 _FISH_SPICE_RE = re.compile(
     r"\b(?:(?:fish|salmon|trout|cod) (?:seasonings?|spices?|rubs?)"
     r"|seasonings? for fish|(?:epices|assaisonnement) (?:a|pour) poissons?)\b"
