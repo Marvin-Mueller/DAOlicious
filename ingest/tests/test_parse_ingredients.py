@@ -175,7 +175,7 @@ class TestParseIngredientCanonicalName:
         assert parse_ingredient(line).name == name
 
     def test_unlisted_food_or_other_qualifier_keeps_the_comma_rule(self):
-        assert parse_ingredient("2 Zwiebeln, eingelegt").name == "zwiebel"
+        assert parse_ingredient("2 Zitronen, eingelegt").name == "zitrone"
         assert parse_ingredient("400 g Tomaten, geschält").name == "tomate"
         assert parse_ingredient("200 g Lachs, ohne Haut").name == "lachs"
         assert parse_ingredient("200 g Lachs, frisch").name == "lachs"
