@@ -77,21 +77,19 @@ public sealed class TypedFoods
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
         var (x, y) = (Fold(a), Fold(b));
-        return (x.Length <= y.Length ? IsPluralOf(y, x) : IsPluralOf(x, y))
-            // "Eier" and "Rinder" keep their vowel, but "Kräuter" are herbs, not more "Kraut".
-            && (Math.Abs(x.Length - y.Length) != 2 || !EndsWithEr(x, y) || HasUmlaut(a) == HasUmlaut(b));
+        return x.Length <= y.Length ? IsPluralOf(y, x) : IsPluralOf(x, y);
     }
 
-    private static readonly string[] GermanEndings = ["", "e", "n", "en", "er"];
+    private static readonly string[] GermanEndings = ["", "e", "n", "en"];
 
-    private static bool EndsWithEr(string x, string y) => (x.Length > y.Length ? x : y).EndsWith("er", StringComparison.Ordinal);
-
-    private static bool HasUmlaut(string word) => word.IndexOfAny(['ä', 'ö', 'ü', 'Ä', 'Ö', 'Ü']) >= 0;
+    /// <summary>The only words "er" makes no other food of: "Butter" is no more of the fish "Butt", "Kräuter" are not more "Kraut".</summary>
+    private static readonly string[] WordsWithEr = ["ei", "rind", "edam", "emmental"];
 
     private const int MinLengthForS = 3;
 
     private static bool IsPluralOf(string longer, string word) => word.Length > 0
         && (GermanEndings.Any(e => longer == word + e)
+            || (longer == word + "er" && WordsWithEr.Any(w => word.EndsWith(w, StringComparison.Ordinal)))
             // "Steaks", but "Eis" is no plural of "Ei".
             || (word.Length > MinLengthForS && longer == word + "s"));
 

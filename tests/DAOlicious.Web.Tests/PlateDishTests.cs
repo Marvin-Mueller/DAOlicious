@@ -247,6 +247,39 @@ public sealed partial class DiaryEndpointTests
         Assert.DoesNotContain("nzen hat gerade nicht geklappt", await DishPageAsync(client, id), StringComparison.Ordinal);
     }
 
+    /// <summary>The ingest writes the word back with one space, whatever was typed between the words.</summary>
+    [Fact]
+    public async Task AddedFood_TypedWithDoubledSpaces_StaysOnThePlate_ThroughTheNextFoodAndSaving()
+    {
+        await using var app = WithPhotos(new FakeRecipeImporter());
+        using var client = PhotoClient(app);
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var id = await GuessedAsync(drafts);
+        var dishFile = Path.Combine(drafts.FolderOf(id), "dish.json");
+        const string Oil = """{"text": "olive oil", "likely": false, "canonical_name": "olivenöl", "role": "Supporting", "typed": ["olive oil"]}""";
+        const string Peas = """{"text": "peas", "likely": false, "canonical_name": "erbsen", "role": "Supporting", "typed": ["peas"]}""";
+        (string, string)[] plate = [("food", "spaghetti"), ("food", "speck")];
+
+        using var oil = await PostDishAsync(client, id, [.. plate, ("add", "olive \u00a0 oil")]);
+        _ = await RatedAgainAsync(app, oil);
+        await File.WriteAllTextAsync(dishFile, WithLines(Oil));
+        Assert.DoesNotContain("nzen hat gerade nicht geklappt", await DishPageAsync(client, id), StringComparison.Ordinal);
+
+        plate = [.. plate, ("shown", "olivenöl"), ("food", "olivenöl")];
+        using var peas = await PostDishAsync(client, id, [.. plate, ("add", "peas")]);
+        _ = await RatedAgainAsync(app, peas);
+        Assert.Equal(["olive oil", "peas"], drafts.PlateReviewOf(id)!.Added);
+        await File.WriteAllTextAsync(dishFile, WithLines(Oil, Peas));
+
+        using var saved = await PostDishAsync(client, id, [.. plate, ("shown", "erbsen"), ("food", "erbsen"), ("step", "save")]);
+        Assert.Equal(["erbsen", "olivenöl", "spaghetti", "speck"], Assert.Single(Diary.For(ProfileStore.DefaultId)).Foods!.Select(f => f.Name).Order());
+
+        static string WithLines(params string[] lines)
+        {
+            return GuessedDish.Replace("\"lines\": [", $"\"lines\": [{string.Join(", ", lines)}, ", StringComparison.Ordinal);
+        }
+    }
+
     private static Task<ImportJob> RatedAgainAsync(WebApplicationFactory<Program> app, HttpResponseMessage added) =>
         app.Services.GetRequiredService<IImportJobScheduler>()
             .WaitForCompletionAsync(Guid.Parse(added.Headers.Location!.OriginalString.Split("job=")[1]), CancellationToken.None);

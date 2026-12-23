@@ -169,6 +169,8 @@ public sealed class MenuRatingTests
     [InlineData("en", "cherry tomatoes", "Kirschtomaten", "Nightshades", "None")]
     [InlineData("es", "queso rallado", "Geriebener Käse", "Milk", "Low")]
     [InlineData("es", "Leche", "Milch", "Milk", "High")]
+    [InlineData("es", "natillas", "Vanillesauce", "Milk", "High")]
+    [InlineData("en", "custard", "Vanillesauce", "Milk", "High")]
     [InlineData("es", "Queso", "Käse", "Milk", "Low")]
     [InlineData("es", "nueces", "Walnüsse", "Walnut", "None")]
     [InlineData("es", "Harina", "Mehl", "Gluten", "None")]
@@ -222,6 +224,22 @@ public sealed class MenuRatingTests
         ], "en"));
 
         Assert.Equal(["Tomatensauce", "tomatoes"], dish.Lines.Select(l => l.Text));
+    }
+
+    /// <summary>Also on a menu: the likely butter of a fish dish stays next to the flatfish.</summary>
+    [Fact]
+    public void Butter_IsNotMoreOfTheFishButt()
+    {
+        var menu = Rate(new DishInputDto("Butt vom Grill", "fish", [new("Butt", "Butt", "butt", Main: true)]));
+        var guess = Rate(new DishInputDto("Butt vom Grill", null,
+        [
+            new("Butt", "Butt", "butt", Main: true),
+            new("Butter", "Butter", "butter", Main: false, Typed: true),
+        ], "de"));
+
+        Assert.Contains("Butter", menu.Likely);
+        Assert.Equal(["Butt", "Butter"], guess.Lines.Select(l => l.Text));
+        Assert.Contains("Milk", Assert.Single(guess.Flags, f => string.Equals(f.CanonicalName, "butter", StringComparison.OrdinalIgnoreCase)).Contains!);
     }
 
     /// <summary>The spice and the vegetable differ by one "s" in English.</summary>

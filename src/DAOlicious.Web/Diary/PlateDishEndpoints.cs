@@ -140,7 +140,8 @@ public static class PlateDishEndpoints
 
     private static string Clean(string text)
     {
-        var clean = DiaryEntry.Clean(text) ?? "";
-        return clean.Length > MenuReview.MaxText ? clean[..MenuReview.MaxText] : clean;
+        // One space between words, as the ingest writes them back: the rating is matched by the typed word.
+        var clean = string.Join(' ', (DiaryEntry.Clean(text) ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return clean.Length > MenuReview.MaxText ? clean[..MenuReview.MaxText].TrimEnd() : clean;
     }
 }
