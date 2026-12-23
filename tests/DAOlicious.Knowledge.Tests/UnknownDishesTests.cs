@@ -170,6 +170,8 @@ public class UnknownDishesTests
     [InlineData("Köttbullar Rahmsauce, siehe Rezept Salat", true)]
     [InlineData("Köttbullar Rahmsauce, siehe Rezept Preiselbeeren", true)]
     [InlineData("Köttbullar Rahmsauce, siehe Seite 12, Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, bei Bedarf Preiselbeeren", true)]
+    [InlineData("Köttbullar Rahmsauce, bei Bedarf", false)]
     [InlineData("Köttbullar Rahmsauce nach Rezept Gurkensalat", true)]
     [InlineData("Köttbullar Rahmsauce aus Sahne und Preiselbeeren", true)]
     [InlineData("Köttbullar Rahmsauce aus der Packung, Preiselbeeren", true)]

@@ -139,11 +139,12 @@ public sealed partial class TraitMatcher
     private const string Adjectives =
         "(?: (?:gross|klein|heiss|warm|kalt|beschichtet|separat|extra|eigen|lecker|perfekt|schnell|saftig|gegrillt|frisch|selbst ?gemacht|klassisch|echt)(?:e[mnrs]?)?)*";
 
-    /// <summary>Where the note names a recipe or a text, and nothing more: a word behind it ("siehe Rezept Gurkensalat") is open.</summary>
+    /// <summary>A note that ends with its noun, a recipe, a text or a wish: a word behind it ("siehe Rezept Gurkensalat") is open.</summary>
     private const string Reference =
         "(?:s[ |]+[uo]|(?:siehe|s)(?: (?:auch|mein|separates|extra|eigenes))*(?: (?:im|in|auf|an))?"
         + $"(?: {Article})? (?:(?:grund)?rezept|unten|oben|seite|packung|verpackung|tipps?|hinweis|anleitung|link|notiz|anmerkung)"
-        + $"|auf(?: {Article})? (?:packung|verpackung|rueckseite|seite|etikett|flasche|glas|wunsch|vorrat))(?![a-z])";
+        + $"|auf(?: {Article})? (?:packung|verpackung|rueckseite|seite|etikett|flasche|glas|wunsch|vorrat)"
+        + "|(?:bei|nach) (?:bedarf|belieben|geschmack|wunsch))(?![a-z])";
 
     /// <summary>
     /// What such a sauce or rub is made of or replaced by. Only these go on behind "und" or a comma
