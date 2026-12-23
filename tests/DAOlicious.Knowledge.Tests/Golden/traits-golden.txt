@@ -2081,3 +2081,5 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 100 g caviar d'aubergines              => Nightshades ; -
 200 g Lachs (Salmon)                   => Fish ; -
 250 g Nudeln (Code 1234)               => Gluten, Fructans, Wheat ; Egg
+200 g vollkorn- und mandelmehl         => Gluten, TreeNuts, Almond, Fructans, Nickel, Wheat ; -
+200 g Vollkorn- und fein gemahlenes Haselnussmehl => Gluten, TreeNuts, Hazelnut, Fructans, Nickel, BirchPollenFoods, Wheat ; -
