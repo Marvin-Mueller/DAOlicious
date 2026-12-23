@@ -15,6 +15,10 @@ public class CompanyHistamineTests
           { "name": "Reis", "canonical_name": "reis", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Karotte", "canonical_name": "karotte", "category": "Other", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Kürbis", "canonical_name": "kürbis", "category": "Other", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Joghurt", "canonical_name": "joghurt", "category": "Dairy", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Buchweizen", "canonical_name": "buchweizen", "category": "Other", "class": "Uncertain", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Forelle", "canonical_name": "forelle", "category": "Fish", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Alkohol", "canonical_name": "alkohol", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Kürbis mit Reis", "canonical_name": "kürbis mit reis", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
@@ -65,6 +69,9 @@ public class CompanyHistamineTests
     [InlineData("basilikum mit blubber")]
     [InlineData("reis mit blubber mit basilikum")]
     [InlineData("blubber in öl mit basilikum")]
+    [InlineData("forelle mit blubber")]
+    [InlineData("forelle gefüllt mit blubber")]
+    [InlineData("rotwein mit blubber")]
     public void UnratedFood_LeavesAGap(string name) => Assert.True(IsOpen(name));
 
     /// <summary>The warning stands, and so does the gap: the other food could be worse.</summary>
@@ -81,14 +88,81 @@ public class CompanyHistamineTests
     [Theory]
     [InlineData("kürbis mit karotte", false)]
     [InlineData("kürbis mit basilikum", true)]
+    [InlineData("joghurt und kürbis mit basilikum", false)]
+    [InlineData("reis und kürbis mit basilikum", true)]
+    [InlineData("joghurt oder kürbis mit basilikum", false)]
+    [InlineData("reis oder kürbis mit basilikum", true)]
+    [InlineData("kürbis mit basilikum und joghurt", false)]
+    [InlineData("kürbis mit joghurt und basilikum", false)]
+    [InlineData("kürbis mit basilikum mit joghurt", false)]
+    [InlineData("joghurt und kürbis", false)]
+    [InlineData("joghurt oder kürbis", false)]
     public void Freshness_CountsOnlyWhenEveryFoodOfTheWorstClassHasIt(string name, bool expected) =>
         Assert.Equal(expected, Kb.LookupProfile(name)?.Histamine.FreshnessDependent);
+
+    /// <summary>The parser joins what stands behind a comma with "und", so the bare verb looks like a food.</summary>
+    [Theory]
+    [InlineData("verquirlt")]
+    [InlineData("vermischt")]
+    [InlineData("gut verrührt")]
+    [InlineData("bestreut")]
+    [InlineData("überbacken")]
+    [InlineData("fein gehackt")]
+    [InlineData("abgeschmeckt")]
+    [InlineData("zerdrückt")]
+    [InlineData("püriert")]
+    [InlineData("gekocht")]
+    [InlineData("zusammen")]
+    [InlineData("nicht")]
+    public void Preparation_IsNoUnratedFood(string word)
+    {
+        foreach (var name in new[] { $"reis und {word} mit basilikum", $"reis {word} mit basilikum", $"reis mit basilikum {word}" })
+        {
+            Assert.False(IsOpen(name), name);
+            Assert.Equal(ToleranceClass.Avoid, Class(name.Replace("reis", "tomaten", StringComparison.Ordinal)));
+        }
+    }
+
+    /// <summary>These make another food of it, so the line stays open and the food itself still warns.</summary>
+    [Theory]
+    [InlineData("mariniert")]
+    [InlineData("eingelegt")]
+    [InlineData("fermentiert")]
+    public void StateThatChangesTheFood_CountsForIt(string state)
+    {
+        foreach (var name in new[] { $"tomaten und {state} mit basilikum", $"tomaten {state} mit basilikum" })
+        {
+            Assert.True(IsOpen(name), name);
+            Assert.Equal(ToleranceClass.Avoid, Class(name));
+        }
+    }
+
+    /// <summary>Foods that look like a participle, and inflected ones that are meat.</summary>
+    [Theory]
+    [InlineData("gemüsesaft")]
+    [InlineData("gerstenmalzextrakt")]
+    [InlineData("vermouth")]
+    [InlineData("gewürzen")]
+    [InlineData("gebäck")]
+    [InlineData("gehacktem")]
+    [InlineData("nudelgericht")]
+    public void FoodThatLooksLikeAPreparation_LeavesAGap(string food) => Assert.True(IsOpen($"reis mit {food}"));
+
+    [Theory]
+    [InlineData("tomaten mit buchweizen")]
+    [InlineData("tomaten und buchweizen")]
+    public void SwapOfOneFood_DoesNotSettleTheHistamineOfTheOther(string name)
+    {
+        Assert.Contains(Kb.FindAll("buchweizen", "buchweizen", CookingContext.Any), s => s.Fixes is { Histamine: true });
+        Assert.DoesNotContain(Kb.FindAll(name, name, CookingContext.Any), s => s.Fixes is { Histamine: true });
+    }
 
     [Fact]
     public void NoteInFrontOfMit_CountsForItsFood() =>
         Assert.Equal(ToleranceClass.Avoid, Class("tomaten mit basilikum", "400 g Tomaten (geschält) mit Basilikum"));
 
-    /// <summary>Every "mit" is read once, however many a line has.</summary>
+    /// <summary>Every "mit" is read once, however many a line has. The limit is far above what a slow machine
+    /// needs: it only catches a number of lookups that doubles with every "mit".</summary>
     [Fact]
     public void ManyFoods_AreRatedInReasonableTime()
     {

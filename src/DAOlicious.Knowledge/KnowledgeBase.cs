@@ -109,10 +109,21 @@ public sealed partial class KnowledgeBase(
         return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
 
-    private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods) => new(
-        foods.Min(h => h.Class),
-        foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
-        foods.Any(h => h.FreshnessDependent));
+    /// <summary>
+    /// The strictest class with the mechanisms of all foods. Buying fresh forgives a class only when it helps every
+    /// food of it: fresh meat makes the almonds on it no better. Where nothing needs forgiving, the mark only says
+    /// what to buy fresh, so one food is enough.
+    /// </summary>
+    private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods)
+    {
+        var worst = foods.Min(h => h.Class);
+        return new(
+            worst,
+            foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
+            worst == ToleranceClass.WellTolerated
+                ? foods.Any(h => h.FreshnessDependent)
+                : foods.Where(h => h.Class == worst).All(h => h.FreshnessDependent));
+    }
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
@@ -291,7 +302,9 @@ public sealed partial class KnowledgeBase(
 
         Substitution? WithinItsFood(Substitution? swap, Func<string, bool> isItsFood)
         {
-            var settling = foods.Count < 2 || swap is null ? swap : SettlingOnlyItsFood(swap, foods, isItsFood);
+            var settling = swap is null ? null
+                : foods.Count > 1 ? SettlingOnlyItsFood(swap, foods, isItsFood)
+                : LeavingOtherHistamine(swap, sideBySide, isItsFood);
             return settling is null ? null : KeepingOtherPollen(settling, sideBySide, isItsFood);
         }
 

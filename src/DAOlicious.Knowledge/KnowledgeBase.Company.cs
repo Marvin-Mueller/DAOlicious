@@ -27,7 +27,7 @@ public sealed partial class KnowledgeBase
         var rated = foods.Ratings.Append(whole).OfType<HistamineProfile>().ToList();
         return rated.Count == 0 || (foods.IsOpen && rated.TrueForAll(h => h.Class == ToleranceClass.WellTolerated))
             ? null
-            : WorstWithNut(rated);
+            : Worst(rated);
     }
 
     /// <summary>True when a food next to a "mit" has no histamine rating, also when another one warns.</summary>
@@ -46,14 +46,65 @@ public sealed partial class KnowledgeBase
 
         // What the line says of the food in front ("Thunfisch (Dose) mit Mais") stands before its "mit".
         var written = Mit().Split(rawText ?? string.Empty, 2);
-        foods = foods.ConvertAll(f => f with { Name = SaltedFish.AsReadIn(f.Name, canonicalName, IsFish) });
-        var texts = foods.ConvertAll(f => f.Added || written.Length < 2 ? f.Name : written[0]);
-        var unrated = foods.Zip(texts, (f, text) => IsUnrated(f.Name, text)).ToList();
-
-        // The rating as one food goes by the last one, and may know what its bare name does not ("Mandeln mit Haut").
+        var named = foods
+            .SelectMany(f => WithItsPreparation(SaltedFish.AsReadIn(f.Name, canonicalName, IsFish))
+                .Select(name => (Name: name, Text: f.Added || written.Length < 2 ? name : written[0])))
+            .ToList();
         return new(
-            [.. foods.Zip(texts, (f, text) => Lookup(f.Name, text).Histamine)],
-            unrated.SkipLast(1).Contains(true) || (unrated[^1] && whole is null));
+            named.ConvertAll(f => Lookup(f.Name, f.Text).Histamine),
+            named.Exists(f => IsUnrated(f.Name, f.Text)));
+    }
+
+    /// <summary>
+    /// The food of a text that ends in what was done to it ("mehl gesiebt" → "mehl"), none when it names no food
+    /// ("verquirlt").
+    /// </summary>
+    private IReadOnlyList<string> WithItsPreparation(string text)
+    {
+        var (food, words) = PreparationWords.Split(text);
+        return words.Count == 0 ? [text] : Prepared(food, words);
+    }
+
+    /// <summary>
+    /// A state that makes another food of it is rated next to the food itself, because the lists may know only one
+    /// of them: "tomaten eingelegt" has no rating, but the tomatoes still warn. Any other word counts only where
+    /// the lists know it ("rindfleisch gehackt").
+    /// </summary>
+    private IReadOnlyList<string> Prepared(string food, IReadOnlyList<string> words)
+    {
+        if (words.Any(PreparationWords.ChangesTheFood))
+        {
+            var changed = $"{food} {string.Join(' ', words.Where(PreparationWords.ChangesTheFood))}".Trim();
+            return food.Length > 0 ? [food, changed] : [changed];
+        }
+
+        var whole = $"{food} {string.Join(' ', words)}";
+        return food.Length == 0 ? [] : [SingleGap(whole, whole, whole) == SingleGap(food, food, food) ? whole : food];
+    }
+
+    /// <summary>
+    /// "ei und verquirlt mit milch" → "ei" and "milch": a part that opens with a preparation says it of the food in
+    /// front ("lachs und mariniert mit dill" → "lachs", "lachs mariniert" and "dill").
+    /// </summary>
+    private IReadOnlyList<string> WithPreparationsAtTheirFood(IReadOnlyList<string> parts)
+    {
+        var foods = new List<string>();
+        foreach (var part in parts)
+        {
+            if (foods is [.., var food] && WithWord().Match(part) is { Success: true } mit
+                && PreparationWords.Split(part[..mit.Index]) is { Food.Length: 0, Words: { Count: > 0 } words })
+            {
+                foods.RemoveAt(foods.Count - 1);
+                foods.AddRange(Prepared(food, words));
+                foods.Add(part[(mit.Index + mit.Length)..].Trim());
+            }
+            else
+            {
+                foods.Add(part);
+            }
+        }
+
+        return foods;
     }
 
     private bool IsUnrated(string food, string text) =>

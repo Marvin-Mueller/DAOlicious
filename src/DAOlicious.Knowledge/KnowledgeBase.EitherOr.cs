@@ -76,9 +76,9 @@ public sealed partial class KnowledgeBase
         }
 
         var load = profiles.Select(p => p.ToLoad()).Aggregate((a, b) => a.Combine(b));
-        var mechanisms = profiles.Aggregate(HistamineMechanisms.None, (all, p) => all | p.Histamine.Mechanisms);
+        var histamine = Worst(profiles.ConvertAll(p => p.Histamine));
         return new IntoleranceProfile(
-            new HistamineProfile(load.Histamine, mechanisms, load.FreshnessDependent),
+            histamine,
             new LactoseProfile(load.Lactose))
         {
             Contains = load.Contains,

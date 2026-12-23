@@ -22,7 +22,7 @@ public sealed partial class KnowledgeBase
         }
 
         var name = FoodInMedium.WithoutJoinedStates(SaltedFish.WithSeasoningJoined(canonicalName, IsFish));
-        var joined = JoinedFoods.Parts(name);
+        var joined = WithPreparationsAtTheirFood(JoinedFoods.Parts(name));
         return joined.Count == 0
             ? [.. FoodAndMedium(name).Select(f => f.Name)]
             : [.. joined.SelectMany(p => FoodAndMedium(p) is { Count: > 0 } foods ? foods.Select(f => f.Name) : [p])];
@@ -229,6 +229,21 @@ public sealed partial class KnowledgeBase
             Traits = others.Aggregate(fixes.Traits, (t, o) => t & ~(o.Contains | o.MayContain)),
         };
         return left == fixes || left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
+    }
+
+    /// <summary>
+    /// The same for histamine alone: "Tomaten mit Buchweizen" keeps its tomatoes when the buckwheat is swapped. The
+    /// traits of foods side by side are settled where the swap is built.
+    /// </summary>
+    private Substitution? LeavingOtherHistamine(Substitution swap, List<LineFood> foods, Func<string, bool> isItsFood)
+    {
+        if (swap.Fixes is not { Histamine: true } fixes
+            || foods.TrueForAll(f => isItsFood(f.Name) || SingleProfile(f.Name, f.Text) is null or { Histamine.Class: ToleranceClass.WellTolerated }))
+        {
+            return swap;
+        }
+
+        return fixes.Lactose || fixes.Traits != FoodTraits.None ? swap with { Fixes = fixes with { Histamine = false } } : null;
     }
 
     private bool IsKnownWhole(string canonicalName) =>
