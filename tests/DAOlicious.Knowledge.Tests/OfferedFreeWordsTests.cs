@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Domain;
 using Xunit;
 
@@ -30,6 +31,7 @@ public sealed class OfferedFreeWordsTests
         [
             "bei Bedarf", "nach Bedarf", "je nach Bedarf", "ggf.", "ggfs.", "gegebenenfalls", "evtl.", "eventuell", "falls nötig", "wenn gewünscht",
             "optional", "wahlweise", "auf Wunsch", "nach Wunsch", "nach Belieben", "bei Zöliakie", "bei Glutenunverträglichkeit",
+            "ev.", "event.", "im Bedarfsfall", "notfalls", "falls Zöliakie", "falls Zöliakie vorliegt",
         ];
         foreach (var written in offers.Select(o => line.Replace("{0}", o, StringComparison.Ordinal)))
         {
@@ -50,6 +52,7 @@ public sealed class OfferedFreeWordsTests
     [InlineData("Mehl (für Allergiker glutenfrei)")]
     [InlineData("Mehl oder nicht glutenfreies Mehl")]
     [InlineData("Mehl (nach Bedarf, glutenfrei)")]
+    [InlineData("Mehl, bei Glutenunverträglichkeit bitte glutenfreies Mehl")]
     public void GlutenFreeIsPossibleOrNotMeant_KeepsTheGluten(string line) =>
         Assert.True(Matcher.Match("mehl", line).Contains.HasFlag(FoodTraits.Gluten));
 
@@ -136,6 +139,66 @@ public sealed class OfferedFreeWordsTests
         Assert.False(Matcher.Match("müsli", "Müsli ohne Nüsse").MayContain.HasFlag(FoodTraits.TreeNuts));
         Assert.True(Matcher.Match("müsli", "Müsli, bei Bedarf ohne Zucker mit Mandeln").Contains.HasFlag(FoodTraits.Almond));
     }
+
+    /// <summary>
+    /// "vegan oder evtl. laktosefrei" is a choice, so neither word is certain: the line rates like the plain
+    /// food, whatever joins the two and wherever they stand. Names as the parser delivers them.
+    /// </summary>
+    [Theory]
+    [InlineData("{0}", "{4} ({1} oder {3} {2})")]
+    [InlineData("{0}", "{4} ({1}, oder {3} {2})")]
+    [InlineData("{0}", "{4} ({1} bzw. {3} {2})")]
+    [InlineData("{0}", "{4} ({1}/{3} {2})")]
+    [InlineData("{0}", "{4} ({1} und/oder {3} {2})")]
+    [InlineData("{0}", "{4} ({1}, alternativ {3} {2})")]
+    [InlineData("{0}", "{4}, {1} oder {3} {2}")]
+    [InlineData("{0} oder {3} {2}", "{4} ({1}) oder {3} {2}")]
+    [InlineData("{0} oder {3} {2}", "{4}, {1} (oder {3} {2})")]
+    [InlineData("{1}e oder {3} {2}e {0}", "{1}e oder {3} {2}e {4}")]
+    [InlineData("{1}e bzw. {3} {2}e {0}", "{1}e bzw. {3} {2}e {4}")]
+    [InlineData("{1}e {0} oder {3} {2}e", "{1}e {4} oder {3} {2}e")]
+    [InlineData("{1}e {0} oder {3} {2}e", "{1}e (oder {3} {2}e) {4}")]
+    public void OfferedChoiceOfFreeWords_FreesNothing(string name, string line)
+    {
+        (string Name, string Food, string First, string Second, FoodTraits Kept)[] foods =
+        [
+            ("butter", "Butter", "vegan", "laktosefrei", FoodTraits.Milk),
+            ("milch", "Milch", "pflanzlich", "laktosefrei", FoodTraits.Milk),
+            ("kekse", "Kekse", "glutenfrei", "vegan", FoodTraits.Gluten),
+            ("kekse", "Kekse", "vegan", "glutenfrei", FoodTraits.Gluten),
+            ("hackfleisch", "Hackfleisch", "vegetarisch", "glutenfrei", FoodTraits.Meat),
+        ];
+        string[] offers = ["evtl.", "ev.", "ggf.", "bei bedarf", "auf wunsch", "auch", "gerne", "wahlweise", "nicht"];
+        foreach (var (plainName, food, first, second, kept) in foods)
+        {
+            var plain = Knowledge.LookupProfile(plainName, food)!;
+            foreach (var offer in offers)
+            {
+                object[] words = [plainName, first, second, offer, food];
+                var written = string.Format(CultureInfo.InvariantCulture, line, words);
+                var profile = Knowledge.LookupProfile(string.Format(CultureInfo.InvariantCulture, name, words), written);
+                Assert.True(profile?.Contains.HasFlag(kept), written);
+                Assert.True(profile?.Lactose.Load == plain.Lactose.Load, written);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("butter", "Butter (vegan, wahlweise laktosefrei)", FoodTraits.Milk)]
+    [InlineData("kekse", "Kekse (vegan, glutenfrei oder evtl. laktosefrei)", FoodTraits.Gluten)]
+    [InlineData("glutenfreie oder nicht glutenfreie nudeln", "200 g glutenfreie oder nicht glutenfreie Nudeln", FoodTraits.Gluten)]
+    [InlineData("glutenfreie oder ggf. vegane nudeln", "evtl. glutenfreie oder ggf. vegane Nudeln", FoodTraits.Gluten)]
+    [InlineData("laktose- oder ggf. glutenfreie kekse", "200 g laktose- oder ggf. glutenfreie Kekse", FoodTraits.Gluten)]
+    [InlineData("vegan butter und mehl", "Butter (vegan) oder evtl. laktosefrei, 100 g Mehl", FoodTraits.Milk | FoodTraits.Gluten)]
+    [InlineData("vegan butter und mehl", "Butter, vegan (oder evtl. laktosefrei) und 100 g Mehl", FoodTraits.Milk | FoodTraits.Gluten)]
+    public void OfferedChoiceNextToMore_KeepsEveryLoad(string name, string line, FoodTraits kept) =>
+        Assert.True(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(kept));
+
+    /// <summary>The second word names another food here, so both stay as written.</summary>
+    [Fact]
+    public void OfferedFoodBehindAFreeOne_KeepsItsOwnWord() =>
+        Assert.False(Knowledge.LookupProfile("mehl und glutenfreie haferflocken", "200 g Mehl, glutenfrei oder evtl. glutenfreie Haferflocken")!
+            .Contains.HasFlag(FoodTraits.Gluten));
 
     /// <summary>An offer behind "oder" is an alternative of its own: whoever picks it gets the free-from food.</summary>
     [Theory]

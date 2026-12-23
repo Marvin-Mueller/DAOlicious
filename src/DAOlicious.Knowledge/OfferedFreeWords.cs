@@ -16,14 +16,14 @@ namespace DAOlicious.Knowledge;
 internal static partial class OfferedFreeWords
 {
     /// <summary>These may leave out the whole food when they start the line.</summary>
-    private const string LeavesOut = @"(?:evtl|evt|eventuell|optional|n\.\s*b|nach\s+belieben|wer\s+(?:mag|will|möchte))";
+    private const string LeavesOut = @"(?:evtl|evt|ev|event|eventuell|optional|n\.\s*b|nach\s+belieben|wer\s+(?:mag|will|möchte))";
 
     private const string Need =
         "(?:nötig|noetig|notwendig|erforderlich|gewünscht|gewuenscht|erwünscht|erwuenscht|gewollt|benötigt|benoetigt|möglich|moeglich|vorhanden|verfügbar|verfuegbar)";
 
     private const string OnRequest =
         @"(?:(?:bei|nach|auf|je\s+nach)\s+(?:bedarf|wunsch)|(?:falls|wenn|sofern)\s+(?:\p{L}+\s+)?" + Need
-        + @"|ggfs?|gegebenenfalls|wahlweise|(?:bei|je\s+nach)\s+(?:\p{L}+-?)?(?:unverträglichkeit|unvertraeglichkeit|verträglichkeit|vertraeglichkeit|intoleranz|allergie|sensitivität|zöliakie|zoeliakie)(?:en)?"
+        + @"|im\s+bedarfsfall|notfalls|ggfs?|gegebenenfalls|wahlweise|(?:bei|falls|wenn|je\s+nach)\s+(?:einer\s+)?(?:\p{L}+-?)?(?:unverträglichkeit|unvertraeglichkeit|verträglichkeit|vertraeglichkeit|intoleranz|allergie|sensitivität|zöliakie|zoeliakie)(?:en)?(?:\s+(?:hat|haben|vorliegt|besteht))?"
         + @"|für\s+(?:veganer|vegetarier|allergiker)(?:innen)?)";
 
     /// <summary>"glutenfrei, auch vegan" and "und auch vegan" add a second certain word instead of offering one.</summary>
@@ -36,7 +36,7 @@ internal static partial class OfferedFreeWords
 
     /// <summary>What may stand between "bei Bedarf" and the word: "bei Bedarf <b>durch eine</b> vegane".</summary>
     private const string Filler =
-        @"(?:(?:auch|gerne?|lieber|einfach|unbedingt|zwingend|rein|eine?[mnrs]?|d(?:ie|as|er|en|em)|zu|zur|in|durch|gegen|mit|als|auf)\s+){0,5}";
+        @"(?:(?:auch|bitte|gerne?|lieber|einfach|unbedingt|zwingend|rein|eine?[mnrs]?|d(?:ie|as|er|en|em)|zu|zur|in|durch|gegen|mit|als|auf)\s+){0,5}";
 
     private const string FreeWord =
         @"(?<!\p{L})(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich|ungeschwefelt|veggie)(?:e[mnrs]?)?(?!\p{L})-?";
@@ -61,6 +61,12 @@ internal static partial class OfferedFreeWords
 
     /// <summary>The joiner of "vegane und evtl. glutenfreie Kekse" or "normale oder ggf. glutenfreie Nudeln", which joins nothing once the offer is gone.</summary>
     private const string JoinedToFree = "(?:(?<=" + FreeWord + @"|(?<!\p{L})normale[mnrs]?)" + JoinerOrBut + ")?";
+
+    /// <summary>
+    /// What makes two free-from words a choice, "vegan <b>oder</b> evtl. laktosefrei": unlike behind an "und" the
+    /// cook may leave the first one too. "wahlweise" says so alone, unless an "und" stands in front of it.
+    /// </summary>
+    private const string ChoiceBetween = @"[\s,;()–-]{0,5}(?:(?:und\s?/\s?)?(?:(?<!\p{L})(?:oder|bzw\.?|beziehungsweise|alternativ|ersatzweise)(?!\p{L})|/)[\s,:(–-]{0,5}|(?=wahlweise))";
 
     private const string NotMeant = "nicht|keine?[mnrs]?";
 
@@ -136,7 +142,8 @@ internal static partial class OfferedFreeWords
     private static string DropFrom(string text)
     {
         var whole = SharedFirstPartRegex().Replace(text, WithItsOwnEnd);
-        var meant = NegatedRegex().Replace(whole, " ");
+        var chosen = OfferedChoiceRegex().Replace(whole, m => WithoutCertainty(m, whole));
+        var meant = NegatedRegex().Replace(chosen, " ");
         var certain = InFrontRegex().Replace(meant, m => IsClear(m, meant) ? m.Value : " ");
         var rest = BehindRegex().Replace(certain, m => IsAmount(m, certain) ? m.Value : " ");
         var tidy = rest == text ? text : Tidy(rest);
@@ -151,6 +158,21 @@ internal static partial class OfferedFreeWords
         first.Groups["nofood"].Success && first.Groups["frei"].Success
             ? $"{first.Groups["first"].Value}frei{first.Groups["end"].Value}{first.Groups["joiner"].Value}"
             : first.Groups["first"].Value + "- ";
+
+    /// <summary>
+    /// Neither word of "Butter (vegan oder evtl. laktosefrei)" or "vegane oder evtl. glutenfreie Kekse" is
+    /// certain, so both go; brackets stay in pairs. In "Mehl, glutenfrei oder ggf. glutenfreie Haferflocken"
+    /// the second one belongs to another food, so only its offer goes, and "vegane Butter oder evtl. veganes
+    /// Hack" are two foods; "vegane Butter oder evtl. laktosefreie" is one.
+    /// </summary>
+    private static string WithoutCertainty(Match choice, string text) =>
+        (NamesFood: NamesFoodRegex().IsMatch(text, choice.Index + choice.Length), Food: choice.Groups["food"].Value) switch
+        {
+            (true, { Length: > 0 }) => choice.Value,
+            (true, _) when !choice.Groups["not"].Success && !choice.Groups["inFront"].Success =>
+                $"{choice.Groups["first"].Value} oder {choice.Groups["free"].Value}",
+            (_, var food) => $"{food} {string.Concat(choice.Value.Where(c => c is '(' or ')'))} ",
+        };
 
     /// <summary>True where the words in front are about a food that may be left out, or about its amount.</summary>
     private static bool IsClear(Match offer, string text) =>
@@ -177,6 +199,10 @@ internal static partial class OfferedFreeWords
     private static string Tidy(string text) =>
         LooseEndRegex().Replace(SplitCompoundRegex().Replace(SpacesRegex().Replace(text, " "), string.Empty), string.Empty).Trim();
 
+    [GeneratedRegex(@"(?<first>(?<!\p{L})(?:(?:" + InFront + "|" + NotMeant + OfferGap + ")?" + SharedFree + FreeWord + "(?:" + Joiner + SharedFree + FreeWord + @"){0,5}(?<inFront>(?<=e[mnrs]?)(?<food>(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L}))\p{L}[\p{L}-]{0,40}){1,3}?)?)?)"
+        + ChoiceBetween + "(?:" + InFront + "|(?<not>" + NotMeant + ")" + OfferGap + FreeWords, Options)]
+    private static partial Regex OfferedChoiceRegex();
+
     [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + InFront + OfferGap + "(?:" + Without + "|" + FreeWords + ")", Options)]
     private static partial Regex InFrontRegex();
 
@@ -194,7 +220,7 @@ internal static partial class OfferedFreeWords
     /// The " oder " between two foods, not the one inside "glutenfreie oder vegane Kekse" or "laktose- oder
     /// glutenfrei", and the " / " the parser leaves in front of a third food.
     /// </summary>
-    [GeneratedRegex("(?<!" + FreeWord + @"|\p{L}-) oder | oder (?!" + SharedFree + FreeWord + ")| / (?=(?:" + InFront + OfferGap + SharedFree + FreeWord + ")", Options)]
+    [GeneratedRegex("(?<!" + FreeWord + @"|\p{L}-) oder | oder (?!(?:(?:" + InFront + OfferGap + ")?" + SharedFree + FreeWord + ")| / (?=(?:" + InFront + OfferGap + SharedFree + FreeWord + ")", Options)]
     private static partial Regex ChoiceRegex();
 
     [GeneratedRegex(@"(?<!\p{L})(?:oder|alternativ|ersatzweise|bzw\.?)(?!\p{L})", Options)]
