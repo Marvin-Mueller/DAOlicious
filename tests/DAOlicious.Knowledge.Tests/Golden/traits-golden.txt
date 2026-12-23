@@ -791,7 +791,7 @@ Salz und Pfeffer                       => Salicylates ; -
 200 g Magenbrot                        => Gluten, Fructans, Wheat ; Egg, Milk, Soy, Honey, Nickel, Salicylates
 200 g Honigkuchen                      => Gluten, Fructans, Wheat, Honey, Fructose, Salicylates ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy
 150 g Spekulatius                      => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Milk, Soy, Salicylates
-100 g Ingwerplätzchen                  => Gluten, Fructans, Wheat, Salicylates ; Egg, Milk, Soy
+100 g Ingwerplätzchen                  => Gluten, Fructans, Wheat, Salicylates ; Egg, Milk, Soy, TreeNuts, AllNutKinds, BirchPollenFoods
 #
 # --- sulphites and polyols by name (LGL, ENR, ACI, GLX) ---
 1 Msp. Natriummetabisulfit             => Sulphites ; -
@@ -2019,3 +2019,9 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 50 g Haselnuss, Leckerli               => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Hazelnut, BirchPollenFoods, Wheat ; Sulphites, Alcohol, Walnut
 1 EL Leckerli-Gewürz                   => Salicylates ; MugwortPollenFoods
 4 Schweinsplätzli                      => Meat, Pork, MammalMeat ; -
+4 Fischplätzchen                       => Gluten, Fish, Fructans, Wheat ; Egg, Milk
+4 Hack-Plätzchen                       => Gluten, Meat, Fructans, Wheat ; Egg, Milk, Pork, MammalMeat
+8 Reibe-Plätzchen                      => Nightshades ; Gluten, Egg, Fructans, Wheat
+1 TL Plätzchengewürz                   => Salicylates ; MugwortPollenFoods
+100 g Zürcher Leckerli                 => TreeNuts, Nickel, Almond ; Gluten, Egg, Honey, Fructose, Sorbitol, Fructans, Salicylates, Hazelnut, Pistachio, BirchPollenFoods, Wheat
+50 g Haselnuss - Leckerli              => Gluten, TreeNuts, Honey, Fructose, Fructans, Salicylates, Nickel, Almond, Hazelnut, BirchPollenFoods, Wheat ; Sulphites, Alcohol, Walnut

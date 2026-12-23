@@ -369,6 +369,7 @@ Almond amaretti
 Almond cantucci
 Almond frangipane
 Almond leckerli
+Almond zuercherleckerli
 Almond mandel schnecke
 Almond mandeleis
 Almond mandelmilch
@@ -607,6 +608,7 @@ Fructans lasagne
 Fructans laugen
 Fructans lebkuchen
 Fructans leckerli
+Fructans bratplaetzchen
 Fructans linguine
 Fructans maccheroni
 Fructans magenbrot
@@ -837,6 +839,8 @@ Gluten hefeschnecke
 Gluten honigleckerli
 Wheat honigleckerli
 Gluten leckerli
+Gluten bratplaetzchen
+Wheat bratplaetzchen
 Wheat leckerli
 Gluten mandel schnecke
 Gluten mandelschnecke
@@ -1982,6 +1986,7 @@ Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
 Nickel leckerli
+Nickel zuercherleckerli
 Nickel linse
 Nickel linsenhack
 Nickel linsenmehl
@@ -2114,9 +2119,7 @@ Nightshades habanero
 Nightshades harissa
 Nightshades jalapeno
 Nightshades kapstachelbeere
-Nightshades kartoffel plaetzchen
 Nightshades kartoffelmehl
-Nightshades kartoffelplaetzchen
 Nightshades ketchup
 Nightshades kirschpaprika
 Nightshades kirschtomate
@@ -2139,7 +2142,6 @@ Nightshades pommes
 Nightshades pomodor
 Nightshades pul biber
 Nightshades pulbiber
-Nightshades reibeplaetzchen
 Nightshades roesti
 Nightshades rosenscharf
 Nightshades sambal
@@ -2257,6 +2259,7 @@ Salicylates kurkuma
 Salicylates lebkuchengewuerz
 Salicylates leckerli
 Salicylates leckerligewuerz
+Salicylates plaetzchengewuerz
 Salicylates madeira
 Salicylates marsala
 Salicylates matcha
@@ -2447,6 +2450,7 @@ TreeNuts haselnussschnecke
 TreeNuts japonais
 TreeNuts krokant
 TreeNuts leckerli
+TreeNuts zuercherleckerli
 TreeNuts macadamiaoel
 TreeNuts mandel schnecke
 TreeNuts mandeleis

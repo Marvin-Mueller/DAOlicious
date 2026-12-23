@@ -57,10 +57,13 @@ public class SwissBiscuitNameTests
         Assert.True(match.MayContain.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
     }
 
-    [Fact]
-    public void AComma_KeepsHazelnutAndLeckerliApart()
+    [Theory]
+    [InlineData("Haselnuss, Leckerli")]
+    [InlineData("Haselnuss - Leckerli")]
+    [InlineData("Haselnuss – Leckerli")]
+    public void ACommaOrASpacedDash_KeepsHazelnutAndLeckerliApart(string line)
     {
-        var match = Matcher.Match("haselnuss, leckerli", "Haselnuss, Leckerli");
+        var match = Matcher.Match(line, line);
 
         Assert.True(match.Contains.HasFlag(FoodTraits.Hazelnut | FoodTraits.Gluten));
         Assert.False(match.Contains.HasFlag(FoodTraits.Egg));
@@ -77,5 +80,58 @@ public class SwissBiscuitNameTests
         Assert.Equal(nightshade, match.Contains.HasFlag(FoodTraits.Nightshades));
         Assert.False(match.Contains.HasFlag(FoodTraits.Gluten));
         Assert.True(match.MayContain.HasFlag(FoodTraits.Gluten | FoodTraits.Egg));
+    }
+
+    [Theory]
+    [InlineData("Zürcher Leckerli")]
+    [InlineData("Züri-Läckerli")]
+    public void ZurichLeckerli_AreAlmondPasteNotDough(string name)
+    {
+        var match = Matcher.Match(name, name);
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.Almond));
+        Assert.False(match.Contains.HasFlag(FoodTraits.Gluten));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Gluten | FoodTraits.Honey));
+    }
+
+    [Theory]
+    [InlineData("Fischplätzchen", FoodTraits.Fish)]
+    [InlineData("Fisch-Plätzchen", FoodTraits.Fish)]
+    [InlineData("Hackplätzchen", FoodTraits.Meat)]
+    [InlineData("Linsen Plätzchen", FoodTraits.Legumes)]
+    public void SavouryPatties_KeepTheirFoodAndGetNoBiscuitSwap(string name, FoodTraits food)
+    {
+        var match = Matcher.Match(name, name);
+        var line = new RecipeIngredient("4 " + name, name, null, StructuralRole.Supporting, CookingContext.Any);
+        var flags = new RecipeScorer(Kb, Kb).Score([line], IntoleranceSettings.Default with { Avoid = FoodTraits.Gluten }).Flags;
+
+        Assert.True(match.Contains.HasFlag(food | FoodTraits.Gluten));
+        Assert.False(match.MayContain.HasFlag(FoodTraits.TreeNuts));
+        Assert.DoesNotContain(flags, f => f.SuggestedSubstitution?.ToDisplay.Contains("Plätzchen", StringComparison.Ordinal) == true);
+    }
+
+    [Theory]
+    [InlineData("Kartoffelplätzchen")]
+    [InlineData("Kartoffel Plätzchen")]
+    [InlineData("Reibe-Plätzchen")]
+    public void NightshadeAvoider_GetsSweetPotatoPatties(string name)
+    {
+        var settings = new IntoleranceSettings(false, false, true) with { Avoid = FoodTraits.Nightshades };
+        var line = new RecipeIngredient("8 " + name, name, null, StructuralRole.Defining, CookingContext.Any);
+        var assessment = new RecipeScorer(Kb, Kb).Score([line], settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Süsskartoffelplätzchen", VerdictRule.ChooseSubstitution(assessment.Flags.Single(), [settings])?.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("Plätzchengewürz")]
+    [InlineData("Plätzchen-Gewürz")]
+    public void BiscuitSpice_IsNoBiscuit(string name)
+    {
+        var match = Matcher.Match(name, name);
+
+        Assert.Equal(FoodTraits.Salicylates, match.Contains);
+        Assert.False(match.MayContain.HasFlag(FoodTraits.Gluten));
     }
 }
