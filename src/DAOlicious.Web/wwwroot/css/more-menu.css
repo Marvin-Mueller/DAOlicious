@@ -6,12 +6,13 @@
     --menu-top: var(--space-4);
     --menu-right: var(--space-4);
     --menu-bottom: auto;
+    --menu-room: 100dvh;
     --menu-ox: 100%;
     --menu-oy: 0%;
     position: fixed;
     inset: var(--menu-top) var(--menu-right) var(--menu-bottom) auto;
     width: min(16rem, calc(100vw - 2 * var(--space-4)));
-    max-height: min(70dvh, 28rem);
+    max-height: min(70dvh, 28rem, var(--menu-room));
     margin: 0;
     padding: var(--space-2) 0;
     overflow-y: auto;
@@ -36,6 +37,16 @@
 .more-menu .more-sheet__list:not(:has(> li:not([hidden]))) { display: none; }
 .more-menu .more-sheet__danger:first-of-type,
 .more-menu .more-sheet__list:not(:has(> li:not([hidden]))) + .more-sheet__danger { margin-top: 0; padding-top: 0; border-top: 0; }
+/* For screen readers without an Escape key; the keyboard sees it once it has the focus. */
+.more-menu__close:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
 
 .more-menu[popover] {
     opacity: 0;

@@ -108,6 +108,13 @@
         requestAnimationFrame(() => { if (item.matches(on)) place(seg, last.get(keyOf(seg)) ?? null); });
     }, true);
 
+    // Scripts put radios back without a click while their sheet is closed (js/filter-sheet.js on
+    // cancel): an opening sheet shows the choice as it is now.
+    document.addEventListener('toggle', e => {
+        if (e.newState !== 'open' || !(e.target instanceof Element)) return;
+        e.target.querySelectorAll('.segmented').forEach(seg => place(seg, null));
+    }, true);
+
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', () => {
         all().forEach((seg, index) => {
             const from = startOf(seg);

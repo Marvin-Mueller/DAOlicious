@@ -93,6 +93,29 @@ test('Segments in an open sheet: the sheet stays, only the knob moves', async ({
   expect(await page.evaluate(() => (window as unknown as MotionWindow).__moves)).toBe(0);
 });
 
+test('Segments: after a cancelled filter the knob stands under the choice that counts', async ({ page }) => {
+  await page.goto('/');
+  const open = page.locator('button[popovertarget="filter-sheet"]').first();
+  const sheet = page.locator('#filter-sheet');
+  const seg = '#filter-sheet .segmented:has(input[name="showRed"])';
+  // Both sit in the sheet that slides in: compare them with each other in one step.
+  const knobOn = () => page.locator(seg).evaluate(el => {
+    const at = (e: Element) => Math.round(e.getBoundingClientRect().left);
+    const knob = at(el.querySelector('.segmented__knob')!);
+    return [...el.querySelectorAll('.segmented__item')].find(item => Math.abs(at(item) - knob) < 2)?.textContent?.trim();
+  });
+  await open.click();
+  await expect.poll(knobOn).toBe('Passende');
+  await sheet.locator('.segmented__item', { hasText: 'Alle' }).click();
+  await expect.poll(knobOn).toBe('Alle');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await open.click();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('radio', { name: 'Passende' })).toBeChecked();
+  await expect.poll(knobOn).toBe('Passende');
+});
+
 test('Segments: three text sizes stay on one row on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/profile?sheet=darstellung');
@@ -125,7 +148,7 @@ test('Menus: "⋯" opens a menu next to its button, on screen, and Escape closes
     expect(m.x).toBeGreaterThanOrEqual(0);
     expect(m.y + m.height).toBeLessThanOrEqual(viewport.height);
     // Its rows are full tap targets.
-    for (const row of await menu.locator('.more-row:visible').all()) {
+    for (const row of await menu.locator('.more-row:visible:not(.more-menu__close)').all()) {
       expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
 
@@ -139,9 +162,44 @@ test('Menus: "⋯" opens a menu next to its button, on screen, and Escape closes
 
 test('Menus: a button at the left edge keeps its menu on screen', async ({ page }) => {
   await page.goto('/design');
-  await page.locator('[popovertarget="ds-more"]').click();
+  await page.locator('[aria-haspopup][popovertarget="ds-more"]').click();
   const menu = page.locator('#ds-more');
   await expect(menu).toBeVisible();
   await expect.poll(() => menu.evaluate(el => getComputedStyle(el).transform)).toBe('none');
   expect((await menu.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+});
+
+test('Menus: in a low window the menu keeps to the room beside its button and scrolls inside', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 300 });
+  await page.goto('/design');
+  const button = page.locator('[aria-haspopup][popovertarget="ds-more"]');
+  // Clicked in the page: Playwright's own click would scroll the button out of the middle again.
+  await button.evaluate(el => {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    (el as HTMLElement).click();
+  });
+  const menu = page.locator('#ds-more');
+  await expect.poll(() => menu.evaluate(el => getComputedStyle(el).transform)).toBe('none');
+  const m = (await menu.boundingBox())!;
+  expect(m.y).toBeGreaterThanOrEqual(0);
+  expect(m.y + m.height).toBeLessThanOrEqual(300);
+  expect(await menu.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+});
+
+test('Menus: scrolling the page away closes the menu, and so does its close row', async ({ page }) => {
+  await page.goto('/design');
+  const button = page.locator('[aria-haspopup][popovertarget="ds-more"]');
+  const menu = page.locator('#ds-more');
+  await button.click();
+  await expect(menu).toBeVisible();
+  await page.evaluate(() => window.scrollBy({ top: 120, behavior: 'instant' }));
+  await expect(menu).toBeHidden();
+
+  await button.click();
+  await expect(menu).toBeVisible();
+  const close = menu.locator('.more-menu__close');
+  await close.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
 });

@@ -1,6 +1,7 @@
 @* A "⋯" button and the small glass menu of rows it opens (week days, planned dishes), growing
    out of the button (js/more-menu.js). Rows that open another sheet hand over to it
-   (data-more-then, js/recipe-more.js). Tapping outside or Escape closes it. *@
+   (data-more-then, js/recipe-more.js). Tapping outside, Escape or the close row for
+   screen readers closes it. *@
 <button type="button" class="icon-btn @ButtonClass" popovertarget="@Id" aria-haspopup="dialog"
         aria-label="@Label" title="@Label" data-tour="@Tour">
     <Icon Name="more" />
@@ -8,6 +9,7 @@
 <div id="@Id" popover class="more-menu" role="dialog" aria-labelledby="@($"{Id}-title")" data-more-sheet data-more-menu>
     <h2 id="@($"{Id}-title")" class="visually-hidden">@Title</h2>
     @ChildContent
+    <button type="button" class="more-row more-menu__close" popovertarget="@Id" popovertargetaction="hide"><span>@T["Common.Close"]</span></button>
 </div>
 
 @code {
