@@ -59,7 +59,7 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.Wheat, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.LatexFruits, FoodTraits.Wheat, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
@@ -98,6 +98,9 @@ public static class TraitText
         // What the pollen traits are for, and that cooked food counts for now. On the parent only:
         // its kinds sit right below it, so a second copy under them would repeat it.
         [FoodTraits.PollenFoods] = new TextRef("People.Allergies.Pollen.Hint"),
+
+        // Which four foods the chip stands for, and that others of the syndrome are not marked.
+        [FoodTraits.LatexFruits] = new TextRef("People.Allergies.LatexFruits.Hint"),
 
         // Salicylate tables disagree far more than the SIGHI list; say so once, where the trait is chosen.
         [FoodTraits.Salicylates] = new TextRef("People.Allergies.Salicylates.Hint"),
@@ -201,6 +204,7 @@ public static class TraitText
             FoodTraits.BirchPollenFoods => t["Trait.BirchPollenFoods"],
             FoodTraits.GrassPollenFoods => t["Trait.GrassPollenFoods"],
             FoodTraits.MugwortPollenFoods => t["Trait.MugwortPollenFoods"],
+            FoodTraits.LatexFruits => t["Trait.LatexFruits"],
             FoodTraits.None => "",
             _ => trait.ToString(),
         };
@@ -215,20 +219,21 @@ public static class TraitText
     {
         ArgumentNullException.ThrowIfNull(t);
         // A pollen trait reads "contains birch pollen cross-allergens" in a reason, but its chip
-        // names the pollen the person knows from the allergy test.
-        var name = PollenNames.TryGetValue(trait, out var chip) ? t.Text(chip) : t.TraitWord(trait);
+        // names the pollen the person knows from the allergy test; the latex trait does the same.
+        var name = ChipNames.TryGetValue(trait, out var chip) ? t.Text(chip) : t.TraitWord(trait);
         return name.Length == 0
             ? name
             : string.Concat(name[..1].ToUpper(t.Language.Culture), name.AsSpan(1));
     }
 
-    /// <summary>Chip names of the pollen traits (see <see cref="TraitName"/>).</summary>
-    private static readonly Dictionary<FoodTraits, TextRef> PollenNames = new()
+    /// <summary>Chip names of the cross-reaction traits (see <see cref="TraitName"/>).</summary>
+    private static readonly Dictionary<FoodTraits, TextRef> ChipNames = new()
     {
         [FoodTraits.PollenFoods] = new TextRef("Trait.PollenFoods.Name"),
         [FoodTraits.BirchPollenFoods] = new TextRef("Trait.BirchPollenFoods.Name"),
         [FoodTraits.GrassPollenFoods] = new TextRef("Trait.GrassPollenFoods.Name"),
         [FoodTraits.MugwortPollenFoods] = new TextRef("Trait.MugwortPollenFoods.Name"),
+        [FoodTraits.LatexFruits] = new TextRef("Trait.LatexFruits.Name"),
     };
 
     /// <summary>Several traits as one list in display order ("Gluten, Ei").</summary>
