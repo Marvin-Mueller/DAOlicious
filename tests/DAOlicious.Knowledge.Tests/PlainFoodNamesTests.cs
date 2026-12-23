@@ -99,7 +99,14 @@ public sealed class PlainFoodNamesTests
     [InlineData("nährhefeflocken")]
     [InlineData("nährhefepulver")]
     [InlineData("edelhefe")]
+    [InlineData("hefe-flocken")]
+    [InlineData("hefe flocken")]
+    [InlineData("nähr-hefe")]
+    [InlineData("würzhefe")]
+    [InlineData("edelhefe-würzflocken")]
+    [InlineData("biohefeflocken")]
     [InlineData("nutritional yeast")]
+    [InlineData("nutritional yeast flakes")]
     public void NutritionalYeast_HasOneReading(string canonical)
     {
         var profile = Kb.LookupProfile(canonical, canonical)!;
@@ -115,6 +122,8 @@ public sealed class PlainFoodNamesTests
     [InlineData("melasse-hefeflocken")]
     [InlineData("melasse hefeflocken")]
     [InlineData("hefeflocken auf melassebasis")]
+    [InlineData("edelhefeflocken auf melassebasis")]
+    [InlineData("melasse-edelhefeflocken")]
     public void YeastGrownOnMolasses_HoldsNoGrain(string canonical)
     {
         var profile = Kb.LookupProfile(canonical, canonical)!;
@@ -127,6 +136,29 @@ public sealed class PlainFoodNamesTests
     [InlineData("nährhefeextrakt")]
     public void YeastExtract_KeepsItsStricterEntry(string canonical) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)!.Histamine.Class);
+
+    /// <summary>Written apart, the extract is no flakes either; its rating stays open.</summary>
+    [Fact]
+    public void YeastExtractWithAHyphen_TakesNothingFromTheFlakes() =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("nährhefe-extrakt", "nährhefe-extrakt"));
+
+    [Fact]
+    public void MolassesInFrontOfADash_IsAFoodOfItsOwn() =>
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Wheat, Kb.LookupProfile("melasse - hefeflocken", "melasse - hefeflocken")!.MayContain);
+
+    /// <summary>
+    /// Yeast flakes replace the milk of the Parmesan but may bring gluten, so a person who avoids
+    /// both needs the flakes grown on molasses next to them.
+    /// </summary>
+    [Fact]
+    public void Parmesan_OverADish_HasAMilkFreeSwapWithoutGrain()
+    {
+        var milkFree = Kb.FindAll("parmesan", "30 g Parmesan", CookingContext.RawTopping)
+            .Where(s => s.Fixes!.Traits.HasFlag(FoodTraits.Milk))
+            .ToDictionary(s => s.ToDisplay, s => Kb.LookupProfile(s.Fixes!.SubstituteKey!, s.Fixes.SubstituteKey!)!.MayContain);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Wheat, milkFree["Hefeflocken"]);
+        Assert.Equal(FoodTraits.None, milkFree["Hefeflocken auf Melassebasis"]);
+    }
 
     [Fact]
     public void BakingYeast_StaysFreeOfGluten() =>

@@ -316,8 +316,8 @@ public sealed partial class SighiProfileRepository
             ("tierische fette", ["bratcrème", "bratcreme"]),
             // Nutritional yeast is baker's yeast that was heated and dried, and the list rates yeast
             // "fresh / dried" alike (sources.md NYE). Yeast extract stays its own, stricter entry.
-            ("hefe", ["hefeflocke", "hefeflocken", "edelhefeflocken", "nährhefeflocken", "würzhefeflocken",
-                "melassehefeflocken", "hefeflocken auf melassebasis", "nährhefe", "edelhefe", "nutritional yeast"]),
+            // Its other names are folded onto these two (NutritionalYeasts).
+            ("hefe", ["hefeflocken", "melassehefeflocken"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)

@@ -148,8 +148,7 @@
         "branntweinessig", "weingeistessig", "apfelessig", "reisessig", "essigessenz", "backhefe", "bäckerhefe",
         "trockenhefe"
       ],
-      "names": ["hefe", "frischhefe", "frische hefe", "hefewürfel", "melassehefeflocken", "melasse hefeflocken",
-        "hefeflocken auf melassebasis"],
+      "names": ["hefe", "frischhefe", "frische hefe", "hefewürfel", "melassehefeflocken"],
       "describing": ["trocken"]
     },
     {
