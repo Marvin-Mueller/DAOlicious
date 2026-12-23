@@ -37,6 +37,18 @@ public class SausageNamesTests
     [InlineData("2 Cervelat vom Poulet")]
     [InlineData("2 Cervelats aus Schweizer Poulet")]
     [InlineData("100 g Puten-Zervelatwurst")]
+    [InlineData("100 g Zervelatwurst vom Geflügel")]
+    [InlineData("100 g Cervelatwurst vom Geflügel")]
+    [InlineData("100 g Cervelat-Wurst aus Putenfleisch")]
+    [InlineData("4 Wiener heiß")]
+    [InlineData("4 Wiener extra dick")]
+    [InlineData("4 Wiener, für 4 Personen")]
+    [InlineData("4 Wiener für Hot Dogs")]
+    [InlineData("Für 4 Personen: 4 Wiener")]
+    [InlineData("Für 4 Personen 4 Wiener")]
+    [InlineData("4 Wiener klein und fein geschnitten")]
+    [InlineData("4 Brötchen, 4 Wiener")]
+    [InlineData("2 Bio Wiener TK")]
     [InlineData("2 Poulet-Landjäger")]
     [InlineData("2 Geflügelsalsiz")]
     public void SausageOfNoMammal_DependsOnTheProduct(string line)
@@ -110,6 +122,20 @@ public class SausageNamesTests
     [InlineData("1 Tortenboden (Wiener)")]
     [InlineData("4 vegane Wiener")]
     [InlineData("4 Tofu-Wiener")]
+    [InlineData("1 Bund Frankfurter Bio Kräuter")]
+    [InlineData("1 Bund Frankfurter TK Kräuter")]
+    [InlineData("1 Bund Frankfurter frisch gehackte Kräuter")]
+    [InlineData("250 g Wiener extra griffiges Mehl")]
+    [InlineData("250 g Wiener extra fein gemahlenes Mehl")]
+    [InlineData("2 EL Senf für Wiener")]
+    [InlineData("2 EL Senf für 4 heiße Wiener")]
+    [InlineData("2 EL Senf für die Wiener")]
+    [InlineData("2 EL Senf für Wiener und Frankfurter")]
+    [InlineData("4 Semmeln für Wiener")]
+    [InlineData("4 Semmeln für Frankfurterli")]
+    [InlineData("2 EL Senf für Servelas")]
+    [InlineData("4 Brötchen (Wiener)")]
+    [InlineData("500 g Kartoffelsalat (Wiener)")]
     public void CityWordOrPlantSausage_IsNoMeat(string line)
     {
         var match = Matcher.Match(line);
@@ -121,6 +147,7 @@ public class SausageNamesTests
     [InlineData("Wiener Schnitzel vom Kalb")]
     [InlineData("Wiener-Schnitzel vom Kalb")]
     [InlineData("Kalbsschnitzel nach Wiener Art")]
+    [InlineData("Wiener Bio Schnitzel vom Kalb")]
     public void WienerSchnitzelOfVeal_IsNoSausage(string line) =>
         Assert.Equal(FoodTraits.None, Matcher.Match(line).MayContain & FoodTraits.Pork);
 
@@ -139,6 +166,8 @@ public class SausageNamesTests
     [InlineData("poulet cervelas")]
     [InlineData("cervelat vom poulet")]
     [InlineData("wiener vom geflügel")]
+    [InlineData("cervelat vom schwein")]
+    [InlineData("wiener vom lamm")]
     [InlineData("wurst vom rind")]
     [InlineData("salami aus rindfleisch")]
     public void Histamine_IsThatOfTheSausageNotOfFreshMeat(string canonical)
@@ -161,5 +190,31 @@ public class SausageNamesTests
     {
         Assert.Equal(Kb.GapOf(sausage, sausage), Kb.GapOf(canonical, canonical));
         Assert.Equal(Kb.LookupProfile(sausage)?.Histamine, Kb.LookupProfile(canonical)?.Histamine);
+    }
+
+    /// <summary>Only the animal leaves the name: what stands behind it is still eaten.</summary>
+    [Theory]
+    [InlineData("bratwurst vom kalb mit tomatensauce", "bratwurst mit tomatensauce")]
+    [InlineData("bratwürste vom kalb mit tomatensauce", "tomatensauce")]
+    [InlineData("bratwürste vom kalb mit sauerkraut", "sauerkraut")]
+    [InlineData("bratwürste aus schweizer kalbfleisch mit sauerkraut", "sauerkraut")]
+    [InlineData("cordon bleu vom kalb mit tomatensauce", "tomatensauce")]
+    [InlineData("cordon bleu vom kalb mit rohschinken", "rohschinken")]
+    [InlineData("cervelat aus tofu mit rohschinken", "rohschinken")]
+    [InlineData("wurst aus rohschinken", "rohschinken")]
+    [InlineData("bratwürste vom schwein", "schwein")]
+    [InlineData("bockwürste vom schwein", "schwein")]
+    [InlineData("cordon bleu vom schwein", "schwein")]
+    [InlineData("saltimbocca vom schwein", "schwein")]
+    public void Histamine_OfTheRestOfTheNameStays(string canonical, string sameAs)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return; // the demo list lacks most of these foods
+        }
+
+        Assert.False(Kb.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+        Assert.NotEqual(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical)?.Histamine.Class);
+        Assert.Equal(Kb.LookupProfile(sameAs)?.Histamine, Kb.LookupProfile(canonical)?.Histamine);
     }
 }

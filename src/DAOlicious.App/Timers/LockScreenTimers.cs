@@ -29,7 +29,8 @@ internal static partial class LockScreenTimers
     public static bool IsAllowed => IsAvailable && Allowed();
 
     /// <summary>Asks for the permission; answers at once when the person was asked before.</summary>
-    public static unsafe Task<bool> AskAsync()
+    /// <returns><see cref="SystemAnswer.None"/> when the question failed.</returns>
+    public static unsafe Task<SystemAnswer> AskAsync()
     {
         var (answer, context) = Expect();
         Ask(context, &Answer);
@@ -38,8 +39,8 @@ internal static partial class LockScreenTimers
 
     /// <summary>Starts the countdown.</summary>
     /// <param name="alarm">The timer.</param>
-    /// <returns>False when the system refuses, for example because too many alarms are set.</returns>
-    public static unsafe Task<bool> StartAsync(CookAlarm alarm)
+    /// <returns>Not <see cref="SystemAnswer.Yes"/> when the system refuses, for example because too many alarms are set.</returns>
+    public static unsafe Task<SystemAnswer> StartAsync(CookAlarm alarm)
     {
         var tint = IPlatformApplication.Current!.Services.GetRequiredService<FrameColors>().Accent;
         var seconds = (DateTimeOffset.FromUnixTimeMilliseconds(alarm.End) - DateTimeOffset.UtcNow).TotalSeconds;
@@ -79,20 +80,23 @@ internal static partial class LockScreenTimers
 
     private static string Name(Guid key) => key.ToString("D");
 
-    private static (Task<bool> Answer, nint Context) Expect()
+    private static (Task<SystemAnswer> Answer, nint Context) Expect()
     {
         // The answer comes on a thread of the system's, where nothing of the app may run on.
-        var source = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var source = new TaskCompletionSource<SystemAnswer>(TaskCreationOptions.RunContinuationsAsynchronously);
         return (source.Task, GCHandle.ToIntPtr(GCHandle.Alloc(source)));
     }
 
+    /// <summary>Called by Swift with the system's answer.</summary>
+    /// <param name="context">What <see cref="Expect"/> gave.</param>
+    /// <param name="answer">A <see cref="SystemAnswer"/>, numbered as in <c>Alarms.swift</c>.</param>
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void Answer(nint context, byte yes)
+    private static void Answer(nint context, int answer)
     {
         var handle = GCHandle.FromIntPtr(context);
-        var source = (TaskCompletionSource<bool>?)handle.Target;
+        var source = (TaskCompletionSource<SystemAnswer>?)handle.Target;
         handle.Free();
-        _ = source?.TrySetResult(yes != 0);
+        _ = source?.TrySetResult((SystemAnswer)answer);
     }
 
     [LibraryImport(Library, EntryPoint = "dao_timers_allowed")]
@@ -100,7 +104,7 @@ internal static partial class LockScreenTimers
     private static partial bool Allowed();
 
     [LibraryImport(Library, EntryPoint = "dao_timers_ask")]
-    private static unsafe partial void Ask(nint context, delegate* unmanaged[Cdecl]<nint, byte, void> answer);
+    private static unsafe partial void Ask(nint context, delegate* unmanaged[Cdecl]<nint, int, void> answer);
 
     [LibraryImport(Library, EntryPoint = "dao_timers_start", StringMarshalling = StringMarshalling.Utf8)]
     private static unsafe partial void Start(
@@ -111,7 +115,7 @@ internal static partial class LockScreenTimers
         string tintDark,
         double seconds,
         nint context,
-        delegate* unmanaged[Cdecl]<nint, byte, void> answer);
+        delegate* unmanaged[Cdecl]<nint, int, void> answer);
 
     [LibraryImport(Library, EntryPoint = "dao_timers_cancel", StringMarshalling = StringMarshalling.Utf8)]
     private static partial void CancelAlarm(string id);

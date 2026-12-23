@@ -58,7 +58,7 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"\A[a-z]{0,3}(?:fleisch)? ?\z", RegexOptions.CultureInvariant)]
     private static partial Regex InFrontOfSausageRegex();
 
-    /// <summary>"Cervelat<b>s (</b>Poulet)", "Cervelat<b> aus Schweizer </b>Poulet", never "Cervelat mit Poulet".</summary>
-    [GeneratedRegex(@"\A[a-z]{0,2} (?:(?:vom|von|aus) (?:[a-z]+ )?)?\z", RegexOptions.CultureInvariant)]
+    /// <summary>"Cervelat<b>s (</b>Poulet)", "Cervelat<b>wurst vom </b>Geflügel", "Cervelat<b> aus Schweizer </b>Poulet", never "Cervelat mit Poulet".</summary>
+    [GeneratedRegex(@"\A(?: ?wurst| ?wuerste| ?wuerstchen)?[a-z]{0,2} (?:(?:vom|von|aus) (?:[a-z]+ )?)?\z", RegexOptions.CultureInvariant)]
     private static partial Regex BehindSausageRegex();
 }
