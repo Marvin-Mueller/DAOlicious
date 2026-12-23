@@ -45,6 +45,7 @@ else
     var firstKids = _screens.FirstOrDefault(KidsCanHelp)?.Number;
 
     <CookingContent Recipe="_recipe" Factor="_factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
+                    Splits="_splits" TasteSplits="_tasteSplits"
                     RecipeUrl="@recipeUrl" CookUrl="@cookUrl" SwapSheet="CookSwapSheets.Id" ClockHref="@TimerGuide.Address(cookUrl)">
         <Close>
             <a href="@recipeUrl" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
@@ -80,13 +81,17 @@ else
             <CookUsedUp RecipeId="@_recipe.Id" Step="_screens.Count" Original="@OriginalRaw" Version="@VersionRaw" />
             @if (_screens.Count > 0)
             {
-                <CookKeepOurs Recipe="_recipe" Adapted="_adapted" />
+                @* Our own version has one line for everyone, so a portion taken out cannot be kept in it. *@
+                @if (_splits.Count == 0 && _tasteSplits.Count == 0)
+                {
+                    <CookKeepOurs Recipe="_recipe" Adapted="_adapted" />
+                }
                 <CookDishPhoto RecipeId="@_recipe.Id" SourceImage="@_recipe.ImagePath" Extras="_extras" />
             }
         </End>
         <Sheets>
             <CookHowToSheets Articles="howTos" ReturnUrl="@cookUrl" />
-            <CookSwapSheets Flags="_recipe.Flags" People="_cooking" />
+            <CookSwapSheets Flags="SwapFlags" People="_cooking" />
         </Sheets>
     </CookingContent>
 }
@@ -116,6 +121,10 @@ else
     // The lines the recipe page's adapted list leaves out: not to lay out or tick off here either.
     private IReadOnlySet<int> _leftOutLines = new HashSet<int>();
 
+    // Portions taken out for somebody (docs/features/split-portion.md); the others cook the original line.
+    private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
+    private IReadOnlyList<TasteSplit> _tasteSplits = [];
+
     private DAOlicious.Data.RecipeDetail? _recipe;
     private IReadOnlyList<CookScreen> _screens = [];
     private bool _loadError;
@@ -144,12 +153,17 @@ else
             var extras = _extras = Extras.Get(Id);
             _ownPhotos = true;
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
-            _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
-            _leftOut = _recipe is null || AsWritten ? [] : LeftOutLines.NamesOf(_recipe);
-            _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, SplitLines.Picked(_recipe, audience.People, audience.Guests).Keys);
+            var view = _recipe is null || AsWritten ? AdaptedView.None : AdaptedView.For(_recipe, audience.People, _factor, audience.Guests);
+            _adapted = view.Swaps;
+            _leftOut = view.LeftOutNames;
+            _splits = _recipe is null || AsWritten ? new Dictionary<FlaggedIngredientDto, PickedSplit>() : SplitLines.Picked(_recipe, audience.People, audience.Guests);
+            // Tastes change no line, so they hold for the text as written too.
+            _tasteSplits = _recipe is null ? [] : TasteSplits.Picked(_recipe, audience.People);
+            _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, _splits.Keys);
             // An accepted written version is what the recipe page shows under "Angepasst".
-            // Written versions adapt the household's base text, our version included.
-            if (_adapted is not null
+            // Written versions adapt the household's base text, our version included. They have their own
+            // steps, so they cannot say when to take a chosen portion out, as on the recipe page.
+            if (_adapted is not null && _tasteSplits.Count == 0
                 && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
                 && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
             {
@@ -176,6 +190,10 @@ else
             Logs.CreateLogger<CookingMode>().LogError(ex, "Loading recipe {RecipeId} for cooking failed", Id);
         }
     }
+
+    /// <summary>The flags with the substitute each line shows: a portion taken out can get another one than the whole table.</summary>
+    private IReadOnlyList<FlaggedIngredientDto> SwapFlags =>
+        [.. _recipe!.Flags.Select(f => _splits.TryGetValue(f, out var split) ? f with { SuggestedSubstitution = split.Portion } : f)];
 
     /// <summary>Whether children can help with this screen's step (ingest tag) and a child is in today's party.</summary>
     private bool KidsCanHelp(CookScreen screen) =>

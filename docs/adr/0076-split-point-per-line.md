@@ -6,8 +6,8 @@
 ## Context
 When only part of the party must avoid a line that goes in late and is not load-bearing (cream
 stirred in at the end, cheese over a gratin, chili, nuts as garnish), the household can cook one
-pot and take that person's portion out before the line goes in (plan:
-[split-portion](../plans/split-portion.md)). Whether and where that works belongs to the recipe
+pot and take that person's portion out before the line goes in (feature:
+[split-portion](../features/split-portion.md)). Whether and where that works belongs to the recipe
 line and its steps, like the structural role, the cooking context and the heat state
 (ADR 0071). Reading the steps is ingest work; the runtime must not parse steps or ask the
 knowledge base for a decision that changes what the household buys and cooks (ADR 0001). The

@@ -29,11 +29,29 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
         WithSplits(id, Ordered(id, detail, language, germanText));
 
     /// <summary>
-    /// "Take one portion out" (docs/plans/split-portion.md stage 2b) rides on the detail, so every
-    /// reader that builds the list or the lines from it applies the same choice.
+    /// "Take one portion out" (docs/features/split-portion.md) rides on the detail, so every
+    /// reader that builds the list or the lines from it applies the same choice. Beside our version it
+    /// rests: our version has no split points, and its original is only shown as written, so the
+    /// shopping list would buy a portion nobody is told about.
     /// </summary>
-    private RecipeDetail? WithSplits(string id, RecipeDetail? detail) =>
-        detail is not null && picks?.SplitsFor(id) is { Count: > 0 } splits ? detail with { SplitPicks = splits } : detail;
+    private RecipeDetail? WithSplits(string id, RecipeDetail? detail)
+    {
+        if (detail is null || picks?.ForRecipe(id) is not { Count: > 0 } all)
+        {
+            return detail;
+        }
+
+        var splits = SubstitutePickStore.SplitsOf(all);
+        if (splits.Count > 0 && Inner.GetById(id)?.Own is not null)
+        {
+            splits = [];
+        }
+
+        var tastes = SubstitutePickStore.TastesOf(all);
+        return splits.Count + tastes.Count == 0
+            ? detail
+            : detail with { SplitPicks = splits.Count > 0 ? splits : null, TastePicks = tastes.Count > 0 ? tastes : null };
+    }
 
     private RecipeDetail? Ordered(string id, RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText)
     {
