@@ -171,6 +171,7 @@ private struct DishRow: View {
             Text(party)
                 .foregroundStyle(Token.textQuiet)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
     }
 }
@@ -195,7 +196,7 @@ private struct LineRow: View {
             if let warning = line.warning {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: "exclamationmark.triangle").accessibilityHidden(true)
-                    Text(warning).lineLimit(3)
+                    Text(warning).lineLimit(4).minimumScaleFactor(0.7)
                 }
                 .font(.footnote)
                 .foregroundStyle(Token.warning)

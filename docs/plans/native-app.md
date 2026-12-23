@@ -156,6 +156,8 @@ Swift (`Shared/GlanceViews.swift`). `HomeWidgets` decides for both systems when 
   dish opens its recipe.
 - `HomeGlanceTests` pins the JSON's names, the colours, the words and the app group. `scripts/app-screens.sh`
   photographs the extension's own views (`Alarms/WidgetPictures.swift`), with a build for pictures only.
+- **Checked in the simulator** (run 51280734408): the views in light and dark, and that the app's glance arrives in
+  the app group. No widget was placed, so the extension reading it there is not seen yet.
 - For 18g: the app group belongs into the profiles of the app and of `dev.daolicious.app.widgets`. Placing the
   widgets, the tinted and clear home screen and the tap need a look on a real iPhone then.
 
