@@ -145,4 +145,17 @@ public sealed partial class MarketEndpointsTests
 
         Assert.Null(Walks.For("way/2"));
     }
+
+    [Fact]
+    public async Task WalkingOrder_DraggedToAPlace_IsStored_OnlyForTheHouseholdsMarkets()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("node/1");
+
+        _ = await PostAsync(ShoppingEndpoints.WalkPath, new() { ["id"] = "node/1", ["department"] = "chilled", ["to"] = "0" });
+        _ = await PostAsync(ShoppingEndpoints.WalkPath, new() { ["id"] = "way/2", ["department"] = "chilled", ["to"] = "0" });
+
+        Assert.Equal(["chilled", "produce"], Walks.For("node/1")?.Take(2));
+        Assert.Null(Walks.For("way/2"));
+    }
 }
