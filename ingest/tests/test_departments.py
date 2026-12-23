@@ -117,6 +117,43 @@ def test_the_glaze_for_eel_is_a_sauce() -> None:
     assert department_of("Unagi") == "meat-fish"
 
 
+def test_foreign_fish_names_are_fish() -> None:
+    for name in ("Smoked salmon", "Saumon fumé", "Haddock", "Cod fillets", "Sea bass", "Eels"):
+        assert department_of(name) == "meat-fish", name
+    assert ingredient_icons.icon_of("Salmon fillets") == "salmon"
+    assert ingredient_icons.icon_of("Haddock") == "fish"
+    for name in ("Fish sauce", "Fish stock", "Fish broth", "Fumet de poisson"):
+        assert department_of(name) == "pantry", name
+    assert ingredient_icons.icon_of("Fish stock") == "broth"
+    assert department_of("Brochettes") == "other"
+    assert department_of("Eel sauce") == department_of("Unagi sauce") == "pantry"
+    assert ingredient_icons.icon_of("Eel sauce") == "sauce-bottle"
+    for name in ("Fish seasoning", "Salmon rub", "Trout spices", "Épices pour poisson"):
+        assert department_of(name) == "spices", name
+        assert ingredient_icons.icon_of(name) is None, name
+    for name in ("Salmon spice crusted with dill", "Salmon rub-roasted"):
+        assert department_of(name) == "meat-fish", name
+    assert department_of("Milkshake") == "other"
+
+
+def test_sole_is_a_fish_only_as_a_fillet() -> None:
+    for name in ("Fillet of sole", "Fillets of sole", "Sole fillet", "4 sole fillets"):
+        assert department_of(name) == "meat-fish"
+        assert ingredient_icons.icon_of(name) == "fish"
+
+
+def test_only_roe_is_caviar_from_the_fish_counter() -> None:
+    for name in ("Blinis au caviar", "Caviar", "Black caviar", "Salmon caviar", "Caviar pasta"):
+        assert department_of(name) == "meat-fish", name
+        assert ingredient_icons.icon_of(name) == "fish", name
+    for name in ("Balsamic caviar", "Caviar de légumes", "Seaweed caviar", "Lime caviar"):
+        assert department_of(name) != "meat-fish", name
+        assert ingredient_icons.icon_of(name) != "fish", name
+    assert ingredient_icons.icon_of("Balsamico-Caviar") == "vinegar"
+    assert department_of("Eggplant caviar") == department_of("Caviar d'aubergine") == "pantry"
+    assert ingredient_icons.icon_of("Eggplant caviar") == "eggplant"
+
+
 def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
     for name in (
         "Gravlax",

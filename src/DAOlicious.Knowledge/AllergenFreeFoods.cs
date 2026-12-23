@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace DAOlicious.Knowledge;
 
@@ -9,7 +10,7 @@ namespace DAOlicious.Knowledge;
 /// a listed food or a describing word, and a compound needs a known first part, because a wrong
 /// hit would hide a missing allergen. Ingest only.
 /// </summary>
-public sealed class AllergenFreeFoods
+public sealed partial class AllergenFreeFoods
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -33,6 +34,7 @@ public sealed class AllergenFreeFoods
     private readonly string[] _changing;
     private readonly string[] _coatings;
     private readonly HashSet<string> _addsNothing;
+    private readonly HashSet<string> _foreignAddsNothing;
     private readonly string[] _endings;
     private readonly int _longestFood;
 
@@ -56,6 +58,7 @@ public sealed class AllergenFreeFoods
         _changing = [.. Folded(raw.Changing ?? [])];
         _coatings = [.. Folded(raw.Coatings ?? [])];
         _addsNothing = [.. Folded(raw.AddsNothing ?? [])];
+        _foreignAddsNothing = [.. Folded(raw.ForeignAddsNothing ?? [])];
         _endings = [.. Folded(raw.Endings ?? [])];
         _longestFood = _foods.Max(f => f.Split(' ').Length);
         _ownWords = [];
@@ -105,12 +108,42 @@ public sealed class AllergenFreeFoods
     /// </summary>
     public bool AddsNothing(string line, string name)
     {
-        ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(name);
-        var own = name.Split(' ');
-        return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .All(word => own.Contains(word) || _addsNothing.Contains(word) || Stems(word, AdjectiveEndings).Any(_describing.Contains));
+        return EveryWord(line, word => name.Split(' ').Contains(word) || AddsNothing(word));
     }
+
+    /// <summary>
+    /// The same for names from another language ("2 smoked salmon fillets"): with the words of that
+    /// language, and the names also in the plural or joined to a cut.
+    /// </summary>
+    public bool AddsNothingForeign(string line, IReadOnlyCollection<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        var own = names.SelectMany(n => n.Split(' ')).ToHashSet();
+        var folded = TraitMatcher.Fold(line);
+        return !StripsRegex().IsMatch(folded) && EveryWord(SpoonRegex().Replace(folded, " "), word => own.Any(name => TraitMatcher.IsWithCuts(name, word))
+            || AddsNothingForeign(word));
+    }
+
+    /// <summary>The same for a single folded word that is no name.</summary>
+    internal bool AddsNothingForeign(string word) => _foreignAddsNothing.Contains(word) || AddsNothing(word);
+
+    /// <summary>A French spoon; its "soupe" must not pass as a word of its own ("soupe de saumon").</summary>
+    [GeneratedRegex(@"\b(?:cuilleres?|c) a (?:soupe|cafe|s|c)\b")]
+    private static partial Regex SpoonRegex();
+
+    /// <summary>"Fish strips" are mostly breaded; "cut into thin strips" and "strips of salmon" are a cut.</summary>
+    [GeneratedRegex(@"(?<!\b(?:in|into)(?: \p{L}+){0,2} )\bstrips\b(?! of\b)")]
+    private static partial Regex StripsRegex();
+
+    private static bool EveryWord(string line, Func<string, bool> fits)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(fits);
+    }
+
+    private bool AddsNothing(string word) =>
+        _addsNothing.Contains(word) || Stems(word, AdjectiveEndings).Any(_describing.Contains);
 
     /// <summary>The folded text without its amounts and other words that add nothing ("2 Stück Zucchini" → "zucchini").</summary>
     public string WithoutFillers(string text)
@@ -233,6 +266,7 @@ public sealed class AllergenFreeFoods
         IReadOnlyList<string>? Changing,
         IReadOnlyList<string>? Coatings,
         IReadOnlyList<string>? AddsNothing,
+        IReadOnlyList<string>? ForeignAddsNothing,
         IReadOnlyList<string>? Describing);
 
     private sealed record GroupRaw(string? Reason, IReadOnlyList<string>? Foods, IReadOnlyList<string>? Names, IReadOnlyList<string>? Describing);
