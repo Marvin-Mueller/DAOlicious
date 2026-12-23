@@ -43,6 +43,23 @@
 [data-refused="1"] { animation: refused-shake var(--dur-slow) var(--ease) both; }
 @keyframes refused-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
 
+/* A number a tap changed rolls to its new value (js/count-roll.js): the old one leaves, the new one
+   follows in the direction of the change. Both are drawn over the real text, which stays as it is. */
+[data-count-roll] { --roll-x: 0; --roll-y: 0; --roll-height: 1lh; --roll-way: 1; --roll-delay: 0ms; position: relative; }
+::highlight(count-roll) { color: transparent; }
+[data-roll-from]::before, [data-roll-to]::after {
+    position: absolute;
+    inset: var(--roll-y) auto auto var(--roll-x);
+    line-height: var(--roll-height);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: count-out var(--dur-slow) var(--ease-soft) var(--roll-delay) both;
+}
+[data-roll-from]::before { content: attr(data-roll-from); content: attr(data-roll-from) / ""; }
+[data-roll-to]::after { content: attr(data-roll-to); content: attr(data-roll-to) / ""; animation-name: count-in; }
+@keyframes count-out { to { opacity: 0; translate: 0 calc(var(--roll-way) * -0.7em); } }
+@keyframes count-in { from { opacity: 0; translate: 0 calc(var(--roll-way) * 0.7em); } }
+
 /* Collapsed sections (FAQ, "More", add forms, done items) glide open and shut instead of
    jumping. Browsers without size interpolation open them instantly, as before. */
 @supports (interpolate-size: allow-keywords) {
