@@ -140,7 +140,8 @@ public sealed partial class TraitMatcher
         var shape = LineShape.Of(name, line);
         var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, canonicalContent, rawContent);
         var all = found.ToList();
-        _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent));
+        _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)
+            || IsMixtureOfPurposeBake(f, all, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
@@ -256,7 +257,7 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
-    private static string Respell(string text) => CuredFishSauces.Respell(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithPlainHyphens(text)))));
+    private static string Respell(string text) => CuredFishSauces.Respell(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithWholeFreeWords(WithPlainHyphens(text))))));
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);
@@ -272,14 +273,15 @@ public sealed partial class TraitMatcher
     private List<(TraitEntry Entry, int End)> FindLongestMatches(
         string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null, LineShape? shape = null)
     {
-        var gaps = LooseGaps(written ?? text);
+        var gaps = NameGaps.Of(written ?? text, shape);
+
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries.Where(e => e.After is null))
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode)
-                .Where(s => !IsRuledOut(entry, text, joined, s) && StandsTogether(entry, s, gaps)))
+                .Where(s => !IsRuledOut(entry, text, joined, s, gaps) && StandsTogether(entry, s, gaps.Loose)))
             {
-                candidates.Add((start, start + entry.Key.Length, RankOf(entry), entry));
+                candidates.Add((ClaimStart(entry, text, joined, start, gaps), start + entry.Key.Length, RankOf(entry), entry));
             }
         }
 
@@ -290,11 +292,11 @@ public sealed partial class TraitMatcher
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
-        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, shape ?? new LineShape(0, [text]), candidates));
-        candidates.AddRange([.. FillingCandidates(text, candidates)]);
+        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, shape ?? new LineShape(0, 0, [text]), candidates));
+        candidates.AddRange([.. FillingCandidates(text, joined ?? text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
-        foreach (var (start, end, _, entry) in candidates.OrderByDescending(c => c.Rank).ThenBy(c => c.Start))
+        foreach (var (start, end, _, entry) in candidates.OrderByDescending(c => c.Rank).ThenBy(c => c.Start).ThenBy(c => c.Entry.After is null))
         {
             if (accepted.Any(a => start < a.End && a.Start < end))
             {
@@ -305,7 +307,7 @@ public sealed partial class TraitMatcher
             result.Add(WithoutMeatOfSpiceMix((entry, end), text, joined));
         }
 
-        return result;
+        return WithPossibleDishes(result, text, joined, gaps);
     }
 
     /// <summary>True when a match ending at <paramref name="end"/> is the head of its word.</summary>
