@@ -617,7 +617,7 @@ button.row {
     body:has(> .tour-tip) [data-skip-far] > :is(li, section) { content-visibility: visible; }
 }
 
-/* Recipe list: photo cards on every width (ADR 0085, redesign R4), two columns on phones,
+/* Recipe list: photo cards on every width (ADR 0085, docs/features/redesign.md), two columns on phones,
    as many as fit from tablet width. A card is paper with one soft shadow: square photo
    first, the traffic light as an opaque chip on the photo's corner, title and time below.
    The photo square is the card's width (container query unit), so the chip sits on it

@@ -351,6 +351,31 @@ pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
 
+A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Bete, sauer eingelegt",
+"Mixed-Pickles") takes the list's group entry "Eingelegtes Gemüse" (`PickledVegetables.cs`), never the
+fresh vegetable's. In front of "eingelegt" only vinegar, oil, salt, brine, "Sud" and "Marinade" pickle: "in Buttermilch eingelegte
+Zwiebeln" are rated by their foods. Behind it ("Gurken, eingelegt in …") every medium counts as pickling except
+milk products and plain water, so an unknown one never makes a pickle look fresh. Whey counts as pickling too, it ferments vegetables.
+Water is plain only when nothing follows but a step, a time, a purpose that says nothing of the water ("zum Garnieren"), "ohne …" or a milk product, also in brackets; anything
+else ("mit Dill", "(Essig, Salz)", "Kräuter dazu") keeps the pickle, "sauer" or a pickling medium in front of "eingelegt" settles it, and what follows a comma
+("eingelegt, in Joghurt") is another step.
+In a list with commas the vinegar, salt or dill of a pickle goes with the vegetable ("Gurken, eingelegt in Essig, Tomaten
+und Salz" are pickled gherkins, tomatoes and salt); a food joined to the vinegar with "und" or "mit" ("in Reisessig und Sojasauce") stays a food of its own, and milk, buttermilk or wine it lies in is rated as a food of its own.
+The ingest reads the form behind a comma (`pickled_vegetables.py`, the same words as the C# side) and matches a
+recipe title by the vegetable alone.
+In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles;
+"Gurken und Zwiebeln, eingelegt in Essig" says it of both too.
+A swap of a pickle settles the histamine of the line only when every other word of the line is in the name, known as harmless
+or rated well tolerated (`PickledVegetables.Unread.cs`): with "sauer eingelegt samt Thunfisch" the tuna is still there, and an
+unknown word may be a food too. Another vinegar never settles it for a vegetable, the list rates that by the pickling.
+What a pickle may hold goes by the entries of traits.json: gherkins may hold mustard as `essiggurke` does, a pickled mixture and "Mixed Pickles"
+(`einlegegemuese`) everything an unnamed mixture may hold and the mustard of its gherkins, and a bare "Essig" in the line may be wine vinegar with sulphites.
+Written behind a medium without a comma ("Zwiebeln in Öl eingelegt") or as a cut ("eingelegte Paprikastreifen") the name is not
+read this way yet. In brackets it is ("Zwiebeln (rot, eingelegt)"), but of a second food in there only a vegetable behind "und", "oder"
+and the like is named ("Gurken (und Sellerie, eingelegt)"); next to any other food, in the brackets or behind them ("(eingelegt in Milch und Sojasauce)"), gherkins stay pickled, even in milk.
+A pickled topping is not the dish when the recipe has the same vegetable fresh ("Karottensuppe"). Ground pepper
+that the name only calls "paprika" ("1 TL Paprika, edelsüß") counts as the fresh vegetable there.
+
 ## Dose data (`trait-doses.json`, ADR 0028)
 
 | Abbr. | Source | Used for |
