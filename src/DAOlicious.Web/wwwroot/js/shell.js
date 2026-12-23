@@ -1,9 +1,9 @@
 // App shell (ADR 0085, docs/features/redesign.md, css/shell.css). Two small jobs, both pure
 // presentation: (1) once the page's large title has scrolled under the top bar, its text
 // shows as the compact title there (html[data-edge-title]); (2) on phones, scrolling down a
-// long page shrinks the tab bar to one round button (html[data-tabbar="min"]), scrolling up
-// tapping it brings it back, exactly as the prototype: the bar opens again only when scrolled
-// back up to 40 px above where it shrank, or near the top. While shrunk, a round search button
+// long page shrinks the tab bar to one round button (html[data-tabbar="min"]). As on the
+// prototype it opens again on a tap, when scrolled back up to 40 px above where it shrank,
+// or near the top. While shrunk, a round search button
 // floats at the right and opens into a field. (3) Tapping the tab you are on scrolls to the
 // top. Survives enhanced navigation.
 (() => {

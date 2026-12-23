@@ -18,11 +18,15 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
 ## Rules that are not obvious from the code
 
 1. **Two layers.** Content is opaque paper (`--color-bg` warm paper, white cards with one
-   soft shadow, a hairline in dark). Glass lives only on the floating control layer: the pill
-   tab bar, round buttons over photos, sheets, menus, toasts, the timer pill and the recipe
-   dock. It is never on cards or reading text. Tint and filter come from the `--glass-*`
-   tokens; the rules that use them are in `css/glass.css`, plus the cooking mode's back and
-   next pill in `css/cooking.css`. No automatic check guards this, so review it. With
+   soft shadow, a hairline in dark). Glass lives on the floating control layer: the pill tab bar
+   (a rail on wide screens), the round glass buttons, sheets, menus, the recipe finder, the
+   floating search, the recipe dock, the timer pill, and the cooking mode's top bar and back
+   and next pill. Cards and reading text are never glass; the one exception is a small label
+   on a photo (the chip on a photo card, the label on a photo tile, the caption of the today
+   card, "Foto ändern"). Toasts float too, but are opaque in their notice colour (glass toasts
+   are open, backlog row R11b). Tint and filter come from the `--glass-*` tokens; most rules
+   that use them are in `css/glass.css`, the cooking mode's pill in `css/cooking.css` and
+   "Foto ändern" in `css/settings-sheets.css`. No automatic check guards this, so review it. With
    `prefers-reduced-transparency`, glass becomes the solid page colour.
 2. **Neutral buttons.** Primary is ink, secondary and chips are paper (ink when chosen).
    The accent colour is only for small cues and the one main action of a screen. Verdict
@@ -83,8 +87,9 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
 ## Keeping it up to date
 
 The only vendored library of the redesign is SortableJS in `wwwroot/lib/sortable/` (licence
-there, entry in `THIRD_PARTY_NOTICES.md`). Dependabot cannot see it: to update it, replace the
-file with the new release, update the version in the notice and run the reorder E2E specs.
+there, entry in `THIRD_PARTY_NOTICES.md`). Dependabot cannot see it: to update it, follow
+`src/DAOlicious.Web/wwwroot/lib/sortable/README.md` (new file, version and SHA-256 there),
+update the version in `THIRD_PARTY_NOTICES.md` and run the E2E specs `reorder` and `walk-order`.
 Motion and the dotLottie player, which ADR 0085 planned, were not needed: CSS and small
 scripts cover the swipe back and the drawings.
 
