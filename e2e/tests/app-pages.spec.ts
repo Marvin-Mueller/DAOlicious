@@ -366,6 +366,11 @@ test('Diary: a deleted entry goes, earlier days come on request', async ({ page 
   await more.click();
   const remove = page.getByRole('button', { name: 'Eintrag löschen: Käsebrot' });
   await expect(remove).toBeVisible();
+  // It opens right at its button, not somewhere on the page.
+  const menu = page.locator('.more-menu:popover-open');
+  await expect.poll(() => menu.evaluate(el => getComputedStyle(el).transform)).toBe('none');
+  const m = (await menu.boundingBox())!;
+  expect(Math.min(Math.abs(m.y - (size.y + size.height)), Math.abs(m.y + m.height - size.y))).toBeLessThan(16);
   // A menu, not a sheet: Escape (or a tap outside) closes it.
   await page.keyboard.press('Escape');
   await expect(remove).toBeHidden();
@@ -398,7 +403,8 @@ test('Diary: a meal goes to Apple Health and out again, the sheet stays open', a
   await remove.click();
   await expect(sheet.getByRole('button', { name: 'Zu Apple Health' })).toBeFocused();
   await expect(sheet.getByRole('status')).toBeEmpty();
-  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  // A menu, not a sheet: Escape (or a tap outside) closes it.
+  await page.keyboard.press('Escape');
 
   // Without nutrition values there is nothing to hand over.
   await page.getByRole('button', { name: 'Mehr zu Käsebrot' }).click();
