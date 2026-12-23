@@ -35,6 +35,7 @@ export async function afterPost(page: Page, action: () => Promise<void>): Promis
     (window as unknown as { Blazor: { addEventListener: (e: string, f: () => void) => void } })
       .Blazor.addEventListener('enhancedload', () => resolve());
   }));
+  done.catch(() => {}); // when the action fails, its error counts, not the page going away later
   await action();
   await done;
 }

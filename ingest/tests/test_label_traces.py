@@ -217,6 +217,42 @@ def test_buckwheat_is_not_wheat_and_gluten_is_not_wheat():
     assert trace_traits(["en:gluten"], gluten) == ["Gluten"]
 
 
+@pytest.mark.parametrize(
+    ("statement", "traits"),
+    [
+        ("Kann Spuren von Roggen enthalten", ["Gluten", "Rye"]),
+        ("Kann Spuren von Gerste, Hafer und Milch enthalten", ["Barley", "Gluten", "Milk", "Oats"]),
+        ("Hergestellt in einem Betrieb, der auch Hafer verarbeitet", ["Gluten", "Oats"]),
+        (
+            "Kann Spuren von glutenhaltigem Getreide (Roggen, Gerste und Hafer) enthalten",
+            ["Barley", "Gluten", "Oats", "Rye"],
+        ),
+        ("Kann Spuren von Roggen und Weizen enthalten", ["Gluten", "Rye", "Wheat"]),
+        # The statement leaves open which grains it means, so the gluten can be wheat.
+        ("Kann Spuren von Roggen und Gluten enthalten", ["Gluten"]),
+        ("Kann Spuren von Roggen und anderem Getreide enthalten", ["Gluten"]),
+        ("Kann Spuren von Roggen und anderen Allergenen enthalten", ["Gluten"]),
+        ("Kann Spuren von glutenhaltigem Getreide (z. B. Roggen) enthalten", ["Gluten"]),
+        ("Kann Spuren von glutenhaltigem Getreide (Roggen, Gerste usw.) enthalten", ["Gluten"]),
+        ("Kann Spuren von glutenhaltigem Getreide wie Hafer enthalten", ["Gluten"]),
+        (
+            "Kann Spuren von Roggen enthalten. "
+            "Hergestellt in einem Betrieb, der auch Gluten verarbeitet",
+            ["Gluten"],
+        ),
+    ],
+)
+def test_a_named_grain_goes_along_unless_more_can_be_meant(statement, traits):
+    rest, named = split_traces(f"Reis. {statement}.")
+    assert [line.raw for line in split_label(rest)] == ["Reis"]
+    # Open Food Facts files every one of these grains under its gluten tag.
+    assert trace_traits(["en:gluten"], named) == traits
+
+
+def test_a_gluten_tag_alone_names_no_grain():
+    assert trace_traits(["en:gluten"]) == ["Gluten"]
+
+
 def test_wheat_brings_gluten_along():
     assert trace_traits([], {"Wheat"}) == ["Gluten", "Wheat"]
     assert trace_traits(["en:wheat"]) == ["Gluten", "Wheat"]

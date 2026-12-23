@@ -218,6 +218,7 @@
     /* Depth step 2: grouped content as a card on the page, one soft shadow. In dark mode a
        shadow does not read on the near-black page, so the card keeps a hairline instead. */
     --shadow-card:       0 1px 0 light-dark(var(--color-line), transparent), 0 14px 28px -22px light-dark(rgba(40, 30, 10, 0.55), transparent);
+    --shadow-lift:       0 1px 0 light-dark(var(--color-line), transparent), 0 26px 40px -20px light-dark(rgba(40, 30, 10, 0.55), rgba(0, 0, 0, 0.8)); /* a card under the finger */
     --card-line:         light-dark(transparent, var(--color-line));
     /* Glass (ADR 0077): bars and round buttons over content or photos. The tint alone meets
        AA for every text and accent colour over pure black (light) or pure white (dark), so
@@ -241,6 +242,10 @@
        marks the active tab. */
     --glass-spot:        light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.17));
     --glass-pill:        rgba(127, 127, 127, 0.17);
+    /* On a recipe its glass takes a hint of the photo's colour (css/glass.css); none elsewhere. */
+    --photo-tone:        transparent; /* set on .recipe from the stored photo colour */
+    --glass-tint:        transparent;
+    --glass-tint-share:  0%;
 
     /* Verdict (Ampel). fg = text on bg (>= 5.3:1), dot = marker on page background (>= 3:1). */
     --color-ok:        light-dark(#2D6A43, #8FD1A5);

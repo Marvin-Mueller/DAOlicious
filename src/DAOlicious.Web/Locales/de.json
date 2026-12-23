@@ -185,6 +185,7 @@
   "Draft.Row.Ingredient.Example": "z. B. 200 g Mehl",
   "Draft.Row.Step": "Schritt {0}",
   "Draft.Row.Remove": "{0} entfernen",
+  "Draft.Row.Move": "{0} verschieben",
   "Draft.Row.AddIngredient": "Zutat",
   "Draft.Row.AddIngredient.Label": "Zutat hinzufügen",
   "Draft.Row.AddStep": "Schritt",

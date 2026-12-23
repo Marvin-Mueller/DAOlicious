@@ -102,4 +102,23 @@ public sealed class ShoppingWalkOrderTests
 
         Assert.Equal(["Hafermilch", "Äpfel", "Birnen", "Brot"], walked.Select(l => l.Name));
     }
+
+    [Theory]
+    [InlineData("chilled", 0, 0)]
+    [InlineData("produce", 3, 3)]
+    [InlineData("produce", 99, -1)]
+    [InlineData("other", -5, 0)]
+    public void MoveTo_PutsTheDepartmentThere_AndKeepsTheOthersInOrder(string key, int place, int expected)
+    {
+        var order = ShoppingDepartments.MoveTo(null, key, place);
+
+        Assert.Equal(key, order[expected < 0 ? order.Count - 1 : expected]);
+        Assert.Equal(ShoppingDepartments.Order.Where(k => k != key), order.Where(k => k != key));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("nowhere")]
+    public void MoveTo_UnknownDepartment_ChangesNothing(string? key) =>
+        Assert.Equal(ShoppingDepartments.Order, ShoppingDepartments.MoveTo(null, key, 0));
 }

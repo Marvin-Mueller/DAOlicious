@@ -17,6 +17,9 @@
     font-variant-numeric: tabular-nums;
     color: var(--color-text-2);
 }
+/* The lifted copy (js/pages/reorder.js) is one more child: it must not count, the gap shows the number. */
+.rows__list--steps > .rows__row.is-lifted { counter-increment: none; }
+.rows__list--steps > .rows__row.is-lifted::before { visibility: hidden; }
 .rows__add { margin-top: var(--space-2); }
 .rows__remove[hidden],
 .rows__add[hidden] { display: none; }
