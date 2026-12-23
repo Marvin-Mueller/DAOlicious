@@ -34,10 +34,13 @@ public class SubstituteGapTests
 
     private static readonly Lazy<GapList> Listed = new(GapList.Load);
 
+    /// <summary>Found once for all tests here: rating every entry takes about 20 seconds.</summary>
+    private static readonly Lazy<HashSet<string>> ActualGaps = new(FindGaps);
+
     [Fact]
     public void EveryGap_IsListedWithAReason()
     {
-        var missing = ActualGaps().Except(Listed.Value.Gaps).Order(StringComparer.Ordinal).ToList();
+        var missing = ActualGaps.Value.Except(Listed.Value.Gaps).Order(StringComparer.Ordinal).ToList();
 
         Assert.True(missing.Count == 0,
             "These entries have no substitute that fixes the trait. Add a swap to substitutions.json or "
@@ -48,7 +51,7 @@ public class SubstituteGapTests
     [Fact]
     public void EveryListedGap_IsStillAGap()
     {
-        var closed = Listed.Value.Gaps.Except(ActualGaps()).Order(StringComparer.Ordinal).ToList();
+        var closed = Listed.Value.Gaps.Except(ActualGaps.Value).Order(StringComparer.Ordinal).ToList();
 
         Assert.True(closed.Count == 0,
             "These gaps are closed now (a substitute fixes them, or the entry changed). "
@@ -67,7 +70,7 @@ public class SubstituteGapTests
     [InlineData("Egg spiegelei")]
     public void KnownGap_IsFound(string gap)
     {
-        Assert.Contains(gap, ActualGaps());
+        Assert.Contains(gap, ActualGaps.Value);
     }
 
     /// <summary>Entries with a swap for the trait are not gaps.</summary>
@@ -76,7 +79,7 @@ public class SubstituteGapTests
     [InlineData("Lactose milch")]
     public void CoveredEntry_IsNoGap(string gap)
     {
-        Assert.DoesNotContain(gap, ActualGaps());
+        Assert.DoesNotContain(gap, ActualGaps.Value);
     }
 
     private static IReadOnlyList<Substitution> SubstitutesOf(string name) =>
@@ -84,7 +87,7 @@ public class SubstituteGapTests
             .SelectMany(c => Kb.FindAll(name, name, c))
             .Where(s => !s.LabelCheck && s.Fixes is not null)];
 
-    private static HashSet<string> ActualGaps()
+    private static HashSet<string> FindGaps()
     {
         var gaps = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in Traits.Entries.Where(e => e.Contains != FoodTraits.None).DistinctBy(e => e.Key))
