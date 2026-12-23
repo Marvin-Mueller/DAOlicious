@@ -83,9 +83,12 @@ public sealed record RecipeContents(
     /// about meat or animal rennet leaves neither, so the open part speaks alone.
     /// </summary>
     private static Diet? DietOf(FoodTraits contains, FoodTraits maybe) =>
-        Fits(Domain.Diet.Vegan, contains | maybe) ? Domain.Diet.Vegan
-        : Fits(Domain.Diet.Vegetarian, contains | maybe) ? Domain.Diet.Vegetarian
-        : null;
+        (Fits(Domain.Diet.Vegan, contains | maybe), Fits(Domain.Diet.Vegetarian, contains | maybe)) switch
+        {
+            (true, _) => Domain.Diet.Vegan,
+            (_, true) => Domain.Diet.Vegetarian,
+            _ => null,
+        };
 
     private static bool Fits(Diet diet, FoodTraits traits) => (traits & DietRules.Excludes(diet)) == FoodTraits.None;
 
