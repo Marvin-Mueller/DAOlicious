@@ -16,6 +16,7 @@
 .photo-tile__label,
 .today-hero__cap,
 .fsearch,
+.more-menu,
 .sheet {
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-filter);
