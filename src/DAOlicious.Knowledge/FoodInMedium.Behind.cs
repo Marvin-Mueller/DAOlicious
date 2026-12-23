@@ -144,7 +144,7 @@ public static partial class FoodInMedium
     private static string BareFood(string name)
     {
         var bare = StatesBehind(OutOfPack().Replace(name, string.Empty)).Food;
-        while (bare.LastIndexOf(" ", StringComparison.Ordinal) is > 0 and var end && OnlyState().IsMatch(bare[(end + 1)..]))
+        while (bare.LastIndexOf(' ', StringComparison.Ordinal) is > 0 and var end && OnlyState().IsMatch(bare[(end + 1)..]))
         {
             bare = StatesBehind(bare[..end]).Food;
         }
