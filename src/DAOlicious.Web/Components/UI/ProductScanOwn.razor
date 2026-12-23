@@ -1,0 +1,25 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Shopping
+@* The scanned product does not suit, the household's own one does (OwnProductOffer): its name, and a
+   tap opens its full answer with reasons, source and date. *@
+<section class="scan-own" aria-labelledby="scan-own-title">
+    <h4 id="scan-own-title" class="scan-lines__title">@T["Shopping.Item.Product"]</h4>
+    <a href="@($"{ShoppingEndpoints.PagePath}?{ProductEndpoints.ScanParam}={Product.Barcode}")" class="row row--compact">
+        <span class="row__body">
+            <span class="row__title">@Product.Product</span>
+            <span class="row__meta">
+                <VerdictBadge Verdict="Verdict.Green" />
+                @if (Product.Market is { } market)
+                {
+                    <span>@market</span>
+                }
+            </span>
+        </span>
+        <Icon Name="chevron-right" Class="row__chevron" />
+    </a>
+</section>
+
+@code {
+    /// <summary>The own product, kept from a scan and Green for everyone of "Today for".</summary>
+    [Parameter, EditorRequired] public ItemProduct Product { get; set; } = null!;
+}

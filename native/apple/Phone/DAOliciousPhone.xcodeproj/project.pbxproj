@@ -9,6 +9,7 @@
 		DB0000000000000000000004 /* DAOliciousAlarms.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = DAOliciousAlarms.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB0000000000000000000005 /* DAOliciousWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DAOliciousWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB0000000000000000000006 /* Widgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widgets-Info.plist"; sourceTree = "<group>"; };
+		DB000000000000000000000C /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 		DB0000000000000000000007 /* Alarms */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Alarms;
@@ -31,6 +32,7 @@
 				DB0000000000000000000008 /* Shared */,
 				DB0000000000000000000009 /* Widgets */,
 				DB0000000000000000000006 /* Widgets-Info.plist */,
+				DB000000000000000000000C /* Widgets.entitlements */,
 				DB0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -50,6 +52,7 @@
 			buildPhases = (
 				DB0000000000000000000011,
 				DB0000000000000000000012,
+				DB0000000000000000000015,
 			);
 			buildRules = (
 			);
@@ -70,6 +73,7 @@
 			buildPhases = (
 				DB0000000000000000000021,
 				DB0000000000000000000022,
+				DB0000000000000000000025,
 			);
 			buildRules = (
 			);
@@ -91,6 +95,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DB0000000000000000000015 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DB0000000000000000000012 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -100,6 +111,13 @@
 		};
 		DB0000000000000000000021 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB0000000000000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -123,6 +141,8 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				es,
 			);
 			mainGroup = DB0000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
@@ -165,9 +185,10 @@
 		DB0000000000000000000024 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widgets.entitlements;
 				INFOPLIST_FILE = "Widgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = DAOlicious;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = dev.daolicious.app.widgets;
 			};

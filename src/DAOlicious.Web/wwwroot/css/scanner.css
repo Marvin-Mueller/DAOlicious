@@ -75,6 +75,9 @@
 .scan-answer__source { margin: 0; font: var(--type-footnote); color: var(--color-text-2); }
 .scan-answer__actions { flex-wrap: wrap; }
 
+/* The household's own product that suits instead: one row, its heading like the list lines'. */
+.scan-own { display: grid; gap: var(--space-1); }
+
 /* Scan to tick off: the open lines the product probably is, each with its tick
    button and "keep as our product" below; the confirmation of a ticked line above them. */
 .scan-lines { display: grid; gap: var(--space-3); margin-top: var(--space-4); }

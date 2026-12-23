@@ -4,6 +4,10 @@ import WidgetKit
 @main
 struct DAOliciousWidgets: WidgetBundle {
     var body: some Widget {
-        CookTimerActivity()
+        TodayWidget()
+        ShoppingWidget()
+        if #available(iOS 26.1, *) {
+            CookTimerActivity()
+        }
     }
 }
