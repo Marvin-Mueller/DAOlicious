@@ -560,6 +560,7 @@ public sealed class ExclusionThenWithTests
     [InlineData("reis mit oder ohne tomaten darauf", true)]
     [InlineData("reis mit oder ohne parmesan g.u.", true)]
     [InlineData("reis mit oder ohne walnüsse ganz", true)]
+    [InlineData("reis mit oder ohne blubber aus dem glas", true)]
     [InlineData("reis mit oder ohne blubber", false)]
     [InlineData("reis mit oder ohne knochen", false)]
     public void OptionalFoodBehindAnUnknownWord_LeavesTheHistamineOpen(string line, bool isOpen) =>

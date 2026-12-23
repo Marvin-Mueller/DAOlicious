@@ -32,10 +32,10 @@ public sealed partial class KnowledgeBase
         return (isUnknown ? null : WorstWithNut(rated), isOpen);
     }
 
-    /// <summary>Whether a text names a food some list knows. Bones read as meat, but only say how the cut is sold.</summary>
+    /// <summary>Whether a text names a food: one some list knows, or one out of a pack. Bones read as meat, but only say how the cut is sold.</summary>
     private bool NamesKnownFood(string text) =>
         TraitMatcher.FoodsJoinedIn(text).Any(food => !neutral.Contains(food) && !food.Equals("knochen", StringComparison.OrdinalIgnoreCase)
-            && (traits.Match(food, food).Entries.Any(e => e.States) || allergenFree.Contains(food, food)))
+            && (FoodInMedium.NamesPackBehind(food) || traits.Match(food, food).Entries.Any(e => e.States) || allergenFree.Contains(food, food)))
             || text.Split(' ').Any(word => !neutral.Contains(word) && LookupOne(word, word).Histamine is not null);
 
     /// <summary>
