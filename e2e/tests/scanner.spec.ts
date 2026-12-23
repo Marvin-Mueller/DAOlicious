@@ -61,6 +61,30 @@ test('Check a product: number field, answer, next product, wrong number', { tag:
   await expect(page).not.toHaveURL(/scan=/);
 });
 
+test('Check a product: a product checked before is one tap away, with its answer', { tag: '@ingest' }, async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
+  await page.goto('/shopping?scan=1');
+  const sheet = page.locator('#scan');
+  await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000015');
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+  await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  // The list belongs to the first step, not to an answer.
+  const recent = sheet.getByRole('region', { name: 'Zuletzt geprüft' });
+  await expect(recent).toHaveCount(0);
+  await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
+
+  // Other specs check products in the same household: only this row counts.
+  const row = recent.getByRole('button', { name: /Tomatensauce Demo/ });
+  await expect(row).toContainText('Passt nicht');
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => row.click());
+  await expect(sheet).toBeVisible();
+  await expect(page).toHaveURL(/scan=2000000000015/);
+  await expect(sheet.locator('.verdict-panel')).toContainText('Passt nicht');
+});
+
 test('Check a product: the app-icon shortcut opens the sheet right away', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
@@ -209,4 +233,40 @@ test('Check a product: after a page change the camera plays in a video this page
   expect(await parsedElsewhere()).toBe(false);
   expect(await video.evaluate((v: HTMLVideoElement) => v.muted && v.playsInline && !v.paused && v.srcObject !== null)).toBe(true);
   expect(await liveTracks(page)).toBe(1);
+});
+
+test('Check a product: tapping a product checked before stops the camera', async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
+  await page.goto('/shopping?scan=1');
+  const sheet = page.locator('#scan');
+  await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000046');
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+
+  // The camera is reading a frame when the row is tapped, and finds another product in it.
+  await page.addInitScript(fakeCamera);
+  await page.addInitScript(() => {
+    const reader = { reading: false, tapped: () => {}, checks: 0 };
+    const tapped = new Promise<void>(resolve => { reader.tapped = resolve; });
+    Object.assign(window, { reader, BarcodeDetector: class {
+      static getSupportedFormats = async () => ['ean_13'];
+      detect = async () => {
+        reader.reading = true;
+        await tapped;
+        return [{ rawValue: '2000000000015', format: 'ean_13' }];
+      };
+    } });
+    document.addEventListener('submit', () => {
+      reader.checks++;
+      reader.tapped();
+    });
+  });
+  await page.goto('/shopping?scan=1');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { reader: { reading: boolean } }).reader.reading)).toBe(true);
+  await afterPost(page, () => sheet.locator('.scan-recent button[value="2000000000046"]').click());
+
+  await expect(page).toHaveURL(/scan=2000000000046/);
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  expect(await page.evaluate(() => (window as unknown as { reader: { checks: number } }).reader.checks)).toBe(1);
 });

@@ -29,7 +29,8 @@ public static class OperationsSetup
         _ = builder.Services.AddSingleton(new ErrorJournal(opsPaths.ErrorJournalPath, TimeProvider.System));
         _ = builder.Services.AddSingleton<RequestTimings>();
         _ = builder.Services.AddSingleton(new UsageCounters(opsPaths.UsageCountsPath, TimeProvider.System));
-        _ = builder.Services.AddSingleton<WebVitals>();
+        _ = builder.Services.AddSingleton(new WebVitals(opsPaths.WebVitalsPath, TimeProvider.System));
+        _ = builder.Services.AddSingleton<MachineWake>();
         _ = builder.Services.AddSingleton<AppLaunches>();
         _ = builder.Services.AddSingleton(new FeedbackStore(Path.Combine(opsPaths.DataDir, "ops"), TimeProvider.System));
         _ = builder.Services.AddSingleton<ILoggerProvider>(sp => new ErrorJournalLoggerProvider(sp.GetRequiredService<ErrorJournal>()));

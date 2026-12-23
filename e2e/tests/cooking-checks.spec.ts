@@ -40,3 +40,28 @@ test('Ingredients ticked on the recipe page show in the cooking mode and back', 
   await expect(boxes.nth(0)).toBeChecked();
   await expect(boxes.nth(1)).not.toBeChecked();
 });
+
+test('A tick draws itself on the tap, and is simply there after a reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    const drawn: string[] = [];
+    Object.assign(window, { drawn });
+    document.addEventListener('transitionrun', e => {
+      const line = (e.target as Element).closest('[data-cook-check]');
+      if (line && e.propertyName === 'clip-path') drawn.push((line as HTMLElement).dataset.cookCheck!);
+    }, true);
+  });
+  const drawn = () => page.evaluate(() => [...new Set((window as unknown as { drawn: string[] }).drawn)]);
+
+  await page.goto(`${recipe}/cook`);
+  const first = page.locator('#schritt-0 [data-cook-check="0"]');
+  await first.click();
+  await expect.poll(drawn).toEqual(['0']);
+
+  await page.reload();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  // The next tap draws only its own line: the restored one never ran.
+  await page.locator('#schritt-0 [data-cook-check="1"]').click();
+  await expect.poll(drawn).toEqual(['1']);
+  await first.click();
+  await expect.poll(drawn).toEqual(['1', '0']);
+});

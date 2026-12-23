@@ -10,7 +10,7 @@ import type { Page } from '@playwright/test';
 type MotionWindow = Window & {
   __moves: string[];
   __stay?: number;
-  daoPageMove: (from: string, to: string, o?: { popped?: boolean; inBars?: boolean; inTabs?: boolean; inSeg?: boolean; inSheet?: boolean }) => string;
+  daoPageMove: (from: string, to: string, o?: { popped?: boolean; inBars?: boolean; inTabs?: boolean; inSeg?: boolean; inSheet?: boolean; inTheme?: boolean }) => string;
 };
 
 // Records every move the script starts (the type of each view transition) for the whole test.
@@ -81,6 +81,48 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/eating-out', '/eating-out/menu', { inSeg: true })).toBe('seg');
   expect(await move('/profile', '/appearance', { inSheet: true })).toBe('none');
   expect(await move('/eating-out/menu', '/eating-out', { inSeg: true, popped: true })).toBe('back');
+  expect(await move('/profile', '/profile', { inSheet: true, inTheme: true })).toBe('theme');
+  expect(await move('/appearance', '/profile', { inTheme: true, popped: true })).not.toBe('theme');
+});
+
+// Each light/dark choice spreads its new look in a circle from the finger, every time; the
+// theme already chosen, a reload and reduced motion do not.
+test('Dark mode spreads from the tapped switch', async ({ page }) => {
+  await recordMoves(page);
+  await page.goto('/profile?sheet=darstellung');
+  const sheet = page.locator('#darstellung');
+  await expect(sheet).toBeVisible();
+  const wipes = () => page.evaluate(() => document.getAnimations()
+    .filter(a => a instanceof CSSAnimation && a.animationName === 'theme-wipe')
+    .map(a => getComputedStyle(document.documentElement, '::view-transition-new(root)').clipPath));
+  const pick = async (label: string) => {
+    const link = sheet.locator('[data-theme-switch] a', { hasText: label });
+    // Measured once the sheet has sprung open and stands still.
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
+    const box = (await link.boundingBox())!;
+    await link.click();
+    await expect.poll(wipes).toHaveLength(1);
+    // The circle grows from where the finger was.
+    const at = (await wipes())[0].match(/at ([\d.]+)px ([\d.]+)px/)!;
+    expect(Math.abs(Number(at[1]) - (box.x + box.width / 2))).toBeLessThan(2);
+    expect(Math.abs(Number(at[2]) - (box.y + box.height / 2))).toBeLessThan(2);
+    await expect.poll(wipes).toHaveLength(0);
+  };
+  await pick('Dunkel');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await pick('Hell');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  // The look already chosen moves nothing, and neither does opening the page again.
+  await sheet.locator('[data-theme-switch] a', { hasText: 'Hell' }).click();
+  await page.waitForTimeout(500);
+  expect(await moves(page)).toEqual(['theme', 'theme']);
+  await page.reload();
+  await expect(sheet).toBeVisible();
+  expect(await wipes()).toHaveLength(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await sheet.locator('[data-theme-switch] a', { hasText: 'Automatisch' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+  expect(await moves(page)).toEqual(['fade']);
 });
 
 test('Reduced motion: pages only cross-fade', async ({ page }) => {
