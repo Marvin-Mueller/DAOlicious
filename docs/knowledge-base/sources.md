@@ -177,6 +177,18 @@ them, so the line must not become two lines with two amounts.
 - Split only when every part is known on its own; otherwise the line stays one name
   ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact
   histamine entry or alias, or a neutral food, is never split.
+- A dough or a flour for either of two bakes ("Kuchenteig für Quiche oder Wähe") stays one food: the
+  choice is between the bakes, and no finished bake is offered. Only when that dough is the one food
+  before the "für": "glutenfreies Mehl oder Weizenmehl für Kuchen oder Brot" is split, and with "und"
+  or "mit" there the second flour is not cleared by the "glutenfrei" of the first. "Spätzle" are left
+  out ("Hefeteig für Spätzle oder Brot" is split), because their egg would stay without a way out. Only
+  bakes, bread and biscuits count as made from it: couscous, seitan, pasta or rusks behind the "oder"
+  are a food of their own, which "glutenfreies Mehl" does not clear. So are bread cubes, crispbread, ice
+  cream wafers and ready-made cakes: the word must be the bake itself, and in front of bread only a listed
+  word may stand (`FrontsOfBread`), in front of a cake a listed word (`FrontsOfCake`) or a food known to
+  hold no gluten ("Apfelkuchen"). A word nobody knows there keeps its gluten ("Oreotorte"). So does a word
+  that names the gluten itself ("Dinkelbrot", "Mischbrot", "Haferflockenkuchen", "Mehrkornkuchen",
+  "Zwiebacktorte"): nobody makes it from gluten-free flour.
 - One exception: when some parts are known but the whole name is not fully known
   ("tomate oder quorn"), the line is split anyway: the known parts are rated and their own
   swaps offered, no part is offered as a pick, and the line keeps the unknown gap of the other
