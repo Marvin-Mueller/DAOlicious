@@ -145,6 +145,7 @@ def rate_product(parsed: ParsedProduct, score: ScoreFn = score_recipe) -> dict[s
             "title": parsed.name or parsed.barcode,
             "source_url": f"https://world.openfoodfacts.org/product/{parsed.barcode}",
             "report_unknown": True,
+            "full_label": True,
             "servings": 1,
             "ingredients": [
                 {

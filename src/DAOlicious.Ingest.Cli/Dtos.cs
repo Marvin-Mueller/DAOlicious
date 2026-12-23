@@ -31,6 +31,10 @@ public sealed record RecipeInputDto(
     [JsonPropertyName("report_unknown")]
     public bool ReportUnknown { get; init; }
 
+    /// <summary>true = the lines are the full ingredient list of a product, so a marinade named in one is made of the others.</summary>
+    [JsonPropertyName("full_label")]
+    public bool FullLabel { get; init; }
+
     /// <summary>
     /// The household's homemade recipes for ingredients of this recipe (ADR 0073); the output's
     /// flags and verdict are then the household's overlay. Null for an ordinary rating.
