@@ -77,7 +77,7 @@ html[data-shop-edit] .shop-edit__done { display: inline-flex; }
 }
 
 .shop-swipe::-webkit-scrollbar { display: none; }
-.shop-swipe > .shop-row { flex: 0 0 100%; min-width: 0; scroll-snap-align: end; background: var(--color-bg); }
+.shop-swipe > :first-child { flex: 0 0 100%; min-width: 0; scroll-snap-align: end; background: var(--color-bg); }
 
 .shop-swipe__under {
     display: flex;
@@ -91,6 +91,11 @@ html[data-shop-edit] .shop-edit__done { display: inline-flex; }
     font-weight: var(--weight-strong);
     scroll-snap-align: start;
 }
+
+/* A swipe left on an own line stays in the row; to the right, where the inner row has nothing to
+   show, the browser hands the gesture on to the tick. */
+.shop-swipe > .swipe-remove { overscroll-behavior-x: auto; }
+.shop-move__remove { margin-top: var(--space-4); }
 
 @media print {
     .shop-swipe__under { display: none; }

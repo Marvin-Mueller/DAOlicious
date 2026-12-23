@@ -1,0 +1,49 @@
+/* Swipe left to remove (SwipeRemove.razor, js/swipe-rows.js): the row scrolls sideways over a red
+   underlay, resting on the row itself. With a mouse there is nothing to swipe: the row's sheet
+   removes it. The collapse of a removed row is feedback for the tap (js/remove-undo.js). */
+.swipe-remove { display: flex; min-width: 0; }
+.swipe-remove > :first-child { flex: 0 0 100%; min-width: 0; }
+.swipe-remove__under { display: none; }
+
+@media (hover: none) {
+    .swipe-remove {
+        contain: inline-size; /* row plus underlay must not count as the page's smallest width */
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        gap: var(--space-2); /* no red hairline at the edge of a resting row */
+        scrollbar-width: none;
+    }
+    .swipe-remove::-webkit-scrollbar { display: none; }
+    .swipe-remove > :first-child { scroll-snap-align: start; }
+    .swipe-remove__under {
+        display: flex;
+        flex: 0 0 40%;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--space-2);
+        padding: 0 var(--space-4);
+        border: 0;
+        border-radius: var(--radius-card);
+        background: var(--color-stop-bg);
+        color: var(--color-stop);
+        font: inherit;
+        font-weight: var(--weight-strong);
+        scroll-snap-align: end;
+    }
+}
+
+[data-removed] {
+    --row-height: auto;
+    overflow: clip;
+    visibility: hidden;
+    animation: row-gone var(--dur) var(--ease) both;
+}
+[data-removed="before"] { display: none; }
+[data-restored] { overflow: clip; animation: row-gone var(--dur) var(--ease) reverse both; }
+@keyframes row-gone {
+    from { block-size: var(--row-height); opacity: 1; visibility: visible; }
+    to { block-size: 0; border-width: 0; opacity: 0; visibility: hidden; }
+}
+
+@media print { .swipe-remove__under { display: none; } }

@@ -17,6 +17,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
 
     private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<DiaryEntry> _file = new(filePath, stamp);
+    private readonly UndoBin<DiaryEntry> _removed = new(e => e.Id);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
@@ -233,11 +234,24 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
 
     /// <summary>Removes one of the person's entries.</summary>
     public void Remove(string? id, string? personId, DateTimeOffset now) =>
-        Change(now, all => all.RemoveAll(e => e.Id == id && string.Equals(e.PersonId, personId, StringComparison.Ordinal)));
+        Change(now, all => _removed.Remove(all, id ?? "", e => e.Id == id && string.Equals(e.PersonId, personId, StringComparison.Ordinal)));
+
+    /// <summary>Takes a <see cref="Remove"/> of this person back. True when the entry is in the diary afterwards.</summary>
+    public bool Restore(string? id, string? personId, DateTimeOffset now)
+    {
+        var there = false;
+        Change(now, all => there = _removed.Restore(all, id ?? "", e => string.Equals(e.PersonId, personId, StringComparison.Ordinal))
+            || all.Exists(e => e.Id == id && string.Equals(e.PersonId, personId, StringComparison.Ordinal)));
+        return there;
+    }
 
     /// <summary>Removes the whole diary of a person (the person was deleted).</summary>
     public void RemovePerson(string? personId, DateTimeOffset now) =>
-        Change(now, all => all.RemoveAll(e => string.Equals(e.PersonId, personId, StringComparison.Ordinal)));
+        Change(now, all =>
+        {
+            _ = all.RemoveAll(e => string.Equals(e.PersonId, personId, StringComparison.Ordinal));
+            _removed.Forget(e => string.Equals(e.PersonId, personId, StringComparison.Ordinal));
+        });
 
     private void Change(DateTimeOffset now, Action<List<DiaryEntry>> change)
     {

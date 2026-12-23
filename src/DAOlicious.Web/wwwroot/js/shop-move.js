@@ -32,6 +32,11 @@
         sheet.querySelectorAll('input[data-move-key]').forEach(key => { key.value = opener.dataset.moveKey; });
         const title = sheet.querySelector('[data-move-title]');
         if (title) title.textContent = title.dataset.moveTitle.replace('{0}', opener.dataset.moveName ?? '');
+        const remove = sheet.querySelector('[data-move-remove]');
+        if (remove) {
+            remove.hidden = opener.dataset.moveOwn === undefined;
+            remove.value = opener.dataset.moveKey;
+        }
         const current = opener.dataset.moveDepartment || 'other';
         sheet.querySelectorAll('[data-department]').forEach(option => {
             const here = option.dataset.department === current;

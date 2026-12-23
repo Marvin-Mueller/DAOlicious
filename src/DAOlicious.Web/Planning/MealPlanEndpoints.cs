@@ -2,6 +2,7 @@ using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 
@@ -162,11 +163,12 @@ public static class MealPlanEndpoints
             return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
         });
 
-        _ = app.MapPost("/week/remove", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
+        _ = app.MapPost("/week/remove", (IFormCollection form, HttpContext ctx, AudienceResolver audiences, MealPlanStore plan) =>
         {
             var today = audiences.Today();
-            plan.Remove(form["id"].ToString(), today);
-            return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
+            var id = form["id"].ToString();
+            var stored = RemovedState.Apply(form, () => plan.Remove(id, today), () => plan.Restore(id, today));
+            return InstantResults.Done(ctx.Request, stored, Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today)));
         });
 
         // "Move" on a planned dish: another day and meal; party, leftovers mark and fresh lines follow.

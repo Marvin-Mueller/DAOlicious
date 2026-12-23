@@ -186,7 +186,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R6 Shopping: count line "N von M offen · ca. …" under the switch (the header subtitle goes), own-line field at the end of the list
 - [x] R6 Shopping: market card on top while no trip is chosen
 - [x] R6 Shopping: "Gemeinsam einkaufen" at the end of the count line (also without a market)
-- [x] R6 Shopping: swipe right to tick (CSS scroll snap over a "done" underlay, js/swipe-tick.js submits the tick form)
+- [x] R6 Shopping: swipe right to tick (CSS scroll snap over a "done" underlay, js/swipe-rows.js submits the tick form)
 - [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
 - [x] R5 Recipe split (photo left) from 1024 px: photo fixed left at 46 % next to the rail, one reading column on the right, dock under the text
 
@@ -214,7 +214,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
 - [x] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
 - [x] R7 A short confirm pulse on every copy (js/app.js, css/motion.css)
-- [ ] R7 Micro-motion, platform first (View Transitions, CSS), each off under reduced motion: recipe cards reflow when a filter changes; checkmarks draw themselves (done: shopping, cooking mode; left: diary); swipe to delete with an undo toast instead of a question (hold to confirm only where nothing can be undone); counting numbers (people, shopping total, budget); details glide open (`interpolate-size`); dark mode spreads from its switch; timer progress ring; shake on a refused input (import link, passkey); the empty state glides in when the last line is ticked; a progress line fills to the next dot
+- [ ] R7 Micro-motion, platform first (View Transitions, CSS), each off under reduced motion: recipe cards reflow when a filter changes; checkmarks draw themselves (done: shopping, cooking mode; left: diary); swipe to delete with an undo toast instead of a question (done: `SwipeRemove`; a person or an account keeps its confirmation); counting numbers (people, shopping total, budget); details glide open (`interpolate-size`); dark mode spreads from its switch; timer progress ring; shake on a refused input (import link, passkey); the empty state glides in when the last line is ticked; a progress line fills to the next dot
   Done: recipe cards after a filter, chip and shopping check marks, copy pulse, dark mode from the switch, shake on a refused import link, counting numbers (people, shopping list, rest of the week). The rest runs as pipeline rows R7a to R7e (`docs/automation/ideas.md`).
 
 **Texts** (Locales, all languages)

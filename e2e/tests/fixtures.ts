@@ -168,8 +168,8 @@ export async function rowsText(page: Page, kind: 'Ingredient' | 'Step'): Promise
   return values.join('\n');
 }
 
-/** Deletes a diary entry: its "⋯" opens the sheet with "Löschen". */
+/** Deletes a diary entry: its "⋯" opens the sheet with "Entfernen". */
 export async function deleteDiaryEntry(item: Locator): Promise<void> {
   await item.getByRole('button', { name: /^Mehr zu / }).click();
-  await item.getByRole('button', { name: /^Eintrag löschen/ }).click();
+  await item.getByRole('button', { name: /^Eintrag entfernen/ }).click();
 }
