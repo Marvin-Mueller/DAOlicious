@@ -2166,6 +2166,23 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 100 g caviar d'aubergines              => Nightshades ; -
 200 g Lachs (Salmon)                   => Fish ; -
 250 g Nudeln (Code 1234)               => Gluten, Fructans, Wheat ; Egg
+
+# --- a free-from word the recipe only offers frees nothing ---
+250 g Mehl, bei Bedarf glutenfrei      => Gluten, Fructans, Wheat ; -
+250 g Mehl (evtl. glutenfrei)          => Gluten, Fructans, Wheat ; -
+250 g ggf. glutenfreies Mehl           => Gluten, Fructans, Wheat ; -
+250 g evtl. glutenfreies Mehl          => Gluten, Fructans, Wheat ; -
+250 g Mehl, glutenfrei falls nötig     => Gluten, Fructans, Wheat ; -
+250 g Mehl (glutenfrei, optional)      => Gluten, Fructans, Wheat ; -
+250 g Mehl, wahlweise glutenfrei       => Gluten, Fructans, Wheat ; -
+250 g Mehl (nicht glutenfrei)          => Gluten, Fructans, Wheat ; -
+4 Scheiben Brot (nach Wunsch glutenfrei) => Gluten, Fructans, Wheat ; Milk, Soy, Lupin, Sesame, Rye
+250 g Nudeln (auf Wunsch glutenfrei)   => Gluten, Fructans, Wheat ; Egg
+250 ml Milch, bei Bedarf laktosefrei   => Milk ; -
+200 ml Rahm (evtl. laktosefrei)        => Milk ; -
+60 g Butter, bei Bedarf vegan          => Milk ; -
+250 g glutenfreies Mehl nach Bedarf    => - ; Wheat
+250 g Nudeln (glutenfrei), bei Bedarf mehr => - ; Egg
 # A plain "und" line with several choices in brackets keeps what each of them holds.
 Rapsöl (oder Kokosöl oder ein kleines Stück Butter) und Salz => Milk ; -
 Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker => Gluten, Fructans, Wheat, Almond, TreeNuts, Nickel ; -

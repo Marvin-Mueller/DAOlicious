@@ -175,9 +175,11 @@ public sealed class HouseholdIsolationTests : IDisposable
     private static SortedDictionary<string, string> Snapshot(string dir)
     {
         var others = Path.Combine(dir, "households") + Path.DirectorySeparatorChar;
+        // The machine's free memory, written by the clock and not by anything a household does.
+        var memory = Path.Combine(dir, "ops", "memory.json");
         var result = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories)
-            .Where(f => !f.StartsWith(others, StringComparison.Ordinal)))
+            .Where(f => !f.StartsWith(others, StringComparison.Ordinal) && f != memory))
         {
             result[Path.GetRelativePath(dir, file)] = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)));
         }

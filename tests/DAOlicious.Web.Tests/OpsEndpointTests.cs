@@ -373,6 +373,34 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task StatusTellsWhenTheCheckAndTheBackupLastCame_AndMemoryAndRestarts()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        await File.WriteAllTextAsync(Path.Combine(_dir, "ops", "restarts.log"), $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds()} 21000\n");
+        _ = await client.GetStringAsync(new Uri("/ops/feedback", UriKind.Relative));
+        _ = await client.GetByteArrayAsync(new Uri("/ops/backup", UriKind.Relative));
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var checks = doc.RootElement.GetProperty("outsideChecks");
+        Assert.Equal(JsonValueKind.String, checks.GetProperty("lastCheckAt").ValueKind);
+        Assert.Equal(JsonValueKind.String, checks.GetProperty("lastBackupAt").ValueKind);
+        Assert.False(checks.GetProperty("backupOverdue").GetBoolean());
+        Assert.Equal(1, doc.RootElement.GetProperty("restarts").GetProperty("last24Hours").GetInt32());
+        Assert.False(doc.RootElement.GetProperty("memory").GetProperty("low").GetBoolean());
+    }
+
+    [Fact]
+    public async Task TheWatchdogsProbeAnswersWithoutSignIn()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = factory.CreateClient();
+        using var response = await client.GetAsync(new Uri("/alive", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Empty(await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task BackupWithoutImagesLeavesThemOut()
     {
         await using var factory = new OpsFactory(DbPath);

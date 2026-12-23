@@ -1,0 +1,258 @@
+using System.Globalization;
+using DAOlicious.Domain;
+using Xunit;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Lines that offer a free-from kind ("bei Bedarf glutenfrei") and also leave something out or add
+/// something ("mit oder ohne", "ohne ... inkl."): each of the two readings must survive the other.
+/// </summary>
+public sealed class OfferedNextToAddedTests
+{
+    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(TestSighi.Load());
+
+    private static readonly IntoleranceProfile Nothing =
+        new(new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false), new LactoseProfile(LactoseLoad.None));
+
+    [Theory]
+    [InlineData("nudeln mit oder ohne käse", "200 g Nudeln mit oder ohne Käse, bei Bedarf glutenfrei", FoodTraits.Gluten, FoodTraits.Milk)]
+    [InlineData("nudeln mit oder ohne käse", "200 g Nudeln (evtl. vegan) mit oder ohne Käse", FoodTraits.Gluten, FoodTraits.Milk)]
+    [InlineData("kekse mit oder ohne mandeln", "Kekse, wahlweise glutenfrei, mit oder ohne Mandeln", FoodTraits.Gluten, FoodTraits.Almond)]
+    [InlineData("nudeln ohne ei inkl. käse", "Nudeln ohne Ei inkl. Käse, bei Bedarf glutenfrei", FoodTraits.Gluten | FoodTraits.Milk, FoodTraits.None)]
+    [InlineData("nudeln ohne ei inkl. käse", "Nudeln ohne Ei inkl. Käse (auf Wunsch vegan)", FoodTraits.Gluten | FoodTraits.Milk, FoodTraits.None)]
+    public void OfferFreesNothing_AndTheAddedFoodStays(string name, string line, FoodTraits contains, FoodTraits may)
+    {
+        var profile = Knowledge.LookupProfile(name, line)!;
+
+        Assert.Equal(contains, profile.Contains & contains);
+        Assert.Equal(may, profile.MayContain & may);
+    }
+
+    [Theory]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Tomaten, bei Bedarf vegan")]
+    [InlineData("reis ohne salz", "Reis (ggf. glutenfrei) ohne Salz, mit Tomaten")]
+    [InlineData("butter oder margarine ohne salz", "Butter oder evtl. laktosefreie Margarine ohne Salz, mit Tomaten")]
+    [InlineData("butter oder evtl. vegane butter ohne salz", "Butter oder evtl. vegane Butter ohne Salz, mit Tomaten")]
+    public void HistamineOutsideTheName_StaysNextToAnOffer(string name, string line)
+    {
+        Assert.NotEqual(ToleranceClass.WellTolerated, Knowledge.LookupProfile(name, line)!.Histamine.Class);
+        Assert.DoesNotContain(Knowledge.FindAll(name, line, CookingContext.Any), s => s.Fixes?.Histamine is true);
+    }
+
+    /// <summary>Every word that adds a food ends an offered exclusion, in the line and where the parser made it an "und".</summary>
+    [Theory]
+    [InlineData("nudeln", "Nudeln, bei Bedarf ohne Ei inkl. Speck", FoodTraits.Meat)]
+    [InlineData("nudeln", "Nudeln, auf Wunsch ohne Ei plus 100 g Speck", FoodTraits.Meat)]
+    [InlineData("brot", "Brot, bei Bedarf ohne Nüsse plus Käse", FoodTraits.Milk)]
+    [InlineData("reis", "Reis, evtl. ohne Salz zzgl. 2 EL Butter", FoodTraits.Milk)]
+    [InlineData("salat ohne zucker", "Salat ohne Zucker, auf Wunsch ohne Zwiebeln plus Garnelen", FoodTraits.Crustaceans)]
+    [InlineData("salat", "Salat, evtl. ohne Zwiebeln auf Toast", FoodTraits.Gluten)]
+    [InlineData("nudeln ohne salz", "Nudeln ohne Salz, auf Bedarf glutenfrei", FoodTraits.Gluten)]
+    public void FoodAddedBehindAnOfferedExclusion_Counts(string name, string line, FoodTraits load) =>
+        Assert.Equal(load, Knowledge.LookupProfile(name, line)!.Contains & load);
+
+    [Theory]
+    [InlineData("reis", "Reis, bei Bedarf ohne Salz, mit Tomaten")]
+    [InlineData("reis", "Reis, bei Bedarf ohne Salz mit Tomaten")]
+    [InlineData("reis", "Reis, evtl. ohne Salz, inkl. Tomaten")]
+    [InlineData("reis auf wunsch ohne zwiebeln", "Reis auf Wunsch ohne Zwiebeln, mit Tomaten")]
+    [InlineData("salat und wahlweise ohne zwiebeln", "Salat, wahlweise ohne Zwiebeln, dazu Tomaten")]
+    [InlineData("tomaten evtl. ohne haut mit reis", "Tomaten evtl. ohne Haut mit Reis")]
+    [InlineData("reis und ggf. ohne zwiebeln und tomate", "Reis, ggf. ohne Zwiebeln plus Tomaten")]
+    public void HistamineBehindAnOfferedExclusion_Counts(string name, string line) =>
+        Assert.NotEqual(ToleranceClass.WellTolerated, Knowledge.LookupProfile(name, line)!.Histamine.Class);
+
+    /// <summary>The gap an added food leaves is the same whether the exclusion in front of it is offered or certain.</summary>
+    [Theory]
+    [InlineData("brot", "Brot, bei Bedarf ohne Nüsse, mit Käse", "Brot, ohne Nüsse, mit Käse")]
+    [InlineData("brot", "Brot, bei Bedarf ohne Nüsse und mit Käse", "Brot, ohne Nüsse und mit Käse")]
+    public void GapBehindAnOfferedExclusion_Stays(string name, string offered, string certain)
+    {
+        Assert.NotEqual(KnowledgeGap.None, Knowledge.GapOf(name, certain));
+        Assert.Equal(Knowledge.GapOf(name, certain), Knowledge.GapOf(name, offered));
+    }
+
+    /// <summary>A " / " the parser left in the name is no choice: what only the line adds must not be lost.</summary>
+    [Theory]
+    [InlineData("nudeln / ggf. glutenfreie nudeln ohne ei", "200 g Nudeln / ggf. glutenfreie Nudeln ohne Ei, mit Speck", FoodTraits.Gluten | FoodTraits.Meat)]
+    [InlineData("nudeln / bei bedarf glutenfreie nudeln ohne ei", "200 g Nudeln / bei Bedarf glutenfreie Nudeln ohne Ei, mit Käse", FoodTraits.Gluten | FoodTraits.Milk)]
+    [InlineData("joghurt / bei bedarf laktosefreier joghurt", "Joghurt / bei Bedarf laktosefreier Joghurt, mit Nüssen", FoodTraits.Milk | FoodTraits.TreeNuts)]
+    [InlineData("mehl / wahlweise glutenfreies mehl ohne zusätze", "Mehl / wahlweise glutenfreies Mehl ohne Zusätze, inkl. Ei", FoodTraits.Gluten | FoodTraits.Egg)]
+    [InlineData("nudeln / ggf. vegane nudeln ohne salz", "Nudeln / ggf. vegane Nudeln ohne Salz, mit Tomaten", FoodTraits.Nightshades)]
+    [InlineData("mehl oder stärke / ggf. glutenfreies mehl", "Mehl oder Stärke / ggf. glutenfreies Mehl", FoodTraits.Gluten)]
+    public void OfferBehindASlash_KeepsBothFoods(string name, string line, FoodTraits loads) =>
+        Assert.Equal(loads, Knowledge.LookupProfile(name, line)!.Contains & loads);
+
+    /// <summary>As part of the pick the offered word would free the added food as well.</summary>
+    [Theory]
+    [InlineData("reis oder wahlweise veganer reis mit speck", FoodTraits.Meat)]
+    [InlineData("nudeln oder evtl. vegane nudeln ohne salz auf käse", FoodTraits.Milk)]
+    public void OfferedPickThatAddsAFood_KeepsItsLoad(string line, FoodTraits load) =>
+        Assert.Equal(load, Knowledge.LookupProfile(line, line)!.Contains & load);
+
+    /// <summary>
+    /// Whatever joins the next food to an offered "ohne", the line is at least as strict as with a certain one, under every
+    /// name the parser may give it: the line itself, commas as "und", only what stands in front of the comma, or cut behind
+    /// the "je" of "oder je nach Wunsch".
+    /// </summary>
+    [Theory]
+    [InlineData("in")]
+    [InlineData("und")]
+    [InlineData("&")]
+    [InlineData("+")]
+    [InlineData("/")]
+    [InlineData("-")]
+    [InlineData(";")]
+    [InlineData(",")]
+    [InlineData(", mit")]
+    [InlineData("mit")]
+    [InlineData("und mit")]
+    [InlineData("sowie")]
+    [InlineData("u.")]
+    [InlineData("bzw.")]
+    [InlineData("oder")]
+    [InlineData("an")]
+    [InlineData("auf")]
+    [InlineData("aus")]
+    [InlineData("zu")]
+    [InlineData("unter")]
+    [InlineData("plus")]
+    [InlineData("inkl.")]
+    [InlineData(", dazu")]
+    [InlineData("samt")]
+    [InlineData("nebst")]
+    public void OfferedExclusion_IsNeverMilderThanACertainOne(string joiner)
+    {
+        string[] offers = ["bei Bedarf", "auch", "nicht"];
+        string[] foods = ["Sahne", "100 g Thunfisch", "Blubber"];
+        string[] fronts = ["Butter, ", "Reis ("];
+        (string, string)[] starts = [.. offers.SelectMany(o => fronts.Select(f => (o, f))), ("je nach Wunsch", "Butter oder ")];
+        foreach (var ((offer, front), food) in starts.SelectMany(s => foods.Select(f => (s, f))))
+        {
+            var (offered, certain) = (Line($"{offer} "), Line(string.Empty));
+            foreach (var (name, plain) in Names(offered).Zip(Names(certain)))
+            {
+                var expected = Knowledge.LookupProfile(plain, certain) ?? Nothing;
+                var actual = Knowledge.LookupProfile(name, offered) ?? Nothing;
+
+                Assert.True((expected.Contains & ~actual.Contains) == FoodTraits.None, $"{offered} [{name}]: {expected.Contains & ~actual.Contains}");
+                Assert.True((expected.MayContain & ~(actual.Contains | actual.MayContain)) == FoodTraits.None, $"{offered} [{name}]: may {expected.MayContain}");
+                Assert.True(actual.Histamine.Class <= expected.Histamine.Class, $"{offered} [{name}]: histamine");
+                Assert.True(Knowledge.GapOf(name, offered) != KnowledgeGap.None || Knowledge.GapOf(plain, certain) == KnowledgeGap.None, $"{offered} [{name}]: gap");
+                Assert.True(actual.Lactose.Load >= expected.Lactose.Load, $"{offered} [{name}]: lactose");
+            }
+
+            string Line(string offerWord)
+            {
+                return $"{front}{offerWord}ohne Salz {joiner} {food}".Replace(" ,", ",", StringComparison.Ordinal) + (front[^1] == '(' ? ")" : string.Empty);
+            }
+        }
+
+        static string[] Names(string line)
+        {
+            var lower = CultureInfo.InvariantCulture.TextInfo.ToLower(line);
+            string[] names = [lower, lower.Replace(", ", " und ", StringComparison.Ordinal), lower.Split([',', '('])[0].Trim()];
+            return lower.StartsWith("butter oder ", StringComparison.Ordinal) ? [.. names, lower.Split([" nach wunsch", " ohne"], StringSplitOptions.None)[0]] : names;
+        }
+    }
+
+    [Theory]
+    [InlineData("lachs auf wunsch ohne haut in sahnesauce", "Lachs auf Wunsch ohne Haut in Sahnesauce", FoodTraits.Milk)]
+    [InlineData("garnelen ggf. ohne schale in sojasauce", "Garnelen ggf. ohne Schale in Sojasauce", FoodTraits.Soy | FoodTraits.Gluten)]
+    [InlineData("brot auf wunsch ohne zwiebeln in speck", "Brot auf Wunsch ohne Zwiebeln in Speck", FoodTraits.Pork)]
+    [InlineData("salat und wahlweise ohne zwiebeln und speck", "Salat, wahlweise ohne Zwiebeln + Speck", FoodTraits.Meat)]
+    [InlineData("brot und bei bedarf ohne nüsse und käse", "Brot, bei Bedarf ohne Nüsse und Käse", FoodTraits.Milk)]
+    [InlineData("nudeln falls nötig ohne nüsse/speck", "Nudeln falls nötig ohne Nüsse/Speck", FoodTraits.Meat)]
+    public void FoodJoinedToAnOfferedExclusion_Counts(string name, string line, FoodTraits load) =>
+        Assert.Equal(load, Knowledge.LookupProfile(name, line)!.Contains & load);
+
+    [Theory]
+    [InlineData("reis evtl. ohne zucker und blubber", "Reis evtl. ohne Zucker, Blubber")]
+    [InlineData("reis und nicht ohne salz", "Reis, nicht ohne Salz, mit Käse")]
+    public void UnratedFoodBehindAnOfferedExclusion_LeavesTheLineOpen(string name, string line) =>
+        Assert.NotEqual(KnowledgeGap.None, Knowledge.GapOf(name, line));
+
+    /// <summary>The butter's own swaps must not take the lactose off the cream, which stays in the dish.</summary>
+    [Fact]
+    public void SwapOfTheFood_KeepsTheLoadOfTheAddedOne()
+    {
+        var swaps = Knowledge.FindAll("butter", "Butter, ggf. ohne Salz, mit Sahne", CookingContext.Any);
+
+        Assert.NotEmpty(swaps);
+        Assert.Equal(swaps.Count, swaps.DistinctBy(s => s.ToDisplay).Count());
+        Assert.Equal(
+            Knowledge.FindAll("butter", "Butter, ohne Salz, mit Sahne", CookingContext.Any).Where(s => s.Fixes!.Lactose).Select(s => s.ToDisplay).Order(),
+            swaps.Where(s => s.Fixes!.Lactose).Select(s => s.ToDisplay).Order());
+    }
+
+    /// <summary>The offered word stays only with a pick that is one food; anything next to it may be another one.</summary>
+    [Theory]
+    [InlineData("und")]
+    [InlineData("sowie")]
+    [InlineData("u.")]
+    [InlineData("&")]
+    [InlineData("+")]
+    [InlineData("/")]
+    [InlineData("-")]
+    [InlineData(",")]
+    [InlineData(";")]
+    [InlineData("mit")]
+    [InlineData("in")]
+    [InlineData("an")]
+    [InlineData("auf")]
+    [InlineData("plus")]
+    [InlineData("samt")]
+    [InlineData("dazu")]
+    public void OfferedPickJoinedToAFood_KeepsItsLoad(string joiner)
+    {
+        (string Food, FoodTraits Load)[] foods = [("speck", FoodTraits.Meat), ("thunfisch", FoodTraits.Fish), ("eier", FoodTraits.Egg), ("käse", FoodTraits.Milk)];
+        foreach (var (food, load) in foods)
+        {
+            foreach (var line in new[] { $"reis oder wahlweise veganer reis {joiner} {food}", $"reis oder evtl. veganer reis{joiner}{food}" }.Take(joiner is "-" or "/" or "," ? 2 : 1))
+            {
+                Assert.True(Knowledge.LookupProfile(line, line)!.Contains.HasFlag(load), line);
+            }
+
+            var cut = $"Reis oder je nach Wunsch veganer Reis {joiner} {food}";
+            Assert.True(Knowledge.LookupProfile("reis oder je", cut)!.Contains.HasFlag(load), cut);
+        }
+    }
+
+    /// <summary>The parser cuts these names inside the offer; what stands behind it is only in the line.</summary>
+    [Theory]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Wunsch glutenfreie Nudeln mit Speck", FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Bedarf glutenfreie Nudeln mit Garnelen", FoodTraits.Gluten | FoodTraits.Crustaceans)]
+    [InlineData("mehl oder je", "Mehl oder je nach Wunsch glutenfreie Haferflocken und Eier", FoodTraits.Gluten | FoodTraits.Egg)]
+    [InlineData("sahne oder je", "200 g Sahne oder je nach Verträglichkeit laktosefreie Sahne mit Eiern", FoodTraits.Milk | FoodTraits.Egg)]
+    [InlineData("butter oder je", "Butter oder je nach Wunsch vegane Margarine und Thunfisch", FoodTraits.Milk | FoodTraits.Fish)]
+    [InlineData("reis oder je", "Reis oder je nach Wunsch ohne Zwiebeln inkl. Thunfisch", FoodTraits.Fish)]
+    [InlineData("butter oder je", "Butter oder je nach Bedarf vegane Butter & Sellerie", FoodTraits.Milk | FoodTraits.Celery)]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Wunsch glutenfreie Nudeln in Walnüsse", FoodTraits.Gluten | FoodTraits.Walnut)]
+    [InlineData("mehl oder je", "Mehl oder je nach Unverträglichkeit ohne Salz mit Käse", FoodTraits.Gluten | FoodTraits.Milk)]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Wunsch glutenfreie Nudeln und Eier", FoodTraits.Gluten | FoodTraits.Egg)]
+    [InlineData("je", "200 g je nach Wunsch glutenfreie Nudeln mit Garnelen", FoodTraits.Gluten | FoodTraits.Crustaceans)]
+    [InlineData("nudeln je", "Nudeln, glutenfrei je nach Wunsch, mit Käse", FoodTraits.Gluten | FoodTraits.Milk)]
+    public void NameCutInsideTheOffer_KeepsWhatOnlyTheLineSays(string name, string line, FoodTraits loads)
+    {
+        Assert.Equal(loads, Knowledge.LookupProfile(name, line)!.Contains & loads);
+        Assert.NotEqual(KnowledgeGap.None, Knowledge.GapOf(name, line));
+    }
+
+    [Fact]
+    public void OfferedPickThatAddsAFood_IsShownWithoutTheOffer() =>
+        Assert.Equal("Mehl oder Mehl mit backpulver", Knowledge.DisplayName("mehl oder evtl. glutenfreies mehl mit backpulver", "Mehl oder evtl. glutenfreies Mehl mit Backpulver"));
+
+    [Theory]
+    [InlineData("müsli mit oder ohne nüsse", "Müsli mit oder ohne Nüsse, bei Bedarf glutenfrei")]
+    [InlineData("suppe ohne zucker inkl. nüsse", "Suppe ohne Zucker inkl. Nüsse, evtl. vegan")]
+    public void ShownName_KeepsTheWordsOfTheRecipe(string name, string line) =>
+        Assert.Equal(Knowledge.DisplayName(name), Knowledge.DisplayName(name, line));
+
+    /// <summary>In small letters and without a joiner two foods look like one with a describing word.</summary>
+    [Theory]
+    [InlineData("käse hack (vegetarisch oder evtl. vegan)", FoodTraits.Meat)]
+    [InlineData("butter milch (vegan oder evtl. pflanzlich)", FoodTraits.Milk)]
+    public void TwoFoodsInSmallLetters_KeepTheirLoad(string line, FoodTraits load) =>
+        Assert.Equal(load, Knowledge.LookupProfile(line, line)!.Contains & load);
+}

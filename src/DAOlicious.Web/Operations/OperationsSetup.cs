@@ -31,6 +31,9 @@ public static class OperationsSetup
         _ = builder.Services.AddSingleton(new UsageCounters(opsPaths.UsageCountsPath, TimeProvider.System));
         _ = builder.Services.AddSingleton(new WebVitals(opsPaths.WebVitalsPath, TimeProvider.System));
         _ = builder.Services.AddSingleton<MachineWake>();
+        _ = builder.Services.AddSingleton(new OutsideChecks(opsPaths.OutsideChecksPath, TimeProvider.System));
+        _ = builder.Services.AddSingleton(_ => new MemoryLows(opsPaths.MemoryPath, Import.MemoryGuard.ReadAvailable, TimeProvider.System));
+        _ = builder.Services.AddHostedService(static sp => sp.GetRequiredService<MemoryLows>());
         _ = builder.Services.AddSingleton<AppLaunches>();
         _ = builder.Services.AddSingleton(new FeedbackStore(Path.Combine(opsPaths.DataDir, "ops"), TimeProvider.System));
         _ = builder.Services.AddSingleton<ILoggerProvider>(sp => new ErrorJournalLoggerProvider(sp.GetRequiredService<ErrorJournal>()));
@@ -45,6 +48,13 @@ public static class OperationsSetup
 
         return builder;
     }
+
+    /// <summary>
+    /// Answers <c>/alive</c> for <c>deploy/watchdog.sh</c>: the process still handles requests. Not
+    /// <c>/healthz</c>, whose calls tell <see cref="MachineWake"/> whether the machine slept.
+    /// </summary>
+    public static IApplicationBuilder UseAliveProbe(this IApplicationBuilder app) =>
+        app.Use(static (context, next) => context.Request.Path == "/alive" ? Task.CompletedTask : next(context));
 
     /// <summary>Maps the machine-readable status, backups, export, restore and feedback.</summary>
     public static WebApplication MapOperationsArea(this WebApplication app)

@@ -21,7 +21,7 @@ internal static partial class AddingWords
     /// </summary>
     internal const string OnNoFood =
         @"auf\s+(?:(?:\p{L}+\s+)?(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich)e[rn]?\s+(?:basis|art|weise)"
-        + @"|(?:\p{L}*temperatur|vorrat|lager|wunsch|anfrage|bestellung|eis|(?:de[rmn]|die|das)\s+(?:haut(?:seite)?|grill|punkt|herd|\p{L}*blech|\p{L}*brett|teller|knochen))(?![\p{L}-]))";
+        + @"|(?:\p{L}*temperatur|vorrat|lager|wunsch|bedarf|anfrage|bestellung|eis|(?:de[rmn]|die|das)\s+(?:haut(?:seite)?|grill|punkt|herd|\p{L}*blech|\p{L}*brett|teller|knochen))(?![\p{L}-]))";
 
     /// <summary>The words themselves, as a pattern.</summary>
     public const string Pattern =
