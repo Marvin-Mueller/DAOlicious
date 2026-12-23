@@ -79,7 +79,7 @@ public class NutFormTests
         var profile = Kb.LookupProfile(name, name)!;
 
         Assert.True(profile.Contains.HasFlag(nut));
-        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & Wheat);
+        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & WheatBeyondTheNut(profile.Contains));
         Assert.DoesNotContain(Swaps(name, CookingContext.Baking), s => s.StartsWith("Glutenfreie", StringComparison.Ordinal));
     }
 
@@ -293,8 +293,16 @@ public class NutFormTests
     [InlineData("kokos- und nussmehl")]
     [InlineData("hasel- und walnussmehl")]
     [InlineData("mandel-, hasel- und walnussmehl")]
-    public void GroundNutWithASpaceOrADescription_HasNoWheat(string name) =>
-        Assert.Equal(FoodTraits.None, TraitMatcher.LoadEmbedded().Match(name).Contains & Wheat);
+    public void GroundNutWithASpaceOrADescription_HasNoWheat(string name)
+    {
+        var contains = TraitMatcher.LoadEmbedded().Match(name).Contains;
+
+        Assert.Equal(FoodTraits.None, contains & WheatBeyondTheNut(contains));
+    }
+
+    /// <summary>Cashew and pistachio bring fructans of their own, so theirs say nothing about wheat.</summary>
+    private static FoodTraits WheatBeyondTheNut(FoodTraits contains) =>
+        (contains & (FoodTraits.Cashew | FoodTraits.Pistachio)) == FoodTraits.None ? Wheat : Wheat & ~FoodTraits.Fructans;
 
     [Theory]
     [InlineData("halbe walnuss", 2)]
