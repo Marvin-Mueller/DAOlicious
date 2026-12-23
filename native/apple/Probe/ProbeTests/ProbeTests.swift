@@ -17,13 +17,13 @@ final class ProbeTests: XCTestCase {
         app.launch()
         sleep(12)
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-        shot("1-settings")
-        for s in settings.switches.allElementsBoundByIndex { print("PROBE switch \(s.label) = \(s.value ?? "-")") }
-        for c in settings.cells.allElementsBoundByIndex.prefix(20) { print("PROBE button cell \(c.label)") }
         let alarms = settings.switches.matching(NSPredicate(format: "label CONTAINS[c] 'alarm'")).firstMatch
-        if alarms.waitForExistence(timeout: 5) {
+        let there = alarms.waitForExistence(timeout: 120)
+        print("PROBE switch there \(there)")
+        shot("1-settings")
+        if there {
             if (alarms.value as? String) != "1" { alarms.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
-            sleep(2)
+            sleep(3)
             print("PROBE switch now \(alarms.value ?? "-")")
         }
         shot("2-settings")
@@ -34,9 +34,6 @@ final class ProbeTests: XCTestCase {
         let started = Date()
         sleep(18)
         shot("a-ask")
-        for owner in [board, app, XCUIApplication(bundleIdentifier: "com.apple.ClockAngel")] where owner.exists {
-            for b in owner.buttons.allElementsBoundByIndex.prefix(40) { print("PROBE button \(b.label)") }
-        }
         print("PROBE alerts: \(board.alerts.debugDescription.prefix(1500))")
         let allow = board.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
         if allow.waitForExistence(timeout: 10) { allow.tap() } else { print("PROBE no question") }

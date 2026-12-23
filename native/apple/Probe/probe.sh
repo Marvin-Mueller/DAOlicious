@@ -9,7 +9,7 @@ ios = sorted((r for r in devices if "iOS" in r), reverse=True)
 print(next(d["udid"] for r in ios for d in devices[r] if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold"))))')
 xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b | tail -1
 xcrun simctl install "$udid" "$app"
-said() { sed "s/^/PROBE app $1 /" "$(xcrun simctl get_app_container "$udid" dev.daolicious.app data)"/Library/probe.txt || find "$(xcrun simctl get_app_container "$udid" dev.daolicious.app data)" -name probe.txt; }
+said() { find "$(xcrun simctl get_app_container "$udid" dev.daolicious.app data)" -name 'probe*.txt' | while read -r f; do sed "s/^/PROBE app $1 $(basename "$f") /" "$f"; done; }
 plutil -p "$app/Info.plist" | grep -iE 'alarm|LiveAct'
 SIMCTL_CHILD_DAO_TIMER=150 xcrun simctl launch "$udid" dev.daolicious.app; sleep 40; said ungranted
 xcrun simctl io "$udid" screenshot /tmp/probe/0-ungranted.png
