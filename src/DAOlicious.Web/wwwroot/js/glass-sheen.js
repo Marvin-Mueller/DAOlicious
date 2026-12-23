@@ -7,7 +7,7 @@
 // screen. iOS sends the tilt only after a yes to its motion question, which js/eggs.js asks on
 // the week plan; nothing is asked for a mere shimmer.
 (() => {
-    const glass = '.tabbar, .section-dock, .glass-btn, .back-link, .sheet';
+    const glass = '.tabbar, .section-dock, .glass-btn, .back-link, .sheet, .more-menu';
     let lit = null;
 
     const light = event => {

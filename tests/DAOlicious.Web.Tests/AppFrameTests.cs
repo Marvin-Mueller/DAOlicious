@@ -283,12 +283,12 @@ public sealed partial class AppFrameTests
         var project = File.ReadAllText(Path.Combine(app, "DAOlicious.App.csproj"));
         var scripts = Scripts().Matches(page).Select(m => m.Groups[1].Value).ToList();
 
-        Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js", "hash-fold.js"], scripts);
+        Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js", "hash-fold.js", "more-menu.js"], scripts);
         Assert.All(scripts, script => Assert.Contains($"js\\{script}", project, StringComparison.Ordinal));
         Assert.Contains("src=\"timer-alarms.js\"", page, StringComparison.Ordinal);
         // The project links every stylesheet of the web app, so only the page can miss one.
         Assert.All(
-            ["checks-reset.css", "shop-move.css", "cooking.css", "timer-hero.css", "cook-swap.css", "plan.css", "plan-hints.css", "plan-move.css", "recipe-more.css"],
+            ["checks-reset.css", "shop-move.css", "cooking.css", "timer-hero.css", "cook-swap.css", "plan.css", "plan-hints.css", "plan-move.css", "recipe-more.css", "more-menu.css"],
             style => Assert.Contains($"href=\"css/{style}\"", page, StringComparison.Ordinal));
         Assert.True(page.IndexOf("js/cooking.js", StringComparison.Ordinal) < page.IndexOf("blazor.webview.js", StringComparison.Ordinal));
     }

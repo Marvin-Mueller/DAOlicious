@@ -32,10 +32,21 @@
         clearTimeout(liveTimer); // nor a live one: the page that arrives is compared again
         origin = { path: location.pathname, y: window.scrollY };
         quiet = false;
+        leavePage();
     };
     // The next patch only refreshes the page, nothing the person did: it must not open the
     // sheet again that the address once opened, scroll to a marked place or replay a toast.
     let quiet = false;
+    // Such a refresh starts only while the person is not busy, but they may open a sheet or type
+    // before it lands: what they did meanwhile stays.
+    let catchingUp = false;
+    const typedMeanwhile = new Map(); // field -> its value (or whether it is checked) and what it belongs to
+    // Another page may use the same sheets and fields: nothing of this one goes along.
+    const leavePage = () => {
+        catchingUp = false;
+        typedMeanwhile.clear();
+    };
+    window.addEventListener('popstate', leavePage);
     window.dao = { remember }; // js/offline.js refreshes the shopping list in place
 
     // Not a tap that itself waits for the refresh (js/opening.js): it must not hold it back.
@@ -370,7 +381,21 @@
     // Leaving a data-autosubmit field by tapping a button that opens a sheet sends the form first:
     // the page that arrives keeps that sheet open and fills it with the new values, except the
     // fields the person has typed into while it was on its way.
-    const typedMeanwhile = new Map(); // field -> its value
+    const isCheck = field => field.type === 'checkbox' || field.type === 'radio';
+    // The patch goes by position: when someone else adds or removes a dish, an open sheet can turn
+    // into the one of its neighbour. Its id and title say what it is about; a sheet filled in by
+    // script (js/shop-move.js) loses its title with the patch and no longer counts as the same.
+    const sheetSubject = sheet => `${sheet.id} ${document.getElementById(sheet.getAttribute('aria-labelledby'))?.textContent.trim()}`;
+    const openedFor = new WeakMap(); // sheet -> what it was about when it opened
+    document.addEventListener('beforetoggle', e => {
+        if (e.newState === 'open' && e.target instanceof Element) openedFor.set(e.target, sheetSubject(e.target));
+    }, true);
+    const fieldSubject = field => {
+        const sheet = field.closest('[popover]');
+        const row = sheet ? sheetSubject(sheet)
+            : [...field.form?.querySelectorAll('input[type="hidden"]:not([name^="__"])') ?? []].map(h => h.value).join(' ');
+        return [row, field.name, isCheck(field) ? field.value : ''].join('\n');
+    };
     const optionsOnTheWay = () => document.querySelector('form[data-autosubmit][aria-busy="true"]') !== null;
     document.addEventListener('click', e => {
         const id = e.target instanceof Element ? e.target.closest('button[popovertarget]')?.getAttribute('popovertarget') : null;
@@ -379,15 +404,27 @@
     });
     document.addEventListener('input', e => {
         const sheet = e.target instanceof Element ? e.target.closest('[popover]') : null;
-        if (sheet && keepSheets.includes(sheet.id) && optionsOnTheWay()) typedMeanwhile.set(e.target, e.target.value);
+        if (!catchingUp && !(sheet && keepSheets.includes(sheet.id) && optionsOnTheWay())) return;
+        typedMeanwhile.delete(e.target); // back to the end: of a group of radios the last one tapped wins
+        typedMeanwhile.set(e.target, { value: isCheck(e.target) ? e.target.checked : e.target.value, of: fieldSubject(e.target) });
     });
+    // A choice in a sheet closed again without sending it is given up (js/filter-sheet.js).
+    document.addEventListener('toggle', e => {
+        if (e.newState !== 'closed' || !(e.target instanceof Element) || !e.target.matches('[popover]')) return;
+        [...typedMeanwhile.keys()].filter(f => isCheck(f) && e.target.contains(f)).forEach(f => typedMeanwhile.delete(f));
+    }, true);
 
     const closeSheets = () => {
         let open = [];
         try { open = [...document.querySelectorAll(':popover-open:not(.notice--client)')]; } catch { return; } // no popover support
-        const keep = keepSheets;
+        const keep = catchingUp ? open.filter(p => openedFor.get(p) === sheetSubject(p)).map(p => p.id) : keepSheets;
         keepSheets = [];
-        typedMeanwhile.forEach((value, field) => { if (field.value !== value) field.value = value; });
+        catchingUp = false;
+        typedMeanwhile.forEach(({ value, of }, field) => {
+            if (fieldSubject(field) !== of) return;
+            const key = isCheck(field) ? 'checked' : 'value';
+            if (field[key] !== value) field[key] = value;
+        });
         typedMeanwhile.clear();
         open.filter(p => !keep.includes(p.id)).forEach(p => p.hidePopover());
         keep.map(id => document.getElementById(id))
@@ -450,6 +487,7 @@
         openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
         remember();
         quiet = true;
+        catchingUp = true;
         keptNotice ??= document.querySelector('.notice--toast.notice--client');
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
@@ -642,6 +680,7 @@
             const polite = el.dataset.autorefreshPolite;
             if (polite !== undefined && busyHere(polite === 'visible' ? typedFields().some(visible) : undefined)) { armAutoRefresh(); return; }
             remember();
+            catchingUp = polite !== undefined;
             Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
         }, Number(el.dataset.autorefresh) || 2000);
     };
