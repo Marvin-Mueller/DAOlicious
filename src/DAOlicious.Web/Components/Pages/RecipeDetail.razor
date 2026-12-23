@@ -122,8 +122,10 @@ else
             @* The background as one sheet (redesign direction D): a fact label per person first,
                then gaps, own experience, small amounts and the articles. *@
             <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]" Open="GapNoted">
+                <Mark><VerdictBadge Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" Chip /></Mark>
+                <ChildContent>
                 <div class="why-all">
-                <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" />
+                <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" Contents="_contents" />
                 <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief InSheet Shown="ShownIngredientLists()" />
                 @WhyChanges(flags, Version, answered: true)
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
@@ -147,6 +149,7 @@ else
                     <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
                 </p>
                 </div>
+                </ChildContent>
             </SettingsSheet>
         </section>
 
@@ -307,6 +310,7 @@ else
 
     private ActiveAudience _audience = null!;
     private List<RecipePeopleLabel.Person> _perPerson = [];
+    private RecipeContents? _contents;
     private List<(TasteNote Note, string Line)> _tastes = [];
     private IReadOnlyList<Recipes.TasteSplit> _tasteSplits = [];
     private IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? _suspects;
@@ -407,6 +411,7 @@ else
             _recipe    = stored?.EvaluatedFor(_audience.Settings);
             _extras    = Extras.Get(Id);
             (_perPerson, _verdictPeople) = PerPerson(stored);
+            _contents  = stored is null || _recipe is null ? null : RecipeContents.Of(stored, _recipe.Flags);
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _tasteSplits = _recipe is null ? [] : Recipes.TasteSplits.For(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);

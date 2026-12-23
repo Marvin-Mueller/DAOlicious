@@ -4,9 +4,13 @@
    again after the page has been patched (data-open, js/app.js) and the person sees the check
    mark move. Long content scrolls inside the sheet. *@
 <div id="@Id" popover class="sheet settings-sheet" aria-labelledby="@($"{Id}-title")" data-open="@(Open ? "" : null)">
-    <div class="settings-sheet__head">
-        <span aria-hidden="true"></span>
+    <div class="settings-sheet__head @(Mark is null ? null : "settings-sheet__head--mark")">
+        @if (Mark is null)
+        {
+            <span aria-hidden="true"></span>
+        }
         <h2 id="@($"{Id}-title")" class="settings-sheet__title">@Title</h2>
+        @Mark
         <button type="button" class="icon-btn settings-sheet__close" popovertarget="@Id" popovertargetaction="hide"
                 aria-label="@T["Common.Close"]" title="@T["Common.Close"]">
             <Icon Name="x" />
@@ -26,6 +30,9 @@
 
     /// <summary>Open when the page loads (the way back from a choice inside).</summary>
     [Parameter] public bool Open { get; set; }
+
+    /// <summary>A chip beside the title (the verdict in "Warum?"); the title then starts at the left.</summary>
+    [Parameter] public RenderFragment? Mark { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

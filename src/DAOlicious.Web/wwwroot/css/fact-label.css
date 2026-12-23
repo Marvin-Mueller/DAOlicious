@@ -20,6 +20,7 @@
 .fact-label tbody tr > * { border-top: 1px solid var(--color-ink); }
 .fact-label__row:first-child,
 .fact-label tbody tr:first-child > * { border-top-width: 4px; }
+.fact-label__rows + .fact-label__rows > .fact-label__row:first-child { border-top-width: 1px; }
 .fact-label__row {
     display: flex;
     align-items: center;
@@ -34,6 +35,8 @@
 .fact-label__value--warn { color: var(--color-warn); }
 .fact-label__value--stop { color: var(--color-stop); }
 .fact-label__value--gap  { color: var(--color-text-2); }
+.fact-label__facts { display: grid; justify-items: end; text-align: end; }
+.fact-label__maybe { color: var(--color-text-2); }
 .fact-label__foot { padding-top: var(--space-2); font: var(--type-footnote); color: var(--color-text-2); }
 
 /* Nutrition (NutritionTable.razor, ADR 0031): information, not a rating, so no traffic-light

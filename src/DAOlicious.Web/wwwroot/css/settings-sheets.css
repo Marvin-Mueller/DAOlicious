@@ -45,6 +45,9 @@
     font: var(--type-headline);
     text-align: center;
 }
+.settings-sheet__head--mark { grid-template-columns: auto 1fr var(--tap-min); }
+.settings-sheet__head--mark .settings-sheet__title { text-align: start; }
+.settings-sheet__head--mark > .verdict { justify-self: start; }
 .settings-sheet__close { justify-self: end; color: var(--color-text-2); }
 .settings-sheet__body > * + * { margin-top: var(--space-5); }
 .settings-sheet__body > .settings__theme { margin-top: 0; }
