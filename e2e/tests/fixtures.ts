@@ -98,6 +98,11 @@ export async function openSavedRecipe(page: Page, title: string, timeout = 30_00
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/);
 }
 
+/** The household's day (Zurich, as the app counts) some days back, as yyyy-MM-dd: after 23:00 UTC the UTC date is a day behind. */
+export function householdDay(back = 0): string {
+  return addDays(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }), -back);
+}
+
 /** An ISO day (yyyy-MM-dd) plus some days. Plans that reach past today open the week of that
  * day: on a Sunday "tomorrow" lies in the next week (the week plan runs Monday to Sunday). */
 export function addDays(day: string, days: number): string {

@@ -17,6 +17,15 @@ public static class DiaryDayEndpoints
     /// <summary>Name of the chip fields.</summary>
     public const string FactorField = "factor";
 
+    /// <summary>
+    /// The chips that changed (js/day-chips.js), each with its <see cref="OnField"/> at the same
+    /// position: only they are set or cleared, the others stay.
+    /// </summary>
+    public const string ToggleField = "toggle";
+
+    /// <summary>Whether each <see cref="ToggleField"/> chip is now on.</summary>
+    public const string OnField = "on";
+
     /// <summary>Hidden field of the complaint sheet: its day chips were shown, so their state counts.</summary>
     public const string ShownField = "dayFactors";
 
@@ -30,7 +39,7 @@ public static class DiaryDayEndpoints
                 return DiaryEndpoints.NothingSaved;
             }
 
-            ctx.RequestServices.GetRequiredService<DiaryStore>().SetDayMark(person.Id, at, Factors(form), audiences.LocalDate, now);
+            Save(ctx, form, person, at, now);
             return "tag";
         });
 
@@ -49,8 +58,41 @@ public static class DiaryDayEndpoints
         var day = audiences.LocalDate(at).ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture);
         if (MarkAt(day, audiences, now) is { } noon)
         {
-            ctx.RequestServices.GetRequiredService<DiaryStore>().SetDayMark(person.Id, noon, Factors(form), audiences.LocalDate, now);
+            Save(ctx, form, person, noon, now);
         }
+    }
+
+    private static void Save(HttpContext ctx, IFormCollection form, PersonProfile person, DateTimeOffset noon, DateTimeOffset now)
+    {
+        var audiences = ctx.RequestServices.GetRequiredService<AudienceResolver>();
+        var store = ctx.RequestServices.GetRequiredService<DiaryStore>();
+        if (form.ContainsKey(ToggleField))
+        {
+            store.ChangeDayMark(person.Id, noon, current => Toggled(current, form), audiences.LocalDate, now);
+        }
+        else
+        {
+            store.SetDayMark(person.Id, noon, Factors(form), audiences.LocalDate, now);
+        }
+    }
+
+    /// <summary>The day's marks with the changed chips set or cleared; an unknown chip changes nothing.</summary>
+    public static DayFactors Toggled(DayFactors current, IFormCollection form)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        var ons = form[OnField];
+        var result = current;
+        for (var i = 0; i < form[ToggleField].Count; i++)
+        {
+            if (!Enum.TryParse<DayFactors>(form[ToggleField][i], out var factor) || !DiaryEntry.FactorKinds.Contains(factor))
+            {
+                continue;
+            }
+
+            result = string.Equals(i < ons.Count ? ons[i] : null, "true", StringComparison.Ordinal) ? result | factor : result & ~factor;
+        }
+
+        return result;
     }
 
     /// <summary>The chips of a form; unknown values are ignored.</summary>

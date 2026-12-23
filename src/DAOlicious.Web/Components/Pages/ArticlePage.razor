@@ -16,6 +16,10 @@ else
         <header class="page-header">
             <h1 class="page-title">@_text.Title</h1>
         </header>
+        @if (_article.Id == "dao")
+        {
+            <DaoDrawing />
+        }
         <div class="article__body">@((MarkupString)ArticleMarkup.ToHtml(_text.Body))</div>
         <p class="hint article__disclaimer">@T["About.Disclaimer"]</p>
         @if (_article.Sources.Count > 0)

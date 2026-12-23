@@ -80,7 +80,7 @@
 .faq__chevron { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
 .faq__item[open] .faq__chevron { transform: rotate(180deg); }
 .help-version { margin-top: var(--space-2); font: var(--type-footnote); color: var(--color-text-2); text-align: center; }
-.help-version a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: inherit; }
+.help-version span { display: inline-flex; align-items: center; min-height: var(--tap-min); }
 .faq__a { padding-bottom: var(--space-3); color: var(--color-text-2); line-height: var(--leading-body); }
 
 /* Tour: spotlight (dims the rest, lets every tap through) and a text box next to it. */
