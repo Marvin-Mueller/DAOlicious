@@ -23,6 +23,9 @@ public sealed partial class ImportJobWorker(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Push for import job {JobId} failed")]
     private static partial void LogPushFailed(ILogger logger, Exception ex, Guid jobId);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Import job {JobId} ({Kind}) stopped: the machine was short of memory")]
+    private static partial void LogStoppedForMemory(ILogger logger, Guid jobId, ImportJobKind kind);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "Import job {JobId} crashed")]
     private static partial void LogJobCrashed(ILogger logger, Exception ex, Guid jobId);
 
@@ -94,6 +97,11 @@ public sealed partial class ImportJobWorker(
         {
             LogJobCrashed(logger, ex, id);
             outcome = ImportOutcome.Failed(new TextRef("Import.Error.Unexpected", ex.Message));
+        }
+
+        if (outcome.StoppedForMemory)
+        {
+            LogStoppedForMemory(logger, id, job.Kind);
         }
 
         // Importing a recipe again that sits in the trash brings it back (ADR 0013).

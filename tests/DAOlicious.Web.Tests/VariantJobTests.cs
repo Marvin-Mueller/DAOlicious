@@ -58,4 +58,14 @@ public sealed class VariantJobTests
 
         Assert.False(PythonRecipeImporter.VariantOutcome(ImportOutcome.Failed(new TextRef("Import.Error.Timeout", 60)), "gratin").IsSuccess);
     }
+
+    [Fact]
+    public void Outcome_StoppedForMemory_KeepsTheCauseBehindItsOwnText()
+    {
+        var stopped = PythonRecipeImporter.VariantOutcome(ImportOutcome.OutOfMemory(), "gratin");
+
+        Assert.False(stopped.IsSuccess);
+        Assert.True(stopped.StoppedForMemory);
+        Assert.Equal("Recipe.Variant.Failed", stopped.Message.Key);
+    }
 }
