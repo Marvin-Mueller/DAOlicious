@@ -189,6 +189,8 @@ public class PlantMeatNameTests
     [InlineData("Würstchen aus Sojasauce", "4 Würstchen aus Sojasauce", true)]
     [InlineData("Rinderhack aus Soja", "400 g Rinderhack aus Soja", true)]
     [InlineData("Würstchen aus Lachs", "4 Würstchen aus Lachs", true)]
+    [InlineData("Würstchen aus 50 % Soja", "4 Würstchen aus 50 % Soja", true)]
+    [InlineData("Würstchen aus Soja im Naturdarm", "4 Würstchen aus Soja im Naturdarm", true)]
     public void MeatWordMadeOfAPlant_IsMeatOnlyWithSomethingElse(string canonical, string line, bool meat) =>
         Assert.Equal(meat, Traits.Match(canonical, line).Contains.HasFlag(FoodTraits.Meat));
 

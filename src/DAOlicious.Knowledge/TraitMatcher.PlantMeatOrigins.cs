@@ -48,6 +48,12 @@ public sealed partial class TraitMatcher
             return false;
         }
 
+        // "Aus 50 % Soja": the other half may be meat.
+        if (gaps.Contains(at - 1))
+        {
+            return false;
+        }
+
         at += MaterialAdjectiveRegex().Match(text[at..]).Length;
         var isProtein = false;
         while (FoodAt(at, found) is { } food && (food.Entry.Contains & AnyMeat) == FoodTraits.None)
@@ -57,7 +63,7 @@ public sealed partial class TraitMatcher
             var rest = text[end..];
             if (rest.Length == 0 || gaps.Contains(end) || NextPartRegex().IsMatch(rest))
             {
-                return isProtein;
+                return isProtein && !CasingRegex().IsMatch(rest);
             }
 
             if (AndRegex().Match(rest) is not { Success: true } and)
@@ -142,6 +148,10 @@ public sealed partial class TraitMatcher
     /// <summary>Words behind the material that start something else, with its own food if it has one.</summary>
     [GeneratedRegex(@"\A (?:mit|in|im|fuer|zum|zur|nach|ohne|gewuerzt|mariniert|(?:an)?gebraten|vegan)(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex NextPartRegex();
+
+    /// <summary>"Würstchen aus Soja im Naturdarm": the casing is from an animal.</summary>
+    [GeneratedRegex(@"darm|saitling", RegexOptions.CultureInvariant)]
+    private static partial Regex CasingRegex();
 
     [GeneratedRegex(
         @"\A(?:(?:der|dem|den|einer|einem|eigener|unserem) )?(?:grill|rost|blech|block|stueck|spiess|ofen|pfanne|wok|hand|vortag|gestern|glas|dose|packung|beutel|kuehlregal|kuehltheke|tiefkuehler|supermarkt|bioladen|biomarkt|reformhaus|asialaden|markt|herstellung|pflanzen|pflanzlich"
