@@ -143,7 +143,7 @@ public sealed class OfferedNextToAddedTests
 
             string Line(string offerWord)
             {
-                return $"{front}{offerWord}ohne Salz {joiner} {food}".Replace(" ,", ",", StringComparison.Ordinal) + (front.EndsWith('(') ? ")" : string.Empty);
+                return $"{front}{offerWord}ohne Salz {joiner} {food}".Replace(" ,", ",", StringComparison.Ordinal) + (front[^1] == '(' ? ")" : string.Empty);
             }
         }
 
@@ -177,7 +177,7 @@ public sealed class OfferedNextToAddedTests
         var swaps = Knowledge.FindAll("butter", "Butter, ggf. ohne Salz, mit Sahne", CookingContext.Any);
 
         Assert.NotEmpty(swaps);
-        Assert.Single(swaps, s => s.LabelCheck || s.ToDisplay == swaps[0].ToDisplay);
+        Assert.Equal(swaps.Count, swaps.DistinctBy(s => s.ToDisplay).Count());
         Assert.Equal(
             Knowledge.FindAll("butter", "Butter, ohne Salz, mit Sahne", CookingContext.Any).Where(s => s.Fixes!.Lactose).Select(s => s.ToDisplay).Order(),
             swaps.Where(s => s.Fixes!.Lactose).Select(s => s.ToDisplay).Order());
