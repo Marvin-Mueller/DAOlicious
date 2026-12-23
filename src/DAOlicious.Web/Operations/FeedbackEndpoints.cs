@@ -18,7 +18,12 @@ public static class FeedbackEndpoints
             return Results.LocalRedirect(stored ? "/help?feedback=1#feedback" : "/help?feedback=leer#feedback");
         });
 
-        _ = app.MapGet("/ops/feedback", (FeedbackStore store) => Results.Ok(store.Pending()));
+        _ = app.MapGet("/ops/feedback", (FeedbackStore store, OutsideChecks outside) =>
+        {
+            // Only the scheduled check reads this, so its call tells that the check still runs.
+            outside.CheckRan();
+            return Results.Ok(store.Pending());
+        });
 
         _ = app.MapPost("/ops/feedback/done", (FiledRequest request, FeedbackStore store) =>
             Results.Ok(new { filed = store.MarkFiled(request.Ids ?? []) }));

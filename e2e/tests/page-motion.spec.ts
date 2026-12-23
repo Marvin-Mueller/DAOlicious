@@ -83,6 +83,9 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/eating-out/menu', '/eating-out', { inSeg: true, popped: true })).toBe('back');
   expect(await move('/profile', '/profile', { inSheet: true, inTheme: true })).toBe('theme');
   expect(await move('/appearance', '/profile', { inTheme: true, popped: true })).not.toBe('theme');
+  // Help and settings are sub-pages, whatever the depth of the page they open from.
+  expect(await move('/week', '/profile', { inBars: true, inSub: true })).toBe('forward');
+  expect(await move('/profile', '/week', { inBack: true })).toBe('back');
   expect(await move('/', '/', { inFilter: true })).toBe('filter');
   expect(await move('/', '/', { inFilter: true, popped: true })).toBe('none');
 });

@@ -32,7 +32,9 @@ test('Areas: chosen on the first-setup card, switched in the settings, gone from
   await page.reload();
   await expect(week).not.toBeChecked();
   await afterPost(page, () => page.locator('label[for="area-WeekPlan"]').click());
+  await page.goto('/');
   await expect(tabs.locator('[data-tour="nav-plan"]')).toBeVisible();
+  await page.goto('/profile/areas');
 
   // Shopping off: costs (its dependent switch) disappear, the recipe loses "on the list".
   await expect(page.locator('label[for="area-Budget"]')).toBeVisible();

@@ -23,7 +23,8 @@ public static class OpsEndpoints
         _ = app.MapGet("/ops/status", async (
             ErrorJournal journal, RequestTimings timings, WebVitals vitals, AppLaunches launches, HealthCheckService health, TimeProvider time,
             Household.HouseholdRegistry households, Household.SignUpLimits limits, Reminders.PushKeys pushKeys,
-            Reminders.ReminderHealth reminders, UsageCounters usage, EndpointDataSource endpoints, CancellationToken ct) =>
+            Reminders.ReminderHealth reminders, UsageCounters usage, EndpointDataSource endpoints,
+            MemoryLows memory, OutsideChecks outside, CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
             var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
@@ -34,6 +35,8 @@ public static class OpsEndpoints
             }
 
             var disk = DiskOf(paths.DataDir);
+            var lowest = memory.Lowest();
+            var restarts = OutsideChecks.RestartsSince(paths.RestartsPath, now.AddDays(-1));
             var further = households.Index?.All() ?? [];
             var capacity = new CapacityCheck(further.Count, limits.Households, disk?.AvailableFreeSpace, disk?.TotalSize);
             return Results.Ok(new
@@ -67,7 +70,19 @@ public static class OpsEndpoints
                     // The last openings of the installed app: first byte, first paint, ready (ms).
                     launches = launches.Recent(),
                 },
-                memory = new { availableBytes = Import.MemoryGuard.ReadAvailable() },
+                // low: an import nearly used it up in the last 24 hours, the watch raises its alarm.
+                memory = new
+                {
+                    availableBytes = Import.MemoryGuard.ReadAvailable(),
+                    lowestLast24Hours = lowest,
+                    warnBelowBytes = MemoryLows.WarnBelowBytes,
+                    low = lowest < MemoryLows.WarnBelowBytes,
+                    lastLowAt = memory.LastWarningAt(),
+                },
+                // How often the watchdog had to restart a hanging app (deploy/watchdog.sh).
+                restarts = new { last24Hours = restarts.Count, lastAt = restarts.Count == 0 ? (DateTimeOffset?)null : restarts[^1] },
+                // Whether the scheduled check and the backup still come.
+                outsideChecks = outside.State(),
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:
                 // ids and sizes only, the largest first, never names or content.
@@ -137,7 +152,7 @@ public static class OpsEndpoints
         });
 
         // Backup bundle (?images=1 includes the recipe images), built in a temp file so a failure returns 500 instead of a cut download.
-        _ = app.MapGet("/ops/backup", (HttpContext ctx, TimeProvider time, Household.HouseholdRegistry households, string? images) =>
+        _ = app.MapGet("/ops/backup", (HttpContext ctx, TimeProvider time, Household.HouseholdRegistry households, OutsideChecks outside, string? images) =>
         {
             var file = Path.Combine(Path.GetTempPath(), $"dao-backup-{Guid.NewGuid():N}.tar.gz");
             long recipes;
@@ -147,6 +162,7 @@ public static class OpsEndpoints
             }
 
             ctx.Response.Headers["X-Recipe-Count"] = recipes.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            outside.BackupRan();
             var stream = new FileStream(
                 file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 81920, FileOptions.DeleteOnClose);
             var name = $"daolicious-backup-{time.GetUtcNow():yyyyMMdd-HHmm}.tar.gz";

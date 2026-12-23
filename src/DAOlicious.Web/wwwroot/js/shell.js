@@ -5,7 +5,8 @@
 // prototype it opens again on a tap, when scrolled back up to 40 px above where it shrank,
 // or near the top. While shrunk, a round search button
 // floats at the right and opens into a field. (3) Tapping the tab you are on scrolls to the
-// top. Survives enhanced navigation.
+// top. (4) The settings' back button leads to the page they were opened from.
+// Survives enhanced navigation.
 (() => {
     const root = document.documentElement;
     const phone = matchMedia('(max-width: 47.99rem)');
@@ -110,9 +111,52 @@
         window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
     }, true);
 
+    // Settings open from any page, by the round button or another link, and lead on to sub-pages and
+    // saves, so the page they were opened from is kept for the tab, not in the address. Coming back
+    // into them (a back button, the browser's back) keeps it: else a page opened from the settings
+    // would become the way out of them, and the two back buttons would lead in a circle.
+    const openedFrom = 'dao-settings-from';
+    const isSettings = path => /^\/profile(\/|$)/.test(path);
+    const doors = /^\/(sign-in|invite|guest|offline)(\/|$)/; // nobody wants to go back to these
+    const openedBySettings = url => isSettings(url.searchParams.get('from') ?? '');
+    let shown = null; // the page on screen; null until the first one of this load is in
+    let returning = false;
+    const comesFrom = () => {
+        if (shown) return shown;
+        const load = performance.getEntriesByType('navigation')[0]?.type;
+        if (load === 'reload' || load === 'back_forward') return new URL(location.href);
+        const before = document.referrer ? new URL(document.referrer) : null;
+        return before?.origin === location.origin ? before : null;
+    };
+    const keepWayOut = () => {
+        const from = comesFrom();
+        const back = returning;
+        shown = new URL(location.href);
+        returning = false;
+        if (!isSettings(location.pathname) || back) return;
+        if (from && (isSettings(from.pathname) || openedBySettings(from))) return;
+        try {
+            if (from && !doors.test(from.pathname)) sessionStorage.setItem(openedFrom, from.pathname + from.search);
+            else sessionStorage.removeItem(openedFrom);
+        } catch { /* no storage: back leads to the recipes */ }
+    };
+    // Capture: before the navigation starts. The address may have changed since the page came in
+    // (a tour drops its query); on a second tap it can already be that of the settings.
+    document.addEventListener('click', event => {
+        returning = event.target instanceof Element && !!event.target.closest('.back-link');
+        if (!isSettings(location.pathname)) shown = new URL(location.href);
+    }, true);
+    window.addEventListener('popstate', () => { returning = true; }, true);
+    const pointBack = () => {
+        keepWayOut();
+        const link = document.querySelector('[data-settings-back]');
+        if (!link) return;
+        try { link.setAttribute('href', sessionStorage.getItem(openedFrom) ?? '/'); } catch { /* keeps "/" */ }
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
     phone.addEventListener('change', () => setMin(false));
-    const reset = () => { setMin(false); lastY = window.scrollY; onScroll(); watchTitle(); };
+    const reset = () => { setMin(false); lastY = window.scrollY; onScroll(); watchTitle(); pointBack(); };
     document.addEventListener('DOMContentLoaded', reset);
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reset));
     if (document.readyState !== 'loading') reset();

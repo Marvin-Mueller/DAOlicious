@@ -35,10 +35,11 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
 3. **Top bars.** These use the iOS scroll edge effect: no slab, just one mask that blurs and
    fades the content under the bar. The five places have a large title that turns into a
    compact one once it has scrolled away. Sub-pages have a compact bar with a round back
-   button that is always visible. Pages with the tab bar or rail have no logo row. The logo
+   button that is always visible. Help and settings are sub-pages too: they have no tab bar on
+   phones (the rail stays), and back leads to the page they were opened from. Pages with the tab bar or rail have no logo row. The logo
    appears only on first start and sign-in, on pull to refresh, in empty and error states
    without a drawing of their own, at the bottom of the help, and with the app name in the
-   top bar of pages without a tab bar or rail (such as the help).
+   top bar of pages without a tab bar or rail.
 4. **Tab bar.** It shrinks to one round button when you scroll down. It comes back only near
    the point where it shrank, at the top of the page, or on a tap, as the prototype does,
    not on every short scroll up. Tapping the active tab scrolls to the top. From 48rem the
