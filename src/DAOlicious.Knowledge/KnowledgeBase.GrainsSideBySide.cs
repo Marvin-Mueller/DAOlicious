@@ -52,14 +52,43 @@ public sealed partial class KnowledgeBase
         // The line often says the word of the food again: "Nudeln (mit Ei), für Nudelauflauf".
         bool TakesTheSameSwap(TraitEntry e)
         {
-            return e.Key == source.Key || e.Alternatives.Any(a => a.ToDisplay == swap.ToDisplay);
+            return e.Key == source.Key || e.Alternatives.Any(a => a.ToDisplay == swap.ToDisplay)
+                || IsKindOf(e, source) || IsKindOf(source, e);
         }
     }
+
+    /// <summary>
+    /// "Nudeln, Spaghetti" and "Kekse, Butterkekse" name one food by its general word and its kind. The parser
+    /// joins them with "und", so "Spaghetti und Nudeln" reads the same; one swap fits both.
+    /// </summary>
+    private static bool IsKindOf(TraitEntry kind, TraitEntry general)
+    {
+        return kind.Grain == GrainRole.None && general.Grain == GrainRole.None
+            && (kind.Key.EndsWith(general.Key, StringComparison.Ordinal)
+                || (AnyPasta.Contains(general.Key) && (Pasta.Contains(FamilyOf(kind)) || PastaShapes.Contains(kind.Key)))
+                || (FamilyOf(general) == "brot" && Breads.Contains(kind.Key))
+                || (FamilyOf(general) == "broetchen" && Rolls.Contains(kind.Key)));
+    }
+
+    private static string FamilyOf(TraitEntry entry) => entry.AlternativesOf ?? entry.Key;
+
+    private static readonly FrozenSet<string> AnyPasta = FrozenSet.Create(StringComparer.Ordinal, "nudel", "teigwaren", "pasta");
+
+    private static readonly FrozenSet<string> Breads = FrozenSet.Create(
+        StringComparer.Ordinal, "baguette", "toast", "ciabatta", "focaccia", "fladenbrot", "pita", "naan", "pumpernickel", "parisette");
+
+    private static readonly FrozenSet<string> Rolls =
+        FrozenSet.Create(StringComparer.Ordinal, "semmel", "schrippe", "weggli", "weggen", "buerli", "broetli", "ciabatta", "baguette");
+
+    /// <summary>Shapes without a swap of their own. Filled ones and dumplings are dishes, no kind of plain pasta.</summary>
+    private static readonly FrozenSet<string> PastaShapes = FrozenSet.Create(
+        StringComparer.Ordinal, "spaghettini", "linguine", "rigatoni", "fusilli", "farfalle", "makkaroni", "maccheroni", "orecchiette",
+        "conchiglie", "orzo", "tagliatelle", "pappardelle", "fettuccine", "lasagne", "cannelloni", "udon", "ramen", "mie");
 
     /// <summary>"Nudelsauce" and "Brotgewürz" go with a grain food and hold none. Cooking water has only the gluten of its pasta.</summary>
     private static bool IsEatenWithGrain(TraitEntry source, string name) =>
         WithGrain().IsMatch(name)
-            || (CookingWater().IsMatch(name) && (Pasta.Contains(source.AlternativesOf ?? source.Key) || Pasta.Contains(source.Key)));
+            || (CookingWater().IsMatch(name) && (Pasta.Contains(FamilyOf(source)) || Pasta.Contains(source.Key)));
 
     [GeneratedRegex(@"(?:nudel|spaghetti|pasta|brot|brötchen)\p{L}*(?:sauce|soße|sosse|gewürz|aufstrich|belag)n?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WithGrain();
@@ -75,27 +104,48 @@ public sealed partial class KnowledgeBase
     private static bool IsGrainOfTheProduct(
         TraitEntry source, IReadOnlyList<FoodAtPlace> foods, List<TraitMatch> matches, int own, int other)
     {
-        var family = source.AlternativesOf ?? source.Key;
+        var family = FamilyOf(source);
+        var isPasta = Pasta.Contains(family);
+        var isBaked = source.Grain == GrainRole.None && !isPasta && !CookedGrains.Contains(family) && !SaucesAndDrinks.Contains(family);
         return own >= 0 && own < other && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
             && foods.Skip(own + 1).Take(other - own).Any(f => f.Added)
-            && Enumerable.Range(own + 1, other - own).All(i => !foods[i].Filled && (DoughIngredient().IsMatch(foods[i].Name) || IsGrain(i)));
+            && Enumerable.Range(own + 1, other - own).All(i => !foods[i].Filled && (IsInBetween(i) || IsGrain(i)));
+
+        // "Brot mit Nüssen und Dinkelmehl": a food without gluten may stand between the product and its grain.
+        bool IsInBetween(int i)
+        {
+            return DoughIngredient().IsMatch(foods[i].Name)
+                || (isBaked && foods[i].Name.EndsWith("sauerteig", StringComparison.OrdinalIgnoreCase))
+                || (i < other && source.Grain == GrainRole.None && !(matches[i].Contains | matches[i].MayContain).HasFlag(FoodTraits.Gluten));
+        }
 
         bool IsGrain(int i)
         {
+            // Behind a topping only a grain nobody serves next to the product still tells what it is made of.
+            var isBehindTopping = Enumerable.Range(own + 1, i - own - 1)
+                .Any(b => !matches[b].Contains.HasFlag(FoodTraits.Gluten) && !DoughIngredient().IsMatch(foods[b].Name));
             var grains = matches[i].Entries.Where(e => e.Contains.HasFlag(FoodTraits.Gluten)).ToList();
-            if (CookedGrains.Contains(family))
-            {
-                return grains.Count > 0 && !ComesOnTop().IsMatch(foods[i].Name) && grains.TrueForAll(e => WheatOfCookedGrains.Contains(e.Key));
-            }
-
-            var isBaked = source.Grain == GrainRole.None && !Pasta.Contains(family);
             return grains.Count > 0 && !ComesOnTop().IsMatch(foods[i].Name)
-                && (isBaked || !Kernels().IsMatch(foods[i].Name))
-                && grains.TrueForAll(e =>
-                    e.Grain == GrainRole.Cereal
-                    // Another flour, semolina or whole grain next to flour is a food of its own ("Mehl mit Grünkern").
-                    || (source.Grain == GrainRole.None
-                        && (e.Key == "griess" || (e.Grain == GrainRole.Flour && !IsCrumbs(e)) || (e.Grain == GrainRole.Whole && isBaked))));
+                && (CookedGrains.Contains(family)
+                    ? grains.TrueForAll(e => WheatOfCookedGrains.Contains(e.Key))
+                    : ((source.Grain == GrainRole.None && !isPasta) || !Kernels().IsMatch(foods[i].Name))
+                        && (!isBehindTopping || CanStandBehindTopping(grains))
+                        && grains.TrueForAll(IsGrainOfDough));
+        }
+
+        // Another flour, semolina or whole grain next to flour is a food of its own ("Mehl mit Grünkern").
+        bool IsGrainOfDough(TraitEntry e)
+        {
+            return e.Grain == GrainRole.Cereal
+                || (source.Grain == GrainRole.None
+                    && (e.Key == "griess" || (e.Grain == GrainRole.Flour && !IsCrumbs(e)) || (e.Grain == GrainRole.Whole && !isPasta)));
+        }
+
+        bool CanStandBehindTopping(List<TraitEntry> grains)
+        {
+            return isBaked
+                ? grains.TrueForAll(e => e.Grain != GrainRole.Whole)
+                : grains.TrueForAll(e => isPasta ? WheatOfCookedGrains.Contains(e.Key) : e.Grain == GrainRole.Cereal);
         }
     }
 
@@ -104,6 +154,10 @@ public sealed partial class KnowledgeBase
 
     private static readonly FrozenSet<string> WheatOfCookedGrains =
         FrozenSet.Create(StringComparer.Ordinal, "weizen", "hartweizen", "griess");
+
+    /// <summary>Made of grain but not baked, so flour next to them goes into the dish ("Sojasauce mit Honig und Mehl").</summary>
+    private static readonly FrozenSet<string> SaucesAndDrinks =
+        FrozenSet.Create(StringComparer.Ordinal, "sojasauce", "sojasosse", "ponzu", "bier", "hafermilch");
 
     /// <summary>Flakes and kernels are baked into a bread, but stand next to pasta and flour.</summary>
     [GeneratedRegex("flocken|körn", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -119,7 +173,7 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex("paniermehl|weckmehl|panko|broe?sel|broe?smeli|brosmen", RegexOptions.CultureInvariant)]
     private static partial Regex CrumbWord();
 
-    [GeneratedRegex(@"^(?:ei(?:ern)?|eigelb|salz|wasser|hefe|milch|malz|sauerteig|(?:oliven)?öl)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:ei(?:ern)?|eigelb|salz|wasser|hefe|milch|malz|backpulver|natron|zucker|sesam|natursauerteig|\p{L}*(?:(?<!grün)kerne?n?|samen|nüssen?)|(?:oliven)?öl)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DoughIngredient();
 
     [GeneratedRegex(@"(?<!\p{L})(?:mehl(?!\p{L})|bestäub|bestreu|bemehl|gemischt|vermisch|vermeng|gewendet|gewälzt|gebunden)|\d\s*(?:g|kg|ml|dl|el|tl|tassen?|prisen?)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -151,6 +205,16 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
+    /// What the food is made into, behind a comma: "Mehl, mit Hefe, Pizzateig", "Brötchen eingeweicht, Semmelknödel
+    /// formen". A sourdough goes into the dough and brings flour of its own.
+    /// </summary>
+    [GeneratedRegex("""
+        (?<=[,;(]\s*)(?:(?!(?:mit|und|plus|sowie)\s)(?-i:\p{Ll})\p{L}*\s+){0,3}(?-i:\p{Lu})\p{L}+
+        (?:\s+(?:her|zu)?(?:stellen|bereiten|formen|kneten|machen|backen|(?:aus)?rollen)(?!\p{L})|(?<=teig)(?<!sauerteig)(?=\s*(?:[,;)]|$)))
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex MadeIntoIt();
+
+    /// <summary>
     /// The parser leaves "(mit Paniermehl)" and ", gefüllt mit Couscous" out of the name, so a name that is one
     /// food is read again from the line. What stands there only as a choice, an example, a tool or as what the
     /// food is made into is no further food. None for a line with one food.
@@ -158,13 +222,19 @@ public sealed partial class KnowledgeBase
     private IReadOnlyList<FoodAtPlace> FoodsBeside(string canonicalName, string? rawText)
     {
         var foods = FoodsAtTheirPlace(canonicalName);
-        if (foods.Count >= 2 || rawText is null)
+        if (rawText is null)
         {
             return foods.Count >= 2 ? foods : [];
         }
 
-        var line = JoinedAside().Replace(rawText, " und ");
-        if (line.Length == rawText.Length && !SideBySide().IsMatch(line))
+        if (foods.Count >= 2)
+        {
+            var made = MadeIntoIt().Matches(rawText).Select(m => m.Value).ToList();
+            return made.Count == 0 ? foods : [.. foods.Where(f => !made.Exists(m => m.Contains(f.Name, StringComparison.OrdinalIgnoreCase)))];
+        }
+
+        var line = JoinedAside().Replace(MadeIntoIt().Replace(rawText, string.Empty), " und ");
+        if (line == rawText && !SideBySide().IsMatch(line))
         {
             return [];
         }
@@ -175,8 +245,8 @@ public sealed partial class KnowledgeBase
         return foods.Count >= 2 || rest.Length < line.Length ? foods : [];
     }
 
-    /// <summary>"Nudeln (und Paniermehl)"</summary>
-    [GeneratedRegex(@"\s*[,(]\s*(?:und|&)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"Nudeln (und Paniermehl)", "Nudeln plus Paniermehl"</summary>
+    [GeneratedRegex(@"\s*[,(]\s*(?:und|&)\s+|(?:\s*[,(]\s*|\s+)(?:(?:plus|sowie|dazu)\s+|\+\s*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JoinedAside();
 
     // "etwa" and "wie" open an example only in front of a noun ("wie Spaghetti"), not in "etwa 50 g" or "wie gewohnt".

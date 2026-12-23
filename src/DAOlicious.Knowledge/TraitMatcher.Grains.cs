@@ -61,7 +61,7 @@ public sealed partial class TraitMatcher
         bool SaysWhatFlourIsMadeOf(int start, int at, string part, int offset)
         {
             return found.Exists(p => p.Entry.Grain == GrainRole.Flour && p.End >= offset && p.End <= start
-                && (MadeOfRegex().IsMatch(text[p.End..start])
+                && ((MadeOfRegex().IsMatch(text[p.End..start]) && !text[p.End..start].Contains(" und ", StringComparison.Ordinal))
                     || NoteRegex().Matches(part).Any(note => Fold(part[..note.Index]).Length == p.End - offset
                         && at < Fold(part[..(note.Index + note.Length)]).Length)));
         }
@@ -75,7 +75,7 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>What a bracket says of the word in front of it, unless it adds or offers another food.</summary>
-    [GeneratedRegex(@"\s*\((?!\s*(?:mit|und|oder|gef(?:ü|ue)llt)(?!\p{L}))[^()]*\)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s*\((?!\s*(?:\+|(?:mit|und|oder|plus|sowie|dazu|gef(?:ü|ue)llt)(?!\p{L})))[^()]*\)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NoteRegex();
 
     /// <summary>A bridged entry ("gerstenmehl" in "Gersten-Vollkornmehl") matches only its head, see TraitMatcher.Bridges.cs.</summary>
