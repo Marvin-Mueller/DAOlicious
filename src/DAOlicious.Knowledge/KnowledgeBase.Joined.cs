@@ -199,13 +199,7 @@ public sealed partial class KnowledgeBase
     /// one still leaves the other in the dish. None when the lists know the whole name.
     /// </summary>
     private List<LineFood> FoodsSideBySide(string name) =>
-        IsKnownWhole(name)
-            ? []
-            : [.. (JoinedFoods.Parts(name) is { Count: > 0 } parts ? parts : [name])
-                .SelectMany(p => SideBySide().Split(p))
-                .Select(f => f.Trim(' ', ',', '(', ')'))
-                .Where(f => f.Length > 0)
-                .Select(f => new LineFood(f, f))];
+        [.. FoodsAtTheirPlace(name).Select(f => new LineFood(f.Name, f.Name))];
 
     // The filling verb goes with the "mit": "oliven gefüllt" is no name the lists know, so its olives would count as harmless.
     [GeneratedRegex(@"(?:^|[\s,(]+)(?:mit|(?:gefüllt|belegt|umwickelt|gespickt)(?:e[mnrs]?)?)(?=[\s,)]|$)", RegexOptions.CultureInvariant)]
