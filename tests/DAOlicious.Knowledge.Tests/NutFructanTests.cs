@@ -24,12 +24,19 @@ public class NutFructanTests
         Assert.True(Kb.LookupProfile(name, name)!.Contains.HasFlag(FoodTraits.Fructans | FoodTraits.Gos), name);
 
     /// <summary>A plant drink holds few nuts, so its fructans depend on the product, like its GOS.</summary>
-    [Fact]
-    public void CashewMilk_MayBringFructans()
+    [Theory]
+    [InlineData("cashewmilch")]
+    [InlineData("cashew-milch")]
+    [InlineData("cashewdrink")]
+    [InlineData("cashew-drink")]
+    [InlineData("cashew drink")]
+    public void CashewMilk_MayBringFructansAndGetsNoNutSwap(string name)
     {
-        var profile = Kb.LookupProfile("cashewmilch", "Cashewmilch")!;
+        var profile = Kb.LookupProfile(name, name)!;
 
-        Assert.False(profile.Contains.HasFlag(FoodTraits.Fructans));
+        Assert.Equal(FoodTraits.None, profile.Contains & (FoodTraits.Fructans | FoodTraits.Gos));
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Cashew));
+        Assert.All(Kb.FindAll(name, name, CookingContext.RawTopping), s => Assert.True(s.LabelCheck));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.Gos));
     }
 
@@ -41,12 +48,55 @@ public class NutFructanTests
     [InlineData("paranüsse")]
     [InlineData("macadamianüsse")]
     [InlineData("pistazienöl")]
+    [InlineData("pistazien-öl")]
+    [InlineData("pistazienkernöl")]
+    [InlineData("pistazien-kernöl")]
+    [InlineData("cashewöl")]
+    [InlineData("cashew-öl")]
+    [InlineData("cashewkernöl")]
+    [InlineData("cashewnussöl")]
+    [InlineData("pistazienaroma")]
+    [InlineData("pistazien-aroma")]
     public void OtherNutsAndTheOil_BringNoFructans(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
 
-        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Fructans), name);
+        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & (FoodTraits.Fructans | FoodTraits.Gos));
+        Assert.True(profile.Contains.HasFlag(FoodTraits.TreeNuts), name);
     }
+
+    /// <summary>The oil spelling must not reach into longer words or over a comma.</summary>
+    [Theory]
+    [InlineData("pistazien-ölkuchen")]
+    [InlineData("pistazien, öl")]
+    [InlineData("cashewkerne, öl")]
+    public void NutNextToOil_KeepsItsFructans(string name) =>
+        Assert.True(Kb.LookupProfile(name, name)!.Contains.HasFlag(FoodTraits.Fructans), name);
+
+    /// <summary>A swap changes one food; what the other one brings is still in the line.</summary>
+    [Theory]
+    [InlineData("zwiebeln mit cashewkernen", CookingContext.RawTopping)]
+    [InlineData("zwiebeln und cashewkerne", CookingContext.RawTopping)]
+    [InlineData("pistazien mit röstzwiebeln", CookingContext.RawTopping)]
+    [InlineData("cashewkerne mit knoblauch", CookingContext.RawTopping)]
+    [InlineData("lauch mit cashewkernen", CookingContext.RawTopping)]
+    [InlineData("cashewkerne und pistazien", CookingContext.Baking)]
+    [InlineData("zwiebeln und knoblauch", CookingContext.Any)]
+    [InlineData("cashewmus mit cashewkernen", CookingContext.Any)]
+    public void SwapOfOneFood_LeavesTheFructansOfTheOther(string name, CookingContext context) =>
+        Assert.DoesNotContain(Kb.FindAll(name, name, context), SettlesFructans);
+
+    [Theory]
+    [InlineData("cashewkerne und pistazien", CookingContext.RawTopping, "Geröstete Kürbiskerne")]
+    [InlineData("zwiebeln und schalotten", CookingContext.Any, "Frühlingszwiebelgrün")]
+    [InlineData("cashewmus (aus cashewkernen)", CookingContext.Any, "Kürbiskernmus")]
+    [InlineData("zwiebeln ohne knoblauch", CookingContext.Any, "Frühlingszwiebelgrün")]
+    [InlineData("cashewkerne (ohne pistazien)", CookingContext.Baking, "Macadamianüsse")]
+    public void SwapForTheWholeLine_StillSettlesFructans(string name, CookingContext context, string swap) =>
+        Assert.Contains(Kb.FindAll(name, name, context), s => s.ToDisplay == swap && SettlesFructans(s));
+
+    private static bool SettlesFructans(Substitution swap) =>
+        !swap.LabelCheck && swap.Fixes is { } fixes && fixes.Traits.HasFlag(FoodTraits.Fructans);
 
     /// <summary>"glutenfrei" takes the fructans of the flour away, never those of the nut.</summary>
     [Theory]
@@ -71,7 +121,7 @@ public class NutFructanTests
     {
         Assert.DoesNotContain(
             Kb.FindAll(name, name, context),
-            s => !s.LabelCheck && s.Fixes is { } fixes && fixes.Traits.HasFlag(FoodTraits.Fructans));
+            SettlesFructans);
     }
 
     [Theory]
