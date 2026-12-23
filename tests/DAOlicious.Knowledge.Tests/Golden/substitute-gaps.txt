@@ -472,6 +472,25 @@ AnimalRennet pecorino
 AnimalRennet sbrinz
 AnimalRennet reblochon
 
+## open: No substitute fixes Bean for these entries yet (another pulse would often do).
+Bean bohne
+Bean bohnensprosse
+Bean borlotti
+Bean brechbohne
+Bean buschbohne
+Bean butterbohne
+Bean cannellini
+Bean fisole
+Bean gruene bohne
+Bean gruene bohnen
+Bean keniabohne
+Bean mung dal
+Bean prinzessbohne
+Bean speckbohne
+Bean stangenbohne
+Bean urad dal
+Bean wachsbohne
+
 ## open: No substitute fixes BirchPollenFoods for these entries yet (carrot keeps its cross-reaction when cooked; dried fruit has no cooked form in common use; soy: a plant drink without soy; zwetsch is a word part, the names zwetschge and zwetschgen have the cooked swap).
 BirchPollenFoods aprikosen getrocknet
 BirchPollenFoods backpflaume
@@ -546,6 +565,16 @@ Celery stangensellerie
 Celery staudensellerie
 Celery suppengemuese
 Celery suppengruen
+
+## open: No substitute fixes Chickpea for these entries yet (another pulse would often do).
+Chickpea chana dal
+Chickpea falafel
+Chickpea hommus
+Chickpea houmous
+Chickpea hummus
+Chickpea humus
+Chickpea kichererbse
+Chickpea kichererbsenmehl
 
 ## open: No substitute fixes Crustaceans for these entries yet.
 Crustaceans belacan
@@ -622,6 +651,15 @@ Egg tiramisu
 Egg windbeutel
 Egg konfitueren berliner
 Egg marmeladen berliner
+
+## open: No substitute fixes Fenugreek for these entries yet (a curry powder without it, or leaving it out).
+Fenugreek bockshornklee
+Fenugreek methi
+Fenugreek schabziger
+Fenugreek schabziger klee
+Fenugreek schabzigerklee
+Fenugreek ziger klee
+Fenugreek zigerklee
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -1423,8 +1461,8 @@ Gos bohne
 Gos borlotti
 Gos butterbohne
 Gos cannellini
+Gos chana dal
 Gos dal
-Gos dhal
 Gos erbse
 Gos erbsenmehl
 Gos erbsli
@@ -1441,10 +1479,14 @@ Gos kichererbsenmehl
 Gos linse
 Gos linsenhack
 Gos linsenmehl
+Gos masoor dal
+Gos mung dal
 Gos pistazieneis
 Gos sojabohne
 Gos sojamehl
 Gos erbsenprotein
+Gos toor dal
+Gos urad dal
 
 ## open: No substitute fixes GrassPollenFoods for these entries yet (tomato products outside a sauce).
 GrassPollenFoods caviar de tomate
@@ -1608,8 +1650,8 @@ Legumes brechbohne
 Legumes buschbohne
 Legumes butterbohne
 Legumes cannellini
+Legumes chana dal
 Legumes dal
-Legumes dhal
 Legumes erbse
 Legumes erbsenhack
 Legumes erbsenprotein
@@ -1627,6 +1669,7 @@ Legumes huelsenfruchtmehl
 Legumes huelsenfruecht
 Legumes hummus
 Legumes humus
+Legumes kaiserschote
 Legumes kefe
 Legumes keniabohne
 Legumes kichererbse
@@ -1634,17 +1677,29 @@ Legumes kichererbsenmehl
 Legumes linse
 Legumes linsenhack
 Legumes linsenmehl
+Legumes masoor dal
 Legumes methi
+Legumes mung dal
 Legumes prinzessbohne
 Legumes schabziger
 Legumes schabziger klee
 Legumes schabzigerklee
 Legumes speckbohne
 Legumes stangenbohne
+Legumes toor dal
+Legumes urad dal
 Legumes wachsbohne
 Legumes ziger klee
 Legumes zigerklee
+Legumes zuckererbse
 Legumes zuckerschote
+
+## open: No substitute fixes Lentil for these entries yet (another pulse would often do).
+Lentil dal
+Lentil linse
+Lentil linsenhack
+Lentil linsenmehl
+Lentil masoor dal
 
 ## open: No substitute fixes Lupin for these entries yet.
 Lupin lupine
@@ -2085,8 +2140,8 @@ Nickel pistazienmilch
 Nickel cashewmus
 Nickel cashewnuesse
 Nickel cashewnuss
+Nickel chana dal
 Nickel dal
-Nickel dhal
 Nickel dose
 Nickel dosen
 Nickel dukkah
@@ -2141,6 +2196,10 @@ Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
 Nickel leckerli
+Nickel masoor dal
+Nickel mung dal
+Nickel toor dal
+Nickel urad dal
 Nickel zuercherleckerli
 Nickel linse
 Nickel linsenhack
@@ -2320,6 +2379,18 @@ Nightshades tonkatsusauce
 Nightshades tonkatsusosse
 Nightshades tonkatsu dip
 Nightshades tonkatsudip
+
+## open: No substitute fixes Pea for these entries yet (another pulse would often do).
+Pea erbse
+Pea erbsenhack
+Pea erbsenmehl
+Pea erbsenmilch
+Pea erbsenprotein
+Pea erbsli
+Pea kaiserschote
+Pea kefe
+Pea zuckererbse
+Pea zuckerschote
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
 Peanut erdnussmilch

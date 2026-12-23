@@ -81,6 +81,14 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void SinglePulses_FollowLegumes_WithTheirOwnLine()
+    {
+        Assert.Equal(TraitText.SingleLegumes, TraitText.Members(FoodTraits.Legumes));
+        Assert.Equal(LegumeKinds.All, TraitText.SingleLegumes.Aggregate(FoodTraits.None, (all, t) => all | t));
+        Assert.Equal("People.Allergies.SingleLegumes", TraitText.MembersHint(FoodTraits.Legumes)?.Key);
+    }
+
+    [Fact]
     public void PineNuts_AreNoNutMember_AndCarryTheirHint()
     {
         // Seeds, not tree nuts: never indented under "nuts", and the hint says "nuts" does not cover them.
