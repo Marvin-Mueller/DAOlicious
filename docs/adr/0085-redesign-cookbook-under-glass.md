@@ -6,7 +6,7 @@
 - Extends: [ADR 0077](0077-page-transitions-and-glass.md) (page transitions, glass tokens)
 - Keeps: [ADR 0084](0084-native-app-screens-with-blazor-hybrid.md) (one UI for web and app)
 
-Design and stages: [docs/plans/redesign.md](../plans/redesign.md).
+How it works: [docs/features/redesign.md](../features/redesign.md).
 
 ## Context
 On 2026-12-19 the maintainer chose a new look for the whole app after comparing directions on a
