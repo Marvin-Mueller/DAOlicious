@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 
-from daolicious_ingest.describing_words import BEFORE_A_NOUN
+from daolicious_ingest.describing_words import BEFORE_A_NOUN, DEGREE
 
 # The shared last parts, longest first: "Rinder-/Schweinehackfleisch" shares "hackfleisch",
 # "Rot-/Weissweinessig" shares "weinessig", not "essig". A head that is itself a compound and
@@ -118,6 +118,8 @@ _NAMED_WINES = (
 )
 # Neither is a wine, and both would read as pork; "Kirschwein" is one.
 _NO_WINES = ("fisch", "hirsch")
+# No juice is made of these: "Wein- oder Traubensaft" names the wine, a "Weinsaft" hides it.
+_NO_JUICES = ("wein", "bier", "sekt")
 # These have a powder of their own: "Back- und Vanillepuddingpulver" starts with baking powder.
 _OWN_POWDERS = (
     *("back", "kakao", "kaffee", "espresso", "curry", "chili", "paprika", "senf"),
@@ -158,8 +160,8 @@ _HYPHEN = r"[-\u2010\u2011\u2013\u2212]"
 _SHARED_ENDING = r"[a-zäöüß]*(?:frei|fettarm)"
 _SUSPENDED_RE = re.compile(
     rf"(?:(?<![\w-])|(?<=\bbio-))(?P<stems>{_STEM}{_HYPHEN}(?:\s*[,/]\s*{_STEM}{_HYPHEN}){{0,8}})"
-    r"(?P<joiner>\s*/\s*|\s+(?:oder|bzw\.?|beziehungsweise|und(?:\s*/\s*oder)?|&)\s+)"
-    rf"(?P<describing>(?:(?!{_SHARED_ENDING}){BEFORE_A_NOUN}\s+){{0,3}})"
+    r"(?P<joiner>\s*/\s*|\s*&\s*|\s*(?:oder|bzw\.?|beziehungsweise|und(?:\s*/\s*oder)?)\s+)"
+    rf"(?P<describing>(?:(?:{DEGREE}\s+)?(?!{_SHARED_ENDING}){BEFORE_A_NOUN}\s+){{0,3}})"
     rf"(?P<last>[a-zäöüß]{{2,}}(?:-[a-zäöüß]{{2,}})?)(?![\w-])",
     re.IGNORECASE,
 )
@@ -202,8 +204,13 @@ def _write_out_match(match: re.Match[str]) -> str:
     joiner = match["joiner"]
     # Without a capital the parser takes neither side of a slash for a food of its own.
     typed_small = match[0].islower() and joiner.strip() not in _AND
-    if len(stems) > 1 or typed_small or "oder" in joiner.lower():
+    # Nor does it see "bzw. sehr fein gemahlenes" as a choice.
+    described = bool(match["describing"])
+    if len(stems) > 1 or typed_small or described or "oder" in joiner.lower():
         joiner = " und " if joiner.strip().lower() in _AND else " oder "
+    elif joiner.strip() != "/":
+        # "Vollkorn-und Mandelmehl": the hyphen separated them, the written word does not.
+        joiner = f" {joiner.strip()} "
     written = ""
     for stem in stems:
         head = _shared_head(stem, match["last"])
@@ -237,7 +244,9 @@ def _shared_head(stem: str, last: str) -> str | None:
             return _nut_before(stem, "pulver") + "pulver"
         # "Blut-/Leberwurst": "leber" alone is the word's own first part, not a longer head.
         unlisted = rest.endswith(_LONGER_HEAD) and rest not in _LONGER_HEAD
-        if unlisted or (head == "wein" and stem.lower() in _NO_WINES):
+        no_wine = head == "wein" and stem.lower() in _NO_WINES
+        no_juice = head == "saft" and stem.lower().endswith(_NO_JUICES)
+        if unlisted or no_wine or no_juice:
             return None
         return _nut_before(stem, head) + _kept_food(stem, rest, head) + head
     return None

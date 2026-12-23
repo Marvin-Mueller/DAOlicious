@@ -47,6 +47,8 @@ BEFORE_A_NOUN = (
     rf"(?:(?:{'|'.join(_ADJECTIVES.split())}){_ENDING}"
     rf"|(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrsm]?)?)"
 )
+# In front of such a word: "sehr fein gemahlenes".
+DEGREE = r"(?:sehr|extra|leicht|besonders)"
 # Not "-es": "gehacktes" and "geräuchertes" alone are meat.
 _PARTICIPLE_RE = re.compile(rf"(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrm]?)?")
 _ADVERBS = """
