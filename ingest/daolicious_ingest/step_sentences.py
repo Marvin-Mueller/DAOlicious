@@ -11,12 +11,17 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from daolicious_ingest.suspended_compounds import write_out
+
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 
 
 def sentences_of(step: str) -> list[str]:
-    """The sentences of one step, lowercased, without empty ones."""
-    return [s.strip() for s in _SENTENCE_SPLIT.split(step.lower()) if s.strip()]
+    """The sentences of one step, lowercased, without empty ones.
+
+    "Hasel- und Walnüsse" is written out like the name of the line, or no step would name it.
+    """
+    return [s.strip() for s in _SENTENCE_SPLIT.split(write_out(step).lower()) if s.strip()]
 
 
 def all_sentences(instructions: Sequence[str]) -> list[str]:

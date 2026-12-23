@@ -45,6 +45,23 @@ public class PlantCreamNamesTests
         Assert.True(TraitMatcher.LoadEmbedded().Match(name, name).Contains.HasFlag(FoodTraits.Fructans));
 
     [Theory]
+    [InlineData("haselnussmilch", FoodTraits.Hazelnut)]
+    [InlineData("walnussmilch", FoodTraits.Walnut)]
+    [InlineData("baumnussmilch", FoodTraits.Walnut)]
+    [InlineData("paranussmilch", FoodTraits.BrazilNut)]
+    [InlineData("erdnussmilch", FoodTraits.Peanut)]
+    [InlineData("haselnussmilch und mandelmilch", FoodTraits.Hazelnut | FoodTraits.Almond)]
+    [InlineData("haselnussmilch oder mandelmilch", FoodTraits.Hazelnut | FoodTraits.Almond)]
+    public void NutMilk_CarriesTheNut_AndNoMilk(string name, FoodTraits nuts)
+    {
+        var profile = Kb.LookupProfile(name, name);
+        Assert.NotNull(profile);
+        Assert.Equal(nuts, profile.Contains & nuts);
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Milk));
+        Assert.Equal(LactoseLoad.None, profile.Lactose.Load);
+    }
+
+    [Theory]
     [MemberData(nameof(PlantNames))]
     public void PlantCream_HasNoMilkNoLactoseAndNoDairySwap(string name)
     {
@@ -73,6 +90,8 @@ public class PlantCreamNamesTests
     [InlineData("milchreis-sahne")]
     [InlineData("haferflocken-sahne")]
     [InlineData("haselnuss-sahne")]
+    [InlineData("haselnuss-milch")]
+    [InlineData("haselnussmilchcreme")]
     [InlineData("erbsen-rahm")]
     [InlineData("soja-sahne (enthält milch)")]
     [InlineData("hafersahne oder sahne")]
