@@ -202,7 +202,7 @@ public sealed partial class KnowledgeBase
         [.. FoodsAtTheirPlace(name).Select(f => new LineFood(f.Name, f.Name))];
 
     // The filling verb goes with the "mit": "oliven gefüllt" is no name the lists know, so its olives would count as harmless.
-    [GeneratedRegex(@"(?:^|[\s,(]+)(?:mit|(?:gefüllt|belegt|umwickelt|gespickt)(?:e[mnrs]?)?)(?=[\s,)]|$)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:^|[\s,(]+)(?:mit|(?:gefüllt|belegt|umwickelt|gespickt)(?:e[mnrs]?)?)(?=[\s,)]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SideBySide();
 
     /// <summary>
