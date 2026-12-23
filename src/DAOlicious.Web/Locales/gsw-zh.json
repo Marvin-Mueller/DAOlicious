@@ -185,6 +185,7 @@
   "Draft.Row.Ingredient.Example": "z. B. 200 g Mehl",
   "Draft.Row.Step": "Schritt {0}",
   "Draft.Row.Remove": "{0} entferne",
+  "Draft.Row.Move": "{0} verschiebe",
   "Draft.Row.AddIngredient": "Zuetat",
   "Draft.Row.AddIngredient.Label": "Zuetat dezuetue",
   "Draft.Row.AddStep": "Schritt",

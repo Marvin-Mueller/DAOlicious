@@ -2120,6 +2120,10 @@
     "en": "Maize flour, polenta",
     "es": "Harina de maíz, polenta"
   },
+  "Süsskartoffelplätzchen": {
+    "en": "Sweet potato patties",
+    "es": "Tortitas de boniato"
+  },
   "Süsskartoffel": {
     "en": "Sweet potato",
     "es": "Boniato"
@@ -4305,6 +4309,14 @@
     "en": "Gluten-free ginger biscuits without wheat starch",
     "es": "Galletas de jengibre sin gluten y sin almidón de trigo"
   },
+  "Glutenfreie Ingwerplätzchen ohne Weizenstärke": {
+    "en": "Gluten-free ginger cookies without wheat starch",
+    "es": "Galletitas de jengibre sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Plätzchen ohne Weizenstärke": {
+    "en": "Gluten-free cookies without wheat starch",
+    "es": "Galletitas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreie Löffelbiskuits ohne Weizenstärke": {
     "en": "Gluten-free sponge fingers without wheat starch",
     "es": "Bizcochos de soletilla sin gluten y sin almidón de trigo"
@@ -4909,6 +4921,14 @@
   "Glutenfreie Kekse": {
     "en": "Gluten-free biscuits",
     "es": "Galletas sin gluten"
+  },
+  "Glutenfreie Ingwerplätzchen": {
+    "en": "Gluten-free ginger cookies",
+    "es": "Galletitas de jengibre sin gluten"
+  },
+  "Glutenfreie Plätzchen": {
+    "en": "Gluten-free cookies",
+    "es": "Galletitas sin gluten"
   },
   "Glutenfreie Löffelbiskuits": {
     "en": "Gluten-free sponge fingers",

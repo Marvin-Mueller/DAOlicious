@@ -596,7 +596,7 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
 - The question for permission comes with the first timer. After a "no" the page still rings while it is on screen.
 - A tap opens the step that started the timer, also when the app has to start first or cooking mode is
   already open on another step (`AppRoutes.NamesAPlace`, `daoDevice.jump`).
-- The sound is the page's three beeps, again after 5 and 10 seconds (`scripts/timer-sound.py`). On Android it
+- The sound is the page's chime of three rising notes, again after 5 and 10 seconds (`scripts/timer-sound.py`). On Android it
   plays at the volume of the alarm clock. On an iPhone the silent switch and Focus mute a notification; from
   iOS 26.1 the system's alarm rings instead, see "Lock screen timers as built".
 - Android needs exact alarms (`USE_EXACT_ALARM`, below Android 13 `SCHEDULE_EXACT_ALARM`), which Google Play only

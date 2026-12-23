@@ -1,11 +1,53 @@
-import type { Locator, Page } from '@playwright/test';
+import { test as base, type Locator, type Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openItem, pickMarket } from './fixtures';
+import { dragRow } from './drag-row';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
 // moving a department in the sheet keeps the sheet open, moves the row and reorders the list.
 // The trip and the order are shared server state, so only the phone run taps through it.
 
 const market = 'Quartiermarkt Demo';
+
+// Playwright calls a message visible that a sheet covers: ask the page what lies on top there.
+async function expectMessageOnTop(page: Page): Promise<void> {
+  const notice = page.locator('.notice--client');
+  await expect(notice).toBeVisible();
+  await expect.poll(() => notice.evaluate(el => {
+    (el as HTMLElement).style.pointerEvents = 'auto'; // a toast lets taps through, and so the hit test
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })).toBe(true);
+}
+
+// The carried row lies under the finger, inside the sheet's width.
+const expectUnderFinger = (page: Page) => (x: number, y: number): Promise<void> => expect(async () => {
+  const lifted = page.locator('#walk-order .is-lifted');
+  await expect(lifted).toHaveCount(1);
+  const row = (await lifted.boundingBox())!;
+  const list = (await page.locator('#walk-order .walk-order__list').boundingBox())!;
+  expect(row.y).toBeLessThan(y);
+  expect(row.y + row.height).toBeGreaterThan(y);
+  expect(row.x).toBeLessThan(x);
+  expect(Math.abs(row.x - list.x)).toBeLessThan(2);
+}).toPass({ timeout: 5000 });
+
+// A failed test leaves neither its market nor its order to the next one or to its own retry.
+base.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus) return;
+  await page.context().unrouteAll({ behavior: 'ignoreErrors' });
+  await page.context().setOffline(false);
+  await page.goto('/shopping');
+  const tap = async (target: Locator) => {
+    if (await target.isVisible()) await afterPost(page, () => target.click({ timeout: 3000 })).catch(() => {});
+  };
+  const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
+  if (await open.isVisible()) {
+    await open.click();
+    await tap(page.locator('#walk-order').getByRole('button', { name: 'Übliche Reihenfolge' }));
+    await page.goto('/shopping');
+  }
+  for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht mehr hier' }).first());
+});
 
 test('Market sheet: a long list scrolls inside the sheet, its head stays reachable', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone height only');
@@ -59,6 +101,52 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(sheet).toBeHidden();
   await expect(headings.first()).toHaveText('Weiteres');
 
+  // Dragged by its grip to the third place, with a finger: the sheet stays open and the list follows.
+  await open.click();
+  const grips = sheet.locator('[data-reorder-grip]');
+  await expect(grips.first()).toBeVisible();
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished))); // springs open
+  await afterPost(page, () => dragRow(page, grips.nth(0), grips.nth(2), expectUnderFinger(page)));
+  await expect(rows.nth(2)).toHaveAttribute('data-department', 'other');
+  await expect(rows.locator('.walk-order__pos')).toHaveText(Array.from({ length: await rows.count() }, (_, i) => String(i + 1)));
+  await expect(rows.first()).toHaveAttribute('data-department', 'produce');
+  await expect(sheet).toBeVisible();
+
+  // Offline nothing can be stored: a middle row and the last one go back, and the app says so.
+  const order = () => rows.evaluateAll(all => all.map(r => (r as HTMLElement).dataset.department));
+  const stored = await order();
+  await page.context().setOffline(true);
+  for (const from of [4, stored.length - 1]) {
+    await dragRow(page, grips.nth(from), grips.nth(from - 2));
+    await expectMessageOnTop(page);
+    expect(await order()).toEqual(stored);
+  }
+  await page.context().setOffline(false);
+  await page.goto('/shopping'); // back online the page refreshes by itself: start from a quiet one
+  await open.click();
+  await expect(grips.first()).toBeVisible();
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+
+  // While a drop is being saved the list takes no other drag, so none gets lost.
+  // Routed on the context: the service worker sends the post, which page.route does not see.
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.context().route('**/shopping/walk', async route => { await held; await route.continue(); });
+  await afterPost(page, async () => {
+    await dragRow(page, grips.nth(2), grips.nth(0));
+    await expect(rows.first()).toHaveAttribute('data-department', 'other');
+    await expect(rows.first().locator('.walk-order__pos')).toHaveText('1'); // counted before the answer
+    await dragRow(page, grips.nth(4), grips.nth(1));
+    expect((await order())[4]).toBe(stored[4]);
+    release();
+  });
+  await page.context().unroute('**/shopping/walk');
+  expect(await order()).toEqual(['other', ...stored.filter(d => d !== 'other')]);
+  await dragRow(page, grips.nth(1), grips.nth(1)); // free again, a tap changes nothing
+  await expect(page.locator('[data-saving]')).toHaveCount(0);
+
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+
   // Back to the usual order, then end the trip so other tests see the plain list.
   await open.click();
   await afterPost(page, () => sheet.getByRole('button', { name: 'Übliche Reihenfolge' }).click());
@@ -73,6 +161,134 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(again).toHaveText(/^Wieder hier einkaufen/);
   await expect(again).toHaveAccessibleName(`Wieder hier einkaufen (${market})`);
   await expectNoHorizontalScroll(page);
+});
+
+test('Walking order: the carried row stays under the finger, and waits for an answer on its way', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  test.slow(); // several drags at four sizes, two of them held for two seconds
+  await page.goto('/shopping');
+  await page.locator('#shop-add-name').fill(`Laufweg-Finger ${Date.now()}`);
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
+  const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
+  const sheet = page.locator('#walk-order');
+  const rows = sheet.locator('.walk-order__row');
+  const grips = sheet.locator('[data-reorder-grip]');
+  const order = () => rows.evaluateAll(all => all.map(r => (r as HTMLElement).dataset.department!));
+  const openSheet = async () => {
+    await open.click();
+    await expect(grips.first()).toBeVisible();
+    await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  };
+
+  // On the phone, and on a wide screen, where the sheet stands in the middle.
+  const phone = page.viewportSize()!;
+  for (const size of [phone, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    await openSheet();
+    await afterPost(page, () => dragRow(page, grips.nth(3), grips.nth(1), expectUnderFinger(page)));
+    await sheet.locator('button[popovertargetaction="hide"]').click();
+  }
+
+  // In a low window the list scrolls while the row is held near the sheet's lower edge.
+  await page.setViewportSize({ width: phone.width, height: 420 });
+  await openSheet();
+  const top = () => sheet.evaluate(el => el.scrollTop);
+  await sheet.evaluate(el => { el.scrollTop = 60; });
+  const before = await top();
+  expect(before).toBeGreaterThan(0);
+  await afterPost(page, () => dragRow(page, grips.nth(1), grips.nth(3), async (x, y) => {
+    await expectUnderFinger(page)(x, y);
+    await sheet.evaluate(el => { el.scrollTop += 80; });
+    await expect.poll(top).toBeGreaterThan(before);
+    await expectUnderFinger(page)(x, y);
+  }));
+
+  // Held at the sheet's lower edge the list scrolls to its end and stops there.
+  const rest = sheet.locator('.walk-order__row:not(.is-lifted)');
+  for (const [height, iPhone] of [[phone.height, false], [420, false], [420, true]] as const) {
+    // On an iPhone the library places the carried row in another way.
+    if (iPhone) await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'iPhone' }));
+    await page.setViewportSize({ width: phone.width, height });
+    await page.goto('/shopping');
+    await openSheet();
+    const box = (await sheet.boundingBox())!;
+    const length = await sheet.evaluate(el => el.scrollHeight);
+    await afterPost(page, () => dragRow(page, grips.nth(1), box.y + box.height - 8, async (x, y) => {
+      await page.waitForTimeout(2000); // long enough for the edge scrolling to run away
+      expect(Math.abs(await sheet.evaluate(el => el.scrollHeight) - length)).toBeLessThan(5); // a line's width may come or go
+      await expect(rest.last()).toBeInViewport();
+      await expectUnderFinger(page)(x, y);
+    }));
+  }
+  await page.setViewportSize(phone);
+
+  // The answer to a tap on "up" would exchange the rows under a carried one: no drag until then.
+  await page.goto('/shopping');
+  await openSheet();
+  const stored = await order();
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let posts = 0;
+  await page.context().route('**/shopping/walk', async route => { posts++; await held; await route.continue(); });
+  await afterPost(page, async () => {
+    await rows.nth(3).locator('button').first().click();
+    await dragRow(page, grips.nth(3), grips.nth(6), async () => {
+      await expect(sheet.locator('.is-lifted')).toHaveCount(0);
+      release();
+    });
+  });
+  await page.context().unroute('**/shopping/walk');
+  expect(await order()).toEqual([...stored.slice(0, 2), stored[3], stored[2], ...stored.slice(4)]);
+  expect(posts).toBe(1);
+
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Übliche Reihenfolge' }).click());
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+});
+
+// Without the fixtures' console check: the browser itself logs the request that fails here.
+base('Walking order: a drop that cannot be saved goes back', async ({ page }, info) => {
+  base.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  await page.goto('/shopping');
+  await page.locator('#shop-add-name').fill(`Laufweg-Fehler ${Date.now()}`);
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
+  await page.getByRole('button', { name: `Laufweg bei ${market} anpassen` }).click();
+  const sheet = page.locator('#walk-order');
+  const grips = sheet.locator('[data-reorder-grip]');
+  await expect(grips.first()).toBeVisible();
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  const order = () => sheet.locator('.walk-order__row').evaluateAll(all => all.map(r => (r as HTMLElement).dataset.department));
+  const stored = await order();
+
+  await page.context().route('**/shopping/walk', route => route.abort());
+  const refused = page.context().waitForEvent('requestfailed', r => r.url().endsWith('/shopping/walk'));
+  await dragRow(page, grips.nth(3), grips.nth(1));
+  await refused;
+  await expect.poll(order).toEqual(stored);
+  await expectMessageOnTop(page);
+  await expect(page.locator('[data-saving]')).toHaveCount(0);
+
+  await page.context().unroute('**/shopping/walk');
+
+  // The message lies over the sheet only while there is one: once it is closed the page follows
+  // the household again, and the message still fades out at its time.
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator('.notice--client')).toBeVisible();
+  await expect(page.locator(':popover-open')).toHaveCount(0);
+  const other = await page.context().newPage();
+  await other.goto('/shopping');
+  const line = `Laufweg-Zweite ${Date.now()}`;
+  await other.locator('#shop-add-name').fill(line);
+  await afterPost(other, () => other.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await other.close();
+  await expect(page.locator('.shop-item__name', { hasText: line })).toBeVisible();
+  await expect(page.locator('.notice--client')).toHaveCount(0, { timeout: 10_000 });
+
+  await page.goto('/shopping');
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
 });
 
 // Shopping together (docs/features/shopping-together.md): in the same file as the walking order, so the two

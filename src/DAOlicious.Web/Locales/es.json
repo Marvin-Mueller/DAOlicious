@@ -185,6 +185,7 @@
   "Draft.Row.Ingredient.Example": "p. ej. 200 g de harina",
   "Draft.Row.Step": "Paso {0}",
   "Draft.Row.Remove": "Quitar {0}",
+  "Draft.Row.Move": "Mover {0}",
   "Draft.Row.AddIngredient": "Ingrediente",
   "Draft.Row.AddIngredient.Label": "Añadir ingrediente",
   "Draft.Row.AddStep": "Paso",
