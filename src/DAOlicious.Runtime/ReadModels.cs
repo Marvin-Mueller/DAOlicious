@@ -55,7 +55,7 @@ public sealed record RecipeListItem(
     public bool Uncertain => Unchecked is { Count: > 0 };
 
     /// <summary>
-    /// Order in which picks offer a recipe (guest menu, vote, "Surprise me", week fill; ADR 0074):
+    /// Order in which lists and picks offer a recipe (recipe list, guest menu, vote, "Surprise me", week fill; ADR 0074):
     /// 0 Green, 1 Yellow with known swaps ("Mit Anpassung"), 2 Yellow only because of unchecked
     /// lines ("Ungeprüft"), 3 Red. A dish with a known swap comes before one nobody has checked.
     /// </summary>

@@ -17,6 +17,13 @@ public interface IIngredientCatalog
     /// <param name="language">Language for the shown names; null = German original.</param>
     /// <param name="excludeIds">Recipes that do not count (in the trash, ADR 0013).</param>
     IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null);
+
+    /// <summary>
+    /// Every ingredient the recipes know: what <see cref="FindIngredient"/> searches, for a caller
+    /// with more than one question (<see cref="IngredientCatalog.Find"/>, <see cref="IngredientCatalog.TypedNames"/>).
+    /// </summary>
+    /// <param name="excludeIds">Recipes that do not count (in the trash, ADR 0013).</param>
+    IReadOnlyList<IngredientInfo> Ingredients(IReadOnlySet<string>? excludeIds = null);
 }
 
 /// <summary>No recipe DB behind the check (a test replaced the recipe query): nothing is found.</summary>
@@ -31,6 +38,9 @@ public sealed class NoIngredientCatalog : IIngredientCatalog
 
     /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) => null;
+
+    /// <inheritdoc />
+    public IReadOnlyList<IngredientInfo> Ingredients(IReadOnlySet<string>? excludeIds = null) => [];
 }
 
 /// <summary>
@@ -76,6 +86,9 @@ public static class IngredientCatalog
 
     /// <summary>A prefix match may differ by this many letters (plural, a typed word not finished yet).</summary>
     public const int MaxExtraLetters = 2;
+
+    /// <summary>A longer name is a whole recipe line rather than a food to offer.</summary>
+    private const int MaxNameLength = 40;
 
     /// <summary>
     /// Collects the ingredients of all recipes: canonical name → stored flag and number of
@@ -151,7 +164,7 @@ public static class IngredientCatalog
     public static IngredientInfo? Find(IReadOnlyList<IngredientInfo> index, string? query, ContentLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(index);
-        var typed = Key(query);
+        var typed = Fold(query);
         if (typed.Length < MinQueryLength)
         {
             return null;
@@ -163,12 +176,43 @@ public static class IngredientCatalog
                 .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
                 .FirstOrDefault()
             ?? index
-                .Where(i => IsNear(i.CanonicalName, typed))
+                .Where(i => IsNear(Fold(i.CanonicalName), typed))
                 .OrderBy(i => Math.Abs(i.CanonicalName.Length - typed.Length))
                 .ThenByDescending(i => i.RecipeCount)
                 .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
                 .FirstOrDefault();
         return match is null ? null : Localize(match, language ?? ContentLanguage.Original);
+    }
+
+    /// <summary>
+    /// Names to offer while a food is typed, in the chosen language and alphabetical, the most
+    /// used ones when there are more than <paramref name="max"/>. Every name leads
+    /// <see cref="Find"/> to an ingredient that passes <paramref name="offered"/>: one name can
+    /// stand for two ingredients, and the one in most recipes answers for it. Collective entries
+    /// of the list ("Gemüse allgemein") are no single food and stay out.
+    /// </summary>
+    public static IReadOnlyList<string> TypedNames(IReadOnlyList<IngredientInfo> index, ContentLanguage language, Func<IngredientInfo, bool> offered, int max = 800)
+    {
+        ArgumentNullException.ThrowIfNull(index);
+        ArgumentNullException.ThrowIfNull(language);
+        ArgumentNullException.ThrowIfNull(offered);
+        var byUse = index.OrderByDescending(i => i.RecipeCount).ThenBy(i => i.CanonicalName, StringComparer.Ordinal).ToList();
+        var answers = new Dictionary<string, IngredientInfo>(StringComparer.Ordinal);
+        foreach (var info in byUse)
+        {
+            foreach (var name in Names(info))
+            {
+                _ = answers.TryAdd(name, info);
+            }
+        }
+
+        return [.. byUse
+            .Where(i => !IsCollective(i))
+            .Select(i => Localize(i, language).DisplayName.Trim())
+            .Where(n => n.Length is >= MinQueryLength and <= MaxNameLength && answers.TryGetValue(Fold(n), out var answer) && !IsCollective(answer) && offered(answer))
+            .DistinctBy(Fold)
+            .Take(max)
+            .Order(StringComparer.CurrentCultureIgnoreCase)];
     }
 
     /// <summary>
@@ -212,8 +256,17 @@ public static class IngredientCatalog
     private static FlaggedIngredientDto Unflagged(IngredientInfo info) => new(
         info.DisplayName, "Supporting", nameof(ToleranceClass.WellTolerated), [], false, nameof(LactoseLoad.None), null);
 
+    /// <summary>
+    /// The list marks its collective entries with "allgemein", some only in the shown name
+    /// ("Nüsse (allgemein)"). A group without the mark ("Küchenkräuter") is what recipes
+    /// themselves write, so it stays a food like any other.
+    /// </summary>
+    private static bool IsCollective(IngredientInfo info) =>
+        info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase)
+        || info.Flag?.DisplayName.Contains("allgemein", StringComparison.OrdinalIgnoreCase) == true;
+
     private static IEnumerable<string> Names(IngredientInfo info) =>
-        [info.CanonicalName, Key(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Key)];
+        [Fold(info.CanonicalName), Fold(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Fold)];
 
     /// <summary>
     /// A flag from a current-format row first; among those, newer flags carry more (traits, all
@@ -235,4 +288,7 @@ public static class IngredientCatalog
 #pragma warning disable CA1308 // Normalisation to lower case matches the stored canonical names
     private static string Key(string? name) => (name ?? "").Trim().ToLowerInvariant();
 #pragma warning restore CA1308
+
+    /// <summary>A name as it is compared: Swiss spelling writes "ss" for the sharp s, on the page and when typed.</summary>
+    private static string Fold(string? name) => Key(name).Replace("\u00df", "ss", StringComparison.Ordinal);
 }
