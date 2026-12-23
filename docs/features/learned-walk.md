@@ -15,7 +15,7 @@ other inside each department heading. It needs no setup and works for the whole 
 - **Item sheet** ("⋯" > "Artikel anpassen", then the
   button on a line, `ShopMoveAisle`): with a market chosen for the
   trip, one field "Gang bei <market>" (`ShopItemAisle`). Empty clears it.
-- **"Laufweg" sheet** on the trip card (`WalkOrderSheet`): shows the order the list follows,
+- **"Laufweg" sheet** on the trip card (`WalkOrderSheet`): shows the order the list follows (up, down, or dragged by the grip),
   says how many trips it learnt from, and offers "Gelerntes vergessen". Moving a department
   by hand starts from the learnt order and then wins; "Gelernte Reihenfolge" goes back to it.
 - **Without a market chosen** the household's ticks still teach one general order, used only
