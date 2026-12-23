@@ -64,7 +64,7 @@ public sealed partial class TraitMatcher
                 meatFree.Add(match);
             }
             else if (match.Entry.Cut && found.Any(p => IsProtein(p.Entry) && GapAfter(p.End) is { } gap
-                && IsCutGap(gap) && (!p.Entry.Protein || IsJoined(p.End, gapsWithoutBrackets))))
+                && IsCutGap(gap) && (!(p.Entry.Protein || IsMeatDish(match.Entry)) || IsJoined(p.End, gapsWithoutBrackets))))
             {
                 result[index] = WithoutMeat(match);
             }
@@ -98,6 +98,12 @@ public sealed partial class TraitMatcher
             && OriginRegex().IsMatch(text[match.End..start])
             && !gaps.Exists(g => g >= match.End && g < start)
             && !(ofBrand && FormGapRegex().IsMatch(text[match.End..start])));
+
+    /// <summary>
+    /// A finished dish of meat: listed behind fish it is a second food ("Lachs, Pulled Pork"), while a cut or a
+    /// breading there still describes the fish ("Lachs, Filet", "Lachs, Nuggets").
+    /// </summary>
+    private static bool IsMeatDish(TraitEntry entry) => entry.Bake && entry.Contains.HasFlag(FoodTraits.Meat);
 
     private static bool IsProtein(TraitEntry entry) =>
         (entry.Protein || (entry.Contains & Seafood) != FoodTraits.None) && (entry.Contains & AnyMeat) == FoodTraits.None;

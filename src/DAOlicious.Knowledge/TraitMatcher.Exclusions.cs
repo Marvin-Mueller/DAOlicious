@@ -37,6 +37,19 @@ public sealed partial class TraitMatcher
         "fleisch", "schwein", "schweinefleisch",
     ];
 
+    /// <summary>
+    /// "Kasein- und glutenfreies Brot" leaves both out, so the first part gets the "frei" it shares.
+    /// Casein only: it is never a food of its own, while "Ei- und glutenfreie Nudeln" may hold egg, and
+    /// gluten taken out of a bread this way would lose the wheat starch it may still hold.
+    /// </summary>
+    private static string WithWholeFreeWords(string text) => SharedFreeRegex().Replace(text, "$1frei");
+
+    [GeneratedRegex(@"(?<!\p{L})([kc]asein)-(?=(?:" + And + @"\p{L}+-)*" + And + @"\p{L}+-?frei(?:e[mnrs]?)?(?!\p{L}))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SharedFreeRegex();
+
+    private const string And = @"\s*(?:,|/|&|\+|(?:und|sowie|u\.)(?!\p{L}))\s*";
+
     private const string AsideWord = @"(?<![\p{L}])(?:zum|zur|statt|anstatt|anstelle)(?![\p{L}])";
 
     /// <summary>"ohne …" up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>

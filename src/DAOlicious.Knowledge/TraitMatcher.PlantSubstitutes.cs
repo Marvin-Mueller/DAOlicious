@@ -83,8 +83,9 @@ public sealed partial class TraitMatcher
 
         var end = line.Text.IndexOf(' ', match.End - 1, StringComparison.Ordinal);
         var upToEnd = line.Text[..(end < 0 ? line.Text.Length : end)];
-        var word = ProductFormEndRegex().Replace(upToEnd[(upToEnd.LastIndexOf(' ', StringComparison.Ordinal) + 1)..], string.Empty);
-        return words.Any(w => word.EndsWith(w, StringComparison.Ordinal));
+        var word = upToEnd[(upToEnd.LastIndexOf(' ', StringComparison.Ordinal) + 1)..];
+        var food = ProductFormEndRegex().Replace(word, string.Empty);
+        return words.Any(w => word.EndsWith(w, StringComparison.Ordinal) || food.EndsWith(w, StringComparison.Ordinal));
     }
 
     private static bool HoldsMilk(TraitEntry entry) => (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Milk);
