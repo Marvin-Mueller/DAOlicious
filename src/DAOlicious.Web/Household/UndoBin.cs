@@ -2,8 +2,10 @@ namespace DAOlicious.Web.Household;
 
 /// <summary>
 /// What was just removed from a household list, so "Rückgängig" puts the very same entries back
-/// (js/remove-undo.js). In memory only: the offer is open for seconds, and what someone deleted
-/// for good must not stay on the disk. Not thread-safe: the store calls it under its gate.
+/// (js/remove-undo.js). In memory only: what someone deleted for good must not stay on the disk.
+/// The offer is open for seconds, but an undo tapped without a connection arrives later: if the
+/// server restarted in between, it fails and the device says "Nicht gespeichert".
+/// Not thread-safe: the store calls it under its gate.
 /// </summary>
 /// <typeparam name="T">The store's entry.</typeparam>
 internal sealed class UndoBin<T>(Func<T, string> idOf)

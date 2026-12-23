@@ -1,7 +1,7 @@
 import { test, expect, afterPost } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 
-// Swipe right to tick (prototype, js/swipe-tick.js): the open line scrolls sideways over the
+// Swipe right to tick (prototype, js/swipe-rows.js): the open line scrolls sideways over the
 // "Erledigt" underlay; coming to rest there after a sideways finger swipe ticks it off like a tap.
 // Headless Chromium does not scroll on synthetic touches, so the specs send the touch and move
 // the row themselves.

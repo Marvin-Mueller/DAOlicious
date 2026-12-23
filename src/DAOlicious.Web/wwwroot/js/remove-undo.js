@@ -27,13 +27,24 @@
         if (!row?.hasAttribute('data-removed')) return;
         row.removeAttribute('data-removed');
         row.setAttribute('data-restored', '');
-        row.addEventListener('animationend', () => row.removeAttribute('data-restored'), { once: true });
+        row.addEventListener('animationend', () => {
+            row.removeAttribute('data-restored');
+            focusRestored();
+        }, { once: true });
     };
 
+    const focusIn = row => row?.querySelector('a[href], button:not([tabindex="-1"])')?.focus({ preventScroll: true });
     // The keyboard goes on at a neighbour instead of the top of the page.
     const moveFocus = row => {
-        const next = row.nextElementSibling ?? row.previousElementSibling;
-        if (row.contains(document.activeElement)) next?.querySelector('a[href], button:not([tabindex="-1"])')?.focus({ preventScroll: true });
+        if (row.contains(document.activeElement)) focusIn(row.nextElementSibling ?? row.previousElementSibling);
+    };
+    // After an undo it goes on at the row, which may only come back with the next re-render.
+    let restored = null;
+    const focusRestored = () => {
+        const row = restored ? rowOf(restored) : null;
+        if (!row || row.hasAttribute('data-removed')) return;
+        restored = null;
+        if (document.activeElement === document.body) focusIn(row);
     };
 
     const offerUndo = undo => {
@@ -50,7 +61,7 @@
         button.type = 'button';
         button.className = 'btn btn--quiet';
         button.textContent = text('textUndo');
-        button.addEventListener('click', () => { if (undo()) el.remove(); });
+        button.addEventListener('click', () => { if (undo()) window.dao.dismissNotice(el); });
         action.append(button);
         body.append(words, action);
         el.append(body);
@@ -70,12 +81,14 @@
         if (!row || !say(true)) return; // nothing to take away, or the browser keeps nothing: a plain post
         e.preventDefault();
         e.stopImmediatePropagation();
+        restored = null;
         removedHere.set(path, { page: location.pathname, drop: dropOf(form) });
         try { (e.submitter ?? form).closest('[popover]:popover-open')?.hidePopover(); } catch { /* no popover support */ }
         moveFocus(row);
         hide(row, 'now');
         offerUndo(() => {
             if (!say(false)) return false;
+            restored = id;
             show(rowOf(id));
             return true;
         });
@@ -99,6 +112,9 @@
         e.preventDefault();
         window.dao.refresh(path ? removedHere.get(path).drop : dropOf(form));
     });
-    window.Blazor?.addEventListener('enhancedload', hideWaiting);
+    window.Blazor?.addEventListener('enhancedload', () => {
+        hideWaiting();
+        focusRestored();
+    });
     hideWaiting();
 })();

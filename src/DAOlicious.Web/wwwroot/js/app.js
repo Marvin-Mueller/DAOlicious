@@ -93,9 +93,13 @@
     document.addEventListener('toggle', e => { if (e.newState === 'closed') sinkToast(); }, true); // does not bubble
     document.addEventListener('animationend', e => {
         if (e.animationName !== 'toast-out' || !e.target.matches('.notice--client')) return;
-        if (keptNotice === e.target) keptNotice = null;
-        e.target.remove();
+        dismissNotice(e.target);
     });
+    // Also out of a re-render on its way, which would put it back.
+    const dismissNotice = el => {
+        if (keptNotice === el) keptNotice = null;
+        el.remove();
+    };
     const showNotice = (el, button = null, keep = false) => {
         document.querySelectorAll('.notice--client').forEach(old => old.remove());
         if (button?.isConnected) (button.parentElement ?? button).before(el);
@@ -132,6 +136,7 @@
 
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
     window.dao.showNotice = showNotice; // js/remove-undo.js: "Entfernt · Rückgängig"
+    window.dao.dismissNotice = dismissNotice;
 
     const failed = () => {
         if (!document.querySelector(busy)) return;

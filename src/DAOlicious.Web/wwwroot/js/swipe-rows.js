@@ -18,41 +18,61 @@
         },
     ];
     const settle = new WeakMap();
-    const swipes = new WeakSet();
+    const swipes = new WeakSet(); // rows the last touch swiped far enough, until they come to rest
+    let touched = []; // rows under the finger: while it is down they have not come to rest
     let start = null;
 
+    // A sheet opened from a row sits inside it, but a swipe in there does not mean the row.
+    const kindsAt = target => kinds.map(kind => ({ kind, row: target.closest(kind.row) }))
+        .filter(({ row }) => row && !row.contains(target.closest('[popover]')));
+
     const landed = (row, kind) => {
+        const meant = swipes.delete(row);
         const under = row.querySelector(`:scope > ${kind.under}`);
         if (!under || Math.abs(row.scrollLeft) < under.offsetWidth - 2) return;
-        const meant = swipes.delete(row);
         row.scrollLeft = 0;
         if (meant) kind.act(row, under);
     };
 
+    const settleSoon = (row, kind) => {
+        clearTimeout(settle.get(row));
+        if (touched.some(t => t.row === row)) return; // checked once the finger lifts
+        settle.set(row, setTimeout(() => landed(row, kind), 140));
+    };
+
     document.addEventListener('touchstart', e => {
         const target = e.target instanceof Element && e.touches.length === 1 ? e.target : null;
-        start = target ? { target, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        start = target ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        if (!target) return;
+        touched = kindsAt(target);
+        for (const { row } of touched) {
+            clearTimeout(settle.get(row));
+            swipes.delete(row);
+        }
     }, { passive: true });
 
-    document.addEventListener('touchend', e => {
-        const touch = e.changedTouches[0];
-        if (!start || !touch) return;
-        const dx = touch.clientX - start.x;
-        const dy = Math.abs(touch.clientY - start.y);
-        if (Math.abs(dx) > 24 && Math.abs(dx) > 2 * dy) {
-            const kind = kinds.find(k => k.to === Math.sign(dx));
-            const row = start.target.closest(kind.row);
-            if (row) swipes.add(row);
+    const lifted = e => {
+        if (e.touches.length > 0) return;
+        const rows = touched;
+        const touch = e.type === 'touchend' ? e.changedTouches[0] : null;
+        if (start && touch) {
+            const dx = touch.clientX - start.x;
+            const dy = Math.abs(touch.clientY - start.y);
+            const swiped = Math.abs(dx) > 24 && Math.abs(dx) > 2 * dy ? rows.find(({ kind }) => kind.to === Math.sign(dx)) : null;
+            if (swiped) swipes.add(swiped.row);
         }
+        touched = [];
         start = null;
-    }, { passive: true });
+        // The row may rest on its underlay already, with no scroll event to come.
+        rows.forEach(({ row, kind }) => settleSoon(row, kind));
+    };
+    document.addEventListener('touchend', lifted, { passive: true });
+    document.addEventListener('touchcancel', lifted, { passive: true });
 
     // Debounced scroll instead of scrollend: older iOS versions do not fire scrollend.
     document.addEventListener('scroll', e => {
         const row = e.target;
         const kind = row instanceof Element ? kinds.find(k => row.matches(k.row)) : null;
-        if (!kind) return;
-        clearTimeout(settle.get(row));
-        settle.set(row, setTimeout(() => landed(row, kind), 140));
+        if (kind) settleSoon(row, kind);
     }, { capture: true, passive: true });
 })();

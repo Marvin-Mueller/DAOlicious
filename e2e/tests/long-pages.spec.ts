@@ -46,8 +46,8 @@ async function scrollTo(page: Page, row: Row): Promise<number> {
 /** Playwright's own click may scroll first (e.g. while the page still slides in), which would move the row under test. */
 const tapInPlace = (button: Row) => button.evaluate((el: HTMLElement) => el.click());
 
-// "Löschen" waits in each entry's "⋯" sheet; a script click reaches it there without opening the sheet.
-const deleteButtons = (day: Row) => day.getByRole('button', { name: /^Eintrag löschen: Pochiertes Hähnchen/, includeHidden: true });
+// "Entfernen" waits in each entry's "⋯" sheet; a script click reaches it there without opening the sheet.
+const deleteButtons = (day: Row) => day.getByRole('button', { name: /^Eintrag entfernen: Pochiertes Hähnchen/, includeHidden: true });
 
 test('Long diary: far days are skipped; back, reload and delete keep the entry in place', async ({ page }, testInfo) => {
   await withLongDiary(page, `Lang ${testInfo.project.name} ${testInfo.repeatEachIndex}`, async days => {
