@@ -7,7 +7,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// "Take one portion out" picked for a recipe (docs/plans/split-portion.md stage 2b): the store keeps
+/// "Take one portion out" picked for a recipe (docs/features/split-portion.md): the store keeps
 /// one choice per line, the household's reader carries it on the detail, and the adapted
 /// ingredient list shows the original for the others plus the separate portion.
 /// </summary>

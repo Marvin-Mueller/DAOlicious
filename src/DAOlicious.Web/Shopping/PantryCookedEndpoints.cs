@@ -30,8 +30,16 @@ public static class PantryCookedEndpoints
         ArgumentNullException.ThrowIfNull(audience);
         var recipe = stored.EvaluatedFor(audience.Settings);
         var factor = Portions.Factor(servings ?? recipe.Servings, audience.Portions);
-        var adapted = RecipeVersion.AsWritten(version) ? null : AdaptedRecipe.For(recipe, factor);
-        return Pantry.Cooked(recipe, factor, adapted);
+        if (RecipeVersion.AsWritten(version))
+        {
+            return Pantry.Cooked(recipe, factor, null);
+        }
+
+        var splits = SplitLines.Picked(recipe, audience.People, audience.Guests);
+        var takenOut = IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Index()
+            .Where(m => m.Item is not null && splits.ContainsKey(m.Item))
+            .ToDictionary(m => m.Index, m => new PortionTakenOut(splits[m.Item!].Share, splits[m.Item!].Portion));
+        return Pantry.Cooked(recipe, factor, AdaptedView.For(recipe, audience.People, factor, audience.Guests).Swaps, takenOut);
     }
 
     /// <summary>The pantry rows the cooked lines use, for the sheet (the save recomputes them under the lock).</summary>

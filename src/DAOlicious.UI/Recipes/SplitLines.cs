@@ -5,7 +5,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// A line whose portion the household takes out for this table (docs/plans/split-portion.md stage 2b).
+/// A line whose portion the household takes out for this table (docs/features/split-portion.md).
 /// </summary>
 /// <param name="Point">Step and kind of the split.</param>
 /// <param name="Affected">The people who get the separate portion.</param>
@@ -98,14 +98,48 @@ public static class SplitLines
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(split);
-        var how = split.Point.At switch
-        {
-            SplitKind.Dish => t["Split.Take.Dish", Names(split), flag.DisplayName],
-            SplitKind.Serve => t["Split.Take.Serve", Names(split), flag.DisplayName],
-            SplitKind.Pot or _ => t["Split.Take.Pot", Names(split), flag.DisplayName],
-        };
+        var how = TakeOut(t, split.Point.At, Names(split), flag.DisplayName);
         return split.Portion is null ? how : $"{how} {PortionText(t, line, flag, split, factor)}";
     }
+
+    /// <summary>"Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt.": how a portion stays without <paramref name="food"/>.</summary>
+    public static string TakeOut(Texts t, SplitKind at, string names, string food)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return at switch
+        {
+            SplitKind.Dish => t["Split.Take.Dish", names, food],
+            SplitKind.Serve => t["Split.Take.Serve", names, food],
+            SplitKind.Pot or _ => t["Split.Take.Pot", names, food],
+        };
+    }
+
+    /// <summary>
+    /// Whether the split's step exists in a text of <paramref name="steps"/> steps, so the step can say
+    /// when to take the portion out; otherwise its ingredient line has to.
+    /// </summary>
+    public static bool SaidAtStep(PickedSplit split, int steps)
+    {
+        ArgumentNullException.ThrowIfNull(split);
+        return split.Point.Step >= 1 && split.Point.Step <= steps;
+    }
+
+    /// <summary>What to take out before <paramref name="step"/> (1-based), one text per split line in list order.</summary>
+    /// <param name="t">Texts in the reader's language.</param>
+    /// <param name="lines">The recipe's lines.</param>
+    /// <param name="marks">Per line, the flag it shows (<see cref="IngredientMarks.Match"/>).</param>
+    /// <param name="splits">The picked splits per flag.</param>
+    /// <param name="step">The step about to be cooked.</param>
+    /// <param name="factor">What the amounts are multiplied by.</param>
+    public static IEnumerable<string> TakeOutAt(
+        Texts t, IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<FlaggedIngredientDto?> marks,
+        IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> splits, int step, double factor) =>
+        from marked in lines.Index()
+        let flag = marks[marked.Index]
+        where flag is not null && splits.ContainsKey(flag)
+        let split = splits[flag]
+        where split.Point.Step == step
+        select TakeOutText(t, marked.Item, flag, split, factor);
 
     /// <summary>The affected people's names, as the split line and its portion name them.</summary>
     public static string Names(PickedSplit split)

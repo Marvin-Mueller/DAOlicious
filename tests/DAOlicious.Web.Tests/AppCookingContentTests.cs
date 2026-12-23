@@ -62,6 +62,61 @@ public sealed partial class AppCookingContentTests
     }
 
     [Fact]
+    public async Task PortionTakenOut_IsSaidAtItsStep_AndTheLineIsTheOthers()
+    {
+        var (recipe, parameters) = SplitPasta(step: 2);
+
+        var html = await RenderAsync(recipe, parameters);
+        var steps = html.Split("data-step>");
+
+        Assert.DoesNotContain("data-cook-portion>", steps[1] + steps[2], StringComparison.Ordinal);
+        Assert.Contains("Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt. Für Robin: 75 g Kokosmilch statt Crème fraîche.", steps[3], StringComparison.Ordinal);
+        Assert.Contains("Die Portion für Lena abnehmen, bevor Oliven dazukommt.", steps[3], StringComparison.Ordinal);
+        Assert.True(steps[3].IndexOf("data-cook-portion", StringComparison.Ordinal) < steps[3].IndexOf("cook-step__text", StringComparison.Ordinal));
+        foreach (var screen in new[] { steps[1], steps[3] })
+        {
+            Assert.Contains("data-cook-portion-line", screen, StringComparison.Ordinal);
+            Assert.Contains("150", screen, StringComparison.Ordinal);
+            Assert.DoesNotContain("225", screen, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task PortionTakenOut_AStepTheTextDoesNotHave_IsSaidAtTheLine()
+    {
+        var (recipe, parameters) = SplitPasta(step: 9);
+
+        var html = await RenderAsync(recipe, parameters);
+
+        Assert.DoesNotContain("data-cook-portion>", html, StringComparison.Ordinal);
+        Assert.Contains("Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt. Für Robin: 75 g", html, StringComparison.Ordinal);
+    }
+
+    private static (RecipeDetail Recipe, Dictionary<string, object?> Parameters) SplitPasta(int step)
+    {
+        var eatsAll = new IntoleranceSettings(false, false, true);
+        var coconut = new SubstitutionDto("Kokosmilch", "Any", "Acceptable", "", Remaining: new LoadDto("WellTolerated", false, "None", [], []));
+        PersonProfile[] people = [new("a", "Alex", eatsAll), new("r", "Robin", new(false, true, true)), new("l", "Lena", eatsAll) { Dislikes = ["Oliven"] }];
+        var recipe = (TestData.MakeDetail(TestData.ValidId, Verdict.Yellow) with
+        {
+            Ingredients =
+            [
+                new RecipeIngredientDto("225 g Crème fraîche", "crème fraîche", 225, "g", "Supporting", Split: new SplitPoint(step, SplitKind.Pot)),
+                new RecipeIngredientDto("Oliven", "olive", null, null, "Supporting", Split: new SplitPoint(step, SplitKind.Pot)),
+            ],
+            Flags = [new FlaggedIngredientDto("Crème fraîche", "Supporting", "WellTolerated", [], false, "High", coconut,
+                Contains: ["Milk"], Alternatives: [coconut], CanonicalName: "crème fraîche")],
+            Instructions = ["Pasta kochen.", "Crème fraîche und Oliven einrühren."],
+            SplitPicks = ["crème fraîche", "olive"],
+        }).EvaluatedFor([.. people.Select(p => p.Settings)]);
+        return (recipe, new()
+        {
+            [nameof(CookingContent.Splits)] = SplitLines.Picked(recipe, people),
+            [nameof(CookingContent.TasteSplits)] = TasteSplits.For(recipe, people),
+        });
+    }
+
+    [Fact]
     public void Chrome_KeepsTheScreenOn_AndOffersATimer()
     {
         var chrome = CookChrome.For(Texts.For(UiLanguage.German), "Shakshuka").ForApp();
@@ -70,7 +125,7 @@ public sealed partial class AppCookingContentTests
         Assert.Equal(new ChromePress(CookChrome.TimerButton), Assert.Single(chrome.Actions).Action);
     }
 
-    private static async Task<string> RenderAsync(RecipeDetail recipe)
+    private static async Task<string> RenderAsync(RecipeDetail recipe, Dictionary<string, object?>? more = null)
     {
         var texts = Texts.For(UiLanguage.German);
         await using var services = new ServiceCollection()
@@ -80,7 +135,7 @@ public sealed partial class AppCookingContentTests
         await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
         return await renderer.Dispatcher.InvokeAsync(async () =>
         {
-            var root = await renderer.RenderComponentAsync<CookingContent>(ParameterView.FromDictionary(new Dictionary<string, object?>
+            var root = await renderer.RenderComponentAsync<CookingContent>(ParameterView.FromDictionary(new Dictionary<string, object?>(more ?? [])
             {
                 [nameof(CookingContent.Recipe)] = recipe,
                 [nameof(CookingContent.RecipeUrl)] = $"/recipe/{recipe.Id}",

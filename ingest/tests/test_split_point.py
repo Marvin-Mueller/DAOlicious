@@ -1,4 +1,4 @@
-"""Tests for split_point.py (ADR 0076, plan split-portion stage 1)."""
+"""Tests for split_point.py (ADR 0076, features/split-portion.md)."""
 
 from __future__ import annotations
 

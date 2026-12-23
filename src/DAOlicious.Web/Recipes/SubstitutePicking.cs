@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Recipes;
 /// <summary>
 /// "Für dieses Rezept nehmen" (docs/features/substitutes.md decision 7): the endpoints that keep
 /// another stored substitute of an ingredient for one recipe, or one portion taken out
-/// (docs/plans/split-portion.md stage 2b), or go back to the suggestion.
+/// (docs/features/split-portion.md), or go back to the suggestion.
 /// </summary>
 public static class SubstitutePicking
 {
@@ -41,19 +41,13 @@ public static class SubstitutePicking
     }
 
     /// <summary>
-    /// Whether "take one portion out" can be kept for this ingredient of the recipe: it is a flag of
-    /// the recipe and every line of it carries a split point (ADR 0076). Who is affected depends on
+    /// Whether "take one portion out" can be kept for this ingredient of the recipe: every line of
+    /// it carries a split point (ADR 0076) and none is load-bearing. A line without a flag counts too: somebody may just not like it. Who is affected depends on
     /// "Today for", so the pick is kept for the line and applies whenever the table allows a split.
     /// </summary>
     internal static bool CanSplit(RecipeDetail recipe, string original)
     {
-        var flag = recipe.Flags.FirstOrDefault(f => string.Equals(SubstituteRanking.OriginalKey(f), original, StringComparison.OrdinalIgnoreCase));
-        if (flag?.CanonicalName is not { Length: > 0 } name)
-        {
-            return false;
-        }
-
-        var lines = recipe.Ingredients.Where(l => string.Equals(l.CanonicalName, name, StringComparison.OrdinalIgnoreCase)).ToList();
-        return lines.Count > 0 && lines.All(l => l.Split is not null);
+        var lines = original.Length == 0 ? [] : recipe.Ingredients.Where(l => string.Equals(l.CanonicalName, original, StringComparison.OrdinalIgnoreCase)).ToList();
+        return lines.Count > 0 && lines.All(l => l.Split is not null && !string.Equals(l.Role, "Defining", StringComparison.OrdinalIgnoreCase));
     }
 }

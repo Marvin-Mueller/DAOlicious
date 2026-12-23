@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// "One pot, two portions" (ADR 0076, docs/plans/split-portion.md): the split is offered only for
+/// "One pot, two portions" (ADR 0076, docs/features/split-portion.md): the split is offered only for
 /// a line with a split point that concerns part of the table, never for a load-bearing line and
 /// never across an allergy.
 /// </summary>

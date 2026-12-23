@@ -1,0 +1,27 @@
+@* One choice per line (docs/features/split-portion.md): kept for the recipe, it replaces a substitute
+   pick of the line and shows in the ingredient list, the shopping list and the cooking mode. *@
+<form class="split-offer__pick" method="post" action="/recipes/choose-split" data-enhance>
+    <AntiforgeryToken />
+    <input type="hidden" name="recipeId" value="@RecipeId" />
+    <input type="hidden" name="original" value="@Original" />
+    <input type="hidden" name="split" value="@(Picked ? "false" : "true")" />
+    @if (Picked)
+    {
+        <span>@T["Split.Picked"]</span>
+        <button type="submit" class="btn btn--quiet" data-testid="split-unpick">@T["Split.Unpick"]</button>
+    }
+    else
+    {
+        <button type="submit" class="btn btn--secondary" data-testid="split-pick">@T["Split.Pick"]</button>
+    }
+</form>
+
+@code {
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Canonical name of the line the choice is kept for.</summary>
+    [Parameter, EditorRequired] public string Original { get; set; } = "";
+
+    /// <summary>The household takes this portion out for the recipe.</summary>
+    [Parameter] public bool Picked { get; set; }
+}

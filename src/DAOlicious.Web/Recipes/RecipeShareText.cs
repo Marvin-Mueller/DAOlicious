@@ -22,7 +22,7 @@ public static class RecipeShareText
     /// changed lines and its steps replace the recipe's, so the text says what the page says.
     /// <paramref name="book"/> is the cookbook it comes from (docs/features/cookbook-pages.md): the text then names the
     /// book instead of the steps, which stay in the book.
-    /// <paramref name="split"/> renders a line whose portion is taken out (docs/plans/split-portion.md)
+    /// <paramref name="split"/> renders a line whose portion is taken out (docs/features/split-portion.md)
     /// as the adapted page shows it, or null for any other line.
     /// </summary>
     public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,

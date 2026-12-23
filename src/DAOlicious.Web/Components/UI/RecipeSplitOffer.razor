@@ -1,7 +1,7 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
 
-@* "One pot, two portions" (docs/plans/split-portion.md, ADR 0076): when the line concerns only
+@* "One pot, two portions" (docs/features/split-portion.md, ADR 0076): when the line concerns only
    part of the table and goes in late, the affected people's portion can be taken out before it
    goes in. Offered next to the substitute, never instead of it; the traffic light stays as it is. *@
 @if (Offer is { } offer)
@@ -22,23 +22,7 @@
     </p>
     @if (RecipeId.Length > 0)
     {
-        @* One choice per line (docs/plans/split-portion.md stage 2b): kept for the recipe, it replaces a
-           substitute pick of the line and shows in the ingredient list and the shopping list. *@
-        <form class="split-offer__pick" method="post" action="/recipes/choose-split" data-enhance>
-            <AntiforgeryToken />
-            <input type="hidden" name="recipeId" value="@RecipeId" />
-            <input type="hidden" name="original" value="@SubstituteRanking.OriginalKey(Flag)" />
-            <input type="hidden" name="split" value="@(Picked ? "false" : "true")" />
-            @if (Picked)
-            {
-                <span>@T["Split.Picked"]</span>
-                <button type="submit" class="btn btn--quiet" data-testid="split-unpick">@T["Split.Unpick"]</button>
-            }
-            else
-            {
-                <button type="submit" class="btn btn--secondary" data-testid="split-pick">@T["Split.Pick"]</button>
-            }
-        </form>
+        <SplitPickForm RecipeId="@RecipeId" Original="@SubstituteRanking.OriginalKey(Flag)" Picked="Picked" />
     }
 }
 

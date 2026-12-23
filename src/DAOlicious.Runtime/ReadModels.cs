@@ -164,7 +164,7 @@ public sealed record RecipeDetail(
     IReadOnlyList<IngredientFind>? Finds = null,
     /// <summary>
     /// Ingredients (canonical names) whose portion the household takes out for this recipe
-    /// (docs/plans/split-portion.md stage 2b), set by the household's reader; null = none. Applies
+    /// (docs/features/split-portion.md), set by the household's reader; null = none. Applies
     /// only where <c>RecipeEvaluation.SplitOfferFor</c> offers a split for the table.
     /// </summary>
     IReadOnlyList<string>? SplitPicks = null);

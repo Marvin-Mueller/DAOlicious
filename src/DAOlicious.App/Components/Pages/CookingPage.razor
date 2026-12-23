@@ -8,6 +8,7 @@
 {
     <FrameBars Chrome="_chrome" />
     <CookingContent Recipe="recipe" Factor="_shown.Factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
+                    Splits="_splits" TasteSplits="_tasteSplits"
                     RecipeUrl="@($"{RecipeUrl}{Query}")" CookUrl="@($"{RecipeUrl}/cook{Query}")" SwapHref="SwapHref">
         <Tools>
             @* The native bar's clock presses it. *@
@@ -22,6 +23,8 @@
     private AdaptedRecipe? _adapted;
     private IReadOnlyList<string> _leftOut = [];
     private IReadOnlySet<int> _leftOutLines = new HashSet<int>();
+    private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
+    private IReadOnlyList<TasteSplit> _tasteSplits = [];
     private PageChrome? _chrome;
 
     [Parameter] public string Id { get; set; } = "";
@@ -39,11 +42,14 @@
         _shown = Recipes.Find(Id, original: _version == RecipeVersion.Original);
         _chrome = _shown is null ? null : CookChrome.For(T, _shown.Recipe.Title);
         var adapted = RecipeVersion.AsWritten(_version) ? null : _shown;
-        _adapted = adapted is null ? null : AdaptedRecipe.For(adapted.Recipe, adapted.Factor);
-        _leftOut = adapted is null ? [] : LeftOutLines.NamesOf(adapted.Recipe);
-        _leftOutLines = adapted is null
-            ? new HashSet<int>()
-            : LeftOutLines.IndexesOf(adapted.Recipe, SplitLines.Picked(adapted.Recipe, adapted.Party.People, adapted.Guests).Keys);
+        var view = adapted is null ? AdaptedView.None : AdaptedView.For(adapted.Recipe, adapted.Party.People, adapted.Factor, adapted.Guests);
+        _adapted = view.Swaps;
+        _leftOut = view.LeftOutNames;
+        _splits = adapted is null
+            ? new Dictionary<FlaggedIngredientDto, PickedSplit>()
+            : SplitLines.Picked(adapted.Recipe, adapted.Party.People, adapted.Guests);
+        _tasteSplits = adapted is null ? [] : [.. TasteSplits.For(adapted.Recipe, adapted.Party.People).Where(s => s.Picked)];
+        _leftOutLines = adapted is null ? new HashSet<int>() : LeftOutLines.IndexesOf(adapted.Recipe, _splits.Keys);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

@@ -20,6 +20,11 @@ public sealed record PantryUse(
     public bool UsedUp => !Unclear && Left.Count == 0;
 }
 
+/// <summary>A line one portion goes without (docs/features/split-portion.md), as far as the pantry cares.</summary>
+/// <param name="Share">The portion's share of the dish (0 to 1).</param>
+/// <param name="Portion">What the portion gets instead; null = nothing.</param>
+public sealed record PortionTakenOut(double Share, SubstitutionDto? Portion);
+
 public static partial class Pantry
 {
     /// <summary>
@@ -63,9 +68,12 @@ public static partial class Pantry
     /// kept, unlike buying), with the substitute in place of the original only where
     /// <paramref name="adapted"/> changed the line (amount × its ratio). Null
     /// <paramref name="adapted"/> = cooked as written (chosen, Red, or nothing to adapt).
+    /// A line in <paramref name="takenOut"/> (by its index) is used for the others' share only, and the
+    /// portion's substitute for the rest.
     /// No shopping hints: no extra substitute of a partial swap, no entry for a flag without a line.
     /// </summary>
-    public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail recipe, double factor, AdaptedRecipe? adapted)
+    public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail recipe, double factor, AdaptedRecipe? adapted,
+        IReadOnlyDictionary<int, PortionTakenOut>? takenOut = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         var entries = new List<ShoppingEntry>(recipe.Ingredients.Count);
@@ -73,15 +81,33 @@ public static partial class Pantry
         {
             var line = recipe.Ingredients[i];
             var unit = string.IsNullOrWhiteSpace(line.Unit) ? null : line.Unit.Trim();
+            // The cooked form of the same food is the food itself, so the whole line was used.
+            if (takenOut?.GetValueOrDefault(i) is { Portion: not { Cooks: true } } split)
+            {
+                entries.Add(Used(ShoppingList.NameOf(line), Portions.Scale(line.Amount, unit, factor * (1 - split.Share)), unit));
+                if (split.Portion is { ToDisplay.Length: > 0 } portion)
+                {
+                    var own = portion.MeasureFor(unit, line.Amount);
+                    entries.Add(Used(portion.ToDisplay, Portions.Scale(line.Amount, own.Unit, factor * split.Share * own.Ratio), own.Unit));
+                }
+
+                continue;
+            }
+
             var swap = adapted?.LineAt(i) is { } changed ? adapted.Swaps.FirstOrDefault(s => s.Original == changed.Original) : null;
             var name = swap?.Substitute ?? ShoppingList.NameOf(line);
             // A substitute in its own unit ("¾ TL Agar-Agar" for "6 Blatt Gelatine") is used in that unit.
             var measure = swap?.MeasureFor(unit, line.Amount) ?? new SubstituteMeasure(1.0, unit, null);
             var amount = Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio);
-            entries.Add(new ShoppingEntry("", name, amount, measure.Unit, null, [], false, recipe.Id, recipe.Title, false));
+            entries.Add(Used(name, amount, measure.Unit));
         }
 
         return entries;
+
+        ShoppingEntry Used(string name, double? amount, string? unit)
+        {
+            return new("", name, amount, unit, null, [], false, recipe.Id, recipe.Title, false);
+        }
     }
 
     /// <summary>

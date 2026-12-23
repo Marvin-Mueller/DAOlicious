@@ -164,6 +164,7 @@ else
                         </li>
                     }
                 </ul>
+                <RecipeTasteSplits RecipeId="@_recipe.Id" Splits="_tasteSplits" />
                 <p class="hint">@(_tastes.Any(t => t.Note.Hot) ? T["Recipe.Taste.HotHint"] : T["Recipe.Taste.Hint"])</p>
             </section>
         }
@@ -307,6 +308,7 @@ else
     private ActiveAudience _audience = null!;
     private List<RecipePeopleLabel.Person> _perPerson = [];
     private List<(TasteNote Note, string Line)> _tastes = [];
+    private IReadOnlyList<Recipes.TasteSplit> _tasteSplits = [];
     private IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? _suspects;
 
     private DAOlicious.Data.RecipeDetail? _recipe;
@@ -406,6 +408,7 @@ else
             _extras    = Extras.Get(Id);
             (_perPerson, _verdictPeople) = PerPerson(stored);
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
+            _tasteSplits = _recipe is null ? [] : Recipes.TasteSplits.For(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);

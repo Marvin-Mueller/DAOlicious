@@ -163,6 +163,30 @@ public sealed class PantryCookedTests
     }
 
     [Fact]
+    public void Cooked_APortionTakenOut_UsesBothAmounts()
+    {
+        var recipe = Gratin();
+        var portion = recipe.Flags[0].SuggestedSubstitution! with { Ratio = 2 };
+
+        var lines = Pantry.Cooked(recipe, 1, null, new Dictionary<int, PortionTakenOut> { [1] = new(0.25, portion) });
+        var without = Pantry.Cooked(recipe, 1, null, new Dictionary<int, PortionTakenOut> { [1] = new(0.25, null) });
+
+        Assert.Equal([("Kartoffeln", 800.0), ("Sahne", 150.0), ("Laktosefreie Sahne", 100.0)], lines.Select(l => (l.Name, l.Amount!.Value)));
+        Assert.Equal([("Kartoffeln", 800.0), ("Sahne", 150.0)], without.Select(l => (l.Name, l.Amount!.Value)));
+    }
+
+    [Fact]
+    public void Cooked_APortionWithTheCookedForm_UsesTheWholeLine()
+    {
+        var recipe = Gratin();
+        var cooked = recipe.Flags[0].SuggestedSubstitution! with { Cooks = true };
+
+        var lines = Pantry.Cooked(recipe, 1, null, new Dictionary<int, PortionTakenOut> { [1] = new(0.5, cooked) });
+
+        Assert.Equal([("Kartoffeln", 800.0), ("Sahne", 200.0)], lines.Select(l => (l.Name, l.Amount!.Value)));
+    }
+
+    [Fact]
     public void TakeOut_AnUnclearRowNotTicked_CountsAsOpened()
     {
         var pantry = new[] { Row("Butter", new PantryAmount(250, "g")) };

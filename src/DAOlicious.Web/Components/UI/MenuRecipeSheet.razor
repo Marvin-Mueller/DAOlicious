@@ -173,15 +173,10 @@
     // The step adds the line for everyone, so whoever cooks from paper reads it there. A written
     // version has its own steps, the split's step number is the original's: its line says it.
     private bool SaidAtStep(PickedSplit split) =>
-        Entry.Written is null && split.Point.Step >= 1 && split.Point.Step <= Entry.Text.Instructions.Count;
+        Entry.Written is null && SplitLines.SaidAtStep(split, Entry.Text.Instructions.Count);
 
     private IEnumerable<string> SplitsAt(int step) =>
-        from marked in Entry.Text.Ingredients.Index()
-        let flag = _marks[marked.Index]
-        where flag is not null && Entry.Splits.ContainsKey(flag)
-        let split = Entry.Splits[flag]
-        where SaidAtStep(split) && split.Point.Step == step
-        select SplitLines.TakeOutText(T, marked.Item, flag, split, Entry.Factor);
+        Entry.Written is null ? SplitLines.TakeOutAt(T, Entry.Text.Ingredients, _marks, Entry.Splits, step, Entry.Factor) : [];
 
     private RenderFragment Ingredients => __builder =>
     {

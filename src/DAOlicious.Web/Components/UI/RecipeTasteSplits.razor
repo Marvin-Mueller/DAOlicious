@@ -1,0 +1,20 @@
+@using DAOlicious.Web.Recipes
+
+@* The portion to take out for a dislike or "likes it mild", under the taste notes: chosen here, the
+   cooking mode says so at the step (docs/features/split-portion.md). *@
+@foreach (var split in Splits)
+{
+    <div data-taste-split>
+        <p class="partial-swap">
+            <Icon Name="users" />
+            <span>@SplitLines.TakeOut(T, split.Point.At, split.Names, split.Food)</span>
+        </p>
+        <SplitPickForm RecipeId="@RecipeId" Original="@split.Original" Picked="split.Picked" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    [Parameter, EditorRequired] public IReadOnlyList<TasteSplit> Splits { get; set; } = [];
+}

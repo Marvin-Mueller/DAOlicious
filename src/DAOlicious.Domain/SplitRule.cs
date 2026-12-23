@@ -22,7 +22,7 @@ public enum SplitKind
 public sealed record SplitPoint(int Step, SplitKind At);
 
 /// <summary>
-/// "Take one portion out" for a line that concerns part of the table (docs/plans/split-portion.md).
+/// "Take one portion out" for a line that concerns part of the table (docs/features/split-portion.md).
 /// </summary>
 /// <param name="Point">Step and kind of the split.</param>
 /// <param name="Affected">Positions in the audience who get the separate portion.</param>

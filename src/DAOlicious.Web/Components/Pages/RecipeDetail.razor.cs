@@ -115,7 +115,7 @@ public partial class RecipeDetail
 
     /// <summary>
     /// Split lines for the share text, as the adapted ingredient list shows them; none for the
-    /// original or a written version (docs/plans/split-portion.md).
+    /// original or a written version (docs/features/split-portion.md).
     /// </summary>
     private Func<DAOlicious.Data.RecipeIngredientDto, DAOlicious.Data.FlaggedIngredientDto, string?>? SplitShareFor(string? version)
     {

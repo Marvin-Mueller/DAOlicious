@@ -29,7 +29,7 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
         WithSplits(id, Ordered(id, detail, language, germanText));
 
     /// <summary>
-    /// "Take one portion out" (docs/plans/split-portion.md stage 2b) rides on the detail, so every
+    /// "Take one portion out" (docs/features/split-portion.md) rides on the detail, so every
     /// reader that builds the list or the lines from it applies the same choice.
     /// </summary>
     private RecipeDetail? WithSplits(string id, RecipeDetail? detail) =>

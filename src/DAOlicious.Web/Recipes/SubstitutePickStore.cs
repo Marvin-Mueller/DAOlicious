@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Original">Canonical name of the replaced ingredient (<c>sahne</c>).</param>
 /// <param name="Substitute">German display name of the picked substitute, as the ingest stores it; empty for a split.</param>
 /// <param name="Split">
-/// "Take one portion out" instead of a substitute for everyone (docs/plans/split-portion.md stage 2b):
+/// "Take one portion out" instead of a substitute for everyone (docs/features/split-portion.md):
 /// the others eat the original, the affected people's portion is kept apart. One choice per line,
 /// so a split replaces a substitute pick and the other way round. Older files have no such field.
 /// </param>

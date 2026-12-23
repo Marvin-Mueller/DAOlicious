@@ -4,7 +4,7 @@ import { deletePerson, formPost, ownPerson } from './diary-person';
 // Both tests use the demo pasta, and the pick is household state: one after the other.
 test.describe.configure({ mode: 'serial' });
 
-// "One pot, two portions" (docs/plans/split-portion.md, ADR 0076): with someone at the table who
+// "One pot, two portions" (docs/features/split-portion.md, ADR 0076): with someone at the table who
 // eats everything, the crème fraîche of the demo pasta concerns only the person who avoids lactose, and it
 // goes in at step 4, so the "why?" sheet offers to take that portion out before, with the substitute
 // that works for that person only (lactose-free; the others keep the original). Fresh household;
@@ -37,7 +37,7 @@ test('Recipe: the why sheet offers to take one portion out before a late line', 
   }
 });
 
-// "Take a portion out" picked for a recipe (docs/plans/split-portion.md stage 2b): in the "why?"
+// "Take a portion out" picked for a recipe (docs/features/split-portion.md): in the "why?"
 // sheet of the demo pasta's crème fraîche, "So machen" keeps the split for this recipe; the adapted
 // ingredient list then shows the crème fraîche for the others plus the portion with its substitute,
 // the shopping list buys both, and "Wieder für alle gleich" goes back. Fresh household: the pick,
@@ -81,6 +81,23 @@ test('Recipe: take a portion out for this recipe, list and shopping follow', asy
     const items = page.locator('.shop-item, li', { hasText: /Crème fraîche/ });
     await expect(items.filter({ hasText: `statt Crème fraîche, für ${robin}` }).first()).toBeVisible();
 
+    // The cooking mode says it at step 4, before the step's text, and only there.
+    await page.goto(`/recipe/${recipeId}/cook`);
+    const prepared = page.locator('#schritt-0 .shop-item', { hasText: 'Crème fraîche' });
+    await expect(prepared.locator('[data-cook-portion-line]')).toContainText(`Für ${robin}:`);
+    for (let step = 1; step <= 4; step++) {
+      await page.locator('.cook-step.is-current [data-cook-go]').last().click();
+      await expect(page.locator(`#schritt-${step}`)).toHaveClass(/is-current/);
+      await expect(page.locator(`#schritt-${step} [data-cook-portion]`)).toHaveCount(step === 4 ? 1 : 0);
+    }
+    await expect(page.locator('#schritt-4 [data-cook-portion]')).toContainText(`Die Portion für ${robin} abnehmen, bevor Crème fraîche dazukommt.`);
+    await expect(page.locator('#schritt-4 .cook-step__text mark')).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+    // The portion's substitute opens its sheet from the line.
+    await page.locator('#schritt-4 .cook-swap__open').first().click();
+    await expect(page.locator('.swap-sheet:popover-open')).toContainText('Laktosefreie Crème fraîche');
+    await page.keyboard.press('Escape');
+
     await page.goto(`/recipe/${recipeId}`);
     await page.locator('.ingredients__item', { hasText: 'Crème fraîche' }).locator('.ingredients__why').click();
     await afterPost(page, () => page.locator('.why-sheet:popover-open').getByTestId('split-unpick').click());
@@ -89,6 +106,45 @@ test('Recipe: take a portion out for this recipe, list and shopping follow', asy
     await formPost(page)('/recipes/choose-split', { recipeId, original: 'crème fraîche', split: 'false' });
     await formPost(page)('/shopping/remove-recipe', { recipeId });
     await deletePerson(page, robinId);
+    await deletePerson(page, alexId);
+  }
+  expect(errors).toEqual([]);
+});
+
+// The same for somebody who only dislikes the crème fraîche: chosen under "Geschmack", said while cooking.
+test('Recipe: take a portion out for a dislike, the cooking mode says when', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  const suffix = Date.now() % 100000;
+  const lena = `Mag nicht ${suffix}`;
+  const alex = `Alles ${suffix}`;
+  const { personId: lenaId } = await ownPerson(page, lena, { dislikes: 'Crème fraîche' });
+  const { personId: alexId } = await ownPerson(page, alex);
+  const recipeId = 'yellow-pasta-cremefraiche';
+  await formPost(page)('/recipes/choose-split', { recipeId, original: 'crème fraîche', split: 'false' });
+  try {
+    await page.context().addCookies([{ name: 'dao-fuer', value: encodeURIComponent(`${lenaId},${alexId}`), url: page.url() }]);
+    await page.goto(`/recipe/${recipeId}/cook`);
+    await expect(page.locator('[data-cook-portion]')).toHaveCount(0);
+
+    await page.goto(`/recipe/${recipeId}`);
+    const offer = page.locator('[data-taste-split]');
+    await expect(offer).toContainText(`Die Portion für ${lena} abnehmen, bevor Crème fraîche dazukommt.`);
+    await afterPost(page, () => offer.getByTestId('split-pick').click());
+    await expect(offer).toContainText('Für dieses Rezept gewählt.');
+    await expectNoHorizontalScroll(page);
+
+    await page.goto(`/recipe/${recipeId}/cook#schritt-4`);
+    await expect(page.locator('#schritt-4 [data-cook-portion]')).toContainText(`Die Portion für ${lena} abnehmen`);
+
+    await page.goto(`/recipe/${recipeId}`);
+    await afterPost(page, () => offer.getByTestId('split-unpick').click());
+    await expect(offer.getByTestId('split-pick')).toBeVisible();
+  } finally {
+    await formPost(page)('/recipes/choose-split', { recipeId, original: 'crème fraîche', split: 'false' });
+    await deletePerson(page, lenaId);
     await deletePerson(page, alexId);
   }
   expect(errors).toEqual([]);

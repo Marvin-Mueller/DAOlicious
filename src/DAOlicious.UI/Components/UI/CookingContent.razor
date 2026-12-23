@@ -72,6 +72,14 @@
                     }
                     @LabelTools
                 </p>
+                @if (screen.Part == 1)
+                {
+                    @* Before the text: the step itself adds the line for the others. *@
+                    foreach (var portion in PortionsBefore(screen.Step))
+                    {
+                        <p class="cook-step__note cook-step__note--first" data-cook-portion><Icon Name="users" /><span>@portion</span></p>
+                    }
+                }
                 <p class="cook-step__text">
                     @foreach (var part in StepTimers.Split(screen.Text))
                     {
@@ -157,6 +165,12 @@
     /// <summary>Positions of those lines: not to lay out or tick off here either.</summary>
     [Parameter] public IReadOnlySet<int> LeftOutLines { get; set; } = new HashSet<int>();
 
+    /// <summary>Lines whose portion is taken out for somebody (docs/features/split-portion.md); empty = as written or none.</summary>
+    [Parameter] public IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> Splits { get; set; } = new Dictionary<FlaggedIngredientDto, PickedSplit>();
+
+    /// <summary>The portions taken out for a dislike or "likes it mild", as chosen on the recipe page.</summary>
+    [Parameter] public IReadOnlyList<TasteSplit> TasteSplits { get; set; } = [];
+
     /// <summary>The recipe page, where the last screen leads back to.</summary>
     [Parameter, EditorRequired] public string RecipeUrl { get; set; } = "";
 
@@ -213,9 +227,26 @@
     {
         var line = Recipe.Ingredients[index];
         var flag = _marks[index];
+        if (flag is not null && Splits.GetValueOrDefault(flag) is { } split)
+        {
+            // The portion can get another substitute than the one that would suit everyone.
+            var own = flag with { SuggestedSubstitution = split.Portion };
+            var portion = SplitLines.SaidAtStep(split, Recipe.Instructions.Count)
+                ? SplitLines.PortionText(T, line, flag, split, Factor)
+                : SplitLines.TakeOutText(T, line, flag, split, Factor);
+            <CookLine Index="index" Line="line" Text="@SplitLines.OthersLine(line, split, Factor)" Flag="own" Portion="@portion"
+                      SwapSheet="@SwapSheet?.Invoke(own)" SwapHref="@(split.Portion == flag.SuggestedSubstitution ? SwapHref?.Invoke(flag) : null)" />
+            return;
+        }
+
         <CookLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)" Flag="flag" Adapted="Adapted?.LineAt(index)"
                   SwapSheet="@(flag is null ? null : SwapSheet?.Invoke(flag))" SwapHref="@(flag is null ? null : SwapHref?.Invoke(flag))" />
     };
+
+    /// <summary>What to take out before a step, first for what somebody does not tolerate, then for tastes.</summary>
+    private IEnumerable<string> PortionsBefore(int step) =>
+        SplitLines.TakeOutAt(T, Recipe.Ingredients, _marks, Splits, step, Factor)
+            .Concat(TasteSplits.Where(s => s.Point.Step == step).Select(s => SplitLines.TakeOut(T, s.Point.At, s.Names, s.Food)));
 
     /// <summary>Back and next as anchors, so they work without JavaScript; the last screen leads back to the recipe.</summary>
     private RenderFragment Nav(int n) => __builder =>

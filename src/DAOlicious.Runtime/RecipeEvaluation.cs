@@ -260,7 +260,7 @@ public static class RecipeEvaluation
 
     /// <summary>
     /// The split the household picked for a flag of the recipe (<see cref="RecipeDetail.SplitPicks"/>,
-    /// docs/plans/split-portion.md stage 2b) when this table allows it (<see cref="SplitOfferFor"/>),
+    /// docs/features/split-portion.md) when this table allows it (<see cref="SplitOfferFor"/>),
     /// with the affected people's share of the dish by their portion weights
     /// (<paramref name="weights"/>, one per person of <paramref name="audience"/>). The share is taken
     /// of <paramref name="total"/>, the portions the amount is scaled for: guests, freezer portions and
