@@ -2,8 +2,8 @@
 
 @* The six day factors as checkbox chips (docs/plans/diary-cofactors.md), shared by the day sheet
    and the complaint sheet so both ask the same question. *@
-<fieldset class="field" aria-describedby="@HintId">
-    <legend class="field__label">@Legend</legend>
+<fieldset class="field" aria-describedby="@HintId" data-day-bound="@DayBound">
+    <legend class="@LegendClass">@Legend</legend>
     <div class="chip-choices">
         @foreach (var factor in DiaryEntry.FactorKinds)
         {
@@ -21,6 +21,15 @@
 
     /// <summary>The question above the chips.</summary>
     [Parameter, EditorRequired] public string Legend { get; set; } = "";
+
+    /// <summary>Style of the question: a field label, or a section title where it heads the section.</summary>
+    [Parameter] public string LegendClass { get; set; } = "field__label";
+
+    /// <summary>
+    /// The chips save on their own (no submit button), so an old copy of the page from an earlier
+    /// day must turn them off like the buttons (sw.js disables data-day-bound).
+    /// </summary>
+    [Parameter] public bool DayBound { get; set; }
 
     /// <summary>Id of the hint that explains the chips, if any.</summary>
     [Parameter] public string? HintId { get; set; }

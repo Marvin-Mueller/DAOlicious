@@ -174,7 +174,7 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R6 Shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [x] R6 Diary head: report as a printer button on the title line, people segment with avatars, card "Wie geht es dir heute, …?" with "Gut · Mit Beschwerden" (marks today's answer), "+ Mahlzeit" under it; month review as a quiet link
 - [x] R6 Diary body: day strip, entries with photo and verdict chip, delete and Apple Health behind "⋯", no "Ohne Beschwerden" for today in the day row (the today card has "Gut"), month review and the phase offer at the end
-- [ ] R6 Diary "Was sonst war" as chips on the page for today (today: "Spielte noch etwas mit?" opens the sheet); hints panel is reworked in the overload pass
+- [x] R6 Diary "Was sonst war" as chips on the page for today, each tap saves; earlier days keep "Spielte noch etwas mit?" in their row; in the complaint sheet the day marks and the note are folded (open when today is marked); hints panel is reworked in the overload pass
 - [x] R6 Eating out (`auswaerts`): card as food label, questions folded (open in full screen and print), language chips, restaurant in one row, no sub-lines
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [x] R6 Edit recipe body: one row per ingredient and step, "+" and "×", paste spreads lines, one hint line (back bar still with the sub-pages below)
@@ -205,14 +205,14 @@ the "Nur im Prototyp" badge) are not built.
 
 **Motion**
 
-- [ ] R7 Tabs cross-fade and keep state (scroll position per tab)
-- [ ] R7 Tapping the active tab scrolls its page to the top (iOS convention); on a sub-page it goes back to the tab's root
-- [ ] R7 Push/pop slide with 28 % parallax and dim; interactive edge swipe back (35 % or flick)
-- [ ] R7 Card photo grows into the recipe photo; "Kochen" grows into cooking mode
-- [ ] R7 Sheets and menus spring from their origin; sheets drag down to close with velocity
-- [ ] R7 Segment knob slides; tab indicator pill follows leading edge first (it slides since PR 664, both edges together); press springs on glass buttons
+- [x] R7 Tabs cross-fade and keep state (scroll position per tab)
+- [x] R7 Tapping the active tab scrolls its page to the top (iOS convention); on a sub-page it goes back to the tab's root
+- [x] R7 Push/pop slide with 28 % parallax and dim; interactive edge swipe back (35 % or flick; installed app only, the browser has its own; the page before does not show under the finger, only the background)
+- [x] R7 Card photo grows into the recipe photo; "Kochen" grows into cooking mode
+- [ ] R7 Sheets and menus spring from their origin; sheets drag down to close with velocity (sheets rise with the prototype spring and drag down; menus from their origin open)
+- [ ] R7 Segment knob slides; tab indicator pill follows leading edge first (it slides since PR 664, both edges together); press springs on glass buttons (done: css/glass.css)
 - [x] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
-- [ ] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
+- [x] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
 
 **Texts** (Locales, all languages)
 

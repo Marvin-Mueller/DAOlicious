@@ -156,6 +156,36 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
     }
 
     /// <summary>
+    /// Sets or clears single chips of one day's mark and keeps the others. The day's current mark
+    /// is read inside the same change, so two posts at once (two devices, a queued tap) both count.
+    /// </summary>
+    /// <param name="at">The moment the mark is stored at (noon of the day).</param>
+    /// <param name="change">The day's marks before, to the marks after.</param>
+    /// <param name="localDate">Day of a moment in the household's zone.</param>
+    /// <param name="now">Now, for the retention.</param>
+    public void ChangeDayMark(string personId, DateTimeOffset at, Func<DayFactors, DayFactors> change, Func<DateTimeOffset, DateOnly> localDate, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        ArgumentNullException.ThrowIfNull(localDate);
+        var day = localDate(at);
+        Change(now, all =>
+        {
+            bool OfDay(DiaryEntry e)
+            {
+                return e.Kind == DiaryKind.DayMark && string.Equals(e.PersonId, personId, StringComparison.Ordinal) && localDate(e.At) == day;
+            }
+
+            var current = DiaryDays.Marked(all.Where(OfDay), localDate).GetValueOrDefault(day);
+            var mark = Cleaned(new DiaryEntry("", personId, at, DiaryKind.DayMark, Factors: change(current)));
+            _ = all.RemoveAll(OfDay);
+            if (mark.IsValid)
+            {
+                all.Add(mark);
+            }
+        });
+    }
+
+    /// <summary>
     /// Adds the entries of a restored ZIP: only those of <paramref name="people"/> (whose diary
     /// the restoring account may see, <see cref="DiaryAccess"/>), cleaned like new entries, and
     /// only ones not already there (same id), so a restore never removes or doubles an entry.
