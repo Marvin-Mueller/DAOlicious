@@ -217,7 +217,15 @@ public static class ShoppingEndpoints
             var id = form["id"].ToString();
             if (markets.FavouriteIds().Contains(id))
             {
-                walks.Move(id, form["department"].ToString(), up: form["direction"] == "up");
+                var department = form["department"].ToString();
+                if (int.TryParse(form["to"], System.Globalization.CultureInfo.InvariantCulture, out var place))
+                {
+                    walks.MoveTo(id, department, place);
+                }
+                else
+                {
+                    walks.Move(id, department, up: form["direction"] == "up");
+                }
             }
 
             return Results.LocalRedirect(PagePath);

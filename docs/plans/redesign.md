@@ -135,7 +135,7 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 | R6 | the other places: week, shopping, eating out, diary, settings and sub-pages; text changes | R3 | open |
 | R7 | motion: tab cross-fade, push/pop parallax and dim, swipe back (Motion), sheets from origin, card to photo, reduced-motion cross-fades | R4, R5 | open |
 | R8 | profile photos | R3 | done |
-| R9 | easter eggs (CSS 3D), reorder by drag (SortableJS) | R6, R7 | in progress |
+| R9 | easter eggs (CSS 3D), reorder by drag (SortableJS) | R6, R7 | done |
 | R10 | documentation shows the new state: design README and `/design` catalogue, ADRs touched, glossary, help and tour texts and their spots, knowledge articles that show screens, README screenshots (`scripts/screenshots.sh`); then this plan moves into `docs/features/redesign.md` and is deleted | R1 to R9 | open |
 
 ## Acceptance checklist
@@ -233,8 +233,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R9 "Mitternachtssnack" in "Heute für" after midnight
 - [x] R9 Chef's hat on the avatar after 100 cooked recipes
 - [x] R9 DAO enzyme in CSS 3D (7 taps on the version in Hilfe, or the drawing in "Was DAO macht"): turn, tap, feed histamine
-- [ ] R9 Glass tint from the recipe photo, tilt sheen (with permission), card lift, timer chime
-- [ ] R9 Reorder by drag (SortableJS) where lists are ordered by hand
+- [x] R9 Glass tint from the recipe photo, tilt sheen (iOS: only after the yes to the dice's motion question, no question of its own), card lift, timer chime
+- [x] R9 Reorder by drag (SortableJS) where lists are ordered by hand: a market's walking order, ingredients and steps in the recipe form (dishes on the week plan keep "Verschieben": a day is a choice, not a place in a list)
 
 **Documentation**
 
