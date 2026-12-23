@@ -1,4 +1,4 @@
-// Easter eggs (docs/features/redesign.md; css/eggs.css): a basket rolls through when the last
+// Easter eggs (docs/design/README.md, "Character"; css/eggs.css): a basket rolls through when the last
 // shopping line is ticked, a shake on the week plan rolls a dice for one free evening, and the
 // logo at the bottom of help blooms on a tap. All decoration: they play on .egg-stage, which
 // takes no taps, and never hold anything up.

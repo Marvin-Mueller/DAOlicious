@@ -1,4 +1,4 @@
-// App shell (ADR 0085, plan redesign R3, css/shell.css). Two small jobs, both pure
+// App shell (ADR 0085, docs/features/redesign.md, css/shell.css). Two small jobs, both pure
 // presentation: (1) once the page's large title has scrolled under the top bar, its text
 // shows as the compact title there (html[data-edge-title]); (2) on phones, scrolling down a
 // long page shrinks the tab bar to one round button (html[data-tabbar="min"]), scrolling up

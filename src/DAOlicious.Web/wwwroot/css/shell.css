@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   App shell (ADR 0085, plan redesign R3): compact title in the scroll edge, the tab bar
+   App shell (ADR 0085, docs/features/redesign.md): compact title in the scroll edge, the tab bar
    that shrinks while scrolling down, and the glass rail on wide screens. The glass itself
    (tint, rim, sheen) stays in css/glass.css; js/shell.js only sets two attributes on <html>.
 --------------------------------------------------------------------------- */

@@ -20,8 +20,9 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
 1. **Two layers.** Content is opaque paper (`--color-bg` warm paper, white cards with one
    soft shadow, a hairline in dark). Glass lives only on the floating control layer: the pill
    tab bar, round buttons over photos, sheets, menus, toasts, the timer pill and the recipe
-   dock. It is never on cards or reading text. All glass tint and filter sit in one rule in
-   `css/glass.css`, and a guardrail fails on `backdrop-filter` anywhere else. With
+   dock. It is never on cards or reading text. Tint and filter come from the `--glass-*`
+   tokens; the rules that use them are in `css/glass.css`, plus the cooking mode's back and
+   next pill in `css/cooking.css`. No automatic check guards this, so review it. With
    `prefers-reduced-transparency`, glass becomes the solid page colour.
 2. **Neutral buttons.** Primary is ink, secondary and chips are paper (ink when chosen).
    The accent colour is only for small cues and the one main action of a screen. Verdict
@@ -71,10 +72,18 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
 - Swiping a shopping row only ticks it off.
 - There is no shake on a refused passkey, because that dialog belongs to the system.
 - The prototype's "Versteckte Extras" list, its demo buttons and a birthday easter egg
-  (it would need a birth date) are not built. Easter eggs: [ADR 0085](../adr/0085-redesign-cookbook-under-glass.md)
-  and the code in `js/eggs.js`.
+  (it would need a birth date) are not built. The easter eggs that are built are described
+  in [docs/design/README.md, "Character"](../design/README.md#character).
 - The VoiceOver pass is still open. Keyboard focus and AA contrast are required.
 - Older iPhones without typed view transitions (Safari before 18.2) keep plain page changes.
+
+## Keeping it up to date
+
+The only vendored library of the redesign is SortableJS in `wwwroot/lib/sortable/` (licence
+there, entry in `THIRD_PARTY_NOTICES.md`). Dependabot cannot see it: to update it, replace the
+file with the new release, update the version in the notice and run the reorder E2E specs.
+Motion and the dotLottie player, which ADR 0085 planned, were not needed: CSS and small
+scripts cover the swipe back and the drawings.
 
 ## Rejected alternatives
 

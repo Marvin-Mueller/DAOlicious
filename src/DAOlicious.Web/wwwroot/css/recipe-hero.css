@@ -214,7 +214,7 @@ body:has(.recipe__bar) .topbar { display: none; }
     .recipe-hero + .recipe__layout .recipe__kicker { color: var(--color-text); }
 }
 
-/* From 64rem the recipe splits like an open cookbook (redesign R5): the photo stands still on
+/* From 64rem the recipe splits like an open cookbook (docs/features/redesign.md): the photo stands still on
    the left, full height next to the rail, and the text scrolls on the right in one reading
    column (ingredients, steps, the rest), so nothing floats beside the steps. The buttons stay on
    the photo's corners, the dock floats under the text. */

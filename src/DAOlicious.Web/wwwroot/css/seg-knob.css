@@ -1,4 +1,4 @@
-/* Segmented control knob (js/seg-knob.js, plan redesign R7): with the script the chosen look is
+/* Segmented control knob (js/seg-knob.js, docs/features/redesign.md): with the script the chosen look is
    one knob under the items that glides to the choice; without it each chosen item keeps its own
    background (app.css "Segmented control"). Forced colours keep the item's own highlight. */
 .segmented[data-knob] { position: relative; isolation: isolate; }

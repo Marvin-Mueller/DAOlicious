@@ -597,7 +597,7 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
   the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
   turns warm (`--color-warn-dot`) and breathes, the one loop we allow, because it says "soon";
   at the end it closes, a check is drawn and steam rises three times, then it rests.
-- **Easter eggs** (`css/eggs.css`, redesign R9): rare, silent, never in the way, and never
+- **Easter eggs** (`css/eggs.css`): rare, silent, never in the way, and never
   announced in the app or the news. What moves over the page plays on `.egg-stage` (MainLayout,
   takes no taps, survives a page patch) and stays away with reduced motion: the basket after the
   last tick, the dice after a shake on the week plan, the blooming logo (`<LogoBloom>`: pull to
@@ -612,8 +612,8 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
 |---|---|---|---|
 | < 768px (phone) | bottom tab bar | photo cards, two columns | one column, ingredients before the instructions |
 | ≥ 768px (tablet) | glass rail on the left | photo cards (auto-fill, min. 13rem) | one column at reading width (44rem), hero 16:9 |
-| ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
-| ≥ 1600px (wide) | top | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
+| ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | split like an open cookbook: the photo stands still on the left, the recipe scrolls on the right |
+| ≥ 1600px (wide) | rail | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
 
 Forms and text pages (import, settings, status, `/design`) stay at
 reading width (`.narrow`), on desktop too: wide input fields read poorly.

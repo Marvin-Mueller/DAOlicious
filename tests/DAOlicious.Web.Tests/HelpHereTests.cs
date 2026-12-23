@@ -2,7 +2,7 @@ using DAOlicious.Web.Components.UI;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Context help (plan redesign R3b): which tours the "?" offers for the page it came from.</summary>
+/// <summary>Context help (docs/features/redesign.md): which tours the "?" offers for the page it came from.</summary>
 public class HelpHereTests
 {
     [Theory]

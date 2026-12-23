@@ -41,6 +41,8 @@ copied; its look and motion must be rebuilt on the app's model.
    - **SortableJS** (MIT): reordering by drag (a market's walking order, the rows of the recipe form), with the
      existing forms as the fallback without script.
    Every effect keeps working, or degrades to today's behaviour, without the library.
+   Status 2026-12-23: only SortableJS was needed; Motion and the dotLottie player were not
+   added, because CSS and small scripts cover the swipe back and the drawings.
 4. **Neutral controls, loud verdicts.** Buttons are ink (primary) or paper (secondary),
    chosen chips ink; the accent colour marks only small cues (links, switches, checks)
    and, where a screen is about one action, that action. The traffic
@@ -58,7 +60,7 @@ copied; its look and motion must be rebuilt on the app's model.
 - The app looks and moves like the prototype without a second navigation model: every
   screen stays a server-rendered Razor page, motion is a progressive layer.
 - Three new client dependencies to keep up to date (Dependabot cannot see vendored files:
-  the plan's maintenance note says how to update them).
+  [features/redesign.md](../features/redesign.md#keeping-it-up-to-date) says how to update them).
 - WebKit cannot refract a live page, so the glass has no lens distortion on any platform;
   the liquid feel comes from tint, blur, a lit rim, a sheen and springy motion.
 - Interactive swipe back exists only where the browser does not already own the edge
