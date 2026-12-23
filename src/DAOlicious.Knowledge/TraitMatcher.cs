@@ -273,19 +273,15 @@ public sealed partial class TraitMatcher
     private List<(TraitEntry Entry, int End)> FindLongestMatches(
         string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null, LineShape? shape = null)
     {
-        var gaps = LooseGaps(written ?? text);
-        if (shape is { NameLength: > 0 })
-        {
-            gaps.Add(shape.NameLength);
-        }
+        var gaps = NameGaps.Of(written ?? text, shape);
 
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries.Where(e => e.After is null))
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode)
-                .Where(s => !IsRuledOut(entry, text, joined, s, gaps) && StandsTogether(entry, s, gaps)))
+                .Where(s => !IsRuledOut(entry, text, joined, s, gaps) && StandsTogether(entry, s, gaps.Loose)))
             {
-                candidates.Add((ClaimStart(entry, text, start, gaps), start + entry.Key.Length, RankOf(entry), entry));
+                candidates.Add((ClaimStart(entry, text, joined, start, gaps), start + entry.Key.Length, RankOf(entry), entry));
             }
         }
 
@@ -311,7 +307,7 @@ public sealed partial class TraitMatcher
             result.Add(WithoutMeatOfSpiceMix((entry, end), text, joined));
         }
 
-        return result;
+        return WithPossibleDishes(result, text, joined, gaps);
     }
 
     /// <summary>True when a match ending at <paramref name="end"/> is the head of its word.</summary>

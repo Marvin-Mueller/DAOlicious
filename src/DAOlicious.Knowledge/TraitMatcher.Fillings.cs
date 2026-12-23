@@ -61,26 +61,35 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// True when the first part of a joined bake is neither a food with an entry nor a reviewed plain word.
-    /// "Bourbon" is a plain word only before vanilla, where it names the variety; before anything else it is the whiskey.
+    /// A plain word or a mixture says nothing about what stands in front of it ("<b>Maronen</b>-Weihnachtskuchen",
+    /// "<b>Maronen</b>-Gemüse-Quiche"), so there the part before it is looked at as well.
     /// </summary>
     private static bool HasOpenFilling(List<(TraitEntry Entry, int End)> found, string text, string joined) =>
-        found.Any(bake =>
+        found.Any(bake => bake.Entry.Bake && IsOpenBefore(bake.End - bake.Entry.Key.Length, bake.Entry.Key, found, text, joined));
+
+    private static bool IsOpenBefore(int bakeStart, string bake, List<(TraitEntry Entry, int End)> found, string text, string joined)
+    {
+        while (FirstPartOf(bakeStart, bake, text, joined) is (var start, var end))
         {
-            if (!bake.Entry.Bake || FillingOf(bake, text, joined) is not (var start, var end))
+            var part = text[start..end];
+            var saysNothingBefore = IsPlainFirstPart(part, text.AsSpan(end))
+                || found.Exists(f => f.Entry.Mixture && f.End == end && f.Entry.Key == part);
+            if (!saysNothingBefore)
             {
-                return false;
+                return !BunParts.Any(bun => part.EndsWith(bun, StringComparison.Ordinal))
+                    && !found.Exists(f => f.Entry.States && f.End - f.Entry.Key.Length < end && f.End > start);
             }
 
-            var filling = text[start..end];
-            return !BunParts.Any(part => filling.EndsWith(part, StringComparison.Ordinal))
-                && !PlainFirstParts.Contains(filling, StringComparer.Ordinal)
-                && !(filling == "bourbon" && text.AsSpan(end).TrimStart(' ').StartsWith("vanille"))
-                && !found.Any(f => f.Entry.States && f.End - f.Entry.Key.Length < end && f.End > start);
-        });
+            bakeStart = start;
+            bake = part + bake;
+        }
 
-    /// <summary>Where the first part stands: in the same word, or before a hyphen; null for a bake on its own.</summary>
-    private static (int Start, int End)? FillingOf((TraitEntry Entry, int End) bake, string text, string joined) =>
-        FirstPartOf(bake.End - bake.Entry.Key.Length, bake.Entry.Key, text, joined);
+        return false;
+    }
+
+    /// <summary>"Bourbon" is plain only before vanilla, where it names the variety; before anything else it is the whiskey.</summary>
+    private static bool IsPlainFirstPart(string part, ReadOnlySpan<char> behind) =>
+        PlainFirstParts.Contains(part, StringComparer.Ordinal) || (part == "bourbon" && behind.TrimStart(' ').StartsWith("vanille"));
 
     private static (int Start, int End)? FirstPartOf(int start, string bake, string text, string joined)
     {
@@ -117,7 +126,7 @@ public sealed partial class TraitMatcher
     private static readonly string[] PlainFirstParts =
     [
         "marmor", "napf", "blech", "ruehr", "sand", "kasten", "topf", "tassen", "streusel", "geburtstags", "hochzeits",
-        "christ", "weihnachts", "advents", "silvester", "faschings", "fasnachts", "karnevals", "oster", "baby", "carb", .. SoldAs,
+        "christ", "weihnachts", "advents", "silvester", "faschings", "fasnachts", "karnevals", "oster", "baby", "low", "carb", .. SoldAs,
     ];
 
     /// <summary>

@@ -15,26 +15,6 @@ public sealed partial class TraitMatcher
         !entry.Together || !gaps.Exists(g => start < g && g < start + entry.Key.Length);
 
     /// <summary>
-    /// Where the letters start that a match keeps from every shorter entry. A sauce named after a dish keeps
-    /// its whole name, so the dish is not in it. When another word follows that is neither a form of the
-    /// product nor how it is made, the line may be a dish with that sauce ("Köttbullar Sauce Kartoffeln"):
-    /// then the sauce keeps only its own last letters, and the dish in front counts as well.
-    /// </summary>
-    private static int ClaimStart(TraitEntry entry, string text, int start, List<int> gaps)
-    {
-        var end = start + entry.Key.Length;
-        return !entry.EndsName || ProductTailRegex().IsMatch(NameBehind(text, end, gaps)) ? start : end - ShortestProduct;
-    }
-
-    /// <summary>"Rub" and "Dip" are the shortest product words an entry with <see cref="TraitEntry.EndsName"/> ends in.</summary>
-    private const int ShortestProduct = 3;
-
-    [GeneratedRegex(
-        @"\A[ns]?(?: ?(?:pulver|paste|mix|mischung|basis|ansatz|konzentrat|granulat|wuerfel|fix|zubereitung|bio|tk|instant|light|art|style|(?:[a-z]+frei|vegan|vegetarisch|fertig|mild|scharf|wuerzig|rauchig|suess|cremig|hell|dunkel|warm|kalt|heiss|fein|grob|frisch|trocken|klassisch|schwedisch|japanisch|gekauft|(?:selbst|haus) ?gemacht)(?:e[mnrs]?)?))*\z",
-        RegexOptions.CultureInvariant)]
-    private static partial Regex ProductTailRegex();
-
-    /// <summary>
     /// Positions of the spaces in the folded text that stand for more than white space or one
     /// hyphen (also a typographic one or an unspaced en dash) in the line: "+", "&amp;", a comma,
     /// a bracket, a number, a spaced dash.

@@ -165,6 +165,9 @@ public sealed partial class TraitMatcher
     /// <summary>What a hyphen makes of a bake ("Torten-<b>Guss</b>"): something put on it or used for it.</summary>
     private static readonly string[] Toppings = ["guss", "glasur", "deko", "ueberzug", "gewuerz", "aroma", "fett", "form", "creme"];
 
+    /// <summary>"Nussecken-<b>Fettarm</b>" is still the pastry.</summary>
+    private static readonly string[] NoToppings = ["fettarm", "fettfrei", "fettreduziert"];
+
     /// <summary>
     /// What a pastry holds without its filling. With an ending or in two words only such a pastry is dropped:
     /// "Haselnuss-Schnecken-Glasur" keeps the nut that its name may put into the glaze.
@@ -183,6 +186,7 @@ public sealed partial class TraitMatcher
         return wordEnd < text.Length
             && (isPlain || (ending.Length == 0 && !match.Entry.Key.Contains(' ', StringComparison.Ordinal)))
             && BakeEndings.Contains(ending, StringComparer.Ordinal)
+            && !StartsWithAny(NoToppings, text[(wordEnd + 1)..])
             && Toppings.Any(t => text.AsSpan(wordEnd + 1).StartsWith(t, StringComparison.Ordinal)
                 && ContainsKey(joined, string.Empty, match.Entry.Key, ending + t));
     }
