@@ -109,7 +109,6 @@ public sealed class PickleSubstitutionTests
     [InlineData("paprika")]
     [InlineData("weisse zwiebel")]
     [InlineData("eingelegte zitronen")]
-    [InlineData("salat mit eingelegtem gemüse")] // the line is the salad
     [InlineData("paprika und eingelegte eier")]
     [InlineData("in buttermilch eingelegte zwiebelringe")] // only soaked
     [InlineData("in wasser eingelegte zwiebeln")]
@@ -123,6 +122,15 @@ public sealed class PickleSubstitutionTests
     {
         Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
         Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.Fixes!.Histamine);
+    }
+
+    /// <summary>The line is the salad, but the pickles in it count like every food behind a "mit".</summary>
+    [Fact]
+    public void PickledVegetableInADish_WarnsWithoutASwap()
+    {
+        const string Line = "salat mit eingelegtem gemüse";
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(Line, Line)?.Histamine.Class);
+        Assert.DoesNotContain(Kb.FindAll(Line, Line, CookingContext.Any), s => s.Fixes!.Histamine);
     }
 
     [Theory]
