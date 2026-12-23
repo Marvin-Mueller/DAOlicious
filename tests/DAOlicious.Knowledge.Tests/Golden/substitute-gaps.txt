@@ -527,6 +527,8 @@ Egg quiche
 Egg quiches
 Egg tiramisu
 Egg windbeutel
+Egg konfitueren berliner
+Egg marmeladen berliner
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -750,6 +752,24 @@ Fructans boeregi
 Fructans borek
 Fructans gemuese cordon bleu
 Fructans quiche teig
+Fructans blaetterteig staengel
+Fructans blaetterteig stange
+Fructans blaetterteigstaengel
+Fructans blaetterteigstange
+Fructans kokos ecke
+Fructans kokosecke
+Fructans konfitueren berliner
+Fructans marmeladen berliner
+Fructans mohn staengel
+Fructans mohn stange
+Fructans mohnstaengel
+Fructans mohnstange
+Fructans pizza staengel
+Fructans pizza stange
+Fructans pizzastaengel
+Fructans pizzastange
+Fructans tonkatsu panko
+Fructans tonkatsupanko
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -778,6 +798,7 @@ Fructose rosinen schnecke
 Fructose rosinenschnecke
 Fructose schattenmorelle
 Fructose spargel
+Fructose stangenspargel
 Fructose speckbirne
 Fructose speckbirnen
 Fructose studentenfutter
@@ -1169,6 +1190,24 @@ Gluten gyozadip
 Gluten gyozasauce
 Gluten gyozasosse
 Gluten quiche teig
+Gluten blaetterteig staengel
+Gluten blaetterteig stange
+Gluten blaetterteigstaengel
+Gluten blaetterteigstange
+Gluten kokos ecke
+Gluten kokosecke
+Gluten konfitueren berliner
+Gluten marmeladen berliner
+Gluten mohn staengel
+Gluten mohn stange
+Gluten mohnstaengel
+Gluten mohnstange
+Gluten pizza staengel
+Gluten pizza stange
+Gluten pizzastaengel
+Gluten pizzastange
+Gluten tonkatsu panko
+Gluten tonkatsupanko
 Wheat berliner
 Wheat berliner mit
 Wheat boerek
@@ -1226,6 +1265,24 @@ Wheat gyozadip
 Wheat gyozasauce
 Wheat gyozasosse
 Wheat quiche teig
+Wheat blaetterteig staengel
+Wheat blaetterteig stange
+Wheat blaetterteigstaengel
+Wheat blaetterteigstange
+Wheat kokos ecke
+Wheat kokosecke
+Wheat konfitueren berliner
+Wheat marmeladen berliner
+Wheat mohn staengel
+Wheat mohn stange
+Wheat mohnstaengel
+Wheat mohnstange
+Wheat pizza staengel
+Wheat pizza stange
+Wheat pizzastaengel
+Wheat pizzastange
+Wheat tonkatsu panko
+Wheat tonkatsupanko
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -1268,6 +1325,8 @@ GrassPollenFoods tonkatsu sauce
 GrassPollenFoods tonkatsu sosse
 GrassPollenFoods tonkatsusauce
 GrassPollenFoods tonkatsusosse
+GrassPollenFoods tonkatsu dip
+GrassPollenFoods tonkatsudip
 
 ## open: No substitute fixes Hazelnut for these entries yet (backlog nut-sesame-soy-swaps).
 Hazelnut gianduja
@@ -1348,6 +1407,30 @@ Lactose vanille sosse
 Lactose vanillesauce
 Lactose vanillesosse
 Lactose windbeutel
+Lactose koettbullar rahmsauce
+Lactose koettbullar rahmsosse
+Lactose koettbullar sahnesauce
+Lactose koettbullar sahnesosse
+Lactose koettbullar sauce
+Lactose koettbullar sosse
+Lactose koettbullarrahmsauce
+Lactose koettbullarrahmsosse
+Lactose koettbullarsahnesauce
+Lactose koettbullarsahnesosse
+Lactose koettbullarsauce
+Lactose koettbullarsosse
+Lactose kottbullar rahmsauce
+Lactose kottbullar rahmsosse
+Lactose kottbullar sahnesauce
+Lactose kottbullar sahnesosse
+Lactose kottbullar sauce
+Lactose kottbullar sosse
+Lactose kottbullarrahmsauce
+Lactose kottbullarrahmsosse
+Lactose kottbullarsahnesauce
+Lactose kottbullarsahnesosse
+Lactose kottbullarsauce
+Lactose kottbullarsosse
 
 ## open: No substitute fixes Legumes for these entries yet.
 Legumes bockshornklee
@@ -1473,6 +1556,8 @@ MammalMeat saltimbocca
 MammalMeat schaelrippchen
 MammalMeat spare rib
 MammalMeat sparerib
+MammalMeat barbecue rippchen
+MammalMeat bbq rippchen
 
 ## open: No substitute fixes Mannitol for these entries yet.
 Mannitol bleichsellerie
@@ -1610,6 +1695,8 @@ Meat saltimbocca
 Meat schaelrippchen
 Meat spare rib
 Meat sparerib
+Meat barbecue rippchen
+Meat bbq rippchen
 
 ## open: No substitute fixes Milk for these entries yet (backlog plant-dairy-swaps).
 Milk appenzeller
@@ -1729,6 +1816,30 @@ Milk vanillesauce
 Milk vanillesosse
 Milk windbeutel
 Milk gemuese cordon bleu
+Milk koettbullar rahmsauce
+Milk koettbullar rahmsosse
+Milk koettbullar sahnesauce
+Milk koettbullar sahnesosse
+Milk koettbullar sauce
+Milk koettbullar sosse
+Milk koettbullarrahmsauce
+Milk koettbullarrahmsosse
+Milk koettbullarsahnesauce
+Milk koettbullarsahnesosse
+Milk koettbullarsauce
+Milk koettbullarsosse
+Milk kottbullar rahmsauce
+Milk kottbullar rahmsosse
+Milk kottbullar sahnesauce
+Milk kottbullar sahnesosse
+Milk kottbullar sauce
+Milk kottbullar sosse
+Milk kottbullarrahmsauce
+Milk kottbullarrahmsosse
+Milk kottbullarsahnesauce
+Milk kottbullarsahnesosse
+Milk kottbullarsauce
+Milk kottbullarsosse
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
@@ -2020,6 +2131,8 @@ Nightshades tonkatsu sauce
 Nightshades tonkatsu sosse
 Nightshades tonkatsusauce
 Nightshades tonkatsusosse
+Nightshades tonkatsu dip
+Nightshades tonkatsudip
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
 Peanut erdnussoel
@@ -2276,6 +2389,8 @@ Soy tonkatsu sauce
 Soy tonkatsu sosse
 Soy tonkatsusauce
 Soy tonkatsusosse
+Soy tonkatsu dip
+Soy tonkatsudip
 
 ## open: No substitute fixes Sulphites for these entries yet.
 Sulphites cava
