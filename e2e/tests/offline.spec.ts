@@ -44,6 +44,41 @@ test('Recipe and shopping list work offline, ticks sync when back online', async
   await expect(page.locator('[data-offline-bar]')).toBeHidden();
 });
 
+test('A waiting tick is simply there after a reload, and draws itself only on a tap', async ({ page }, testInfo) => {
+  const item = `Offline-Knäckebrot ${testInfo.project.name}`;
+  // Every transition on the line counts: mark, box and text.
+  await page.addInitScript(name => {
+    const moved: string[] = [];
+    Object.assign(window, { moved });
+    document.addEventListener('transitionrun', e => {
+      const line = (e.target as Element).closest('form[action="/shopping/tick"] button');
+      if (line?.textContent?.includes(name)) moved.push(e.propertyName);
+    }, true);
+  }, item);
+  const moved = () => page.evaluate(() => (window as unknown as { moved: string[] }).moved);
+
+  await page.goto('/shopping');
+  await page.locator('#shop-add-name').fill(item);
+  await page.locator('form[action="/shopping/own"] button[type=submit]').click();
+  const row = page.locator('form[action="/shopping/tick"] button', { hasText: item });
+  await expect(row).toHaveAttribute('aria-pressed', 'false');
+
+  await page.route('**/shopping/sync', route => route.abort()); // so the tick keeps waiting
+  await row.click();
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(moved).toContain('clip-path');
+
+  await page.reload();
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
+  // A transition reports in the frame after the change: two frames later it would be in the list.
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  expect(await moved()).toEqual([]);
+
+  await row.click();
+  await expect(row).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(moved).toContain('clip-path');
+});
+
 test('Own items typed in offline wait on the phone and land on the list once back online', async ({ page, context }, testInfo) => {
   const item = `Offline-Hafermilch ${testInfo.project.name}`;
 
