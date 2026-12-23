@@ -7,6 +7,9 @@ using DAOlicious.App.Household;
 using DAOlicious.App.Scanner;
 using DAOlicious.App.Timers;
 using DAOlicious.App.Watch;
+#if ANDROID || IOS
+using DAOlicious.App.Widgets;
+#endif
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
@@ -31,7 +34,7 @@ public static class MauiProgram
         AndroidBars.TintToolbarIcons();
 #endif
 #if IOS
-        _ = builder.OpenTappedTimers();
+        _ = builder.OpenTappedLinks().FollowWithHomeWidgets();
 #endif
         _ = builder.Services.AddMauiBlazorWebView();
 #if DEBUG
@@ -50,8 +53,8 @@ public static class MauiProgram
         _ = builder.Services.AddSignIn().AddHousehold().AddScanner().AddHealth();
         _ = builder.Services.AddSingleton<TimerAlarms>();
         _ = builder.Services.AddSingleton<WatchLink>();
-#if ANDROID
-        _ = builder.Services.AddSingleton<Widgets.HomeWidgets>();
+#if ANDROID || IOS
+        _ = builder.Services.AddSingleton<HomeWidgets>();
 #endif
         var app = builder.Build();
 #if IOS || MACCATALYST
