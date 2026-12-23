@@ -151,6 +151,7 @@ public sealed partial class TraitMatcher
 
         found = WithGrainRoles(
             found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
+        found = WithPoultrySausages(found, text, canonicalContent, rawContent);
         var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
@@ -260,7 +261,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
     private static string Respell(string text) => Patties.Respell(Leckerlis.Respell(OtherCaviars.Respell(ForeignFishSpices.Respell(NutritionalYeasts.Respell(CuredFishSauces.Respell(PlantCreams.Respell(
-        NutForms.Respell(VarietyExamples.Drop(WithWholeFreeWords(WithPlainHyphens(text)))))))), keepListed: true)));
+        NutForms.Respell(VarietyExamples.Drop(SausageNames.Respell(WithWholeFreeWords(WithPlainHyphens(text))))))))), keepListed: true)));
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);
