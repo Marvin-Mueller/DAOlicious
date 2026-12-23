@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
@@ -44,6 +45,11 @@ public sealed partial class TraitMatcher
     /// <summary>The foods a text joins with a word or sign: "tomaten mit reis", "tomaten auf reis", "tomaten + reis".</summary>
     internal static IReadOnlyList<string> FoodsJoinedIn(string text) =>
         [.. JoiningWordRegex().Split(text).SelectMany(part => ListWordRegex.Split(part)).Select(part => part.Trim(' ', ',', '(', ')')).Where(part => part.Length > 0)];
+
+    /// <summary>"Laktosefreie Suppe mit oder ohne Sahne": the word in front holds for the soup, not for the cream.</summary>
+    private static List<(TraitEntry Entry, int End)> WithoutLactoseInFront(
+        List<(TraitEntry Entry, int End)> found, List<(int Start, int End)> optional) =>
+        found.ConvertAll(f => f.Entry.Lactose is null || IsAdded(f, optional) ? f : (f.Entry with { Lactose = LactoseLoad.None }, f.End));
 
     /// <summary>The text without its asides, and where its first "ohne" or "mit oder ohne" stood (its end when it has none).</summary>
     private static (string Content, int Start, bool HasOptional) FromFirstExclusion(string text)

@@ -81,6 +81,8 @@ WORDINGS = (
     "{a} ohne Zucker mit {b}",
     "{a} mit oder ohne Salz mit {b}",
     "{a} mit {b} mit oder ohne Salz",
+    "{a} mit oder ohne Salz mit {b} belegt",
+    "{a} gekocht mit oder ohne {b}",
     "{b} auf Reis mit oder ohne {a}",
     "Reis mit oder ohne {a}, mit {b}",
     "Reis ohne Salz mit {a} plus Mais",

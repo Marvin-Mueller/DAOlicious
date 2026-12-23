@@ -149,7 +149,7 @@ public sealed partial class KnowledgeBase(
     {
         canonicalName = AddingWords.Respell(canonicalName);
         return TraitMatcher.AddedApart(canonicalName) is { } parts
-            ? HistamineWithAdded(HistamineOfWholeName(canonicalName, contains), parts.Food, parts.Added)
+            ? HistamineWithAdded(canonicalName, contains, parts.Food, parts.Added).Histamine
             : HistamineOfWholeName(canonicalName, contains);
     }
 

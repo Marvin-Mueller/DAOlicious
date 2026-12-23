@@ -355,6 +355,38 @@ public sealed class ExclusionThenWithTests
         Assert.Equal(expected, (match.Contains | match.MayContain) & expected);
     }
 
+    /// <summary>The word in front describes the food in front, not what may be added to it.</summary>
+    [Theory]
+    [InlineData("Vegane Suppe mit oder ohne Parmesan", FoodTraits.Milk)]
+    [InlineData("Veganer Burger mit oder ohne Käse", FoodTraits.Milk)]
+    [InlineData("Veganer Reis mit oder ohne Garnelen", FoodTraits.Crustaceans)]
+    [InlineData("Suppe (vegan) mit oder ohne Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Glutenfreie Suppe mit oder ohne Brot", FoodTraits.Gluten)]
+    public void QualifierInFront_LeavesTheOptionalFoodOpen(string line, FoodTraits open)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(FoodTraits.None, match.Contains & open);
+        Assert.Equal(open, match.MayContain & open);
+    }
+
+    [Fact]
+    public void LactoseFreeInFront_LeavesTheLactoseOfTheOptionalFood()
+    {
+        Assert.Equal(LactoseLoad.High, MatchWithName("Laktosefreie Suppe mit oder ohne Sahne").Lactose);
+        Assert.Equal(LactoseLoad.None, MatchWithName("Laktosefreie Sahne mit oder ohne Salz").Lactose);
+        Assert.NotEqual(LactoseLoad.High, MatchWithName("Suppe mit oder ohne laktosefreie Sahne").Lactose);
+    }
+
+    /// <summary>With a "vegan" of its own the optional food has nothing of an animal.</summary>
+    [Fact]
+    public void OptionalFoodWithItsOwnQualifier_IsSettled()
+    {
+        var match = MatchWithName("Suppe mit oder ohne veganen Käse");
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & FoodTraits.Milk);
+    }
+
     /// <summary>The stricter food counts, whichever of the two the name ends with.</summary>
     [Theory]
     [InlineData("tomate ohne haut mit reis")]
@@ -446,6 +478,59 @@ public sealed class ExclusionThenWithTests
     [InlineData("reis ohne reis", "Reis ohne Reis, mit der Gabel gelockert", false)]
     public void UnratedAddition_LeavesTheHistamineOpen(string name, string line, bool isOpen) =>
         Assert.Equal(isOpen, KnowledgeBase.Create(TestSighi.Load()).GapOf(name, line) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+
+    /// <summary>
+    /// The food in front warns itself, and that must not hide what is open: every line either has the class of its
+    /// strictest food or says that something is not checked.
+    /// </summary>
+    [Theory]
+    [InlineData("brot mit oder ohne salz mit tomaten belegt", "Brot mit oder ohne Salz mit Tomaten belegt", "tomate")]
+    [InlineData("lachs mit oder ohne salz mit spinat gefüllt", "Lachs mit oder ohne Salz mit Spinat gefüllt", "spinat")]
+    [InlineData("brot mit oder ohne salz mit walnüssen bestreut", "Brot mit oder ohne Salz mit Walnüssen bestreut", "walnuss")]
+    [InlineData("brot mit oder ohne salz mit tomaten vom vortag", "Brot mit oder ohne Salz mit Tomaten vom Vortag", "tomate")]
+    [InlineData("brot mit oder ohne salz mit tomaten obendrauf", "Brot mit oder ohne Salz mit Tomaten obendrauf", "tomate")]
+    [InlineData("brot ohne salz mit tomaten belegt", "Brot ohne Salz mit Tomaten belegt", "tomate")]
+    [InlineData("brot ohne salz mit walnüssen bestreut", "Brot ohne Salz mit Walnüssen bestreut", "walnuss")]
+    [InlineData("lachs ohne salz mit spinat vom vortag", "Lachs ohne Salz mit Spinat vom Vortag", "spinat")]
+    [InlineData("lachs mit quiche mit oder ohne salz", "Lachs mit Quiche mit oder ohne Salz", "quiche")]
+    [InlineData("lachs ohne salz mit walnüssen obendrauf", "Lachs ohne Salz mit Walnüssen obendrauf", "walnuss")]
+    [InlineData("brot mit tomaten belegt mit oder ohne salz", "Brot mit Tomaten belegt mit oder ohne Salz", "tomate")]
+    [InlineData("tomaten geschält mit brot mit oder ohne salz", "Tomaten geschält mit Brot mit oder ohne Salz", "tomate")]
+    [InlineData("tomaten gekocht mit oder ohne salz mit brot", "Tomaten gekocht mit oder ohne Salz mit Brot", "tomate")]
+    [InlineData("parmesan wahlweise mit oder ohne brot", "Parmesan wahlweise mit oder ohne Brot", "parmesan")]
+    [InlineData("tomaten gekocht mit oder ohne brot", "Tomaten gekocht mit oder ohne Brot", "tomate")]
+    [InlineData("walnüsse gerieben mit oder ohne brot", "Walnüsse gerieben mit oder ohne Brot", "walnuss")]
+    [InlineData("brot mit oder ohne salz", "Brot mit oder ohne Salz, mit Tomaten belegt", "tomate")]
+    public void WordBehindAFood_HidesNeitherItsRatingNorTheGap(string name, string line, string strictest)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+        var isOpen = kb.GapOf(name, line) is KnowledgeGap.Histamine or KnowledgeGap.Unknown;
+
+        Assert.True(isOpen || kb.LookupProfile(name, line)!.Histamine.Class <= kb.LookupProfile(strictest)!.Histamine.Class);
+        if (kb.GapOf(strictest, strictest) is KnowledgeGap.Histamine or KnowledgeGap.Unknown)
+        {
+            Assert.True(isOpen);
+        }
+    }
+
+    /// <summary>A milder warning next to an unrated food leaves the line open; the strictest class needs no more.</summary>
+    [Theory]
+    [InlineData("crème fraîche mit oder ohne salz mit blubber", true)]
+    [InlineData("crème fraîche ohne salz mit blubber", true)]
+    [InlineData("crème fraîche vom vortag mit oder ohne reis", true)]
+    [InlineData("blubber ohne salz mit crème fraîche", true)]
+    [InlineData("crème fraîche ohne salz mit reis serviert", false)]
+    [InlineData("crème fraîche mit oder ohne blubber", false)]
+    [InlineData("tomate mit oder ohne salz mit blubber", false)]
+    [InlineData("crème fraîche mit blubber mit oder ohne salz", true)]
+    [InlineData("crème fraîche aus dem glas mit oder ohne salz", false)]
+    public void UnratedFoodNextToAWarning_StaysOpen(string name, bool isOpen)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.NotEqual(ToleranceClass.WellTolerated, kb.LookupProfile(name)!.Histamine.Class);
+        Assert.Equal(isOpen, kb.GapOf(name, name) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+    }
 
     [Fact]
     public void ListOfWhatIsLeftOut_AddsNothing()
