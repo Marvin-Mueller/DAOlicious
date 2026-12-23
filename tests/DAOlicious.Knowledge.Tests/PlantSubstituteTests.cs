@@ -48,6 +48,57 @@ public class PlantSubstituteTests
         Assert.Equal(eggAndMilk, (may & (FoodTraits.Egg | FoodTraits.Milk)) != FoodTraits.None);
     }
 
+    /// <summary>Pea protein and lupin are as common a base as they are easy to overlook.</summary>
+    [Theory]
+    [InlineData("veganes Poulet")]
+    [InlineData("veganes Hack")]
+    [InlineData("vegetarische Hackfleischalternative")]
+    [InlineData("Fleischersatz")]
+    [InlineData("Veggiewurst")]
+    [InlineData("vegane Garnelen")]
+    public void MeatSubstitute_MayHoldPeaProteinAndLupin(string line) =>
+        Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Lupin | FoodTraits.Legumes | FoodTraits.Gos));
+
+    [Theory]
+    [InlineData("vegane Bratwurst aus Soja")]
+    [InlineData("vegetarische Soja-Würstchen")]
+    [InlineData("vegane Gelatine")]
+    [InlineData("veganer Rahm")]
+    public void NamedPlantOrOtherSubstitute_GetsNoPeaOrLupin(string line) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(line).MayContain & (FoodTraits.Lupin | FoodTraits.Legumes));
+
+    /// <summary>The butter of a bake is up to the recipe, so its vegan form may hold soy margarine or a soy drink; the flour settles nothing.</summary>
+    [Theory]
+    [InlineData("veganer Blätterteig")]
+    [InlineData("Kuchenteig (vegan)")]
+    [InlineData("vegane Tarte")]
+    [InlineData("vegane Nussschnecke")]
+    [InlineData("veganer Mürbeteig aus Dinkel")]
+    [InlineData("vegane Zimtschnecken")]
+    [InlineData("veganer Kuchen")]
+    public void VeganBake_MayHoldSoy(string line)
+    {
+        var match = Matcher.Match(line);
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Soy));
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Milk));
+    }
+
+    [Theory]
+    [InlineData("Blätterteig")]
+    [InlineData("vegane Salzstangen")]
+    [InlineData("vegane Spaghetti")]
+    [InlineData("veganer Blätterteig ohne Soja")]
+    [InlineData("vegane Tarte, sojafrei")]
+    public void OtherOrSoyFreeBake_GetsNoSoy(string line) =>
+        Assert.False(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Soy));
+
+    [Fact]
+    public void PlainMargarine_MayHoldMilkOrSoy()
+    {
+        Assert.Equal(FoodTraits.Milk | FoodTraits.Soy, Matcher.Match("Margarine").MayContain);
+        Assert.Equal(FoodTraits.Milk, Matcher.Match("Margarine ohne Soja").MayContain);
+    }
+
     [Theory]
     [InlineData("vegane Margarine")]
     [InlineData("vegane Mayonnaise")]

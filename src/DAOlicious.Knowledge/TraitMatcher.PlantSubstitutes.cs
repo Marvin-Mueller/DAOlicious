@@ -12,9 +12,10 @@ namespace DAOlicious.Knowledge;
 /// <param name="NotKeys">Entries whose substitute is no such product.</param>
 /// <param name="Binders">The part of <paramref name="MayContain"/> a named plant leaves open: a soy sausage may be bound with egg.</param>
 /// <param name="Flavoured">true = a plant in front of the food is its flavour ("Mandel-Eis"), only "aus" or "-basis" names the base.</param>
+/// <param name="Bakes">true = only bakes and doughs, also when they only may hold the replaced trait: butter or margarine is up to the recipe.</param>
 public sealed record PlantSubstitute(
     FoodTraits Replaces, FoodTraits MayContain, IReadOnlyList<string>? Keys, IReadOnlyList<string> NotKeys,
-    FoodTraits Binders, bool Flavoured);
+    FoodTraits Binders, bool Flavoured, bool Bakes);
 
 /// <summary>
 /// "Veganer Rahm" holds no milk, but it is made of soy, oats, almonds or something else, and the
@@ -84,10 +85,21 @@ public sealed partial class TraitMatcher
             && found.Any(f => line.IsWritten(f) != written && says(f));
     }
 
-    private static bool Fits(PlantSubstitute rule, TraitEntry entry) =>
-        rule.Keys is { } keys
-            ? keys.Contains(entry.Key, StringComparer.Ordinal)
-            : (rule.Replaces & entry.Contains) != FoodTraits.None && !rule.NotKeys.Contains(entry.Key, StringComparer.Ordinal);
+    private static bool Fits(PlantSubstitute rule, TraitEntry entry)
+    {
+        if (rule.Keys is { } keys)
+        {
+            return keys.Contains(entry.Key, StringComparer.Ordinal);
+        }
+
+        var held = rule.Bakes ? entry.Contains | entry.MayContain : entry.Contains;
+        return (rule.Replaces & held) != FoodTraits.None
+            && (!rule.Bakes || IsBakeOrDough(entry))
+            && !rule.NotKeys.Contains(entry.Key, StringComparer.Ordinal);
+    }
+
+    private static bool IsBakeOrDough(TraitEntry entry) =>
+        entry.Contains.HasFlag(FoodTraits.Gluten) && !entry.Coating && (entry.Bake || entry.Grain == GrainRole.Dough);
 
     /// <summary>
     /// True when the line names the plant the substitute is made of: right before the food

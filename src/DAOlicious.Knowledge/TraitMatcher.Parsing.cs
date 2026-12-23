@@ -55,7 +55,8 @@ public sealed partial class TraitMatcher
             p.Keys?.ConvertAll(Fold),
             p.NotKeys?.ConvertAll(Fold) ?? [],
             ParseTraits(p.Binders, "plantSubstitutes"),
-            p.Flavoured));
+            p.Flavoured,
+            p.Bakes));
 
         return new TraitMatcher(InheritAlternatives(entries), qualifiers, plantSubstitutes);
     }
@@ -168,7 +169,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("keys")] List<string>? Keys = null,
         [property: JsonPropertyName("notKeys")] List<string>? NotKeys = null,
         [property: JsonPropertyName("binders")] List<string>? Binders = null,
-        [property: JsonPropertyName("flavoured")] bool Flavoured = false);
+        [property: JsonPropertyName("flavoured")] bool Flavoured = false,
+        [property: JsonPropertyName("bakes")] bool Bakes = false);
 
     private sealed record QualifierRaw(
         [property: JsonPropertyName("key")] string? Key,
