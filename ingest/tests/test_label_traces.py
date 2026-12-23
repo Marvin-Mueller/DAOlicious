@@ -30,6 +30,27 @@ from daolicious_ingest.products import split_label
         ("Reis. Enthält möglicherweise Erdnüsse.", ["Reis"], {"Peanut"}),
         ("Reis. Kann Spuren von Weizen, Milch", ["Reis"], {"Wheat", "Milk"}),
         ("Reis. KANN SPUREN VON PINIENKERNEN ENTHALTEN", ["Reis"], {"PineNuts"}),
+        (
+            "Kann Spuren von Erbsen, Kichererbsen, Linsen, Bohnen und Bockshornklee enthalten",
+            [],
+            {"Pea", "Chickpea", "Lentil", "Bean", "Fenugreek"},
+        ),
+        ("Reis. Kann Spuren von Kichererbsen enthalten", ["Reis"], {"Chickpea"}),
+        ("Reis. Kann Spuren von Kicher-Erbsen enthalten", ["Reis"], {"Chickpea"}),
+        ("Reis. Kann Spuren von Kicher Erbsen enthalten", ["Reis"], {"Chickpea"}),
+        (
+            "Reis. Kann Spuren von Kicher-Erbsen und Erbsen enthalten",
+            ["Reis"],
+            {"Chickpea", "Pea"},
+        ),
+        ("Reis. Kann Spuren von Mungbohnen enthalten", ["Reis"], {"Bean"}),
+        ("Reis. Kann Spuren von Mungobohnen enthalten", ["Reis"], {"Bean"}),
+        ("Reis. Kann Spuren von grünen Bohnen enthalten", ["Reis"], {"Bean"}),
+        ("Reis. Kann Spuren von Sojabohnen enthalten", ["Reis"], {"Soy"}),
+        ("Reis. Kann Spuren von Soja-Bohnen enthalten", ["Reis"], {"Soy"}),
+        ("Reis. Kann Spuren von Hülsenfrüchten enthalten", ["Reis"], {"Legumes"}),
+        ("Reis. Kann Spuren von Buschbohnen enthalten", ["Reis"], {"Bean"}),
+        ("Reis. Kann Spuren von Berglinsen enthalten", ["Reis"], {"Lentil"}),
         ("Reis. Können Spuren von Nüssen enthalten", ["Reis"], {"TreeNuts"}),
         ("Reis. Kann Spuren enthalten von: Milch, Soja.", ["Reis"], {"Milk", "Soy"}),
         ("Reis. Spuren von Senf können nicht ausgeschlossen werden.", ["Reis"], {"Mustard"}),
@@ -88,6 +109,23 @@ def test_statement_is_read_and_cut_out(text, lines, named):
             {"TreeNuts"},
         ),
         ("Reis, Spuren von Nüssen, Weizenmehl", ["Reis", "Weizenmehl"], {"TreeNuts"}),
+        # Pulses are main ingredients too, so without a verb they stay contained.
+        (
+            "Reis, Spuren von Sellerie, Linsen, Erbsen, Bohnen",
+            ["Reis", "Linsen", "Erbsen", "Bohnen"],
+            {"Celery"},
+        ),
+        # "Hülsenfrüchte" is an allergen word, not a main ingredient: the list goes on behind it.
+        (
+            "Reis. Enthält Spuren von Hülsenfrüchten, Milch, Nüssen.",
+            ["Reis"],
+            {"Legumes", "Milk", "TreeNuts"},
+        ),
+        (
+            "Reis, Spuren von Milch, Hülsenfrüchten, Soja",
+            ["Reis"],
+            {"Milk", "Legumes", "Soy"},
+        ),
         ("Reis, kann Spuren von Nüssen (enthält Milch)", ["Reis", "enthält Milch"], {"TreeNuts"}),
         (
             "Reis, kann Spuren von Nüssen, Weizenmehl, Spuren von Soja möglich",
@@ -102,9 +140,44 @@ def test_what_follows_a_statement_stays_contained(text, lines, named):
     assert traits == named
 
 
+@pytest.mark.parametrize(
+    ("word", "traits"),
+    [
+        ("Kicher- erbsen", {"Chickpea"}),
+        ("Kicher-\nerbsen", {"Chickpea"}),
+        ("Kicher  Erbsen", {"Chickpea"}),
+        ("Kicher\u2013Erbsen", {"Chickpea"}),
+        ("Kicher\u00aderbsen", {"Chickpea"}),
+        ("Ki- chererbsen", {"Chickpea"}),
+        ("Kichererb- sen", {"Chickpea"}),
+        ("Kicherbsen", {"Chickpea"}),
+        ("Chichererbsen", {"Chickpea"}),
+        ("Kicher- erbsen und Erbsen", {"Chickpea", "Pea"}),
+        ("Erbsen, Kicher- erbsen", {"Chickpea", "Pea"}),
+        ("Soja- bohnen", {"Soy"}),
+        ("Soja-\nbohnen", {"Soy"}),
+        ("Soja\u2013Bohnen", {"Soy"}),
+        ("Soja- bohnen und Bohnen", {"Soy", "Bean"}),
+        ("Soja - Bohnen", {"Soy", "Bean"}),
+        ("Kidney- bohnen", {"Bean"}),
+        ("Senf und Kaffee- bohnen", {"Mustard"}),
+        ("Senf und Bohnen- kraut", {"Mustard"}),
+    ],
+)
+def test_a_pulse_written_in_two_parts_is_one_word(word, traits):
+    _, named = split_traces(f"Reis. Kann Spuren von {word} enthalten")
+    assert named == traits
+
+
+def test_soybeans_in_two_parts_are_a_plain_allergen_name():
+    rest, named = split_traces("Reis, Spuren von Milch, Soja- bohnen, Nüssen")
+    assert [line.raw for line in split_label(rest)] == ["Reis"]
+    assert named == {"Milk", "Soy", "TreeNuts"}
+
+
 def test_an_unknown_part_of_a_statement_stays_a_line():
-    rest, traits = split_traces("Reis. Kann Spuren von Milch, Kichererbsen und Soja enthalten")
-    assert [line.raw for line in split_label(rest)] == ["Reis", "Kichererbsen"]
+    rest, traits = split_traces("Reis. Kann Spuren von Milch, Kürbiskernen und Soja enthalten")
+    assert [line.raw for line in split_label(rest)] == ["Reis", "Kürbiskernen"]
     assert traits == {"Milk", "Soy"}
 
 
@@ -112,6 +185,9 @@ def test_an_unknown_part_of_a_statement_stays_a_line():
     "text",
     [
         "Reis. Kann Spuren von Lauch enthalten",
+        "Reis. Kann Spuren von Bohnenkraut enthalten",
+        "Reis. Kann Spuren von Bohnenkaffee enthalten",
+        "Reis. Kann Spuren von Kaffee-Bohnen enthalten",
         "Reis, Salz mit Spuren von Jod",
         "Ohne Spuren von Gluten, Milch",
         "Reis, frei von Spuren von Weizen",
@@ -181,8 +257,8 @@ def test_other_text_stays_in_the_list(text):
             {"TreeNuts", "Soy"},
         ),
         (
-            "Reis. Hergestellt in einem Betrieb, der auch Milch und Kichererbsen verarbeitet",
-            ["Reis", "Kichererbsen"],
+            "Reis. Hergestellt in einem Betrieb, der auch Milch und Kürbiskerne verarbeitet",
+            ["Reis", "Kürbiskerne"],
             {"Milk"},
         ),
     ],

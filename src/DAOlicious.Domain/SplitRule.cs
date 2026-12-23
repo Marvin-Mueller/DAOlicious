@@ -46,7 +46,7 @@ public static class AllergyTraits
         | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs | FoodTraits.Sesame | FoodTraits.Celery
         | FoodTraits.Mustard | FoodTraits.Lupin | FoodTraits.Sulphites
         | FoodTraits.Almond | FoodTraits.Hazelnut | FoodTraits.Walnut | FoodTraits.Cashew | FoodTraits.Pistachio
-        | FoodTraits.Pecan | FoodTraits.BrazilNut | FoodTraits.Macadamia | FoodTraits.Legumes
+        | FoodTraits.Pecan | FoodTraits.BrazilNut | FoodTraits.Macadamia | FoodTraits.Legumes | LegumeKinds.All
         | FoodTraits.Wheat | FoodTraits.Buckwheat | FoodTraits.PineNuts
         | FoodTraits.LatexFruits;
 
