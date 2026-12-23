@@ -107,11 +107,8 @@ public sealed class AllergenFreeFoods
     /// </summary>
     public bool AddsNothing(string line, string name)
     {
-        ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(name);
-        var own = name.Split(' ');
-        return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .All(word => own.Contains(word) || AddsNothing(word));
+        return EveryWord(line, word => name.Split(' ').Contains(word) || AddsNothing(word));
     }
 
     /// <summary>
@@ -120,11 +117,15 @@ public sealed class AllergenFreeFoods
     /// </summary>
     public bool AddsNothingForeign(string line, string name)
     {
-        ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(name);
-        var own = name.Split(' ');
-        return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .All(word => own.Any(o => TraitMatcher.IsWithCuts(o, word)) || _foreignAddsNothing.Contains(word) || AddsNothing(word));
+        return EveryWord(line, word => name.Split(' ').Any(own => TraitMatcher.IsWithCuts(own, word))
+            || _foreignAddsNothing.Contains(word) || AddsNothing(word));
+    }
+
+    private static bool EveryWord(string line, Func<string, bool> fits)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(fits);
     }
 
     private bool AddsNothing(string word) =>

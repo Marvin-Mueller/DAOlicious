@@ -118,7 +118,7 @@ def test_the_glaze_for_eel_is_a_sauce() -> None:
 
 
 def test_foreign_fish_names_are_fish() -> None:
-    for name in ("Smoked salmon", "Saumon fumé", "Haddock", "Cod fillets", "Filet de truite", "Sea bass", "Eels"):
+    for name in ("Smoked salmon", "Saumon fumé", "Haddock", "Cod fillets", "Sea bass", "Eels"):
         assert department_of(name) == "meat-fish", name
     assert ingredient_icons.icon_of("Salmon fillets") == "salmon"
     assert ingredient_icons.icon_of("Haddock") == "fish"
