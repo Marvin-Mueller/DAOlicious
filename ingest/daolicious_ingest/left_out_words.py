@@ -33,8 +33,10 @@ _CHOICE_WORDS = frozenset({"oder", "od.", "bzw", "bzw.", "beziehungsweise", "/"}
 _AND = " und "
 _OR = " oder "
 _SHARE_RE = re.compile(SHARE_NOTE, re.IGNORECASE)
-# Not "nicht ohne Butter": that line does have it.
-_WITHOUT_RE = re.compile(r"(?<!nicht )(?<!nie )\b(?:ohne|frei\s+von)\s+(?=\w)", re.IGNORECASE)
+_WITHOUT_RE = re.compile(r"\b(?:ohne|frei\s+von)\s+(?=\w)", re.IGNORECASE)
+_PEEL_OR_CORE_RE = re.compile(r"(?:haut|schale|kerne?)\b", re.IGNORECASE)
+_NEGATIONS = frozenset({"nicht", "nie", "niemals", "kaum"})
+_LAST_WORD_RE = re.compile(r"([\w.-]+)\s*$")
 _ARTICLES = frozenset({"die", "der", "das", "den", "dem"})
 # Words of a line that name no food.
 _WORDS = """
@@ -55,7 +57,8 @@ _WORDS = """
     bestreuen beträufeln ablöschen aufgiessen aufgießen angiessen angießen auffüllen verdünnen
     abrunden verfeinern
 """
-_NO_FOOD = NOT_A_FOOD | STATE_WORDS | VAGUE_HEADS | frozenset(_WORDS.split())
+_FILLERS = frozenset(_WORDS.split())
+_NO_FOOD = NOT_A_FOOD | STATE_WORDS | VAGUE_HEADS | _FILLERS
 # "Braten", "Teig" and "Kern" are foods, or parts of one, wherever no purpose stands in front.
 _FOOD_WITH_A_CAPITAL = frozenset({"braten", "teig", "kerne", "kern", "grün"})
 _FRUIT_PARTS = frozenset({"saft", "schale", "abrieb", "zeste", "zesten", "fruchtfleisch"})
@@ -69,7 +72,7 @@ def with_left_out(written: str, name: str, name_of: Callable[[str], str], *, is_
     of a food was read as its note, so it is not left out.
     """
     has_capitals = written != written.lower()
-    text = _SHARE_RE.sub(",", without_purposes(written))
+    text = _SHARE_RE.sub(",", without_purposes(_with_what_may_be_in_it(written, name, name_of)))
     used: list[str] = []
     choices: list[str] = []
     brackets = 0
@@ -104,6 +107,36 @@ def without_bare_numbers(name: str) -> str:
 def has_letter(text: str) -> bool:
     """Whether *text* names anything: "½" and "3,5 %" do not."""
     return any(c.isalpha() for c in text)
+
+
+def _with_what_may_be_in_it(text: str, name: str, name_of: Callable[[str], str]) -> str:
+    """*text* with "oder X" for an "ohne X" that leaves X open: "mit oder ohne Butter"."""
+
+    def read(match: re.Match[str]) -> str:
+        is_open = not _PEEL_OR_CORE_RE.match(text, match.end()) and not _is_left_out_for_sure(
+            text[: match.start()], name, name_of
+        )
+        return "oder " if is_open else match[0]
+
+    return _WITHOUT_RE.sub(read, text)
+
+
+def _is_left_out_for_sure(front: str, name: str, name_of: Callable[[str], str]) -> bool:
+    """Whether "ohne" behind *front* has the last word on its food.
+
+    It does where a note starts and right behind a food or its description ("Kekse ohne Nüsse").
+    Behind any other word it may not ("mit oder ohne", "nicht ohne", "auch ohne").
+    """
+    front = re.sub(r"\s(?:und|&)\s*$", "", front.rstrip()).rstrip(" /")
+    before = front.rstrip(" ,;:/")
+    last = _LAST_WORD_RE.search(before)
+    if last is None:
+        return not before or before.endswith(("(", ")"))
+    if last[1].lower() in _FILLERS | _NEGATIONS:
+        return False
+    if only_describes(last[1]):  # "nicht ganz ohne"
+        return _is_left_out_for_sure(before[: last.start()], name, name_of)
+    return before != front or keeps_the_food(last[1]) or _is_in(last[1], name, name_of)
 
 
 def _drop_what_is_not_in_it(part: str) -> str:

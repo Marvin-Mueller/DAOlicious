@@ -67,6 +67,7 @@ WORDINGS = (
     "{a} (oder {b})",
     "(oder {b}) {a}",
     "{a} (bzw. {b})",
+    "Reis und 100 g {a} (mit oder ohne {b})",
     "{a} ({b})",
     "1 Dose {a} (400 g), {b}",
     "1 Dose {a}, abgetropft",

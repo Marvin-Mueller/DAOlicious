@@ -386,6 +386,15 @@ _WORDINGS = [
         "ersatzweise {f}",
         "wer mag: {f}",
         "nach Belieben auch {f}",
+        "mit oder ohne {f}",
+        "mit/ohne {f}",
+        "mit und ohne {f}",
+        "mit, oder ohne {f}",
+        "mit bzw. ohne {f}",
+        "oder ohne {f}",
+        "auch ohne {f}",
+        "nicht ganz ohne {f}",
+        "nicht frei von {f}",
     ]
 ]
 
@@ -426,6 +435,11 @@ def test_a_plain_und_line_names_every_choice_or_none(wording: str) -> None:
         ("ohne Zucker mit Haselnüssen", "kekse oder haselnüssen"),
         ("ohne Zucker oder Haselnüsse", "kekse oder haselnuss"),
         ("nicht ohne Butter", "kekse oder butter"),
+        ("ganz ohne Nüsse", "kekse"),
+        ("Bio, ohne Nüsse", "kekse"),
+        ("glutenfrei und ohne Nüsse", "kekse"),
+        ("mit oder ohne Schale", "kekse"),
+        ("ohne Salz, mit oder ohne Butter", "kekse oder butter"),
     ],
 )
 def test_what_a_food_is_without_is_no_choice(joiner: str, note: str, name: str) -> None:
