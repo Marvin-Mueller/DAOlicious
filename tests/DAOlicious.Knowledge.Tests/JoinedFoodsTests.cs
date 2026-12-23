@@ -64,7 +64,7 @@ public class JoinedFoodsTests
         Assert.NotEqual(LactoseLoad.None, profile.Lactose.Load);
     }
 
-    // The names the ingest writes for "Rahm, laktosefrei, Zucker" (comma_lists.py).
+    /// <summary>The names the ingest writes for "Rahm, laktosefrei, Zucker" (comma_lists.py).</summary>
     [Theory]
     [InlineData("laktosefrei rahm und zucker", "Rahm, laktosefrei, Zucker", LactoseLoad.None)]
     [InlineData("vegan rahm und zucker", "Rahm, vegan, Zucker", LactoseLoad.None)]

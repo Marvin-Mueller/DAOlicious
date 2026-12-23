@@ -52,7 +52,6 @@ from daolicious_ingest.heat_state import (
     _HEAT_VERB,
     _INTO_DISH,
     _RAW_SIGNS,
-    _SENTENCE_SPLIT,
     _clauses,
     _only_prepares,
 )
@@ -62,6 +61,7 @@ from daolicious_ingest.name_mentions import (
     starts_a_word,
     whole_words,
 )
+from daolicious_ingest.step_sentences import sentences_of
 
 POT = "pot"
 DISH = "dish"
@@ -158,8 +158,7 @@ def _step_sentences(instructions: Sequence[object]) -> list[list[str]]:
     """Per stored step (same index as ``instructions_json``), its lowercased sentences."""
     steps: list[list[str]] = []
     for step in instructions or ():
-        text = step.lower() if isinstance(step, str) else ""
-        steps.append([s.strip() for s in _SENTENCE_SPLIT.split(text) if s.strip()])
+        steps.append(sentences_of(step) if isinstance(step, str) else [])
     return steps
 
 

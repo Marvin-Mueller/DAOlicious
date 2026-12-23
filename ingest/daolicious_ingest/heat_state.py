@@ -53,6 +53,7 @@ from pathlib import Path
 from daolicious_ingest.cooking_context import RAW_TOPPING
 from daolicious_ingest.either_or import NO_LOAD, alternatives, is_joined, named_foods
 from daolicious_ingest.name_mentions import mention_words
+from daolicious_ingest.step_sentences import all_sentences
 
 HEATED = "heated"
 RAW = "raw"
@@ -192,8 +193,6 @@ _AFTER_HEAT = re.compile(r"nach\s+dem\s+\w+|zum\s+schluss|vor\s+dem\s+servieren|
 # How many steps after putting the food into the dish may bake it.
 _BAKE_WINDOW = 2
 
-_SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
-
 
 def detect_heat(
     raw_line: str, canonical_name: str, context: str, instructions: Sequence[str]
@@ -233,7 +232,7 @@ def _heat_of_food(
         return HEATED
     if _RAW_SIGNS.search((raw_line or "").lower()):
         return RAW
-    sentences = _sentences(instructions)
+    sentences = all_sentences(instructions)
     whole, compound = _mentions(canonical_name)
     naming = [i for i, sentence in enumerate(sentences) if _names(whole, sentence)]
     in_compound = [
@@ -445,12 +444,3 @@ def _mentions(canonical_name: str) -> tuple[list[re.Pattern[str]], list[re.Patte
     ]
     compound = [re.compile(r"(?<!\w)" + re.escape(w) + r"\w+") for w in ordered]
     return whole, compound
-
-
-def _sentences(instructions: Sequence[str]) -> list[str]:
-    result: list[str] = []
-    for step in instructions or ():
-        if not step:
-            continue
-        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(step.lower()) if s.strip())
-    return result
