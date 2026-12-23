@@ -7,6 +7,7 @@ describing words.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 # Any other word next to the vegetable can be a second food ("eingelegte Heringe Zwiebeln").
 _DESCRIBING = (
@@ -135,10 +136,15 @@ _JOINED_IN_FRONT_RE = re.compile(
     r"(?P<amount>(?:(?:\d[\d.,/]*|[¼½¾])\s*(?:[^\W\d_]+\.?\s+)?)?)$",
     re.IGNORECASE,
 )
+_COOKED = (
+    r"(?:(?:auf|ein|an)?ge(?:kocht|gart|d(?:ä|ae)mpft|d(?:ü|ue)nstet|schmort|braten|legt|wendet)"
+    r"|gesotten|pochiert|mariniert|abgel(?:ö|oe)scht)"
+)
 # "In Joghurt oder in Sojasauce" names a second medium, "und in Ringe geschnitten" a step.
 _IN_ANOTHER_RE = re.compile(
-    rf"(?<=\bund )(?!{_CUT_INTO})i[nm] (?=(?:{_AMOUNT}|{_QUALITY})*[\w-]+"
-    r"(?:\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s))",
+    rf"(?<=\bund )(?!{_CUT_INTO})i[nm] (?P<another>(?:{_AMOUNT}|{_QUALITY})*[\w-]+)"
+    rf"(?:\s+{_COOKED})?"
+    r"(?=\s*(?:[,;]|$)|\s+(?:und|mit|ohne|zu[mr]|nach|f(?:ü|ue)r)\s)",
     re.IGNORECASE,
 )
 # The brackets of "in Essig (oder Buttermilch) eingelegt" offer another medium, no other food.
@@ -150,6 +156,9 @@ _FIRST_DESCRIBING_RE = re.compile(
     rf"^(?:{_DESCRIBING})*(?:und|oder|bis)\s+(?={_DESCRIBING})", re.IGNORECASE
 )
 _AND_MORE_RE = re.compile(r"^\s*(?:und|mit)\s+", re.IGNORECASE)
+# Each part behind the medium is read on its own, so the note of "aus dem Glas und Oliven" hides
+# no food.
+_NEXT_PART_RE = re.compile(r"(?:\s+[-\u2013\u2014])?\s+und\s+|\s+[-\u2013\u2014]\s+", re.IGNORECASE)
 _IN_FRONT_RE = re.compile(
     rf"(?:{_DESCRIBING})*(?:{_IN_MEDIUM})?{_HOW}eingelegte[nmrs]?\s+(?:{_DESCRIBING})*"
     rf"(?P<food>{_VEGETABLE})",
@@ -237,10 +246,12 @@ def offers_another_medium(line: str, name: str) -> bool:
     return pickled_vegetable(name) is not None and _MEDIUM_IN_FRONT_RE.search(line) is not None
 
 
-def pickle_in_a_list(text: str, written: str) -> str | None:
+def pickle_in_a_list(text: str, written: str, name_of: Callable[[str], str]) -> str | None:
     """The line with how its vegetable was pickled or soaked written in front, for reading a list.
 
-    None for a line without such a vegetable. Both texts come from ``joined_with_and``.
+    None for a line without such a vegetable, and for one where the medium would go without being
+    read: with an unknown word in front ("spitze Paprika") the name does not rate as pickled.
+    Both texts come from ``joined_with_and``; ``name_of`` gives the name of one piece.
 
     "Zwiebeln, eingelegt in Essig, Zucker und Salz, Tomaten" lists onions and tomatoes, so what
     pickles goes with the onions. Milk or wine is a food of its own and stays in the list.
@@ -248,17 +259,27 @@ def pickle_in_a_list(text: str, written: str) -> str | None:
     match = _IN_A_LIST_RE.search(text)
     if match is None:
         return None
-    soaked = only_soaked(written)
     front = text[: match.start()]
-    food = match["food"] if soaked else _pickled(match)
-    behind = _IN_ANOTHER_RE.sub("", text[match.end() :])
-    if laid := _LAID_IN_HARMLESS_RE.match(behind):
+    pickled = f"{_pickled_with(front)}{_pickled(match)}"
+    if not _reads_as_pickled(re.split(r"[,;]\s", pickled)[-1], name_of):
+        return None
+    behind = _IN_ANOTHER_RE.sub(r"\g<another>", text[match.end() :])
+    laid = _LAID_IN_HARMLESS_RE.match(behind)
+    if laid:
         behind = behind[laid.end() :]
     elif laid := _LAID_IN_A_FOOD_RE.match(behind):
         behind = f", {laid['medium']}{behind[laid.end() :]}"
     # "In Reisessig und Sojasauce": what is left there is no part of the vinegar.
-    behind = _AND_MORE_RE.sub(", ", behind)
-    return f"{front if soaked else _pickled_with(front)}{food}{behind}"
+    behind = _NEXT_PART_RE.sub(", ", _AND_MORE_RE.sub(", ", behind))
+    if not only_soaked(written):
+        return f"{pickled}{behind}"
+    # "In Milch aus dem Glas": the milk is not read here, and nothing else would tell of it.
+    return f"{front}{match['food']}{behind}" if laid or not behind.strip() else None
+
+
+def _reads_as_pickled(piece: str, name_of: Callable[[str], str]) -> bool:
+    name = name_of(piece)
+    return pickled_vegetable((foods_of_pickled_line(name) or [name])[-1]) is not None
 
 
 def _pickled(match: re.Match[str]) -> str:
@@ -273,6 +294,8 @@ def _tail(text: str) -> int:
 
 def _pickled_with(front: str) -> str:
     """The foods joined to the pickled vegetable in front, as a list and the vegetables pickled."""
+    # What is left of "kleine und grosse Zwiebeln" once the parser took the size word in front.
+    front = re.sub(r"^und\s+", "", front, flags=re.IGNORECASE)
     behind = ""
     while joined := _JOINED_IN_FRONT_RE.search(front, _tail(front)):
         front = front[: joined.start()]

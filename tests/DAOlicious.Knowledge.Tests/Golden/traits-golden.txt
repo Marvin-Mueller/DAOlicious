@@ -1028,10 +1028,10 @@ etwas blaue Lebensmittelfarbe          => - ; -
 200 g Kuerbis, eingelegt               => - ; - ; H=Avoid
 2 Moehren, eingelegt                   => BirchPollenFoods, MugwortPollenFoods ; - ; H=Avoid
 50 g eingelegte Zwiebeln               => Fructans ; - ; H=Avoid
-1 Glas Mixed Pickles                   => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
-200 g gemischtes Gemüse, sauer eingelegt => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
-200 g Gemüse, eingelegt in Essig       => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Sulphites ; H=Avoid
-100 g eingelegtes Gemüse               => - ; Celery, Mustard, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+1 Glas Mixed Pickles                   => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+200 g gemischtes Gemüse, sauer eingelegt => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
+200 g Gemüse, eingelegt in Essig       => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Sulphites ; H=Avoid
+100 g eingelegtes Gemüse               => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
 2 Gurken, eingelegt, Feta              => Milk ; Mustard, AnimalRennet ; H=Avoid
 2 Gurken, sauer eingelegt, Tomaten, Zwiebeln => Fructans, Nightshades, GrassPollenFoods ; Mustard ; H=Avoid
 100 g eingelegte Zwiebeln und Gurken   => Fructans ; Mustard ; H=Avoid
@@ -1056,6 +1056,23 @@ Karotten/Sellerie, eingelegt in Malzessig => BirchPollenFoods, Celery, Gluten, M
 2 Zwiebeln, eingelegt in Essig (oder Sojasauce) => Fructans, Gluten, Nickel, Soy, Wheat ; Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Joghurt oder Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Buttermilch oder Tomatensaft => Fructans, GrassPollenFoods, Milk, Nightshades ; - ; H=Avoid
+2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
+2 rohe Randen, eingelegt in Essig und Zucker => - ; Sulphites ; H=Avoid
+4 feste Gurken, sauer eingelegt in Essig => - ; Sulphites ; H=Avoid
+2 kleine, feste Gurken, eingelegt in Essig => - ; Sulphites ; H=Avoid
+250 g geraspelte Karotten, eingelegt in Weissweinessig => BirchPollenFoods, MugwortPollenFoods ; Sulphites ; H=Avoid
+1 Pkg. Peperoni, eingelegt in Essig, Salz => Nightshades ; Sulphites ; H=Avoid
+2 stk. Zwiebeln, eingelegt in Senf  => Fructans, Mustard ; - ; H=Avoid
+Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
+2 spitze Paprika, eingelegt in Senf und Honig => Fructose, Honey, Mustard, Nightshades, Salicylates ; - ; H=Avoid
+2 eingelegte Gurken, eingelegt in Senf und Honig => Fructose, Honey, Mustard, Salicylates ; - ; H=Avoid
+2 spitze Paprika, eingelegt (oder Sauerkraut) => Nightshades ; - ; H=Avoid
+2 spitze Paprika, eingelegt in Essig oder Sauerkraut => Nightshades ; Sulphites ; H=Avoid
+2 xyzige Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
+2 Zwiebeln, eingelegt in Milch - alternativ Rotwein => Alcohol, Fructans, Milk, Salicylates, Sulphites ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Milch und in Rotwein gekocht => Alcohol, Fructans, Milk, Salicylates, Sulphites ; - ; H=Avoid
+2 Zwiebeln, eingelegt in Milch aus dem Glas oder Thunfisch => Fish, Fructans, Milk ; - ; H=Avoid
+2 Zwiebeln, eingelegt - oder Sahne  => Fructans, Milk ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---

@@ -314,6 +314,35 @@ class TestParseIngredientCanonicalName:
             ("200 g Feta und Zwiebeln, eingelegt in Essig", "feta und eingelegte zwiebeln"),
             ("kleine und grosse Zwiebeln, eingelegt in Essig", "eingelegte grosse zwiebeln"),
             ("200 g Gemuese, eingelegt", "eingelegtes gemuese"),
+            # An unknown word in front does not read as pickled, so the vinegar must stay.
+            (
+                "2 xyzige Paprika, eingelegt in Essig",
+                "xyzige paprika und eingelegt in essig",
+            ),
+            (
+                "2 kleine, feste Gurken, eingelegt in Essig",
+                "feste gurken und eingelegt in essig",
+            ),
+            ("2 spitze Paprika, eingelegt (oder Sauerkraut)", "spitze paprika oder sauerkraut"),
+            # A food behind a medium or a note nobody reads is still a food.
+            (
+                "2 Zwiebeln, eingelegt in Milch - alternativ Rotwein",
+                "zwiebel und eingelegt in milch - alternativ rotwein",
+            ),
+            (
+                "2 Zwiebeln, eingelegt in Milch und in Rotwein gekocht",
+                "zwiebel und milch und rotwein",
+            ),
+            (
+                "2 Zwiebeln, eingelegt in Milch aus dem Glas oder Thunfisch",
+                "zwiebel und eingelegt in milch aus dem glas und thunfisch",
+            ),
+            (
+                "3 Peperoni, eingelegt aus dem Glas oder Oliven",
+                "eingelegte peperoni aus dem glas und olive",
+            ),
+            ("2 Zwiebeln, eingelegt - oder Sahne", "eingelegte zwiebeln und sahne"),
+            ("2 Zwiebeln, eingelegt \u2013 alternativ Salami", "eingelegte zwiebeln und salami"),
             ("2 Gurken, eingelegt in Rotwein", "eingelegte gurken und rotwein"),
             (
                 "2 Zwiebeln, eingelegt und in Ringe geschnitten, Tomaten",

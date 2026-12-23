@@ -306,7 +306,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), remainder)
     in_list = _drop_parens(mark_lactose_free(marked))
     joined = joined_with_and(remainder)
-    pickled = pickle_in_a_list(_drop_parens(mark_lactose_free(joined)), joined)
+    text = _drop_parens(mark_lactose_free(joined))
+    pickled = pickle_in_a_list(text, joined, _name_in_list)
     if listed := listed_foods(pickled or in_list, _name_in_list):
         name = listed
     elif pickled:
