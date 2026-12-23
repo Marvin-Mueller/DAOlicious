@@ -301,6 +301,14 @@ public sealed class WithOrWithoutTests
     public void QualifierInFront_LeavesWhatComesBehind(string line, FoodTraits kept) =>
         Assert.Equal(kept, Match(line).Contains & kept);
 
+    /// <summary>The cheese may be the vegan one all the same.</summary>
+    [Fact]
+    public void VeganInFront_LeavesThePlantOfWhatComesBehindOpen()
+    {
+        const FoodTraits plants = FoodTraits.Soy | FoodTraits.Cashew;
+        Assert.Equal(plants, Match("vegane Suppe mit oder ohne Speck mit Käse").MayContain & plants);
+    }
+
     [Fact]
     public void LactoseFreeInFront_LeavesTheCreamBehind()
     {

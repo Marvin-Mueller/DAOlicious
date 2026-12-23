@@ -188,13 +188,13 @@ public sealed partial class TraitMatcher
         // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds.
         var (removes, along, lactoseFree) = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
 
-        // "Vegane Suppe mit oder ohne Speck mit Käse": the word in front is about the soup, not about what comes with it.
+        // "Vegane Suppe mit oder ohne Speck mit Käse": only the soup is certainly vegan, so the cheese keeps its milk next to what a vegan one may hold.
         var behindOptional = (removes, along, lactoseFree) == default ? [] : BehindOptional(added, optional, lineStart);
         List<(int Start, int End)> outOfReach = [.. optional, .. behindOptional];
         var qualified = removes;
         FoodTraits Own((TraitEntry Entry, int End) f, FoodTraits traits)
         {
-            return (f.Entry.Contains & Unless(IsAdded(f, behindOptional), qualified)) != FoodTraits.None ? traits & ~along : traits;
+            return !IsAdded(f, behindOptional) && (f.Entry.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
         }
 
         var contains = counted.Aggregate(FoodTraits.None, (all, f) => all | Own(f, f.Entry.Contains));
@@ -210,8 +210,7 @@ public sealed partial class TraitMatcher
         {
             var own = MayOf(f, counted, text) & ~SettledByPlant(f, counted, foods);
             var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
-            var reaching = Unless(IsAdded(f, behindOptional), qualified);
-            var plantMay = PlantSubstituteMayOf(f, counted, foods, reaching) & ~(along | noWheat);
+            var plantMay = PlantSubstituteMayOf(f, counted, foods, qualified) & ~(along | noWheat);
             if (plantMay != FoodTraits.None)
             {
                 plantMays.Add((f.Entry, plantMay));
@@ -219,7 +218,7 @@ public sealed partial class TraitMatcher
 
             // What an optional food certainly holds is only possible here, but no species of the line settles it, and an
             // "ohne" in front ("Suppe ohne Fleisch mit oder ohne Speck") takes away no more than from a food behind a "mit".
-            var traits = BakeMayOf(f, text, reaching) | plantMay
+            var traits = BakeMayOf(f, text, qualified) | plantMay
                 | Own(f, isNamed ? own & ~(MeatKinds.All & ~whole.Entry.Contains) : own);
             return IsAdded(f, outOfReach)
                 ? (IsOutOfReach: true, Traits: traits & ~WithoutAddedBack(leftOut, settledForAdded, [whole.Entry], FoodTraits.None))
