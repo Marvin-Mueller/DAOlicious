@@ -25,7 +25,7 @@ from collections.abc import Iterable
 from daolicious_ingest.either_or import is_joined, named_foods
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
-#: Grams per unit, keyed by the canonical unit of ``parse_ingredients._UNIT_PATTERNS``.
+#: Grams per unit, keyed by the canonical unit of ``amount_and_unit.UNIT_PATTERNS``.
 GRAMS_PER_UNIT: dict[str, float] = {
     # mass
     "g": 1.0,

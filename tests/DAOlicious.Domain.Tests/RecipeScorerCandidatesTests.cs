@@ -131,6 +131,9 @@ public sealed class RecipeScorerCandidatesTests
     [InlineData("gerösteter Sesam", "gerösteter sesam", null, "Gerösteter Sesam")]
     [InlineData("1 Bund THYMIAN", "thymian", null, "thymian")]                       // capitals say nothing about the noun
     [InlineData("Sesamkörner", "gerösteter sesam", null, "gerösteter sesam")]
+    [InlineData("Tomaten + 2 EL Kartoffeln", "tomaten und kartoffeln", null, "Tomaten und Kartoffeln")] // "+" is stored as "und"
+    [InlineData("Brot ohne Hefe + 100 g Lachs", "brot ohne hefe mit lachs", null, "Brot ohne Hefe mit Lachs")]
+    [InlineData("Milch sowie Sahne", "milch und rahm", null, "Milch und rahm")]
     public void DisplayName_ListFirst_ThenTheCasingOfTheLine(string rawText, string canonical, string? listed, string expected) =>
         Assert.Equal(expected, NameOf(rawText, canonical, listed));
 

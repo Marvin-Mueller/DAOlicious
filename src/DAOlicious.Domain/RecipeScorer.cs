@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace DAOlicious.Domain;
 
 /// <summary>
@@ -13,7 +15,7 @@ namespace DAOlicious.Domain;
 ///
 /// No I/O, no LLM. Pure function: same input =&gt; same output.
 /// </summary>
-public sealed class RecipeScorer(
+public sealed partial class RecipeScorer(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
     ITraitDoseLookup? doses = null)
@@ -197,14 +199,49 @@ public sealed class RecipeScorer(
             return name;
         }
 
-        var at = ingredient.RawText.IndexOf(canonical, StringComparison.OrdinalIgnoreCase);
-        if (at < 0)
+        if (OwnCasing(canonical, ingredient.RawText) is not { } own)
         {
             return name;
         }
 
         // A line in capitals ("THYMIAN") keeps the listed spelling, which names.json can translate.
-        var own = ingredient.RawText.Substring(at, canonical.Length);
         return own.Any(char.IsLower) ? char.ToUpperInvariant(own[0]) + own[1..] : name;
     }
+
+    /// <summary>
+    /// The name as the line writes it. Ingest writes "+" or "sowie" as "und" and drops the amount of a
+    /// later food, so "tomaten und kartoffeln" is looked up food by food in "Tomaten + 2 EL Kartoffeln".
+    /// Behind an "ohne X" it writes "mit" instead.
+    /// </summary>
+    private static string? OwnCasing(string canonical, string rawText)
+    {
+        var whole = rawText.IndexOf(canonical, StringComparison.OrdinalIgnoreCase);
+        if (whole >= 0)
+        {
+            return rawText.Substring(whole, canonical.Length);
+        }
+
+        // The joining words are at the odd places.
+        var foods = JoiningWord().Split(canonical);
+        if (foods.Length < 2)
+        {
+            return null;
+        }
+
+        var from = 0;
+        for (var i = 0; i < foods.Length; i += 2)
+        {
+            var at = rawText.IndexOf(foods[i], from, StringComparison.OrdinalIgnoreCase);
+            if (at >= 0)
+            {
+                from = at + foods[i].Length;
+                foods[i] = rawText[at..from];
+            }
+        }
+
+        return string.Concat(foods);
+    }
+
+    [GeneratedRegex("( und | mit )", RegexOptions.CultureInvariant)]
+    private static partial Regex JoiningWord();
 }

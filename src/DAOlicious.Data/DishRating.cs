@@ -56,6 +56,23 @@ public static class DishRating
         };
     }
 
+    /// <summary>
+    /// What the diary keeps of a dish: the named foods with the loads of their stored flags
+    /// (<see cref="DiaryFoods.Snapshot"/>); flags of other foods are left out.
+    /// </summary>
+    /// <param name="flagsJson">The dish's stored flags.</param>
+    /// <param name="canonicalNames">Canonical names of the eaten foods.</param>
+    public static IReadOnlyList<DiaryFood> Eaten(string flagsJson, IReadOnlyCollection<string> canonicalNames)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalNames);
+        var eaten = canonicalNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return DiaryFoods.Snapshot(
+            canonicalNames,
+            SqliteRecipeQuery.DeserializeFlags(flagsJson)
+                .Where(f => f.CanonicalName is { } name && eaten.Contains(name))
+                .Select(RecipeEvaluation.ToDomain));
+    }
+
     /// <summary>Display name per canonical name of the stored flags, in the shown language (German original when null).</summary>
     public static IReadOnlyDictionary<string, string> ShownNames(string flagsJson, ContentLanguage? language = null) =>
         ShownNames(SqliteRecipeQuery.DeserializeFlags(flagsJson), language);

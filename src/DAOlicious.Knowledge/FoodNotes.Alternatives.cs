@@ -7,7 +7,7 @@ public static partial class FoodNotes
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
     /// <summary>The slash of "1/2" and the "oder" of "mit oder ohne" join no foods.</summary>
-    private const string Joiner =
+    private const string AlternativeJoiner =
         @"(?:(?<!\d\s*)/|/(?!\s*\d)|(?<![\p{L}-]|(?<!\p{L})mit\s+)(?:oder|bzw\.?|alternativ)(?![\p{L}-]|\s+ohne(?!\p{L})))";
 
     /// <summary>
@@ -135,11 +135,11 @@ public static partial class FoodNotes
         .Replace('ä', 'a').Replace('ö', 'o').Replace('ü', 'u')
         .Replace('Ä', 'A').Replace('Ö', 'O').Replace('Ü', 'U');
 
-    [GeneratedRegex(Joiner, Options)]
+    [GeneratedRegex(AlternativeJoiner, Options)]
     private static partial Regex Joiners();
 
     /// <summary>The "oder" behind a "mit" ("mit Dill oder Sellerie") belongs to the note.</summary>
-    [GeneratedRegex(@"(?<=(?:^|[,(])(?:(?!(?<!\p{L})mit(?!\p{L}))[^,()])*)" + Joiner + @"(?:(?!\smit\s)[^,()])*", Options)]
+    [GeneratedRegex(@"(?<=(?:^|[,(])(?:(?!(?<!\p{L})mit(?!\p{L}))[^,()])*)" + AlternativeJoiner + @"(?:(?!\smit\s)[^,()])*", Options)]
     private static partial Regex UnfoundAlternative();
 
     /// <summary>Not the one of "1,5 kg".</summary>
