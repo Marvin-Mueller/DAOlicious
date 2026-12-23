@@ -21,6 +21,17 @@ def tool() -> ModuleType:
     return module
 
 
+def swap(**changed: Any) -> dict[str, Any]:
+    return {
+        "histamine": "Uncertain",
+        "fresh": False,
+        "lactose": "High",
+        "contains": {"Egg"},
+        "may": {"Soy"},
+        "cooked": set(),
+    } | changed
+
+
 def line(**changed: Any) -> dict[str, Any]:
     return {
         "name": "tomate und lachs",
@@ -29,8 +40,8 @@ def line(**changed: Any) -> dict[str, Any]:
         "contains": {"Fish"},
         "may": {"Milk"},
         "gap": ["allergens"],
-        "swaps": {"Poulet": {"Egg"}},
-        "relaxes": set(),
+        "swaps": {"Poulet": swap()},
+        "forgiven": {},
     } | changed
 
 
@@ -45,8 +56,14 @@ def line(**changed: Any) -> dict[str, Any]:
         ({"contains": set(), "may": {"Fish", "Milk"}}, "WEAKER"),
         ({"contains": set(), "may": {"Fish", "Milk"}, "swaps": {}}, "WEAKER"),
         ({"may": set()}, "WEAKER"),
-        ({"relaxes": {"fine when fresh"}}, "WEAKER"),
-        ({"swaps": {"Poulet": set()}}, "WEAKER"),
+        ({"forgiven": {"small dose": {"Fish"}}}, "WEAKER"),
+        ({"forgiven": {"fresh": {"histamine"}}}, "LOST"),
+        ({"swaps": {"Poulet": swap(contains=set())}}, "WEAKER"),
+        ({"swaps": {"Poulet": swap(contains=set(), may={"Egg", "Soy"})}}, "WEAKER"),
+        ({"swaps": {"Poulet": swap(may=set())}}, "WEAKER"),
+        ({"swaps": {"Poulet": swap(lactose="Low")}}, "WEAKER"),
+        ({"swaps": {"Poulet": swap(cooked={"Egg"})}}, "WEAKER"),
+        ({"swaps": {"Poulet": swap(histamine="WellTolerated")}}, "LOST"),
         ({"swaps": {}}, "SWAP LOST"),
         ({"name": "lachs"}, "NAME LOST"),
     ],
@@ -65,6 +82,9 @@ def test_a_milder_line_is_reported(tool: ModuleType, changed: dict[str, Any], gr
         {"gap": ["allergens", "unknown"]},
         {"name": "tomaten und lachs"},
         {"histamine": "SomethingNew"},
+        {"contains": {"Fish", "Fructose"}, "forgiven": {"small dose": {"Fructose"}}},
+        {"swaps": {"Poulet": swap(contains={"Egg", "Soy"}, may=set())}},
+        {"swaps": {"Poulet": swap(histamine="Avoid", contains={"Egg", "Nuts"})}},
     ],
 )
 def test_a_stricter_or_equal_line_is_not(tool: ModuleType, changed: dict[str, Any]) -> None:
@@ -77,6 +97,8 @@ def test_a_stricter_or_equal_line_is_not(tool: ModuleType, changed: dict[str, An
         ("rum und rotwein", "rotwein", ["rum"]),
         ("reis und reisnudeln", "reisnudeln", ["reis"]),
         ("ei und mehl", "mehl", ["ei"]),
+        ("ei und eis", "eis", ["ei"]),
+        ("kirschen", "kirsch", ["kirschen"]),
         ("tomate mit öl", "tomaten und öl", []),
     ],
 )
@@ -86,22 +108,38 @@ def test_short_and_similar_names_count(
     assert tool.lost_words(old, new) == lost
 
 
-def test_what_forgives_a_load_is_read_from_the_flags(tool: ModuleType) -> None:
-    flag = {
-        "freshness_dependent": True,
-        "doses": {"Fructose": "small", "Sorbitol": "large"},
-        "heat": "heated",
-        "heat_labile": ["BirchPollenFoods"],
-    }
-    assert tool.relaxing(flag) == [
-        "fine when fresh",
-        "small dose of Fructose",
-        "BirchPollenFoods cooked away",
-    ]
-    assert tool.relaxing(flag | {"heat": "raw", "doses": None, "freshness_dependent": False}) == []
+def flag(**changed: Any) -> dict[str, Any]:
+    return {"histamine_class": "WellTolerated", "contains": ["Fructose"]} | changed
 
 
-def test_histamine_classes_stay_out_of_the_output(tool: ModuleType) -> None:
-    found = tool.compare(line(histamine="Avoid"), line(histamine="WellTolerated", gap=[]))
-    assert found is not None
-    assert not any(name in found[1] for name in tool.HISTAMINE)
+def test_a_load_is_forgiven_only_when_every_food_with_it_is(tool: ModuleType) -> None:
+    small = flag(doses={"Fructose": "small"})
+    assert tool.forgiven([small]) == {"small dose": {"Fructose"}}
+    assert tool.forgiven([small, flag(contains=["Egg"])]) == {"small dose": {"Fructose"}}
+    assert tool.forgiven([small, flag(doses={"Fructose": "large"})]) == {}
+    pollen = flag(contains=["BirchPollenFoods"], heat_labile=["BirchPollenFoods"])
+    assert tool.forgiven([pollen | {"heat": "heated"}]) == {"cooked away": {"BirchPollenFoods"}}
+    assert tool.forgiven([pollen | {"heat": "raw"}]) == {}
+    fresh = flag(contains=[], histamine_class="Uncertain", freshness_dependent=True)
+    assert tool.forgiven([fresh]) == {"fresh": {"histamine"}}
+    assert tool.forgiven([fresh | {"histamine_class": "Avoid"}]) == {}
+
+
+def test_a_new_histamine_load_that_is_fine_when_fresh_is_stricter(tool: ModuleType) -> None:
+    new = line(histamine="Uncertain", forgiven={"fresh": {"histamine"}})
+    assert tool.compare(line(histamine="WellTolerated"), new) is None
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"histamine": "WellTolerated"},
+        {"forgiven": {"fresh": {"histamine"}}},
+        {"swaps": {"Poulet": swap(histamine="WellTolerated")}},
+        {"swaps": {"Poulet": swap(fresh=True)}},
+    ],
+)
+def test_the_histamine_list_stays_out_of_the_output(
+    tool: ModuleType, changed: dict[str, Any]
+) -> None:
+    assert tool.compare(line(), line(**changed)) == ("LOST", "histamine milder (gap: allergens)")
