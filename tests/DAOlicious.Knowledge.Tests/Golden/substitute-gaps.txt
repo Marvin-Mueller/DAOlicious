@@ -750,7 +750,9 @@ Fructans roux
 Fructans sauerteig extrakt
 Fructans sauerteigextrakt
 Fructans schenkeli
+Fructans schnecken in knoblauch kraeuterbutter
 Fructans schnecken in knoblauchbutter
+Fructans schnecken mit knoblauch kraeuterbutter
 Fructans schnecken mit knoblauchbutter
 Fructans schoko schnecke
 Fructans schokoladen schnecke
@@ -2298,6 +2300,7 @@ PineNuts zirbennuss
 ## open: No substitute fixes Pistachio for these entries yet (backlog nut-sesame-soy-swaps).
 Pistachio pistazieneis
 Pistachio pistazienoel
+Pistachio pistazie oel
 Pistachio pistazien oel
 Pistachio pistazienkernoel
 Pistachio pistazien kernoel
@@ -2592,6 +2595,7 @@ TreeNuts nussschnecke
 TreeNuts nutella
 TreeNuts pistazieneis
 TreeNuts pistazienoel
+TreeNuts pistazie oel
 TreeNuts pistazien oel
 TreeNuts pistazienkernoel
 TreeNuts pistazien kernoel

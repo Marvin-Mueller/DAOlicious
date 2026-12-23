@@ -2315,6 +2315,8 @@
     // Oil and flavouring hold no fructans or GOS, however they are spelled. Whole words: not "Pistazien-Ölsardinen".
     { "key": "pistazienoel","match": "part",   "contains": ["TreeNuts", "Pistachio"] },
     { "key": "pistazien oel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
+    // "Pistazienkern Öl" once the kernel reads as the nut (NutForms.cs).
+    { "key": "pistazie oel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
     { "key": "pistazienkernoel", "match": "part", "contains": ["TreeNuts", "Pistachio"] },
     { "key": "pistazien kernoel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
     { "key": "pistazienkern oel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },

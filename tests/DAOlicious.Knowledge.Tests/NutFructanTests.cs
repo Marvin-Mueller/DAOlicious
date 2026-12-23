@@ -51,6 +51,8 @@ public class NutFructanTests
     [InlineData("pistazien-öl")]
     [InlineData("pistazienkernöl")]
     [InlineData("pistazien-kernöl")]
+    [InlineData("pistazienkern-öl")]
+    [InlineData("pistazienkern öl")]
     [InlineData("cashewöl")]
     [InlineData("cashew-öl")]
     [InlineData("cashewkernöl")]
