@@ -87,6 +87,17 @@ internal static class FoodSpelling
         return plain.AsSpan().ContainsAny(AnyWord) ? Replace(plain, Words) : plain;
     }
 
+    /// <summary>
+    /// Whether a lower-case word, also in its plural, ends in an accent <see cref="Fold"/> removes
+    /// ("maté", "rosés"). Folded, it would be the tail of unrelated words ("mate" in "tomate").
+    /// </summary>
+    public static bool EndsInAccent(string word)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+        var singular = word.AsSpan().TrimEnd('s');
+        return singular.Length > 0 && singular[^1] != '\u00df' && AnyLetter.Contains(singular[^1]);
+    }
+
     private static string Replace(string text, (string Variant, string Common)[] spellings) =>
         spellings.Aggregate(text, (name, s) => name.Replace(s.Variant, s.Common, StringComparison.Ordinal));
 }

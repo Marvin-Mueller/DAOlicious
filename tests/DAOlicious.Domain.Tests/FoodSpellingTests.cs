@@ -71,12 +71,23 @@ public sealed class FoodSpellingTests
         Assert.True(TasteRule.MatchesFood(word, canonical));
 
     [Theory]
+    [InlineData("Ros\u00e9", "weinros\u00e9")]
+    [InlineData("Mat\u00e9", "mate")]
+    [InlineData("Cr\u00e8me", "buttercreme")]
+    public void AccentedWord_StillFindsItsOwnCompoundsAndSpellings(string word, string canonical) =>
+        Assert.True(TasteRule.MatchesFood(word, canonical));
+
+    [Theory]
     [InlineData("Pils", "pilz")]
     [InlineData("Gans", "ganz")]
     [InlineData("Marone", "maroni")]           // also a mushroom
     [InlineData("Clementinen", "klementinensaft")]
     [InlineData("K\u00e4se", "kase")]           // umlauts tell words apart
     [InlineData("Karotte", "r\u00fcebli")]      // another name, not a spelling
+    [InlineData("Mat\u00e9", "tomate")]         // a folded accent is no compound tail
+    [InlineData("Mat\u00e9", "tomatenmark")]
+    [InlineData("Ros\u00e9", "saccharose")]
+    [InlineData("Ros\u00e9s", "saccharose")]
     public void OtherFoods_StayApart(string word, string canonical) =>
         Assert.False(TasteRule.MatchesFood(word, canonical));
 }

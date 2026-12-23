@@ -81,9 +81,21 @@ public static class TasteRule
             return false;
         }
 
-        var words = name.Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries);
-        return forms.Contains(name) || words.Any(word => forms.Any(form =>
-            word == form || (form.Length >= MinCompoundTail && word.EndsWith(form, StringComparison.Ordinal))));
+        var words = Words(name);
+        if (forms.Contains(name) || words.Any(forms.Contains))
+        {
+            return true;
+        }
+
+        // Runs for thousands of names per page, so the keys are only made anew for the rare accent.
+        if (FoodSpelling.EndsInAccent(LowerCase(dislike)))
+        {
+            var (partKey, nameKey) = CompoundKeys(dislike, canonicalName);
+            (forms, words) = (Forms(partKey), Words(nameKey));
+        }
+
+        return words.Any(word => forms.Any(form =>
+            form.Length >= MinCompoundTail && word.EndsWith(form, StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -114,13 +126,14 @@ public static class TasteRule
             return true;
         }
 
-        var stems = Forms(Normalize(word))
+        var (partKey, nameKey) = CompoundKeys(word, canonicalName);
+        var stems = Forms(partKey)
             .Select(FoldUmlauts)
             .Where(form => form.Length >= MinCompoundTail)
             .SelectMany<string, string>(form => [form, form + "n"])
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        return stems.Count > 0 && WordsWithPastesJoined(FoldUmlauts(Normalize(canonicalName)))
+        return stems.Count > 0 && WordsWithPastesJoined(FoldUmlauts(nameKey))
             .Any(name => stems.Any(stem => PasteEndings.Any(ending =>
                 name.EndsWith(stem + ending, StringComparison.Ordinal) && name != BrownButter)));
     }
@@ -221,7 +234,22 @@ public static class TasteRule
 #pragma warning restore CA1308
 
     /// <summary>The comparison key of a word or name: lower case, spellings folded.</summary>
-    private static string Normalize(string? text) => FoodSpelling.Fold(LowerCase(text));
+    public static string Normalize(string? text) => FoodSpelling.Fold(LowerCase(text));
+
+    /// <summary>
+    /// The comparison keys for finding a word as a part of a longer one. A word that ends in an
+    /// accent keeps its accents on both sides: "Maté" is no part of "tomate", "Rosé" none of "saccharose".
+    /// </summary>
+    public static (string Word, string Name) CompoundKeys(string? word, string? name) =>
+        FoodSpelling.EndsInAccent(LowerCase(word)) ? (LowerCase(word), LowerCase(name)) : (Normalize(word), Normalize(name));
+
+    /// <summary>
+    /// Whether two words are the same word in any spelling ("Clementine", "klementine"). Plurals
+    /// and longer names are other words.
+    /// </summary>
+    public static bool SameWord(string? one, string? other) => Normalize(one) == Normalize(other);
+
+    private static string[] Words(string name) => name.Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>
     /// The word and its likely singulars (German plural endings), each long enough. With

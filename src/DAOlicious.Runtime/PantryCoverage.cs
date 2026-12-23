@@ -143,9 +143,9 @@ public static class PantryCoverage
     }
 
     private static string[] Words(string name) =>
-        name.ToUpperInvariant().Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries);
+        TasteRule.Normalize(name).Split([' ', '-', '/', ','], StringSplitOptions.RemoveEmptyEntries);
 
-    /// <summary>Equal, or one is an inflected form of the other ("LAKTOSEFREI", "LAKTOSEFREIE").</summary>
+    /// <summary>Equal, or one is an inflected form of the other ("laktosefrei", "laktosefreie").</summary>
     private static bool SameWord(string a, string b)
     {
         if (a == b)
@@ -178,9 +178,9 @@ public static class PantryCoverage
             return true;
         }
 
-        var start = word.Trim().ToUpperInvariant();
+        var (start, name) = TasteRule.CompoundKeys(word, canonicalName);
         return start.Length >= MinCompoundStart && !start.Contains(' ', StringComparison.Ordinal)
-            && canonicalName.ToUpperInvariant().Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
+            && name.Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
                 .Any(part => part.StartsWith(start, StringComparison.Ordinal));
     }
 

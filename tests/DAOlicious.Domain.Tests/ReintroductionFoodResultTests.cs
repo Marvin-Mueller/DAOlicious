@@ -163,6 +163,56 @@ public sealed class ReintroductionFoodResultTests
         Assert.Null(undone.Tolerated);
     }
 
+    [Theory]
+    [InlineData(TestOutcome.Tolerated, null)]
+    [InlineData(TestOutcome.UpTo, 20)]
+    [InlineData(TestOutcome.NotTolerated, null)]
+    public void Undo_RestoresOtherSpellings_AsTheyWereListed(TestOutcome outcome, int? grams)
+    {
+        var before = Histamine with
+        {
+            NotTolerated = ["Tomate"],
+            Tolerated = ["Clementine", "Klementinen"],
+            ToleratedUpTo = new Dictionary<string, int> { ["Klementinen"] = 5 },
+        };
+        var prior = ReintroductionResult.Prior(before, Entry("klementine"));
+        var applied = ReintroductionResult.Apply(before, Entry("klementine"), new TestChoice(outcome, grams));
+        Assert.Equal(outcome != TestOutcome.NotTolerated, applied.Tolerates("klementine", 20));
+        Assert.Equal(outcome == TestOutcome.Tolerated, applied.Tolerates("klementine", 21));
+
+        var undone = ReintroductionResult.Undo(applied, Entry("klementine", outcome, grams, prior));
+
+        Assert.Equal(before.NotTolerated, undone.NotTolerated);
+        Assert.Equal(before.Tolerated, undone.Tolerated);
+        Assert.Equal(before.ToleratedUpTo, undone.ToleratedUpTo);
+    }
+
+    [Fact]
+    public void RefusedInAnotherSpelling_IsTheSameFood_AndComesBackOnUndo()
+    {
+        var before = Histamine with { NotTolerated = ["Clementine"] };
+        var prior = ReintroductionResult.Prior(before, Entry("klementine"));
+
+        Assert.Null(ReintroductionFoodResult.StillRefusedBy(before, "klementine"));
+        var applied = ReintroductionResult.Apply(before, Entry("klementine"), new TestChoice(TestOutcome.UpTo, 20));
+        Assert.Null(applied.NotTolerated);
+        Assert.True(applied.Tolerates("klementine", 20));
+
+        var undone = ReintroductionResult.Undo(applied, Entry("klementine", TestOutcome.UpTo, 20, prior));
+        Assert.Equal(["Clementine"], undone.NotTolerated);
+        Assert.Null(undone.Tolerated);
+    }
+
+    [Fact]
+    public void Prior_WithOtherSpellings_SurvivesTheDiaryFile()
+    {
+        var prior = ReintroductionResult.Prior(Histamine with { Tolerated = ["Clementine"] }, Entry("klementine"));
+
+        var read = System.Text.Json.JsonSerializer.Deserialize<TestPrior>(System.Text.Json.JsonSerializer.Serialize(prior));
+
+        Assert.Equal([new PriorWord("Clementine")], read?.Others);
+    }
+
     [Fact]
     public void Finished_LatestRealResultPerFood_SinceTheLastAvoidanceStart_NotInTheFodmapList()
     {
