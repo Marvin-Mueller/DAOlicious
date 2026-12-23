@@ -152,7 +152,10 @@ public static partial class OwnMarinade
         text = Prepare().Replace(text, "!");
         return How().Replace(text, "~");
 
-        bool AreLines(Match match) => match.Groups["noun"].Captures.All(c => IsLine(c.Value, lines));
+        bool AreLines(Match match)
+        {
+            return match.Groups["noun"].Captures.All(c => IsLine(c.Value, lines));
+        }
     }
 
     [GeneratedRegex(@"[.;!?]+(?=\s|$)|(?<!:\s*)\n")]

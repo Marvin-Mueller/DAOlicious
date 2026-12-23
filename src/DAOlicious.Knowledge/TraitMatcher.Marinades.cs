@@ -36,9 +36,9 @@ public sealed partial class TraitMatcher
     /// <summary>The "Fischsauce" or "Rinderbouillon" that vegetables lie in is no marinated fish or beef.</summary>
     private static bool IsInSeasoning(int foodEnd, string text)
     {
-        var wordEnd = text.IndexOf(' ', foodEnd);
-        var word = wordEnd < 0 ? text : text[..wordEnd];
-        return OwnMarinade.IsSeasoning(word[(word.LastIndexOf(' ') + 1)..]);
+        var wordEnd = text.AsSpan(foodEnd).IndexOf(' ');
+        var word = wordEnd < 0 ? text : text[..(foodEnd + wordEnd)];
+        return OwnMarinade.IsSeasoning(word.Split(' ')[^1]);
     }
 
     /// <summary>
