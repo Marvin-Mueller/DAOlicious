@@ -8,6 +8,7 @@ using DAOlicious.Web.Operations;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -155,6 +156,56 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task ALoadThatWaitedForTheMachineIsMarkedAndKeptApart()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        await using var open = Open(factory);
+        using var client = open.CreateClient();
+        using var first = await client.GetAsync(new Uri("/week", UriKind.Relative));
+        Assert.Equal([MachineWake.Mark], first.Headers.GetValues("Server-Timing"));
+        using var posted = await PostVitalsAsync(client, """{"path":"/week","lcp":4200,"cold":true}""");
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var week = doc.RootElement.GetProperty("vitals").GetProperty("areas").EnumerateArray().Single();
+        Assert.Equal(JsonValueKind.Null, week.GetProperty("lcp").ValueKind);
+        Assert.Equal(4200, week.GetProperty("coldLcp").GetProperty("p75").GetDouble());
+    }
+
+    [Fact]
+    public async Task WhatNobodyOpenedLeavesTheMarkToTheFirstPageAPersonGets()
+    {
+        var clock = new ManualTimeProvider();
+        var wake = new MachineWake(clock);
+        await using var factory = new OpsFactory(DbPath);
+        await using var guarded = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton(wake)));
+        await using var open = Open(guarded);
+        using var anonymous = guarded.CreateClient(new() { AllowAutoRedirect = false });
+        using var client = open.CreateClient();
+        using var ahead = new HttpRequestMessage(HttpMethod.Get, "/shopping");
+        ahead.Headers.Add("Purpose", "prefetch");
+
+        // The deploy's smoke test, a page behind the sign-in, a copy stored ahead, a page that does not exist.
+        foreach (var response in new[]
+        {
+            await anonymous.GetAsync(new Uri("/sign-in", UriKind.Relative)),
+            await anonymous.GetAsync(new Uri("/week", UriKind.Relative)),
+            await client.SendAsync(ahead),
+            await client.GetAsync(new Uri("/no-such-page", UriKind.Relative)),
+        })
+        {
+            Assert.False(response.Headers.Contains("Server-Timing"));
+            response.Dispose();
+        }
+
+        clock.Advance(MachineWake.WakeWindow + TimeSpan.FromSeconds(1));
+        using var first = await client.GetAsync(new Uri("/week", UriKind.Relative));
+        using var second = await client.GetAsync(new Uri("/week", UriKind.Relative));
+
+        Assert.Equal([MachineWake.Mark], first.Headers.GetValues("Server-Timing"));
+        Assert.False(second.Headers.Contains("Server-Timing"));
+    }
+
+    [Fact]
     public async Task AnOpeningOfTheAppShowsAsLaunchNotAsPageVitals()
     {
         await using var factory = new OpsFactory(DbPath);
@@ -200,6 +251,8 @@ public sealed class OpsEndpointTests : IDisposable
     [Theory]
     [InlineData("""{"path":"/ops/status","lcp":100}""", HttpStatusCode.NoContent)]
     [InlineData("""{"path":"week","lcp":100}""", HttpStatusCode.NoContent)]
+    [InlineData("""{"path":"/made-up","lcp":100}""", HttpStatusCode.NoContent)]
+    [InlineData("""{"path":"/api/recipes","lcp":100}""", HttpStatusCode.NoContent)]
     [InlineData("""{"path":"/week","lcp":"fast"}""", HttpStatusCode.BadRequest)]
     public async Task VitalsWithoutAPageOrNumbersAreNotKept(string json, HttpStatusCode expected)
     {
@@ -346,6 +399,10 @@ public sealed class OpsEndpointTests : IDisposable
         Assert.DoesNotContain(all, e => e.Message == "first");
         Assert.Equal("InvalidOperationException: x", all[0].Exception);
     }
+
+    /// <summary>Without a site password and accounts the pages are open, as on a developer's machine.</summary>
+    private static WebApplicationFactory<Program> Open(WebApplicationFactory<Program> factory) =>
+        factory.WithWebHostBuilder(b => b.UseSetting("Daolicious:Auth:Password", ""));
 
     private static HttpClient Authorized(WebApplicationFactory<Program> factory)
     {

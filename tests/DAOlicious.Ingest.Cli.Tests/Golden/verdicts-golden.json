@@ -391,6 +391,7 @@
         "Mannitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Salicylates": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nickel": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "LatexFruits": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -535,6 +536,7 @@
         "Mannitol": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Salicylates": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nickel": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "LatexFruits": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel, Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -3264,6 +3266,79 @@
         "Gluten": "Yellow: Mehl → Speisestärke",
         "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl, Mehl → Speisestärke",
         "Wheat": "Yellow: Mehl → Speisestärke"
+      }
+    },
+    {
+      "id": "porridge-banane",
+      "title": "Porridge mit Banane",
+      "servings": 2,
+      "lines": [
+        "100 g Haferflocken",
+        "4 dl Wasser",
+        "1 Banane",
+        "2 Kiwis"
+      ],
+      "instructions": [
+        "Haferflocken mit dem Wasser aufkochen und 5 Minuten köcheln.",
+        "Banane und Kiwis in Scheiben schneiden und darauflegen."
+      ],
+      "ingredients": [
+        {
+          "raw": "100 g Haferflocken",
+          "canonical_name": "haferflocken",
+          "amount": 100,
+          "unit": "g",
+          "role": "defining",
+          "context": "sauce",
+          "heat": "heated"
+        },
+        {
+          "raw": "4 dl Wasser",
+          "canonical_name": "wasser",
+          "amount": 4,
+          "unit": "dl",
+          "role": "supporting",
+          "context": "sauce",
+          "heat": "heated"
+        },
+        {
+          "raw": "1 Banane",
+          "canonical_name": "banane",
+          "amount": 1,
+          "unit": null,
+          "role": "supporting",
+          "context": "any",
+          "heat": "unknown"
+        },
+        {
+          "raw": "2 Kiwis",
+          "canonical_name": "kiwi",
+          "amount": 2,
+          "unit": null,
+          "role": "supporting",
+          "context": "any",
+          "heat": "unknown"
+        }
+      ],
+      "expected": {
+        "default": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
+        "histamine": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
+        "histamine-not-fresh": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
+        "histamine-avoid-only": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Green",
+        "vegan": "Green",
+        "gluten": "Red: Haferflocken (no substitute)",
+        "default+vegan": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
+        "fructans-small-fine": "Green",
+        "own-experience": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
+        "household": "Red: Haferflocken (no substitute)"
+      },
+      "avoid": {
+        "Gluten": "Red: Haferflocken (no substitute)",
+        "Nickel": "Red: Haferflocken (no substitute)",
+        "LatexFruits": "Yellow: Banane → Heidelbeeren, Kiwi → Rote Johannisbeeren"
       }
     }
   ]

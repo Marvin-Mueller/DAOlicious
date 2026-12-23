@@ -22,6 +22,11 @@
 .chip[data-instant-just]:is(:has(input:checked), [aria-pressed="true"]) .chip__check { animation: check-draw var(--dur) var(--ease-out) both; }
 @keyframes check-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
+/* Copied (js/app.js): the button gives a short pulse and its status line fades in, every time. */
+[data-copy][data-copied] { animation: confirm-pulse var(--dur-slow) var(--ease-out) both; }
+[data-copy-status][data-copied] { animation: instant-fade var(--dur) var(--ease) both; }
+@keyframes confirm-pulse { from { scale: 1; } 40% { scale: 1.06; } to { scale: 1; } }
+
 /* An instant action that could not be saved (js/instant.js) shakes once as its old state comes
    back, next to the "Nicht gespeichert" toast. With reduced motion only the toast remains. */
 .instant-shake { animation: instant-shake var(--dur-slow) var(--ease) both; }

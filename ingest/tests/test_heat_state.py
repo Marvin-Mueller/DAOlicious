@@ -405,3 +405,16 @@ def test_a_food_no_step_names_keeps_the_line_unknown() -> None:
 @pytest.mark.parametrize("name", ["tomatenmark und apfel", "apfel und tomatenmark"])
 def test_a_food_heated_when_made_does_not_vouch_for_the_other(name: str) -> None:
     assert _heat(name, name, ["Alles mischen."]) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("line", "step", "expected"),
+    [
+        ("100 g Hasel- und Walnüsse", "Hasel- und Walnüsse über den Salat streuen.", RAW),
+        ("100 g Hasel- und Walnüsse", "Haselnüsse und Walnüsse über den Salat streuen.", RAW),
+        ("300 g Rot- und Weisskohl", "Rot- und Weisskohl anbraten.", HEATED),
+        ("300 g Rinder- und Schweinefleisch", "Rinder- und Schweinefleisch anbraten.", HEATED),
+    ],
+)
+def test_a_step_may_shorten_the_foods_like_the_line(line: str, step: str, expected: str) -> None:
+    assert _heat(line, parse_ingredient(line).name, [step]) == expected

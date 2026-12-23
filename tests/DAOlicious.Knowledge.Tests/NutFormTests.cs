@@ -72,6 +72,8 @@ public class NutFormTests
     [InlineData("mandel mehl", FoodTraits.Almond)]
     [InlineData("walnussmehl-mischung", FoodTraits.Walnut)]
     [InlineData("walnussmehlmischung", FoodTraits.Walnut)]
+    [InlineData("haselnussmehl und walnussmehl", FoodTraits.Hazelnut | FoodTraits.Walnut)]
+    [InlineData("haselnussmehl oder walnussmehl", FoodTraits.Hazelnut | FoodTraits.Walnut)]
     public void GroundNuts_CarryTheNut_AndNoWheat(string name, FoodTraits nut)
     {
         var profile = Kb.LookupProfile(name, name)!;

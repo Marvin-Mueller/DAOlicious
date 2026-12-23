@@ -7,6 +7,9 @@ all. The lines below are written for this test.
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
@@ -45,6 +48,61 @@ from daolicious_ingest.suspended_compounds import write_out
             "Rindsbouillon (oder Gemüse-/Hühnerbouillon)",
             "rindsbouillon oder gemüsebouillon oder hühnerbouillon",
         ),
+        # Joined with "und" both are used, so none is offered as a choice.
+        ("100 ml Zitronen- und Orangensaft", "zitronensaft und orangensaft"),
+        ("1 l Gemüse- & Hühnerbrühe", "gemüsebrühe & hühnerbrühe"),
+        (
+            "1 l Rinder-, Gemüse- und Hühnerbrühe",
+            "rinderbrühe und gemüsebrühe und hühnerbrühe",
+        ),
+        (
+            "3 EL Sojasauce und Zitronen- und Orangensaft",
+            "sojasauce und zitronensaft und orangensaft",
+        ),
+        ("100 g Hasel- und/oder Walnüsse", "haselnüsse oder walnüsse"),
+        ("2 EL Tomaten-/Paprikamark", "tomatenmark oder paprikamark"),
+        ("1 TL Senf- und Pfefferkörner", "senfkörner und pfefferkörner"),
+        ("5 dl Malz- oder Weizenbier", "malzbier oder weizenbier"),
+        # Without "nuss" the first nut is lost, and "Haselmehl" would pass for a flour.
+        ("100 g Hasel- und Walnussmehl", "haselnussmehl und walnussmehl"),
+        ("100 g Hasel-/Walnussmehl", "haselnussmehl oder walnussmehl"),
+        ("100 g Hasel- und Walnusskerne", "haselnusskerne und walnusskerne"),
+        ("100 g Hasel-/Walnusskerne", "haselnusskerne oder walnusskerne"),
+        ("2 EL Hasel- und Walnussöl", "haselnussöl und walnussöl"),
+        ("2 EL Hasel-/Walnussöl", "haselnussöl oder walnussöl"),
+        ("2 EL Hasel- und Walnussmus", "haselnussmus und walnussmus"),
+        ("2 EL Hasel-/Walnussmus", "haselnussmus oder walnussmus"),
+        ("50 g Erd-, Hasel- und Walnüsse", "erdnüsse und haselnüsse und walnüsse"),
+        ("100 g Mandel- und Haselnussmehl", "mandelmehl und haselnussmehl"),
+        ("100 g Hasel- und Mandelkerne", "haselnusskerne und mandelkerne"),
+        # A first food without milk gets none from the second.
+        ("2 EL Kakao- oder Magermilchpulver", "kakaopulver oder magermilchpulver"),
+        # "Erd-" and "Baum-" are the nut in front of a nut product, and only there.
+        ("100 g Erd- und Mandelmehl", "erdnussmehl und mandelmehl"),
+        ("100 g Erd- und Mandelbutter", "erdnussbutter und mandelbutter"),
+        ("100 g Erd- und Mandelmus", "erdnussmus und mandelmus"),
+        ("100 g Erd- und Mandelkerne", "erdnusskerne und mandelkerne"),
+        ("1 dl Erd- und Sonnenblumenöl", "erdnussöl und sonnenblumenöl"),
+        ("100 g Baum- und Mandelmehl", "baumnussmehl und mandelmehl"),
+        ("200 g Erd- und Himbeeren", "erdbeeren und himbeeren"),
+        # Nor in front of what is made of berries.
+        ("100 g Erd- und Himbeermus", "erdbeermus und himbeermus"),
+        ("2 dl Erd- und Himbeermilch", "erdbeermilch und himbeermilch"),
+        ("100 g Erd- und Himbeermarmelade", "erdbeermarmelade und himbeermarmelade"),
+        ("100 g Him-/Brombeergelee", "himbeergelee oder brombeergelee"),
+        ("2 dl Holunder-/Himbeersirup", "holundersirup oder himbeersirup"),
+        # "Fischweinsauce" would hide the fish and read as pork.
+        ("2 dl Fisch-/Weissweinsauce", "fischsauce oder weissweinsauce"),
+        ("2 dl Fisch- und Weissweinsauce", "fischsauce und weissweinsauce"),
+        ("2 dl Curry- und Kokosmilchsuppe", "currysuppe und kokosmilchsuppe"),
+        ("2 dl Hasel- und Mandelmilch", "haselnussmilch und mandelmilch"),
+        # The whole list in the bracket is the alternative.
+        (
+            "1 l Wasser (oder Rinder-, Gemüse- und Hühnerbrühe)",
+            "wasser oder rinderbrühe und gemüsebrühe und hühnerbrühe",
+        ),
+        # "Soja-" alone hid the wheat of soy sauce.
+        ("1 EL Soja-/Fischsauce", "sojasauce oder fischsauce"),
     ],
 )
 def test_both_foods_are_named_in_full(line: str, name: str) -> None:
@@ -71,6 +129,83 @@ def test_amount_unit_and_raw_stay() -> None:
         # What the first word already carries is not repeated.
         ("Rotwein-/Weissweinessig", "Rotweinessig/Weissweinessig"),
         ("Rinderhack-/Schweinehackfleisch", "Rinderhackfleisch/Schweinehackfleisch"),
+        ("Voll-/Magermilchpulver", "Vollmilchpulver/Magermilchpulver"),
+        ("Kakao-/Milchpulver", "Kakaopulver/Milchpulver"),
+        ("Kakao-/Magermilchpulver", "Kakaopulver/Magermilchpulver"),
+        ("Kokos-/Vollmilchpulver", "Kokosmilchpulver/Vollmilchpulver"),
+        ("Gemüse-/Hühnerbrühpulver", "Gemüsebrühpulver/Hühnerbrühpulver"),
+        ("Gemüse-/Hühnerbrühepulver", "Gemüsebrühepulver/Hühnerbrühepulver"),
+        ("Gemüse-/Hühnerbouillonpulver", "Gemüsebouillonpulver/Hühnerbouillonpulver"),
+        ("Tomaten-/Zwiebelsuppenpulver", "Tomatensuppenpulver/Zwiebelsuppenpulver"),
+        ("Vanille-/Schokoladenpuddingpulver", "Vanillepuddingpulver/Schokoladenpuddingpulver"),
+        ("Soja-/Erbsenproteinpulver", "Sojaproteinpulver/Erbsenproteinpulver"),
+        # "Hummus" ends in "mus" but is another food.
+        ("Kürbis-/Randenhummus", "Kürbishummus/Randenhummus"),
+        ("Pilz-/Tomatenrahmsauce", "Pilzrahmsauce/Tomatenrahmsauce"),
+        ("Tomaten-/Rahmsauce", "Tomatensauce/Rahmsauce"),
+        ("Pilz-/Käsesauce", "Pilzsauce/Käsesauce"),
+        ("Pilz-/Schmandsauce", "Pilzsauce/Schmandsauce"),
+        # Cream, cheese or wine in front of a sauce, soup or powder belongs to both.
+        ("Pilz-/Tomatenrahmsoße", "Pilzrahmsoße/Tomatenrahmsoße"),
+        ("Pilz-/Tomatenrahmsosse", "Pilzrahmsosse/Tomatenrahmsosse"),
+        ("Champignon-/Kräutersahnesauce", "Champignonsahnesauce/Kräutersahnesauce"),
+        ("Champignon-/Kräutersahnesoße", "Champignonsahnesoße/Kräutersahnesoße"),
+        ("Champignon-/Kräutersahnesosse", "Champignonsahnesosse/Kräutersahnesosse"),
+        ("Pilz-/Tomatenrahmsuppe", "Pilzrahmsuppe/Tomatenrahmsuppe"),
+        ("Pilz-/Tomatenkäsesauce", "Pilzkäsesauce/Tomatenkäsesauce"),
+        ("Rot-/Weissweinsauce", "Rotweinsauce/Weissweinsauce"),
+        ("Erdbeer-/Himbeerjoghurtpulver", "Erdbeerjoghurtpulver/Himbeerjoghurtpulver"),
+        ("Soja-/Pfefferrahmsauce", "Sojasauce/Pfefferrahmsauce"),
+        ("Vanille-/Magermilchpulver", "Vanillepulver/Magermilchpulver"),
+        ("Pilz-/Buttermilchsauce", "Pilzbuttermilchsauce/Buttermilchsauce"),
+        ("Kräuter-/Frischkäsesauce", "Kräuterfrischkäsesauce/Frischkäsesauce"),
+        ("Milch-/Magermilchpulver", "Milchpulver/Magermilchpulver"),
+        ("Rahm-/Pilzrahmsauce", "Rahmsauce/Pilzrahmsauce"),
+        # Only a kind of wine shares the wine.
+        ("Fisch-/Rotweinsoße", "Fischsoße/Rotweinsoße"),
+        ("Fisch-/Weissweinsuppe", "Fischsuppe/Weissweinsuppe"),
+        ("Kirsch-/Rotweinsauce", "Kirschsauce/Rotweinsauce"),
+        ("Hirsch-/Rotweinsauce", "Hirschsauce/Rotweinsauce"),
+        ("Rotwein-/Weissweinsauce", "Rotweinsauce/Weissweinsauce"),
+        ("Kirsch-/Rotweinessig", "Kirschessig/Rotweinessig"),
+        ("Sherry-/Weissweinessig", "Sherryweinessig/Weissweinessig"),
+        ("Champagner-/Rotweinessig", "Champagnerweinessig/Rotweinessig"),
+        ("Sherry-/Weissweinsauce", "Sherrysauce/Weissweinsauce"),
+        ("Kirsch-/Apfelwein", "Kirschwein/Apfelwein"),
+        # A plant's milk, butter or cream is not shared as dairy.
+        ("Curry-/Kokosmilchsauce", "Currysauce/Kokosmilchsauce"),
+        ("Spinat-/Kokosmilchsuppe", "Spinatsuppe/Kokosmilchsuppe"),
+        ("Pilz-/Haselnussmilchsauce", "Pilzsauce/Haselnussmilchsauce"),
+        ("Tomaten-/Erdnussbuttersauce", "Tomatensauce/Erdnussbuttersauce"),
+        ("Spinat-/Hafersahnesauce", "Spinatsauce/Hafersahnesauce"),
+        ("Pilz-/Sojacremesauce", "Pilzsauce/Sojacremesauce"),
+        # These are dairy although a plant stands in front.
+        ("Gemüse-/Haferrahmsuppe", "Gemüserahmsuppe/Haferrahmsuppe"),
+        ("Pilz-/Haselnussrahmsauce", "Pilzrahmsauce/Haselnussrahmsauce"),
+        ("Curry-/Kokosrahmsuppe", "Curryrahmsuppe/Kokosrahmsuppe"),
+        ("Pilz-/Sojakäsesauce", "Pilzkäsesauce/Sojakäsesauce"),
+        ("Fisch-/Kräuternussbuttersauce", "Fischbuttersauce/Kräuternussbuttersauce"),
+        ("Fisch-/Nussbuttersauce", "Fischbuttersauce/Nussbuttersauce"),
+        # Whatever stands behind the dairy goes with it.
+        ("Pilz-/Käsecremesauce", "Pilzkäsecremesauce/Käsecremesauce"),
+        ("Pilz-/Frischkäsecremesuppe", "Pilzfrischkäsecremesuppe/Frischkäsecremesuppe"),
+        ("Speck-/Kräuterkäsefonduesauce", "Speckkäsefonduesauce/Kräuterkäsefonduesauce"),
+        ("Rahm-/Pilzrahmcremesuppe", "Rahmcremesuppe/Pilzrahmcremesuppe"),
+        ("Curry-/Kokosmilchcremesuppe", "Currycremesuppe/Kokosmilchcremesuppe"),
+        ("Pilz-/Tomatencremesauce", "Pilzcremesauce/Tomatencremesauce"),
+        ("Pilz-/Rahmweinsauce", "Pilzsauce/Rahmweinsauce"),
+        ("Fisch-/Kräuterrahmweissweinsauce", "Fischrahmweissweinsauce/Kräuterrahmweissweinsauce"),
+        # A sauce shares its mustard, tomatoes, nuts or fish the same way.
+        ("Honig-/Dillsenfsauce", "Honigsenfsauce/Dillsenfsauce"),
+        ("Basilikum-/Kirschtomatensauce", "Basilikumtomatensauce/Kirschtomatensauce"),
+        ("Curry-/Kokoserdnusssauce", "Curryerdnusssauce/Kokoserdnusssauce"),
+        ("Rinder-/Kirschtomatensuppe", "Rindertomatensuppe/Kirschtomatensuppe"),
+        ("Pilz-/Senfsauce", "Pilzsauce/Senfsauce"),
+        # "Schwein" ends in "wein" but is no wine.
+        ("Rind-/Schweinsauce", "Rindsauce/Schweinsauce"),
+        # A first food with a powder of its own does not take the longer one.
+        ("Back-/Vanillepuddingpulver", "Backpulver/Vanillepuddingpulver"),
+        ("Curry-/Gemüsebrühpulver", "Currypulver/Gemüsebrühpulver"),
         # Three shared letters are chance ("Kirsch-" and "schokolade").
         ("Kirsch-/Zartbitterschokolade", "Kirschschokolade/Zartbitterschokolade"),
     ],
@@ -79,13 +214,51 @@ def test_shared_head(text: str, written: str) -> None:
     assert write_out(text) == written
 
 
+def _dairy_names() -> list[str]:
+    """Every one-word dairy of the lactose table, and the ones only traits.json names."""
+    table = Path(__file__).parents[2] / "src/DAOlicious.Knowledge/data/lactose.json"
+    names = re.findall(
+        r'"canonicalName": "([a-zäöüß]+)",\s*"load": "(?:High|Low)"', table.read_text("utf-8")
+    )
+    assert len(names) > _FEWEST_DAIRY_NAMES
+    return [*names, *_TRAIT_DAIRY.split()]
+
+
+_FEWEST_DAIRY_NAMES = 25
+_TRAIT_DAIRY = """
+    obers topfen skyr burrata feta halloumi pecorino sbrinz greyerzer vacherin camembert raclette
+    appenzeller tilsiter fontina taleggio provolone scamorza reblochon gorgonzola roquefort paneer
+    bechamel hollandaise bearnaise
+"""
+
+
+# SharedDairyTests.cs rates the written name: none is free of lactose.
+@pytest.mark.parametrize("name", _dairy_names())
+@pytest.mark.parametrize(
+    "dish", ["sauce", "soße", "suppe", "cremesauce", "cremesoße", "cremesuppe"]
+)
+def test_the_first_food_keeps_the_dairy_both_share(name: str, dish: str) -> None:
+    first = write_out(f"Pilz-/Kräuter{name}{dish}").split("/")[0].lower()
+    shared = first.removeprefix("pilz").removesuffix(dish)
+    assert shared
+    assert name.endswith(shared)
+
+
 @pytest.mark.parametrize(
     "text",
     [
         # One product, not a choice.
         "Salz- und Pfeffermischung",
+        "Hefe- und Sauerteiggebäck",
+        # What is left out of a food names no second food.
+        "ei- und glutenfreie Nudeln",
         # "Schwein" ends in "wein" but is no compound of it.
         "Rind-/Schwein",
+        # Neither "Fischwein" nor "Hirschwein" is a wine, and both would read as pork.
+        "Fisch-/Rotwein",
+        "Hirsch- und Rotwein",
+        # Nor is "Alkohol" a cabbage.
+        "Zucker- und Alkohol",
         # A head that is not listed.
         "Kräuter-/Gewürzmischung",
         # A longer head that is not listed: smoked venison is no fresh venison.
@@ -111,6 +284,7 @@ def test_other_text_stays(text: str) -> None:
             "Hackfleischpfanne",
             "hackfleisch anbraten.",
         ),
+        ("500 g Rinder- und Schweinehackfleisch", "Hackfleischpfanne", "hackfleisch anbraten."),
         ("100 g Sonnenblumen-/Kürbiskerne", "Kernesuppe", "kerne rösten."),
     ],
 )
