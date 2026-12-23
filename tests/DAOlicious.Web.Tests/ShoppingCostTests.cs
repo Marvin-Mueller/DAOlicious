@@ -37,6 +37,15 @@ public sealed class ShoppingCostTests
     }
 
     [Fact]
+    public void LineTheRecipeLeavesOut_CostsNothing()
+    {
+        var cost = ShoppingCost.Of(
+            [Entry("Kartoffeln"), Entry("Knoblauch") with { LeftOut = true }], Prices(("Kartoffeln", 3.20m), ("Knoblauch", 1.10m)));
+
+        Assert.Equal(new ShoppingCost(3.20m, 1, 0, 0, 3.20m), cost);
+    }
+
+    [Fact]
     public void ItemBoughtForOneRecipe_IsNoBasic_EvenIfAnotherHasItAtHome()
     {
         var cost = ShoppingCost.Of([Entry("Zucker", basic: true), Entry("Zucker")], Prices(("Zucker", 1.50m)));
