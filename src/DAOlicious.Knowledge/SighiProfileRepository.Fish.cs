@@ -11,7 +11,7 @@ namespace DAOlicious.Knowledge;
 public sealed partial class SighiProfileRepository
 {
     /// <summary>Cuts at the end of a fish name: the fish in front decides, not the cut.</summary>
-    private static readonly string[] FishCuts = ["filets", "filet", "steaks", "steak", "loins", "loin"];
+    private static readonly string[] FishCuts = ["filets", "filet", "fillets", "fillet", "steaks", "steak", "loins", "loin"];
 
     /// <summary>Prefixes of smoked fish ("Räucherlachs", "geräucherte Forelle", Swiss "Rauchforelle").</summary>
     private static readonly string[] SmokedPrefixes =
@@ -68,6 +68,50 @@ public sealed partial class SighiProfileRepository
     ];
 
     /// <summary>
+    /// The same for English and French products [FNL], whole words only: "fumet" is a stock, not smoked. "Morue" is the
+    /// salted cod of French kitchens, "lox" salmon cured in salt. Words that only say how a fish is kept ("smoked",
+    /// "canned") need the words around them: <see cref="ForeignFishStates"/>.
+    /// </summary>
+    private static readonly (Regex Name, string Key)[] ForeignPreservedFish =
+    [
+        (ForeignFishSauce(), "fischsauce"),
+        (ForeignFishStock(), StockKey),
+        (ForeignBreadedFish(), "tiefgekühlter fisch"),
+        (ForeignPickledFish(), "fische in essig"),
+        (ForeignDriedFish(), "getrocknete fische"),
+        (ForeignSaltedFish(), CuredFishKey),
+        (Kippers(), SmokedFishKey),
+        (SmokedHaddock(), SmokedFishKey),
+    ];
+
+    [GeneratedRegex(@"\b(?:fish sauces?|sauces? (?:de )?poisson|nuoc[ -]?mam|nam pla)\b")]
+    private static partial Regex ForeignFishSauce();
+
+    /// <summary>"Forelle am Stock" is grilled on a stick, "salmon in stock" is on the shelf.</summary>
+    [GeneratedRegex(@" (?<!\b(?:am|vom|im|dem|den|beim|in) )(?:stocks?|broths?)$|\b(?:fumet|bouillon|fond|court[ -]bouillon) de poissons?\b")]
+    private static partial Regex ForeignFishStock();
+
+    [GeneratedRegex(@"\b(?:fish (?:fingers?|sticks?)|b[âa]tonnets? de poisson)\b")]
+    private static partial Regex ForeignBreadedFish();
+
+    [GeneratedRegex(@"\b(?:in|au) (?:vinegar|vinaigre)\b")]
+    private static partial Regex ForeignPickledFish();
+
+    [GeneratedRegex(@"\bstockfish\b")]
+    private static partial Regex ForeignDriedFish();
+
+    /// <summary>"Œufs" are eggs of a hen unless a fish follows.</summary>
+    [GeneratedRegex(@"\b(?:morue|saltfish|(?<!fresh )codfish|lox|caviar|roe|(?:œ|oe)ufs? de (?:poisson|saumon|truite|lompe|lump|cabillaud|morue|hareng|brochet|mulet|capelan))s?\b")]
+    private static partial Regex ForeignSaltedFish();
+
+    [GeneratedRegex(@"\bkippers?\b")]
+    private static partial Regex Kippers();
+
+    /// <summary>French and German call the smoked fish "Haddock" [FNL]; only English names the fresh one so.</summary>
+    [GeneratedRegex(@"(?<!\b(?:fresh|fillets? of) )\bhaddocks?\b(?! fillets?\b)")]
+    private static partial Regex SmokedHaddock();
+
+    /// <summary>
     /// Fish cured raw with salt, sugar and herbs and left to ripen [CURED] ("Graved Lachs",
     /// "hausgebeizte Forelle", "Gravlax").
     /// </summary>
@@ -109,7 +153,8 @@ public sealed partial class SighiProfileRepository
             : PreservedFishKey(name)
                 ?? (CuredFish().IsMatch(name) ? CuredFishKey : null)
                 ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
-                ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>().MinBy(k => _sighiIndex[k].ParsedClass)
+                ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>()
+                    .Concat(FishOfTwoWords(name)).MinBy(k => _sighiIndex[k].ParsedClass)
                 ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);
         return key is not null && _sighiIndex.TryGetValue(key, out var entry) ? MapHistamine(entry) : null;
     }
@@ -127,7 +172,8 @@ public sealed partial class SighiProfileRepository
     }
 
     private static string? PreservedFishKey(string name) =>
-        PreservedFish.FirstOrDefault(p => name.Contains(p.Part, StringComparison.Ordinal)).Key;
+        PreservedFish.FirstOrDefault(p => name.Contains(p.Part, StringComparison.Ordinal)).Key
+            ?? ForeignPreservedFish.FirstOrDefault(p => p.Name.IsMatch(OtherCaviars.Respell(name, keepListed: false))).Key;
 
     /// <summary>
     /// True when the compound head is missing or is a cut filed under meat ("Fischfilet"): only
@@ -163,6 +209,11 @@ public sealed partial class SighiProfileRepository
                 .OrderByDescending(name => name.Length)
                 .Select(FishKey)
                 .FirstOrDefault(k => k is not null && _sighiIndex[k].ParsedClass == ToleranceClass.Avoid);
+
+    /// <summary>The listed fish whose name is two words, inside a longer name ("filet de lieu noir").</summary>
+    private IEnumerable<string> FishOfTwoWords(string name) =>
+        FishAliases.Where(a => a.Contains(' ', StringComparison.Ordinal) && $" {name} ".Contains($" {a} ", StringComparison.Ordinal))
+            .Select(FishKey).OfType<string>();
 
     /// <summary>Other names of listed fish, from the one alias table.</summary>
     private IEnumerable<string> FishAliases => HistamineAliases.Where(a => IsFish(a.Value)).Select(a => a.Key);

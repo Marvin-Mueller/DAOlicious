@@ -746,6 +746,12 @@ Butter zum Ausbraten                   => Milk ; -
 3 EL Kürbiskerne, geröstet            => - ; -
 3 EL Kürbiskernmus                     => - ; -
 2 EL Tahini                            => Sesame ; -
+1 EL Kürbiskernöl                      => - ; -
+1 TL Sesam-Öl                          => Sesame ; -
+1 EL Gomasio                           => Sesame ; -
+1 EL Gomashio                          => Sesame ; -
+1 TL Sesamsalz                         => Sesame ; -
+1 TL Sesam-Salz                        => Sesame ; -
 
 # --- pollen food syndrome (ADR 0071): kinds only where every source lists the food ---
 3 Karotten                             => BirchPollenFoods, MugwortPollenFoods ; -
@@ -1995,3 +2001,27 @@ Butter, Schnecken                      => Milk ; -
 4 Nutella-Berliner                     => Gluten, Egg, Soy, Milk, TreeNuts, Fructans, Nickel, Hazelnut, BirchPollenFoods, Wheat ; Almond, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia
 4 Himbeerberliner                      => Gluten, Egg, Fructans, Salicylates, Wheat ; Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
 4 Buletten Altberliner Art             => Meat ; Gluten, Egg, Pork, MammalMeat, Wheat
+
+# --- English and French fish names (fish-names-languages) ---
+2 salmon fillets, skin on              => Fish ; -
+200 g smoked salmon                    => Fish ; -
+400 g filet de saumon                  => Fish ; -
+100 g saumon fumé                      => Fish ; -
+300 g haddock                          => Fish ; -
+2 truites                              => Fish ; -
+200 g mackerel fillets                 => Fish ; -
+500 g cod fillet                       => Fish ; -
+4 anchovies                            => Fish ; -
+2 EL fish sauce                        => Fish ; -
+8 fish fingers                         => Fish, Gluten, Wheat ; -
+400 g sea bass                         => Fish ; -
+1 filet de sole                        => Fish ; -
+200 g shellfish                        => - ; Crustaceans, Molluscs
+1 Salmon pie                           => Fish ; -
+100 g caviar d'aubergine               => Nightshades ; -
+1 Prise Salz (Salmonellen vermeiden)   => - ; -
+4 brochettes de poulet                 => Meat ; -
+2 brochets                             => Fish ; -
+100 g caviar d'aubergines              => Nightshades ; -
+200 g Lachs (Salmon)                   => Fish ; -
+250 g Nudeln (Code 1234)               => Gluten, Fructans, Wheat ; Egg

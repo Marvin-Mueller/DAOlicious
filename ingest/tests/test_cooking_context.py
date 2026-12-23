@@ -436,3 +436,42 @@ def test_kept_fish_in_a_hot_sauce_keeps_the_sauce_context(steps: list[str]) -> N
 
 def test_only_kept_fish_needs_a_hot_sauce() -> None:
     assert detect_context("2 EL Joghurt", "joghurt", ["Joghurt zum Dressing geben."]) == SAUCE
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Den Brokkoli mit Sesamöl beträufeln. Im Ofen bei 200 Grad 20 Minuten rösten."],
+        ["Den Brokkoli mit Sesamöl beträufeln.", "20 Minuten backen."],
+        ["Sesamöl im Wok erhitzen und das Gemüse garen, vor dem Servieren salzen."],
+        ["Den Tofu mit Sesamöl beträufeln und braten."],
+        ["Vor dem Servieren das Gemüse in Sesam-Öl anbraten."],
+    ],
+)
+@pytest.mark.parametrize("line", ["2 EL Sesamöl", "2 EL Sesamöl zum Beträufeln"])
+def test_sesame_oil_that_gets_hot_is_no_topping(line: str, steps: list[str]) -> None:
+    assert detect_context(line, "sesamöl", steps) != RAW_TOPPING
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Das Gemüse im Wok braten und mit Sesamöl beträufeln."],
+        ["Den Fisch im Ofen garen.", "Mit Sesamöl beträufeln und mit geröstetem Sesam bestreuen."],
+        ["Nach dem Braten mit Sesamöl beträufeln."],
+        ["Mit Sesamöl beträufeln, nicht mehr erhitzen."],
+    ],
+)
+@pytest.mark.parametrize("name", ["sesamöl", "geröstetes sesamöl"])
+def test_sesame_oil_that_stays_cold_is_a_topping(name: str, steps: list[str]) -> None:
+    assert detect_context(f"1 TL {name} zum Beträufeln", name, steps) == RAW_TOPPING
+
+
+def test_sesame_oil_without_a_line_hint_reads_its_step() -> None:
+    steps = ["Die Nudeln kochen, abgiessen und mit Sesamöl beträufeln."]
+    assert detect_context("1 TL Sesamöl", "sesamöl", steps) == RAW_TOPPING
+
+
+def test_only_sesame_oil_has_to_stay_cold() -> None:
+    steps = ["Mit Käse bestreuen. Vor dem Essen erhitzen."]
+    assert detect_context("50 g Käse", "käse", steps) == RAW_TOPPING
