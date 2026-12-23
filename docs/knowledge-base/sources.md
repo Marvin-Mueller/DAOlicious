@@ -224,7 +224,9 @@ thunfisch", "35% Rahm"). At least one food behind the
 comma must be known by its department; an unknown noun next to it is a gap. "oder" inside a list
 is read as "und", because it is open which foods the choice covers; so is a bracketed alternative
 ("Zucchini (oder Tomaten), Zwiebeln"), which alone makes no list. How much of a food or whether at
-all ("ca. 200 g Mehl", "evtl. Rahm") is no note. "laktosefrei", "vegan" and
+all ("ca. 200 g Mehl", "evtl. Rahm") is no note. What stands in front of the first comma
+is always a food of the list, without its heading ("Für die Sauce: Tomaten, Rahm" is "tomate und
+rahm"): a note needs a food in front of it. "laktosefrei", "vegan" and
 "pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
 zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
 choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "laktosefrei"

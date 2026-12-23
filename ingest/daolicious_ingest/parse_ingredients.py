@@ -298,7 +298,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     name = flavoured_ice(_canonicalise(remainder), remainder)
     alternative = _bracket_alternative(remainder)
     marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), remainder)
-    in_list = _skip_adjective_parts(_drop_parens(mark_lactose_free(marked)))
+    in_list = _drop_parens(mark_lactose_free(marked))
     if listed := listed_foods(in_list, _name_in_list):
         name = listed
     elif name and alternative and alternative != name:
