@@ -1,6 +1,6 @@
 """split_point.py -- Where a recipe line goes in, and whether one portion can be kept without it.
 
-ADR 0076, plan ``docs/plans/split-portion.md`` stage 1. When only part of the party must avoid a
+ADR 0076, ``docs/features/split-portion.md``. When only part of the party must avoid a
 line that goes in late (cream stirred in at the end, cheese over a gratin, herbs on the plate),
 the household can cook one pot and take that person's portion out before the line goes in. The
 ingest decides per line whether and where that works, from the steps; the runtime only reads the
