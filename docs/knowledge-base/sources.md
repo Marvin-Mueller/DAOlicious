@@ -296,7 +296,9 @@ every food it names, like one with "und": the worst histamine class of them and 
 rated leaves a gap, also when another one warns ("Kräutersalz mit Rosmarin"). A name the list has as a whole stays one
 food. What the cook does with the food ("Ei, verquirlt mit Milch", `PreparationWords.cs`) is no food of its own; a state
 that makes another food of it ("eingelegt", "mariniert") is rated next to the food itself. At the end of the line
-("Rindfleisch mit Rosmarin getrocknet") a state counts for the foods in front too. Foods to choose from ("Lachs oder
+("Rindfleisch mit Rosmarin getrocknet") a state counts for the foods in front too; smoked or dried, it leaves no gap there
+when the lists rate the last food with it ("Kartoffeln mit Lachs geräuchert"). A jar belongs to the food next to it, so "Reis mit
+Zwiebeln im Glas" and "Zwiebeln im Glas mit Reis" keep the gap of the onions. Foods to choose from ("Lachs oder
 Jackfruit mit Reis") are rated one by one, and a part of the food itself ("mit Kopf", "mit Schale", `FoodParts.cs`)
 needs no rating.
 The freshness mark of an "uncertain" line with several foods ("mit", "und", "oder", "in") holds only when every

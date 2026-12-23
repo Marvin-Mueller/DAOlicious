@@ -34,14 +34,20 @@ internal static partial class PreparationWords
     /// <summary>Whether the word makes another food of the one it belongs to, so it must stay with it.</summary>
     public static bool ChangesTheFood(string word) => Changing().IsMatch(word);
 
+    /// <summary>Whether the word names a state the food got without another food, unlike "mariniert".</summary>
+    public static bool IsSmokedOrDried(string word) => SmokedOrDried().IsMatch(word);
+
     private static bool Is(string word) =>
-        word.TrimEnd(',') is var bare && (HowWord().IsMatch(bare) || StrongParticiple().IsMatch(bare) || WeakParticiple().IsMatch(bare));
+        word.TrimEnd(',') is var bare && (ChangesTheFood(bare) || HowWord().IsMatch(bare) || StrongParticiple().IsMatch(bare) || WeakParticiple().IsMatch(bare));
 
     [GeneratedRegex("^(?:und|oder|&|,)$", RegexOptions.CultureInvariant)]
     private static partial Regex Joint();
 
-    [GeneratedRegex(@"(?:eingelegt|eingemacht|mariniert|gebeizt|ger(?:ä|ae)uchert|gep(?:ö|oe)kelt|fermentiert|vergoren|gegoren|ges(?:ä|ae)uert|getrocknet|ged(?:ö|oe)rrt|gereift|konserviert|kandiert|paniert)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!^un)(?:eingelegt|eingemacht|mariniert|gebeizt|ger(?:ä|ae)uchert|gep(?:ö|oe)kelt|fermentiert|vergoren|gegoren|ges(?:ä|ae)uert|getrocknet|ged(?:ö|oe)rrt|gereift|konserviert|kandiert|paniert)$", RegexOptions.CultureInvariant)]
     private static partial Regex Changing();
+
+    [GeneratedRegex(@"(?<!^un)(?:ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|gereift)$", RegexOptions.CultureInvariant)]
+    private static partial Regex SmokedOrDried();
 
     /// <summary>
     /// "mit gewürztem und gesalzenem Lachs" leaves "gewürztem" on its own, the only inflected words that name no food

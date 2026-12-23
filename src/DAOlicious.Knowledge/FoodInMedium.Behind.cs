@@ -200,7 +200,13 @@ public static partial class FoodInMedium
         }
 
         var last = name.Split(' ')[^1];
-        return PackWord().IsMatch(last) && SaysNoFood(OutOfPack().Replace(name, string.Empty)) ? $" aus {last}" : string.Empty;
+        if (PackWord().IsMatch(last) && SaysNoFood(OutOfPack().Replace(name, string.Empty)))
+        {
+            return $" aus {last}";
+        }
+
+        // "Zwiebeln im Glas mit Reis": another food comes with the jar.
+        return name.IndexOf(" mit ", StringComparison.Ordinal) is > 0 and var end ? PackBehindMedium(name[..end]) : string.Empty;
     }
 
     private static bool SaysNoFood(string part) => WithoutPack(part).Length == 0 || IsPlainLiquid(part);

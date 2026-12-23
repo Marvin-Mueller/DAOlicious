@@ -63,6 +63,10 @@ public sealed partial class KnowledgeBase
         var written = Mit().Split(rawText ?? string.Empty, 2);
         var last = foods[^1];
         var stateAtTheEnd = PreparationWords.Split(last.Name).Words;
+
+        // "kartoffeln mit lachs geräuchert": the lists rate the smoked salmon, so nobody has to rate smoked potatoes.
+        // "Randen mit rotwein mariniert" is said of the beetroot, whatever the lists know of the wine.
+        var isStateRated = stateAtTheEnd.Any(PreparationWords.IsSmokedOrDried) && !WithItsPreparation(last.Name).Any(f => IsUnrated(new(f, f)));
         return [.. foods.Where(f => !f.Added || !FoodParts.IsOnly(f.Name)).SelectMany(FoodsOfPlace)];
 
         IEnumerable<LineFood> FoodsOfPlace(FoodAtPlace place)
@@ -73,7 +77,8 @@ public sealed partial class KnowledgeBase
             var hasOwnText = !place.Added && choices.Count == 1 && written.Length == 2;
             return choices
                 .Select(choice => SaltedFish.AsReadIn(choice, canonicalName, IsFish))
-                .SelectMany(choice => WithItsPreparation(choice).Union(place == last ? [] : WithStateBehind(choice, stateAtTheEnd)))
+                .SelectMany(choice => WithItsPreparation(choice).Union(place == last ? [] : WithStateBehind(choice, stateAtTheEnd)
+                    .Where(f => !isStateRated || !IsUnrated(new(f, f)))))
                 .Select(name => new LineFood(name, hasOwnText ? written[0] : name));
         }
     }

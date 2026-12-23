@@ -108,6 +108,9 @@ public static partial class FoodInMedium
         RegexOptions.CultureInvariant)]
     private static partial Regex OnlyState();
 
+    /// <summary>True for a state that <see cref="Alternatives"/> gives the food named before it.</summary>
+    internal static bool IsState(string alternative) => OnlyState().IsMatch(alternative);
+
     /// <summary>
     /// The food first, then every medium that is a food of its own; an empty list when the
     /// canonical name says neither what the food lies in nor, behind it, its pack or state.
@@ -133,7 +136,10 @@ public static partial class FoodInMedium
         var rest = line.Groups["medium"].Value;
         var media = MediumOf(rest) is not null && PartsAsWritten(rest) is { Count: > 0 } several ? several : [new(rest, rest)];
         var food = line.Groups["food"].Value;
-        var front = FromPickleJar(food + PackBehindMedium(rest)) ?? food;
+        var packed = food + PackBehindMedium(rest);
+
+        // "Reis mit Zwiebeln im Glas": the jar is the onions', and without it they would count as fresh.
+        var front = FromPickleJar(packed) ?? (SoldPickled().IsMatch(BehindLastMit(packed)) ? packed : food);
         List<FoodPart> foods = [new(front, food), .. media.SelectMany(InMediumOf).Where(m => m.Name.Length > 0 && !OwnLiquid().IsMatch(m.Name))];
         return foods.Count == 1 && SoldPickled().IsMatch(front) ? [] : foods;
     }

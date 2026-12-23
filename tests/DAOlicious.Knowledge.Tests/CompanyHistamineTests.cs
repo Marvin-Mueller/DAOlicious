@@ -208,11 +208,74 @@ public class CompanyHistamineTests
     [Theory]
     [InlineData("tomaten mit buchweizen")]
     [InlineData("tomaten und buchweizen")]
+    [InlineData("tomaten gehackt mit buchweizen")]
+    [InlineData("tomaten mariniert mit buchweizen")]
+    [InlineData("tomaten gehackt und buchweizen")]
+    [InlineData("rindfleisch getrocknet mit buchweizen")]
+    [InlineData("rindfleisch und getrocknet mit buchweizen")]
+    [InlineData("rindfleisch mit buchweizen getrocknet")]
     public void SwapOfOneFood_DoesNotSettleTheHistamineOfTheOther(string name)
     {
         Assert.Contains(Kb.FindAll("buchweizen", "buchweizen", CookingContext.Any), s => s.Fixes is { Histamine: true });
         Assert.DoesNotContain(Kb.FindAll(name, name, CookingContext.Any), s => s.Fixes is { Histamine: true });
     }
+
+    [Theory]
+    [InlineData("buchweizen gekocht mit reis")]
+    [InlineData("reis gehackt mit buchweizen")]
+    [InlineData("reis mit buchweizen gekocht")]
+    public void SwapOfTheOnlyFoodThatWarns_SettlesTheLine(string name) =>
+        Assert.Contains(Kb.FindAll(name, name, CookingContext.Any), s => s.Fixes is { Histamine: true });
+
+    /// <summary>The curated swaps take another path than those of a trait entry.</summary>
+    [Theory]
+    [InlineData("gehackt")]
+    [InlineData("mariniert")]
+    public void CuratedSwap_DoesNotSettleTheFoodInFront(string state)
+    {
+        Assert.Contains(Kb.FindAll("reis mit joghurt", "reis mit joghurt", CookingContext.Any), s => s.Fixes is not null);
+        var name = $"tomaten {state} mit joghurt";
+        Assert.DoesNotContain(Kb.FindAll(name, name, CookingContext.Any), s => s.Fixes is { Histamine: true });
+    }
+
+    /// <summary>Onions from a jar lie in vinegar, which nobody rated; the jar belongs to the food next to it.</summary>
+    [Theory]
+    [InlineData("reis mit zwiebeln im glas")]
+    [InlineData("reis mit zwiebeln im grossen glas")]
+    [InlineData("reis mit zwiebeln in gläsern")]
+    [InlineData("reis mit zwiebeln in scheiben im glas")]
+    [InlineData("reis mit basilikum mit artischocken im glas")]
+    [InlineData("zwiebeln im glas mit reis")]
+    [InlineData("zwiebeln in scheiben im glas mit reis")]
+    [InlineData("artischocken im schraubglas mit reis")]
+    public void VegetableFromAPickleJar_LeavesAGap(string name) => Assert.True(IsOpen(name));
+
+    [Theory]
+    [InlineData("reis mit tomaten im glas")]
+    [InlineData("tomaten im glas mit reis")]
+    [InlineData("reis mit tomaten in der dose oder tiefgekühlt")]
+    [InlineData("reis mit tomaten in der dose oder frisch")]
+    [InlineData("reis mit tomaten aus der dose oder tiefgekühlt")]
+    public void PackOfAnotherFood_LeavesNone(string name)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Class(name));
+        Assert.False(IsOpen(name));
+    }
+
+    /// <summary>Compounds of a state that makes another food are such a state too.</summary>
+    [Theory]
+    [InlineData("tomaten sonnengetrocknet mit basilikum")]
+    [InlineData("tomaten ofengetrocknet mit basilikum")]
+    [InlineData("rindfleisch luftgetrocknet mit basilikum")]
+    [InlineData("rindfleisch mit basilikum luftgetrocknet")]
+    public void CompoundState_KeepsTheWarning(string name) => Assert.Equal(ToleranceClass.Avoid, Class(name));
+
+    /// <summary>The dried meat is rated, so nobody has to rate dried rice. What lies in a marinade stays open.</summary>
+    [Theory]
+    [InlineData("reis mit rindfleisch getrocknet", false)]
+    [InlineData("reis mit blubber getrocknet", true)]
+    [InlineData("reis mit rotwein mariniert", true)]
+    public void StateOfARatedFood_LeavesNoGapInFront(string name, bool isOpen) => Assert.Equal(isOpen, IsOpen(name));
 
     /// <summary>Whatever the cook picks behind the "mit", the tomatoes in front of it stay.</summary>
     [Theory]
