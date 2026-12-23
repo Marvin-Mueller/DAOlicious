@@ -4,7 +4,7 @@ spot: / audience
 ---
 
 ## en
-The choice of who is eating now says “Everyone together” in the sheet too, just like the button that opens it.
+Under “Cooking for”, the choice for all people is now called “Everyone together” everywhere.
 
 ## de
 Bei „Heute für“ heisst die Wahl für alle Personen jetzt überall „Alle zusammen“. „Alle“ steht in der Rezeptliste nur noch für alle Rezepte.

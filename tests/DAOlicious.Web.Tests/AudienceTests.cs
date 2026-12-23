@@ -242,7 +242,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         var html = await resp.Content.ReadAsStringAsync();
 
         Assert.Matches(@"name=""all""[^>]*aria-pressed=""true""[^>]*>\s*<span class=""audience__group-name"">Alle zusammen</span>", html);
-        Assert.Matches(@"class=""audience__pill-text"">Für <strong>Alle zusammen</strong>", html);
+        Assert.Matches(@"class=""audience__pill-text"">(Für|Mitternachtssnack für) <strong>Alle zusammen</strong>", html); // the clock is real
     }
 
     [Fact]
