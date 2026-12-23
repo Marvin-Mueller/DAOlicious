@@ -50,8 +50,10 @@ body:has(.cook) .tabbar { display: none; }
     width: 0;
     height: 100%;
     background: var(--color-text);
-    transition: width var(--dur-slow) var(--ease-out);
 }
+/* Next fills the segment, back empties it; a page that opens on a step, or a link to one,
+   shows its line at once (js/cooking.js marks a turn). */
+.cook__progress [data-turned] { transition: width var(--dur) var(--ease-out); }
 
 /* Steps: a list without JS, one screen each with JS. */
 .cook__steps { list-style: none; display: grid; gap: var(--space-10); padding-top: var(--space-6); }

@@ -370,10 +370,12 @@ Motion answers something the person just did or where they are going; it never d
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
-  tour step rising into place, progress. A number a tap changed rolls to its new value, up when
-  it grew and down when it fell: mark its element `data-count-roll="<what it counts>"`
-  (`js/count-roll.js`; the number stands in the element's first text). A loading placeholder (`<LoadingShape>`, a photo on
-  its way) breathes slowly while it waits: the one loop allowed, it ends with the content.
+  tour step rising into place, progress (the cooking mode's line fills a segment with "Weiter"
+  and empties it with "Zurück", never when the page opens). A number a tap changed rolls to
+  its new value, up when it grew and down when it fell: mark its element
+  `data-count-roll="<what it counts>"` (`js/count-roll.js`; the number stands in the element's
+  first text). A loading placeholder (`<LoadingShape>`, a photo on its way) breathes slowly
+  while it waits: the one loop allowed, it ends with the content.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
   right over the old one, which drifts 28 % left and dims; back does the reverse. Sheets rise
