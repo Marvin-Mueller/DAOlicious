@@ -439,6 +439,22 @@ def test_only_kept_fish_needs_a_hot_sauce() -> None:
 
 
 @pytest.mark.parametrize(
+    ("line", "step", "expected"),
+    [
+        ("100 g Hasel- und Walnüsse", "Hasel- und Walnüsse über den Salat streuen.", RAW_TOPPING),
+        ("300 g Rot- und Weisskohl", "Rot- und Weisskohl anbraten.", SEARING),
+        ("300 g Rinder- und Schweinefleisch", "Rinder- und Schweinefleisch anbraten.", SEARING),
+        ("300 g Rinder- und Schweinefleisch", "Das Rinderfleisch anbraten.", SEARING),
+        ("2 dl Sahne und Vanillezucker", "Die Sahne steif schlagen.", RAW_TOPPING),
+        # Whipping the eggs makes no topping of the cream.
+        ("2 dl Sahne und Eier", "Die Eier schaumig aufschlagen.", ANY),
+    ],
+)
+def test_a_step_that_names_one_food_of_the_line_counts(line: str, step: str, expected: str) -> None:
+    assert detect_context(line, parse_ingredient(line).name, [step]) == expected
+
+
+@pytest.mark.parametrize(
     "steps",
     [
         ["Den Brokkoli mit Sesamöl beträufeln. Im Ofen bei 200 Grad 20 Minuten rösten."],
