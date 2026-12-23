@@ -11,6 +11,7 @@ from daolicious_ingest.cooking_context import (
     detect_context,
 )
 from daolicious_ingest.heat_state import ALL_HEAT_STATES, HEATED, RAW, UNKNOWN, detect_heat
+from daolicious_ingest.parse_ingredients import parse_ingredient
 
 
 def _heat(raw: str, name: str, steps: list[str]) -> str:
@@ -374,3 +375,46 @@ def test_heated_products_are_heated_whatever_the_steps(raw: str, name: str) -> N
 )
 def test_fresh_food_and_jam_are_no_heated_products(raw: str, name: str) -> None:
     assert _heat(raw, name, ["Alles mischen."]) == UNKNOWN
+
+
+_ONIONS_COOKED_APPLES_RAW = [
+    "Die Zwiebeln in Butter anbraten.",
+    "Die Äpfel in den Salat raspeln und mischen.",
+]
+
+
+@pytest.mark.parametrize("line", ["2 Äpfel, Zwiebeln", "2 Zwiebeln, Äpfel"])
+def test_one_heated_food_does_not_make_the_whole_line_heated(line: str) -> None:
+    name = parse_ingredient(line).name
+    assert _heat(line, name, _ONIONS_COOKED_APPLES_RAW) == UNKNOWN
+    raw_steps = [_ONIONS_COOKED_APPLES_RAW[0], "Die Äpfel roh in den Salat raspeln."]
+    assert _heat(line, name, raw_steps) == RAW
+
+
+@pytest.mark.parametrize("line", ["Äpfel, Zucker", "Zucker, Äpfel", "Äpfel und Birnen"])
+def test_a_line_is_heated_when_every_food_that_counts_is(line: str) -> None:
+    name = parse_ingredient(line).name
+    steps = ["Die Äpfel im Topf weich kochen.", "Die Birnen im Topf weich kochen."]
+    assert _heat(line, name, steps) == HEATED
+
+
+def test_a_food_no_step_names_keeps_the_line_unknown() -> None:
+    assert _heat("Äpfel, Birnen", "apfel und birne", ["Die Äpfel weich kochen."]) == UNKNOWN
+
+
+@pytest.mark.parametrize("name", ["tomatenmark und apfel", "apfel und tomatenmark"])
+def test_a_food_heated_when_made_does_not_vouch_for_the_other(name: str) -> None:
+    assert _heat(name, name, ["Alles mischen."]) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("line", "step", "expected"),
+    [
+        ("100 g Hasel- und Walnüsse", "Hasel- und Walnüsse über den Salat streuen.", RAW),
+        ("100 g Hasel- und Walnüsse", "Haselnüsse und Walnüsse über den Salat streuen.", RAW),
+        ("300 g Rot- und Weisskohl", "Rot- und Weisskohl anbraten.", HEATED),
+        ("300 g Rinder- und Schweinefleisch", "Rinder- und Schweinefleisch anbraten.", HEATED),
+    ],
+)
+def test_a_step_may_shorten_the_foods_like_the_line(line: str, step: str, expected: str) -> None:
+    assert _heat(line, parse_ingredient(line).name, [step]) == expected

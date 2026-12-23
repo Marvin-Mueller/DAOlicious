@@ -172,11 +172,22 @@ them, so the line must not become two lines with two amounts.
   "mehl", "hackfleisch" …), because the letters do not show where a compound splits
   ("Schwein" ends in "wein"); a new one goes into `_HEAD_WORDS`. A compound with a longer,
   unlisted last part ("Rinderräucherfleisch") leaves the line as written, because sharing only
-  "fleisch" would name another food. "Salz- und Pfeffermischung" is one product and stays whole.
+  "fleisch" would name another food. With "und" both foods are used: "Zitronen- und Orangensaft"
+  is rated as two joined juices and offers no pick. "Salz- und Pfeffermischung" is one product
+  and stays whole, because "mischung" is no listed last part.
+  What stands in front of a sauce, soup or powder and decides what it is made with belongs to both
+  ("Pilz-/Tomatenrahmsoße" is a mushroom cream sauce, never one without milk): dairy, mustard,
+  tomatoes, nuts, sesame, fish and beer, with everything behind it ("Kräuterfrischkäsecremesoße").
+  Not shared are a food that opens the last word ("Pilz-/Senfsauce" starts with a mushroom sauce),
+  the milk, butter or cream of a plant ("Curry-/Kokosmilchsauce" starts with a plain curry sauce) and
+  a wine behind anything but a kind of wine ("Fisch-/Weissweinsauce" starts with a fish sauce).
 - Cooking context, heat and structural role look at every alternative: a step that names
   any of them counts as a mention, and so does the title ("800 g Tomaten (oder Peperoni)"
   in shakshuka stays load-bearing), and so does the part they share ("Hackfleisch" for
   "Rinder-/Schweinehackfleisch").
+  Context and heat look at each food of an "und" line in the same way, and read a step's
+  "Hasel- und Walnüsse" written out. Such a line is heated only when each of its foods is, and raw
+  as soon as one is, because heat lifts a pollen warning (ADR 0071).
 
 ## Histamine without an exact SIGHI entry
 Order: exact entry; then the one alias table `HistamineAliases`
@@ -213,8 +224,29 @@ fruit are checked for allergens only.
 A line that joins several foods with "und" or "&" ("Salz und Pfeffer", "Tomaten und Gurken")
 stays one line but is rated by every food it names (`JoinedFoods`): the worst histamine class,
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
-whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
-whole stay one food.
+whole line. A suspended compound the ingest did not write out ("Salz- und Pfeffermischung") and a name
+the list has as a whole stay one food.
+A line that lists foods with commas ("Salz, Pfeffer", "Zwiebeln, Tomaten und Gurken") is joined
+with "und" by the parser (`comma_lists.py`), so it is rated the same way. A comma that starts a
+note stays one: no noun behind it ("fein gehackt"), a part or cut of the food ("Zitrone, Saft",
+"Lachs, Filet"), what the food holds ("Schokolade, 70 % Kakao") or an opening word ("vom", "ohne",
+"Sorte", "z. B."). A pack or a fat content in front of a food takes nothing away from it ("1 dose
+thunfisch", "35% Rahm"). At least one food behind the
+comma must be known by its department; an unknown noun next to it is a gap. "oder" inside a list
+is read as "und", because it is open which foods the choice covers; so is a bracketed alternative
+("Zucchini (oder Tomaten), Zwiebeln"), which alone makes no list. How much of a food or whether at
+all ("ca. 200 g Mehl", "evtl. Rahm") is no note. What stands in front of the first comma
+is always a food of the list, without its heading ("Für die Sauce: Tomaten, Rahm" is "tomate und
+rahm"): a note needs a food in front of it. Only listed describing words ("sehr reife",
+`describing_words.py`) and a bare purpose ("Für die Form") are skipped there. A line typed without
+capitals follows the same rules: an unknown word that is not listed as describing is a food with a
+gap ("zwiebeln, sauerkraut, salz"). "laktosefrei", "vegan" and
+"pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
+zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
+choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "laktosefrei"
+("laktosefreier Parmesan" is rated as Parmesan), but not without "vegan", which is another food. A kind behind its generic name ("Käse,
+Parmesan", "Wein, Rotwein") is read as two foods: the rating is on the safe side, but a generic
+word nobody rated keeps its gap although the line says which kind it is.
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
