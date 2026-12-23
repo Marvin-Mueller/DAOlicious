@@ -493,6 +493,9 @@ Photograph the finished plate; the app recognises the recipe and logs it.
   the person chooses.
 - **Built (38b):** "cooked today" is read from today's
   "Tolerated it?" answers and stars instead of a new "cooked on" field.
+- **Reopened (2026-12-23):** the maintainer wants dishes outside the own recipes too, in a
+  restaurant for example. Ingredients and nutrition are now estimated as a proposal the person
+  corrects; the rules that keep the diary honest are in the feature description.
 
 ## 39 Cooking course paths
 

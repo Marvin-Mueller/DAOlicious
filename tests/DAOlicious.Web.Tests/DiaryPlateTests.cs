@@ -22,16 +22,18 @@ public sealed partial class DiaryEndpointTests
         _ = s.RemoveAll<IRecipeImporter>().AddSingleton<IRecipeImporter>(importer);
     }));
 
-    private static async Task<HttpResponseMessage> UploadAsync(HttpClient client, string token, string fileName, string contentType)
+    private static async Task<HttpResponseMessage> UploadAsync(HttpClient client, string token, string fileName, string contentType, string from = "")
     {
         using var antiforgery = new StringContent(token);
         using var person = new StringContent(ProfileStore.DefaultId);
+        using var origin = new StringContent(from);
         using var file = new ByteArrayContent([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
         file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
         using var form = new MultipartFormDataContent
         {
             { antiforgery, "__RequestVerificationToken" },
             { person, "personId" },
+            { origin, PlateEndpoints.FromParam },
             { file, "file", fileName },
         };
         return await client.PostAsync(new Uri(PlateEndpoints.Path, UriKind.Relative), form);
@@ -113,7 +115,7 @@ public sealed partial class DiaryEndpointTests
         await using var app = WithPhotos(new FakeRecipeImporter());
         var drafts = app.Services.GetRequiredService<DraftStore>();
         await using var photo = new MemoryStream([1]);
-        var id = await drafts.CreatePlateAsync(new DraftFile("t.jpg", "image/jpeg", photo), ProfileStore.DefaultId, [], CancellationToken.None);
+        var id = await drafts.CreatePlateAsync(new DraftFile("t.jpg", "image/jpeg", photo), ProfileStore.DefaultId, [], "de", CancellationToken.None);
         await File.WriteAllTextAsync(Path.Combine(drafts.FolderOf(id), "candidates.json"), """{"v":1,"recipes":[]}""");
         using var client = app.CreateClient();
 
