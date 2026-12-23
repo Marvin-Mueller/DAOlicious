@@ -381,6 +381,40 @@ test('Diary: a deleted entry goes, earlier days come on request', async ({ page 
   await expect(page.locator('.diary__older')).toHaveCount(0);
 });
 
+const healthSheet = async (page: Page, query = '') => {
+  await openDiary(page, `/diary${query}`);
+  await page.getByRole('button', { name: 'Mehr zu Kürbissuppe' }).click();
+  return page.getByRole('dialog', { name: 'Kürbissuppe' });
+};
+
+test('Diary: a meal goes to Apple Health and out again, the sheet stays open', async ({ page }) => {
+  const sheet = await healthSheet(page);
+  await sheet.getByRole('button', { name: 'Zu Apple Health' }).click();
+  const remove = sheet.getByRole('button', { name: 'Aus Apple Health entfernen' });
+  await expect(remove).toBeFocused();
+  await expect(sheet.getByRole('status')).toHaveText('In Apple Health');
+
+  await remove.click();
+  await expect(sheet.getByRole('button', { name: 'Zu Apple Health' })).toBeFocused();
+  await expect(sheet.getByRole('status')).toBeEmpty();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+
+  // Without nutrition values there is nothing to hand over.
+  await page.getByRole('button', { name: 'Mehr zu Käsebrot' }).click();
+  const other = page.getByRole('dialog', { name: 'Käsebrot' });
+  await expect(other.getByRole('button', { name: 'Eintrag löschen: Käsebrot' })).toBeVisible();
+  await expect(other.getByText('Apple Health')).toHaveCount(0);
+});
+
+for (const [answer, text] of [['Refused', /Erlaube DAOlicious in Apple Health/], ['Failed', /nicht geklappt/]] as const) {
+  test(`Diary: Apple Health answers "${answer}": the sheet says so and the row stays`, async ({ page }) => {
+    const sheet = await healthSheet(page, `?health=${answer}`);
+    await sheet.getByRole('button', { name: 'Zu Apple Health' }).click();
+    await expect(sheet.getByRole('status')).toHaveText(text);
+    await expect(sheet.getByRole('button', { name: 'Zu Apple Health' })).toBeFocused();
+  });
+}
+
 test('Diary: complaints need a kind, then stand in the timeline and end "Gut"', async ({ page }) => {
   await openDiary(page);
   await page.getByRole('button', { name: 'Mit Beschwerden' }).click();

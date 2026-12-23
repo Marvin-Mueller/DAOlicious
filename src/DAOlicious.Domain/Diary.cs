@@ -241,6 +241,12 @@ public sealed record DiaryEntry(
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;
 
+    /// <summary>
+    /// How many days entries are kept (two years: enough for the doctor, not forever). After that
+    /// they leave the diary on their own, which is no deletion by the person.
+    /// </summary>
+    public const int KeepDays = 730;
+
     /// <summary>Strength values: mild, medium, strong.</summary>
     public static readonly IReadOnlyList<int> Strengths = [1, 2, 3];
 

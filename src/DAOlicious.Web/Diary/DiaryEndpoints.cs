@@ -370,7 +370,7 @@ public static class DiaryEndpoints
         var today = audiences.LocalDate(now);
         return date switch
         {
-            _ when date > today || date < today.AddDays(-DiaryStore.KeepDays + 1) => null,
+            _ when date > today || date < today.AddDays(-DiaryEntry.KeepDays + 1) => null,
             _ when date == today => now,
             _ => audiences.FromLocal(date.ToDateTime(new TimeOnly(21, 0))),
         };
@@ -386,6 +386,6 @@ public static class DiaryEndpoints
         }
 
         var at = audiences.FromLocal(local);
-        return at > now || at < now.AddDays(-DiaryStore.KeepDays) ? now : at;
+        return at > now || at < now.AddDays(-DiaryEntry.KeepDays) ? now : at;
     }
 }

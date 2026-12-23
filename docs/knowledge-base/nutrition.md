@@ -69,8 +69,8 @@ and the substituted variant; the runtime only chooses which stored one to show.
   diary button "Add to Health" opens `shortcuts://run-shortcut` with the meal as JSON, the
   shortcut writes energy, protein, carbohydrate, fat, sugar, fibre and sodium as health
   samples. Works in the installed PWA, no server token, no account.
-- **Google Health Connect / native HealthKit**: only with a native app; a request for it is checked against ADR 0018,
-  not built now. The cloud Google Health API needs a restricted-scope
+- **Google Health Connect / native HealthKit**: only in the native app, which writes to both without a
+  shortcut ([plan](../plans/native-app.md), "Health apps as built"). The cloud Google Health API needs a restricted-scope
   security review and does not list nutrition writes yet; re-check later.
 - **MyFitnessPal, Yazio, FDDB, Cronometer, Lose It!**: no public API to write data. A CSV
   export of the diary nutrients (per meal and per day) is the honest way out; see

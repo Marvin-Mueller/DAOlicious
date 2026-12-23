@@ -1,6 +1,8 @@
 using System.Globalization;
 using DAOlicious.App.Accounts;
+using DAOlicious.App.Core;
 using DAOlicious.App.Frame;
+using DAOlicious.App.Health;
 using DAOlicious.App.Household;
 using DAOlicious.App.Scanner;
 using DAOlicious.App.Timers;
@@ -42,7 +44,7 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton(TimeProvider.System);
-        _ = builder.Services.AddSignIn().AddHousehold().AddScanner();
+        _ = builder.Services.AddSignIn().AddHousehold().AddScanner().AddHealth();
         _ = builder.Services.AddSingleton<TimerAlarms>();
         _ = builder.Services.AddSingleton<WatchLink>();
 #if ANDROID
@@ -52,6 +54,9 @@ public static class MauiProgram
 #if IOS || MACCATALYST
         app.Services.GetRequiredService<TimerAlarms>().Listen();
 #endif
+        // Not only with the diary page: what was deleted elsewhere leaves the health app after any sync.
+        _ = app.Services.GetRequiredService<HealthLog>();
+
 #if IOS
         app.Services.GetRequiredService<WatchLink>().Listen();
 #endif

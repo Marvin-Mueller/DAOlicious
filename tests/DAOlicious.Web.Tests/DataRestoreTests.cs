@@ -217,7 +217,7 @@ public sealed class DataRestoreTests : IDisposable
             new("m1", "kim", Now.AddDays(-2), DiaryKind.Meal, Title: "Risotto", Foods: [new DiaryFood("Reis")]),
             new("c1", "kim", Now.AddDays(-1), DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 2),
             new("r1", "robin", Now.AddDays(-1), DiaryKind.Meal, Title: "Robins Essen"),
-            new("old", "kim", Now.AddDays(-DiaryStore.KeepDays - 1), DiaryKind.Meal, Title: "Zu alt"),
+            new("old", "kim", Now.AddDays(-DiaryEntry.KeepDays - 1), DiaryKind.Meal, Title: "Zu alt"),
         ];
         var result = Restore(Export(exported));
         Assert.Equal(4, result.Diary?.Count);
