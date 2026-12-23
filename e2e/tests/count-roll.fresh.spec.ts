@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect, afterPost, removeMeal } from './fixtures';
+import { cookForStandard } from './cook-for';
 import { formPost } from './diary-person';
 
 // A number that a tap changed rolls to its new value (js/count-roll.js, css/motion.css): at the
@@ -28,6 +29,7 @@ const running = (page: Page) => page.locator('[data-roll-from], [data-roll-to]')
 test('The people count rolls at every tap, up and down, not on load', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'phone run only');
   const rolls = await watchRolls(page);
+  await cookForStandard(page); // other specs add people to this household
   await page.goto('/recipe/yellow-kartoffelgratin');
   const count = page.locator('.portions__count');
   const start = Number.parseInt(await count.innerText(), 10);
@@ -57,6 +59,7 @@ test('With reduced motion the people count just changes', async ({ page }, info)
   test.skip(info.project.name !== 'handy-fresh', 'phone run only');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const rolls = await watchRolls(page);
+  await cookForStandard(page); // other specs add people to this household
   await page.goto('/recipe/yellow-kartoffelgratin');
   const count = page.locator('.portions__count');
   const start = Number.parseInt(await count.innerText(), 10);
