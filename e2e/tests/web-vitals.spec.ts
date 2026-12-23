@@ -4,7 +4,7 @@ import { test, expect } from './fixtures';
 // The browser reports how fast a page felt (LCP, slowest tap, layout shift) to /ops/status,
 // next to the server time (js/connection.js, Operations/WebVitals.cs).
 
-type Status = { vitals: { areas: { area: string; lcp: { p75: number } | null }[] } };
+type Status = { vitals: { areas: { area: string; lcp: { p75: number } | null; coldLcp: { p75: number } | null }[] } };
 
 test('a page view reports its browser measures per area', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone run only');
@@ -18,7 +18,9 @@ test('a page view reports its browser measures per area', async ({ page }, info)
 
   await expect.poll(async () => {
     const status = await (await page.request.get('/ops/status')).json() as Status;
-    return status.vitals.areas.find(a => a.area === '/diary')?.lcp?.p75 ?? 0;
+    const diary = status.vitals.areas.find(a => a.area === '/diary');
+    // The very first page of a test server counts as cold.
+    return (diary?.lcp ?? diary?.coldLcp)?.p75 ?? 0;
   }).toBeGreaterThan(0);
 });
 
