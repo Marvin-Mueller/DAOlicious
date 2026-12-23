@@ -214,6 +214,6 @@ says nothing about it. "Same kind" compares main words (`OwnProductMatch`): "lak
 scanned "Vollmilch", not for "Milchschokolade", "Alpenmilch Schokolade" or "Keks mit Milch". A word
 behind the main word counts against a match unless it is known to only describe it ("Vollmilch UHT"),
 so an unknown brand or variety behind it names nothing. Two limits stay: a food outside the short list
-of those that name their flavour behind them ("Butterkeks Vollmilch") and a compound of another kind
+of those that name their flavour behind them ("Croissant Vollmilch") and a compound of another kind
 ("Erdnussbutter" for "Butter") still match; the row shows the product by name. Products of other households or
 from Open Food Facts at large are not suggested.

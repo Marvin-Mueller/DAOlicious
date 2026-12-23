@@ -22,20 +22,30 @@ public static class OwnProductMatch
 
     /// <summary>Words behind the main word that describe it; any other could be the food it is only an ingredient of.</summary>
     private static readonly HashSet<string> Descriptions = new(
+        ["UHT", "ESL", "PAST", "LIGHT", "NATURE", "CLASSIC", "ORIGINAL", "EXTRA", "SCHEIBEN", "VANILLE", "ERDBEERE"],
+        StringComparer.Ordinal);
+
+    /// <summary>
+    /// Describing words that also come inflected ("gehackte"). Kept apart from <see cref="Descriptions"/>,
+    /// because an ending turns some of those into a food: "past" into "Paste".
+    /// </summary>
+    private static readonly HashSet<string> DescribingAdjectives = new(
         [
-            "UHT", "ESL", "PAST", "PASTEURISIERT", "HOMOGENISIERT", "HALTBAR", "FRISCH", "FETTARM", "ENTRAHMT", "LIGHT",
-            "NATUR", "NATURE", "CLASSIC", "KLASSISCH", "ORIGINAL", "MILD", "FEIN", "EXTRA", "UNGESALZEN", "GESALZEN",
-            "GERIEBEN", "GEHACKT", "PASSIERT", "GEMAHLEN", "GESCHNITTEN", "SCHEIBEN", "STREICHZART", "VANILLE", "ERDBEERE",
+            "PASTEURISIERT", "HOMOGENISIERT", "HALTBAR", "FRISCH", "FETTARM", "ENTRAHMT", "NATUR", "KLASSISCH", "MILD", "FEIN",
+            "UNGESALZEN", "GESALZEN", "GERIEBEN", "GEHACKT", "PASSIERT", "GEMAHLEN", "GESCHNITTEN", "STREICHZART",
         ],
         StringComparer.Ordinal);
 
+    private static readonly string[] Inflections = ["", "E", "ER", "ES", "EN", "EM"];
+
     /// <summary>Foods that name their flavour behind them: "Butterkeks Vollmilch" is no milk.</summary>
     private static readonly string[] FlavouredKinds =
-        ["KEKS", "KEKSE", "SCHOKOLADE", "SCHOGGI", "RIEGEL", "WAFFEL", "WAFFELN", "PRALINEN", "PUDDING", "GLACE", "CHIPS", "PIZZA", "TOAST"];
+        [
+            "KEKS", "KEKSE", "SCHOKOLADE", "SCHOGGI", "RIEGEL", "WAFFEL", "WAFFELN", "PRALINEN", "PUDDING", "GLACE", "CHIPS", "PIZZA",
+            "TOAST", "JOGHURT",
+        ];
 
     private const string Vowels = "AEIOUY\u00C4\u00D6\u00DC";
-
-    private static readonly string[] FreeEndings = ["FREI", "FREIE", "FREIER", "FREIES", "FREIEN", "FREIEM"];
 
     /// <summary>The kept items of that kind, the most specific first; never the scanned product itself.</summary>
     /// <param name="productName">Name of the scanned product.</param>
@@ -79,10 +89,13 @@ public static class OwnProductMatch
         word.Length < ScannedProductLines.MinWordLength
         || word.Any(char.IsDigit)
         || Descriptions.Contains(word)
+        || Array.Exists(Inflections, e => word.EndsWith(e, StringComparison.Ordinal) && DescribingAdjectives.Contains(word[..^e.Length]))
         || IsClaim(word);
 
+    /// <summary>"EIS" only as a whole word: it is also the end of "REIS".</summary>
     private static bool IsFlavouredKind(string word) =>
-        Array.Exists(FlavouredKinds, k => word.EndsWith(k, StringComparison.Ordinal));
+        word == "EIS"
+        || Array.Exists(FlavouredKinds, k => word.EndsWith(k, StringComparison.Ordinal));
 
     /// <summary>The words before the first connector; all of them when the name starts with one.</summary>
     private static List<string> MainPart(List<string> words)
@@ -94,5 +107,5 @@ public static class OwnProductMatch
     private static bool IsClaim(string word) =>
         word == "BIO"
         || Array.Exists(ClaimStems, s => word.StartsWith(s, StringComparison.Ordinal))
-        || Array.Exists(FreeEndings, s => word.EndsWith(s, StringComparison.Ordinal));
+        || Array.Exists(Inflections, e => word.EndsWith("FREI" + e, StringComparison.Ordinal));
 }
