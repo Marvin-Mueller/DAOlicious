@@ -176,8 +176,10 @@ them, so the line must not become two lines with two amounts.
   is rated as two joined juices and offers no pick. "Salz- und Pfeffermischung" is one product
   and stays whole, because "mischung" is no listed last part.
   What stands in front of a sauce, soup or powder and decides what it is made with belongs to both
-  ("Pilz-/Tomatenrahmsoße" is a mushroom cream sauce, never one without milk). Not shared are the
-  milk, butter or cream of a plant ("Curry-/Kokosmilchsauce" starts with a plain curry sauce) and
+  ("Pilz-/Tomatenrahmsoße" is a mushroom cream sauce, never one without milk): dairy, mustard,
+  tomatoes, nuts, sesame, fish and beer, with everything behind it ("Kräuterfrischkäsecremesoße").
+  Not shared are a food that opens the last word ("Pilz-/Senfsauce" starts with a mushroom sauce),
+  the milk, butter or cream of a plant ("Curry-/Kokosmilchsauce" starts with a plain curry sauce) and
   a wine behind anything but a kind of wine ("Fisch-/Weissweinsauce" starts with a fish sauce).
 - Cooking context, heat and structural role look at every alternative: a step that names
   any of them counts as a mention, and so does the title ("800 g Tomaten (oder Peperoni)"

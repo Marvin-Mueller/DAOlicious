@@ -63,7 +63,8 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
 
   await page.goto(`/week/menu?from=${day}&to=${day}&show=recipes`);
   // The photo's fade is part of the picture (js/menu-photos.js): its last row is the paper's white.
-  const photo = page.getByTestId('menu-recipe').locator('.menu-paper__photo img').first();
+  // plan-budget.fresh plans a dish with a dark photo for today's lunch in parallel: only ours counts.
+  const photo = page.getByTestId('menu-recipe').filter({ hasText: 'Kartoffelstock' }).locator('.menu-paper__photo img').first();
   await expect(photo).toHaveAttribute('src', /^blob:/);
   expect(await photo.evaluate((img: HTMLImageElement) => {
     const canvas = document.createElement('canvas');
