@@ -11,6 +11,7 @@ from daolicious_ingest.cooking_context import (
     detect_context,
 )
 from daolicious_ingest.heat_state import ALL_HEAT_STATES, HEATED, RAW, UNKNOWN, detect_heat
+from daolicious_ingest.parse_ingredients import parse_ingredient
 
 
 def _heat(raw: str, name: str, steps: list[str]) -> str:
@@ -374,3 +375,39 @@ def test_heated_products_are_heated_whatever_the_steps(raw: str, name: str) -> N
 )
 def test_fresh_food_and_jam_are_no_heated_products(raw: str, name: str) -> None:
     assert _heat(raw, name, ["Alles mischen."]) == UNKNOWN
+
+
+@pytest.mark.parametrize("line", ["2 Äpfel und Zwiebeln", "2 Zwiebeln und Äpfel"])
+@pytest.mark.parametrize(
+    ("steps", "expected"),
+    [
+        # One raw food keeps its pollen warning, whatever happens to the other.
+        (["Die Zwiebeln in Butter anbraten.", "Die Äpfel roh in den Salat raspeln."], RAW),
+        (["Die Zwiebeln in Butter anbraten.", "Die Äpfel würfeln."], UNKNOWN),
+        (["Die Zwiebeln in Butter anbraten."], UNKNOWN),
+        (["Die Zwiebeln in Butter anbraten.", "Die Äpfel im Topf weich kochen."], HEATED),
+        (["Äpfel und Zwiebeln in Butter anbraten."], HEATED),
+    ],
+)
+def test_foods_used_together_are_heated_only_when_each_is(
+    line: str, steps: list[str], expected: str
+) -> None:
+    assert _heat(line, parse_ingredient(line).name, steps) == expected
+
+
+def test_a_heated_product_does_not_heat_the_food_next_to_it() -> None:
+    line = "Apfelmus und Äpfel"
+    assert _heat(line, parse_ingredient(line).name, ["Alles mischen."]) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("line", "step", "expected"),
+    [
+        ("100 g Hasel- und Walnüsse", "Hasel- und Walnüsse über den Salat streuen.", RAW),
+        ("100 g Hasel- und Walnüsse", "Haselnüsse und Walnüsse über den Salat streuen.", RAW),
+        ("300 g Rot- und Weisskohl", "Rot- und Weisskohl anbraten.", HEATED),
+        ("300 g Rinder- und Schweinefleisch", "Rinder- und Schweinefleisch anbraten.", HEATED),
+    ],
+)
+def test_a_step_may_shorten_the_foods_like_the_line(line: str, step: str, expected: str) -> None:
+    assert _heat(line, parse_ingredient(line).name, [step]) == expected

@@ -12,7 +12,7 @@ namespace DAOlicious.Knowledge;
 /// "Mandel-Sahne-Sauce" or "Mandelsahne Torte" may be made with dairy cream. After a space only
 /// words known not to name a dish may follow, because an unknown one that keeps the milk is the
 /// safe mistake. Plants that rather flavour or accompany dairy cream (hazelnut, peas) are not
-/// listed, so those keep the milk.
+/// listed, so those keep the milk; "Haselnussmilch" in one word is a drink and has its own entry.
 /// </summary>
 internal static partial class PlantCreams
 {

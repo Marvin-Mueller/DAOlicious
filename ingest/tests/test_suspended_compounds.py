@@ -74,6 +74,20 @@ from daolicious_ingest.suspended_compounds import write_out
         ("100 g Hasel- und Mandelkerne", "haselnusskerne und mandelkerne"),
         # A first food without milk gets none from the second.
         ("2 EL Kakao- oder Magermilchpulver", "kakaopulver oder magermilchpulver"),
+        # "Erd-" and "Baum-" are the nut in front of a nut product, and only there.
+        ("100 g Erd- und Mandelmehl", "erdnussmehl und mandelmehl"),
+        ("100 g Erd- und Mandelbutter", "erdnussbutter und mandelbutter"),
+        ("100 g Erd- und Mandelmus", "erdnussmus und mandelmus"),
+        ("100 g Erd- und Mandelkerne", "erdnusskerne und mandelkerne"),
+        ("1 dl Erd- und Sonnenblumenöl", "erdnussöl und sonnenblumenöl"),
+        ("100 g Baum- und Mandelmehl", "baumnussmehl und mandelmehl"),
+        ("200 g Erd- und Himbeeren", "erdbeeren und himbeeren"),
+        ("2 dl Hasel- und Mandelmilch", "haselnussmilch und mandelmilch"),
+        # The whole list in the bracket is the alternative.
+        (
+            "1 l Wasser (oder Rinder-, Gemüse- und Hühnerbrühe)",
+            "wasser oder rinderbrühe und gemüsebrühe und hühnerbrühe",
+        ),
         # "Soja-" alone hid the wheat of soy sauce.
         ("1 EL Soja-/Fischsauce", "sojasauce oder fischsauce"),
     ],
@@ -116,6 +130,25 @@ def test_amount_unit_and_raw_stay() -> None:
         ("Kürbis-/Randenhummus", "Kürbishummus/Randenhummus"),
         ("Pilz-/Tomatenrahmsauce", "Pilzrahmsauce/Tomatenrahmsauce"),
         ("Tomaten-/Rahmsauce", "Tomatensauce/Rahmsauce"),
+        ("Pilz-/Käsesauce", "Pilzsauce/Käsesauce"),
+        # Cream, cheese or wine in front of a sauce, soup or powder belongs to both.
+        ("Pilz-/Tomatenrahmsoße", "Pilzrahmsoße/Tomatenrahmsoße"),
+        ("Pilz-/Tomatenrahmsosse", "Pilzrahmsosse/Tomatenrahmsosse"),
+        ("Champignon-/Kräutersahnesauce", "Champignonsahnesauce/Kräutersahnesauce"),
+        ("Champignon-/Kräutersahnesoße", "Champignonsahnesoße/Kräutersahnesoße"),
+        ("Champignon-/Kräutersahnesosse", "Champignonsahnesosse/Kräutersahnesosse"),
+        ("Pilz-/Tomatenrahmsuppe", "Pilzrahmsuppe/Tomatenrahmsuppe"),
+        ("Pilz-/Tomatenkäsesauce", "Pilzkäsesauce/Tomatenkäsesauce"),
+        ("Rot-/Weissweinsauce", "Rotweinsauce/Weissweinsauce"),
+        ("Erdbeer-/Himbeerjoghurtpulver", "Erdbeerjoghurtpulver/Himbeerjoghurtpulver"),
+        ("Soja-/Pfefferrahmsauce", "Sojasauce/Pfefferrahmsauce"),
+        ("Vanille-/Magermilchpulver", "Vanillepulver/Magermilchpulver"),
+        ("Pilz-/Buttermilchsauce", "Pilzmilchsauce/Buttermilchsauce"),
+        # "Schwein" ends in "wein" but is no wine.
+        ("Rind-/Schweinsauce", "Rindsauce/Schweinsauce"),
+        # A first food with a powder of its own does not take the longer one.
+        ("Back-/Vanillepuddingpulver", "Backpulver/Vanillepuddingpulver"),
+        ("Curry-/Gemüsebrühpulver", "Currypulver/Gemüsebrühpulver"),
         # Three shared letters are chance ("Kirsch-" and "schokolade").
         ("Kirsch-/Zartbitterschokolade", "Kirschschokolade/Zartbitterschokolade"),
     ],

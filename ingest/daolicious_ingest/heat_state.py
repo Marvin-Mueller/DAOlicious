@@ -48,8 +48,9 @@ from functools import cache
 from pathlib import Path
 
 from daolicious_ingest.cooking_context import RAW_TOPPING
-from daolicious_ingest.either_or import alternatives
+from daolicious_ingest.either_or import alternatives, used_together
 from daolicious_ingest.name_mentions import mention_words
+from daolicious_ingest.suspended_compounds import write_out
 
 HEATED = "heated"
 RAW = "raw"
@@ -211,8 +212,21 @@ def detect_heat(
     Returns
     -------
     str
-        One of ``ALL_HEAT_STATES``.
+        One of ``ALL_HEAT_STATES``. A line of several foods ("äpfel und zwiebeln") is heated
+        only when each of them is, and raw as soon as one is.
     """
+    states = {
+        _heat_of_food(raw_line, food, context, instructions)
+        for food in used_together(canonical_name)
+    }
+    if RAW in states:
+        return RAW
+    return HEATED if states == {HEATED} else UNKNOWN
+
+
+def _heat_of_food(
+    raw_line: str, canonical_name: str, context: str, instructions: Sequence[str]
+) -> str:
     if is_heated_product(canonical_name):
         return HEATED
     if _RAW_SIGNS.search((raw_line or "").lower()):
@@ -436,5 +450,7 @@ def _sentences(instructions: Sequence[str]) -> list[str]:
     for step in instructions or ():
         if not step:
             continue
-        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(step.lower()) if s.strip())
+        # "Hasel- und Walnüsse" in full, as the name of the line is.
+        text = write_out(step).lower()
+        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(text) if s.strip())
     return result

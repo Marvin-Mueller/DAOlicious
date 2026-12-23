@@ -29,9 +29,9 @@ _HEAD_WORDS = """
     bratwurst leberwurst blutwurst trockenwurst fleischwurst
     kohl salat zwiebel zwiebeln bohnen linsen erbsen kartoffeln tomaten kürbis melone pilze
     beeren kirschen nüsse kerne körner samen sprossen schale schalen abrieb
-    mark mus hummus bier weizenbier sauce soße sosse rahmsauce
-    pulver milchpulver brühpulver brühepulver bouillonpulver suppenpulver saucenpulver
-    puddingpulver proteinpulver eiweisspulver eiweißpulver
+    mark mus hummus bier weizenbier sauce soße sosse
+    pulver milchpulver brühpulver brühepulver bouillonpulver suppenpulver
+    saucenpulver soßenpulver sossenpulver puddingpulver proteinpulver eiweisspulver eiweißpulver
 """
 _HEADS = sorted(_HEAD_WORDS.split(), key=len, reverse=True)
 # Words that end like a head but are another word: "Rind-/Schwein" is no "Rindwein".
@@ -42,11 +42,27 @@ _MILK_KINDS = (
     *("voll", "mager", "halbfett", "butter", "kuh", "ziegen", "schaf", "schafs", "stuten"),
     *("kokos", "soja", "mandel", "hafer", "reis"),
 )
+# In front of these the food decides what the product is: "Tomatenrahmsoße" shares "rahmsoße",
+# because "Pilzsoße" would pass for a sauce without milk.
+_MADE_WITH = ("sauce", "soße", "sosse", "suppe", "pulver", "likör")
+_KEPT_FOODS = (
+    *("rahm", "sahne", "obers", "creme", "butter", "käse", "joghurt", "jogurt", "quark"),
+    *("milch", "wein"),
+)
+# These have a powder of their own: "Back- und Vanillepuddingpulver" starts with baking powder.
+_OWN_POWDERS = (
+    *("back", "kakao", "kaffee", "espresso", "curry", "chili", "paprika", "senf"),
+    *("ingwer", "kurkuma", "knoblauch", "zimt"),
+)
+_SHARED_POWDERS = ("proteinpulver", "eiweisspulver", "eiweißpulver")
 # Without "nuss" these name no nut: "Hasel- und Walnussmehl" is hazelnut meal, and "Haselmehl"
 # would pass for a flour. "Mandel-" or "Kokos-" stand on their own.
 _NUT_STEMS = ("hasel", "wal", "baum", "erd", "para", "pekan", "pecan", "macadamia")
 # These mean the nut whatever follows: "Hasel- und Mandelkerne".
 _ALWAYS_NUTS = ("hasel", "wal", "para")
+# These mean the nut only in front of what is made of nuts: "Erd- und Himbeeren" are strawberries.
+_OFTEN_NUTS = ("erd", "baum")
+_NUT_PRODUCTS = ("mehl", "butter", "mus", "kerne", "öl", "milch")
 _NUT_PART_RE = re.compile(r"(?<=\w)n(?:u|ü|ue)(?:ss|ß)")
 # A word that ends in one of these before the listed head has a longer, unlisted head
 # ("Lammdörrfleisch" shares "dörrfleisch"): sharing only "fleisch" would name another food.
@@ -129,14 +145,37 @@ def _shared_head(stem: str, last: str) -> str | None:
         rest = word.removesuffix(head).rstrip("-")
         if rest == word or len(rest) < _MIN_STEM or _overlaps(stem, head):
             continue
-        if head == "milchpulver" and stem.lower() not in _MILK_KINDS:
-            continue
+        if head.endswith("pulver") and _shares_only_powder(stem, head):
+            return _nut_before(stem, "pulver") + "pulver"
         # "Blut-/Leberwurst": "leber" alone is the word's own first part, not a longer head.
         unlisted = rest.endswith(_LONGER_HEAD) and rest not in _LONGER_HEAD
         if unlisted:
             return None
-        return f"nuss{head}" if stem.lower() in _ALWAYS_NUTS else head
+        return _nut_before(stem, head) + _kept_food(stem, rest, head) + head
     return None
+
+
+def _shares_only_powder(stem: str, head: str) -> bool:
+    if head == "milchpulver":
+        return stem.lower() not in _MILK_KINDS
+    return head not in _SHARED_POWDERS and stem.lower() in _OWN_POWDERS
+
+
+def _nut_before(stem: str, head: str) -> str:
+    """The "nuss" that "Hasel-" leaves out and *head* does not have."""
+    is_nut = stem.lower() in _ALWAYS_NUTS or (stem.lower() in _OFTEN_NUTS and head in _NUT_PRODUCTS)
+    return "nuss" if is_nut else ""
+
+
+def _kept_food(stem: str, rest: str, head: str) -> str:
+    """The food in front of *head* that both compounds share: "rahm" of "tomatenrahm|sauce".
+
+    None in "Rahmsauce" itself: there it is the word's own first part. "Soja-" always means soy
+    sauce, whose wheat a "Sojarahmsauce" would hide.
+    """
+    if head not in _MADE_WITH or rest.endswith(_NOT_A_COMPOUND) or stem.lower() == "soja":
+        return ""
+    return next((f for f in _KEPT_FOODS if rest.endswith(f) and rest != f), "")
 
 
 def _overlaps(stem: str, head: str) -> bool:

@@ -3,12 +3,16 @@
 The knowledge base rates each alternative of such a line on its own (sources.md, "Either-or
 lines"); the ingest steps that look for the food in the title and the steps (structural role,
 cooking context, heat) must likewise treat a mention of any alternative as a mention of the
-line, or a joined name that never appears in the text would lose its role and heat.
+line, or a joined name that never appears in the text would lose its role and heat. The foods
+of an "und" line ("haselnüsse und walnüsse") are named one by one in the same way.
 """
 
 from __future__ import annotations
 
+import re
+
 _OR = " oder "
+_AND_RE = re.compile(r"\s+(?:und|&)\s+")
 
 # Words that start a bracket "(oder …)" that names no food: "(oder mehr)", "(oder nach
 # Belieben)", "(oder ähnliches)". Such a bracket stays a note and is dropped as before.
@@ -140,3 +144,19 @@ def alternatives(canonical_name: str) -> list[str]:
         return []
     parts = [p.strip() for p in f" {name} ".split(_OR) if p.strip()]
     return parts or [name]
+
+
+def used_together(canonical_name: str) -> list[str]:
+    """The parts of the line that all go into the dish: *canonical_name* split at "und" or "&".
+
+    A part may still be a choice ("rahm oder milch"). A suspended compound ("salz- und
+    pfeffermischung") is one product and stays whole.
+    """
+    name = (canonical_name or "").strip()
+    parts = _AND_RE.split(name)
+    return [name] if any(p.endswith("-") for p in parts[:-1]) else parts
+
+
+def named_foods(canonical_name: str) -> list[str]:
+    """Every food the line names: its alternatives and the foods joined with "und" or "&"."""
+    return [food for part in alternatives(canonical_name) for food in used_together(part)]

@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.either_or import NOT_A_FOOD, alternatives, join_choice, names_one_food
+from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, named_foods, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.line_amount import of_each, read_amount
 from daolicious_ingest.prepared_states import drop_trailing_state
@@ -331,8 +331,9 @@ def _bracket_alternative(text: str) -> str | None:
     if not words or words[0] in NOT_A_FOOD:
         return None
     name = parse_ingredient(matches[0]).name
-    # "(oder Gemüse-/Hühnerbrühe)" is one alternative of two foods: each must be a food.
-    names = [name] if " oder " in matches[0] else alternatives(name)
+    # "(oder Gemüse-/Hühnerbrühe)" and "(oder Gemüse- und Hühnerbrühe)" are one alternative of
+    # two foods: each must be a food.
+    names = [name] if " oder " in matches[0] else named_foods(name)
     return name if all(names_one_food(n) for n in names) else None
 
 

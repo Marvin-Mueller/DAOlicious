@@ -45,8 +45,9 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from daolicious_ingest.either_or import alternatives
+from daolicious_ingest.either_or import named_foods
 from daolicious_ingest.name_mentions import umlaut_last
+from daolicious_ingest.suspended_compounds import write_out
 
 ANY = "any"
 SEARING = "searing"
@@ -275,10 +276,13 @@ def _named_context(raw_line: str, name: str, instructions: Sequence[str]) -> str
 
     mention = _mention(name, instructions)
 
-    if _is_cream(name) and _is_whipped(mention, instructions):
-        return RAW_TOPPING
-    if _is_whipped_egg_white(name, mention, instructions):
-        return BAKING if _is_baked(instructions) else RAW_TOPPING
+    # Per food: in "sahne und eier" only the cream makes whipping a sign of a topping.
+    for food in named_foods(name):
+        whipped = _mention(food, instructions)
+        if _is_cream(food) and _is_whipped(whipped, instructions):
+            return RAW_TOPPING
+        if _is_whipped_egg_white(food, whipped, instructions):
+            return BAKING if _is_baked(instructions) else RAW_TOPPING
 
     counts: dict[str, int] = dict.fromkeys(_KEYWORD_PATTERNS, 0)
     for sentence in _sentences(instructions):
@@ -340,7 +344,7 @@ def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
     too, but only when no step uses the full name: with "gemahlene Mandeln" in the dough and
     "Mandeln" on top, the bare noun may be the other line.
     """
-    parts = alternatives(name)
+    parts = named_foods(name)
     full = _whole_word(parts)
     if any(full.search(s) for s in _sentences(instructions)):
         return full
@@ -355,7 +359,7 @@ def _bare_noun(name: str) -> str:
 def _whole_word(names: Sequence[str]) -> re.Pattern[str]:
     # Whole word incl. common German inflection endings: "butter" matches
     # "Butter", but neither "Buttermilch" nor "ei" inside "einer".
-    # "tomate oder peperoni": a step that names any alternative names the line.
+    # "tomate oder peperoni", "haselnüsse und walnüsse": a step that names any food names the line.
     # Umlaut plurals only for nuts ("walnuss" -> "Walnüsse"): the general rule would find
     # "topfen" (quark) in "in zwei Töpfen".
     words = [*names, *(umlaut_last(n) for n in names if n.endswith("nuss"))]
@@ -409,5 +413,7 @@ def _sentences(instructions: Sequence[str]) -> list[str]:
     for step in instructions:
         if not step:
             continue
-        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(step.lower()) if s.strip())
+        # "Hasel- und Walnüsse" in full, as the name of the line is.
+        text = write_out(step).lower()
+        result.extend(s.strip() for s in _SENTENCE_SPLIT.split(text) if s.strip())
     return result
