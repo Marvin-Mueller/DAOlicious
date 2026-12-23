@@ -22,6 +22,50 @@ public sealed class OwnMarinadeIngestTests
     public void TheMeatOfAStep_IsTheLineOnlyWhenItIsTheOnlyMeat(string secondLine, bool isBought) =>
         Assert.Equal(isBought, MayOfFirstLine(["Das Fleisch über Nacht marinieren."], secondLine).Contains("Mustard"));
 
+    [Theory]
+    [InlineData("500 g Pouletbrust, mariniert", "pouletbrust mariniert", "4 Pouletschenkel", "pouletschenkel", "Poulet mit Öl und Paprika marinieren.")]
+    [InlineData("300 g Pouletbrust, mariniert", "pouletbrust mariniert", "200 g Pouletbrust", "pouletbrust", "Pouletbrust mit Öl marinieren.")]
+    [InlineData("400 g Schweinssteak, mariniert", "schweinssteak mariniert", "400 g Schweinsfilet", "schweinsfilet", "Das Schwein marinieren.")]
+    [InlineData("300 g mariniertes Fleisch", "mariniertes fleisch", "500 g Rindfleisch", "rindfleisch", "Das Fleisch marinieren.")]
+    [InlineData("300 g Pouletbrust, mariniert", "pouletbrust mariniert", "300 g Pouletbrust, mariniert", "pouletbrust mariniert", "Pouletbrust mit Öl marinieren.")]
+    public void StepThatFitsTwoLines_ClearsNone(string raw, string name, string otherRaw, string otherName, string step)
+    {
+        var recipe = Recipe([step], "Reis") with
+        {
+            Ingredients = [new(raw, name, null, null, "supporting"), new(otherRaw, otherName, null, null, "supporting")],
+        };
+
+        Assert.Contains("Mustard", MayOf(recipe, name));
+    }
+
+    [Theory]
+    [InlineData("500 g Rindfleisch, mariniert", "Rindfleisch mit Öl marinieren.")]
+    [InlineData("500 g mariniertes Rindfleisch", "Rindfleisch mit Öl marinieren.")]
+    public void KeptMeatTheListRatesByItsState_IsReadTheSame(string raw, string step)
+    {
+        const string Name = "mariniertes rindfleisch";
+        var knowledge = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+            """
+            [{"name":"Rindfleisch","canonical_name":"rindfleisch","category":"MeatEggs","class":"WellTolerated","mechanisms":[],"freshness_dependent":false},
+             {"name":"Mariniertes Fleisch","canonical_name":"mariniertes fleisch","category":"MeatEggs","class":"Avoid","mechanisms":[],"freshness_dependent":false}]
+            """,
+            "[]"));
+        var recipe = Recipe([step], "Reis") with { Ingredients = [new(raw, Name, null, null, "supporting")] };
+
+        var flag = new IngestProcessor(knowledge, knowledge).Process(recipe).Flags.Single(f => f.CanonicalName == Name);
+
+        Assert.DoesNotContain("Mustard", flag.MayContain ?? []);
+    }
+
+    [Fact]
+    public void LabelOfAProduct_NamesItsWholeMarinade()
+    {
+        var label = Recipe([], "Rapsöl");
+
+        Assert.Contains("Mustard", MayOf(label, "pouletbrust mariniert"));
+        Assert.DoesNotContain("Mustard", MayOf(label with { FullLabel = true }, "pouletbrust mariniert"));
+    }
+
     [Fact]
     public void TheRecipeLineItself_StaysAsWritten()
     {
@@ -31,8 +75,10 @@ public sealed class OwnMarinadeIngestTests
     }
 
     private static IReadOnlyList<string> MayOfFirstLine(IReadOnlyList<string> steps, string secondLine) =>
-        Processor().Process(Recipe(steps, secondLine)).Flags
-            .Single(f => f.CanonicalName == "pouletbrust mariniert").MayContain ?? [];
+        MayOf(Recipe(steps, secondLine), "pouletbrust mariniert");
+
+    private static IReadOnlyList<string> MayOf(RecipeInputDto recipe, string name) =>
+        Processor().Process(recipe).Flags.First(f => f.CanonicalName == name).MayContain ?? [];
 
     private static IngestProcessor Processor() => new(Knowledge, Knowledge, forRecipe: Knowledge.ForRecipe);
 

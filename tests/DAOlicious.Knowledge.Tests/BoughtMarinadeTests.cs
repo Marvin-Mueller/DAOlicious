@@ -25,6 +25,12 @@ public sealed class BoughtMarinadeTests
     [InlineData("Rindfleisch in Öl mariniert")]
     [InlineData("marinierter Lachs")]
     [InlineData("marinierte Crevetten")]
+    [InlineData("marinierte und gewürzte Pouletbrust")]
+    [InlineData("marinierte, zarte Pouletbrust")]
+    [InlineData("Pouletbrust, marinierte")]
+    [InlineData("Pouletbrust mit Oliven, mariniert")]
+    [InlineData("fertig mariniert: Pouletbrust")]
+    [InlineData("in Marinade eingelegte Pouletbrust")]
     public void MarinatedMeatAndFish_MayHoldWhatMarinadesHold(string line)
     {
         var match = Matcher.Match(line, line);
@@ -57,6 +63,11 @@ public sealed class BoughtMarinadeTests
     [InlineData("Pouletbrust ohne marinierte Oliven")]
     [InlineData("Rosmarin und Pouletbrust")]
     [InlineData("marinierte Peperoni")]
+    [InlineData("Pouletbrust mit marinierten Oliven")]
+    [InlineData("Pouletbrust und marinierte Peperoni")]
+    [InlineData("Pouletbrust, marinierte Artischocken")]
+    [InlineData("Salat mit Thunfisch und marinierten Tomaten")]
+    [InlineData("marinierte Oliven mit Pouletbrust")]
     public void OtherLines_GetNoneOfIt(string line) =>
         Assert.False(Matcher.Match(line, line).MayContain.HasFlag(FoodTraits.Mustard));
 
@@ -91,13 +102,22 @@ public sealed class BoughtMarinadeTests
     [InlineData("pouletbrust mariniert", "Pouletbrust in Streifen schneiden und mit Joghurt und Paprikapulver marinieren.")]
     [InlineData("pouletbrust mariniert", "Pouletbrust waschen, trocken tupfen, 30 Minuten marinieren.")]
     [InlineData("pouletbrust mariniert", "Ofen vorheizen. Mariniere die Pouletbrust mit Öl und Senf.")]
+    [InlineData("pouletbrust mariniert", "Pouletbrust mit den Gewürzen und Öl marinieren.")]
+    [InlineData("pouletbrust mariniert", "Pouletbrust mit den restlichen Zutaten marinieren.")]
+    [InlineData("pouletbrust mariniert", "Pouletbrust ca. 30 Minuten marinieren.")]
+    [InlineData("pouletbrust mariniert", "Pouletbrust mind. 2 Std. marinieren.")]
+    [InlineData("pouletbrust mariniert", "Pouletbrust mit 2 EL Öl (Rapsöl) für mindestens 2-3 Stunden im Kühlschrank marinieren.")]
+    [InlineData("pouletbrust mariniert", "In einer Schüssel die Pouletbrust mit Öl marinieren.")]
+    [InlineData("pouletbrust mariniert", "Öl und Senf verrühren und das Poulet darin über Nacht marinieren.")]
+    [InlineData("pouletbrust mariniert", "Gemüse waschen, Pouletbruststreifen mit Öl marinieren.")]
     [InlineData("marinierter lachs", "Lachs in Würfel schneiden und 20 Minuten in der Teriyaki-Sauce marinieren.")]
     [InlineData("mariniertes rindfleisch", "Das Fleisch über Nacht marinieren.")]
+    [InlineData("tofu mariniert", "Tofu mit Sojasauce marinieren.")]
     public void StepThatMarinatesTheFood_MakesTheMarinade(string name, string step)
     {
-        var note = OwnMarinade.Note(name, name, [step], () => true);
+        var note = OwnMarinade.Note(name, name, [step], [], IsMeatOrFish);
 
-        Assert.EndsWith("selbst mariniert", note, StringComparison.Ordinal);
+        Assert.EndsWith("(selbst mariniert)", note, StringComparison.Ordinal);
         Assert.False(Matcher.Match(name, note).MayContain.HasFlag(FoodTraits.Mustard));
     }
 
@@ -114,16 +134,71 @@ public sealed class BoughtMarinadeTests
     [InlineData("Rindfleisch mit Senf marinieren.")]
     [InlineData("Tofu marinieren.")]
     [InlineData("Poulet aus der Marinade nehmen.")]
+    [InlineData("Poulet anbraten und in der Zwischenzeit das Gemüse marinieren.")]
+    [InlineData("Poulet anbraten, danach im Kühlschrank die Zucchini marinieren.")]
+    [InlineData("Poulet salzen, 20 Minuten die Zucchini marinieren.")]
+    [InlineData("Die Pouletbrust beiseite stellen, für 30 Minuten die Zucchini marinieren.")]
+    [InlineData("Während die Pouletbrust brät, das Gemüse mit Öl marinieren.")]
+    [InlineData("Sobald das Poulet gar ist, Zucchini marinieren.")]
+    [InlineData("Das Poulet ruht, die Zucchini mit Öl marinieren.")]
+    [InlineData("Poulet in die Pfanne, Zucchini mit Öl marinieren.")]
+    [InlineData("Zucchini wie das Poulet marinieren.")]
+    [InlineData("Zucchini nach dem Poulet marinieren.")]
+    [InlineData("Gemüse mit Pouletbouillon marinieren.")]
+    [InlineData("Zucchini mit Pouletgewürz marinieren.")]
+    [InlineData("Pouletgewürz und Öl mischen, Zucchini damit marinieren.")]
+    [InlineData("Pouletgewürz mit Öl marinieren.")]
+    [InlineData("Poulet mit Öl einreiben, die Zucchini marinieren.")]
+    [InlineData("Poulet mit Öl einreiben und Zucchini marinieren.")]
+    [InlineData("Poulet salzen, Zucchini 30 Minuten marinieren.")]
+    [InlineData("Poulet mit Öl, Zucchini 30 Minuten marinieren.")]
+    [InlineData("Poulet mit Öl, Gemüse mit Essig marinieren.")]
+    [InlineData("Poulet mit Öl und später die Zucchini marinieren.")]
+    [InlineData("Poulet mit Öl und später Zucchini marinieren.")]
+    [InlineData("Poulet im Kühlschrank lagern und Zucchini marinieren.")]
+    [InlineData("Poulet in einer Schüssel und Zucchini in Öl marinieren.")]
+    [InlineData("Zucchini schneiden und neben dem Poulet marinieren.")]
+    [InlineData("Poulet vom Metzger marinieren lassen.")]
+    [InlineData("Poulet marinieren lassen, am besten vom Metzger.")]
     public void AnyOtherStep_LeavesTheLineAsBought(string step) =>
-        Assert.Equal("Pouletbrust, mariniert", OwnMarinade.Note("pouletbrust mariniert", "Pouletbrust, mariniert", [step], () => true));
+        Assert.Equal("Pouletbrust, mariniert", OwnMarinade.Note("pouletbrust mariniert", "Pouletbrust, mariniert", [step], [], IsMeatOrFish));
+
+    [Theory]
+    [InlineData("lachs mariniert", "Gurke mit Lachskaviar marinieren.")]
+    [InlineData("tofu mariniert", "Tofu anbraten, in einer Schüssel die Gurke marinieren.")]
+    [InlineData("tofu mariniert", "Das Fleisch marinieren.")]
+    [InlineData("poulet mariniert", "Pouletbouillon mit Öl marinieren.")]
+    [InlineData("pouletbrust kräuter mariniert", "Kräuter in Öl marinieren.")]
+    public void StepAboutAnotherFood_LeavesTheLineAsBought(string name, string step) =>
+        Assert.Equal(name, OwnMarinade.Note(name, name, [step], [], IsMeatOrFish));
+
+    [Theory]
+    [InlineData("pouletbrust mariniert", "pouletschenkel", "Poulet mit Öl und Paprika marinieren.")]
+    [InlineData("pouletbrust mariniert", "pouletbrust", "Pouletbrust mit Öl marinieren.")]
+    [InlineData("schweinssteak mariniert", "schweinsfilet", "Das Schwein marinieren.")]
+    [InlineData("mariniertes fleisch", "rindfleisch", "Das Fleisch marinieren.")]
+    [InlineData("mariniertes rindfleisch", "pouletbrust", "Das Fleisch marinieren.")]
+    public void StepThatMayMeanAnotherLine_LeavesTheLineAsBought(string name, string other, string step)
+    {
+        Assert.Equal(name, OwnMarinade.Note(name, name, [step], [other], IsMeatOrFish));
+        Assert.NotEqual(name, OwnMarinade.Note(name, name, [step], ["reis"], IsMeatOrFish));
+    }
+
+    [Theory]
+    [InlineData("schweinefilet mariniert", "fischsauce", "Das Fleisch mit Fischsauce über Nacht marinieren.")]
+    [InlineData("poulet mariniert", "pouletbouillon", "Poulet mit Öl marinieren.")]
+    [InlineData("pouletbrust mariniert", "rindfleisch", "Pouletbrust mit Öl marinieren.")]
+    public void OtherLineTheStepCannotMean_DoesNotMatter(string name, string other, string step) =>
+        Assert.NotEqual(name, OwnMarinade.Note(name, name, [step], [other], IsMeatOrFish));
 
     [Fact]
-    public void TheMeatOfAStep_IsOnlyThisLineWhenNoOtherHoldsMeat() =>
-        Assert.Equal("mariniertes Rindfleisch", OwnMarinade.Note("mariniertes rindfleisch", "mariniertes Rindfleisch", ["Das Fleisch marinieren."], () => false));
+    public void LineWithoutMarinade_StaysAsWritten()
+    {
+        Assert.Equal("Pouletbrust", OwnMarinade.Note("pouletbrust", "Pouletbrust", ["Pouletbrust mit Öl marinieren."], [], IsMeatOrFish));
+        Assert.Equal("Pouletbrust", OwnMarinade.WithNote("pouletbrust", "Pouletbrust"));
+    }
 
-    [Fact]
-    public void LineWithoutMarinade_StaysAsWritten() =>
-        Assert.Equal("Pouletbrust", OwnMarinade.Note("pouletbrust", "Pouletbrust", ["Pouletbrust mit Öl marinieren."], () => true));
+    private static bool IsMeatOrFish(string food) => (Matcher.Match(food, food).Contains & TraitMatcher.SoldMarinated) != FoodTraits.None;
 
     [Theory]
     [InlineData("paniertes mariniertes schweinsschnitzel", "paniertes schweinsschnitzel")]

@@ -50,7 +50,7 @@ public sealed class IngestProcessor(
 
         // 1. Map input ingredients to RecipeIngredient
         var ingredients = input.Ingredients
-            .Select(l => MapIngredient(l) with { RawText = OwnMarinade.Note(l.CanonicalName, l.Raw, input.Instructions, () => IsOnlyMeatOrFish(l, input.Ingredients)) })
+            .Select(l => MapIngredient(l) with { RawText = WithKnownMarinade(l, input) })
             .ToList();
 
         // 2. Collect all potentially problematic ingredients (person-independent).
@@ -236,9 +236,22 @@ public sealed class IngestProcessor(
     // Private mapping helpers
     // -----------------------------------------------------------------------
 
-    private bool IsOnlyMeatOrFish(IngredientInputDto line, IReadOnlyList<IngredientInputDto> lines) =>
-        !lines.Any(l => l != line
-            && ((profiles.LookupProfile(l.CanonicalName, l.Raw)?.Contains ?? FoodTraits.None) & (FoodTraits.Meat | FoodTraits.Fish)) != FoodTraits.None);
+    /// <summary>
+    /// The line as the scorer reads it, with a note when the marinade is made of other lines: a step makes it, or the
+    /// lines are the full ingredient list of a product.
+    /// </summary>
+    private string WithKnownMarinade(IngredientInputDto line, RecipeInputDto input) =>
+        input.FullLabel
+            ? OwnMarinade.WithNote(line.CanonicalName, line.Raw)
+            : OwnMarinade.Note(
+                line.CanonicalName,
+                line.Raw,
+                input.Instructions,
+                [.. input.Ingredients.Where(l => !ReferenceEquals(l, line)).Select(l => l.CanonicalName)],
+                IsMeatOrFish);
+
+    private bool IsMeatOrFish(string food) =>
+        ((profiles.LookupProfile(food, food)?.Contains ?? FoodTraits.None) & TraitMatcher.SoldMarinated) != FoodTraits.None;
 
     private static RecipeIngredient MapIngredient(IngredientInputDto dto)
     {

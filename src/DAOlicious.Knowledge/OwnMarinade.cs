@@ -5,8 +5,9 @@ namespace DAOlicious.Knowledge;
 
 /// <summary>
 /// "500 g Pouletbrust, mariniert" is a bought product, unless a step of the recipe marinates it: then
-/// everything in the marinade is a line of its own. Read narrowly, because a wrong yes hides an allergen:
-/// the step must name this food as what is marinated, anything else leaves the line as bought.
+/// everything in the marinade is a line of its own. A wrong yes hides an allergen, so only a clause counts
+/// that reads as a whole: this food first, then nothing but with what, in what and how long, then "marinieren".
+/// The known phrases are replaced by signs first; any word left over leaves the line as bought.
 /// </summary>
 public static partial class OwnMarinade
 {
@@ -16,14 +17,15 @@ public static partial class OwnMarinade
     /// <param name="canonicalName">The food.</param>
     /// <param name="rawText">The recipe line.</param>
     /// <param name="steps">The recipe's instructions.</param>
-    /// <param name="isOnlyOfItsKind">
-    /// Whether no other line of the recipe holds meat or fish as well, so that "das Fleisch" in a step is this line.
-    /// </param>
-    public static string Note(string canonicalName, string rawText, IReadOnlyList<string>? steps, Func<bool> isOnlyOfItsKind)
+    /// <param name="otherFoods">The foods of the recipe's other lines: a step that may mean one of them does not count.</param>
+    /// <param name="isMeatOrFish">Whether a food is or holds meat, fish or seafood.</param>
+    public static string Note(
+        string canonicalName, string rawText, IReadOnlyList<string>? steps, IReadOnlyList<string> otherFoods, Func<string, bool> isMeatOrFish)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        ArgumentNullException.ThrowIfNull(isOnlyOfItsKind);
+        ArgumentNullException.ThrowIfNull(otherFoods);
+        ArgumentNullException.ThrowIfNull(isMeatOrFish);
         if (steps is not { Count: > 0 }
             || !TraitMatcher.IsMarinated($"{canonicalName} {rawText}")
             || SeveralFoods().IsMatch(canonicalName))
@@ -31,71 +33,149 @@ public static partial class OwnMarinade
             return rawText;
         }
 
-        var sentences = steps.SelectMany(s => SentenceEnd().Split(s ?? string.Empty)).Where(MeansThisRecipe).ToList();
-        var stems = TraitMatcher.Fold(canonicalName).Split(' ')
-            .Where(w => w.Length >= ShortestStem && !TraitMatcher.IsMarinated(w)).ToList();
-        return sentences.Exists(s => Marinates(s, w => IsFood(w, stems)))
-            || (sentences.Exists(s => Marinates(s, w => w is "fleisch" or "fisch")) && isOnlyOfItsKind())
-                ? $"{rawText}, {TraitMatcher.OwnMarinadeNote}"
-                : rawText;
-    }
+        var ownWords = WordsOf(canonicalName);
+        return steps.SelectMany(Sentences).SelectMany(FoodsMarinatedIn).Any(IsThisLine)
+            ? WithNote(rawText)
+            : rawText;
 
-    /// <summary>"Poulet" and "Pouletbruststreifen" are both the "Pouletbrust" of the line.</summary>
-    private static bool IsFood(string word, List<string> stems) =>
-        word.Length >= ShortestStem
-        && stems.Exists(s => s.StartsWith(word, StringComparison.Ordinal) || word.StartsWith(s, StringComparison.Ordinal));
-
-    /// <summary>A step that speaks of the marinated product, or says not to marinate, makes no marinade.</summary>
-    private static bool MeansThisRecipe(string sentence) =>
-        Marinating().IsMatch(sentence) && !NotMade().IsMatch(sentence);
-
-    private static bool Marinates(string sentence, Func<string, bool> isFood)
-    {
-        if (OrderFirst().Match(sentence) is { Success: true } order)
+        bool IsThisLine(string word)
         {
-            return isFood(TraitMatcher.Fold(order.Groups["food"].Value));
+            return word is "fleisch" or "fisch"
+                ? isMeatOrFish(canonicalName) && !otherFoods.Any(f => !IsSeasoning(f) && isMeatOrFish(f))
+                : ownWords.Exists(own => IsSameFood(own, word))
+                    && (PlantProtein().IsMatch(word) || isMeatOrFish(word))
+                    && !otherFoods.SelectMany(WordsOf).Any(other => MayMean(word, other));
         }
-
-        var verb = Marinating().Match(sentence);
-        return verb.Value == "marinieren" && Noun().Matches(sentence[..verb.Index])
-            .Any(n => isFood(TraitMatcher.Fold(n.Value))
-                && !ForAnother().IsMatch(sentence[..n.Index])
-                && IsStillTheObject(sentence[(n.Index + n.Length)..verb.Index]));
     }
+
+    /// <summary>The same for a line whose marinade is made of other lines whatever the steps say, as on a label.</summary>
+    public static string WithNote(string canonicalName, string rawText) =>
+        TraitMatcher.IsMarinated($"{canonicalName} {rawText}") ? WithNote(rawText) : rawText;
+
+    private static string WithNote(string rawText) => $"{rawText} ({TraitMatcher.OwnMarinadeNote})";
+
+    private static List<string> WordsOf(string food) =>
+        [.. TraitMatcher.Fold(food).Split(' ').Where(w => w.Length >= ShortestStem && !TraitMatcher.IsMarinated(w))];
 
     /// <summary>
-    /// "Poulet <b>schneiden und mit Joghurt</b> marinieren", but not "Poulet <b>schneiden und das Gemüse</b>
-    /// marinieren": behind another verb only what goes into the marinade, or how long it takes, may follow.
+    /// "Poulet" and "Pouletbruststreifen" are both the "Pouletbrust" of the line, while "Pouletgewürz" and
+    /// "Lachskaviar" are foods of their own.
     /// </summary>
-    private static bool IsStillTheObject(string between) =>
-        OtherVerb().Matches(between) is not { Count: > 0 } verbs
-        || OnlyHow().IsMatch(between[(verbs[^1].Index + verbs[^1].Length)..]);
+    private static bool IsSameFood(string a, string b)
+    {
+        var (longer, shorter) = a.Length >= b.Length ? (a, b) : (b, a);
+        return longer.StartsWith(shorter, StringComparison.Ordinal) && CutOfMeat().IsMatch(longer[shorter.Length..]);
+    }
+
+    /// <summary>Wider than <see cref="IsSameFood"/>, because here a yes is the safe answer.</summary>
+    private static bool MayMean(string word, string other) =>
+        !IsSeasoning(other)
+        && (word.StartsWith(other, StringComparison.Ordinal) || other.StartsWith(word, StringComparison.Ordinal));
+
+    private static bool IsSeasoning(string food) => Seasoning().IsMatch(TraitMatcher.Fold(food));
+
+    /// <summary>The sentences that may make a marinade, not the ones about a bought one or about marinating or not.</summary>
+    private static IEnumerable<string> Sentences(string? step) =>
+        SentenceEnd().Split(Abbreviation().Replace(step ?? string.Empty, "$1"))
+            .Where(s => !NotMade().IsMatch(s))
+            .Select(s => Signs().Replace(s, " ").Trim());
+
+    private static IEnumerable<string> FoodsMarinatedIn(string sentence) =>
+        MarinatedFood().Matches(WithSigns(sentence)).Concat(OrderFirst().Matches(sentence))
+            .Select(m => TraitMatcher.Fold(m.Groups["food"].Value.Replace("-", string.Empty, StringComparison.Ordinal)));
+
+    /// <summary>
+    /// "Poulet ! ~ # marinieren" for "Poulet salzen, 20 Minuten mit Öl marinieren". The times go first, so that
+    /// "mit Öl und 20 Minuten" is no list of two seasonings.
+    /// </summary>
+    private static string WithSigns(string sentence)
+    {
+        var text = Time().Replace(sentence, "~");
+        text = With().Replace(text, "#");
+        text = Cut().Replace(text, "~");
+        text = Vessel().Replace(text, "~");
+        text = Prepare().Replace(text, "!");
+        return How().Replace(text, "~");
+    }
 
     [GeneratedRegex(@"[.;:!?\n]+(?=\s|$)")]
     private static partial Regex SentenceEnd();
 
+    [GeneratedRegex(@"(?<!\p{L})(ca|mind|max|min|std|stdn|evtl|ggf|bzw|gem|gek|tl|el)\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Abbreviation();
+
+    /// <summary>Notes in brackets, and what <see cref="WithSigns"/> writes itself.</summary>
+    [GeneratedRegex(@"\([^)]*\)|[~#!]")]
+    private static partial Regex Signs();
+
     [GeneratedRegex(@"\s(?:und|oder|mit|in|bzw\.?)\s|[+/&,]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeveralFoods();
 
-    [GeneratedRegex(@"(?<!\p{L})(?:marinieren|Mariniere(?:n)?)(?!\p{L})")]
-    private static partial Regex Marinating();
-
-    [GeneratedRegex(@"^\s*(?:Mariniere|Marinieren\s+Sie)\s+(?:(?:das|die|den|dein|deine|deinen)\s+)?(?<food>\p{Lu}\p{L}+)")]
-    private static partial Regex OrderFirst();
-
-    [GeneratedRegex(@"(?<!\p{L})(?:\p{L}*marinierte?[nmrs]?|nicht|kein\p{L}*|fertig\p{L}*|gekauft\p{L}*|beiliegend\p{L}*|mitgeliefert\p{L}*|optional|nach\s+(?:belieben|wunsch)|falls|wenn|wer)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})(?:\p{L}*marinierte?[nmrs]?|nicht|kein\p{L}*|fertig\p{L}*|gekauft\p{L}*|beiliegend\p{L}*|beigelegt\p{L}*|mitgeliefert\p{L}*|packung\p{L}*|metzger\p{L}*|fleischer|optional|nach\s+(?:belieben|wunsch)|falls|wenn|wer)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NotMade();
 
-    [GeneratedRegex(@"\p{Lu}\p{L}+")]
-    private static partial Regex Noun();
+    [GeneratedRegex("^(?:tofu|tempeh|seitan)")]
+    private static partial Regex PlantProtein();
 
-    /// <summary>"Für das Poulet das Gemüse marinieren".</summary>
-    [GeneratedRegex(@"(?<!\p{L})(?:für|zum|zur|zu|neben|statt|anstatt|ohne|vom|von|aus)(?:\s+\p{Ll}+){0,2}\s+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex ForAnother();
+    [GeneratedRegex(@"(?:bouillon|bruehe|fond|jus|gewuerz|wuerze|sauce|sosse|paste|fett|schmalz|kaviar|rogen|extrakt|pulver)n?$")]
+    private static partial Regex Seasoning();
 
-    [GeneratedRegex(@"(?<!\p{L})\p{Ll}+(?:en|ern|eln)(?!\p{L})")]
-    private static partial Regex OtherVerb();
+    /// <summary>What may stand between a kind of meat or fish and the end of its name, folded.</summary>
+    [GeneratedRegex("^(?:(?:brust|brueste|filet|steak|streifen|wuerfel|stueck|stuecke|scheibe|schnitzel|geschnetzelte|schenkel|keule|fluegel|spiess|spiesse|fleisch|hals|nacken|kotelett|koteletts|ruecken|huft|hack|gulasch|voressen|braten|tranche|block)?(?:er|en|es|s|n|e|r)?)*$")]
+    private static partial Regex CutOfMeat();
 
-    [GeneratedRegex(@"^(?:\s|,|und(?!\p{L})|dann(?!\p{L})|danach(?!\p{L}))*(?:$|(?:mit|in|im|darin|damit|mindestens|ca|etwa|über|für|kurz|zugedeckt)(?!\p{L})|\d)", RegexOptions.CultureInvariant)]
-    private static partial Regex OnlyHow();
+    private const string Article = @"(?:(?:[Dd]as|[Dd]ie|[Dd]en|[Dd]eine?|[Dd]einen)\s+)?";
+
+    private const string Food = @"(?<food>\p{Lu}\p{Ll}+(?:-\p{L}+)*)(?![\p{L}-])";
+
+    private const string Number = @"[\d½¼¾][\d.,/½¼¾]*(?:\s?[-–]\s?\d+|\s+bis\s+\d+)?";
+
+    private const string Noun = @"(?:Garam\s+Masala|\p{Lu}[\p{L}-]*)(?![\p{L}-])";
+
+    /// <summary>
+    /// A seasoning behind "mit", which governs the dative: "die Zucchini" is an object of its own, and so is a
+    /// noun right behind another one. The adverbs in -er look like adjectives.
+    /// </summary>
+    private const string Seasonings =
+        "(?:(?:" + Number + @"|(?!(?:später|nachher|weiter|wieder|immer|über|unter|hinter|oder|aber|ausser|außer|neben)\s)\p{Ll}+e[mnr]"
+        + @"|der|den|etwas|wenig|viel|frisch|fein|grob|k?g|[mcd]?l|EL|TL|Esslöffeln?|Teelöffeln?|Prisen?|Bund|Zehen?|Spritzer|Becher|Hälfte\s+de[rs]|Rest\s+de[rs])\s+)*"
+        + Noun + @"(?:\s+(?:vom|von|aus)\s+(?:(?:dem|der)\s+)?" + Noun + ")?";
+
+    /// <summary>"mit Joghurt, Ingwer und der Hälfte des Garam Masala": a comma counts only in a list that an "und" closes.</summary>
+    [GeneratedRegex(@"(?<!\p{L})mit\s+" + Seasonings + @"(?:(?:,\s*" + Seasonings + @")*\s+(?:und|sowie|&)\s+" + Seasonings + ")?", RegexOptions.CultureInvariant)]
+    private static partial Regex With();
+
+    [GeneratedRegex(
+        @"(?<!\p{L})(?:(?:für|ca|circa|etwa|rund|mind|mindestens|wenigstens|max|maximal|gut|bis\s+zu|während)\s+)*"
+        + "(?:(?:" + Number + @"|eine?|einige|mehrere|zwei|drei|vier|fünf|sechs|zehn|zwanzig|dreissig|dreißig|halbe|halben|viertel|paar)\s+)+"
+        + @"(?:Minuten?|Min|Stunden?|Viertelstunde|Stdn?|h|Tage?)(?!\p{L})"
+        + @"|(?<!\p{L})(?:über\s+Nacht|[Aa]m\s+Vor(?:tag|abend)|bei\s+(?:Zimmer|Raum)temperatur)(?!\p{L})",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex Time();
+
+    [GeneratedRegex(@"(?<!\p{L})in\s+(?:[\p{Ll}\d.,½-]+\s+){0,4}(?:Würfel|Würfelchen|Streifen|Stücke|Stückchen|Scheiben|Tranchen)(?!\p{L})", RegexOptions.CultureInvariant)]
+    private static partial Regex Cut();
+
+    /// <summary>"in einer Schüssel", "in der Teriyaki-Sauce", "im Kühlschrank": one noun, never "in die Pfanne".</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?:[Ii]n\s+(?:(?:der|dem|einer|einem)\s+)?(?:\p{Ll}+e[mnr]\s+)?|[Ii]m\s+)\p{Lu}[\p{L}-]+", RegexOptions.CultureInvariant)]
+    private static partial Regex Vessel();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:[Zz]uerst|[Zz]unächst|[Dd]ann|[Dd]anach|[Aa]nschlie(?:ss|ß)end|[Nn]un|[Jj]etzt|[Ii]nzwischen|sofort|darin|damit|kurz|lange|länger|gut|gründlich|rundum|rundherum|beidseitig|trocken|zugedeckt|abgedeckt|kühl|kalt|fein|grob|klein|längs|quer)(?!\p{L})", RegexOptions.CultureInvariant)]
+    private static partial Regex How();
+
+    /// <summary>What is done to the food before it is marinated; cooking is none of it, a cooked food is no longer marinated.</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?:(?:ab|aus)?(?:waschen|spülen|tupfen|trocknen)|(?:ein|klein|zu)?schneiden|würfeln|salzen|pfeffern|würzen|(?:flach)?klopfen|halbieren|vierteln|(?:zer)?teilen|parieren|einstechen|einreiben|bestreichen|beträufeln|(?:ver)?mischen|vermengen|wenden|legen|geben|auftauen)(?!\p{L})", RegexOptions.CultureInvariant)]
+    private static partial Regex Prepare();
+
+    /// <summary>
+    /// The clause starts the sentence or follows one that ends in an infinitive ("Öl und Senf <b>verrühren und</b>
+    /// das Poulet darin marinieren"), so that the food is no part of another phrase ("nach dem Poulet"). One "mit"
+    /// per clause: a second one ("Poulet mit Öl und Gemüse mit Essig") is said of another food.
+    /// </summary>
+    [GeneratedRegex(@"(?:^|(?:!|(?<!\p{L})\p{Ll}{2,}(?:en|ern|eln))(?:\s*,(?:\s*und(?!\p{L}))?|\s+und(?!\p{L})))\s*(?:~\s+)*" + Article + Food
+        + @"(?![^!]*#[^!]*#)(?:\s*,|\s+und(?!\p{L})|\s+(?:~|\#|!(?![^!]*#[^!]*#)))*\s+marinieren(?!\p{L})", RegexOptions.CultureInvariant)]
+    private static partial Regex MarinatedFood();
+
+    [GeneratedRegex(@"^(?:Mariniere|Marinieren\s+Sie)\s+" + Article + Food, RegexOptions.CultureInvariant)]
+    private static partial Regex OrderFirst();
 }
