@@ -91,6 +91,22 @@ def test_a_finished_bake_counts_only_without_another_food() -> None:
     assert department_of("Reiskuchen") == "other"
 
 
+def test_the_purpose_of_a_line_does_not_pick_the_shelf() -> None:
+    assert department_of("Butter für Plätzchen") == "dairy"
+    assert department_of("Butter für Guetzli") == "dairy"
+    assert department_of("Erbsen für Suppe tiefgekühlt") == "frozen"
+    assert department_of("Papier für Kekse") == "pantry"
+
+
+def test_every_spelling_of_a_patty_and_a_spice_lands_on_one_shelf() -> None:
+    patties = ("Kartoffelplätzchen", "Süßkartoffel-Plätzchen", "Reibe-Plätzchen", "Fisch Plätzchen")
+    for name in patties:
+        assert department_of(name) == "chilled", name
+    for name in ("Leckerli-Gewürz", "Leckerligewürz", "Plätzchen-Gewürz"):
+        assert department_of(name) == "spices", name
+    assert department_of("Mandelplätzchen") == "pantry"
+
+
 def test_a_frozen_bake_is_found_by_the_written_line() -> None:
     recipe = {
         "ingredients": [

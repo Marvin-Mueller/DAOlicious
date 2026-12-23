@@ -189,7 +189,7 @@ public sealed partial class SighiProfileRepository
             ("säfte verträglich", ["cassissaft"]),
             ("sauerrahm", ["schmand"]),
             ("getreide", ["weizen", "roggen", "gerste", "graupen", "rollgerste", "griess", "grieß", "weizengriess", "hartweizengriess", "dunst", "weizenmehl type 405", "weizenmehl type 550", "weizenmehl type 1050", "mehl type 405", "weichweizenmehl", "kuchenmehl", "pizzamehl"]),
-            ("backwaren", ["butterkeks", "keks", "löffelbiskuit", "zwieback", "biskuit", "guetzli", "butterguetzli", "biskuitboden", "tortenboden", "tortilla", "weizentortilla", "blätterteig", "strudelteig", "kuchenteig", "mürbeteig"]),
+            ("backwaren", ["butterkeks", "keks", "löffelbiskuit", "zwieback", "biskuit", "guetzli", "butterguetzli", "plätzchen", "butterplätzchen", "biskuitboden", "tortenboden", "tortilla", "weizentortilla", "blätterteig", "strudelteig", "kuchenteig", "mürbeteig"]),
             ("teigwaren", ["bandnudel", "eiernudel", "mie-nudel", "mienudel", "lasagneblatt", "lasagneblätter", "spätzli", "knöpfli", "pastateig", "fettuccine", "orecchiette"]),
             ("küchenkräuter", ["oreganoblättchen", "oreganoblätter"]),
             ("gemüse allgemein", ["lauchzwiebel"]),
