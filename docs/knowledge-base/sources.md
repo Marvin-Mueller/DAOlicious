@@ -113,12 +113,13 @@
 - Purpose ("zum Anbraten"), replaced ingredient ("statt Hähnchen") and exclusion
   ("ohne Weizen") do not count as content. An exclusion ends at a later "mit": "Müsli ohne Nüsse
   mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. "inkl.",
-  "plus", "samt", "auf" and the like behind an "ohne" are read as that "mit" (`AddingWords`); a "+" is not,
+  "plus", "samt", "auf" and the like behind an "ohne" are read as that "mit" (`AddingWords`), except where no food follows
+  ("auf Zimmertemperatur", "auf der Haut gebraten", "plus extra zum Einfetten"); a "+" is not,
   because "ohne Ei + Milch" mostly leaves out both. What stands behind "mit oder ohne" depends on the
   product. Of a food and everything added to it the strictest histamine rating counts ("Tomate ohne Haut mit
   Reis"), also when it stands behind a comma or in brackets ("Reis mit oder ohne Butter, mit Tomaten"), and
   an unrated one leaves it open, also next to a milder warning. The food in front and each addition are taken apart
-  the same way ("Tomaten auf Reis", "Tomaten + Reis", "Spinat-Mais"); a serving or cooking word behind a food ("mit
+  the same way ("Tomaten auf Reis", "Tomaten + Reis", "Spinat-Mais"), before any split at "und" or "oder"; a pack stays with its food ("Lachs aus der Dose mit oder ohne Salz"); a serving or cooking word behind a food ("mit
   Tomaten belegt") is dropped, any other word there leaves the line open. A "vegan" or "laktosefrei" in front of a
   "mit oder ohne" describes only the food in front ("vegane Suppe mit oder ohne Parmesan" may hold milk). The histamine
   entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,

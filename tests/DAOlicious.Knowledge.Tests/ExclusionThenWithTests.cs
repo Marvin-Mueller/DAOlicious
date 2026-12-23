@@ -513,6 +513,90 @@ public sealed class ExclusionThenWithTests
         }
     }
 
+    /// <summary>The pack makes the fish stricter, wherever the food stands and whether or not it is optional.</summary>
+    [Theory]
+    [InlineData("lachs aus der dose mit oder ohne salz")]
+    [InlineData("lachs in der dose mit oder ohne salz")]
+    [InlineData("lachs in dosen mit oder ohne salz")]
+    [InlineData("lachs aus der dose mit oder ohne salz mit reis")]
+    [InlineData("reis mit oder ohne salz mit lachs aus der dose")]
+    [InlineData("reis mit lachs aus der dose mit oder ohne salz")]
+    [InlineData("reis mit oder ohne lachs aus der dose")]
+    [InlineData("reis mit oder ohne salz, mit lachs aus der dose")]
+    public void CannedFood_KeepsTheRatingOfTheCan(string line)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+        var canned = kb.LookupProfile("lachs aus der dose", "lachs aus der dose")!.Histamine.Class;
+
+        Assert.True(kb.LookupProfile(line.Split(',')[0], line)!.Histamine.Class <= canned || IsHistamineOpen(kb, line.Split(',')[0], line));
+    }
+
+    /// <summary>Split at its "und" or "oder", a line no longer shows that the part in front joins two foods.</summary>
+    [Theory]
+    [InlineData("tomaten mit reis und mais mit oder ohne butter", "tomate")]
+    [InlineData("tomaten mit reis & mais mit oder ohne butter", "tomate")]
+    [InlineData("tomaten mit reis oder mais mit oder ohne butter", "tomate")]
+    [InlineData("tomaten mit reis und mais mit/ohne butter", "tomate")]
+    [InlineData("tomaten mit reis und mais ohne oder mit butter", "tomate")]
+    [InlineData("tomaten auf reis und mais mit oder ohne butter", "tomate")]
+    [InlineData("spinat mit kartoffeln und zwiebeln mit oder ohne sahne", "spinat")]
+    [InlineData("tomatensalat mit mais und gurke mit oder ohne zwiebeln", "tomatensalat")]
+    [InlineData("lachs mit reis und mais mit oder ohne salz", "lachs")]
+    [InlineData("walnüsse mit reis und mais mit oder ohne salz", "walnuss")]
+    [InlineData("reis mit oder ohne butter und tomaten mit mais", "tomate")]
+    public void JoinedFoods_AreRatedBeforeTheLineIsSplit(string line, string strictest)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.True(IsHistamineOpen(kb, line, line)
+            || (!IsHistamineOpen(kb, strictest, strictest)
+                && kb.LookupProfile(line, line)!.Histamine.Class <= kb.LookupProfile(strictest, strictest)!.Histamine.Class));
+    }
+
+    /// <summary>A known food behind a word nobody listed is not rated, so the line says so, although the food is optional.</summary>
+    [Theory]
+    [InlineData("brot mit oder ohne tomaten pur", true)]
+    [InlineData("brot mit oder ohne tomaten extra", true)]
+    [InlineData("reis mit oder ohne tomaten darauf", true)]
+    [InlineData("reis mit oder ohne parmesan g.u.", true)]
+    [InlineData("reis mit oder ohne walnüsse ganz", true)]
+    [InlineData("reis mit oder ohne blubber", false)]
+    [InlineData("reis mit oder ohne knochen", false)]
+    public void OptionalFoodBehindAnUnknownWord_LeavesTheHistamineOpen(string line, bool isOpen) =>
+        Assert.Equal(isOpen, IsHistamineOpen(KnowledgeBase.Create(TestSighi.Load()), line, line));
+
+    /// <summary>"auf" and "plus" can also say how the food is kept or that there is more of it.</summary>
+    [Theory]
+    [InlineData("Butter ohne Salz auf Zimmertemperatur", "Butter ohne Salz")]
+    [InlineData("Mehl ohne Gluten auf Vorrat", "Mehl ohne Gluten")]
+    [InlineData("Butter ohne Salz plus extra zum Einfetten", "Butter ohne Salz")]
+    [InlineData("Mehl ohne Weizen plus etwas mehr zum Bestäuben", "Mehl ohne Weizen")]
+    [InlineData("Lachs ohne Haut auf der Haut gebraten", "Lachs ohne Haut")]
+    [InlineData("Fischfilet ohne Haut auf Eis", "Fischfilet ohne Haut")]
+    public void NoFoodBehindTheAddingWord_ChangesNothing(string line, string plain)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+        var (match, expected) = (MatchWithName(line), MatchWithName(plain));
+
+        Assert.Equal((expected.Contains, expected.MayContain), (match.Contains, match.MayContain));
+        Assert.Equal(kb.LookupProfile(plain, plain), kb.LookupProfile(line, line));
+        Assert.Equal(kb.GapOf(plain, plain), kb.GapOf(line, line));
+    }
+
+    /// <summary>What the food is made of counts, but the word "basis" is no unrated food.</summary>
+    [Fact]
+    public void BaseOfAFood_CountsWithoutOpeningTheLine()
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.False(IsHistamineOpen(kb, "reis ohne ei auf blubberbasis", "Reis ohne Ei auf Blubberbasis"));
+        Assert.Equal(kb.LookupProfile("tomate")!.Histamine.Class, kb.LookupProfile("reis ohne ei auf tomatenbasis")!.Histamine.Class);
+        Assert.True(MatchWithName("Reis ohne Ei auf Hartweizenbasis").Contains.HasFlag(FoodTraits.Wheat));
+    }
+
+    private static bool IsHistamineOpen(KnowledgeBase kb, string name, string line) =>
+        kb.GapOf(name, line) is KnowledgeGap.Histamine or KnowledgeGap.Unknown;
+
     /// <summary>A milder warning next to an unrated food leaves the line open; the strictest class needs no more.</summary>
     [Theory]
     [InlineData("crème fraîche mit oder ohne salz mit blubber", true)]

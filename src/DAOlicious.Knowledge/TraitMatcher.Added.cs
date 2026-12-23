@@ -63,7 +63,7 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"(?<!\p{L})mit(?<optional>/ohne)?(?!\p{L})(?<food>[^,()]*?)(?=" + With + @"|[,()]|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AdditionRegex();
 
-    [GeneratedRegex(@"(?<![\p{L}-])(?:" + AddingWords.Pattern + @"|(?:aus|in|im)(?![\p{L}-]))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![\p{L}-])(?:" + AddingWords.Pattern + @"|(?:aus|in|im)(?![\p{L}-])(?!" + FoodInMedium.PackWords + "))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JoiningWordRegex();
 
     /// <summary>A food behind a comma or bracket that no "mit" introduces.</summary>

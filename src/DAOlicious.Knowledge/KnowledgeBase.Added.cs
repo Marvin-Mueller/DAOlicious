@@ -9,7 +9,8 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// A food and everything that comes with it ("tomate ohne haut mit reis"): the strictest of all, because the
     /// name as a whole is rated by its last word only, and whether a food that is certainly in it is not rated.
-    /// For "mit oder ohne" an unknown addition changes nothing, since the plain food is on the table too.
+    /// For "mit oder ohne" an addition no list knows changes nothing, since the plain food is on the table too; a
+    /// known food behind a word that hides it ("mit oder ohne tomaten pur") leaves the line open.
     /// </summary>
     private (HistamineProfile? Histamine, bool IsOpen) HistamineWithAdded(
         string canonicalName, FoodTraits contains, string food, IReadOnlyList<AddedFood> added)
@@ -25,37 +26,52 @@ public sealed partial class KnowledgeBase
 
         // Only a name the list knows as a whole stands for its addition: "lachs ohne haut mit blubber" is rated as the salmon.
         var isOpen = isFrontOpen
+            || added.Zip(additions).Any(a => a.First.Optional && a.Second.Foods.IsOpen && NamesKnownFood(a.First.Name))
             || (!IsListedAsWhole(TraitMatcher.WithoutExclusions(canonicalName)) && additions.Exists(a => !a.Optional && a.Foods.IsOpen));
         var isUnknown = rated.Count == 0 || (isOpen && rated.All(h => h.Class == ToleranceClass.WellTolerated));
         return (isUnknown ? null : WorstWithNut(rated), isOpen);
     }
 
-    /// <summary>
-    /// Whether a food the name certainly holds is unrated next to one that warns ("brot mit oder ohne salz mit
-    /// blubber"): the unrated one may be the stricter of the two, so the milder warning must not hide it.
-    /// </summary>
-    private bool HidesUnratedFood(string canonicalName, HistamineProfile histamine, FoodTraits contains) =>
-        histamine.Class != ToleranceClass.Avoid
-        && TraitMatcher.AddedApart(canonicalName) is { } parts
-        && HistamineWithAdded(canonicalName, contains, parts.Food, parts.Added).IsOpen;
+    /// <summary>Whether a text names a food some list knows. Bones read as meat, but only say how the cut is sold.</summary>
+    private bool NamesKnownFood(string text) =>
+        TraitMatcher.FoodsJoinedIn(text).Any(food => !neutral.Contains(food) && !food.Equals("knochen", StringComparison.OrdinalIgnoreCase)
+            && (traits.Match(food, food).Entries.Any(e => e.States) || allergenFree.Contains(food, food)))
+            || text.Split(' ').Any(word => !neutral.Contains(word) && LookupOne(word, word).Histamine is not null);
 
     /// <summary>
     /// The ratings of every food a text joins ("tomaten mit reis", "tomaten auf reis", "tomaten + reis"), which as
-    /// a whole is rated by its last word, and whether one of them is not rated. A pack ("tomaten aus der dose") is no food.
+    /// a whole is rated by its last word, and whether one of them is not rated.
     /// </summary>
     private (List<HistamineProfile> Rated, bool IsOpen) HistaminesIn(string text)
     {
-        text = FoodInMedium.Parts(text) is [var packed] ? packed : text;
-        var (whole, isWholeOpen) = HistamineOfFood(text);
         var parts = TraitMatcher.FoodsJoinedIn(text);
         if (parts.Count < 2)
         {
-            return (whole is null ? [] : [whole], isWholeOpen);
+            var (food, isFoodOpen) = HistamineOfPackedFood(text);
+            return (food is null ? [] : [food], isFoodOpen);
         }
 
-        var foods = parts.Select(HistamineOfFood).ToList();
-        return ([.. foods.Select(f => f.Histamine).Append(whole).OfType<HistamineProfile>()],
+        var foods = parts.Select(HistamineOfPackedFood).ToList();
+        return ([.. foods.Select(f => f.Histamine).Append(HistamineOfFood(text).Histamine).OfType<HistamineProfile>()],
             !IsListedAsWhole(text) && foods.Exists(f => f.IsOpen));
+    }
+
+    /// <summary>
+    /// The rating of a food that may name its pack. Canned salmon is stricter than fresh, and beetroot from a jar is
+    /// not rated at all, so the food with its pack counts next to the plain one, and it alone says whether it is open.
+    /// </summary>
+    private (HistamineProfile? Histamine, bool IsOpen) HistamineOfPackedFood(string name)
+    {
+        if (FoodInMedium.Parts(name) is not [var plain] || !FoodInMedium.NamesPackBehind(name))
+        {
+            return HistamineOfFood(name);
+        }
+
+        var (food, isFoodOpen) = HistamineOfFood(plain);
+        var packed = Lookup(name, name).Histamine;
+        HistamineProfile?[] both = [food, packed];
+        return (both.OfType<HistamineProfile>().ToList() is { Count: > 0 } rated ? WorstWithNut(rated) : null,
+            (packed is null && isFoodOpen) || SingleGap(name, name, name) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
     }
 
     private bool IsListedAsWhole(string name) => (sighi.HistamineOf(name) ?? sighi.HistamineOfAlias(name)) is not null;
@@ -70,6 +86,11 @@ public sealed partial class KnowledgeBase
         if (HistamineOfPlainFood(name) is { } histamine)
         {
             return (histamine, false);
+        }
+
+        if (AddingWords.BaseIn(name) is { } made)
+        {
+            return (HistamineOfPlainFood(made), false);
         }
 
         var plain = HarmlessWordsBehindFood().Replace(name, string.Empty);
@@ -93,35 +114,53 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// The histamine of what a line adds outside its name ("Reis mit oder ohne Butter, <b>mit Tomaten</b>"), which
-    /// no lookup by name sees: the ratings that warn, and whether an unrated food leaves the line open.
-    /// Behind an "ohne" a word no list knows ("mit der Gabel zerdrückt") mostly is no food and leaves it as it is.
+    /// The histamine of every food in a line that leaves something out and adds something: the ratings that warn, and
+    /// whether an unrated food leaves the line open. Read before the line is split at an "und" or "oder", because the
+    /// parts ("tomaten mit reis" of "tomaten mit reis und mais mit oder ohne butter") no longer show that. What the line
+    /// adds outside its name ("Reis mit oder ohne Butter, <b>mit Tomaten</b>") no lookup by name sees at all. An unrated food
+    /// may be stricter than the one that warns, so only the strictest class settles the line.
     /// </summary>
-    private (List<HistamineProfile> Warnings, bool IsOpen) HistamineOutsideName(string canonicalName, string? rawText)
+    private (List<HistamineProfile> Warnings, bool IsOpen) HistamineOfWholeLine(string canonicalName, string? rawText)
     {
         List<HistamineProfile> warnings = [];
         var isOpen = false;
-        if (rawText?.Contains("ohne", StringComparison.OrdinalIgnoreCase) is not true || neutral.IsNonFood(canonicalName))
+        if (neutral.IsNonFood(canonicalName))
         {
             return (warnings, isOpen);
         }
 
-        // Such a name was never checked as a whole, so there an unknown word leaves it open.
+        if (TraitMatcher.AddedApart(canonicalName) is { } parts)
+        {
+            (var histamine, isOpen) = HistamineWithAdded(canonicalName, traits.Match(canonicalName, canonicalName).Contains, parts.Food, parts.Added);
+            if (histamine is { Class: not ToleranceClass.WellTolerated } warning)
+            {
+                warnings.Add(warning);
+            }
+        }
+
+        if (rawText?.Contains("ohne", StringComparison.OrdinalIgnoreCase) is not true)
+        {
+            return (warnings, isOpen && !IsWorst(warnings));
+        }
+
+        // Behind an "ohne" a word no list knows ("mit der Gabel zerdrückt") mostly is no food and leaves the line as it is.
+        // A name with a "mit oder ohne" was never checked as a whole, so there it leaves it open.
         var isOptional = canonicalName.Contains(AddingWords.OptionalMark, StringComparison.Ordinal);
         foreach (var added in TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)))
         {
             var (rated, isUnrated) = HistaminesIn(added.Name);
             warnings.AddRange(rated.Where(h => h.Class != ToleranceClass.WellTolerated));
-            isOpen |= isUnrated && !added.Optional
-                && (isOptional || traits.Match(added.Name, added.Name).Entries.Any(e => e.States));
+            isOpen |= isUnrated && ((isOptional && !added.Optional) || NamesKnownFood(added.Name));
         }
 
-        return (warnings, isOpen);
+        return (warnings, isOpen && !IsWorst(warnings));
     }
 
-    private IntoleranceProfile? WithHistamineOutsideName(IntoleranceProfile? profile, string canonicalName, string rawText)
+    private static bool IsWorst(List<HistamineProfile> warnings) => warnings.Exists(h => h.Class == ToleranceClass.Avoid);
+
+    private IntoleranceProfile? WithHistamineOfWholeLine(IntoleranceProfile? profile, string canonicalName, string rawText)
     {
-        var (warnings, _) = HistamineOutsideName(canonicalName, rawText);
+        var (warnings, _) = HistamineOfWholeLine(canonicalName, rawText);
         return warnings.Count == 0 ? profile : (profile ?? new(warnings[0], new(LactoseLoad.None))) with
         {
             Histamine = WorstWithNut([.. warnings, .. profile is null ? [] : new[] { profile.Histamine }]),

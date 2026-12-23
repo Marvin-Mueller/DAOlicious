@@ -35,6 +35,9 @@ public static partial class FoodInMedium
     /// </summary>
     internal const string OfThePack = @"(?:\s+(?:der|dem|den|einer|einem))?(?:\s+\d+)?(?:\s+\S+e[nmr])?\s+";
 
+    /// <summary>A pack behind its "aus" or "in" ("der Dose"), up to the end of the word.</summary>
+    internal const string PackWords = $@"{OfThePack}(?:{Pack})(?!\S)";
+
     private const string PackBehind = $@"\s+(?:im|in|aus|von|vom){OfThePack}(?:{Pack})";
 
     /// <summary>

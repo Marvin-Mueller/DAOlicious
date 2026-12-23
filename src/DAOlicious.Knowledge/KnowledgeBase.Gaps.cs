@@ -20,7 +20,7 @@ public sealed partial class KnowledgeBase
         var gap = AlternativesOf(canonicalName) is { } alternatives
             ? KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, rawText)))
             : SingleGap(canonicalName, rawText, rawText);
-        return HistamineOutsideName(canonicalName, rawText).IsOpen
+        return HistamineOfWholeLine(canonicalName, rawText).IsOpen
             ? KnowledgeGapRule.Combine([gap, KnowledgeGap.Histamine])
             : gap;
     }
@@ -56,8 +56,7 @@ public sealed partial class KnowledgeBase
         // bake whose filling nobody knows ("Blubberstrudel"), nor what is next to a caviar of no known kind.
         var allergensChecked = !OtherCaviars.NamesUnknown(canonicalName) && (match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
             || (allergenFree.Contains(NutritionalYeasts.Respell(TraitNameOf(canonicalName, rawText)), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line)));
-        var histamineChecked = histamine is not null && !HidesUnratedFood(canonicalName, histamine, match.Contains);
-        return (histamineChecked, allergensChecked) switch
+        return (histamine is not null, allergensChecked) switch
         {
             (true, true) => KnowledgeGap.None,
             (true, false) => KnowledgeGap.Allergens,

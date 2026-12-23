@@ -15,16 +15,20 @@ internal static partial class AddingWords
     /// <summary>What every "mit oder ohne" is written as.</summary>
     public const string OptionalMark = "mit/ohne";
 
-    /// <summary>"auf veganer Basis" says how the food is made and adds none.</summary>
-    private const string OnBasis =
-        @"auf\s+(?:\p{L}+\s+)?(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich)e[rn]?\s+(?:basis|art|weise)";
+    /// <summary>
+    /// "auf veganer Basis" says how the food is made, "auf Zimmertemperatur", "auf Vorrat" and "auf der Haut
+    /// gebraten" how it is kept or cooked; none adds a food.
+    /// </summary>
+    private const string OnNoFood =
+        @"auf\s+(?:(?:\p{L}+\s+)?(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich)e[rn]?\s+(?:basis|art|weise)"
+        + @"|(?:\p{L}*temperatur|vorrat|lager|wunsch|anfrage|bestellung|eis|(?:de[rmn]|die|das)\s+(?:haut(?:seite)?|grill|punkt|herd|blech|knochen))(?![\p{L}-]))";
 
     /// <summary>The words themselves, as a pattern.</summary>
     public const string Pattern =
         @"(?:in[kc]l(?:usive)?|einschl(?:ie(?:ß|ss)lich)?|zzgl|zuz(?:ü|ue)glich|plus|(?:mit)?samt|nebst|dazu|auf)(?![\p{L}-])\.?";
 
-    /// <summary>"plus etwas für die Form" is more of the same food.</summary>
-    private const string MoreOfIt = @"\s*(?:etwas|mehr)(?:\s+mehr)?\s+(?:f(?:ü|ue)r|zu[mr])(?:\s+\p{L}+){1,2}\s*(?:[,()]|\z)";
+    /// <summary>"plus etwas für die Form" and "plus extra zum Einfetten" are more of the same food.</summary>
+    private const string MoreOfIt = @"\s*(?:etwas|mehr|extra)(?:\s+(?:mehr|extra))?\s+(?:f(?:ü|ue)r|zu[mr])(?:\s+\p{L}+){1,2}\s*(?:[,()]|\z)";
 
     /// <summary>The text with every adding word behind an "ohne" as "mit".</summary>
     public static string Respell(string text)
@@ -35,6 +39,13 @@ internal static partial class AddingWords
             : respelled;
     }
 
+    /// <summary>What a food is made of ("hartweizenbasis" → "hartweizen"); null for any other name.</summary>
+    public static string? BaseIn(string name) =>
+        MadeOf().Match(name) is { Success: true } made ? made.Groups["food"].Value : null;
+
+    [GeneratedRegex(@"^(?<food>\p{L}{3,}?)s?-?basis$", Options)]
+    private static partial Regex MadeOf();
+
     [GeneratedRegex(@"(?<!\p{L})(?:mit\s*(?:/|&|(?:oder|und|bzw\.?)(?!\p{L}))\s*ohne|ohne\s*(?:/|&|(?:oder|und|bzw\.?)(?!\p{L}))\s*mit)\s+", Options)]
     private static partial Regex WithOrWithout();
 
@@ -43,7 +54,7 @@ internal static partial class AddingWords
 
     /// <summary>A food has to follow: "Müsli ohne Zucker Plus" is a brand.</summary>
     [GeneratedRegex(
-        @"(?<![\p{L}-])(?!" + OnBasis + @")" + Pattern + @":?(?=\s*[\p{L}\d])(?!" + MoreOfIt + ")",
+        @"(?<![\p{L}-])(?!" + OnNoFood + @")" + Pattern + @":?(?=\s*[\p{L}\d])(?!" + MoreOfIt + ")",
         Options)]
     private static partial Regex Adding();
 }

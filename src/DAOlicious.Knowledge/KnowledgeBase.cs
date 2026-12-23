@@ -61,7 +61,7 @@ public sealed partial class KnowledgeBase(
         var profile = AlternativesOf(canonicalName) is { } alternatives
             ? EitherOrProfile(alternatives)
             : SingleProfile(canonicalName, rawText);
-        return WithHistamineOutsideName(profile, canonicalName, rawText);
+        return WithHistamineOfWholeLine(profile, canonicalName, rawText);
     }
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
