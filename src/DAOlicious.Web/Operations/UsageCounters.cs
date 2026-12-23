@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Microsoft.AspNetCore.Components.Endpoints;
 using Microsoft.AspNetCore.Routing.Patterns;
 
 namespace DAOlicious.Web.Operations;
@@ -126,54 +127,15 @@ public sealed class UsageCounters(string filePath, TimeProvider time)
 
     private void Save(DateTimeOffset now)
     {
-        try
-        {
-            _ = Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_filePath))!);
-            var temp = _filePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(_months, Json));
-            File.Move(temp, _filePath, overwrite: true);
-            _dirty = false;
-        }
-        catch (IOException)
-        {
-            // Disk full or read-only: the counts stay in memory and the next save tries again.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Same as above.
-        }
-
+        // Not written (disk full or read-only): the counts stay in memory and the next save tries again.
+        _dirty = !OpsJsonFile.Write(_filePath, _months, Json);
         _savedAt = now;
     }
 
-    private static Dictionary<string, Dictionary<string, long>> Load(string filePath)
-    {
-        try
-        {
-            if (File.Exists(filePath)
-                && JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, long>>>(File.ReadAllText(filePath), Json) is { } months)
-            {
-                return months.Where(m => m.Value is not null).ToDictionary(
-                    m => m.Key,
-                    m => new Dictionary<string, long>(m.Value, StringComparer.Ordinal),
-                    StringComparer.Ordinal);
-            }
-        }
-        catch (JsonException)
-        {
-            // A broken file: start counting again rather than fail the start.
-        }
-        catch (IOException)
-        {
-            // Same as above.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Permissions after a restore: same as above.
-        }
-
-        return [];
-    }
+    private static Dictionary<string, Dictionary<string, long>> Load(string filePath) =>
+        (OpsJsonFile.Read<Dictionary<string, Dictionary<string, long>>>(filePath, Json) ?? [])
+            .Where(m => m.Value is not null)
+            .ToDictionary(m => m.Key, m => new Dictionary<string, long>(m.Value, StringComparer.Ordinal), StringComparer.Ordinal);
 }
 
 /// <summary>Feeds <see cref="UsageCounters"/> from the request pipeline and lists the routes it can count.</summary>
@@ -201,6 +163,37 @@ public static class UsageCounting
             counters.Record(UsageCounters.KeyOf(context.Request.Method, endpoint.RoutePattern));
         }
     }
+
+    /// <summary>
+    /// A page a person got to see: no form post, no data for the app, no redirect, no copy
+    /// stored ahead, not the sign-in page and not the automated checks.
+    /// </summary>
+    /// <param name="context">The request, its response about to start.</param>
+    /// <param name="area">Its area (<see cref="RequestTimings.AreaOf"/>).</param>
+    public static bool IsOpenedPage(HttpContext context, string area)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return HttpMethods.IsGet(context.Request.Method)
+            && context.Response.StatusCode is >= 200 and < 300
+            && !IsExcluded(area)
+            && !IsPrefetch(context.Request)
+            && context.GetEndpoint()?.Metadata.GetMetadata<ComponentTypeMetadata>() is not null
+            && !Security.AgentAccessMiddleware.IsAgent(context);
+    }
+
+    /// <summary>True when the app has a page in this area, so made-up paths can be told apart.</summary>
+    /// <param name="endpoints">The app's routes.</param>
+    /// <param name="area">The area to look for (<see cref="RequestTimings.AreaOf"/>).</param>
+    public static bool HasPage(EndpointDataSource endpoints, string area)
+    {
+        ArgumentNullException.ThrowIfNull(endpoints);
+        return !IsExcluded(area) && endpoints.Endpoints
+            .OfType<RouteEndpoint>()
+            .Any(e => e.Metadata.GetMetadata<ComponentTypeMetadata>() is not null && AreaOf(e.RoutePattern) == area);
+    }
+
+    private static string? AreaOf(RoutePattern pattern) =>
+        RequestTimings.AreaOf(new PathString("/" + (pattern.RawText ?? "").TrimStart('/')));
 
     /// <summary>
     /// A page that answered, or an action that went through: the app's form posts end in a
@@ -264,9 +257,8 @@ public static class UsageCounting
     {
         foreach (var endpoint in endpoints.Endpoints.OfType<RouteEndpoint>())
         {
-            var raw = endpoint.RoutePattern.RawText ?? "/";
-            if (IsExcluded(RequestTimings.AreaOf(new PathString(raw.StartsWith('/', StringComparison.Ordinal) ? raw : "/" + raw)))
-                || raw.Equals("/Error", StringComparison.OrdinalIgnoreCase))
+            if (IsExcluded(AreaOf(endpoint.RoutePattern))
+                || (endpoint.RoutePattern.RawText ?? "/").Equals("/Error", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }

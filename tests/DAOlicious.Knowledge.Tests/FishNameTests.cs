@@ -298,7 +298,8 @@ public partial class FishNameTests
     public void Sushi_MayHoldWhatIsCommonInIt(string name)
     {
         const FoodTraits common = FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs | FoodTraits.Egg
-            | FoodTraits.Milk | FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Sesame | FoodTraits.Mustard;
+            | FoodTraits.Milk | FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Sesame | FoodTraits.Mustard
+            | FoodTraits.LatexFruits;
         var match = Matcher.Match(name, $"12 Stück {name}");
         Assert.Equal(FoodTraits.None, match.Contains);
         Assert.Equal(common, match.MayContain);

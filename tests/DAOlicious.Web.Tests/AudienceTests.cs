@@ -234,6 +234,18 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
+    public async Task HomePage_NamesEveryoneTogetherLikeThePill_NotLikeTheRecipeFilter()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, new Uri("/", UriKind.Relative));
+        req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={AudienceResolver.AllKey}");
+        var resp = await Client.SendAsync(req);
+        var html = await resp.Content.ReadAsStringAsync();
+
+        Assert.Matches(@"name=""all""[^>]*aria-pressed=""true""[^>]*>\s*<span class=""audience__group-name"">Alle zusammen</span>", html);
+        Assert.Matches(@"class=""audience__pill-text"">(Für|Mitternachtssnack für) <strong>Alle zusammen</strong>", html); // the clock is real
+    }
+
+    [Fact]
     public async Task SaveGroup_WithoutAntiforgeryToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Bande" });
