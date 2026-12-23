@@ -57,9 +57,11 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return AlternativesOf(canonicalName) is { } alternatives
+        canonicalName = AddingWords.Respell(canonicalName);
+        var profile = AlternativesOf(canonicalName) is { } alternatives
             ? EitherOrProfile(alternatives)
             : SingleProfile(canonicalName, rawText);
+        return WithHistamineOfWholeLine(profile, canonicalName, rawText);
     }
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
@@ -109,22 +111,6 @@ public sealed partial class KnowledgeBase(
         return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
 
-    /// <summary>
-    /// The strictest class with the mechanisms of all foods. Buying fresh forgives "uncertain" only when it helps every
-    /// food of it: fresh meat makes the almonds on it no better. The other classes are never forgiven, so there the
-    /// mark only says what to buy fresh, and one food is enough.
-    /// </summary>
-    private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods)
-    {
-        var worst = foods.Min(h => h.Class);
-        return new(
-            worst,
-            foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
-            worst == ToleranceClass.Uncertain
-                ? foods.Where(h => h.Class == worst).All(h => h.FreshnessDependent)
-                : foods.Any(h => h.FreshnessDependent));
-    }
-
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
         var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
@@ -155,6 +141,14 @@ public sealed partial class KnowledgeBase(
     /// A sauce nobody lists that certainly holds mustard ("Honig-Senf-Sauce") is rated like mustard.
     /// </summary>
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
+    {
+        canonicalName = AddingWords.Respell(canonicalName);
+        return TraitMatcher.AddedApart(canonicalName) is { } parts
+            ? HistamineWithAdded(canonicalName, contains, parts.Food, parts.Added).Histamine
+            : HistamineOfWholeName(canonicalName, contains);
+    }
+
+    private HistamineProfile? HistamineOfWholeName(string canonicalName, FoodTraits contains)
     {
         canonicalName = SweetNames.AsListed(SausageNames.Respell(NutritionalYeasts.Respell(canonicalName)));
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
@@ -196,7 +190,7 @@ public sealed partial class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
-        AlternativesOf(canonicalName ?? string.Empty) is { } alternatives
+        AlternativesOf(AddingWords.Respell(canonicalName ?? string.Empty)) is { } alternatives
             ? string.Join(Or, alternatives.Select(a => AlternativeName(canonicalName!, a)))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
@@ -207,6 +201,7 @@ public sealed partial class KnowledgeBase(
             return "Zutat";
         }
 
+        canonicalName = canonicalName.Replace(AddingWords.OptionalMark, "mit oder ohne", StringComparison.Ordinal);
         var resolved = ColourOfListedFood(additives.Resolve(canonicalName));
         var listed = sighi.DisplayName(resolved);
         return OwnName(resolved, listed) ?? listed;
@@ -267,9 +262,11 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return AlternativesOf(canonicalName) is { } alternatives
+        var name = AddingWords.Respell(canonicalName);
+        var swaps = AlternativesOf(name) is { } alternatives
             ? EitherOrSubstitutions(canonicalName, alternatives, context)
             : SingleSubstitutions(canonicalName, rawText, context);
+        return KeepingHistamineOutsideName(swaps, name, rawText, context);
     }
 
     private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)

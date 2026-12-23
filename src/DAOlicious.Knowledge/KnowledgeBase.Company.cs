@@ -26,6 +26,22 @@ public sealed partial class KnowledgeBase
             : Worst(rated);
     }
 
+    /// <summary>
+    /// The strictest class with the mechanisms of all foods. Buying fresh forgives "uncertain" only when it helps every
+    /// food of it: fresh meat makes the almonds on it no better. The other classes are never forgiven, so there the
+    /// mark only says what to buy fresh, and one food is enough.
+    /// </summary>
+    private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods)
+    {
+        var worst = foods.Min(h => h.Class);
+        return new(
+            worst,
+            foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
+            worst == ToleranceClass.Uncertain
+                ? foods.Where(h => h.Class == worst).All(h => h.FreshnessDependent)
+                : foods.Any(h => h.FreshnessDependent));
+    }
+
     /// <summary>True when a food next to a "mit" has no histamine rating, also when another one warns.</summary>
     private bool HasUnratedFoodAtMit(string canonicalName, string? rawText) =>
         FoodsAtMit(canonicalName, rawText).Any(IsUnrated);

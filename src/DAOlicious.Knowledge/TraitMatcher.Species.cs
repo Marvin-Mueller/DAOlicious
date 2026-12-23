@@ -137,4 +137,25 @@ public sealed partial class TraitMatcher
         var meat = match.Entries.Where(e => e.Contains.HasFlag(FoodTraits.Meat)).ToList();
         return meat.Count > 0 && meat.All(e => (e.Cut || e.ByTitle) && !e.Sausage);
     }
+
+    /// <summary>
+    /// What one match may contain. A nut word that names no kind right after a named nut
+    /// ("Cashew-Nüsse", "Macadamia Nüsse", "Haselnuss-Krokant") is that nut, not any nut:
+    /// it does not add the other kinds as "depends on the product".
+    /// </summary>
+    private static FoodTraits MayOf((TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> all, string text)
+    {
+        var may = match.Entry.MayContain;
+        var namesNoKind = match.Entry.Contains.HasFlag(FoodTraits.TreeNuts) && (match.Entry.Contains & TreeNutKinds.All) == FoodTraits.None;
+        if (!namesNoKind)
+        {
+            return may;
+        }
+
+        var start = match.End - match.Entry.Key.Length;
+        var afterNamedNut = all.Any(other =>
+            (other.Entry.Contains & TreeNutKinds.All) != FoodTraits.None
+            && (other.End == start || (other.End == start - 1 && text[other.End] == ' ')));
+        return afterNamedNut ? may & ~TreeNutKinds.All : may;
+    }
 }
