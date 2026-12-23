@@ -171,19 +171,20 @@ def without_kept_state(name: str) -> str:
     return meat if _MEAT_RE.fullmatch(meat) and _KEPT_WORDS.issuperset(kept) else name
 
 
-def form_in_front(text: str) -> str:
+def form_in_front(text: str, written: str | None = None) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
     Anything after the method ("getrocknet, in Öl") goes, as the comma rule would drop it.
+    ``written`` is the text with its brackets, which can say what else is in the water.
     """
     if meat := _kept_meat(text):
         return meat
     if match := _FORM_AFTER_RE.match(text):
         method = _method(match["cured"] or match["kept"])
         listed = _FORMS[method].get(match.group(1).lower())
-        if listed and not (method == "eingelegt" and only_soaked(match[0], text[match.end() :])):
+        if listed and not (method == "eingelegt" and only_soaked(written or text)):
             return listed
-    return pickled_in_front(text) or text
+    return pickled_in_front(text, written or text) or text
 
 
 def colour_in_front(text: str) -> str:

@@ -80,6 +80,10 @@ public sealed class PickleSubstitutionTests
     [InlineData("zwiebeln sauer eingelegt", OnionSwap)]
     [InlineData("eingelegte perlzwiebeln", OnionSwap)] // stricter than the pearl onion's own entry
     [InlineData("eingelegte gurken", Swap)]
+    [InlineData("eingelegte zwiebeln und paprika", MixedSwap)] // the word in front says it of both
+    [InlineData("eingelegte gurken und rote zwiebeln", MixedSwap)]
+    [InlineData("eingelegte zwiebeln und schalotten", OnionSwap)]
+    [InlineData("paprika und eingelegte zwiebeln", OnionSwap)]
     public void PickledVegetable_IsRatedAsPickled_AndGetsAFreshOne(string canonical, string swap)
     {
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)!.Histamine.Class);

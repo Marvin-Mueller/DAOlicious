@@ -32,7 +32,7 @@ _MEDIUM = (
 )
 _BESIDE = r"(?:zucker|wasser|dill|senf|kr(?:ä|ae)utern?|gew(?:ü|ue)rzen?)"
 _IN_MEDIUM = (
-    rf"in\s+(?:{_BESIDE}\s*(?:,|und|&|\+)\s*)*{_MEDIUM}"
+    rf"i[nm]\s+(?:{_BESIDE}\s*(?:,|und|&|\+)\s*)*{_MEDIUM}"
     rf"(?:\s*(?:,|und|&|\+)\s*(?:{_MEDIUM}|{_BESIDE}))*\s+"
 )
 _HOW = (
@@ -47,20 +47,44 @@ _AMOUNT = (
     r"(?:(?:ca\.?|etwa|rund|gut|knapp)\s+)?(?:\d[\d.,/]*|[¼½¾])\s*(?:-\s*\d+\s*)?"
     r"(?:ml|cl|dl|l|liter|g|kg|el|tl|tassen?|bechern?)\s+"
 )
+_QUALITY = r"(?:[^\W\d_]+e[mrs]|ein|etwas|viel|wenig|reichlich|warm|kalt|lauwarm)\s+"
+_WATER_QUALITY = (
+    r"(?:(?:kalt|eiskalt|lauwarm|warm|hei(?:ss|ß)|kochend|siedend|klar|frisch)(?:e[mrs])?|ein|etwas|viel|wenig"
+    r"|reichlich|gen(?:ü|ue)gend)\s+"
+)
+_MILK = r"[\w-]*(?:milch|sahne|rahm|obers|jogh?urt|quark|kefir|skyr|schmand)\b"
+_TIME = (
+    r"(?:(?:f(?:ü|ue)r|(?:ü|ue)ber|w(?:ä|ae)hrend|mindestens|mind\.?|ca\.?|circa|etwa|rund|kurz)\s+)*"
+    r"(?:(?:\d[\d.,/]*|[¼½¾]|(?:eine?|zwei|drei|einige)(?:\s+(?:halbe|ganze))?)"
+    r"\s*(?:(?:-|bis)\s*\d+\s*)?(?:min(?:uten?)?|stunden?|std|h|tagen?|tage?|nacht)\b\.?|nacht\b|kurz\b)"
+    r"(?:\s+lang\b)?"
+)
+_CUT = (
+    r"in\s+(?:(?:fein|d(?:ü|ue)nn|dick|klein|grob|gro(?:ss|ß)|halb)e\s+)?"
+    r"(?:ringe|streifen|scheiben|w(?:ü|ue)rfel|st(?:ü|ue)cke|stifte|spalten)\s+"
+)
+_STEP = (
+    rf"(?:(?:dann|danach|anschlie(?:ß|ss)end|wieder|gut|leicht|kurz|fein|grob|klein|d(?:ü|ue)nn)\s+|{_CUT})*"
+    r"(?:ab(?:getropft|gegossen|gesp(?:ü|ue)lt|geschreckt|gek(?:ü|ue)hlt)|ausge(?:dr(?:ü|ue)ckt|presst)"
+    r"|(?:trocken\s*)?getupft|gewaschen|gesp(?:ü|ue)lt|gew(?:ä|ae)ssert|gek(?:ü|ue)hlt|geschnitten"
+    r"|gehackt|gew(?:ü|ue)rfelt|halbiert|geviertelt|gesch(?:ä|ae)lt|gehobelt)\b"
+)
 _SOAKED_RE = re.compile(
-    r"\s+(?:(?!(?:in|und|dann|danach|anschlie(?:ß|ss)end)\s)[^\s,;]+\s+){0,7}?"
-    rf"in\s+(?:{_AMOUNT}|(?:[^\W\d_]+e[mrs]|ein|etwas|viel|wenig|reichlich|warm|kalt)\s+)*"
-    r"(?:(?P<water>(?:eis|leitungs|mineral)?wasser)"
-    r"|[\w-]*(?:milch|sahne|rahm|obers|jogh?urt|quark|kefir|molke|skyr|schmand))\b"
+    rf"\s+(?:{_TIME}\s+)?i[nm]\s+(?:"
+    rf"(?P<water>(?:{_AMOUNT}|{_WATER_QUALITY})*(?:eis|leitungs|mineral)?wasser\b)|(?:{_AMOUNT}|{_QUALITY})*{_MILK})"
     r"(?!\s+(?:(?!und\s)[^\s,;]+\s+)?(?:ab|aus|ge|blan)[^\W\d_]*(?:t|en)\b)",
     re.IGNORECASE,
 )
-_WITHOUT_RE = re.compile(r"\bohne\s+[^\s,;]+", re.IGNORECASE)
-_PICKLING_RE = re.compile(r"essig|marinade|(?:lake|sud)\b", re.IGNORECASE)
-# Water with anything in it is not plain; a noun behind "und" or a comma is one more thing in it.
-_NOT_PLAIN_RE = re.compile(
-    r"(?i:salz|zucker|sauer|saur|s(?:ä|ae)uer|(?:ö|oe)l\b|\bmit\b)|[&+]|(?:,|\bund)\s+[A-ZÄÖÜ]"
+# Water is plain only if nothing follows it but this: anything unknown can be what pickles.
+_PLAIN_RE = re.compile(
+    rf"(?:[\s,;()]*(?:\b(?:und|oder)\s+)?(?:ohne\s+[^\W\d_]+|{_TIME}|{_STEP}"
+    rf"|(?:in\s+)?(?:{_AMOUNT}|{_QUALITY})*{_MILK}|(?:kalt|warm|lauwarm)\b))*[\s,;().]*",
+    re.IGNORECASE,
 )
+_WITHOUT_RE = re.compile(r"\bohne\s+[^\s,;]+", re.IGNORECASE)
+_PICKLING_RE = re.compile(r"essig|ferment|marinade|(?:lake|sud)\b", re.IGNORECASE)
+_LAID_IN_RE = re.compile(r"eingelegt(?:e[rs]?|en)?\b", re.IGNORECASE)
+_JOINED_RE = re.compile(r"\s*[,&+/]\s*|\s+(?:und|oder|sowie|mit)\s+")
 # In front of "eingelegt" these settle it, whatever follows.
 _SAID_PICKLED_RE = re.compile(rf"sauer|\b{_IN_MEDIUM}", re.IGNORECASE)
 
@@ -115,26 +139,53 @@ _NOT_FRESH_RE = re.compile(
     r"\b(?:essig|gew(?:ü|ue)rz|salz|senf|sauer|silber)-?[gz]"
     r"|\b(?:dill|delikate(?:ss|ß)|honig|knoblauch|fass|spreewald)-?gurke|spreew(?:ä|ae)lder"
     r"|(?:rosen|r(?:ä|ae)ucher|gew(?:ü|ue)rz)-?paprika|edels(?:ü|ue)(?:ss|ß)|rosenscharf"
-    r"|ger(?:ä|ae)uchert|gemahlen|getrocknet"
+    r"|ger(?:ä|ae)uchert|gemahlen|getrocknet|eingelegt|pulver|granulat|gew(?:ü|ue)rz|flocken"
+    r"|kern(?:e|en|öl)?\b|samen|\bin\s.*(?:essig|lake|marinade|sud|öl)\b|\b(?:im|aus dem) glas\b"
 )
+# Austrian for beetroot; other "Rüben" are other vegetables.
+_RED_BEET_RE = re.compile(r"\brote[nr]?[\s-]+r(?:ü|ue)be")
 
 
-def only_soaked(how: str, behind: str) -> bool:
+def only_soaked(line: str) -> bool:
     """Is the food only soaked, by the words around "eingelegt" ("in Buttermilch")?"""
-    match = None if _SAID_PICKLED_RE.search(how) else _SOAKED_RE.match(behind)
-    if match is None:
+    said = _LAID_IN_RE.search(line)
+    if said is None or _SAID_PICKLED_RE.search(line[: said.start()] + " "):
         return False
-    said = _WITHOUT_RE.sub("", behind)
-    return not _PICKLING_RE.search(said) and not (match["water"] and _NOT_PLAIN_RE.search(said))
+    behind = line[said.end() :]
+    match = _SOAKED_RE.match(behind)
+    if match is None or _PICKLING_RE.search(_WITHOUT_RE.sub("", behind)):
+        return False
+    return not match["water"] or _PLAIN_RE.fullmatch(behind, match.end()) is not None
 
 
-def pickled_in_front(text: str) -> str | None:
-    """ "Rote Zwiebeln, sauer eingelegt" as "eingelegte rote zwiebeln", else None."""
+def pickled_in_front(text: str, written: str) -> str | None:
+    """ "Rote Zwiebeln, sauer eingelegt" as "eingelegte rote zwiebeln", else None.
+
+    ``written`` is the text with its brackets ("eingelegt in Wasser (mit Essig)").
+    """
     match = _BEHIND_A_COMMA_RE.match(text)
-    if match is None or only_soaked(match["how"], text[match.end() :]):
+    if match is None or only_soaked(written):
         return None
     ending = "r" if match["er"] else "s" if match["es"] else ""
     return f"eingelegte{ending} {match['food'].lower()}"
+
+
+def foods_of_pickled_line(name: str) -> list[str]:
+    """The foods of a joined line with a pickled vegetable in it, each by its own name, else none.
+
+    The word in front says it of every vegetable behind it: "eingelegte gurken und zwiebeln" are
+    pickled gherkins and pickled onions.
+    """
+    foods = [f.strip() for f in _JOINED_RE.split(name) if f.strip()]
+    if len(foods) == 1 or not any(pickled_vegetable(f) for f in foods):
+        return []
+    named: list[str] = []
+    in_front = False
+    for food in foods:
+        in_front = in_front or _IN_FRONT_RE.fullmatch(food) is not None
+        spread = f"eingelegte {food}"
+        named.append(spread if in_front and _IN_FRONT_RE.fullmatch(spread) else food)
+    return named
 
 
 def pickled_vegetable(name: str) -> tuple[str, str] | None:
@@ -152,16 +203,19 @@ def pickled_vegetable(name: str) -> tuple[str, str] | None:
     return food[: bare.end()], bare.group()
 
 
-def is_fresh(name: str, head: str, vegetable: str) -> bool:
-    """Is a line, ``head`` its last word, the bare ``vegetable``, a kind or a cut of it?
+def is_fresh(name: str, vegetable: str) -> bool:
+    """Is a line, or a food in it, the bare ``vegetable``, a kind or a cut of it?
 
-    "Hokkaidokürbis" and "kürbiswürfel" are for "kürbis"; "paprikapulver" is no pepper and
-    "essiggurke" not fresh.
+    "Hokkaidokürbis", "kürbiswürfel" and "kürbis und karotten" are for "kürbis"; "paprikapulver"
+    is no pepper and "essiggurke" not fresh.
     """
-    if _NOT_FRESH_RE.search(name):
-        return False
+    kinds = [
+        fresh for kind, fresh in zip(_KIND_RES, _FRESH_RES, strict=True) if kind.search(vegetable)
+    ]
     return any(
-        fresh.fullmatch(head)
-        for kind, fresh in zip(_KIND_RES, _FRESH_RES, strict=True)
-        if kind.search(vegetable)
+        fresh.fullmatch(word)
+        for food in foods_of_pickled_line(name) or _JOINED_RE.split(name)
+        if not _NOT_FRESH_RE.search(food)
+        for word in _RED_BEET_RE.sub("bete", food).split()
+        for fresh in kinds
     )

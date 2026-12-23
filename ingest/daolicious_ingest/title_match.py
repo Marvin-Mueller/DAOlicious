@@ -8,8 +8,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from daolicious_ingest.name_mentions import head_parts, head_word, starts_a_word
-from daolicious_ingest.pickled_vegetables import is_fresh, pickled_vegetable
+from daolicious_ingest.name_mentions import head_parts, starts_a_word
+from daolicious_ingest.pickled_vegetables import (
+    foods_of_pickled_line,
+    is_fresh,
+    pickled_vegetable,
+)
 from daolicious_ingest.spellings import without_kept_state
 
 # Minimum stem length for prefix-based title matching.  Prevents short words
@@ -80,18 +84,16 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
 
     if vegetable := pickled_vegetable(name_lower):
         return _pickled_matches_title(*vegetable, title_orig, others)
+    if foods := foods_of_pickled_line(name_lower):
+        return any(ingredient_matches_title(food, title, others) for food in foods)
 
-    # Step 1: exact substring against both normalised and original title
-    if name_lower in title_norm or name_lower in title_orig:
-        return True
-
+    # Step 1: exact substring against the original title, hyphens included.
     # Step 2: longest-prefix scan — try progressively shorter prefixes down to
     # _MIN_STEM_LENGTH characters.  Returns True as soon as any prefix is found
     # as a substring of the normalised title.
-    for length in range(len(name_lower) - 1, _shortest_stem(name_lower) - 1, -1):
-        stem = name_lower[:length]
-        if stem in title_norm:
-            return True
+    stems = range(len(name_lower), _shortest_stem(name_lower) - 1, -1)
+    if name_lower in title_orig or any(name_lower[:length] in title_norm for length in stems):
+        return True
 
     # Step 3: head word and compound parts at the start of a title word.
     return any(p.search(title_orig) for p in starts_a_word(head_parts(name_lower, others)))
@@ -100,7 +102,7 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
 def _pickled_matches_title(named: str, bare: str, title: str, others: Sequence[str]) -> bool:
     """ "Zwiebelkuchen" is about its fresh onions, if it has any, not about pickled ones on top."""
     rest = [o.lower() for o in others if o]
-    fresh = [o for o in rest if not pickled_vegetable(o) and is_fresh(o, head_word(o), bare)]
+    fresh = [o for o in rest if not pickled_vegetable(o) and is_fresh(o, bare)]
     words = [named, bare, *head_parts(named, others)]
     if fresh and "eingelegt" not in title:
         # "Perlzwiebel-Tarte" still names the pickled ones, "Zwiebelkuchen" does not.

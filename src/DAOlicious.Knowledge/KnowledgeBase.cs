@@ -325,7 +325,9 @@ public sealed partial class KnowledgeBase(
             return [.. substitutions.FindAll(pickled, context), .. inherited.Select(WithoutHistamineFix).OfType<Substitution>()];
         }
 
-        return [.. inherited];
+        // "Paprika und eingelegte Zwiebeln": the caller drops the swap where the other food is a problem too.
+        var ofParts = JoinedFoods.Parts(canonicalName).Select(PickledVegetables.SwapKey).OfType<string>().Distinct(StringComparer.Ordinal);
+        return [.. ofParts.SelectMany(key => substitutions.FindAll(key, context)), .. inherited];
     }
 
     private static Substitution? WithoutHistamineFix(Substitution swap) => swap.Fixes switch

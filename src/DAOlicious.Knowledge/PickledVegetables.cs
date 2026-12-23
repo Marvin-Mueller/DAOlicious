@@ -39,12 +39,13 @@ internal static partial class PickledVegetables
     private const string BesideMedium = "(?:zucker|wasser|dill|senf|kr(?:ä|ae)utern?|gew(?:ü|ue)rzen?)";
 
     private const string InPicklingMedium =
-        $@"(?:in\s+(?:{BesideMedium}\s*(?:,|und|&|\+)\s*)*{Medium}(?:\s*(?:,|und|&|\+)\s*(?:{Medium}|{BesideMedium}))*\s+)?";
+        $@"(?:i[nm]\s+(?:{BesideMedium}\s*(?:,|und|&|\+)\s*)*{Medium}(?:\s*(?:,|und|&|\+)\s*(?:{Medium}|{BesideMedium}))*\s+)?";
 
-    private const string Vegetable = @"[^\s,]*(?:(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|gemüse|"
+    private const string Vegetable = @"[^\s,]*(?<food>(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|gemüse|"
         + FoodInMedium.VegetablesInVinegar + ")";
 
-    [GeneratedRegex($@"^{Describing}{InPicklingMedium}{Pickling}eingelegte[nmrs]?\s+{Describing}{Vegetable}$", RegexOptions.CultureInvariant)]
+    // "Eingelegte Gurken und Zwiebeln": the word in front says it of both.
+    [GeneratedRegex($@"^{Describing}{InPicklingMedium}{Pickling}eingelegte[nmrs]?\s+{Describing}{Vegetable}(?:(?:\s*(?:,|&|\+)\s*|\s+(?:und|sowie)\s+){Describing}{Vegetable})*$", RegexOptions.CultureInvariant)]
     private static partial Regex PickledInFront();
 
     [GeneratedRegex($@"^{Describing}{Vegetable}\s+{Pickling}eingelegt$", RegexOptions.CultureInvariant)]
@@ -70,8 +71,8 @@ internal static partial class PickledVegetables
         return match switch
         {
             { Success: false } => null,
-            _ when match.Groups["onion"].Success => Onions,
-            _ when match.Groups["gherkin"].Success => FoodInMedium.PickledGherkin,
+            _ when match.Groups["onion"].Captures.Count == match.Groups["food"].Captures.Count => Onions,
+            _ when match.Groups["gherkin"].Captures.Count == match.Groups["food"].Captures.Count => FoodInMedium.PickledGherkin,
             _ => Group,
         };
     }
