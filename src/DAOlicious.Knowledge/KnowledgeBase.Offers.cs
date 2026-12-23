@@ -19,7 +19,7 @@ public sealed partial class KnowledgeBase
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)
     {
         var ((name, line), choice, alternatives) = WithoutOffers(reading);
-        var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(alternatives);
+        var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(alternatives, line);
         return WithHistamineOfWholeLine(profile, choice, line);
     }
 
@@ -39,7 +39,7 @@ public sealed partial class KnowledgeBase
         var ((_, line), choice, alternatives) = WithoutOffers(reading);
         var swaps = alternatives is null
             ? SingleSubstitutions(OfferedFreeWords.Drop(reading.Name, reading.Line).Name, line, context)
-            : EitherOrSubstitutions(choice, alternatives, context);
+            : EitherOrSubstitutions(choice, alternatives, line, context);
         return KeepingHistamineOutsideName(swaps, choice, line, context);
     }
 
@@ -107,6 +107,7 @@ public sealed partial class KnowledgeBase
                 Histamine = fixes.Histamine && (twin?.Histamine ?? (load.Histamine == ToleranceClass.WellTolerated)),
                 Lactose = fixes.Lactose && (twin?.Lactose ?? (load.Lactose == LactoseLoad.None)),
                 Traits = fixes.Traits & (twin?.Traits ?? ~load.AnyTraits),
+                Brings = twin?.Brings is { } more ? more.Combine(fixes.Brings ?? IngredientLoad.Harmless) : fixes.Brings,
                 KeptPollen = fixes.KeptPollen | (twin?.KeptPollen ?? (load.AnyTraits & PollenKinds.Kinds)),
             };
             return settled is { Histamine: false, Lactose: false, Traits: FoodTraits.None } && fixes != settled ? null : swap with { Fixes = settled };
