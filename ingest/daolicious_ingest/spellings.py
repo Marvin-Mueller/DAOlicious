@@ -3,6 +3,15 @@
 import re
 from itertools import takewhile
 
+from daolicious_ingest.kept_fish import (
+    COALFISH,
+    KEPT_FISH_WORDS,
+    fish_with_cuts,
+    is_fish_name,
+    is_seasoned_or_cooked,
+    kept_fish,
+)
+
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
 # "noriblätter", the cabbage "Pack Choi" is "pak choi". Swiss
 # names count as spellings too: "Gschwellti" are potatoes boiled in their skin, "Cervelas" the
@@ -35,7 +44,7 @@ _COLOUR_AFTER_RE = re.compile(
 _FORM_AFTER_RE = re.compile(
     r"^([^\W\d_][\w-]*)\s*,\s*(?:"
     # "frisch mariniert" is fresh fish the cook marinates, "frisch gebeizt" is still cured.
-    r"(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild|leicht)[-\s]*)*"
+    r"(?:(?:kalt|warm|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild|leicht)[-\s]*)*"
     r"(?P<cured>ger(?:ä|ae)uchert|gebeizt|grav[ae]d)"
     r"|(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
     r"(?P<kept>getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
@@ -51,21 +60,14 @@ _MEAT_RE = re.compile(
     r"|enten|g(?:ä|ae)nse|kaninchen|hack|suppen|sied|gulasch|braten|schmor)?-?fleisch"
 )
 
-_FISH_CUTS = ("", "filet", "filets", "seite", "seiten", "scheiben", "rücken")
-
-
-def _fish(names: tuple[str, ...], entry: str) -> dict[str, str]:
-    """The fish, its plural and its cuts under one entry."""
-    return {f"{name}{cut}": entry for name in names for cut in _FISH_CUTS}
-
-
 #: Preserving method -> food as written (lower case) -> the name the knowledge base lists.
 _FORMS: dict[str, dict[str, str]] = {
     "geräuchert": {
-        **_fish(("lachs",), "räucherlachs"),
-        **_fish(("forelle", "forellen"), "räucherforelle"),
-        **_fish(("makrele", "makrelen"), "makrelenfilet geräuchert"),
-        "fisch": "räucherfisch",
+        **fish_with_cuts(("lachs",), "räucherlachs"),
+        **fish_with_cuts(("forelle", "forellen"), "räucherforelle"),
+        **fish_with_cuts(("makrele", "makrelen"), "makrelenfilet geräuchert"),
+        **fish_with_cuts(("fisch",), "räucherfisch"),
+        **fish_with_cuts(COALFISH, "geräucherter seelachs"),
         "speck": "räucherspeck",
         "fleisch": "räucherfleisch",
     },
@@ -91,28 +93,19 @@ _FORMS: dict[str, dict[str, str]] = {
         "gurken": "essiggurken",
     },
     "gebeizt": {
-        **_fish(("lachs",), "gebeizter lachs"),
-        **_fish(("wildlachs",), "gebeizter wildlachs"),
-        **_fish(("forelle", "forellen"), "gebeizte forelle"),
-        **_fish(("lachsforelle", "lachsforellen"), "gebeizte lachsforelle"),
-        **_fish(("saibling", "saiblings", "saiblinge"), "gebeizter saibling"),
-        **_fish(("zander",), "gebeizter zander"),
-        **_fish(("felchen",), "gebeizte felchen"),
-        **_fish(("makrele", "makrelen"), "gebeizte makrele"),
-        **_fish(("heilbutt",), "gebeizter heilbutt"),
-        **_fish(("kabeljau",), "gebeizter kabeljau"),
-        **_fish(("dorsch",), "gebeizter dorsch"),
-        **_fish(("thunfisch",), "gebeizter thunfisch"),
-        **_fish(("wolfsbarsch",), "gebeizter wolfsbarsch"),
-        **_fish(("fisch",), "gebeizter fisch"),
+        **fish_with_cuts(("fisch",), "gebeizter fisch"),
+        **fish_with_cuts(COALFISH, "gebeizter seelachs"),
     },
-    "gesalzen": {"fisch": "gesalzene fische"},
+    "gesalzen": {
+        **fish_with_cuts(("fisch",), "gesalzene fische"),
+        **fish_with_cuts(COALFISH, "gesalzener seelachs"),
+    },
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
 }
-_FORMS["graved"] = _FORMS["gravad"] = _FORMS["gebeizt"]
 _FORMS["gedörrt"] = _FORMS["getrocknet"]
 _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
+_FORM_SPELLINGS |= {"graved": "gebeizt", "gravad": "gebeizt"}
 
 
 # What a meat line lists behind the comma, one step at a time: a way of keeping it, or another
@@ -161,12 +154,15 @@ def _kept_meat(text: str) -> str | None:
 
 
 def without_kept_state(name: str) -> str:
-    """The meat a line is about, without how it is kept ("mariniertes rindfleisch").
+    """The meat or fish a line is about, without how it is kept ("mariniertes rindfleisch",
+    "gesalzene fische").
 
-    Titles say "Rindsragout", so only the meat itself can match them.
+    Titles say "Rindsragout" and "Fischcurry", so only the food itself can match them.
     """
-    *kept, meat = name.split() or [""]
-    return meat if _MEAT_RE.fullmatch(meat) and _KEPT_WORDS.issuperset(kept) else name
+    *kept, food = name.split() or [""]
+    if _MEAT_RE.fullmatch(food) and _KEPT_WORDS.issuperset(kept):
+        return food
+    return food if is_fish_name(food) and KEPT_FISH_WORDS.issuperset(kept) else name
 
 
 def form_in_front(text: str) -> str:
@@ -180,7 +176,10 @@ def form_in_front(text: str) -> str:
     if match is None:
         return text
     method = _method(match["cured"] or match["kept"])
-    return _FORMS[method].get(match.group(1).lower(), text)
+    if method == "gesalzen" and is_seasoned_or_cooked(text[match.end() :]):
+        return text
+    food = match.group(1).lower()
+    return _FORMS[method].get(food) or kept_fish(food, method) or text
 
 
 def colour_in_front(text: str) -> str:
