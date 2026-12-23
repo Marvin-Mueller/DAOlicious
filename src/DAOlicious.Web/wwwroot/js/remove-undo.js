@@ -71,7 +71,7 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         removedHere.set(path, { page: location.pathname, drop: dropOf(form) });
-        try { form.closest('[popover]:popover-open')?.hidePopover(); } catch { /* no popover support */ }
+        try { (e.submitter ?? form).closest('[popover]:popover-open')?.hidePopover(); } catch { /* no popover support */ }
         moveFocus(row);
         hide(row, 'now');
         offerUndo(() => {
