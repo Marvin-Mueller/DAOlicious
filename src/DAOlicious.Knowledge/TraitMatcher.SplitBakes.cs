@@ -105,8 +105,14 @@ public sealed partial class TraitMatcher
     /// </summary>
     private sealed record LineShape(int NameEnd, int NameLength, IReadOnlyList<string> Phrases)
     {
+        /// <summary>An aside ("zum Bestreichen") was taken out of the text.</summary>
+        public bool HasAsides { get; init; }
+
         public static LineShape Of(AsideSplit name, AsideSplit line) =>
-            new(Fold(name.InFront).Length, Fold(name.Content).Length, [.. new[] { name.Content, line.Content }.SelectMany(part => BetweenWordsRegex().Split(part)).Select(Fold)]);
+            new(Fold(name.InFront).Length, Fold(name.Content).Length, [.. new[] { name.Content, line.Content }.SelectMany(part => BetweenWordsRegex().Split(part)).Select(Fold)])
+            {
+                HasAsides = name.HasAsides || line.HasAsides,
+            };
     }
 
     [GeneratedRegex(@"[^\p{L}\p{M}\s-]+", RegexOptions.CultureInvariant)]
