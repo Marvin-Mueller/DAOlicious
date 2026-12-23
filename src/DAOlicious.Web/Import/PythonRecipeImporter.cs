@@ -246,7 +246,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 
             return ImportOutcome.Failed((memory.Stopped, ct.IsCancellationRequested) switch
             {
-                (true, _) => new TextRef(MemoryGuard.StoppedKey),
+                (true, _) => MemoryGuard.StoppedText,
                 (_, true) => new TextRef("Import.Error.Cancelled", timeoutSeconds),
                 _ => new TextRef("Import.Error.Timeout", timeoutSeconds),
             });
