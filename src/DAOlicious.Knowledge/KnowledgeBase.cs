@@ -271,7 +271,7 @@ public sealed partial class KnowledgeBase(
         var swaps = AlternativesOf(name) is { } alternatives
             ? EitherOrSubstitutions(canonicalName, alternatives, context)
             : SingleSubstitutions(canonicalName, rawText, context);
-        return KeepingHistamineOutsideName(swaps, name, rawText, context);
+        return KeepingHistamineBesidePickle(KeepingHistamineOutsideName(swaps, name, rawText, context), name, rawText);
     }
 
     private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)

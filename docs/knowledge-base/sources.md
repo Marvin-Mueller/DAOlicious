@@ -318,6 +318,9 @@ The ingest reads the form behind a comma (`pickled_vegetables.py`, the same word
 recipe title by the vegetable alone.
 In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles;
 "Gurken und Zwiebeln, eingelegt in Essig" says it of both too.
+A swap of a pickle settles the histamine of the line only when every other word of the line is in the name, known as harmless
+or rated well tolerated (`PickledVegetables.Unread.cs`): with "sauer eingelegt samt Thunfisch" the tuna is still there, and an
+unknown word may be a food too. Another vinegar never settles it for a vegetable, the list rates that by the pickling.
 What a pickle may hold goes by the entries of traits.json: gherkins may hold mustard as `essiggurke` does, a pickled mixture and "Mixed Pickles"
 (`einlegegemuese`) everything an unnamed mixture may hold and the mustard of its gherkins, and a bare "Essig" in the line may be wine vinegar with sulphites.
 Written behind a medium without a comma ("Zwiebeln in Öl eingelegt") or as a cut ("eingelegte Paprikastreifen") the name is not

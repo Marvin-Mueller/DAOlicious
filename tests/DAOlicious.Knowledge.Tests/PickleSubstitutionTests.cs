@@ -155,4 +155,49 @@ public sealed class PickleSubstitutionTests
         Assert.Equal(ToleranceClass.WellTolerated, own.Histamine.Class);
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(key, swap));
     }
+
+    /// <summary>The names are those the parser returns: they leave the second food out.</summary>
+    [Theory]
+    [InlineData("eingelegte paprika", "2 Paprika, eingelegt in Essig gefüllt mit Thunfisch")]
+    [InlineData("eingelegte paprika", "2 Paprika, eingelegt in Essig aus dem Glas mit Thunfisch")]
+    [InlineData("eingelegte paprika", "2 Paprika, eingelegt in Essig samt Sojasauce")]
+    [InlineData("eingelegte paprika", "2 Paprika, eingelegt in Essig: Thunfisch")]
+    [InlineData("eingelegte paprika", "2 Paprika, eingelegt in Essig [Thunfisch]")]
+    [InlineData("eingelegte rote zwiebeln", "2 rote Zwiebeln, sauer eingelegt inkl. Sojasauce")]
+    [InlineData("eingelegte rote zwiebeln", "2 rote Zwiebeln, sauer eingelegt auf Thunfisch")]
+    [InlineData("eingelegte rote zwiebeln", "2 rote Zwiebeln, sauer eingelegt Thunfisch")]
+    [InlineData("eingelegte rote zwiebeln", "2 rote Zwiebeln, sauer eingelegt, mit Thunfisch verfeinert")]
+    [InlineData("eingelegte rote zwiebeln", "2 rote Zwiebeln, sauer eingelegt (inkl. Thunfisch)")]
+    [InlineData("eingelegte rote zwiebeln", "2 rote Zwiebeln (mit Thunfisch), sauer eingelegt")]
+    [InlineData("eingelegte gurken", "2 Gurken, sauer eingelegt samt Xyzsauce")]
+    [InlineData("essiggurke", "2 Gurken, eingelegt inkl. Thunfisch")]
+    [InlineData("essiggurke", "200 g Gurken (eingelegt in Essig gefüllt mit Thunfisch)")]
+    [InlineData("eingelegte zwiebeln und karotte", "2 Zwiebeln, sauer eingelegt samt Thunfisch, 1 Karotte")]
+    public void FoodTheNameLeavesOut_IsNotSettledByASwap(string canonical, string text)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, text)!.Histamine.Class);
+        Assert.DoesNotContain(Kb.FindAll(canonical, text, CookingContext.Any), s => s.Fixes!.Histamine);
+    }
+
+    [Theory]
+    [InlineData("eingelegte rote zwiebeln", "2 EL rote Zwiebeln, süss-sauer eingelegt und gut abgetropft")]
+    [InlineData("eingelegte zwiebeln", "1 Glas kleine Zwiebeln, eingelegt in Weissweinessig, Zucker und Salz (ca. 200 g)")]
+    [InlineData("eingelegte zwiebeln", "2 Zwiebeln, über Nacht eingelegt ohne Sojasauce, in feine Ringe geschnitten")]
+    [InlineData("eingelegte zwiebeln", "2 Zwiebeln, sauer eingelegt, mit Karotte")]
+    [InlineData("eingelegte zwiebeln", "2 Zwiebeln, sauer eingelegt (selbst gemacht), für den Thunfischsalat")]
+    public void WordsThatNameNoLoad_KeepTheSwap(string canonical, string text) =>
+        Assert.True(Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == OnionSwap).Fixes!.Histamine);
+
+    /// <summary>In a list the parser keeps such a line as it is written, and the vinegar in it has a swap of its own.</summary>
+    [Fact]
+    public void VinegarSwap_OnAPickleTheNameDoesNotRead_IsNotOffered() =>
+        Assert.DoesNotContain(
+            Kb.FindAll("salz und zwiebel und eingelegt in weinessig samt thunfisch", "Salz, 2 Zwiebeln, eingelegt in Weinessig samt Thunfisch", CookingContext.Any),
+            s => s.Fixes!.Histamine);
+
+    [Fact]
+    public void VinegarSwap_OnAFoodThatIsNoVegetable_Stays() =>
+        Assert.Contains(
+            Kb.FindAll("ei und eingelegt in weissweinessig", "2 Eier, eingelegt in Weissweinessig", CookingContext.Any),
+            s => s.ToDisplay == "Branntweinessig" && s.Fixes!.Histamine);
 }
