@@ -8,7 +8,10 @@ line, or a joined name that never appears in the text would lose its role and he
 
 from __future__ import annotations
 
+import re
+
 _OR = " oder "
+_AND_RE = re.compile(r"\s+(?:und|&)\s+")
 
 # Words that start a bracket "(oder …)" that names no food: "(oder mehr)", "(oder nach
 # Belieben)", "(oder ähnliches)". Such a bracket stays a note and is dropped as before.
@@ -140,3 +143,15 @@ def alternatives(canonical_name: str) -> list[str]:
         return []
     parts = [p.strip() for p in f" {name} ".split(_OR) if p.strip()]
     return parts or [name]
+
+
+def named_foods(canonical_name: str) -> list[str]:
+    """Every food the line names: its alternatives and the foods joined with "und" or "&".
+
+    A suspended compound ("salz- und pfeffermischung") is one product and stays whole.
+    """
+    foods: list[str] = []
+    for part in alternatives(canonical_name):
+        joined = _AND_RE.split(part)
+        foods.extend([part] if any(p.endswith("-") for p in joined) else joined)
+    return foods

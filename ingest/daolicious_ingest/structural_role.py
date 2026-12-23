@@ -62,7 +62,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from daolicious_ingest.amount_units import MEASURED_UNITS, line_grams
-from daolicious_ingest.either_or import alternatives
+from daolicious_ingest.either_or import named_foods
 from daolicious_ingest.name_mentions import head_parts, names_line, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 from daolicious_ingest.title_match import ingredient_matches_title, is_soup_base
@@ -258,8 +258,8 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     """
     grams = line_grams(ingredient)
     rel_amount = grams / total_amount if total_amount > 0 else 0.0
-    # "tomate oder peperoni": a mention of any alternative is a mention of the line.
-    names = alternatives(ingredient.name)
+    # "tomate oder peperoni", "tomate und zwiebel": a mention of any food is a mention of the line.
+    names = named_foods(ingredient.name)
     # The joined name must not count as another line: the last part its own alternatives share
     # ("hackfleisch" in "rinderhackfleisch oder schweinehackfleisch") would name none of them.
     own_name = ingredient.name.strip().lower()

@@ -213,6 +213,12 @@ stays one line but is rated by every food it names (`JoinedFoods`): the worst hi
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
 whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
 whole stay one food.
+A line that lists foods with commas ("Salz, Pfeffer", "Zwiebeln, Tomaten und Gurken") is joined
+with "und" by the parser (`comma_lists.py`), so it is rated the same way. A comma that starts a
+note stays one: no noun behind it ("fein gehackt"), a part or cut of the food ("Zitrone, Saft",
+"Lachs, Filet"), or an opening word ("vom", "ohne", "Sorte", "z. B."). At least one food behind the
+comma must be known by its department; an unknown noun next to it is a gap. "oder" inside a list
+is read as "und", because it is open which foods the choice covers.
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
