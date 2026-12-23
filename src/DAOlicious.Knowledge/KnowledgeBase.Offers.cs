@@ -36,7 +36,7 @@ public sealed partial class KnowledgeBase
 
     private IReadOnlyList<Substitution> SwapsOf((string Name, string Line) reading, CookingContext context)
     {
-        var ((name, line), choice, alternatives) = WithoutOffers(reading);
+        var ((_, line), choice, alternatives) = WithoutOffers(reading);
         var swaps = alternatives is null
             ? SingleSubstitutions(OfferedFreeWords.Drop(reading.Name, reading.Line).Name, line, context)
             : EitherOrSubstitutions(choice, alternatives, context);
@@ -104,8 +104,8 @@ public sealed partial class KnowledgeBase
             var load = reading.Profile?.ToLoad() ?? IngredientLoad.Harmless;
             var settled = fixes with
             {
-                Histamine = fixes.Histamine && (twin?.Histamine ?? load.Histamine == ToleranceClass.WellTolerated),
-                Lactose = fixes.Lactose && (twin?.Lactose ?? load.Lactose == LactoseLoad.None),
+                Histamine = fixes.Histamine && (twin?.Histamine ?? (load.Histamine == ToleranceClass.WellTolerated)),
+                Lactose = fixes.Lactose && (twin?.Lactose ?? (load.Lactose == LactoseLoad.None)),
                 Traits = fixes.Traits & (twin?.Traits ?? ~load.AnyTraits),
                 KeptPollen = fixes.KeptPollen | (twin?.KeptPollen ?? (load.AnyTraits & PollenKinds.Kinds)),
             };

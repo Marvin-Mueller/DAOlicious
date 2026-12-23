@@ -159,6 +159,7 @@ public sealed class OfferedNextToAddedTests
     [InlineData("garnelen ggf. ohne schale in sojasauce", "Garnelen ggf. ohne Schale in Sojasauce", FoodTraits.Soy | FoodTraits.Gluten)]
     [InlineData("brot auf wunsch ohne zwiebeln in speck", "Brot auf Wunsch ohne Zwiebeln in Speck", FoodTraits.Pork)]
     [InlineData("salat und wahlweise ohne zwiebeln und speck", "Salat, wahlweise ohne Zwiebeln + Speck", FoodTraits.Meat)]
+    [InlineData("brot und bei bedarf ohne nüsse und käse", "Brot, bei Bedarf ohne Nüsse und Käse", FoodTraits.Milk)]
     [InlineData("nudeln falls nötig ohne nüsse/speck", "Nudeln falls nötig ohne Nüsse/Speck", FoodTraits.Meat)]
     public void FoodJoinedToAnOfferedExclusion_Counts(string name, string line, FoodTraits load) =>
         Assert.Equal(load, Knowledge.LookupProfile(name, line)!.Contains & load);

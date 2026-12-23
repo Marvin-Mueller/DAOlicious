@@ -133,14 +133,13 @@ internal static partial class OfferedFreeWords
 
     private static string DropBehindPick(string part, Dictionary<string, string> offered)
     {
-        // "Reis oder wahlweise veganer Reis mit Speck": as part of the pick the word would free the bacon as well.
         var word = PickRegex().Match(part);
-        if (LeadingOfferRegex().IsMatch(part) && !IsOneFood(part[word.Length..]))
-        {
-            return DropFrom(word.Groups["amount"].Value + part[word.Length..].TrimStart(), offered);
-        }
+        var pick = part[word.Length..];
 
-        return word.Length == part.Length ? part : $"{part[..word.Length]} {DropFrom(part[word.Length..], offered).TrimStart()}".TrimStart();
+        // "Reis oder wahlweise veganer Reis mit Speck": as part of the pick the word would free the bacon as well.
+        return LeadingOfferRegex().IsMatch(part) && !IsOneFood(pick) ? DropFrom(word.Groups["amount"].Value + pick.TrimStart(), offered)
+            : pick.Length == 0 ? part
+            : $"{part[..word.Length]} {DropFrom(pick, offered).TrimStart()}".TrimStart();
     }
 
     /// <summary>
@@ -260,7 +259,7 @@ internal static partial class OfferedFreeWords
     private static partial Regex InFrontRegex();
 
     /// <summary>Not the "/" of "1/2" or "mit/ohne", and not in front of another "ohne".</summary>
-    [GeneratedRegex(@"\s*(?:(?<!\d|mit)/(?!\d)|[&+;]|(?<=\s)[–-](?=\s)|(?<!\p{L})(?:und|oder|sowie|bzw|beziehungsweise|u)(?!\p{L})\.?)\s*(?:mit(?![\p{L}/])\s*)?(?!ohne(?!\p{L}))(?=[\p{L}\d(])", Options)]
+    [GeneratedRegex(@"\s{0,3}(?:(?<!\d|mit)/(?!\d)|[&+;]|(?<=\s)[–-](?=\s)|(?<!\p{L})(?:und|oder|sowie|bzw|beziehungsweise|u)(?!\p{L})\.?)\s{0,3}(?:mit(?![\p{L}/])\s{0,3})?(?!ohne(?!\p{L}))(?=[\p{L}\d(])", Options)]
     private static partial Regex JoinerBehindExclusionRegex();
 
     [GeneratedRegex(@"(?<!\p{L})(?:" + InFront + "|" + NotMeant + OfferGap + @"(?=ohne(?!\p{L}))", Options)]
