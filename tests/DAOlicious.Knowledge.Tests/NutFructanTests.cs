@@ -30,6 +30,12 @@ public class NutFructanTests
     [InlineData("cashewdrink")]
     [InlineData("cashew-drink")]
     [InlineData("cashew drink")]
+    [InlineData("cashewnussdrink")]
+    [InlineData("cashewnuss-drink")]
+    [InlineData("cashewnussmilch")]
+    [InlineData("cashewkernmilch")]
+    [InlineData("cashewmilch (aus cashewkernen)")]
+    [InlineData("cashewdrink aus gerösteten cashewkernen, ungesüsst")]
     public void CashewMilk_MayBringFructansAndGetsNoNutSwap(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
@@ -38,7 +44,40 @@ public class NutFructanTests
         Assert.True(profile.Contains.HasFlag(FoodTraits.Cashew));
         Assert.All(Kb.FindAll(name, name, CookingContext.RawTopping), s => Assert.True(s.LabelCheck));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.Gos));
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Milk));
     }
+
+    /// <summary>"Pistazienmilch" is often cow's milk with pistachios, a "Pistaziendrink" is not.</summary>
+    [Theory]
+    [InlineData("pistazienmilch", true)]
+    [InlineData("pistazien-milch", true)]
+    [InlineData("pistaziendrink", false)]
+    [InlineData("pistazien-drink", false)]
+    [InlineData("pistaziendrink (aus pistazien)", false)]
+    public void PistachioDrink_MayBringFructans(string name, bool milk)
+    {
+        var profile = Kb.LookupProfile(name, name)!;
+
+        Assert.Equal(FoodTraits.None, profile.Contains & (FoodTraits.Fructans | FoodTraits.Gos));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.Gos));
+        Assert.Equal(milk, profile.Contains.HasFlag(FoodTraits.Milk));
+    }
+
+    /// <summary>The nut drink must not hide the cow's milk of a longer name, of a second food or of an ingredient list.</summary>
+    [Theory]
+    [InlineData("cashew-milch-shake")]
+    [InlineData("cashew-milch-creme")]
+    [InlineData("cashew-milch-schokolade")]
+    [InlineData("cashew-milch-eis")]
+    [InlineData("cashew milch eis")]
+    [InlineData("cashew milch")]
+    [InlineData("cashewnussmilch-eis")]
+    [InlineData("cashewnussmilch schokolade")]
+    [InlineData("pistazienmilch-schokolade")]
+    [InlineData("pistazienmilchschokolade")]
+    [InlineData("cashewdrink (aus cashewkernen und milch)")]
+    public void MilkBehindACashew_StaysMilk(string name) =>
+        Assert.True(Kb.LookupProfile(name, name)!.Contains.HasFlag(FoodTraits.Milk), name);
 
     [Theory]
     [InlineData("mandeln")]
@@ -59,6 +98,9 @@ public class NutFructanTests
     [InlineData("cashewnussöl")]
     [InlineData("pistazienaroma")]
     [InlineData("pistazien-aroma")]
+    [InlineData("cashewaroma")]
+    [InlineData("cashew-aroma")]
+    [InlineData("pistazienöl (aus pistazien)")]
     public void OtherNutsAndTheOil_BringNoFructans(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
@@ -72,6 +114,7 @@ public class NutFructanTests
     [InlineData("pistazien-ölkuchen")]
     [InlineData("pistazien, öl")]
     [InlineData("cashewkerne, öl")]
+    [InlineData("pistazienöl mit pistazien")]
     public void NutNextToOil_KeepsItsFructans(string name) =>
         Assert.True(Kb.LookupProfile(name, name)!.Contains.HasFlag(FoodTraits.Fructans), name);
 
@@ -96,6 +139,37 @@ public class NutFructanTests
     [InlineData("cashewkerne (ohne pistazien)", CookingContext.Baking, "Macadamianüsse")]
     public void SwapForTheWholeLine_StillSettlesFructans(string name, CookingContext context, string swap) =>
         Assert.Contains(Kb.FindAll(name, name, context), s => s.ToDisplay == swap && SettlesFructans(s));
+
+    /// <summary>Only one food of a choice is cooked, so the other one does not take the swap away.</summary>
+    [Theory]
+    [InlineData("1 Zwiebel (oder 1 Stange Lauch)", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 Zwiebel oder 1 Zehe Knoblauch", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 Zwiebel oder 1,5 Stangen Lauch", "zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("2 Schalotten (alternativ Lauch)", "schalotte", "Frühlingszwiebelgrün")]
+    [InlineData("1 rote oder weisse Zwiebel (oder Lauch)", "rote zwiebel", "Frühlingszwiebelgrün")]
+    [InlineData("1 Knoblauchzehe (oder Bärlauch)", "knoblauchzehe", "Knoblauchöl")]
+    [InlineData("50 g Cashewkerne (oder Pistazien)", "cashewkerne", "Macadamianüsse")]
+    public void AlternativeInTheLine_LeavesTheSwapOfItsFood(string text, string name, string swap) =>
+        Assert.Equal([swap], Kb.FindAll(name, text, CookingContext.Any).Where(SettlesFructans).Select(s => s.ToDisplay));
+
+    /// <summary>What comes along with either food, or with the alternative, is still in the dish.</summary>
+    [Theory]
+    [InlineData("1 Zwiebel oder Lauch mit Knoblauch", "zwiebel")]
+    [InlineData("Zwiebeln (oder Lauch), Knoblauch", "zwiebeln")]
+    [InlineData("Zwiebeln (mit Knoblauch oder Bärlauch)", "zwiebeln")]
+    [InlineData("1 Zwiebel und/oder Knoblauch", "zwiebel")]
+    [InlineData("1 rote oder weisse Zwiebel mit Knoblauch", "rote zwiebel")]
+    [InlineData("Petersilie (oder Lauch mit Knoblauch)", "petersilie")]
+    public void FoodNextToAChoice_KeepsItsFructans(string text, string name) =>
+        Assert.DoesNotContain(Kb.FindAll(name, text, CookingContext.Any), SettlesFructans);
+
+    /// <summary>The garlic in the name of the dish is the garlic the oil replaces, onions next to it are not.</summary>
+    [Theory]
+    [InlineData("schnecken in knoblauch-kräuterbutter", true)]
+    [InlineData("schnecken mit knoblauch-kräuterbutter", true)]
+    [InlineData("schnecken in knoblauch-kräuterbutter mit zwiebeln", false)]
+    public void DishNamedAfterItsGarlic_KeepsTheGarlicOil(string name, bool settled) =>
+        Assert.Equal(settled, Kb.FindAll(name, name, CookingContext.Any).Any(SettlesFructans));
 
     private static bool SettlesFructans(Substitution swap) =>
         !swap.LabelCheck && swap.Fixes is { } fixes && fixes.Traits.HasFlag(FoodTraits.Fructans);

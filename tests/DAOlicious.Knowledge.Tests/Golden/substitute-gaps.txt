@@ -532,8 +532,6 @@ Buckwheat pizzoccheri
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
 Cashew cashewmilch
 Cashew cashewdrink
-Cashew cashew drink
-Cashew cashew milch
 
 ## open: No substitute fixes Celery for these entries yet.
 Celery bleichsellerie
@@ -750,9 +748,7 @@ Fructans roux
 Fructans sauerteig extrakt
 Fructans sauerteigextrakt
 Fructans schenkeli
-Fructans schnecken in knoblauch kraeuterbutter
 Fructans schnecken in knoblauchbutter
-Fructans schnecken mit knoblauch kraeuterbutter
 Fructans schnecken mit knoblauchbutter
 Fructans schoko schnecke
 Fructans schokoladen schnecke
@@ -2041,8 +2037,8 @@ Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewdrink
-Nickel cashew drink
-Nickel cashew milch
+Nickel pistaziendrink
+Nickel pistazienmilch
 Nickel cashewmus
 Nickel cashewnuesse
 Nickel cashewnuss
@@ -2300,19 +2296,10 @@ PineNuts zirbennuss
 ## open: No substitute fixes Pistachio for these entries yet (backlog nut-sesame-soy-swaps).
 Pistachio pistazieneis
 Pistachio pistazienoel
-Pistachio pistazie oel
-Pistachio pistazien oel
-Pistachio pistazienkernoel
-Pistachio pistazien kernoel
-Pistachio pistazienkern oel
+Pistachio pistaziendrink
 Pistachio pistazienaroma
-Pistachio pistazien aroma
 Cashew cashewoel
-Cashew cashew oel
-Cashew cashewkernoel
-Cashew cashewkern oel
-Cashew cashewnussoel
-Cashew cashewnuss oel
+Cashew cashewaroma
 
 ## open: No substitute fixes Pork for these entries yet.
 Pork cabanossi
@@ -2566,8 +2553,7 @@ TreeNuts amaretti
 TreeNuts cantucci
 TreeNuts cashewmilch
 TreeNuts cashewdrink
-TreeNuts cashew drink
-TreeNuts cashew milch
+TreeNuts pistaziendrink
 TreeNuts dukkah
 TreeNuts frangipane
 TreeNuts gianduja
@@ -2595,19 +2581,9 @@ TreeNuts nussschnecke
 TreeNuts nutella
 TreeNuts pistazieneis
 TreeNuts pistazienoel
-TreeNuts pistazie oel
-TreeNuts pistazien oel
-TreeNuts pistazienkernoel
-TreeNuts pistazien kernoel
-TreeNuts pistazienkern oel
 TreeNuts pistazienaroma
-TreeNuts pistazien aroma
 TreeNuts cashewoel
-TreeNuts cashew oel
-TreeNuts cashewkernoel
-TreeNuts cashewkern oel
-TreeNuts cashewnussoel
-TreeNuts cashewnuss oel
+TreeNuts cashewaroma
 TreeNuts studentenfutter
 TreeNuts vanille kipferl
 TreeNuts vanillekipferl

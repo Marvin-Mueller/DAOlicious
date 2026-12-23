@@ -1785,8 +1785,12 @@
     { "key": "mandelmilch", "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
     { "key": "cashewmilch", "match": "part",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Fructans", "Gos"] },
     { "key": "cashewdrink", "match": "part",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Fructans", "Gos"] },
-    { "key": "cashew drink", "match": "word",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Fructans", "Gos"], "together": true },
-    { "key": "cashew milch", "match": "word",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Fructans", "Gos"], "together": true },
+    { "key": "pistaziendrink", "match": "part", "contains": ["TreeNuts", "Pistachio", "Nickel"], "may": ["Fructans", "Gos"] },
+    // Often cow's milk with pistachios, so its milk stays.
+    { "key": "pistazienmilch", "match": "word", "hyphenBefore": [], "contains": ["Milk", "TreeNuts", "Pistachio", "Nickel"], "may": ["Fructans", "Gos"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Haferdrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts", "Pistachio"], "note": "Leicht süsslich; in Saucen und zum Backen gut." },
+        { "toDisplay": "Sojadrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts", "Pistachio"], "note": "Neutral, schäumt und bindet ähnlich wie Milch." } ] },
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
     { "key": "hafermilch",  "match": "part",   "contains": ["Gluten", "Nickel"],
       "alternatives": [
@@ -2312,22 +2316,11 @@
     { "key": "sojaoel",     "match": "part",   "contains": ["Soy"] },
     { "key": "sojabohnenoel","match": "part",  "contains": ["Soy"] },
     { "key": "nussoel",     "match": "part",   "contains": ["TreeNuts"] },
-    // Oil and flavouring hold no fructans or GOS, however they are spelled. Whole words: not "Pistazien-Ölsardinen".
+    // Oil and flavouring hold no fructans or GOS. Other spellings are read as these: NutProducts.cs.
     { "key": "pistazienoel","match": "part",   "contains": ["TreeNuts", "Pistachio"] },
-    { "key": "pistazien oel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
-    // "Pistazienkern Öl" once the kernel reads as the nut (NutForms.cs).
-    { "key": "pistazie oel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
-    { "key": "pistazienkernoel", "match": "part", "contains": ["TreeNuts", "Pistachio"] },
-    { "key": "pistazien kernoel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
-    { "key": "pistazienkern oel", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
     { "key": "pistazienaroma", "match": "part", "contains": ["TreeNuts", "Pistachio"] },
-    { "key": "pistazien aroma", "match": "word", "contains": ["TreeNuts", "Pistachio"], "together": true },
+    { "key": "cashewaroma", "match": "part", "contains": ["TreeNuts", "Cashew"] },
     { "key": "cashewoel", "match": "part", "contains": ["TreeNuts", "Cashew"] },
-    { "key": "cashew oel", "match": "word", "contains": ["TreeNuts", "Cashew"], "together": true },
-    { "key": "cashewkernoel", "match": "part", "contains": ["TreeNuts", "Cashew"] },
-    { "key": "cashewkern oel", "match": "word", "contains": ["TreeNuts", "Cashew"], "together": true },
-    { "key": "cashewnussoel", "match": "part", "contains": ["TreeNuts", "Cashew"] },
-    { "key": "cashewnuss oel", "match": "word", "contains": ["TreeNuts", "Cashew"], "together": true },
     { "key": "macadamiaoel","match": "part",   "contains": ["TreeNuts", "Macadamia"] },
     // Lecithin is a refined extract: soy allergen yes, nickel no (plan)
     { "key": "sojalecithin","match": "part",   "contains": ["Soy"] },
