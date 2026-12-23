@@ -47,7 +47,7 @@ public sealed partial class TraitMatcher
         private readonly int[] _owners;
 
         /// <param name="words">The words of the text.</param>
-        /// <param name="joiners">What stands in front of each food: "", ",", "und", "mit".</param>
+        /// <param name="joiners">What stands in front of each food: "", ",", "und", "mit" or <see cref="AddedWith"/>.</param>
         /// <param name="found">The entries of the line; a food with one is no note.</param>
         public FoodsOfText(List<LineWord> words, List<string> joiners, List<(TraitEntry Entry, int End)> found)
         {
@@ -80,7 +80,10 @@ public sealed partial class TraitMatcher
 
         public bool IsNote(int food) => _isNote[food];
 
-        public bool IsBehindWith(int food) => _joiners[food] == "mit";
+        public bool IsBehindWith(int food) => _joiners[food] is "mit" or AddedWith;
+
+        /// <summary>What the dish in front holds instead of the food it leaves out ("Quiche ohne Speck mit Sahne").</summary>
+        public bool IsAddedToDish(int food) => _joiners[food] == AddedWith;
 
         /// <summary>The food and the notes behind it.</summary>
         public Func<LineWord, bool> WordsOf(int food) => w => _owners[w.Food] == food;
@@ -267,7 +270,7 @@ public sealed partial class TraitMatcher
                 piece++;
                 if (bracket == 0 || opens)
                 {
-                    joiners.Add(JoinerOf(token.Value, folded));
+                    joiners.Add(added.Exists(a => a.Index == token.Index) ? AddedWith : JoinerOf(token.Value, folded));
                     food = joiners.Count - 1;
                     bracket = 0;
                 }
@@ -336,8 +339,13 @@ public sealed partial class TraitMatcher
         }
 
         // A note speaks of the food in front of it. In front of all foods ("glutenfrei: Nudeln") it opens the next one.
-        return text.WordsOf(text.FoodInFrontOf(food) ?? (isAlone && food < text.Last ? food + 1 : food));
+        var front = text.FoodInFrontOf(food) ?? (isAlone && food < text.Last ? food + 1 : food);
+        var (named, dish) = (text.WordsOf(front), text.WordsOf(front - 1));
+        return text.IsAddedToDish(front) ? w => named(w) || dish(w) : named;
     }
+
+    /// <summary>The "mit" behind an "ohne".</summary>
+    private const string AddedWith = "ohne mit";
 
     private static string JoinerOf(string written, string folded) => written switch
     {
