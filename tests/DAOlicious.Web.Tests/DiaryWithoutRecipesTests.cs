@@ -37,6 +37,18 @@ public sealed partial class DiaryEndpointTests
     }
 
     [Fact]
+    public async Task RecipeDbUnreadable_TheHistamineTestSheet_LosesOnlyItsSuggestions()
+    {
+        await HistamineTestingAsync();
+        _query.Failure = new InvalidOperationException("database is locked");
+
+        var page = await PageAsync();
+
+        Assert.Contains("id=\"diary-test-food\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("diary-test-foods", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RecipeDbUnreadable_AMealIsStillLogged_AsFreeText()
     {
         _query.Failure = new InvalidOperationException("database is locked");

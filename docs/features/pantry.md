@@ -56,7 +56,7 @@ tabs, ADR 0025).
 6. **Recipes from what is there (20d).** "Kochen mit dem, was da ist" on "Zu Hause" opens
    the recipe list with a filter that ranks recipes by how many of their lines the pantry
    covers (stored canonical names against pantry canonical names), for "Heute für", with
-   the traffic light first as everywhere. Salt, pepper, oil and water count as covered.
+   the traffic light first as everywhere ("Ungeprüft" after "Mit Anpassung"). Salt, pepper, oil and water count as covered.
    A line the party cooks with a marked substitute (a real swap, not a label check) is covered
    only by the substitute at home ("Sahne laktosefrei" for "Laktosefreie Sahne", every word of
    the substitute in any order), never by the original, and is named by its substitute in the

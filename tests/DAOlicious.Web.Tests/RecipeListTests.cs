@@ -39,6 +39,28 @@ public sealed class RecipeListViewTests
     public void Default_IsBestFit_GreenFirst() =>
         Assert.Equal(["huhn", "gratin", "pasta"], Ids(new RecipeListView()));
 
+    /// <summary>"Ungeprüft" comes after "Mit Anpassung" wherever the verdict decides (ADR 0074), whatever the titles say.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("?sort=zeit")]
+    [InlineData("?sort=sterne")]
+    [InlineData("?sort=saison")]
+    [InlineData("?have=reis")]
+    [InlineData("?pantry=1")]
+    public void Order_PutsUncheckedBehindKnownSwaps(string query)
+    {
+        RecipeListItem[] recipes =
+        [
+            new("unchecked", "Auflauf", "", Verdict.Yellow, false, [], TotalTimeMinutes: 20, CanonicalNames: ["reis"], Unchecked: ["Sumach"]),
+            new("swap", "Lasagne", "", Verdict.Yellow, false, [], TotalTimeMinutes: 20, CanonicalNames: ["reis"]),
+            new("green", "Reispfanne", "", Verdict.Green, false, [], TotalTimeMinutes: 20, CanonicalNames: ["reis"]),
+        ];
+
+        PantryItem[] pantry = [new(ShoppingList.KeyOf("Reis"), "Reis", [], "other", new DateOnly(2026, 1, 5))];
+
+        Assert.Equal(["green", "swap", "unchecked"], View(query).Apply(recipes, NoExtras, pantry: pantry).Select(r => r.Id));
+    }
+
     [Fact]
     public void Search_FindsByIngredient() =>
         Assert.Equal(["gratin"], Ids(View("?q=sahne")));
