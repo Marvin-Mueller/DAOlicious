@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, afterPost } from './fixtures';
+import { test, expect, afterPost, openDone } from './fixtures';
 
 // "All done" rises in when the person ticks the last open line (js/offline.js, css/motion.css):
 // on every last tick, but not on an earlier one, on load or when somebody else ticked it. On the
@@ -70,6 +70,30 @@ test('A last tick without a connection rises in once it is through', async ({ pa
   await context.setOffline(false);
   await expect(allDone(page)).toBeVisible({ timeout: 15_000 });
   await expect.poll(rises).toEqual(['rise-in']);
+});
+
+test('"All done" that stays on screen does not rise again', async ({ page, context }) => {
+  const rises = await watchRises(page);
+  await page.goto('/shopping');
+  await addLine(page, `Letzte doch erledigt ${Date.now()}`);
+  await tickAllButOne(page);
+  await openLines(page).first().click();
+  await expect.poll(rises).toEqual(['rise-in']);
+  await expect(page.locator('[data-just-emptied]')).toHaveCount(0);
+
+  // A done line opened by mistake and ticked again before the change was sent.
+  await context.setOffline(true);
+  await openDone(page);
+  const line = page.locator('.shop-done form[action="/shopping/tick"] button[type=submit]').first();
+  await line.click();
+  await expect(line).toHaveAttribute('aria-pressed', 'false');
+  await line.click();
+  await expect(line).toHaveAttribute('aria-pressed', 'true');
+
+  await afterPost(page, () => context.setOffline(false));
+  await expect(allDone(page)).toBeVisible();
+  await expect(page.locator('[data-just-emptied]')).toHaveCount(0);
+  expect(await rises()).toEqual(['rise-in']);
 });
 
 test('Somebody else ticking the last line does not move anything here', async ({ page, context }) => {
