@@ -42,3 +42,19 @@ test('Without dragging: two taps or the arrow keys move a row, and the focus goe
   expect(await texts()).toEqual(before);
   expect(await names(fields)).toEqual(before.map((_, i) => `Form.IngredientRows[${i}]`));
 });
+
+test('A lifted step does not count itself: the steps keep their numbers while it is carried', async ({ page }) => {
+  await open(page);
+  const list = page.locator('[data-rows="Step"] [data-rows-list]');
+  const grip = list.locator('[data-reorder-grip]').first();
+  await grip.scrollIntoViewIfNeeded();
+  const box = (await grip.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 20, { steps: 5 });
+  const lifted = list.locator('.is-lifted');
+  await expect(lifted).toHaveCSS('counter-increment', 'none');
+  expect(await lifted.evaluate(el => getComputedStyle(el, '::before').visibility)).toBe('hidden');
+  await page.mouse.up();
+  await expect(lifted).toHaveCount(0);
+});

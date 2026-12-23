@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { test as base, type Locator, type Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openItem, pickMarket } from './fixtures';
 import { dragRow } from './drag-row';
 
@@ -81,11 +81,16 @@ test('Walking order: a department moves up and the list follows', async ({ page 
     expect(await order()).toEqual(stored);
   }
   await page.context().setOffline(false);
+  await page.goto('/shopping'); // back online the page refreshes by itself: start from a quiet one
+  await open.click();
+  await expect(grips.first()).toBeVisible();
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
 
   // While a drop is being saved the list takes no other drag, so none gets lost.
+  // Routed on the context: the service worker sends the post, which page.route does not see.
   let release = () => {};
   const held = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/shopping/walk', async route => { await held; await route.continue(); });
+  await page.context().route('**/shopping/walk', async route => { await held; await route.continue(); });
   await afterPost(page, async () => {
     await dragRow(page, grips.nth(2), grips.nth(0));
     await expect(rows.first()).toHaveAttribute('data-department', 'other');
@@ -93,18 +98,12 @@ test('Walking order: a department moves up and the list follows', async ({ page 
     expect((await order())[4]).toBe(stored[4]);
     release();
   });
-  await page.unroute('**/shopping/walk');
+  await page.context().unroute('**/shopping/walk');
   expect(await order()).toEqual(['other', ...stored.filter(d => d !== 'other')]);
   await dragRow(page, grips.nth(1), grips.nth(1)); // free again, a tap changes nothing
   await expect(page.locator('[data-saving]')).toHaveCount(0);
 
-  // A save the server refuses puts the row back.
-  const kept = await order();
-  await page.route('**/shopping/walk', route => route.abort());
-  await dragRow(page, grips.nth(3), grips.nth(1));
-  await expect.poll(order).toEqual(kept);
-  await page.unroute('**/shopping/walk');
-  await page.goto('/shopping');
+  await sheet.locator('button[popovertargetaction="hide"]').click();
 
   // Back to the usual order, then end the trip so other tests see the plain list.
   await open.click();
@@ -120,6 +119,33 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(again).toHaveText(/^Wieder hier einkaufen/);
   await expect(again).toHaveAccessibleName(`Wieder hier einkaufen (${market})`);
   await expectNoHorizontalScroll(page);
+});
+
+// Without the fixtures' console check: the browser itself logs the request that fails here.
+base('Walking order: a drop that cannot be saved goes back', async ({ page }, info) => {
+  base.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  await page.goto('/shopping');
+  await page.locator('#shop-add-name').fill(`Laufweg-Fehler ${Date.now()}`);
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
+  await page.getByRole('button', { name: `Laufweg bei ${market} anpassen` }).click();
+  const sheet = page.locator('#walk-order');
+  const grips = sheet.locator('[data-reorder-grip]');
+  await expect(grips.first()).toBeVisible();
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  const order = () => sheet.locator('.walk-order__row').evaluateAll(all => all.map(r => (r as HTMLElement).dataset.department));
+  const stored = await order();
+
+  await page.context().route('**/shopping/walk', route => route.abort());
+  const refused = page.context().waitForEvent('requestfailed', r => r.url().endsWith('/shopping/walk'));
+  await dragRow(page, grips.nth(3), grips.nth(1));
+  await refused;
+  await expect.poll(order).toEqual(stored);
+  await expect(page.locator('[data-saving]')).toHaveCount(0);
+
+  await page.context().unroute('**/shopping/walk');
+  await page.goto('/shopping');
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
 });
 
 // Shopping together (docs/features/shopping-together.md): in the same file as the walking order, so the two

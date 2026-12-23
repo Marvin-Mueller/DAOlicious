@@ -1,4 +1,7 @@
-import type { Locator, Page } from '@playwright/test';
+import type { CDPSession, Locator, Page } from '@playwright/test';
+
+// One session per page, never detached: detaching ends Playwright's setOffline for the page.
+const sessions = new WeakMap<Page, CDPSession>();
 
 // Drags one row's grip to another one's place: with a finger where the profile has one (real touch
 // events through the browser, so touch-action and the sheet's own gestures count), else by mouse.
@@ -19,11 +22,11 @@ export async function dragRow(page: Page, from: Locator, to: Locator): Promise<v
     await page.mouse.up();
     return;
   }
-  const cdp = await page.context().newCDPSession(page);
+  const cdp = sessions.get(page) ?? await page.context().newCDPSession(page);
+  sessions.set(page, cdp);
   const touch = (type: string, touchPoints: { x: number; y: number }[]) =>
     cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints });
   await touch('touchStart', [{ x, y }]);
   for (let i = 1; i <= steps; i++) await touch('touchMove', [{ x, y: at(i) }]);
   await touch('touchEnd', []);
-  await cdp.detach();
 }
