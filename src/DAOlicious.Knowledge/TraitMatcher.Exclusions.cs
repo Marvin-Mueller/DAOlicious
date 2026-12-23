@@ -63,9 +63,12 @@ public sealed partial class TraitMatcher
     /// <param name="Content">What is in the food.</param>
     /// <param name="Without">What it leaves out.</param>
     /// <param name="ExcludedAt">Where in <paramref name="Content"/> the first exclusion stood; null = none.</param>
-    /// <param name="HasAsides">The line says more than its content does.</param>
-    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt, bool HasAsides)
+    /// <param name="Asides">What was cut off, each with the word that starts it ("zum Grillen").</param>
+    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt, IReadOnlyList<string> Asides)
     {
+        /// <summary>The line says more than its content does.</summary>
+        public bool HasAsides => Asides.Count > 0;
+
         /// <summary>The food itself: what stands in front of the first exclusion.</summary>
         public string InFront => ExcludedAt is { } at ? Content[..at] : Content;
     }
@@ -81,12 +84,14 @@ public sealed partial class TraitMatcher
     {
         var content = new StringBuilder();
         var without = new StringBuilder();
+        var asides = new List<string>();
         int? excludedAt = null;
         var position = 0;
         foreach (Match aside in AsideRegex().Matches(text))
         {
             _ = content.Append(text, position, aside.Index - position);
             position = aside.Index + aside.Length;
+            asides.Add(aside.Value);
             if (aside.Groups["without"] is { Success: true } excluded)
             {
                 excludedAt ??= content.Length;
@@ -96,7 +101,7 @@ public sealed partial class TraitMatcher
             _ = content.Append(' ');
         }
 
-        return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt, position > 0);
+        return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt, asides);
     }
 
     /// <summary>
@@ -206,25 +211,17 @@ public sealed partial class TraitMatcher
     /// </summary>
     private List<(TraitEntry Entry, int End)> QualifiedWhereAdded(
         List<(TraitEntry Entry, int End)> found, IngredientLine foods, List<(int Start, int End)> added, FoodTraits settled,
-        List<(int Start, int End)> optional, (FoodTraits Removes, FoodTraits Along, bool LactoseFree) behindOptional)
+        List<(int Start, int End)> optional, Freed behindOptional)
     {
         var spans = added
-            .Select(span => (Span: span, Qualifiers: Both(
-                QualifiersIn(foods.Text[span.Start..span.End]), optional.Contains(span) ? behindOptional : default)))
+            .Select(span => (Span: span, Qualifiers: QualifiersIn(foods.Text[span.Start..span.End])
+                .Or(optional.Contains(span) ? behindOptional : default)))
             .Where(food => food.Qualifiers != default)
             .ToList();
         return spans.Count == 0 ? found : found.ConvertAll(f =>
         {
-            var (removes, along, lactoseFree) = spans.Find(food => IsAdded(f, [food.Span])).Qualifiers;
-            var gone = (f.Entry.Contains & removes) != FoodTraits.None ? removes | along : removes;
-            var (contains, may) = TreeNutKinds.Normalize(f.Entry.Contains & ~gone, f.Entry.MayContain & ~gone, removes);
-            return (f.Entry with
-            {
-                Contains = contains,
-                MayContain = may | BakeMayOf(f, foods.Text, removes)
-                    | (PlantSubstituteMayOf(f, found, foods, removes) & ~(along | settled)),
-                Lactose = lactoseFree && f.Entry.Lactose is not null ? LactoseLoad.None : f.Entry.Lactose,
-            }, f.End);
+            var (entry, _) = WithoutFreed(f, found, foods, spans.Find(food => IsAdded(f, [food.Span])).Qualifiers, settled);
+            return (entry, f.End);
         });
     }
 

@@ -2,7 +2,7 @@ import { test, expect, afterPost, openItem, type Page } from './fixtures';
 import { ownPerson } from './diary-person';
 import { dragFinger, evenly, swipeLeft } from './swipe-left';
 
-// Swipe left to remove, with undo (redesign R7, js/remove-undo.js): diary entries and own shopping
+// Swipe left to remove, with undo (docs/features/redesign.md, js/remove-undo.js): diary entries and own shopping
 // lines. The week plan's dishes: plan-remove.spec.ts.
 const waiting = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('dao-outbox') ?? '[]').length as number);
 const undo = (page: Page) => page.locator('.notice--undo').getByRole('button', { name: 'Rückgängig' });

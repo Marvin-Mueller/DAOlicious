@@ -55,7 +55,11 @@ COPY deploy/entrypoint.sh /entrypoint.sh
 COPY deploy/restore-data.sh /app/restore-data.sh
 RUN chmod +x /entrypoint.sh /app/restore-data.sh
 
-ENV ASPNETCORE_URLS=http://+:8080 \
+# .NET sizes its youngest heap generation after the CPU cache, which is a big server's here:
+# the web app and the scorer then keep about 110 MB more than they need on a 512 MB machine
+# (measured, ADR 0003). 0x800000 = 8 MB; the ingest processes inherit it.
+ENV DOTNET_GCgen0size=0x800000 \
+    ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     Daolicious__DbPath=/data/recipes.db \
     Daolicious__DataProtectionKeysPath=/data/keys

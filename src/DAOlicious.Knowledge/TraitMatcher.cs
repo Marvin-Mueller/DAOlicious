@@ -104,12 +104,16 @@ public sealed partial class TraitMatcher
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
     private readonly IReadOnlyList<PlantSubstitute> _plantSubstitutes;
 
+    /// <summary>Foods with an entry of their own for the gluten-free ware ("paniermehl glutenfrei").</summary>
+    private readonly List<string> _crumbs;
+
     private TraitMatcher(
         IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers, IReadOnlyList<PlantSubstitute> plantSubstitutes)
     {
         Entries = entries;
         _qualifiers = qualifiers;
         _plantSubstitutes = plantSubstitutes;
+        _crumbs = [.. entries.Where(e => e.Key.EndsWith(FreeBehind, StringComparison.Ordinal)).Select(e => e.Key[..^FreeBehind.Length])];
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>
@@ -146,7 +150,7 @@ public sealed partial class TraitMatcher
         var joined = Fold(JoinHyphens(written));
         var shape = LineShape.Of(name, line);
         shape = shape with { HasAsides = shape.HasAsides || somethingFollows };
-        var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, canonicalContent, rawContent);
+        var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, name, line);
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)
             || IsMixtureOfPurposeBake(f, all, text, canonicalContent, rawContent));
@@ -178,18 +182,20 @@ public sealed partial class TraitMatcher
         // A substitute without gluten is not made of spelt or wheat protein either.
         var noWheat = leftOut.HasFlag(FoodTraits.Gluten) ? FoodTraits.Wheat : FoodTraits.None;
 
-        // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
         List<(int Start, int End)> optional = [.. OptionalFoods(name, 0), .. OptionalFoods(line, lineStart)];
-        var optionalQualifiers = Both(QualifiersBehindOptional(name), QualifiersBehindOptional(line));
-        var asNamed = QualifiedWhereAdded(found, foods, added, noWheat, optional, optionalQualifiers);
-        var counted = OnlyPossible(asNamed, optional, text);
+        var optionalQualifiers = QualifiersBehindOptional(name).Or(QualifiersBehindOptional(line));
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
-        // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds.
-        var (removes, along, lactoseFree) = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
+        // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds, nor for another food.
+        var ofLine = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
+        var (byFood, (removes, along, lactoseFree), plantMays) = QualifiedByFood(found, foods, name, line, lineStart, ofLine, noWheat);
+
+        // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
+        var asNamed = QualifiedWhereAdded(byFood, foods, added, noWheat, optional, optionalQualifiers);
+        var counted = OnlyPossible(asNamed, optional, text);
 
         // "Vegane Suppe mit oder ohne Speck mit Käse": only the soup is certainly vegan, so the cheese keeps its milk next to what a vegan one may hold.
-        var behindOptional = (removes, along, lactoseFree) == default ? [] : BehindOptional(added, optional, lineStart);
+        var behindOptional = ofLine == default ? [] : BehindOptional(added, optional, lineStart);
         List<(int Start, int End)> outOfReach = [.. optional, .. behindOptional];
         var qualified = removes;
         FoodTraits Own((TraitEntry Entry, int End) f, FoodTraits traits)
@@ -205,12 +211,11 @@ public sealed partial class TraitMatcher
         // cutlet in "Schnitzel ohne Panade mit Hühnerbrühe".
         var named = NamedBySpecies(counted.FindAll(f => !IsAdded(f, added)), segments);
         var namedWhereAdded = NamedBySpecies(counted.FindAll(f => IsAdded(f, added)), foodStarts);
-        var plantMays = new List<(TraitEntry Entry, FoodTraits May)>();
         var mays = counted.Zip(asNamed, (f, whole) =>
         {
             var own = MayOf(f, counted, text) & ~SettledByPlant(f, counted, foods);
             var isNamed = (IsAdded(f, added) ? namedWhereAdded : named).Contains(f.Entry);
-            var plantMay = PlantSubstituteMayOf(f, counted, foods, qualified) & ~(along | noWheat);
+            var plantMay = PlantSubstituteMayOf(f, counted, foods, IsAdded(f, outOfReach) ? ofLine.Removes : qualified) & ~(along | noWheat);
             if (plantMay != FoodTraits.None)
             {
                 plantMays.Add((f.Entry, plantMay));
@@ -258,12 +263,6 @@ public sealed partial class TraitMatcher
             PlantMays = plantMays,
         };
     }
-
-    /// <summary>What the qualifiers of a folded text ("vegan", "glutenfrei") take away.</summary>
-    private (FoodTraits Removes, FoodTraits Along, bool LactoseFree) QualifiersIn(string folded) =>
-        _qualifiers.Where(q => Occurrences(folded, q.Key, q.Mode).Any())
-            .Aggregate((Removes: FoodTraits.None, Along: FoodTraits.None, LactoseFree: false), (all, q) =>
-                (all.Removes | q.Removes, all.Along | q.RemovesAlong, all.LactoseFree || q.RemovesLactose));
 
     // ------------------------------------------------------------------
     // Matching

@@ -221,16 +221,11 @@ public sealed partial class TraitMatcher
     /// starch, which a wheat allergy still reacts to. A "…schnecke" is a bun only when its first part
     /// is a usual filling (<see cref="IsBun"/>); any other may be a snail nobody listed.
     /// </summary>
-    private static FoodTraits BakeMayOf((TraitEntry Entry, int End) match, string text, FoodTraits removed)
+    private FoodTraits BakeMayOf((TraitEntry Entry, int End) match, string text, FoodTraits removed)
     {
         var (entry, end) = match;
-        if (!entry.Bake)
-        {
-            return FoodTraits.None;
-        }
-
-        var starch = removed.HasFlag(FoodTraits.Gluten) ? entry.Contains & FoodTraits.Wheat : FoodTraits.None;
-        return IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
+        var starch = StarchOf(entry, removed);
+        return entry.Bake && IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
             ? starch | FoodTraits.Molluscs
             : starch;
     }

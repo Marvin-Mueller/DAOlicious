@@ -125,7 +125,8 @@ public sealed partial class TraitMatcher
     /// </summary>
     private static bool IsRuledOut(TraitEntry entry, string text, string? joined, int start, NameGaps gaps)
     {
-        if (OnlySpansTwoParts(entry, text, start) || (entry.EndsLine && !EndsLine(entry, text, gaps)))
+        if (OnlySpansTwoParts(entry, text, start) || TakesTheWordOfTheNextFood(entry, text, start, gaps)
+            || (entry.EndsLine && !EndsLine(entry, text, gaps)))
         {
             return true;
         }
@@ -161,7 +162,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
     private static string Respell(string text) => SweetNames.Respell(FlavouredIces.Respell(Patties.Respell(Leckerlis.Respell(OtherCaviars.Respell(ForeignFishSpices.Respell(NutritionalYeasts.Respell(CuredFishSauces.Respell(PlantCreams.Respell(
-        NutForms.Respell(NutProducts.Respell(VarietyExamples.Drop(SausageNames.Respell(PulseNames.Respell(WithWholeFreeWords(AddingWords.Respell(WithPlainHyphens(text)))))))))))), keepListed: true)))));
+        NutForms.Respell(NutProducts.Respell(VarietyExamples.Drop(SausageNames.Respell(PickledVegetables.Respell(PulseNames.Respell(WithWholeFreeWords(AddingWords.Respell(WithPlainHyphens(text))))))))))))), keepListed: true)))));
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);

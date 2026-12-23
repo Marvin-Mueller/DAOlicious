@@ -248,7 +248,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Building block | Where | When |
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/help`); from 768px also the navigation. Below 48rem a sub-page (a `.back-link` in the page) shows neither "?" nor the profile button: its bar holds the back button and the compact title only (`css/shell.css`); `/design` and the recipe's own bar are exempt |
-| Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); scrolling up or a tap opens it. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
+| Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); it opens again near where it shrank, near the top of the page, or on a tap. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
 | Action dock | `<RecipeSectionDock>` (its items come from the page's chrome, `RecipeChrome`), `.section-dock` (`__item`, `__cook`, `__list`, `__list--done`; `css/section-dock.css`) | the recipe page's three next steps on one floating glass pill (inset `--dock-lift`, height `--dock-h`), on every width: Kochen in ink, Einplanen opens the plan sheet (`<PlanRecipe>`), Liste submits the page's shopping form through the `form` attribute and turns into a green check once the recipe is on the list. On phones the tab bar slides away for it; on wide screens it floats right of the rail. The page gets bottom padding for it, so it never covers the last lines |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
@@ -444,7 +444,9 @@ only the floating control layer. Glass is for things that float over content, ne
 content.
 
 - **Where:** the floating pill tab bar, round buttons on photos (back, save, more), the
-  recipe page's dock, sheets, toasts, the timer. Not cards, lists, panels or top bars.
+  recipe page's dock, sheets, menus, the timer; full list in
+  [features/redesign.md](../features/redesign.md). Not cards, lists, panels, top bars or
+  toasts (opaque in their notice colour).
 - **Top bars are a scroll edge, not a slab** (iOS 26): the bar itself is transparent; under
   its controls the page colour is solid and below them it fades out over `--space-6`, where
   the content blurs slightly as it slides under (`.topbar::before`, a mask). Titles and
@@ -568,7 +570,7 @@ not read on the near-black page, as in Material 3).
 |---|---|---|---|---|---|
 | 0 Page | the page itself, lists | `--color-bg` | none | `#141311` | normal flow |
 | 1 Card | grouped content: ingredients, verdict panel, photo cards | `--color-surface` | `--shadow-card` | `#1E1C19` + `--card-line` | normal flow |
-| 2 Glass | floating controls: tab bar, top bar, jump pill, round buttons, toasts | `--glass-bg*` | `--glass-rim`, `--shadow-float` | same glass, rim | `--z-bar`, `--z-toast` |
+| 2 Glass | floating controls: tab bar, jump pill, round buttons; toasts float here too, but opaque (`<Notice Toast>`) | `--glass-bg*` | `--glass-rim`, `--shadow-float` | same glass, rim | `--z-bar`, `--z-toast` |
 | 3 Sheet | sheets, dialogs, the cooking mode | glass sheet over `--color-scrim` | none, the scrim separates | scrim 55 % | top layer (`popover`), never a z-index |
 
 Above the levels only system things: the skip link (`--z-skip`), tour and connection status
@@ -598,7 +600,7 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
   the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
   turns warm (`--color-warn-dot`) and breathes, the one loop we allow, because it says "soon";
   at the end it closes, a check is drawn and steam rises three times, then it rests.
-- **Easter eggs** (`css/eggs.css`, redesign R9): rare, silent, never in the way, and never
+- **Easter eggs** (`css/eggs.css`): rare, silent, never in the way, and never
   announced in the app or the news. What moves over the page plays on `.egg-stage` (MainLayout,
   takes no taps, survives a page patch) and stays away with reduced motion: the basket after the
   last tick, the dice after a shake on the week plan, the blooming logo (`<LogoBloom>`: pull to
@@ -613,8 +615,8 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
 |---|---|---|---|
 | < 768px (phone) | bottom tab bar | photo cards, two columns | one column, ingredients before the instructions |
 | ≥ 768px (tablet) | glass rail on the left | photo cards (auto-fill, min. 13rem) | one column at reading width (44rem), hero 16:9 |
-| ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
-| ≥ 1600px (wide) | top | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
+| ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | split like an open cookbook: the photo stands still on the left, the recipe scrolls on the right |
+| ≥ 1600px (wide) | rail | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, no overall limit: the photo takes 46 % of the width beside the rail, the text column at most 47.5rem |
 
 Forms and text pages (import, settings, status, `/design`) stay at
 reading width (`.narrow`), on desktop too: wide input fields read poorly.

@@ -7,6 +7,7 @@ import re
 
 from daolicious_ingest.comma_lists import OTHERWISE
 from daolicious_ingest.kept_fish import is_seasoned_or_cooked
+from daolicious_ingest.pickled_vegetables import names_a_second_pickle, says_only_soaked
 from daolicious_ingest.spellings import form_in_front
 
 _FOOD_WITH_NOTE_RE = re.compile(
@@ -64,6 +65,7 @@ def _named(match: re.Match[str]) -> str:
     note = (match["round"] or match["square"] or "").strip()
     if (
         _PLANT_NOTE_RE.search(note)
+        or names_a_second_pickle(note)
         or _PLANT_IN_FRONT_RE.search(match.string[: match.start()])
         or _PLANT_BEHIND_RE.match(match.string, match.end())
     ):
@@ -76,7 +78,9 @@ def _named(match: re.Match[str]) -> str:
         if _SALTED_RE.match(rest) and (is_seasoned_or_cooked(note) or not _keeps(before)):
             continue
         line = f"{match['food']}, {_ADVICE_RE.sub('', rest, count=1)}"
-        if (named := form_in_front(line)) != line:
+        # The rest of the note is dropped: a food in there must not leave a milder name.
+        soaking = says_only_soaked(note, match.string[match.end() :])
+        if (named := form_in_front(line, soaking=soaking)) != line:
             return _spelled_like(match["food"], named)
     return match[0]
 

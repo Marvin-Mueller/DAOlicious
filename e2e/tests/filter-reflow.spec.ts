@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// The recipe list answers a filter (redesign R7): cards that stay glide to their new place, dropped
+// The recipe list answers a filter (docs/features/redesign.md): cards that stay glide to their new place, dropped
 // ones fade out, new ones fade in (js/page-motion.js, move "filter"). Only after a tap that
 // changes the list, never on load, on back or while typing; reduced motion cross-fades.
 
