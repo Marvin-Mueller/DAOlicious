@@ -21,6 +21,9 @@ wording to WORDINGS when a review finds one that is missing.
 Groups: LOST and GAP GONE are almost always bugs; in the others look at the names in brackets
 (old > new) for a food that is missing or misread. A line is compared as a whole: when a food
 disappears next to another one with the same load, only NAME LOST shows it.
+WEAKER also names new reasons to forgive a load (fresh, small dose, cooked away).
+Without the full histamine list (data/sighi-cache.json) lost histamine ratings mostly stay
+unseen; the last line then says so.
 Histamine classes are never printed; do not add them by hand in public texts (ADR 0016).
 """
 
@@ -89,6 +92,7 @@ WORDINGS = (
 )
 HISTAMINE = ["WellTolerated", "Uncertain", "Avoid"]
 LACTOSE = ["None", "Low", "High"]
+SMALL_WORDS = {"und", "oder", "mit", "in", "im", "ohne", "zum", "zur", "für", "aus", "von", "vom"}
 
 # Runs inside each version with that version's ingest package.
 RATE = """
@@ -175,7 +179,34 @@ def summary(ingredients: list[dict[str, Any]], flags: list[dict[str, Any]]) -> d
         "contains": union("contains"),
         "may": union("may_contain"),
         "gap": sorted({f["gap"] for f in flags if f.get("gap")}),
-        "swaps": {s["to_display"] for f in flags for s in f.get("alternatives") or []},
+        "swaps": {
+            s["to_display"]: swap_loads(s) for f in flags for s in f.get("alternatives") or []
+        },
+        "relaxes": {reason for f in flags for reason in relaxing(f)},
+    }
+
+
+def relaxing(flag: dict[str, Any]) -> list[str]:
+    """What lets the runtime forgive a load of this line for some people (VerdictRule)."""
+    return [
+        *(["fine when fresh"] if flag.get("freshness_dependent") else []),
+        *(f"small dose of {t}" for t, dose in (flag.get("doses") or {}).items() if dose == "small"),
+        *(
+            f"{t} cooked away"
+            for t in flag.get("heat_labile") or []
+            if flag.get("heat") == "heated"
+        ),
+    ]
+
+
+def swap_loads(swap: dict[str, Any]) -> set[str]:
+    """What a substitute still carries; empty when it solves everything."""
+    left = swap.get("remaining") or {}
+    return {
+        *(left.get("contains") or []),
+        *(f"may {t}" for t in left.get("may_contain") or []),
+        *(["histamine"] if left.get("histamine_class", HISTAMINE[0]) != HISTAMINE[0] else []),
+        *(["lactose"] if left.get("lactose", "None") != "None" else []),
     }
 
 
@@ -202,14 +233,33 @@ def compare(old: dict[str, Any], new: dict[str, Any]) -> tuple[str, str] | None:
         return "GAP GONE", ", ".join(sorted(gone))
     weaker = [f"{t} only may" for t in sorted(old["contains"] & new["may"] - new["contains"])]
     weaker += [f"-may {t}" for t in sorted(old["may"] - new["may"] - new["contains"])]
+    weaker += [f"now {r}" for r in sorted(new["relaxes"] - old["relaxes"])]
+    kept = {s: loads for s, loads in old["swaps"].items() if s in new["swaps"]}
+    weaker += [f"no longer: {s}" for s in sorted(remaining(kept) - remaining(new["swaps"]))]
     if weaker:
         return "WEAKER", ", ".join(weaker)
-    if swaps := old["swaps"] - new["swaps"]:
+    if swaps := old["swaps"].keys() - new["swaps"].keys():
         return "SWAP LOST", ", ".join(sorted(swaps))
     # Another food on the line with the same load hides a lost one from the checks above.
-    if words := [w for w in re.findall(r"[^\W\d_]{4,}", old["name"]) if w not in new["name"]]:
+    if words := lost_words(old["name"], new["name"]):
         return "NAME LOST", ", ".join(words)
     return None
+
+
+def lost_words(old: str, new: str) -> list[str]:
+    """Words of the old name without a match in the new one; an ending may differ ("tomate(n)")."""
+
+    def words(name: str) -> list[str]:
+        return [w for w in re.findall(r"[^\W\d_]{2,}", name.lower()) if w not in SMALL_WORDS]
+
+    def same(a: str, b: str) -> bool:
+        return abs(len(a) - len(b)) <= 2 and (a.startswith(b) or b.startswith(a))
+
+    return [w for w in words(old) if not any(same(w, n) for n in words(new))]
+
+
+def remaining(swaps: dict[str, set[str]]) -> set[str]:
+    return {f"{swap} with {load}" for swap, loads in swaps.items() for load in loads}
 
 
 def main() -> int:
@@ -286,6 +336,8 @@ def main() -> int:
             print("\n".join(rows if args.all else rows[:40]))
     counts = ", ".join(f"{group.lower()} {len(rows)}" for group, rows in groups.items())
     print(f"\n{len(pairs)} lines against {base[:9]}: {changed} read or rated differently; {counts}")
+    if not shared("data/sighi-cache.json") and "DAOLICIOUS_SIGHI_CACHE" not in os.environ:
+        print("demo list used: lost histamine ratings are NOT covered")
     return 0
 
 

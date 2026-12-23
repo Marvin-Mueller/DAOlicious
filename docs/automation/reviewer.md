@@ -97,6 +97,8 @@ get control back when the slowest one is done and a finished verdict must not wa
 >    `origin/master` says, with all its conditions (approved SHA is still the head, no `changes`
 >    verdict for it, `master` green, base is `master`). On a conflict, leave it to the coordinator.
 > 4. Only for a red check this PR cannot have caused: start the failed jobs again, once per SHA.
+>    GitHub refuses that while the run still has jobs going; then end with
+>    `rerun <run id> when finished`.
 >
 > Your final message: `approve`, `changes` or `head moved`, the comment link, and for `approve` one
 > of `merged`, `auto-merge on`, `not merged: <reason>` (conflict, `master` red, stacked …) or
@@ -150,7 +152,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    PR too, or nothing in the diff can reach it. Then start the failed jobs again once
    (`gh api -X POST repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write
    a note instead of a blocking finding, and judge the rest as usual; the merge still waits for
-   green. Red again: blocking. Checks still running: **review right away anyway** (steps 2 and 3),
+   green. It works only once the whole run is finished: if the reviewer reports `rerun <run id> when
+   finished`, you start it before your run ends, or the next run does. Red again: blocking. Checks still running: **review right away anyway** (steps 2 and 3),
    only the merge waits for CI (step 4).
 2. **Review thoroughly**, skeptical and independent of the developer: a fresh subagent per
    PR follows [reviewer-checklist.md](reviewer-checklist.md) (section 1, "One fresh reviewer

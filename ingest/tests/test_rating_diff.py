@@ -29,7 +29,8 @@ def line(**changed: Any) -> dict[str, Any]:
         "contains": {"Fish"},
         "may": {"Milk"},
         "gap": ["allergens"],
-        "swaps": {"Poulet"},
+        "swaps": {"Poulet": {"Egg"}},
+        "relaxes": set(),
     } | changed
 
 
@@ -42,9 +43,11 @@ def line(**changed: Any) -> dict[str, Any]:
         ({"histamine": "WellTolerated", "gap": ["unknown"]}, "LOST"),
         ({"gap": []}, "GAP GONE"),
         ({"contains": set(), "may": {"Fish", "Milk"}}, "WEAKER"),
-        ({"contains": set(), "may": {"Fish", "Milk"}, "swaps": set()}, "WEAKER"),
+        ({"contains": set(), "may": {"Fish", "Milk"}, "swaps": {}}, "WEAKER"),
         ({"may": set()}, "WEAKER"),
-        ({"swaps": set()}, "SWAP LOST"),
+        ({"relaxes": {"fine when fresh"}}, "WEAKER"),
+        ({"swaps": {"Poulet": set()}}, "WEAKER"),
+        ({"swaps": {}}, "SWAP LOST"),
         ({"name": "lachs"}, "NAME LOST"),
     ],
 )
@@ -66,6 +69,36 @@ def test_a_milder_line_is_reported(tool: ModuleType, changed: dict[str, Any], gr
 )
 def test_a_stricter_or_equal_line_is_not(tool: ModuleType, changed: dict[str, Any]) -> None:
     assert tool.compare(line(), line(**changed)) is None
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "lost"),
+    [
+        ("rum und rotwein", "rotwein", ["rum"]),
+        ("reis und reisnudeln", "reisnudeln", ["reis"]),
+        ("ei und mehl", "mehl", ["ei"]),
+        ("tomate mit öl", "tomaten und öl", []),
+    ],
+)
+def test_short_and_similar_names_count(
+    tool: ModuleType, old: str, new: str, lost: list[str]
+) -> None:
+    assert tool.lost_words(old, new) == lost
+
+
+def test_what_forgives_a_load_is_read_from_the_flags(tool: ModuleType) -> None:
+    flag = {
+        "freshness_dependent": True,
+        "doses": {"Fructose": "small", "Sorbitol": "large"},
+        "heat": "heated",
+        "heat_labile": ["BirchPollenFoods"],
+    }
+    assert tool.relaxing(flag) == [
+        "fine when fresh",
+        "small dose of Fructose",
+        "BirchPollenFoods cooked away",
+    ]
+    assert tool.relaxing(flag | {"heat": "raw", "doses": None, "freshness_dependent": False}) == []
 
 
 def test_histamine_classes_stay_out_of_the_output(tool: ModuleType) -> None:
