@@ -107,7 +107,7 @@ from daolicious_ingest.suspended_compounds import write_out
         ("200 g Vollkorn- und Mandelmehl", "vollkornmehl und mandelmehl"),
         ("200 g vollkorn- und haselnussmehl", "vollkornmehl und haselnussmehl"),
         ("VOLLKORN- UND WALNUSSMEHL", "vollkornmehl und walnussmehl"),
-        ("200 g Vollkorn– und Mandelmehl", "vollkornmehl und mandelmehl"),
+        ("200 g Vollkorn\u2013 und Mandelmehl", "vollkornmehl und mandelmehl"),
         ("200 g Bio-Vollkorn- und Mandelmehl", "bio-vollkornmehl und mandelmehl"),
         ("Vollkorn- und fein gemahlenes Mandelmehl", "vollkornmehl und fein gemahlenes mandelmehl"),
         ("4 Vollkorn- und Maistortillas", "vollkorntortillas und maistortillas"),
@@ -268,7 +268,7 @@ def test_the_first_food_keeps_the_dairy_both_share(name: str, dish: str) -> None
         "Soja- und laktosefreie Kokosmilch",
         "zucker- und fettarmer Magerquark",
         # A dash behind a space ends the first food: the wine, not a "Weinsaft".
-        "Wein – oder Traubensaft",
+        "Wein \u2013 oder Traubensaft",
         # "Schwein" ends in "wein" but is no compound of it.
         "Rind-/Schwein",
         # Neither "Fischwein" nor "Hirschwein" is a wine, and both would read as pork.

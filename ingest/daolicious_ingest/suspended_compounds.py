@@ -152,7 +152,7 @@ _MIN_OVERLAP = 4
 # Any case: a line typed small or in capitals leaves out the same part. Listed heads keep other
 # hyphens out.
 _STEM = r"[a-zäöüß]{3,}"
-# No dash behind a space: "Wein – oder Traubensaft" names the wine, not a "Weinsaft".
+# No dash behind a space: "Wein - oder Traubensaft" names the wine, not a "Weinsaft".
 _HYPHEN = r"[-\u2010\u2011\u2013\u2212]"
 # "Nuss- und glutenfreies Vollkornbrot": the first word leaves out "frei", so it names no nut bread.
 _SHARED_ENDING = r"[a-zäöüß]*(?:frei|fettarm)"
