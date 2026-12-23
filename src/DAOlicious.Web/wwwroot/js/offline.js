@@ -260,6 +260,23 @@
         window.dao.refresh();
     });
 
+    // The last open line was ticked on this page: "all done" then rises in (css/motion.css) once
+    // the server's list shows it, after a trip offline too. Never when the page opens like that,
+    // when somebody else ticked the last line, or when it stayed on screen (a done line unticked
+    // and ticked again before the change was sent).
+    let lastTicked = false;
+    let allDoneShown = !!$('[data-shop-all-done]');
+    const allTicked = () => tickForms().every(form => form.querySelector('button')?.getAttribute('aria-pressed') === 'true');
+    const riseAllDone = () => {
+        const allDone = $('[data-shop-all-done]');
+        if (lastTicked && !allDoneShown) allDone?.setAttribute('data-just-emptied', '');
+        allDoneShown = !!allDone;
+        lastTicked &&= !allDone && location.pathname === '/shopping' && allTicked();
+    };
+    document.addEventListener('animationend', e => {
+        if (e.target instanceof Element) e.target.closest('[data-just-emptied]')?.removeAttribute('data-just-emptied');
+    });
+
     // Runs before js/app.js and Blazor see the submit: no round trip per tap.
     window.addEventListener('submit', e => {
         const form = e.target;
@@ -271,6 +288,7 @@
         const done = form.querySelector('button')?.getAttribute('aria-pressed') !== 'true';
         outbox.add(tickChange(key, done));
         applyPending();
+        lastTicked = allTicked();
     }, true);
 
     // Own lines typed in without a connection wait on the device instead of failing.
@@ -330,7 +348,7 @@
     window.addEventListener('online', refresh);
     window.addEventListener('offline', () => { showOnline(); showWaiting(); });
     window.addEventListener('pageshow', refresh);
-    window.Blazor?.addEventListener('enhancedload', () => { storedOwn = []; refresh(); });
+    window.Blazor?.addEventListener('enhancedload', () => { storedOwn = []; refresh(); riseAllDone(); });
     moveOld();
     refresh();
 })();

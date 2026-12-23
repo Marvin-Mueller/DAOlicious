@@ -49,8 +49,8 @@ how "new favourite this month" can be counted without a date.
    A number that is zero is left out; a month with nothing at all shows one quiet line.
 3. **In the diary, as a card of the person's diary.** On `/diary` for the chosen
    person, a "Dein Monat" card above the timeline in the first seven days of a month (for
-   the month just ended) and on demand through "Monatsrückblick" next to the report
-   button, which opens the current month so far, with arrows to earlier months back to the
+   the month just ended) and on demand through "Monatsrückblick" at the end of the
+   diary, which opens the current month so far, with arrows to earlier months back to the
    first stored entry. No new tab or page; the diary's person switcher and access rule
    apply unchanged, so nobody sees another account's month.
 4. **Shared as an image, health counts stay on the phone.** "Teilen" renders the card with
