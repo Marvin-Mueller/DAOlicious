@@ -385,6 +385,13 @@ public sealed class ExclusionThenWithTests
     {
         var kb = KnowledgeBase.Create(TestSighi.Load());
 
+        // The demo excerpt of the list does not rate every food; such an addition has to leave the line open.
+        if (kb.GapOf(strictest, strictest) is KnowledgeGap.Histamine or KnowledgeGap.Unknown)
+        {
+            Assert.NotEqual(KnowledgeGap.None, kb.GapOf(name, name));
+            return;
+        }
+
         Assert.True(kb.LookupProfile(name)!.Histamine.Class <= kb.LookupProfile(strictest)!.Histamine.Class);
     }
 
