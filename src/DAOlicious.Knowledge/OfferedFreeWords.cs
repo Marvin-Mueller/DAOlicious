@@ -64,9 +64,10 @@ internal static partial class OfferedFreeWords
 
     /// <summary>
     /// What makes two free-from words a choice, "vegan <b>oder</b> evtl. laktosefrei": unlike behind an "und" the
-    /// cook may leave the first one too. "wahlweise" says so alone, unless an "und" stands in front of it.
+    /// cook may leave the first one too. "wahlweise" says so alone, unless an "und" stands in front of it or a
+    /// food between the two ("glutenfreie Nudeln, wahlweise vegan").
     /// </summary>
-    private const string ChoiceBetween = @"[\s,;()–-]{0,5}(?:(?:und\s?/\s?)?(?:(?<!\p{L})(?:oder|bzw\.?|beziehungsweise|alternativ|ersatzweise)(?!\p{L})|/)[\s,:(–-]{0,5}|(?=wahlweise))";
+    private const string ChoiceBetween = @"[\s,;()–-]{0,5}(?:(?:und\s?/\s?)?(?:(?<!\p{L})(?:oder|bzw\.?|beziehungsweise|alternativ|ersatzweise)(?!\p{L})|/)[\s,:(–-]{0,5}|(?<bare>(?=wahlweise)))";
 
     private const string NotMeant = "nicht|keine?[mnrs]?";
 
@@ -113,7 +114,7 @@ internal static partial class OfferedFreeWords
     /// </summary>
     public static string WithoutOffer(string alternative) => LeadingOfferRegex().Replace(alternative, "${amount}");
 
-    private static string DropBehindPick(string part, HashSet<string> offered)
+    private static string DropBehindPick(string part, Dictionary<string, string> offered)
     {
         var pick = PickRegex().Match(part).Length;
         return pick == part.Length ? part : $"{part[..pick]} {DropFrom(part[pick..], offered).TrimStart()}".TrimStart();
@@ -123,10 +124,19 @@ internal static partial class OfferedFreeWords
     /// The parser drops the "evtl." of "200 g evtl. glutenfreies Mehl" from the name, so the name also
     /// loses a word that the line offers and does not say for certain.
     /// </summary>
-    private static HashSet<string> OfferedIn(string rawText, string line, string certain) =>
-        line == rawText ? [] : FreeStems(rawText).Except(FreeStems(certain)).ToHashSet(StringComparer.Ordinal);
+    private static Dictionary<string, string> OfferedIn(string rawText, string line, string certain)
+    {
+        if (line == rawText)
+        {
+            return [];
+        }
 
-    private static string DropFrom(string name, HashSet<string> offered)
+        var weaker = WeakerIn(rawText);
+        return FreeStems(rawText).Except(FreeStems(certain)).ToDictionary(s => s, s => weaker.GetValueOrDefault(s, string.Empty), StringComparer.Ordinal);
+    }
+
+    /// <summary>The offered words go; one that the line replaced by a weaker word ("vegan" by "vegetarisch") is replaced here too.</summary>
+    private static string DropFrom(string name, Dictionary<string, string> offered)
     {
         var text = DropFrom(name);
         if (offered.Count == 0)
@@ -134,9 +144,24 @@ internal static partial class OfferedFreeWords
             return text;
         }
 
-        var rest = OneOfferRegex().Replace(text, m => offered.Contains(StemOf(m.Groups["word"].Value)) ? " " : m.Value);
+        var said = FreeStems(text).ToHashSet(StringComparer.Ordinal);
+        var rest = OneOfferRegex().Replace(text, m =>
+            offered.TryGetValue(StemOf(m.Groups["word"].Value), out var weaker) ? Instead(m, weaker) : Kept(m));
         var tidy = rest == text ? text : Tidy(rest);
         return tidy.Length > 0 ? tidy : text;
+
+        // Without the "oder" behind it when the last word goes.
+        string Kept(Match word)
+        {
+            var next = word.NextMatch();
+            var isLast = next.Success && next.Index == word.Index + word.Length && next.Groups["then"].Length == 0;
+            return isLast && offered.ContainsKey(StemOf(next.Groups["word"].Value)) ? word.Value[..^word.Groups["then"].Length] : word.Value;
+        }
+
+        string Instead(Match offer, string weaker)
+        {
+            return weaker.Length == 0 || said.Contains(weaker) ? " " : $" {weaker}{EndingOf(offer.Groups["word"].Value)} ";
+        }
     }
 
     private static string DropFrom(string text)
@@ -160,7 +185,7 @@ internal static partial class OfferedFreeWords
             : first.Groups["first"].Value + "- ";
 
     /// <summary>
-    /// Neither word of "Butter (vegan oder evtl. laktosefrei)" or "vegane oder evtl. glutenfreie Kekse" is
+    /// Only what both words promise stays (<see cref="SharedBy"/>). Otherwise neither word of "Butter (vegan oder evtl. laktosefrei)" or "vegane oder evtl. glutenfreie Kekse" is
     /// certain, so both go; brackets stay in pairs. In "Mehl, glutenfrei oder ggf. glutenfreie Haferflocken"
     /// the second one belongs to another food, so only its offer goes, and "vegane Butter oder evtl. veganes
     /// Hack" are two foods; "vegane Butter oder evtl. laktosefreie" is one.
@@ -171,6 +196,9 @@ internal static partial class OfferedFreeWords
             (true, { Length: > 0 }) => choice.Value,
             (true, _) when !choice.Groups["not"].Success && !choice.Groups["inFront"].Success =>
                 $"{choice.Groups["first"].Value} oder {choice.Groups["free"].Value}",
+            (_, var food) when SharedBy(choice) is { Count: > 0 } shared =>
+                $"{BeforeTheWords(choice)}{Written(shared, choice)}{food} {string.Concat(choice.Value.Where(c => c is '(' or ')'))} ",
+            (_, { Length: > 0 }) when choice.Groups["bare"].Success => choice.Value,
             (_, var food) => $"{food} {string.Concat(choice.Value.Where(c => c is '(' or ')'))} ",
         };
 
@@ -199,7 +227,7 @@ internal static partial class OfferedFreeWords
     private static string Tidy(string text) =>
         LooseEndRegex().Replace(SplitCompoundRegex().Replace(SpacesRegex().Replace(text, " "), string.Empty), string.Empty).Trim();
 
-    [GeneratedRegex(@"(?<first>(?<!\p{L})(?:(?:" + InFront + "|" + NotMeant + OfferGap + ")?" + SharedFree + FreeWord + "(?:" + Joiner + SharedFree + FreeWord + @"){0,5}(?<inFront>(?<=e[mnrs]?)(?<food>(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L}))\p{L}[\p{L}-]{0,40}){1,3}?)?)?)"
+    [GeneratedRegex(@"(?<first>(?<!\p{L})(?:(?:" + InFront + "|" + NotMeant + OfferGap + ")?(?<words>" + SharedFree + FreeWord + "(?:" + Joiner + SharedFree + FreeWord + @"){0,5})(?<inFront>(?<=e[mnrs]?)(?<food>(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L}))\p{L}[\p{L}-]{0,40}){1,3}?)?)?)"
         + ChoiceBetween + "(?:" + InFront + "|(?<not>" + NotMeant + ")" + OfferGap + FreeWords, Options)]
     private static partial Regex OfferedChoiceRegex();
 
@@ -250,7 +278,7 @@ internal static partial class OfferedFreeWords
     private static partial Regex FreeWordRegex();
 
     /// <summary>One free-from word with its shared first parts ("laktose- und glutenfreies") and what joined it to the others.</summary>
-    [GeneratedRegex("(?:(?<=" + FreeWord + ")" + Joiner + ")?" + SharedFree + "(?<word>" + FreeWord + ")(?:" + Joiner + "(?=" + SharedFree + FreeWord + "))?", Options)]
+    [GeneratedRegex("(?:(?<=" + FreeWord + ")" + Joiner + ")?" + SharedFree + "(?<word>" + FreeWord + ")(?<then>" + Joiner + "(?=" + SharedFree + FreeWord + "))?", Options)]
     private static partial Regex OneOfferRegex();
 
     /// <summary>The food behind "vegane" or "laktose- und glutenfreie"; the bare "vegan" names none.</summary>

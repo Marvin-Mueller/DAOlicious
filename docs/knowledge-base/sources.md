@@ -296,8 +296,11 @@ left out). In "Nudeln (glutenfrei, gerne auch vegan)" only the "vegan" is offere
 a comma: "Brot (nicht vegan, glutenfrei)" is gluten-free. Behind "oder", "/" or "bzw." the offer is an
 alternative: "Mehl oder ggf. glutenfreies Mehl" offers the gluten-free flour as a pick with its own load, but
 "normales oder evtl. glutenfreies Mehl" names one food and stays flour. Two free-from words with an offer
-behind "oder", "bzw." or "/" are a choice, so neither is certain: "Butter (vegan oder evtl. laktosefrei)" is
-rated as butter. Behind "und" the first one stays ("vegane und evtl. glutenfreie Kekse" are vegan). A shared first part keeps its
+behind "oder", "bzw.", "/", "alternativ" or "ersatzweise" are a choice, so neither is certain: "Butter (vegan oder
+evtl. laktosefrei)" is rated as butter. A bare "wahlweise" makes a choice only directly between the two words
+("Butter (vegan, wahlweise laktosefrei)"); behind a food it offers another kind, and "glutenfreie Nudeln, wahlweise
+vegan" stay gluten-free. Where one word includes the other, the weaker one is certain: vegetarian or vegan mince is
+rated and shown as vegetarian mince, plant or vegan milk as plant milk (`OfferedFreeWords.Shared.cs`). Behind "und" the first one stays ("vegane und evtl. glutenfreie Kekse" are vegan). A shared first part keeps its
 meaning: "laktose- und evtl. glutenfreie Kekse" are lactose-free. Where it could be a food ("Weizen- und
 evtl. glutenfreie Nudeln"), it is read as that food, also in "milch- und evtl. glutenfreies Brot".
 

@@ -183,6 +183,94 @@ public sealed class OfferedFreeWordsTests
         }
     }
 
+    /// <summary>
+    /// Where one word includes the other, the weaker one is certain: vegetarian or vegan mince is never meat and
+    /// rates like the vegetarian one, with its "may contain" and its name. Names as the parser delivers them.
+    /// </summary>
+    [Theory]
+    [InlineData("{1}{3} {0}", "{1}{3} {0} ({4} {2})")]
+    [InlineData("{1}{3} {0}", "{1}{3} {0} (oder {4} {2})")]
+    [InlineData("{1}{3} {0}", "{1}{3} {0}, wahlweise {2}")]
+    [InlineData("{1}{3} {0}", "{1}{3} {0} (wahlweise {2}{3})")]
+    [InlineData("{1}{3} {0} oder {4} {2}{3}", "{1}{3} {0} oder {4} {2}{3}")]
+    [InlineData("{1}{3} oder {4} {2}{3} {0}", "{1}{3} oder {4} {2}{3} {0}")]
+    [InlineData("{1}{3} oder {2}{3} {0}", "{1}{3} / {4} {2}{3} {0}")]
+    [InlineData("{0}", "{0} ({1} oder {4} {2})")]
+    [InlineData("{0}", "{0} ({1}/{4} {2})")]
+    [InlineData("{0}", "{0} ({1}, wahlweise {2})")]
+    [InlineData("{0}", "{0}, {1} oder {4} {2}")]
+    public void OfferedChoiceOfWordsThatIncludeEachOther_KeepsTheWeakerOne(string name, string line)
+    {
+        (string Food, string Weaker, string Stronger, string Ending, FoodTraits Gone)[] foods =
+        [
+            ("Hack", "vegetarisch", "vegan", "es", FoodTraits.Meat),
+            ("Hackfleisch", "vegetarisch", "vegan", "es", FoodTraits.Meat),
+            ("Würstchen", "vegetarisch", "vegan", "e", FoodTraits.Meat),
+            ("Schnitzel", "vegetarisch", "pflanzlich", "e", FoodTraits.Meat),
+            ("Aufschnitt", "vegetarisch", "vegan", "er", FoodTraits.Meat),
+            ("Gelatine", "vegetarisch", "vegan", "e", FoodTraits.Meat),
+            ("Milch", "pflanzlich", "vegan", "e", FoodTraits.Milk),
+        ];
+        foreach (var (food, weaker, stronger, ending, gone) in foods)
+        {
+            foreach (var (first, second) in new[] { (weaker, stronger), (stronger, weaker) })
+            {
+                foreach (var offer in new[] { "evtl.", "ggf.", "bei Bedarf", "auch", "wahlweise" })
+                {
+                    if (offer != "wahlweise" && line.Contains("({4} {2})", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    object[] words = [food, first, second, ending, offer];
+                    var written = string.Format(CultureInfo.InvariantCulture, line, words);
+                    var writtenName = string.Format(CultureInfo.InvariantCulture, name, words).ToLowerInvariant();
+                    var plainName = $"{weaker}{ending} {food}".ToLowerInvariant();
+                    var profile = Knowledge.LookupProfile(writtenName, written);
+                    var plain = Knowledge.LookupProfile(plainName, plainName);
+                    Assert.False(profile?.Contains.HasFlag(gone) == true, written);
+                    Assert.True(profile?.Contains == plain?.Contains && profile?.MayContain == plain?.MayContain, written);
+                    Assert.True(profile?.Lactose == plain?.Lactose, written);
+                    if (name != "{0}")
+                    {
+                        Assert.Equal(Knowledge.DisplayName(plainName), Knowledge.DisplayName(writtenName, written));
+                    }
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("hack", "Hack (evtl. vegetarisch oder ggf. vegan)", FoodTraits.Meat)]
+    [InlineData("vegetarisches hack", "200 g evtl. vegetarisches oder ggf. veganes Hack", FoodTraits.Meat)]
+    [InlineData("hack", "Hack (glutenfrei, vegetarisch oder evtl. vegan)", FoodTraits.Meat)]
+    [InlineData("milch", "Milch (vegetarisch oder evtl. vegan)", FoodTraits.Milk)]
+    public void OfferedChoiceThatPromisesTooLittle_KeepsTheLoad(string name, string line, FoodTraits kept) =>
+        Assert.True(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(kept));
+
+    /// <summary>A bare "wahlweise" behind a food offers another kind of it; the word at the food itself is what the recipe asks for.</summary>
+    [Theory]
+    [InlineData("glutenfreie nudeln", "glutenfreie Nudeln, wahlweise vegan", FoodTraits.Gluten)]
+    [InlineData("glutenfreie nudeln", "glutenfreie Nudeln (wahlweise vegane)", FoodTraits.Gluten)]
+    [InlineData("vegane butter", "vegane Butter (wahlweise laktosefrei)", FoodTraits.Milk)]
+    [InlineData("glutenfreies mehl", "glutenfreies Mehl oder evtl. glutenfreies", FoodTraits.Gluten)]
+    [InlineData("veganes und glutenfreies hack", "veganes und glutenfreies Hack (wahlweise vegetarisch)", FoodTraits.Meat)]
+    public void WordAtTheFood_StaysNextToAnotherKind(string name, string line, FoodTraits gone) =>
+        Assert.False(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(gone));
+
+    [Theory]
+    [InlineData("laktosefreie milch", "laktosefreie Milch (wahlweise pflanzlich)")]
+    [InlineData("laktosefreie sahne", "laktosefreie Sahne, wahlweise vegan")]
+    public void LactoseFreeWithAPlantKind_StaysLactoseFree(string name, string line) =>
+        Assert.Equal(Knowledge.LookupProfile(name, name)!.Lactose.Load, Knowledge.LookupProfile(name, line)!.Lactose.Load);
+
+    [Fact]
+    public void WeakerWord_IsWrittenAsTheLineDoes()
+    {
+        Assert.Equal("Veggie hack", Knowledge.DisplayName("veggie hack", "Veggie Hack (oder evtl. vegan)"));
+        Assert.Equal("Vegetarisches hack", Knowledge.DisplayName("veganes hack", "200 g veganes Hack (wahlweise vegetarisch)"));
+    }
+
     [Theory]
     [InlineData("butter", "Butter (vegan, wahlweise laktosefrei)", FoodTraits.Milk)]
     [InlineData("kekse", "Kekse (vegan, glutenfrei oder evtl. laktosefrei)", FoodTraits.Gluten)]
