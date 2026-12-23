@@ -75,7 +75,7 @@ ingredient lines are read or rated (`ingest/daolicious_ingest/` parsing, `src/DA
 runs `scripts/rating-diff.py --foods "<the words you touched and their neighbours>"` and fixes every
 LOST and GAP GONE line, or gives the reason in the PR body, next to the last line of the output.
 In the night to 2026-12-23 these PRs needed twice as many correction rounds as all others, nearly
-always for a line that `master` rated right and the PR did not. Name lines, never SIGHI classes.
+always for a line that `master` rated right and the PR did not. Name lines, never histamine classes (the full list is private).
 
 Do not change: `fly.toml`, `.github/workflows/*`, `scripts/guardrails.sh`,
 `docs/automation/README.md`, `developer.md`, `reviewer.md`, `idea-finder.md`.

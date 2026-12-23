@@ -24,7 +24,8 @@ Review skeptically and independently of the developer:
   `scripts/rating-diff.py --foods "<words of the diff and their neighbours>"` once, before you try
   lines by hand. A LOST or GAP GONE line without a good reason in the PR is blocking. List **all**
   of them in this round, grouped by cause, not only the first example: a cause named by one
-  example comes back with the next wording.
+  example comes back with the next wording. Name the line and the food or trait that got lost,
+  never a histamine class of the full list (private, ADR 0016).
 - Guardrails: no changes to `fly.toml`, workflows, `scripts/guardrails.sh`
   or the playbooks; no new cost, accounts, secrets.
 - **Architecture:** Does the diff fit `docs/architecture.md` and the ADRs? New

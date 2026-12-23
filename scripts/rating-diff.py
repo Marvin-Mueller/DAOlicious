@@ -18,9 +18,10 @@ The lines: the golden set of the traits plus foods with a load in the wordings t
 reviews (lists, brackets, choices, amounts in the middle, "in", "mit", small letters). Add a
 wording to WORDINGS when a review finds one that is missing.
 
-Groups: LOST and GAP GONE are almost always bugs; in WEAKER and SWAP LOST look at the names
-in brackets (old > new) for a food that is missing or misread.
-With the full histamine list the output shows its ratings: name lines in the PR, never classes.
+Groups: LOST and GAP GONE are almost always bugs; in the others look at the names in brackets
+(old > new) for a food that is missing or misread. A line is compared as a whole: when a food
+disappears next to another one with the same load, only NAME LOST shows it.
+Histamine classes are never printed; do not add them by hand in public texts (ADR 0016).
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -184,32 +186,30 @@ def milder(old: str, new: str, order: list[str]) -> bool:
 
 
 def compare(old: dict[str, Any], new: dict[str, Any]) -> tuple[str, str] | None:
-    """The group a line belongs to and what changed; None when nothing got milder."""
+    """The group a line belongs to and what changed; None when nothing got milder.
+
+    Histamine classes are left out on purpose: with the full list they are private (ADR 0016),
+    and this output ends up in pull requests.
+    """
     lost = [f"-{t}" for t in sorted(old["contains"] - new["contains"] - new["may"])]
     if milder(old["histamine"], new["histamine"], HISTAMINE):
-        lost.append(f"histamine {old['histamine']} > {new['histamine']}")
+        lost.append("histamine milder")
     if milder(old["lactose"], new["lactose"], LACTOSE):
         lost.append(f"lactose {old['lactose']} > {new['lactose']}")
     if lost:
         return "LOST", ", ".join(lost) + (f" (gap: {', '.join(new['gap'])})" if new["gap"] else "")
-    if old["gap"] and not new["gap"]:
-        return "GAP GONE", f"{', '.join(old['gap'])} is now {rated(new)}"
-    if gone := old["swaps"] - new["swaps"]:
-        return "SWAP LOST", ", ".join(sorted(gone))
+    if gone := set(old["gap"]) - set(new["gap"]):
+        return "GAP GONE", ", ".join(sorted(gone))
     weaker = [f"{t} only may" for t in sorted(old["contains"] & new["may"] - new["contains"])]
     weaker += [f"-may {t}" for t in sorted(old["may"] - new["may"] - new["contains"])]
-    return ("WEAKER", ", ".join(weaker)) if weaker else None
-
-
-def rated(line: dict[str, Any]) -> str:
-    loads = [*sorted(line["contains"]), *(f"may {t}" for t in sorted(line["may"]))]
-    return ", ".join(
-        [
-            line["histamine"],
-            *([f"lactose {line['lactose']}"] if line["lactose"] != "None" else []),
-            *loads,
-        ]
-    )
+    if weaker:
+        return "WEAKER", ", ".join(weaker)
+    if swaps := old["swaps"] - new["swaps"]:
+        return "SWAP LOST", ", ".join(sorted(swaps))
+    # Another food on the line with the same load hides a lost one from the checks above.
+    if words := [w for w in re.findall(r"[^\W\d_]{4,}", old["name"]) if w not in new["name"]]:
+        return "NAME LOST", ", ".join(words)
+    return None
 
 
 def main() -> int:
@@ -269,7 +269,13 @@ def main() -> int:
         finally:
             run("git", "worktree", "remove", "--force", str(tree))
 
-    groups: dict[str, list[str]] = {"LOST": [], "GAP GONE": [], "WEAKER": [], "SWAP LOST": []}
+    groups: dict[str, list[str]] = {
+        "LOST": [],
+        "GAP GONE": [],
+        "WEAKER": [],
+        "SWAP LOST": [],
+        "NAME LOST": [],
+    }
     for line, old, new in pairs:
         if found := compare(old, new):
             groups[found[0]].append(f"  {line}\n      {found[1]}   [{old['name']} > {new['name']}]")
