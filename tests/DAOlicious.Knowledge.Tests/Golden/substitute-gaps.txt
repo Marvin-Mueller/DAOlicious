@@ -970,7 +970,6 @@ Fructose marshmallow fluff
 Fructose marshmallowcreme
 Fructose marshmallowfluff
 Fructose marshmellow
-Fructose mausespeck
 
 ## open: No substitute fixes Gluten for these entries yet.
 Gluten apfel schnecke
@@ -1635,13 +1634,7 @@ Lactose kottbullarsahnesauce
 Lactose kottbullarsahnesosse
 Lactose kottbullarsauce
 Lactose kottbullarsosse
-Lactose kakaolinse
 Lactose pancake
-Lactose puffer
-Lactose schoko linse
-Lactose schoko linsen
-Lactose schokoladelinse
-Lactose schokoladenlinse
 Lactose schokolinse
 Lactose scone
 Lactose smarties
@@ -2100,12 +2093,7 @@ Milk kottbullarsahnesauce
 Milk kottbullarsahnesosse
 Milk kottbullarsauce
 Milk kottbullarsosse
-Milk kakaolinse
 Milk pancake
-Milk schoko linse
-Milk schoko linsen
-Milk schokoladelinse
-Milk schokoladenlinse
 Milk schokolinse
 Milk scone
 Milk smarties
