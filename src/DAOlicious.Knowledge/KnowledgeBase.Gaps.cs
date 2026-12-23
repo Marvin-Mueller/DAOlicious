@@ -92,23 +92,26 @@ public sealed partial class KnowledgeBase
     private HistamineProfile? HistamineInDish(TraitMatch match, string canonicalName, string? rawText)
     {
         var histamine = HistamineOfName(canonicalName, match.Contains);
-        if (histamine is null or { Class: ToleranceClass.Avoid } || !match.Entries.Any(e => e.Foreign))
+        if (histamine is { Class: ToleranceClass.Avoid } || !match.Entries.Any(e => e.Foreign || NamesFish(e)))
         {
             return histamine;
         }
 
         // A German name with the foreign one behind it ("Lachs (Salmon)") is rated by the German one.
         var named = traits.Match(canonicalName);
-        if (!named.Entries.Any(e => e.Foreign))
-        {
-            return histamine;
-        }
+        var isForeign = named.Entries.Any(e => e.Foreign);
 
         // The parser drops what follows a comma, so how the fish is kept may stand in the line only ("salmon, smoked").
         if (named.Contains.HasFlag(FoodTraits.Fish)
-            && sighi.HistamineOfPreservedFish(rawText ?? string.Empty) is { Class: ToleranceClass.Avoid } kept)
+            && (KeptForeignFish(canonicalName, match) ?? (isForeign ? KeptForeignFish(rawText ?? string.Empty, match) : null))
+                is { Class: ToleranceClass.Avoid } kept)
         {
             return kept;
+        }
+
+        if (histamine is null || !isForeign)
+        {
+            return histamine;
         }
 
         if (allergenFree.AddsNothingForeign($"{canonicalName} {rawText}", FishNames(match)))
@@ -119,6 +122,9 @@ public sealed partial class KnowledgeBase
         // Without the fish the rest of the name may still be known ("Trout curry").
         return HistamineOfName(canonicalName, match.Contains & ~FoodTraits.Fish) is { Class: ToleranceClass.Avoid } rest ? rest : null;
     }
+
+    private HistamineProfile? KeptForeignFish(string text, TraitMatch match) =>
+        ForeignFishStates.KeyOf(text, FishNames(match), allergenFree) is { } key ? sighi.HistamineOf(key) : null;
 
     /// <summary>
     /// A line that names several fish ("trout or salmon") goes by the strictest, one nobody listed included.

@@ -121,8 +121,11 @@ public sealed partial class AllergenFreeFoods
         ArgumentNullException.ThrowIfNull(names);
         var own = names.SelectMany(n => n.Split(' ')).ToHashSet();
         return EveryWord(SpoonRegex().Replace(TraitMatcher.Fold(line), " "), word => own.Any(name => TraitMatcher.IsWithCuts(name, word))
-            || _foreignAddsNothing.Contains(word) || AddsNothing(word));
+            || AddsNothingForeign(word));
     }
+
+    /// <summary>The same for a single folded word that is no name.</summary>
+    internal bool AddsNothingForeign(string word) => _foreignAddsNothing.Contains(word) || AddsNothing(word);
 
     /// <summary>A French spoon; its "soupe" must not pass as a word of its own ("soupe de saumon").</summary>
     [GeneratedRegex(@"\b(?:cuilleres?|c) a (?:soupe|cafe|s|c)\b")]

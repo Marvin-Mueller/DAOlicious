@@ -143,6 +143,96 @@ public class ForeignFishNameTests
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(name, line));
     }
 
+    /// <summary>Recipe lines use the words for kept fish for everything around it, too: the fish is still fresh.</summary>
+    [Theory]
+    [InlineData("salmon fillets", "4 salmon fillets, salt and pepper to taste", KnowledgeGap.Unknown)]
+    [InlineData("salmon fillets", "4 salmon fillets (salt to taste)", KnowledgeGap.None)]
+    [InlineData("salmon", "400 g salmon, cooked in salted water", KnowledgeGap.Unknown)]
+    [InlineData("salmon", "2 salmon, salted to taste", KnowledgeGap.None)]
+    [InlineData("salmon", "500 g salmon, can be frozen", KnowledgeGap.Unknown)]
+    [InlineData("trout fillets", "2 trout fillets (you can use salmon)", KnowledgeGap.Unknown)]
+    [InlineData("trout fillets", "2 trout fillets (you can cut the salmon)", KnowledgeGap.Unknown)]
+    [InlineData("trout", "2 trout, rinsed and dried", KnowledgeGap.Unknown)]
+    [InlineData("trout", "2 trout, cleaned and dried", KnowledgeGap.None)]
+    [InlineData("trout", "2 trout, with smoked paprika", KnowledgeGap.Histamine)]
+    [InlineData("trout with smoked paprika", "2 trout with smoked paprika", KnowledgeGap.Histamine)]
+    [InlineData("salmon and smoked paprika", "salmon and smoked paprika", KnowledgeGap.Histamine)]
+    [InlineData("salmon with salted butter", "salmon with salted butter", KnowledgeGap.Histamine)]
+    [InlineData("salmon", "salmon (not smoked)", KnowledgeGap.Unknown)]
+    [InlineData("not smoked salmon", "200 g not smoked salmon", KnowledgeGap.Unknown)]
+    [InlineData("salmon", "200 g salmon (on sale)", KnowledgeGap.None)]
+    [InlineData("saumon et œufs", "saumon et œufs", KnowledgeGap.Unknown)]
+    public void WhatTheCookDoes_DoesNotKeepTheFish(string name, string line, KnowledgeGap expected)
+    {
+        Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(name, line)!.Histamine.Class);
+        Assert.Equal(expected, Kb.GapOf(name, line));
+    }
+
+    [Theory]
+    [InlineData("salmon", "200 g salmon (hot smoked)")]
+    [InlineData("trout", "2 trout, salted")]
+    [InlineData("smoked king salmon", "200 g smoked king salmon")]
+    [InlineData("small can salmon", "1 small can salmon")]
+    [InlineData("can pink salmon", "1 can pink salmon")]
+    [InlineData("salmon", "salmon, 1 can")]
+    [InlineData("dried cod", "100 g dried cod")]
+    [InlineData("salt sea bass", "200 g salt sea bass")]
+    [InlineData("saumon salé", "200 g saumon salé")]
+    [InlineData("truite fumée et citron", "truite fumée et citron")]
+    [InlineData("trout in vinegar", "trout in vinegar")]
+    [InlineData("smoked Lachs", "200 g smoked Lachs")]
+    [InlineData("œufs de saumon", "50 g œufs de saumon")]
+    public void KeptFish_IsToAvoid(string name, string line) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(name, line)!.Histamine.Class);
+
+    [Theory]
+    [InlineData("caviar", true)]
+    [InlineData("black caviar", true)]
+    [InlineData("can caviar", true)]
+    [InlineData("salmon caviar", true)]
+    [InlineData("caviar d'esturgeon", true)]
+    [InlineData("blinis with caviar", true)]
+    [InlineData("blinis au caviar", true)]
+    [InlineData("caviar, to serve", true)]
+    [InlineData("balsamic caviar", false)]
+    [InlineData("Balsamico-Caviar", false)]
+    [InlineData("caviar de légumes", false)]
+    [InlineData("caviar de betterave", false)]
+    [InlineData("caviar de lentilles", false)]
+    [InlineData("seaweed caviar", false)]
+    [InlineData("cowboy caviar", false)]
+    [InlineData("caviar lime", false)]
+    [InlineData("vegan caviar", false)]
+    public void Caviar_IsFishOnlyAsRoe(string name, bool isFish)
+    {
+        var profile = Kb.LookupProfile(name, $"50 g {name}");
+        Assert.Equal(isFish, profile?.Contains.HasFlag(FoodTraits.Fish) == true);
+        Assert.Equal(isFish, profile?.Histamine.Class == ToleranceClass.Avoid);
+        Assert.True(isFish || Kb.GapOf(name, $"50 g {name}") != KnowledgeGap.None);
+    }
+
+    [Theory]
+    [InlineData("gluten-free fish fingers", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("gluten free fish fingers", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("fish fingers sans gluten", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("vegetarian fish sauce", FoodTraits.Fish)]
+    [InlineData("sauce de poisson végétarienne", FoodTraits.Fish)]
+    [InlineData("kimchi without fish sauce", FoodTraits.Fish)]
+    [InlineData("kimchi sans poisson", FoodTraits.Fish)]
+    [InlineData("fish seasoning", FoodTraits.Fish)]
+    [InlineData("salmon rub", FoodTraits.Fish)]
+    [InlineData("épices pour poisson", FoodTraits.Fish)]
+    [InlineData("eel sauce", FoodTraits.Fish)]
+    public void ProductWithoutTheAllergen_DoesNotContainIt(string name, FoodTraits missing) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(name, $"200 g {name}").Contains & missing);
+
+    [Fact]
+    public void EelSauce_IsTheGlazeOfUnagiSauce()
+    {
+        var (eel, unagi) = (Matcher.Match("eel sauce"), Matcher.Match("unagi sauce"));
+        Assert.Equal((unagi.Contains, unagi.MayContain), (eel.Contains, eel.MayContain));
+    }
+
     [Theory]
     [InlineData("2 EL fish sauce")]
     [InlineData("2 tablespoons fish sauce")]

@@ -17,7 +17,7 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] SmokedPrefixes =
     [
         "räucher", "raeucher", "rauch", "geräuchert", "geraeuchert", "heissgeräuchert", "heißgeräuchert", "kaltgeräuchert",
-        "warmgeräuchert", "smoked", "fumé", "fumee",
+        "warmgeräuchert",
     ];
 
     /// <summary>Fish whose name only starts like a listed one: "Heringskönig" is John Dory.</summary>
@@ -68,8 +68,9 @@ public sealed partial class SighiProfileRepository
     ];
 
     /// <summary>
-    /// The same for English and French names [FNL], whole words only: "unsalted butter" salts no fish, and "fumet" is a
-    /// stock, not smoked. "Morue" is the salted cod of French kitchens, "lox" salmon cured in salt.
+    /// The same for English and French products [FNL], whole words only: "fumet" is a stock, not smoked. "Morue" is the
+    /// salted cod of French kitchens, "lox" salmon cured in salt. Words that only say how a fish is kept ("smoked",
+    /// "canned") need the words around them: <see cref="ForeignFishStates"/>.
     /// </summary>
     private static readonly (Regex Name, string Key)[] ForeignPreservedFish =
     [
@@ -77,10 +78,9 @@ public sealed partial class SighiProfileRepository
         (ForeignFishStock(), StockKey),
         (ForeignBreadedFish(), "tiefgekühlter fisch"),
         (ForeignPickledFish(), "fische in essig"),
-        (ForeignCannedFish(), "fischkonserven"),
         (ForeignDriedFish(), "getrocknete fische"),
         (ForeignSaltedFish(), CuredFishKey),
-        (ForeignSmokedFish(), SmokedFishKey),
+        (Kippers(), SmokedFishKey),
     ];
 
     [GeneratedRegex(@"\b(?:fish sauces?|sauces? (?:de )?poisson|nuoc[ -]?mam|nam pla)\b")]
@@ -92,20 +92,18 @@ public sealed partial class SighiProfileRepository
     [GeneratedRegex(@"\b(?:fish (?:fingers?|sticks?)|b[âa]tonnets? de poisson)\b")]
     private static partial Regex ForeignBreadedFish();
 
-    [GeneratedRegex(@"\b(?:pickled|(?:in|au) (?:vinegar|vinaigre))\b")]
+    [GeneratedRegex(@"\b(?:in|au) (?:vinegar|vinaigre)\b")]
     private static partial Regex ForeignPickledFish();
 
-    [GeneratedRegex(@"\b(?:canned|tinned|(?:can|tin)s?(?: of)?|en conserve|(?:en )?bo[iî]tes?(?: de)?)\b")]
-    private static partial Regex ForeignCannedFish();
-
-    [GeneratedRegex(@"\b(?:dried|stockfish|s[ée]ch[ée]e?s?)\b")]
+    [GeneratedRegex(@"\bstockfish\b")]
     private static partial Regex ForeignDriedFish();
 
-    [GeneratedRegex(@"\b(?:salted|salt|sal[ée]e?s?|morue|lox|caviar|roe|(?:œ|oe)ufs)\b")]
+    /// <summary>"Œufs" are eggs of a hen unless a fish follows.</summary>
+    [GeneratedRegex(@"\b(?:morue|lox|caviar|roe|(?:œ|oe)ufs? de (?:poisson|saumon|truite|lompe|lump|cabillaud|morue|hareng|brochet|mulet|capelan))s?\b")]
     private static partial Regex ForeignSaltedFish();
 
-    [GeneratedRegex(@"\b(?:kippers?|kippered|smoked|fum[ée]e?s?)\b")]
-    private static partial Regex ForeignSmokedFish();
+    [GeneratedRegex(@"\bkippers?\b")]
+    private static partial Regex Kippers();
 
     /// <summary>
     /// Fish cured raw with salt, sugar and herbs and left to ripen [CURED] ("Graved Lachs",
@@ -169,7 +167,7 @@ public sealed partial class SighiProfileRepository
 
     private static string? PreservedFishKey(string name) =>
         PreservedFish.FirstOrDefault(p => name.Contains(p.Part, StringComparison.Ordinal)).Key
-            ?? ForeignPreservedFish.FirstOrDefault(p => p.Name.IsMatch(name)).Key;
+            ?? ForeignPreservedFish.FirstOrDefault(p => p.Name.IsMatch(OtherCaviars.Respell(name, keepListed: false))).Key;
 
     /// <summary>
     /// True when the compound head is missing or is a cut filed under meat ("Fischfilet"): only
