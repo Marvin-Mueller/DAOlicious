@@ -66,6 +66,7 @@
   //   [GGA]  gesundheit.gv.at "Kreuzallergie"     [DAK] DAK "Kreuzallergie" table
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
   //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
+  //   [FNL]  English and French fish names: UK commercial designations, the list of the canton of Neuchâtel (see sources.md)
   //   [UNK]  Labels and recipes of foods whose name hides the allergen (see sources.md)
   //   [GAP]  Labels and lexicon entries of the gaps of the fourth accuracy audit (see sources.md)
   //   [BOR]  Plants, cakes and pastry named after an animal, milk or nut (see sources.md)
@@ -134,6 +135,9 @@
   //             in "Dinkelkuchen", a food of its own in "Strudel mit Dinkel"), "Whole" (a grain mostly cooked
   //             whole, like Grünkern: a food of its own unless the word goes on with flour). Without it the word is a food of its own (seitan, pasta) that
   //             keeps its gluten when the bake or the coating is swapped (KnowledgeBase.GrainSwaps.cs)
+  //   foreign   true = a name from another language ("salmon"), whose dishes the lists do not know: it answers for
+  //             allergens, and for histamine below the worst class, only when the line says nothing else but
+  //             amounts, cuts and ways of keeping ("foreignAddsNothing" in allergen-free.json)
   //   component true = only a part of the food its trait names (casein of milk): "ohne Kasein" leaves milk open, whey may remain
   //   notBefore words (by their start) that rule the entry out when one comes right after the key:
   //             "Butternuss" is a squash, "Butternuss Kekse" are not
@@ -1319,7 +1323,7 @@
 
     // ======================= Fish [EU] =======================
     { "key": "fisch",       "match": "part",   "contains": ["Fish"] },
-    { "key": "fischgewuerz","match": "part",   "note": "Spice mix for fish" },
+    { "key": "fischgewuerz","match": "part",   "note": "Spice mix for fish, also the English and French names (ForeignFishSpices.cs)" },
     { "key": "lachs",       "match": "part",   "contains": ["Fish"] },
     { "key": "lachsschinken","match": "part",  "contains": ["Meat", "Pork"], "note": "Pork loin, not fish" },
     { "key": "lachsforelle","match": "part",   "contains": ["Fish"] },
@@ -1535,6 +1539,120 @@
     { "key": "rouget",         "match": "cuts", "contains": ["Fish"] },
     { "key": "daurade",        "match": "part", "contains": ["Fish"] },
     { "key": "omble",          "match": "cuts", "contains": ["Fish"], "note": "Omble chevalier, a char" },
+    // English and French names on imported recipes and scanned labels [FNL]. "foreign": the dishes of those languages
+    // ("Salmon pie") are unknown, so the allergens count as checked only when the line says nothing else. "Sole" alone
+    // stays out, it is German for brine.
+    { "key": "fish",              "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "salmon",            "match": "prefix", "foreign": true, "contains": ["Fish"] },
+    { "key": "salmonell",         "match": "prefix", "note": "The bacteria in a note, no fish" },
+    { "key": "salmonberr",        "match": "prefix", "note": "A berry" },
+    { "key": "smoked salmon",     "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "raeucherlachs" },
+    { "key": "salmon trout",      "match": "word", "foreign": true, "contains": ["Fish"], "note": "Sea trout" },
+    { "key": "pike perch",        "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "smoked trout",      "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "raeucherforelle" },
+    { "key": "haddock",           "match": "part", "foreign": true, "contains": ["Fish"], "note": "Smoked in French and German; the fresh fish only in the English names below" },
+    { "key": "fresh haddock",     "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "haddock fillet",    "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "haddock fillets",   "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "fillet of haddock", "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "fillets of haddock", "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "trout",             "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "mackerel",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "herring",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "anchovy",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "anchovies",         "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "halibut",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "plaice",            "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "flounder",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "whitefish",         "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "monkfish",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "swordfish",         "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "catfish",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "codfish",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "fresh codfish",     "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "lingcod",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "sablefish",         "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "rockfish",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "redfish",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "bluefish",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "dogfish",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "stockfish",         "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "saltfish",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "lumpfish",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "whitebait",         "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "seabass",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "seabream",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "sea bass",          "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "striped bass",      "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "lemon sole",        "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "dover sole",        "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "sole",              "match": "beforeCut", "foreign": true, "contains": ["Fish"] },
+    { "key": "fillet of sole",    "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "fillets of sole",   "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "cod",               "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "hake",              "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "saithe",            "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "coley",             "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "pike",              "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "perch",             "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "carp",              "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "eel",               "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "eel sauce",         "match": "word", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Fish", "Alcohol", "Sesame"], "alternativesOf": "sojasauce", "note": "The same glaze as unagi sauce" },
+    { "key": "bream",             "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "mullet",            "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "whiting",           "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "sprat",             "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "kipper",            "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "lox",               "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "pilchard",          "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "saumon",            "match": "prefix", "foreign": true, "contains": ["Fish"] },
+    { "key": "saumon fume",       "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "raeucherlachs" },
+    { "key": "truite",            "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "truite fumee",      "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "raeucherforelle" },
+    { "key": "poisson",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "eglefin",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "aiglefin",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "maquereau",         "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "anchois",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "hareng",            "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "fletan",            "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "espadon",           "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "brochet",           "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "carrelet",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "anguille",          "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "maquereaux",        "match": "part", "foreign": true, "contains": ["Fish"] },
+    { "key": "morue",             "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "merlu",             "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "sandre",            "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "perche",            "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "raie",              "match": "cuts", "foreign": true, "contains": ["Fish"] },
+    { "key": "lieu noir",         "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "lieu jaune",        "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "filet de sole",     "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "filets de sole",    "match": "word", "foreign": true, "contains": ["Fish"] },
+    { "key": "caviar",            "match": "part", "foreign": true, "contains": ["Fish"], "note": "Only roe: OtherCaviars.cs respells the caviar of anything else" },
+    { "key": "caviar d aubergine", "match": "prefix", "contains": ["Nightshades"], "alternativesOf": "aubergine", "note": "Aubergine spread, like the other vegetables here" },
+    { "key": "aubergine caviar",  "match": "word", "contains": ["Nightshades"], "alternativesOf": "aubergine" },
+    { "key": "aubergines caviar", "match": "word", "contains": ["Nightshades"], "alternativesOf": "aubergine" },
+    { "key": "eggplant caviar",   "match": "word", "contains": ["Nightshades"], "alternativesOf": "aubergine" },
+    { "key": "caviar de poivron", "match": "prefix", "contains": ["Nightshades"] },
+    { "key": "caviar de tomate",  "match": "prefix", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "caviar de champignon", "match": "prefix", "contains": ["Mannitol"] },
+    { "key": "fish sauce",        "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "fischsauce" },
+    { "key": "sauce de poisson",  "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "fischsauce" },
+    { "key": "nuoc mam",          "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "fischsauce" },
+    { "key": "nam pla",           "match": "word", "foreign": true, "contains": ["Fish"], "alternativesOf": "fischsauce" },
+    { "key": "fish finger",       "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "fish fingers",      "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "fish stick",        "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "fish sticks",       "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "batonnet de poisson", "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "batonnets de poisson", "match": "word", "foreign": true, "contains": ["Fish", "Gluten", "Wheat"], "grain": "Breading" },
+    { "key": "shell fish",        "match": "word", "foreign": true, "may": ["Crustaceans", "Molluscs"] },
+    { "key": "shellfish",         "match": "part", "foreign": true, "may": ["Crustaceans", "Molluscs"], "note": "No fish" },
+    { "key": "code",              "match": "word", "note": "A number on a label, no cod" },
+    { "key": "haken",             "match": "word", "note": "The dough hook in a note, no hake" },
+    { "key": "carpe diem",        "match": "word", "note": "A brand of drinks, no carp" },
     // Roe, liver and spreads. Tarama is roe with breadcrumbs, often with milk or soy [FISH]
     { "key": "rogen",       "match": "suffix", "contains": ["Fish"] },
     // Roe of shellfish is no fish; the sea urchin is none of the allergens.
@@ -2152,7 +2270,12 @@
     { "key": "haselnussoel","match": "part",   "contains": ["TreeNuts", "Hazelnut"] },
     { "key": "mandeloel",   "match": "part",   "contains": ["TreeNuts", "Almond"] },
     { "key": "erdnussoel",  "match": "part",   "contains": ["Peanut"] },
-    { "key": "sesamoel",    "match": "part",   "contains": ["Sesame"] },
+    // Drizzled over the finished dish, pumpkin seed oil takes its place (SEED). Never for frying: it is a cold oil.
+    // No histamine fix: the list has no reading for sesame oil, so there is nothing the swap could settle.
+    { "key": "sesamoel",    "match": "part",   "contains": ["Sesame"],
+      "alternatives": [ { "toDisplay": "Kürbiskernöl", "toCanonical": "kürbiskernöl", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Sesame"], "notWhenDefining": true, "note": "Erst nach dem Kochen darüberträufeln, nie erhitzen. Schmeckt kräftig nussig und färbt grün, also sparsam beginnen." } ] },
+    // "Sesam-Öl" is the oil, not the seeds, which would get the seed swap. Whole word: not "Sesam-Ölsardinen".
+    { "key": "sesam oel",   "match": "word",   "contains": ["Sesame"], "alternativesOf": "sesamoel", "together": true },
     { "key": "sojaoel",     "match": "part",   "contains": ["Soy"] },
     { "key": "sojabohnenoel","match": "part",  "contains": ["Soy"] },
     { "key": "nussoel",     "match": "part",   "contains": ["TreeNuts"] },
@@ -2255,7 +2378,11 @@
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
+    // Swap in substitutions.json. "Sesam-Salz" as a whole word: "Sesam-Salzstangen" are wheat sticks.
     { "key": "gomasio",     "match": "part",   "contains": ["Sesame"] },
+    { "key": "gomashio",    "match": "part",   "contains": ["Sesame"], "alternativesOf": "gomasio" },
+    { "key": "sesamsalz",   "match": "word",   "contains": ["Sesame"], "alternativesOf": "gomasio" },
+    { "key": "sesam salz",  "match": "word",   "contains": ["Sesame"], "alternativesOf": "gomasio", "together": true },
     { "key": "hummus",      "match": "part",   "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "humus", "match": "word", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "hommus", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
