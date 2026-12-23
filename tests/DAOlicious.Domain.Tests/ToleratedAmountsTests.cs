@@ -113,4 +113,28 @@ public sealed class ToleratedAmountsTests
 
         Assert.Equal([12.5m, null, null], foods.Select(f => f.Grams));
     }
+
+    [Theory]
+    [InlineData("Clementine")]
+    [InlineData("Klementinen")]
+    public void Add_ReplacesTheFoodUnderAnotherSpellingOrPlural(string listed)
+    {
+        var before = Strict with { Tolerated = [listed, "Reis"] };
+
+        var after = ToleratedAmounts.Add(before, "klementine", 50);
+
+        Assert.Equal(["Reis", "klementine"], after.Tolerated);
+        Assert.True(after.Tolerates("klementine", 50));
+        Assert.False(after.Tolerates("klementine", 200));
+    }
+
+    [Fact]
+    public void SmallestAmount_Decides_WhenTwoSpellingsAreListed()
+    {
+        var person = Strict with { Tolerated = ["Clementine", "Klementine"], ToleratedUpTo = new Dictionary<string, int> { ["Klementine"] = 50 } };
+
+        Assert.True(person.Tolerates("clementine", 50));
+        Assert.False(person.Tolerates("clementine", 200));
+        Assert.False(person.Tolerates("clementine"));
+    }
 }

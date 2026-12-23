@@ -358,6 +358,11 @@ PlannedMeal
   recipeId: string
   recipeTitle: string
 
+PriorWord
+  grams: int?
+  refused: bool
+  word: string
+
 ProductLabelLine
   canonicalName: string
   nested: bool
@@ -510,6 +515,7 @@ TestPrior
   avoided: bool
   grams: int?
   listed: bool
+  others: PriorWord[]?
   refused: bool
 
 UnitSwapDto
