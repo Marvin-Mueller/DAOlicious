@@ -68,6 +68,9 @@ public sealed class ImportOutcome
     /// <summary>Returns true when the import succeeded.</summary>
     public bool IsSuccess => Kind == ResultKind.Success;
 
+    /// <summary>True when <see cref="MemoryGuard"/> stopped the process.</summary>
+    public bool StoppedForMemory => Message.Key == MemoryGuard.StoppedKey;
+
     /// <summary>ID of the imported recipe as reported by the pipeline, if known.</summary>
     public string? RecipeId { get; private init; }
 }

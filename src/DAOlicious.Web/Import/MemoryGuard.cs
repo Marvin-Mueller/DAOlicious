@@ -10,8 +10,14 @@ namespace DAOlicious.Web.Import;
 /// </summary>
 internal sealed class MemoryGuard(Func<long?> availableBytes, TimeSpan interval)
 {
+    /// <summary>Text key of a run stopped by the guard.</summary>
+    internal const string StoppedKey = "Import.Error.Memory";
+
     /// <summary>Below this the web app's own code no longer stays in memory.</summary>
     internal const long MinAvailableBytes = 32L * 1024 * 1024;
+
+    /// <summary>Below this there is no time for a second reading.</summary>
+    internal const long CriticalBytes = 20L * 1024 * 1024;
 
     /// <summary>Low this many times in a row: a short peak that passes by itself stops nothing.</summary>
     internal const int LowReadings = 3;
@@ -28,8 +34,9 @@ internal sealed class MemoryGuard(Func<long?> availableBytes, TimeSpan interval)
         {
             while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
             {
-                low = availableBytes() < MinAvailableBytes ? low + 1 : 0;
-                if (low >= LowReadings)
+                var available = availableBytes();
+                low = available < MinAvailableBytes ? low + 1 : 0;
+                if (low >= LowReadings || available < CriticalBytes)
                 {
                     return true;
                 }
@@ -43,18 +50,11 @@ internal sealed class MemoryGuard(Func<long?> availableBytes, TimeSpan interval)
         return false;
     }
 
-    /// <summary>Calls <paramref name="stop"/> once memory stayed low; true when it did.</summary>
-    public async Task<bool> StopWhenLowAsync(Func<Task> stop, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(stop);
-        if (!await WaitUntilLowAsync(ct).ConfigureAwait(false))
-        {
-            return false;
-        }
-
-        await stop().ConfigureAwait(false);
-        return true;
-    }
+    /// <summary>
+    /// Cancels <paramref name="run"/> once memory stayed low, until the watch is disposed.
+    /// Dispose it before <paramref name="run"/>.
+    /// </summary>
+    public MemoryWatch Watch(CancellationTokenSource run) => new(this, run);
 
     /// <summary>The <c>MemAvailable</c> line of <c>/proc/meminfo</c> in bytes, or null.</summary>
     internal static long? ParseAvailable(IEnumerable<string> meminfo) =>
@@ -73,6 +73,39 @@ internal sealed class MemoryGuard(Func<long?> availableBytes, TimeSpan interval)
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return null;
+        }
+    }
+}
+
+/// <summary>The watch over one ingest process (<see cref="MemoryGuard.Watch"/>).</summary>
+internal sealed class MemoryWatch : IAsyncDisposable
+{
+    private readonly CancellationTokenSource _ended = new();
+    private readonly Task _watching;
+    private volatile bool _stopped;
+
+    public MemoryWatch(MemoryGuard guard, CancellationTokenSource run)
+    {
+        _watching = WatchAsync(guard, run);
+    }
+
+    /// <summary>True when the run was cancelled because memory ran out.</summary>
+    public bool Stopped => _stopped;
+
+    /// <inheritdoc/>
+    public async ValueTask DisposeAsync()
+    {
+        await _ended.CancelAsync().ConfigureAwait(false);
+        await _watching.ConfigureAwait(false);
+        _ended.Dispose();
+    }
+
+    private async Task WatchAsync(MemoryGuard guard, CancellationTokenSource run)
+    {
+        if (await guard.WaitUntilLowAsync(_ended.Token).ConfigureAwait(false))
+        {
+            _stopped = true;
+            await run.CancelAsync().ConfigureAwait(false);
         }
     }
 }

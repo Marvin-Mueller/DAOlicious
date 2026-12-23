@@ -216,8 +216,8 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         // --- Collect output with timeout ---
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeoutCts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
-        using var watchCts = CancellationTokenSource.CreateLinkedTokenSource(timeoutCts.Token);
-        var lowMemory = MemoryGuard.ForMachine.StopWhenLowAsync(timeoutCts.CancelAsync, watchCts.Token);
+        var memory = MemoryGuard.ForMachine.Watch(timeoutCts);
+        await using var watching = memory.ConfigureAwait(false);
 
         string stdout;
         string stderr;
@@ -232,8 +232,6 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 
             stdout = await stdoutTask.ConfigureAwait(false);
             stderr = await stderrTask.ConfigureAwait(false);
-            await watchCts.CancelAsync().ConfigureAwait(false);
-            _ = await lowMemory.ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -246,9 +244,9 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
                 // Process already exited — ignore.
             }
 
-            return ImportOutcome.Failed((await lowMemory.ConfigureAwait(false), ct.IsCancellationRequested) switch
+            return ImportOutcome.Failed((memory.Stopped, ct.IsCancellationRequested) switch
             {
-                (true, _) => new TextRef("Import.Error.Memory"),
+                (true, _) => new TextRef(MemoryGuard.StoppedKey),
                 (_, true) => new TextRef("Import.Error.Cancelled", timeoutSeconds),
                 _ => new TextRef("Import.Error.Timeout", timeoutSeconds),
             });
