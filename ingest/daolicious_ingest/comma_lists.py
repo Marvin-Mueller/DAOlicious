@@ -30,133 +30,23 @@ _PARTICIPLE_RE = re.compile(r"(?:un)?ge\w+(?:t|en)")
 
 # A piece that opens with one of these says something of the food in front of it:
 # "Hackfleisch, vom Rind", "Joghurt, ohne Zucker", "Kartoffeln, Sorte Charlotte".
-_NOTE_STARTS = (NOT_A_FOOD - {"etwas"}) | frozenset(
-    [
-        "ab",
-        "alternativ",
-        "als",
-        "am",
-        "an",
-        "auf",
-        "aus",
-        "bei",
-        "bis",
-        "bzw",
-        "ca",
-        "circa",
-        "davon",
-        "dazu",
-        "für",
-        "fuer",
-        "gemischt",
-        "im",
-        "in",
-        "inkl",
-        "inklusive",
-        "je",
-        "marke",
-        "max",
-        "min",
-        "mind",
-        "nur",
-        "oder",
-        "pro",
-        "sorte",
-        "statt",
-        "typ",
-        "vom",
-        "von",
-        "vor",
-        "wenn",
-        "wie",
-        "z",
-        "ersatzweise",
-        "evtl",
-        "eventuell",
-        "grösse",
-        "größe",
-        "klasse",
-        "qualität",
-    ]
-)
+_NOTE_START_WORDS = """
+    ab alternativ als am an auf aus bei bis bzw ca circa davon dazu ersatzweise eventuell evtl für
+    fuer gemischt grösse größe im in inkl inklusive je klasse marke max min mind nur oder pro
+    qualität sorte statt typ vom von vor wenn wie z
+"""
+_NOTE_STARTS = (NOT_A_FOOD - {"etwas"}) | frozenset(_NOTE_START_WORDS.split())
 # A word that alone names a part, a cut or a kind of the food in front of it, not a second food:
 # "Limetten, Saft", "Lachs, Filet", "Hackfleisch, Rind", "Schokolade, Zartbitter".
-_PARTS_OF_A_FOOD = frozenset(
-    [
-        "abrieb",
-        "bio",
-        "blatt",
-        "blätter",
-        "blättchen",
-        "brust",
-        "brüste",
-        "dip",
-        "eigelb",
-        "eiweiss",
-        "eiweiß",
-        "filet",
-        "filets",
-        "fleisch",
-        "fruchtfleisch",
-        "grün",
-        "hals",
-        "haut",
-        "huft",
-        "hüfte",
-        "julienne",
-        "kalb",
-        "keule",
-        "keulen",
-        "kern",
-        "kerne",
-        "knolle",
-        "knollen",
-        "körner",
-        "lamm",
-        "mark",
-        "nadeln",
-        "natur",
-        "nuggets",
-        "pulver",
-        "püree",
-        "rind",
-        "röschen",
-        "rücken",
-        "saft",
-        "samen",
-        "schale",
-        "schalen",
-        "schenkel",
-        "schnitzel",
-        "schulter",
-        "schwein",
-        "stange",
-        "stangen",
-        "steak",
-        "steaks",
-        "stiel",
-        "stiele",
-        "streifen",
-        "stück",
-        "stücke",
-        "tranche",
-        "tranchen",
-        "vollkorn",
-        "vollmilch",
-        "weisse",
-        "weiße",
-        "würfel",
-        "würfeli",
-        "würfelchen",
-        "zartbitter",
-        "zehe",
-        "zehen",
-        "zeste",
-        "zesten",
-        "zweig",
-        "zweige",
-    ]
-)
+_PART_WORDS = """
+    abrieb bio blatt blätter blättchen brust brüste dip eigelb eiweiss eiweiß filet filets fleisch
+    fruchtfleisch grün hals haut huft hüfte julienne kalb keule keulen kern kerne knolle knollen
+    körner lamm mark nadeln natur nuggets pulver püree rind röschen rücken saft samen schale schalen
+    schenkel schnitzel schulter schwein stange stangen steak steaks stiel stiele streifen stück
+    stücke tranche tranchen vollkorn vollmilch weisse weiße würfel würfeli würfelchen zartbitter
+    zehe zehen zeste zesten zweig zweige
+"""
+_PARTS_OF_A_FOOD = frozenset(_PART_WORDS.split())
 
 
 def listed_foods(text: str, name_of: Callable[[str], str]) -> str | None:
