@@ -15,18 +15,18 @@ public class NickelSalicylateSubstitutionTests
     private const string SalicylateCaveat = "Salicylatwerte schwanken stark";
 
     [Theory]
-    [InlineData("vollkorn spaghetti", "Vollkorn Spaghetti", "Helle Sorte (Weissmehl, Reis, Nudeln)")]
-    [InlineData("zartbitterschokolade", "Zartbitterschokolade", "Weisse Schokolade")]
-    [InlineData("milchschokolade", "Milchschokolade", "Weisse Schokolade")]
-    [InlineData("kuvertüre", "Kuvertüre", "Weisse Schokolade")]
-    [InlineData("hafermilch", "Hafermilch", "Reisdrink")]
-    [InlineData("soba", "Soba-Nudeln", "Reisnudeln")]
-    public void NickelLines_GetALowNickelSwap_MarkedLessCertain(string canonical, string text, string swapName)
+    [InlineData("vollkorn spaghetti", "Vollkorn Spaghetti", "Helle Sorte (Weissmehl, Reis, Nudeln)", false)]
+    [InlineData("zartbitterschokolade", "Zartbitterschokolade", "Weisse Schokolade", false)]
+    [InlineData("milchschokolade", "Milchschokolade", "Weisse Schokolade", false)]
+    [InlineData("kuvertüre", "Kuvertüre", "Weisse Schokolade", false)]
+    [InlineData("hafermilch", "Hafermilch", "Reisdrink", false)]
+    [InlineData("soba", "Soba-Nudeln", "Reisnudeln", true)] // the list rates buckwheat, not rice noodles
+    public void NickelLines_GetALowNickelSwap_MarkedLessCertain(string canonical, string text, string swapName, bool fixesHistamine)
     {
         var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == swapName);
 
         Assert.True(swap.Fixes!.Traits.HasFlag(FoodTraits.Nickel));
-        Assert.False(swap.Fixes.Histamine);
+        Assert.Equal(fixesHistamine, swap.Fixes.Histamine);
         Assert.Contains(NickelCaveat, swap.Note, StringComparison.Ordinal);
     }
 
