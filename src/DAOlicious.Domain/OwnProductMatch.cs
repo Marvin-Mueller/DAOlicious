@@ -5,8 +5,9 @@ namespace DAOlicious.Domain;
 /// not suit (ADR 0032): "Laktosefreie Milch" for a scanned "Vollmilch". Stricter than
 /// <see cref="ScannedProductLines"/>, because the answer names the kept product instead: the item's
 /// main word must be what the scanned product is ("Milch" is not in "Milchschokolade" or in
-/// "Keks mit Milch"), while the claims it is bought for ("laktosefrei", "vegan") need not be on
-/// the scanned one. Pure.
+/// "Keks mit Milch"), while the claims it is bought for ("laktosefrei", "vegan", "bio") need not be
+/// on the scanned one. A word after it that is not known to only describe it speaks against a match
+/// ("Butter Croissant"): naming nothing is better than naming the wrong thing. Pure.
 /// </summary>
 public static class OwnProductMatch
 {
@@ -17,7 +18,22 @@ public static class OwnProductMatch
     private static readonly HashSet<string> Connectors =
         new(["MIT", "OHNE", "IN", "IM", "AUS", "AN", "AUF", "F\u00DCR", "ZUM", "ZUR", "VON"], StringComparer.Ordinal);
 
-    private static readonly string[] ClaimStems = ["VEGAN", "VEGETARISCH", "PFLANZLICH"];
+    private static readonly string[] ClaimStems = ["VEGAN", "VEGETARISCH", "PFLANZLICH", "BIOLOGISCH"];
+
+    /// <summary>Words behind the main word that describe it; any other could be the food it is only an ingredient of.</summary>
+    private static readonly HashSet<string> Descriptions = new(
+        [
+            "UHT", "ESL", "PAST", "PASTEURISIERT", "HOMOGENISIERT", "HALTBAR", "FRISCH", "FETTARM", "ENTRAHMT", "LIGHT",
+            "NATUR", "NATURE", "CLASSIC", "KLASSISCH", "ORIGINAL", "MILD", "FEIN", "EXTRA", "UNGESALZEN", "GESALZEN",
+            "GERIEBEN", "GEHACKT", "PASSIERT", "GEMAHLEN", "GESCHNITTEN", "SCHEIBEN", "STREICHZART", "VANILLE", "ERDBEERE",
+        ],
+        StringComparer.Ordinal);
+
+    /// <summary>Foods that name their flavour behind them: "Butterkeks Vollmilch" is no milk.</summary>
+    private static readonly string[] FlavouredKinds =
+        ["KEKS", "KEKSE", "SCHOKOLADE", "SCHOGGI", "RIEGEL", "WAFFEL", "WAFFELN", "PRALINEN", "PUDDING", "GLACE", "CHIPS", "PIZZA", "TOAST"];
+
+    private const string Vowels = "AEIOUY\u00C4\u00D6\u00DC";
 
     private static readonly string[] FreeEndings = ["FREI", "FREIE", "FREIER", "FREIES", "FREIEN", "FREIEM"];
 
@@ -42,9 +58,31 @@ public static class OwnProductMatch
         var words = MainPart(ScannedProductLines.Words(item))
             .Where(w => w.Length >= ScannedProductLines.MinWordLength && !IsClaim(w))
             .ToList();
-        return words.Count > 0
-            && words.TrueForAll(w => product.Exists(p => p == w || (w.Length >= MinCompoundEnd && p.EndsWith(w, StringComparison.Ordinal))));
+        var last = words.ConvertAll(w => product.FindLastIndex(p => IsWordOrItsEnd(p, w)));
+        return last.Count > 0
+            && !last.Contains(-1)
+            && product[(last.Max() + 1)..].TrueForAll(OnlyDescribes)
+            && !product[..last.Max()].Where((_, i) => !last.Contains(i)).Any(IsFlavouredKind);
     }
+
+    /// <summary>
+    /// Whether the product word is the item's word or a compound of it. What stands in front must
+    /// have a vowel to be a word of its own: "VOLLMILCH" is milk, "SCHWEIN" is no "WEIN".
+    /// </summary>
+    private static bool IsWordOrItsEnd(string productWord, string word) =>
+        productWord == word
+        || (word.Length >= MinCompoundEnd
+            && productWord.EndsWith(word, StringComparison.Ordinal)
+            && productWord[..^word.Length].Any(Vowels.Contains));
+
+    private static bool OnlyDescribes(string word) =>
+        word.Length < ScannedProductLines.MinWordLength
+        || word.Any(char.IsDigit)
+        || Descriptions.Contains(word)
+        || IsClaim(word);
+
+    private static bool IsFlavouredKind(string word) =>
+        Array.Exists(FlavouredKinds, k => word.EndsWith(k, StringComparison.Ordinal));
 
     /// <summary>The words before the first connector; all of them when the name starts with one.</summary>
     private static List<string> MainPart(List<string> words)
@@ -54,6 +92,7 @@ public static class OwnProductMatch
     }
 
     private static bool IsClaim(string word) =>
-        Array.Exists(ClaimStems, s => word.StartsWith(s, StringComparison.Ordinal))
+        word == "BIO"
+        || Array.Exists(ClaimStems, s => word.StartsWith(s, StringComparison.Ordinal))
         || Array.Exists(FreeEndings, s => word.EndsWith(s, StringComparison.Ordinal));
 }

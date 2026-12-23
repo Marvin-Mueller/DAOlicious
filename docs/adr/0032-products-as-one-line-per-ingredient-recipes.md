@@ -211,5 +211,9 @@ When a scanned product is Red, the web answer names the household's own product 
 item 4: the own product is rated from its stored label for the same people and is named only when it is
 Green without a "may contain" note that concerns them. A product typed by hand has no label, so the app
 says nothing about it. "Same kind" compares main words (`OwnProductMatch`): "laktosefreie Milch" for a
-scanned "Vollmilch", never for "Milchschokolade" or "Keks mit Milch". Products of other households or
+scanned "Vollmilch", not for "Milchschokolade", "Alpenmilch Schokolade" or "Keks mit Milch". A word
+behind the main word counts against a match unless it is known to only describe it ("Vollmilch UHT"),
+so an unknown brand or variety behind it names nothing. Two limits stay: a food outside the short list
+of those that name their flavour behind them ("Butterkeks Vollmilch") and a compound of another kind
+("Erdnussbutter" for "Butter") still match; the row shows the product by name. Products of other households or
 from Open Food Facts at large are not suggested.
