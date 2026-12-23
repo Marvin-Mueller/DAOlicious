@@ -613,3 +613,33 @@ def test_a_unit_typed_small_is_no_food(line: str) -> None:
 def test_the_size_or_kind_of_a_pack_is_no_food(size: str) -> None:
     assert parse_ingredient(f"Reis und 1 Dose Mais ({size})").name == "reis und mais"
     assert parse_ingredient(f"Reis und 1 Dose ({size}) Mais").name == "reis und mais"
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Brot ohne Hefe + Lachs", "brot ohne hefe mit lachs"),
+        ("Brot ohne Hefe plus Lachs", "brot ohne hefe mit lachs"),
+        ("Brot ohne Hefe sowie Lachs", "brot ohne hefe mit lachs"),
+        ("Brot ohne Hefe+Lachs", "brot ohne hefe mit lachs"),
+        ("Brot ohne Hefe + 100 g Lachs", "brot ohne hefe mit lachs"),
+        ("Brot ohne Hefe und 100 g Lachs", "brot ohne hefe mit lachs"),
+        ("Brot ohne Hefe u. 100 g Lachs", "brot ohne hefe mit lachs"),
+        ("Milch ohne Laktose sowie Lachs", "milch ohne laktose mit lachs"),
+        ("Brot ohne Hefe und Salz + Lachs", "brot ohne hefe und salz mit lachs"),
+        ("Brot ohne Hefe + Lachs + Tomaten", "brot ohne hefe mit lachs und tomaten"),
+        ("Reis + Brot ohne Hefe + Lachs", "reis und brot ohne hefe mit lachs"),
+        ("Suppe mit oder ohne Fleisch + Lachs", "suppe mit oder ohne fleisch mit lachs"),
+        # These may go on with what is left out.
+        ("Brot ohne Hefe und Lachs", "brot ohne hefe und lachs"),
+        ("Kekse ohne Ei u. Milch", "kekse ohne ei u. milch"),
+        ("Milch ohne Laktose u. Lachs", "milch ohne laktose u. lachs"),
+        # Here nothing is left open.
+        ("Brot (ohne Hefe) + Lachs", "brot und lachs"),
+        ("Brot ohne Hefe mit Reis + Lachs", "brot ohne hefe mit reis und lachs"),
+        ("Lachs + Brot ohne Hefe", "lachs und brot ohne hefe"),
+    ],
+)
+def test_one_more_food_is_not_left_out(line: str, name: str) -> None:
+    """The knowledge base reads "ohne Hefe und Lachs" as two foods the bread is made without."""
+    assert parse_ingredient(line).name == name

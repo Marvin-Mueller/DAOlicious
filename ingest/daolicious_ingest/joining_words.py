@@ -13,22 +13,22 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from itertools import pairwise
+from typing import NamedTuple
 
 from daolicious_ingest.amount_and_unit import take_amount
 from daolicious_ingest.comma_lists import SHARE_NOTE, is_lactose_free_note, lactose_free_food
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
+from daolicious_ingest.open_exclusions import AND, COMMA, is_and, join_word
 from daolicious_ingest.prepared_states import HOW, drop_trailing_state
 from daolicious_ingest.spellings import form_in_front
-
-_AND = " und "
 
 # "u. a." and "u. U." are abbreviations of their own. Without spaces only a plus between two
 # words joins foods, not the one of a name like "B12+D3". A capital "Plus" is part of a product
 # name ("Becel Plus Margarine").
 _JOINER_RE = re.compile(
     r"(?:(?<=[^\W_])|(?<=[-).%]))"
-    r"(?:(?P<and>\s+(?:und|&)\s+)"
+    r"(?:\s+(?:und|&)\s+"
     r"|\s+(?:\+|(?-i:plus)|sowie|u)\s+|(?<!\bu\.)\s+u\.(?!\s*[a-zäöü]\.)\s*"
     r"|(?<=[^\W\d_]{3})\+(?=[^\W\d_]{3}))",
     re.IGNORECASE,
@@ -174,6 +174,12 @@ class _Piece:
     ends_with_note: bool = False
 
 
+class _Joined(NamedTuple):
+    joiner: str
+    food: str
+    has_amount: bool
+
+
 def joined_with_und(text: str) -> str:
     """Write every joining word between two foods of *text* as "und".
 
@@ -192,31 +198,34 @@ def joined_with_und(text: str) -> str:
         what = _read(piece, in_front=before, food_in_front=food_in_front, has_capitals=has_capitals)
         food_in_front = what.foods[-1] if what.foods else food_in_front
         read.append(what)
-    if all(joiners) and not any(_loses_amount(piece, before) for before, piece in pairwise(pieces)):
+    has_amount = [False, *(_loses_amount(piece, before) for before, piece in pairwise(pieces))]
+    if all(map(is_and, joiners)) and not any(has_amount):
         return text
 
-    foods: list[tuple[str, str]] = []  # each with the joiner in front of it
+    foods: list[_Joined] = []
     states: dict[int, str] = {}
     in_purpose = False
-    for joiner, piece, what in zip([_AND, *joiners], pieces, read, strict=True):
-        if in_purpose and _goes_on_with_purpose(piece, by_und=joiner is not None):
+    for joiner, piece, what, own in zip([AND, *joiners], pieces, read, has_amount, strict=True):
+        if in_purpose and _goes_on_with_purpose(piece, by_und=is_and(joiner)):
             continue
         in_purpose = what.has_purpose
-        foods += [(joiner or _AND if i == 0 else _AND, food) for i, food in enumerate(what.foods)]
+        in_front = [joiner, *(COMMA for _ in what.foods)]
+        foods += [_Joined(j, food, own) for j, food in zip(in_front, what.foods, strict=False)]
         if what.state and foods:
             states[len(foods) - 1] = what.state
     return _written(foods, states) or text
 
 
-def _written(foods: list[tuple[str, str]], states: dict[int, str]) -> str:
+def _written(foods: list[_Joined], states: dict[int, str]) -> str:
     joined = ""
-    for i, (joiner, food) in enumerate(foods):
+    for i, (joiner, food, has_amount) in enumerate(foods):
         # Read like the same food on a line of its own: a listed form ("Lachs, geräuchert") names
         # the food, any other state goes, because its comma would cut off the food behind it.
         stated = form_in_front(f"{food}, {states[i]}") if i in states else food
         written = food if stated.startswith(food) else stated
         named = _OR_IN_FRONT_RE.sub("", written)  # "zum Ablöschen, oder Rotwein"
-        joined += (joiner if named == written else " oder ") + named if joined else named
+        word = join_word(joined, joiner, has_amount=has_amount) if named == written else " oder "
+        joined += word + named if joined else named
     return joined
 
 
@@ -225,25 +234,24 @@ def _goes_on_with_purpose(piece: str, *, by_und: bool) -> bool:
     return bool(_ALSO_FOR_RE.fullmatch(piece) or (by_und and _ALSO_TO_RE.fullmatch(piece)))
 
 
-def _split(text: str) -> tuple[list[str], list[str | None]]:
-    """The pieces of *text* outside brackets, and each joiner: "und" as written, else None."""
+def _split(text: str) -> tuple[list[str], list[str]]:
+    """The pieces of *text* outside brackets, and each joiner as written."""
     pieces: list[str] = []
-    joiners: list[str | None] = []
+    joiners: list[str] = []
     start = 0
     for match in _JOINER_RE.finditer(text):
         before = text[: match.start()]
         if before.count("(") > before.count(")"):
             continue
-        written_and = match["and"]
         ahead = take_amount(text[match.end() :])[2]
         if (
-            not written_and
+            not is_and(match[0])
             and _ENDS_WITH_FRUIT_PART_RE.search(before)
             and _FRUIT_PART_OF_RE.match(ahead)
         ):
             continue
         pieces.append(text[start : match.start()])
-        joiners.append(written_and)
+        joiners.append(match[0])
         start = match.end()
     return [*pieces, text[start:]], joiners
 
@@ -383,7 +391,7 @@ def _food_of(text: str, what: _Piece) -> str:
             # What is no size is another food: "1 Glas (Rotwein) Essig".
             choices = [one for one in inside if one and not _is_no_food(one)] + choices
             return _with_choices(food, choices)
-        return _AND.join(filter(None, [*inside, *choices]))
+        return AND.join(filter(None, [*inside, *choices]))
     if purpose := _PURPOSE_RE.match(text):
         what.has_purpose = True
         return _food_of(text[purpose.end() :].lstrip(" :"), what)  # "Für die Sauce: Tomaten"

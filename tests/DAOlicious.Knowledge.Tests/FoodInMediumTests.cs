@@ -377,6 +377,14 @@ public class FoodInMediumTests
         Assert.Equal([first, ", ", last], notes);
     }
 
+    /// <summary>Behind an "ohne" ingest writes the joining word as "mit".</summary>
+    [Theory]
+    [InlineData("Brot ohne Hefe + 1 Pck. (glutenfrei) Nudeln")]
+    [InlineData("Brot ohne Hefe sowie 1 Pck. (glutenfrei) Nudeln")]
+    [InlineData("Brot ohne Hefe mit (glutenfrei) Nudeln")]
+    public void Notes_StayWithTheFoodBehindAnExclusion(string raw) =>
+        Assert.Equal([", ", " (glutenfrei), "], FoodNotes.Of("brot ohne hefe mit nudeln", raw, ["brot", "nudeln"]));
+
     [Theory]
     [InlineData("nudeln in salzwasser und lachs", "Nudeln (glutenfrei) in Salzwasser + Lachs", false)]
     [InlineData("nudeln in salzwasser und tofu", "Nudeln in Salzwasser + 1 Pck. (glutenfrei) Tofu", true)]

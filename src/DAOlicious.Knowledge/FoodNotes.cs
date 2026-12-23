@@ -95,7 +95,7 @@ public static partial class FoodNotes
 
     /// <summary>
     /// Every word of the name in the line, or null when one is not there. Ingest writes "+", "sowie"
-    /// and other joining words as "und", so for an "und" any of them counts.
+    /// and other joining words as "und", behind an "ohne X" as "mit", so for those any of them counts.
     /// </summary>
     private static List<WrittenWord>? Locate(string canonicalName, string rawText)
     {
@@ -106,7 +106,8 @@ public static partial class FoodNotes
         var isBehindJoiner = false;
         for (var i = 0; i < words.Count; i++)
         {
-            var isJoiner = words[i].Value is "und" or "&";
+            var isJoiner = words[i].Value is "und" or "&"
+                || (words[i].Value is "mit" && i + 1 < words.Count && !Precedes(text, "mit", words[i + 1].Value, end));
             var (at, length) = isJoiner && i + 1 < words.Count
                 ? JoinerBefore(text, words[i + 1].Value, end)
                 : (IndexOfWord(text, words[i].Value, end), words[i].Length);
@@ -121,6 +122,14 @@ public static partial class FoodNotes
         }
 
         return located;
+    }
+
+    /// <summary>Whether the line writes <paramref name="word"/> in front of <paramref name="next"/>.</summary>
+    private static bool Precedes(string text, string word, string next, int from)
+    {
+        var at = IndexOfWord(text, word, from);
+        var nextAt = IndexOfWord(text, next, from);
+        return at >= 0 && (nextAt < 0 || at < nextAt);
     }
 
     /// <summary>The joining word in front of <paramref name="next"/>; an empty one at the start when a comma joins the foods.</summary>
