@@ -34,8 +34,14 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        string[] parts = [.. FoodInMedium.Alternatives(
-            canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))];
+        var written = canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        // "lachs mit basilikum frisch oder geräuchert": two states of what is on the line, not two foods.
+        if (WithWord().IsMatch(canonicalName) && written.Skip(1).All(OnlyDescribes))
+        {
+            return null;
+        }
+
+        string[] parts = [.. FoodInMedium.Alternatives(written)];
         if (parts.Length < 2)
         {
             return null;

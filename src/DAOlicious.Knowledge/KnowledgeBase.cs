@@ -110,9 +110,9 @@ public sealed partial class KnowledgeBase(
     }
 
     /// <summary>
-    /// The strictest class with the mechanisms of all foods. Buying fresh forgives a class only when it helps every
-    /// food of it: fresh meat makes the almonds on it no better. Where nothing needs forgiving, the mark only says
-    /// what to buy fresh, so one food is enough.
+    /// The strictest class with the mechanisms of all foods. Buying fresh forgives "uncertain" only when it helps every
+    /// food of it: fresh meat makes the almonds on it no better. The other classes are never forgiven, so there the
+    /// mark only says what to buy fresh, and one food is enough.
     /// </summary>
     private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods)
     {
@@ -120,9 +120,9 @@ public sealed partial class KnowledgeBase(
         return new(
             worst,
             foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
-            worst == ToleranceClass.WellTolerated
-                ? foods.Any(h => h.FreshnessDependent)
-                : foods.Where(h => h.Class == worst).All(h => h.FreshnessDependent));
+            worst == ToleranceClass.Uncertain
+                ? foods.Where(h => h.Class == worst).All(h => h.FreshnessDependent)
+                : foods.Any(h => h.FreshnessDependent));
     }
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)

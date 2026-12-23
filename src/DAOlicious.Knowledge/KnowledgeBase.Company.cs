@@ -9,50 +9,87 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 public sealed partial class KnowledgeBase
 {
-    /// <param name="Ratings">The rating of every food of the name, null = nobody rated it.</param>
-    /// <param name="IsOpen">true = at least one of them has none, so "well tolerated" would hide it.</param>
-    private sealed record FoodsAtMit(IReadOnlyList<HistamineProfile?> Ratings, bool IsOpen);
-
     /// <summary>
     /// The histamine of a name with "mit": never milder than <paramref name="whole"/>, the rating of the
     /// name as one food. Null when a food has no rating and the others are well tolerated.
     /// </summary>
     private HistamineProfile? HistamineWithCompany(HistamineProfile? whole, string canonicalName, string? rawText)
     {
-        if (RatedAtMit(canonicalName, rawText) is not { } foods)
+        if (FoodsAtMit(canonicalName, rawText) is not { Count: > 0 } foods)
         {
             return whole;
         }
 
-        var rated = foods.Ratings.Append(whole).OfType<HistamineProfile>().ToList();
-        return rated.Count == 0 || (foods.IsOpen && rated.TrueForAll(h => h.Class == ToleranceClass.WellTolerated))
+        var rated = foods.Select(f => Lookup(f.Name, f.Text).Histamine).Append(whole).OfType<HistamineProfile>().ToList();
+        return rated.Count == 0 || (rated.TrueForAll(h => h.Class == ToleranceClass.WellTolerated) && foods.Any(IsUnrated))
             ? null
             : Worst(rated);
     }
 
     /// <summary>True when a food next to a "mit" has no histamine rating, also when another one warns.</summary>
     private bool HasUnratedFoodAtMit(string canonicalName, string? rawText) =>
-        RatedAtMit(canonicalName, rawText) is { IsOpen: true };
+        FoodsAtMit(canonicalName, rawText).Any(IsUnrated);
 
-    /// <summary>The foods in front of and behind every "mit"; null for a name without one or one the lists know.</summary>
-    private FoodsAtMit? RatedAtMit(string canonicalName, string? rawText)
+    /// <summary>The foods in front of and behind every "mit"; none for a name without one or one the lists know.</summary>
+    private IReadOnlyList<LineFood> FoodsAtMit(string canonicalName, string? rawText)
     {
         if (!WithWord().IsMatch(canonicalName) || IsKnownWhole(canonicalName)
             || SplitAtItsWords(canonicalName).ToList() is not { Count: > 0 } foods)
         {
-            return null;
+            return [];
         }
 
         // What the line says of the food in front ("Thunfisch (Dose) mit Mais") stands before its "mit".
         var written = Mit().Split(rawText ?? string.Empty, 2);
-        var named = foods
-            .SelectMany(f => WithItsPreparation(SaltedFish.AsReadIn(f.Name, canonicalName, IsFish))
-                .Select(name => (Name: name, Text: f.Added || written.Length < 2 ? name : written[0])))
-            .ToList();
-        return new(
-            named.ConvertAll(f => Lookup(f.Name, f.Text).Histamine),
-            named.Exists(f => IsUnrated(f.Name, f.Text)));
+        var last = foods[^1];
+        var stateAtTheEnd = PreparationWords.Split(last.Name).Words;
+        return [.. foods.Where(f => !f.Added || !FoodParts.IsOnly(f.Name)).SelectMany(FoodsOfPlace)];
+
+        IEnumerable<LineFood> FoodsOfPlace(FoodAtPlace place)
+        {
+            var choices = ChoicesOf(place.Name);
+
+            // Text that names both choices would let one answer for the other.
+            var hasOwnText = !place.Added && choices.Count == 1 && written.Length == 2;
+            return choices
+                .Select(choice => SaltedFish.AsReadIn(choice, canonicalName, IsFish))
+                .SelectMany(choice => WithItsPreparation(choice).Union(place == last ? [] : WithStateBehind(choice, stateAtTheEnd)))
+                .Select(name => new LineFood(name, hasOwnText ? written[0] : name));
+        }
     }
+
+    /// <summary>
+    /// "lachs oder jackfruit" next to a "mit": the last word, or the fish, would answer for both, so each is rated on
+    /// its own. "Frische oder getrocknete tomaten" are two states of one food, which stays whole.
+    /// </summary>
+    private IReadOnlyList<string> ChoicesOf(string food)
+    {
+        if (!food.Contains(Or, StringComparison.Ordinal) || IsKnownWhole(food))
+        {
+            return [food];
+        }
+
+        var choices = food.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (choices.Length < 2 || !Array.Exists(choices, OnlyDescribes))
+        {
+            return choices.Length < 2 ? [food] : FoodInMedium.Alternatives(choices);
+        }
+
+        // "lachs frisch oder geräuchert" keeps its states, "basilikum weisse oder grüne" would hide its food behind them.
+        return choices.Skip(1).All(OnlyDescribes) && PreparationWords.Split(food).Words.Count == 0
+            ? [string.Join(' ', choices[0].Split(' ').Reverse().SkipWhile(OnlyDescribes).Reverse())]
+            : [food];
+    }
+
+    private bool OnlyDescribes(string text) =>
+        text.Split(' ').All(word => PreparationWords.Describes(word) || allergenFree.AddsNothing(word, string.Empty));
+
+    /// <summary>
+    /// "rindfleisch mit rosmarin getrocknet": it is open whether the state at the end is said of the seasoning or of
+    /// the food in front, so that one is rated with it too.
+    /// </summary>
+    private IEnumerable<string> WithStateBehind(string food, IReadOnlyList<string> state) =>
+        state.Count == 0 ? [] : WithItsPreparation($"{food} {string.Join(' ', state)}");
 
     /// <summary>
     /// The food of a text that ends in what was done to it ("mehl gesiebt" → "mehl"), none when it names no food
@@ -106,8 +143,8 @@ public sealed partial class KnowledgeBase
         return foods;
     }
 
-    private bool IsUnrated(string food, string text) =>
-        SingleGap(food, text, text) is KnowledgeGap.Histamine or KnowledgeGap.Unknown;
+    private bool IsUnrated(LineFood food) =>
+        SingleGap(food.Name, food.Text, food.Text) is KnowledgeGap.Histamine or KnowledgeGap.Unknown;
 
     [GeneratedRegex(@"(?<!\S)mit(?!\S)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WithWord();

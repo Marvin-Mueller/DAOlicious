@@ -101,12 +101,13 @@ public class RecipeScorerRemainingTests
         Assert.False(fixes.RemovedTraits.HasFlag(FoodTraits.BirchPollenFoods));
     }
 
-    /// <summary>Fresh poultry makes the oat drink next to it no better; where nothing warns, the mark is only a hint to buy fresh.</summary>
+    /// <summary>Fresh poultry makes the oat drink next to it no better; where nothing is forgiven, the mark is only a hint to buy fresh.</summary>
     [Theory]
     [InlineData(ToleranceClass.WellTolerated, true, ToleranceClass.Uncertain, false, false)]
     [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.Uncertain, false, false)]
     [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.Uncertain, true, true)]
     [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.WellTolerated, false, true)]
+    [InlineData(ToleranceClass.Uncertain, true, ToleranceClass.Avoid, false, true)]
     [InlineData(ToleranceClass.WellTolerated, true, ToleranceClass.WellTolerated, false, true)]
     public void Combine_ForgivesOnlyWhenFreshHelpsEveryFoodOfTheWorstClass(
         ToleranceClass one, bool oneFresh, ToleranceClass other, bool otherFresh, bool expected)

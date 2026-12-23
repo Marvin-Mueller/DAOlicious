@@ -18,6 +18,9 @@ public class CompanyHistamineTests
           { "name": "Joghurt", "canonical_name": "joghurt", "category": "Dairy", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Buchweizen", "canonical_name": "buchweizen", "category": "Other", "class": "Uncertain", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Forelle", "canonical_name": "forelle", "category": "Fish", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Rindfleisch", "canonical_name": "rindfleisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Getrocknetes Fleisch", "canonical_name": "getrocknetes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Hackfleisch vorverpackt", "canonical_name": "hackfleisch vorverpackt", "category": "MeatEggs", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Alkohol", "canonical_name": "alkohol", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Kürbis mit Reis", "canonical_name": "kürbis mit reis", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
@@ -72,6 +75,12 @@ public class CompanyHistamineTests
     [InlineData("forelle mit blubber")]
     [InlineData("forelle gefüllt mit blubber")]
     [InlineData("rotwein mit blubber")]
+    [InlineData("forelle oder blubber mit reis")]
+    [InlineData("rotwein oder blubber mit basilikum")]
+    [InlineData("blubber oder tomaten mit karotte")]
+    [InlineData("blubber oder reis mit basilikum")]
+    [InlineData("reis mit blubber oder karotte")]
+    [InlineData("reis mit karotte oder blubber")]
     public void UnratedFood_LeavesAGap(string name) => Assert.True(IsOpen(name));
 
     /// <summary>The warning stands, and so does the gap: the other food could be worse.</summary>
@@ -84,7 +93,8 @@ public class CompanyHistamineTests
         Assert.True(IsOpen(name));
     }
 
-    /// <summary>A fresh pumpkin makes the carrot next to it no better, so "fresh" must not forgive the line.</summary>
+    /// <summary>A fresh pumpkin makes the carrot next to it no better, so "fresh" must not forgive the line. Next to
+    /// tomatoes nothing is forgiven anyway, so there the mark stays as the hint to buy the pumpkin fresh.</summary>
     [Theory]
     [InlineData("kürbis mit karotte", false)]
     [InlineData("kürbis mit basilikum", true)]
@@ -97,7 +107,10 @@ public class CompanyHistamineTests
     [InlineData("kürbis mit basilikum mit joghurt", false)]
     [InlineData("joghurt und kürbis", false)]
     [InlineData("joghurt oder kürbis", false)]
-    public void Freshness_CountsOnlyWhenEveryFoodOfTheWorstClassHasIt(string name, bool expected) =>
+    [InlineData("kürbis und tomaten", true)]
+    [InlineData("kürbis oder tomaten", true)]
+    [InlineData("kürbis mit tomaten", true)]
+    public void Freshness_ForgivesOnlyWhenEveryFoodOfTheWorstClassHasIt(string name, bool expected) =>
         Assert.Equal(expected, Kb.LookupProfile(name)?.Histamine.FreshnessDependent);
 
     /// <summary>The parser joins what stands behind a comma with "und", so the bare verb looks like a food.</summary>
@@ -114,6 +127,17 @@ public class CompanyHistamineTests
     [InlineData("gekocht")]
     [InlineData("zusammen")]
     [InlineData("nicht")]
+    [InlineData("erhitzt")]
+    [InlineData("erwärmt")]
+    [InlineData("mitgekocht")]
+    [InlineData("weiterverarbeitet")]
+    [InlineData("fertig gemixt")]
+    [InlineData("erneut verrührt")]
+    [InlineData("miteinander")]
+    [InlineData("anschliessend")]
+    [InlineData("zimmerwarm")]
+    [InlineData("bissfest")]
+    [InlineData("nicht mariniert")]
     public void Preparation_IsNoUnratedFood(string word)
     {
         foreach (var name in new[] { $"reis und {word} mit basilikum", $"reis {word} mit basilikum", $"reis mit basilikum {word}" })
@@ -146,7 +170,40 @@ public class CompanyHistamineTests
     [InlineData("gebäck")]
     [InlineData("gehacktem")]
     [InlineData("nudelgericht")]
+    [InlineData("geramont")]
+    [InlineData("gefrierobst")]
     public void FoodThatLooksLikeAPreparation_LeavesAGap(string food) => Assert.True(IsOpen($"reis mit {food}"));
+
+    /// <summary>Two states of one food are no choice between a food and one nobody knows.</summary>
+    [Theory]
+    [InlineData("frische oder getrocknete tomaten mit reis")]
+    [InlineData("rote oder gelbe tomaten mit reis")]
+    [InlineData("reis mit frischen oder passierten tomaten")]
+    [InlineData("tomaten mit reis gekocht oder roh")]
+    public void ChoiceOfStates_IsOneFood(string name)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Class(name));
+        Assert.False(IsOpen(name));
+    }
+
+    /// <summary>It is open which food a state at the end is said of, so the meat in front is rated with it too.</summary>
+    [Theory]
+    [InlineData("rindfleisch mit basilikum getrocknet", ToleranceClass.Avoid)]
+    [InlineData("reis mit rindfleisch mit basilikum getrocknet", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch mit basilikum frisch oder getrocknet", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch mit basilikum gehackt", ToleranceClass.Uncertain)]
+    [InlineData("rindfleisch mit basilikum gekocht", ToleranceClass.WellTolerated)]
+    public void StateAtTheEnd_CountsForTheMeatInFront(string name, ToleranceClass expected) => Assert.Equal(expected, Class(name));
+
+    [Theory]
+    [InlineData("tomaten mit schale")]
+    [InlineData("2 forellen mit kopf")]
+    [InlineData("rindfleisch mit knochen")]
+    [InlineData("reis mit tomaten mit haut")]
+    public void PartOfTheFood_IsNoUnratedFood(string name) => Assert.False(IsOpen(name));
+
+    [Fact]
+    public void PartOfAnUnratedFood_LeavesTheGap() => Assert.True(IsOpen("blubber mit schale"));
 
     [Theory]
     [InlineData("tomaten mit buchweizen")]

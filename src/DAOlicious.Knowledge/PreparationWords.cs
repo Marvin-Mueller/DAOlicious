@@ -22,8 +22,14 @@ internal static partial class PreparationWords
             end--;
         }
 
-        return (string.Join(' ', words[..end]), [.. words[end..].Where(w => !Joint().IsMatch(w)).Select(w => w.Trim(','))]);
+        List<string> said = [.. words[end..].Where(w => !Joint().IsMatch(w)).Select(w => w.Trim(','))];
+        return (string.Join(' ', words[..end]), [.. said.Where((w, i) => i == 0 || said[i - 1] != "nicht" || !ChangesTheFood(w))]);
     }
+
+    /// <summary>Whether the word, with or without its ending, says only what was done to a food ("getrocknete").</summary>
+    public static bool Describes(string word) =>
+        NutritionKnowledge.AdjectiveEndings.Prepend(string.Empty)
+            .Any(e => word.EndsWith(e, StringComparison.Ordinal) && Is(word[..^e.Length]));
 
     /// <summary>Whether the word makes another food of the one it belongs to, so it must stay with it.</summary>
     public static bool ChangesTheFood(string word) => Changing().IsMatch(word);
@@ -31,7 +37,7 @@ internal static partial class PreparationWords
     private static bool Is(string word) =>
         word.TrimEnd(',') is var bare && (HowWord().IsMatch(bare) || StrongParticiple().IsMatch(bare) || WeakParticiple().IsMatch(bare));
 
-    [GeneratedRegex("^(?:und|&|,)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(?:und|oder|&|,)$", RegexOptions.CultureInvariant)]
     private static partial Regex Joint();
 
     [GeneratedRegex(@"(?:eingelegt|eingemacht|mariniert|gebeizt|ger(?:ä|ae)uchert|gep(?:ö|oe)kelt|fermentiert|vergoren|gegoren|ges(?:ä|ae)uert|getrocknet|ged(?:ö|oe)rrt|gereift|konserviert|kandiert|paniert)$", RegexOptions.CultureInvariant)]
@@ -42,9 +48,11 @@ internal static partial class PreparationWords
     /// there: "mit Gehacktem" is meat.
     /// </summary>
     [GeneratedRegex("""
-        ^(?:zusammen|nicht|gut|fein|grob|leicht|kräftig|kurz|lang|schnell|langsam|warm|lauwarm|kalt|hei(?:ss|ß)|etwas|sehr|ganz|halb|dann|danach
+        ^(?:zusammen|nicht|fertig|gut|fein|grob|leicht|kräftig|kurz|lang|schnell|langsam|warm|lauwarm|kalt|hei(?:ss|ß)|etwas|sehr|ganz|halb|dann|danach
         |glatt|schaumig|cremig|steif|gründlich|vorsichtig|sorgfältig|locker|gleichmä(?:ss|ß)ig|direkt|gleich|sofort|bereits|schon|frisch|roh
-        |(?:gewürzt|gepfeffert|gesalzen|gezuckert)e[mnr]|klein|gro(?:ss|ß)|dünn|dick|weich|hart|scharf|knusprig|goldbraun|evtl\.?|eventuell|ggf\.?|abwechselnd|portionsweise|rundherum)$
+        |(?:gewürzt|gepfeffert|gesalzen|gezuckert)e[mnr]|klein|gro(?:ss|ß)|dünn|dick|weich|hart|scharf|mild|süss|süß|knusprig|goldbraun|evtl\.?|eventuell|ggf\.?|abwechselnd|portionsweise|rundherum
+        |miteinander|gemeinsam|zuerst|zunächst|zuletzt|anschlie(?:ss|ß)end|schlie(?:ss|ß)lich|nochmals?|erneut|wieder|vorher|separat|getrennt|extra|optional
+        |eiskalt|zimmerwarm|handwarm|gar|bissfest|weichgekocht|durch|darin|daran|darauf|darunter|darüber)$
         """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex HowWord();
 
@@ -63,13 +71,12 @@ internal static partial class PreparationWords
     [GeneratedRegex("""
         ^(?:
             (?:ab|an|auf|aus|bei|durch|ein|unter|über|um|vor|nach|zu|her|hin|da|dar|dazu|hinzu|zusammen|fertig|selbst|hoch|tief
-              |fein|grob|klein|hart|weich|warm|kalt|kurz|gut|leicht|frisch|halb|glatt){0,3}
-            ge(?!müse|flügel|rst|treide|würz(?!t$)|bäck|lee|lat|lb|birg|tränk|richt$|wicht$|iss|iß|ms)\p{L}{2,}t
+              |fein|grob|klein|hart|weich|warm|kalt|kurz|gut|leicht|frisch|halb|glatt|mit|weiter|wieder|gar|dick|dünn|gefrier){0,3}
+            (?:ge(?!ramont|heimrat|frier|müse|flügel|rst|treide|würz(?!t$)|bäck|lee|lat|lb|birg|tränk|richt$|wicht$|iss|iß|ms)\p{L}{2,}t|ver(?!mut|mout|vein|jus)\p{L}{2,}t|er(?:hitz|wärm|kalt|kält|weich|starr|gänz|setz|höh|neuer)e?t)
           | be(?:streu|streich|stäub|träufel|deck|leg|mehl|spritz|sprüh|netz|schicht|handel|pinsel|tupf|zucker|füll|reit|gleit|krön|feuchte)\p{L}*t
-          | ver(?!mut|mout|vein|jus)\p{L}{2,}t
           | (?:zer(?!vela)|ent(?!en|re)|über|unter|um)\p{L}{2,}t
           | \p{L}{2,}iert
-        )(?<!saft|wurst|brot|kraut|frucht|brust|extrakt|joghurt|jogurt|kompott|spinat|salat|gericht|fett|haut|hecht|biskuit|spekulat|zimt|konzentrat|sekt|sorbet)$
+        )(?<!saft|obst|most|kost|mett|wurst|brot|kraut|frucht|brust|extrakt|joghurt|jogurt|kompott|spinat|salat|gericht|fett|haut|hecht|biskuit|spekulat|zimt|konzentrat|sekt|sorbet)$
         """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex WeakParticiple();
 }
