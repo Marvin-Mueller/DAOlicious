@@ -45,16 +45,20 @@ public sealed class RecipeListViewTests
     [InlineData("?sort=zeit")]
     [InlineData("?sort=sterne")]
     [InlineData("?sort=saison")]
+    [InlineData("?have=reis")]
+    [InlineData("?pantry=1")]
     public void Order_PutsUncheckedBehindKnownSwaps(string query)
     {
         RecipeListItem[] recipes =
         [
-            new("unchecked", "Auflauf", "", Verdict.Yellow, false, [], TotalTimeMinutes: 20, Unchecked: ["Sumach"]),
-            new("swap", "Lasagne", "", Verdict.Yellow, false, [], TotalTimeMinutes: 20),
-            new("green", "Reispfanne", "", Verdict.Green, false, [], TotalTimeMinutes: 20),
+            new("unchecked", "Auflauf", "", Verdict.Yellow, false, [], TotalTimeMinutes: 20, CanonicalNames: ["reis"], Unchecked: ["Sumach"]),
+            new("swap", "Lasagne", "", Verdict.Yellow, false, [], TotalTimeMinutes: 20, CanonicalNames: ["reis"]),
+            new("green", "Reispfanne", "", Verdict.Green, false, [], TotalTimeMinutes: 20, CanonicalNames: ["reis"]),
         ];
 
-        Assert.Equal(["green", "swap", "unchecked"], View(query).Apply(recipes, NoExtras).Select(r => r.Id));
+        PantryItem[] pantry = [new(ShoppingList.KeyOf("Reis"), "Reis", [], "other", new DateOnly(2026, 1, 5))];
+
+        Assert.Equal(["green", "swap", "unchecked"], View(query).Apply(recipes, NoExtras, pantry: pantry).Select(r => r.Id));
     }
 
     [Fact]

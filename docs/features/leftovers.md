@@ -29,8 +29,8 @@ What exists:
 2. **Coverage is computed at runtime from stored names.** A word counts as "had" for a
    recipe when it matches one of its canonical names (`TasteRule.Matches`, the same rule as
    dislikes). Order: more words used first, then fewer missing defining ingredients
-   (`MainIngredients` not covered), then the usual fit order (Green before Yellow, then
-   title). Lines stamped `basic` at ingest ([features/budget.md](../features/budget.md): salt, pepper, oil, water, vinegar,
+   (`MainIngredients` not covered), then the usual fit order (Green before Yellow,
+   "Mit Anpassung" before "Ungeprüft", then title). Lines stamped `basic` at ingest ([features/budget.md](../features/budget.md): salt, pepper, oil, water, vinegar,
    sugar, flour, dried herbs, spices from the hand-kept `basics.json`) never count as
    missing; there is no second staple list. Until the stamp exists (stage 27b), 28b either
    ships the stamp first or waits for 27b. Pure, deterministic, no scoring and no
