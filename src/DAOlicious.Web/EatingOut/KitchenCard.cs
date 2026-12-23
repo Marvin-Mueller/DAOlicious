@@ -3,10 +3,15 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Web.EatingOut;
 
+/// <summary>One "leave out" line of the card.</summary>
+/// <param name="Text">The reviewed sentence.</param>
+/// <param name="Traces">"Not even traces" in the card's language when someone avoids those too, else null.</param>
+public sealed record KitchenCardLine(string Text, string? Traces);
+
 /// <summary>One person's part of the card: what to leave out for them.</summary>
 /// <param name="Name">Shown above the lines once the card has more than one part, else null.</param>
-/// <param name="Avoid">The reviewed "leave out" sentences for this person.</param>
-public sealed record KitchenCardPart(string? Name, IReadOnlyList<string> Avoid);
+/// <param name="Avoid">The "leave out" lines for this person.</param>
+public sealed record KitchenCardPart(string? Name, IReadOnlyList<KitchenCardLine> Avoid);
 
 /// <summary>A person on the card: the name staff read above their part, and their settings.</summary>
 public sealed record CardPerson(string Name, IntoleranceSettings Settings);
@@ -29,7 +34,7 @@ public sealed record KitchenCard(
     public bool IsEmpty => Parts.Count == 0 && Ask.Count == 0;
 
     /// <summary>Every "leave out" line of all parts, in card order.</summary>
-    public IEnumerable<string> Avoid => Parts.SelectMany(p => p.Avoid);
+    public IEnumerable<KitchenCardLine> Avoid => Parts.SelectMany(p => p.Avoid);
 
     /// <summary>The card for named people: one part per person with something to leave out.</summary>
     public static KitchenCard For(IReadOnlyList<CardPerson> people, CardLanguage language)
@@ -54,8 +59,9 @@ public sealed record KitchenCard(
         return Build(party, language, avoid.Count > 0 ? [new KitchenCardPart(null, avoid)] : []);
     }
 
-    private static List<string> AvoidLines(IReadOnlyList<IntoleranceSettings> party, CardLanguage language) =>
-        [.. AllergyCard.Compose(party).Where(i => i.Kind == CardItemKind.Avoid).Select(i => language[i.Key])];
+    private static List<KitchenCardLine> AvoidLines(IReadOnlyList<IntoleranceSettings> party, CardLanguage language) =>
+        [.. AllergyCard.Compose(party).Where(i => i.Kind == CardItemKind.Avoid)
+            .Select(i => new KitchenCardLine(language[i.Key], i.TracesToo ? language["traces"] : null))];
 
     private static KitchenCard Build(IReadOnlyList<IntoleranceSettings> party, CardLanguage language, IReadOnlyList<KitchenCardPart> parts)
     {
@@ -95,7 +101,7 @@ public sealed record KitchenCard(
 
                 foreach (var line in part.Avoid)
                 {
-                    _ = text.Append("• ").AppendLine(line);
+                    _ = text.Append("• ").Append(line.Text).AppendLine(line.Traces is null ? "" : $", {line.Traces}");
                 }
             }
 

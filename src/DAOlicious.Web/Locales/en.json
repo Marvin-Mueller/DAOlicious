@@ -822,7 +822,7 @@
   "People.SmallAmounts.Hint": "Below the threshold per serving. Without an amount it always counts. Test your own threshold.",
   "People.SmallAmounts.Trait": "A little {0} per serving is fine",
   "People.Traces": "Traces",
-  "People.Traces.Hint": "Counts for scanned products that say \"may contain\". Recipes stay the same.",
+  "People.Traces.Hint": "Counts when a scanned product says \"may contain\", and is named on the allergy card. Recipes stay the same.",
   "People.Traces.Trait": "{0}: avoid traces too",
   "People.CookedFine": "Cooked",
   "People.CookedFine.Hint": "Cooking makes many cross-allergens harmless. Celery, carrot, soy and spices always stay marked.",

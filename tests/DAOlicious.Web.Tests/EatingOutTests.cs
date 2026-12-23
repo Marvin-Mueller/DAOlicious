@@ -185,11 +185,28 @@ public sealed class EatingOutTests : ProfileHostTestBase
 
         var two = KitchenCard.For([robin, kim], en);
         Assert.Equal(["Robin", "Kim"], two.Parts.Select(p => p.Name));
-        Assert.Contains("(lactose)", Assert.Single(two.Parts[0].Avoid), StringComparison.Ordinal);
-        Assert.Contains(two.Parts[1].Avoid, line => line.Contains("(histamine)", StringComparison.Ordinal));
+        Assert.Contains("(lactose)", Assert.Single(two.Parts[0].Avoid).Text, StringComparison.Ordinal);
+        Assert.Contains(two.Parts[1].Avoid, line => line.Text.Contains("(histamine)", StringComparison.Ordinal));
         var text = two.ToText();
         Assert.Contains("Please leave out:\n\nRobin\n• ", text.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         Assert.Contains("\nKim\n• ", text.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Card_TracesToo_SaysSoUnderThatLineOnly()
+    {
+        var person = new IntoleranceSettings(false, false, true)
+        {
+            Avoid = FoodTraits.Hazelnut | FoodTraits.Lupin,
+            TracesToo = FoodTraits.Hazelnut,
+        };
+
+        var card = KitchenCard.For([person], Templates.Pick("en", "de"));
+
+        Assert.Equal(["not even traces"], card.Avoid.Select(l => l.Traces).OfType<string>());
+        var text = card.ToText().ReplaceLineEndings("\n");
+        Assert.Contains("• hazelnuts, not even traces\n", text, StringComparison.Ordinal);
+        Assert.Contains("• lupin\n", text, StringComparison.Ordinal);
     }
 
     [Fact]

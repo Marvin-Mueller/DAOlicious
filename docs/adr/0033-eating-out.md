@@ -121,3 +121,12 @@ adds others, but the choice lives in the address only (`fuer`, repeated) and nev
 "Today for". With more than one concerned person the "leave out" lines come in one part per
 person under their name; the questions are about the dish and stay one shared list. Pure
 logic in `EatingOut/CardParty.cs` and `KitchenCard`.
+
+## Addendum 2026-12-23: the card names traces
+
+Someone who avoids traces of an allergen too (`IntoleranceSettings.TracesToo`, ADR 0032
+item 6) needs the kitchen to know it. `CardItem.TracesToo` marks that allergen's line, and the
+card adds the reviewed words "not even traces" under it; other lines stay as they are, because
+people are strict for one allergen and relaxed for another. The "nuts" line takes over the
+switch of a single nut it stands for. Any such line also brings the question about separate
+preparation. The card asks, it does not promise: a kitchen may still say no.

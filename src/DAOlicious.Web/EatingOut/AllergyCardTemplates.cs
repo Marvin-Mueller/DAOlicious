@@ -23,7 +23,7 @@ public sealed class AllergyCardTemplates
     public static readonly IReadOnlyList<string> FixedKeys =
         [
             "name", "title", "intro.one", "intro.party", "intro.choice.one", "intro.choice.party",
-            "avoid.heading", "ask.heading", "thanks", "note", "note.choice",
+            "avoid.heading", "traces", "ask.heading", "thanks", "note", "note.choice",
         ];
 
     private static readonly Lazy<AllergyCardTemplates> SharedInstance = new(() => Parse(ReadEmbedded()));
