@@ -83,7 +83,7 @@ internal static partial class OfferedFreeWords
     /// <summary>The name and the line without the words that are only offered.</summary>
     public static (string Name, string Line) Drop(string canonicalName, string rawText)
     {
-        var line = DropFrom(rawText);
+        var line = DropFrom(rawText, CutOffIn(canonicalName));
         return (DropFrom(canonicalName, OfferedIn(rawText, line, line)), line);
     }
 
@@ -122,13 +122,23 @@ internal static partial class OfferedFreeWords
     public static IEnumerable<(string Name, string Line)> WithCertainExclusions(string canonicalName, string rawText) =>
         !OfferedExclusionRegex().IsMatch(rawText) && !OfferedExclusionRegex().IsMatch(canonicalName) ? [] :
         [
-            (InFrontOfOhneRegex().Replace(canonicalName, " "), InFrontOfOhneRegex().Replace(rawText, " ")),
-            (WithAddedFoods(canonicalName), WithAddedFoods(rawText)),
+            (InFrontOfOhneRegex().Replace(canonicalName, " "), InFrontOfOhneRegex().Replace(rawText, m => WithCutOff(m, " ", CutOffIn(canonicalName)))),
+            (WithAddedFoods(canonicalName, string.Empty), WithAddedFoods(rawText, CutOffIn(canonicalName))),
         ];
 
-    private static string WithAddedFoods(string text) =>
+    /// <summary>
+    /// The parser ends the food of "Nudeln oder je nach Wunsch glutenfreie Nudeln mit Speck" behind the "je". The line of
+    /// such a name keeps that word when it loses the offer: <see cref="FoodNotes"/> reads nothing from a line that
+    /// does not hold every word of the name, and the bacon stands only in the line.
+    /// </summary>
+    private static string CutOffIn(string canonicalName) => CutOfferRegex().IsMatch(canonicalName) ? " je " : string.Empty;
+
+    private static string WithCutOff(Match offer, string rest, string cutOff) =>
+        cutOff.Length > 0 && EachRegex().IsMatch(offer.Value) && !EachRegex().IsMatch(rest) ? rest + cutOff : rest;
+
+    private static string WithAddedFoods(string text, string cutOff) =>
         InFrontOfOhneRegex().Match(text) is { Success: true } offer
-            ? InFrontOfOhneRegex().Replace(text[..offer.Index] + JoinerBehindExclusionRegex().Replace(text[offer.Index..], " mit "), " ")
+            ? InFrontOfOhneRegex().Replace(text[..offer.Index] + JoinerBehindExclusionRegex().Replace(text[offer.Index..], " mit "), m => WithCutOff(m, " ", cutOff))
             : text;
 
     private static string DropBehindPick(string part, Dictionary<string, string> offered)
@@ -189,15 +199,15 @@ internal static partial class OfferedFreeWords
         }
     }
 
-    private static string DropFrom(string text)
+    private static string DropFrom(string text, string cutOff = "")
     {
         // Before the offers go: an offered "ohne Ei" ends where the line adds a food again ("ohne Ei inkl. Speck").
         var respelled = AddingWords.Respell(text);
         var whole = SharedFirstPartRegex().Replace(respelled, WithItsOwnEnd);
-        var chosen = OfferedChoiceRegex().Replace(whole, m => WithoutCertainty(m, whole));
+        var chosen = OfferedChoiceRegex().Replace(whole, m => WithCutOff(m, WithoutCertainty(m, whole), cutOff));
         var meant = NegatedRegex().Replace(chosen, " ");
-        var certain = InFrontRegex().Replace(meant, m => IsClear(m, meant) ? m.Value : " ");
-        var rest = BehindRegex().Replace(certain, m => IsAmount(m, certain) ? m.Value : " ");
+        var certain = InFrontRegex().Replace(meant, m => IsClear(m, meant) ? m.Value : WithCutOff(m, " ", cutOff));
+        var rest = BehindRegex().Replace(certain, m => IsAmount(m, certain) ? m.Value : WithCutOff(m, " ", cutOff));
         var tidy = rest == respelled ? text : Tidy(rest);
         return tidy.Length > 0 ? tidy : text;
     }
@@ -325,6 +335,12 @@ internal static partial class OfferedFreeWords
 
     [GeneratedRegex(@"(?<=(?:frei|vegan|isch|lich|felt))e[mnrs]?\z", RegexOptions.CultureInvariant)]
     private static partial Regex EndingRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})je\s+nach(?!\p{L})", Options)]
+    private static partial Regex EachRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})je(?!\p{L}|\s+nach(?!\p{L}))", Options)]
+    private static partial Regex CutOfferRegex();
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex SpacesRegex();

@@ -93,7 +93,8 @@ public sealed class OfferedNextToAddedTests
 
     /// <summary>
     /// Whatever joins the next food to an offered "ohne", the line is at least as strict as with a certain one, under every
-    /// name the parser may give it: the line itself, commas as "und", or only what stands in front of the comma.
+    /// name the parser may give it: the line itself, commas as "und", only what stands in front of the comma, or cut behind
+    /// the "je" of "oder je nach Wunsch".
     /// </summary>
     [Theory]
     [InlineData("in")]
@@ -126,7 +127,8 @@ public sealed class OfferedNextToAddedTests
         string[] offers = ["bei Bedarf", "auch", "nicht"];
         string[] foods = ["Sahne", "100 g Thunfisch", "Blubber"];
         string[] fronts = ["Butter, ", "Reis ("];
-        foreach (var (offer, food, front) in offers.SelectMany(o => foods.SelectMany(f => fronts.Select(a => (o, f, a)))))
+        (string, string)[] starts = [.. offers.SelectMany(o => fronts.Select(f => (o, f))), ("je nach Wunsch", "Butter oder ")];
+        foreach (var ((offer, front), food) in starts.SelectMany(s => foods.Select(f => (s, f))))
         {
             var (offered, certain) = (Line($"{offer} "), Line(string.Empty));
             foreach (var (name, plain) in Names(offered).Zip(Names(certain)))
@@ -150,7 +152,8 @@ public sealed class OfferedNextToAddedTests
         static string[] Names(string line)
         {
             var lower = CultureInfo.InvariantCulture.TextInfo.ToLower(line);
-            return [lower, lower.Replace(", ", " und ", StringComparison.Ordinal), lower.Split([',', '('])[0].Trim()];
+            string[] names = [lower, lower.Replace(", ", " und ", StringComparison.Ordinal), lower.Split([',', '('])[0].Trim()];
+            return lower.StartsWith("butter oder ", StringComparison.Ordinal) ? [.. names, lower.Split([" nach wunsch", " ohne"], StringSplitOptions.None)[0]] : names;
         }
     }
 
@@ -210,7 +213,30 @@ public sealed class OfferedNextToAddedTests
             {
                 Assert.True(Knowledge.LookupProfile(line, line)!.Contains.HasFlag(load), line);
             }
+
+            var cut = $"Reis oder je nach Wunsch veganer Reis {joiner} {food}";
+            Assert.True(Knowledge.LookupProfile("reis oder je", cut)!.Contains.HasFlag(load), cut);
         }
+    }
+
+    /// <summary>The parser cuts these names inside the offer; what stands behind it is only in the line.</summary>
+    [Theory]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Wunsch glutenfreie Nudeln mit Speck", FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Bedarf glutenfreie Nudeln mit Garnelen", FoodTraits.Gluten | FoodTraits.Crustaceans)]
+    [InlineData("mehl oder je", "Mehl oder je nach Wunsch glutenfreie Haferflocken und Eier", FoodTraits.Gluten | FoodTraits.Egg)]
+    [InlineData("sahne oder je", "200 g Sahne oder je nach Verträglichkeit laktosefreie Sahne mit Eiern", FoodTraits.Milk | FoodTraits.Egg)]
+    [InlineData("butter oder je", "Butter oder je nach Wunsch vegane Margarine und Thunfisch", FoodTraits.Milk | FoodTraits.Fish)]
+    [InlineData("reis oder je", "Reis oder je nach Wunsch ohne Zwiebeln inkl. Thunfisch", FoodTraits.Fish)]
+    [InlineData("butter oder je", "Butter oder je nach Bedarf vegane Butter & Sellerie", FoodTraits.Milk | FoodTraits.Celery)]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Wunsch glutenfreie Nudeln in Walnüsse", FoodTraits.Gluten | FoodTraits.Walnut)]
+    [InlineData("mehl oder je", "Mehl oder je nach Unverträglichkeit ohne Salz mit Käse", FoodTraits.Gluten | FoodTraits.Milk)]
+    [InlineData("nudeln oder je", "Nudeln oder je nach Wunsch glutenfreie Nudeln und Eier", FoodTraits.Gluten | FoodTraits.Egg)]
+    [InlineData("je", "200 g je nach Wunsch glutenfreie Nudeln mit Garnelen", FoodTraits.Gluten | FoodTraits.Crustaceans)]
+    [InlineData("nudeln je", "Nudeln, glutenfrei je nach Wunsch, mit Käse", FoodTraits.Gluten | FoodTraits.Milk)]
+    public void NameCutInsideTheOffer_KeepsWhatOnlyTheLineSays(string name, string line, FoodTraits loads)
+    {
+        Assert.Equal(loads, Knowledge.LookupProfile(name, line)!.Contains & loads);
+        Assert.NotEqual(KnowledgeGap.None, Knowledge.GapOf(name, line));
     }
 
     [Fact]

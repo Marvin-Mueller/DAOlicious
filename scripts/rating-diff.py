@@ -132,6 +132,8 @@ WORDINGS = (
     "{a}, gerne ohne Salz, {b}",
     "{a}, nicht ohne Salz + {b}",
     "{a} oder wahlweise vegane {a} und {b}",
+    "{a} oder je nach Wunsch glutenfreie {a} mit {b}",
+    "{a} oder je nach Bedarf ohne Salz und {b}",
 )
 HISTAMINE = ["WellTolerated", "Uncertain", "Avoid"]
 LACTOSE = ["None", "Low", "High"]
