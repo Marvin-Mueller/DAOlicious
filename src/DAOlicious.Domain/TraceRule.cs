@@ -1,8 +1,8 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// Grains with gluten other than wheat that a "may contain" statement names. The ingest stores them
-/// only when the statement can mean no further grain, so any of them rules wheat out.
+/// Grains with gluten other than wheat that a "may contain" statement names. Unless <see cref="Open"/>
+/// stands next to them the statement means no further grain, so any of them rules wheat out.
 /// </summary>
 [Flags]
 public enum GlutenGrains
@@ -18,6 +18,9 @@ public enum GlutenGrains
 
     /// <summary>Oats.</summary>
     Oats = 4,
+
+    /// <summary>The statement names a grain and leaves open which others it means ("rye and other cereals").</summary>
+    Open = 8,
 }
 
 /// <summary>
@@ -73,8 +76,24 @@ public static class TraceRule
     public static bool GlutenMayBeWheat(FoodTraits traces, GlutenGrains grains, IReadOnlyList<IntoleranceSettings> audience)
     {
         ArgumentNullException.ThrowIfNull(audience);
-        return traces.HasFlag(FoodTraits.Gluten) && !traces.HasFlag(FoodTraits.Wheat) && grains == GlutenGrains.None
+        return traces.HasFlag(FoodTraits.Gluten) && !traces.HasFlag(FoodTraits.Wheat) && (grains == GlutenGrains.None || grains.HasFlag(GlutenGrains.Open))
             && audience.Any(s => (s.EffectiveAvoid & (FoodTraits.Wheat | FoodTraits.Gluten)) == FoodTraits.Wheat);
+    }
+
+    /// <summary>
+    /// The same for someone who avoids rye but not gluten. A label that names wheat, barley or oats
+    /// alone means that grain.
+    /// </summary>
+    /// <param name="traces">Traits of the "may contain" list.</param>
+    /// <param name="grains">Grains the gluten is from, as the label names them.</param>
+    /// <param name="audience">The settings of the people of "Today for".</param>
+    public static bool GlutenMayBeRye(FoodTraits traces, GlutenGrains grains, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(audience);
+        var namesNoGrain = grains == GlutenGrains.None && !traces.HasFlag(FoodTraits.Wheat);
+        return traces.HasFlag(FoodTraits.Gluten) && !traces.HasFlag(FoodTraits.Rye)
+            && (namesNoGrain || grains.HasFlag(GlutenGrains.Open))
+            && audience.Any(s => (s.EffectiveAvoid & (FoodTraits.Rye | FoodTraits.Gluten)) == FoodTraits.Rye);
     }
 
     /// <summary>The same for a group: a trace concerns the group when it concerns anyone in it.</summary>

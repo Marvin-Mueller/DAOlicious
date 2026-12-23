@@ -45,6 +45,18 @@ internal static partial class SaltedFish
                 ? m.Groups["food"].Value
                 : m.Value);
 
+    /// <summary>
+    /// A food cut out of a name, as the whole name reads it: the "mit Pfeffer gewürzt" that shows the salt of "Lachs
+    /// gesalzen und mit Pfeffer gewürzt" to be the cook's is gone from "Lachs gesalzen und", so the salt goes too.
+    /// </summary>
+    /// <param name="food">The food that was cut out.</param>
+    /// <param name="name">The name it stood in.</param>
+    /// <param name="isFish">Tells whether a part of the name is fish.</param>
+    public static string AsReadIn(string food, string name, Func<string, bool> isFish) =>
+        SaltedRegex().IsMatch(food) && IsNamedIn(food, isFish) && !IsNamedIn(name, isFish)
+            ? SaltedRegex().Replace(food, string.Empty).Trim()
+            : food;
+
     /// <summary>Both words end alike; "mit gepfeffertem und gesalzenen Lachs" is common too.</summary>
     private static bool SaysTheSameFood(string first, string second) =>
         first.Equals(second, StringComparison.OrdinalIgnoreCase)

@@ -126,9 +126,10 @@ public sealed record RecipeOutputDto(
     /// 7 = lines a rating list does not know are flags too, with <c>gap</c> (ADR 0070);
     /// 8 = flags carry the heat state of pollen lines (ADR 0071);
     /// 9 = a flag carried from a household's homemade recipe names it in <c>via</c> (ADR 0073);
-    /// 10 = <c>gap</c> also says when nobody checked the allergens of a line (<c>allergens</c>, ADR 0070).
+    /// 10 = <c>gap</c> also says when nobody checked the allergens of a line (<c>allergens</c>, ADR 0070);
+    /// 11 = gluten flags say whether the grain is rye (trait <c>Rye</c>).
     /// </summary>
-    public const int CurrentFlagsVersion = 10;
+    public const int CurrentFlagsVersion = 11;
 }
 
 /// <summary>

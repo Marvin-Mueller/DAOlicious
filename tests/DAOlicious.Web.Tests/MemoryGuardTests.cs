@@ -12,9 +12,26 @@ public sealed class MemoryGuardTests
     public async Task MemoryStaysLow_StopsTheRun()
     {
         using var run = new CancellationTokenSource();
+        await using var watch = Guard(Low).Watch(run);
 
-        Assert.True(await Guard(Low).StopWhenLowAsync(run.CancelAsync, CancellationToken.None));
-        Assert.True(run.IsCancellationRequested);
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Task.Delay(TimeSpan.FromSeconds(30), run.Token));
+        Assert.True(watch.Stopped);
+    }
+
+    [Fact]
+    public async Task NearlyNothingLeft_StopsAtTheFirstReading()
+    {
+        var readings = 0;
+        var guard = new MemoryGuard(
+            () =>
+            {
+                readings++;
+                return MemoryGuard.CriticalBytes - 1;
+            },
+            TimeSpan.FromMilliseconds(1));
+
+        Assert.True(await guard.WaitUntilLowAsync(CancellationToken.None));
+        Assert.Equal(1, readings);
     }
 
     [Theory]
@@ -22,7 +39,6 @@ public sealed class MemoryGuardTests
     [InlineData(null, null, null)] // unknown, e.g. not on Linux
     public async Task NotLowLongEnough_RunGoesOn(long? first, long? second, long? then)
     {
-        using var run = new CancellationTokenSource();
         using var ended = new CancellationTokenSource();
         var readings = 0;
         var guard = new MemoryGuard(
@@ -37,7 +53,18 @@ public sealed class MemoryGuardTests
             },
             TimeSpan.FromMilliseconds(1));
 
-        Assert.False(await guard.StopWhenLowAsync(run.CancelAsync, ended.Token));
+        Assert.False(await guard.WaitUntilLowAsync(ended.Token));
+    }
+
+    [Fact]
+    public async Task RunEndedFirst_WatchEndsWithoutStoppingIt()
+    {
+        using var run = new CancellationTokenSource();
+        var watch = Guard(Enough).Watch(run);
+
+        await watch.DisposeAsync();
+
+        Assert.False(watch.Stopped);
         Assert.False(run.IsCancellationRequested);
     }
 

@@ -60,6 +60,7 @@ public sealed record ProductFacts(
 /// <param name="GlutenMayBeWheat">
 /// The label names traces of gluten without naming the grain, and someone avoids wheat only.
 /// </param>
+/// <param name="GlutenMayBeRye">The same for someone who avoids rye only.</param>
 public sealed record ProductAnswer(
     Verdict? Verdict,
     ProductState State,
@@ -68,7 +69,8 @@ public sealed record ProductAnswer(
     FoodTraits AvoidedTraces,
     IReadOnlyList<FlaggedIngredient> Lifted,
     FoodTraits CountedTraces = FoodTraits.None,
-    bool GlutenMayBeWheat = false)
+    bool GlutenMayBeWheat = false,
+    bool GlutenMayBeRye = false)
 {
     /// <summary>
     /// Label lines, as printed, whose histamine the lists know but whose allergens and lactose nobody
@@ -102,7 +104,11 @@ public sealed record ProductAnswer(
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(audience);
-        return Rate(facts, audience) with { GlutenMayBeWheat = TraceRule.GlutenMayBeWheat(facts.Traces, facts.TraceGrains, audience) };
+        return Rate(facts, audience) with
+        {
+            GlutenMayBeWheat = TraceRule.GlutenMayBeWheat(facts.Traces, facts.TraceGrains, audience),
+            GlutenMayBeRye = TraceRule.GlutenMayBeRye(facts.Traces, facts.TraceGrains, audience),
+        };
     }
 
     private static ProductAnswer Rate(ProductFacts facts, IReadOnlyList<IntoleranceSettings> audience)

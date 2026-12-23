@@ -22,7 +22,7 @@ public sealed partial class KnowledgeBase
         }
 
         var name = FoodInMedium.WithoutJoinedStates(SaltedFish.WithSeasoningJoined(canonicalName, IsFish));
-        var joined = JoinedFoods.Parts(name);
+        var joined = WithPreparationsAtTheirFood(JoinedFoods.Parts(name));
         return joined.Count == 0
             ? [.. FoodAndMedium(name).Select(f => f.Name)]
             : [.. joined.SelectMany(p => FoodAndMedium(p) is { Count: > 0 } foods ? foods.Select(f => f.Name) : [p])];
@@ -136,7 +136,13 @@ public sealed partial class KnowledgeBase
 
     /// <param name="Name">The food as the canonical name spells it.</param>
     /// <param name="Text">The name and what the line says of it ("nudeln (glutenfrei)").</param>
-    private sealed record LineFood(string Name, string Text);
+    private sealed record LineFood(string Name, string Text)
+    {
+        /// <summary>
+        /// What the histamine of the food is rated by when that is not its name alone: "tomaten" for "tomaten gehackt".
+        /// </summary>
+        public IReadOnlyList<string> Readings { get; init; } = [];
+    }
 
     /// <summary>
     /// "Speck getrocknet (vegan) in Milch" counts as answered by the bacon's name
@@ -240,8 +246,59 @@ public sealed partial class KnowledgeBase
     /// "Oliven mit Sardellen", "Oliven, gefüllt mit Sardellen", "Oliven und Räucherlachs": no food lies in the other, but a swap for
     /// one still leaves the other in the dish. None when the lists know the whole name.
     /// </summary>
-    private List<LineFood> FoodsSideBySide(string name) =>
-        [.. FoodsAtTheirPlace(name).Select(f => new LineFood(f.Name, f.Name))];
+    private List<LineFood> FoodsSideBySide(string name)
+    {
+        if (IsKnownWhole(name))
+        {
+            return [];
+        }
+
+        var foods = new List<LineFood>();
+        foreach (var part in JoinedFoods.Parts(name) is { Count: > 0 } parts ? parts : [name])
+        {
+            var places = SplitAtItsWords(part).ToList();
+            var stateAtTheEnd = places.Count > 1 ? PreparationWords.Split(places[^1].Name).Words : [];
+            foreach (var place in places)
+            {
+                // "rindfleisch und getrocknet mit reis": the part says what was done to the food in front of it.
+                if (foods is [.., var before] && PreparationWords.Split(place.Name) is { Food.Length: 0, Words: { Count: > 0 } said })
+                {
+                    foods[^1] = before with { Readings = [.. before.Readings.Union(Prepared(before.Name, said))] };
+                    continue;
+                }
+
+                IReadOnlyList<string> state = place == places[^1] ? [] : stateAtTheEnd;
+                foods.Add(new(place.Name, place.Name)
+                {
+                    Readings = [.. ChoicesOf(place.Name)
+                        .Select(choice => SaltedFish.AsReadIn(choice, name, IsFish))
+                        .SelectMany(choice => WithItsPreparation(choice).Union(WithStateBehind(choice, state)))],
+                });
+            }
+        }
+
+        return foods;
+    }
+
+    /// <summary>
+    /// "Tomaten mit Buchweizen in Öl": what lies in the oil is two foods side by side, and a swap for one leaves the
+    /// other in the dish. The cut of a food ("in Streifen vom Rind") brings nothing of its own.
+    /// </summary>
+    private List<LineFood> SplitFurther(List<LineFood> foods) =>
+        [.. foods.Where(f => !FoodInMedium.IsCutOfTheFood(f.Name))
+            .SelectMany(f => FoodsSideBySide(f.Name) is { Count: > 1 } several ? several : [f])];
+
+    private IEnumerable<string> ReadingsOf(LineFood food) =>
+        (food.Readings.Count > 0 ? food.Readings : WithItsPreparation(food.Name)).Prepend(food.Name).Distinct();
+
+    /// <summary>
+    /// Whether a food brings histamine of its own, read like in the rating (<see cref="FoodsAtMit"/>): "tomaten gehackt"
+    /// is no name the lists know, so by that name alone it would count as well tolerated. A food nobody rated does not
+    /// count here, its line has a gap whatever is swapped.
+    /// </summary>
+    private bool BringsHistamine(LineFood food) =>
+        ReadingsOf(food).Any(name => SingleProfile(name, name == food.Name ? food.Text : name)
+            is { Histamine.Class: not ToleranceClass.WellTolerated });
 
     // The filling verb goes with the "mit": "oliven gefüllt" is no name the lists know, so its olives would count as harmless.
     [GeneratedRegex(@"(?:^|[\s,(]+)(?:mit|(?:gefüllt|belegt|umwickelt|gespickt)(?:e[mnrs]?)?)(?=[\s,)]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -260,15 +317,30 @@ public sealed partial class KnowledgeBase
             return swap;
         }
 
-        var others = foods.Where(f => !isItsFood(f.Name) && !FoodInMedium.IsCutOfTheFood(f.Name))
-            .Select(f => SingleProfile(f.Name, f.Text)?.ToLoad()).OfType<IngredientLoad>().ToList();
+        var beside = foods.FindAll(f => !ReadingsOf(f).Any(isItsFood) && !FoodInMedium.IsCutOfTheFood(f.Name));
+        var others = beside.Select(f => SingleProfile(f.Name, f.Text)?.ToLoad()).OfType<IngredientLoad>().ToList();
         var left = fixes with
         {
-            Histamine = fixes.Histamine && others.All(o => o.Histamine == ToleranceClass.WellTolerated),
+            Histamine = fixes.Histamine && !beside.Exists(BringsHistamine),
             Lactose = fixes.Lactose && (keepLactose || others.All(o => o.Lactose == LactoseLoad.None)),
             Traits = others.Aggregate(fixes.Traits, (t, o) => t & ~(o.Contains | o.MayContain)),
         };
         return left == fixes || left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
+    }
+
+    /// <summary>
+    /// The same for histamine alone: "Tomaten mit Buchweizen" keeps its tomatoes when the buckwheat is swapped. The
+    /// traits of foods side by side are settled where the swap is built.
+    /// </summary>
+    private Substitution? LeavingOtherHistamine(Substitution swap, List<LineFood> foods, Func<string, bool> isItsFood)
+    {
+        var settlesTheLine = swap.Fixes is not { Histamine: true }
+            || foods.TrueForAll(f => ReadingsOf(f).Any(isItsFood) || !BringsHistamine(f));
+        return settlesTheLine ? swap : swap.Fixes switch
+        {
+            { Lactose: false, Traits: FoodTraits.None } => null,
+            var fixes => swap with { Fixes = fixes! with { Histamine = false } },
+        };
     }
 
     private bool IsKnownWhole(string canonicalName) =>

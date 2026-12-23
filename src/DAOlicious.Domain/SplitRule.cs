@@ -34,7 +34,7 @@ public sealed record SplitOffer(SplitPoint Point, IReadOnlyList<int> Affected, S
 
 /// <summary>
 /// Traits whose cross-contact matters (allergies): the EU allergens, the single tree nuts, the
-/// legumes, wheat, buckwheat and pine nuts, the same set a product label can name under "may contain" (ADR 0032 item 6), and the latex
+/// legumes, wheat, rye, buckwheat and pine nuts, the same set a product label can name under "may contain" (ADR 0032 item 6), and the latex
 /// cross-reactions, which no label names but which can be severe. One pot,
 /// one spoon and one board are never safe for them, so they never split (ADR 0076 item 3).
 /// </summary>
@@ -47,7 +47,7 @@ public static class AllergyTraits
         | FoodTraits.Mustard | FoodTraits.Lupin | FoodTraits.Sulphites
         | FoodTraits.Almond | FoodTraits.Hazelnut | FoodTraits.Walnut | FoodTraits.Cashew | FoodTraits.Pistachio
         | FoodTraits.Pecan | FoodTraits.BrazilNut | FoodTraits.Macadamia | FoodTraits.Legumes | LegumeKinds.All
-        | FoodTraits.Wheat | FoodTraits.Buckwheat | FoodTraits.PineNuts
+        | FoodTraits.Wheat | FoodTraits.Rye | FoodTraits.Buckwheat | FoodTraits.PineNuts
         | FoodTraits.LatexFruits;
 
     /// <summary>

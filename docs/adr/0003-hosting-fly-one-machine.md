@@ -25,8 +25,9 @@ enforces this.
   then `DOTNET_GCgen0size` (8 MB, Dockerfile) keeps .NET from sizing its youngest heap
   generation after the host's large CPU cache: the web app holds about 70 instead of 150 MB,
   the scorer 35 instead of 68 MB (measured with the demo data). Microsoft does not document
-  the setting, so measure again after a .NET major bump. `MemoryGuard` stops an ingest
-  process when available memory stays under 32 MB: an import fails, the app stays up.
+  the setting, so measure again after a .NET major bump. `MemoryGuard` stops an import
+  job or the market search when available memory stays under 32 MB, or at once under 20 MB:
+  the job fails, the app stays up. The demo household's setup after a start is not guarded.
 - Storage for photos/videos is tight: limit uploads, link videos.
 - Growing only with the maintainer's consent (cost).
 

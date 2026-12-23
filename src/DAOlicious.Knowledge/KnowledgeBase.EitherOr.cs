@@ -38,8 +38,17 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        string[] parts = [.. FoodInMedium.Alternatives(
-            canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))];
+        var written = canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        // "lachs mit basilikum frisch oder geräuchert": two states of what is on the line, not two foods. "In der dose oder
+        // tiefgekühlt" must be split, or what the food lies in and the state would be read as one medium. Not so with a food
+        // behind the medium ("mozzarella in scheiben mit tomaten frisch oder getrocknet"), whose states they are.
+        var isMediumOrState = FoodInMedium.NamesMedium(FoodInMedium.BehindLastMit(written[0])) && written.Skip(1).All(FoodInMedium.IsState);
+        if (WithWord().IsMatch(canonicalName) && written.Skip(1).All(OnlyDescribes) && !isMediumOrState)
+        {
+            return null;
+        }
+
+        string[] parts = [.. FoodInMedium.Alternatives(written)];
         if (parts.Length < 2)
         {
             return null;
@@ -110,7 +119,8 @@ public sealed partial class KnowledgeBase
     /// load, then the curated swaps of each alternative. "Check the label" candidates of an
     /// alternative are left out: they only clear that one alternative. With an unknown
     /// alternative ("tomate oder jackfruit") no pick is offered, as before the split:
-    /// the line keeps its unknown gap, and only the known parts' own swaps are listed.
+    /// the line keeps its unknown gap, and only the known parts' own swaps are listed. In "oliven mit reis oder
+    /// salami" the olives stay whatever the cook picks, so a swap of the salami does not settle their histamine.
     /// </summary>
     private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, string rawText, CookingContext context)
     {
@@ -122,8 +132,11 @@ public sealed partial class KnowledgeBase
         {
             Fixes = FixesOfPick(a, note),
         });
+        List<LineFood> inFront = WithWord().IsMatch(alternatives[0]) ? [.. FoodsSideBySide(alternatives[0]).SkipLast(1)] : [];
         var swaps = known
-            .SelectMany(a => SingleSubstitutions(a, a, context))
+            .SelectMany(a => SingleSubstitutions(a, a, context)
+                .Select(s => a == alternatives[0] ? s : LeavingOtherHistamine(s, inFront, _ => false)))
+            .OfType<Substitution>()
             .Concat(HasMeatOnlyAsAWhole(canonicalName, alternatives) ? SingleSubstitutions(canonicalName, canonicalName, context) : [])
             .Where(s => !s.LabelCheck)
             .Select(s => s with { FromCanonical = canonicalName });
