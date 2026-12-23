@@ -436,6 +436,9 @@ _WORDINGS = [
         "insgesamt 2 {f}",
         "Abtropfgewicht 240 g {f}",
         "Sorte {f}",
+        "Sorte {f} oder Vanille",
+        "Vanille oder Grösse {f}",
+        "Typ {f}, z.B. Vanille",
     ]
 ]
 
@@ -456,6 +459,17 @@ def test_no_wording_loses_a_food(joiner: str, wording: str) -> None:
                 if not named & {part.split()[-1] for part in parts}:
                     lost.append((written, name))
     assert not lost
+
+
+# The app has no department for these, so "no known department" does not mean "no food".
+@pytest.mark.parametrize(
+    "food", ["Pistazie", "Nougat", "Marzipan", "Tahini", "Dinkel", "Krevetten"]
+)
+@pytest.mark.parametrize("kind", ["Sorte", "Typ", "Grösse", "Klasse"])
+@pytest.mark.parametrize("wording", ["{} {} oder Vanille", "Vanille / {} {}", "{} {}"])
+def test_a_kind_that_is_a_food_stays(food: str, kind: str, wording: str) -> None:
+    name = parse_ingredient(f"Zucker und 100 g Eis ({wording.format(kind, food)})").name
+    assert parse_ingredient(food).name in name.split() or food.lower() in name.split()
 
 
 @pytest.mark.parametrize("note", ["bzw. mit", "gemahlen oder mit", "oder wenig", "(optional)"])
@@ -589,6 +603,10 @@ def test_a_unit_typed_small_is_no_food(line: str) -> None:
         "240 g Abtropfgewicht",
         "Füllmenge 400 g / Abtropfgewicht 240 g",
         "Typ 405",
+        "Typ W-700",
+        "Grösse XL",
+        "Grösse M-L",
+        "Klasse 1",
         "Sorte Charlotte",
     ],
 )

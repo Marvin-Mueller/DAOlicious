@@ -72,6 +72,7 @@ WORDINGS = (
     "Reis und 100 g {a} (ohne {b} oder wenig)",
     "Reis und 100 g {a} (dafür {b})",
     "Reis und 100 g {a} (je 2 {b})",
+    "Zucker und 100 g {a} (Sorte {b} oder Vanille)",
     "{a} ({b})",
     "1 Dose {a} (400 g), {b}",
     "1 Dose {a}, abgetropft",

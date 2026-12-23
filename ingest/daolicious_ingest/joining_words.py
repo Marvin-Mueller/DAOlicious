@@ -82,8 +82,15 @@ _SIZE_IN_FRONT_RE = re.compile(
 _MEASURE_RE = re.compile(
     r"(?:gramm|kilo(?:gramm)?|milliliter|mm|port(?:ion(?:en)?|\.)|personen)", re.I
 )
-# "Sorte Charlotte", "Typ 405", "Grösse M"
-_KIND_RE = re.compile(r"(?:gr(?:ö|oe)(?:ss|ß)e|sorte|klasse|typ)\s+([\w-]+)", re.IGNORECASE)
+# "Typ 405", "Grösse M", "Sorte Charlotte": a code or a listed potato or apple, because any other
+# word may be a food ("Eis, Sorte Pistazie").
+_KIND_RE = re.compile(
+    r"(?:gr(?:ö|oe)(?:ss|ß)e|sorte|klasse|typ)\s+"
+    r"(?:[a-z]{0,2}-?\d+[a-z]{0,2}|[a-z]|[smlx]+(?:-[smlx]+)?|i{2,3}"
+    r"|agria|annabelle|bintje|charlotte|laura|linda|nicola|sieglinde"
+    r"|boskoop|braeburn|elstar|jonagold)",
+    re.IGNORECASE,
+)
 
 # "etwas mehr", "noch etwas", "extra": an amount in words, when no food follows it.
 _VAGUE_RE = re.compile(
@@ -285,10 +292,8 @@ def without_purposes(text: str) -> str:
 def is_size(text: str) -> bool:
     """Whether *text* only says how much a pack holds or its kind: "Abtropfgewicht 240 g"."""
     text = text.strip()
-    if _PACK_NOTE_RE.fullmatch(text):
+    if _PACK_NOTE_RE.fullmatch(text) or _KIND_RE.fullmatch(text):
         return True
-    if kind := _KIND_RE.fullmatch(text):
-        return department_of(kind[1]) == OTHER
     opening = _SIZE_IN_FRONT_RE.match(text)
     if not opening:
         return False
