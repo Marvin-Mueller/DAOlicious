@@ -227,11 +227,11 @@ public sealed partial class DiaryEndpointTests
         // The fake ingest leaves the dish as it was, like a rating that failed.
         var page = await DishPageAsync(client, id);
         Assert.Contains("value=\"Erbsen\"", page, StringComparison.Ordinal);
-        Assert.Contains("nicht geklappt", page, StringComparison.Ordinal);
+        Assert.Contains("nzen hat gerade nicht geklappt", page, StringComparison.Ordinal);
 
         using var cleared = await PostDishAsync(client, id, ("food", "spaghetti"), ("food", "speck"), ("add", ""));
         Assert.Empty(drafts.PlateReviewOf(id)!.Added);
-        Assert.DoesNotContain("nicht geklappt", await DishPageAsync(client, id), StringComparison.Ordinal);
+        Assert.DoesNotContain("nzen hat gerade nicht geklappt", await DishPageAsync(client, id), StringComparison.Ordinal);
     }
 
     private static Task<ImportJob> RatedAgainAsync(WebApplicationFactory<Program> app, HttpResponseMessage added) =>
