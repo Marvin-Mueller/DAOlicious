@@ -183,7 +183,7 @@ public sealed partial class MealPlanEndpointsTests
     }
 
     [Fact]
-    public async Task Menu_PortionTakenOut_CountsWhoEatsTwice_AlsoInAWrittenVersion()
+    public async Task Menu_PortionTakenOut_CountsWhoEatsTwice_AndNoWrittenVersion()
     {
         _ = _people.Save(ProfileStore.DefaultId, "Luca", new IntoleranceSettings(false, false, true));
         var coconut = new SubstitutionDto("Kokosmilch", "Any", "Acceptable", "", Remaining: new LoadDto("WellTolerated", false, "None", [], []));
@@ -233,9 +233,12 @@ public sealed partial class MealPlanEndpointsTests
                 [pasta.Flags[0]], ["Laktosefreie Sahne nur leicht erwärmen."], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
         ];
         var written = await MenuPage(Days(0, 1));
-        Assert.Contains("nur leicht erwärmen", written, StringComparison.Ordinal);
-        // Its steps are its own, so the line says what to do.
-        Assert.Contains(takeOut, written[..written.IndexOf("menu-recipe__steps", StringComparison.Ordinal)], StringComparison.Ordinal);
+        // It replaces its lines for the whole table, so the recipe is adapted line by line instead.
+        Assert.DoesNotContain("nur leicht erwärmen", written, StringComparison.Ordinal);
+        Assert.Contains(takeOut, written[written.IndexOf("menu-recipe__steps", StringComparison.Ordinal)..], StringComparison.Ordinal);
+
+        _query.Setup("pasta", pasta with { SplitPicks = null });
+        Assert.Contains("nur leicht erwärmen", await MenuPage(Days(0, 1)), StringComparison.Ordinal);
     }
 
     [Fact]

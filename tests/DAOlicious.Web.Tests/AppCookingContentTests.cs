@@ -67,10 +67,10 @@ public sealed partial class AppCookingContentTests
         var (recipe, parameters) = SplitPasta(step: 2);
 
         var html = await RenderAsync(recipe, parameters);
-        var steps = html.Split("data-step>");
+        var steps = Whitespace().Replace(html, " ").Split("data-step>");
 
         Assert.DoesNotContain("data-cook-portion>", steps[1] + steps[2], StringComparison.Ordinal);
-        Assert.Contains("Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt. Für Robin: 75 g Kokosmilch statt Crème fraîche.", steps[3], StringComparison.Ordinal);
+        Assert.Contains("Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt. <span class=\"split-offer__portion\">Für Robin: 75 g Kokosmilch.</span>", steps[3], StringComparison.Ordinal);
         Assert.Contains("Die Portion für Lena abnehmen, bevor Oliven dazukommt.", steps[3], StringComparison.Ordinal);
         Assert.True(steps[3].IndexOf("data-cook-portion", StringComparison.Ordinal) < steps[3].IndexOf("cook-step__text", StringComparison.Ordinal));
         foreach (var screen in new[] { steps[1], steps[3] })
@@ -124,6 +124,9 @@ public sealed partial class AppCookingContentTests
         Assert.True(chrome.Focus);
         Assert.Equal(new ChromePress(CookChrome.TimerButton), Assert.Single(chrome.Actions).Action);
     }
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
 
     private static async Task<string> RenderAsync(RecipeDetail recipe, Dictionary<string, object?>? more = null)
     {

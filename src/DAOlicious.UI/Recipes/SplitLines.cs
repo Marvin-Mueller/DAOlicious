@@ -70,7 +70,15 @@ public static class SplitLines
     }
 
     /// <summary>"Für Robin: 50 g Laktosefreie Crème fraîche statt Crème fraîche." or "Für Robin: ohne Crème fraîche."</summary>
-    public static string PortionText(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor)
+    public static string PortionText(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor) =>
+        Portion(t, line, flag, split, factor, gets => t["Split.Portion.With", Names(split), gets, flag.DisplayName]);
+
+    /// <summary>"Für Robin: 50 g Laktosefreie Crème fraîche.", right under the line or the sentence that already names the original.</summary>
+    public static string PortionGets(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor) =>
+        Portion(t, line, flag, split, factor, gets => t["Split.Portion.Gets", Names(split), gets]);
+
+    private static string Portion(
+        Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor, Func<string, string> with)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(line);
@@ -85,7 +93,7 @@ public static class SplitLines
         var amount = line.Amount is > 0
             ? $"{Portions.FormatAmount(line.Amount.Value * factor * split.Share * measure.Ratio, measure.Unit)} {(measure.Unit is { Length: > 0 } unit ? unit + " " : "")}"
             : "";
-        return t["Split.Portion.With", Names(split), amount + portion.ToDisplay, flag.DisplayName];
+        return with(amount + portion.ToDisplay);
     }
 
     /// <summary>
@@ -124,22 +132,20 @@ public static class SplitLines
         return split.Point.Step >= 1 && split.Point.Step <= steps;
     }
 
-    /// <summary>What to take out before <paramref name="step"/> (1-based), one text per split line in list order.</summary>
-    /// <param name="t">Texts in the reader's language.</param>
+    /// <summary>The split lines whose portion is taken out before <paramref name="step"/> (1-based), in list order.</summary>
     /// <param name="lines">The recipe's lines.</param>
     /// <param name="marks">Per line, the flag it shows (<see cref="IngredientMarks.Match"/>).</param>
     /// <param name="splits">The picked splits per flag.</param>
     /// <param name="step">The step about to be cooked.</param>
-    /// <param name="factor">What the amounts are multiplied by.</param>
-    public static IEnumerable<string> TakeOutAt(
-        Texts t, IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<FlaggedIngredientDto?> marks,
-        IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> splits, int step, double factor) =>
+    public static IEnumerable<(RecipeIngredientDto Line, FlaggedIngredientDto Flag, PickedSplit Split)> TakenOutAt(
+        IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<FlaggedIngredientDto?> marks,
+        IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> splits, int step) =>
         from marked in lines.Index()
         let flag = marks[marked.Index]
         where flag is not null && splits.ContainsKey(flag)
         let split = splits[flag]
         where split.Point.Step == step
-        select TakeOutText(t, marked.Item, flag, split, factor);
+        select (marked.Item, flag, split);
 
     /// <summary>The affected people's names, as the split line and its portion name them.</summary>
     public static string Names(PickedSplit split)

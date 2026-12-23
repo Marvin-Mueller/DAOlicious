@@ -79,6 +79,8 @@ body:has(.cook) .tabbar { display: none; }
 }
 /* What to do before the step itself (a portion to take out): above the text and as readable. */
 .cook-step__note--first { margin: 0 0 var(--space-4); font: var(--type-body); color: var(--color-text); }
+.cook-step .shop-item__note--portion { align-items: flex-start; color: var(--color-text-2); }
+.cook-step .shop-item__note--portion .icon { margin-top: 0.15em; }
 .cook-step__note .icon { width: 1rem; height: 1rem; margin-top: 0.15em; }
 .cook-step__sub { margin: var(--space-8) 0 var(--space-1); }
 .cook-step__list .shop-item { font: var(--type-body); }

@@ -1885,6 +1885,7 @@
   "Split.Offer.Dish": "O bien: pon la porción de {0} en un molde pequeño aparte antes del paso {1}.",
   "Split.Offer.Serve": "O bien: sirve a {0} sin {1}.",
   "Split.Portion.With": "Para {0}: {1} en lugar de {2}.",
+  "Split.Portion.Gets": "Para {0}: {1}.",
   "Split.Portion.Without": "Para {0}: sin {1}.",
   "Split.Take.Pot": "Aparta la porción de {0} antes de añadir {1}.",
   "Split.Take.Dish": "Pon la porción de {0} en un molde pequeño aparte antes de añadir {1}.",

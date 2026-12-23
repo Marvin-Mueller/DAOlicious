@@ -170,13 +170,13 @@
         }
     }
 
-    // The step adds the line for everyone, so whoever cooks from paper reads it there. A written
-    // version has its own steps, the split's step number is the original's: its line says it.
+    // The step adds the line for everyone, so whoever cooks from paper reads it there.
     private bool SaidAtStep(PickedSplit split) =>
-        Entry.Written is null && SplitLines.SaidAtStep(split, Entry.Text.Instructions.Count);
+        SplitLines.SaidAtStep(split, Entry.Text.Instructions.Count);
 
     private IEnumerable<string> SplitsAt(int step) =>
-        Entry.Written is null ? SplitLines.TakeOutAt(T, Entry.Text.Ingredients, _marks, Entry.Splits, step, Entry.Factor) : [];
+        SplitLines.TakenOutAt(Entry.Text.Ingredients, _marks, Entry.Splits, step)
+            .Select(s => SplitLines.TakeOutText(T, s.Line, s.Flag, s.Split, Entry.Factor));
 
     private RenderFragment Ingredients => __builder =>
     {

@@ -85,16 +85,21 @@ test('Recipe: take a portion out for this recipe, list and shopping follow', asy
     await page.goto(`/recipe/${recipeId}/cook`);
     const prepared = page.locator('#schritt-0 .shop-item', { hasText: 'Crème fraîche' });
     await expect(prepared.locator('[data-cook-portion-line]')).toContainText(`Für ${robin}:`);
-    for (let step = 1; step <= 4; step++) {
-      await page.locator('.cook-step.is-current [data-cook-go]').last().click();
-      await expect(page.locator(`#schritt-${step}`)).toHaveClass(/is-current/);
-      await expect(page.locator(`#schritt-${step} [data-cook-portion]`)).toHaveCount(step === 4 ? 1 : 0);
+    const current = page.locator('.cook-step.is-current');
+    const note = current.locator('[data-cook-portion]');
+    // A long step takes several screens, so go by the label, not by the screen's number.
+    for (let screen = 1; !await current.locator('.cook-step__label', { hasText: 'Schritt 4' }).count(); screen++) {
+      await expect(note).toHaveCount(0);
+      await current.locator('[data-cook-go]').last().click();
+      await expect(page.locator(`#schritt-${screen}`)).toHaveClass(/is-current/);
     }
-    await expect(page.locator('#schritt-4 [data-cook-portion]')).toContainText(`Die Portion für ${robin} abnehmen, bevor Crème fraîche dazukommt.`);
-    await expect(page.locator('#schritt-4 .cook-step__text mark')).toHaveCount(0);
+    await expect(note).toHaveCount(1);
+    await expect(note).toBeInViewport();
+    await expect(note).toContainText(`Die Portion für ${robin} abnehmen, bevor Crème fraîche dazukommt.`);
+    await expect(current.locator('.cook-step__text mark')).toHaveCount(0);
     await expectNoHorizontalScroll(page);
     // The portion's substitute opens its sheet from the line.
-    await page.locator('#schritt-4 .cook-swap__open').first().click();
+    await current.locator('.cook-swap__open').first().click();
     await expect(page.locator('.swap-sheet:popover-open')).toContainText('Laktosefreie Crème fraîche');
     await page.keyboard.press('Escape');
 
@@ -136,8 +141,8 @@ test('Recipe: take a portion out for a dislike, the cooking mode says when', asy
     await expect(offer).toContainText('Für dieses Rezept gewählt.');
     await expectNoHorizontalScroll(page);
 
-    await page.goto(`/recipe/${recipeId}/cook#schritt-4`);
-    await expect(page.locator('#schritt-4 [data-cook-portion]')).toContainText(`Die Portion für ${lena} abnehmen`);
+    await page.goto(`/recipe/${recipeId}/cook`);
+    await expect(page.locator('.cook-step', { hasText: 'Schritt 4' }).locator('[data-cook-portion]')).toContainText(`Die Portion für ${lena} abnehmen`);
 
     await page.goto(`/recipe/${recipeId}`);
     await afterPost(page, () => offer.getByTestId('split-unpick').click());

@@ -1885,6 +1885,7 @@
   "Split.Offer.Dish": "Oder: d Portion für {0} vor em Schritt {1} i nes eigets chliis Förmli tue.",
   "Split.Offer.Serve": "Oder: für {0} ohni {1} arichte.",
   "Split.Portion.With": "Für {0}: {1} statt {2}.",
+  "Split.Portion.Gets": "Für {0}: {1}.",
   "Split.Portion.Without": "Für {0}: ohni {1}.",
   "Split.Take.Pot": "D Portion für {0} usenä, bevor {1} derzue chunnt.",
   "Split.Take.Dish": "D Portion für {0} i nes eigets chliis Förmli tue, bevor {1} derzue chunnt.",

@@ -1885,6 +1885,7 @@
   "Split.Offer.Dish": "Or: put the portion for {0} into its own small dish before step {1}.",
   "Split.Offer.Serve": "Or: serve it to {0} without {1}.",
   "Split.Portion.With": "For {0}: {1} instead of {2}.",
+  "Split.Portion.Gets": "For {0}: {1}.",
   "Split.Portion.Without": "For {0}: without {1}.",
   "Split.Take.Pot": "Take the portion for {0} out before {1} goes in.",
   "Split.Take.Dish": "Put the portion for {0} into its own small dish before {1} goes in.",
