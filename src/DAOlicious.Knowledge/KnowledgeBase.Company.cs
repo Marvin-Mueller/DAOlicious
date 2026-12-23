@@ -46,10 +46,14 @@ public sealed partial class KnowledgeBase
     private bool HasUnratedFoodAtMit(string canonicalName, string? rawText) =>
         FoodsAtMit(canonicalName, rawText).Any(IsUnrated);
 
-    /// <summary>The foods in front of and behind every "mit"; none for a name without one or one the lists know.</summary>
+    /// <summary>
+    /// The foods in front of and behind every "mit"; none for a name without one or one the lists know. One that also
+    /// leaves something out ("tomate ohne haut mit reis") is rated by <see cref="HistamineWithAdded"/>.
+    /// </summary>
     private IReadOnlyList<LineFood> FoodsAtMit(string canonicalName, string? rawText)
     {
         if (!WithWord().IsMatch(canonicalName) || IsKnownWhole(canonicalName)
+            || TraitMatcher.AddedApart(canonicalName) is not null
             || SplitAtItsWords(canonicalName).ToList() is not { Count: > 0 } foods)
         {
             return [];
