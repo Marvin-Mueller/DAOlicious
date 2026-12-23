@@ -63,6 +63,43 @@ public sealed class CookAlarmsTests
         Assert.Empty(changes.Known);
     }
 
+    [Fact]
+    public void WhatRingsForATimer_StaysKnown_WhileThePageRepeatsItsList()
+    {
+        var handedOver = Pasta with { By = CookAlarmBy.SystemAlarm };
+
+        var changes = CookAlarms.Plan([handedOver], [Pasta, Sauce], Now);
+
+        Assert.Empty(changes.Cancel);
+        Assert.Equal([Sauce], changes.Set);
+        Assert.Equal([handedOver, Sauce], changes.Known);
+        Assert.Equal([handedOver], CookAlarms.Plan([handedOver], [], Now).Cancel);
+    }
+
+    [Theory]
+    [InlineData(true, true, "1", "2")]
+    [InlineData(true, false, "1")]
+    [InlineData(false, true, "2")]
+    [InlineData(false, false)]
+    public void TheDeviceRingsOnly_ForTimersWhoseOwnWayIsHeard(bool notification, bool systemAlarm, params string[] ids)
+    {
+        CookAlarm[] known =
+        [
+            Pasta with { By = CookAlarmBy.Notification },
+            Sauce with { By = CookAlarmBy.SystemAlarm },
+            Pasta with { Id = "3" }, // nothing took it
+        ];
+
+        Assert.Equal(ids, CookAlarms.RungByDevice(known, new(notification, systemAlarm)));
+    }
+
+    [Theory]
+    [InlineData(SystemAnswer.Yes, false)]
+    [InlineData(SystemAnswer.No, false)]
+    [InlineData(SystemAnswer.None, true)]
+    public void OnlyAQuestionNobodySaw_IsFollowedByTheOneForNotifications(SystemAnswer alarms, bool asks) =>
+        Assert.Equal(asks, CookAlarms.AsksForNotifications(alarms));
+
     [Theory]
     [InlineData("/recipe/1", true)]
     [InlineData("/recipe/1/cook#schritt-2", true)]
@@ -84,7 +121,9 @@ public sealed class CookAlarmsTests
 
     [Fact]
     public void AList_SurvivesWritingAndReading() =>
-        Assert.Equal([Pasta, Sauce], CookAlarms.Read(CookAlarms.Write([Pasta, Sauce])));
+        Assert.Equal(
+            [Pasta with { By = CookAlarmBy.SystemAlarm }, Sauce],
+            CookAlarms.Read(CookAlarms.Write([Pasta with { By = CookAlarmBy.SystemAlarm }, Sauce])));
 
     [Fact]
     public void ThePagesList_IsRead() =>
