@@ -66,6 +66,8 @@
   //   [AWMF] S2k guideline 061-031 (2022), food allergy management
   //   [GGA]  gesundheit.gv.at "Kreuzallergie"     [DAK] DAK "Kreuzallergie" table
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
+  //   [LFS]  Latex-fruit syndrome: Gromek et al. 2024 (J Clin Med 13:4222), Allergy & Asthma Network
+  //          "Latex Allergy and Foods", Sánchez-Monge et al. 2000 (heat; see sources.md)
   //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
   //   [FNL]  English and French fish names: UK commercial designations, the list of the canton of Neuchâtel (see sources.md)
   //   [UNK]  Labels and recipes of foods whose name hides the allergen (see sources.md)
@@ -341,8 +343,8 @@
     { "key": "kokosmehl",           "match": "part" },
     { "key": "kokosnussmehl",       "match": "part", "note": "Ground dried coconut, no cereal" },
     { "key": "kokos mehl",          "match": "word", "together": true, "hyphenBefore": [], "note": "The same with a hyphen; \"Kokos, Mehl\" keeps the wheat" },
-    { "key": "kastanienmehl",       "match": "part" },
-    { "key": "maronenmehl",         "match": "part" },
+    { "key": "kastanienmehl",       "match": "part", "contains": ["LatexFruits"] },
+    { "key": "maronenmehl",         "match": "part", "contains": ["LatexFruits"] },
     { "key": "johannisbrotkernmehl","match": "part" },
     { "key": "guarkernmehl",        "match": "part" },
     { "key": "pfeilwurzelmehl",     "match": "part" },
@@ -825,8 +827,8 @@
     { "key": "tortilla chips", "match": "word", "note": "Corn chips" },
     { "key": "tortilla chip", "match": "word", "note": "Corn chips" },
     { "key": "tortillachip", "match": "part" },
-    { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"] },
-    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"], "note": "Müesli (Switzerland)" },
+    { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits"] },
+    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits"], "note": "Müesli (Switzerland)" },
     { "key": "cornflakes",  "match": "part",   "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice crispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice krispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
@@ -1552,7 +1554,7 @@
     { "key": "unagi",          "match": "cuts", "contains": ["Fish"], "may": ["Soy", "Gluten", "Wheat"], "note": "Mostly sold grilled with its soy glaze" },
     // Ready-made sushi names no filling, so everything common in it depends on the product. Only as the name of
     // the food: "Sushi-Reis" and "Lachs in Sushi-Qualität" go by their own words.
-    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard"], "lactose": "High", "note": "The milk is cream cheese in the roll" },
+    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard", "LatexFruits"], "lactose": "High", "note": "The milk is cream cheese in the roll, the latex fruit avocado" },
     { "key": "sashimi",        "match": "name", "may": ["Fish", "Crustaceans", "Molluscs"] },
     // The sweet soy glaze for eel, a sauce without eel in most bottles
     { "key": "unagisauce", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Fish", "Alcohol", "Sesame"], "alternativesOf": "sojasauce" },
@@ -2429,8 +2431,8 @@
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
     // ======================= Sulfites [EU] (> 10 mg/kg) =======================
-    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
-    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
@@ -2975,6 +2977,58 @@
     { "key": "bienenwachstuecher", "match": "part", "note": "Beeswax wraps: kitchen cloths, not eaten" },
     { "key": "met",         "match": "word",   "contains": ["Honey", "Alcohol", "Salicylates"] },
 
+    // ======================= Latex-fruit syndrome [LFS] =======================
+    // Banana, avocado, kiwi and chestnut only: the four every source ranks highest. Avocado and
+    // the products that may hold these fruits carry the trait where they stand. "allergensOpen": the
+    // foods themselves are in allergen-free.json, a dish named after them ("Bananenshake") is unchecked.
+    // No "heatLabile": reactions to cooked chestnut are published, for banana nothing shows it.
+    { "key": "banane",      "match": "part",   "contains": ["LatexFruits"], "fruit": true, "allergensOpen": true },
+    { "key": "banana",      "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "bananenmehl", "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true, "note": "Dried green banana, no cereal" },
+    // Cooking bananas are starchy: berries or apple (the swaps of "banane") would not replace them.
+    { "key": "kochbanane",  "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "gemuesebanane", "match": "part", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "mehlbanane",  "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true, "note": "Cooking banana, no flour" },
+    { "key": "plantain",    "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "platano",     "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    // Named after the shape of a banana.
+    { "key": "bananenschalotte", "match": "part", "contains": ["Fructans"], "alternativesOf": "schalotte" },
+    { "key": "bananenpaprika", "match": "part", "contains": ["Nightshades"] },
+    { "key": "bananenpeperoni", "match": "part", "contains": ["Nightshades"] },
+    { "key": "bananenpfefferoni", "match": "part", "contains": ["Nightshades"] },
+    { "key": "bananenchili", "match": "part",  "contains": ["Nightshades"] },
+    { "key": "kastanie",    "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    // "prefix": "Camarones" are prawns and "Amarone" is a wine.
+    { "key": "marone",      "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "maroni",      "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "marron",      "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "edelmarone",  "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "vermicelles", "match": "word",   "contains": ["LatexFruits"], "allergensOpen": true, "notBefore": ["de", "chinois"], "note": "Swiss chestnut puree; \"vermicelles de riz\" are noodles" },
+    { "key": "chestnut",    "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "chataigne",   "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "castagn",     "match": "prefix", "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "kastanien mehl", "match": "word", "together": true, "hyphenBefore": [], "contains": ["LatexFruits"], "allergensOpen": true, "note": "The same with a hyphen" },
+    { "key": "maronen mehl", "match": "word",  "together": true, "hyphenBefore": [], "contains": ["LatexFruits"], "allergensOpen": true },
+    // Named after the colour or the look of chestnuts.
+    { "key": "kastanienhonig", "match": "part", "contains": ["Honey", "Fructose", "Salicylates"], "alternativesOf": "honig", "note": "Honey from the blossom" },
+    { "key": "kastanienchampignon", "match": "part", "contains": ["Mannitol"] },
+    { "key": "kastanienpilz", "match": "part", "contains": ["Mannitol"] },
+    { "key": "kastanienseitling", "match": "part" },
+    { "key": "wasserkastanie", "match": "part", "note": "Tuber of a sedge" },
+    { "key": "water chestnut", "match": "word", "note": "Tuber of a sedge" },
+    { "key": "water chestnuts", "match": "word" },
+    { "key": "chestnut mushroom", "match": "word" },
+    { "key": "chestnut mushrooms", "match": "word" },
+    { "key": "maronenpilz", "match": "part",   "contains": ["Mannitol"] },
+    { "key": "maronenroehrling", "match": "part" },
+    { "key": "maronen roehrling", "match": "word", "together": true, "hyphenBefore": [] },
+    { "key": "maronen roehrlinge", "match": "word", "together": true, "hyphenBefore": [] },
+    // Mixed fruit names no fruit: banana and kiwi are common in it. Nothing else is known about it.
+    { "key": "obstsalat",   "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
+    { "key": "fruchtsalat", "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
+    { "key": "smoothie",    "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
+    { "key": "multivitaminsaft", "match": "part", "may": ["LatexFruits"], "allergensOpen": true },
+
     // ======================= Fructose and sorbitol [FM] =======================
     // Only clearly high sources: excess free fructose (more fructose than glucose) and
     // sorbitol. Fruit with balanced sugars (banana, berries, citrus) is not flagged.
@@ -2988,10 +3042,10 @@
     { "key": "birnel",      "match": "word",   "contains": ["Fructose", "Sorbitol"], "note": "Pear syrup brand" },
     { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
-    // No traits of their own; "fruit" entries hand the histamine swaps (substitutions.json) on to
+    // "fruit" entries hand the histamine swaps (substitutions.json) on to
     // longer names of the fruit ("reife Kiwis", "Bio-Clementinen"), not to its juice, zest or a
     // product ("Kiwi-Joghurt"). "mandarine" stands with the nuts, whose "mandel" it is close to.
-    { "key": "kiwi",        "match": "part",   "fruit": true },
+    { "key": "kiwi",        "match": "part",   "contains": ["LatexFruits"], "fruit": true, "allergensOpen": true },
     { "key": "clementine",  "match": "part",   "fruit": true },
     { "key": "klementine",  "match": "part",   "fruit": true, "alternativesOf": "clementine" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
@@ -3018,7 +3072,8 @@
     { "key": "schattenmorelle", "match": "part", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "note": "Sour cherry", "heatLabile": ["BirchPollenFoods"] },
     { "key": "kirschpaprika","match": "part",  "contains": ["Nightshades"], "note": "Cherry pepper" },
     // Over-matches without the fruit sugars: oils, herbs, vinegar.
-    { "key": "avocadooel",  "match": "part" },
+    { "key": "avocadooel",  "match": "part",   "may": ["LatexFruits"], "note": "Refined oil holds next to no protein, cold-pressed oil may" },
+    { "key": "avokadooel",  "match": "part",   "may": ["LatexFruits"] },
     { "key": "aprikosenkernoel","match": "part" },
     { "key": "apfelminze",  "match": "part",   "contains": ["Salicylates"], "note": "Apple mint (herb)" },
     { "key": "apfelbalsam", "match": "part",   "may": ["Sulphites"], "note": "Vinegar: the sugar is fermented" },
@@ -3061,9 +3116,11 @@
     { "key": "pfirsich",    "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "nektarine",   "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol", "Salicylates"] },
-    { "key": "avocado",     "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "guacamole",   "match": "part",   "contains": ["Sorbitol"], "may": ["Fructans", "Nightshades"],
+    { "key": "avocado",     "match": "part",   "contains": ["Sorbitol", "LatexFruits"] },
+    { "key": "avokado",     "match": "part",   "contains": ["Sorbitol", "LatexFruits"] },
+    { "key": "guacamole",   "match": "part",   "contains": ["Sorbitol", "LatexFruits"], "may": ["Fructans", "Nightshades"],
       "note": "Avocado; onion and chili or tomato in most recipes" },
+    { "key": "guacamol",    "match": "word",   "contains": ["Sorbitol", "LatexFruits"], "may": ["Fructans", "Nightshades"] },
     { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
     { "key": "glucitol", "match": "part", "contains": ["Sorbitol"], "note": "Chemical name of sorbitol" },
     // Other polyols (sugar alcohols) on the sorbitol axis: low-FODMAP diets limit isomalt,
@@ -3303,9 +3360,9 @@
     { "key": "isoglukose",  "match": "part",   "may": ["Fructose"] },
     { "key": "isoglucose",  "match": "part",   "may": ["Fructose"] },
     { "key": "dicksaft",    "match": "part",   "may": ["Fructose", "Sorbitol"] },
-    { "key": "fruchtsaft",  "match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "fruchtsaft",  "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits"] },
     { "key": "fruchtsuesse","match": "part",   "may": ["Fructose", "Sorbitol"] },
-    { "key": "obstsaft",    "match": "part",   "may": ["Fructose", "Sorbitol"] },
+    { "key": "obstsaft",    "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits"] },
     { "key": "suessmost",   "match": "part",   "contains": ["Fructose", "Sorbitol"], "note": "Swiss: unfermented apple or pear juice" },
 
     // ======================= Nightshades [SOL] =======================
