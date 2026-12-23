@@ -116,6 +116,7 @@ else
         <Notice Kind="success" Title="@T["Shopping.AllDone"]">@T["Shopping.AllDone.Text"]</Notice>
     }
     @AddLine()
+    <ShopLeftOut Foods="Store.LeftOut()" />
 
     @if (_done.Count > 0)
     {

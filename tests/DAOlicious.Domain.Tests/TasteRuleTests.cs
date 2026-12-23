@@ -98,6 +98,10 @@ public sealed class TasteRuleTests
     }
 
     [Fact]
+    public void Clean_KeepsBothSpellings_AsTheyWereTyped() =>
+        Assert.Equal(["Clementinen", "Klementinen"], TasteRule.Clean("Clementinen, Klementinen, clementinen"));
+
+    [Fact]
     public void Clean_SplitsTrimsDeduplicatesAndCaps()
     {
         var cleaned = TasteRule.Clean(" Oliven,  koriander ;\nOLIVEN, , x\r\nRosen  kohl");
@@ -151,6 +155,8 @@ public sealed class TasteRuleTests
     [InlineData("berries", "berry")]
     [InlineData("aceitunas", "aceituna")]
     [InlineData("limones", "limones")]
+    [InlineData("Cocos", "coco")]            // folded to "kokos" the plural would be lost
+    [InlineData("Yoghurt", "yogurt")]
     [InlineData("Cilantro", "cilantro")]
     [InlineData("Melonen", "melon")] // German plurals of words the languages share
     [InlineData("Falafeln", "falafel")]

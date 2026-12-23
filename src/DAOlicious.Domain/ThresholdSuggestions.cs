@@ -112,9 +112,9 @@ public static class ThresholdSuggestions
         var offered = traits.Aggregate(FoodTraits.None, (all, o) => all | o.Trait);
         var foods = recent
             .SelectMany(m => m.Foods)
-            .Where(f => CountsAgainst(f, settings, offered) && notByAmount?.Contains(f.Name) != true)
+            .Where(f => CountsAgainst(f, settings, offered) && !(notByAmount ?? new HashSet<string>()).Any(n => TasteRule.MatchesWhole(f.Name, n)))
             .Select(f => f.Name)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .DistinctBy(TasteRule.Normalize)
             .Select(name => FoodOffer(name, recent))
             .OfType<ThresholdOffer>()
             .OrderByDescending(o => o.Tolerated)
@@ -163,20 +163,24 @@ public static class ThresholdSuggestions
             || (dosed & settings.EffectiveAvoid & ~settings.SmallAmountsFine & ~offered) != FoodTraits.None;
     }
 
+    /// <summary>
+    /// The offer for one food, all its spellings together. A "Yes" lifts every name the word
+    /// matches (<see cref="TasteRule.MatchesWhole"/>), so complaints after any of them rule it out.
+    /// </summary>
     private static ThresholdOffer? FoodOffer(string name, List<CountedMeal> meals)
     {
         var grams = new List<decimal>();
         foreach (var meal in meals)
         {
-            var eaten = meal.Foods.Where(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (meal.FollowedByComplaints && meal.Foods.Any(f => TasteRule.MatchesWhole(name, f.Name)))
+            {
+                return null;
+            }
+
+            var eaten = meal.Foods.Where(f => TasteRule.SameWord(f.Name, name)).ToList();
             if (eaten.Count == 0)
             {
                 continue;
-            }
-
-            if (meal.FollowedByComplaints)
-            {
-                return null;
             }
 
             if (eaten.Sum(f => f.Grams) is { } sum && eaten.TrueForAll(f => f.Grams is > 0m))
@@ -232,7 +236,7 @@ public static class ThresholdSuggestions
 
     private static bool IsDismissed(ThresholdOffer offer, IReadOnlyList<ThresholdDismissal> dismissed, DateOnly today)
     {
-        var last = dismissed.Where(d => string.Equals(d.Key, offer.Key, StringComparison.OrdinalIgnoreCase)).MaxBy(d => d.On);
+        var last = dismissed.Where(d => TasteRule.SameWord(d.Key, offer.Key)).MaxBy(d => d.On);
         return last is not null
             && (today < last.On.AddDays(DismissDays) || offer.Tolerated < last.Tolerated + DismissMoreMeals);
     }

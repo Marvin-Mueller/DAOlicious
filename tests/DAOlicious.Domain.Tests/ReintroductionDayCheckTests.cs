@@ -69,5 +69,6 @@ public sealed class ReintroductionDayCheckTests
         var done = new DiaryEntry("t2", "kim", Start, DiaryKind.Test, Title: "Avocado", DayGrams: [20, 40, 60], Outcome: TestOutcome.Tolerated, ResultAt: Start.AddDays(6));
 
         Assert.Empty(ReintroductionDayCheck.StartSuggestions(settings, [], [guided, hand, done]));
+        Assert.Empty(ReintroductionDayCheck.StartSuggestions(settings, [], [hand with { Title = "Avokado" }, done]));
     }
 }
