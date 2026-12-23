@@ -1,0 +1,14 @@
+/* A dish guessed from a photo (docs/features/plate-photo.md): the review page.
+   Questions are rows with hairlines; the span is the one large number. */
+.plate__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.plate__form .segmented { margin-bottom: 0; }
+.plate__form legend.field__label, .plate__values .field__label { margin-bottom: var(--space-2); }
+.plate__add { display: flex; gap: var(--space-2); }
+.plate__add .input { flex: 1; min-width: 0; }
+.plate__ask { display: grid; gap: var(--space-2); }
+.plate__ask .hint { margin: 0; }
+.plate__ask-title { margin: 0; font: var(--type-body); }
+.plate__question { margin: 0; padding: var(--space-3) 0; border: 0; border-top: 1px solid var(--color-line); }
+.plate__question legend { float: left; width: 100%; padding: 0; margin-bottom: var(--space-2); font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.plate__question .segmented { clear: both; }
+.plate__energy { margin: 0; font: var(--type-title-2); font-variant-numeric: tabular-nums; }

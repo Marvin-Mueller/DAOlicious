@@ -5,7 +5,8 @@ import { expectAccessibleInBothSchemes } from './axe';
 // Cooking for guests (docs/features/guests.md): the host makes a link for a meal on the week plan, a guest
 // without an account answers it, joins the party of the dish and can withdraw again. Day
 // twelve ahead, so the shared week plan of the other plan specs (days 0 to 6, the move spec's
-// day 9, days 10 and 11 below) never overlaps: the menu step counts every dish of the day.
+// day 9 and next Monday, at most day 7, days 10 and 11 below) never overlaps: the menu step
+// counts every dish of the day.
 // Phone run only; the dishes and the guest are removed again and the link is ended.
 
 const recipe = '/recipe/yellow-kartoffelgratin';

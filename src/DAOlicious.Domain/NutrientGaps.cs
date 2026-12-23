@@ -111,7 +111,10 @@ public static class NutrientGaps
             return [];
         }
 
-        var meals = all.Where(e => e is { Kind: DiaryKind.Meal, Nutrition: not null }).Select(e => (Day: localDate(e.At), e.Nutrition!.Values)).ToList();
+        var meals = all
+            .Where(e => e.Kind == DiaryKind.Meal && DiaryNutrition.Calculated(e) is not null)
+            .Select(e => (Day: localDate(e.At), e.Nutrition!.Values))
+            .ToList();
         var before = meals.Where(m => m.Day >= startDay.AddDays(-BeforeDays) && m.Day < startDay).Select(m => m.Values).ToList();
         var lastWeek = meals.Where(m => m.Day >= lastMonday && m.Day <= lastMonday.AddDays(6)).Select(m => m.Values).ToList();
         List<NutrientGap> gaps = [];
