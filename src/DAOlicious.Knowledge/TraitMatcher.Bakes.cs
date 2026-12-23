@@ -115,7 +115,8 @@ public sealed partial class TraitMatcher
         // A dough in front ("Biskuittorte") is what the flour becomes.
         bool HoldsGluten(string front)
         {
-            return Match(front, string.Empty).HeadEntries.Any(e => e.Contains.HasFlag(FoodTraits.Gluten) && e.Grain != GrainRole.Dough);
+            return Match(front, string.Empty).HeadEntries
+                .Any(e => (e.Contains | e.MayContain).HasFlag(FoodTraits.Gluten) && e.Grain != GrainRole.Dough);
         }
 
         string? FrontOf(string key)
@@ -317,7 +318,7 @@ public sealed partial class TraitMatcher
     [GeneratedRegex("^(?:fertig|tiefkuehl|tk|gefrier|instant|eis|reis|baum|alt|rest|waffel)", RegexOptions.CultureInvariant)]
     private static partial Regex BoughtBakeRegex();
 
-    [GeneratedRegex("(?<!buch-?)weizen|dinkel|roggen|gerste|emmer|einkorn|kamut|khorasan|triticale|gruenkern|griess", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("(?<!buch-?)weizen|dinkel|roggen|gerste|emmer|einkorn|kamut|khorasan|triticale|durum|graham|gruenkern|griess", RegexOptions.CultureInvariant)]
     private static partial Regex GlutenGrainRegex();
 
     [GeneratedRegex(@"teig(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

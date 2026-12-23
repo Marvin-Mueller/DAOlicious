@@ -349,6 +349,9 @@ public class BakeSwapTests
     [InlineData("glutenfreies Mehl für Kuchen oder Grießkuchen")]
     [InlineData("glutenfreies Mehl für Kuchen oder Zwiebacktorte")]
     [InlineData("glutenfreies Mehl für Kuchen oder Waffelhörnchen")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Grahamkuchen")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Cornflakeskuchen")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Dinkel-Brot")]
     [InlineData("glutenfreies Mehl für Dinkelbrot oder Kuchen")]
     [InlineData("glutenfreies Mehl für Brot oder Dinkelbrot")]
     [InlineData("glutenfreier Mürbeteig für Quiche oder Dinkelbrot")]
@@ -367,6 +370,8 @@ public class BakeSwapTests
     [InlineData("glutenfreies Mehl für Kuchen oder Brötchen")]
     [InlineData("glutenfreies Mehl für Apfelkuchen oder Zimtschnecken")]
     [InlineData("glutenfreies Mehl für Kuchen oder Biskuittorte")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Schokoladenkuchen")]
+    [InlineData("glutenfreies Mehl für Kuchen oder Käsekuchen")]
     [InlineData("glutenfreies Mehl für Kuchen oder Buchweizenkuchen")]
     [InlineData("glutenfreier Kuchenteig für Quiche oder Wähe")]
     public void GlutenFreeDoughForEitherOfTwoBakes_IsFine(string ingredient) =>
