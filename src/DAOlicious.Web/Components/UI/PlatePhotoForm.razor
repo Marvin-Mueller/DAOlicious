@@ -1,0 +1,38 @@
+@using DAOlicious.Web.Diary
+@* The one upload of a meal's photo (docs/features/plate-photo.md), in the diary's meal sheet, under
+   eating out and on the review page. Choosing the photo sends it. *@
+<form method="post" action="@PlateEndpoints.Path" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000"
+      class="diary-plate" data-tour="@Tour">
+    <AntiforgeryToken />
+    <input type="hidden" name="personId" value="@PersonId" />
+    @if (From is not null)
+    {
+        <input type="hidden" name="@PlateEndpoints.FromParam" value="@From" />
+    }
+    <label class="btn btn--secondary btn--block upload">
+        <Icon Name="camera" />@Label
+        <input type="file" name="file" accept="image/*" capture="environment" class="upload__input" data-resize />
+    </label>
+    @if (Hint is not null)
+    {
+        <p class="hint">@Hint</p>
+    }
+    <noscript><button type="submit" class="btn btn--quiet">@T["Diary.Plate.Send"]</button></noscript>
+</form>
+
+@code {
+    /// <summary>Whose diary the meal is for.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>Text of the button.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>One line under the button.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>Where the photo is taken from (<see cref="PlateEndpoints.FromParam"/>); null = the diary.</summary>
+    [Parameter] public string? From { get; set; }
+
+    /// <summary>Target name for "Show me" in the news.</summary>
+    [Parameter] public string? Tour { get; set; }
+}

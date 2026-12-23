@@ -31,6 +31,7 @@ test('Diary: a plate photo offers own recipes and one tap logs it', { tag: '@ing
   await expect(found.getByRole('button', { name: 'Kartoffelstock mit Sahne' })).toBeVisible();
   await expect(found.getByRole('button', { name: 'Kartoffelgratin mit Sahne' })).toBeVisible();
   await expect(sheet.getByText('Foto vom Teller')).toHaveCount(0);
+  await expect(found.getByRole('link', { name: 'Geschätzt: Spaghetti Carbonara' })).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   // "Keins davon" puts the cursor into the text field, without leaving the sheet.

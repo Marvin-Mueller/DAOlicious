@@ -1,0 +1,261 @@
+@page "/diary/plate/{PlateId}"
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.EatingOut
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@inject DraftReading Reading
+@inject AudienceResolver Audiences
+
+@* A dish guessed from a photo (docs/features/plate-photo.md): what is probably in it, what to ask
+   about, and the values as a span. A proposal the person corrects; only then it goes into the
+   diary. Every tap keeps the corrections (PlateDishEndpoints) and shows the new span. *@
+<PageTitle>@T["Page.Title", T["Plate.Title"]]</PageTitle>
+
+<div class="narrow plate">
+@if (FromOut)
+{
+    <a href="/eating-out/menu" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Menu"]</a>
+}
+else
+{
+    <a href="/diary" class="back-link"><Icon Name="chevron-left" />@T["Diary.Title"]</a>
+}
+<header class="page-header">
+    <h1 class="page-title">@T["Plate.Title"]</h1>
+    @if (_guess is not null)
+    {
+        <p class="page-subtitle">@T["Plate.Subtitle"]</p>
+    }
+</header>
+
+@if (_running)
+{
+    <div class="diary-plate__status" aria-live="polite" data-autorefresh="2000">
+        <LoadingShape Shape="rows" />
+        <p class="hint">@(_dish is null ? T["Diary.Plate.Reading"] : T["Plate.Rating"])</p>
+    </div>
+}
+else if (_owner is null)
+{
+    <EmptyState Title="@T["Plate.Gone.Title"]" IconName="info">
+        <ChildContent><p>@T["Plate.Gone"]</p></ChildContent>
+        <Actions><a href="@(FromOut ? "/eating-out/menu?new=1" : "/diary")" class="btn btn--primary">@(FromOut ? T["EatingOut.Tab.Menu"] : T["Diary.Title"])</a></Actions>
+    </EmptyState>
+}
+else if (_guess is not { } guess)
+{
+    <Notice Kind="@(_failed is null ? "info" : "error")">@(_failed ?? T["Plate.NoFood"])</Notice>
+    @if (Reading.Enabled)
+    {
+        <PlatePhotoForm PersonId="@_person.Id" From="@(FromOut ? PlateEndpoints.FromEatingOut : null)" Label="@T["Diary.Plate.Again"]" />
+    }
+}
+else
+{
+    @if (Problem is not null)
+    {
+        <Notice Kind="error">@T["Plate.NameMissing"]</Notice>
+    }
+    @if (_failed is not null)
+    {
+        <Notice Kind="error">@T["Plate.AddFailed"]</Notice>
+    }
+    <form method="post" action="@($"{PlateEndpoints.Path}/{PlateId}")" data-enhance class="form plate__form">
+        <AntiforgeryToken />
+        @* First, so Enter in a field keeps the corrections instead of logging the meal. *@
+        <button type="submit" id="@UpdateButton" class="visually-hidden" tabindex="-1" aria-hidden="true">@T["Plate.Update"]</button>
+        @if (FromOut)
+        {
+            <input type="hidden" name="@PlateEndpoints.FromParam" value="@PlateEndpoints.FromEatingOut" />
+        }
+        @if (_people.Count > 1)
+        {
+            <fieldset class="field">
+                <legend class="field__label">@T["Diary.Whose"]</legend>
+                <div class="segmented segmented--fill segmented--radio">
+                    @foreach (var p in _people)
+                    {
+                        <label class="segmented__item">
+                            <input type="radio" name="personId" value="@p.Id" checked="@(p.Id == _person.Id)" class="visually-hidden" data-submit-via="@UpdateButton" />@p.Name
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        }
+        else
+        {
+            <input type="hidden" name="personId" value="@_person.Id" />
+        }
+        <div class="field">
+            <label for="plate-name" class="field__label">@T["Menu.Review.Dish"]</label>
+            <input id="plate-name" name="name" value="@_name" class="input" maxlength="@MenuReview.MaxText" autocomplete="off" />
+        </div>
+
+        <fieldset class="field">
+            <legend class="field__label">@T["Plate.Foods"]</legend>
+            <div class="chip-choices">
+                @foreach (var food in guess.Visible)
+                {
+                    <label class="chip">
+                        <input type="checkbox" name="food" value="@food.CanonicalName" checked="@guess.IsIn(food)" class="visually-hidden" data-submit-via="@UpdateButton" />
+                        <Icon Name="check" Class="chip__check" />@food.Name
+                    </label>
+                }
+            </div>
+            @foreach (var food in guess.Visible)
+            {
+                <input type="hidden" name="shown" value="@food.CanonicalName" />
+            }
+        </fieldset>
+        <div class="field">
+            <label for="plate-add" class="field__label">@T["Plate.Add"]</label>
+            <div class="plate__add">
+                <input id="plate-add" name="add" class="input" maxlength="@MenuReview.MaxText" autocomplete="off" enterkeyhint="done" />
+                <button type="submit" class="btn btn--secondary">@T["Plate.Add.Button"]</button>
+            </div>
+        </div>
+
+        <section class="plate__ask" aria-labelledby="plate-ask">
+            <h2 id="plate-ask" class="plate__ask-title">
+                <span class="verdict verdict--@(guess.Estimate.Answer == DishAnswer.ProbablyNot ? "stop" : "warn")">
+                    <span class="verdict__dot" aria-hidden="true"></span>@(guess.Estimate.Answer == DishAnswer.ProbablyNot ? T["Menu.ProbablyNot"] : T["Menu.Ask"])
+                </span>
+            </h2>
+            <p class="hint">@DishWhy.Line(guess.Estimate, T)</p>
+            @foreach (var (food, answer) in guess.Questions)
+            {
+                <fieldset class="plate__question">
+                    <legend>@T["Plate.Ask", food.Name]</legend>
+                    <div class="segmented segmented--fill segmented--radio">
+                        @Answer(food, "yes", answer == true, T["Plate.Ask.Yes"])
+                        @Answer(food, "no", answer == false, T["Plate.Ask.No"])
+                        @Answer(food, "", answer is null, T["Plate.Ask.Unknown"])
+                    </div>
+                </fieldset>
+            }
+            @if (guess.Unasked.Count > 0)
+            {
+                <p class="hint">@T["Plate.Unasked", TextRef.List(guess.Unasked)]</p>
+            }
+        </section>
+
+        <fieldset class="field">
+            <legend class="field__label">@T["Plate.Portion"]</legend>
+            <div class="segmented segmented--fill segmented--radio">
+                @Portion(PortionSize.Small, T["Plate.Portion.Small"])
+                @Portion(PortionSize.Normal, T["Plate.Portion.Normal"])
+                @Portion(PortionSize.Large, T["Plate.Portion.Large"])
+            </div>
+        </fieldset>
+
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Nutrition">
+            <section class="plate__values" aria-labelledby="plate-values" data-testid="plate-values">
+                <h2 id="plate-values" class="field__label">@T["Plate.Values"]</h2>
+                @if (guess.Nutrition is { Values.Estimate: { } span } values)
+                {
+                    <p class="plate__energy">@NutritionText.Energy(span, T)</p>
+                    <Facts Rows="Nutrients(span)" />
+                    @if (values.Uncounted.Count > 0)
+                    {
+                        <p class="hint">@T["Plate.Uncounted", TextRef.List(values.Uncounted)]</p>
+                    }
+                }
+                else
+                {
+                    <p class="hint">@T["Plate.NoValues"]</p>
+                }
+            </section>
+        </AreaGate>
+
+        <div class="field">
+            <label for="plate-at" class="field__label">@T["Diary.When"]</label>
+            <input id="plate-at" name="at" type="datetime-local" class="input" value="@_at" max="@_now" />
+        </div>
+        <div class="actions">
+            <button type="submit" name="@PlateDishEndpoints.StepField" value="@PlateDishEndpoints.SaveStep" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
+        </div>
+    </form>
+}
+</div>
+
+@code {
+    private const string UpdateButton = "plate-update";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [Parameter] public string PlateId { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = PlateEndpoints.JobParam)] private Guid? JobId { get; set; }
+
+    [SupplyParameterFromQuery(Name = PlateEndpoints.FromParam)] private string? From { get; set; }
+
+    [SupplyParameterFromQuery(Name = PlateEndpoints.ProblemParam)] private string? Problem { get; set; }
+
+    private bool FromOut => From == PlateEndpoints.FromEatingOut;
+
+    private IReadOnlyList<PersonProfile> _people = [];
+    private PersonProfile? _owner;
+    private PersonProfile _person = null!;
+    private PlateDish? _dish;
+    private PlateGuess? _guess;
+    private bool _running;
+    private string? _failed;
+    private string _name = "";
+    private string _at = "";
+    private string _now = "";
+
+    protected override void OnParametersSet()
+    {
+        _people = DiaryAccess.Visible(HttpContext, Audiences.People);
+        _owner = DiaryAccess.Find(HttpContext, Audiences.People, Drafts.PlateOwner(PlateId));
+        if (_owner is null)
+        {
+            return;
+        }
+
+        var review = Drafts.PlateReviewOf(PlateId);
+        _person = _people.FirstOrDefault(p => p.Id == review?.PersonId) ?? _owner;
+        _dish = Drafts.PlateDishOf(PlateId, _owner.Id);
+        var job = JobId is { } jobId ? Jobs.Find(jobId) : null;
+        _running = job is { IsFinished: false };
+        _failed = (job, Drafts.PlateMatchOf(PlateId, _owner.Id)) switch
+        {
+            ({ Outcome: { IsSuccess: false, Message.Key: "Draft.Error.Off" } }, _) => T["Diary.Plate.Off"],
+            ({ Outcome.IsSuccess: false }, _) or (_, null) => T["Plate.Failed"],
+            _ => null,
+        };
+        if (_running || _dish is null)
+        {
+            return;
+        }
+
+        _guess = new PlateGuess(_dish, review?.Answers ?? GuessAnswers.None, _person.Settings, T.Language.Content);
+        _name = review?.Name ?? _dish.Name;
+        _now = Audiences.LocalNow().ToString(DiaryEndpoints.TimeFormat, System.Globalization.CultureInfo.InvariantCulture);
+        _at = review?.At is { Length: > 0 } at ? at : _now;
+    }
+
+    private RenderFragment Answer(GuessedFood food, string value, bool chosen, string label) => __builder =>
+    {
+        <label class="segmented__item">
+            <input type="radio" name="@(PlateDishEndpoints.AnswerPrefix + food.CanonicalName)" value="@value" checked="@chosen" class="visually-hidden" data-submit-via="@UpdateButton" />@label
+        </label>
+    };
+
+    private RenderFragment Portion(PortionSize size, string label) => __builder =>
+    {
+        <label class="segmented__item">
+            <input type="radio" name="portion" value="@size" checked="@(size == (Drafts.PlateReviewOf(PlateId)?.Portion ?? PortionSize.Normal))" class="visually-hidden" data-submit-via="@UpdateButton" />@label
+        </label>
+    };
+
+    private IReadOnlyList<(string Label, string Value)> Nutrients(NutrientSpan span) =>
+    [
+        (T["Nutrition.Protein"], Grams(span.Low.Protein, span.High.Protein)),
+        (T["Nutrition.Carbohydrate"], Grams(span.Low.Carbohydrate, span.High.Carbohydrate)),
+        (T["Nutrition.Fat"], Grams(span.Low.Fat, span.High.Fat)),
+    ];
+
+    private string Grams(decimal low, decimal high) => T["Nutrition.GramsSpan", NutritionText.Whole(Math.Floor(low)), NutritionText.Whole(Math.Ceiling(high))];
+}

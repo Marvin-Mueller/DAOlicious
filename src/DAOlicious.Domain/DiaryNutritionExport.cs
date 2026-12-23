@@ -40,7 +40,7 @@ public static class DiaryNutritionExport
         return [.. entries
             .Where(e => e.Kind == DiaryKind.Meal)
             .OrderBy(e => e.At)
-            .Select(e => new NutritionExportMeal(toLocal(e.At), e.Title ?? "", e.Nutrition))];
+            .Select(e => new NutritionExportMeal(toLocal(e.At), e.Title ?? "", DiaryNutrition.Calculated(e)))];
     }
 
     /// <summary>Every day with at least one meal, oldest first, with the sum of its counted meals.</summary>

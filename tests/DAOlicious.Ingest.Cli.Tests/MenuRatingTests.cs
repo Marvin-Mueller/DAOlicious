@@ -113,4 +113,39 @@ public sealed class MenuRatingTests
     [Fact]
     public void UnknownVersion_FailsFast() =>
         Assert.Throws<InvalidOperationException>(() => Rate("""{"v": 2, "dishes": []}"""));
+
+    /// <summary>A dish guessed from a photo exactly as ingest/daolicious_ingest/plate_photo.py writes it.</summary>
+    private const string Guess = """
+        {"v": 1, "dishes": [{"name": "Vellutata", "type": "cream-soup", "lines": [
+          {"text": "Kürbis", "de": "Kürbis", "canonical_name": "kürbis", "main": true, "likely": false, "grams": [150, 250]},
+          {"text": "Sahne", "de": "Rahm", "canonical_name": "rahm", "main": true, "likely": true, "grams": [20, 60]},
+          {"text": "Yuzu", "de": "Yuzu", "canonical_name": "yuzu", "main": false, "likely": false, "grams": null}
+        ]}]}
+        """;
+
+    [Fact]
+    public void GuessedLikelyLine_StaysLikely_KeepsItsGrams_AndReplacesTheTableEntry()
+    {
+        var dish = Rate(Guess).Dishes[0];
+
+        var cream = Assert.Single(dish.Lines, l => string.Equals(l.CanonicalName, "rahm", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(("Sahne", true, "Supporting"), (cream.Text, cream.Likely, cream.Role));
+        Assert.Equal([20m, 60m], cream.Grams);
+        Assert.Equal("rahm", Assert.Single(dish.Likely), ignoreCase: true);
+        Assert.Equal("supporting", Assert.Single(dish.Flags).Role);
+    }
+
+    [Fact]
+    public void ValuesPer100g_ComeWithLinesThatHaveGrams_WhenTheFoodTableIsThere()
+    {
+        var nutrition = NutritionKnowledge.LoadDemo();
+        var rating = new MenuRating(new IngestProcessor(new MenuLookup(), new NoSubstitutes()), Hidden, nutrition);
+
+        var lines = rating.Rate(JsonSerializer.Deserialize<MenuInputDto>(Guess.Replace("kürbis", "kartoffel", StringComparison.Ordinal), Json)!).Dishes[0].Lines;
+
+        Assert.NotNull(lines[0].Per100g);
+        Assert.True(lines[1].Per100g![0] > 100m, "cream has energy");
+        Assert.Null(lines[2].Per100g);
+        Assert.All(Rate(Guess).Dishes[0].Lines, l => Assert.Null(l.Per100g));
+    }
 }

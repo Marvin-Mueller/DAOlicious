@@ -8,9 +8,11 @@
 <section class="diary-day" aria-labelledby="diary-day-@Day.Date.DayNumber">
     <h2 id="diary-day-@Day.Date.DayNumber" class="plan-day__title diary-day__title">
         <span>@PlanDates.Relative(Day.Date, Today, T)</span>
-        @if (DiaryNutrition.Total(Day.Rows.Select(r => r.Entry).OfType<DiaryEntry>()) is { } total)
+        @if (DiaryNutrition.TotalWithEstimates(Day.Rows.Select(r => r.Entry).OfType<DiaryEntry>()) is { } total)
         {
-            <span class="diary-day__energy">@T["Diary.Energy.Day", NutritionText.Whole(total.Values.EnergyKcal), NutritionText.Whole(ReferenceIntake.Adult.EnergyKcal)]</span>
+            <span class="diary-day__energy">@(total.Estimated
+                ? T["Diary.Energy.Day.Estimated", NutritionText.Rough(total.Values.EnergyKcal), NutritionText.Whole(ReferenceIntake.Adult.EnergyKcal)]
+                : T["Diary.Energy.Day", NutritionText.Whole(total.Values.EnergyKcal), NutritionText.Whole(ReferenceIntake.Adult.EnergyKcal)])</span>
         }
     </h2>
     <ul class="list diary-day__list">
