@@ -308,7 +308,9 @@ public sealed class MenuRatingTests
         var knowledge = KnowledgeBase.Create(SighiProfileRepository.LoadFromSighiFile(
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", "sighi-demo.json"))));
         var hidden = HiddenIngredients.LoadFromJson("""
-            {"version": 1, "types": [{"type": "cream-soup", "keywords": ["vellutata"], "likely": ["Rahm", "Gemüsebouillon"]}]}
+            {"version": 1, "types": [
+              {"type": "cream-soup", "keywords": ["vellutata"], "likely": ["Rahm", "Gemüsebouillon"]},
+              {"type": "fish", "keywords": ["fisch"], "likely": ["Butter", "Weißwein"]}]}
             """);
         return new MenuRating(new IngestProcessor(knowledge, knowledge), hidden).Rate(new MenuInputDto(1, [dish])).Dishes[0];
     }
