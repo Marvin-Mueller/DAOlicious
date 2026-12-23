@@ -68,6 +68,26 @@ public sealed class ThresholdFoodOffersTests
         Assert.Empty(Offers([.. Meals(12m, 30m, 17m, 8m, 25m, 9m), Meal(20, null, complaints: true)]));
     }
 
+    [Theory]
+    [InlineData("klementine", "clementine")]
+    [InlineData("klementinen", "clementine")] // "Yes" to a plural lifts the singular too
+    public void ComplaintsAfterAnotherSpelling_BlockTheOffer(string tolerated, string complained)
+    {
+        Assert.NotEmpty(Offers(OfFood(tolerated, 6)));
+        Assert.Empty(Offers([.. OfFood(tolerated, 6), Meal(20, 50m, complaints: true, food: complained)]));
+    }
+
+    [Fact]
+    public void TwoSpellings_CountAsOneFood()
+    {
+        List<CountedMeal> meals = [.. OfFood("klementine", 3), .. OfFood("clementine", 3)];
+
+        var offer = Assert.Single(Offers(meals));
+        Assert.Equal(("klementine", 6), (offer.Food, offer.Tolerated));
+        Assert.Empty(Offers(meals, dismissed: [new ThresholdDismissal("food:Clementine", Today, 6)]));
+        Assert.Empty(Offers(meals, notByAmount: new HashSet<string> { "clementine" }));
+    }
+
     [Fact]
     public void OnlyFoodsThatCountAgainstThePerson_AreOffered()
     {

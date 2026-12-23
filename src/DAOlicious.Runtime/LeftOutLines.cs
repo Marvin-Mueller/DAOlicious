@@ -1,8 +1,6 @@
-using DAOlicious.Data;
 using DAOlicious.Domain;
-using DAOlicious.Web.Components.UI;
 
-namespace DAOlicious.Web.Recipes;
+namespace DAOlicious.Data;
 
 /// <summary>Which lines the adapted view (ADR 0034) leaves out: no substitute and not load-bearing.</summary>
 public static class LeftOutLines
@@ -24,15 +22,15 @@ public static class LeftOutLines
     /// <summary>
     /// The indexes of the lines the adapted view leaves out, by the same rule as the ingredient list, so the
     /// cooking mode drops the same lines as the recipe page. A line one person takes out as their own
-    /// portion (<paramref name="splits"/>) stays. Empty for Red.
+    /// portion (its flag is in <paramref name="splits"/>) stays. Empty for Red.
     /// </summary>
-    public static HashSet<int> IndexesOf(RecipeDetail recipe, IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit>? splits = null)
+    public static HashSet<int> IndexesOf(RecipeDetail recipe, IEnumerable<FlaggedIngredientDto>? splits = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         return recipe.Verdict == Verdict.Red ? [] :
         [
             .. IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Index()
-                .Where(m => Applies(m.Item, recipe.Flags) && splits?.ContainsKey(m.Item!) != true)
+                .Where(m => Applies(m.Item, recipe.Flags) && splits?.Contains(m.Item) != true)
                 .Select(m => m.Index),
         ];
     }
@@ -45,33 +43,18 @@ public static class LeftOutLines
         [.. Marks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>
-    /// The stored recipe without the lines the adapted view for <paramref name="people"/> leaves out,
-    /// and without their flags; the other flags stay, also those that are no problem for them. A line
-    /// one of them only takes out of their own portion stays: the others eat it.
+    /// The indexes of the lines of the stored recipe the adapted view for <paramref name="people"/>
+    /// leaves out, so the shopping list buys what the recipe page shows. A line one of them only
+    /// takes out of their own portion stays: the others eat it.
     /// </summary>
-    public static RecipeDetail Without(RecipeDetail recipe, IReadOnlyList<ShoppingPerson> people)
+    public static HashSet<int> IndexesFor(RecipeDetail recipe, IReadOnlyList<ShoppingPerson> people)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(people);
         IReadOnlyList<IntoleranceSettings> settings = [.. people.Select(p => p.Settings)];
         IReadOnlyList<double> weights = [.. people.Select(p => p.Portion)];
         var evaluated = recipe.EvaluatedFor(settings);
-        var shown = IngredientMarks.Match(evaluated.Ingredients, evaluated.Flags);
-        var gone = IndexesOf(evaluated)
-            .Where(i => RecipeEvaluation.PickedSplitFor(evaluated, shown[i]!, settings, weights, weights.Sum()) is null)
-            .ToHashSet();
-        if (gone.Count == 0)
-        {
-            return recipe;
-        }
-
-        var marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
-        var flags = gone.Select(i => marks[i]).ToHashSet();
-        return recipe with
-        {
-            Ingredients = [.. recipe.Ingredients.Index().Where(l => !gone.Contains(l.Index)).Select(l => l.Item)],
-            Flags = [.. recipe.Flags.Where(f => !flags.Contains(f))],
-        };
+        return IndexesOf(evaluated, [.. evaluated.Flags.Where(f => RecipeEvaluation.PickedSplitFor(evaluated, f, settings, weights) is not null)]);
     }
 
     /// <summary>The reasons of the left-out lines, once each, so "Warum?" can open each one's sheet; empty for Red.</summary>

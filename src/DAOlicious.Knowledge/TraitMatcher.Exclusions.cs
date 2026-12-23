@@ -60,7 +60,8 @@ public sealed partial class TraitMatcher
     /// <param name="Content">What is in the food.</param>
     /// <param name="Without">What it leaves out.</param>
     /// <param name="ExcludedAt">Where in <paramref name="Content"/> the first exclusion stood; null = none.</param>
-    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt)
+    /// <param name="HasAsides">The line says more than its content does.</param>
+    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt, bool HasAsides)
     {
         /// <summary>The food itself: what stands in front of the first exclusion.</summary>
         public string InFront => ExcludedAt is { } at ? Content[..at] : Content;
@@ -92,7 +93,7 @@ public sealed partial class TraitMatcher
             _ = content.Append(' ');
         }
 
-        return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt);
+        return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt, position > 0);
     }
 
     /// <summary>
