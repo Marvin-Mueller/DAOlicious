@@ -18,6 +18,13 @@ public class SausageNamesTests
     [InlineData("4 Wiener klein geschnitten")]
     [InlineData("4 Wiener - in Scheiben")]
     [InlineData("4 Mini-Wiener")]
+    [InlineData("Wiener 200 g")]
+    [InlineData("Wiener, 4 Stück")]
+    [InlineData("4 \"Wiener\"")]
+    [InlineData("1 Wiener am Stück")]
+    [InlineData("2 Wiener pro Person")]
+    [InlineData("4 Kräuter-Wiener")]
+    [InlineData("4 Semmeln, 4 Wiener")]
     [InlineData("4 Wienerle")]
     [InlineData("4 Frankfurterli")]
     [InlineData("4 Geflügelwiener")]
@@ -51,6 +58,22 @@ public class SausageNamesTests
     [InlineData("2 Cervelats, 200 g Poulet")]
     [InlineData("2 Cervelat und Poulet")]
     [InlineData("2 Cervelat mit Poulet")]
+    [InlineData("200 g Cervelat/Poulet")]
+    [InlineData("200 g Poulet / Cervelat")]
+    [InlineData("200 g Cervelat - Poulet")]
+    [InlineData("200 g Poulet \u2013 Cervelat")]
+    [InlineData("2 Cervelat/Poulet-Cervelat")]
+    [InlineData("4 Geflügel-Kalbswienerli")]
+    [InlineData("4 Kalbs-Wienerli (80 % Kalbfleisch)")]
+    [InlineData("4 Kalbs-Wienerli vom Kalb")]
+    [InlineData("4 Kalbswienerli (80 % Kalbfleisch)")]
+    [InlineData("4 Kalbswienerli vom Kalb")]
+    [InlineData("4 Kalbswiener vom Kalb")]
+    [InlineData("2 Kalbsbratwürste (80 % Kalbfleisch)")]
+    [InlineData("2 Kalbs-Bratwurst vom Kalb")]
+    [InlineData("2 Kalbswürste vom Kalb")]
+    [InlineData("100 g Kalbsleberwurst vom Kalb")]
+    [InlineData("200 g Kalbsbrät vom Kalb")]
     public void SausageOfAMammal_KeepsMammalMeatAndMayBePork(string line)
     {
         var match = Matcher.Match(line);
@@ -77,6 +100,14 @@ public class SausageNamesTests
     [InlineData("4 Wiener Brötchen")]
     [InlineData("1 Frankfurter Kranz")]
     [InlineData("1 Bund Frankfurter Kräuter")]
+    [InlineData("1 Bund Frankfurter 7 Kräuter")]
+    [InlineData("1 Packung Frankfurter \"Grüne Soße\"")]
+    [InlineData("1 Packung Grüne Soße (Frankfurter)")]
+    [InlineData("1 Bund Kräuter, Frankfurter")]
+    [InlineData("250 g Wiener Bio-Griessler")]
+    [InlineData("250 g Griessler (Wiener)")]
+    [InlineData("250 g Mehl, Wiener")]
+    [InlineData("1 Tortenboden (Wiener)")]
     [InlineData("4 vegane Wiener")]
     [InlineData("4 Tofu-Wiener")]
     public void CityWordOrPlantSausage_IsNoMeat(string line)
@@ -119,5 +150,16 @@ public class SausageNamesTests
 
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical)?.Histamine.Class);
+    }
+
+    [Theory]
+    [InlineData("chipolata", "chipolata vom kalb")]
+    [InlineData("cipollata", "cipollata vom kalb")]
+    [InlineData("brät", "brät vom kalb")]
+    [InlineData("kalbswurst", "kalbswurst vom kalb")]
+    public void Histamine_OfASausageDoesNotDependOnTheAnimalBehind(string sausage, string canonical)
+    {
+        Assert.Equal(Kb.GapOf(sausage, sausage), Kb.GapOf(canonical, canonical));
+        Assert.Equal(Kb.LookupProfile(sausage)?.Histamine, Kb.LookupProfile(canonical)?.Histamine);
     }
 }

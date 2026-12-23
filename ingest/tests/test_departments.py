@@ -69,6 +69,8 @@ def test_unknown_or_empty_lands_in_other(name: str | None) -> None:
         "frankfurterli",
         "servelas",
         "poulet-cervelas",
+        "Wiener 200 g",
+        "Wiener am Stück",
     ],
 )
 def test_sausages_named_after_a_city_are_meat(name: str) -> None:
@@ -82,6 +84,12 @@ def test_sausages_named_after_a_city_are_meat(name: str) -> None:
         ("wiener brötchen", "bakery"),
         ("frankfurter kranz", OTHER),
         ("cervelasalat", "produce"),
+        ("Tortenboden, Wiener", OTHER),
+        ("Tortenboden (Wiener)", OTHER),
+        ("Wiener Bio-Griessler", department_of("Griessler")),
+        ("Frankfurter 7 Kräuter", department_of("Kräuter")),
+        ("Kräuter, Frankfurter", department_of("Kräuter")),
+        ("Grüne Soße (Frankfurter)", department_of("Grüne Soße")),
     ],
 )
 def test_a_city_word_before_another_food_is_no_sausage(name: str, expected: str) -> None:

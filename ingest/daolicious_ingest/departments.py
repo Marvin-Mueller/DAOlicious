@@ -96,8 +96,8 @@ def content_words(name: str | None) -> list[str]:
     """Normalized words of a name without "-frei" adjectives: they say what is missing, not
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
     parts = (
-        fold_sausage(fold_cured_fish_sauce(normalize(part)))
-        for part in _BETWEEN_FOODS.split(name or "")
+        fold_cured_fish_sauce(normalize(part))
+        for part in _BETWEEN_FOODS.split(fold_sausage(name or ""))
     )
     words = " ".join(parts).split(" ")
     return [word for word in words if word and not _FREE_ADJECTIVE.search(word)]

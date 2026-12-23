@@ -119,7 +119,7 @@ public sealed partial class KnowledgeBase(
         var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         var histamine = sighi.IsSnackWithFlavourInText(TraitMatcher.WithoutExclusions(canonicalName), rawText)
-            ? null : HistamineOfName(canonicalName, match.Contains);
+            ? null : HistamineOfName(SausageNames.WithoutAnimalBehind(canonicalName, match.Entries), match.Contains);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
@@ -144,11 +144,6 @@ public sealed partial class KnowledgeBase(
     private HistamineProfile? HistamineOfName(string canonicalName, FoodTraits contains)
     {
         canonicalName = SausageNames.Respell(NutritionalYeasts.Respell(canonicalName));
-        if (contains.HasFlag(FoodTraits.Meat))
-        {
-            canonicalName = SausageNames.WithoutAnimalBehind(canonicalName);
-        }
-
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
         // ("Eis ohne Milch Walnuss") is, next to the food in front.
         var food = TraitMatcher.WithoutExclusions(canonicalName);

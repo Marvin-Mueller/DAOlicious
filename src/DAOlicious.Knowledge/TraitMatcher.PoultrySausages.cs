@@ -16,7 +16,7 @@ public sealed partial class TraitMatcher
         List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
     {
         var lineStart = Fold(raw).Length == 0 ? 0 : text.Length - Fold(raw).Length;
-        var segments = SegmentStarts(text, canonical, raw);
+        var segments = SegmentStarts(text, [.. BetweenFoodsRegex().Split(canonical), .. BetweenFoodsRegex().Split(raw)]);
         var sausages = found.FindAll(f => IsMammalSausage(f.Entry));
         var inLine = sausages.FindAll(f => f.End > lineStart);
         return inLine.Count > 0 && inLine.TrueForAll(s => found.Exists(f => IsPoultryOf(f, s, text, segments)))
@@ -24,8 +24,9 @@ public sealed partial class TraitMatcher
             : found;
     }
 
+    /// <summary>Not "Kalbswienerli": that name has its mammal in it, whatever poultry is next to it.</summary>
     private static bool IsMammalSausage(TraitEntry entry) =>
-        entry.Sausage && (entry.Contains & MeatKinds.All) == FoodTraits.MammalMeat;
+        entry.Sausage && entry.MeatForm && (entry.Contains & MeatKinds.All) == FoodTraits.MammalMeat;
 
     private static TraitEntry AsPoultry(TraitEntry entry) => entry with
     {
@@ -48,6 +49,10 @@ public sealed partial class TraitMatcher
                 ? InFrontOfSausageRegex().IsMatch(text[animal.End..sausageStart])
                 : sausage.End <= animalStart && BehindSausageRegex().IsMatch(text[sausage.End..animalStart]));
     }
+
+    /// <summary>"Cervelat<b>/</b>Poulet" and "Cervelat<b> - </b>Poulet" are two foods, "Poulet<b>-</b>Cervelat" is one.</summary>
+    [GeneratedRegex(@"/|\s\p{Pd}|\p{Pd}\s", RegexOptions.CultureInvariant)]
+    private static partial Regex BetweenFoodsRegex();
 
     /// <summary>"Hühn<b>er</b>cervelat", "Poulet<b>fleisch-</b>Cervelat".</summary>
     [GeneratedRegex(@"\A[a-z]{0,3}(?:fleisch)? ?\z", RegexOptions.CultureInvariant)]
