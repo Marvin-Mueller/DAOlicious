@@ -146,6 +146,8 @@ public sealed record TraitEntry(
     bool MeatForm = false,
     /// <summary>true = a brand that only sells meat substitutes ("Quorn"): no meat word right after it is meat, a species neither.</summary>
     bool MeatFree = false,
+    /// <summary>true = a product named after a dish: "Köttbullar-Sauce" holds no meatballs, "Köttbullar-Sauce-Auflauf" may, see TraitMatcher.Together.cs.</summary>
+    bool EndsName = false,
     /// <summary>
     /// true = a name from another language ("Salmon"): the lists do not know the dishes and coatings of that language
     /// ("Salmon pie"), so it answers for allergens only in a line that says nothing else, see KnowledgeBase.Gaps.cs.

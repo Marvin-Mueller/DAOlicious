@@ -39,7 +39,7 @@ public sealed partial class TraitMatcher
                 e.ByTitle, e.Sausage, e.Bridges, e.Fruit, e.Bake, e.Coating,
                 e.NotBefore?.ConvertAll(Fold), e.HyphenBefore?.ConvertAll(Fold), e.Mixture, e.Together, e.Component,
                 e.Grain is null ? GrainRole.None : ParseEnum<GrainRole>(e.Grain, e.Key),
-                After(e, raw.Entries ?? []), e.SpansBefore?.ConvertAll(Fold), e.AllergensOpen, e.MeatForm, e.MeatFree, e.Foreign);
+                After(e, raw.Entries ?? []), e.SpansBefore?.ConvertAll(Fold), e.AllergensOpen, e.MeatForm, e.MeatFree, e.EndsName, e.Foreign);
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -208,6 +208,7 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("allergensOpen")] bool AllergensOpen = false,
         [property: JsonPropertyName("meatForm")] bool MeatForm = false,
         [property: JsonPropertyName("meatFree")] bool MeatFree = false,
+        [property: JsonPropertyName("endsName")] bool EndsName = false,
         [property: JsonPropertyName("foreign")] bool Foreign = false);
 
     private sealed record AlternativeRaw(
