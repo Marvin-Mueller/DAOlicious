@@ -2266,7 +2266,12 @@
     { "key": "haselnussoel","match": "part",   "contains": ["TreeNuts", "Hazelnut"] },
     { "key": "mandeloel",   "match": "part",   "contains": ["TreeNuts", "Almond"] },
     { "key": "erdnussoel",  "match": "part",   "contains": ["Peanut"] },
-    { "key": "sesamoel",    "match": "part",   "contains": ["Sesame"] },
+    // Drizzled over the finished dish, pumpkin seed oil takes its place (SEED). Never for frying: it is a cold oil.
+    // No histamine fix: the list has no reading for sesame oil, so there is nothing the swap could settle.
+    { "key": "sesamoel",    "match": "part",   "contains": ["Sesame"],
+      "alternatives": [ { "toDisplay": "Kürbiskernöl", "toCanonical": "kürbiskernöl", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Sesame"], "notWhenDefining": true, "note": "Erst nach dem Kochen darüberträufeln, nie erhitzen. Schmeckt kräftig nussig und färbt grün, also sparsam beginnen." } ] },
+    // "Sesam-Öl" is the oil, not the seeds, which would get the seed swap. Whole word: not "Sesam-Ölsardinen".
+    { "key": "sesam oel",   "match": "word",   "contains": ["Sesame"], "alternativesOf": "sesamoel", "together": true },
     { "key": "sojaoel",     "match": "part",   "contains": ["Soy"] },
     { "key": "sojabohnenoel","match": "part",  "contains": ["Soy"] },
     { "key": "nussoel",     "match": "part",   "contains": ["TreeNuts"] },
@@ -2369,7 +2374,11 @@
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
+    // Swap in substitutions.json. "Sesam-Salz" as a whole word: "Sesam-Salzstangen" are wheat sticks.
     { "key": "gomasio",     "match": "part",   "contains": ["Sesame"] },
+    { "key": "gomashio",    "match": "part",   "contains": ["Sesame"], "alternativesOf": "gomasio" },
+    { "key": "sesamsalz",   "match": "word",   "contains": ["Sesame"], "alternativesOf": "gomasio" },
+    { "key": "sesam salz",  "match": "word",   "contains": ["Sesame"], "alternativesOf": "gomasio", "together": true },
     { "key": "hummus",      "match": "part",   "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "humus", "match": "word", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "hommus", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
