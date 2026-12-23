@@ -129,7 +129,12 @@ public sealed partial class TraitMatcher
     /// Matches an ingredient: entries anywhere in the canonical name and the original line,
     /// qualifiers only outside alternatives.
     /// </summary>
-    public TraitMatch Match(string canonicalName, string rawText)
+    public TraitMatch Match(string canonicalName, string rawText) => Match(canonicalName, rawText, somethingFollows: false);
+
+    /// <param name="canonicalName">The food.</param>
+    /// <param name="rawText">The original line.</param>
+    /// <param name="somethingFollows">The caller knows that the line went on behind the name.</param>
+    private TraitMatch Match(string canonicalName, string rawText, bool somethingFollows)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
@@ -140,6 +145,7 @@ public sealed partial class TraitMatcher
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
         var shape = LineShape.Of(name, line);
+        shape = shape with { HasAsides = shape.HasAsides || somethingFollows };
         var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, canonicalContent, rawContent);
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)
@@ -258,13 +264,6 @@ public sealed partial class TraitMatcher
             && (other.End == start || (other.End == start - 1 && text[other.End] == ' ')));
         return afterNamedNut ? may & ~TreeNutKinds.All : may;
     }
-
-    /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
-    private static string Respell(string text) => Patties.Respell(Leckerlis.Respell(OtherCaviars.Respell(ForeignFishSpices.Respell(NutritionalYeasts.Respell(CuredFishSauces.Respell(PlantCreams.Respell(
-        NutForms.Respell(NutProducts.Respell(VarietyExamples.Drop(SausageNames.Respell(WithWholeFreeWords(WithPlainHyphens(text)))))))))), keepListed: true)));
-
-    /// <summary>Convenience overload for a single text.</summary>
-    public TraitMatch Match(string text) => Match(text, string.Empty);
 
     // ------------------------------------------------------------------
     // Matching
