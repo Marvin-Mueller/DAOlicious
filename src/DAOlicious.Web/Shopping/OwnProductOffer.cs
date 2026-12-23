@@ -23,16 +23,13 @@ public static class OwnProductOffer
         ArgumentNullException.ThrowIfNull(audience);
         ArgumentNullException.ThrowIfNull(kept);
         ArgumentNullException.ThrowIfNull(products);
-        if (ProductAnswer.For(scanned.Facts, audience).Verdict != Verdict.Red)
-        {
-            return null;
-        }
-
-        return OwnProductMatch
-            .Find(scanned.Name, scanned.Barcode, kept.Values.Select(p => new ScanListLine(p.Item, p.Item, p.Barcode)))
-            .Where(item => products.Find(item.Barcode!) is { } own && Suits(own, audience))
-            .Select(item => kept[item.Key])
-            .FirstOrDefault();
+        return ProductAnswer.For(scanned.Facts, audience).Verdict != Verdict.Red
+            ? null
+            : OwnProductMatch
+                .Find(scanned.Name, scanned.Barcode, kept.Values.Select(p => new ScanListLine(p.Item, p.Item, p.Barcode)))
+                .Where(item => products.Find(item.Barcode!) is { } own && Suits(own, audience))
+                .Select(item => kept[item.Key])
+                .FirstOrDefault();
     }
 
     private static bool Suits(ProductReadModel product, IReadOnlyList<IntoleranceSettings> audience) =>

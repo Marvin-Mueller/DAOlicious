@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone, openItem } from './fixtures';
 
 // A scanned product that does not suit names the household's own product, if that one was kept
 // from a scan and suits: a tap opens its answer. The number field stands in for the camera. The
@@ -45,7 +45,7 @@ test('A product that does not suit names our own one', { tag: '@ingest' }, async
 
   // Clean up: open the line again, forget the product, tick it off.
   await sheet.getByRole('button', { name: 'Fertig' }).click();
-  await page.locator('.shop-done > summary').click();
+  await openDone(page);
   const line = page.locator('.shop-item', { hasText: 'Demo' }).first();
   await afterPost(page, () => line.click());
   await openItem(page, 'Demo');
