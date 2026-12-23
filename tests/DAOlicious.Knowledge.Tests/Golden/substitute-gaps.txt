@@ -649,6 +649,9 @@ Fructans brezel
 Fructans butter blaetterteig
 Fructans butter kuchenteig
 Fructans butter muerbeteig
+Fructans blaetterteig mit butter
+Fructans kuchenteig mit butter
+Fructans muerbeteig mit butter
 Fructans butterblaetterteig
 Fructans buttergipfeli
 Fructans butterkuchenteig
@@ -1183,6 +1186,12 @@ Gluten butter kuchenteig
 Wheat butter kuchenteig
 Gluten butter muerbeteig
 Wheat butter muerbeteig
+Gluten blaetterteig mit butter
+Wheat blaetterteig mit butter
+Gluten kuchenteig mit butter
+Wheat kuchenteig mit butter
+Gluten muerbeteig mit butter
+Wheat muerbeteig mit butter
 Gluten butterblaetterteig
 Wheat butterblaetterteig
 Gluten butterkuchenteig

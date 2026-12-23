@@ -142,6 +142,42 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         ("Plätzli, vom Kalb, Nuss, Salz", "plätzli und salz"),
         ("Kichererbsen, Abtropfgewicht 240 g, Salz", "kichererbse und salz"),
         ("Karotten, TK-Erbsen", "karotte und tk-erbsen"),
+        # A food in small letters is no adjective, whatever its ending and also when it is unknown.
+        ("sauerkraut, zwiebeln, salz", "sauerkraut und zwiebel und salz"),
+        ("sauerkraut, Zwiebeln, Salz", "sauerkraut und zwiebel und salz"),
+        ("sauerkraut und zwiebeln, salz", "sauerkraut und zwiebel und salz"),
+        ("tomatenpüree, zwiebeln, salz", "tomatenpüree und zwiebel und salz"),
+        ("champagner, zucker, eier", "champagner und zucker und ei"),
+        ("hummer, zwiebeln, salz", "hummer und zwiebel und salz"),
+        ("meeresfrüchte, reis, zwiebeln", "meeresfrüchte und reis und zwiebel"),
+        ("weizen, zucker, salz", "weizen und zucker und salz"),
+        ("gerste, zwiebeln, salz", "gerste und zwiebel und salz"),
+        ("vermut, butter, salz", "vermut und butter und salz"),
+        ("schnecken, butter, knoblauch", "schnecken und butter und knoblauch"),
+        ("geräuchertes, zwiebeln, salz", "geräuchertes und zwiebel und salz"),
+        ("zwiebeln, sauerkraut, salz", "zwiebel und sauerkraut und salz"),
+        ("zwiebeln, leber, salz", "zwiebel und leber und salz"),
+        ("butter, zerlassen, mehl", "butter und mehl"),
+        ("zwiebeln, fein gehackt, salz", "zwiebel und salz"),
+        ("zitrone, saft davon, zucker", "zitrone und zucker"),
+        # An alternative keeps its food behind the word that opens it.
+        ("Zucchini (oder ca. 200 g Tomaten), Zwiebeln", "zucchini und tomate und zwiebel"),
+        ("Zucchini (oder evtl. Tomaten), Zwiebeln", "zucchini und tomate und zwiebel"),
+        ("Zucchini (oder z. B. Tomaten), Zwiebeln", "zucchini und tomate und zwiebel"),
+        ("Zucchini (oder sauerkraut), Zwiebeln", "zucchini und sauerkraut und zwiebel"),
+        ("Butter (oder ca. 50 g Margarine), Mehl", "butter und margarine und mehl"),
+        ("Öl, oder evtl. Rahm, Salz", "öl und rahm und salz"),
+        ("Rindfleisch, oder Lamm, Zwiebeln", "rindfleisch und lamm und zwiebel"),
+        ("Gehacktes, Rind, Zwiebeln", "gehacktes und zwiebel"),
+        # A purpose or a state in front is no food.
+        ("Für die Form, Butter, Mehl", "butter und mehl"),
+        ("Für die Springform, Butter, Mehl", "butter und mehl"),
+        ("Zum Garnieren, Petersilie, Tomaten", "petersilie und tomate"),
+        ("Erbsen frisch oder TK, Butter", "erbsen frisch und butter"),
+        ("100 g grob gehackte, geröstete Haselnüsse, Zucker", "geröstete haselnüsse und zucker"),
+        ("Für die Sauce: ca. 200 g Tomaten, Rahm", "tomate und rahm"),
+        ("Für die Sauce: frische, reife Tomaten, Rahm", "reife tomaten und rahm"),
+        ("Mehl, Zartbitter, Zucker", "mehl und zartbitter und zucker"),
     ],
 )
 def test_every_listed_food_is_named(line: str, name: str) -> None:
@@ -155,6 +191,7 @@ def test_every_listed_food_is_named(line: str, name: str) -> None:
         ("zwiebeln, geschält und fein gehackt", "zwiebel"),
         ("butter, gesalzen", "butter"),
         ("limetten, saft", "limetten"),
+        ("peperoncino, kerne entfernt", "peperoncino"),
         ("Zitrone, Saft und abgeriebene Schale", "zitrone"),
         ("Zitrone, abgeriebene Schale und 2 EL Saft", "zitrone"),
         ("Peperoncino, Kerne entfernt", "peperoncino"),
@@ -209,6 +246,9 @@ def test_every_listed_food_is_named(line: str, name: str) -> None:
         ("Erbsen, TK-Ware", "erbse"),
         ("Erbsen, Tiefkühlware", "erbse"),
         ("spinat, tiefgekühlter", "spinat"),
+        ("Hackfleisch, oder Schwein", "hackfleisch oder schwein"),
+        ("Entrecôte, Rind", "entrecôte"),
+        ("Schokolade, Zartbitter", "schokolade"),
         ("Stilton (Käse; z. B. Blauer), zerbröckelt siehe «Gewusst warum»)", "stilton"),
     ],
 )
@@ -230,15 +270,23 @@ _WORDINGS = """
     Butter und {f}, Milch|Butter und evtl. {f}, Milch|Zucker, {f}, oder Butter und Mehl
     Zucker, Butter, oder {f} und Mehl|Mehl, oder Butter und {f}|Zucker, {f} ca. 200 g, Mehl
     Zucker, ca. 200 g {f}, Mehl|Zucker, evtl. {f} und Mehl|Zucker, Butter und optional {f}
-    Zucker, 35% {f}, Mehl|Zucker, {f} zum Bestreuen|Zucker, {f}; Butter|Tapioca, {f}
+    Zucker, 35% {f}, Mehl|Zucker, {f} zum Bestreuen, Mehl|Zucker, {f}; Butter|Tapioca, {f}, Mehl
     {f}: gehackt, Mehl|{f} (laktosefrei), Butter|{f}, laktosefrei, Butter
-    laktosefrei, {f}, Butter|{f}, vegan, Butter
+    laktosefrei, {f}, Butter|{f}, vegan, Butter|{f}, zwiebeln, Butter|Zwiebeln, {f}, Butter
+    Butter (oder ca. 200 g {f}), Milch|Butter, oder evtl. {f}, Milch|Butter (oder mit {f}), Milch
+    Butter (oder z. B. {f}), Milch|Butter (oder auch etwas {f}), Milch
+    Für die Sauce: ca. 200 g {f}, Butter|Für die Form, {f}, Butter
+"""
+# The second row has no department, and in small letters some of it looks like an adjective.
+_FOODS = """
+    Tomate Rahm Parmesan Thunfisch Rotwein Ei Schwein
+    Sauerkraut Tomatenpüree Champagner Hummer Weizen Gerste Vermut Zervelat
 """
 
 
 def test_no_wording_loses_a_food() -> None:
     wordings = [w.strip() for line in _WORDINGS.strip().splitlines() for w in line.split("|")]
-    foods = ("Tomate", "Rahm", "Parmesan", "Thunfisch", "Rotwein", "Ei", "Schwein")
+    foods = _FOODS.split()
     lines = [w.format(f=f) for w, f in itertools.product(wordings, foods)]
     lost = [
         line
@@ -251,7 +299,8 @@ def test_no_wording_loses_a_food() -> None:
 
 def test_a_list_keeps_every_food_the_line_had_without_it(monkeypatch: pytest.MonkeyPatch) -> None:
     golden = _GOLDEN.read_text(encoding="utf-8").splitlines()
-    lines = [g.split("=>")[0].strip() for g in golden if "," in g and not g.startswith("#")]
+    written = [g.split("=>")[0].strip() for g in golden if "," in g and not g.startswith("#")]
+    lines = [*written, *(line.lower() for line in written)]
     listed = {line: parse_ingredient(line).name for line in lines}
     monkeypatch.setattr(parse_ingredients, "listed_foods", lambda *_: None)
     lost = [

@@ -656,10 +656,14 @@
     { "key": "buttermuerbeteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low",
       "alternatives": [ { "toDisplay": "Veganer Mürbeteig", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Als vegan gekennzeichnet, mit Pflanzenfett statt Butter; schmeckt weniger buttrig. Das Weizenmehl bleibt." } ] },
     // "Butter-Blätterteig" or "Butter Blätterteig": as two words the parts would match on their own
-    // and offer the swaps of butter.
-    { "key": "butter blaetterteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "lactose": "Low", "alternativesOf": "butterblaetterteig" },
-    { "key": "butter kuchenteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "lactose": "Low", "alternativesOf": "butterkuchenteig" },
-    { "key": "butter muerbeteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "buttermuerbeteig" },
+    // and offer the swaps of butter. "together": in "Blätterteig mit Butter" the name ends in "butter" and the line starts with the dough.
+    { "key": "butter blaetterteig", "match": "part", "together": true, "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "lactose": "Low", "alternativesOf": "butterblaetterteig" },
+    { "key": "butter kuchenteig", "match": "part", "together": true, "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "lactose": "Low", "alternativesOf": "butterkuchenteig" },
+    { "key": "butter muerbeteig", "match": "part", "together": true, "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "buttermuerbeteig" },
+    // The same dough with the butter named behind it. Spread on it or next to another food the butter is one of its own.
+    { "key": "blaetterteig mit butter", "match": "word", "endsLine": true, "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "butterblaetterteig" },
+    { "key": "kuchenteig mit butter", "match": "word", "endsLine": true, "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "butterkuchenteig" },
+    { "key": "muerbeteig mit butter", "match": "word", "endsLine": true, "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "grain": "Dough", "may": ["Egg"], "lactose": "Low", "alternativesOf": "buttermuerbeteig" },
     { "key": "teigwaren",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Nudeln", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Aus Mais, Reis oder Linsen; etwas kürzer kochen." } ] },
     { "key": "eierteigwaren", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"] },

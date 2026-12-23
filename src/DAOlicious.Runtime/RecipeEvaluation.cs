@@ -299,6 +299,13 @@ public static class RecipeEvaluation
         return index >= 0 ? candidates[index] : null;
     }
 
+    /// <summary>True when this evaluated flag alone makes the recipe Red.</summary>
+    public static bool Blocks(FlaggedIngredientDto flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return flag.SuggestedSubstitution is null && flag.Role.Equals("defining", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Returns the detail with verdict and flags evaluated for the audience.</summary>
     public static RecipeDetail EvaluatedFor(this RecipeDetail detail, IReadOnlyList<IntoleranceSettings> audience)
     {

@@ -89,15 +89,17 @@ test('While the page is pulled, the recipe dock stays on screen', async ({ page,
   await page.goto('/');
   await page.goto('/recipe/green-haehnchen-reis');
   const dock = page.locator('.section-dock');
-  // The dock slides in when the page opens: measure once it stands still. The first look only
-  // starts the comparison, two looks at once would also agree while it moves.
-  let before: Awaited<ReturnType<typeof dock.boundingBox>> = null;
+  // The dock slides in when the page opens, sometimes only after a moment: measure once it has
+  // no animation left and stood still several times in a row.
+  let before = await dock.boundingBox();
+  let still = 0;
   await expect.poll(async () => {
+    const moving = await dock.evaluate(el => el.getAnimations().length > 0);
     const now = await dock.boundingBox();
-    const still = now !== null && now.y === before?.y;
+    still = !moving && now?.y === before?.y ? still + 1 : 0;
     before = now;
     return still;
-  }, { intervals: [200] }).toBe(true);
+  }, { intervals: [200] }).toBeGreaterThanOrEqual(4);
   await swipe(page, 120, async () => {
     const during = await dock.boundingBox();
     expect(Math.abs(during!.y - before!.y)).toBeLessThan(2);

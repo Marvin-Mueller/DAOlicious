@@ -147,7 +147,8 @@ Status: built.
 - `liveCheck` in `js/app.js` refreshes the page in place. It waits while text is typed (also in
   the floating search), a changed choice in a form is not sent yet, a sheet is open, a form is
   busy, an instant action is on its way, or a view that lives in the page only is open
-  (`data-live-busy`: the full-screen kitchen card, a map popup). Pages marked `data-live-hold`
+  (`data-live-busy`: the full-screen kitchen card, a map popup). A sheet opened or text typed
+  while the refresh is already on its way stays as it is when it lands. Pages marked `data-live-hold`
   never follow and open no stream: the cooking mode, the long edit forms (person, group,
   recipe, drafts, receipt) and a page that shows a secret once (invitation links, keys).
 - The stream speaks for the cookies it was opened with. When a page arrives with another stamp
