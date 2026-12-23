@@ -275,9 +275,9 @@ public sealed class OfferedFreeWordsTests
             foreach (var (first, second) in new[] { (weaker, stronger), (stronger, weaker) })
             {
                 var written = string.Format(CultureInfo.InvariantCulture, line, food, other, first, second);
-                var parsed = string.Format(CultureInfo.InvariantCulture, name, food, other, first, second).ToLowerInvariant();
+                var parsed = InSmallLetters(string.Format(CultureInfo.InvariantCulture, name, food, other, first, second));
                 Assert.True(Knowledge.LookupProfile(parsed, written)!.Contains.HasFlag(kept), written);
-                Assert.True(Knowledge.LookupProfile(parsed, written.ToLowerInvariant())!.Contains.HasFlag(kept), written);
+                Assert.True(Knowledge.LookupProfile(parsed, InSmallLetters(written))!.Contains.HasFlag(kept), written);
             }
         }
     }
@@ -313,11 +313,11 @@ public sealed class OfferedFreeWordsTests
     }
 
     [Theory]
-    [InlineData("Kekse (vegan oder evtl. eifrei)", FoodTraits.Milk)]
-    [InlineData("vegane oder ggf. milchfreie Sahne", FoodTraits.Milk)]
-    public void WordThatPromisesLess_FreesNoMoreThanItself(string line, FoodTraits kept)
+    [InlineData("kekse", "Kekse (vegan oder evtl. eifrei)", FoodTraits.Milk)]
+    [InlineData("vegane oder ggf. milchfreie sahne", "vegane oder ggf. milchfreie Sahne", FoodTraits.Milk)]
+    public void WordThatPromisesLess_FreesNoMoreThanItself(string name, string line, FoodTraits kept)
     {
-        var profile = Knowledge.LookupProfile(line.StartsWith('K') ? "kekse" : line.ToLowerInvariant(), line)!;
+        var profile = Knowledge.LookupProfile(name, line)!;
         Assert.True((profile.Contains | profile.MayContain).HasFlag(kept));
     }
 
@@ -421,6 +421,8 @@ public sealed class OfferedFreeWordsTests
     [InlineData("milch oder mehl und glutenfreie nudeln", "Milch oder Mehl und evtl. glutenfreie Nudeln")]
     public void OfferThatIsNoPick_KeepsTheGluten(string name, string line) =>
         Assert.True(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(FoodTraits.Gluten));
+
+    private static string InSmallLetters(string text) => CultureInfo.InvariantCulture.TextInfo.ToLower(text);
 
     private static IntoleranceProfile PickOf(string name, string shown, string? line = null)
     {
