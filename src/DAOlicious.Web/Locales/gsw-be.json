@@ -566,6 +566,7 @@
   "Import.Error.Empty": "Füeg e Link zu mne Rezäpt ii.",
   "Import.Error.Host": "Dr Link mues uf chefkoch.de füere.",
   "Import.Error.Https": "Dr Link mues mit https:// aafa.",
+  "Import.Error.Memory": "Import gstoppt: Dr Server het grad z weni Spycher gha. Probier's bitte no einisch.",
   "Import.Error.NoRecipe": "Uf dere Siite hei mir kes Rezäpt gfunde. Lueg, ob dr Link diräkt zum Rezäpt füert.",
   "Import.Error.NoResult": "Import ohni Ergäbnis fertig.",
   "Import.Error.NotLink": "Füeg e vollständige Link ii, wo mit https:// aafaht.",

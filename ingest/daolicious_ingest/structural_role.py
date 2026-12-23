@@ -65,6 +65,7 @@ from daolicious_ingest.amount_units import MEASURED_UNITS, line_grams
 from daolicious_ingest.either_or import named_foods
 from daolicious_ingest.name_mentions import head_parts, names_line, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
+from daolicious_ingest.pickled_vegetables import foods_of_pickled_line
 from daolicious_ingest.title_match import ingredient_matches_title, is_soup_base
 from daolicious_ingest.title_side import names_only_a_companion
 
@@ -220,6 +221,11 @@ def is_borderline(signals: IngredientSignals) -> bool:
 # ─── Internal scoring ─────────────────────────────────────────────────────────
 
 
+def _title_foods(name: str) -> list[str]:
+    """The foods of a line, each pickled one said to be: a title names the fresh vegetable."""
+    return foods_of_pickled_line(name.strip().lower()) or named_foods(name)
+
+
 def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals; no sensible grouping
     ingredient: ParsedIngredient,
     idx: int,
@@ -263,10 +269,11 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     # The joined name must not count as another line: the last part its own alternatives share
     # ("hackfleisch" in "rinderhackfleisch oder schweinehackfleisch") would name none of them.
     own_name = ingredient.name.strip().lower()
-    others = [f for o in other_names if o.strip().lower() != own_name for f in named_foods(o)]
+    others = [f for o in other_names if o.strip().lower() != own_name for f in _title_foods(o)]
+    titled = _title_foods(ingredient.name)
     in_title = any(
-        ingredient_matches_title(n, title, others) for n in names
-    ) and not names_only_a_companion(names, title, others)
+        ingredient_matches_title(n, title, others) for n in titled
+    ) and not names_only_a_companion(titled, title, others)
 
     if instructions_text and names:
         # A text ending in "." leaves an empty piece after it; counting it would cap a
