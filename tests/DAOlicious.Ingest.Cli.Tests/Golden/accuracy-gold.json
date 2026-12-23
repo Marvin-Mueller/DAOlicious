@@ -863,7 +863,7 @@
     "lachs|d|Fish|300 g sehr frischer Lachs",
     "gurke|s||1 Gurke",
     "nori|s||2 Noriblätter",
-    "reisessig|s||4 EL Reisessig",
+    "reisessig|s|Sulphites|4 EL Reisessig",
     "sojasauce|g|Soy,Gluten|50 ml Sojasauce",
     "wasabi|g|Mustard|1 TL Wasabi"
    ]
@@ -1931,7 +1931,7 @@
     "edamame|s|Soy|150 g Edamame, tiefgekühlt",
     "sojasauce|s|Soy,Gluten|3 EL Sojasauce",
     "sesamöl|s|Sesame|1 EL Sesamöl",
-    "reisessig|s||2 EL Reisessig",
+    "reisessig|s|Sulphites|2 EL Reisessig",
     "frühlingszwiebel|g||3 Frühlingszwiebel(n), in Ringen",
     "sesam|g|Sesame|1 EL schwarzer Sesam"
    ]
