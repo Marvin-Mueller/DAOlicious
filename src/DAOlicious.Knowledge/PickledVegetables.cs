@@ -14,16 +14,28 @@ internal static partial class PickledVegetables
 
     private const string Onions = "eingelegte zwiebeln";
 
-    /// <summary>Words that bring a second food or a pack into the line, whose foods are rated one by one.</summary>
-    private const string Describing = @"(?:(?!(?:mit|ohne|und|oder|in|im|aus|von|vom|auf|zu|für|statt)\s)[^\s,]+\s+)*";
+    /// <summary>
+    /// Only adjectives may stand next to the vegetable: any other word can be a second food
+    /// ("eingelegte Matjes Zwiebeln") whose own rating and swaps must stay. Foods end in "-er", "-es"
+    /// and "-en" too ("Ingwer", "Matjes", "Sardellen"), so those endings need a known adjective.
+    /// </summary>
+    private const string Describing =
+        @"(?>(?:\p{L}+e|(?:rot|gelb|grün|orange|violett|schwarz|wei(?:ss|ß)|bunt|gemischt|klein|gro(?:ss|ß)|jung|fein|ganz|halb|mild|scharf|sü(?:ss|ß)|sauer|saur)e[nmrs]"
+        + @"|mini|baby|bio)\s+)*";
+
+    /// <summary>"Süss-sauer", "mild", "selbst": how it was pickled, uninflected in front of "eingelegt".</summary>
+    private const string Pickling = @"(?>(?:(?:selbst|selber|hausgemacht|frisch|leicht|mild|scharf|pikant|würzig|sü(?:ss|ß)|sauer|süßsauer|süsssauer)(?:\s*-\s*|\s+))*)(?:(?:sü(?:ss|ß)-?)?sauer)?";
+
+    /// <summary>Media that pickle. In milk, buttermilk or water a vegetable is only soaked.</summary>
+    private const string InPicklingMedium = @"(?:in\s+[^\s,]*(?:essig|essigsud|öl|lake)\s+)?";
 
     private const string Vegetable = @"[^\s,]*(?:(?<onion>zwiebeln?|zwiebelchen|zwiebelringe?|schalotten?)|(?<gherkin>gurken?)|karotten?|möhren?|rüebli|gemüse|"
         + FoodInMedium.VegetablesInVinegar + ")";
 
-    [GeneratedRegex($@"^{Describing}(?:in\s+[^\s,]+\s+)?(?:sauer|süß-?sauer|süss-?sauer)?eingelegte[nmrs]?\s+{Describing}{Vegetable}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"^{Describing}{InPicklingMedium}{Pickling}eingelegte[nmrs]?\s+{Describing}{Vegetable}$", RegexOptions.CultureInvariant)]
     private static partial Regex PickledInFront();
 
-    [GeneratedRegex($@"^{Describing}{Vegetable}\s+(?:(?:süß-?|süss-?)?sauer\s+)?eingelegt$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"^{Describing}{Vegetable}\s+{Pickling}eingelegt$", RegexOptions.CultureInvariant)]
     private static partial Regex PickledBehind();
 
     [GeneratedRegex(@"^(?:mixed[\s-]?|mix)pick(?:le|el)s$|^(?:essig|sauer)gemüse$", RegexOptions.CultureInvariant)]

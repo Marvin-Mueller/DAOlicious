@@ -168,12 +168,18 @@ def without_kept_state(name: str) -> str:
 
 
 # A vegetable of up to two words that the line calls pickled behind a comma: "rote Zwiebeln, sauer
-# eingelegt". PickledVegetables.cs rates the result; gherkins have their own names in _FORMS.
+# eingelegt". PickledVegetables.cs rates the result and knows the same vegetables and media;
+# gherkins have their own names in _FORMS. The groups say which ending the food needs in front.
 _PICKLED_AFTER_RE = re.compile(
-    r"^((?:[^\W\d_]+e\s+)?[\w-]*(?:zwiebel(?:n|chen|ringe)?|schalotten?|paprika(?:schoten?)?|peperoni|peperoncini"
-    r"|bete|beete|randen?|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|radieschen|zucchini|zucchetti|artischocken?(?:herzen)?"
-    r"|maisk(?:ö|oe)lbchen))"
-    r"\s*,\s*(?:(?:s(?:ü|ue)(?:ß|ss)[-\s]*)?sauer[-\s]*|in\s+[\w-]*essig\s+)?eingelegt(?:e|en)?(?=[\s,;]|$)",
+    r"^((?:[^\W\d_]+e[rs]?\s+)?[\w-]*(?:"
+    r"(?P<er>k(?:ü|ue)rbis|sellerie|rettich|daikon|blumenkohl|kohlrabi|wei(?:ss|ß)(?:kohl|kabis))"
+    r"|(?P<es>wei(?:ss|ß)kraut)"
+    r"|zwiebel(?:n|chen|ringe)?|schalotten?|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli|rettiche"
+    r"|artischocken?(?:herz(?:en)?|b(?:ö|oe)den)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen"
+    r"|paprika(?:schoten?)?|jalape[nñ]os?|chilis?|chilischoten?|radieschen|bete|beete|randen?"
+    r"|maisk(?:ö|oe)lbchen|maiskolben|zucchini|zucchetti))"
+    r"\s*,\s*(?:(?:s(?:ü|ue)(?:ß|ss)[-\s]*)?sauer[-\s]*|in\s+[\w-]*(?:essig|essigsud|(?:ö|oe)l|lake)\s+)?"
+    r"eingelegt(?:e[rs]?|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
 )
 
@@ -186,7 +192,8 @@ def form_in_front(text: str) -> str:
     if meat := _kept_meat(text):
         return meat
     if pickled := _PICKLED_AFTER_RE.match(text):
-        return f"eingelegte {pickled.group(1).lower()}"
+        ending = "r" if pickled["er"] else "s" if pickled["es"] else ""
+        return f"eingelegte{ending} {pickled.group(1).lower()}"
     match = _FORM_AFTER_RE.match(text)
     if match is None:
         return text

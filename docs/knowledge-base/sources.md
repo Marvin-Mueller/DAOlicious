@@ -252,7 +252,9 @@ case goes with `H=` into the golden set, which runs through the real parser
 
 A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Bete, sauer eingelegt",
 "Mixed-Pickles") takes the list's group entry "Eingelegtes Gemüse" (`PickledVegetables.cs`), never the
-fresh vegetable's. Written behind a medium ("Zwiebeln in Öl eingelegt") it still keeps a gap.
+fresh vegetable's. Only vinegar, oil and brine pickle: "in Buttermilch eingelegte Zwiebeln" are rated by their foods.
+Written behind a medium without a comma ("Zwiebeln in Öl eingelegt"), in brackets or as a cut
+("eingelegte Paprikastreifen") the name is not read this way yet.
 
 ## Dose data (`trait-doses.json`, ADR 0028)
 

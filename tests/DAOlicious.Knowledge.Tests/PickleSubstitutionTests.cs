@@ -60,7 +60,13 @@ public sealed class PickleSubstitutionTests
     [InlineData("eingelegte paprika", MixedSwap)]
     [InlineData("in öl eingelegte paprika", MixedSwap)]
     [InlineData("rote bete eingelegt", MixedSwap)]
+    [InlineData("eingelegter weisser rettich", MixedSwap)]
+    [InlineData("eingelegter kürbis", MixedSwap)]
+    [InlineData("eingelegte bunte mini paprika", MixedSwap)]
     [InlineData("eingelegte zwiebeln", OnionSwap)]
+    [InlineData("in weissweinessig eingelegte zwiebeln", OnionSwap)] // another vinegar does not undo the pickling
+    [InlineData("selbst eingelegte rote zwiebeln", OnionSwap)]
+    [InlineData("süß sauer eingelegte zwiebeln", OnionSwap)]
     [InlineData("eingelegte rote zwiebeln", OnionSwap)]
     [InlineData("rote eingelegte zwiebeln", OnionSwap)]
     [InlineData("süss-sauer eingelegte zwiebeln", OnionSwap)]
@@ -83,10 +89,31 @@ public sealed class PickleSubstitutionTests
     [InlineData("eingelegte zitronen")]
     [InlineData("salat mit eingelegtem gemüse")] // the line is the salad
     [InlineData("paprika und eingelegte eier")]
+    [InlineData("in buttermilch eingelegte zwiebelringe")] // only soaked
+    [InlineData("in wasser eingelegte zwiebeln")]
+    [InlineData("eingelegter feta paprika")] // two foods
+    [InlineData("eingelegte champignons paprika")]
+    [InlineData("eingelegte matjes zwiebeln")]
     public void OtherFoods_AreNoPickledVegetable(string canonical)
     {
         Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
         Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.Fixes!.Histamine);
+    }
+
+    [Theory]
+    [InlineData("in buttermilch eingelegte zwiebelringe", "Laktosefreie Buttermilch")]
+    [InlineData("in sahne eingelegte zwiebeln", "Laktosefreie Sahne")]
+    [InlineData("in joghurt eingelegte paprika", "Laktosefreier Joghurt")]
+    public void VegetableSoakedInDairy_KeepsTheLactoseSwap(string canonical, string swap) =>
+        Assert.Contains(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.ToDisplay == swap && s.Fixes!.Lactose);
+
+    [Fact]
+    public void VinegarSwap_OnAPickledVegetable_ClaimsNoHistamineFix()
+    {
+        var swap = Assert.Single(Kb.FindAll("in sherryessig eingelegte zwiebeln", string.Empty, CookingContext.Any), s => s.ToDisplay == "Branntweinessig");
+
+        Assert.False(swap.Fixes!.Histamine);
+        Assert.True(swap.Fixes.Traits.HasFlag(FoodTraits.Sulphites));
     }
 
     [Theory]

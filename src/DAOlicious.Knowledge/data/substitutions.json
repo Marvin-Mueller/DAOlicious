@@ -1800,7 +1800,7 @@
 
   // --- Mixed pickles and pickled onions (histamine; core source C3) ---
   // The histamine list rates pickled vegetables as "avoid", fresh cucumber, carrot, white onion
-  // and spirit vinegar as well tolerated (the ordinary onion is "uncertain", so it is no swap).
+  // and spirit vinegar as well tolerated.
   // Every other spelling and pickled vegetable reaches these rows through PickledVegetables.cs.
   {
     "fromCanonical": "eingelegtes gemüse",
@@ -1821,7 +1821,7 @@
     "note": "Für Salate, Burger und Brote: weisse Zwiebel in feine Ringe schneiden und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das nimmt die Schärfe. Die Histaminliste führt eingelegtes Gemüse als zu meiden, weisse Zwiebel und Branntweinessig als gut verträglich.",
     "fixes": ["Histamine"],
     "toCanonical": "weisse zwiebel und branntweinessig",
-    "product": "Weisse Zwiebeln, nicht die gewöhnlichen gelben; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "product": "Weisse Zwiebeln; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
     "notWhenDefining": true
   },
 

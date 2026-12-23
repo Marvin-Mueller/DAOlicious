@@ -310,10 +310,24 @@ public sealed partial class KnowledgeBase(
     private IReadOnlyList<Substitution> Curated(string canonicalName, CookingContext context) =>
         substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : PickledOrInherited(canonicalName, context);
 
-    private IReadOnlyList<Substitution> PickledOrInherited(string canonicalName, CookingContext context) =>
-        PickledVegetables.SwapKey(canonicalName) is { } pickled
-            ? substitutions.FindAll(pickled, context)
-            : [.. Inherited(canonicalName, context)];
+    /// <summary>
+    /// A pickled vegetable keeps the inherited swaps for everything but histamine: the list rates it
+    /// by the pickling, which another vinegar or oil does not take away.
+    /// </summary>
+    private IReadOnlyList<Substitution> PickledOrInherited(string canonicalName, CookingContext context)
+    {
+        var inherited = Inherited(canonicalName, context);
+        return PickledVegetables.SwapKey(canonicalName) is { } pickled
+            ? [.. substitutions.FindAll(pickled, context), .. inherited.Select(WithoutHistamineFix).OfType<Substitution>()]
+            : [.. inherited];
+    }
+
+    private static Substitution? WithoutHistamineFix(Substitution swap) => swap.Fixes switch
+    {
+        { Histamine: true, Lactose: false, Traits: FoodTraits.None } => null,
+        { Histamine: true } fixes => swap with { Fixes = fixes with { Histamine = false } },
+        _ => swap,
+    };
 
     private static Substitution ToSubstitution(TraitAlternative swap, string canonicalName) =>
         new(canonicalName, swap.ToDisplay, swap.Context, swap.Quality, swap.Note)
