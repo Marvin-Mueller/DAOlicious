@@ -64,6 +64,15 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
+    /// "Würstchen aus Soja oder Weiderind" says what one sausage is made of. Split, the sausage would be
+    /// one of soy, and the meat would be gone with the animal nobody knows.
+    /// </summary>
+    private bool HasMeatOnlyAsAWhole(string canonicalName, string[] alternatives) =>
+        Array.Exists(alternatives, a => SingleGap(a, a, a) is KnowledgeGap.Unknown or KnowledgeGap.Allergens)
+        && traits.Match(canonicalName, canonicalName).Contains.HasFlag(FoodTraits.Meat)
+        && !Array.Exists(alternatives, a => traits.Match(a, a).Contains.HasFlag(FoodTraits.Meat));
+
+    /// <summary>
     /// "Reis mariniert aus der Dose" is a food nobody rated, not a state of the next one, so the
     /// line stays split although its last word is known. "Suppe aus der Dose" is one by its pack, and
     /// in "Suppe oder Poulet mariniert" the state is said of the meat alone.
@@ -79,7 +88,7 @@ public sealed partial class KnowledgeBase
             : FoodInMedium.StateBehind(alternative));
 
     /// <summary>Worst of the alternatives on every axis; null when none of them carries anything.</summary>
-    private IntoleranceProfile? EitherOrProfile(string[] alternatives, string rawText)
+    private IntoleranceProfile? EitherOrProfile(string canonicalName, string[] alternatives, string rawText)
     {
         // "Gurken (mit Sellerie) oder Tomaten": a note only adds to its alternative. "Laktosefrei" behind the
         // last one may be meant for that one alone, so it takes nothing away.
@@ -93,12 +102,13 @@ public sealed partial class KnowledgeBase
 
         var load = profiles.Select(p => p.ToLoad()).Aggregate((a, b) => a.Combine(b));
         var mechanisms = profiles.Aggregate(HistamineMechanisms.None, (all, p) => all | p.Histamine.Mechanisms);
+        var whole = HasMeatOnlyAsAWhole(canonicalName, alternatives) ? traits.Match(canonicalName, canonicalName) : TraitMatch.Empty;
         return new IntoleranceProfile(
             new HistamineProfile(load.Histamine, mechanisms, load.FreshnessDependent),
             new LactoseProfile(load.Lactose))
         {
-            Contains = load.Contains,
-            MayContain = load.MayContain,
+            Contains = load.Contains | whole.Contains,
+            MayContain = (load.MayContain | whole.MayContain) & ~(load.Contains | whole.Contains),
         };
     }
 
@@ -125,6 +135,7 @@ public sealed partial class KnowledgeBase
             .SelectMany(a => SingleSubstitutions(a, a, context)
                 .Select(s => a == alternatives[0] ? s : LeavingOtherHistamine(s, inFront, _ => false)))
             .OfType<Substitution>()
+            .Concat(HasMeatOnlyAsAWhole(canonicalName, alternatives) ? SingleSubstitutions(canonicalName, canonicalName, context) : [])
             .Where(s => !s.LabelCheck)
             .Select(s => s with { FromCanonical = canonicalName });
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];

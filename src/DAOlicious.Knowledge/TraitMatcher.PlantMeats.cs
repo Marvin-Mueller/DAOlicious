@@ -28,14 +28,16 @@ public sealed partial class TraitMatcher
     /// is a product of the brand.
     /// </summary>
     private List<(TraitEntry Entry, int End)> WithoutMeatOfProteins(
-        List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
+        List<(TraitEntry Entry, int End)> found, string text, AsideSplit name, AsideSplit line)
     {
+        var (canonical, raw) = (name.Content, line.Content);
         // The canonical name and the line as written are two texts, whatever ends the one and starts the other.
-        var written = BrandSignRegex().Replace(DotInNameRegex().Replace($"{canonical} {raw}", " "), string.Empty);
+        var written = BrandSignRegex().Replace(WithoutDotsInBrands(SignInNameRegex().Replace($"{canonical} {raw}", " ")), string.Empty);
         List<int> gaps = [.. LooseGaps(written), Fold(canonical).Length];
         // "Tofu (Geschnetzeltes)", "Hack (Rind)": here the bracket says more about the food in front.
         List<int> gapsWithoutBrackets = [.. LooseGaps(BracketSignRegex().Replace(written, " ")), Fold(canonical).Length];
-        var meatFree = found.FindAll(f => f.Entry.MeatFree);
+        var brands = found.FindAll(f => f.Entry.MeatFree);
+        var ofBrands = new List<(TraitEntry Entry, int End)>();
         var result = new List<(TraitEntry Entry, int End)>(found);
         foreach (var (match, index) in found.Select((f, i) => (f, i)).OrderBy(x => x.f.End))
         {
@@ -56,27 +58,39 @@ public sealed partial class TraitMatcher
             }
 
             var behind = NameBehind(text, match.End, gaps);
-            if (meatFree.Any(p => GapAfter(p.End) is { } gap && FormGapRegex().IsMatch(gap) && IsJoined(p.End, gaps))
-                && !MeatMixRegex().IsMatch(behind) && !IsOfAnimalBehind(match, found, text, gapsWithoutBrackets, ofBrand: true))
+            var isOfUnknownOrigin = IsOfUnknownOrigin(match, found, text);
+
+            // "Quorn Chicken Schnitzel": the brand reaches past its own words, but only to more of the product's name.
+            bool IsOfBrand((TraitEntry Entry, int End) front, bool handedOn)
             {
-                // "Quorn Chicken Schnitzel": the brand reaches past its own words.
+                return GapAfter(front.End) is { } gap && FormGapRegex().IsMatch(gap) && IsJoined(front.End, gaps)
+                    && (handedOn ? MayFollowInBrandName(front.Entry, match.Entry, gap) : !HasMeatWordBetween(found, front.End, start));
+            }
+
+            if ((brands.Exists(p => IsOfBrand(p, handedOn: false)) || ofBrands.Exists(p => IsOfBrand(p, handedOn: true)))
+                && !isOfUnknownOrigin && !MeatMixRegex().IsMatch(behind) && !(match.Entry.Species && StockRegex().IsMatch(text[match.End..]))
+                && !IsOfAnimalBehind(match, found, text, gapsWithoutBrackets, ofBrand: true))
+            {
                 result[index] = WithoutMeat(match);
-                meatFree.Add(match);
+                ofBrands.Add(match);
             }
             else if (match.Entry.Cut && found.Any(p => IsProtein(p.Entry) && GapAfter(p.End) is { } gap
-                && IsCutGap(gap) && (!(p.Entry.Protein || IsMeatDish(match.Entry)) || IsJoined(p.End, gapsWithoutBrackets))))
+                && IsCutGap(gap) && !(p.Entry.Protein && isOfUnknownOrigin)
+                && (!(p.Entry.Protein || IsMeatDish(match.Entry)) || IsJoined(p.End, gapsWithoutBrackets))))
             {
                 result[index] = WithoutMeat(match);
             }
-            else if (match.Entry.MeatForm && ProductFormRegex().IsMatch(behind) && !IsOfAnimalBehind(match, found, text, gapsWithoutBrackets, ofBrand: false)
-                && found.FindIndex(p => IsProtein(p.Entry) && p.Entry.Protein && GapAfter(p.End) is { } gap && FormGapRegex().IsMatch(gap) && IsJoined(p.End, gaps)) is >= 0 and var protein)
+            else if (match.Entry.MeatForm && !isOfUnknownOrigin && ProductFormRegex().IsMatch(behind) && !IsOfAnimalBehind(match, found, text, gapsWithoutBrackets, ofBrand: false)
+                && found.FindIndex(p => IsProtein(p.Entry) && p.Entry.Protein && !p.Entry.MeatFree && GapAfter(p.End) is { } gap && FormGapRegex().IsMatch(gap) && IsJoined(p.End, gaps)) is >= 0 and var protein)
             {
                 var isBound = !match.Entry.ByTitle || BoundFormRegex().IsMatch(text[found[protein].End..match.End] + behind);
                 result[index] = WithoutMeat(match, isBound ? MeatBinders : FoodTraits.None);
             }
         }
 
-        return result;
+        return name.Asides.Concat(line.Asides).All(AsideSaysNothingOfMeat)
+            ? WithoutMeatMadeOfPlants(result, text, gapsWithoutBrackets, Fold(canonical).Length)
+            : result;
     }
 
     /// <summary>The rest of the name behind a meat word: up to a comma, a bracket or a word like "mit" that starts something else.</summary>
@@ -115,7 +129,7 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>
-    /// The match as the plant product it is. A sausage or patty needs something that holds it
+    /// The match as the plant or fish product it is. A sausage or patty needs something that holds it
     /// together, <paramref name="binders"/> says what that may be; plain mince does not.
     /// </summary>
     private static (TraitEntry Entry, int End) WithoutMeat((TraitEntry Entry, int End) match, FoodTraits binders = FoodTraits.None) =>
@@ -124,7 +138,7 @@ public sealed partial class TraitMatcher
             Contains = match.Entry.Contains & ~AnyMeat,
             MayContain = (match.Entry.MayContain & ~AnyMeat) | binders,
             Species = false,
-            OfPlant = true,
+            IsNoMeat = true,
             Alternatives = [.. match.Entry.Alternatives.Where(a => a.FixesTraits != FoodTraits.None && (a.FixesTraits & AnyMeat) == FoodTraits.None)],
         }, match.End);
 
@@ -171,7 +185,7 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"[()\[\]]", RegexOptions.CultureInvariant)]
     private static partial Regex BracketSignRegex();
 
-    /// <summary>The dot or trademark sign inside a brand name ("planted.chicken").</summary>
-    [GeneratedRegex(@"(?<=\p{L})[.\u00AE\u2122](?=\p{L})", RegexOptions.CultureInvariant)]
-    private static partial Regex DotInNameRegex();
+    /// <summary>The trademark sign inside a name ("Quorn®Hack").</summary>
+    [GeneratedRegex(@"(?<=\p{L})[\u00AE\u2122](?=\p{L})", RegexOptions.CultureInvariant)]
+    private static partial Regex SignInNameRegex();
 }
