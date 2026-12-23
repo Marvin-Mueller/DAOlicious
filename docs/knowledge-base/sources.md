@@ -218,8 +218,8 @@ whole stay one food.
 The parser writes "+", "plus", "sowie" and "u." between two foods as "und" (`joining_words.py`);
 more of the same food ("Butter + 1 TL für die Form") is dropped, and a later food loses its
 amount and unit ("Butter und 20 g Zucker"). Only listed states, purposes and amounts are
-dropped on such a line, and behind a comma a participle typed small ("leicht gebräunt"), which
-names no food in German. Any other text stays in the name, so a food it hides is rated or shows
+dropped on such a line, and behind a comma listed describing words typed small ("leicht gebräunt"), which
+name no food in German. Any other text stays in the name, so a food it hides is rated or shows
 a gap. A bracketed choice stays with its food ("1 EL (oder Rotwein) Wasser" is "wasser oder
 rotwein"), and juice or peel behind its fruit is no food of its own ("1 Zitrone, Saft +
 Schale"). Tinned fish keeps its "Dose", which has a histamine entry of its own. As a safety net,
