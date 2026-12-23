@@ -58,11 +58,12 @@ internal static partial class PreparationWords
     /// <summary>
     /// "gewürzt", "abgeschmeckt", "bestreut", "verquirlt", "püriert". The look-behind leaves out foods that end the
     /// same way ("gemüsesaft"), the look-aheads those that start so ("gerstenmalzextrakt", "vermut", "zervelat").
+    /// At most three parts in front: "dazu" is also "da" and "zu", so any number of them could be read in too many ways.
     /// </summary>
     [GeneratedRegex("""
         ^(?:
             (?:ab|an|auf|aus|bei|durch|ein|unter|über|um|vor|nach|zu|her|hin|da|dar|dazu|hinzu|zusammen|fertig|selbst|hoch|tief
-              |fein|grob|klein|hart|weich|warm|kalt|kurz|gut|leicht|frisch|halb|glatt)*
+              |fein|grob|klein|hart|weich|warm|kalt|kurz|gut|leicht|frisch|halb|glatt){0,3}
             ge(?!müse|flügel|rst|treide|würz(?!t$)|bäck|lee|lat|lb|birg|tränk|richt$|wicht$|iss|iß|ms)\p{L}{2,}t
           | be(?:streu|streich|stäub|träufel|deck|leg|mehl|spritz|sprüh|netz|schicht|handel|pinsel|tupf|zucker|füll|reit|gleit|krön|feuchte)\p{L}*t
           | ver(?!mut|mout|vein|jus)\p{L}{2,}t
