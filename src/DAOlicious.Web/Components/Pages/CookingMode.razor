@@ -82,7 +82,7 @@ else
             @if (_screens.Count > 0)
             {
                 @* Our own version has one line for everyone, so a portion taken out cannot be kept in it. *@
-                @if (_splits.Count == 0)
+                @if (_splits.Count == 0 && _tasteSplits.Count == 0)
                 {
                     <CookKeepOurs Recipe="_recipe" Adapted="_adapted" />
                 }
@@ -157,11 +157,13 @@ else
             _adapted = view.Swaps;
             _leftOut = view.LeftOutNames;
             _splits = _recipe is null || AsWritten ? new Dictionary<FlaggedIngredientDto, PickedSplit>() : SplitLines.Picked(_recipe, audience.People, audience.Guests);
-            _tasteSplits = _recipe is null || AsWritten ? [] : [.. TasteSplits.For(_recipe, audience.People).Where(s => s.Picked)];
+            // Tastes change no line, so they hold for the text as written too.
+            _tasteSplits = _recipe is null ? [] : TasteSplits.Picked(_recipe, audience.People);
             _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, _splits.Keys);
             // An accepted written version is what the recipe page shows under "Angepasst".
-            // Written versions adapt the household's base text, our version included.
-            if (_adapted is not null
+            // Written versions adapt the household's base text, our version included. They have their own
+            // steps, so they cannot say when to take a chosen portion out, as on the recipe page.
+            if (_adapted is not null && _tasteSplits.Count == 0
                 && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
                 && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
             {
@@ -171,8 +173,6 @@ else
                 _adapted = null;
                 _leftOut = [];
                 _leftOutLines = new HashSet<int>();
-                // The written text has its own lines and steps, so a step number of the base says nothing there.
-                _tasteSplits = [];
             }
             _screens = CookScreen.Of(_recipe?.Instructions ?? []);
             _cooking = audience.People;

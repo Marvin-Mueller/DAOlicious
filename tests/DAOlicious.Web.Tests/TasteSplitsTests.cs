@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
@@ -15,7 +16,7 @@ public sealed class TasteSplitsTests
     private static SplitPoint At(int step, SplitKind kind = SplitKind.Pot) => new(step, kind);
 
     private static RecipeDetail Recipe(params RecipeIngredientDto[] lines) =>
-        TestData.MakeDetail(TestData.ValidId, Verdict.Green) with { Ingredients = lines, Flags = [], SplitPicks = null };
+        TestData.MakeDetail(TestData.ValidId, Verdict.Green) with { Ingredients = lines, Flags = [] };
 
     private static PersonProfile Person(string name, params string[] dislikes) => new("id-" + name, name, EatsAll) { Dislikes = dislikes };
 
@@ -28,8 +29,8 @@ public sealed class TasteSplitsTests
 
         var split = Assert.Single(TasteSplits.For(recipe, [Person("Alex"), Person("Lena", "Oliven")]));
 
-        Assert.Equal(("olive", "Lena", 3, false), (split.Original, split.Names, split.Point.Step, split.Picked));
-        Assert.True(Assert.Single(TasteSplits.For(recipe with { SplitPicks = ["Olive"] }, [Person("Alex"), Person("Lena", "Oliven")])).Picked);
+        Assert.Equal(("olive", "Lena", 3, false), (Assert.Single(split.Originals), split.Names, split.Point.Step, split.Picked));
+        Assert.True(Assert.Single(TasteSplits.For(recipe with { TastePicks = ["Olive"] }, [Person("Alex"), Person("Lena", "Oliven")])).Picked);
     }
 
     [Fact]
@@ -47,8 +48,51 @@ public sealed class TasteSplitsTests
     {
         PersonProfile[] table = [Person("Alex"), Mild("Lena")];
 
-        Assert.Equal(["chili", "sambal"], TasteSplits.For(Recipe(Line("chili", At(4), hot: true), Line("sambal", At(5), hot: true)), table).Select(s => s.Original));
+        // One portion, taken out once: before the first hot line, and named with all of them.
+        var hot = Recipe(Line("sambal", At(5), hot: true), Line("chili", At(4), hot: true));
+        var split = Assert.Single(TasteSplits.For(hot, table));
+        Assert.Equal((4, false), (split.Point.Step, split.Picked));
+        Assert.Equal(["sambal", "chili"], split.Originals);
+        Assert.Equal("Die Portion für Lena abnehmen, bevor Sambal oder Chili dazukommt.", split.TakeOutText(Texts.For(UiLanguage.German)));
+        Assert.False(Assert.Single(TasteSplits.For(hot with { TastePicks = ["sambal"] }, table)).Picked);
+        Assert.True(Assert.Single(TasteSplits.Picked(hot with { TastePicks = [TasteSplits.KeyOf(split.Originals)] }, table)).Picked);
         Assert.Empty(TasteSplits.For(Recipe(Line("chili", hot: true), Line("sambal", At(5), hot: true)), table));
+    }
+
+    [Fact]
+    public void PeopleWhoMindDifferentLines_AreChosenApart()
+    {
+        var recipe = Recipe(Line("chili", At(4), hot: true), Line("sambal", At(5), hot: true)) with { TastePicks = ["chili|sambal"] };
+
+        var splits = TasteSplits.For(recipe, [Person("Alex"), Mild("Lena"), Person("Kim", "Sambal")]);
+
+        Assert.Equal([("Lena", 4, true), ("Kim", 5, false)], splits.Select(s => (s.Names, s.Point.Step, s.Picked)));
+    }
+
+    [Fact]
+    public void ALineEveryoneMinds_IsNoReasonForAPortion() =>
+        Assert.Empty(TasteSplits.For(Recipe(Line("sambal", At(5), hot: true)), [Mild("Lena"), Person("Kim", "Sambal")]));
+
+    [Fact]
+    public void WithinOneStep_ServingApartIsNotEnoughForWhatIsStirredIn()
+    {
+        var recipe = Recipe(Line("sesam", At(4, SplitKind.Serve)), Line("olive", At(4)));
+
+        Assert.Equal(SplitKind.Pot, Assert.Single(TasteSplits.For(recipe, [Person("Alex"), Person("Lena", "Sesam", "Oliven")])).Point.At);
+    }
+
+    private static FlaggedIngredientDto Flag(string canonical, string? via = null) =>
+        new(canonical, "Supporting", "Avoid", [], false, "None", null, CanonicalName: canonical, Via: via);
+
+    [Theory]
+    [InlineData("kapern", null)]
+    [InlineData("olive", "own-recipe")]
+    public void AProblemWithoutItsLine_NothingIsOffered(string name, string? via)
+    {
+        // The marks give up for all lines then, so an unmarked line can still be somebody's problem.
+        var recipe = Recipe(Line("olive", At(3)), Line("pasta")) with { Flags = [Flag("pasta"), Flag(name, via)] };
+
+        Assert.Empty(TasteSplits.For(recipe, [Person("Alex"), Person("Lena", "Oliven")]));
     }
 
     [Fact]

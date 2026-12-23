@@ -128,7 +128,7 @@ test('Recipe: take a portion out for a dislike, the cooking mode says when', asy
   const { personId: lenaId } = await ownPerson(page, lena, { dislikes: 'Crème fraîche' });
   const { personId: alexId } = await ownPerson(page, alex);
   const recipeId = 'yellow-pasta-cremefraiche';
-  await formPost(page)('/recipes/choose-split', { recipeId, original: 'crème fraîche', split: 'false' });
+  await formPost(page)('/recipes/choose-split', { recipeId, original: 'crème fraîche', taste: 'true', split: 'false' });
   try {
     await page.context().addCookies([{ name: 'dao-fuer', value: encodeURIComponent(`${lenaId},${alexId}`), url: page.url() }]);
     await page.goto(`/recipe/${recipeId}/cook`);
@@ -144,11 +144,15 @@ test('Recipe: take a portion out for a dislike, the cooking mode says when', asy
     await page.goto(`/recipe/${recipeId}/cook`);
     await expect(page.locator('.cook-step', { hasText: 'Schritt 4' }).locator('[data-cook-portion]')).toContainText(`Die Portion für ${lena} abnehmen`);
 
+    // A taste changes no line, so the text as written says it too, and the choice stays on that page.
+    await page.goto(`/recipe/${recipeId}/cook?version=original`);
+    await expect(page.locator('[data-cook-portion]')).toHaveCount(1);
+
     await page.goto(`/recipe/${recipeId}`);
     await afterPost(page, () => offer.getByTestId('split-unpick').click());
     await expect(offer.getByTestId('split-pick')).toBeVisible();
   } finally {
-    await formPost(page)('/recipes/choose-split', { recipeId, original: 'crème fraîche', split: 'false' });
+    await formPost(page)('/recipes/choose-split', { recipeId, original: 'crème fraîche', taste: 'true', split: 'false' });
     await deletePerson(page, lenaId);
     await deletePerson(page, alexId);
   }

@@ -1,18 +1,28 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Recipes;
 
-/// <summary>A line part of the table does not like (or finds too hot) that goes in late enough to keep their portion without it.</summary>
-/// <param name="Original">Canonical name of the line, under which the pick is kept.</param>
-/// <param name="Food">What the line is called in the recipe.</param>
-/// <param name="Point">Step and kind of the split.</param>
+/// <summary>Everything part of the table does not like (or finds too hot) and that goes in late enough to keep their portion without it.</summary>
+/// <param name="Originals">Canonical names of the lines, chosen together (<see cref="TasteSplits.KeyOf"/>).</param>
+/// <param name="Foods">What the lines are called in the recipe.</param>
+/// <param name="Point">Step and kind of the split: before the first of the lines goes in.</param>
 /// <param name="Affected">The people whose portion is taken out.</param>
-/// <param name="Picked">The household does it for this recipe (<see cref="RecipeDetail.SplitPicks"/>).</param>
-public sealed record TasteSplit(string Original, string Food, SplitPoint Point, IReadOnlyList<PersonProfile> Affected, bool Picked)
+/// <param name="Picked">The household does it for this recipe (<see cref="RecipeDetail.TastePicks"/>).</param>
+public sealed record TasteSplit(
+    IReadOnlyList<string> Originals, IReadOnlyList<string> Foods, SplitPoint Point, IReadOnlyList<PersonProfile> Affected, bool Picked)
 {
     /// <summary>The affected people's names, as the texts name them.</summary>
     public string Names => string.Join(", ", Affected.Select(p => p.Name));
+
+    /// <summary>"Die Portion für Lena abnehmen, bevor Chili oder Sambal dazukommt."</summary>
+    public string TakeOutText(Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        var foods = Foods.Count == 1 ? Foods[0] : t["Common.ListOr", string.Join(", ", Foods.SkipLast(1)), Foods[^1]];
+        return SplitLines.TakeOut(t, Point.At, Names, foods);
+    }
 }
 
 /// <summary>
@@ -22,7 +32,10 @@ public sealed record TasteSplit(string Original, string Food, SplitPoint Point, 
 /// </summary>
 public static class TasteSplits
 {
-    /// <summary>The splits a recipe already evaluated for <paramref name="people"/> allows, in the order of the lines.</summary>
+    /// <summary>
+    /// The splits a recipe already evaluated for <paramref name="people"/> allows, the earliest first. One per
+    /// person, or per group that minds the same lines: a portion is taken out once, before the first of them.
+    /// </summary>
     public static IReadOnlyList<TasteSplit> For(RecipeDetail recipe, IReadOnlyList<PersonProfile> people)
     {
         ArgumentNullException.ThrowIfNull(recipe);
@@ -34,26 +47,51 @@ public static class TasteSplits
         }
 
         var marks = IngredientMarks.Match(lines, recipe.Flags);
-        var late = lines.Index().Where(l => IsLate(l.Item, marks[l.Index])).Select(l => l.Index).ToHashSet();
-        var affected = people.Select(p => Concerns(p, recipe).Where(late.IsSupersetOf).SelectMany(c => c).ToHashSet()).ToList();
+        if (IngredientMarks.Unmarked(marks, recipe.Flags).Any())
+        {
+            // A problem without a line of its own could be any of these lines.
+            return [];
+        }
+
+        // By name: a second line of the same food that goes in early would still reach the portion.
+        var late = lines.Index()
+            .GroupBy(l => l.Item.CanonicalName, StringComparer.OrdinalIgnoreCase)
+            .Where(same => same.All(l => IsLate(l.Item, marks[l.Index])))
+            .SelectMany(same => same.Select(l => l.Index))
+            .ToHashSet();
+        var minded = people.Select(p => Concerns(p, recipe).Where(late.IsSupersetOf).SelectMany(c => c).ToHashSet()).ToList();
         return
         [
-            .. late.Order()
-                .GroupBy(i => lines[i].CanonicalName, StringComparer.OrdinalIgnoreCase)
-                .Select(same => (Lines: same.ToList(), Who: people.Where((_, p) => same.Any(affected[p].Contains)).ToList()))
-                .Where(s => s.Who.Count > 0 && s.Who.Count < people.Count && AllLate(s.Lines))
-                .Select(s => new TasteSplit(
-                    lines[s.Lines[0]].CanonicalName, ShoppingList.NameOf(lines[s.Lines[0]]),
-                    s.Lines.Select(i => lines[i].Split!).MinBy(p => p.Step)!, s.Who,
-                    recipe.SplitPicks?.Contains(lines[s.Lines[0]].CanonicalName, StringComparer.OrdinalIgnoreCase) == true)),
+            .. people.Index()
+                .Where(p => minded[p.Index].Any(line => !minded.TrueForAll(m => m.Contains(line))))
+                .GroupBy(p => KeyOf(minded[p.Index].Select(i => lines[i].CanonicalName)), p => p, StringComparer.OrdinalIgnoreCase)
+                .Select(who => Split(recipe, [.. minded[who.First().Index].Order().Select(i => lines[i])], [.. who.Select(p => p.Item)], who.Key))
+                .OrderBy(s => s.Point.Step),
         ];
-
-        // A second line of the same food that goes in early would still reach the portion.
-        bool AllLate(List<int> same)
-        {
-            return lines.Count(l => string.Equals(l.CanonicalName, lines[same[0]].CanonicalName, StringComparison.OrdinalIgnoreCase)) == same.Count;
-        }
     }
+
+    /// <summary>The splits of <see cref="For"/> the household chose for this recipe.</summary>
+    public static IReadOnlyList<TasteSplit> Picked(RecipeDetail recipe, IReadOnlyList<PersonProfile> people) =>
+        [.. For(recipe, people).Where(s => s.Picked)];
+
+    /// <summary>The name a choice is kept under: its lines, whatever their order in the recipe.</summary>
+    public static string KeyOf(IEnumerable<string> originals) =>
+        string.Join('|', originals.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase));
+
+    private static TasteSplit Split(RecipeDetail recipe, List<RecipeIngredientDto> lines, List<PersonProfile> affected, string key) => new(
+        [.. lines.Select(l => l.CanonicalName).Distinct(StringComparer.OrdinalIgnoreCase)],
+        [.. lines.Select(ShoppingList.NameOf).Distinct(StringComparer.OrdinalIgnoreCase)],
+        lines.Select(l => l.Split!).OrderBy(p => p.Step).ThenBy(Rank).First(),
+        affected,
+        recipe.TastePicks?.Contains(key, StringComparer.OrdinalIgnoreCase) == true);
+
+    /// <summary>Within one step the way that suits all lines: an own dish also stays without what is stirred in, serving apart does not.</summary>
+    private static int Rank(SplitPoint point) => point.At switch
+    {
+        SplitKind.Dish => 0,
+        SplitKind.Pot => 1,
+        SplitKind.Serve or _ => 2,
+    };
 
     private static bool IsLate(RecipeIngredientDto line, FlaggedIngredientDto? flag) =>
         flag is null && line.Split is { Step: >= 1 } && line.CanonicalName.Length > 0

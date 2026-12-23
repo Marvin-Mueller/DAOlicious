@@ -90,6 +90,24 @@ public sealed partial class AppCookingContentTests
 
         Assert.DoesNotContain("data-cook-portion>", html, StringComparison.Ordinal);
         Assert.Contains("Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt. Für Robin: 75 g", html, StringComparison.Ordinal);
+        Assert.Equal(2, Count(html, "Die Portion für Lena abnehmen, bevor Oliven dazukommt.")); // prepare screen and "Dafür brauchst du"
+    }
+
+    [Fact]
+    public async Task PortionTakenOut_IsSaidToo_WhenAnotherProblemHasNoLine()
+    {
+        var (recipe, _) = SplitPasta(step: 2);
+        recipe = recipe with { Flags = [.. recipe.Flags, recipe.Flags[0] with { DisplayName = "Kapern", CanonicalName = "kapern" }] };
+        PersonProfile[] people = [new("a", "Alex", new(false, false, true)), new("r", "Robin", new(false, true, true))];
+
+        var html = await RenderAsync(recipe, new() { [nameof(CookingContent.Splits)] = SplitLines.Picked(recipe, people) });
+
+        Assert.Contains("data-cook-portion>", html, StringComparison.Ordinal);
+        Assert.Contains("data-cook-portion-line", html, StringComparison.Ordinal);
+        var watch = html[html.IndexOf("cook-step__watch", StringComparison.Ordinal)..];
+        watch = watch[..watch.IndexOf("</ul>", StringComparison.Ordinal)];
+        Assert.Contains("Kapern", watch, StringComparison.Ordinal);
+        Assert.DoesNotContain("Crème fraîche", watch, StringComparison.Ordinal);
     }
 
     private static (RecipeDetail Recipe, Dictionary<string, object?> Parameters) SplitPasta(int step)
@@ -107,7 +125,8 @@ public sealed partial class AppCookingContentTests
             Flags = [new FlaggedIngredientDto("Crème fraîche", "Supporting", "WellTolerated", [], false, "High", coconut,
                 Contains: ["Milk"], Alternatives: [coconut], CanonicalName: "crème fraîche")],
             Instructions = ["Pasta kochen.", "Crème fraîche und Oliven einrühren."],
-            SplitPicks = ["crème fraîche", "olive"],
+            SplitPicks = ["crème fraîche"],
+            TastePicks = ["olive"],
         }).EvaluatedFor([.. people.Select(p => p.Settings)]);
         return (recipe, new()
         {

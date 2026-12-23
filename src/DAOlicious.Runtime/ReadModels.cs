@@ -167,7 +167,12 @@ public sealed record RecipeDetail(
     /// (docs/features/split-portion.md), set by the household's reader; null = none. Applies
     /// only where <c>RecipeEvaluation.SplitOfferFor</c> offers a split for the table.
     /// </summary>
-    IReadOnlyList<string>? SplitPicks = null);
+    IReadOnlyList<string>? SplitPicks = null,
+    /// <summary>
+    /// Lines whose portion the household takes out because somebody does not like them or likes it
+    /// mild, one key per choice; kept apart from <see cref="SplitPicks"/>, because it changes no amount.
+    /// </summary>
+    IReadOnlyList<string>? TastePicks = null);
 
 /// <summary>
 /// A hard-to-find recipe line as stored at ingest (docs/features/hard-to-find.md): what it is, where it is

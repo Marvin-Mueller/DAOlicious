@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Recipes;
 
@@ -29,25 +30,52 @@ public static class SubstitutePicking
                     _ = picks.Set(id, original, substitute);
                 }
             }));
-        _ = app.MapPost("/recipes/choose-split", (IFormCollection form, IRecipeQuery recipes, SubstitutePickStore picks) =>
-            SubstituteWorked.PostForRecipe(form, recipes, Anchor, (id, recipe, original, _) =>
-            {
-                if (CanSplit(recipe, original))
-                {
-                    picks.SetSplit(id, original, form["split"].ToString() == "true");
-                }
-            }));
+        _ = app.MapPost("/recipes/choose-split", ChooseSplit);
         return app;
     }
 
     /// <summary>
+    /// <c>original</c> names the line, with <c>taste=true</c> every line of the choice. Checked against
+    /// the text the page showed (<c>version</c>): our version carries no split points, its original does.
+    /// </summary>
+    internal static IResult ChooseSplit(IFormCollection form, IRecipeQuery recipes, SubstitutePickStore picks)
+    {
+        var id = form["recipeId"].ToString();
+        var version = RecipeVersion.Normalize(form["version"].ToString());
+        if (recipes.GetById(id) is not { } kept || RecipeVersionText.Load(recipes, id, null, version) is not { } shown)
+        {
+            return Results.LocalRedirect("/");
+        }
+
+        var split = form["split"].ToString() == "true";
+        var taste = form["taste"].ToString() == "true";
+        string[] originals = [.. form["original"].OfType<string>()];
+        if (originals.Length > 0 && originals.All(o => CanSplit(shown, o)))
+        {
+            if (taste)
+            {
+                picks.SetTaste(id, TasteSplits.KeyOf(originals), split);
+            }
+            else
+            {
+                picks.SetSplit(id, originals[0], split);
+            }
+        }
+
+        // An amount changes in the adapted list, so that one shows; a taste, or a text our version does not have, stays where it was chosen.
+        var query = taste || kept.Own is not null ? Components.UI.RecipeAdaptSwitch.Query(form["untranslated"].ToString() == "1", version) : "";
+        return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + query + "#" + Anchor);
+    }
+
+    /// <summary>
     /// Whether "take one portion out" can be kept for this ingredient of the recipe: every line of
-    /// it carries a split point (ADR 0076) and none is load-bearing. A line without a flag counts too: somebody may just not like it. Who is affected depends on
-    /// "Today for", so the pick is kept for the line and applies whenever the table allows a split.
+    /// it carries a split point (ADR 0076) and none is load-bearing. A line without a flag counts
+    /// too: somebody may just not like it. Who is affected depends on "Today for", so the pick is
+    /// kept for the line and applies whenever the table allows a split.
     /// </summary>
     internal static bool CanSplit(RecipeDetail recipe, string original)
     {
         var lines = original.Length == 0 ? [] : recipe.Ingredients.Where(l => string.Equals(l.CanonicalName, original, StringComparison.OrdinalIgnoreCase)).ToList();
-        return lines.Count > 0 && lines.All(l => l.Split is not null && !string.Equals(l.Role, "Defining", StringComparison.OrdinalIgnoreCase));
+        return lines.Count > 0 && lines.All(l => l.Split is not null && !string.Equals(l.Role, nameof(StructuralRole.Defining), StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -22,7 +22,7 @@
     </p>
     @if (RecipeId.Length > 0)
     {
-        <SplitPickForm RecipeId="@RecipeId" Original="@SubstituteRanking.OriginalKey(Flag)" Picked="Picked" />
+        <SplitPickForm RecipeId="@RecipeId" Originals="[SubstituteRanking.OriginalKey(Flag)]" Picked="Picked" />
     }
 }
 

@@ -36,7 +36,7 @@ public static class PantryCookedEndpoints
         }
 
         var splits = SplitLines.Picked(recipe, audience.People, audience.Guests);
-        var takenOut = IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Index()
+        var takenOut = SplitLines.Marks(recipe, splits).Index()
             .Where(m => m.Item is not null && splits.ContainsKey(m.Item))
             .ToDictionary(m => m.Index, m => new PortionTakenOut(splits[m.Item!].Share, splits[m.Item!].Portion));
         return Pantry.Cooked(recipe, factor, AdaptedView.For(recipe, audience.People, factor, audience.Guests).Swaps, takenOut);

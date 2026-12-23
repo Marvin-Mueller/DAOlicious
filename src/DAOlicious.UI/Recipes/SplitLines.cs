@@ -129,12 +129,35 @@ public static class SplitLines
     public static bool SaidAtStep(PickedSplit split, int steps)
     {
         ArgumentNullException.ThrowIfNull(split);
-        return split.Point.Step >= 1 && split.Point.Step <= steps;
+        return SaidAtStep(split.Point, steps);
+    }
+
+    /// <inheritdoc cref="SaidAtStep(PickedSplit, int)"/>
+    public static bool SaidAtStep(SplitPoint point, int steps)
+    {
+        ArgumentNullException.ThrowIfNull(point);
+        return point.Step >= 1 && point.Step <= steps;
+    }
+
+    /// <summary>
+    /// Per line, the flag it shows: <see cref="IngredientMarks.Match"/>, plus the picked splits' own lines
+    /// when it gave up. The shopping list buys both amounts of a split, so its line always says so.
+    /// </summary>
+    public static IReadOnlyList<FlaggedIngredientDto?> Marks(
+        RecipeDetail recipe, IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> splits)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(splits);
+        return
+        [
+            .. IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Zip(recipe.Ingredients, (mark, line) =>
+                mark ?? splits.Keys.FirstOrDefault(f => string.Equals(f.CanonicalName, line.CanonicalName, StringComparison.OrdinalIgnoreCase))),
+        ];
     }
 
     /// <summary>The split lines whose portion is taken out before <paramref name="step"/> (1-based), in list order.</summary>
     /// <param name="lines">The recipe's lines.</param>
-    /// <param name="marks">Per line, the flag it shows (<see cref="IngredientMarks.Match"/>).</param>
+    /// <param name="marks">Per line, the flag it shows (<see cref="Marks"/>).</param>
     /// <param name="splits">The picked splits per flag.</param>
     /// <param name="step">The step about to be cooked.</param>
     public static IEnumerable<(RecipeIngredientDto Line, FlaggedIngredientDto Flag, PickedSplit Split)> TakenOutAt(

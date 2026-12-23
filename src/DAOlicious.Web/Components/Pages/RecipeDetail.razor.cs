@@ -138,7 +138,8 @@ public partial class RecipeDetail
     {
         // Written versions adapt the household's base text: our version where it keeps
         // one, else the original. "?version=" shows a text as written, so no adapted view.
-        _written = _view.Swaps is null
+        // It has its own steps, so it steps back while a portion is taken out for a taste (CookingMode).
+        _written = _view.Swaps is null || _tasteSplits.Any(s => s.Picked)
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
         // Opening "Angepasst" asks for the written version by itself: one

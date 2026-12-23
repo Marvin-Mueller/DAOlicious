@@ -48,7 +48,8 @@
         _splits = adapted is null
             ? new Dictionary<FlaggedIngredientDto, PickedSplit>()
             : SplitLines.Picked(adapted.Recipe, adapted.Party.People, adapted.Guests);
-        _tasteSplits = adapted is null ? [] : [.. TasteSplits.For(adapted.Recipe, adapted.Party.People).Where(s => s.Picked)];
+        // Tastes change no line, so they hold for the text as written too.
+        _tasteSplits = _shown is null ? [] : TasteSplits.Picked(_shown.Recipe, _shown.Party.People);
         _leftOutLines = adapted is null ? new HashSet<int>() : LeftOutLines.IndexesOf(adapted.Recipe, _splits.Keys);
     }
 

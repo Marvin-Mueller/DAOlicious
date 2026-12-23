@@ -7,9 +7,9 @@
     <div data-taste-split>
         <p class="partial-swap">
             <Icon Name="users" />
-            <span>@SplitLines.TakeOut(T, split.Point.At, split.Names, split.Food)</span>
+            <span>@split.TakeOutText(T)</span>
         </p>
-        <SplitPickForm RecipeId="@RecipeId" Original="@split.Original" Picked="split.Picked" />
+        <SplitPickForm RecipeId="@RecipeId" Originals="split.Originals" Picked="split.Picked" Taste />
     </div>
 }
 

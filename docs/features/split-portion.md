@@ -28,6 +28,8 @@ under "Why?" and the recipe stays "Mit Anpassung".
 - **"Was ist aufgebraucht?"** takes out the same two amounts (`Pantry.Cooked`).
 - **Taste notes** (`RecipeTasteSplits`, rule in `TasteSplits`): the same choice for a dislike or
   "likes it mild". It only adds the note at the step: no amount changes and nothing else is bought.
+  It is kept beside the line's substitute or split (`SubstitutePick.Taste`), so it replaces neither,
+  and the cooking mode says it for the text as written too.
 
 ## Rules
 
@@ -43,10 +45,13 @@ under "Why?" and the recipe stays "Mit Anpassung".
   Guests, freezer portions and rounded-up portions count with the others.
 - **Tastes**: only for a line nobody at the table has a problem with, and only when everything the
   person does not want goes in late. A dish with chili in step 1 is not mild because the chili oil
-  comes last.
+  comes last. What one person does not want is one choice: their portion is taken out once, before
+  the first of these lines, and the note names them all. With a problem no line shows
+  (`IngredientMarks`, also inside a homemade ingredient) nothing is offered.
 - **Written version**: it replaces lines and steps for the whole table and has its own steps. While
   a portion is taken out it steps back and the recipe is adapted line by line
-  (`RecipeVariantEndpoints.StateFor`); without the split it is back.
+  (`RecipeVariantEndpoints.StateFor`; for a taste the recipe page and the cooking mode, because the
+  printed menu carries no taste notes); without the split it is back.
 - **Our version** has one line for everyone, so it carries no split, and the cooking mode does not
   offer to keep the adapted recipe as our version while a portion is taken out.
 
