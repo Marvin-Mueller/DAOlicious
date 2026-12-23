@@ -185,8 +185,10 @@ them, so the line must not become two lines with two amounts.
   bakes, bread and biscuits count as made from it: couscous, seitan, pasta or rusks behind the "oder"
   are a food of their own, which "glutenfreies Mehl" does not clear. So are bread cubes, crispbread, ice
   cream wafers and ready-made cakes: the word must be the bake itself, and in front of bread only a listed
-  word may stand (`FrontsOfBread`). A word that names the gluten itself ("Dinkelbrot", "Roggenbrot",
-  "Grießkuchen", "Zwiebacktorte") is a food of its own too: nobody makes it from gluten-free flour.
+  word may stand (`FrontsOfBread`), in front of a cake a listed word (`FrontsOfCake`) or a food known to
+  hold no gluten ("Apfelkuchen"). A word nobody knows there keeps its gluten ("Oreotorte"). So does a word
+  that names the gluten itself ("Dinkelbrot", "Mischbrot", "Haferflockenkuchen", "Mehrkornkuchen",
+  "Zwiebacktorte"): nobody makes it from gluten-free flour.
 - One exception: when some parts are known but the whole name is not fully known
   ("tomate oder quorn"), the line is split anyway: the known parts are rated and their own
   swaps offered, no part is offered as a pick, and the line keeps the unknown gap of the other
