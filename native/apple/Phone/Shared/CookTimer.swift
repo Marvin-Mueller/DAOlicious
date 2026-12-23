@@ -10,11 +10,7 @@ struct CookTimer: AlarmMetadata {
     let tintLight: String
     let tintDark: String
 
-    static let scheme = "daolicious"
-
-    /// Reaches only our own app: the system hands an activity's link to the app it belongs to, so the scheme
-    /// is not registered and no other app or page can use it.
-    var link: URL? { URL(string: "\(Self.scheme)://app\(path)") }
+    var link: URL? { AppLink.to(path) }
 
     func tint(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? tintDark : tintLight) }
 }

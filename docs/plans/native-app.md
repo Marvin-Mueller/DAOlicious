@@ -67,7 +67,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 | 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
 | 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | done, see "Lock screen timers as built" |
 | 18e-3 `app-widgets` | Android: home screen widgets for today's dishes and the open shopping lines, in C# | 18c-4d | done, see "Home screen widgets as built" |
-| 18e-3b `app-widgets-iphone` | The same two widgets on the iPhone with WidgetKit, reading the same `HomeGlance` from an app group | 18e-2 (brings the widget extension) | open |
+| 18e-3b `app-widgets-iphone` | The same two widgets on the iPhone with WidgetKit, reading the same `HomeGlance` from an app group | 18e-2 (brings the widget extension) | done, see "Home screen widgets on the iPhone as built" |
 | 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | done, see "Health apps as built" |
 | 18e-5 `app-alarm-heard` | iPhone: no timer stays silent when its alarm or notification cannot be heard | 18e-2 | done, see "Lock screen timers as built" |
 
@@ -90,8 +90,8 @@ Focus. Older systems, the Mac and an alarm the system refuses keep the notificat
 
 - **Two parts in Swift**, one Xcode project `native/apple/Phone`. `DAOliciousAlarms` is a framework with four C
   functions, because AlarmKit has no Objective-C side that .NET could bind; `Timers/LockScreenTimers.cs` calls
-  them. `DAOliciousWidgets` is the widget extension that draws the countdown; the home screen widgets (18e-3)
-  go into the same one, whose minimum iOS version then goes down.
+  them. `DAOliciousWidgets` is the widget extension that draws the countdown and the home screen widgets (18e-3b),
+  so it runs from iOS 17.5 and only the countdown asks for 26.1.
 - **Build.** `BuildPhoneParts` in the app's project runs Xcode, `AddPhoneParts` hands the results to the .NET
   SDK, which embeds and signs them. A device build needs a profile for `dev.daolicious.app.widgets` too (18g).
 - **One question.** Alarms have a permission of their own. Whoever refuses it is not asked for notifications
@@ -119,7 +119,7 @@ week or the list.
 
 - The app writes a `HomeGlance` (`DAOlicious.UI`, `Widgets/`) whenever the household on the device
   changed: finished words, no rating left to do. A widget only reads it, so it works while the app is
-  not running, and signing out empties it. Before the first one it asks to open the app. The iPhone's extension can read the same JSON.
+  not running, and signing out empties it. Before the first one it asks to open the app.
 - It holds the dishes of seven days, so a new day needs no app. The system redraws once an hour.
 - **A widget never syncs.** An hourly request per phone would keep waking the server's machine, which
   sleeps to save cost. So what others change shows once the app was open. After a week without the app
@@ -139,6 +139,27 @@ week or the list.
 
 Rejected: a widget that reads the household's database itself (it would have to rate, and to know who is
 signed in, which asks the server), and a scrolling list (needs a service of its own below Android 12).
+
+**Home screen widgets on the iPhone as built (18e-3b).** The same two widgets, small, medium and large, in
+Swift (`Shared/GlanceViews.swift`). `HomeWidgets` decides for both systems when a new glance is due.
+
+- **Handed over in writing.** The app gives a `PhoneGlance` (the `HomeGlance` and the words around it) to one C
+  function, which stores it in the app group `group.dev.daolicious.app` and has the widgets drawn again. The words
+  travel along because the extension could not choose the app's Swiss German or a plural. It has only three of its
+  own: the two names in the system's list, and "Open the app" for before the first glance.
+- **A new day needs no app:** the timeline of "Today" has an entry for each of the next seven midnights. Like on
+  Android a widget never asks the server.
+- **SwiftUI measures.** `ViewThatFits` takes as many whole rows as fit and puts what does not fit side by side
+  below each other. The verdict gets smaller before it would be cut. Text grows up to the largest
+  standard size; at the accessibility sizes the small widget would lose whom a verdict is for.
+- **The small widget is one target:** the dish when only one is planned, otherwise the week. In the others each
+  dish opens its recipe.
+- `HomeGlanceTests` pins the JSON's names, the colours, the words and the app group. `scripts/app-screens.sh`
+  photographs the extension's own views (`Alarms/WidgetPictures.swift`), with a build for pictures only.
+- **Checked in the simulator** (run 51280734408): the views in light and dark, and that the app's glance arrives in
+  the app group. No widget was placed, so the extension reading it there is not seen yet.
+- For 18g: the app group belongs into the profiles of the app and of `dev.daolicious.app.widgets`. Placing the
+  widgets, the tinted and clear home screen and the tap need a look on a real iPhone then.
 
 **Health apps as built (18e-4).** The "⋯" of a meal with nutrition values has a row "Add to Apple Health"
 or "Add to Health Connect", and once it is there "Remove from ...". `DiaryHealthRow` (`DAOlicious.UI`) is the row,

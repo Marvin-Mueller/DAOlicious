@@ -109,7 +109,7 @@
     <PhoneParts>$(MSBuildThisFileDirectory)../../native/apple/Phone</PhoneParts>
   </PropertyGroup>
   <ItemGroup Condition="'$(PhoneParts)' != ''">
-    <PhonePartsSource Include="$(PhoneParts)/**/*.swift;$(PhoneParts)/**/*.plist;$(PhoneParts)/**/*.pbxproj" />
+    <PhonePartsSource Include="$(PhoneParts)/**/*.swift;$(PhoneParts)/**/*.plist;$(PhoneParts)/**/*.strings;$(PhoneParts)/**/*.entitlements;$(PhoneParts)/**/*.pbxproj" />
   </ItemGroup>
   <Target Name="FindPhoneParts" Condition="'$(PhoneParts)' != ''">
     <PropertyGroup>
@@ -118,6 +118,9 @@
       <PhoneSigning>CODE_SIGNING_ALLOWED=NO</PhoneSigning>
       <PhoneSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">iphonesimulator</PhoneSdk>
       <PhoneSigning Condition="'$(PhoneSdk)' == 'iphonesimulator'">CODE_SIGN_IDENTITY=-</PhoneSigning>
+      <!-- The simulator reads the entitlements from the program, where Xcode puts them; a phone from the signature. -->
+      <WidgetEntitlements Condition="'$(PhoneSdk)' == 'iphoneos'">$(PhoneParts)/Widgets.entitlements</WidgetEntitlements>
+      <PhoneConditions Condition="'$(AppScreens)' == 'true'">SWIFT_ACTIVE_COMPILATION_CONDITIONS=APP_SCREENS</PhoneConditions>
       <PhoneArch>arm64</PhoneArch>
       <PhoneArch Condition="$(RuntimeIdentifier.EndsWith('-x64'))">x86_64</PhoneArch>
       <PhoneBuildDir>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)phone</PhoneBuildDir>
@@ -125,14 +128,14 @@
   </Target>
   <Target Name="BuildPhoneParts" Condition="'$(PhoneParts)' != ''" DependsOnTargets="FindPhoneParts"
           Inputs="@(PhonePartsSource);$(MSBuildProjectFullPath)" Outputs="$(PhoneBuildDir)/built.stamp">
-    <Exec Command="xcodebuild -quiet -project &quot;$(PhoneParts)/DAOliciousPhone.xcodeproj&quot; -alltargets -configuration Release -sdk $(PhoneSdk) ARCHS=$(PhoneArch) ONLY_ACTIVE_ARCH=NO &quot;SYMROOT=$(PhoneBuildDir)&quot; &quot;OBJROOT=$(PhoneBuildDir)/obj&quot; MARKETING_VERSION=$(ApplicationDisplayVersion) CURRENT_PROJECT_VERSION=$(ApplicationVersion) $(PhoneSigning)" />
+    <Exec Command="xcodebuild -quiet -project &quot;$(PhoneParts)/DAOliciousPhone.xcodeproj&quot; -alltargets -configuration Release -sdk $(PhoneSdk) ARCHS=$(PhoneArch) ONLY_ACTIVE_ARCH=NO &quot;SYMROOT=$(PhoneBuildDir)&quot; &quot;OBJROOT=$(PhoneBuildDir)/obj&quot; MARKETING_VERSION=$(ApplicationDisplayVersion) CURRENT_PROJECT_VERSION=$(ApplicationVersion) $(PhoneConditions) $(PhoneSigning)" />
     <Touch Files="$(PhoneBuildDir)/built.stamp" AlwaysCreate="true" />
   </Target>
   <Target Name="AddPhoneParts" Condition="'$(PhoneParts)' != ''" DependsOnTargets="BuildPhoneParts"
           BeforeTargets="_SanitizeNativeReferences;_ResolveAppExtensionReferences">
     <ItemGroup>
       <NativeReference Include="$(PhoneBuildDir)/Release-$(PhoneSdk)/DAOliciousAlarms.framework" Kind="Framework" />
-      <AdditionalAppExtensions Include="$(PhoneBuildDir)" Name="DAOliciousWidgets" BuildOutput="Release-$(PhoneSdk)" />
+      <AdditionalAppExtensions Include="$(PhoneBuildDir)" Name="DAOliciousWidgets" BuildOutput="Release-$(PhoneSdk)" CodesignEntitlements="$(WidgetEntitlements)" />
     </ItemGroup>
   </Target>
 
