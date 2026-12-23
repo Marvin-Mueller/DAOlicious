@@ -13,19 +13,41 @@
         document.head.append(script);
     });
 
-    const send = (list, row, to) => {
-        const form = document.getElementById(list.dataset.reorderForm);
-        if (!form) return true;
-        if (!navigator.onLine) return false;
+    // A drop the server has not confirmed yet: the list takes no other drag until then, and gets
+    // its old order back when the save does not go through.
+    let saving = null;
+    const settle = undo => {
+        if (!saving) return;
+        const { list, before, watch } = saving;
+        saving = null;
+        watch.disconnect();
+        delete list.dataset.saving;
+        window.Sortable.get(list)?.option('disabled', false);
+        if (undo) list.append(...before);
+    };
+
+    const send = (list, form, row, to, before) => {
         form.querySelector('[data-reorder-item]').value = row.dataset.reorderKey;
         form.querySelector('[data-reorder-to]').value = String(to);
+        // js/app.js stops a submit that cannot go out (offline) and says so.
+        let stopped = false;
+        form.addEventListener('submit', e => { stopped = e.defaultPrevented; }, { once: true });
         form.requestSubmit();
-        return true;
+        if (stopped) { list.append(...before); return; }
+        // js/app.js takes "busy" off the form when the save failed or took too long; a page patch
+        // does too, and is then followed by enhancedload, which has settled this already.
+        const watch = new MutationObserver(() => {
+            if (form.getAttribute('aria-busy') !== 'true') setTimeout(() => { if (saving?.watch === watch) settle(true); });
+        });
+        saving = { list, before, watch };
+        list.dataset.saving = '';
+        window.Sortable.get(list).option('disabled', true);
+        watch.observe(form, { attributeFilter: ['aria-busy'] });
     };
 
     const start = (Sortable, list) => {
         if (Sortable.get(list)) return;
-        let next = null; // the row that followed before the drag
+        let before = []; // the rows as they stood, before the library adds its lifted copy
         Sortable.create(list, {
             handle: '[data-reorder-grip]',
             // One look everywhere, and the browser's own drag cannot carry a row out of the page.
@@ -34,11 +56,12 @@
             animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200,
             ghostClass: 'is-gap',
             fallbackClass: 'is-lifted',
-            onStart: e => { next = e.item.nextElementSibling === e.clone ? e.clone.nextElementSibling : e.item.nextElementSibling; navigator.vibrate?.(8); },
+            onChoose: () => { before = [...list.children]; },
+            onStart: () => navigator.vibrate?.(8),
             onEnd: e => {
                 if (e.oldIndex === e.newIndex) return;
-                // Offline the place cannot be stored: the row goes back rather than pretend.
-                if (!send(list, e.item, e.newIndex)) { list.insertBefore(e.item, next); return; }
+                const form = document.getElementById(list.dataset.reorderForm);
+                if (form) send(list, form, e.item, e.newIndex, before);
                 list.dispatchEvent(new CustomEvent('dao:reordered', { bubbles: true }));
             },
         });
@@ -51,6 +74,6 @@
         }).catch(() => { /* not loaded: the other ways to move a row are there */ });
     });
 
-    window.Blazor?.addEventListener('enhancedload', scan);
+    window.Blazor?.addEventListener('enhancedload', () => { settle(false); scan(); });
     scan();
 })();

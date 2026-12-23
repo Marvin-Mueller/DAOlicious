@@ -1,0 +1,29 @@
+import type { Locator, Page } from '@playwright/test';
+
+// Drags one row's grip to another one's place: with a finger where the profile has one (real touch
+// events through the browser, so touch-action and the sheet's own gestures count), else by mouse.
+export async function dragRow(page: Page, from: Locator, to: Locator): Promise<void> {
+  const a = (await from.boundingBox())!;
+  const b = (await to.boundingBox())!;
+  const x = a.x + a.width / 2;
+  const y = a.y + a.height / 2;
+  const down = b.y > a.y;
+  const end = a.y === b.y ? y : b.y + b.height * (down ? 0.8 : 0.2);
+  const steps = 12;
+  const at = (i: number) => y + ((end - y) * i) / steps;
+
+  if (!await page.evaluate(() => navigator.maxTouchPoints > 0)) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, end, { steps });
+    await page.mouse.up();
+    return;
+  }
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: string, touchPoints: { x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints });
+  await touch('touchStart', [{ x, y }]);
+  for (let i = 1; i <= steps; i++) await touch('touchMove', [{ x, y: at(i) }]);
+  await touch('touchEnd', []);
+  await cdp.detach();
+}

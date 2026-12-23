@@ -67,8 +67,7 @@
 .section-dock { background: var(--glass-spot-layer), var(--glass-sheen), color-mix(in srgb, var(--glass-bg), var(--glass-tint) var(--glass-tint-share)); }
 
 /* A recipe's floating glass takes a hint of its photo's colour (prototype). The colour's
-   lightness is capped per theme, so the glass never gets darker (light) or lighter (dark) than
-   the plain glass over the worst backdrop, and AA holds. */
+   lightness is capped per theme, so --color-text on it stays above 4.5:1 over the worst backdrop. */
 .recipe[style*="--photo-tone"] {
     /* stylelint-disable-next-line function-disallowed-list -- caps the photo's own colour, no new one */
     --glass-tint: light-dark(oklch(from var(--photo-tone) max(l, 0.6) c h), oklch(from var(--photo-tone) min(l, 0.5) c h));

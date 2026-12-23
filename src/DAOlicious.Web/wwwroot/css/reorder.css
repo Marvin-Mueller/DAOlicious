@@ -16,13 +16,17 @@
 }
 .reorder-grip[hidden] { display: none; }
 .reorder-grip .icon { width: 1.25rem; height: 1.25rem; }
-.reorder-grip[aria-pressed="true"] { color: var(--color-accent); }
 li:has(> .reorder-grip[aria-pressed="true"]) { border-radius: var(--radius-inner); background: var(--color-accent-soft); }
+/* One row is picked up: every grip is now a place to put it. */
+[data-reorder]:has(> li > .reorder-grip[aria-pressed="true"]) .reorder-grip { color: var(--color-accent); }
+/* A dropped row is still being saved. */
+[data-saving] .reorder-grip { opacity: 0.35; }
 .is-gap { opacity: 0.35; }
 .is-lifted {
     opacity: 1 !important; /* the library writes 0.8 inline: two rows' texts would mix */
     border-radius: var(--radius-inner);
     background: var(--color-surface);
     box-shadow: var(--shadow-lift);
+    outline: 1px solid var(--color-line-strong); /* a shadow alone does not read in dark mode */
     cursor: grabbing;
 }

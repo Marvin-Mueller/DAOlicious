@@ -43,9 +43,12 @@
     };
     window.addEventListener('deviceorientation', event => {
         if (event.gamma === null || event.beta === null || still.matches || document.hidden) return;
+        // The angles belong to the device; turned on its side, the screen's axes swap.
+        const { beta, gamma } = event;
+        const [side, front] = { 90: [beta, -gamma], 270: [-beta, gamma] }[screen.orientation?.angle] ?? [gamma, beta];
         // 45 degrees is how a phone is held; 30 more to any side reach the edge of the screen.
-        const x = innerWidth * (0.5 + clamp(event.gamma / 30) * 0.6);
-        const y = innerHeight * (0.5 + clamp((event.beta - 45) / 30) * 0.5);
+        const x = innerWidth * (0.5 + clamp(side / 30) * 0.6);
+        const y = innerHeight * (0.5 + clamp((front - 45) / 30) * 0.5);
         // A phone in the hand always trembles: only a move one can see repaints the glass.
         if (lamp && Math.hypot(x - lamp.x, y - lamp.y) < 6) return;
         lamp = { x, y };

@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { dragRow } from './drag-row';
 import type { Locator, Page } from '@playwright/test';
 
 // The rows of the recipe form move by their grip (js/pages/reorder.js, js/recipe-rows.js): by
@@ -17,12 +18,7 @@ const names = (fields: Locator) => fields.evaluateAll(all => all.map(f => (f as 
 test('Dragging the first ingredient below the third moves it, and the numbering follows', async ({ page }) => {
   const { grips, fields, texts } = await open(page);
   const before = await texts();
-  const from = (await grips.nth(0).boundingBox())!;
-  const to = (await grips.nth(2).boundingBox())!;
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height * 0.8, { steps: 12 });
-  await page.mouse.up();
+  await dragRow(page, grips.nth(0), grips.nth(2));
   await expect.poll(texts).toEqual([before[1], before[2], before[0], ...before.slice(3)]);
   expect(await names(fields)).toEqual(before.map((_, i) => `Form.IngredientRows[${i}]`));
   await expect(grips.nth(2)).toHaveAccessibleName('Zutat 3 verschieben');

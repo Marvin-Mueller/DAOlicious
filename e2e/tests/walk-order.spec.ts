@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openItem, pickMarket } from './fixtures';
+import { dragRow } from './drag-row';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
 // moving a department in the sheet keeps the sheet open, moves the row and reorders the list.
@@ -59,24 +60,51 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(sheet).toBeHidden();
   await expect(headings.first()).toHaveText('Weiteres');
 
-  // Dragged by its grip to the third place: the sheet stays open and the list follows.
+  // Dragged by its grip to the third place, with a finger: the sheet stays open and the list follows.
   await open.click();
   const grips = sheet.locator('[data-reorder-grip]');
   await expect(grips.first()).toBeVisible();
   await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished))); // springs open
-  const from = (await grips.nth(0).boundingBox())!;
-  const to = (await grips.nth(2).boundingBox())!;
-  await afterPost(page, async () => {
-    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(to.x + to.width / 2, to.y + to.height * 0.8, { steps: 12 });
-    await page.mouse.up();
-  });
+  await afterPost(page, () => dragRow(page, grips.nth(0), grips.nth(2)));
   await expect(rows.nth(2)).toHaveAttribute('data-department', 'other');
   await expect(rows.locator('.walk-order__pos')).toHaveText(Array.from({ length: await rows.count() }, (_, i) => String(i + 1)));
   await expect(rows.first()).toHaveAttribute('data-department', 'produce');
   await expect(sheet).toBeVisible();
-  await sheet.locator('button[popovertargetaction="hide"]').click();
+
+  // Offline nothing can be stored: a middle row and the last one go back, and the app says so.
+  const order = () => rows.evaluateAll(all => all.map(r => (r as HTMLElement).dataset.department));
+  const stored = await order();
+  await page.context().setOffline(true);
+  for (const from of [4, stored.length - 1]) {
+    await dragRow(page, grips.nth(from), grips.nth(from - 2));
+    await expect(page.locator('.notice--client')).toBeVisible();
+    expect(await order()).toEqual(stored);
+  }
+  await page.context().setOffline(false);
+
+  // While a drop is being saved the list takes no other drag, so none gets lost.
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/shopping/walk', async route => { await held; await route.continue(); });
+  await afterPost(page, async () => {
+    await dragRow(page, grips.nth(2), grips.nth(0));
+    await expect(rows.first()).toHaveAttribute('data-department', 'other');
+    await dragRow(page, grips.nth(4), grips.nth(1));
+    expect((await order())[4]).toBe(stored[4]);
+    release();
+  });
+  await page.unroute('**/shopping/walk');
+  expect(await order()).toEqual(['other', ...stored.filter(d => d !== 'other')]);
+  await dragRow(page, grips.nth(1), grips.nth(1)); // free again, a tap changes nothing
+  await expect(page.locator('[data-saving]')).toHaveCount(0);
+
+  // A save the server refuses puts the row back.
+  const kept = await order();
+  await page.route('**/shopping/walk', route => route.abort());
+  await dragRow(page, grips.nth(3), grips.nth(1));
+  await expect.poll(order).toEqual(kept);
+  await page.unroute('**/shopping/walk');
+  await page.goto('/shopping');
 
   // Back to the usual order, then end the trip so other tests see the plain list.
   await open.click();
