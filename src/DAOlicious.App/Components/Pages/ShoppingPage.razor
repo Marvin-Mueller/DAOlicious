@@ -7,7 +7,7 @@
 
 @if (_list is not null)
 {
-    <ShoppingTrip Lines="_list.Lines" Today="_today" Me="@Session.Account?.Name" Trouble="_trouble" Unsent="_unsent"
+    <ShoppingTrip Lines="_list.Lines" LeftOut="_list.LeftOut" Today="_today" Me="@Session.Account?.Name" Trouble="_trouble" Unsent="_unsent"
                   Refused="_refused" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Shopping)" OnTick="Tick" OnAdd="Add" />
 }
 else

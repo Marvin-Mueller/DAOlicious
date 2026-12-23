@@ -63,7 +63,7 @@ public sealed class RecipeLeftOutTests
         var recipe = Recipe(Verdict.Yellow, Flag("Sojasauce", "seasoning"), pilze);
         var splits = new Dictionary<FlaggedIngredientDto, DAOlicious.Web.Recipes.PickedSplit> { [pilze] = null! };
 
-        Assert.Equal([1], LeftOutLines.IndexesOf(recipe, splits));
+        Assert.Equal([1], LeftOutLines.IndexesOf(recipe, splits.Keys));
     }
 
     [Fact]

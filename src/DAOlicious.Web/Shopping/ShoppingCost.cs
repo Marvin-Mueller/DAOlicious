@@ -43,13 +43,13 @@ public sealed record ShoppingCost(
     /// <summary>
     /// Cost of <paramref name="entries"/> (from <see cref="ShoppingList.FromRecipe"/> or
     /// <see cref="MealPlan.ShoppingEntries"/>) with the last paid <paramref name="prices"/>
-    /// (<see cref="ShoppingPriceStore.All"/>). An item is a basic only when every entry of it is.
+    /// (<see cref="ShoppingPriceStore.All"/>). An item is a basic only when every entry of it is; left-out lines cost nothing.
     /// </summary>
     public static ShoppingCost Of(IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, PaidPrice> prices)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(prices);
-        var items = entries
+        var items = ShoppingList.Bought(entries)
             .Select(e => (Key: ShoppingPriceStore.Key(e.Name), Entry: e))
             .Where(e => e.Key.Length > 0)
             .GroupBy(e => e.Key, StringComparer.Ordinal)

@@ -181,11 +181,7 @@ public static class FlagText
     public static IReadOnlyList<FlaggedIngredientDto> BlockingFirst(IReadOnlyList<FlaggedIngredientDto> flags) => [.. flags.OrderByDescending(Blocks)];
 
     /// <summary>True when this flag alone makes the recipe "Doesn't suit".</summary>
-    public static bool Blocks(FlaggedIngredientDto flag)
-    {
-        ArgumentNullException.ThrowIfNull(flag);
-        return flag.SuggestedSubstitution is null && flag.Role.Equals("defining", StringComparison.OrdinalIgnoreCase);
-    }
+    public static bool Blocks(FlaggedIngredientDto flag) => RecipeEvaluation.Blocks(flag);
 
     /// <summary>
     /// A supporting line left out without a substitute; enough of them make the recipe Red
