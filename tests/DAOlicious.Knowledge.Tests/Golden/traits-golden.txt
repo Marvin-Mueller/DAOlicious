@@ -1073,6 +1073,14 @@ Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Milch und in Rotwein gekocht => Alcohol, Fructans, Milk, Salicylates, Sulphites ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Milch aus dem Glas oder Thunfisch => Fish, Fructans, Milk ; - ; H=Avoid
 2 Zwiebeln, eingelegt - oder Sahne  => Fructans, Milk ; - ; H=Avoid
+200 g eingelegte Zwiebeln mit oder ohne Senf => Fructans ; Mustard ; H=Avoid
+200 g eingelegte Zwiebeln ohne Zucker, inkl. Sellerie => BirchPollenFoods, Celery, Fructans, MugwortPollenFoods ; - ; H=Avoid
+200 g Paprika eingelegt mit oder ohne Senf => Nightshades ; Mustard ; H=Avoid
+1 Glas Mixed Pickles mit oder ohne Sellerie => - ; AllPulses, BirchPollenFoods, Celery, Fructans, Fructose, Gos, GrassPollenFoods, LatexFruits, Legumes, Mannitol, MugwortPollenFoods, Mustard, Nickel, Nightshades, Salicylates, Sorbitol, Soy ; H=Avoid
+2 Gurken, eingelegt in Essig, mit oder ohne Sojasauce => - ; Gluten, Mustard, Nickel, Soy, Sulphites, Wheat ; H=Avoid
+2 Zwiebeln, eingelegt in Milch mit oder ohne Parmesan => Fructans, Milk ; AnimalRennet ; H=Avoid
+200 g Reis ohne Zucker, inkl. eingelegten Gurken => - ; Mustard ; H=Avoid
+200 g Reis mit oder ohne eingelegte Zwiebeln => - ; Fructans ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---

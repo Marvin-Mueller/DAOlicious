@@ -14,18 +14,11 @@ public sealed partial class KnowledgeBase
         var inherited = Inherited(canonicalName, context, rawText);
         if (PickledVegetables.SwapKey(canonicalName) is { } pickled)
         {
-            return [.. substitutions.FindAll(pickled, context), .. inherited.Select(WithoutHistamineFix).OfType<Substitution>()];
+            return [.. substitutions.FindAll(pickled, context), .. inherited.Select(KeepingHistamine).OfType<Substitution>()];
         }
 
         // "Paprika und eingelegte Zwiebeln": the caller drops the swap where the other food is a problem too.
         var ofParts = JoinedFoods.Parts(canonicalName).Select(PickledVegetables.SwapKey).OfType<string>().Distinct(StringComparer.Ordinal);
         return [.. ofParts.SelectMany(key => substitutions.FindAll(key, context)), .. inherited];
     }
-
-    private static Substitution? WithoutHistamineFix(Substitution swap) => swap.Fixes switch
-    {
-        { Histamine: true, Lactose: false, Traits: FoodTraits.None } => null,
-        { Histamine: true } fixes => swap with { Fixes = fixes with { Histamine = false } },
-        _ => swap,
-    };
 }
