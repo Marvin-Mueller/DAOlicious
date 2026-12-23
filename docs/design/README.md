@@ -369,7 +369,8 @@ Motion answers something the person just did or where they are going; it never d
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
-  tour step rising into place, progress. A loading placeholder (`<LoadingShape>`, a photo on
+  tour step rising into place, "all done" rising in after the last tick on the shopping list,
+  progress. A loading placeholder (`<LoadingShape>`, a photo on
   its way) breathes slowly while it waits: the one loop allowed, it ends with the content.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the

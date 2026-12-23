@@ -34,6 +34,10 @@
 .instant-fade { animation: instant-fade var(--dur) var(--ease) both; }
 @keyframes instant-fade { from { opacity: 0; } }
 @keyframes instant-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
+/* The last open line was ticked (js/offline.js): what stands in place of the lines rises in. */
+[data-just-emptied] { animation: rise-in var(--dur-slow) var(--ease-enter) both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(var(--space-6)); } }
+@media (prefers-reduced-motion: reduce) { [data-just-emptied] { animation: instant-fade var(--dur-fade) var(--ease) both; } }
 /* A field the server refused (the import link) shakes once after each try (Import.razor). */
 [data-refused="0"] { animation: instant-shake var(--dur-slow) var(--ease) both; }
 [data-refused="1"] { animation: refused-shake var(--dur-slow) var(--ease) both; }
