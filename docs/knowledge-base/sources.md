@@ -300,7 +300,9 @@ behind "oder", "bzw.", "/", "alternativ" or "ersatzweise" are a choice, so neith
 evtl. laktosefrei)" is rated as butter. A bare "wahlweise" makes a choice only directly between the two words
 ("Butter (vegan, wahlweise laktosefrei)"); behind a food it offers another kind, and "glutenfreie Nudeln, wahlweise
 vegan" stay gluten-free. Where one word includes the other, the weaker one is certain: vegetarian or vegan mince is
-rated and shown as vegetarian mince, plant or vegan milk as plant milk (`OfferedFreeWords.Shared.cs`). Behind "und" the first one stays ("vegane und evtl. glutenfreie Kekse" are vegan). A shared first part keeps its
+rated and shown as vegetarian mince, plant or vegan milk as plant milk, vegan or egg-free mayonnaise as egg-free
+(`OfferedFreeWords.Shared.cs`). Behind its food such a word would also free the other foods of the line, so next to
+one both words go: "Hack (vegetarisch oder evtl. vegan) und 100 g Speck" is meat. Behind "und" the first one stays ("vegane und evtl. glutenfreie Kekse" are vegan). A shared first part keeps its
 meaning: "laktose- und evtl. glutenfreie Kekse" are lactose-free. Where it could be a food ("Weizen- und
 evtl. glutenfreie Nudeln"), it is read as that food, also in "milch- und evtl. glutenfreies Brot".
 

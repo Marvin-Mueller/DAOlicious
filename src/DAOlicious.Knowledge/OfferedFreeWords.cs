@@ -196,9 +196,9 @@ internal static partial class OfferedFreeWords
             (true, { Length: > 0 }) => choice.Value,
             (true, _) when !choice.Groups["not"].Success && !choice.Groups["inFront"].Success =>
                 $"{choice.Groups["first"].Value} oder {choice.Groups["free"].Value}",
-            (_, var food) when SharedBy(choice) is { Count: > 0 } shared =>
+            (_, var food) when SharedBy(choice, text) is { Count: > 0 } shared =>
                 $"{BeforeTheWords(choice)}{Written(shared, choice)}{food} {string.Concat(choice.Value.Where(c => c is '(' or ')'))} ",
-            (_, { Length: > 0 }) when choice.Groups["bare"].Success => choice.Value,
+            (_, { Length: > 0 }) when choice.Groups["bare"].Success && !IsInANote(choice, text) => choice.Value,
             (_, var food) => $"{food} {string.Concat(choice.Value.Where(c => c is '(' or ')'))} ",
         };
 

@@ -241,6 +241,86 @@ public sealed class OfferedFreeWordsTests
     public void OfferedChoiceThatPromisesTooLittle_KeepsTheLoad(string name, string line, FoodTraits kept) =>
         Assert.True(Knowledge.LookupProfile(name, line)!.Contains.HasFlag(kept));
 
+    /// <summary>
+    /// The kept word would also free the other food of the line, which nobody calls vegetarian or plant-based, so
+    /// next to one both words go. Names as the parser delivers them.
+    /// </summary>
+    [Theory]
+    [InlineData("{0} und 100 g {1}", "200 g {0} ({2} oder evtl. {3}) und 100 g {1}")]
+    [InlineData("{0} und {1}", "200 g {0} ({2} oder evtl. {3}), 100 g {1}")]
+    [InlineData("{0} und {1}", "200 g {0} ({2}, wahlweise {3}) und {1}")]
+    [InlineData("{0} und {1}", "200 g {0} ({2}, wahlweise {3}), 100 g {1}")]
+    [InlineData("{0} und {1}", "200 g {0}, {2} oder ggf. {3}, {1}")]
+    [InlineData("{0} + 100 g {1}", "200 g {0} ({2}/evtl. {3}) + 100 g {1}")]
+    [InlineData("{0} mit {1}", "{0} ({2} oder auch {3}) mit {1}")]
+    [InlineData("{0} {1}", "{0} ({2} oder evtl. {3}) {1}")]
+    [InlineData("{0}", "{0} ({2} oder evtl. {3}) ({1})")]
+    [InlineData("{1} und {0}", "200 g {1} und {0} ({2} oder ggf. {3})")]
+    [InlineData("{1} und {0}", "100 g {1}, 200 g {0} ({2} oder ggf. {3})")]
+    [InlineData("{1} 200 g {0}", "100 g {1} 200 g {0} ({2} oder ggf. {3})")]
+    [InlineData("{1}", "{1} ({2}e {0} (wahlweise {3}))")]
+    [InlineData("{1}", "{1} ({2}e oder evtl. {3}e {0})")]
+    public void OfferedChoiceNextToAnotherFood_FreesNeither(string name, string line)
+    {
+        (string Food, string Other, string Weaker, string Stronger, FoodTraits Kept)[] pairs =
+        [
+            ("Hack", "Speck", "vegetarisch", "vegan", FoodTraits.Meat),
+            ("Würstchen", "Schinken", "vegetarisch", "vegan", FoodTraits.Meat),
+            ("Milch", "Butter", "pflanzlich", "vegan", FoodTraits.Milk),
+            ("Milch", "Joghurt", "pflanzlich", "vegan", FoodTraits.Milk),
+            ("Mayonnaise", "Eier", "eifrei", "vegan", FoodTraits.Egg),
+        ];
+        foreach (var (food, other, weaker, stronger, kept) in pairs)
+        {
+            foreach (var (first, second) in new[] { (weaker, stronger), (stronger, weaker) })
+            {
+                var written = string.Format(CultureInfo.InvariantCulture, line, food, other, first, second);
+                var parsed = string.Format(CultureInfo.InvariantCulture, name, food, other, first, second).ToLowerInvariant();
+                Assert.True(Knowledge.LookupProfile(parsed, written)!.Contains.HasFlag(kept), written);
+                Assert.True(Knowledge.LookupProfile(parsed, written.ToLowerInvariant())!.Contains.HasFlag(kept), written);
+            }
+        }
+    }
+
+    /// <summary>What only describes the food is no other one.</summary>
+    [Theory]
+    [InlineData("200 g Hack ({0} oder evtl. {1}), fein gehackt")]
+    [InlineData("200 g Hack ({0} oder evtl. {1}) zum Anbraten")]
+    [InlineData("200 g Hack ({0}, wahlweise {1}), nach Geschmack")]
+    [InlineData("2 Pck. frisches Hack ({0}/evtl. {1}) aus dem Kühlregal")]
+    [InlineData("Hack (400 g, {0} oder ggf. {1}), ca. 2 Packungen")]
+    [InlineData("Hack, angebraten ({0} oder ggf. {1})")]
+    public void OfferedChoiceWithAnAmountOrAState_KeepsTheWeakerWord(string line)
+    {
+        foreach (var (first, second) in new[] { ("vegetarisch", "vegan"), ("vegan", "vegetarisch") })
+        {
+            var profile = Knowledge.LookupProfile("hack", string.Format(CultureInfo.InvariantCulture, line, first, second))!;
+            Assert.False(profile.Contains.HasFlag(FoodTraits.Meat), line);
+            Assert.True(profile.MayContain.HasFlag(FoodTraits.Soy), line);
+        }
+    }
+
+    [Theory]
+    [InlineData("vegane oder ggf. eifreie mayonnaise", "vegane oder ggf. eifreie Mayonnaise", "Eifreie mayonnaise")]
+    [InlineData("eifreie mayonnaise", "eifreie Mayonnaise (wahlweise vegan)", "Eifreie mayonnaise")]
+    [InlineData("pflanzliche oder evtl. eifreie mayonnaise", "pflanzliche oder evtl. eifreie Mayonnaise", "Eifreie mayonnaise")]
+    public void VeganOrEggFree_IsEggFree(string name, string line, string shown)
+    {
+        var profile = Knowledge.LookupProfile(name, line)!;
+        Assert.False(profile.Contains.HasFlag(FoodTraits.Egg));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Soy));
+        Assert.Equal(shown, Knowledge.DisplayName(name, line));
+    }
+
+    [Theory]
+    [InlineData("Kekse (vegan oder evtl. eifrei)", FoodTraits.Milk)]
+    [InlineData("vegane oder ggf. milchfreie Sahne", FoodTraits.Milk)]
+    public void WordThatPromisesLess_FreesNoMoreThanItself(string line, FoodTraits kept)
+    {
+        var profile = Knowledge.LookupProfile(line.StartsWith('K') ? "kekse" : line.ToLowerInvariant(), line)!;
+        Assert.True((profile.Contains | profile.MayContain).HasFlag(kept));
+    }
+
     /// <summary>A bare "wahlweise" behind a food offers another kind of it; the word at the food itself is what the recipe asks for.</summary>
     [Theory]
     [InlineData("glutenfreie nudeln", "glutenfreie Nudeln, wahlweise vegan", FoodTraits.Gluten)]
