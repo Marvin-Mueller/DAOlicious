@@ -273,7 +273,10 @@ another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, s
 its gap. Gherkins from a jar or can are pickled ("essiggurke"), and vegetables usually sold in
 vinegar (artichokes, peppers, beetroot, onions, cabbage ...) keep a gap when they come from a jar.
 One the list flags fresh already (chilli, garlic) keeps that rating instead.
-A line with "mit" keeps its pack and gap too, because only its last food would be rated.
+A line with "mit" ("Tomaten mit Basilikum", "Oliven, gefüllt mit Mandeln", `KnowledgeBase.Company.cs`) is rated by
+every food it names, like one with "und": the worst histamine class of them and of the line as one food. A food nobody
+rated leaves a gap, also when another one warns ("Kräutersalz mit Rosmarin"). A name the list has as a whole stays one
+food. The freshness mark holds only when every food of the worst class has it.
 Meat goes by how it is kept, wherever the name says so (`HistamineOfKeptMeat`): dried, smoked,
 marinated or pickled, cured (rated like raw ham), canned and minced meat take the list's entry for
 it. The worst of all named states and of the meat's own entry counts. Behind "in ... mit" the meat is

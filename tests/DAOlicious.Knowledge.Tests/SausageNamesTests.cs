@@ -195,9 +195,6 @@ public class SausageNamesTests
     /// <summary>Only the animal leaves the name: what stands behind it is still eaten.</summary>
     [Theory]
     [InlineData("bratwurst vom kalb mit tomatensauce", "bratwurst mit tomatensauce")]
-    [InlineData("bratwürste vom kalb mit tomatensauce", "tomatensauce")]
-    [InlineData("bratwürste vom kalb mit sauerkraut", "sauerkraut")]
-    [InlineData("bratwürste aus schweizer kalbfleisch mit sauerkraut", "sauerkraut")]
     [InlineData("cordon bleu vom kalb mit tomatensauce", "tomatensauce")]
     [InlineData("cordon bleu vom kalb mit rohschinken", "rohschinken")]
     [InlineData("cervelat aus tofu mit rohschinken", "rohschinken")]
@@ -216,5 +213,23 @@ public class SausageNamesTests
         Assert.False(Kb.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
         Assert.NotEqual(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical)?.Histamine.Class);
         Assert.Equal(Kb.LookupProfile(sameAs)?.Histamine, Kb.LookupProfile(canonical)?.Histamine);
+    }
+
+    /// <summary>Nobody rated the sausage itself, so the line warns of what comes along and stays open.</summary>
+    [Theory]
+    [InlineData("bratwürste vom kalb", "tomatensauce")]
+    [InlineData("bratwürste vom kalb", "sauerkraut")]
+    [InlineData("bratwürste aus schweizer kalbfleisch", "sauerkraut")]
+    public void UnratedSausage_KeepsItsGapNextToARatedFood(string sausage, string company)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
+        var line = $"{sausage} mit {company}";
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(sausage, sausage));
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(line, line));
+        Assert.Equal(Kb.LookupProfile(company)?.Histamine, Kb.LookupProfile(line)?.Histamine);
     }
 }
