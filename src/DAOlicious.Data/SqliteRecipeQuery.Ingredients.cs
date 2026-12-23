@@ -4,13 +4,14 @@ namespace DAOlicious.Data;
 public sealed partial class SqliteRecipeQuery : IIngredientCatalog
 {
     /// <inheritdoc />
-    public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null)
-    {
-        if ((query ?? "").Trim().Length < IngredientCatalog.MinQueryLength)
-        {
-            return null;
-        }
+    public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
+        (query ?? "").Trim().Length < IngredientCatalog.MinQueryLength
+            ? null
+            : IngredientCatalog.Find(Ingredients(excludeIds), query, language);
 
+    /// <inheritdoc />
+    public IReadOnlyList<IngredientInfo> Ingredients(IReadOnlySet<string>? excludeIds = null)
+    {
         using var conn = OpenConnection();
         // Only the household's own recipes count: another household's recipe must not show up
         // in "in N recipes" nor make its unusual ingredient findable (ADR 0036).
@@ -36,6 +37,6 @@ public sealed partial class SqliteRecipeQuery : IIngredientCatalog
                 IsLegacy(reader, 3)));
         }
 
-        return IngredientCatalog.Find(IngredientCatalog.Build(recipes), query, language);
+        return IngredientCatalog.Build(recipes);
     }
 }

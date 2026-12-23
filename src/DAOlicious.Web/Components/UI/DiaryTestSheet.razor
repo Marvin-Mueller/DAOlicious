@@ -1,13 +1,16 @@
+@using DAOlicious.Data
 @using DAOlicious.Web.Diary
-@inject DAOlicious.Data.IIngredientCatalog Catalog
+@inject IIngredientCatalog Catalog
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 @inject DiaryStore Diary
+@inject ILoggerFactory Logs
 
 @* "Nächsten Test starten" (docs/features/reintroduction.md, stage 1): which food of which group,
    the three day amounts, today or tomorrow. Untested groups that are still avoided come first.
    Empty amounts take the food's suggestion (day 1) and twice or three times day 1; with script,
    js/diary-test.js fills the suggestion of the chosen food into the fields. A histamine test
-   (stage 3) types its food instead; the server looks it up in the recipes and refuses an
+   (stage 3) types its food instead, with the testable foods of the recipes offered while typing;
+   the server looks it up in the recipes and refuses an
    allergen or diet food the person avoids. *@
 <form id="diary-test" popover class="sheet test-sheet" method="post" action="/diary/test/start" data-enhance aria-labelledby="diary-test-title" data-test-sheet>
     <AntiforgeryToken />
@@ -21,16 +24,14 @@
         <div class="field test-sheet__food">
             <label class="field__label" for="diary-test-food">@T["Diary.Test.WhichFood"]</label>
             <input id="diary-test-food" class="input" type="text" name="food" required maxlength="80" autocomplete="off"
-                   list="@(_suggested.Count > 0 ? "diary-test-foods" : null)" aria-describedby="diary-test-food-hint" data-test-food />
+                   list="@(_names.Count > 0 ? "diary-test-foods" : null)" aria-describedby="diary-test-food-hint" data-test-food />
+            @if (_names.Count > 0)
+            {
+                <IngredientSuggestions Id="diary-test-foods" Names="_names" />
+            }
             @if (_suggested.Count > 0)
             {
-                <datalist id="diary-test-foods">
-                    @foreach (var word in _suggested)
-                    {
-                        <option value="@word"></option>
-                    }
-                </datalist>
-                @* One tap fills the field (js/diary-test.js); without script the list above offers the same names while typing. *@
+                @* One tap fills the field (js/diary-test.js); the list above knows these names too. *@
                 <div class="chip-choices test-sheet__suggestions" role="group" aria-label="@T["Diary.Test.Suggestions"]" data-test-suggestions>
                     @foreach (var word in _suggested)
                     {
@@ -91,24 +92,32 @@
     // recipes know (a broad word like "Käse" would be refused or land on another name).
     private IReadOnlyList<string> _suggested = [];
 
+    // Every food the start form would take, offered by the browser while typing.
+    private IReadOnlyList<string> _names = [];
+
     protected override void OnParametersSet()
     {
         // Groups the settings still avoid first: those are the ones left to test.
         _foods = [.. Reintroduction.Offered(Person.Settings).OrderBy(f => FodmapPhases.Avoids(Person.Settings, f.Group) ? 0 : 1)];
-        _suggested = Diet == EliminationDiet.Histamine
-            ? Known(ReintroductionDayCheck.StartSuggestions(Person.Settings, Suspects, Diary.For(Person.Id).Concat(Diary.Tests(Person.Id))))
-            : [];
+        (_suggested, _names) = Diet == EliminationDiet.Histamine ? FromRecipes() : ([], []);
     }
 
-    private List<string> Known(IReadOnlyList<string> words)
+    private (IReadOnlyList<string> Suggested, IReadOnlyList<string> Names) FromRecipes()
     {
-        if (words.Count == 0)
+        try
         {
-            return [];
+            var index = Catalog.Ingredients(Extras.DeletedIds());
+            var words = ReintroductionDayCheck.StartSuggestions(Person.Settings, Suspects, Diary.For(Person.Id).Concat(Diary.Tests(Person.Id)));
+            return (
+                [.. words.Where(w => IngredientCatalog.Find(index, w) is { } info && DiaryTestEndpoints.Testable(info, Person.Settings)
+                    && string.Equals(info.CanonicalName, w.Trim(), StringComparison.OrdinalIgnoreCase)).Take(ReintroductionDayCheck.MaxSuggestions)],
+                IngredientCatalog.TypedNames(index, T.Language.Content, i => DiaryTestEndpoints.Testable(i, Person.Settings)));
         }
-
-        var deleted = Extras.DeletedIds();
-        return [.. words.Where(w => DiaryTestEndpoints.Typed(Catalog, Person.Settings, w, deleted) is { Food.Name: { } name }
-            && string.Equals(name, w.Trim(), StringComparison.OrdinalIgnoreCase)).Take(ReintroductionDayCheck.MaxSuggestions)];
+        catch (Exception ex)
+        {
+            // Only help with typing: the diary stays usable when the recipe DB cannot be read.
+            Logs.CreateLogger<DiaryTestSheet>().LogWarning(ex, "Reading the foods to suggest failed");
+            return ([], []);
+        }
     }
 }

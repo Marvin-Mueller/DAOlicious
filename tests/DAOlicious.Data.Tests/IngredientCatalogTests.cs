@@ -72,6 +72,29 @@ public sealed class IngredientCatalogTests
     }
 
     [Fact]
+    public void TypedNames_AreInTheLanguage_LongEnoughAndSorted() =>
+        Assert.Equal(
+            ["Cream", "Eisbergsalat", "Lachs", "Lasagneplatten", "Reis", "Tomate", "Tomatenmark"],
+            IngredientCatalog.TypedNames(Index, new ContentLanguage(["en"]), _ => true));
+
+    [Fact]
+    public void TypedNames_KeepTheMostUsed_WhenThereAreTooMany() =>
+        Assert.Equal(["Tomate"], IngredientCatalog.TypedNames(Index, ContentLanguage.Original, i => i.CanonicalName != "ei", max: 1));
+
+    [Fact]
+    public void TypedNames_SharedName_CountsForTheIngredientItLeadsTo()
+    {
+        var sour = Cream with { CanonicalName = "sauerrahm", DisplayName = "Sauerrahm" };
+        var index = IngredientCatalog.Build([([Cream], [], false), ([Cream], [], false), ([sour], [], false)]);
+        var english = new ContentLanguage(["en"]);
+
+        Assert.Equal("sahne", IngredientCatalog.Find(index, "Cream")!.CanonicalName);
+        Assert.Equal(["Cream"], IngredientCatalog.TypedNames(index, english, i => i.CanonicalName == "sahne"));
+        Assert.Empty(IngredientCatalog.TypedNames(index, english, i => i.CanonicalName == "sauerrahm"));
+        Assert.Equal(["Sauerrahm"], IngredientCatalog.TypedNames(index, ContentLanguage.Original, i => i.CanonicalName == "sauerrahm"));
+    }
+
+    [Fact]
     public void Advice_SubstituteSolvesLactose_IsYellowWithIt()
     {
         var advice = IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "sahne")!, Lactose);

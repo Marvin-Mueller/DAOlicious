@@ -17,6 +17,13 @@ public interface IIngredientCatalog
     /// <param name="language">Language for the shown names; null = German original.</param>
     /// <param name="excludeIds">Recipes that do not count (in the trash, ADR 0013).</param>
     IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null);
+
+    /// <summary>
+    /// Every ingredient the recipes know: what <see cref="FindIngredient"/> searches, for a caller
+    /// with more than one question (<see cref="IngredientCatalog.Find"/>, <see cref="IngredientCatalog.TypedNames"/>).
+    /// </summary>
+    /// <param name="excludeIds">Recipes that do not count (in the trash, ADR 0013).</param>
+    IReadOnlyList<IngredientInfo> Ingredients(IReadOnlySet<string>? excludeIds = null);
 }
 
 /// <summary>No recipe DB behind the check (a test replaced the recipe query): nothing is found.</summary>
@@ -31,6 +38,9 @@ public sealed class NoIngredientCatalog : IIngredientCatalog
 
     /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) => null;
+
+    /// <inheritdoc />
+    public IReadOnlyList<IngredientInfo> Ingredients(IReadOnlySet<string>? excludeIds = null) => [];
 }
 
 /// <summary>
@@ -76,6 +86,9 @@ public static class IngredientCatalog
 
     /// <summary>A prefix match may differ by this many letters (plural, a typed word not finished yet).</summary>
     public const int MaxExtraLetters = 2;
+
+    /// <summary>A longer name is a whole recipe line rather than a food to offer.</summary>
+    private const int MaxNameLength = 40;
 
     /// <summary>
     /// Collects the ingredients of all recipes: canonical name → stored flag and number of
@@ -169,6 +182,35 @@ public static class IngredientCatalog
                 .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
                 .FirstOrDefault();
         return match is null ? null : Localize(match, language ?? ContentLanguage.Original);
+    }
+
+    /// <summary>
+    /// Names to offer while a food is typed, in the chosen language and alphabetical, the most
+    /// used ones when there are more than <paramref name="max"/>. Every name leads
+    /// <see cref="Find"/> to an ingredient that passes <paramref name="offered"/>: one name can
+    /// stand for two ingredients, and the one in most recipes answers for it.
+    /// </summary>
+    public static IReadOnlyList<string> TypedNames(IReadOnlyList<IngredientInfo> index, ContentLanguage language, Func<IngredientInfo, bool> offered, int max = 800)
+    {
+        ArgumentNullException.ThrowIfNull(index);
+        ArgumentNullException.ThrowIfNull(language);
+        ArgumentNullException.ThrowIfNull(offered);
+        var byUse = index.OrderByDescending(i => i.RecipeCount).ThenBy(i => i.CanonicalName, StringComparer.Ordinal).ToList();
+        var answers = new Dictionary<string, IngredientInfo>(StringComparer.Ordinal);
+        foreach (var info in byUse)
+        {
+            foreach (var name in Names(info))
+            {
+                _ = answers.TryAdd(name, info);
+            }
+        }
+
+        return [.. byUse
+            .Select(i => Localize(i, language).DisplayName.Trim())
+            .Where(n => n.Length is >= MinQueryLength and <= MaxNameLength && answers.TryGetValue(Key(n), out var answer) && offered(answer))
+            .DistinctBy(Key)
+            .Take(max)
+            .Order(StringComparer.CurrentCultureIgnoreCase)];
     }
 
     /// <summary>

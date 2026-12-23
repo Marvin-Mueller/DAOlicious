@@ -152,15 +152,24 @@ public static class DiaryTestEndpoints
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(settings);
-        if (catalog.FindIngredient(text, excludeIds: deleted) is not { LegacyOnly: false } info)
+        return catalog.FindIngredient(text, excludeIds: deleted) switch
         {
-            return (null, UnknownFood);
-        }
+            null or { LegacyOnly: true } => (null, UnknownFood),
+            var info when Testable(info, settings) => (new ReintroductionFood(FodmapGroup.None, info.CanonicalName, 0), ""),
+            _ => (null, AvoidedFood),
+        };
+    }
 
+    /// <summary>
+    /// Whether the start form takes this ingredient as a histamine test: known from current flags
+    /// and without an allergen or diet trait the person avoids.
+    /// </summary>
+    public static bool Testable(IngredientInfo info, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(settings);
         var traits = info.Flag is { } flag && RecipeEvaluation.ToDomain(flag) is { } f ? f.Contains | f.MayContain : FoodTraits.None;
-        return Reintroduction.Testable(settings, traits)
-            ? (new ReintroductionFood(FodmapGroup.None, info.CanonicalName, 0), "")
-            : (null, AvoidedFood);
+        return !info.LegacyOnly && Reintroduction.Testable(settings, traits);
     }
 
     /// <summary>The person's running test (pure rule over the stored entries).</summary>

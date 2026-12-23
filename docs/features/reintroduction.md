@@ -238,11 +238,16 @@ deletes their tests with the diary.
   suggested choice and the block names the day and what played a part; every other choice stays
   offered, the person still decides.
 - **Histamine start suggestions:** up to four chips under the food field (one tap fills it,
-  `js/diary-test.js`; without script the same names come as the field's list): words on the
+  `js/diary-test.js`): words on the
   "does not tolerate" list, then foods of the diary hints ("came up before complaints more
   often"), then foods of meals marked as a test by hand that no guided test has a result for
   (`ReintroductionDayCheck.StartSuggestions`). Only names the recipes know exactly and that
   pass the allergen rule of Design 1 are shown.
+- **While typing:** the food field offers every food the start form would take, in the language
+  of the app: what the recipes know from current flags, without the allergens and diet foods
+  this person avoids (`IngredientCatalog.TypedNames`, the index of "check ingredient"). It is
+  the browser's own list, rendered with the sheet: nothing typed leaves the phone before
+  "Test starten", and it works without script. The server still checks the food on start.
 
 ## Architecture
 
