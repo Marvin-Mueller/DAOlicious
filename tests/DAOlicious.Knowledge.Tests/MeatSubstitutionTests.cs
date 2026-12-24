@@ -40,6 +40,9 @@ public class MeatSubstitutionTests
     [InlineData("Entenbrüste", "Fester Tofu")]
     [InlineData("Kalbsplätzli", "Paniertes Tofuschnitzel")]
     [InlineData("Pouletplätzli", "Paniertes Tofuschnitzel")]
+    [InlineData("Kalbs-Plätzli", "Paniertes Tofuschnitzel")]
+    [InlineData("Schweins Plätzli", "Paniertes Tofuschnitzel")]
+    [InlineData("Lammgigot", "Fester Tofu")]
     [InlineData("Rindsvoressen", "Sojaschnetzel")]
     [InlineData("Schweinsragout", "Sojaschnetzel")]
     [InlineData("Schinken", "Räuchertofu")]
@@ -111,6 +114,8 @@ public class MeatSubstitutionTests
     [InlineData("Fischvoressen")]
     [InlineData("Kartoffelplätzli")]
     [InlineData("Entenleber")]
+    [InlineData("Lammleber")]
+    [InlineData("Knochen vom Lamm")]
     [InlineData("Butterschmalz")]
     public void NamesNextToMeat_GetNoMeatSwap(string ingredient) =>
         Assert.DoesNotContain(Enum.GetValues<CookingContext>().SelectMany(c => Kb.FindAll(ingredient, ingredient, c)),
@@ -129,6 +134,15 @@ public class MeatSubstitutionTests
     [InlineData("Kochschinken")]
     public void DuckOrHam_IsYellowForVegetarian(string ingredient) =>
         Assert.Equal(Verdict.Yellow, Score(new RecipeIngredient($"300 g {ingredient}", ingredient, null, StructuralRole.Defining)));
+
+    [Theory]
+    [InlineData("500 g Hackfleisch, 2 EL Schmalz", "hackfleisch", Verdict.Red)]
+    [InlineData("Rehrücken (in Entenfett gebraten)", "rehrücken", Verdict.Red)]
+    [InlineData("Rindsleber, in Schmalz gebraten", "rindsleber", Verdict.Red)]
+    [InlineData("Rindfleisch (in Schmalz angebraten)", "rindfleisch", Verdict.Yellow)]
+    [InlineData("Kartoffeln, in Schmalz gebraten", "kartoffel", Verdict.Yellow)]
+    public void CoconutFatForTheLard_IsNoSwapForTheMeat(string raw, string canonical, Verdict expected) =>
+        Assert.Equal(expected, Score(new RecipeIngredient(raw, canonical, null, StructuralRole.Defining)));
 
     private static FoodTraits SmokedTofuFor(string line) =>
         Kb.FindAll(line, line, CookingContext.Any).Single(s => s.ToDisplay == "Räuchertofu").Fixes!.RemovedTraits;

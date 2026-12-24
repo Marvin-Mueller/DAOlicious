@@ -19,7 +19,7 @@ public class MammalMeatMatcherTests
         "fasan", "wachtel", "taube", "huhn", "huehn", "haehnchen", "hendl", "poulet", "chicken", "pute", "puten",
         "truthahn", "trute", "strauss", "straussenfilet", "strauss filet", "gefluegel", "huehnchen", "haehnchenfilet", "huehnerfilet", "putenfilet", "ente", "wildente", "gans", "gaense",
         "putenspeck", "putenschinken", "gefluegelschinken", "poularde",
-        "entenfilet", "entenbruest", "gaensebruest", "pouletplaetzli", "trutenplaetzli", "entenfett", "gaensefett",
+        "entenfilet", "entenbruest", "gaensebruest", "pouletplaetzli", "trutenplaetzli", "poulet plaetzli", "truten plaetzli", "entenfett", "gaensefett",
     ];
 
     [Fact]

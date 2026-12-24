@@ -140,6 +140,7 @@ public sealed partial class KnowledgeBase
                 "nuss" or "nuesse" => traits.Match(kind.Name).Contains.HasFlag(FoodTraits.TreeNuts),
                 "fleisch" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Meat)) && !MadeOfMeat().IsMatch(kind.Name),
                 "hackfleisch" => heads.Any(e => FamilyOf(e) is "hackfleisch" or "hack" or "gehacktes") || OnlyNamesAnimal(kind.Name, ofMeat: true),
+                "fett" => heads.Any(e => FatWord().IsMatch(e.Key)),
                 "wein" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Alcohol) && e.Key.EndsWith("wein", StringComparison.Ordinal)),
                 _ => written.EndsWith("fleisch", StringComparison.OrdinalIgnoreCase) && IsCutOf(kind.Name, written[..^"fleisch".Length]),
             },
@@ -193,6 +194,10 @@ public sealed partial class KnowledgeBase
 
     [GeneratedRegex(@"brühe|fond|glace|sauce|soße|sosse|saft|suppe|gelatine|aspik|schmalz|talg|fett|knochen|speise|marshmallow", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeOfMeat();
+
+    /// <summary>What "200 g Fett (Butter)" can mean, by the end of the folded entry.</summary>
+    [GeneratedRegex("(?:butter|margarine|schmalz|talg|fett)$", RegexOptions.CultureInvariant)]
+    private static partial Regex FatWord();
 
     [GeneratedRegex(@"(?:^|\s)" + Animals + AnimalEnding + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Animal();

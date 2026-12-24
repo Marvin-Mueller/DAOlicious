@@ -9,15 +9,29 @@ public sealed partial class KnowledgeBase
     /// <summary>Traits with a rule of their own for the rest of the line (grain, nickel, pollen).</summary>
     private const FoodTraits SettledElsewhere = GrainTraits | FoodTraits.Nickel | PollenKinds.All;
 
+    /// <summary>Words of the longest food an entry names ("Schmalz vom Schwein").</summary>
+    private const int LongestFoodName = 3;
+
     /// <summary>
     /// A swap replaces one food of the line, and another one keeps what it brings or may bring: coconut aminos for
     /// the soy sauce of "Sojasauce mit Tofu" leave the soy of the tofu. A food that takes the same swap is replaced
     /// with it, and so is one that names the same food ("Käse, Gouda"). Null when nothing is left that the swap
     /// settles. The lactose stays settled as for the curated swaps (<see cref="SettlingOnlyItsFood"/>).
     /// </summary>
-    private Substitution? LeavingOtherTraits(Substitution swap, TraitEntry source, List<LineFood> foods, TraitMatch match, string line)
+    private Substitution? LeavingOtherTraits(Substitution swap, TraitEntry source, List<LineFood> foods, TraitMatch match, string canonicalName, string line)
     {
-        if (foods.Count < 2 || swap.Fixes is not { } fixes || (fixes.Traits & ~SettledElsewhere) == FoodTraits.None)
+        if (swap.Fixes is not { } fixes || (fixes.Traits & ~SettledElsewhere) == FoodTraits.None)
+        {
+            return swap;
+        }
+
+        var inName = foods.Count > 0 ? foods : [new LineFood(canonicalName, canonicalName)];
+        if (FoodLeftOutOfName(source, inName, line) is { } leftOut)
+        {
+            foods = [.. inName, leftOut];
+        }
+
+        if (foods.Count < 2)
         {
             return swap;
         }
@@ -51,6 +65,24 @@ public sealed partial class KnowledgeBase
             .Aggregate(FoodTraits.None, (all, f) => all | LeftIn(f, match, line));
         var left = fixes with { Traits = fixes.Traits & ~(rest & ~SettledElsewhere) };
         return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
+    }
+
+    /// <summary>
+    /// "500 g Hackfleisch, 2 EL Schmalz" and "Rehrücken (mit Schinken umwickelt)": the name keeps the meat only, but the swap is
+    /// for the food it left out. Null when the name holds that food, or when the line does not spell it as the entry does.
+    /// </summary>
+    private LineFood? FoodLeftOutOfName(TraitEntry source, List<LineFood> inName, string line)
+    {
+        if (inName.Exists(f => traits.Match(f.Name).Entries.Any(e => e.Key == source.Key)))
+        {
+            return null;
+        }
+
+        var words = Word().Matches(line).Select(m => m.Value).ToList();
+        var written = Enumerable.Range(1, LongestFoodName)
+            .SelectMany(length => Enumerable.Range(0, Math.Max(0, words.Count - length + 1)).Select(at => string.Join(' ', words.Skip(at).Take(length))))
+            .FirstOrDefault(name => traits.Match(name).HeadEntries.Any(e => e.Key == source.Key));
+        return written is null ? null : new LineFood(written, written);
     }
 
     /// <summary>

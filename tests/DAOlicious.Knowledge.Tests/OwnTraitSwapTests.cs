@@ -57,6 +57,41 @@ public class OwnTraitSwapTests
     public void ASwapForOneFood_LeavesTheOther(string canonical, string raw, FoodTraits avoided) =>
         Assert.Null(ChosenFor(canonical, raw, avoided));
 
+    /// <summary>The name keeps the meat only, but the swap is for the fat or filling the line names next to it.</summary>
+    [Theory]
+    [InlineData("hackfleisch", "500 g Hackfleisch, 2 EL Schmalz", FoodTraits.Meat)]
+    [InlineData("rehrücken", "Rehrücken, in Entenfett gebraten", FoodTraits.Meat)]
+    [InlineData("rehrücken", "Rehrücken (in Entenfett gebraten)", FoodTraits.Meat)]
+    [InlineData("rehrücken", "Rehrücken (mit Schinken umwickelt)", FoodTraits.Meat)]
+    [InlineData("rehrücken", "Rehrücken, mit Salami gespickt", FoodTraits.Meat)]
+    [InlineData("rehrücken", "Rehrücken (in Speck angebraten)", FoodTraits.Meat)]
+    [InlineData("rindsleber", "Rindsleber, in Schmalz gebraten", FoodTraits.Meat)]
+    [InlineData("rindsleber", "Rindsleber (in Schmalz gebraten)", FoodTraits.Meat)]
+    [InlineData("mozzarella", "Mozzarella (in Butter gebraten)", FoodTraits.Milk)]
+    [InlineData("rehrücken", "Rehrücken (mit Rinder Filet gefüllt)", FoodTraits.Meat)]
+    public void ASwapForAFoodTheNameLeavesOut_KeepsTheNamedOne(string canonical, string raw, FoodTraits avoided) =>
+        Assert.Null(ChosenFor(canonical, raw, avoided));
+
+    [Theory]
+    [InlineData("schweinefleisch", "500 g Schweinefleisch, 2 EL Schmalz zum Anbraten", "Fester Tofu")]
+    [InlineData("rindfleisch", "Rindfleisch (in Schmalz angebraten)", "Fester Tofu")]
+    [InlineData("rindfleisch", "500 g Rindfleisch, in Schmalz angebraten", "Fester Tofu")]
+    [InlineData("lammgigot", "Lammgigot (in Schmalz angebraten)", "Fester Tofu")]
+    [InlineData("lammgigot", "Lammgigot, mit Salami gespickt", "Fester Tofu")]
+    [InlineData("kartoffel", "Kartoffeln, in Schmalz gebraten", "Kokosfett")]
+    [InlineData("kohl", "Kohl (in Entenfett geschmort)", "Kokosfett")]
+    public void AFoodTheNameLeavesOut_KeepsTheSwapOfTheMeat(string canonical, string raw, string expected) =>
+        Assert.Equal(expected, ChosenFor(canonical, raw, FoodTraits.Meat)?.ToDisplay);
+
+    /// <summary>The bracket or the comma names the kind of the food in front, so one swap replaces both.</summary>
+    [Theory]
+    [InlineData("fett", "200 g Fett (Butter)", FoodTraits.Milk)]
+    [InlineData("fett", "Fett, z. B. Schmalz", FoodTraits.Meat)]
+    [InlineData("schinken", "Schinken (Kochschinken)", FoodTraits.Meat)]
+    [InlineData("käse", "Käse (Gouda)", FoodTraits.AnimalRennet)]
+    public void AKindTheNameLeavesOut_KeepsItsSwap(string canonical, string raw, FoodTraits avoided) =>
+        Assert.NotNull(ChosenFor(canonical, raw, avoided));
+
     [Theory]
     [InlineData("sojasauce mit tofu", "2 EL Sojasauce mit Tofu", FoodTraits.Gluten)]
     [InlineData("soba mit sojasauce", "200 g Soba mit Sojasauce", FoodTraits.Soy)]
