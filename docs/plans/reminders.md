@@ -52,7 +52,7 @@ the decision:
    That one hour is the quiet-hours rule: nothing else is ever sent.
 5. **How the sleeping machine wakes: a scheduled workflow knocks.** A GitHub Actions
    workflow in the public code repo (free minutes) calls `POST /ops/reminders` every
-   30 minutes with the machine password `/ops` already uses (built: no own token). The call wakes the suspended machine (auto start), the app
+   30 minutes (each run starts the next, ADR 0049) with the machine password `/ops` already uses (built: no own token). The call wakes the suspended machine (auto start), the app
    sends what is due for the hours that have passed today and goes back to sleep. No second
    machine, no always-on machine, no change to `fly.toml`. The workflow file is a protected
    path and the key is a new secret, so 30b was built in a manual thread with the maintainer's
@@ -195,8 +195,9 @@ controls (switch, hour, kinds) without a real push service, and the a11y gate on
 ### Risks
 
 - iPhone users must add the app to the home screen first; the page says so plainly.
-- A wake-up every 30 minutes means a reminder can arrive up to 30 minutes after the hour.
-  Accepted: the chosen hours are coarse on purpose.
+- A reminder arrives at the chosen hour while the runs start each other (ADR 0049). After a
+  break it can be hours late or, past the three-hour window, skipped until the schedule starts
+  a new chain.
 - If the workflow stops (Actions outage), reminders stop silently; the ops status (30b) shows
   the last send time so the 6-hourly check can notice.
 
