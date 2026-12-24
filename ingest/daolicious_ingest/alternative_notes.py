@@ -13,11 +13,30 @@ from daolicious_ingest.describing_words import BEFORE_A_NOUN, only_describes
 _ARTICLES = frozenset(
     {"der", "die", "das", "den", "dem", "des", "ein", "eine", "einer", "einem", "einen"}
 )
+# Whom and when a choice is for. None of these is a food, so they may leave the name.
+_PEOPLE = (
+    r"(?:klein)?kindern?|babys?|erwachsenen?|jugendlichen?|schwangeren?|gästen?|besuch|familie"
+    r"|person|personen|alle|mutigen?|eiligen?|anfänger|geniesser|genießer|feinschmecker"
+    r"|vegan(?:er|ern|erinnen)|vegetari(?:er|ern|erinnen)|diabetikern?|sportlern?"
+    r"|[\w-]*allergikern?"
+)
+_OCCASIONS = (
+    r"bedarf|eile|zeitmangel|zeitnot|lust|hunger|fälle|alltag|feste|feiertage|partys?|weihnachten"
+    r"|ostern|winter|sommer|herbst|frühling|abend|wochenende|hitze|kälte"
+    r"|[\w-]*(?:intoleranz|allergie|unverträglichkeit)(?:en)?"
+)
 # When, why or for whom: "im Winter Sauerkraut", "als Ersatz Miso", "für Mutige Kimchi".
-# Small adjectives belong to the noun behind ("bei starker Hitze"), "Mutige" is one itself.
+# Behind "für" and "bei" only listed words: in "für Thunfisch Tatar" the tuna is the food. A dish
+# needs its article ("für die Sauce Miso"), else it may be half of a name.
 _WHO_OR_WHAT = (
+    r"(?:"
     r"(?:(?:die|den|das|eine[nmr]?|alle)\s+)?"
-    rf"(?-i:(?:{BEFORE_A_NOUN}|starke[mnr]?)\s+)*+[^\W\d]\S*"
+    rf"(?-i:(?:{BEFORE_A_NOUN}|starke[mnr]?)\s+)*+"
+    rf"(?:{_PEOPLE}|{_OCCASIONS}|\S*(?:ersatz|alternative|variante|option|version))"
+    r"|[^\W\d]\S*\s+(?:intoleranz|allergie|allergikern?|unverträglichkeit)"
+    r"|(?:die|den|das)\s+(?:sauce|soße|salat|suppe|füllung|garnitur|dekoration|marinade|glasur)"
+    r"|(?:mehr|extra)\s+(?:geschmack|aroma|farbe|biss|süsse|süße|schärfe|würze|frische)"
+    r")"
 )
 _OPENING_RE = re.compile(
     r"(?:"
@@ -30,8 +49,7 @@ _OPENING_RE = re.compile(
     r"|(?:je\s+)?nach\s+(?:saison|jahreszeit|belieben|geschmack|wunsch|bedarf)"
     r"|zur\s+(?:not|abwechslung)"
     r"|(?:wenn|falls)\s+(?:vorhanden|verfügbar|möglich|erhältlich|nötig)"
-    # "für Thunfisch Salat" is one dish, so the tuna must stay in the name.
-    r")\s*[:,]?\s+(?=\S)(?!(?:salat|suppe|sauce|soße|eintopf|auflauf|bowl)\b)",
+    r")(?:\s*[:,])?\s+(?=\S)",
     re.IGNORECASE,
 )
 # What to do, how much of it and which kind: "Weglassen", "Rezept siehe unten", "Doppelte Menge".
@@ -46,9 +64,11 @@ _NOTE_WORD_RE = re.compile(
     r"|dazugeben|hinzufügen|mitkochen|familie|tage?|stunden?|minuten?|wochen?|unterwegs"
     r"|starke[mnr]?|hitze|personen|portionen|(?:gluten|laktose|lactose|zucker|alkohol)-"
     r"|\S*temperatur|\S*qualität|\S*lich(?:e[mnrs]?)?"
-    # "etwas länger", "etwas fettärmer", "etwas Passendes".
-    r"|\w*(?:ärm|dick|dünn|dunkl|fein|fest|frisch|früh|gröb|gröss|größ|günstig|heiss|heiß|hell"
-    r"|höh|jüng|kält|klein|knackig|kräftig|kürz|läng|leicht|mager|mild|niedrig|reich|reif|säur"
+    # "etwas länger", "etwas fettärmer", "etwas Passendes". What may stand in front is listed:
+    # "Geschmacksverstärker" ends in "stärker" and is a food additive.
+    r"|(?:fett|zucker|salz|säure|histamin|laktose|gluten|kalorien|eiweiss|eiweiß|protein"
+    r"|ballaststoff)?(?:ärm|dick|dünn|dunkl|fein|fest|frisch|früh|gröb|gröss|größ|günstig"
+    r"|heiss|heiß|hell|höh|jüng|kält|klein|knackig|kräftig|kürz|läng|leicht|mager|mild|niedrig|reich|reif|säur"
     r"|schärf|schmal|schnell|spät|stärk|süss|süß|wärm|weich|weniger|würzig)er(?:e[mnrs]?)?"
     r"|(?:ähnlich|ander|einfach|leicht|passend|vergleichbar|gleichwertig)es"
 )
@@ -65,8 +85,13 @@ _PLACE_OR_FORM_RE = re.compile(
     r"|option|pulver|granulat|beilage|garnitur|dekoration|topping|art|vortag|vorabend|abend|morgen"
     r"|wochenende|stück|\w*markt|metzger|metzgerei|bäcker|bäckerei|\w*händler|laden|hofladen|hof"
     r"|bauern?|bauernhof|\w*theke|grill|herd|blech|pfanne|feld|baum|strauch|hand|tisch|teller"
-    r"|wunsch|verlangen|sorte|marke|kindern?|erwachsenen?|gästen?|veganer|vegetarier|allergiker"
-    r"|mutige"
+    r"|wunsch|verlangen|sorte|marke"
+    rf"|{_PEOPLE}|{_OCCASIONS}"
+)
+# "für mehr Tiefe Parmesan": whom or what it is for is not listed, so the food may be any word.
+# "für die Torte" alone holds none.
+UNREAD_OPENING_RE = re.compile(
+    r"(?:für|bei)(?:\s+(?:die|den|das|de[mr]|eine?[nmr]?))?+(?:\s+\S+){2,6}", re.IGNORECASE
 )
 PACK_OR_MEDIUM_RE = re.compile(
     r"(?:dose|glas|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|saft)", re.IGNORECASE

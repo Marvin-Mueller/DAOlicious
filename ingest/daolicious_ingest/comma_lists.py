@@ -12,7 +12,11 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.alternative_names import alternative_name
-from daolicious_ingest.alternative_notes import says_no_food, without_opening
+from daolicious_ingest.alternative_notes import (
+    UNREAD_OPENING_RE,
+    says_no_food,
+    without_opening,
+)
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import (
@@ -321,8 +325,10 @@ def _only_describes(text: str) -> bool:
 
 
 def _alternative_text(marked: str, name_of: Callable[[str], str]) -> str:
-    """ "besser Margarine [vegan]" as "Margarine"."""
-    unmarked = _ALTERNATIVE_OPENING_RE.sub("", MARK_RE.sub("", marked))
+    """ "besser Margarine [vegan]" as "Margarine"; "für Käse Spätzle" keeps the cheese."""
+    unmarked = without_opening(_ALTERNATIVE_OPENING_RE.sub("", MARK_RE.sub("", marked)).strip())
+    if UNREAD_OPENING_RE.fullmatch(unmarked):
+        return unmarked
     return _without_opening(unmarked, name_of, is_first=True)
 
 
@@ -337,7 +343,10 @@ def _alternative_foods(text: str, name_of: Callable[[str], str]) -> list[tuple[s
         name = alternative_name(part, name_of)
         # "Zucchini (oder tomaten)": this word was meant as a food even without its capital.
         has_capitals = _NOUN_RE.search(part) is not None
-        if name and _names_a_food(part, name, "", name_of, has_capitals=has_capitals):
+        if name and (
+            UNREAD_OPENING_RE.fullmatch(part)
+            or _names_a_food(part, name, "", name_of, has_capitals=has_capitals)
+        ):
             note = next(iter(MARK_RE.findall(marked)), None)
             foods += [(food, note) for food in named_foods(name)]
     return foods

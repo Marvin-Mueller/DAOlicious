@@ -7,6 +7,7 @@ from collections.abc import Callable
 
 from daolicious_ingest.alternative_notes import (
     PACK_OR_MEDIUM_RE,
+    UNREAD_OPENING_RE,
     says_no_food,
     without_opening,
 )
@@ -65,6 +66,8 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
         return None
     if says_no_food(name):
         return None
+    if UNREAD_OPENING_RE.fullmatch(name):
+        return name
     # "Gemüse-/Hühnerbrühe" and "Gemüse- und Hühnerbrühe" are one alternative of two foods: each
     # must be a food.
     names = [name] if " oder " in text else named_foods(name)

@@ -86,6 +86,7 @@ WORDINGS = (
     "Reis (oder etwas {a})",
     "Reis (oder vom {a})",
     "Reis (oder auf {a})",
+    "Reis (oder für {a} Tatar)",
     "{a} (mit {b}) oder Zucchini",
     "Zucchini oder (mit {b}) {a}",
     "1/2 Glas {a}, mit {b}, oder Zucchini",
