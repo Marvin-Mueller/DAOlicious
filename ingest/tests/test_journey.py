@@ -54,7 +54,10 @@ def test_every_recipe_is_complete_and_on_the_map() -> None:
     }
     for recipe in recipes.values():
         assert recipe["title"], recipe["country"]
-        assert recipe["servings"] > 0
+        if recipe["country"] == "au":
+            assert recipe["servings"] is None  # 20 biscuits are a yield, not portions
+        else:
+            assert 0 < recipe["servings"] <= 8, recipe["country"]
         assert len(recipe["ingredients"]) >= 3, recipe["country"]
         assert len(recipe["instructions"]) >= 3, recipe["country"]
         parts = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes")
@@ -134,6 +137,25 @@ def test_new_recipes_ask_for_translations_and_a_quiet_start_does_not(tmp_path: P
     mark()
     assert rerate.sync_journey(path, now=NOW, score_many=_score) == 0
     assert marker() == 1
+
+
+def test_the_db_is_free_while_the_scorer_works(tmp_path: Path) -> None:
+    path = str(tmp_path / "recipes.db")
+    seen: list[int] = []
+
+    def score(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        other = sqlite3.connect(path, timeout=0)
+        try:
+            other.execute("CREATE TABLE IF NOT EXISTS taken (id TEXT)")
+            other.commit()
+            seen.append(int(other.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]))
+        finally:
+            other.close()
+        return _score(recipes)
+
+    # No DB before the first start of a new install: the sync creates it.
+    assert rerate.sync_journey(path, now=NOW, score_many=score) == len(journey.load())
+    assert seen == [0, journey.BATCH_SIZE, 2 * journey.BATCH_SIZE]
 
 
 def test_a_broken_file_does_not_stop_the_start(

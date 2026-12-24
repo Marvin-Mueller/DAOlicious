@@ -1514,7 +1514,7 @@
       "country": "au",
       "region": "oceania",
       "title": "Anzac-Kekse",
-      "servings": 20,
+      "servings": null,
       "prep_time_minutes": 15,
       "cook_time_minutes": 15,
       "rest_time_minutes": null,

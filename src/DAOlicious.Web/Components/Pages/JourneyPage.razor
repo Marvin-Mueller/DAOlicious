@@ -39,8 +39,7 @@ else
                     <ul class="list">
                         @foreach (var stop in stops)
                         {
-                            @* Without the time, so the country the list is sorted by stays on one line. *@
-                            @Row(stop with { Recipe = stop.Recipe with { TotalTimeMinutes = null } })
+                            @Row(stop)
                         }
                     </ul>
                 </SectionFold>
@@ -56,7 +55,7 @@ else
     private JourneyView _journey = null!;
 
     protected override void OnInitialized() =>
-        _journey = JourneyView.For(Services, Audiences.Resolve(HttpContext), T.Language.Content);
+        _journey = JourneyView.For(HttpContext, Services, Audiences.Resolve(HttpContext), T.Language.Content);
 
     private string CountryName(JourneyStop stop) => T[$"Journey.Country.{stop.Country.Code}"];
 
@@ -66,9 +65,10 @@ else
             .OrderBy(s => s.Recipe.Verdict == Verdict.Red)
             .ThenBy(CountryName, StringComparer.Create(T.Language.Culture, ignoreCase: true))];
 
+    /// <summary>Without the time, so the country stays on one line on the phone.</summary>
     private RenderFragment Row(JourneyStop stop) =>
         @<li data-country="@stop.Country.Code">
-            <RecipeRow Recipe="stop.Recipe" Season="false">
+            <RecipeRow Recipe="stop.Recipe with { TotalTimeMinutes = null }" Season="false">
                 <span class="journey__country">@CountryName(stop)</span>
                 @if (stop.Cooked is { } on)
                 {

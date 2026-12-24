@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>The culinary journey (docs/features/journey.md): the week's dish, what counts as cooked, taking a recipe.</summary>
-public sealed class JourneyTests : IDisposable
+public sealed partial class JourneyTests : IDisposable
 {
     private static readonly string[] Countries = [.. WorldMap.Shared.Countries.Select(c => c.Code)];
     private static readonly Dictionary<string, DateOnly> Nothing = [];

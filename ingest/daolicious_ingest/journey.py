@@ -95,8 +95,12 @@ def sync(
     now: str,
     score_many: ScoreMany,
     recipes: dict[str, dict[str, Any]] | None = None,
+    on_batch: Callable[[sqlite3.Connection], None] | None = None,
 ) -> int:
     """Bring the journey's rows in step with the file; returns how many were written.
+
+    Commits before the first rating and after every batch, so the app is never locked out of
+    the DB while the scorer works. *on_batch* runs in the transaction of each stored batch.
 
     A recipe the scorer refuses is left out (and tried again on the next start) instead of
     stored without a rating.
@@ -105,6 +109,7 @@ def sync(
     known = _members(conn)
     for gone in sorted(known - wanted.keys()):
         _release(conn, gone)
+    conn.commit()
 
     changed = [
         rid
@@ -118,12 +123,16 @@ def sync(
             build_recipe_dict("manual", rid, {**wanted[rid], "source_url": "manual"})
             for rid in batch
         ]
+        before = written
         for rid, enriched in zip(batch, score_each(inputs, score_many), strict=True):
             if isinstance(enriched, Exception):
                 _log.warning("journey: %s not rated: %s", rid, enriched)
                 continue
             _store(conn, rid, wanted[rid], enriched, now)
             written += 1
+        if on_batch is not None and written > before:
+            on_batch(conn)
+        conn.commit()
     return written
 
 

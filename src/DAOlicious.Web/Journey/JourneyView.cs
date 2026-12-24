@@ -38,7 +38,11 @@ public sealed class JourneyView
     public IReadOnlyList<string> Cooked => [.. Stops.Where(s => s.Cooked is not null).Select(s => s.Country.Code)];
 
     /// <summary>The journey for the request; without stops when the household has none or its recipes cannot be read.</summary>
-    public static JourneyView For(IServiceProvider services, ActiveAudience audience, ContentLanguage? language)
+    /// <param name="context">The request, which decides whose diaries may be read; null = no one is signed in.</param>
+    /// <param name="services">The request's services.</param>
+    /// <param name="audience">Who eats ("Today for").</param>
+    /// <param name="language">Language of the titles.</param>
+    public static JourneyView For(HttpContext? context, IServiceProvider services, ActiveAudience audience, ContentLanguage? language)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(audience);
@@ -49,11 +53,12 @@ public sealed class JourneyView
 
         var household = services.CurrentHousehold();
         var audiences = services.GetRequiredService<AudienceResolver>();
-        var recipes = new FailSafeRecipeQuery(journey.Query, services.GetRequiredService<ILogger<JourneyView>>());
+        var logger = services.GetRequiredService<ILogger<JourneyView>>();
+        var untaken = new FailSafeRecipeQuery(journey.Query, logger);
+        var own = new FailSafeRecipeQuery(services.GetRequiredService<IRecipeQuery>(), logger);
         var extras = household.Extras.GetAll();
-        var meals = household.People.GetAll().SelectMany(p => household.Diary.For(p.Id)).ToList();
-        List<JourneyStop> stops = [.. recipes.Query(new RecipeFilter(HideRed: false, Audience: audience.Settings, Language: language))
-            .Where(r => JourneyRecipes.Is(r.Id))
+        var meals = DiaryAccess.Visible(context, household.People.GetAll()).SelectMany(p => household.Diary.For(p.Id)).ToList();
+        List<JourneyStop> stops = [.. Dishes(new RecipeFilter(HideRed: false, Audience: audience.Settings, Language: language))
             .Select(r => (Recipe: r, Country: WorldMap.Shared.Find(JourneyRecipes.CountryOf(r.Id)), Extras: extras.GetValueOrDefault(r.Id)))
             .Where(r => r.Country is not null)
             .Select(r => new JourneyStop(
@@ -62,8 +67,8 @@ public sealed class JourneyView
                 FirstCooked(r.Recipe.Id, r.Extras, meals, audiences.LocalDate)))];
 
         // Rated for the usual party, not for "Today for": a guest tonight must not change the week's dish.
-        var unsuitable = recipes.Query(new RecipeFilter(HideRed: false, Audience: audiences.Resolve(null, null).Settings))
-            .Where(r => r.Verdict == Verdict.Red && JourneyRecipes.Is(r.Id))
+        var unsuitable = Dishes(new RecipeFilter(HideRed: false, Audience: audiences.Resolve(null, null).Settings))
+            .Where(r => r.Verdict == Verdict.Red)
             .Select(r => JourneyRecipes.CountryOf(r.Id))
             .ToHashSet(StringComparer.Ordinal);
         var pick = JourneyWeek.Pick(
@@ -72,6 +77,13 @@ public sealed class JourneyView
             c => !unsuitable.Contains(c),
             audiences.Today());
         return new(stops, stops.FirstOrDefault(s => s.Country.Code == pick));
+
+        // A taken dish as the household reads it: its own version and homemade parts can change the title and the rating.
+        IEnumerable<RecipeListItem> Dishes(RecipeFilter filter)
+        {
+            var taken = own.Query(filter).Where(r => JourneyRecipes.Is(r.Id)).ToDictionary(r => r.Id, StringComparer.Ordinal);
+            return untaken.Query(filter).Where(r => JourneyRecipes.Is(r.Id)).Select(r => taken.GetValueOrDefault(r.Id, r));
+        }
     }
 
     /// <summary>

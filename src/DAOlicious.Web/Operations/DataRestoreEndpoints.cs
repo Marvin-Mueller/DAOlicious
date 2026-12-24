@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Journey;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DAOlicious.Web.Operations;
@@ -76,6 +77,12 @@ public static class DataRestoreEndpoints
                     RestoreProblem.NotAnExport => "fremd",
                     RestoreProblem.Unreadable or _ => "kaputt",
                 });
+            }
+
+            // The app has the text of the journey's recipes, but the list and our versions need them to be the household's.
+            foreach (var recipe in result.Recipes)
+            {
+                JourneyTaking.Take(context.RequestServices, recipe.Id);
             }
 
             var (queued, own, missing) = QueueMissing(result, recipes, jobs, drafts);

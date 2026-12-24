@@ -17,10 +17,14 @@ every dish by continent.
    ([ADR 0036](../adr/0036-households-as-tenants.md) decision 5), so no list, search or
    "Woche füllen" shows them. `JourneyRecipeQuery` lets a single one open anyway.
 4. **Doing something takes the recipe.** The first form with its id under `/recipes`, `/week`,
-   `/shopping` or `/diary` adds the household's membership (`UseJourneyTaking`); from then on it is one
-   of its recipes.
+   `/shopping`, `/diary` or `/today`, or a form of its own page (editing it), adds the household's
+   membership (`UseJourneyTaking`); from then on it is one of its recipes, and the journey shows it
+   with the household's own version and homemade parts. Restoring an export takes its journey
+   recipes again.
 5. **Cooked is read, not stored.** A country counts from the first "How was it?" answer, stars or
-   diary meal with its recipe. Planning is not enough.
+   diary meal with its recipe. Planning is not enough. Diaries follow
+   [ADR 0025](../adr/0025-food-diary.md): only the ones the account may see count, so
+   progress and the week's dish can differ between two accounts of a household.
 6. **The week's dish is computed** (`JourneyWeek`): a fixed order per round of 52 weeks, the same for
    everyone. A dish that was cooked in an earlier week or does not suit the household's usual party is
    replaced by another one, stable for the week. "Today for" changes the shown rating, not the dish.
@@ -29,6 +33,8 @@ every dish by continent.
 
 ## Limits
 - A household with a recipe DB of its own (the agent's demo household) has no journey.
+- Deleting a taken recipe for good (7 days after "Löschen") also removes its answers and stars, so
+  its country is open again unless a diary meal still names it.
 - No badges, streaks or reminders: a week without the dish is fine.
 - In the native app the page opens in the browser.
 
