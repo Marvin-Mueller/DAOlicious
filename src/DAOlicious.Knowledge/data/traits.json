@@ -2229,7 +2229,7 @@
     { "key": "fleischfonduegericht", "match": "word", "bake": true, "meatForm": true, "byTitle": true, "contains": ["Meat"], "may": ["Pork", "Celery", "Gluten", "Wheat", "Fructans"], "note": "Meat cooked at the table in broth or oil", "alternativesOf": "fleisch" },
     { "key": "bruehfonduegericht", "match": "word", "bake": true, "meatForm": true, "byTitle": true, "contains": ["Meat"], "may": ["Pork", "Fish", "Celery", "Gluten", "Wheat", "Fructans"], "note": "Fondue chinoise: meat, sometimes fish, in broth", "alternativesOf": "fleisch" },
     { "key": "fettfonduegericht", "match": "word", "bake": true, "meatForm": true, "byTitle": true, "contains": ["Meat"], "may": ["Pork", "Fish"], "note": "Fondue bourguignonne: meat, sometimes fish, in oil", "alternativesOf": "fleisch" },
-    { "key": "raclettegewuerz", "match": "word", "may": ["Nightshades", "Fructans", "Celery", "Mustard", "Legumes", "Fenugreek"], "note": "Spice mix, no cheese: paprika, onion, garlic, some with blue fenugreek" },
+    { "key": "raclettegewuerz", "match": "word", "may": ["Nightshades", "Fructans", "Celery", "Mustard", "Legumes", "Fenugreek", "Salicylates", "MugwortPollenFoods"], "note": "Spice mix, no cheese: paprika, pepper, onion, garlic, some with caraway, fennel, turmeric or blue fenugreek" },
     { "key": "bechamel",    "match": "part",   "contains": ["Milk", "Gluten", "Wheat"], "lactose": "High" },
     { "key": "pudding",     "match": "part",   "may": ["Milk", "Egg"] },
     { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High", "alternativesOf": "schokolade" },

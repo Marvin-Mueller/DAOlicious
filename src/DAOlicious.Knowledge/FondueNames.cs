@@ -23,17 +23,21 @@ internal static partial class FondueNames
     private const string Chinoise = @"(?:fondue[-\s]?(?:(?:à|a)[-\s]la[-\s])?chinoi(?:se|s)|(?:chinesische|asiatische)[sn]?\s(?:fleisch)?fondue)";
     private const string Bourguignonne = @"fondue[-\s]?(?:(?:à|a)[-\s]la[-\s])?(?:bourguignon(?:ne)?|bourgignon(?:ne)?|bourguignone|bourgignone)";
 
+    private const string NamedDish = $@"{Chinoise}|{Bourguignonne}|(?:br(?:ü|ue)h|fleisch|fett|(?:ö|oe)l)-?fondue";
+
+    private const string Broth = @"(?:br(?:ü|ue)he|bouillon)(?:-?(?:w(?:ü|ue)rfel|pulver|konzentrat|paste))?";
+
     private const string Animals =
         "rind(?:er|s|fleisch)?|kalb(?:s|fleisch|sfleisch)?|schwein(?:e|efleisch|s)?|lamm(?:fleisch)?|wild(?:fleisch)?|h(?:ä|ae)hnchen(?:fleisch)?|h(?:ü|ue)hner(?:fleisch)?|poulet(?:fleisch)?|puten(?:fleisch)?|truten(?:fleisch)?|gefl(?:ü|ue)gel(?:fleisch)?";
 
-    /// <summary>What a food is bought for is not in it: "Rindfleisch für Fondue Chinoise".</summary>
+    /// <summary>What a food is bought for is not in it: "Rindfleisch für ein Fondue Chinoise".</summary>
     [GeneratedRegex(
-        $@"(?<for>(?<!\p{{L}})f(?:ü|ue)r\s(?:(?:das|die|ein|eine)\s)?)(?<dish>{Chinoise}|{Bourguignonne}|(?:br(?:ü|ue)h|fleisch|fett|(?:ö|oe)l)-?fondue){FoodEnds}",
+        $@"(?<for>(?<!\p{{L}})f(?:ü|ue)rs?\s(?:[^,():;]*?[^\p{{L}},():;-])?)(?<dish>{NamedDish}){FoodEnds}",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Purpose();
 
     [GeneratedRegex(
-        $@"(?<!\p{{L}})(?:(?:{Chinoise}|{Bourguignonne}|fondue|raclette)-?(?<what>fleisch|br(?:ü|ue)he|bouillon){FoodEnds}"
+        $@"(?<!\p{{L}})(?:(?:(?:{NamedDish}|fondue|raclette)-?(?<what>fleisch|{Broth})|(?:{NamedDish})\s(?<what>{Broth})){FoodEnds}"
         + $@"|(?:(?<broth>{Chinoise}|br(?:ü|ue)h-?fondue)|(?<oil>{Bourguignonne}|(?:fett|(?:ö|oe)l)-?fondue)|(?<animal>{Animals})-?fondue|(?<meat>fleisch-?fondue)){FoodEnds})",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Meal();
@@ -43,7 +47,7 @@ internal static partial class FondueNames
     /// With more behind it ("Raclettegewürzbutter", "Spekulatius-Gewürzkekse") the dish stays too.
     /// </summary>
     [GeneratedRegex(
-        $@"(?<!\p{{L}})(?:(?:(?:k(?:ä|ae)se-?)?(?:fondue|raclette)|(?<biscuit>spekulatius))-?|(?:{Chinoise}|{Bourguignonne}|(?:br(?:ü|ue)h|fleisch|fett|(?:ö|oe)l)-?fondue)[-\s]?)"
+        $@"(?<!\p{{L}})(?:(?:(?:k(?:ä|ae)se-?)?(?:fondue|raclette)|(?<biscuit>spekulatius))-?|(?:{NamedDish})[-\s]?)"
         + $@"gew(?:ü|ue)rz(?:e|salz|[-\s]?(?:mischung(?:en)?|zubereitung(?:en)?|pulver))?{FoodEnds}",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SpiceMix();
@@ -54,14 +58,9 @@ internal static partial class FondueNames
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Sauce();
 
-    /// <summary>
-    /// The place to part a mix from its dish when a sauce follows ("Raclettegewürz Sauce", "Raclettegewürz-Sauce"):
-    /// it is a sauce for the dish, and only the parted name keeps the dish.
-    /// </summary>
-    [GeneratedRegex(
-        @"(?<=(?<!\p{L})(?:fondue|raclette|spekulatius))-?(?=gew(?:ü|ue)rz\p{L}*[^\p{L},+&/]+(?!(?:mit|und|oder|ohne)\s)(?:\p{L}+[^\p{L},+&/]+(?<!\s(?:mit|und|oder|ohne)\s))?\p{L}*?(?:sau[cs]e|so(?:ss|ß)e|tunke|dressing|(?<!\p{L})dip|dips?(?!\p{L})))",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex SpiceOfSauce();
+    /// <summary>The place to part a mix from its dish: only the parted name keeps the dish.</summary>
+    [GeneratedRegex(@"(?<=(?<!\p{L})(?:fondue|raclette|spekulatius))-?(?=gew(?:ü|ue)rz)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex DishOfSpice();
 
     /// <summary>Between a dish and a sauce: the sauce comes with the dish and is not one for it.</summary>
     [GeneratedRegex(@"[,+&/]|(?<!\p{L})(?:mit|und|oder|sowie|samt|plus|inkl(?:usive)?)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -83,6 +82,12 @@ internal static partial class FondueNames
     [GeneratedRegex("fondue|raclette|spekulatius", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DishWord();
 
+    /// <summary>
+    /// The entry is such a dish. Behind a "für" it only goes when a food stands in front of it (<see cref="TraitMatcher"/>):
+    /// "Rindfleisch für Fondue Chinoise" is beef, "Alles fürs Fondue Chinoise" is the dish.
+    /// </summary>
+    public static bool IsDish(string key) => key is InBroth or InOil or OfMeat;
+
     public static string Respell(string text) =>
         Read(text, m => m switch
         {
@@ -98,7 +103,7 @@ internal static partial class FondueNames
     /// fondue or a sauce the cheese stays, it is the stricter one.
     /// </summary>
     public static string AsListed(string name) =>
-        Read(name, m => m switch
+        Read(DishWord().IsMatch(name) ? WithoutPurpose(name) : name, m => m switch
         {
             _ when m.Groups["what"].Success => m.Groups["what"].Value,
             _ when m.Groups["animal"].Success => MeatOf(m.Groups["animal"].Value),
@@ -108,6 +113,7 @@ internal static partial class FondueNames
 
     /// <summary>
     /// Any sauce in the text keeps the strict reading of the dish, however it is worded: such sauces often hold milk.
+    /// That goes for the meat, the broth and the spice mix named after a dish as well.
     /// </summary>
     private static string Read(string text, Func<Match, string> meat, Func<Match, string, string> withCheese)
     {
@@ -116,16 +122,12 @@ internal static partial class FondueNames
             return text;
         }
 
-        text = SpiceOfSauce().Replace(WithoutPurpose(text), " ");
         var sauce = Sauce().Match(text);
         if (sauce.Success)
         {
-            return Meal().Replace(text, m => m switch
-            {
-                _ when m.Groups["what"].Success => meat(m),
-                _ when ComesWith(text, m, sauce) => withCheese(m, meat(m)),
-                _ => m.Value,
-            });
+            var parted = DishOfSpice().Replace(text, " ");
+            sauce = Sauce().Match(parted);
+            return Meal().Replace(parted, m => ComesWith(parted, m, sauce) ? withCheese(m, meat(m)) : m.Value);
         }
 
         var named = SpiceMix().Replace(text, m => m.Groups["biscuit"].Success ? BiscuitSpice : CheeseSpice);
@@ -137,10 +139,11 @@ internal static partial class FondueNames
 
     private static bool ComesWith(string text, Match dish, Match sauce)
     {
-        var (first, second) = dish.Index < sauce.Index ? (dish, sauce) : (sauce, dish);
+        var isDishFirst = dish.Index < sauce.Index;
+        var (first, second) = isDishFirst ? (dish, sauce) : (sauce, dish);
         var start = first.Index + first.Length;
         var between = text[start..Math.Max(start, second.Index)];
-        return Joiner().IsMatch(between) && !MeantFor().IsMatch(between);
+        return Joiner().IsMatch(between) && (isDishFirst || !MeantFor().IsMatch(between));
     }
 
     /// <summary>

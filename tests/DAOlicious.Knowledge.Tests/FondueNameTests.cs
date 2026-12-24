@@ -34,6 +34,21 @@ public class FondueNameTests
     [InlineData("Zutaten für Fondue Chinoise")]
     [InlineData("1 kg für Fondue Chinoise")]
     [InlineData("Für Fondue Chinoise: 500 g")]
+    [InlineData("Zutaten fürs Fleischfondue")]
+    [InlineData("Zutaten für 4 Personen Fleischfondue")]
+    [InlineData("Zutaten für unser Fleischfondue")]
+    [InlineData("Zutaten für ein leckeres Fleischfondue")]
+    [InlineData("Zutaten für ein leckeres Fondue Chinoise")]
+    [InlineData("Alles fürs Fondue Chinoise")]
+    [InlineData("200 g pro Person für Fleischfondue")]
+    [InlineData("200 g dünn geschnitten für Fleischfondue")]
+    [InlineData("Tiefgekühltes für Fleischfondue")]
+    [InlineData("Mischung für Fleischfondue")]
+    [InlineData("Teller für Fleischfondue")]
+    [InlineData("200 g pro Person für Fondue Chinoise")]
+    [InlineData("Geschnittenes für Fondue Chinoise")]
+    [InlineData("Tiefgekühltes für Fondue Chinoise")]
+    [InlineData("Frisch für Fondue Chinoise")]
     public void FondueOfMeat_HoldsMeatAndNoCheese(string name)
     {
         var match = Matcher.Match(name, "500 g " + name);
@@ -77,6 +92,17 @@ public class FondueNameTests
     [InlineData("Raclettegewürz Sauce")]
     [InlineData("Raclette-Gewürz-Sauce")]
     [InlineData("Fonduegewürz fertige Sauce")]
+    [InlineData("Fonduefleisch Sauce")]
+    [InlineData("Sauce für Fonduefleisch")]
+    [InlineData("Sauce für Fondue-Fleisch")]
+    [InlineData("Saucen zu Fonduefleisch")]
+    [InlineData("Dip für Raclettefleisch")]
+    [InlineData("Raclettefleisch Sauce")]
+    [InlineData("Sauce für Fonduebrühe")]
+    [InlineData("Raclettegewürz mit Sauce")]
+    [InlineData("Raclettegewürz, Sauce")]
+    [InlineData("Fonduegewürz mit Sauce")]
+    [InlineData("Fonduegewürz, Dip")]
     public void CheeseAndSauces_KeepTheirMilk(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk));
 
@@ -91,6 +117,8 @@ public class FondueNameTests
     [InlineData("Käse-/Fleischfondue")]
     [InlineData("Käse- & Fleischfondue")]
     [InlineData("Käse-Fleischfondue")]
+    [InlineData("Fonduefleisch mit Sauce")]
+    [InlineData("Fondue Chinoise für 4 Personen mit Saucen")]
     public void MeatFondueNextToCheeseOrSauce_KeepsBoth(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk | FoodTraits.Meat));
 
@@ -149,16 +177,35 @@ public class FondueNameTests
     [InlineData("Spekulatius, Gewürz")]
     [InlineData("Spekulatius-Gewürzkekse")]
     [InlineData("Spekulatiusgewürzkuchen")]
+    [InlineData("Spekulatiusgewürz, Sauce")]
+    [InlineData("Spekulatius-Gewürz mit Sauce")]
     public void Biscuits_KeepTheirWheat(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Wheat));
 
-    [Fact]
-    public void Purpose_BringsNeitherCheeseNorOtherMeat()
+    [Theory]
+    [InlineData("Rindfleisch für Fondue Chinoise")]
+    [InlineData("Rindfleisch fürs Fleischfondue")]
+    [InlineData("Rindfleisch für ein leckeres Fleischfondue")]
+    [InlineData("Rindfleisch für 4 Personen Fondue Chinoise")]
+    public void Purpose_BringsNeitherCheeseNorOtherMeat(string name)
     {
-        var match = Matcher.Match("rindfleisch für fondue chinoise", "500 g Rindfleisch für Fondue Chinoise");
+        var match = Matcher.Match(name, "500 g " + name);
 
         Assert.Equal(FoodTraits.Meat | FoodTraits.MammalMeat, match.Contains);
         Assert.Equal(FoodTraits.None, match.MayContain & (Cheese | FoodTraits.Pork));
+    }
+
+    [Theory]
+    [InlineData("Fondue Chinoise Bouillon")]
+    [InlineData("1 Würfel Fondue Chinoise Bouillon")]
+    [InlineData("Fleischfondue Brühe")]
+    [InlineData("Fondue Chinoise Bouillonwürfel")]
+    public void BrothWrittenApart_IsRatedLikeBroth(string name)
+    {
+        var broth = Matcher.Match("Bouillon", "Bouillon");
+        var match = Matcher.Match(name, name);
+
+        Assert.Equal((broth.Contains, broth.MayContain), (match.Contains, match.MayContain));
     }
 
     [Theory]

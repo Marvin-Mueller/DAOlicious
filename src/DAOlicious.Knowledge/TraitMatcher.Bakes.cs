@@ -18,6 +18,7 @@ public sealed partial class TraitMatcher
         return SplitBakeAround(match, found, text) is { } filled
             ? IsInPurpose(filled, text, canonical, raw)
             : match.Entry.Bake
+                && (!FondueNames.IsDish(match.Entry.Key) || HasFoodBeforePurpose(match, found, canonical, raw))
                 && (IsSausageCoil(match, text)
                     || IsInPurpose(match, text, canonical, raw)
                     || NamesTopping(match, text, Fold(JoinHyphens(PartAt(match.End - match.Entry.Key.Length, canonical, raw).Part))));
@@ -52,6 +53,19 @@ public sealed partial class TraitMatcher
         var (part, offset) = PartAt(start, canonical, raw);
         return PurposeSpans(part, raw).Any(span => span.OfDough == ofDough && span.Start <= start - offset && start - offset < span.End
             && !(start - offset >= span.NounEnd && IsUninflectedBreaded(bake, text)));
+    }
+
+    /// <summary>
+    /// A known food stands before the "für" the dish belongs to. Without one ("Mischung für Fleischfondue",
+    /// "200 g pro Person für Fleischfondue") only the dish says what the line holds.
+    /// </summary>
+    private static bool HasFoodBeforePurpose(
+        (TraitEntry Entry, int End) dish, List<(TraitEntry Entry, int End)> found, string canonical, string raw)
+    {
+        var start = dish.End - dish.Entry.Key.Length;
+        var (part, offset) = PartAt(start, canonical, raw);
+        return PurposeSpans(part, raw).Any(span => span.Start <= start - offset && start - offset < span.End
+            && found.Exists(f => f.End > offset && f.End - offset <= span.Start));
     }
 
     /// <summary>
