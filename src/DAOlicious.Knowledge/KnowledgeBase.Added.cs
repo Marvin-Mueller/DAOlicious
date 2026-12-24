@@ -277,10 +277,13 @@ public sealed partial class KnowledgeBase
 
         var preparation = string.Join(' ', words);
         var isFood = NamesKnownFood(said.What);
+
+        // "in geräucherten tomaten" smokes the tomatoes, not the food in front.
+        var states = isFood ? [] : said.Words.States;
         var isHarmless = said.Words.IsKnown && !isFood;
         if (KitchenTools.IsOnly(said.Food))
         {
-            return (isFood, isHarmless && said.Words.States.Count == 0) switch
+            return (isFood, isHarmless && states.Count == 0) switch
             {
                 (true, _) => FoodsWithPreparation($"{said.What} {preparation}".TrimEnd()),
                 (_, true) => [],
@@ -289,9 +292,9 @@ public sealed partial class KnowledgeBase
         }
 
         var changesTheFood = said.IsCuring || (words.Count > 0 && FoodInMedium.EndsWithPack(food)) || (words.Any(PreparationWords.ChangesTheFood) && !said.KeepsTheFood);
-        return (StaysWhole: changesTheFood || said.Words.States.Count > 0 || !(isFood || isHarmless), ComesOff: isHarmless && words.Count > 0) switch
+        return (StaysWhole: changesTheFood || states.Count > 0 || !(isFood || isHarmless), ComesOff: isHarmless && words.Count > 0) switch
         {
-            (true, _) => [new(text, IsUnsettled: true), .. FoodsWithPreparation(WithWords(said.Food, preparation, said.Words.States))],
+            (true, _) => [new(text, IsUnsettled: true), .. FoodsWithPreparation(WithWords(said.Food, preparation, states))],
             (_, true) => FoodsWithPreparation($"{said.Food} {preparation}"),
             _ => null,
         };
