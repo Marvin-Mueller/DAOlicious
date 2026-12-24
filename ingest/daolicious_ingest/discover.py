@@ -36,7 +36,7 @@ from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.page_backfill import is_transient
 from daolicious_ingest.recipe_build import build_recipe_dict
-from daolicious_ingest.score_bridge import score_each, score_recipes
+from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import (
     USER_AGENT,
     fetch_bytes,
@@ -86,7 +86,8 @@ class Portal:
     recipe: re.Pattern[str]
 
 
-#: Portals whose terms were read and allow it; the reasons and the ones left out: ADR 0094.
+#: Portals whose terms were read and do not forbid automated reading; the reasons and
+#: the ones left out: ADR 0094.
 PORTALS = (
     Portal(
         name="Fooby",
@@ -148,7 +149,7 @@ def pick(
     random.Random(day).shuffle(rest)
     chosen: list[str] = []
     for number in [*fresh, *rest]:
-        if len(chosen) == limit:
+        if len(chosen) >= limit:
             break
         if not seen(addresses[number]):
             chosen.append(addresses[number])
@@ -173,21 +174,24 @@ def _known(conn: sqlite3.Connection, url: str) -> bool:
     )
 
 
-@dataclass
-class _Night:
-    """What one portal gave tonight, written in one go at the end: nothing waits on the network
-    while the database is locked for the app."""
-
-    pages: list[tuple[str, dict[str, Any]]]
-    #: Pages that answered, with or without a recipe: never read again.
-    seen: list[str]
-    newest: int
+def _read_today(conn: sqlite3.Connection, day: str) -> int:
+    """Pages an earlier, interrupted try of *day* has read already."""
+    row = conn.execute(
+        "SELECT COUNT(*) FROM ingest_meta WHERE key LIKE ? || '%' AND value = ?",
+        (_SEEN_PREFIX, day),
+    ).fetchone()
+    return int(row[0])
 
 
-def _read_pages(conn: sqlite3.Connection, portal: Portal, day: str, net: Net) -> _Night:
-    """Tonight's pages of *portal*; only reads the database."""
+def _read_portal(
+    conn: sqlite3.Connection, portal: Portal, day: str, net: Net, keep: Callable[..., None]
+) -> int:
+    """Read tonight's pages of *portal*; returns how many of them *keep* took.
+
+    Every page is written before the next request: a run stopped halfway keeps its finds and
+    asks no page twice, and the database is never locked for the app while the network is slow.
+    """
     newest = int(_meta(conn, _NEWEST_PREFIX + portal.name) or 0)
-    night = _Night([], [], newest)
     robots = urllib.robotparser.RobotFileParser()
     # Unreadable rules mean no: nobody asked for this visit, unlike a link a person pasted.
     rules = net.fetch_patiently(portal.robots, MAX_ROBOTS_BYTES, MIN_DELAY_SECONDS)
@@ -197,23 +201,29 @@ def _read_pages(conn: sqlite3.Connection, portal: Portal, day: str, net: Net) ->
         return robots.can_fetch(USER_AGENT, url)
 
     if not allowed(portal.sitemap):
-        return night
+        return 0
     delay = max(MIN_DELAY_SECONDS, float(robots.crawl_delay(USER_AGENT) or 0))
     net.sleep(delay)
     addresses = recipe_addresses(
         portal, net.fetch_patiently(portal.sitemap, MAX_SITEMAP_BYTES, delay)
     )
-    night.newest = max([newest, *addresses])
-    for url in pick(addresses, newest, lambda url: _known(conn, url), day, PAGES_PER_NIGHT):
+    stored = 0
+    left = PAGES_PER_NIGHT - _read_today(conn, day)
+    for url in pick(addresses, newest, lambda url: _known(conn, url), day, left):
         net.sleep(delay)
         try:
-            night.pages.append((url, net.scrape(url, allowed)))
+            keep(portal, url, net.scrape(url, allowed))
+            stored += 1
         except Exception as exc:  # one page must not end the night
+            conn.rollback()
             _log.warning("discover: %s: %s", url, exc)
             if is_transient(exc):
                 continue
-        night.seen.append(url)
-    return night
+        _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
+        conn.commit()
+    _set_meta(conn, _NEWEST_PREFIX + portal.name, str(max([newest, *addresses])))
+    conn.commit()
+    return stored
 
 
 def discover(
@@ -234,22 +244,13 @@ def discover(
     if _meta(conn, _DAY_KEY) == day:
         return 0
 
-    stored = 0
-    for portal in PORTALS:
-        night = _read_pages(conn, portal, day, net or Net())
-        recipes = [
-            build_recipe_dict(url, recipe_id_for_url(url), page, classifier)
-            for url, page in night.pages
-        ]
-        # One start of the scorer for all of them; a broken one stays alone.
-        for recipe, rated in zip(recipes, score_each(recipes, score_many), strict=True):
-            if isinstance(rated, dict):
-                discover_store.store(conn, portal.name, {**rated, "id": recipe["id"]}, day)
-                stored += 1
-        for url in night.seen:
-            _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
-        _set_meta(conn, _NEWEST_PREFIX + portal.name, str(night.newest))
-        conn.commit()
+    def rate_and_store(portal: Portal, url: str, page: dict[str, Any]) -> None:
+        recipe = build_recipe_dict(url, recipe_id_for_url(url), page, classifier)
+        rated = score_many([recipe])[0]
+        discover_store.store(conn, portal.name, {**rated, "id": recipe["id"]}, day)
+
+    way = net or Net()
+    stored = sum(_read_portal(conn, portal, day, way, rate_and_store) for portal in PORTALS)
     _set_meta(conn, _DAY_KEY, day)
     conn.commit()
     return stored

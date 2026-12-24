@@ -130,6 +130,39 @@ def test_a_page_is_never_read_twice(conn):
     assert later.scraped == [_url(3)]
 
 
+def test_a_stopped_night_keeps_its_finds_and_goes_on_where_it_was(conn):
+    numbers = range(1, 50)
+    web = Web(*numbers)
+
+    class Stopped(BaseException):
+        """What ends the process: no handler for a broken page may catch it."""
+
+    def sleep(_seconds: float) -> None:
+        if len(web.scraped) == 2:
+            raise Stopped
+
+    with pytest.raises(Stopped):
+        discover(conn, DAY, net=Net(web.fetch, web.scrape, sleep), score_many=_score)
+    assert conn.execute("SELECT COUNT(*) FROM discoveries").fetchone() == (2,)
+    again = Web(*numbers)
+
+    assert _run(conn, again) == PAGES_PER_NIGHT - 2
+    assert not set(again.scraped) & set(web.scraped)
+
+
+def test_a_page_that_cannot_be_rated_stays_alone(conn):
+    web = Web(1, 2)
+
+    def score(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if recipes[0]["source_url"] == _url(1):
+            raise RuntimeError("scorer")
+        return _score(recipes)
+
+    net = Net(web.fetch, web.scrape, web.waits.append)
+
+    assert discover(conn, DAY, net=net, score_many=score) == 1
+
+
 def test_a_recipe_somebody_has_is_not_read(conn):
     conn.execute(
         "INSERT INTO recipes (id, title, source_url, verdict, has_unfixable_core, flags_json,"

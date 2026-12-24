@@ -10,7 +10,9 @@ that suit the people of "Today for". Which portals are read, and why only those:
    A failed try is repeated after an hour, three tries a day.
 2. **What is read**: robots.txt, the sitemap and at most six recipe pages, with the crawl delay
    between them. `ingest_meta` remembers read pages (`discover_seen:`), the portal's highest
-   number (`discover_newest:`) and the day done (`discover_day`).
+   number (`discover_newest:`) and the day done (`discover_day`). Each page is rated and stored
+   before the next one is asked for, so a stopped run keeps its finds, and the next try reads only
+   what is left of the six.
 3. **What is stored**: a row in `discoveries` ([data contract](../data-contract.md), version 20) for
    seven days, without the recipe's text.
 4. **What is shown** (`NewFinds`): Green first, then "With changes", newest first. Left out: Red,

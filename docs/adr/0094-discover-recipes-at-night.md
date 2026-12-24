@@ -1,4 +1,4 @@
-# 0094: New recipes are found at night, from portals whose terms allow it
+# 0094: New recipes are found at night, from portals that do not forbid it
 
 - Status: accepted
 - Date: 2026-12-24
