@@ -177,8 +177,9 @@ public sealed partial class KnowledgeBase
 #pragma warning restore CA1308
 
     /// <summary>
-    /// The food of a text behind a "mit" with a state that changes it, without any other preparation: "milch verquirlt",
-    /// "mehl zu streuseln verknetet". None for "30 % fett" and "der knoblauchpresse gepresst".
+    /// The foods of a text behind a "mit" with a state that changes them, without any other preparation: "milch
+    /// verquirlt", "mehl zu streuseln verknetet", but both of "butter zu tomaten gegeben". None for "30 % fett" and "der
+    /// knoblauchpresse gepresst".
     /// </summary>
     private IReadOnlyList<string> FoodsWithPreparation(string text)
     {
@@ -188,15 +189,42 @@ public sealed partial class KnowledgeBase
             return [];
         }
 
+        var preparation = string.Join(' ', words);
+        if (WorkedInto().Match(food) is { Success: true } into)
+        {
+            var result = into.Groups["what"].Value;
+            if (IsUnknownDish(result))
+            {
+                return [text];
+            }
+
+            return [.. FoodsWithPreparation($"{food[..into.Index]} {preparation}".TrimEnd()),
+                .. !Shape().IsMatch(result) && NamesKnownFood(result) ? FoodsWithPreparation($"{result} {preparation}".TrimEnd()) : []];
+        }
+
+        if (Circumstance().Match(food) is { Success: true } said)
+        {
+            var (inFront, what) = (food[..said.Index], said.Groups["what"].Value);
+            var isFood = NamesKnownFood(what);
+            if (KitchenTools.IsOnly(inFront))
+            {
+                return isFood ? FoodsWithPreparation($"{what} {preparation}".TrimEnd()) : [];
+            }
+
+            if (IsUnknownDish(what) || CuringMedium().IsMatch(said.Value) || (words.Any(PreparationWords.ChangesTheFood) && !KeepsTheFood().IsMatch(said.Value)))
+            {
+                return [text];
+            }
+
+            if (words.Count > 0 && !isFood && !FoodInMedium.EndsWithPack(food))
+            {
+                return FoodsWithPreparation($"{inFront} {preparation}");
+            }
+        }
+
         if (words.Count == 0)
         {
             return [text];
-        }
-
-        food = MadeInto().Replace(food, string.Empty);
-        if (Circumstance().Match(food) is { Success: true } said && !FoodInMedium.EndsWithPack(food) && !NamesKnownFood(said.Groups["what"].Value))
-        {
-            food = food[..said.Index];
         }
 
         if (food.Length == 0 || words.Any(PreparationWords.ChangesTheFood))
@@ -205,25 +233,49 @@ public sealed partial class KnowledgeBase
         }
 
         // "rindfleisch gehackt" has a rating of its own, "butter weich gekocht" has none but the one of butter.
-        var whole = $"{food} {string.Join(' ', words)}";
+        var whole = $"{food} {preparation}";
         return [HistaminesIn(whole).IsOpen ? food : whole];
     }
 
-    /// <summary>What a food is worked into ("butter <b>zu einem glatten teig</b> verknetet").</summary>
-    [GeneratedRegex(@"(?<=\S)\s+zu[mr]?\s+(?:eine[mnr]\s+)?(?:\p{L}+e[mn]\s+)?\p{L}+$", RegexOptions.CultureInvariant)]
-    private static partial Regex MadeInto();
+    /// <summary>A dish or sausage no list knows ("rotweinsauce", "knacker") may hold anything, so the text around it stays whole and leaves the line open.</summary>
+    private bool IsUnknownDish(string text) => Dish().IsMatch(PreparationWords.Split(text).Food) && !NamesKnownFood(text);
+
+    [GeneratedRegex(@"(?:sauce|so(?:ss|ß)e|suppe|salat|eintopf|ragout|gulasch|dressing|pesto|aufstrich|füllung|brühe|fond|sud|dip|chutney|wurst|würstchen|knacker)n?$", RegexOptions.CultureInvariant)]
+    private static partial Regex Dish();
 
     /// <summary>
-    /// Where, how long or to what taste a food is prepared ("butter <b>in der pfanne</b> gebraten"). The caller keeps one that
+    /// What a food is worked into or added to ("butter <b>zu einem glatten teig</b> verknetet", "butter <b>zu tomaten</b>
+    /// gegeben"). Not what it is for ("öl zum braten"), where the verb may read as a food.
+    /// </summary>
+    [GeneratedRegex(@"(?<=\S)\s+zu(?:[mr](?!\s+(?!kuchen|schinken)\p{L}+(?:en|eln|ern)$))?\s+(?<what>\S.*)$", RegexOptions.CultureInvariant)]
+    private static partial Regex WorkedInto();
+
+    /// <summary>A result that is only a form of what goes into it, although some of these words are known as foods.</summary>
+    [GeneratedRegex("""
+        (?<!\S)(?:(?:nudel|mürbe|pizza|knet|rühr|kuchen|brot)?teig(?:e|en)?|(?:kartoffel)?(?:pürees?|brei)|mus|streuseln?|bröseln?|krümeln?|masse|schaum|paste|creme|kugeln|klö(?:ss|ß)en|(?:ei)?schnee|baiser)$
+        """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex Shape();
+
+    /// <summary>
+    /// Where, how long or how hot a food is prepared ("butter <b>in der pfanne</b> gebraten"). The caller keeps one that
     /// names a food ("zwiebeln in rotwein gekocht").
     /// </summary>
     [GeneratedRegex("""
         (?<=\S)\s+(?:
             (?:im|in|am|an|auf|bei|nach|unter|über|vor)\s+(?<what>(?:(?:der|dem|den|die|das|eine[mnr]?)\s+)?(?:\p{L}+e[mnr]\s+)?\p{L}+)
+          | bei\s+(?:(?:ca\.?|etwa)\s+)?\d+(?:\s*[-–]\s*\d+)?\s*(?:°\s*c?|grad(?:\s+celsius)?)
           | (?:(?:ca\.?|etwa|mind\.?|mindestens)\s+)?\d+(?:\s*[-–]\s*\d+)?\s*(?:minuten?|min\.?|stunden?|std\.?|h|sekunden|sek\.?|tage?)(?:\s+lang)?
         )$
         """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex Circumstance();
+
+    /// <summary>Smoke and curing change the food like "geräuchert" and "gepökelt" do, whatever verb stands behind them.</summary>
+    [GeneratedRegex(@"\s(?:\p{L}*rauch|räucher\p{L}+|smoker|\p{L}*holz|(?:\p{L}+-?)?(?:salz|lake|sole|beize|marinade|essig|sud))$", RegexOptions.CultureInvariant)]
+    private static partial Regex CuringMedium();
+
+    /// <summary>A time or place that says nothing about how a food was cured, unlike "in zucker eingelegt".</summary>
+    [GeneratedRegex(@"\d|\s(?:nacht|kühlschrank|schüssel|beutel|pfanne|ofen|backofen|grill)$", RegexOptions.CultureInvariant)]
+    private static partial Regex KeepsTheFood();
 
     /// <summary>
     /// A swap changes one food, so it settles the histamine of the line only when nothing else the line adds outside

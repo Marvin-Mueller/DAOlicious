@@ -51,6 +51,10 @@ public sealed class CompanyBehindCommaTests
     [InlineData("mehl", "Mehl (mit 13 % Eiweiß)")]
     [InlineData("mehl", "Mehl (mit mind. 12 g Eiweiß)")]
     [InlineData("mehl", "Mehl (mit 12 g Protein pro 100 g)")]
+    [InlineData("mehl", "Mehl (mit min. 12 g Eiweiß)")]
+    [InlineData("mehl", "Mehl (mit viel Eiweiß)")]
+    [InlineData("quark", "Quark (mit 20 % Fett in der Trockenmasse)")]
+    [InlineData("quark", "Quark (mit 20 % Fett in Trockenmasse)")]
     public void WhatNamesNoLoad_LeavesTheLineAsItIs(string name, string line)
     {
         Assert.Equal(ToleranceClass.WellTolerated, Knowledge.LookupProfile(name, line)?.Histamine.Class);
@@ -66,6 +70,11 @@ public sealed class CompanyBehindCommaTests
     [InlineData("kartoffel", "Kartoffeln, mit Butter in der Pfanne gebraten")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter 10 Minuten gekocht")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter über Nacht eingeweicht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter bei 180 Grad gebacken")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter bei 200 °C im Ofen gebacken")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter bei schwacher Hitze ca. 10 Min. gegart")]
+    [InlineData("kartoffel", "Kartoffeln, mit etwas Butter in einer beschichteten Pfanne 10 Minuten gebraten")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter zu Kartoffelbrei gestampft")]
     [InlineData("sahne", "Sahne, mit Butter steif geschlagen")]
     [InlineData("kartoffel mit butter", "Kartoffeln mit 2 EL Butter verquirlt")]
     public void PreparationBehindARatedFood_OpensNoGap(string name, string line) =>
@@ -78,6 +87,12 @@ public sealed class CompanyBehindCommaTests
     [InlineData("Kartoffeln, mit Käsereibe gerieben")]
     [InlineData("Kartoffeln, mit Hilfe einer groben Käsereibe gerieben")]
     [InlineData("Kartoffeln, mit dem Fleischwolf zerkleinert")]
+    [InlineData("Kartoffeln, mit der Küchenschere geschnitten")]
+    [InlineData("Kartoffeln, mit dem Eierschneider in Scheiben geschnitten")]
+    [InlineData("Kartoffeln, mit dem Kartoffelstampfer zu Püree gestampft")]
+    [InlineData("Kartoffeln, mit der Kartoffelpresse zu Brei gepresst")]
+    [InlineData("Kartoffeln, mit einer Käsereibe in Streifen gerieben")]
+    [InlineData("Kartoffeln, mit der Kartoffelpresse in die Schüssel gepresst")]
     public void ToolNamedAfterAFood_IsNoFood(string line) =>
         Assert.False(Knowledge.GapOf("kartoffel", line).HasFlag(KnowledgeGap.Histamine));
 
@@ -92,6 +107,36 @@ public sealed class CompanyBehindCommaTests
     [Fact]
     public void FoodAroundThePreparation_StillWarns() =>
         Assert.Equal(ToleranceClass.Avoid, Knowledge.LookupProfile("reis", "Reis, mit Butter in Tomaten gekocht")?.Histamine.Class);
+
+    /// <summary>"zu" also joins two foods, and a tool in front of a food hides only itself.</summary>
+    [Theory]
+    [InlineData("reis", "Reis, mit Butter zu Tomaten gegeben")]
+    [InlineData("reis", "Reis, mit Tomaten zu Butter gegeben")]
+    [InlineData("reis", "Reis, mit Butter zu den gehackten Tomaten gegeben")]
+    [InlineData("reis", "Reis, mit der Gabel unter Tomaten gehoben")]
+    [InlineData("reis", "Reis, mit dem Löffel zu Tomaten gegeben")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Butter zu Tomaten gegeben")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Butter zu Tomaten püriert")]
+    public void FoodThePreparationNames_Warns(string name, string line) =>
+        Assert.Equal(ToleranceClass.Avoid, Knowledge.LookupProfile(name, line)?.Histamine.Class);
+
+    [Theory]
+    [InlineData("Reis ohne Salz, mit Butter im Rauch gegart")]
+    [InlineData("Reis ohne Salz, mit Butter in Salz eingelegt")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter in Rotweinsauce gekocht")]
+    public void SmokeCuringOrUnknownDish_LeavesTheHistamineOpen(string line) =>
+        Assert.True(Knowledge.GapOf("reis ohne salz", line).HasFlag(KnowledgeGap.Histamine));
+
+    [Theory]
+    [InlineData("Seewolf")]
+    [InlineData("Hummerschere")]
+    [InlineData("Krebsschere")]
+    [InlineData("Krebszange")]
+    [InlineData("Rinderroller")]
+    public void FoodThatEndsLikeATool_IsNoTool(string food) =>
+        Assert.True(Knowledge.GapOf("reis ohne salz", $"Reis ohne Salz, mit {food}").HasFlag(KnowledgeGap.Histamine)
+            || Knowledge.LookupProfile("reis ohne salz", $"Reis ohne Salz, mit {food}")?.Histamine.Class != ToleranceClass.WellTolerated);
 
     [Fact]
     public void FoodThatIsNotRated_LeavesTheHistamineOpen() =>

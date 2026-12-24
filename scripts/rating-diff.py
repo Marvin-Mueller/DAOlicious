@@ -165,6 +165,12 @@ WORDINGS = (
     "{a} oder wahlweise vegane {a} und {b}",
     "{a} oder je nach Wunsch glutenfreie {a} mit {b}",
     "{a} oder je nach Bedarf ohne Salz und {b}",
+    "Nudeln ohne Ei, mit Butter zu {a} gegeben",
+    "Nudeln, mit {a} zu Zucchini gegeben",
+    "Reis ohne Salz, mit {a} im Rauch gegart",
+    "Reis ohne Salz, mit {a} in Salz eingelegt",
+    "Reis ohne Salz, mit der Gabel unter {a} gehoben",
+    "Reis, mit {a} bei 180 Grad im Ofen 10 Minuten gebacken",
 )
 HISTAMINE = ["WellTolerated", "Uncertain", "Avoid"]
 LACTOSE = ["None", "Low", "High"]

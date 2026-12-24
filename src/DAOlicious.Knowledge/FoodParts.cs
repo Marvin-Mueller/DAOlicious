@@ -30,13 +30,14 @@ internal static partial class FoodParts
     /// "mit 30 g Eiweiß" may be egg white and stay a food.
     /// </summary>
     [GeneratedRegex("""
-        ^(?:(?:mind(?:estens|\.)?|max(?:imal|\.)?|ca\.?|circa|etwa|nur|über|unter|bis\s+zu|mehr\s+als|weniger\s+als|(?:hoh|gering|niedrig|reduziert)em)\s+)*
+        ^(?:(?:min\.?|mind(?:estens|\.)?|max(?:imal|\.)?|ca\.?|circa|etwa|nur|über|unter|bis\s+zu|mehr\s+als|weniger\s+als|(?:hoh|gering|niedrig|reduziert)em)\s+)*
         (?:(?:\d+(?:[.,]\d+)?\s*(?:[-–—]|bis)\s*)?\d+(?:[.,]\d+)?\s*(?:%|prozent)\s*
-            (?:(?:milch)?fett(?:\s+(?:i\.?\s*(?:d\.?\s*)?tr?\.?|absolut))?|eiwei(?:ss|ß)|protein|(?:fett|eiwei(?:ss|ß)|protein)-?(?:gehalt|anteil))
+            (?:(?:milch)?fett(?:\s+(?:i\.?\s*(?:d\.?\s*)?tr?\.?|in\s+(?:der\s+)?trockenmasse|absolut))?|eiwei(?:ss|ß)|protein|(?:fett|eiwei(?:ss|ß)|protein)-?(?:gehalt|anteil))
           |(?:fett|eiwei(?:ss|ß)|protein)-?(?:gehalt|anteil)
           |wenig(?:er)?\s+fett
+          |viel\s+(?:fett|eiwei(?:ss|ß)|protein)
         )$
-        |^(?:mind(?:estens|\.)|über|mehr\s+als)\s*\d+(?:[.,]\d+)?\s*g\s+(?:eiwei(?:ss|ß)|protein)$
+        |^(?:min\.|mind(?:estens|\.)|über|mehr\s+als)\s*\d+(?:[.,]\d+)?\s*g\s+(?:eiwei(?:ss|ß)|protein)$
         |^(?:\p{L}+\.?\s+)?(?:\d+\s*[-–—]\s*)?\d+(?:[.,]\d+)?\s*g\s+(?:fett|eiwei(?:ss|ß)|protein)\s+(?:je|pro|auf|/)\s*100\s*g$
         """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex Content();

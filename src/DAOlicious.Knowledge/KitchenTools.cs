@@ -13,11 +13,17 @@ internal static partial class KitchenTools
     /// </summary>
     public static bool IsOnly(string text) => Tool().IsMatch(text);
 
+    /// <summary>
+    /// Any word may stand in front of an ending only a tool has. The endings foods share ("Seewolf", "Hummerschere",
+    /// "Krebszange", "Rinderroller", the sausage "Knacker") count only in the tools spelled out.
+    /// </summary>
     [GeneratedRegex("""
         ^(?:(?:hilfe\s+)?(?:der|dem|den|des|einer|einem|einen|eines)\s+(?:\p{L}+e[nr]\s+)?)?
-        \p{L}*(?:presse|stampfer|schäler|reibe|hobel|schneider|klopfer|mühle|messer|mörser|mixer|häcksler|zerkleinerer|gabel|löffel|sieb|zange|pinsel
-        |pinzette|bürste|wolf|quirl|schneebesen|stecher|teiler|entkerner|entsteiner|portionierer|schleuder|thermometer|rei(?:ss|ß)er|roller|teigrolle|nudelholz
-        |maschine|automat|aufschäumer|schere|hacker|besteck|wiege|schaber|knacker|trenner|wender)s?(?:\s+bearbeitet)?$
+        (?:\p{L}*(?:presse|stampfer|schäler|reibe|hobel|schneider|klopfer|mühle|messer|mörser|mixer|häcksler|zerkleinerer|gabel|löffel|sieb|pinsel
+        |pinzette|bürste|quirl|schneebesen|stecher|teiler|entkerner|entsteiner|portionierer|schleuder|thermometer|rei(?:ss|ß)er|teigrolle|nudelholz
+        |maschine|automat|aufschäumer|hacker|besteck|wiege|schaber|trenner|wender)
+        |(?:fleisch)?wolf|(?:küchen|geflügel|kräuter|haushalts|schnittlauch)?schere|(?:küchen|grill|spargel|gräten|servier|knoblauch)?zange
+        |(?:pizza|teig|nudel|kräuter)roller|(?:nu(?:ss|ß)|eier)knacker)s?(?:\s+bearbeitet)?$
         """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex Tool();
 }
