@@ -50,8 +50,11 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
     }
 
     /// <summary>The chapter a recipe belongs to: its first category, the app's own before the household's words; null without one.</summary>
-    public static string? ChapterOf(IReadOnlyList<string> tags) =>
-        RecipeTags.Categories.FirstOrDefault(c => RecipeTags.Has(tags, c)) ?? (tags.Count > 0 ? tags[0] : null);
+    public static string? ChapterOf(IReadOnlyList<string> tags)
+    {
+        ArgumentNullException.ThrowIfNull(tags);
+        return RecipeTags.Categories.FirstOrDefault(c => RecipeTags.Has(tags, c)) ?? (tags.Count > 0 ? tags[0] : null);
+    }
 
     private static int ChapterOrder(string? chapter) =>
         chapter is null ? int.MaxValue

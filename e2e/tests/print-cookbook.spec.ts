@@ -8,7 +8,7 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
 
   // A recipe no other spec marks as a favourite.
   const heart = page.locator('form[action="/recipes/favorite"] button');
-  await page.goto('/recipe/yellow-kartoffelstock');
+  await page.goto('/recipe/red-shakshuka');
   await afterInstant(page, () => heart.click());
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
 
@@ -16,9 +16,9 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await page.getByRole('link', { name: 'Kochbuch', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kochbuch' })).toBeVisible();
   const sheets = page.locator('.menu-sheets');
-  const stock = page.getByTestId('menu-recipe').filter({ hasText: 'Kartoffelstock' });
-  await expect(stock).toHaveCount(1);
-  await expect(page.getByTestId('cookbook-contents')).toContainText('Kartoffelstock');
+  const shakshuka = page.getByTestId('menu-recipe').filter({ hasText: 'Shakshuka' });
+  await expect(shakshuka).toHaveCount(1);
+  await expect(page.getByTestId('cookbook-contents')).toContainText('Shakshuka');
   await expect(sheets).toContainText('Kein medizinisches Versprechen');
   await expectNoHorizontalScroll(page);
 
@@ -35,21 +35,21 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   expect(Math.min(...lines)).toBeGreaterThan(8);
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByLabel('Widmung')).toBeHidden();
-  await expect(stock).toBeVisible();
+  await expect(shakshuka).toBeVisible();
   await page.emulateMedia({ media: 'screen' });
 
   // Unticked in the sheet, it leaves the book but stays a favourite.
   await page.getByRole('button', { name: /^Rezepte: / }).click();
-  const tick = page.getByRole('checkbox', { name: /Kartoffelstock/ });
+  const tick = page.getByRole('checkbox', { name: /Shakshuka/ });
   await tick.uncheck();
   await afterPost(page, () => page.locator('#cookbook-recipes').getByRole('button', { name: 'Speichern' }).click());
-  await expect(stock).toHaveCount(0);
+  await expect(shakshuka).toHaveCount(0);
 
   // Tidy up.
   await page.getByRole('button', { name: /^Rezepte: / }).click();
   await tick.check();
   await afterPost(page, () => page.locator('#cookbook-recipes').getByRole('button', { name: 'Speichern' }).click());
-  await expect(stock).toHaveCount(1);
-  await page.goto('/recipe/yellow-kartoffelstock');
+  await expect(shakshuka).toHaveCount(1);
+  await page.goto('/recipe/red-shakshuka');
   await afterInstant(page, () => heart.click());
 });

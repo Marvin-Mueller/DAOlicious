@@ -16,6 +16,7 @@ public static class MenuText
     public static string Kicker(MenuDish dish, Texts t)
     {
         ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(t);
         return $"{Label(dish, t)} · {Day(dish.Meal.Day, t)}";
     }
 
