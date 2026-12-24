@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -434,16 +433,6 @@ public sealed partial class SighiProfileRepository
 
     private static bool IsPlantBase(string word) =>
         !word.StartsWith("laktosefrei", StringComparison.Ordinal) && BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal));
-
-    private string? Known(string word) =>
-        Listed(word) ?? (MeatCutKey(word) is { } meat && _sighiIndex.ContainsKey(meat) ? meat : null);
-
-    /// <summary>
-    /// Words in front of a cut of meat that leave its histamine alone ("frisches Rehgulasch"). An allow list on purpose:
-    /// any other word may say that the meat was aged, cured or kept ("gereiftes Rindersteak"), so the line stays open.
-    /// </summary>
-    [GeneratedRegex(@"^(?:frisch|bio|mager|zart|saftig|roh|ganz|halb|klein|gro(?:ß|ss)|d(?:ü|ue)nn|dick|fein|grob|gew(?:ü|ue)rfelt|geschnitten)(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
-    private static partial Regex HarmlessBeforeMeat();
 
     private string? Listed(string word)
     {

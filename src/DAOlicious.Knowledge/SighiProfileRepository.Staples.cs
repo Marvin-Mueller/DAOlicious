@@ -131,6 +131,16 @@ public sealed partial class SighiProfileRepository
                 : MeatCutKey(word);
     }
 
+    private string? Known(string word) =>
+        Listed(word) ?? (MeatCutKey(word) is { } meat && _sighiIndex.ContainsKey(meat) ? meat : null);
+
+    /// <summary>
+    /// Words in front of a cut of meat that leave its histamine alone ("frisches Rehgulasch"). An allow list on purpose:
+    /// any other word may say that the meat was aged, cured or kept ("gereiftes Rindersteak"), so the line stays open.
+    /// </summary>
+    [GeneratedRegex(@"^(?:frisch|bio|mager|zart|saftig|roh|ganz|halb|klein|gro(?:ß|ss)|d(?:ü|ue)nn|dick|fein|grob|gew(?:ü|ue)rfelt|geschnitten)(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex HarmlessBeforeMeat();
+
     /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch"), or null.</summary>
     private static string? MeatCutKey(string word)
     {

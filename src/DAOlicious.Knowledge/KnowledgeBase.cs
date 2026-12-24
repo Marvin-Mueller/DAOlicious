@@ -128,17 +128,6 @@ public sealed partial class KnowledgeBase(
     }
 
     /// <summary>
-    /// "Rinderragout (Rotwein)": the name is rated by its food, so the wine that only the rest of the line names counts
-    /// next to it. A food that holds alcohol by itself ("Vanilleextrakt") keeps its own rating.
-    /// </summary>
-    private HistamineProfile? WithAlcoholInLine(HistamineProfile? histamine, TraitMatch match, string canonicalName) =>
-        histamine is not null && match.Contains.HasFlag(FoodTraits.Alcohol)
-            && !traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Alcohol)
-            && sighi.HistamineOf("alkohol") is { } alcohol
-                ? Worst([histamine, alcohol])
-                : histamine;
-
-    /// <summary>
     /// Exact list entry first, then the one alias table by whole name or a part word after
     /// the food ("Parmesan" → "Hartkäse", "Knoblauchzehen" → "Knoblauch", "Sojadrink" →
     /// "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
