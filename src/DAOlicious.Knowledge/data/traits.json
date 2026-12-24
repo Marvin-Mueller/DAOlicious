@@ -73,6 +73,8 @@
   //   [AWMF] S2k guideline 061-031 (2022), food allergy management
   //   [GGA]  gesundheit.gv.at "Kreuzallergie"     [DAK] DAK "Kreuzallergie" table
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
+  //   [MUW]  Medical University of Vienna, leaflet "Kreuzallergie": foods per pollen, ragweed (Ambrosia) among them
+  //   [DRN]  DermNet, "Oral allergy syndrome": foods per pollen and what cooking changes (see sources.md)
   //   [LFS]  Latex-fruit syndrome: Gromek et al. 2024 (J Clin Med 13:4222), Allergy & Asthma Network
   //          "Latex Allergy and Foods", Sánchez-Monge et al. 2000 (heat; see sources.md)
   //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
@@ -705,7 +707,7 @@
     // Shell-shaped pasta (Conchiglie), not molluscs: longer than "muschel", so it wins.
     { "key": "muschelnudel", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "alternativesOf": "nudel" },
     { "key": "glasnudel",   "match": "part",   "may": ["Legumes", "Pea", "Bean"], "note": "Mung bean or pea starch, or potato or sweet potato starch" },
-    { "key": "zucchininudel","match": "part" },
+    { "key": "zucchininudel","match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
     { "key": "gemuesenudel","match": "part" },
     // Konjac flour, water and calcium hydroxide [GAP]; "lactose": "None" states that they are checked.
     { "key": "shirataki",               "match": "part", "lactose": "None" },
@@ -858,8 +860,8 @@
     { "key": "tortilla chips", "match": "word", "note": "Corn chips" },
     { "key": "tortilla chip", "match": "word", "note": "Corn chips" },
     { "key": "tortillachip", "match": "part" },
-    { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Rye", "Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits"] },
-    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Rye", "Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits"], "note": "Müesli (Switzerland)" },
+    { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Rye", "Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
+    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Rye", "Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "note": "Müesli (Switzerland)" },
     { "key": "cornflakes",  "match": "part",   "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice crispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice krispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
@@ -917,6 +919,9 @@
     { "key": "roux",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"], "may": ["Wheat"],
       "alternatives": [ { "toDisplay": "Glutenfreies Bier", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Löst nur das Gluten, der Alkohol bleibt." } ] },
+    // Brewer's yeast is sold dried: no alcohol is left, but it grew in the malt and is not free of gluten.
+    // BorrowedNames.cs reads "Bierhefe" as this name, but only where it is the yeast and no beer or dough.
+    { "key": "brauhefe",    "match": "part",   "contains": ["Gluten"], "may": ["Wheat"], "note": "Brewer's yeast, no beer [BNA]", "alternativesOf": "hefeflocke" },
     { "key": "pils", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsner", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsener", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
@@ -1410,7 +1415,7 @@
     { "key": "weizenprotein", "match": "part", "protein": true, "contains": ["Gluten", "Wheat"] },
     { "key": "mayonnaise",  "match": "part",   "contains": ["Egg"], "may": ["Mustard"] },
     { "key": "mayo",        "match": "word",   "contains": ["Egg"], "may": ["Mustard"] },
-    { "key": "remoulade",   "match": "part",   "contains": ["Egg"], "may": ["Mustard"] },
+    { "key": "remoulade",   "match": "part",   "contains": ["Egg"], "may": ["Mustard", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
     { "key": "aioli",       "match": "part",   "contains": ["Egg", "Fructans"] },
     { "key": "baiser",      "match": "part",   "contains": ["Egg"] },
     { "key": "meringue",    "match": "part",   "contains": ["Egg"] },
@@ -1617,7 +1622,7 @@
     { "key": "unagi",          "match": "cuts", "contains": ["Fish"], "may": ["Soy", "Gluten", "Wheat"], "note": "Mostly sold grilled with its soy glaze" },
     // Ready-made sushi names no filling, so everything common in it depends on the product. Only as the name of
     // the food: "Sushi-Reis" and "Lachs in Sushi-Qualität" go by their own words.
-    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard", "LatexFruits"], "lactose": "High", "note": "The milk is cream cheese in the roll, the latex fruit avocado" },
+    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "lactose": "High", "note": "The milk is cream cheese in the roll, the latex fruit avocado" },
     { "key": "sashimi",        "match": "name", "may": ["Fish", "Crustaceans", "Molluscs"] },
     // The sweet soy glaze for eel, a sauce without eel in most bottles
     { "key": "unagisauce", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Fish", "Alcohol", "Sesame"], "alternativesOf": "sojasauce" },
@@ -2025,10 +2030,10 @@
     { "key": "sojajoghurt", "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "Monash tested soy yoghurt high FODMAP at a standard serve; soybeans carry GOS [MON-D]" },
     { "key": "kokosjoghurt","match": "part" },
     { "key": "kokosquark",  "match": "part" },
-    { "key": "tzatziki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
-    { "key": "zaziki",      "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
-    { "key": "tsatsiki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
-    { "key": "raita",       "match": "word",   "contains": ["Milk"], "lactose": "High" },
+    { "key": "tzatziki",    "match": "part",   "contains": ["Milk", "RagweedPollenFoods"], "may": ["Fructans"], "heatLabile": ["RagweedPollenFoods"], "lactose": "High" },
+    { "key": "zaziki",      "match": "part",   "contains": ["Milk", "RagweedPollenFoods"], "may": ["Fructans"], "heatLabile": ["RagweedPollenFoods"], "lactose": "High" },
+    { "key": "tsatsiki",    "match": "part",   "contains": ["Milk", "RagweedPollenFoods"], "may": ["Fructans"], "heatLabile": ["RagweedPollenFoods"], "lactose": "High" },
+    { "key": "raita",       "match": "word",   "contains": ["Milk"], "may": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "lactose": "High" },
     { "key": "kefir",       "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Sojajoghurt, mit Sojadrink verdünnt", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Mit etwas Sojadrink glatt rühren, bis er trinkdick ist; weniger prickelnd als Kefir." } ] },
@@ -2433,22 +2438,26 @@
     // A mixture nobody named: any vegetable may be in it. Only as the whole name:
     // "Gemüse" also ends dishes, and "paniertes Gemüse" must stay open. "mixture": it answers
     // only when the recipe line says nothing else ("Gemüse, im Teigmantel" stays open).
-    { "key": "gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "gemuese allgemein", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "tk gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "gemischtes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "buntes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "frisches gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "tiefkuehlgemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "saisongemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
+    { "key": "gemuese allgemein", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
+    { "key": "tk gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
+    { "key": "gemischtes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
+    { "key": "buntes gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
+    { "key": "frisches gemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
+    { "key": "tiefkuehlgemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
+    { "key": "saisongemuese", "match": "name", "mixture": true, "may": ["Celery", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
     // Every pickled mixture and "Mixed Pickles", see PickledVegetables.cs: what any mixture may hold, and
     // the mustard of the gherkins that are mostly part of it.
-    { "key": "einlegegemuese", "match": "part", "may": ["Celery", "Mustard", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "einlegegemuese", "match": "part", "may": ["Celery", "Mustard", "Soy", "Nightshades", "Legumes", "Fructans", "Gos", "Fructose", "Sorbitol", "Mannitol", "Salicylates", "Nickel", "BirchPollenFoods", "GrassPollenFoods", "MugwortPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["GrassPollenFoods", "RagweedPollenFoods"] },
     { "key": "mirepoix",    "match": "part",   "contains": ["Celery", "Fructans", "BirchPollenFoods", "MugwortPollenFoods"], "note": "Diced celery, carrot and onion" },
     { "key": "bruehe",      "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
     { "key": "gemuesebruehe","match": "part",  "may": ["Celery", "Gluten", "Wheat", "Fructans"] },
     { "key": "gemuesebouillon","match": "part", "may": ["Celery", "Gluten", "Wheat", "Fructans"] },
+    { "key": "broth",       "match": "word",   "foreign": true, "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"], "note": "English for Brühe, no \"Brot\"", "alternativesOf": "bruehe" },
+    { "key": "vegetable broth", "match": "word", "together": true, "foreign": true, "may": ["Celery", "Gluten", "Wheat", "Fructans"], "alternativesOf": "bruehe" },
+    { "key": "bone broth",  "match": "word",   "together": true, "foreign": true, "contains": ["Meat"], "may": ["Celery", "Gluten", "Wheat", "Fructans"], "alternativesOf": "bruehe" },
+    { "key": "broths",      "match": "word",   "foreign": true, "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"], "alternativesOf": "bruehe" },
     { "key": "bouillon",    "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
     { "key": "fond",        "match": "suffix", "may": ["Meat", "Celery"],
@@ -2493,7 +2502,7 @@
     { "key": "senf",        "match": "part",   "contains": ["Mustard"],
       // "…sen" + a word with f ("Hül|sen|früchte"): a compound of mustard itself has two ("Feigensenffrüchte").
       "spansBefore": ["ilet", "isch", "leisch", "locke", "ruecht", "rucht", "ond", "ett", "uell", "aser"] },
-    { "key": "piccalilli",  "match": "part",   "contains": ["Mustard", "Fructans"], "may": ["Gluten", "Wheat", "Celery", "Sulphites"], "note": "Vegetables and onions in mustard sauce [UNK]" },
+    { "key": "piccalilli",  "match": "part",   "contains": ["Mustard", "Fructans"], "may": ["Gluten", "Wheat", "Celery", "Sulphites", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "note": "Vegetables and onions in mustard sauce [UNK]" },
     { "key": "moutarde", "match": "part", "contains": ["Mustard"] },
     { "key": "dijon",       "match": "part",   "contains": ["Mustard"] },
     { "key": "dressing",    "match": "part",   "may": ["Mustard", "Egg", "Milk"] },
@@ -2535,8 +2544,8 @@
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
     // ======================= Sulfites [EU] (> 10 mg/kg) =======================
-    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits"], "heatLabile": ["BirchPollenFoods"] },
-    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["BirchPollenFoods", "RagweedPollenFoods"] },
+    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["BirchPollenFoods", "RagweedPollenFoods"] },
     { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
@@ -2713,7 +2722,10 @@
     { "key": "rinder",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "beef",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "ochse",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
-    { "key": "ochsenherz",  "match": "part",   "contains": ["Nightshades"], "note": "Tomato variety" },
+    // Mostly the tomato variety, so its load stays certain, but it may be beef heart. Next to the word tomato it is
+    // only the tomato (BorrowedNames.cs).
+    { "key": "ochsenherz",  "match": "part",   "contains": ["Nightshades"], "may": ["GrassPollenFoods", "Meat", "MammalMeat"], "heatLabile": ["GrassPollenFoods"], "note": "Tomato variety or beef heart [BNA]" },
+    { "key": "ochsenherzkohl", "match": "part", "note": "Pointed cabbage, neither tomato nor meat [BNA]" },
     { "key": "kalb",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbs",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbsnuss",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "note": "Veal cut, not a nut" },
@@ -3081,6 +3093,9 @@
     // "heatLabile" names the kinds cooking removes; the default is heat stable, so carrot, soy,
     // celery and the umbellifer spices stay flagged when cooked (stage 2 uses it).
     { "key": "karotte",     "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
+    // "Karottenlachs" and "Karotten-Gravlax" (BorrowedNames.cs): the marinade is often made with soy sauce.
+    { "key": "karottenbeize", "match": "part", "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "may": ["Soy", "Gluten", "Wheat", "Nickel"], "note": "Carrot cured like salmon [BNA]",
+      "alternatives": [ { "toDisplay": "Karotten, ohne Sojasauce mariniert", "toCanonical": "karotte", "context": "Any", "quality": "Equivalent", "fixes": ["Soy", "Gluten", "Wheat", "Nickel"], "note": "Selbst beizen, zum Beispiel mit Öl, Salz und Dill." } ] },
     { "key": "ochsenherzkarotte", "match": "part", "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "note": "Short, thick carrot, no tomato" },
     { "key": "ochsenherz karotte", "match": "part", "together": true, "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
     { "key": "moehre",      "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
@@ -3093,10 +3108,56 @@
     { "key": "petersil",    "match": "part",   "contains": ["MugwortPollenFoods"] },
     { "key": "peterli", "match": "part", "contains": ["MugwortPollenFoods"], "note": "Swiss word for parsley" },
 
+    // Ragweed [GGA][DAK][MUW][DRN]: melon, watermelon, cucumber, courgette and banana, the foods all four name.
+    // Cooking removes the reaction for most people; GGA and DermNet except only celery, soy, peanut and nuts.
+    // Pumpkin is a close relative of courgette, but no source names it. Banana, pickled gherkins and the mixes that may
+    // hold these foods carry the kind where they stand. "allergensOpen": as for the latex fruits below.
+    { "key": "melone",       "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "melon",        "match": "word",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "melons",       "match": "word",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "watermelon",   "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "cantaloup",    "match": "prefix",  "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "charentais",   "match": "word",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "honeydew",     "match": "prefix",  "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "pasteque",     "match": "prefix",  "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "anguria",      "match": "word",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "gurke",        "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "guerkchen",    "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "guerkli", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "Gherkin (Switzerland)" },
+    { "key": "guerkle", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "Gherkin (Swabian)" },
+    { "key": "cucumber",     "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "gherkin",      "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "concombre",    "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "zucchini",     "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "zucchino",     "match": "word",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "zucchetti",    "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "Courgette (Switzerland)" },
+    { "key": "zucchetto", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "One courgette (Switzerland)" },
+    { "key": "zucchine", "match": "word", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "zuchini", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "Common misspelling" },
+    { "key": "zuccini", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "Common misspelling" },
+    { "key": "courgette",    "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    // Named after these foods, but another plant or animal.
+    { "key": "melonenbirne", "match": "part", "allergensOpen": true, "note": "Pepino, a nightshade fruit" },
+    { "key": "pepino melon", "match": "part", "allergensOpen": true, "note": "Pepino, a nightshade fruit" },
+    { "key": "pepinomelone", "match": "part", "allergensOpen": true, "note": "Pepino, a nightshade fruit" },
+    { "key": "gurkenkraut",  "match": "part", "allergensOpen": true, "note": "Dill or borage" },
+    { "key": "melonenrettich", "match": "part", "allergensOpen": true, "note": "A radish" },
+    { "key": "wassermelonenrettich", "match": "part", "allergensOpen": true, "note": "A radish" },
+    { "key": "melonen rettich", "match": "word", "together": true, "allergensOpen": true, "note": "A radish" },
+    { "key": "wassermelonen rettich", "match": "word", "together": true, "allergensOpen": true, "note": "A radish" },
+    { "key": "watermelon radish", "match": "word", "together": true, "allergensOpen": true, "note": "A radish" },
+    { "key": "watermelon radishes", "match": "word", "together": true, "allergensOpen": true, "note": "A radish" },
+    { "key": "gurkengewuerz", "match": "part", "allergensOpen": true, "note": "Pickling spice" },
+    { "key": "gurkengewuerzmischung", "match": "part", "may": ["Celery", "Mustard", "Nightshades"], "note": "Pickling spice, like gewuerzmischung" },
+    { "key": "gurken gewuerzmischung", "match": "word", "together": true, "may": ["Celery", "Mustard", "Nightshades"], "note": "Pickling spice, like gewuerzmischung" },
+    { "key": "gurken gewuerz", "match": "word", "together": true, "allergensOpen": true, "note": "Pickling spice" },
+    { "key": "seegurke",     "match": "part", "allergensOpen": true, "note": "Sea cucumber, an animal" },
+    { "key": "sea cucumber", "match": "part", "allergensOpen": true, "note": "Sea cucumber, an animal" },
+
     // ======================= Honey [PV] =======================
     { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose", "Salicylates"],
       "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose", "Salicylates"], "note": "Gleiche Menge, etwas flüssiger." } ] },
-    { "key": "honigmelone", "match": "part" },
+    { "key": "honigmelone", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
     // Beeswax [GLZ]: a bee product like honey, so vegetarian but not vegan; none of the sugar of honey.
     { "key": "bienenwachs", "match": "part",   "contains": ["Honey"], "note": "Beeswax, E 901 [GLZ]",
       "alternatives": [ { "toDisplay": "Pflanzenbutter (Block)", "toCanonical": "pflanzenbutter", "context": "Any", "quality": "Acceptable", "fixes": ["Honey"], "note": "Zum Einfetten von Förmchen: schmelzen und dünn auspinseln." } ] },
@@ -3111,15 +3172,15 @@
     // the products that may hold these fruits carry the trait where they stand. "allergensOpen": the
     // foods themselves are in allergen-free.json, a dish named after them ("Bananenshake") is unchecked.
     // No "heatLabile": reactions to cooked chestnut are published, for banana nothing shows it.
-    { "key": "banane",      "match": "part",   "contains": ["LatexFruits"], "fruit": true, "allergensOpen": true },
-    { "key": "banana",      "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
-    { "key": "bananenmehl", "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true, "note": "Dried green banana, no cereal" },
+    { "key": "banane",      "match": "part",   "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "fruit": true, "allergensOpen": true },
+    { "key": "banana",      "match": "part",   "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "bananenmehl", "match": "part",   "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "Dried green banana, no cereal" },
     // Cooking bananas are starchy: berries or apple (the swaps of "banane") would not replace them.
-    { "key": "kochbanane",  "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
-    { "key": "gemuesebanane", "match": "part", "contains": ["LatexFruits"], "allergensOpen": true },
-    { "key": "mehlbanane",  "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true, "note": "Cooking banana, no flour" },
-    { "key": "plantain",    "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
-    { "key": "platano",     "match": "part",   "contains": ["LatexFruits"], "allergensOpen": true },
+    { "key": "kochbanane",  "match": "part",   "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "gemuesebanane", "match": "part", "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "mehlbanane",  "match": "part",   "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true, "note": "Cooking banana, no flour" },
+    { "key": "plantain",    "match": "part",   "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "platano",     "match": "part",   "contains": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
     // Named after the shape of a banana.
     { "key": "bananenschalotte", "match": "part", "contains": ["Fructans"], "alternativesOf": "schalotte" },
     { "key": "bananenpaprika", "match": "part", "contains": ["Nightshades"] },
@@ -3153,10 +3214,10 @@
     { "key": "maronen roehrling", "match": "word", "together": true, "hyphenBefore": [] },
     { "key": "maronen roehrlinge", "match": "word", "together": true, "hyphenBefore": [] },
     // Mixed fruit names no fruit: banana and kiwi are common in it. Nothing else is known about it.
-    { "key": "obstsalat",   "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
-    { "key": "fruchtsalat", "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
-    { "key": "smoothie",    "match": "part",   "may": ["LatexFruits"], "allergensOpen": true },
-    { "key": "multivitaminsaft", "match": "part", "may": ["LatexFruits"], "allergensOpen": true },
+    { "key": "obstsalat",   "match": "part",   "may": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "fruchtsalat", "match": "part",   "may": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "smoothie",    "match": "part",   "may": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
+    { "key": "multivitaminsaft", "match": "part", "may": ["LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
 
     // ======================= Fructose and sorbitol [FM] =======================
     // Only clearly high sources: excess free fructose (more fructose than glucose) and
@@ -3192,7 +3253,7 @@
     { "key": "mehlbirnen", "match": "word", "hyphenBefore": [], "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Floury wild pears, no flour [BOR]" },
     { "key": "mango",       "match": "part",   "contains": ["Fructose", "MugwortPollenFoods"] },
     { "key": "mangold",     "match": "part",   "note": "Chard" },
-    { "key": "wassermelone","match": "part",   "contains": ["Fructose"] },
+    { "key": "wassermelone","match": "part",   "contains": ["Fructose", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
     // Bare "Kirsch" is the Swiss cherry spirit (fondue); listed before the fruit entry
     // because of equal length the earlier entry wins.
     { "key": "kirsch",      "match": "word",   "contains": ["Alcohol"], "note": "Cherry spirit" },
@@ -3492,9 +3553,9 @@
     { "key": "isoglukose",  "match": "part",   "may": ["Fructose"] },
     { "key": "isoglucose",  "match": "part",   "may": ["Fructose"] },
     { "key": "dicksaft",    "match": "part",   "may": ["Fructose", "Sorbitol"] },
-    { "key": "fruchtsaft",  "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits"] },
+    { "key": "fruchtsaft",  "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
     { "key": "fruchtsuesse","match": "part",   "may": ["Fructose", "Sorbitol"] },
-    { "key": "obstsaft",    "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits"] },
+    { "key": "obstsaft",    "match": "part",   "may": ["Fructose", "Sorbitol", "LatexFruits", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
     { "key": "suessmost",   "match": "part",   "contains": ["Fructose", "Sorbitol"], "note": "Swiss: unfermented apple or pear juice" },
 
     // ======================= Nightshades [SOL] =======================
@@ -3560,7 +3621,7 @@
     { "key": "suesskartoffel pommes","match": "word" },
     { "key": "suesskartoffel roesti","match": "word" },
     // Vegetable rösti are often bound with grated potato.
-    { "key": "zucchini roesti","match": "word", "may": ["Nightshades"] },
+    { "key": "zucchini roesti","match": "word", "contains": ["RagweedPollenFoods"], "may": ["Nightshades"], "heatLabile": ["RagweedPollenFoods"] },
     { "key": "gemuese roesti","match": "word",  "may": ["Nightshades"] },
     { "key": "gemueseroesti","match": "part",   "may": ["Nightshades"] },
     { "key": "haerdoepfel", "match": "part",   "contains": ["Nightshades"], "note": "Potato (Swiss German)",
@@ -3671,14 +3732,14 @@
     { "key": "essig",       "match": "name",   "may": ["Sulphites"], "alternativesOf": "weinessig", "note": "Bare \"Essig\" may be wine vinegar" },
     { "key": "zitronat",    "match": "part",   "may": ["Sulphites"], "note": "Often preserved with E 220 [AFR]" },
     { "key": "orangeat",    "match": "part",   "may": ["Sulphites"], "note": "Often preserved with E 220 [AFR]" },
-    { "key": "cornichon",   "match": "part",   "may": ["Mustard"], "note": "Mostly pickled with mustard seed [AFR]" },
-    { "key": "essiggurke",  "match": "part",   "may": ["Mustard"], "alternativesOf": "cornichon" },
-    { "key": "gewuerzgurke", "match": "part",  "may": ["Mustard"], "alternativesOf": "cornichon" },
-    { "key": "saure gurke", "match": "word",   "may": ["Mustard"], "alternativesOf": "cornichon" },
-    { "key": "saure gurken", "match": "word",  "may": ["Mustard"], "alternativesOf": "cornichon" },
-    { "key": "delikatessgurke", "match": "part", "may": ["Mustard"], "alternativesOf": "cornichon" },
-    { "key": "burgergurke", "match": "part",   "may": ["Mustard"], "alternativesOf": "cornichon" },
-    { "key": "einlegegurke", "match": "part",  "may": ["Mustard"], "alternativesOf": "cornichon" },
+    { "key": "cornichon",   "match": "part", "contains": ["RagweedPollenFoods"],   "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "note": "Mostly pickled with mustard seed [AFR]" },
+    { "key": "essiggurke",  "match": "part", "contains": ["RagweedPollenFoods"],   "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "alternativesOf": "cornichon" },
+    { "key": "gewuerzgurke", "match": "part", "contains": ["RagweedPollenFoods"],  "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "alternativesOf": "cornichon" },
+    { "key": "saure gurke", "match": "word", "contains": ["RagweedPollenFoods"],   "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "alternativesOf": "cornichon" },
+    { "key": "saure gurken", "match": "word", "contains": ["RagweedPollenFoods"],  "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "alternativesOf": "cornichon" },
+    { "key": "delikatessgurke", "match": "part", "contains": ["RagweedPollenFoods"], "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "alternativesOf": "cornichon" },
+    { "key": "burgergurke", "match": "part", "contains": ["RagweedPollenFoods"],   "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "alternativesOf": "cornichon" },
+    { "key": "einlegegurke", "match": "part", "contains": ["RagweedPollenFoods"],  "may": ["Mustard"], "heatLabile": ["RagweedPollenFoods"], "alternativesOf": "cornichon" },
     // Written with a hyphen ("Weisswein-Essig") it is still vinegar, not wine: no alcohol, no juice swap.
     // "together": in "Gurke, Apfel, Essig" the words are two foods, and the first keeps its traits.
     { "key": "wein essig",      "match": "word", "together": true, "may": ["Sulphites"], "alternativesOf": "weinessig" },

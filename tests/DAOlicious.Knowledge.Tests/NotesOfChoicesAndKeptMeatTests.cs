@@ -54,8 +54,8 @@ public class NotesOfChoicesAndKeptMeatTests
         const string Raw = "Gurken (mit Sellerie) oder Zucchini";
         const string Canonical = "gurken oder zucchini";
 
-        Assert.Equal(FoodTraits.Celery | FoodTraits.BirchPollenFoods | FoodTraits.MugwortPollenFoods, PickOf(Raw, Canonical, "Gurken"));
-        Assert.Equal(FoodTraits.None, PickOf(Raw, Canonical, "Zucchini"));
+        Assert.Equal(FoodTraits.Celery | FoodTraits.BirchPollenFoods | FoodTraits.MugwortPollenFoods | FoodTraits.RagweedPollenFoods, PickOf(Raw, Canonical, "Gurken"));
+        Assert.Equal(FoodTraits.RagweedPollenFoods, PickOf(Raw, Canonical, "Zucchini"));
     }
 
     [Theory]
