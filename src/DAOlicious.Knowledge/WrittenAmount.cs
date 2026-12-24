@@ -190,7 +190,7 @@ internal static partial class WrittenAmount
         + $@"(?:{Count}{PartEnd}|(?>(?:{Number}|(?:zwei|drei|vier|funf|sechs|acht)\b)(?:\s*(?:[-–—]|bis|oder)\s*{Count})?)(?!\s*{NoAmount}))")]
     private static partial Regex MoreNumbers();
 
-    private const string MaybeWord = 
+    private const string MaybeWord =
         @"(?:oder|bis(?:\s+zu)?|auch|gerne?|ruhig|besser|lieber|eventuell|vielleicht|knapp|maximal|(?:aller)?hochstens|zwischen)\b|(?:evtl|ggf|bzw|max)\b\.?";
 
     /// <summary>"in 4 Stücke geschnitten" is the cut of the one amount, "in 2 EL Öl" an amount of another food, "bis zu 2 TL" more of this one.</summary>
