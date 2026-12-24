@@ -78,11 +78,12 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Nudeln, Spaghetti" and "Kekse, Butterkekse" name one food by its general word and its kind. The parser
-    /// joins them with "und", so "Spaghetti und Nudeln" reads the same; one swap fits both.
+    /// joins them with "und", so "Spaghetti und Nudeln" reads the same; one swap fits both. Not for sheets: nobody
+    /// cooks gluten-free lasagne sheets in place of the noodles next to them.
     /// </summary>
     private static bool IsKindOf(TraitEntry kind, TraitEntry general)
     {
-        return kind.Grain == GrainRole.None && general.Grain == GrainRole.None
+        return kind.Grain == GrainRole.None && general.Grain == GrainRole.None && !Sheets.Contains(FamilyOf(kind))
             && (kind.Key.EndsWith(general.Key, StringComparison.Ordinal)
                 || (AnyPasta.Contains(general.Key) && (Pasta.Contains(FamilyOf(kind)) || PastaShapes.Contains(kind.Key)))
                 || (FamilyOf(general) == "brot" && Breads.Contains(kind.Key))
@@ -99,10 +100,10 @@ public sealed partial class KnowledgeBase
     private static readonly FrozenSet<string> Rolls =
         FrozenSet.Create(StringComparer.Ordinal, "semmel", "schrippe", "weggli", "weggen", "buerli", "broetli", "ciabatta", "baguette");
 
-    /// <summary>Shapes without a swap of their own. Filled ones and dumplings are dishes, no kind of plain pasta.</summary>
+    /// <summary>Kinds of plain pasta. Filled ones and dumplings are dishes of their own.</summary>
     private static readonly FrozenSet<string> PastaShapes = FrozenSet.Create(
         StringComparer.Ordinal, "spaghettini", "linguine", "rigatoni", "fusilli", "farfalle", "makkaroni", "maccheroni", "orecchiette",
-        "conchiglie", "orzo", "tagliatelle", "pappardelle", "fettuccine", "lasagne", "cannelloni", "udon", "ramen", "mie");
+        "conchiglie", "orzo", "tagliatelle", "pappardelle", "fettuccine", "udon", "ramen", "mie");
 
     /// <summary>"Nudelsauce" and "Brotgewürz" go with a grain food and hold none. Cooking water has only the gluten of its pasta.</summary>
     private static bool IsEatenWithGrain(TraitEntry source, string name) =>
@@ -124,7 +125,7 @@ public sealed partial class KnowledgeBase
         TraitEntry source, IReadOnlyList<FoodAtPlace> foods, List<TraitMatch> matches, int own, int other)
     {
         var family = FamilyOf(source);
-        var isPasta = Pasta.Contains(family);
+        var isPasta = Pasta.Contains(family) || Dumplings.Contains(family);
         var isBaked = source.Grain == GrainRole.None && !isPasta && !CookedGrains.Contains(family) && !SaucesAndDrinks.Contains(family);
         return own >= 0 && own < other && !foods[other].Apart && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
             && foods.Skip(own + 1).Take(other - own).Any(f => f.Added)
@@ -184,7 +185,16 @@ public sealed partial class KnowledgeBase
 
     /// <summary>Nobody makes pasta of a grain that is mostly cooked whole, so "Nudeln mit Grünkern" are two foods.</summary>
     private static readonly FrozenSet<string> Pasta =
-        FrozenSet.Create(StringComparer.Ordinal, "nudel", "sobanudel", "teigwaren", "pasta", "spaghetti", "penne");
+        FrozenSet.Create(
+            StringComparer.Ordinal, "nudel", "sobanudel", "teigwaren", "pasta", "spaghetti", "penne", "fusilli", "tagliatelle", "orzo",
+            "lasagneblatt", "cannelloni");
+
+    /// <summary>Pasta that is laid or filled, no kind of "Nudeln".</summary>
+    private static readonly FrozenSet<string> Sheets = FrozenSet.Create(StringComparer.Ordinal, "lasagneblatt", "lasagne", "cannelloni");
+
+    /// <summary>Cooked like pasta, so whole grain next to them is a food of its own too ("Gnocchi mit Gerste").</summary>
+    private static readonly FrozenSet<string> Dumplings =
+        FrozenSet.Create(StringComparer.Ordinal, "gnocchi", "spaetzle", "tortellini", "tortelloni", "ravioli", "maultasche");
 
     private static bool IsCrumbs(TraitEntry entry) =>
         entry.Grain == GrainRole.Flour && (entry.AlternativesOf == "paniermehl" || CrumbWord().IsMatch(entry.Key));
