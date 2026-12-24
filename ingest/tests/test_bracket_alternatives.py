@@ -43,6 +43,8 @@ def test_bracketed_alternative_joins_the_name(line: str, name: str) -> None:
         ("Reis (oder dunkle Schokolade mit Nüssen)", "reis oder dunkle schokolade mit nüssen"),
         ("1 dl Weisswein (oder Bouillon oder Wasser)", "weisswein oder bouillon oder wasser"),
         ("Reis (oder Hirse bzw. Tomaten)", "reis oder hirse oder tomate"),
+        ("Milch (wahlweise auch Hafermilch)", "milch oder hafermilch"),
+        ("Reis (oder 1 ganz reife Tomate)", "reis oder ganz reife tomate"),
     ],
 )
 def test_a_choice_with_words_about_it_is_named(line: str, name: str) -> None:
@@ -61,12 +63,42 @@ def test_a_choice_with_words_about_it_is_named(line: str, name: str) -> None:
         ("Reis oder Hirse, oder 1 Dose Kichererbsen", "reis oder hirse oder kichererbse"),
         ("Reis und Mais, oder Tomaten", "reis und mais oder tomate"),
         ("Reis, oder Lachs, geräuchert, Zucchini", "reis und räucherlachs und zucchini"),
+        # The note is said of the choice, not of the food in the bracket behind it.
+        ("Reis, oder Lachs (oder Mais), geräuchert", "reis oder räucherlachs oder mais"),
+        ("Reis (oder Hirse), oder Lachs, geräuchert", "reis oder hirse oder räucherlachs"),
+        (
+            "Reis, oder Lachs (oder Tomaten), gewürfelt, Zucchini",
+            "reis und lachs und tomate und zucchini",
+        ),
+        ("Butter, oder besser Margarine, weich", "butter oder margarine"),
+        ("Reis, oder Milch (laktosefrei), gekühlt", "reis oder milch"),
     ],
 )
 def test_a_choice_without_a_bracket_keeps_its_state_and_drops_its_amount(
     line: str, name: str
 ) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    "opening",
+    [
+        "oder",
+        "oder auch",
+        "oder stattdessen",
+        "oder wahlweise",
+        "bzw.",
+        "beziehungsweise",
+        "alternativ",
+        "alternativ:",
+        "wahlweise",
+        "wahlweise auch",
+        "ersatzweise",
+        "ersatzweise:",
+    ],
+)
+def test_the_word_for_the_choice_is_no_food_on_a_joined_line(opening: str) -> None:
+    assert parse_ingredient(f"Reis + Mais ({opening} Tomaten)").name == "reis und mais oder tomate"
 
 
 def test_same_name_as_the_plain_either_or_line() -> None:
@@ -105,6 +137,15 @@ def test_amount_unit_and_raw_stay_the_first_alternatives() -> None:
         ("Salz (oder 1 Prise mehr)", "salz"),
         ("200 ml Milch (wahlweise laktosefrei)", "milch"),
         ("200 g Reis (alternativ: weglassen)", "reis"),
+        ("2 dl Rahm (alternativ: Weglassen)", "rahm"),
+        ("2 dl Rahm (alternativ: Rezept siehe unten)", "rahm"),
+        ("2 dl Milch (wahlweise 1,5 % Fett)", "milch"),
+        ("2 dl Rahm (wahlweise 35 % Fettgehalt)", "rahm"),
+        ("2 dl Rahm (wahlweise in Bio-Qualität)", "rahm"),
+        ("200 g Reis (oder 200 g andere Nudeln)", "reis"),
+        ("200 g Reis (oder eine andere Sorte Reis)", "reis"),
+        ("2 dl Milch (oder Hafer- oder Mandeldrink)", "milch"),
+        ("200 g Reis (oder , Mais aus der Dose)", "reis"),
         ("200 g Reis (oder den Rest vom Vortag)", "reis"),
         ("200 g Reis (oder Reste vom Vortag verwenden)", "reis"),
         ("200 g Reis (oder fertig gekocht aus dem Beutel)", "reis"),

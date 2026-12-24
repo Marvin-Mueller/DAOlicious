@@ -70,14 +70,36 @@ public class NotesOfChoicesAndKeptMeatTests
         Assert.False(PickOf(raw, canonical, "Zucchini und gurken").HasFlag(FoodTraits.Nickel));
     }
 
-    [Fact]
-    public void ChoiceInsideAnUndLine_LeavesTheOtherNotesWithTheirFood()
-    {
-        const string Raw = "Zucchini (oder Mais) und 1 Dose Gurken";
-        const string Canonical = "zucchini und gurken oder mais";
+    [Theory]
+    [InlineData("Zucchini (oder Mais) und Gurken, mit Sellerie", "zucchini und gurken oder mais", FoodTraits.Celery)]
+    [InlineData("Zucchini (oder Mais) und Gurken (mit Sellerie)", "zucchini und gurken oder mais", FoodTraits.Celery)]
+    [InlineData("Gurken (mit Sellerie) und Zucchini (oder Mais) und Reis", "gurken und zucchini und reis oder mais", FoodTraits.Celery)]
+    [InlineData("Zucchini (oder Mais) und 1 Dose Gurken", "zucchini und gurken oder mais", FoodTraits.Nickel)]
+    public void ChoiceInsideAnUndLine_KeepsTheNotesOfTheFoodsThatStay(string raw, string canonical, FoodTraits noted) =>
+        Assert.True(PickOf(raw, canonical, "Mais").HasFlag(noted));
 
-        Assert.True(PickOf(Raw, Canonical, "Zucchini und gurken").HasFlag(FoodTraits.Nickel));
-        Assert.False(PickOf(Raw, Canonical, "Mais").HasFlag(FoodTraits.Nickel));
+    [Fact]
+    public void ChoiceInsideAnUndLine_LeavesTheNoteOfTheReplacedFood() =>
+        Assert.False(PickOf("Gurken (mit Sellerie) (oder Mais) und Zucchini", "gurken und zucchini oder mais", "Mais").HasFlag(FoodTraits.Celery));
+
+    [Fact]
+    public void ChoiceInsideAnUndLine_NoteThatFreesAnotherFood_LeavesThePickItsLactose() =>
+        Assert.Equal(
+            LactoseLoad.High,
+            FlagFor("Zucchini (oder Milch) und Gurken (laktosefrei)", "zucchini und gurken oder milch")
+                .Alternatives!.Single(s => s.ToDisplay == "Milch").Remaining!.Lactose);
+
+    [Theory]
+    [InlineData("wahlweise")]
+    [InlineData("ersatzweise")]
+    [InlineData("beziehungsweise")]
+    [InlineData("oder wahlweise")]
+    public void WordForAChoice_StartsThePieceOfTheNextFood(string joiner)
+    {
+        var raw = $"Zucchini ({joiner} 1 Dose Mais)";
+
+        Assert.True(PickOf(raw, "zucchini oder mais", "Mais").HasFlag(FoodTraits.Nickel));
+        Assert.False(PickOf(raw, "zucchini oder mais", "Zucchini").HasFlag(FoodTraits.Nickel));
     }
 
     [Fact]
