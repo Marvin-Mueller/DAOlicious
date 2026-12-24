@@ -332,11 +332,12 @@ rahm"): a note needs a food in front of it. Only listed describing words ("sehr 
 `describing_words.py`) and a bare purpose ("Für die Form") are skipped there. A line typed without
 capitals follows the same rules: an unknown word that is not listed as describing is a food with a
 gap ("zwiebeln, sauerkraut, salz"). Describing words in front of the
-only food go, with a capital too ("Säuerliche, feste Äpfel" is "feste äpfel"). A way of keeping food
+food go, with a capital too ("Säuerliche, feste Äpfel und Butter" is "feste äpfel und butter"). A way of keeping food
 is never dropped as a description: in front it stays with the food ("geräucherte, feine Forelle"),
 behind it leaves a gap where the kept food has no name of its own ("kirschtomaten,
 sonnengetrocknet"). "Gefüllte", "gemischte" and "gesalzene" in front leave a gap too, because it is
-open what else is in it. A word with "-es" ("gewürfeltes") only describes in front of a food it fits
+open what else is in it, but not typed small in front of a noun ("2 gefüllte, frische Nudeln" is
+"frische nudeln"). A word with "-es" ("gewürfeltes") only describes in front of a food it fits
 ("gewürfeltes, frisches Brot"); alone it is a food with a gap. A beer named by its colour alone
 ("1 Flasche Helles", "Zwiebeln, Dunkles") is written out as "Helles Bier" first (`beer_names.py`),
 but "Mehl, helles" and "Helles oder dunkles Mehl" are flour.

@@ -20,7 +20,8 @@ _NO_NOUN = (
 _BEER_RE = re.compile(
     rf"(?<![\w-]){_COLOUR}"
     # A name goes on with a noun ("Helles Sesammus"), so only what cannot be one may follow.
-    rf"(?=\s*(?:$|[;:()!*]|[-\u2013]\s|{_JOINER}|{_NO_NOUN}))",
+    # A dash needs a space in front: "Helles- oder Dunkles Mehl" shares its noun.
+    rf"(?=\s+[-\u2013]\s|\s*(?:$|[;:()!*]|{_JOINER}|{_NO_NOUN}))",
     re.IGNORECASE,
 )
 # What beer is measured in, right in front of it.
@@ -39,12 +40,18 @@ _NEUTER = (
 _DEGREE = (
     r"(?:(?:nicht|zu|sehr|extra|besonders|leicht|eher|etwas|möglichst|ganz|recht|fein|grob)\s+)"
 )
+# "Helles - dunkles Mehl", "Helles - oder dunkles Mehl" as well.
+_SHARED = rf"(?:[-\u2013]\s+{_JOINER}|[-\u2013]\s|{_JOINER})"
 # "Helles, feines Mehl", "Helles / Dunkles Brot", "Helles oder Vollkornmehl": an adjective that
 # shares its noun. "Helles oder Dunkles" has none, so those are two beers.
 _SHARES_A_NOUN_RE = re.compile(
-    rf"{_NOTE}?(?:\s*{_JOINER}\s*{_DEGREE}*{_LETTER}+es\b)+{_NOTE}?{_NOUN_FOLLOWS}"
-    rf"|{_NOTE}?\s*(?!,){_JOINER}\s*{_LETTER}+-?{_NEUTER}(?!{_LETTER})",
+    rf"{_NOTE}?(?:\s*{_SHARED}\s*{_DEGREE}*{_LETTER}+es\b)+{_NOTE}?{_NOUN_FOLLOWS}"
+    rf"|{_NOTE}?\s*(?!,){_SHARED}\s*{_LETTER}+-?{_NEUTER}(?!{_LETTER})",
     re.IGNORECASE,
+)
+# "1 Glas helles, Sesammus": typed small behind a measure it says which kind of the food behind it.
+_KIND_OF_NEXT_RE = re.compile(
+    rf"\s*,\s*(?:{_LETTER}+es\s+)*{_LETTER}*{_NEUTER}(?!{_LETTER})", re.IGNORECASE
 )
 # "Mehl Type 550, helles", "Brot, 200 g, Helles", "Sesammus (Helles)": behind a neuter food it
 # says which kind.
@@ -66,8 +73,10 @@ def beer_written_out(line: str) -> str:
         if _NOUN_BEHIND_NOTE_RE.match(behind):
             is_beer = False
         elif _MEASURE_RE.search(front):
-            # "1 Glas helles, cremiges Sesammus"
-            is_beer = is_noun or not _SHARES_A_NOUN_RE.match(behind)
+            # "1 Glas helles, cremiges Sesammus". Without capitals "1 flasche helles, mehl" can be
+            # a beer after all, and then the list keeps both.
+            is_kind = has_capitals and _KIND_OF_NEXT_RE.match(behind)
+            is_beer = is_noun or not (is_kind or _SHARES_A_NOUN_RE.match(behind))
         elif _SHARES_A_NOUN_RE.match(behind) or _KIND_OF_FRONT_RE.search(front):
             is_beer = False
         else:

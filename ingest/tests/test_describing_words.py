@@ -40,6 +40,32 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         # Typed small, the comma rule would name the line after its adjective.
         ("säuerliche, feste äpfel", "feste äpfel"),
         ("reife, eingelegte gurken", "eingelegte gurken"),
+        # A second food behind "und" or "oder" stays, and so does the one behind the state.
+        ("Säuerliche, feste Äpfel und Butter", "feste äpfel und butter"),
+        ("säuerliche, feste äpfel und walnüsse", "feste äpfel und walnuss"),
+        ("Säuerliche, feste Äpfel oder Walnüsse", "feste äpfel oder walnuss"),
+        ("säuerliche, feste äpfel oder walnüsse", "feste äpfel oder walnuss"),
+        ("Säuerliche, feste Äpfel & Butter", "feste äpfel und butter"),
+        ("säuerliche, feste äpfel & butter", "feste äpfel und butter"),
+        ("Säuerliche, feste Äpfel + 20 g Butter", "feste äpfel und butter"),
+        ("säuerliche, feste äpfel sowie butter", "feste äpfel und butter"),
+        ("Säuerliche, feste Äpfel und etwas Butter", "feste äpfel und butter"),
+        ("Säuerliche, feste Äpfel und Butter, gehackt", "feste äpfel und butter"),
+        ("100 g säuerliche, feste Äpfel und Butter", "feste äpfel und butter"),
+        ("Säuerliche, feste Äpfel oder Birnen und Butter", "feste äpfel und birne und butter"),
+        (
+            "Säuerliche, feste Äpfel und Butter (oder Margarine)",
+            "feste äpfel und butter und margarine",
+        ),
+        ("Säuerliche, feste Äpfel, oder Birnen", "feste äpfel oder birne"),
+        ("Säuerliche, feste Äpfel, Butter und Käse", "feste äpfel und butter und käse"),
+        ("Gewürfeltes, mageres Rindfleisch und Speck", "mageres rindfleisch und speck"),
+        ("gewürfeltes, mageres rindfleisch und speck", "mageres rindfleisch und speck"),
+        ("Gewürfeltes, mageres Rindfleisch oder Speck", "mageres rindfleisch oder speck"),
+        ("gewürfeltes, mageres rindfleisch oder speck", "mageres rindfleisch oder speck"),
+        ("Gewürfeltes, mageres Rindfleisch & Speck", "mageres rindfleisch und speck"),
+        ("Reife, rote Tomaten und Zwiebeln", "rote tomaten und zwiebel"),
+        ("reife, rote tomaten oder zwiebeln", "rote tomaten oder zwiebel"),
         # Smoked or dried it is another food, so that word stays with it.
         ("geräucherte, feine forelle", "geräucherte feine forelle"),
         ("2 geräucherte, feine Forellen", "geräucherte feine forellen"),
@@ -82,6 +108,12 @@ def test_describing_words_are_no_food(line: str, name: str) -> None:
         ("Gefüllte, frische Nudeln", "gefüllte"),
         ("gefüllte, grüne oliven", "gefüllte"),
         ("gemischte, frische pilze", "gemischte"),
+        ("gefüllte, grüne oliven, salz", "gefüllte"),
+        ("Gefüllte, frische Pasta, Rahm", "gefüllte"),
+        ("gemischte, frische pilze, butter", "gemischte"),
+        ("Gefüllte, frische Nudeln, oder Reis", "gefüllte"),
+        ("Gefüllte, frische Nudeln und Butter", "gefüllte"),
+        ("Säuerliche, feste Äpfel und Lachs, geräuchert", "räucherlachs"),
     ],
 )
 def test_a_word_for_another_food_never_goes_silently(line: str, word: str) -> None:
@@ -94,6 +126,7 @@ def test_a_word_for_another_food_never_goes_silently(line: str, word: str) -> No
         ("gesalzene, feine fische", "fische"),
         ("kleine, feste gurken, eingelegt in essig", "gurken"),
         ("Gefüllte, frische Nudeln", "nudeln"),
+        ("Gefüllte, frische Pasta, Rahm", "pasta und rahm"),
     ],
 )
 def test_the_food_stays_next_to_such_a_word(line: str, food: str) -> None:
@@ -116,6 +149,9 @@ def test_the_food_stays_next_to_such_a_word(line: str, food: str) -> None:
         ("Helles oder Dunkles", "helles bier oder dunkles bier"),
         ("Helles, Gehacktes, Zwiebeln", "helles bier und gehacktes und zwiebel"),
         ("Reis (oder 1 Dose Helles (400 g))", "reis oder helles bier"),
+        ("1 Glas Helles, cremiges Mandelmus", "helles bier und cremiges mandelmus"),
+        ("1 glas helles, mandelmus", "helles bier und mandelmus"),
+        ("1 Flasche helles, Zwiebeln", "helles bier und zwiebel"),
     ],
 )
 def test_a_beer_named_by_its_colour_is_a_beer(line: str, name: str) -> None:
@@ -149,6 +185,12 @@ def test_a_beer_named_by_its_colour_is_a_beer(line: str, name: str) -> None:
         "kakaopulver, dunkles, zucker",
         "ciabatta, dunkles",
         "Brot, 200 g, Helles",
+        "Helles- oder Dunkles Mehl",
+        "Helles- und Dunkles Mehl",
+        "Helles - dunkles Mehl",
+        "Helles \u2013 oder dunkles Mehl",
+        "1 Glas helles, Mandelmus",
+        "1 Glas helles, cremiges Mandelmus",
     ],
 )
 def test_a_colour_of_another_food_is_no_beer(line: str) -> None:

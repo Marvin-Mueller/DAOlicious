@@ -130,6 +130,8 @@ _DRY_MATTER = r"(?:\s*(?:i\.\s*(?:d\.\s*)?T(?:r\b)?\.?|in\s+(?:der\s+)?Trockenma
 SHARE_NOTE = rf"{_SHARE}(?!\w)(?:\s*{_HELD}\.?{_DRY_MATTER})?"
 _SHARE_OF_FRONT_RE = re.compile(rf"\s*{_SHARE}\s*{_HELD}", re.IGNORECASE)
 _SHARE_RE = re.compile(rf"\s*{_SHARE}(?:$|\s+(?!{_HELD}))", re.IGNORECASE)
+# As beer_names.py writes it. No unknown noun is a note on it: "1 Glas Helles, Mandelmus".
+_WRITTEN_OUT_BEER_RE = re.compile(r"\b(?:hell|dunkl)es bier$", re.IGNORECASE)
 # A bracketed alternative, carried the same way: "Zucchini (oder Tomaten), Zwiebeln".
 _OR_MARK_RE = re.compile(r"\s*\[oder ([^\]]+)\]")
 
@@ -293,51 +295,55 @@ class _Foods:
 
     def joined(self) -> str | None:
         """The name of the list, the choice of a line that has only one, or None."""
+        others = [name for names in self._others.values() for name, _ in names]
         if self._has_choice and self._parts_with_food < _MIN_FOODS:
-            others = [name for names in self._others.values() for name, _ in names]
             joiner = " oder " if self._is_one_choice else _AND
             foods = joiner.join(dict.fromkeys(map(self._name_of, self._foods)))
             if self._mixed:
                 foods = self._name_of(self._mixed)
-            return " oder ".join(dict.fromkeys([foods, *others]))
-        if self._openings and len(self._foods) == 1:
-            return self._food_behind_its_state()
-        if self._parts_with_food < _MIN_FOODS:
-            return None  # "Butter oder Margarine, weich" keeps its choice
-        # A food behind ", oder" counts, one in a bracket ("Rahm (oder Milch), kühl") does not.
-        second_is_known = self._has_known_choice or any(
-            department_of(_without_states(name)) != OTHER
-            for food in self._foods[1:]
-            for name in named_foods(self._name_of(food))
-        )
-        if not second_is_known:
-            return None
+            choice = " oder ".join(dict.fromkeys([foods, *others]))
+            return _AND.join([*self._unread_openings(), choice])
+        # Behind an opening the comma rule would keep only "säuerliche" of "Säuerliche, feste
+        # Äpfel und Butter", so such a line is always named here.
+        if not (self._openings and self._foods):
+            if self._parts_with_food < _MIN_FOODS:
+                return None  # "Butter oder Margarine, weich" keeps its choice
+            # A food behind ", oder" counts, one in a bracket ("Rahm (oder Milch), kühl") does not.
+            second_is_known = self._has_known_choice or any(
+                department_of(_without_states(name)) != OTHER
+                for food in self._foods[1:]
+                for name in named_foods(self._name_of(food))
+            )
+            if not (second_is_known or _WRITTEN_OUT_BEER_RE.search(self._foods[0])):
+                return None
         # A choice inside the list ("Öl/Butter, Mehl") is joined with "und" for the same reason.
         names: list[str] = []
         for i, food in enumerate(self._foods):
             names += with_note(alternatives(self._name_of(food)), self._lactose_free.get(i))
             for name, lactose_free in self._others.get(i, []):
                 names += with_note([name], lactose_free)
-        return _AND.join(dict.fromkeys(names))
+        is_choice = self._parts_with_food < _MIN_FOODS and self._is_one_choice
+        listed = (" oder " if is_choice else _AND).join(dict.fromkeys(names))
+        return _AND.join(dict.fromkeys([*self._unread_openings(), listed]))
 
-    def _food_behind_its_state(self) -> str:
-        """The name of "Säuerliche, feste Äpfel": the comma rule would keep only "säuerliche".
+    def _unread_openings(self) -> list[str]:
+        """The openings that may make another food of it: "Gefüllte, frische Nudeln, Rahm".
 
-        A word that may make another food of it ("Gefüllte, frische Nudeln", "feste gurken,
-        eingelegt") stays in front as an unknown food, so the line keeps its gap.
+        They stay in front as an unknown food, so the line keeps its gap. So do those of a single
+        food with an unread note ("feste gurken, eingelegt").
         """
-        _, *notes = self._foods[0].split(", ")
-        names = with_note(alternatives(self._name_of(self._foods[0])), self._lactose_free.get(0))
-        names += [name for others in self._others.values() for name, _ in others]
         # Typed small in front of a noun, the comma rule drops it as well ("gesalzene, geröstete
         # Pistazien").
-        if self._has_capitals and self._openings[0][0].islower():
-            unread = []
-        elif all(map(_only_describes, notes)) and not PRESERVED_RE.search(", ".join(notes)):
-            unread = [part for part in self._openings if HOLDS_MORE_RE.search(part)]
-        else:
+        if not self._openings or (self._has_capitals and self._openings[0][0].islower()):
+            return []
+        notes = [note for food in self._foods for note in food.split(", ")[1:]]
+        if self._parts_with_food < _MIN_FOODS and (
+            not all(map(_only_describes, notes)) or PRESERVED_RE.search(", ".join(notes))
+        ):
             unread = self._openings
-        return _AND.join(dict.fromkeys([*map(str.lower, unread), " oder ".join(names)]))
+        else:
+            unread = [part for part in self._openings if HOLDS_MORE_RE.search(part)]
+        return list(map(str.lower, unread))
 
 
 def _is_kept(state: str) -> bool:
