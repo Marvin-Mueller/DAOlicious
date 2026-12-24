@@ -15,7 +15,7 @@ namespace DAOlicious.Web.Tests;
 public sealed class LiveTests : IDisposable
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-live-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-live-");
     private readonly HouseholdFolder _home;
 
     private string RecipeDb => Path.Combine(_dir, "recipes.db");
@@ -32,13 +32,7 @@ public sealed class LiveTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Version_ChangesWithEveryWrite_NotWithReads()

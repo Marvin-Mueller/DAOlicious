@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>The agent key for automated checks from the cloud (ADR 0038).</summary>
 public sealed class AgentAccessTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-agent-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-agent-");
     private readonly ManualTimeProvider _time = new();
 
     public AgentAccessTests()
@@ -26,7 +26,7 @@ public sealed class AgentAccessTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     private AccountStore StoreWithAccount()

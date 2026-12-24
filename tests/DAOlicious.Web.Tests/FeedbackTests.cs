@@ -17,7 +17,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class FeedbackTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-feedback-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-feedback-");
 
     public FeedbackTests()
     {
@@ -28,7 +28,7 @@ public sealed class FeedbackTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

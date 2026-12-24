@@ -11,16 +11,10 @@ namespace DAOlicious.Web.Tests;
 public sealed class HouseholdFolderTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 9);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-household-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-household-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void PathOf_PutsTheFileIntoTheFolder()

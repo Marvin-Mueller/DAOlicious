@@ -24,7 +24,7 @@ public sealed class SubstitutePickTests : IDisposable
         Remaining: new LoadDto("WellTolerated", false, "None", [], []),
         ToDisplayNames: new Dictionary<string, string> { ["en"] = "Oat cream" });
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-swap-pick-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-swap-pick-");
     private readonly SubstitutePickStore _picks;
     private readonly SubstituteExperienceStore _experience;
 
@@ -36,13 +36,7 @@ public sealed class SubstitutePickTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static RecipeDetail Gratin(string id) => new(
         id, "Kartoffelgratin", "manual", Verdict.Yellow, false,

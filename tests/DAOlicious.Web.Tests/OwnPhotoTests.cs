@@ -136,7 +136,7 @@ public sealed class OwnPhotoEndpointTests : IDisposable
         using var form = new MultipartFormDataContent
         {
             { recipe, "recipeId" },
-            { antiforgery, "__RequestVerificationToken" },
+            { antiforgery, PageForm.TokenField },
             { file, "files", "IMG_1234.jpg" },
         };
         var extra = fields.Select(f => (f.Name, Content: new StringContent(f.Value))).ToList();

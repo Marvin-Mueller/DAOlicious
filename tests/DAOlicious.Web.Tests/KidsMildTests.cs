@@ -11,13 +11,10 @@ public sealed class KidsMildTests : ProfileHostTestBase
 {
     private static async Task<HttpResponseMessage> SaveAsync(HttpClient client, string id, string name, string ageGroup, bool? mild)
     {
-        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var token = await client.TokenAsync("/profile/person/new");
         List<KeyValuePair<string, string>> fields =
         [
-            new("__RequestVerificationToken", token),
+            new(PageForm.TokenField, token),
             new("id", id),
             new("name", name),
             new("ageGroup", ageGroup),
