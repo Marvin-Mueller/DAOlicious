@@ -79,7 +79,79 @@ def test_a_choice_of_how_the_food_is_reads_as_done(line: str, name: str) -> None
         "Tomaten oder alternativ Butter",
         "Alternativ Butter",
         "Tomaten ersatzweise",
+        # The word says that this is only an offer.
+        "Brot wahlweise aus glutenfreiem Mehl",
+        "Nudeln alternativ aus glutenfreiem Mehl",
+        "Joghurt wahlweise aus laktosefreier Milch",
+        "Kuchen wahlweise mit glutenfreiem Mehl",
+        "Lasagne wahlweise in veganer Sauce",
+        "Joghurt alternativ vom Sojadrink",
+        "Nudeln wahlweise aus Reismehl",
+        # A state of the first food, with one more food behind it.
+        "Eier wahlweise gekocht oder Tofu",
+        "Eier wahlweise gekocht/roh",
+        "Mehl wahlweise glutenfrei oder Stärke",
+        "Butter wahlweise vegan und Milch",
     ],
 )
 def test_a_word_that_joins_no_two_foods_stays(line: str) -> None:
     assert parse_ingredient(line).name == line.split(",", maxsplit=1)[0].lower()
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("200 g wahlweise Tomaten oder Butter", "wahlweise tomaten oder butter"),
+        ("1 EL wahlweise Butter oder Öl", "wahlweise butter oder öl"),
+        ("1 Dose wahlweise Tomaten oder Mais", "wahlweise tomaten oder mais"),
+        ("1 dose wahlweise tomaten oder mais", "dose wahlweise tomaten oder mais"),
+        ("200 g alternativ Tomaten", "alternativ tomaten"),
+        ("Reis und 100 g wahlweise Tomaten oder Butter", "reis und wahlweise tomaten oder butter"),
+        ("200 g samt Butter", "samt butter"),
+        # A pack behind a food is no amount in front of one.
+        ("Tomaten in Dosen ersatzweise Butter", "tomaten in dosen oder butter"),
+    ],
+)
+def test_an_amount_is_no_food_in_front(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        # More parts than a slash is read for.
+        (
+            "Tomaten/Butter/Lachs ersatzweise Sellerie",
+            "tomaten oder butter oder lachs oder sellerie",
+        ),
+        (
+            "Tomaten bzw. Spinat bzw. Lachs ersatzweise Butter",
+            "tomaten oder spinat oder lachs oder butter",
+        ),
+        (
+            "Tomaten ersatzweise Spinat/Lachs/Butter",
+            "tomaten oder spinat oder lachs oder butter",
+        ),
+        ("Tomaten ersatzweise Spinat/Lachs/Butter/Senf", "tomaten oder spinat/lachs/butter/senf"),
+        # A part without a noun.
+        ("Tomaten ersatzweise rote/gelbe Paprika", "tomaten oder rote/gelbe paprika"),
+        (
+            "Tomaten/Butter ersatzweise rote/gelbe Paprika",
+            "tomaten oder butter oder rote/gelbe paprika",
+        ),
+        ("tomaten ersatzweise rote/gelbe paprika", "tomaten oder rote/gelbe paprika"),
+        # A part with a number.
+        ("Tomaten ersatzweise 1 Paprika/Butter", "tomaten oder paprika oder butter"),
+        ("Tomaten/Spinat ersatzweise 2 % Milch", "tomaten oder spinat oder 2 % milch"),
+        # Typed without capitals.
+        ("tomaten/butter ersatzweise lachs", "tomaten oder butter oder lachs"),
+        # Next to a comma or a bracket.
+        (
+            "Tomaten/Butter ersatzweise Senf (oder Lachs)",
+            "tomaten oder butter oder senf oder lachs",
+        ),
+        ("Salz, Tomaten/Butter ersatzweise Lachs", "salz und tomate und butter und lachs"),
+    ],
+)
+def test_foods_behind_a_slash_stay_split(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name

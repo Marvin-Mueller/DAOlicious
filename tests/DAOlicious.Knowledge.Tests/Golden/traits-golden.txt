@@ -2328,3 +2328,9 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 100 ml Knoblauchsauce                  => Fructans ; BirchPollenFoods, Celery, Egg, Milk, MugwortPollenFoods, Mustard
 100 ml Knoblauch-Dip                   => Fructans ; BirchPollenFoods, Celery, Egg, Milk, MugwortPollenFoods, Mustard
 2 Knoblauchzehen, Sauce                => Fructans ; -
+# "wahlweise aus glutenfreiem Mehl" is only an offer, and every food of a slash choice counts
+2 Scheiben Brot wahlweise aus glutenfreiem Mehl => Gluten, Fructans, Wheat ; Lupin, Milk, Rye, Sesame, Soy
+250 g Nudeln alternativ aus glutenfreiem Mehl => Gluten, Fructans, Wheat ; Egg
+200 g Rotwein/Butter ersatzweise rote/gelbe Paprika => Alcohol, Milk, Nightshades, Salicylates, Sulphites ; - ; H=Avoid
+200 g Rotwein/Butter/Lachs ersatzweise Sellerie => Alcohol, BirchPollenFoods, Celery, Fish, Milk, MugwortPollenFoods, Salicylates, Sulphites ; - ; H=Avoid
+1 Dose wahlweise Tomaten oder Mais     => GrassPollenFoods, Nickel, Nightshades ; -

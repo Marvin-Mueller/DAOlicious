@@ -190,7 +190,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     """
     raw = line
     remainder = strip_leading_noise(_PLURAL_SLASH_RE.sub("", line.strip()))
-    remainder = with_plain_joiners(remainder)
+    remainder = with_plain_joiners(remainder, _written_choice)
 
     # 1. Amount and unit in front of the name, then the joining words and shared word parts.
     counted = remainder
