@@ -1,5 +1,5 @@
 ---
-kind: improved
+kind: fixed
 ---
 
 ## en

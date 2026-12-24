@@ -43,9 +43,9 @@ public class OpenNutFodmapTests
     [InlineData("müsli ohne nüsse")]
     public void NutsThatAreNeither_BringNone(string name)
     {
-        var profile = Kb.LookupProfile(name, name)!;
+        var match = TraitMatcher.LoadEmbedded().Match(name);
 
-        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & FoodTraits.Gos);
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & FoodTraits.Gos);
     }
 
     /// <summary>The nuts leave with the "ohne", the fructans of the flour stay.</summary>
