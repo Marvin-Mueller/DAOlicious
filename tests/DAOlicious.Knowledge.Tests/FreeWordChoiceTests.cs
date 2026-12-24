@@ -21,7 +21,6 @@ public sealed class FreeWordChoiceTests
     [InlineData("butter", "Butter, vegan oder zumindest laktosefrei")]
     [InlineData("butter", "Butter, entweder vegan oder laktosefrei")]
     [InlineData("butter", "Butter, vegan (oder laktosefrei)")]
-    [InlineData("butter", "Butter, vegan oder ohne Laktose")]
     [InlineData("butter", "200 g Butter, zimmerwarm, vegan oder laktosefrei, in Stücken")]
     [InlineData("vegane butter", "vegane Butter (oder laktosefrei)")]
     [InlineData("vegane oder laktosefreie butter", "vegane oder laktosefreie Butter")]
@@ -77,12 +76,18 @@ public sealed class FreeWordChoiceTests
     [Fact]
     public void SwapForTheMilk_IsOffered() =>
         Assert.Contains(
-            Knowledge.LookupSubstitutions("butter", "Butter, vegan oder laktosefrei", CookingContext.Any),
+            Knowledge.FindAll("butter", "Butter, vegan oder laktosefrei", CookingContext.Any),
             s => s.ToDisplay == "Pflanzenbutter (Block)" && s.Fixes!.Traits.HasFlag(FoodTraits.Milk));
 
-    [Theory]
-    [InlineData("vegane butter oder laktosefreie sahne", "vegane Butter oder laktosefreie Sahne")]
-    [InlineData("nudeln", "Nudeln, glutenfrei oder vegane Butter")]
-    public void WordsOfTwoFoods_StayWithTheirFood(string name, string line) =>
-        Assert.Empty(OfferedFreeWords.ReadingsPerPick(name, line));
+    [Fact]
+    public void WordOfAnotherFood_IsNoKindOfTheFirst() =>
+        Assert.False(Knowledge.LookupProfile("vegane butter oder glutenfreie kekse", "vegane Butter oder glutenfreie Kekse")!.Contains.HasFlag(FoodTraits.Milk));
+
+    [Fact]
+    public void WithoutLactose_IsAKindOfItsOwn() =>
+        Assert.True(Knowledge.LookupProfile("butter", "Butter, vegan oder ohne Laktose")!.Contains.HasFlag(FoodTraits.Milk));
+
+    [Fact]
+    public void Choice_OpensNoGap() =>
+        Assert.Equal(KnowledgeGap.None, Knowledge.GapOf("butter", "Butter, vegan oder laktosefrei"));
 }
