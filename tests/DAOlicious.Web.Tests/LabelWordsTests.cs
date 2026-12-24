@@ -68,6 +68,43 @@ public sealed class LabelWordsTests : ProfileHostTestBase
     }
 
     [Fact]
+    public void EverySingleNut_PineNutsAndFodmapGroup_HasWordsInEveryLanguage()
+    {
+        const FoodTraits Wanted = TreeNutKinds.All | FoodTraits.PineNuts | Fodmap.Traits;
+        foreach (var lang in Words.Languages)
+        {
+            Assert.All(
+                AllergyCard.Traits.Where(t => Wanted.HasFlag(t)),
+                t => Assert.Contains(AllergyCard.TraitKey(t), lang.Topics.Keys));
+        }
+    }
+
+    [Fact]
+    public void For_SingleNut_ShowsOnlyThatNut_AllNutsShowTheirOneTopic()
+    {
+        var walnut = Words.For([new IntoleranceSettings(false, false, true, Avoid: FoodTraits.Walnut)], "de")!;
+        var all = Words.For([new IntoleranceSettings(false, false, true, Avoid: FoodTraits.TreeNuts | FoodTraits.Walnut)], "de")!;
+
+        var topic = Assert.Single(walnut.Topics);
+        Assert.Equal(["Walnüsse", "Baumnüsse"], topic.WatchFor.Select(w => w.Word));
+        Assert.True(walnut.ShowMayContain);
+        Assert.Equal(["avoid.trait.TreeNuts"], all.Topics.Select(t => t.Key));
+    }
+
+    [Fact]
+    public void For_FodmapGroups_ShowNoTracesNote_UnlessAnAllergenIsThereToo()
+    {
+        var fructans = new IntoleranceSettings(false, false, true, Avoid: FoodTraits.Fructans);
+        var pineNuts = new IntoleranceSettings(false, false, true, Avoid: FoodTraits.PineNuts);
+
+        var alone = Words.For([fructans], "it")!;
+
+        Assert.Contains(Assert.Single(alone.Topics).WatchFor, w => w.Word == "inulina");
+        Assert.False(alone.ShowMayContain);
+        Assert.True(Words.For([fructans, pineNuts], "it")!.ShowMayContain);
+    }
+
+    [Fact]
     public void For_NothingToAvoidOrUnknownLanguage_ShowsNothing()
     {
         Assert.True(Words.For([new IntoleranceSettings(false, false, true)], "it")!.IsEmpty);

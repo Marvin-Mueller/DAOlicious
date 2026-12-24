@@ -1777,8 +1777,6 @@ MammalMeat beef
 MammalMeat bresaola
 MammalMeat buendnerfleisch
 MammalMeat cabanossi
-MammalMeat cervelat
-MammalMeat chorizo
 MammalMeat coppa
 MammalMeat gaems
 MammalMeat gams
@@ -1804,7 +1802,6 @@ MammalMeat landjaeger
 MammalMeat mett
 MammalMeat mettorte
 MammalMeat milchlamm
-MammalMeat mortadella
 MammalMeat nduja
 MammalMeat ochse
 MammalMeat pastrami
@@ -2446,7 +2443,6 @@ Nightshades chiliflocken
 Nightshades chilipulver
 Nightshades chilli
 Nightshades chipotle
-Nightshades chorizo
 Nightshades datteltomate
 Nightshades edelsuess
 Nightshades erdaepfel
@@ -2568,7 +2564,6 @@ Cashew cashewaroma
 
 ## open: No substitute fixes Pork for these entries yet.
 Pork cabanossi
-Pork chorizo
 Pork coppa
 Pork griebenschmalz
 Pork hackepeter
@@ -2578,7 +2573,6 @@ Pork rippli
 Pork lachsschinken
 Pork mett
 Pork mettorte
-Pork mortadella
 Pork nduja
 Pork salsiccia
 Pork schinken
