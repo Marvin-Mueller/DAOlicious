@@ -21,4 +21,7 @@ test('The person page leads to the foods, sorted by tab, and a food to its check
   await expect(cream.locator('.row__meta')).toHaveText('Laktose');
   await cream.click();
   await expect(page.locator('#ingredient-check-title')).toContainText(/Sahne|Rahm/);
+  // The check answers for the person whose list it was, not for "Today for".
+  await expect(page).toHaveURL(/person=/);
+  await expect(page.locator('.ingredient-check__people > li')).toHaveCount(1);
 });

@@ -61,6 +61,14 @@ public sealed class IngredientCatalogTests
     public void Find_TooShortOrUnknown_IsNull(string? typed) =>
         Assert.Null(IngredientCatalog.Find(Index, typed));
 
+    [Theory]
+    [InlineData("ei", "ei")]
+    [InlineData("tomate", "tomate")]
+    [InlineData("tomaten", null)]
+    [InlineData("", null)]
+    public void Named_TakesTheExactName_HoweverShort(string name, string? expected) =>
+        Assert.Equal(expected, IngredientCatalog.Named(Index, name)?.CanonicalName);
+
     [Fact]
     public void Find_InAnotherLanguage_ShowsTranslatedNames()
     {

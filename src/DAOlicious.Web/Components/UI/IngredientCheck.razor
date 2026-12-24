@@ -2,6 +2,7 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Articles
 @inject IIngredientCatalog Catalog
+@inject ProfileStore Store
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
 
@@ -38,7 +39,7 @@
         @* One sheet per substitute, also when it is the answer for several people. *@
         @foreach (var sub in _advice.Select(a => a.Advice.Substitution).OfType<SubstitutionDto>().Where(s => !s.LabelCheck).DistinctBy(s => s.ToDisplay))
         {
-            <SubstituteSheet Flag="_advice[0].Advice.Flag" Sub="sub" People="Audience.People" Id="@SubstituteText.SheetId("check", _advice[0].Advice.Flag, sub)" />
+            <SubstituteSheet Flag="_advice[0].Advice.Flag" Sub="sub" People="_people" Id="@SubstituteText.SheetId("check", _advice[0].Advice.Flag, sub)" />
         }
         <ArticleLinks Topics="@ArticleTopics.ForAdvice(_advice.Select(a => a.Advice))" />
         <p class="hint ingredient-check__hint">@T["Ingredient.Hint"]</p>
@@ -51,6 +52,16 @@
 
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
 
+    /// <summary>Asked for this person only, from their list of foods; otherwise for "Today for".</summary>
+    [SupplyParameterFromQuery(Name = PersonParam)] private string? PersonId { get; set; }
+
+    private const string PersonParam = "person";
+
+    /// <summary>The recipe search with the check of one food for one person.</summary>
+    internal static string Url(string canonicalName, string personId) =>
+        $"/?q={Uri.EscapeDataString(canonicalName)}&{PersonParam}={Uri.EscapeDataString(personId)}";
+
+    private IReadOnlyList<PersonProfile> _people = [];
     private IngredientInfo? _ingredient;
     private IReadOnlyList<(PersonProfile Person, IngredientAdvice Advice)> _advice = [];
 
@@ -66,9 +77,13 @@
         try
         {
             // Recipes in the trash do not count, like on the list.
-            _ingredient = Catalog.FindIngredient(Query, T.Language.Content, Extras.DeletedIds());
+            var asked = PersonId is { Length: > 0 } id ? Store.GetAll().FirstOrDefault(p => p.Id == id) : null;
+            _people = asked is null ? Audience.People : [asked];
+            // The list of foods names the ingredient itself, also one too short to be looked up while typing.
+            _ingredient = (asked is null ? null : IngredientCatalog.Named(Catalog.Ingredients(Extras.DeletedIds()), Query, T.Language.Content))
+                ?? Catalog.FindIngredient(Query, T.Language.Content, Extras.DeletedIds());
             _advice = _ingredient is { } found
-                ? [.. Audience.People.Select(p => (p, IngredientCatalog.AdviceFor(found, p.Settings)))]
+                ? [.. _people.Select(p => (p, IngredientCatalog.AdviceFor(found, p.Settings)))]
                 : [];
         }
         catch (Exception ex)

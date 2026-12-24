@@ -16,7 +16,7 @@ rating comes closer to a changed copy of the list.
   ingredient check. A food that only a rating list knows never appears, also not as a filler for
   a household with few recipes.
 - It shows the **conclusion for one person** (their settings and own experience applied) and one
-  word per reason ("Histamin"). It never shows the list's level, its notes or how a food acts
+  word per reason ("Histamin"), or what to do about it ("test carefully"). It never shows the list's level, its notes or how a food acts
   (high in histamine, releases it, blocks DAO); names are the recipes' own wording, not the
   list's entries.
 - It is a page **behind sign-in**. No export, print view, share link or API route gives the

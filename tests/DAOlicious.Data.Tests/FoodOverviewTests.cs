@@ -90,6 +90,21 @@ public sealed class FoodOverviewTests
         Assert.Equal(FoodFit.Unchecked, Assert.Single(For(Histamine, Flag("kapern") with { Gap = gap })).Fit);
 
     [Fact]
+    public void Gap_ToleratedUpToAnAmount_NamesTheAmount()
+    {
+        var settings = Histamine with { Tolerated = ["kapern"], ToleratedUpTo = new Dictionary<string, int> { ["kapern"] = 50 } };
+        var capers = Assert.Single(For(settings, Flag("kapern") with { Gap = "histamine" }));
+
+        Assert.Equal(FoodFit.Depends, capers.Fit);
+        Assert.Equal([FoodCondition.UpTo], capers.Conditions);
+        Assert.Equal(50, capers.UpToGrams);
+    }
+
+    [Fact]
+    public void Gap_ToleratedInAnyAmount_IsFine() =>
+        Assert.Equal(FoodFit.Fine, Assert.Single(For(Histamine with { Tolerated = ["kapern"] }, Flag("kapern") with { Gap = "histamine" })).Fit);
+
+    [Fact]
     public void Gap_OfAListThePersonDoesNotNeed_DoesNotCount() =>
         Assert.Equal(FoodFit.Fine, Assert.Single(For(Nothing with { Avoid = FoodTraits.Gluten }, Flag("kapern") with { Gap = "histamine" })).Fit);
 
@@ -100,6 +115,46 @@ public sealed class FoodOverviewTests
 
         Assert.Equal(FoodFit.Unchecked, Assert.Single(FoodOverview.For(index, Nothing with { Avoid = FoodTraits.Gluten })).Fit);
         Assert.Equal(FoodFit.Fine, Assert.Single(FoodOverview.For(index, Nothing)).Fit);
+    }
+
+    [Fact]
+    public void OldRating_ToleratedUpToAnAmount_NamesTheAmount()
+    {
+        var index = IngredientCatalog.Build([([], [Line("weizenmehl")], true)]);
+        var settings = Nothing with { Avoid = FoodTraits.Gluten, Tolerated = ["weizenmehl"], ToleratedUpTo = new Dictionary<string, int> { ["weizenmehl"] = 30 } };
+
+        Assert.Equal([FoodCondition.UpTo], Assert.Single(FoodOverview.For(index, settings)).Conditions);
+    }
+
+    [Fact]
+    public void LineWorseOnHistamine_DoesNotHideTheLactoseOfAnother()
+    {
+        var matured = Flag("käse", "Avoid", contains: ["Milk"]);
+        var soft = Flag("käse", lactose: "High", contains: ["Milk"]);
+
+        foreach (var order in new[] { new[] { matured, soft }, [soft, matured] })
+        {
+            var index = IngredientCatalog.Build(order.Select(f => ((IReadOnlyList<FlaggedIngredientDto>)[f], (IReadOnlyList<RecipeIngredientDto>)[Line("käse")], false)));
+
+            Assert.Equal(FoodFit.Avoid, Assert.Single(FoodOverview.For(index, new IntoleranceSettings(false, true, true))).Fit);
+            Assert.Equal(FoodFit.Avoid, Assert.Single(FoodOverview.For(index, Histamine)).Fit);
+            Assert.Equal(Verdict.Red, IngredientCatalog.AdviceFor(index[0], new IntoleranceSettings(false, true, true)).Verdict);
+            Assert.Equal(Verdict.Red, IngredientCatalog.AdviceFor(index[0], Histamine).Verdict);
+        }
+    }
+
+    [Fact]
+    public void LinesWithDifferentConditions_NameAllOfThem()
+    {
+        var index = IngredientCatalog.Build(
+        [
+            ([Flag("wurst", "Uncertain")], [Line("wurst")], false),
+            ([Flag("wurst", may: ["Gluten"])], [Line("wurst")], false),
+        ]);
+
+        Assert.Equal(
+            [FoodCondition.Label, FoodCondition.Uncertain],
+            Assert.Single(FoodOverview.For(index, Histamine with { Avoid = FoodTraits.Gluten })).Conditions);
     }
 
     [Fact]
@@ -131,4 +186,10 @@ public sealed class FoodOverviewTests
     [InlineData("butter oder margarine")]
     [InlineData("salz und pfeffer")]
     public void CollectiveNamesAndSeveralFoods_StayOut(string name) => Assert.Empty(For(Histamine, Flag(name)));
+
+    [Theory]
+    [InlineData("gemüse allgemein", true)]
+    [InlineData("lauch", false)]
+    public void Groups_AreReportedAsLeftOut(string name, bool expected) =>
+        Assert.Equal(expected, FoodOverview.LeavesOutGroups(IngredientCatalog.Build([([], [Line(name)], false)])));
 }

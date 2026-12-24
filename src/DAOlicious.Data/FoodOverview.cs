@@ -79,28 +79,49 @@ public static class FoodOverview
         ArgumentNullException.ThrowIfNull(settings);
         return [.. index
             .Where(IsSingleFood)
-            .Select(i => Entry(i, settings, language ?? ContentLanguage.Original))
+            .SelectMany(i => IngredientCatalog.FlagsOf(i).Select(f => Entry(i, f, settings, language ?? ContentLanguage.Original)))
             .GroupBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(g => g.MaxBy(e => e.Fit)!)
+            .Select(Strictest)
             .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)];
+    }
+
+    /// <summary>Whether a recipe holds an ingredient its list only knows as a group ("gemüse allgemein"): it is missing from the overview.</summary>
+    public static bool LeavesOutGroups(IReadOnlyList<IngredientInfo> index)
+    {
+        ArgumentNullException.ThrowIfNull(index);
+        return index.Any(IngredientCatalog.IsCollective);
+    }
+
+    /// <summary>The strictest answer; among several that depend, everything that has to hold.</summary>
+    private static FoodEntry Strictest(IEnumerable<FoodEntry> sameName)
+    {
+        List<FoodEntry> entries = [.. sameName];
+        var strictest = entries.MaxBy(e => e.Fit)!;
+        return strictest.Fit != FoodFit.Depends
+            ? strictest
+            : strictest with
+            {
+                Conditions = [.. entries.SelectMany(e => e.Conditions).Distinct().Order()],
+                UpToGrams = entries.Min(e => e.UpToGrams),
+            };
     }
 
     private static bool IsSingleFood(IngredientInfo info) =>
         IngredientCatalog.IsFoodName(info)
         && !SeveralFoods.Any(s => info.CanonicalName.Contains(s, StringComparison.OrdinalIgnoreCase));
 
-    private static FoodEntry Entry(IngredientInfo info, IntoleranceSettings settings, ContentLanguage language)
+    private static FoodEntry Entry(IngredientInfo info, FlaggedIngredientDto flag, IntoleranceSettings settings, ContentLanguage language)
     {
-        var flag = IngredientCatalog.FlagOf(info);
         // The stored flag comes from one line of one recipe: its amount and cooking say nothing about the food.
         var food = RecipeEvaluation.ToDomain(flag) with { Doses = null, Grams = null, Heat = HeatState.Unknown };
         var upTo = settings.UpToFor(info.CanonicalName);
         var (fit, conditions) = Classify(food, settings, upTo);
-        if (fit != FoodFit.Avoid
-            && (KnowledgeGapRule.Counts(food with { Grams = upTo }, settings)
-                || (info.LegacyOnly && !settings.Tolerates(info.CanonicalName, upTo) && RecipeEvaluation.NeedsFullFlags([settings]))))
+        if (fit != FoodFit.Avoid && IsOpen(null))
         {
-            (fit, conditions) = (FoodFit.Unchecked, []);
+            // Their own experience closes the gap only up to the amount they know.
+            var stillOpen = IsOpen(upTo);
+            fit = stillOpen ? FoodFit.Unchecked : FoodFit.Depends;
+            conditions = stillOpen ? [] : [.. conditions.Append(FoodCondition.UpTo).Distinct().Order()];
         }
 
         return new FoodEntry(
@@ -113,6 +134,12 @@ public static class FoodOverview
             fit == FoodFit.Avoid ? VerdictRule.ConcernsFor(food, [settings]) : null,
             fit == FoodFit.Fine && VerdictRule.IsLiftedByOwnExperience(food, [settings]),
             flag);
+
+        bool IsOpen(int? grams)
+        {
+            return KnowledgeGapRule.Counts(food with { Grams = grams }, settings)
+                || (info.LegacyOnly && !settings.Tolerates(info.CanonicalName, grams) && RecipeEvaluation.NeedsFullFlags([settings]));
+        }
     }
 
     /// <summary>

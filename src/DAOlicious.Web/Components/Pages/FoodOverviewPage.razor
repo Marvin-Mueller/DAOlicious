@@ -58,6 +58,10 @@ else
         </SectionFold>
     }
     <p class="hint foods__hint">@T["Foods.Hint"]</p>
+    @if (_groupsLeftOut)
+    {
+        <p class="hint">@T["Foods.GroupsLeftOut"]</p>
+    }
 }
 </div>
 
@@ -75,6 +79,7 @@ else
     private FoodFit _tab;
     private bool _failed;
     private bool _few;
+    private bool _groupsLeftOut;
     private IReadOnlyList<FoodEntry> _foods = [];
     private IReadOnlyList<(string Key, string Title, IReadOnlyList<FoodEntry> Foods)> _shown = [];
 
@@ -105,7 +110,9 @@ else
         try
         {
             // Recipes in the trash do not count, like in the ingredient check.
-            _foods = FoodOverview.For(Catalog.Ingredients(Extras.DeletedIds()), _person.Settings, T.Language.Content);
+            var index = Catalog.Ingredients(Extras.DeletedIds());
+            _groupsLeftOut = FoodOverview.LeavesOutGroups(index);
+            _foods = FoodOverview.For(index, _person.Settings, T.Language.Content);
         }
         catch (Exception ex)
         {
@@ -144,7 +151,7 @@ else
     private RenderFragment Row(FoodEntry food) => __builder =>
     {
         var note = Note(food);
-        <a href="/?q=@Uri.EscapeDataString(food.CanonicalName)" class="row row--compact">
+        <a href="@IngredientCheck.Url(food.CanonicalName, Id)" class="row row--compact">
             <span class="row__body">
                 <span class="row__title">@food.Name</span>
                 @if (note is not null)
