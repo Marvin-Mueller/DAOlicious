@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Only one ingest process runs at a time, also right after a start (ADR 0003).</summary>
+/// <summary>The import queue and the demo setup never run an ingest process at the same time (ADR 0003).</summary>
 public sealed class IngestTurnTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("ingest-turn").FullName;
@@ -62,15 +62,8 @@ public sealed class IngestTurnTests : IDisposable
         }
 
         var log = new Messages();
-        var home = new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
-        using var demo = new AgentDemoHousehold(
-            new HouseholdRegistry(home),
-            _jobs,
-            Options.Create(new RecipeImportOptions { PythonPath = "/bin/false", WorkingDirectory = _dir }),
-            Options.Create(new AgentDemoOptions { Enabled = true, DelaySeconds = 0 }),
-            new Env(),
-            TimeProvider.System,
-            log);
+        var home = Home();
+        using var demo = Demo(home, "/bin/false", log, static () => null);
         var turn = await _jobs.TakeTurnAsync(CancellationToken.None);
 
         await demo.StartAsync(CancellationToken.None);
@@ -83,6 +76,55 @@ public sealed class IngestTurnTests : IDisposable
         Assert.Contains("exit 1", Assert.Single(log.All), StringComparison.Ordinal);
         using var next = await _jobs.TakeTurnAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
     }
+
+    [Theory]
+    [InlineData(1, 2)] // memory is free again: the second attempt runs to its end
+    [InlineData(AgentDemoHousehold.MaxAttempts, AgentDemoHousehold.MaxAttempts)] // it stays low: no endless loop
+    public async Task DemoHousehold_TriesAgainAfterAStopForLowMemory(int lowAttempts, int attempts)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return; // needs a shell script in place of Python
+        }
+
+        // Hangs until the guard stops it, once memory is free again it fails by itself.
+        var started = Path.Combine(_dir, "started");
+        var python = Path.Combine(_dir, "python");
+        await File.WriteAllTextAsync(
+            python,
+            $"#!/bin/sh\necho x >> '{started}'\n[ $(wc -l < '{started}') -gt {lowAttempts} ] && exit 7\nexec sleep 60\n");
+        File.SetUnixFileMode(python, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var log = new Messages();
+        using var demo = Demo(
+            Home(),
+            python,
+            log,
+            () => File.Exists(started) && File.ReadAllLines(started).Length <= lowAttempts ? 0 : MemoryGuard.MinAvailableBytes);
+
+        await demo.StartAsync(CancellationToken.None);
+        await demo.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.Equal(attempts, (await File.ReadAllLinesAsync(started)).Length);
+        Assert.Equal(lowAttempts, log.All.Count(static m => m.Contains("short of memory", StringComparison.Ordinal)));
+        Assert.Equal(attempts > lowAttempts, log.All[^1].Contains("exit 7", StringComparison.Ordinal));
+        using var next = await _jobs.TakeTurnAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    private HouseholdStores Home() => new(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
+
+    private AgentDemoHousehold Demo(HouseholdStores home, string python, Messages log, Func<long?> availableBytes) =>
+        new(
+            new HouseholdRegistry(home),
+            _jobs,
+            Options.Create(new RecipeImportOptions { PythonPath = python, WorkingDirectory = _dir }),
+            Options.Create(new AgentDemoOptions { Enabled = true, DelaySeconds = 0 }),
+            new Env(),
+            TimeProvider.System,
+            log)
+        {
+            Memory = new MemoryGuard(availableBytes, TimeSpan.FromMilliseconds(10)),
+            RetryAfter = TimeSpan.Zero,
+        };
 
     private static async Task WaitUntilAsync(Func<bool> done)
     {

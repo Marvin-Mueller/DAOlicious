@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Runs the production image with the server's memory, uses it, and fails when an import
-needs too much (ADR 0009). Such an import once hung the app:
+"""Runs the production image with the server's memory, uses it, and fails when the setup of the
+demo household or an import needs too much (ADR 0009). Such an import once hung the app:
 every test had passed.
 
     scripts/memory-check.py IMAGE               the memory check
@@ -123,6 +123,14 @@ def token(page: str) -> str:
     return html.unescape(found[1])
 
 
+def demo_household_ready() -> bool:
+    """The app sets it up by itself soon after a start (AgentDemoHousehold); imports wait for it."""
+    log = docker("logs", NAME)
+    if failed := re.search(r"Agent demo household not set up: [^\n]*", log):
+        sys.exit(f"::error::{failed[0]}")
+    return "Agent demo household ready" in log
+
+
 def save_recipe(number: int) -> None:
     """Writes a recipe by hand and saves it: Python and the scorer start next to the app."""
     _, page = get("/import")
@@ -194,6 +202,8 @@ def main() -> None:
         with ThreadPoolExecutor(4) as people:
             list(people.map(get, PAGES * 6))
         idle = usage.read()
+        wait_for("The demo household", 150, demo_household_ready)
+        demo = usage.peak
         with ThreadPoolExecutor(1) as person:
             for number in range(3):
                 reading = person.submit(lambda: [get(page) for page in PAGES])
@@ -201,8 +211,9 @@ def main() -> None:
                 reading.result()
 
         print(
-            f"The app holds {idle} MB after {len(PAGES) * 6} pages and {usage.peak} MB with an "
-            f"import at the worst moment (allowed: {MAX_USED_MB} of {SERVER_MB})."
+            f"The app holds {idle} MB after {len(PAGES) * 6} pages, {demo} MB at the worst moment "
+            f"until the demo household is ready and {usage.peak} MB at the worst moment of the whole "
+            f"check, imports included (allowed: {MAX_USED_MB} of {SERVER_MB})."
         )
         if status()["startedAt"] != started:
             sys.exit("::error::The app restarted during the check: out of memory.")
