@@ -163,9 +163,7 @@ def build_recipe_dict(
             {
                 "raw": p.raw,
                 # Only the rating needs the settled name: title and steps say "Hörnchen".
-                "canonical_name": settle_crescent(
-                    p.name, p.raw, p.amount, p.unit, recipe_title, instructions
-                ),
+                "canonical_name": settle_crescent(p, recipe_title, instructions),
                 "amount": p.amount,
                 "unit": p.unit,
                 "role": role,

@@ -654,6 +654,8 @@
     { "key": "staengel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "afterOf": "stange", "alternativesOf": "stange" },
     { "key": "staengchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "afterOf": "stange", "alternativesOf": "stange" },
     { "key": "staenglein", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "afterOf": "stange", "alternativesOf": "stange" },
+    { "key": "gebaeckecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "alternativesOf": "ecke" },
+    { "key": "gebaeckstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "alternativesOf": "stange" },
     // Neither coconut nor poppy seed has an entry the "after" lists above could name (unknown-dishes-rest).
     { "key": "kokosecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Shortcrust with a coconut layer, often dipped in chocolate",
       "alternatives": [ { "toDisplay": "Glutenfreie Kokosecken", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Fructans"], "note": "Selbst gebacken: Teig aus glutenfreier Mehlmischung, er bricht leichter als gewohnt. Die Füllung bleibt." },

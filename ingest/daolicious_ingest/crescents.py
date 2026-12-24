@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from daolicious_ingest.parse_ingredients import ParsedIngredient
 from daolicious_ingest.step_sentences import all_sentences
 
 CRESCENT = "hörnchen"
@@ -29,17 +30,10 @@ _PASTRY_HANDLED = re.compile(r"aufschneid|aufgeschnitt|waag(?:e)?recht|aufback|a
 _MOST_PIECES = 24
 
 
-def settle(  # noqa: PLR0913 -- the parts of one line and of its recipe
-    name: str,
-    raw: str,
-    amount: float | None,
-    unit: str | None,
-    title: str,
-    instructions: Sequence[str],
-) -> str:
+def settle(line: ParsedIngredient, title: str, instructions: Sequence[str]) -> str:
     """The name of a "Hörnchen" line as the recipe settles it, any other name as it is."""
-    if name != CRESCENT or _POTATO.search(raw.lower()):
-        return name
+    if line.name != CRESCENT or _POTATO.search(line.raw.lower()):
+        return line.name
     sentences = [s for s in all_sentences(instructions) if _NAMED.search(s)]
     everything = " ".join([title.lower(), *all_sentences(instructions)])
     may_be_potatoes = _POTATO.search(everything) is not None
@@ -47,7 +41,7 @@ def settle(  # noqa: PLR0913 -- the parts of one line and of its recipe
         _PASTA_COOKED.search(s) or (_BOILED.search(s) and not may_be_potatoes) for s in sentences
     )
     pastry = any(_PASTRY_HANDLED.search(s) for s in sentences) or (
-        unit in (None, "stück") and amount is not None and amount <= _MOST_PIECES
+        line.unit in (None, "stück") and line.amount is not None and line.amount <= _MOST_PIECES
     )
     if pasta:
         # Cooked and cut open: the signs disagree, so nothing is settled.

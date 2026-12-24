@@ -88,15 +88,16 @@ public class PastrySwapTests
     [InlineData("glutenfreie Muffins ohne Weizenstärke")]
     public void OtherGlutenFreeFood_HoldsNoWheat(string ingredient)
     {
-        var line = Kb.LookupProfile(ingredient, ingredient)!;
+        var line = Kb.LookupProfile(ingredient, ingredient);
 
-        Assert.False((line.Contains | line.MayContain).HasFlag(FoodTraits.Wheat));
+        // A checked food without any trait has no profile in the demo list.
+        Assert.False(line is not null && (line.Contains | line.MayContain).HasFlag(FoodTraits.Wheat));
     }
 
     private static Substitution? SwapFor(string ingredient, FoodTraits avoid, string? raw = null)
     {
         var settings = new IntoleranceSettings(false, false, true) with { Avoid = avoid };
-        var line = new RecipeIngredient(raw ?? "4 " + ingredient, ingredient, null, StructuralRole.Supporting, CookingContext.Any);
+        var line = new RecipeIngredient(raw ?? $"4 {ingredient}", ingredient, null, StructuralRole.Supporting, CookingContext.Any);
         return VerdictRule.ChooseSubstitution(new RecipeScorer(Kb, Kb).Score([line], settings).Flags.Single(), [settings]);
     }
 }
