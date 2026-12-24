@@ -3,7 +3,8 @@
 // about every 150 ms: with the native BarcodeDetector where the browser has one, otherwise
 // with the self-hosted ZXing reader in /lib/barcode/ (loaded only now, never from a CDN).
 // The image never leaves the phone: only the number goes into the form, which is submitted
-// like a typed one. The stream stops when the sheet closes, the page hides or a code is read.
+// like a typed one. The stream stops when the sheet closes, the page hides or a code is sent;
+// it goes on when the code could not be sent (no connection).
 // Without a camera (denied, none, insecure context) only the number field shows.
 (() => {
     const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
@@ -17,6 +18,9 @@
     // fires both `toggle` and `enhancedload`, so two starts overlap).
     let generation = 0;
     let startingFor = null;
+    // The code last read by the camera. A code that could not be sent is still in the picture:
+    // it must not be tried again with every frame, only once the connection is back.
+    let tried = null;
 
     const sheet = () => document.querySelector('[data-scan-sheet]');
 
@@ -78,8 +82,9 @@
         };
     };
 
+    // The submit listener below stops the camera, but only for a submit that is really sent.
     const submit = (form, code) => {
-        stop();
+        tried = code;
         const input = form.querySelector('input[name="code"]');
         input.value = code;
         navigator.vibrate?.(30);
@@ -93,10 +98,8 @@
                 const [hit] = await detect(video);
                 // Stopped while this frame was read (another product was tapped): its code comes too late.
                 if (mine !== generation) return;
-                if (hit && /^\d{8,14}$/.test(hit.text)) {
-                    submit(form, hit.upce ? upceToUpca(hit.text) : hit.text);
-                    return;
-                }
+                const code = hit?.upce ? upceToUpca(hit.text) : hit?.text;
+                if (code !== tried && /^\d{8,14}$/.test(code)) submit(form, code);
             } catch { /* a frame that cannot be read: try the next one */ }
             if (stream && mine === generation) scanLoop(video, form, mine);
         }, intervalMs);
@@ -126,11 +129,14 @@
         return copy;
     };
 
+    const showConnection = () =>
+        sheet()?.querySelector('[data-scan-offline]')?.toggleAttribute('hidden', navigator.onLine);
+
     const start = async el => {
         const view = el.querySelector('[data-scan-view]');
         const form = el.querySelector('[data-scan-form]');
         const noCamera = el.querySelector('[data-scan-nocam]');
-        el.querySelector('[data-scan-offline]')?.toggleAttribute('hidden', navigator.onLine);
+        showConnection();
         if (!view || !form) return;
         if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
             if (noCamera) noCamera.hidden = false;
@@ -184,6 +190,7 @@
             return;
         }
         stop();
+        tried = null;
         // An in-place re-render closes and reopens the sheet in one go: only a sheet that is
         // still closed afterwards was closed by the person.
         setTimeout(() => {
@@ -195,7 +202,17 @@
         }, 0);
     }, true);
 
-    document.addEventListener('submit', e => { if (e.target.matches?.('[data-scan-form], [data-scan-recent]')) stop(); }, true);
+    // js/app.js listens before this script and has already prevented a submit it does not send.
+    document.addEventListener('submit', e => {
+        if (!e.defaultPrevented && e.target.matches?.('[data-scan-form], [data-scan-recent]')) stop();
+    }, true);
+    // Sent, but the server was not reached: the sheet stays on its camera step.
+    window.addEventListener('dao:failed', () => {
+        const el = openCameraSheet();
+        if (el) start(el);
+    });
+    window.addEventListener('offline', showConnection);
+    window.addEventListener('online', () => { tried = null; showConnection(); });
     // Hidden (app switched, screen off): free the camera. Visible again with the sheet still
     // on its camera step: start it again, so the viewport does not stay black.
     document.addEventListener('visibilitychange', () => {
@@ -205,6 +222,7 @@
     });
     // After an in-place re-render the sheet may already be open with a fresh camera step.
     window.Blazor?.addEventListener('enhancedload', () => {
+        tried = null;
         const el = openCameraSheet();
         if (el) start(el);
         else if (!sheet()?.querySelector('[data-scan-view]')) stop();

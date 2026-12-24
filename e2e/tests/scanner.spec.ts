@@ -267,3 +267,84 @@ test('Check a product: tapping a product checked before stops the camera', async
   await expect.poll(() => liveTracks(page)).toBe(0);
   expect(await page.evaluate(() => (window as unknown as { reader: { checks: number } }).reader.checks)).toBe(1);
 });
+
+// A stand-in barcode reader next to the stand-in camera: it finds what the test holds in front of it.
+type HeldCode = { held: string | null; submits: number };
+const fakeReader = () => {
+  const reader: HeldCode = { held: null, submits: 0 };
+  Object.assign(window, { reader, BarcodeDetector: class {
+    static getSupportedFormats = async () => ['ean_13'];
+    detect = async () => (reader.held ? [{ rawValue: reader.held, format: 'ean_13' }] : []);
+  } });
+  window.addEventListener('submit', () => { reader.submits++; }, true);
+};
+const holdUp = (page: import('@playwright/test').Page, code: string) =>
+  page.evaluate(held => { (window as unknown as { reader: HeldCode }).reader.held = held; }, code);
+const submits = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => (window as unknown as { reader: HeldCode }).reader.submits);
+
+test('Check a product: without a connection the camera goes on, and the code is sent once it is back', { tag: '@ingest' }, async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
+  await page.goto('/shopping?scan=1');
+  const sheet = page.locator('#scan');
+  const field = sheet.getByLabel('Oder Nummer eintippen');
+  await field.fill('2000000000046');
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+
+  await page.addInitScript(fakeCamera);
+  await page.addInitScript(fakeReader);
+  await page.goto('/shopping?scan=1');
+  const view = sheet.locator('[data-scan-view]');
+  const hint = sheet.getByText('Ohne Verbindung kann ich keine Produkte nachschlagen.');
+  await expect(view).toBeVisible();
+  await expect(hint).toBeHidden();
+
+  // The connection goes while the sheet is open: a tapped row and a typed number are not sent.
+  await context.setOffline(true);
+  await expect(hint).toBeVisible();
+  await sheet.locator('.scan-recent button[value="2000000000046"]').click();
+  await expect(page.locator('.notice--client')).toBeVisible();
+  expect(await liveTracks(page)).toBe(1);
+  await field.fill('2000000000022');
+  await sheet.getByRole('button', { name: 'Prüfen', exact: true }).click();
+  await expect.poll(() => submits(page)).toBe(2);
+  expect(await liveTracks(page)).toBe(1);
+
+  // A code read by the camera is tried once, not with every frame, and stays in the field.
+  await holdUp(page, '2000000000015');
+  await expect(field).toHaveValue('2000000000015');
+  await page.waitForTimeout(800);
+  expect(await submits(page)).toBe(3);
+  expect(await liveTracks(page)).toBe(1);
+  await expect(view).toBeVisible();
+
+  // Back online with the package still in front of the camera: the answer comes by itself.
+  await context.setOffline(false);
+  await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  expect(await submits(page)).toBe(4);
+});
+
+test('Check a product: a check the server never answered gives the camera back', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  await page.addInitScript(fakeCamera);
+  await page.addInitScript(fakeReader);
+  await page.goto('/shopping?scan=1');
+  const sheet = page.locator('#scan');
+  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+
+  // Held back for good; the app gives up after this form's own time instead of 10 seconds.
+  await page.context().route('**/shopping/check-product', () => {});
+  await sheet.locator('[data-scan-form]').evaluate((form: HTMLFormElement) => { form.dataset.busyTimeout = '500'; });
+  await holdUp(page, '2000000000015');
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  await expect(page.locator('.notice--client')).toBeVisible();
+  await expect.poll(() => liveTracks(page)).toBe(1);
+  // The same code is still in the picture: no endless round of tries.
+  await page.waitForTimeout(800);
+  expect(await submits(page)).toBe(1);
+  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+});
