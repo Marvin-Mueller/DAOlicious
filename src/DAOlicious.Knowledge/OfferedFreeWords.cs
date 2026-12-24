@@ -124,7 +124,7 @@ internal static partial class OfferedFreeWords
     /// to what may be left out is open, and an offer to leave it out means that the recipe has it. So it is read as
     /// "mit oder ohne Haut" too: "Reis (evtl. ohne Butter)" may hold butter, which nothing else on the line says.
     /// </summary>
-    public static IEnumerable<(string Name, string Line)> WithCertainExclusions(string canonicalName, string rawText) =>
+    public static IEnumerable<(string Name, string Line)> OtherReadings(string canonicalName, string rawText) =>
         !OfferedExclusionRegex().IsMatch(rawText) && !OfferedExclusionRegex().IsMatch(canonicalName) ? [] :
         [
             (InFrontOfOhneRegex().Replace(canonicalName, " "), InFrontOfOhneRegex().Replace(rawText, m => WithCutOff(m, " ", CutOffIn(canonicalName)))),
