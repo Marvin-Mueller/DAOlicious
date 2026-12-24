@@ -1,0 +1,47 @@
+# 0094: New recipes are found at night, from portals whose terms allow it
+
+- Status: accepted
+- Date: 2026-12-24
+- Feature: [features/discover.md](../features/discover.md)
+
+## Context
+
+The app only knows recipes somebody brought in. It should also find some by itself and show in
+the morning what suits everybody. That is the first time the app visits a portal without a
+person having pasted a link, so the bar is higher than for an import: what the portal's terms
+say counts, not only its robots.txt.
+
+## Which portals (terms read on 2026-12-24)
+
+| Portal | Terms | Used |
+|---|---|---|
+| Fooby | Content may not be copied or used without permission, saving for private, non-commercial use is allowed; nothing on automated reading. robots.txt allows recipe pages and the sitemap, crawl delay 10 s | yes |
+| Betty Bossi | Private use only; copying and linking need prior written consent | no, only with that consent |
+| Chefkoch | Forbids automated reading and building own search services from it (clause 5.1) | no |
+| GuteKueche (.at, .ch) | Collections and links need written consent | no |
+| Migusto, Swissmilk | Terms could not be read or do not settle it | no |
+
+A portal joins `PORTALS` in `discover.py` only after its terms were read and this table has its row.
+
+## Decision
+
+1. **A few pages a night.** At most six recipe pages, the portal's crawl delay (at least 10 s)
+   between requests, no page twice. Newly published ones first, then a random draw.
+2. **Nothing of the recipe is kept but what a link needs.** The table `discoveries` holds title,
+   address, time and the rating; of the lines only canonical name and role. No line as written, no
+   steps, no picture. Rows leave after seven days.
+3. **A table of its own**, not recipes with a mark: every reader of `recipes` would otherwise have
+   to know about recipes nobody has.
+4. **Rated at ingest, compared at runtime** like every recipe (ADR 0001). A tap runs the normal
+   import, which rates again with the rules of that day.
+5. **In the import queue**, one job at a time (ADR 0003): the search never runs next to an import.
+   An import started meanwhile waits for it, a minute or two.
+6. **The machine is not kept awake for it.** It sleeps without requests; a night it slept through
+   is made up for when it next wakes.
+7. **Off by default** (`Daolicious:Ingest:DiscoverRecipes`), on in `fly.toml`: whoever runs their
+   own copy decides for themselves whether it visits a portal.
+
+## Consequences
+
+- One portal in German for now; titles stay German in every language.
+- The terms can change: whoever adds a portal or hears of a change reads them again.

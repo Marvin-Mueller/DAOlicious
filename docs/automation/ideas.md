@@ -77,7 +77,7 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
-- None right now.
+- `discover-recipes`: new recipes found at night ([features/discover.md](../features/discover.md)).
 
 ## Core track (about 70 % of the feature work)
 

@@ -77,6 +77,15 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
+    public Task<ImportOutcome> DiscoverAsync(DateOnly day, CancellationToken ct)
+    {
+        var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
+        return RunPipelineAsync(
+            pythonPath, workingDir, BuildDiscoverArgumentList(dbPath, day),
+            _options.RefreshTimeoutSeconds, new TextRef("Import.RefreshDone"), progress: null, ct, background: true);
+    }
+
+    /// <inheritdoc />
     public async Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct)
     {
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
@@ -347,6 +356,10 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     /// <summary>Argument list for re-rating outdated rows: <c>-m daolicious_ingest.rerate --db dbPath</c>.</summary>
     internal static IReadOnlyList<string> BuildReevaluateArgumentList(string dbPath) =>
         ["-m", "daolicious_ingest.rerate", "--db", dbPath];
+
+    /// <summary>Argument list for the nightly search: <c>-m daolicious_ingest.discover --db dbPath --day 2026-12-24</c>.</summary>
+    internal static IReadOnlyList<string> BuildDiscoverArgumentList(string dbPath, DateOnly day) =>
+        ["-m", "daolicious_ingest.discover", "--db", dbPath, "--day", day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)];
 
     // ------------------------------------------------------------------
     // Private helpers

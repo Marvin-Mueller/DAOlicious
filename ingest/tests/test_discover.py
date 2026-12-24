@@ -1,0 +1,251 @@
+"""The nightly search for new recipes (ADR 0094): no network, no scorer process."""
+
+from __future__ import annotations
+
+import gzip
+import io
+import sqlite3
+from email.message import Message
+from typing import Any
+from urllib.error import HTTPError
+
+import pytest
+
+from daolicious_ingest import discover as module
+from daolicious_ingest import scrape_web
+from daolicious_ingest.discover import (
+    PAGES_PER_NIGHT,
+    PORTALS,
+    Net,
+    discover,
+    pick,
+    recipe_addresses,
+)
+from daolicious_ingest.scrape_web import recipe_id_for_url
+from daolicious_ingest.write_db import create_schema
+
+DAY = "2026-12-24"
+ROBOTS = "User-agent: *\nCrawl-delay: 10\nDisallow: /*.rss\n"
+
+
+def _url(number: int) -> str:
+    return f"https://fooby.ch/de/rezepte/{number}/gericht-{number}"
+
+
+def _sitemap(*numbers: int) -> str:
+    other = "<url><loc>https://fooby.ch/fr/recettes/1/plat</loc></url>"
+    return other + "".join(f"<url><loc>{_url(n)}</loc></url>" for n in numbers)
+
+
+class Web:
+    """A portal that notes what was asked of it."""
+
+    def __init__(self, *numbers: int, robots: str = ROBOTS) -> None:
+        self.robots = robots
+        self.sitemap = _sitemap(*numbers)
+        self.scraped: list[str] = []
+        self.waits: list[float] = []
+        self.broken: dict[str, Exception] = {}
+
+    def fetch(self, url: str, _max_bytes: int) -> str:
+        return self.robots if url.endswith("robots.txt") else self.sitemap
+
+    def scrape(self, url: str, allowed: Any) -> dict[str, Any]:
+        assert allowed(url)
+        self.scraped.append(url)
+        if url in self.broken:
+            raise self.broken[url]
+        return {
+            "title": "Kartoffelsuppe",
+            "source_url": url,
+            "ingredients": ["500 g Kartoffeln", "1 Zwiebel"],
+            "instructions": "Kartoffeln kochen.",
+        }
+
+
+def _score(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {**r, "flags": [{"display_name": "Zwiebel"}], "flags_version": 11, "total_time_minutes": 30}
+        for r in recipes
+    ]
+
+
+def _run(conn: sqlite3.Connection, web: Web, day: str = DAY) -> int:
+    net = Net(web.fetch, web.scrape, web.waits.append)
+    return discover(conn, day, net=net, score_many=_score)
+
+
+@pytest.fixture
+def conn():
+    connection = sqlite3.connect(":memory:")
+    create_schema(connection)
+    connection.commit()
+    yield connection
+    connection.close()
+
+
+def test_a_night_stores_rated_finds_without_the_recipe_text(conn):
+    web = Web(1, 2)
+
+    assert _run(conn, web) == 2
+
+    rows = conn.execute("SELECT * FROM discoveries").fetchall()
+    assert {row[1] for row in rows} == {_url(1), _url(2)}
+    assert "500 g" not in str(rows)
+    assert "kochen" not in str(rows)
+    assert conn.execute("SELECT COUNT(*) FROM recipes").fetchone() == (0,)
+
+
+def test_a_night_reads_few_pages_and_waits_before_each(conn):
+    web = Web(*range(1, 50))
+
+    _run(conn, web)
+
+    assert len(web.scraped) == PAGES_PER_NIGHT
+    assert web.waits == [10.0] * (PAGES_PER_NIGHT + 1)
+
+
+def test_a_longer_crawl_delay_is_obeyed(conn):
+    web = Web(1, robots="User-agent: *\nCrawl-delay: 25\n")
+
+    _run(conn, web)
+
+    assert set(web.waits) == {25.0}
+
+
+def test_the_same_day_runs_once(conn):
+    _run(conn, Web(1))
+    again = Web(2)
+
+    assert _run(conn, again) == 0
+    assert again.scraped == []
+
+
+def test_a_page_is_never_read_twice(conn):
+    _run(conn, Web(1, 2))
+    later = Web(1, 2, 3)
+
+    _run(conn, later, "2026-12-25")
+
+    assert later.scraped == [_url(3)]
+
+
+def test_a_recipe_somebody_has_is_not_read(conn):
+    conn.execute(
+        "INSERT INTO recipes (id, title, source_url, verdict, has_unfixable_core, flags_json,"
+        " ingredients_json, ingested_at) VALUES (?, 't', ?, 0, 0, '[]', '[]', 'x')",
+        (recipe_id_for_url(_url(1)), _url(1)),
+    )
+    web = Web(1)
+
+    assert _run(conn, web) == 0
+    assert web.scraped == []
+
+
+def test_a_page_without_a_recipe_is_done_but_a_busy_server_is_asked_again(conn):
+    web = Web(1, 2)
+    web.broken = {
+        _url(1): ValueError("no recipe"),
+        _url(2): HTTPError(_url(2), 503, "busy", None, None),  # type: ignore[arg-type]
+    }
+    assert _run(conn, web) == 0
+    later = Web(1, 2)
+
+    _run(conn, later, "2026-12-25")
+
+    assert later.scraped == [_url(2)]
+
+
+def test_a_portal_out_of_reach_leaves_the_day_open(conn):
+    web = Web(1)
+
+    def offline(_url: str, _max_bytes: int) -> str:
+        raise OSError("offline")
+
+    with pytest.raises(OSError, match="offline"):
+        discover(conn, DAY, net=Net(offline, web.scrape, web.waits.append), score_many=_score)
+
+    assert _run(conn, web) == 1
+
+
+def test_a_dropped_connection_is_tried_again(conn):
+    web = Web(1)
+    drops = [OSError("reset"), OSError("reset")]
+
+    def flaky(url: str, max_bytes: int) -> str:
+        if drops:
+            raise drops.pop()
+        return web.fetch(url, max_bytes)
+
+    stored = discover(conn, DAY, net=Net(flaky, web.scrape, web.waits.append), score_many=_score)
+
+    assert stored == 1
+    assert web.waits == [10.0] * 4
+
+
+def test_a_forbidden_sitemap_is_not_read(conn):
+    web = Web(1, robots="User-agent: *\nDisallow: /\n")
+
+    assert _run(conn, web) == 0
+    assert web.scraped == []
+
+
+def test_finds_leave_after_a_week(conn):
+    _run(conn, Web(1))
+
+    _run(conn, Web(1), "2026-12-30")
+    assert conn.execute("SELECT COUNT(*) FROM discoveries").fetchone() == (1,)
+
+    _run(conn, Web(1), "2026-12-31")
+    assert conn.execute("SELECT COUNT(*) FROM discoveries").fetchone() == (0,)
+
+
+def test_the_database_is_free_while_the_network_is_asked(conn):
+    web = Web(1, 2, 3)
+
+    def sleep(_seconds: float) -> None:
+        assert not conn.in_transaction
+
+    discover(conn, DAY, net=Net(web.fetch, web.scrape, sleep), score_many=_score)
+
+
+def test_new_recipes_come_first_then_a_draw_that_the_day_decides():
+    addresses = recipe_addresses(PORTALS[0], _sitemap(*range(1, 40)))
+
+    chosen = pick(addresses, 37, lambda _: False, DAY, 6)
+
+    assert chosen[:2] == [_url(39), _url(38)]
+    assert chosen == pick(addresses, 37, lambda _: False, DAY, 6)
+    assert chosen != pick(addresses, 37, lambda _: False, "2026-12-25", 6)
+
+
+def test_the_first_night_draws_from_everything():
+    addresses = recipe_addresses(PORTALS[0], _sitemap(*range(1, 400)))
+
+    assert pick(addresses, 0, lambda _: False, DAY, 6) != [_url(n) for n in range(399, 393, -1)]
+
+
+def test_only_addresses_of_german_recipes_are_taken():
+    assert recipe_addresses(module.PORTALS[0], _sitemap(7)) == {7: _url(7)}
+
+
+@pytest.mark.parametrize("packed", [True, False])
+def test_the_sitemap_is_asked_for_packed_and_read_either_way(monkeypatch, packed):
+    asked = []
+
+    class Opener:
+        def open(self, request, timeout):
+            asked.append(request.get_header("Accept-encoding"))
+            answer = io.BytesIO(gzip.compress(b"<urlset/>") if packed else b"<urlset/>")
+            answer.headers = Message()  # type: ignore[attr-defined]
+            if packed:
+                answer.headers["Content-Encoding"] = "gzip"  # type: ignore[attr-defined]
+            return answer
+
+    monkeypatch.setattr(scrape_web, "ensure_public_host", lambda _url: None)
+    monkeypatch.setattr(scrape_web.urllib.request, "build_opener", lambda *_: Opener())
+
+    assert module.fetch_text("https://fooby.ch/sitemap.xml", 100) == "<urlset/>"
+    assert asked == ["gzip"]
+    with pytest.raises(scrape_web.RecipeNotFoundError, match="larger"):
+        module.fetch_text("https://fooby.ch/sitemap.xml", 5)

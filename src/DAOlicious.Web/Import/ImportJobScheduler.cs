@@ -96,6 +96,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     public ImportJob EnqueueReevaluate() => Enqueue(ImportJobKind.Reevaluate, url: null);
 
     /// <inheritdoc />
+    public ImportJob EnqueueDiscover(DateOnly day) =>
+        EnqueueFor(householdId: null, ImportJobKind.Discover, url: null, day: day);
+
+    /// <inheritdoc />
     public ImportJob EnqueueExtractDraft(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
@@ -296,7 +300,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private ImportJob Enqueue(ImportJobKind kind, string? url, string? draftId = null, string? barcode = null, string? variantOf = null, string? swaps = null, string? variantBase = null, string? ingredient = null, string? homemadeRecipe = null) =>
         EnqueueFor(_household(), kind, url, draftId, barcode, variantOf, swaps, variantBase, ingredient, homemadeRecipe);
 
-    private ImportJob EnqueueFor(string? householdId, ImportJobKind kind, string? url, string? draftId = null, string? barcode = null, string? variantOf = null, string? swaps = null, string? variantBase = null, string? ingredient = null, string? homemadeRecipe = null)
+    private ImportJob EnqueueFor(string? householdId, ImportJobKind kind, string? url, string? draftId = null, string? barcode = null, string? variantOf = null, string? swaps = null, string? variantBase = null, string? ingredient = null, string? homemadeRecipe = null, DateOnly? day = null)
     {
         ImportJob job;
         var household = householdId is Household.HouseholdRegistry.HomeId ? null : householdId;
@@ -320,7 +324,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
                 return existing;
             }
 
-            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode, HouseholdId: household, VariantOf: variantOf, Swaps: swaps, VariantBase: variantBase, Ingredient: ingredient, HomemadeRecipe: homemadeRecipe);
+            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode, HouseholdId: household, VariantOf: variantOf, Swaps: swaps, VariantBase: variantBase, Ingredient: ingredient, HomemadeRecipe: homemadeRecipe, Day: day);
             _jobs[job.Id] = job;
             _completions[job.Id] = new TaskCompletionSource<ImportJob>(
                 TaskCreationOptions.RunContinuationsAsynchronously);

@@ -106,6 +106,7 @@ Briefly, with a reason.
 - [0087 The bowl mark and blueberry as the one brand colour](0087-bowl-mark-and-blueberry-brand-colour.md)
 - [0088 Native frame around shared content in the app](0088-native-frame-around-shared-content.md)
 - [0089 Instant by default: answer on the device, confirm with the server](0089-instant-by-default.md)
+- [0094 New recipes are found at night, from portals whose terms allow it](0094-discover-recipes-at-night.md)
 
 ## Numbers moved out (2026-12-08)
 

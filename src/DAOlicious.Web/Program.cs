@@ -32,7 +32,7 @@ _ = builder.Services
     .AddShopping()
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
-    .AddImports(builder.Configuration, data.DbConfigPath)
+    .AddImports(builder.Configuration, data.DbConfigPath, audienceZone)
     .AddAgentDemo(builder.Configuration)
     .AddAccessGate(builder.Configuration, builder.Environment.IsDevelopment());
 _ = builder.AddOperations(data);

@@ -1,0 +1,87 @@
+using System.Data.Common;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>A find of the nightly search that suits the party.</summary>
+/// <param name="Find">What was found.</param>
+/// <param name="Verdict">Green or Yellow for the chosen people, never Red.</param>
+public sealed record NewFind(Discovery Find, Verdict Verdict);
+
+/// <summary>
+/// "New for you" on the recipe list (ADR 0094): which finds suit the party. Compares stored flags
+/// with the people's settings only, like every recipe. A find that is unchecked, holds something
+/// somebody dislikes, or is a recipe of the household already is left out.
+/// </summary>
+public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery recipes, ILogger<NewFinds> logger)
+{
+    /// <summary>Rows on the list: a glance, not a second recipe list.</summary>
+    internal const int Shown = 3;
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the found recipes failed")]
+    private static partial void LogUnreadable(ILogger logger, Exception exception);
+
+    /// <summary>The finds to show, what fits as it is first, then the newest; empty when they cannot be read.</summary>
+    public IReadOnlyList<NewFind> For(ActiveAudience audience)
+    {
+        ArgumentNullException.ThrowIfNull(audience);
+        try
+        {
+            return [.. Fitting(discoveries.All(), audience).Where(f => recipes.GetById(f.Find.Id) is null).Take(Shown)];
+        }
+        catch (DbException ex)
+        {
+            LogUnreadable(logger, ex);
+            return [];
+        }
+    }
+
+    /// <summary>The find with <paramref name="id"/>; null when it has left the list meanwhile.</summary>
+    public Discovery? Find(string? id)
+    {
+        try
+        {
+            return discoveries.All().FirstOrDefault(d => string.Equals(d.Id, id, StringComparison.Ordinal));
+        }
+        catch (DbException ex)
+        {
+            LogUnreadable(logger, ex);
+            return null;
+        }
+    }
+
+    internal static IEnumerable<NewFind> Fitting(IReadOnlyList<Discovery> finds, ActiveAudience audience)
+    {
+        var dislikes = audience.People.SelectMany(p => p.Dislikes ?? []).ToList();
+        return finds
+            .Where(find => !dislikes.Any(word => find.Lines.Any(line => TasteRule.Matches(word, line.CanonicalName))))
+            .Select(find => (Find: find, Rating: RecipeEvaluation.Evaluate(find.Flags, find.Lines, audience.Settings)))
+            .Where(x => x.Rating is { Verdict: not Verdict.Red, Uncertain: false })
+            .OrderBy(x => x.Rating.Verdict == Verdict.Green ? 0 : 1)
+            .ThenByDescending(x => x.Find.FoundOn)
+            .Select(x => new NewFind(x.Find, x.Rating.Verdict));
+    }
+}
+
+/// <summary>Taking a find over: the usual import of its page.</summary>
+public static class NewFindEndpoints
+{
+    /// <summary>Imports the find whose id the form names.</summary>
+    public const string ImportPath = "/recipes/found/import";
+
+    /// <summary>
+    /// Maps the post (antiforgery-validated, it binds the form). The address comes from the
+    /// stored find, never from the form.
+    /// </summary>
+    public static IEndpointRouteBuilder MapNewFinds(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost(ImportPath, (IFormCollection form, NewFinds finds, IImportJobScheduler jobs) =>
+            Results.LocalRedirect(finds.Find(form["id"].ToString()) is { } find
+                ? $"/import/status/{jobs.EnqueueRecipe(find.SourceUrl).Id}"
+                : "/"));
+        return app;
+    }
+}

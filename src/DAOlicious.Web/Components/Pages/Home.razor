@@ -68,6 +68,10 @@
 
 <SetupHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <NewsHint />
+@if (!_view.HasQuery && _view.FilterCount == 0)
+{
+    <NewFindsCard Audience="_audience" />
+}
 <IngredientCheck Query="@_view.Query" Audience="_audience" />
 
 @if (LegacyCount > 0)
