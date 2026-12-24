@@ -185,7 +185,12 @@ def _substitution_department(substitution: object) -> None:
     # Every substitute, so a stale icon goes when its shown name became empty.
     ingredient_icons.annotate_substitution(substitution)
     if substitution.get("to_display"):
-        substitution["department"] = department_of(substitution["to_display"])
+        substitution["department"] = department_of(shelf_name(substitution))
+
+
+def shelf_name(substitution: dict[str, Any]) -> str | None:
+    """What a substitute is on the shelf: "Glutenfreier Kuchen mit Äpfeln" stands with the cakes."""
+    return substitution.get("shelved_as") or substitution.get("to_display")
 
 
 def annotate(enriched_recipe: dict[str, Any], *, split: bool = True) -> dict[str, Any]:

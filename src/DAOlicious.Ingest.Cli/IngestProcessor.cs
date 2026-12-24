@@ -24,6 +24,7 @@ namespace DAOlicious.Ingest.Cli;
 /// </param>
 /// <param name="measured">Measured histamine contents (ADR 0075); null = none stored.</param>
 /// <param name="hardToFind">Hard-to-find ingredients (docs/features/hard-to-find.md); null = no finds stored.</param>
+/// <param name="nameWithFood">Name of a substitute that keeps the food of its line (<see cref="KnowledgeBase.NameWithFood"/>); null = the plain names.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
@@ -33,7 +34,8 @@ public sealed class IngestProcessor(
     SeasonCalendar? seasons = null,
     Func<string, IReadOnlyList<string>?, RecipeTitleKnowledge?>? forRecipe = null,
     IMeasuredHistamineLookup? measured = null,
-    HardToFind? hardToFind = null)
+    HardToFind? hardToFind = null,
+    Func<string, string, SwapName?>? nameWithFood = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -341,10 +343,10 @@ public sealed class IngestProcessor(
             Mechanisms: mechanisms,
             FreshnessDependent: flag.FreshnessDependent,
             Lactose: flag.Lactose.ToString(),
-            SuggestedSubstitution: flag.SuggestedSubstitution is { } sub ? MapSubstitution(sub) : null,
+            SuggestedSubstitution: flag.SuggestedSubstitution is { } sub ? MapSubstitution(sub, flag.DisplayName) : null,
             Contains: TraitNames(flag.Contains),
             MayContain: TraitNames(flag.MayContain),
-            Alternatives: [.. flag.Candidates.Select(MapSubstitution)],
+            Alternatives: [.. flag.Candidates.Select(s => MapSubstitution(s, flag.DisplayName))],
             CanonicalName: flag.CanonicalName,
             DisplayNames: Translate(flag.DisplayName),
             Doses: DoseNames(flag.Doses),
@@ -361,9 +363,11 @@ public sealed class IngestProcessor(
             ? new MeasuredHistamineOutputDto(m.Group, m.Source, m.Samples, m.Median, m.Mean, m.Max)
             : null;
 
-    private SubstitutionOutputDto MapSubstitution(Substitution sub) =>
-        new(
-            ToDisplay: sub.ToDisplay,
+    private SubstitutionOutputDto MapSubstitution(Substitution sub, string food)
+    {
+        var (name, names, shelvedAs) = NameOfSwap(sub, food);
+        return new(
+            ToDisplay: name,
             Context: sub.Context.ToString(),
             Quality: sub.Quality.ToString(),
             Note: sub.Note,
@@ -372,14 +376,34 @@ public sealed class IngestProcessor(
                     TraitNames(r.Contains), TraitNames(r.MayContain))
                 : null,
             LabelCheck: sub.LabelCheck,
-            ToDisplayNames: Translate(sub.ToDisplay),
+            ToDisplayNames: names,
             NoteNames: Translate(sub.Note),
             Product: sub.Product,
             ProductNames: sub.Product is { } product ? Translate(product) : null,
             Ratio: sub.Ratio,
             Units: sub.Units.Count == 0 ? null : [.. sub.Units.Select(u => new UnitSwapOutputDto(u.From, u.Per, u.Amount, u.Unit))],
             Cooks: sub.Cooks,
-            CookedAway: sub.CookedAway == FoodTraits.None ? null : TraitNames(sub.CookedAway));
+            CookedAway: sub.CookedAway == FoodTraits.None ? null : TraitNames(sub.CookedAway),
+            ShelvedAs: shelvedAs);
+    }
+
+    /// <summary>
+    /// The substitute's name, with the food in it where it changes only the dough or the coating. Other languages put the food
+    /// in brackets behind the plain name, in German when it has no translation, as the line itself is shown then.
+    /// </summary>
+    private (string Name, IReadOnlyDictionary<string, string>? Others, string? ShelvedAs) NameOfSwap(Substitution sub, string food)
+    {
+        var plain = Translate(sub.ToDisplay);
+        if (sub.LabelCheck || nameWithFood?.Invoke(sub.ToDisplay, food) is not { } named)
+        {
+            return (sub.ToDisplay, plain, null);
+        }
+
+        var foods = Translate(named.Food);
+        return (named.German,
+            plain?.ToDictionary(p => p.Key, p => $"{p.Value} ({foods?.GetValueOrDefault(p.Key) ?? named.Food})", StringComparer.Ordinal),
+            named.ShelvedAs);
+    }
 
     /// <summary>Amount class per trait (ADR 0028), lower case; null = none decided (left out of the JSON).</summary>
 #pragma warning disable CA1308 // lower case is the JSON contract

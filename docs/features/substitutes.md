@@ -109,6 +109,16 @@ may change.
    Rejected: a pick per person (the dish is cooked once for the table) and a written variant
    per pick (a derived view already shows the substitute; writing stays on request, 15c).
 
+8. **A swap that changes only the dough or the coating keeps the food in its name.** "Glutenfrei
+   Paniertes" does not say what to buy, and the shopping list added up breaded cutlets and breaded onion rings.
+   `KnowledgeBase.NameWithFood` names it from the line at ingest: "Glutenfrei panierte Zwiebelringe",
+   "Schnitzel mit glutenfreier Panade" (the line says "Schnitzel, paniert"), "Glutenfreier Apfelkuchen". Other
+   languages put the food in brackets behind the translated name ("Gluten-free breaded pieces (Onion rings)"), in
+   German when `names.json` does not know it, as the line itself is shown then. The plain name stays for a food
+   that names the grain ("Dinkelkuchen") or several bakes. The rating goes by the plain name; the shelf by
+   `shelved_as` ([data contract](../data-contract.md)). A swap with a new name starts without
+   experience and picks (decision 4).
+
 ## Consequences
 - 36b: one sheet component, `SwapTarget` gains an optional sheet trigger, texts in all
   locales, a sheet test in `e2e/tests/sheets.spec.ts` and a tap test on the phone profile.
