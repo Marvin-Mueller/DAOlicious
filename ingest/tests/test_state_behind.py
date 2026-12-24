@@ -42,6 +42,20 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Wilde Forelle, gewaschen, luftgetrocknet", "wilde getrocknete forelle"),
         ("Wilde Forelle, gewaschen, getrocknet, geräuchert", "wilde räucherforelle"),
         ("Wilder Lachs (oder Tofu), geräuchert", "wilder räucherlachs oder tofu"),
+        # An allergen note or a marinade makes no plant version of the fish.
+        ("Wilder Lachs (Fisch, Soja), geräuchert", "wilder räucherlachs"),
+        ("Wilder Lachs (Soja, Ingwer), geräuchert", "wilder räucherlachs"),
+        ("Lachs auf Karotten, geräuchert", "räucherlachs auf karotten"),
+        # "Mit" and a part of the fish end what the dish does without.
+        ("Suppe ohne Sahne mit Lachs, geräuchert", "suppe ohne sahne mit räucherlachs"),
+        ("Forelle ohne Haut und Lachs, geräuchert", "räucherforelle ohne haut und räucherlachs"),
+        # Ham without a name in front, and dried meat with a word there.
+        ("Reis und Schinken, luftgetrocknet", "reis und luftgetrockneter schinken"),
+        ("Mageres Rindfleisch, getrocknet", "mageres getrocknetes rindfleisch"),
+        # Dried food is cut, pitted, seasoned and marinated too.
+        ("Rindfleisch, in Streifen geschnitten, getrocknet", "getrocknetes rindfleisch"),
+        ("Rindfleisch, gewürzt und getrocknet", "getrocknetes rindfleisch"),
+        ("Zwetschgen (entsteint, getrocknet)", "dörrzwetschgen"),
     ],
 )
 def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
@@ -71,6 +85,23 @@ def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
         # The state belongs to the food behind the comma.
         ("Wilder Lachs, geräucherte Forelle", "wilder lachs und geräucherte forelle"),
         ("Forelle, Tofu, geräuchert", "forelle und tofu"),
+        # Named after the fish or made of plants, also without a bracket.
+        ("Lachs aus Karotten, geräuchert", "lachs aus karotten"),
+        ("Lachs aus Seitan, gebeizt", "lachs aus seitan"),
+        ("Lachs auf Sojabasis, geräuchert", "lachs auf sojabasis"),
+        ("Tofu Typ Lachs, geräuchert", "tofu typ lachs"),
+        # What the dish does without runs over several words.
+        ("Tofu anstelle von frischem Lachs, geräuchert", "tofu anstelle von frischem lachs"),
+        ("Paprikapulver für Fleisch und Fisch, geräuchert", "paprikapulver für fleisch und fisch"),
+        ("Tofu statt Speck und Lachs, geräuchert", "tofu statt speck und lachs"),
+        ("Tofu, kein Fisch, geräuchert", "tofu und kein fisch"),
+        # A word in between would hide the listed name.
+        ("Parma Schinken, luftgetrocknet", "parma schinken"),
+        ("Serrano Schinken, luftgetrocknet", "serrano schinken"),
+        ("Schwarzwälder Schinken, luftgetrocknet", "schwarzwälder schinken"),
+        ("Melone und Parma Schinken, luftgetrocknet", "melone und parma schinken"),
+        ("Bündner Fleisch, getrocknet", "bündner fleisch"),
+        ("Getrocknete Feige, luftgetrocknet", "getrocknete feige"),
         # Choices and pickled vegetables are read by rules of their own.
         ("Kartoffeln oder Forelle, geräuchert", "kartoffeln oder räucherforelle"),
         ("Kartoffeln und Gurken, eingelegt", "kartoffel und eingelegte gurken"),
@@ -96,6 +127,20 @@ def test_the_state_stays_away_from_other_foods(line: str, name: str) -> None:
         ("500 g Tomaten (gewaschen und getrocknet)", "tomate"),
         ("Zwetschgen, gewaschen und getrocknet", "zwetschgen"),
         ("Zwetschgen (gewaschen und getrocknet)", "zwetschgen"),
+        ("Lachsfilet, aufgetaut und getrocknet", "lachsfilet"),
+        ("Lachsfilet (aufgetaut, getrocknet)", "lachsfilet"),
+        ("Aufgetautes Lachsfilet, getrocknet", "aufgetautes lachsfilet"),
+        ("Lachsfilet, entgrätet und getrocknet", "lachsfilet"),
+        ("Lachsfilet, enthäutet und getrocknet", "lachsfilet"),
+        ("Lachsfilet, trocken getupft, getrocknet", "lachsfilet"),
+        ("Forelle, filetiert und getrocknet", "forelle"),
+        ("4 Forellen, küchenfertig, getrocknet", "forellen"),
+        ("Rindfleisch, gewaschen und getrocknet", "rindfleisch"),
+        ("Rindfleisch (gewaschen und getrocknet)", "rindfleisch"),
+        ("Rindfleisch, gewaschen, getrocknet, mariniert", "mariniertes rindfleisch"),
+        ("Mageres Rindfleisch, gewaschen und getrocknet", "mageres rindfleisch"),
+        ("Zwiebeln und Rindfleisch, gewaschen und getrocknet", "zwiebeln und rindfleisch"),
+        ("Schweinefleisch vom Hals, gewaschen und getrocknet", "schweinefleisch vom hals"),
     ],
 )
 def test_food_that_is_washed_and_patted_dry_stays_fresh(line: str, name: str) -> None:

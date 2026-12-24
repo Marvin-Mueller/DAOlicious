@@ -12,9 +12,40 @@ from daolicious_ingest.bracket_forms import is_plant_version, kept_name
 _COMMA_RE = re.compile(r",(?![^(\[]*[)\]])")
 _BRACKET_RE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
 _WORD_RE = re.compile(r"(?<![\w-])[^\W\d_][\w-]*")
-# Words that open what the dish does without or what the food is for: nothing is said of it.
+_PART = r"(?:haut|kopf|knochen|gr(?:ä|ae)ten?|schwanz|schwarte|fettrand)"
+_MEAT_OR_FISH = r"[\w-]*(?:fleisch|fisch|gefl(?:ü|ue)gel|wild)"
+# Words that may stand between the opening word and the food: "statt von frischem Lachs".
+_BETWEEN = r"(?:\s+(?!(?:und|sowie|mit|in|auf|zu|dazu|dann|plus)(?!\w))[^\W\d_][\w-]*)"
+_AND = r"\s+(?:und|sowie)(?!\w)"
+# Words that open what the dish does without or what the food is for: nothing is said of it. The
+# rating leaves out both foods of "ohne Ei und Lachs" too, but behind "für" only another meat or
+# fish belongs together with this one ("Gewürz für Fleisch und Fisch").
 _NOT_IN_THE_DISH_RE = re.compile(
-    r"(?<![\w-])(?:ohne|statt|anstatt|anstelle|f(?:ü|ue)r|zum?|zur)(?:\s+[\w-]+)?\s+$",
+    rf"(?<![\w-])(?:(?:(?:ohne|(?:an)?statt|anstelle|kein\w*)(?!\s+{_PART}{_AND})(?:{_BETWEEN}+{_AND})*"
+    rf"|f(?:ü|ue)r(?:{_BETWEEN}*\s+{_MEAT_OR_FISH}{_AND})*){_BETWEEN}{{0,3}}|(?:zum?|zur){_BETWEEN}?)\s+$",
+    re.IGNORECASE,
+)
+# "Tofu Typ Lachs", "Tofu nach Art Lachs": named after the fish, not made of it.
+_NAMED_AFTER_RE = re.compile(r"(?<![\w-])(?:typ|art|wie)\s+$", re.IGNORECASE)
+# "Lachs aus Karotten", "Lachs auf Sojabasis".
+_MADE_OF_PLANTS_RE = re.compile(
+    r"\s+(?:aus\s+(?:[\w-]+\s+)?|(?=auf\s+[\w-]*basis(?!\w))auf\s+)"
+    r"(?:tofu|seitan|tempeh|soja|karotten?|m(?:ö|oe)hren?|r(?:ü|ue)e?bli|erbsen?|weizen|lupinen?"
+    r"|jackfruit|kohlrabi|auberginen?|(?:wasser)?melonen?|papayas?|pflanzen)"
+    r"(?:-?(?:proteine?n?|eiwei(?:ß|ss)|basis))?(?!\w)",
+    re.IGNORECASE,
+)
+# Ham, bacon and meat as such, listed with a name in front ("Parma Schinken", "Bündner Fleisch"):
+# a word in between would hide the listed name, and those are cured or air-dried anyway.
+_NAMED_CURED_RE = re.compile(r"schinken|speck|fleisch", re.IGNORECASE)
+_NAME_IN_FRONT_RE = re.compile(
+    r"(?<![\w-])(?!(?:und|sowie|mit|in|an|auf|zu|vo[mn]|plus|scheiben?|tranchen?|st(?:ü|ue)cke?)\s)"
+    r"[^\W\d_][\w-]*\s+$",
+    re.IGNORECASE,
+)
+# "Getrocknete Feige, luftgetrocknet" says it already.
+_KEPT_IN_FRONT_RE = re.compile(
+    r"(?:ger(?:ä|ae)uchert|gebeizt|getrocknet|ged(?:ö|oe)rrt|gesalzen|gep(?:ö|oe)kelt)e[rsnm]?\s+$",
     re.IGNORECASE,
 )
 # "1/2 Zitrone" is an amount, no choice.
@@ -25,7 +56,6 @@ _CHOICE_RE = re.compile(
 # Dill, gebeizt", "Forelle und Lachs, geräuchert"): one read too strictly is the safer mistake.
 # Salt, drying and a marinade are said of the food right in front of the comma.
 _CURED_RE = re.compile(r"ger(?:ä|ae)uchert|gebeizt|grav[ae]d", re.IGNORECASE)
-_PART = r"(?:haut|kopf|knochen|gr(?:ä|ae)ten?|schwanz|schwarte|fettrand)"
 _COOKED_ON = (
     r"(?:holzkohle|(?:back|holz)?ofen|(?:holzkohle|elektro|kugel|tisch)?grill|(?:back)?blech"
     r"|rost|smoker|spie(?:ß|ss)|(?:grill)?pfanne|wok|topf|dampf|sud)"
@@ -74,7 +104,11 @@ def state_to_its_food(text: str) -> str:
         same_food = _SAME_FOOD_RE.match(front, word.end())
         own_end = same_food.end() if same_food else word.end()
         is_meant = is_cured or own_end == len(front)
-        if not is_meant or _NOT_IN_THE_DISH_RE.search(before):
+        if not is_meant or _NOT_IN_THE_DISH_RE.search(before) or _KEPT_IN_FRONT_RE.search(before):
+            continue
+        if _NAMED_AFTER_RE.search(before) or _MADE_OF_PLANTS_RE.match(front, word.end()):
+            continue
+        if _NAMED_CURED_RE.fullmatch(word[0]) and _NAME_IN_FRONT_RE.search(before):
             continue
         own = _BRACKET_RE.findall(text[word.end() : own_end])
         if any(is_plant_version(bracket[1:-1]) for bracket in own):

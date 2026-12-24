@@ -11,6 +11,7 @@ from daolicious_ingest.kept_fish import (
     is_seasoned_or_cooked,
     kept_fish,
 )
+from daolicious_ingest.patted_dry import without_patting_dry
 from daolicious_ingest.pickled_vegetables import only_soaked, pickled_in_front
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
@@ -133,13 +134,13 @@ def _kept_meat(text: str) -> str | None:
     """The meat with every way it is kept in front ("gehacktes mariniertes rindfleisch").
 
     None when the line is no listed meat or says nothing of the kind. Salt behind a meat is
-    seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing.
+    seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing, and washed meat is patted dry.
     """
     line = _MEAT_LINE_RE.match(text)
     if line is None or not _MEAT_RE.fullmatch(line.group(1).lower()):
         return None
     methods: list[str] = []
-    for step in _STEP_SPLIT_RE.split(line.group(2).strip()):
+    for step in _STEP_SPLIT_RE.split(without_patting_dry(line.group(2).strip())):
         if kept := _KEPT_STEP_RE.match(step):
             methods.append(_method(kept.group(1)))
         elif not _OTHER_STEP_RE.fullmatch(step):
