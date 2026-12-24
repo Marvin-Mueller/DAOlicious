@@ -69,6 +69,7 @@ public sealed class HouseholdStores
         Occasions = new OccasionStore(folder);
         SavedMenus = new SavedMenuStore(folder);
         MenuDesigns = new MenuDesignStore(folder);
+        Cookbook = new Cookbooks.CookbookStore(folder);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate, stamp);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate, stamp);
         ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate, stamp);
@@ -164,6 +165,9 @@ public sealed class HouseholdStores
 
     /// <summary>Own print designs of the menu (docs/features/menu-booklet.md).</summary>
     public MenuDesignStore MenuDesigns { get; }
+
+    /// <summary>How the printed cookbook looks (docs/features/printed-cookbook.md).</summary>
+    public Cookbooks.CookbookStore Cookbook { get; }
 
     /// <summary>Markets near the household and favourites.</summary>
     public MarketStore Markets { get; }
