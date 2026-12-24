@@ -49,7 +49,7 @@ public class GlutenFreeBakerySubstitutionTests
     {
         var swap = Rate(ingredient, FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans).Swap;
 
-        Assert.Equal(expected, swap?.ToDisplay);
+        Assert.Equal(expected + " ohne Weizenstärke", swap?.ToDisplay);
         Assert.Contains("Weizenstärke", swap!.Note, StringComparison.Ordinal);
     }
 
