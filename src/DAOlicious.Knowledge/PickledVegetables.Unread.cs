@@ -68,7 +68,7 @@ internal static partial class PickledVegetables
         "^(?:und|oder|mit|ohne|in|im|ins|aus|von|vom|der|die|das|dem|den|des|ein|eine[nmrs]?|f(?:ü|ue)r|(?:ü|ue)ber|nach|bis|je|ca|circa|etwa|rund|mindestens|mind"
         + "|bzw|sowie|plus|auch|dann|danach|anschlie(?:ss|ß)end|sehr|gut|leicht|kurz|etwas|viel|wenig|reichlich|evtl|eventuell"
         + "|g|gr|kg|ml|cl|dl|l|el|tl|gramm|liter|st(?:ü|ue)ck|abtropfgewicht|gewicht|prozent"
-        + @"|\p{L}*(?:essig|essigsud|(?:ö|oe)l|lake|salz|salzwasser)|wasser|marinade|sud|zucker|dill|senf|senfk(?:ö|oe)rnern?|kr(?:ä|ae)utern?|gew(?:ü|ue)rzen?"
+        + @"|\p{L}*(?:essig(?:essenz|sud)?|(?:ö|oe)l|lake|salz|salzwasser)|wasser|marinade|sud|zucker|dill|senf|senfk(?:ö|oe)rnern?|kr(?:ä|ae)utern?|gew(?:ü|ue)rzen?"
         + @"|\p{L}*gl(?:as|(?:ä|ae)sern?)|dosen?|b(?:ü|ue)chsen?|k(?:ü|ue)hl(?:regal|schrank)|keller"
         + "|min|minuten?|std|stunden?|h|tage?n?|nacht|(?:ü|ue)bernacht|wochen?|lang|zwei|drei|einige"
         + "|ringe?n?|streifen|scheiben|w(?:ü|ue)rfeln?|st(?:ü|ue)cken?|stiften?|spalten"

@@ -26,6 +26,7 @@ from daolicious_ingest.either_or import (
     named_foods,
 )
 from daolicious_ingest.kinds_behind import kinds_behind
+from daolicious_ingest.known_foods import is_known_food
 from daolicious_ingest.lactose_free_notes import (
     LACTOSE_FREE_PART_RE,
     LACTOSE_FREE_RE,
@@ -157,7 +158,8 @@ def listed_foods(text: str, name_of: Callable[[str], str]) -> str | None:
 
     ``name_of`` gives the canonical name of one piece. A note stays with the food in front of it
     ("Rindfleisch, gehackt, Zwiebeln"). None unless a food behind the comma is known by its
-    department; then an unknown noun counts too, so the rating shows a gap instead of losing it.
+    department or to the knowledge base; then an unknown noun counts too, so the rating shows a
+    gap instead of losing it.
     """
     if "," not in text and ";" not in text:
         return None
@@ -226,7 +228,7 @@ class _Foods:
         self._last_choice = (written, len(self._others.get(food, [])))
         self._add_others(food, named)
         self._has_choice |= bool(named)
-        self._has_known_choice |= any(department_of(name) != OTHER for name, _ in named)
+        self._has_known_choice |= any(_is_food(name) for name, _ in named)
         return "".join(rest)
 
     def _say_of_choice(self, note: str) -> None:
@@ -251,6 +253,8 @@ class _Foods:
         is_note = bool(foods) and (
             _opens_a_note(piece)
             or _only_describes(piece)
+            # "Salz + 20 g gesalzene, geröstete Pistazien"
+            or _only_describes(name)
             # "Butter + 1 TL für die Form, Mehl": more of the food in front.
             or _ONLY_PURPOSE_RE.fullmatch(name) is not None
         )
@@ -285,7 +289,7 @@ class _Foods:
             return None  # "Butter oder Margarine, weich" keeps its choice
         # A food behind ", oder" counts, one in a bracket ("Rahm (oder Milch), kühl") does not.
         second_is_known = self._has_known_choice or any(
-            department_of(_without_states(name)) != OTHER
+            _is_food(_without_states(name))
             for food in self._foods[1:]
             for name in named_foods(self._name_of(food))
         )
@@ -298,6 +302,10 @@ class _Foods:
             for name, lactose_free in self._others.get(i, []):
                 names += with_note([name], lactose_free)
         return _AND.join(dict.fromkeys(names))
+
+
+def _is_food(name: str) -> bool:
+    return department_of(name) != OTHER or is_known_food(name)
 
 
 def _without_opening(part: str, name_of: Callable[[str], str], *, is_first: bool) -> str:
@@ -387,4 +395,4 @@ def _names_a_food(
         return False
     # Capitals mark the foods, so a small word is only one when it is known. Without them an
     # unknown word stays visible as a gap.
-    return not has_capitals or department_of(rest) != OTHER
+    return not has_capitals or _is_food(rest)

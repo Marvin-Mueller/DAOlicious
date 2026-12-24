@@ -17,6 +17,13 @@ _KINDS_BEHIND_TEXT: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
         frozenset({"nuss"}),
     ),
     (
+        # A cut of the meat in front: "Rindfleisch, Tafelspitz".
+        re.compile(r"fleisch|kalb|rind(?!e)|schwein|lamm|hirsch|reh"),
+        frozenset(
+            {"braten", "entrecote", "entrecôte", "hohrücken", "kotelett", "roulade", "tafelspitz"}
+        ),
+    ),
+    (
         re.compile(rf"{_MEAT_CUT}|gehacktes|entrec[oô]te|medaillon|roulade|roastbeef|ossobuco"),
         frozenset({"kalb", "lamm", "rind", "schwein"}),
     ),
