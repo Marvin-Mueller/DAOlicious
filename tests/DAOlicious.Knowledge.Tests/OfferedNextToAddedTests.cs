@@ -197,12 +197,12 @@ public sealed class OfferedNextToAddedTests
         }
     }
 
-    /// <summary>Whoever cooks the rice without the butter it may come with has nothing left to avoid.</summary>
+    /// <summary>The butter the rice may come with has its own swap, although the name holds no butter.</summary>
     [Fact]
-    public void LeavingItOut_IsASwap() =>
+    public void FoodThatMayBeLeftOut_HasItsSwap() =>
         Assert.Contains(
             Knowledge.FindAll("reis", "Reis (evtl. ohne Butter)", CookingContext.Any),
-            s => s is { ToDisplay: "Reis", Fixes.Lactose: true } && s.Fixes.Traits.HasFlag(FoodTraits.Milk));
+            s => !s.LabelCheck && s.Fixes is { Lactose: true } fixes && fixes.Traits.HasFlag(FoodTraits.Milk));
 
     /// <summary>"Am besten ohne" is a wish, so it takes nothing away from what the food itself holds.</summary>
     [Fact]
