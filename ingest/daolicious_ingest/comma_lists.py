@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from daolicious_ingest.alternative_names import alternative_name
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import (
@@ -18,7 +19,6 @@ from daolicious_ingest.either_or import (
     STATE_WORDS,
     alternatives,
     named_foods,
-    names_one_food,
 )
 
 _AND = " und "
@@ -237,6 +237,8 @@ class _Foods:
         self._parts_with_food = 0
         self._has_choice = False
         self._has_known_choice = False
+        self._last_choice = ""  # as written, while notes on it may follow
+        self._is_one_choice = False  # "Butter oder Margarine", with no other food
 
     def read(self, marked_part: str) -> None:
         """Take the foods and notes of one comma part."""
@@ -246,6 +248,8 @@ class _Foods:
         )
         if before and (otherwise := _OTHERWISE_RE.match(part)):
             part = self._read_otherwise(part[otherwise.end() :])
+        if not before:
+            self._is_one_choice = not _AND_JOINER_RE.search(part)
         # "mit Butter oder Margarine" is one note, not a note and a food.
         pieces = [part] if _opens_a_note(part) else filter(None, _LAST_JOINER_RE.split(part))
         for piece in pieces:
@@ -264,9 +268,17 @@ class _Foods:
         choice, *rest = _AND_JOINER_RE.split(text, maxsplit=1)
         named = _alternative_foods(choice, self._name_of)
         self._add_others(len(self._foods) - 1, named)
+        self._last_choice = "" if rest or len(named) != 1 else choice
         self._has_choice |= bool(named)
         self._has_known_choice |= any(department_of(name) != OTHER for name, _ in named)
         return "".join(rest)
+
+    def _say_of_choice(self, note: str) -> None:
+        """Name "Reis, oder Lachs, geräuchert" by the smoked fish."""
+        if self._last_choice:
+            self._last_choice += f", {note}"
+            others = self._others[len(self._foods) - 1]
+            others[-1] = (self._name_of(self._last_choice), others[-1][1])
 
     def _add_others(self, food: int, names: list[tuple[str, str | None]]) -> None:
         self._others.setdefault(max(food, 0), []).extend(names)
@@ -296,16 +308,20 @@ class _Foods:
             piece, name, foods[-1], self._name_of, has_capitals=self._has_capitals
         ):
             foods.append(piece)
+            self._last_choice = ""
         else:
             foods[-1] += f", {piece}"
+            self._say_of_choice(piece)
         if marks:
             _note_lactose_free(self._lactose_free, len(foods) - 1, marks)
 
     def joined(self) -> str | None:
         """The name of the list, the choice of a line that has only one, or None."""
-        if self._has_choice and len(self._foods) == 1:
-            others = [name for name, _ in self._others[0]]
-            return " oder ".join(dict.fromkeys([self._name_of(self._foods[0]), *others]))
+        if self._has_choice and self._parts_with_food < _MIN_FOODS:
+            others = [name for names in self._others.values() for name, _ in names]
+            joiner = " oder " if self._is_one_choice else _AND
+            foods = joiner.join(dict.fromkeys(map(self._name_of, self._foods)))
+            return " oder ".join(dict.fromkeys([foods, *others]))
         if self._parts_with_food < _MIN_FOODS:
             return None  # "Butter oder Margarine, weich" keeps its choice
         # A food behind ", oder" counts, one in a bracket ("Rahm (oder Milch), kühl") does not.
@@ -370,22 +386,6 @@ def _is_state(word: str) -> bool:
 
 def _without_states(name: str) -> str:
     return " ".join(w for w in name.split() if not _is_state(w))
-
-
-def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
-    """The canonical name of the food behind "oder", or None when *text* names no food.
-
-    None for "mehr", "1 Prise mehr", "nach Belieben", for the same food in another state
-    ("getrocknet", "TK") and for a choice of its own or a sentence.
-    """
-    words = text.lower().split()
-    if not words or words[0] in NOT_A_FOOD:
-        return None
-    name = name_of(text)
-    # "Gemüse-/Hühnerbrühe" and "Gemüse- und Hühnerbrühe" are one alternative of two foods: each
-    # must be a food.
-    names = [name] if " oder " in text else named_foods(name)
-    return name if all(names_one_food(n) for n in names) else None
 
 
 def _note_lactose_free(notes: dict[int, str], food: int, said: list[str]) -> None:

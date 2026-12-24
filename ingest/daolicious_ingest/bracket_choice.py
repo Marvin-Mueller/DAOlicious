@@ -1,0 +1,117 @@
+"""What a recipe line offers instead of its food: "Reis (oder 1 Dose Kichererbsen (400 g))".
+
+The histamine list only sees the name, so an alternative that is dropped as a note rates the line by
+the food in front alone. A bracket joins the name when every alternative in it names a food; with
+one that does not, naming only the others would hide it.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+
+from daolicious_ingest.alternative_names import alternative_name, names_a_known_food
+from daolicious_ingest.amount_and_unit import take_amount
+from daolicious_ingest.comma_lists import alternative_mark
+from daolicious_ingest.spellings import form_in_front
+
+# With one more bracket inside: "(oder Mais (Dose))". A colon or a second word for the choice may
+# follow: "(alternativ: Milch)", "(oder auch Milch)".
+_BRACKET_OR_RE = re.compile(
+    r"\(\s*(?:(?:oder|bzw\.?|beziehungsweise|alternativ)(?:\s*:\s*|\s+)"
+    r"(?P<weak>(?:auch|stattdessen|alternativ|wahlweise|ersatzweise)\s*:?\s+)?"
+    r"|(?P<open>(?:wahlweise|ersatzweise)(?:\s*:\s*|\s+)))"
+    r"(?P<offered>(?:[^()]|\([^()]*\))+?)\s*\)",
+    re.IGNORECASE,
+)
+_OR_RE = re.compile(r"\s+oder\s+(?![^()]*\))", re.IGNORECASE)
+# "(oder Hirse bzw. Mais)", "(oder Hirse / Mais)"; "Raps-/Sonnenblumenöl" is read by its own rule.
+_CHOICE_RE = re.compile(
+    r"(?:\s+(?:oder|bzw\.?|beziehungsweise)\s+|\s+/\s+)(?![^()]*\))", re.IGNORECASE
+)
+_INNER_BRACKET_RE = re.compile(r"\s*\([^()]*\)")
+# "Zwiebel (oder eine kleine rote Zwiebel)": in front of the food of the line these offer no other.
+_SAME_FOOD_RE = re.compile(
+    r"(?:(?:kleine|gro(?:ss|ß)e|rote|wei(?:ss|ß)e|gelbe|halbe|ganze)[mnrs]?\s+)+"
+)
+_ENDS_WITH_NUMBER_RE = re.compile(r"[\d½¼¾⅓⅔]\s*$")
+_OWN_AMOUNT_RE = re.compile(r"\s*[\d½¼¾⅓⅔]")
+
+
+def mark_alternatives(text: str, name_of: Callable[[str], str]) -> str:
+    """*text* with every "(oder B)" as the mark the comma lists read, see ``alternative_mark``."""
+    return _BRACKET_OR_RE.sub(
+        lambda b: alternative_mark(_INNER_BRACKET_RE.sub("", b["offered"]), name_of), text
+    )
+
+
+def bracket_alternative(text: str, front: str, name_of: Callable[[str], str]) -> str | None:
+    """The canonical names in a bracket "(oder B)" or "(oder B oder C)", joined with "oder".
+
+    "Rahm (oder Milch)" -> "milch", "Zitrone (oder 2 Limetten)" -> "limetten" (the amount is
+    the alternative's own and is dropped). None for no such bracket, for more than one, and when
+    any alternative names no food ("(oder mehr)", "(oder nach Belieben)"), only the food in
+    another state ("(oder getrocknet)", "(oder TK)") or a sentence. *front* is the food in front.
+    """
+    brackets = list(_BRACKET_OR_RE.finditer(text))
+    if len(brackets) != 1:
+        return None
+    names = _names_in(brackets[0], name_of)
+    found = [n for n in names if n and not _SAME_FOOD_RE.fullmatch(n.removesuffix(front))]
+    return " oder ".join(dict.fromkeys(found)) if len(found) == len(names) else None
+
+
+def bracket_alternatives(text: str, name_of: Callable[[str], str]) -> list[str]:
+    """Every alternative in the brackets of one food of a rewritten joined line.
+
+    Such a line lost the amount that left a gap, so what can be read is named, also when another
+    alternative cannot.
+    """
+    names = [n for bracket in _BRACKET_OR_RE.finditer(text) for n in _names_in(bracket, name_of)]
+    return list(dict.fromkeys(filter(None, names)))
+
+
+def without_own_amounts(text: str) -> str:
+    """ "Reis oder 1 Dose Mais" as "Reis oder Mais": the amount is no part of the second name.
+
+    What the pack adds to the rating is read from the written line.
+    """
+    first, *others = _OR_RE.split(text)
+    parts = [first]
+    for other in others:
+        # "1 oder 2 Zwiebeln" and "Knoblauch, 1 oder 2 Zehen" leave the choice of the amount.
+        if _OWN_AMOUNT_RE.match(other) and not _ENDS_WITH_NUMBER_RE.search(parts[-1]):
+            food = take_amount(other.strip())[2]
+            parts.append(food if food[:1].isalpha() else other)
+        else:
+            parts.append(other)
+    return " oder ".join(parts)
+
+
+def kept_choice(text: str) -> str:
+    """ "Reis oder Lachs, geräuchert" as "Reis oder räucherlachs".
+
+    The state may be said of either food, so each that is listed in that form takes it.
+    """
+    front, comma, state = text.partition(",")
+    options = _OR_RE.split(front)
+    if not comma or len(options) == 1:
+        return text
+    written = [f"{option},{state}" for option in options]
+    kept = [form_in_front(one) for one in written]
+    if kept == written:
+        return text
+    return " oder ".join(
+        option if form == one else form
+        for option, one, form in zip(options, written, kept, strict=True)
+    )
+
+
+def _names_in(bracket: re.Match[str], name_of: Callable[[str], str]) -> list[str | None]:
+    names: list[str | None] = []
+    for offered in _CHOICE_RE.split(bracket["offered"]):
+        name = alternative_name(offered, name_of)
+        # "Milch (wahlweise laktosefrei)" is the same milk, so these words need a food.
+        is_open = bracket["weak"] or bracket["open"]
+        names.append(name if name and (not is_open or names_a_known_food(offered, name)) else None)
+    return names
