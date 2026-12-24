@@ -18,6 +18,14 @@ public sealed class FoodOverviewTests
     private static IReadOnlyList<FoodEntry> For(IntoleranceSettings settings, params FlaggedIngredientDto[] flags) =>
         FoodOverview.For(IngredientCatalog.Build([(flags, [.. flags.Select(f => Line(f.CanonicalName!))], false)]), settings);
 
+    /// <summary>The index of two recipes with one line each of the same food, in either order.</summary>
+    private static IEnumerable<IReadOnlyList<IngredientInfo>> BothOrders(FlaggedIngredientDto one, FlaggedIngredientDto other) =>
+        new[] { new[] { one, other }, [other, one] }.Select(order => IngredientCatalog.Build(
+            order.Select(f => ((IReadOnlyList<FlaggedIngredientDto>)[f], (IReadOnlyList<RecipeIngredientDto>)[Line(f.CanonicalName!)], false))));
+
+    private static IntoleranceSettings Tolerating(string food, int? upTo, IntoleranceSettings settings) =>
+        settings with { Tolerated = [food], ToleratedUpTo = upTo is { } grams ? new Dictionary<string, int> { [food] = grams } : null };
+
     [Theory]
     [InlineData("WellTolerated", false, FoodFit.Fine)]
     [InlineData("Uncertain", false, FoodFit.Depends)]
@@ -117,13 +125,91 @@ public sealed class FoodOverviewTests
         Assert.Equal(FoodFit.Fine, Assert.Single(FoodOverview.For(index, Nothing)).Fit);
     }
 
-    [Fact]
-    public void OldRating_ToleratedUpToAnAmount_NamesTheAmount()
+    [Theory]
+    [InlineData(null)]
+    [InlineData(30)]
+    public void OldRating_OwnExperienceNeverSettlesAnAllergy(int? upTo)
     {
         var index = IngredientCatalog.Build([([], [Line("weizenmehl")], true)]);
-        var settings = Nothing with { Avoid = FoodTraits.Gluten, Tolerated = ["weizenmehl"], ToleratedUpTo = new Dictionary<string, int> { ["weizenmehl"] = 30 } };
+        var settings = Tolerating("weizenmehl", upTo, Nothing with { Avoid = FoodTraits.Gluten });
 
-        Assert.Equal([FoodCondition.UpTo], Assert.Single(FoodOverview.For(index, settings)).Conditions);
+        Assert.Equal(FoodFit.Unchecked, Assert.Single(FoodOverview.For(index, settings)).Fit);
+        Assert.True(IngredientCatalog.AdviceFor(index[0], settings).OldRating);
+    }
+
+    [Fact]
+    public void OldRating_OwnExperienceSettlesWhatItCanLift()
+    {
+        var index = IngredientCatalog.Build([([], [Line("honig")], true)]);
+        var avoidsFructose = Nothing with { Avoid = FoodTraits.Fructose };
+
+        Assert.Equal(FoodFit.Fine, Assert.Single(FoodOverview.For(index, Tolerating("honig", null, avoidsFructose))).Fit);
+        Assert.Equal([FoodCondition.UpTo], Assert.Single(FoodOverview.For(index, Tolerating("honig", 30, avoidsFructose))).Conditions);
+    }
+
+    [Fact]
+    public void UncheckedLine_IsNotHiddenByACheckedOne_InAnyOrder()
+    {
+        var plain = Flag("filet", contains: ["Meat"]);
+        var marinated = plain with { Gap = "allergens" };
+        var settings = Nothing with { Avoid = FoodTraits.Gluten };
+
+        foreach (var index in BothOrders(plain, marinated))
+        {
+            Assert.Equal(FoodFit.Unchecked, Assert.Single(FoodOverview.For(index, settings)).Fit);
+            Assert.True(IngredientCatalog.AdviceFor(index[0], settings).Unchecked);
+        }
+    }
+
+    [Fact]
+    public void LinesWithDifferentReasons_NameAllOfThem()
+    {
+        foreach (var index in BothOrders(Flag("käse", "Avoid"), Flag("käse", lactose: "High")))
+        {
+            var concerns = Assert.Single(FoodOverview.For(index, new IntoleranceSettings(true, true, true))).Concerns!;
+
+            Assert.True(concerns.Histamine);
+            Assert.True(concerns.Lactose);
+        }
+    }
+
+    [Fact]
+    public void CheckingTheLabel_IsNoSwapWhenAnotherLineContainsTheTraitForSure()
+    {
+        var label = new SubstitutionDto("Curry", "Any", "Good", "", new LoadDto("WellTolerated", false, "None", [], []), LabelCheck: true);
+        var may = Flag("curry", may: ["Gluten"]) with { SuggestedSubstitution = label, Alternatives = [label] };
+        var settings = Nothing with { Avoid = FoodTraits.Gluten };
+
+        Assert.True(IngredientCatalog.AdviceFor(IngredientCatalog.Build([([may], [], false)])[0], settings).Substitution!.LabelCheck);
+        foreach (var index in BothOrders(may, Flag("curry", contains: ["Gluten"])))
+        {
+            Assert.Equal(Verdict.Red, IngredientCatalog.AdviceFor(index[0], settings).Verdict);
+        }
+    }
+
+    [Fact]
+    public void Check_NamesTheSameConditionAsTheList()
+    {
+        var little = Flag("honig", contains: ["Fructose"]) with { Doses = new Dictionary<string, string> { ["Fructose"] = "small" }, Grams = 1m };
+        var settings = Nothing with { Avoid = FoodTraits.Fructose, SmallAmountsFine = FoodTraits.Fructose };
+
+        var advice = IngredientCatalog.AdviceFor(IngredientCatalog.Build([([little], [], false)])[0], settings);
+        Assert.Equal(Verdict.Yellow, advice.Verdict);
+        Assert.Equal([FoodCondition.SmallAmount], advice.Conditions);
+    }
+
+    private static FlaggedIngredientDto Named(string name, string entry, string english) =>
+        Flag(name) with { DisplayName = entry, DisplayNames = new Dictionary<string, string> { ["en"] = english } };
+
+    [Fact]
+    public void OtherLanguage_TranslatesTheFood_NotTheListEntry()
+    {
+        var index = IngredientCatalog.Build(
+        [
+            ([Named("walnuss", "Walnüsse", "Walnuts"), Named("knoblauch", "Knoblauch frisch", "Fresh garlic"), Named("gouda", "Käse, gereift", "Cheese, matured"), Named("emmentaler", "Käse, gereift", "Cheese, matured")], [], false),
+        ]);
+
+        Assert.Equal(["Emmentaler", "Fresh garlic", "Gouda", "Walnuts"], FoodOverview.For(index, Histamine, new ContentLanguage(["en"])).Select(f => f.Name));
     }
 
     [Fact]
@@ -132,10 +218,8 @@ public sealed class FoodOverviewTests
         var matured = Flag("käse", "Avoid", contains: ["Milk"]);
         var soft = Flag("käse", lactose: "High", contains: ["Milk"]);
 
-        foreach (var order in new[] { new[] { matured, soft }, [soft, matured] })
+        foreach (var index in BothOrders(matured, soft))
         {
-            var index = IngredientCatalog.Build(order.Select(f => ((IReadOnlyList<FlaggedIngredientDto>)[f], (IReadOnlyList<RecipeIngredientDto>)[Line("käse")], false)));
-
             Assert.Equal(FoodFit.Avoid, Assert.Single(FoodOverview.For(index, new IntoleranceSettings(false, true, true))).Fit);
             Assert.Equal(FoodFit.Avoid, Assert.Single(FoodOverview.For(index, Histamine)).Fit);
             Assert.Equal(Verdict.Red, IngredientCatalog.AdviceFor(index[0], new IntoleranceSettings(false, true, true)).Verdict);
@@ -164,9 +248,8 @@ public sealed class FoodOverviewTests
         var free = Flag("milch", contains: ["Milk"]);
         var settings = new IntoleranceSettings(false, true, true);
 
-        foreach (var order in new[] { new[] { milk, free }, [free, milk] })
+        foreach (var index in BothOrders(milk, free))
         {
-            var index = IngredientCatalog.Build(order.Select(f => ((IReadOnlyList<FlaggedIngredientDto>)[f], (IReadOnlyList<RecipeIngredientDto>)[Line("milch")], false)));
             Assert.Equal(FoodFit.Avoid, Assert.Single(FoodOverview.For(index, settings)).Fit);
         }
     }

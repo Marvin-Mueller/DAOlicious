@@ -33,6 +33,10 @@
                         }
                     </p>
                     <p class="why__reason">@Reason(advice)</p>
+                    @if (ConditionsOf(advice) is { Count: > 0 } conditions)
+                    {
+                        <p class="why__reason">@T["Ingredient.If", T.Conditions(conditions, advice.UpToGrams)]</p>
+                    }
                 </li>
             }
         </ul>
@@ -94,19 +98,24 @@
         }
     }
 
+    /// <summary>What has to hold, without the label: that is the headline or the reason already.</summary>
+    private static IReadOnlyList<FoodCondition> ConditionsOf(IngredientAdvice advice) =>
+        [.. (advice.Conditions ?? []).Where(c => c != FoodCondition.Label)];
+
     private string Headline(IngredientAdvice advice) => advice switch
     {
         { OldRating: true } => T["Recipe.Legacy"],
         { Unchecked: true } => T["Verdict.Uncertain"],
         { Verdict: Verdict.Green } => T.Label(Verdict.Green),
         { Substitution.LabelCheck: true } => T["Why.Short.Label"],
+        { Verdict: Verdict.Yellow } => T["Foods.Tab.Depends"],
         _ => T["Why.Short.NoSwap"],
     };
 
     private string Reason(IngredientAdvice advice) => advice switch
     {
         { OldRating: true } => T["Recipe.Legacy.Text"],
-        { Unchecked: true } => advice.Flag.Gap?.ToUpperInvariant() switch
+        { Unchecked: true } or { Verdict: Verdict.Yellow, Concerns: null, Flag.Gap: not null } => advice.Flag.Gap?.ToUpperInvariant() switch
         {
             "HISTAMINE" => T["Why.Gap.Histamine"],
             "ALLERGENS" => T["Why.Gap.Allergens"],
@@ -117,6 +126,6 @@
         { Concerns: { } concerns } when advice.Verdict == Verdict.Red =>
             $"{T.Reason(advice.Flag, concerns)} {T["Ingredient.NoSwap"]}",
         { Concerns: { } concerns } => T.Reason(advice.Flag, concerns),
-        _ => "",
+        _ => T["Recipe.Legacy.Text"],
     };
 }

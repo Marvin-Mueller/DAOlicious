@@ -71,17 +71,18 @@ public static class FoodOverview
     /// <summary>Words and signs of a line that names several foods: no single answer fits it.</summary>
     private static readonly string[] SeveralFoods = [" oder ", " und ", " bzw", "/", ",", "(", "+"];
 
-    /// <summary>Every food for this person, by name; a name that stands for several foods gets the strictest answer.</summary>
+    /// <summary>Every food for this person, by name.</summary>
     public static IReadOnlyList<FoodEntry> For(
         IReadOnlyList<IngredientInfo> index, IntoleranceSettings settings, ContentLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(index);
         ArgumentNullException.ThrowIfNull(settings);
+        var shown = language ?? ContentLanguage.Original;
         return [.. index
             .Where(IsSingleFood)
-            .SelectMany(i => IngredientCatalog.FlagsOf(i).Select(f => Entry(i, f, settings, language ?? ContentLanguage.Original)))
-            .GroupBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(Strictest)
+            .GroupBy(i => IngredientCatalog.FoodName(i, shown), StringComparer.CurrentCultureIgnoreCase)
+            // Two foods with the same translated name keep their own one, so each has its row.
+            .SelectMany(g => g.Select(i => Entry(i, settings, g.Count() == 1 ? g.Key : IngredientCatalog.FoodName(i, ContentLanguage.Original))))
             .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
 
@@ -92,28 +93,17 @@ public static class FoodOverview
         return index.Any(IngredientCatalog.IsCollective);
     }
 
-    /// <summary>The strictest answer; among several that depend, everything that has to hold.</summary>
-    private static FoodEntry Strictest(IEnumerable<FoodEntry> sameName)
-    {
-        List<FoodEntry> entries = [.. sameName];
-        var strictest = entries.MaxBy(e => e.Fit)!;
-        return strictest.Fit != FoodFit.Depends
-            ? strictest
-            : strictest with
-            {
-                Conditions = [.. entries.SelectMany(e => e.Conditions).Distinct().Order()],
-                UpToGrams = entries.Min(e => e.UpToGrams),
-            };
-    }
-
     private static bool IsSingleFood(IngredientInfo info) =>
         IngredientCatalog.IsFoodName(info)
         && !SeveralFoods.Any(s => info.CanonicalName.Contains(s, StringComparison.OrdinalIgnoreCase));
 
-    private static FoodEntry Entry(IngredientInfo info, FlaggedIngredientDto flag, IntoleranceSettings settings, ContentLanguage language)
+    /// <summary>
+    /// How a food suits the person and what has to hold; the ingredient check answers with the
+    /// same rule, so the list and the check behind a row never disagree.
+    /// </summary>
+    internal static (FoodFit Fit, IReadOnlyList<FoodCondition> Conditions, int? UpToGrams) Judge(IngredientInfo info, IntoleranceSettings settings)
     {
-        // The stored flag comes from one line of one recipe: its amount and cooking say nothing about the food.
-        var food = RecipeEvaluation.ToDomain(flag) with { Doses = null, Grams = null, Heat = HeatState.Unknown };
+        var food = RecipeEvaluation.ToDomain(IngredientCatalog.FlagOf(info));
         var upTo = settings.UpToFor(info.CanonicalName);
         var (fit, conditions) = Classify(food, settings, upTo);
         if (fit != FoodFit.Avoid && IsOpen(null))
@@ -124,22 +114,29 @@ public static class FoodOverview
             conditions = stillOpen ? [] : [.. conditions.Append(FoodCondition.UpTo).Distinct().Order()];
         }
 
-        return new FoodEntry(
-            info.CanonicalName,
-            IngredientCatalog.FoodName(info, language),
-            ShoppingDepartments.Normalize(info.Department),
-            fit,
-            conditions,
-            conditions.Contains(FoodCondition.UpTo) ? upTo : null,
-            fit == FoodFit.Avoid ? VerdictRule.ConcernsFor(food, [settings]) : null,
-            fit == FoodFit.Fine && VerdictRule.IsLiftedByOwnExperience(food, [settings]),
-            flag);
+        return (fit, conditions, conditions.Contains(FoodCondition.UpTo) ? upTo : null);
 
         bool IsOpen(int? grams)
         {
-            return KnowledgeGapRule.Counts(food with { Grams = grams }, settings)
-                || (info.LegacyOnly && !settings.Tolerates(info.CanonicalName, grams) && RecipeEvaluation.NeedsFullFlags([settings]));
+            return KnowledgeGapRule.Counts(food with { Grams = grams }, settings) || IngredientCatalog.IsOldRating(info, settings, grams);
         }
+    }
+
+    private static FoodEntry Entry(IngredientInfo info, IntoleranceSettings settings, string name)
+    {
+        var flag = IngredientCatalog.FlagOf(info);
+        var food = RecipeEvaluation.ToDomain(flag);
+        var (fit, conditions, upTo) = Judge(info, settings);
+        return new FoodEntry(
+            info.CanonicalName,
+            name,
+            ShoppingDepartments.Normalize(info.Department),
+            fit,
+            conditions,
+            upTo,
+            fit == FoodFit.Avoid ? VerdictRule.ConcernsFor(food, [settings]) : null,
+            fit == FoodFit.Fine && VerdictRule.IsLiftedByOwnExperience(food, [settings]),
+            flag);
     }
 
     /// <summary>

@@ -166,18 +166,8 @@ else
     private string? Note(FoodEntry food) => food switch
     {
         { Concerns: { } concerns } => T.ShortReason(concerns),
-        { Conditions.Count: > 0 } => string.Join(", ", food.Conditions.Select(c => Condition(c, food.UpToGrams))),
+        { Conditions.Count: > 0 } => T.Conditions(food.Conditions, food.UpToGrams),
         { OwnExperience: true } => T["Foods.Own"],
         _ => null,
-    };
-
-    private string Condition(FoodCondition condition, int? upToGrams) => condition switch
-    {
-        FoodCondition.Fresh => T["Foods.If.Fresh"],
-        FoodCondition.UpTo => T["Foods.If.UpTo", upToGrams ?? 0],
-        FoodCondition.SmallAmount => T["Foods.If.SmallAmount"],
-        FoodCondition.Cooked => T["Foods.If.Cooked"],
-        FoodCondition.Label => T["Foods.If.Label"],
-        _ => T["Foods.If.Uncertain"],
     };
 }

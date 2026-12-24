@@ -550,6 +550,7 @@
   "Foods.None": "Nothing here.",
   "Ingredient.Title": "Ingredient: {0}",
   "Ingredient.Fine": "Suits according to the list.",
+  "Ingredient.If": "Condition: {0}.",
   "Ingredient.NoSwap": "In a recipe it only works where it can be left out.",
   "Ingredient.Hint": "By the list and your settings. In a recipe it also matters how important the ingredient is.",
   "Home.ShowAll": "Show all",

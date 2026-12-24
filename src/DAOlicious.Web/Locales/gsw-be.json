@@ -550,6 +550,7 @@
   "Foods.None": "Hie isch nüt derbi.",
   "Ingredient.Title": "Zuetat: {0}",
   "Ingredient.Fine": "Passt laut Lischte.",
+  "Ingredient.If": "Bedingig: {0}.",
   "Ingredient.NoSwap": "Im Rezäpt geit's nume, we me's cha wägla.",
   "Ingredient.Hint": "Laut Lischte u öine Iistellige. Im Rezäpt zellt o, wie wichtig d Zuetat isch.",
   "Home.ShowAll": "Aui aazeige",

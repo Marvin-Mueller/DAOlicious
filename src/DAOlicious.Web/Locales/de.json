@@ -550,6 +550,7 @@
   "Foods.None": "Hier ist nichts dabei.",
   "Ingredient.Title": "Zutat: {0}",
   "Ingredient.Fine": "Passt laut Liste.",
+  "Ingredient.If": "Bedingung: {0}.",
   "Ingredient.NoSwap": "Im Rezept geht es nur, wenn es sich weglassen lässt.",
   "Ingredient.Hint": "Laut Liste und euren Einstellungen. Im Rezept zählt auch, wie wichtig die Zutat ist.",
   "Home.ShowAll": "Alle anzeigen",

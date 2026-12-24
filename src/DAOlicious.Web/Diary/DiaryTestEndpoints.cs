@@ -176,12 +176,8 @@ public static class DiaryTestEndpoints
         return !info.LegacyOnly && Reintroduction.Testable(settings, traits, gap);
     }
 
-    /// <summary>What any line of the food carries: a trait only one recipe names counts too.</summary>
-    private static (FoodTraits Traits, KnowledgeGap Gap) Known(IngredientInfo info)
-    {
-        List<FlaggedIngredient> flags = [.. IngredientCatalog.FlagsOf(info).Select(RecipeEvaluation.ToDomain)];
-        return (flags.Aggregate(FoodTraits.None, (all, f) => all | f.Contains | f.MayContain), KnowledgeGapRule.Combine(flags.Select(f => f.Gap)));
-    }
+    private static (FoodTraits Traits, KnowledgeGap Gap) Known(IngredientInfo info) =>
+        info.Flag is { } flag && RecipeEvaluation.ToDomain(flag) is { } f ? (f.Contains | f.MayContain, f.Gap) : (FoodTraits.None, KnowledgeGap.None);
 
     /// <summary>The person's running test (pure rule over the stored entries).</summary>
     public static RunningTest? Running(DiaryStore diary, string personId, AudienceResolver audiences)

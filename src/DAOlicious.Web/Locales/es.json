@@ -550,6 +550,7 @@
   "Foods.None": "Aquí no hay nada.",
   "Ingredient.Title": "Ingrediente: {0}",
   "Ingredient.Fine": "Apta según la lista.",
+  "Ingredient.If": "Condición: {0}.",
   "Ingredient.NoSwap": "En una receta solo funciona si se puede omitir.",
   "Ingredient.Hint": "Según la lista y vuestros ajustes. En una receta también cuenta lo importante que es el ingrediente.",
   "Home.ShowAll": "Ver todas",
