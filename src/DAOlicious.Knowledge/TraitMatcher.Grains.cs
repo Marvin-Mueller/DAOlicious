@@ -11,7 +11,7 @@ public sealed partial class TraitMatcher
     /// what the food is for ("Mehl für <b>Spätzle</b>", "<b>Pizza</b>mehl"), or the grain is cooked whole.
     /// </summary>
     private static List<(TraitEntry Entry, int End)> WithGrainRoles(
-        List<(TraitEntry Entry, int End)> found, string text, string joined, string canonical, string raw)
+        List<(TraitEntry Entry, int End)> found, string text, string joined, LineTexts texts)
     {
         var hasBake = found.Exists(f => f.Entry.Bake);
         var needsDough = found.Exists(IsFlourOrDough);
@@ -35,9 +35,9 @@ public sealed partial class TraitMatcher
         GrainRole RoleInLine((TraitEntry Entry, int End) f)
         {
             var start = f.End - f.Entry.Key.Length;
-            var (part, offset) = PartAt(start, canonical, raw);
+            var (part, offset, purposes) = texts.At(start);
             var at = start - offset;
-            if (PurposeSpans(part, raw).Any(span => span.Start <= at && at < PurposeEnd(span.Start, span.End, span.NounEnd, Fold(part), offset))
+            if (purposes.Value.Any(span => span.Start <= at && at < PurposeEnd(span.Start, span.End, span.NounEnd, Fold(part), offset))
                 || DescribesFlour(f, found, text, joined))
             {
                 return GrainRole.Purpose;
@@ -203,22 +203,29 @@ public sealed partial class TraitMatcher
     /// </summary>
     private static bool CannotBeOfGrain(string before, int offset, List<(TraitEntry Entry, int End)> found)
     {
+        var end = offset + Fold(before).TrimEnd().Length;
+        return CannotBeOfGrain(before, folded => found.Exists(f => end - f.End is var ending
+            && ending >= 0 && ending < folded.Length && FoodEndings.Contains(folded[^ending..], StringComparer.Ordinal)
+            && IsPlainFood(f.Entry)));
+    }
+
+    private static bool CannotBeOfGrain(string before, Predicate<string> isPlainFood)
+    {
         var word = LastWordRegex().Match(before).Value;
         var folded = Fold(word);
-        var end = offset + Fold(before).TrimEnd().Length;
         return IsDoughPart(before)
             || (!AlsoOfGrainRegex().IsMatch(folded)
-                && (PlainFoodRegex().IsMatch(folded) || AllergenFreeFoods.Embedded.Contains(word) || found.Exists(IsPlainFood)));
-
-        bool IsPlainFood((TraitEntry Entry, int End) f)
-        {
-            var ending = end - f.End;
-            return ending >= 0 && ending < folded.Length && FoodEndings.Contains(folded[^ending..], StringComparer.Ordinal)
-                && f.Entry is { MeatForm: false, Bake: false }
-                && (f.Entry.Contains | f.Entry.MayContain) is var traits
-                && traits != FoodTraits.None && !traits.HasFlag(FoodTraits.Gluten);
-        }
+                && (PlainFoodRegex().IsMatch(folded) || AllergenFreeFoods.Embedded.Contains(word) || isPlainFood(folded)));
     }
+
+    /// <summary>The same for a food in front of "aus" that stands in no bake ("<b>Bratlinge</b> aus Dinkel").</summary>
+    internal bool CanBeMadeOfGrain(string food) =>
+        !CannotBeOfGrain(food, word => Match(word).HeadEntries.Any(IsPlainFood));
+
+    private static bool IsPlainFood(TraitEntry entry) =>
+        entry is { MeatForm: false, Bake: false }
+        && (entry.Contains | entry.MayContain) is var traits
+        && traits != FoodTraits.None && !traits.HasFlag(FoodTraits.Gluten);
 
     private static readonly string[] FoodEndings = ["", "n", "s", "e", "en", "er", "es"];
 

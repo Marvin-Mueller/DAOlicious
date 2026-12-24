@@ -1,0 +1,36 @@
+@* First sheet of the printed cookbook: its name and dedication under a photo, or the look's drawing. *@
+<section class="menu-paper menu-cover cookbook-cover @Css" aria-labelledby="cookbook-cover-title" data-testid="cookbook-cover">
+    @if (Art is { } art)
+    {
+        <img class="menu-paper__art" src="@Assets[art]" alt="" />
+    }
+    else if (Photo is { } photo)
+    {
+        <div class="menu-paper__photo" data-permanent="@photo"><img src="@photo" alt="" /></div>
+    }
+    <div class="menu-paper__main">
+        <div class="menu-paper__name">
+            <h2 id="cookbook-cover-title" class="menu-cover__title">@Title</h2>
+            @if (Dedication is not null)
+            {
+                <p class="cookbook-cover__dedication">@Dedication</p>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    /// <summary>The book's name.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The line under it.</summary>
+    [Parameter] public string? Dedication { get; set; }
+
+    /// <summary>The photo; shown when the look has no drawing.</summary>
+    [Parameter] public string? Photo { get; set; }
+
+    /// <summary>The look's drawing; null for type only.</summary>
+    [Parameter] public string? Art { get; set; }
+
+    private string? Css => Art is not null ? "menu-paper--art" : Photo is not null ? "menu-paper--photo" : null;
+}

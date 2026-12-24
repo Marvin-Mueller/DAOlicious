@@ -3,7 +3,7 @@
 @using DAOlicious.Web.Recipes
 @inject DeviceMeasures Device
 
-@* One recipe of the printed menu (docs/features/menu-booklet.md): the amounts for its table, the substitutes
+@* One recipe of the printed menu (docs/features/menu-booklet.md) or cookbook (printed-cookbook.md): the amounts for its table, the substitutes
    already in place with the original beside them, the ingredients next to the steps. Says the
    same as the recipe page: the verdict is the recipe's own, also over a written version, and
    whatever the lines do not show is named below. *@
@@ -24,7 +24,7 @@
     <div class="menu-paper__main">
         <header class="menu-recipe__head">
             <div class="menu-paper__name">
-                <p class="menu-paper__kicker">@MenuText.Label(Entry.First, T) · @T["Plan.DayDate", PlanDates.Weekday(Entry.First.Meal.Day, T), PlanDates.Date(Entry.First.Meal.Day, T)]</p>
+                <p class="menu-paper__kicker">@Kicker</p>
                 <h2 id="@($"menu-recipe-{Entry.Number}")" class="menu-recipe__title">@Entry.Recipe.Title</h2>
             </div>
             <ul class="menu-recipe__facts">
@@ -46,6 +46,10 @@
                 @Steps
             }
         </div>
+        @if (!Spread)
+        {
+            @Below
+        }
         @if (Flows && Disclaims)
         {
             <p class="menu-recipe__disclaimer">@T["About.Disclaimer"]</p>
@@ -58,6 +62,7 @@
         <div class="menu-paper__next">
             <div class="menu-paper__top"><p class="menu-paper__running"><span>@Entry.Recipe.Title</span><span class="menu-paper__no">@Entry.Number</span></p></div>
             @Steps
+            @Below
         </div>
     }
 </article>
@@ -65,6 +70,15 @@
 @code {
     /// <summary>The recipe.</summary>
     [Parameter, EditorRequired] public MenuRecipe Entry { get; set; } = null!;
+
+    /// <summary>The line above its name: day and meal, or the chapter.</summary>
+    [Parameter, EditorRequired] public string Kicker { get; set; } = "";
+
+    /// <summary>What follows ingredients and steps (<see cref="MenuRecipe.More"/> counts its lines).</summary>
+    [Parameter] public RenderFragment? Below { get; set; }
+
+    /// <summary>Stands in for steps that are not printed; null = the usual sentence.</summary>
+    [Parameter] public RenderFragment? InsteadOfSteps { get; set; }
 
     /// <summary>The menu's name, small at the top.</summary>
     [Parameter, EditorRequired] public string MenuTitle { get; set; } = "";
@@ -75,7 +89,7 @@
     /// <summary>The look's drawing, for a recipe without a photo; null for type only.</summary>
     [Parameter] public string? Art { get; set; }
 
-    private string? Photo => Entry.First.Image;
+    private string? Photo => Entry.Image;
 
     // Much text with a photo: photo and ingredients on one sheet, the steps on the next.
     private bool Spread => !Entry.OnePage && Photo is not null;
@@ -92,6 +106,7 @@
         Spread ? "menu-recipe--spread" : null,
         Entry.Brief ? "menu-recipe--brief" : null,
         Entry.Full ? "menu-recipe--full" : null,
+        InsteadOfSteps is null ? null : "menu-recipe--elsewhere",
         Photo is null && Art is null ? "menu-paper--numeral" : null,
     }.OfType<string>());
 
@@ -199,7 +214,14 @@
             <h3>@T["Recipe.Steps"]</h3>
             @if (Entry.Text.Instructions.Count == 0)
             {
-                <p>@T["Recipe.NoSteps"]</p>
+                if (InsteadOfSteps is not null)
+                {
+                    @InsteadOfSteps
+                }
+                else
+                {
+                    <p>@T["Recipe.NoSteps"]</p>
+                }
             }
             <ol>
                 @foreach (var (index, step) in _steps.Index())
