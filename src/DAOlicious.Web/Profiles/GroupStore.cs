@@ -80,43 +80,34 @@ public sealed class GroupStore(string filePath, Lock? gate = null, HouseholdStam
     }
 
     /// <summary>
-    /// Whether <paramref name="personId"/> belongs to the household (the default group).
-    /// Without a default group everybody does.
+    /// Whether <paramref name="personId"/> belongs to the household: the default group, or without
+    /// one everybody but the visitors among <paramref name="people"/>.
     /// </summary>
-    public bool InHousehold(string personId) => Default is not { } home || home.MemberIds.Contains(personId);
+    public bool InHousehold(string personId, IReadOnlyList<PersonProfile> people) =>
+        CookingGroup.Household(GetAll(), people) is { } home ? home.MemberIds.Contains(personId) : PersonProfile.Everyone(people).Any(p => p.Id == personId);
 
     /// <summary>
-    /// Puts a person into the household or takes them out (the switch on their page). Without
-    /// a default group everybody counts as household, so taking someone out creates it with
-    /// <paramref name="everyone"/> else, named <paramref name="defaultName"/>. The household
-    /// never ends up empty.
+    /// Puts a person into the default group or takes them out (the switch on their page); it
+    /// never ends up empty. Without a default group only <see cref="PersonProfile.Visitor"/> counts.
     /// </summary>
-    public void SetInHousehold(string personId, bool member, IEnumerable<string> everyone, string defaultName)
+    /// <returns>Whether the person belongs to the household now.</returns>
+    public bool SetInHousehold(string personId, bool member, IReadOnlyList<PersonProfile> people)
     {
-        ArgumentNullException.ThrowIfNull(everyone);
-        if (Default is not { } home)
+        if (CookingGroup.Household(GetAll(), people) is not { } home || member == home.MemberIds.Contains(personId))
         {
-            var others = everyone.Where(id => id != personId).ToList();
-            if (!member && others.Count > 0)
-            {
-                _ = Save(null, defaultName, others, isDefault: true);
-            }
-
-            return;
-        }
-
-        if (member == home.MemberIds.Contains(personId))
-        {
-            return; // nothing changes, groups.json stays untouched
+            return member; // nothing changes, groups.json stays untouched
         }
 
         List<string> members = member
             ? [.. home.MemberIds, personId]
             : [.. home.MemberIds.Where(id => id != personId)];
-        if (members.Count > 0 && !members.SequenceEqual(home.MemberIds))
+        if (!people.Any(p => p.Guest is null && members.Contains(p.Id)))
         {
-            _ = Save(home.Id, home.Name, members, isDefault: true);
+            return true;
         }
+
+        _ = Save(home.Id, home.Name, members, isDefault: true);
+        return member;
     }
 
     /// <summary>Deletes a group. Returns true if it existed.</summary>

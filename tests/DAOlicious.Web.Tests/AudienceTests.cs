@@ -264,9 +264,9 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task NewPerson_FromTodayFor_StaysAtTheTable_WhenEveryoneIsChosen()
+    public async Task NewPerson_FromTodayFor_WhoJoinsTheHousehold_StaysAtTheTable_WhenEveryoneIsChosen()
     {
-        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: AudienceResolver.AllKey);
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: AudienceResolver.AllKey, household: true);
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
         // "Everyone" already includes them: a toggle would send them away again.
@@ -283,6 +283,51 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
         Assert.DoesNotContain(AudienceResolver.CookieName, string.Concat(resp.Headers.TryGetValues("Set-Cookie", out var set) ? set : []), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("?today=1&returnUrl=%2F", true, false)] // a visitor for today
+    [InlineData("?today=1&returnUrl=%2F", false, false)] // no default group yet
+    [InlineData("", true, true)] // added in the settings
+    public async Task NewPerson_StartsInTheHousehold_UnlessAddedForToday(string query, bool defaultGroup, bool expected)
+    {
+        if (defaultGroup)
+        {
+            _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId], isDefault: true);
+        }
+
+        var html = await Client.GetStringAsync(new Uri("/profile/person/new" + query, UriKind.Relative));
+
+        var household = HouseholdSwitch().Match(html).Value;
+        Assert.NotEmpty(household);
+        Assert.Equal(expected, household.Contains("checked", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task NewPerson_FromTodayFor_IsAtTheTable_ButNotInTheHousehold()
+    {
+        var home = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId], isDefault: true);
+
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: home.Id);
+
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
+        Assert.Contains(lena.Id, PartyCookie(resp), StringComparison.Ordinal);
+        Assert.Equal([ProfileStore.DefaultId], new GroupStore(_groups.FilePath).Default?.MemberIds);
+    }
+
+    [Theory]
+    [InlineData(null)] // nobody chosen today
+    [InlineData(AudienceResolver.AllKey)]
+    public async Task NewPerson_FromTodayFor_WithoutADefaultGroup_StaysOutOfTheHousehold(string? party)
+    {
+        var before = People.GetAll().Select(p => p.Id).ToList();
+
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party);
+
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
+        Assert.Empty(new GroupStore(_groups.FilePath).GetAll());
+        Assert.Equal([.. before, lena.Id], Table(resp));
+        Assert.Equal(before, Later(party));
+    }
+
     [Fact]
     public async Task NewPerson_FromTodayFor_NeverLeadsToAnotherSite()
     {
@@ -294,11 +339,17 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     /// <summary>Opens the page of a new person with this query, fills it in and sends every field it shows.</summary>
-    private async Task<HttpResponseMessage> SaveNewPerson(string query, string party)
+    private async Task<HttpResponseMessage> SaveNewPerson(
+        string query, string? party, WebApplicationFactory<Program>? factory = null, bool household = false)
     {
-        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
+        using var client = (factory ?? Factory).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
         using var open = new HttpRequestMessage(HttpMethod.Get, new Uri("/profile/person/new" + query, UriKind.Relative));
-        open.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}");
+        string[] chosen = party is null ? [] : [$"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}"];
+        if (chosen.Length > 0)
+        {
+            open.Headers.Add("Cookie", chosen);
+        }
+
         using var page = await client.SendAsync(open);
         var html = await page.Content.ReadAsStringAsync();
         var form = html[html.IndexOf("action=\"/profile/save\"", StringComparison.Ordinal)..];
@@ -306,9 +357,14 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
             .Select(m => KeyValuePair.Create(m.Groups[1].Value, WebUtility.HtmlDecode(m.Groups[2].Value)))
             .Append(KeyValuePair.Create("name", "Lena"))
             .Append(KeyValuePair.Create("lactose", "true"));
+        if (household)
+        {
+            fields = fields.Append(KeyValuePair.Create("household", "true"));
+        }
+
         using var send = new HttpRequestMessage(HttpMethod.Post, new Uri("/profile/save", UriKind.Relative)) { Content = new FormUrlEncodedContent(fields) };
         var antiforgery = page.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]);
-        send.Headers.Add("Cookie", string.Join("; ", antiforgery.Append($"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}")));
+        send.Headers.Add("Cookie", string.Join("; ", antiforgery.Concat(chosen)));
         return await client.SendAsync(send);
     }
 
@@ -318,6 +374,9 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
 
     [System.Text.RegularExpressions.GeneratedRegex(@"<input type=""hidden"" name=""([^""]+)"" value=""([^""]*)""")]
     private static partial System.Text.RegularExpressions.Regex HiddenField();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"<input type=""checkbox""[^>]*name=""household""[^>]*>")]
+    private static partial System.Text.RegularExpressions.Regex HouseholdSwitch();
 
     /// <summary>Else the pages loaded ahead of a first visit are for other cookies and never open at once (wwwroot/sw.js).</summary>
     [Theory]
