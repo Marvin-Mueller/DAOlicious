@@ -56,7 +56,6 @@
 
   <ItemGroup>
     <!-- One style source (ADR 0084, point 4): the web app's CSS and fonts, linked, never copied. -->
-    <Content Include="..\DAOlicious.Web\wwwroot\app.css" Link="wwwroot\app.css" />
     <Content Include="..\DAOlicious.Web\wwwroot\css\**\*.css" Link="wwwroot\css\%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="..\DAOlicious.Web\wwwroot\fonts\*.woff2" Link="wwwroot\fonts\%(Filename)%(Extension)" />
     <!-- Scripts of the shared pages, only the ones index.html loads. -->

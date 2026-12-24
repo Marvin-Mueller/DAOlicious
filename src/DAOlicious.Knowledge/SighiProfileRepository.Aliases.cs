@@ -266,6 +266,10 @@ public sealed partial class SighiProfileRepository
             ("aceto balsamico di modena", ["balsamico di modena", "balsamessig di modena",
                 "aceto balsamico di modena igp", "balsamico weiss", "balsamico weiß", "balsamico hell",
                 "balsamico dunkel", "balsamico rosso"]),
+            // Black vinegar sold under its place or its English name; the "…essig" names find "Essig" by themselves.
+            ("essig", ["chinkiang", "chinkiang vinegar", "chinkiang black vinegar", "zhenjiang", "zhenjiang vinegar",
+                "shanxi vinegar", "baoning vinegar", "black vinegar", "black rice vinegar", "chinese black vinegar",
+                "chinese black rice vinegar", "kurozu"]),
             // Chefkoch audit: cold-pressed rapeseed oil, coriander leaves as a kitchen herb, the
             // plural of the listed "Peperoncino", chocolate sprinkles under the listed
             // spelling, and pudding powder by its vanilla flavouring (the rest is starch, well tolerated).

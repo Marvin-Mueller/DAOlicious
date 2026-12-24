@@ -1,7 +1,7 @@
 import { test, expect, afterPost, addDays, type Page } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Long pages skip rows far off screen ([data-skip-far], app.css; docs/plans/instant.md, 53h).
+// Long pages skip rows far off screen ([data-skip-far], css/base/05-lists.css; docs/plans/instant.md, 53h).
 // A skipped row only has an estimated height, so these follow a person far down a long diary:
 // going back, reloading and deleting keep the entry where it was, two quick deletes both count,
 // a tour's spot sits on its element, and each delete button on the line of its entry.
