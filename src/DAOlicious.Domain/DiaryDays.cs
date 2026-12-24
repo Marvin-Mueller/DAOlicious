@@ -7,7 +7,7 @@ namespace DAOlicious.Domain;
 public sealed record DayMarkHint(DayFactors Factor, int WithComplaints, int Days);
 
 /// <summary>
-/// Day marks of the diary (docs/plans/diary-cofactors.md): which days a person marked with
+/// Day marks of the diary (docs/features/day-marks.md): which days a person marked with
 /// something else that played a part (alcohol, painkillers, exercise, period, stress, sick), and
 /// which meals they leave out of the counting. Pure: a meal is left out when its own day is
 /// marked, or when a complaint that followed it within <see cref="DiaryPatterns.Window"/> falls
@@ -82,7 +82,7 @@ public static class DiaryDays
     }
 
     /// <summary>
-    /// One counting hint per mark (docs/plans/diary-cofactors.md, stage 2), with the minimums of the
+    /// One counting hint per mark (docs/features/day-marks.md), with the minimums of the
     /// food hints (<see cref="DiaryPatterns"/>): at least <see cref="DiaryPatterns.MinWithComplaints"/>
     /// marked days with complaints, at least half of the mark's days, and clearly more often than on
     /// unmarked days. Only days whose outcome is known count (<see cref="DiaryPatterns.RecordedDays"/>):

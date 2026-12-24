@@ -11,7 +11,7 @@ async function todayMarks(page: Page, personId: string): Promise<string[]> {
   return page.locator('.diary__else [aria-pressed="true"]').evaluateAll(els => els.map(el => (el as HTMLElement).dataset.factor!).sort());
 }
 
-// "Was sonst war" (docs/plans/diary-cofactors.md): today's six chips sit on the page and save on
+// "Was sonst war" (docs/features/day-marks.md): today's six chips sit on the page and save on
 // every tap in the background (instant forms, js/instant.js); a marked day says "Zählt nicht für Hinweise", and the folded part of the complaint
 // sheet opens preset with today's mark. Earlier days keep "Spielte noch etwas mit?" in their row,
 // which opens the sheet; saving with no chip removes the mark. A person of its own.

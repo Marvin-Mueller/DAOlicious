@@ -57,8 +57,37 @@ public static class LeftOutLines
         return IndexesOf(evaluated, [.. evaluated.Flags.Where(f => RecipeEvaluation.PickedSplitFor(evaluated, f, settings, weights) is not null)]);
     }
 
-    /// <summary>The reasons of the left-out lines, once each, so "Warum?" can open each one's sheet; empty for Red.</summary>
-    public static IReadOnlyList<FlaggedIngredientDto> FlagsOf(RecipeDetail recipe) => [.. Marks(recipe).Distinct()];
+    /// <summary>The left-out foods with their reason, once each, so "Warum?" can open each one's sheet; empty for Red.</summary>
+    public static IReadOnlyList<LeftOutReason> ReasonsOf(RecipeDetail recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        return ReasonsOf(recipe.Ingredients, IngredientMarks.Match(recipe.Ingredients, recipe.Flags), [.. Marks(recipe).Distinct()]);
+    }
+
+    /// <summary>
+    /// <paramref name="leftOut"/> under the recipe's own words: the lines of <paramref name="marks"/> that
+    /// carry the flag. Two lines of one food ("Knoblauchzehe", "Knoblauchpulver") are both named.
+    /// </summary>
+    public static IReadOnlyList<LeftOutReason> ReasonsOf(
+        IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> leftOut)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(marks);
+        ArgumentNullException.ThrowIfNull(leftOut);
+        return [.. leftOut.Select(flag => new LeftOutReason(flag,
+            string.Join(", ", WordsAt(lines, marks.Index().Where(m => m.Item == flag).Select(m => m.Index)))))];
+    }
+
+    /// <summary>
+    /// What the recipe calls the lines at <paramref name="indexes"/>, once each and in its order: the same
+    /// words as on the shopping list (<see cref="ShoppingList.NameOf"/>), not the rating list's name.
+    /// </summary>
+    public static IReadOnlyList<string> WordsAt(IReadOnlyList<RecipeIngredientDto> lines, IEnumerable<int> indexes)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(indexes);
+        return [.. indexes.Order().Select(i => ShoppingList.NameOf(lines[i])).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
 
     private static IEnumerable<FlaggedIngredientDto> Marks(RecipeDetail recipe)
     {
@@ -68,3 +97,8 @@ public static class LeftOutLines
             : IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Where(m => Applies(m, recipe.Flags)).OfType<FlaggedIngredientDto>();
     }
 }
+
+/// <summary>A food the adapted view leaves out.</summary>
+/// <param name="Flag">Why it goes.</param>
+/// <param name="Name">The recipe's own word for it ("Knoblauchzehe").</param>
+public sealed record LeftOutReason(FlaggedIngredientDto Flag, string Name);

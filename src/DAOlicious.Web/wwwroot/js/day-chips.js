@@ -1,4 +1,4 @@
-// Day-mark chips in forms that save more than the marks (docs/plans/diary-cofactors.md): the
+// Day-mark chips in forms that save more than the marks (docs/features/day-marks.md): the
 // complaint sheet and an earlier day's test check. Only the chips that differ from their preset go,
 // each as toggle + on (data-sent-on-change turns the post of the marks on), so a mark set meanwhile
 // on the page, on another device or from a stored copy of the page is never overwritten.
