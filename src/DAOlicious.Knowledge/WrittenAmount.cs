@@ -21,7 +21,7 @@ internal static partial class WrittenAmount
         + "|dosen?|glas|glaser|becher|tassen?|packchen|pck|pkg|packung|beutel|scheiben?|handvoll|spritzer|schuss|tropfen)";
 
     /// <summary>A new part behind the food with up to two words of degree, but not "in dicke Scheiben".</summary>
-    private const string PartStart = @"(?:^[a-z-]+\s+|[,;(]\s*)(?:(?!(?:in|fur)\b)[a-z]+\.?\s+){0,2}";
+    private const string PartStart = @"(?:^[a-z-]+\s+|[,;(]\s*|\s[-–—]\s+)(?:(?!(?:in|fur|mittler[a-z]*)\b)[a-z]+\.?\s+){0,2}";
 
     private const string PartEnd = @"\s*(?:[,;)]|$)";
 
@@ -75,8 +75,11 @@ internal static partial class WrittenAmount
 
         var count = Value(measure.Groups["number"].Value);
         var usual = count * content.GramsPerUnit.GetValueOrDefault(UnitKey(measure.Groups["unit"].Value));
-        return usual > 0 && SameAgain().Matches(line).Any(m => (m.Groups["each"].Success ? count : 1) * Grams(m, content) > usual);
+        return usual > 0 && SameAgain().Matches(line).Any(m => (m.Groups["each"].Success ? count : 1) * Grams(m, content) > usual * Rounding);
     }
+
+    /// <summary>A spoon of 15 ml honey is 21.3 g, the table says 21.</summary>
+    private const decimal Rounding = 1.05m;
 
     private static decimal? Grams(Match written, DoseContent content) =>
         Value(written.Groups["number"].Value) * written.Groups["unit"].Value switch
@@ -172,7 +175,7 @@ internal static partial class WrittenAmount
 
     /// <summary>A bare number at the end of a part: "(1-2)", ", 1-2", "(oder 2)", ", ggf. auch 2", but not "(Type 550)".</summary>
     [GeneratedRegex(
-        $@"[,;(]\s*(?:(?:{MaybeWord})\s*)*{Number}\s*(?:[-–—]|bis|oder)\s*{Number}{PartEnd}"
+        $@"[,;(]\s*(?:(?:{MaybeWord}|ca\.?|circa|etwa)\s*)*{Number}\s*(?:[-–—]|bis|oder)\s*{Number}{PartEnd}"
         + $@"|\b(?:{MaybeWord})\s*{Count}{PartEnd}")]
     private static partial Regex MoreNumbers();
 
