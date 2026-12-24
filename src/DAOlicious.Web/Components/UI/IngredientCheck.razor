@@ -82,6 +82,7 @@
     private string Headline(IngredientAdvice advice) => advice switch
     {
         { OldRating: true } => T["Recipe.Legacy"],
+        { Unchecked: true } => T["Verdict.Uncertain"],
         { Verdict: Verdict.Green } => T.Label(Verdict.Green),
         { Substitution.LabelCheck: true } => T["Why.Short.Label"],
         _ => T["Why.Short.NoSwap"],
@@ -90,6 +91,12 @@
     private string Reason(IngredientAdvice advice) => advice switch
     {
         { OldRating: true } => T["Recipe.Legacy.Text"],
+        { Unchecked: true } => advice.Flag.Gap?.ToUpperInvariant() switch
+        {
+            "HISTAMINE" => T["Why.Gap.Histamine"],
+            "ALLERGENS" => T["Why.Gap.Allergens"],
+            _ => T["Why.Gap.Unknown"],
+        },
         { Verdict: Verdict.Green, OwnExperience: true } => T["Why.Tolerated"],
         { Verdict: Verdict.Green } => T["Ingredient.Fine"],
         { Concerns: { } concerns } when advice.Verdict == Verdict.Red =>

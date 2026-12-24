@@ -218,4 +218,16 @@ public sealed class IngredientCatalogTests
         Assert.Equal(Verdict.Green, histamine.Verdict);
         Assert.False(histamine.OldRating);
     }
+
+    [Fact]
+    public void Advice_NotOnAListThePersonNeeds_IsUncheckedNeverGreen()
+    {
+        var capers = IngredientCatalog.Build([([Tomato with { CanonicalName = "kapern", HistamineClass = "WellTolerated", Gap = "histamine" }], [Line("kapern")], false)])[0];
+
+        var advice = IngredientCatalog.AdviceFor(capers, Histamine);
+        Assert.Equal(Verdict.Yellow, advice.Verdict);
+        Assert.True(advice.Unchecked);
+        Assert.Equal(Verdict.Green, IngredientCatalog.AdviceFor(capers, Lactose).Verdict);
+        Assert.Equal(Verdict.Green, IngredientCatalog.AdviceFor(capers, Histamine with { Tolerated = ["kapern"] }).Verdict);
+    }
 }
