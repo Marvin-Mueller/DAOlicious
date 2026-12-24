@@ -36,7 +36,7 @@ public sealed partial class KnowledgeBase
             _ = others.RemoveAll(e => !remaining.Contains(e));
         }
 
-        var parts = PartsOf(rest, source, swap).Select(p => traits.Match(p).EntriesInLine).ToList();
+        var parts = PartsOf(rest, source, swap).ConvertAll(p => traits.Match(p).EntriesInLine);
         return !hasCocoaBeside && others.TrueForAll(e => (IsSameFood(e, source) || (isChocolate && e.Key == "kakao")) && parts.Exists(p => p.Contains(e))
                 && parts.TrueForAll(p => !p.Contains(e) || p.Any(own => own.Key == source.Key)))
             ? swap

@@ -70,7 +70,7 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>What a list of raw materials can begin with; a state ("gehackt", "hell") does not begin one.</summary>
-    private bool IsRawMaterial(string piece) => RawMaterialRegex().IsMatch(piece) || traits.Match(piece).EntriesInLine.Any();
+    private bool IsRawMaterial(string piece) => RawMaterialRegex().IsMatch(piece) || traits.Match(piece).EntriesInLine.Count > 0;
 
     [GeneratedRegex(@"\((?<inside>[^()]*)(?:\)|$)", RegexOptions.CultureInvariant)]
     private static partial Regex LineBracketRegex();

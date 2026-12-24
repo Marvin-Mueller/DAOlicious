@@ -35,7 +35,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private static bool IsAboutTheChocolate(string between)
     {
-        var pieces = PieceSeparator().Split(LineBracketRegex().Replace(between, m => m.Value.EndsWith(')') ? " " : m.Value));
+        var pieces = PieceSeparator().Split(LineBracketRegex().Replace(between, m => m.Value is [.., ')'] ? " " : m.Value));
         var ownPiece = RangeStart().Replace(pieces[0], " ");
         return !JoiningCocoa().IsMatch(ownPiece)
             && (pieces.Length == 1
@@ -75,7 +75,7 @@ public sealed partial class KnowledgeBase
     /// <summary>Cocoa powder is sold as "Kakao (100 %)"; behind a comma "100 % Kakao" can be it too.</summary>
     private static bool IsPureCocoa(string text, Match cocoa) =>
         PureShare().IsMatch(cocoa.Value)
-        && (!char.IsDigit(cocoa.Value[0]) || text[..cocoa.Index].TrimEnd().EndsWith(','));
+        && (!char.IsDigit(cocoa.Value[0]) || text[..cocoa.Index].TrimEnd() is [.., ',']);
 
     /// <summary>
     /// "70 % Kakao", "Kakao mind. 70 %", "Kakaoanteil", but not "20 % Kakaopulver" and not the first food of
