@@ -172,6 +172,10 @@
 A line that offers a choice ("Rapsöl oder Olivenöl", "Rahm oder Milch") is split at " oder "
 in the knowledge base (`KnowledgeBase.EitherOr.cs`), not in the parser: the cook uses one of
 them, so the line must not become two lines with two amounts.
+- Rarer joining words are written as one of the words the rating splits at, in the parser (`plain_joiners.py`):
+  "ersatzweise", "alternativ", "wahlweise", "notfalls", "stattdessen" and "resp." as "oder", "samt", "nebst",
+  "inkl." and "zzgl." as "mit". "Butter wahlweise vegan" names one food and stays as written.
+  So does "Nudeln wahlweise aus glutenfreiem Mehl": it is only an offer, so the line keeps its gluten.
 - Each alternative is rated on its own; the line carries the worst of them on every axis
   (histamine, lactose, traits) and the worst gap, so no alternative hides a flag.
 - Every alternative is offered first as a substitute that replaces the whole line and keeps
@@ -336,7 +340,21 @@ is always a food of the list, without its heading ("Für die Sauce: Tomaten, Rah
 rahm"): a note needs a food in front of it. Only listed describing words ("sehr reife",
 `describing_words.py`) and a bare purpose ("Für die Form") are skipped there. A line typed without
 capitals follows the same rules: an unknown word that is not listed as describing is a food with a
-gap ("zwiebeln, sauerkraut, salz"). "laktosefrei", "vegan" and
+gap ("zwiebeln, sauerkraut, salz"). Describing words in front of the
+food go, with a capital too ("Säuerliche, feste Äpfel und Butter" is "feste äpfel und butter"). A way of keeping food
+is never dropped as a description: in front it stays with the food ("geräucherte, feine Forelle"),
+behind it leaves a gap where the kept food has no name of its own ("kirschtomaten,
+sonnengetrocknet"). "Gefüllte", "gemischte" and "gesalzene" in front leave a gap too, because it is
+open what else is in it, but not typed small in front of a noun ("2 gefüllte, frische Nudeln" is
+"frische nudeln"). "Laktosefreie", "vegane", "glutenfreie" and "alkoholfreies" in front stay with the
+food ("laktosefreie weiche butter"). A word with "-es" ("gewürfeltes") only describes in front of a food it fits
+("gewürfeltes, frisches Brot"); alone, or with a capital behind another food ("Zwiebeln, Gewürfeltes,
+frisches Brot"), it is a food with a gap. A beer named by its colour alone
+("1 Flasche Helles", "Zwiebeln, Dunkles") is written out as "Helles Bier" first (`beer_names.py`),
+but "Mehl, helles", "Mehl (Type 550), vom Bäcker, Helles", "Mehl, 500 g Helles" and "Helles oder dunkles
+Mehl" are flour: behind such a food only a beer measure or a bare number ("Brot, 1 Helles") starts a beer.
+"1 Flasche Helles, alkoholfrei" is "alkoholfreies helles bier".
+"laktosefrei", "vegan" and
 "pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
 zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
 choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "laktosefrei"
