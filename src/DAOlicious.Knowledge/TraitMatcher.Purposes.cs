@@ -79,7 +79,7 @@ public sealed partial class TraitMatcher
 
             var position = purpose.Index + purpose.Length;
             var context = position;
-            var forADish = !NotADish.Match(text, position).Success;
+            var forADish = !NotADish.IsMatch(text, position);
             while (Joiner.Match(text, position) is { Success: true } joiner && joiner.Index < end)
             {
                 var rest = joiner.Index + joiner.Length;
@@ -90,7 +90,7 @@ public sealed partial class TraitMatcher
                     return joiner.Index;
                 }
 
-                if (!joiner.Groups["mit"].Success && NewPurpose.Match(text, rest).Success)
+                if (!joiner.Groups["mit"].Success && NewPurpose.IsMatch(text, rest))
                 {
                     (context, forADish) = (rest, false);
                 }
@@ -112,15 +112,20 @@ public sealed partial class TraitMatcher
                 return EndOfMatch(ToolOrMeasure, text, rest) ?? (listed ? EndOfMatch(Describing, text, rest) : null);
             }
 
-            if (EndOfMatch(NewPurpose, text, rest) is { } next)
+            if (replaced && joiner.Groups["or"].Success)
             {
-                return next;
+                return rest;
             }
 
-            var isAmount = Amount.Match(text, rest).Success;
-            return (replaced && joiner.Groups["or"].Success) || (listed && !isAmount) ? rest
-                : isAmount ? null
-                : EndOfMatch(NextPlace, text, rest) ?? (forADish ? EndOfMatch(NextDish, text, rest) : null);
+            if (Amount.IsMatch(text, rest))
+            {
+                return null;
+            }
+
+            return EndOfMatch(NewPurpose, text, rest)
+                ?? EndOfMatch(NextPlace, text, rest)
+                ?? (forADish ? EndOfMatch(NextDish, text, rest) : null)
+                ?? (listed ? rest : null);
         }
 
         private static int? EndOfMatch(Regex rule, string text, int start) =>

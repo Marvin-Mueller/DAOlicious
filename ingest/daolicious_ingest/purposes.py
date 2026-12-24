@@ -68,8 +68,8 @@ _TOOL_OR_MEASURE_RE = _regex(
 )
 _DESCRIBING_RE = _regex(rf"{_any('describing')}{_END}")
 _REPLACED_RE = _regex(rf"(?<!\w){_any('replaced')}{_END}")
-# "zum Beträufeln von Avocado und Lachs", "zum Bestreichen der Brötchen und Croissants": what follows
-# a place or stands in it is no such list ("der Form und Mehl", "in der Pfanne und Speck").
+# "zum Beträufeln von Avocado und Lachs", "zum Bestreichen der Brötchen und Croissants": what
+# follows a place or stands in it is no such list ("der Form und Mehl", "in der Pfanne und Speck").
 _LISTED_RE = _regex(
     rf"(?<!\w){_any('listed')}(?!\w)"
     r"|(?<!\bin)(?<!\bauf)(?<!\baus)(?<!\ban)(?<!\bbei)(?<!\büber)(?<!\bvor)(?<!\bnach)(?<!\bunter)"
@@ -112,21 +112,9 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
             return None
         rest = joiner.end()
         said = text[context : min(joiner.start(), end)]
-        replaced = _REPLACED_RE.search(said) is not None
-        listed = replaced or _LISTED_RE.search(said) is not None
-        goes_on: int | None
-        if joiner["mit"]:
-            described = _TOOL_OR_MEASURE_RE.match(text, rest) or (
-                listed and _DESCRIBING_RE.match(text, rest)
-            )
-            goes_on = described.end() if described else None
-        elif new_purpose := _NEW_PURPOSE_RE.match(text, rest):
-            goes_on = new_purpose.end()
+        goes_on = _goes_on(text, joiner, said, food, dish=for_a_dish)
+        if not joiner["mit"] and _NEW_PURPOSE_RE.match(text, rest):
             context, for_a_dish = rest, False
-        else:
-            goes_on = _goes_on(
-                text, joiner, food, replaced=replaced, listed=listed, dish=for_a_dish
-            )
         if goes_on is None:
             return end if behind_brackets else joiner.start()
         if behind_brackets:
@@ -134,24 +122,26 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
         position = goes_on
 
 
-def _goes_on(
-    text: str, joiner: re.Match[str], food: str, *, replaced: bool, listed: bool, dish: bool
-) -> int | None:
-    """Where the words behind an "und" or "oder" end that belong to the purpose, None for a food."""
+def _goes_on(text: str, joiner: re.Match[str], said: str, food: str, *, dish: bool) -> int | None:
+    """Where the words behind *joiner* end that belong to the purpose, None for a food of the line.
+
+    *said* is what the purpose names so far.
+    """
     rest = joiner.end()
-    if replaced and joiner["or"]:
+    replaced = _REPLACED_RE.search(said) is not None
+    listed = replaced or _LISTED_RE.search(said) is not None
+    if joiner["mit"]:
+        rules = [_TOOL_OR_MEASURE_RE, *([_DESCRIBING_RE] if listed else [])]
+    elif replaced and joiner["or"]:
         return rest
-    if _AMOUNT_RE.match(text, rest):
+    elif _AMOUNT_RE.match(text, rest):
         return None
-    if listed:
-        return rest
-    more = (
-        _NEXT_PLACE_RE.match(text, rest)
-        or _STATE_RE.match(text, rest)
-        or (dish and _NEXT_DISH_RE.match(text, rest))
-        or (minced_stays_the_same(food) and _MINCED_STATE_RE.match(text, rest))
-    )
-    return more.end() if more else None
+    else:
+        rules = [_NEW_PURPOSE_RE, _NEXT_PLACE_RE, _STATE_RE]
+        rules += [_NEXT_DISH_RE] if dish else []
+        rules += [_MINCED_STATE_RE] if minced_stays_the_same(food) else []
+    ends = (more.end() for rule in rules if (more := rule.match(text, rest)))
+    return next(ends, rest if listed and not joiner["mit"] else None)
 
 
 def _next_purpose(text: str) -> tuple[int, int] | None:
@@ -172,9 +162,7 @@ def _next_purpose(text: str) -> tuple[int, int] | None:
 # for more that is left out, "mit" for a food that is in it.
 _LEFT_OUT_IN_FRONT_RE = _regex(r"\bohne\s[^,;()]*$")
 _AND_RE = _regex(rf"\A({_BRACKETS})\s+(?:und|sowie|plus|u\.|&|\+)(?=\s)(?!\s+{_AMOUNT})")
-_WITH_AMOUNT_RE = _regex(
-    rf"\A({_BRACKETS})\s+mit(?=\s+{_AMOUNT})(?!\s+[\d.,]+\s*(?:%|prozent))"
-)
+_WITH_AMOUNT_RE = _regex(rf"\A({_BRACKETS})\s+mit(?=\s+{_AMOUNT})(?!\s+[\d.,]+\s*(?:%|prozent))")
 # Written the way the rating splits a line into its foods.
 _OR_RE = _regex(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise)(?=\s)")
 _INCLUDING_RE = _regex(rf"\A({_BRACKETS})\s+(?:inkl\.?|inklusive|samt)(?=\s)")
