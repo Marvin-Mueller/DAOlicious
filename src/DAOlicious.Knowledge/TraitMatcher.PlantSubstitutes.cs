@@ -174,11 +174,11 @@ public sealed partial class TraitMatcher
         public IEnumerable<string> WordsAround((TraitEntry Entry, int End) match)
         {
             var to = WordEnd(Text, match.End - 1);
-            var word = Text[(Text.LastIndexOf(' ', to - 1) + 1)..to];
+            var word = Text[(Text.LastIndexOf(' ', to - 1, StringComparison.Ordinal) + 1)..to];
             yield return word;
 
             // The key may hold several words itself ("fish sauce").
-            var start = Text.LastIndexOf(' ', match.End - match.Entry.Key.Length) + 1;
+            var start = Text.LastIndexOf(' ', match.End - match.Entry.Key.Length, StringComparison.Ordinal) + 1;
             if (SpacedStockRegex().Match(Text, start) is { Success: true } spaced
                 && start + spaced.Length <= PartOf(match).To && !Loose.Exists(gap => gap > start && gap < start + spaced.Length))
             {
