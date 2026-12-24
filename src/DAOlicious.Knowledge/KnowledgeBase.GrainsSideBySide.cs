@@ -56,6 +56,7 @@ public sealed partial class KnowledgeBase
                 .Aggregate(rest, (all, e) => all | e.Contains | e.MayContain);
         }
 
+        rest |= StarchOfGlutenFreeFoods(line, TakesTheSameSwap);
         var left = fixes with { Traits = fixes.Traits & ~(rest & GrainTraits) };
         return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
 
@@ -120,13 +121,13 @@ public sealed partial class KnowledgeBase
     /// it. Crumbs and finished foods stay foods of their own, and so does what comes on top ("mit Dinkelmehl
     /// bestäubt", "mit 50 g Weizenmehl") and plain "Mehl", which names no grain of the product.
     /// </summary>
-    private static bool IsGrainOfTheProduct(
+    private bool IsGrainOfTheProduct(
         TraitEntry source, IReadOnlyList<FoodAtPlace> foods, List<TraitMatch> matches, int own, int other)
     {
         var family = FamilyOf(source);
         var isPasta = Pasta.Contains(family);
         var isBaked = source.Grain == GrainRole.None && !isPasta && !CookedGrains.Contains(family) && !SaucesAndDrinks.Contains(family);
-        return own >= 0 && own < other && !foods[other].Apart && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
+        return own >= 0 && own < other && !foods[other].Apart && !IsFoodMadeOfGrain(foods, own, other) && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
             && foods.Skip(own + 1).Take(other - own).Any(f => f.Added)
             && Enumerable.Range(own + 1, other - own).All(i => !foods[i].Filled && (IsInBetween(i) || IsGrain(i)));
 
@@ -254,6 +255,7 @@ public sealed partial class KnowledgeBase
         {
             var made = MadeIntoIt().Matches(rawText).Select(m => m.Value).ToList();
             return [.. foods.Where(f => !OfferedInstead().IsMatch(f.Name) && !made.Exists(m => m.Contains(f.Name, StringComparison.OrdinalIgnoreCase)))
+                .Select(f => WithItsGrain(f, rawText))
                 .Select(f => IsFoodOfItsOwn(f.Name, rawText) ? f with { Added = false, Apart = true } : f)];
         }
 
@@ -264,7 +266,7 @@ public sealed partial class KnowledgeBase
         }
 
         // One food is enough when a choice was cut: "Nudeln (nicht mit Paniermehl)" needs no other crumbs.
-        var rest = NoFurtherFood().Replace(line, string.Empty);
+        var rest = WithoutWhatIsNoFood(line);
         foods = FoodsAtTheirPlace(rest);
         return foods.Count >= 2 || rest.Length < line.Length ? foods : [];
     }
