@@ -16,7 +16,7 @@ public sealed partial class TraitMatcher
     private static List<(TraitEntry Entry, int End)> WithPorridge(
         List<(TraitEntry Entry, int End)> found, string canonical, string raw)
     {
-        var hasMilk = found.Exists(f => f.Entry.Contains.HasFlag(FoodTraits.Milk) && "milch" == (f.Entry.AlternativesOf ?? f.Entry.Key));
+        var hasMilk = found.Exists(f => f.Entry.Contains.HasFlag(FoodTraits.Milk) && (f.Entry.AlternativesOf ?? f.Entry.Key) == "milch");
         // The name may have lost what only the line says ("Porridge (Hirse)"). One porridge of oats keeps them all strict.
         var line = PorridgeRegex().IsMatch(raw) ? raw : canonical;
         var (all, uses) = (PorridgeRegex().Count(line), PorridgeAsUseRegex().Count(line));

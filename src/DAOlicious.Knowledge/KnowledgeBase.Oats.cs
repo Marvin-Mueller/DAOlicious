@@ -38,11 +38,11 @@ public sealed partial class KnowledgeBase
     private static partial Regex OatWord();
 
     /// <summary>"Haferflocken mit <b>Haferdrink</b>": the word goes on with more than a form of the grain, so its gluten stays.</summary>
-    [GeneratedRegex(@"hafer(?!(?:vollkorn|zart|fein|kleie)?(?:flocken?|flöckli|kleie|korns?|körnern?|kerne?n?|grütze|schrot|brei|porridge)?(?!\p{L}))\p{L}+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"hafer(?!(?:vollkorn|zart|fein|kleie)?(?:flocken?|fl(?:ö|oe)ckli|kleie|korns?|k(?:ö|oe)rnern?|kerne?n?|gr(?:ü|ue)tze|schrot|brei|porridge)?(?!\p{L}))\p{L}+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OatProduct();
 
     /// <summary>What the packet says of the flakes ("Haferflocken <b>Zartblatt</b>", "Haferflocken <b>Kernige</b>").</summary>
-    [GeneratedRegex(@"\G(?:[\s-]+(?:typ|(?:zart|fein|gro(?:ss|ß)|klein)(?:blatt|flocken?)?|(?:zart|fein|kernig|grob|gro(?:ss|ß)|klein|blütenzart)e?[nrs]?|hafer(?:flocken|kleie|korn|körner)?|porridge|brei)(?!\p{L}))+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\G(?:[\s-]+(?:typ|(?:zart|fein|gro(?:ss|ß)|klein)(?:blatt|flocken?)?|(?:zart|fein|kernig|grob|gro(?:ss|ß)|klein|bl(?:ü|ue)tenzart)e?[nrs]?|hafer(?:flocken|kleie|korn|k(?:ö|oe)rner)?|porridge|brei)(?!\p{L}))+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OatForm();
 
     /// <summary>"Bratlinge mit Haferflocken", "Drink aus Hafer": the oats say what the product is made of, those of "Joghurt mit Haferflocken" do not.</summary>
