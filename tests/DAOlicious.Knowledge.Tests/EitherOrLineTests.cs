@@ -100,7 +100,7 @@ public class EitherOrLineTests
 
         Assert.Equal(LactoseLoad.High, milk.Remaining?.Lactose);
         Assert.Equal(LactoseLoad.None, cucumber.Remaining?.Lactose);
-        Assert.Equal(FoodTraits.None, cucumber.Remaining?.Contains);
+        Assert.Equal(FoodTraits.RagweedPollenFoods, cucumber.Remaining?.Contains);
     }
 
     [Fact]

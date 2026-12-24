@@ -11,9 +11,9 @@ internal static partial class SweetNames
     /// <summary>
     /// "Schokolade" and "Kakao" are foods of their own, so only a hyphen or nothing joins them: "Schokolade Linsen"
     /// may be two foods. "Schoko - Linsen" and "Schoko, Linsen" always are. With more behind it, the parts of a name
-    /// written apart stay as they are: "Schoko-Linsen-Kuchen" is baked with lentils.
+    /// written apart stay as they are: "Schoko-Linsen-Kuchen" is baked with lentils. Biscuits and muffins hold the drops.
     /// </summary>
-    [GeneratedRegex(@"(?:schoko(?:laden?)?|kakao)linse(?<plural>n)?|(?:schoko(?:laden)?(?:[-\u2010\u2011\u00AD]|\s)|(?:schokolade|kakao)[-\u2010\u2011\u00AD])linse(?<plural>n)?(?![\p{L}\p{Pd}\u00AD])",
+    [GeneratedRegex(@"(?:schoko(?:laden?)?|kakao)linse(?<plural>n)?|(?:schoko(?:laden)?(?:[-\u2010\u2011\u00AD]|\s)|(?:schokolade|kakao)[-\u2010\u2011\u00AD])linse(?<plural>n)?(?:(?![\p{L}\p{Pd}\u00AD])|(?=[-\u2010\u2011\u00AD]?(?:pl(?:ä|ae)tzchen|keks|cookie|guetzli|muffin)))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ChocolateDrops();
 
