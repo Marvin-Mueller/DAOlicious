@@ -25,6 +25,9 @@ public class ChoiceSwapTests
 
     private static readonly RecipeScorer Scorer = new(Kb, Kb);
 
+    private static readonly string[] Joiners =
+        ["auf", "an", "zu", "dazu", "samt", "mitsamt", "nebst", "inkl.", "zzgl.", "über", "unter", "neben", "bei", "für", "aus", "von", "-", "", "irgendwie"];
+
     private static FlaggedIngredient FlagFor(string canonical, string raw) =>
         Assert.Single(Scorer.CollectFlags([new RecipeIngredient(raw, canonical, null, StructuralRole.Supporting, CookingContext.Any)]));
 
@@ -120,8 +123,7 @@ public class ChoiceSwapTests
     [InlineData("schmand oder walnüsse {0} nudeln", "Laktosefreier Schmand")]
     public void FurtherFoodNextToAChoice_StaysWhateverJoinsIt(string wording, string swap)
     {
-        string[] joiners = ["auf", "an", "zu", "dazu", "samt", "mitsamt", "nebst", "inkl.", "zzgl.", "über", "unter", "neben", "bei", "für", "aus", "von", "-", "", "irgendwie"];
-        foreach (var joiner in joiners)
+        foreach (var joiner in Joiners)
         {
             var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, wording, joiner).Replace("  ", " ", StringComparison.Ordinal);
             Assert.True(LeftBy(swap, line)?.AnyTraits.HasFlag(FoodTraits.Gluten) ?? true, line);
