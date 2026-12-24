@@ -70,7 +70,10 @@ public sealed partial class NameTranslationsTests
         Assert.Empty(missing);
     }
 
-    /// <summary>One idea per sentence: short enough to grasp at a glance.</summary>
+    /// <summary>
+    /// One idea per sentence. docs/design/README.md asks for about twelve words; the statement of what
+    /// the list says needs a few more in English and Spanish, so the hard limit sits above that.
+    /// </summary>
     [Fact]
     public void PlainNotes_HaveShortSentences()
     {

@@ -42,6 +42,8 @@ test("A substitute's note speaks plainly too", async ({ page, context, baseURL }
   await context.addCookies([{ name: 'dao-plain', value: 'an', url: baseURL! }]);
   await page.goto('/recipe/yellow-pasta-cremefraiche');
   await page.getByRole('button', { name: 'Warum Crème fraîche?' }).first().click();
+  await expect(page.locator('.why-sheet .why__note').filter({ visible: true }).first())
+    .toHaveText('Macht Saucen schön dick. Schmeckt leicht nach Kokos. Auch ohne Histamin.');
   const opener = page.locator('.why-sheet .why .swap-link').filter({ visible: true }).first();
   await opener.click();
   const sheet = page.locator(`#${await opener.getAttribute('popovertarget')}`);
