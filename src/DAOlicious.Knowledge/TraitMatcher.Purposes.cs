@@ -107,22 +107,17 @@ public sealed partial class TraitMatcher
             var rest = joiner.Index + joiner.Length;
             var replaced = Replaced.IsMatch(said);
             var listed = replaced || Listed.IsMatch(said);
-            if (joiner.Groups["mit"].Success)
+            return joiner switch
             {
-                return EndOfMatch(ToolOrMeasure, text, rest) ?? (listed ? EndOfMatch(Describing, text, rest) : null);
-            }
-
-            if (replaced && joiner.Groups["or"].Success)
-            {
-                return rest;
-            }
-
-            return Amount.IsMatch(text, rest)
-                ? null
-                : EndOfMatch(NewPurpose, text, rest)
+                _ when joiner.Groups["mit"].Success =>
+                    EndOfMatch(ToolOrMeasure, text, rest) ?? (listed ? EndOfMatch(Describing, text, rest) : null),
+                _ when replaced && joiner.Groups["or"].Success => rest,
+                _ when Amount.IsMatch(text, rest) => null,
+                _ => EndOfMatch(NewPurpose, text, rest)
                     ?? EndOfMatch(NextPlace, text, rest)
                     ?? (forADish ? EndOfMatch(NextDish, text, rest) : null)
-                    ?? (listed ? rest : null);
+                    ?? (listed ? rest : null),
+            };
         }
 
         private static int? EndOfMatch(Regex rule, string text, int start) =>
