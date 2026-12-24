@@ -60,6 +60,22 @@ public sealed partial class KnowledgeBase
             || (isLactoseFree && LactoseFreeWord().IsMatch(swap.ToDisplay));
     }
 
+    /// <summary>
+    /// "Milch, laktosefrei, mit oder ohne Sahne": the lactose left on the line is that of the cream, which no swap for the
+    /// milk settles. A swap that was only for the lactose goes.
+    /// </summary>
+    private static Substitution? LeavingLactose(Substitution swap) =>
+        swap.Fixes is not { Lactose: true } fixes ? swap
+        : LactoseFreeWord().IsMatch(swap.ToDisplay) ? null
+        : swap with { Fixes = fixes with { Lactose = false } };
+
+    /// <summary>The same for the swap of a trait entry: "Haferdrink" replaces the milk, not the cream next to it.</summary>
+    private static TraitAlternative LeavingOtherLactose(TraitEntry entry, TraitAlternative swap, TraitMatch line) =>
+        swap.FixesLactose && line.Entries.Any(e => e.Lactose > LactoseLoad.None)
+        && InLine(entry, line) is { Count: > 0 } own && own.TrueForAll(o => o.Lactose is LactoseLoad.None)
+            ? swap with { FixesLactose = false }
+            : swap;
+
     /// <summary>The entry as each food of the line has it.</summary>
     private static List<TraitEntry> InLine(TraitEntry entry, TraitMatch line) => [.. line.EntriesInLine.Where(e => e.Key == entry.Key)];
 }
