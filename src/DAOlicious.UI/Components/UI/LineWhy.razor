@@ -1,0 +1,28 @@
+@using DAOlicious.Data
+
+@* The chip at the end of a marked ingredient line: what to do about it (the substitute, "Weglassen"),
+   and a tap opens the reason. It stands beside the tick-off label, never inside it, so one tap
+   does one thing. *@
+@if (Reason is { Index: >= 0 } reason)
+{
+    <WhyOpener Class="@(Wide ? "ingredients__why ingredients__why--wide" : "ingredients__why")" Index="reason.Index" Name="@reason.Name" Href="@reason.Href">@ChildContent</WhyOpener>
+}
+else
+{
+    <span class="ingredients__why">@ChildContent</span>
+}
+
+@code {
+    /// <summary>What a chip opens.</summary>
+    /// <param name="Index">Position of the reason in the page's "why?" order, from 0; below 0 = it has none and the chip only tells.</param>
+    /// <param name="Name">The ingredient, for the spoken label.</param>
+    /// <param name="Href">Address of the sheet's route (native app); null = the sheet is on this page.</param>
+    public sealed record Target(int Index, string Name, string? Href = null);
+
+    [Parameter, EditorRequired] public Target? Reason { get; set; }
+
+    /// <summary>On a row of its own below the line, e.g. the portion taken out.</summary>
+    [Parameter] public bool Wide { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+}

@@ -148,6 +148,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var origin = reader.IsDBNull(15) ? null : reader.GetString(15);
         int? servings = reader.IsDBNull(16) ? null : reader.GetInt32(16);
         var nutrition = reader.IsDBNull(17) ? null : DeserializeNutrition(reader.GetString(17));
+        var scores = RecipeScores.Parse(reader.IsDBNull(17) ? null : reader.GetString(17));
         var season = RecipeSeason.Parse(reader.IsDBNull(18) ? null : reader.GetString(18));
         var techniques = StepTechnique.Parse(reader.IsDBNull(19) ? null : reader.GetString(19));
         var stepTags = StepTags.Parse(reader.IsDBNull(21) ? null : reader.GetString(21));
@@ -162,7 +163,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var detail = new RecipeDetail(
             recipeId, title, sourceUrl, verdict, hasUnfixableCore, ingredients, flags, instructions,
             prepTime, cookTime, restTime, totalTime, imagePath, legacy, Tags: tags, Origin: origin, Servings: servings,
-            Nutrition: nutrition, Season: season, Techniques: techniques, StepMedia: stepMedia, StepTags: stepTags,
+            Nutrition: nutrition, Scores: scores, Season: season, Techniques: techniques, StepMedia: stepMedia, StepTags: stepTags,
             SourceHash: sourceHash, Finds: finds);
         reader.Close();
         detail = WithHomemade(conn, detail) with { ImageTone = RecipeImageTones.Read(conn, imagePath) };

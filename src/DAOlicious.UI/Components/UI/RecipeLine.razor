@@ -1,32 +1,38 @@
 @using DAOlicious.Data
 
-@* One line of a recipe's ingredient list as written: tick, amount, drawn icon, season leaf, and
-   for a marked line its dot, the short advice and, on paper, the number of its reason under
-   "Why?". What opens from the line sits beside the tick, as ChildContent. *@
+@* One line of a recipe's ingredient list as written: tick, amount, season leaf, and
+   for a marked line its dot, the short advice as a chip that opens the reason and, on paper,
+   the number of that reason under "Why?". What else opens from the line follows as ChildContent. *@
 @if (Flag is null)
 {
-    <li class="ingredients__item"><CheckLine CheckKey="Index"><AmountLine Text="@Text" Unit="@Line.Unit" Icon="@Line.Icon"><SeasonMark Season="Season" Line="Index" /></AmountLine></CheckLine>@ChildContent</li>
+    <li class="ingredients__item"><CheckLine CheckKey="Index"><AmountLine Text="@Text" Unit="@Line.Unit"><SeasonMark Season="Season" Line="Index" /></AmountLine></CheckLine>@ChildContent</li>
 }
 else
 {
     <li class="ingredients__item ingredients__item--@Tone">
         <CheckLine CheckKey="Index">
-        <AmountLine Text="@Text" Unit="@Line.Unit" Icon="@Line.Icon" Dot="@Tone">
+        <AmountLine Text="@Text" Unit="@Line.Unit" Dot="@Tone">
             <SeasonMark Season="Season" Line="Index" />
             <sup class="print-only">@Number</sup>
-            @if (Advice)
-            {
-                <span class="ingredients__action">
-                    @if (FlagText.HasSwap(Flag))
+        </AmountLine>
+        </CheckLine>
+        <LineWhy Reason="Why">
+            <span class="@(Advice ? "ingredients__action" : "ingredients__action ingredients__action--ask")">
+                @if (!Advice)
+                {
+                    @T["Recipe.Why.Short"]
+                }
+                else
+                {
+                    if (FlagText.HasSwap(Flag))
                     {
-                        <Icon Name="chevron-right" Class="ingredients__arrow" />
+                        <Icon Name="swap" Class="adapted__arrow" />
                         <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
                     }
                     @T.ShortAction(Flag)
-                </span>
-            }
-        </AmountLine>
-        </CheckLine>
+                }
+            </span>
+        </LineWhy>
         @ChildContent
     </li>
 }
@@ -52,7 +58,10 @@ else
     /// <summary>Say what to do about it on the line; off when the fix sits in another recipe (homemade, ADR 0073).</summary>
     [Parameter] public bool Advice { get; set; } = true;
 
-    /// <summary>The buttons beside the line and what follows below it.</summary>
+    /// <summary>The reason the chip opens.</summary>
+    [Parameter] public LineWhy.Target? Why { get; set; }
+
+    /// <summary>Further buttons beside the line and what follows below it.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string Tone => FlagText.Blocks(Flag!) ? "stop" : "warn";

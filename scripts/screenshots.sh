@@ -36,7 +36,13 @@ print(" ".join(r[0] for r in db.execute("SELECT id FROM recipes WHERE IFNULL(LEN
 
 [ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$root/data/sighi-demo.json"
 
-ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" \
+# Always late morning in the household, whenever this runs: greetings and the midnight snack
+# follow the clock. Etc/GMT zones count the other way round ("Etc/GMT-9" is UTC+9).
+offset=$((10#$(date -u +%H) - 11))
+zone=Etc/GMT$([ "$offset" -lt 0 ] || echo +)$offset
+export SCREENSHOTS_ZONE="$zone"
+
+ASPNETCORE_ENVIRONMENT=Development Daolicious__TimeZone="$zone" Daolicious__DbPath="$data/recipes.db" \
   Daolicious__Ingest__PythonPath="$(command -v "$py")" \
   dotnet run --project src/DAOlicious.Web --no-launch-profile --urls "http://localhost:$port" \
   > "$data/web.log" 2>&1 &

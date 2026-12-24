@@ -81,7 +81,8 @@ public sealed partial class SqliteRecipeQuery
             reader.GetString(13),
             reader.IsDBNull(14) ? null : reader.GetString(14),
             reader.IsDBNull(15) ? null : reader.GetInt32(15),
-            DeserializeNutrition(reader.IsDBNull(16) ? null : reader.GetString(16)));
+            DeserializeNutrition(reader.IsDBNull(16) ? null : reader.GetString(16)),
+            RecipeScores.Parse(reader.IsDBNull(16) ? null : reader.GetString(16)));
     }
 
     /// <summary>A column of recipe_variants, or "NULL" in a file from before schema 11.</summary>

@@ -3,7 +3,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Drawn ingredient icons (docs/features/ingredient-icons.md): beside the stamped lines on the recipe page and in the cooking mode, decorative only.</summary>
+/// <summary>Drawn ingredient icons (docs/features/ingredient-icons.md): beside the stamped lines in the cooking mode, decorative only.</summary>
 public sealed class IngredientIconPageTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-icons-" + Guid.NewGuid().ToString("N"));
@@ -21,10 +21,6 @@ public sealed class IngredientIconPageTests : IDisposable
                 new("1 Prise Muskat", "muskatnuss", null, null, "Supporting"),
             ],
         });
-        query.Setup("plain", TestData.MakeDetail("plain", Verdict.Green) with
-        {
-            Ingredients = [new("1 Prise Muskat", "muskatnuss", null, null, "Supporting")],
-        });
         _factory = new ProfileTestFactory(query, new ProfileStore(Path.Combine(_dir, "profiles.json")));
         _client = _factory.CreateClient();
     }
@@ -40,12 +36,10 @@ public sealed class IngredientIconPageTests : IDisposable
         }
     }
 
-    [Theory]
-    [InlineData("/recipe/gratin")]
-    [InlineData("/recipe/gratin/cook")]
-    public async Task StampedLine_ShowsItsIcon_HiddenFromScreenReaders(string path)
+    [Fact]
+    public async Task StampedLine_ShowsItsIcon_HiddenFromScreenReaders()
     {
-        var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
 
         // Between the amount and the name; the text still reads "800 g Kartoffeln" with one space.
         Assert.Matches(
@@ -56,9 +50,9 @@ public sealed class IngredientIconPageTests : IDisposable
     }
 
     [Fact]
-    public async Task RecipeWithoutIcons_LooksAsBefore()
+    public async Task RecipePage_StaysAmountAndName()
     {
-        var html = await _client.GetStringAsync(new Uri("/recipe/plain", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
 
         Assert.DoesNotContain("amount-line__icon", html, StringComparison.Ordinal);
     }

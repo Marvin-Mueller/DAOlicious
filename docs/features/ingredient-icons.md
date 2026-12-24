@@ -1,14 +1,13 @@
 # Small ingredient icons
 
-A small drawing beside each ingredient line on the recipe page and in the cooking mode
-("Zutaten bereitlegen" and each step's "Dafür brauchst du"), so the eye finds "the garlic" by
+A small drawing beside each ingredient line in the cooking mode ("Zutaten bereitlegen" and each step's "Dafür brauchst du"), so the eye finds "the garlic" by
 its shape before reading it. 124 own line drawings in one sprite; lines that match none stay
 plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/ingredient-icons.js).
 
 ## Where it lives
 
-- Only where a line is read while cooking: `AmountLine` renders the icon column, so the
-  recipe page and the cooking mode share it. **Not** on the shopping list (the department
+- Only where a line is read while cooking: `AmountLine` renders the icon column for the
+  cooking mode. **Not** on the recipe page, whose ingredient table stays amount and name (redesign), nor on the shopping list (the department
   heading already does the finding), the week plan, recipe cards, the diary or printed lines
   (print hides the column). One exception: the overview of a printed menu
   ([menu-booklet.md](menu-booklet.md)) shows up to seven of its ingredients' icons under the

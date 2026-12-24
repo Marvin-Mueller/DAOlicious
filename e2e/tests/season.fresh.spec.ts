@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // (Daolicious__SeasonMonth=7), when Swiss potatoes are fresh; chicken and rice has no
 // seasonal main ingredient and stays neutral. Fresh household (*.fresh.spec.ts): the shared
 // demo household changes "Today for" in other specs, which can hide the gratin.
-test('In season: the ingredient line and the hint show the leaf, the list card stays short', async ({ page }) => {
+test('In season: the ingredient line and the meta row show the leaf, the list card stays short', async ({ page }) => {
   await page.goto('/');
   const gratin = page.locator('a.row', { hasText: 'Kartoffelgratin mit Sahne' });
   await expect(gratin).toBeVisible();
@@ -17,11 +17,11 @@ test('In season: the ingredient line and the hint show the leaf, the list card s
   const potatoes = page.locator('.ingredients__item', { hasText: /g Kartoffeln/ });
   await expect(potatoes.locator('.ingredients__season')).toHaveText('Gerade Saison');
   await expect(page.locator('.ingredients__item', { hasText: 'Sahne' }).locator('.ingredients__season')).toHaveCount(0);
-  await expect(page.locator('.season-hint')).toHaveText('Gerade Saison in der Schweiz');
+  await expect(page.locator('.recipe__facts .row__season')).toHaveText('Saison');
   await expectNoHorizontalScroll(page);
 
   await page.goto('/recipe/green-haehnchen-reis');
-  await expect(page.locator('.season-hint')).toHaveCount(0);
+  await expect(page.locator('.recipe__facts .row__season')).toHaveCount(0);
 });
 
 test('Help explains what "in season" means', async ({ page }) => {
