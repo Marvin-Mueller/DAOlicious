@@ -95,9 +95,14 @@ internal static partial class OfferedFreeWords
 
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
+    /// <summary>"vegane oder normale Butter": the plain food is as good as the free one, so the line may bring all it holds.</summary>
+    [GeneratedRegex(FreeWord + @"\s*(?:oder|bzw\.?|/)\s*(?=(?:normal|gewöhnlich|herkömmlich)e[mnrs]?(?!\p{L}))", Options)]
+    private static partial Regex FreeOrPlain();
+
     /// <summary>The name and the line without the words that are only offered.</summary>
     public static (string Name, string Line) Drop(string canonicalName, string rawText)
     {
+        (canonicalName, rawText) = (FreeOrPlain().Replace(canonicalName, string.Empty), FreeOrPlain().Replace(rawText, string.Empty));
         var line = DropFrom(rawText, CutOffIn(canonicalName));
         return (DropFrom(canonicalName, OfferedIn(rawText, line, line)), line);
     }

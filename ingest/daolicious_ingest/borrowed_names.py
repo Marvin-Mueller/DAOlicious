@@ -14,7 +14,7 @@ _PATTY_RE = re.compile(
     r"|pilz|champignon|(?<!schoko)(?<!schoko )(?<!schokolade)(?<!schokolade )(?<!schokoladen)"
     r"(?<!schokoladen )(?<!kakao)(?<!kakao )linsen|erbsen|tofu|gruenkern) ?plaetzchen\b"
 )
-_CARROT = r"\b(?:karotten?|moehren?|rueebli)"
+_CARROT = r"\b(?:karotten?|moehren?|ruee?bli)"
 _CARROT_SALMON_RE = re.compile(
     rf"{_CARROT} ?(?:gravlax|gravad ?lax|graved lachs)$|{_CARROT}(?:raeucher)?lachs$"
 )

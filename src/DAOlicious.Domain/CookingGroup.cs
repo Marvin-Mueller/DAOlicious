@@ -14,4 +14,11 @@ public sealed record CookingGroup(string Id, string Name, IReadOnlyList<string> 
 {
     /// <summary>Prefix that keeps group ids distinct from person ids in one selection key.</summary>
     public const string IdPrefix = "g-";
+
+    /// <summary>
+    /// The group that says who is in the household: the default one, as long as somebody in it still
+    /// exists. Groups keep the ids of deleted people, and a group of nobody must not decide.
+    /// </summary>
+    public static CookingGroup? Household(IEnumerable<CookingGroup> groups, IEnumerable<PersonProfile> people) =>
+        groups.FirstOrDefault(g => g.IsDefault && people.Any(p => p.Guest is null && g.MemberIds.Contains(p.Id)));
 }

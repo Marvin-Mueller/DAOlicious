@@ -121,6 +121,8 @@ WORDINGS = (
     "eingelegte {a}",
     "{a}, eingelegt in {b}",
     "vegane {a}",
+    "{a}, milchfrei oder normal",
+    "milchfreie (oder normale) {a}",
     "{a}-Kuchen",
     "{a}-Sauce",
     "Rapsöl + 2 EL zum Braten + {a}",
