@@ -99,6 +99,7 @@ public sealed class FreeWordChoiceTests
     [InlineData(" ")]
     public void LongLines_AreReadQuickly(string part)
     {
+        ArgumentNullException.ThrowIfNull(part);
         var line = "Butter, vegan" + string.Concat(Enumerable.Repeat(part, 20_000 / part.Length)) + "x";
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
