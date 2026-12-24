@@ -1859,6 +1859,94 @@
     "en": "Tangy and creamy like thick sour cream, a little thinner; stir smooth and add as a dollop on top.",
     "es": "Ácido y cremoso como la nata agria espesa, algo más líquido; remover hasta que quede liso y poner una cucharada por encima."
   },
+  "Pflanzlicher Grillkäse": {
+    "en": "Plant-based grilling cheese",
+    "es": "Queso vegetal para asar"
+  },
+  "Bleibt beim Braten und Grillen in Form und ist salzig wie Halloumi; Etikett prüfen, manche Sorten enthalten Gerste.": {
+    "en": "Keeps its shape in the pan and on the grill and is salty like halloumi; check the label, some kinds contain barley.",
+    "es": "Mantiene la forma en la sartén y a la parrilla y es salado como el halloumi; revisa la etiqueta, algunos contienen cebada."
+  },
+  "Fester Tofu, gewürzt": {
+    "en": "Firm tofu, seasoned",
+    "es": "Tofu firme, condimentado"
+  },
+  "In Scheiben mit Öl, Salz und Oregano marinieren, dann scharf anbraten; weniger salzig und quietscht nicht.": {
+    "en": "Marinate slices with oil, salt and oregano, then sear them; less salty and without the squeak.",
+    "es": "Marina las lonchas con aceite, sal y orégano y dóralas a fuego fuerte; menos salado y sin su textura chirriante."
+  },
+  "Pflanzlicher Camembert": {
+    "en": "Plant-based camembert",
+    "es": "Camembert vegetal"
+  },
+  "Cremig mit weisser Rinde, meist aus Cashews; geht auch warm aus dem Ofen.": {
+    "en": "Creamy with a white rind, mostly made of cashews; also good warm from the oven.",
+    "es": "Cremoso y con corteza blanca, casi siempre de anacardos; también se puede servir caliente, al horno."
+  },
+  "Pflanzlicher Blauschimmelkäse": {
+    "en": "Plant-based blue cheese",
+    "es": "Queso azul vegetal"
+  },
+  "Kräftig und salzig, etwas milder als das Original; über Salat bröseln oder in die Sauce rühren.": {
+    "en": "Strong and salty, a little milder than the original; crumble over salad or stir into the sauce.",
+    "es": "Intenso y salado, algo más suave que el original; desmenúzalo sobre la ensalada o mézclalo en la salsa."
+  },
+  "Pflanzliche Burrata": {
+    "en": "Plant-based burrata",
+    "es": "Burrata vegetal"
+  },
+  "Aussen fest, innen cremig, meist aus Cashews und Mandeln; schmeckt nussiger. Eher im Bioladen oder veganen Onlineshop zu finden.": {
+    "en": "Firm outside, creamy inside, mostly made of cashews and almonds; tastes nuttier. Look in organic shops or vegan online shops.",
+    "es": "Firme por fuera y cremosa por dentro, casi siempre de anacardos y almendras; sabe más a frutos secos. Búscala en tiendas ecológicas o tiendas veganas en línea."
+  },
+  "Tofu mit Sojajoghurt": {
+    "en": "Tofu with soy yoghurt",
+    "es": "Tofu con yogur de soja"
+  },
+  "Festen Tofu fein zerbröseln und mit etwas Sojajoghurt und Salz verrühren (rund 150 g Joghurt auf 400 g Tofu).": {
+    "en": "Finely crumble firm tofu and stir in some soy yoghurt and salt (about 150 g yoghurt to 400 g tofu).",
+    "es": "Desmenuza tofu firme y mézclalo con un poco de yogur de soja y sal (unos 150 g de yogur por 400 g de tofu)."
+  },
+  "Pflanzliche Skyr-Alternative": {
+    "en": "Plant-based skyr alternative",
+    "es": "Alternativa vegetal al skyr"
+  },
+  "Dick und säuerlich wie Skyr, aus Soja; ungesüsst nehmen.": {
+    "en": "Thick and tangy like skyr, made of soy; use an unsweetened one.",
+    "es": "Espesa y ácida como el skyr, de soja; elige una sin azúcar."
+  },
+  "Für ungezuckerte Kondensmilch gleich viel nehmen. Für gezuckerte 400 ml mit 150 g Zucker etwa 45 Minuten offen dick einkochen. Schmeckt nach Kokos.": {
+    "en": "Use the same amount for unsweetened evaporated milk. For sweetened condensed milk, simmer 400 ml with 150 g sugar uncovered for about 45 minutes until thick. Tastes of coconut.",
+    "es": "Para leche evaporada sin azúcar, usa la misma cantidad. Para leche condensada azucarada, cuece 400 ml con 150 g de azúcar sin tapar unos 45 minutos hasta que espese. Sabe a coco."
+  },
+  "Zum Braten raffiniertes Öl nehmen; es verträgt Hitze ebenso gut, schmeckt aber neutral statt buttrig.": {
+    "en": "Use refined oil for frying; it takes the heat just as well but tastes neutral instead of buttery.",
+    "es": "Para freír usa aceite refinado; aguanta igual de bien el calor, pero su sabor es neutro y no a mantequilla."
+  },
+  "Veganes Vanilleeis": {
+    "en": "Vegan vanilla ice cream",
+    "es": "Helado de vainilla vegano"
+  },
+  "Je nach Sorte aus Soja, Hafer, Reis oder Kokos, schmilzt etwas schneller; Etikett prüfen.": {
+    "en": "Made of soy, oats, rice or coconut depending on the kind, melts a little faster; check the label.",
+    "es": "Según la variedad, de soja, avena, arroz o coco; se derrite algo más rápido. Revisa la etiqueta."
+  },
+  "Laktosefreier Skyr": {
+    "en": "Lactose-free skyr",
+    "es": "Skyr sin lactosa"
+  },
+  "Laktosefreie Burrata": {
+    "en": "Lactose-free burrata",
+    "es": "Burrata sin lactosa"
+  },
+  "Laktosefreies Vanilleeis": {
+    "en": "Lactose-free vanilla ice cream",
+    "es": "Helado de vainilla sin lactosa"
+  },
+  "Im Tiefkühlregal beim Vanilleeis, mit «laktosefrei» auf der Packung.": {
+    "en": "In the freezer aisle next to the vanilla ice cream, marked “lactose-free” on the pack.",
+    "es": "En el congelador, junto al helado de vainilla, con «sin lactosa» en el envase."
+  },
   "Pflanzlicher Feta (Block)": {
     "en": "Plant-based feta (block)",
     "es": "Feta vegetal (en bloque)"

@@ -1,0 +1,78 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Cheeses and milk products that long had no milk-free swap (sources.md DFC): the swap fixes Milk and
+/// Lactose, never Histamine, and brings its own base (nuts, soy, barley, pulses) along.
+/// </summary>
+public class MilkFreeCheeseSwapTests
+{
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+
+    private static List<Substitution> MilkFree(string ingredient, CookingContext context) =>
+        [.. Kb.FindAll(ingredient, ingredient, context)
+            .Where(s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Milk) == true && s.Fixes.Lactose)];
+
+    [Theory]
+    [InlineData("pecorino", CookingContext.RawTopping, "Hefeflocken")]
+    [InlineData("grana padano", CookingContext.RawTopping, "Hefeflocken")]
+    [InlineData("parmigiano reggiano", CookingContext.RawTopping, "Hefeflocken")]
+    [InlineData("sbrinz", CookingContext.RawTopping, "Hefeflocken")]
+    [InlineData("halloumi", CookingContext.Searing, "Pflanzlicher Grillkäse")]
+    [InlineData("halloumi", CookingContext.Any, "Fester Tofu, gewürzt")]
+    [InlineData("camembert", CookingContext.Baking, "Pflanzlicher Camembert")]
+    [InlineData("brie", CookingContext.Any, "Pflanzlicher Camembert")]
+    [InlineData("gorgonzola", CookingContext.Sauce, "Pflanzlicher Blauschimmelkäse")]
+    [InlineData("roquefort", CookingContext.RawTopping, "Pflanzlicher Blauschimmelkäse")]
+    [InlineData("schafskäse", CookingContext.RawTopping, "Pflanzlicher Feta (Block)")]
+    [InlineData("burrata", CookingContext.RawTopping, "Pflanzliche Burrata")]
+    [InlineData("hüttenkäse", CookingContext.Any, "Tofu mit Sojajoghurt")]
+    [InlineData("skyr", CookingContext.Any, "Pflanzliche Skyr-Alternative")]
+    [InlineData("kondensmilch", CookingContext.Sauce, "Kokosmilch (vollfett)")]
+    [InlineData("ghee", CookingContext.Searing, "Pflanzenöl (z. B. Rapsöl)")]
+    [InlineData("butterschmalz", CookingContext.Searing, "Pflanzenöl (z. B. Rapsöl)")]
+    [InlineData("vanilleeis", CookingContext.Any, "Veganes Vanilleeis")]
+    public void MilkProduct_GetsAMilkFreeSwap_WithoutAHistamineClaim(string ingredient, CookingContext context, string expected)
+    {
+        var swaps = MilkFree(ingredient, context);
+
+        Assert.Contains(expected, swaps.Select(s => s.ToDisplay));
+        Assert.All(swaps, s => Assert.False(s.Fixes!.Histamine));
+    }
+
+    [Theory]
+    [InlineData("skyr", "Laktosefreier Skyr")]
+    [InlineData("burrata", "Laktosefreie Burrata")]
+    [InlineData("burratina", "Laktosefreie Burrata")]
+    [InlineData("vanilleeis", "Laktosefreies Vanilleeis")]
+    public void LactoseFreeVersion_LeavesTheMilk(string ingredient, string expected)
+    {
+        var swap = Assert.Single(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.ToDisplay == expected);
+
+        Assert.True(swap.Fixes!.Lactose);
+        Assert.Equal(FoodTraits.None, swap.Fixes.Traits);
+    }
+
+    [Theory]
+    [InlineData("pecorino")]
+    [InlineData("grana padano")]
+    public void HardCheese_GetsYeastFlakes_OnlyOverADish(string ingredient) =>
+        Assert.Empty(MilkFree(ingredient, CookingContext.Baking));
+
+    [Fact]
+    public void YeastFlakes_AlsoTakeOutTheEggOfGranaPadano() =>
+        Assert.All(MilkFree("grana padano", CookingContext.RawTopping), s => Assert.True(s.Fixes!.Traits.HasFlag(FoodTraits.Egg)));
+
+    [Theory]
+    [InlineData("pflanzengrillkäse", FoodTraits.Gluten | FoodTraits.Soy | FoodTraits.TreeNuts)]
+    [InlineData("pflanzenblauschimmelkäse", FoodTraits.Pea | FoodTraits.Soy | FoodTraits.TreeNuts)]
+    [InlineData("veganes vanilleeis", FoodTraits.Gluten | FoodTraits.Soy | FoodTraits.TreeNuts)]
+    public void PlantProduct_SaysWhatItMayBeMadeOf(string substitute, FoodTraits may)
+    {
+        var profile = Kb.LookupProfile(substitute, substitute)!;
+
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Milk));
+        Assert.Equal(may, profile.MayContain & may);
+    }
+}
