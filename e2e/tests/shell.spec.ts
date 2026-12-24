@@ -157,10 +157,14 @@ test('Settings lead back to the page of the latest way in, whichever link it was
   await page.locator('[data-settings-back]').click();
   await expect(page).toHaveURL(/\/week$/);
 
-  // Another way in, from another page: "Heute für" offers a new person.
+  // Another way in, from another page straight to a person, as a recipe's link to what they do not
+  // tolerate. "+ Person" under "Heute für" has its own way back, so here it is a plain link.
   await page.locator('.nav-item[href="/"]').click();
   await expect(page.locator('.nav-item[href="/"]')).toHaveAttribute('aria-current', 'page');
-  await page.locator('a[href="/profile/person/new"]').first().evaluate((link: HTMLElement) => link.click());
+  await page.locator('a.person-pick--add').first().evaluate((link: HTMLAnchorElement) => {
+    link.href = '/profile/person/new';
+    link.click();
+  });
   await expect(page).toHaveURL(/\/profile\/person\/new$/);
   await page.reload();
   await page.locator('.back-link').click();

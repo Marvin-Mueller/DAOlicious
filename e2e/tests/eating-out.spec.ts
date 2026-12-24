@@ -10,6 +10,7 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/eating-out');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Auswärts');
   const card = page.locator('#kitchen-card');
   await expect(card).toHaveAttribute('lang', 'de');
   await expect(card.locator('.allergy-card__title')).toHaveText('Bitte beachten');
@@ -19,6 +20,16 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   await expect(card).toHaveAttribute('lang', 'it');
   await expect(card.locator('.allergy-card__title')).toHaveText('Per favore, attenzione');
   await expect(page.locator('.eat__languages').getByRole('button', { name: 'Italiano' })).toHaveAttribute('aria-pressed', 'true');
+  // The chosen language wears the accent, not the ink of other chosen chips.
+  const [fill, accent] = await page.locator('.eat__languages [aria-pressed="true"]').evaluate(async el => {
+    await Promise.all(el.getAnimations().map(a => a.finished));
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--color-accent)';
+    const colors = [getComputedStyle(el).backgroundColor, getComputedStyle(probe).color];
+    probe.remove();
+    return colors;
+  });
+  expect(fill).toBe(accent);
   await expect(page.getByText('Diese Übersetzung ist noch nicht geprüft.')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
@@ -77,6 +88,8 @@ test('A person\'s kitchen card opens from their settings page', async ({ page })
     await expect(page).toHaveURL(/for=standard/);
     await expect(sheet).toBeVisible();
     await expect(page.locator('#kitchen-card .allergy-card__person', { hasText: name })).toBeVisible();
+    // The pill shows them side by side, like the one on the recipe list.
+    await expect(page.locator('.audience__pill .avatar')).toHaveCount(2);
   } finally {
     await deletePerson(page, personId);
   }

@@ -72,7 +72,7 @@ for the iPhone and one for the browser.
   of a silent block; the tolerated-amount stepper also clamps typed values. `?sheet=<sheet id>`
   opens a sheet on load (a recipe's "Ansehen" links to `person-own`). The common-cause redirect
   keeps `#ursachen`: that card stays on the page and confirms with a toast.
-- `TraitFields` renders both halves (guest sheet) or one (`Part`), so allergies and diet get
+- `TraitFields` renders both halves (guest invitation form) or one (`Part`), so allergies and diet get
   sheets of their own. The common allergens and the diets carry a small line icon
   (`TraitIcons`, icons in `Icon.razor`: wheat, milk, egg, nut, peanut, bean, fish, leaf,
   sprout, utensils); a ticked chip shows the check mark in its place. Rarer traits stay

@@ -25,7 +25,7 @@ public static class AppManifest
         ("/diary", "Diary.Title"),
         // Straight into the product check in the shop; launchers show the first four or five.
         (DAOlicious.Web.Shopping.ProductEndpoints.StartAddress, "Scan.Title"),
-        ("/eating-out", "EatingOut.Title"),
+        ("/eating-out", "Nav.EatingOut"),
     ];
 
     private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);
