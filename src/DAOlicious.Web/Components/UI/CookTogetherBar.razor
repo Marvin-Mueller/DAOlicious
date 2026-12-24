@@ -1,0 +1,89 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Recipes
+@* While two people cook together (docs/features/cooking-together.md): one line below the cooking bar
+   says what the other person is doing, or that this step waits for them; a tap opens who has which
+   step. js/cook-together.js keeps both current. A phone whose person is unknown is asked first. *@
+@if (Me is not { } me)
+{
+    <form method="post" action="@CookTogetherEndpoints.MePath" data-enhance class="cook-other cook-other--ask" data-together-ask>
+        <AntiforgeryToken />
+        <span class="cook-other__text">@T["Cook.Together.Who"]</span>
+        @foreach (var id in Cooking.People)
+        {
+            <button type="submit" name="person" value="@id" class="btn btn--secondary btn--sm">@Name(id)</button>
+        }
+    </form>
+}
+else
+{
+    var other = Person(Cooking.People[1 - me]);
+    <div data-together="@Json(me)" data-text-waits="@T["Cook.Together.WaitFor", Name(Cooking.People[1 - me])]"
+         data-text-free="@T["Cook.Together.Free"]" data-text-offline="@T["Cook.Together.Offline"]">
+        <button type="button" class="cook-other" popovertarget="cook-steps-sheet" data-together-bar>
+            <Avatar Name="@Name(Cooking.People[1 - me])" Photo="@other?.Photo" Small="true" />
+            <span class="cook-other__name" data-together-name>@Name(Cooking.People[1 - me])</span>
+            <span class="cook-other__text" data-together-now></span>
+            <Icon Name="chevron-down" />
+        </button>
+        <div id="cook-steps-sheet" popover class="sheet" role="dialog" aria-labelledby="cook-steps-title">
+            <div class="sheet__head">
+                <h2 id="cook-steps-title" class="sheet__title">@T["Cook.Together.Steps"]</h2>
+                <button type="button" class="btn btn--quiet" popovertarget="cook-steps-sheet" popovertargetaction="hide">@T["Common.Done"]</button>
+            </div>
+            <ol class="list cook-share">
+                @foreach (var (i, screen) in Division.Screens.Index())
+                {
+                    <li class="cook-share__row" data-together-row="@screen.Number">
+                        <span class="cook-share__done" data-together-done hidden><Icon Name="check" /></span>
+                        <span class="cook-share__text">@screen.Text</span>
+                        <button type="button" class="chip cook-share__who" data-together-give="@screen.Number"><span data-together-who>@Name(Cooking.People[Cooking.Owners[i]])</span><Icon Name="swap" /></button>
+                    </li>
+                }
+            </ol>
+            <form method="post" action="@CookTogetherEndpoints.MePath" data-enhance class="cook-share__phone">
+                <AntiforgeryToken />
+                <span class="field__label">@T["Cook.Together.Phone"]</span>
+                <span class="segmented">
+                    @foreach (var (i, id) in Cooking.People.Index())
+                    {
+                        <button type="submit" name="person" value="@id" class="segmented__item" aria-pressed="@(i == me ? "true" : "false")">@Name(id)</button>
+                    }
+                </span>
+            </form>
+            <form method="post" action="@CookTogetherEndpoints.EndPath" data-enhance class="sheet__actions">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@Cooking.Id" />
+                <button type="submit" class="btn btn--quiet">@T["Cook.Together.End"]</button>
+            </form>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>What is being cooked together.</summary>
+    [Parameter, EditorRequired] public CookTogether Cooking { get; set; } = null!;
+
+    /// <summary>The steps and what each waits for.</summary>
+    [Parameter, EditorRequired] public CookDivision Division { get; set; } = null!;
+
+    /// <summary>The household's people.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> Cooks { get; set; } = [];
+
+    /// <summary>Whose phone this is (position in the two), or null when it is not known.</summary>
+    [Parameter] public int? Me { get; set; }
+
+    private PersonProfile? Person(string id) => Cooks.FirstOrDefault(p => p.Id == id);
+
+    private string Name(string id) => Person(id)?.Name ?? id;
+
+    private string Json(int me) => System.Text.Json.JsonSerializer.Serialize(new
+    {
+        id = Cooking.Id,
+        me,
+        names = Cooking.People.Select(Name),
+        owners = Cooking.Owners,
+        done = Cooking.Done,
+        waits = Division.WaitsFor,
+        texts = Division.Screens.Select(s => s.Text),
+    });
+}

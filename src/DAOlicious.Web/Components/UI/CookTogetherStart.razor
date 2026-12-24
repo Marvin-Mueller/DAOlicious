@@ -1,0 +1,75 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Recipes
+@* "Zu zweit kochen" on the first screen of the cooking mode (docs/features/cooking-together.md): a
+   quiet button and one sheet that asks only who takes which part. js/cook-together.js swaps the two
+   when one person is picked for both. *@
+<div class="cook-pair" data-together-start="@RecipeId" data-together-skip="@Skip">
+    <button type="button" class="btn btn--secondary btn--sm" popovertarget="cook-pair-sheet"><Icon Name="users" />@T["Cook.Together"]</button>
+    <div id="cook-pair-sheet" popover class="sheet" role="dialog" aria-labelledby="cook-pair-title">
+        <div class="sheet__head">
+            <h2 id="cook-pair-title" class="sheet__title">@T["Cook.Together"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="cook-pair-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <form method="post" action="@CookTogetherEndpoints.Path" data-enhance class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <input type="hidden" name="original" value="@(Original ? "1" : null)" />
+            <input type="hidden" name="version" value="@Version" />
+            <input type="hidden" name="owners" value="@string.Concat(Division.Owners)" />
+            @Role("stove", T["Cook.Together.Stove"], _first)
+            @Role("beside", T["Cook.Together.Beside"], _second)
+            <p class="hint">@T["Cook.Together.Hint"]</p>
+            <div class="sheet__actions">
+                <button type="submit" class="btn btn--primary">@T["Cook.Together.Start"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    /// <summary>The recipe on the page.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>The suggested division of the steps on the page.</summary>
+    [Parameter, EditorRequired] public CookDivision Division { get; set; } = null!;
+
+    /// <summary>The people to choose from, at least two.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> Cooks { get; set; } = [];
+
+    /// <summary>The page shows the original language.</summary>
+    [Parameter] public bool Original { get; set; }
+
+    /// <summary>The text as written the page shows, or null.</summary>
+    [Parameter] public string? Version { get; set; }
+
+    /// <summary>Id of a cooking for this recipe that no longer fits its steps, so the page does not wait for it.</summary>
+    [Parameter] public string? Skip { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string _first = "";
+    private string _second = "";
+
+    protected override void OnParametersSet()
+    {
+        _first = Cooks.FirstOrDefault(p => p.Id == SignedIn.PersonId(HttpContext))?.Id ?? Cooks[0].Id;
+        _second = Cooks.First(p => p.Id != _first).Id;
+    }
+
+    private RenderFragment Role(string name, string label, string chosen) => __builder =>
+    {
+        <fieldset class="cook-pair__role">
+            <legend class="field__label">@label</legend>
+            <div class="chip-choices">
+                @foreach (var person in Cooks)
+                {
+                    <label class="chip">
+                        <input type="radio" name="@name" value="@person.Id" checked="@(person.Id == chosen)" class="visually-hidden" data-together-role />
+                        <Icon Name="check" Class="chip__check" />@person.Name
+                    </label>
+                }
+            </div>
+        </fieldset>
+    };
+}

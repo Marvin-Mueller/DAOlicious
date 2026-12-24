@@ -1,0 +1,79 @@
+/* ---------------------------------------------------------------------------
+   Cooking together (docs/features/cooking-together.md): the line about the other person below the
+   cooking bar, who has which step, and the page for whoever has none left.
+--------------------------------------------------------------------------- */
+.cook-other {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--tap-min);
+    margin-bottom: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font: var(--type-subhead);
+    text-align: start;
+    cursor: pointer;
+}
+.cook-other__name { flex-shrink: 0; font-weight: var(--weight-strong); }
+.cook-other__name:empty { display: none; }
+/* One line whatever the step says, so the step below never moves. */
+.cook-other__text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-text-2); text-overflow: ellipsis; white-space: nowrap; }
+.cook-other .icon { flex-shrink: 0; width: 1rem; height: 1rem; color: var(--color-text-2); }
+.cook-other--waits { background: var(--color-accent-soft); }
+.cook-other--waits .cook-other__name { color: var(--color-accent); }
+.cook-other--waits .cook-other__text { color: var(--color-text); }
+.cook-other--ask { height: auto; border-radius: var(--radius-card); cursor: default; }
+.cook-other--ask .cook-other__text { white-space: normal; }
+
+.cook-pair { margin-bottom: var(--space-4); }
+.cook-pair > .btn .icon { width: 1.125rem; height: 1.125rem; }
+.cook-pair__role { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+
+.cook-share { margin: 0 0 var(--space-6); padding: 0; list-style: none; }
+.cook-share__row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.cook-share__text {
+    display: -webkit-box;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+.cook-share__row.is-done .cook-share__text { color: var(--color-text-2); }
+.cook-share__done { color: var(--color-accent); }
+.cook-share__done[hidden] { display: none; }
+.cook-share__who { flex-shrink: 0; min-height: var(--tap-min); cursor: pointer; }
+.cook-share__who .icon { width: 1rem; height: 1rem; color: var(--color-text-2); }
+.cook-share__who:disabled .icon { display: none; }
+.cook-share__who:disabled { border-color: transparent; background: transparent; color: var(--color-text-2); cursor: default; }
+.cook-share__phone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.cook-share__phone .segmented { margin-bottom: 0; }
+.cook-share__phone .segmented__item { border: 0; cursor: pointer; }
+.cook-share__phone .segmented__item[aria-pressed="false"] { background: none; }
+
+.cook.is-resting .cook-step.is-current { display: none; }
+.cook-rest { padding-top: var(--space-6); }
+.cook-rest__title { font: var(--type-title-1); }
+.cook-rest__next { margin-top: var(--space-8); }
+
+/* The recipe list: the way in for the second phone. */
+.cook-join {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+    text-decoration: none;
+}
+.cook-join > .icon:first-child { color: var(--color-accent); }
+.cook-join__text { display: grid; flex: 1; min-width: 0; }
+.cook-join__label { font: var(--type-footnote); color: var(--color-text-2); }
+.cook-join__title { font: var(--type-headline); overflow-wrap: anywhere; }
