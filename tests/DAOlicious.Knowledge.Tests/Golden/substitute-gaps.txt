@@ -2252,6 +2252,21 @@ Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewdrink
+Nickel hafer brei
+Nickel hafer kleie
+Nickel hafer porridge
+Nickel haferbrei
+Nickel haferflocke
+Nickel haferfloeckli
+Nickel hafergruetze
+Nickel haferkern
+Nickel haferkleie
+Nickel haferkleieflocke
+Nickel haferkoerner
+Nickel haferkorn
+Nickel haferporridge
+Nickel haferschrot
+Nickel hafervollkornflocke
 Nickel keniabohne
 Nickel kichererbse
 Nickel pistaziendrink
@@ -2317,6 +2332,7 @@ Nickel krokant
 Nickel leckerli
 Nickel masoor dal
 Nickel mung dal
+Nickel porridge
 Nickel prinzessbohne
 Nickel sonnenblumen hack
 Nickel sonnenblumen kern
