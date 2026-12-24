@@ -758,8 +758,6 @@ Fish worcester
 
 ## open: No substitute fixes Fructans for these entries yet.
 Fructans aioli
-Fructans apfel schnecke
-Fructans apfelschnecke
 Fructans artischocke
 Fructans backwaren
 Fructans baguette
@@ -805,12 +803,8 @@ Fructans graupen
 Fructans grissini
 Fructans gruenkern
 Fructans gruenkorn
-Fructans haselnuss schnecke
-Fructans haselnussschnecke
 Fructans hasenoehr
 Fructans hasenohr
-Fructans hefe schnecke
-Fructans hefeschnecke
 Fructans honigkuchen
 Fructans honigleckerli
 Fructans inulin
@@ -829,20 +823,13 @@ Fructans linguine
 Fructans maccheroni
 Fructans magenbrot
 Fructans makkaroni
-Fructans mandel schnecke
-Fructans mandelschnecke
 Fructans maultasche
 Fructans pirogge
 Fructans mehlschwitze
 Fructans mie
 Fructans mirepoix
-Fructans mohn schnecke
-Fructans mohnschnecke
 Fructans muerbeteig
-Fructans muffin
 Fructans naan
-Fructans nuss schnecke
-Fructans nussschnecke
 Fructans orecchiette
 Fructans orzo
 Fructans panko
@@ -859,26 +846,16 @@ Fructans pizokel
 Fructans pizzoccheri
 Fructans printen
 Fructans pumpernickel
-Fructans quark schnecke
-Fructans quarkschnecke
 Fructans ramen
 Fructans ravioli
-Fructans rehruecken kuchen
-Fructans rehrueckenkuchen
 Fructans rigatoni
 Fructans roggen
-Fructans rosinen schnecke
-Fructans rosinenschnecke
 Fructans roux
 Fructans sauerteig extrakt
 Fructans sauerteigextrakt
 Fructans schenkeli
 Fructans schnecken in knoblauchbutter
 Fructans schnecken mit knoblauchbutter
-Fructans schoko schnecke
-Fructans schokoladen schnecke
-Fructans schokoladenschnecke
-Fructans schokoschnecke
 Fructans schwarzwurzel
 Fructans semmel
 Fructans semmelknoedel
@@ -906,8 +883,6 @@ Fructans weizen
 Fructans wrap
 Fructans wraps
 Fructans zichorie
-Fructans zimt schnecke
-Fructans zimtschnecke
 Fructans zweikorn
 Fructans boden
 Fructans eierkuchen
@@ -978,22 +953,8 @@ Fructans boeregi
 Fructans borek
 Fructans gemuese cordon bleu
 Fructans quiche teig
-Fructans blaetterteig staengel
-Fructans blaetterteig stange
-Fructans blaetterteigstaengel
-Fructans blaetterteigstange
-Fructans kokos ecke
-Fructans kokosecke
 Fructans konfitueren berliner
 Fructans marmeladen berliner
-Fructans mohn staengel
-Fructans mohn stange
-Fructans mohnstaengel
-Fructans mohnstange
-Fructans pizza staengel
-Fructans pizza stange
-Fructans pizzastaengel
-Fructans pizzastange
 Fructans tonkatsu panko
 Fructans tonkatsupanko
 Fructans blaetter lasagne
@@ -1080,48 +1041,24 @@ Fructose marshmallowfluff
 Fructose marshmellow
 
 ## open: No substitute fixes Gluten for these entries yet.
-Gluten apfel schnecke
-Gluten apfelschnecke
 Gluten backwaren
 Gluten baguette
 Gluten capuns
 Gluten flaedle
 Gluten flaedli
-Gluten haselnuss schnecke
-Gluten haselnussschnecke
 Gluten hasenoehr
 Gluten hasenohr
-Gluten hefe schnecke
-Gluten hefeschnecke
 Gluten honigleckerli
 Wheat honigleckerli
 Gluten leckerli
 Gluten bratplaetzchen
 Wheat bratplaetzchen
 Wheat leckerli
-Gluten mandel schnecke
-Gluten mandelschnecke
-Gluten mohn schnecke
-Gluten mohnschnecke
-Gluten nuss schnecke
-Gluten nussschnecke
 Gluten pizokel
-Gluten quark schnecke
-Gluten quarkschnecke
-Gluten rehruecken kuchen
-Gluten rehrueckenkuchen
-Gluten rosinen schnecke
-Gluten rosinenschnecke
 Gluten sauerteig extrakt
 Gluten sauerteigextrakt
-Gluten schoko schnecke
-Gluten schokoladen schnecke
-Gluten schokoladenschnecke
-Gluten schokoschnecke
 Gluten vanille kipferl
 Gluten vanillekipferl
-Gluten zimt schnecke
-Gluten zimtschnecke
 Gluten dunst
 Gluten gebaeck
 Gluten getreide
@@ -1133,14 +1070,10 @@ Gluten ovomaltine
 Gluten spaetzli
 Gluten spelz
 Gluten zweikorn
-Wheat apfel schnecke
-Wheat apfelschnecke
 Wheat backwaren
 Wheat baguette
 Wheat hasenoehr
 Wheat hasenohr
-Wheat rehruecken kuchen
-Wheat rehrueckenkuchen
 Gluten bechamel
 Wheat bechamel
 Gluten blini
@@ -1220,10 +1153,6 @@ Wheat gruenkern
 Gluten hafersahne
 Gluten honigkuchen
 Wheat gruenkorn
-Wheat haselnuss schnecke
-Wheat haselnussschnecke
-Wheat hefe schnecke
-Wheat hefeschnecke
 Wheat honigkuchen
 Gluten kamut
 Wheat kamut
@@ -1253,8 +1182,6 @@ Gluten makkaroni
 Wheat makkaroni
 Gluten malz
 Gluten maultasche
-Wheat mandel schnecke
-Wheat mandelschnecke
 Wheat maultasche
 Gluten pirogge
 Wheat pirogge
@@ -1264,14 +1191,9 @@ Gluten mie
 Wheat mie
 Gluten mueesli
 Gluten muesli
-Gluten muffin
 Gluten naan
-Wheat mohn schnecke
-Wheat mohnschnecke
 Wheat naan
 Gluten oblate
-Wheat nuss schnecke
-Wheat nussschnecke
 Wheat oblate
 Gluten orecchiette
 Wheat orecchiette
@@ -1300,8 +1222,6 @@ Gluten printen
 Wheat printen
 Gluten pumpernickel
 Gluten ramen
-Wheat quark schnecke
-Wheat quarkschnecke
 Wheat ramen
 Gluten ravioli
 Wheat ravioli
@@ -1309,16 +1229,10 @@ Gluten rigatoni
 Wheat rigatoni
 Gluten roggen
 Gluten roux
-Wheat rosinen schnecke
-Wheat rosinenschnecke
 Wheat roux
 Gluten schenkeli
 Wheat schenkeli
 Gluten schupfnudel
-Wheat schoko schnecke
-Wheat schokoladen schnecke
-Wheat schokoladenschnecke
-Wheat schokoschnecke
 Wheat schupfnudel
 Gluten seitan
 Gluten weizenprotein
@@ -1397,9 +1311,6 @@ Wheat wrap
 Gluten wraps
 Wheat wraps
 Wheat grissini
-Wheat muffin
-Wheat zimt schnecke
-Wheat zimtschnecke
 Wheat vitalgluten
 Wheat zweikorn
 Gluten boden
@@ -1487,22 +1398,8 @@ Gluten gyozadip
 Gluten gyozasauce
 Gluten gyozasosse
 Gluten quiche teig
-Gluten blaetterteig staengel
-Gluten blaetterteig stange
-Gluten blaetterteigstaengel
-Gluten blaetterteigstange
-Gluten kokos ecke
-Gluten kokosecke
 Gluten konfitueren berliner
 Gluten marmeladen berliner
-Gluten mohn staengel
-Gluten mohn stange
-Gluten mohnstaengel
-Gluten mohnstange
-Gluten pizza staengel
-Gluten pizza stange
-Gluten pizzastaengel
-Gluten pizzastange
 Gluten tonkatsu panko
 Gluten tonkatsupanko
 Wheat berliner
@@ -1562,22 +1459,8 @@ Wheat gyozadip
 Wheat gyozasauce
 Wheat gyozasosse
 Wheat quiche teig
-Wheat blaetterteig staengel
-Wheat blaetterteig stange
-Wheat blaetterteigstaengel
-Wheat blaetterteigstange
-Wheat kokos ecke
-Wheat kokosecke
 Wheat konfitueren berliner
 Wheat marmeladen berliner
-Wheat mohn staengel
-Wheat mohn stange
-Wheat mohnstaengel
-Wheat mohnstange
-Wheat pizza staengel
-Wheat pizza stange
-Wheat pizzastaengel
-Wheat pizzastange
 Wheat tonkatsu panko
 Wheat tonkatsupanko
 Gluten smarties

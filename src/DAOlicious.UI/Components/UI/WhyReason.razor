@@ -40,7 +40,7 @@
         @AfterReason
         @if (Flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
         {
-            <p class="why__note">@noted.Note</p>
+            <p class="why__note">@T.Note(noted)</p>
         }
         @if (Swap is { Product.Length: > 0 } product)
         {

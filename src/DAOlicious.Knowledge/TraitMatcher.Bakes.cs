@@ -173,6 +173,17 @@ public sealed partial class TraitMatcher
         "lebkuchen", "pfefferkuchen",
     ];
 
+    /// <summary>Bread, biscuits and batter bakes nobody calls a bake made from a dough, but whose gluten-free ware may hold wheat starch too.</summary>
+    private static readonly HashSet<string> BoughtBreads =
+    [
+        "toast", "cracker", "crouton", "wrap", "wraps", "weggli", "butterzopf", "buttergipfeli", "loeffelbiskuit", "zwieback",
+        "butterkeks", "butterguetzli", "ingwerkeks", "sable", "pfeffernuss", "pfeffernuesse", "printen", "honigkuchen", "spekulatius",
+        "stangenbrot", "stangenweissbrot", "mischbrot", "semmelknoedel", "ingwerguetzli", "cantucci", "oblate", "pfannkuchen",
+        "crepe", "flaedli", "flaedle", "blini", "schenkeli",
+    ];
+
+    private static bool IsBreadOrBiscuit(TraitEntry entry) => BreadsFromDough.Contains(entry.Key) || BoughtBreads.Contains(entry.Key);
+
     /// <summary>What a cake is for or looks like, no food. A missing word only keeps the gluten.</summary>
     private static readonly HashSet<string> FrontsOfCake =
     [
@@ -310,6 +321,21 @@ public sealed partial class TraitMatcher
         return entry.Bake && IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
             ? kept | FoodTraits.Molluscs
             : kept;
+    }
+
+    /// <summary>
+    /// "…schnecke" may be a snail and "…hörnchen" pasta. Only a first part that says pastry
+    /// ("Zimtschnecken", "Nusshörnchen") makes the gluten-free pastry a swap for it.
+    /// </summary>
+    private static (TraitEntry Entry, int End) WithSwapOnlyForPastry(
+        (TraitEntry Entry, int End) match, string text, string joined)
+    {
+        var (entry, end) = match;
+        var before = text[..(end - entry.Key.Length)].TrimEnd(' ');
+        var isPastry = entry.Key != Crescents.Key ? !IsSnailWord(entry) || IsBun(before)
+            : Crescents.PastryParts.Any(part => before.EndsWith(part, StringComparison.Ordinal)
+                && joined.Contains(part + Crescents.Key, StringComparison.Ordinal));
+        return isPastry ? match : (entry with { Alternatives = [] }, end);
     }
 
     /// <summary>
