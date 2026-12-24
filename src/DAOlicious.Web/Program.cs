@@ -1,6 +1,7 @@
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Api;
 using DAOlicious.Web.Components;
+using DAOlicious.Web.Cookbooks;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Household;
@@ -33,6 +34,7 @@ _ = builder.Services
     .AddShopping()
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
+    .AddCookbook()
     .AddImports(builder.Configuration, data.DbConfigPath)
     .AddAgentDemo(builder.Configuration)
     .AddAccessGate(builder.Configuration, builder.Environment.IsDevelopment());
@@ -94,6 +96,7 @@ _ = app.MapAppShell();
 _ = app.MapPeopleArea();
 _ = app.MapShoppingArea();
 _ = app.MapPlanningArea();
+_ = app.MapCookbookEndpoints();
 app.MapDiaryEndpoints();
 app.MapRecipeArea();
 app.MapDraftEndpoints();

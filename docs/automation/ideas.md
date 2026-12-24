@@ -79,6 +79,7 @@ the slug out of this list for the rest.
 
 - Culinary journey ([features/journey.md](../features/journey.md)): a dish from another country
   each week and a map that fills up. `travel-dishes` stays free: it is about eating out abroad.
+- `printed-cookbook`: the favourites as a printed book (`/cookbook`, `docs/features/printed-cookbook.md`).
 
 ## Core track (about 70 % of the feature work)
 

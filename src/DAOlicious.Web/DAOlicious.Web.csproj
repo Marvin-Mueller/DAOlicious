@@ -5,6 +5,8 @@
     <ProjectReference Include="..\DAOlicious.Data\DAOlicious.Data.csproj" />
     <ProjectReference Include="..\DAOlicious.UI\DAOlicious.UI.csproj" />
     <InternalsVisibleTo Include="DAOlicious.Web.Tests" />
+    <!-- QR codes on paper (ADR 0093). -->
+    <PackageReference Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
 
   <ItemGroup>
