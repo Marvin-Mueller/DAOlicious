@@ -4,20 +4,25 @@
 @* One ingredient's name that opens its reason: the sheet on this page, or its own route in the app. *@
 @if (SheetHref is null)
 {
-    <button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Reasons.IndexOf(Flag))" aria-haspopup="dialog">@Flag.DisplayName</button>
+    <button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Reasons.IndexOf(Flag))" aria-haspopup="dialog">@Shown</button>
 }
 else
 {
-    <a class="swap-link" href="@SheetHref(Reasons.IndexOf(Flag))">@Flag.DisplayName</a>
+    <a class="swap-link" href="@SheetHref(Reasons.IndexOf(Flag))">@Shown</a>
 }
 
 @code {
     /// <summary>The flag to name.</summary>
     [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
 
+    /// <summary>What to call it here; null = the flag's own name.</summary>
+    [Parameter] public string? Name { get; set; }
+
     /// <summary>All reasons, blocking first; a sheet goes by its position.</summary>
     [Parameter, EditorRequired] public List<FlaggedIngredientDto> Reasons { get; set; } = [];
 
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
+
+    private string Shown => Name ?? Flag.DisplayName;
 }

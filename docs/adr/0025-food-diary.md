@@ -83,7 +83,7 @@ explicit and count as before. The store, visibility, retention and export are un
 
 One more entry kind, `DayMark` (at most one per person and local day, stored at noon), with the
 field `Factors` (`DayFactors` flags: alcohol, painkillers, exercise, period, stress, sick), set in
-the timeline's day row or with the complaint sheet ([plan](../plans/diary-cofactors.md)). A meal
+the timeline's day row or with the complaint sheet ([how it works](../features/day-marks.md)). A meal
 counts for neither the hints nor the threshold offers when its day is marked, or when a complaint
 that followed it within the window falls on a marked day (`DiaryDays`); the hints say how many
 meals and days that is, the report lists the marks. Counting only: no weights, no verdict changes.
