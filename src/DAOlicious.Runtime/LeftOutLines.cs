@@ -79,14 +79,14 @@ public static class LeftOutLines
     }
 
     /// <summary>
-    /// What the recipe calls the lines at <paramref name="indexes"/>, once each and in its order: the same
-    /// words as on the shopping list (<see cref="ShoppingList.NameOf"/>), not the rating list's name.
+    /// What the recipe calls the food of the lines at <paramref name="indexes"/>, once each and in its order: its
+    /// own word, not the rating list's name, without the preparation behind it (<see cref="LineFood"/>).
     /// </summary>
     public static IReadOnlyList<string> WordsAt(IReadOnlyList<RecipeIngredientDto> lines, IEnumerable<int> indexes)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(indexes);
-        return [.. indexes.Order().Select(i => ShoppingList.NameOf(lines[i])).Distinct(StringComparer.OrdinalIgnoreCase)];
+        return [.. indexes.Order().Select(i => LineFood.Of(lines[i])).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
     private static IEnumerable<FlaggedIngredientDto> Marks(RecipeDetail recipe)
