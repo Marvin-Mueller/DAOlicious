@@ -128,12 +128,6 @@ OTHER_FOOD_RE = re.compile(
     r"|geröstet|gehackt|gemahlen|gepresst)",
     re.IGNORECASE,
 )
-# Unlisted words of the same kind ("Lachs, kaltgeräuchert") stay in the name and leave a gap.
-PRESERVED_RE = re.compile(
-    r"räucher|raeucher|trockne|dörr|doerr|schwefel|gereift|ferment|gegoren|vergoren|salz|sauer|säuer|marinier|beizt|pökel"
-    r"|eingelegt|eingemacht|konserv",
-    re.IGNORECASE,
-)
 SMOKED_OR_PICKLED_RE = re.compile(r"räucher|marinier|eingelegt|gereift|gedörrt", re.IGNORECASE)
 # "geräucherten" is a kind of the food next to it, "Sauerkraut" and "Salzzitronen" are foods.
 PRESERVED_KIND_RE = re.compile(

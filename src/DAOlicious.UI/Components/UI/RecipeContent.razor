@@ -164,12 +164,14 @@
     {
         _flags = [.. FlagText.BlockingFirst(Recipe.Flags)];
         _marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
-        _carried = [.. Recipe.Ingredients.Select((line, i) =>
-            _marks[i] is null ? IngredientMarks.Carried(_marks, Recipe.Flags, LinkOf(line)?.RecipeId) : [])];
         _view = AdaptedView.For(Recipe, People, Factor, Guests);
         _splits = SplitLines.Picked(Recipe, People, Guests);
         _splitMarks = SplitLines.Marks(Recipe, _splits);
-        _unmarked = [.. IngredientMarks.Unmarked(Adapted ? _splitMarks : _marks, _flags).Except(_carried.SelectMany(c => c))];
+        // A line that shows a substitute has no room for them, so they stay unmarked.
+        _carried = [.. Recipe.Ingredients.Select((line, i) => _marks[i] is null && !(Adapted && _view.Swaps?.LineAt(i) is not null)
+            ? IngredientMarks.Carried(_marks, Recipe.Flags, LinkOf(line)?.RecipeId)
+            : [])];
+        _unmarked = [.. IngredientMarks.Unmarked(Adapted ? _splitMarks : _marks, _flags, _carried.SelectMany(c => c))];
         _leftOut = Adapted
             ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct()]
             : [];
