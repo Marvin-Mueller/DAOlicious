@@ -35,6 +35,14 @@ public sealed class FreeFromOwnFoodTests
         Assert.True(profile?.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
     }
 
+    [Theory]
+    [InlineData("alkoholfreies helles bier", "Alkoholfreies, helles Bier", false)]
+    [InlineData("alkoholfreier trockener weisswein und butter", "Alkoholfreier, trockener Weisswein und Butter", false)]
+    [InlineData("alkoholfreies helles bier und weisswein", "Alkoholfreies, helles Bier und Weisswein", true)]
+    [InlineData("alkoholfreies bier und rum", "Alkoholfreies Bier, Rum", true)]
+    public void TheWordItself_HoldsNoAlcohol(string canonical, string line, bool holdsAlcohol) =>
+        Assert.Equal(holdsAlcohol, Kb.LookupProfile(canonical, line)?.Contains.HasFlag(FoodTraits.Alcohol));
+
     /// <summary>
     /// A name that looks like an amount ("Ei") or a participle ("Gersten", "Geflügel") must not become a note of
     /// the food in front, so this goes through every entry. Breading is a note: "Schnitzel, glutenfrei, paniert".
