@@ -24,13 +24,17 @@
         <h1 class="page-title">@T["Nav.Plan"]</h1>
         <div class="plan-nav">
             @* "Shop the week" belongs to its area (ADR 0078): one bag button, as in the redesign.
-               Always there, so it can be found before anything is planned. *@
+               Always there, so it can be found before anything is planned;
+               only without readable recipes there is nothing it could send. *@
             <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
+            @if (!_loadError)
+            {
                 <form method="post" data-enhance action="/week/shopping" class="plan-shop">
                     <AntiforgeryToken />
                     <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
                     <button data-day-bound type="submit" class="icon-btn plan-shop__btn" data-tour="plan-shop" aria-label="@T["Plan.ToShopping"]" title="@T["Plan.ToShopping"]"><Icon Name="bag" /></button>
                 </form>
+            }
             </AreaGate>
             <WeekMenuLink WeekStart="_weekStart" HasMeals="_meals.Count > 0" />
         </div>
