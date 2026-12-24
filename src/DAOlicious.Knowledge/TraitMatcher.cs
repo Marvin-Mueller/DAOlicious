@@ -102,7 +102,7 @@ public sealed partial class TraitMatcher
         var segments = SegmentStarts(text, canonicalContent, rawContent);
         found = WithMarinade(found, text, lineStart, segments);
         List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
-        var foods = IngredientLine.Of(text, foodStarts, canonicalContent);
+        var foods = IngredientLine.Of(text, written, foodStarts, canonicalContent);
 
         var without = $"{name.Without} {line.Without}";
         var foldedWithout = Fold(without);

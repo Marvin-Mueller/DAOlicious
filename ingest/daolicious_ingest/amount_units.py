@@ -9,7 +9,8 @@ Mass and volume units convert exactly (one millilitre counts as one gram; the ro
 proportions, not nutrition). Spoons, pinches and drops count as the small amounts they
 are. Containers and pieces ("1 Dose", "2 Zwiebeln") get one typical weight per unit, the
 same for every food except a few frequent lines far from it (eggs, garlic, whole spices,
-sachets of baking powder or vanilla sugar): rough, but on the right order of magnitude,
+sachets of baking powder or vanilla sugar) and counted sheets, slices and leaves
+(``sheet_weights``): rough, but on the right order of magnitude,
 which is all the relative amount needs. Exact per-food weights live in the nutrition
 table on the C# side and are not needed here. Water counts as nothing: it carries no
 load and would only dilute the share of every real ingredient of a soup.
@@ -24,6 +25,13 @@ from collections.abc import Iterable
 
 from daolicious_ingest.either_or import is_joined, named_foods
 from daolicious_ingest.parse_ingredients import ParsedIngredient
+from daolicious_ingest.sheet_weights import (
+    LEAF_GRAMS,
+    SLICE_GRAMS,
+    leaf_grams,
+    shaped_piece_grams,
+    slice_grams,
+)
 
 #: Grams per unit, keyed by the canonical unit of ``amount_and_unit.UNIT_PATTERNS``.
 GRAMS_PER_UNIT: dict[str, float] = {
@@ -59,7 +67,7 @@ GRAMS_PER_UNIT: dict[str, float] = {
     "knolle": 150.0,
     "stange": 50.0,
     "stück": 100.0,
-    "scheibe": 25.0,
+    "scheibe": SLICE_GRAMS,
     "würfel": 10.0,
     "handvoll": 30.0,
     "bund": 30.0,
@@ -68,7 +76,7 @@ GRAMS_PER_UNIT: dict[str, float] = {
     "schnitz": 15.0,  # a wedge of citrus or apple
     "zweig": 2.0,
     "stiel": 2.0,
-    "blatt": 2.0,
+    "blatt": LEAF_GRAMS,
 }
 
 #: Units that weigh or measure the line itself; every other unit is a typical weight.
@@ -172,11 +180,12 @@ def is_weightless(name: str) -> bool:
     )
 
 
-def _piece_grams(name: str, default: float) -> float:
+def _piece_grams(name: str, count: float, default: float) -> float:
     words = _normalise(name).split()
     if not words:
         return default
-    return PIECE_GRAMS_BY_NAME.get(_normalise(name), PIECE_GRAMS_BY_NAME.get(words[-1], default))
+    by_name = PIECE_GRAMS_BY_NAME.get(_normalise(name), PIECE_GRAMS_BY_NAME.get(words[-1]))
+    return by_name or shaped_piece_grams(_normalise(name), count) or default
 
 
 def _is_sachet(name: str) -> bool:
@@ -201,11 +210,15 @@ def line_grams(ingredient: ParsedIngredient) -> float:
     if is_weightless(name):
         return 0.0
     if not ingredient.unit:
-        per_unit = _piece_grams(name, PIECE_GRAMS)
+        per_unit = _piece_grams(name, ingredient.amount, PIECE_GRAMS)
     elif ingredient.unit == "stück":
-        per_unit = _piece_grams(name, GRAMS_PER_UNIT["stück"])
+        per_unit = _piece_grams(name, ingredient.amount, GRAMS_PER_UNIT["stück"])
     elif ingredient.unit == "packung" and _is_sachet(name):
         per_unit = SACHET_GRAMS
+    elif ingredient.unit == "blatt":
+        per_unit = leaf_grams(_normalise(name))
+    elif ingredient.unit == "scheibe":
+        per_unit = slice_grams(_normalise(name))
     else:
         per_unit = GRAMS_PER_UNIT.get(ingredient.unit, PIECE_GRAMS)
     return ingredient.amount * per_unit

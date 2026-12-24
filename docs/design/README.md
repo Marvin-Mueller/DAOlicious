@@ -72,10 +72,13 @@ You do not have to remember the system; the defaults apply it and the CI catches
 - **Stylelint** (`scripts/stylelint.sh`, config `.stylelintrc.json`, part of
   `scripts/check.sh` and the CI guardrails job) fails on a raw value in any CSS file:
   colours (hex, `rgb()`/`hsl()`/`oklch()`…, named colours), `font-size`, `font-weight`,
-  `font-family`, `font`, `border-radius`, `z-index` and `transition-duration`. Only
+  `font-family`, `font`, `border-radius`, `z-index`, spacing (`margin`, `padding`, `gap` and
+  their `scroll-` forms), `box-shadow` and the times of `animation` and `transition`. Only
   `tokens.css` and vendored `wwwroot/lib/` hold raw values. `0`, `1`–`9` (local z-index),
   `50%`, `inherit`, `currentColor` and friends are allowed, and so are the system colours
   `css/forced-colors.css` needs (`Canvas`, `CanvasText`, `GrayText`, `Highlight`, `HighlightText`).
+  Spacing also allows a hairline (`1px`), `em` that follows the text, and the size of a thing
+  inside `calc()`: `calc(1.25rem + var(--space-2))` keeps room for an icon.
 - **Guardrails** fail on a `var(--x)` that no token defines (`scripts/guardrails.sh`).
 - A real exception (an alpha mask is not a colour) names its reason in place:
 
@@ -95,7 +98,8 @@ css/base/07-recipe.css  12:5  ×  Use a design token from css/tokens.css for "bo
 .tag { border-radius: var(--radius-small); }  /* passes */
 ```
 
-Not linted (judgement, see the sections below): spacing, `box-shadow` and keyframe timings.
+Not linted (judgement): sizes and positions (`width`, `inset`, `translate`), and whether the step
+you picked is the right one.
 
 | Group | Tokens | Rule |
 |---|---|---|
@@ -106,10 +110,11 @@ Not linted (judgement, see the sections below): spacing, `box-shadow` and keyfra
 | Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, switches, checks and small selection cues, and the one main action a screen is about (`.btn--accent`); never large fills, the herb green sits too close to "Passt" (ADR 0085); components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type roles | `--type-large-title` 34 · `title-1` 28 · `title-2` 22 · `title-3` 20 · `card-title` 15 (Fraunces) · `headline` 17 · `body` 16 · `callout` 15 · `subhead` 14 · `footnote` 13 · `caption` 12 · `tab` 11 (Hanken), `--tracking-display` | `font: var(--type-…)`; see Type roles |
-| Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
+| Spacing | `--space-half` 2 (two lines of one thing) · `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 38 · `panel` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-enter` / `--ease-exit` (the pair for things that come and go), `--ease-soft` (calm glide), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500, `--dur-fade` 150 | feedback, state changes and page moves (see Motion); 0 with reduced-motion, except `--dur-fade` |
+| Rings | `--ring-line` 1px · `--ring` 2px · `--ring-outer` 4px · `--ring-dim` (everything around) | only the shape, the place adds the colour: `box-shadow: var(--ring) var(--color-bg), var(--ring-outer) var(--color-accent)` |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-enter` / `--ease-exit` (the pair for things that come and go), `--ease-soft` (calm glide), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--dur-pulse` 1.6 s (a placeholder breathing), `--dur-sweep` 1.4 s (a line sweeping past), `--nav-wait` 500, `--busy-wait` 300 (no busy state before that), `--toast-stay` 3.5 s (`-warn` 7, `-action` 10), `--dur-fade` 150 | feedback, state changes and page moves (see Motion); `--dur-*` are 0 with reduced motion, except `--dur-fade` |
 | Glass | `--glass-bg`, `--glass-bg-control`, `--glass-bg-sheet`, `--glass-filter`, `--glass-filter-sheet`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layers | `--z-local` 10 · `--z-bar` 100 · `--z-toast` 150 · `--z-skip` 200 · `--z-overlay` 300 · `--z-alert` 1000 | `z-index` above 9 only via these (± 1 with `calc()`) |
 | Mono | `--font-mono` | codes and keys only (passkey secret, version) |
@@ -152,6 +157,35 @@ comes first. There are no loose text sizes; Stylelint refuses the old `--text-*`
 `font-size` token other than `--size-*` (a title that grows on wide
 screens, the full-screen allergy card). The mock-ups in `mockups/` are historical and may still
 name the old sizes.
+
+### Fallback fonts
+
+Both faces load with `font-display: swap`. So that nothing moves when they arrive, the font
+stacks name device fonts resized to the same width and line position first (`Fraunces Fallback`,
+`Hanken Fallback` and so on in `tokens.css`; Georgia and Arial, on Android Noto Serif and Roboto):
+
+- `size-adjust` = width of our face / of the device font, over a sample of the texts in
+  `Locales/{de,en,es}.json`, set in the browser at the size the face is used in. The size matters:
+  Fraunces has an optical size axis and gets narrower as it grows. Regular was measured against
+  weight 400, bold against 600.
+
+  | Face | Measured at | Fits |
+  |---|---|---|
+  | Hanken, all weights | 16 px | every size (no optical size axis) |
+  | Fraunces bold | 15 to 34 px | within 3 % |
+  | Fraunces regular (only on the printed menu) | 16 to 40 pt | within 2 % (13.5 pt headings at weight 500: 4 %, one line each) |
+  | Fraunces italic (only menu titles) | 33 and 40 pt | within 1 % |
+  | `Fraunces Fallback Hero`, upright and italic | 60 pt | the menu's cover title |
+
+- `ascent-override` and `descent-override` = our face's `hhea` values / `size-adjust`.
+- Georgia was measured on Gelasio and Arial on Liberation Sans, which have the same widths; both
+  are also named as sources, for Linux.
+- `unicode-range` holds only letters our files have, so arrows and ticks still come from the
+  system font.
+- Safari ignores the two line overrides; there only the width matches, which is what breaks lines.
+
+Exchanging or re-instancing a face means measuring again. `e2e/tests/font-fallback.spec.ts` holds
+the fonts back and checks that no text moves.
 
 ### Dark mode
 

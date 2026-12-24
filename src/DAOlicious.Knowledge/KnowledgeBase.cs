@@ -118,7 +118,7 @@ public sealed partial class KnowledgeBase(
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
-            : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
+            : ListedLactoseOf(canonicalName, match) ?? match.Lactose;
         // "Laktosefreie Milch (und Rahm)", "vegane Butter, 2 EL Ayran": the list knows the food of the name, not the dairy behind it.
         if (!match.LactoseFree && lactose < match.Lactose && traits.TakesLactose(canonicalName))
         {

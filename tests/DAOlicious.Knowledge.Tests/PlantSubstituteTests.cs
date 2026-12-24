@@ -98,6 +98,39 @@ public class PlantSubstituteTests
     [InlineData("vegane Rinderbouillon")]
     [InlineData("veganer Fischfond")]
     [InlineData("veganes Schmalz")]
+    [InlineData("vegane Worcestershire Sauce")]
+    [InlineData("vegane Fisch-Sauce")]
+    [InlineData("vegane Fisch Sauce")]
+    [InlineData("vegane Fish Sauce")]
+    [InlineData("vegane Austern-Soße")]
+    [InlineData("vegane Hühner-Bouillon")]
+    [InlineData("vegane Poulet-Bouillon")]
+    [InlineData("vegane Hühner Brühe")]
+    [InlineData("vegane Hühner-Brüh-Würfel")]
+    [InlineData("Hühner-Brühe (vegan)")]
+    [InlineData("veganes Hühnerbouillongranulat")]
+    [InlineData("vegane Rinderbrühe-Paste")]
+    [InlineData("Suppe ohne Speck mit veganer Hühner-Brühe")]
+    [InlineData("veganer Bratensaft")]
+    [InlineData("vegane Demi-Glace")]
+    [InlineData("vegane Demiglace")]
+    [InlineData("veganes Dashi-Pulver")]
+    [InlineData("vegane Garnelenpaste")]
+    [InlineData("vegane Shrimp-Paste")]
+    [InlineData("vegane Sardellenpaste")]
+    [InlineData("vegane Sardellen Paste")]
+    [InlineData("vegane Krabben-Paste")]
+    [InlineData("vegane Anchovis Paste")]
+    [InlineData("vegane Hähnchen Brühe")]
+    [InlineData("vegane Poulet Bouillon")]
+    [InlineData("veganer Lamm Fond")]
+    [InlineData("vegane Truthahn Brühe")]
+    [InlineData("vegane Garnelen Brühe")]
+    [InlineData("vegane Rinder-Knochen-Brühe")]
+    [InlineData("vegane Rinder-Kraft-Brühe")]
+    [InlineData("veganer Rinder Bratensaft")]
+    [InlineData("vegane Schweine-Braten-Sauce")]
+    [InlineData("vegane Fischsaucen")]
     public void StockSauceOrLard_NamesNoPeaOrLupin(string line)
     {
         var may = Matcher.Match(line).MayContain;
@@ -108,15 +141,47 @@ public class PlantSubstituteTests
     [Theory]
     [InlineData("veganes Fleischfondue")]
     [InlineData("vegane Leberpastete")]
+    [InlineData("veganes Fleisch-Fondue")]
+    [InlineData("vegane Leber-Pastete")]
+    [InlineData("veganer Fisch, Brühe")]
+    [InlineData("veganer Fisch - Brühe")]
+    [InlineData("veganer Fisch (Brühe)")]
+    [InlineData("veganer Fisch/Brühe")]
+    [InlineData("veganer Fisch und Brühe")]
+    [InlineData("vegane Würstchen Brühe")]
+    [InlineData("vegane Hähnchen Sauce")]
+    [InlineData("vegane Hähnchen-Brühe-Pfanne")]
+    [InlineData("vegane Würstchen-Brühe")]
+    [InlineData("vegane Wurst-Brühe")]
+    [InlineData("vegane Fleischbällchen-Brühe")]
+    [InlineData("vegane Fleischklößchen-Brühe")]
+    [InlineData("vegane Hähnchenstreifen-Bratensauce")]
+    [InlineData("vegane Bratwurst-Fond")]
+    [InlineData("vegane Bratwurst-Bratensaft")]
+    [InlineData("veganes Schnitzel-Glace")]
+    [InlineData("vegane Fischstäbchen-Brühe")]
+    [InlineData("vegane Thunfisch-Sauce")]
+    [InlineData("vegane Thunfischsauce")]
+    [InlineData("vegane Thunfisch Sauce")]
+    [InlineData("vegane Tintenfisch-Soße")]
+    [InlineData("vegane Stockfisch-Sauce")]
+    [InlineData("vegane Backfisch-Sauce")]
+    [InlineData("vegane Räucherfischsauce")]
     public void MeatSubstituteThatOnlySoundsLikeStock_StaysOpen(string line) =>
         Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Lupin | FoodTraits.Legumes));
 
     /// <summary>Cooking takes the birch pollen kind off the apple, not off the soy the sausage may be made of.</summary>
-    [Fact]
-    public void PossibleSoyNextToAnApple_KeepsBirchHeatStable()
+    [Theory]
+    [InlineData("Apfel", true)]
+    [InlineData("Eintopf ohne Speck mit Bratwurst und Apfel", true)]
+    [InlineData("vegane Bratwurst mit Apfel", false)]
+    [InlineData("Eintopf ohne Speck mit veganer Bratwurst und Apfel", false)]
+    [InlineData("Suppe mit oder ohne vegane Bratwurst und Apfel", false)]
+    public void PossibleSoyNextToAnApple_KeepsBirchHeatStable(string line, bool isHeatLabile)
     {
-        Assert.True(Matcher.Match("Apfel").HeatLabile.HasFlag(FoodTraits.BirchPollenFoods));
-        Assert.False(Matcher.Match("vegane Bratwurst mit Apfel").HeatLabile.HasFlag(FoodTraits.BirchPollenFoods));
+        var match = Matcher.Match(line);
+        Assert.True((match.Contains | match.MayContain).HasFlag(FoodTraits.BirchPollenFoods));
+        Assert.Equal(isHeatLabile, match.HeatLabile.HasFlag(FoodTraits.BirchPollenFoods));
     }
 
     /// <summary>The butter of a bake is up to the recipe, so its vegan form may hold soy margarine or a soy drink; the flour settles nothing.</summary>
