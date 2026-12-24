@@ -4478,6 +4478,126 @@
     "en": "Home-baked: the same amount of gluten-free flour mix instead of wheat flour, a little lighter with some starch in it. The egg stays. For a wheat allergy, use a mix without wheat starch.",
     "es": "Hecho en casa: la misma cantidad de mezcla de harinas sin gluten en lugar de harina de trigo, algo más esponjoso con una parte de almidón. El huevo se mantiene. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
   },
+  "Glutenfreier Pizzateig": {
+    "en": "Gluten-free pizza dough",
+    "es": "Masa de pizza sin gluten"
+  },
+  "Pizzateig aus glutenfreier Mehlmischung": {
+    "en": "Pizza dough made with a gluten-free flour mix",
+    "es": "Masa de pizza de mezcla de harinas sin gluten"
+  },
+  "Glutenfreier Blätterteig": {
+    "en": "Gluten-free puff pastry",
+    "es": "Hojaldre sin gluten"
+  },
+  "Glutenfreier Blätterteig ohne Weizenstärke": {
+    "en": "Gluten-free puff pastry without wheat starch",
+    "es": "Hojaldre sin gluten y sin almidón de trigo"
+  },
+  "Quark-Blätterteig aus glutenfreier Mehlmischung": {
+    "en": "Quark puff pastry made with a gluten-free flour mix",
+    "es": "Hojaldre de quark con mezcla de harinas sin gluten"
+  },
+  "Glutenfreier Kuchenteig": {
+    "en": "Gluten-free tart dough",
+    "es": "Masa para tartas sin gluten"
+  },
+  "Kuchenteig aus glutenfreier Mehlmischung": {
+    "en": "Tart dough made with a gluten-free flour mix",
+    "es": "Masa para tartas de mezcla de harinas sin gluten"
+  },
+  "Mürbeteig aus glutenfreier Mehlmischung": {
+    "en": "Shortcrust made with a gluten-free flour mix",
+    "es": "Masa quebrada de mezcla de harinas sin gluten"
+  },
+  "Mürbeteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Shortcrust made with a gluten-free flour mix without wheat starch",
+    "es": "Masa quebrada de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Hefeteig aus glutenfreier Mehlmischung": {
+    "en": "Yeast dough made with a gluten-free flour mix",
+    "es": "Masa de levadura de mezcla de harinas sin gluten"
+  },
+  "Hefeteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Yeast dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de levadura de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Strudelteig aus glutenfreier Mehlmischung": {
+    "en": "Strudel dough made with a gluten-free flour mix",
+    "es": "Masa de strudel de mezcla de harinas sin gluten"
+  },
+  "Strudelteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Strudel dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de strudel de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Als glutenfrei gekennzeichneter Teig oder Boden; weniger elastisch als gewohnt. Enthält oft Zichorienfaser, manchmal Weizenstärke: bei FODMAP-Diät oder Weizenallergie besser selbst machen.": {
+    "en": "Dough or base labelled gluten-free; less elastic than usual. Often contains chicory fibre, sometimes wheat starch: on a FODMAP diet or with a wheat allergy, better make it yourself.",
+    "es": "Masa o base etiquetada sin gluten; menos elástica de lo habitual. Suele llevar fibra de achicoria y a veces almidón de trigo: con dieta FODMAP o alergia al trigo, mejor hacerla en casa."
+  },
+  "Selbst gemacht mit Hefe und glutenfreier Mehlmischung, am besten mit Flohsamenschalen. Er klebt mehr und lässt sich nicht ziehen: auf dem Blech flach drücken. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made with yeast and a gluten-free flour mix, best with psyllium husk. It is stickier and cannot be stretched: press it flat on the tray. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa con levadura y mezcla de harinas sin gluten, mejor con cáscara de psilio. Es más pegajosa y no se puede estirar: aplánala sobre la bandeja. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Als glutenfrei gekennzeichnete Ware, gekühlt oder tiefgekühlt, mit Margarine statt Butter; geht weniger auf und bricht leichter. Enthält oft Zichorienfaser: bei FODMAP-Diät nicht geeignet.": {
+    "en": "Labelled gluten-free, chilled or frozen, with margarine instead of butter; rises less and breaks more easily. Often contains chicory fibre: not suitable for a FODMAP diet.",
+    "es": "Etiquetado sin gluten, refrigerado o congelado, con margarina en lugar de mantequilla; sube menos y se rompe antes. Suele llevar fibra de achicoria: no apto para una dieta FODMAP."
+  },
+  "Als glutenfrei gekennzeichnete Ware, gekühlt oder tiefgekühlt, mit Margarine statt Butter; geht weniger auf und bricht leichter. Enthält oft Zichorienfaser: bei FODMAP-Diät nicht geeignet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free, chilled or frozen, with margarine instead of butter; rises less and breaks more easily. Often contains chicory fibre: not suitable for a FODMAP diet. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Etiquetado sin gluten, refrigerado o congelado, con margarina en lugar de mantequilla; sube menos y se rompe antes. Suele llevar fibra de achicoria: no apto para una dieta FODMAP. Los productos sin gluten también pueden contener almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Selbst gemacht aus glutenfreier Mehlmischung, Magerquark und Margarine, mehrmals gefaltet; wird mürber und weniger blättrig. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made from a gluten-free flour mix, low-fat quark and margarine, folded several times; it turns out shorter and less flaky. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecho en casa con mezcla de harinas sin gluten, quark desnatado y margarina, plegado varias veces; queda más quebradizo y menos hojaldrado. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Als glutenfrei gekennzeichnete Ware, gekühlt; bricht leichter als gewohnt. Kann Ei enthalten.": {
+    "en": "Labelled gluten-free, chilled; breaks more easily than usual. May contain egg.",
+    "es": "Etiquetada sin gluten, refrigerada; se rompe antes de lo habitual. Puede contener huevo."
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung statt Weizenmehl; er bricht leichter, darum zwischen zwei Lagen Backpapier ausrollen. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made with a gluten-free flour mix instead of wheat flour; it breaks more easily, so roll it out between two sheets of baking paper. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten en lugar de harina de trigo; se rompe antes, así que extiéndela entre dos hojas de papel de horno. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung, am besten mit Flohsamenschalen; er klebt mehr und wird kompakter. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made with a gluten-free flour mix, best with psyllium husk; it is stickier and turns out denser. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten, mejor con cáscara de psilio; es más pegajosa y queda más compacta. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung, am besten mit Flohsamenschalen; er klebt mehr und wird kompakter.": {
+    "en": "Home-made with a gluten-free flour mix, best with psyllium husk; it is stickier and turns out denser.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten, mejor con cáscara de psilio; es más pegajosa y queda más compacta."
+  },
+  "Selbst gemacht: glutenfreie Mehlmischung, Öl, etwas Essig und warmes Wasser, gut geknetet und geruht. Er reisst leichter und wird dicker als gekaufte Blätter. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made: gluten-free flour mix, oil, a little vinegar and warm water, kneaded well and rested. It tears more easily and turns out thicker than bought sheets. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa: mezcla de harinas sin gluten, aceite, un poco de vinagre y agua templada, bien amasada y reposada. Se rompe antes y queda más gruesa que las láminas compradas. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Selbst gemacht: glutenfreie Mehlmischung, Öl, etwas Essig und warmes Wasser, gut geknetet und geruht. Er reisst leichter und wird dicker als gekaufte Blätter.": {
+    "en": "Home-made: gluten-free flour mix, oil, a little vinegar and warm water, kneaded well and rested. It tears more easily and turns out thicker than bought sheets.",
+    "es": "Hecha en casa: mezcla de harinas sin gluten, aceite, un poco de vinagre y agua templada, bien amasada y reposada. Se rompe antes y queda más gruesa que las láminas compradas."
+  },
+  "Selbst gemacht mit Hefe und glutenfreier Mehlmischung, am besten mit Flohsamenschalen. Er klebt mehr und lässt sich nicht ziehen: auf dem Blech flach drücken.": {
+    "en": "Home-made with yeast and a gluten-free flour mix, best with psyllium husk. It is stickier and cannot be stretched: press it flat on the tray.",
+    "es": "Hecha en casa con levadura y mezcla de harinas sin gluten, mejor con cáscara de psilio. Es más pegajosa y no se puede estirar: aplánala sobre la bandeja."
+  },
+  "Pizzateig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Pizza dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de pizza de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Selbst gemacht aus glutenfreier Mehlmischung, Magerquark und Margarine, mehrmals gefaltet; wird mürber und weniger blättrig.": {
+    "en": "Home-made from a gluten-free flour mix, low-fat quark and margarine, folded several times; it turns out shorter and less flaky.",
+    "es": "Hecho en casa con mezcla de harinas sin gluten, quark desnatado y margarina, plegado varias veces; queda más quebradizo y menos hojaldrado."
+  },
+  "Quark-Blätterteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Quark puff pastry made with a gluten-free flour mix without wheat starch",
+    "es": "Hojaldre de quark con mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung statt Weizenmehl; er bricht leichter, darum zwischen zwei Lagen Backpapier ausrollen.": {
+    "en": "Home-made with a gluten-free flour mix instead of wheat flour; it breaks more easily, so roll it out between two sheets of baking paper.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten en lugar de harina de trigo; se rompe antes, así que extiéndela entre dos hojas de papel de horno."
+  },
+  "Kuchenteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Tart dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa para tartas de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreie Croissants": {
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"
@@ -5377,6 +5497,14 @@
     "en": "Gluten-free rolled oats",
     "es": "Copos de avena sin gluten"
   },
+  "Glutenfreie Haferkleie": {
+    "en": "Gluten-free oat bran",
+    "es": "Salvado de avena sin gluten"
+  },
+  "Glutenfreies Porridge": {
+    "en": "Gluten-free porridge",
+    "es": "Porridge sin gluten"
+  },
   "Glutenfreie Ingwerkekse": {
     "en": "Gluten-free ginger biscuits",
     "es": "Galletas de jengibre sin gluten"
@@ -5833,6 +5961,14 @@
   "Nur als glutenfrei gekennzeichnete Ware; bei Zöliakie individuelle Verträglichkeit beachten.": {
     "en": "Only products labelled gluten-free; with coeliac disease, mind your individual tolerance.",
     "es": "Solo productos etiquetados sin gluten; con celiaquía, ten en cuenta tu tolerancia individual."
+  },
+  "Weicher und viel schneller gar als ganze oder grob zerkleinerte Körner. Nur als glutenfrei gekennzeichnete Ware; bei Zöliakie individuelle Verträglichkeit beachten.": {
+    "en": "Softer and cooked much faster than whole or coarsely cut grains. Only products labelled gluten-free; with coeliac disease, mind your individual tolerance.",
+    "es": "Más blandos y de cocción mucho más rápida que los granos enteros o troceados. Solo productos etiquetados sin gluten; con celiaquía, ten en cuenta tu tolerancia individual."
+  },
+  "Als Mischung kaufen oder aus glutenfrei gekennzeichneten Haferflocken kochen; bei Zöliakie individuelle Verträglichkeit beachten.": {
+    "en": "Buy it as a mix or cook it from rolled oats labelled gluten-free; with coeliac disease, mind your individual tolerance.",
+    "es": "Cómpralo como mezcla o prepáralo con copos de avena etiquetados sin gluten; con celiaquía, ten en cuenta tu tolerancia individual."
   },
   "Nur als glutenfrei gekennzeichnete Ware; das Ei bleibt.": {
     "en": "Only products labelled gluten-free; the egg stays.",
