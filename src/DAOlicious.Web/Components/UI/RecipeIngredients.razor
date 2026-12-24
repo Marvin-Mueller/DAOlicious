@@ -30,10 +30,10 @@
             {
                 @* Adapted view: a line to leave out is left out, named behind the switch's summary. *@
             }
-            else if (flag is null && IngredientMarks.Carried(Marks, Recipe.Flags, Homemade.ForLine(ing)?.RecipeId) is { } carried)
+            else if (flag is null && IngredientMarks.Carried(Marks, Recipe.Flags, Homemade.ForLine(ing)?.RecipeId) is { Count: > 0 } carried)
             {
-                @* Homemade, and the own recipe brings a problem along (ADR 0073): its dot and reason, the fix sits there. *@
-                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="carried" Number="Flags.IndexOf(carried) + 1" Advice="false" Why="WhyOf(carried)">
+                @* Homemade, and the own recipe brings problems along (ADR 0073): their dot and reasons, the fix sits there. *@
+                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Carried="@([.. carried.Select(f => new RecipeLine.CarriedReason(f, WhyOf(f)))])">
                     @FindButton(index, ing)
                     @HomemadeLine(ing)
                 </RecipeLine>
@@ -44,7 +44,7 @@
             }
             else
             {
-                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="flag" Number="Flags.IndexOf(flag) + 1" Why="WhyOf(flag)">
+                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="flag" Why="WhyOf(flag)">
                     @FindButton(index, ing)
                     @HomemadeLine(ing)
                 </RecipeLine>
