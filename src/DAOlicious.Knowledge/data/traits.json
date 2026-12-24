@@ -499,8 +499,8 @@
     // "prefix": "Pekannuss-Schnecken" keep the pecan. Buns named after a dough ("Blätterteig") have their wheat from it.
     { "key": "hefeschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
     { "key": "hefe schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "nussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "nuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "nussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Gos", "Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "nuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Gos", "Milk", "Egg"], "lactose": "Low", "bake": true },
     { "key": "haselnussschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
     { "key": "haselnuss schnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
     { "key": "mandelschnecke", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
@@ -2080,10 +2080,10 @@
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "haselnussbutter","match": "part", "contains": ["TreeNuts", "Hazelnut", "Nickel"], "alternativesOf": "haselnussmus" },
     // Plain "Nussmus" names no nut; "word" so that "Erdnussmus" or "Walnussmus" keep their own nut.
-    { "key": "nussmus",     "match": "word",   "contains": ["TreeNuts", "Nickel"],
+    { "key": "nussmus",     "match": "word",   "contains": ["TreeNuts", "Nickel"], "may": ["Fructans", "Gos"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Streicht und bindet ähnlich wie Nussmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "butterbohne", "match": "part",   "contains": ["Legumes", "Bean", "Gos", "Nickel"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
     // Word, not part: "Butternussecken" and "Butternusskuchen" are made with butter and nuts.
@@ -2233,7 +2233,7 @@
     { "key": "haselnusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Egg"], "lactose": "High" },
     { "key": "walnusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Walnut", "Nickel"], "may": ["Egg"], "lactose": "High" },
     { "key": "pistazieneis", "match": "part", "contains": ["Milk", "TreeNuts", "Pistachio", "Fructans", "Gos", "Nickel"], "may": ["Egg"], "lactose": "High" },
-    { "key": "nusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Nickel"], "may": ["Egg"], "lactose": "High" },
+    { "key": "nusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Nickel"], "may": ["Fructans", "Gos", "Egg"], "lactose": "High" },
     { "key": "kokoseis", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "vanilleeis",  "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Ice cream; plain \"Eis\" may be ice cubes" },
     { "key": "schokoladeneis", "match": "part", "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High" },
@@ -2260,13 +2260,13 @@
 
     // ======================= Tree nuts [EU] =======================
     // Almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia.
-    { "key": "nuss",        "match": "part",   "contains": ["TreeNuts", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
-    { "key": "nuesse",      "match": "part",   "contains": ["TreeNuts", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
-    { "key": "nussmischung","match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Peanut"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
-    { "key": "studentenfutter", "match": "part", "contains": ["TreeNuts", "Fructose", "Nickel"], "may": ["Peanut", "Sulphites"] },
+    { "key": "nuss",        "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Fructans", "Gos"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "nuesse",      "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Fructans", "Gos"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "nussmischung","match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Fructans", "Gos", "Peanut"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "studentenfutter", "match": "part", "contains": ["TreeNuts", "Fructose", "Nickel"], "may": ["Fructans", "Gos", "Peanut", "Sulphites"] },
     { "key": "haselnuss",   "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
       "alternatives": [
         { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." },
@@ -2310,7 +2310,9 @@
     { "key": "krokant",     "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Peanut"] },
     // A single nut names its sub-trait too (wish 10a); entries that name no single nut
     // ("Nüsse", "Nussmischung", "Krokant") make every single nut "depends on the product"
-    // when loaded (TreeNutKinds.Normalize), so they need no list here.
+    // when loaded (TreeNutKinds.Normalize), so they need no list here. Fructans and GOS come from cashew
+    // and pistachio only: nuts that could be either say "may", a food always made with hazelnuts or almonds
+    // (nougat, croquant, cinnamon stars) and the oil do not.
     { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     // Kernels, pieces, slivers and flour of any nut read as the nut itself (NutForms.cs), so they
     // need no entry of their own. Walnut halves have their own amount.
@@ -2358,7 +2360,7 @@
     { "key": "pesto",       "match": "part",   "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "lactose": "Low", "note": "Pesto genovese: pine nuts, often cashew; Parmesan/Pecorino" },
     { "key": "praline",     "match": "part",   "may": ["TreeNuts", "Milk", "Peanut", "Soy", "Nickel"] },
     { "key": "amaretto",    "match": "part",   "contains": ["Alcohol"], "may": ["TreeNuts"] },
-    { "key": "dukkah",      "match": "part",   "contains": ["TreeNuts", "Sesame", "Nickel"] },
+    { "key": "dukkah",      "match": "part",   "contains": ["TreeNuts", "Sesame", "Nickel"], "may": ["Fructans", "Gos"] },
     // not tree nuts in the sense of the EU list
     { "key": "muskatnuss",  "match": "part" },
     { "key": "kokosnuss",   "match": "part" },
@@ -2562,6 +2564,7 @@
     { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "getrocknete aprikose", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "getrocknete aprikosen", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "rosine",      "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "sultanine",   "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "korinthe",    "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
