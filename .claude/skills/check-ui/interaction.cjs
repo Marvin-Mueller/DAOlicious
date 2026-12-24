@@ -1,25 +1,37 @@
 // Flicker check: clicks the main paths and reports per path whether the page did a
-// full reload (should not), where the scroll ended and the layout shift (CLS, should be 0).
+// full reload (should not), where the scroll ended and the layout shift (CLS, should be 0), with
+// the elements that moved. A path whose element is gone fails too: point it at today's page.
 // Usage: NODE_PATH=$(npm root -g) node .claude/skills/check-ui/interaction.cjs [baseUrl]
-// Needs the demo app (skill check-ui, step 1) on a fresh seed: the setup paths expect one person,
+// Needs the demo app started as in the skill check-ui, step 1, on a fresh seed: the setup paths expect one person,
 // the group paths at the end add a second one themselves.
 const { chromium } = require('playwright');
 
 const base = process.argv[2] || 'http://localhost:5241';
 
+// These move by design and push nothing around: the tab bar folds while scrolling, the basket
+// bobs when the last item is ticked off. A shift of nothing but them is no flicker.
+const movesOnPurpose = '.tabbar, .egg-basket';
+
+// Opens the sheet a button points to and waits until it is there.
+async function openSheet(page, id) {
+  await page.locator(`button[popovertarget="${id}"]:visible`).first().click();
+  await page.locator(`#${id}:popover-open`).waitFor();
+  await page.waitForTimeout(600); // the sheet slides in
+}
+
 // [name, start page, locator of the element to click, optional preparation (fill a field,
-// open a <details>)]. Paths run in order and share server state. Add new paths here.
+// open a sheet or a <details>)]. Hrefs and names stay put longer than visible texts. Paths run in order and share server state. Add new paths here.
 const paths = [
-  ['Filter all', '/', p => p.locator('.segmented a', { hasText: 'Alle' })],
-  ['Open recipe', '/', p => p.locator('.list a').first()],
+  ['Filter all', '/', p => p.locator('#filter-sheet label:has(input[name="showRed"][value="true"])'), p => openSheet(p, 'filter-sheet')],
+  ['Open recipe', '/', p => p.locator('a.row[href^="/recipe/"]:visible').first()],
   ['Household button', '/', p => p.locator('a.topbar__me')],
-  ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
+  ['Theme dark', '/profile', p => p.locator('#darstellung a[href*="mode=dunkel"]'), p => openSheet(p, 'darstellung')],
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
   // "Mag nicht": Enter turns the word into a chip without a request, then save.
-  ['Dislike chip', '/profile/person/new', p => p.locator('.chip-input__chip').first(), async p => { await p.fill('#dislikes-input', 'Oliven'); await p.press('#dislikes-input', 'Enter'); }],
+  ['Dislike chip', '/profile/person/new', p => p.locator('.chip-input__chip').first(), async p => { await openSheet(p, 'person-taste'); await p.fill('#dislikes-input', 'Oliven'); await p.press('#dislikes-input', 'Enter'); }],
   ['Save person', '/profile', p => p.locator('form[action="/profile/save"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
   ['Help button', '/', p => p.locator('a.topbar__help')],
-  ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],
+  ['Accent plum', '/profile', p => p.locator('#darstellung a[href*="accent=pflaume"]'), p => openSheet(p, 'darstellung')],
   ['Today for', '/', p => p.locator('.audience button.chip').last(), async p => { await p.locator('.audience__pill').click(); }],
   ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
   // "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
@@ -45,7 +57,18 @@ const paths = [
   ['Open help group', '/help', p => p.locator('#fragen > .fold > .fold__summary')],
   ['Open older news', '/news', p => p.locator('.fold__summary').first()],
   ['Open nutrition', '/recipe/yellow-kartoffelgratin', p => p.locator('.nutri .fold__summary')],
-  ['Import status', '/import', p => p.locator('a.row--compact').first()],
+  ['Why sheet', '/recipe/yellow-kartoffelgratin', p => p.locator('button[popovertarget="why-sheet"]:visible').first()],
+  ['Share guide', '/import', p => p.locator('a[href="/guide/share"]')],
+  ['Own recipe', '/import', p => p.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type=submit]')],
+  // Only a draft with something typed is listed; saving it with a wrong number keeps it open.
+  ['Open draft', '/import', p => p.locator('.open-draft__link').first(), async p => {
+    await p.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type=submit]').click();
+    await p.fill('input[name="Form.Title"]', 'Haferbrei');
+    await p.fill('input[name="Form.Total"]', '9999');
+    await p.locator('button[name="Form.Action"][value="save"]').click();
+    await p.locator('.notice--error').waitFor();
+    await p.goto(base + '/import');
+  }],
   // Shopping list: put a recipe on it, then the list's own actions in order.
   ['Tab shopping', '/', p => p.locator('.tabbar a[href="/shopping"]')],
   ['Add to list', '/recipe/red-shakshuka', p => p.locator('button[form="shop-cta"]').first()],
@@ -76,9 +99,10 @@ const paths = [
     await p.fill('#group-name', 'Abendessen');
     for (const member of await p.locator('input[name="member"]').all()) await member.check();
   }],
-  ['Open group', '/profile', p => p.locator('a.row[href^="/profile/group/"]').first()],
+  // The first group becomes the household itself: "Bearbeiten" next to it on the settings page.
+  ['Open group', '/profile', p => p.locator('a[href^="/profile/group/g-"]').first()],
   ['Save group', '/profile', p => p.locator('form[action="/groups/save"] .person-form__footer button'), async p => {
-    await p.locator('a.row[href^="/profile/group/"]').first().click();
+    await p.locator('a[href^="/profile/group/g-"]').first().click();
     await p.waitForURL(/group/);
     await p.locator('.person-form__footer button').first().waitFor();
   }],
@@ -88,22 +112,35 @@ const paths = [
   const browser = await chromium.launch();
   let bad = 0;
   for (const [name, start, target, prepare] of paths) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.addInitScript(() => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'de-DE' });
+    page.setDefaultTimeout(8000);
+    await page.addInitScript(onPurpose => {
       window.__cls = 0;
+      window.__moved = new Set();
+      const name = n => (n.nodeType === 1 ? n : n.parentElement);
       new PerformanceObserver(list => {
-        for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+        for (const e of list.getEntries()) {
+          if (e.hadRecentInput) continue;
+          if (e.sources.length > 0 && e.sources.every(({ node }) => node && name(node)?.closest(onPurpose))) continue;
+          window.__cls += e.value;
+          for (const { node, previousRect: a, currentRect: b } of e.sources) {
+            const el = node && name(node);
+            if (el) window.__moved.add(`${el.tagName.toLowerCase()}.${el.classList[0] ?? el.id} ${Math.round(a.y)}->${Math.round(b.y)}`);
+          }
+        }
       }).observe({ type: 'layout-shift', buffered: true });
-    });
+    }, movesOnPurpose);
     try {
       await page.goto(base + start);
       await page.waitForLoadState('networkidle');
       if (prepare) {
         await prepare(page);
-        await page.evaluate(() => { window.__cls = 0; }); // measure the flow, not its setup
+        // A field filled by the script is no tap to the browser: what it unfolds would count here.
+        await page.waitForTimeout(200);
+        await page.evaluate(() => { window.__cls = 0; window.__moved.clear(); }); // measure the flow, not its setup
       }
       const el = target(page);
-      if (await el.count() === 0) { console.log(`${name.padEnd(20)} skipped (element missing)`); continue; }
+      if (await el.count() === 0) { bad++; console.log(`${name.padEnd(20)} MISSING element`); continue; }
       await el.scrollIntoViewIfNeeded();
       await page.evaluate(() => { window.__marker = 1; });
       const before = await page.evaluate(() => scrollY);
@@ -111,10 +148,10 @@ const paths = [
       await page.waitForTimeout(1200);
       await page.waitForLoadState('networkidle');
       const r = await page.evaluate(() => ({
-        reload: window.__marker !== 1, y: scrollY, cls: +window.__cls.toFixed(3), url: location.pathname + location.search,
+        reload: window.__marker !== 1, y: scrollY, cls: +window.__cls.toFixed(3), moved: [...window.__moved].join(', '), url: location.pathname + location.search,
       }));
       if (r.reload || r.cls > 0) bad++;
-      console.log(`${name.padEnd(20)} fullReload=${r.reload} scroll ${before}->${r.y} cls=${r.cls} ${r.url}`);
+      console.log(`${name.padEnd(20)} fullReload=${r.reload} scroll ${before}->${r.y} cls=${r.cls} ${r.url}${r.cls > 0 ? `\n  moved: ${r.moved}` : ''}`);
     } catch (e) {
       bad++;
       console.log(`${name.padEnd(20)} ERROR ${e.message.split('\n')[0]}`);
@@ -123,6 +160,6 @@ const paths = [
     }
   }
   await browser.close();
-  console.log(bad ? `${bad} path(s) with reload, layout shift or error` : 'All paths calm');
+  console.log(bad ? `${bad} path(s) with reload, layout shift, missing element or error` : 'All paths calm');
   process.exit(bad ? 1 : 0);
 })();
