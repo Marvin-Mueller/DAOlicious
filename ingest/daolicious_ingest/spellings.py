@@ -199,17 +199,54 @@ _CURED_FISH_SAUCE = (
     r"(?:(?P<sauce>saucen?|sossen?|dressings?)|gewuerz(?:e|mischung(?:en)?|zubereitung)?|beize)\b"
 )
 _CURED_FISH_SAUCE_RE = re.compile(_CURED_FISH_SAUCE)
-# Behind another food neither the fish nor its sauce says what is bought.
+# Behind another food neither the fish nor its sauce nor what follows it says what is bought,
+# except that it is frozen (``frozen_states`` in departments.json).
 _BESIDE_A_FOOD_RE = re.compile(
     rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}"
-    rf"|(?:mit|in)(?: \w+)? {_CURED_FISH_SAUCE})$"
+    rf"|(?:mit|in|ohne)(?: \w+)? {_CURED_FISH_SAUCE}(?P<rest> .*)?)$"
 )
+_FROZEN_RE = re.compile(r"\b(?:tk|\w*(?:tiefkuehl|tiefgekuehlt|gefroren|frozen)\w*)\b")
+# As written: "Graved Lachs Honig-Senf-Sauce" is the fish and its sauce, "Gravlax-Senf-Sauce" not.
+_FISH_AND_SAUCE_RE = re.compile(
+    r"(?<!\w)(?P<fish>grav(?:ed|ad)?[\s-]?(?:lachs|lax)|beizlachs)\s+"
+    r"(?:(?:honig|senf|dill)[\s-]?)+(?:saucen?|so(?:ß|ss)en?|dressings?)\b",
+    re.IGNORECASE,
+)
+_SERVED_WITH_RE = re.compile(r"(?<!\w)(?:mit|in|ohne)\s+(?:\w+\s+)?$", re.IGNORECASE)
+_FLAVOURS = r"(?:(?:honig|senf|dill)[\s-]?)*"
+_SAUCE_WORD = r"(?:saucen?|so(?:ß|ss)en?|dressings?)"
+_SPICE_WORD = r"(?:gew(?:ü|ue)rz(?:e|mischung(?:en)?|zubereitung)?|beize)"
+_PLANT_GRAVLAX_RE = re.compile(
+    r"(?<![\w-])(karotten?|m(?:ö|oe)hren?|r(?:ü|ue)e?bli|tofu|tempeh|seitan|kohlrabi|auberginen?"
+    r"|wassermelonen?)-?(?:grav(?:ed|ad)?[\s-]?(?:lachs|lax)|beizlachs)\b"
+    # "Karotten-Gravlax-Sauce" is a sauce; "Tofu-Gravlax Senfsauce" the tofu and one, as rated.
+    rf"(?!(?:-?{_FLAVOURS}|\s){_SAUCE_WORD}\b|[\s-]?{_FLAVOURS}{_SPICE_WORD}\b)"
+    # What it is cured with is no second food: "Tofu-Gravlax Dill".
+    r"(?:\s+dill\b(?!\s*-))?",
+    re.IGNORECASE,
+)
+
+
+def fold_plant_gravlax(name: str) -> str:
+    """ "Tofu-Gravlax" as the tofu it is made of, the twin of PlantGravlax.cs. Carrots, which
+    BorrowedNames.cs reads, are here too for what may follow them ("Karotten-Gravlax Dill")."""
+    return _PLANT_GRAVLAX_RE.sub(r"\1", name)
+
+
+def fold_fish_and_sauce(name: str) -> str:
+    """ "Graved Lachs Honig-Senf-Sauce" as the fish, which says where the two stand. Behind "mit",
+    "in" and "ohne" the food in front says it, see :func:`fold_cured_fish_sauce`."""
+    return _FISH_AND_SAUCE_RE.sub(
+        lambda m: m[0] if _SERVED_WITH_RE.search(name[: m.start()]) else m["fish"], name
+    )
 
 
 def fold_cured_fish_sauce(name: str) -> str:
     """The sauce or spice mix named after cured fish as "gravlaxsauce" or "gewuerz"; "dill fuer
     gravlax" and "lachs mit gravlaxsauce" keep only the food in front. ``name`` is normalized."""
-    food = _BESIDE_A_FOOD_RE.sub("", name)
+    food = _BESIDE_A_FOOD_RE.sub(
+        lambda m: "".join(f" {state}" for state in _FROZEN_RE.findall(m["rest"] or "")), name
+    )
     return _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", food)
 
 

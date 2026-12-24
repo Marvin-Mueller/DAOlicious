@@ -40,7 +40,8 @@ _PEEL_OR_CORE_RE = re.compile(r"(?:haut|schale|kerne?)\b", re.IGNORECASE)
 _WORDS = """
     ein eine einen einem einer eines der die das den dem des von vom zu à a aus in im am an auf
     bei beim mit ohne dem für fürs als davon daraus dazu und oder od bzw beziehungsweise plus
-    sowie u b z z.b alternativ ersatzweise evtl eventuell ggf optional wenig bisschen noch extra
+    sowie u b z z.b alternativ ersatzweise wahlweise stattdessen
+    evtl eventuell ggf optional wenig bisschen noch extra
     knochen gräten
     nur auch wer mag möchte wie sehr zimmertemperatur raumtemperatur
     ca circa etwa ungefähr entspricht total insgesamt netto brutto pro person personen

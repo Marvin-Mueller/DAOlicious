@@ -158,6 +158,35 @@ comes first. There are no loose text sizes; Stylelint refuses the old `--text-*`
 screens, the full-screen allergy card). The mock-ups in `mockups/` are historical and may still
 name the old sizes.
 
+### Fallback fonts
+
+Both faces load with `font-display: swap`. So that nothing moves when they arrive, the font
+stacks name device fonts resized to the same width and line position first (`Fraunces Fallback`,
+`Hanken Fallback` and so on in `tokens.css`; Georgia and Arial, on Android Noto Serif and Roboto):
+
+- `size-adjust` = width of our face / of the device font, over a sample of the texts in
+  `Locales/{de,en,es}.json`, set in the browser at the size the face is used in. The size matters:
+  Fraunces has an optical size axis and gets narrower as it grows. Regular was measured against
+  weight 400, bold against 600.
+
+  | Face | Measured at | Fits |
+  |---|---|---|
+  | Hanken, all weights | 16 px | every size (no optical size axis) |
+  | Fraunces bold | 15 to 34 px | within 3 % |
+  | Fraunces regular (only on the printed menu) | 16 to 40 pt | within 2 % (13.5 pt headings at weight 500: 4 %, one line each) |
+  | Fraunces italic (only menu titles) | 33 and 40 pt | within 1 % |
+  | `Fraunces Fallback Hero`, upright and italic | 60 pt | the menu's cover title |
+
+- `ascent-override` and `descent-override` = our face's `hhea` values / `size-adjust`.
+- Georgia was measured on Gelasio and Arial on Liberation Sans, which have the same widths; both
+  are also named as sources, for Linux.
+- `unicode-range` holds only letters our files have, so arrows and ticks still come from the
+  system font.
+- Safari ignores the two line overrides; there only the width matches, which is what breaks lines.
+
+Exchanging or re-instancing a face means measuring again. `e2e/tests/font-fallback.spec.ts` holds
+the fonts back and checks that no text moves.
+
 ### Dark mode
 
 The default is **Automatic** (follows the phone, `prefers-color-scheme`). In the

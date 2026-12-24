@@ -2,8 +2,7 @@ import { test, expect, expectNoHorizontalScroll , savePerson } from './fixtures'
 
 // The switch "Gehört zum Haushalt" on a person page (people, household and access are one
 // thing): off marks the person "Weitere Person" after the household, on brings them back. It writes
-// groups.json of the shared demo server, so only the phone project runs it, and it
-// leaves the data as it found it (person and household group deleted again).
+// to the shared demo server, so only the phone project runs it, and it leaves the data as it found it.
 test('The household switch moves a person between household and others', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'writes the shared demo settings');
 
@@ -29,14 +28,10 @@ test('The household switch moves a person between household and others', async (
   await expect(page.locator('#leute a.row', { hasText: 'Kim' })).toBeVisible();
   await expect(page.locator('li[data-other] a.row', { hasText: 'Kim' })).toHaveCount(0);
 
-  // Clean up: Kim, then the household group the switch created (its heading opens it).
+  // Clean up.
   await page.locator('#leute a.row', { hasText: 'Kim' }).click();
   await page.locator('form[action="/profile/delete"] button').click();
   await expect(page).toHaveURL(/\/profile\?deleted=1/);
-  await page.locator('#leute .settings__heading a').click();
-  await expect(page).toHaveURL(/\/profile\/group\//);
-  await page.locator('form[action="/groups/delete"] button').click();
-  await expect(page.locator('#leute .settings__heading a')).toHaveCount(0);
 });
 
 test('A failed passkey setup says so on the overview', async ({ page }) => {

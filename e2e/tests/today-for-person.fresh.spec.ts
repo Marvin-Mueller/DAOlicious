@@ -22,8 +22,8 @@ test('"Heute für": "+ Person" brings a new person straight to the table', async
     await expect(page.locator('.back-link')).toHaveText('Heute für');
     const form = page.locator('form[action="/profile/save"]');
     await form.locator('input[name=name]').fill(name);
-    // Outside the household, as a guest: the other specs' tables stay as they are.
-    await form.locator('input[name=household]').uncheck({ force: true });
+    // A visitor: outside the household from the start.
+    await expect(form.locator('input[name=household]')).not.toBeChecked();
     await savePerson(page);
 
     await expect(page).toHaveURL(/\/\?sort=zeit$/);
