@@ -98,7 +98,7 @@ public sealed partial class TraitMatcher
         }
 
         found = WithGrainRoles(
-            found.ConvertAll(f => AsPurposeOfDough(WithSwapOnlyForPastry(f, text, joined), all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
+            WithPorridge(found, canonicalContent, rawContent).ConvertAll(f => AsPurposeOfDough(WithSwapOnlyForPastry(f, text, joined), all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
         found = WithNamedPulses(WithPoultrySausages(found, text, canonicalContent, rawContent), text, written, canonicalContent);
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
