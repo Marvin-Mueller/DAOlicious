@@ -14,7 +14,10 @@ public class LabelKnowledgeTests
     private static string Entry(string name) =>
         $$"""{ "name": "{{name}}", "canonical_name": "{{name}}", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false }""";
 
-    private static KnowledgeGap OnLabel(string printed) => Label.GapOf(printed.ToLowerInvariant(), printed);
+    private static KnowledgeGap OnLabel(string printed) => Label.GapOf(NameOf(printed), printed);
+
+    /// <summary>The parser names the line before the ingest writes its lactose-free mark behind it.</summary>
+    private static string NameOf(string printed) => printed.Replace(" (laktosefrei)", string.Empty, StringComparison.Ordinal).ToLowerInvariant();
 
     [Theory]
     [InlineData("Aroma")]
@@ -27,7 +30,7 @@ public class LabelKnowledgeTests
     [InlineData("Aroma (laktosefrei)")] // the ingest's mark on a lactose-free product
     public void AFlavouring_LeavesOpenOnlyWhatALabelNeedNotName(string printed)
     {
-        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(printed.ToLowerInvariant(), printed));
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(NameOf(printed), printed));
         Assert.Equal(KnowledgeGap.Unlabelled, OnLabel(printed));
     }
 
@@ -39,7 +42,7 @@ public class LabelKnowledgeTests
     [InlineData("Hefeextrakt (laktosefrei)")]
     public void YeastExtractWithoutANamedAllergen_IsChecked(string printed)
     {
-        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(printed.ToLowerInvariant(), printed));
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(NameOf(printed), printed));
         Assert.Equal(KnowledgeGap.None, OnLabel(printed));
     }
 
@@ -50,7 +53,7 @@ public class LabelKnowledgeTests
     [InlineData("Hefeextrakt XY")]
     [InlineData("Würzmischung mit Aroma")]
     public void AnyOtherWord_KeepsTheGapOfTheList(string printed) =>
-        Assert.Equal(Kb.GapOf(printed.ToLowerInvariant(), printed), OnLabel(printed));
+        Assert.Equal(Kb.GapOf(NameOf(printed), printed), OnLabel(printed));
 
     [Theory]
     [InlineData("aroma", "Aroma XY")] // a word the parser dropped may be the allergen

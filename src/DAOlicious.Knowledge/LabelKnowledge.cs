@@ -31,27 +31,26 @@ public sealed partial class LabelKnowledge(IIntoleranceProfileLookup knowledge) 
     /// <inheritdoc />
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
-        // The printed text, not the name: a word the parser dropped may be the allergen.
-        return knowledge.GapOf(canonicalName, rawText) switch
-        {
-            KnowledgeGap.Allergens when IsYeastExtract(rawText) => KnowledgeGap.None,
-            KnowledgeGap.Allergens when IsFlavouring(rawText) => KnowledgeGap.Unlabelled,
-            var gap => gap,
-        };
+        var gap = knowledge.GapOf(canonicalName, rawText);
+        return gap == KnowledgeGap.Allergens ? AllergensOnLabel(rawText) : gap;
     }
 
-    private static bool IsYeastExtract(string text) => YeastExtractRegex().IsMatch(Printed(text));
+    /// <summary>Reads the printed text, not the name: a word the parser dropped may be the allergen.</summary>
+    private static KnowledgeGap AllergensOnLabel(string printed) =>
+        TraitMatcher.Fold(LactoseFreeRegex().Replace(printed ?? string.Empty, string.Empty)).Trim() switch
+        {
+            var text when YeastExtractRegex().IsMatch(text) => KnowledgeGap.None,
+            var text when IsFlavouring(text) => KnowledgeGap.Unlabelled,
+            _ => KnowledgeGap.Allergens,
+        };
 
     /// <summary>
     /// A flavouring that names no food, or one that is no allergen ("Vanillearoma"). Any other name
     /// stays unchecked: with "Nougataroma" the label has said enough, but the lists do not know it.
     /// </summary>
     private static bool IsFlavouring(string text) =>
-        FlavouringRegex().Match(Printed(text)) is { Success: true } match
+        FlavouringRegex().Match(text) is { Success: true } match
         && (match.Groups["of"] is not { Length: > 0 } of || of.Value == "rauch" || AllergenFreeFoods.Embedded.Contains(of.Value));
-
-    private static string Printed(string text) =>
-        TraitMatcher.Fold(LactoseFreeRegex().Replace(text ?? string.Empty, string.Empty)).Trim();
 
     /// <summary>What the ingest writes behind every line of a lactose-free product (<c>LACTOSE_FREE_MARK</c>).</summary>
     [GeneratedRegex(@" \(laktosefrei\)$")]
