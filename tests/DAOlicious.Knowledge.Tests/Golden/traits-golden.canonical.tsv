@@ -1970,7 +1970,7 @@ Butter, Schnecken	butter
 4 Schinkenstangen	schinkenstangen
 100 g Tonkatsu-Panko	tonkatsu-panko
 100 g Tonkatsu-Paniermehl	tonkatsu-paniermehl
-2 Tonkatsu, Panko	tonkatsu
+2 Tonkatsu, Panko	tonkatsu und panko
 3 EL Tonkatsu-Dip	tonkatsu-dip
 200 ml Köttbullar-Sauce	köttbullar-sauce
 200 ml Köttbullar-Rahmsauce	köttbullar-rahmsauce
@@ -2068,6 +2068,7 @@ vegane Basler Leckerli	vegane basler leckerli
 250 g Nudeln (Code 1234)	nudeln
 250 g Mehl, bei Bedarf glutenfrei	mehl
 250 g Mehl (evtl. glutenfrei)	mehl
+250 g Mehl, am besten glutenfrei	mehl
 250 g ggf. glutenfreies Mehl	ggf. glutenfreies mehl
 250 g evtl. glutenfreies Mehl	glutenfreies mehl
 250 g Mehl, glutenfrei falls nötig	mehl
@@ -2077,8 +2078,10 @@ vegane Basler Leckerli	vegane basler leckerli
 4 Scheiben Brot (nach Wunsch glutenfrei)	brot
 250 g Nudeln (auf Wunsch glutenfrei)	nudeln
 250 ml Milch, bei Bedarf laktosefrei	milch
+250 ml Milch, möglichst laktosefrei	milch
 200 ml Rahm (evtl. laktosefrei)	rahm
 60 g Butter, bei Bedarf vegan	butter
+60 g Butter, bevorzugt vegan	butter
 250 g glutenfreies Mehl nach Bedarf	glutenfreies mehl
 250 g Nudeln (glutenfrei), bei Bedarf mehr	nudeln
 Rapsöl (oder Kokosöl oder ein kleines Stück Butter) und Salz	rapsöl und salz oder kokosöl oder butter
@@ -2168,6 +2171,13 @@ Reis, gefüllt mit Tomaten	reis und gefüllt mit tomaten
 2 EL Sonnenblumenöl	sonnenblumenöl
 2 EL Sonnenblumenkernöl	sonnenblumenkernöl
 200 g Salat ohne Sonnenblumenkerne	salat ohne sonnenblumenkerne
+500 g Fondue Chinoise	fondue chinoise
+500 g Fondue bourguignonne	fondue bourguignonne
+500 g Fleischfondue	fleischfondue
+500 g Rindfleisch für Fondue Chinoise	rindfleisch für fondue chinoise
+1 TL Raclettegewürz	raclettegewürz
+1 TL Spekulatiusgewürz	spekulatiusgewürz
+200 g Käsefondue	käsefondue
 1 Kartoffelgratin	kartoffelgratin
 600 g Kartoffel-Gratin	kartoffel-gratin
 1 Süsskartoffelgratin	süsskartoffelgratin

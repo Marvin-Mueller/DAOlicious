@@ -34,6 +34,11 @@ internal static partial class PreparationWords
     /// <summary>Whether the word makes another food of the one it belongs to, so it must stay with it.</summary>
     public static bool ChangesTheFood(string word) => Changing().IsMatch(word);
 
+    /// <summary>The same for a word with its ending, which comes off ("geräucherten" → "geräuchert"); null for any other word.</summary>
+    public static string? ChangedState(string word) =>
+        NutritionKnowledge.AdjectiveEndings.Prepend(string.Empty)
+            .Where(e => word.EndsWith(e, StringComparison.Ordinal)).Select(e => word[..^e.Length]).FirstOrDefault(ChangesTheFood);
+
     /// <summary>Whether the word names a state the food got without another food, unlike "mariniert".</summary>
     public static bool IsSmokedOrDried(string word) => SmokedOrDried().IsMatch(word);
 
@@ -55,7 +60,7 @@ internal static partial class PreparationWords
     /// </summary>
     [GeneratedRegex("""
         ^(?:zusammen|nicht|fertig|gut|fein|grob|leicht|kräftig|kurz|lang|schnell|langsam|warm|lauwarm|kalt|hei(?:ss|ß)|etwas|sehr|ganz|halb|dann|danach
-        |glatt|schaumig|cremig|steif|gründlich|vorsichtig|sorgfältig|locker|gleichmä(?:ss|ß)ig|direkt|gleich|sofort|bereits|schon|frisch|roh
+        |glatt|schaumig|cremig|steif|glasig|sämig|geschmeidig|luftig|flach|kross|goldgelb|reichlich|gro(?:ss|ß)zügig|gründlich|vorsichtig|sorgfältig|locker|gleichmä(?:ss|ß)ig|direkt|gleich|sofort|bereits|schon|frisch|roh
         |(?:gewürzt|gepfeffert|gesalzen|gezuckert)e[mnr]|klein|gro(?:ss|ß)|dünn|dick|weich|hart|scharf|mild|süss|süß|knusprig|goldbraun|evtl\.?|eventuell|ggf\.?|abwechselnd|portionsweise|rundherum
         |miteinander|gemeinsam|zuerst|zunächst|zuletzt|anschlie(?:ss|ß)end|schlie(?:ss|ß)lich|nochmals?|erneut|wieder|vorher|separat|getrennt|extra|optional
         |eiskalt|zimmerwarm|handwarm|gar|bissfest|weichgekocht|durch|darin|daran|darauf|darunter|darüber)$
