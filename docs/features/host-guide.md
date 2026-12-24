@@ -9,19 +9,24 @@ here the household tells a host.
 ## Making the link
 "For your host" sits below the allergy card on `/eating-out`, because the card already says who
 it is for. The sheet asks for the day of the meal, shows the link once and lists the links that
-still work, each with "End link". `host-guides.json` (`HostGuideStore`) keeps the token's hash,
+still work, with the day and the people, each with "End link". `host-guides.json` (`HostGuideStore`) keeps the token's hash,
 the day and the person ids; at most ten links are open. It is in the backup, not in the
-household's own export. Past links are deleted at the next change or start.
+household's own export. Past links are deleted at the next change or start, links with a deleted
+person when the next one is made. Open links can be ended from an empty card too.
+
+Guests of a meal are never on a link: the guest form promises that only the inviting household sees
+their answers. The sheet says so when a guest is on the card.
 
 ## The page (`/host/{token}`)
 In the host's browser language, top to bottom:
 
 1. **Please leave out**: the allergy card's reviewed lines, merged for everybody, with "not even
-   traces" where someone set it, then the household's own "not tolerated" words as typed.
+   traces" where someone set it, then the household's own "not tolerated" words as typed, all of them: a word that is missing would read as fine.
 2. **We don't like**: dislikes, apart from the list above, so nobody takes them for an allergy.
 3. **What you can cook**: up to six mains, three starters and three desserts, favourites first.
    Each links to its source and lists what to change, with amount and product hint.
-4. **While cooking**: the card's questions to a restaurant, turned into advice.
+4. **While cooking**: the card's questions to a restaurant, turned into advice. The tip on buying fish
+   goes when anyone eats no fish.
 5. **On labels in the shop**: the same block as under the card ([travel-packs.md](travel-packs.md)).
 
 ## Which dishes
@@ -31,7 +36,8 @@ the household's own lists, because the host cooks from the source and does not k
 - The **original** is judged, not the household's own version. Texts edited in place and recipes
   without a web source are left out.
 - Recipes with a line the household makes itself are left out: the host would use the bought one.
-- No line that no list knows, no disliked ingredient, no old rating, at most four changes.
+- No line that no list knows, no disliked ingredient (typed in any language of the app), nothing hot
+  when someone likes it mild, no old rating, at most four changes.
 - A line without a substitute says "Leave out", never "or use sparingly".
 - A problem that cannot be matched to a line is still named.
 

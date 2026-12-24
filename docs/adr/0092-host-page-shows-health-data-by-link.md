@@ -33,6 +33,9 @@ links and shopping words.
    text or photo.
 6. **No trace.** `no-store`, `noindex`, `no-referrer`, no view log.
 
+7. **Household members only.** A guest of a meal answered for this household alone and is never on a
+   link.
+
 The person who makes the link reads in the sheet what it shows and to whom.
 
 ## Consequences

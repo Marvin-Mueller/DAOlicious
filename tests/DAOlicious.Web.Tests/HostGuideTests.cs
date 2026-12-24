@@ -5,6 +5,7 @@ using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -228,9 +229,133 @@ public sealed partial class HostGuideTests : IDisposable
         Assert.Empty(factory.Services.GetRequiredService<HouseholdRegistry>().Home.HostGuides.Open(DateOnly.MinValue));
     }
 
-    private IReadOnlyList<HostCourse> Dishes() =>
+    [Fact]
+    public void Dishes_FindADislikeInAnyLanguage_WhateverTheHostReads()
+    {
+        Add("olives", [Line("Oliven", "oliven")]);
+        _recipes.Items[0] = _recipes.Items[0] with { CanonicalNames = ["oliven"], TranslatedNames = ["olives", "aceitunas"] };
+        var robin = new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true));
+
+        Assert.NotEmpty(Dishes(robin));
+        Assert.Empty(Dishes(robin with { Dislikes = ["olives"] }));
+        Assert.Empty(Dishes(robin with { Dislikes = ["aceitunas"] }));
+    }
+
+    [Fact]
+    public void Dishes_LeaveOutHotOnesForWhoLikesItMild()
+    {
+        Add("curry", [Line("Chili", "chili") with { Tastes = ["hot"] }]);
+        var robin = new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true));
+
+        Assert.NotEmpty(Dishes(robin));
+        Assert.Empty(Dishes(robin with { Mild = true }));
+    }
+
+    [Fact]
+    public void Words_KeepEveryWordOfEverybody()
+    {
+        var one = Enumerable.Range(0, 20).Select(i => $"Wort {i}").ToList();
+        var other = Enumerable.Range(18, 20).Select(i => $"wort {i}").ToList();
+
+        Assert.Equal(38, HostGuide.Words([one, null, other]).Count);
+    }
+
+    [Theory]
+    [InlineData(Diet.Omnivore, FoodTraits.None, null, true)]
+    [InlineData(Diet.Omnivore, FoodTraits.Fish, null, false)]
+    [InlineData(Diet.Vegetarian, FoodTraits.None, null, false)]
+    [InlineData(Diet.Vegan, FoodTraits.None, null, false)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch", false)]
+    public void Tips_SayNothingAboutFish_WhenSomeoneEatsNone(Diet diet, FoodTraits avoid, string? word, bool expected)
+    {
+        var settings = new IntoleranceSettings(false, false, true, Diet: diet, Avoid: avoid) { NotTolerated = word is null ? null : [word] };
+        var tips = HostGuide.Tips(
+        [
+            new PersonProfile("p1", "Robin", new IntoleranceSettings(true, false, true)),
+            new PersonProfile("p2", "Luca", settings),
+        ]);
+
+        Assert.Equal(expected, tips.Contains(AllergyCard.AskFishFresh));
+        Assert.Contains(AllergyCard.AskFreshlyCooked, tips);
+    }
+
+    [Fact]
+    public void Forget_DeletesLinksWithSomeoneWhoIsGone()
+    {
+        _ = _links.Create(Today, [.. Someone, "p2"], Today);
+        _ = _links.Create(Today, Someone, Today);
+
+        _links.Forget(Someone);
+
+        Assert.Equal(Someone, Assert.Single(_links.Open(Today)).People);
+    }
+
+    [Fact]
+    public async Task Page_NamesAllWordsOfAllPeople()
+    {
+        await using var factory = new HostFactory(_dir, _recipes);
+        using var client = factory.CreateClient();
+        var home = factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        string Person(string name)
+        {
+            return home.People.Save(null, name,
+                new IntoleranceSettings(false, true, true) { NotTolerated = [.. Enumerable.Range(0, 14).Select(i => $"{name}wort{i}x")] }).Id;
+        }
+
+        var ids = new List<string> { Person("Robin"), Person("Luca") };
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var html = await client.GetStringAsync(new Uri(HostGuideEndpoints.PageUrl(home.HostGuides.Create(today.AddDays(1), ids, today)!), UriKind.Relative));
+
+        Assert.All(Enumerable.Range(0, 14), i => Assert.Contains($"Lucawort{i}x", html, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Sheet_NeverPassesOnWhatAGuestAnswered()
+    {
+        await using var factory = new HostFactory(_dir, _recipes, password: "");
+        using var client = factory.CreateClient();
+        var home = factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var robin = home.People.Save(null, "Robin", new IntoleranceSettings(false, true, true));
+        var lena = home.People.SaveGuest(null, "Lena", new IntoleranceSettings(false, false, true, Avoid: FoodTraits.Sesame), [],
+            new GuestVisit("i1", today.AddDays(3)))!;
+        var day = MealPlanEndpoints.Iso(today.AddDays(3));
+
+        using var alone = await client.PostFormAsync("/eating-out", HostGuideEndpoints.CreatePath, [new("day", day), new("for", lena.Id)]);
+        Assert.Empty(home.HostGuides.Open(today));
+        Assert.DoesNotContain("id=\"host-link-day\"", await alone.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
+        using var both = await client.PostFormAsync("/eating-out", HostGuideEndpoints.CreatePath,
+            [new("day", day), new("for", robin.Id), new("for", lena.Id)]);
+        Assert.Equal([robin.Id], Assert.Single(home.HostGuides.Open(today)).People);
+    }
+
+    [Fact]
+    public async Task Sheet_EndsLinksFromAnEmptyCard_AndNamesWhoTheyAreFor()
+    {
+        await using var factory = new HostFactory(_dir, _recipes, password: "");
+        using var client = factory.CreateClient();
+        var home = factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var robin = home.People.Save(null, "Robin", new IntoleranceSettings(false, true, true));
+        var luca = home.People.Save(null, "Luca", new IntoleranceSettings(false, false, true));
+        var card = new Uri($"/eating-out?for={luca.Id}", UriKind.Relative);
+        Assert.DoesNotContain("id=\"host-link\"", await client.GetStringAsync(card), StringComparison.Ordinal);
+
+        _ = home.HostGuides.Create(today.AddDays(3), [robin.Id], today);
+        var html = await client.GetStringAsync(card);
+
+        Assert.Matches("aria-label=\"[^\"]*Robin\"", html[html.IndexOf("id=\"host-link\"", StringComparison.Ordinal)..]);
+        Assert.DoesNotContain("id=\"host-link-day\"", html, StringComparison.Ordinal);
+
+        Assert.True(home.People.Delete(robin.Id));
+        Assert.DoesNotContain("id=\"host-link\"", await client.GetStringAsync(card), StringComparison.Ordinal);
+    }
+
+    private IReadOnlyList<HostCourse> Dishes(PersonProfile? person = null) =>
         HostGuide.Dishes(_recipes, _extras,
-            [new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true), ["Oliven"])],
+            [person ?? new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true), ["Oliven"])],
             Texts.For(UiLanguage.German), "seed");
 
     private void Add(string id, IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<FlaggedIngredientDto>? flags = null,
@@ -257,12 +382,12 @@ public sealed partial class HostGuideTests : IDisposable
     [GeneratedRegex("<h1.*?</h1>", RegexOptions.Singleline)]
     private static partial Regex Heading();
 
-    private sealed class HostFactory(string dir, FakeRecipeQuery recipes) : WebApplicationFactory<Program>
+    private sealed class HostFactory(string dir, FakeRecipeQuery recipes, string password = Secret) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
                 .UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"))
-                .UseSetting("Daolicious:Auth:Password", Secret)
+                .UseSetting("Daolicious:Auth:Password", password)
                 .ConfigureServices(services =>
                 {
                     _ = services.RemoveAll<IRecipeQuery>();

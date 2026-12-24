@@ -1,3 +1,4 @@
+using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
@@ -31,7 +32,9 @@ public static class HostGuideEndpoints
         _ = app.MapPost(CreatePath, (IFormCollection form, HttpContext ctx, HostGuideStore links, ProfileStore people, AudienceResolver audiences) =>
         {
             var chosen = Chosen(form, people);
-            if (MealPlanEndpoints.ParseDay(form["day"]) is { } day && links.Create(day, chosen, audiences.Today()) is { } token)
+            links.Forget(people.GetAll().Select(p => p.Id));
+            if (MealPlanEndpoints.ParseDay(form["day"]) is { } day
+                && links.Create(day, [.. chosen.Where(HostGuide.MayBeShown).Select(p => p.Id)], audiences.Today()) is { } token)
             {
                 OneTimeSecret.Put(ctx, OneTimeSecret.HostLink, token, CardPath);
             }
@@ -48,19 +51,16 @@ public static class HostGuideEndpoints
         return app;
     }
 
-    /// <summary>The ids the form names that belong to people of this household.</summary>
-    private static List<string> Chosen(IFormCollection form, ProfileStore people)
-    {
-        var known = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        return [.. form["for"].OfType<string>().Where(known.Contains).Distinct(StringComparer.Ordinal)];
-    }
+    /// <summary>The people on the card the form was sent from.</summary>
+    private static List<PersonProfile> Chosen(IFormCollection form, ProfileStore people) =>
+        [.. people.GetAll().Where(p => form["for"].Contains(p.Id))];
 
 #pragma warning disable CA1055 // relative URL for redirects and links
     /// <summary>The host's page for a token.</summary>
     public static string PageUrl(string token) => $"{GuidePath}/{Uri.EscapeDataString(token)}";
 
     /// <summary>The card for these people with the sheet open.</summary>
-    private static string SheetUrl(IEnumerable<string> people) =>
-        $"{CardPath}?{string.Concat(people.Select(id => $"for={Uri.EscapeDataString(id)}&"))}{SheetParam}=1";
+    private static string SheetUrl(IEnumerable<PersonProfile> people) =>
+        $"{CardPath}?{string.Concat(people.Select(p => $"for={Uri.EscapeDataString(p.Id)}&"))}{SheetParam}=1";
 #pragma warning restore CA1055
 }

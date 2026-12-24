@@ -95,6 +95,16 @@ public sealed class HostGuideStore(HouseholdFolder household)
     /// <summary>Deletes the links whose meal is over.</summary>
     public void Sweep(DateOnly today) => RemoveWhere(l => !l.IsOpen(today));
 
+    /// <summary>
+    /// Deletes the links with someone who is no longer in <paramref name="known"/>: their page is closed
+    /// for good, so they must not count towards <see cref="MaxLinks"/>.
+    /// </summary>
+    public void Forget(IEnumerable<string> known)
+    {
+        var ids = known.ToHashSet(StringComparer.Ordinal);
+        RemoveWhere(l => !l.People.All(ids.Contains));
+    }
+
     private void RemoveWhere(Predicate<HostGuideLink> remove)
     {
         lock (_gate)

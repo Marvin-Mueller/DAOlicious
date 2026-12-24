@@ -174,7 +174,7 @@ else
 
         HouseholdRegistry.Pin(ctx, household);
         var stored = ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll();
-        var people = stored.Where(p => link.People.Contains(p.Id)).ToList();
+        var people = stored.Where(p => link.People.Contains(p.Id) && HostGuide.MayBeShown(p)).ToList();
         if (people.Count < link.People.Count)
         {
             // Someone was deleted: a page without their part would call things fine that may not be.
@@ -185,9 +185,9 @@ else
         _party = [.. people.Select(p => p.Settings)];
         _language = AllergyCardTemplates.Shared.Pick(null, T.Language.BaseLanguage);
         _avoid = [.. KitchenCard.For(_party, _language).Avoid];
-        _own = TasteRule.Clean(people.SelectMany(p => p.Settings.NotTolerated ?? []));
-        _dislikes = TasteRule.Clean(people.SelectMany(p => p.Dislikes ?? []));
-        _tips = [.. AllergyCard.Compose(_party).Where(i => i.Kind == CardItemKind.Ask).Select(i => Tip(i.Key))];
+        _own = HostGuide.Words(people.Select(p => p.Settings.NotTolerated));
+        _dislikes = HostGuide.Words(people.Select(p => p.Dislikes));
+        _tips = [.. HostGuide.Tips(people).Select(Tip)];
         _courses = HostGuide.Dishes(
             ctx.RequestServices.GetRequiredService<IRecipeQuery>(),
             ctx.RequestServices.GetRequiredService<RecipeExtrasStore>().GetAll(), people, T, link.Id);

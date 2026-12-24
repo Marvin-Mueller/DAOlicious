@@ -41,9 +41,49 @@ public static class HostGuide
     private static readonly string[] NoDish = ["fruehstueck", "beilage", "sauce", "backen", "snack", "getraenk"];
 
     /// <summary>
+    /// The names translated at import in every language: a dislike is found however the person typed
+    /// it, whatever language the host reads in.
+    /// </summary>
+    private static readonly ContentLanguage EveryLanguage =
+        new([.. UiLanguage.All.SelectMany(l => l.Content.Chain).Distinct(StringComparer.Ordinal)]);
+
+    /// <summary>What a person may have typed for fish in general, in the languages of the app.</summary>
+    private static readonly string[] Fish = ["fisch", "fish", "pescado"];
+
+    /// <summary>A guest of a meal answered for this household alone, so no link passes that on.</summary>
+    public static bool MayBeShown(PersonProfile person)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return person.Guest is null;
+    }
+
+    /// <summary>
+    /// Everybody's own words as one list. Never shortened: a word that is missing reads as fine.
+    /// </summary>
+    public static IReadOnlyList<string> Words(IEnumerable<IReadOnlyList<string>?> perPerson)
+    {
+        ArgumentNullException.ThrowIfNull(perPerson);
+        return [.. perPerson.SelectMany(words => words ?? []).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>
+    /// What the card asks a restaurant, as keys of the advice for the host. A question about a food is
+    /// harmless, advice on how to buy it is not: without fish on the table there is no tip for fish.
+    /// </summary>
+    public static IReadOnlyList<string> Tips(IReadOnlyList<PersonProfile> people)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        var noFish = people.Any(p => p.Settings.EffectiveAvoid.HasFlag(FoodTraits.Fish)
+            || Words([p.Settings.NotTolerated, p.Dislikes]).Any(word => Fish.Any(fish => TasteRule.SameWord(word, fish))));
+        return [.. AllergyCard.Compose(people.Select(p => p.Settings))
+            .Where(i => i.Kind == CardItemKind.Ask && !(noFish && i.Key == AllergyCard.AskFishFresh))
+            .Select(i => i.Key)];
+    }
+
+    /// <summary>
     /// Main dishes, starters and desserts everybody can eat: favourites first, then Green before
     /// Yellow. Stricter than the household's own lists, because a stranger to its rules cooks from
-    /// the source: nothing with a line no list knows, nothing disliked, and nothing that only suits
+    /// the source: nothing with a line no list knows, nothing disliked or too hot for someone, and nothing that only suits
     /// because the household makes an ingredient itself or changed the text.
     /// </summary>
     /// <param name="recipes">The household's recipes.</param>
@@ -59,11 +99,11 @@ public static class HostGuide
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(t);
         IReadOnlyList<IntoleranceSettings> party = [.. people.Select(p => p.Settings)];
-        var language = t.Language.Content;
         var homemade = recipes.HomemadeLinks();
-        var candidates = recipes.Query(new RecipeFilter(HideRed: true, Audience: party, Language: language))
+        var candidates = recipes.Query(new RecipeFilter(HideRed: true, Audience: party, Language: EveryLanguage))
             .Select(r => (Recipe: r, Extras: extras.GetValueOrDefault(r.Id)))
-            .Where(c => c.Extras is not { DeletedAt: not null } and not { Book: not null } && IsOffered(c.Recipe))
+            .Where(c => c.Extras is not { DeletedAt: not null } and not { Book: not null } && IsOffered(c.Recipe)
+                && RecipeListView.Notes(c.Recipe, people).Count == 0)
             .Select(c => (c.Recipe, Favourite: c.Extras?.Favorite == true, Tags: RecipeTags.Effective(c.Recipe.Tags, c.Extras)))
             .Where(c => !c.Tags.Any(tag => NoDish.Contains(tag, StringComparer.OrdinalIgnoreCase)) || IsCourse(c.Tags))
             .OrderByDescending(c => c.Favourite)
@@ -74,7 +114,7 @@ public static class HostGuide
 
         return [.. Courses
             .Select(c => new HostCourse(c.Course,
-                [.. candidates[c.Course].Select(id => DishOf(recipes.GetOriginal(id, language), people, party, homemade, t)).OfType<HostDish>().Take(c.Count)]))
+                [.. candidates[c.Course].Select(id => DishOf(recipes.GetOriginal(id, t.Language.Content), people, party, homemade, t)).OfType<HostDish>().Take(c.Count)]))
             .Where(c => c.Dishes.Count > 0)];
     }
 
@@ -92,7 +132,8 @@ public static class HostGuide
         if (stored is null || SourceOf(stored.SourceUrl) is not { } source || !OwnVersions.KeepsOriginal(stored.Origin)
             || stored.Flags.Any(f => f.Via is not null)
             || stored.Ingredients.Any(i => StoredHomemadeLink.Of(homemade, i.CanonicalName) is not null)
-            || TasteRule.Find(people, stored.Ingredients.Select(i => i.CanonicalName)).Count > 0)
+            || TasteRule.Find(people, stored.Ingredients.Select(i => i.CanonicalName)).Count > 0
+            || (people.Any(p => p.LikesMild()) && stored.Ingredients.Any(i => i.Hot)))
         {
             return null;
         }

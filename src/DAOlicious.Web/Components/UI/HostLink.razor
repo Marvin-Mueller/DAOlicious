@@ -5,7 +5,10 @@
 @inject AudienceResolver Audiences
 
 @* The way to the page for whoever cooks for the people on the card (docs/features/host-guide.md):
-   one button next to "Share card" and a sheet that makes the link, shows it once and ends open ones. *@
+   one button next to "Share card" and a sheet that makes the link, shows it once and ends open ones.
+   Without a card there is nothing to pass on, but open links can still be ended. *@
+@if (CanMake || _open.Count > 0)
+{
 <button type="button" class="btn btn--secondary" popovertarget="host-link" data-tour="host-link">
     <Icon Name="users" />@T["HostLink.Button"]
 </button>
@@ -16,26 +19,29 @@
     </div>
     @if (_url is { } url)
     {
-        @* Shown once: only the hash is stored. *@
-        <label for="host-link-url" class="field__label">@T["HostLink.Link"]</label>
-        <input id="host-link-url" class="input access-secret" data-live-hold readonly value="@url" />
-        <p class="hint">@T["HostLink.Hint"]</p>
-        <div class="sheet__actions" data-share-from="host-link-url" data-share-title="@T["Host.Title"]">
-            <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
-            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Guests.Link.Copy"]</button>
-            <p class="hint" role="status" data-copy-status="@T["Guests.Link.Copied"]"></p>
-        </div>
+        <LinkOnce Id="host-link-url" Label="@T["HostLink.Link"]" Url="@url" ShareTitle="@T["Host.Title"]">
+            <p class="hint">@T["HostLink.Hint"]</p>
+            <p class="hint">@T["HostLink.Until"]</p>
+        </LinkOnce>
     }
-    else
+    else if (CanMake)
     {
         <p class="hint">@T["HostLink.Text"]</p>
         <p class="hint">@T["HostLink.Hint"]</p>
-        <p class="hint">@T["Restaurants.For", string.Join(", ", People.Select(p => p.Name))]</p>
-        @if (_open.Count >= HostGuideStore.MaxLinks)
+        <p class="hint">@T["HostLink.Until"]</p>
+        @if (_shown.Count > 0)
+        {
+            <p class="hint">@T["Restaurants.For", Names(_shown)]</p>
+        }
+        @if (_shown.Count < People.Count)
+        {
+            <Notice Kind="info">@T["HostLink.Guests"]</Notice>
+        }
+        @if (_shown.Count > 0 && _open.Count >= HostGuideStore.MaxLinks)
         {
             <Notice Kind="info">@T["HostLink.Full"]</Notice>
         }
-        else
+        else if (_shown.Count > 0)
         {
             <form method="post" data-enhance action="@HostGuideEndpoints.CreatePath" class="form">
                 <AntiforgeryToken />
@@ -56,19 +62,24 @@
             @foreach (var link in _open)
             {
                 var day = PlanDates.Relative(link.Day, _today, T);
+                var names = Names(Audiences.People.Where(p => link.People.Contains(p.Id)));
                 <li class="row row--compact">
-                    <span class="row__body">@day</span>
+                    <span class="row__body">
+                        <span class="row__title">@day</span>
+                        <span class="row__meta">@names</span>
+                    </span>
                     <form method="post" data-enhance action="@HostGuideEndpoints.EndPath">
                         <AntiforgeryToken />
                         @PeopleFields
                         <input type="hidden" name="link" value="@link.Id" />
-                        <button type="submit" class="btn btn--quiet btn--sm" aria-label="@($"{T["Guests.End"]}: {day}")">@T["Guests.End"]</button>
+                        <button type="submit" class="btn btn--quiet btn--sm" aria-label="@($"{T["Guests.End"]}: {day}, {names}")">@T["Guests.End"]</button>
                     </form>
                 </li>
             }
         </ul>
     }
 </div>
+}
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -76,12 +87,18 @@
     /// <summary>The people on the card, whom the host cooks for.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
 
+    /// <summary>False when the card is empty: then the sheet only ends links.</summary>
+    [Parameter] public bool CanMake { get; set; } = true;
+
     /// <summary>Opens the sheet when the page loads (coming back from making or ending a link).</summary>
     [Parameter] public bool Open { get; set; }
 
     private DateOnly _today;
     private string? _url;
     private IReadOnlyList<HostGuideLink> _open = [];
+
+    /// <summary>The people a link would be for.</summary>
+    private List<PersonProfile> _shown = [];
 
     /// <summary>Most invitations are for a weekend, so the next Saturday (or today) is filled in.</summary>
     private DateOnly Saturday => _today.AddDays(((int)DayOfWeek.Saturday - (int)_today.DayOfWeek + 7) % 7);
@@ -91,10 +108,14 @@
             <input type="hidden" name="for" value="@person.Id" />
         }</text>;
 
+    private static string Names(IEnumerable<PersonProfile> people) => string.Join(", ", people.Select(p => p.Name));
+
     protected override void OnInitialized()
     {
         _today = Audiences.Today();
-        _open = Links.Open(_today);
+        var known = Audiences.People.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        _open = [.. Links.Open(_today).Where(l => l.People.All(known.Contains))];
+        _shown = [.. People.Where(HostGuide.MayBeShown)];
         _url = HttpContext is { } ctx && OneTimeSecret.Take(ctx, OneTimeSecret.HostLink, HostGuideEndpoints.CardPath) is { } token
             ? AccountEndpoints.Origin(ctx.Request) + HostGuideEndpoints.PageUrl(token)
             : null;

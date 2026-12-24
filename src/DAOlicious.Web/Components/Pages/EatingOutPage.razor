@@ -45,6 +45,7 @@
     <EmptyState Title="@T["EatingOut.Empty"]" IconName="check">
         <p>@T["EatingOut.Empty.Text"]</p>
     </EmptyState>
+    <HostLink People="_chosen" Open="@(HostParam is not null)" CanMake="false" />
 }
 else
 {
