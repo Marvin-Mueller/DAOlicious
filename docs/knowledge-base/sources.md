@@ -169,6 +169,9 @@
 A line that offers a choice ("Rapsöl oder Olivenöl", "Rahm oder Milch") is split at " oder "
 in the knowledge base (`KnowledgeBase.EitherOr.cs`), not in the parser: the cook uses one of
 them, so the line must not become two lines with two amounts.
+- Rarer joining words are written as one of the words the rating splits at, in the parser (`plain_joiners.py`):
+  "ersatzweise", "alternativ", "wahlweise", "notfalls", "stattdessen" and "resp." as "oder", "samt", "nebst",
+  "inkl." and "zzgl." as "mit". "Butter wahlweise vegan" names one food and stays as written.
 - Each alternative is rated on its own; the line carries the worst of them on every axis
   (histamine, lactose, traits) and the worst gap, so no alternative hides a flag.
 - Every alternative is offered first as a substitute that replaces the whole line and keeps
