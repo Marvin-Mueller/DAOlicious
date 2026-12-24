@@ -8,6 +8,20 @@
 # "Lactose" (high load from lactose.json or the trait fallback); <key> is the traits.json key
 # or the lactose.json name. Histamine is not checked here: the full SIGHI list is private.
 
+## deliberate: A potato omelette is made of egg and potatoes.
+Egg kartoffel tortilla
+Egg kartoffeltortilla
+Egg spanische tortilla
+Egg tortilla de patata
+Egg tortilla de patatas
+Egg tortilla espanola
+Nightshades kartoffel tortilla
+Nightshades kartoffeltortilla
+Nightshades spanische tortilla
+Nightshades tortilla de patata
+Nightshades tortilla de patatas
+Nightshades tortilla espanola
+
 ## deliberate: Fruit bread is made of dried fruit; without it, it is plain bread.
 Fructans birn brot
 Fructans birnbrot
@@ -699,6 +713,9 @@ Egg japonais
 Egg knoepfle
 Egg knoepfli
 Egg glutenfreie loeffelbiskuits
+Egg glutenfreie maultaschen
+Egg glutenfreie tortellini
+Egg glutenfreie tortelloni
 Egg loeffelbiskuit
 Egg maultasche
 Egg mayo
@@ -768,32 +785,21 @@ Fish worcester
 Fructans aioli
 Fructans artischocke
 Fructans backwaren
-Fructans baguette
 Fructans blini
-Fructans brezel
 Fructans buttergipfeli
-Fructans cannelloni
 Fructans cantucci
 Fructans capuns
-Fructans ciabatta
-Fructans conchiglie
 Fructans cracker
 Fructans crepe
 Fructans croissant
-Fructans crouton
 Fructans dinkel
 Fructans dinkelmilch
 Fructans dunst
-Fructans eierteigwaren
 Fructans einkorn
 Fructans emmer
-Fructans farfalle
-Fructans fettuccine
-Fructans fladenbrot
 Fructans flaedle
 Fructans flaedli
 Fructans flammkuchen
-Fructans fusilli
 Fructans gebaeck
 Fructans gerste
 Fructans gersten
@@ -810,42 +816,29 @@ Fructans inulin
 Fructans kamut
 Fructans khorasan
 Fructans kipferl
-Fructans knoepfle
-Fructans knoepfli
 Fructans lasagne
 Fructans laugen
 Fructans lebkuchen
 Fructans leckerli
 Fructans bratplaetzchen
-Fructans linguine
-Fructans maccheroni
 Fructans magenbrot
-Fructans makkaroni
 Fructans maultasche
 Fructans pirogge
 Fructans mehlschwitze
 Fructans mie
 Fructans mirepoix
-Fructans naan
-Fructans orecchiette
-Fructans orzo
-Fructans panko
-Fructans pappardelle
-Fructans parisette
 Fructans pfannkuchen
 Fructans pfefferkuchen
 Fructans pfeffernuesse
 Fructans pfeffernuss
 Fructans piccalilli
 Fructans pistazieneis
-Fructans pita
 Fructans pizokel
 Fructans pizzoccheri
 Fructans printen
 Fructans pumpernickel
 Fructans ramen
 Fructans ravioli
-Fructans rigatoni
 Fructans roggen
 Fructans roux
 Fructans sauerteig extrakt
@@ -856,19 +849,14 @@ Fructans schnecken mit knoblauchbutter
 Fructans schwarzwurzel
 Fructans semmel
 Fructans semmelknoedel
-Fructans spaetzle
-Fructans spaetzli
-Fructans spaghettini
 Fructans spekulatius
 Fructans spelz
-Fructans tagliatelle
 Fructans sauerteig
 Fructans teig
 Fructans toast
 Fructans topinambur
 Fructans tortellini
 Fructans tortelloni
-Fructans tortilla
 Fructans triticale
 Fructans udon
 Fructans vanille kipferl
@@ -877,8 +865,6 @@ Fructans waffel
 Fructans weggen
 Fructans weggli
 Fructans weizen
-Fructans wrap
-Fructans wraps
 Fructans zichorie
 Fructans zweikorn
 Fructans boden
@@ -944,9 +930,6 @@ Fructans borek
 Fructans gemuese cordon bleu
 Fructans konfitueren berliner
 Fructans marmeladen berliner
-Fructans tonkatsu panko
-Fructans tonkatsupanko
-Fructans blaetter lasagne
 Fructans fertig lasagne
 Fructans fertiglasagne
 Fructans gemuese lasagne
@@ -959,23 +942,13 @@ Fructans knoblauchsauce
 Fructans knoblauchsosse
 Fructans lasagne al forno
 Fructans lasagne alla bolognese
-Fructans lasagne blaetter
-Fructans lasagne blatt
 Fructans lasagne bolognese
-Fructans lasagne platte
-Fructans lasagne platten
-Fructans lasagne teig
-Fructans lasagneblaetter
-Fructans lasagneblatt
-Fructans lasagneplatte
-Fructans lasagneteig
 Fructans nudel auflauf
 Fructans nudel gratin
 Fructans nudelauflauf
 Fructans nudelgratin
 Fructans pasta auflauf
 Fructans pastaauflauf
-Fructans platten lasagne
 Fructans tk lasagne
 
 ## open: No substitute fixes Fructose for these entries yet.
@@ -1031,7 +1004,6 @@ Fructose marshmellow
 
 ## open: No substitute fixes Gluten for these entries yet.
 Gluten backwaren
-Gluten baguette
 Gluten capuns
 Gluten flaedle
 Gluten flaedli
@@ -1054,55 +1026,36 @@ Gluten getreide
 Gluten gluten
 Gluten gruenkorn
 Gluten haferobers
-Gluten knoepfli
 Gluten ovomaltine
-Gluten spaetzli
 Gluten spelz
 Gluten zweikorn
 Wheat backwaren
-Wheat baguette
 Wheat hasenoehr
 Wheat hasenohr
 Gluten bechamel
 Wheat bechamel
 Gluten blini
 Wheat blini
-Gluten brezel
-Wheat brezel
 Wheat buttergipfeli
-Gluten cannelloni
-Wheat cannelloni
 Gluten cantucci
 Wheat cantucci
-Gluten ciabatta
 Wheat capuns
-Wheat ciabatta
-Gluten conchiglie
-Wheat conchiglie
 Gluten cracker
 Wheat cracker
 Gluten crepe
 Wheat crepe
 Wheat croissant
-Gluten crouton
-Wheat crouton
 Gluten dinkel
 Wheat dinkel
 Gluten dinkelmilch
 Wheat dinkelmilch
 Gluten dinkelsauerteig
 Wheat dinkelsauerteig
-Gluten eierteigwaren
 Wheat dunst
-Wheat eierteigwaren
 Gluten einkorn
 Wheat einkorn
 Gluten emmer
 Wheat emmer
-Gluten farfalle
-Wheat farfalle
-Gluten fettuccine
-Wheat fettuccine
 Gluten fischstaebchen
 Wheat fischstaebchen
 Gluten batonnet de poisson
@@ -1117,23 +1070,17 @@ Wheat fish finger
 Wheat fish fingers
 Wheat fish stick
 Wheat fish sticks
-Gluten fladenbrot
-Wheat fladenbrot
 Gluten flammkuchen
 Wheat flaedle
 Wheat flaedli
 Wheat flammkuchen
 Gluten frikadelle
 Wheat frikadelle
-Gluten fusilli
-Wheat fusilli
 Gluten gerste
 Gluten gersten
 Wheat gebaeck
 Wheat gipfeli
-Gluten gnocchi
 Wheat gluten
-Wheat gnocchi
 Gluten granola
 Gluten graupen
 Gluten grissini
@@ -1147,11 +1094,8 @@ Gluten kamut
 Wheat kamut
 Gluten khorasan
 Wheat khorasan
-Gluten knoepfle
 Wheat kipferl
-Wheat knoepfle
 Gluten krokette
-Wheat knoepfli
 Wheat krokette
 Gluten lasagne
 Wheat lasagne
@@ -1159,19 +1103,11 @@ Gluten laugen
 Wheat laugen
 Gluten lebkuchen
 Wheat lebkuchen
-Gluten linguine
-Wheat linguine
-Gluten maccheroni
-Wheat maccheroni
 Gluten magenbrot
 Wheat magenbrot
 Gluten maggi
 Wheat maggi
-Gluten makkaroni
-Wheat makkaroni
 Gluten malz
-Gluten maultasche
-Wheat maultasche
 Gluten pirogge
 Wheat pirogge
 Gluten mehlschwitze
@@ -1180,20 +1116,8 @@ Gluten mie
 Wheat mie
 Gluten mueesli
 Gluten muesli
-Gluten naan
-Wheat naan
 Gluten oblate
 Wheat oblate
-Gluten orecchiette
-Wheat orecchiette
-Gluten orzo
-Wheat orzo
-Gluten panko
-Wheat panko
-Gluten pappardelle
-Wheat pappardelle
-Gluten parisette
-Wheat parisette
 Gluten pfannkuchen
 Wheat pfannkuchen
 Gluten pfefferkuchen
@@ -1202,20 +1126,14 @@ Gluten pfeffernuesse
 Wheat pfeffernuesse
 Gluten pfeffernuss
 Wheat pfeffernuss
-Gluten pita
 Gluten pizzoccheri
 Wheat pizokel
 Wheat pizzoccheri
-Wheat pita
 Gluten printen
 Wheat printen
 Gluten pumpernickel
 Gluten ramen
 Wheat ramen
-Gluten ravioli
-Wheat ravioli
-Gluten rigatoni
-Wheat rigatoni
 Gluten roggen
 Gluten roux
 Wheat roux
@@ -1231,18 +1149,11 @@ Gluten semmel
 Wheat semmel
 Gluten semmelknoedel
 Wheat semmelknoedel
-Gluten spaetzle
-Wheat spaetzle
-Gluten spaghettini
-Wheat spaetzli
-Wheat spaghettini
 Gluten spekulatius
 Wheat spekulatius
 Gluten suppenwuerze
 Wheat spelz
 Wheat suppenwuerze
-Gluten tagliatelle
-Wheat tagliatelle
 Gluten sauerteig
 Gluten teig
 Wheat sauerteig
@@ -1251,12 +1162,6 @@ Gluten teriyaki
 Wheat teriyaki
 Gluten toast
 Wheat toast
-Gluten tortellini
-Wheat tortellini
-Gluten tortelloni
-Wheat tortelloni
-Gluten tortilla
-Wheat tortilla
 Gluten triticale
 Wheat triticale
 Rye triticale
@@ -1273,10 +1178,6 @@ Gluten weggli
 Wheat weggli
 Gluten weizen
 Wheat weizen
-Gluten wrap
-Wheat wrap
-Gluten wraps
-Wheat wraps
 Wheat grissini
 Wheat vitalgluten
 Wheat zweikorn
@@ -1358,8 +1259,6 @@ Gluten gyozasauce
 Gluten gyozasosse
 Gluten konfitueren berliner
 Gluten marmeladen berliner
-Gluten tonkatsu panko
-Gluten tonkatsupanko
 Wheat berliner
 Wheat berliner mit
 Wheat boerek
@@ -1412,59 +1311,35 @@ Wheat gyozasauce
 Wheat gyozasosse
 Wheat konfitueren berliner
 Wheat marmeladen berliner
-Wheat tonkatsu panko
-Wheat tonkatsupanko
 Gluten smarties
 Wheat smarties
-Gluten blaetter lasagne
 Gluten fertig lasagne
 Gluten fertiglasagne
 Gluten gemuese lasagne
 Gluten gemueselasagne
 Gluten lasagne al forno
 Gluten lasagne alla bolognese
-Gluten lasagne blaetter
-Gluten lasagne blatt
 Gluten lasagne bolognese
-Gluten lasagne platte
-Gluten lasagne platten
-Gluten lasagne teig
-Gluten lasagneblaetter
-Gluten lasagneblatt
-Gluten lasagneplatte
-Gluten lasagneteig
 Gluten nudel auflauf
 Gluten nudel gratin
 Gluten nudelauflauf
 Gluten nudelgratin
 Gluten pasta auflauf
 Gluten pastaauflauf
-Gluten platten lasagne
 Gluten tk lasagne
-Wheat blaetter lasagne
 Wheat fertig lasagne
 Wheat fertiglasagne
 Wheat gemuese lasagne
 Wheat gemueselasagne
 Wheat lasagne al forno
 Wheat lasagne alla bolognese
-Wheat lasagne blaetter
-Wheat lasagne blatt
 Wheat lasagne bolognese
-Wheat lasagne platte
-Wheat lasagne platten
-Wheat lasagne teig
-Wheat lasagneblaetter
-Wheat lasagneblatt
-Wheat lasagneplatte
-Wheat lasagneteig
 Wheat nudel auflauf
 Wheat nudel gratin
 Wheat nudelauflauf
 Wheat nudelgratin
 Wheat pasta auflauf
 Wheat pastaauflauf
-Wheat platten lasagne
 Wheat tk lasagne
 
 ## open: No substitute fixes Gos for these entries yet.
@@ -2641,6 +2516,7 @@ Salicylates schwarzer tee
 Salicylates schwarztee
 Salicylates sekt
 Salicylates sherry
+Salicylates spekulatiusgewuerz
 Salicylates softaprikose
 Salicylates sternanis
 Salicylates sultanine

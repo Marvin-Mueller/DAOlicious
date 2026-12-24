@@ -131,9 +131,9 @@ else
         <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Art="@_design.Art" />
         @if (_recipes)
         {
-            @foreach (var recipe in _booklet.Recipes)
+            @foreach (var (first, recipe) in _booklet.Recipes)
             {
-                <MenuRecipeSheet Entry="recipe" MenuTitle="@_title" Tolerance="_tolerance" Art="@_design.Art" />
+                <MenuRecipeSheet Entry="recipe" Kicker="@MenuText.Kicker(first, T)" MenuTitle="@_title" Tolerance="_tolerance" Art="@_design.Art" />
             }
         }
         @if (_shopping && _booklet.Shopping.Count > 0)
