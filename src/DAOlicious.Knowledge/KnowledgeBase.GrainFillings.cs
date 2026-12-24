@@ -23,7 +23,10 @@ public sealed partial class KnowledgeBase
                 || IsFurtherPartOfAMixture());
 
         // "Brötchen mit Bratlingen <b>mit Dinkel</b>"
-        bool IsAddedToAFilling() => other - 1 > own && foods[other].Added && foods[other - 1].Added && CanBeMadeOfGrain(foods[other - 1].Name);
+        bool IsAddedToAFilling()
+        {
+            return other - 1 > own && foods[other].Added && foods[other - 1].Added && CanBeMadeOfGrain(foods[other - 1].Name);
+        }
 
         // "Bratlinge aus Linsen <b>und Dinkel</b>", but not "Wurst vom Metzger und Roggenmehl"
         bool IsFurtherPartOfAMixture()
