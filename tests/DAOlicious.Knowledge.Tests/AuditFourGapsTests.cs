@@ -199,11 +199,12 @@ public class AuditFourGapsTests
     [InlineData("erdbeerkonzentrat")]
     [InlineData("walderdbeerpulver")]
     [InlineData("minzpaste")]
+    [InlineData("soja milch-pulver")]
     public void PowderWithoutAnEntry_IsRatedLikeItsWholeFood(string canonical) =>
         Assert.Equal(ToleranceClass.Avoid, Powders.LookupProfile(canonical, canonical)?.Histamine.Class);
 
     [Theory]
-    [InlineData("soja milch-pulver")]
+    [InlineData("hafer milch-pulver")]
     [InlineData("reis-milch-pulver")]
     [InlineData("mandel-milch-pulver")]
     [InlineData("soja milchpulver")]
