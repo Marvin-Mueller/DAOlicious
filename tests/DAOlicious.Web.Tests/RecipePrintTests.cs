@@ -56,7 +56,7 @@ public sealed partial class RecipePrintTests : IDisposable
         Assert.Contains("data-testid=\"adapt-changes\"", html, StringComparison.Ordinal);
         Assert.Contains("data-version-part=\"why-changes\"", html, StringComparison.Ordinal);
         Assert.Contains("class=\"print-only\" data-version-part=\"print-changes\"", html, StringComparison.Ordinal);
-        Assert.Matches("data-testid=\"left-out\"><button type=\"button\" class=\"swap-link\" popovertarget=\"why-", html);
+        Assert.Matches("data-testid=\"left-out\"><button type=\"button\" class=\"swap-link\" popovertarget=\"why-[^>]+>Tomaten</button>", html);
         var sheet = html[html.IndexOf("data-version-part=\"why-changes\"", StringComparison.Ordinal)..html.IndexOf("data-version-part=\"print-changes\"", StringComparison.Ordinal)];
         Assert.Equal(2, sheet.Split("data-testid=\"left-out\"").Length - 1);
         var list = html[html.IndexOf("class=\"list ingredients\"", StringComparison.Ordinal)..];

@@ -97,7 +97,7 @@ public partial class RecipeDetail
     private AdaptedView _view = AdaptedView.None;
 
     /// <summary>The reasons of the lines that view leaves out, named in the "Warum?" sheet.</summary>
-    private IReadOnlyList<DAOlicious.Data.FlaggedIngredientDto> _leftOutFlags = [];
+    private IReadOnlyList<DAOlicious.Data.LeftOutReason> _leftOut = [];
 
     private bool ShowAdapted => ShowAdaptedFor(Version);
 

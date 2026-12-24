@@ -29,7 +29,7 @@
                 @if (_view.Changes || Own is not null)
                 {
                     <RecipeAdaptSwitch View="_view" Own="Own" Version="@Version" Party="@Party" />
-                    <RecipeAdaptSwitch Changes View="_view" Version="@Version" Party="@Party" LeftOutFlags="_leftOut" Reasons="_flags" SheetHref="WhyHref" />
+                    <RecipeAdaptSwitch Changes View="_view" Version="@Version" Party="@Party" LeftOut="LeftOutLines.ReasonsOf(Recipe.Ingredients, _marks, _leftOut)" Reasons="_flags" SheetHref="WhyHref" />
                 }
                 <div class="ingredients__head">
                     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>

@@ -15,7 +15,7 @@ public sealed record DiaryRow(DateTime? Time, DiaryEntry? Entry, TriedEntry? Tri
 /// <param name="Date">The day.</param>
 /// <param name="Rows">Its rows, newest first.</param>
 /// <param name="Unknown">The day has meals but no entry about complaints: offer "without complaints".</param>
-/// <param name="Marks">What else played a part that day (docs/plans/diary-cofactors.md).</param>
+/// <param name="Marks">What else played a part that day (docs/features/day-marks.md).</param>
 public sealed record DiaryDay(DateOnly Date, IReadOnlyList<DiaryRow> Rows, bool Unknown = false, DayFactors Marks = DayFactors.None);
 
 /// <summary>A person's diary by day, newest first: the same on the web page and in the app.</summary>

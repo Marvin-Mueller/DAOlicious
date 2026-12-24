@@ -30,7 +30,7 @@ public static class DiaryText
     public static string ComplaintList(Complaints kinds, Texts t) =>
         string.Join(", ", DiaryEntry.ComplaintKinds.Where(k => kinds.HasFlag(k)).Select(k => Complaint(k, t)));
 
-    /// <summary>Name of one day factor (docs/plans/diary-cofactors.md).</summary>
+    /// <summary>Name of one day factor (docs/features/day-marks.md).</summary>
     public static string Factor(DayFactors factor, Texts t)
     {
         ArgumentNullException.ThrowIfNull(t);
