@@ -49,10 +49,8 @@ from daolicious_ingest.heat_state import (
     _ASIDE,
     _BAKE,
     _BAKE_WINDOW,
-    _HEAT_VERB,
     _INTO_DISH,
     _RAW_SIGNS,
-    _clauses,
     _only_prepares,
 )
 from daolicious_ingest.name_mentions import (
@@ -61,6 +59,7 @@ from daolicious_ingest.name_mentions import (
     starts_a_word,
     whole_words,
 )
+from daolicious_ingest.step_clauses import HEAT_VERB, clauses_of
 from daolicious_ingest.step_sentences import sentences_of
 
 POT = "pot"
@@ -172,7 +171,7 @@ def _prepares(sentence: str, about: list[str]) -> bool:
         _WARM_VERB.search(text)
         and _OWN_VESSEL.search(sentence)
         and not _STIR_IN.search(text)
-        and not _HEAT_VERB.search(text)
+        and not HEAT_VERB.search(text)
     )
 
 
@@ -185,7 +184,7 @@ def _adding_step(
             if _ASIDE.search(sentence):
                 continue
             if _names(whole, sentence):
-                about = _clauses(sentence, whole)
+                about = clauses_of(sentence, whole)
                 if _prepares(sentence, about):
                     continue
                 return index, about
@@ -257,7 +256,7 @@ def _kind(steps: list[list[str]], k: int, about: list[str]) -> str | None:
     if _STIR_IN.search(text):
         return POT if _pot_holds(steps, k) else None
     serve_signs = [m.group(0) for m in _RAW_SIGNS.finditer(text)]
-    if any(not _ONLY_WHEN.fullmatch(sign) for sign in serve_signs) and not _HEAT_VERB.search(
+    if any(not _ONLY_WHEN.fullmatch(sign) for sign in serve_signs) and not HEAT_VERB.search(
         _AFTER_HEAT.sub(" ", text)
     ):
         return SERVE
@@ -268,11 +267,11 @@ def _pot_holds(steps: list[list[str]], k: int) -> bool:
     """An earlier step heats the base, step k or the one before is at the hot pot, and nothing
     long or baked follows from step k on."""
     earlier = " ".join(s for sentences in steps[:k] for s in sentences)
-    if not (_HEAT_VERB.search(earlier) or _HEATS_BASE.search(earlier)):
+    if not (HEAT_VERB.search(earlier) or _HEATS_BASE.search(earlier)):
         return False
     before = next((sentences for sentences in reversed(steps[:k]) if sentences), [])
     near = " ".join([*before, *steps[k]])
-    if not (_HEAT_VERB.search(near) or _AT_THE_POT.search(near)):
+    if not (HEAT_VERB.search(near) or _AT_THE_POT.search(near)):
         return False
     for sentences in steps[k:]:
         for sentence in sentences:

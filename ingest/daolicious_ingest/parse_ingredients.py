@@ -32,10 +32,13 @@ from daolicious_ingest.bracket_choice import (
 )
 from daolicious_ingest.bracket_forms import forms_out_of_brackets
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.comma_lists import listed_foods, mark_lactose_free
+from daolicious_ingest.comma_lists import listed_foods
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
+from daolicious_ingest.lactose_free_notes import (
+    mark_lactose_free,
+)
 from daolicious_ingest.left_out_words import with_left_out, without_bare_numbers
 from daolicious_ingest.line_amount import of_each
 from daolicious_ingest.pickled_lines import name_of_pickled_line, with_foods_left_out

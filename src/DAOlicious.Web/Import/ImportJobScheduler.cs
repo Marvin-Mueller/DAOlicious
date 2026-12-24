@@ -20,6 +20,8 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private readonly List<Guid> _pending = [];
     private readonly Channel<Guid> _channel = Channel.CreateUnbounded<Guid>(
         new UnboundedChannelOptions { SingleReader = true });
+    /// <summary>Holds the one turn while no ingest process runs (<see cref="TakeTurnAsync"/>).</summary>
+    private readonly Channel<bool> _turn = Channel.CreateBounded<bool>(1);
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -40,6 +42,18 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         _time = time;
         _household = household ?? (() => null);
         _device = device ?? (() => null);
+        _ = _turn.Writer.TryWrite(true);
+    }
+
+    /// <summary>
+    /// Waits until no other ingest process runs, and holds the turn until the result is
+    /// disposed. Two of them next to the web app nearly fill the small machine (ADR 0003), so
+    /// what starts one outside this queue takes a turn as well.
+    /// </summary>
+    public async Task<IDisposable> TakeTurnAsync(CancellationToken ct)
+    {
+        _ = await _turn.Reader.ReadAsync(ct).ConfigureAwait(false);
+        return new Turn(() => _turn.Writer.TryWrite(true));
     }
 
     /// <inheritdoc />
@@ -348,5 +362,12 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         {
             _ = _jobs.Remove(id);
         }
+    }
+
+    private sealed class Turn(Action giveBack) : IDisposable
+    {
+        private Action? _giveBack = giveBack;
+
+        public void Dispose() => Interlocked.Exchange(ref _giveBack, null)?.Invoke();
     }
 }
