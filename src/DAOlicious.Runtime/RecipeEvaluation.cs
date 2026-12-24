@@ -241,7 +241,9 @@ public static class RecipeEvaluation
     /// "Take one portion out" for a flag of the recipe (ADR 0076, <see cref="SplitRule.Offer"/>):
     /// the split point comes from the recipe lines with the flag's canonical name. Every such line
     /// must carry one (a second line of the same food that goes in early would still reach the
-    /// portion); the earliest step counts. Null when there is no split for this table.
+    /// portion); the earliest step counts. Null when there is no split for this table, and for a flag
+    /// carried from the household's own recipe (ADR 0073): it names a line of that recipe, so leaving
+    /// out this recipe's line of the same name would replace the homemade ingredient.
     /// </summary>
     public static (SplitPoint Point, IReadOnlyList<int> Affected, SubstitutionDto? Portion)? SplitOfferFor(
         FlaggedIngredientDto dto, IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<IntoleranceSettings> audience)
@@ -251,7 +253,7 @@ public static class RecipeEvaluation
         var same = dto.CanonicalName is { Length: > 0 } name
             ? lines.Where(l => string.Equals(l.CanonicalName, name, StringComparison.OrdinalIgnoreCase)).ToList()
             : [];
-        if (same.Count == 0 || same.Any(l => l.Split is null))
+        if (dto.Via is not null || same.Count == 0 || same.Any(l => l.Split is null))
         {
             return null;
         }
