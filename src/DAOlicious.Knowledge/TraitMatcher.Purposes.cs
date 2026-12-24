@@ -22,8 +22,8 @@ public sealed partial class TraitMatcher
         /// <summary>An adjective, but no verb: "zum gegrillten Fleisch", not "zum Confieren Fleisch".</summary>
         private const string Adjective = @"(?!\w+ieren)\w+en\s+";
 
-        /// <summary>What a list names ends at a food it lies in: "der Zwiebeln in Butter".</summary>
-        private const string ListedWords = @"(?:(?!\s(?:in|im|aus|auf|neben|bei)\s).)*";
+        /// <summary>One food with its adjectives: "der kleinen Brötchen".</summary>
+        private const string ListedWords = @"\s*(?:(?-i:[a-zäöü])\w*e[nrs]\s+)*[\w-]+";
 
         private static readonly Dictionary<string, JsonElement> Words =
             JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(EmbeddedData.Read("purposes.json"))!;
@@ -31,7 +31,7 @@ public sealed partial class TraitMatcher
         private static readonly string Purpose =
             $@"(?!voressen)(?:(?:{Any("verb_adverbs")}\s+)*{Any("verb_prefixes")}?{Any("verbs")}{End}|{Any("nouns")}{End})";
 
-        private static readonly string Place = Any("vessels", "surfaces", "parts_of_a_dish") + End;
+        private static readonly string Place = Any("vessels", "surfaces", "parts_of_a_dish", "dishes_as_place") + End;
 
         private static readonly string Dish = $"(?:{Adjective})?{Any("dishes")}{End}";
 
@@ -81,7 +81,7 @@ public sealed partial class TraitMatcher
             + @"|(?<!\w\w\w\w)\.|(?<=evtl|inkl|bspw|mind)\.|\.(?!\s)|\s(?!\s*[-\u2013\u2014]\s))*");
 
         private static readonly Regex Joiner =
-            Rule($@"\s(?:(?<with>{Any("with")})|(?<or>{Any("or")})|{Any("and")})\s+(?=\S)");
+            Rule($@"\s(?:(?<with>{Any("with")})|(?<or>{Any("or")})|(?<plus>{Any("plus")})|{Any("and")})\s+(?=\S)");
 
         private static readonly Regex Amount = AtStart(@"(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]");
 
@@ -91,9 +91,17 @@ public sealed partial class TraitMatcher
         /// <summary>"zum Einfetten und für die Form".</summary>
         private static readonly Regex PurposeWord = AtStart(Any("purpose_words") + End);
 
-        /// <summary>"und das Blech", "und in die Pfanne". A bare "Teig" is a food, only "den Teig" is a place.</summary>
-        private static readonly Regex NextPlace =
-            AtStart($@"{Article}\s+{Place}|{Any("vessels", "shapes")}{End}|{InAPlace}|(?:der|des)\s+[\w-]+");
+        /// <summary>
+        /// "und das Blech", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are foods, "den Teig" and "die
+        /// Sauce" are places.
+        /// </summary>
+        private static readonly Regex NextPlace = AtStart(
+            $@"{Article}\s+{Any("vessels", "surfaces", "parts_of_a_dish")}{End}|{Any("vessels", "shapes")}{End}|{InAPlace}");
+
+        /// <summary>"zum Einfetten der Form und der Brötchen".</summary>
+        private static readonly Regex Genitive = Rule(@"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+");
+
+        private static readonly Regex NextGenitive = AtStart(@"(?:der|des|eine[rs])\s+[\w-]+");
 
         private static readonly Regex NextState = AtStart($"{State}|{Any("free_words")}{End}");
 
@@ -188,9 +196,10 @@ public sealed partial class TraitMatcher
                 _ when Amount.IsMatch(text, rest) => null,
                 _ => Next(WhatFor, PurposeWord)
                     ?? Next(behindMore, NewPurpose, NextPlace, NextState)
+                    ?? (Genitive.IsMatch(said) ? Next(behindMore, NextGenitive) : null)
                     ?? (forADish ? Next(behindMore, NextDish) : null)
                     ?? (Described.IsMatch(said) ? Next(behindMore, NextDescribing) : null)
-                    ?? (listed ? (rest, replaced ? Everything : RestOfList) : null),
+                    ?? (listed && !joiner.Groups["plus"].Success ? (rest, replaced ? Everything : RestOfList) : null),
             };
 
             (int End, Regex Known)? Next(Regex known, params ReadOnlySpan<Regex> rules)

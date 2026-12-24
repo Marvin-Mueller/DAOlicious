@@ -119,6 +119,8 @@ WORDINGS = (
     "{a} ca. 500 g, {b}",
     "{a} zum Braten und {b}",
     "{a} zum Braten mit {b}",
+    "{a} zum Braten in {b} und 100 g Mehl",
+    "{a} zum Braten/{b} und Mehl",
     "{a} zum Braten und Backen oder 100 g {b}",
     "2 EL {b} zum Bestreichen, {a}",
     "{a}, fein gehackt",

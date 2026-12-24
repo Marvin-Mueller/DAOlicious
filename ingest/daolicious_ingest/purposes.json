@@ -27,7 +27,8 @@
     "dessert", "nachtisch"
   ],
   "or": ["oder", "bzw\\.?", "ersatzweise", "alternativ", "wahlweise"],
-  "and": ["und", "sowie", "plus", "u\\.", "&", "\\+"],
+  "and": ["und", "sowie", "u\\.", "&"],
+  "plus": ["plus", "\\+"],
   "with": ["mit", "inkl\\.?", "inklusive", "samt"],
   "replaced": ["statt", "anstatt", "anstelle"],
   "listed": ["vo[nm]", "ohne"],
@@ -44,9 +45,10 @@
     "kuchens?", "rand(?:e?s)?", "ränder", "bodens?", "tisch(?:e?s)?", "grills?", "hände", "masse", "oberfläche"
   ],
   "parts_of_a_dish": [
-    "\\w*teig(?:e?s)?", "\\w*füllung", "\\w*sauce", "\\w*soße", "\\w*creme", "\\w*glasur", "\\w*guss(?:es)?",
-    "belag(?:e?s)?", "streusel", "\\w*marinade", "\\w*suppe"
+    "\\w*teig(?:e?s)?", "\\w*füllung", "sauce", "soße", "creme", "\\w*glasur", "\\w*guss(?:es)?", "belag(?:e?s)?",
+    "streusel", "marinade", "suppe"
   ],
+  "dishes_as_place": ["\\w+(?:sauce|soße|creme|marinade|suppe)"],
   "shapes": ["streifen", "scheiben", "scheibchen", "würfeln", "würfelchen", "stücken?", "stückchen", "ringen?", "schnitzen?", "spalten", "stiften?"],
   "tool_adjectives": [
     "de[mnr]", "eine[mnr]", "etwas", "wenig", "viel", "hohe[mnr]", "mittlere[mnr]", "starke[mnr]", "schwache[mnr]",

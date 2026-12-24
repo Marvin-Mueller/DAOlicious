@@ -55,6 +55,12 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Mandeln zum Garnieren und geröstete Pinienkerne", "mandeln und geröstete pinienkerne"),
         ("Zitrone zum Filetieren und Fisch", "zitrone und fisch"),
         ("Brot zum Frühstück und Butter", "brot und butter"),
+        ("Öl zum Braten (oder Butter) und Speck", "öl oder butter und speck"),
+        ("Butter für die Form und zum Bestreichen und Mandeln", "butter und mandeln"),
+        ("Butter zum Einfetten einer Form und Mehl", "butter und mehl"),
+        ("Öl zum Braten/Backen und Butter", "öl und butter"),
+        ("Reis zum Servieren und die Sojasauce", "reis und die sojasauce"),
+        ("Öl zum Bestreichen der Brötchen + Butter", "öl und butter"),
         # Minced meat is not the cut.
         ("Rindfleisch zum Braten gewürfelt oder gemahlen", "rindfleisch oder gemahlen"),
     ],
@@ -112,9 +118,48 @@ def test_a_food_behind_a_purpose_stays(line: str, name: str) -> None:
         ("Butter für die Form mit 26 cm Ø", "butter"),
         ("Schokolade zum Schmelzen mit 70 %", "schokolade"),
         ("Käse zum Überbacken mit 45 % F.i.Tr.", "käse"),
+        ("Sauce zum Hähnchen oder Fisch", "sauce"),
+        ("Sauce zum gegrillten Fleisch und Fisch", "sauce"),
+        ("Öl zum Anbraten für Fleisch und Fisch", "öl"),
+        ("Eigelb zum Bestreichen eines Zopfs und Croissants", "eigelb"),
+        ("Fischfilet zum Braten mit Knochen und Haut", "fischfilet"),
+        ("Lachs zum Braten mit und ohne Haut", "lachs"),
+        ("Tofu zum Braten mit Fleischgeschmack", "tofu"),
+        ("Mehl zum Backen mit hohem Eiweissgehalt", "mehl"),
+        ("Mehl zum Backen mit 12 % Eiweiss", "mehl"),
+        ("Speck zum Anbraten in Streifen oder Würfeln", "speck"),
+        ("Öl zum Braten und in die Pfanne", "öl"),
+        ("Zitronen nach Belieben und in Scheiben", "zitrone"),
+        ("Brot zum Servieren glutenfrei und laktosefrei", "brot"),
     ],
 )
 def test_what_a_purpose_goes_on_with_is_no_food(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        (
+            "Fleisch zum Marinieren in Sojasauce und 2 EL Honig",
+            "fleisch in sojasauce und honig",
+        ),
+        ("Pouletbrust zum Braten in Butter mit Speck", "pouletbrust in butter mit speck"),
+        ("Sauce zum Dippen aus Joghurt und 1 EL Senf", "sauce aus joghurt und senf"),
+        ("Brot zum Servieren neben Käse und 100 g Speck", "brot neben käse und speck"),
+        ("Öl zum Braten/Butter und Speck", "öl oder butter und speck"),
+        ("Öl zum Braten / Butter mit Speck", "öl oder butter mit speck"),
+        ("Butter zum Braten - Sesam und 100 g Speck", "butter und speck und sesam"),
+        ("Sauce zum Fleisch: Senf und 100 g Speck", "sauce und speck und senf"),
+        ("Öl zum Braten. Butter und 100 g Speck", "öl und speck und butter"),
+        ("Kartoffeln zum Braten Butter und 100 g Speck", "kartoffeln und butter und speck"),
+        ("Tofu zum Braten nach Belieben Sesam und 20 g Butter", "tofu und sesam und butter"),
+        ("Öl zum Bestreichen der Brötchen Butter und 100 g Speck", "öl und butter und speck"),
+        ("Öl zum Braten z.B. Erdnussöl und 20 g Butter", "öl z.b. erdnussöl und butter"),
+        ("Gemüse zum Grillen wie Sellerie und 100 g Lachs", "gemüse wie sellerie und lachs"),
+    ],
+)
+def test_a_food_in_front_of_the_next_one_stays(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
 
 
