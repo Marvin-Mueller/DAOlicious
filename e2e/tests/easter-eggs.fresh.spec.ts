@@ -1,4 +1,4 @@
-import { test, expect, afterPost } from './fixtures';
+import { test, expect, afterPost, addOwnLine } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The easter eggs (js/eggs.js, js/pull-refresh.js, js/pages/dao-enzyme.js). On the fresh
@@ -29,8 +29,7 @@ test('The basket rolls through once the last line is ticked, not before', async 
   const names = [`Korbtest A ${Date.now()}`, `Korbtest B ${Date.now()}`];
   await page.goto('/shopping');
   for (const name of names) {
-    await page.locator('#shop-add-name').fill(name);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, name);
   }
   const open = page.locator('form[action="/shopping/tick"] button[type=submit]:not([aria-pressed="true"])');
   await page.evaluate(() => {

@@ -16,7 +16,7 @@ public sealed class VoteGuestsTests : IDisposable
     private static readonly IntoleranceSettings Nothing = new(false, false, true);
     private static readonly IntoleranceSettings Histamine = Nothing with { HistamineActive = true };
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-vote-guests-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-vote-guests-");
     private readonly ProfileStore _people;
     private readonly MealPlanStore _plan;
     private readonly GuestInviteStore _invites;
@@ -49,13 +49,7 @@ public sealed class VoteGuestsTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private PersonProfile Guest(string name, IntoleranceSettings settings, MealSlot meal = MealSlot.Dinner)
     {

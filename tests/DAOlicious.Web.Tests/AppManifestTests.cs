@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Web app manifest: install data unchanged, shortcuts on the app icon in the reader's language.</summary>
 public sealed class AppManifestTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-manifest-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-manifest-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -24,10 +24,7 @@ public sealed class AppManifestTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Theory]

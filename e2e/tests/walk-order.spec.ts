@@ -1,5 +1,5 @@
 import { test as base, type Locator, type Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openItem, pickMarket } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, savePerson, openItem, pickMarket, addOwnLine, addRecipeToList, tickLine } from './fixtures';
 import { dragRow } from './drag-row';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
@@ -67,12 +67,10 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
 
   // Two departments on the list: own entries land in "other", a recipe brings produce.
-  await page.goto('/recipe/yellow-kartoffelgratin');
-  await afterPost(page, () => page.locator('button[form="shop-cta"]').first().click());
+  await addRecipeToList(page, 'yellow-kartoffelgratin');
   await page.goto('/shopping');
   const own = `Laufweg-Test ${Date.now()}`;
-  await page.locator('#shop-add-name').fill(own);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, own);
 
   // Choose the market for this trip.
   await pickMarket(page, `Hier einkaufen (${market})`);
@@ -167,8 +165,7 @@ test('Walking order: the carried row stays under the finger, and waits for an an
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
   test.slow(); // several drags at four sizes, two of them held for two seconds
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(`Laufweg-Finger ${Date.now()}`);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, `Laufweg-Finger ${Date.now()}`);
   await pickMarket(page, `Hier einkaufen (${market})`);
   const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
   const sheet = page.locator('#walk-order');
@@ -251,8 +248,7 @@ test('Walking order: the carried row stays under the finger, and waits for an an
 base('Walking order: a drop that cannot be saved goes back', async ({ page }, info) => {
   base.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(`Laufweg-Fehler ${Date.now()}`);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, `Laufweg-Fehler ${Date.now()}`);
   await pickMarket(page, `Hier einkaufen (${market})`);
   await page.getByRole('button', { name: `Laufweg bei ${market} anpassen` }).click();
   const sheet = page.locator('#walk-order');
@@ -281,8 +277,7 @@ base('Walking order: a drop that cannot be saved goes back', async ({ page }, in
   const other = await page.context().newPage();
   await other.goto('/shopping');
   const line = `Laufweg-Zweite ${Date.now()}`;
-  await other.locator('#shop-add-name').fill(line);
-  await afterPost(other, () => other.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(other, line);
   await other.close();
   await expect(page.locator('.shop-item__name', { hasText: line })).toBeVisible();
   await expect(page.locator('.notice--client')).toHaveCount(0, { timeout: 10_000 });
@@ -303,11 +298,9 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   await expect(page).toHaveURL(/\/profile\?saved=1/);
 
   // Two departments on the list, then the market for this trip.
-  await page.goto('/recipe/yellow-kartoffelgratin');
-  await afterPost(page, () => page.locator('button[form="shop-cta"]').first().click());
+  await addRecipeToList(page, 'yellow-kartoffelgratin');
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(`Zusammen-Test ${Date.now()}`);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, `Zusammen-Test ${Date.now()}`);
   await pickMarket(page, `Hier einkaufen (${market})`);
 
   // The sheet: pick both people, start.
@@ -361,8 +354,7 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
 
   await page.goto('/shopping');
   const own = `Mehrmarkt-Test ${Date.now()}`;
-  await page.locator('#shop-add-name').fill(own);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, own);
   await pickMarket(page, `Hier einkaufen (${market})`);
   await pickMarket(page, `Auch hier (${second})`);
 
@@ -420,7 +412,7 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   await expect(stops).toBeHidden();
-  await afterPost(page, () => page.locator('.shop-item', { hasText: own }).click());
+  await tickLine(page, own);
   await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
 });
@@ -448,8 +440,7 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
     // One line for anywhere (joins the current market), one moved to the second market.
     await page.goto('/shopping');
     for (const name of [here, there]) {
-      await page.locator('#shop-add-name').fill(name);
-      await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+      await addOwnLine(page, name);
     }
     await pickMarket(page, `Hier einkaufen (${market})`);
     await pickMarket(page, `Auch hier (${second})`);
@@ -530,8 +521,7 @@ test('Suggested market: free-from items go to the drugstore on the round', async
   const stamp = Date.now();
   const lines = [`Laktosefreier Rahm ${stamp}`, `Glutenfreies Brot ${stamp}`, `Laktosefreie Butter ${stamp}`];
   for (const name of lines) {
-    await page.locator('#shop-add-name').fill(name);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, name);
   }
   await pickMarket(page, `Hier einkaufen (${market})`);
   await expect(page.locator('.shop-suggest')).toHaveCount(0); // one market: nothing to suggest
@@ -565,7 +555,7 @@ test('Suggested market: free-from items go to the drugstore on the round', async
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   for (const name of lines) {
-    await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
+    await tickLine(page, name);
   }
   await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
@@ -635,8 +625,7 @@ test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" d
 
   await page.goto('/shopping');
   for (const name of lines) {
-    await page.locator('#shop-add-name').fill(name);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, name);
   }
   await pickMarket(page, `Hier einkaufen (${market})`);
   const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });

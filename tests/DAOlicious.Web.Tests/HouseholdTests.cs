@@ -11,7 +11,7 @@ public sealed class HouseholdTests : IDisposable
 {
     private static readonly string[] Everyone = ["p1", "p2", "p3"];
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-household-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-household-");
 
     public HouseholdTests()
     {
@@ -19,13 +19,7 @@ public sealed class HouseholdTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void WithoutADefaultGroup_EverybodyIsHousehold_AndTakingSomeoneOutCreatesIt()

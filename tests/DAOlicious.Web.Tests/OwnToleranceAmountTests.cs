@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>"Tolerated up to X g" (docs/features/personal-thresholds.md): kept on the person page, used for the verdict and the "why?".</summary>
 public sealed class OwnToleranceAmountTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-upto-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-upto-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _store;
     private readonly ProfileTestFactory _factory;
@@ -33,10 +33,7 @@ public sealed class OwnToleranceAmountTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]
@@ -78,13 +75,11 @@ public sealed class OwnToleranceAmountTests : IDisposable
         // The stepper under the chips carries the amount (tolerated-amount-edit).
         Assert.Contains("name=\"upToWord\" value=\"Spinat\"", html, StringComparison.Ordinal);
         Assert.Matches("name=\"upToGrams\"[^>]*value=\"10\"", html);
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var token = PageForm.TokenIn(html);
 
         using var form = new FormUrlEncodedContent(
         [
-            new("__RequestVerificationToken", token),
+            new(PageForm.TokenField, token),
             new("id", Standard().Id),
             new("name", "Standard"),
             new("histamine", "true"),

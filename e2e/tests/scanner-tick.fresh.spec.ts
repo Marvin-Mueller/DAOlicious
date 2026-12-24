@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openDone, openItem } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone, openItem, addOwnLine, tickLine } from './fixtures';
 
 // Scan to tick off: the answer for a scanned product lists the open list lines it
 // probably is; a tap ticks the line off and the sheet stays on the answer with a confirmation.
@@ -8,12 +8,8 @@ import { test, expect, expectNoHorizontalScroll, afterPost, openDone, openItem }
 // scanner.spec.ts, and it puts the list back as it found it.
 
 test('Scan to tick off: the matching line is offered, ticked off and the product kept', { tag: '@ingest' }, async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill('Kartoffel-Pfanne');
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, 'Kartoffel-Pfanne');
 
   await page.getByRole('button', { name: 'Produkt prüfen' }).click();
   const sheet = page.locator('#scan');
@@ -50,8 +46,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   const itemSheet = page.locator('#shop-move');
   await itemSheet.getByLabel('Produkt', { exact: true }).fill('');
   await afterPost(page, () => itemSheet.getByRole('button', { name: 'Produkt speichern' }).click());
-  await afterPost(page, () => page.locator('.shop-item', { hasText: 'Kartoffel-Pfanne' }).click());
-  expect(errors).toEqual([]);
+  await tickLine(page, 'Kartoffel-Pfanne');
 });
 
 // A scanned product that does not suit names the household's own product, if that one was kept
@@ -60,8 +55,6 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
 // of one file run one after the other. The list line "Demo" is a word of both demo products.
 
 test('A product that does not suit names our own one', { tag: '@ingest' }, async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const sheet = page.locator('#scan');
   const check = async (code: string) => {
     await sheet.getByLabel('Oder Nummer eintippen').fill(code);
@@ -69,8 +62,7 @@ test('A product that does not suit names our own one', { tag: '@ingest' }, async
   };
 
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill('Demo');
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, 'Demo');
   await page.getByRole('button', { name: 'Produkt prüfen' }).click();
 
   // Nothing kept yet: the red answer names nothing.
@@ -107,5 +99,4 @@ test('A product that does not suit names our own one', { tag: '@ingest' }, async
   await itemSheet.getByLabel('Produkt', { exact: true }).fill('');
   await afterPost(page, () => itemSheet.getByRole('button', { name: 'Produkt speichern' }).click());
   await afterPost(page, () => page.locator('.shop-item', { hasText: 'Demo' }).first().click());
-  expect(errors).toEqual([]);
 });

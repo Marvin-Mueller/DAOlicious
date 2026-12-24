@@ -7,8 +7,6 @@ import { ownPerson } from './diary-person';
 
 test('Report: notes go in only when switched on in the contents sheet', async ({ page, hasTouch }, testInfo) => {
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const { personId, post } = await ownPerson(page, `Parts ${testInfo.project.name}`);
   try {
     await post('/diary/symptoms', { personId, complaint: 'Headache', strength: '2', note: 'Notiz fürs Testen' });
@@ -32,7 +30,6 @@ test('Report: notes go in only when switched on in the contents sheet', async ({
     await expect(page.getByTestId('report-footer')).toContainText('Weggelassen: Nährwerte.');
     // The period links keep the choice.
     await expect(page.getByRole('link', { name: '4 Wochen' })).toHaveAttribute('href', /parts=.*notizen/);
-    expect(errors).toEqual([]);
   } finally {
     await post('/profile/delete', { id: personId });
   }

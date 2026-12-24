@@ -9,16 +9,10 @@ public sealed class TripRouteTests : IDisposable
     /// <summary>2026-12-07 is a Monday.</summary>
     private static readonly DateTime MondayTen = new(2026, 12, 7, 10, 0, 0);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-route-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-route-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static MarketHours[] Weekdays(string from, string to) =>
         [.. Enumerable.Range(0, 5).Select(d => new MarketHours(d, from, to))];
