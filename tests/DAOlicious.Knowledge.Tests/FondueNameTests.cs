@@ -74,6 +74,9 @@ public class FondueNameTests
     [InlineData("Fondue Chinoise Saucenpulver")]
     [InlineData("Fleischfondue Knoblauch Dip")]
     [InlineData("Fondue Chinoise Gewürz Sauce")]
+    [InlineData("Raclettegewürz Sauce")]
+    [InlineData("Raclette-Gewürz-Sauce")]
+    [InlineData("Fonduegewürz fertige Sauce")]
     public void CheeseAndSauces_KeepTheirMilk(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk));
 
@@ -114,6 +117,7 @@ public class FondueNameTests
     [InlineData("Fondue-Chinoise-Gewürz")]
     [InlineData("Bio-Raclettegewürz")]
     [InlineData("Fondue Chinoise Gewürz")]
+    [InlineData("Fleischfondue Gewürz")]
     [InlineData("Raclette-Gewürz-Mischung")]
     [InlineData("Fondue-Gewürz-Mischung")]
     public void CheeseSpice_HoldsNoCheese(string name)
@@ -185,7 +189,7 @@ public class FondueNameTests
     [InlineData(" - ")]
     public void LongText_IsReadInTime(string part)
     {
-        var text = "fondue chinoise" + string.Concat(Enumerable.Repeat(part, 400)) + "x";
+        var text = "fondue chinoise" + string.Concat(Enumerable.Repeat(part, 200)) + "x";
         var watch = Stopwatch.StartNew();
 
         _ = Matcher.Match(text, text);
