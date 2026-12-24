@@ -3715,7 +3715,9 @@
     // Black vinegar is brewed with wheat bran or barley next to the rice and is not distilled, so the
     // gluten stays: every label of Chinkiang and Shanxi vinegar names it, a "black" or "Chinese" vinegar
     // and the Japanese kurozu depend on the product [BVI].
-    { "key": "chinkiang", "match": "part", "contains": ["Gluten", "Wheat"], "note": "Black vinegar from Zhenjiang" },
+    { "key": "chinkiang", "match": "part", "contains": ["Gluten", "Wheat"], "note": "Black vinegar from Zhenjiang",
+      "alternatives": [
+        { "toDisplay": "Heller Reisessig", "toCanonical": "reisessig", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Pea", "Legumes"], "notWhenDefining": true, "note": "Für Saucen, Dips und Dressings: ebenso aus Reis, aber milder, hell und ohne das Malzige; mit einer Prise braunem Zucker abrunden." } ] },
     // Joined with "essig" or put behind it, the place alone would not carry its swap.
     { "key": "chinkiangessig", "match": "part", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
     { "key": "zhenjiangessig", "match": "part", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },

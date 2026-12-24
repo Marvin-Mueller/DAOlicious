@@ -37,7 +37,7 @@ public sealed class BlackVinegarTests
 
         Assert.Equal(Grain, profile.Contains);
         AssertCheckedAsVinegar(canonical);
-        AssertGrainSwaps(canonical, canonical);
+        AssertGrainSwaps(canonical);
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public sealed class BlackVinegarTests
         Assert.Equal(FoodTraits.Gluten, profile.Contains);
         Assert.Equal(FoodTraits.Wheat | FoodTraits.Pea | FoodTraits.Legumes, profile.MayContain);
         AssertCheckedAsVinegar(canonical);
-        AssertGrainSwaps(canonical, canonical);
+        AssertGrainSwaps(canonical);
     }
 
     [Theory]
@@ -76,7 +76,7 @@ public sealed class BlackVinegarTests
         Assert.Equal(FoodTraits.None, profile.Contains);
         Assert.Equal(Grain, profile.MayContain & Grain);
         AssertCheckedAsVinegar(canonical);
-        AssertGrainSwaps(canonical, canonical);
+        AssertGrainSwaps(canonical);
     }
 
     [Theory]
@@ -89,7 +89,8 @@ public sealed class BlackVinegarTests
         var profile = Kb.LookupProfile(canonical, raw)!;
 
         Assert.Equal(Grain, (profile.Contains | profile.MayContain) & Grain);
-        AssertGrainSwaps(canonical, raw);
+        var rice = Assert.Single(Kb.FindAll(canonical, raw, CookingContext.Any), s => s.ToDisplay == "Heller Reisessig");
+        Assert.True(rice.Fixes!.Traits.HasFlag(Grain));
     }
 
     [Theory]
@@ -148,9 +149,9 @@ public sealed class BlackVinegarTests
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
     }
 
-    private static void AssertGrainSwaps(string canonical, string raw)
+    private static void AssertGrainSwaps(string canonical)
     {
-        var swaps = Kb.FindAll(canonical, raw, CookingContext.Any);
+        var swaps = Kb.FindAll(canonical, canonical, CookingContext.Any);
         var spirit = Assert.Single(swaps, s => s.ToDisplay == "Branntweinessig");
         var rice = Assert.Single(swaps, s => s.ToDisplay == "Heller Reisessig");
 

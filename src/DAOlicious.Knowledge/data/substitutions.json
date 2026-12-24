@@ -1487,7 +1487,7 @@
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
     "notWhenDefining": true
   },
-  // Black vinegar: spirit vinegar for histamine, plain rice vinegar where only the grain is the problem.
+  // Black vinegar: where only the grain is the problem, traits.json offers light rice vinegar.
   {
     "fromCanonical": "chinkiang",
     "toDisplay": "Branntweinessig",
@@ -1497,17 +1497,6 @@
     "fixes": ["Histamine", "Sulphites", "Gluten", "Wheat", "Pea", "Legumes"],
     "toCanonical": "branntweinessig",
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
-    "notWhenDefining": true
-  },
-  {
-    "fromCanonical": "chinkiang",
-    "toDisplay": "Heller Reisessig",
-    "context": "Any",
-    "quality": "Noticeable",
-    "note": "Für Saucen, Dips und Dressings: ebenso aus Reis, aber milder, hell und ohne das Malzige; mit einer Prise braunem Zucker abrunden.",
-    "fixes": ["Gluten", "Wheat", "Pea", "Legumes"],
-    "toCanonical": "reisessig",
-    "product": "Im Asia-Regal; auf der Zutatenliste stehen nur Reis und Wasser, manchmal Zucker und Salz.",
     "notWhenDefining": true
   },
   {
