@@ -21,9 +21,9 @@
         {
             @GroupRow("group", g.Id, g.Name, [.. People.Where(p => g.MemberIds.Contains(p.Id))], g.Id == GroupId)
         }
-        @if (!Groups.Any(CoversEveryone))
+        @if (PersonProfile.Everyone(People) is { Count: > 1 } everyone && !Groups.Any(CoversEveryone))
         {
-            @GroupRow("all", "1", T["Audience.Everyone"], PersonProfile.Everyone(People), IsEveryone && GroupId is null)
+            @GroupRow("all", "1", T["Audience.Everyone"], everyone, IsEveryone && GroupId is null)
         }
     </div>
 }
