@@ -1041,6 +1041,8 @@ Wilder Lachs, geräuchert               => Fish ; - ; H=Avoid
 Kartoffeln und Rindfleisch, getrocknet => Meat, MammalMeat, Nightshades ; - ; H=Avoid
 Parma Schinken, luftgetrocknet         => Meat, MammalMeat, Pork ; - ; H=Avoid
 4 Forellen, filetiert und getrocknet   => Fish ; - ; H=WellTolerated
+Rindfleisch, gerollt, getrocknet       => Meat, MammalMeat ; - ; H=Avoid
+Pflaumen (geschwefelt, getrocknet)     => Salicylates, Sorbitol, BirchPollenFoods, Sulphites ; -
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => RagweedPollenFoods ; Mustard ; H=Avoid
 2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid

@@ -8,19 +8,17 @@ import re
 
 _STEP_RE = re.compile(r"\s*(?:[,;/&+]|\bund\b)\s*", re.IGNORECASE)
 # "Luftgetrocknet" and "gedörrt" are always the dried product.
-_DRIED_RE = re.compile(r"(?:[^\W\d_]+\s+)?getrocknet(?:e[rsnm]?)?", re.IGNORECASE)
-# Steps that dried food goes through too: how it is cut, seasoned, cooked or kept, and what it is.
-_ALSO_OF_DRIED_FOOD = (
-    r"(?!\w*(?:schnitten|schnetzelt|hackt|w(?:ü|ue)rfelt|halbiert|viertelt|teilt|kleinert|hobelt"
-    r"|raspelt|rieben|mahlen|steint|kernt|salzen|pfeffert|w(?:ü|ue)rzt|mariniert|legt|p(?:ö|oe)kelt"
-    r"|r(?:ä|ae)uchert|beizt|trocknet|d(?:ö|oe)rrt|presst|kocht|garten?|reift|fangen|erntet|lagert"
-    r"|z(?:ü|ue)chtet|mischt)(?!\w))"
+_DRIED_RE = re.compile(
+    r"(?:(?!(?:luft|sonnen?)\b)[^\W\d_]+\s+)?getrocknet(?:e[rsnm]?)?", re.IGNORECASE
 )
-# Any other step by its shape: "gewaschen", "aufgetaut", "entgrätet", "filetiert", "küchenfertig".
+# Only steps that clean, thaw or trim fresh food, whatever stands in front of the stem ("abgespült",
+# "tiefgekühlt"). Dried food is sulphured, sweetened, cooked, rolled or sorted too, so any other
+# step leaves the food dried, the stricter reading.
 _KITCHEN_STEP = (
-    rf"(?<![\w-]){_ALSO_OF_DRIED_FOOD}"
-    r"(?:(?:ab|auf|aus|vor)?ge[a-zäöüß]{{2,}}(?:t|en)|ent[a-zäöüß]{{2,}}t|[a-zäöüß]{{3,}}iert"
-    r"|(?:ge)?s(?:ä|ae)ubert|ausgenommen|k(?:ü|ue)chenfertig){ending}"
+    r"(?<![\w-])(?!un)(?:[a-zäöüß]*(?:waschen|sp(?:ü|ue)lt|braust|putzt|s(?:ä|ae)ubert|reinigt|taut"
+    r"|froren|k(?:ü|ue)hlt|tupft|tropft|gr(?:ä|ae)tet|h(?:ä|ae)utet|schuppt|k(?:ö|oe)pft|pariert"
+    r"|filetiert)|ausgenommen|k(?:ü|ue)chenfertig"
+    r"|(?:gr(?:ä|ae)ten?|haut|schuppen|innereien|sehnen)\s+befreit){ending}"
 )
 _KITCHEN_STEP_RE = re.compile(_KITCHEN_STEP.format(ending=r"(?!\w)"), re.IGNORECASE)
 _KITCHEN_STEP_IN_FRONT_RE = re.compile(_KITCHEN_STEP.format(ending=r"e[rsnm]?\s+$"), re.IGNORECASE)
