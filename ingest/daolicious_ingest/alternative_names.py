@@ -98,6 +98,7 @@ _NAME_END_RE = re.compile(
 _CAN_RE = re.compile(r"\b(?:dose|konserve)\b", re.IGNORECASE)
 _FROM_THE_CAN = "aus der Dose"
 _CAN_IN_AMOUNT_RE = re.compile(r"(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b", re.IGNORECASE)
+_NEXT_JOINED_RE = re.compile(r"\s+(?:und|oder)\s+", re.IGNORECASE)
 # Another food follows "und". Behind "mit" and "in" the fish may be in the can or beside it.
 _NEXT_FOOD = frozenset({"und", "oder", "ohne", *_INSTEAD_OF})
 _INGREDIENT_OF = frozenset({"in", *_TOGETHER_WITH})
@@ -180,7 +181,9 @@ def _with_can_of_fish(text: str) -> str | None:
     """
     readable = _without_half_read_amount(text)
     food = take_amount(with_capital_unit(readable))[2]
-    if not _CAN_IN_AMOUNT_RE.search(text.removesuffix(food)) or _CAN_RE.search(food):
+    # The can of the next food ("Lachs und eine Dose Mais") says nothing about this one.
+    own = _NEXT_JOINED_RE.split(food, maxsplit=1)[0]
+    if not _CAN_IN_AMOUNT_RE.search(text.removesuffix(food)) or _CAN_RE.search(own):
         return readable
     is_first = True
     for word in _WORD_RE.finditer(food):

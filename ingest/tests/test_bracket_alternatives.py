@@ -462,6 +462,13 @@ def test_the_can_stays_with_the_fish_not_with_what_it_replaces(
     assert name.startswith(f"reis oder {fish.lower()} aus der dose")
 
 
+@pytest.mark.parametrize("joiner", ["+", "und", "plus"])
+@pytest.mark.parametrize("other", ["eine Dose Mais", "2 Dosen Mais", "Mais aus der Dose"])
+def test_the_can_of_the_next_food_is_not_the_can_of_the_fish(joiner: str, other: str) -> None:
+    name = parse_ingredient(f"Reis oder eine Dose Lachs {joiner} {other}").name
+    assert name.startswith("reis oder lachs aus der dose und ")
+
+
 def test_a_fish_that_is_replaced_was_never_in_the_can() -> None:
     assert (
         parse_ingredient("Reis oder 1 Dose Mais statt Lachs").name == "reis oder mais statt lachs"
