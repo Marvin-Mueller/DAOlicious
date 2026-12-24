@@ -40,12 +40,12 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// True when the warning of a powder comes from the foods in front and nobody rated the last one: without the walnuts,
     /// the "blubber" of "Walnuss-Blubber-Paste" is still unknown. The powder may stand anywhere in the name
-    /// ("Speck-Käse-Würfel gekocht mit Reis").
+    /// ("Speck-Käse-Würfel gekocht mit Reis"). Salt has no rating either, but nobody has to ask about it.
     /// </summary>
     private bool HasUnratedLastFoodOfPowder(string name) =>
         !IsKnownWhole(name) && PlaceWord().Split(TraitMatcher.WithoutExclusions(name))
             .SelectMany(place => SighiProfileRepository.PowderEnds(place).Select(end => place[..end]))
-            .Any(powder => FoodsOfPowder(powder) is { Front.Count: > 0, Last: { } last } && LookupOne(last, last).Histamine is null);
+            .Any(powder => FoodsOfPowder(powder) is { Front.Count: > 0, Last: { } last } && IsUnrated(new(last, last)));
 
     /// <summary>
     /// The foods of a line for its swaps, with each powder as the foods it is made of: without the walnuts, the tomato of

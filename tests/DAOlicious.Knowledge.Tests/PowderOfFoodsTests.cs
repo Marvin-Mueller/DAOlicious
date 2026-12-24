@@ -174,6 +174,9 @@ public class PowderOfFoodsTests
         Assert.True(IsOpen("blubber-ei-paste"));
     }
 
+    [Fact]
+    public void SaltAsLastFood_IsNoGap() => Assert.False(IsOpen("lachs-salz-paste"));
+
     [Theory]
     [InlineData("walnuss-tomaten-paste")]
     [InlineData("tomaten-walnuss-paste")]
