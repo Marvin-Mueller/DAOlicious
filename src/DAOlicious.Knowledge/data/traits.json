@@ -3393,6 +3393,9 @@
     { "key": "dill",        "match": "prefix", "contains": ["MugwortPollenFoods"], "may": ["Salicylates"], "note": "High when dried" },
     { "key": "minz",        "match": "part",   "contains": ["Salicylates"], "note": "Minze, Minzblätter, Pfefferminztee" },
     { "key": "tomatenmark", "match": "part",   "contains": ["Nightshades", "Salicylates", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tomatendoppelkonzentrat", "match": "part", "contains": ["Nightshades", "Salicylates", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tomaten doppelkonzentrat", "match": "part", "together": true, "contains": ["Nightshades", "Salicylates", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tomatenextrakt", "match": "part", "contains": ["Nightshades", "Salicylates", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     // Low-salicylate swap (nickel-salicylate-swaps, sources.md SAL). Peeled pear is low in every source.
     { "key": "himbeer",     "match": "part",   "contains": ["Salicylates"],
       "alternatives": [

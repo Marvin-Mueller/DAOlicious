@@ -6,7 +6,7 @@ namespace DAOlicious.Knowledge;
 public sealed partial class SighiProfileRepository
 {
     /// <summary>Endings that are not the head of a compound ("Hühnerbrühe<b>pulver</b>").</summary>
-    private static readonly string[] NonHeadEndings = ["pulver", "paste", "konzentrat", "granulat", "würfel", "wuerfel", "würfeli", "wuerfeli"];
+    private static readonly string[] NonHeadEndings = ["pulver", "paste", "doppelkonzentrat", "konzentrat", "granulat", "würfel", "wuerfel", "würfeli", "wuerfeli"];
 
     /// <summary>
     /// Spices called pepper that are none (allspice, Sichuan, pink peppercorns, long pepper): the
@@ -208,12 +208,9 @@ public sealed partial class SighiProfileRepository
             .FirstOrDefault();
 
         // "Bio-Hirschfilet": the animal says more than the bare "Filet", but never makes the line milder.
-        if (key is not null && MeatCutKey(word) is { } meat && _sighiIndex.TryGetValue(meat, out var animal)
-            && animal.ParsedClass < _sighiIndex[key].ParsedClass)
-        {
-            return meat;
-        }
-
-        return joins ? UnlessPlantMilk(key) : key;
+        return key is not null && MeatCutKey(word) is { } meat && _sighiIndex.TryGetValue(meat, out var animal)
+            && animal.ParsedClass < _sighiIndex[key].ParsedClass
+                ? meat
+                : joins ? UnlessPlantMilk(key) : key;
     }
 }

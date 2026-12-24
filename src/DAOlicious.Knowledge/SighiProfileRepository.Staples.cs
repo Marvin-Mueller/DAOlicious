@@ -125,13 +125,10 @@ public sealed partial class SighiProfileRepository
         }
 
         var word = name.Replace("-", string.Empty, StringComparison.Ordinal);
-        if (PlantParts.FirstOrDefault(p => word.Length > p.Length + 3 && word.EndsWith(p, StringComparison.Ordinal)) is { } part
-            && _sighiIndex.ContainsKey(word[..^part.Length]))
-        {
-            return word[..^part.Length];
-        }
-
-        return MeatCutKey(word);
+        return PlantParts.FirstOrDefault(p => word.Length > p.Length + 3 && word.EndsWith(p, StringComparison.Ordinal)) is { } part
+            && _sighiIndex.ContainsKey(word[..^part.Length])
+                ? word[..^part.Length]
+                : MeatCutKey(word);
     }
 
     /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch"), or null.</summary>

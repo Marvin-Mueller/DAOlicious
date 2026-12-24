@@ -54,6 +54,7 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("lammbratwürste", ToleranceClass.Avoid)]
     [InlineData("würste", ToleranceClass.Avoid)]
     [InlineData("tomaten-doppelkonzentrat", ToleranceClass.Avoid)]
+    [InlineData("bio tomaten-doppelkonzentrat", ToleranceClass.Avoid)]
     [InlineData("tomatenextrakt", ToleranceClass.Avoid)]
     [InlineData("tomatenmark doppelt konzentriert", ToleranceClass.Avoid)]
     [InlineData("mandelkleie", ToleranceClass.Uncertain)]

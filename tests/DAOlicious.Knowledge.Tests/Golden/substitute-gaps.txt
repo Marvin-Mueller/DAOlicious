@@ -1518,6 +1518,9 @@ GrassPollenFoods kirschtomate
 GrassPollenFoods pflaumentomate
 GrassPollenFoods pico de gallo
 GrassPollenFoods pomodor
+GrassPollenFoods tomaten doppelkonzentrat
+GrassPollenFoods tomatendoppelkonzentrat
+GrassPollenFoods tomatenextrakt
 GrassPollenFoods tomatenmark
 GrassPollenFoods tonkatsu sauce
 GrassPollenFoods tonkatsu sosse
@@ -2418,6 +2421,9 @@ Nightshades sambal
 Nightshades sriracha
 Nightshades tabasco
 Nightshades tamarillo
+Nightshades tomaten doppelkonzentrat
+Nightshades tomatendoppelkonzentrat
+Nightshades tomatenextrakt
 Nightshades tomatenmark
 Nightshades tomatillo
 Nightshades reibe kuchen
@@ -2574,6 +2580,9 @@ Salicylates sherry
 Salicylates softaprikose
 Salicylates sternanis
 Salicylates sultanine
+Salicylates tomaten doppelkonzentrat
+Salicylates tomatendoppelkonzentrat
+Salicylates tomatenextrakt
 Salicylates tomatenmark
 Salicylates traubensaft
 Salicylates trockenaprikose

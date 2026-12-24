@@ -2253,3 +2253,4 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 2 Wildtauben                            => Meat ; -
 1 Wildgans                              => Meat ; -
 50 g Wildhaselnüsse                     => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+200 g Tomaten-Doppelkonzentrat         => Nightshades, Salicylates, GrassPollenFoods ; -
