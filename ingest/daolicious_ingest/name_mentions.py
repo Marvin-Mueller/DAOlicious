@@ -114,7 +114,7 @@ def mention_words(canonical_name: str, *, compound_parts: bool = False) -> list[
     if not name:
         return []
     last = head_word(name)
-    words = {name, last}
+    words = {name, last, *_bare_colour(name)}
     if compound_parts:
         words |= {last[i:] for i in range(1, len(last) - MIN_PART_LENGTH + 1)}
         words = {w for w in words if w == name or w not in FORM_WORDS}
@@ -177,10 +177,15 @@ def names_line(canonical_name: str) -> list[re.Pattern[str]]:
     name = (canonical_name or "").strip().lower()
     if not name:
         return []
-    words = sorted({name, umlaut_last(name)})
+    words = sorted({name, umlaut_last(name), *_bare_colour(name)})
     if len(name) < MIN_PART_LENGTH:
         return whole_words(words)
     return starts_a_word(words)
+
+
+def _bare_colour(name: str) -> list[str]:
+    """ "helles" for ``helles bier``: the steps say "Helles angiessen", as the line did."""
+    return [name.removesuffix(" bier")] if name in {"helles bier", "dunkles bier"} else []
 
 
 def umlaut_last(word: str) -> str:
