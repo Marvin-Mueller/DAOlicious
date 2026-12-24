@@ -51,7 +51,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler, IDisposable
     public async Task<IDisposable> TakeTurnAsync(CancellationToken ct)
     {
         await _turn.WaitAsync(ct).ConfigureAwait(false);
-        return new Turn(_turn);
+        return new Turn(() => _turn.Release());
     }
 
     /// <inheritdoc />
@@ -365,10 +365,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler, IDisposable
         }
     }
 
-    private sealed class Turn(SemaphoreSlim turn) : IDisposable
+    private sealed class Turn(Action giveBack) : IDisposable
     {
-        private SemaphoreSlim? _held = turn;
+        private Action? _giveBack = giveBack;
 
-        public void Dispose() => Interlocked.Exchange(ref _held, null)?.Release();
+        public void Dispose() => Interlocked.Exchange(ref _giveBack, null)?.Invoke();
     }
 }
