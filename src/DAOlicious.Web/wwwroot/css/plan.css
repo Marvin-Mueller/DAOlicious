@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
    Week plan (/week) and "Add to week plan" on the recipe page.
-   Tokens only, like app.css. Days are plain sections with hairline lists; on wide
+   Tokens only, like css/base/. Days are plain sections with hairline lists; on wide
    screens they sit in a grid so a whole week fits at a glance.
 --------------------------------------------------------------------------- */
 
@@ -83,7 +83,7 @@
 .plan-day:has(> .plan-day__plus) { position: relative; }
 .plan-day:has(> .plan-day__plus) > .plan-day__title { padding-right: calc(var(--tap-min) + var(--space-2)); }
 /* The dots end on the text edge, their tap area reaches past it: --skip-side is the room for that
-   (and for focus rings) which a [data-skip-far] day keeps (app.css). */
+   (and for focus rings) which a [data-skip-far] day keeps (base/05-lists.css). */
 .plan-day__plus { position: absolute; top: var(--space-1); right: calc(var(--skip-side) + (1.25rem - var(--tap-min)) / 2); color: var(--color-text); background: transparent; }
 .plan-day-add__list { margin-top: var(--space-4); }
 
