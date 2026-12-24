@@ -19,8 +19,9 @@ public sealed partial class KnowledgeBase
     private HistamineProfile? WithOtherFoodsOfPowder(string name, HistamineProfile? byLastFood)
     {
         var foods = FoodsOfPowder(name);
-        if (foods.Last is null)
+        if (foods.Last is null || (foods.Front.Count == 0 && foods.Last.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase)))
         {
+            // A powder that is its own last food would be looked up forever.
             return byLastFood;
         }
 
@@ -71,6 +72,11 @@ public sealed partial class KnowledgeBase
         if (!plant.Success || foods.Last is null)
         {
             return foods;
+        }
+
+        if (foods.Front.Count == 0)
+        {
+            return new([], null);
         }
 
         var replaced = DietRules.Excludes(plant.Groups["egg"].Success ? Diet.Vegetarian : Diet.Vegan) & ~FoodTraits.AnimalRennet;
