@@ -15,11 +15,7 @@ public sealed class IngestTurnTests : IDisposable
     private readonly string _dir = Directory.CreateTempSubdirectory("ingest-turn").FullName;
     private readonly ImportJobScheduler _jobs = new(TimeProvider.System);
 
-    public void Dispose()
-    {
-        _jobs.Dispose();
-        Directory.Delete(_dir, recursive: true);
-    }
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Fact]
     public async Task Turn_GoesToTheNextOnlyOnceItIsGivenBack()

@@ -9,7 +9,7 @@ public sealed record PushTarget(string SubscriptionId, string Origin);
 /// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
 /// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
 /// </summary>
-public sealed class ImportJobScheduler : IImportJobScheduler, IDisposable
+public sealed class ImportJobScheduler : IImportJobScheduler
 {
     /// <summary>How long finished jobs stay visible on their status page.</summary>
     public static readonly TimeSpan FinishedJobRetention = TimeSpan.FromHours(2);
@@ -20,7 +20,8 @@ public sealed class ImportJobScheduler : IImportJobScheduler, IDisposable
     private readonly List<Guid> _pending = [];
     private readonly Channel<Guid> _channel = Channel.CreateUnbounded<Guid>(
         new UnboundedChannelOptions { SingleReader = true });
-    private readonly SemaphoreSlim _turn = new(1, 1);
+    /// <summary>Holds the one turn while no ingest process runs (<see cref="TakeTurnAsync"/>).</summary>
+    private readonly Channel<bool> _turn = Channel.CreateBounded<bool>(1);
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -41,6 +42,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler, IDisposable
         _time = time;
         _household = household ?? (() => null);
         _device = device ?? (() => null);
+        _ = _turn.Writer.TryWrite(true);
     }
 
     /// <summary>
@@ -50,12 +52,9 @@ public sealed class ImportJobScheduler : IImportJobScheduler, IDisposable
     /// </summary>
     public async Task<IDisposable> TakeTurnAsync(CancellationToken ct)
     {
-        await _turn.WaitAsync(ct).ConfigureAwait(false);
-        return new Turn(() => _turn.Release());
+        _ = await _turn.Reader.ReadAsync(ct).ConfigureAwait(false);
+        return new Turn(() => _turn.Writer.TryWrite(true));
     }
-
-    /// <inheritdoc />
-    public void Dispose() => _turn.Dispose();
 
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)
