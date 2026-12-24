@@ -62,7 +62,9 @@ public sealed partial class KnowledgeBase
         // The line often says the word of the food again: "Nudeln (mit Ei), für Nudelauflauf".
         bool TakesTheSameSwap(TraitEntry e)
         {
+            // "Tamari ohne Weizen" is bought instead of the tamari next to the soy sauce too.
             return e.Key == source.Key || e.Alternatives.Any(a => a.ToDisplay == swap.ToDisplay)
+                || (MayNeedItsOwnSwap(e) && TraitMatcher.Fold(swap.ToDisplay).Split(' ')[0] == e.Key)
                 || IsKindOf(e, source) || IsKindOf(source, e);
         }
     }
