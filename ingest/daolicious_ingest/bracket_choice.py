@@ -14,6 +14,7 @@ from daolicious_ingest.alternative_names import (
     PACK_SIZE_RE,
     alternative_name,
     food_behind_amount,
+    shares_can_with_fish,
     with_number,
 )
 from daolicious_ingest.amount_and_unit import UNIT_RE, take_amount, with_capital_unit
@@ -108,9 +109,17 @@ def without_own_amounts(text: str, name_of: Callable[[str], str]) -> str:
     """
     first, *others = _choices(text)
     line, foods = first, [first]
-    for joiner, other in zip(others[::2], others[1::2], strict=True):
+    joiners, offered = others[::2], others[1::2]
+    # Behind "oder" stands a food of its own, "bzw." may only name what else is in the can.
+    behind_bzw = [
+        "" if _OR_RE.fullmatch(joiner) else other
+        for joiner, other in zip(joiners, offered, strict=True)
+    ]
+    for joiner, other, after in zip(joiners, offered, [*behind_bzw, ""][1:], strict=True):
         # "1 oder 2 Zwiebeln" and "Knoblauch, eine oder zwei Zehen" leave the choice of the amount.
         food = None if _ENDS_WITH_NUMBER_RE.search(foods[-1]) else food_behind_amount(other)
+        if food and shares_can_with_fish(other, after):
+            food = None
         is_or = _OR_RE.fullmatch(joiner) is not None
         if food and (name_of(food) in map(name_of, foods) or not (is_or or _is_other(food, foods))):
             food = None

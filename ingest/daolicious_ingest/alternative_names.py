@@ -157,6 +157,20 @@ def food_behind_amount(text: str) -> str | None:
     return None if food.lower().split()[0] in NOT_A_FOOD - _HOW_RIPE else food
 
 
+def shares_can_with_fish(text: str, after: str) -> bool:
+    """Whether the can of *text* may also hold the fish behind it: "eine Dose Mais bzw. Lachs".
+
+    Not when *after* has an amount of its own ("eine Dose Mais bzw. 100 g Lachs") or when the can
+    already goes with a fish ("eine Dose Forelle bzw. Lachs").
+    """
+    return (
+        _CAN_IN_AMOUNT_RE.search(text) is not None
+        and not any(map(names_fish, _WORD_RE.findall(text.lower())))
+        and re.search(_NUMBER, after) is None
+        and any(map(names_fish, _WORD_RE.findall(after.lower())))
+    )
+
+
 def _with_can_of_fish(text: str) -> str | None:
     """*text* without a half-read amount, "2 Dosen à 150 g Lachs" as "150 g Lachs aus der Dose".
 

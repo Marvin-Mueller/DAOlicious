@@ -239,6 +239,10 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
         # The fish may be in the can or beside it; behind "und" it is a food of its own.
         ("Reis bzw. 1 Dose Butter mit Lachs", "reis bzw. 1 dose butter mit lachs"),
         ("Reis oder zwei Dosen Mais und Lachs", "reis oder mais und lachs"),
+        ("Reis oder eine Dose Mais bzw. Lachs", "reis oder eine dose mais bzw. lachs"),
+        ("Reis oder 1 Dose Mais oder Lachs", "reis oder mais oder lachs"),
+        ("Reis oder eine Dose Mais bzw. 100 g Lachs", "reis oder mais oder lachs"),
+        ("Reis oder eine Dose Forelle bzw. Lachs", "reis oder forelle aus der dose bzw. lachs"),
         # An amount read only in part stays whole.
         ("Reis oder zwei Gläser Sardellen", "reis oder zwei gläser sardellen"),
         ("Reis oder 2 x 150 g Dosen Forelle", "reis oder 2 x 150 g dosen forelle"),
