@@ -20,10 +20,12 @@ from daolicious_ingest.llm_variant import (
     default_writer,
     parse_variant,
 )
-from daolicious_ingest.write_db import create_schema, upsert_recipe
-from daolicious_ingest.write_variant import (
+from daolicious_ingest.variant_refresh import (
     refresh_variants,
     stale_variants,
+)
+from daolicious_ingest.write_db import create_schema, upsert_recipe
+from daolicious_ingest.write_variant import (
     swaps_for,
     swaps_key,
     write_variant,

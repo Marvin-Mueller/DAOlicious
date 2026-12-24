@@ -2,7 +2,7 @@
 // new tab (prototype, docs/features/redesign.md): the edge in the direction of travel goes first, the
 // other follows. Both glide in the live page, under the labels, also while a view transition
 // cross-fades the page around them (js/page-motion.js): a picture of the knob would stretch and
-// cover the words. Without this script the chosen item keeps its own background (app.css), so
+// cover the words. Without this script the chosen item keeps its own background (css/base/04-controls.css), so
 // nothing depends on it. One knob per .segmented; a segment of links is patched by the next
 // page, which drops the knob: it starts again where the tapped one stood.
 (() => {

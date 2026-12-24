@@ -17,7 +17,7 @@ public sealed class RequestTimingsTests
     [InlineData("/week/", "/week")]
     [InlineData("/healthz", null)]
     [InlineData("/ops/status", null)]
-    [InlineData("/app.css", null)]
+    [InlineData("/DAOlicious.Web.styles.css", null)]
     [InlineData("/_framework/blazor.web.js", null)]
     [InlineData("/recipe-images/a.jpg", null)]
     [InlineData("/fonts/x.woff2", null)]
