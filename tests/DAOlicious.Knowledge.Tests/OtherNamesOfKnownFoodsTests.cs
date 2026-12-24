@@ -347,13 +347,10 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("Rindersteak, Dosentomaten")]
     [InlineData("Rindersteak, Räucherspeck")]
     [InlineData("Rindersteak (Räucherspeck)")]
-    [InlineData("Rindersteak (mit Räucherspeck)")]
-    [InlineData("Rindersteak (mit geräuchertem Schinken)")]
     [InlineData("Rindersteak, Hähnchen, geräuchert")]
     [InlineData("Rindersteak (Dosentomaten)")]
     [InlineData("Rindersteak (kein Dosenfleisch)")]
     [InlineData("Rindersteak und Paprika (Glas)")]
-    [InlineData("Rindersteak, mit eingelegten Zwiebeln")]
     [InlineData("Rindersteak, Tomaten aus der Dose")]
     [InlineData("Rindersteak, gewaschen und getrocknet")]
     [InlineData("Rindersteak, in Streifen geschnitten")]
@@ -381,6 +378,22 @@ public sealed class OtherNamesOfKnownFoodsTests
     {
         Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile("rindersteak", raw)?.Histamine.Class);
         Assert.Equal(KnowledgeGap.None, Kb.GapOf("rindersteak", raw));
+    }
+
+    /// <summary>
+    /// A food behind "mit" is rated next to the meat. The fixture has no smoked ham or pickled onions, so they leave the
+    /// line open, exactly as they do next to a food that has no states at all.
+    /// </summary>
+    [Theory]
+    [InlineData("(mit Räucherspeck)")]
+    [InlineData("(mit geräuchertem Schinken)")]
+    [InlineData(", mit eingelegten Zwiebeln")]
+    public void StateOfAnUnratedFoodBehindMit_LeavesOnlyThatFoodOpen(string rest)
+    {
+        Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile("rindersteak", $"Rindersteak {rest}")?.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf("nudel", "Nudeln"));
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("nudel", $"Nudeln {rest}"));
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("rindersteak", $"Rindersteak {rest}"));
     }
 
     [Theory]
