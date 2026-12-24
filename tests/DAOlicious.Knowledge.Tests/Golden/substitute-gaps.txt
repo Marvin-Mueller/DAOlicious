@@ -81,16 +81,6 @@ Sorbitol klotzenbrot
 Sorbitol obstbrot
 Sorbitol schnitzbrot
 Sorbitol trockenfruechtebrot
-Fructose glutenfreies birnbrot
-Fructose glutenfreies birnenbrot
-Fructose glutenfreies fruechtebrot
-Fructose glutenfreies hutzelbrot
-Fructose glutenfreies kletzenbrot
-Sorbitol glutenfreies birnbrot
-Sorbitol glutenfreies birnenbrot
-Sorbitol glutenfreies fruechtebrot
-Sorbitol glutenfreies hutzelbrot
-Sorbitol glutenfreies kletzenbrot
 
 ## deliberate: The fish, shellfish or mollusc is the dish itself; a recipe without it is another recipe.
 Crustaceans butterkrebs
