@@ -19,11 +19,14 @@ public sealed partial class TraitMatcher
     /// hyphen (also a typographic one or an unspaced en dash) in the line: "+", "&amp;", a comma,
     /// a bracket, a number, a spaced dash.
     /// </summary>
-    private static List<int> LooseGaps(string written)
+    private static List<int> LooseGaps(string written) => GapsAt(LooseRegex(), written);
+
+    /// <summary>Positions of the spaces in the folded text that stand for a match of <paramref name="separator"/> in the line.</summary>
+    private static List<int> GapsAt(Regex separator, string written)
     {
         var gaps = new List<int>();
         var offset = 0;
-        foreach (var piece in LooseRegex().Split(written).Select(Fold).Where(p => p.Length > 0))
+        foreach (var piece in separator.Split(written).Select(Fold).Where(p => p.Length > 0))
         {
             offset += piece.Length;
             gaps.Add(offset);
