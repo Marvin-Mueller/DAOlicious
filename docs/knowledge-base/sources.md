@@ -344,7 +344,9 @@ food ("laktosefreie weiche butter"). A word with "-es" ("gewürfeltes") only des
 ("gewürfeltes, frisches Brot"); alone, or with a capital behind another food ("Zwiebeln, Gewürfeltes,
 frisches Brot"), it is a food with a gap. A beer named by its colour alone
 ("1 Flasche Helles", "Zwiebeln, Dunkles") is written out as "Helles Bier" first (`beer_names.py`),
-but "Mehl, helles", "Mehl (Type 550), vom Bäcker, Helles" and "Helles oder dunkles Mehl" are flour.
+but "Mehl, helles", "Mehl (Type 550), vom Bäcker, Helles", "Mehl, 500 g Helles" and "Helles oder dunkles
+Mehl" are flour: behind such a food only a beer measure or a bare number ("Brot, 1 Helles") starts a beer.
+"1 Flasche Helles, alkoholfrei" is "alkoholfreies helles bier".
 "laktosefrei", "vegan" and
 "pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
 zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
