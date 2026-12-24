@@ -152,16 +152,73 @@ public sealed partial class KnowledgeBase
         {
             Fixes = FixesOfPick(a, note),
         });
+        var ownLoads = LoadsOfSingleFoods(canonicalName, alternatives, rawText);
         List<LineFood> inFront = WithWord().IsMatch(alternatives[0]) ? [.. FoodsSideBySide(alternatives[0]).SkipLast(1)] : [];
         var swaps = known
             .SelectMany(a => SingleSubstitutions(a, a, context)
-                .Select(s => a == alternatives[0] ? s : LeavingOtherHistamine(s, inFront, _ => false)))
+                .Select(s => ownLoads.TryGetValue(a, out var own) ? InsteadOfTheChoice(s, own)
+                    : a == alternatives[0] ? s : LeavingOtherHistamine(s, inFront, _ => false)))
             .OfType<Substitution>()
             .Concat(HasMeatOnlyAsAWhole(canonicalName, alternatives) ? SingleSubstitutions(canonicalName, canonicalName, context) : [])
             .Where(s => !s.LabelCheck)
             .Select(s => s with { FromCanonical = canonicalName });
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
     }
+
+    /// <summary>
+    /// The load of each alternative when all of them are one plain food, else none. A food next to the choice ("Nudeln mit
+    /// Salami oder Schmand") or a note with a load of its own ("Gurken (mit Sellerie) oder Tomaten") may stay in the
+    /// dish whatever is picked, so such a line is not read as a plain choice.
+    /// </summary>
+    private Dictionary<string, IngredientLoad> LoadsOfSingleFoods(string canonicalName, string[] alternatives, string rawText)
+    {
+        var loads = new Dictionary<string, IngredientLoad>(StringComparer.Ordinal);
+        if (HasMeatOnlyAsAWhole(canonicalName, alternatives))
+        {
+            return loads;
+        }
+
+        foreach (var (alternative, note) in alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives)))
+        {
+            var own = SingleProfile(alternative, alternative)?.ToLoad() ?? IngredientLoad.Harmless;
+            var isPlain = Known(alternative)
+                && FoodsSideBySide(alternative).Count < 2
+                && FoodsInMedium(alternative, alternative).Count < 2
+                && !alternative.Contains(AddingWords.OptionalMark, StringComparison.Ordinal)
+                && (SingleProfile(alternative, note)?.ToLoad() ?? IngredientLoad.Harmless) == own;
+            if (!isPlain)
+            {
+                return [];
+            }
+
+            loads[alternative] = own;
+        }
+
+        return loads;
+    }
+
+    /// <summary>
+    /// A swap for one food of a plain choice is that food picked and then replaced: "Kochschinken" for "Salami oder Schmand"
+    /// brings neither the salami nor the sour cream. Like a pick it settles the whole line and leaves only what the
+    /// swap does not take from its own food. The cooked form of a food is rated by the line itself.
+    /// </summary>
+    private static Substitution InsteadOfTheChoice(Substitution swap, IngredientLoad own) =>
+        swap.Fixes is not { Cooks: false } fixes ? swap : swap with
+        {
+            Fixes = fixes with
+            {
+                Histamine = true,
+                Lactose = true,
+                Traits = ~FoodTraits.None,
+                KeptPollen = FoodTraits.None,
+                Brings = new IngredientLoad(
+                    fixes.Histamine ? ToleranceClass.WellTolerated : own.Histamine,
+                    !fixes.Histamine && own.FreshnessDependent,
+                    fixes.Lactose ? LactoseLoad.None : own.Lactose,
+                    own.Contains & ~fixes.RemovedTraits,
+                    own.MayContain & ~fixes.RemovedTraits).Combine(fixes.Brings ?? IngredientLoad.Harmless),
+            },
+        };
 
     /// <summary>
     /// Picking the gherkins of "Essiggurken (mit Sellerie) oder Tomaten" leaves the celery of their note in

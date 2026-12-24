@@ -1,0 +1,101 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>What stays in the dish when one food of a line with a choice is swapped.</summary>
+public class ChoiceSwapTests
+{
+    private const string SighiFixture = """
+        [
+          { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Salami", "canonical_name": "salami", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamine"], "freshness_dependent": false },
+          { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamine"], "freshness_dependent": false },
+          { "name": "Kochschinken", "canonical_name": "kochschinken", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Alkohol", "canonical_name": "alkohol", "category": "Beverages", "class": "Avoid", "mechanisms": ["DaoInhibitor"], "freshness_dependent": false },
+          { "name": "Walnuss", "canonical_name": "walnuss", "category": "Nuts", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Schmand", "canonical_name": "schmand", "category": "Dairy", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sellerie", "canonical_name": "sellerie", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Reis", "canonical_name": "reis", "category": "Cereals", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Salz", "canonical_name": "salz", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """;
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(
+        SighiProfileRepository.LoadFromJsonStrings(SighiFixture, "[]"));
+
+    private static readonly RecipeScorer Scorer = new(Kb, Kb);
+
+    private static FlaggedIngredient FlagFor(string canonical, string raw) =>
+        Assert.Single(Scorer.CollectFlags([new RecipeIngredient(raw, canonical, null, StructuralRole.Supporting, CookingContext.Any)]));
+
+    private static IngredientLoad? LeftBy(string swap, string canonical, string? raw = null) =>
+        FlagFor(canonical, raw ?? canonical).Alternatives?.FirstOrDefault(s => s.ToDisplay == swap)?.Remaining;
+
+    [Theory]
+    [InlineData("salami oder schmand", "Salami oder Schmand")]
+    [InlineData("schmand oder salami", "Schmand oder Salami")]
+    [InlineData("salami oder schmand", "100 g Salami (oder Schmand)")]
+    [InlineData("salami oder schmand oder tomate", "Salami oder Schmand oder Tomate")]
+    public void PlainChoice_SwapStandsForTheWholeLine(string canonical, string raw)
+    {
+        var left = LeftBy("Kochschinken", canonical, raw);
+
+        Assert.Equal(ToleranceClass.WellTolerated, left?.Histamine);
+        Assert.Equal(LactoseLoad.None, left?.Lactose);
+        Assert.Equal(FoodTraits.None, left!.AnyTraits & (FoodTraits.Milk | FoodTraits.Nightshades));
+    }
+
+    [Fact]
+    public void PlainChoice_SwapKeepsWhatItDoesNotTakeFromItsOwnFood()
+    {
+        var left = LeftBy("Laktosefreier Schmand", "salami oder schmand");
+
+        Assert.Equal(ToleranceClass.Uncertain, left?.Histamine);
+        Assert.Equal(LactoseLoad.None, left?.Lactose);
+        Assert.Equal(FoodTraits.Milk, left!.Contains);
+    }
+
+    [Theory]
+    [InlineData("salami oder schmand", "Salami (mit Sellerie) oder Schmand", FoodTraits.Celery)]
+    [InlineData("salami oder schmand", "Salami oder Schmand, mit Sellerie", FoodTraits.Celery)]
+    [InlineData("nudeln mit salami oder schmand", "Nudeln mit Salami oder Schmand", FoodTraits.Gluten)]
+    [InlineData("nudeln und salami oder schmand", "Nudeln und Salami oder Schmand", FoodTraits.Gluten)]
+    public void FoodNextToAChoice_StaysWhenAnotherIsSwapped(string canonical, string raw, FoodTraits stays) =>
+        Assert.All(
+            FlagFor(canonical, raw).Alternatives!.Where(s => s.ToDisplay is "Kochschinken" or "Hähnchenbrust"),
+            s => Assert.True(s.Remaining!.AnyTraits.HasFlag(stays)));
+
+    [Theory]
+    [InlineData("walnüsse mit oder ohne rotwein", "Macadamianüsse")]
+    [InlineData("walnüsse und/oder rotwein", "Macadamianüsse")]
+    [InlineData("walnüsse oder/und rotwein", "Macadamianüsse")]
+    [InlineData("reis oder walnüsse mit oder ohne rotwein", "Macadamianüsse")]
+    [InlineData("salami ohne haut mit tomate", "Hähnchenbrust")]
+    public void FoodThatMayBeInTheDishToo_KeepsItsHistamine(string canonical, string swap) =>
+        Assert.NotEqual(ToleranceClass.WellTolerated, (LeftBy(swap, canonical) ?? IngredientLoad.Harmless with { Histamine = ToleranceClass.Avoid }).Histamine);
+
+    [Theory]
+    [InlineData("salami mit oder ohne salz")]
+    [InlineData("salami mit oder ohne speck")]
+    [InlineData("reis oder salami mit oder ohne salz")]
+    [InlineData("speck und/oder salami")]
+    [InlineData("speck oder salami")]
+    public void SwapThatSuitsEveryFoodThatWarns_StillSettlesTheLine(string canonical) =>
+        Assert.Equal(ToleranceClass.WellTolerated, LeftBy("Kochschinken", canonical)?.Histamine);
+
+    [Fact]
+    public void PickNextToAnOptionalFood_IsNotRatedByTheOtherChoice() =>
+        Assert.Equal(ToleranceClass.WellTolerated, LeftBy("Reis", "reis oder salami mit oder ohne salz")?.Histamine);
+
+    [Theory]
+    [InlineData("tomate und/oder reis")]
+    [InlineData("reis und/oder tomate")]
+    [InlineData("tomate und / oder reis")]
+    [InlineData("tomate oder/und reis")]
+    public void AndOr_RatesEveryFood(string canonical) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
+
+    [Fact]
+    public void AndOr_NamesAFoodNobodyKnows() =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("blubber und/oder reis", "Blubber und/oder Reis"));
+}

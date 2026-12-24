@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -5,16 +6,24 @@ namespace DAOlicious.Knowledge;
 /// <summary>
 /// Lines that offer to leave something out ("Nudeln, evtl. ohne Knoblauch, in Sahnesauce"). Where the
 /// exclusion ends is a guess, so such a line is read without the offered part, which leaves nothing out, with a
-/// certain "ohne", and with one that ends at the next food. The strictest reading counts on every axis, so an offer
-/// never makes a line milder than the same line without it.
+/// certain "ohne", and with one that ends at the next food. "und/oder" is read as "und" too.
+/// The strictest reading counts on every axis, so an offer never makes a line milder than the same line without it.
 /// </summary>
 public sealed partial class KnowledgeBase
 {
     private static List<(string Name, string Line)> ReadingsOf(string canonicalName, string? rawText)
     {
         var line = rawText ?? string.Empty;
-        return [(canonicalName, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(canonicalName), line).Distinct()];
+        List<(string Name, string Line)> readings =
+            [(canonicalName, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(canonicalName), line).Distinct()];
+        // "Tomaten und/oder Reis" is looked up by its last food as long as nothing splits it. Both may be in the dish.
+        return AndOr().IsMatch(canonicalName)
+            ? [.. readings, .. readings.Select(r => (AndOr().Replace(r.Name, " und "), AndOr().Replace(r.Line, " und ")))]
+            : readings;
     }
+
+    [GeneratedRegex(@"\s+(?:und\s*/\s*oder|oder\s*/\s*und)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AndOr();
 
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)
     {
