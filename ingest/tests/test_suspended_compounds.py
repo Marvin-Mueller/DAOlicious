@@ -334,3 +334,48 @@ def test_the_shared_part_does_not_name_the_line_next_to_another_one() -> None:
         parsed, 0, 2, 1000.0, "Eintopf", "brühe angiessen.", [parsed.name, "hühnerbrühe"]
     )
     assert signals.step_mention_ratio == 0.0
+
+
+@pytest.mark.parametrize(
+    ("text", "written"),
+    [
+        ("Kicher- und grüne Erbsen", "Kichererbsen und grüne Erbsen"),
+        ("Kidney- oder weiße Bohnen", "Kidneybohnen oder weiße Bohnen"),
+        ("Kidney- und Kichererbsen", "Kidneybohnen und Kichererbsen"),
+        ("Kicher- und Kidneybohnen", "Kichererbsen und Kidneybohnen"),
+        ("kicher-/kidneybohnen", "kichererbsen oder kidneybohnen"),
+        ("Kicher-, Kidney- und weiße Bohnen", "Kichererbsen und Kidneybohnen und weiße Bohnen"),
+        ("Soja-, Kidney- und Kichererbsen", "Sojabohnen und Kidneybohnen und Kichererbsen"),
+        ("Kidney-, Kichererbsen und Mais", "Kidneybohnen, Kichererbsen und Mais"),
+        ("Kicher - und Kidneybohnen", "Kichererbsen und Kidneybohnen"),
+        ("Kidney- und Paprika", "Kidneybohnen und Paprika"),
+        ("Kicher- und Blumenkohl", "Kichererbsen und Blumenkohl"),
+        # Made of the pulse.
+        ("Kicher- und Erbsenmehl", "Kichererbsenmehl und Erbsenmehl"),
+        ("Kicher- und Kidneybohnenmus", "Kichererbsenmus und Kidneybohnenmus"),
+        # Other pulses that only another pulse explains.
+        ("Mungo- und Kichererbsen", "Mungobohnen und Kichererbsen"),
+        ("Zucker- und Buschbohnen", "Zuckererbsen und Buschbohnen"),
+        ("Zucker- und Kichererbsen", "Zuckererbsen und Kichererbsen"),
+        ("Soja- und Kichererbsenmehl", "Sojamehl und Kichererbsenmehl"),
+    ],
+)
+def test_a_shortened_pulse_keeps_its_own_name(text: str, written: str) -> None:
+    assert write_out(text) == written
+
+
+@pytest.mark.parametrize("text", ["Kicher-Erbsen", "Kidney-Bohnen", "Steak-and-Kidney-Pie"])
+def test_a_pulse_written_with_a_hyphen_stays(text: str) -> None:
+    assert write_out(text) == text
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("200 g Kicher- und grüne Erbsen", "kichererbsen und grüne erbsen"),
+        ("1 Dose Kidney- und Kichererbsen, abgetropft", "kidneybohnen und kichererbsen"),
+        ("200 g Kicher- bzw. grüne Erbsen", "kichererbsen oder grüne erbsen"),
+    ],
+)
+def test_a_line_names_both_pulses(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
