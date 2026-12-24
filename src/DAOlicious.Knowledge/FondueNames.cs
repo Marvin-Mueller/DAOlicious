@@ -23,9 +23,9 @@ internal static partial class FondueNames
     private const string Chinoise = @"(?:fondue[-\s]?(?:(?:à|a)[-\s]la[-\s])?chinoi(?:se|s)|(?:chinesische|asiatische)[sn]?\s(?:fleisch)?fondue)";
     private const string Bourguignonne = @"fondue[-\s]?(?:(?:à|a)[-\s]la[-\s])?(?:bourguignon(?:ne)?|bourgignon(?:ne)?|bourguignone|bourgignone)";
 
-    private const string NamedDish = $@"{Chinoise}|{Bourguignonne}|(?:br(?:ü|ue)h|fleisch|fett|(?:ö|oe)l)-?fondue";
+    private const string NamedDish = $"{Chinoise}|{Bourguignonne}|(?:br(?:ü|ue)h|fleisch|fett|(?:ö|oe)l)-?fondue";
 
-    private const string Broth = @"(?:br(?:ü|ue)he|bouillon)(?:-?(?:w(?:ü|ue)rfel|pulver|konzentrat|paste))?";
+    private const string Broth = "(?:br(?:ü|ue)he|bouillon)(?:-?(?:w(?:ü|ue)rfel|pulver|konzentrat|paste))?";
 
     private const string Animals =
         "rind(?:er|s|fleisch)?|kalb(?:s|fleisch|sfleisch)?|schwein(?:e|efleisch|s)?|lamm(?:fleisch)?|wild(?:fleisch)?|h(?:ä|ae)hnchen(?:fleisch)?|h(?:ü|ue)hner(?:fleisch)?|poulet(?:fleisch)?|puten(?:fleisch)?|truten(?:fleisch)?|gefl(?:ü|ue)gel(?:fleisch)?";
