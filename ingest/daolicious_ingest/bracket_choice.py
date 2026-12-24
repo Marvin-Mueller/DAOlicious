@@ -10,9 +10,9 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from daolicious_ingest.alternative_names import alternative_name
-from daolicious_ingest.amount_and_unit import take_amount
+from daolicious_ingest.alternative_names import alternative_name, food_behind_amount
 from daolicious_ingest.comma_lists import alternative_mark
+from daolicious_ingest.either_or import join_choice
 from daolicious_ingest.spellings import form_in_front
 
 _FILLER = r"(?:auch|stattdessen|alternativ|wahlweise|ersatzweise)"
@@ -37,10 +37,16 @@ _SIZES = r"kleine|gro(?:ss|ß)e|halbe|ganze"
 _SAME_FOOD_RE = re.compile(rf"(?:(?:{_SIZES})[mnrs]?\s+)+")
 # "weisse Schokolade" and "roter Kohl" are foods of their own.
 _SAME_ONION_RE = re.compile(rf"(?:(?:{_SIZES}|rote|wei(?:ss|ß)e|gelbe)[mnrs]?\s+)+")
-_ENDS_WITH_NUMBER_RE = re.compile(r"[\d½¼¾⅓⅔]\s*$")
-_OWN_AMOUNT_RE = re.compile(r"\s*[\d½¼¾⅓⅔]")
-# What is left of an amount that was read only in part: "x 400 g", "bis 2 EL", "à 400 ml".
-_MORE_AMOUNT_RE = re.compile(r"(?:x|à|a|bis|mal|zu|je)\s*[\d½¼¾⅓⅔]", re.IGNORECASE)
+_ENDS_WITH_NUMBER_RE = re.compile(
+    r"(?:[\d½¼¾⅓⅔]|\bein(?:e[nrs]?)?|\bzwei|\bdrei)\s*$", re.IGNORECASE
+)
+# "Butter / 80 ml Öl" and "Hefe bzw. 1 Pck. Trockenhefe" choose too; "1/2" does not.
+_JOINED_AMOUNT_RE = re.compile(
+    r"(\s+oder\s+|\s+(?:bzw\.?|beziehungsweise)\s+|(?<=[^\d\s])\s*/\s*(?=[\d½¼¾⅓⅔]))(?![^()]*\))",
+    re.IGNORECASE,
+)
+# "Hähnchen / 4 Personen": what is counted here is no food.
+_COUNTED_RE = re.compile(r"(?:Personen|Portionen|Stücke?|Stunden|Minuten)\b")
 
 
 def mark_alternatives(text: str, name_of: Callable[[str], str]) -> str:
@@ -83,26 +89,27 @@ def without_own_amounts(text: str, name_of: Callable[[str], str]) -> str:
     What the pack adds to the rating is read from the written line. An amount that is not read
     completely stays, and so does one that tells two equal foods apart ("Mais oder 1 Dose Mais").
     """
-    first, *others = _OR_RE.split(text)
-    parts = [first]
-    for other in others:
-        # "1 oder 2 Zwiebeln" and "Knoblauch, 1 oder 2 Zehen" leave the choice of the amount.
-        if _OWN_AMOUNT_RE.match(other) and not _ENDS_WITH_NUMBER_RE.search(parts[-1]):
-            food = _behind_amount(other)
-            is_same = food is not None and name_of(food) in map(name_of, parts)
-            parts.append(other if food is None or is_same else food)
-        else:
-            parts.append(other)
-    return " oder ".join(parts)
+    first, *others = _JOINED_AMOUNT_RE.split(text)
+    line, foods = first, [first]
+    for joiner, other in zip(others[::2], others[1::2], strict=True):
+        # "1 oder 2 Zwiebeln" and "Knoblauch, eine oder zwei Zehen" leave the choice of the amount.
+        food = None if _ENDS_WITH_NUMBER_RE.search(foods[-1]) else food_behind_amount(other)
+        is_or = _OR_RE.fullmatch(joiner) is not None
+        if food and (name_of(food) in map(name_of, foods) or not (is_or or _is_other(food, foods))):
+            food = None
+        line += f"{joiner if food is None else ' oder '}{food or other}"
+        foods.append(food or other)
+    return line
 
 
-def _behind_amount(text: str) -> str | None:
-    """The food behind the amount of *text*, or None when the amount is not read completely."""
-    food = take_amount(text.strip())[2]
-    amount = text.removesuffix(food)
-    # "405er Mehl" and "100 g/Person Tofu" go on right behind the number or the unit.
-    is_whole = food[:1].isalpha() and amount.endswith(" ") and not _MORE_AMOUNT_RE.match(food)
-    return food if is_whole else None
+def _is_other(food: str, foods: list[str]) -> bool:
+    """Whether "/" or "bzw." offers *food* instead: "Butter / 80 ml Öl", not "/ 3 oz"."""
+    names = [one.strip().lower() for one in (*foods, food)]
+    return (
+        food != food.lower()
+        and not _COUNTED_RE.match(food)
+        and join_choice(names) != " und ".join(names)
+    )
 
 
 def kept_choice(text: str) -> str:

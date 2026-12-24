@@ -11,6 +11,7 @@ from daolicious_ingest.alternative_notes import (
     says_no_food,
     without_opening,
 )
+from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, named_foods, names_one_food
@@ -21,12 +22,22 @@ _INNER_BRACKET_RE = re.compile(r"\s*\([^()]*\)")
 _ARTICLE = r"ein(?:e[mnrs]?)?\s+"
 _WORDED_AMOUNTS = (
     (re.compile(rf"{_ARTICLE}bisschen\s+", re.IGNORECASE), ""),
+    (
+        re.compile(
+            r"(?:die\s?)?(?:gleiche|selbe|entsprechende)\s+menge\s+(?:an\s+)?", re.IGNORECASE
+        ),
+        "",
+    ),
     (re.compile(rf"{_ARTICLE}halbe[nrs]?\s+", re.IGNORECASE), "1/2 "),
     (
         re.compile(
             rf"{_ARTICLE}(?:(?:gut|kräftig|ordentlich)e[nrs]?\s+)?(?!paar\b)", re.IGNORECASE
         ),
         "1 ",
+    ),
+    *(
+        (re.compile(rf"{word}\s+", re.IGNORECASE), f"{number} ")
+        for number, word in enumerate(("zwei", "drei", "vier", "fünf", "sechs"), start=2)
     ),
 )
 _NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
@@ -36,10 +47,20 @@ _AMOUNT_IN_FRONT_RE = re.compile(
     rf"{_NUMBER}\s*(?:bis|[-\u2013x\u00d7])\s*(?=\d)"
     rf"|{_NUMBER}\s+\w+\s+(?:à|zu(?:\s+je)?)\s+(?:(?:ca\.?|je)\s+)?(?=\d)"
     r"|etwas\s+(?!mehr\b|weniger\b|ander|ähnlich)"
-    rf"|(?:{_NUMBER}\s+)?(?:schluck|stückchen)\s+",
+    rf"|(?:{_NUMBER}\s+)?(?:schluck|stückchen|löffel)\s+",
+    re.IGNORECASE,
+)
+_CHOSEN_PACK_RE = re.compile(
+    r"(?<=\boder )(?P<count>\w+)(?=\s+(?:\w+\s+)?(?:dosen?|glas|gläser)\b)", re.IGNORECASE
+)
+# "1/2 Würfel (21 g) frische Hefe": the same amount once more, in front of the food.
+_AMOUNT_AGAIN_RE = re.compile(
+    rf"(?P<amount>{_NUMBER}\s*\w+\.?)\s*\(\s*(?:(?:ca\.?|etwa|à|je)\s*)?{_NUMBER}\s*\w{{0,8}}\.?\s*\)\s*",
     re.IGNORECASE,
 )
 _SPACED_FRACTION_RE = re.compile(r"(?<=\d)\s*/\s*(?=\d)")
+# What is left of an amount that was read only in part: "x 400 g", "bis 2 EL", "à 400 ml".
+_MORE_AMOUNT_RE = re.compile(r"(?:x|à|a|bis|mal|zu|je)\s*[\d½¼¾⅓⅔]", re.IGNORECASE)
 # Where the words about the food begin: "Kichererbsen | aus der Dose", "Schokolade | mit Nüssen".
 _BEHIND_FOOD_RE = re.compile(r"\s+(?=(?:aus|in|im|mit|vom|von|nach|ohne|am)\s)")
 # "1 ganz reife Tomate" is a food, unlike "(oder ganz)".
@@ -74,6 +95,29 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     if all(names_one_food(n) for n in names) or _is_described_food(text, name):
         return name
     return None
+
+
+def with_counted_packs(text: str) -> str:
+    """ "oder eine Dose Sellerie" as "oder 1 Dose Sellerie", which every rule on packs reads."""
+    return _CHOSEN_PACK_RE.sub(lambda pack: _with_number(f"{pack['count']} ").strip(), text)
+
+
+def food_behind_amount(text: str) -> str | None:
+    """ "etwa 80 ml Öl" and "zwei Esslöffel Öl" as "Öl".
+
+    None without an amount in front, when the amount is not read completely, and when no food
+    follows ("etwas mehr").
+    """
+    readable = strip_leading_noise(_with_number(text.strip()))
+    readable = _AMOUNT_AGAIN_RE.sub(r"\g<amount> ", readable, count=1)
+    readable = _without_half_read_amount(readable)
+    food = take_amount(readable)[2]
+    amount = readable.removesuffix(food)
+    # "405er Mehl" and "100 g/Person Tofu" go on right behind the number or the unit.
+    is_whole = food[:1].isalpha() and (not amount or amount.endswith(" "))
+    if food == text.strip() or not is_whole or _MORE_AMOUNT_RE.match(food):
+        return None
+    return None if food.lower().split()[0] in NOT_A_FOOD - _HOW_RIPE else food
 
 
 def _with_number(text: str) -> str:

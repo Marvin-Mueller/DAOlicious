@@ -163,9 +163,9 @@ def test_a_choice_with_words_about_it_is_named(line: str, name: str) -> None:
         ),
         ("Butter, oder besser Margarine, weich", "butter oder margarine"),
         ("Reis oder Butter und Salz, oder Öl", "reis oder butter und salz oder öl"),
+        ("Rahm oder 1 Dose à 400 ml Kokosmilch", "rahm oder kokosmilch"),
+        ("Butter oder 1 bis 2 EL Öl", "butter oder öl"),
         # An amount that is not read completely stays, and so does a pack that is the choice.
-        ("Rahm oder 1 Dose à 400 ml Kokosmilch", "rahm oder 1 dose à 400 ml kokosmilch"),
-        ("Butter oder 1 bis 2 EL Öl", "butter oder 1 bis 2 el öl"),
         ("Mehl oder 405er Mehl", "mehl oder 405er mehl"),
         ("Reis oder 100 g/Person Tofu", "reis oder 100 g/person tofu"),
         ("400 g Tomaten oder 1 Dose Tomaten", "tomaten oder 1 dose tomaten"),
@@ -176,6 +176,72 @@ def test_a_choice_without_a_bracket_keeps_its_state_and_drops_its_amount(
     line: str, name: str
 ) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [
+        "21 g",
+        "ca. 21 g",
+        "etwa 21 g",
+        "maximal 21 Gramm",
+        "je 21 g",
+        "2 x 21 g",
+        "1/2 Würfel (21 g)",
+        "ein halber Würfel",
+        "einen Würfel",
+        "zwei Esslöffel",
+        "1 Pkt.",
+        "etwas",
+        "ein paar Löffel",
+        "nach Belieben",
+        "die gleiche Menge",
+        "die entsprechende Menge",
+    ],
+)
+@pytest.mark.parametrize("joiner", [" oder ", " bzw. "])
+def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joiner: str) -> None:
+    line = f"Trockenhefe{joiner}{amount} frische Hefe"
+    assert parse_ingredient(line).name == "trockenhefe oder frische hefe"
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Butter / 80 ml Öl", "butter oder öl"),
+        ("Butter/80 ml Öl", "butter oder öl"),
+        ("Milch (oder die gleiche Menge Sojadrink)", "milch oder sojadrink"),
+        # A pickled vegetable reads like behind "1 Dose".
+        ("Reis oder eine Dose Sellerie, eingelegt", "reis und eingelegter sellerie"),
+        # No second food: another measure, a count, a type, seasonings used together.
+        ("Butter / 3 oz", "butter / 3 oz"),
+        ("Hähnchen / 4 Personen", "hähnchen / 4 personen"),
+        ("Mehl Type 405 / 550", "mehl type 405 / 550"),
+        ("Salz / 1 Prise Pfeffer", "salz / 1 prise pfeffer"),
+        ("Butter oder etwas mehr", "butter oder etwas mehr"),
+        ("Butter oder eine andere Sorte", "butter oder eine andere sorte"),
+        ("Mais oder etwa 1 Dose Mais", "mais oder etwa 1 dose mais"),
+        ("Zwiebeln eine oder zwei Stangen", "zwiebeln eine oder zwei stangen"),
+    ],
+)
+def test_only_a_second_food_loses_its_amount(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "amount", "unit", "name"),
+    [
+        ("etwa 200 g Mehl", 200, "g", "mehl"),
+        ("mindestens 150 Gramm Mehl", 150, "g", "mehl"),
+        ("1 Pkt. Hefe", 1, "packung", "hefe"),
+        ("mind. 60% Kakao", None, None, "mind. 60% kakao"),
+    ],
+)
+def test_a_rough_amount_in_front_of_the_line_is_read(
+    line: str, amount: float | None, unit: str | None, name: str
+) -> None:
+    parsed = parse_ingredient(line)
+    assert (parsed.amount, parsed.unit, parsed.name) == (amount, unit, name)
 
 
 @pytest.mark.parametrize(

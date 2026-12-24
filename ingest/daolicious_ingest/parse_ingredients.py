@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from itertools import chain
 
+from daolicious_ingest.alternative_names import with_counted_packs
 from daolicious_ingest.amount_and_unit import UNIT_RE, strip_leading_noise, take_amount
 from daolicious_ingest.bracket_choice import (
     bracket_alternative,
@@ -210,7 +211,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         alternative = " oder ".join(chain.from_iterable(per_food))
     else:
         alternative = bracket_alternative(remainder, name, _name_of) or ""
-    pickled = _pickled_line(written)
+    pickled = _pickled_line(with_counted_packs(written))
     if pickled and not (alternative and pickles_only_the_choice(remainder)):
         name = pickled
     elif listed:

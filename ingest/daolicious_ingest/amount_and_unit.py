@@ -13,7 +13,7 @@ from daolicious_ingest.line_amount import read_amount
 UNIT_PATTERNS: list[tuple[str, str]] = [
     # metric weight
     (r"kg", "kg"),
-    (r"g", "g"),
+    (r"g|Gramm", "g"),
     # metric volume
     (r"ml", "ml"),
     (r"dl", "dl"),
@@ -27,7 +27,7 @@ UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Dose[n]?", "dose"),
     (r"Prise[n]?", "prise"),
     # "Pack" too ("1 Pack Blätterteig"), but not the cabbage "Pack Choi" (_not_a_unit).
-    (r"Packung(?:en)?|Packs?|Pck\.?", "packung"),
+    (r"Packung(?:en)?|Packs?|Pck\.?|Pkt\.?", "packung"),
     (r"Becher", "becher"),
     (r"Bund", "bund"),
     (r"Zweig(?:lein|/e|e)?", "zweig"),
@@ -89,6 +89,8 @@ _LEADING_NOISE_RE = re.compile(
     # never as the start of a product name ("Leicht & Cremig").
     r"^(?:,\s*(?:gut|knapp|leicht|voll)(?=[\s,.]|$)"
     r"|(?:gut|knapp)\s+(?=\d)"
+    # Not "mind. 60% Kakao": the share belongs to the food.
+    r"|(?:etwa|ungef(?:ä|ae)hr|rund|maximal|max\.?|mindestens|mind\.?|jeweils)\s+(?=[\d½¼¾⅓⅔])(?!\d+\s*%)"
     r"|[,.;:/\s]+"
     r"|(?:etwas|einige|wenig|reichlich|ein\s+paar|ca\.?|circa|evtl\.?|eventuell|n\.\s*b\.?|nach\s+belieben)(?=[\s,.]|$)"
     r"|(?:gestr\.?|gestrichen(?:e|er|es)?|geh(?:ä|ae)uft(?:e|er|es)?)(?=[\s,.]|$)"
