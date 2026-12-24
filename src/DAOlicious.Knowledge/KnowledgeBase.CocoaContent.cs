@@ -15,15 +15,10 @@ public sealed partial class KnowledgeBase
     private static bool IsContentOfAChocolate(string text, Match cocoa)
     {
         var before = text[..cocoa.Index];
-        var bracket = before.LastIndexOf('(');
-        if (bracket > before.LastIndexOf(')') && !JoinedCocoa().IsMatch(before[(bracket + 1)..]))
-        {
-            return true;
-        }
-
-        return ChocolateWord().Matches(before) is { Count: > 0 } chocolates
-            ? !JoinedCocoa().IsMatch(BracketRegex().Replace(before[(chocolates[^1].Index + chocolates[^1].Length)..], " "))
-            : ChocolateNext().IsMatch(text[(cocoa.Index + cocoa.Length)..]);
+        return (OpenBracket().Match(before) is { Success: true } bracket && !JoinedCocoa().IsMatch(bracket.Groups["inside"].Value))
+            || (ChocolateWord().Matches(before) is { Count: > 0 } chocolates
+                ? !JoinedCocoa().IsMatch(BracketRegex().Replace(before[(chocolates[^1].Index + chocolates[^1].Length)..], " "))
+                : ChocolateNext().IsMatch(text[(cocoa.Index + cocoa.Length)..]));
     }
 
     /// <summary>
@@ -44,6 +39,9 @@ public sealed partial class KnowledgeBase
            |\b(?:etwas|wenig|prise|msp|messerspitze|schuss|löffel|extra|zusätzlich))\b\.?(?:(?!\bmit\b)[^,;(])*$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex JoinedCocoa();
+
+    [GeneratedRegex(@"\((?<inside>[^()]*)$", RegexOptions.CultureInvariant)]
+    private static partial Regex OpenBracket();
 
     [GeneratedRegex(@"\([^()]*\)", RegexOptions.CultureInvariant)]
     private static partial Regex BracketRegex();

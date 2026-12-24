@@ -60,7 +60,9 @@ public sealed partial class KnowledgeBase
 
     /// <summary>"Hirse Gekocht", but not "Hirse Geschnetzeltes": with an ending and a capital the word is a noun.</summary>
     private static bool IsStateWithACapital(string word) =>
+#pragma warning disable CA1308 // the preparation words are lower case by design
         PreparationWords.Split(word.ToLowerInvariant()).Food.Length == 0;
+#pragma warning restore CA1308
 
     [GeneratedRegex(@"(?:hirse|buchweizen|kasc?ha)(?<tail>\p{L}*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex GrainWord();
