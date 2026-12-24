@@ -16,16 +16,10 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class HouseholdRegistryTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-households-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-households-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     /// <summary>Every store a household holds, by its type.</summary>
     public static TheoryData<string> StoreProperties() =>

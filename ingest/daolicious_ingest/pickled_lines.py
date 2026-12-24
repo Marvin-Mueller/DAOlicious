@@ -11,8 +11,10 @@ from collections.abc import Callable
 
 from daolicious_ingest.comma_lists import listed_foods
 from daolicious_ingest.left_out_words import with_left_out
-from daolicious_ingest.pickled_vegetables import (
+from daolicious_ingest.pickled_patterns import (
     HOW_PICKLED_RE,
+)
+from daolicious_ingest.pickled_vegetables import (
     is_understood,
     pickle_in_a_list,
 )

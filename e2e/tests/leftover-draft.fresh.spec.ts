@@ -4,9 +4,6 @@ import { test, expect, expectNoHorizontalScroll, openSavedRecipe, rowsText } fro
 // offers "Rezept daraus entwerfen". scripts/e2e.sh gives the fresh household a fixed model
 // answer (e2e/fixtures/generated-draft.json): the reading job runs for real, no request leaves.
 test('Ich habe noch: nothing fits, draft a recipe, check it and save it', { tag: '@ingest' }, async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   const draft = page.locator('form.leftover-draft');
@@ -33,5 +30,4 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', { tag:
   await expect(page).toHaveURL(/[?&]deleted=/);
   await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
-  expect(errors).toEqual([]);
 });

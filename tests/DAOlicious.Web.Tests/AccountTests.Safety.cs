@@ -16,7 +16,7 @@ public sealed partial class AccountTests
         await using var factory = new HostedFactory(_dir);
         await using var hosted = factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
         using var client = hosted.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var antiforgery = await AntiforgeryTokenAsync(client, "/sign-in");
+        var antiforgery = KeyValuePair.Create(PageForm.TokenField, await client.TokenAsync("/sign-in"));
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("dao:geheim")));
 

@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>The privacy notice renders every section and is reachable from Help and tours.</summary>
 public sealed class PrivacyPageTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-privacy-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-privacy-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -23,10 +23,7 @@ public sealed class PrivacyPageTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]

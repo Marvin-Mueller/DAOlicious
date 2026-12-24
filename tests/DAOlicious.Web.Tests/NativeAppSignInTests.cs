@@ -19,7 +19,7 @@ namespace DAOlicious.Web.Tests;
 /// The native app's sign-in against the real server, with a passkey made in the test in place
 /// of the system's dialog: which origins count, and the files that name the app.
 /// </summary>
-public sealed partial class NativeAppSignInTests : IDisposable
+public sealed class NativeAppSignInTests : IDisposable
 {
     private const string Site = "https://dao.test";
     private const string Fingerprint =
@@ -27,7 +27,7 @@ public sealed partial class NativeAppSignInTests : IDisposable
     private static readonly string AndroidOrigin = "android:apk-key-hash:"
         + Base64Url.EncodeToString(Convert.FromHexString(Fingerprint.Replace(":", "", StringComparison.Ordinal)));
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-appsignin-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-appsignin-");
 
     public NativeAppSignInTests()
     {
@@ -38,7 +38,7 @@ public sealed partial class NativeAppSignInTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     public static TheoryData<string, SignInOutcome> Origins() => new()
@@ -104,11 +104,11 @@ public sealed partial class NativeAppSignInTests : IDisposable
         using var passkey = new TestPasskey(origin);
         passkey.AddAccount(factory.Services.GetRequiredService<AccountStore>());
         var page = await http.GetStringAsync(new Uri("/sign-in", UriKind.Relative));
-        var token = AntiforgeryField().Match(page).Groups[1].Value;
+        var token = PageForm.TokenIn(page);
         using var options = await http.PostAsync(new Uri("/account/sign-in/options", UriKind.Relative), content: null);
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = token,
+            [PageForm.TokenField] = token,
             ["credential"] = await passkey.AssertAsync(await options.Content.ReadAsStringAsync()),
         });
         using var request = new HttpRequestMessage(HttpMethod.Post, "/account/sign-in") { Content = form };
@@ -157,9 +157,6 @@ public sealed partial class NativeAppSignInTests : IDisposable
 
         Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
     }
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
-    private static partial Regex AntiforgeryField();
 
     private sealed class Factory(string dir, string? certificate = null, string? team = null) : WebApplicationFactory<Program>
     {

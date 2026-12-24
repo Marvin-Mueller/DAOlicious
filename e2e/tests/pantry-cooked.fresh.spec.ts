@@ -4,9 +4,6 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // screen lists what the recipe used from home; a tick on "Leer" and "Speichern" takes it out.
 // Fresh household (*.fresh.spec.ts): the shared demo household's pantry changes in other specs.
 test('After cooking: what is used up leaves "At home"', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/shopping/pantry');
   await page.locator('#pantry-add-name').fill('Kartoffeln');
   await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
@@ -37,5 +34,4 @@ test('After cooking: what is used up leaves "At home"', async ({ page }) => {
 
   await page.goto('/shopping/pantry');
   await expect(page.getByRole('button', { name: /^Kartoffeln: / })).toHaveCount(0);
-  expect(errors).toEqual([]);
 });

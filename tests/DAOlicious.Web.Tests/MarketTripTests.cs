@@ -13,16 +13,10 @@ public sealed class MarketTripTests : IDisposable
 
     private static readonly MarketHours[] SundayOnly = [new(6, "09:00", "12:00")];
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-trip-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-trip-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static Market M(string id, int? distance, IReadOnlyList<MarketHours>? hours, string? name = null) =>
         new(id, "migros", name ?? id, "", "", 47.0, 8.0, distance, Hours: hours, HoursComplete: hours is not null);

@@ -15,7 +15,7 @@ namespace DAOlicious.Web.Tests;
 public sealed class EasterEggTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 6);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-eggs-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-eggs-");
     private readonly ManualTimeProvider _time = new();
     private readonly DiaryStore _diary;
     private readonly ProfileTestFactory _base;
@@ -40,10 +40,7 @@ public sealed class EasterEggTests : IDisposable
         _client.Dispose();
         _factory.Dispose();
         _base.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private static DateOnly Utc(DateTimeOffset at) => DateOnly.FromDateTime(at.UtcDateTime);

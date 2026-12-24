@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, afterPost, removeMeal } from './fixtures';
+import { test, expect, afterPost, removeMeal, addOwnLine } from './fixtures';
 import { cookForStandard } from './cook-for';
 import { formPost } from './diary-person';
 
@@ -76,8 +76,7 @@ test('The open count of the shopping list rolls after a tick, not on load', asyn
   await page.goto('/shopping');
   const items = [1, 2, 3].map(n => `Rolltest ${n} ${Date.now()}`);
   for (const item of items) {
-    await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, item);
   }
   await page.reload();
   await settled(page);

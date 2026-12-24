@@ -26,7 +26,7 @@ public sealed class AppApiSyncTests : IDisposable
         Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
     };
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-appsync-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-appsync-");
     private readonly FakeRecipeQuery _query = new();
 
     public AppApiSyncTests()
@@ -39,7 +39,7 @@ public sealed class AppApiSyncTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

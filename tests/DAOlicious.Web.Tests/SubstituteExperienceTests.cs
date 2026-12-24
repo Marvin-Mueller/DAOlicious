@@ -23,7 +23,7 @@ public sealed class SubstituteExperienceTests : IDisposable
         Remaining: new LoadDto("WellTolerated", false, "None", [], []),
         ToDisplayNames: new Dictionary<string, string> { ["en"] = "Oat cream" });
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-swap-worked-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-swap-worked-");
     private readonly SubstituteExperienceStore _store;
 
     public SubstituteExperienceTests()
@@ -33,13 +33,7 @@ public sealed class SubstituteExperienceTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static RecipeDetail Gratin(string id = "gratin") => new(
         id, "Kartoffelgratin", "manual", Verdict.Yellow, false,

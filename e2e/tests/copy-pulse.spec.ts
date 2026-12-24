@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, afterPost } from './fixtures';
+import { test, expect, addOwnLine } from './fixtures';
 
 // A copy button pulses and its status line fades in on every copy (js/app.js, css/motion.css),
 // and only then: a sheet that is closed and opened again must stay still.
@@ -29,8 +29,7 @@ test('Every copy pulses once, and opening the sheet again does not', async ({ pa
   const starts = await watchPulses(page);
   const item = `Kopiertest ${Date.now()}`;
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, item);
 
   const sheet = page.locator('#share');
   const copy = sheet.getByRole('button', { name: 'Text kopieren' });

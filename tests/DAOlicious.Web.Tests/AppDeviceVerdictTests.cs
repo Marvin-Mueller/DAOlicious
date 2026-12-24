@@ -19,7 +19,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class AppDeviceVerdictTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-appdevice-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-appdevice-");
     private readonly FakeRecipeQuery _query = new();
 
     public AppDeviceVerdictTests()
@@ -36,7 +36,7 @@ public sealed class AppDeviceVerdictTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

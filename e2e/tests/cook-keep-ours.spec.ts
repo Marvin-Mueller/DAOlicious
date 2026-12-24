@@ -8,9 +8,6 @@ import { test, expect, expectNoHorizontalScroll, rowsText } from './fixtures';
 const cook = '/recipe/yellow-pasta-cremefraiche/cook';
 
 test('The last cooking screen opens the edit page with the substitutes in place', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   // As written: nothing to keep.
   await page.goto('/recipe/yellow-pasta-cremefraiche/edit');
   const plain = await rowsText(page, 'Ingredient');
@@ -36,7 +33,6 @@ test('The last cooking screen opens the edit page with the substitutes in place'
   await page.getByRole('link', { name: 'Abbrechen' }).click();
   await expect(page).toHaveURL(/\/recipe\/yellow-pasta-cremefraiche$/);
   await expect(page.locator('details.recipe__own-delete')).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 test('Cooking a recipe as written offers nothing to keep', async ({ page }) => {
