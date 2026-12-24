@@ -16,7 +16,12 @@ _FOOD_WITH_NOTE_RE = re.compile(
 _STEP_RE = re.compile(r"\s*(?:[,;/]|\bund\b|&|\+)\s*", re.IGNORECASE)
 # "z. B. geräuchert": the recipe means this form.
 _ADVICE_RE = re.compile(
-    r"(?:z\.?\s*b\.?|zum beispiel|am besten|vorzugsweise|gerne?|bereits|schon|fertig)\s+",
+    r"(?:z\.?\s*b\.?|zum beispiel|am (?:besten|liebsten)|vorzugsweise|m(?:ö|oe)glichst|idealerweise"
+    r"|gerne?|bereits|schon|fertig)\s+",
+    re.IGNORECASE,
+)
+_SMOKED_OVER_RE = re.compile(
+    r"(?:(?:ü|ue)ber|auf|mit|im|in)\s+(?:\w+\s+)?[\w-]*(?:holz|sp(?:ä|ae)nen|rauch|heu|ofen)\s+(?=ger(?:ä|ae)uchert)",
     re.IGNORECASE,
 )
 # In front of the form: takes it back, leaves it to the cook or says it of another food
@@ -61,28 +66,37 @@ def _keeps(before: str) -> bool:
     return all(_BEFORE_KEEPING_SALT_RE.fullmatch(step) for step in _STEP_RE.split(before))
 
 
-def _named(match: re.Match[str]) -> str:
-    note = (match["round"] or match["square"] or "").strip()
+def kept_name(food: str, note: str, before: str, behind: str) -> str | None:
+    """The name of ``food`` when ``note`` says how it is kept, or None.
+
+    ``before`` and ``behind`` are what the line says around the food and its note.
+    """
     if (
         _PLANT_NOTE_RE.search(note)
         or names_a_second_pickle(note)
-        or _PLANT_IN_FRONT_RE.search(match.string[: match.start()])
-        or _PLANT_BEHIND_RE.match(match.string, match.end())
+        or _PLANT_IN_FRONT_RE.search(before)
+        or _PLANT_BEHIND_RE.match(behind)
     ):
-        return match[0]
+        return None
     for step in _STEP_RE.finditer(f",{note}"):
         rest = f",{note}"[step.end() :]
-        before = note[: len(note) - len(rest)]
-        if _OPEN_NOTE_RE.search(before):
+        said = note[: len(note) - len(rest)]
+        if _OPEN_NOTE_RE.search(said):
             break
-        if _SALTED_RE.match(rest) and (is_seasoned_or_cooked(note) or not _keeps(before)):
+        if _SALTED_RE.match(rest) and (is_seasoned_or_cooked(note) or not _keeps(said)):
             continue
-        line = f"{match['food']}, {_ADVICE_RE.sub('', rest, count=1)}"
+        line = f"{food}, {_SMOKED_OVER_RE.sub('', _ADVICE_RE.sub('', rest, count=1), count=1)}"
         # The rest of the note is dropped: a food in there must not leave a milder name.
-        soaking = says_only_soaked(note, match.string[match.end() :])
+        soaking = says_only_soaked(note, behind)
         if (named := form_in_front(line, soaking=soaking)) != line:
-            return _spelled_like(match["food"], named)
-    return match[0]
+            return _spelled_like(food, named)
+    return None
+
+
+def _named(match: re.Match[str]) -> str:
+    note = (match["round"] or match["square"] or "").strip()
+    before, behind = match.string[: match.start()], match.string[match.end() :]
+    return kept_name(match["food"], note, before, behind) or match[0]
 
 
 def forms_out_of_brackets(text: str) -> str:

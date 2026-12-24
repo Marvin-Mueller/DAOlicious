@@ -55,13 +55,13 @@ public sealed partial class SighiProfileRepository
         ("anchovi", "sardelle"),
         ("rollmops", "marinierte fische"),
         ("bismarck", "marinierte fische"),
-        ("stockfisch", "getrocknete fische"),
-        ("klippfisch", "getrocknete fische"),
-        ("bacalao", "getrocknete fische"),
-        ("baccala", "getrocknete fische"),
-        ("baccalà", "getrocknete fische"),
-        ("bonitoflocken", "getrocknete fische"),
-        ("dashi", "getrocknete fische"),
+        ("stockfisch", DriedFishKey),
+        ("klippfisch", DriedFishKey),
+        ("bacalao", DriedFishKey),
+        ("baccala", DriedFishKey),
+        ("baccalà", DriedFishKey),
+        ("bonitoflocken", DriedFishKey),
+        ("dashi", DriedFishKey),
         ("fischstäbchen", "tiefgekühlter fisch"),
         ("fischstaebchen", "tiefgekühlter fisch"),
         ("worcester", "fischsauce"),
@@ -78,7 +78,7 @@ public sealed partial class SighiProfileRepository
         (ForeignFishStock(), StockKey),
         (ForeignBreadedFish(), "tiefgekühlter fisch"),
         (ForeignPickledFish(), "fische in essig"),
-        (ForeignDriedFish(), "getrocknete fische"),
+        (ForeignDriedFish(), DriedFishKey),
         (ForeignSaltedFish(), CuredFishKey),
         (Kippers(), SmokedFishKey),
         (SmokedHaddock(), SmokedFishKey),
@@ -118,6 +118,33 @@ public sealed partial class SighiProfileRepository
     [GeneratedRegex(@"(?<!un)gebeizt|beizlachs|\bgrav(?:(?:ed|ad)\b|(?:ed|ad)? ?(?:lachs|lax))")]
     private static partial Regex CuredFish();
 
+    /// <summary>"Getrockneter Kabeljau", "luftgetrocknete Forelle": inflected, the word stands in front of the fish.</summary>
+    [GeneratedRegex(@"^(?:luft|sonnen|gefrier)?ge(?:trocknet|dörrt|doerrt)(?<ending>e[rsnm]?)?$")]
+    private static partial Regex Dried();
+
+    private const string DriedFishKey = "getrocknete fische";
+
+    /// <summary>
+    /// Whether the fish itself is dried ("getrockneter Kabeljau", "Kabeljau getrocknet"), not what goes with it
+    /// ("Lachs mit getrockneten Tomaten"). A fish the list does not name counts only when nothing else is named.
+    /// </summary>
+    private bool IsDriedFish(string[] words)
+    {
+        for (var i = 0; i < words.Length; i++)
+        {
+            if (Dried().Match(words[i]) is { Success: true } dried)
+            {
+                var fish = dried.Groups["ending"].Success ? i + 1 : i - 1;
+                if (fish >= 0 && fish < words.Length && (words.Length == 2 || ListedFishKey(words[fish]) is not null))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Cured fish is listed as salted fish.</summary>
     private const string CuredFishKey = "gesalzene fische";
 
@@ -134,7 +161,7 @@ public sealed partial class SighiProfileRepository
     /// <summary>
     /// Histamine profile of an ingredient that certainly contains fish: fish stock → the broth
     /// entry; preserved products → their generic entry ("Matjes", "Graved Lachs" → salted fish,
-    /// "Fischkonserve" → canned fish); smoked fish → the smoked entry; otherwise the listed fish in the name, with
+    /// "Fischkonserve" → canned fish); smoked and dried fish → the smoked and the dried entry; otherwise the listed fish in the name, with
     /// the cut and plural or linking forms stripped ("Makrelenfilets" → "Makrele") or as what a
     /// dish is made of ("Thonsalat" → "Thunfisch"), the strictest when it names several; otherwise, if
     /// the head is a cut or unknown, the entry for fresh fish from the shop. null when none of
@@ -157,6 +184,7 @@ public sealed partial class SighiProfileRepository
             : PreservedFishKey(name)
                 ?? (CuredFish().IsMatch(name) ? CuredFishKey : null)
                 ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
+                ?? (IsDriedFish(words) ? DriedFishKey : null)
                 ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>()
                     .Concat(FishOfTwoWords(name)).MinBy(k => _sighiIndex[k].ParsedClass)
                 ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);

@@ -49,6 +49,7 @@ from daolicious_ingest.pickled_vegetables import (
 )
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
+from daolicious_ingest.state_behind import state_to_its_food
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
 
 # The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
@@ -196,7 +197,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     written = remainder
     joined = joined_with_und(written)
     remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
-    remainder = without_own_amounts(remainder, _name_of)
+    remainder = state_to_its_food(without_own_amounts(remainder, _name_of))
 
     # 2. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and

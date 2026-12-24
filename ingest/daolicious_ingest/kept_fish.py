@@ -1,4 +1,4 @@
-"""Smoked, cured and salted fish: the fish it can be said of, and when salt is only seasoning."""
+"""Smoked, cured, salted and dried fish: the fish it can be said of, and when salt is only seasoning."""
 
 import re
 
@@ -33,7 +33,7 @@ FISH_ENDINGS: tuple[tuple[str, str], ...] = (
 )  # fmt: skip
 # "Räucherlachs (geräuchert)" and "Salzhering, gesalzen" say it already.
 _KEPT_IN_NAME_RE = re.compile(r"r(?:ä|ae)ucher|rauch|salz|beiz|grav")
-_FISH_METHODS = frozenset({"geräuchert", "gebeizt", "gesalzen"})
+_FISH_METHODS = frozenset({"geräuchert", "gebeizt", "gesalzen", "getrocknet", "gedörrt"})
 KEPT_FISH_WORDS = frozenset(
     f"{method}{ending}" for method in _FISH_METHODS for ending in ("e", "er")
 )
