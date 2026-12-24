@@ -21,10 +21,10 @@ public class HeadFirstSwapTests
         new IntoleranceSettings(false, false, true) with { Avoid = traits };
 
     [Theory]
-    [InlineData("quark mit butter", "200 g Quark mit Butter", "Pflanzliche Quark-Alternative")]
-    [InlineData("butter mit quark", "200 g Butter mit Quark", "Pflanzenbutter (Block)")]
+    [InlineData("quark mit butter", "200 g Quark mit Butter", null)]
+    [InlineData("butter mit quark", "200 g Butter mit Quark", null)]
     [InlineData("quark", "200 g Quark (mit Butter)", "Pflanzliche Quark-Alternative")]
-    public void MilkInBothFoods_SwapsTheFoodInFront(string canonical, string raw, string expected) =>
+    public void MilkInBothFoods_IsNotSettledByOneSwap(string canonical, string raw, string? expected) =>
         Assert.Equal(expected, ChosenFor(canonical, raw, Avoiding(FoodTraits.Milk)));
 
     /// <summary>Only where the swap in front settles the whole line; for two foods with gluten see GrainsSideBySideTests.</summary>

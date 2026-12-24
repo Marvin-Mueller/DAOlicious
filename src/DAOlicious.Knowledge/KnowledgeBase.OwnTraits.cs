@@ -37,7 +37,9 @@ public sealed partial class KnowledgeBase
         var rest = foods
             .Where(f => !replaced.Contains(f) && !IsNoFurtherFood(f.Name)
                 && !(isOneFood && replaced.Exists(r => IsKindOf(f, r) || IsKindOf(r, f))))
-            .Select(f => SingleProfile(f.Name, f.Text)?.ToLoad())
+            .Select(f => PurposeBehind().Replace(f.Name, string.Empty) is var name && name == f.Name
+                ? SingleProfile(f.Name, f.Text)?.ToLoad()
+                : SingleProfile(name, name)?.ToLoad())
             .OfType<IngredientLoad>()
             .Aggregate(FoodTraits.None, (all, load) => all | load.AnyTraits);
         var left = fixes with { Traits = fixes.Traits & ~(rest & ~SettledElsewhere) };
@@ -67,4 +69,8 @@ public sealed partial class KnowledgeBase
     /// <summary>"Milch, für den Milchreis": the parser joins what the food is for with "und".</summary>
     [GeneratedRegex(@"^(?:für|fürs|zum|zur|als|nach|statt|anstatt|anstelle|oder)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PurposeInFront();
+
+    /// <summary>"Mehl für den Hefeteig mit Milch": what the flour is for brings nothing.</summary>
+    [GeneratedRegex(@"\s(?:für|fürs|zum|zur)\s.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PurposeBehind();
 }

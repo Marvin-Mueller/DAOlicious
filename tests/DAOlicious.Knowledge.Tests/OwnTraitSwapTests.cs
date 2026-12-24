@@ -43,6 +43,7 @@ public class OwnTraitSwapTests
     [InlineData("wein und weißwein", "250 ml Wein, Weißwein", FoodTraits.Alcohol)]
     [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter", FoodTraits.Milk)]
     [InlineData("milch und für den milchreis", "250 ml Milch, für den Milchreis", FoodTraits.Milk)]
+    [InlineData("mehl für den hefeteig mit milch", "Mehl für den Hefeteig mit Milch", FoodTraits.Milk)]
     [InlineData("butter und butter", "Butter und Butter", FoodTraits.Milk)]
     [InlineData("sojasauce mit weizen", "2 EL Sojasauce mit Weizen", FoodTraits.Gluten)]
     [InlineData("brot mit gerste", "Brot mit Gerste", FoodTraits.Gluten)]
@@ -50,11 +51,12 @@ public class OwnTraitSwapTests
     public void OneFoodNamedTwice_KeepsItsSwap(string canonical, string raw, FoodTraits avoided) =>
         Assert.NotNull(ChosenFor(canonical, raw, avoided));
 
+    /// <summary>The swap for the person; "check the label" is none.</summary>
     private static Substitution? ChosenFor(string canonical, string raw, FoodTraits avoided)
     {
         var settings = new IntoleranceSettings(false, false, true) with { Avoid = avoided };
         var line = new RecipeIngredient(raw, canonical, null, StructuralRole.Supporting, CookingContext.Any);
         var flag = new RecipeScorer(Kb, Kb).Score([line], settings).Flags.Single();
-        return VerdictRule.ChooseSubstitution(flag, [settings]);
+        return VerdictRule.ChooseSubstitution(flag, [settings]) is { LabelCheck: false } swap ? swap : null;
     }
 }
