@@ -44,7 +44,7 @@ public sealed partial class KnowledgeBase
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
-            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, a, match), match, line)))
+            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, LeavingOtherLactose(e, a, match), match), match, line)))
             .Where(x => !IsFreedInLine(x.Entry, x.Swap, match) && !IsGrainOfADish(x.Entry, canonicalName, line)
                 && (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
@@ -88,6 +88,8 @@ public sealed partial class KnowledgeBase
                 .OfType<Substitution>()
                 .Select(s => KeepingOtherPollen(s, sideBySide, f => IsItsFood(s, f)))];
         }
+
+        curated = IsLactoseFreeInLine(canonicalName, match) ? [.. curated.Select(LeavingLactose).OfType<Substitution>()] : curated;
 
         List<Substitution> candidates = [.. curated
             .Where(s => !IsMeatForPlantProduct(s, match))

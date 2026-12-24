@@ -182,7 +182,7 @@
 @media (prefers-contrast: more) { .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* Paper buttons on a glass sheet would melt into its tint: they take the raised surface
    and a hairline instead (like on the soft today card). */
-.sheet .btn--secondary { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); }
+.sheet .btn--secondary { background: var(--color-surface); box-shadow: var(--ring-line) var(--color-line); }
 
 /* A toast with an action ("Rückgängig") is a glass pill (prototype). Its words are --color-text
    and the action is ink; what kind of message it is says the icon on its opaque chip, because

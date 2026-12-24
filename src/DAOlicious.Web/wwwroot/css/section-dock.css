@@ -55,9 +55,9 @@ body:has([data-section-dock]) .notice--toast {
 .section-dock {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: calc(var(--space-3) / 2);
     min-height: var(--dock-h);
-    padding-inline: 6px;
+    padding-inline: calc(var(--space-3) / 2);
 }
 
 /* Every action is a pill of its own, a thumb high: cooking filled in ink, the others soft. */

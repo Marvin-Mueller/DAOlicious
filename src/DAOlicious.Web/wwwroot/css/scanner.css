@@ -20,7 +20,7 @@
     inset: 32% 12%;
     border: 2px solid var(--color-on-media);
     border-radius: var(--radius-small);
-    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-media) 45%, transparent);
+    box-shadow: var(--ring-dim) color-mix(in srgb, var(--color-media) 45%, transparent);
 }
 .scan-view__hint {
     position: absolute;

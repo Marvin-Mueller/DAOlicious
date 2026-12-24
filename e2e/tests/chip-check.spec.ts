@@ -75,3 +75,20 @@ test('A checkbox chip draws its check mark on the change, not when the focus mov
   await expect(chip).not.toHaveAttribute('data-instant-just');
   expect(await draws()).toBe(1);
 });
+
+test('A chip hidden while its check mark draws stays still when it is shown again', async ({ page }) => {
+  const draws = await watchDrawing(page);
+  await page.goto('/profile/person/new');
+  await openPersonSheet(page, 'allergies');
+  const chip = page.locator('label.chip:has(input[name="avoid"])').filter({ visible: true }).first();
+  await chip.click();
+  await expect.poll(draws).toBe(1);
+  await expect(chip).toHaveAttribute('data-instant-just');
+
+  const element = (await chip.elementHandle())!;
+  await element.evaluate(el => { (el as HTMLElement).style.display = 'none'; });
+  await expect.poll(() => element.evaluate(el => el.hasAttribute('data-instant-just'))).toBe(false);
+  await element.evaluate(el => { (el as HTMLElement).style.display = ''; });
+  await expect(chip.locator('.chip__check')).toBeVisible();
+  expect(await draws()).toBe(1);
+});

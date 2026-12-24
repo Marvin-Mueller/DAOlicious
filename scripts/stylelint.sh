@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Design-token lint for all CSS (config: .stylelintrc.json, see docs/design/README.md,
-# "Enforcement"). Colours, font sizes and weights, font families, radii, z-index and
-# transition durations must come from css/tokens.css; tokens.css itself and vendored
+# "Enforcement"). Colours, font sizes and weights, font families, radii, z-index, spacing,
+# box shadows and animation times must come from css/tokens.css; tokens.css itself and vendored
 # libraries (wwwroot/lib) are exempt. A real exception gets
 # `/* stylelint-disable-next-line <rule> -- reason */`.
 set -euo pipefail
