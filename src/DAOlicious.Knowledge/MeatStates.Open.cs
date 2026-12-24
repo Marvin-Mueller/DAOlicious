@@ -47,10 +47,13 @@ internal static partial class MeatStates
 
         // A meat in the bracket right behind the name says again what the name says, unless it is added to it
         // ("Rindersteak (mit Hähnchen)") or a food of its own ("Rindersteak (Räucherspeck)"). In doubt the line stays open.
-        Named NamedIn(int at, string part, string word) =>
-            NamedBy(word) is Named.OtherMeat && at >= bracket.Start.Value && at < bracket.End.Value && !Adds().IsMatch(part) && !OwnFood().IsMatch(word)
+        Named NamedIn(int at, string part, string word)
+        {
+            var names = NamedBy(word);
+            return names == Named.OtherMeat && at >= bracket.Start.Value && at < bracket.End.Value && !Adds().IsMatch(part) && !OwnFood().IsMatch(word)
                 ? Named.ThisMeat
-                : NamedBy(word);
+                : names;
+        }
 
         // A cut is no second food ("Rindersteak (Entrecôte, dry aged)"), nor is the same animal once more.
         Named NamedBy(string word)
