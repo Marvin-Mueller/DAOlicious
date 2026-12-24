@@ -910,6 +910,8 @@
   "Cookbook.Gift.Hint": "Without your notes and without tolerance.",
   "Cookbook.Gift.Elsewhere.one": "For {0} recipe from elsewhere, the book points to the original instead of the steps.",
   "Cookbook.Gift.Elsewhere.other": "For {0} recipes from elsewhere, the book points to the original instead of the steps.",
+  "Cookbook.Gift.Missing.one": "{0} recipe from another household stays out.",
+  "Cookbook.Gift.Missing.other": "{0} recipes from other households stay out.",
   "Cookbook.Dedication": "Dedication",
   "Cookbook.Dedication.Placeholder": "For Grandma, on her 80th",
   "Cookbook.Cover": "Cover photo",

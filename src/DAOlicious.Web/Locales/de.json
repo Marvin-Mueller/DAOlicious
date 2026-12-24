@@ -910,6 +910,8 @@
   "Cookbook.Gift.Hint": "Ohne eure Notizen und ohne Verträglichkeit.",
   "Cookbook.Gift.Elsewhere.one": "Bei {0} fremden Rezept führt das Buch zum Original statt zur Zubereitung.",
   "Cookbook.Gift.Elsewhere.other": "Bei {0} fremden Rezepten führt das Buch zum Original statt zur Zubereitung.",
+  "Cookbook.Gift.Missing.one": "{0} Rezept aus einem anderen Haushalt bleibt draussen.",
+  "Cookbook.Gift.Missing.other": "{0} Rezepte aus anderen Haushalten bleiben draussen.",
   "Cookbook.Dedication": "Widmung",
   "Cookbook.Dedication.Placeholder": "Für Oma, zum 80.",
   "Cookbook.Cover": "Titelbild",

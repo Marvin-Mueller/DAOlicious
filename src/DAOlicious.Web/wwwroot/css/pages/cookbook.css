@@ -26,6 +26,8 @@
 .cookbook-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; margin-top: 8mm; break-inside: avoid; }
 .cookbook-photos img { width: 100%; height: 40mm; object-fit: cover; }
 .cookbook-source { padding-top: 6mm; font: var(--type-paper-small); color: var(--color-text-2); overflow-wrap: anywhere; }
+/* No steps to print: the ingredients get half of the sheet, in large type a long name needs it. */
+.menu-recipe--elsewhere.menu-recipe:not(.menu-recipe--long) .menu-recipe__body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cookbook-link { display: flex; align-items: center; gap: 6mm; break-inside: avoid; }
 .cookbook-link__code { flex: none; width: 30mm; height: 30mm; fill: var(--color-text); background: var(--color-surface); }
 .cookbook-link__address { margin-top: 1.5mm; font: var(--type-paper-small); color: var(--color-text-2); overflow-wrap: anywhere; }

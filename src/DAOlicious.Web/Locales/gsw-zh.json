@@ -910,6 +910,8 @@
   "Cookbook.Gift.Hint": "Ohni eui Notize und ohni Verträglichkeit.",
   "Cookbook.Gift.Elsewhere.one": "Bi {0} frömde Rezept füert s Buech zum Original statt zur Zuebereitig.",
   "Cookbook.Gift.Elsewhere.other": "Bi {0} frömde Rezept füert s Buech zum Original statt zur Zuebereitig.",
+  "Cookbook.Gift.Missing.one": "{0} Rezept us emne andere Huushalt bliibt dusse.",
+  "Cookbook.Gift.Missing.other": "{0} Rezept us andere Huushält bliibed dusse.",
   "Cookbook.Dedication": "Widmig",
   "Cookbook.Dedication.Placeholder": "Für s Grosi, zum 80.",
   "Cookbook.Cover": "Titelbild",

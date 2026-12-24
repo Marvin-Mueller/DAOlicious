@@ -25,13 +25,16 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
         var leftOut = (book.LeftOut ?? []).ToHashSet(StringComparer.Ordinal);
         var favourites = source.Recipes
             .Where(r => source.Extras.TryGetValue(r.Id, out var e) && e.Favorite)
-            .Select(r => (Item: r, Extras: source.Extras[r.Id], Chapter: ChapterOf(RecipeTags.Effective(r.Tags, source.Extras[r.Id]))))
+            .Select(r => (Item: r, Extras: source.Extras[r.Id], Chapter: ChapterOf(RecipeTags.Effective(r.Tags, source.Extras[r.Id]), ownWords: !book.Gift)))
             .OrderBy(r => ChapterOrder(r.Chapter)).ThenBy(r => r.Chapter, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(r => r.Item.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
+        // Written by another household and nowhere to be found: not ours to give away, and no way to lead there.
+        var chosen = favourites.Where(f => !leftOut.Contains(f.Item.Id)).ToList();
+        var given = chosen.Where(f => !book.Gift || f.Extras is { SharedFrom: null } or { Book: not null } || AddressOf(f.Item.SourceUrl) is not null).ToList();
         var printed = new List<CookbookRecipe>();
-        foreach (var (item, own, chapter) in favourites.Where(f => !leftOut.Contains(f.Item.Id)).Take(PrintedCookbook.MaxRecipes))
+        foreach (var (item, own, chapter) in given.Take(PrintedCookbook.MaxRecipes))
         {
             if (Recipe(printed.Count + 1, item.Id, own, chapter, book.Gift, household, recipes, language) is { } recipe)
             {
@@ -39,22 +42,31 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
             }
         }
 
+        var usualCover = printed.Find(p => p.Sheet.Image is { } image && image.StartsWith(RecipePhotoPaths.Own, StringComparison.Ordinal))
+            ?? printed.Find(p => p.Sheet.Image is not null);
         return new PrintedCookbook(
-            [.. favourites.Select(f => new CookbookChoice(
-                f.Item.Id, f.Item.Title, f.Chapter, !leftOut.Contains(f.Item.Id), printed.Find(p => p.Id == f.Item.Id)?.Sheet.Image is not null))],
+            [.. favourites.Select(f => new CookbookChoice(f.Item.Id, f.Item.Title, f.Chapter, !leftOut.Contains(f.Item.Id)))],
             printed,
             household,
-            (printed.Find(p => p.Id == book.Cover && p.Sheet.Image is not null)
-                ?? printed.Find(p => p.Sheet.Image is { } image && image.StartsWith(RecipePhotoPaths.Own, StringComparison.Ordinal))
-                ?? printed.Find(p => p.Sheet.Image is not null))?.Sheet.Image);
+            printed.Find(p => p.Id == book.Cover && p.Sheet.Image is not null) ?? usualCover,
+            usualCover)
+        {
+            NotGiven = chosen.Count - given.Count,
+            Overfull = given.Count > PrintedCookbook.MaxRecipes,
+        };
     }
 
     /// <summary>The chapter a recipe belongs to: its first category, the app's own before the household's words; null without one.</summary>
-    public static string? ChapterOf(IReadOnlyList<string> tags)
+    /// <param name="tags">Its categories.</param>
+    /// <param name="ownWords">Whether the household's words count. Not in a gift: they can name a person or what they do not tolerate.</param>
+    public static string? ChapterOf(IReadOnlyList<string> tags, bool ownWords)
     {
         ArgumentNullException.ThrowIfNull(tags);
-        return RecipeTags.Categories.FirstOrDefault(c => RecipeTags.Has(tags, c)) ?? (tags.Count > 0 ? tags[0] : null);
+        return RecipeTags.Categories.FirstOrDefault(c => RecipeTags.Has(tags, c)) ?? (ownWords && tags.Count > 0 ? tags[0] : null);
     }
+
+    private static string? AddressOf(string source) =>
+        Uri.TryCreate(source, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" ? source : null;
 
     private static int ChapterOrder(string? chapter) =>
         chapter is null ? int.MaxValue
@@ -68,12 +80,12 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
             return null;
         }
 
-        var address = Uri.TryCreate(shown.SourceUrl, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" ? shown.SourceUrl : null;
+        var address = AddressOf(shown.SourceUrl);
         var foreign = address is not null || own.Book is not null;
         var elsewhere = gift && foreign;
         var image = elsewhere ? OwnPhoto(own) : RecipeImage.For(shown.ImagePath, own);
         var note = gift || string.IsNullOrWhiteSpace(own.Note) ? null : own.Note.Trim();
-        List<string> photos = [.. (own.Photos ?? []).Select(RecipeImage.PhotoPath).Where(p => p != image).Take(MorePhotos)];
+        List<string> photos = [.. (PhotosAreOurs(own, gift) ? own.Photos ?? [] : []).Select(RecipeImage.PhotoPath).Where(p => p != image).Take(MorePhotos)];
         var sheet = gift
             // The steps are read at the source, so its ingredients have to be the source's too, not our version's.
             ? Given(number, image, household, elsewhere ? (recipes.GetOriginal(id, language) ?? shown) with { Instructions = [] } : shown, own.Servings)
@@ -88,8 +100,11 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
         };
     }
 
+    // A recipe sent by another household brings that household's photos along, among our own.
+    private static bool PhotosAreOurs(RecipeExtras own, bool gift) => !gift || own.SharedFrom is null;
+
     private static string? OwnPhoto(RecipeExtras own) =>
-        own.Photos is { Count: > 0 } photos ? RecipeImage.PhotoPath(own.Cover is { } cover && photos.Contains(cover, StringComparer.Ordinal) ? cover : photos[0]) : null;
+        PhotosAreOurs(own, gift: true) && own.Photos is { Count: > 0 } photos ? RecipeImage.PhotoPath(own.Cover is { } cover && photos.Contains(cover, StringComparer.Ordinal) ? cover : photos[0]) : null;
 
     /// <summary>For someone else's kitchen: the recipe as written, without a word on what the household tolerates.</summary>
     private static MenuRecipe Given(int number, string? image, ActiveAudience household, RecipeDetail recipe, int? servings) => new(

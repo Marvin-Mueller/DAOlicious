@@ -8,8 +8,7 @@ namespace DAOlicious.Web.Cookbooks;
 /// <param name="Title">Title in the reader's language.</param>
 /// <param name="Chapter">Its chapter: a category (<see cref="Recipes.RecipeTags"/>); null for recipes without one.</param>
 /// <param name="Included">Whether it is in the book.</param>
-/// <param name="HasPhoto">Whether the book shows a photo of it, so it can be on the cover.</param>
-public sealed record CookbookChoice(string Id, string Title, string? Chapter, bool Included, bool HasPhoto);
+public sealed record CookbookChoice(string Id, string Title, string? Chapter, bool Included);
 
 /// <summary>A recipe of the book.</summary>
 /// <param name="Id">The recipe.</param>
@@ -37,13 +36,17 @@ public sealed record CookbookRecipe(string Id, string? Chapter, MenuRecipe Sheet
 /// <param name="Choices">Every favourite, by chapter and title.</param>
 /// <param name="Recipes">The recipes in the book, numbered in this order.</param>
 /// <param name="Household">Whom the substitutes and verdicts are for.</param>
-/// <param name="Cover">Photo on the cover; null without one.</param>
+/// <param name="Cover">Recipe whose photo is on the cover; null without one.</param>
+/// <param name="UsualCover">Recipe whose photo is there unless another one was chosen.</param>
 public sealed record PrintedCookbook(
-    IReadOnlyList<CookbookChoice> Choices, IReadOnlyList<CookbookRecipe> Recipes, ActiveAudience Household, string? Cover)
+    IReadOnlyList<CookbookChoice> Choices, IReadOnlyList<CookbookRecipe> Recipes, ActiveAudience Household, CookbookRecipe? Cover, CookbookRecipe? UsualCover)
 {
     /// <summary>Most recipes of one book: a phone has to hold every photo at once to print it.</summary>
     public const int MaxRecipes = 60;
 
     /// <summary>More favourites were chosen than the book holds.</summary>
-    public bool Overfull => Choices.Count(c => c.Included) > MaxRecipes;
+    public bool Overfull { get; init; }
+
+    /// <summary>Chosen recipes a gift leaves out: another household wrote them, and nothing says where to find them.</summary>
+    public int NotGiven { get; init; }
 }

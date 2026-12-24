@@ -42,6 +42,10 @@ else
         @if (_book.Gift)
         {
             <p class="hint cookbook-purpose">@T["Cookbook.Gift.Hint"]@(_elsewhere > 0 ? " " + T.Plural("Cookbook.Gift.Elsewhere", _elsewhere) : "")</p>
+            @if (_print.NotGiven > 0)
+            {
+                <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Missing", _print.NotGiven)</p>
+            }
         }
         <div class="field menu-options__name">
             <label for="cookbook-title" class="field__label">@T["Draft.Field.Title"]</label>
@@ -59,7 +63,7 @@ else
                 <select id="cookbook-cover" name="cover" class="input">
                     @foreach (var recipe in covers)
                     {
-                        <option value="@recipe.Id" selected="@(recipe.Sheet.Image == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
+                        <option value="@(recipe == _print.UsualCover ? "" : recipe.Id)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
                     }
                 </select>
             </div>
@@ -83,7 +87,7 @@ else
     @if (_print.Recipes.Count > 0)
     {
         <div class="menu-sheets @_design.Css">
-            <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover" Art="@_design.Art" />
+            <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@_design.Art" />
             <CookbookContents Recipes="_print.Recipes" Art="@_design.Art" />
             @foreach (var recipe in _print.Recipes)
             {

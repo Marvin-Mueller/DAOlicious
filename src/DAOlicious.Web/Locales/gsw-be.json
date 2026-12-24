@@ -910,6 +910,8 @@
   "Cookbook.Gift.Hint": "Ohni öiji Notize u ohni Verträglechkeit.",
   "Cookbook.Gift.Elsewhere.one": "Bi {0} frömde Rezäpt füert ds Buech zum Original statt zur Zuebereitig.",
   "Cookbook.Gift.Elsewhere.other": "Bi {0} frömde Rezäpt füert ds Buech zum Original statt zur Zuebereitig.",
+  "Cookbook.Gift.Missing.one": "{0} Rezäpt us emne andere Hushalt blybt dusse.",
+  "Cookbook.Gift.Missing.other": "{0} Rezäpt us andere Hushält blybe dusse.",
   "Cookbook.Dedication": "Widmig",
   "Cookbook.Dedication.Placeholder": "Für ds Grosi, zum 80.",
   "Cookbook.Cover": "Titubiud",

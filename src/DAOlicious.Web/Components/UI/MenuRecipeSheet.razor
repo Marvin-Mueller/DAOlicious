@@ -106,6 +106,7 @@
         Spread ? "menu-recipe--spread" : null,
         Entry.Brief ? "menu-recipe--brief" : null,
         Entry.Full ? "menu-recipe--full" : null,
+        InsteadOfSteps is null ? null : "menu-recipe--elsewhere",
         Photo is null && Art is null ? "menu-paper--numeral" : null,
     }.OfType<string>());
 

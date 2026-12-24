@@ -115,6 +115,8 @@ public sealed class CookbookPageTests : IDisposable
     public async Task Gift_SaysNothingAboutTheHousehold()
     {
         _extras.SetNote("gratin", "Luca bekommt Bauchweh.");
+        _extras.SetTags("ohne", ["Laktosefrei für Luca"]);
+        Assert.Contains("Laktosefrei für Luca", Contents(await PageAsync()), StringComparison.Ordinal);
         await SaveAsync(("purpose", CookbookEndpoints.Gift), ("title", " Für dich "), ("dedication", "Zum Einzug"));
 
         var page = await PageAsync();
@@ -123,7 +125,7 @@ public sealed class CookbookPageTests : IDisposable
         Assert.Contains("Zum Einzug", page, StringComparison.Ordinal);
         Assert.Contains("Gratin backen.", page, StringComparison.Ordinal);
         Assert.Contains("Sahne", page, StringComparison.Ordinal);
-        foreach (var hidden in new[] { "Laktosefreie Sahne", "Kein medizinisches Versprechen", "Mit Anpassung", "Bauchweh" })
+        foreach (var hidden in new[] { "Laktosefreie Sahne", "Kein medizinisches Versprechen", "Mit Anpassung", "Bauchweh", "Laktosefrei für Luca" })
         {
             Assert.DoesNotContain(hidden, page, StringComparison.Ordinal);
         }
@@ -158,6 +160,43 @@ public sealed class CookbookPageTests : IDisposable
         Assert.Contains(OwnPhoto, page, StringComparison.Ordinal);
         Assert.DoesNotContain("Gratin backen.", page, StringComparison.Ordinal);
         Assert.Contains("Kochen für alle", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Gift_LeavesOutWhatAnotherHouseholdWrote_AndItsPhotos()
+    {
+        var photo = Path.GetFileName(OwnPhoto);
+        var sender = new RecipeSharedFrom("home", new DateOnly(2026, 12, 1), 0, 0);
+        _extras.Receive("gratin", new RecipeExtras("gratin"), [photo], sender);
+        _extras.Receive("suppe", new RecipeExtras("suppe"), [photo], sender);
+        _extras.SetFavorite("gratin", true);
+        _extras.SetFavorite("suppe", true);
+        Assert.Equal(3, Sheets(await PageAsync()));
+        await SaveAsync(("purpose", CookbookEndpoints.Gift));
+
+        var page = await PageAsync();
+
+        Assert.Equal(2, Sheets(page));
+        Assert.DoesNotContain("Gratin backen.", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(OwnPhoto, page, StringComparison.Ordinal);
+        Assert.Contains("Rahmsuppe", Contents(page), StringComparison.Ordinal);
+        Assert.Contains("1 Rezept aus einem anderen Haushalt bleibt draussen.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Cover_IsStoredOnlyWhenChosen()
+    {
+        Add("salat", "Salat", "manual", ["beilage"], "Mischen.", "/recipe-images/salat.jpg");
+        Assert.Contains("<option value=\"\" selected>Rahmsuppe</option>", await PageAsync(), StringComparison.Ordinal);
+
+        // Another field changed: the select is sent along with its first, unchosen entry.
+        await SaveAsync(("title", "Unser Buch"), ("cover", ""));
+        _extras.AddPhotos("salat", [Path.GetFileName(OwnPhoto)]);
+        _extras.SetCover("salat", Path.GetFileName(OwnPhoto));
+        Assert.Contains("<option value=\"\" selected>Salat</option>", await PageAsync(), StringComparison.Ordinal);
+
+        await SaveAsync(("title", "Unser Buch"), ("cover", "suppe"));
+        Assert.Contains("<option value=\"suppe\" selected>Rahmsuppe</option>", await PageAsync(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -255,9 +294,10 @@ public sealed class CookbookPartsTests
     [Fact]
     public void Chapter_IsTheAppsCategory_BeforeOnesOwnWords()
     {
-        Assert.Equal("dessert", CookbookBuilder.ChapterOf(["omas liebling", "dessert"]));
-        Assert.Equal("omas liebling", CookbookBuilder.ChapterOf(["omas liebling"]));
-        Assert.Null(CookbookBuilder.ChapterOf([]));
+        Assert.Equal("dessert", CookbookBuilder.ChapterOf(["omas liebling", "dessert"], ownWords: true));
+        Assert.Equal("omas liebling", CookbookBuilder.ChapterOf(["omas liebling"], ownWords: true));
+        Assert.Null(CookbookBuilder.ChapterOf(["omas liebling"], ownWords: false));
+        Assert.Null(CookbookBuilder.ChapterOf([], ownWords: true));
     }
 
     [Fact]
