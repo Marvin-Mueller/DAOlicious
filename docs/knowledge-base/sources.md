@@ -325,7 +325,8 @@ note stays one: no noun behind it ("fein gehackt"), a part or cut of the food ("
 "Lachs, Filet"), what the food holds ("Schokolade, 70 % Kakao") or an opening word ("vom", "ohne",
 "Sorte", "z. B."). A pack or a fat content in front of a food takes nothing away from it ("1 dose
 thunfisch", "35% Rahm"). At least one food behind the
-comma must be known by its department; an unknown noun next to it is a gap. "oder" inside a list
+comma must be known, by its department or to the public data of the knowledge base ("Reis, Kimchi",
+`known_foods.py`); an unknown noun next to it is a gap. "oder" inside a list
 is read as "und", because it is open which foods the choice covers; so is a bracketed alternative
 ("Zucchini (oder Tomaten), Zwiebeln"), which alone makes no list. How much of a food or whether at
 all ("ca. 200 g Mehl", "evtl. Rahm") is no note. What stands in front of the first comma

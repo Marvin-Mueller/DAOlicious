@@ -44,7 +44,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Data` | SQLite read path, stores, search (ADR 0012) | Domain, Runtime |
 | `DAOlicious.UI` | Razor components shared by the web app and the native app (ADR 0084), the UI text catalogue (`Texts`, `Locales/*.json` embedded from `DAOlicious.Web`), the native app's route table and frame colours and what a page puts on its bars (`Navigation/`, ADR 0088), what the app's home screen widgets show (`Widgets/`); data through parameters or interfaces declared here; types keep their namespaces (`DAOlicious.Web.*`) | Domain, Runtime |
 | `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Runtime, Data, UI |
-| `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process |
+| `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process; reads the food names in the public data files of Knowledge (`known_foods.py`), so the parser knows a food without a list of its own |
 | `extension/` (TS) | traffic light on chefkoch.de | verdict API |
 
 These rules are checked by `tests/DAOlicious.Architecture.Tests` (layers) and
