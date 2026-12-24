@@ -1,0 +1,73 @@
+@using DAOlicious.Web.Cookbooks
+
+@* A recipe of the printed cookbook (docs/features/printed-cookbook.md): the menu's recipe sheet with the
+   household's note and photos below it, and in a book to give away the way to steps that belong to others. *@
+<MenuRecipeSheet Entry="Recipe.Sheet" Kicker="@CookbookText.Chapter(Recipe.Chapter, T)" MenuTitle="@BookTitle" Tolerance="!Gift" Art="@Art"
+                 Below="Below" InsteadOfSteps="@(Recipe.StepsElsewhere ? Elsewhere : null)" />
+
+@code {
+    /// <summary>The recipe.</summary>
+    [Parameter, EditorRequired] public CookbookRecipe Recipe { get; set; } = null!;
+
+    /// <summary>The book's name, small at the foot.</summary>
+    [Parameter, EditorRequired] public string BookTitle { get; set; } = "";
+
+    /// <summary>Made to be given away: no verdict.</summary>
+    [Parameter] public bool Gift { get; set; }
+
+    /// <summary>The look's drawing; null for type only.</summary>
+    [Parameter] public string? Art { get; set; }
+
+    private RenderFragment Below => __builder =>
+    {
+        @if (Recipe.Note is { } note)
+        {
+            <section class="cookbook-note">
+                <h3>@T["Cookbook.Note"]</h3>
+                <p>@note</p>
+            </section>
+        }
+        @if (Recipe.Photos.Count > 0)
+        {
+            <div class="cookbook-photos">
+                @foreach (var photo in Recipe.Photos)
+                {
+                    <img src="@photo" alt="" />
+                }
+            </div>
+        }
+        @if (!Recipe.StepsElsewhere && Source is { } source)
+        {
+            <p class="cookbook-source">@source</p>
+        }
+    };
+
+    private string? Source => (Recipe.Book, Recipe.Address) switch
+    {
+        ({ } book, _) => book.Display(T),
+        (_, { } address) => T["Recipe.Share.Source", CookbookText.Typed(address)],
+        _ => null,
+    };
+
+    private RenderFragment Elsewhere => __builder =>
+    {
+        @if (Recipe.Book is { } book)
+        {
+            <p>@book.Display(T)</p>
+            <p>@T["Book.StepsInBook"]</p>
+        }
+        else if (Recipe.Address is { } address)
+        {
+            <div class="cookbook-link">
+                @if (PaperQr.Of(address) is { } qr)
+                {
+                    <svg class="cookbook-link__code" viewBox="@($"0 0 {qr.Side} {qr.Side}")" shape-rendering="crispEdges" aria-hidden="true"><path d="@qr.Path" /></svg>
+                }
+                <div>
+                    <p>@T["Cookbook.Elsewhere"]</p>
+                    <p class="cookbook-link__address">@CookbookText.Typed(address)</p>
+                </div>
+            </div>
+        }
+    };
+}

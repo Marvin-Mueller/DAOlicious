@@ -12,6 +12,13 @@ public static class MenuText
         return dish.Course is { } course ? PlanOccasionText.Course(course, t) : PlanDates.Meal(dish.Meal.Meal, t);
     }
 
+    /// <summary>"Hauptgang · Donnerstag, 24. Dezember": the line above a recipe's name.</summary>
+    public static string Kicker(MenuDish dish, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        return $"{Label(dish, t)} · {Day(dish.Meal.Day, t)}";
+    }
+
     /// <summary>"Donnerstag, 24. Dezember", with the time for an occasion, or the first and last day.</summary>
     public static string Dates(MenuRange range, Texts t)
     {
