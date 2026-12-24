@@ -31,7 +31,8 @@ var names = new NameTranslations();
 var nutritionTable = NutritionKnowledge.Load(ArgValue(args, "--nutrition-table"));
 var nutrition = nutritionTable is null ? null : new NutritionCalculator(nutritionTable);
 var processor = new IngestProcessor(knowledge, knowledge, names.For, nutrition, TraitDoseRepository.LoadEmbedded(),
-    SeasonCalendar.LoadEmbedded(), knowledge.ForRecipe, MeasuredHistamineRepository.LoadEmbedded(), HardToFind.LoadEmbedded());
+    SeasonCalendar.LoadEmbedded(), knowledge.ForRecipe, MeasuredHistamineRepository.LoadEmbedded(), HardToFind.LoadEmbedded(),
+    knowledge.NameWithFood);
 
 // Umlauts as written instead of \uXXXX escapes, as the Python side writes them.
 var jsonOptions = new JsonSerializerOptions
