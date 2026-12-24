@@ -1,0 +1,46 @@
+@* Design catalogue: segments, search, switches and other inputs. *@
+<section class="section" aria-labelledby="ds-controls">
+    <h2 id="ds-controls" class="section__title">Eingaben</h2>
+    <nav class="segmented" aria-label="Beispiel Filter">
+        <a href="/design" class="segmented__item" aria-current="page">Passende</a>
+        <a href="/design" class="segmented__item">Alle</a>
+    </nav>
+    <AccentPicker ReturnUrl="/design" />
+    <div class="finder__row">
+        <label class="search">
+            <Icon Name="search" Class="search__icon" />
+            <input type="search" class="input search__input" placeholder="Rezept oder Zutat" aria-label="Suche" />
+        </label>
+        <button type="button" class="btn btn--secondary finder__toggle"><Icon Name="filter" />Filter<span class="finder__count">2</span></button>
+    </div>
+    <ul class="active-filters" aria-label="Aktive Filter">
+        <li><a class="chip chip--remove" href="/design">bis 30 Min.<Icon Name="x" /></a></li>
+    </ul>
+    <div class="segmented segmented--fill segmented--radio">
+        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" checked />Egal</label>
+        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" />bis 30 Min.</label>
+        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" />bis 1 Std.</label>
+    </div>
+    <DesignQuestion />
+    <div class="demo-stack">
+        <button type="button" class="icon-btn fav-btn" aria-pressed="false" aria-label="Favorit"><Icon Name="heart" /></button>
+        <button type="button" class="icon-btn fav-btn" aria-pressed="true" aria-label="Favorit"><Icon Name="heart" /></button>
+    </div>
+    <div class="field">
+        <label for="ds-input" class="field__label">Link zum Rezept</label>
+        <input id="ds-input" class="input" placeholder="https://www.chefkoch.de/rezepte/…" />
+        <p class="field__hint">Hinweistext unter dem Feld.</p>
+    </div>
+    @* Dependent switches: master bold, dependants indented and hidden while it is off. *@
+    <div class="toggle-group">
+        <label class="toggle toggle--master" for="ds-switch">
+            <span class="toggle__text"><span>Laktoseintoleranz</span></span>
+            <input type="checkbox" role="switch" class="switch" id="ds-switch" checked />
+        </label>
+        <label class="toggle toggle--sub" for="ds-switch-sub">
+            <span class="toggle__text"><span>Auch wenig Laktose meiden</span><span class="toggle__hint">Aus-Zustand</span></span>
+            <input type="checkbox" role="switch" class="switch" id="ds-switch-sub" />
+        </label>
+    </div>
+    <DesignCode For="controls" />
+</section>

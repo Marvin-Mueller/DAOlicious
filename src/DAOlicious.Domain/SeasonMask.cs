@@ -32,7 +32,9 @@ public static class SeasonMask
     /// <summary>
     /// The recipe's mask: the months in which <b>all</b> seasonal defining lines are fresh.
     /// Seasonal lines that are not defining neither make nor break it; no seasonal defining
-    /// line = null (neutral, no mark). 0 = the defining lines are never fresh together.
+    /// line = null (neutral, no mark). What the title names only as a side ("salmon with
+    /// asparagus") is not defining and does not count, on purpose.
+    /// 0 = the defining lines are never fresh together.
     /// </summary>
     public static int? ForRecipe(IEnumerable<(StructuralRole Role, int? Mask)> lines)
     {
