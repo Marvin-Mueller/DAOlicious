@@ -1,4 +1,6 @@
+import type { Locator } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal, openMealMenu, expectTourSpotOn } from './fixtures';
+import { formPost } from './diary-person';
 
 // "Move" on a planned dish: the sheet picks another day and meal, the dish lands there with
 // a notice, and the old day is free again. Shared week plan: phone run only, in the serial project "handy-plan" (playwright.config.ts).
@@ -89,4 +91,57 @@ test('Week plan: the tour points at the first free dinner and ends at the bag', 
   await afterPost(page, () => removeMeal(meal));
   await toPlanStep();
   await expectTourSpotOn(page, mondayDinner);
+});
+
+test.describe('with "Sehr gross" at 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('The toasts after planning keep their button on the screen, also when the day is full', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'dao-text', value: 'sehr-gross', url: baseURL! }]);
+    const post = formPost(page);
+    // By its place in the week, Monday first: a full day has no "+" link that names it.
+    const dayOf = (day: string) => page.locator('.plan-day').nth((new Date(`${day}T12:00Z`).getUTCDay() + 6) % 7);
+
+    const planOn = async (day: string, meal: string) => {
+      await page.goto(recipe);
+      await page.locator('.section-dock [data-tour="plan"]').click();
+      const form = page.locator('form[action="/week/plan"]');
+      await form.locator('select[name=day]').selectOption(day);
+      await form.locator('select[name=meal]').selectOption(meal);
+      await afterPost(page, () => form.locator('button[type=submit]').click());
+      await expect(page.locator('#plan-sheet')).toBeHidden();
+    };
+    const buttonInside = async (toast: Locator) => {
+      await expect(toast).toBeInViewport({ ratio: 1 });
+      const outer = (await toast.boundingBox())!;
+      const button = (await toast.getByRole('link', { name: 'Zum Wochenplan' }).boundingBox())!;
+      expect(button.x + button.width).toBeLessThanOrEqual(outer.x + outer.width);
+      expect(button.y + button.height).toBeLessThanOrEqual(outer.y + outer.height);
+    };
+
+    await page.goto(recipe);
+    // The last day that can be planned: no other spec has a dish there.
+    const day = (await page.locator('form[action="/week/plan"] select[name=day] option').last().getAttribute('value'))!;
+    try {
+      await planOn(day, 'Dinner');
+      await buttonInside(page.locator('.notice--toast', { hasText: 'Geplant für' }));
+
+      // Fill the day (nine dishes at most), so another one is refused.
+      const others = ['yellow-kartoffelgratin', 'red-shakshuka', 'green-haehnchen-reis'];
+      for (const recipeId of others) {
+        for (const meal of ['Breakfast', 'Lunch', 'Dinner']) await post('/week/plan', { recipeId, day, meal });
+      }
+      await planOn(day, 'Lunch');
+      const full = page.locator('.notice--toast', { hasText: 'schon viel geplant' });
+      await buttonInside(full);
+      await full.getByRole('link', { name: 'Zum Wochenplan' }).click();
+      await expect(page).toHaveURL(/\/week\?from=/);
+      await expect(dayOf(day).locator('.plan-meal')).toHaveCount(9);
+    } finally {
+      // Tidy up: the whole day.
+      await page.goto(`/week?from=${day}`);
+      const ids = await dayOf(day).locator('form[action="/week/remove"] input[name=id]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value));
+      for (const id of new Set(ids)) await post('/week/remove', { id });
+    }
+  });
 });

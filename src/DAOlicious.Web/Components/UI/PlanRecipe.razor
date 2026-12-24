@@ -12,9 +12,12 @@
         <div class="notice__action"><a class="btn" href="@MealPlanEndpoints.WeekUrl(planned)">@T["Plan.Open"]</a></div>
     </Notice>
 }
-else if (DayFull)
+else if (FullDay is { } full)
 {
-    <Notice Kind="warn" Toast>@T["Plan.DayFull"]</Notice>
+    <Notice Kind="warn" Toast>
+        <span>@T["Plan.DayFull"]</span>
+        <div class="notice__action"><a class="btn" href="@MealPlanEndpoints.WeekUrl(full)">@T["Plan.Open"]</a></div>
+    </Notice>
 }
 
 <SettingsSheet Id="@SheetId" Title="@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])">
@@ -37,8 +40,8 @@ else if (DayFull)
     /// <summary>Day the recipe was just planned for (shows the notice).</summary>
     [Parameter] public DateOnly? Planned { get; set; }
 
-    /// <summary>The chosen day was full.</summary>
-    [Parameter] public bool DayFull { get; set; }
+    /// <summary>The chosen day, when it was full and nothing was planned.</summary>
+    [Parameter] public DateOnly? FullDay { get; set; }
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
