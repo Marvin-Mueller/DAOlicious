@@ -77,6 +77,12 @@ internal static partial class MeatStates
                 return inside.Length == 0 || Cut().IsMatch(inside) || SameAnimal(inside, name) ? Named.Nothing : named(inside);
             }
 
+            // The lists rate "Räucherrind" but do not call it a meat.
+            if (plain.Length < one.Length && SameAnimal(plain, name))
+            {
+                return Named.ThisMeat;
+            }
+
             var food = PackPart().Replace(one, string.Empty);
             var names = food.Length == 0 ? Named.Nothing : named(food);
             return names == Named.OtherMeat && SameAnimal(plain, name) ? Named.ThisMeat : names;
@@ -202,7 +208,7 @@ internal static partial class MeatStates
     /// <summary>"abgetrocknet" and "ungeräuchert" say the opposite.</summary>
     [GeneratedRegex("""
         ^(?!un|abgetrocknet)(?:.*(?:gereift|reifung|reife(?:zeit|dauer|grad|schrank|kammer|keller)|abgeh(?:a|ä)ng|matured|gelagert|lagerung
-        |ger(?:ä|ae)uchert|(?<!b)rauch|r(?:ä|ae)ucher|smoked|geselcht|gesurt|cured|mariniert|marinade|gebeizt|fermentiert|getrocknet|gedörrt
+        |ger(?:ä|ae)uchert|(?<!b)rauch|r(?:ä|ae)ucher|smoked|geselcht|gesurt|cured|corned|mariniert|marinade|gebeizt|fermentiert|getrocknet|gedörrt
         |p(?:ö|oe)kel|(?:ü|ue)brig(?:ge|(?!\p{L}))|(?:ü|ue)berbleib|dryag|aufgewärmt|vorgekocht|vorgegart|vortag|vorabend|gestern|gestrig|fertig-?(?:gericht|produkt)
         |eingelegt|einmach|eingemacht|eingekocht|einweck|eingeweckt|weckgl|haltbar|büchse|konserv|(?<!\p{L})(?:(?:trocken|dörr|selch|sur)(?:fleisch|-\p{L})|dose|ag(?:e|ed|er|ing)(?!\p{L}))|dosen?$).*
         |reife?[mnrs]?|.*(?<!st|g)reife|.*beizen?|(?!wein|wasser|trink|schnaps|bier|sekt|saft|likör).*gl(?:as|äsern?)|gl(?:as|äser)-.+|(?:salz-?|pökel-?)?lake|(?:.*(?:-|fleisch|braten|über))?reste?n?)$
@@ -211,7 +217,7 @@ internal static partial class MeatStates
 
     /// <summary>How the meat is kept, joined to its name: "Dosen-Rinderragout", "Räucherfleisch", "Dry-Aged-Beef".</summary>
     [GeneratedRegex("""
-        ^(?:(?:(?:konserven)?dosen?|büchsen?|konserven?|(?:weck|einmach|schraub)?gl(?:as|äser)|einmach|einweck|(?:kalt|warm|heiss|heiß)?-?r(?:ä|ae)ucher|rauch|smoked
+        ^(?:(?:(?:konserven)?dosen?|büchsen?|konserven?|(?:weck|einmach|schraub)?gl(?:as|äser)|einmach|einweck|(?:kalt|warm|heiss|heiß)?-?r(?:ä|ae)ucher|rauch|smoked|corned
         |p(?:ö|oe)kel|trocken|luft|dörr|selch|sur|(?:dry|wet)-?aged?|reife|marinaden?|beiz|reste?|fertig)-?)+(?=\p{L})
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex StateInFront();

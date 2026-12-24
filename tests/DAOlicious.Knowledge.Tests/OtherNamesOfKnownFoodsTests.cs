@@ -476,6 +476,36 @@ public sealed class OtherNamesOfKnownFoodsTests
     public void WildAnimalWithHarmlessWordsOrACheckedFood_HasItsAllergensChecked(string canonical, string raw) =>
         Assert.True(Kb.GapOf(canonical, raw) is KnowledgeGap.None or KnowledgeGap.Histamine);
 
+    [Theory]
+    [InlineData("dosenwildhase", "Dosenwildhase")]
+    [InlineData("dosenfeldhase", "Dosenfeldhase")]
+    [InlineData("dosenwildhasenkeule", "Dosenwildhasenkeule")]
+    [InlineData("räucherwildgansbrust", "Räucherwildgansbrust")]
+    [InlineData("jungwildgans", "Jungwildgans")]
+    [InlineData("hausringeltaube", "Hausringeltaube")]
+    [InlineData("wildhase", "Wildhase, Räucherwildhase")]
+    public void WildAnimalJoinedToHowItIsKeptOrSold_HasItsAllergensChecked(string canonical, string raw) =>
+        Assert.True(Kb.GapOf(canonical, raw) is KnowledgeGap.None or KnowledgeGap.Histamine);
+
+    [Theory]
+    [InlineData("maiswildgans", "Maiswildgans")]
+    [InlineData("edelwildgans-topf", "Edelwildgans-Topf")]
+    [InlineData("salat mit jungwildgans", "Salat mit Jungwildgans")]
+    [InlineData("rotkohl mit jungwildgans", "Rotkohl mit Jungwildgans")]
+    [InlineData("jungwildtaube mit blanquette", "Jungwildtaube mit Blanquette")]
+    public void DishOfAWildAnimalInsideAWord_KeepsItsAllergensOpen(string canonical, string raw) =>
+        Assert.True(Kb.GapOf(canonical, raw) is KnowledgeGap.Allergens or KnowledgeGap.Unknown);
+
+    [Theory]
+    [InlineData("Rinderragout (Räucherrind)")]
+    [InlineData("Rinderragout, Räucherrind")]
+    [InlineData("Rinderragout (Pökelrind)")]
+    [InlineData("Rinderragout, Pökelrind")]
+    [InlineData("Rinderragout (Corned Beef)")]
+    [InlineData("Rinderragout (Corned-Beef)")]
+    public void KeptMeatOfTheSameAnimalInOneWord_LeavesTheHistamineOpen(string raw) =>
+        Assert.True(Kb.GapOf("rinderragout", raw) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+
     [Fact]
     public void StewOfAWildBird_HoldsNoEgg() =>
         Assert.Equal(FoodTraits.Meat, Kb.LookupProfile("wildganseintopf", "Wildganseintopf")!.Contains);

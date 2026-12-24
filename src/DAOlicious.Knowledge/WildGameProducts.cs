@@ -34,7 +34,14 @@ internal static partial class WildGameProducts
         PartBreak().Split(text).SelectMany(PiecesOf).Any(piece =>
         {
             var said = Word().Matches(piece.Text).Select(w => w.Value).Where(w => !IsTheAnimal(w) && !SaysHow().IsMatch(w) && !addsNothing(w)).ToList();
-            return said.Count > 0 && (piece.WithAnimal || !(isCheckedFood(string.Join(' ', said)) || said.TrueForAll(w => isCheckedFood(w))));
+            return said.Count > 0 && (piece.WithAnimal || !(IsChecked(string.Join(' ', said)) || said.TrueForAll(IsChecked)));
+
+            // Rating a food asks this class again. The food must be shorter than the text it stands in, so that this always ends,
+            // also for a spelling of the animal that is not seen here.
+            bool IsChecked(string food)
+            {
+                return food.Length < text.Length && isCheckedFood(food);
+            }
         });
 
     /// <summary>
@@ -61,6 +68,7 @@ internal static partial class WildGameProducts
     }
 
     private static bool IsTheAnimal(string word) => WithAnimal().Match(word) is { Success: true, Index: 0 } animal
+        && (animal.Groups["front"].Length == 0 || KeptOrSold().IsMatch(animal.Groups["front"].Value))
         && (animal.Groups["rest"].Length == 0 || SaysHow().IsMatch(animal.Groups["rest"].Value));
 
     [GeneratedRegex(@"[,;()\[\]:]|\s[–-]\s", RegexOptions.CultureInvariant)]
@@ -75,8 +83,13 @@ internal static partial class WildGameProducts
     [GeneratedRegex(@"\p{L}+", RegexOptions.CultureInvariant)]
     private static partial Regex Word();
 
-    [GeneratedRegex($@"(?<!\p{{L}}){Animals}(?<rest>\p{{L}}*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>Also inside a word: the trait entry is found in "Jungwildgans" too.</summary>
+    [GeneratedRegex($@"(?<front>\p{{L}}*?){Animals}(?<rest>\p{{L}}*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WithAnimal();
+
+    /// <summary>What joined in front of the animal adds no other food: "Dosenwildhase", "Jungwildgans".</summary>
+    [GeneratedRegex("^(?:dosen|konserven|räucher|raeucher|tiefkühl|tiefkuehl|tk|gefrier|frisch|bio|jung|zucht|edel|brat|haus)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex KeptOrSold();
 
     /// <summary>Cuts, what the butcher or the cook does without another food, and words that name nothing.</summary>
     [GeneratedRegex("""
