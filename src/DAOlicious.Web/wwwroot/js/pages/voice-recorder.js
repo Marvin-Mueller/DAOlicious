@@ -58,7 +58,10 @@
         $('[data-recorder-file]', box).files = files.files;
         const preview = $('[data-recorder-preview]', box);
         URL.revokeObjectURL(preview.src);
-        preview.src = URL.createObjectURL(blob);
+        // A copy that is audio or nothing: a chosen file's own type (say text/html) never becomes an address of this site.
+        blob.arrayBuffer().then(bytes => {
+            preview.src = URL.createObjectURL(new Blob([bytes], { type: blob.type.startsWith('audio/') ? blob.type : '' }));
+        });
         const field = $('[data-voice-seconds]', box.closest('form'));
         const put = value => { if (field && Number.isFinite(value)) field.value = String(Math.round(value)); };
         put(seconds ?? 0);
