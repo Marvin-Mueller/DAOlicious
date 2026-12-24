@@ -1,7 +1,7 @@
 # Generated from accuracy-gold.json with build_recipe_dict, without the LLM tie-breaker.
 # Per role: precision, recall, right lines / detected lines / expected lines.
-# defining	0.764	0.726	233/305/321
-# supporting	0.764	0.798	557/729/698
+# defining	0.765	0.729	234/306/321
+# supporting	0.765	0.798	557/728/698
 # garnish	0.651	0.609	142/218/233
 # Differences: recipe, line, expected, detected, borderline (the LLM is asked).
 shakshuka	2 Knoblauchzehen, gepresst	supporting	garnish
@@ -89,7 +89,6 @@ sushi	1 Gurke	supporting	defining
 sushi	50 ml Sojasauce	garnish	supporting
 teriyaki-lachs	1 EL gerösteter Sesam	garnish	supporting
 teriyaki-lachs	2 Frühlingszwiebeln	garnish	supporting
-sommerrollen	12 Blätter Reispapier	defining	supporting
 sommerrollen	300 g rohe Crevetten, geschält	supporting	defining	borderline
 sommerrollen	1 Bund Minze	garnish	supporting
 sommerrollen	100 g Erdnussbutter	supporting	defining
@@ -222,7 +221,7 @@ burger	2 Essiggurken	garnish	supporting
 hotdog	4 EL Röstzwiebeln	garnish	supporting
 hotdog	2 EL Tomatenketchup	supporting	garnish
 schinkengipfeli	1 großes Ei	garnish	supporting
-fleischkaese	3 Ei(er)	supporting	defining
+fleischkaese	3 Ei(er)	supporting	defining	borderline
 gemuese-wok	500 g Broccoli	defining	supporting	borderline
 gemuese-wok	2 EL Erdnussöl	supporting	garnish
 gemuese-wok	250 g Reis	supporting	defining

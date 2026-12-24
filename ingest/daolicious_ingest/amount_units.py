@@ -180,12 +180,12 @@ def is_weightless(name: str) -> bool:
     )
 
 
-def _piece_grams(name: str, default: float) -> float:
+def _piece_grams(name: str, count: float, default: float) -> float:
     words = _normalise(name).split()
     if not words:
         return default
     by_name = PIECE_GRAMS_BY_NAME.get(_normalise(name), PIECE_GRAMS_BY_NAME.get(words[-1]))
-    return by_name or shaped_piece_grams(_normalise(name)) or default
+    return by_name or shaped_piece_grams(_normalise(name), count) or default
 
 
 def _is_sachet(name: str) -> bool:
@@ -210,9 +210,9 @@ def line_grams(ingredient: ParsedIngredient) -> float:
     if is_weightless(name):
         return 0.0
     if not ingredient.unit:
-        per_unit = _piece_grams(name, PIECE_GRAMS)
+        per_unit = _piece_grams(name, ingredient.amount, PIECE_GRAMS)
     elif ingredient.unit == "stück":
-        per_unit = _piece_grams(name, GRAMS_PER_UNIT["stück"])
+        per_unit = _piece_grams(name, ingredient.amount, GRAMS_PER_UNIT["stück"])
     elif ingredient.unit == "packung" and _is_sachet(name):
         per_unit = SACHET_GRAMS
     elif ingredient.unit == "blatt":
