@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import re
 
+from daolicious_ingest.departments import OTHER, department_of
+from daolicious_ingest.describing_words import only_describes
+
 _COLOUR = r"(?:hell|dunkl)es"
 _LETTER = r"[^\W\d_]"
 _JOINER = r"(?:[,/+&]|(?:und|oder|sowie|plus|bis|bzw|beziehungsweise)\b\.?)"
@@ -53,14 +56,40 @@ _SHARES_A_NOUN_RE = re.compile(
 _KIND_OF_NEXT_RE = re.compile(
     rf"\s*,\s*(?:{_LETTER}+es\s+)*{_LETTER}*{_NEUTER}(?!{_LETTER})", re.IGNORECASE
 )
-# "Mehl Type 550, helles", "Brot, 200 g, Helles", "Sesammus (Helles)": behind a neuter food it
-# says which kind.
-_KIND_OF_FRONT_RE = re.compile(
-    rf"{_NEUTER}(?!{_LETTER})[^,;()]*(?:[,;]\s*\d[^,;()]*)?[,;(]\s*"
-    rf"(?:{_COLOUR}\s*{_JOINER}\s*)*$",
-    re.IGNORECASE,
+# In front of a colour that says which kind of these it is: "Mehl Type 550, helles".
+_NEUTER_FRONT_RE = re.compile(
+    rf"(?:{_NEUTER}|kakaopulver|ciabatta|gebäck|müsli)(?!{_LETTER})", re.IGNORECASE
 )
+_COLOURS_BEFORE_RE = re.compile(rf"(?:{_COLOUR}\s*{_JOINER}\s*)+$", re.IGNORECASE)
+# "Mehl, aus Dinkel, Dunkles": the food such a part names is no second one.
+_SAYS_MORE_RE = re.compile(r"\s*(?:aus|vo[nm]|mit|ohne|für|zu[mr]|nach|à)\b", re.IGNORECASE)
+_STARTS_ANEW_RE = re.compile(rf"(?:\d|(?<!{_LETTER}){_JOINER})\s*$", re.IGNORECASE)
 _BEHIND_A_FOOD_RE = re.compile(rf"{_LETTER}.*(?:[;(]|{_JOINER})", re.IGNORECASE | re.DOTALL)
+
+
+def _is_kind_of_front(front: str) -> bool:
+    """Whether the food in front is one like flour, so that "helles" behind it says which kind.
+
+    Any number of notes may stand between: "Mehl (Type 550), vom Bäcker, Helles". A word that is
+    neither a note nor a known food counts as a note too: read as beer, flour would hold alcohol.
+    """
+    text = _COLOURS_BEFORE_RE.sub("", front).rpartition(":")[2]
+    # The number of a flour is no amount: "Mehl, Type 550 Helles".
+    without_brackets = re.sub(rf"{_NOTE}|\btype?\s*\d+", ",", text, flags=re.IGNORECASE)
+    *parts, last = re.split(r"[,;(]", without_brackets)
+    if last.strip():
+        # "Mehl mit Körnern Helles"; never "Brot und Helles" or "Brot, 1 Helles".
+        if _STARTS_ANEW_RE.search(last) or not (
+            _NEUTER_FRONT_RE.search(last) or only_describes(last)
+        ):
+            return False
+        parts.append(last)
+    for part in reversed(parts):
+        if _NEUTER_FRONT_RE.search(part):
+            return True
+        if not _SAYS_MORE_RE.match(part) and department_of(part) != OTHER:
+            return False
+    return False
 
 
 def beer_written_out(line: str) -> str:
@@ -77,7 +106,7 @@ def beer_written_out(line: str) -> str:
             # a beer after all, and then the list keeps both.
             is_kind = has_capitals and _KIND_OF_NEXT_RE.match(behind)
             is_beer = is_noun or not (is_kind or _SHARES_A_NOUN_RE.match(behind))
-        elif _SHARES_A_NOUN_RE.match(behind) or _KIND_OF_FRONT_RE.search(front):
+        elif _SHARES_A_NOUN_RE.match(behind) or _is_kind_of_front(front):
             is_beer = False
         else:
             # Typed small behind a food ("gemüse, helles") it may as well say which kind.

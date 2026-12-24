@@ -9,6 +9,7 @@ taken for one would be lost without a trace.
 from __future__ import annotations
 
 import re
+from itertools import dropwhile, pairwise
 
 _ADJECTIVES = """
     klein gross groß mittler mittelgross mittelgroß winzig dick dünn fein grob lang kurz schmal
@@ -79,10 +80,14 @@ PRESERVED_RE = re.compile(
 HOLDS_MORE_RE = re.compile(
     r"gefüllt|gemischt|gemixt|gewürzt|bestäubt|(?<!un)gesalzen", re.IGNORECASE
 )
+_FREE_FROM_RE = re.compile(
+    r"vegan|vegetarisch|(?:la[kc]tose|gluten|alkohol|zucker)frei", re.IGNORECASE
+)
 _ADVERBS = """
     sehr extra leicht etwas eher nicht zu davon dazu evtl eventuell ca und oder längs quer
 """
 ADVERBS = frozenset(_ADVERBS.split())
+_DEGREES = frozenset(["sehr", "extra", "leicht", "besonders", "eher", "nicht", "zu"])
 
 
 def only_describes(text: str) -> bool:
@@ -99,15 +104,35 @@ def only_describes(text: str) -> bool:
 def describes_what_follows(parts: list[str]) -> bool:
     """Whether the first comma part only describes the food of a later one.
 
-    "entrindetes, gewürfeltes Toastbrot" does; "Gewürfeltes, Spinat" names two foods.
+    "entrindetes, gewürfeltes Toastbrot" does; "Gewürfeltes, Spinat und Butter" names three foods.
     """
-    first, *rest = ([w.strip("-.") for w in part.lower().split()] for part in parts)
-    if not first or not all(only_describes(w) or _BEFORE_A_FOOD_RE.fullmatch(w) for w in first):
+    first, *rest = ([w.strip("-.") for w in part.split()] for part in parts)
+    states = [w.lower() for w in first]
+    if not states or not all(only_describes(w) or _BEFORE_A_FOOD_RE.fullmatch(w) for w in states):
         return False
     for words in rest:
-        named = [w for w in words if w not in ADVERBS and not _DESCRIBES_NEUTER_RE.fullmatch(w)]
-        if len(named) == len(words):
+        # An amount, a joiner or a capital starts a food of its own: "Gewürfeltes, etwas Rahm".
+        phrase = list(dropwhile(_says_how, words))
+        if not phrase or not _DESCRIBES_NEUTER_RE.fullmatch(phrase[0]):
             return False
-        if named:
-            return words[-1] == named[-1] and not only_describes(named[-1])
+        for before, word in pairwise(map(str.lower, phrase)):
+            if word not in ADVERBS and not _DESCRIBES_NEUTER_RE.fullmatch(word):
+                return bool(_DESCRIBES_NEUTER_RE.fullmatch(before)) and not only_describes(word)
     return False
+
+
+def _says_how(word: str) -> bool:
+    """ "sehr" and "fein" of "sehr fein gewürfeltes Brot"."""
+    return word in _DEGREES or (
+        word not in ADVERBS and not word.endswith("es") and only_describes(word)
+    )
+
+
+def names_another_food(state: str) -> bool:
+    """Whether the food without this word is another one: "geräucherte", "alkoholfreies".
+
+    Never "gesalzene": salted nuts or butter are no other food.
+    """
+    return _FREE_FROM_RE.search(state) is not None or (
+        PRESERVED_RE.search(state) is not None and "salz" not in state.lower()
+    )

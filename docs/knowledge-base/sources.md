@@ -338,10 +338,12 @@ is never dropped as a description: in front it stays with the food ("geräuchert
 behind it leaves a gap where the kept food has no name of its own ("kirschtomaten,
 sonnengetrocknet"). "Gefüllte", "gemischte" and "gesalzene" in front leave a gap too, because it is
 open what else is in it, but not typed small in front of a noun ("2 gefüllte, frische Nudeln" is
-"frische nudeln"). A word with "-es" ("gewürfeltes") only describes in front of a food it fits
-("gewürfeltes, frisches Brot"); alone it is a food with a gap. A beer named by its colour alone
+"frische nudeln"). "Laktosefreie", "vegane", "glutenfreie" and "alkoholfreies" in front stay with the
+food ("laktosefreie weiche butter"). A word with "-es" ("gewürfeltes") only describes in front of a food it fits
+("gewürfeltes, frisches Brot"); alone, or with a capital behind another food ("Zwiebeln, Gewürfeltes,
+frisches Brot"), it is a food with a gap. A beer named by its colour alone
 ("1 Flasche Helles", "Zwiebeln, Dunkles") is written out as "Helles Bier" first (`beer_names.py`),
-but "Mehl, helles" and "Helles oder dunkles Mehl" are flour.
+but "Mehl, helles", "Mehl (Type 550), vom Bäcker, Helles" and "Helles oder dunkles Mehl" are flour.
 "laktosefrei", "vegan" and
 "pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
 zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
