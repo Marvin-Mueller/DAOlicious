@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Delete with undo: hidden at once, restorable, gone for good after the keep period.</summary>
 public sealed class RecipeTrashTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-trash-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-trash-");
     private readonly Clock _clock = new(new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
     private readonly Commands _commands = new();
     private readonly RecipeExtrasStore _extras;
@@ -30,13 +30,7 @@ public sealed class RecipeTrashTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Delete_HidesOnly_AndRestoreBringsBack()

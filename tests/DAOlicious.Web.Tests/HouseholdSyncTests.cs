@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>What the app's pages see of the household (18c-4d) as sign-in and connection come and go, against the real server.</summary>
 public sealed class HouseholdSyncTests : IAsyncDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-householdsync-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-householdsync-");
     private readonly DeviceTestServer _server;
     private readonly DeviceNetwork _network = new();
     private readonly Safe _safe = new();
@@ -43,7 +43,7 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
         _network.Dispose();
         await _server.DisposeAsync();
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

@@ -31,7 +31,7 @@ public sealed partial class DiaryEndpointTests
         file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
         using var form = new MultipartFormDataContent
         {
-            { antiforgery, "__RequestVerificationToken" },
+            { antiforgery, PageForm.TokenField },
             { person, "personId" },
             { origin, PlateEndpoints.FromParam },
             { file, "file", fileName },
@@ -40,7 +40,7 @@ public sealed partial class DiaryEndpointTests
     }
 
     private static async Task<string> TokenOfAsync(HttpClient client) =>
-        TokenPattern().Match(await client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative))).Groups[1].Value;
+        await client.TokenAsync(DiaryEndpoints.PagePath);
 
     [Fact]
     public async Task MealSheet_OffersTodaysPlannedAndCookedDishes()
@@ -100,7 +100,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains($"name=\"plate\" value=\"{id}\"", page, StringComparison.Ordinal);
 
         using var meal = new FormUrlEncodedContent([
-            new("__RequestVerificationToken", await TokenOfAsync(client)),
+            new(PageForm.TokenField, await TokenOfAsync(client)),
             new("personId", ProfileStore.DefaultId), new("recipeId", "pasta"), new("plate", id)]);
         resp = await client.PostAsync(new Uri("/diary/meal", UriKind.Relative), meal);
 

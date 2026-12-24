@@ -8,18 +8,12 @@ public sealed class ShoppingAisleMemoryTests : IDisposable
 {
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-aisles-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-aisles-");
 
     private ShoppingAisleMemory NewMemory() => new(new HouseholdFolder(_dir));
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void RemembersPerItem_IgnoringCaseAndSpaces_AndSurvivesARestart()

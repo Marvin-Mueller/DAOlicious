@@ -9,7 +9,7 @@ public sealed class DisclaimerTests : IDisposable
 {
     private const string Note = "Kein medizinisches Versprechen";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-disclaimer-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-disclaimer-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
@@ -26,10 +26,7 @@ public sealed class DisclaimerTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Theory]

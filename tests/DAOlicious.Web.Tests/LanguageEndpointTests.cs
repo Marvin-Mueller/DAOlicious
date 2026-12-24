@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Language choice: cookie endpoint, browser detection, rendered page language.</summary>
 public sealed class LanguageEndpointTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-lang-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-lang-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -23,10 +23,7 @@ public sealed class LanguageEndpointTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]
