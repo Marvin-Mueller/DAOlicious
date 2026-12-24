@@ -29,7 +29,7 @@ public sealed partial class KnowledgeBase
         }
 
         var isChocolate = swap.ToCanonical == "weisse schokolade";
-        var (rest, hasCocoaBeside) = isChocolate ? WithoutCocoaContent(text) : (text, false);
+        var (rest, hasCocoaBeside) = isChocolate ? WithoutCocoaContent(text) : (WithoutSauceNamedTwice(text, source), false);
         if (rest != text)
         {
             var remaining = traits.Match(rest).EntriesInLine;
@@ -55,13 +55,11 @@ public sealed partial class KnowledgeBase
         other.Key.StartsWith(source.Key, StringComparison.Ordinal)
         || source.Key.StartsWith(other.Key, StringComparison.Ordinal)
         || (other.Contains & source.Contains).HasFlag(FoodTraits.Buckwheat)
-        || (SoySauces.Contains(other.Key) && SoySauces.Contains(source.Key))
         || other.Key is "dose" or "dosen" or "konserve"
         || (other.Key is "soja" or "sojabohne" && source.Contains.HasFlag(FoodTraits.Soy))
         || (other.Key == "vollkorn" && IsNickelGrain(source))
         || (source.Key == "vollkorn" && IsNickelGrain(other));
 
-    /// <summary>"Ponzu (<b>Sojasauce</b>)" and "Teriyakisauce (Sojasauce)" name one sauce by its kind and by what it is made of.</summary>
     private static readonly FrozenSet<string> SoySauces =
         FrozenSet.Create(StringComparer.Ordinal, "sojasauce", "sojasosse", "shoyu", "tamari", "ponzu", "teriyaki", "kecap");
 

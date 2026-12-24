@@ -11,18 +11,19 @@ public sealed partial class KnowledgeBase
     /// what the food is made of ("Sojasauce (aus Weizen und Sojabohnen)"). Behind any other word it lists foods
     /// ("Topping (Schokolade und Kakao)").
     /// </summary>
-    private List<string> PartsOf(string text, TraitEntry source, TraitAlternative swap)
+    private List<string> PartsOf(string line, TraitEntry source, TraitAlternative swap)
     {
         List<string> parts = [string.Empty];
+        var text = WithAmountsApart(line);
         var end = 0;
         foreach (Match bracket in LineBracketRegex().Matches(text))
         {
             var before = text[end..bracket.Index];
             Add(PartSeparatorRegex().Split(before));
-            var inside = bracket.Groups["inside"].Value;
+            var inside = AddedFoodRegex().Replace(bracket.Groups["inside"].Value, "+");
             if (IsNamedLast(before, source, swap))
             {
-                AddWhatItIsMadeOf(inside);
+                Add(IsMadeOf(inside) ? [inside] : JoiningWordRegex().Split(inside));
             }
             else
             {
@@ -40,22 +41,38 @@ public sealed partial class KnowledgeBase
             parts[^1] += $" {pieces[0]}";
             parts.AddRange(pieces[1..]);
         }
-
-        void AddWhatItIsMadeOf(string inside)
-        {
-            var pieces = PartSeparatorRegex().Split(inside);
-            if (AddedFoodRegex().IsMatch(inside) || !IsRawMaterial(pieces[0]))
-            {
-                // "(mit Linsen)", "(gehackt und Kakao)": no list of raw materials
-                Add(JoiningWordRegex().Split(AddedFoodRegex().Replace(inside, "+")));
-                return;
-            }
-
-            var ofItsOwn = pieces.ToLookup(p => AmountRegex().IsMatch(p));
-            parts[^1] += $" {string.Join(", ", ofItsOwn[false])}";
-            parts.InsertRange(parts.Count - 1, ofItsOwn[true]);
-        }
     }
+
+    /// <summary>Puts a "+" in front of every amount that a food follows: "Schokolade <b>+</b> 2 EL Kakao", but not "Soba 200 g (Buchweizen)".</summary>
+    private string WithAmountsApart(string text) =>
+        AmountRegex().Replace(text, amount =>
+            traits.Match(UntilNextPart().Match(text, amount.Index + amount.Length).Value).EntriesInLine.Any(e => !IsPackOrWholeGrain(e))
+                ? $" + {amount.Value}"
+                : amount.Value);
+
+    /// <summary>Words of the trait list that name no food of their own ("Hirse 1 <b>Dose</b>").</summary>
+    private static bool IsPackOrWholeGrain(TraitEntry entry) => entry.Key is "dose" or "dosen" or "konserve" or "vollkorn";
+
+    /// <summary>
+    /// The line without a soy sauce that is named twice, by its kind and by what it is made of ("Ponzu (Sojasauce)",
+    /// "Teriyaki Sauce (Sojasauce und Zucker)", "Ponzu-Sojasauce"). Anywhere else another soy sauce is a food of its own.
+    /// </summary>
+    private string WithoutSauceNamedTwice(string text, TraitEntry source) =>
+        SoySauces.Contains(source.Key)
+            ? SauceNamedTwice().Replace(text, sauce =>
+                NamesASoySauce(sauce.Groups["name"].Value) && Names(sauce.Value, source)
+                    && (sauce.Groups["inside"] is not { Success: true } inside || (NamesASoySauce(inside.Value) && IsMadeOf(inside.Value)))
+                    ? " "
+                    : sauce.Value)
+            : text;
+
+    private bool NamesASoySauce(string text) => traits.Match(text).EntriesInLine.Any(e => SoySauces.Contains(e.Key));
+
+    /// <summary>
+    /// Whether a bracket lists raw materials and nothing else. An unknown word, a state, a place or an amount
+    /// makes it a list of foods, which is the strict side.
+    /// </summary>
+    private static bool IsMadeOf(string inside) => ListSeparator().Split(inside).All(RawMaterialRegex().IsMatch);
 
     private bool Names(string text, TraitEntry source) => traits.Match(text).EntriesInLine.Any(e => e.Key == source.Key);
 
@@ -68,9 +85,6 @@ public sealed partial class KnowledgeBase
                 && (KindOfFoodRegex().IsMatch(words[^1])
                     || traits.Match(words[^1]).EntriesInLine.Any(e => e.Alternatives.Any(a => a.ToDisplay == swap.ToDisplay)))));
     }
-
-    /// <summary>What a list of raw materials can begin with; a state ("gehackt", "hell") does not begin one.</summary>
-    private bool IsRawMaterial(string piece) => RawMaterialRegex().IsMatch(piece) || traits.Match(piece).EntriesInLine.Count > 0;
 
     [GeneratedRegex(@"\((?<inside>[^()]*)(?:\)|$)", RegexOptions.CultureInvariant)]
     private static partial Regex LineBracketRegex();
@@ -85,8 +99,25 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"^\s*(?:(?:mit|und|sowie|samt|plus|oder|in|auf|dazu|extra|zusätzlich|etwas|wenig)\b|[+&/])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddedFoodRegex();
 
-    [GeneratedRegex(@"^\s*(?:aus\b|\p{L}*(?:wasser|zucker|salz|butter|milchpulver|milch|vanille|vanillin|alkohol|essig|weizen|gerste|mais|reis)\s*$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>One raw material of a sauce, a chocolate, a pasta or a plant drink, with its share at most.</summary>
+    [GeneratedRegex("""
+        ^\s*(?:aus\s+)?(?:bio-?\s*)?
+        (?:\p{L}*(?:wasser|zucker|salz|essig|alkohol|milchpulver|weizen|gerste|mais|reis)|vanille|vanillin|mirin|sake|zitronensaft|yuzusaft
+        |kakao(?:-?butter|-?masse|-?bohnen)|soja(?:-?bohnen?)?|buchweizen(?:-?mehl)?|weizenmehl|hafer|hirse
+        |(?:soja|teriyaki)\s?-?(?:sauce|so(?:ss|ß)e)|shoyu|tamari|ponzu)
+        \s*(?:\d+\s*%)?\s*$
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex RawMaterialRegex();
+
+    [GeneratedRegex(@"[,;/&+]|\bund\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ListSeparator();
+
+    /// <summary>What an amount can belong to: "2 EL <b>Ponzu</b>, Salz", but not "1 l <b>aus Sojabohnen</b>".</summary>
+    [GeneratedRegex(@"\G(?:(?!\b(?:mit|und|sowie|samt|plus|oder|in|auf|aus)\b)[^,;()+&/])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex UntilNextPart();
+
+    [GeneratedRegex(@"(?<name>\p{L}+(?:-\p{L}+)*(?:\s+(?:sauce|so(?:ss|ß)e|manis|asin))?)\s*\((?<inside>[^()]*)(?:\)|$)|(?<name>\p{L}+(?:-\p{L}+)+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SauceNamedTwice();
 
     [GeneratedRegex(@"^(?:sauce|so(?:ss|ß)e|nudeln?|flocken|mehl)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex KindOfFoodRegex();

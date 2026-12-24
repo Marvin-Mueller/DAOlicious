@@ -81,7 +81,7 @@ public sealed partial class KnowledgeBase
     private static partial Regex SuspendedForm();
 
     [GeneratedRegex(
-        "^(?:und|oder|sowie|bzw|beziehungsweise|wahlweise|alternativ|ca|circa|etwa|evtl|ggf|mit|ohne|samt|plus|dazu|statt|für|zum|zur|als|aus|von|vom|im|in|an|am"
+        "^(?:und|o|oder|menge|sowie|bzw|beziehungsweise|wahlweise|alternativ|ca|circa|etwa|evtl|ggf|mit|ohne|samt|plus|dazu|statt|für|zum|zur|als|aus|von|vom|im|in|an|am"
         + "|nach|gemä(?:ss|ß)|laut|wie|je|pro|z|unter|über|bei|auf|bis|inkl|inklusive|eine?[nmrs]?|zwei|drei|vier|fünf|sechs|halbe?[nrs]?)\\.?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndsTheName();
@@ -89,7 +89,7 @@ public sealed partial class KnowledgeBase
     /// <summary>What the grain itself is sold as, and where it comes from.</summary>
     [GeneratedRegex("""
         (?:^|vollkorn)(?:korns?|körnern?|koernern?|kerne?n?|saat|grütze|gruetze|schrot|flocken?|mehl|grie(?:ss|ß)|kleie|keime|keimlinge|sprossen)$
-        | ^(?:s|\p{L}*hirse|buchweizen|vollkorn|instant|express|parboiled|\p{L}+frei(?:e[nrs]?)?|bio|natur|demeter|qualität|rest|reste|packung|(?:koch)?beutel|kasc?ha|trocken|ganz\p{L}*|roh\p{L}*|pur|gar|hell\p{L}*|dunkel|braun\p{L}*)$
+        | ^(?:s|\p{L}*hirse|buchweizen|vollkorn|instant|express|parboiled|\p{L}+frei(?:e[nrs]?)?|bio|natur|demeter|qualität|rest|reste|packung|(?:koch)?beutel|kasc?ha|trocken|ganz\p{L}*|roh\p{L}*|pur|gar|mittel(?:fein|grob)?|(?:trocken|koch|abtropf)gewicht|hell\p{L}*|dunkel|braun\p{L}*)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex FormOfTheGrain();
 

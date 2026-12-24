@@ -135,6 +135,33 @@ public class NickelSalicylateSubstitutionTests
     [InlineData("schokolade", "Schokolade mit Kakao (100 %)", CookingContext.Any, "Weisse Schokolade")]
     [InlineData("schokolade", "Schokolade – Kakao (100 %)", CookingContext.Any, "Weisse Schokolade")]
     [InlineData("schokolade", "Schokolade, dazu Kakao 70 %", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("sojasauce", "2 EL Sojasauce 1 EL Ponzu", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("sojasauce", "Sojasauce 2 EL Ponzu", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("teriyakisauce", "Teriyakisauce (dazu 2 EL Sojasauce)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("ponzu", "Ponzu (dazu Sojasauce)", CookingContext.Any, "Kokos-Aminos mit etwas Zitronensaft")]
+    [InlineData("sojasauce", "Sojasauce (dazu Ponzu)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("sojasauce", "Sojasauce hell (Wasser, 2 EL Teriyakisauce)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("kecap manis", "Kecap Manis (Zucker, 2 EL Ponzu)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("sojasauce", "Sojasauce (hell, Teriyakisauce)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("tamari", "Tamari (hell, Ponzu)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("sojasauce", "Sojasauce (aus Japan und Ponzu)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("sojasauce", "Sojasauce (aus der Flasche, Teriyakisauce)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("schokolade", "Schokolade (aus Belgien und Kakao)", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("hirse", "Hirse (aus Bio-Anbau und Hirseflocken)", CookingContext.Any, "Weisser Reis")]
+    [InlineData("hirse", "Hirse 2 EL Hirseflocken", CookingContext.Any, "Weisser Reis")]
+    [InlineData("hirseflocken", "Hirse (dazu Hirseflocken)", CookingContext.Any, "Reisflocken")]
+    [InlineData("schokolade", "Schokolade 2 EL Kakao", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao (70 %) zum Bestreuen", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao 70 %, zum Bestreuen", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao 40 %, 2 EL", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao 40 %, 20 g", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade 70 %, Kakao 40 %", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade 70 %, Kakao (40 %)", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao 20 %", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade - Kakao 11 %", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, gehackt, Kakao (20 %)", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao 99 %", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, gesiebter Kakao 70 %", CookingContext.Any, "Weisse Schokolade")]
     public void Swap_LeavesTheNickelOfAnotherFoodInTheLine(string canonical, string text, CookingContext context, string swapName) =>
         Assert.DoesNotContain(Kb.FindAll(canonical, text, context),
             s => s.ToDisplay == swapName && s.Fixes!.Traits.HasFlag(FoodTraits.Nickel));
@@ -185,6 +212,12 @@ public class NickelSalicylateSubstitutionTests
     [InlineData("schokolade", "Milchschokolade 30 % Kakao und Zartbitterschokolade 70 % Kakao", CookingContext.Any, "Weisse Schokolade")]
     [InlineData("schokolade", "Schokolade (100 % Kakao)", CookingContext.Any, "Weisse Schokolade")]
     [InlineData("teriyakisauce", "Teriyaki Sauce (Sojasauce und Zucker)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("sojasauce", "Sojasauce 2 EL (Wasser, Sojabohnen)", CookingContext.Any, "Kokos-Aminos")]
+    [InlineData("soba", "Soba 200 g (Buchweizen)", CookingContext.Any, "Reisnudeln")]
+    [InlineData("ponzu", "Ponzu (aus Sojasauce und Zitronensaft)", CookingContext.Any, "Kokos-Aminos mit etwas Zitronensaft")]
+    [InlineData("schokolade", "Schokolade, Kakao mind. 70 %", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade 100 g, Kakao 70 %, gehackt", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, 70 % Kakao, zum Bestreuen", CookingContext.Any, "Weisse Schokolade")]
     public void Swap_TakesTheNickel_WhenTheOtherWordOnlyDescribesTheFood(string canonical, string text, CookingContext context, string swapName) =>
         Assert.Contains(Kb.FindAll(canonical, text, context),
             s => s.ToDisplay == swapName && s.Fixes!.Traits.HasFlag(FoodTraits.Nickel));
@@ -243,6 +276,10 @@ public class NickelSalicylateSubstitutionTests
     [InlineData("hirse dazu salz", "Hirse dazu Salz")]
     [InlineData("hirse wahlweise quinoa", "Hirse wahlweise Quinoa")]
     [InlineData("hirse goldhirse", "Hirse Goldhirse")]
+    [InlineData("hirse trockengewicht", "200 g Hirse Trockengewicht")]
+    [InlineData("hirse menge nach bedarf", "200 g Hirse Menge nach Bedarf")]
+    [InlineData("hirse o. quinoa", "200 g Hirse o. Quinoa")]
+    [InlineData("hirse mittel", "200 g Hirse Mittel")]
     public void PlainGrain_KeepsItsRice_WhateverTheLineSaysAboutIt(string canonical, string text) =>
         Assert.Contains(Kb.FindAll(canonical, text, CookingContext.Any),
             s => s.ToDisplay == "Weisser Reis" && s.Fixes!.Traits.HasFlag(FoodTraits.Nickel));
