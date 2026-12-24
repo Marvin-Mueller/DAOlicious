@@ -29,6 +29,8 @@
   //   [LKB]  Labels, recipes and dictionary entries of Plätzchen, potato patties and Swiss Leckerli (swiss-biscuit-names)
   //   [UDA]  Labels, recipes and product specifications of everyday bakes, meats and milk foods whose
   //          name hides the allergen (unknown-dishes-allergens)
+  //   [RMD]  Labels of ready-made gratins, potato salads, lasagne, pasta bakes, cocktail and garlic sauces
+  //          (gratin-salad-names)
   //   [INS]  EU novel food authorisations of edible insects (Implementing Regulations (EU)
   //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
   //   [KAR]  Carmine E 120: Verbraucherzentrale Hamburg and Utopia (origin, foods, not vegetarian);
@@ -224,6 +226,11 @@
     { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"],
       "binders": ["Gluten", "Wheat", "Egg", "Milk"],
       "notKeys": ["gelatine", "fischgelatine", "aspik", "goetterspeise", "talg", "tierische fette", "marshmallow", "marshmellow", "maeusespeck"] },
+    // The mayonnaise in a ready-made sauce or potato salad, which only may be there [RMD].
+    { "replaces": ["Egg"], "may": ["Soy"],
+      "keys": ["cocktailsauce", "cocktail sauce", "cocktailsosse", "cocktail sosse", "cocktaildip", "cocktail dip",
+        "knoblauchsauce", "knoblauch sauce", "knoblauchsosse", "knoblauch sosse", "knoblauchdip", "knoblauch dip",
+        "kartoffelsalat", "kartoffel salat", "suesskartoffelsalat", "suesskartoffel salat"] },
     { "replaces": ["Egg"], "notKeys": ["quorn"], "may": ["Soy"] },
     // Butter becomes margarine, milk a plant drink and egg soy flour or silken tofu. "aus Dinkel" names
     // the flour, so the soy is a "binder": it stays open. Salt sticks, focaccia,
@@ -799,7 +806,29 @@
     { "key": "tagliatelle", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
     { "key": "pappardelle", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
     { "key": "fettuccine",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
-    { "key": "lasagne",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
+    // "Lasagne" is the dish or, on many packs, the sheets: milk, meat and tomato depend on what is meant [RMD].
+    { "key": "lasagne", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "bake": true },
+    { "key": "lasagneblatt", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "note": "The pasta sheets, no filling" },
+    { "key": "lasagneblaetter", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
+    { "key": "lasagneplatte", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
+    { "key": "lasagnenudel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "alternativesOf": "nudel" },
+    { "key": "lasagneteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
+    { "key": "lasagne blatt", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true },
+    { "key": "lasagne blaetter", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true },
+    { "key": "lasagne platte", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true },
+    { "key": "lasagne platten", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true },
+    { "key": "platten lasagne", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true },
+    { "key": "blaetter lasagne", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true },
+    { "key": "lasagne nudeln", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true, "alternativesOf": "nudel" },
+    { "key": "lasagne teig", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "together": true },
+    { "key": "gemueselasagne", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "note": "The dish: béchamel or cream and cheese between the sheets" },
+    { "key": "gemuese lasagne", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "fertiglasagne", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true },
+    { "key": "fertig lasagne", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "tk lasagne", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "lasagne al forno", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "lasagne bolognese", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk", "Meat"], "may": ["Egg", "Celery", "Mustard", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "lasagne alla bolognese", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk", "Meat"], "may": ["Egg", "Celery", "Mustard", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
     { "key": "cannelloni",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
     { "key": "tortellini",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk", "Meat", "Pork"] },
     { "key": "tortelloni",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk", "Meat", "Pork"] },
@@ -3674,11 +3703,45 @@
     { "key": "grillgewuerz","match": "part",   "may": ["Nightshades"] },
     { "key": "barbecue",    "match": "part",   "may": ["Nightshades", "Mustard"], "note": "Barbecue sauce or rub: usually tomato or paprika, often mustard" },
     { "key": "bbq",         "match": "word",   "may": ["Nightshades", "Mustard"] },
+    // Ready-made dishes and sauces, by their labels [RMD]. What only some of them hold depends on the product; milk
+    // in "may" gets no lactose load, like in "ravioli" and "dressing": "check the label" cannot take one away.
+    { "key": "kartoffelgratin", "match": "part", "contains": ["Nightshades", "Milk"], "may": ["Egg", "Celery", "Fructans", "AnimalRennet"], "lactose": "High", "bake": true, "note": "Potato slices in a sauce of cream and cheese" },
+    { "key": "kartoffel gratin", "match": "word", "contains": ["Nightshades", "Milk"], "may": ["Egg", "Celery", "Fructans", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "suesskartoffelgratin", "match": "part", "contains": ["Milk"], "may": ["Egg", "Celery", "Fructans", "AnimalRennet"], "lactose": "High", "bake": true, "note": "The same, but sweet potato is no nightshade" },
+    { "key": "suesskartoffel gratin", "match": "word", "contains": ["Milk"], "may": ["Egg", "Celery", "Fructans", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "kartoffelauflauf", "match": "part", "contains": ["Nightshades"], "may": ["Milk", "Egg", "Celery", "Gluten", "Wheat", "Fructans", "AnimalRennet"], "bake": true, "note": "Potato bake" },
+    { "key": "kartoffel auflauf", "match": "word", "contains": ["Nightshades"], "may": ["Milk", "Egg", "Celery", "Gluten", "Wheat", "Fructans", "AnimalRennet"], "bake": true, "together": true },
+    { "key": "suesskartoffelauflauf", "match": "part", "may": ["Milk", "Egg", "Celery", "Gluten", "Wheat", "Fructans", "AnimalRennet"], "bake": true },
+    { "key": "suesskartoffel auflauf", "match": "word", "may": ["Milk", "Egg", "Celery", "Gluten", "Wheat", "Fructans", "AnimalRennet"], "bake": true, "together": true },
+    { "key": "nudelauflauf", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "note": "Pasta bake: milk, cream or cheese, often ham or tomato" },
+    { "key": "nudel auflauf", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "nudelgratin", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true },
+    { "key": "nudel gratin", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "pastaauflauf", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true },
+    { "key": "pasta auflauf", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Celery", "Mustard", "Meat", "Pork", "Nightshades", "AnimalRennet"], "lactose": "High", "bake": true, "together": true },
+    { "key": "kartoffelsalat", "match": "part", "contains": ["Nightshades"], "may": ["Egg", "Mustard", "Celery", "Fructans", "Meat", "Pork"], "bake": true, "note": "With mayonnaise, or with stock and bacon" },
+    { "key": "kartoffel salat", "match": "word", "contains": ["Nightshades"], "may": ["Egg", "Mustard", "Celery", "Fructans", "Meat", "Pork"], "bake": true, "together": true },
+    { "key": "suesskartoffelsalat", "match": "part", "may": ["Egg", "Mustard", "Celery", "Fructans", "Meat", "Pork"], "bake": true },
+    { "key": "suesskartoffel salat", "match": "word", "may": ["Egg", "Mustard", "Celery", "Fructans", "Meat", "Pork"], "bake": true, "together": true },
+    { "key": "kartoffelsalatgewuerz", "match": "part", "contains": ["Nightshades"], "may": ["Mustard", "Celery"], "note": "The spice mix for it, no egg or cream" },
+    { "key": "kartoffelsalat gewuerz", "match": "word", "contains": ["Nightshades"], "may": ["Mustard", "Celery"], "together": true },
+    { "key": "kartoffelgratingewuerz", "match": "part", "contains": ["Nightshades"], "may": ["Mustard", "Celery"] },
+    { "key": "kartoffelgratin gewuerz", "match": "word", "contains": ["Nightshades"], "may": ["Mustard", "Celery"], "together": true },
+    { "key": "cocktailsauce", "match": "part", "may": ["Egg", "Mustard", "Milk", "Gluten", "Celery", "Nightshades", "Fructans", "Alcohol", "Sulphites"], "bake": true, "note": "Mayonnaise with tomato, often a dash of sherry or brandy" },
+    { "key": "cocktail sauce", "match": "word", "may": ["Egg", "Mustard", "Milk", "Gluten", "Celery", "Nightshades", "Fructans", "Alcohol", "Sulphites"], "bake": true, "together": true },
+    { "key": "cocktailsosse", "match": "part", "may": ["Egg", "Mustard", "Milk", "Gluten", "Celery", "Nightshades", "Fructans", "Alcohol", "Sulphites"], "bake": true },
+    { "key": "cocktail sosse", "match": "word", "may": ["Egg", "Mustard", "Milk", "Gluten", "Celery", "Nightshades", "Fructans", "Alcohol", "Sulphites"], "bake": true, "together": true },
+    { "key": "cocktaildip", "match": "part", "may": ["Egg", "Mustard", "Milk", "Gluten", "Celery", "Nightshades", "Fructans", "Alcohol", "Sulphites"], "bake": true },
+    { "key": "cocktail dip", "match": "word", "may": ["Egg", "Mustard", "Milk", "Gluten", "Celery", "Nightshades", "Fructans", "Alcohol", "Sulphites"], "bake": true, "together": true },
+    { "key": "knoblauchsauce", "match": "part", "contains": ["Fructans"], "may": ["Egg", "Milk", "Mustard", "Celery"], "bake": true, "note": "Mayonnaise or yoghurt with garlic" },
+    { "key": "knoblauch sauce", "match": "word", "contains": ["Fructans"], "may": ["Egg", "Milk", "Mustard", "Celery"], "bake": true, "together": true },
+    { "key": "knoblauchsosse", "match": "part", "contains": ["Fructans"], "may": ["Egg", "Milk", "Mustard", "Celery"], "bake": true },
+    { "key": "knoblauch sosse", "match": "word", "contains": ["Fructans"], "may": ["Egg", "Milk", "Mustard", "Celery"], "bake": true, "together": true },
+    { "key": "knoblauchdip", "match": "part", "contains": ["Fructans"], "may": ["Egg", "Milk", "Mustard", "Celery"], "bake": true },
+    { "key": "knoblauch dip", "match": "word", "contains": ["Fructans"], "may": ["Egg", "Milk", "Mustard", "Celery"], "bake": true, "together": true },
     { "key": "bbqsauce",    "match": "part",   "may": ["Nightshades", "Mustard"] },
     { "key": "pizzasauce",  "match": "part",   "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "pizza sauce", "match": "word",   "may": ["Nightshades"] },
-    { "key": "cocktailsauce","match": "part",  "may": ["Nightshades"] },
-    { "key": "cocktail sauce","match": "word", "may": ["Nightshades"] },
     // Mixes named after the dish they season: no meat (TraitMatcher.SpiceMixes), often paprika [SPX].
     // The matcher adds that hint itself. With a space ("Gyros Gewürz") the meat stays: folded, it
     // reads the same as the list "Gyros, Gewürz".
