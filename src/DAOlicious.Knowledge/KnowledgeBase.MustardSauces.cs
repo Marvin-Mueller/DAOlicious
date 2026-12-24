@@ -26,7 +26,7 @@ public sealed partial class KnowledgeBase
         MustardGreens().IsMatch(canonicalName) && SauceWord().IsMatch(canonicalName)
             && HasMustardNextToGreens(canonicalName, rawText ?? string.Empty)
             && sighi.HistamineOf("senf") is { } mustard
-                ? histamine is null ? mustard : Worst([histamine, mustard])
+                ? Worst([mustard, histamine ?? mustard])
                 : histamine;
 
     /// <summary>
