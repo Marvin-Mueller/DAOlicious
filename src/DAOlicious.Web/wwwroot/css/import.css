@@ -6,6 +6,8 @@
    one (link or text) opens below them. */
 .add-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .add-ways__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+/* Spans the tiles' row, whether two or four stand side by side. */
+.add-ways__hint { grid-column: 1 / -1; text-align: center; }
 .add-ways__form { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
 .add-way {
     position: relative;

@@ -24,7 +24,7 @@
                     <input type="hidden" name="url" value="@InstagramUrl" />
                 }
                 <label class="add-way @(InstagramUrl is null ? null : "add-way--next")" data-tour="import-photo">
-                    <input type="file" name="files" accept="image/*,application/pdf" multiple class="add-way__input" />
+                    <input type="file" name="files" accept="image/*,application/pdf" multiple class="add-way__input" aria-describedby="photo-hint" />
                     <Icon Name="camera" />@T["Draft.Photo"]
                 </label>
                 <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
@@ -40,6 +40,10 @@
             <AntiforgeryToken />
             <button type="submit" class="add-way"><Icon Name="pencil" />@T["Draft.Own"]</button>
         </form>
+        @if (Reading.Enabled)
+        {
+            <p id="photo-hint" class="field__hint add-ways__hint">@T["Draft.Photo.Hint"]</p>
+        }
     </div>
 
     <form method="post" data-enhance data-close-sheet @formname="import-form" @onsubmit="HandleImport" class="form add-ways__panel add-ways__panel--link">
@@ -82,7 +86,8 @@
 
     @if (Reading.Enabled)
     {
-        <form method="post" action="/import/extract" data-enhance data-close-sheet class="form add-ways__panel add-ways__panel--text" id="text">
+        @* The endpoint reads files too, so it takes only multipart. *@
+        <form method="post" action="/import/extract" enctype="multipart/form-data" data-enhance data-close-sheet class="form add-ways__panel add-ways__panel--text" id="text">
             <AntiforgeryToken />
             @if (SocialUrl is not null)
             {

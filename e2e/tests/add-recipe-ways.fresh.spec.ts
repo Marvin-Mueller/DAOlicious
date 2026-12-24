@@ -1,16 +1,60 @@
-import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
+import { test, expect, afterPost } from './fixtures';
 
 // The fresh household can read photos and texts (a fixed answer instead of Claude), so all four
 // ways show; the shared demo household offers only link and own recipe.
 
-test('Add recipe: four ways, text opens its own field', async ({ page }) => {
+// A 2 x 2 px PNG: enough for the ingest to read.
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
+  'base64');
+
+async function openSheet(page: Page) {
   await page.goto('/');
   await page.locator('button[popovertarget="add-recipe"]').first().click();
-  const sheet = page.locator('#add-recipe');
+  return page.locator('#add-recipe');
+}
+
+/** The reading goes on over the recipe list and ends in a filled-in draft, which is discarded again. */
+async function expectDraftFrom(page: Page, source: string): Promise<void> {
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#add-recipe')).toBeHidden();
+  await expect(page.locator('[data-testid="import-activity"], [data-testid="open-drafts-link"]')).toBeVisible();
+  const draft = page.locator('.open-draft', { hasText: source });
+  await expect(async () => {
+    await page.goto('/import');
+    await expect(draft).toHaveCount(1, { timeout: 1_000 });
+  }).toPass({ timeout: 60_000 });
+  await draft.locator('.open-draft__link').click();
+  await expect(page.locator('input[name="Form.Title"]')).toHaveValue('Hirse-Pfanne mit Pastinake');
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
+}
+
+test('Add recipe: four ways, text opens its own field', async ({ page }) => {
+  const sheet = await openSheet(page);
   await expect(sheet.locator('.add-way')).toHaveText(['Link', 'Foto oder PDF', 'Text', 'Selbst schreiben']);
   await sheet.getByRole('radio', { name: 'Text' }).check();
   await expect(sheet.locator('#recipe-text')).toBeVisible();
   await expect(sheet.locator('#recipe-url')).toBeHidden();
+});
+
+test('Add recipe: a typed text is read into a draft', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  const sheet = await openSheet(page);
+  await sheet.getByRole('radio', { name: 'Text' }).check();
+  await sheet.locator('#recipe-text').fill('Hirse-Pfanne: 150 g Hirse, 2 Pastinaken. Garen, anbraten, mischen.');
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Auslesen' }).click());
+  await expectDraftFrom(page, 'Aus Text');
+});
+
+test('Add recipe: a chosen photo is read into a draft', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  const sheet = await openSheet(page);
+  const files = sheet.locator('#foto input[type=file]');
+  await expect(files).toHaveAccessibleDescription('Bis zu 6 Fotos auf einmal.');
+  await afterPost(page, () => files.setInputFiles({ name: 'rezept.png', mimeType: 'image/png', buffer: png }));
+  await expectDraftFrom(page, 'Aus einem Foto');
 });
 
 test('Import page: a shared post opens the way it needs', async ({ page }) => {

@@ -834,7 +834,7 @@ so **the assessment is the heart of the UI**:
      never wait for the server longer than `--nav-wait` and never fade the whole page.
 12. **Navigation shows places, not actions (2026-12-07).** Tabs/top navigation only for
    areas where you spend time (recipes, settings; in future shopping, weekly plan,
-   at most five). Import is the "+" at the top of the recipe list (`.icon-btn`). Ratings follow
+   at most five). Adding a recipe is the "+" at the top of the recipe list (`.icon-btn--accent`, opens a sheet). Ratings follow
    updates on their own; „Neu bewerten“ ("Re-assess") only appears in the notice of a
    recipe whose rating is still old. A tab stays active on its subpages. Next step: PWA share target, so you can
    share from the Chefkoch app directly to DAOlicious.

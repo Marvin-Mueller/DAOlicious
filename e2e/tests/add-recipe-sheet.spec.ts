@@ -51,10 +51,16 @@ test('Add recipe: "Einfügen" takes the link out of the copied text', async ({ p
   await paste.click();
   await expect(linkField(page)).toHaveValue('https://www.chefkoch.de/rezepte/1/suppe.html');
 
+  for (const text of ['Schau (https://www.chefkoch.de/rezepte/2/a.html)!', '„https://www.chefkoch.de/rezepte/2/a.html“', '“https://www.chefkoch.de/rezepte/2/a.html”?']) {
+    copied = text;
+    await paste.click();
+    await expect(linkField(page)).toHaveValue('https://www.chefkoch.de/rezepte/2/a.html');
+  }
+
   copied = '';
   await paste.click();
   await expect(linkField(page)).toBeFocused();
-  await expect(linkField(page)).toHaveValue('https://www.chefkoch.de/rezepte/1/suppe.html');
+  await expect(linkField(page)).toHaveValue('https://www.chefkoch.de/rezepte/2/a.html');
 });
 
 test('Add recipe: writing it yourself opens an empty draft', async ({ page }) => {

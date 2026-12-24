@@ -14,7 +14,7 @@
         let text = '';
         try { text = (await navigator.clipboard.readText()).trim(); } catch { /* not allowed */ }
         if (!text) { field.focus(); return; }
-        field.value = text.match(/https?:\/\/\S+/i)?.[0].replace(/[.,)]+$/, '') ?? text;
+        field.value = text.match(/https?:\/\/[^\s<>"'“”„«»‹›]+/i)?.[0].replace(/[.,;:!?…)\]]+$/, '') ?? text;
         field.dispatchEvent(new Event('input', { bubbles: true }));
         field.reportValidity(); // the browser says so when that was no link
     });
