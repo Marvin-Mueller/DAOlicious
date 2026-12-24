@@ -763,16 +763,7 @@ Fructans backwaren
 Fructans baguette
 Fructans blini
 Fructans brezel
-Fructans butter blaetterteig
-Fructans butter kuchenteig
-Fructans butter muerbeteig
-Fructans blaetterteig mit butter
-Fructans kuchenteig mit butter
-Fructans muerbeteig mit butter
-Fructans butterblaetterteig
 Fructans buttergipfeli
-Fructans butterkuchenteig
-Fructans buttermuerbeteig
 Fructans cannelloni
 Fructans cantucci
 Fructans capuns
@@ -813,7 +804,6 @@ Fructans khorasan
 Fructans kipferl
 Fructans knoepfle
 Fructans knoepfli
-Fructans kuchenteig
 Fructans lasagne
 Fructans laugen
 Fructans lebkuchen
@@ -828,7 +818,6 @@ Fructans pirogge
 Fructans mehlschwitze
 Fructans mie
 Fructans mirepoix
-Fructans muerbeteig
 Fructans naan
 Fructans orecchiette
 Fructans orzo
@@ -896,7 +885,6 @@ Fructans staenglein
 Fructans ecke
 Fructans stange
 Fructans palatschinke
-Fructans strudelblaetter
 Fructans mettorte
 Fructans berliner
 Fructans berliner mit
@@ -925,10 +913,6 @@ Fructans krapfen
 Fructans mini berliner
 Fructans pandoro
 Fructans panettone
-Fructans pizza boden
-Fructans pizza boeden
-Fructans pizzaboden
-Fructans pizzaboeden
 Fructans plunder
 Fructans quiche
 Fructans quiches
@@ -936,12 +920,10 @@ Fructans salzstaengel
 Fructans salzstange
 Fructans stollen
 Fructans tarte
-Fructans tarteboden
 Fructans tartelette
 Fructans tartes
 Fructans tiramisu
 Fructans windbeutel
-Fructans yufka
 Fructans bagel gewuerz
 Fructans bagel gewuerze
 Fructans bagel gewuerzmischung
@@ -952,7 +934,6 @@ Fructans bagelgewuerzmischung
 Fructans boeregi
 Fructans borek
 Fructans gemuese cordon bleu
-Fructans quiche teig
 Fructans konfitueren berliner
 Fructans marmeladen berliner
 Fructans tonkatsu panko
@@ -1258,28 +1239,6 @@ Gluten sauerteig
 Gluten teig
 Wheat sauerteig
 Wheat teig
-Gluten butter blaetterteig
-Wheat butter blaetterteig
-Gluten butter kuchenteig
-Wheat butter kuchenteig
-Gluten butter muerbeteig
-Wheat butter muerbeteig
-Gluten blaetterteig mit butter
-Wheat blaetterteig mit butter
-Gluten kuchenteig mit butter
-Wheat kuchenteig mit butter
-Gluten muerbeteig mit butter
-Wheat muerbeteig mit butter
-Gluten butterblaetterteig
-Wheat butterblaetterteig
-Gluten butterkuchenteig
-Wheat butterkuchenteig
-Gluten buttermuerbeteig
-Wheat buttermuerbeteig
-Gluten kuchenteig
-Wheat kuchenteig
-Gluten muerbeteig
-Wheat muerbeteig
 Gluten teriyaki
 Wheat teriyaki
 Gluten toast
@@ -1325,7 +1284,6 @@ Gluten staenglein
 Gluten ecke
 Gluten stange
 Gluten palatschinke
-Gluten strudelblaetter
 Wheat boden
 Wheat eierkuchen
 Wheat hoernchen
@@ -1338,7 +1296,6 @@ Wheat staenglein
 Wheat ecke
 Wheat stange
 Wheat palatschinke
-Wheat strudelblaetter
 Gluten mettorte
 Wheat mettorte
 Gluten berliner
@@ -1371,10 +1328,6 @@ Gluten krapfen
 Gluten mini berliner
 Gluten pandoro
 Gluten panettone
-Gluten pizza boden
-Gluten pizza boeden
-Gluten pizzaboden
-Gluten pizzaboeden
 Gluten plunder
 Gluten quiche
 Gluten quiches
@@ -1382,12 +1335,10 @@ Gluten salzstaengel
 Gluten salzstange
 Gluten stollen
 Gluten tarte
-Gluten tarteboden
 Gluten tartelette
 Gluten tartes
 Gluten tiramisu
 Gluten windbeutel
-Gluten yufka
 Gluten boeregi
 Gluten borek
 Gluten gemuese cordon bleu
@@ -1397,7 +1348,6 @@ Gluten gyoza sosse
 Gluten gyozadip
 Gluten gyozasauce
 Gluten gyozasosse
-Gluten quiche teig
 Gluten konfitueren berliner
 Gluten marmeladen berliner
 Gluten tonkatsu panko
@@ -1432,10 +1382,6 @@ Wheat krapfen
 Wheat mini berliner
 Wheat pandoro
 Wheat panettone
-Wheat pizza boden
-Wheat pizza boeden
-Wheat pizzaboden
-Wheat pizzaboeden
 Wheat plunder
 Wheat quiche
 Wheat quiches
@@ -1443,12 +1389,10 @@ Wheat salzstaengel
 Wheat salzstange
 Wheat stollen
 Wheat tarte
-Wheat tarteboden
 Wheat tartelette
 Wheat tartes
 Wheat tiramisu
 Wheat windbeutel
-Wheat yufka
 Wheat boeregi
 Wheat borek
 Wheat gemuese cordon bleu
@@ -1458,7 +1402,6 @@ Wheat gyoza sosse
 Wheat gyozadip
 Wheat gyozasauce
 Wheat gyozasosse
-Wheat quiche teig
 Wheat konfitueren berliner
 Wheat marmeladen berliner
 Wheat tonkatsu panko
@@ -2252,6 +2195,21 @@ Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewdrink
+Nickel hafer brei
+Nickel hafer kleie
+Nickel hafer porridge
+Nickel haferbrei
+Nickel haferflocke
+Nickel haferfloeckli
+Nickel hafergruetze
+Nickel haferkern
+Nickel haferkleie
+Nickel haferkleieflocke
+Nickel haferkoerner
+Nickel haferkorn
+Nickel haferporridge
+Nickel haferschrot
+Nickel hafervollkornflocke
 Nickel keniabohne
 Nickel kichererbse
 Nickel pistaziendrink
@@ -2317,6 +2275,7 @@ Nickel krokant
 Nickel leckerli
 Nickel masoor dal
 Nickel mung dal
+Nickel porridge
 Nickel prinzessbohne
 Nickel sonnenblumen hack
 Nickel sonnenblumen kern
