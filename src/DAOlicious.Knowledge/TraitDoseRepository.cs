@@ -67,14 +67,14 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        if (WrittenAmount.IsOpen(canonicalName, rawText))
+        var key = TraitMatcher.Fold(canonicalName);
+        var food = _foods.GetValueOrDefault(key);
+        if (WrittenAmount.IsOpen(canonicalName, rawText, food))
         {
             return null;
         }
 
-        var key = TraitMatcher.Fold(canonicalName);
         var raw = TraitMatcher.Fold(rawText);
-        var food = _foods.GetValueOrDefault(key);
         var isDryItself = HasMarker(key, _driedMarkers) || food?.GramsPerUnit.ContainsKey(PinchUnit) == true;
         return (HasMarker(raw, _candiedMarkers), HasMarker(raw, _driedMarkers) && !isDryItself) switch
         {
