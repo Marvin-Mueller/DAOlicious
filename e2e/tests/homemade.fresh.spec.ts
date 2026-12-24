@@ -109,3 +109,37 @@ test('Substitute sheet: the own recipe stands in for the ingredient from now on'
     await trash(page, host);
   }
 });
+
+// With several problems inside, the line of the homemade ingredient names each and opens its reason.
+test('Ingredient line: every problem the own recipe brings along opens its reason', { tag: '@ingest' }, async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
+  test.setTimeout(180_000);
+  const n = Date.now() % 100000;
+  const own = await saveOwn(page, `Topf${n} Quark`, '400 g Tomaten\n200 g Spinat\n1 l Wasser');
+  const host = await saveOwn(page, `Gratin ${n}`, '200 g Quark\n100 g Reis');
+
+  try {
+    await page.goto(own);
+    const sheet = await openSheet(page);
+    await sheet.locator('input[name=other]').fill('Quark');
+    await afterPost(page, () => sheet.getByRole('button', { name: 'Als selbst gemacht nutzen' }).click());
+    await waitUntilRated(page);
+
+    await page.goto(host);
+    const line = page.locator('.ingredients__item', { hasText: 'Quark' });
+    const chips = line.locator('button.ingredients__why');
+    await expect(chips).toHaveCount(2);
+    await expectNoHorizontalScroll(page);
+    for (const name of ['Tomate', 'Spinat']) {
+      await chips.filter({ hasText: name }).click();
+      const why = page.locator('.why-sheet:popover-open');
+      await expect(why.locator('.why__head')).toContainText(name);
+      await expect(why.getByTestId('why-via')).toContainText(`Topf${n} Quark`);
+      await page.keyboard.press('Escape');
+      await expect(why).toHaveCount(0);
+    }
+  } finally {
+    await trash(page, own);
+    await trash(page, host);
+  }
+});

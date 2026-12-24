@@ -101,6 +101,20 @@ public sealed partial class AppRecipeContentTests
     }
 
     [Fact]
+    public async Task AHomemadeLineWithTwoProblems_OpensBoth()
+    {
+        var recipe = WithHomemadeStock(out var celery);
+        recipe = recipe with { Flags = [.. recipe.Flags, celery with { DisplayName = "Lauch", CanonicalName = "lauch" }] };
+
+        var html = await RenderAsync(recipe, homemade: [new("gemüsebouillon", "stock", "Unsere Bouillon")]);
+
+        var reasons = FlagText.BlockingFirst(recipe.Flags).ToList();
+        Assert.All(["Sellerie", "Lauch"], name => Assert.Matches(
+            $"href=\"{AppRoutes.Why(recipe.Id, reasons.FindIndex(f => f.DisplayName == name) + 1)}\"[^>]*><span class=\"[^\"]*\">{name}<", html));
+        Assert.DoesNotContain("data-testid=\"unmarked\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AReasonNoLineShows_IsNamedAboveTheList()
     {
         var recipe = WithHomemadeStock(out var celery);
