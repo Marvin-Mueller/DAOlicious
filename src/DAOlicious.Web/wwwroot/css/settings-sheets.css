@@ -30,24 +30,28 @@
 .settings__add { gap: var(--space-3); }
 
 /* The sheet: grabber (page-motion.css), centred title, × on the right. */
-.settings-sheet {
-    max-height: 90dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
 .settings-sheet__head {
     display: grid;
-    grid-template-columns: var(--tap-min) 1fr var(--tap-min);
+    grid-template-columns: var(--tap-min) minmax(0, 1fr) var(--tap-min);
     align-items: center;
     gap: var(--space-2);
 }
 .settings-sheet__title {
     font: var(--type-headline);
     text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
 }
-.settings-sheet__head--mark { grid-template-columns: auto 1fr var(--tap-min); }
+/* A badge beside the title: with very large text it moves below the title, the × stays in its corner. */
+.settings-sheet__head--mark {
+    display: flex;
+    flex-wrap: wrap;
+    position: relative;
+    min-height: var(--tap-min);
+    padding-inline-end: calc(var(--tap-min) + var(--space-2));
+}
 .settings-sheet__head--mark .settings-sheet__title { text-align: start; }
-.settings-sheet__head--mark > .verdict { justify-self: start; }
+.settings-sheet__head--mark > .settings-sheet__close { position: absolute; inset: 0 0 auto auto; }
 .settings-sheet__close { justify-self: end; color: var(--color-text-2); }
 .settings-sheet__body > * + * { margin-top: var(--space-5); }
 .settings-sheet__body > .settings__theme { margin-top: 0; }

@@ -4405,6 +4405,14 @@
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"
   },
+  "Glutenfreies Früchtebrot": {
+    "en": "Gluten-free fruit bread",
+    "es": "Pan de frutas sin gluten"
+  },
+  "Glutenfreies Früchtebrot ohne Weizenstärke": {
+    "en": "Gluten-free fruit bread without wheat starch",
+    "es": "Pan de frutas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreier Kuchen": {
     "en": "Gluten-free cake",
     "es": "Pastel sin gluten"
@@ -5586,5 +5594,61 @@
   "Je nach Produkt. Beim Kauf auf das Etikett achten.": {
     "en": "Depends on the product. Check the label when you buy it.",
     "es": "Depende del producto. Revisa la etiqueta al comprarlo."
+  },
+  "Fischstäbchen": {
+    "en": "Fish fingers",
+    "es": "Palitos de pescado"
+  },
+  "Fischfilet": {
+    "en": "Fish fillet",
+    "es": "Filete de pescado"
+  },
+  "Zwiebelringe": {
+    "en": "Onion rings",
+    "es": "Aros de cebolla"
+  },
+  "Cordon bleu": {
+    "en": "Cordon bleu",
+    "es": "Cordon bleu"
+  },
+  "Chicken Nuggets": {
+    "en": "Chicken nuggets",
+    "es": "Nuggets de pollo"
+  },
+  "Apfelkuchen": {
+    "en": "Apple cake",
+    "es": "Pastel de manzana"
+  },
+  "Käsekuchen": {
+    "en": "Cheesecake",
+    "es": "Tarta de queso"
+  },
+  "Schokoladenkuchen": {
+    "en": "Chocolate cake",
+    "es": "Pastel de chocolate"
+  },
+  "Zitronenkuchen": {
+    "en": "Lemon cake",
+    "es": "Pastel de limón"
+  },
+  "Marmorkuchen": {
+    "en": "Marble cake",
+    "es": "Pastel marmolado"
+  },
+  "Zwetschgenkuchen": {
+    "en": "Plum cake",
+    "es": "Pastel de ciruelas"
+  },
+  "Apfelstrudel": {
+    "en": "Apple strudel",
+    "es": "Strudel de manzana"
+  },
+  "Nussgipfel": {
+    "en": "Nut crescents",
+    "es": "Medialunas de nueces"
+  },
+  "Schwarzwälder Kirschtorte": {
+    "en": "Black Forest cake",
+    "es": "Tarta Selva Negra"
   }
 }
