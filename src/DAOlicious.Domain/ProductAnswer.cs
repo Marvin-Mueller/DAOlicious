@@ -79,6 +79,12 @@ public sealed record ProductAnswer(
     /// </summary>
     public IReadOnlyList<string> Unchecked { get; init; } = [];
 
+    /// <summary>
+    /// Label lines, as printed, that may hold something the label need not name
+    /// (<see cref="KnowledgeGap.Unlabelled"/>), for someone who avoids such a trait.
+    /// </summary>
+    public IReadOnlyList<string> Unlabelled { get; init; } = [];
+
     /// <summary>Same text as <c>LACTOSE_FREE_MARK</c> in the ingest's <c>products.py</c>.</summary>
     private const string LactoseFreeMark = " (laktosefrei)";
 
@@ -90,8 +96,8 @@ public sealed record ProductAnswer(
 
     /// <summary>
     /// The answer for the audience. A problem someone has wins over unrecognised lines (one known
-    /// problem is enough); otherwise any unrecognised line, or one with unchecked allergens that
-    /// matter to someone (<see cref="Unchecked"/>), makes it "not sure". A compound
+    /// problem is enough); otherwise any unrecognised line, or one with unchecked allergens or
+    /// unlabelled contents that matter to someone (<see cref="Unchecked"/>, <see cref="Unlabelled"/>), makes it "not sure". A compound
     /// ingredient ("Gewürze (Pfeffer, Muskat)") whose bracketed lines are all recognised does not
     /// count as missing itself: its contents are known. A line with unchecked allergens gets no such
     /// exemption: the brackets of "Aroma (Vanille)" name a flavour, not everything in it. Without problems and missing lines, a line
@@ -126,22 +132,22 @@ public sealed record ProductAnswer(
         var unknown = facts.Unknown.ToHashSet(StringComparer.Ordinal);
         var missing = Printed(facts, facts.Lines.Where((line, i) =>
             unknown.Contains(line.CanonicalName) && !HasKnownContents(facts.Lines, i, unknown)));
-        var uncheckedNames = UncheckedNames(facts, unknown, audience);
-        var uncheckedLines = Printed(facts, facts.Lines.Where(line => uncheckedNames.Contains(line.CanonicalName)));
+        var uncheckedLines = OpenLines(facts, KnowledgeGap.Allergens, unknown, audience);
+        var unlabelled = OpenLines(facts, KnowledgeGap.Unlabelled, unknown, audience);
         if (counted != FoodTraits.None)
         {
-            return new ProductAnswer(Domain.Verdict.Red, ProductState.Ok, missing, problems, traces, [], counted) { Unchecked = uncheckedLines };
+            return new ProductAnswer(Domain.Verdict.Red, ProductState.Ok, missing, problems, traces, [], counted) { Unchecked = uncheckedLines, Unlabelled = unlabelled };
         }
 
         if (problems.Count > 0)
         {
             var verdict = VerdictRule.Evaluate(facts.Flags, audience).Verdict;
-            return new ProductAnswer(verdict, ProductState.Ok, missing, problems, traces, []) { Unchecked = uncheckedLines };
+            return new ProductAnswer(verdict, ProductState.Ok, missing, problems, traces, []) { Unchecked = uncheckedLines, Unlabelled = unlabelled };
         }
 
-        if (missing.Count > 0 || uncheckedLines.Count > 0)
+        if (missing.Count > 0 || uncheckedLines.Count > 0 || unlabelled.Count > 0)
         {
-            return new ProductAnswer(null, ProductState.Ok, missing, [], traces, []) { Unchecked = uncheckedLines };
+            return new ProductAnswer(null, ProductState.Ok, missing, [], traces, []) { Unchecked = uncheckedLines, Unlabelled = unlabelled };
         }
 
         var lifted = facts.Flags.Where(f => VerdictRule.IsLiftedBySmallAmount(f, audience)).ToList();
@@ -150,15 +156,19 @@ public sealed record ProductAnswer(
     }
 
     /// <summary>
-    /// Canonical names whose allergens nobody checked, for people that matters to
-    /// (<see cref="KnowledgeGapRule"/>). A name that is unknown altogether is reported as that only.
+    /// The lines, as printed, with this gap, for people that matters to (<see cref="KnowledgeGapRule"/>).
+    /// A name that is unknown altogether is reported as that only.
     /// </summary>
-    private static HashSet<string> UncheckedNames(
-        ProductFacts facts, HashSet<string> unknown, IReadOnlyList<IntoleranceSettings> audience) =>
-        [.. facts.Flags
-            .Where(f => f.Gap == KnowledgeGap.Allergens && KnowledgeGapRule.CountsForAny(f, audience, facts.LactoseFree))
+    private static List<string> OpenLines(
+        ProductFacts facts, KnowledgeGap gap, HashSet<string> unknown, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        var names = facts.Flags
+            .Where(f => f.Gap == gap && KnowledgeGapRule.CountsForAny(f, audience, facts.LactoseFree))
             .Select(VerdictRule.NameOf)
-            .Where(name => !unknown.Contains(name))];
+            .Where(name => !unknown.Contains(name))
+            .ToHashSet(StringComparer.Ordinal);
+        return Printed(facts, facts.Lines.Where(line => names.Contains(line.CanonicalName)));
+    }
 
     /// <summary>
     /// The lines as the label prints them, each name once: without the claim the ingest writes

@@ -25,6 +25,27 @@ public class KnowledgeGapRuleTests
     }
 
     [Theory]
+    [InlineData(FoodTraits.Gluten, false)]
+    [InlineData(FoodTraits.Rye, false)]
+    [InlineData(FoodTraits.Pistachio, false)]
+    [InlineData(FoodTraits.Milk | FoodTraits.Sulphites, false)]
+    [InlineData(FoodTraits.Meat, true)]
+    [InlineData(FoodTraits.Alcohol, true)]
+    [InlineData(FoodTraits.Buckwheat, true)]
+    [InlineData(FoodTraits.PineNuts, true)] // no tree nut of the EU list
+    [InlineData(FoodTraits.Milk | FoodTraits.Fructans, true)]
+    public void Unlabelled_CountsOnlyForATraitTheLabelNeedNotName(FoodTraits avoid, bool counts) =>
+        Assert.Equal(counts, KnowledgeGapRule.Counts(Gap(KnowledgeGap.Unlabelled), new IntoleranceSettings(true, true, true, Avoid: avoid)));
+
+    [Fact]
+    public void Unlabelled_CountsForAVeganDiet_NotForLactoseOrHistamineAlone()
+    {
+        Assert.True(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Unlabelled), Nothing with { Diet = Diet.Vegan }));
+        Assert.False(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Unlabelled), LactoseOnly));
+        Assert.False(KnowledgeGapRule.Counts(Gap(KnowledgeGap.Unlabelled), HistamineOnly));
+    }
+
+    [Theory]
     [InlineData(KnowledgeGap.None)]
     [InlineData(KnowledgeGap.None, KnowledgeGap.None, KnowledgeGap.None)]
     [InlineData(KnowledgeGap.Allergens, KnowledgeGap.None, KnowledgeGap.Allergens)]

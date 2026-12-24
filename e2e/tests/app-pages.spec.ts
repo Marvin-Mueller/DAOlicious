@@ -258,6 +258,14 @@ test('Scan: lines nobody recognised or whose allergens nobody checked are named,
   await expect(page.locator('.verdict-panel')).toHaveCount(0);
 });
 
+test('Scan: a flavouring is open only for what the label need not name', async ({ page }) => {
+  await openScan(page, '?camera=2000000000060');
+  const notice = page.getByRole('alert').filter({ hasText: 'Nicht sicher bewertbar' });
+  await expect(notice).toContainText('Muss nicht genauer auf dem Etikett stehen: Aroma');
+  await expect(notice).toContainText('Frag beim Hersteller nach.');
+  await expect(notice).not.toContainText('nicht geprüft');
+});
+
 test('Scan: a lactose-free product that does not fit still names the unchecked food, as open allergens only', async ({ page }) => {
   await openScan(page, '?camera=2000000000053');
   const panel = page.locator('.verdict-panel');

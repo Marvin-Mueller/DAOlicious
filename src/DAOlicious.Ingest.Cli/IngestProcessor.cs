@@ -55,7 +55,7 @@ public sealed class IngestProcessor(
 
         // 2. Collect all potentially problematic ingredients (person-independent).
         //    The per-person verdict is derived from these flags at runtime (VerdictRule).
-        var scorer = forRecipe?.Invoke(input.Title, input.SourceCategories) is { } titled ? new RecipeScorer(titled, titled, doses) : _scorer;
+        var scorer = ScorerFor(input);
         var collected = scorer.CollectFlags(ingredients, input.Servings);
         var nutritionResult = nutrition?.Calculate(
             [.. input.Ingredients.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
@@ -94,6 +94,17 @@ public sealed class IngestProcessor(
             UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
             Season = Season(ingredients, input.Ingredients),
             Finds = Finds(input.Ingredients),
+        };
+    }
+
+    private RecipeScorer ScorerFor(RecipeInputDto input)
+    {
+        var titled = forRecipe?.Invoke(input.Title, input.SourceCategories);
+        return (input.FullLabel, titled) switch
+        {
+            (true, _) => new RecipeScorer(new LabelKnowledge(titled ?? profiles), titled ?? substitutions, doses),
+            (false, { }) => new RecipeScorer(titled, titled, doses),
+            _ => _scorer,
         };
     }
 
@@ -226,7 +237,7 @@ public sealed class IngestProcessor(
                 KnowledgeGap.None => false,
                 // Also with a profile: of "panierte Jackfruitdinger" only the breading is known.
                 KnowledgeGap.Unknown => true,
-                KnowledgeGap.Histamine or KnowledgeGap.Allergens or _ =>
+                KnowledgeGap.Histamine or KnowledgeGap.Allergens or KnowledgeGap.Unlabelled or _ =>
                     profiles.LookupProfile(l.CanonicalName, l.Raw) is null || profiles.LeavesFoodOpen(l.CanonicalName, l.Raw),
             })
             .Select(l => l.CanonicalName)

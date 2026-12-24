@@ -82,6 +82,9 @@ public class AllergenFreeFoodsTests
     [InlineData("mittelfeiner maisgriess")]
     [InlineData("hydrolisierte maisstärke")]
     [InlineData("hydrolysierte maisstärke")]
+    [InlineData("modifizierte maisstärke")]
+    [InlineData("modifizierte wachsmaisstärke")]
+    [InlineData("modifizierte tapiokastärke")]
     [InlineData("nicht kaltgepresstes olivenöl")]
     public void KnowsAPlainFood_InTheSpellingsOfARecipe(string name) => Assert.True(AllergenFreeFoods.Embedded.Contains(name));
 
@@ -99,6 +102,7 @@ public class AllergenFreeFoodsTests
     [InlineData("aroma")]
     [InlineData("süssstoff")]
     [InlineData("hefeextrakt")]
+    [InlineData("modifizierte weizenstärke")]
     [InlineData("tapenade")]
     [InlineData("kürbis süss-sauer")] // pickled, often with mustard seed
     [InlineData("mais süss-sauer")]

@@ -1763,6 +1763,8 @@
   "Scan.Unknown": "Nid erkennt: {0}",
   "Scan.Unchecked": "Allergene u Laktose nid prüeft: {0}",
   "Scan.Unchecked.LactoseFree": "Allergene nid prüeft: {0}",
+  "Scan.Unlabelled": "Mues nid gnauer uf em Etikett stah: {0}",
+  "Scan.Unlabelled.Ask": "Frag bim Hersteuer nache.",
   "Scan.Unsure.Check": "Prüef d Etikette säuber.",
   "Scan.Unsure.Language": "D Zuetatelischte gits nume ir ne angere Sprach. Prüef d Etikette säuber.",
   "Scan.Unsure.NoList": "Zu däm Produkt fäut d Zuetatelischte. Prüef d Etikette säuber.",

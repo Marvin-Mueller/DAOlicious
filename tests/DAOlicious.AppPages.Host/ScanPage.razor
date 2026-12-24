@@ -14,7 +14,7 @@
 
 @code {
     private static readonly PersonProfile[] _people =
-        [new("alex", "Alex", IntoleranceSettings.Default), new("robin", "Robin", IntoleranceSettings.Default with { HistamineActive = false, Avoid = FoodTraits.Gluten })];
+        [new("alex", "Alex", IntoleranceSettings.Default), new("robin", "Robin", IntoleranceSettings.Default with { HistamineActive = false, Avoid = FoodTraits.Gluten | FoodTraits.Alcohol })];
 
     private static readonly FlaggedIngredientDto _tomato =
         new FlaggedIngredientDto("Tomate", "defining", "Avoid", ["HighHistamineContent"], FreshnessDependent: false, Lactose: "None", SuggestedSubstitution: null);
@@ -22,6 +22,9 @@
     private static readonly FlaggedIngredientDto _uncheckedYeast =
         new("Hefeextrakt", "defining", "WellTolerated", [], FreshnessDependent: false, Lactose: "None", SuggestedSubstitution: null,
             CanonicalName: "hefeextrakt", Gap: "allergens");
+
+    private static readonly FlaggedIngredientDto _flavouring =
+        _uncheckedYeast with { DisplayName = "Aroma", CanonicalName = "aroma", Gap = "unlabelled" };
 
     private static readonly DateTimeOffset _day = new(2026, 12, 20, 0, 0, 0, TimeSpan.Zero);
 
@@ -60,6 +63,9 @@
             "2000000000053" => new(new ProductReadModel(barcode, "Fertigsuppe", "Demo", "400 g", ProductState.Ok,
                 [new("Tomate (laktosefrei)", "tomate", false), new("Hefeextrakt (laktosefrei)", "hefeextrakt", false)],
                 [_tomato, _uncheckedYeast], [], [], true, null, _day)),
+            "2000000000060" => new(new ProductReadModel(barcode, "Vanillepudding", "Demo", "125 g", ProductState.Ok,
+                [new("Zucker", "zucker", false), new("Aroma", "aroma", false)],
+                [_flavouring], [], [], false, null, _day)),
             "2000000000039" => new(Product(barcode, "", ProductState.NotFound)),
             _ => new(null, ProductScanProblem.Offline),
         };

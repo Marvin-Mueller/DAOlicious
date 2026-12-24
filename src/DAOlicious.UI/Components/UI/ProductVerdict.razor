@@ -61,6 +61,10 @@
         {
             <p class="hint" data-scan-unchecked>@UncheckedText</p>
         }
+        @if (_answer.Unlabelled.Count > 0)
+        {
+            <p class="hint" data-scan-unlabelled>@UnlabelledText</p>
+        }
         @if (_perPerson.Count > 1)
         {
             <ul class="people" aria-label="@T["Recipe.PerPerson"]">
@@ -110,7 +114,12 @@ else
             {
                 <p data-scan-unchecked>@UncheckedText</p>
             }
-            <p>@T["Scan.Unsure.Check"]</p>
+            @if (_answer.Unlabelled.Count > 0)
+            {
+                <p data-scan-unlabelled>@UnlabelledText</p>
+            }
+            @* What the label need not say, a look at it cannot settle. *@
+            <p>@(_answer.Missing.Count + _answer.Unchecked.Count > 0 ? T["Scan.Unsure.Check"] : T["Scan.Unlabelled.Ask"])</p>
         }
     </Notice>
 }
@@ -150,6 +159,9 @@ else
     private string UncheckedText => Product.LactoseFree
         ? T["Scan.Unchecked.LactoseFree", string.Join(", ", _answer.Unchecked)]
         : T["Scan.Unchecked", string.Join(", ", _answer.Unchecked)];
+
+    /// <summary>The lines that may hold something the label need not say.</summary>
+    private string UnlabelledText => T["Scan.Unlabelled", string.Join(", ", _answer.Unlabelled)];
 
     /// <summary>Where the list comes from and how old it is: Open Food Facts, or the household's checked label photo.</summary>
     private string SourceText => Product.FromLabel

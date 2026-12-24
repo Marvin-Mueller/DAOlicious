@@ -196,4 +196,10 @@ public enum KnowledgeGap
 
     /// <summary>The histamine list knows the line, but nobody checked its allergens and lactose.</summary>
     Allergens = 3,
+
+    /// <summary>
+    /// A line of a product's full ingredient list whose EU allergens and lactose the label would name, but not
+    /// what else is in it: "Aroma" need not say that it holds meat or alcohol (<see cref="LabelledTraits"/>).
+    /// </summary>
+    Unlabelled = 4,
 }

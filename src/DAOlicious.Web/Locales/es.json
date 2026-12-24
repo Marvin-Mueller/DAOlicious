@@ -1763,6 +1763,8 @@
   "Scan.Unknown": "No reconocido: {0}",
   "Scan.Unchecked": "Alérgenos y lactosa sin comprobar: {0}",
   "Scan.Unchecked.LactoseFree": "Alérgenos sin comprobar: {0}",
+  "Scan.Unlabelled": "La etiqueta no tiene que detallar: {0}",
+  "Scan.Unlabelled.Ask": "Pregunta al fabricante.",
   "Scan.Unsure.Check": "Revisa tú la etiqueta.",
   "Scan.Unsure.Language": "La lista de ingredientes solo está en otro idioma. Revisa tú la etiqueta.",
   "Scan.Unsure.NoList": "Este producto no tiene lista de ingredientes. Revisa tú la etiqueta.",

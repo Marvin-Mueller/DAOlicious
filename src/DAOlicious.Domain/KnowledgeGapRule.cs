@@ -11,7 +11,8 @@ public static class KnowledgeGapRule
     /// <summary>
     /// Whether the line's gap counts for this person: an unknown line for anyone with a setting
     /// (histamine, lactose or an avoided trait), a line missing from the histamine list only with
-    /// histamine on, one whose allergens nobody checked only with lactose or an avoided trait.
+    /// histamine on, one whose allergens nobody checked only with lactose or an avoided trait,
+    /// one of a full ingredient list only for a trait the label need not name.
     /// The person's own experience comes first: a line they marked as tolerated is no gap for
     /// them, one they marked as not tolerated is a problem anyway (not a gap).
     /// </summary>
@@ -31,6 +32,7 @@ public static class KnowledgeGapRule
             KnowledgeGap.Unknown => settings.HistamineActive || AvoidsAny(settings),
             KnowledgeGap.Histamine => settings.HistamineActive,
             KnowledgeGap.Allergens => lactoseFree ? AvoidsATrait(settings) : AvoidsAny(settings),
+            KnowledgeGap.Unlabelled => (settings.EffectiveAvoid & ~LabelledTraits.All) != FoodTraits.None,
             KnowledgeGap.None => false,
             _ => false,
         };

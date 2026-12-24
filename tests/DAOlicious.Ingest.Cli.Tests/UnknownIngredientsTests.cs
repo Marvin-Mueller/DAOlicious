@@ -99,6 +99,21 @@ public sealed class UnknownIngredientsTests
         Assert.Equal("allergens", Assert.Single(result.Flags).Gap);
     }
 
+    [Theory]
+    [InlineData("Aroma", "aroma", true, "unlabelled")]
+    [InlineData("Aroma", "aroma", false, "allergens")]
+    [InlineData("Hefeextrakt", "hefeextrakt", true, "unlabelled")]
+    [InlineData("Hefeextrakt", "hefeextrakt", false, "allergens")]
+    public void AnAdditive_IsRatedByTheLabellingRules_OnlyOnAFullLabel(string name, string canonical, bool fullLabel, string gap)
+    {
+        var result = new IngestProcessor(new HistamineOnlyLookup(), new NoSubstitutions()).Process(new RecipeInputDto(
+            Id: "product-4", Title: "Pudding", SourceUrl: "manual", Ingredients: [Line(name, canonical)])
+        { ReportUnknown = true, FullLabel = fullLabel });
+
+        Assert.Empty(result.UnknownIngredients ?? []);
+        Assert.Equal(gap, Assert.Single(result.Flags).Gap);
+    }
+
     [Fact]
     public void ReportUnknown_NamesALine_OnlyATraitlessGuardEntryKnows()
     {
