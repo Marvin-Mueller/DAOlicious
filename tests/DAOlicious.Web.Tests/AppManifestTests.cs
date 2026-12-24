@@ -31,10 +31,10 @@ public sealed class AppManifestTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, "de-DE", "de", "Einkaufsliste", "Wochenplan", "Rezept importieren", "Tagebuch", "Produkt prüfen", "Auswärts essen")]
+    [InlineData(null, "de-DE", "de", "Einkaufsliste", "Wochenplan", "Rezept importieren", "Tagebuch", "Produkt prüfen", "Auswärts")]
     [InlineData("en", "de-DE", "en", "Shopping list", "Week plan", "Import recipe", "Diary", "Check a product", "Eating out")]
-    [InlineData(null, "es-ES", "es", "Lista de la compra", "Plan semanal", "Importar receta", "Diario", "Comprobar un producto", "Comer fuera")]
-    [InlineData("gsw-zh", "en", "gsw-CH", "Iichaufsliste", "Wuchenplan", "Rezäpt importiere", "Tagebuech", "Produkt prüefe", "Uswärts ässe")]
+    [InlineData(null, "es-ES", "es", "Lista de la compra", "Plan semanal", "Importar receta", "Diario", "Comprobar un producto", "Fuera")]
+    [InlineData("gsw-zh", "en", "gsw-CH", "Iichaufsliste", "Wuchenplan", "Rezäpt importiere", "Tagebuech", "Produkt prüefe", "Uswärts")]
     public async Task Shortcuts_FollowTheUiLanguage(string? cookie, string acceptLanguage, string lang, params string[] names)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, AppManifest.Path);

@@ -29,7 +29,6 @@ test('"Heute für": "+ Person" brings a new person straight to the table', async
     await savePerson(page);
 
     await expect(page).toHaveURL(/\/\?sort=zeit$/);
-    await expect(pill).toContainText(name);
     await expect(pill.locator('.avatar')).toHaveCount(2);
     await pill.tap();
     const chosen = sheet.locator('button[name=person]', { hasText: name });

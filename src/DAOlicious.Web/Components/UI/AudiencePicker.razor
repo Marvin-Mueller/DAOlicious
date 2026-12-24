@@ -53,7 +53,7 @@
     private IReadOnlyList<CookingGroup> _groups = [];
     private ActiveAudience _audience = null!;
 
-    private string AddLink => $"/profile/person/new?{PersonSettings.TodayKey}=1&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+    private string AddLink => $"/profile/person/new?{PersonSettings.TodayKey}=1&returnUrl={Uri.EscapeDataString(DAOlicious.Web.Profiles.ProfileEndpoints.SafeReturnUrl(ReturnUrl))}";
 
     private string ReturnUrl => UI.ReturnUrl.Without(HttpContext, DropFromReturnUrl);
 
