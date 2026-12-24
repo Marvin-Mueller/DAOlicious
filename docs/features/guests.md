@@ -7,10 +7,10 @@ Wish 21 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#21-c
 guests should enter their intolerances themselves through a link, and the host plans a menu
 that suits everyone. What exists today:
 
-- "Today for" (ADR 0006) already takes guests: the guest sheet (`POST /for/guest`) either
-  counts a guest for the amounts or, with a name and settings, saves a normal
-  `PersonProfile` in `profiles.json` that stays there for good. The host types what the guest
-  said, and nothing ever removes the guest again.
+- "Today for" (ADR 0006) already takes guests: its stepper counts a guest for the amounts, and
+  "+ Person" opens the person page for someone with an intolerance and puts them at today's
+  table. They are a normal `PersonProfile` in `profiles.json` that stays there for good. The
+  host types what the guest said, and nothing ever removes the guest again.
 - The week plan stores each dish with the party as a "Today for" key (`PlannedMeal.AudienceKey`);
   the verdict is computed when the week is shown (ADR 0001).
 - Unauthenticated pages exist in three forms, all with a random token of which only a
@@ -25,7 +25,7 @@ with consent, for one meal, and for that data to disappear afterwards.
 ## How it works
 1. **A guest invitation belongs to one meal.** It names a day and a meal slot of the week
    plan (`MealSlot`, default dinner) and is created on `/week` for that day ("Gäste
-   einladen"); the "Today for" guest sheet links to the same sheet for today. No new tab,
+   einladen"); the "Today for" sheet links to the week plan. No new tab,
    page or event concept: the dinner is the week-plan slot.
 2. **Link like the other secrets.** `/guest/{token}`: 24 random bytes, only the SHA-256 hash
    stored (constant-time compare), `noindex`, `no-referrer`, `[AllowAnonymous]` on exactly
@@ -76,7 +76,7 @@ with consent, for one meal, and for that data to disappear afterwards.
    app gets an invitation through wish 17c.
 
 ## Consequences
-- The guest sheet in "Today for" keeps working; typed-in guests stay normal people unless
+- People added with "+ Person" in "Today for" keep working; they stay normal people unless
   the host adds them through a link. Old `profiles.json` files read unchanged (`Guest`
   missing = normal person).
 - One new household store and one more unauthenticated page; both follow existing patterns

@@ -12,7 +12,7 @@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
 
 <div class="narrow">
-<a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+<a href="@(ForToday ? BackLink : "/profile")" class="back-link"><Icon Name="chevron-left" />@(ForToday ? T["Audience.Today"] : T["Nav.Settings"])</a>
 <header class="page-header person-head">
     @if (_person is not null)
     {
@@ -54,6 +54,11 @@ else
     <form method="post" data-enhance action="/profile/save" class="person-form" data-live-hold data-permanent="@_formKey">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
+        @if (ForToday)
+        {
+            <input type="hidden" name="@TodayKey" value="true" />
+            <input type="hidden" name="returnUrl" value="@BackLink" />
+        }
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
         <div class="person-form__footer">
             <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
@@ -89,6 +94,17 @@ else
     [Parameter] public string Id { get; set; } = "";
 
     private bool IsNew => Id == "new";
+
+    /// <summary>Query key and form field: the new person joins "Today for" and the reader goes back there.</summary>
+    internal const string TodayKey = "today";
+
+    [SupplyParameterFromQuery(Name = TodayKey)] private string? TodayParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "returnUrl")] private string? ReturnUrlParam { get; set; }
+
+    private bool ForToday => IsNew && TodayParam == "1";
+
+    private string BackLink => ProfileEndpoints.SafeReturnUrl(ReturnUrlParam);
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 

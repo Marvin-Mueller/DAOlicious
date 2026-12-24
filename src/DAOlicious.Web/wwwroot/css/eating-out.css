@@ -9,6 +9,11 @@
     gap: var(--space-2);
     margin-block: var(--space-4);
 }
+.eat__languages .chip[aria-pressed="true"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+}
 
 .eat__hint { margin-block: var(--space-3); }
 

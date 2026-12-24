@@ -48,29 +48,6 @@ public static class ProfileEndpoints
             return InstantResults.Done(ctx.Request, known, Results.LocalRedirect(SafeReturnUrl(form["returnUrl"].ToString())));
         });
 
-        // Add a guest from the "Today for" sheet. Without details the guest is only counted
-        // (amounts); with a name, intolerance, allergy or diet they are saved and selected, so
-        // the traffic light takes them into account.
-        _ = app.MapPost("/for/guest", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences, Localization.Texts texts) =>
-        {
-            var returnUrl = SafeReturnUrl(form["returnUrl"].ToString());
-            var name = form["name"].ToString().Trim();
-            var settings = GuestSettings(form);
-            if (name.Length == 0 && !settings.HistamineActive && !settings.LactoseActive
-                && settings.Diet == Diet.Omnivore && settings.Avoid == FoodTraits.None)
-            {
-                RememberGuests(ctx, audiences, AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), "plus"));
-                return Results.LocalRedirect(returnUrl);
-            }
-
-            // A typed name that exists is the returning visitor; an unnamed guest gets "Gast 2" etc.
-            var all = people.GetAll();
-            var guest = (name.Length > 0 ? all.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) : null)
-                ?? people.Save(null, name.Length > 0 ? name : UnusedGuestName(texts["Audience.Guest"], all), settings);
-            Remember(ctx, audiences, audiences.Toggle(audiences.Resolve(ctx), guest.Id));
-            return Results.LocalRedirect(returnUrl);
-        });
-
         // Older links (single profile id or "alle").
         _ = app.MapGet("/profile/choose", (HttpContext ctx, AudienceResolver audiences, string? id, string? returnUrl) =>
         {
@@ -105,7 +82,8 @@ public static class ProfileEndpoints
         });
 
         _ = app.MapPost("/profile/save", (
-            IFormCollection form, ProfileStore store, GroupStore groups, Household.HouseholdFolder household, Localization.Texts texts) =>
+            HttpContext ctx, IFormCollection form, ProfileStore store, GroupStore groups, AudienceResolver audiences,
+            Household.HouseholdFolder household, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
             var avoid = AvoidedTraits(form);
@@ -131,9 +109,10 @@ public static class ProfileEndpoints
             };
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
+            PersonProfile saved;
             lock (household.Gate)
             {
-                var saved = store.Save(
+                saved = store.Save(
                     form["id"].ToString(), form["name"].ToString(), ToleratedAmounts.Keep(settings, settings.ToleratedUpTo),
                     Words(form, "dislikes"), ParseEnum<ListScore>(form["listScore"]), ParseEnum<AgeGroup>(form["ageGroup"]),
                     // "Mag es mild" (absent in older forms: the stored value stays).
@@ -147,7 +126,19 @@ public static class ProfileEndpoints
                 }
             }
 
-            return Results.LocalRedirect("/profile?saved=1");
+            // Added from the "Today for" sheet: they eat along, and the reader goes on where they were.
+            if (!IsChecked(form, Components.Pages.PersonSettings.TodayKey))
+            {
+                return Results.LocalRedirect("/profile?saved=1");
+            }
+
+            var party = audiences.Resolve(ctx);
+            if (!party.Includes(saved.Id))
+            {
+                Remember(ctx, audiences, audiences.Toggle(party, saved.Id));
+            }
+
+            return Results.LocalRedirect(SafeReturnUrl(form["returnUrl"].ToString()));
         });
 
         _ = app.MapPost("/profile/delete", (
@@ -275,19 +266,6 @@ public static class ProfileEndpoints
             (false, true) => false,
             _ => null,
         };
-
-    /// <summary>"Gast", then "Gast 2", "Gast 3" … whichever is still free.</summary>
-    internal static string UnusedGuestName(string word, IReadOnlyCollection<PersonProfile> people)
-    {
-        var taken = people.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var n = 1;
-        while (taken.Contains(n == 1 ? word : $"{word} {n}"))
-        {
-            n++;
-        }
-
-        return n == 1 ? word : $"{word} {n}";
-    }
 
     /// <summary>
     /// Ticked traits. Only those offered as chips count: unknown names (old forms) and traits

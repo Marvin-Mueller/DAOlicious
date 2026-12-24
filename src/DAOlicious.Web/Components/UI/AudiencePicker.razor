@@ -1,4 +1,5 @@
 @using DAOlicious.Data
+@using DAOlicious.Web.Components.Pages
 @inject AudienceResolver Audiences
 
 @* "Today for": who is cooked for today. One pill ("Für Haushalt") opens a native popover
@@ -7,7 +8,8 @@
    blazor.web.js the form is enhanced (data-enhance), the page is patched in place and the
    sheet stays open (app.js). The household (default group) comes first, everyone else
    after a divider. A guest without details is just a number: it scales the amounts, never
-   the verdict. *@
+   the verdict. Someone with an intolerance is a person: "+ Person" opens their page and
+   brings the reader back here with them at the table. *@
 <div class="audience" data-tour="audience">
     <button type="button" class="chip audience__pill" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="guest">
         <AudiencePillText People="_audience.People" Label="@_audience.Label" Guests="_audience.Guests"
@@ -25,40 +27,10 @@
         <form method="get" action="/for/choose" data-enhance class="audience__form">
             <input type="hidden" name="returnUrl" value="@ReturnUrl" />
             <AudienceChoices People="_people" Groups="_groups" Chosen="@([.. _audience.People.Select(p => p.Id)])" GroupId="@_audience.GroupId"
-                             IsEveryone="_audience.IsEveryone" Guests="_audience.Guests" LabelId="@LabelId" LockedId="@($"{LabelId}-locked")" />
+                             IsEveryone="_audience.IsEveryone" Guests="_audience.Guests" LabelId="@LabelId" LockedId="@($"{LabelId}-locked")" AddLink="@AddLink" />
         </form>
         @* Guests who enter what they cannot eat themselves: a link per planned meal (week plan). *@
         <a href="/week" class="audience__invite">@T["Audience.InviteGuests"]</a>
-        @* A guest with a name, an intolerance, an allergy or a diet is saved and counts for the
-           traffic light too (POST /for/guest); a guest without details is the stepper above. *@
-        <section class="audience__guest" aria-label="@T["Audience.Guest"]">
-            <form method="post" action="/for/guest" data-enhance class="form">
-                <AntiforgeryToken />
-                <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-                <details class="audience__new">
-                    <summary class="audience__new-summary">@T["Audience.Guest.Details"]<Icon Name="chevron-down" Class="audience__new-chevron" /></summary>
-                    <div class="field">
-                        <label for="@($"{SheetId}-name")" class="field__label">@T["Audience.Guest.Name"]</label>
-                        <input id="@($"{SheetId}-name")" name="name" maxlength="40" class="input"
-                               autocomplete="off" autocapitalize="words" placeholder="@T["Audience.Guest.Placeholder"]" />
-                    </div>
-                    <fieldset class="group__set">
-                        <legend class="group__legend">@T["People.Intolerances"]</legend>
-                        <label class="toggle" for="@($"{SheetId}-histamine")">
-                            <span class="toggle__text"><span>@T["People.Histamine"]</span></span>
-                            <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-histamine")" name="histamine" value="true" />
-                        </label>
-                        <label class="toggle" for="@($"{SheetId}-lactose")">
-                            <span class="toggle__text"><span>@T["People.Lactose"]</span></span>
-                            <input type="checkbox" role="switch" class="switch" id="@($"{SheetId}-lactose")" name="lactose" value="true" />
-                        </label>
-                    </fieldset>
-                    <TraitFields />
-                    <p class="hint">@T["Audience.Guest.Hint"]</p>
-                    <button type="submit" class="btn btn--secondary btn--block"><Icon Name="plus" />@T["Audience.Guest.Add"]</button>
-                </details>
-            </form>
-        </section>
         <button type="button" class="btn btn--primary btn--block audience__done" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
 </div>
@@ -80,6 +52,8 @@
     private IReadOnlyList<PersonProfile> _people = [];
     private IReadOnlyList<CookingGroup> _groups = [];
     private ActiveAudience _audience = null!;
+
+    private string AddLink => $"/profile/person/new?{PersonSettings.TodayKey}=1&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
 
     private string ReturnUrl => UI.ReturnUrl.Without(HttpContext, DropFromReturnUrl);
 

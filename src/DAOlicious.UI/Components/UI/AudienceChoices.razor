@@ -8,7 +8,7 @@
 <div class="audience__people" role="group" aria-labelledby="@LabelId">
     <PersonToggleChips Shown="Shown" More="More" Chosen="Chosen" Picked="@(id => PickAsync("person", id))"
                        Name="person" LockedId="@LockedId" Avatars="true" />
-    <a href="/profile/person/new" class="person-pick person-pick--add" aria-label="@T["People.Add"]">
+    <a href="@AddLink" class="person-pick person-pick--add" aria-label="@T["People.Add"]">
         <span class="avatar" aria-hidden="true"><Icon Name="plus" /></span>
         <span class="person-pick__name" aria-hidden="true">@T["Audience.AddPerson"]</span>
     </a>
@@ -55,6 +55,9 @@
 
     /// <summary>Id of the hidden "at least one stays" text.</summary>
     [Parameter, EditorRequired] public string LockedId { get; set; } = "";
+
+    /// <summary>Where "+ Person" leads.</summary>
+    [Parameter] public string AddLink { get; set; } = "/profile/person/new";
 
     /// <summary>A tap, as the form would send it; only where the page is interactive.</summary>
     [Parameter] public EventCallback<(string Field, string Value)> Picked { get; set; }

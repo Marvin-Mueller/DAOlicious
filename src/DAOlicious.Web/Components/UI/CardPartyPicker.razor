@@ -8,9 +8,7 @@
    else after a divider. *@
 <div class="audience" data-tour="kitchen-card-for">
     <button type="button" class="chip audience__pill" popovertarget="card-for" aria-haspopup="dialog">
-        <Icon Name="users" />
-        <span class="audience__pill-text">@T["Audience.Pill"] <strong>@Label</strong></span>
-        <Icon Name="chevron-down" Class="audience__pill-chevron" />
+        <AudiencePillText People="Chosen" Label="@TextRef.Raw(Label)" />
     </button>
     @if (Chosen.Count == 1)
     {

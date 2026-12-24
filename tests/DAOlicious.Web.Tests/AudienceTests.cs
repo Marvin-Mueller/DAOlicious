@@ -186,7 +186,7 @@ public sealed class AudienceResolverTests : IDisposable
 }
 
 /// <summary>Integration tests: "Today for" chips, group forms and the API with groups.</summary>
-public sealed class AudienceEndpointsTests : ProfileHostTestBase
+public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
 {
     private readonly GroupStore _groups;
 
@@ -256,92 +256,74 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task AddGuest_WithoutAntiforgeryToken_IsRejected()
+    public async Task NewPerson_FromTodayFor_EatsAlong_AndTheReaderGoesBack()
     {
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Lena" });
-        var resp = await Client.PostAsync(new Uri("/for/guest", UriKind.Relative), form);
+        var only = People.Save(null, "Kim", IntoleranceSettings.Default).Id;
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2Frecipe%2Fx", party: only);
 
-        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
-        Assert.DoesNotContain(People.GetAll(), p => p.Name == "Lena");
-    }
-
-    [Fact]
-    public async Task AddGuest_SavesOnce_AndSelectsThem()
-    {
-        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-
-        HttpResponseMessage? last = null;
-        for (var i = 0; i < 2; i++)
-        {
-            using var form = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["__RequestVerificationToken"] = token,
-                ["name"] = " Lena ",
-                ["lactose"] = "true",
-                ["returnUrl"] = "/recipe/x",
-            });
-            last?.Dispose();
-            last = await client.PostAsync(new Uri("/for/guest", UriKind.Relative), form);
-        }
-
-        Assert.Equal(HttpStatusCode.Redirect, last!.StatusCode);
-        Assert.Equal("/recipe/x", last.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/x", resp.Headers.Location?.OriginalString);
         var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
         Assert.True(lena.Settings.LactoseActive);
-        Assert.False(lena.Settings.HistamineActive);
-        var cookie = Assert.Single(last.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AudienceResolver.CookieName, StringComparison.Ordinal));
-        Assert.Contains(lena.Id, Uri.UnescapeDataString(cookie), StringComparison.Ordinal);
-        last.Dispose();
+        var party = PartyCookie(resp);
+        Assert.Contains(lena.Id, party, StringComparison.Ordinal);
+        Assert.Contains(only, party, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task AddGuest_WithoutDetails_OnlyCountsThem()
+    public async Task NewPerson_FromTodayFor_StaysAtTheTable_WhenEveryoneIsChosen()
     {
-        var before = People.GetAll().Count;
-        using var resp = await PostGuest(new Dictionary<string, string>());
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: AudienceResolver.AllKey);
 
-        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal(before, People.GetAll().Count);
-        Assert.Contains(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith($"{AudienceResolver.GuestCookieName}=1", StringComparison.Ordinal));
+        Assert.Equal("/", resp.Headers.Location?.OriginalString);
+        // "Everyone" already includes them: a toggle would send them away again.
+        Assert.DoesNotContain(AudienceResolver.CookieName, string.Concat(resp.Headers.TryGetValues("Set-Cookie", out var set) ? set : []), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task AddGuest_WithDietAndAllergy_SavesAnUnnamedGuest()
+    public async Task NewPerson_FromTheSettings_LeavesTodayForAlone()
     {
-        using var resp = await PostGuest(new Dictionary<string, string> { ["diet"] = "Vegan", ["avoid"] = "Gluten" });
+        var only = People.Save(null, "Kim", IntoleranceSettings.Default).Id;
+        using var resp = await SaveNewPerson("", party: only);
 
-        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        var guest = Assert.Single(People.GetAll(), p => p.Name == "Gast");
-        Assert.Equal(Diet.Vegan, guest.Settings.Diet);
-        Assert.Equal(FoodTraits.Gluten, guest.Settings.Avoid);
-        Assert.False(guest.Settings.HistamineActive);
-        Assert.False(guest.Settings.LactoseActive);
+        Assert.Equal("/profile?saved=1", resp.Headers.Location?.OriginalString);
+        Assert.DoesNotContain(AudienceResolver.CookieName, string.Concat(resp.Headers.TryGetValues("Set-Cookie", out var set) ? set : []), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void UnusedGuestName_CountsUp()
+    public async Task NewPerson_FromTodayFor_NeverLeadsToAnotherSite()
     {
-        var taken = new[] { new PersonProfile("a", "Gast", IntoleranceSettings.Default), new PersonProfile("b", "gast 2", IntoleranceSettings.Default) };
+        var html = await Client.GetStringAsync(new Uri("/profile/person/new?today=1&returnUrl=https%3A%2F%2Fevil.example", UriKind.Relative));
 
-        Assert.Equal("Gast", ProfileEndpoints.UnusedGuestName("Gast", []));
-        Assert.Equal("Gast 3", ProfileEndpoints.UnusedGuestName("Gast", taken));
+        Assert.DoesNotContain("evil.example\" class=\"back-link", html, StringComparison.Ordinal);
+        Assert.Matches(@"<a href=""/"" class=""back-link""", html);
+        Assert.Matches(@"name=""returnUrl"" value=""/""", html);
     }
 
-    private async Task<HttpResponseMessage> PostGuest(Dictionary<string, string> fields)
+    /// <summary>Opens the page of a new person with this query, fills it in and sends every field it shows.</summary>
+    private async Task<HttpResponseMessage> SaveNewPerson(string query, string party)
     {
-        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        fields["__RequestVerificationToken"] = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-        fields["returnUrl"] = "/";
-        using var form = new FormUrlEncodedContent(fields);
-        return await client.PostAsync(new Uri("/for/guest", UriKind.Relative), form);
+        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
+        using var open = new HttpRequestMessage(HttpMethod.Get, new Uri("/profile/person/new" + query, UriKind.Relative));
+        open.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}");
+        using var page = await client.SendAsync(open);
+        var html = await page.Content.ReadAsStringAsync();
+        var form = html[html.IndexOf("action=\"/profile/save\"", StringComparison.Ordinal)..];
+        var fields = HiddenField().Matches(form[..form.IndexOf("</form>", StringComparison.Ordinal)])
+            .Select(m => KeyValuePair.Create(m.Groups[1].Value, WebUtility.HtmlDecode(m.Groups[2].Value)))
+            .Append(KeyValuePair.Create("name", "Lena"))
+            .Append(KeyValuePair.Create("lactose", "true"));
+        using var send = new HttpRequestMessage(HttpMethod.Post, new Uri("/profile/save", UriKind.Relative)) { Content = new FormUrlEncodedContent(fields) };
+        var antiforgery = page.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]);
+        send.Headers.Add("Cookie", string.Join("; ", antiforgery.Append($"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}")));
+        return await client.SendAsync(send);
     }
+
+    private static string PartyCookie(HttpResponseMessage resp) =>
+        Uri.UnescapeDataString(Assert.Single(
+            resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith(AudienceResolver.CookieName + "=", StringComparison.Ordinal)));
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"<input type=""hidden"" name=""([^""]+)"" value=""([^""]*)""")]
+    private static partial System.Text.RegularExpressions.Regex HiddenField();
 
     [Fact]
     public async Task HomePage_OffersGuestSheet_AndEnhancedChips()
@@ -349,9 +331,9 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.Contains("popovertarget=\"audience-label-guest\"", html, StringComparison.Ordinal);
-        Assert.Contains("action=\"/for/guest\"", html, StringComparison.Ordinal);
-        // One guest form with intolerances, allergies and diet like on the person page.
-        Assert.Matches(@"action=""/for/guest""[\s\S]*name=""histamine""[\s\S]*name=""avoid""[\s\S]*name=""diet""", html);
+        // Someone with an intolerance gets a page of their own; the sheet has no second form for it.
+        Assert.Contains("href=\"/profile/person/new?today=1&amp;returnUrl=%2F\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"histamine\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain(" required class=\"input\" autocomplete=\"off\" autocapitalize", html, StringComparison.Ordinal);
         Assert.Matches(@"action=""/for/choose""[^>]*data-enhance", html);
     }
