@@ -176,12 +176,14 @@ else
         {
             _cooks = CookTogetherEndpoints.Cooks(Audiences.People);
             _together = Together.Running(Time.GetUtcNow()) is { } running && running.RecipeId == Id ? running : null;
+            var (original, version) = (OriginalRaw, VersionRaw);
             LoadRecipe();
             _division = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
             _ended = null;
             if (_together is not null && (_together.Owners.Count != _division.Screens.Count || !_together.People.All(id => _cooks.Any(p => p.Id == id))))
             {
                 (_ended, _together) = (_together.Id, null);
+                (OriginalRaw, VersionRaw) = (original, version); // this phone's own address again
                 LoadRecipe();
                 _division = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
             }

@@ -41,6 +41,8 @@ split of work between people ([shopping-together.md](shopping-together.md)).
 
 ## Limits
 - Timers stay on the phone that started them.
+- A dish from one pan stays mostly with the stove; the other person is offered its next steps instead
+  of being given some that would only wait.
 - Two people, not three; one recipe at a time.
 - Matching is by German, English and Spanish wording. Unknown wording stays in order at the stove.
 - Not in the native app's own cooking screen yet (`/api/app/v1` does not carry it).

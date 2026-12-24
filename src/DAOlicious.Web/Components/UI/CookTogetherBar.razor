@@ -10,7 +10,7 @@
         <span class="cook-other__text">@T["Cook.Together.Who"]</span>
         @foreach (var id in Cooking.People)
         {
-            <button type="submit" name="person" value="@id" class="btn btn--secondary btn--sm">@Name(id)</button>
+            <button type="submit" name="person" value="@id" class="chip">@Name(id)</button>
         }
     </form>
 }

@@ -11,6 +11,7 @@ const recipe = 'red-shakshuka';
 const text = (page: Page) => page.locator('.cook-step.is-current .cook-step__text');
 const bar = (page: Page) => page.locator('[data-together-bar]');
 const next = (page: Page) => page.locator('.cook-step.is-current .cook-step__nav .btn--primary').click();
+const back = (page: Page) => page.locator('.cook-step.is-current .cook-step__nav .btn--secondary').click();
 
 test('Two phones share the steps of one recipe', async ({ page, browser }, info) => {
   const stove = await ownPerson(page, `Herd ${Date.now() % 100000}`);
@@ -23,6 +24,13 @@ test('Two phones share the steps of one recipe', async ({ page, browser }, info)
     await page.locator('[popovertarget="cook-pair-sheet"]').first().click();
     await page.locator(`#cook-pair-sheet label:has(input[name=stove][value="${stove.personId}"])`).click();
     await page.locator(`#cook-pair-sheet label:has(input[name=beside][value="${beside.personId}"])`).click();
+    // One person picked for both parts: the two swap.
+    const picked = (part: string, id: string) => page.locator(`#cook-pair-sheet input[name=${part}][value="${id}"]`);
+    await page.locator(`#cook-pair-sheet label:has(input[name=stove][value="${beside.personId}"])`).click();
+    await expect(picked('beside', beside.personId)).not.toBeChecked();
+    await page.locator(`#cook-pair-sheet label:has(input[name=stove][value="${stove.personId}"])`).click();
+    await page.locator(`#cook-pair-sheet label:has(input[name=beside][value="${beside.personId}"])`).click();
+    await expect(picked('stove', stove.personId)).toBeChecked();
     await afterPost(page, () => page.locator('#cook-pair-sheet .btn--primary').click());
 
     // The other phone has the recipe open and joins by itself; nobody is signed in, so both are asked.
@@ -46,13 +54,37 @@ test('Two phones share the steps of one recipe', async ({ page, browser }, info)
     await page.getByTestId('cook-join').click();
     await expect(text(page)).toContainText('Tomaten vierteln');
 
+    // "Zurück" opens the done step again, for both.
+    await back(page);
+    await expect(text(page)).toContainText('Öl in einer weiten Pfanne');
+    await expect(bar(other)).toContainText('Öl in einer weiten Pfanne');
+    await next(page);
+    await expect(text(page)).toContainText('Tomaten vierteln');
+
     // Chopped: the stove no longer waits, and the other one is offered a later step.
     await next(other);
     await expect(bar(page)).not.toContainText('Warte auf');
     await expect(other.locator('[data-together-rest]')).toBeVisible();
+    await other.locator('[data-together-back]').click();
+    await expect(text(other)).toContainText('Zwiebel schälen');
+    await expect(bar(page)).toContainText('Zwiebel schälen');
+    await next(other);
+    await expect(other.locator('[data-together-rest]')).toBeVisible();
     await other.locator('[data-together-take]').click();
     await expect(other.locator('[data-together-rest]')).toBeHidden();
     await expect(bar(page)).toContainText('Brett');
+
+    // The other person picks up this phone: their step and their line, without a reload.
+    await bar(page).click();
+    await afterPost(page, () => page.locator(`#cook-steps-sheet button[name=person][value="${beside.personId}"]`).click());
+    await expect(text(page)).toContainText('Alles kräftig würzen');
+    await expect(bar(page)).toContainText('Herd');
+    await expect(bar(page)).toContainText('Tomaten vierteln');
+    if (!await page.locator('#cook-steps-sheet').isVisible()) await bar(page).click();
+    await afterPost(page, () => page.locator(`#cook-steps-sheet button[name=person][value="${stove.personId}"]`).click());
+    await expect(text(page)).toContainText('Tomaten vierteln');
+    await expect(bar(page)).toContainText('Brett');
+    await page.keyboard.press('Escape');
 
     // Without a connection the tap waits on the phone and goes out once it is back.
     await context.setOffline(true);

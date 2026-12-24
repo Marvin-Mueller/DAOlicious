@@ -39,7 +39,7 @@ public static partial class StepWork
             return sentences.Count > 0 ? StepWorkKind.Preheat : StepWorkKind.Main;
         }
 
-        if (GoesOn().IsMatch(rest))
+        if (GoesOn().IsMatch(rest) || PouredIn().IsMatch(rest))
         {
             return StepWorkKind.Main;
         }
@@ -64,12 +64,15 @@ public static partial class StepWork
     /// <summary>Takes up everything prepared so far without naming it ("alles", "das Gemüse", "the remaining ingredients").</summary>
     internal static bool TakesEverything(string text) => Everything().IsMatch(Fold(text));
 
+    /// <summary>An ingredient line that is only water.</summary>
+    internal static bool IsWater(string name) => Water().IsMatch(Fold(name));
+
     /// <summary>Names the oven, so it waits for the preheating.</summary>
     internal static bool UsesOven(string text) => Oven().IsMatch(Fold(text));
 
     /// <summary>A sentence that only gets the oven or the water going, with no ingredient work in it.</summary>
     private static bool IsPreheat(string sentence) =>
-        PreheatWord().IsMatch(sentence) && !Cut().IsMatch(sentence) && !Mix().IsMatch(sentence) && !GoesOn().IsMatch(sentence);
+        PreheatWord().IsMatch(sentence) && !Cut().IsMatch(sentence) && !Mix().IsMatch(sentence) && !GoesOn().IsMatch(sentence) && !PouredIn().IsMatch(sentence);
 
     /// <summary>Lower case with umlauts written out ("schälen" is not "Schale"), other accents dropped.</summary>
     internal static string Fold(string text)
@@ -125,6 +128,10 @@ public static partial class StepWork
     /// <summary>Boils in water of its own.</summary>
     [GeneratedRegex(@"SALZWASSER|PACKUNGSA|\bWASSER\b|\bSALTED WATER|\bBOILING WATER|PACKAGE (?:INSTRUCTIONS|DIRECTIONS)|PACKET INSTRUCTIONS|\bAGUA\b|INSTRUCCIONES DEL PAQUETE", Options, 200)]
     private static partial Regex Water();
+
+    /// <summary>Liquid for what is already cooking: water in it makes no pot of its own.</summary>
+    [GeneratedRegex(@"ABLOESCH|ABGELOESCHT|(?:AN|AUF|ZU|EIN|UEBER|DAZU)(?:ZU)?(?:GIESS|GEGOSSEN)|AUF(?:ZU)?FUELL|AUFGEFUELLT|\bDEGLAZ|\bTOP UP\b|\bLOOSEN|\bSPLASH OF|\bDESGLAS|\bRIEG|\bMOJA", Options, 200)]
+    private static partial Regex PouredIn();
 
     /// <summary>Joins what is already there, points back to it, or ends the dish.</summary>
     [GeneratedRegex(

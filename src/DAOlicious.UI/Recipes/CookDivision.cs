@@ -72,6 +72,14 @@ public sealed record CookDivision(IReadOnlyList<CookScreen> Screens, IReadOnlyLi
                 kind = StepWorkKind.Main;
             }
 
+            // Boiling in water is a pot of its own only with a food of its own; "mit Wasser 20 Minuten
+            // koecheln" goes on with what is in the pan.
+            if (kind == StepWorkKind.SidePot && work.Any(w => w.Kind == StepWorkKind.Main) && !StepWork.StartsMeanwhile(screen.Text)
+                && !lines.Any(i => !StepWork.IsWater(ingredients[i].RawText) && work.All(w => w.Kind != StepWorkKind.Main || !w.Lines.Contains(i))))
+            {
+                kind = StepWorkKind.Main;
+            }
+
             // The words stand on the step's first screen and hold for all of it.
             var before = screen.Part > 1 ? work[^1] : null;
             var meanwhile = before?.Meanwhile ?? (work.Count > 0 && StepWork.StartsMeanwhile(screen.Text));

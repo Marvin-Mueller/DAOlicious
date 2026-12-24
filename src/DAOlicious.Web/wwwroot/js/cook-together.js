@@ -17,6 +17,8 @@
 
     let plan = null; // { id, me, names, owners, done, waits, texts }
     let element = null; // the page the plan was read from
+    let written = ''; // and what it said: a post back to this page patches the same element
+    let shown = 0; // the screen on show, which a post back to this page forgets
     let resting = false;
     let offline = false;
     const unsent = new Map(); // 'done:3' or 'give:3' -> { path, fields }
@@ -115,7 +117,7 @@
     const put = (el, value) => { if (el && el.textContent !== value) el.textContent = value; };
     const render = () => {
         if (!plan || !root()) return;
-        const at = window.daoCook.current();
+        const at = shown = window.daoCook.current();
         const blocked = !resting && at > 0 && !isDone(at) ? waitsFor(at) : [];
         const theirs = openOf(other())[0];
         const bar = $('[data-together-bar]');
@@ -224,16 +226,29 @@
         };
     };
 
+    // The page was written before these taps arrived.
+    const keepUnsent = () => {
+        for (const { path: to, fields } of unsent.values()) {
+            const n = fields.screen;
+            if (to.endsWith('/give')) plan.owners[n - 1] = fields.person;
+            else plan.done = [...plan.done.filter(x => x !== n), ...(fields.done === '1' ? [n] : [])];
+        }
+    };
+
     const init = () => {
         const page = root();
-        if (page !== element || !page) {
+        const says = page?.dataset.together ?? '';
+        if (page !== element || says !== written || !page) {
+            const before = plan;
             element = page;
-            plan = page ? JSON.parse(page.dataset.together) : null;
+            written = says;
+            plan = page ? JSON.parse(says) : null;
             resting = false;
+            if (plan && plan.id === before?.id) keepUnsent(); else unsent.clear();
             if (plan) {
                 // Opened anew in the middle: on with the own next step, else with laying things out.
                 // The address says so too, js/cooking.js reads it whenever the page comes back.
-                const begun = /^#schritt-[1-9]/.test(location.hash) || plan.done.some(n => owner(n) === plan.me);
+                const begun = /^#schritt-[1-9]/.test(location.hash) || (plan.id === before?.id && shown > 0) || plan.done.some(n => owner(n) === plan.me);
                 if (begun || openOf(plan.me).length === 0) goOn(false); else open(0, false);
                 history.replaceState(history.state, '', `${location.pathname}${location.search}#schritt-${window.daoCook.current()}`);
             }

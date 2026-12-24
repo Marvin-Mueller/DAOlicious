@@ -25,6 +25,14 @@ public sealed class CookDivisionTests
     [InlineData("Add the chicken and brown on all sides.", StepWorkKind.Main)]
     [InlineData("Pela las patatas y c\u00f3rtalas en rodajas.", StepWorkKind.Prep)]
     [InlineData("Vierte la mezcla en la sart\u00e9n.", StepWorkKind.Main)]
+    [InlineData("Mit Wasser abl\u00f6schen und 20 Minuten k\u00f6cheln lassen.", StepWorkKind.Main)]
+    [InlineData("500 ml Wasser angie\u00dfen, aufkochen und 90 Minuten schmoren.", StepWorkKind.Main)]
+    [InlineData("Mit heissem Wasser aufgiessen und kochen.", StepWorkKind.Main)]
+    [InlineData("Mit Wasser auff\u00fcllen und aufkochen.", StepWorkKind.Main)]
+    [InlineData("Deglaze with a little water and simmer.", StepWorkKind.Main)]
+    [InlineData("Pour in the water and simmer for 20 minutes.", StepWorkKind.Main)]
+    [InlineData("A\u00f1ade el agua y cuece 20 minutos.", StepWorkKind.Main)]
+    [InlineData("Desglasa con agua y cuece a fuego lento.", StepWorkKind.Main)]
     [InlineData("", StepWorkKind.Main)]
     public void Words_say_what_kind_of_work_a_step_is(string text, StepWorkKind kind) =>
         Assert.Equal(kind, StepWork.KindOf(text, cold: false));
@@ -57,6 +65,25 @@ public sealed class CookDivisionTests
         Assert.Equal(2, division.Screens.Count);
         Assert.All(division.Screens, s => Assert.Equal(1, s.Step));
         Assert.Equal([1, 0], division.Owners);
+    }
+
+    [Theory]
+    [InlineData("Zwiebel in \u00d6l and\u00fcnsten.", "Mit Wasser abl\u00f6schen und 20 Minuten k\u00f6cheln lassen.")]
+    [InlineData("Zwiebel in \u00d6l and\u00fcnsten.", "Mit 500 ml Wasser 20 Minuten k\u00f6cheln lassen.")]
+    [InlineData("Das Fleisch rundum anbraten.", "500 ml Wasser angie\u00dfen, aufkochen und 90 Minuten schmoren.")]
+    [InlineData("Das Fleisch rundum anbraten.", "Das Fleisch in Wasser 90 Minuten kochen.")]
+    [InlineData("Brown the meat on all sides.", "Simmer in boiling water for 90 minutes.")]
+    [InlineData("Dora la carne.", "Desglasa con agua y cuece 90 minutos.")]
+    public void Water_for_the_pan_waits_for_the_pan(string pan, string water) =>
+        Assert.Equal([1], Divide([pan, water], "Zwiebel", "Fleisch", "Wasser", "meat", "carne").WaitsFor[1]);
+
+    [Fact]
+    public void A_food_of_its_own_in_water_waits_for_nobody()
+    {
+        var division = Divide(["Zwiebel in \u00d6l and\u00fcnsten.", "Die Linsen mit 500 ml Wasser 20 Minuten kochen."], "Zwiebel", "Linsen", "Wasser");
+
+        Assert.Equal([0, 1], division.Owners);
+        Assert.Empty(division.WaitsFor[1]);
     }
 
     [Fact]

@@ -179,6 +179,20 @@ public sealed class CookTogetherTests : IDisposable
         Assert.DoesNotContain("data-together-ask", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("?original=1", false)]
+    [InlineData("", true)]
+    public async Task One_that_no_longer_fits_does_not_change_which_text_this_phone_shows(string query, bool original)
+    {
+        _store.Start(Cooking(TimeProvider.System.GetUtcNow(), screens: 7) with { Original = original });
+        using var phone = Phone();
+
+        var html = await phone.GetStringAsync(new Uri(Cook + query, UriKind.Relative));
+
+        Assert.Equal(!original, html.Contains("name=\"original\" value=\"1\"", StringComparison.Ordinal));
+        Assert.Equal(!original, _query.LastLanguage == ContentLanguage.Original);
+    }
+
     [Fact]
     public async Task The_recipe_list_leads_the_second_phone_there()
     {

@@ -28,6 +28,7 @@
 .cook-other--waits .cook-other__text { color: var(--color-text); }
 .cook-other--ask { height: auto; border-radius: var(--radius-card); cursor: default; }
 .cook-other--ask .cook-other__text { white-space: normal; }
+.cook-other--ask .chip { background: var(--color-surface); }
 
 .cook-pair { margin-bottom: var(--space-4); }
 .cook-pair > .btn .icon { width: 1.125rem; height: 1.125rem; }
