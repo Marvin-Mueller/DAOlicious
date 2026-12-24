@@ -526,6 +526,7 @@ Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
 Alcohol fruchtbrand
 Alcohol himbeergeist
+Alcohol himbeerbrand
 Alcohol obstgeist
 Alcohol obstschnaps
 Alcohol obstwasser
