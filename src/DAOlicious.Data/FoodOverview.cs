@@ -6,38 +6,38 @@ namespace DAOlicious.Data;
 public enum FoodFit
 {
     /// <summary>Fine as it is.</summary>
-    Fine,
+    Fine = 0,
 
     /// <summary>Fine under a condition (<see cref="FoodCondition"/>), e.g. up to an amount.</summary>
-    Depends,
+    Depends = 1,
 
     /// <summary>Not fully checked for this person: never shown as fine (ADR 0074).</summary>
-    Unchecked,
+    Unchecked = 2,
 
     /// <summary>Better not.</summary>
-    Avoid,
+    Avoid = 3,
 }
 
 /// <summary>What has to hold for a food that depends.</summary>
 public enum FoodCondition
 {
     /// <summary>Only really fresh (the person counts fish and meat as fresh).</summary>
-    Fresh,
+    Fresh = 0,
 
     /// <summary>Up to the amount the person tolerates by their own experience.</summary>
-    UpTo,
+    UpTo = 1,
 
     /// <summary>Little of it per serving (the person marked small amounts as fine).</summary>
-    SmallAmount,
+    SmallAmount = 2,
 
     /// <summary>Only cooked (the person marked cooked food as fine).</summary>
-    Cooked,
+    Cooked = 3,
 
     /// <summary>Depends on the product: the label decides.</summary>
-    Label,
+    Label = 4,
 
     /// <summary>The histamine list is not sure about it.</summary>
-    Uncertain,
+    Uncertain = 5,
 }
 
 /// <summary>One food of the overview.</summary>

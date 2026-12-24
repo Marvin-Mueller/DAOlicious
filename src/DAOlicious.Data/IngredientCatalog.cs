@@ -261,14 +261,9 @@ public static class IngredientCatalog
         if (!VerdictRule.IsProblematic(domain, settings))
         {
             var ownExperience = VerdictRule.IsLiftedByOwnExperience(domain, audience);
-            if (!ownExperience && KnowledgeGapRule.Counts(domain, settings))
-            {
-                return new IngredientAdvice(Verdict.Yellow, null, null, false, flag, Unchecked: true);
-            }
-
-            return ingredient.LegacyOnly && !ownExperience && RecipeEvaluation.NeedsFullFlags(audience)
-                ? new IngredientAdvice(Verdict.Yellow, null, null, false, flag, OldRating: true)
-                : new IngredientAdvice(Verdict.Green, null, null, ownExperience, flag);
+            var gap = !ownExperience && KnowledgeGapRule.Counts(domain, settings);
+            var old = !ownExperience && !gap && ingredient.LegacyOnly && RecipeEvaluation.NeedsFullFlags(audience);
+            return new IngredientAdvice(gap || old ? Verdict.Yellow : Verdict.Green, null, null, ownExperience, flag, OldRating: old, Unchecked: gap);
         }
 
         var substitution = RecipeEvaluation.ChosenSubstitution(flag, audience);
@@ -291,7 +286,7 @@ public static class IngredientCatalog
     /// </summary>
     internal static string FoodName(IngredientInfo info, ContentLanguage language)
     {
-        var own = info.Spelling ?? char.ToUpperInvariant(info.CanonicalName[0]) + info.CanonicalName[1..];
+        var own = info.Spelling ?? (char.ToUpperInvariant(info.CanonicalName[0]) + info.CanonicalName[1..]);
         if (language.IsOriginal || info.Flag is null)
         {
             return own;

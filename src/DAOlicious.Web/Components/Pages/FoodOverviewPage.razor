@@ -3,7 +3,7 @@
 @inject ProfileStore Store
 @inject IIngredientCatalog Catalog
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
-@inject ILogger<FoodOverviewPage> Log
+@inject ILoggerFactory Logs
 
 @* "What can I eat?" (docs/features/food-overview.md): the foods of the household's own recipes for
    one person, by kind of food. A row leads to the recipe search, which says more about the food
@@ -110,7 +110,7 @@ else
         catch (Exception ex)
         {
             _failed = true;
-            Log.LogWarning(ex, "Reading the foods for the overview failed");
+            Logs.CreateLogger<FoodOverviewPage>().LogWarning(ex, "Reading the foods for the overview failed");
         }
 
         _few = _foods.Count(f => TabOf(f.Fit) == _tab) <= FewFoods;

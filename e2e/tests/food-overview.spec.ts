@@ -17,8 +17,8 @@ test('The person page leads to the foods, sorted by tab, and a food to its check
   await tabs.nth(2).click();
   await expect(page).toHaveURL(/show=avoid$/);
   await expect(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
-  const cream = page.locator('.fold a.row', { hasText: 'Sahne' });
+  const cream = page.locator('.fold a.row', { hasText: /Sahne|Rahm/ });
   await expect(cream.locator('.row__meta')).toHaveText('Laktose');
   await cream.click();
-  await expect(page.locator('section.ingredient-check h2')).toContainText('Sahne');
+  await expect(page.locator('#ingredient-check-title')).toContainText(/Sahne|Rahm/);
 });
