@@ -10,7 +10,8 @@ public sealed partial class KnowledgeBase
     /// <param name="Name">The food as the line spells it.</param>
     /// <param name="Added">true = it stands behind "mit" or "gefüllt", not behind "und".</param>
     /// <param name="Filled">true = it is what the food in front is filled or topped with, so no part of its dough.</param>
-    private sealed record FoodAtPlace(string Name, bool Added, bool Filled);
+    /// <param name="Apart">true = the line joins it with "plus" or weighs it, so the food in front is not made of it.</param>
+    private sealed record FoodAtPlace(string Name, bool Added, bool Filled, bool Apart = false);
 
     /// <summary>
     /// A gluten-free swap changes one food of the line. Another one that surely holds gluten keeps its own,
@@ -123,7 +124,7 @@ public sealed partial class KnowledgeBase
         var family = FamilyOf(source);
         var isPasta = Pasta.Contains(family);
         var isBaked = source.Grain == GrainRole.None && !isPasta && !CookedGrains.Contains(family) && !SaucesAndDrinks.Contains(family);
-        return own >= 0 && own < other && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
+        return own >= 0 && own < other && !foods[other].Apart && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
             && foods.Skip(own + 1).Take(other - own).Any(f => f.Added)
             && Enumerable.Range(own + 1, other - own).All(i => !foods[i].Filled && (IsInBetween(i) || IsGrain(i)));
 
@@ -251,7 +252,7 @@ public sealed partial class KnowledgeBase
         {
             var made = MadeIntoIt().Matches(rawText).Select(m => m.Value).ToList();
             return [.. foods.Where(f => !OfferedInstead().IsMatch(f.Name) && !made.Exists(m => m.Contains(f.Name, StringComparison.OrdinalIgnoreCase)))
-                .Select(f => f.Added && IsFoodOfItsOwn(f.Name, rawText) ? f with { Added = false } : f)];
+                .Select(f => IsFoodOfItsOwn(f.Name, rawText) ? f with { Added = false, Apart = true } : f)];
         }
 
         var line = JoinedAside().Replace(MadeIntoIt().Replace(rawText, string.Empty), " und ");
@@ -271,10 +272,11 @@ public sealed partial class KnowledgeBase
     /// bread is made of a grain that is weighed next to it.
     /// </summary>
     private static bool IsFoodOfItsOwn(string name, string rawText) =>
-        JoinedOrWeighed().Matches(rawText).Any(m => rawText.AsSpan(m.Index + m.Length).StartsWith(name, StringComparison.OrdinalIgnoreCase));
+        JoinedBehind().Matches(rawText).Any(m => m.Groups["food"].Value.Contains(name, StringComparison.OrdinalIgnoreCase));
 
-    [GeneratedRegex(@"(?:(?<!\p{L})(?:plus|sowie|dazu)\s+|\+\s*)(?:\d[\d.,/]*\s*(?:(?:g|kg|ml|dl|l|el|tl|tassen?|prisen?)\s+)?)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex JoinedOrWeighed();
+    /// <summary>What "plus" adds, with any amount and pack in front ("plus 1 Dose Gerste"), up to the next word that joins.</summary>
+    [GeneratedRegex(@"(?:(?<!\p{L})(?:plus|sowie|dazu)\s+|\+\s*)(?<food>(?:(?!(?<!\p{L})(?:und|mit|ohne|in|aus|für|von|vom|plus|sowie|oder)(?!\p{L}))[^,;+])+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex JoinedBehind();
 
     /// <summary>"Nudeln (und Paniermehl)", "Nudeln plus Paniermehl"</summary>
     [GeneratedRegex(@"\s*[,(]\s*(?:und|&)\s+|(?:\s*[,(]\s*|\s+)(?:(?:plus|sowie|dazu)\s+|\+\s*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

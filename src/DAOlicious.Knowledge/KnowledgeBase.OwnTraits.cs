@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
@@ -15,7 +16,7 @@ public sealed partial class KnowledgeBase
     /// with it, and so is one that names the same food ("Käse, Gouda"). Null when nothing is left that the swap
     /// settles. The lactose stays settled as for the curated swaps (<see cref="SettlingOnlyItsFood"/>).
     /// </summary>
-    private Substitution? LeavingOtherTraits(Substitution swap, TraitEntry source, List<LineFood> foods, string line)
+    private Substitution? LeavingOtherTraits(Substitution swap, TraitEntry source, List<LineFood> foods, TraitMatch match, string line)
     {
         if (foods.Count < 2 || swap.Fixes is not { } fixes || (fixes.Traits & ~SettledElsewhere) == FoodTraits.None)
         {
@@ -39,42 +40,161 @@ public sealed partial class KnowledgeBase
             replaced = foods.FindAll(f => traits.Match(f.Name).Entries.Any(e => e.Key == source.Key));
         }
 
-        var isOneFood = !JoinsFoods().IsMatch(line);
         var rest = foods
-            .Where(f => !replaced.Contains(f) && !IsNoFurtherFood(f.Name)
-                && !(isOneFood && replaced.Exists(r => IsKindOf(f, r) || IsKindOf(r, f))))
-            .Select(f => PurposeBehind().Replace(f.Name, string.Empty) is var name && name == f.Name
-                ? SingleProfile(f.Name, f.Text)?.ToLoad()
-                : SingleProfile(name, name)?.ToLoad())
-            .OfType<IngredientLoad>()
-            .Aggregate(FoodTraits.None, (all, load) => all | load.AnyTraits);
+            .Where(f => !replaced.Contains(f) && !replaced.Exists(r => IsSameFoodInList(f, r, line)))
+            .Aggregate(FoodTraits.None, (all, f) => all | LeftIn(f, match, line));
         var left = fixes with { Traits = fixes.Traits & ~(rest & ~SettledElsewhere) };
         return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
     }
 
     /// <summary>
-    /// "200 g Käse, Gouda" and "Wein, Weißwein" name one food by its general word and its kind, which the parser
-    /// joins with "und" like two foods. Only for words nobody uses for a food next to its own kind.
+    /// What a food of the line brings or may bring to it: nothing the line takes out of it ("Brot (milchfrei) mit
+    /// Butter"), but also what the plant substitute it stands for may be made of ("Wurst (vegan)").
     /// </summary>
-    private bool IsKindOf(LineFood kind, LineFood general) => TraitMatcher.Fold(general.Name) switch
+    private FoodTraits LeftIn(LineFood food, TraitMatch line, string text)
     {
-        "kaese" => traits.Match(kind.Name) is var cheese && (cheese.Contains | cheese.MayContain).HasFlag(FoodTraits.AnimalRennet),
-        "nuss" or "nuesse" => traits.Match(kind.Name).Contains.HasFlag(FoodTraits.TreeNuts),
-        "wurst" => traits.Match(kind.Name).HeadEntries.Any(e => e.Sausage),
-        ("wein" or "fleisch" or "hackfleisch") and var word => TraitMatcher.Fold(kind.Name).EndsWith(word, StringComparison.Ordinal),
-        _ => false,
-    };
+        if (FoodNamedIn(food.Name, text) is not { } name)
+        {
+            return FoodTraits.None;
+        }
 
-    /// <summary>A word in the line as it is written that puts a second food next to the first.</summary>
+        var load = SingleProfile(name, name == food.Name ? food.Text : name)?.ToLoad().AnyTraits ?? FoodTraits.None;
+        var entries = traits.Match(name).Entries;
+        var freed = entries.Aggregate(FoodTraits.None, (all, e) => InLine(e, line) is { Count: > 0 } own
+            ? all | (TraitsOf(e) & ~own.Aggregate(FoodTraits.None, (left, o) => left | TraitsOf(o)))
+            : all);
+        // Another word of the food may still bring what the line takes out of the first one.
+        var kept = entries.Aggregate(FoodTraits.None, (all, e) => all | (InLine(e, line) is { Count: > 0 } own
+            ? own.Aggregate(FoodTraits.None, (left, o) => left | TraitsOf(o))
+            : TraitsOf(e)));
+        var plants = line.PlantMays.Where(p => entries.Any(e => e.Key == p.Entry.Key)).Aggregate(FoodTraits.None, (all, p) => all | p.May);
+        return (load & ~(freed & ~kept)) | plants;
+    }
+
+    private static FoodTraits TraitsOf(TraitEntry entry)
+    {
+        var (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(entry.Contains, entry.MayContain));
+        return contains | may;
+    }
+
+    /// <summary>
+    /// "200 g Käse, Gouda" and "Wein, Weißwein" name one food by its general word and its kind, which the parser
+    /// joins with "und" like two foods. With a joining word or an amount in front of the second they are two.
+    /// </summary>
+    private bool IsSameFoodInList(LineFood one, LineFood other, string line) =>
+        (IsKindOf(one, other) || IsKindOf(other, one)) && !AreJoined(one, other, line);
+
+    /// <summary>
+    /// Only what stands right in front of the second food counts: "Käse, Gouda, in Scheiben" and "Wurst am Stück,
+    /// Salami" are one food. A food the line spells differently is not found, then the whole line counts.
+    /// </summary>
+    private bool AreJoined(LineFood one, LineFood other, string line)
+    {
+        var words = Word().Matches(line);
+        if (WordOf(one, words) is not { } first || WordOf(other, words) is not { } second || first.Index == second.Index)
+        {
+            return JoinsFoods().IsMatch(line);
+        }
+
+        var (front, behind) = first.Index < second.Index ? (first, second) : (second, first);
+        var between = line[(front.Index + front.Length)..behind.Index];
+        var clause = between[(between.LastIndexOfAny([',', ';', '(', ')', ':']) + 1)..];
+        return JoinsFoods().IsMatch(clause) || clause.Any(char.IsDigit);
+    }
+
+    private Match? WordOf(LineFood food, MatchCollection words)
+    {
+        var name = TraitMatcher.Fold(food.Name).Split(' ');
+        var keys = traits.Match(food.Name).HeadEntries.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+        return words.FirstOrDefault(w => name.Contains(TraitMatcher.Fold(w.Value)))
+            ?? words.FirstOrDefault(w => traits.Match(w.Value).HeadEntries is { Count: > 0 } heads && keys.SetEquals(heads.Select(e => e.Key)));
+    }
+
+    /// <summary>Only for words nobody uses for a food next to its own kind.</summary>
+    private bool IsKindOf(LineFood kind, LineFood general)
+    {
+        var heads = traits.Match(kind.Name).HeadEntries;
+        return TraitMatcher.Fold(CutBehind().Replace(general.Name, string.Empty)) switch
+        {
+            // Pesto may hold cheese and is none.
+            "kaese" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk) && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet)),
+            "nuss" or "nuesse" => traits.Match(kind.Name).Contains.HasFlag(FoodTraits.TreeNuts),
+            "wurst" => heads.Any(e => (e.Sausage && !e.Cut) || Sausages.Contains(e.Key) || e.Key.EndsWith("wurst", StringComparison.Ordinal)),
+            "fleisch" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Meat)) && !MadeOfMeat().IsMatch(kind.Name),
+            "hackfleisch" => heads.Any(e => FamilyOf(e) is "hackfleisch" or "hack" or "gehacktes") || Animal().IsMatch(kind.Name),
+            "wein" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Alcohol) && e.Key.EndsWith("wein", StringComparison.Ordinal)),
+            _ => false,
+        };
+    }
+
+    /// <summary>Sausages whose entry does not carry the mark, which says something about the species of their meat.</summary>
+    private static readonly FrozenSet<string> Sausages = FrozenSet.Create(
+        StringComparer.Ordinal, "chorizo", "salsiccia", "mortadella", "cabanossi", "nduja", "luganig", "aufschnitt", "galler bratwuerst");
+
+    [GeneratedRegex(@"brühe|fond|glace|sauce|soße|sosse|saft|suppe|gelatine|aspik|schmalz|talg|fett|knochen|speise|marshmallow", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MadeOfMeat();
+
+    [GeneratedRegex(@"(?:^|\s)(?:rind|schwein|kalb|lamm|schaf|ziege|zicklein|huhn|hähnchen|poulet|pute|truthahn|geflügel|ente|gans|wild|wildschwein|hirsch|reh|hase|kaninchen|pferd)(?:e?s|e|e?n)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Animal();
+
+    /// <summary>A word that puts a second food next to the first.</summary>
     [GeneratedRegex(@"(?<!\p{L})(?:und|mit|plus|sowie|samt|gefüllt|in)(?!\p{L})|[&+]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JoinsFoods();
 
-    private static bool IsNoFurtherFood(string name) =>
-        FoodInMedium.IsCutOfTheFood(name) || OfferedInstead().IsMatch(name) || PurposeInFront().IsMatch(name);
+    [GeneratedRegex(@"\p{L}+(?:-\p{L}+)*", RegexOptions.CultureInvariant)]
+    private static partial Regex Word();
+
+    /// <summary>"käse in scheiben", "wurst am stück"</summary>
+    [GeneratedRegex(@"\s(?:in|am|im)\s.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex CutBehind();
+
+    /// <summary>
+    /// The food a part of the line names once its cut or purpose is left out: the cheese of "Scheiben vom Gouda" and "als
+    /// Topping Käse". Null when none remains: "in Streifen vom Rind" says of which animal the meat is, "für den Milchreis"
+    /// what the milk is for.
+    /// </summary>
+    private static string? FoodNamedIn(string part, string line)
+    {
+        var name = PurposeBehind().Replace(part, string.Empty);
+        if (FoodInMedium.IsCutOfTheFood(name))
+        {
+            name = CutInFront().Match(name) is { Success: true } cut ? name[cut.Length..] : string.Empty;
+            name = Animal().IsMatch(name) ? string.Empty : name;
+        }
+        else if (OfferedInstead().IsMatch(name) || InsteadOfIt().IsMatch(name))
+        {
+            return null;
+        }
+        else if (PurposeInFront().IsMatch(name))
+        {
+            // Only the line as written tells the words that describe the purpose from its noun ("für den cremigen Milchreis").
+            var at = line.IndexOf(name, StringComparison.OrdinalIgnoreCase);
+            var written = at < 0 ? name : line.Substring(at, name.Length);
+            var purpose = PurposeAsWritten().Match(written) is { Success: true } noun ? noun : PurposeInSmallLetters().Match(written);
+            name = purpose.Success ? name[purpose.Length..] : string.Empty;
+        }
+
+        name = name.Trim(' ', ',', ':', '(', ')');
+        return name.Length == 0 ? null : name;
+    }
+
+    /// <summary>"scheiben vom gouda", "stücke von parmesan"; not "scheiben ohne rinde vom brot".</summary>
+    [GeneratedRegex(@"^(?:(?!ohne\s)\S+\s+)*?(?:vom|von)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex CutInFront();
+
+    [GeneratedRegex(@"^(?:statt|anstatt|anstelle|oder)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InsteadOfIt();
 
     /// <summary>"Milch, für den Milchreis": the parser joins what the food is for with "und".</summary>
-    [GeneratedRegex(@"^(?:für|fürs|zum|zur|als|nach|statt|anstatt|anstelle|oder)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:für|fürs|zum|zur|als|nach)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PurposeInFront();
+
+    [GeneratedRegex(@"^\p{L}+\s+(?:\p{Ll}+\s+)*\p{Lu}[\p{L}-]*", RegexOptions.CultureInvariant)]
+    private static partial Regex PurposeAsWritten();
+
+    /// <summary>Behind an article a word in "-en" or "-e" in front of another one describes it.</summary>
+    [GeneratedRegex(@"^\p{L}+\s+(?:(?:den|die|das|dem|der)\s+(?:\p{L}+en?\s+(?=\p{L}))?)?[\p{L}-]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PurposeInSmallLetters();
 
     /// <summary>"Mehl für den Hefeteig mit Milch": what the flour is for brings nothing.</summary>
     [GeneratedRegex(@"\s(?:für|fürs|zum|zur)\s.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

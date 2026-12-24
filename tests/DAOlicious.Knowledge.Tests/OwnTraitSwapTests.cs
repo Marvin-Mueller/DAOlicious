@@ -25,6 +25,21 @@ public class OwnTraitSwapTests
     [InlineData("soba mit sojasauce", "200 g Soba mit Sojasauce", FoodTraits.Gluten)]
     [InlineData("sojasauce und soba", "Sojasauce und Soba", FoodTraits.Gluten)]
     [InlineData("brot ohne hefe mit gerste", "Brot ohne Hefe plus 100 g Gerste", FoodTraits.Gluten)]
+    [InlineData("brot ohne hefe mit gerste", "Brot ohne Hefe plus 1 Dose Gerste", FoodTraits.Gluten)]
+    [InlineData("brot mit salz und gerste", "Brot mit Salz plus 100 g Gerste", FoodTraits.Gluten)]
+    [InlineData("brot mit nüssen und gerste", "Brot mit Nüssen plus 100 g Gerste", FoodTraits.Gluten)]
+    [InlineData("butter und scheiben vom gouda", "Butter und Scheiben vom Gouda", FoodTraits.Milk)]
+    [InlineData("butter und stücke von parmesan", "Butter und Stücke von Parmesan", FoodTraits.Milk)]
+    [InlineData("butter und als topping käse", "Butter und als Topping Käse", FoodTraits.Milk)]
+    [InlineData("sojasauce und würfel vom tofu", "Sojasauce und Würfel vom Tofu", FoodTraits.Soy)]
+    [InlineData("käse und pesto", "Käse, Pesto", FoodTraits.AnimalRennet)]
+    [InlineData("käse und gouda", "Käse, jung, und Gouda", FoodTraits.AnimalRennet)]
+    [InlineData("fleisch und gulasch", "Fleisch und Gulasch", FoodTraits.Meat)]
+    [InlineData("fleisch und rinderbrühe", "Fleisch, Rinderbrühe", FoodTraits.Meat)]
+    [InlineData("wurst und salami", "200 g Wurst, 100 g Salami", FoodTraits.Meat)]
+    [InlineData("brot und butter und käse", "Brot (milchfrei) und Butter und Käse", FoodTraits.Milk)]
+    // A vegan sausage may be made of soy.
+    [InlineData("wurst und sojasauce", "Wurst (vegan) und Sojasauce", FoodTraits.Soy)]
     public void ASwapForOneFood_LeavesTheOther(string canonical, string raw, FoodTraits avoided) =>
         Assert.Null(ChosenFor(canonical, raw, avoided));
 
@@ -41,6 +56,18 @@ public class OwnTraitSwapTests
     [InlineData("nuss und walnuss", "100 g Nüsse, Walnüsse", FoodTraits.Walnut)]
     [InlineData("wurst und salami", "200 g Wurst, Salami", FoodTraits.Meat)]
     [InlineData("wein und weißwein", "250 ml Wein, Weißwein", FoodTraits.Alcohol)]
+    [InlineData("wein und weißwein", "Wein, Weißwein, mit Säure", FoodTraits.Alcohol)]
+    [InlineData("wurst und salami", "200 g Wurst, Salami, in Scheiben", FoodTraits.Meat)]
+    [InlineData("wurst und salami", "Wurst, Salami, in dünnen Scheiben", FoodTraits.Meat)]
+    [InlineData("wurst und chorizo", "200 g Wurst, Chorizo", FoodTraits.Meat)]
+    [InlineData("käse und gouda", "Käse, Gouda, in Scheiben", FoodTraits.AnimalRennet)]
+    [InlineData("käse und gouda", "Käse, Gouda, mit 48 % Fett", FoodTraits.AnimalRennet)]
+    [InlineData("käse und emmentaler", "Käse, Emmentaler, in Würfeln", FoodTraits.AnimalRennet)]
+    [InlineData("käse und parmesan", "Käse, Parmesan, in Spänen", FoodTraits.AnimalRennet)]
+    [InlineData("fleisch und gulasch", "500 g Fleisch, Gulasch", FoodTraits.Meat)]
+    [InlineData("fleisch und schweineschnitzel", "500 g Fleisch, Schweineschnitzel", FoodTraits.Meat)]
+    [InlineData("rindfleisch in streifen vom rind", "Rindfleisch in Streifen vom Rind", FoodTraits.Meat)]
+    [InlineData("milch und für den cremigen milchreis", "Milch, für den cremigen Milchreis", FoodTraits.Milk)]
     [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter", FoodTraits.Milk)]
     [InlineData("milch und für den milchreis", "250 ml Milch, für den Milchreis", FoodTraits.Milk)]
     [InlineData("mehl für den hefeteig mit milch", "Mehl für den Hefeteig mit Milch", FoodTraits.Milk)]
@@ -51,6 +78,34 @@ public class OwnTraitSwapTests
     [InlineData("brot mit salz und gerste", "Brot mit Salz und Gerste", FoodTraits.Gluten)]
     public void OneFoodNamedTwice_KeepsItsSwap(string canonical, string raw, FoodTraits avoided) =>
         Assert.NotNull(ChosenFor(canonical, raw, avoided));
+
+    [Theory]
+    [InlineData("brot mit butter", "2 Scheiben Brot (milchfrei) mit Butter")]
+    [InlineData("brot mit butter", "Brot (vegan) mit Butter")]
+    [InlineData("milchfreies brot mit butter", "milchfreies Brot mit Butter")]
+    [InlineData("schokolade und butter", "Schokolade (vegan) und Butter")]
+    [InlineData("milchfreie schokolade und butter", "milchfreie Schokolade und Butter")]
+    public void AFoodTheLineFreesOfTheTrait_BringsNothing(string canonical, string raw) =>
+        Assert.Equal("Pflanzenbutter (Block)", ChosenFor(canonical, raw, FoodTraits.Milk)?.ToDisplay);
+
+    [Fact]
+    public void Milchfrei_TakesTheMilkOfItsFoodOnly()
+    {
+        Assert.Equal(FoodTraits.None, TraitsOf("sahne", "Sahne (milchfrei)") & FoodTraits.Milk);
+        Assert.Equal(FoodTraits.Milk, TraitsOf("milchfreies brot und milch", "milchfreies Brot und Milch") & FoodTraits.Milk);
+        Assert.Equal(FoodTraits.Milk, TraitsOf("milchfreie oder normale butter", "milchfreie oder normale Butter") & FoodTraits.Milk);
+        Assert.Equal(FoodTraits.Milk, TraitsOf("vegane oder normale butter", "vegane oder normale Butter") & FoodTraits.Milk);
+    }
+
+    /// <summary>The muesli may hold walnuts too, so no nut settles the walnut of the line.</summary>
+    [Fact]
+    public void AMixtureThatMayHoldTheNut_KeepsItOnTheLine() =>
+        Assert.All(
+            Kb.FindAll("müsli und walnuss", "Müsli, Walnüsse", CookingContext.Any).Where(s => !s.LabelCheck),
+            s => Assert.False(s.Fixes?.Traits.HasFlag(FoodTraits.Walnut) ?? false));
+
+    private static FoodTraits TraitsOf(string canonical, string raw) =>
+        Kb.LookupProfile(canonical, raw) is { } profile ? profile.Contains : FoodTraits.None;
 
     /// <summary>The swap for the person; "check the label" is none.</summary>
     private static Substitution? ChosenFor(string canonical, string raw, FoodTraits avoided)
