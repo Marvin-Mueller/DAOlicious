@@ -239,7 +239,9 @@ public sealed partial class TraitMatcher
     private static List<(LineWord Word, Freed Freed)> FreedByWord(FoodsOfText text)
     {
         var scopes = text.Words.Where(w => w.IsFree).Select(w => (w.Free, Holds: ScopeOf(w, text))).ToList();
-        return text.Words.ConvertAll(w => (w, scopes.Where(s => s.Holds(w)).Aggregate(default(Freed), (all, s) => all.Or(s.Free))));
+
+        // The word itself names nothing: "Alkoholfreies, helles Bier" holds no alcohol.
+        return text.Words.ConvertAll(w => (w, scopes.Where(s => s.Holds(w)).Aggregate(w.Free, (all, s) => all.Or(s.Free))));
     }
 
     /// <summary>The words a qualifier speaks of.</summary>
