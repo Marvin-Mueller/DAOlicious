@@ -50,6 +50,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [surprise-me.md](surprise-me.md): fill the week from dishes everyone liked
 - [occasions.md](occasions.md): named meals with courses and a prep timeline
 - [menu-booklet.md](menu-booklet.md): the planned days as a printed menu
+- [printed-cookbook.md](printed-cookbook.md): the favourites as a printed book, for us or to give away
 - [meal-prep.md](meal-prep.md): batch cooking for later meals
 - [budget.md](budget.md): shopping cost from paid prices
 

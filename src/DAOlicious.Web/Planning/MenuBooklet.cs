@@ -30,9 +30,14 @@ public sealed record MenuDish(PlannedMeal Meal, string Title, string? Occasion, 
 /// <param name="Dishes">Dishes by meal, an occasion's by course.</param>
 public sealed record MenuDay(DateOnly Day, IReadOnlyList<MenuDish> Dishes);
 
-/// <summary>A recipe as the booklet prints it: evaluated for the people who eat it, in their amounts.</summary>
-/// <param name="Number">Its number, as the overview names it.</param>
+/// <summary>A cooking of the menu with the sheet of its recipe.</summary>
 /// <param name="First">The first dish cooked from it.</param>
+/// <param name="Recipe">Its sheet.</param>
+public sealed record MenuCooking(MenuDish First, MenuRecipe Recipe);
+
+/// <summary>A recipe as paper prints it, in the menu and in the cookbook: evaluated for the people who eat it, in their amounts.</summary>
+/// <param name="Number">Its number, as the overview names it.</param>
+/// <param name="Image">Its photo, as the household sees it; null without one.</param>
 /// <param name="Recipe">The recipe evaluated for <paramref name="Party"/>: its title, verdict and reasons.</param>
 /// <param name="Written">The accepted written version, whose lines and steps are printed instead; null when there is none.</param>
 /// <param name="Adapted">The substitutes; null when there are none or the recipe is Red.</param>
@@ -41,7 +46,7 @@ public sealed record MenuDay(DateOnly Day, IReadOnlyList<MenuDish> Dishes);
 /// <param name="Portions">Portions the amounts are for; null when the recipe does not say how many it makes.</param>
 /// <param name="Factor">Factor from the recipe's amounts to those portions.</param>
 public sealed record MenuRecipe(
-    int Number, MenuDish First, RecipeDetail Recipe, RecipeDetail? Written, AdaptedRecipe? Adapted, ActiveAudience Party,
+    int Number, string? Image, RecipeDetail Recipe, RecipeDetail? Written, AdaptedRecipe? Adapted, ActiveAudience Party,
     IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> Splits, int? Portions, double Factor)
 {
     /// <summary>The text to print: lines and steps.</summary>
@@ -57,7 +62,10 @@ public sealed record MenuRecipe(
     public bool Full => Lines > 15;
 
     /// <summary>Rough height in lines, ingredients and steps side by side; a step runs about 58 letters to the line.</summary>
-    private double Lines => Math.Max(Text.Ingredients.Count * 1.4, Text.Instructions.Sum(s => Math.Ceiling(s.Length / 58.0) + 0.7));
+    private double Lines => Math.Max(Text.Ingredients.Count * 1.4, Text.Instructions.Sum(s => Math.Ceiling(s.Length / 58.0) + 0.7)) + More;
+
+    /// <summary>Lines of what follows below ingredients and steps.</summary>
+    public double More { get; init; }
 
     /// <summary>
     /// Part of it is kept for a later day or the freezer and someone who eats it is
@@ -78,7 +86,7 @@ public sealed record MenuRecipe(
 /// <param name="Shopping">What all of it needs, by department.</param>
 public sealed record MenuBooklet(
     IReadOnlyList<MenuDay> Days,
-    IReadOnlyList<MenuRecipe> Recipes,
+    IReadOnlyList<MenuCooking> Recipes,
     IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Shopping)
 {
     /// <summary>The overview's photo, from the first dish that has one; null when the dishes need the room themselves.</summary>

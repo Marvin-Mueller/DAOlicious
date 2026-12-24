@@ -135,7 +135,15 @@
   mit Mandeln" holds almonds and no other nut, "ohne A und B" leaves both out. "inkl.",
   "plus", "samt", "auf" and the like behind an "ohne" are read as that "mit" (`AddingWords`), except where no food follows
   ("auf Zimmertemperatur", "auf der Haut gebraten", "plus extra zum Einfetten"); a "+" is not,
-  because "ohne Ei + Milch" mostly leaves out both. What stands behind "mit oder ohne" depends on the
+  because "ohne Ei + Milch" mostly leaves out both. The name ends at the first comma or bracket, but the histamine of a food behind
+  a "mit" there counts too ("Reis, gekocht, mit Thunfisch", "Reis (mit Thunfisch)"); how much fat or protein the food itself
+  holds ("mit 30 % Fett", "mit 13 % Eiweiß") is none, nor is a tool ("mit der Knoblauchpresse gepresst"), and what was only done
+  with the food ("mit Milch verquirlt", "mit Butter in der Pfanne gebraten") leaves its rating as it is. A "zu" adds a food
+  ("mit Butter zu Tomaten gegeben") unless it only names a shape ("zu Püree gestampft"), a "zum" or "zur" is read as a purpose and adds
+  none. A state in front of a shape is said of the food ("mit Lachs in geräucherten Scheiben" is smoked salmon) and leaves the line open unless it warns most strictly already. Smoke, curing and
+  storing ("im Rauch gegart", "in Salz eingelegt", "4 Wochen gelagert") and any word of the phrase that is neither a known food nor on the
+  short lists of places, times, shapes and plain adjectives ("zu Rotweinsauce verkocht", "zu Bolognese Sauce verkocht",
+  `PreparationPhrases`) leave the line open. What stands behind "mit oder ohne" depends on the
   product. Of a food and everything added to it the strictest histamine rating counts ("Tomate ohne Haut mit
   Reis"), also when it stands behind a comma or in brackets ("Reis mit oder ohne Butter, mit Tomaten"), and
   an unrated one leaves it open, also next to a milder warning. The food in front and each addition are taken apart
@@ -394,7 +402,11 @@ one without may stand behind it, in a bracket or behind a comma, and then speaks
 glutenfrei" frees the crumbs only: too careful, not too mild). In a bracket that lists foods
 ("Sauce (Sahne, vegan, Käse)") it does the same; where the bracket names one food or none, it describes the whole dish. "beides" or "alles" in front of it frees every food, and "Pizzateig mit
 glutenfreiem Mehl" is a dough made of that flour. "z. B. Penne", "in Scheiben", "2 Tage alt" and "30 % Fett" are notes
-on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands. A food that is free already gets no swap.
+on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands, also when a food next to them is swapped. A food that is free already gets no swap.
+Grain behind "mit" goes with the bread, pasta or flour in front of it ("Brot mit Dinkelflocken", `KnowledgeBase.GrainFillings.cs`), unless
+it names a food made of it ("Brötchen mit Bratlingen aus Dinkel", "Dinkelbratlinge"): that one stays when the bread is swapped. An
+unknown word counts as such a food. A note tells it too ("Bratlingen (Linsen, Dinkel)"), but not one that denies the grain
+("weizenfrei", "kein Dinkel") or says what the food goes with ("passen zu Dinkelbrot"). Gluten-free flour next to flour is swapped along with it.
 A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
 "Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
 another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps
@@ -429,7 +441,8 @@ case goes with `H=` into the golden set, which runs through the real parser
 
 **Offered free-from words**: "Mehl, bei Bedarf glutenfrei" is ordinary flour. A free-from word next to
 "bei Bedarf", "evtl.", "ev.", "ggf.", "falls nötig", "notfalls", "optional", "wahlweise", "gerne", "nach/auf Wunsch", "auch" or
-"nicht" frees nothing (`OfferedFreeWords`), and neither does an offered "ohne ..." ("bei Bedarf ohne
+"nicht" frees nothing (`OfferedFreeWords`), nor does one that is only recommended ("am besten", "möglichst", "bevorzugt",
+"idealerweise", "wir empfehlen", "bei uns", "glutenfrei empfohlen"), and neither does an offered "ohne ..." ("bei Bedarf ohne
 Nüsse") or a preferred one ("am besten ohne Nüsse", "möglichst ganz ohne ...", "besser ohne ..."). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf", "Mehl,
 glutenfrei, nach Bedarf" and "Mehl nach Bedarf, glutenfrei" (the amount), "Nudeln (glutenfrei), bei Bedarf
 mehr", "Nudeln (glutenfrei, auch vegan)", and "evtl. vegane Butter" at the start of a line (the butter may be
