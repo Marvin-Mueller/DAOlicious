@@ -143,7 +143,8 @@ public sealed partial class KnowledgeBase(
     /// plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
     /// After alcohol and fish, shapes of a nut ("Haselnusskerne", "Mandelblättchen") are rated as
     /// the nut.
-    /// A powder or paste without an entry of its own is rated like its food, so it is never milder.
+    /// A powder or paste without an entry of its own is rated like its food, so it is never milder,
+    /// and one of several foods ("Tomaten-Paprika-Paste") like the strictest of them.
     /// "Laktosefreier Parmesan" ripens like any other: only the lactose is taken out, so the word is left out here.
     /// Not so "vegan", which makes another food of it.
     /// A sauce nobody lists that certainly holds mustard ("Honig-Senf-Sauce") is rated like mustard.
@@ -166,7 +167,7 @@ public sealed partial class KnowledgeBase(
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (LactoseFreeWord().Replace(canonicalName, string.Empty).Trim() is { Length: > 0 } plain && plain != canonicalName.Trim()
                 ? HistamineOfName(plain, contains) : null)
-            ?? (NutForms.NutThatStays(canonicalName) is { } parts ? HistamineOfBoth(parts.Food, parts.Nut)
+            ?? WithOtherFoodsOfPowder(food, NutForms.NutThatStays(canonicalName) is { } parts ? HistamineOfBoth(parts.Food, parts.Nut)
                 : (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
                     ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
                     ?? (contains.HasFlag(FoodTraits.Fish) ? HistamineOfFish(food) : null)
@@ -181,11 +182,6 @@ public sealed partial class KnowledgeBase(
 
     [GeneratedRegex(@"(?<!\p{L})la[ck]tosefrei(?:e[mnrs]?)?(?:\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LactoseFreeWord();
-
-    private HistamineProfile? HistamineOfPowderOrHead(string canonicalName, FoodTraits contains) =>
-        sighi.FoodOfPowder(canonicalName) is { } food
-            ? HistamineOfName(food, contains)
-            : sighi.HistamineOfCompoundHead(canonicalName) ?? sighi.HistamineOfCommonName(canonicalName);
 
     private static LactoseLoad? LactoseOfLongerName(TraitMatch match, string canonicalName)
     {

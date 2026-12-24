@@ -55,7 +55,6 @@
                     @foreach (var (index, line) in Recipe.Ingredients.Index())
                     {
                         var flag = _marks[index];
-                        var carried = _carried[index];
                         @if (Adapted && _splitMarks[index] is { } taken && _splits.GetValueOrDefault(taken) is { } split)
                         {
                             <SplitLine @key="index" Index="index" Line="line" Flag="taken" Split="split" Factor="Factor" Why="Why(taken)" />
@@ -66,10 +65,9 @@
                         }
                         else if (flag is null || !_leftOut.Contains(flag))
                         {
-                            @* A homemade line has the dot and reason its own recipe brings along; the fix sits there (ADR 0073). *@
-                            var shown = flag ?? carried;
+                            @* A homemade line has the dot and reasons its own recipe brings along; the fix sits there (ADR 0073). *@
                             <RecipeLine @key="index" Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)"
-                                        Season="Recipe.Season" Flag="shown" Number="@(shown is null ? 0 : _flags.IndexOf(shown) + 1)" Advice="@(carried is null)" Why="Why(shown)">
+                                        Season="Recipe.Season" Flag="flag" Why="Why(flag)" Carried="@([.. _carried[index].Select(f => new RecipeLine.CarriedReason(f, Why(f)))])">
                                 @HomemadeLine(line)
                             </RecipeLine>
                         }
@@ -143,7 +141,7 @@
 
     private List<FlaggedIngredientDto> _flags = [];
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
-    private IReadOnlyList<FlaggedIngredientDto?> _carried = [];
+    private IReadOnlyList<IReadOnlyList<FlaggedIngredientDto>> _carried = [];
     private List<FlaggedIngredientDto> _unmarked = [];
     private AdaptedView _view = AdaptedView.None;
     private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
@@ -167,11 +165,11 @@
         _flags = [.. FlagText.BlockingFirst(Recipe.Flags)];
         _marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
         _carried = [.. Recipe.Ingredients.Select((line, i) =>
-            _marks[i] is null ? IngredientMarks.Carried(_marks, Recipe.Flags, LinkOf(line)?.RecipeId) : null)];
+            _marks[i] is null ? IngredientMarks.Carried(_marks, Recipe.Flags, LinkOf(line)?.RecipeId) : [])];
         _view = AdaptedView.For(Recipe, People, Factor, Guests);
         _splits = SplitLines.Picked(Recipe, People, Guests);
         _splitMarks = SplitLines.Marks(Recipe, _splits);
-        _unmarked = [.. IngredientMarks.Unmarked(Adapted ? _splitMarks : _marks, _flags).Except(_carried.OfType<FlaggedIngredientDto>())];
+        _unmarked = [.. IngredientMarks.Unmarked(Adapted ? _splitMarks : _marks, _flags).Except(_carried.SelectMany(c => c))];
         _leftOut = Adapted
             ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct()]
             : [];

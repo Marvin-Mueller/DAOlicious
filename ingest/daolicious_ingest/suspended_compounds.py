@@ -140,6 +140,18 @@ _BERRY_STEMS = (
 )
 _BERRY_PART_RE = re.compile(r"(?<=\w)beer")
 _NUT_PART_RE = re.compile(r"(?<=\w)n(?:u|ü|ue)(?:ss|ß)")
+# These name one pulse whatever they lean on: "Kidney- und Kichererbsen" are beans and chickpeas,
+# and "Kidneyerbsen" would lose the bean.
+_PULSES = {"kicher": "erbsen", "kidney": "bohnen"}
+# These do so only next to another pulse: "Mungo- und Kichererbsen", "Zucker- und Buschbohnen".
+_PULSES_NEXT_TO_PULSES = {
+    **dict.fromkeys(("busch", "wachs", "prinzess", "schnitt", "brech"), "bohnen"),
+    **dict.fromkeys(("soja", "mungo", "sau", "acker", "feuer", "käfer", "riesen"), "bohnen"),
+    **dict.fromkeys(("borlotti", "cannellini", "pinto", "adzuki", "azuki"), "bohnen"),
+    "zucker": "erbsen",
+}
+# What is made of pulses keeps the head: "Kicher- und Kidneybohnenmus" is chickpea mus.
+_PULSE_PRODUCTS = ("mehl", "mus", "hummus", "nudeln", "sprossen", "suppe", "salat")
 # A word that ends in one of these before the listed head has a longer, unlisted head
 # ("Lammdörrfleisch" shares "dörrfleisch"): sharing only "fleisch" would name another food.
 _LONGER_HEAD = (
@@ -156,6 +168,13 @@ _MIN_OVERLAP = 4
 _STEM = r"[a-zäöüß]{3,}"
 # No dash behind a space: "Wein - oder Traubensaft" names the wine, not a "Weinsaft".
 _HYPHEN = r"[-\u2010\u2011\u2013\u2212]"
+# Also in front of another food ("Kicher- und grüne Erbsen") and behind a stray space: the stem
+# alone is no word of its own, so nothing else can be meant.
+_LONE_PULSE_RE = re.compile(
+    rf"(?<![\w-])(?P<stem>{'|'.join(_PULSES)})\s?{_HYPHEN}"
+    r"(?=\s*(?:[,/&]|(?:und|oder|bzw|beziehungsweise|sowie)\b|u\.|$))",
+    re.IGNORECASE,
+)
 # "Nuss- und glutenfreies Vollkornbrot": the first word leaves out "frei", so it names no nut bread.
 _SHARED_ENDING = r"[a-zäöüß]*(?:frei|fettarm)"
 _SUSPENDED_RE = re.compile(
@@ -194,9 +213,11 @@ def write_out(text: str) -> str:
     "Rinder-, Gemüse- oder Hühnerbrühe" -> "Rinderbrühe oder Gemüsebrühe oder Hühnerbrühe".
     Between two foods the slash or "bzw." stays, so the choice is joined like one between
     whole words. A longer list takes "oder" (or "und") throughout: the comma rule would drop the
-    rest, and mixed joiners would stay glued. An unlisted head changes nothing.
+    rest, and mixed joiners would stay glued. An unlisted head changes nothing, except behind
+    "Kicher-" and "Kidney-".
     """
-    return _SUSPENDED_RE.sub(_write_out_match, text)
+    written = _SUSPENDED_RE.sub(_write_out_match, text)
+    return _LONE_PULSE_RE.sub(lambda m: m["stem"] + _PULSES[m["stem"].lower()], written)
 
 
 def _write_out_match(match: re.Match[str]) -> str:
@@ -213,11 +234,21 @@ def _write_out_match(match: re.Match[str]) -> str:
         joiner = f" {joiner.strip()} "
     written = ""
     for stem in stems:
-        head = _shared_head(stem, match["last"])
+        head = _pulse_before(stem, match["last"]) or _shared_head(stem, match["last"])
         if head is None:
             return match[0]
         written += f"{stem}{head}{joiner}"
     return written + match["describing"] + match["last"]
+
+
+def _pulse_before(stem: str, last: str) -> str | None:
+    """The pulse *stem* leaves out, with what is made of it: "erbsenmehl" behind "Kicher-"."""
+    word = last.lower()
+    if pulse := _PULSES.get(stem.lower()):
+        return pulse + next((made for made in _PULSE_PRODUCTS if word.endswith(made)), "")
+    if word.endswith(("bohnen", "erbsen")):
+        return _PULSES_NEXT_TO_PULSES.get(stem.lower())
+    return None
 
 
 def _shared_head(stem: str, last: str) -> str | None:
