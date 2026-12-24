@@ -14,46 +14,41 @@ public class LabelKnowledgeTests
     private static string Entry(string name) =>
         $$"""{ "name": "{{name}}", "canonical_name": "{{name}}", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false }""";
 
-    private static KnowledgeGap OnLabel(string printed) => Label.GapOf(NameOf(printed), printed);
-
-    /// <summary>The parser names the line before the ingest writes its lactose-free mark behind it.</summary>
-    private static string NameOf(string printed) => printed.Replace(" (laktosefrei)", string.Empty, StringComparison.Ordinal).ToLowerInvariant();
-
     [Theory]
-    [InlineData("Aroma")]
-    [InlineData("Aromen")]
-    [InlineData("natürliches Aroma")]
-    [InlineData("Natürliches Vanillearoma")]
-    [InlineData("Vanille-Aroma")]
-    [InlineData("Raucharoma")]
-    [InlineData("natürliches Zitronenaroma mit anderen natürlichen Aromen")]
-    [InlineData("Aroma (laktosefrei)")] // the ingest's mark on a lactose-free product
-    public void AFlavouring_LeavesOpenOnlyWhatALabelNeedNotName(string printed)
+    [InlineData("aroma", "Aroma")]
+    [InlineData("aromen", "Aromen")]
+    [InlineData("natürliches aroma", "natürliches Aroma")]
+    [InlineData("natürliches vanillearoma", "Natürliches Vanillearoma")]
+    [InlineData("vanille-aroma", "Vanille-Aroma")]
+    [InlineData("raucharoma", "Raucharoma")]
+    [InlineData("natürliches zitronenaroma mit anderen natürlichen aromen", "natürliches Zitronenaroma mit anderen natürlichen Aromen")]
+    [InlineData("aroma", "Aroma (laktosefrei)")] // the ingest's mark on a lactose-free product
+    public void AFlavouring_LeavesOpenOnlyWhatALabelNeedNotName(string canonical, string printed)
     {
-        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(NameOf(printed), printed));
-        Assert.Equal(KnowledgeGap.Unlabelled, OnLabel(printed));
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(canonical, printed));
+        Assert.Equal(KnowledgeGap.Unlabelled, Label.GapOf(canonical, printed));
     }
 
     [Theory]
-    [InlineData("Hefeextrakt")]
-    [InlineData("Hefe-Extrakt")]
-    [InlineData("Hefeextraktpulver")]
-    [InlineData("Bio-Hefeextrakt")]
-    [InlineData("Hefeextrakt (laktosefrei)")]
-    public void YeastExtractWithoutANamedAllergen_IsChecked(string printed)
+    [InlineData("hefeextrakt", "Hefeextrakt")]
+    [InlineData("hefe-extrakt", "Hefe-Extrakt")]
+    [InlineData("hefeextraktpulver", "Hefeextraktpulver")]
+    [InlineData("bio-hefeextrakt", "Bio-Hefeextrakt")]
+    [InlineData("hefeextrakt", "Hefeextrakt (laktosefrei)")]
+    public void YeastExtractWithoutANamedAllergen_IsChecked(string canonical, string printed)
     {
-        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(NameOf(printed), printed));
-        Assert.Equal(KnowledgeGap.None, OnLabel(printed));
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(canonical, printed));
+        Assert.Equal(KnowledgeGap.None, Label.GapOf(canonical, printed));
     }
 
     [Theory]
-    [InlineData("Nougataroma")] // the name says enough for a label, but the lists do not know it
-    [InlineData("Bratenaroma")]
-    [InlineData("Aroma XY")]
-    [InlineData("Hefeextrakt XY")]
-    [InlineData("Würzmischung mit Aroma")]
-    public void AnyOtherWord_KeepsTheGapOfTheList(string printed) =>
-        Assert.Equal(Kb.GapOf(NameOf(printed), printed), OnLabel(printed));
+    [InlineData("nougataroma", "Nougataroma")] // the name says enough for a label, but the lists do not know it
+    [InlineData("bratenaroma", "Bratenaroma")]
+    [InlineData("aroma xy", "Aroma XY")]
+    [InlineData("hefeextrakt xy", "Hefeextrakt XY")]
+    [InlineData("würzmischung mit aroma", "Würzmischung mit Aroma")]
+    public void AnyOtherWord_KeepsTheGapOfTheList(string canonical, string printed) =>
+        Assert.Equal(Kb.GapOf(canonical, printed), Label.GapOf(canonical, printed));
 
     [Theory]
     [InlineData("aroma", "Aroma XY")] // a word the parser dropped may be the allergen
@@ -62,9 +57,9 @@ public class LabelKnowledgeTests
         Assert.Equal(KnowledgeGap.Allergens, Label.GapOf(canonical, printed));
 
     [Theory]
-    [InlineData("Aroma enthält Milch", FoodTraits.Milk)]
-    [InlineData("Hefeextrakt aus Gerste", FoodTraits.Gluten)]
-    [InlineData("Haselnussaroma", FoodTraits.Hazelnut)]
-    public void ANamedAllergen_IsRatedAsBefore(string printed, FoodTraits trait) =>
-        Assert.True(Label.LookupProfile(printed.ToLowerInvariant(), printed)?.Contains.HasFlag(trait));
+    [InlineData("aroma enthält milch", "Aroma enthält Milch", FoodTraits.Milk)]
+    [InlineData("hefeextrakt aus gerste", "Hefeextrakt aus Gerste", FoodTraits.Gluten)]
+    [InlineData("haselnussaroma", "Haselnussaroma", FoodTraits.Hazelnut)]
+    public void ANamedAllergen_IsRatedAsBefore(string canonical, string printed, FoodTraits trait) =>
+        Assert.True(Label.LookupProfile(canonical, printed)?.Contains.HasFlag(trait));
 }

@@ -100,12 +100,12 @@ public sealed class IngestProcessor(
     private RecipeScorer ScorerFor(RecipeInputDto input)
     {
         var titled = forRecipe?.Invoke(input.Title, input.SourceCategories);
-        if (input.FullLabel)
+        return (input.FullLabel, titled) switch
         {
-            return new RecipeScorer(new LabelKnowledge(titled ?? profiles), titled ?? substitutions, doses);
-        }
-
-        return titled is null ? _scorer : new RecipeScorer(titled, titled, doses);
+            (true, _) => new RecipeScorer(new LabelKnowledge(titled ?? profiles), titled ?? substitutions, doses),
+            (false, { }) => new RecipeScorer(titled, titled, doses),
+            _ => _scorer,
+        };
     }
 
     /// <summary>
