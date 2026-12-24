@@ -4,10 +4,11 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 const recipe = '/recipe/yellow-kartoffelgratin';
 
 test('The chip of a marked line opens its reason, the rest of the row ticks it', async ({ page }) => {
-  await page.goto(recipe);
+  // Other specs add people to the shared household: with one person the substitute stays the same.
+  await page.goto(`/for/choose?person=standard&returnUrl=${encodeURIComponent(recipe)}`);
   const row = page.locator('.ingredients__item--adapted').first();
   const tick = row.locator('.check__box');
-  const chip = row.getByRole('button', { name: /^Laktosefreie?r? (Sahne|Rahm), Warum (Sahne|Rahm)\?$/ });
+  const chip = row.getByRole('button', { name: /^Laktosefreie?r? (Sahne|Rahm)\s*, Warum (Sahne|Rahm)\?$/ });
   await expect(page.locator('.ingredients .amount-line__icon')).toHaveCount(0);
   expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 

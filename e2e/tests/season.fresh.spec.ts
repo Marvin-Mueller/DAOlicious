@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // (Daolicious__SeasonMonth=7), when Swiss potatoes are fresh; chicken and rice has no
 // seasonal main ingredient and stays neutral. Fresh household (*.fresh.spec.ts): the shared
 // demo household changes "Today for" in other specs, which can hide the gratin.
-test('In season: the ingredient line and the recipe's meta row show the leaf, the list card stays short', async ({ page }) => {
+test('In season: the ingredient line and the meta row show the leaf, the list card stays short', async ({ page }) => {
   await page.goto('/');
   const gratin = page.locator('a.row', { hasText: 'Kartoffelgratin mit Sahne' });
   await expect(gratin).toBeVisible();
