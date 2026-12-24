@@ -214,9 +214,14 @@ public sealed record AdaptedRecipe(
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
+    /// <summary>
+    /// The swaps of this recipe's own flags. One carried from the household's own recipe names a line
+    /// of that recipe, where its swap belongs (ADR 0073); here it would replace the homemade line or
+    /// one that only shares the name.
+    /// </summary>
     private static List<AdaptedSwap> SwapsOf(IReadOnlyList<FlaggedIngredientDto> flags) =>
         [.. flags
-            .Where(f => f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
+            .Where(f => f.Via is null && f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
             .Select(f => new AdaptedSwap(
                 Core(f.DisplayName),
                 Core(f.SuggestedSubstitution!.ToDisplay),
