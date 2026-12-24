@@ -33,6 +33,9 @@ with consent, for one meal, and for that data to disappear afterwards.
    this GET and POST, antiforgery on the form, `LoginThrottle` on the POST. One link per
    meal; it expires at the end of that day (household time zone) or when the host ends it.
    At most `Portions.MaxGuests` answers per link.
+   The link says whose household it is, whoever is signed in on the device
+   (`GuestHousehold`): the page and its forms use that household's stores, an error page
+   after them does not.
 3. **Stored in the host household.** `guest-invites.json` in the household folder
    (`{ id, tokenHash, day, meal, createdBy, createdAt, endsAt, answers: [personId], partyBefore }`), built
    through the household's stores like every other store (ADR 0027, ADR 0036). Each answer
