@@ -44,6 +44,13 @@ public sealed class BoughtMarinadeTests
     [InlineData("marinierte zarte und saftige Pouletbrust")]
     [InlineData("4 marinierte Filets")]
     [InlineData("4 marinierte Nuggets")]
+    [InlineData("Pouletbrust, ohne Haut mariniert")]
+    [InlineData("Pouletbrust (ohne Haut mariniert)")]
+    [InlineData("Fleisch ohne Knochen mariniert")]
+    [InlineData("Pouletbrust ohne Haut und Knochen vormariniert")]
+    [InlineData("Pouletbrust ohne Haut und mariniert")]
+    [InlineData("Pouletbrust ohne Haut in Öl mariniert")]
+    [InlineData("Pouletbrust ohne Haut in Kräutermarinade")]
     public void MarinatedMeatAndFish_MayHoldWhatMarinadesHold(string line)
     {
         var match = Matcher.Match(line, line);
@@ -75,6 +82,13 @@ public sealed class BoughtMarinadeTests
     [InlineData("Pouletbrust an selbstgemachter Marinade")]
     [InlineData("Pouletbrust ohne Marinade")]
     [InlineData("Pouletbrust ohne marinierte Oliven")]
+    [InlineData("Pouletbrust ohne marinierte Haut")]
+    [InlineData("Pouletbrust ohne Haut nicht mariniert")]
+    [InlineData("Pouletbrust ohne Haut unmariniert")]
+    [InlineData("Pouletbrust ohne Haut selbst mariniert")]
+    [InlineData("Pouletbrust ohne Haut in selbstgemachter Marinade")]
+    [InlineData("Salat ohne Poulet mariniert")]
+    [InlineData("Pouletbrust ohne Senf mariniert")]
     [InlineData("Rosmarin und Pouletbrust")]
     [InlineData("marinierte Peperoni")]
     [InlineData("Pouletbrust mit marinierten Oliven")]
