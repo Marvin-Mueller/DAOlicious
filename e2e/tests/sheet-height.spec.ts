@@ -109,7 +109,7 @@ for (const screen of screens) {
     for (const { id, choice } of [{ id: 'darstellung', choice: '.text-size-picker a' }, { id: 'sprache', choice: '.settings-sheet__body a' }]) {
       test(`A choice at the end of the sheet "${id}" stays on the screen`, async ({ page }) => {
         await page.goto('/profile');
-        await page.locator(`[popovertarget="${id}"]`).click();
+        await page.locator(`.settings-row[popovertarget="${id}"]`).click();
         const sheet = page.locator(`#${id}`);
         await expect(sheet).toBeVisible();
         const before = await sheet.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
@@ -120,7 +120,8 @@ for (const screen of screens) {
         await expect(page).toHaveURL(new RegExp(`sheet=${id}`));
         await expect(sheet).toBeVisible();
         await expect(last).toHaveAttribute('aria-current', /page|true/);
-        await expect(last).toBeInViewport({ ratio: 1 });
+        await expect(last).toBeInViewport({ ratio: 0.95 }); // scrolled to the edge, give or take half a pixel
+        expect(await page.evaluate(() => scrollY)).toBe(0); // only the sheet scrolls, not the page behind it
       });
     }
 
@@ -134,6 +135,7 @@ for (const screen of screens) {
           const html = await response.text();
           await route.fulfill({ response, body: html.replace('<form id="diary-meal-form"', '<div data-autorefresh="1000"></div>$&') });
         });
+        await page.setViewportSize({ width: screen.width, height: 320 }); // so that this short sheet scrolls
         await page.goto('/diary?person=standard&plate-problem=empty');
         const sheet = page.locator('#diary-meal');
         await expect(sheet).toBeVisible();
@@ -141,6 +143,7 @@ for (const screen of screens) {
         await afterPost(page, async () => {
           before = await sheet.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
         });
+        expect(before).toBeGreaterThan(0);
         await expect(sheet).toBeVisible();
         expect(await sheet.evaluate(el => el.scrollTop)).toBe(before);
       });

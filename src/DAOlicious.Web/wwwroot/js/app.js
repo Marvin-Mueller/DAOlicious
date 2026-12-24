@@ -171,9 +171,10 @@
         }, fail, { timeout: 15000, maximumAge: 600000 });
     }, true);
 
+    let tapped = null; // the link whose page is on its way
     document.addEventListener('click', e => {
         const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        if (a && a.origin === location.origin) remember();
+        if (a && a.origin === location.origin) { remember(); tapped = a; }
         // A segmented switch that stays on this page ("Original · Angepasst") shows the tap
         // at once, while the other text is fetched and patched in place.
         if (a?.classList.contains('segmented__item') && a.pathname === location.pathname && !e.defaultPrevented
@@ -383,8 +384,11 @@
     // The mark is used up: a form that is kept over a re-render (data-permanent) would open it again.
     const openMarkedSheet = () => {
         const sheet = document.querySelector('[popover][data-open]:not(:popover-open)');
-        if (wereOpen.includes(sheet)) reopen(sheet);
-        else sheet?.showPopover();
+        if (wereOpen.includes(sheet)) {
+            reopen(sheet);
+            // A larger text size pushes the choice itself off the screen.
+            if (sheet.contains(tapped)) tapped.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        } else sheet?.showPopover();
         sheet?.removeAttribute('data-open');
     };
 
@@ -762,6 +766,7 @@
         closeSheets();
         armShare();
         if (!refreshed) openMarkedSheet();
+        tapped = null;
         // A repeated action (save twice) keeps the same toast element: play it again.
         if (!refreshed) document.querySelectorAll('.notice--toast:not(.notice--client)').forEach(el => {
             el.getAnimations().forEach(a => { a.cancel(); a.play(); });
