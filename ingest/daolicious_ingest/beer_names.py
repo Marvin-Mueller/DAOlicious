@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from daolicious_ingest.amount_and_unit import UNIT_RE
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 
@@ -27,13 +28,18 @@ _BEER_RE = re.compile(
     rf"(?=\s+[-\u2013]\s|\s*(?:$|[;:()!*]|{_JOINER}|{_NO_NOUN}))",
     re.IGNORECASE,
 )
-# What beer is measured in, right in front of it.
-_MEASURE_RE = re.compile(
-    r"(?<!\w)(?:flaschen?|fl\.?|dosen?|glas|gläser|büchsen?|krug|krüge|becher|schuss"
-    r"|[mdc]?l|(?:milli|dezi|zenti)?liter)\s+$",
+_NOTE = r"(?:\s*\([^()]*\))"
+_BEER_UNIT = (
+    r"(?:flaschen?|fl\.?|dosen?|glas|gläser|büchsen?|krug|krüge|becher|schuss|schluck"
+    r"|[mdc]?l|(?:milli|dezi|zenti)?liter)"
+)
+# What beer is measured in, right in front of it: "5dl Helles", "1 Dose (500 ml) Helles".
+_MEASURE_RE = re.compile(rf"(?<!{_LETTER}){_BEER_UNIT}(?:\s+|{_NOTE}\s*)$", re.IGNORECASE)
+# Units the amounts do not know, but that say as little about beer: "Brot, 2 Stücke Dunkles".
+_FOOD_UNIT_RE = re.compile(
+    r"gramm|gr|kilo(?:gramm)?|pfund|stücke?n?|laibe?|schnitten?|portion(?:en)?|teller|karton|paar",
     re.IGNORECASE,
 )
-_NOTE = r"(?:\s*\([^()]*\))"
 _NOUN_FOLLOWS = rf"\s*(?!{_NO_NOUN}){_LETTER}"
 # As in "Helles (glutenfreies) Mehl".
 _NOUN_BEHIND_NOTE_RE = re.compile(rf"{_NOTE}{_NOUN_FOLLOWS}", re.IGNORECASE)
@@ -58,13 +64,31 @@ _KIND_OF_NEXT_RE = re.compile(
 )
 # In front of a colour that says which kind of these it is: "Mehl Type 550, helles".
 _NEUTER_FRONT_RE = re.compile(
-    rf"(?:{_NEUTER}|kakaopulver|ciabatta|gebäck|müsli)(?!{_LETTER})", re.IGNORECASE
+    rf"(?:{_NEUTER}|kakao(?:pulver)?|pumpernickel|schrot|ciabatta|gebäck|müsli)(?!{_LETTER})",
+    re.IGNORECASE,
 )
 _COLOURS_BEFORE_RE = re.compile(rf"(?:{_COLOUR}\s*{_JOINER}\s*)+$", re.IGNORECASE)
 # "Mehl, aus Dinkel, Dunkles": the food such a part names is no second one.
-_SAYS_MORE_RE = re.compile(r"\s*(?:aus|vo[nm]|mit|ohne|für|zu[mr]|nach|à)\b", re.IGNORECASE)
+_SAYS_MORE_RE = re.compile(
+    r"\s*(?:(?:aus|vo[nm]|mit|ohne|für|zu[mr]?|nach|à|in|im|als|statt|wie|sorte|type?|marke|klasse"
+    r"|qualität|z\.?\s*b|bspw|beispielsweise|bevorzugt|vorzugsweise|idealerweise|möglichst"
+    r"|vorwiegend|hauptsächlich|am\s+(?:besten|liebsten))\b"
+    # A grain is the kind of flour or bread: "Mehl, Dinkel, Helles".
+    r"|(?:ur)?(?:dinkel|weizen|roggen|emmer|einkorn|kamut)\s*$)",
+    re.IGNORECASE,
+)
 _STARTS_ANEW_RE = re.compile(rf"(?:\d|(?<!{_LETTER}){_JOINER})\s*$", re.IGNORECASE)
 _BEHIND_A_FOOD_RE = re.compile(rf"{_LETTER}.*(?:[;(]|{_JOINER})", re.IGNORECASE | re.DOTALL)
+
+# "1 Flasche Helles, alkoholfrei": the line has no "Bier" the note could belong to.
+_FREE = r"(?:(?:alkohol|gluten)frei(?:es)?|ohne\s+(?:alkohol|gluten))"
+_FREE_BEER_RE = re.compile(
+    rf"\b(?P<beer>{_COLOUR} bier)(?P<states>(?:\s*,[^,;()]+)*?)"
+    rf"\s*(?:,|[-\u2013]\s)\s*(?P<free>{_FREE}(?:\s*(?:,|und\b|&)\s*{_FREE})*)"
+    # "alkoholfrei oder normal" leaves the choice, so the beer keeps its alcohol.
+    r"(?=\s*(?:$|[,;(+&]|und\b))(?!\s*[,;(]?\s*(?:oder|od|bzw)\b)",
+    re.IGNORECASE,
+)
 
 
 def _is_kind_of_front(front: str) -> bool:
@@ -80,7 +104,10 @@ def _is_kind_of_front(front: str) -> bool:
     if last.strip():
         # "Mehl mit Körnern Helles"; never "Brot und Helles" or "Brot, 1 Helles".
         if _STARTS_ANEW_RE.search(last) or not (
-            _NEUTER_FRONT_RE.search(last) or only_describes(last)
+            _NEUTER_FRONT_RE.search(last)
+            or only_describes(last)
+            or _SAYS_MORE_RE.match(last)
+            or _is_amount_of_food(last)
         ):
             return False
         parts.append(last)
@@ -90,6 +117,27 @@ def _is_kind_of_front(front: str) -> bool:
         if not _SAYS_MORE_RE.match(part) and department_of(part) != OTHER:
             return False
     return False
+
+
+def _is_amount_of_food(text: str) -> bool:
+    """Whether *text* is an amount beer never comes in: "200 g", "2 dünne Scheiben"."""
+    words = re.findall(rf"{_LETTER}+", text)
+    units = [word for word in words if UNIT_RE.fullmatch(word) or _FOOD_UNIT_RE.fullmatch(word)]
+    return bool(units) and not any(
+        re.fullmatch(_BEER_UNIT, word, re.IGNORECASE)
+        or (word not in units and department_of(word) != OTHER)
+        for word in words
+    )
+
+
+def _free_from_in_front(match: re.Match[str]) -> str:
+    """The beer with its "alkoholfrei" in front, unless another food stands between the two."""
+    if not all(only_describes(state) for state in match["states"].split(",")[1:]):
+        return match[0]
+    free = " ".join(
+        f"{word}freies" for word in ("alkohol", "gluten") if word in match["free"].lower()
+    )
+    return f"{free} {match['beer']}{match['states']}"
 
 
 def beer_written_out(line: str) -> str:
@@ -116,4 +164,5 @@ def beer_written_out(line: str) -> str:
         # A capital would tell the parser that this line marks its foods with one.
         return f"{match[0]} {'Bier' if has_capitals else 'bier'}"
 
-    return _BEER_RE.sub(written, line)
+    out = _BEER_RE.sub(written, line)
+    return out if out == line else _FREE_BEER_RE.sub(_free_from_in_front, out)
