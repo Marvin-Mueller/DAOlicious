@@ -48,7 +48,9 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   kinds for a person who takes them cooked; a reader that ignores it never chooses that substitute), and
   `cooked_away` (pollen kinds of `remaining` that cooking took away because the line is `heated`: the
   substitute takes the heat state of its line, and the runtime lifts them for a person who takes them
-  cooked; a reader that ignores it counts the substitute as raw, as before).
+  cooked; a reader that ignores it counts the substitute as raw, as before), and `shelved_as` (what the
+  substitute is on the shelf when its shown name also holds the food of the line, `Glutenfreier Kuchen` for
+  `Glutenfreier Kuchen mit Äpfeln`; `departments.py` and `ingredient_icons.py` go by it, the runtime does not read it).
   Optional field of a flag added the same way: `histamine_measured`
   (`{"group": "raw-milk-cheese", "source": "CB20", "samples": 20, "median": 18.38, "mean": 59.37, "max": 389.86}`,
   mg/kg, `median` left out when the source gives none; [ADR 0075](adr/0075-measured-histamine-as-detail.md)):
