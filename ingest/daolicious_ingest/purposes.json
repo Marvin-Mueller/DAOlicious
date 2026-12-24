@@ -1,0 +1,85 @@
+{
+  "//": "What a purpose goes on with (purposes.py and TraitMatcher.Purposes.cs read the same lists). An entry is a regular expression: a space stands for any space, an umlaut and ß also match ae, oe, ue and ss. A word missing here is taken for a food nobody knows and leaves a gap; a food in here would get lost, so nothing is told by its ending.",
+  "verb_adverbs": [
+    "kurz", "leicht", "dann", "danach", "anschließend", "später", "nochmals?", "auch", "gut", "scharf", "langsam",
+    "sanft", "vorsichtig", "kräftig", "dünn", "fein", "goldbraun", "knusprig", "direkt", "sofort", "heiß", "warm", "kalt"
+  ],
+  "verb_prefixes": [
+    "an", "auf", "aus", "ab", "be", "ein", "unter", "über", "ver", "vor", "mit", "nach", "zer", "zu", "um", "durch",
+    "darüber", "fertig", "heraus"
+  ],
+  "verbs": [
+    "braten", "bräteln", "bräunen", "backen", "kochen", "köcheln", "grillen", "grillieren", "garen", "toasten",
+    "dünsten", "dämpfen", "rösten", "schmoren", "schwitzen", "sautieren", "frit?tieren", "flambieren", "gratinieren",
+    "überbacken", "wärmen", "erhitzen", "kühlen", "schmelzen", "räuchern", "trocknen", "blanchieren", "pochieren",
+    "karamell?isieren", "tauen", "frieren", "lagern", "bewahren", "kneten", "rollen", "wallen", "formen", "falten",
+    "stechen", "schneiden", "schälen", "fetten", "buttern", "ölen", "pinseln", "streichen", "sprühen", "stäuben",
+    "mehlen", "streuen", "träufeln", "kleiden", "decken", "löschen", "gießen", "füllen", "dünnen", "runden", "feinern",
+    "binden", "dicken", "rühren", "mischen", "mengen", "teilen", "lösen", "schäumen", "tränken", "wickeln", "spicken",
+    "kleben", "schlagen", "mixen", "pürieren", "glasieren", "legen", "weichen", "reiben", "wälzen", "ziehen", "heben",
+    "servieren", "richten", "reichen", "essen", "genießen", "dippen", "tunken", "naschen", "knabbern", "trinken",
+    "garnieren", "verzieren", "dekorieren", "marinieren", "beizen", "panieren", "würzen", "schmecken", "aromatisieren",
+    "süßen", "salzen", "färben", "einmachen", "waschen", "spülen", "wenden", "mitnehmen", "arbeiten"
+  ],
+  "nouns": [
+    "deko", "dekoration", "garnitur", "garnierung", "verzierung", "verfeinerung", "bindung", "schluss", "vorrat", "mitnahme", "belieben", "geschmack", "bedarf", "wunsch",
+    "gusto", "lust", "laune", "frühstück", "znüni", "zvieri", "brunch", "apéro", "abendessen", "mittagessen",
+    "dessert", "nachtisch"
+  ],
+  "or": ["oder", "bzw\\.?", "ersatzweise", "alternativ", "wahlweise"],
+  "and": ["und", "sowie", "plus", "u\\.", "&", "\\+", "inkl\\.?", "inklusive", "samt"],
+  "replaced": ["statt", "anstatt", "anstelle"],
+  "listed": [
+    "vo[nm]", "ohne", "zum beispiel", "z\\.? ?b", "bspw", "beispielsweise", "wie(?! (?:gewohnt|üblich|immer))",
+    "etwa(?! ?\\d)"
+  ],
+  "more": [
+    "(?:(?:etwas|noch|evtl\\.?|eventuell|ggf\\.?|ein wenig|ein bisschen) )*mehr", "fürs?", "zum", "zur", "nach", "als"
+  ],
+  "vessels": [
+    "\\w*form", "\\w*förmchen", "\\w*blech(?:e?s)?", "arbeitsfläche", "arbeitsplatte", "(?:brat)?pfanne", "topf(?:e?s)?",
+    "schüssel", "wallholz(?:es)?", "nudelholz(?:es)?"
+  ],
+  "places": [
+    "\\w*teig(?:e?s)?", "kuchens?", "rand(?:e?s)?", "ränder", "bodens?", "tisch(?:e?s)?", "grills?", "hände", "\\w*füllung",
+    "\\w*sauce", "\\w*soße", "\\w*creme", "\\w*glasur", "\\w*guss(?:es)?", "belag(?:e?s)?", "streusel", "\\w*marinade",
+    "\\w*suppe", "masse", "oberfläche"
+  ],
+  "tool_adjectives": [
+    "de[mnr]", "eine[mnr]", "etwas", "wenig", "viel", "hohe[mnr]", "mittlere[mnr]", "starke[mnr]", "schwache[mnr]",
+    "kleine[mnr]", "neutrale[mnr]", "milde[mnr]"
+  ],
+  "tools": [
+    "(?:back)?pinsel", "löffel", "gabel", "messer", "schneebesen", "mixer", "pürierstab", "sieb", "spritzbeutel",
+    "händen", "hand", "zange", "spieß(?:en)?", "zahnstochern?", "stäbchen", "deckel", "backpapier", "küchenpapier",
+    "frischhaltefolie", "alufolie", "folie", "hitze", "temperatur", "mikrowelle", "grill", "strohhalm", "rauchpunkt",
+    "geschmack", "eigengeschmack", "aroma", "fettgehalt", "fettanteil", "kakaoanteil", "kakaogehalt"
+  ],
+  "measures": [
+    "(?:%|prozent)\\s*(?:(?:milch)?fett|kakao)(?:anteil|gehalt)?(?!\\w)(?: ?i\\. ?tr\\.?)?",
+    "(?:%|prozent) ?(?:f\\. ?)?i\\. ?tr\\.?",
+    "(?:%|prozent)(?=\\s*(?:$|[,;()])| (?:und|oder|mit)\\b)",
+    "(?:cm|mm) (?:\\w+em )?(?:höhe|rand|durchmesser|dicke|länge|breite|abstand|boden)(?!\\w)",
+    "(?:cm|mm) ?ø",
+    "° ?c?(?!\\w)",
+    "(?:grad|watt)(?!\\w)"
+  ],
+  "describing": [
+    "(?:\\w+(?:er|em|en) )?(?:haut|knochen|gräten|schwarte|fett|fettrand|schale|kruste|rinde|kernen?|steinen?|stiel|kraut|grün)"
+  ],
+  "dishes": [
+    "\\w*fleisch", "\\w*fisch", "geflügel", "wild", "\\w*steaks?", "\\w*filets?", "\\w*braten", "poulet", "huhn",
+    "hähnchen", "pute", "truthahn", "ente", "gans", "lamm", "rind", "kalb", "lachs", "forelle", "crevetten", "garnelen",
+    "\\w*würst(?:e|chen|li)", "\\w*gemüse", "spargeln?", "\\w*salat", "raclette", "fondue", "\\w*brot", "brötchen",
+    "baguette", "\\w*käse", "camembert", "pasta", "\\w*nudeln", "spaghetti", "teigwaren", "gnocchi", "lasagne",
+    "risotto", "reis", "\\w*kartoffeln", "rösti", "pommes(?: frites)?", "\\w*suppe", "eintopf", "\\w*auflauf",
+    "\\w*gratin", "pizza", "burger", "grillade", "\\w*gebäck", "\\w*kuchen", "eis", "glace"
+  ],
+  "states": [
+    "entgrätet", "entkernt", "entsteint", "gerüstet", "geputzt", "gewaschen", "geschält", "halbiert", "geviertelt",
+    "gewürfelt", "(?:auf)?geschnitten", "gehobelt", "geraspelt", "gerieben", "gehäutet", "zerdrückt", "abgetropft",
+    "abgezupft", "gezupft", "verquirlt", "zimmerwarm", "geröstet", "angeröstet", "geschmolzen", "zerlassen", "weich",
+    "flüssig", "kalt", "warm", "ganz", "halb"
+  ],
+  "minced_states": ["gehackt", "gemahlen"]
+}

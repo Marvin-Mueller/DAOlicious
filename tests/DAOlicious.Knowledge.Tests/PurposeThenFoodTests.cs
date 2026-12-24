@@ -23,6 +23,10 @@ public sealed class PurposeThenFoodTests
     [InlineData("Öl zum Braten ersatzweise Butter", FoodTraits.Milk)]
     [InlineData("Reis zum Fleisch und Speck", FoodTraits.Pork)]
     [InlineData("Zitrone zum Beträufeln von Avocado und 100 g Lachs", FoodTraits.Fish)]
+    [InlineData("Mehl zum Bestäuben der Form und Butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten in der Pfanne und Speck", FoodTraits.Pork)]
+    [InlineData("Margarine zum Backen statt 100 g Butter und 100 g Mehl", FoodTraits.Gluten)]
+    [InlineData("Tofu zum Braten statt Fleisch mit Speck", FoodTraits.Pork)]
     public void FoodBehindAPurpose_IsInTheLine(string line, FoodTraits expected)
     {
         Assert.Equal(expected, Matcher.Match(line, line).Contains & expected);
@@ -51,6 +55,24 @@ public sealed class PurposeThenFoodTests
     [InlineData("Gemüse zum Grillen wie Zucchini und Sellerie", "gemüse", FoodTraits.Celery)]
     [InlineData("Sauce zum Fleisch oder Fisch", "sauce", FoodTraits.Fish)]
     [InlineData("Zitrone zum Beträufeln von Avocado und Lachs", "zitrone", FoodTraits.Fish)]
+    [InlineData("Margarine zum Backen statt 100 g Butter oder 50 g Sahne", "margarine", FoodTraits.Milk)]
+    [InlineData("Margarine zum Backen statt Butter oder 50 g Sahne", "margarine", FoodTraits.Milk)]
+    [InlineData("Haferdrink zum Backen statt 200 ml Milch oder 100 g Joghurt", "haferdrink", FoodTraits.Milk)]
+    [InlineData("Tofu zum Braten statt 200 g Speck oder 200 g Schinken", "tofu", FoodTraits.Pork)]
+    [InlineData("Tofu zum Braten anstelle von Fleisch mit Knochen", "tofu", FoodTraits.Meat)]
+    [InlineData("Sojasahne zum Kochen statt Rahm mit 35 % Fett oder Milch", "sojasahne", FoodTraits.Milk)]
+    [InlineData("Margarine zum Backen statt Butter mit 80 % Fett oder Sahne", "margarine", FoodTraits.Milk)]
+    [InlineData("Margarine zum Backen statt Butter mit dem Mixer und Sahne", "margarine", FoodTraits.Milk)]
+    [InlineData("Zitrone zum Beträufeln der Avocado und Lachs", "zitrone", FoodTraits.Fish)]
+    [InlineData("Eigelb zum Bestreichen der Brötchen und Croissants", "eigelb", FoodTraits.Gluten)]
+    [InlineData("Eigelb zum Bestreichen der Teigtaschen und Sesam", "eigelb", FoodTraits.Sesame)]
+    [InlineData("Öl zum Anbraten der Zwiebeln und Speck", "öl", FoodTraits.Pork)]
+    [InlineData("Sauce zum Poulet oder Fisch", "sauce", FoodTraits.Fish)]
+    [InlineData("Sauce zum Spargel und Lachs", "sauce", FoodTraits.Fish)]
+    [InlineData("Dip zum Brot und Käse", "dip", FoodTraits.Milk)]
+    [InlineData("Preiselbeeren zum Wild oder Camembert", "preiselbeeren", FoodTraits.Milk)]
+    [InlineData("Sauce zur Pasta oder Lasagne", "sauce", FoodTraits.Gluten)]
+    [InlineData("Margarine zum Backen statt 1,5 dl Milch", "margarine", FoodTraits.Milk)]
     public void WhatIsLeftOutReplacedOrServed_IsNotContained(string line, string name, FoodTraits absent)
     {
         Assert.Equal(FoodTraits.None, Matcher.Match(name, line).Contains & absent);

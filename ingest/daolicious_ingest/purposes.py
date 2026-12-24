@@ -2,110 +2,182 @@
 
 The parser cuts a purpose off with all that stands behind it, so the bacon got lost without a
 sign. Here only the purpose goes, and the rest is read like any other line: "Pouletbrust mit
-Speck". ``TraitMatcher.Purposes.cs`` does the same for the traits; keep the two word lists alike.
+Speck". ``TraitMatcher.Purposes.cs`` finds the end of a purpose by the same rules and the same
+word lists (``purposes.json``).
 """
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
-# What a purpose goes on with: "zum Braten und kurz Frittieren". A verb missing here is taken for a
-# food nobody knows and leaves a gap; a food in here would get lost, so nothing is told by its
-# ending.
-# "Voressen" is a stew.
-_VERBS = (
-    r"(?!voressen)"
-    r"(?:(?:kurz|leicht|dann|danach|anschlie(?:ß|ss)end|sp(?:ä|ae)ter|nochmals?|auch|gut|scharf|langsam|sanft"
-    r"|vorsichtig|kr(?:ä|ae)ftig|d(?:ü|ue)nn|fein|goldbraun|knusprig|direkt|sofort|hei(?:ß|ss)|warm|kalt)\s+)*"
-    r"(?:an|auf|aus|ab|be|ein|unter|(?:ü|ue)ber|ver|vor|mit|nach|zer|zu|um|durch|darüber|fertig|heraus)?"
-    r"(?:braten|br(?:ä|ae)teln|br(?:ä|ae)unen|backen|kochen|k(?:ö|oe)cheln|grillen|grillieren|garen|toasten"
-    r"|d(?:ü|ue)nsten|d(?:ä|ae)mpfen|r(?:ö|oe)sten|schmoren|schwitzen|sautieren|frittieren|flambieren"
-    r"|gratinieren|(?:ü|ue)berbacken|w(?:ä|ae)rmen|erhitzen|k(?:ü|ue)hlen|schmelzen|r(?:ä|ae)uchern|trocknen"
-    r"|blanchieren|pochieren|karamell?isieren|tauen|frieren|lagern|bewahren"
-    r"|kneten|rollen|wallen|formen|falten|stechen|schneiden|sch(?:ä|ae)len|fetten|buttern|(?:ö|oe)len"
-    r"|pinseln|streichen|spr(?:ü|ue)hen|st(?:ä|ae)uben|mehlen|streuen|tr(?:ä|ae)ufeln|kleiden|decken"
-    r"|l(?:ö|oe)schen|gie(?:ß|ss)en|f(?:ü|ue)llen|d(?:ü|ue)nnen|runden|feinern|binden|dicken|r(?:ü|ue)hren"
-    r"|mischen|mengen|teilen|l(?:ö|oe)sen|sch(?:ä|ae)umen|tr(?:ä|ae)nken|wickeln|spicken|kleben"
-    r"|schlagen|mixen|p(?:ü|ue)rieren|glasieren|legen|weichen|reiben|w(?:ä|ae)lzen|ziehen|heben"
-    r"|servieren|richten|reichen|essen|genie(?:ß|ss)en|dippen|tunken|naschen|knabbern|trinken|garnieren"
-    r"|verzieren|dekorieren|marinieren|beizen|panieren|w(?:ü|ue)rzen|schmecken|aromatisieren"
-    r"|s(?:ü|ue)(?:ß|ss)en|salzen|f(?:ä|ae)rben|einmachen|waschen|sp(?:ü|ue)len|wenden|mitnehmen)"
-)
-_PLACE = (
-    r"(?:\w*form|\w*f(?:ö|oe)rmchen|\w*blech|arbeitsfl(?:ä|ae)che|arbeitsplatte|(?:brat)?pfanne|topf"
-    r"|(?:teig|kuchen|rand|boden|tisch|grill|h(?:ä|ae)nde))"
-)
-# "zum Braten und mehr", "zum Einfetten und für die Form", "nach Geschmack und Bedarf". A bare
-# "Teig" is a food, only "den Teig" is a place.
-_MORE = (
-    r"(?:(?:etwas|noch|evtl\.?|eventuell|ggf\.?|ein\s+wenig|ein\s+bisschen)\s+)*mehr"
-    rf"|f(?:ü|ue)rs?|zum|zur|nach|(?:die|das|den|dem)\s+{_PLACE}"
-    r"|(?:back)?(?:blech|form|f(?:ö|oe)rmchen)|arbeitsfl(?:ä|ae)che|(?:brat)?pfanne"
-    r"|garnitur|garnierung|deko|dekoration|verzierung"
-    r"|belieben|geschmack|bedarf|wunsch|gusto|lust|laune"
-)
-# "zum Bestreichen mit dem Pinsel", "zum Braten mit hohem Rauchpunkt"
-_TOOLS = (
-    r"(?:(?:de[mnr]|eine[mnr]|etwas|wenig|viel|hohe[mnr]|mittlere[mnr]|starke[mnr]|schwache[mnr]"
-    r"|kleine[mnr]|neutrale[mnr]|milde[mnr])\s+)*"
-    r"(?:(?:back)?pinsel|l(?:ö|oe)ffel|gabel|messer|schneebesen|mixer|p(?:ü|ue)rierstab|sieb|spritzbeutel"
-    r"|h(?:ä|ae)nden|hand|zange|spie(?:ß|ss)(?:en)?|zahnstochern?|stäbchen|deckel|backpapier|k(?:ü|ue)chenpapier"
-    r"|frischhaltefolie|alufolie|folie|hitze|temperatur|mikrowelle|grill|strohhalm"
-    r"|rauchpunkt|geschmack|eigengeschmack|aroma|fettgehalt|fettanteil|kakaoanteil|kakaogehalt)"
-)
-# "zum Schlagen mit 35 % Fett", "zum Braten mit 2 cm Höhe": how the food or the pan is. Never by the
-# unit alone, "mit 5 cm Ingwer" and "mit 40 % Rum" are foods.
-_MEASURES = (
-    r"(?:(?:ca|mind|min|max)\.?\s*|mindestens\s+|h(?:ö|oe)chstens\s+|etwa\s+|rund\s+)?\d[\d.,/-]*\s*"
-    r"(?:(?:%|prozent)\s*(?:(?:milch)?fett|kakao)(?:anteil|gehalt)?"
-    r"|(?:cm|mm)\s+(?:\w+em\s+)?(?:h(?:ö|oe)he|rand|durchmesser|dicke|l(?:ä|ae)nge|breite|abstand|boden)"
-    r"|°\s*c?|grad|watt)"
-)
-# "Sauce zum Fleisch oder Fisch": the second dish is what the sauce is for, too.
-_DISH = r"(?:fleisch|fisch|gefl(?:ü|ue)gel|wild|steaks?|gem(?:ü|ue)se|salat|raclette|fondue)"
-# Behind these a bare "und" may go on with them: "zum Beträufeln von Avocado und Lachs", "zum
-# Servieren ohne Nüsse und Soja", "zum Grillen z.B. Zucchini und Sellerie".
-_LISTING = (
-    r"(?<!\w)(?:vo[nm]|ohne|statt|anstatt|anstelle|zum\s+beispiel|z\.?\s?b|bspw|beispielsweise"
-    r"|wie(?!\s+(?:gewohnt|(?:ü|ue)blich|immer))|etwa(?!\s*\d))(?!\w)"
+from daolicious_ingest.prepared_states import HOW, minced_stays_the_same
+
+_WORDS: dict[str, list[str]] = json.loads(
+    Path(__file__).with_name("purposes.json").read_text(encoding="utf-8")
 )
 _END = r"(?![\w-])"
-_AMOUNT = r"\s+(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]"
-_WITH_FOOD = rf"mit\s+(?!{_MEASURES}|{_TOOLS}{_END})"
-_AND_FOOD = (
-    r"(?:und|oder|sowie|plus|u\.|bzw\.?|&|\+"
-    r"|ersatzweise|alternativ|wahlweise|inkl\.?|inklusive|samt)"
-)
+_SPELLINGS = {
+    "ä": "(?:ä|ae)",
+    "ö": "(?:ö|oe)",
+    "ü": "(?:ü|ue)",
+    "ø": "[øØ]",
+    "ß": "(?:ß|ss)",
+    " ": r"\s+",
+    " ?": r"\s*",
+}
+
+
+def _any(*lists: str) -> str:
+    words = "|".join(word for name in lists for word in _WORDS[name])
+    return f"(?:{re.sub(' [?]|[äöüøß ]', lambda m: _SPELLINGS[m[0]], words)})"
+
+
+def _regex(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern, re.IGNORECASE)
+
+
+_VERB = rf"(?:{_any('verb_adverbs')}\s+)*{_any('verb_prefixes')}?{_any('verbs')}{_END}"
+# "Voressen" is a stew.
+_PURPOSE = rf"(?!voressen)(?:{_VERB}|{_any('nouns')}{_END})"
+_PLACE = rf"{_any('vessels', 'places')}{_END}"
+_DISH = rf"(?:\w+en\s+)?{_any('dishes')}{_END}"
+_AMOUNT = r"(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]"
+_ARTICLE = r"(?:der|des|die|den|dem|das)"
 _BRACKETS = r"(?:\s*\([^()]*\))*"
-_NEXT_FOOD = rf"(?={_BRACKETS}\s+(?:{_WITH_FOOD}|{_AND_FOOD}\s+(?!(?:{_VERBS}|{_MORE}){_END}))\S)"
-_NEXT_FOOD_FOR_SURE = rf"(?={_BRACKETS}\s+(?:{_WITH_FOOD}\S|{_AND_FOOD}{_AMOUNT}))"
-# "zum Beispiel" and "zum Teil" say nothing of what the food is for.
-_FOR = r"zu[mr]\s+(?!(?:beispiel|teil)\b)"
-_PURPOSE_THEN_FOOD_RE = re.compile(
-    r"(?<=\S)\s+(?:"
-    rf"{_FOR}(?!{_DISH}{_END})\w(?:(?!{_LISTING})[^,;()])*?{_NEXT_FOOD}"
-    rf"|{_FOR}{_DISH}(?:\s+(?:und|oder|&)\s+{_DISH}{_END})*+{_NEXT_FOOD}"
-    rf"|{_FOR}\w[^,;()]*?{_NEXT_FOOD_FOR_SURE}"
-    rf"|(?:f(?:ü|ue)r\s+(?:die|das|den)\s+{_PLACE}(?:\s+(?:und|oder)\s+(?:(?:die|das|den)\s+)?{_PLACE})*"
-    r"|nach\s+(?:belieben|geschmack|bedarf|wunsch|gusto)(?:\s+(?:und|oder)\s+(?:belieben|geschmack|bedarf))*"
-    rf"){_NEXT_FOOD})"
-    r"(?![^()]*\))",
-    re.IGNORECASE,
+_BRACKETS_RE = re.compile(r"(?:\s*\([^()]*\))+")
+
+_JOINER_RE = _regex(rf"\s(?:(?P<mit>mit)|(?P<or>{_any('or')})|{_any('and')})\s+(?=\S)")
+_FIRST_JOINER_RE = _regex(rf"{_BRACKETS}\s+(?:mit|{_any('or', 'and')})\s")
+_AMOUNT_RE = _regex(_AMOUNT)
+# "zum Braten und Backen", "zum Einfetten und für die Form"
+_NEW_PURPOSE_RE = _regex(rf"{_PURPOSE}|{_any('more')}{_END}")
+# "und das Blech", "und des Blechs". A bare "Teig" is a food, only "den Teig" is a place.
+_NEXT_PLACE_RE = _regex(rf"{_ARTICLE}\s+{_PLACE}|{_any('vessels')}{_END}|(?:der|des)\s+[\w-]+")
+_NEXT_DISH_RE = _regex(_DISH)
+_STATE_RE = _regex(rf"{HOW}{_any('states')}{_END}")
+_MINCED_STATE_RE = _regex(rf"{HOW}{_any('minced_states')}{_END}")
+_NOT_A_DISH_RE = _regex(rf"{_PURPOSE}|\w+(?:en|ern|eln|ung){_END}")
+# "zum Bestreichen mit dem Pinsel", "zum Schlagen mit 35 % Fett". Never by the unit alone, "mit 5 cm
+# Ingwer" and "mit 40 % Rum" are foods.
+_TOOL_OR_MEASURE_RE = _regex(
+    rf"(?:{_any('tool_adjectives')}\s+)*{_any('tools')}{_END}"
+    r"|(?:(?:ca|mind|min|max)\.?\s*|(?:mindestens|h(?:ö|oe)chstens|etwa|rund)\s+)?\d[\d.,/-]*\s*"
+    rf"{_any('measures')}"
 )
+_DESCRIBING_RE = _regex(rf"{_any('describing')}{_END}")
+_REPLACED_RE = _regex(rf"(?<!\w){_any('replaced')}{_END}")
+# "zum Beträufeln von Avocado und Lachs", "zum Bestreichen der Brötchen und Croissants": what follows
+# a place or stands in it is no such list ("der Form und Mehl", "in der Pfanne und Speck").
+_LISTED_RE = _regex(
+    rf"(?<!\w){_any('listed')}(?!\w)"
+    r"|(?<!\bin)(?<!\bauf)(?<!\baus)(?<!\ban)(?<!\bbei)(?<!\büber)(?<!\bvor)(?<!\bnach)(?<!\bunter)"
+    rf"\s{_ARTICLE}\s+(?!(?:\w+en\s+)?{_PLACE})"
+)
+_SEGMENT_RE = re.compile(r"(?:[^,;()]|(?<=\d),(?=\d))*")
+
+# "zum Beispiel", "zum Teil" and "zur Hälfte" say nothing of what the food is for.
+_PURPOSE_START_RE = _regex(r"(?<=\S)\s+zu[mr]\s+(?!(?:beispiel|teil|h(?:ä|ae)lfte)\b)(?=\w)")
+# Words without a verb: a food may stand right behind them ("Salz nach Belieben Pfeffer").
+_SHORT_PURPOSE_START_RE = _regex(
+    rf"(?<=\S)\s+(?:f(?:ü|ue)r\s+(?:die|das|den)\s+{_PLACE}|nach\s+(?:belieben|geschmack|bedarf|wunsch|gusto){_END})"
+    rf"(?={_FIRST_JOINER_RE.pattern})"
+)
+
+
+def _segment_end(text: str, start: int) -> int:
+    segment = _SEGMENT_RE.match(text, start)
+    return segment.end() if segment else start
+
+
+def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | None:
+    """Where the purpose that goes on at *start* ends, None when no other food follows.
+
+    *food* is what it stands behind. Behind a *short* one no word may be passed over.
+    """
+    end = _segment_end(text, start)
+    for_a_dish = not short and _NOT_A_DISH_RE.match(text, start) is None
+    context = position = start
+    while True:
+        joiner = _JOINER_RE.search(text, position)
+        behind_brackets = False
+        if joiner is None or joiner.start() >= end:
+            brackets = _BRACKETS_RE.match(text, end)
+            joiner = _JOINER_RE.match(text, brackets.end()) if brackets else None
+            if joiner is None:
+                return None
+            behind_brackets = True
+        if short and text[position : min(joiner.start(), end)].strip():
+            return None
+        rest = joiner.end()
+        said = text[context : min(joiner.start(), end)]
+        replaced = _REPLACED_RE.search(said) is not None
+        listed = replaced or _LISTED_RE.search(said) is not None
+        goes_on: int | None
+        if joiner["mit"]:
+            described = _TOOL_OR_MEASURE_RE.match(text, rest) or (
+                listed and _DESCRIBING_RE.match(text, rest)
+            )
+            goes_on = described.end() if described else None
+        elif new_purpose := _NEW_PURPOSE_RE.match(text, rest):
+            goes_on = new_purpose.end()
+            context, for_a_dish = rest, False
+        else:
+            goes_on = _goes_on(
+                text, joiner, food, replaced=replaced, listed=listed, dish=for_a_dish
+            )
+        if goes_on is None:
+            return end if behind_brackets else joiner.start()
+        if behind_brackets:
+            end = _segment_end(text, rest)
+        position = goes_on
+
+
+def _goes_on(
+    text: str, joiner: re.Match[str], food: str, *, replaced: bool, listed: bool, dish: bool
+) -> int | None:
+    """Where the words behind an "und" or "oder" end that belong to the purpose, None for a food."""
+    rest = joiner.end()
+    if replaced and joiner["or"]:
+        return rest
+    if _AMOUNT_RE.match(text, rest):
+        return None
+    if listed:
+        return rest
+    more = (
+        _NEXT_PLACE_RE.match(text, rest)
+        or _STATE_RE.match(text, rest)
+        or (dish and _NEXT_DISH_RE.match(text, rest))
+        or (minced_stays_the_same(food) and _MINCED_STATE_RE.match(text, rest))
+    )
+    return more.end() if more else None
+
+
+def _next_purpose(text: str) -> tuple[int, int] | None:
+    """Start and end of the first purpose that another food follows."""
+    found = []
+    for starts, short in ((_PURPOSE_START_RE, False), (_SHORT_PURPOSE_START_RE, True)):
+        for start in starts.finditer(text):
+            if text.count("(", 0, start.start()) > text.count(")", 0, start.start()):
+                continue
+            end = _end_of_purpose(text, start.end(), text[: start.start()], short=short)
+            if end is not None:
+                found.append((start.start(), end))
+                break
+    return min(found, default=None)
 
 
 # "Sojasauce ohne Weizen zum Würzen und Butter": behind an "ohne" the knowledge base takes "und"
 # for more that is left out, "mit" for a food that is in it.
-_LEFT_OUT_IN_FRONT_RE = re.compile(r"\bohne\s[^,;()]*$", re.IGNORECASE)
-_AND_RE = re.compile(
-    rf"\A({_BRACKETS})\s+(?:und|sowie|plus|u\.|&|\+)(?=\s)(?!{_AMOUNT})", re.IGNORECASE
-)
-_WITH_AMOUNT_RE = re.compile(
-    rf"\A({_BRACKETS})\s+mit(?={_AMOUNT})(?!\s+[\d.,]+\s*(?:%|prozent))", re.IGNORECASE
+_LEFT_OUT_IN_FRONT_RE = _regex(r"\bohne\s[^,;()]*$")
+_AND_RE = _regex(rf"\A({_BRACKETS})\s+(?:und|sowie|plus|u\.|&|\+)(?=\s)(?!\s+{_AMOUNT})")
+_WITH_AMOUNT_RE = _regex(
+    rf"\A({_BRACKETS})\s+mit(?=\s+{_AMOUNT})(?!\s+[\d.,]+\s*(?:%|prozent))"
 )
 # Written the way the rating splits a line into its foods.
-_OR_RE = re.compile(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise)(?=\s)", re.IGNORECASE)
-_INCLUDING_RE = re.compile(rf"\A({_BRACKETS})\s+(?:inkl\.?|inklusive|samt)(?=\s)", re.IGNORECASE)
+_OR_RE = _regex(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise)(?=\s)")
+_INCLUDING_RE = _regex(rf"\A({_BRACKETS})\s+(?:inkl\.?|inklusive|samt)(?=\s)")
 
 
 def without_purpose_in_front_of_food(text: str) -> str:
@@ -113,9 +185,9 @@ def without_purpose_in_front_of_food(text: str) -> str:
 
     Only behind "und" does a food lose its own amount: "zum Braten mit 100 g Speck".
     """
-    while purpose := _PURPOSE_THEN_FOOD_RE.search(text):
-        in_front = text[: purpose.start()]
-        behind = _OR_RE.sub(r"\1 oder", text[purpose.end() :])
+    while purpose := _next_purpose(text):
+        in_front, behind = text[: purpose[0]], text[purpose[1] :]
+        behind = _OR_RE.sub(r"\1 oder", behind)
         behind = _WITH_AMOUNT_RE.sub(r"\1 und", _INCLUDING_RE.sub(r"\1 mit", behind))
         if _LEFT_OUT_IN_FRONT_RE.search(in_front):
             behind = _AND_RE.sub(r"\1 mit", behind)
