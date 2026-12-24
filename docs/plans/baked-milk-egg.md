@@ -72,17 +72,30 @@ places decide, because the facts live in two places:
 
 | Where | Decides | Why there |
 |---|---|---|
-| Python, new pure module `ingest/daolicious_ingest/bake_evidence.py` | rules 2, 4 and 6; passes on per line `bake: { minutes, celsius }`, or nothing | it reads steps and title; may reuse the step helpers of `heat_state.py` |
+| Python, new pure module `ingest/daolicious_ingest/bake_evidence.py` | rules 2, 4 and 6; passes on `bake: { minutes, celsius }` once per recipe, or nothing, and `dough: in / out / unclear` for **every** line, flour, starch and nuts included | it reads steps and title; may reuse the step helpers of `heat_state.py` |
 | Ingest CLI (C#), new pure `BakedRule`, called from `IngestProcessor.Process` after the nutrition step | rules 1, 3 and 5; writes `baked` | food matching and grams and protein per line exist only there |
 
 A line the nutrition table does not know, or an ingest run without the table, means "not baked" for
 every line of that allergen: a total with a gap in it is not a total.
 
+**One dough per recipe.** The flour, milk and egg that are compared have to sit in the same dough, so the
+simplest safe rule applies: a recipe with more than one is not baked **as a whole**, no line of it.
+Otherwise the 250 g of flour in a shortcrust would vouch for the 3 eggs of the custard poured over it.
+- **Python** places each line: `in` (goes into the one dough before the oven), `out` (clearly elsewhere:
+  icing, topping, for the tin) or `unclear` (not named in the steps, or used in more than one place).
+  Naming a line again for the same dough ("mix flour and baking powder", then "fold in the flour") is one
+  place. It passes on no `bake` when it finds a second dough or batter, or a mixture with milk or egg but
+  without flour that goes into the oven too (custard, "Guss", cheese filling).
+- **The CLI** knows the foods and checks again: if any line with flour (wheat or not), starch, nuts, milk
+  or egg is `unclear`, or a wheat flour line is `out`, the whole recipe is not baked. That catches the
+  spoon of flour in the custard as a line of its own (`out`) and as part of the crust's line (`unclear`).
+  Rule 3 then adds up only lines that are `in`.
+
 1. **Food:** milk, buttermilk, yoghurt, quark, cream, butter, or whole egg, egg white or egg yolk.
    Never cheese, chocolate, or a bought product that contains milk or egg. A line of several foods
    only when all of them qualify.
 2. **Into the dough:** the steps mix it into the same dough or batter as the flour, before the oven.
-   No other step uses it. Glaze, filling, frosting, topping, "for the tin" and "the rest" do not count.
+   No other place uses it (`dough: in`, see "One dough per recipe"). Glaze, filling, frosting, topping, "for the tin" and "the rest" do not count.
 3. **Wheat flour:** the dough holds wheat or spelt flour in grams, enough for each allergen it is to
    carry:
    - **Milk:** at least 1 g of flour per 1.5 g of all milk lines together. That is the cup rule of
@@ -90,13 +103,21 @@ every line of that allergen: a total with a gap in it is not a total.
    - **Egg:** at least 10 g of flour per 1 g of egg protein, whole egg, white and yolk together, so
      about 60 g per egg. That is the muffin of [OHSU] (our conversion: 1 cup = 120 g as for milk,
      2 eggs = 12.6 g protein, rounded up). A gâteau au chocolat with 3 eggs and 1 tbsp of flour is far below it.
-   - The same flour may count for milk and for egg: the tested egg muffin has milk in it too.
+   - **Milk and egg in one dough:** the two amounts of flour add up. The tested recipes do not show that
+     the same flour is enough for both: [OHSU] uses 2 tbsp of rice milk, cow's milk only as an option,
+     [ASCIA] 125 ml of any milk the child tolerates. Stage 1 looks for a recipe tested with both; only
+     with one may the same flour count twice.
    - **Any other flour, starch or ground nuts in the dough: not baked**, however much wheat there is.
      No source tested a mix, and without wheat clearly more children react [WAO15]. That costs cakes
      with cornflour or almonds; it is loosened only with a source.
+   - **Borderline ingredients** that count as "other" and rule the dough out: custard powder (mostly
+     starch), semolina (wheat too, it is not flour), oats, polenta, breadcrumbs, desiccated coconut and,
+     until stage 1 has a source, cocoa. Baking powder does not, although it holds a little starch: it is
+     a few grams and belongs to every muffin.
 4. **Oven:** a step names at least 180 °C top and bottom heat and at least 30 minutes; with a range the
    lower number counts. A recipe that names only fan heat is not baked until stage 1 has a source for
-   the conversion.
+   the conversion. **A bare "180 °C" without a heating mode is not baked either**: it may mean fan heat.
+   Many recipes are written that way, so the gate counts how many cakes fail on this point alone.
 5. **Amount:** per portion no more than what was tested: 1.3 g milk protein and 2.2 g egg protein, all
    lines of the allergen together, from the stored nutrition data (roughly 40 ml of milk or a third of
    an egg). No portion count or no amount: not baked.
@@ -185,15 +206,21 @@ German first; the other languages follow with stage 2.
 counter-examples, each `baked` mark read by hand. **Not one wrong mark** is allowed; a missed cake is fine.
 The counter-examples are dishes from rule 6 and, at least 15 of them, cakes with little or no wheat
 whose title and steps do not give it away (gâteau au chocolat, nut and almond cakes, sponges with
-starch). Portal recipes have no homemade links, so the tests below cover those. The share of cakes
-found is reported as well: if it is so low that the switch would hardly ever do anything, stage 2 is not built and the idea goes to `rejected.md`.
+starch), and at least 10 with two mixtures: crust plus egg custard with a spoon of flour (apple cake
+with "Guss"), crust plus sponge, cake with a baked cheese or cream filling. Portal recipes have no homemade links, so the tests below cover those. The share of cakes
+found is reported as well, with the rule each missed cake failed on: if it is so low that the switch would hardly ever do anything, stage 2 is not built and the idea goes to `rejected.md`.
 
 ## Tests
 
 - **Ingest:** one failing case per rule, each differing from a passing cake in that one point (25 min,
   170 °C, fan only, rye flour, 3 eggs with 1 tbsp of wheat flour, a nut cake with 2 tbsp of wheat flour,
-  enough wheat flour plus cornflour, a line without nutrition values, no nutrition table, icing
+  enough wheat flour plus cornflour, plus each borderline ingredient of rule 3, "180 °C" without a
+  heating mode, flour enough for the egg or the milk but not for both, a line without nutrition values, no nutrition table, icing
   from the same butter, 6 portions instead of 12, no amount), and every dish of rule 6.
+- **One dough:** shortcrust from 250 g wheat flour plus a custard of 3 eggs, cream and 1 tbsp of flour,
+  45 min at 180 °C, 12 pieces, once with one flour line and once with two: no line is baked, the butter
+  of the crust neither. The same custard without flour. A flour line the steps never name. As the passing
+  counterpart a sponge whose steps name the flour twice for the same dough, with icing on top.
 - **Homemade:** a marked sponge used in a dessert, with a scale above 1, below 1 and without one; a
   homemade recipe in place of the flour, and of the butter, in the host's own dough. No `baked` in the
   merged domain flags nor in the stored output.
