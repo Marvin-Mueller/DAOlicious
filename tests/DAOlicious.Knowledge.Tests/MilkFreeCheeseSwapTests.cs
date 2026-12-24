@@ -75,4 +75,20 @@ public class MilkFreeCheeseSwapTests
         Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Milk));
         Assert.Equal(may, profile.MayContain & may);
     }
+
+    [Theory]
+    [InlineData("paneer und ghee")]
+    [InlineData("ghee und paneer")]
+    [InlineData("halloumi mit paneer")]
+    [InlineData("vanilleeis und schokoladeneis")]
+    [InlineData("butter und paneer")]
+    public void Swap_DoesNotSettleTheLactoseOfAFoodWithoutASwap(string line) =>
+        Assert.DoesNotContain(Kb.FindAll(line, line, CookingContext.Any), s => s.Fixes is { Lactose: true });
+
+    [Theory]
+    [InlineData("halloumi und sahne", "Laktosefreie Sahne")]
+    [InlineData("vanilleeis und milch", "Laktosefreies Vanilleeis")]
+    [InlineData("burrata und tomaten", "Laktosefreie Burrata")]
+    public void Swap_KeepsSettlingTheLactose_NextToFoodsThatHaveOne(string line, string expected) =>
+        Assert.Contains(Kb.FindAll(line, line, CookingContext.Any), s => s.ToDisplay == expected && s.Fixes is { Lactose: true });
 }

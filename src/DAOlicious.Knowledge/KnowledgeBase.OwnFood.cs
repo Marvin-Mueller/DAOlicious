@@ -78,6 +78,16 @@ public sealed partial class KnowledgeBase
             ? swap with { FixesLactose = false }
             : swap;
 
+    /// <summary>
+    /// "Paneer und Ghee": nothing takes the lactose out of the paneer, so oil for the ghee does not settle the lactose of
+    /// the line, and neither does lactose-free vanilla ice next to chocolate ice.
+    /// </summary>
+    private bool HasLactoseWithoutSwap(List<LineFood> sideBySide, TraitMatch line, CookingContext context) =>
+        sideBySide.Count > 1 && sideBySide.Exists(food =>
+            LookupProfile(food.Name, food.Text)?.Lactose.Load == LactoseLoad.High
+            && !IsLactoseFreeInLine(food.Name, line)
+            && !SingleSubstitutions(food.Name, food.Text, context).Any(s => s.Fixes is { Lactose: true }));
+
     /// <summary>The entry as each food of the line has it.</summary>
     private static List<TraitEntry> InLine(TraitEntry entry, TraitMatch line) => [.. line.EntriesInLine.Where(e => e.Key == entry.Key)];
 }

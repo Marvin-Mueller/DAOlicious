@@ -93,10 +93,12 @@ public sealed partial class KnowledgeBase
 
         curated = IsLactoseFreeInLine(canonicalName, match) ? [.. curated.Select(LeavingLactose).OfType<Substitution>()] : curated;
 
-        List<Substitution> candidates = [.. curated
+        var own = curated
             .Where(s => !IsMeatForPlantProduct(s, match))
             .Select(s => s with { FromCanonical = canonicalName })
-            .Concat(fromTraits)
+            .Concat(fromTraits);
+
+        List<Substitution> candidates = [.. (HasLactoseWithoutSwap(sideBySide, match, context) ? own.Select(LeavingLactose).OfType<Substitution>() : own)
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
             .OrderBy(s => (int)s.Quality)
