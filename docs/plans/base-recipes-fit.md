@@ -18,7 +18,7 @@
 | b | `homemade-links` | Ingest: tables `homemade_links` and `recipe_homemade_flags` (schema 18), merge rule in the C# domain (`HomemadeMerge`), `via` in `flags_json` (flags version 9), `homemade.py` link, unlink and rebuild (also on every start), runtime reads the overlay for the household (list, recipe page, plan, API) | done |
 | c | `homemade-ui` | "Selbst gemacht für …" sheet on the homemade recipe (job kind `Homemade` for `homemade.py link`/`unlink`, "Wird neu bewertet …" while it runs), the quiet line link, "Why?" text with "in …", help entry, e2e test | done |
 | c2 | `homemade-swap-group` | The "Selbst gemacht" group in the substitute sheet ("Bei uns immer selbst gemacht"; in the "Why?" sheet when a line has no substitute), "Kommt in 9 eurer Rezepte vor" from the stored lines, yield in ml/g from the recipe text (`homemade_yield.py`), rebuild after saving or importing a recipe (a job of its own, `homemade.py refresh`, so it never eats into the save's time limit), own versions rated in place with the household's links (`homemade_own.py`), the dot of a linked line from its carried flags | done |
-| d | `homemade-shop-cook` | Shopping list and cooking mode follow the link (below); per-recipe exception "Hier gekaufte nehmen"; per-line matching (line swaps of the adapted view; the line marks do already) skips flags with `via`, which keep the homemade recipe's canonical names | open, after c2 |
+| d | `homemade-shop-cook` | Shopping list and cooking mode follow the link (below); per-recipe exception "Hier gekaufte nehmen"; per-line matching of the shopping list skips flags with `via`, which keep the homemade recipe's canonical names (line marks, the adapted view and "take one portion out" do already); "Darauf achten" in cooking mode names the own recipe a carried flag sits in, as the "Why?" sheet does | open, after c2 |
 | e | `homemade-nutrition` | Nutrition of a linked line from the homemade recipe's stored values, scaled like the flags | idea, after b |
 
 ## Problem and benefit
@@ -93,9 +93,11 @@ Gemüsebouillon").
 
 ### How a linked line shows (mock-up state `line`)
 - The line keeps its text ("100 ml Gemüsebouillon"); under it, in the accent colour, "›
-  Selbst gemacht: Unsere Gemüsebouillon", a link to that recipe. Its dot and swap follow the
+  Selbst gemacht: Unsere Gemüsebouillon", a link to that recipe. Its dot follows the
   carried flags: no flag, no dot. One carried flag opens with "Warum?"; with several, each has its
-  own chip with the ingredient's name, blocking ones first.
+  own chip with the ingredient's name, blocking ones first; a food that recipe lists twice has one chip.
+  The adapted view never replaces a line by a carried flag's swap, and no portion without the line
+  is offered for it.
 - "Why?" names a carried flag with its place: "Tomate in Unsere Gemüsebouillon", and its swap
   is the homemade recipe's swap ("dort durch … ersetzen").
 - A linked line whose homemade recipe is in the trash or no longer the household's counts as
@@ -108,7 +110,8 @@ Gemüsebouillon").
 - Amounts: host amount ÷ homemade yield (servings or a yield in ml/l/g/kg read from the
   recipe's yield text at ingest) scales the homemade lines for the amount class; without a
   convertible pair the class is `unknown`.
-- Depth 3, cycles drop the link. The overlay's default `verdict` follows the same rule as
+- Depth 3, cycles between recipes drop the link; an own recipe that contains the ingredient it
+  stands for counts that line as bought and is still followed elsewhere. The overlay's default `verdict` follows the same rule as
   `recipes.verdict` (default settings).
 
 ### Shopping list and cooking mode (stage d)

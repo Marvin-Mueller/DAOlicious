@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// The histamine list rates bacon, raw ham and salami "avoid", cooked ham and fresh chicken well
+/// The histamine list rates bacon, raw ham, salami, mortadella, chorizo and cervelat "avoid", cooked ham and fresh chicken well
 /// tolerated. Cooked ham comes first but stays pork; chicken is the one for people who avoid
 /// pork as well. Never where the cured meat defines the dish.
 /// </summary>
@@ -15,6 +15,9 @@ public sealed class CuredMeatSubstitutionTests
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Rohschinken", "canonical_name": "rohschinken", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Salami", "canonical_name": "salami", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Mortadella", "canonical_name": "mortadella", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Chorizo", "canonical_name": "chorizo", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Cervelat", "canonical_name": "cervelat", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Kochschinken", "canonical_name": "kochschinken", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Huhn (frisch)", "canonical_name": "hähnchenbrust", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true }
         ]
@@ -43,6 +46,11 @@ public sealed class CuredMeatSubstitutionTests
     [InlineData("prosciutto")]
     [InlineData("salami")]
     [InlineData("mailänder salami")]
+    [InlineData("mortadella")]
+    [InlineData("chorizo")]
+    [InlineData("scharfe chorizo")]
+    [InlineData("cervelat")]
+    [InlineData("cervelas")]
     public void CuredMeat_GetsCookedHamFirst_ThenChicken(string canonical)
     {
         var swaps = HistamineSwaps(canonical);
@@ -61,8 +69,40 @@ public sealed class CuredMeatSubstitutionTests
     [InlineData("schinken")]
     [InlineData("putenspeck")]
     [InlineData("speckbohne")]
+    [InlineData("vegane mortadella")]
+    [InlineData("vegane chorizo")]
+    [InlineData("seitan-cervelat")]
+    [InlineData("chorizogewürz")]
+    [InlineData("chorizo-gewürz")]
+    [InlineData("chorizo-gewürzmischung")]
+    [InlineData("chorizo gewürz")]
+    [InlineData("chorizo-öl")]
+    [InlineData("chorizo-butter")]
     public void OtherHamsAndLookalikes_GetNoHistamineSwap(string canonical) =>
         Assert.Empty(HistamineSwaps(canonical));
+
+    [Theory]
+    [InlineData("salami", "100 g Salami (vegan)")]
+    [InlineData("salami", "100 g Salami, vegetarisch")]
+    [InlineData("speck", "100 g Speck (vegan)")]
+    [InlineData("chorizo", "100 g Chorizo (vegan)")]
+    [InlineData("chorizo", "100 g Chorizo, vegan")]
+    [InlineData("mortadella", "100 g Mortadella (vegan)")]
+    [InlineData("cervelat", "1 Cervelat (vegetarisch)")]
+    public void PlantVersion_NamedOnlyInTheLine_GetsNoMeat(string canonical, string raw) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Any), s => s.ToDisplay is "Kochschinken" or "Hähnchenbrust");
+
+    [Fact]
+    public void Chorizo_LosesItsPaprika_ButPotatoesNextToItStay()
+    {
+        var alone = Kb.FindAll("chorizo", "1 Chorizo", CookingContext.Any).First(s => s.ToDisplay == "Kochschinken");
+        var withPotatoes = Kb.FindAll("chorizo und kartoffeln", "Chorizo und Kartoffeln", CookingContext.Any)
+            .First(s => s.ToDisplay == "Kochschinken");
+
+        Assert.True(alone.Fixes!.Traits.HasFlag(FoodTraits.Nightshades));
+        Assert.False(alone.Fixes.Traits.HasFlag(FoodTraits.Pork));
+        Assert.False(withPotatoes.Fixes!.Traits.HasFlag(FoodTraits.Nightshades));
+    }
 
     [Fact]
     public void BaconInASauce_TurnsYellow_WithCookedHam()

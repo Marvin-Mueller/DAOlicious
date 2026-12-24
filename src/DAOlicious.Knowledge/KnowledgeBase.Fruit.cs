@@ -21,11 +21,24 @@ public sealed partial class KnowledgeBase
             && Joiner().Split(name).Any(part => LastFood(part).HeadEntries.Contains(fruit));
     }
 
+    /// <summary>A product word ends the search: "Erdbeeren Marmelade" is no more a berry than "Erdbeermarmelade".</summary>
     private TraitMatch LastFood(string part) =>
         part.Split(' ')
             .Reverse()
-            .Select(word => traits.Match(word[(word.LastIndexOf('-', StringComparison.Ordinal) + 1)..]))
-            .FirstOrDefault(match => match.Entries.Count > 0) ?? TraitMatch.Empty;
+            .Select(word => word[(word.LastIndexOf('-', StringComparison.Ordinal) + 1)..])
+            .Select(word => FruitProduct().IsMatch(TraitMatcher.Fold(word)) ? null : traits.Match(word))
+            .FirstOrDefault(match => match is null || match.Entries.Count > 0) ?? TraitMatch.Empty;
+
+    /// <summary>
+    /// The names whose swaps an entry hands on. Unripe papaya is a crisp vegetable, so its swaps are those of
+    /// <see cref="GreenPapaya"/>, however the line words it ("geraspelte grüne Papaya", "2 unreife Papayas").
+    /// </summary>
+    private static IEnumerable<string> SwapKeys(TraitEntry entry, string canonicalName) =>
+        entry.Key == "papaya" && UnripePapaya().IsMatch(canonicalName)
+            ? [GreenPapaya]
+            : new[] { entry.Key, entry.AlternativesOf }.OfType<string>();
+
+    private const string GreenPapaya = "grüne papaya";
 
     /// <summary>What comes with the fruit: "Mandarinen im eigenen Saft", "Kiwis mit Schale".</summary>
     [GeneratedRegex(@"\s(?:mit|ohne|in|im)\s.*$", RegexOptions.IgnoreCase)]
@@ -36,4 +49,11 @@ public sealed partial class KnowledgeBase
 
     [GeneratedRegex(@"\b(?:saft|schalen?|abrieb|zesten?)\b", RegexOptions.IgnoreCase)]
     private static partial Regex JuiceOrZest();
+
+    /// <summary>Adjectives may stand between the two: "grüne, geraspelte Papaya".</summary>
+    [GeneratedRegex(@"\b(?:grün|unreif)(?:e[mnrs]?)?(?:,?\s+\p{L}+e[mnrs]?)*,?\s+(?:\p{L}+-)?papaya", RegexOptions.IgnoreCase)]
+    private static partial Regex UnripePapaya();
+
+    [GeneratedRegex("^(?:eis|mus)$|(?:marmelade|konfituere|konfi|gelee|sorbet|glace|sirup|konzentrat|pulver|extrakt|aroma|essig|likoer|kompott|pueree|mousse|sauce|sosse)n?$", RegexOptions.CultureInvariant)]
+    private static partial Regex FruitProduct();
 }
