@@ -338,6 +338,70 @@ test('Check a product: without a connection the camera goes on, and the code is 
   expect(await submits(page)).toBe(4);
 });
 
+test('Check a product: with a full list the sheet stays on the screen, also with an error in it', { tag: '@ingest' }, async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  // A small phone and every demo product, so the sheet is too tall whatever other specs checked before.
+  await page.setViewportSize({ width: 390, height: 700 });
+  const sheet = page.locator('#scan');
+  const field = sheet.getByLabel('Oder Nummer eintippen');
+  await page.addInitScript(fakeCamera);
+  await page.addInitScript(fakeReader);
+  await page.goto('/shopping?scan=1');
+  for (const code of ['2000000000022', '2000000000039', '2000000000046', '2000000000053', '2000000000015']) {
+    await field.fill(code);
+    await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen', exact: true }).click());
+    await expect(page).toHaveURL(new RegExp(`scan=${code}`));
+    await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
+  }
+  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  const top = () => sheet.evaluate(el => el.getBoundingClientRect().top);
+  expect(await top()).toBeGreaterThan(0);
+
+  await context.setOffline(true);
+  await expect(sheet.getByText('Ohne Verbindung kann ich keine Produkte nachschlagen.')).toBeVisible();
+  await field.fill('2000000000022');
+  await sheet.getByRole('button', { name: 'Prüfen', exact: true }).click();
+  await expect(sheet.locator('.notice--client')).toBeVisible();
+  expect(await top()).toBeGreaterThan(0);
+
+  // A row at the very end opens its answer from the top.
+  await context.setOffline(false);
+  await afterPost(page, () => sheet.locator('.scan-recent .row').last().click());
+  await expect(sheet.getByRole('button', { name: 'Fertig' })).toBeInViewport({ ratio: 1 });
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(sheet).toBeHidden();
+});
+
+test('Check a product: after a number sent with Enter the camera reads on, also with the cursor in the field', { tag: '@ingest' }, async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool');
+
+  await page.addInitScript(fakeCamera);
+  await page.addInitScript(fakeReader);
+  await page.goto('/shopping?scan=1');
+  const sheet = page.locator('#scan');
+  const field = sheet.getByLabel('Oder Nummer eintippen');
+  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await field.fill('2000000000016');
+  await afterPost(page, () => field.press('Enter'));
+  await expect(sheet.getByText('Diese Nummer stimmt nicht.')).toBeVisible();
+  await expect(field).not.toBeFocused();
+  await holdUp(page, '2000000000015');
+  await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+
+  // Typed and emptied again: the cursor left in the field blocks only for a moment.
+  await holdUp(page, null);
+  await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
+  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await field.fill('2');
+  await field.fill('');
+  await holdUp(page, '2000000000015');
+  await page.waitForTimeout(800);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('');
+  await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+});
+
 test('Check a product: a typed number is not replaced once the connection is back, closing clears it', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 

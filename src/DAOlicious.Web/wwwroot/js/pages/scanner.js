@@ -26,6 +26,9 @@
     const tried = new Map();
     // The number the camera itself put into the field.
     let filled = null;
+    // An empty or answered field blocks the camera only while someone may still be typing in it.
+    const typingMs = 2500;
+    let lastInput = -Infinity;
 
     const sheet = () => document.querySelector('[data-scan-sheet]');
 
@@ -108,7 +111,8 @@
     // `defaultValue` is a number the server has already answered (a wrong check digit).
     const isTyped = form => {
         const input = form.elements.code;
-        return input === document.activeElement || !['', input.defaultValue, filled].includes(input.value);
+        const waiting = !['', input.defaultValue, filled].includes(input.value);
+        return waiting || (input === document.activeElement && performance.now() - lastInput < typingMs);
     };
 
     const scanLoop = (video, form, mine) => {
@@ -229,8 +233,14 @@
 
     // js/app.js listens before this script and has already prevented a submit it does not send.
     document.addEventListener('submit', e => {
-        if (!e.defaultPrevented && e.target.matches?.('[data-scan-form], [data-scan-recent]')) stop();
+        if (e.defaultPrevented || !e.target.matches?.('[data-scan-form], [data-scan-recent]')) return;
+        stop();
+        // Sent with Enter the field would keep the focus, and the phone its keyboard over the answer.
+        if (e.target.matches('[data-scan-form]')) e.target.elements.code.blur();
     }, true);
+    document.addEventListener('input', e => {
+        if (e.target.matches?.('[data-scan-form] input')) lastInput = performance.now();
+    });
     // Sent, but the server was not reached: the sheet stays on its camera step.
     window.addEventListener('dao:failed', () => {
         const el = openCameraSheet();
