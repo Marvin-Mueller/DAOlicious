@@ -67,6 +67,9 @@ UNIT_RE = re.compile(
     re.UNICODE,
 )
 
+# The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
+_FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
+
 # What follows "Schale" when it means peel, not a punnet: a preposition or article
 # ("Schale von 1 Zitrone", "Schale einer Orange"), a citrus fruit ("1 Schale (Bio-)Zitrone"),
 # a cut ("Schale, abgerieben") or nothing at all.
@@ -117,6 +120,15 @@ def take_amount(text: str) -> tuple[float | None, str | None, str]:
             # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
             rest = strip_leading_noise(behind.strip())
     return amount, unit, rest
+
+
+def with_capital_unit(text: str) -> str:
+    """In a line typed without capitals "1 dose thunfisch" gets the capital its unit is known by."""
+    if first := _FIRST_WORD_RE.match(text):
+        unit = first["word"].capitalize()
+        if UNIT_RE.fullmatch(unit):
+            return first["front"] + unit + text[first.end() :]
+    return text
 
 
 def _not_a_unit(word: str, rest: str) -> bool:

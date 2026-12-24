@@ -23,7 +23,7 @@ from functools import lru_cache
 from itertools import chain
 
 from daolicious_ingest.alternative_names import with_counted_packs
-from daolicious_ingest.amount_and_unit import UNIT_RE, strip_leading_noise, take_amount
+from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount, with_capital_unit
 from daolicious_ingest.bracket_choice import (
     bracket_alternative,
     bracket_alternatives,
@@ -51,9 +51,6 @@ from daolicious_ingest.pickled_vegetables import (
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
-
-# The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
-_FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
 
 # Cleanup patterns applied to the ingredient name
 _INNER_PARENS_RE = re.compile(r"\([^()]*\)")
@@ -283,15 +280,8 @@ def _written_choice(text: str) -> str | None:
 # twelve notes takes most of a minute.
 @lru_cache(maxsize=4096)
 def _name_in_list(piece: str) -> str:
-    """The canonical name of one piece of a comma list, without its own amount and unit.
-
-    In a line typed without capitals "1 dose thunfisch" gets the capital its unit is known by.
-    """
-    if first := _FIRST_WORD_RE.match(piece):
-        unit = first["word"].capitalize()
-        if UNIT_RE.fullmatch(unit):
-            piece = first["front"] + unit + piece[first.end() :]
-    return parse_ingredient(piece).name
+    """The canonical name of one piece of a comma list, without its own amount and unit."""
+    return parse_ingredient(with_capital_unit(piece)).name
 
 
 def _drop_parens(text: str) -> str:

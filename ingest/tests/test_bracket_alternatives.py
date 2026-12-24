@@ -210,9 +210,15 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
     [
         ("Butter / 80 ml Öl", "butter oder öl"),
         ("Butter/80 ml Öl", "butter oder öl"),
+        ("reis oder zwei dosen spinat", "reis oder spinat"),
         ("Milch (oder die gleiche Menge Sojadrink)", "milch oder sojadrink"),
+        # The list rates canned fish stricter than fresh, so the can stays.
+        ("Reis oder zwei Dosen Lachs und Butter", "reis oder lachs aus der dose und butter"),
+        ("Reis (oder 1 Dose Lachs)", "reis oder lachs aus der dose"),
+        ("Reis (oder eine Dose Thunfisch in Öl)", "reis oder thunfisch aus der dose in öl"),
         # A pickled vegetable reads like behind "1 Dose".
         ("Reis oder eine Dose Sellerie, eingelegt", "reis und eingelegter sellerie"),
+        ("Reis oder eine kleine Dose Sellerie, eingelegt", "reis und eingelegter sellerie"),
         # No second food: another measure, a count, a type, seasonings used together.
         ("Butter / 3 oz", "butter / 3 oz"),
         ("Hähnchen / 4 Personen", "hähnchen / 4 personen"),

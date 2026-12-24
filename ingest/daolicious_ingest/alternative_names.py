@@ -11,10 +11,11 @@ from daolicious_ingest.alternative_notes import (
     says_no_food,
     without_opening,
 )
-from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount
+from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount, with_capital_unit
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, named_foods, names_one_food
+from daolicious_ingest.kept_fish import kept_fish
 
 _CAPITAL_RE = re.compile(r"[A-ZÄÖÜ]")
 _INNER_BRACKET_RE = re.compile(r"\s*\([^()]*\)")
@@ -51,7 +52,9 @@ _AMOUNT_IN_FRONT_RE = re.compile(
     re.IGNORECASE,
 )
 _CHOSEN_PACK_RE = re.compile(
-    r"(?<=\boder )(?P<count>\w+)(?=\s+(?:\w+\s+)?(?:dosen?|glas|gläser)\b)", re.IGNORECASE
+    r"(?<=\boder )(?P<count>\w+)(?:\s+(?:klein|gro(?:ß|ss))e[nrs]?)?"
+    r"(?=\s+(?:dosen?|glas|gläser)\b)",
+    re.IGNORECASE,
 )
 # "1/2 Würfel (21 g) frische Hefe": the same amount once more, in front of the food.
 _AMOUNT_AGAIN_RE = re.compile(
@@ -66,6 +69,10 @@ _BEHIND_FOOD_RE = re.compile(r"\s+(?=(?:aus|in|im|mit|vom|von|nach|ohne|am)\s)")
 # "1 ganz reife Tomate" is a food, unlike "(oder ganz)".
 _HOW_RIPE = frozenset({"ganz", "halb"})
 _MAX_WORDS_BEHIND = 4
+_WORD_RE = re.compile(r"[^\W\d_][\w-]*")
+_CAN_RE = re.compile(r"\b(?:dose|konserve)\b", re.IGNORECASE)
+_FROM_THE_CAN = "aus der Dose"
+_JOINERS = frozenset({"und", "oder", "mit", "in", "ohne"})
 # How much a pack holds is no food: "oder Füllmenge 400 g".
 _PACK_SIZE_RE = re.compile(r"(?:füllmenge|(?:abtropf|füll|netto|brutto)gewicht)\W*")
 
@@ -77,7 +84,7 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     ("getrocknet", "TK") and for a choice of its own or a sentence.
     """
     text = without_opening(_SPACED_FRACTION_RE.sub("/", text.strip()))
-    text = _without_half_read_amount(_with_number(text))
+    text = _with_can_of_fish(_without_half_read_amount(_with_number(text)))
     words = text.lower().split()
     if not words or words[0] in NOT_A_FOOD or _PACK_SIZE_RE.fullmatch(words[0]):
         return None
@@ -98,7 +105,7 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
 
 
 def with_counted_packs(text: str) -> str:
-    """ "oder eine Dose Sellerie" as "oder 1 Dose Sellerie", which every rule on packs reads."""
+    """ "oder eine kleine Dose Mais" as "oder 1 Dose Mais", which every rule on packs reads."""
     return _CHOSEN_PACK_RE.sub(lambda pack: _with_number(f"{pack['count']} ").strip(), text)
 
 
@@ -111,13 +118,31 @@ def food_behind_amount(text: str) -> str | None:
     readable = strip_leading_noise(_with_number(text.strip()))
     readable = _AMOUNT_AGAIN_RE.sub(r"\g<amount> ", readable, count=1)
     readable = _without_half_read_amount(readable)
-    food = take_amount(readable)[2]
+    readable = _with_can_of_fish(readable)
+    food = take_amount(with_capital_unit(readable))[2]
     amount = readable.removesuffix(food)
     # "405er Mehl" and "100 g/Person Tofu" go on right behind the number or the unit.
     is_whole = food[:1].isalpha() and (not amount or amount.endswith(" "))
     if food == text.strip() or not is_whole or _MORE_AMOUNT_RE.match(food):
         return None
     return None if food.lower().split()[0] in NOT_A_FOOD - _HOW_RIPE else food
+
+
+def _with_can_of_fish(text: str) -> str:
+    """ "2 Dosen Lachs und Butter" as "2 Dosen Lachs aus der Dose und Butter".
+
+    The list rates canned fish stricter than fresh fish, and the name loses its amount.
+    """
+    _, unit, food = take_amount(with_capital_unit(text))
+    if unit != "dose" or _CAN_RE.search(food):
+        return text
+    for word in _WORD_RE.finditer(food):
+        if word[0].lower() in _JOINERS:
+            break
+        if kept_fish(word[0].lower(), "gesalzen"):
+            front = text.removesuffix(food)
+            return f"{front}{food[: word.end()]} {_FROM_THE_CAN}{food[word.end() :]}"
+    return text
 
 
 def _with_number(text: str) -> str:
@@ -149,7 +174,8 @@ def _is_described_food(text: str, name: str) -> bool:
     if not in_front:
         return False
     last = in_front[-1]
-    return len(behind[0].split()) <= _MAX_WORDS_BEHIND and (
+    said = behind[0].removeprefix(f"{_FROM_THE_CAN.lower()} ")
+    return len(said.split()) <= _MAX_WORDS_BEHIND and (
         _CAPITAL_RE.match(last) is not None
         or PACK_OR_MEDIUM_RE.fullmatch(last) is not None
         or (_CAPITAL_RE.search(text) is None and department_of(words[-1]) != OTHER)
