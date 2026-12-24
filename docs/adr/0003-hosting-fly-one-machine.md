@@ -28,7 +28,7 @@ enforces this.
   the setting, so measure again after a .NET major bump. `MemoryGuard` stops an import
   job or the market search when available memory stays under 32 MB, or at once under 20 MB:
   the job fails, the app stays up. The demo household's setup after a start is guarded the
-  same way and takes turns with the import queue: on 2026-12-24 available memory fell to 53 MB
+  same way (it tries again up to twice) and takes turns with the import queue: on 2026-12-24 available memory fell to 53 MB
   two minutes after a start, when the setup and the re-rating could run at once.
 - Storage for photos/videos is tight: limit uploads, link videos.
 - Growing only with the maintainer's consent (cost).

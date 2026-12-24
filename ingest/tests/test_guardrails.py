@@ -9,9 +9,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 REFUSED = "Auto PR changes protected files"
+PROTECTED = [
+    "deploy/restore-data.sh",
+    "scripts/backup.sh",
+    "scripts/newer-deploy.sh",
+    "scripts/watch-live.py",
+]
 # What the script reads before it gets to the branch check.
 NEEDED = (
     "fly.toml",
+    "deploy",
     "scripts",
     ".github/workflows",
     "data/sighi-demo.json",
@@ -61,9 +68,7 @@ def guardrails(repo: Path, branch: str) -> str:
     return result.stdout
 
 
-@pytest.mark.parametrize(
-    "path", ["scripts/backup.sh", "scripts/watch-live.py", "scripts/newer-deploy.sh"]
-)
+@pytest.mark.parametrize("path", PROTECTED)
 def test_an_auto_branch_cannot_edit_a_protected_script(repo: Path, path: str) -> None:
     with (repo / path).open("a", encoding="utf-8") as script:
         script.write("# changed\n")
@@ -78,6 +83,11 @@ def test_an_auto_branch_cannot_move_a_protected_file_away(repo: Path) -> None:
 def test_a_protected_path_with_an_umlaut_counts(repo: Path) -> None:
     (repo / ".github/workflows/prüfung.yml").write_text("name: x\n", encoding="utf-8")
     assert f"{REFUSED}: .github/workflows/prüfung.yml" in guardrails(repo, "auto/x")
+
+
+def test_a_private_file_with_an_umlaut_counts(repo: Path) -> None:
+    (repo / "Käse.pdf").write_bytes(b"%PDF")
+    assert "Private data in the repo: Käse.pdf" in guardrails(repo, "claude/x")
 
 
 def test_other_scripts_and_other_branches_are_free(repo: Path) -> None:
