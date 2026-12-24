@@ -127,22 +127,24 @@ public sealed partial class SighiProfileRepository
     /// "Erdnuss-Butter-Pulver"), not each on its own. A separate word is mostly an adjective, so it counts only when
     /// it is listed: "glutenfreier" is no egg ("Eier"). Empty for any other name.
     /// </summary>
+    /// <returns>The foods in front, and the last one unless it is joined with the word before it.</returns>
     /// <param name="canonicalName">The name of the powder.</param>
     /// <param name="isOwnFood">Whether the other lists know a joined word as a food of its own ("weintrauben").</param>
-    public IReadOnlyList<string> OtherFoodsOfPowder(string canonicalName, Func<string, bool> isOwnFood)
+    public (IReadOnlyList<string> Others, string? Last) FoodsOfPowder(string canonicalName, Func<string, bool> isOwnFood)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(isOwnFood);
         var name = Normalize(canonicalName);
         if (NonHeadEndings.FirstOrDefault(e => name.EndsWith(e, StringComparison.Ordinal)) is not { } ending)
         {
-            return [];
+            return ([], null);
         }
 
         var groups = name[..^ending.Length].TrimEnd(' ', '-', '/').Replace(" - ", "-", StringComparison.Ordinal)
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Select(g => g.Split(['-', '/'], StringSplitOptions.RemoveEmptyEntries)).ToList();
         List<string> foods = [];
+        var last = groups.Count == 0 ? null : groups[^1].LastOrDefault();
         foreach (var words in groups)
         {
             var isLast = ReferenceEquals(words, groups[^1]);
@@ -153,6 +155,7 @@ public sealed partial class SighiProfileRepository
                 {
                     foods.Add(joined);
                     i++;
+                    last = isLast && i == words.Length - 1 ? null : last;
                 }
                 else if ((words.Length > 1 || Known(words[i]) is not null) && !IsLeftOut(words, i))
                 {
@@ -161,7 +164,7 @@ public sealed partial class SighiProfileRepository
             }
         }
 
-        return foods;
+        return (foods, last is null ? null : WithItsE(last));
     }
 
     /// <summary>"Tomaten-freie Paprika-Paste" holds no tomatoes.</summary>

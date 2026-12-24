@@ -285,7 +285,7 @@ public sealed partial class KnowledgeBase(
         var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
         var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
-        var sideBySide = foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName);
+        var sideBySide = foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySideOrInPowder(canonicalName);
 
         var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
 

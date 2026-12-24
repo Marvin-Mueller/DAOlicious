@@ -17,11 +17,20 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private HistamineProfile? WithOtherFoodsOfPowder(string name, HistamineProfile? byLastFood)
     {
-        var others = sighi.OtherFoodsOfPowder(name, IsOwnFood).Select(f => LookupOne(f, f).Histamine).OfType<HistamineProfile>().ToList();
+        var others = sighi.FoodsOfPowder(name, IsOwnFood).Others.Select(f => LookupOne(f, f).Histamine).OfType<HistamineProfile>().ToList();
         return others.Count == 0 || (byLastFood is null && others.TrueForAll(h => h.Class != ToleranceClass.Avoid))
             ? byLastFood
             : Worst(byLastFood is null ? others : [.. others, byLastFood]);
     }
+
+    /// <summary>
+    /// The foods of a line for its swaps: without the walnuts, the tomato of "Walnuss-Tomaten-Paste" is still in it.
+    /// </summary>
+    private List<LineFood> FoodsSideBySideOrInPowder(string name) =>
+        FoodsSideBySide(name) is var foods && foods.Count < 2
+            && sighi.FoodsOfPowder(name, IsOwnFood) is ({ Count: > 0 } others, { } last)
+                ? [.. others.Append(last).Select(f => new LineFood(f, f))]
+                : foods;
 
     /// <summary>The other lists have an entry for the whole word: "Wein-Trauben" are grapes, no wine.</summary>
     private bool IsOwnFood(string word)
