@@ -53,6 +53,9 @@ public sealed record TraitLead(
     Uri? SourceUrlGerman = null)
 {
     /// <summary>The source's page for a reader of this language.</summary>
-    public Uri? LinkFor(UiLanguage language) =>
-        language.BaseLanguage == "de" ? SourceUrlGerman ?? SourceUrl : SourceUrl;
+    public Uri? LinkFor(UiLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        return language.BaseLanguage == "de" ? SourceUrlGerman ?? SourceUrl : SourceUrl;
+    }
 }
