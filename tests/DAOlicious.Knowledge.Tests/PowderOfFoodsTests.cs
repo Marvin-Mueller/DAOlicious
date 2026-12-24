@@ -27,6 +27,10 @@ public class PowderOfFoodsTests
           { "name": "Spinat", "canonical_name": "spinat", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Kürbis", "canonical_name": "kürbis", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Tomatenmark", "canonical_name": "tomatenmark", "category": "Other", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Agar-Agar", "canonical_name": "agar-agar", "category": "Other", "class": "Uncertain", "mechanisms": ["OtherBiogenicAmines"], "freshness_dependent": false },
+          { "name": "Vanillearoma", "canonical_name": "vanillearoma", "category": "Other", "class": "Uncertain", "mechanisms": ["OtherBiogenicAmines"], "freshness_dependent": false },
+          { "name": "Pfeffer", "canonical_name": "pfeffer", "category": "Spices", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Pistazie", "canonical_name": "pistazie", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Lachs", "canonical_name": "lachs", "category": "Fish", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Walnuss", "canonical_name": "walnuss", "category": "Other", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines"], "freshness_dependent": false }
@@ -119,7 +123,48 @@ public class PowderOfFoodsTests
         Assert.True(IsOpen("tomaten-blubber-paste ohne haut mit paprika"));
         Assert.True(IsOpen("tomaten-blubber-paste mit oder ohne basilikum"));
         Assert.True(IsOpen("paprika-blubber-paste"));
+        Assert.Equal(ToleranceClass.Avoid, Histamine("lachs-speck-soßen-pulver")?.Class);
         Assert.True(IsOpen("zwiebel-blubber-paste"));
+    }
+
+    /// <summary>What was done to the powder stands behind it, and the gap must not get lost with it.</summary>
+    [Theory]
+    [InlineData("speck-blubber-würfel gekocht mit oder ohne paprika")]
+    [InlineData("walnuss-blubber-paste gekocht mit oder ohne paprika")]
+    [InlineData("walnuss-blubber-paste fein mit oder ohne paprika")]
+    public void UnratedLastFood_StaysOpenWithWordsBehindThePowder(string name)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name)?.Class);
+        Assert.True(IsOpen(name));
+    }
+
+    [Theory]
+    [InlineData("agar-agar-pulver", ToleranceClass.Uncertain)]
+    [InlineData("agar-agarpulver", ToleranceClass.Uncertain)]
+    [InlineData("vanille-puddingpulver", ToleranceClass.Uncertain)]
+    [InlineData("vanille-pudding-pulver", ToleranceClass.Uncertain)]
+    [InlineData("vanille pudding pulver", ToleranceClass.Uncertain)]
+    [InlineData("tomaten-agar-agar-pulver", ToleranceClass.Avoid)]
+    [InlineData("pistazien-kern-paste", ToleranceClass.WellTolerated)]
+    [InlineData("lachs-soßen-pulver", ToleranceClass.Uncertain)]
+    public void PowderTheListsKnowAsAWhole_IsNoGap(string name, ToleranceClass expected)
+    {
+        Assert.Equal(expected, Histamine(name)?.Class);
+        Assert.False(IsOpen(name));
+    }
+
+    /// <summary>Nobody rated these spices, and their last word alone would be pepper.</summary>
+    [Theory]
+    [InlineData("rosa-pfeffer-pulver")]
+    [InlineData("rosa pfeffer pulver")]
+    [InlineData("rosa-pfeffer-paste")]
+    [InlineData("jamaika-pfeffer-pulver")]
+    [InlineData("lang-pfeffer-pulver")]
+    [InlineData("paprika-rosa-pfeffer-paste")]
+    public void SpiceThatIsNoPepper_StaysOpen(string name)
+    {
+        Assert.NotEqual(ToleranceClass.Avoid, Histamine(name)?.Class);
+        Assert.True(IsOpen(name));
     }
 
     [Fact]
@@ -134,6 +179,9 @@ public class PowderOfFoodsTests
     [InlineData("tomaten-walnuss-paste")]
     [InlineData("walnuss-tomaten-paste ohne zucker")]
     [InlineData("walnuss-tomaten-paste mit basilikum")]
+    [InlineData("walnuss-tomaten-paste gekocht")]
+    [InlineData("walnuss-tomaten-paste fein")]
+    [InlineData("walnuss-tomaten-paste fein gewürzt mit basilikum")]
     [InlineData("walnuss-butter-milch-pulver")]
     [InlineData("walnuss-tomaten-mark-paste")]
     public void SwapOfOneFood_DoesNotSettleTheHistamineOfTheOther(string name)

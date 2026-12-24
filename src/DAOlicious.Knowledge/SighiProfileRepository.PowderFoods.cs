@@ -44,30 +44,61 @@ public sealed partial class SighiProfileRepository
                 continue;
             }
 
-            if (!isLast && !words[i + 1].BehindSlash && !IsLeftOut(words, i + 1)
-                && WithItsE(words[i].Word + words[i + 1].Word) is var joined
-                && (Known(joined) is not null || isOwnFood(words[i].Word, joined)))
+            if (OneFoodFrom(words, i, ending, isOwnFood) is { } one)
             {
-                if (i + 1 == words.Count - 1)
+                i += one.Words - 1;
+                if (i == words.Count - 1)
                 {
-                    return new(front, Named(joined));
+                    return new(front, one.Food);
                 }
 
-                front.Add(Named(joined));
-                i++;
+                front.Add(one.Food);
             }
             else if (!isLast && (words[i].InCompound || Known(words[i].Word) is not null))
             {
-                front.Add(Named(words[i].Word));
+                front.Add(Named(words[i].Word, ending));
             }
         }
 
-        return new(front, Named(words[^1].Word));
+        return new(front, Named(words[^1].Word, ending));
+    }
 
-        string Named(string word)
+    private string Named(string word, string ending) => Known(word + ending) is not null ? word + ending : WithItsE(word);
+
+    /// <summary>
+    /// The longest run of words from <paramref name="at"/> on that is one food, in the spelling the lists know: "agar-agar",
+    /// "vanillepuddingpulver". "Rosa Pfeffer" is one too, although nobody rated it: its last word alone would be pepper.
+    /// </summary>
+    private (string Food, int Words)? OneFoodFrom(List<PowderWord> words, int at, string ending, Func<string, string, bool> isOwnFood)
+    {
+        var end = at + 1;
+        while (end < words.Count && !words[end].BehindSlash && !IsLeftOut(words, end))
         {
-            return Known(word + ending) is not null ? word + ending : WithItsE(word);
+            end++;
         }
+
+        for (; end > at + 1; end--)
+        {
+            string[] run = [.. words[at..end].Select(w => w.Word)];
+            var joined = string.Concat(run);
+            if (NotPepper.Any(p => joined.StartsWith(p, StringComparison.Ordinal)))
+            {
+                return (joined, run.Length);
+            }
+
+            string[] spellings = [joined, string.Join('-', run), string.Join(' ', run)];
+            if (spellings.Select(s => s + ending).FirstOrDefault(s => Known(s) is not null) is { } powder)
+            {
+                return (powder, run.Length);
+            }
+
+            if (spellings.Select(WithItsE).FirstOrDefault(s => Known(s) is not null || StapleKey(s) is not null || isOwnFood(run[0], s)) is { } food)
+            {
+                return (food, run.Length);
+            }
+        }
+
+        return null;
     }
 
     private static List<PowderWord> WordsOfPowder(string name)
@@ -101,6 +132,15 @@ public sealed partial class SighiProfileRepository
                 || (behind == at + 1 && !words[behind].BehindSlash && !(behind + 1 < words.Count && words[behind + 1].Word == "von"))))
             || (firstOfPiece > 1 && words[firstOfPiece - 1].Word == "von" && words[firstOfPiece - 2].Word == "frei");
     }
+
+    /// <summary>
+    /// Where a powder word ends in a longer text: behind it may stand anything ("Speck-Käse-Würfel gekocht").
+    /// </summary>
+    public static IReadOnlyList<int> PowderEnds(string text) =>
+        [.. PowderWordEnd().Matches(text).Select(m => m.Index + m.Length)];
+
+    [GeneratedRegex(@"(?:pulver|paste|konzentrat|granulat|w(?:ü|ue)rfel|w(?:ü|ue)rfeli)(?![\p{L}-])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PowderWordEnd();
 
     [GeneratedRegex(@"\s*/\s*|\s+[-–]\s+")]
     private static partial Regex SpacedSeparator();

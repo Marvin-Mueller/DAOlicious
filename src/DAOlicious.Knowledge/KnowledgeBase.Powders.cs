@@ -40,20 +40,26 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// True when the warning of a powder comes from the foods in front and nobody rated the last one: without the walnuts,
     /// the "blubber" of "Walnuss-Blubber-Paste" is still unknown. The powder may stand anywhere in the name
-    /// ("Speck-Käse-Würfel ohne Haut mit Reis").
+    /// ("Speck-Käse-Würfel gekocht mit Reis").
     /// </summary>
     private bool HasUnratedLastFoodOfPowder(string name) =>
         !IsKnownWhole(name) && PlaceWord().Split(TraitMatcher.WithoutExclusions(name))
-            .Any(place => FoodsOfPowder(place) is { Front.Count: > 0, Last: { } last } && LookupOne(last, last).Histamine is null);
+            .SelectMany(place => SighiProfileRepository.PowderEnds(place).Select(end => place[..end]))
+            .Any(powder => FoodsOfPowder(powder) is { Front.Count: > 0, Last: { } last } && LookupOne(last, last).Histamine is null);
 
     /// <summary>
     /// The foods of a line for its swaps, with each powder as the foods it is made of: without the walnuts, the tomato of
     /// "Walnuss-Tomaten-Paste" is still in it.
     /// </summary>
     private List<LineFood> SplitPowders(List<LineFood> foods) =>
-        [.. foods.SelectMany(food => FoodsOfPowder(TraitMatcher.WithoutExclusions(food.Name)) is { Front.Count: > 0, Last: { } last } powder
-            ? powder.Front.Append(last).Select(f => new LineFood(f, f))
-            : [food])];
+        [.. foods.SelectMany(food =>
+        {
+            var name = TraitMatcher.WithoutExclusions(food.Name);
+            var end = SighiProfileRepository.PowderEnds(name) is [.., var last] ? last : 0;
+            return FoodsOfPowder(name[..end]) is { Front.Count: > 0, Last: { } lastFood } powder
+                ? powder.Front.Append(lastFood).Append(name[end..].Trim()).Where(f => f.Length > 0).Select(f => new LineFood(f, f))
+                : [food];
+        })];
 
     /// <summary>
     /// The foods of a powder. The bacon of "Vegane Speck-Zwiebel-Würfel" is another food nobody rated: in front it does not
@@ -94,12 +100,15 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// The other lists have an entry for the whole word: "Wein-Trauben" are grapes, no wine. An entry for its first food
-    /// alone is none, else "Senf-Ei" would be a plural of "Senf".
+    /// alone is none, else "Senf-Ei" would be a plural of "Senf". A shape of a nut ("Pistazien-Kern") is the nut,
+    /// and the sauce of a fish ("Fisch-Soße") goes by the fish.
     /// </summary>
     private bool IsOwnFood(string first, string joined)
     {
         var folded = TraitMatcher.Fold(joined);
         return allergenFree.HasEntry(joined)
+            || NutForms.RatedName(joined)?.Length <= first.Length
+            || (SauceWord().Match(joined, first.Length) is { Success: true } sauce && sauce.Index == first.Length && IsFish(first))
             || traits.Match(joined).Entries.Any(e => e.Key.Length > TraitMatcher.Fold(first).Length
                 && folded.StartsWith(e.Key, StringComparison.Ordinal) && folded[e.Key.Length..] is "" or "e" or "n" or "en" or "s" or "se" or "er");
     }
