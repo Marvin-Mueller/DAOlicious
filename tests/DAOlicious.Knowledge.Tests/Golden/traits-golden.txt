@@ -2269,6 +2269,12 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 1 l Frittieröl                          => - ; Peanut, GrassPollenFoods
 50 g Wildhaselnüsse                     => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
 200 g Tomaten-Doppelkonzentrat         => Nightshades, Salicylates, GrassPollenFoods ; -
+1 kg Frittier-Fett                      => - ; Milk, Meat, MammalMeat, Pork, Peanut, GrassPollenFoods
+1 l Frittier-Öl                         => - ; Peanut, GrassPollenFoods
+2 Wildgans-Eier                         => Egg ; -
+2 Eier von der Wildgans                 => Egg ; -
+2 dl Rotweinsauce                       => Alcohol, Sulphites, Salicylates ; -
+Rinderragout (Weisswein-Sauce)          => Meat, MammalMeat, Alcohol, Sulphites, Salicylates ; -
 
 # --- nickel in chickpeas, thin green beans, bean sprouts and sunflower seeds (NI) ---
 250 g getrocknete Kichererbsen         => Gos, Legumes, Chickpea, Nickel ; -

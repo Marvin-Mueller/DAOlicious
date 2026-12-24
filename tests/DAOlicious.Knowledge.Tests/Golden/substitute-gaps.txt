@@ -449,6 +449,14 @@ Alcohol zwetschenwasser
 Alcohol zwetschgenbrand
 Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
+Alcohol portweinsauce
+Alcohol portweinsosse
+Alcohol rotweinsauce
+Alcohol rotweinsosse
+Alcohol weissweinsauce
+Alcohol weissweinsosse
+Alcohol weinsauce
+Alcohol weinsosse
 
 ## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
 Almond amaretti
@@ -2614,6 +2622,14 @@ Salicylates zimt schnecke
 Salicylates zimtschnecke
 Salicylates zimtstern
 Salicylates panettone
+Salicylates portweinsauce
+Salicylates portweinsosse
+Salicylates rotweinsauce
+Salicylates rotweinsosse
+Salicylates weissweinsauce
+Salicylates weissweinsosse
+Salicylates weinsauce
+Salicylates weinsosse
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
 Sesame dukkah
@@ -2742,6 +2758,14 @@ Sulphites prosecco
 Sulphites sekt
 Sulphites sherry
 Sulphites vin santo
+Sulphites portweinsauce
+Sulphites portweinsosse
+Sulphites rotweinsauce
+Sulphites rotweinsosse
+Sulphites weissweinsauce
+Sulphites weissweinsosse
+Sulphites weinsauce
+Sulphites weinsosse
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
 TreeNuts amaretti

@@ -224,6 +224,7 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("Rindersteak, gereifter, würziger Käse")]
     [InlineData("Rindersteak, 1 Dose (400 g) Tomaten")]
     [InlineData("Rindersteak, Dosentomaten")]
+    [InlineData("Rindersteak und Paprika (Glas)")]
     [InlineData("Rindersteak, mit eingelegten Zwiebeln")]
     [InlineData("Rindersteak, Tomaten aus der Dose")]
     [InlineData("Rindersteak, gewaschen und getrocknet")]

@@ -34,11 +34,24 @@ internal static partial class MeatStates
             states.Add((Can, pack.Index..start));
         }
 
-        // Behind the name itself the canonical name has said it all, so only what a bracket or comma sets apart is read.
-        foreach (var (at, part) in PartsOf(line, start + name.Length).Skip(1).Where(p => p.Text.Length > 0))
+        // Behind the name itself the canonical name has said it all, so only what a bracket or comma sets apart is read,
+        // and not when that is said of a second food ("Rindersteak und Paprika (Glas)").
+        var behind = PartsOf(line, start + name.Length).ToList();
+        if (SecondFood().Match(behind[0].Text) is { Success: true } second && !onlyDescribes(second.Groups["food"].Value))
+        {
+            return states;
+        }
+
+        foreach (var (at, part) in behind.Skip(1).Where(p => p.Text.Length > 0))
         {
             if (OnlyPack().IsMatch(part))
             {
+                // "1 Dose (400 g) Tomaten"
+                if (PackSize().IsMatch(line[(at + part.Length)..]))
+                {
+                    break;
+                }
+
                 states.Add((Can, at..(at + part.Length)));
             }
             else if (IsSaidOfTheMeat(part))
@@ -106,6 +119,10 @@ internal static partial class MeatStates
     [GeneratedRegex(@"^(?:(?:à|je|ca\.?|etwa|zimmerwarm|am|im|in|vom|von|aus|beim|über|seit|nach|zum|zur|für)\s|[\d.,/½¼¾–-]+\s*(?:g|kg|cm|mm|stück|stk\.?|scheiben?)(?!\p{L}))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Aside();
+
+    [GeneratedRegex(@"(?:(?<!\p{L})(?:und|oder|sowie|plus|mit(?!\s+(?:knochen|haut|fett|fettrand|schwarte)(?!\p{L})))\s|[+/&])\s*(?<food>.+)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SecondFood();
 
     private const string Pack = "(?:dosen?|büchsen?|konserven?|glas|gläsern?)";
 
