@@ -214,6 +214,29 @@ def test_self_link_and_cycles_are_dropped(db):
     assert "oil" not in _overlay(db)
 
 
+def test_own_recipe_with_its_own_ingredient_buys_it_there(db):
+    """Yoghurt started with yoghurt: the link holds elsewhere, only that line stays bought."""
+    bought = {"canonical_name": "Joghurt"}
+    conn = connect(db)
+    try:
+        upsert_recipe(conn, _recipe("yoghurt", "Milch", "Joghurt", flags=[bought]), NOW)
+        upsert_recipe(conn, _recipe("tzatziki", "Joghurt", "Gurke", flags=[bought]), NOW)
+        upsert_recipe(conn, _recipe("gyros", "Tzatziki", "Brot"), NOW)
+        for rid in ("yoghurt", "tzatziki", "gyros"):
+            add_membership(conn, rid, "home", NOW)
+        conn.commit()
+    finally:
+        conn.close()
+
+    homemade.link(db, "home", "Joghurt", "yoghurt", linked_at=NOW, score_many=FakeScorer())
+    homemade.link(db, "home", "Tzatziki", "tzatziki", linked_at=NOW, score_many=FakeScorer())
+
+    overlay = _overlay(db)
+    assert "yoghurt" not in overlay
+    assert overlay["tzatziki"][0] == [{**bought, "via": "yoghurt"}]
+    assert [f["canonical_name"] for f in overlay["gyros"][0]] == ["Joghurt"]
+
+
 def test_nested_link_carries_the_inner_overlay(db):
     conn = connect(db)
     try:

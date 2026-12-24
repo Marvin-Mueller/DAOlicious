@@ -42,7 +42,8 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
     /// Own recipes that can stand in for a flagged line of the recipe <paramref name="hostId"/>, by
     /// their title. None for a flag that already comes from an own recipe, or while its ingredient
     /// is linked (the rating follows as soon as the job is done). A recipe with a line of the
-    /// ingredient itself ("Kräuterbutter" with butter) is none: the ingest drops such a cycle.
+    /// ingredient itself is none: "Kräuterbutter" is made from butter, not instead of it. Whoever
+    /// does mean it (yoghurt started with yoghurt) links it on that recipe.
     /// </summary>
     public IReadOnlyList<RecipeDetail> CandidatesFor(FlaggedIngredientDto flag, string hostId)
     {

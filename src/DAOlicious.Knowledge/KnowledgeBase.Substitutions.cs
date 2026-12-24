@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -45,7 +46,7 @@ public sealed partial class KnowledgeBase
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, LeavingOtherLactose(e, a, match), match), match, line)))
-            .Where(x => !IsFreedInLine(x.Entry, x.Swap, match) && !IsGrainOfADish(x.Entry, canonicalName, line)
+            .Where(x => !IsFreedInLine(x.Entry, x.Swap, match) && !IsGrainOfADish(x.Entry, canonicalName, line) && !LeavesGlutenBesideOats(x.Entry, x.Swap, match, canonicalName, line)
                 && (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFodmapsOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
@@ -140,8 +141,8 @@ public sealed partial class KnowledgeBase
         var onlyHeads = name.Entries.All(name.HeadEntries.Contains);
         return onlyHeads || HasOnlyFlavoursBesideHead(name)
             ? name.HeadEntries
-                .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
-                .SelectMany(e => new[] { e.Key, e.AlternativesOf }.OfType<string>(), (e, key) => (Entry: e, Key: key))
+                .Where(e => (!e.Fruit || MeansTheFruit(e, canonicalName)) && !IsOnlyItsFlavour(e, canonicalName))
+                .SelectMany(e => SwapKeys(e, canonicalName), (e, key) => (Entry: e, Key: key))
                 .DistinctBy(x => x.Key, StringComparer.Ordinal)
                 .SelectMany(x => substitutions.FindAll(x.Key, context).Where(s => !IsForFreedFood(x.Entry, s, line)))
                 .Select(s => onlyHeads ? s : WithoutLactoseOnly(s, name))
@@ -188,9 +189,20 @@ public sealed partial class KnowledgeBase
         return (removed & traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains) != FoodTraits.None;
     }
 
-    /// <summary>"Seitan-Salami" is no meat, so cooked ham is no swap for it, however well its histamine fits.</summary>
+    /// <summary>"Chorizo-Gewürz", "Chorizo-Öl" and "Chorizo-Butter" are no sausage, just as "Chorizogewürz" is none.</summary>
+    /// <remarks>A spice mix named after a meat has lost its meat traits by now, so the form of the entry counts too.</remarks>
+    private static bool IsOnlyItsFlavour(TraitEntry meat, string canonicalName) =>
+        (meat.MeatForm || meat.Contains.HasFlag(FoodTraits.Meat))
+        && FlavouredProduct().Matches(canonicalName).Any(m => TraitMatcher.Fold(m.Groups["meat"].Value).EndsWith(meat.Key, StringComparison.Ordinal));
+
+    [GeneratedRegex(@"(?<meat>\p{L}+)(?:-(?:öl|butter|aroma)\b|[-\s]gewürz)", RegexOptions.IgnoreCase)]
+    private static partial Regex FlavouredProduct();
+
+    /// <summary>
+    /// "Seitan-Salami" and "Salami (vegan)" are no meat, so cooked ham is no swap for them, however well its histamine fits.
+    /// </summary>
     private bool IsMeatForPlantProduct(Substitution swap, TraitMatch line) =>
-        line.Entries.Any(e => e.IsNoMeat)
+        line.Entries.Any(e => e.IsNoMeat || e.Contains.HasFlag(FoodTraits.Meat))
         && !(line.Contains | line.MayContain).HasFlag(FoodTraits.Meat)
         && traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains.HasFlag(FoodTraits.Meat);
 
