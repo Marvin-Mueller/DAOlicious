@@ -7,8 +7,11 @@
         chip?.toggleAttribute('data-instant-just', e.target.checked);
     });
     // Off again once drawn or cut short, so a chip that is hidden and shown again stays still.
+    // A cancel from a chip switched off and on again arrives late, while the new motion already runs: keep that one.
     const settle = e => {
-        if (e.animationName === 'check-draw') e.target.closest('[data-instant-just]')?.removeAttribute('data-instant-just');
+        if (e.animationName !== 'check-draw') return;
+        const restarted = e.type === 'animationcancel' && e.target.getAnimations().some(a => a.animationName === 'check-draw');
+        if (!restarted) e.target.closest('[data-instant-just]')?.removeAttribute('data-instant-just');
     };
     document.addEventListener('animationend', settle);
     document.addEventListener('animationcancel', settle);

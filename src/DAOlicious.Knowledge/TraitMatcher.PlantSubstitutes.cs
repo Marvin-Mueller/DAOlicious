@@ -16,7 +16,7 @@ namespace DAOlicious.Knowledge;
 /// <param name="Words">Only where the word the food stands in ends like one of these ("Hühner<b>brühe</b>"); null = anywhere.</param>
 public sealed record PlantSubstitute(
     FoodTraits Replaces, FoodTraits MayContain, IReadOnlyList<string>? Keys, IReadOnlyList<string> NotKeys,
-    FoodTraits Binders, bool Flavoured, bool Bakes, IReadOnlyList<string>? Words);
+    FoodTraits Binders, bool Flavoured, bool Bakes, IReadOnlyList<string>? Words, IReadOnlyList<string>? WholeWords);
 
 /// <summary>
 /// "Veganer Rahm" holds no milk, but it is made of soy, oats, almonds or something else, and the
@@ -78,7 +78,8 @@ public sealed partial class TraitMatcher
         rule.Words is not { } words || line.WordsAround(match).Any(word =>
         {
             var food = ProductFormEndRegex().Replace(word, string.Empty);
-            return words.Any(w => word.EndsWith(w, StringComparison.Ordinal) || food.EndsWith(w, StringComparison.Ordinal));
+            return words.Any(w => word.EndsWith(w, StringComparison.Ordinal) || food.EndsWith(w, StringComparison.Ordinal))
+                || (rule.WholeWords?.Any(w => w == word || w == food) ?? false);
         });
 
     private static bool HoldsMilk(TraitEntry entry) => (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Milk);
@@ -168,8 +169,8 @@ public sealed partial class TraitMatcher
         }
 
         /// <summary>
-        /// The word the food stands in, and the whole name when it is written in several: "Hühner-Bouillon" and
-        /// "Fisch Sauce" are the stock and the sauce, "Fisch, Sauce" and "Hähnchen Sauce" are not.
+        /// The word the food stands in, and the whole name of a stock or seasoning written in several: "Hühner-Bouillon"
+        /// and "Fisch Sauce" are the stock and the sauce, "Fisch, Sauce" and "Würstchen-Brühe" are not.
         /// </summary>
         public IEnumerable<string> WordsAround((TraitEntry Entry, int End) match)
         {
@@ -179,12 +180,13 @@ public sealed partial class TraitMatcher
 
             // The key may hold several words itself ("fish sauce").
             var start = Text.LastIndexOf(' ', match.End - match.Entry.Key.Length, StringComparison.Ordinal) + 1;
-            if (SpacedStockRegex().Match(Text, start) is { Success: true } spaced
-                && start + spaced.Length <= PartOf(match).To && !Loose.Exists(gap => gap > start && gap < start + spaced.Length))
+            if (StockNameRegex().Match(Text, start) is not { Success: true } stock
+                || start + stock.Length > PartOf(match).To || Loose.Exists(gap => gap > start && gap < start + stock.Length))
             {
-                to = Math.Max(to, WordEnd(Text, start + spaced.Length));
+                yield break;
             }
 
+            to = Math.Max(to, WordEnd(Text, start + stock.Length));
             while (to < Text.Length && Hyphens.Contains(to) && to + 1 != WrittenStart)
             {
                 to = WordEnd(Text, to + 1);
@@ -205,14 +207,20 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"(?<=[\p{L}\p{M}])[-\u2010\u2011](?=\p{L})", RegexOptions.CultureInvariant)]
     private static partial Regex HyphenRegex();
 
+    /// <summary>What a stock is cooked from. A finished product ("Würstchen", "Fleischbällchen") is a food of its own in the broth.</summary>
+    private const string StockBase =
+        "(?:huehner|huhn|haehnchen|poulet|gefluegel|puten?|truthahn|enten?|gaense|gans|rinds?|rinder|ochsen|kalbs?|lamm|schweine?|schweins|wild|kaninchen"
+        + "|fleisch|knochen|fisch|krebs|krustentier|hummer|garnelen|shrimps?|krabben|muschel)(?: ?(?:fleisch|knochen))?";
+
     /// <summary>
-    /// Stocks and sauces written with a space. Only these pairs: other words side by side may be two foods.
+    /// The start of a stock, sauce or paste name written with a hyphen or a space. Only these pairs: other
+    /// words side by side may be two foods.
     /// </summary>
     [GeneratedRegex(
-        @"\G(?:(?:huehner|gefluegel|puten|enten|gaense|rinder|rinds|rindfleisch|kalbs|schweine|schweins|wild|fleisch|knochen|fisch|krebs|krustentier|hummer)"
-        + " (?:kraft)?(?:brueh|bouillon|fond|schmalz|glace)|(?:fisch|fish|austern|oyster) (?:sauce|sosse)|braten (?:sauce|sosse|saft|fond)|(?:garnelen|shrimp) paste)",
+        $@"\G(?:{StockBase} ?(?:kraft ?)?(?:brueh|bouillon|fond|schmalz|glace)|(?:fisch|fish|austern|oyster) (?:sauce|sosse)"
+        + $"|(?:{StockBase} ?)?braten ?(?:sauce|sosse|saft|fond)|(?:garnelen|krabben|shrimps?|sardellen|anchovi?s?|anchovy) paste)",
         RegexOptions.CultureInvariant)]
-    private static partial Regex SpacedStockRegex();
+    private static partial Regex StockNameRegex();
 
     /// <summary>Endings that keep the food what it is: "Hühnerbrüh<b>würfel</b>", "Bouillon<b>pulver</b>".</summary>
     [GeneratedRegex("(?:n|s|pulver|wuerfeli?|granulat|konzentrat|paste)$", RegexOptions.CultureInvariant)]

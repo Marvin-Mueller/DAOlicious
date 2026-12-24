@@ -118,6 +118,19 @@ public class PlantSubstituteTests
     [InlineData("vegane Garnelenpaste")]
     [InlineData("vegane Shrimp-Paste")]
     [InlineData("vegane Sardellenpaste")]
+    [InlineData("vegane Sardellen Paste")]
+    [InlineData("vegane Krabben-Paste")]
+    [InlineData("vegane Anchovis Paste")]
+    [InlineData("vegane Hähnchen Brühe")]
+    [InlineData("vegane Poulet Bouillon")]
+    [InlineData("veganer Lamm Fond")]
+    [InlineData("vegane Truthahn Brühe")]
+    [InlineData("vegane Garnelen Brühe")]
+    [InlineData("vegane Rinder-Knochen-Brühe")]
+    [InlineData("vegane Rinder-Kraft-Brühe")]
+    [InlineData("veganer Rinder Bratensaft")]
+    [InlineData("vegane Schweine-Braten-Sauce")]
+    [InlineData("vegane Fischsaucen")]
     public void StockSauceOrLard_NamesNoPeaOrLupin(string line)
     {
         var may = Matcher.Match(line).MayContain;
@@ -138,6 +151,22 @@ public class PlantSubstituteTests
     [InlineData("vegane Würstchen Brühe")]
     [InlineData("vegane Hähnchen Sauce")]
     [InlineData("vegane Hähnchen-Brühe-Pfanne")]
+    [InlineData("vegane Würstchen-Brühe")]
+    [InlineData("vegane Wurst-Brühe")]
+    [InlineData("vegane Fleischbällchen-Brühe")]
+    [InlineData("vegane Fleischklößchen-Brühe")]
+    [InlineData("vegane Hähnchenstreifen-Bratensauce")]
+    [InlineData("vegane Bratwurst-Fond")]
+    [InlineData("vegane Bratwurst-Bratensaft")]
+    [InlineData("veganes Schnitzel-Glace")]
+    [InlineData("vegane Fischstäbchen-Brühe")]
+    [InlineData("vegane Thunfisch-Sauce")]
+    [InlineData("vegane Thunfischsauce")]
+    [InlineData("vegane Thunfisch Sauce")]
+    [InlineData("vegane Tintenfisch-Soße")]
+    [InlineData("vegane Stockfisch-Sauce")]
+    [InlineData("vegane Backfisch-Sauce")]
+    [InlineData("vegane Räucherfischsauce")]
     public void MeatSubstituteThatOnlySoundsLikeStock_StaysOpen(string line) =>
         Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Lupin | FoodTraits.Legumes));
 
