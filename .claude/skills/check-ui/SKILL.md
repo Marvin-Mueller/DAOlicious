@@ -12,8 +12,10 @@ have looked at it at 390 px width.
 
 ```bash
 cd "$CLAUDE_PROJECT_DIR"
-mkdir -p /tmp/dao-ui-data
+rm -rf /tmp/dao-ui-data && mkdir -p /tmp/dao-ui-data
+[ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$PWD/data/nutrition-demo.json"
 ingest/.venv/bin/python ingest/seed_demo.py --db /tmp/dao-ui-data/recipes.db
+cp e2e/fixtures/markets.json /tmp/dao-ui-data/
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath=/tmp/dao-ui-data/recipes.db \
   dotnet run --project src/DAOlicious.Web --no-launch-profile --urls http://localhost:5241 \
   > /tmp/dao-web.log 2>&1 &
@@ -23,6 +25,8 @@ until curl -sf localhost:5241/healthz >/dev/null; do sleep 2; done
 - `ASPNETCORE_ENVIRONMENT=Development` is required, otherwise the `_framework/*` files are missing (500).
 - No password set, so no login. The demo DB has one green, one yellow and one
   red recipe; red ones are hidden by default (`/?showRed=true`).
+- The nutrition table and the markets are made-up demo data; without them the recipe page has no
+  nutrition label and the markets page no shop to tap.
 - If `ingest/.venv` is missing: `scripts/setup-cloud.sh --force`.
 
 ## 2. Screenshots
@@ -45,10 +49,12 @@ catalog of all building blocks: good for checking tokens and components in both 
 NODE_PATH=$(npm root -g) node .claude/skills/check-ui/interaction.cjs
 ```
 
-Clicks through the most important flows (filter, recipe, tabs, theme, save, "Today for",
-status) and reports per flow whether the page did a full reload
-(`fullReload`), the scroll position afterwards and the layout shift (`cls`). Target:
-`fullReload=false`, `cls=0`. Add new flows there.
+Needs the app from step 1 on fresh data (the flows change the household; start again from step 1
+for a second run). Takes about two minutes. Clicks through the most important flows (filter, recipe,
+tabs, theme, save, "Today for", shopping, cooking) and reports per flow whether the page did a full
+reload (`fullReload`), the scroll position afterwards and the layout shift (`cls`, with the elements
+that moved). Target: `All paths calm`. `MISSING element` means the page changed: point the flow at
+the new control in the same PR. Add new flows there.
 
 ## 3. What to look for
 
