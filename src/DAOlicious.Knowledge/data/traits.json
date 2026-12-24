@@ -918,8 +918,8 @@
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"], "may": ["Wheat"],
       "alternatives": [ { "toDisplay": "Glutenfreies Bier", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Löst nur das Gluten, der Alkohol bleibt." } ] },
     // Brewer's yeast is sold dried: no alcohol is left, but it grew in the malt and is not free of gluten.
-    { "key": "bierhefe",    "match": "part",   "contains": ["Gluten"], "may": ["Wheat"], "note": "Brewer's yeast, no beer [BNA]", "alternativesOf": "hefeflocke" },
-    { "key": "bierhefeflocke", "match": "part", "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "hefeflocke" },
+    // BorrowedNames.cs reads "Bierhefe" as this name, but only where it is the yeast and no beer or dough.
+    { "key": "brauhefe",    "match": "part",   "contains": ["Gluten"], "may": ["Wheat"], "note": "Brewer's yeast, no beer [BNA]", "alternativesOf": "hefeflocke" },
     { "key": "pils", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsner", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsener", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
@@ -3080,6 +3080,9 @@
     // "heatLabile" names the kinds cooking removes; the default is heat stable, so carrot, soy,
     // celery and the umbellifer spices stay flagged when cooked (stage 2 uses it).
     { "key": "karotte",     "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
+    // "Karottenlachs" and "Karotten-Gravlax" (BorrowedNames.cs): the marinade is often made with soy sauce.
+    { "key": "karottenbeize", "match": "part", "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "may": ["Soy", "Gluten", "Wheat", "Nickel"], "note": "Carrot cured like salmon [BNA]",
+      "alternatives": [ { "toDisplay": "Karotten, ohne Sojasauce mariniert", "toCanonical": "karotte", "context": "Any", "quality": "Equivalent", "fixes": ["Soy", "Gluten", "Wheat", "Nickel"], "note": "Selbst beizen, zum Beispiel mit Öl, Salz und Dill." } ] },
     { "key": "ochsenherzkarotte", "match": "part", "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "note": "Short, thick carrot, no tomato" },
     { "key": "ochsenherz karotte", "match": "part", "together": true, "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
     { "key": "moehre",      "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
@@ -3525,6 +3528,7 @@
     { "key": "paradeiser", "match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "note": "Austrian word for tomato", "alternativesOf": "tomate", "heatLabile": ["GrassPollenFoods"] },
     { "key": "pico de gallo", "match": "word", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "salsadip", "match": "part", "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tomaetchen",  "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "alternativesOf": "tomate" },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "pomodor",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "passata",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],

@@ -9,7 +9,7 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 internal static partial class BorrowedNames
 {
-    /// <summary>What a carrot cured like salmon reads as: the carrot, in a marinade nobody rated.</summary>
+    /// <summary>What a carrot cured like salmon reads as: the carrot in its marinade, an entry of its own in traits.json.</summary>
     private const string CuredCarrot = "karottenbeize";
 
     /// <summary>
@@ -19,8 +19,25 @@ internal static partial class BorrowedNames
     [GeneratedRegex(@"(?<nut>erdnu(?:ss|ß))(?:-butter(?!\p{L})|\x20butter(?!\p{L}|-|\x20(?-i:\p{Lu})))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PeanutButter();
 
-    [GeneratedRegex(@"(?<front>kakao)-(?<food>butter)(?![\p{L}-])|(?<front>bier)-(?<food>hefe)(?!teig|geb(?:ä|ae)ck)|(?<front>ochsenherz)-(?<food>kohl)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// With a space only the cabbage is one food for sure: "Kakao Butter" may be cocoa and butter, so its milk stays,
+    /// although the shelf (borrowed_names.py) reads one food.
+    /// </summary>
+    [GeneratedRegex(@"(?<front>kakao)-(?<food>butter)(?![\p{L}-])|(?<front>ochsenherz)[-\x20](?<food>kohl)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HyphenatedFood();
+
+    /// <summary>What brewer's yeast reads as, so that the entry "bier" does not see it.</summary>
+    private const string BrewersYeast = "brauhefe";
+
+    /// <summary>
+    /// The yeast alone or in the forms it is sold in. In front of any other word the beer stays, in every spelling:
+    /// "Bierhefeweizen" is a beer, and a "Bier-Hefe-Teig" is made with it. "Bier Hefe" may be two foods. An extract
+    /// is rated like any yeast extract.
+    /// </summary>
+    [GeneratedRegex(
+        @"bier-?hefe(?:(?:[-\x20]?(?:flocken?|tabletten?|pulver)|(?<extract>[-\x20]?extra[kc]t))(?![\p{L}-])|(?![\p{L}-]|\x20\p{L}*(?:teig|brote?|br(?:ö|oe)tchen|weizen|z(?:o|ö|oe)pfe?|kuchen|geb(?:ä|ae)ck|kr(?:a|ä|ae)nze?|kn(?:ö|oe)del|fladen)(?!\p{L})))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BrewersYeastName();
 
     /// <summary>
     /// "Kirsch" alone is the spirit, and a cake, a cream or a chocolate named after it often holds it. These foods
@@ -40,9 +57,12 @@ internal static partial class BorrowedNames
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex CarrotSalmon();
 
-    /// <summary>"Ochsenherz" next to the word tomato is its variety; alone it may be the heart of an ox.</summary>
+    /// <summary>
+    /// "Ochsenherz" alone may be the heart of an ox. In front of the word tomato, or behind it in the same food, it is
+    /// the variety: "Tomaten (z. B. Roma oder Ochsenherz)". Behind "und" or "mit" it may be a second food again.
+    /// </summary>
     [GeneratedRegex(
-        @"(?<!\p{L})ochsenherz(?:en)?[-\x20]?(?=(?:fleisch)?tomaten?(?!\p{L}))|(?<=(?<!\p{L})tomaten?(?:,?\x20|,?\x20?\(?(?:(?:z\.?\x20?b\.?|sorte|am\x20besten)\x20)?))ochsenherz(?![\p{L}-])",
+        @"(?<!\p{L})ochsenherz(?:en)?[-\x20]?(?=(?:fleisch)?tom(?:at|ät|aet))|(?<!\p{L})ochsenherz(?:en)?(?![\p{L}-])(?<=tomaten?(?!\p{L})(?:(?!\x20(?:und|mit|plus|sowie|in)\x20)[^+&;\d]){1,40}?ochsenherz(?:en)?)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TomatoVariety();
 
@@ -52,19 +72,21 @@ internal static partial class BorrowedNames
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NutButter();
 
-    /// <summary>Flakes, tablets and powder are the dried yeast itself; an extract is rated like any yeast extract.</summary>
-    [GeneratedRegex(@"bierhefe-?(?:(?:flocken?|tabletten?|pulver)(?!\p{L})|(?<extract>extrakt))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex BrewersYeastProduct();
-
-    public static string Respell(string text) =>
-        TomatoVariety().Replace(CarrotSalmon().Replace(CherryFood().Replace(HyphenatedFood().Replace(PeanutButter().Replace(
-            text, "${nut}butter"), "${front}${food}"), "kirsch"), CuredCarrot), string.Empty);
+    public static string Respell(string text)
+    {
+        text = PeanutButter().Replace(text, "${nut}butter");
+        text = HyphenatedFood().Replace(text, "${front}${food}");
+        text = BrewersYeastName().Replace(text, m => m.Groups["extract"].Success ? BrewersYeast + "extrakt" : BrewersYeast);
+        text = CherryFood().Replace(text, "kirsch");
+        text = CarrotSalmon().Replace(text, CuredCarrot);
+        return TomatoVariety().Replace(text, string.Empty);
+    }
 
     /// <summary>The name as the histamine list knows it: a nut butter is rated as the nut, not as butter.</summary>
     public static string AsListed(string name) =>
-        BrewersYeastProduct().Replace(
-            NutButter().Replace(
+        NutButter().Replace(
                 Respell(TraitMatcher.WithPlainHyphens(name)),
-                m => m.Groups["paste"].Success ? m.Groups["paste"].Value + "mus" : m.Groups["nut"].Value),
-            m => m.Groups["extract"].Success ? "hefeextrakt" : "bierhefe");
+                m => m.Groups["paste"].Success ? m.Groups["paste"].Value + "mus" : m.Groups["nut"].Value)
+            .Replace(BrewersYeast + "extrakt", "hefeextrakt", StringComparison.Ordinal)
+            .Replace(BrewersYeast, "bierhefe", StringComparison.Ordinal);
 }

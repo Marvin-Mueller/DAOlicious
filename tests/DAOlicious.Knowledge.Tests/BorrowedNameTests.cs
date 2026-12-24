@@ -27,6 +27,9 @@ public class BorrowedNameTests
     [InlineData("Karottenräucherlachs", "Karottenlachs")]
     [InlineData("Ochsenherz-Tomaten", "Tomaten")]
     [InlineData("Ochsenherz-Kohl", "Ochsenherzkohl")]
+    [InlineData("Ochsenherz Kohl", "Ochsenherzkohl")]
+    [InlineData("Bier-Hefe-Flocken", "Bierhefe")]
+    [InlineData("Bierhefe-Tabletten", "Bierhefe")]
     [InlineData("Schoko-Linsen-Plätzchen", "Schokolinsenplätzchen")]
     public void EverySpelling_IsTheSameFood(string name, string expected) => Assert.Equal(Rating(expected), Rating(name));
 
@@ -58,6 +61,17 @@ public class BorrowedNameTests
     [InlineData("Walnuss-Butter", FoodTraits.Walnut | FoodTraits.Milk)]
     [InlineData("Bierhefe", FoodTraits.Gluten)]
     [InlineData("Bier, Hefe", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bier Hefe", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefeweizen", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bier-Hefeweizen", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe Weizen", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bier-Hefezopf", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bier-Hefe-Brot", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefeteig", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe-Teig", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe Teig", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bier-Hefe-Teig", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Kakao Butter", FoodTraits.Milk)]
     [InlineData("Kirsch, Essig", FoodTraits.Alcohol)]
     [InlineData("Zuger Kirsch-Torte", FoodTraits.Alcohol)]
     [InlineData("Kirsch-Likör", FoodTraits.Alcohol)]
@@ -74,6 +88,46 @@ public class BorrowedNameTests
     [Fact]
     public void Ochsenherz_MayBeMeat() =>
         Assert.True(Matcher.Match("Ochsenherz", "1 Ochsenherz").MayContain.HasFlag(FoodTraits.Meat | FoodTraits.MammalMeat));
+
+    [Theory]
+    [InlineData("Ochsenherztomatensauce")]
+    [InlineData("Ochsenherztomatensalat")]
+    [InlineData("Ochsenherztomatenscheiben")]
+    [InlineData("Ochsenherztomätchen")]
+    [InlineData("Fleischtomaten Ochsenherz")]
+    [InlineData("Fleischtomaten, z.B. Ochsenherz")]
+    [InlineData("Fleischtomaten (z. B. Ochsenherz)")]
+    [InlineData("Cocktailtomaten (z.B. Ochsenherz)")]
+    [InlineData("Strauchtomaten oder Ochsenherz")]
+    [InlineData("Tomaten (Sorte: Ochsenherz)")]
+    [InlineData("Tomaten der Sorte Ochsenherz")]
+    [InlineData("Tomaten \"Ochsenherz\"")]
+    [InlineData("Tomaten (z.B. Roma oder Ochsenherz)")]
+    public void OchsenherzNamedWithTheTomato_IsTheTomato(string line)
+    {
+        var match = Matcher.Match(line, "2 " + line);
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.Nightshades));
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Meat | FoodTraits.MammalMeat));
+    }
+
+    [Theory]
+    [InlineData("Tomaten und Ochsenherz")]
+    [InlineData("Tomatensauce mit Ochsenherz")]
+    [InlineData("Ochsenherz in Tomatensauce")]
+    public void OchsenherzNextToATomato_MayBeMeat(string line) =>
+        Assert.True(Matcher.Match(line, line).MayContain.HasFlag(FoodTraits.Meat));
+
+    [Theory]
+    [InlineData("Karottenlachs")]
+    [InlineData("Karotten-Gravlax")]
+    public void CuredCarrot_MayHoldSoySauce(string name)
+    {
+        var match = Matcher.Match(name, "200 g " + name);
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.BirchPollenFoods));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Wheat));
+    }
 
     [Theory]
     [InlineData("Karottenlachs")]
