@@ -78,9 +78,10 @@ thread's last PR is merged; the idea agent then drops what the thread already di
 the slug out of this list for the rest.
 
 - **What can I eat?** (`food-overview-fit`): #1113, waits for its review.
-- Seven more big features the maintainer chose on 2026-12-24, and the new add-recipe sheet, each with one open
-  PR: cooking for us (#1114), a relative's voice (#1115), printed cookbook (#1116), culinary journey (#1117),
+- Six more big features the maintainer chose on 2026-12-24, and the new add-recipe sheet, each with one open
+  PR: cooking for us (#1114), a relative's voice (#1115), culinary journey (#1117),
   recipes found at night (#1118), cook together (#1119), bring back a missed dish (#1120), add a recipe (#1112).
+- `printed-cookbook`: the favourites as a printed book (`/cookbook`, `docs/features/printed-cookbook.md`).
 
 ## Core track (about 70 % of the feature work)
 
