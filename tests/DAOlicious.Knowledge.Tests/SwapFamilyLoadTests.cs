@@ -14,7 +14,7 @@ public class SwapFamilyLoadTests
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
 
     private const FoodTraits Pollen =
-        FoodTraits.BirchPollenFoods | FoodTraits.GrassPollenFoods | FoodTraits.MugwortPollenFoods;
+        FoodTraits.BirchPollenFoods | FoodTraits.GrassPollenFoods | FoodTraits.MugwortPollenFoods | FoodTraits.RagweedPollenFoods;
 
     private const FoodTraits Watched = Fodmap.Traits | Pollen;
 

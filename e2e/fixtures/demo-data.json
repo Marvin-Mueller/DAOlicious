@@ -236,6 +236,7 @@
       "Lentil",
       "Chickpea",
       "Bean",
+      "RagweedPollenFoods",
       "Legumes",
       "Nightshades",
       "BirchPollenFoods",
@@ -253,6 +254,7 @@
      "gap": "histamine",
      "heat": "unknown",
      "heat_labile": [
+      "RagweedPollenFoods",
       "GrassPollenFoods"
      ]
     },
@@ -2236,6 +2238,29 @@
      "grams": 125
     },
     {
+     "display_name": "Gemüse (alle übrigen, frisch oder tiefgekühlt)",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "RagweedPollenFoods"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "gemüse allgemein",
+     "display_names": {
+      "en": "Vegetables (all others, fresh or frozen)",
+      "es": "Verduras (las demás, frescas o congeladas)"
+     },
+     "heat": "unknown",
+     "heat_labile": [
+      "RagweedPollenFoods"
+     ]
+    },
+    {
      "display_name": "Crème fraîche",
      "role": "supporting",
      "histamine_class": "Uncertain",
@@ -2552,7 +2577,7 @@
        0.2,
        120.0
       ],
-      "flag": 1,
+      "flag": 2,
       "swaps": [
        [
         435.0,
@@ -2594,7 +2619,7 @@
        0.0,
        0.8
       ],
-      "flag": 2,
+      "flag": 3,
       "swaps": [
        null
       ]
