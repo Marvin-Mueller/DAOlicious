@@ -84,7 +84,8 @@ playbook it needs:
   `ci.yml`, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
-  `prod-access.md`) plus `scripts/run-budget.sh` and `scripts/auto-triage.py`.
+  `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/auto-triage.py` and the
+  scripts of the deploy (`scripts/newer-deploy.sh`, `scripts/memory-check.py`).
 - Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data
   changes or a product choice only the maintainer can make (label `auto:needs-human`).
 - **No round limit:** a PR gets correction rounds, without asking, until the review passes.
@@ -136,8 +137,8 @@ only act on work from the trusted circle:
   Review findings (marker `<!-- auto-review`) only count when the comment comes from
   `Marvin-Mueller`.
 - **CI for outsiders:** the repo settings require "Require approval for all external
-  contributors"; workflows run with `permissions: contents: read`, secrets exist only in
-  the deploy on `master`.
+  contributors"; workflows run with `permissions: contents: read` (the few that need
+  more name it in their file), pull requests from forks get no secrets.
 
 
 ## Pausing
