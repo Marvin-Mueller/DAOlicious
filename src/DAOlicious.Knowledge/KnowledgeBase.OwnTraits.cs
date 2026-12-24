@@ -9,9 +9,6 @@ public sealed partial class KnowledgeBase
     /// <summary>Traits with a rule of their own for the rest of the line (grain, nickel, pollen).</summary>
     private const FoodTraits SettledElsewhere = GrainTraits | FoodTraits.Nickel | PollenKinds.All;
 
-    /// <summary>Words of the longest food an entry names ("Schmalz vom Schwein").</summary>
-    private const int LongestFoodName = 3;
-
     /// <summary>
     /// A swap replaces one food of the line, and another one keeps what it brings or may bring: coconut aminos for
     /// the soy sauce of "Sojasauce mit Tofu" leave the soy of the tofu. A food that takes the same swap is replaced
@@ -25,11 +22,8 @@ public sealed partial class KnowledgeBase
             return swap;
         }
 
-        var inName = foods.Count > 0 ? foods : [new LineFood(canonicalName, canonicalName)];
-        if (FoodLeftOutOfName(source, inName, line) is { } leftOut)
-        {
-            foods = [.. inName, leftOut];
-        }
+        List<LineFood> inName = [.. (foods.Count > 0 ? foods : [new LineFood(canonicalName, canonicalName)]).SelectMany(AtPlaceWords)];
+        foods = [.. inName, .. FoodsLeftOutOfName(source, inName, line)];
 
         if (foods.Count < 2)
         {
@@ -68,22 +62,77 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// "500 g Hackfleisch, 2 EL Schmalz" and "Rehrücken (mit Schinken umwickelt)": the name keeps the meat only, but the swap is
-    /// for the food it left out. Null when the name holds that food, or when the line does not spell it as the entry does.
+    /// "500 g Hackfleisch, 2 EL Schmalz" and "Schinken (mit Leber gefüllt)": the name keeps one food only, but the swap for either
+    /// leaves the other in the dish. The fat a food is fried in goes with the food, so only a swap for the fat itself lists it.
     /// </summary>
-    private LineFood? FoodLeftOutOfName(TraitEntry source, List<LineFood> inName, string line)
+    private List<LineFood> FoodsLeftOutOfName(TraitEntry source, List<LineFood> inName, string line)
     {
-        if (inName.Exists(f => traits.Match(f.Name).Entries.Any(e => e.Key == source.Key)))
+        var named = inName.SelectMany(f => traits.Match(f.Name).Entries).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+        var found = new List<LineFood>();
+        line = PartsNotInTheDish().Replace(line, string.Empty);
+        foreach (var part in WrittenParts(line))
         {
-            return null;
+            var entries = traits.Match(part).Entries;
+            var isNew = entries.Any(e => !named.Contains(e.Key));
+            var isTheFat = entries.All(e => FatWord().IsMatch(e.Key)) && entries.All(e => e.Key != source.Key);
+            if (isNew && !isTheFat && !(OnlyNamesAnimal(part, ofMeat: false) && BringsNoFoodOfItsOwn(part, line)))
+            {
+                found.Add(new LineFood(part, part));
+            }
         }
 
-        var words = Word().Matches(line).Select(m => m.Value).ToList();
-        var written = Enumerable.Range(1, LongestFoodName)
-            .SelectMany(length => Enumerable.Range(0, Math.Max(0, words.Count - length + 1)).Select(at => string.Join(' ', words.Skip(at).Take(length))))
-            .FirstOrDefault(name => traits.Match(name).HeadEntries.Any(e => e.Key == source.Key));
-        return written is null ? null : new LineFood(written, written);
+        return found;
     }
+
+    /// <summary>"Rehrücken - Schmalz" and "Rindsleber auf Schinken" are one name to the parser and two foods to a swap.</summary>
+    private static IEnumerable<LineFood> AtPlaceWords(LineFood food) =>
+        PlaceWords().Split(food.Name) is { Length: > 1 } parts ? parts.Where(p => p.Length > 0).Select(p => new LineFood(p, p)) : [food];
+
+    [GeneratedRegex(@"\s+(?:[-–—]|auf|an|unter|neben)\s+|\s*[;\[\]]\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PlaceWords();
+
+    /// <summary>The line cut at everything that may put a second food next to the first.</summary>
+    private IEnumerable<string> WrittenParts(string line) =>
+        line.Split([',', ';', '(', ')', '[', ']', ':', '/'])
+            .SelectMany(clause => BetweenFoods().Split(clause))
+            .Select(FoodWordsOf)
+            .Where(part => part.Length > 0);
+
+    /// <summary>"EL Schmalz zum Anbraten" and "Leber gefüllt": from the first to the last word that names a food.</summary>
+    private string FoodWordsOf(string part)
+    {
+        // "in Schmalz angebraten" names no roast, though "braten" ends its last word.
+        var food = PreparationWords.Split(PurposeBehind().Replace(part, string.Empty)).Food;
+        var words = Word().Matches(food).Select(m => m.Value).ToList();
+        HashSet<string> KeysOf(IEnumerable<string> of)
+        {
+            return [.. traits.Match(string.Join(' ', of)).Entries.Select(e => e.Key)];
+        }
+
+        var whole = KeysOf(words);
+        while (words.Count > 1 && whole.SetEquals(KeysOf(words.Skip(1))))
+        {
+            words.RemoveAt(0);
+        }
+
+        while (words.Count > 1 && whole.SetEquals(KeysOf(words.SkipLast(1))))
+        {
+            words.RemoveAt(words.Count - 1);
+        }
+
+        return whole.Count == 0 ? string.Empty : string.Join(' ', words);
+    }
+
+    /// <summary>Also "Frischkäse (Doppelrahmstufe)", "Butter (enthält Milch)", "Brot (milchfrei)" and the "z. B." that names a kind.</summary>
+    [GeneratedRegex("""
+        (?<!\p{L})(?:
+            (?:ohne|statt|anstatt|anstelle|oder|bzw\.?|alternativ|ersatzweise|wahlweise|für|fürs|enthält|zu[mr]\s+\p{L}+\s+vo[mn])(?!\p{L})[^,;()]*
+          | z\.\s?B\.\s* | zum\s+Beispiel\s* | \p{L}*stufe(?!\p{L}) | \p{L}{2,}frei(?:e[mnrs]?)?(?!\p{L}))
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex PartsNotInTheDish();
+
+    [GeneratedRegex(@"\s[-–—]\s|\d+|[&+]|(?<!\p{L})(?:und|mit|plus|sowie|samt|nebst|inkl|inklusive|dazu|in|im|auf|an|unter|über|neben|aus|vom|von)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BetweenFoods();
 
     /// <summary>
     /// What a food of the line brings or may bring to it: nothing the line takes out of it ("Brot (milchfrei) mit

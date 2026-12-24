@@ -69,6 +69,31 @@ public class OwnTraitSwapTests
     [InlineData("rindsleber", "Rindsleber (in Schmalz gebraten)", FoodTraits.Meat)]
     [InlineData("mozzarella", "Mozzarella (in Butter gebraten)", FoodTraits.Milk)]
     [InlineData("rehrücken", "Rehrücken (mit Rinder Filet gefüllt)", FoodTraits.Meat)]
+    [InlineData("lammgigot", "Lammgigot, mit Salami gespickt", FoodTraits.Meat)]
+    // The other way round: the name keeps the food to swap and drops the other one.
+    [InlineData("schmalz", "2 EL Schmalz, 500 g Rindsleber", FoodTraits.Meat)]
+    [InlineData("rindsleber", "500 g Rindsleber, 2 EL Schmalz", FoodTraits.Meat)]
+    [InlineData("schinken", "100 g Schinken, 500 g Rindsleber", FoodTraits.Meat)]
+    [InlineData("rindsleber und schinken", "500 g Rindsleber, 100 g Schinken", FoodTraits.Meat)]
+    [InlineData("schinken", "Schinken (mit Leber gefüllt)", FoodTraits.Meat)]
+    [InlineData("schinken", "Schinken, Coppa", FoodTraits.Meat)]
+    [InlineData("coppa und schinken", "Coppa, Schinken", FoodTraits.Meat)]
+    [InlineData("salami", "Salami, Landjäger", FoodTraits.Meat)]
+    [InlineData("landjäger und salami", "Landjäger, Salami", FoodTraits.Meat)]
+    [InlineData("salami", "Salami, Coppa", FoodTraits.Meat)]
+    [InlineData("rindsfilet", "Rindsfilet, Entenleber", FoodTraits.Meat)]
+    [InlineData("entenleber und rindsfilet", "Entenleber, Rindsfilet", FoodTraits.Meat)]
+    [InlineData("rindsfilet", "Rindsfilet (mit Gänseleber)", FoodTraits.Meat)]
+    [InlineData("lammfleisch", "Lammfleisch, Lammleber", FoodTraits.Meat)]
+    [InlineData("lammleber und lammfleisch", "Lammleber, Lammfleisch", FoodTraits.Meat)]
+    [InlineData("schweinsragout", "Schweinsragout (mit Leber)", FoodTraits.Meat)]
+    [InlineData("speck", "Speck, Rindsleber", FoodTraits.Meat)]
+    // The name keeps both foods as one.
+    [InlineData("rehrücken - schmalz", "Rehrücken - Schmalz", FoodTraits.Meat)]
+    [InlineData("schmalz - rehrücken", "Schmalz - Rehrücken", FoodTraits.Meat)]
+    [InlineData("rehrücken – schmalz", "Rehrücken – Schmalz zum Anbraten", FoodTraits.Meat)]
+    [InlineData("rindsleber auf schinken", "Rindsleber auf Schinken", FoodTraits.Meat)]
+    [InlineData("schinken auf rindsleber", "Schinken auf Rindsleber", FoodTraits.Meat)]
     public void ASwapForAFoodTheNameLeavesOut_KeepsTheNamedOne(string canonical, string raw, FoodTraits avoided) =>
         Assert.Null(ChosenFor(canonical, raw, avoided));
 
@@ -77,7 +102,6 @@ public class OwnTraitSwapTests
     [InlineData("rindfleisch", "Rindfleisch (in Schmalz angebraten)", "Fester Tofu")]
     [InlineData("rindfleisch", "500 g Rindfleisch, in Schmalz angebraten", "Fester Tofu")]
     [InlineData("lammgigot", "Lammgigot (in Schmalz angebraten)", "Fester Tofu")]
-    [InlineData("lammgigot", "Lammgigot, mit Salami gespickt", "Fester Tofu")]
     [InlineData("kartoffel", "Kartoffeln, in Schmalz gebraten", "Kokosfett")]
     [InlineData("kohl", "Kohl (in Entenfett geschmort)", "Kokosfett")]
     public void AFoodTheNameLeavesOut_KeepsTheSwapOfTheMeat(string canonical, string raw, string expected) =>
@@ -89,6 +113,16 @@ public class OwnTraitSwapTests
     [InlineData("fett", "Fett, z. B. Schmalz", FoodTraits.Meat)]
     [InlineData("schinken", "Schinken (Kochschinken)", FoodTraits.Meat)]
     [InlineData("käse", "Käse (Gouda)", FoodTraits.AnimalRennet)]
+    [InlineData("schinken", "Schinken (Prosciutto)", FoodTraits.Meat)]
+    [InlineData("schinken", "Schinken (vom Schwein)", FoodTraits.Meat)]
+    [InlineData("fett", "Fett (Schmalz)", FoodTraits.Meat)]
+    [InlineData("wurst", "Wurst (Salami)", FoodTraits.Meat)]
+    [InlineData("ente", "Ente (Entenbrust)", FoodTraits.Meat)]
+    [InlineData("gulasch", "Gulasch (z. B. vom Rind)", FoodTraits.Meat)]
+    // Words in the line that name no second food.
+    [InlineData("frischkäse", "Frischkäse (Doppelrahmstufe)", FoodTraits.Milk)]
+    [InlineData("frischkäse", "Frischkäse (enthält Milch)", FoodTraits.Milk)]
+    [InlineData("rinderbrühe", "Rinderbrühe, zum Braten von Fleisch", FoodTraits.Meat)]
     public void AKindTheNameLeavesOut_KeepsItsSwap(string canonical, string raw, FoodTraits avoided) =>
         Assert.NotNull(ChosenFor(canonical, raw, avoided));
 
