@@ -41,7 +41,7 @@ _PARTICIPLES = """
     gebräunt gesiebt gestossen gestoßen geknackt gehäckselt gemörsert gereift eingelegt
     geräuchert mariniert gefüllt gebrochen gerollt ausgerollt ausgewallt geformt gedreht
     entfernt getrennt gereinigt ausgekratzt herausgekratzt zerteilt aufbewahrt bestäubt
-    sonnengetrocknet durchgepresst frischgepresst geachtelt gedrittelt feingewürfelt grobgewürfelt
+    durchgepresst frischgepresst geachtelt gedrittelt feingewürfelt grobgewürfelt
     feingemahlen grobgemahlen frischgemahlen dünngeschnitten eingeschnitten ausgehöhlt abgeschält
     abgeschreckt angedrückt ausgedrückt ausgespült gewässert gebürstet geschrotet pariert angetaut
     temperiert vorgewärmt aufgekocht aufgeschäumt überbrüht abgebrüht
@@ -66,6 +66,13 @@ DEGREE = r"(?:sehr|extra|leicht|besonders)"
 # Not every "-es": "gehacktes" and "geräuchertes" alone are meat.
 _PARTICIPLE_RE = re.compile(
     rf"(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrm]?)?|(?:{'|'.join(_NEVER_A_FOOD.split())})es"
+)
+# Words for a way of keeping food. Kept fish or meat is another food than the fresh one, so a word
+# like "kaltgeräuchert" is never just dropped.
+PRESERVED_RE = re.compile(
+    r"räucher|raeucher|trockne|dörr|doerr|schwefel|gereift|ferment|gegoren|vergoren|salz|sauer|säuer(?!lich)|marinier|beizt|pökel"
+    r"|eingelegt|eingemacht|konserv",
+    re.IGNORECASE,
 )
 _ADVERBS = """
     sehr extra leicht etwas eher nicht zu davon dazu evtl eventuell ca und oder längs quer

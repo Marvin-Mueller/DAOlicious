@@ -12,7 +12,7 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.departments import OTHER, department_of
-from daolicious_ingest.describing_words import only_describes
+from daolicious_ingest.describing_words import PRESERVED_RE, only_describes
 from daolicious_ingest.either_or import (
     NOT_A_FOOD,
     STATE_WORDS,
@@ -119,6 +119,8 @@ _KINDS_BEHIND_TEXT: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
         re.compile(rf"{_MEAT_CUT}|gehacktes|entrec[oô]te|medaillon|roulade|roastbeef|ossobuco"),
         frozenset({"kalb", "lamm", "rind", "schwein"}),
     ),
+    # ``form_in_front`` knows these dried, so the note may go; behind any other food it is a gap.
+    (re.compile(r"tomate|feige|dattel|pflaume|zwetschge"), frozenset({"sonnengetrocknet"})),
 )
 _KINDS_BEHIND_NAME: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
     (
@@ -262,7 +264,10 @@ class _Foods:
         if before_comma and not is_note:
             # A note needs a food and a comma in front of it, so whatever stands first is a food.
             if not name or _only_describes(piece) or _ONLY_PURPOSE_RE.fullmatch(piece):
-                self._opens_with_a_state |= _only_describes(piece)
+                # "geräucherte, feine forelle" is no fresh trout, so there the gap stays.
+                self._opens_with_a_state |= _only_describes(piece) and not PRESERVED_RE.search(
+                    piece
+                )
                 return
             foods.append(piece)
         elif is_lactose_free_kind(name, self._name_of(foods[-1]), self._name_of):
@@ -310,6 +315,8 @@ class _Foods:
             self._opens_with_a_state
             and not self._has_capitals
             and len(self._foods) == 1
+            # "feste gurken, eingelegt": a note may make another food of it, so the gap stays.
+            and "," not in self._foods[0]
             and not any(self._others.values())
             and not self._lactose_free
         )

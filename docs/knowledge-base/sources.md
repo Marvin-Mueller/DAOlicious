@@ -310,7 +310,9 @@ is always a food of the list, without its heading ("Für die Sauce: Tomaten, Rah
 rahm"): a note needs a food in front of it. Only listed describing words ("sehr reife",
 `describing_words.py`) and a bare purpose ("Für die Form") are skipped there. A line typed without
 capitals follows the same rules: an unknown word that is not listed as describing is a food with a
-gap ("zwiebeln, sauerkraut, salz"). "laktosefrei", "vegan" and
+gap ("zwiebeln, sauerkraut, salz"). A way of keeping food ("sonnengetrocknet", "geräucherte") is never
+dropped as a description where the kept food has no name of its own, so the gap stays. A beer named by its colour alone
+("1 Flasche Helles", "Zwiebeln, Dunkles") is written out as "Helles Bier" first (`beer_names.py`). "laktosefrei", "vegan" and
 "pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
 zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
 choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "laktosefrei"
