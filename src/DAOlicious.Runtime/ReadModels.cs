@@ -258,7 +258,7 @@ public sealed record FlaggedIngredientDto(
     /// <summary>Grams of the food per serving (flags_version 6, docs/features/personal-thresholds.md); null = unknown.</summary>
     decimal? Grams = null,
     /// <summary>
-    /// Which rating lists do not know the line ("unknown", "histamine", "allergens", flags_version 7 and 10, ADR 0070);
+    /// Which rating lists do not know the line ("unknown", "histamine", "allergens", on a product also "unlabelled", flags_version 7 and 10, ADR 0070);
     /// null = all do. A gap flag without a load is problematic for nobody by the lists.
     /// </summary>
     string? Gap = null,

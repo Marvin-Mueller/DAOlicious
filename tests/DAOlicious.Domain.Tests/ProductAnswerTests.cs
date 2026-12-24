@@ -238,6 +238,33 @@ public class ProductAnswerTests
         Assert.Equal(["Aroma", "Hefeextrakt"], answer.Unchecked);
     }
 
+    [Fact]
+    public void UnlabelledContents_AreOpenOnlyForWhatTheLabelNeedNotName()
+    {
+        var facts = Facts([Line("Zucker"), Line("Aroma"), Line("Aroma")], [Gap("Aroma", KnowledgeGap.Unlabelled)]);
+        IntoleranceSettings vegetarian = new(false, false, true, Avoid: FoodTraits.Meat);
+
+        var allergic = ProductAnswer.For(facts, [Lactose, Nuts, Histamine]);
+        var open = ProductAnswer.For(facts, [Lactose, vegetarian]);
+
+        Assert.Equal(Verdict.Green, allergic.Verdict);
+        Assert.Empty(allergic.Unlabelled);
+        Assert.Null(open.Verdict);
+        Assert.Equal(["Aroma"], open.Unlabelled);
+        Assert.Empty(open.Unchecked);
+    }
+
+    [Fact]
+    public void RedBeatsUnlabelledContents_ButStillNamesThem()
+    {
+        var facts = Facts([Line("Milch"), Line("Aroma")], [Flag("Milch", lactose: LactoseLoad.High), Gap("Aroma", KnowledgeGap.Unlabelled)]);
+
+        var answer = ProductAnswer.For(facts, [Lactose with { Avoid = FoodTraits.Alcohol }]);
+
+        Assert.Equal(Verdict.Red, answer.Verdict);
+        Assert.Equal(["Aroma"], answer.Unlabelled);
+    }
+
     private static ProductLabelLine Marked(string name) => Line(name) with { Raw = name + " (laktosefrei)" };
 
     private static ProductFacts LactoseFreeMilkWithFlavouring() =>

@@ -198,6 +198,22 @@ Known problems still win. Two exceptions to the rules above:
 
 Products rated before flags version 10 get the gap with their next fetch.
 
+## Addendum (2026-12-24, `additives-checked`)
+
+A label has to name every EU allergen wherever it comes from (source LBL), so on a full ingredient list
+(`full_label`) three frequent lines no longer count as unchecked (`LabelKnowledge`, ingest only):
+
+- Yeast extract without a named allergen is checked. An allergen in its brackets is a line of its own.
+- A flavouring without one ("Aroma", "natürliches Vanillearoma") gets the gap `unlabelled`: it counts only
+  for people who avoid something a label need not name, such as meat, alcohol or a FODMAP group
+  (`LabelledTraits`), and the answer names it apart (`ProductAnswer.Unlabelled`).
+- Only these printed names, word for word. "Nougataroma" names its food and the lists do not know it, so it
+  stays unchecked, and so does any line with a word more.
+
+Rejected: "may contain meat, alcohol, …" on every flavouring, which would make most products Red for these
+people instead of "not sure". A reader that does not know the gap reads `unknown`. Stored products change
+with their next fetch.
+
 ## Addendum (2026-12-22, `native-scanner`)
 
 The native app scans with the system's own camera functions (AVFoundation on Apple devices, Google's

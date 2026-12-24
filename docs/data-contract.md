@@ -30,7 +30,10 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   ([ADR 0073](adr/0073-homemade-ingredients-as-stored-flag-overlay.md)) adds `via` (the id of the
   household's homemade recipe) to flags carried from it in `recipe_homemade_flags`; a reader that
   ignores it rates the same. Version 10 adds the `gap` kind `allergens` (the histamine list knows the
-  line, nobody checked its allergens and lactose); a reader that does not know it reads `unknown`. Version 11 adds
+  line, nobody checked its allergens and lactose); a reader that does not know it reads `unknown`. Products (`full_label`) may also
+  carry the kind `unlabelled` (a flavouring: allergens and lactose are settled by the labelling rules, other traits are open,
+  [ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)); it came without a new version, because an older reader
+  takes it for `unknown` and stays on the safe side. Version 11 adds
   the trait `Rye` next to `Gluten`. Products and saved menus are not re-rated by themselves, so an older
   row reads as "may be rye" where its gluten leaves that open (`GrainKinds.OldFlagMayBeRye`), and wheat among its traces as "wheat and maybe
   other cereals" (`GrainKinds.OldTracesMayBeRye`). Known limit: a product whose only trace was the Open Food

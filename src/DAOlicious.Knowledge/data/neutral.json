@@ -56,6 +56,8 @@
     { "name": "speisestärke", "reason": "Food starch, in Germany mostly maize starch; a gluten cereal starch must be named [EU][GLU][SRC]" },
     { "name": "stärke", "reason": "Starch without a named gluten cereal [SRC][GLU]" },
     { "name": "modifizierte stärke", "reason": "Modified starch without a named gluten cereal [SRC][GLU]" },
+    { "name": "stärke modifiziert", "reason": "Modified starch without a named gluten cereal [SRC][GLU]" },
+    { "name": "maisstärke modifiziert", "reason": "Modified maize starch [SRC][GLU]" },
     { "name": "reisstärke", "reason": "Rice starch [EU][GLU]" },
     { "name": "tapiokastärke", "reason": "Tapioca starch [EU][GLU]" }
   ],

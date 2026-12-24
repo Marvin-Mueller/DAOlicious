@@ -31,6 +31,8 @@ public class KnowledgeGapTests
     [InlineData("maltodextrin", "Maltodextrin")]
     [InlineData("stärke", "Stärke")]
     [InlineData("modifizierte stärke", "modifizierte Stärke")]
+    [InlineData("stärke modifiziert", "Stärke modifiziert")]
+    [InlineData("maisstärke modifiziert", "Maisstärke modifiziert")]
     [InlineData("ascorbinsäure", "Antioxidationsmittel: Ascorbinsäure")]
     [InlineData("e300", "E 300")]
     [InlineData("kohlensäure", "Kohlensäure")]
