@@ -42,7 +42,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          for try in 1 2 3; do started=$(gh api "$RUN" --jq .run_started_at) && break; started=now; sleep 5; done
+          for try in 1 2 3; do started=$(gh api "$RUN" --jq .run_started_at) && break; started=; sleep 5; done
+          if [ -z "$started" ]; then
+            echo "::warning::GitHub did not say when this run started: the schedule has to start the next run."
+            exit 0
+          fi
           waited=$(($(date +%s) - $(date -d "$started" +%s)))
           echo "Waited $waited s."
           # Without the timer the runs would follow each other without a pause.
@@ -51,7 +55,9 @@ jobs:
 
       - name: Wait for the full or half hour
         # The timer ends about two minutes early. Up to five minutes late still counts as on
-        # time; anything else (a chain that just started) waits for the next mark.
+        # time; anything else (the first run of a chain) waits for the next mark. A run the
+        # timer did not hold back sends at once: waiting could miss a reminder's last minutes.
+        if: steps.timer.outputs.set == 'true'
         run: |
           past=$(($(date +%s) % 1800))
           [ "$past" -lt 300 ] || sleep $((1800 - past))
