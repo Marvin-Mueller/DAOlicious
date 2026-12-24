@@ -63,7 +63,7 @@ offers the cooked form of raw fruit as a substitute.
 ## Limits
 
 - No medical promise: Green means "fits according to the list". Lipid transfer protein allergy
-  (heat stable, often stronger) is not covered. Latex-fruit syndrome is a trait of its own
+  (heat stable, often stronger) is a trait of its own (`LtpFoods`, article `ltp-allergy`). Latex-fruit syndrome is a trait of its own
   (`LatexFruits`, article `latex-fruits`) and not heat labile: the loss of effect by heat is shown for the avocado
   allergen only, one of 20 children with a kiwi allergy still reacted to steamed kiwi, and reactions
   to chestnut, which is eaten cooked, are published (sources LFS).

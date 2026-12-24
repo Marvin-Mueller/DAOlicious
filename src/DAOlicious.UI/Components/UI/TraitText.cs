@@ -66,7 +66,7 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.LatexFruits, FoodTraits.Wheat, FoodTraits.Rye, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.LtpFoods, FoodTraits.LatexFruits, FoodTraits.Wheat, FoodTraits.Rye, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
@@ -108,6 +108,9 @@ public static class TraitText
         // What the pollen traits are for, and that cooked food counts for now. On the parent only:
         // its kinds sit right below it, so a second copy under them would repeat it.
         [FoodTraits.PollenFoods] = new TextRef("People.Allergies.Pollen.Hint"),
+
+        // Which foods the chip stands for, that nuts are among them, and that cooking does not help.
+        [FoodTraits.LtpFoods] = new TextRef("People.Allergies.LtpFoods.Hint"),
 
         // Which four foods the chip stands for, and that others of the syndrome are not marked.
         [FoodTraits.LatexFruits] = new TextRef("People.Allergies.LatexFruits.Hint"),
@@ -228,6 +231,7 @@ public static class TraitText
             FoodTraits.GrassPollenFoods => t["Trait.GrassPollenFoods"],
             FoodTraits.MugwortPollenFoods => t["Trait.MugwortPollenFoods"],
             FoodTraits.LatexFruits => t["Trait.LatexFruits"],
+            FoodTraits.LtpFoods => t["Trait.LtpFoods"],
             FoodTraits.None => "",
             _ => trait.ToString(),
         };
@@ -257,6 +261,7 @@ public static class TraitText
         [FoodTraits.GrassPollenFoods] = new TextRef("Trait.GrassPollenFoods.Name"),
         [FoodTraits.MugwortPollenFoods] = new TextRef("Trait.MugwortPollenFoods.Name"),
         [FoodTraits.LatexFruits] = new TextRef("Trait.LatexFruits.Name"),
+        [FoodTraits.LtpFoods] = new TextRef("Trait.LtpFoods.Name"),
     };
 
     /// <summary>Several traits as one list in display order ("Gluten, Ei").</summary>

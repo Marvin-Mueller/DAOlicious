@@ -13,13 +13,22 @@ public static class TraitFamilies
     private const FoodTraits LegumeAllergens = FoodTraits.Soy | FoodTraits.Peanut | FoodTraits.Lupin;
 
     /// <summary>
+    /// Nuts every source names for a lipid transfer protein allergy. Cashew and pistachio are usually
+    /// tolerated there, so they stay out.
+    /// </summary>
+    private const FoodTraits LtpNuts = FoodTraits.Hazelnut | FoodTraits.Walnut | FoodTraits.Almond | FoodTraits.Peanut;
+
+    /// <summary>
     /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut,
     /// lupin and the single pulses (<see cref="LegumeKinds"/>); nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
     /// side also marks generic nuts as "may be any nut"); a pollen allergy of unknown kind
-    /// covers birch, grass and mugwort (<see cref="PollenKinds"/>).
+    /// covers birch, grass and mugwort (<see cref="PollenKinds"/>); an LTP allergy covers its nuts.
     /// </summary>
     public static FoodTraits Expand(FoodTraits avoided) =>
-        PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens | LegumeKinds.All : avoided));
+        PollenKinds.WithKinds(TreeNutKinds.WithKinds(WithMembers(WithMembers(avoided, FoodTraits.Legumes, LegumeAllergens | LegumeKinds.All), FoodTraits.LtpFoods, LtpNuts)));
+
+    private static FoodTraits WithMembers(FoodTraits avoided, FoodTraits family, FoodTraits members) =>
+        avoided.HasFlag(family) ? avoided | members : avoided;
 
     /// <summary>
     /// For what a substitute fixes or an "ohne" removes: meat, nuts and legumes each mean every
