@@ -46,28 +46,33 @@ internal static partial class FondueNames
     /// ("Raclettegewürzbutter", "Spekulatius-Gewürzkekse") the dish stays too.
     /// </summary>
     [GeneratedRegex(
-        $@"(?<!\p{{L}})(?:(?:(?:k(?:ä|ae)se-?)?(?:fondue|raclette)|(?<dish>{Chinoise}|{Bourguignonne}))|(?<biscuit>spekulatius))-?gew(?:ü|ue)rz(?:e|salz|mischung(?:en)?|zubereitung(?:en)?)?{FoodEnds}",
+        $@"(?<!\p{{L}})(?:(?:k(?:ä|ae)se-?)?(?:fondue|raclette)|{Chinoise}|{Bourguignonne}|(?<biscuit>spekulatius))-?gew(?:ü|ue)rz(?:e|salz|mischung(?:en)?|zubereitung(?:en)?)?{FoodEnds}",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SpiceMix();
 
     public static string Respell(string text) =>
-        Meal().Replace(Mixes(Purpose().Replace(text, string.Empty)), m =>
-            m.Groups["what"].Success ? m.Groups["what"].Value
-            : m.Groups["broth"].Success ? InBroth
-            : m.Groups["oil"].Success ? InOil
-            : m.Groups["animal"].Success ? $"{MeatOf(m.Groups["animal"].Value)} {OfMeat}"
-            : OfMeat);
+        Meal().Replace(WithoutDishes(text), m => m switch
+        {
+            _ when m.Groups["what"].Success => m.Groups["what"].Value,
+            _ when m.Groups["broth"].Success => InBroth,
+            _ when m.Groups["oil"].Success => InOil,
+            _ when m.Groups["animal"].Success => $"{MeatOf(m.Groups["animal"].Value)} {OfMeat}",
+            _ => OfMeat,
+        });
 
     /// <summary>The name as the histamine list knows it: rated as the meat or the broth, not as cheese.</summary>
     public static string AsListed(string name) =>
-        Meal().Replace(Mixes(Purpose().Replace(name, string.Empty)), m =>
-            m.Groups["what"].Success ? m.Groups["what"].Value
-            : m.Groups["animal"].Success ? MeatOf(m.Groups["animal"].Value)
-            : m.Value.StartsWith("br", StringComparison.OrdinalIgnoreCase) ? "brühe"
-            : "fleisch");
+        Meal().Replace(WithoutDishes(name), m => m switch
+        {
+            _ when m.Groups["what"].Success => m.Groups["what"].Value,
+            _ when m.Groups["animal"].Success => MeatOf(m.Groups["animal"].Value),
+            _ when m.Value.StartsWith("br", StringComparison.OrdinalIgnoreCase) => "brühe",
+            _ => "fleisch",
+        });
 
-    private static string Mixes(string text) =>
-        SpiceMix().Replace(text, m => m.Groups["biscuit"].Success ? BiscuitSpice : CheeseSpice);
+    /// <summary>The text without the dish a food is bought for, and with one name for each kind of spice mix.</summary>
+    private static string WithoutDishes(string text) =>
+        SpiceMix().Replace(Purpose().Replace(text, string.Empty), m => m.Groups["biscuit"].Success ? BiscuitSpice : CheeseSpice);
 
     private static string MeatOf(string animal) =>
         animal.EndsWith("fleisch", StringComparison.OrdinalIgnoreCase) ? animal : animal + "fleisch";
