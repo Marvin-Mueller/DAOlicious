@@ -2208,10 +2208,10 @@ Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, Mug
 # What a bracket says of the food it offers counts, also in the middle of the line.
 Reis (oder 1 Dose Kichererbsen) und Salz => Gos, Legumes, Chickpea, Nickel ; -
 Reis (oder 1 Dose Kichererbsen (400 g)) + Zucchini => Gos, Legumes, Chickpea, Nickel, RagweedPollenFoods ; -
-Reis (oder 100 g Aprikosen, getrocknet, geschwefelt) und Salz => Sulphites, Sorbitol, Salicylates, BirchPollenFoods ; -
+Reis (oder 100 g Aprikosen, getrocknet, geschwefelt) und Salz => Sulphites, Sorbitol, Salicylates, BirchPollenFoods, LtpFoods ; -
 Reis (alternativ: Kichererbsen aus der Dose) => Gos, Legumes, Chickpea, Nickel ; -
 Reis oder 1 Dose Mais => Nickel ; -
-100 g getrocknete Aprikosen            => Sorbitol, Salicylates, BirchPollenFoods ; Sulphites
+100 g getrocknete Aprikosen            => Sorbitol, Salicylates, BirchPollenFoods, LtpFoods ; Sulphites
 # --- ice cream named after a flavour (fruit-ice-milk) ---
 4 Kugeln Erdbeereis                    => Salicylates, LtpFoods ; Milk, Egg
 1 Becher Fruchteis                     => - ; Milk, Egg, LtpFoods

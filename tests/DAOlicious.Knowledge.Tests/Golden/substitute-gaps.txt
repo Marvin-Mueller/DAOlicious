@@ -2963,6 +2963,7 @@ LtpFoods tonkatsusauce
 LtpFoods tonkatsusosse
 LtpFoods trockenaprikose
 LtpFoods trockenpflaume
+LtpFoods getrocknete aprikosen
 LtpFoods weichsel
 LtpFoods zwetsch
 LtpFoods aronia
