@@ -222,6 +222,7 @@ public class FishHistamineTests
 
     [Theory]
     [InlineData("Lachs mit Gravad-Gewürz")]
+    [InlineData("Lachs mit Gravlax Dill-Gewürz")]
     public void FreshFishWithTheSpicesOfCuredFish_StaysFresh(string name) =>
         Assert.Equal(ToleranceClass.Uncertain, Histamine(name).Class);
 
@@ -233,6 +234,35 @@ public class FishHistamineTests
     [InlineData("Gravlax-Senf-Dill-Sauce")]
     public void FreshFishWithTheSauceOfCuredFish_IsRatedByTheSauce(string sauce) =>
         Assert.Equal(Histamine(sauce).Class, Histamine($"Lachs mit {sauce}").Class);
+
+    /// <summary>The space in the name of the sauce does not make a second, cured fish of it.</summary>
+    [Theory]
+    [InlineData("Lachs mit Gravlax Senfsauce", "Lachs mit Gravlax-Senfsauce")]
+    [InlineData("Forelle mit Graved Lachs Dillsauce", "Forelle mit Graved-Lachs-Dillsauce")]
+    [InlineData("Lachs in hausgemachter Gravlax Dillsauce", "Lachs in hausgemachter Gravlax-Dillsauce")]
+    public void FreshFishWithTheSauceOfCuredFish_IsReadAlikeInEverySpelling(string spaced, string hyphenated)
+    {
+        var (one, other) = (Histamine(spaced), Histamine(hyphenated));
+        Assert.Equal((other.Class, other.FreshnessDependent), (one.Class, one.FreshnessDependent));
+    }
+
+    [Theory]
+    [InlineData("Nudeln mit Gravlax Dillsauce")]
+    [InlineData("Graved Lachs Honig-Senf-Sauce")]
+    public void CuredFishThatMayBeTheOnlyOne_CountsNextToItsSauce(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Sighi.HistamineOfFish(name)?.Class);
+
+    [Theory]
+    [InlineData("Karotten-Gravlax")]
+    [InlineData("Möhrengravlax")]
+    public void VegetableCuredLikeSalmon_LeavesItsHistamineOpen(string name) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
+
+    [Theory]
+    [InlineData("Tofu")]
+    [InlineData("Auberginen")]
+    public void PlantCuredLikeSalmon_IsNeverMilderThanThePlant(string plant) =>
+        Assert.Equal(Kb.LookupProfile(plant, plant)?.Histamine.Class, Kb.LookupProfile($"{plant}-Gravlax", $"{plant}-Gravlax")?.Histamine.Class);
 
     [Theory]
     [InlineData("ungebeizter Lachs")]
@@ -258,8 +288,21 @@ public class FishHistamineTests
     [Theory]
     [InlineData("Dillsauce")]
     [InlineData("Senfkohl")]
+    [InlineData("Senfkohlsauce")]
+    [InlineData("Senfkohl-Dip")]
+    [InlineData("Senfspinat Creme")]
+    [InlineData("Senfblätter-Sauce")]
+    [InlineData("Senffreie Sauce")]
+    [InlineData("Senffreies Dressing")]
     public void OtherSaucesAndPlants_DoNotTakeTheRatingOfMustard(string name) =>
         Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(name, name)?.Histamine.Class);
+
+    [Theory]
+    [InlineData("Senfkohl mit Senfsauce")]
+    [InlineData("Senf-Senfkohlsauce")]
+    [InlineData("Senf und senffreie Sauce")]
+    public void MustardNextToMustardGreensOrASauceWithout_KeepsItsRating(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
 
     [Theory]
     [InlineData("Lachs gewürzt und gesalzene Butter", "Lachs und Butter")]

@@ -202,8 +202,34 @@ _CURED_FISH_SAUCE_RE = re.compile(_CURED_FISH_SAUCE)
 # Behind another food neither the fish nor its sauce says what is bought.
 _BESIDE_A_FOOD_RE = re.compile(
     rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}"
-    rf"|(?:mit|in)(?: \w+)? {_CURED_FISH_SAUCE})$"
+    rf"|(?:mit|in|ohne)(?: \w+)? {_CURED_FISH_SAUCE})$"
 )
+# As written: "Graved Lachs Honig-Senf-Sauce" is the fish and its sauce, unlike "Gravlax-Senf-Sauce".
+_FISH_AND_SAUCE_RE = re.compile(
+    r"(?<!\w)(?P<fish>grav(?:ed|ad)?[\s-]?(?:lachs|lax)|beizlachs)\s+"
+    r"(?:(?:honig|senf|dill)[\s-]?)+(?:saucen?|so(?:ß|ss)en?|dressings?)\b",
+    re.IGNORECASE,
+)
+_SERVED_WITH_RE = re.compile(r"(?<!\w)(?:mit|in|ohne)\s+(?:\w+\s+)?$", re.IGNORECASE)
+_PLANT_GRAVLAX_RE = re.compile(
+    r"(?<![\w-])(karotten?|m(?:ö|oe)hren?|r(?:ü|ue)e?bli|tofu|tempeh|seitan|kohlrabi|auberginen?"
+    r"|wassermelonen?)-?(?:grav(?:ed|ad)?[\s-]?(?:lachs|lax)|beizlachs)\b"
+    r"(?![\s-]?(?:honig|senf|dill|sauce|so(?:ß|ss)e|dressing|gew(?:ü|ue)rz|beize))",
+    re.IGNORECASE,
+)
+
+
+def fold_plant_gravlax(name: str) -> str:
+    """ "Tofu-Gravlax" as the tofu it is made of, the twin of PlantGravlax.cs."""
+    return _PLANT_GRAVLAX_RE.sub(r"\1", name)
+
+
+def fold_fish_and_sauce(name: str) -> str:
+    """ "Graved Lachs Honig-Senf-Sauce" as the fish, which says where the two stand. Behind "mit",
+    "in" and "ohne" the food in front says it, see :func:`fold_cured_fish_sauce`."""
+    return _FISH_AND_SAUCE_RE.sub(
+        lambda m: m[0] if _SERVED_WITH_RE.search(name[: m.start()]) else m["fish"], name
+    )
 
 
 def fold_cured_fish_sauce(name: str) -> str:

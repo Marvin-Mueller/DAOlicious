@@ -270,6 +270,8 @@ def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
         "Gravlax gewürzt",
         "Graved Lachs - Senfsauce",
         "Gravlax Dillsauce",
+        "Graved Lachs Honig-Senf-Sauce",
+        "Beizlachs Senfdressing",
     ):
         assert department_of(name) == "meat-fish", name
         assert ingredient_icons.icon_of(name) == "salmon", name
@@ -282,7 +284,14 @@ def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
     ):
         assert department_of(name) == "pantry", name
         assert ingredient_icons.icon_of(name) == "sauce-bottle", name
-    for name in ("Gravlax-Gewürz", "Graved Lachsgewürz", "Gravlax-Beize", "Gewürz für Gravlax"):
+    for name in (
+        "Gravlax-Gewürz",
+        "Graved Lachsgewürz",
+        "Gravlax-Beize",
+        "Gewürz für Gravlax",
+        "Gravlax Dill-Gewürz",
+        "Gravlax Senf-Dill-Beize",
+    ):
         assert department_of(name) == "spices", name
         assert ingredient_icons.icon_of(name) != "salmon", name
     for name in (
@@ -291,15 +300,35 @@ def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
         "Graved Lachs + Senfsauce",
         "Lachsfilet in Gravlaxsauce",
         "Lachs mit hausgemachter Gravlaxsauce",
+        "Lachs mit Gravlax Senfsauce",
     ):
         assert department_of(name) == "meat-fish", name
         assert ingredient_icons.icon_of(name) == "salmon", name
-    assert department_of("Graved Lachs Honig-Senf-Sauce") == "meat-fish"
-    assert department_of("Nudeln mit Graved-Lachs-Sauce") == "pantry"
+    for name in (
+        "Nudeln mit Graved-Lachs-Sauce",
+        "Nudeln mit Graved Lachs Honig-Senf-Sauce",
+        "Nudeln in Gravlax Dillsauce",
+        "Nudeln ohne Gravlax Dillsauce",
+        "Nudeln ohne Gravlaxsauce",
+    ):
+        assert department_of(name) == "pantry", name
+        assert ingredient_icons.icon_of(name) == "pasta", name
     assert department_of("Dill für Gravlax") == "produce"
     assert ingredient_icons.icon_of("Dill für Gravlax") == "dill"
     assert department_of("Senfsauce für Gravlax") == department_of("Senfsauce")
     assert ingredient_icons.icon_of("Senfsauce für Gravlax") is None
+
+
+def test_plants_cured_like_salmon_stand_with_the_plant() -> None:
+    for name, department, icon in (
+        ("Tofu-Gravlax", "chilled", "tofu"),
+        ("Tofu-Graved-Lachs in Scheiben", "chilled", "tofu"),
+        ("Möhrengravlax", "produce", "carrot"),
+        ("Karotten-Gravlax", "produce", "carrot"),
+        ("Karotten-Gravlax-Sauce", "pantry", "sauce-bottle"),
+    ):
+        assert department_of(name) == department, name
+        assert ingredient_icons.icon_of(name) == icon, name
 
 
 def test_order_lists_every_department_once_with_other_last() -> None:

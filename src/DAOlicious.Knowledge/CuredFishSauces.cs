@@ -10,7 +10,8 @@ namespace DAOlicious.Knowledge;
 /// Only honey, mustard and dill may stand in between: any other word ("Gravlax-Sahne-Sauce",
 /// "Gravlax-Nudeln") may name a dish with the fish in it, and there the fish stays. Behind a space
 /// they may start a second food: "Graved Lachs Honig-Senf-Sauce" reads as the fish and its sauce,
-/// since a fish shown too much is the safer mistake.
+/// since a fish shown too much is the safer mistake. Only where a fish is named and a sauce follows:
+/// "Graved Senfsauce" names none, and "Gravlax Dill-Gewürz" is the spice mix.
 /// </summary>
 internal static partial class CuredFishSauces
 {
@@ -21,7 +22,7 @@ internal static partial class CuredFishSauces
 
     private const string Flavour = "(?:honig|senf|dill)";
 
-    private const string Cured = $@"(?<!\p{{L}})(?:grav(?:ed|ad)?{Join}(?:lachs|lax)|grav(?:ed|ad)|beizlachs)";
+    private const string Cured = $@"(?<!\p{{L}})(?:(?<fish>grav(?:ed|ad)?{Join}(?:lachs|lax)|beizlachs)|grav(?:ed|ad))";
 
     /// <summary>The end of the word counts: "Graved Lachs gewürzt" is the seasoned fish.</summary>
     private const string Head =
@@ -33,14 +34,25 @@ internal static partial class CuredFishSauces
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Name();
 
+    /// <summary>
+    /// "ohne" right in front leaves out all of it. Not "mit/ohne", as every "mit oder ohne" reads by now: there
+    /// the fish may be in the food.
+    /// </summary>
+    [GeneratedRegex(@"(?<![\p{L}/])ohne\s+\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeftOut();
+
     /// <summary>The text with every such sauce and spice mix in its one spelling.</summary>
     public static string Respell(string text) => Name().Replace(text, m =>
-        $"{(m.Groups["apart"].Success ? "graved lachs, " : "")}{m.Groups["with"].Value} {m.Groups["dressing"].Value} graved lachs {(m.Groups["sauce"].Success ? "sauce" : "gewürz")}");
+        $"{(IsFishAndSauce(m, text) ? "graved lachs, " : "")}{m.Groups["with"].Value} {m.Groups["dressing"].Value} graved lachs {(m.Groups["sauce"].Success ? "sauce" : "gewürz")}");
 
     /// <summary>
     /// The text without the cured fish in them, for asking which fish is left: "Forelle mit Gravlaxsauce"
     /// is the trout, "Sardellensauce für Gravlax" the anchovy.
     /// </summary>
     public static string Drop(string text) =>
-        Name().Replace(text, m => m.Groups["apart"].Success ? m.Value : $" {m.Groups["with"].Value} ");
+        Name().Replace(text, m => IsFishAndSauce(m, text) ? m.Value : $" {m.Groups["with"].Value} ");
+
+    private static bool IsFishAndSauce(Match name, string text) =>
+        name.Groups["apart"].Success && name.Groups["fish"].Success && name.Groups["sauce"].Success
+        && !LeftOut().IsMatch(text[..name.Index]);
 }
