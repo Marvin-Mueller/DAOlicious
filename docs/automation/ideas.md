@@ -89,6 +89,10 @@ the slug out of this list for the rest.
 
 - Any dish from a photo, from the diary and from eating out
   ([features/plate-photo.md](../features/plate-photo.md)); no backlog row.
+- Code cleanup after the redesign, no change in behaviour or looks: `app.css` split into
+  `css/base/`, files at the 450-line limit split, and the test clones of
+  `dedupe-web-test-forms`, `dedupe-e2e-console-errors`, `dedupe-e2e-shopping-steps` and
+  `dedupe-extension-background-tests`.
 
 ## Core track (about 70 % of the feature work, 30 % while "Wishes first" applies)
 
