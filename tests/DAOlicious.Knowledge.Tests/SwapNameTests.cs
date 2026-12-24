@@ -1,3 +1,5 @@
+using DAOlicious.Domain;
+
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>A swap that changes only the dough or the coating keeps the food in its name (docs/features/substitutes.md, point 8).</summary>
@@ -21,6 +23,18 @@ public class SwapNameTests
     [InlineData("Panierte Schnitzel mit Paniermehl aus Dinkel", "Glutenfrei panierte Schnitzel", "Schnitzel")]
     [InlineData("Schnitzel", "Schnitzel mit glutenfreier Panade", "Schnitzel")]
     [InlineData("Schnitzel paniert mit Panierung aus Mehl", "Schnitzel mit glutenfreier Panade", "Schnitzel")]
+    [InlineData("Schnitzel mit Panierung aus Eiern", "Schnitzel mit glutenfreier Panade", "Schnitzel")]
+    [InlineData("Fischfilet in knuspriger Panade", "Fischfilet mit glutenfreier Panade", "Fischfilet")]
+    [InlineData("Panierte Schnitzel aus Sellerie", "Glutenfrei panierte Schnitzel aus Sellerie", "Schnitzel aus Sellerie")]
+    [InlineData("Panierte Schnitzel vom Schwein", "Glutenfrei panierte Schnitzel vom Schwein", "Schnitzel vom Schwein")]
+    [InlineData("Panierte Schnitzel vom Schwein mit Paniermehl", "Glutenfrei panierte Schnitzel vom Schwein", "Schnitzel vom Schwein")]
+    [InlineData("Schnitzel vom Schwein, paniert", "Schnitzel vom Schwein mit glutenfreier Panade", "Schnitzel vom Schwein")]
+    [InlineData("Panierte Schnitzel aus dem Ofen", "Glutenfrei panierte Schnitzel", "Schnitzel")]
+    [InlineData("Panierte Schnitzel ohne Knochen", "Glutenfrei panierte Schnitzel", "Schnitzel")]
+    [InlineData("Knusprig panierte Garnelen", "Knusprig glutenfrei panierte Garnelen", "Garnelen")]
+    [InlineData("Garnelen, knusprig paniert", "Garnelen mit glutenfreier Panade", "Garnelen")]
+    [InlineData("TK panierte Garnelen", "TK glutenfrei panierte Garnelen", "TK Garnelen")]
+    [InlineData("Huhn (frisch)", "Huhn mit glutenfreier Panade", "Huhn")]
     public void BreadedFood_IsNamed(string line, string german, string food)
     {
         var name = Kb.NameWithFood(Breaded, line);
@@ -31,7 +45,11 @@ public class SwapNameTests
     [Theory]
     [InlineData(Cake, "Apfelkuchen", "Glutenfreier Apfelkuchen")]
     [InlineData(Cake, "Kuchen mit Äpfeln", "Glutenfreier Kuchen mit Äpfeln")]
-    [InlineData(Cake, "Kuchen ohne Ei", "Glutenfreier Kuchen ohne Ei")]
+    [InlineData(Cake, "Apfelkuchen ohne Ei", "Glutenfreier Apfelkuchen")]
+    [InlineData(Cake, "Kuchen mit Äpfeln und ohne Zucker", "Glutenfreier Kuchen mit Äpfeln")]
+    [InlineData(Cake, "Kuchen mit Äpfeln (geschält)", "Glutenfreier Kuchen mit Äpfeln")]
+    [InlineData("Glutenfreie Nuggets", "Nuggets aus Blumenkohl", "Glutenfreie Nuggets aus Blumenkohl")]
+    [InlineData("Glutenfreie Nuggets", "Nuggets aus Hähnchen", "Glutenfreie Nuggets aus Hähnchen")]
     [InlineData(Cake, "Zitronenkuchen vom Vortag", "Glutenfreier Zitronenkuchen")]
     [InlineData(Cake, "Veganer Schokokuchen", "Glutenfreier veganer Schokokuchen")]
     [InlineData(Cake, "Apfelkuchen mit Mürbeteig", "Glutenfreier Apfelkuchen")]
@@ -60,10 +78,17 @@ public class SwapNameTests
     /// <summary>A name that holds the grain would contradict "glutenfrei"; a bare or joined one adds nothing to buy.</summary>
     [Theory]
     [InlineData(Breaded, "Paniertes")]
+    [InlineData(Breaded, "Salat mit panierten Hähnchenstreifen")]
+    [InlineData(Breaded, "Reis mit panierten Schnitzeln")]
+    [InlineData(Breaded, "Salat mit Schnitzel, paniert")]
+    [InlineData(Breaded, "Salat mit Fischstäbchen")]
+    [InlineData(Breaded, "Salat auf paniertem Fisch")]
     [InlineData(Breaded, "Panierte Seitanschnitzel")]
     [InlineData(Breaded, "Mehlpanierte Schnitzel")]
     [InlineData(Breaded, "Schnitzel und Kartoffeln")]
     [InlineData(Cake, "Kuchen")]
+    [InlineData(Cake, "Kuchen ohne Ei")]
+    [InlineData(Cake, "Kuchen vom Blech")]
     [InlineData(Cake, "Dinkelkuchen")]
     [InlineData(Cake, "Biskuitkuchen")]
     [InlineData(Cake, "Kuchen aus Mürbeteig")]
@@ -76,4 +101,22 @@ public class SwapNameTests
     [InlineData("Hafersahne", "Sahne")]
     public void PlainName_Stays(string swap, string line) =>
         Assert.Null(Kb.NameWithFood(swap, line));
+
+    /// <summary>A person's own "not tolerated" words are looked for in the shown name, so it must not name what is missing.</summary>
+    [Theory]
+    [InlineData("Kuchen ohne Ei")]
+    [InlineData("Apfelkuchen ohne Ei")]
+    public void WhatTheFoodIsWithout_NeverRefusesTheSwap(string line)
+    {
+        var person = new IntoleranceSettings(false, false, false) { Avoid = FoodTraits.Gluten, NotTolerated = ["Ei"] };
+        var flags = new RecipeScorer(Kb, Kb).CollectFlags(
+            [new RecipeIngredient("1 " + line, line, null, StructuralRole.Defining)]);
+        var named = flags.Select(f => f with
+        {
+            Alternatives = [.. f.Candidates.Select(s => s with { ToDisplay = Kb.NameWithFood(s.ToDisplay, line)?.German ?? s.ToDisplay })],
+        }).ToList();
+
+        Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate(flags, person).Verdict);
+        Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate(named, person).Verdict);
+    }
 }

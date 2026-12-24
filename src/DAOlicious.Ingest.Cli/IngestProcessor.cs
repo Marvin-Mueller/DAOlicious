@@ -389,7 +389,8 @@ public sealed class IngestProcessor(
 
     /// <summary>
     /// The substitute's name, with the food in it where it changes only the dough or the coating. Other languages put the food
-    /// in brackets behind the plain name, in German when it has no translation, as the line itself is shown then.
+    /// behind the plain name, in German when it has no translation, as the line itself is shown then. Never in brackets: the
+    /// adapted steps and the pantry leave out what stands in brackets.
     /// </summary>
     private (string Name, IReadOnlyDictionary<string, string>? Others, string? ShelvedAs) NameOfSwap(Substitution sub, string food)
     {
@@ -399,11 +400,15 @@ public sealed class IngestProcessor(
             return (sub.ToDisplay, plain, null);
         }
 
-        var foods = Translate(named.Food);
+        // "Huhn (frisch)" has a translation of its own, "Huhn" alone has none.
+        var foods = Translate(named.Food)
+            ?? (food.StartsWith(named.Food + " (", StringComparison.OrdinalIgnoreCase) ? Translate(food) : null);
         return (named.German,
-            plain?.ToDictionary(p => p.Key, p => $"{p.Value} ({foods?.GetValueOrDefault(p.Key) ?? named.Food})", StringComparer.Ordinal),
+            plain?.ToDictionary(p => p.Key, p => $"{p.Value}: {WithoutBracket(foods?.GetValueOrDefault(p.Key) ?? named.Food)}", StringComparer.Ordinal),
             named.ShelvedAs);
     }
+
+    private static string WithoutBracket(string name) => name.Split(" (", 2)[0];
 
     /// <summary>Amount class per trait (ADR 0028), lower case; null = none decided (left out of the JSON).</summary>
 #pragma warning disable CA1308 // lower case is the JSON contract

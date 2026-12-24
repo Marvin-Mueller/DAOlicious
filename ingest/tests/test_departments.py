@@ -373,6 +373,16 @@ def test_substitute_named_with_its_food_stands_with_its_kind() -> None:
     assert (celery["department"], celery.get("icon")) == ("produce", "celery")
 
 
+@pytest.mark.parametrize(
+    "food",
+    ["Cordon bleu", "Fischstäbchen", "Tintenfischringe", "Karpfenstücke", "Hähnchennuggets"],
+)
+def test_breaded_food_stands_with_meat_and_fish(food: str) -> None:
+    swap = {"to_display": f"{food} mit glutenfreier Panade", "shelved_as": food}
+    annotate({"ingredients": [], "flags": [{"alternatives": [swap]}]})
+    assert swap["department"] == "meat-fish"
+
+
 def test_upsert_stores_department(tmp_path) -> None:
     conn = sqlite3.connect(str(tmp_path / "r.db"))
     create_schema(conn)

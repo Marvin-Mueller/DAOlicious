@@ -113,11 +113,17 @@ may change.
    Paniertes" does not say what to buy, and the shopping list added up breaded cutlets and breaded onion rings.
    `KnowledgeBase.NameWithFood` names it from the line at ingest: "Glutenfrei panierte Zwiebelringe",
    "Schnitzel mit glutenfreier Panade" (the line says "Schnitzel, paniert"), "Glutenfreier Apfelkuchen". Other
-   languages put the food in brackets behind the translated name ("Gluten-free breaded pieces (Onion rings)"), in
-   German when `names.json` does not know it, as the line itself is shown then. The plain name stays for a food
-   that names the grain ("Dinkelkuchen") or several bakes. The rating goes by the plain name; the shelf by
-   `shelved_as` ([data contract](../data-contract.md)). A swap with a new name starts without
-   experience and picks (decision 4).
+   languages put the food behind the translated name ("Gluten-free breaded pieces: Onion rings"), in
+   German when `names.json` does not know it, as the line itself is shown then; never in brackets, because the
+   adapted steps and the pantry cut a name there. The plain name stays for a food that names the grain
+   ("Dinkelkuchen"), several bakes, or a line whose coating is on a second food ("Salat mit panierten
+   Hähnchenstreifen"). The load is that of the plain name; the shelf goes by `shelved_as`
+   ([data contract](../data-contract.md)). The check whether a person does not tolerate the substitute itself
+   (`VerdictRule.IsRefused`) reads the shown name, so what the food is *without* stays out of it ("Apfelkuchen
+   ohne Ei" gives "Glutenfreier Apfelkuchen"). A swap with a new name starts without experience and picks
+   (decision 4), and a written recipe version for the old name is no longer shown until one is written
+   for the new name: its key holds the substitute's name, as does the household's "stop using it", which moved
+   keys would lose.
 
 ## Consequences
 - 36b: one sheet component, `SwapTarget` gains an optional sheet trigger, texts in all
