@@ -10,10 +10,17 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from daolicious_ingest.alternative_names import alternative_name, food_behind_amount
-from daolicious_ingest.amount_and_unit import UNIT_RE
+from daolicious_ingest.alternative_names import (
+    PACK_SIZE_RE,
+    alternative_name,
+    food_behind_amount,
+    with_number,
+)
+from daolicious_ingest.amount_and_unit import UNIT_RE, take_amount, with_capital_unit
 from daolicious_ingest.comma_lists import alternative_mark
+from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import join_choice
+from daolicious_ingest.pack_words import PACK
 from daolicious_ingest.spellings import form_in_front
 
 _FILLER = r"(?:auch|stattdessen|alternativ|wahlweise|ersatzweise)"
@@ -49,25 +56,13 @@ _JOINED_AMOUNT_RE = re.compile(
 # "Hähnchen / 4 Personen": what is counted here is no food.
 _COUNTED_RE = re.compile(
     r"(?:Pers(?:on(?:en)?)?|Port(?:ion(?:en)?)?|Kind(?:er)?|Erwachsenen?|Leute|Gäste|Esser|Stücke?"
-    r"|Tage?|Stunden?|Std|Minuten?|Min|Sekunden?|Sek|Grad|Celsius|Watt|Stufe|Bleche?|Hälften?|Viertel"
-    r"|(?:\w+f|F)orm(?:en)?|Zimmerwarm)\b"
+    r"|Tage?|Stunden?|Std|Minuten?|Min|Sekunden?|Sek|Grad|Celsius|Watt|Stufe|Bleche?|Hälften?|Viertel|Filets?|\w*[Ll]öffel"
+    r"|(?:\w+f|F)orm(?:en)?|Typ(?:e|en)?|Größen?|Groessen?|Grössen?)\b"
 )
-_PACK = (
-    r"(?:\w*(?:dosen?|b(?:ü|ue)chsen?|konserven?|gl(?:a|ä|ae)s(?:er|chen)?|becher|beutel|flaschen?"
-    r"|packung(?:en)?|p(?:ä|ae)ck(?:chen|li)|pakete?|tuben?|t(?:ü|ue)ten?|schachteln?|riegel|tafeln?)"
-    r"|packs?|pck|pkt|würfel|netze?|blocks?|blöcke?|rollen?|kugeln?|schalen?|sch(?:ä|ae)lchen|kartons?)"
-)
-_PACK_RE = re.compile(_PACK, re.IGNORECASE)
-_COUNT_OR_SIZE = (
-    r"(?:[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*|ca\.?|etwa|rund|je|ein(?:e[mnrs]?)?|zwei|drei|vier|fünf|sechs"
-    r"|(?:halb|klein|gro(?:ß|ss))e?[mnrs]?)"
-)
-# "1 Dose / 150 g Lachs", "2 EL/30 ml Öl": only an amount stands in front of "/", so what follows
-# is the same amount once more and no second food.
-_AMOUNT_ALONE_RE = re.compile(
-    r"(?:^|[,;:+&]|\b(?:und|mit|plus|sowie|oder)\b|\b(?:bzw\.?|beziehungsweise)(?=\s))\s*"
-    rf"(?:{_COUNT_OR_SIZE}\s*)+(?:{_PACK}|k?g|gramm|[mcd]?l|[et]l|tassen?)\.?\s*$",
-    re.IGNORECASE,
+_PACK_RE = re.compile(PACK, re.IGNORECASE)
+# The last thing in front of "/": behind the last joiner or comma, without its brackets.
+_LAST_PIECE_RE = re.compile(
+    r".*(?:[,;:+&]|\b(?:und|mit|plus|sowie|oder|beziehungsweise)\s|\bbzw\.?\s)", re.IGNORECASE
 )
 
 
@@ -129,22 +124,45 @@ def _choices(text: str) -> list[str]:
     first, *others = _JOINED_AMOUNT_RE.split(text)
     parts = [first]
     for joiner, other in zip(others[::2], others[1::2], strict=True):
-        if "/" in joiner and _AMOUNT_ALONE_RE.search(parts[-1]):
+        if "/" in joiner and not _ends_with_food(parts[-1]):
             parts[-1] += joiner + other
         else:
             parts += [joiner, other]
     return parts
 
 
+def _ends_with_food(text: str) -> bool:
+    """Whether a food stands in front of "/": "200 g Butter / 80 ml Öl", not "1 Dose / 150 g Lachs".
+
+    False also where that cannot be told ("1 Filet/150 g Lachs"): the "/" then stays as written.
+    """
+    piece = _INNER_BRACKET_RE.sub("", _LAST_PIECE_RE.sub("", text))
+    amount, unit, food = take_amount(with_capital_unit(with_number(piece.strip())))
+    words = food.split()
+    return (
+        bool(words)
+        and words[-1][:1].isupper()
+        and not _is_no_food(words[-1])
+        and (amount is None or unit is not None or len(words) > 1)
+    )
+
+
+def _is_no_food(text: str) -> bool:
+    """A unit, a pack, what is counted or a description: "Dose", "Personen", "Type 405", "Weich"."""
+    return (
+        _COUNTED_RE.match(text) is not None
+        or _PACK_RE.fullmatch(text) is not None
+        or UNIT_RE.fullmatch(text) is not None
+        or PACK_SIZE_RE.match(text.lower()) is not None
+        or only_describes(text)
+    )
+
+
 def _is_other(food: str, foods: list[str]) -> bool:
     """Whether "/" or "bzw." offers *food* instead: "Butter / 80 ml Öl", not "/ 3 oz"."""
     names = [one.strip().lower() for one in (*foods, food)]
     return (
-        food != food.lower()
-        and not _COUNTED_RE.match(food)
-        and _PACK_RE.fullmatch(food) is None
-        and UNIT_RE.fullmatch(food) is None
-        and join_choice(names) != " und ".join(names)
+        food != food.lower() and not _is_no_food(food) and join_choice(names) != " und ".join(names)
     )
 
 

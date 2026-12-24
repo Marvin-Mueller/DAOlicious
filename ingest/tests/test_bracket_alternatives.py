@@ -7,11 +7,15 @@ as a note and only the cream was rated. The lines below are written for this tes
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
+from daolicious_ingest.amount_and_unit import UNIT_PATTERNS
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.heat_state import HEATED, detect_heat
-from daolicious_ingest.kept_fish import COALFISH, FISH_ENDINGS
+from daolicious_ingest.kept_fish import COALFISH, FISH_ENDINGS, names_fish
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import build_ingredient_signals
 
@@ -238,6 +242,11 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
         # An amount read only in part stays whole.
         ("Reis oder zwei Gläser Sardellen", "reis oder zwei gläser sardellen"),
         ("Reis oder 2 x 150 g Dosen Forelle", "reis oder 2 x 150 g dosen forelle"),
+        ("Reis oder zwei bis drei Dosen Lachs", "reis oder zwei bis drei dosen lachs"),
+        # The can stands behind the whole name, in front of what is said about it.
+        ("Reis oder 1 Dose Loup de Mer in Öl", "reis oder loup de mer aus der dose in öl"),
+        ("Reis bzw. 1 Dose Aal Sauce (mild)", "reis oder aal sauce aus der dose"),
+        ("Reis oder eine Dose Fish Sticks", "reis oder fish sticks aus der dose"),
         # A pickled vegetable reads like behind "1 Dose".
         ("Reis oder eine Dose Sellerie, eingelegt", "reis und eingelegter sellerie"),
         ("Reis oder eine kleine Dose Sellerie, eingelegt", "reis und eingelegter sellerie"),
@@ -251,6 +260,11 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
         ("Teig / 26 Springform", "teig / 26 springform"),
         ("Tomaten / 400 g Dose", "tomaten / 400 g dose"),
         ("Tomaten / 2 Gläser", "tomaten / 2 gläser"),
+        ("Tomaten / 400 g Abtropfgewicht", "tomaten / 400 g abtropfgewicht"),
+        ("Mehl / 200 g Type 405", "mehl / 200 g type 405"),
+        ("Butter / 125 g Weich", "butter / 125 g weich"),
+        ("Zwiebeln / 2 Große", "zwiebeln / 2 große"),
+        ("Eier / 3 Größe M", "eier / 3 größe m"),
         ("Nudeln / 500 g Packung", "nudeln / 500 g packung"),
         ("Mehl Type 405 / 550", "mehl type 405 / 550"),
         ("Salz / 1 Prise Pfeffer", "salz / 1 prise pfeffer"),
@@ -282,6 +296,68 @@ def test_a_pack_with_its_size_is_one_amount(slash: str, pack: str, food: str, na
     assert " oder " not in parse_ingredient(amount.capitalize()).name
 
 
+@pytest.mark.parametrize(
+    "amount",
+    [
+        "1 kl. Dose",
+        "1-2 Dosen",
+        "1 bis 2 Dosen",
+        "ungefähr 1 Dose",
+        "sieben Dosen",
+        "anderthalb Dosen",
+        "1 flache Dose",
+        "1 gr. Dose",
+        "1 Dose (klein)",
+        "eine bis zwei Dosen",
+    ],
+)
+def test_a_can_with_its_size_is_never_a_food_of_its_own(amount: str) -> None:
+    behind = parse_ingredient(f"Reis oder {amount}/150 g Lachs").name
+    assert "dose" in behind and behind.count(" oder ") == 1
+    alone = parse_ingredient(f"{amount.capitalize()} / 150 g Lachs").name
+    assert "dose" in alone and " oder " not in alone
+
+
+_UNITS = """
+    kg g ml dl cl Liter l EL TL Dosen Prise Packung Becher Bund Zweige Msp Kugel Stange Stiel Tasse
+    Tüte Beutel Flasche Knolle Köpfe Würfel Rolle Blatt Tropfen Päckchen Kistchen Schälchen Tranche
+    cm Scheiben Stück Zehe Schnitze Handvoll Glas Schuss
+""".split()  # noqa: SIM905
+
+
+def test_no_unit_in_front_of_a_slash_is_a_food() -> None:
+    unlisted = [p for p, _ in UNIT_PATTERNS if not any(re.fullmatch(p, unit) for unit in _UNITS)]
+    assert not unlisted
+    split = [
+        line
+        for unit in (*_UNITS, "Filet", "Portion", "Kaffeelöffel")
+        for line in (f"Reis oder 1 {unit}/150 g Lachs", f"Reis oder 1 kl. {unit} / 150 g Lachs")
+        if parse_ingredient(line).name.count(" oder ") != 1
+        or " oder " in parse_ingredient(line.removeprefix("Reis oder ")).name
+    ]
+    assert not split
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["Etwa 1 Dose Lachs", "Rund 2 kleine Dosen Lachs", "Maximal 1 Dose à 150 g Forelle und Butter"],
+)
+def test_a_rough_amount_does_not_hide_the_can_of_fish(line: str) -> None:
+    assert parse_ingredient(line).name == line.lower()
+
+
+_TRAITS = Path(__file__).parents[2] / "src" / "DAOlicious.Knowledge" / "data" / "traits.json"
+
+
+def test_a_fish_of_several_words_stays_in_one_piece() -> None:
+    keys = re.findall(r'"key": "([^"]* [^"]*)"', _TRAITS.read_text(encoding="utf-8"))
+    fish = [key for key in keys if any(map(names_fish, key.split()))]
+    assert len(fish) > 20
+    names = {key: parse_ingredient(f"Reis oder eine Dose {key.title()}").name for key in fish}
+    torn = {key: n for key, n in names.items() if "aus der dose" in n and f"{key} aus" not in n}
+    assert not torn
+
+
 @pytest.mark.parametrize("ending", ["", "klößchen", "nklößchen", "sklößchen", "filets"])
 def test_every_fish_and_what_is_made_of_it_keeps_the_can(ending: str) -> None:
     lost = [
@@ -294,7 +370,8 @@ def test_every_fish_and_what_is_made_of_it_keeps_the_can(ending: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "fish", ["Lotte", "Rouget", "Tuna", "Matjes", "Bücklinge", "guter Bückling"]
+    "fish",
+    ["Lotte", "Rouget", "Tuna", "Matjes", "Bücklinge", "guter Bückling", "Rollmöpse"],
 )
 def test_fish_by_another_name_keeps_the_can(fish: str) -> None:
     line = f"Reis bzw. 1 Dose {fish} in Öl"

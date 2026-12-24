@@ -56,10 +56,10 @@ _OTHER_FISH = frozenset({
     "sprat", "kipper", "pilchard", "sole", "seabass", "seabream", "cobia", "grouper",
     "conger", "kingklip", "aitel", "hamachi", "hiramasa", "unagi", "tobiko", "ikura",
     "masago", "eglefin", "aiglefin", "fletan", "carrelet", "taramosalata", "whitebait",
-    "albacore",
+    "albacore", "rollmöpse", "schillerlocke", "schillerlocken", "mahi-mahi",
 })  # fmt: skip
 _LONG_NAME = 6
-_BY_ANOTHER_NAME = tuple(name for name in _OTHER_FISH if len(name) >= _LONG_NAME)
+_BY_ANOTHER_NAME = (*(name for name in _OTHER_FISH if len(name) >= _LONG_NAME), "tuna")
 # "Fischbällchen", "Speisefisch", "rockfish": long enough to be found inside another word.
 _FISH_IN_NAME_RE = re.compile(
     r"fisch|fish|(?<!f)lachs|forelle|hering|makrele|sardin|sardell|kabeljau|dorsch|surimi"
@@ -67,7 +67,7 @@ _FISH_IN_NAME_RE = re.compile(
 # They only sound like a fish ("hai", "rochen", "goldbutt", "felchen").
 _NO_FISH_RE = re.compile(
     r"thai|haiti|haine?\b|\w*(?:b|sp)rochen|wels(?:h|ch)|goldbutter|turbotom|brochettes?\b|schleier"
-    r"|lengua\b|salmon(?:ell|berr)|\w*(?:krapfen|wäsche|waffelchen|würfelchen)|\w+brosmen"
+    r"|lengua\b|salmon(?:ell|berr)|\w*(?:krapfen|wäsche|waffelchen|würfelchen)|\w*brosmen\b"
 )
 _KEPT_IN_FRONT_RE = re.compile(r"(?:r(?:ä|ae)ucher|rauch|salz|brat|fluss|see|meer(?:es)?)-?(?=\w)")
 _FISH_CUT_RE = re.compile(r"(?:-?(?:filets?|seiten?|scheiben?|rücken|steaks?|stücke?|loins?))?$")

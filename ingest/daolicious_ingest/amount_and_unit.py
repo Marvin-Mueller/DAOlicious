@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from daolicious_ingest.kept_fish import names_fish
 from daolicious_ingest.line_amount import read_amount
 
 # --- Known units (normalised to lowercase) -----------------------------------
@@ -67,6 +68,9 @@ UNIT_RE = re.compile(
     re.UNICODE,
 )
 
+#: The same words anywhere in a pattern, without the groups.
+UNIT_WORD = "(?:" + "|".join(pattern for pattern, _ in UNIT_PATTERNS) + ")"
+
 # The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
 _FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
 
@@ -87,13 +91,22 @@ _CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
 # measuring qualifiers right after a unit ("TL, gestr.") and sizes ("große", "m.-große", "kl.").
 # Without this, "2 TL, gestr. Hühnerbrühepulver" lost its whole name to the comma rule
 # and "n. B. Butterschmalz" was not found.
+# Not "mind. 60% Kakao": the share belongs to the food.
+_ROUGH = (
+    r"(?:etwa|ungef(?:ä|ae)hr|rund|maximal|max\.?|mindestens|mind\.?|jeweils)"
+    r"\s+(?=[\d½¼¾⅓⅔])(?!\d+\s*%)"
+)
+_ROUGH_CAN_RE = re.compile(
+    rf"{_ROUGH}(?:[^\s,;]+\s+){{1,4}}?(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b(?P<food>[^,;]*)",
+    re.IGNORECASE,
+)
+_WORD_RE = re.compile(r"[^\W\d_][\w-]*")
 _LEADING_NOISE_RE = re.compile(
     # "gut", "knapp", "leicht", "voll" only as amount words ("gut 200 g", "1 TL, voll"),
     # never as the start of a product name ("Leicht & Cremig").
     r"^(?:,\s*(?:gut|knapp|leicht|voll)(?=[\s,.]|$)"
     r"|(?:gut|knapp)\s+(?=\d)"
-    # Not "mind. 60% Kakao": the share belongs to the food.
-    r"|(?:etwa|ungef(?:ä|ae)hr|rund|maximal|max\.?|mindestens|mind\.?|jeweils)\s+(?=[\d½¼¾⅓⅔])(?!\d+\s*%)"
+    rf"|{_ROUGH}"
     r"|[,.;:/\s]+"
     r"|(?:etwas|einige|wenig|reichlich|ein\s+paar|ca\.?|circa|evtl\.?|eventuell|n\.\s*b\.?|nach\s+belieben)(?=[\s,.]|$)"
     r"|(?:gestr\.?|gestrichen(?:e|er|es)?|geh(?:ä|ae)uft(?:e|er|es)?)(?=[\s,.]|$)"
@@ -144,5 +157,16 @@ def _not_a_unit(word: str, rest: str) -> bool:
 
 
 def strip_leading_noise(text: str) -> str:
-    """Remove vague amounts, measuring qualifiers and size adjectives at the start."""
+    """Remove vague amounts, measuring qualifiers and size adjectives at the start.
+
+    "Etwa 1 Dose Lachs" stays whole: its name keeps the can, which is rated stricter than the fish.
+    """
+    can = _ROUGH_CAN_RE.match(text.lstrip())
+    if can and any(names_fish(word.lower()) for word in _WORD_RE.findall(can["food"])):
+        return text.strip()
+    return without_rough_amount(text)
+
+
+def without_rough_amount(text: str) -> str:
+    """The same, also in front of a can of fish, for a name that gets its can another way."""
     return _LEADING_NOISE_RE.sub("", text).strip()
