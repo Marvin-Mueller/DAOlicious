@@ -123,10 +123,12 @@ class Household:
         row = self.cooked(recipe_id)
         if row is None or len(path) >= MAX_DEPTH:
             return False
+        # A yoghurt started with yoghurt: that line is bought in the own recipe itself (``used``
+        # drops it there), so it is no reason to drop the link in every other recipe.
         return any(
             self._reaches(link.recipe_id, (*path, recipe_id))
             for name in names_of(row)
-            if (link := self.links.get(name)) is not None
+            if (link := self.links.get(name)) is not None and link.recipe_id != recipe_id
         )
 
 
