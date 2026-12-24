@@ -70,8 +70,10 @@ internal static partial class MeatStates
         return states;
 
         // "à 200 g" tells more of the meat, "100 g Mais" is the next food.
-        bool NamesAnotherFood(string part) =>
-            Amount().IsMatch(part) && Word().Matches(part).Any(w => named(w.Value) != Named.Nothing);
+        bool NamesAnotherFood(string part)
+        {
+            return Amount().IsMatch(part) && Word().Matches(part).Any(w => named(w.Value) != Named.Nothing);
+        }
     }
 
     /// <summary>"gewaschen, getrocknet", "mit Küchenpapier getrocknet": dry on the outside only.</summary>

@@ -128,7 +128,7 @@ internal static partial class MeatStates
     /// </summary>
     private static bool IsSaidOfBoth(string line, Part part) =>
         part.Words.Any(w => w.Names == Named.ThisMeat)
-        && !(line[(part.At + part.Text.Length)..].TrimStart().StartsWith('(')
+        && !(line[(part.At + part.Text.Length)..].TrimStart().StartsWith("(", StringComparison.Ordinal)
             && part.Words.LastOrDefault(w => FoodJoiner().IsMatch(w.Text)) is { } joiner
             && !joiner.Text.Equals("mit", StringComparison.OrdinalIgnoreCase));
 

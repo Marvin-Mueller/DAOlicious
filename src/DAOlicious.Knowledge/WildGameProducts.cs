@@ -15,7 +15,7 @@ internal static partial class WildGameProducts
 
     private const string Animals = "(?>wildhasen?|feldhasen?|wildtauben?|ringeltauben?|wildg(?:ans|änsen?|aensen?))";
 
-    [GeneratedRegex($"^{Animals}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($"^{Animals}(?:eintopf)?$", RegexOptions.CultureInvariant)]
     private static partial Regex Animal();
 
     [GeneratedRegex($@"(?<!\p{{L}}){Animals}(?<rest>\p{{L}}+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

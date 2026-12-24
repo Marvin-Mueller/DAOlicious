@@ -1937,6 +1937,7 @@ Meat schwein
 Meat strauss
 Meat talg
 Meat ringeltaube
+Meat ringeltaubeneintopf
 Meat taube
 Meat tierische fette
 Meat wachtel
@@ -1946,7 +1947,9 @@ Meat wildbret
 Meat wildente
 Meat wildgaense
 Meat wildgans
+Meat wildganseintopf
 Meat wildtaube
+Meat wildtaubeneintopf
 Meat wildfleisch
 Meat wildfond
 Meat wildplaetzli
