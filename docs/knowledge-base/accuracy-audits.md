@@ -98,6 +98,15 @@ never hides a flag error.
   a starch ("Kartoffelgnocchi") and one the title says is missing ("Käsefreie Lasagne"). One line
   got stricter: without a defining line the heaviest one takes over, as the strawberries do in
   the meringues with cream.
+  Two marks read the same role (ADR 0039): "in season" and the variety of the filled week go by the
+  defining lines only, so "Salmon with asparagus" counts for neither its asparagus season nor as an
+  asparagus dish. That is intended: what is served next to the dish neither makes it seasonal nor
+  makes two dishes alike. A big share of asparagus still becomes defining by its amount.
+- **More words for sides (2026-12-24):** dumplings, rösti and pilaf are starches ("Kartoffelknödel mit
+  Spinat"), "-füllung" is a filling, and pesto, gravy, jus, dressing, "-curry" and "-rahm" keep the
+  food they are named after ("Poulet mit Erdnusspesto"), but not the plain pesto, curry powder or sour
+  cream served with a dish. "Ohne …" is cut off to the end of the phrase, and "kohlenhydratarm" no
+  longer reads as cabbage.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and

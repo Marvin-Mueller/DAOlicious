@@ -35,24 +35,39 @@ _CONNECTOR = re.compile(r"\s(?:mit|auf|an|in|im|with|on|con|avec)\s", re.IGNOREC
 # "Schnell auf dem Tisch: Tomatensuppe" -- the dish comes only after the colon or dash.
 _THEME_END = re.compile(r":|\s[-\u2013\u2014]\s")
 
-# "Käsefreie", "Käse- und fleischfreie", "cheese-free", "meatless", "ohne Käse und Speck"; the
-# letter before "los" keeps Spanish plurals out ("pollos").
+# "Käsefreie", "Käse- und fleischfreie", "cheese-free", "meatless"; the letter before "los" keeps
+# Spanish plurals out ("pollos"). "Kohlenhydratarm" is no cabbage and "käsereich" no cheese dish.
+# "ohne geriebenen Käse & Speck" runs to the end of the dish, or of its bracket.
 _MISSING = re.compile(
     rf"(?:\w+-\s*(?:,|und|oder|and|or)\s+)*\w+-?"
-    rf"(?:{FREE_ENDING}|(?<!l)los(?:e|er|es|en|em)?|[-\s]free|less)\b"
-    r"|\b(?:ohne|without|sin|sans|senza)\s+[\w-]+(?:(?:\s*,|\s+(?:und|oder|and|or|y|o|et|ou|e))"
-    r"\s+[\w-]+)*",
+    rf"(?:{FREE_ENDING}|(?<!l)los(?:e|er|es|en|em)?|(?:arm|reich|reduziert)(?:e|er|es|en|em)?|"
+    r"[-\s]free|less)\b"
+    r"|\bkohlenhydrat\w*"
+    r"|\b(?:ohne|without|sin|sans|senza)\s[^)]*",
     re.IGNORECASE,
 )
 
-_STUFFED = re.compile(r"gefüllt|stuffed|filled|rellen[oa]|farcie?s?\b|ripien[oiae]", re.IGNORECASE)
+_STUFFED = re.compile(
+    r"gefüllt|füllung|stuffed|filled|\bfillings?\b|rellen[oa]|farcie?s?\b|ripien[oiae]",
+    re.IGNORECASE,
+)
 
 _SAUCE_WORD = r"(?:sauce|soße|sosse|sugo|salsa)[ns]?"
+# Sauces by another name. Only the food in front of them counts: "Pesto" or "Curry" alone is
+# served with the dish, and a "Erdnusscurry" is not about its curry powder.
+_SAUCE_HEAD = r"(?:pestos?|gravy|jus|dressings?|vinaigrettes?|currys?)"
+# "Senfrahm" is a sauce of mustard and cream; "Sauerrahm" and "Kokosrahm" are a food of their own.
+_CREAM_SAUCE = (
+    r"\w-?(?<!sauer)(?<!sauer-)(?<!schlag)(?<!doppel)(?<!halb)(?<!voll)(?<!soja)(?<!soja-)"
+    r"(?<!hafer)(?<!hafer-)(?<!kokos)(?<!kokos-)(?<!pflanzen)(?:rahm|sahne)"
+)
 # "Tomaten-Rahm-Sauce", "peanut butter sauce", "Tomaten- und Rahmsauce": all of the phrase.
-_SAUCE = re.compile(rf"{_SAUCE_WORD}\b", re.IGNORECASE)
+_SAUCE = re.compile(rf"(?:{_SAUCE_WORD}|{_SAUCE_HEAD}|{_CREAM_SAUCE})\b", re.IGNORECASE)
+_BARE_SAUCE_HEAD = re.compile(rf"{_SAUCE_HEAD}\b", re.IGNORECASE)
 # "salsa de tomate", "Sauce aus Tomaten und Rahm": everything that follows.
 _SAUCE_OF = re.compile(
-    rf"\b{_SAUCE_WORD}\s+(?:aus|von|of|from|de|di|d'|al|alla|alle|au|aux|à)\W?.*", re.IGNORECASE
+    rf"\b(?:{_SAUCE_WORD}|{_SAUCE_HEAD})\s+(?:aus|von|of|from|de|di|d'|al|alla|alle|au|aux|à)\W?.*",
+    re.IGNORECASE,
 )
 # Between two companions; not after the hyphen of "Tomaten- und Rahmsauce".
 _NEXT_COMPANION = re.compile(
@@ -60,13 +75,15 @@ _NEXT_COMPANION = re.compile(
 )
 
 # Starches by their icon, and those the vocabulary does not know: a food in front of one
-# ("Kartoffelgnocchi", "Lachs-Spaghetti") is only a part of the frame.
+# ("Kartoffelgnocchi", "Lachs-Spaghetti") is only a part of the frame. A ball of meat or fish is
+# the dish itself.
 _STARCH_ICONS = frozenset(
     {"bread", "dough", "flatbread", "gnocchi", "grain", "noodles", "pasta", "ravioli", "rice"}
 )
 _STARCH = re.compile(
     r"(?:cannelloni|fettuccin[ei]|focaccia|linguin[ei]|noodles?|orecchiette|pappardelle|"
-    r"arroz|bread|crêpes?|galettes?|pancakes?|pfannkuchen|rice|waffeln?|waffles?)\b"
+    r"arroz|bread|crêpes?|dumplings?|galettes?|(?<!fleisch)(?<!fisch)(?:knödeln?|klö(?:ss|ß)en?)|"
+    r"pancakes?|pfannkuchen|pila[fvw]s?|rice|rösti|waffeln?|waffles?)\b"
 )
 
 # The foods a dish can be about, by their icon. A new icon counts only once it is listed here.
@@ -152,7 +169,7 @@ def names_only_a_companion(names: Sequence[str], title: str, others: Sequence[st
     if any(ingredient_matches_title(name, sauces, others) for name in names):
         return False
     # "Spargel: Risotto mit Käse" -- the theme in front of the colon is not the dish.
-    dish = _MISSING.sub(" ", _THEME_END.split(dish)[-1]).lower()
+    dish = _MISSING.sub(" ", _THEME_END.split(dish)[-1]).lower().rstrip(" (),")
     if _NAMED_DISH.search(dish):
         return True
     if _STARCH.search(dish) or any(icon_of(w) in _STARCH_ICONS for w in _WORD.findall(dish)):
@@ -163,7 +180,7 @@ def names_only_a_companion(names: Sequence[str], title: str, others: Sequence[st
 def _sauces(after: str) -> str:
     """The parts of the title after the dish that name a sauce."""
     parts = [part for part in _NEXT_COMPANION.split(after) if _SAUCE.search(part)]
-    return " ".join([*parts, *_SAUCE_OF.findall(after)])
+    return _BARE_SAUCE_HEAD.sub(" ", " ".join([*parts, *_SAUCE_OF.findall(after)]))
 
 
 def _dish_words(dish: str) -> list[str]:

@@ -48,6 +48,24 @@ def test_dish_part(title: str, expected: str) -> None:
         ("Pollos con limón", "limón", ["pollo"]),
         # Only the sauce keeps its food, not what is served next to it.
         ("Poulet mit Zitrone und Tomatensauce", "zitrone", ["pouletbrust", "tomate"]),
+        # A sauce that is served as it is, and cream or curry powder on the side.
+        ("Lachs mit Pesto", "pesto", ["lachs"]),
+        ("Lachs mit Basilikumpesto", "pesto", ["lachs"]),
+        ("Poulet mit Curry", "currypulver", ["pouletbrust"]),
+        ("Poulet in Erdnusscurry", "currypulver", ["pouletbrust", "erdnussbutter"]),
+        ("Lachs mit Sauerrahm", "sauerrahm", ["lachs"]),
+        ("Kürbissuppe mit Rahm", "rahm", ["kürbis"]),
+        ("Kürbissuppe mit Kokosrahm", "kokosrahm", ["kürbis"]),
+        ("Linsensuppe mit Haferrahm", "haferrahm", ["linse"]),
+        # The missing food is cut off with everything said about it.
+        ("Brownies ohne Zucker mit Himbeeren", "himbeere", ["mehl"]),
+        ("Brownies (ohne Zucker) mit Himbeeren", "himbeere", ["mehl"]),
+        ("Kürbissuppe ohne geriebenen Käse mit Ingwer", "ingwer", ["kürbis"]),
+        ("Kürbissuppe ohne Nudeln mit Ingwer", "ingwer", ["kürbis"]),
+        ("Kohlenhydratarme Kürbissuppe mit Ingwer", "ingwer", ["kürbis"]),
+        ("Warmer Kartoffelsalat mit Radieschen", "radieschen", ["kartoffel"]),
+        ("Fischknödel mit Dill", "dill", ["fisch"]),
+        ("Fleischklösse mit Zitrone", "zitrone", ["hackfleisch", "fleisch"]),
     ],
 )
 def test_companion(title: str, name: str, others: list[str]) -> None:
@@ -132,11 +150,37 @@ def test_companion(title: str, name: str, others: list[str]) -> None:
         ("Kürbisspätzle mit Käse", "käse", ["kürbis", "mehl"]),
         ("Lachs-Fettuccine mit Spinat", "spinat", ["lachs", "fettuccine"]),
         ("Potato pancakes with mushrooms", "mushroom", ["potato"]),
+        ("Kartoffelknödel mit Spinat", "spinat", ["kartoffel"]),
+        ("Kartoffelklösse mit Spinat", "spinat", ["kartoffel"]),
+        ("Kartoffelklöße mit Spinat", "spinat", ["kartoffel"]),
+        ("Kartoffelrösti mit Spinat", "spinat", ["kartoffel"]),
+        ("Linsenpilaw mit Tomaten", "tomate", ["linse"]),
+        ("Potato dumplings with spinach", "spinach", ["potato"]),
         # In a stuffed dish the food is the filling.
         ("Gefüllte Champignons mit Frischkäse", "frischkäse", ["champignon"]),
         ("Champignons mit Frischkäse gefüllt", "frischkäse", ["champignon"]),
         ("Stuffed peppers with feta", "feta", ["pepper"]),
         ("Tomates rellenos con pollo", "pollo", ["tomate"]),
+        ("Zucchini mit Ricottafüllung", "ricotta", ["zucchini"]),
+        ("Zucchini with ricotta filling", "ricotta", ["zucchini"]),
+        # A sauce by another name.
+        ("Poulet mit Erdnusspesto", "erdnuss", ["pouletbrust"]),
+        ("Poulet mit Pesto aus Erdnüssen", "erdnüsse", ["pouletbrust"]),
+        ("Poulet in Erdnusscurry", "erdnussbutter", ["pouletbrust"]),
+        ("Chicken in peanut curry", "peanut butter", ["chicken"]),
+        ("Poulet in Senfrahm", "senf", ["pouletbrust"]),
+        ("Poulet an Pilzsahne", "pilz", ["pouletbrust"]),
+        ("Chicken with mushroom gravy", "mushroom", ["chicken"]),
+        ("Rindsfilet mit Portweinjus", "portwein", ["rindsfilet"]),
+        ("Linsensalat mit Erdnussdressing", "erdnussbutter", ["linse"]),
+        # What is missing is often more than one word.
+        ("Pizza ohne geriebenen Käse mit Tomaten", "tomate", ["veganer käse"]),
+        ("Pizza ohne Schinken & Käse mit Tomaten", "tomate", ["veganer käse"]),
+        ("Kürbis (ohne Schale) Gnocchi mit Spinat", "spinat", ["kürbis"]),
+        # How much of something is in it names no food.
+        ("Kohlenhydratarme Pizza mit Tomaten", "tomate", ["kohlrabi"]),
+        ("Kohlenhydratarmer Auflauf mit Brokkoli", "brokkoli", ["kohlrabi"]),
+        ("Käsereiche Pizza mit Tomaten", "tomate", ["käse"]),
         # A theme word in front of the dish is not the dish.
         ("Spargel: Risotto mit Käse", "käse", ["spargel", "risottoreis"]),
         ("Spargel \u2013 Risotto mit Käse", "käse", ["spargel", "risottoreis"]),
