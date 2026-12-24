@@ -23,7 +23,7 @@
                 {
                     <input type="hidden" name="url" value="@InstagramUrl" />
                 }
-                <label class="add-way @(InstagramUrl is null ? null : "add-way--next")" data-tour="import-photo">
+                <label class="add-way @(NeedsScreenshots ? "add-way--next" : null)" data-tour="import-photo">
                     <input type="file" name="files" accept="image/*,application/pdf" multiple class="add-way__input" aria-describedby="photo-hint" />
                     <Icon Name="camera" />@T["Draft.Photo"]
                 </label>
@@ -92,7 +92,10 @@
             @if (SocialUrl is not null)
             {
                 <input type="hidden" name="url" value="@SocialUrl" />
-                <p class="hint">@T["Draft.Text.ForPost"]</p>
+                @if (!HasText)
+                {
+                    <p class="hint">@T["Draft.Text.ForPost"]</p>
+                }
             }
             <div class="field">
                 <label for="recipe-text" class="field__label">@T["Draft.Text.Label"]</label>
@@ -130,6 +133,11 @@
     /// <summary>An Instagram link: its caption comes as screenshots (photo reading).</summary>
     private string? InstagramUrl => DraftEndpoints.IsInstagram(SharedUrl) ? SharedUrl : null;
 
+    private bool HasText => !string.IsNullOrWhiteSpace(SharedText);
+
+    /// <summary>An Instagram link without its caption: the photo tile is the next step.</summary>
+    private bool NeedsScreenshots => InstagramUrl is not null && !HasText;
+
     private ImportOutcome? _outcome;
 
     private bool Refused => _outcome is { IsSuccess: false, Kind: ImportOutcome.ResultKind.Invalid };
@@ -137,7 +145,7 @@
     /// <summary>The tile whose field is open: "link", "text" or none.</summary>
     private string? Way =>
         _outcome is not null ? "link"
-        : Reading.Enabled && (SharedText is not null || (SocialUrl is not null && InstagramUrl is null)) ? "text"
+        : Reading.Enabled && (HasText || (SocialUrl is not null && InstagramUrl is null)) ? "text"
         : Reading.Enabled && InstagramUrl is not null ? null
         : ShowLink ? "link"
         : null;

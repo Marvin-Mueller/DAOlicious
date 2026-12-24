@@ -1,5 +1,6 @@
 @page "/import"
 @using DAOlicious.Web.Import
+@inject DraftReading Reading
 
 <PageTitle>@T["Page.Title", T["Import.Title"]]</PageTitle>
 
@@ -53,10 +54,11 @@
         "empty" => T["Draft.Error.Empty"],
         "large" => T["Draft.Error.TooLarge"],
         "type" => T["Draft.Error.FileType"],
-        "instagram" => T["Draft.Error.NoCaptionInstagram"],
         "share-empty" => T["Draft.Error.ShareEmpty"],
-        // An Instagram link says what it needs, however it got here.
-        _ when DraftEndpoints.IsInstagram(Prefill) => T["Draft.Error.NoCaptionInstagram"],
+        // The recipe is in the caption, and without reading there is no way to take it in.
+        _ when !Reading.Enabled && DraftEndpoints.IsSocial(Prefill) => T["Draft.Error.Off"],
+        // An Instagram link says what it needs, however it got here; with its caption it needs nothing.
+        _ when DraftEndpoints.IsInstagram(Prefill) && string.IsNullOrWhiteSpace(PrefillText) => T["Draft.Error.NoCaptionInstagram"],
         _ => null,
     };
 }

@@ -68,3 +68,9 @@ test('Add recipe: writing it yourself opens an empty draft', async ({ page }) =>
   await sheet(page).getByRole('button', { name: 'Selbst schreiben' }).click();
   await expect(page).toHaveURL(/\/import\/draft\//);
 });
+
+test('Import page: without reading, a post is not sent to a way that is missing', async ({ page }) => {
+  await page.goto(`/import?url=${encodeURIComponent('https://www.instagram.com/reel/X/')}&problem=instagram`);
+  await expect(page.locator('.notice--error')).toContainText('nicht eingerichtet');
+  await expect(page.locator('.add-way')).toHaveText(['Link', 'Selbst schreiben']);
+});

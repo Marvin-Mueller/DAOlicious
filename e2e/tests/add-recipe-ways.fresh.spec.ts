@@ -37,6 +37,7 @@ test('Add recipe: four ways, text opens its own field', async ({ page }) => {
   await sheet.getByRole('radio', { name: 'Text' }).check();
   await expect(sheet.locator('#recipe-text')).toBeVisible();
   await expect(sheet.locator('#recipe-url')).toBeHidden();
+  await expect(sheet.locator('#photo-hint')).toBeHidden();
 });
 
 test('Add recipe: a typed text is read into a draft', { tag: '@ingest' }, async ({ page }) => {
@@ -66,4 +67,13 @@ test('Import page: a shared post opens the way it needs', async ({ page }) => {
   await page.goto(`/import?text=Hallo&url=${encodeURIComponent('https://www.tiktok.com/v/1')}#text`);
   await expect(page.locator('#recipe-text')).toHaveValue('Hallo');
   await expect(page.locator('#recipe-text')).toBeVisible();
+  await expect(page.getByText('Diesen Post konnten wir nicht lesen')).toHaveCount(0);
+
+  const caption = 'Hirse-Pfanne mit Pastinake: 150 g Hirse, 2 Pastinaken, etwas Öl. Garen, anbraten, mischen und warm essen.';
+  await page.goto(`/share?url=${encodeURIComponent('https://www.instagram.com/reel/X/')}&text=${encodeURIComponent(caption)}`);
+  await expect(page.locator('#recipe-text')).toBeVisible();
+  await expect(page.locator('#recipe-text')).toHaveValue(caption);
+  await expect(page.locator('.notice--error')).toHaveCount(0);
+  await expect(page.locator('.add-way--next')).toHaveCount(0);
+  await expect(page.getByText('Diesen Post konnten wir nicht lesen')).toHaveCount(0);
 });
