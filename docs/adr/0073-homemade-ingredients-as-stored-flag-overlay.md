@@ -36,7 +36,9 @@ line is our recipe X" is per household, but the flags of a recipe row are shared
    fix happens inside the homemade recipe). Amounts scale by the host line's amount over the
    linked recipe's yield when both convert (ml, l, g, kg, portions); otherwise the amount
    class is `unknown` (ADR 0028: nothing turns small by guessing). Links inside linked recipes
-   resolve up to depth 3; a cycle drops the link and leaves the line as bought.
+   resolve up to depth 3; a cycle between recipes drops the link and
+   leaves the line as bought. A line that names the ingredient its own recipe stands for (yoghurt
+   started with yoghurt) is bought in that recipe only; other recipes still follow the link.
 4. **Freshness by stamp.** `links_stamp` hashes the household's links that the recipe uses and
    the `rules_stamp` and flags of each linked recipe. Setting or removing a link, saving or
    re-rating a linked recipe, and the startup re-rating rebuild the overlay rows whose stamp
