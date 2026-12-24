@@ -95,7 +95,8 @@ Otherwise the 250 g of flour in a shortcrust would vouch for the 3 eggs of the c
    Never cheese, chocolate, or a bought product that contains milk or egg. A line of several foods
    only when all of them qualify.
 2. **Into the dough:** the steps mix it into the same dough or batter as the flour, before the oven.
-   No other place uses it (`dough: in`, see "One dough per recipe"). Glaze, filling, frosting, topping, "for the tin" and "the rest" do not count.
+   No other place uses it (`dough: in`, see "One dough per recipe"). Glaze, filling, frosting, topping,
+   "for the tin" and "the rest" do not count.
 3. **Wheat flour:** the dough holds wheat or spelt flour in grams, enough for each allergen it is to
    carry:
    - **Milk:** at least 1 g of flour per 1.5 g of all milk lines together. That is the cup rule of
@@ -262,7 +263,7 @@ any way of finding out whether someone tolerates it.
 ## Acceptance
 
 Stage 1: the gate passes and no verdict changes. Stage 2: with the switches off every verdict is the
-same as before; with them on only recipes that meet all six rules change, each says so in its verdict
+same as before; with them on only recipes with one dough that meet all six rules change, each says so in its verdict
 line, and no strict person, guest or diet is affected.
 
 ## Sources
