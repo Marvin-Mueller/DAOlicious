@@ -209,8 +209,20 @@ public sealed class CookbookPageTests : IDisposable
 
         await SaveAsync(("cover", ""), (CookbookEndpoints.KeptCoverField, "suppe"));
 
-        Assert.Contains("<option value=\"\" selected>Rahmsuppe</option>", await PageAsync(), StringComparison.Ordinal);
+        Assert.Contains("<option value=\"suppe\" selected>Rahmsuppe</option>", await PageAsync(), StringComparison.Ordinal);
         Assert.Contains("\"cover\": \"suppe\"", await File.ReadAllTextAsync(Path.Combine(_dir, CookbookStore.FileName)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ChosenCover_ThatIsAlsoTheUsualOneOfTheGift_StaysChosen()
+    {
+        Add("salat", "Salat", "manual", ["beilage"], "Mischen.", "/recipe-images/salat.jpg");
+        Add("brot", "Brot", "manual", ["dessert"], "Backen.", "/recipe-images/brot.jpg");
+
+        await SaveAsync(("cover", "salat"), ("purpose", CookbookEndpoints.Gift));
+
+        // The soup's photo belongs to others, so the salad comes first in the gift. An empty value would drop the choice.
+        Assert.Contains("<option value=\"salat\" selected>Salat</option>", await PageAsync(), StringComparison.Ordinal);
     }
 
     [Fact]

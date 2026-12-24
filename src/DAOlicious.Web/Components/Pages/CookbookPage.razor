@@ -63,7 +63,7 @@ else
                 <select id="cookbook-cover" name="cover" class="input">
                     @foreach (var recipe in covers)
                     {
-                        <option value="@(recipe == _print.UsualCover ? "" : recipe.Id)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
+                        <option value="@(recipe == _print.UsualCover && recipe.Id != _book.Cover ? "" : recipe.Id)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
                     }
                 </select>
                 @if (_book.Cover is { } kept && covers.TrueForAll(r => r.Id != kept))
