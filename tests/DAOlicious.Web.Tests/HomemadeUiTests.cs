@@ -384,6 +384,35 @@ public sealed class HomemadeUiTests : ProfileHostTestBase
         Assert.DoesNotContain("ingredients__item--adapted", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HomemadeLine_IsNotTakenOutOfAPortion_AndKeepsItsReasonsAndLink(bool picked)
+    {
+        // Only one of two people avoids lactose, and the line goes in late: a bought ingredient would split here.
+        _ = People.Save(People.GetAll()[0].Id, "Alex", new IntoleranceSettings(false, false, true));
+        var swap = new SubstitutionDto("Hafercreme", "Any", "Acceptable", "", Remaining: new LoadDto("WellTolerated", false, "None", [], []));
+        var stock = new FlaggedIngredientDto("Gemüsebouillon", "Supporting", "WellTolerated", [], false, "High", swap,
+            Contains: ["Milk"], Alternatives: [swap], CanonicalName: "gemüsebouillon", Via: "stock");
+        SetupSoupAndStock(stock, stock with { DisplayName = "Rahm", CanonicalName = "rahm" });
+        var soup = Query.GetById("soup")!;
+        Query.Setup("soup", soup with
+        {
+            Ingredients = [soup.Ingredients[0], soup.Ingredients[1] with { Split = new SplitPoint(1, SplitKind.Pot) }],
+            SplitPicks = picked ? ["gemüsebouillon"] : null,
+        });
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        Assert.DoesNotContain("data-split-offer", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-split-line", html, StringComparison.Ordinal);
+        var line = html.Split("<li class=\"ingredients__item").Single(l => l.Contains("data-testid=\"homemade-line\"", StringComparison.Ordinal));
+        Assert.Contains("popovertarget=\"why-1\"", line, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"why-2\"", line, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/stock\"", line, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Unmarked_SkipsTheSecondFlagOfADoubledIngredient_AndListsCarriedOnes()
     {
