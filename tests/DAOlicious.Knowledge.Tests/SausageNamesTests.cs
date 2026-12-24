@@ -135,12 +135,21 @@ public class SausageNamesTests
     [InlineData("4 Semmeln für Frankfurterli")]
     [InlineData("2 EL Senf für Servelas")]
     [InlineData("4 Brötchen (Wiener)")]
-    [InlineData("500 g Kartoffelsalat (Wiener)")]
     public void CityWordOrPlantSausage_IsNoMeat(string line)
     {
         var match = Matcher.Match(line);
 
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Meat | Kinds));
+    }
+
+    /// <summary>The salad may hold bacon by itself, so the city word must only add nothing to it.</summary>
+    [Fact]
+    public void CityWordBehindAPotatoSalad_AddsNothing()
+    {
+        var salad = Matcher.Match("500 g Kartoffelsalat");
+        var match = Matcher.Match("500 g Kartoffelsalat (Wiener)");
+
+        Assert.Equal((salad.Contains, salad.MayContain), (match.Contains, match.MayContain));
     }
 
     [Theory]
