@@ -8,14 +8,14 @@ public class ChoiceSwapTests
     private const string SighiFixture = """
         [
           { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
-          { "name": "Salami", "canonical_name": "salami", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamine"], "freshness_dependent": false },
-          { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamine"], "freshness_dependent": false },
+          { "name": "Salami", "canonical_name": "salami", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Kochschinken", "canonical_name": "kochschinken", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Alkohol", "canonical_name": "alkohol", "category": "Beverages", "class": "Avoid", "mechanisms": ["DaoInhibitor"], "freshness_dependent": false },
-          { "name": "Walnuss", "canonical_name": "walnuss", "category": "Nuts", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Walnuss", "canonical_name": "walnuss", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Schmand", "canonical_name": "schmand", "category": "Dairy", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Sellerie", "canonical_name": "sellerie", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Reis", "canonical_name": "reis", "category": "Cereals", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Reis", "canonical_name": "reis", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Salz", "canonical_name": "salz", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;

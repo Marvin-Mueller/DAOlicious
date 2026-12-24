@@ -169,6 +169,12 @@ them, so the line must not become two lines with two amounts.
   only its own load (note "Das Rezept lässt die Wahl"), then the curated swaps of each
   alternative. A person for whom one alternative fits gets "with adjustment", someone for
   whom both fit stays green.
+- When every alternative is one plain food, a curated swap counts as "pick this one, then replace it" (`InsteadOfTheChoice`):
+  "Kochschinken" for "Salami oder Schmand" leaves neither the salami nor the sour cream. Next to a further food or
+  a note with a load of its own ("Nudeln mit Salami oder Schmand", "Salami (mit Sellerie) oder Schmand") what may
+  stay in the dish keeps its traits and lactose.
+- "Walnüsse mit oder ohne Rotwein" and "Walnüsse und/oder Rotwein" are no such choice: both foods may be in the dish,
+  so each is rated, and a swap for one leaves the histamine, lactose and traits of the other.
 - A note adds to its own alternative (`FoodNotes.OfAlternatives`): "Essiggurken (mit Sellerie)
   oder Tomaten" contains celery, picking the gherkins keeps it, picking the tomatoes does not.
   A note between the joiner and a food ("Tomaten oder (mit Sellerie) Essiggurken") belongs to that food.
