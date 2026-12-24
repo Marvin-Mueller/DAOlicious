@@ -164,10 +164,12 @@ public sealed partial class KnowledgeBase
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
 
         // "Alkoholfreier" of "alkoholfreier oder normaler Rotwein" is a wine too, and holds what its word does not free it of.
-        (string Shown, string Name, string Note) WithFoodOfTheLine(string alternative, string note) =>
-            OfferedFreeWords.WithFoodOfTheLine(alternative, alternatives) is { } whole
+        (string Shown, string Name, string Note) WithFoodOfTheLine(string alternative, string note)
+        {
+            return OfferedFreeWords.WithFoodOfTheLine(alternative, alternatives) is { } whole
                 ? (whole.Text, whole.Name, whole.Text)
                 : (alternative, alternative, note);
+        }
 
         Substitution? LeavingWhatStays(string alternative, Substitution swap)
         {
