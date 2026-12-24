@@ -2826,3 +2826,43 @@ Molluscs heuschrecke
 ## deliberate: Shellac is a coating of the industry on nuts, sweets and coffee beans; nobody adds it in a kitchen, so there is nothing to swap.
 Insects schellack
 Insects shellac
+
+## open: No substitute fixes RagweedPollenFoods for these entries yet (cucumber, courgette, melon and cooking banana; "banane" has berries, cooked food is fine for most).
+RagweedPollenFoods anguria
+RagweedPollenFoods banana
+RagweedPollenFoods bananenmehl
+RagweedPollenFoods cantaloup
+RagweedPollenFoods charentais
+RagweedPollenFoods concombre
+RagweedPollenFoods courgette
+RagweedPollenFoods cucumber
+RagweedPollenFoods gemuesebanane
+RagweedPollenFoods gherkin
+RagweedPollenFoods guerkchen
+RagweedPollenFoods guerkle
+RagweedPollenFoods guerkli
+RagweedPollenFoods gurke
+RagweedPollenFoods honeydew
+RagweedPollenFoods honigmelone
+RagweedPollenFoods kochbanane
+RagweedPollenFoods mehlbanane
+RagweedPollenFoods melon
+RagweedPollenFoods melone
+RagweedPollenFoods melons
+RagweedPollenFoods pasteque
+RagweedPollenFoods plantain
+RagweedPollenFoods platano
+RagweedPollenFoods tsatsiki
+RagweedPollenFoods tzatziki
+RagweedPollenFoods wassermelone
+RagweedPollenFoods watermelon
+RagweedPollenFoods zaziki
+RagweedPollenFoods zucchetti
+RagweedPollenFoods zucchetto
+RagweedPollenFoods zucchine
+RagweedPollenFoods zucchini
+RagweedPollenFoods zucchini roesti
+RagweedPollenFoods zucchininudel
+RagweedPollenFoods zucchino
+RagweedPollenFoods zuccini
+RagweedPollenFoods zuchini

@@ -1,28 +1,31 @@
 # Pollen allergy and raw fruit
 
-Live since 2026-12-10 (stages 1 to 3 of the former plan `pollen-food-fit`). Decision:
+Live since 2026-12-10 (stages 1 to 3 of the former plan `pollen-food-fit`), ragweed added 2026-12-24. Decision:
 [ADR 0071](../adr/0071-heat-state-per-flag.md). Builds on [ADR 0029](../adr/0029-intolerance-settings-that-scale.md)
 (one picker, options inside the trait) and [ADR 0028](../adr/0028-dose-class-per-flag.md) (a per-flag class
 decided at ingest).
 
 ## What it does
 
-People with a birch, grass or mugwort pollen allergy often react to foods whose proteins look
+People with a birch, grass, mugwort or ragweed pollen allergy often react to foods whose proteins look
 like the pollen allergen (pollen food syndrome): the apple in a muesli itches, apple cake is fine.
 The app rates these cross-reactions per person, lets a person say that cooked food is fine, and
 offers the cooked form of raw fruit as a substitute.
 
-1. **Traits:** family "Pollenallergie (Art unklar)" with three kinds (`BirchPollenFoods`,
-   `GrassPollenFoods`, `MugwortPollenFoods`) in the picker group "Other"; the parent covers its kinds
+1. **Traits:** family "Pollenallergie (Art unklar)" with four kinds (`BirchPollenFoods`,
+   `GrassPollenFoods`, `MugwortPollenFoods`, `RagweedPollenFoods`) in the picker group "Other"; the parent covers its kinds
    (`PollenKinds`). Chips name the pollen, reasons name the cross-allergens.
 2. **Foods:** only foods every source lists for that pollen (GGA, DAK, EAACI, AWMF; checked
    2026-12-09). Birch: apple, pear, cherry, peach, nectarine, apricot, plum (also dried), hazelnut,
    carrot, celery, soy drink and soy protein. Grass: tomato and its products, peanut. Mugwort:
-   celery, carrot, mango, anise, fennel, coriander, caraway, cumin, dill, parsley. Left out because a
-   source does not list them: almond, walnut, kiwi, melon, orange. Celery, hazelnut and peanut bring
+   celery, carrot, mango, anise, fennel, coriander, caraway, cumin, dill, parsley. Ragweed
+   (Ambrosia; GGA, DAK, MUW, DermNet, checked 2026-12-24): melon, watermelon, cucumber (gherkins and tzatziki too),
+   courgette, banana (cooking banana too). Mixes that often hold one of these (mixed vegetables, fruit salad, muesli,
+   sushi, remoulade) "may" carry it. Left out because a source does not list them for that pollen: almond, walnut,
+   kiwi, orange, melon for grass, apple and celery for ragweed; no source names pumpkin. Celery, hazelnut and peanut bring
    their kind from their allergen trait at ingest (`PollenKinds.Normalize`).
 3. **Heat labile kinds:** `traits.json` stores `heatLabile` (the kinds cooking removes); missing means
-   heat stable, the conservative default. Labile: the Rosaceae fruit (birch) and tomato (grass).
+   heat stable, the conservative default. Labile: the Rosaceae fruit (birch), tomato (grass) and the ragweed foods.
    Carrot, celery, soy, nuts and the mugwort spices stay stable.
 4. **Heat state per line (ingest):** `ingest/daolicious_ingest/heat_state.py` decides `heated`, `raw`
    or `unknown` (a food heated when it is made comes first: apple and other fruit sauce, compote,
@@ -68,7 +71,9 @@ offers the cooked form of raw fruit as a substitute.
   allergen only, one of 20 children with a kiwi allergy still reacted to steamed kiwi, and reactions
   to chestnut, which is eaten cooked, are published (sources LFS).
 - Pollen season or region and amounts (one slice or a whole apple) do not count.
-- No cooked swap for tomato (a cooked tomato is no swap in a salad), carrot and celery (heat stable)
+- A scanned product or a saved menu is not re-rated by itself, so one from before 2026-12-24 shows no ragweed food
+  until it is fetched again (as with the latex fruits).
+- No swap yet for cucumber, courgette and melon, only the berries for banana. No cooked swap for tomato (a cooked tomato is no swap in a salad), carrot and celery (heat stable)
   or dried fruit.
 - The adapted view writes the swap in place of the line's food name ("2 Gedünsteter Apfel").
 
@@ -83,3 +88,4 @@ offers the cooked form of raw fruit as a substitute.
 - [EAACI] Werfel T. et al. (2015), Allergy 70(9):1079-1090, PMID 26095197.
 - [AWMF] S2k guideline "Management IgE-vermittelter Nahrungsmittelallergien", register 061-031, 2022.
 - [GGA] gesundheit.gv.at, "Kreuzallergie"; [DAK] DAK Gesundheit, "Kreuzallergie".
+- [MUW] Medical University of Vienna, leaflet "Kreuzallergie"; [DRN] DermNet, "Oral allergy syndrome" (ragweed).
