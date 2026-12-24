@@ -38,11 +38,11 @@ internal static partial class WrittenAmount
     private static string Plain(string text)
     {
         var builder = new StringBuilder(text.Length);
-        foreach (var c in text.ToLowerInvariant().Replace("ß", "ss", StringComparison.Ordinal).Normalize(NormalizationForm.FormD))
+        foreach (var c in text.Replace("ß", "ss", StringComparison.Ordinal).Normalize(NormalizationForm.FormD))
         {
             if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
             {
-                _ = builder.Append(c);
+                _ = builder.Append(char.ToLowerInvariant(c));
             }
         }
 
