@@ -39,12 +39,15 @@
   "purpose_words": ["fürs?", "zum", "zur", "nach", "als"],
   "vessels": [
     "\\w*form", "\\w*förmchen", "\\w*blech(?:e?s)?", "arbeitsfläche", "arbeitsplatte", "(?:brat|grill|wok|guss)?pfanne",
-    "(?:koch|schmor|dampf|suppen|römer)?topf(?:e?s)?", "schüssel", "(?:back|dampf|stein|pizza|holz)?ofens?", "woks?",
+    "(?:koch|schmor|schnellkoch|dampf|dampfkoch|suppen|römer)?topf(?:e?s)?", "schüssel", "(?:back|dampf|stein|pizza|holz)?ofens?", "woks?",
     "dampf(?:e?s)?", "dampfgarers?", "steamers?", "dampfeinsatz(?:es)?", "wasserbad(?:e?s)?", "kasserolle", "bräters?",
-    "fritteuse", "heißluftfritteuse", "airfryers?", "kühlschranks?", "smokers?", "wallholz(?:es)?", "nudelholz(?:es)?"
+    "fritteuse", "heißluftfritteuse", "airfryers?", "kühlschranks?", "smokers?"
   ],
   "surfaces": [
     "kuchens?", "rand(?:e?s)?", "ränder", "bodens?", "tisch(?:e?s)?", "grills?", "hände", "masse", "oberfläche"
+  ],
+  "served_in": [
+    "\\w*tellern?", "schalen?", "schälchen", "platten?", "gläsern?", "glas", "slow ?cookers?", "crock-?pot", "instant ?pot"
   ],
   "parts_of_a_dish": [
     "teig(?:e?s)?", "füllung", "sauce", "soße", "creme", "glasur", "guss(?:es)?", "belag(?:e?s)?",
@@ -59,7 +62,7 @@
   ],
   "tools": [
     "(?:back)?pinsel", "löffel", "gabel", "messer", "schneebesen", "mixer", "pürierstab", "sieb", "spritzbeutel",
-    "händen", "hand", "zange", "spieß(?:en)?", "zahnstochern?", "stäbchen", "deckel", "backpapier", "küchenpapier",
+    "händen", "hand", "zange", "wallholz", "nudelholz", "teigroller", "spieß(?:en)?", "zahnstochern?", "stäbchen", "deckel", "backpapier", "küchenpapier",
     "frischhaltefolie", "alufolie", "folie", "hitze", "temperatur", "mikrowelle", "grill", "strohhalm", "rauchpunkt",
     "\\w*geschmack", "\\w*aroma", "zimmertemperatur", "(?:fett|kakao|eiweiß|protein|kleber|gluten)(?:gehalt|anteil)"
   ],
@@ -89,6 +92,18 @@
     "risotto", "reis", "\\w*kartoffeln", "rösti", "pommes(?: frites)?", "\\w*suppe", "eintopf", "\\w*auflauf",
     "\\w*gratin", "pizza", "burger", "grillade", "\\w*gebäck", "\\w*kuchen", "eis", "glace"
   ],
+  "servings": [
+    "für\\s+(?:(?:ca|mind|max)\\.?\\s*|(?:mindestens|höchstens|etwa|rund)\\s+)?(?:\\d[\\d.,/-]*(?:\\s*(?:bis|–)\\s*\\d+)?|eine?|zwei|drei|vier|sechs|acht)(?:\\s+(?:kleine|große|hungrige)n?)?\\s*(?:personen|person|pers\\.?|portion(?:en)?|port\\.?|stück(?:e|en)?|stk\\.?|\\w*bleche?|\\w*formen|\\w*form|\\w*förmchen|gläser|glas|gäste|leute|esser|kinder|erwachsene)(?![\\w-])",
+    "für\\s+\\d+(?=\\s*$|\\s+(?:und|oder|mit|sowie|plus|samt)\\s|\\s*[,;()+&])",
+    "(?:je|pro)\\s+(?:person|portion|stück|kopf|gast|teller|glas|blech|form)(?![\\w-])",
+    "(?:je|pro)\\s+(?:ca\\.?\\s*)?\\d[\\d.,/-]*\\s*(?:kg|g|mg|dl|cl|ml|l|el|tl|gramm|liter)(?![\\w-])"
+  ],
+  "roles": [
+    "beilagen?", "vorspeise", "hauptgang", "hauptgericht", "hauptspeise", "hauptmahlzeit", "nachspeise", "nachtisch",
+    "dessert", "snack", "zwischengang", "zwischenmahlzeit", "imbiss", "häppchen", "fingerfood", "garnitur", "deko",
+    "dekoration", "topping", "belag", "füllung", "einlage", "unterlage", "grundlage", "basis", "dip", "dressing",
+    "frühstück", "znüni", "zvieri", "brunch", "apéro", "abendessen", "mittagessen", "suppeneinlage", "brotbelag"
+  ],
   "states": [
     "entgrätet", "entkernt", "entsteint", "gerüstet", "geputzt", "gewaschen", "geschält", "halbiert", "geviertelt",
     "gewürfelt", "(?:auf)?geschnitten", "gehobelt", "geraspelt", "gerieben", "gehäutet", "zerdrückt", "abgetropft",
@@ -96,5 +111,19 @@
     "flüssig", "kalt", "warm", "ganz", "halb"
   ],
   "free_words": ["\\w+frei", "vegan", "vegetarisch"],
-  "minced_states": ["gehackt", "gemahlen"]
+  "minced_states": ["gehackt", "gemahlen"],
+  "left_at_the_end": [
+    "sehr", "ganz", "grob", "klein", "frisch", "längs", "quer", "dick", "geeignet", "extra", "separat", "optional",
+    "evtl\\.?", "eventuell", "bereit", "beiseite", "roh", "gekocht", "gebraten", "gebacken", "geben",
+    "stellen", "legen", "schieben", "nehmen", "verwenden", "verteilen"
+  ],
+  "adding_states": [
+    "gefüllt", "gewürzt", "abgeschmeckt", "belegt", "bestreut", "bestäubt", "beträufelt", "bestrichen", "garniert",
+    "dekoriert", "serviert", "angerichtet", "verfeinert", "kombiniert", "ergänzt", "gemischt", "vermischt",
+    "vermengt", "umwickelt", "eingewickelt", "zusammen", "gemeinsam"
+  ],
+  "known_by_whole_name": [
+    "dunst", "gluten", "\\w*teig", "boden", "streusel", "schnecken?", "berliner", "rippchen", "köhler", "sushi",
+    "sashimi", "la[kc]tose", "\\w*gemüse", "wild", "strauß", "filets?", "zungen?", "essig", "\\w*(?:sauce|soße)"
+  ]
 }

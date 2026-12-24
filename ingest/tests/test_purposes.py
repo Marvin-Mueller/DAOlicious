@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.purposes import _BY_WHOLE_NAME_RE
+
+_TRAITS = Path(__file__).parents[2] / "src/DAOlicious.Knowledge/data/traits.json"
 
 
 @pytest.mark.parametrize(
@@ -71,6 +77,33 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Sushi zum Servieren auf Reis und 1 EL Sojasauce", "sushi und reis und sojasauce"),
         ("Teig zum Backen mit 40 % Butter", "teig und butter"),
         ("Butter für die Form und den Hefeteig", "butter und den hefeteig"),
+        # Servings, a role and "nach Rezept" belong to the purpose, not to the name in front.
+        ("Teig zum Backen für 4 Personen und Butter", "teig und butter"),
+        ("Teig zum Backen für ca. 6 Portionen mit Käse", "teig und käse"),
+        ("Schnecken zum Überbacken für zwei Personen mit Käse", "schnecken und käse"),
+        ("Wild zum Schmoren für 4 und Butter", "wild und butter"),
+        ("Teig zum Backen fürs Blech mit Käse", "teig und käse"),
+        ("Teig zum Backen nach Rezept mit Käse", "teig und käse"),
+        ("Teig zum Backen als Beilage und Butter", "teig und butter"),
+        ("Wild zum Schmoren je Person und Butter", "wild und butter"),
+        ("Teig zum Backen je 100 g und Butter", "teig und butter"),
+        ("Öl zum Braten je 100 g Speck und Käse", "öl und speck und käse"),
+        ("Schnecken zum Überbacken glutenfrei mit Käse", "schnecken und käse"),
+        ("Sojasauce zum Würzen vegan und Butter", "sojasauce und butter"),
+        ("Teig zum Backen gefüllt mit Käse", "teig und käse"),
+        ("Wild zum Schmoren gehackt und Butter", "wild und gehackt und butter"),
+        ("Rindfleisch zum Schmoren gemahlen und Butter", "rindfleisch gemahlen und butter"),
+        ("Teig zum Auswallen mit dem Wallholz und Mehl", "teig und mehl"),
+        ("Fisch zum Servieren auf dem Teller und 20 g Butter", "fisch und butter"),
+        ("Fisch zum Garen im Slow Cooker und 20 g Butter", "fisch und butter"),
+        # The food behind a joiner may stand behind a state, a shape or another purpose.
+        ("Öl zum Braten und weich gekochte Eier", "öl und gekochte eier"),
+        ("Öl zum Braten und Scheiben Speck", "öl und speck"),
+        ("Öl zum Braten und nach Belieben Speck", "öl und speck"),
+        ("Öl zum Braten und zum Servieren Butter", "öl und butter"),
+        ("Öl zum Braten und für den Teig 100 g Butter", "öl und butter"),
+        ("Öl zum Braten und als Beilage Brot", "öl und brot"),
+        ("Öl zum Braten und für 4 Personen Speck", "öl und speck"),
         ("Öl zum Braten im Ofen und 100 g Speck", "öl und speck"),
         ("Öl zum Braten im Wok und 100 g Speck", "öl und speck"),
         ("Fisch zum Garen 10-15 Minuten im Dampf und 20 g Butter", "fisch und butter"),
@@ -145,6 +178,10 @@ def test_a_food_behind_a_purpose_stays(line: str, name: str) -> None:
         ("Öl zum Braten und in die Pfanne", "öl"),
         ("Zitronen nach Belieben und in Scheiben", "zitrone"),
         ("Brot zum Servieren glutenfrei und laktosefrei", "brot"),
+        ("Öl zum Braten und Backen gut geeignet", "öl"),
+        ("Öl zum Braten und in die Pfanne geben", "öl"),
+        ("Petersilie zum Garnieren und Bestreuen grob gehackt", "petersilie"),
+        ("Teig zum Auswallen mit dem Nudelholz", "teig"),
     ],
 )
 def test_what_a_purpose_goes_on_with_is_no_food(line: str, name: str) -> None:
@@ -199,6 +236,8 @@ def test_a_food_in_front_of_the_next_one_stays(line: str, name: str) -> None:
     [
         ("Brot zum Servieren ohne Nüsse und Soja", "brot"),
         ("Öl zum Braten ohne Butter und Milch", "öl"),
+        ("Brot zum Servieren ohne Nüsse und ohne Soja", "brot"),
+        ("Zitrone zum Beträufeln von Avocado und frischem Lachs", "zitrone"),
         ("Brot zum Toasten ohne Milch und Ei", "brot"),
         ("Margarine zum Backen statt Butter oder Sahne", "margarine"),
         ("Margarine zum Backen anstelle von Butter und Sahne", "margarine"),
@@ -218,3 +257,11 @@ def test_a_food_in_front_of_the_next_one_stays(line: str, name: str) -> None:
 )
 def test_what_is_left_out_replaced_or_an_example_joins_no_food(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+def test_foods_known_by_their_whole_name_keep_a_state_out_of_it() -> None:
+    keys = re.findall(r'"key": "([^"]+)",\s*"match": "name"', _TRAITS.read_text(encoding="utf-8"))
+    foods = [key for key in keys if not re.search(r" (?:in|im|mit|aus) | allgemein$", key)]
+
+    assert "wild" in foods
+    assert [food for food in foods if not _BY_WHOLE_NAME_RE.search(food)] == []

@@ -43,7 +43,11 @@ public sealed partial class TraitMatcher
         /// <summary>"in der Pfanne", "bei starker Hitze", "in feinen Streifen". Never "in der Sauce": that is a food.</summary>
         private static readonly string InAPlace =
             $@"(?:in|im|ins|auf|aus|an|am|bei|über|vor|unter)\s+(?:{Tool}"
-            + $@"|(?:{Article}\s+)?(?:\w+en\s+)?{Any("vessels", "surfaces", "shapes")}{End})";
+            + $@"|(?:{Article}\s+)?(?:\w+en\s+)?{Any("vessels", "surfaces", "served_in", "shapes")}{End})";
+
+        /// <summary>"für 4 Personen", "je 100 g", "als Beilage".</summary>
+        private static readonly string Served =
+            $@"(?:{Any("servings")}|als\s+(?:{Article}\s+)?(?:\w+en?r?\s+)?{Any("roles")}{End})";
 
         private static readonly string State =
             $@"(?:{Any("verb_adverbs")}\s+)*{Any("states")}{End}";
@@ -55,7 +59,7 @@ public sealed partial class TraitMatcher
         /// stands in it is no such list: "der Form und Mehl", "in der Pfanne und Speck".
         /// </summary>
         private static readonly string List =
-            $@"(?:{Any("listed")}{End}|(?:(?:der|des|eine[rs])|f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
+            $@"(?:{Any("listed")}{End}|(?:(?:der|des|eine[rs])|(?!{Any("servings")})f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
 
         private static readonly string Describing = $@"(?:(?:und|oder)\s+ohne\s+)?{Any("describing")}{End}";
 
@@ -66,8 +70,9 @@ public sealed partial class TraitMatcher
         private static readonly string MoreOfIt =
             $@"(?:\s+(?:{ReplacedWord}.*|{List}{ListedWords}|{InAPlace}|{State}"
             + $@"|(?:f(?:ü|ue)r\s+{Article}|der|des|eine[rs])\s+(?:\w+en\s+)?{Place}|{Article}\s+(?:\w+en\s+)?{BarePlace}"
-            + $"|{Any("times")}"
-            + $@"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{Purpose}|wie\s+(?:gewohnt|(?:ü|ue)blich|immer){End})"
+            + $"|{Any("times")}|{Served}"
+            + $@"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{Purpose}|f(?:ü|ue)rs\s+[\w-]+|(?:je\s+)?nach\s+(?:[\w-]+\s+art{End}|[\w-]+)"
+            + $@"|wie\s+(?:gewohnt|(?:ü|ue)blich|immer){End})"
             + $@"|\s*/\s*{Purpose})*";
 
         private static readonly Regex RestOfPurpose = AtStart(MoreOfIt);
@@ -108,6 +113,13 @@ public sealed partial class TraitMatcher
         private static readonly Regex NextGenitive = AtStart(@"(?:der|des|eine[rs])\s+[\w-]+");
 
         private static readonly Regex NextState = AtStart($"{State}|{Any("free_words")}{End}");
+
+        private static readonly Regex NextServed = AtStart(Served);
+
+        /// <summary>"zum Braten und Backen gut geeignet", "und Garnieren grob gehackt": nothing but a state is left.</summary>
+        private static readonly Regex OnlyStates = AtStart(
+            $@"(?:{Any("verb_adverbs", "states", "free_words", "minced_states", "left_at_the_end")}{End}"
+            + $@"|(?-i:[a-zäöü])\w*(?:ge\w+t|iert|ig|lich){End}|[\s&]|(?:und|oder){End})+\z");
 
         private static readonly Regex NextDish = AtStart(Dish);
 
@@ -172,7 +184,12 @@ public sealed partial class TraitMatcher
                 (position, known) = goesOn;
             }
 
-            return end;
+            // "und Scheiben Speck" ends the line with a food. Not in a list: "ohne Nüsse und ohne Soja" adds no soy.
+            return position > purpose.Index + purpose.Length && (known == RestOfPurpose || known == WhatFor)
+                && FirstOtherWord(known, text, position, segmentEnd) is { } food
+                && !OnlyStates.IsMatch(text[food..segmentEnd].Trim())
+                    ? food
+                    : end;
         }
 
         private static int? FirstOtherWord(Regex known, string text, int start, int end)
@@ -200,7 +217,8 @@ public sealed partial class TraitMatcher
                     Next(behindMore, ToolOrMeasure, listed ? NextDescribingInAList : NextDescribing),
                 _ when replaced && joiner.Groups["or"].Success => (rest, Everything),
                 _ when Amount.IsMatch(text, rest) => null,
-                _ => Next(WhatFor, PurposeWord)
+                _ => Next(RestOfPurpose, NextServed)
+                    ?? Next(WhatFor, PurposeWord)
                     ?? Next(behindMore, NewPurpose, NextPlace, NextState)
                     ?? (!adds && Genitive.IsMatch(said) ? Next(behindMore, NextGenitive) : null)
                     ?? (!adds && forADish ? Next(behindMore, NextDish) : null)

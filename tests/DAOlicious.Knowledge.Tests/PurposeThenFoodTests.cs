@@ -45,6 +45,12 @@ public sealed class PurposeThenFoodTests
     [InlineData("Fleisch zum Marinieren 2 Stunden in Sojasauce und 1 EL Honig", FoodTraits.Soy)]
     [InlineData("Reis zum Fleisch + Crevetten", FoodTraits.Crustaceans)]
     [InlineData("Öl zum Braten im Ofen und 100 g Speck", FoodTraits.Pork)]
+    [InlineData("Öl zum Braten und weich gekochte Eier", FoodTraits.Egg)]
+    [InlineData("Öl zum Braten und Scheiben Speck", FoodTraits.Pork)]
+    [InlineData("Öl zum Braten und zum Servieren Butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten und für den Teig 100 g Butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten und als Beilage Brot", FoodTraits.Gluten)]
+    [InlineData("Öl zum Braten für ca. 6 Portionen und Butter", FoodTraits.Milk)]
     public void FoodBehindAPurpose_IsInTheLine(string line, FoodTraits expected)
     {
         Assert.Equal(expected, Matcher.Match(line, line).Contains & expected);
@@ -62,6 +68,12 @@ public sealed class PurposeThenFoodTests
     [InlineData("Filet zum Braten samt Butter", "filet und butter", FoodTraits.None, FoodTraits.Fish | FoodTraits.Pork)]
     [InlineData("Gemüse zum Dippen mit Hummus", "gemüse und hummus", FoodTraits.None, FoodTraits.Celery)]
     [InlineData("Teig zum Backen mit 40 % Butter", "teig und butter", FoodTraits.Gluten, FoodTraits.None)]
+    [InlineData("Teig zum Backen für 4 Personen und Butter", "teig und butter", FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None)]
+    [InlineData("Teig zum Backen als Beilage und Butter", "teig und butter", FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None)]
+    [InlineData("Wild zum Schmoren je Person und Butter", "wild und butter", FoodTraits.Meat, FoodTraits.None)]
+    [InlineData("Schnecken zum Überbacken glutenfrei mit Käse", "schnecken und käse", FoodTraits.Molluscs, FoodTraits.None)]
+    [InlineData("Wild zum Schmoren gehackt und Butter", "wild und gehackt und butter", FoodTraits.Meat, FoodTraits.None)]
+    [InlineData("Teig zum Backen gefüllt mit Käse", "teig und käse", FoodTraits.Gluten, FoodTraits.None)]
     public void TheFoodInFront_KeepsItsOwnTraits(string line, string name, FoodTraits contained, FoodTraits possible)
     {
         var match = Matcher.Match(name, line);
