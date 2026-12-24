@@ -372,7 +372,10 @@ one without may stand behind it, in a bracket or behind a comma, and then speaks
 glutenfrei" frees the crumbs only: too careful, not too mild). In a bracket that lists foods
 ("Sauce (Sahne, vegan, Käse)") it does the same; where the bracket names one food or none, it describes the whole dish. "beides" or "alles" in front of it frees every food, and "Pizzateig mit
 glutenfreiem Mehl" is a dough made of that flour. "z. B. Penne", "in Scheiben", "2 Tage alt" and "30 % Fett" are notes
-on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands. A food that is free already gets no swap.
+on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands, also when a food next to them is swapped. A food that is free already gets no swap.
+Grain behind "mit" goes with the bread, pasta or flour in front of it ("Brot mit Dinkelflocken", `KnowledgeBase.GrainFillings.cs`), unless
+it names a food made of it ("Brötchen mit Bratlingen aus Dinkel", "Dinkelbratlinge"): that one stays when the bread is swapped. An
+unknown word counts as such a food.
 A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
 "Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
 another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps
