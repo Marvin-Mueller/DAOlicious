@@ -1660,7 +1660,7 @@
   "Book.Hint": "Bleibt in deinem Haushalt. Auf der Rezeptseite steht dann das Buch statt eines Links.",
   "Book.From": "Aus „{0}“",
   "Book.By": "von {0}",
-  "Book.Page": "S. {0}",
+  "Book.Page": "S. {0}",
   "Book.StepsInBook": "Die Zubereitung steht im Buch.",
   "Recipe.ShoppingAdd": "Auf die Liste",
   "Recipe.ShoppingAdded.one": "{0} Zutat ist auf der Einkaufsliste, passend für {1}.",

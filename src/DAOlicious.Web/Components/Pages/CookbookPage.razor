@@ -66,6 +66,10 @@ else
                         <option value="@(recipe == _print.UsualCover ? "" : recipe.Id)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
                     }
                 </select>
+                @if (_book.Cover is { } kept && covers.TrueForAll(r => r.Id != kept))
+                {
+                    <input type="hidden" name="@CookbookEndpoints.KeptCoverField" value="@kept" />
+                }
             </div>
         }
         <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>

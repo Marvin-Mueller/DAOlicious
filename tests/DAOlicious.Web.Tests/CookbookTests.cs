@@ -200,6 +200,20 @@ public sealed class CookbookPageTests : IDisposable
     }
 
     [Fact]
+    public async Task ChosenCover_WithoutAPhotoInTheGift_IsKeptForUs()
+    {
+        Add("salat", "Salat", "manual", ["beilage"], "Mischen.", "/recipe-images/salat.jpg");
+        Add("brot", "Brot", "manual", ["beilage"], "Backen.", "/recipe-images/brot.jpg");
+        await SaveAsync(("cover", "suppe"), ("purpose", CookbookEndpoints.Gift));
+        Assert.Contains($"name=\"{CookbookEndpoints.KeptCoverField}\" value=\"suppe\"", await PageAsync(), StringComparison.Ordinal);
+
+        await SaveAsync(("cover", ""), (CookbookEndpoints.KeptCoverField, "suppe"));
+
+        Assert.Contains("<option value=\"\" selected>Rahmsuppe</option>", await PageAsync(), StringComparison.Ordinal);
+        Assert.Contains("\"cover\": \"suppe\"", await File.ReadAllTextAsync(Path.Combine(_dir, CookbookStore.FileName)), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task LeftOut_StaysOut_AndANewFavouriteComesIn()
     {
         await KeepAsync(["gratin", "suppe", "ohne"], ["gratin", "ohne"]);

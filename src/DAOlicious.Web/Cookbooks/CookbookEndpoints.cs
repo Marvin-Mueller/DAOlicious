@@ -18,6 +18,9 @@ public static class CookbookEndpoints
     /// <summary>Form field: a favourite that stays in the book.</summary>
     public const string RecipeField = "recipe";
 
+    /// <summary>Form field: the chosen cover, when its photo is not in this book (a gift prints fewer photos).</summary>
+    public const string KeptCoverField = "kept-cover";
+
     /// <summary>Value of the purpose field for a book to give away.</summary>
     public const string Gift = "gift";
 
@@ -36,7 +39,7 @@ public static class CookbookEndpoints
                 Design = MenuDesign.IsKey(form["design"]) ? form["design"].ToString() : null,
                 Gift = form["purpose"] == Gift,
                 // The choice of a cover photo only shows where the look has room for one.
-                Cover = form.ContainsKey("cover") ? Cookbook.Clean(form["cover"], int.MaxValue) : b.Cover,
+                Cover = form.ContainsKey("cover") ? Cookbook.Clean(form["cover"], int.MaxValue) ?? Cookbook.Clean(form[KeptCoverField], int.MaxValue) : b.Cover,
             });
             return Results.LocalRedirect(CookbookPage.PagePath);
         });

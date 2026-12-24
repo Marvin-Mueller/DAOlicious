@@ -26,7 +26,9 @@ while it shows the favourites.
    others and stay out: the sheet shows a QR code and the address, or names the book. A photo the
    household took itself prints. A recipe another household sent brings that household's photos along
    (`RecipeExtras.SharedFrom`), so none of its photos print; without an address or a book nothing leads to
-   its steps either, so it stays out of the gift and the page says so. At home such a recipe prints whole, like the recipe page does.
+   its steps either, so it stays out of the gift and the page says so.
+   That also holds for a recipe of one's own that another household sent back, because the mark does not
+   tell the two apart. At home such a recipe prints whole, like the recipe page does.
 7. **At most 60 recipes** (`PrintedCookbook.MaxRecipes`), because a phone holds every photo at once
    to print it. The photos melt one after the other (`js/menu-photos.js`), and the print button waits
    for them (`js/print.js`). The page says when more were chosen.

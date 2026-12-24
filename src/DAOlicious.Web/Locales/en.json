@@ -1660,7 +1660,7 @@
   "Book.Hint": "Stays in your household. The recipe page then shows the book instead of a link.",
   "Book.From": "From “{0}”",
   "Book.By": "by {0}",
-  "Book.Page": "p. {0}",
+  "Book.Page": "p. {0}",
   "Book.StepsInBook": "The method is in the book.",
   "Recipe.ShoppingAdd": "Add to list",
   "Recipe.ShoppingAdded.one": "{0} ingredient is on the shopping list, suited to {1}.",
