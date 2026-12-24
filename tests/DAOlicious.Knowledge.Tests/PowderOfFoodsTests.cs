@@ -22,7 +22,13 @@ public class PowderOfFoodsTests
           { "name": "Buttermilch", "canonical_name": "buttermilch", "category": "Dairy", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Butter", "canonical_name": "butter", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Zitrone", "canonical_name": "zitrone", "category": "Other", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Ei", "canonical_name": "ei", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Eier", "canonical_name": "eier", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Spinat", "canonical_name": "spinat", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Kürbis", "canonical_name": "kürbis", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Tomatenmark", "canonical_name": "tomatenmark", "category": "Other", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Lachs", "canonical_name": "lachs", "category": "Fish", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Walnuss", "canonical_name": "walnuss", "category": "Other", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines"], "freshness_dependent": false }
         ]
         """;
@@ -49,6 +55,15 @@ public class PowderOfFoodsTests
     // Powders with an entry of their own hide the food in front no less.
     [InlineData("tomaten-milchpulver")]
     [InlineData("tomaten-zwiebelpulver")]
+    // Both foods stand on the allergen-free list, which also takes them for one word.
+    [InlineData("spinat-basilikum-paste")]
+    [InlineData("spinat-kürbis-pulver")]
+    // "Ei" is no plural ending of the food in front.
+    [InlineData("walnuss-ei-paste")]
+    [InlineData("walnuss-tomaten-mark-paste")]
+    [InlineData("butter milch paste")]
+    // The lookup goes by the fish, wherever it stands.
+    [InlineData("lachs-speck-paste")]
     public void StrictestFood_RatesThePowder(string name)
     {
         Assert.Equal(ToleranceClass.Avoid, Histamine(name)?.Class);
@@ -62,8 +77,29 @@ public class PowderOfFoodsTests
     [InlineData("glutenfreier paprika-basilikum-würfel")]
     [InlineData("bio-zwiebelpulver")]
     [InlineData("zitronen-gras-paprika-paste")]
+    [InlineData("zitronen gras paprika paste")]
+    [InlineData("butter/milch-pulver")]
+    [InlineData("butter-milch-freie paprika-paste")]
+    [InlineData("tomaten-zitronen-freie paprika-paste")]
+    [InlineData("tomaten freie paprika-paste")]
+    [InlineData("tomaten-loses paprika-pulver")]
+    [InlineData("tomaten-arme paprika-paste")]
+    [InlineData("frei von tomaten paprika-paste")]
+    // The powder has a milder entry than the food, and it counts at either end.
+    [InlineData("zwiebel-paprika-pulver")]
+    [InlineData("paprika-zwiebel-pulver")]
     public void WithoutAStricterFood_StaysWellTolerated(string name) =>
         Assert.Equal(ToleranceClass.WellTolerated, Histamine(name)?.Class);
+
+    [Theory]
+    [InlineData("vegane speck-paprika-paste")]
+    [InlineData("vegane buttermilch-paprika-paste")]
+    [InlineData("pistazien für tomaten-paprika-paste")]
+    public void FoodThatIsNotInThePowder_DoesNotCount(string name) => Assert.NotEqual(ToleranceClass.Avoid, Histamine(name)?.Class);
+
+    [Fact]
+    public void VegetarianPowder_StillHoldsItsMilk() =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine("vegetarische buttermilch-paprika-paste")?.Class);
 
     [Fact]
     public void TwoWordsOfOneFood_AreThatFood() =>
@@ -79,17 +115,37 @@ public class PowderOfFoodsTests
     public void UnratedLastFood_KeepsTheWarningButNoMilderRating()
     {
         Assert.Equal(ToleranceClass.Avoid, Histamine("tomaten-blubber-paste")?.Class);
-        Assert.False(IsOpen("tomaten-blubber-paste"));
+        Assert.True(IsOpen("tomaten-blubber-paste"));
         Assert.True(IsOpen("paprika-blubber-paste"));
         Assert.True(IsOpen("zwiebel-blubber-paste"));
+    }
+
+    [Fact]
+    public void ShortLastFood_IsRatedByItsOwnEntry()
+    {
+        Assert.False(IsOpen("paprika-ei-paste"));
+        Assert.True(IsOpen("blubber-ei-paste"));
     }
 
     [Theory]
     [InlineData("walnuss-tomaten-paste")]
     [InlineData("tomaten-walnuss-paste")]
+    [InlineData("walnuss-tomaten-paste ohne zucker")]
+    [InlineData("walnuss-tomaten-paste mit basilikum")]
+    [InlineData("walnuss-butter-milch-pulver")]
+    [InlineData("walnuss-tomaten-mark-paste")]
     public void SwapOfOneFood_DoesNotSettleTheHistamineOfTheOther(string name)
     {
         Assert.Contains(Kb.FindAll("walnuss", "walnuss", CookingContext.Any), s => s.Fixes is { Histamine: true });
         Assert.DoesNotContain(Kb.FindAll(name, name, CookingContext.Any), s => s.Fixes is null or { Histamine: true });
+    }
+
+    [Theory]
+    [InlineData("tomaten-ersatz-pulver")]
+    [InlineData("paprika-tomaten-ersatz-pulver")]
+    public void Substitute_IsNotRatedAsTheFoodItReplaces(string name)
+    {
+        Assert.NotEqual(ToleranceClass.Avoid, Histamine(name)?.Class);
+        Assert.True(IsOpen(name));
     }
 }
