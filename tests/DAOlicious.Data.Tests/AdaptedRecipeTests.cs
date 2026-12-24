@@ -39,6 +39,17 @@ public sealed class AdaptedRecipeTests
     }
 
     [Fact]
+    public void AProblemOfTheHouseholdsOwnRecipe_ReplacesNoLineOfThisOne()
+    {
+        var carried = CreamFlag with { Via = "own-sauce" };
+
+        Assert.Null(AdaptedRecipe.For(Recipe([Cream], [carried], ["Sahne zugeben."])));
+        var butter = Flag("Butter", "butter", Sub("Laktosefreie Butter"));
+        var adapted = AdaptedRecipe.For(Recipe([Cream, Line("50 g Butter", "butter", 50, "g")], [carried, butter], []))!;
+        Assert.Equal(1, Assert.Single(adapted.Lines).Index);
+    }
+
+    [Fact]
     public void Step_MarksWholeWordsOnly()
     {
         var adapted = AdaptedRecipe.For(Recipe([Cream], [CreamFlag],

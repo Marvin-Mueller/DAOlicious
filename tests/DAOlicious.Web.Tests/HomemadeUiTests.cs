@@ -328,6 +328,36 @@ public sealed class HomemadeUiTests : ProfileHostTestBase
     }
 
     [Fact]
+    public void Carried_CountsAFoodListedTwiceOnce_ByItsBlockingFlag()
+    {
+        var garnish = new FlaggedIngredientDto("Rahm", "Supporting", "WellTolerated", [], false, "High", null, CanonicalName: "rahm", Via: "stock");
+        var defining = garnish with { Role = "Defining" };
+        var ownCream = garnish with { Via = null };
+        FlaggedIngredientDto[] flags = [garnish, defining, ownCream];
+
+        var carried = IngredientMarks.Carried([ownCream, null], flags, "stock");
+
+        Assert.Equal([defining], carried);
+        // Neither twin is left over, and cream in this recipe is a reason of its own.
+        Assert.Equal([ownCream], IngredientMarks.Unmarked([null, null], flags, carried));
+    }
+
+    [Fact]
+    public async Task HomemadeLine_KeepsItsReason_WhenItsOwnRecipeContainsAFoodOfTheSameName()
+    {
+        // A homemade yoghurt is started with yoghurt: the substitute belongs into that recipe.
+        SetupSoupAndStock(StockFlag(new SubstitutionDto("Bouillon ohne Hefeextrakt", "Any", "Acceptable", "")) with { Via = "stock" });
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        var line = html.Split("<li class=\"ingredients__item").Single(l => l.Contains("data-testid=\"homemade-line\"", StringComparison.Ordinal));
+        Assert.StartsWith(" ingredients__item--warn", line, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"why-1\"", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("ingredients__item--adapted", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Unmarked_SkipsTheSecondFlagOfADoubledIngredient_AndListsCarriedOnes()
     {
         var first = StockFlag() with { DisplayName = "Quark", CanonicalName = "quark" };

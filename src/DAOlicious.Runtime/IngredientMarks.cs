@@ -33,7 +33,8 @@ public static class IngredientMarks
 
     /// <summary>
     /// The problems a line the household makes itself brings from the own recipe
-    /// <paramref name="recipeId"/>, blocking ones first; empty when it brings none. Also empty when
+    /// <paramref name="recipeId"/>, blocking ones first; empty when it brings none. A food that recipe
+    /// lists twice counts once, as in <see cref="Match"/>: two openers of one name look the same. Also empty when
     /// <see cref="Match"/> gave up (<paramref name="marks"/>): one marked line would make the
     /// unmarked ones look safe.
     /// </summary>
@@ -45,20 +46,27 @@ public static class IngredientMarks
         var gaveUp = flags.Any(f => f.Via is null) && marks.All(m => m is null);
         return recipeId is null || gaveUp ? [] : [.. flags
             .Where(f => string.Equals(f.Via, recipeId, StringComparison.Ordinal))
-            .OrderByDescending(RecipeEvaluation.Blocks)];
+            .OrderByDescending(RecipeEvaluation.Blocks)
+            .DistinctBy(NameOf, StringComparer.Ordinal)];
     }
 
     /// <summary>
     /// The flags no line shows, to be listed on their own. An ingredient listed twice has one flag
-    /// per line but <see cref="Match"/> marks both with the first, so flags of this recipe compare by name.
+    /// per line but <see cref="Match"/> marks both with the first, so flags compare by name.
     /// </summary>
+    /// <param name="marks">Per line, the flag it shows.</param>
+    /// <param name="flags">The recipe's flags.</param>
+    /// <param name="carried">What the homemade lines show (<see cref="Carried"/>); null = they show nothing.</param>
     public static IEnumerable<FlaggedIngredientDto> Unmarked(
-        IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> flags)
+        IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> flags,
+        IEnumerable<FlaggedIngredientDto>? carried = null)
     {
         ArgumentNullException.ThrowIfNull(marks);
         ArgumentNullException.ThrowIfNull(flags);
-        var shown = marks.OfType<FlaggedIngredientDto>().Select(NameOf).ToHashSet(StringComparer.Ordinal);
-        return flags.Where(f => f.Via is not null || !shown.Contains(NameOf(f)));
+        // The same food in this recipe and in an own one are two reasons, so the origin counts too.
+        var shown = marks.OfType<FlaggedIngredientDto>().Where(f => f.Via is null).Concat(carried ?? [])
+            .Select(f => (f.Via, NameOf(f))).ToHashSet();
+        return flags.Where(f => !shown.Contains((f.Via, NameOf(f))));
     }
 
     /// <summary>The name <see cref="Match"/> compares a flag by.</summary>

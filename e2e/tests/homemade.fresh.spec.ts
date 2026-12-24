@@ -115,7 +115,7 @@ test('Ingredient line: every problem the own recipe brings along opens its reaso
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   test.setTimeout(180_000);
   const n = Date.now() % 100000;
-  const own = await saveOwn(page, `Topf${n} Quark`, '500 g Reis\n200 g Tomaten\n200 ml Rahm\n1 l Wasser');
+  const own = await saveOwn(page, `Topf${n} Quark`, '500 g Reis\n200 g Tomaten\n200 ml Rahm\n1 l Wasser\n100 ml Rahm');
   const host = await saveOwn(page, `Gratin ${n}`, '200 g Quark\n100 g Reis');
 
   try {
@@ -128,6 +128,7 @@ test('Ingredient line: every problem the own recipe brings along opens its reaso
     await page.goto(host);
     const line = page.locator('.ingredients__item', { hasText: 'Quark' });
     const chips = line.locator('button.ingredients__why');
+    // Cream is listed twice and still has one chip: two of the same name could not be told apart.
     await expect(chips).toHaveCount(2);
     await expectNoHorizontalScroll(page);
     for (const name of ['Tomate', 'Rahm']) {
