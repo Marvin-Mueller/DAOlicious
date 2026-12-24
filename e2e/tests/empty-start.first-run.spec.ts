@@ -40,6 +40,7 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
 });
 
 test('Shopping list: an empty list says how lines get there and leads to the recipes', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   await page.goto('/shopping');
 
   const empty = page.locator('[data-shop-empty]');

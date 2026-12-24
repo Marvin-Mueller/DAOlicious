@@ -88,9 +88,10 @@
         if (!el) return;
         let L;
         try { L = await load(el); } catch { el.classList.add('market-map--failed'); return; } // the lists still work
-        if (!el.isConnected || map) return;
-
+        // Left before the script was there: the patched page may have kept the element for something else.
         const canvas = el.querySelector('.market-map__canvas');
+        if (!el.isConnected || !canvas || map) return;
+
         const form = el.querySelector('.market-map__search');
         const markets = JSON.parse(el.dataset.markets || '[]');
         map = L.map(canvas, { zoomControl: true, attributionControl: true });
