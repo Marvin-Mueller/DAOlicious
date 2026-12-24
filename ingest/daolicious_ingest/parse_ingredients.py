@@ -29,11 +29,13 @@ from daolicious_ingest.comma_lists import (
     alternative_mark,
     alternative_name,
     listed_foods,
-    mark_lactose_free,
 )
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
+from daolicious_ingest.lactose_free_notes import (
+    mark_lactose_free,
+)
 from daolicious_ingest.left_out_words import with_left_out, without_bare_numbers
 from daolicious_ingest.line_amount import of_each
 from daolicious_ingest.pickled_lines import name_of_pickled_line, with_foods_left_out
