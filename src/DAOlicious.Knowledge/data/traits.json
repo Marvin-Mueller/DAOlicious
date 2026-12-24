@@ -83,6 +83,7 @@
   //   [FNL]  English and French fish names: UK commercial designations, the list of the canton of Neuchâtel (see sources.md)
   //   [BVI]  Labels of Chinese black vinegars and the Japanese quality standard for vinegar (see sources.md)
   //   [UNK]  Labels and recipes of foods whose name hides the allergen (see sources.md)
+  //   [POR]  Labels of porridge mixes and chilled porridge (see sources.md)
   //   [ICE]  German ice cream guidelines as explained by the Verbraucherzentrale; labels and recipes of fruit ice cream (see sources.md)
   //   [GAP]  Labels and lexicon entries of the gaps of the fourth accuracy audit (see sources.md)
   //   [BOR]  Plants, cakes and pastry named after an animal, milk or nut (see sources.md)
@@ -290,6 +291,28 @@
       "alternatives": [
         { "toDisplay": "Glutenfreie Haferflocken", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"],
           "note": "Nur als glutenfrei gekennzeichnete Ware; bei Zöliakie individuelle Verträglichkeit beachten." } ] },
+    // The forms of the grain, so that the end of the word is known too: "Haferflocken" is the oats, "Haferkekse" are not.
+    { "key": "haferflocke", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "hafer" },
+    { "key": "hafervollkornflocke", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "hafer" },
+    { "key": "haferfloeckli", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "hafer" },
+    { "key": "haferkorn", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal",
+      "alternatives": [ { "toDisplay": "Glutenfreie Haferflocken", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Weicher und viel schneller gar als ganze oder grob zerkleinerte Körner. Nur als glutenfrei gekennzeichnete Ware; bei Zöliakie individuelle Verträglichkeit beachten." } ] },
+    { "key": "haferkoerner", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "haferkorn" },
+    { "key": "haferkern", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "haferkorn" },
+    { "key": "hafergruetze", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "haferkorn" },
+    { "key": "haferschrot", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "haferkorn" },
+    { "key": "haferkleie", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal",
+      "alternatives": [ { "toDisplay": "Glutenfreie Haferkleie", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Nur als glutenfrei gekennzeichnete Ware; bei Zöliakie individuelle Verträglichkeit beachten." } ] },
+    { "key": "haferkleieflocke", "match": "part", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "alternativesOf": "haferkleie" },
+    { "key": "hafer kleie", "match": "word", "contains": ["Gluten", "Nickel"], "grain": "Cereal", "together": true, "hyphenBefore": [], "alternativesOf": "haferkleie" },
+    // Porridge is oats unless the line names another grain for it (TraitMatcher.Porridge.cs). Cooked or as a mix, often with milk [POR]. "Cereal": what is
+    // served with it ("Porridge mit Dinkelflocken") stays a food of its own.
+    { "key": "porridge", "match": "word", "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "notBefore": ["gewuerz", "topping"],
+      "alternatives": [ { "toDisplay": "Glutenfreies Porridge", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Als Mischung kaufen oder aus glutenfrei gekennzeichneten Haferflocken kochen; bei Zöliakie individuelle Verträglichkeit beachten." } ] },
+    { "key": "haferporridge", "match": "part", "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "alternativesOf": "porridge" },
+    { "key": "haferbrei", "match": "part", "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "alternativesOf": "porridge" },
+    { "key": "hafer porridge", "match": "word", "together": true, "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "alternativesOf": "porridge" },
+    { "key": "hafer brei", "match": "word", "together": true, "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "alternativesOf": "porridge" },
     { "key": "seitan",      "match": "part", "protein": true, "contains": ["Gluten", "Wheat"] },
     { "key": "bulgur",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Quinoa", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, eigener Geschmack." } ] },
