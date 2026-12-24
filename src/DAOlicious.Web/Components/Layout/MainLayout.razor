@@ -55,6 +55,9 @@
 @if (DAOlicious.Web.Pwa.DataStamp.OfPage(Http) is { } stamp)
 {
     <div hidden data-live="@DAOlicious.Web.Pwa.LiveEndpoints.LivePath" data-live-version="@stamp"></div>
+    @* The first page of a new device brings the form cookie, also one without a form: the pages
+       loaded ahead are made for the device's cookies and open at once only while those stay. *@
+    <AntiforgeryToken />
 }
 
 @* Guided tours in the reader's language for js/tour.js (a few KB, no extra request). *@

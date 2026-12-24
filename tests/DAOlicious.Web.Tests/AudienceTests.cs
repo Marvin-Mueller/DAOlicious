@@ -325,6 +325,18 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     [System.Text.RegularExpressions.GeneratedRegex(@"<input type=""hidden"" name=""([^""]+)"" value=""([^""]*)""")]
     private static partial System.Text.RegularExpressions.Regex HiddenField();
 
+    /// <summary>Else the pages loaded ahead of a first visit are for other cookies and never open at once (wwwroot/sw.js).</summary>
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/eating-out")]
+    public async Task FirstPage_BringsTheFormCookie(string path)
+    {
+        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var resp = await client.GetAsync(new Uri(path, UriKind.Relative));
+
+        Assert.Contains(resp.Headers.GetValues("Set-Cookie"), c => c.StartsWith(".AspNetCore.Antiforgery", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task HomePage_OffersGuestSheet_AndEnhancedChips()
     {
