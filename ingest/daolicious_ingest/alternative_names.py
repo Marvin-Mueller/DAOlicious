@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from daolicious_ingest.alternative_notes import (
+    PACK_OR_MEDIUM_RE,
+    says_no_food,
+    without_opening,
+)
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, named_foods, names_one_food
@@ -23,19 +28,19 @@ _WORDED_AMOUNTS = (
         "1 ",
     ),
 )
+_NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
+# Amounts the line parser reads only in part: "1 bis 2 EL", "2 x 400 g", "1 Dose à 400 g",
+# "etwas Miso", "1 Schluck Rotwein". "etwas mehr" is no amount of a food.
+_AMOUNT_IN_FRONT_RE = re.compile(
+    rf"{_NUMBER}\s*(?:bis|[-\u2013x\u00d7])\s*(?=\d)"
+    rf"|{_NUMBER}\s+\w+\s+(?:à|zu(?:\s+je)?)\s+(?:(?:ca\.?|je)\s+)?(?=\d)"
+    r"|etwas\s+(?!mehr\b|weniger\b|ander|ähnlich)"
+    rf"|(?:{_NUMBER}\s+)?(?:schluck|stückchen)\s+",
+    re.IGNORECASE,
+)
 _SPACED_FRACTION_RE = re.compile(r"(?<=\d)\s*/\s*(?=\d)")
 # Where the words about the food begin: "Kichererbsen | aus der Dose", "Schokolade | mit Nüssen".
 _BEHIND_FOOD_RE = re.compile(r"\s+(?=(?:aus|in|im|mit|vom|von|nach|ohne|am)\s)")
-_PACK_OR_MEDIUM_RE = re.compile(
-    r"(?:dose|glas|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|saft)", re.IGNORECASE
-)
-_PREPOSITIONS = frozenset({"ab", "als", "am", "auf", "aus", "bei", "für", "im", "in", "von", "vom"})
-# What to do, how much of it and which kind: "Weglassen", "Rezept siehe unten", "Doppelte Menge".
-_NO_FOOD_WORD_RE = re.compile(
-    r"[\W\d]+|weglassen|weggelassen|einfach|siehe|oben|unten|rezepte?|tipps?|verdünnen|ersetzen"
-    r"|verwenden|nehmen|selbe[rn]|selbst|gemacht\w*|doppelte?|menge|geschmack|belieben|bedarf"
-    r"|fettgehalt|type?|vollkorn|halbfett|\S*temperatur|\S*qualität"
-)
 # "1 ganz reife Tomate" is a food, unlike "(oder ganz)".
 _HOW_RIPE = frozenset({"ganz", "halb"})
 _MAX_WORDS_BEHIND = 4
@@ -49,7 +54,8 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     None for "mehr", "1 Prise mehr", "nach Belieben", for the same food in another state
     ("getrocknet", "TK") and for a choice of its own or a sentence.
     """
-    text = _with_number(_SPACED_FRACTION_RE.sub("/", text.strip()))
+    text = without_opening(_SPACED_FRACTION_RE.sub("/", text.strip()))
+    text = _without_half_read_amount(_with_number(text))
     words = text.lower().split()
     if not words or words[0] in NOT_A_FOOD or _PACK_SIZE_RE.fullmatch(words[0]):
         return None
@@ -57,7 +63,7 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     # "200 g andere Nudeln" is as open as "andere Nudeln", and "Hafer-" is half a word.
     if not name or name.split()[0] in NOT_A_FOOD - _HOW_RIPE or name.endswith("-"):
         return None
-    if _says_no_food(name):
+    if says_no_food(name):
         return None
     # "Gemüse-/Hühnerbrühe" and "Gemüse- und Hühnerbrühe" are one alternative of two foods: each
     # must be a food.
@@ -75,21 +81,9 @@ def _with_number(text: str) -> str:
     return text
 
 
-def _says_no_food(name: str) -> bool:
-    """Whether *name* is a share, an instruction or a state: "% fett", "weglassen", "vegan".
-
-    Any other noun may be a food, also one the app does not know: it then leaves a gap.
-    """
-    words = name.split()
-    return (
-        name.startswith("%")
-        or all(
-            _NO_FOOD_WORD_RE.fullmatch(word) or word in _PREPOSITIONS or only_describes(word)
-            for word in words
-        )
-        # "in bio-qualität" is none, "in öl eingelegte sardellen" is one.
-        or (words[0] in _PREPOSITIONS and department_of(words[-1]) == OTHER)
-    )
+def _without_half_read_amount(text: str) -> str:
+    amount = _AMOUNT_IN_FRONT_RE.match(text)
+    return text[amount.end() :] if amount else text
 
 
 def _is_described_food(text: str, name: str) -> bool:
@@ -110,6 +104,6 @@ def _is_described_food(text: str, name: str) -> bool:
     last = in_front[-1]
     return len(behind[0].split()) <= _MAX_WORDS_BEHIND and (
         _CAPITAL_RE.match(last) is not None
-        or _PACK_OR_MEDIUM_RE.fullmatch(last) is not None
+        or PACK_OR_MEDIUM_RE.fullmatch(last) is not None
         or (_CAPITAL_RE.search(text) is None and department_of(words[-1]) != OTHER)
     )
