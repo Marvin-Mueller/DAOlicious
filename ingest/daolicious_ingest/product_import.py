@@ -114,11 +114,35 @@ def fetch_product(
     raise ProductFetchError(f"Open Food Facts answered {status}")
 
 
+def rate_payload(
+    barcode: str, payload: dict[str, Any] | None, score: ScoreFn = score_recipe
+) -> dict[str, Any]:
+    """Read and rate one product answer; the row keeps what it was read from (``source``)."""
+    row = rate_product(parse_product(barcode, payload), score=score)
+    row["source"] = source_of(payload)
+    return row
+
+
+def source_of(payload: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The fields the rating reads, as they came; None when there is no product."""
+    product = (payload or {}).get("product")
+    if not isinstance(product, dict) or (payload or {}).get("status") == 0:
+        return None
+    return {key: product[key] for key in FIELDS.split(",") if key in product} or None
+
+
 def rate_product(parsed: ParsedProduct, score: ScoreFn = score_recipe) -> dict[str, Any]:
     """Score the lines as load-bearing recipe lines; returns the row to store.
 
     Products without a usable German list are stored without scoring, with their state.
     """
+    if parsed.state != STATE_OK:
+        return rated_row(parsed, None)
+    return rated_row(parsed, score(scorer_input(parsed)))
+
+
+def rated_row(parsed: ParsedProduct, enriched: dict[str, Any] | None) -> dict[str, Any]:
+    """The row of a product from what the scorer answered (None = it was not asked)."""
     row: dict[str, Any] = {
         "barcode": parsed.barcode,
         "name": parsed.name,
@@ -133,33 +157,10 @@ def rate_product(parsed: ParsedProduct, score: ScoreFn = score_recipe) -> dict[s
         "lactose_free": parsed.lactose_free_claim,
         "flags_version": None,
         "source_modified": parsed.source_modified,
+        "source": None,
     }
-    if parsed.state != STATE_OK:
+    if enriched is None:
         return row
-    # Upper bound of each line per serving from the label order (13d); the scorer classes
-    # it like a recipe line of a one-serving dish. Without a bound the line has no amount.
-    grams = grams_per_serving(parsed.lines, parsed.serving_grams)
-    enriched = score(
-        {
-            "id": f"product-{parsed.barcode}",
-            "title": parsed.name or parsed.barcode,
-            "source_url": f"https://world.openfoodfacts.org/product/{parsed.barcode}",
-            "report_unknown": True,
-            "full_label": True,
-            "servings": 1,
-            "ingredients": [
-                {
-                    "raw": line.raw,
-                    "canonical_name": line.canonical_name,
-                    "amount": amount,
-                    "unit": None if amount is None else "g",
-                    "role": "defining",
-                    "heat": line.heat,
-                }
-                for line, amount in zip(parsed.lines, grams, strict=True)
-            ],
-        }
-    )
     unknown = [str(name) for name in enriched.get("unknown_ingredients") or []]
     unknown_lines = sum(1 for line in parsed.lines if line.canonical_name in set(unknown))
     row["flags"] = [_without_substitutes(flag) for flag in enriched.get("flags", [])]
@@ -169,8 +170,53 @@ def rate_product(parsed: ParsedProduct, score: ScoreFn = score_recipe) -> dict[s
     return row
 
 
-def _rated_values(row: dict[str, Any]) -> tuple[Any, ...]:
-    """Name to rules stamp of a rated row, shared by ``products`` and ``product_labels``."""
+def scorer_input(parsed: ParsedProduct) -> dict[str, Any]:
+    """The product as a one-serving recipe whose every line is load-bearing."""
+    # Upper bound of each line per serving from the label order (13d); the scorer classes
+    # it like a recipe line of a one-serving dish. Without a bound the line has no amount.
+    grams = grams_per_serving(parsed.lines, parsed.serving_grams)
+    return {
+        "id": f"product-{parsed.barcode}",
+        "title": parsed.name or parsed.barcode,
+        "source_url": f"https://world.openfoodfacts.org/product/{parsed.barcode}",
+        "report_unknown": True,
+        "full_label": True,
+        "servings": 1,
+        "ingredients": [
+            {
+                "raw": line.raw,
+                "canonical_name": line.canonical_name,
+                "amount": amount,
+                "unit": None if amount is None else "g",
+                "role": "defining",
+                "heat": line.heat,
+            }
+            for line, amount in zip(parsed.lines, grams, strict=True)
+        ],
+    }
+
+
+#: The columns a rating writes, in the order of ``rated_values``.
+RATED_COLUMNS = (
+    "name",
+    "brand",
+    "quantity",
+    "state",
+    "lines_json",
+    "flags_json",
+    "unknown_json",
+    "traces_json",
+    "coverage",
+    "lactose_free",
+    "flags_version",
+    "rules_stamp",
+    "source_json",
+)
+
+
+def rated_values(row: dict[str, Any]) -> tuple[Any, ...]:
+    """The values of ``RATED_COLUMNS``, shared by ``products`` and ``product_labels``."""
+    source = row.get("source")
     return (
         row["name"],
         row["brand"],
@@ -183,7 +229,8 @@ def _rated_values(row: dict[str, Any]) -> tuple[Any, ...]:
         row["coverage"],
         1 if row["lactose_free"] else 0,
         row["flags_version"],
-        current_stamp(),
+        row.get("rules_stamp") or current_stamp(),
+        None if source is None else json.dumps(source, ensure_ascii=False),
     )
 
 
@@ -193,11 +240,11 @@ def upsert_product(conn: sqlite3.Connection, row: dict[str, Any], fetched_at: st
         """
         INSERT OR REPLACE INTO products (
             barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
-            traces_json, coverage, lactose_free, flags_version, rules_stamp,
+            traces_json, coverage, lactose_free, flags_version, rules_stamp, source_json,
             source_modified, fetched_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (row["barcode"], *_rated_values(row), row["source_modified"], fetched_at),
+        (row["barcode"], *rated_values(row), row["source_modified"], fetched_at),
     )
 
 
@@ -217,7 +264,7 @@ def import_product(  # noqa: PLR0913 -- distinct injection points, like pipeline
     """
     barcode = normalise_barcode(code)
     payload = fetch_product(barcode, get=get, pause=pause)
-    row = rate_product(parse_product(barcode, payload), score=score)
+    row = rate_payload(barcode, payload, score=score)
     fetched_at = (now or _utc_now)()
     conn = connect(db_path)
     try:
@@ -274,7 +321,7 @@ def import_label(  # noqa: PLR0913 -- distinct injection points, like import_pro
             "traces_tags": [tag for tag, trait in TRACE_TAGS.items() if trait in traces],
         },
     }
-    row = rate_product(parse_product(barcode, payload), score=score)
+    row = rate_payload(barcode, payload, score=score)
     conn = connect(db_path)
     try:
         if has_german_list(conn, barcode):
@@ -311,10 +358,10 @@ def upsert_label(
         INSERT OR REPLACE INTO product_labels (
             household_id, barcode, name, brand, quantity, state, lines_json, flags_json,
             unknown_json, traces_json, coverage, lactose_free, flags_version, rules_stamp,
-            saved_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            source_json, saved_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (household, row["barcode"], *_rated_values(row), saved_at),
+        (household, row["barcode"], *rated_values(row), saved_at),
     )
 
 
