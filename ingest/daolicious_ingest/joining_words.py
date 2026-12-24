@@ -17,7 +17,7 @@ from typing import NamedTuple
 
 from daolicious_ingest.amount_and_unit import take_amount
 from daolicious_ingest.departments import OTHER, department_of
-from daolicious_ingest.describing_words import only_describes
+from daolicious_ingest.describing_words import PRESERVED_RE, only_describes
 from daolicious_ingest.joining_patterns import (
     ALSO_FOR_RE,
     ALSO_TO_RE,
@@ -41,7 +41,6 @@ from daolicious_ingest.joining_patterns import (
     OTHER_FOOD_RE,
     PACK_NOTE_RE,
     PRESERVED_KIND_RE,
-    PRESERVED_RE,
     PURPOSE_AT_END_RE,
     PURPOSE_RE,
     SAME_FOOD_RE,
@@ -230,7 +229,7 @@ def only_says_how(part: str) -> bool:
 
     German writes a food with a capital, so a participle typed small ("leicht gebräunt") names
     none. Any other small word may be a food after all ("Mais, tomaten"), and a word that can
-    make another food of it ("kaltgeräuchert") is no mere description.
+    make another food of it ("kaltgeräuchert") is no mere description and leaves a gap.
     """
     return bool(
         only_describes(part)
