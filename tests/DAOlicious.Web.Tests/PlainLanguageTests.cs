@@ -138,6 +138,40 @@ public sealed partial class PlainLanguageTests : IDisposable
         Assert.Equal("Nimm Mandeldrink statt Milch", plain["Swap.Sheet.Title", sub.ToDisplay, "Milch"]);
     }
 
+    private static readonly SubstitutionDto WithPlainNote = new("Laktosefreie Sahne", "Any", "Equivalent", "Weiße Sahne, identisch.", NoteNames: new Dictionary<string, string>
+    {
+        ["en"] = "Identical.",
+        ["es"] = "Idéntica.",
+        ["de.Plain"] = "Weiße Sahne. Schmeckt genauso.",
+        ["en.Plain"] = "Tastes just the same.",
+    });
+
+    [Theory]
+    [InlineData("de", true, "Weiße Sahne. Schmeckt genauso.")]
+    [InlineData("de", false, "Weiße Sahne, identisch.")]
+    [InlineData("de-CH", true, "Weisse Sahne. Schmeckt genauso.")]
+    [InlineData("gsw-zh", true, "Weisse Sahne. Schmeckt genauso.")]
+    [InlineData("en", true, "Tastes just the same.")]
+    [InlineData("en", false, "Identical.")]
+    [InlineData("es", true, "Idéntica.")] // no plain version: the normal Spanish note, never the German plain one
+    public void SubstituteNote_FollowsLanguageAndPlainSetting(string code, bool plain, string expected)
+    {
+        var language = UiLanguage.All.Single(l => l.Code == code);
+        var flag = new FlaggedIngredientDto("Sahne", "Supporting", "WellTolerated", [], false, "High", WithPlainNote);
+
+        var shown = RecipeTranslations.Localize(flag, language.Content).SuggestedSubstitution!;
+
+        Assert.Equal(expected, Texts.For(language, plain).Note(shown));
+    }
+
+    [Fact]
+    public void SubstituteNote_OfARecipeInItsOriginal_StaysGerman() =>
+        Assert.Equal("Weiße Sahne. Schmeckt genauso.", Texts.For(UiLanguage.English, plain: true).Note(WithPlainNote));
+
+    [Fact]
+    public void SubstituteNote_WithoutTranslations_IsTheStoredOne() =>
+        Assert.Equal("Notiz", Texts.For(UiLanguage.German, plain: true).Note(new SubstitutionDto("X", "Any", "Equivalent", "Notiz")));
+
     [Theory]
     [InlineData("an", true)]
     [InlineData("ON", true)]
