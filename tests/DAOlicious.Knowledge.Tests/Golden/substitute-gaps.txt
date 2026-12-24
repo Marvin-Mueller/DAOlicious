@@ -937,6 +937,37 @@ Fructans pizzastaengel
 Fructans pizzastange
 Fructans tonkatsu panko
 Fructans tonkatsupanko
+Fructans blaetter lasagne
+Fructans fertig lasagne
+Fructans fertiglasagne
+Fructans gemuese lasagne
+Fructans gemueselasagne
+Fructans knoblauch dip
+Fructans knoblauch sauce
+Fructans knoblauch sosse
+Fructans knoblauchdip
+Fructans knoblauchsauce
+Fructans knoblauchsosse
+Fructans lasagne al forno
+Fructans lasagne alla bolognese
+Fructans lasagne blaetter
+Fructans lasagne blatt
+Fructans lasagne bolognese
+Fructans lasagne platte
+Fructans lasagne platten
+Fructans lasagne teig
+Fructans lasagneblaetter
+Fructans lasagneblatt
+Fructans lasagneplatte
+Fructans lasagneteig
+Fructans nudel auflauf
+Fructans nudel gratin
+Fructans nudelauflauf
+Fructans nudelgratin
+Fructans pasta auflauf
+Fructans pastaauflauf
+Fructans platten lasagne
+Fructans tk lasagne
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -1498,6 +1529,56 @@ Wheat tonkatsu panko
 Wheat tonkatsupanko
 Gluten smarties
 Wheat smarties
+Gluten blaetter lasagne
+Gluten fertig lasagne
+Gluten fertiglasagne
+Gluten gemuese lasagne
+Gluten gemueselasagne
+Gluten lasagne al forno
+Gluten lasagne alla bolognese
+Gluten lasagne blaetter
+Gluten lasagne blatt
+Gluten lasagne bolognese
+Gluten lasagne platte
+Gluten lasagne platten
+Gluten lasagne teig
+Gluten lasagneblaetter
+Gluten lasagneblatt
+Gluten lasagneplatte
+Gluten lasagneteig
+Gluten nudel auflauf
+Gluten nudel gratin
+Gluten nudelauflauf
+Gluten nudelgratin
+Gluten pasta auflauf
+Gluten pastaauflauf
+Gluten platten lasagne
+Gluten tk lasagne
+Wheat blaetter lasagne
+Wheat fertig lasagne
+Wheat fertiglasagne
+Wheat gemuese lasagne
+Wheat gemueselasagne
+Wheat lasagne al forno
+Wheat lasagne alla bolognese
+Wheat lasagne blaetter
+Wheat lasagne blatt
+Wheat lasagne bolognese
+Wheat lasagne platte
+Wheat lasagne platten
+Wheat lasagne teig
+Wheat lasagneblaetter
+Wheat lasagneblatt
+Wheat lasagneplatte
+Wheat lasagneteig
+Wheat nudel auflauf
+Wheat nudel gratin
+Wheat nudelauflauf
+Wheat nudelgratin
+Wheat pasta auflauf
+Wheat pastaauflauf
+Wheat platten lasagne
+Wheat tk lasagne
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -1673,6 +1754,24 @@ Lactose schokolinse
 Lactose scone
 Lactose smarties
 Lactose pirogge
+Lactose fertig lasagne
+Lactose fertiglasagne
+Lactose gemuese lasagne
+Lactose gemueselasagne
+Lactose kartoffel gratin
+Lactose kartoffelgratin
+Lactose lasagne al forno
+Lactose lasagne alla bolognese
+Lactose lasagne bolognese
+Lactose nudel auflauf
+Lactose nudel gratin
+Lactose nudelauflauf
+Lactose nudelgratin
+Lactose pasta auflauf
+Lactose pastaauflauf
+Lactose suesskartoffel gratin
+Lactose suesskartoffelgratin
+Lactose tk lasagne
 
 ## open: No substitute fixes LatexFruits for these entries yet (avocado, chestnut and cooking banana; "banane" and "kiwi" have berries).
 LatexFruits avocado
@@ -1982,6 +2081,8 @@ Meat spare rib
 Meat sparerib
 Meat barbecue rippchen
 Meat bbq rippchen
+Meat lasagne alla bolognese
+Meat lasagne bolognese
 
 ## open: No substitute fixes Milk for these entries yet (backlog plant-dairy-swaps).
 Milk appenzeller
@@ -2132,6 +2233,24 @@ Milk pancake
 Milk schokolinse
 Milk scone
 Milk smarties
+Milk fertig lasagne
+Milk fertiglasagne
+Milk gemuese lasagne
+Milk gemueselasagne
+Milk kartoffel gratin
+Milk kartoffelgratin
+Milk lasagne al forno
+Milk lasagne alla bolognese
+Milk lasagne bolognese
+Milk nudel auflauf
+Milk nudel gratin
+Milk nudelauflauf
+Milk nudelgratin
+Milk pasta auflauf
+Milk pastaauflauf
+Milk suesskartoffel gratin
+Milk suesskartoffelgratin
+Milk tk lasagne
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
@@ -2469,6 +2588,16 @@ Nightshades pesto rosso
 Nightshades rotem pesto
 Nightshades roter pesto
 Nightshades rotes pesto
+Nightshades kartoffel auflauf
+Nightshades kartoffel gratin
+Nightshades kartoffel salat
+Nightshades kartoffelauflauf
+Nightshades kartoffelgratin
+Nightshades kartoffelgratin gewuerz
+Nightshades kartoffelgratingewuerz
+Nightshades kartoffelsalat
+Nightshades kartoffelsalat gewuerz
+Nightshades kartoffelsalatgewuerz
 
 ## open: No substitute fixes Pea for these entries yet (another pulse would often do).
 Pea erbse

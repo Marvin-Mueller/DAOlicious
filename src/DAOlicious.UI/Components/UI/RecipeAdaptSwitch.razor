@@ -28,13 +28,13 @@
                     <dt>@T["Recipe.Adapt.Adapted"]</dt>
                     <dd>@T["Recipe.Variant.Change.Step", steps]</dd>
                 }
-                @if (LeftOutFlags.Count > 0)
+                @if (LeftOut.Count > 0)
                 {
                     @* The lines leave the list, and with them their chip: each name opens its reason here. *@
                     <dt>@Label("Recipe.Adapt.LeftOut")</dt>
-                    @foreach (var flag in LeftOutFlags)
+                    @foreach (var food in LeftOut)
                     {
-                        <dd data-testid="left-out"><ReasonName Flag="flag" Reasons="Reasons" SheetHref="SheetHref" /></dd>
+                        <dd data-testid="left-out"><ReasonName Flag="food.Flag" Name="@food.Name" Reasons="Reasons" SheetHref="SheetHref" /></dd>
                     }
                 }
             </dl>
@@ -138,8 +138,8 @@ else
     /// <summary>Render only what the adapted view changed (for the "Warum?" sheet), not the switch.</summary>
     [Parameter] public bool Changes { get; set; }
 
-    /// <summary>The reasons of the lines the adapted view leaves out (<see cref="Changes"/> only).</summary>
-    [Parameter] public IReadOnlyList<FlaggedIngredientDto> LeftOutFlags { get; set; } = [];
+    /// <summary>What the adapted view leaves out, with its reasons (<see cref="Changes"/> only).</summary>
+    [Parameter] public IReadOnlyList<LeftOutReason> LeftOut { get; set; } = [];
 
     /// <summary>All reasons in the order of the page's "why?" sheets, to find each left-out one's sheet.</summary>
     [Parameter] public List<FlaggedIngredientDto> Reasons { get; set; } = [];

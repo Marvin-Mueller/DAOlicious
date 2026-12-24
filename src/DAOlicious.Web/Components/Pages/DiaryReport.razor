@@ -91,7 +91,7 @@
     <p>@T["Diary.Report.Counts", _entries.Count(e => e.Kind == DiaryKind.Meal), _entries.Count(e => e.Kind == DiaryKind.Complaint)]</p>
     @if (DiaryDays.Counts(DiaryDays.Marked(_entries, Audiences.LocalDate)) is { Count: > 0 } marked)
     {
-        @* Day marks (docs/plans/diary-cofactors.md): shown, not interpreted. *@
+        @* Day marks (docs/features/day-marks.md): shown, not interpreted. *@
         <p class="diary-report__marks">@T["Diary.Report.Marks", string.Join(", ", marked.Select(m => $"{DiaryText.Factor(m.Factor, T)} {m.Days}"))]</p>
     }
     @if (_byKind.Count > 0)

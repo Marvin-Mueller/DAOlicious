@@ -130,19 +130,23 @@ public sealed partial class KnowledgeBase
     /// yoghurt swap), and only when the rest of the name is no food of its own: "Haferjoghurt"
     /// and "Sojaquark" are no dairy yoghurt or quark, while "Fruchtjoghurt" is one with fruit nobody
     /// named. The caller asks only when the ingredient
-    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A fruit passes its
+    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A flavour keeps the
+    /// lactose-free version ("Bananenmilch", <see cref="HasOnlyFlavoursBesideHead"/>). A fruit passes its
     /// swaps on only to a line that means pieces of it (<see cref="MeansTheFruit"/>).
     /// </summary>
     private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context, string? rawText)
     {
         var name = traits.MatchName(canonicalName, rawText);
         var line = traits.Match(canonicalName, rawText ?? string.Empty);
-        return name.Entries.All(e => e.IsUnnamedFruit || name.HeadEntries.Contains(e))
+        var onlyHeads = name.Entries.All(e => e.IsUnnamedFruit || name.HeadEntries.Contains(e));
+        return onlyHeads || HasOnlyFlavoursBesideHead(name)
             ? name.HeadEntries
                 .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
                 .SelectMany(e => new[] { e.Key, e.AlternativesOf }.OfType<string>(), (e, key) => (Entry: e, Key: key))
                 .DistinctBy(x => x.Key, StringComparer.Ordinal)
                 .SelectMany(x => substitutions.FindAll(x.Key, context).Where(s => !IsForFreedFood(x.Entry, s, line)))
+                .Select(s => onlyHeads ? s : WithoutLactoseOnly(s, name))
+                .OfType<Substitution>()
                 // A compound of the fruit ("Apfelmus", "Zwetschgenkompott") is usually cooked already.
                 .Where(s => !s.Cooks && !IsSameFood(s.ToDisplay, canonicalName) && !BringsBackRemoved(s, name))
                 .Select(s => s with { FromCanonical = canonicalName })
