@@ -64,7 +64,7 @@ public sealed record PartySelection(
         var selected = people.Where(p => selectedIds.Contains(p.Id)).ToList();
         var me = people.FirstOrDefault(p => p.Id == ownPersonId);
         if (selected.Count == 0
-            && groups.FirstOrDefault(g => g.IsDefault) is { } fallback
+            && CookingGroup.Household(groups, people) is { } fallback
             && (me is null || fallback.MemberIds.Contains(me.Id)))
         {
             chosenGroup = fallback;

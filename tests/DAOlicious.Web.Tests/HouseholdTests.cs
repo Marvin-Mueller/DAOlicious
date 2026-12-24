@@ -1,3 +1,4 @@
+using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Profiles;
 
@@ -24,7 +25,7 @@ public sealed class HouseholdTests : IDisposable
     {
         var groups = new GroupStore(Path.Combine(_dir, "groups.json"));
         var people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
-        var ids = Enumerable.Range(1, 3).Select(n => people.Save(null, $"P{n}", DAOlicious.Domain.IntoleranceSettings.Default).Id).ToList();
+        var ids = Enumerable.Range(1, 3).Select(n => people.Save(null, $"P{n}", IntoleranceSettings.Default).Id).ToList();
         foreach (var other in people.GetAll().Where(p => !ids.Contains(p.Id)).ToList())
         {
             _ = people.Delete(other.Id);
@@ -37,7 +38,7 @@ public sealed class HouseholdTests : IDisposable
 
         Assert.Equal([true, true, true], Household());
 
-        Assert.False(groups.SetInHousehold(ids[2], member: false));
+        Assert.False(groups.SetInHousehold(ids[2], member: false, people.GetAll()));
         people.SetVisitor(ids[2], visitor: true);
         people.SetVisitor(ids[1], visitor: true);
         people.SetVisitor(ids[0], visitor: true);
@@ -49,19 +50,33 @@ public sealed class HouseholdTests : IDisposable
         Assert.Equal([false, true, true], Household());
     }
 
+    private static readonly PersonProfile[] Stored =
+        [.. new[] { "p1", "p2", "p3" }.Select(id => new PersonProfile(id, id, IntoleranceSettings.Default))];
+
+    [Fact]
+    public void TheSwitchNeverLeavesOnlyDeletedPeopleInTheHousehold()
+    {
+        var groups = new GroupStore(Path.Combine(_dir, "groups.json"));
+        _ = groups.Save(null, "Zuhause", ["p1", "deleted"], isDefault: true);
+
+        Assert.True(groups.SetInHousehold("p1", member: false, Stored));
+
+        Assert.True(groups.InHousehold("p1", Stored));
+    }
+
     [Fact]
     public void TheSwitchAddsAndRemoves_ButNeverEmptiesTheHousehold()
     {
         var groups = new GroupStore(Path.Combine(_dir, "groups.json"));
         var home = groups.Save(null, "Zuhause", ["p1"], isDefault: true);
 
-        _ = groups.SetInHousehold("p2", member: true);
+        _ = groups.SetInHousehold("p2", member: true, Stored);
         Assert.Equal(["p1", "p2"], groups.Default!.MemberIds);
         Assert.Equal("Zuhause", groups.Default.Name);
         Assert.Equal(home.Id, groups.Default.Id);
 
-        _ = groups.SetInHousehold("p1", member: false);
-        _ = groups.SetInHousehold("p2", member: false);
+        _ = groups.SetInHousehold("p1", member: false, Stored);
+        _ = groups.SetInHousehold("p2", member: false, Stored);
         Assert.Equal(["p2"], groups.Default!.MemberIds);
     }
 
@@ -74,8 +89,8 @@ public sealed class HouseholdTests : IDisposable
         var before = DateTime.UtcNow.AddHours(-1);
         File.SetLastWriteTimeUtc(path, before);
 
-        _ = groups.SetInHousehold("p1", member: true);
-        _ = groups.SetInHousehold("p3", member: false);
+        _ = groups.SetInHousehold("p1", member: true, Stored);
+        _ = groups.SetInHousehold("p3", member: false, Stored);
 
         Assert.Equal(before, File.GetLastWriteTimeUtc(path));
         Assert.Equal(["p1", "p2"], groups.Default!.MemberIds);

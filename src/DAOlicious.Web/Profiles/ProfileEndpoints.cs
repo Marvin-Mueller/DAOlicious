@@ -73,15 +73,16 @@ public static class ProfileEndpoints
             CookingGroup saved;
             lock (household.Gate)
             {
-                var stored = people.GetAll();
-                var before = stored.Where(p => groups.InHousehold(p.Id, stored)).Select(p => p.Id).ToList();
+                // Only people unticked here leave the household. Making another group the default changes who is
+                // chosen every day, but nobody said that the others no longer count for "everyone" (ADR 0006).
+                var unticked = groups.Default is { } home && home.Id == form["id"].ToString() ? home.MemberIds.Except(members).ToList() : [];
                 saved = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
                 if (saved.IsDefault)
                 {
                     // Same meaning as the switch on the person page: whoever joins or leaves the household
                     // here keeps that answer when this group is deleted one day.
                     members.ForEach(id => people.SetVisitor(id, visitor: false));
-                    before.Except(members).ToList().ForEach(id => people.SetVisitor(id, visitor: true));
+                    unticked.ForEach(id => people.SetVisitor(id, visitor: true));
                 }
             }
 
@@ -137,9 +138,10 @@ public static class ProfileEndpoints
                 // Only a real change sets the mark: people outside the default group from before it existed
                 // still count for "everyone", and saving an allergy must not end that (ADR 0006).
                 var member = IsChecked(form, "household");
-                if (IsChecked(form, "householdShown") && (isNew || member != groups.InHousehold(saved.Id, store.GetAll())))
+                var everybody = store.GetAll();
+                if (IsChecked(form, "householdShown") && (isNew || member != groups.InHousehold(saved.Id, everybody)))
                 {
-                    store.SetVisitor(saved.Id, !groups.SetInHousehold(saved.Id, member));
+                    store.SetVisitor(saved.Id, !groups.SetInHousehold(saved.Id, member, everybody));
                 }
             }
 

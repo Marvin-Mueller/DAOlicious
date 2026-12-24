@@ -137,10 +137,36 @@ public sealed partial class AudienceEndpointsTests
     }
 
     [Theory]
-    [InlineData(true)] // added in the settings
-    [InlineData(false)] // added for today
-    public async Task VisitorsLeftAlone_AreTheHousehold_AndStayInItWhenSomeoneJoins(bool household)
+    [InlineData(true)] // another group takes over as the default
+    [InlineData(false)] // the first group ever
+    public async Task MakingASmallerGroupTheDefault_KeepsTheOthersInEveryone(bool another)
     {
+        var kim = People.Save(null, "Kim", IntoleranceSettings.Default);
+        if (another)
+        {
+            _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id, kim.Id], isDefault: true);
+        }
+
+        var pair = another ? _groups.Save(null, "Paar", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: false).Id : "";
+        await SaveGroup(pair, "Paar", isDefault: true, ProfileStore.DefaultId, LactoseOnly.Id);
+
+        Assert.DoesNotContain(kim.Id, Later(null));
+        Assert.False(People.Find(kim.Id)!.Visitor);
+        Assert.Contains(kim.Id, Later(AudienceResolver.AllKey));
+    }
+
+    [Theory]
+    [InlineData(true, false)] // added in the settings
+    [InlineData(false, false)] // added for today
+    [InlineData(true, true)] // the default group only names deleted people
+    [InlineData(false, true)]
+    public async Task VisitorsLeftAlone_AreTheHousehold_AndStayInItWhenSomeoneJoins(bool household, bool withGroup)
+    {
+        if (withGroup)
+        {
+            _ = _groups.Save(null, "Haushalt", [.. People.GetAll().Select(p => p.Id)], isDefault: true);
+        }
+
         using var first = await SaveNewPerson("?today=1&returnUrl=%2F", party: null);
         var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
         foreach (var other in People.GetAll().Where(p => p.Id != lena.Id))
@@ -149,6 +175,8 @@ public sealed partial class AudienceEndpointsTests
         }
 
         Assert.Equal([lena.Id], People.GetAll().Select(p => p.Id));
+        var page = await Client.GetStringAsync(new Uri($"/profile/person/{lena.Id}", UriKind.Relative));
+        Assert.Contains("checked", HouseholdSwitch().Match(page).Value, StringComparison.Ordinal);
         await SavePerson("", household);
 
         var second = Assert.Single(People.GetAll(), p => p.Id != lena.Id);
@@ -205,7 +233,7 @@ public sealed partial class AudienceEndpointsTests
             fields.Add(new("isDefault", "true"));
         }
 
-        using var resp = await Client.PostFormAsync($"/profile/group/{id}", "/groups/save", fields);
+        using var resp = await Client.PostFormAsync($"/profile/group/{(id.Length == 0 ? "new" : id)}", "/groups/save", fields);
         Assert.Equal(System.Net.HttpStatusCode.Redirect, resp.StatusCode);
     }
 

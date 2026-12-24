@@ -84,16 +84,16 @@ public sealed class GroupStore(string filePath, Lock? gate = null, HouseholdStam
     /// one everybody but the visitors among <paramref name="people"/>.
     /// </summary>
     public bool InHousehold(string personId, IReadOnlyList<PersonProfile> people) =>
-        Default is { } home ? home.MemberIds.Contains(personId) : PersonProfile.Everyone(people).Any(p => p.Id == personId);
+        CookingGroup.Household(GetAll(), people) is { } home ? home.MemberIds.Contains(personId) : PersonProfile.Everyone(people).Any(p => p.Id == personId);
 
     /// <summary>
     /// Puts a person into the default group or takes them out (the switch on their page); it
     /// never ends up empty. Without a default group only <see cref="PersonProfile.Visitor"/> counts.
     /// </summary>
     /// <returns>Whether the person belongs to the household now.</returns>
-    public bool SetInHousehold(string personId, bool member)
+    public bool SetInHousehold(string personId, bool member, IReadOnlyList<PersonProfile> people)
     {
-        if (Default is not { } home || member == home.MemberIds.Contains(personId))
+        if (CookingGroup.Household(GetAll(), people) is not { } home || member == home.MemberIds.Contains(personId))
         {
             return member; // nothing changes, groups.json stays untouched
         }
@@ -101,7 +101,7 @@ public sealed class GroupStore(string filePath, Lock? gate = null, HouseholdStam
         List<string> members = member
             ? [.. home.MemberIds, personId]
             : [.. home.MemberIds.Where(id => id != personId)];
-        if (members.Count == 0)
+        if (!people.Any(p => p.Guest is null && members.Contains(p.Id)))
         {
             return true;
         }

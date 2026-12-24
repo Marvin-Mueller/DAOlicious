@@ -153,7 +153,7 @@
         _people = Audiences.People;
         _groups = Audiences.Groups;
         // The household is the default group; without one everybody but the visitors.
-        _home = _groups.FirstOrDefault(g => g.IsDefault);
+        _home = CookingGroup.Household(_groups, _people);
         // Guests of one meal (docs/features/guests.md) have their own short list.
         _guests = [.. _people.Where(p => p.Guest is not null)];
         // Your own person first; the ring on its tile says "you" (prototype).
@@ -196,7 +196,7 @@
     // The extra circles by name ("Sonntagsrunde, Grosseltern"), or "Keine".
     private string GroupsSummary()
     {
-        var names = _groups.Where(g => !g.IsDefault).Select(g => g.Name).ToList();
+        var names = _groups.Where(g => g.Id != _home?.Id).Select(g => g.Name).ToList();
         return names.Count == 0 ? T["Groups.None"] : string.Join(", ", names);
     }
 

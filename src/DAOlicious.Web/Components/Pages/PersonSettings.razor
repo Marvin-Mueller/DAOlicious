@@ -164,10 +164,7 @@ else
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
         // Someone added for today is mostly a visitor and must not count on later days by accident.
         _inHousehold = _person is null ? !ForToday : Groups.InHousehold(_person.Id, all);
-        // Alone in the household: the only member of the default group, or the only one who is no visitor.
-        _lastInHousehold = _person is not null
-            && (Groups.Default is { } home ? home.MemberIds is [var only] && only == _person.Id
-                : PersonProfile.Everyone(all) is [var last] && last.Id == _person.Id);
+        _lastInHousehold = _inHousehold && _person is not null && all.Count(p => p.Guest is null && Groups.InHousehold(p.Id, all)) == 1;
         _formKey = FormKey();
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }

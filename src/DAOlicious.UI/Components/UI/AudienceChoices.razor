@@ -65,7 +65,7 @@
     // The household (default group) is always in view, plus whoever is chosen today;
     // everyone else is rare and follows after a divider in the sheet. Without a default group only visitors do.
     private List<PersonProfile> Shown =>
-        [.. People.Where(p => (Groups.FirstOrDefault(g => g.IsDefault)?.MemberIds.Contains(p.Id) ?? !p.Visitor) || Chosen.Contains(p.Id))];
+        [.. People.Where(p => (CookingGroup.Household(Groups, People)?.MemberIds.Contains(p.Id) ?? !p.Visitor) || Chosen.Contains(p.Id))];
 
     private List<PersonProfile> More => [.. People.Except(Shown)];
 
