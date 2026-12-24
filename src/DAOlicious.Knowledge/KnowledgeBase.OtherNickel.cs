@@ -33,7 +33,7 @@ public sealed partial class KnowledgeBase
         if (rest != text)
         {
             var remaining = traits.Match(rest).EntriesInLine;
-            _ = others.RemoveAll(e => !remaining.Contains(e));
+            _ = others.RemoveAll(e => !remaining.Contains(e) && (isChocolate || IsSoy(e)));
         }
 
         var parts = PartsOf(rest, source, swap).ConvertAll(p => traits.Match(p).EntriesInLine);
@@ -62,6 +62,9 @@ public sealed partial class KnowledgeBase
 
     private static readonly FrozenSet<string> SoySauces =
         FrozenSet.Create(StringComparer.Ordinal, "sojasauce", "sojasosse", "shoyu", "tamari", "ponzu", "teriyaki", "kecap");
+
+    /// <summary>All that a soy sauce named twice can take out of the line with it.</summary>
+    private static bool IsSoy(TraitEntry entry) => SoySauces.Contains(entry.Key) || entry.Key is "soja" or "sojabohne";
 
     private static bool IsNickelGrain(TraitEntry entry) =>
         entry.Contains.HasFlag(FoodTraits.Buckwheat)

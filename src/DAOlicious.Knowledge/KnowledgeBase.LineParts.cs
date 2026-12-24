@@ -23,7 +23,7 @@ public sealed partial class KnowledgeBase
             var inside = AddedFoodRegex().Replace(bracket.Groups["inside"].Value, "+");
             if (IsNamedLast(before, source, swap))
             {
-                Add(IsMadeOf(inside) ? [inside] : JoiningWordRegex().Split(inside));
+                Add(IsMadeOf(inside) ? [inside] : (BareCocoa().IsMatch(inside) ? PartSeparatorRegex() : JoiningWordRegex()).Split(inside));
             }
             else
             {
@@ -56,7 +56,8 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// The line without a soy sauce that is named twice, by its kind and by what it is made of ("Ponzu (Sojasauce)",
     /// "Teriyaki Sauce (Sojasauce und Zucker)", "Ponzu-Sojasauce"). Anywhere else another soy sauce is a food of its own,
-    /// also next to such a pair ("Ponzu (Sojasauce) und Sojasauce").
+    /// also next to such a pair ("Ponzu (Sojasauce) und Sojasauce"). The name may hold nothing but sauces: in
+    /// "Erdnuss-Sojasauce" and "Teriyaki-Tofu (Sojasauce)" the other food must stay visible.
     /// </summary>
     private string WithoutSauceNamedTwice(string text, TraitEntry source)
     {
@@ -65,13 +66,11 @@ public sealed partial class KnowledgeBase
             return text;
         }
 
-        var rest = SauceNamedTwice().Replace(text, sauce => IsSauceNamedTwice(sauce) && Names(sauce.Value, source) ? " " : sauce.Value);
+        var rest = SauceNamedTwice().Replace(text, sauce => IsMadeOfSoySauce(sauce.Groups["inside"]) && Names(sauce.Value, source) ? " " : sauce.Value);
         return NamesASoySauce(rest) ? text : rest;
     }
 
-    private bool IsSauceNamedTwice(Match sauce) =>
-        NamesASoySauce(sauce.Groups["name"].Value)
-        && (sauce.Groups["inside"] is not { Success: true } inside || (NamesASoySauce(inside.Value) && IsMadeOf(inside.Value)));
+    private bool IsMadeOfSoySauce(Group bracket) => !bracket.Success || (NamesASoySauce(bracket.Value) && IsMadeOf(bracket.Value));
 
     private bool NamesASoySauce(string text) => traits.Match(text).EntriesInLine.Any(e => SoySauces.Contains(e.Key));
 
@@ -103,6 +102,10 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"\b(?:mit|und|sowie|samt|plus|oder|in|auf)\b|[+&/]|\s[-\u2013]\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JoiningWordRegex();
 
+    /// <summary>"Schokolade (gehackt, <b>Kakao</b>)" is a second food, "Schokolade (Zucker, Kakaomasse)" is not.</summary>
+    [GeneratedRegex(@"\bkakao\b(?!-)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BareCocoa();
+
     [GeneratedRegex(@"^\s*(?:(?:mit|und|sowie|samt|plus|oder|in|auf|dazu|extra|zusätzlich|etwas|wenig)\b|[+&/])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddedFoodRegex();
 
@@ -123,7 +126,13 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"\G(?:(?!\b(?:mit|und|sowie|samt|plus|oder|in|auf|aus)\b)[^,;()+&/])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UntilNextPart();
 
-    [GeneratedRegex(@"(?<name>\p{L}+(?:-\p{L}+)*(?:\s+(?:sauce|so(?:ss|ß)e|manis|asin))?)\s*\((?<inside>[^()]*)(?:\)|$)|(?<name>\p{L}+(?:-\p{L}+)+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private const string SoySauceName =
+        @"(?:soja[\s-]?(?:sauce|so(?:ss|ß)e)|shoyu|tamari|ponzu|teriyaki|kecap)(?:[\s-]?(?:sauce|so(?:ss|ß)e|marinade|glasur|manis|asin))?";
+
+    /// <summary>A name made of soy sauces only, with a bracket behind it or a second sauce in it.</summary>
+    [GeneratedRegex(
+        $@"(?<![\p{{L}}-])(?:bio-)?{SoySauceName}(?:(?:-{SoySauceName})*\s*\((?<inside>[^()]*)(?:\)|$)|(?:-{SoySauceName})+(?![\p{{L}}-]))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SauceNamedTwice();
 
     [GeneratedRegex(@"^(?:sauce|so(?:ss|ß)e|nudeln?|flocken|mehl)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
