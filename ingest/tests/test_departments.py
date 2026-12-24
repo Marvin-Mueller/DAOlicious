@@ -217,6 +217,33 @@ def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
         assert ingredient_icons.icon_of(name) == "fish"
 
 
+def test_names_that_borrow_a_food_word_stand_with_the_real_food() -> None:
+    for name in ("Erdnuss-Butter", "Erdnuss Butter", "Bier-Hefe", "Chicken broth", "Beef broth"):
+        assert department_of(name) == "pantry", name
+    assert ingredient_icons.icon_of("Erdnuss-Butter") == ingredient_icons.icon_of("Erdnussbutter")
+    assert ingredient_icons.icon_of("Bier-Hefe") == "yeast"
+    assert ingredient_icons.icon_of("Chicken broth") == "broth"
+    for name in ("Karotten-Gravlax", "Karottenlachs", "Möhrenlachs", "Rüeblilachs"):
+        assert department_of(name) == "produce", name
+        assert ingredient_icons.icon_of(name) == "carrot", name
+    assert department_of("Randen-Gravlax") == "meat-fish"
+    assert department_of("Erdnuss, Butter") == "dairy"
+    assert ingredient_icons.icon_of("Ochsenherz-Kohl") == "cabbage"
+    for name in ("Tomätchen", "Kirschtomätchen", "Kirsch-Tomätchen", "Ochsenherztomätchen"):
+        assert department_of(name) == "produce", name
+        assert ingredient_icons.icon_of(name) == "tomato", name
+
+
+def test_savoury_patties_stand_together_however_they_are_written() -> None:
+    foods = ("Fisch", "Thunfisch", "Rotkohl", "Blumenkohl", "Räucherlachs", "Rindfleisch", "Linsen")
+    for food in foods:
+        for name in (f"{food}-Plätzchen", f"{food} Plätzchen", f"{food}plätzchen"):
+            assert department_of(name) == "chilled", name
+            assert ingredient_icons.icon_of(name) is None, name
+    for name in ("Schokolinsen-Plätzchen", "Schoko-Linsen-Plätzchen", "Vanille-Plätzchen"):
+        assert department_of(name) == "pantry", name
+
+
 def test_the_glaze_for_eel_is_a_sauce() -> None:
     names = ("Unagi-Sauce", "Unagi Sauce", "Unagisauce", "Unagisoße", "Unagi Tare", "Aal-Sauce")
     for name in (*names, "Aalsauce"):

@@ -16,7 +16,7 @@ public static class TraitFamilies
     /// The avoided traits plus every member of an avoided family: legumes cover soy, peanut,
     /// lupin and the single pulses (<see cref="LegumeKinds"/>); nuts cover the eight single nuts (<see cref="TreeNutKinds"/>, whose ingest
     /// side also marks generic nuts as "may be any nut"); a pollen allergy of unknown kind
-    /// covers birch, grass and mugwort (<see cref="PollenKinds"/>).
+    /// covers birch, grass, mugwort and ragweed (<see cref="PollenKinds"/>).
     /// </summary>
     public static FoodTraits Expand(FoodTraits avoided) =>
         PollenKinds.WithKinds(TreeNutKinds.WithKinds(avoided.HasFlag(FoodTraits.Legumes) ? avoided | LegumeAllergens | LegumeKinds.All : avoided));
