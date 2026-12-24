@@ -46,6 +46,22 @@ public class HomemadeOverlayTests
     }
 
     [Fact]
+    public void LineRatedAsAnotherFood_KeepsItsNameForTheReasonAndTheLink()
+    {
+        var crescents = new IngredientInputDto("300 g Hörnchen", "hörnchen", 300, "g", "supporting", RatedAs: "hörnchennudeln");
+
+        var plain = Process(Recipe(crescents));
+        var linked = Process(Recipe(crescents) with { Homemade = [new HomemadeInputDto("hörnchen", "r-home", [], 4)] });
+
+        var flag = Assert.Single(plain["flags"]!.AsArray())!;
+        Assert.Equal("hörnchen", flag["canonical_name"]!.GetValue<string>());
+        Assert.Equal("Hörnchen", flag["display_name"]!.GetValue<string>());
+        Assert.DoesNotContain(flag["may_contain"]!.AsArray(), t => t!.GetValue<string>() == "Milk");
+        Assert.Equal("hörnchennudeln", plain["ingredients"]![0]!["rated_as"]!.GetValue<string>());
+        Assert.Empty(linked["flags"]!.AsArray());
+    }
+
+    [Fact]
     public void CarriedFlag_KeepsItsDetails_WithViaAndTheMergedRole()
     {
         var output = Process(Recipe(Milk, Rice) with
