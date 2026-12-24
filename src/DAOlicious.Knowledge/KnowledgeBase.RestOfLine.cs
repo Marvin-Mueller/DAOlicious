@@ -27,13 +27,13 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private bool NamesADrink(TraitMatch match, string? line) =>
         match.Entries.Any(e => e.Contains.HasFlag(FoodTraits.Alcohol) && e.Key.Contains(' ', StringComparison.Ordinal))
-        || Word().Matches(line ?? string.Empty).Any(word =>
+        || LineWord().Matches(line ?? string.Empty).Any(word =>
             !OnlyNamedAfterADrink().IsMatch(word.Value)
             && !NotInTheLine().IsMatch(line![..word.Index])
             && traits.Match(word.Value).Contains.HasFlag(FoodTraits.Alcohol));
 
     [GeneratedRegex(@"\p{L}+(?:-\p{L}+)*", RegexOptions.CultureInvariant)]
-    private static partial Regex Word();
+    private static partial Regex LineWord();
 
     [GeneratedRegex("(?:hefe(?:n|flocken)?|gl(?:a|ä)s(?:er|ern|chen)?|flaschen?|krug|becher)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OnlyNamedAfterADrink();

@@ -232,6 +232,10 @@
     color: var(--color-warn);
 }
 .ingredients__item--stop .ingredients__action { background: var(--color-stop-bg); color: var(--color-stop); }
+.ingredients__item--stop .ingredients__action--warn { background: var(--color-warn-bg); color: var(--color-warn); }
+/* A homemade line with several problems: one chip each. Wrapped rows keep whole tap targets apart. */
+.ingredients__why--several { flex-wrap: wrap; column-gap: var(--space-1); }
+.ingredients__why--several > .ingredients__why { margin-block: 0; }
 .ingredients__action .adapted__arrow { width: 0.9em; height: 0.9em; margin-right: 0.1em; vertical-align: -0.1em; }
 .ingredients__find {
     flex: none;

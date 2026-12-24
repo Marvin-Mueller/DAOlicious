@@ -33,6 +33,15 @@ public sealed partial class AgentDemoHousehold(
     TimeProvider time,
     ILogger<AgentDemoHousehold> logger) : BackgroundService
 {
+    /// <summary>How often the setup is tried when memory runs low; the next start tries again anyway.</summary>
+    internal const int MaxAttempts = 3;
+
+    /// <summary>Watches the setup; tests set their own.</summary>
+    internal MemoryGuard Memory { get; init; } = MemoryGuard.ForMachine;
+
+    /// <summary>The wait after a stop for low memory, so that what filled it can end first.</summary>
+    internal TimeSpan RetryAfter { get; init; } = TimeSpan.FromMinutes(1);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Agent demo household ready ({Recipes} demo recipes)")]
     private static partial void LogReady(ILogger logger, int recipes);
 
@@ -61,6 +70,18 @@ public sealed partial class AgentDemoHousehold(
         {
             await Task.Delay(TimeSpan.FromSeconds(Math.Max(0, options.Value.DelaySeconds)), time, stoppingToken).ConfigureAwait(false);
             var setup = await PrepareAsync(stoppingToken).ConfigureAwait(false);
+            for (var attempt = 1; setup is null; attempt++)
+            {
+                LogFailed(logger, $"stopped, the machine was short of memory (attempt {attempt} of {MaxAttempts})");
+                if (attempt == MaxAttempts)
+                {
+                    return;
+                }
+
+                await Task.Delay(RetryAfter, time, stoppingToken).ConfigureAwait(false);
+                setup = await PrepareAsync(stoppingToken).ConfigureAwait(false);
+            }
+
             Fill(setup);
             households.UseDemo(setup);
             var recipes = setup.Recipes!.Query.Query(new DAOlicious.Data.RecipeFilter(HideRed: false)).Count;
@@ -77,8 +98,8 @@ public sealed partial class AgentDemoHousehold(
         }
     }
 
-    /// <summary>A fresh folder with the seeded demo recipe DB.</summary>
-    private async Task<HouseholdStores> PrepareAsync(CancellationToken ct)
+    /// <summary>A fresh folder with the seeded demo recipe DB; null when it was stopped for low memory.</summary>
+    private async Task<HouseholdStores?> PrepareAsync(CancellationToken ct)
     {
         var dir = DirectoryOf(households.Home.Folder);
         if (Directory.Exists(dir))
@@ -106,23 +127,23 @@ public sealed partial class AgentDemoHousehold(
         PythonRecipeImporter.LowerPriority(process);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromMinutes(2));
-        var memory = MemoryGuard.ForMachine.Watch(timeout);
+        var memory = Memory.Watch(timeout);
         await using var watching = memory.ConfigureAwait(false);
         var stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
         var stderr = process.StandardError.ReadToEndAsync(timeout.Token);
+        string errors;
         try
         {
+            _ = await stdout.ConfigureAwait(false);
+            errors = await stderr.ConfigureAwait(false);
             await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             process.Kill(entireProcessTree: true);
-            throw new InvalidOperationException(
-                memory.Stopped ? "stopped, the machine was short of memory" : "seed_demo.py timed out");
+            return memory.Stopped ? null : throw new InvalidOperationException("seed_demo.py timed out");
         }
 
-        _ = await stdout.ConfigureAwait(false);
-        var errors = await stderr.ConfigureAwait(false);
         return process.ExitCode == 0
             ? new HouseholdStores(
                 HouseholdRegistry.DemoId,

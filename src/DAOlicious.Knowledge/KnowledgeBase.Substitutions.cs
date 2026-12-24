@@ -28,7 +28,7 @@ public sealed partial class KnowledgeBase
     {
         var name = additives.Resolve(canonicalName);
         return name == canonicalName
-            ? FindAllOf(canonicalName, rawText, context)
+            ? KeepingHistamineInName(FindAllOf(canonicalName, rawText, context), canonicalName, context)
             : [.. FindAllOf(name, rawText, context).Select(s => s with { FromCanonical = canonicalName })];
     }
 
@@ -45,12 +45,14 @@ public sealed partial class KnowledgeBase
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, LeavingOtherLactose(e, a, match), match), match, line)))
-            .Where(x => !IsFreedInLine(x.Entry, x.Swap, match)
+            .Where(x => !IsFreedInLine(x.Entry, x.Swap, match) && !IsGrainOfADish(x.Entry, canonicalName, line)
                 && (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
-            .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFructansOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
+            .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFodmapsOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
-            .Select(x => WithinItsFood(KeepingMarinade(x.Swap, x.Entry, match), f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
+            .Select(x => (x.Entry, Swap: KeepingMarinade(x.Swap, x.Entry, match)))
+            .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, sideBySide, match, line)))
+            .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
 
         Substitution? WithinItsFood(Substitution? swap, Func<string, bool> isItsFood)
