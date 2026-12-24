@@ -184,7 +184,9 @@ public sealed partial class KnowledgeBase
 
     /// <summary>Nobody makes pasta of a grain that is mostly cooked whole, so "Nudeln mit Grünkern" are two foods.</summary>
     private static readonly FrozenSet<string> Pasta =
-        FrozenSet.Create(StringComparer.Ordinal, "nudel", "sobanudel", "teigwaren", "pasta", "spaghetti", "penne");
+        FrozenSet.Create(
+            StringComparer.Ordinal, "nudel", "sobanudel", "teigwaren", "pasta", "spaghetti", "penne", "fusilli", "tagliatelle", "orzo",
+            "lasagneblatt", "cannelloni");
 
     private static bool IsCrumbs(TraitEntry entry) =>
         entry.Grain == GrainRole.Flour && (entry.AlternativesOf == "paniermehl" || CrumbWord().IsMatch(entry.Key));

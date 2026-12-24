@@ -137,6 +137,8 @@ public class PastrySwapTests
         "teigwaren", "eierteigwaren", "nudel", "muschelnudel", "pasta", "spaghetti", "spaghettini", "linguine", "penne", "rigatoni",
         "fusilli", "farfalle", "makkaroni", "hoernli", "bucatini", "maccheroni", "orecchiette", "conchiglie", "orzo", "kritharaki",
         "fregola", "fregula", "fideli", "magronen", "aelplermagronen", "aelpler magronen", "tagliatelle", "pappardelle", "fettuccine",
+        "lasagneblatt", "lasagneblaetter", "lasagneplatte", "lasagnenudel", "lasagneteig", "lasagne blatt", "lasagne blaetter", "lasagne platte",
+        "lasagne platten", "platten lasagne", "blaetter lasagne", "lasagne nudeln", "lasagne teig",
         "lasagne", "cannelloni", "tortellini", "tortelloni", "ravioli", "gnocchi", "spaetzle", "knoepfle", "spaetzli", "knoepfli",
         "pizokel", "capuns", "maultasche", "schupfnudel", "udon", "ramen", "mie", "sobanudel", "soba nudel", "buchweizen nudel", "pizzoccheri",
         "krokette", "frikadelle", "smarties", "mehlschwitze", "roux", "bechamel", "dinkelmilch", "suppenwuerze", "maggi",
