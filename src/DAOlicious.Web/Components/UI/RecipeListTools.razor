@@ -9,6 +9,10 @@
         <Icon Name="sort" /><span>@RecipeListText.Sort(T, View.Sort)</span>
     </button>
 </div>
+@if (View.OnlyFavorites)
+{
+    <p class="list-cookbook"><a href="@DAOlicious.Web.Components.Pages.CookbookPage.PagePath" class="btn btn--secondary" data-tour="cookbook"><Icon Name="book" />@T["Cookbook.Heading"]</a></p>
+}
 
 <div id="sort-sheet" popover class="sheet" aria-labelledby="sort-sheet-title">
     <div class="sheet__head">

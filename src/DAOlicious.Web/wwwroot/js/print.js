@@ -13,6 +13,8 @@
     // another page meanwhile drops the print.
     const waitMs = 10000;
     const photoMs = 4000;
+    // A cookbook has dozens of photos that melt one after the other (js/menu-photos.js).
+    const perPhotoMs = 300;
     let printBy = 0;
     let printPath = '';
     const print = () => {
@@ -27,10 +29,15 @@
         const melting = window.dao?.menuPhotos?.() ?? [];
         if (missing.length + melting.length === 0) { print(); return; }
         const path = location.pathname;
+        const button = document.querySelector('.menu-booklet__print');
+        button?.setAttribute('aria-busy', 'true');
         Promise.race([
             Promise.allSettled([...missing.map(img => img.decode()), ...melting]),
-            new Promise(done => setTimeout(done, photoMs)),
-        ]).then(() => { if (location.pathname === path) print(); });
+            new Promise(done => setTimeout(done, photoMs + melting.length * perPhotoMs)),
+        ]).then(() => {
+            button?.removeAttribute('aria-busy');
+            if (location.pathname === path) print();
+        });
     };
 
     document.addEventListener('click', e => {
