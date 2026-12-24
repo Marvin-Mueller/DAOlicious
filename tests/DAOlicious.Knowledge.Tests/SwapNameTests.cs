@@ -12,8 +12,11 @@ public class SwapNameTests
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
 
     /// <summary>For a shown name that says how the food is coated; one that has lost it stands for "&lt;food&gt;, paniert".</summary>
-    private static SwapName? Named(string swap, string shown) =>
-        Kb.NameWithFood(swap, shown, shown.Contains("paniert", StringComparison.OrdinalIgnoreCase) ? shown : shown + ", paniert");
+    private static SwapName? Named(string swap, string shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        return Kb.NameWithFood(swap, shown, shown.Contains("paniert", StringComparison.OrdinalIgnoreCase) ? shown : shown + ", paniert");
+    }
 
     [Theory]
     [InlineData("Panierte Schnitzel", "Glutenfrei panierte Schnitzel", "Schnitzel")]
