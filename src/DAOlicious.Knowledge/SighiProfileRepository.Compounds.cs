@@ -118,8 +118,10 @@ public sealed partial class SighiProfileRepository
         var food = name[..^ending.Length].TrimEnd('-');
         var last = food.Split([' ', '-'])[^1];
         var hasOwnEntry = CommonNameKey(name) is not null || Known(last + ending) is not null;
-        return last.Length > 3 && !hasOwnEntry ? food + (LostItsE(last) ? "e" : string.Empty) : null;
+        return last.Length > 3 && !hasOwnEntry ? food[..^last.Length] + WithItsE(last) : null;
     }
+
+    private string WithItsE(string word) => LostItsE(word) ? word + "e" : word;
 
     /// <summary>
     /// Histamine profile via the head of a German compound when the exact name is not listed:

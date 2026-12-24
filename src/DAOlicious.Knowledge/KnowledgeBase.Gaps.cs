@@ -50,7 +50,7 @@ public sealed partial class KnowledgeBase
         // bake whose filling nobody knows ("Blubberstrudel"), nor what is next to a caviar of no known kind.
         var allergensChecked = !OtherCaviars.NamesUnknown(canonicalName) && (match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && !WildGameProducts.LeavesOpen(e.Key, canonicalName) && AnswersFor(e, line))
             || (allergenFree.Contains(NutritionalYeasts.Respell(FoodParts.Without(TraitNameOf(canonicalName, rawText))), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line)));
-        var histamineChecked = histamine is not null && !HasUnratedFoodAtMit(canonicalName, rawText)
+        var histamineChecked = histamine is not null && !HasUnratedFoodAtMit(canonicalName, rawText) && !HasUnratedLastFoodOfPowder(canonicalName)
             && !LeavesMeatStateOpen(histamine, canonicalName, line);
         return (histamineChecked, allergensChecked) switch
         {
