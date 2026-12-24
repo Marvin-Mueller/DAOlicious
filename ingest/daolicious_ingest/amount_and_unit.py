@@ -71,6 +71,9 @@ UNIT_RE = re.compile(
 #: The same words anywhere in a pattern, without the groups.
 UNIT_WORD = "(?:" + "|".join(pattern for pattern, _ in UNIT_PATTERNS) + ")"
 
+#: Written numbers that are read as an amount; "ein" is an article and read on its own.
+NUMBER_WORDS = ("zwei", "drei", "vier", "fünf", "sechs")
+
 # The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
 _FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
 
@@ -91,10 +94,20 @@ _CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
 # measuring qualifiers right after a unit ("TL, gestr.") and sizes ("große", "m.-große", "kl.").
 # Without this, "2 TL, gestr. Hühnerbrühepulver" lost its whole name to the comma rule
 # and "n. B. Butterschmalz" was not found.
-# Not "mind. 60% Kakao": the share belongs to the food.
+# Not "mind. 3,5 % Milch" or "mindestens 12 Monate gereifter Parmesan": share and age belong to the
+# food.
+_NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
+_SHARE_OR_AGE = (
+    r"(?:%|prozent|(?:tage?n?|wochen?|monate?n?|jahre?n?|stunden?|std|minuten?|min)\b"
+    r"|(?:tägig|wöchig|monatig|jährig|stündig|minütig))"
+)
 _ROUGH = (
     r"(?:etwa|ungef(?:ä|ae)hr|rund|maximal|max\.?|mindestens|mind\.?|jeweils)"
-    r"\s+(?=[\d½¼¾⅓⅔])(?!\d+\s*%)"
+    rf"\s+(?=[\d½¼¾⅓⅔])(?!{_NUMBER}(?:\s*(?:-|\u2013|bis)\s*{_NUMBER})?[\s-]*{_SHARE_OR_AGE})"
+)
+# "Etwa 200 g (Lachs oder Butter)": without its amount the line has no name left.
+_ROUGH_ONLY_RE = re.compile(
+    rf"{_ROUGH}{_NUMBER}\s*(?:{UNIT_WORD}\.?\s*)?(?:\(.*\)\s*)?", re.IGNORECASE | re.DOTALL
 )
 # All that follows the can may name the fish: "Etwa 1 Dose (150 g, abgetropft) Lachs".
 _ROUGH_CAN_RE = re.compile(
@@ -167,6 +180,8 @@ def strip_leading_noise(text: str) -> str:
 
     "Etwa 1 Dose Lachs" stays whole: its name keeps the can, which is rated stricter than the fish.
     """
+    if _ROUGH_ONLY_RE.fullmatch(text.strip()):
+        return text.strip()
     can = _ROUGH_CAN_RE.match(text.lstrip())
     if can and any(names_fish(word.lower()) for word in _WORD_RE.findall(can["food"])):
         return text.strip()

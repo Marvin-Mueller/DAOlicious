@@ -17,7 +17,12 @@ from daolicious_ingest.alternative_names import (
     shares_can_with_fish,
     with_number,
 )
-from daolicious_ingest.amount_and_unit import UNIT_RE, take_amount, with_capital_unit
+from daolicious_ingest.amount_and_unit import (
+    NUMBER_WORDS,
+    UNIT_RE,
+    take_amount,
+    with_capital_unit,
+)
 from daolicious_ingest.comma_lists import alternative_mark
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import join_choice
@@ -47,7 +52,7 @@ _SAME_FOOD_RE = re.compile(rf"(?:(?:{_SIZES})[mnrs]?\s+)+")
 # "weisse Schokolade" and "roter Kohl" are foods of their own.
 _SAME_ONION_RE = re.compile(rf"(?:(?:{_SIZES}|rote|wei(?:ss|ß)e|gelbe)[mnrs]?\s+)+")
 _ENDS_WITH_NUMBER_RE = re.compile(
-    r"(?:[\d½¼¾⅓⅔]|\bein(?:e[nrs]?)?|\bzwei|\bdrei)\s*$", re.IGNORECASE
+    rf"(?:[\d½¼¾⅓⅔]|\b(?:ein(?:e[nrs]?)?|{'|'.join(NUMBER_WORDS)}))\s*$", re.IGNORECASE
 )
 # "Butter / 80 ml Öl" and "Hefe bzw. 1 Pck. Trockenhefe" choose too; "1/2" does not.
 _JOINED_AMOUNT_RE = re.compile(
@@ -57,7 +62,7 @@ _JOINED_AMOUNT_RE = re.compile(
 # "Hähnchen / 4 Personen": what is counted here is no food.
 _COUNTED_RE = re.compile(
     r"(?:Pers(?:on(?:en)?)?|Port(?:ion(?:en)?)?|Kind(?:er)?|Erwachsenen?|Leute|Gäste|Esser|Stücke?"
-    r"|Tage?|Stunden?|Std|Minuten?|Min|Sekunden?|Sek|Grad|Celsius|Watt|Stufe|Bleche?|Hälften?|Viertel|Filets?|\w*[Ll]öffel"
+    r"|Tagen?|Tage?|Wochen?|Monate?n?|Jahre?n?|Stunden?|Std|Minuten?|Min|Sekunden?|Sek|Grad|Celsius|Watt|Stufe|Bleche?|Hälften?|Viertel|Filets?|\w*[Ll]öffel"
     r"|(?:\w+f|F)orm(?:en)?|Typ(?:e|en)?|Größen?|Groessen?|Grössen?)\b"
 )
 _PACK_RE = re.compile(PACK, re.IGNORECASE)

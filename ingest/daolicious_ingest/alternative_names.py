@@ -12,6 +12,7 @@ from daolicious_ingest.alternative_notes import (
     without_opening,
 )
 from daolicious_ingest.amount_and_unit import (
+    NUMBER_WORDS,
     UNIT_WORD,
     take_amount,
     with_capital_unit,
@@ -44,7 +45,7 @@ _WORDED_AMOUNTS = (
     ),
     *(
         (re.compile(rf"{word}\s+", re.IGNORECASE), f"{number} ")
-        for number, word in enumerate(("zwei", "drei", "vier", "fünf", "sechs"), start=2)
+        for number, word in enumerate(NUMBER_WORDS, start=2)
     ),
 )
 _NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
@@ -90,7 +91,7 @@ _NAME_END_RE = re.compile(
     r"\s*[,;:(+&/]|\s+[-\u2013\u2014]\s|\s+(?:à\s*)?[\d½¼¾⅓⅔]|\s+(?:und|oder|sowie|bzw|beziehungsweise"
     r"|respektive|resp|alternativ|ersatzweise|wahlweise|stattdessen|evtl|eventuell|ggf"
     r"|gegebenenfalls|optional|falls|wenn|ca|circa|etwa|je|pro|z|zum|zur|zu|f(?:ü|ue)r|aus|in|im|vom"
-    r"|von|nach|ohne|am|auf|an|als|wie|bei|unter|nur|nicht|auch|gern|gerne"
+    r"|von|nach|ohne|am|auf|an|als|wie|bei|unter|nur|nicht|auch|gern|gerne|au(?:ß|ss)erdem|dann|dazu"
     rf"|{'|'.join((*_INSTEAD_OF, *_TOGETHER_WITH))})(?:\.|(?=\s))",
     re.IGNORECASE,
 )

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from daolicious_ingest.amount_and_unit import UNIT_PATTERNS, strip_leading_noise
+from daolicious_ingest.amount_and_unit import NUMBER_WORDS, UNIT_PATTERNS, strip_leading_noise
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.heat_state import HEATED, detect_heat
 from daolicious_ingest.kept_fish import COALFISH, FISH_ENDINGS, names_fish
@@ -376,6 +376,66 @@ def test_a_comma_does_not_hide_the_can_of_fish(rough: str, can: str, fish: str) 
 @pytest.mark.parametrize("amount", ["Etwa 1 Dose", "Rund 1,5 Dosen", "Max. 2 Packungen"])
 def test_a_food_behind_a_rough_amount_and_a_comma_is_named(amount: str, size: str) -> None:
     assert parse_ingredient(f"{amount}{size}, Tomaten").name == "tomate"
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [
+        *(f"{number} EL" for number in NUMBER_WORDS),
+        "zwei Esslöffel",
+        "eine halbe Tasse",
+        "die gleiche Menge",
+        "die entsprechende Menge an",
+        "ein bisschen",
+        "etwa 2 EL",
+    ],
+)
+@pytest.mark.parametrize("joiner", ["+", "plus", "sowie", "und"])
+def test_the_amount_of_a_pick_does_not_come_back_as_a_food(amount: str, joiner: str) -> None:
+    line = f"Butter oder {amount} Öl {joiner} 1 TL Salz"
+    assert parse_ingredient(line).name == "butter oder öl und salz"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Mindestens 3.5% Milch",
+        "mind. 3.5 % Milch",
+        "rund 60-prozentige Schokolade",
+        "Rund 60 prozentige Schokolade",
+        "mindestens 12 Monate gereifter Parmesan",
+        "mind. 2-3 Tage altes Brot",
+        "etwa 1 bis 2 Tage altes Brot",
+        "etwa 1 Jahr alter Gouda",
+        "etwa 24 Std. eingeweichte Bohnen",
+        "mindestens 6-monatiger Käse",
+    ],
+)
+def test_a_share_or_an_age_is_no_amount(line: str) -> None:
+    parsed = parse_ingredient(line)
+    assert parsed.amount is None
+    assert parsed.name == line.lower()
+
+
+@pytest.mark.parametrize(
+    ("line", "name"), [("Etwa 3 Tagliatelle", "tagliatelle"), ("Etwa 2 Minzblätter", "minzblätter")]
+)
+def test_a_food_that_starts_like_a_time_keeps_its_amount(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+    assert parse_ingredient(line).amount is not None
+
+
+@pytest.mark.parametrize("food", ["(Lachs oder Butter)", "(Mandeln)", ""])
+@pytest.mark.parametrize("amount", ["Etwa 200 g", "Rund 2 EL", "Maximal 3"])
+def test_a_rough_amount_without_a_food_behind_it_stays_the_name(amount: str, food: str) -> None:
+    assert parse_ingredient(f"{amount} {food}".strip()).name == amount.lower()
+
+
+@pytest.mark.parametrize(
+    "line", ["vier oder fünf Tomaten", "fünf oder sechs Tomaten", "Käse / 12 Monate gereift"]
+)
+def test_a_choice_of_the_amount_or_an_age_offers_no_other_food(line: str) -> None:
+    assert parse_ingredient(line).name == line.lower()
 
 
 @pytest.mark.parametrize(

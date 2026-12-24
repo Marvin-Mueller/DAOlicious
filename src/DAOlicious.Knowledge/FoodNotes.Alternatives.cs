@@ -149,7 +149,8 @@ public static partial class FoodNotes
     /// <summary>
     /// Where the words of a food stand in the line, one after the other; null when one is missing. The parser writes
     /// some foods in the singular ("Gurken/Äpfel" is "gurke oder apfel"), so a word may have a short ending more
-    /// and an umlaut.
+    /// and an umlaut. The "und" of the name may be a "+", "plus" or comma in the line and its "mit" a "samt",
+    /// so neither is looked for.
     /// </summary>
     private static List<(int Start, int End)>? WordsOf(string text, string food, int from)
     {
@@ -157,6 +158,11 @@ public static partial class FoodNotes
         var found = new List<(int Start, int End)>();
         foreach (Match word in Words().Matches(WithoutUmlauts(food)))
         {
+            if (word.Value is "und" or "&" or "mit")
+            {
+                continue;
+            }
+
             var match = Regex.Match(plain[from..], $@"(?<!\p{{L}}){Regex.Escape(word.Value)}(?:e|n|en|er|s)?(?!\p{{L}})", Options);
             if (!match.Success)
             {
