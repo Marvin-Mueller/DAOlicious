@@ -8,7 +8,7 @@ public static partial class FoodNotes
 
     /// <summary>The slash of "1/2" and the "oder" of "mit oder ohne" join no foods.</summary>
     private const string AlternativeJoiner =
-        @"(?:(?<!\d\s*)/|/(?!\s*\d)|(?<![\p{L}-]|(?<!\p{L})mit\s+)(?:oder|bzw\.?|alternativ)(?![\p{L}-]|\s+ohne(?!\p{L})))";
+        @"(?:(?<!\d\s*)/|/(?!\s*\d)|(?<![\p{L}-]|(?<!\p{L})mit\s+)(?:oder|bzw\.?|beziehungsweise|alternativ|wahlweise|ersatzweise)(?![\p{L}-]|\s+ohne(?!\p{L})))";
 
     /// <summary>
     /// What the line says of each alternative of "Gurken (mit Sellerie) oder Tomaten", in the order of
@@ -34,6 +34,11 @@ public static partial class FoodNotes
             var outside = Span(withoutBrackets, alternative, end);
             if ((outside ?? Span(rawText, alternative, end)) is not { } span)
             {
+                if (OfChoiceInside(rawText, withoutBrackets, alternatives) is { } inside)
+                {
+                    return inside;
+                }
+
                 var notes = NotesOfTheLine(rawText, withoutBrackets, alternatives);
                 return [.. alternatives.Select(_ => notes)];
             }
@@ -79,6 +84,41 @@ public static partial class FoodNotes
         var piece = rawText[pieces[next].Start..(next == pieces.Count - 1 ? rawText.Length : pieces[next + 1].Start)];
         var close = piece.IndexOf(')', StringComparison.Ordinal);
         return close < 0 ? string.Empty : " " + piece[(close + 1)..];
+    }
+
+    /// <summary>
+    /// "Reis (oder 1 Dose Mais) und Zucchini": the bracket stands inside the first alternative "reis und zucchini".
+    /// Each food of the bracket gets its own piece of it, the foods around it the rest of the line. Only the food right
+    /// in front makes way for a pick, so what is said of the others counts for the picks too. Null for any other line.
+    /// </summary>
+    private static List<string>? OfChoiceInside(string rawText, string withoutBrackets, IReadOnlyList<string> alternatives)
+    {
+        var around = Joiner().Replace(alternatives[0], " "); // the line may write "+" or a comma for "und"
+        if (Span(withoutBrackets, around, 0) is null || ChoiceBracket().Match(rawText) is not { Success: true } bracket)
+        {
+            return null;
+        }
+
+        var offered = bracket.Groups["offered"].Value;
+        var starts = new List<int>();
+        var end = 0;
+        foreach (var alternative in alternatives.Skip(1))
+        {
+            if (Span(offered, alternative, end) is not { } span)
+            {
+                return null;
+            }
+
+            starts.Add(starts.Count == 0 ? 0 : StartOfNext(offered, end, span.Start));
+            end = span.End;
+        }
+
+        var inFront = OtherFoodsInFront().Match(withoutBrackets[..bracket.Index]).Length;
+        var staying = $" {rawText[(bracket.Index + bracket.Length)..]} {rawText[..inFront]}";
+        return [
+            rawText.Remove(bracket.Index, bracket.Length),
+            .. starts.Select((start, i) => offered[start..(i + 1 < starts.Count ? starts[i + 1] : offered.Length)] + staying),
+        ];
     }
 
     /// <summary>
@@ -134,6 +174,14 @@ public static partial class FoodNotes
     private static string WithoutUmlauts(string text) => text
         .Replace('ä', 'a').Replace('ö', 'o').Replace('ü', 'u')
         .Replace('Ä', 'A').Replace('Ö', 'O').Replace('Ü', 'U');
+
+    /// <summary>"(oder Mais (Dose))", with one more bracket inside.</summary>
+    [GeneratedRegex(@"\((?<offered>\s*(?:oder|bzw|beziehungsweise|alternativ|wahlweise|ersatzweise)(?!\p{L})(?:[^()]|\([^()]*\))*)\)", Options)]
+    private static partial Regex ChoiceBracket();
+
+    /// <summary>"Gurken und " of "Gurken und Zucchini": up to the last joiner or comma.</summary>
+    [GeneratedRegex(@"^.*(?:(?<!\p{L})(?:und|plus|sowie|u)(?!\p{L})|[+&]|(?<!\d),|,(?!\d))", Options | RegexOptions.Singleline)]
+    private static partial Regex OtherFoodsInFront();
 
     [GeneratedRegex(AlternativeJoiner, Options)]
     private static partial Regex Joiners();
