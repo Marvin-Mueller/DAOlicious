@@ -22,6 +22,8 @@
     color: var(--color-accent);
     text-decoration: none;
 }
+/* Under a chip that wrapped below the name, pulling the link up would cover the chip. */
+.ingredients__why ~ .ingredients__homemade { margin-top: 0; }
 /* The line wraps so the link gets its own row; without it a flagged line squeezes its name. */
 .ingredients__item:has(> .ingredients__homemade) { flex-wrap: wrap; }
 .ingredients__homemade .icon { width: 1rem; height: 1rem; flex-shrink: 0; }

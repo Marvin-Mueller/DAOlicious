@@ -113,7 +113,7 @@ else
         }
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             @* The card says the verdict and its sentence; "Warum?" opens the background. The
-               ingredients' own "why?" sheets stay outside it: the "i" on each line opens them too. *@
+               ingredients' own "why?" sheets stay outside it: the chip on each line opens them too. *@
             @for (var i = 0; i < flags.Count; i++)
             {
                 <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="SplittableLines" SplitPicks="_recipe.SplitPicks" Id="@WhyOpener.SheetId(i)" />
@@ -256,7 +256,7 @@ else
             @* The other text, ready to swap in on the device (js/version-swap.js): same parts, other version.
                A new data-permanent value per response makes enhanced navigation replace the template,
                whose content it would otherwise keep. *@
-            <template data-version-alt data-href="@UI.RecipeAdaptSwitch.Href(Nav, DoneParams, other)" data-permanent="@Guid.NewGuid().ToString("N")">
+            <template data-version-alt data-href="@AddressOf(other)" data-permanent="@Guid.NewGuid().ToString("N")">
                 @Share(other)
                 @Facts(other)
                 @ShopVersion(other)

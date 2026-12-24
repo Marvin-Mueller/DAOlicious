@@ -87,6 +87,9 @@ Three forces shape it:
    list score (none, Nutri-Score, plate; default none) and, with diary tracking (12f), an
    optional daily energy target. Neither is an intolerance trait, so neither goes into
    `IntoleranceSettings`.
+   *Amended 2026-12-24:* this choice is about the list. The recipe page shows the stored
+   Nutri-Score letter in its meta row to everyone while the nutrition area is on: always the
+   party's score (point 6), also beside the text as written, like the nutrition label.
 
 ## Consequences
 

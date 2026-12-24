@@ -65,7 +65,7 @@
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }
-    .why-sheet .sheet__head, .why-sheet .sheet, .ingredients__find, .find-sheet { display: none !important; }
+    .why-sheet .sheet__head, .why-sheet .sheet, .ingredients__find, .find-sheet, .ingredients__action--ask { display: none !important; }
     .why__item { counter-increment: why; padding-left: var(--space-5); }
     .why__item::before {
         content: counter(why);

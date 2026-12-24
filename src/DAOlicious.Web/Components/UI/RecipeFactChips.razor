@@ -11,7 +11,7 @@
     {
         if (Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None })
         {
-            <a class="recipe__meta nutri-chip" href="@($"{Nav.Uri.Split('#')[0]}#nutrition-heading")">@Letter(score)</a>
+            <a class="recipe__meta nutri-chip" href="@($"{Address}#nutrition-heading")">@Letter(score)</a>
         }
         else
         {
@@ -21,8 +21,6 @@
 </div>
 
 @code {
-    [Inject] private NavigationManager Nav { get; set; } = null!;
-
     /// <summary>Extra attributes on the wrapper (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
@@ -37,6 +35,9 @@
 
     /// <summary>Servings the amounts are for.</summary>
     [Parameter] public int? Servings { get; set; }
+
+    /// <summary>The page's own address with the text these chips belong to: a tap on the letter keeps that text.</summary>
+    [Parameter, EditorRequired] public string Address { get; set; } = "";
 
     private RenderFragment Letter(RecipeScore score) => __builder =>
     {

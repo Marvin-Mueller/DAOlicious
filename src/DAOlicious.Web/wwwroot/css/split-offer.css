@@ -17,7 +17,7 @@
 .ingredients__item--split { flex-wrap: wrap; }
 /* "ohne die Portion für …" names people and can be longer than the narrow name column. */
 .ingredients__item--split .adapted__was { white-space: normal; }
-.ingredients__why--wide { flex-basis: 100%; justify-content: flex-start; margin-inline-start: 0; }
+.ingredients__why--wide { flex-basis: 100%; justify-content: flex-start; }
 .ingredients__portion {
     display: flex;
     align-items: flex-start;

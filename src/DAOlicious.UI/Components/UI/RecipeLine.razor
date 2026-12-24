@@ -17,7 +17,7 @@ else
         </AmountLine>
         </CheckLine>
         <LineWhy Reason="Why">
-            <span class="ingredients__action">
+            <span class="@(Advice ? "ingredients__action" : "ingredients__action ingredients__action--ask")">
                 @if (!Advice)
                 {
                     @T["Recipe.Why.Short"]

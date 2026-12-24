@@ -973,8 +973,11 @@ button.row {
 .ingredients__item--stop .ingredients__dot, .ingredients__dot--stop { background: var(--color-stop-dot); }
 /* The chip of a marked line: what to do about it, a tap opens the reason. It stands at the row's
    end beside the tap-to-tick line, or below it when the two do not fit side by side. */
-.ingredients__item:has(> .ingredients__why, > .ingredients__find) { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
-.ingredients__item:has(> .ingredients__why, > .ingredients__find) > .check { flex: 1 1 auto; min-width: 0; }
+.ingredients__item:has(> .ingredients__why, > .ingredients__find) { display: flex; align-items: center; column-gap: var(--space-2); }
+.ingredients__item:has(> .ingredients__why, > .ingredients__find) > .check { flex: 1; min-width: 0; }
+/* Only a line with a chip wraps: a lone "?" stays beside its name, however long that is. */
+.ingredients__item:has(> .ingredients__why) { flex-wrap: wrap; justify-content: flex-end; }
+.ingredients__item:has(> .ingredients__why) > .check { flex-basis: auto; }
 .ingredients__why {
     display: inline-flex;
     align-items: center;
@@ -983,7 +986,6 @@ button.row {
     min-height: var(--tap-min);
     /* Below the name it reaches into the line's padding, so a wrapped row stays compact. */
     margin-block: calc(-1 * var(--space-2));
-    margin-inline-start: auto;
     padding: 0;
     border: 0;
     background: transparent;
@@ -1016,6 +1018,8 @@ button.row {
     color: var(--color-text-2);
     cursor: pointer;
 }
+/* Behind a chip that fills the row it wraps to the row's end; that row stays compact like the chip's. */
+.ingredients__why ~ .ingredients__find { margin-block: calc(-1 * var(--space-2)); }
 .ingredients__find .icon { width: 1.125rem; height: 1.125rem; }
 .ingredients__find:hover { background: var(--color-overlay); color: var(--color-text); }
 .ingredients__find:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
