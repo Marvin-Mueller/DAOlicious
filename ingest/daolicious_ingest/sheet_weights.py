@@ -16,7 +16,7 @@ Sources of the weights (rounded, medium piece):
     and 1 sheet = 15 g (8076809523738)
   - rice paper 10 g: fddb.info, sheet of 22 cm
   - filo 19 g, cabbage 23 g, iceberg lettuce 8 g, spinach 10 g, chard 48 g: household portions
-    of USDA FoodData Central, SR Legacy; grape leaf 3 g from the same source
+    of USDA FoodData Central, SR Legacy
   - veal shank slice 300 g: the usual butcher's cut in recipes ("4 Kalbsbeinscheiben à 300 g")
 The others are typical values of the same order of magnitude.
 
