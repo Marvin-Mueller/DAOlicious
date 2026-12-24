@@ -3,9 +3,6 @@
    back/next and running timers at the thumb. Without JavaScript the steps are a long list.
    The app's top bar and tab bar step aside: the page has its own close button.
 --------------------------------------------------------------------------- */
-/* Entry on the recipe page, above the steps. */
-.cook-cta { margin-bottom: var(--space-6); }
-
 body:has(.cook) .topbar,
 body:has(.cook) .tabbar { display: none; }
 .main:has(.cook) { padding-top: 0; }

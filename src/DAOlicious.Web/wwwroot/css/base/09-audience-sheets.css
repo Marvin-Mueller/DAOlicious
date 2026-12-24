@@ -1,0 +1,134 @@
+/* ---------------------------------------------------------------------------
+   "Today for" audience picker: toggle chips (people) and preset chips (groups)
+--------------------------------------------------------------------------- */
+.audience { margin-bottom: var(--space-5); }
+/* The pill: who it is for, one tap opens the sheet with every choice. Built on .chip
+   (below): same outline and tap size, the name in strong text. */
+.audience__pill { gap: var(--space-2); max-width: 100%; font-weight: var(--weight-regular); overflow-wrap: normal; }
+.audience__pill .icon { flex: none; color: var(--color-text-2); }
+.audience__pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-2); }
+.audience__pill-text strong { color: var(--color-text); font-weight: var(--weight-strong); }
+.audience__pill-guests { flex: none; color: var(--color-accent); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+.audience__form { margin-top: var(--space-4); }
+.audience__label {
+    font: var(--type-caption);
+    color: var(--color-text-2);
+    margin-bottom: var(--space-2);
+}
+.audience__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+}
+.audience__divider {
+    width: 1px;
+    align-self: stretch;
+    margin: var(--space-2) var(--space-1);
+    background: var(--color-line-strong);
+}
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
+    font: var(--type-subhead);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+                color var(--dur-fast) var(--ease);
+}
+.chip .icon { width: 1rem; height: 1rem; }
+.chip:hover { background: var(--color-overlay); }
+.chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Chosen chips, and active filter chips that remove themselves on a tap. */
+.chip:is([aria-pressed="true"], [aria-current="true"]),
+.chip--remove {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-on-ink);
+    font-weight: var(--weight-strong);
+}
+/* The chosen group carries the outline; its members only the soft fill. */
+.chip--group[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
+.chip[aria-disabled="true"] { cursor: default; }
+.chip--group .icon { color: var(--color-text-2); }
+.chip--group[aria-pressed="true"] .icon { color: currentColor; }
+.chip--quiet { border-style: dashed; color: var(--color-text-2); }
+.chip[aria-disabled="true"]:hover { background: var(--color-ink); }
+
+/* Guests: a plain count next to the people, scales the amounts (never the verdict) */
+.audience__guests {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+.audience__guests-label { font: var(--type-subhead); }
+
+/* Stepper: minus, value, plus as one pill (native counter pattern) */
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-control-line);
+    border-radius: var(--radius-pill);
+}
+.stepper__btn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease);
+}
+.stepper__btn .icon { width: 1.125rem; height: 1.125rem; }
+.stepper__btn:hover:not(:disabled) { background: var(--color-overlay); }
+.stepper__btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.stepper__btn:disabled { color: var(--color-text-2); opacity: 0.45; cursor: default; }
+.stepper__value {
+    min-width: 1.5rem;
+    text-align: center;
+    font: var(--type-body);
+    font-weight: var(--weight-strong);
+    font-variant-numeric: tabular-nums;
+}
+/* A typed value inside the stepper (number field without the browser's own spinner). */
+.stepper__input {
+    width: 3rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.stepper__input::-webkit-inner-spin-button,
+.stepper__input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
+
+/* Bottom sheet (native popover, no JS) */
+.sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: var(--space-5) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+.sheet::backdrop { background: var(--color-scrim); }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.sheet__title { font: var(--type-title-3); letter-spacing: var(--tracking-display); } /* serif like every h2 (prototype) */
+.sheet:has(.audience__form) { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
