@@ -90,4 +90,20 @@ public sealed class FreeWordChoiceTests
     [Fact]
     public void Choice_OpensNoGap() =>
         Assert.Equal(KnowledgeGap.None, Knowledge.GapOf("butter", "Butter, vegan oder laktosefrei"));
+
+    [Theory]
+    [InlineData("vegan, ")]
+    [InlineData("laktose- und ")]
+    [InlineData("vegan oder ")]
+    [InlineData("vegane butter ")]
+    [InlineData(" ")]
+    public void LongLines_AreReadQuickly(string part)
+    {
+        var line = "Butter, vegan" + string.Concat(Enumerable.Repeat(part, 20_000 / part.Length)) + "x";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        _ = Knowledge.LookupProfile("butter", line);
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{part}: {watch.Elapsed}");
+    }
 }

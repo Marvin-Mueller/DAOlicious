@@ -38,22 +38,16 @@ internal static partial class OfferedFreeWords
     private static int PicksIn(string text) =>
         PlainChoiceRegex().Matches(text).Where(choice => IsOfOneFood(choice, text)).Select(choice => choice.Groups["pick"].Captures.Count).DefaultIfEmpty().Max();
 
-    private static string WithPick(string text, int index) => PlainChoiceRegex().Replace(text, choice =>
-    {
-        if (!IsOfOneFood(choice, text))
-        {
-            return choice.Value;
-        }
-
-        return $"{PickOf(choice, index)}{choice.Groups["food"].Value}{string.Concat(choice.Value.Where(c => c is '(' or ')'))}";
-    });
+    private static string WithPick(string text, int index) => PlainChoiceRegex().Replace(text, choice => IsOfOneFood(choice, text)
+        ? PickOf(choice, index) + choice.Groups["food"].Value + string.Concat(choice.Value.Where(c => c is '(' or ')'))
+        : choice.Value);
 
     /// <summary>The kind as it is written, "laktose-" with the end it shares with the last one.</summary>
     private static string PickOf(Match choice, int index)
     {
         var picks = choice.Groups["pick"].Captures;
         var pick = picks[Math.Min(index, picks.Count - 1)].Value;
-        return pick.EndsWith('-') ? $"{pick[..^1]}frei{EndingOf(picks[^1].Value)}" : pick;
+        return pick[^1] == '-' ? $"{pick[..^1]}frei{EndingOf(picks[^1].Value)}" : pick;
     }
 
     /// <summary>
