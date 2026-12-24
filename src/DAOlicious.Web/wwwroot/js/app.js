@@ -143,6 +143,7 @@
         clearBusy();
         origin = null;
         showError(text('failed'), text('failedHint'), lastButton);
+        window.dispatchEvent(new Event('dao:failed')); // js/pages/scanner.js starts its camera again
     };
 
     // Forms marked data-geolocate (markets page) first fill their hidden lat/lon from the
@@ -171,9 +172,10 @@
         }, fail, { timeout: 15000, maximumAge: 600000 });
     }, true);
 
+    let tapped = null; // the link whose page is on its way
     document.addEventListener('click', e => {
         const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        if (a && a.origin === location.origin) remember();
+        if (a && a.origin === location.origin) { remember(); tapped = a; }
         // A segmented switch that stays on this page ("Original · Angepasst") shows the tap
         // at once, while the other text is fetched and patched in place.
         if (a?.classList.contains('segmented__item') && a.pathname === location.pathname && !e.defaultPrevented
@@ -383,7 +385,11 @@
     // The mark is used up: a form that is kept over a re-render (data-permanent) would open it again.
     const openMarkedSheet = () => {
         const sheet = document.querySelector('[popover][data-open]:not(:popover-open)');
-        sheet?.showPopover();
+        if (wereOpen.includes(sheet)) {
+            reopen(sheet);
+            // A larger text size pushes the choice itself off the screen.
+            if (sheet.contains(tapped)) tapped.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        } else sheet?.showPopover();
         sheet?.removeAttribute('data-open');
     };
 
@@ -412,8 +418,30 @@
     // script (js/shop-move.js) loses its title with the patch and no longer counts as the same.
     const sheetSubject = sheet => `${sheet.id} ${document.getElementById(sheet.getAttribute('aria-labelledby'))?.textContent.trim()}`;
     const openedFor = new WeakMap(); // sheet -> what it was about when it opened
+    // The browser keeps the scroll position of a closed sheet, so it would open without its title.
+    // Set before it opens: a field the browser then focuses may still scroll into view. Only an
+    // element with a box can scroll, hence the display for that moment. It is gone again, without
+    // a transition, before the sheet opens, or its opening would not start from @starting-style.
+    const toTop = sheet => {
+        const closing = sheet.getClientRects().length > 0; // still on its way out
+        const { display, transition } = sheet.style;
+        if (!closing) Object.assign(sheet.style, { display: 'block', transition: 'none' });
+        sheet.scrollTop = 0;
+        if (closing) return;
+        sheet.style.display = display;
+        sheet.getClientRects(); // applies it
+        sheet.style.transition = transition;
+    };
+    let reopening = false; // the person goes on where they were
+    const reopen = sheet => {
+        reopening = true;
+        try { sheet.showPopover(); } finally { reopening = false; }
+    };
+    let wereOpen = []; // sheets open when the patch arrived and still the same ones after it
     document.addEventListener('beforetoggle', e => {
-        if (e.newState === 'open' && e.target instanceof Element) openedFor.set(e.target, sheetSubject(e.target));
+        if (e.newState !== 'open' || !(e.target instanceof HTMLElement)) return;
+        openedFor.set(e.target, sheetSubject(e.target));
+        if (!reopening && e.target.matches('.sheet')) toTop(e.target);
     }, true);
     const fieldSubject = field => {
         const sheet = field.closest('[popover]');
@@ -451,10 +479,12 @@
             if (field[key] !== value) field[key] = value;
         });
         typedMeanwhile.clear();
+        // By id only: a choice of language changes the title of the sheet it was made in.
+        wereOpen = open.filter(p => openedFor.get(p)?.startsWith(`${p.id} `));
         open.filter(p => !keep.includes(p.id)).forEach(p => p.hidePopover());
         keep.map(id => document.getElementById(id))
             .filter(el => el?.matches('[popover]') && !isOpen(el))
-            .forEach(el => el.showPopover());
+            .forEach(reopen);
         sinkToast(); // a sheet the patch took away closes without an event
     };
 
@@ -737,6 +767,7 @@
         closeSheets();
         armShare();
         if (!refreshed) openMarkedSheet();
+        tapped = null;
         // A repeated action (save twice) keeps the same toast element: play it again.
         if (!refreshed) document.querySelectorAll('.notice--toast:not(.notice--client)').forEach(el => {
             el.getAnimations().forEach(a => { a.cancel(); a.play(); });
