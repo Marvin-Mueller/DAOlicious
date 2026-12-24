@@ -1,7 +1,8 @@
 @using DAOlicious.Domain
 
 @* "Warum?" as a fact label: one row per person eating along, with what decides their verdict
-   (the ingredients, or the verdict itself when nothing is marked), in the verdict's colour. *@
+   (the ingredients, or the verdict itself when nothing is marked), in the verdict's colour. Below
+   them goes what the recipe contains (RecipeContentsRows). *@
 <FactLabel Title="@Title">
     <ul class="fact-label__rows" aria-label="@T["Recipe.PerPerson"]">
         @foreach (var row in Rows)
@@ -12,6 +13,7 @@
             </li>
         }
     </ul>
+    @ChildContent
 </FactLabel>
 
 @code {
@@ -23,6 +25,9 @@
 
     /// <summary>The people eating along, in the order of "Today for".</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Person> Rows { get; set; } = [];
+
+    /// <summary>What the recipe contains (<see cref="RecipeContentsRows"/>), below the people.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string Value(Person row) =>
         row.Uncertain || row.Ingredients.Count == 0

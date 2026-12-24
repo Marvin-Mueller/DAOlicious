@@ -48,8 +48,9 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
    faster (so no gap opens). Pulling down zooms it evenly, anchored at the bottom. The panel
    slides over it. The dock holds "Kochen · Einplanen · Liste", and "Kochen" grows into the
    cooking mode. From 1024 px the page splits into photo and text. A yellow verdict shows
-   only the label with "Warum?". Everything else is in the why sheet, as a food-label table
-   (the only hard-edged element, used for facts only). Red and "Ungeprüft" keep their reason
+   only the label with "Warum?". Everything else is in the why sheet: the
+   verdict chip beside the title, then a food-label table (the only hard-edged element, used
+   for facts only) with a row per person, the EU allergens and the diet of the recipe. Red and "Ungeprüft" keep their reason
    on the card.
 6. **Motion.** Tabs cross-fade and keep their scroll. Push and pop slide with the old page
    drifting 28 % and dimming. A swipe from the left edge goes back in the installed app.

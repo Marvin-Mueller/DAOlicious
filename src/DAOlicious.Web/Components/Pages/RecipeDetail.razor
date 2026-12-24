@@ -122,8 +122,10 @@ else
             @* The background as one sheet (redesign direction D): a fact label per person first,
                then gaps, own experience, small amounts and the articles. *@
             <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]" Open="GapNoted">
+                <Mark><VerdictBadge Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" Chip /></Mark>
+                <ChildContent>
                 <div class="why-all">
-                <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" />
+                <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson">@WhyContents(Version)</RecipePeopleLabel>
                 <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief InSheet Shown="ShownIngredientLists()" />
                 @WhyChanges(flags, Version, answered: true)
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
@@ -147,6 +149,7 @@ else
                     <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
                 </p>
                 </div>
+                </ChildContent>
             </SettingsSheet>
         </section>
 
@@ -258,6 +261,7 @@ else
                 @Ingredients(flags, other)
                 @Steps(other)
                 @Dock(other)
+                @WhyContents(other)
                 @WhyChanges(flags, other, answered: true)
                 @WhyChanges(flags, other, answered: false, print: true)
             </template>
@@ -307,6 +311,7 @@ else
 
     private ActiveAudience _audience = null!;
     private List<RecipePeopleLabel.Person> _perPerson = [];
+    private DAOlicious.Data.RecipeDetail? _stored;
     private List<(TasteNote Note, string Line)> _tastes = [];
     private IReadOnlyList<Recipes.TasteSplit> _tasteSplits = [];
     private IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? _suspects;
@@ -368,6 +373,12 @@ else
         }
     };
 
+    // Unlike the verdict, the contents follow the text shown: a written version can add an ingredient.
+    private RenderFragment WhyContents(string? version) => __builder =>
+    {
+        <RecipeContentsRows Contents="@RecipeContents.Of(_stored!, _recipe!.Flags, [.. _audience.People.Select(p => p.Settings)], SplittableLines, ShownWrittenFor(version))" />
+    };
+
     // What the adapted view changed, for the "Warum?" sheet (with the written version's answer) and,
     // without its forms, for paper; a version part each, so the switch swaps them along.
     private RenderFragment WhyChanges(List<FlaggedIngredientDto> flags, string? version, bool answered, bool print = false) => __builder =>
@@ -407,6 +418,7 @@ else
             _recipe    = stored?.EvaluatedFor(_audience.Settings);
             _extras    = Extras.Get(Id);
             (_perPerson, _verdictPeople) = PerPerson(stored);
+            _stored    = stored;
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _tasteSplits = _recipe is null ? [] : Recipes.TasteSplits.For(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
