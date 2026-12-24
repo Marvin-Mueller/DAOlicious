@@ -99,7 +99,10 @@ public sealed class IngestTurnTests : IDisposable
             Home(),
             python,
             log,
-            () => File.Exists(started) && File.ReadAllLines(started).Length <= lowAttempts ? 0 : MemoryGuard.MinAvailableBytes);
+            // Low only once this attempt has counted itself, however long its shell takes to start.
+            () => log.All.Count < lowAttempts && File.Exists(started) && File.ReadAllLines(started).Length > log.All.Count
+                ? 0
+                : MemoryGuard.MinAvailableBytes);
 
         await demo.StartAsync(CancellationToken.None);
         await demo.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(30));
