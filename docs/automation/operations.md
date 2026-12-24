@@ -69,7 +69,10 @@ Procedure:
 
 After a **rollback** the broken commit is on `master` but does not run live.
 The next merge deploys it again along with it: fix it first or take it back with a
-revert PR.
+revert PR. That merge normally deploys by itself. Start the workflow "Deploy (Fly.io)" by
+hand (`workflow_dispatch` on `master`) only once `master` is fixed or reverted: before that it
+puts the broken commit live again, and it skips the memory check. Never re-run an old deploy
+run: it builds its own old commit, or hands over to a newer run and changes nothing.
 
 ## The app hangs, every path answers 502 or 503
 

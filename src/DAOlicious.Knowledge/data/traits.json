@@ -203,6 +203,7 @@
   //   bakes     true = only bakes and doughs, also when they only may hold the replaced trait; "keys"
   //             then names further ones that carry neither "bake" nor "grain"
   //   words     only where the word the food stands in ends like this ("Hühnerbrühe")
+  //   wholeWords  next to "words": or where it is exactly this ("Fischsauce", not "Thunfischsauce")
   "plantSubstitutes": [
     // Margarine, and bakes and doughs whose butter becomes margarine.
     { "replaces": ["Milk"], "may": ["Soy"],
@@ -213,11 +214,13 @@
         "mandeleis", "haselnusseis", "walnusseis", "pistazieneis", "nusseis", "kokoseis", "fruchteis", "stracciatellaeis", "stracciatella", "spaghettieis"],
       "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
     { "replaces": ["Milk"], "notKeys": ["laktose", "lactose", "laktosepulver"], "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
-    // Stocks, seasoning sauces and lard are no meat substitutes: no source names pea protein or lupin for them.
+    // Stocks (also dashi, gravy and glace), seasoning sauces and pastes and lard are no meat substitutes: no source names pea protein or lupin for them.
     { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"],
       "binders": ["Gluten", "Wheat", "Egg", "Milk"],
-      "words": ["bruehe", "brueh", "bouillon", "fond", "schmalz", "fischsauce", "fischsosse", "austernsauce", "austernsosse", "bratensauce", "bratensosse",
-        "worcester", "worcestersauce", "worcestersosse", "worcestershiresauce", "worcestershiresosse"] },
+      "words": ["bruehe", "brueh", "bouillon", "fond", "schmalz", "bratensauce", "bratensosse", "bratensaft",
+        "glace", "dashi", "garnelenpaste", "krabbenpaste", "shrimppaste", "shrimpspaste", "sardellenpaste", "anchovipaste", "anchovispaste", "anchovypaste",
+        "worcester", "worcestershire", "worcestersauce", "worcestersosse", "worcestershiresauce", "worcestershiresosse"],
+      "wholeWords": ["fischsauce", "fischsosse", "fishsauce", "austernsauce", "austernsosse", "oystersauce"] },
     { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"],
       "binders": ["Gluten", "Wheat", "Egg", "Milk"],
       "notKeys": ["gelatine", "fischgelatine", "aspik", "goetterspeise", "talg", "tierische fette", "marshmallow", "marshmellow", "maeusespeck"] },
@@ -2108,7 +2111,7 @@
     { "key": "pflanzenfrischkaese", "match": "part", "may": ["TreeNuts", "Soy", "Gluten"] },
     { "key": "pflanzenkaese", "match": "part",  "may": ["TreeNuts", "Soy"] },
     { "key": "fett",        "match": "word",   "may": ["Milk"], "note": "\"Fett für die Form\": butter or margarine" },
-    { "key": "margarine",   "match": "part",   "may": ["Milk", "Soy"], "note": "Some margarine contains buttermilk or whey, some soy oil or soy lecithin [PLS]" },
+    { "key": "margarine",   "match": "part",   "may": ["Milk", "Soy"], "note": "Some margarine contains buttermilk or whey, some soy oil or soy lecithin [PLS2]" },
     { "key": "kaese",       "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
       "alternatives": [ { "toDisplay": "Vegetarischer Käse (mikrobielles Lab)", "toCanonical": "", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Viele Käse gibt es mit mikrobiellem Lab; Etikett prüfen." },
         // Melting cheese on a gratin or bake: plant grated cheese (plant-dairy-swaps).

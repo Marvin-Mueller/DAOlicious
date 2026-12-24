@@ -10,7 +10,7 @@
 .btn[aria-busy="true"],
 [data-tap-kept] {
     cursor: progress;
-    animation: busy-fade var(--dur) var(--ease) 300ms both;
+    animation: busy-fade var(--dur) var(--ease) var(--busy-wait) both;
 }
 @keyframes busy-fade { to { opacity: 0.6; } }
 
@@ -28,13 +28,13 @@
     pointer-events: none;
     animation:
         toast-in var(--dur-slow) var(--ease) both,
-        toast-out var(--dur-slow) var(--ease) 3.5s forwards;
+        toast-out var(--dur-slow) var(--ease) var(--toast-stay) forwards;
 }
 .notice--toast.notice--warn,
 .notice--toast.notice--error {
     animation:
         toast-in var(--dur-slow) var(--ease) both,
-        toast-out var(--dur-slow) var(--ease) 7s forwards;
+        toast-out var(--dur-slow) var(--ease) var(--toast-stay-warn) forwards;
 }
 /* A toast with an action (undo a delete) can be tapped, stays longer and holds while touched: css/calm-loading.css. */
 .notice__action .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
