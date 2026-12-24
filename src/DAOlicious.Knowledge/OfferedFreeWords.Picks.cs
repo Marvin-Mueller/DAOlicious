@@ -52,13 +52,16 @@ internal static partial class OfferedFreeWords
 
     /// <summary>
     /// In "Mehl, glutenfrei oder vegane Butter" and "vegane Butter oder laktosefreie Sahne" each word has a food of its own.
-    /// "Ohne Ei/ohne Gluten" is a list of what is missing and no choice.
+    /// "Ohne Ei/ohne Gluten" is a list of what is missing and no choice, and "glutenfreie Nudeln, wahlweise vegan" are gluten-free
+    /// in any case: a "wahlweise" behind the food adds a word to the first one (<see cref="ChoiceBetween"/>).
     /// </summary>
     private static bool IsOfOneFood(Match choice, string text)
     {
         var namesFood = NamesFoodRegex().IsMatch(text, choice.Index + choice.Length);
         var isNoteOnFoodInFront = !InflectedRegex().IsMatch(choice.Groups["pick"].Captures[0].Value) && text.Take(choice.Index).Any(char.IsLetter);
-        return FreeWordRegex().IsMatch(choice.Value) && !(namesFood && (choice.Groups["food"].Success || isNoteOnFoodInFront));
+        return FreeWordRegex().IsMatch(choice.Value)
+            && !(namesFood && isNoteOnFoodInFront)
+            && !(choice.Groups["food"].Success && (namesFood || choice.Groups["bare"].Success));
     }
 
     private const string And = @"\s{0,3}(?:&|\+|(?:und|sowie)(?!\p{L}))\s{0,3}";
@@ -72,7 +75,7 @@ internal static partial class OfferedFreeWords
         + NoFood + @"|milch|eier|ei))(?![\p{L}-])";
 
     private const string PickJoiner =
-        @"[\s,;(–-]{0,5}(?:(?:und\s{0,3}/\s{0,3})?(?<!\p{L})(?:oder|od?\.|bzw\.?|beziehungsweise|respektive|alternativ|ersatzweise|wahlweise)(?!\p{L})|/)[\s,:(–-]{0,5}(?:(?:zumindest|mindestens|wenigstens|nur|eben|sonst|zur\s+not|am\s+besten)\s{1,3})?" + Filler;
+        @"[\s,;(–-]{0,5}(?:(?:und\s{0,3}/\s{0,3})?(?<!\p{L})(?:oder|od?\.|bzw\.?|beziehungsweise|respektive|alternativ|ersatzweise|(?<bare>wahlweise))(?!\p{L})|/)[\s,:(–-]{0,5}(?:(?:zumindest|mindestens|wenigstens|nur|eben|sonst|zur\s+not|am\s+besten)\s{1,3})?" + Filler;
 
     [GeneratedRegex(Pick + @"(?<food>(?<=e[mnrs]?)(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L}))\p{L}[\p{L}-]{0,40}){1,3}?)?(?:\s{0,3},\s{0,3}"
         + Pick + "){0,4}(?:" + PickJoiner + Pick + "){1,4}", Options)]
