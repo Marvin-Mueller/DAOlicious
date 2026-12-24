@@ -63,5 +63,14 @@ for (const screen of screens) {
       await page.mouse.wheel(0, 2_000);
       await expect(sheet.locator('button[type="submit"]').last()).toBeInViewport({ ratio: 1 });
     });
+
+    test('A name longer than the line breaks and leaves "Abbrechen" in the sheet', async ({ page }) => {
+      await page.goto('/diary?person=standard');
+      await openSheet(page, 'diary-complaint');
+      const sheet = page.locator('#diary-complaint');
+      await sheet.locator('.sheet__title').evaluate(title => { title.textContent = 'Süsskartoffelstampf'; });
+      await expect(sheet.getByRole('button', { name: 'Abbrechen' })).toBeInViewport({ ratio: 1 });
+      expect(await sheet.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    });
   });
 }
