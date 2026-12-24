@@ -38,6 +38,11 @@ public class OpenNutFodmapTests
     [InlineData("nussöl")]
     [InlineData("nougat")]
     [InlineData("haselnuss-krokant")]
+    [InlineData("nuss-nougat-creme")]
+    [InlineData("nuss-nougat")]
+    [InlineData("nussnougatcreme")]
+    [InlineData("nusskrokant")]
+    [InlineData("nuss-krokant")]
     [InlineData("muskatnuss")]
     [InlineData("kokosnuss")]
     [InlineData("müsli ohne nüsse")]
@@ -65,12 +70,39 @@ public class OpenNutFodmapTests
     [InlineData("linsen und nüsse", FoodTraits.Gos, false)]
     [InlineData("cashewkerne und linsen", FoodTraits.Gos, false)]
     [InlineData("zwiebeln und nüsse", FoodTraits.Fructans, false)]
+    [InlineData("edamame und nüsse", FoodTraits.Gos, false)]
+    [InlineData("natto und nüsse", FoodTraits.Gos, false)]
+    [InlineData("sojajoghurt mit nüssen", FoodTraits.Gos, false)]
+    [InlineData("veggiehack und nüsse", FoodTraits.Gos, false)]
+    [InlineData("einlegegemüse und nüsse", FoodTraits.Gos, false)]
+    [InlineData("einlegegemüse und nüsse", FoodTraits.Fructans, false)]
+    [InlineData("dukkah und nüsse", FoodTraits.Gos, false)]
+    [InlineData("dukkah und nüsse", FoodTraits.Fructans, false)]
+    [InlineData("studentenfutter und nüsse", FoodTraits.Gos, false)]
+    [InlineData("studentenfutter und nüsse", FoodTraits.Fructans, false)]
+    [InlineData("nüsse und mandeln", FoodTraits.Gos, true)]
     public void SeedsForTheNuts_LeaveWhatTheOtherFoodBrings(string name, FoodTraits trait, bool settled)
     {
         var seeds = Kb.FindAll(name, name, CookingContext.RawTopping).Where(s => s.ToDisplay == "Geröstete Kürbiskerne").ToList();
 
         Assert.NotEmpty(seeds);
         Assert.All(seeds, s => Assert.Equal(settled, s.Fixes!.Traits.HasFlag(trait)));
+    }
+
+    [Theory]
+    [InlineData("nussmus", true)]
+    [InlineData("nussmus (aus nüssen)", true)]
+    [InlineData("nussmus und sojamilch", false)]
+    [InlineData("nussmus und sojadrink", false)]
+    [InlineData("sojadrink und nussmus", false)]
+    [InlineData("sojajoghurt mit nussmus", false)]
+    [InlineData("nussmus und nüsse", false)]
+    public void PumpkinSeedButterForTheNutButter_LeavesTheGosTheOtherFoodMayBring(string name, bool settled)
+    {
+        var butter = Kb.FindAll(name, name, CookingContext.Any).Where(s => s.ToDisplay == "Kürbiskernmus").ToList();
+
+        Assert.NotEmpty(butter);
+        Assert.All(butter, s => Assert.Equal(settled, s.Fixes!.Traits.HasFlag(FoodTraits.Gos)));
     }
 
     [Theory]

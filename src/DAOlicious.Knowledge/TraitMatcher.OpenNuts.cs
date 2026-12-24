@@ -39,7 +39,7 @@ public sealed partial class TraitMatcher
         return (line.Contains, line.May | (open & ~line.Contains));
     }
 
-    private static bool NamesNoNut(TraitEntry entry) =>
+    internal static bool NamesNoNut(TraitEntry entry) =>
         entry.Contains.HasFlag(FoodTraits.TreeNuts) && (entry.Contains & TreeNutKinds.All) == FoodTraits.None;
 
     private static bool IsAfterNamedNut((TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> all, string text)
