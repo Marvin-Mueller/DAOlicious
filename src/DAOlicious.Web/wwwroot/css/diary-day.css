@@ -1,4 +1,4 @@
-/* The day marks in the day row of the diary timeline (docs/plans/diary-cofactors.md): what else
+/* The day marks in the day row of the diary timeline (docs/features/day-marks.md): what else
    played a part on a day, as quiet chips with a note under them and "Ändern" at the end of the
    row, or one quiet button to set them. */
 .diary-day__row { flex-wrap: wrap; gap: var(--space-2); }

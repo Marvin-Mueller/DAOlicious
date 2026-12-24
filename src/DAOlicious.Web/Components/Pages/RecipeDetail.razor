@@ -323,7 +323,7 @@ else
         <div class="@(print ? "print-only" : null)" data-version-part="@(print ? "print-changes" : "why-changes")">
             @if (ShowAdaptedFor(version))
             {
-                <RecipeAdaptSwitch Changes View="_view" LeftOutFlags="_leftOutFlags" Reasons="flags" Party="@T.Text(_audience.Label)" />
+                <RecipeAdaptSwitch Changes View="_view" LeftOut="_leftOut" Reasons="flags" Party="@T.Text(_audience.Label)" />
                 @if (answered)
                 {
                     <RecipeWrittenVariant RecipeId="@Id" State="_written" Answered />
@@ -362,7 +362,7 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _view      = _recipe is null ? AdaptedView.None : AdaptedView.For(_recipe, _audience.People, _factor, _audience.Guests);
-            _leftOutFlags = _recipe is null ? [] : LeftOutLines.FlagsOf(SplitLines.WithoutPicked(_recipe, _audience.People, _audience.Guests));
+            _leftOut   = _recipe is null ? [] : LeftOutLines.ReasonsOf(SplitLines.WithoutPicked(_recipe, _audience.People, _audience.Guests));
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
