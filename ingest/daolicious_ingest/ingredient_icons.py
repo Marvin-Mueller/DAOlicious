@@ -21,7 +21,13 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest.departments import content_words, normalize, stem_in, without_purpose
+from daolicious_ingest.departments import (
+    content_words,
+    normalize,
+    shelf_name,
+    stem_in,
+    without_purpose,
+)
 
 _VOCABULARY = Path(__file__).with_name("ingredient_icons.json")
 #: Marks a ``none`` stem in the stem table: known, but no icon.
@@ -118,5 +124,5 @@ def annotate_line(line: dict[str, Any]) -> None:
 
 
 def annotate_substitution(substitution: dict[str, Any]) -> None:
-    """Set the substitute's own ``icon`` from its shown name ("Kokosmilch": can)."""
-    _stamp(substitution, icon_of(substitution.get("to_display")))
+    """Set the substitute's own ``icon`` from what it is on the shelf ("Kokosmilch": can)."""
+    _stamp(substitution, icon_of(shelf_name(substitution)))
