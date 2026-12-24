@@ -12,8 +12,8 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// A swap replaces one food of the line, and another one keeps what it brings or may bring: coconut aminos for
     /// the soy sauce of "Sojasauce mit Tofu" leave the soy of the tofu. A food that takes the same swap is replaced
-    /// with it, and so is one that names the same food ("Käse, Gouda"). Null when nothing is left that the swap settles. The lactose stays settled as for the curated
-    /// swaps (<see cref="SettlingOnlyItsFood"/>).
+    /// with it, and so is one that names the same food ("Käse, Gouda"). Null when nothing is left that the swap
+    /// settles. The lactose stays settled as for the curated swaps (<see cref="SettlingOnlyItsFood"/>).
     /// </summary>
     private Substitution? LeavingOtherTraits(Substitution swap, TraitEntry source, List<LineFood> foods, string line)
     {
