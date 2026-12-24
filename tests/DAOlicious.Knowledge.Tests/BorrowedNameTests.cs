@@ -106,7 +106,7 @@ public class BorrowedNameTests
     [InlineData("Bierhefe-Extrakt", "Hefeextrakt")]
     public void ProductOfAFood_HasItsHistamine(string name, string food) => Assert.Equal(Histamine(food), Histamine(name));
 
-    // Null where the list knows nothing: the demo list has fewer foods than the full one.
+    /// <summary>Null where the list knows nothing: the demo list has fewer foods than the full one.</summary>
     private static ToleranceClass? Histamine(string name) => Kb.LookupProfile(name, name)?.Histamine.Class;
 
     private static (FoodTraits, FoodTraits, LactoseLoad?, ToleranceClass?, KnowledgeGap) Rating(string name)
