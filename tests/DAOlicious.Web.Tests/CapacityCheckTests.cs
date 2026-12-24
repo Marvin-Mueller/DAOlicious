@@ -5,16 +5,10 @@ namespace DAOlicious.Web.Tests;
 /// <summary>How full the one machine is: households and volume against 80 %.</summary>
 public sealed class CapacityCheckTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-capacity-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-capacity-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Theory]
     [InlineData(0, 20, 0, false)]

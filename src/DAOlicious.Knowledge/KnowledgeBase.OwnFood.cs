@@ -12,10 +12,22 @@ public sealed partial class KnowledgeBase
     private static (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) WithLactoseInLine(
         (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) food, TraitMatch line)
     {
-        var dairy = food.Match.Entries.Where(e => e.Lactose > LactoseLoad.None).ToList();
-        return dairy.Count > 0 && dairy.TrueForAll(e => InLine(e, line) is { Count: > 0 } own && own.TrueForAll(o => o.Lactose is LactoseLoad.None))
-            ? food with { Lactose = LactoseLoad.None }
-            : food;
+        return IsLactoseFreeInLine(food.Match, line) ? food with { Lactose = LactoseLoad.None } : food;
+    }
+
+    /// <summary>What the lists say of the name; null when the line takes the lactose out of that food.</summary>
+    private LactoseLoad? ListedLactoseOf(string canonicalName, TraitMatch match) =>
+        IsLactoseFreeInLine(canonicalName, match) ? null : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName);
+
+    /// <summary>"Joghurt, laktosefrei, mit oder ohne Butter": the butter keeps its lactose, so the line as a whole is not free of it, but the yoghurt is.</summary>
+    private bool IsLactoseFreeInLine(string name, TraitMatch line) =>
+        line.EntriesInLine.Any(e => e.Lactose is LactoseLoad.None) && line.Entries.Any(e => e.Lactose > LactoseLoad.None)
+        && IsLactoseFreeInLine(traits.Match(name, name), line);
+
+    private static bool IsLactoseFreeInLine(TraitMatch food, TraitMatch line)
+    {
+        var dairy = food.Entries.Where(e => e.Lactose > LactoseLoad.None).ToList();
+        return dairy.Count > 0 && dairy.TrueForAll(e => InLine(e, line) is { Count: > 0 } own && own.TrueForAll(o => o.Lactose is LactoseLoad.None));
     }
 
     /// <summary>
@@ -47,6 +59,24 @@ public sealed partial class KnowledgeBase
         return (removed & traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains) != FoodTraits.None
             || (isLactoseFree && LactoseFreeWord().IsMatch(swap.ToDisplay));
     }
+
+    /// <summary>
+    /// "Milch, laktosefrei, mit oder ohne Sahne": the lactose left on the line is that of the cream, which no swap for the
+    /// milk settles. A swap that was only for the lactose goes.
+    /// </summary>
+    private static Substitution? LeavingLactose(Substitution swap) => swap.Fixes switch
+    {
+        { Lactose: true } when LactoseFreeWord().IsMatch(swap.ToDisplay) => null,
+        { Lactose: true } fixes => swap with { Fixes = fixes with { Lactose = false } },
+        _ => swap,
+    };
+
+    /// <summary>The same for the swap of a trait entry: "Haferdrink" replaces the milk, not the cream next to it.</summary>
+    private static TraitAlternative LeavingOtherLactose(TraitEntry entry, TraitAlternative swap, TraitMatch line) =>
+        swap.FixesLactose && line.Entries.Any(e => e.Lactose > LactoseLoad.None)
+        && InLine(entry, line) is { Count: > 0 } own && own.TrueForAll(o => o.Lactose is LactoseLoad.None)
+            ? swap with { FixesLactose = false }
+            : swap;
 
     /// <summary>The entry as each food of the line has it.</summary>
     private static List<TraitEntry> InLine(TraitEntry entry, TraitMatch line) => [.. line.EntriesInLine.Where(e => e.Key == entry.Key)];

@@ -1,4 +1,7 @@
-"""Patterns of pickled_vegetables.py: vegetables, media and the words around them."""
+"""Patterns of pickled_vegetables.py: vegetables, media and the words around them.
+
+The twin of ``PickledVegetables.cs`` in DAOlicious.Knowledge: change a word list in both.
+"""
 
 from __future__ import annotations
 

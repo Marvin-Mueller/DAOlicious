@@ -51,7 +51,7 @@ All under `Daolicious:Ingest`, bound to `RecipeImportOptions` (`Import/RecipeImp
 | `DbPath` | `Daolicious:DbPath` | DB the ingest writes; follows the app's DB unless set. |
 | `TimeoutSeconds` | `120` | One recipe import (scrape, score, translate). |
 | `RefreshTimeoutSeconds` | `600` | Batch re-rating and translation. |
-| `ReevaluateOnStartup` | unset (production only) | Re-rate recipes rated with older rules after a start. |
+| `ReevaluateOnStartup` | unset (production only) | Re-rate recipes, scanned products and label photos rated with older rules after a start. |
 | `ReevaluateDelaySeconds` | `60` | Wait after the start before that job runs. |
 | `ExtractTimeoutSeconds` | `150` | Reading a photo, PDF or text into a draft with Claude. |
 | `MenuReadTimeoutSeconds` | `660` | Reading a menu photo when eating out. |

@@ -57,8 +57,7 @@ public sealed partial class PersonPhotoTests : ProfileHostTestBase
     public async Task Removing_BringsTheInitialBack_AndDeletesTheFile()
     {
         _ = await SendAsync(Jpeg);
-        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", await TokenAsync()), new("id", LactoseOnly.Id)]);
-        _ = await Client.PostAsync(new Uri(PersonPhotoEndpoints.RemovePath, UriKind.Relative), form);
+        _ = await Client.PostFormAsync(PersonPage, PersonPhotoEndpoints.RemovePath, [new("id", LactoseOnly.Id)]);
 
         Assert.Null(People.Find(LactoseOnly.Id)!.Photo);
         Assert.Empty(Files);
@@ -69,8 +68,7 @@ public sealed partial class PersonPhotoTests : ProfileHostTestBase
     public async Task DeletingThePerson_DeletesThePhoto()
     {
         _ = await SendAsync(Jpeg);
-        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", await TokenAsync()), new("id", LactoseOnly.Id)]);
-        _ = await Client.PostAsync(new Uri("/profile/delete", UriKind.Relative), form);
+        _ = await Client.PostFormAsync(PersonPage, "/profile/delete", [new("id", LactoseOnly.Id)]);
 
         Assert.Null(People.Find(LactoseOnly.Id));
         Assert.Empty(Files);
@@ -133,7 +131,7 @@ public sealed partial class PersonPhotoTests : ProfileHostTestBase
         file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
         using var form = new MultipartFormDataContent
         {
-            { token, "__RequestVerificationToken" },
+            { token, PageForm.TokenField },
             { id, "id" },
             { file, "file", "me.jpg" },
         };
@@ -143,13 +141,10 @@ public sealed partial class PersonPhotoTests : ProfileHostTestBase
     }
 
     private async Task<string> TokenAsync() =>
-        Token().Match(await Client.GetStringAsync(new Uri(PersonPage, UriKind.Relative))).Groups[1].Value;
+        await Client.TokenAsync(PersonPage);
 
     private async Task<string> FormKeyAsync() =>
         FormKey().Match(await Client.GetStringAsync(new Uri(PersonPage, UriKind.Relative))).Groups[1].Value;
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex Token();
 
     [GeneratedRegex("class=\"person-form\"[^>]*data-permanent=\"([0-9A-F]{16})\"")]
     private static partial Regex FormKey();

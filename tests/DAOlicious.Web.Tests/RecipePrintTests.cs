@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Print view of the recipe page: button, footnote numbers, source and caveat on paper.</summary>
 public sealed partial class RecipePrintTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-print-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-print-");
     private readonly ProfileStore _people;
 
     public RecipePrintTests()
@@ -17,13 +17,7 @@ public sealed partial class RecipePrintTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static FlaggedIngredientDto Flag(string name, string canonical, string histamine, string lactose) =>
         new(name, "garnish", histamine, [], false, lactose, null, CanonicalName: canonical);

@@ -44,8 +44,7 @@ INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 # ---------------------------------------------------------------------------
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ingest"))
 from daolicious_ingest.llm_variant import Change, WrittenVariant  # noqa: E402
-from daolicious_ingest.product_import import rate_product, upsert_product  # noqa: E402
-from daolicious_ingest.products import parse_product  # noqa: E402
+from daolicious_ingest.product_import import rate_payload, upsert_product  # noqa: E402
 from daolicious_ingest.score_bridge import score_recipe  # noqa: E402
 from daolicious_ingest.translate_recipes import (  # noqa: E402
     Translation,
@@ -192,10 +191,13 @@ def _seed_products(conn: sqlite3.Connection, sighi_arg: str) -> None:
     """Demo products for the scan sheet: answers without Open Food Facts."""
     payloads = json.loads(SAMPLE_PRODUCTS.read_text(encoding="utf-8"))["products"]
     for payload in payloads:
-        parsed = parse_product(payload["code"], {"status": 1, "product": payload["product"]})
-        row = rate_product(parsed, score=lambda r: score_recipe(r, sighi_cache_path=sighi_arg))
+        row = rate_payload(
+            payload["code"],
+            {"status": 1, "product": payload["product"]},
+            score=lambda r: score_recipe(r, sighi_cache_path=sighi_arg),
+        )
         upsert_product(conn, row, fetched_at=INGESTED_AT)
-        print(f"  Product: {parsed.barcode} -> {row['state']}, unknown={row['unknown']}")
+        print(f"  Product: {row['barcode']} -> {row['state']}, unknown={row['unknown']}")
 
 
 if __name__ == "__main__":

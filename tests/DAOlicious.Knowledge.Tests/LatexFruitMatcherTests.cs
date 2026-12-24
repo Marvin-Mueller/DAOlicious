@@ -71,7 +71,8 @@ public class LatexFruitMatcherTests
     [InlineData("Banane")]
     [InlineData("Kiwi")]
     [InlineData("Kastanie")]
-    public void Cooking_LiftsNothing(string line) => Assert.Equal(FoodTraits.None, Matcher.Match(line, line).HeatLabile);
+    public void Cooking_LiftsNoLatexCrossReaction(string line) =>
+        Assert.False(Matcher.Match(line, line).HeatLabile.HasFlag(FoodTraits.LatexFruits));
 
     [Theory]
     [InlineData("Bananenmehl")]

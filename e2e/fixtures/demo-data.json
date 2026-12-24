@@ -118,7 +118,17 @@
    "lactose_free": 0,
    "flags_version": 11,
    "source_modified": "2025-12-01",
-   "fetched_at": "2026-06-10T10:00:00Z"
+   "fetched_at": "2026-06-10T10:00:00Z",
+   "source_json": {
+    "product_name_de": "Tomatensauce Demo",
+    "brands": "Demo",
+    "quantity": "400 g",
+    "lang": "de",
+    "ingredients_text_de": "Tomaten (90 %), Pflanzenöl, Knoblauch",
+    "traces_tags": [],
+    "labels_tags": [],
+    "last_modified_t": 1764547200
+   }
   },
   {
    "barcode": "2000000000022",
@@ -180,7 +190,19 @@
    "lactose_free": 0,
    "flags_version": 11,
    "source_modified": "2025-12-01",
-   "fetched_at": "2026-06-10T10:00:00Z"
+   "fetched_at": "2026-06-10T10:00:00Z",
+   "source_json": {
+    "product_name_de": "Reis-Kartoffel-Pfanne Demo",
+    "brands": "Demo",
+    "quantity": "250 g",
+    "lang": "de",
+    "ingredients_text_de": "Reis, Kartoffeln, Pflanzenöl. Kann Spuren von Nüssen und Weizen enthalten.",
+    "traces_tags": [
+     "en:nuts"
+    ],
+    "labels_tags": [],
+    "last_modified_t": 1764547200
+   }
   },
   {
    "barcode": "2000000000039",
@@ -236,6 +258,7 @@
       "Lentil",
       "Chickpea",
       "Bean",
+      "RagweedPollenFoods",
       "Legumes",
       "Nightshades",
       "BirchPollenFoods",
@@ -253,6 +276,7 @@
      "gap": "histamine",
      "heat": "unknown",
      "heat_labile": [
+      "RagweedPollenFoods",
       "GrassPollenFoods"
      ]
     },
@@ -291,7 +315,17 @@
    "lactose_free": 0,
    "flags_version": 11,
    "source_modified": "2025-12-01",
-   "fetched_at": "2026-06-10T10:00:00Z"
+   "fetched_at": "2026-06-10T10:00:00Z",
+   "source_json": {
+    "product_name_de": "Gemüsebrühe Demo",
+    "brands": "Demo",
+    "quantity": "200 g",
+    "lang": "de",
+    "ingredients_text_de": "Gemüse, Pflanzenöl, Würze",
+    "traces_tags": [],
+    "labels_tags": [],
+    "last_modified_t": 1764547200
+   }
   },
   {
    "barcode": "2000000000046",
@@ -382,7 +416,20 @@
    "lactose_free": 0,
    "flags_version": 11,
    "source_modified": "2025-12-01",
-   "fetched_at": "2026-06-10T10:00:00Z"
+   "fetched_at": "2026-06-10T10:00:00Z",
+   "source_json": {
+    "product_name_de": "Haferriegel Demo",
+    "brands": "Demo",
+    "quantity": "100 g",
+    "lang": "de",
+    "ingredients_text_de": "Haferflocken (70 %), Reis, Pflanzenöl, Honig (2 %)",
+    "traces_tags": [],
+    "labels_tags": [],
+    "last_modified_t": 1764547200,
+    "serving_size": "1 Riegel (25 g)",
+    "serving_quantity": 25,
+    "serving_quantity_unit": "g"
+   }
   },
   {
    "barcode": "2000000000053",
@@ -435,7 +482,17 @@
    "lactose_free": 0,
    "flags_version": 11,
    "source_modified": "2025-12-01",
-   "fetched_at": "2026-06-10T10:00:00Z"
+   "fetched_at": "2026-06-10T10:00:00Z",
+   "source_json": {
+    "product_name_de": "Reisbeilage Demo",
+    "brands": "Demo",
+    "quantity": "250 g",
+    "lang": "de",
+    "ingredients_text_de": "Reis, Kartoffeln. Hergestellt in einem Betrieb, der auch glutenhaltiges Getreide verarbeitet.",
+    "traces_tags": [],
+    "labels_tags": [],
+    "last_modified_t": 1764547200
+   }
   }
  ],
  "recipe_homemade_flags": [],
@@ -2236,6 +2293,29 @@
      "grams": 125
     },
     {
+     "display_name": "Gemüse (alle übrigen, frisch oder tiefgekühlt)",
+     "role": "supporting",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "RagweedPollenFoods"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "gemüse allgemein",
+     "display_names": {
+      "en": "Vegetables (all others, fresh or frozen)",
+      "es": "Verduras (las demás, frescas o congeladas)"
+     },
+     "heat": "unknown",
+     "heat_labile": [
+      "RagweedPollenFoods"
+     ]
+    },
+    {
      "display_name": "Crème fraîche",
      "role": "supporting",
      "histamine_class": "Uncertain",
@@ -2552,7 +2632,7 @@
        0.2,
        120.0
       ],
-      "flag": 1,
+      "flag": 2,
       "swaps": [
        [
         435.0,
@@ -2594,7 +2674,7 @@
        0.0,
        0.8
       ],
-      "flag": 2,
+      "flag": 3,
       "swaps": [
        null
       ]

@@ -69,7 +69,7 @@
     gap: var(--space-1);
     padding: var(--space-2) var(--space-3);
     border-radius: calc(var(--radius-card) - var(--space-2));
-    box-shadow: 0 0 0 1px var(--glass-line);
+    box-shadow: var(--ring-line) var(--glass-line);
 }
 .today-hero__meta {
     display: flex;

@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>A trip through several markets and a market per line (48b, docs/features/multi-market-trip.md).</summary>
 public sealed class ShoppingTripStopsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-stops-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-stops-");
 
     private ShoppingListStore NewStore()
     {
@@ -15,13 +15,7 @@ public sealed class ShoppingTripStopsTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void A_trip_file_from_before_is_read_as_one_stop()

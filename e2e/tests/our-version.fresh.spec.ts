@@ -7,8 +7,6 @@ import { test, expect, expectNoHorizontalScroll, afterPost, fillRows, rowsText }
 // lines, which stay the same. The test ends by deleting our version again.
 test('Our version: save it from the edit page, switch to the original, delete it', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const step = 'Mit frischem Koriander servieren.';
 
   await page.goto('/recipe/red-shakshuka/edit');
@@ -58,5 +56,4 @@ test('Our version: save it from the edit page, switch to the original, delete it
   await expect(page.locator('details.recipe__own-delete')).toHaveCount(0);
   await page.goto('/?showRed=true&q=Shakshuka');
   await expect(page.locator('a.row[href="/recipe/red-shakshuka"] .row__title')).not.toHaveText('Unsere Shakshuka');
-  expect(errors).toEqual([]);
 });

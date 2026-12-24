@@ -10,7 +10,7 @@ public sealed class ShoppingTogetherStoreTests : IDisposable
 
     private static readonly ShoppingPart[] TwoParts = [new("tom", ["produce", "bakery"]), new("ana", ["dairy"])];
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-together-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-together-");
 
     private ShoppingListStore NewStore()
     {
@@ -19,13 +19,7 @@ public sealed class ShoppingTogetherStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void A_split_needs_two_people_and_bumps_the_version()

@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class SplitOfferTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-split-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-split-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _store;
     private readonly ProfileTestFactory _factory;
@@ -38,10 +38,7 @@ public sealed class SplitOfferTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private async Task<string> Page(params (string Name, IntoleranceSettings Settings)[] people)
