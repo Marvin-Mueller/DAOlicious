@@ -155,14 +155,22 @@ public sealed partial class KnowledgeBase
         var ownLoads = LoadsOfSingleFoods(canonicalName, alternatives, rawText);
         List<LineFood> inFront = WithWord().IsMatch(alternatives[0]) ? [.. FoodsSideBySide(alternatives[0]).SkipLast(1)] : [];
         var swaps = known
-            .SelectMany(a => SingleSubstitutions(a, a, context)
-                .Select(s => ownLoads.TryGetValue(a, out var own) ? InsteadOfTheChoice(s, own)
-                    : a == alternatives[0] ? s : LeavingOtherHistamine(s, inFront, _ => false)))
+            .SelectMany(a => SingleSubstitutions(a, a, context).Select(s => LeavingWhatStays(a, s)))
             .OfType<Substitution>()
             .Concat(HasMeatOnlyAsAWhole(canonicalName, alternatives) ? SingleSubstitutions(canonicalName, canonicalName, context) : [])
             .Where(s => !s.LabelCheck)
             .Select(s => s with { FromCanonical = canonicalName });
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
+
+        Substitution? LeavingWhatStays(string alternative, Substitution swap)
+        {
+            if (ownLoads.TryGetValue(alternative, out var own))
+            {
+                return InsteadOfTheChoice(swap, own);
+            }
+
+            return alternative == alternatives[0] ? swap : LeavingOtherHistamine(swap, inFront, _ => false);
+        }
     }
 
     /// <summary>
