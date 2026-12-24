@@ -135,6 +135,8 @@ const paths = [
       await page.waitForLoadState('networkidle');
       if (prepare) {
         await prepare(page);
+        // A field filled by the script is no tap to the browser: what it unfolds would count here.
+        await page.waitForTimeout(200);
         await page.evaluate(() => { window.__cls = 0; window.__moved.clear(); }); // measure the flow, not its setup
       }
       const el = target(page);
