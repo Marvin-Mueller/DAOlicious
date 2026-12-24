@@ -21,6 +21,7 @@ public sealed class OtherNamesOfKnownFoodsTests
           { "name": "Rindfleisch", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Schweinefleisch", "canonical_name": "schweinefleisch frisch", "category": "MeatEggs", "class": "Uncertain", "mechanisms": [], "freshness_dependent": true },
           { "name": "Kalbfleisch", "canonical_name": "kalbfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Geflügel", "canonical_name": "geflügelfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Gelatine", "canonical_name": "gelatine", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Schweineschmalz", "canonical_name": "schweineschmalz", "category": "FatsOils", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Filet", "canonical_name": "filet", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
@@ -280,6 +281,51 @@ public sealed class OtherNamesOfKnownFoodsTests
     }
 
     [Theory]
+    [InlineData("-rinderragout", "Dosen-Rinderragout")]
+    [InlineData("-rindermedaillons", "Dosen-Rindermedaillons")]
+    [InlineData("-schweinemedaillons", "Dosen-Schweinemedaillons")]
+    [InlineData("-hähnchenragout", "Dosen-Hähnchenragout")]
+    [InlineData("-wildhase", "Dosen-Wildhase")]
+    [InlineData("-rinderragout", "Glas-Rinderragout")]
+    [InlineData("-rindergulasch", "Dosen-Rindergulasch")]
+    [InlineData("-rinderragout mit nudeln", "Dosen-Rinderragout mit Nudeln")]
+    public void StateJoinedToTheName_StaysOpen(string canonical, string raw) => AssertRatedButOpen(canonical, raw);
+
+    [Theory]
+    [InlineData("rinderragout", "Rinderragout (Dosenfleisch)")]
+    [InlineData("rinderragout", "Rinderragout (Dosen-Rindfleisch)")]
+    [InlineData("rinderragout und -rindfleisch", "Rinderragout, Dosen-Rindfleisch")]
+    [InlineData("rinderragout", "Rinderragout (Räucherfleisch)")]
+    [InlineData("rinderragout", "Rinderragout (Pökelfleisch)")]
+    [InlineData("rinderragout", "Rinderragout (Trockenfleisch)")]
+    [InlineData("rinderragout", "Rinderragout (Selch-Rind)")]
+    [InlineData("rindermedaillons", "Rindermedaillons (Dry-Aged-Beef)")]
+    [InlineData("rindermedaillons", "Rindermedaillons (Dry-Aged-Rind)")]
+    [InlineData("rindermedaillons", "Rindermedaillons (Dry-Aged-Fleisch)")]
+    [InlineData("hähnchenragout", "Hähnchenragout (Dosenhuhn)")]
+    [InlineData("wildhase", "Wildhase (Dosenfleisch)")]
+    [InlineData("rindersteak", "Rindersteak (Dry-Aged-Beef)")]
+    public void StateJoinedToAMeatWordBehindTheName_StaysOpen(string canonical, string raw) => AssertRatedButOpen(canonical, raw);
+
+    [Theory]
+    [InlineData("rindermedaillons", "Rindermedaillons (Beef, dry aged)")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Beef, dry aged")]
+    [InlineData("hähnchenragout", "Hähnchenragout (Huhn aus der Dose)")]
+    [InlineData("hähnchenragout", "Hähnchenragout (Geflügel aus der Dose)")]
+    [InlineData("hähnchenragout", "Hähnchenragout, Geflügel geräuchert")]
+    [InlineData("putenragout", "Putenragout (Truthahn, geräuchert)")]
+    [InlineData("putenragout", "Putenragout, Truthahn geräuchert")]
+    [InlineData("putenragout", "Putenragout (vom Geflügel, mariniert)")]
+    [InlineData("rehragout", "Rehragout (Wildfleisch aus der Dose)")]
+    public void StateOfTheSameMeatUnderAnotherName_StaysOpen(string canonical, string raw) => AssertRatedButOpen(canonical, raw);
+
+    private static void AssertRatedButOpen(string canonical, string raw)
+    {
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
+        Assert.True(Kb.LookupProfile(canonical, raw)?.Histamine.Class is ToleranceClass.WellTolerated or ToleranceClass.Uncertain);
+    }
+
+    [Theory]
     [InlineData("gelatine", "Gelatine, in Wasser eingelegt")]
     [InlineData("schweineschmalz", "1 Glas Schweineschmalz")]
     public void FoodFromAnAnimalThatIsNoMeat_HasNoState(string canonical, string raw)
@@ -299,6 +345,13 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("Rindersteak, gereifter, würziger Käse")]
     [InlineData("Rindersteak, 1 Dose (400 g) Tomaten")]
     [InlineData("Rindersteak, Dosentomaten")]
+    [InlineData("Rindersteak, Räucherspeck")]
+    [InlineData("Rindersteak (Räucherspeck)")]
+    [InlineData("Rindersteak (mit Räucherspeck)")]
+    [InlineData("Rindersteak (mit geräuchertem Schinken)")]
+    [InlineData("Rindersteak, Hähnchen, geräuchert")]
+    [InlineData("Rindersteak (Dosentomaten)")]
+    [InlineData("Rindersteak (kein Dosenfleisch)")]
     [InlineData("Rindersteak und Paprika (Glas)")]
     [InlineData("Rindersteak, mit eingelegten Zwiebeln")]
     [InlineData("Rindersteak, Tomaten aus der Dose")]

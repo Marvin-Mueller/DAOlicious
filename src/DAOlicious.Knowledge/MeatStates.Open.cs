@@ -33,8 +33,9 @@ internal static partial class MeatStates
     public static bool LeavesOpen(string line, string meat, IReadOnlyList<Range> read, Func<string, Named> named)
     {
         var name = OrganicWord().Replace(LastWord(meat).TrimStart('-'), string.Empty);
+        var bracket = BracketBehind(line, name);
         var parts = PartsOf(line, 0)
-            .Select(p => new Part(p.At, p.Text, [.. Word().Matches(p.Text).Select(w => new Token(p.At + w.Index, w.Value, NamedBy(w.Value)))]))
+            .Select(p => new Part(p.At, p.Text, [.. Word().Matches(p.Text).Select(w => new Token(p.At + w.Index, w.Value, NamedIn(p.At, p.Text, w.Value)))]))
             .ToList();
         return parts.Index().Any(part => part.Item.Words.Index().Any(word =>
             (KeptStem().IsMatch(word.Item.Text) || (word.Index > 0 && DayBefore().IsMatch($"{part.Item.Words[word.Index - 1].Text} {word.Item.Text}")))
@@ -44,11 +45,19 @@ internal static partial class MeatStates
             && !IsWipedDry(line, word.Item.At, word.Item.Text, part.Item.Text)
             && !IsSaidOfAnother(line, parts, part.Index, word.Index)));
 
+        // A meat in the bracket right behind the name says again what the name says, unless it is added to it
+        // ("Rindersteak (mit Hähnchen)") or a food of its own ("Rindersteak (Räucherspeck)"). In doubt the line stays open.
+        Named NamedIn(int at, string part, string word) =>
+            NamedBy(word) is Named.OtherMeat && at >= bracket.Start.Value && at < bracket.End.Value && !Adds().IsMatch(part) && !OwnFood().IsMatch(word)
+                ? Named.ThisMeat
+                : NamedBy(word);
+
         // A cut is no second food ("Rindersteak (Entrecôte, dry aged)"), nor is the same animal once more.
         Named NamedBy(string word)
         {
             var one = OrganicWord().Replace(word, string.Empty);
-            if (one.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(one))
+            var plain = StateInFront().Replace(one, string.Empty);
+            if (one.Equals(name, StringComparison.OrdinalIgnoreCase) || plain.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(plain))
             {
                 return Named.ThisMeat;
             }
@@ -62,20 +71,52 @@ internal static partial class MeatStates
             if (PackEnd().Match(one) is { Success: true } pack)
             {
                 var inside = one[..pack.Index];
-                return inside.Length == 0 || Cut().IsMatch(inside) || SameAnimal(one, name) ? Named.Nothing : named(inside);
+                return inside.Length == 0 || Cut().IsMatch(inside) || SameAnimal(inside, name) ? Named.Nothing : named(inside);
             }
 
             var food = PackPart().Replace(one, string.Empty);
             var names = food.Length == 0 ? Named.Nothing : named(food);
-            return names == Named.OtherMeat && SameAnimal(one, name) ? Named.ThisMeat : names;
+            return names == Named.OtherMeat && SameAnimal(plain, name) ? Named.ThisMeat : names;
         }
     }
 
-    /// <summary>"Rinder-", "Rinds-" and "Rindfleisch" share their first letters, no two animals do.</summary>
+    /// <summary>
+    /// "Rinder-", "Rinds-" and "Rindfleisch" share their first letters, no two animals do. "Huhn" and "Geflügel" say
+    /// the same as "Hähnchen" in other letters.
+    /// </summary>
     private static bool SameAnimal(string word, string meat) =>
-        meat.Length >= AnimalLetters && word.StartsWith(meat[..AnimalLetters], StringComparison.OrdinalIgnoreCase);
+        (meat.Length >= AnimalLetters && word.StartsWith(meat[..AnimalLetters], StringComparison.OrdinalIgnoreCase))
+        || AnimalNames.Any(names => names.Any(n => word.Contains(n, StringComparison.OrdinalIgnoreCase))
+            && names.Any(n => meat.Contains(n, StringComparison.OrdinalIgnoreCase)));
 
     private const int AnimalLetters = 4;
+
+    /// <summary>The names of one animal, with the general words that may mean it.</summary>
+    private static readonly string[][] AnimalNames =
+    [
+        ["rind", "beef", "ochse", "färse"],
+        ["kalb", "veal"],
+        ["schwein", "pork"],
+        ["lamm", "lamb", "schaf", "hammel"],
+        ["huhn", "hühn", "hähn", "poulet", "poularde", "chicken", "geflügel"],
+        ["pute", "truthahn", "truthähn", "truten", "turkey", "geflügel"],
+        ["ente", "duck", "geflügel"],
+        ["gans", "gäns", "geflügel"],
+        ["taube", "geflügel"],
+        ["wachtel", "geflügel"],
+        ["fasan", "geflügel", "wild"],
+        ["reh", "wild"],
+        ["hirsch", "wild"],
+        ["hase", "wild"],
+    ];
+
+    private static Range BracketBehind(string line, string name)
+    {
+        var start = line.LastIndexOf(name, StringComparison.OrdinalIgnoreCase);
+        return start >= 0 && Bracket().Match(line[(start + name.Length)..]) is { Success: true } bracket
+            ? (start + name.Length)..(start + name.Length + bracket.Length)
+            : default;
+    }
 
     private static bool IsSaidOfAnother(string line, List<Part> parts, int at, int position)
     {
@@ -83,10 +124,10 @@ internal static partial class MeatStates
         var state = words[position];
         var isPack = PackStem().IsMatch(state.Text);
 
-        // "Dosentomaten", "Räucherspeck"
-        if (state.Names is Named.OtherFood or Named.OtherMeat)
+        // "Dosentomaten", "Räucherspeck", but not "Dosen-Rinderragout" and "Räucherfleisch"
+        if (state.Names != Named.Nothing)
         {
-            return true;
+            return state.Names != Named.ThisMeat;
         }
 
         // "gereifter Käse", "1 Dose Tomaten", but not "mariniert mit Kräutern". An ending waits for its food over a comma
@@ -160,10 +201,28 @@ internal static partial class MeatStates
         ^(?!un|abgetrocknet)(?:.*(?:gereift|reifung|reife(?:zeit|dauer|grad|schrank|kammer|keller)|abgeh(?:a|ä)ng|matured|gelagert|lagerung
         |ger(?:ä|ae)uchert|(?<!b)rauch|r(?:ä|ae)ucher|smoked|geselcht|gesurt|cured|mariniert|marinade|gebeizt|fermentiert|getrocknet|gedörrt
         |p(?:ö|oe)kel|(?:ü|ue)brig(?:ge|(?!\p{L}))|(?:ü|ue)berbleib|dryag|aufgewärmt|vorgekocht|vorgegart|vortag|vorabend|gestern|gestrig|fertig-?(?:gericht|produkt)
-        |eingelegt|einmach|eingemacht|eingekocht|einweck|eingeweckt|weckgl|haltbar|büchse|konserv|(?<!\p{L})(?:dose|ag(?:e|ed|er|ing)(?!\p{L}))|dosen?$).*
-        |reife?[mnrs]?|.*(?<!st|g)reife|.*beizen?|(?!wein|wasser|trink|schnaps|bier|sekt|saft|likör).*gl(?:as|äsern?)|(?:salz-?|pökel-?)?lake|(?:.*(?:-|fleisch|braten|über))?reste?n?)$
+        |eingelegt|einmach|eingemacht|eingekocht|einweck|eingeweckt|weckgl|haltbar|büchse|konserv|(?<!\p{L})(?:(?:trocken|dörr|selch|sur)(?:fleisch|-\p{L})|dose|ag(?:e|ed|er|ing)(?!\p{L}))|dosen?$).*
+        |reife?[mnrs]?|.*(?<!st|g)reife|.*beizen?|(?!wein|wasser|trink|schnaps|bier|sekt|saft|likör).*gl(?:as|äsern?)|gl(?:as|äser)-.+|(?:salz-?|pökel-?)?lake|(?:.*(?:-|fleisch|braten|über))?reste?n?)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex KeptStem();
+
+    /// <summary>How the meat is kept, joined to its name: "Dosen-Rinderragout", "Räucherfleisch", "Dry-Aged-Beef".</summary>
+    [GeneratedRegex("""
+        ^(?:(?:(?:konserven)?dosen?|büchsen?|konserven?|(?:weck|einmach|schraub)?gl(?:as|äser)|einmach|einweck|(?:kalt|warm|heiss|heiß)?-?r(?:ä|ae)ucher|rauch|smoked
+        |p(?:ö|oe)kel|trocken|luft|dörr|selch|sur|(?:dry|wet)-?aged?|reife|marinaden?|beiz|reste?|fertig)-?)+(?=\p{L})
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex StateInFront();
+
+    [GeneratedRegex(@"^\s*[(\[][^()\[\]]*", RegexOptions.CultureInvariant)]
+    private static partial Regex Bracket();
+
+    /// <summary>"mit Hähnchen", "oder Huhn", but not "vom Truthahn".</summary>
+    [GeneratedRegex(@"^(?:mit|und|oder|sowie|plus|bzw|ohne|für|zum?|zur|statt|[+/&])(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Adds();
+
+    /// <summary>Meat that is bought and added as a food of its own.</summary>
+    [GeneratedRegex("speck|schinken|w(?:u|ü)rst|salami|bacon", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OwnFood();
 
     /// <summary>"am Tag davor gekocht", "tags zuvor gekocht".</summary>
     [GeneratedRegex(@"^tage?s? (?:davor|zuvor|vorher)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

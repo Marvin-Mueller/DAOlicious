@@ -73,9 +73,9 @@ public sealed partial class KnowledgeBase
         });
     }
 
-    /// <summary>The meats of a name that also says what they come with ("rindersteak mit knochen", "rinderragout und reis").</summary>
+    /// <summary>The meats of a name that also says what they come with ("rindersteak mit knochen", "rinderragout und reis"). "Dosen-Rinderragout" arrives as "-rinderragout".</summary>
     private IEnumerable<string> RatedMeatsIn(string canonicalName) =>
-        WhatTheMeatComesWith().Split(LeftOut().Replace(canonicalName, string.Empty)).Where(IsRatedMeat).DefaultIfEmpty(canonicalName).Where(IsRatedMeat);
+        WhatTheMeatComesWith().Split(LeftOut().Replace(canonicalName.TrimStart('-'), string.Empty)).Where(IsRatedMeat).DefaultIfEmpty(canonicalName).Where(IsRatedMeat);
 
     [GeneratedRegex(@"\s+ohne\s.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeftOut();
