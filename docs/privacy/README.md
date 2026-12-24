@@ -49,7 +49,8 @@ household (`/privacy`, "Deleting"); processing before that stays lawful.
 ## Transfers outside Switzerland and the EU
 
 - **Anthropic (USA):** only recipe text, imported files and photos, never names or
-  profiles; a plate photo goes with recipe titles and main ingredients. By default the API
+  profiles; a plate photo goes with recipe titles and main ingredients, a drafted recipe
+  with what is avoided at the table (without saying by whom) and what the last version lacked. By default the API
   deletes inputs and outputs within 30 days and does not train on them
   ([retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-commercial-api-data),
   [training](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-training));

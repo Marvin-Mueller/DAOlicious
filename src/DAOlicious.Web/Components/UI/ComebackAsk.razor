@@ -1,0 +1,62 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+@inject DraftReading Reading
+@inject DraftStore Drafts
+@* "Was fehlt noch?" for a missed dish (docs/features/bring-back.md): on the cooking mode's last
+   screen and in the recipe's version section. The answer asks for the next version, or says that
+   it tastes like it used to. *@
+@if (Dish is null || (OnlyOpen && Dish.LikeBefore is not null))
+{
+    return;
+}
+<form method="post" action="@ComebackEndpoints.AnswerPath" class="@(OnlyOpen ? "section comeback-ask" : "comeback-ask")" data-comeback-ask data-enhance="@(!OnlyOpen)">
+    <AntiforgeryToken />
+    <input type="hidden" name="recipeId" value="@RecipeId" />
+    @if (Reading.Enabled)
+    {
+        @if (_used >= DraftStore.MaxGeneratedPerDay)
+        {
+            <p class="hint">@T["Home.Generate.Limit", _used]</p>
+        }
+        else
+        {
+            <fieldset class="comeback-ask__missing">
+                <legend class="field__label">@T["Comeback.Missing", Dish.Dish]</legend>
+                <div class="chip-choices">
+                    @foreach (var key in ComebackMissing.All)
+                    {
+                        <label class="chip">
+                            <input type="checkbox" name="missing" value="@key" class="visually-hidden" />
+                            <Icon Name="check" Class="chip__check" />@ComebackVersions.Label(T, key)
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <div class="field">
+                <label for="comeback-note" class="field__label">@T["Comeback.Note"]</label>
+                <input id="comeback-note" name="note" class="input" maxlength="@ComebackVersion.MaxNoteLength" placeholder="@T["Comeback.Note.Example"]" />
+            </div>
+            @* First in the form, so Enter in the note asks for the next version. *@
+            <button type="submit" name="answer" value="next" class="btn btn--primary"><Icon Name="pencil" />@T["Comeback.Next"]</button>
+        }
+    }
+    @if (Dish.LikeBefore is null)
+    {
+        <button type="submit" name="answer" value="@ComebackEndpoints.LikeBefore" class="btn btn--secondary"><Icon Name="check" />@T["Comeback.LikeBefore"]</button>
+    }
+</form>
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>The missed dish; null for any other recipe (nothing shows).</summary>
+    [Parameter, EditorRequired] public ComebackDish? Dish { get; set; }
+
+    /// <summary>On the cooking mode's last screen: only while the dish is not there yet.</summary>
+    [Parameter] public bool OnlyOpen { get; set; }
+
+    private int _used;
+
+    protected override void OnParametersSet() => _used = Drafts.GeneratedToday();
+}

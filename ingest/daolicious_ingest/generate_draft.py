@@ -84,6 +84,12 @@ class GenerateError(ValueError):
     """The request file is missing or malformed."""
 
 
+def allowed_keys(value: Any) -> list[str]:  # noqa: ANN401 -- JSON value
+    """The restriction keys of a request; anything else is dropped."""
+    keys = [str(k).strip() for k in value] if isinstance(value, list) else []
+    return [k for k in keys if _KEY_RE.match(k)]
+
+
 def read_request(path: Path) -> dict[str, Any]:
     """Read and clean ``generate.json``; drops anything that is not an allowed key or word."""
     try:
@@ -93,7 +99,7 @@ def read_request(path: Path) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise GenerateError("not an object")
     words = [str(w).strip()[:MAX_WORD_CHARS] for w in data.get("words") or [] if str(w).strip()]
-    avoid = [str(k).strip() for k in data.get("avoid") or [] if _KEY_RE.match(str(k).strip())]
+    avoid = allowed_keys(data.get("avoid"))
     asked = data.get("servings")
     servings = DEFAULT_SERVINGS
     if isinstance(asked, int) and not isinstance(asked, bool) and 1 <= asked <= MAX_SERVINGS:

@@ -118,6 +118,11 @@ public sealed partial class ImportJobWorker(
             {
                 extras?.SetBook(recipeId, book);
             }
+
+            if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } version } && DraftsOf(scope, job).Comeback(version) is { } comeback)
+            {
+                extras?.SaveComeback(recipeId, comeback.Dish, comeback.RecipeId is null ? null : comeback.Replaces);
+            }
         }
 
         // A saved draft is no longer open on the import page.

@@ -66,10 +66,10 @@ public sealed class RecipeImportOptions
     public int ReevaluateDelaySeconds { get; set; } = 60;
 
     /// <summary>
-    /// Timeout for reading a photo, PDF or text with Claude (one request, up to 90 s,
+    /// Timeout for reading or drafting a recipe with Claude (up to 90 s per request, a dish draft may need two,
     /// plus shrinking images and the oEmbed call).
     /// </summary>
-    public int ExtractTimeoutSeconds { get; set; } = 150;
+    public int ExtractTimeoutSeconds { get; set; } = 200;
 
     /// <summary>
     /// Timeout for reading a menu photo: up to 20k output tokens in one request of at most

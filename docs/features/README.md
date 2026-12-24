@@ -42,6 +42,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines
 - [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
 - [leftovers.md](leftovers.md): recipes from leftovers
+- [bring-back.md](bring-back.md): a missed dish as a version that suits, better after every cooking
 - [filter-counts.md](filter-counts.md): filters that show what they find
 
 **Planning and people**

@@ -32,6 +32,7 @@ namespace DAOlicious.Web.Recipes;
 /// One of <paramref name="Photos"/> chosen as the recipe's picture ("Als Rezeptbild", docs/features/own-photos.md),
 /// shown instead of the source's picture; null = the source's picture, else the first own photo.
 /// </param>
+/// <param name="Comeback">The missed dish this recipe brings back, with its earlier versions (docs/features/bring-back.md); null for any other recipe.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -48,14 +49,15 @@ public sealed record RecipeExtras(
     BookReference? Book = null,
     IReadOnlyDictionary<string, bool>? Variants = null,
     IReadOnlyList<StepPhoto>? StepPhotos = null,
-    string? Cover = null)
+    string? Cover = null,
+    ComebackDish? Comeback = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
         && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0
-        && SharedFrom is null && Book is null && (Variants?.Count ?? 0) == 0 && (StepPhotos?.Count ?? 0) == 0 && Cover is null;
+        && SharedFrom is null && Book is null && (Variants?.Count ?? 0) == 0 && (StepPhotos?.Count ?? 0) == 0 && Cover is null && Comeback is null;
 
     /// <summary>Own photo files of the recipe, step photos included (the limit counts both).</summary>
     [System.Text.Json.Serialization.JsonIgnore]

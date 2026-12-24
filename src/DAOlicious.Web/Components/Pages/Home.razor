@@ -126,6 +126,10 @@ else if (!_recipes.Any())
                 {
                     <RecipeLeftoverDraft Words="_view.HaveWords" Back="@_view.Url()" />
                 }
+                @if (_view.HasQuery && _view.FilterCount == 0)
+                {
+                    <ComebackOffer Dish="@(_view.Query!)" Back="@_view.Url()" Audience="_audience" />
+                }
                 @if (_view.FilterCount > 0)
                 {
                     <a href="@((_view.WithoutFilters() with { Sort = _view.Sort }).Url())" class="btn btn--secondary">@T["Home.Filter.Reset"]</a>
