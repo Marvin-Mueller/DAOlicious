@@ -93,22 +93,31 @@ public sealed partial class TraitMatcher
         var prepared = new List<PreparedPart>();
         int? excludedAt = null;
         var position = 0;
-        foreach (Match aside in asideRegex.Matches(text))
+        for (var aside = asideRegex.Match(text); aside.Success; aside = asideRegex.Match(text, position))
         {
             _ = content.Append(text, position, aside.Index - position);
             position = aside.Index + aside.Length;
             asides.Add(aside.Value);
-            if (aside.Groups["without"] is { Success: true } excluded)
+            var leftOut = aside.Groups["without"].Value;
+            if (aside.Groups["without"].Success)
             {
                 excludedAt ??= content.Length;
-                _ = without.Append(' ').Append(excluded.Value);
             }
 
             _ = content.Append(' ');
-            if (aside.Groups["prepared"] is { Success: true } done)
+            if (aside.Groups["prepared"] is { Success: true } part)
             {
-                prepared.Add(new(content.Length, aside.Groups["before"].Value, done.Value, aside.Groups["without"].Value));
+                // "in Öl ohne Zucker mariniert" has an aside of its own, which ends at the "mariniert".
+                var (done, before) = (aside.Groups["done"], aside.Groups["before"].Value);
+                var inside = SplitAt(asideRegex, text[(part.Index + before.Length)..done.Index]);
+                asides.AddRange(inside.Asides);
+                leftOut += inside.Without;
+                prepared.Add(new(content.Length, before, before + inside.Content + done.Value, leftOut));
+                _ = content.Append(prepared[^1].Text);
+                position = part.Index + part.Length;
             }
+
+            _ = leftOut.Length > 0 ? without.Append(' ').Append(leftOut) : without;
         }
 
         return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt, asides, prepared);

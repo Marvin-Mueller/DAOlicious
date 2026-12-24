@@ -18,25 +18,30 @@ public sealed partial class TraitMatcher
         "(?:(?:" + FreeWord + @"|\p{L}+-(?=\s*" + AndSign + @"\s*\p{L}+-?frei))\s*(?:(?<=\s)|(?=[&+/]))(?:" + AndSign + @"\s*)?"
         + @"|(?:nicht|selbst|selber|hausgemacht|fertig|fein)\s+)*";
 
+    private const string AsideStart = @"(?:ohne|zum|zur|statt|anstatt|anstelle)(?!\p{L})";
+
+    private const string MarinatedInWords = "(?:(?!" + AsideStart + @")[^\s,()]+\s+){0,4}?";
+
     /// <summary>
     /// "in Zitronensaft und Öl mariniert", but not "in Würfeln und Nüsse mariniert": behind a cut the "und" goes on
-    /// with what the line leaves out.
+    /// with what the line leaves out. "In Öl ohne Zucker mariniert" is marinated, "in Stücken ohne Marinade" is not.
     /// </summary>
     private const string MarinatedIn =
-        "(?:in|an)(?!" + AddingWords.Shape + @"\s*" + AndSign + @")\s+(?:[^\s,()]+\s+){0,4}?\p{L}*(?:mariniert|marinade)";
+        "(?:in|an)(?!" + AddingWords.Shape + @"\s*" + AndSign + @")\s+" + MarinatedInWords
+        + @"(?:(?<done>\p{L}*marinade)|(?:" + AsideStart + @"\s+(?:[^\s,()]+\s+){1,4}?)?(?<done>\p{L}*mariniert))";
 
     /// <summary>
     /// What was done to the food in front, not to what it leaves out ("Pouletbrust ohne Haut <b>mariniert</b>", "… <b>nicht paniert</b>",
     /// "… <b>in Kräutermarinade</b>"): it can bring allergens of its own. "Ohne marinierte Haut" is about the skin.
     /// </summary>
     private const string Prepared =
-        @"(?<!\p{L})(?<prepared>(?<before>" + BeforePrepared + @")(?:\p{L}*(?:mariniert|paniert|[bg]emehlt)|" + MarinatedIn + @"))(?!\p{L})";
+        @"(?<!\p{L})(?<prepared>(?<before>" + BeforePrepared + @")(?:(?<done>\p{L}*(?:mariniert|paniert|[bg]emehlt))|" + MarinatedIn + @"))(?!\p{L})";
 
     /// <summary>What was done to a food, behind its "ohne".</summary>
     /// <param name="Start">Where it stands in the content.</param>
     /// <param name="Before">The words in front that hold for all of it ("glutenfrei und").</param>
-    /// <param name="Text">All of it, <paramref name="Before"/> included.</param>
-    /// <param name="Without">What the exclusion in front leaves out.</param>
+    /// <param name="Text">All of it as it stands in the content, <paramref name="Before"/> included.</param>
+    /// <param name="Without">What the exclusion in front and those inside leave out.</param>
     private readonly record struct PreparedPart(int Start, string Before, string Text, string Without)
     {
         public int End => Start + Text.Length;
@@ -62,17 +67,18 @@ public sealed partial class TraitMatcher
         foreach (var prepared in part.Prepared)
         {
             var without = Fold(prepared.Without);
+            var freeOf = FreeOf(prepared.Text);
             var free = QualifiersIn(Fold(SharedFreePartRegex().Replace(prepared.Before, "$1frei ")))
-                .Or(Occurrences(without, "gluten", TraitMatchMode.Word).Any() ? QualifiersIn("glutenfrei") : default);
-            var noWheat = Occurrences(without, "weizen", TraitMatchMode.Word).Any();
+                .Or(Occurrences(without, "gluten", TraitMatchMode.Word).Any() ? QualifiersIn("glutenfrei") : default)
+                .Or(new(ExcludedAllergens(freeOf), FoodTraits.None, LactoseFree: false));
+            var noWheat = Occurrences($"{without} {freeOf}", "weizen", TraitMatchMode.Word).Any();
             var rest = prepared.Text[prepared.Before.Length..];
             foreach (var piece in ListWordRegex.EnumerateSplits(rest))
             {
                 var text = Fold(rest[piece]);
                 if (text.Length > 0)
                 {
-                    var before = Fold(part.Content[..(prepared.Start + prepared.Before.Length + piece.Start.Value)]);
-                    var start = offset + (before.Length > 0 ? before.Length + 1 : 0);
+                    var start = FoldedStart(part, prepared.Start + prepared.Before.Length + piece.Start.Value, offset);
                     spans.Add(new(start, start + text.Length, free.Or(QualifiersIn(text)), noWheat));
                 }
             }
@@ -80,6 +86,35 @@ public sealed partial class TraitMatcher
 
         return spans;
     }
+
+    /// <summary>Where the free-from words of a breading or marinade stand: "senffrei mariniert" names no food that is in it.</summary>
+    private static List<(int Start, int End)> FreeWordSpans(AsideSplit part, int offset)
+    {
+        List<(int Start, int End)> spans = [];
+        foreach (var prepared in part.Prepared)
+        {
+            foreach (Match word in FreeFromRegex().Matches(prepared.Text))
+            {
+                var start = FoldedStart(part, prepared.Start + word.Index, offset);
+                spans.Add((start, start + Fold(word.Value).Length));
+            }
+        }
+
+        return spans;
+    }
+
+    /// <summary>Where a position of the content is in the folded text that starts at <paramref name="offset"/>.</summary>
+    private static int FoldedStart(AsideSplit part, int position, int offset) =>
+        Fold(part.Content[..position]) is { Length: > 0 } before ? offset + before.Length + 1 : offset;
+
+    /// <summary>What the free-from words of a text name, folded: "senf- und milchfrei" → "senf milch".</summary>
+    private static string FreeOf(string text) => Fold(string.Join(' ', FreeFromRegex().Matches(text).Select(m => m.Groups["food"].Value)));
+
+    /// <summary>
+    /// The allergens that are named as such. Not gluten: "dinkelfrei paniert" may be wheat, and "glutenfrei" is a qualifier.
+    /// </summary>
+    private FoodTraits ExcludedAllergens(string foods) =>
+        Excludes(FindInText(foods).FindAll(f => NamesTheAllergen(f, foods))) & ~GrainKinds.WithKinds(FoodTraits.Gluten);
 
     /// <summary>The breading, and what a food was marinated in, without what the line says is not in them.</summary>
     private List<(TraitEntry Entry, int End)> QualifiedAsPrepared(
@@ -101,6 +136,11 @@ public sealed partial class TraitMatcher
         found.Exists(f => f.Entry.MayContain.HasFlag(FoodTraits.Gluten) && prepared.Exists(p => p.NoWheat && p.Holds(StartOf(f))))
             ? FoodTraits.Gluten
             : FoodTraits.None;
+
+    /// <summary>"senffrei", "milchfreier" and the "senf-" of "senf- und milchfrei".</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?<food>\p{L}+?)(?:-?frei(?:e[mnrs]?)?(?!\p{L})|-(?=\s*" + AndSign + @"\s*(?:\p{L}+-\s*" + AndSign + @"\s*)*\p{L}+-?frei))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FreeFromRegex();
 
     /// <summary>"gluten- und laktosefrei": the first part shares the "frei". Only for a breading or marinade, see <see cref="WithWholeFreeWords"/>.</summary>
     [GeneratedRegex(@"(\p{L}+)-(?=\s*" + AndSign + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

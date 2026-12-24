@@ -117,6 +117,71 @@ public sealed class PreparedBehindExclusionTests
     public void WhatTheFoodIsMarinatedIn_IsInIt(string line) =>
         Assert.True(Matcher.Match(line, line).Contains.HasFlag(FoodTraits.Soy));
 
+    [Theory]
+    [InlineData("Pouletbrust ohne Haut in Stücken ohne Knochen mariniert")]
+    [InlineData("Pouletbrust ohne Haut in Öl ohne Zucker mariniert")]
+    [InlineData("Pouletbrust ohne Haut in Öl ohne Zucker und Salz mariniert")]
+    [InlineData("Rindfleisch ohne Knochen in Sojasauce ohne Gluten mariniert")]
+    [InlineData("Lachs ohne Haut und Gräten in Sojasauce ohne Weizen mariniert (400 g)")]
+    [InlineData("Pouletbrust ohne Haut in Öl statt Butter mariniert")]
+    [InlineData("Pouletbrust ohne Haut in Würfeln zum Grillen mariniert")]
+    [InlineData("Pouletbrust ohne Haut in Öl ohne Zucker mariniert, 400 g, in feine Streifen geschnitten")]
+    public void AsideInsideTheMarinade_LeavesTheMarinade(string line) =>
+        Assert.True(Matcher.Match(line, line).MayContain.HasFlag(FoodTraits.Mustard));
+
+    [Theory]
+    [InlineData("Pouletbrust ohne Haut in Stücken ohne Marinade")]
+    [InlineData("Pouletbrust ohne Haut in Stücken ohne marinierte Haut")]
+    public void MarinadeLeftOut_IsNoMarinade(string line) =>
+        Assert.False(Matcher.Match(line, line).MayContain.HasFlag(FoodTraits.Mustard));
+
+    [Fact]
+    public void AsideInsideTheMarinade_LeavesOutWhatItNames()
+    {
+        const string soy = "Rindfleisch ohne Knochen in Sojasauce ohne Gluten mariniert";
+        const string butter = "Pouletbrust ohne Haut in Öl statt Butter mariniert, mit Nüssen";
+        var match = Matcher.Match(soy, soy);
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.Soy));
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Gluten | FoodTraits.Wheat));
+        Assert.False(Matcher.Match(butter, butter).Contains.HasFlag(FoodTraits.Milk));
+        Assert.True(Matcher.Match(butter, butter).Contains.HasFlag(FoodTraits.TreeNuts));
+    }
+
+    [Theory]
+    [InlineData("Pouletbrust ohne Haut senffrei mariniert", FoodTraits.Mustard)]
+    [InlineData("Pouletbrust ohne Haut in senffreier Marinade", FoodTraits.Mustard)]
+    [InlineData("Pouletbrust ohne Haut sellerie- und senffrei mariniert", FoodTraits.Mustard | FoodTraits.Celery)]
+    [InlineData("Pouletbrust ohne Haut fischfrei mariniert", FoodTraits.Fish)]
+    [InlineData("Pouletbrust ohne Haut nussfrei paniert", FoodTraits.TreeNuts)]
+    [InlineData("Crevetten ohne Haut milchfrei paniert", FoodTraits.Milk)]
+    [InlineData("Pouletbrust ohne Haut sesamfrei paniert", FoodTraits.Sesame)]
+    [InlineData("Pouletbrust ohne Haut weizenfrei paniert", FoodTraits.Wheat)]
+    public void FreeWordOfABreadingOrMarinade_IsNoIngredient(string line, FoodTraits freeOf)
+    {
+        var match = Matcher.Match(line, line);
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & freeOf);
+        Assert.NotEqual(LactoseLoad.High, match.Lactose);
+    }
+
+    [Theory]
+    [InlineData("Mozzarella ohne Kräuter milchfrei paniert", FoodTraits.Milk)]
+    [InlineData("Lachs ohne Haut fischfrei mariniert", FoodTraits.Fish)]
+    public void FreeWordOfABreadingOrMarinade_LeavesTheFood(string line, FoodTraits expected) =>
+        Assert.True(Matcher.Match(line, line).Contains.HasFlag(expected));
+
+    [Theory]
+    [InlineData("weizenfrei")]
+    [InlineData("dinkelfrei")]
+    public void BreadingFreeOfOneGrain_MayHoldGluten(string free)
+    {
+        var line = $"Pouletbrust ohne Haut {free} paniert";
+        var match = Matcher.Match(line, line);
+
+        Assert.True((match.Contains | match.MayContain).HasFlag(FoodTraits.Gluten));
+    }
+
     [Fact]
     public void NotInMarinade_HoldsNoMustard() =>
         Assert.False(Matcher.Match("Pouletbrust ohne Haut nicht in Marinade", "Pouletbrust ohne Haut nicht in Marinade").MayContain.HasFlag(FoodTraits.Mustard));

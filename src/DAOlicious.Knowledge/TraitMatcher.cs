@@ -86,6 +86,9 @@ public sealed partial class TraitMatcher
         var shape = LineShape.Of(name, line);
         shape = shape with { HasAsides = shape.HasAsides || somethingFollows };
         var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, name, line);
+        var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
+        List<(int Start, int End)> freeWords = [.. FreeWordSpans(name, 0), .. FreeWordSpans(line, lineStart)];
+        _ = found.RemoveAll(f => IsAdded(f, freeWords));
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)
             || IsMixtureOfPurposeBake(f, all, text, canonicalContent, rawContent));
@@ -97,7 +100,6 @@ public sealed partial class TraitMatcher
         found = WithGrainRoles(
             found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
         found = WithNamedPulses(WithPoultrySausages(found, text, canonicalContent, rawContent), text, written, canonicalContent);
-        var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
         List<PreparedSpan> prepared = [.. PreparedSpans(name, 0), .. PreparedSpans(line, lineStart)];
