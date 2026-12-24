@@ -66,8 +66,10 @@ must never be better than the data behind it (no medical promise).
    like recipes (ADR 0019), without fetching (`product_rerate.py`). A row keeps the answer it was read
    from (`source_json`, schema 19), so new rules also split the list, read the traces and count the
    amounts anew. An older row has only its lines: its names and flags follow the rules, its traces stay
-   as read, and its serving size is worked out from a printed share where it can be; otherwise nothing in
-   it counts as a small amount until the product is fetched again. A scan of a product fetched more than 30 days ago
+   as read, and its serving size is worked out from a printed share where it can be, as the most the
+   rounded grams can stand for, so never below the real one; otherwise nothing in it counts as a small
+   amount until the product is fetched again. An older row whose lines were all heated by name stays
+   heated until then too. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
 8. **Scanning in the PWA, decoding on the device.** The camera image never leaves the phone.
    `js/pages/scanner.js` uses the native `BarcodeDetector` where present and otherwise the

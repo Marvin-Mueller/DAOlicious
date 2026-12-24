@@ -80,4 +80,5 @@ untouched (NULL, no re-rating).
 The same job re-rates the rows of `products` and `product_labels` with an outdated stamp, after the
 recipes and with the same batches and failure markers (`daolicious_ingest.product_rerate`, details in
 [ADR 0032](0032-products-as-one-line-per-ingredient-recipes.md) item 7). A failed product is logged,
-not reported as a failed job, and keeps its answer until the next rule change.
+not reported as a failed job, and keeps its answer until the next rule change. The job is queued only
+when there is at least one recipe, so a database that holds products alone waits for its first recipe.

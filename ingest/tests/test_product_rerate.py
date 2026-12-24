@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from daolicious_ingest import product_import, product_rerate
+from daolicious_ingest.product_rerate import _serving
 from daolicious_ingest.products import LACTOSE_FREE_MARK
 from daolicious_ingest.rerate import rerate_stale
 from daolicious_ingest.write_db import connect, create_schema
@@ -154,7 +156,7 @@ def test_an_older_row_is_rated_from_its_lines_without_small_amounts(db: str) -> 
 @pytest.mark.parametrize(
     ("flags", "amounts"),
     [
-        ([{"canonical_name": "hafer", "grams": 21.0}], [21.0, 0.9]),
+        ([{"canonical_name": "hafer", "grams": 21.0}], [21.049, 0.902]),
         # Grams of a line without a printed share say nothing certain about the serving.
         ([{"canonical_name": "salz", "grams": 0.9}], [None, None]),
         ([{"canonical_name": "hafer"}], [None, None]),
@@ -171,6 +173,47 @@ def test_an_older_row_gets_its_serving_back_from_a_printed_share(
     _rerate(db, rules)
 
     assert [line["amount"] for line in rules.asked[0]["ingredients"]][:2] == amounts
+
+
+def test_the_serving_of_an_older_row_is_never_below_the_real_one(db: str) -> None:
+    _import(db, ingredients_text_de="Wasser, Reis 12 %, Honig, Sellerie 0,5 %", serving_size="28 g")
+    _forget_source(db)
+    # What the scorer stores for 28 g: one decimal, so celery's 0.14 g became 0.1.
+    flags = [
+        {"canonical_name": "honig", "grams": 3.4},
+        {"canonical_name": "sellerie", "grams": 0.1},
+    ]
+    _change(db, "UPDATE products SET flags_json = ?", json.dumps(flags))
+    rules = _Rules("new")
+
+    _rerate(db, rules)
+
+    honey, celery = (line["amount"] for line in rules.asked[0]["ingredients"][2:])
+    assert honey >= 3.36
+    assert celery >= 0.14
+
+
+@pytest.mark.parametrize("serving", [7, 28, 30, 33.3, 125, 250])
+@pytest.mark.parametrize("shares", [(70, 3), (12, 0.5), (0.5, 0.3), (33.3, 1.7)])
+def test_repeated_updates_do_not_let_the_serving_grow(
+    serving: float, shares: tuple[float, float]
+) -> None:
+    lines = [{"canonical_name": str(share), "percent": share} for share in shares]
+
+    def stored(grams_of: float) -> list[dict[str, Any]]:
+        """One decimal, halves up, from the three decimals the scorer gets."""
+        amounts = [Decimal(str(round(grams_of * share / 100, 3))) for share in shares]
+        return [
+            {"canonical_name": str(s), "grams": float(a.quantize(Decimal("0.1"), ROUND_HALF_UP))}
+            for s, a in zip(shares, amounts, strict=True)
+        ]
+
+    first = _serving(lines, stored(serving))
+    if first is None:
+        return  # every line rounds to nothing: no serving, so no small amounts
+    assert first >= serving - 0.001
+
+    assert _serving(lines, stored(first)) == pytest.approx(first)
 
 
 def test_an_older_lactose_free_row_reads_the_same_lines(db: str) -> None:

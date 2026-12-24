@@ -48,6 +48,9 @@ BATCH_SIZE = 25
 _FAILED_PREFIX = "rerate_failed:"
 #: ``flags_version`` that stores rye among the traces; before it "wheat" could hide rye.
 _RYE_VERSION = 11
+#: Most grams lost between a line's amount and the stored one: the scorer gets three decimals and
+#: keeps one, halves up. Just below 0.0495, so that the result rounds to the stored grams again.
+_LOST_BY_ROUNDING = 0.0494999
 _COLUMNS = (
     "name",
     "brand",
@@ -176,7 +179,9 @@ def _serving(lines: list[dict[str, Any]], flags: list[dict[str, Any]]) -> float 
     """The serving the flags' grams were counted from, or None when no line tells.
 
     Only a top-level line with its own printed share tells it (grams = share of the serving).
-    The highest answer counts: a serving too large is safe, one too small is not.
+    A serving too large is safe, one too small is not, so each line answers with the most its
+    rounded grams can stand for. No answer is then below the real serving, and the lowest is the
+    closest. It gives its line the same stored grams again, so repeated updates do not add up.
     """
     names = [line.get("canonical_name") for line in lines]
     shares = {
@@ -187,17 +192,18 @@ def _serving(lines: list[dict[str, Any]], flags: list[dict[str, Any]]) -> float 
         and names.count(line["canonical_name"]) == 1
     }
     servings = [
-        flag["grams"] * 100 / shares[flag["canonical_name"]]
+        (flag["grams"] + _LOST_BY_ROUNDING) * 100 / shares[flag["canonical_name"]]
         for flag in flags
         if flag.get("grams") and flag.get("canonical_name") in shares
     ]
-    return max(servings, default=None)
+    return min(servings, default=None)
 
 
 def _named_anew(stored: list[dict[str, Any]], lactose_free: bool) -> list[ProductLine]:
     """The stored lines with the names and heat states of today's rules."""
     # Every line heated = the product's category said so, which is not stored; else it was
-    # the line's own name, and that is read again.
+    # the line's own name, and that is read again. Known limit: a product whose only lines were
+    # heated by name ("Tomatenmark") looks the same and stays heated until it is fetched again.
     whole = all(line.get("heat") == HEATED for line in stored)
     lines = []
     for item in stored:
