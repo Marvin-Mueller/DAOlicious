@@ -86,6 +86,9 @@ public sealed partial class TraitMatcher
         var shape = LineShape.Of(name, line);
         shape = shape with { HasAsides = shape.HasAsides || somethingFollows };
         var found = WithoutMeatOfProteins(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, name, line);
+        var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
+        List<(int Start, int End)> freeWords = [.. FreeWordSpans(name, 0), .. FreeWordSpans(line, lineStart)];
+        _ = found.RemoveAll(f => IsAdded(f, freeWords));
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)
             || IsMixtureOfPurposeBake(f, all, text, canonicalContent, rawContent));
@@ -97,10 +100,10 @@ public sealed partial class TraitMatcher
         found = WithGrainRoles(
             WithPorridge(found, canonicalContent, rawContent).ConvertAll(f => AsPurposeOfDough(WithSwapOnlyForPastry(f, text, joined), all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
         found = WithNamedPulses(WithPoultrySausages(found, text, canonicalContent, rawContent), text, written, canonicalContent);
-        var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
-        found = WithMarinade(found, text, lineStart, segments);
+        List<PreparedSpan> prepared = [.. PreparedSpans(name, 0), .. PreparedSpans(line, lineStart)];
+        found = WithMarinade(found, text, lineStart, segments, prepared);
         List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
         var foods = IngredientLine.Of(text, written, foodStarts, canonicalContent);
 
@@ -125,6 +128,7 @@ public sealed partial class TraitMatcher
         // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds, nor for another food.
         var ofLine = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
         var (byFood, (removes, along, lactoseFree), plantMays) = QualifiedByFood(found, foods, name, line, lineStart, ofLine, noWheat);
+        byFood = QualifiedAsPrepared(byFood, foods, prepared, noWheat);
 
         // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
         var asNamed = QualifiedWhereAdded(byFood, foods, added, noWheat, optional, optionalQualifiers);
@@ -189,7 +193,7 @@ public sealed partial class TraitMatcher
         removes = (removes | nuts) & ~kept;
 
         contains &= ~removes;
-        may = ((may & ~(removes | excluded)) | mayBeAdded) & ~contains;
+        may = ((may & ~(removes | excluded)) | mayBeAdded | (GlutenWithoutWheat(counted, prepared) & ~removes)) & ~contains;
         (contains, may) = WithOpenNutFodmaps(PollenKinds.Normalize(TreeNutKinds.Normalize(contains, LegumeKinds.Settled(may), removes & ~mayBeAdded)), counted, text);
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, found.ConvertAll(f => f.Entry))
         {
