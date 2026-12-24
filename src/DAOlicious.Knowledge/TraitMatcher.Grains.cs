@@ -11,7 +11,7 @@ public sealed partial class TraitMatcher
     /// what the food is for ("Mehl für <b>Spätzle</b>", "<b>Pizza</b>mehl"), or the grain is cooked whole.
     /// </summary>
     private static List<(TraitEntry Entry, int End)> WithGrainRoles(
-        List<(TraitEntry Entry, int End)> found, string text, string joined, string canonical, string raw)
+        List<(TraitEntry Entry, int End)> found, string text, string joined, LineTexts texts)
     {
         var hasBake = found.Exists(f => f.Entry.Bake);
         var needsDough = found.Exists(IsFlourOrDough);
@@ -35,9 +35,9 @@ public sealed partial class TraitMatcher
         GrainRole RoleInLine((TraitEntry Entry, int End) f)
         {
             var start = f.End - f.Entry.Key.Length;
-            var (part, offset) = PartAt(start, canonical, raw);
+            var (part, offset, purposes) = texts.At(start);
             var at = start - offset;
-            if (PurposeSpans(part, raw).Any(span => span.Start <= at && at < PurposeEnd(span.Start, span.End, span.NounEnd, Fold(part), offset))
+            if (purposes.Value.Any(span => span.Start <= at && at < PurposeEnd(span.Start, span.End, span.NounEnd, Fold(part), offset))
                 || DescribesFlour(f, found, text, joined))
             {
                 return GrainRole.Purpose;

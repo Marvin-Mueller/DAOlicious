@@ -59,8 +59,8 @@ internal static partial class FondueNames
     /// word that is missing here loses the milk.
     /// </summary>
     private const string SauceWord =
-        @"\p{L}*?(?:s(?:au|äu|aeu)[cs]|s(?:oo?|ö|oe)(?:ss|ß)|salsa|tunke|dressing|cream|(?<!\p{L})dip|dip(?:p?s?|p?(?:li|chen))(?!\p{L})"
-        + @"|[ck]r[eèéê]m[eèéêa]s?(?!\p{L}|\s(?:fra(?:i|î)che|double)))\p{L}*";
+        @"\p{L}*?(?:s(?:au|äu|aeu)[csz]|s(?:oo?|ö|oe)(?:ss?|ß|z)|salsa|tunke|dressing|cream|(?<!\p{L})dip|dip(?:p?s?|p?(?:li|chen))(?!\p{L})"
+        + @"|[ck]r[eèéê]m(?:[eèéêa]?(?:s|n|li|chen|lein)?)(?!\p{L}|\s(?:fra(?:i|î)che|double)))\p{L}*";
 
     [GeneratedRegex($@"(?<!\p{{L}}|(?<!\p{{L}})ohne\s){SauceWord}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Sauce();
@@ -136,7 +136,7 @@ internal static partial class FondueNames
     /// fondue or a sauce the cheese stays, it is the stricter one.
     /// </summary>
     public static string AsListed(string name) =>
-        Read(DishWord().IsMatch(name) ? WithoutPurpose(name) : name, m => m switch
+        Read(DishWord().IsMatch(name) ? WithoutPurpose(name.Normalize()) : name, m => m switch
         {
             _ when m.Groups["what"].Success => m.Groups["what"].Value,
             _ when m.Groups["animal"].Success => MeatOf(m.Groups["animal"].Value),
@@ -155,6 +155,8 @@ internal static partial class FondueNames
             return text;
         }
 
+        // Some pages write "è" as two characters, a letter and its accent.
+        text = text.Normalize();
         var sauce = Sauce().Match(text);
         if (sauce.Success && !OnlySeasonsSauce(text))
         {

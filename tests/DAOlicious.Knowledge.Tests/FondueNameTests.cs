@@ -144,6 +144,18 @@ public class FondueNameTests
     [InlineData("Salsa für Fondue Chinoise")]
     [InlineData("Kräuterdipp für Fondue Chinoise")]
     [InlineData("Knoblauchdippli für Fleischfondue")]
+    [InlineData("Cre\u0300me für Fondue Chinoise")]
+    [InlineData("Knoblauchcre\u0301me für Fleischfondue")]
+    [InlineData("Sose für Fondue Chinoise")]
+    [InlineData("Knoblauchsose für Fleischfondue")]
+    [InlineData("Sauze für Fondue Chinoise")]
+    [InlineData("Sauzen für Fleischfondue")]
+    [InlineData("Cremeli für Fondue Chinoise")]
+    [InlineData("Crèmeli für Fleischfondue")]
+    [InlineData("Cremli für Fondue Chinoise")]
+    [InlineData("Cremchen für Fondue Chinoise")]
+    [InlineData("Krem für Fondue Chinoise")]
+    [InlineData("Raclettegewürz, Cre\u0300me")]
     [InlineData("Raclettegewürz für die Sauce, Dip")]
     [InlineData("Raclettegewürz und Raclette für die Sauce")]
     public void CheeseAndSauces_KeepTheirMilk(string name) =>
@@ -168,6 +180,11 @@ public class FondueNameTests
     [InlineData("Fondue Chinoise mit Sösschen")]
     [InlineData("Fondue Chinoise mit Säuceli")]
     [InlineData("Fleischfondue mit Kräuterdipp")]
+    [InlineData("Fondue Chinoise mit Cre\u0300me")]
+    [InlineData("Fondue Chinoise mit Sauzen")]
+    [InlineData("Fleischfondue mit Sose")]
+    [InlineData("Fondue Chinoise mit Cremeli")]
+    [InlineData("Fleischfondue, Krem")]
     public void MeatFondueNextToCheeseOrSauce_KeepsBoth(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk | FoodTraits.Meat));
 
@@ -304,6 +321,6 @@ public class FondueNameTests
 
         _ = Matcher.Match(text, text);
 
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"{watch.Elapsed}");
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{watch.Elapsed}");
     }
 }

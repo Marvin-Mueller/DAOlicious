@@ -13,23 +13,23 @@ public sealed partial class TraitMatcher
     /// dropped, not the filling it names, so nothing known before is lost.
     /// </summary>
     private static bool IsPurposeBake(
-        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, LineTexts texts)
     {
         return SplitBakeAround(match, found, text) is { } filled
-            ? IsInPurpose(filled, text, canonical, raw)
+            ? IsInPurpose(filled, text, texts)
             : match.Entry.Bake
-                && (!FondueNames.IsDish(match.Entry.Key) || HasFoodBeforePurpose(match, found, canonical, raw))
+                && (!FondueNames.IsDish(match.Entry.Key) || HasFoodBeforePurpose(match, found, texts))
                 && (IsSausageCoil(match, text)
-                    || IsInPurpose(match, text, canonical, raw)
-                    || NamesTopping(match, text, Fold(JoinHyphens(PartAt(match.End - match.Entry.Key.Length, canonical, raw).Part))));
+                    || IsInPurpose(match, text, texts)
+                    || NamesTopping(match, text, Fold(JoinHyphens(texts.At(match.End - match.Entry.Key.Length).Text))));
     }
 
     /// <summary>"Butter für die Gemüsequiche", "Mürbeteig für die Gemüsequiche": the vegetables go with the bake they fill.</summary>
     private static bool IsMixtureOfPurposeBake(
-        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw) =>
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, LineTexts texts) =>
         match.Entry.Mixture
         && BakeOfMixture(match, found, text) is { } bake
-        && (IsPurposeBake(bake, found, text, canonical, raw) || IsInPurpose(bake, text, canonical, raw, ofDough: true));
+        && (IsPurposeBake(bake, found, text, texts) || IsInPurpose(bake, text, texts, ofDough: true));
 
     /// <summary>The bake a mixture is the filling of ("<b>Gemüse</b>quiche"): the mixture is in the line only when that bake is.</summary>
     private static (TraitEntry Entry, int End)? BakeOfMixture(
@@ -47,11 +47,11 @@ public sealed partial class TraitMatcher
         return null;
     }
 
-    private static bool IsInPurpose((TraitEntry Entry, int End) bake, string text, string canonical, string raw, bool ofDough = false)
+    private static bool IsInPurpose((TraitEntry Entry, int End) bake, string text, LineTexts texts, bool ofDough = false)
     {
         var start = bake.End - bake.Entry.Key.Length;
-        var (part, offset) = PartAt(start, canonical, raw);
-        return PurposeSpans(part, raw).Any(span => span.OfDough == ofDough && span.Start <= start - offset && start - offset < span.End
+        var (_, offset, purposes) = texts.At(start);
+        return purposes.Value.Any(span => span.OfDough == ofDough && span.Start <= start - offset && start - offset < span.End
             && !(start - offset >= span.NounEnd && IsUninflectedBreaded(bake, text)));
     }
 
@@ -62,11 +62,11 @@ public sealed partial class TraitMatcher
     /// next to what is bought for the dish ("Brot und Zutaten für …").
     /// </summary>
     private static bool HasFoodBeforePurpose(
-        (TraitEntry Entry, int End) dish, List<(TraitEntry Entry, int End)> found, string canonical, string raw)
+        (TraitEntry Entry, int End) dish, List<(TraitEntry Entry, int End)> found, LineTexts texts)
     {
         var start = dish.End - dish.Entry.Key.Length;
-        var (part, offset) = PartAt(start, canonical, raw);
-        return PurposeSpans(part, raw).Any(span => span.Start <= start - offset && start - offset < span.End
+        var (part, offset, purposes) = texts.At(start);
+        return purposes.Value.Any(span => span.Start <= start - offset && start - offset < span.End
             && Fold(part[..FondueNames.StartOfBought(part[..span.At])]).Length is var bought
             && found.Exists(f => f.End - offset > bought && f.End - offset <= span.Start && !f.Entry.Coating));
     }
@@ -84,7 +84,7 @@ public sealed partial class TraitMatcher
     /// needs a dough, so a swap for the finished bake is no swap for the line.
     /// </summary>
     private static (TraitEntry Entry, int End) AsPurposeOfDough(
-        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, LineTexts texts)
     {
         var (bake, bakeEnd) = SplitBakeAround(match, found, text) ?? match;
         if (!bake.Bake)
@@ -93,8 +93,8 @@ public sealed partial class TraitMatcher
         }
 
         var start = bakeEnd - bake.Key.Length;
-        var (part, offset) = PartAt(start, canonical, raw);
-        return PurposeSpans(part, raw).Any(span => span.OfDough && span.Start <= start - offset && start - offset < span.End)
+        var (_, offset, purposes) = texts.At(start);
+        return purposes.Value.Any(span => span.OfDough && span.Start <= start - offset && start - offset < span.End)
             ? (match.Entry with { Contains = FoodTraits.None, MayContain = match.Entry.Contains | match.Entry.MayContain, Alternatives = [], Grain = GrainRole.Purpose }, match.End)
             : match;
     }
@@ -200,12 +200,26 @@ public sealed partial class TraitMatcher
         "bananen", "zucchini", "blaubeer", "rosinen", "mohn", "sesam", "mini",
     ];
 
-    /// <summary>The folded text is the canonical name followed by the written line; each is read on its own.</summary>
-    private static (string Part, int Offset) PartAt(int start, string canonical, string raw)
+    /// <summary>
+    /// The folded text is the canonical name followed by the written line; each is read on its own. The purposes
+    /// of each are found once: many matches of a line ask for them.
+    /// </summary>
+    private sealed class LineTexts(string canonical, string raw)
     {
-        var nameLength = Fold(canonical).Length;
-        return start < nameLength ? (canonical, 0) : (raw, nameLength == 0 ? 0 : nameLength + 1);
+        private readonly int _nameLength = Fold(canonical).Length;
+        private readonly Lazy<PurposeSpan[]> _ofName = new(() => [.. PurposeSpans(canonical, raw)]);
+        private readonly Lazy<PurposeSpan[]> _ofLine = new(() => [.. PurposeSpans(raw, raw)]);
+
+        public string Canonical => canonical;
+
+        public string Raw => raw;
+
+        public (string Text, int Offset, Lazy<PurposeSpan[]> Purposes) At(int start) =>
+            start < _nameLength ? (canonical, 0, _ofName) : (raw, _nameLength == 0 ? 0 : _nameLength + 1, _ofLine);
     }
+
+    /// <summary>A purpose in the folded text; "At" is the place of its "für" in the line itself.</summary>
+    private readonly record struct PurposeSpan(int Start, int End, int NounEnd, bool OfDough, int At);
 
     /// <summary>A "Bratwurstschnecke" or "Grillschnecke" is a coiled sausage, not a bun.</summary>
     private static bool IsSausageCoil((TraitEntry Entry, int End) match, string text) =>
@@ -223,9 +237,9 @@ public sealed partial class TraitMatcher
     /// the purpose says what the product is ("Backmischung für Schokokuchen"), so there it counts;
     /// a dough is marked (<see cref="AsPurposeOfDough"/>). A line that starts with the purpose
     /// names its food after it, so only the first noun is the purpose ("Für die Gäste Kuchen",
-    /// "Für den Kuchen Butter"), unless a colon ends it. "At" is the place of the "für" in the line itself.
+    /// "Für den Kuchen Butter"), unless a colon ends it.
     /// </summary>
-    private static IEnumerable<(int Start, int End, int NounEnd, bool OfDough, int At)> PurposeSpans(string line, string raw)
+    private static IEnumerable<PurposeSpan> PurposeSpans(string line, string raw)
     {
         var named = new StringBuilder();
         var last = 0;
@@ -248,7 +262,7 @@ public sealed partial class TraitMatcher
             var product = ProductBefore(food);
             if (!MixRegex().IsMatch(product))
             {
-                yield return (Fold(line[..purpose.Index]).Length, Fold(line[..end]).Length, Fold(line[..nounEnd]).Length,
+                yield return new PurposeSpan(Fold(line[..purpose.Index]).Length, Fold(line[..end]).Length, Fold(line[..nounEnd]).Length,
                     DoughRegex().IsMatch(product), purpose.Index);
             }
         }
