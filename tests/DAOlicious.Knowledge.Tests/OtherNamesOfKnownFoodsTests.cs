@@ -133,6 +133,9 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("brat-fett", true)]
     [InlineData("fritier-fett", true)]
     [InlineData("koch-fett", false)]
+    [InlineData("brat fett", true)]
+    [InlineData("frittier fett", true)]
+    [InlineData("koch fett", false)]
     [InlineData("backfette", false)]
     [InlineData("frittierfette", true)]
     [InlineData("frittierfett", true)]
@@ -157,6 +160,12 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("rinderragout", "Rinderragout (Dose)")]
     [InlineData("rinderragout", "1 Dose (400 g) Rinderragout")]
     [InlineData("rindersteaks und zwiebeln", "Rindersteaks (gereift) und Zwiebeln")]
+    [InlineData("rindermedaillons mit knochen", "Rindermedaillons mit Knochen, dry aged")]
+    [InlineData("rinderragout mit knochen", "Rinderragout mit Knochen, gut abgehangen")]
+    [InlineData("rindermedaillons ohne fett", "Rindermedaillons ohne Fett, dry aged")]
+    [InlineData("rindersteak mit knochen", "Rindersteak mit Knochen, dry aged")]
+    [InlineData("rindersteak ohne knochen", "Rindersteak ohne Knochen, dry aged")]
+    [InlineData("rinderragout ohne zwiebeln", "Rinderragout ohne Zwiebeln, aus der Dose")]
     public void KeptMeat_IsReadFromTheRestOfTheLine(string canonical, string raw)
     {
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, raw)?.Histamine.Class);
@@ -198,6 +207,52 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("rinderragout", "Rinderragout, frisch oder aus der Dose")]
     [InlineData("rindersteak", "Rindersteak (Entrecôte, dry aged)")]
     [InlineData("rindersteak", "Rindersteak, nicht zu lange gereift")]
+    [InlineData("rindermedaillons mit zwiebeln", "Rindermedaillons mit Zwiebeln, geräuchert")]
+    [InlineData("rindermedaillons mit zwiebeln", "Rindermedaillons mit Zwiebeln, dry aged")]
+    [InlineData("rindersteak mit zwiebeln", "Rindersteak mit Zwiebeln, geräuchert")]
+    [InlineData("rinderragout mit nudeln", "Rinderragout mit Nudeln, vom Vortag")]
+    [InlineData("rinderragout mit nudeln", "Rinderragout mit Nudeln (Dose)")]
+    [InlineData("rinderragout und nudeln", "Rinderragout und Nudeln, aus der Dose")]
+    [InlineData("rindermedaillons ohne haut und fett", "Rindermedaillons ohne Haut und Fett, dry aged")]
+    [InlineData("rindersteak", "Rindersteak, evtl. geräuchert")]
+    [InlineData("rindersteak", "Rindersteak, nach Belieben geräuchert")]
+    [InlineData("rindersteak", "Rindersteak, frisch oder geräuchert")]
+    [InlineData("rindersteak oder zwiebeln", "Rindersteak oder Zwiebeln, geräuchert")]
+    [InlineData("rindermedaillons", "Rindermedaillons, in Marinade")]
+    [InlineData("rindermedaillons", "Rindermedaillons (mit Marinade)")]
+    [InlineData("rindermedaillons", "Rindermedaillons, fertig in Marinade")]
+    [InlineData("rindermedaillons", "Rindermedaillons (BBQ-Marinade)")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Teriyaki-Marinade")]
+    [InlineData("rindermedaillons", "Rindermedaillons, geraucht")]
+    [InlineData("rindermedaillons", "Rindermedaillons, gesurt")]
+    [InlineData("rindermedaillons", "Rindermedaillons, in Salzlake")]
+    [InlineData("rindermedaillons", "Rindermedaillons, in der Marinade")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Dry-Aging")]
+    [InlineData("rindermedaillons", "Rindermedaillons (dry age)")]
+    [InlineData("rindermedaillons", "Rindermedaillons, aus dem Dry Ager")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Trockenreifung")]
+    [InlineData("rindermedaillons", "Rindermedaillons, 4 Wochen Reifung")]
+    [InlineData("rindermedaillons", "Rindermedaillons (Reifezeit 4 Wochen)")]
+    [InlineData("rindermedaillons", "Rindermedaillons, aus Reifeschrank")]
+    [InlineData("rindermedaillons", "Rindermedaillons, abgehängt")]
+    [InlineData("rindermedaillons", "Rindermedaillons, 21 Tage gelagert")]
+    [InlineData("rindermedaillons", "Rindermedaillons, gut abgelagert")]
+    [InlineData("rindermedaillons", "Rindermedaillons, matured")]
+    [InlineData("rindermedaillons", "Rindermedaillons (Räucherware)")]
+    [InlineData("rindermedaillons", "Rindermedaillons, aus dem Rauch")]
+    [InlineData("rinderragout", "Rinderragout, aus dem Einmachglas")]
+    [InlineData("rinderragout", "Rinderragout, im Weckglas")]
+    [InlineData("rinderragout", "Rinderragout, eingemacht")]
+    [InlineData("rinderragout", "Rinderragout, eingekocht")]
+    [InlineData("rinderragout", "Rinderragout, eingeweckt")]
+    [InlineData("rinderragout", "Rinderragout (Eingemachtes)")]
+    [InlineData("rinderragout", "Rinderragout, haltbar gemacht")]
+    [InlineData("rinderragout", "Rinderragout (Reste)")]
+    [InlineData("rinderragout", "Rinderragout, Reste vom Sonntag")]
+    [InlineData("rinderragout", "Rinderragout (vom Vorabend)")]
+    [InlineData("rinderragout", "Rinderragout, gestern gekocht")]
+    [InlineData("rinderragout", "Rinderragout (vorgekocht)")]
+    [InlineData("rinderragout", "Rinderragout (Fertiggericht)")]
     public void KeptMeatInWordsNobodyListed_StaysOpenWithItsRating(string canonical, string raw)
     {
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
@@ -229,6 +284,16 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("Rindersteak, Tomaten aus der Dose")]
     [InlineData("Rindersteak, gewaschen und getrocknet")]
     [InlineData("Rindersteak, in Streifen geschnitten")]
+    [InlineData("Rindersteak, gewaschen, getrocknet")]
+    [InlineData("Rindersteak, kalt abgespült, getrocknet")]
+    [InlineData("Rindersteak, mit Küchenrolle getrocknet")]
+    [InlineData("Rindersteak, 100 g Tomatenmark (Dose)")]
+    [InlineData("Rindersteak, 200 g Zwiebeln, mariniert")]
+    [InlineData("Rindersteak, 200 g Nudeln, vom Vortag")]
+    [InlineData("Rindersteak ohne Marinade")]
+    [InlineData("Rindersteak (Rest einfrieren)")]
+    [InlineData("Rindersteak, gebraucht")]
+    [InlineData("Rindersteak, beste Qualität")]
     public void StateOfAnotherFood_IsNotTheMeats(string raw)
     {
         Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile("rindersteak", raw)?.Histamine.Class);
@@ -250,6 +315,9 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("zwiebel", "Zwiebel (nicht in Alkohol)")]
     [InlineData("zwiebel", "Zwiebel (1 Bierglas voll)")]
     [InlineData("zwiebel", "Zwiebel (für Bierteig)")]
+    [InlineData("zwiebel", "Zwiebel (für den Rotwein)")]
+    [InlineData("zwiebel", "Zwiebel (für die Rotweinsauce)")]
+    [InlineData("rinderfilet", "Rinderfilet (passt zu Rotwein)")]
     public void WordThatOnlyBorrowsADrink_IsNoWine(string canonical, string raw) =>
         Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical, raw)?.Histamine.Class);
 
@@ -274,9 +342,44 @@ public sealed class OtherNamesOfKnownFoodsTests
 
     [Theory]
     [InlineData("wildganspastete")]
+    [InlineData("pastete von der wildgans")]
+    [InlineData("pastete vom wildhasen")]
+    [InlineData("wildgans-pastete")]
+    [InlineData("wildhasen pastete")]
+    [InlineData("wildhasenterrine")]
+    [InlineData("wildgansrillettes")]
+    [InlineData("wildhasensuppe")]
+    [InlineData("wildgans-eintopf")]
+    [InlineData("wildganseintopf")]
+    [InlineData("wildtaubeneintopf")]
+    [InlineData("wildhasenpfeffer")]
+    [InlineData("wildhasen-pfeffer")]
     [InlineData("wildganseis")]
     public void OtherFoodNamedAfterAWildBird_KeepsItsAllergensOpen(string canonical) =>
         Assert.True(Kb.GapOf(canonical, canonical) is KnowledgeGap.Allergens or KnowledgeGap.Unknown);
+
+    [Theory]
+    [InlineData("wildhasen")]
+    [InlineData("wildhasenkeule")]
+    [InlineData("wildhasen-ragout")]
+    [InlineData("wildgansbrust")]
+    public void WildAnimalAndItsCuts_AreChecked(string canonical) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+
+    [Fact]
+    public void StewOfAWildBird_HoldsNoEgg() =>
+        Assert.Equal(FoodTraits.Meat, Kb.LookupProfile("wildganseintopf", "Wildganseintopf")!.Contains);
+
+    [Fact]
+    public void ArticleBehindAWildBird_IsNoEgg() =>
+        Assert.Equal(FoodTraits.Meat, Kb.LookupProfile("wildgans ein stück", "1 Wildgans ein Stück")!.Contains);
+
+    [Theory]
+    [InlineData("wildgansleberwurst")]
+    [InlineData("wildgans-leberwurst")]
+    [InlineData("wildhasensalami")]
+    public void SausageOfAWildAnimal_MayHoldPork(string canonical) =>
+        Assert.True(Kb.LookupProfile(canonical, canonical)!.MayContain.HasFlag(FoodTraits.Pork));
 
     [Theory]
     [InlineData("frittieröl")]

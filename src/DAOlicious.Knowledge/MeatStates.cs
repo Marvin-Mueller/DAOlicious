@@ -19,7 +19,8 @@ internal static partial class MeatStates
     /// <param name="line">The recipe line.</param>
     /// <param name="meat">The canonical name of the meat.</param>
     /// <param name="onlyDescribes">Whether a text names no food.</param>
-    public static IReadOnlyList<(string State, Range At)> In(string? line, string meat, Func<string, bool> onlyDescribes)
+    /// <param name="named">Whether a single word is a meat, another food or nothing to eat.</param>
+    public static IReadOnlyList<(string State, Range At)> In(string? line, string meat, Func<string, bool> onlyDescribes, Func<string, Named> named)
     {
         var name = LastWord(meat);
         if (string.IsNullOrEmpty(line) || name.Length == 0
@@ -54,19 +55,28 @@ internal static partial class MeatStates
 
                 states.Add((Can, at..(at + part.Length)));
             }
-            else if (IsSaidOfTheMeat(part))
+            else if (!NamesAnotherFood(part) && IsSaidOfTheMeat(part))
             {
-                states.AddRange(State().Matches(part).Where(m => !Negated().IsMatch(part[..m.Index]))
+                states.AddRange(State().Matches(part)
+                    .Where(m => !Negated().IsMatch(part[..m.Index]) && !IsWipedDry(line, at + m.Index, m.Value, part))
                     .Select(m => (Spelled(m.Value), (at + m.Index)..(at + m.Index + m.Length))));
             }
-            else if (!Aside().IsMatch(part) && !onlyDescribes(part))
+            else if (NamesAnotherFood(part) || (!Aside().IsMatch(part) && !onlyDescribes(part)))
             {
                 break;
             }
         }
 
         return states;
+
+        // "à 200 g" tells more of the meat, "100 g Mais" is the next food.
+        bool NamesAnotherFood(string part) =>
+            Amount().IsMatch(part) && Word().Matches(part).Any(w => named(w.Value) != Named.Nothing);
     }
+
+    /// <summary>"gewaschen, getrocknet", "mit Küchenpapier getrocknet": dry on the outside only.</summary>
+    private static bool IsWipedDry(string line, int at, string state, string part) =>
+        PlainDried().IsMatch(state) && (WipedDry().IsMatch(part) || WipedDry().IsMatch(line[..at]));
 
     private static string LastWord(string meat) => meat.Trim().Split(' ')[^1];
 
@@ -83,9 +93,10 @@ internal static partial class MeatStates
 
     /// <summary>
     /// "mariniert in Rotwein", "gut abgehangen", "in Rotwein mariniert", but not "gereifter Käse" or "Lachs geräuchert".
+    /// What is only possible ("evtl. geräuchert", "frisch oder geräuchert") is left to <see cref="LeavesOpen"/>.
     /// </summary>
     private static bool IsSaidOfTheMeat(string part) =>
-        State().Match(part) is { Success: true } state
+        State().Match(part) is { Success: true } state && !OnlyPossible().IsMatch(part)
             && (part[..state.Index].Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => How().IsMatch(w)) || Aside().IsMatch(part));
 
     private static string Spelled(string state) =>
@@ -111,16 +122,27 @@ internal static partial class MeatStates
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Negated();
 
-    [GeneratedRegex(@"^(?:[\d.,–-]+|gut|lange?|lang|kurz|sehr|leicht|mild|stark|schon|bereits|fertig|selbst|am|knochen|trocken|nass|frisch|roh|evtl\.?|optional|nach|belieben|tage?n?|wochen?|monaten?|stunden|mindestens|mind\.?|ca\.?|und|oder|nicht|noch)$",
+    [GeneratedRegex(@"^(?:[\d.,–-]+|gut|lange?|lang|kurz|sehr|leicht|mild|stark|schon|bereits|fertig|selbst|am|knochen|trocken|nass|frisch|roh|nach|tage?n?|wochen?|monaten?|stunden|mindestens|mind\.?|ca\.?|und|nicht|noch)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex How();
 
     /// <summary>An amount, an origin or a purpose tells more of the meat and names no second food ("à 200 g", "vom Metzger").</summary>
-    [GeneratedRegex(@"^(?:(?:à|je|ca\.?|etwa|zimmerwarm|am|im|in|vom|von|aus|beim|über|seit|nach|zum|zur|für)\s|[\d.,/½¼¾–-]+\s*(?:g|kg|cm|mm|stück|stk\.?|scheiben?)(?!\p{L}))",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"^(?:(?:zimmerwarm|am|im|in|vom|von|aus|beim|über|seit|nach|zum|zur|für)\s|{AnAmount})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Aside();
 
-    [GeneratedRegex(@"(?:(?<!\p{L})(?:und|oder|sowie|plus|mit(?!\s+(?:knochen|haut|fett|fettrand|schwarte)(?!\p{L})))\s|[+/&])\s*(?<food>.+)$",
+    private const string AnAmount = @"(?:(?:à|je|ca\.?|etwa)\s+)*[\d.,/½¼¾–-]+\s*(?:g|kg|cm|mm|stück|stk\.?|scheiben?)(?!\p{L})";
+
+    [GeneratedRegex($"^{AnAmount}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Amount();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:evtl|eventuell|ggf|gegebenenfalls|optional|wahlweise|vielleicht|nach\s+(?:belieben|wunsch|geschmack)|(?:frisch|roh)\s+(?:oder|bzw\.?|/)|(?:oder|bzw\.?|/)\s+(?:frisch|roh))(?!\p{L})",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyPossible();
+
+    /// <summary>What a cut comes with; it is no second food.</summary>
+    private const string PartsOfTheAnimal = "knochen|haut|fett(?:rand|deckel|schicht)?|schwarte|bein|kruste|sehnen?";
+
+    [GeneratedRegex($@"(?:(?<!\p{{L}})(?:und|oder|sowie|plus|mit(?!\s+(?:{PartsOfTheAnimal})(?!\p{{L}})))\s|[+/&])\s*(?<food>.+)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecondFood();
 

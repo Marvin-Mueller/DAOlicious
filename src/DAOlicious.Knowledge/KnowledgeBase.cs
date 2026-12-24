@@ -60,7 +60,7 @@ public sealed partial class KnowledgeBase(
         return Strictest([.. ReadingsOf(canonicalName, rawText).Select(ProfileOf).OfType<IntoleranceProfile>()]);
     }
 
-    private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
+    private IntoleranceProfile? SingleProfile(string canonicalName, string rawText, string? line = null)
     {
         // A line that is not eaten carries no load, also when its text names a food
         // ("Zahnstocher zum Feststecken des Specks").
@@ -69,7 +69,7 @@ public sealed partial class KnowledgeBase(
             return null;
         }
 
-        var (match, histamine, lactose) = Lookup(additives.Resolve(canonicalName), rawText);
+        var (match, histamine, lactose) = Lookup(additives.Resolve(canonicalName), rawText, line);
         var known = histamine is not null || lactose is not null
             || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;
         return !known ? null : new IntoleranceProfile(

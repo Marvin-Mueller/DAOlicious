@@ -15,7 +15,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private HistamineProfile? WithAlcoholInLine(HistamineProfile? histamine, TraitMatch match, string canonicalName, string? line) =>
         histamine is not null && match.Contains.HasFlag(FoodTraits.Alcohol)
-            && !traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Alcohol)
+            && traits.Match(canonicalName) is var named && !(named.Contains | named.MayContain).HasFlag(FoodTraits.Alcohol)
             && NamesADrink(match, line)
             && sighi.HistamineOf("alkohol") is { } alcohol
                 ? Worst([histamine, alcohol])
@@ -38,7 +38,7 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex("(?:hefe(?:n|flocken)?|gl(?:a|ä)s(?:er|ern|chen)?|flaschen?|krug|becher)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OnlyNamedAfterADrink();
 
-    [GeneratedRegex(@"(?<!\p{L})(?:kein(?:e[nmrs]?)?|nicht(?:\s+(?:in|mit))?|ohne|für)\s+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})(?:kein(?:e[nmrs]?)?|nicht(?:\s+(?:in|mit))?|ohne|für|pass(?:t|end)(?:\s+\p{L}+)?\s+zu[mr]?)\s+(?:(?:d(?:er|ie|as|en|em)|eine?[mnr]?)\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NotInTheLine();
 
     /// <summary>
@@ -46,9 +46,9 @@ public sealed partial class KnowledgeBase
     /// the name alone would give. A state they have no entry for changes nothing here, see <see cref="LeavesMeatStateOpen"/>.
     /// </summary>
     private HistamineProfile? WithMeatStateInLine(HistamineProfile? histamine, string canonicalName, string? line) =>
-        histamine is null or { Class: ToleranceClass.Avoid } || !IsRatedMeat(canonicalName)
+        histamine is null or { Class: ToleranceClass.Avoid }
             ? histamine
-            : Worst([.. MeatStates.In(line, canonicalName, OnlyDescribes).Select(s => HistamineOfState(canonicalName, s.State))
+            : Worst([.. RatedMeatsIn(canonicalName).SelectMany(meat => MeatStates.In(line, meat, OnlyDescribes, Named).Select(s => HistamineOfState(meat, s.State)))
                 .OfType<HistamineProfile>().Append(histamine)]);
 
     /// <summary>
@@ -58,17 +58,30 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private bool LeavesMeatStateOpen(HistamineProfile? histamine, string canonicalName, string line)
     {
-        if (histamine is null or { Class: ToleranceClass.Avoid } || !IsRatedMeat(canonicalName))
+        if (histamine is null or { Class: ToleranceClass.Avoid })
         {
             return false;
         }
 
-        var states = MeatStates.In(line, canonicalName, OnlyDescribes);
         var inName = sighi.HistamineOfKeptMeat(canonicalName) is not null && line.IndexOf(canonicalName, StringComparison.OrdinalIgnoreCase) is >= 0 and var start
             ? [start..(start + canonicalName.Length)] : Array.Empty<Range>();
-        return states.Any(s => HistamineOfState(canonicalName, s.State) is null)
-            || MeatStates.LeavesOpen(line, canonicalName, [.. states.Select(s => s.At), .. inName], Named);
+        return RatedMeatsIn(canonicalName).Any(meat =>
+        {
+            var states = MeatStates.In(line, meat, OnlyDescribes, Named);
+            return states.Any(s => HistamineOfState(meat, s.State) is null)
+                || MeatStates.LeavesOpen(line, meat, [.. states.Select(s => s.At), .. inName], Named);
+        });
     }
+
+    /// <summary>The meats of a name that also says what they come with ("rindersteak mit knochen", "rinderragout und reis").</summary>
+    private IEnumerable<string> RatedMeatsIn(string canonicalName) =>
+        WhatTheMeatComesWith().Split(LeftOut().Replace(canonicalName, string.Empty)).Where(IsRatedMeat).DefaultIfEmpty(canonicalName).Where(IsRatedMeat);
+
+    [GeneratedRegex(@"\s+ohne\s.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeftOut();
+
+    [GeneratedRegex(@"\s+(?:mit|und|oder|sowie|samt|nebst|plus|in|im)\s+|\s*[+&/]\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WhatTheMeatComesWith();
 
     private bool IsRatedMeat(string canonicalName) =>
         traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Meat) && sighi.IsRatedMeat(OrganicApart(canonicalName));

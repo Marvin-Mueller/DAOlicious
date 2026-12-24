@@ -2278,6 +2278,15 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 1 l Frittier-Öl                         => - ; Peanut, GrassPollenFoods
 2 Wildgans-Eier                         => Egg ; -
 2 Eier von der Wildgans                 => Egg ; -
+200 g Wildganspastete                   => Meat ; -
+200 g Wildhasen-Pastete                 => Meat, MammalMeat ; -
+200 g Pastete von der Wildgans          => Meat ; -
+200 g Wildhasenterrine                  => Meat, MammalMeat ; -
+1 kg Wildhasenpfeffer                   => Meat, MammalMeat ; -
+500 g Wildganseintopf                   => Meat ; -
+150 g Wildgansleberwurst                => Meat ; MammalMeat, Pork
+1 Wildgans ein Stück                    => Meat ; -
+1 kg Frittier Fett                      => - ; Milk, Meat, MammalMeat, Pork, Peanut, GrassPollenFoods
 2 dl Rotweinsauce                       => Alcohol, Sulphites, Salicylates ; -
 Rinderragout (Weisswein-Sauce)          => Meat, MammalMeat, Alcohol, Sulphites, Salicylates ; -
 
