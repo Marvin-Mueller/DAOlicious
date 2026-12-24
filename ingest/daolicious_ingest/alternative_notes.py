@@ -41,18 +41,20 @@ _NOTE_WORD_RE = re.compile(
     r"|kann|können|geht|gehen|werden|wird|ist|sein|auch|ohne|mehr|weniger|optional\w{0,2}|nichts"
     r"|keine?[nrs]?|light|selbe[rn]|selbst|gemacht\w*|doppelte?|mengen?|geschmack|belieben|bedarf"
     r"|gestern|aufgewärmt|kontrolliert\w{0,2}|eigene[mnrs]?|fettgehalt|type?|vollkorn|halbfett"
-    r"|starke[mnr]?|hitze|personen|portionen|(?:gluten|laktose|lactose|zucker|alkohol)-|\S*temperatur|\S*qualität|\S*(?:lich|haltig)(?:e[mnrs]?)?"
+    r"|starke[mnr]?|hitze|personen|portionen|(?:gluten|laktose|lactose|zucker|alkohol)-"
+    r"|\S*temperatur|\S*qualität|\S*(?:lich|haltig)(?:e[mnrs]?)?"
 )
 # The word behind such a preposition belongs to it: "vom Vortag", "für Kinder".
 _PREPOSITIONS = frozenset({"ab", "am", "auf", "bei", "für", "von", "vom"})
 # Behind these a food may stand that nobody lists ("in Ghee gebraten", "aus Kamut", "als Kimchi").
 _MADE_OF = frozenset({"als", "aus", "in", "im"})
+# Only plain words: "in Sesamöl", "in Essig" and "als Milchpulver" bring a load of their own.
 _PLACE_OR_FORM_RE = re.compile(
-    r"dosen?|glas|gläsern?|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|\w*saft"
-    r"|\w*(?:scheiben|stücken?|stückchen|würfeln?|streifen|ringen?|spalten|hälften|form|schale"
-    r"|hülsen?|blättern?|kernen)|ganzen|voraus|\w*ofen|mixer|kühlschrank|tiefkühler|\w*anbau"
-    r"|region|garten|handel|haltung|vorrat|umgebung|\w*land|winter|sommer|herbst|frühling"
-    r"|ersatz|alternative|variante|option|\w*pulver|granulat|beilage|garnitur|dekoration|topping"
+    r"dosen?|glas|gläsern?|packung|beutel|tube|öl|olivenöl|rapsöl|sonnenblumenöl|wasser|lake|salz"
+    r"|saft|scheiben|stücken?|stückchen|würfeln?|streifen|ringen?|spalten|hälften|\w*form|schale"
+    r"|hülsen?|ganzen|voraus|(?:back)?ofen|mixer|kühlschrank|tiefkühler|anbau|region|garten|handel"
+    r"|haltung|vorrat|umgebung|\w*land|winter|sommer|herbst|frühling|ersatz|alternative|variante"
+    r"|option|pulver|granulat|beilage|garnitur|dekoration|topping"
 )
 PACK_OR_MEDIUM_RE = re.compile(
     r"(?:dose|glas|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|saft)", re.IGNORECASE
