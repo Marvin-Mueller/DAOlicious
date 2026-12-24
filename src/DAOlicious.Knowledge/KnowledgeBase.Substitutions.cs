@@ -42,7 +42,7 @@ public sealed partial class KnowledgeBase
         var sideBySide = SplitPowders(foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName));
 
         var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
-        var withDairy = WithDairyBeside(sideBySide, canonicalName, match, line);
+        var withDairy = WithDairyBeside(sideBySide, canonicalName, line);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries

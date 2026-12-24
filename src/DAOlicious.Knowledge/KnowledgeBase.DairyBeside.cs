@@ -12,10 +12,14 @@ public sealed partial class KnowledgeBase
     /// others in the dish, wherever they stand: oil for the ghee takes no milk out of the paneer. Only the foods of the
     /// name when the rest of the line adds none.
     /// </summary>
-    private List<LineFood> WithDairyBeside(List<LineFood> sideBySide, string canonicalName, TraitMatch match, string line)
+    private List<LineFood> WithDairyBeside(List<LineFood> sideBySide, string canonicalName, string line)
     {
         List<LineFood> foods = sideBySide.Count > 0 ? [.. sideBySide] : [new(canonicalName, canonicalName)];
-        var known = foods.SelectMany(f => traits.Match(f.Name).Entries).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+        // "mürbeteig mit butter" is one entry that stands for both.
+        var known = foods.SelectMany(f => traits.Match(f.Name).Entries)
+            .SelectMany(e => e.Key.Split(" mit ").SelectMany(p => traits.Match(p).Entries).Append(e))
+            .Select(e => e.Key)
+            .ToHashSet(StringComparer.Ordinal);
 
         // "Hüttenkäse (körniger Frischkäse)", "Joghurt (Skyr)": another name of the food in front of the bracket.
         foreach (Match bracket in OtherNameInBracket().Matches(line))
@@ -53,8 +57,6 @@ public sealed partial class KnowledgeBase
         {
             return traits.Match(part) is { HeadEntries: { Count: > 0 } heads }
                 && heads.Any(e => (e.Contains | e.MayContain).HasFlag(FoodTraits.Milk) || e.Lactose > LactoseLoad.None)
-                // The butter of "Blätterteig mit Butter" is no entry of the line: it belongs to the pastry, whose swap replaces it.
-                && heads.Any(e => match.Entries.Any(m => m.Key == e.Key))
                 && !heads.Any(e => known.Contains(e.Key));
         }
 
@@ -66,11 +68,13 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// A swap for a milk product that is none of the foods in the dish, because the line names it as an example
-    /// ("Raclettekäse, z. B. mit Camembert"): it leaves the milk and the lactose of the foods that are.
+    /// ("Raclette, z. B. Camembert"): it leaves the milk and the lactose of the foods that are.
     /// </summary>
     private Substitution? LeavingDairyOfTheName(Substitution? swap, TraitEntry source, List<LineFood> foods, TraitMatch match, string line)
     {
         if (swap?.Fixes is not { } fixes || !(fixes.Lactose || fixes.Traits.HasFlag(FoodTraits.Milk))
+            // "blätterteig mit butter" is one entry for both foods, so no single one has it.
+            || source.Key.Contains(" mit ", StringComparison.Ordinal)
             || foods.Exists(f => traits.Match(f.Name).Entries.Any(e => e.Key == source.Key || e.Alternatives.Any(a => a.ToDisplay == swap.ToDisplay))))
         {
             return swap;
