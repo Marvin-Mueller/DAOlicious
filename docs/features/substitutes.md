@@ -109,6 +109,25 @@ may change.
    Rejected: a pick per person (the dish is cooked once for the table) and a written variant
    per pick (a derived view already shows the substitute; writing stays on request, 15c).
 
+8. **A swap that changes only the dough or the coating keeps the food in its name.** "Glutenfrei
+   Paniertes" does not say what to buy, and the shopping list added up breaded cutlets and breaded onion rings.
+   `KnowledgeBase.NameWithFood` names it from the line at ingest: "Glutenfrei panierte Zwiebelringe",
+   "Schnitzel mit glutenfreier Panade" (the line says "Schnitzel, paniert"), "Glutenfreier Apfelkuchen". Other
+   languages put the food behind the translated name ("Gluten-free breaded pieces: Onion rings"), in
+   German when `names.json` does not know it, as the line itself is shown then; never in brackets, because the
+   adapted steps and the pantry cut a name there. The plain name stays for a food that names the grain
+   ("Dinkelkuchen"), several bakes, or a line whose coating is on a second food ("Salat mit panierten
+   Hähnchenstreifen"). The shown name may have lost that second food ("Reis, panierte Schnitzel" is shown as
+   "Reis"), so the raw line decides whether the coating is on the shown one (`CoatsShownFood`): only when every
+   other word is known to say how the food is cut or cooked; any unknown word may be the breaded food, and the
+   plain name stays. The load is that of the plain name; the shelf goes by `shelved_as`
+   ([data contract](../data-contract.md)). The check whether a person does not tolerate the substitute itself
+   (`VerdictRule.IsRefused`) reads the shown name, so what the food is *without* stays out of it ("Apfelkuchen
+   ohne Ei" gives "Glutenfreier Apfelkuchen"). A swap with a new name starts without experience and picks
+   (decision 4), and a written recipe version for the old name is no longer shown until one is written
+   for the new name: its key holds the substitute's name, as does the household's "stop using it", which moved
+   keys would lose.
+
 ## Consequences
 - 36b: one sheet component, `SwapTarget` gains an optional sheet trigger, texts in all
   locales, a sheet test in `e2e/tests/sheets.spec.ts` and a tap test on the phone profile.

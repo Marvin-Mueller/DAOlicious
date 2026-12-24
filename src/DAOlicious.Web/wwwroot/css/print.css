@@ -55,6 +55,8 @@
     .sheet.why-sheet {
         display: block !important;
         position: static;
+        max-height: none;
+        overflow: visible;
         padding: 0;
         background: none;
         /* A closed sheet waits below the screen as glass; on paper it would cover the lines after it. */

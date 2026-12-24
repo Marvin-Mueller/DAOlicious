@@ -1,4 +1,6 @@
 import { test, expect } from './fixtures';
+import { blankMapTiles } from './map-tiles';
+import { closeSheets, openSheet, popoverIds } from './open-sheet';
 import { schemes, seriousViolations } from './axe';
 
 // Accessibility gate (backlog `a11y-ci`, follows the a11y pass in #88): axe-core checks the
@@ -23,13 +25,6 @@ const pages = [
 // Every test only looks at its own page, so the CI parts can share this long file.
 test.describe.configure({ mode: 'parallel' });
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the layout that most people use; desktop adds CI time, not new rules.');
-
-// The market map loads its tiles from OpenStreetMap, which CI cannot rely on: answer every
-// tile request with a blank tile, so the page renders the same everywhere.
-const blankTile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
-async function blankMapTiles(page: import('@playwright/test').Page): Promise<void> {
-  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: blankTile }));
-}
 
 for (const scheme of schemes) {
   for (const path of pages) {
@@ -103,8 +98,7 @@ for (const scheme of schemes) {
         await expect(page.locator('#share')).toHaveCount(1);
       }
       await page.waitForLoadState('networkidle');
-      const ids = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('[popover]')].map(s => s.id).filter(id => id));
+      const ids = await popoverIds(page);
       expect(ids.length, `no sheet found on ${path}; drop the page from sheetPages`).toBeGreaterThan(0);
 
       // Sheets open in the top layer, above the floating bars, but axe's target-size rule does
@@ -114,17 +108,9 @@ for (const scheme of schemes) {
 
       const found: string[] = [];
       for (const id of ids) {
-        // A sheet inside another (a substitute inside its "why" sheet) opens after its parents.
-        await page.evaluate(sheetId => {
-          const chain: HTMLElement[] = [];
-          for (let el = document.getElementById(sheetId); el; el = el.parentElement?.closest<HTMLElement>('[popover]') ?? null) chain.unshift(el);
-          // A sheet inside a closed fold (verdict details, "Wie war's?") shows once the fold is open.
-          for (let d = chain[0]?.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
-          chain.forEach(el => { if (!el.matches(':popover-open')) el.showPopover(); });
-        }, id);
-        await expect(page.locator(`#${id}`)).toBeVisible();
+        await openSheet(page, id);
         found.push(...(await seriousViolations(page, `#${id}`)).map(v => `#${id} ${v}`));
-        await page.evaluate(() => document.querySelectorAll<HTMLElement>(':popover-open').forEach(el => el.hidePopover()));
+        await closeSheets(page);
       }
 
       expect(found).toEqual([]);
