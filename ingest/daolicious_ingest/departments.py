@@ -25,6 +25,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest.borrowed_names import fold_borrowed_name
 from daolicious_ingest.spellings import (
     fold_cured_fish_sauce,
     fold_fish_and_sauce,
@@ -108,7 +109,9 @@ def content_words(name: str | None) -> list[str]:
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
     written = fold_plant_gravlax(fold_fish_and_sauce(fold_flavoured_ice(fold_sausage(name or ""))))
     parts = (
-        fold_other_caviar(fold_fish_spice(fold_cured_fish_sauce(normalize(part))))
+        fold_borrowed_name(
+            fold_other_caviar(fold_fish_spice(fold_cured_fish_sauce(normalize(part))))
+        )
         for part in _BETWEEN_FOODS.split(written)
     )
     words = " ".join(parts).split(" ")

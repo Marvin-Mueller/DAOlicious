@@ -255,24 +255,44 @@ public class FishHistamineTests
     [InlineData("Forelle gravad Dillsauce")]
     [InlineData("Saibling graved Honig-Senf-Sauce")]
     [InlineData("Forelle graved Dill-Gewürz")]
+    [InlineData("Lachs - graved Dillsauce")]
+    [InlineData("Lachs – graved Dillsauce")]
+    [InlineData("Lachs - graved Dill-Gewürz")]
+    [InlineData("Lachs - gravad Senf-Dill-Sauce")]
+    [InlineData("Forelle - gravad Dillsauce")]
+    [InlineData("Lachs: graved Dillsauce")]
+    [InlineData("Lachs; graved Dillsauce")]
+    [InlineData("Lachs, graved Dillsauce")]
+    [InlineData("Lachs (graved Dillsauce)")]
+    [InlineData("Lachs (200 g) graved Dillsauce")]
+    [InlineData("Lachs-graved Dillsauce")]
+    [InlineData("Nudeln mit frischem Lachs graved Dillsauce")]
     public void CuredFishThatMayBeTheOnlyOne_CountsNextToItsSauce(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Sighi.HistamineOfFish(name)?.Class);
 
     [Theory]
     [InlineData("Lachs mit graved Dillsauce", "Lachs mit Gravlax-Dillsauce")]
     [InlineData("Lachs mit einer graved Dillsauce", "Lachs mit einer Gravlax-Dillsauce")]
+    [InlineData("Lachs mit frischem Graved Gewürz", "Lachs mit frischem Gravad-Gewürz")]
+    [InlineData("Lachs in frischer graved Gewürzmischung", "Lachs in frischer Gravad-Gewürzmischung")]
+    [InlineData("Lachs mit viel graved Gewürz", "Lachs mit viel Gravad-Gewürz")]
+    [InlineData("Lachs mit 2 EL graved Dillsauce", "Lachs mit 2 EL Gravlax-Dillsauce")]
     public void SauceNamedOnlyGraved_DoesNotCureTheFishInFront(string name, string sauce) =>
         Assert.Equal(Sighi.HistamineOfFish(sauce)?.Class, Sighi.HistamineOfFish(name)?.Class);
 
     [Theory]
+    [InlineData("Auberginen-Gravlax")]
     [InlineData("Karotten-Gravlax")]
     [InlineData("Möhrengravlax")]
+    [InlineData("Rübli-Gravlax")]
     public void VegetableCuredLikeSalmon_LeavesItsHistamineOpen(string name) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
 
     [Theory]
     [InlineData("Karotten-Gravlax - Senf")]
     [InlineData("Karotten-Gravlax mit Makrele")]
+    [InlineData("Auberginen-Gravlax - Senf")]
+    [InlineData("Auberginen-Gravlax mit Makrele")]
     public void PlantCuredLikeSalmon_DoesNotHideTheWarningOfTheRest(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
 
@@ -320,8 +340,31 @@ public class FishHistamineTests
     [InlineData("Senf-Blattsalat-Dressing")]
     [InlineData("Senf-Blattspinat-Sauce")]
     [InlineData("Senfkohlrabi-Sauce")]
+    [InlineData("Senfblätterteig-Sauce")]
     public void MustardNextToMustardGreensOrASauceWithout_KeepsItsRating(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    /// <summary>The parser drops this mustard from the name, so only the line still tells of it.</summary>
+    [Theory]
+    [InlineData("senfkohlsauce", "200 g Senfkohlsauce (mit Senf)")]
+    [InlineData("senfspinat-dip", "Senfspinat-Dip (mit Senf)")]
+    [InlineData("senfkohl-dressing", "Senfkohl-Dressing (Senf, Essig)")]
+    [InlineData("senfblättersauce", "Senfblättersauce (enthält Senf)")]
+    [InlineData("senfkohlsauce", "200 g Senfkohlsauce, mit Dijonsenf")]
+    [InlineData("senfkohlsauce", "Senfkohlsauce zum Braten und Senf")]
+    [InlineData("senfkohlsauce und reis", "Senfkohlsauce und Reis (mit Senf)")]
+    public void MustardOnlyTheLineNames_KeepsItsRating(string name, string line)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(name, line)?.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(name, line) & KnowledgeGap.Histamine);
+    }
+
+    [Theory]
+    [InlineData("Senfkohlsauce (ohne Senf)")]
+    [InlineData("Senfkohlsauce (mit Senfkohl)")]
+    [InlineData("Senfkohlsauce zum Braten und Grillen")]
+    public void MustardGreensAlone_StayOpenWhateverTheLineAdds(string line) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("senfkohlsauce", line));
 
     [Theory]
     [InlineData("Lachs gewürzt und gesalzene Butter", "Lachs und Butter")]

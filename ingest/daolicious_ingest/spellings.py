@@ -199,11 +199,13 @@ _CURED_FISH_SAUCE = (
     r"(?:(?P<sauce>saucen?|sossen?|dressings?)|gewuerz(?:e|mischung(?:en)?|zubereitung)?|beize)\b"
 )
 _CURED_FISH_SAUCE_RE = re.compile(_CURED_FISH_SAUCE)
-# Behind another food neither the fish nor its sauce nor what follows it says what is bought.
+# Behind another food neither the fish nor its sauce nor what follows it says what is bought,
+# except that it is frozen (``frozen_states`` in departments.json).
 _BESIDE_A_FOOD_RE = re.compile(
     rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}"
-    rf"|(?:mit|in|ohne)(?: \w+)? {_CURED_FISH_SAUCE}(?: .*)?)$"
+    rf"|(?:mit|in|ohne)(?: \w+)? {_CURED_FISH_SAUCE}(?P<rest> .*)?)$"
 )
+_FROZEN_RE = re.compile(r"\b(?:tk|\w*(?:tiefkuehl|tiefgekuehlt|gefroren|frozen)\w*)\b")
 # As written: "Graved Lachs Honig-Senf-Sauce" is the fish and its sauce, "Gravlax-Senf-Sauce" not.
 _FISH_AND_SAUCE_RE = re.compile(
     r"(?<!\w)(?P<fish>grav(?:ed|ad)?[\s-]?(?:lachs|lax)|beizlachs)\s+"
@@ -226,7 +228,7 @@ _PLANT_GRAVLAX_RE = re.compile(
 
 
 def fold_plant_gravlax(name: str) -> str:
-    """ "Tofu-Gravlax" as the tofu it is made of, the twin of PlantGravlax.cs."""
+    """ "Tofu-Gravlax" as the tofu it is made of, the twin of PlantGravlax.cs (carrots: BorrowedNames.cs)."""
     return _PLANT_GRAVLAX_RE.sub(r"\1", name)
 
 
@@ -241,7 +243,9 @@ def fold_fish_and_sauce(name: str) -> str:
 def fold_cured_fish_sauce(name: str) -> str:
     """The sauce or spice mix named after cured fish as "gravlaxsauce" or "gewuerz"; "dill fuer
     gravlax" and "lachs mit gravlaxsauce" keep only the food in front. ``name`` is normalized."""
-    food = _BESIDE_A_FOOD_RE.sub("", name)
+    food = _BESIDE_A_FOOD_RE.sub(
+        lambda m: "".join(f" {state}" for state in _FROZEN_RE.findall(m["rest"] or "")), name
+    )
     return _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", food)
 
 

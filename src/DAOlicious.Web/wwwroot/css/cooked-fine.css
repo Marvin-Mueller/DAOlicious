@@ -4,7 +4,8 @@
 .person-form:not(:has(input[name="avoid"][value="BirchPollenFoods"]:checked)) .cooked-fine__switch[data-trait="BirchPollenFoods"],
 .person-form:not(:has(input[name="avoid"][value="GrassPollenFoods"]:checked)) .cooked-fine__switch[data-trait="GrassPollenFoods"],
 .person-form:not(:has(input[name="avoid"][value="MugwortPollenFoods"]:checked)) .cooked-fine__switch[data-trait="MugwortPollenFoods"],
-.person-form:not(:has(input[name="avoid"][value="PollenFoods"]:checked, input[name="avoid"][value="BirchPollenFoods"]:checked, input[name="avoid"][value="GrassPollenFoods"]:checked, input[name="avoid"][value="MugwortPollenFoods"]:checked)) .cooked-fine {
+.person-form:not(:has(input[name="avoid"][value="RagweedPollenFoods"]:checked)) .cooked-fine__switch[data-trait="RagweedPollenFoods"],
+.person-form:not(:has(input[name="avoid"][value="PollenFoods"]:checked, input[name="avoid"][value="BirchPollenFoods"]:checked, input[name="avoid"][value="GrassPollenFoods"]:checked, input[name="avoid"][value="MugwortPollenFoods"]:checked, input[name="avoid"][value="RagweedPollenFoods"]:checked)) .cooked-fine {
     display: none;
 }
 

@@ -42,14 +42,22 @@ internal static partial class CuredFishSauces
     private static partial Regex LeftOut();
 
     /// <summary>
-    /// A word right in front that a bare "graved" can belong to: "Forelle graved Dillsauce" is cured trout and its
-    /// sauce. Behind "mit" or an article it belongs to the sauce. Any other word counts, so an unlisted fish and
-    /// "Lachs frisch graved" keep the stricter rating too.
+    /// Behind "mit" a bare "graved" belongs to the sauce, also with an article, a describing word or an amount in
+    /// between ("Lachs mit 2 EL frischer graved Dillsauce"). Behind any other word it is the state of the food in
+    /// front: "Forelle graved Dillsauce" and "Forelle - graved Dillsauce" are cured trout and its sauce. Only listed
+    /// words are looked past, so an unlisted fish and "Lachs frisch graved" keep the stricter rating too. So does
+    /// "Lachs auf graved Dillsauce": behind "auf", "an" and "zu" nothing rates the sauce as a food of its own.
     /// </summary>
     [GeneratedRegex(
-        @"(?<!\p{L})(?!(?:mit|ohne|in|im|an|am|auf|aus|zu[mr]?|f(?:ü|ue)r|und|oder|sowie|plus|samt|nebst|eine?[mnrs]?|de[mnrs]|die|das|etwas)\s)\p{L}+\s+\z",
+        @"(?<!\p{L})(?:mit|ohne|in|im|und|oder|sowie|plus|samt|nebst)"
+        + @"(?:\P{L}+(?:\p{L}+em|eine?[nrs]?|de[nrs]|die|das|etwas|viel|wenig|reichlich|k?g|[mcd]?l|[et]l|gramm|prisen?|becher|glas|p(?:ä|ae)ckchen"
+        + @"|(?:frisch|(?:haus|selbst)gemacht|gekauft|fertig|fein|grob|mild|scharf|s(?:ü|ue)(?:ß|ss)|w(?:ü|ue)rzig|cremig|kalt|warm|klassisch|schwedisch|vegan)(?:e[mnrs]?)?))*"
+        + @"\P{L}+\z",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex FoodInFront();
+    private static partial Regex SauceInFront();
+
+    [GeneratedRegex(@"\p{L}", RegexOptions.CultureInvariant)]
+    private static partial Regex Letter();
 
     /// <summary>The text with every such sauce and spice mix in its one spelling.</summary>
     public static string Respell(string text) => Name().Replace(text, m =>
@@ -63,7 +71,8 @@ internal static partial class CuredFishSauces
         Name().Replace(text, m => IsFishAndSauce(m, text) || IsStateOfTheFish(m, text) ? m.Value : $" {m.Groups["with"].Value} ");
 
     private static bool IsStateOfTheFish(Match name, string text) =>
-        name.Groups["state"] is { Success: true } state && state.Index == name.Index && FoodInFront().IsMatch(text[..name.Index]);
+        name.Groups["state"] is { Success: true } state && state.Index == name.Index
+        && text[..name.Index] is var front && Letter().IsMatch(front) && !SauceInFront().IsMatch(front);
 
     private static bool IsFishAndSauce(Match name, string text) =>
         name.Groups["apart"].Success && name.Groups["fish"].Success && name.Groups["sauce"].Success
