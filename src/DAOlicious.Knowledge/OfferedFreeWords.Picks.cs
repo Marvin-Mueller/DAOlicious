@@ -15,7 +15,7 @@ internal static partial class OfferedFreeWords
     /// </summary>
     public static IEnumerable<(string Name, string Line, bool MilkFree)> ReadingsPerPick(string canonicalName, string rawText)
     {
-        var picks = Math.Max(PicksIn(canonicalName), PicksIn(rawText));
+        var picks = NamesPicksAsFoods(canonicalName, rawText) ? 0 : Math.Max(PicksIn(canonicalName), PicksIn(rawText));
         return Enumerable.Range(0, picks).Select(i => (
             PicksIn(canonicalName) > 0 ? WithPick(canonicalName, i) : WithPickOfLine(canonicalName, rawText, i),
             WithPick(rawText, i),
@@ -26,10 +26,34 @@ internal static partial class OfferedFreeWords
     public static string WithoutKinds(string text) => Tidy(LeadingJoinerRegex().Replace(KindRegex().Replace(text, " "), string.Empty));
 
     /// <summary>
+    /// An alternative that is only a word, with the food it is said of: "alkoholfreier rotwein" for the "alkoholfreier" of
+    /// "alkoholfreier oder normaler rotwein", "milchfreies bier" for the "milchfrei" of "vegetarisches bier oder milchfrei", and
+    /// "rotwein, alkoholfrei" where no word tells the ending. With the name to look it up by, null for one that names its food.
+    /// </summary>
+    public static (string Name, string Text)? WithFoodOfTheLine(string alternative, string[] alternatives)
+    {
+        var place = Array.IndexOf(alternatives, alternative);
+        var named = WithoutKinds(alternative).Length > 0 ? null
+            : alternatives[place..].Concat(alternatives[..place].Reverse()).FirstOrDefault(a => WithoutKinds(a).Length > 0);
+        if (named is null)
+        {
+            return null;
+        }
+
+        var food = WithoutKinds(named);
+        var word = UninflectedRegex().IsMatch(alternative) ? alternative + AnyEndingRegex().Match(KindRegex().Match(named).Value).Value : alternative;
+        return UninflectedRegex().IsMatch(word) ? (food, $"{food}, {word}") : ($"{word} {food}", $"{word} {food}");
+    }
+
+    /// <summary>
     /// Whether a swap is one product. "Nussfreie", which "nussfreie oder vegane Würstchen" leaves as an alternative, is no food, and
     /// "Vegetarisches/veganes hack" is two of them.
     /// </summary>
     public static bool NamesOneKindAtMost(string food) => KindRegex().Count(food) < 2 && WithoutKinds(food).Length > 0;
+
+    private static bool NamesPicksAsFoods(string canonicalName, string rawText) =>
+        LoadAsFoodRegex().Matches(canonicalName).Any(food => PlainChoiceRegex().Matches(rawText)
+            .Any(choice => choice.Groups["pick"].Captures.Any(p => string.Equals(p.Value, food.Groups["load"].Value + "-", StringComparison.OrdinalIgnoreCase))));
 
     private static bool IsMilkFree(string text, int index) =>
         PlainChoiceRegex().Matches(text).Where(choice => IsOfOneFood(choice, text)).All(choice => MilkFreeRegex().IsMatch(WrittenPick(choice, index)));
@@ -62,17 +86,23 @@ internal static partial class OfferedFreeWords
 
     private static string PickOf(Match choice, int index) => MilkFreeRegex().Replace(WrittenPick(choice, index), "laktosefrei");
 
+    /// <summary>"Ohne Ei und Milch" and "ei- und milchfrei" as "eifrei und milchfrei", which the lists know also without a food in front.</summary>
+    private static string WithWholeWords(string pick) =>
+        SharedFreeRegex().Replace(
+            WithoutLoadRegex().IsMatch(pick) ? LoadOfWithoutRegex().Replace(pick, load => (load.Groups["egg"].Success ? "ei" : load.Groups["load"].Value) + "frei") : pick,
+            "${first}frei${end}");
+
     /// <summary>The kind with the end it shares with another one: "laktose-" with the last, the "vegan" of "glutenfreie Butter (oder vegan)" with the first.</summary>
     private static string WrittenPick(Match choice, int index)
     {
         var picks = choice.Groups["pick"].Captures;
         var pick = picks[Math.Min(index, picks.Count - 1)].Value;
-        return (pick[^1], choice.Groups["food"].Success && UninflectedRegex().IsMatch(pick)) switch
+        return WithWholeWords((pick[^1], choice.Groups["food"].Success && UninflectedRegex().IsMatch(pick)) switch
         {
             ('-', _) => $"{pick[..^1]}frei{EndingOf(picks[^1].Value)}",
             (_, true) => pick + AnyEndingRegex().Match(picks[0].Value).Value,
             _ => pick,
-        };
+        });
     }
 
     /// <summary>
@@ -106,8 +136,11 @@ internal static partial class OfferedFreeWords
     private const string FoodStem = "(?:milch|ei|nuss|soja|weizen)";
 
     /// <summary>A kind without a free-from word: "vegan oder <b>normal</b>", "vegan oder <b>nicht</b>", "vegan oder <b>ohne Laktose</b>", "vegan oder <b>laktosearm</b>".</summary>
-    private const string OtherKind = @"(?<!\p{L})(?:(?:normal|gewöhnlich|herkömmlich|konventionell|klassisch|tierisch|(?:la[ck]tose|gluten)(?:arm|reduziert))(?:e[mnrs]?)?|nicht(?:\s{1,3}" + FreeWord + @"|(?=\s{0,3}(?:[,;.)]|\z)))|ohne\s{1,3}(?:"
-        + NoFood + @"|milch|eier|ei))(?![\p{L}-])";
+    private const string OtherKind = @"(?<!\p{L})(?:(?:normal|gewöhnlich|herkömmlich|konventionell|klassisch|tierisch|(?:la[ck]tose|gluten)(?:arm|reduziert))(?:e[mnrs]?)?|nicht(?:\s{1,3}" + FreeWord + @"|(?=\s{0,3}(?:[,;.)]|\z)))|" + WithoutLoad + @")(?![\p{L}-])";
+
+    private const string Load = "(?:(?<egg>eiern?|ei)|(?<load>" + NoFood + "|milch))";
+
+    private const string WithoutLoad = @"ohne\s{1,3}" + Load + "(?:(?:" + And + @"|\s{0,3}/\s{0,3})(?:ohne\s{1,3})?" + Load + @"(?![\p{L}-])){0,3}";
 
     private const string PickJoiner =
         @"[\s,;(–-]{0,5}(?:(?:und\s{0,3}/\s{0,3})?(?<!\p{L})(?:oder|od?\.|bzw\.?|beziehungsweise|respektive|alternativ|ersatzweise|(?<bare>wahlweise))(?!\p{L})|/)[\s,:(–-]{0,5}(?:(?:zumindest|mindestens|wenigstens|nur|eben|sonst|zur\s+not|am\s+besten)\s{1,3})?" + Filler;
@@ -123,8 +156,22 @@ internal static partial class OfferedFreeWords
     [GeneratedRegex(@"(?:-|(?<=frei|vegan|isch|lich|felt|veggie|normal|ell|arm|iert)e[mnrs]?-?)\z", Options)]
     private static partial Regex InflectedRegex();
 
-    [GeneratedRegex(@"(?<!\p{L})(?:milch-?frei|ohne\s{1,3}milch(?!\p{L}))", Options)]
+    [GeneratedRegex(@"(?<!\p{L})milch-?frei", Options)]
     private static partial Regex MilkFreeRegex();
+
+    [GeneratedRegex(@"\A" + WithoutLoad + @"\z", Options)]
+    private static partial Regex WithoutLoadRegex();
+
+    [GeneratedRegex(@"(?:ohne\s{1,3})?(?<!\p{L})" + Load + @"(?!\p{L})", Options)]
+    private static partial Regex LoadOfWithoutRegex();
+
+    /// <summary>The "milch-" of "milch- und eifreie", with the end it shares.</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?<first>\p{L}+)-(?=" + And + @"(?:\p{L}+-" + And + @"){0,5}\p{L}+-?frei(?<end>e[mnrs]?)?(?!\p{L}))", Options)]
+    private static partial Regex SharedFreeRegex();
+
+    /// <summary>The parser reads "gluten- oder veganer Pizzateig" as "glutenteig oder veganer pizzateig", two foods with a rating each.</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?<load>" + NoFood + @")(?!-|frei|arm|reduziert)\p{L}", Options)]
+    private static partial Regex LoadAsFoodRegex();
 
     [GeneratedRegex(@"\A" + FoodStem + @"-\z", Options)]
     private static partial Regex FoodStemRegex();

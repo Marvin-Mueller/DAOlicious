@@ -71,7 +71,7 @@ public sealed class FreeWordChoiceTests
 
     [Theory]
     [InlineData("sahne", "Sahne, vegan und laktosefrei", FoodTraits.Milk)]
-    [InlineData("kekse", "Kekse, laktose- und glutenfrei", Gluten)]
+    [InlineData("kekse", "Kekse, laktose- und glutenfrei", FoodTraits.Gluten)]
     [InlineData("hack", "Hack, vegetarisch oder vegan", FoodTraits.Meat)]
     [InlineData("nudeln", "Nudeln ohne Ei/ohne Gluten", FoodTraits.Egg)]
     public void WhatEveryPickIsFreeOf_IsGone(string name, string line, FoodTraits gone)
@@ -247,6 +247,81 @@ public sealed class FreeWordChoiceTests
     [Fact]
     public void MilkFreeKind_LeavesTheMilkOfAnotherFood() =>
         Assert.True(Knowledge.LookupProfile("vegan butter und sahne", "Butter, vegan oder milchfrei, und Sahne")!.Contains.HasFlag(FoodTraits.Milk));
+
+    /// <summary>The kind without a histamine problem says nothing about the swap that solves it for the other one.</summary>
+    [Fact]
+    public void SwapThatEveryKindOffers_StillSolvesTheHistamine()
+    {
+        const string List = """
+            [{"name": "Gluten", "canonical_name": "gluten", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false}]
+            """;
+        var knowledge = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(List, "[]"));
+
+        var swaps = knowledge.FindAll("gluten- oder vegane nudeln", "gluten- oder vegane Nudeln", CookingContext.Any);
+
+        Assert.Equal(ToleranceClass.Uncertain, knowledge.LookupProfile("gluten- oder vegane nudeln", "gluten- oder vegane Nudeln")!.Histamine.Class);
+        Assert.Contains(swaps, s => s.ToDisplay == "Glutenfreie Nudeln" && s.Fixes!.Histamine);
+    }
+
+    /// <summary>"Alkoholfreier" is a kind of the wine behind the choice, and solves what its word frees.</summary>
+    [Theory]
+    [InlineData("alkoholfreier oder normaler rotwein", "100 ml alkoholfreier oder normaler Rotwein", "Alkoholfreier rotwein")]
+    [InlineData("alkoholfreier oder normaler sekt", "alkoholfreier oder normaler Sekt", "Alkoholfreier sekt")]
+    [InlineData("alkoholfreies oder normales bier", "alkoholfreies oder normales Bier", "Alkoholfreies bier")]
+    [InlineData("rotwein oder alkoholfrei", "Rotwein oder alkoholfrei", "Rotwein, alkoholfrei")]
+    public void AlcoholFreePick_SolvesTheAlcohol(string name, string line, string pick)
+    {
+        var swap = Assert.Single(Knowledge.FindAll(name, line, CookingContext.Any), s => s.ToDisplay == pick && !s.LabelCheck);
+
+        Assert.True(swap.Fixes!.Traits.HasFlag(FoodTraits.Alcohol), line);
+        Assert.False(swap.Fixes.Brings?.AnyTraits.HasFlag(FoodTraits.Alcohol) ?? false, line);
+    }
+
+    [Theory]
+    [InlineData("mayonnaise", "Mayonnaise, vegan oder ohne Ei", FoodTraits.Egg)]
+    [InlineData("mayonnaise", "Mayonnaise, vegan oder ohne Eier und Milch", FoodTraits.Egg | FoodTraits.Milk)]
+    [InlineData("pfannkuchen", "Pfannkuchen, vegan oder ohne Ei", FoodTraits.Egg)]
+    [InlineData("kekse", "200 g Kekse, vegan oder milch- und eifrei", FoodTraits.Egg | FoodTraits.Milk)]
+    [InlineData("kekse", "200 g Kekse, vegan oder ei- und milchfrei", FoodTraits.Egg | FoodTraits.Milk)]
+    [InlineData("kuchen", "Kuchen, vegan oder milch- und eifrei", FoodTraits.Egg | FoodTraits.Milk)]
+    [InlineData("schokolade", "Schokolade, vegan oder milch- und nussfrei", FoodTraits.Milk)]
+    public void WhatTheOtherKindIsFreeOf_IsNotContained(string name, string line, FoodTraits absent) =>
+        Assert.Equal(FoodTraits.None, Knowledge.LookupProfile(name, line)!.Contains & absent);
+
+    [Fact]
+    public void KindFreeOfMilkAndEgg_HasNoLactose() =>
+        Assert.Equal(LactoseLoad.None, Knowledge.LookupProfile("kekse", "Kekse, vegan oder milch- und eifrei")!.Lactose.Load);
+
+    /// <summary>The parser completes the first word to a food of its own, so the vegan pick keeps its own rating.</summary>
+    [Theory]
+    [InlineData("glutenteig oder veganer pizzateig", "gluten- oder veganer Pizzateig", "Veganer pizzateig")]
+    [InlineData("laktoseteig oder veganer pizzateig", "laktose- oder veganer Pizzateig", "Veganer pizzateig")]
+    [InlineData("glutenkäse oder veganer frischkäse", "gluten- oder veganer Frischkäse", "Veganer frischkäse")]
+    public void PickTheParserMadeAFood_IsReadOnce(string name, string line, string pick)
+    {
+        var swap = Assert.Single(Knowledge.FindAll(name, line, CookingContext.Any), s => s.ToDisplay == pick);
+
+        Assert.Equal(FoodTraits.None, (swap.Fixes!.Brings?.AnyTraits ?? FoodTraits.None) & (FoodTraits.Egg | FoodTraits.Milk));
+    }
+
+    [Theory]
+    [InlineData("hackfleisch", "500 g Hackfleisch, vegan oder normal")]
+    [InlineData("hackfleisch", "500 g Hackfleisch, vegan oder glutenfrei")]
+    [InlineData("veganes oder normales hackfleisch", "500 g veganes oder normales Hackfleisch")]
+    public void MeatOfOneKind_IsTheAnimalOfTheTitle(string name, string line)
+    {
+        var recipe = Knowledge.ForTitle("Hähnchen-Curry")!;
+
+        var profile = recipe.LookupProfile(name, line)!;
+
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Meat), line);
+        Assert.False(profile.ToLoad().AnyTraits.HasFlag(FoodTraits.Pork), line);
+        Assert.DoesNotContain(recipe.FindAll(name, line, CookingContext.Any), s => s.LabelCheck && s.Fixes!.Traits.HasFlag(FoodTraits.Pork));
+    }
+
+    [Fact]
+    public void LabelCheckWithNothingToCheck_IsNotOffered() =>
+        Assert.DoesNotContain(Knowledge.FindAll("glutenfreies oder normales mehl", "glutenfreies oder normales Mehl", CookingContext.Any), s => s.LabelCheck);
 
     [Theory]
     [InlineData("vegan, ")]

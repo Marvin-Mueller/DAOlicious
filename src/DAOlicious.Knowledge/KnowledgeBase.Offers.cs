@@ -66,6 +66,21 @@ public sealed partial class KnowledgeBase
             : whole;
     }
 
+    /// <summary>
+    /// Whether the title of the recipe names the animal of the line (<see cref="TraitMatcher.SettlesByTitle"/>). "Hackfleisch,
+    /// vegan oder normal" leaves the meat to one of its kinds, so every kind with meat in it has to be open.
+    /// </summary>
+    internal bool SettlesByTitle(string canonicalName, string rawText)
+    {
+        if (traits.SettlesByTitle(canonicalName, rawText))
+        {
+            return true;
+        }
+
+        List<Reading> withMeat = [.. ReadingsOf(canonicalName, rawText).Where(r => r.IsKind && ProfileOf(r) is { } p && p.ToLoad().AnyTraits.HasFlag(FoodTraits.Meat))];
+        return withMeat.Count > 0 && withMeat.TrueForAll(r => traits.SettlesByTitle(r.Name, r.Line));
+    }
+
     private KnowledgeGap GapOf(Reading reading)
     {
         var ((name, line), choice, alternatives) = WithoutOffers(reading);
@@ -151,10 +166,10 @@ public sealed partial class KnowledgeBase
         }
 
         // The label tells of every product in the line, but takes nothing away that is certainly in one of them.
-        Substitution OfEveryLabel(Substitution check)
+        Substitution? OfEveryLabel(Substitution check)
         {
             var load = readings.Select(r => r.Profile?.ToLoad() ?? IngredientLoad.Harmless).Aggregate((a, b) => a.Combine(b));
-            return check with { Fixes = check.Fixes! with { Traits = load.MayContain } };
+            return load.MayContain == FoodTraits.None ? null : check with { Fixes = check.Fixes! with { Traits = load.MayContain } };
         }
 
         // "Glutenfreie Nudeln" may be a swap and a product to check. The check goes when the swap solves as much, and else it is
@@ -162,7 +177,8 @@ public sealed partial class KnowledgeBase
         Substitution? BesideItsProduct(Substitution swap)
         {
             var product = swap.LabelCheck ? settled.Find(s => !s.LabelCheck && IsNamedLike(s, swap)) : null;
-            var solvesAsMuch = product is not null && (swap.Fixes!.Traits & ~(product.Fixes?.Traits ?? ~FoodTraits.None)) == FoodTraits.None;
+            var solved = (product?.Fixes?.Traits ?? ~FoodTraits.None) & ~(product?.Fixes?.Brings?.AnyTraits ?? FoodTraits.None);
+            var solvesAsMuch = product is not null && (swap.Fixes!.Traits & ~solved) == FoodTraits.None;
             return (product, solvesAsMuch) switch
             {
                 (null, _) => swap,
@@ -181,7 +197,7 @@ public sealed partial class KnowledgeBase
             var load = profile?.ToLoad() ?? IngredientLoad.Harmless;
             var left = fixes with
             {
-                Histamine = fixes.Histamine && (twin?.Histamine ?? (load.Histamine == ToleranceClass.WellTolerated)),
+                Histamine = fixes.Histamine && (twin is { Histamine: true } || load.Histamine == ToleranceClass.WellTolerated),
                 Lactose = fixes.Lactose && (twin is { Lactose: true } || load.Lactose == LactoseLoad.None),
                 Traits = fixes.Traits & ((twin?.Traits ?? FoodTraits.None) | ~load.AnyTraits),
                 Brings = twin?.Brings is { } more ? more.Combine(fixes.Brings ?? IngredientLoad.Harmless) : fixes.Brings,
