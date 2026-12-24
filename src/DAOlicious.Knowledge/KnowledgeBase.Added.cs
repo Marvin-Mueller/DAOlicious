@@ -190,36 +190,9 @@ public sealed partial class KnowledgeBase
         }
 
         var preparation = string.Join(' ', words);
-        if (WorkedInto().Match(food) is { Success: true } into)
+        if ((FoodsWorkedInto(text, food, preparation) ?? FoodsWithoutCircumstance(text, food, words)) is { } apart)
         {
-            var result = into.Groups["what"].Value;
-            if (IsUnknownDish(result))
-            {
-                return [text];
-            }
-
-            return [.. FoodsWithPreparation($"{food[..into.Index]} {preparation}".TrimEnd()),
-                .. !Shape().IsMatch(result) && NamesKnownFood(result) ? FoodsWithPreparation($"{result} {preparation}".TrimEnd()) : []];
-        }
-
-        if (Circumstance().Match(food) is { Success: true } said)
-        {
-            var (inFront, what) = (food[..said.Index], said.Groups["what"].Value);
-            var isFood = NamesKnownFood(what);
-            if (KitchenTools.IsOnly(inFront))
-            {
-                return isFood ? FoodsWithPreparation($"{what} {preparation}".TrimEnd()) : [];
-            }
-
-            if (IsUnknownDish(what) || CuringMedium().IsMatch(said.Value) || (words.Any(PreparationWords.ChangesTheFood) && !KeepsTheFood().IsMatch(said.Value)))
-            {
-                return [text];
-            }
-
-            if (words.Count > 0 && !isFood && !FoodInMedium.EndsWithPack(food))
-            {
-                return FoodsWithPreparation($"{inFront} {preparation}");
-            }
+            return apart;
         }
 
         if (words.Count == 0)
@@ -235,6 +208,46 @@ public sealed partial class KnowledgeBase
         // "rindfleisch gehackt" has a rating of its own, "butter weich gekocht" has none but the one of butter.
         var whole = $"{food} {preparation}";
         return [HistaminesIn(whole).IsOpen ? food : whole];
+    }
+
+    /// <summary>The foods on both sides of a "zu"; null when the text has none.</summary>
+    private IReadOnlyList<string>? FoodsWorkedInto(string text, string food, string preparation)
+    {
+        if (WorkedInto().Match(food) is not { Success: true } into)
+        {
+            return null;
+        }
+
+        var result = into.Groups["what"].Value;
+        return IsUnknownDish(result)
+            ? [text]
+            : [.. FoodsWithPreparation($"{food[..into.Index]} {preparation}".TrimEnd()),
+                .. !Shape().IsMatch(result) && NamesKnownFood(result) ? FoodsWithPreparation($"{result} {preparation}".TrimEnd()) : []];
+    }
+
+    /// <summary>The foods without the last thing said about where, how long or how hot; null when there is none to take off.</summary>
+    private IReadOnlyList<string>? FoodsWithoutCircumstance(string text, string food, IReadOnlyList<string> words)
+    {
+        if (Circumstance().Match(food) is not { Success: true } said)
+        {
+            return null;
+        }
+
+        var (inFront, what, preparation) = (food[..said.Index], said.Groups["what"].Value, string.Join(' ', words));
+        var isFood = NamesKnownFood(what);
+        if (KitchenTools.IsOnly(inFront))
+        {
+            return isFood ? FoodsWithPreparation($"{what} {preparation}".TrimEnd()) : [];
+        }
+
+        var changesTheFood = CuringMedium().IsMatch(said.Value) || (words.Any(PreparationWords.ChangesTheFood) && !KeepsTheFood().IsMatch(said.Value));
+        var comesOff = words.Count > 0 && !isFood && !FoodInMedium.EndsWithPack(food);
+        return (StaysWhole: changesTheFood || IsUnknownDish(what), comesOff) switch
+        {
+            (true, _) => [text],
+            (_, true) => FoodsWithPreparation($"{inFront} {preparation}"),
+            _ => null,
+        };
     }
 
     /// <summary>A dish or sausage no list knows ("rotweinsauce", "knacker") may hold anything, so the text around it stays whole and leaves the line open.</summary>
