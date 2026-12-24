@@ -42,7 +42,7 @@
 .topbar__me:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .topbar__me[aria-current] .icon,
 .topbar__me[aria-current] .avatar { color: var(--color-on-accent); background: var(--color-accent); }
-.topbar__me[aria-current] .avatar:has(.avatar__photo) { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent); }
+.topbar__me[aria-current] .avatar:has(.avatar__photo) { box-shadow: var(--ring) var(--color-bg), var(--ring-outer) var(--color-accent); }
 
 /* Overview: short rows that open a page each; two columns on wide screens. */
 .settings { max-width: var(--content-max); }

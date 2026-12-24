@@ -76,6 +76,7 @@
     --tracking-display: -0.01em;
 
     /* ---- Spacing (4px grid). Never use other spacings. ------------------ */
+    --space-half: 0.125rem; /* 2: two lines of one thing, never between things */
     --space-1:  0.25rem;   /*  4 */
     --space-2:  0.5rem;    /*  8 */
     --space-3:  0.75rem;   /* 12 */
@@ -119,7 +120,12 @@
     --dur-bloom: 1.4s;     /* the logo's petals opening */
     --dur-egg: 2.6s;       /* the basket crossing the screen */
     --dur-pulse: 1.6s;     /* a loading placeholder breathing slowly while something loads */
+    --dur-sweep: 1.4s;     /* a line sweeping past while the app works on something */
     --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
+    --busy-wait: 300ms;    /* an answer faster than this shows no busy state */
+    --toast-stay: 3.5s;    /* how long a toast can be read; a warning and one with a button stay longer */
+    --toast-stay-warn: 7s;
+    --toast-stay-action: 10s;
     --nav-wait: 500ms;     /* longest a page transition waits for the next page, then it is skipped */
 
     /* ---- Layers (z-index). Never use other numbers above 2; 1 and 2 stay local. ---- */
@@ -213,6 +219,11 @@
     --color-control-on:  light-dark(#FFFFFF, #3D3832);  /* selected segment, sits on surface-2 */
     --color-switch-off:  light-dark(#958A79, #776E62);  /* switch track when off, >= 3:1 against bg */
     --color-knob:        #FFFFFF;  /* switch knob, same in both themes (like iOS) */
+    /* Rings: only the shape, the place adds the colour (`var(--ring) var(--color-bg)`). */
+    --ring-line:  0 0 0 1px;     /* a hairline around something on a photo or on glass */
+    --ring:       0 0 0 2px;     /* chosen, or the gap in the page colour around an avatar */
+    --ring-outer: 0 0 0 4px;     /* the ring outside that gap, the soft glow of a focused field */
+    --ring-dim:   0 0 0 100vmax; /* dims everything around a spotlight */
     --shadow-control:    0 1px 3px rgba(0, 0, 0, 0.18); /* selected segment, switch knob */
     --shadow-bar:        0 1px 0 var(--color-line);
     --shadow-float:      0 6px 24px light-dark(rgba(40, 30, 15, 0.16), rgba(0, 0, 0, 0.45)); /* toast floating above content */
@@ -318,7 +329,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-tick: 0ms; --dur-page: 0ms; --dur-pulse: 0ms; --dur-liquid: 0ms; --dur-dice: 0ms; --dur-bloom: 0ms; --dur-egg: 0ms; }
+    :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-tick: 0ms; --dur-page: 0ms; --dur-pulse: 0ms; --dur-sweep: 0ms; --dur-liquid: 0ms; --dur-dice: 0ms; --dur-bloom: 0ms; --dur-egg: 0ms; }
 }
 
 /* Glass turns solid for people who asked for less transparency (ADR 0077); var(--color-bg)
