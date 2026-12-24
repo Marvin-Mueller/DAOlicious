@@ -1,0 +1,124 @@
+using System.Net;
+using System.Text.Json;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>The versions of a missed dish on the recipe page (docs/features/bring-back.md).</summary>
+public sealed class ComebackPageTests : IDisposable
+{
+    private const string Page = "/recipe/lasagne";
+    private const string Offer = "data-comeback-offer";
+    private static readonly ComebackDish Improved =
+        new ComebackDish("Lasagne").Next(new(0, new DateOnly(2026, 12, 20), "Lasagne eins", ["1 Zucchini"], ["Backen."], Missing: ["colour"]));
+
+    private readonly TestDataDir _dir = new("dao-comeback-");
+    private readonly FakeRecipeQuery _query = new();
+    private readonly FakeRecipeImporter _importer = new();
+    private readonly PageFactory _factory;
+    private readonly HttpClient _client;
+
+    public ComebackPageTests()
+    {
+        var people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        _ = people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
+        _query.Setup("lasagne", new RecipeDetail(
+            "lasagne", "Lasagne", "manual", Verdict.Red, true,
+            [new("2 Tomaten", "tomate", 2, null, "Defining")],
+            [new("Tomate", "defining", "Avoid", [], false, "None", null, CanonicalName: "tomate")],
+            ["Schichten."], Origin: "generated"));
+        _factory = new PageFactory(_query, _importer, people);
+        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    private RecipeExtrasStore Extras => _factory.Services.GetRequiredService<RecipeExtrasStore>();
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _factory.Dispose();
+        _dir.Dispose();
+    }
+
+    private async Task<string> PageAsync() => WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(Page, UriKind.Relative)));
+
+    private async Task<string> SavedDraftAsync(string action, params (string Name, string Value)[] fields)
+    {
+        using var answer = await _client.PostFormAsync(Page, action, fields.Select(f => KeyValuePair.Create(f.Name, f.Value)));
+        var status = answer.Headers.Location!.OriginalString;
+        Assert.StartsWith("/import/status/", status, StringComparison.Ordinal);
+        _ = await _factory.Services.GetRequiredService<IImportJobScheduler>().WaitForCompletionAsync(Guid.Parse(status.Split('/')[^1]), CancellationToken.None);
+        return Assert.Single(_importer.DraftCalls);
+    }
+
+    [Fact]
+    public async Task ARedVersion_OffersItsNextVersion_NotAnotherNewDish()
+    {
+        Assert.Contains(Offer, await PageAsync(), StringComparison.Ordinal);
+
+        Extras.SetComeback("lasagne", Improved);
+        var page = await PageAsync();
+
+        Assert.DoesNotContain(Offer, page, StringComparison.Ordinal);
+        Assert.Contains("Nächste Version", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("wird deshalb ein eigenes Rezept", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task BringingBack_ReplacesTheRecipe()
+    {
+        Extras.SetComeback("lasagne", Improved);
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+
+        var draft = await SavedDraftAsync(ComebackEndpoints.AgainPath, ("recipeId", "lasagne"), ("number", "1"));
+
+        using var json = JsonDocument.Parse(await File.ReadAllTextAsync(draft));
+        Assert.Equal("lasagne", json.RootElement.GetProperty("id").GetString());
+        Assert.Equal(3, Extras.Get("lasagne").Comeback!.Current);
+    }
+
+    [Fact]
+    public async Task BringingBack_ARecipeAnotherHouseholdHasToo_MakesARecipeOfItsOwn()
+    {
+        Extras.SetComeback("lasagne", Improved);
+        _ = _query.Shared.Add("lasagne");
+        Assert.Contains("wird deshalb ein eigenes Rezept", await PageAsync(), StringComparison.Ordinal);
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "eigen-2"));
+
+        var draft = await SavedDraftAsync(ComebackEndpoints.AgainPath, ("recipeId", "lasagne"), ("number", "1"));
+
+        using var json = JsonDocument.Parse(await File.ReadAllTextAsync(draft));
+        Assert.Equal("", json.RootElement.GetProperty("id").GetString());
+        Assert.Equal(2, Extras.Get("lasagne").Comeback!.Current);
+        var own = Extras.Get("eigen-2").Comeback!;
+        Assert.Equal(["Lasagne eins", "Lasagne"], own.Earlier!.Select(v => v.Title));
+    }
+
+    private sealed class PageFactory(IRecipeQuery query, IRecipeImporter importer, ProfileStore people) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            _ = builder.ConfigureAppConfiguration((_, config) =>
+                config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
+            _ = builder.UseSetting("Daolicious:ProfilesPath", people.FilePath);
+            _ = builder.UseSetting("DAOLICIOUS_LLM_FIXTURE", "answer.json");
+            _ = builder.ConfigureServices(services =>
+            {
+                _ = services.RemoveAll<IRecipeQuery>();
+                _ = services.AddSingleton(query);
+                _ = services.RemoveAll<IRecipeImporter>();
+                _ = services.AddSingleton(importer);
+            });
+        }
+    }
+}

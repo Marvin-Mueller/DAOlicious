@@ -112,6 +112,22 @@ public sealed class ComebackTests : IDisposable
     }
 
     [Fact]
+    public void Settle_CarriesTheVersionsToARecipeOfItsOwn_WhenAnotherHouseholdHasTheOldOne()
+    {
+        var store = new DraftStore(_root, _time);
+        var id = Drafted(store, new ComebackDraft("Lasagne", "eigen-1", Text("asked", "texture")));
+
+        store.SettleComeback(id, Text("v2"), new ComebackDish("Lasagne").Next(Text("v1", "colour")));
+
+        var saved = store.Comeback(id)!;
+        Assert.Null(saved.RecipeId);
+        Assert.Equal(3, saved.Continues!.Current);
+        Assert.Equal(["v1", "v2"], saved.Continues.Earlier!.Select(v => v.Title));
+        Assert.Equal(["texture"], saved.Continues.Earlier![1].Missing!);
+        Assert.DoesNotContain("eigen-1", File.ReadAllText(store.DraftFileOf(id)), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Extras_KeepTheDishAcrossARestart()
     {
         var path = Path.Combine(Directory.CreateDirectory(_root).FullName, RecipeExtrasStore.FileName);
