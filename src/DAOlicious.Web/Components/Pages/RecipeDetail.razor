@@ -154,6 +154,8 @@ else
             </SettingsSheet>
         </section>
 
+        <RecipeVoices RecipeId="@_recipe.Id" Voices="@(_extras.Voices ?? [])" Names="Extras.VoiceNames()" Result="@VoiceResult" />
+
         @* Taste is a second axis (ADR 0006): its own quiet box, never part of the traffic light. *@
         @if (_tastes.Count > 0)
         {

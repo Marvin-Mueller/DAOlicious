@@ -315,15 +315,15 @@
             ? document.getElementById(e.target.dataset.submitVia) : null;
         if (via instanceof HTMLButtonElement && via.form) via.form.requestSubmit(via);
         const input = e.target instanceof HTMLInputElement && e.target.files?.length ? e.target : null;
-        const upload = input?.closest('form[data-upload]');
-        if (!upload) return;
+        if (!input) return;
         if (input.hasAttribute('data-resize') && window.DataTransfer) {
             input.closest('label')?.setAttribute('aria-busy', 'true'); // the form itself is marked on submit
             const files = new DataTransfer();
             for (const file of input.files) files.items.add(await shrink(file, Number(input.dataset.resize) || maxSide));
             input.files = files.files;
+            input.closest('label')?.removeAttribute('aria-busy');
         }
-        upload.requestSubmit();
+        input.closest('form[data-upload]')?.requestSubmit();
     });
 
     // Sharing a text field's content: the system share sheet (WhatsApp, Messages, Mail, ...)

@@ -43,7 +43,7 @@ public partial class RecipeDetail
     /// in-place post must not show them again or reopen their sheet.
     /// </summary>
     internal static readonly string[] DoneParams =
-        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam, RecipeVoiceEndpoints.Param];
 
     /// <summary>"?original=1": show the German original instead of a stored translation.</summary>
     [SupplyParameterFromQuery(Name = "original")]
@@ -54,6 +54,10 @@ public partial class RecipeDetail
     /// <summary>"?media=&lt;code&gt;": a photo or video could not be added (RecipeMediaEndpoints).</summary>
     [SupplyParameterFromQuery(Name = "media")]
     private string? MediaProblem { get; set; }
+
+    /// <summary>"?voice=&lt;code&gt;": how adding a recording went (RecipeVoiceEndpoints).</summary>
+    [SupplyParameterFromQuery(Name = RecipeVoiceEndpoints.Param)]
+    private string? VoiceResult { get; set; }
 
     private ActiveAudience _audience = null!;
     private List<RecipePeopleLabel.Person> _perPerson = [];
@@ -278,6 +282,7 @@ public partial class RecipeDetail
             HasOwn = _own is not null,
             HasNote = !string.IsNullOrEmpty(_extras.Note),
             CanAddPhoto = _extras.PhotoCount < RecipePhotoStore.MaxPerRecipe,
+            CanAddVoice = (_extras.Voices?.Count ?? 0) < RecipeVoiceStore.MaxPerRecipe,
             CanAddVideo = (_extras.Videos?.Count ?? 0) < RecipeVideo.MaxPerRecipe,
             SourceUrl = HasSource ? _recipe.SourceUrl : null,
             // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">

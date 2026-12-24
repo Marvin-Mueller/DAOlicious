@@ -61,10 +61,11 @@ if [ -d "$WORK/households" ]; then
             [ -f "$DATA_DIR/households/$id/$name" ] && cp "$DATA_DIR/households/$id/$name" "$BACKUP_DIR/households-$id-$name.$STAMP"
             mv "$f" "$DATA_DIR/households/$id/$name"
         done
-        if [ -d "$dir/person-photos" ]; then
-            mkdir -p "$DATA_DIR/households/$id/person-photos"
-            cp -R "$dir/person-photos/." "$DATA_DIR/households/$id/person-photos/"
-        fi
+        for files in person-photos recipe-voices; do
+            [ -d "$dir/$files" ] || continue
+            mkdir -p "$DATA_DIR/households/$id/$files"
+            cp -R "$dir/$files/." "$DATA_DIR/households/$id/$files/"
+        done
     done
 fi
 
@@ -74,8 +75,8 @@ if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ];
     mv "$WORK/ops/feedback.jsonl" "$DATA_DIR/ops/feedback.jsonl"
 fi
 
-# Own photos cannot be fetched again: always restore them (add missing ones).
-for photos in recipe-photos person-photos; do
+# Own photos and voice recordings cannot be fetched again: always restore them (add missing ones).
+for photos in recipe-photos person-photos recipe-voices; do
     if [ -d "$WORK/$photos" ]; then
         mkdir -p "$DATA_DIR/$photos"
         cp -R "$WORK/$photos/." "$DATA_DIR/$photos/"
