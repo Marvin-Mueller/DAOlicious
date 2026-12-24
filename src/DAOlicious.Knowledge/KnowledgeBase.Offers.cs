@@ -16,13 +16,14 @@ public sealed partial class KnowledgeBase
     {
         var line = rawText ?? string.Empty;
         var name = WithAndOr(canonicalName, line);
-        var readings = ReadingsOfOffers(name, line);
+        var offers = ReadingsOfOffers(name, line);
+        List<(string Name, string Line)> readings = [.. offers, .. offers.SelectMany(r => OfferedFreeWords.ReadingsPerPick(r.Name, r.Line)).Distinct()];
         // "tomaten und/oder reis" is looked up by its last food as long as nothing splits it. Both may be in the dish.
         return name.Contains(AndOr, StringComparison.Ordinal) ? [.. readings, .. readings.Select(r => WithAndOrAs(" und ", r))] : readings;
     }
 
     /// <summary>
-    /// The readings that tell what is unknown. "und/oder" opens no gap that a plain "oder" has not, which already tells two
+    /// The readings that tell what is unknown, which no free-from word changes. "und/oder" opens no gap that a plain "oder" has not, which already tells two
     /// states of one food ("rote und/oder orange Paprika") from two foods.
     /// </summary>
     private static IEnumerable<(string Name, string Line)> ReadingsForGap(string canonicalName, string? rawText)
@@ -31,11 +32,8 @@ public sealed partial class KnowledgeBase
         return ReadingsOfOffers(WithAndOr(canonicalName, line), line).Select(r => WithAndOrAs(" oder ", r));
     }
 
-    private static List<(string Name, string Line)> ReadingsOfOffers(string name, string line)
-    {
-        List<(string Name, string Line)> readings = [(name, line), .. OfferedFreeWords.OtherReadings(AddingWords.Respell(name), line).Distinct()];
-        return [.. readings, .. readings.SelectMany(r => OfferedFreeWords.ReadingsPerPick(r.Name, r.Line)).Distinct()];
-    }
+    private static List<(string Name, string Line)> ReadingsOfOffers(string name, string line) =>
+        [(name, line), .. OfferedFreeWords.OtherReadings(AddingWords.Respell(name), line).Distinct()];
 
     private static (string Name, string Line) WithAndOrAs(string joiner, (string Name, string Line) reading) =>
         reading.Name.Contains(AndOr, StringComparison.Ordinal)
@@ -106,8 +104,11 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private static IReadOnlyList<Substitution> SettlingEveryReading(IReadOnlyList<(IntoleranceProfile? Profile, IReadOnlyList<Substitution> Swaps)> readings)
     {
+        // A kind that is a swap of its own ("laktosefreie Brühe") is no product to check as well.
+        var picks = readings.SelectMany(r => r.Swaps).Where(s => !s.LabelCheck).Select(s => s.ToDisplay).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return readings.Count == 1 ? readings[0].Swaps : [.. readings
             .SelectMany(r => r.Swaps)
+            .Where(s => !s.LabelCheck || !picks.Contains(s.ToDisplay))
             .DistinctBy(s => s.LabelCheck ? string.Empty : s.ToDisplay, StringComparer.OrdinalIgnoreCase)
             .Select(s => s.LabelCheck ? OfEveryLabel(s) : readings.Aggregate((Substitution?)s, SettledIn))
             .OfType<Substitution>()];
