@@ -249,8 +249,20 @@ public class FishHistamineTests
     [Theory]
     [InlineData("Nudeln mit Gravlax Dillsauce")]
     [InlineData("Graved Lachs Honig-Senf-Sauce")]
+    [InlineData("Lachs graved Dillsauce")]
+    [InlineData("Lachs graved Senfsauce")]
+    [InlineData("Lachs frisch graved Dillsauce")]
+    [InlineData("Forelle gravad Dillsauce")]
+    [InlineData("Saibling graved Honig-Senf-Sauce")]
+    [InlineData("Forelle graved Dill-Gewürz")]
     public void CuredFishThatMayBeTheOnlyOne_CountsNextToItsSauce(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Sighi.HistamineOfFish(name)?.Class);
+
+    [Theory]
+    [InlineData("Lachs mit graved Dillsauce", "Lachs mit Gravlax-Dillsauce")]
+    [InlineData("Lachs mit einer graved Dillsauce", "Lachs mit einer Gravlax-Dillsauce")]
+    public void SauceNamedOnlyGraved_DoesNotCureTheFishInFront(string name, string sauce) =>
+        Assert.Equal(Sighi.HistamineOfFish(sauce)?.Class, Sighi.HistamineOfFish(name)?.Class);
 
     [Theory]
     [InlineData("Karotten-Gravlax")]
@@ -301,6 +313,13 @@ public class FishHistamineTests
     [InlineData("Senfkohl mit Senfsauce")]
     [InlineData("Senf-Senfkohlsauce")]
     [InlineData("Senf und senffreie Sauce")]
+    [InlineData("Senf-Spinat-Sauce")]
+    [InlineData("Senf-Kohl-Sauce")]
+    [InlineData("Senf-Kohlrabi-Sauce")]
+    [InlineData("Senf-Kohlrabi-Dip")]
+    [InlineData("Senf-Blattsalat-Dressing")]
+    [InlineData("Senf-Blattspinat-Sauce")]
+    [InlineData("Senfkohlrabi-Sauce")]
     public void MustardNextToMustardGreensOrASauceWithout_KeepsItsRating(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
 

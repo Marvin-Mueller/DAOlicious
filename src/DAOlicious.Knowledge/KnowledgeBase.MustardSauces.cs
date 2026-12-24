@@ -22,6 +22,10 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"(?:sauce|so(?:ß|ss)e|dressing|vinaigrette|marinade|dip|creme)[ns]?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SauceWord();
 
-    [GeneratedRegex(@"(?<!\p{L})senf-?(?:kohl|spinat|bl(?:a|ä|ae)tt(?:er)?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// Only the joined word names the leaf: "Senf-Spinat-Sauce" is mustard with spinach, "Senfkohlrabi-Sauce"
+    /// mustard with kohlrabi.
+    /// </summary>
+    [GeneratedRegex(@"(?<!\p{L})senf(?:kohl(?!rab)|spinat|bl(?:a|ä|ae)tt(?!salat|spinat)(?:er)?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MustardGreens();
 }

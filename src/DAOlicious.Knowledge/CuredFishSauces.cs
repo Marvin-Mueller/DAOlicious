@@ -22,7 +22,7 @@ internal static partial class CuredFishSauces
 
     private const string Flavour = "(?:honig|senf|dill)";
 
-    private const string Cured = $@"(?<!\p{{L}})(?:(?<fish>grav(?:ed|ad)?{Join}(?:lachs|lax)|beizlachs)|grav(?:ed|ad))";
+    private const string Cured = $@"(?<!\p{{L}})(?:(?<fish>grav(?:ed|ad)?{Join}(?:lachs|lax)|beizlachs)|(?<state>grav(?:ed|ad)(?=\s))|grav(?:ed|ad))";
 
     /// <summary>The end of the word counts: "Graved Lachs gewürzt" is the seasoned fish.</summary>
     private const string Head =
@@ -41,6 +41,16 @@ internal static partial class CuredFishSauces
     [GeneratedRegex(@"(?<![\p{L}/])ohne\s+\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeftOut();
 
+    /// <summary>
+    /// A word right in front that a bare "graved" can belong to: "Forelle graved Dillsauce" is cured trout and its
+    /// sauce. Behind "mit" or an article it belongs to the sauce. Any other word counts, so an unlisted fish and
+    /// "Lachs frisch graved" keep the stricter rating too.
+    /// </summary>
+    [GeneratedRegex(
+        @"(?<!\p{L})(?!(?:mit|ohne|in|im|an|am|auf|aus|zu[mr]?|f(?:ü|ue)r|und|oder|sowie|plus|samt|nebst|eine?[mnrs]?|de[mnrs]|die|das|etwas)\s)\p{L}+\s+\z",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FoodInFront();
+
     /// <summary>The text with every such sauce and spice mix in its one spelling.</summary>
     public static string Respell(string text) => Name().Replace(text, m =>
         $"{(IsFishAndSauce(m, text) ? "graved lachs, " : "")}{m.Groups["with"].Value} {m.Groups["dressing"].Value} graved lachs {(m.Groups["sauce"].Success ? "sauce" : "gewürz")}");
@@ -50,7 +60,10 @@ internal static partial class CuredFishSauces
     /// is the trout, "Sardellensauce für Gravlax" the anchovy.
     /// </summary>
     public static string Drop(string text) =>
-        Name().Replace(text, m => IsFishAndSauce(m, text) ? m.Value : $" {m.Groups["with"].Value} ");
+        Name().Replace(text, m => IsFishAndSauce(m, text) || IsStateOfTheFish(m, text) ? m.Value : $" {m.Groups["with"].Value} ");
+
+    private static bool IsStateOfTheFish(Match name, string text) =>
+        name.Groups["state"] is { Success: true } state && state.Index == name.Index && FoodInFront().IsMatch(text[..name.Index]);
 
     private static bool IsFishAndSauce(Match name, string text) =>
         name.Groups["apart"].Success && name.Groups["fish"].Success && name.Groups["sauce"].Success

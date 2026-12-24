@@ -301,6 +301,9 @@ def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
         "Lachsfilet in Gravlaxsauce",
         "Lachs mit hausgemachter Gravlaxsauce",
         "Lachs mit Gravlax Senfsauce",
+        "Lachs mit Gravlax Senfsauce und Dill",
+        "Lachs mit Gravlaxsauce und Dill",
+        "Lachs mit Gravlaxsauce oder Senfsauce",
     ):
         assert department_of(name) == "meat-fish", name
         assert ingredient_icons.icon_of(name) == "salmon", name
@@ -310,9 +313,13 @@ def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
         "Nudeln in Gravlax Dillsauce",
         "Nudeln ohne Gravlax Dillsauce",
         "Nudeln ohne Gravlaxsauce",
+        "Nudeln mit Graved Lachs Honig-Senf-Sauce und Dill",
+        "Nudeln mit Tofu-Gravlax Senfsauce",
     ):
         assert department_of(name) == "pantry", name
         assert ingredient_icons.icon_of(name) == "pasta", name
+    assert department_of("Baguette mit Graved Lachs Dill Sauce und Gurken") == "bakery"
+    assert ingredient_icons.icon_of("Baguette mit Graved Lachs Dill Sauce und Gurken") == "bread"
     assert department_of("Dill für Gravlax") == "produce"
     assert ingredient_icons.icon_of("Dill für Gravlax") == "dill"
     assert department_of("Senfsauce für Gravlax") == department_of("Senfsauce")
@@ -325,7 +332,15 @@ def test_plants_cured_like_salmon_stand_with_the_plant() -> None:
         ("Tofu-Graved-Lachs in Scheiben", "chilled", "tofu"),
         ("Möhrengravlax", "produce", "carrot"),
         ("Karotten-Gravlax", "produce", "carrot"),
+        ("Rüebli-Gravlax", "produce", "carrot"),
+        ("Rüebligravlax", "produce", "carrot"),
+        ("Tofu-Gravlax Senfsauce", "chilled", "tofu"),
+        ("Tofu-Gravlax Honig-Senf-Sauce", "chilled", "tofu"),
+        ("Tofu-Gravlax Dill", "chilled", "tofu"),
+        ("Tofu-Gravlax gewürzt", "chilled", "tofu"),
         ("Karotten-Gravlax-Sauce", "pantry", "sauce-bottle"),
+        ("Tofu-Gravlax Sauce", "pantry", "sauce-bottle"),
+        ("Tofu-Gravlax-Senf-Sauce", "pantry", "sauce-bottle"),
     ):
         assert department_of(name) == department, name
         assert ingredient_icons.icon_of(name) == icon, name

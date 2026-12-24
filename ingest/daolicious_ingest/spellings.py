@@ -199,10 +199,10 @@ _CURED_FISH_SAUCE = (
     r"(?:(?P<sauce>saucen?|sossen?|dressings?)|gewuerz(?:e|mischung(?:en)?|zubereitung)?|beize)\b"
 )
 _CURED_FISH_SAUCE_RE = re.compile(_CURED_FISH_SAUCE)
-# Behind another food neither the fish nor its sauce says what is bought.
+# Behind another food neither the fish nor its sauce nor what follows it says what is bought.
 _BESIDE_A_FOOD_RE = re.compile(
     rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}"
-    rf"|(?:mit|in|ohne)(?: \w+)? {_CURED_FISH_SAUCE})$"
+    rf"|(?:mit|in|ohne)(?: \w+)? {_CURED_FISH_SAUCE}(?: .*)?)$"
 )
 # As written: "Graved Lachs Honig-Senf-Sauce" is the fish and its sauce, "Gravlax-Senf-Sauce" not.
 _FISH_AND_SAUCE_RE = re.compile(
@@ -211,10 +211,16 @@ _FISH_AND_SAUCE_RE = re.compile(
     re.IGNORECASE,
 )
 _SERVED_WITH_RE = re.compile(r"(?<!\w)(?:mit|in|ohne)\s+(?:\w+\s+)?$", re.IGNORECASE)
+_FLAVOURS = r"(?:(?:honig|senf|dill)[\s-]?)*"
+_SAUCE_WORD = r"(?:saucen?|so(?:ß|ss)en?|dressings?)"
+_SPICE_WORD = r"(?:gew(?:ü|ue)rz(?:e|mischung(?:en)?|zubereitung)?|beize)"
 _PLANT_GRAVLAX_RE = re.compile(
     r"(?<![\w-])(karotten?|m(?:ö|oe)hren?|r(?:ü|ue)e?bli|tofu|tempeh|seitan|kohlrabi|auberginen?"
     r"|wassermelonen?)-?(?:grav(?:ed|ad)?[\s-]?(?:lachs|lax)|beizlachs)\b"
-    r"(?![\s-]?(?:honig|senf|dill|sauce|so(?:ß|ss)e|dressing|gew(?:ü|ue)rz|beize))",
+    # "Karotten-Gravlax-Sauce" is a sauce; "Tofu-Gravlax Senfsauce" the tofu and one, as rated.
+    rf"(?!(?:-?{_FLAVOURS}|\s){_SAUCE_WORD}\b|[\s-]?{_FLAVOURS}{_SPICE_WORD}\b)"
+    # What it is cured with is no second food: "Tofu-Gravlax Dill".
+    r"(?:\s+dill\b(?!\s*-))?",
     re.IGNORECASE,
 )
 
