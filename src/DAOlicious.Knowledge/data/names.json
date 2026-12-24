@@ -2,15 +2,23 @@
 // Key = German display text exactly as ingest writes it (SIGHI name, substitution,
 // note, or the capitalised canonical name of lactose-only entries).
 // Values: "en", "es", optional "de-CH" (Swiss term, e.g. Rahm instead of Sahne).
+// A substitute's note also has plain-language versions ("de.Plain", "en.Plain", "es.Plain"):
+// required for every note in substitutions.json, rules in docs/design/README.md, "Plain language".
 // Ingest copies these into flags_json; the app never looks them up at runtime.
 {
   "1 EL Branntweinessig auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das. Essig statt Zitronensaft: laut Histaminliste besser verträglich.": {
     "en": "1 tbsp spirit vinegar per 250 ml oat drink: it turns sour but hardly thickens; good enough for baking. Vinegar instead of lemon juice: easier to tolerate according to the histamine list.",
-    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de avena: se vuelve ácida pero apenas espesa; para hornear basta. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor."
+    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de avena: se vuelve ácida pero apenas espesa; para hornear basta. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor.",
+    "de.Plain": "Gib 1 Esslöffel Branntweinessig in 250 ml Haferdrink. Er wird sauer, aber kaum dick. Zum Backen reicht das. Nimm Essig, keinen Zitronensaft. Die Histaminliste sagt: Essig ist besser verträglich.",
+    "en.Plain": "Put 1 tablespoon of spirit vinegar in 250 ml of oat drink. It turns sour, but hardly thick. That is enough for baking. Use vinegar, not lemon juice. The histamine list says: vinegar is easier to tolerate.",
+    "es.Plain": "Pon 1 cucharada de vinagre de alcohol en 250 ml de bebida de avena. Se pone ácida, pero apenas espesa. Para hornear basta. Usa vinagre, no zumo de limón. La lista de histamina dice: el vinagre se tolera mejor."
   },
   "1 EL Branntweinessig auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch. Essig statt Zitronensaft: laut Histaminliste besser verträglich.": {
     "en": "1 tbsp spirit vinegar per 250 ml soy drink, let it stand for 10 minutes: it turns sour and thick like buttermilk. Vinegar instead of lemon juice: easier to tolerate according to the histamine list.",
-    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de soja, dejar reposar 10 minutos: se vuelve ácida y espesa como el suero de mantequilla. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor."
+    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de soja, dejar reposar 10 minutos: se vuelve ácida y espesa como el suero de mantequilla. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor.",
+    "de.Plain": "Gib 1 Esslöffel Branntweinessig in 250 ml Sojadrink. Warte 10 Minuten. Dann ist er sauer und dick wie Buttermilch. Nimm Essig, keinen Zitronensaft. Die Histaminliste sagt: Essig ist besser verträglich.",
+    "en.Plain": "Put 1 tablespoon of spirit vinegar in 250 ml of soy drink. Wait 10 minutes. Then it is sour and thick like buttermilk. Use vinegar, not lemon juice. The histamine list says: vinegar is easier to tolerate.",
+    "es.Plain": "Pon 1 cucharada de vinagre de alcohol en 250 ml de bebida de soja. Espera 10 minutos. Entonces está ácida y espesa como el suero de mantequilla. Usa vinagre, no zumo de limón. La lista de histamina dice: el vinagre se tolera mejor."
   },
   "Agavendicksaft": {
     "en": "Agave syrup",
@@ -116,7 +124,10 @@
   },
   "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.": {
     "en": "Binds sauces well, slight coconut taste; also free of histamine.",
-    "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina."
+    "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina.",
+    "de.Plain": "Macht Saucen schön dick. Schmeckt leicht nach Kokos. Auch ohne Histamin.",
+    "en.Plain": "Makes sauces nice and thick. Tastes slightly of coconut. Also free of histamine.",
+    "es.Plain": "Espesa bien las salsas. Sabe un poco a coco. Tampoco tiene histamina."
   },
   "Bio-Pangasius": {
     "en": "Organic pangasius",
@@ -556,7 +567,10 @@
   },
   "Geschmack und Textur leicht anders; Menge 1:1 tauschbar.": {
     "en": "Slightly different taste and texture; swap 1:1.",
-    "es": "Sabor y textura algo distintos; se cambia 1:1."
+    "es": "Sabor y textura algo distintos; se cambia 1:1.",
+    "de.Plain": "Schmeckt etwas anders und fühlt sich etwas anders an. Nimm gleich viel.",
+    "en.Plain": "Tastes and feels a little different. Use the same amount.",
+    "es.Plain": "El sabor y la textura son un poco distintos. Usa la misma cantidad."
   },
   "Geschnetzeltes": {
     "en": "Sliced meat (Geschnetzeltes)",
@@ -580,7 +594,10 @@
   },
   "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden. Der Wein fehlt im Geschmack.": {
     "en": "Adds fruit and colour; round off with a little acidity to taste. The wine is missing from the flavour.",
-    "es": "Aporta fruta y color; equilibra con un poco de acidez al gusto. Falta el sabor del vino."
+    "es": "Aporta fruta y color; equilibra con un poco de acidez al gusto. Falta el sabor del vino.",
+    "de.Plain": "Gibt Frucht und Farbe. Gib nach Geschmack etwas Saures dazu. Der Geschmack von Wein fehlt.",
+    "en.Plain": "Gives fruit and colour. Add something sour to taste. The taste of wine is missing.",
+    "es.Plain": "Da fruta y color. Añade algo ácido a tu gusto. Falta el sabor del vino."
   },
   "Glutamat (Geschmacksverstärker)": {
     "en": "Glutamate (flavour enhancer)",
@@ -753,11 +770,17 @@
   },
   "Identisches Schmelzverhalten; laktosefrei erhältlich.": {
     "en": "Melts the same; available lactose-free.",
-    "es": "Se funde igual; existe sin lactosa."
+    "es": "Se funde igual; existe sin lactosa.",
+    "de.Plain": "Schmilzt genauso. Gibt es laktosefrei zu kaufen.",
+    "en.Plain": "Melts just the same. You can buy it lactose-free.",
+    "es.Plain": "Se funde igual. Se vende sin lactosa."
   },
   "Identisches Verhalten beim Aufschlagen und in Saucen.": {
     "en": "Whips and works in sauces the same way.",
-    "es": "Se monta y funciona en salsas igual."
+    "es": "Se monta y funciona en salsas igual.",
+    "de.Plain": "Lässt sich genauso aufschlagen. In Saucen klappt es auch genauso.",
+    "en.Plain": "Whips up just the same. Works just the same in sauces.",
+    "es.Plain": "Se monta igual. En salsas también funciona igual."
   },
   "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.": {
     "en": "In the chiller next to the regular butter, usually with “lactose-free” in large letters on the pack.",
@@ -926,23 +949,38 @@
   },
   "Laktosefrei erhältlich, geschmacklich identisch.": {
     "en": "Available lactose-free, tastes the same.",
-    "es": "Existe sin lactosa, con el mismo sabor."
+    "es": "Existe sin lactosa, con el mismo sabor.",
+    "de.Plain": "Gibt es laktosefrei zu kaufen. Schmeckt genauso.",
+    "en.Plain": "You can buy it lactose-free. Tastes just the same.",
+    "es.Plain": "Se vende sin lactosa. Sabe igual."
   },
   "Laktosefrei erhältlich, schlägt identisch auf.": {
     "en": "Available lactose-free, whips the same.",
-    "es": "Existe sin lactosa, se monta igual."
+    "es": "Existe sin lactosa, se monta igual.",
+    "de.Plain": "Gibt es laktosefrei zu kaufen. Lässt sich genauso aufschlagen.",
+    "en.Plain": "You can buy it lactose-free. Whips up just the same.",
+    "es.Plain": "Se vende sin lactosa. Se monta igual."
   },
   "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.": {
     "en": "Available lactose-free; only solves the lactose, the histamine from fermentation remains.",
-    "es": "Existe sin lactosa; solo resuelve la lactosa, la histamina de la fermentación sigue ahí."
+    "es": "Existe sin lactosa; solo resuelve la lactosa, la histamina de la fermentación sigue ahí.",
+    "de.Plain": "Gibt es laktosefrei zu kaufen. Das hilft nur bei Laktose. Das Histamin vom Vergären bleibt drin.",
+    "en.Plain": "You can buy it lactose-free. This only helps with lactose. The histamine from fermenting stays in.",
+    "es.Plain": "Se vende sin lactosa. Esto solo ayuda con la lactosa. La histamina de la fermentación se queda."
   },
   "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Säuerung bleibt.": {
     "en": "Available lactose-free; only solves the lactose, the histamine from souring remains.",
-    "es": "Existe sin lactosa; solo resuelve la lactosa, la histamina de la acidificación sigue ahí."
+    "es": "Existe sin lactosa; solo resuelve la lactosa, la histamina de la acidificación sigue ahí.",
+    "de.Plain": "Gibt es laktosefrei zu kaufen. Das hilft nur bei Laktose. Das Histamin vom Säuern bleibt drin.",
+    "en.Plain": "You can buy it lactose-free. This only helps with lactose. The histamine from souring stays in.",
+    "es.Plain": "Se vende sin lactosa. Esto solo ayuda con la lactosa. La histamina de la acidificación se queda."
   },
   "Laktosefrei erhältlich; löst nur die Laktose — die Histaminbelastung durch die Säuerung bleibt.": {
     "en": "Available lactose-free; only solves the lactose, the histamine load from souring remains.",
-    "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí."
+    "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí.",
+    "de.Plain": "Gibt es laktosefrei zu kaufen. Das hilft nur bei Laktose. Das Histamin vom Säuern bleibt drin.",
+    "en.Plain": "You can buy it lactose-free. This only helps with lactose. The histamine from souring stays in.",
+    "es.Plain": "Se vende sin lactosa. Esto solo ayuda con la lactosa. La histamina de la acidificación se queda."
   },
   "Laktosefreie (pasteurisierte) Milch": {
     "en": "Lactose-free (pasteurised) milk",
@@ -978,7 +1016,10 @@
   },
   "Laktosefreie Molke erhältlich, ggf. schwerer zu bekommen.": {
     "en": "Lactose-free whey exists but can be harder to find.",
-    "es": "Existe suero sin lactosa, aunque puede costar encontrarlo."
+    "es": "Existe suero sin lactosa, aunque puede costar encontrarlo.",
+    "de.Plain": "Molke gibt es laktosefrei. Du findest sie vielleicht nicht überall.",
+    "en.Plain": "You can buy whey lactose-free. You may not find it everywhere.",
+    "es.Plain": "Hay suero de leche sin lactosa. Quizá no lo encuentres en todas partes."
   },
   "Laktosefreie Sahne": {
     "en": "Lactose-free cream",
@@ -1122,7 +1163,10 @@
   },
   "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.": {
     "en": "Solves the lactose and swaps raw for pasteurised milk (less histamine); slightly different character.",
-    "es": "Resuelve la lactosa y cambia la leche cruda por pasteurizada (menos histamina); carácter algo distinto."
+    "es": "Resuelve la lactosa y cambia la leche cruda por pasteurizada (menos histamina); carácter algo distinto.",
+    "de.Plain": "Hat keine Laktose. Diese Milch ist erhitzt, nicht roh. Darum hat sie weniger Histamin. Sie schmeckt etwas anders.",
+    "en.Plain": "Has no lactose. This milk is heated, not raw. So it has less histamine. It tastes a little different.",
+    "es.Plain": "No tiene lactosa. Esta leche está calentada, no es cruda. Por eso tiene menos histamina. Sabe un poco distinta."
   },
   "Macadamianüsse": {
     "en": "Macadamia nuts",
@@ -1458,7 +1502,10 @@
   },
   "Schmeckt und schmilzt wie Butter, für Saucen, Gebäck und aufs Brot. Löst nur die Laktose; das Milcheiweiss bleibt.": {
     "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
-    "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+    "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí.",
+    "de.Plain": "Schmeckt und schmilzt wie Butter. Gut für Saucen, Gebäck und aufs Brot. Das hilft nur bei Laktose. Das Milcheiweiss bleibt drin.",
+    "en.Plain": "Tastes and melts like butter. Good for sauces, baking and on bread. This only helps with lactose. The milk protein stays in.",
+    "es.Plain": "Sabe y se funde como la mantequilla. Va bien en salsas, en repostería y con pan. Esto solo ayuda con la lactosa. La proteína de la leche se queda."
   },
   "Schmelzkäse": {
     "en": "Processed cheese",
@@ -1697,11 +1744,17 @@
   },
   "Zum Anbraten vollwertig austauschbar; höherer Rauchpunkt.": {
     "en": "A full replacement for searing; higher smoke point.",
-    "es": "Sustituto completo para dorar; punto de humo más alto."
+    "es": "Sustituto completo para dorar; punto de humo más alto.",
+    "de.Plain": "Zum Anbraten genauso gut. Es raucht erst bei grösserer Hitze.",
+    "en.Plain": "Just as good for frying. It only smokes at a higher heat.",
+    "es.Plain": "Igual de bueno para sofreír. Solo echa humo a más temperatura."
   },
   "Ähnliches Frischmilchprodukt, laktosefrei erhältlich; Textur leicht anders.": {
     "en": "Similar fresh dairy product, available lactose-free; slightly different texture.",
-    "es": "Lácteo fresco parecido, existe sin lactosa; textura algo distinta."
+    "es": "Lácteo fresco parecido, existe sin lactosa; textura algo distinta.",
+    "de.Plain": "Das ist ein ähnliches Produkt aus frischer Milch. Gibt es laktosefrei zu kaufen. Es fühlt sich im Mund etwas anders an.",
+    "en.Plain": "This is a similar product made from fresh milk. You can buy it lactose-free. It feels a little different in the mouth.",
+    "es.Plain": "Es un producto parecido, de leche fresca. Se vende sin lactosa. La textura es un poco distinta."
   },
   "Überreife Früchte": {
     "en": "Overripe fruit",
@@ -1785,7 +1838,10 @@
   },
   "Mit wenig Wasser zugedeckt 3 bis 5 Minuten dünsten und abkühlen lassen: Hitze baut die Kreuzallergene der Birkenpollen ab. Für alle, die Gekochtes vertragen; weicher und milder als roh.": {
     "en": "Stew covered in a little water for 3 to 5 minutes and let it cool: heat breaks down the birch pollen cross-allergens. For everyone who tolerates cooked fruit; softer and milder than raw.",
-    "es": "Rehogar tapado con un poco de agua de 3 a 5 minutos y dejar enfriar: el calor descompone los alérgenos cruzados del polen de abedul. Para quien tolera la fruta cocida; más blanda y suave que cruda."
+    "es": "Rehogar tapado con un poco de agua de 3 a 5 minutos y dejar enfriar: el calor descompone los alérgenos cruzados del polen de abedul. Para quien tolera la fruta cocida; más blanda y suave que cruda.",
+    "de.Plain": "Gib wenig Wasser in den Topf und mach den Deckel drauf. Dünste alles 3 bis 5 Minuten. Lass es abkühlen. Hitze baut die Stoffe ab, die bei Birkenpollen-Allergie stören. Das passt nur, wenn du Gekochtes verträgst. Es ist weicher und milder als roh.",
+    "en.Plain": "Put a little water in the pot and put the lid on. Steam it for 3 to 5 minutes. Let it cool down. Heat breaks down what causes trouble with a birch pollen allergy. This only works if you tolerate it cooked. It is softer and milder than raw.",
+    "es.Plain": "Pon poca agua en la olla y tápala. Cuécelo de 3 a 5 minutos. Deja que se enfríe. El calor descompone lo que molesta en la alergia al polen de abedul. Solo sirve si lo toleras cocinado. Queda más blando y suave que crudo."
   },
   "Mit etwas Sojadrink glatt rühren, bis er trinkdick ist; weniger prickelnd als Kefir.": {
     "en": "Stir smooth with a little soy drink until it is drinkable; less fizzy than kefir.",
@@ -1817,31 +1873,52 @@
   },
   "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.": {
     "en": "Grate finely to sprinkle. Milder and less savoury than a long-aged cheese; well tolerated according to the list.",
-    "es": "Rallar fino para espolvorear. Más suave y menos sabroso que un queso muy curado; bien tolerado según la lista."
+    "es": "Rallar fino para espolvorear. Más suave y menos sabroso que un queso muy curado; bien tolerado según la lista.",
+    "de.Plain": "Reib den Käse fein und streu ihn darüber. Er schmeckt milder als ein lange gereifter Käse. Er ist auch weniger würzig. Die Liste sagt: gut verträglich.",
+    "en.Plain": "Grate the cheese finely and sprinkle it on top. It tastes milder than a long-aged cheese. It is also less savoury. The list says: easy to tolerate.",
+    "es.Plain": "Ralla el queso fino y espárcelo por encima. Sabe más suave que un queso muy curado. También tiene menos carácter. La lista dice: se tolera bien."
   },
   "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.": {
     "en": "Grate for gratins: melts and browns well but tastes milder than a long-aged cheese; well tolerated according to the list.",
-    "es": "Rallar para gratinar: se funde y se dora bien, pero sabe más suave que un queso muy curado; bien tolerado según la lista."
+    "es": "Rallar para gratinar: se funde y se dora bien, pero sabe más suave que un queso muy curado; bien tolerado según la lista.",
+    "de.Plain": "Reib den Käse zum Überbacken. Er schmilzt gut und wird schön braun. Er schmeckt milder als ein lange gereifter Käse. Die Liste sagt: gut verträglich.",
+    "en.Plain": "Grate the cheese for baking on top. It melts well and browns nicely. It tastes milder than a long-aged cheese. The list says: easy to tolerate.",
+    "es.Plain": "Ralla el queso para gratinar. Se funde bien y se dora bien. Sabe más suave que un queso muy curado. La lista dice: se tolera bien."
   },
   "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.": {
     "en": "Lay on in slices or grate over. Tastes milder and less savoury than an aged cheese; well tolerated according to the list.",
-    "es": "Poner en lonchas o rallar por encima. Sabe más suave y menos intenso que un queso curado; bien tolerado según la lista."
+    "es": "Poner en lonchas o rallar por encima. Sabe más suave y menos intenso que un queso curado; bien tolerado según la lista.",
+    "de.Plain": "Leg den Käse in Scheiben auf. Oder reib ihn darüber. Er schmeckt milder als ein gereifter Käse. Er ist auch weniger würzig. Die Liste sagt: gut verträglich.",
+    "en.Plain": "Lay the cheese on in slices. Or grate it on top. It tastes milder than an aged cheese. It is also less savoury. The list says: easy to tolerate.",
+    "es.Plain": "Pon el queso en lonchas. O rállalo por encima. Sabe más suave que un queso curado. También tiene menos carácter. La lista dice: se tolera bien."
   },
   "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.": {
     "en": "In slices on bread, toast or a burger. Soft, buttery and mild, without the savoury taste of an aged cheese; well tolerated according to the list.",
-    "es": "En lonchas sobre pan, tostadas o hamburguesas. Tierno, mantecoso y suave, sin la intensidad de un queso curado; bien tolerado según la lista."
+    "es": "En lonchas sobre pan, tostadas o hamburguesas. Tierno, mantecoso y suave, sin la intensidad de un queso curado; bien tolerado según la lista.",
+    "de.Plain": "Leg den Käse in Scheiben auf Brot, Toast oder Burger. Er ist weich und schmeckt mild wie Butter. Die Würze von gereiftem Käse fehlt. Die Liste sagt: gut verträglich.",
+    "en.Plain": "Lay slices of the cheese on bread, toast or a burger. It is soft and tastes mild like butter. The savoury taste of aged cheese is missing. The list says: easy to tolerate.",
+    "es.Plain": "Pon lonchas de queso en pan, tostadas o hamburguesas. Es blando y sabe suave, como a mantequilla. Falta el sabor intenso del queso curado. La lista dice: se tolera bien."
   },
   "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.": {
     "en": "Lay on in slices for gratins: melts very creamily but tastes clearly milder than an aged cheese; well tolerated according to the list.",
-    "es": "Poner en lonchas para gratinar: se funde muy cremoso, pero sabe bastante más suave que un queso curado; bien tolerado según la lista."
+    "es": "Poner en lonchas para gratinar: se funde muy cremoso, pero sabe bastante más suave que un queso curado; bien tolerado según la lista.",
+    "de.Plain": "Leg den Käse zum Überbacken in Scheiben auf. Er schmilzt sehr cremig. Er schmeckt viel milder als ein gereifter Käse. Die Liste sagt: gut verträglich.",
+    "en.Plain": "Lay the cheese on in slices for baking. It melts very creamily. It tastes much milder than an aged cheese. The list says: easy to tolerate.",
+    "es.Plain": "Pon el queso en lonchas para gratinar. Se funde muy cremoso. Sabe mucho más suave que un queso curado. La lista dice: se tolera bien."
   },
   "Derselbe Käse, nur wenige Wochen gereift: schmilzt genauso gut und schmeckt etwas milder; laut Liste gut verträglich.": {
     "en": "The same cheese, aged only a few weeks: melts just as well and tastes a little milder; well tolerated according to the list.",
-    "es": "El mismo queso, curado solo unas semanas: se funde igual de bien y sabe algo más suave; bien tolerado según la lista."
+    "es": "El mismo queso, curado solo unas semanas: se funde igual de bien y sabe algo más suave; bien tolerado según la lista.",
+    "de.Plain": "Das ist derselbe Käse. Er ist nur wenige Wochen gereift. Er schmilzt genauso gut. Er schmeckt etwas milder. Die Liste sagt: gut verträglich.",
+    "en.Plain": "This is the same cheese. It has aged for only a few weeks. It melts just as well. It tastes a little milder. The list says: easy to tolerate.",
+    "es.Plain": "Es el mismo queso. Solo ha madurado unas semanas. Se funde igual de bien. Sabe un poco más suave. La lista dice: se tolera bien."
   },
   "Derselbe Käse, nur wenige Wochen gereift: schmilzt gut, schmeckt aber viel milder und bröckelt nicht; laut Liste gut verträglich.": {
     "en": "The same cheese, aged only a few weeks: melts well but tastes much milder and does not crumble; well tolerated according to the list.",
-    "es": "El mismo queso, curado solo unas semanas: se funde bien, pero sabe mucho más suave y no se desmenuza; bien tolerado según la lista."
+    "es": "El mismo queso, curado solo unas semanas: se funde bien, pero sabe mucho más suave y no se desmenuza; bien tolerado según la lista.",
+    "de.Plain": "Das ist derselbe Käse. Er ist nur wenige Wochen gereift. Er schmilzt gut. Er schmeckt viel milder. Er zerfällt nicht in Krümel. Die Liste sagt: gut verträglich.",
+    "en.Plain": "This is the same cheese. It has aged for only a few weeks. It melts well. It tastes much milder. It does not crumble. The list says: easy to tolerate.",
+    "es.Plain": "Es el mismo queso. Solo ha madurado unas semanas. Se funde bien. Sabe mucho más suave. No se desmenuza. La lista dice: se tolera bien."
   },
   "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.": {
     "en": "Sold as “Butterkäse” in the chilled section or at the cheese counter, as a piece or in slices; a mild cheese aged only a few weeks.",
@@ -4405,6 +4482,178 @@
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"
   },
+  "Glutenfreie Muffins": {
+    "en": "Gluten-free muffins",
+    "es": "Muffins sin gluten"
+  },
+  "Glutenfreie Muffins ohne Weizenstärke": {
+    "en": "Gluten-free muffins without wheat starch",
+    "es": "Muffins sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreies Schneckengebäck": {
+    "en": "Gluten-free swirl pastries",
+    "es": "Espirales de masa sin gluten"
+  },
+  "Glutenfreies Schneckengebäck ohne Weizenstärke": {
+    "en": "Gluten-free swirl pastries without wheat starch",
+    "es": "Espirales de masa sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Gebäckecken": {
+    "en": "Gluten-free pastry triangles",
+    "es": "Triángulos de masa sin gluten"
+  },
+  "Glutenfreie Gebäckecken ohne Weizenstärke": {
+    "en": "Gluten-free pastry triangles without wheat starch",
+    "es": "Triángulos de masa sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Gebäckstangen": {
+    "en": "Gluten-free pastry sticks",
+    "es": "Palitos de masa sin gluten"
+  },
+  "Glutenfreie Gebäckstangen ohne Weizenstärke": {
+    "en": "Gluten-free pastry sticks without wheat starch",
+    "es": "Palitos de masa sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Gebäckhörnchen": {
+    "en": "Gluten-free crescent pastries",
+    "es": "Medialunas sin gluten"
+  },
+  "Glutenfreie Gebäckhörnchen ohne Weizenstärke": {
+    "en": "Gluten-free crescent pastries without wheat starch",
+    "es": "Medialunas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreier Rehrückenkuchen": {
+    "en": "Gluten-free chocolate almond loaf cake",
+    "es": "Bizcocho de chocolate y almendra sin gluten"
+  },
+  "Glutenfreier Rehrückenkuchen ohne Weizenstärke": {
+    "en": "Gluten-free chocolate almond loaf cake without wheat starch",
+    "es": "Bizcocho de chocolate y almendra sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Zimtschnecken": {
+    "en": "Gluten-free cinnamon buns",
+    "es": "Rollos de canela sin gluten"
+  },
+  "Glutenfreie Zimtschnecken ohne Weizenstärke": {
+    "en": "Gluten-free cinnamon buns without wheat starch",
+    "es": "Rollos de canela sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Hefeschnecken": {
+    "en": "Gluten-free yeast buns",
+    "es": "Rollos de masa de levadura sin gluten"
+  },
+  "Glutenfreie Hefeschnecken ohne Weizenstärke": {
+    "en": "Gluten-free yeast buns without wheat starch",
+    "es": "Rollos de masa de levadura sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Nussschnecken": {
+    "en": "Gluten-free nut buns",
+    "es": "Rollos de nueces sin gluten"
+  },
+  "Glutenfreie Nussschnecken ohne Weizenstärke": {
+    "en": "Gluten-free nut buns without wheat starch",
+    "es": "Rollos de nueces sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Haselnussschnecken": {
+    "en": "Gluten-free hazelnut buns",
+    "es": "Rollos de avellana sin gluten"
+  },
+  "Glutenfreie Haselnussschnecken ohne Weizenstärke": {
+    "en": "Gluten-free hazelnut buns without wheat starch",
+    "es": "Rollos de avellana sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mandelschnecken": {
+    "en": "Gluten-free almond buns",
+    "es": "Rollos de almendra sin gluten"
+  },
+  "Glutenfreie Mandelschnecken ohne Weizenstärke": {
+    "en": "Gluten-free almond buns without wheat starch",
+    "es": "Rollos de almendra sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Rosinenschnecken": {
+    "en": "Gluten-free raisin buns",
+    "es": "Caracolas de pasas sin gluten"
+  },
+  "Glutenfreie Rosinenschnecken ohne Weizenstärke": {
+    "en": "Gluten-free raisin buns without wheat starch",
+    "es": "Caracolas de pasas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mohnschnecken": {
+    "en": "Gluten-free poppy seed buns",
+    "es": "Rollos de semillas de amapola sin gluten"
+  },
+  "Glutenfreie Mohnschnecken ohne Weizenstärke": {
+    "en": "Gluten-free poppy seed buns without wheat starch",
+    "es": "Rollos de semillas de amapola sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Quarkschnecken": {
+    "en": "Gluten-free quark buns",
+    "es": "Rollos de queso quark sin gluten"
+  },
+  "Glutenfreie Quarkschnecken ohne Weizenstärke": {
+    "en": "Gluten-free quark buns without wheat starch",
+    "es": "Rollos de queso quark sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Schokoschnecken": {
+    "en": "Gluten-free chocolate buns",
+    "es": "Rollos de chocolate sin gluten"
+  },
+  "Glutenfreie Schokoschnecken ohne Weizenstärke": {
+    "en": "Gluten-free chocolate buns without wheat starch",
+    "es": "Rollos de chocolate sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Apfelschnecken": {
+    "en": "Gluten-free apple buns",
+    "es": "Rollos de manzana sin gluten"
+  },
+  "Glutenfreie Apfelschnecken ohne Weizenstärke": {
+    "en": "Gluten-free apple buns without wheat starch",
+    "es": "Rollos de manzana sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Kokosecken": {
+    "en": "Gluten-free coconut triangles",
+    "es": "Triángulos de coco sin gluten"
+  },
+  "Glutenfreie Kokosecken ohne Weizenstärke": {
+    "en": "Gluten-free coconut triangles without wheat starch",
+    "es": "Triángulos de coco sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mohnstangen": {
+    "en": "Gluten-free poppy seed sticks",
+    "es": "Palitos de semillas de amapola sin gluten"
+  },
+  "Glutenfreie Mohnstangen ohne Weizenstärke": {
+    "en": "Gluten-free poppy seed sticks without wheat starch",
+    "es": "Palitos de semillas de amapola sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Blätterteigstangen": {
+    "en": "Gluten-free puff pastry sticks",
+    "es": "Palitos de hojaldre sin gluten"
+  },
+  "Glutenfreie Blätterteigstangen ohne Weizenstärke": {
+    "en": "Gluten-free puff pastry sticks without wheat starch",
+    "es": "Palitos de hojaldre sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Pizzastangen": {
+    "en": "Gluten-free pizza sticks",
+    "es": "Palitos de pizza sin gluten"
+  },
+  "Glutenfreie Pizzastangen ohne Weizenstärke": {
+    "en": "Gluten-free pizza sticks without wheat starch",
+    "es": "Palitos de pizza sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreier Zopf ohne Weizenstärke": {
+    "en": "Gluten-free Zopf (plaited loaf made with a gluten-free flour mix) without wheat starch",
+    "es": "Zopf sin gluten (pan trenzado con mezcla de harinas sin gluten) y sin almidón de trigo"
+  },
+  "Glutenfreier Butterzopf ohne Weizenstärke": {
+    "en": "Gluten-free butter Zopf (plaited loaf made with a gluten-free flour mix) without wheat starch",
+    "es": "Zopf de mantequilla sin gluten (pan trenzado con mezcla de harinas sin gluten) y sin almidón de trigo"
+  },
+  "Biskuit aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Sponge made with a gluten-free flour mix without wheat starch",
+    "es": "Bizcocho de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreies Früchtebrot": {
     "en": "Gluten-free fruit bread",
     "es": "Pan de frutas sin gluten"
@@ -4454,11 +4703,11 @@
     "es": "Hecho en casa: masa de harina sin gluten, aceite, un poco de vinagre y agua tibia, bien amasada y reposada. Se estira menos de lo habitual. El relleno se queda. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
   },
   "Glutenfreie Gipfel": {
-    "en": "Gluten-free crescents",
+    "en": "Gluten-free crescent pastries",
     "es": "Medialunas sin gluten"
   },
   "Glutenfreie Gipfel ohne Weizenstärke": {
-    "en": "Gluten-free crescents without wheat starch",
+    "en": "Gluten-free crescent pastries without wheat starch",
     "es": "Medialunas sin gluten y sin almidón de trigo"
   },
   "Selbst gebacken: Teig aus glutenfreier Mehlmischung, er bricht leichter als gewohnt. Die Füllung bleibt.": {
@@ -4583,15 +4832,24 @@
   },
   "Für Dressings und Marinaden: sauer wie Zitronensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
     "en": "For dressings and marinades: as sour as lemon juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",
-    "es": "Para aliños y adobos: tan ácido como el zumo de limón, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico."
+    "es": "Para aliños y adobos: tan ácido como el zumo de limón, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico.",
+    "de.Plain": "Für Salatsauce und Marinade. Er ist sauer wie Zitronensaft. Er schmeckt aber nicht nach Frucht. Nimm erst wenig und probier. Von allen Essigen hat er laut Histaminliste am wenigsten Histamin. Ganz ohne Histamin ist er nicht. Wein-, Apfel- und Balsamessig haben mehr.",
+    "en.Plain": "For salad dressing and marinade. It is sour like lemon juice. But it does not taste of fruit. Start with a little and taste. The histamine list says: of all vinegars it has the least histamine. It is not free of histamine. Wine, cider and balsamic vinegar have more.",
+    "es.Plain": "Para aliños y adobos. Es ácido como el zumo de limón. Pero no sabe a fruta. Empieza con poco y prueba. La lista de histamina dice: de todos los vinagres es el que menos histamina tiene. No está libre de histamina. El vinagre de vino, el de manzana y el balsámico tienen más."
   },
   "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Zitrone, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.": {
     "en": "Sprinkle instead of drizzling: sour and fruity like lemon, but dry; start with a pinch and taste. Well tolerated according to the histamine list. Of the same family as cashew and pistachio: if you are allergic to them, check first.",
-    "es": "Espolvorear en lugar de rociar: ácido y afrutado como el limón, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes."
+    "es": "Espolvorear en lugar de rociar: ácido y afrutado como el limón, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes.",
+    "de.Plain": "Streu es darüber, statt zu beträufeln. Es ist sauer und fruchtig wie Zitrone, aber trocken. Nimm erst eine Prise und probier. Die Histaminliste sagt: gut verträglich. Sumach ist mit Cashew und Pistazie verwandt. Bist du darauf allergisch? Dann klär das vorher ab.",
+    "en.Plain": "Sprinkle it on instead of drizzling. It is sour and fruity like lemon, but dry. Start with a pinch and taste. The histamine list says: easy to tolerate. Sumac is related to cashew and pistachio. Are you allergic to them? Then check that first.",
+    "es.Plain": "Espolvoréalo en vez de rociar. Es ácido y afrutado como el limón, pero seco. Empieza con una pizca y prueba. La lista de histamina dice: se tolera bien. El zumaque es pariente del anacardo y el pistacho. ¿Tienes alergia a ellos? Entonces consúltalo antes."
   },
   "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Limette, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.": {
     "en": "Sprinkle instead of drizzling: sour and fruity like lime, but dry; start with a pinch and taste. Well tolerated according to the histamine list. Of the same family as cashew and pistachio: if you are allergic to them, check first.",
-    "es": "Espolvorear en lugar de rociar: ácido y afrutado como la lima, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes."
+    "es": "Espolvorear en lugar de rociar: ácido y afrutado como la lima, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes.",
+    "de.Plain": "Streu es darüber, statt zu beträufeln. Es ist sauer und fruchtig wie Limette, aber trocken. Nimm erst eine Prise und probier. Die Histaminliste sagt: gut verträglich. Sumach ist mit Cashew und Pistazie verwandt. Bist du darauf allergisch? Dann klär das vorher ab.",
+    "en.Plain": "Sprinkle it on instead of drizzling. It is sour and fruity like lime, but dry. Start with a pinch and taste. The histamine list says: easy to tolerate. Sumac is related to cashew and pistachio. Are you allergic to them? Then check that first.",
+    "es.Plain": "Espolvoréalo en vez de rociar. Es ácido y afrutado como la lima, pero seco. Empieza con una pizca y prueba. La lista de histamina dice: se tolera bien. El zumaque es pariente del anacardo y el pistacho. ¿Tienes alergia a ellos? Entonces consúltalo antes."
   },
   "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen.": {
     "en": "In the spice aisle or a Middle Eastern shop as ground sumac; the ingredients should list only sumac and salt.",
@@ -4599,7 +4857,10 @@
   },
   "Für Dressings und Marinaden: sauer wie Limettensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
     "en": "For dressings and marinades: as sour as lime juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",
-    "es": "Para aliños y adobos: tan ácido como el zumo de lima, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico."
+    "es": "Para aliños y adobos: tan ácido como el zumo de lima, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico.",
+    "de.Plain": "Für Salatsauce und Marinade. Er ist sauer wie Limettensaft. Er schmeckt aber nicht nach Frucht. Nimm erst wenig und probier. Von allen Essigen hat er laut Histaminliste am wenigsten Histamin. Ganz ohne Histamin ist er nicht. Wein-, Apfel- und Balsamessig haben mehr.",
+    "en.Plain": "For salad dressing and marinade. It is sour like lime juice. But it does not taste of fruit. Start with a little and taste. The histamine list says: of all vinegars it has the least histamine. It is not free of histamine. Wine, cider and balsamic vinegar have more.",
+    "es.Plain": "Para aliños y adobos. Es ácido como el zumo de lima. Pero no sabe a fruta. Empieza con poco y prueba. La lista de histamina dice: de todos los vinagres es el que menos histamina tiene. No está libre de histamina. El vinagre de vino, el de manzana y el balsámico tienen más."
   },
   "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.": {
     "en": "On the vinegar shelf as spirit vinegar (Branntweinessig or Weingeistessig); with «Tafelessig» (table vinegar), check the ingredients for wine vinegar.",
@@ -4615,7 +4876,10 @@
   },
   "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.": {
     "en": "For salads, sauces and dips: dice fresh cucumber finely and let it stand briefly with a dash of spirit vinegar and a little salt; that gives crunch and acidity. The histamine list rates pickled gherkins as to avoid, fresh cucumber and spirit vinegar as well tolerated. The typical spiced aroma is missing.",
-    "es": "Para ensaladas, salsas y dips: cortar el pepino fresco en daditos y dejarlo reposar un momento con un chorrito de vinagre de alcohol y un poco de sal; así aporta textura crujiente y acidez. La lista de histamina considera los pepinillos encurtidos a evitar, el pepino fresco y el vinagre de alcohol bien tolerados. Falta el aroma especiado típico."
+    "es": "Para ensaladas, salsas y dips: cortar el pepino fresco en daditos y dejarlo reposar un momento con un chorrito de vinagre de alcohol y un poco de sal; así aporta textura crujiente y acidez. La lista de histamina considera los pepinillos encurtidos a evitar, el pepino fresco y el vinagre de alcohol bien tolerados. Falta el aroma especiado típico.",
+    "de.Plain": "Für Salate, Saucen und Dips. Schneide frische Gurke in kleine Würfel. Gib einen Spritzer Branntweinessig und etwas Salz dazu. Lass alles kurz stehen. So wird es knackig und sauer. Die Histaminliste sagt: Meide eingelegte Gurken. Frische Gurke und Branntweinessig sind gut verträglich. Der typische Geschmack nach Gewürzen fehlt.",
+    "en.Plain": "For salads, sauces and dips. Cut fresh cucumber into small cubes. Add a dash of spirit vinegar and a little salt. Let it stand for a short while. This makes it crunchy and sour. The histamine list says: avoid pickled cucumbers. Fresh cucumber and spirit vinegar are easy to tolerate. The typical taste of the spices is missing.",
+    "es.Plain": "Para ensaladas, salsas y dips. Corta pepino fresco en dados pequeños. Añade un chorrito de vinagre de alcohol y un poco de sal. Déjalo reposar un momento. Así queda crujiente y ácido. La lista de histamina dice: evita los pepinillos en vinagre. El pepino fresco y el vinagre de alcohol se toleran bien. Falta el sabor típico de las especias."
   },
   "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).": {
     "en": "A firm cucumber or mini cucumber; spirit vinegar on the vinegar shelf (with «table vinegar», check that it contains no wine vinegar).",
@@ -4627,7 +4891,10 @@
   },
   "Für Salate, Platten und Brote: frische Gurke und Karotte in feine Scheiben schneiden und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegtes Gemüse als zu meiden, frische Gurke, Karotte und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.": {
     "en": "For salads, platters and sandwiches: slice fresh cucumber and carrot finely and let them stand briefly with a dash of spirit vinegar and a little salt; that gives crunch and acidity. The histamine list rates pickled vegetables as to avoid, fresh cucumber, carrot and spirit vinegar as well tolerated. The typical spiced aroma is missing.",
-    "es": "Para ensaladas, tablas y bocadillos: cortar pepino y zanahoria frescos en rodajas finas y dejarlos reposar un momento con un chorrito de vinagre de alcohol y un poco de sal; aporta textura crujiente y acidez. La lista de histamina clasifica las verduras encurtidas como a evitar, y el pepino fresco, la zanahoria y el vinagre de alcohol como bien tolerados. Falta el aroma especiado típico."
+    "es": "Para ensaladas, tablas y bocadillos: cortar pepino y zanahoria frescos en rodajas finas y dejarlos reposar un momento con un chorrito de vinagre de alcohol y un poco de sal; aporta textura crujiente y acidez. La lista de histamina clasifica las verduras encurtidas como a evitar, y el pepino fresco, la zanahoria y el vinagre de alcohol como bien tolerados. Falta el aroma especiado típico.",
+    "de.Plain": "Für Salate, Platten und Brote. Schneide frische Gurke und Karotte in feine Scheiben. Gib einen Spritzer Branntweinessig und etwas Salz dazu. Lass alles kurz stehen. So wird es knackig und sauer. Die Histaminliste sagt: Meide eingelegtes Gemüse. Frische Gurke, Karotte und Branntweinessig sind gut verträglich. Der typische Geschmack nach Gewürzen fehlt.",
+    "en.Plain": "For salads, platters and sandwiches. Cut fresh cucumber and carrot into thin slices. Add a dash of spirit vinegar and a little salt. Let it stand for a short while. This makes it crunchy and sour. The histamine list says: avoid pickled vegetables. Fresh cucumber, carrot and spirit vinegar are easy to tolerate. The typical taste of the spices is missing.",
+    "es.Plain": "Para ensaladas, tablas y bocadillos. Corta pepino y zanahoria frescos en rodajas finas. Añade un chorrito de vinagre de alcohol y un poco de sal. Déjalo reposar un momento. Así queda crujiente y ácido. La lista de histamina dice: evita las verduras encurtidas. El pepino fresco, la zanahoria y el vinagre de alcohol se toleran bien. Falta el sabor típico de las especias."
   },
   "Eine feste Salat- oder Minigurke und junge Karotten; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).": {
     "en": "A firm cucumber or mini cucumber and young carrots; spirit vinegar on the vinegar shelf (with «table vinegar», check that it contains no wine vinegar).",
@@ -4639,7 +4906,10 @@
   },
   "Für Salate, Burger und Brote: weisse Zwiebel in feine Ringe schneiden und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das nimmt die Schärfe. Die Histaminliste führt eingelegtes Gemüse als zu meiden, weisse Zwiebel und Branntweinessig als gut verträglich.": {
     "en": "For salads, burgers and sandwiches: cut white onion into thin rings and let it stand briefly with a dash of spirit vinegar and a little salt; that takes the sharpness away. The histamine list rates pickled vegetables as to avoid, white onion and spirit vinegar as well tolerated.",
-    "es": "Para ensaladas, hamburguesas y bocadillos: cortar la cebolla blanca en aros finos y dejarla reposar un momento con un chorrito de vinagre de alcohol y un poco de sal; así pierde el picor. La lista de histamina clasifica las verduras encurtidas como a evitar, y la cebolla blanca y el vinagre de alcohol como bien tolerados."
+    "es": "Para ensaladas, hamburguesas y bocadillos: cortar la cebolla blanca en aros finos y dejarla reposar un momento con un chorrito de vinagre de alcohol y un poco de sal; así pierde el picor. La lista de histamina clasifica las verduras encurtidas como a evitar, y la cebolla blanca y el vinagre de alcohol como bien tolerados.",
+    "de.Plain": "Für Salate, Burger und Brote. Schneide weisse Zwiebel in feine Ringe. Gib einen Spritzer Branntweinessig und etwas Salz dazu. Lass alles kurz stehen. So wird sie weniger scharf. Die Histaminliste sagt: Meide eingelegtes Gemüse. Weisse Zwiebel und Branntweinessig sind gut verträglich.",
+    "en.Plain": "For salads, burgers and sandwiches. Cut white onion into thin rings. Add a dash of spirit vinegar and a little salt. Let it stand for a short while. This makes it less sharp. The histamine list says: avoid pickled vegetables. White onion and spirit vinegar are easy to tolerate.",
+    "es.Plain": "Para ensaladas, hamburguesas y bocadillos. Corta cebolla blanca en aros finos. Añade un chorrito de vinagre de alcohol y un poco de sal. Déjalo reposar un momento. Así pica menos. La lista de histamina dice: evita las verduras encurtidas. La cebolla blanca y el vinagre de alcohol se toleran bien."
   },
   "Weisse Zwiebeln; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).": {
     "en": "White onions; spirit vinegar on the vinegar shelf (with «table vinegar», check that it contains no wine vinegar).",
@@ -4651,7 +4921,10 @@
   },
   "Selbst gemischt, etwa 4 Teile Koriander, 2 Teile Kardamom, 1 Teil Zimt und 1 Teil Nelken, alles gemahlen. Die Histaminliste führt alle vier als gut verträglich, anders als Pfeffer und Kreuzkümmel, auf denen fertiges Garam Masala aufbaut. Warm und duftend, aber ohne Schärfe.": {
     "en": "Mix it yourself, about 4 parts coriander seed, 2 parts cardamom, 1 part cinnamon and 1 part cloves, all ground. The histamine list rates all four as well tolerated, unlike the pepper and cumin that ready-made garam masala is built on. Warm and fragrant, but without heat.",
-    "es": "Mezcla casera, unas 4 partes de cilantro en grano, 2 de cardamomo, 1 de canela y 1 de clavo, todo molido. La lista de histamina considera bien tolerados los cuatro, a diferencia de la pimienta y el comino en los que se basa el garam masala comprado. Cálido y aromático, pero sin picante."
+    "es": "Mezcla casera, unas 4 partes de cilantro en grano, 2 de cardamomo, 1 de canela y 1 de clavo, todo molido. La lista de histamina considera bien tolerados los cuatro, a diferencia de la pimienta y el comino en los que se basa el garam masala comprado. Cálido y aromático, pero sin picante.",
+    "de.Plain": "Misch es selbst aus gemahlenen Gewürzen. Nimm 4 Teile Koriander und 2 Teile Kardamom. Dazu 1 Teil Zimt und 1 Teil Nelken. Die Histaminliste sagt: Alle vier sind gut verträglich. Pfeffer und Kreuzkümmel sind es nicht. Sie sind in fertigem Garam Masala. Deine Mischung duftet warm, ist aber nicht scharf.",
+    "en.Plain": "Mix it yourself from ground spices. Use 4 parts coriander and 2 parts cardamom. Add 1 part cinnamon and 1 part cloves. The histamine list says: all four are easy to tolerate. Pepper and cumin are not. They are in ready-made garam masala. Your mix smells warm, but is not hot.",
+    "es.Plain": "Mézclalo tú con especias molidas. Usa 4 partes de cilantro y 2 de cardamomo. Añade 1 parte de canela y 1 de clavo. La lista de histamina dice: las cuatro se toleran bien. La pimienta y el comino no. Están en el garam masala comprado. Tu mezcla huele cálida, pero no pica."
   },
   "Die vier Gewürze einzeln im Gewürzregal; fertige Garam-Masala-Mischungen enthalten fast immer Pfeffer oder Kreuzkümmel.": {
     "en": "The four spices separately on the spice shelf; ready-made garam masala blends almost always contain pepper or cumin.",
@@ -4659,7 +4932,10 @@
   },
   "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.": {
     "en": "For sushi rolls: slice the cucumber lengthwise into thin, wide strips and wrap them around the filling instead of the nori sheet. The histamine list rates cucumber as well tolerated and nori as a histamine liberator. The taste of the sea is missing.",
-    "es": "Para rollos de sushi: cortar el pepino a lo largo en tiras finas y anchas y envolver el relleno con ellas en lugar de la hoja de nori. La lista de histamina considera el pepino bien tolerado y el nori liberador de histamina. Falta el sabor a mar."
+    "es": "Para rollos de sushi: cortar el pepino a lo largo en tiras finas y anchas y envolver el relleno con ellas en lugar de la hoja de nori. La lista de histamina considera el pepino bien tolerado y el nori liberador de histamina. Falta el sabor a mar.",
+    "de.Plain": "Für Sushi-Rollen. Hoble die Gurke längs in dünne, breite Streifen. Wickle sie um die Füllung, statt das Noriblatt zu nehmen. Die Histaminliste sagt: Gurke ist gut verträglich. Nori lässt den Körper Histamin freisetzen. Der Geschmack nach Meer fehlt.",
+    "en.Plain": "For sushi rolls. Slice the cucumber lengthways into thin, wide strips. Wrap them around the filling instead of the nori sheet. The histamine list says: cucumber is easy to tolerate. Nori makes the body release histamine. The taste of the sea is missing.",
+    "es.Plain": "Para rollos de sushi. Corta el pepino a lo largo en tiras finas y anchas. Envuelve con ellas el relleno en vez de usar nori. La lista de histamina dice: el pepino se tolera bien. El nori hace que el cuerpo libere histamina. Falta el sabor a mar."
   },
   "Eine feste Salatgurke; mit dem Sparschäler oder Gemüsehobel gehen die Streifen am leichtesten.": {
     "en": "A firm cucumber; a peeler or mandoline makes the strips easiest.",
@@ -4667,7 +4943,10 @@
   },
   "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.": {
     "en": "For dressings, marinades and pickling: similarly sour, but more neutral, without the wine or fruit aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free.",
-    "es": "Para aliños, adobos y encurtidos: igual de ácido, pero más neutro, sin el aroma a vino o a fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella."
+    "es": "Para aliños, adobos y encurtidos: igual de ácido, pero más neutro, sin el aroma a vino o a fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella.",
+    "de.Plain": "Für Salatsauce, Marinade und zum Einlegen. Er ist ähnlich sauer. Er schmeckt aber nicht nach Wein oder Frucht. Nimm erst wenig und probier. Von allen Essigen hat er laut Histaminliste am wenigsten Histamin. Ganz ohne Histamin ist er nicht.",
+    "en.Plain": "For dressings, marinades and pickling. It is about as sour. But it does not taste of wine or fruit. Start with a little and taste. The histamine list says: of all vinegars it has the least histamine. It is not free of histamine.",
+    "es.Plain": "Para aliños, adobos y encurtidos. Es igual de ácido, más o menos. Pero no sabe a vino ni a fruta. Empieza con poco y prueba. La lista de histamina dice: de todos los vinagres es el que menos histamina tiene. No está libre de histamina."
   },
   "Heller Reisessig": {
     "en": "Light rice vinegar",
@@ -4679,7 +4958,10 @@
   },
   "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.": {
     "en": "For dressings and marinades: similarly sour, but without the sweetness and dark colour of balsamic; round it off with a pinch of sugar. The histamine list calls it the vinegar lowest in histamine, but not histamine-free.",
-    "es": "Para aliños y adobos: igual de ácido, pero sin el dulzor ni el color oscuro del balsámico; redondear con una pizca de azúcar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella."
+    "es": "Para aliños y adobos: igual de ácido, pero sin el dulzor ni el color oscuro del balsámico; redondear con una pizca de azúcar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella.",
+    "de.Plain": "Für Salatsauce und Marinade. Er ist ähnlich sauer. Er ist aber nicht süss und nicht dunkel wie Balsamico. Gib eine Prise Zucker dazu. Von allen Essigen hat er laut Histaminliste am wenigsten Histamin. Ganz ohne Histamin ist er nicht.",
+    "en.Plain": "For dressings and marinades. It is about as sour. But it is not sweet and dark like balsamic. Add a pinch of sugar. The histamine list says: of all vinegars it has the least histamine. It is not free of histamine.",
+    "es.Plain": "Para aliños y adobos. Es igual de ácido, más o menos. Pero no es dulce ni oscuro como el balsámico. Añade una pizca de azúcar. La lista de histamina dice: de todos los vinagres es el que menos histamina tiene. No está libre de histamina."
   },
   "Hähnchenbrust": {
     "en": "Chicken breast",
@@ -4688,19 +4970,31 @@
   },
   "In Saucen, Eintöpfen, Quiches und auf Pizza: würfeln oder in Streifen schneiden, kurz in etwas Öl anbraten und beim Abschmecken nachsalzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Speck als zu meiden. Milder als Speck, Raucharoma und ausgelassenes Fett fehlen.": {
     "en": "In sauces, stews, quiches and on pizza: dice it or cut it into strips, fry it briefly in a little oil and add salt to taste at the end. The histamine list rates fresh cooked ham as well tolerated and bacon as one to avoid. Milder than bacon, without the smoky flavour and the rendered fat.",
-    "es": "En salsas, guisos, quiches y sobre la pizza: cortarlo en dados o tiras, dorarlo brevemente con un poco de aceite y rectificar de sal al final. La lista de histamina valora el jamón cocido fresco como bien tolerado y la panceta como a evitar. Más suave que la panceta, sin el aroma ahumado ni la grasa fundida."
+    "es": "En salsas, guisos, quiches y sobre la pizza: cortarlo en dados o tiras, dorarlo brevemente con un poco de aceite y rectificar de sal al final. La lista de histamina valora el jamón cocido fresco como bien tolerado y la panceta como a evitar. Más suave que la panceta, sin el aroma ahumado ni la grasa fundida.",
+    "de.Plain": "Für Saucen, Eintopf, Quiche und Pizza. Schneide den Schinken in Würfel oder Streifen. Brate ihn kurz in etwas Öl an. Probier am Schluss und salze nach. Der Schinken schmeckt milder als Speck. Rauch und Fett vom Speck fehlen. Die Histaminliste sagt: Frischer Kochschinken ist gut verträglich. Meide Speck.",
+    "en.Plain": "For sauces, stews, quiche and pizza. Cut the ham into cubes or strips. Fry it briefly in a little oil. Taste at the end and add salt. The ham tastes milder than bacon. The smoke and fat of bacon are missing. The histamine list says: fresh cooked ham is easy to tolerate. Avoid bacon.",
+    "es.Plain": "Para salsas, guisos, quiches y pizza. Corta el jamón en dados o tiras. Dóralo un momento en un poco de aceite. Prueba al final y añade sal. El jamón cocido sabe más suave que el beicon. Faltan el humo y la grasa del beicon. La lista de histamina dice: el jamón cocido fresco se tolera bien. Evita el beicon."
   },
   "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.": {
     "en": "In sauces, fillings, on pizza and bread: use it thinly sliced like raw ham, on pizza add it only shortly before the end. The histamine list rates fresh cooked ham as well tolerated and raw ham as one to avoid. Juicier and milder than raw ham.",
-    "es": "En salsas, rellenos, sobre pizza y pan: usarlo en lonchas finas como el jamón curado; en la pizza, añadirlo solo poco antes del final. La lista de histamina valora el jamón cocido fresco como bien tolerado y el jamón curado como a evitar. Más jugoso y suave que el jamón curado."
+    "es": "En salsas, rellenos, sobre pizza y pan: usarlo en lonchas finas como el jamón curado; en la pizza, añadirlo solo poco antes del final. La lista de histamina valora el jamón cocido fresco como bien tolerado y el jamón curado como a evitar. Más jugoso y suave que el jamón curado.",
+    "de.Plain": "Für Saucen, Füllungen, Pizza und Brot. Nimm dünne Scheiben, wie bei Rohschinken. Auf die Pizza kommen sie erst kurz vor Schluss. Kochschinken ist saftiger und milder als Rohschinken. Die Histaminliste sagt: Frischer Kochschinken ist gut verträglich. Meide Rohschinken.",
+    "en.Plain": "For sauces, fillings, pizza and bread. Use thin slices, as with cured ham. Put them on the pizza only shortly before the end. Cooked ham is juicier and milder than cured ham. The histamine list says: fresh cooked ham is easy to tolerate. Avoid cured ham.",
+    "es.Plain": "Para salsas, rellenos, pizza y pan. Usa lonchas finas, como con el jamón curado. En la pizza ponlas solo poco antes del final. El jamón cocido es más jugoso y suave que el curado. La lista de histamina dice: el jamón cocido fresco se tolera bien. Evita el jamón curado."
   },
   "Auf Pizza, in Saucen, im Nudelsalat und auf Brot: in Scheiben oder Streifen verwenden und etwas kräftiger würzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Salami als zu meiden. Milder und weniger würzig als Salami.": {
     "en": "On pizza, in sauces, pasta salad and on bread: use it in slices or strips and season a little more. The histamine list rates fresh cooked ham as well tolerated and salami as one to avoid. Milder and less spicy than salami.",
-    "es": "Sobre pizza, en salsas, ensalada de pasta y pan: usarlo en lonchas o tiras y sazonar un poco más. La lista de histamina valora el jamón cocido fresco como bien tolerado y el salami como a evitar. Más suave y menos especiado que el salami."
+    "es": "Sobre pizza, en salsas, ensalada de pasta y pan: usarlo en lonchas o tiras y sazonar un poco más. La lista de histamina valora el jamón cocido fresco como bien tolerado y el salami como a evitar. Más suave y menos especiado que el salami.",
+    "de.Plain": "Für Pizza, Saucen, Nudelsalat und Brot. Nimm Scheiben oder Streifen. Würze etwas kräftiger. Kochschinken ist milder und weniger würzig als Salami. Die Histaminliste sagt: Frischer Kochschinken ist gut verträglich. Meide Salami.",
+    "en.Plain": "For pizza, sauces, pasta salad and bread. Use slices or strips. Season a little more. Cooked ham is milder and less spicy than salami. The histamine list says: fresh cooked ham is easy to tolerate. Avoid salami.",
+    "es.Plain": "Para pizza, salsas, ensalada de pasta y pan. Usa lonchas o tiras. Sazona un poco más. El jamón cocido es más suave y menos especiado que el salami. La lista de histamina dice: el jamón cocido fresco se tolera bien. Evita el salami."
   },
   "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.": {
     "en": "To cook in sauces, pan dishes and on pizza: cut it small, salt it well and fry it all the way through; not for eating raw or for cold platters. The histamine list rates fresh chicken as well tolerated and bacon, raw ham and salami as ones to avoid. Milder, without the cured and smoky flavour.",
-    "es": "Para cocinar en salsas, salteados y sobre pizza: cortarla pequeña, salarla bien y freírla hasta que esté hecha del todo; no sirve cruda ni para tablas frías. La lista de histamina valora el pollo fresco como bien tolerado y la panceta, el jamón curado y el salami como a evitar. Más suave, sin el aroma curado ni ahumado."
+    "es": "Para cocinar en salsas, salteados y sobre pizza: cortarla pequeña, salarla bien y freírla hasta que esté hecha del todo; no sirve cruda ni para tablas frías. La lista de histamina valora el pollo fresco como bien tolerado y la panceta, el jamón curado y el salami como a evitar. Más suave, sin el aroma curado ni ahumado.",
+    "de.Plain": "Zum Mitkochen in Saucen, in der Pfanne und auf Pizza. Schneide das Huhn klein und salze es kräftig. Brate es ganz durch. Roh oder kalt auf der Platte passt es nicht. Huhn schmeckt milder. Der Geschmack nach Pökelsalz und Rauch fehlt. Die Histaminliste sagt: Frisches Huhn ist gut verträglich. Meide Speck, Rohschinken und Salami.",
+    "en.Plain": "To cook in sauces, in the pan and on pizza. Cut the chicken small and salt it well. Fry it all the way through. It does not work raw or on cold platters. Chicken tastes milder. The cured and smoky taste is missing. The histamine list says: fresh chicken is easy to tolerate. Avoid bacon, cured ham and salami.",
+    "es.Plain": "Para cocinar en salsas, en la sartén y en pizza. Corta el pollo pequeño y sálalo bien. Hazlo del todo por dentro. No sirve crudo ni para platos fríos. El pollo sabe más suave. Falta el sabor a curado y a humo. La lista de histamina dice: el pollo fresco se tolera bien. Evita el beicon, el jamón curado y el salami."
   },
   "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.": {
     "en": "Freshly sliced from the counter or from the chilled section; use it up soon after opening, histamine also forms during storage.",
@@ -4712,7 +5006,10 @@
   },
   "Gedünstet, in Pfannengerichten, Currys, Füllungen und Suppen: die Blätter grob schneiden, die Stiele etwas länger garen. Die Histaminliste führt Pak Choi als gut verträglich, Spinat als zu meiden. Milder und etwas knackiger als Spinat.": {
     "en": "Steamed, in stir-fries, curries, fillings and soups: chop the leaves roughly and cook the stalks a little longer. The histamine list rates pak choi as well tolerated and spinach as one to avoid. Milder and a little crunchier than spinach.",
-    "es": "Rehogado, en salteados, currys, rellenos y sopas: picar las hojas en trozos grandes y cocer los tallos un poco más. La lista de histamina valora el pak choi como bien tolerado y la espinaca como a evitar. Más suave y algo más crujiente que la espinaca."
+    "es": "Rehogado, en salteados, currys, rellenos y sopas: picar las hojas en trozos grandes y cocer los tallos un poco más. La lista de histamina valora el pak choi como bien tolerado y la espinaca como a evitar. Más suave y algo más crujiente que la espinaca.",
+    "de.Plain": "Für Gemüse aus der Pfanne, Curry, Füllungen und Suppen. Schneide die Blätter grob. Gar die Stiele etwas länger. Pak Choi ist milder als Spinat und etwas knackiger. Die Histaminliste sagt: Pak Choi ist gut verträglich. Meide Spinat.",
+    "en.Plain": "For steamed greens, stir-fries, curries, fillings and soups. Cut the leaves coarsely. Cook the stems a little longer. Pak choi is milder than spinach and a little crunchier. The histamine list says: pak choi is easy to tolerate. Avoid spinach.",
+    "es.Plain": "Para verdura rehogada, salteados, currys, rellenos y sopas. Corta las hojas en trozos grandes. Cocina los tallos un poco más. El pak choi es más suave que las espinacas y algo más crujiente. La lista de histamina dice: el pak choi se tolera bien. Evita las espinacas."
   },
   "Im Gemüseregal, oft neben Chinakohl; Baby-Pak-Choi ist besonders zart.": {
     "en": "In the vegetable aisle, often next to Chinese cabbage; baby pak choi is especially tender.",
@@ -4720,11 +5017,17 @@
   },
   "Roh in Salaten, Bowls und auf Brot: wie Babyspinat verwenden, auch zarter Kopf- oder Blattsalat passt. Die Histaminliste führt Feldsalat und Blattsalate als gut verträglich, Spinat als zu meiden. Zum Kochen eignet er sich nicht.": {
     "en": "Raw in salads, bowls and on bread: use it like baby spinach; tender butterhead or leaf lettuce works too. The histamine list rates lamb's lettuce and leaf lettuces as well tolerated and spinach as one to avoid. Not suited for cooking.",
-    "es": "Crudos en ensaladas, bowls y sobre pan: usarlos como la espinaca baby; también sirve una lechuga tierna. La lista de histamina valora los canónigos y las lechugas como bien tolerados y la espinaca como a evitar. No sirven para cocinar."
+    "es": "Crudos en ensaladas, bowls y sobre pan: usarlos como la espinaca baby; también sirve una lechuga tierna. La lista de histamina valora los canónigos y las lechugas como bien tolerados y la espinaca como a evitar. No sirven para cocinar.",
+    "de.Plain": "Roh für Salat, Bowl und Brot. Nimm ihn wie jungen Spinat. Zarter Kopfsalat oder Blattsalat geht auch. Feldsalat passt nicht zum Kochen. Die Histaminliste sagt: Feldsalat und Blattsalate sind gut verträglich. Meide Spinat.",
+    "en.Plain": "Raw for salads, bowls and bread. Use it like baby spinach. Tender lettuce or leaf salad works too. Lamb's lettuce does not work for cooking. The histamine list says: lamb's lettuce and leaf salads are easy to tolerate. Avoid spinach.",
+    "es.Plain": "Crudo para ensaladas, bowls y pan. Úsalo como espinacas baby. También sirve lechuga tierna. Los canónigos no sirven para cocinar. La lista de histamina dice: los canónigos y las lechugas se toleran bien. Evita las espinacas."
   },
   "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.": {
     "en": "Raw in salads and bowls, on pizza and bread: use it like rocket and add it only after baking or cooking. The histamine list rates lamb's lettuce as well tolerated, rocket as one to avoid. Milder than rocket, without the peppery bite.",
-    "es": "Crudos en ensaladas y bowls, sobre pizza y pan: úsalos como la rúcula y añádelos solo después de hornear o cocinar. La lista de histamina considera los canónigos bien tolerados y la rúcula un alimento a evitar. Más suaves que la rúcula, sin su toque picante."
+    "es": "Crudos en ensaladas y bowls, sobre pizza y pan: úsalos como la rúcula y añádelos solo después de hornear o cocinar. La lista de histamina considera los canónigos bien tolerados y la rúcula un alimento a evitar. Más suaves que la rúcula, sin su toque picante.",
+    "de.Plain": "Roh für Salat, Bowl, Pizza und Brot. Nimm ihn wie Rucola. Gib ihn erst nach dem Backen oder Kochen darüber. Feldsalat ist milder als Rucola. Die Schärfe fehlt. Die Histaminliste sagt: Feldsalat ist gut verträglich. Meide Rucola.",
+    "en.Plain": "Raw for salads, bowls, pizza and bread. Use it like rocket. Add it only after baking or cooking. Lamb's lettuce is milder than rocket. The peppery bite is missing. The histamine list says: lamb's lettuce is easy to tolerate. Avoid rocket.",
+    "es.Plain": "Crudo para ensaladas, bowls, pizza y pan. Úsalo como rúcula. Ponlo solo después de hornear o cocinar. Los canónigos son más suaves que la rúcula. Falta el toque picante. La lista de histamina dice: los canónigos se toleran bien. Evita la rúcula."
   },
   "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.": {
     "en": "In the vegetable aisle, washed also in bags in the chilled section.",
@@ -4732,7 +5035,10 @@
   },
   "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber herber und ohne Erdbeeraroma. Die Histaminliste führt Heidelbeeren als gut verträglich, Erdbeeren als zu meiden.": {
     "en": "As a topping, in muesli, fruit salad or on a cake: just as juicy, but tarter and without the strawberry flavour. The histamine list rates blueberries as well tolerated, strawberries as to be avoided.",
-    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosos, pero más ácidos y sin el aroma a fresa. La lista de histamina considera los arándanos bien tolerados y las fresas, a evitar."
+    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosos, pero más ácidos y sin el aroma a fresa. La lista de histamina considera los arándanos bien tolerados y las fresas, a evitar.",
+    "de.Plain": "Obendrauf, fürs Müsli, für Obstsalat oder Kuchen. Sie sind auch saftig, aber herber. Der Geschmack nach Erdbeere fehlt. Die Histaminliste sagt: Heidelbeeren sind gut verträglich. Meide Erdbeeren.",
+    "en.Plain": "As a topping, in muesli, in fruit salad or on cake. They are juicy too, but more tart. The strawberry taste is missing. The histamine list says: blueberries are easy to tolerate. Avoid strawberries.",
+    "es.Plain": "Por encima, en el muesli, en macedonia o en pasteles. También son jugosos, pero más ásperos. Falta el sabor a fresa. La lista de histamina dice: los arándanos se toleran bien. Evita las fresas."
   },
   "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.": {
     "en": "Fresh in summer, otherwise frozen; for baking fold them into the batter still frozen, then they colour it less.",
@@ -4740,7 +5046,10 @@
   },
   "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber herber und ohne Erdbeeraroma. Die Histaminliste führt Brombeeren als gut verträglich, Erdbeeren als zu meiden.": {
     "en": "As a topping, in muesli, fruit salad or on a cake: just as juicy, but tarter and without the strawberry flavour. The histamine list rates blackberries as well tolerated, strawberries as to be avoided.",
-    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosas, pero más ácidas y sin el aroma a fresa. La lista de histamina considera las moras bien toleradas y las fresas, a evitar."
+    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosas, pero más ácidas y sin el aroma a fresa. La lista de histamina considera las moras bien toleradas y las fresas, a evitar.",
+    "de.Plain": "Obendrauf, fürs Müsli, für Obstsalat oder Kuchen. Sie sind auch saftig, aber herber. Der Geschmack nach Erdbeere fehlt. Die Histaminliste sagt: Brombeeren sind gut verträglich. Meide Erdbeeren.",
+    "en.Plain": "As a topping, in muesli, in fruit salad or on cake. They are juicy too, but more tart. The strawberry taste is missing. The histamine list says: blackberries are easy to tolerate. Avoid strawberries.",
+    "es.Plain": "Por encima, en el muesli, en macedonia o en pasteles. También son jugosas, pero más ásperas. Falta el sabor a fresa. La lista de histamina dice: las moras se toleran bien. Evita las fresas."
   },
   "Frisch im Spätsommer, sonst tiefgekühlt als reine Brombeeren, nicht als Beerenmischung: die enthält oft Erdbeeren oder Himbeeren.": {
     "en": "Fresh in late summer, otherwise frozen as plain blackberries, not as a berry mix: that often contains strawberries or raspberries.",
@@ -4748,7 +5057,10 @@
   },
   "Im Müsli, im Porridge, im Smoothie oder als Topping: fruchtig-frisch statt cremig, und weniger süss. Die Histaminliste führt Heidelbeeren als gut verträglich, Bananen als zu meiden.": {
     "en": "In muesli, porridge, a smoothie or as a topping: fresh and fruity instead of creamy, and less sweet. The histamine list rates blueberries as well tolerated, bananas as to be avoided.",
-    "es": "En el muesli, las gachas, un batido o como topping: frescos y afrutados en lugar de cremosos, y menos dulces. La lista de histamina considera los arándanos bien tolerados y los plátanos, a evitar."
+    "es": "En el muesli, las gachas, un batido o como topping: frescos y afrutados en lugar de cremosos, y menos dulces. La lista de histamina considera los arándanos bien tolerados y los plátanos, a evitar.",
+    "de.Plain": "Für Müsli, Porridge, Smoothie oder obendrauf. Sie sind frisch und fruchtig, nicht cremig. Sie sind weniger süss. Die Histaminliste sagt: Heidelbeeren sind gut verträglich. Meide Bananen.",
+    "en.Plain": "For muesli, porridge, smoothies or as a topping. They are fresh and fruity, not creamy. They are less sweet. The histamine list says: blueberries are easy to tolerate. Avoid bananas.",
+    "es.Plain": "Para muesli, gachas, batidos o por encima. Son frescos y afrutados, no cremosos. Son menos dulces. La lista de histamina dice: los arándanos se toleran bien. Evita los plátanos."
   },
   "Geriebener Apfel": {
     "en": "Grated apple",
@@ -4756,7 +5068,10 @@
   },
   "In Muffins, Pancakes oder Rührteig: fein gerieben bringt der Apfel ähnlich viel Feuchtigkeit, aber weniger Süsse und Bindung als zerdrückte Banane. Die Histaminliste führt Äpfel als gut verträglich, Bananen als zu meiden.": {
     "en": "In muffins, pancakes or sponge batter: finely grated apple adds about as much moisture, but less sweetness and binding than mashed banana. The histamine list rates apples as well tolerated, bananas as to be avoided.",
-    "es": "En magdalenas, tortitas o bizcocho: rallada fina, la manzana aporta una humedad parecida, pero endulza y liga menos que el plátano chafado. La lista de histamina considera las manzanas bien toleradas y los plátanos, a evitar."
+    "es": "En magdalenas, tortitas o bizcocho: rallada fina, la manzana aporta una humedad parecida, pero endulza y liga menos que el plátano chafado. La lista de histamina considera las manzanas bien toleradas y los plátanos, a evitar.",
+    "de.Plain": "Für Muffins, Pancakes oder Rührteig. Reib den Apfel fein. Er macht den Teig ähnlich feucht wie Banane. Er süsst aber weniger und hält den Teig weniger zusammen. Die Histaminliste sagt: Äpfel sind gut verträglich. Meide Bananen.",
+    "en.Plain": "For muffins, pancakes or cake batter. Grate the apple finely. It makes the batter about as moist as banana. But it sweetens less and holds the batter together less. The histamine list says: apples are easy to tolerate. Avoid bananas.",
+    "es.Plain": "Para muffins, tortitas o masa de bizcocho. Ralla la manzana fina. Deja la masa casi tan jugosa como el plátano. Pero endulza menos y une menos la masa. La lista de histamina dice: las manzanas se toleran bien. Evita los plátanos."
   },
   "Ein saftiger, süsslicher Apfel wie Gala oder Elstar; mit der Schale fein reiben.": {
     "en": "A juicy, sweetish apple such as Gala or Elstar; grate it finely with the peel.",
@@ -4764,7 +5079,10 @@
   },
   "In Obstsalat, Bowl, Curry oder als Topping: in Würfeln ähnlich saftig und süss-säuerlich, aber ohne das tropische Aroma. Die Histaminliste führt Äpfel als gut verträglich, Ananas als zu meiden.": {
     "en": "In fruit salad, a bowl, curry or as a topping: diced, similarly juicy and sweet-sour, but without the tropical flavour. The histamine list rates apples as well tolerated, pineapple as to be avoided.",
-    "es": "En macedonia, bowl, curry o como topping: en dados, igual de jugosa y agridulce, pero sin el aroma tropical. La lista de histamina considera las manzanas bien toleradas y la piña, a evitar."
+    "es": "En macedonia, bowl, curry o como topping: en dados, igual de jugosa y agridulce, pero sin el aroma tropical. La lista de histamina considera las manzanas bien toleradas y la piña, a evitar.",
+    "de.Plain": "Für Obstsalat, Bowl, Curry oder obendrauf. Schneide den Apfel in Würfel. Er ist ähnlich saftig, süss und sauer. Der Geschmack nach Ananas fehlt. Die Histaminliste sagt: Äpfel sind gut verträglich. Meide Ananas.",
+    "en.Plain": "For fruit salad, bowls, curries or as a topping. Cut the apple into cubes. It is about as juicy, sweet and sour. The pineapple taste is missing. The histamine list says: apples are easy to tolerate. Avoid pineapple.",
+    "es.Plain": "Para macedonia, bowls, currys o por encima. Corta la manzana en dados. Es casi igual de jugosa, dulce y ácida. Falta el sabor a piña. La lista de histamina dice: las manzanas se toleran bien. Evita la piña."
   },
   "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.": {
     "en": "A crisp, tart apple such as Braeburn or Boskoop holds its shape best in pieces.",
@@ -4772,7 +5090,10 @@
   },
   "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ähnlich frisch-säuerlich, aber kleiner und ohne das Kiwiaroma. Die Histaminliste führt rote Johannisbeeren als gut verträglich, Kiwis als zu meiden.": {
     "en": "As a topping, in muesli, fruit salad or on a cake: similarly fresh and tart, but smaller and without the kiwi flavour. The histamine list rates redcurrants as well tolerated, kiwis as to be avoided.",
-    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de frescas y ácidas, pero más pequeñas y sin el aroma a kiwi. La lista de histamina considera las grosellas rojas bien toleradas y los kiwis, a evitar."
+    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de frescas y ácidas, pero más pequeñas y sin el aroma a kiwi. La lista de histamina considera las grosellas rojas bien toleradas y los kiwis, a evitar.",
+    "de.Plain": "Obendrauf, fürs Müsli, für Obstsalat oder Kuchen. Sie sind ähnlich frisch und sauer, aber kleiner. Der Geschmack nach Kiwi fehlt. Die Histaminliste sagt: Rote Johannisbeeren sind gut verträglich. Meide Kiwis.",
+    "en.Plain": "As a topping, in muesli, in fruit salad or on cake. They are about as fresh and sour, but smaller. The kiwi taste is missing. The histamine list says: redcurrants are easy to tolerate. Avoid kiwis.",
+    "es.Plain": "Por encima, en el muesli, en macedonia o en pasteles. Son casi igual de frescas y ácidas, pero más pequeñas. Falta el sabor a kiwi. La lista de histamina dice: las grosellas rojas se toleran bien. Evita los kiwis."
   },
   "Frisch im Juli, sonst tiefgekühlt; die Beeren mit einer Gabel von den Rispen streifen.": {
     "en": "Fresh in July, otherwise frozen; strip the berries off the stems with a fork.",
@@ -4780,43 +5101,73 @@
   },
   "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne die Säure der Kiwi. Die Histaminliste führt Heidelbeeren als gut verträglich, Kiwis als zu meiden.": {
     "en": "As a topping, in muesli, fruit salad or on a cake: just as juicy, but milder and without the tartness of kiwi. The histamine list rates blueberries as well tolerated, kiwis as to be avoided.",
-    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosos, pero más suaves y sin la acidez del kiwi. La lista de histamina considera los arándanos bien tolerados y los kiwis, a evitar."
+    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosos, pero más suaves y sin la acidez del kiwi. La lista de histamina considera los arándanos bien tolerados y los kiwis, a evitar.",
+    "de.Plain": "Obendrauf, fürs Müsli, für Obstsalat oder Kuchen. Sie sind auch saftig, aber milder. Sie sind nicht so sauer wie Kiwi. Die Histaminliste sagt: Heidelbeeren sind gut verträglich. Meide Kiwis.",
+    "en.Plain": "As a topping, in muesli, in fruit salad or on cake. They are juicy too, but milder. They are not as sour as kiwi. The histamine list says: blueberries are easy to tolerate. Avoid kiwis.",
+    "es.Plain": "Por encima, en el muesli, en macedonia o en pasteles. También son jugosos, pero más suaves. No son tan ácidos como el kiwi. La lista de histamina dice: los arándanos se toleran bien. Evita los kiwis."
   },
   "Als Fruchtstücke im Obstsalat, im Müsli oder auf dem Kuchen: in feinen Schnitzen ähnlich saftig und frisch, aber fester und ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Mandarinen und Clementinen als zu meiden.": {
     "en": "As fruit pieces in fruit salad, muesli or on a cake: in thin wedges similarly juicy and fresh, but firmer and without the citrus flavour. For juice or grated zest, apple is no substitute. The histamine list rates apples as well tolerated, mandarins and clementines as to be avoided.",
-    "es": "En trozos en la macedonia, en el muesli o sobre la tarta: en gajos finos es igual de jugosa y fresca, pero más firme y sin aroma cítrico. Para zumo o ralladura, la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las mandarinas y clementinas, a evitar."
+    "es": "En trozos en la macedonia, en el muesli o sobre la tarta: en gajos finos es igual de jugosa y fresca, pero más firme y sin aroma cítrico. Para zumo o ralladura, la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las mandarinas y clementinas, a evitar.",
+    "de.Plain": "Als Stücke im Obstsalat, im Müsli oder auf dem Kuchen. Schneide den Apfel in feine Schnitze. Er ist ähnlich saftig und frisch, aber fester. Der Geschmack nach Mandarine fehlt. Für Saft oder geriebene Schale nimm keinen Apfel. Die Histaminliste sagt: Äpfel sind gut verträglich. Meide Mandarinen und Clementinen.",
+    "en.Plain": "As pieces in fruit salad, in muesli or on cake. Cut the apple into thin wedges. It is about as juicy and fresh, but firmer. The mandarin taste is missing. Do not use apple for juice or grated peel. The histamine list says: apples are easy to tolerate. Avoid mandarins and clementines.",
+    "es.Plain": "En trozos en macedonia, en muesli o en pasteles. Corta la manzana en gajos finos. Es casi igual de jugosa y fresca, pero más firme. Falta el sabor a mandarina. No uses manzana para zumo ni para ralladura. La lista de histamina dice: las manzanas se toleran bien. Evita las mandarinas y las clementinas."
   },
   "Als Fruchtstücke im Salat, im Obstsalat oder auf dem Kuchen: ähnlich saftig und frisch, aber ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Orangen als zu meiden.": {
     "en": "As pieces of fruit in a salad, fruit salad or on a cake: similarly juicy and fresh, but without the citrus flavour. For juice or grated zest the apple is no substitute. The histamine list rates apples as well tolerated, oranges as to be avoided.",
-    "es": "En trozos en ensalada, macedonia o sobre la tarta: igual de jugosa y fresca, pero sin el aroma cítrico. Para zumo o ralladura la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las naranjas, a evitar."
+    "es": "En trozos en ensalada, macedonia o sobre la tarta: igual de jugosa y fresca, pero sin el aroma cítrico. Para zumo o ralladura la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las naranjas, a evitar.",
+    "de.Plain": "Als Stücke im Salat, im Obstsalat oder auf dem Kuchen. Apfel ist ähnlich saftig und frisch. Der Geschmack nach Orange fehlt. Für Saft oder geriebene Schale nimm keinen Apfel. Die Histaminliste sagt: Äpfel sind gut verträglich. Meide Orangen.",
+    "en.Plain": "As pieces in salad, in fruit salad or on cake. Apple is about as juicy and fresh. The orange taste is missing. Do not use apple for juice or grated peel. The histamine list says: apples are easy to tolerate. Avoid oranges.",
+    "es.Plain": "En trozos en ensalada, en macedonia o en pasteles. La manzana es casi igual de jugosa y fresca. Falta el sabor a naranja. No uses manzana para zumo ni para ralladura. La lista de histamina dice: las manzanas se toleran bien. Evita las naranjas."
   },
   "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und weniger fett als Makrele, und der Rauch einer Räuchermakrele fehlt; mit etwas mehr Salz abschmecken. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Add it to the sauce still frozen and cook it through. Milder and less oily than mackerel, and without the smoke of smoked mackerel; season with a little more salt. Pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y menos grasa que la caballa, y sin el ahumado de la caballa ahumada; sazona con un poco más de sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y menos grasa que la caballa, y sin el ahumado de la caballa ahumada; sazona con un poco más de sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Sauce. Koch ihn, bis er ganz gar ist. Er ist milder als Makrele und hat weniger Fett. Der Rauch einer Räuchermakrele fehlt. Nimm etwas mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the sauce while frozen. Cook it until it is done all the way through. It is milder than mackerel and has less fat. The smoke of smoked mackerel is missing. Use a little more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la salsa. Cuécelo hasta que esté hecho por dentro. Es más suave que la caballa y tiene menos grasa. Falta el humo de la caballa ahumada. Usa un poco más de sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und weniger fett als Makrele, und der Rauch einer Räuchermakrele fehlt; mit etwas mehr Salz abschmecken. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and less oily than mackerel, and without the smoke of smoked mackerel; season with a little more salt. Pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y menos grasa que la caballa, y sin el ahumado de la caballa ahumada; sazona con un poco más de sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y menos grasa que la caballa, y sin el ahumado de la caballa ahumada; sazona con un poco más de sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Brate den gefrorenen Fisch kurz in der Pfanne. Er muss ganz gar sein. Zerpflück ihn und back ihn dann mit. Er ist milder als Makrele und hat weniger Fett. Der Rauch einer Räuchermakrele fehlt. Nimm etwas mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Fry the frozen fish briefly in the pan. It must be done all the way through. Flake it, then bake it with the dish. It is milder than mackerel and has less fat. The smoke of smoked mackerel is missing. Use a little more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Haz el pescado congelado un momento en la sartén. Tiene que estar hecho por dentro. Desmenúzalo y hornéalo con el plato. Es más suave que la caballa y tiene menos grasa. Falta el humo de la caballa ahumada. Usa un poco más de sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und weniger fett als Makrele, und der Rauch einer Räuchermakrele fehlt; mit etwas mehr Salz abschmecken. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder and less oily than mackerel, and without the smoke of smoked mackerel; season with a little more salt. Pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y menos grasa que la caballa, y sin el ahumado de la caballa ahumada; sazona con un poco más de sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y menos grasa que la caballa, y sin el ahumado de la caballa ahumada; sazona con un poco más de sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Pfanne. Brate ihn, bis er ganz gar ist. Er ist milder als Makrele und hat weniger Fett. Der Rauch einer Räuchermakrele fehlt. Nimm etwas mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the pan while frozen. Fry it until it is done all the way through. It is milder than mackerel and has less fat. The smoke of smoked mackerel is missing. Use a little more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la sartén. Hazlo hasta que esté hecho por dentro. Es más suave que la caballa y tiene menos grasa. Falta el humo de la caballa ahumada. Usa un poco más de sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und weniger fett als Hering, und das Salz von Matjes fehlt; kräftiger salzen. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Add it to the sauce still frozen and cook it through. Milder and less oily than herring, and without the salt of matjes; season more generously. Pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y menos grasa que el arenque, y sin la sal del matjes; sazona con más sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y menos grasa que el arenque, y sin la sal del matjes; sazona con más sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Sauce. Koch ihn, bis er ganz gar ist. Er ist milder als Hering und hat weniger Fett. Das Salz von Matjes fehlt. Nimm deutlich mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the sauce while frozen. Cook it until it is done all the way through. It is milder than herring and has less fat. The salt of matjes is missing. Use clearly more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la salsa. Cuécelo hasta que esté hecho por dentro. Es más suave que el arenque y tiene menos grasa. Falta la sal del matjes. Usa bastante más sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und weniger fett als Hering, und das Salz von Matjes fehlt; kräftiger salzen. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and less oily than herring, and without the salt of matjes; season more generously. Pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y menos grasa que el arenque, y sin la sal del matjes; sazona con más sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y menos grasa que el arenque, y sin la sal del matjes; sazona con más sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Brate den gefrorenen Fisch kurz in der Pfanne. Er muss ganz gar sein. Zerpflück ihn und back ihn dann mit. Er ist milder als Hering und hat weniger Fett. Das Salz von Matjes fehlt. Nimm deutlich mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Fry the frozen fish briefly in the pan. It must be done all the way through. Flake it, then bake it with the dish. It is milder than herring and has less fat. The salt of matjes is missing. Use clearly more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Haz el pescado congelado un momento en la sartén. Tiene que estar hecho por dentro. Desmenúzalo y hornéalo con el plato. Es más suave que el arenque y tiene menos grasa. Falta la sal del matjes. Usa bastante más sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und weniger fett als Hering, und das Salz von Matjes fehlt; kräftiger salzen. Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder and less oily than herring, and without the salt of matjes; season more generously. Pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y menos grasa que el arenque, y sin la sal del matjes; sazona con más sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y menos grasa que el arenque, y sin la sal del matjes; sazona con más sal. El abadejo también sirve. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Pfanne. Brate ihn, bis er ganz gar ist. Er ist milder als Hering und hat weniger Fett. Das Salz von Matjes fehlt. Nimm deutlich mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the pan while frozen. Fry it until it is done all the way through. It is milder than herring and has less fat. The salt of matjes is missing. Use clearly more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la sartén. Hazlo hasta que esté hecho por dentro. Es más suave que el arenque y tiene menos grasa. Falta la sal del matjes. Usa bastante más sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Statt weniger Filets als Würze in Saucen, Dressings, Pasta und auf Pizza: pro Filet 1 TL frische, fein gehackte Petersilie zum Schluss unterrühren und gut salzen. Salz und Frische bleiben, die herzhafte Tiefe der Sardelle fehlt. Laut Histaminliste sind Kochsalz ohne Jod und Petersilie verträglich.": {
     "en": "In place of a few fillets used as seasoning in sauces, dressings, pasta and on pizza: stir in 1 teaspoon of fresh, finely chopped parsley per fillet at the end and salt well. The salt and freshness stay, the savoury depth of the anchovy is missing. The histamine list considers salt without iodine and parsley tolerated.",
-    "es": "En lugar de unos pocos filetes usados como condimento en salsas, aliños, pasta y pizza: añade al final 1 cucharadita de perejil fresco picado fino por filete y sala bien. Quedan la sal y la frescura; falta el sabor profundo de la anchoa. La lista de histamina considera tolerables la sal sin yodo y el perejil."
+    "es": "En lugar de unos pocos filetes usados como condimento en salsas, aliños, pasta y pizza: añade al final 1 cucharadita de perejil fresco picado fino por filete y sala bien. Quedan la sal y la frescura; falta el sabor profundo de la anchoa. La lista de histamina considera tolerables la sal sin yodo y el perejil.",
+    "de.Plain": "Für Saucen, Salatsauce, Pasta und Pizza. Das passt, wenn das Rezept nur wenige Filets nimmt. Nimm pro Filet 1 Teelöffel frische Petersilie. Hack sie fein und rühr sie zum Schluss unter. Salze gut. Der kräftige Geschmack der Sardelle fehlt. Die Histaminliste sagt: Salz ohne Jod und Petersilie sind verträglich.",
+    "en.Plain": "For sauces, dressings, pasta and pizza. This works when the recipe uses only a few fillets. Use 1 teaspoon of fresh parsley per fillet. Chop it finely and stir it in at the end. Salt it well. The deep taste of anchovy is missing. The histamine list says: salt without iodine and parsley are tolerable.",
+    "es.Plain": "Para salsas, aliños, pasta y pizza. Sirve si la receta lleva solo unos pocos filetes. Usa 1 cucharadita de perejil fresco por filete. Pícalo fino y mézclalo al final. Sálalo bien. Falta el sabor intenso de la anchoa. La lista de histamina dice: la sal sin yodo y el perejil se toleran."
   },
   "Lachsforelle (tiefgekühlt)": {
     "en": "Salmon trout (frozen)",
@@ -4828,15 +5179,24 @@
   },
   "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Add it to the sauce still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt; pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Sauce. Koch ihn, bis er ganz gar ist. Er schmeckt milder und nicht nach Rauch. Nimm etwas mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the sauce while frozen. Cook it until it is done all the way through. It tastes milder and not smoky. Use a little more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la salsa. Cuécelo hasta que esté hecho por dentro. Sabe más suave y no a humo. Usa un poco más de sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and without the smoky taste, so season with a little more salt; pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Brate den gefrorenen Fisch kurz in der Pfanne. Er muss ganz gar sein. Zerpflück ihn und back ihn dann mit. Er schmeckt milder und nicht nach Rauch. Nimm etwas mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Fry the frozen fish briefly in the pan. It must be done all the way through. Flake it, then bake it with the dish. It tastes milder and not smoky. Use a little more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Haz el pescado congelado un momento en la sartén. Tiene que estar hecho por dentro. Desmenúzalo y hornéalo con el plato. Sabe más suave y no a humo. Usa un poco más de sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt; pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Pfanne. Brate ihn, bis er ganz gar ist. Er schmeckt milder und nicht nach Rauch. Nimm etwas mehr Salz. Seelachs geht auch. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the pan while frozen. Fry it until it is done all the way through. It tastes milder and not smoky. Use a little more salt. Saithe works too. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la sartén. Hazlo hasta que esté hecho por dentro. Sabe más suave y no a humo. Usa un poco más de sal. También sirve el abadejo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Forelle (tiefgekühlt)": {
     "en": "Trout (frozen)",
@@ -4848,27 +5208,45 @@
   },
   "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Add it to the sauce still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Sauce. Koch ihn, bis er ganz gar ist. Er schmeckt milder und nicht nach Rauch. Nimm etwas mehr Salz. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the sauce while frozen. Cook it until it is done all the way through. It tastes milder and not smoky. Use a little more salt. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la salsa. Cuécelo hasta que esté hecho por dentro. Sabe más suave y no a humo. Usa un poco más de sal. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and without the smoky taste, so season with a little more salt. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Brate den gefrorenen Fisch kurz in der Pfanne. Er muss ganz gar sein. Zerpflück ihn und back ihn dann mit. Er schmeckt milder und nicht nach Rauch. Nimm etwas mehr Salz. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Fry the frozen fish briefly in the pan. It must be done all the way through. Flake it, then bake it with the dish. It tastes milder and not smoky. Use a little more salt. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Haz el pescado congelado un momento en la sartén. Tiene que estar hecho por dentro. Desmenúzalo y hornéalo con el plato. Sabe más suave y no a humo. Usa un poco más de sal. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Pfanne. Brate ihn, bis er ganz gar ist. Er schmeckt milder und nicht nach Rauch. Nimm etwas mehr Salz. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the pan while frozen. Fry it until it is done all the way through. It tastes milder and not smoky. Use a little more salt. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la sartén. Hazlo hasta que esté hecho por dentro. Sabe más suave y no a humo. Usa un poco más de sal. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Sauce geben und ganz durchgaren. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Add it to the sauce still frozen and cook it through. Milder than cured fish, so season with a little more salt and dill. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave que el pescado curado: sazona con un poco más de sal y eneldo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave que el pescado curado: sazona con un poco más de sal y eneldo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Sauce. Koch ihn, bis er ganz gar ist. Er schmeckt milder als gebeizter Fisch. Nimm etwas mehr Salz und Dill. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the sauce while frozen. Cook it until it is done all the way through. It tastes milder than cured fish. Use a little more salt and dill. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la salsa. Cuécelo hasta que esté hecho por dentro. Sabe más suave que el pescado marinado. Usa un poco más de sal y eneldo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder than cured fish, so season with a little more salt and dill. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave que el pescado curado: sazona con un poco más de sal y eneldo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave que el pescado curado: sazona con un poco más de sal y eneldo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Brate den gefrorenen Fisch kurz in der Pfanne. Er muss ganz gar sein. Zerpflück ihn und back ihn dann mit. Er schmeckt milder als gebeizter Fisch. Nimm etwas mehr Salz und Dill. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Fry the frozen fish briefly in the pan. It must be done all the way through. Flake it, then bake it with the dish. It tastes milder than cured fish. Use a little more salt and dill. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Haz el pescado congelado un momento en la sartén. Tiene que estar hecho por dentro. Desmenúzalo y hornéalo con el plato. Sabe más suave que el pescado marinado. Usa un poco más de sal y eneldo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder als gebeizter Fisch, mit etwas mehr Salz und Dill abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder than cured fish, so season with a little more salt and dill. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave que el pescado curado: sazona con un poco más de sal y eneldo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave que el pescado curado: sazona con un poco más de sal y eneldo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Pfanne. Brate ihn, bis er ganz gar ist. Er schmeckt milder als gebeizter Fisch. Nimm etwas mehr Salz und Dill. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the pan while frozen. Fry it until it is done all the way through. It tastes milder than cured fish. Use a little more salt and dill. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la sartén. Hazlo hasta que esté hecho por dentro. Sabe más suave que el pescado marinado. Usa un poco más de sal y eneldo. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Seelachs (tiefgekühlt)": {
     "en": "Pollock (frozen)",
@@ -4880,15 +5258,24 @@
   },
   "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Add it to the sauce still frozen and cook it through. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Sauce. Koch ihn, bis er ganz gar ist. Er ist milder und heller als Thunfisch. Zerpflück ihn grob, wenn er gar ist. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the sauce while frozen. Cook it until it is done all the way through. It is milder and paler than tuna. Flake it coarsely when it is done. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la salsa. Cuécelo hasta que esté hecho por dentro. Es más suave y claro que el atún. Desmenúzalo en trozos grandes cuando esté hecho. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Brate den gefrorenen Fisch kurz in der Pfanne. Er muss ganz gar sein. Zerpflück ihn und back ihn dann mit. Er ist milder und heller als Thunfisch. Zerpflück ihn grob, wenn er gar ist. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Fry the frozen fish briefly in the pan. It must be done all the way through. Flake it, then bake it with the dish. It is milder and paler than tuna. Flake it coarsely when it is done. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Haz el pescado congelado un momento en la sartén. Tiene que estar hecho por dentro. Desmenúzalo y hornéalo con el plato. Es más suave y claro que el atún. Desmenúzalo en trozos grandes cuando esté hecho. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
-    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida.",
+    "de.Plain": "Gib den Fisch gefroren in die Pfanne. Brate ihn, bis er ganz gar ist. Er ist milder und heller als Thunfisch. Zerpflück ihn grob, wenn er gar ist. Laut Histaminliste verträglich, wenn er nie auftaut und du ihn gleich isst.",
+    "en.Plain": "Put the fish into the pan while frozen. Fry it until it is done all the way through. It is milder and paler than tuna. Flake it coarsely when it is done. The histamine list says: tolerable if it never thaws and you eat it right away.",
+    "es.Plain": "Pon el pescado congelado en la sartén. Hazlo hasta que esté hecho por dentro. Es más suave y claro que el atún. Desmenúzalo en trozos grandes cuando esté hecho. La lista de histamina dice: se tolera si nunca se descongela y lo comes enseguida."
   },
   "Klarer Tortenguss": {
     "en": "Clear cake glaze",
@@ -5485,7 +5872,10 @@
   },
   "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen, dann mit etwas Salz fein hacken; nussig und salzig wie Gomasio, nur grün.": {
     "en": "Toast in a dry pan until they start to pop, then chop finely with a little salt; nutty and salty like gomasio, only green.",
-    "es": "Tuéstalas en la sartén sin grasa hasta que empiecen a crujir y pícalas finas con un poco de sal; con sabor a nuez y saladas como el gomasio, solo que verdes."
+    "es": "Tuéstalas en la sartén sin grasa hasta que empiecen a crujir y pícalas finas con un poco de sal; con sabor a nuez y saladas como el gomasio, solo que verdes.",
+    "de.Plain": "Röste die Kerne ohne Fett in der Pfanne. Hör auf, wenn sie knacken. Hack sie mit etwas Salz fein. Das schmeckt nussig und salzig wie Gomasio. Es ist nur grün.",
+    "en.Plain": "Toast the seeds in the pan without fat. Stop when they start to crackle. Chop them finely with a little salt. It tastes nutty and salty like gomasio. It is just green.",
+    "es.Plain": "Tuesta las semillas en la sartén sin grasa. Para cuando empiecen a crujir. Pícalas finas con un poco de sal. Sabe a nuez y a sal, como el gomasio. Solo que es verde."
   },
   "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen, dann grob hacken; knusprig und nussig wie Sesam obendrauf, nur grösser und grün.": {
     "en": "Toast in a dry pan until they start to pop, then chop coarsely; crunchy and nutty on top like sesame, only bigger and green.",
