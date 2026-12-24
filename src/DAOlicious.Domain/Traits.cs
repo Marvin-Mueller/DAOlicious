@@ -138,6 +138,12 @@ public enum FoodTraits : long
     /// <summary>Fenugreek, a spice that hides in curry powder (subset of <see cref="Legumes"/>).</summary>
     Fenugreek = 1L << 37,
 
+    /// <summary>
+    /// Foods that cross-react with ragweed pollen (Ambrosia): melon, watermelon, cucumber, courgette and
+    /// banana. One of the pollen kinds under <see cref="PollenFoods"/>; bit 38 because 51-59 were taken.
+    /// </summary>
+    RagweedPollenFoods = 1L << 38,
+
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
 
     /// <summary>Almond (subset of <see cref="TreeNuts"/>).</summary>
@@ -212,12 +218,6 @@ public enum FoodTraits : long
     /// mango and the umbellifer spices and herbs.
     /// </summary>
     MugwortPollenFoods = 1L << 54,
-
-    /// <summary>
-    /// Foods that cross-react with ragweed pollen (Ambrosia, profilin): melon, watermelon, cucumber,
-    /// courgette and banana. Bit 38: the bits next to its siblings are taken.
-    /// </summary>
-    RagweedPollenFoods = 1L << 38,
 
     // --- Kinds of meat ---
 
