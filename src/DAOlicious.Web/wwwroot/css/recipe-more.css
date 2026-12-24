@@ -1,7 +1,6 @@
 /* "⋯" on the recipe page and its sheet: a recipe header, then one row per rarer
    action as a grouped card, the destructive ones in a card of their own. Tokens only. */
 
-.more-sheet { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
 .more-sheet__head { display: flex; align-items: center; gap: var(--space-3); }
 .more-sheet__photo {
     flex-shrink: 0;
