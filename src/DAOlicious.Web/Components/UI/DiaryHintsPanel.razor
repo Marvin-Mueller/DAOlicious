@@ -138,7 +138,7 @@
     /// <summary>The person's stored amount for a tolerated food (ingredient offers, docs/features/personal-thresholds.md).</summary>
     [Parameter] public Func<string, int?>? UpTo { get; set; }
 
-    /// <summary>Day marks that came with complaints noticeably more often (docs/plans/diary-cofactors.md, stage 2).</summary>
+    /// <summary>Day marks that came with complaints noticeably more often (docs/features/day-marks.md).</summary>
     [Parameter] public IReadOnlyList<DayMarkHint> DayHints { get; set; } = [];
 
     /// <summary>Logged meals not counted because their day has no entry about complaints.</summary>

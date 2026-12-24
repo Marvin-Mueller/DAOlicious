@@ -98,7 +98,7 @@ public static class ThresholdSuggestions
         }
 
         var from = today.AddDays(-WindowDays);
-        // Meals of a marked day count neither way (docs/plans/diary-cofactors.md).
+        // Meals of a marked day count neither way (docs/features/day-marks.md).
         var recent = meals.Where(m => m.MarkedDay is null && m.On is { } on && on >= from && on <= today).ToList();
         var open = settings.EffectiveAvoid & TraitDoseRule.Dosable & ~settings.SmallAmountsFine;
         var traits = Enum.GetValues<FoodTraits>()

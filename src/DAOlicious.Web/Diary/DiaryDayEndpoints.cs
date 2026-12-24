@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// Day marks of the diary (docs/plans/diary-cofactors.md): "Spielte noch etwas mit?" for one day,
+/// Day marks of the diary (docs/features/day-marks.md): "Spielte noch etwas mit?" for one day,
 /// from the day sheet, the complaint sheet or the day check of a guided test. One mark per person and day; saving no chip removes
 /// it. Visibility as every diary post (<see cref="DiaryAccess"/>).
 /// </summary>

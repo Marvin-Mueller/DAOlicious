@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Day marks leave meals out of the hints and threshold offers (docs/plans/diary-cofactors.md).</summary>
+/// <summary>Day marks leave meals out of the hints and threshold offers (docs/features/day-marks.md).</summary>
 public sealed class DiaryDaysTests
 {
     private static readonly TimeSpan Zone = TimeSpan.FromHours(1);
