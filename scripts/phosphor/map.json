@@ -31,7 +31,7 @@
   "trash": { "icon": "trash" },
   "plus": { "icon": "plus" },
   "minus": { "icon": "minus" },
-  "bag": { "icon": "shopping-bag", "fill": true, "tab": true },
+  "bag": { "icon": "handbag-simple", "fill": true, "tab": true },
   "home": { "icon": "house" },
   "x": { "icon": "x" },
   "image": { "icon": "image" },
