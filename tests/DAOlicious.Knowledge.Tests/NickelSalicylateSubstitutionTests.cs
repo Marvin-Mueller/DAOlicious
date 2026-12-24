@@ -166,6 +166,7 @@ public class NickelSalicylateSubstitutionTests
     [InlineData("hirse gekocht", "200 g Hirse gekocht")]
     [InlineData("hirse gut abgetropft", "200 g Hirse gut abgetropft")]
     [InlineData("hirse aus österreich", "200 g Hirse aus Österreich")]
+    [InlineData("buchweizen ca. 500 g", "buchweizen ca. 500 g")]
     [InlineData("hirse bio qualität", "200 g Hirse Bio Qualität")]
     [InlineData("hirse und brot", "200 g Hirse und Brot")]
     [InlineData("salat mit hirse", "Salat mit 50 g Hirse")]

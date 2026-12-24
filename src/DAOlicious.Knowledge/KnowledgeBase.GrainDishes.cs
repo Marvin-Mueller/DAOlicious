@@ -57,7 +57,7 @@ public sealed partial class KnowledgeBase
     private static partial Regex NextWord();
 
     [GeneratedRegex(
-        "^(?:und|oder|sowie|bzw|mit|ohne|samt|plus|statt|für|zum|zur|als|aus|von|vom|im|in|nach|je|z)\\.?$",
+        "^(?:und|oder|sowie|bzw|ca|circa|etwa|evtl|ggf|mit|ohne|samt|plus|statt|für|zum|zur|als|aus|von|vom|im|in|nach|je|z)\\.?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndsTheName();
 
