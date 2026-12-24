@@ -114,7 +114,7 @@ public sealed partial class KnowledgeBase
     private bool IsKindOf(LineFood kind, LineFood general)
     {
         var heads = traits.Match(kind.Name).HeadEntries;
-        return TraitMatcher.Fold(CutBehind().Replace(general.Name, string.Empty)) switch
+        return TraitMatcher.Fold(CutBehind().Replace(general.Name, string.Empty)).Split(' ')[^1] switch
         {
             // Pesto may hold cheese and is none.
             "kaese" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk) && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet)),
@@ -144,8 +144,8 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"\p{L}+(?:-\p{L}+)*", RegexOptions.CultureInvariant)]
     private static partial Regex Word();
 
-    /// <summary>"käse in scheiben", "wurst am stück"</summary>
-    [GeneratedRegex(@"\s(?:in|am|im)\s.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"käse in scheiben", "wurst am stück", "wurst ca. 500 g"</summary>
+    [GeneratedRegex(@"\s(?:(?:in|am|im|ca\.?|etwa)\s|\d).*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex CutBehind();
 
     /// <summary>
