@@ -81,3 +81,25 @@ test('The nutrition label stays as left when the version changes', async ({ page
   await page.locator('.segmented__item', { hasText: 'Angepasst' }).first().click();
   await expect(page.locator('.nutri .fold')).not.toHaveAttribute('open', '');
 });
+
+test('The help page does not jump down while it loads', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { shifted: number };
+    w.shifted = 0;
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) w.shifted += (entry as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto('/help', { waitUntil: 'networkidle' });
+  await expect(page.locator('[data-help-search] input')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { shifted: number }).shifted)).toBe(0);
+});
+
+test('Without scripts the help page shows no search it could not run', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/help');
+  await expect(page.locator('#fragen')).toBeVisible();
+  await expect(page.locator('[data-help-search]')).toBeHidden();
+  await context.close();
+});

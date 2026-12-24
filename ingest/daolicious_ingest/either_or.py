@@ -51,7 +51,18 @@ NOT_A_FOOD = frozenset(
 # glutenfreie Mischung)". The knowledge base cannot rate it, so joining it would only turn a
 # known line into an unknown one.
 VAGUE_HEADS = frozenset(
-    {"alternative", "ersatz", "mischung", "produkt", "sorte", "sorten", "variante", "version"}
+    {
+        "alternative",
+        "ersatz",
+        "mischung",
+        "produkt",
+        "rest",
+        "reste",
+        "sorte",
+        "sorten",
+        "variante",
+        "version",
+    }
 )
 # An alternative made only of these words is the same food in another state, not a second
 # food: "Petersilie (oder getrocknet)", "Spinat (oder tiefgekühlt)".

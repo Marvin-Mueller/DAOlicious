@@ -62,8 +62,14 @@ must never be better than the data behind it (no medical promise).
    open, `traces` holds `Rye`, `Barley` or `Oats` next to `Gluten`, and that note stays away. Rye is a trait
    of its own, so it is stored in an open statement too ("rye and other cereals"), next to `Open`; the note for
    someone who avoids rye alone works the same way. Recipes have no "may contain" list and never change.
-7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
-   recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
+7. **Re-rating and freshness.** A rules update re-rates products and label photos on the next start
+   like recipes (ADR 0019), without fetching (`product_rerate.py`). A row keeps the answer it was read
+   from (`source_json`, schema 19), so new rules also split the list, read the traces and count the
+   amounts anew. An older row has only its lines: its names and flags follow the rules, its traces stay
+   as read, and its serving size is worked out from a printed share where it can be, as the most the
+   rounded grams can stand for, so never below the real one; otherwise nothing in it counts as a small
+   amount until the product is fetched again. An older row whose lines were all heated by name stays
+   heated until then too. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
 8. **Scanning in the PWA, decoding on the device.** The camera image never leaves the phone.
    `js/pages/scanner.js` uses the native `BarcodeDetector` where present and otherwise the
@@ -132,8 +138,7 @@ must never be better than the data behind it (no medical promise).
 - **Compound ingredients:** a compound line whose bracketed lines are all recognised
   ("Gewürze (Pfeffer, Muskat)") does not make the answer "not sure" by itself; its contents
   are known (`ProductAnswer`).
-- **Re-rating after a rules update** (item 7) is not built yet: stored products keep their
-  rating until the 30-day refresh fetches and rates them again. Tracked as an idea for later.
+- **Re-rating after a rules update** came later, with schema 19: item 7.
 
 ## Addendum (2026-12-08, stage 13d)
 
@@ -149,8 +154,8 @@ must never be better than the data behind it (no medical promise).
   (`ProductAnswer.Lifted`), with the line as the reason. Unlike a recipe, the amount holds for
   the producer's serving, and more than one serving can be too much; the answer says so.
   Problems and unrecognised lines still win, in that order.
-- Stored products get the classes with their next fetch (item 7, re-rating not built yet);
-  until then their lines have no amount and count in full.
+- A product stored before these classes has neither `source_json` nor grams to work a serving out from
+  (item 7), so it gets them with its next fetch; until then its lines have no amount and count in full.
 
 ## Addendum (2026-12-09, `scanner-label-photo`)
 
@@ -196,7 +201,7 @@ Known problems still win. Two exceptions to the rules above:
 - On a product with a lactose-free claim (item 9) the gap counts only for people who avoid a trait, and
   the answer then says that the allergens are not checked, without lactose.
 
-Products rated before flags version 10 get the gap with their next fetch.
+Products rated before flags version 10 get the gap with the next re-rating (item 7).
 
 ## Addendum (2026-12-24, `additives-checked`)
 
@@ -217,7 +222,7 @@ Modified maize, waxy maize and tapioca starch are checked for every line, in rec
 
 Rejected: "may contain meat, alcohol, …" on every flavouring, which would make most products Red for these
 people instead of "not sure". A reader that does not know the gap reads `unknown`. Stored products change
-with their next fetch.
+with the next re-rating (item 7).
 
 ## Addendum (2026-12-22, `native-scanner`)
 

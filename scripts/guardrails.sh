@@ -21,7 +21,7 @@ grep -Eq '^\s*count\s*=' fly.toml && err "fly.toml: 'count' not allowed"
 grep -q -- '--ha=false' .github/workflows/deploy.yml || err "deploy.yml: --ha=false missing"
 grep -Eq 'fly(ctl)? +scale' .github/workflows/*.yml && err "Workflows: 'fly scale' not allowed"
 
-bad=$(git ls-files | grep -Ei '\.(db|sqlite|sqlite3|pdf)$|^data/recipe-images/' || true)
+bad=$(git ls-files -z | tr '\0' '\n' | grep -Ei '\.(db|sqlite|sqlite3|pdf)$|^data/recipe-images/' || true)
 [ -z "$bad" ] || err "Private data in the repo: $bad"
 
 # 2b. The SIGHI list is not openly licensed (ADR 0016): the full list lives in the
@@ -65,8 +65,9 @@ noenh=$(grep -rnE --include='*.razor' 'http-equiv="refresh"|data-enhance-nav="fa
 branch="${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}"
 if [[ "$branch" == auto/* ]]; then
   git fetch -q origin master
-  protected='^(fly\.toml|\.github/|scripts/guardrails\.sh|scripts/ci-scope\.sh|scripts/setup-cloud\.sh|scripts/run-budget\.sh|scripts/newer-deploy\.sh|scripts/memory-check\.py|\.claude/settings\.json|tests/DAOlicious\.Architecture\.Tests/|docs/automation/(README|developer|developer-build|reviewer|reviewer-checklist|reviewer-deps|limits|background|idea-finder|operations)\.md|scripts/auto-triage\.py|\.automation-paused|\.automation-finish-only)'
-  touched=$(git diff --name-only origin/master...HEAD | grep -E "$protected" || true)
+  protected='^(fly\.toml|\.github/|scripts/guardrails\.sh|scripts/ci-scope\.sh|scripts/setup-cloud\.sh|scripts/run-budget\.sh|scripts/newer-deploy\.sh|scripts/memory-check\.py|scripts/backup\.sh|deploy/restore-data\.sh|scripts/watch-live\.py|\.claude/settings\.json|tests/DAOlicious\.Architecture\.Tests/|docs/automation/(README|developer|developer-build|reviewer|reviewer-checklist|reviewer-deps|limits|background|idea-finder|operations)\.md|scripts/auto-triage\.py|\.automation-paused|\.automation-finish-only)'
+  # --no-renames also lists the old path of a moved file, -z leaves unusual names unquoted.
+  touched=$(git diff -z --no-renames --name-only origin/master...HEAD | tr '\0' '\n' | grep -E "$protected" || true)
   [ -z "$touched" ] || err "Auto PR changes protected files: $touched"
   changed=$(git diff --name-only origin/master...HEAD)
   if grep -Eq '^(src/|extension/src/)' <<<"$changed"; then

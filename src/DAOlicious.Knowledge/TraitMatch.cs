@@ -47,7 +47,7 @@ public sealed record TraitMatch(
             var labile = FoodTraits.None;
             var stable = FoodTraits.None;
             var brought = FoodTraits.None;
-            foreach (var entry in Entries)
+            foreach (var entry in Entries.Concat(EntriesInLine))
             {
                 var (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(entry.Contains, entry.MayContain));
                 var kinds = (contains | may) & PollenKinds.Kinds;

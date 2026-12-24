@@ -21,9 +21,9 @@
         {
             @GroupRow("group", g.Id, g.Name, [.. People.Where(p => g.MemberIds.Contains(p.Id))], g.Id == GroupId)
         }
-        @if (!Groups.Any(CoversEveryone))
+        @if (PersonProfile.Everyone(People) is { Count: > 1 } everyone && !Groups.Any(IsTheHousehold))
         {
-            @GroupRow("all", "1", T["Audience.Everyone"], People, IsEveryone && GroupId is null)
+            @GroupRow("all", "1", T["Audience.Everyone"], everyone, IsEveryone && GroupId is null)
         }
     </div>
 }
@@ -63,15 +63,17 @@
     [Parameter] public EventCallback<(string Field, string Value)> Picked { get; set; }
 
     // The household (default group) is always in view, plus whoever is chosen today;
-    // everyone else is rare and follows after a divider in the sheet. Without a default group all show.
+    // everyone else is rare and follows after a divider in the sheet. Without a default group only visitors do.
     private List<PersonProfile> Shown =>
-        [.. People.Where(p => Groups.FirstOrDefault(g => g.IsDefault)?.MemberIds.Contains(p.Id) != false || Chosen.Contains(p.Id))];
+        [.. People.Where(p => (CookingGroup.Household(Groups, People)?.MemberIds.Contains(p.Id) ?? !p.Visitor) || Chosen.Contains(p.Id))];
 
     private List<PersonProfile> More => [.. People.Except(Shown)];
 
     private Task PickAsync(string field, string value) => Picked.InvokeAsync((field, value));
 
-    private bool CoversEveryone(CookingGroup g) => People.All(p => g.MemberIds.Contains(p.Id));
+    // Exactly them: a group with a visitor on top rates for more people than "everyone" does.
+    private bool IsTheHousehold(CookingGroup g) =>
+        People.Where(p => g.MemberIds.Contains(p.Id)).ToHashSet().SetEquals(PersonProfile.Everyone(People));
 
     private static string Pressed(bool on) => on ? "true" : "false";
 

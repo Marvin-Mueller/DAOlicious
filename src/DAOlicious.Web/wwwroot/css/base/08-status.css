@@ -27,7 +27,7 @@
 .progress:not([value]) {
     background: linear-gradient(90deg, transparent 0 35%, var(--color-accent) 35% 65%, transparent 65% 100%) var(--color-surface-2);
     background-size: 200% 100%;
-    animation: progress-slide 1.4s var(--ease) infinite;
+    animation: progress-slide var(--dur-sweep) var(--ease) infinite;
 }
 .progress:not([value])::-webkit-progress-bar { background: transparent; }
 .progress:not([value])::-moz-progress-bar { background: transparent; }

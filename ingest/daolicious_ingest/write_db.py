@@ -39,7 +39,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 18
+SCHEMA_VERSION = 19
 
 
 # The rated columns of a product, shared by Open Food Facts rows (``products``) and a
@@ -212,7 +212,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS products (
             barcode          TEXT PRIMARY KEY,
 {_RATED_PRODUCT_COLUMNS}            source_modified  TEXT,
-            fetched_at       TEXT NOT NULL
+            fetched_at       TEXT NOT NULL,
+            source_json      TEXT
         )
     """)
 
@@ -225,9 +226,17 @@ def create_schema(conn: sqlite3.Connection) -> None:
             household_id     TEXT NOT NULL,
             barcode          TEXT NOT NULL,
 {_RATED_PRODUCT_COLUMNS}            saved_at         TEXT NOT NULL,
+            source_json      TEXT,
             PRIMARY KEY (household_id, barcode)
         )
     """)
+
+    # source_json: what the product was read from (product_import.py), so a re-rating also
+    # splits the list and reads its traces anew; NULL = nothing to read, or a row from before 19.
+    for table in ("products", "product_labels"):
+        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        if "source_json" not in columns:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN source_json TEXT")
 
     # Written variants and own versions (variant_store.py).
     variant_store.create(conn)

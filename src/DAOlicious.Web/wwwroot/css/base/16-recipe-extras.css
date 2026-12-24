@@ -47,7 +47,7 @@
 .time-input { display: grid; gap: var(--space-1); }
 .time-input__label { font: var(--type-subhead); color: var(--color-text-2); }
 .time-input__box { position: relative; }
-.time-input__box .input { padding-right: 3rem; }
+.time-input__box .input { padding-right: var(--space-12); }
 .time-input__unit {
     position: absolute;
     inset-block: 0;

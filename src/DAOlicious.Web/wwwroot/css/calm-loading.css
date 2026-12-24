@@ -57,7 +57,7 @@ img[data-photo="in"] { animation: photo-in var(--dur-slow) var(--ease-out) both;
 [data-results][data-stale],
 main:has(form[data-live-search][aria-busy="true"], form[data-live-search] [aria-busy="true"]) [data-results] {
     opacity: 0.6;
-    transition-delay: 300ms;
+    transition-delay: var(--busy-wait);
 }
 
 /* Any toast that carries an action can be tapped and stays longer, like the undo toast. */
@@ -65,7 +65,7 @@ main:has(form[data-live-search][aria-busy="true"], form[data-live-search] [aria-
     pointer-events: auto;
     animation:
         toast-in var(--dur-slow) var(--ease) both,
-        toast-out var(--dur-slow) var(--ease) 10s forwards;
+        toast-out var(--dur-slow) var(--ease) var(--toast-stay-action) forwards;
 }
 .notice--toast:has(.notice__action) .notice__body { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 

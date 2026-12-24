@@ -16,7 +16,7 @@ public sealed partial class KnowledgeBase
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return KnowledgeGapRule.Combine(ReadingsOf(canonicalName, rawText).Select(GapOf));
+        return KnowledgeGapRule.Combine(ReadingsForGap(canonicalName, rawText).Select(GapOf));
     }
 
     /// <param name="canonicalName">The food.</param>

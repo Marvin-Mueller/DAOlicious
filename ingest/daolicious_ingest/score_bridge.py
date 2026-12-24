@@ -14,7 +14,7 @@ import json
 import os
 import re
 import subprocess
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, cast
 
@@ -206,3 +206,20 @@ def score_recipes(
     if not isinstance(result, list) or len(result) != len(recipe_dicts):
         raise ScoreBridgeError("DAOlicious.Ingest.Cli returned no array of the same length.")
     return cast("list[dict[str, Any]]", result)
+
+
+def score_each(
+    inputs: list[dict[str, Any]],
+    score_many: Callable[[list[dict[str, Any]]], list[dict[str, Any]]] = score_recipes,
+) -> list[dict[str, Any] | Exception]:
+    """Score a batch at once; if that fails, one by one so one bad row stays alone."""
+    try:
+        return list(score_many(inputs))
+    except Exception:  # fall back to single scoring to find the culprit
+        results: list[dict[str, Any] | Exception] = []
+        for item in inputs:
+            try:
+                results.append(score_many([item])[0])
+            except Exception as exc:  # reported per row, never aborts
+                results.append(exc)
+        return results

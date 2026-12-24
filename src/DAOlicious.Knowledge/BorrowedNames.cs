@@ -56,7 +56,7 @@ internal static partial class BorrowedNames
     /// salmon cured with beetroot. With more behind it ("Karotten-Gravlax-Quiche") the fish stays too.
     /// </summary>
     [GeneratedRegex(
-        @"(?<!\p{L})(?:karotten?|m(?:ö|oe)hren?|r(?:ü|ue)ebli)(?:-?(?:gravlax|gravad-?lax|graved-?lachs)|(?:r(?:ä|ae)ucher)?lachs)(?![\p{L}-])",
+        @"(?<!\p{L})(?:karotten?|m(?:ö|oe)hren?|r(?:ü|ue)e?bli)(?:-?(?:gravlax|gravad-?lax|graved-?lachs)|(?:r(?:ä|ae)ucher)?lachs)(?![\p{L}-])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex CarrotSalmon();
 

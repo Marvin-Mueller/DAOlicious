@@ -32,6 +32,7 @@ class GitHub:
         self.t = triage
         self.prs: list[dict] = []
         self.comments: dict[int, list[dict]] = {}
+        self.files: dict[int, list[dict[str, str]]] = {}
         self.conflicts: dict[int, list[bool | None]] = {}
         self.heads: dict[str, int] = {}
         self.errors: list[dict] = []
@@ -96,7 +97,7 @@ class GitHub:
         elif "labels=auto:needs-human" in path:
             answer = self.issues
         elif tail[-1] == "files":
-            answer = []
+            answer = self.files.get(int(tail[-2]), [])
         elif tail[-2] == "commits":
             answer = {"commit": {"committer": {"date": self.at(self.heads.get(tail[-1], 300))}}}
         elif tail[-2] == "pulls":
@@ -135,6 +136,17 @@ def test_handback_stays_within_the_caps(github: GitHub, capsys: pytest.CaptureFi
     assert result(github, capsys) == "handback_fires=2"
     github.budget["fire"] = "no"
     assert result(github, capsys) == "handback_fires=0"
+
+
+def test_handback_leaves_protected_paths_to_their_thread(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for n in range(1, 4):
+        github.pr(n, "auto:changes-requested", ref=f"claude/x{n}", quiet=40)
+    github.files[1] = [{"filename": "scripts/backup.sh"}]
+    github.files[2] = [{"filename": "scripts/b.sh", "previous_filename": "scripts/backup.sh"}]
+    github.files[3] = [{"filename": "scripts/b.sh", "previous_filename": "scripts/a.sh"}]
+    assert result(github, capsys) == "handback_fires=1"
 
 
 def test_handback_none_while_paused(github: GitHub, capsys: pytest.CaptureFixture[str]) -> None:

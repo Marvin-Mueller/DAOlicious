@@ -1,7 +1,7 @@
 // Search on the help page (docs/features/redesign.md): typing filters every tour, article and answer
 // ([data-help] rows and <details>) by its text; groups with a match open, sections with nothing
-// left hide, and a line says when nothing matches. Pure presentation over the rendered page; without script the
-// field stays hidden. Survives enhanced navigation (delegated input, reveal on every load).
+// left hide, and a line says when nothing matches. Pure presentation over the rendered page; without script
+// css/settings.css hides the field. Survives enhanced navigation (delegated input).
 (() => {
     const items = root => root.querySelectorAll('.list > li, .faq__item, .faq details');
     const norm = s => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -56,14 +56,7 @@
         if (none) none.hidden = !q || any;
     };
 
-    const reveal = () => {
-        for (const box of document.querySelectorAll('[data-help-search][hidden]')) box.hidden = false;
-    };
-
     document.addEventListener('input', e => {
         if (e.target instanceof HTMLInputElement && e.target.closest('[data-help-search]')) filter(e.target);
     });
-    document.addEventListener('DOMContentLoaded', reveal);
-    window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reveal));
-    if (document.readyState !== 'loading') reveal();
 })();

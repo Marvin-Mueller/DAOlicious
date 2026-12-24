@@ -102,7 +102,7 @@ public sealed partial class TraitMatcher
         var segments = SegmentStarts(text, canonicalContent, rawContent);
         found = WithMarinade(found, text, lineStart, segments);
         List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
-        var foods = IngredientLine.Of(text, foodStarts, canonicalContent);
+        var foods = IngredientLine.Of(text, written, foodStarts, canonicalContent);
 
         var without = $"{name.Without} {line.Without}";
         var foldedWithout = Fold(without);
@@ -190,7 +190,7 @@ public sealed partial class TraitMatcher
 
         contains &= ~removes;
         may = ((may & ~(removes | excluded)) | mayBeAdded) & ~contains;
-        (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, LegumeKinds.Settled(may), removes & ~mayBeAdded));
+        (contains, may) = WithOpenNutFodmaps(PollenKinds.Normalize(TreeNutKinds.Normalize(contains, LegumeKinds.Settled(may), removes & ~mayBeAdded)), counted, text);
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, found.ConvertAll(f => f.Entry))
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],

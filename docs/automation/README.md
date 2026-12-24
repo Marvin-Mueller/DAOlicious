@@ -84,8 +84,12 @@ playbook it needs:
   `ci.yml`, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
-  `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/auto-triage.py` and the
-  scripts of the deploy (`scripts/newer-deploy.sh`, `scripts/memory-check.py`).
+  `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/auto-triage.py`, the
+  scripts of the deploy (`scripts/newer-deploy.sh`, `scripts/memory-check.py`) and those of
+  the backup and the watch (`scripts/backup.sh` with `deploy/restore-data.sh`, `scripts/watch-live.py`).
+  Moving such a file away counts as changing it. For auto PRs, CI runs `scripts/guardrails.sh`
+  as it is on `master`, but `ci.yml` itself comes from the pull request: the reviewer has to
+  catch a change to it.
 - Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data
   changes or a product choice only the maintainer can make (label `auto:needs-human`).
 - **No round limit:** a PR gets correction rounds, without asking, until the review passes.
