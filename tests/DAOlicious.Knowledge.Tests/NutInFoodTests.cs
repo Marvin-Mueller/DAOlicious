@@ -109,6 +109,7 @@ public sealed class NutInFoodTests
     [InlineData("walnussstücke für zwieback", ToleranceClass.Avoid)]
     [InlineData("walnuss für brot", ToleranceClass.Avoid)]
     [InlineData("pistazienkerne für brot", ToleranceClass.WellTolerated)]
+    [InlineData("pistazienkerne für tomaten-paprika-paste", ToleranceClass.WellTolerated)]
     [InlineData("rohwurst mit pistazienkernen für brot", ToleranceClass.Avoid)]
     public void NutBoughtForADish_IsRatedAsTheNut(string name, ToleranceClass expected) => AssertRated(name, expected);
 
