@@ -41,7 +41,7 @@
     display: grid;
     place-items: center;
     align-content: center;
-    gap: 0.125rem;
+    gap: var(--space-half);
     height: 3.875rem;
     border-radius: var(--radius-inner);
     background: var(--color-surface-2);

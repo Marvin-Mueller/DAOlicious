@@ -30,7 +30,7 @@ body:has(.cook) .tabbar { display: none; }
 /* One segment per screen (prepare + steps), filled in ink up to the current one: the line is
    cut into segments by a mask, so js/cooking.js only sets the filled width. */
 .cook__progress {
-    --cook-gap: 0.25rem;
+    --cook-gap: var(--space-1);
     --cook-screens: 1; /* the page sets the real count on the element */
     flex: 1;
     min-width: 0;

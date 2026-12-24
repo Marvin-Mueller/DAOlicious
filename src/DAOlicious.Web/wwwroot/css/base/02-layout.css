@@ -76,7 +76,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    gap: 2px;
+    gap: var(--space-half);
     max-width: var(--content-max);
     height: var(--tabbar-h);
     margin-inline: auto;
@@ -84,7 +84,7 @@
 .tabbar .nav-item {
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
+    gap: var(--space-half);
     font: var(--type-tab);
 }
 .tabbar .nav-item__icon { width: 1.5rem; height: 1.5rem; }
