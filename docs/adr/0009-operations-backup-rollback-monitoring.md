@@ -12,7 +12,7 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 ## Decision
 - **Backup twice:** daily Fly volume snapshots, 14 days (incl. images,
   free up to 10 GB), plus a daily backup outside Fly as a
-  file in the private data repo (the last 14): DB as a consistent snapshot (`VACUUM INTO`), people,
+  file in the private data repo (14 days): DB as a consistent snapshot (`VACUUM INTO`), people,
   groups, LLM cache. Without images. Every backup is
   restored with the same `deploy/restore-data.sh` into a throwaway directory and
   checked. Restoring into production only by hand.
@@ -28,8 +28,8 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 - **A hang ends by itself** (added 2026-12-23, after the app hung until the next deploy):
   `deploy/watchdog.sh` asks `/alive` every 15 seconds and kills an app that stays silent four
   times in a row; `[[restart]]` in `fly.toml` starts it again. SIGKILL is safe for the data:
-  stores are replaced in one step, SQLite rolls back. A running import is lost, and a photo or import draft
-  being saved at that moment can end up cut off.
+  stores are replaced in one step, SQLite rolls back. A running import is lost, and a photo, an import draft,
+  a feedback message or the error log being written at that moment can end up cut off.
 - **Memory is checked before a deploy goes live** (added 2026-12-23): `scripts/memory-check.py`
   runs the image with the server's 461 MB, saves recipes while pages are read, and fails when
   the processes hold more than 180 MB at once. Measured on GitHub's runner: 148 to 154 MB with
@@ -43,7 +43,9 @@ be noticed and be fixable, without the maintainer and without new accounts or co
   `backup.yml` puts it into a release of the data repo, so it no longer depends on GitHub
   starting that repo's jobs, which had stopped. The log is public and says only that the backup
   was tested and stored. `DATA_REPO_TOKEN` needs `contents: write` for it; the script stops when
-  that repo is not private. The watch looks at the stored files, not at who asked for one.
+  that repo is not private. The watch looks at the stored files, not at who asked for one,
+  and deletes each after 14 days, also when no new one comes: `/privacy` promises that deleted
+  data leaves the backups by then.
 - `/ops/*` sits behind the site password (Basic auth for machines); since ADR 0015 people sign
   in with passkeys and the password opens nothing else.
 

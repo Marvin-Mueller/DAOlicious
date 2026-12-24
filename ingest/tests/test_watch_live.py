@@ -145,6 +145,28 @@ def test_a_backup_counts_only_once_it_is_stored(
     assert (watch.BACKUP in watch.problems(None, no_backup=overdue)) is overdue
 
 
+def test_backups_go_after_14_days_even_when_no_new_one_comes(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    assets = [
+        {"id": days, "state": "uploaded", "created_at": (now - timedelta(days=days)).isoformat()}
+        for days in (13, 15, 20)
+    ]
+    calls: list[tuple[str, ...]] = []
+
+    def github(path: str, *fields: str) -> list | dict:
+        calls.append((path, *fields))
+        return [{"tag_name": "backups", "assets": assets}] if path.startswith("releases?") else {}
+
+    monkeypatch.setattr(watch, "github", github)
+    assert watch.backup_overdue(now)
+    assert calls[1:] == [
+        ("releases/assets/15", "-X", "DELETE"),
+        ("releases/assets/20", "-X", "DELETE"),
+    ]
+
+
 def test_only_what_passes_by_itself_is_closed(
     watch: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -2,6 +2,8 @@
 # Fetches a backup from the live app, restores it into a throwaway folder as a test and stores it
 # in the private data repo (.github/workflows/backup.yml, ADR 0009).
 #
+# The hourly watch deletes it after 14 days (scripts/watch-live.py), also when no new one comes.
+#
 # The log is public: never print the content, file names or counts of a backup.
 #
 # SITE_PASSWORD reads the backup, GH_TOKEN (DATA_REPO_TOKEN, contents: write) stores it.
@@ -10,14 +12,15 @@ set -euo pipefail
 APP_URL="${APP_URL:-https://daolicious.fly.dev}"
 DATA_REPO=Marvin-Mueller/DAOlicious-data
 RELEASE=backups
-KEEP=14
 
 fail() { echo "::error::$1"; exit 1; }
 
 [ -n "${SITE_PASSWORD:-}" ] || fail "SITE_PASSWORD missing"
 [ -n "${GH_TOKEN:-}" ] || fail "DATA_REPO_TOKEN missing"
 # Whoever can read that repo can read the household's data.
-[ "$(gh api "repos/$DATA_REPO" --jq .private)" = true ] || fail "The data repo is not private"
+private=$(gh api "repos/$DATA_REPO" --jq .private 2>/dev/null) \
+  || fail "The data repo cannot be read. Has DATA_REPO_TOKEN expired?"
+[ "$private" = true ] || fail "The data repo is not private"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -43,11 +46,6 @@ echo "Restore tested."
 
 gh release view "$RELEASE" --repo "$DATA_REPO" --json id > /dev/null 2>&1 \
   || gh release create "$RELEASE" --repo "$DATA_REPO" --prerelease --title "Backups" \
-       --notes "Daily backups of the live app, the last $KEEP. Written by backup.yml of the code repo." > /dev/null
+       --notes "Daily backups of the live app, deleted after 14 days. Written by backup.yml of the code repo." > /dev/null
 gh release upload "$RELEASE" "$file" --repo "$DATA_REPO" --clobber > /dev/null
 echo "Stored."
-
-# By count, not by age: when backups stop, the last ones must not disappear.
-gh release view "$RELEASE" --repo "$DATA_REPO" --json assets --jq '.assets[].name' \
-  | grep '^backup-' | sort -r | tail -n +$((KEEP + 1)) \
-  | while read -r old; do gh release delete-asset "$RELEASE" "$old" --repo "$DATA_REPO" --yes; done

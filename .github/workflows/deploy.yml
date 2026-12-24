@@ -3,8 +3,8 @@ name: Deploy (Fly.io)
 # Deploys every state on master to https://daolicious.fly.dev
 # Needs the repo secrets FLY_API_TOKEN and SITE_PASSWORD (see README).
 # The full SIGHI list is not in this repo but in the private repo
-# DAOlicious-data. DATA_REPO_TOKEN (fine-grained, only that repo: read contents,
-# write issues)
+# DAOlicious-data. DATA_REPO_TOKEN (fine-grained, only that repo: contents and
+# issues, both read and write; backup.yml stores the backups with it)
 # fetches it before the build. Without the file the deploy aborts (ADR 0016).
 
 on:

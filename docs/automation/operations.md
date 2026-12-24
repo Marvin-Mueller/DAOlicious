@@ -16,7 +16,7 @@ names into public PRs, commits or comments, only describe them in your own words
 |---|---|---|
 | Smoke test + automatic rollback | `.github/workflows/deploy.yml` | every deploy |
 | Health, error accumulation, storage | workflow "Operations" (`ops.yml` in DAOlicious-data), job *Health and errors* | hourly at minute 23 (GitHub often starts scheduled runs late or skips some) |
-| Backup outside Fly + restore test | `.github/workflows/backup.yml` (`scripts/backup.sh`), stored in the release `backups` of DAOlicious-data, the last 14 | daily 04:12 UTC |
+| Backup outside Fly + restore test | `.github/workflows/backup.yml` (`scripts/backup.sh`), stored in the release `backups` of DAOlicious-data; the watch deletes each after 14 days | daily 04:12 UTC |
 | Volume snapshots (incl. images, own photos `recipe-photos/` and profile photos `person-photos/`) | Fly.io, 14 days | daily, automatic |
 | Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Health and errors* | hourly, with the check |
 | Short of memory, restarts, check or backup missing | `.github/workflows/watch.yml` (`scripts/watch-live.py`) in the code repo | hourly at minute 52 |

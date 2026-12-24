@@ -32,9 +32,6 @@ concurrency:
   group: backup
   cancel-in-progress: false
 
-env:
-  GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
-
 jobs:
   backup:
     if: github.event_name == 'schedule' || inputs.action == 'backup'
@@ -46,14 +43,13 @@ jobs:
         run: scripts/backup.sh
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
 
   restore:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'restore'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-      FLY_APP: daolicious
       FILE: ${{ inputs.file }}
       CONFIRMATION: ${{ inputs.confirmation }}
     steps:
@@ -63,16 +59,23 @@ jobs:
           [[ "$FILE" =~ ^backup-[0-9]{8}-[0-9]{4}\.tar\.gz$ ]] || { echo "::error::No backup file name"; exit 1; }
       - name: Download the backup
         run: gh release download backups --repo Marvin-Mueller/DAOlicious-data --pattern "$FILE" --output backup.tar.gz
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Restore
-        # The current DB stays in /data/backups (restore-data.sh).
+        # The current DB stays in /data/backups (restore-data.sh). Its output can name files of
+        # the household, and this log is public.
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_APP: daolicious
         run: |
           machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
           flyctl machine start "$machine" --app "$FLY_APP" >/dev/null 2>&1 || true
           flyctl machine wait "$machine" --app "$FLY_APP" --state started
           flyctl ssh console --app "$FLY_APP" -C "rm -f /data/upload-bundle.tar.gz"
           flyctl ssh sftp put --app "$FLY_APP" backup.tar.gz /data/upload-bundle.tar.gz
-          flyctl ssh console --app "$FLY_APP" -C "/app/restore-data.sh /data/upload-bundle.tar.gz"
+          flyctl ssh console --app "$FLY_APP" -C "/app/restore-data.sh /data/upload-bundle.tar.gz" > restore.log 2>&1 \
+            || { echo "::error::The restore failed, maybe halfway. The files from before are in /data/backups on the volume."; exit 1; }
           flyctl machine restart "$machine" --app "$FLY_APP"
       - name: Verify
         run: |

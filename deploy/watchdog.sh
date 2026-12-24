@@ -71,7 +71,7 @@ while kill -0 "$app" 2>/dev/null; do
     printf '%s\n' "${history[@]:kept}" > "$log"
     # Not SIGTERM: the app would then end with code 0, which Fly takes as meant to be. Stores
     # are replaced in one step and SQLite rolls back, so they stay whole; only
-    # a photo or an import draft being saved right now can end up cut off.
+    # what is written in place right now can end up cut off (list in ADR 0009).
     kill -KILL "$app"
     exit 0
   fi

@@ -29,7 +29,7 @@ Locales). It says the same in plain words; these documents add the legal frame.
 |---|---|
 | Whoever runs the instance ("Who runs the app" on `/privacy`) | Controller |
 | Fly.io (hosting, volume snapshots; data centre Frankfurt) | Processor |
-| GitHub (daily backup artifact, feedback and error issues in a private repo) | Processor |
+| GitHub (daily backup, feedback and error issues in a private repo) | Processor |
 | Anthropic (Claude API: reading imports, translating, plate and label photos, receipts, menus) | Processor (DPA with SCCs is part of the Commercial Terms) |
 | Apple, Google, Mozilla push services | Transport only, end-to-end encrypted payload |
 | Overpass servers, Open Food Facts, Meta, TikTok, YouTube, Vimeo, Bring! | Independent third parties; no data about people goes to them |
@@ -56,7 +56,7 @@ household (`/privacy`, "Deleting"); processing before that stays lawful.
   flagged usage-policy violations are kept up to 2 years. The DPA with standard contractual
   clauses is incorporated in the Commercial Terms
   ([DPA](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa)).
-- **GitHub (USA):** backup artifacts and issues. Covered by GitHub's DPA.
+- **GitHub (USA):** backup files and issues. Covered by GitHub's DPA.
 - **Fly.io:** US company, data stays in the Frankfurt region.
 
 ## Open before going public
@@ -73,5 +73,5 @@ household (`/privacy`, "Deleting"); processing before that stays lawful.
 6. **Timed purge of old diary and plan entries:** `DiaryStore` and `MealPlanStore` drop
    entries past `KeepDays` only on the next change, so an unused diary keeps older health
    data. Purge on startup or daily, then `/privacy` can promise a fixed period.
-7. **Encrypt the daily backup artifact** before it goes to GitHub (ADR 0009), so the
+7. **Encrypt the daily backup** before it goes to GitHub (ADR 0009), so the
    USA transfer carries no readable health data.

@@ -55,6 +55,18 @@ public sealed class FeedbackTests : IDisposable
     }
 
     [Fact]
+    public void AMessageCutOffByACrash_DoesNotTakeTheNextOneWithIt()
+    {
+        var store = new FeedbackStore(_dir, TimeProvider.System);
+        Assert.True(store.Add("Eins", "v", "de"));
+        File.AppendAllText(Path.Combine(_dir, "feedback.jsonl"), "{\"id\":\"abc\",\"te");
+
+        Assert.True(store.Add("Zwei", "v", "de"));
+
+        Assert.Equal(["Eins", "Zwei"], store.Pending().Select(f => f.Text));
+    }
+
+    [Fact]
     public void PendingIsCapped()
     {
         var store = new FeedbackStore(_dir, TimeProvider.System);

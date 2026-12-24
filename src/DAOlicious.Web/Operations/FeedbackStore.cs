@@ -53,7 +53,8 @@ public sealed class FeedbackStore(string directory, TimeProvider time)
 
             var item = new FeedbackItem(Guid.NewGuid().ToString("N")[..12], time.GetUtcNow(), clean, version, language);
             _ = Directory.CreateDirectory(directory);
-            File.AppendAllText(PendingPath, JsonSerializer.Serialize(item, Json) + "\n");
+            // Starts on a new line: a message cut off by a crash must not take this one with it.
+            File.AppendAllText(PendingPath, "\n" + JsonSerializer.Serialize(item, Json) + "\n");
             return true;
         }
     }

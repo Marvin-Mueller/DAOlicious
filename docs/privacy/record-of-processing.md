@@ -7,7 +7,7 @@ in Frankfurt unless a recipient is named. Retention periods name the constant in
 that enforces them, so a change there shows up here in review.
 
 **Backups apply to every row:** Fly.io volume snapshots, 14 days, and a daily backup
-artifact in the private GitHub repo, 14 days (ADR 0009). Deleted data leaves the backups
+file in the private GitHub repo, 14 days (ADR 0009). Deleted data leaves the backups
 about 14 days after it leaves the app.
 
 | # | Activity and purpose | Data | Recipients and transfers | Retention |

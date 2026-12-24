@@ -28,6 +28,8 @@ RUNBOOK = "Runbook: docs/automation/operations.md in the code repo."
 TRIES = 6
 # The backup is due daily (backup.yml) and often starts hours late.
 BACKUP_OVERDUE = timedelta(hours=36)
+# /privacy promises that deleted data leaves the backups after this time.
+BACKUP_KEPT = timedelta(days=14)
 LABEL = "watch"
 
 
@@ -99,14 +101,18 @@ def read_status(password: str) -> dict | None:
 
 
 def backup_overdue(now: datetime) -> bool:
-    """Looks at the stored files themselves: a backup that was fetched but not stored is none."""
-    stored = [
-        datetime.fromisoformat(asset["created_at"])
-        for release in github("releases?per_page=100")
-        if release["tag_name"] == "backups"
-        for asset in release["assets"]
-        if asset["state"] == "uploaded"
-    ]
+    """Looks at the stored files themselves: a backup that was fetched but not stored is none.
+
+    Deletes the expired ones here and not in the backup run, because they have to go also when no
+    new backup comes."""
+    stored = []
+    for release in github("releases?per_page=100"):
+        for asset in release["assets"] if release["tag_name"] == "backups" else ():
+            created = datetime.fromisoformat(asset["created_at"])
+            if now - created > BACKUP_KEPT:
+                github(f"releases/assets/{asset['id']}", "-X", "DELETE")
+            elif asset["state"] == "uploaded":
+                stored.append(created)
     return not stored or now - max(stored) > BACKUP_OVERDUE
 
 
@@ -136,7 +142,7 @@ def github(path: str, *fields: str) -> list | dict:
     )
     if done.returncode:
         sys.exit(f"::error::GitHub refused {path.partition('?')[0]}: {done.stderr.strip()}")
-    return json.loads(done.stdout)
+    return json.loads(done.stdout or "{}")  # a delete answers with nothing
 
 
 def report(found: dict[Problem, str | None], *, answered: bool) -> list[Problem]:
