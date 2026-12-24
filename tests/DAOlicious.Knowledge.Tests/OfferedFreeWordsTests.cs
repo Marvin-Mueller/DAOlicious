@@ -66,8 +66,7 @@ public sealed class OfferedFreeWordsTests
     [Fact]
     public void LongLineOfAdvice_IsReadInNoTime()
     {
-        string[] repeated = ["am besten ", "am besten frisch und ", "glutenfrei, am besten ", "ideal wäre", " ", "wir "];
-        foreach (var part in repeated)
+        foreach (var part in (string[])["am besten ", "am besten frisch und ", "glutenfrei, am besten ", "ideal wäre", " ", "wir "])
         {
             var line = "Mehl " + string.Concat(Enumerable.Repeat(part, 20_000 / part.Length));
             var started = TimeProvider.System.GetTimestamp();
