@@ -17,6 +17,7 @@ public sealed partial class SighiProfileRepository
         (SmokedMeat(), "geräuchertes fleisch"),
         (MarinatedMeat(), "mariniertes fleisch"),
         (CuredMeat(), "rohschinken"), // the only entry for cured meat that names the curing
+        (AgedMeat(), "dry aged fleisch"),
         (CannedMeat(), "fleischkonserven"),
         (MincedMeatWord(), MincedMeat),
     ];
@@ -33,6 +34,10 @@ public sealed partial class SighiProfileRepository
     /// <summary>"Rindfleisch gesalzen" is seasoned in the pan, "gesalzenes Rindfleisch" is cured.</summary>
     [GeneratedRegex(@"(?<!\S)(?:gepökelt(?:e[nmrs]?)?|gesalzene[nmrs]?)(?!\S)", RegexOptions.CultureInvariant)]
     private static partial Regex CuredMeat();
+
+    /// <summary>"Dry-Aged-Rindersteak", "gut abgehangenes Rindfleisch": the list rates long aged meat apart from fresh.</summary>
+    [GeneratedRegex(@"(?<!\S)(?:dry[ -]?aged(?:-|(?!\S))|(?:gereift|abgehangen)(?:e[nmrs]?)?(?!\S))", RegexOptions.CultureInvariant)]
+    private static partial Regex AgedMeat();
 
     [GeneratedRegex($@"\s+(?:im|in|aus|von|vom){FoodInMedium.OfThePack}\S*(?:dosen?|büchsen?|konserven?|glas|gläsern)(?!\S)", RegexOptions.CultureInvariant)]
     private static partial Regex CannedMeat();

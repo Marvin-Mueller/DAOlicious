@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -401,7 +402,8 @@ public sealed partial class SighiProfileRepository
         }
 
         var last = WholeNameOnly.Contains(words[^1], StringComparer.Ordinal) ? null : Known(words[^1]);
-        if (last is not null && words[..^1].All(w => DescribesOnly(w, last) && (!MaizeSnacks.Contains(words[^1], StringComparer.Ordinal) || IsUnflavoured(w))))
+        if (last is not null && (Listed(words[^1]) is not null || words[..^1].TrueForAll(w => HarmlessBeforeMeat().IsMatch(w)))
+            && words[..^1].All(w => DescribesOnly(w, last) && (!MaizeSnacks.Contains(words[^1], StringComparer.Ordinal) || IsUnflavoured(w))))
         {
             return last;
         }
@@ -433,12 +435,22 @@ public sealed partial class SighiProfileRepository
     private static bool IsPlantBase(string word) =>
         !word.StartsWith("laktosefrei", StringComparison.Ordinal) && BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal));
 
-    private string? Known(string word)
+    private string? Known(string word) =>
+        Listed(word) ?? (MeatCutKey(word) is { } meat && _sighiIndex.ContainsKey(meat) ? meat : null);
+
+    /// <summary>
+    /// Words in front of a cut of meat that leave its histamine alone ("frisches Rehgulasch"). An allow list on purpose:
+    /// any other word may say that the meat was aged, cured or kept ("gereiftes Rindersteak"), so the line stays open.
+    /// </summary>
+    [GeneratedRegex(@"^(?:frisch|bio|mager|zart|saftig|roh|ganz|halb|klein|gro(?:ß|ss)|d(?:ü|ue)nn|dick|fein|grob|gew(?:ü|ue)rfelt|geschnitten)(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex HarmlessBeforeMeat();
+
+    private string? Listed(string word)
     {
         // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".
         string[] forms = [word, .. PluralEndings.Where(ending => word.Length > 4 && word.EndsWith(ending, StringComparison.Ordinal)).Select(_ => word[..^1])];
         return forms
-            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f) ?? MeatCutKey(f))
+            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f))
             .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
     }
 

@@ -113,6 +113,7 @@ public sealed partial class KnowledgeBase(
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         var histamine = sighi.IsSnackWithFlavourInText(TraitMatcher.WithoutExclusions(canonicalName), rawText)
             ? null : HistamineWithCompany(HistamineOfSausageOrDish(match, canonicalName, rawText), canonicalName, rawText);
+        histamine = WithAlcoholInLine(histamine, match, canonicalName);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
@@ -125,6 +126,17 @@ public sealed partial class KnowledgeBase(
 
         return (match, histamine, lactose);
     }
+
+    /// <summary>
+    /// "Rinderragout (Rotwein)": the name is rated by its food, so the wine that only the rest of the line names counts
+    /// next to it. A food that holds alcohol by itself ("Vanilleextrakt") keeps its own rating.
+    /// </summary>
+    private HistamineProfile? WithAlcoholInLine(HistamineProfile? histamine, TraitMatch match, string canonicalName) =>
+        histamine is not null && match.Contains.HasFlag(FoodTraits.Alcohol)
+            && !traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Alcohol)
+            && sighi.HistamineOf("alkohol") is { } alcohol
+                ? Worst([histamine, alcohol])
+                : histamine;
 
     /// <summary>
     /// Exact list entry first, then the one alias table by whole name or a part word after

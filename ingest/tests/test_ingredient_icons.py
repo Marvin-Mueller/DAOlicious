@@ -62,6 +62,9 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         (None, "200 g Mehl für die Form", "flour"),
         # Known traps: a shorter stem must not catch them.
         ("Tomatenmark", "2 EL Tomatenmark", None),
+        ("Tomaten-Doppelkonzentrat", "2 EL Tomaten-Doppelkonzentrat", None),
+        ("Rinderragout", "500 g Rinderragout", "meat"),
+        ("Schweinemedaillons", "4 Schweinemedaillons", "meat"),
         ("Erdnussbutter", None, "jar"),
         ("Granatapfel", None, "pomegranate"),
         ("Muskatnuss", None, None),
