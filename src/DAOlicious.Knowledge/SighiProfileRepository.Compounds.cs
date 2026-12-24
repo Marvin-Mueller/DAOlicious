@@ -207,10 +207,12 @@ public sealed partial class SighiProfileRepository
             .OrderByDescending(k => k.Length)
             .FirstOrDefault();
 
+        key = joins ? UnlessPlantMilk(key) : key;
+
         // "Bio-Hirschfilet": the animal says more than the bare "Filet", but never makes the line milder.
         return key is not null && MeatCutKey(word) is { } meat && _sighiIndex.TryGetValue(meat, out var animal)
             && animal.ParsedClass < _sighiIndex[key].ParsedClass
                 ? meat
-                : joins ? UnlessPlantMilk(key) : key;
+                : key;
     }
 }
