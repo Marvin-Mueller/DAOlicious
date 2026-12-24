@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from daolicious_ingest.amount_and_unit import UNIT_PATTERNS
+from daolicious_ingest.amount_and_unit import UNIT_PATTERNS, strip_leading_noise
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.heat_state import HEATED, detect_heat
 from daolicious_ingest.kept_fish import COALFISH, FISH_ENDINGS, names_fish
@@ -344,6 +344,64 @@ def test_no_unit_in_front_of_a_slash_is_a_food() -> None:
 )
 def test_a_rough_amount_does_not_hide_the_can_of_fish(line: str) -> None:
     assert parse_ingredient(line).name == line.lower()
+
+
+@pytest.mark.parametrize("rough", ["Etwa", "Rund", "Ungefähr", "Max.", "Maximal", "Mindestens"])
+@pytest.mark.parametrize("fish", ["Lachs", "Forelle", "Fischfilets"])
+@pytest.mark.parametrize(
+    "can",
+    [
+        "1 Dose (150 g, abgetropft) {}",
+        "2 Dosen (à 150 g, Abtropfgewicht 110 g) {}",
+        "1 Dose (185 g; abgetropft) {}",
+        "1 Dose (1,5 kg) {}",
+        "2 Dosen à 0,2 kg {}",
+        "1,5 Dosen {}",
+        "1 400g-Dose {}",
+        "1 Dose, {}",
+        "1 Dose (150 g), {}",
+    ],
+)
+def test_a_comma_does_not_hide_the_can_of_fish(rough: str, can: str, fish: str) -> None:
+    line = f"{rough} {can.format(fish)}"
+    assert strip_leading_noise(line) == line
+    assert parse_ingredient(line).name.startswith(rough.lower())
+
+
+@pytest.mark.parametrize("size", ["", " (150 g)", " (à 1,5 kg, abgetropft)"])
+@pytest.mark.parametrize("amount", ["Etwa 1 Dose", "Rund 1,5 Dosen", "Max. 2 Packungen"])
+def test_a_food_behind_a_rough_amount_and_a_comma_is_named(amount: str, size: str) -> None:
+    assert parse_ingredient(f"{amount}{size}, Tomaten").name == "tomate"
+
+
+@pytest.mark.parametrize(
+    "behind",
+    [
+        "statt Butter",
+        "anstatt Butter",
+        "anstelle von Butter",
+        "samt Sellerie",
+        "inkl. Sellerie",
+        "evtl. Sellerie",
+        "bei Bedarf",
+        "- Sellerie",
+        "ersatzweise Tofu",
+        "à 150 g",
+    ],
+)
+@pytest.mark.parametrize("fish", ["Lachs", "Sardinen", "Loup de Mer"])
+@pytest.mark.parametrize("can", ["1 Dose", "eine Dose", "zwei Dosen à 150 g"])
+def test_the_can_stays_with_the_fish_not_with_what_it_replaces(
+    can: str, fish: str, behind: str
+) -> None:
+    name = parse_ingredient(f"Reis oder {can} {fish} {behind}").name
+    assert name.startswith(f"reis oder {fish.lower()} aus der dose")
+
+
+def test_a_fish_that_is_replaced_was_never_in_the_can() -> None:
+    assert (
+        parse_ingredient("Reis oder 1 Dose Mais statt Lachs").name == "reis oder mais statt lachs"
+    )
 
 
 _TRAITS = Path(__file__).parents[2] / "src" / "DAOlicious.Knowledge" / "data" / "traits.json"

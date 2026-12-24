@@ -96,8 +96,14 @@ _ROUGH = (
     r"(?:etwa|ungef(?:ä|ae)hr|rund|maximal|max\.?|mindestens|mind\.?|jeweils)"
     r"\s+(?=[\d½¼¾⅓⅔])(?!\d+\s*%)"
 )
+# All that follows the can may name the fish: "Etwa 1 Dose (150 g, abgetropft) Lachs".
 _ROUGH_CAN_RE = re.compile(
-    rf"{_ROUGH}(?:[^\s,;]+\s+){{1,4}}?(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b(?P<food>[^,;]*)",
+    rf"{_ROUGH}.*?(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b(?P<food>.*)",
+    re.IGNORECASE | re.DOTALL,
+)
+# "Rund 1 Dose (150 g), Tomaten": behind the comma stands the food, no note on it.
+_ROUGH_SIZE_RE = re.compile(
+    rf"(?P<amount>{_ROUGH}[^\s(,]+(?:,\d+)?(?:\s+[^\s(,]+)?)\s*\([^()]*\d[^()]*\)\s*,\s*(?=\S)",
     re.IGNORECASE,
 )
 _WORD_RE = re.compile(r"[^\W\d_][\w-]*")
@@ -164,7 +170,7 @@ def strip_leading_noise(text: str) -> str:
     can = _ROUGH_CAN_RE.match(text.lstrip())
     if can and any(names_fish(word.lower()) for word in _WORD_RE.findall(can["food"])):
         return text.strip()
-    return without_rough_amount(text)
+    return without_rough_amount(_ROUGH_SIZE_RE.sub(r"\g<amount> ", text.lstrip(), count=1))
 
 
 def without_rough_amount(text: str) -> str:

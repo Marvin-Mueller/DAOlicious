@@ -81,18 +81,25 @@ _BEHIND_FOOD_RE = re.compile(r"\s+(?=(?:aus|in|im|mit|vom|von|nach|ohne|am)\s)")
 _HOW_RIPE = frozenset({"ganz", "halb"})
 _MAX_WORDS_BEHIND = 4
 _WORD_RE = re.compile(r"[^\W\d_][\w-]*")
-# Where the name of a food ends: "Loup de Mer | in Öl", "Lachs | und Butter", "Aal Sauce | (mild)".
+# These name what the food stands in for or comes with: "Lachs statt Butter", "Lachs samt Sellerie".
+_INSTEAD_OF = ("statt", "anstatt", "anstelle")
+_TOGETHER_WITH = ("mit", "samt", "mitsamt", "inkl", "inklusive", "plus", "nebst")
+# Where the name of a food ends: "Loup de Mer | in Öl", "Lachs | und Butter", "Aal Sauce | (mild)",
+# "Lachs | bei Bedarf", "Lachs | à 150 g".
 _NAME_END_RE = re.compile(
-    r"\s*[,;:(+&/]|\s+(?:und|oder|sowie|bzw\.?|beziehungsweise|f(?:ü|ue)r|zum|zur"
-    r"|aus|in|im|mit|vom|von|nach|ohne|am)\s",
+    r"\s*[,;:(+&/]|\s+[-\u2013\u2014]\s|\s+(?:à\s*)?[\d½¼¾⅓⅔]|\s+(?:und|oder|sowie|bzw|beziehungsweise"
+    r"|respektive|resp|alternativ|ersatzweise|wahlweise|stattdessen|evtl|eventuell|ggf"
+    r"|gegebenenfalls|optional|falls|wenn|ca|circa|etwa|je|pro|z|zum|zur|zu|f(?:ü|ue)r|aus|in|im|vom"
+    r"|von|nach|ohne|am|auf|an|als|wie|bei|unter|nur|nicht|auch|gern|gerne"
+    rf"|{'|'.join((*_INSTEAD_OF, *_TOGETHER_WITH))})(?:\.|(?=\s))",
     re.IGNORECASE,
 )
 _CAN_RE = re.compile(r"\b(?:dose|konserve)\b", re.IGNORECASE)
 _FROM_THE_CAN = "aus der Dose"
 _CAN_IN_AMOUNT_RE = re.compile(r"(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b", re.IGNORECASE)
 # Another food follows "und". Behind "mit" and "in" the fish may be in the can or beside it.
-_NEXT_FOOD = frozenset({"und", "oder", "ohne"})
-_INGREDIENT_OF = frozenset({"mit", "in"})
+_NEXT_FOOD = frozenset({"und", "oder", "ohne", *_INSTEAD_OF})
+_INGREDIENT_OF = frozenset({"in", *_TOGETHER_WITH})
 # How much a pack holds is no food: "oder Füllmenge 400 g".
 PACK_SIZE_RE = re.compile(r"(?:füllmenge|(?:abtropf|füll|netto|brutto)gewicht)\W*")
 
