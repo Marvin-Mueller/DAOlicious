@@ -33,6 +33,12 @@ public sealed partial class KnowledgeBase
         }
 
         var replaced = foods.FindAll(TakesTheSwap);
+        if (replaced.Count == 0)
+        {
+            // "käsesauce und sojasauce-sauce": only as part of the line is the cheese a food to swap, not in its sauce alone.
+            replaced = foods.FindAll(f => traits.Match(f.Name).Entries.Any(e => e.Key == source.Key));
+        }
+
         var isOneFood = !JoinsFoods().IsMatch(line);
         var rest = foods
             .Where(f => !replaced.Contains(f) && !IsNoFurtherFood(f.Name)

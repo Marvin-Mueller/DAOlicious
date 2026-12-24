@@ -44,6 +44,7 @@ public class OwnTraitSwapTests
     [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter", FoodTraits.Milk)]
     [InlineData("milch und für den milchreis", "250 ml Milch, für den Milchreis", FoodTraits.Milk)]
     [InlineData("mehl für den hefeteig mit milch", "Mehl für den Hefeteig mit Milch", FoodTraits.Milk)]
+    [InlineData("parmesansauce und joghurt-sauce", "Parmesan- und Joghurt-Sauce", FoodTraits.AnimalRennet)]
     [InlineData("butter und butter", "Butter und Butter", FoodTraits.Milk)]
     [InlineData("sojasauce mit weizen", "2 EL Sojasauce mit Weizen", FoodTraits.Gluten)]
     [InlineData("brot mit gerste", "Brot mit Gerste", FoodTraits.Gluten)]
