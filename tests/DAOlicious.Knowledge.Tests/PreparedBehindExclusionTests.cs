@@ -5,9 +5,19 @@ namespace DAOlicious.Knowledge.Tests;
 /// <summary>"Pouletbrust ohne Haut paniert": what was done to the food is not left out with the skin.</summary>
 public sealed class PreparedBehindExclusionTests
 {
+    private const string SighiFixture = """
+        [
+          { "name": "Rindfleisch (frisch)", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Geflügelfleisch (frisch)", "canonical_name": "geflügelfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Tofu", "canonical_name": "tofu", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Mariniertes Fleisch", "canonical_name": "mariniertes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
+        ]
+        """;
+
     private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
 
-    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(TestSighi.Load());
+    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(
+        SighiProfileRepository.LoadFromJsonStrings(SighiFixture, "[]"));
 
     [Theory]
     [InlineData("Pouletbrust ohne Haut paniert")]
@@ -39,17 +49,11 @@ public sealed class PreparedBehindExclusionTests
     }
 
     [Theory]
-    [InlineData("rindfleisch ohne knochen mariniert", "rindfleisch mariniert")]
-    [InlineData("pouletbrust ohne haut mariniert", "pouletbrust mariniert")]
-    [InlineData("rindfleisch ohne knochen paniert", "rindfleisch ohne knochen")]
-    [InlineData("rindfleisch ohne knochen nicht mariniert", "rindfleisch ohne knochen")]
-    [InlineData("tofu ohne zusätze mariniert", "tofu")]
-    public void Histamine_KnowsMarinatedMeatAndElseGoesByTheFood(string name, string ratedAs) =>
-        Assert.Equal(Knowledge.LookupProfile(ratedAs)?.Histamine.Class, Knowledge.LookupProfile(name)?.Histamine.Class);
-
-    [Fact]
-    public void MarinatedMeat_IsNotRatedAsThePlainMeat() =>
-        Assert.NotEqual(
-            Knowledge.LookupProfile("rindfleisch")?.Histamine.Class,
-            Knowledge.LookupProfile("rindfleisch ohne knochen mariniert")?.Histamine.Class);
+    [InlineData("rindfleisch ohne knochen mariniert", ToleranceClass.Avoid)]
+    [InlineData("pouletbrust ohne haut mariniert", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch ohne knochen paniert", ToleranceClass.WellTolerated)]
+    [InlineData("rindfleisch ohne knochen nicht mariniert", ToleranceClass.WellTolerated)]
+    [InlineData("tofu ohne zusätze mariniert", ToleranceClass.Uncertain)]
+    public void Histamine_KnowsMarinatedMeatAndElseGoesByTheFood(string name, ToleranceClass expected) =>
+        Assert.Equal(expected, Knowledge.LookupProfile(name)?.Histamine.Class);
 }
