@@ -219,7 +219,10 @@ public sealed record SubstitutionOutputDto(
     [property: JsonPropertyName("cooks"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Cooks = false,
     // Pollen kinds of "remaining" cooking took away on a heated line (ADR 0071); left out when none.
     [property: JsonPropertyName("cooked_away"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<string>? CookedAway = null);
+    IReadOnlyList<string>? CookedAway = null,
+    // What stands on the shelf when the shown name also holds the food of the line: "Glutenfreier Kuchen" for
+    // "Glutenfreier Kuchen mit Äpfeln", which is not next to the apples. Read by the Python side only.
+    [property: JsonPropertyName("shelved_as"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ShelvedAs = null);
 
 /// <summary>"6 Blatt" of the original take "0.75 TL" of the substitute (<c>per</c> from-units → <c>amount</c> unit).</summary>
 public sealed record UnitSwapOutputDto(
