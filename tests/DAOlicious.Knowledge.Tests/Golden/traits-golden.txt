@@ -2310,6 +2310,14 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 2 EL Sonnenblumenöl                    => - ; -
 2 EL Sonnenblumenkernöl                => - ; -
 200 g Salat ohne Sonnenblumenkerne     => - ; -
+# --- fondues without cheese and spice mixes named after a dish (fondue-names) ---
+500 g Fondue Chinoise                  => Meat ; MammalMeat, Pork, Fish, Celery, BirchPollenFoods, MugwortPollenFoods, Gluten, Wheat, Fructans
+500 g Fondue bourguignonne             => Meat ; MammalMeat, Pork, Fish
+500 g Fleischfondue                    => Meat ; MammalMeat, Pork, Celery, BirchPollenFoods, MugwortPollenFoods, Gluten, Wheat, Fructans
+500 g Rindfleisch für Fondue Chinoise  => Meat, MammalMeat ; -
+1 TL Raclettegewürz                    => - ; Nightshades, Salicylates, Fructans, Celery, BirchPollenFoods, MugwortPollenFoods, Mustard, Legumes, Fenugreek
+1 TL Spekulatiusgewürz                 => Salicylates ; MugwortPollenFoods
+200 g Käsefondue                       => Milk ; AnimalRennet, Alcohol
 1 Kartoffelgratin                      => Milk, Nightshades ; AnimalRennet, BirchPollenFoods, Celery, Egg, Fructans, MugwortPollenFoods
 600 g Kartoffel-Gratin                 => Milk, Nightshades ; AnimalRennet, BirchPollenFoods, Celery, Egg, Fructans, MugwortPollenFoods
 1 Süsskartoffelgratin                  => Milk ; AnimalRennet, BirchPollenFoods, Celery, Egg, Fructans, MugwortPollenFoods
