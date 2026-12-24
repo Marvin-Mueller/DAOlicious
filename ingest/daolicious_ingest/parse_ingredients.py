@@ -18,11 +18,12 @@ Rules
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from itertools import chain
 
 from daolicious_ingest.amount_and_unit import UNIT_RE, strip_leading_noise, take_amount
+from daolicious_ingest.beer_names import beer_written_out
 from daolicious_ingest.bracket_forms import forms_out_of_brackets
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.comma_lists import (
@@ -190,7 +191,14 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     ParsedIngredient
         Structured representation. ``raw`` always equals the original ``line``.
     """
-    raw = line
+    # Only the whole line tells a beer from an adjective, so its pieces are read without this.
+    return replace(_parse(beer_written_out(line)), raw=line)
+
+
+# --- Helpers -----------------------------------------------------------------
+
+
+def _parse(line: str) -> ParsedIngredient:
     remainder = strip_leading_noise(_PLURAL_SLASH_RE.sub("", line.strip()))
 
     # 1. Amount and unit in front of the name, then the joining words and shared word parts.
@@ -232,10 +240,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     name = without_bare_numbers(name)
     amount = of_each(amount, counted, remainder)
 
-    return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)
-
-
-# --- Helpers -----------------------------------------------------------------
+    return ParsedIngredient(amount=amount, unit=unit, name=name, raw=line)
 
 
 _MIN_CHOICE_PARTS = 2
@@ -284,7 +289,7 @@ def _pickled_line(text: str) -> str | None:
 
 
 def _name_of(text: str) -> str:
-    return parse_ingredient(text).name
+    return _parse(text).name
 
 
 def _written_choice(text: str) -> str | None:
@@ -319,7 +324,7 @@ def _name_in_list(piece: str) -> str:
         unit = first["word"].capitalize()
         if UNIT_RE.fullmatch(unit):
             piece = first["front"] + unit + piece[first.end() :]
-    return parse_ingredient(piece).name
+    return _parse(piece).name
 
 
 def _drop_parens(text: str) -> str:

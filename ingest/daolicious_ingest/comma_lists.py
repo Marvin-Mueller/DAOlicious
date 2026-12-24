@@ -94,7 +94,7 @@ _PART_WORDS = """
     stange stangen steak steaks stiel stiele streifen stück stücke tranche tranchen vollkorn
     weisse weiße würfel würfeli würfelchen zehe zehen zeste zesten zweig
     zweige cm minute minuten std stunde stunden tag tage tagen woche wochen monat monate monaten
-    jahr jahre jahren grad flüssig abtropfgewicht
+    jahr jahre jahren grad flüssig abtropfgewicht zimmertemperatur raumtemperatur
 """
 # What the food in front of it is packed in: "Thunfisch, Dose, Saft abgegossen".
 _PACK_WORDS = "beutel dose dosen flasche glas karton packung päckchen tetrapak tube"
@@ -210,6 +210,7 @@ class _Foods:
         self._parts_with_food = 0
         self._has_choice = False
         self._has_known_choice = False
+        self._opens_with_a_state = False
 
     def read(self, marked_part: str) -> None:
         """Take the foods and notes of one comma part."""
@@ -261,6 +262,7 @@ class _Foods:
         if before_comma and not is_note:
             # A note needs a food and a comma in front of it, so whatever stands first is a food.
             if not name or _only_describes(piece) or _ONLY_PURPOSE_RE.fullmatch(piece):
+                self._opens_with_a_state |= _only_describes(piece)
                 return
             foods.append(piece)
         elif is_lactose_free_kind(name, self._name_of(foods[-1]), self._name_of):
@@ -279,6 +281,8 @@ class _Foods:
         if self._has_choice and len(self._foods) == 1:
             others = [name for name, _ in self._others[0]]
             return " oder ".join(dict.fromkeys([self._name_of(self._foods[0]), *others]))
+        if self._is_one_food_behind_its_state():
+            return self._name_of(self._foods[0])
         if self._parts_with_food < _MIN_FOODS:
             return None  # "Butter oder Margarine, weich" keeps its choice
         # A food behind ", oder" counts, one in a bracket ("Rahm (oder Milch), kühl") does not.
@@ -296,6 +300,19 @@ class _Foods:
             for name, lactose_free in self._others.get(i, []):
                 names += with_note([name], lactose_free)
         return _AND.join(dict.fromkeys(names))
+
+    def _is_one_food_behind_its_state(self) -> bool:
+        """Whether a line typed small is "reife, rote äpfel": the comma rule would keep "reife".
+
+        With capitals the noun shows where the food is, and that rule finds it by itself.
+        """
+        return (
+            self._opens_with_a_state
+            and not self._has_capitals
+            and len(self._foods) == 1
+            and not any(self._others.values())
+            and not self._lactose_free
+        )
 
 
 def _without_opening(part: str, name_of: Callable[[str], str], *, is_first: bool) -> str:

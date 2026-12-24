@@ -47,7 +47,7 @@ _FORM_AFTER_RE = re.compile(
     # "frisch mariniert" is fresh fish the cook marinates, "frisch gebeizt" is still cured.
     r"(?:(?:kalt|warm|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild|leicht)[-\s]*)*"
     r"(?P<cured>ger(?:ä|ae)uchert|gebeizt|grav[ae]d)"
-    r"|(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
+    r"|(?:(?:kalt|hei(?:ß|ss)|sauer|luft|sonnen)[-\s]*)?"
     r"(?P<kept>getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
     r")(?:e|er|es|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
@@ -113,7 +113,7 @@ _FORM_SPELLINGS |= {"graved": "gebeizt", "gravad": "gebeizt"}
 # step that keeps the list going ("gepfeffert", "in Streifen geschnitten").
 _STEP_SPLIT_RE = re.compile(r"\s*(?:[,;&+]|\bund\b)\s*", re.IGNORECASE)
 _KEPT_STEP_RE = re.compile(
-    r"(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*|(?:fein|grob|frisch)\s+)?"
+    r"(?:(?:kalt|hei(?:ß|ss)|sauer|luft|sonnen)[-\s]*|(?:fein|grob|frisch)\s+)?"
     r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert"
     r"|gehackt|gemahlen)(?:\s|(?:e|er|es|en)?$)",
     re.IGNORECASE,

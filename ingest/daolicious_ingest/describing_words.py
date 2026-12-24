@@ -20,7 +20,9 @@ _ADJECTIVES = """
     glatt kraus mehlig mehligkochend festkochend vorwiegend nativ kräftig aromatisch stückig
     griffig doppelgriffig vegan vegetarisch laktosefrei lactosefrei glutenfrei alkoholfrei
     zuckerfrei biologisch bio regional handelsüblich beliebig fettarm mager küchenfertig
-    kochend siedend geeignet
+    kochend siedend geeignet säuerlich süsslich süßlich altbacken ofenfrisch erntefrisch tagesfrisch
+    knusprig bissfest schnittfest halbfest streichfähig dickflüssig dünnflüssig durchwachsen
+    kernlos grobkörnig feinkörnig handwarm eiskalt
 """
 _PARTICIPLES = """
     gekühlt tiefgekühlt tiefgefroren gefroren aufgetaut gemischt getrocknet gedörrt
@@ -39,6 +41,18 @@ _PARTICIPLES = """
     gebräunt gesiebt gestossen gestoßen geknackt gehäckselt gemörsert gereift eingelegt
     geräuchert mariniert gefüllt gebrochen gerollt ausgerollt ausgewallt geformt gedreht
     entfernt getrennt gereinigt ausgekratzt herausgekratzt zerteilt aufbewahrt bestäubt
+    sonnengetrocknet durchgepresst frischgepresst geachtelt gedrittelt feingewürfelt grobgewürfelt
+    feingemahlen grobgemahlen frischgemahlen dünngeschnitten eingeschnitten ausgehöhlt abgeschält
+    abgeschreckt angedrückt ausgedrückt ausgespült gewässert gebürstet geschrotet pariert angetaut
+    temperiert vorgewärmt aufgekocht aufgeschäumt überbrüht abgebrüht
+"""
+# The ones of them that name no food with "-es" either: "entrindetes, gewürfeltes Toastbrot".
+_NEVER_A_FOOD = """
+    entrindet gewürfelt feingewürfelt grobgewürfelt halbiert geviertelt geachtelt gedrittelt
+    geschält ungeschält geschnitten feingeschnitten kleingeschnitten dünngeschnitten
+    aufgeschnitten gewaschen geputzt gerüstet entkernt entsteint entstielt zerkleinert zerdrückt
+    zerbröckelt zerbröselt zerpflückt gemahlen feingemahlen grobgemahlen frischgemahlen gerieben
+    geröstet ungeröstet aufgetaut ungesalzen ungesüsst ungesüßt
 """
 _ENDING = r"(?:e[nrsm]?|ste[nrsm]?)?"
 _ADJECTIVE_RE = re.compile(rf"(?:{'|'.join(_ADJECTIVES.split())}){_ENDING}")
@@ -49,8 +63,10 @@ BEFORE_A_NOUN = (
 )
 # In front of such a word: "sehr fein gemahlenes".
 DEGREE = r"(?:sehr|extra|leicht|besonders)"
-# Not "-es": "gehacktes" and "geräuchertes" alone are meat.
-_PARTICIPLE_RE = re.compile(rf"(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrm]?)?")
+# Not every "-es": "gehacktes" and "geräuchertes" alone are meat.
+_PARTICIPLE_RE = re.compile(
+    rf"(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrm]?)?|(?:{'|'.join(_NEVER_A_FOOD.split())})es"
+)
 _ADVERBS = """
     sehr extra leicht etwas eher nicht zu davon dazu evtl eventuell ca und oder längs quer
 """
