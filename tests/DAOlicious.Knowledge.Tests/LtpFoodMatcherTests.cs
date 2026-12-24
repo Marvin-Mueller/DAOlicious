@@ -60,6 +60,10 @@ public class LtpFoodMatcherTests
     [InlineData("Kirsch-Streusel")]
     [InlineData("2 EL Pesto rosso")]
     [InlineData("Rotes Pesto")]
+    [InlineData("Pesto (rot)")]
+    [InlineData("Pesto, rot")]
+    [InlineData("2 EL rote Pesto")]
+    [InlineData("Pesto alla rossa")]
     [InlineData("500 g Reneclauden")]
     public void LtpFoods_CarryTheTrait_AndHeatNeverLiftsIt(string line)
     {
@@ -181,10 +185,53 @@ public class LtpFoodMatcherTests
     [InlineData("Zuger Kirsch-Torte", FoodTraits.Alcohol, FoodTraits.None)]
     [InlineData("2 cl Kirsch", FoodTraits.Alcohol, FoodTraits.None)]
     [InlineData("2 cl Kirsch-Wasser", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Kirsch- und Rhabarberkompott", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- & Rhabarberkompott", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Mohnstrudel", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Topfenstrudel", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Bananeneis", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Vanilleeis", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Zitronensorbet", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Käsekuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- oder Mohnkuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Marzipantorte", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Rhabarbergrütze", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch-/Bananeneis", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch-, Mohn- und Rhabarberkuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch - und Mohnkuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- Mohnkuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch Kuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch Streuselkuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch Torte", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch & Mandel Kuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch- und Zwetschgenwasser", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("2 cl Kirsch- oder Himbeergeist", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Kirsch-, Wacholder- und Himbeergeist", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("2 cl Kirsch- oder klarer Obstbrand", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("2 cl Kirsch und Mandelkuchen", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Zuger Kirsch Torte", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Zuger Kirsch- und Nusstorte", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Kirsch-Edelbrand", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Kirsch-Destillat", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Kirsch-Trester", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("Kirsch-Eau-de-vie", FoodTraits.Alcohol, FoodTraits.None)]
     public void Kirsch_IsTheSpirit_OnlyOnItsOwn(string line, FoodTraits contains, FoodTraits may)
     {
         var match = Matcher.Match(line, line);
         Assert.Equal((contains, may), (match.Contains & FoodTraits.Alcohol, match.MayContain & FoodTraits.Alcohol));
+        Assert.Equal(may == FoodTraits.Alcohol, match.Contains.HasFlag(FoodTraits.LtpFoods));
+    }
+
+    /// <summary>A choice is rated part by part, and "Kirsch-" on its own would be the spirit.</summary>
+    [Theory]
+    [InlineData("kirsch- oder mohnkuchen", true)]
+    [InlineData("kirsch- oder rhabarberkompott", true)]
+    [InlineData("rahm oder kirsch- oder mohnkuchen", true)]
+    [InlineData("kirsch- oder obstbrand", false)]
+    public void Choice_WithACherryThatLacksItsEnd_HoldsTheFruit(string line, bool isFruit)
+    {
+        var profile = Knowledge.LookupProfile(line, line);
+        Assert.Equal(isFruit, profile?.Contains.HasFlag(FoodTraits.LtpFoods));
     }
 
     [Fact]

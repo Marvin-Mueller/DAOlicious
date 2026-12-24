@@ -2385,6 +2385,9 @@
     { "key": "gianduja",    "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Soy"] },
     { "key": "pesto rosso", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto", "note": "Made of dried tomatoes" },
     { "key": "pesto rossa", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
+    { "key": "pesto alla rossa", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
+    { "key": "pesto rot", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
+    { "key": "rote pesto", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
     { "key": "rotes pesto", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
     { "key": "rotem pesto", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
     { "key": "roter pesto", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
@@ -3345,7 +3348,7 @@
     // Bare "Kirsch" is the Swiss cherry spirit (fondue); listed before the fruit entry
     // because of equal length the earlier entry wins.
     { "key": "zuger kirsch", "match": "word",  "contains": ["Alcohol"], "alternativesOf": "kirschwasser", "note": "The spirit, also in the hyphenated \"Zuger Kirsch-Torte\"" },
-    { "key": "kirsch",      "match": "word",   "hyphenBefore": ["wasser", "schnaps", "brand", "geist"], "contains": ["Alcohol"], "note": "Cherry spirit" },
+    { "key": "kirsch",      "match": "word",   "hyphenBefore": ["wasser", "schnaps", "schnaeps", "brand", "braende", "edelbrand", "edelbraende", "geist", "destillat", "trester", "eau"], "contains": ["Alcohol"], "note": "Cherry spirit" },
     { "key": "kirsch",      "match": "word",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "may": ["Alcohol"], "heatLabile": ["BirchPollenFoods"], "note": "\"Kirsch-Streusel\": before another food it is mostly the cherry" },
     { "key": "kirsch",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "weichsel", "match": "part", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "note": "Sour cherry", "heatLabile": ["BirchPollenFoods"] },
