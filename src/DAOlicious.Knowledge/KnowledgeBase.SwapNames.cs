@@ -56,7 +56,7 @@ public sealed partial class KnowledgeBase
         var (head, additions) = Parts(line);
         var breaded = BreadedWord().Match(head);
         // "Salat mit panierten Hähnchenstreifen": the coating is on the food behind "mit".
-        if (!breaded.Success && additions.Any(CoatsAnotherFood))
+        if (!breaded.Success && !IsBreaded(head) && additions.Any(CoatsAnotherFood))
         {
             return null;
         }
@@ -143,6 +143,10 @@ public sealed partial class KnowledgeBase
         food.Length > 0 && traits.Match(food).EntriesInLine
             .Any(e => e.Contains.HasFlag(FoodTraits.Gluten) && (apartFrom == GrainRole.None || e.Grain != apartFrom));
 
+    /// <summary>A food that always has a coating: "Fischstäbchen", "Cordon bleu".</summary>
+    private bool IsBreaded(string food) =>
+        food.Length > 0 && traits.Match(food).EntriesInLine.Any(e => e.Grain == GrainRole.Breading);
+
     private static string LowerFirst(string word) => char.ToLowerInvariant(word[0]) + word[1..];
 
     [GeneratedRegex(@"(?<!\p{L})paniert(?<ending>e[mnrs]?)?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -178,7 +182,7 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"^(?:mit|in|auf)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecondFood();
 
-    [GeneratedRegex(@"teig(?!\p{L})|\d|^\p{L}+\s(?:de[mnr]|dies\p{L}+|eigen\p{L}+|gestern|vor(?:tag|abend)|bäcker|konditor|metzger|blech|grill|ofen|markt|supermarkt|haus)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"teig(?!\p{L})|\d|^aus\sde[mr]\s|^\p{L}+\s(?:der\s)?(?:dies\p{L}+|eigen\p{L}+|gestern|vor(?:tag|abend)|bäcker|konditor|metzger|blech|grill|ofen|markt|supermarkt|theke|haus)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex StateOrDough();
 
     [GeneratedRegex(@"^(?:mit|in)\s(?:\p{L}+e[mnrs]?\s)?\p{L}*(?:panier(?:ung|mehl)|panade|brösel|krume|kruste|hülle|mehl|panko|cornflakes)\p{L}{0,2}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

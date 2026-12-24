@@ -34,6 +34,9 @@ public class SwapNameTests
     [InlineData("Knusprig panierte Garnelen", "Knusprig glutenfrei panierte Garnelen", "Garnelen")]
     [InlineData("Garnelen, knusprig paniert", "Garnelen mit glutenfreier Panade", "Garnelen")]
     [InlineData("TK panierte Garnelen", "TK glutenfrei panierte Garnelen", "TK Garnelen")]
+    [InlineData("Panierte Schnitzel von der Pute", "Glutenfrei panierte Schnitzel von der Pute", "Schnitzel von der Pute")]
+    [InlineData("Panierte Schnitzel von der Theke", "Glutenfrei panierte Schnitzel", "Schnitzel")]
+    [InlineData("Fischstäbchen mit Spinat", "Fischstäbchen mit glutenfreier Panade", "Fischstäbchen")]
     [InlineData("Huhn (frisch)", "Huhn mit glutenfreier Panade", "Huhn")]
     public void BreadedFood_IsNamed(string line, string german, string food)
     {
