@@ -30,6 +30,10 @@ public class FondueNameTests
     [InlineData("Fondue bourguignonne-Fleisch")]
     [InlineData("Fondue Chinoise mit Reis")]
     [InlineData("Fondue Chinoise - 500 g")]
+    [InlineData("Fondue Chinoise ohne Sauce")]
+    [InlineData("Zutaten für Fondue Chinoise")]
+    [InlineData("1 kg für Fondue Chinoise")]
+    [InlineData("Für Fondue Chinoise: 500 g")]
     public void FondueOfMeat_HoldsMeatAndNoCheese(string name)
     {
         var match = Matcher.Match(name, "500 g " + name);
@@ -56,8 +60,50 @@ public class FondueNameTests
     [InlineData("Fondue Chinoise - Cocktailsauce")]
     [InlineData("Fleischfondue-Sauce")]
     [InlineData("Fonduesauce")]
+    [InlineData("Sauce für Fondue Chinoise")]
+    [InlineData("Saucen für Fondue bourguignonne")]
+    [InlineData("Cocktailsauce für Fondue Chinoise")]
+    [InlineData("Dip für Fleischfondue")]
+    [InlineData("Fertigsaucen zu Fondue Chinoise")]
+    [InlineData("Fondue Chinoise Saucenmischung")]
+    [InlineData("Fondue Chinoise: Sauce")]
+    [InlineData("Fondue Chinoise \"Sauce\"")]
+    [InlineData("Fondue Chinoise Knoblauch Sauce")]
+    [InlineData("Fondue Chinoise fertige Sauce")]
+    [InlineData("Fondue Chinoise Cocktail Sauce")]
+    [InlineData("Fondue Chinoise Saucenpulver")]
+    [InlineData("Fleischfondue Knoblauch Dip")]
+    [InlineData("Fondue Chinoise Gewürz Sauce")]
     public void CheeseAndSauces_KeepTheirMilk(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk));
+
+    [Theory]
+    [InlineData("Fondue Chinoise mit Sauce")]
+    [InlineData("Fondue Chinoise mit Saucen")]
+    [InlineData("Fondue Chinoise und Saucen")]
+    [InlineData("Fondue Chinoise, Sauce")]
+    [InlineData("Saucen und Fondue Chinoise")]
+    [InlineData("Käse- und Fleischfondue")]
+    [InlineData("Käse- oder Fleischfondue")]
+    [InlineData("Käse-/Fleischfondue")]
+    [InlineData("Käse- & Fleischfondue")]
+    [InlineData("Käse-Fleischfondue")]
+    public void MeatFondueNextToCheeseOrSauce_KeepsBoth(string name) =>
+        Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk | FoodTraits.Meat));
+
+    [Theory]
+    [InlineData("Käse- und Fleischfondue")]
+    [InlineData("Käse- oder Fleischfondue")]
+    [InlineData("Käse-Fleischfondue")]
+    public void ShortenedPair_IsRatedLikeCheeseFondue(string name)
+    {
+        var cheese = Matcher.Match("Käsefondue", "200 g Käsefondue");
+        var match = Matcher.Match(name, "200 g " + name);
+
+        Assert.Equal(cheese.Contains, match.Contains & cheese.Contains);
+        Assert.Equal(cheese.MayContain, (match.Contains | match.MayContain) & cheese.MayContain);
+        Assert.Equal(Kb.LookupProfile("fondue", "fondue")?.Histamine.Class, Kb.LookupProfile(name, name)?.Histamine.Class);
+    }
 
     [Theory]
     [InlineData("Raclettegewürz")]
@@ -67,6 +113,9 @@ public class FondueNameTests
     [InlineData("Käsefondue-Gewürz")]
     [InlineData("Fondue-Chinoise-Gewürz")]
     [InlineData("Bio-Raclettegewürz")]
+    [InlineData("Fondue Chinoise Gewürz")]
+    [InlineData("Raclette-Gewürz-Mischung")]
+    [InlineData("Fondue-Gewürz-Mischung")]
     public void CheeseSpice_HoldsNoCheese(string name)
     {
         var match = Matcher.Match(name, "1 TL " + name);
@@ -81,6 +130,8 @@ public class FondueNameTests
     [InlineData("Spekulatiusgewürz")]
     [InlineData("Spekulatius-Gewürz")]
     [InlineData("Spekulatiusgewürzmischung")]
+    [InlineData("Spekulatius-Gewürz-Mischung")]
+    [InlineData("Spekulatiusgewürzpulver")]
     public void BiscuitSpice_IsRatedLikeGingerbreadSpice(string name)
     {
         var spice = Matcher.Match("Lebkuchengewürz", "1 TL Lebkuchengewürz");
@@ -128,6 +179,9 @@ public class FondueNameTests
     [InlineData("fondue chinoise-")]
     [InlineData("raclette- ")]
     [InlineData("rindfleisch")]
+    [InlineData(" für fondue chinoise")]
+    [InlineData(" mit fondue chinoise sauce")]
+    [InlineData("käse-")]
     [InlineData(" - ")]
     public void LongText_IsReadInTime(string part)
     {
