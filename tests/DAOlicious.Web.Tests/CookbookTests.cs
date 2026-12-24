@@ -19,6 +19,7 @@ public sealed class CookbookPageTests : IDisposable
     private const string Foreign = "https://www.example.org/rezepte/suppe/";
     private const string OwnPhoto = "/recipes/photo/0123456789abcdef0123456789abcdef.jpg";
     private const string SourcePhoto = "/recipe-images/suppe.jpg";
+    private static readonly string[] InOrder = ["Rahmsuppe", "Kartoffelgratin", "Weitere Rezepte", "Allerlei"];
 
     private readonly TestDataDir _dir = new("dao-cookbook-");
     private readonly FakeRecipeQuery _query = new();
@@ -91,7 +92,7 @@ public sealed class CookbookPageTests : IDisposable
 
         Assert.Equal(3, Sheets(page));
         Assert.DoesNotContain("Käsekuchen", page, StringComparison.Ordinal);
-        var order = new[] { "Rahmsuppe", "Kartoffelgratin", "Weitere Rezepte", "Allerlei" }.Select(t => contents.IndexOf(t, StringComparison.Ordinal)).ToList();
+        var order = InOrder.Select(t => contents.IndexOf(t, StringComparison.Ordinal)).ToList();
         Assert.DoesNotContain(-1, order);
         Assert.Equal(order.Order(), order);
     }
@@ -267,7 +268,7 @@ public sealed class CookbookPartsTests
         var book = new CookbookStore(new HouseholdFolder(dir)).Get();
 
         Assert.Equal("Unser Buch", book.Title);
-        Assert.Equal(["a"], book.LeftOut!);
+        Assert.Equal(["a"], book.LeftOut);
         Assert.False(book.Gift);
         Assert.Equal(new string('x', Cookbook.MaxTitle), Cookbook.Clean(new string('x', 200), Cookbook.MaxTitle));
         Assert.Null(Cookbook.Clean("  ", 10));
