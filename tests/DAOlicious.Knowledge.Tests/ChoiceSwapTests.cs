@@ -160,6 +160,7 @@ public class ChoiceSwapTests
     [InlineData("blubber und/oder reis", "Blubber und/oder Reis")]
     [InlineData("reis und/oder blubber", "Reis und/oder Blubber")]
     [InlineData("soppressate und/oder reis", "Soppressate und/oder Reis")]
+    [InlineData("soppressate und/oder grüne oliven", "Soppressate und/oder grüne Oliven")]
     public void AndOr_NamesAFoodNobodyKnows(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, raw));
 
@@ -171,8 +172,10 @@ public class ChoiceSwapTests
     [InlineData("frische oder tk tomaten", "Frische oder TK Tomaten, beides geht", "frische oder tk tomaten")]
     [InlineData("frische und/oder getrocknete tomaten", "frische und/oder getrocknete Tomaten", "frische oder getrocknete tomaten")]
     [InlineData("reis mit roten und/oder gelben tomaten", "Reis mit roten und/oder gelben Tomaten", "reis mit roten oder gelben tomaten")]
-    [InlineData("tomate oder walnuss", "Tomate und / oder Walnuss", "tomate und walnuss")]
-    [InlineData("salami und/oder speck", "Salami und/oder Speck", "salami und speck")]
+    [InlineData("gelbe und/oder orange tomaten", "gelbe und/oder orange Tomaten", "gelbe oder orange tomaten")]
+    [InlineData("tomaten frisch und/oder tk", "Tomaten frisch und/oder TK", "tomaten frisch oder tk")]
+    [InlineData("tomate oder walnuss", "Tomate und / oder Walnuss", "tomate oder walnuss")]
+    [InlineData("salami und/oder speck", "Salami und/oder Speck", "salami oder speck")]
     public void AndOr_OpensNoGapOfItsOwn(string canonical, string raw, string same)
     {
         Assert.NotEqual(KnowledgeGap.Unknown, Kb.GapOf(same, same));
@@ -182,6 +185,9 @@ public class ChoiceSwapTests
     [Theory]
     [InlineData("reis oder schmand", "Reis oder Schmand, für beide Seiten", "Reis")]
     [InlineData("reis oder schmand", "Reis oder Schmand, davon die Hälfte zum Bestreichen", "Reis")]
+    [InlineData("reis oder schmand", "Reis oder Schmand für die Pfanne und/oder Form", "Reis")]
+    [InlineData("reis oder schmand", "Zum Braten und/oder Backen: Reis oder Schmand", "Reis")]
+    [InlineData("reis oder schmand", "Reis zum Kochen und/oder Braten oder Schmand", "Reis")]
     public void RemarkThatSaysNothingAboutTheChoice_LeavesThePicks(string canonical, string raw, string pick) =>
         Assert.Equal(LactoseLoad.None, LeftBy(pick, canonical, raw)?.Lactose);
 }

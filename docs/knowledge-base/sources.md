@@ -177,8 +177,9 @@ them, so the line must not become two lines with two amounts.
 - "Walnüsse mit oder ohne Rotwein" and "Walnüsse und/oder Rotwein" are no such choice: both foods may be in the dish,
   so each is rated, and a swap for one leaves the histamine, lactose and traits of the other.
   "und/oder" counts in every spelling ("und / oder", "u./o.", "and/or") and as a remark ("gerne auch beides", "je zur
-  Hälfte"). It is read from the whole line, because the parser shortens some of these to "oder". It opens no gap that
-  "A und B" has not, and one food in two states ("rote und/oder gelbe Paprika") stays as known as it is.
+  Hälfte"). It is read from the whole line, because the parser shortens some of these to "oder". One that does
+  not stand between two foods ("Butter oder Öl für Pfanne und/oder Form") leaves the picks. It opens no gap that "A oder B" has
+  not, so one food in two states ("rote und/oder orange Paprika") stays as known as it is.
 - A line is a plain choice only when nothing speaks against it (`KnowledgeBase.PlainChoice.cs`): any word beyond the
   foods, their amounts and how they are cut, a share of each ("50:50", "je 50 g") or a second food in one alternative
   keeps the old reading.

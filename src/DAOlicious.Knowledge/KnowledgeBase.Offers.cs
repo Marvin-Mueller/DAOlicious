@@ -15,25 +15,28 @@ public sealed partial class KnowledgeBase
     {
         var line = rawText ?? string.Empty;
         var name = WithAndOr(canonicalName, line);
-        List<(string Name, string Line)> readings =
-            [(name, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(name), line).Distinct()];
+        var readings = ReadingsOfOffers(name, line);
         // "tomaten und/oder reis" is looked up by its last food as long as nothing splits it. Both may be in the dish.
-        return name.Contains(AndOr, StringComparison.Ordinal)
-            ? [.. readings, .. readings.Select(r => (r.Name.Replace(AndOr, " und ", StringComparison.Ordinal), AndOrInLine().Replace(r.Line, " und ")))]
-            : readings;
+        return name.Contains(AndOr, StringComparison.Ordinal) ? [.. readings, .. readings.Select(r => WithAndOrAs(" und ", r))] : readings;
     }
 
     /// <summary>
-    /// The readings that tell what is unknown. "und/oder" opens no gap that a plain "und" has not, and none at all between two
-    /// states of one food: that line is known as the parser wrote it.
+    /// The readings that tell what is unknown. "und/oder" opens no gap that a plain "oder" has not, which already tells two
+    /// states of one food ("rote und/oder orange Paprika") from two foods.
     /// </summary>
-    private List<(string Name, string Line)> ReadingsForGap(string canonicalName, string? rawText)
+    private static IEnumerable<(string Name, string Line)> ReadingsForGap(string canonicalName, string? rawText)
     {
-        var readings = ReadingsOf(canonicalName, rawText);
-        return readings[0].Name.Contains(AndOr, StringComparison.Ordinal) && NamesOneFoodInTwoStates(readings[0].Name)
-            ? [(canonicalName, rawText ?? string.Empty)]
-            : readings.FindAll(r => !r.Name.Contains(AndOr, StringComparison.Ordinal));
+        var line = rawText ?? string.Empty;
+        return ReadingsOfOffers(WithAndOr(canonicalName, line), line).Select(r => WithAndOrAs(" oder ", r));
     }
+
+    private static List<(string Name, string Line)> ReadingsOfOffers(string name, string line) =>
+        [(name, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(name), line).Distinct()];
+
+    private static (string Name, string Line) WithAndOrAs(string joiner, (string Name, string Line) reading) =>
+        reading.Name.Contains(AndOr, StringComparison.Ordinal)
+            ? (reading.Name.Replace(AndOr, joiner, StringComparison.Ordinal), AndOrInLine().Replace(reading.Line, joiner))
+            : reading;
 
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)
     {

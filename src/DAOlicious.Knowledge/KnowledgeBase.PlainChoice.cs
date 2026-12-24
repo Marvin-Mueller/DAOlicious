@@ -10,6 +10,8 @@ public sealed partial class KnowledgeBase
 {
     private const string AndOr = " und/oder ";
 
+    private const string AndOrMark = "\n";
+
     /// <summary>
     /// The name with every "both, if you like" as "und/oder". The parser writes "Speck und / oder Schmand" as "speck oder
     /// schmand" and leaves out the remark of "Schmand oder Speck, gerne auch beides", so the line decides too.
@@ -17,43 +19,42 @@ public sealed partial class KnowledgeBase
     private static string WithAndOr(string canonicalName, string line)
     {
         var name = AndOrInName().Replace(canonicalName, AndOr);
-        return AllowsBoth(line) ? PlainOr().Replace(name, AndOr) : name;
+        return BothWanted().IsMatch(line) || JoinsAlternatives(name, line) ? PlainOr().Replace(name, AndOr) : name;
     }
+
+    /// <summary>
+    /// Whether an "und/oder" of the line stands between two of its foods. The one of "Butter oder Öl für die Pfanne und/oder
+    /// Form" is about something else and leaves the choice as it is.
+    /// </summary>
+    private static bool JoinsAlternatives(string name, string line)
+    {
+        string[][] alternatives = [.. PlainOr().Split(name).Select(WordsOf)];
+        return PlainOr().Split(AndOrInLine().Replace(line, AndOrMark))
+            .Select(part => part.Split(AndOrMark))
+            .Any(sides => Enumerable.Range(1, sides.Length - 1).Any(cut => JoinsTwo(WordsOf(sides[cut - 1]), WordsOf(sides[cut]))));
+
+        bool JoinsTwo(string[] before, string[] behind) =>
+            alternatives.Index().Any(a => Names(a.Item, before) && alternatives.Index().Any(b => b.Index != a.Index && Names(b.Item, behind)));
+
+        // The line may hold only a part of the word: "Hasel- und/oder Walnüsse" is "haselnüsse oder walnüsse".
+        static bool Names(string[] alternative, string[] words) => words.Any(w => alternative.Any(a =>
+            a.Equals(w, StringComparison.OrdinalIgnoreCase)
+            || (w.Length > 2 && (a.StartsWith(w, StringComparison.OrdinalIgnoreCase) || a.EndsWith(w, StringComparison.OrdinalIgnoreCase)))));
+    }
+
+    private static string[] WordsOf(string text) => [.. Words().Matches(text).Select(w => w.Value)];
 
     private static bool AllowsBoth(string line) => AndOrInLine().IsMatch(line) || BothWanted().IsMatch(line);
 
     /// <summary>Whether the line says nothing but the names of its alternatives, their amounts and how they are cut.</summary>
     private static bool SaysOnlyTheChoice(string canonicalName, string line)
     {
-        var named = Words().Matches(canonicalName).Select(w => w.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var named = WordsOf(canonicalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return !line.AsSpan().ContainsAny('&', '+')
             && !AllowsBoth(line)
             && !PartsOfEach().IsMatch(line)
-            && Words().Matches(line).Select(w => w.Value).All(w => named.Contains(w) || SaysHow(w));
+            && WordsOf(line).All(w => named.Contains(w) || SaysHow(w));
     }
-
-    /// <summary>
-    /// "Rote und/oder gelbe Paprika" is one food in two states: what stands in front only describes the food behind, told by
-    /// the shared ending or a word like "TK". Read as "rote und gelbe paprika" it would be a food nobody knows. The same with
-    /// the colours behind it ("Paprika rot und/oder gelb").
-    /// </summary>
-    private bool NamesOneFoodInTwoStates(string nameWithAndOr)
-    {
-        var parts = nameWithAndOr.Split(AndOr, StringSplitOptions.TrimEntries);
-        var last = parts[^1].Split(' ', 2);
-        return parts.All(part => Colour().IsMatch(part.Split(' ')[^1]))
-            || (last.Length == 2
-                && Known(last[1])
-                && !Known(last[0])
-                && parts[..^1].All(part => part.Split(' ')[^1] is var state && !Known(state) && AreStates(state, last[0])));
-    }
-
-    private static bool AreStates(string one, string other) =>
-        (Inflected().Match(one) is { Success: true } a && Inflected().Match(other) is { Success: true } b && a.Value == b.Value)
-        || (IsState(one) && (IsState(other) || Inflected().IsMatch(other)))
-        || (IsState(other) && Inflected().IsMatch(one));
-
-    private static bool IsState(string word) => word is "tk" || PreparationWords.Describes(word);
 
     /// <summary>
     /// "Nudeln auf Schmand" and "Nudelauflauf Schmand" name two foods whatever stands between them: two words that are a food
@@ -62,7 +63,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private bool NamesOneFood(string alternative)
     {
-        string[] words = [.. Words().Matches(alternative).Select(w => w.Value)];
+        var words = WordsOf(alternative);
         // The shortest run of words that is a food: "schmand", but "crème fraîche" as a whole.
         var (start, end) = Enumerable.Range(1, words.Length)
             .SelectMany(length => Enumerable.Range(0, words.Length - length + 1).Select(from => (Start: from, End: from + length)))
@@ -130,13 +131,6 @@ public sealed partial class KnowledgeBase
     /// <summary>"rote", "griechischer": told by the ending. Not "-em" and "-en" ("ausserdem", "daneben").</summary>
     [GeneratedRegex(@"^(?!später|weiter|immer|(?:über|unter|hinter|au(?:ß|ss)er|ohne|sowie|(?:in|ex)klusive)$)\p{L}{2,}e[rs]?$", RegexOptions.CultureInvariant)]
     private static partial Regex Attributive();
-
-    /// <summary>The ending an adjective shares with the one next to it: "rote und/oder gelbe", "roter und/oder gelber".</summary>
-    [GeneratedRegex(@"(?<=\p{L}{2})e[mnrs]?$", RegexOptions.CultureInvariant)]
-    private static partial Regex Inflected();
-
-    [GeneratedRegex("^(?:rot|gelb|grün|orange|wei(?:ss|ß)|schwarz|braun|violett|hell|dunkel|bunt)$", RegexOptions.CultureInvariant)]
-    private static partial Regex Colour();
 
     /// <summary>Words of the cook that put both foods in the bowl: "gemischt", "vermengt", "zusammen", "zusätzlich", "darauf".</summary>
     [GeneratedRegex("misch|meng|mix|zusätz|kombini|rühr|zusammen|miteinander|gemeinsam|halb|abwechselnd|^dar|^durch$|^wieder$|^extra$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
