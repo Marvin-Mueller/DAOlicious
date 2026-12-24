@@ -2839,6 +2839,8 @@ RagweedPollenFoods cucumber
 RagweedPollenFoods gemuesebanane
 RagweedPollenFoods gherkin
 RagweedPollenFoods guerkchen
+RagweedPollenFoods guerkle
+RagweedPollenFoods guerkli
 RagweedPollenFoods gurke
 RagweedPollenFoods honeydew
 RagweedPollenFoods honigmelone
@@ -2850,12 +2852,17 @@ RagweedPollenFoods melons
 RagweedPollenFoods pasteque
 RagweedPollenFoods plantain
 RagweedPollenFoods platano
+RagweedPollenFoods tsatsiki
 RagweedPollenFoods tzatziki
 RagweedPollenFoods wassermelone
 RagweedPollenFoods watermelon
 RagweedPollenFoods zaziki
 RagweedPollenFoods zucchetti
+RagweedPollenFoods zucchetto
+RagweedPollenFoods zucchine
 RagweedPollenFoods zucchini
 RagweedPollenFoods zucchini roesti
 RagweedPollenFoods zucchininudel
 RagweedPollenFoods zucchino
+RagweedPollenFoods zuccini
+RagweedPollenFoods zuchini
