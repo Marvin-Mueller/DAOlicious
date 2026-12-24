@@ -49,6 +49,20 @@
             <input type="search" class="input search__input" data-trait-search autocomplete="off" enterkeyhint="search"
                    spellcheck="false" placeholder="@T["People.Allergies.Search.Placeholder"]" />
         </label>
+        @* Words for allergies the picker does not offer itself ("Milben"): the search shows the
+           choices they can cross-react with and this line why (TraitLeads). *@
+        <div role="status">
+            @foreach (var lead in TraitLeads.All)
+            {
+                <p class="hint traits__lead" hidden data-trait-lead="@string.Join(' ', lead.Traits)" data-trait-words="@T.Text(lead.Words)">
+                    @T.Text(lead.Why)
+                    @if (lead.SourceUrl is { } url)
+                    {
+                        <a class="traits__source" href="@url" target="_blank" rel="noopener noreferrer">@T["People.Allergies.Lead.Source", lead.Source ?? url.Host]</a>
+                    }
+                </p>
+            }
+        </div>
         @foreach (var group in TraitText.Groups)
         {
             var own = group.Traits.Where(t => Offered(t) && !TraitText.Common.Contains(t)).ToList();

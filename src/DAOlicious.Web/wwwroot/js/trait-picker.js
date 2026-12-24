@@ -1,5 +1,6 @@
 // Allergy picker on the person page and the guest sheet (Components/UI/TraitFields.razor,
-// ADR 0029): a search field inside "All N" filters the trait chips while typing. Without JS
+// ADR 0029): a search field inside "All N" filters the trait chips while typing; a word for an
+// allergy that is no choice itself ("Milben") leads to the choices it cross-reacts with. Without JS
 // the field stays hidden and every group simply shows. Document-level listeners: they
 // survive Blazor's enhanced navigation.
 (() => {
@@ -11,11 +12,29 @@
         for (const box of document.querySelectorAll('[data-trait-search-box][hidden]')) box.hidden = false;
     }
 
+    // From the third letter on, and from the start of a word only: "ei" must not lead to feathers.
+    // "Katzenallergie" goes on after the word; short words ("cat") would then also match "catfish".
+    const leadsTo = (lead, query) => query.length >= 3 &&
+        lead.dataset.traitWords.split(',').map(fold).some(word =>
+            word.startsWith(query) || (word.length >= 5 && query.startsWith(word)));
+
+    // Shows the lines of the leads a search meets and returns the traits they lead to.
+    function showLeads(picker, query) {
+        const traits = new Set();
+        for (const lead of picker.querySelectorAll('[data-trait-lead]')) {
+            lead.hidden = !leadsTo(lead, query);
+            if (!lead.hidden) lead.dataset.traitLead.split(' ').forEach(trait => traits.add(trait));
+        }
+        return traits;
+    }
+
     function filter(input) {
         const picker = input.closest('[data-trait-picker]');
         const query = fold(input.value);
+        const led = showLeads(picker, query);
         for (const chip of picker.querySelectorAll('[data-trait-chip]')) {
-            chip.hidden = query !== '' && !fold(chip.textContent).includes(query);
+            chip.hidden = query !== '' && !fold(chip.textContent).includes(query) &&
+                !led.has(chip.querySelector('input').value);
         }
         // A trait's caution (e.g. nickel) follows its chip; a shared one (FODMAP) stays while any
         // of its chips does.
