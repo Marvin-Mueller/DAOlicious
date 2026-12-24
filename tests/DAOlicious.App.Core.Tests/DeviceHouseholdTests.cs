@@ -75,6 +75,17 @@ public sealed class DeviceHouseholdTests
     }
 
     [Fact]
+    public void EveryoneLeavesVisitorsOut_UnlessNobodyElseIsLeft()
+    {
+        PersonProfile robin = new("p-robin", "Robin", IntoleranceSettings.Default);
+        PersonProfile visitor = new("p-lena", "Lena", IntoleranceSettings.Default) { Visitor = true };
+
+        Assert.Equal([robin], PartySelection.Resolve(null, null, [robin, visitor], []).People);
+        Assert.Equal([robin], PartySelection.Resolve(PartySelection.AllKey, null, [robin, visitor], []).People);
+        Assert.Equal([visitor], PartySelection.Resolve(null, null, [visitor], []).People);
+    }
+
+    [Fact]
     public void AGuestCountsWhereNamed()
     {
         var party = Household(me: null).Party("p-kim,p-gast");

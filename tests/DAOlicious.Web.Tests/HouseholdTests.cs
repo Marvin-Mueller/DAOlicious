@@ -9,8 +9,6 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class HouseholdTests : IDisposable
 {
-    private static readonly string[] Everyone = ["p1", "p2", "p3"];
-
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-household-" + Guid.NewGuid().ToString("N"));
 
     public HouseholdTests()

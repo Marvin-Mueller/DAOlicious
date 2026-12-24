@@ -270,9 +270,9 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task NewPerson_FromTodayFor_StaysAtTheTable_WhenEveryoneIsChosen()
+    public async Task NewPerson_FromTodayFor_WhoJoinsTheHousehold_StaysAtTheTable_WhenEveryoneIsChosen()
     {
-        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: AudienceResolver.AllKey);
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: AudienceResolver.AllKey, household: true);
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
         // "Everyone" already includes them: a toggle would send them away again.
@@ -346,7 +346,7 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
 
     /// <summary>Opens the page of a new person with this query, fills it in and sends every field it shows.</summary>
     private async Task<HttpResponseMessage> SaveNewPerson(
-        string query, string? party, WebApplicationFactory<Program>? factory = null)
+        string query, string? party, WebApplicationFactory<Program>? factory = null, bool household = false)
     {
         using var client = (factory ?? Factory).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
         using var open = new HttpRequestMessage(HttpMethod.Get, new Uri("/profile/person/new" + query, UriKind.Relative));
@@ -363,6 +363,11 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
             .Select(m => KeyValuePair.Create(m.Groups[1].Value, WebUtility.HtmlDecode(m.Groups[2].Value)))
             .Append(KeyValuePair.Create("name", "Lena"))
             .Append(KeyValuePair.Create("lactose", "true"));
+        if (household)
+        {
+            fields = fields.Append(KeyValuePair.Create("household", "true"));
+        }
+
         using var send = new HttpRequestMessage(HttpMethod.Post, new Uri("/profile/save", UriKind.Relative)) { Content = new FormUrlEncodedContent(fields) };
         var antiforgery = page.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]);
         send.Headers.Add("Cookie", string.Join("; ", antiforgery.Concat(chosen)));
