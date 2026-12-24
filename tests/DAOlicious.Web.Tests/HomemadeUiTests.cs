@@ -302,11 +302,29 @@ public sealed class HomemadeUiTests : ProfileHostTestBase
         ];
 
         Assert.Equal([own, null], IngredientMarks.Match(lines, [own, carried]));
-        Assert.Same(carried, IngredientMarks.Carried([own, null], [own, carried], "stock"));
-        Assert.Same(carried, IngredientMarks.Carried([null, null], [carried], "stock"));
-        Assert.Null(IngredientMarks.Carried([own, null], [own, carried], "other"));
+        Assert.Equal([carried], IngredientMarks.Carried([own, null], [own, carried], "stock"));
+        Assert.Equal([carried], IngredientMarks.Carried([null, null], [carried], "stock"));
+        Assert.Empty(IngredientMarks.Carried([own, null], [own, carried], "other"));
         // No line could be matched, so none is marked: a single dot would make the others look safe.
-        Assert.Null(IngredientMarks.Carried([null, null], [own, carried], "stock"));
+        Assert.Empty(IngredientMarks.Carried([null, null], [own, carried], "stock"));
+    }
+
+    [Fact]
+    public async Task LineWithSeveralCarriedFlags_OpensEveryReason_BlockingFirst()
+    {
+        var celery = new FlaggedIngredientDto("Sellerie", "Supporting", "Avoid", [], false, "None", null, CanonicalName: "sellerie", Via: "stock");
+        var tomato = celery with { DisplayName = "Tomate", Role = "Defining", CanonicalName = "tomate" };
+        SetupSoupAndStock(celery, tomato);
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        var line = Assert.Single(html.Split("<li class=\"ingredients__item ")[1..]).Split("</li>")[0];
+        Assert.StartsWith("ingredients__item--stop", line, StringComparison.Ordinal);
+        Assert.Contains("<sup class=\"print-only\">1, 2</sup>", line, StringComparison.Ordinal);
+        Assert.Matches("popovertarget=\"why-1\"[^>]*><span class=\"[^\"]*ingredients__action--stop\">Tomate<", line);
+        Assert.Matches("popovertarget=\"why-2\"[^>]*><span class=\"[^\"]*ingredients__action--warn\">Sellerie<", line);
+        Assert.Contains("id=\"why-2\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
