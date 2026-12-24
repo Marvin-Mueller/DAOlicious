@@ -19,7 +19,7 @@ internal static partial class BorrowedNames
     [GeneratedRegex(@"(?<nut>erdnu(?:ss|ß))(?:-butter(?!\p{L})|\x20butter(?!\p{L}|-|\x20(?-i:\p{Lu})))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PeanutButter();
 
-    [GeneratedRegex(@"(?<front>kakao)-(?<food>butter)(?![\p{L}-])|(?<front>bier)-(?<food>hefe)(?!teig|geb(?:ä|ae)ck)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<front>kakao)-(?<food>butter)(?![\p{L}-])|(?<front>bier)-(?<food>hefe)(?!teig|geb(?:ä|ae)ck)|(?<front>ochsenherz)-(?<food>kohl)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HyphenatedFood();
 
     /// <summary>

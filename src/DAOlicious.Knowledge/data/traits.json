@@ -2712,7 +2712,6 @@
     // only the tomato (BorrowedNames.cs).
     { "key": "ochsenherz",  "match": "part",   "contains": ["Nightshades"], "may": ["GrassPollenFoods", "Meat", "MammalMeat"], "heatLabile": ["GrassPollenFoods"], "note": "Tomato variety or beef heart [BNA]" },
     { "key": "ochsenherzkohl", "match": "part", "note": "Pointed cabbage, neither tomato nor meat [BNA]" },
-    { "key": "ochsenherz kohl", "match": "part", "together": true, "note": "Pointed cabbage [BNA]" },
     { "key": "kalb",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbs",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbsnuss",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "note": "Veal cut, not a nut" },
