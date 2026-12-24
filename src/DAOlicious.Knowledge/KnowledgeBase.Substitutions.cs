@@ -48,7 +48,7 @@ public sealed partial class KnowledgeBase
             .Where(x => !IsFreedInLine(x.Entry, x.Swap, match)
                 && (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
-            .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFructansOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
+            .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFodmapsOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
             .Select(x => (x.Entry, Swap: KeepingMarinade(x.Swap, x.Entry, match)))
             .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, sideBySide, match, line)))
