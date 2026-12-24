@@ -29,7 +29,10 @@ no SIGHI data in the open repo (ADR 0016).
    `may-contain` phrase. Allergen words follow the official language versions of
    Regulation (EU) 1169/2011 Annex II; free-from claims follow the language's usual shelf
    wording; histamine words are hand-written categories (aged, cured, smoked, fermented,
-   vinegar), never from the SIGHI list. Every language carries `reviewed` like the card
+   vinegar), never from the SIGHI list. Single nuts and pine nuts name the other names packs use
+   (marzipan, "Queensland nuts"); the FODMAP groups name the additives and syrups (inulin, E 420)
+   next to the foods of the card line, and bring no "may contain" phrase, because amounts
+   matter there, not traces. Every language carries `reviewed` like the card
    templates and shares their loader (`AllergyCardTemplates`) and the key-completeness
    unit test. Which topics show comes from `AllergyCard.Compose` for the party, so the
    words list is exactly as strict as the card. Explanations around the words are UI locale
