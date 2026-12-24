@@ -164,12 +164,8 @@ public sealed partial class KnowledgeBase
 
         Substitution? LeavingWhatStays(string alternative, Substitution swap)
         {
-            if (ownLoads.TryGetValue(alternative, out var own))
-            {
-                return InsteadOfTheChoice(swap, own);
-            }
-
-            return alternative == alternatives[0] ? swap : LeavingOtherHistamine(swap, inFront, _ => false);
+            var besideOthers = alternative == alternatives[0] ? swap : LeavingOtherHistamine(swap, inFront, _ => false);
+            return ownLoads.TryGetValue(alternative, out var own) ? InsteadOfTheChoice(swap, own) : besideOthers;
         }
     }
 
