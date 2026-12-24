@@ -1910,7 +1910,7 @@
       "to_display": "Fester Tofu",
       "context": "Any",
       "quality": "Noticeable",
-      "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.",
+      "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.",
       "remaining": {
        "histamine_class": "WellTolerated",
        "freshness_dependent": true,
@@ -1928,8 +1928,8 @@
        "es": "Tofu firme"
       },
       "note_names": {
-       "en": "Drain well, dice and fry until well browned; marinate first.",
-       "es": "Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
+       "en": "Contains soy. Drain well, dice and fry until well browned; marinate first.",
+       "es": "Contiene soja. Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
       },
       "icon": "tofu",
       "department": "chilled"
@@ -1943,7 +1943,7 @@
        "to_display": "Fester Tofu",
        "context": "Any",
        "quality": "Noticeable",
-       "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.",
+       "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.",
        "remaining": {
         "histamine_class": "WellTolerated",
         "freshness_dependent": true,
@@ -1961,8 +1961,8 @@
         "es": "Tofu firme"
        },
        "note_names": {
-        "en": "Drain well, dice and fry until well browned; marinate first.",
-        "es": "Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
+        "en": "Contains soy. Drain well, dice and fry until well browned; marinate first.",
+        "es": "Contiene soja. Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
        },
        "icon": "tofu",
        "department": "chilled"

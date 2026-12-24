@@ -104,6 +104,8 @@
   //   [TFB]  Tiefenbacher, "Wafer and Waffle" (2017): sweetness of maltitol syrup
   //   [STA]  "Starch: Chemistry and Technology", 3rd ed., table 21.17: sweetness of glucose syrup
   //
+  //   [MFS]  Meat-free swaps for ham, cold cuts and lard: REWE, Stiftung Warentest, Healthline (see sources.md)
+  //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
   //   match     word | prefix | suffix | part  (relative to one word of the ingredient text)
@@ -1037,7 +1039,7 @@
     { "key": "pils", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsner", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsener", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
-    { "key": "bierschinken","match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "bierschinken","match": "part",   "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "aufschnitt" },
     { "key": "bierrettich", "match": "word", "hyphenBefore": [], "note": "White radish eaten with beer, none inside [BOR]" },
     { "key": "bierrettiche", "match": "word", "hyphenBefore": [], "note": "White radish eaten with beer, none inside [BOR]" },
     // Verbs that contain "bier" ("längs halbiert", "probieren"): no beer (accuracy audit 2026-12-09).
@@ -1547,7 +1549,7 @@
     { "key": "fisch",       "match": "part",   "contains": ["Fish"] },
     { "key": "fischgewuerz","match": "part",   "note": "Spice mix for fish, also the English and French names (ForeignFishSpices.cs)" },
     { "key": "lachs",       "match": "part",   "contains": ["Fish"] },
-    { "key": "lachsschinken","match": "part",  "contains": ["Meat", "Pork"], "note": "Pork loin, not fish" },
+    { "key": "lachsschinken","match": "part",  "contains": ["Meat", "Pork"], "note": "Pork loin, not fish", "alternativesOf": "schinken" },
     { "key": "lachsforelle","match": "part",   "contains": ["Fish"] },
     { "key": "forelle",     "match": "part",   "contains": ["Fish"] },
     { "key": "kabeljau",    "match": "part",   "contains": ["Fish"] },
@@ -2241,8 +2243,8 @@
     { "key": "labaneh",     "match": "prefix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "frischkaese" },
     { "key": "huettenkaese","match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High" },
     { "key": "schichtkaese","match": "part",   "contains": ["Milk"], "lactose": "High" },
-    { "key": "leberkaese",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "note": "Sausage meat, not cheese" },
-    { "key": "fleischkaese","match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "leberkaese",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "note": "Sausage meat, not cheese", "alternativesOf": "schinken" },
+    { "key": "fleischkaese","match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "schinken" },
     { "key": "parmesan",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Parmigiano Reggiano PDO: calf rennet required [PDO]",
       "alternatives": [
         { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
@@ -2761,7 +2763,7 @@
     // ======================= Meat and poultry [PV] =======================
     { "key": "fleisch",     "match": "part", "meatForm": true, "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Seitan", "toCanonical": "seitan", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Faserig und herzhaft, enthält aber Gluten." } ] },
     { "key": "fruchtfleisch","match": "part" },
     { "key": "fleischtomate","match": "part",  "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
@@ -2873,7 +2875,7 @@
     { "key": "galler kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
     { "key": "schwein",     "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "lamm",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
-    { "key": "lammfleisch", "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "lammfleisch", "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "fleisch" },
     { "key": "milchlamm",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "flammkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "hammel",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
@@ -2882,23 +2884,23 @@
     { "key": "schafkaese",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
     { "key": "schafsjoghurt","match": "part",  "contains": ["Milk"], "lactose": "High" },
     { "key": "schafsmilch", "match": "part",   "contains": ["Milk"], "lactose": "High" },
-    { "key": "ziegenfleisch","match": "part",  "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "ziegenfleisch","match": "part",  "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "fleisch" },
     { "key": "zicklein",    "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "wildschwein", "match": "part",   "contains": ["Meat", "Pork"] },
     // "Wild" names no animal and wild boar is common game, so pork depends on the product; a named
     // animal ("Rehgulasch", "Wildgulasch vom Hirsch") settles it.
-    { "key": "wildfleisch", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "wildfleisch", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "fleisch" },
     { "key": "wildgulasch", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "gulasch" },
     { "key": "wild gulasch", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "gulasch", "note": "Also written with a hyphen, which is read as a space" },
-    { "key": "wildragout", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
-    { "key": "wild ragout", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "wildragout", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "gulasch" },
+    { "key": "wild ragout", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "gulasch" },
     { "key": "wild", "match": "beforeCut", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "\"Wildfilet\", \"Wild-Rücken\"" },
     { "key": "wildschnitzel", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "schnitzel" },
     { "key": "wildgeschnetzeltes", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "geschnetzeltes" },
     { "key": "wildkeule", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "keule" },
     { "key": "wildbraten", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
     { "key": "wildschulter", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
-    { "key": "wildplaetzli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "wildplaetzli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "schnitzel" },
     { "key": "wildhackfleisch", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
     { "key": "wildhack", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
     // A ready-marinated game stew, but also the name of wild-grown pepper.
@@ -2944,48 +2946,48 @@
     { "key": "taube",       "match": "word",   "contains": ["Meat"], "species": true },
     { "key": "huhn",        "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "huehn",       "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "haehnchen",   "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "hendl",       "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "poulet",      "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "chicken",     "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "pute",        "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "trute", "match": "part", "contains": ["Meat"], "note": "Swiss word for turkey", "alternativesOf": "pute", "species": true },
     { "key": "puten",       "match": "prefix", "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "truthahn",    "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "gefluegel",   "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "huehnchen",   "match": "part",   "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     // Meat cuts: the cut at the end of the word is the head and supplies the substitute
     // ("Hähnchenbrustfilet", "Putenbrust"). A bare cut ("Brustfilet", "Keulen") is meat
@@ -2994,27 +2996,27 @@
     // themselves, because as the longer match they displace the species.
     { "key": "brust",       "match": "part", "cut": true, "contains": ["Meat"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "brustfilet",  "match": "part", "cut": true, "contains": ["Meat"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "schenkel",    "match": "part", "cut": true, "contains": ["Meat"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "keule",       "match": "part", "cut": true, "contains": ["Meat"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "oberkeule",   "match": "part", "cut": true, "contains": ["Meat"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "filetstreifen", "match": "part", "cut": true, "contains": ["Meat"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     // The bare name says neither the animal nor whether it is fish.
     { "key": "filet", "match": "name", "may": ["Meat", "Pork", "Fish"] },
@@ -3025,28 +3027,61 @@
     { "key": "schenkeli",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk"], "note": "Swiss fried pastry" },
     { "key": "haehnchenfilet", "match": "part", "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "huehnerfilet", "match": "part", "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "putenfilet",  "match": "part", "contains": ["Meat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "rinderfilet", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true,
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
     { "key": "schweinefilet", "match": "part", "contains": ["Meat", "Pork"],
       "alternatives": [
-        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
+        { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
-    { "key": "ente",        "match": "word",   "contains": ["Meat"], "species": true },
+    // The same fillets under Swiss names, of other animals and in two words.
+    { "key": "rindsfilet", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "kalbsfilet", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "lammfilet", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "rehfilet", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "hirschfilet", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "schweinsfilet", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "rinderfilet" },
+    { "key": "rinder filet", "match": "part", "together": true, "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "rinds filet", "match": "part", "together": true, "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "kalbs filet", "match": "part", "together": true, "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "lamm filet", "match": "part", "together": true, "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "rinderfilet" },
+    { "key": "schweine filet", "match": "part", "together": true, "contains": ["Meat", "Pork"], "alternativesOf": "rinderfilet" },
+    { "key": "schweins filet", "match": "part", "together": true, "contains": ["Meat", "Pork"], "alternativesOf": "rinderfilet" },
+    { "key": "entenfilet", "match": "part", "contains": ["Meat"], "species": true, "alternativesOf": "brustfilet" },
+    // The umlaut of the plural hides "brust".
+    { "key": "entenbruest", "match": "part", "contains": ["Meat"], "species": true, "alternativesOf": "brust" },
+    { "key": "gaensebruest", "match": "part", "contains": ["Meat"], "species": true, "alternativesOf": "brust" },
+    // Swiss names: "Plätzli" are thin slices like a schnitzel, "Voressen" is a ragout. The bare words stay
+    // unknown, both are also made of fish and vegetables.
+    { "key": "kalbsplaetzli", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "schnitzel" },
+    { "key": "rindsplaetzli", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "schnitzel" },
+    { "key": "schweinsplaetzli", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "schnitzel" },
+    { "key": "pouletplaetzli", "match": "part", "contains": ["Meat"], "species": true, "alternativesOf": "schnitzel" },
+    { "key": "trutenplaetzli", "match": "part", "contains": ["Meat"], "species": true, "alternativesOf": "schnitzel" },
+    { "key": "rindsvoressen", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "gulasch" },
+    { "key": "kalbsvoressen", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "gulasch" },
+    { "key": "lammvoressen", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "gulasch" },
+    { "key": "schweinsvoressen", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "gulasch" },
+    { "key": "rindsragout", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "gulasch" },
+    { "key": "kalbsragout", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "gulasch" },
+    { "key": "lammragout", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "gulasch" },
+    { "key": "rinderragout", "match": "part", "contains": ["Meat", "MammalMeat"], "species": true, "alternativesOf": "gulasch" },
+    { "key": "schweinsragout", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "gulasch" },
+    { "key": "ente",        "match": "word",   "contains": ["Meat"], "species": true, "alternativesOf": "huhn" },
     { "key": "ente",        "match": "prefix", "contains": ["Meat"], "species": true },
     { "key": "entenei",     "match": "part",   "contains": ["Egg"] },
-    { "key": "gans",        "match": "word",   "contains": ["Meat"], "species": true },
+    { "key": "gans",        "match": "word",   "contains": ["Meat"], "species": true, "alternativesOf": "huhn" },
     { "key": "gaense",      "match": "prefix", "contains": ["Meat"], "species": true },
     // Named after the goose: daisies (edible flowers) and silverweed.
     { "key": "gaenseblue", "match": "prefix", "note": "Daisy" },
@@ -3128,25 +3163,33 @@
       "alternatives": [ { "toDisplay": "Agar-Agar", "context": "Any", "quality": "Acceptable", "fixes": ["Meat", "Pork", "Fish"], "note": "Etwa ¾ TL Agar-Agar statt 6 Blatt Gelatine; muss kurz aufkochen.",
         "perUnit": [ { "from": ["Blatt", "Bl"], "per": 6, "amount": 0.75, "unit": "TL" } ] } ] },
     { "key": "aspik",       "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
-    { "key": "schmalz",     "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "schmalz",     "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+      "alternatives": [ { "toDisplay": "Kokosfett", "context": "Any", "quality": "Acceptable", "fixes": ["Meat", "Pork"], "note": "Gleiche Menge, zum Backen und Braten; geschmacksneutrales (desodoriertes) nehmen, sonst schmeckt es nach Kokos." } ] },
+    // The fat of an animal without the word lard: its head is no "fett" entry, so the animal would answer [MFS].
+    { "key": "schweinefett", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "schmalz" },
+    { "key": "schweinsfett", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "schmalz" },
+    { "key": "entenfett", "match": "part", "contains": ["Meat"], "species": true, "alternativesOf": "schmalz" },
+    { "key": "gaensefett", "match": "part", "contains": ["Meat"], "species": true, "alternativesOf": "schmalz" },
     { "key": "griebenschmalz","match": "part", "contains": ["Meat", "Pork"] },
-    { "key": "talg",        "match": "part",   "contains": ["Meat", "MammalMeat"] },
+    { "key": "talg",        "match": "part",   "contains": ["Meat", "MammalMeat"], "alternativesOf": "schmalz" },
     { "key": "tierische fette","match": "word","contains": ["Meat"], "may": ["Pork", "Milk"] },
     // Pork: sausage and ham
     { "key": "speck",       "match": "part",   "contains": ["Meat", "Pork"],
-      "alternatives": [ { "toDisplay": "Räuchertofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gewürfelt und knusprig angebraten." } ] },
+      "alternatives": [ { "toDisplay": "Räuchertofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Gewürfelt und knusprig angebraten." } ] },
     { "key": "putenspeck",  "match": "part",   "contains": ["Meat"], "species": true },
     { "key": "speckbohne",  "match": "part",   "contains": ["Legumes", "Bean", "Nickel"], "note": "Bean variety" },
     { "key": "bacon",       "match": "part",   "contains": ["Meat", "Pork"], "alternativesOf": "speck" },
     { "key": "pancetta",    "match": "part",   "contains": ["Meat", "Pork"], "alternativesOf": "speck" },
     { "key": "guanciale",   "match": "part",   "contains": ["Meat", "Pork"], "alternativesOf": "speck" },
     { "key": "lardo",       "match": "part",   "contains": ["Meat", "Pork"], "alternativesOf": "speck" },
-    { "key": "schinken",    "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "putenschinken","match": "part",  "contains": ["Meat"], "species": true },
-    { "key": "gefluegelschinken","match": "part","contains": ["Meat"], "species": true },
-    { "key": "rinderschinken","match": "part", "contains": ["Meat", "MammalMeat"] },
-    { "key": "hirschschinken","match": "part", "contains": ["Meat", "MammalMeat"] },
-    { "key": "prosciutto",  "match": "part",   "contains": ["Meat", "Pork"] },
+    // Smoked tofu takes the place of sliced sausage and bacon [MFS]; it also carries the smoke of a ham.
+    { "key": "schinken",    "match": "part",   "contains": ["Meat", "Pork"],
+      "alternatives": [ { "toDisplay": "Räuchertofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. In dünne Scheiben oder Streifen schneiden; für warme Gerichte vorher anbraten." } ] },
+    { "key": "putenschinken","match": "part",  "contains": ["Meat"], "species": true, "alternativesOf": "schinken" },
+    { "key": "gefluegelschinken","match": "part","contains": ["Meat"], "species": true, "alternativesOf": "schinken" },
+    { "key": "rinderschinken","match": "part", "contains": ["Meat", "MammalMeat"], "alternativesOf": "schinken" },
+    { "key": "hirschschinken","match": "part", "contains": ["Meat", "MammalMeat"], "alternativesOf": "schinken" },
+    { "key": "prosciutto",  "match": "part",   "contains": ["Meat", "Pork"], "alternativesOf": "schinken" },
     { "key": "kassler",     "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kasseler",    "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "geselchtes", "match": "part", "contains": ["Meat", "Pork"], "note": "Austrian smoked pork", "alternativesOf": "speck" },
@@ -3173,11 +3216,12 @@
     { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Lupin", "Legumes", "Gos", "Nickel", "BirchPollenFoods", "Egg", "Milk"], "substitute": true },
     { "key": "brotaufstrich", "match": "part" },
-    { "key": "salami",      "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true },
-    { "key": "chorizo",     "match": "part", "meatForm": true,   "contains": ["Meat", "Pork", "Nightshades"], "note": "Paprika or chili is part of every chorizo" },
-    { "key": "salsiccia",   "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
-    { "key": "mortadella",  "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
-    { "key": "cabanossi",   "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"] },
+    { "key": "salami",      "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "sausage": true, "alternativesOf": "aufschnitt" },
+    { "key": "chorizo",     "match": "part", "meatForm": true,   "contains": ["Meat", "Pork", "Nightshades"], "note": "Paprika or chili is part of every chorizo",
+      "alternatives": [ { "toDisplay": "Räuchertofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Enthält Soja. Würfeln, knusprig anbraten und kräftig würzen: Paprika und Schärfe der Chorizo fehlen." } ] },
+    { "key": "salsiccia",   "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"], "alternativesOf": "wurst" },
+    { "key": "mortadella",  "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"], "alternativesOf": "aufschnitt" },
+    { "key": "cabanossi",   "match": "part", "meatForm": true,   "contains": ["Meat", "Pork"], "alternativesOf": "wurst" },
     { "key": "kabanos", "match": "part", "meatForm": true, "contains": ["Meat", "Pork"], "alternativesOf": "wurst" },
     { "key": "coppa", "match": "word", "contains": ["Meat", "Pork"] },
     { "key": "lyoner", "match": "word", "meatForm": true, "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "wurst", "sausage": true },
@@ -3188,7 +3232,7 @@
     { "key": "chipolata", "match": "part", "meatForm": true, "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
     { "key": "cipollata", "match": "part", "meatForm": true, "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
     { "key": "mett",        "match": "prefix", "meatForm": true, "contains": ["Meat", "Pork"] },
-    { "key": "cervelat",    "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
+    { "key": "cervelat",    "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true, "alternativesOf": "wurst" },
     { "key": "landjaeger",  "match": "part", "meatForm": true,   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     // Swiss sausages and sausage meat [WURST]: "Wienerli" are pork, beef, bacon and pork rind in
     // sheep casing, but poultry and beef ones exist, so "may be pork" like any sausage. "Brät"
@@ -3203,7 +3247,11 @@
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Sehr fein gehackt und gut gekühlt; mit nassen Händen zu Kügeli formen. Magerer und lockerer als Brät." } ] },
     { "key": "braetkuegel", "match": "part",   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
     { "key": "kalbsbraet",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
-    { "key": "aufschnitt",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
+    // Bought meat-free slices come in the style of salami, Lyoner and mortadella [MFS].
+    { "key": "aufschnitt",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"],
+      "alternatives": [
+        { "toDisplay": "Vegetarischer Aufschnitt", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
+        { "toDisplay": "Veganer Aufschnitt", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "nduja",       "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "pastrami",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "bresaola",    "match": "part",   "contains": ["Meat", "MammalMeat"] },

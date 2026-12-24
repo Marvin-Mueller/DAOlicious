@@ -32,6 +32,29 @@ public class MeatSubstitutionTests
     [InlineData("Bratwurst", "Vegetarische Würstchen")]
     [InlineData("Leberwurst", "Vegetarischer Brotaufstrich")]
     [InlineData("Teewurst", "Vegetarischer Brotaufstrich")]
+    [InlineData("Rindsfilet", "Fester Tofu")]
+    [InlineData("Kalbs-Filet", "Fester Tofu")]
+    [InlineData("Schweinsfilet", "Fester Tofu")]
+    [InlineData("Lammfleisch", "Fester Tofu")]
+    [InlineData("Ente", "Fester Tofu")]
+    [InlineData("Entenbrüste", "Fester Tofu")]
+    [InlineData("Kalbsplätzli", "Paniertes Tofuschnitzel")]
+    [InlineData("Pouletplätzli", "Paniertes Tofuschnitzel")]
+    [InlineData("Rindsvoressen", "Sojaschnetzel")]
+    [InlineData("Schweinsragout", "Sojaschnetzel")]
+    [InlineData("Schinken", "Räuchertofu")]
+    [InlineData("Kochschinken", "Räuchertofu")]
+    [InlineData("Trutenschinken", "Räuchertofu")]
+    [InlineData("Fleischkäse", "Räuchertofu")]
+    [InlineData("Chorizo", "Räuchertofu")]
+    [InlineData("Salami", "Vegetarischer Aufschnitt")]
+    [InlineData("Mortadella", "Vegetarischer Aufschnitt")]
+    [InlineData("Cervelat", "Vegetarische Würstchen")]
+    [InlineData("Cervelas", "Vegetarische Würstchen")]
+    [InlineData("Salsiccia", "Vegetarische Würstchen")]
+    [InlineData("Schmalz", "Kokosfett")]
+    [InlineData("Schweineschmalz", "Kokosfett")]
+    [InlineData("Gänsefett", "Kokosfett")]
     public void RealisticMeat_GetsVegetarianSubstitute(string ingredient, string expected)
     {
         var first = Enum.GetValues<CookingContext>()
@@ -82,6 +105,33 @@ public class MeatSubstitutionTests
         var verdict = Score(new RecipeIngredient("2 Lachsfilets", "Lachsfilet", null, StructuralRole.Defining));
         Assert.Equal(Verdict.Red, verdict);
     }
+
+    /// <summary>The bare Swiss words are also made of fish and vegetables, and the liver is no duck to fry in cubes.</summary>
+    [Theory]
+    [InlineData("Fischvoressen")]
+    [InlineData("Kartoffelplätzli")]
+    [InlineData("Entenleber")]
+    [InlineData("Butterschmalz")]
+    public void NamesNextToMeat_GetNoMeatSwap(string ingredient) =>
+        Assert.DoesNotContain(Enum.GetValues<CookingContext>().SelectMany(c => Kb.FindAll(ingredient, ingredient, c)),
+            s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Meat) == true);
+
+    /// <summary>Smoked tofu takes the paprika of the sausage away, not the pepper next to it.</summary>
+    [Fact]
+    public void Chorizo_LosesItsPaprika_OnlyWithoutPepperInTheLine()
+    {
+        Assert.True(SmokedTofuFor("Chorizo").HasFlag(FoodTraits.Nightshades));
+        Assert.False(SmokedTofuFor("Chorizo und Peperoni").HasFlag(FoodTraits.Nightshades));
+    }
+
+    [Theory]
+    [InlineData("Ente")]
+    [InlineData("Kochschinken")]
+    public void DuckOrHam_IsYellowForVegetarian(string ingredient) =>
+        Assert.Equal(Verdict.Yellow, Score(new RecipeIngredient($"300 g {ingredient}", ingredient, null, StructuralRole.Defining)));
+
+    private static FoodTraits SmokedTofuFor(string line) =>
+        Kb.FindAll(line, line, CookingContext.Any).Single(s => s.ToDisplay == "Räuchertofu").Fixes!.RemovedTraits;
 
     private static Verdict Score(RecipeIngredient ingredient) =>
         new RecipeScorer(Kb, Kb).Score([ingredient], Vegetarian).Verdict;
