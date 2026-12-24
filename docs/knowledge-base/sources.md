@@ -377,7 +377,8 @@ glutenfreiem Mehl" is a dough made of that flour. "z. B. Penne", "in Scheiben", 
 on the food in front, not foods. Crumbs keep "may contain wheat" (gluten-free wheat starch) wherever the word stands, also when a food next to them is swapped. A food that is free already gets no swap.
 Grain behind "mit" goes with the bread, pasta or flour in front of it ("Brot mit Dinkelflocken", `KnowledgeBase.GrainFillings.cs`), unless
 it names a food made of it ("Brötchen mit Bratlingen aus Dinkel", "Dinkelbratlinge"): that one stays when the bread is swapped. An
-unknown word counts as such a food.
+unknown word counts as such a food. A note tells it too ("Bratlingen (Linsen, Dinkel)"), but not one that denies the grain
+("weizenfrei", "kein Dinkel") or says what the food goes with ("passen zu Dinkelbrot"). Gluten-free flour next to flour is swapped along with it.
 A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
 "Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
 another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps
