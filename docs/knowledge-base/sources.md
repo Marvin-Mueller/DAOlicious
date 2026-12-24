@@ -428,7 +428,8 @@ case goes with `H=` into the golden set, which runs through the real parser
 
 **Offered free-from words**: "Mehl, bei Bedarf glutenfrei" is ordinary flour. A free-from word next to
 "bei Bedarf", "evtl.", "ev.", "ggf.", "falls nötig", "notfalls", "optional", "wahlweise", "gerne", "nach/auf Wunsch", "auch" or
-"nicht" frees nothing (`OfferedFreeWords`), and neither does an offered "ohne ..." ("bei Bedarf ohne
+"nicht" frees nothing (`OfferedFreeWords`), nor does one that is only recommended ("am besten", "möglichst", "bevorzugt",
+"idealerweise", "wir empfehlen", "bei uns", "glutenfrei empfohlen"), and neither does an offered "ohne ..." ("bei Bedarf ohne
 Nüsse") or a preferred one ("am besten ohne Nüsse", "möglichst ganz ohne ...", "besser ohne ..."). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf", "Mehl,
 glutenfrei, nach Bedarf" and "Mehl nach Bedarf, glutenfrei" (the amount), "Nudeln (glutenfrei), bei Bedarf
 mehr", "Nudeln (glutenfrei, auch vegan)", and "evtl. vegane Butter" at the start of a line (the butter may be
