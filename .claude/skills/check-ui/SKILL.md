@@ -16,9 +16,9 @@ rm -rf /tmp/dao-ui-data && mkdir -p /tmp/dao-ui-data
 [ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$PWD/data/nutrition-demo.json"
 ingest/.venv/bin/python ingest/seed_demo.py --db /tmp/dao-ui-data/recipes.db
 cp e2e/fixtures/markets.json /tmp/dao-ui-data/
-export DAOLICIOUS_LLM_FIXTURE="$PWD/e2e/fixtures/generated-draft.json" Daolicious__Ingest__PythonPath="$PWD/ingest/.venv/bin/python"
 [ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$PWD/data/sighi-demo.json"
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath=/tmp/dao-ui-data/recipes.db \
+  DAOLICIOUS_LLM_FIXTURE="$PWD/e2e/fixtures/generated-draft.json" Daolicious__Ingest__PythonPath="$PWD/ingest/.venv/bin/python" \
   dotnet run --project src/DAOlicious.Web --no-launch-profile --urls http://localhost:5241 \
   > /tmp/dao-web.log 2>&1 &
 until curl -sf localhost:5241/healthz >/dev/null; do sleep 2; done
@@ -30,7 +30,7 @@ until curl -sf localhost:5241/healthz >/dev/null; do sleep 2; done
 - The nutrition table and the markets are made-up demo data; without them the recipe page has no
   nutrition label and the markets page no shop to tap.
 - `DAOLICIOUS_LLM_FIXTURE` gives every drafted recipe the same fixed answer, so the drafting
-  buttons show and work without a Claude key.
+  buttons show and work without a Claude key. Only for the app: exported, it breaks the ingest tests.
 - If `ingest/.venv` is missing: `scripts/setup-cloud.sh --force`.
 
 ## 2. Screenshots

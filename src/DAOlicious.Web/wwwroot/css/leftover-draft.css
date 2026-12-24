@@ -33,6 +33,8 @@
 
 .comeback-ask__missing legend { margin-bottom: var(--space-2); }
 
+.hint + .comeback-ask { margin-top: var(--space-4); }
+
 .comeback-versions { margin-top: var(--space-4); }
 
 .comeback-changes { margin-block: var(--space-4); }
