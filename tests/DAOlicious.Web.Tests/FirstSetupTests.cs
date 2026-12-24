@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>First-visit setup: card on the list while only "Standard" exists, saving names that person, then the tour.</summary>
+/// <summary>First-visit setup: card on the list while only "Standard" exists, saving names that person.</summary>
 public sealed class FirstSetupTests : IDisposable
 {
     private const string Card = "class=\"news-hint setup-hint\"";
@@ -88,24 +88,22 @@ public sealed class FirstSetupTests : IDisposable
     }
 
     [Fact]
-    public async Task FirstVisit_AsksForNameAndIntolerances_BeforeTheTour()
+    public async Task FirstVisit_AsksForNameAndIntolerances()
     {
         var html = await Get("/", null);
 
         Assert.Contains(Card, html, StringComparison.Ordinal);
         Assert.Contains("action=\"/setup\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("tour%3Dstart", html, StringComparison.Ordinal); // one card at a time
     }
 
     [Fact]
-    public async Task NamedPerson_NoSetupCard_TourFollows()
+    public async Task NamedPerson_NoCardAtAll()
     {
         _ = _store.Save(ProfileStore.DefaultId, "Kim", IntoleranceSettings.Default);
 
         var html = await Get("/", null);
 
-        Assert.DoesNotContain(Card, html, StringComparison.Ordinal);
-        Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("news-hint", html, StringComparison.Ordinal);
     }
 
     [Fact]

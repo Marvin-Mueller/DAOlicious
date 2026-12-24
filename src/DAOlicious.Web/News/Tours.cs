@@ -20,13 +20,13 @@ public sealed record Tour(string Id, string StartPath, TextRef Name, IReadOnlyLi
 /// <summary>
 /// Every tour of the app. Feature tours are linked from changelog entries with
 /// <c>&lt;!-- tour:id --&gt;</c> (read from Locales/changelog/de.md) and shown on "News";
-/// "start" is the first-visit tour.
+/// "start" shows the app as a whole.
 /// Keep tours short (2 to 5 steps), one idea per step. Adding a tour: steps here, texts
 /// in every Locales file, <c>data-tour</c> on the target elements (docs/design/README.md).
 /// </summary>
 public static class Tours
 {
-    /// <summary>First visit: how the app works in five steps.</summary>
+    /// <summary>How the app works in five steps, offered in the help.</summary>
     public static readonly Tour Start = new("start", "/", new TextRef("Tour.Start.Name"),
     [
         new("audience", new TextRef("Tour.Audience.Title"), new TextRef("Tour.Audience.Text"), "/"),

@@ -33,8 +33,8 @@ public static class NewsPreference
         (ctx?.Request.Cookies[ToursCookie] ?? "").Split('.', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// Maps <c>/news/seen?returnUrl=…</c> (marks everything as seen, also ends
-    /// the first-visit offer) and <c>/news/hint?on=1&amp;returnUrl=…</c>
+    /// Maps <c>/news/seen?returnUrl=…</c> (marks everything as seen) and
+    /// <c>/news/hint?on=1&amp;returnUrl=…</c>
     /// (switch from the settings; a missing <c>an</c> switches the hint off).
     /// Plain GET links/forms like <c>/appearance</c>: work without JS, enhanced navigation
     /// follows the redirect without a visible reload.
@@ -66,22 +66,15 @@ public static class NewsPreference
     }
 
     /// <summary>
-    /// True when this browser finished the first-visit tour but never got a "seen" marker:
-    /// the tour was started from the settings, not from the card. Without a marker the
-    /// card stays hidden for good (no intro after the tour, and no news after updates).
-    /// </summary>
-    public static bool NeedsBaseline(string? seenCookie, string? toursCookie) =>
-        SeenMarker.Parse(seenCookie) is null
-        && (toursCookie ?? "").Split('.', StringSplitOptions.RemoveEmptyEntries).Contains(Tours.Start.Id, StringComparer.Ordinal);
-
-    /// <summary>
-    /// Middleware: after the first-visit tour, everything up to now counts as seen, so the
-    /// card returns with the next update. Only reads cookies, sets one at most once.
+    /// Middleware for the recipe list, where the news card lives: on a first visit everything
+    /// up to now counts as seen, so the card first comes with the next update. Without a
+    /// marker it could never tell what is new. Other pages set nothing: some of them are
+    /// open to people outside the household.
     /// </summary>
     public static IApplicationBuilder UseNewsBaseline(this IApplicationBuilder app) =>
         app.Use(async (ctx, next) =>
         {
-            if (NeedsBaseline(ctx.Request.Cookies[SeenCookie], ctx.Request.Cookies[ToursCookie]))
+            if (HttpMethods.IsGet(ctx.Request.Method) && ctx.Request.Path == "/" && Seen(ctx) is null)
             {
                 MarkAllSeen(ctx);
             }

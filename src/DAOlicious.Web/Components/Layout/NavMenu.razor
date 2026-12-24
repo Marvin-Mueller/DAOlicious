@@ -19,7 +19,7 @@
 @if (TabAreas.Any(_areas.Shows))
 {
 <nav class="@(IsSubPage ? "tabbar tabbar--sub" : "tabbar")" aria-label="@T["Nav.Main"]">
-    @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
+    @Item("/", "recipes", T["Nav.Recipes"], IsRecipes, null)
     @if (_areas.Shows(FeatureArea.WeekPlan))
     {
         @Item("/week", "calendar", T["Nav.Plan"], Path.StartsWith("week", StringComparison.Ordinal), "nav-plan")
