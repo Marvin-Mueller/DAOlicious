@@ -3,8 +3,8 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// The histamine list rates strawberries, banana, pineapple, kiwi, orange, mandarin and
-/// clementine as "avoid" and blueberries, blackberries, redcurrants and apple as well tolerated,
+/// The histamine list rates strawberries, raspberries, banana, pineapple, kiwi, papaya, grapefruit, orange,
+/// mandarin and clementine as "avoid" and blueberries, blackberries, redcurrants, honeydew melon and apple as well tolerated,
 /// so each of these fruits gets a well-tolerated fruit as a histamine swap, never on a line that
 /// defines the dish (strawberry tart, banana bread).
 /// </summary>
@@ -14,6 +14,12 @@ public sealed class FruitSubstitutionTests
     private const string SighiJson = """
         [
           { "name": "Erdbeeren", "canonical_name": "erdbeere", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines", "HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Himbeere", "canonical_name": "himbeere", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Papaya", "canonical_name": "papaya", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Grapefruit", "canonical_name": "grapefruit", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Orangensaft", "canonical_name": "orangensaft", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Honigmelone", "canonical_name": "honigmelone", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Karotte", "canonical_name": "karotte", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Banane", "canonical_name": "banane", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines"], "freshness_dependent": false },
           { "name": "Ananas", "canonical_name": "ananas", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines", "HistamineLiberator"], "freshness_dependent": false },
           { "name": "Kiwi", "canonical_name": "kiwi", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
@@ -36,6 +42,19 @@ public sealed class FruitSubstitutionTests
     [Theory]
     [InlineData("erdbeere", "Heidelbeeren")]
     [InlineData("erdbeere", "Brombeeren")]
+    [InlineData("tk-erdbeeren", "Heidelbeeren")]
+    [InlineData("himbeere", "Brombeeren")]
+    [InlineData("himbeere", "Heidelbeeren")]
+    [InlineData("tk-himbeeren", "Brombeeren")]
+    [InlineData("frische waldhimbeeren", "Brombeeren")]
+    [InlineData("himbeeren und erdbeeren", "Brombeeren")]
+    [InlineData("reife papaya", "Honigmelone")]
+    [InlineData("grüne papaya", "Karotten")]
+    [InlineData("rosa grapefruit", "Rote Johannisbeeren")]
+    [InlineData("grapefruit", "Apfel")]
+    [InlineData("orangensaft", "Apfelsaft")]
+    [InlineData("frisch gepresster orangensaft", "Weisser Traubensaft")]
+    [InlineData("blutorangensaft", "Apfelsaft")]
     [InlineData("banane", "Heidelbeeren")]
     [InlineData("ananas", "Apfel")]
     [InlineData("kiwi", "Rote Johannisbeeren")]
@@ -67,6 +86,12 @@ public sealed class FruitSubstitutionTests
     [InlineData("mandarinensaft")]
     [InlineData("clementinensaft")]
     [InlineData("kiwisaft")]
+    [InlineData("grapefruitsaft")]
+    [InlineData("grapefruitschale")]
+    [InlineData("saft von 1 grapefruit")]
+    [InlineData("papayasaft")]
+    [InlineData("himbeerensaft")]
+    [InlineData("orangensaft und abrieb")]
     [InlineData("mandarinenschale")]
     [InlineData("clementinenschale")]
     [InlineData("saft von 2 mandarinen")]
@@ -86,6 +111,16 @@ public sealed class FruitSubstitutionTests
     }
 
     [Theory]
+    [InlineData("himbeereis")]
+    [InlineData("himbeeren-joghurt")]
+    [InlineData("himbeerkonfitüre")]
+    [InlineData("himbeerenkonfitüre")]
+    [InlineData("himbeerextrakt")]
+    [InlineData("erdbeereis")]
+    [InlineData("erdbeeressig")]
+    [InlineData("papaya-sorbet")]
+    [InlineData("orangensaftkonzentrat")]
+    [InlineData("orangensaft-gelee")]
     [InlineData("kiwi-joghurt")]
     [InlineData("kiwi joghurt")]
     [InlineData("kiwi-eis")]
@@ -107,6 +142,10 @@ public sealed class FruitSubstitutionTests
     public void Clementine_KeepsItsOwnName(string canonical, string shown) => Assert.Equal(shown, Kb.DisplayName(canonical));
 
     [Fact]
+    public void GreenPapaya_IsAVegetable_SoNoMelonReplacesIt() =>
+        Assert.DoesNotContain(Kb.FindAll("grüne papaya", "1 grüne Papaya", CookingContext.Any), s => s.ToDisplay == "Honigmelone");
+
+    [Fact]
     public void BananaInBatter_GetsGratedAppleFirst()
     {
         var swaps = Kb.FindAll("banane", "Banane", CookingContext.Baking);
@@ -119,12 +158,18 @@ public sealed class FruitSubstitutionTests
     [InlineData("heidelbeere", "Heidelbeere")]
     [InlineData("brombeere", "Brombeere")]
     [InlineData("rote johannisbeere", "Rote Johannisbeeren")]
+    [InlineData("honigmelone", "Honigmelone")]
+    [InlineData("karotte", "Karotten")]
     [InlineData("apfel", "Apfel")]
     public void EverySwap_IsWellToleratedOnTheList(string canonical, string display) =>
         Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical, display)!.Histamine.Class);
 
     [Theory]
     [InlineData("2 Erdbeeren", "erdbeere", "Heidelbeeren")]
+    [InlineData("100 g Himbeeren", "himbeere", "Brombeeren")]
+    [InlineData("1 Papaya", "papaya", "Honigmelone")]
+    [InlineData("1 Grapefruit", "grapefruit", "Rote Johannisbeeren")]
+    [InlineData("1 dl Orangensaft", "orangensaft", "Apfelsaft")]
     [InlineData("1 Banane", "banane", "Heidelbeeren")]
     [InlineData("1 Kiwi", "kiwi", "Rote Johannisbeeren")]
     [InlineData("2 Mandarinen", "mandarine", "Apfel")]
@@ -139,6 +184,7 @@ public sealed class FruitSubstitutionTests
 
     [Theory]
     [InlineData("500 g Erdbeeren", "erdbeere", CookingContext.Baking)]
+    [InlineData("500 g Himbeeren", "himbeere", CookingContext.Baking)]
     [InlineData("3 reife Bananen", "banane", CookingContext.Baking)]
     [InlineData("8 Clementinen", "clementine", CookingContext.Any)]
     public void FruitDefiningTheDish_KeepsNoSwap(string raw, string canonical, CookingContext context)

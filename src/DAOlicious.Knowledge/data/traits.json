@@ -3314,6 +3314,10 @@
     { "key": "kiwi",        "match": "part",   "contains": ["LatexFruits"], "fruit": true, "allergensOpen": true },
     { "key": "clementine",  "match": "part",   "fruit": true },
     { "key": "klementine",  "match": "part",   "fruit": true, "alternativesOf": "clementine" },
+    { "key": "papaya",      "match": "part",   "fruit": true },
+    { "key": "grapefruit",  "match": "part",   "fruit": true },
+    { "key": "orangensaft", "match": "word",   "fruit": true },
+    { "key": "blutorangensaft", "match": "word", "fruit": true, "alternativesOf": "orangensaft" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
     { "key": "granataepfel","match": "part" },
     { "key": "erdapfel",    "match": "part",   "contains": ["Nightshades"], "note": "Potato (Austria)",
@@ -3533,6 +3537,9 @@
       "alternatives": [
         { "toDisplay": "Birne (geschält)", "toCanonical": "birne", "context": "Any", "quality": "Noticeable", "fixes": ["Salicylates"], "notWhenDefining": true, "note": "Geschälte Birne gilt in allen Listen als salicylatarm; gewürfelt oder als Mus statt der Beeren, schmeckt milder. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "erdbeer",     "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    // The berries themselves, for their histamine swaps ("TK-Himbeeren"); "Himbeereis" and "Himbeeressig" are none.
+    { "key": "himbeere",    "match": "part",   "contains": ["Salicylates"], "fruit": true, "alternativesOf": "himbeer", "spansBefore": ["is", "ss", "xtrakt"] },
+    { "key": "erdbeere",    "match": "part",   "contains": ["Salicylates"], "fruit": true, "alternativesOf": "himbeer", "spansBefore": ["is", "ss", "xtrakt"] },
     // Strawberries, raspberries, blackberries, blueberries and currants on the labels [GAP].
     { "key": "beerenmischung", "match": "part", "contains": ["Salicylates", "Sorbitol"], "alternativesOf": "himbeer" },
     { "key": "beeren mischung", "match": "part", "contains": ["Salicylates", "Sorbitol"], "alternativesOf": "himbeer" },
