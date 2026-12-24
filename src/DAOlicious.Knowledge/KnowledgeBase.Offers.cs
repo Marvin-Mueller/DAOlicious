@@ -34,9 +34,12 @@ public sealed partial class KnowledgeBase
     /// <summary>Whether the line names one food and nothing next to it, whatever kind of it is meant.</summary>
     private bool IsOneFood(Reading reading)
     {
-        var food = OfferedFreeWords.WithoutKinds(reading.Name);
-        return NamesOneFood(food) && SaysOnlyTheChoice(food, OfferedFreeWords.WithoutKinds(reading.Line));
+        var food = WithoutKinds(reading);
+        return NamesOneFood(food.Name) && SaysOnlyTheChoice(food.Name, food.Line);
     }
+
+    private static Reading WithoutKinds(Reading reading) =>
+        new(OfferedFreeWords.WithoutKinds(reading.Name), OfferedFreeWords.WithoutKinds(reading.Line));
 
     /// <summary>
     /// The readings that tell what is unknown, which no free-from word changes. "und/oder" opens no gap that a plain "oder" has not, which already tells two
@@ -148,6 +151,7 @@ public sealed partial class KnowledgeBase
         var asWritten = readings[0].Swaps;
         var hasKinds = lines.Exists(l => l.IsKind);
         var isOneFood = hasKinds && lines.TrueForAll(IsOneFood);
+        Lazy<IReadOnlyList<Substitution>> ofPlainFood = new(() => hasKinds ? SwapsOf(WithoutKinds(lines[0]), context) : []);
         List<Substitution> settled = [.. readings
             .SelectMany(r => r.Swaps.Select(s => (Swap: s, Offered: r.Swaps, r.Line.IsKind)))
             .Where(x => TwinIn(asWritten, x.Swap, x.Offered) is { } twin ? IsNamedLike(twin, x.Swap) : !(x.IsKind && IsAlternativeOfLine(x.Swap)))
@@ -194,6 +198,8 @@ public sealed partial class KnowledgeBase
                 return swap;
             }
 
+            // The kind may be free of what the swap is listed for ("glutenfreies Mehl zum Bestäuben"), but it is the same food.
+            twin ??= ofPlainFood.Value.FirstOrDefault(s => !s.LabelCheck && IsNamedLike(s, swap))?.Fixes;
             var load = profile?.ToLoad() ?? IngredientLoad.Harmless;
             var left = fixes with
             {

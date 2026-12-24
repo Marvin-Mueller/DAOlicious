@@ -28,20 +28,23 @@ internal static partial class OfferedFreeWords
     /// <summary>
     /// An alternative that is only a word, with the food it is said of: "alkoholfreier rotwein" for the "alkoholfreier" of
     /// "alkoholfreier oder normaler rotwein", "milchfreies bier" for the "milchfrei" of "vegetarisches bier oder milchfrei", and
-    /// "rotwein, alkoholfrei" where no word tells the ending. With the name to look it up by, null for one that names its food.
+    /// "rotwein, alkoholfrei" where no word tells the ending. Such a word is said of the food in front of it. With the name to look it up by, null for one that names its food.
     /// </summary>
     public static (string Name, string Text)? WithFoodOfTheLine(string alternative, string[] alternatives)
     {
         var place = Array.IndexOf(alternatives, alternative);
+        IEnumerable<string> inFront = alternatives[..place].Reverse();
+        IEnumerable<string> behind = alternatives[place..];
+        var isNote = UninflectedRegex().IsMatch(alternative);
         var named = WithoutKinds(alternative).Length > 0 ? null
-            : alternatives[place..].Concat(alternatives[..place].Reverse()).FirstOrDefault(a => WithoutKinds(a).Length > 0);
+            : (isNote ? inFront.Concat(behind) : behind.Concat(inFront)).FirstOrDefault(a => WithoutKinds(a).Length > 0);
         if (named is null)
         {
             return null;
         }
 
         var food = WithoutKinds(named);
-        var word = UninflectedRegex().IsMatch(alternative) ? alternative + AnyEndingRegex().Match(KindRegex().Match(named).Value).Value : alternative;
+        var word = isNote ? alternative + AnyEndingRegex().Match(KindRegex().Match(named).Value).Value : alternative;
         return UninflectedRegex().IsMatch(word) ? (food, $"{food}, {word}") : ($"{word} {food}", $"{word} {food}");
     }
 

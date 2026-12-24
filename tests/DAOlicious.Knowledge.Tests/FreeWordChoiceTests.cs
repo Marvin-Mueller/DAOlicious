@@ -277,6 +277,32 @@ public sealed class FreeWordChoiceTests
         Assert.False(swap.Fixes.Brings?.AnyTraits.HasFlag(FoodTraits.Alcohol) ?? false, line);
     }
 
+    /// <summary>A word behind a food is said of that food and not of the next one.</summary>
+    [Fact]
+    public void WordBetweenTwoFoods_BelongsToTheOneInFront()
+    {
+        var swaps = Knowledge.FindAll("rotwein oder alkoholfrei oder traubensaft", "Rotwein oder alkoholfrei oder Traubensaft", CookingContext.Any);
+
+        Assert.Contains(swaps, s => s.ToDisplay == "Rotwein, alkoholfrei");
+        Assert.DoesNotContain(swaps, s => s.ToDisplay == "Traubensaft, alkoholfrei");
+    }
+
+    /// <summary>A purpose, a type, a brand or a second food says nothing about the swap for the food of the choice.</summary>
+    [Theory]
+    [InlineData("glutenfreies oder normales mehl", "glutenfreies oder normales Mehl für die Arbeitsfläche")]
+    [InlineData("glutenfreies oder normales mehl", "glutenfreies oder normales Mehl zum Bestäuben")]
+    [InlineData("glutenfreies oder normales mehl type 405", "glutenfreies oder normales Mehl Type 405")]
+    [InlineData("glutenfreies oder normales mehl", "glutenfreies oder normales Mehl (z. B. von Alnatura)")]
+    [InlineData("glutenfreies oder normales brot", "2 Scheiben glutenfreies oder normales Brot vom Vortag")]
+    [InlineData("glutenfreies oder normales mehl und salz", "glutenfreies oder normales Mehl und Salz")]
+    [InlineData("glutenfreies oder normales mehl und butter", "glutenfreies oder normales Mehl und Butter")]
+    public void SwapWithoutWheatStarch_SolvesTheWheat_WhateverElseTheLineSays(string name, string line) =>
+        Assert.Contains(
+            Knowledge.FindAll(name, line, CookingContext.Any),
+            s => s.ToDisplay.Contains("ohne Weizenstärke", StringComparison.Ordinal)
+                && s.Fixes!.Traits.HasFlag(FoodTraits.Wheat)
+                && !(s.Fixes.Brings?.AnyTraits.HasFlag(FoodTraits.Wheat) ?? false));
+
     [Theory]
     [InlineData("mayonnaise", "Mayonnaise, vegan oder ohne Ei", FoodTraits.Egg)]
     [InlineData("mayonnaise", "Mayonnaise, vegan oder ohne Eier und Milch", FoodTraits.Egg | FoodTraits.Milk)]
