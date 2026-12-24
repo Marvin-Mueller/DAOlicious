@@ -12,7 +12,8 @@ public class KnowledgeGapTests
         [
           { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Brühe", "canonical_name": "brühe", "category": "Spices", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
-          { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Radieschen", "canonical_name": "radieschen", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
 
@@ -155,7 +156,7 @@ public class KnowledgeGapTests
     public void Scorer_AddsNoFlag_ForKnownUnproblematicOrNeutralLines() =>
         Assert.Empty(Scorer.CollectFlags(
         [
-            new RecipeIngredient("1 Gurke", "gurke", null, StructuralRole.Defining, CookingContext.Any),
+            new RecipeIngredient("1 Radieschen", "radieschen", null, StructuralRole.Defining, CookingContext.Any),
             new RecipeIngredient("Salz", "salz", null, StructuralRole.Supporting, CookingContext.Any),
         ]));
 
