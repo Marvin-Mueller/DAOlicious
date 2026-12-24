@@ -75,6 +75,16 @@ public sealed class CompanyBehindCommaTests
     [InlineData("kartoffel", "Kartoffeln, mit Butter bei schwacher Hitze ca. 10 Min. gegart")]
     [InlineData("kartoffel", "Kartoffeln, mit etwas Butter in einer beschichteten Pfanne 10 Minuten gebraten")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter zu Kartoffelbrei gestampft")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter glasig gedünstet")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter großzügig bestrichen")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter in einer großen beschichteten Pfanne gebraten")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter eine halbe Stunde gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter mehrere Stunden gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter in Salzwasser gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter zu gleichen Teilen vermischt")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter zu einer Mehlschwitze verrührt")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter zu einer glatten Sauce verrührt")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter zu Hefeteig verknetet")]
     [InlineData("sahne", "Sahne, mit Butter steif geschlagen")]
     [InlineData("kartoffel mit butter", "Kartoffeln mit 2 EL Butter verquirlt")]
     public void PreparationBehindARatedFood_OpensNoGap(string name, string line) =>
@@ -117,6 +127,10 @@ public sealed class CompanyBehindCommaTests
     [InlineData("reis", "Reis, mit dem Löffel zu Tomaten gegeben")]
     [InlineData("reis ohne salz", "Reis ohne Salz, mit Butter zu Tomaten gegeben")]
     [InlineData("reis ohne salz", "Reis ohne Salz, mit Butter zu Tomaten püriert")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Butter zu Tomaten im Ofen gegeben")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Tomaten zu Blubber verkocht")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Butter zu Tomaten Creme verkocht")]
+    [InlineData("reis ohne salz", "Reis ohne Salz, mit Butter zu Tomaten in Blubber gegeben")]
     public void FoodThePreparationNames_Warns(string name, string line) =>
         Assert.Equal(ToleranceClass.Avoid, Knowledge.LookupProfile(name, line)?.Histamine.Class);
 
@@ -125,7 +139,18 @@ public sealed class CompanyBehindCommaTests
     [InlineData("Reis ohne Salz, mit Butter in Salz eingelegt")]
     [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce verkocht")]
     [InlineData("Reis ohne Salz, mit Butter in Rotweinsauce gekocht")]
-    public void SmokeCuringOrUnknownDish_LeavesTheHistamineOpen(string line) =>
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce 20 Minuten verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce im Ofen verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce unter Rühren verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce bei schwacher Hitze verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinjus verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter in Weinreduktion gekocht")]
+    [InlineData("Reis ohne Salz, mit Butter über Buchenspänen gegart")]
+    [InlineData("Reis ohne Salz, mit Butter in der Dose gekocht")]
+    [InlineData("Reis ohne Salz, mit Butter in Gemüsepfanne gewendet")]
+    [InlineData("Reis ohne Salz, mit Butter zu Blubber verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter in feinem Blubber gekocht")]
+    public void SmokeCuringOrUnknownWord_LeavesTheHistamineOpen(string line) =>
         Assert.True(Knowledge.GapOf("reis ohne salz", line).HasFlag(KnowledgeGap.Histamine));
 
     [Theory]

@@ -135,8 +135,9 @@
   a "mit" there counts too ("Reis, gekocht, mit Thunfisch", "Reis (mit Thunfisch)"); how much fat or protein the food itself
   holds ("mit 30 % Fett", "mit 13 % Eiweiß") is none, nor is a tool ("mit der Knoblauchpresse gepresst"), and what was only done
   with the food ("mit Milch verquirlt", "mit Butter in der Pfanne gebraten") leaves its rating as it is. A "zu" adds a food
-  ("mit Butter zu Tomaten gegeben") unless it only names a shape ("zu Püree gestampft"); smoke and curing ("im Rauch
-  gegart", "in Salz eingelegt") and an unknown dish ("zu Rotweinsauce verkocht") leave the line open. What stands behind "mit oder ohne" depends on the
+  ("mit Butter zu Tomaten gegeben") unless it only names a shape ("zu Püree gestampft"), a "zum" or "zur" is read as a purpose and adds
+  none; smoke and curing ("im Rauch gegart", "in Salz eingelegt") and any word that is neither a known food nor on the
+  short list of places, times and shapes ("zu Rotweinsauce verkocht", `PreparationPhrases`) leave the line open. What stands behind "mit oder ohne" depends on the
   product. Of a food and everything added to it the strictest histamine rating counts ("Tomate ohne Haut mit
   Reis"), also when it stands behind a comma or in brackets ("Reis mit oder ohne Butter, mit Tomaten"), and
   an unrated one leaves it open, also next to a milder warning. The food in front and each addition are taken apart

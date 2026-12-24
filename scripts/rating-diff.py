@@ -171,6 +171,8 @@ WORDINGS = (
     "Reis ohne Salz, mit {a} in Salz eingelegt",
     "Reis ohne Salz, mit der Gabel unter {a} gehoben",
     "Reis, mit {a} bei 180 Grad im Ofen 10 Minuten gebacken",
+    "Reis ohne Salz, mit Zwiebeln zu {a}reduktion 10 Minuten verkocht",
+    "Reis ohne Salz, mit {a} in Weinreduktion gekocht",
 )
 HISTAMINE = ["WellTolerated", "Uncertain", "Avoid"]
 LACTOSE = ["None", "Low", "High"]

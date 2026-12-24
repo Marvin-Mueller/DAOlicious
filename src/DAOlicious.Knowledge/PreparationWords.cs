@@ -55,7 +55,7 @@ internal static partial class PreparationWords
     /// </summary>
     [GeneratedRegex("""
         ^(?:zusammen|nicht|fertig|gut|fein|grob|leicht|kräftig|kurz|lang|schnell|langsam|warm|lauwarm|kalt|hei(?:ss|ß)|etwas|sehr|ganz|halb|dann|danach
-        |glatt|schaumig|cremig|steif|gründlich|vorsichtig|sorgfältig|locker|gleichmä(?:ss|ß)ig|direkt|gleich|sofort|bereits|schon|frisch|roh
+        |glatt|schaumig|cremig|steif|glasig|sämig|geschmeidig|luftig|flach|kross|goldgelb|reichlich|gro(?:ss|ß)zügig|gründlich|vorsichtig|sorgfältig|locker|gleichmä(?:ss|ß)ig|direkt|gleich|sofort|bereits|schon|frisch|roh
         |(?:gewürzt|gepfeffert|gesalzen|gezuckert)e[mnr]|klein|gro(?:ss|ß)|dünn|dick|weich|hart|scharf|mild|süss|süß|knusprig|goldbraun|evtl\.?|eventuell|ggf\.?|abwechselnd|portionsweise|rundherum
         |miteinander|gemeinsam|zuerst|zunächst|zuletzt|anschlie(?:ss|ß)end|schlie(?:ss|ß)lich|nochmals?|erneut|wieder|vorher|separat|getrennt|extra|optional
         |eiskalt|zimmerwarm|handwarm|gar|bissfest|weichgekocht|durch|darin|daran|darauf|darunter|darüber)$
