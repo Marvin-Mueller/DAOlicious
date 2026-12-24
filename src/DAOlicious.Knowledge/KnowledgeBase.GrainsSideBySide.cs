@@ -52,7 +52,7 @@ public sealed partial class KnowledgeBase
             // The line knows what a word stands for ("Mehl für Kuchen und Spätzle"), the bare food does not.
             var keys = matches[i].Entries.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
             rest = line.EntriesInLine
-                .Where(e => keys.Contains(e.Key) && !TakesTheSameSwap(e) && HoldsIt(e.Contains, e.MayContain, [e]) && !BelongsTo(source, e, foods, own, i))
+                .Where(e => keys.Contains(e.Key) && (IsRawGrain(source) || !TakesTheSameSwap(e)) && HoldsIt(e.Contains, e.MayContain, [e]) && !BelongsTo(source, e, foods, own, i))
                 .Aggregate(rest, (all, e) => all | e.Contains | e.MayContain);
         }
 
@@ -88,6 +88,12 @@ public sealed partial class KnowledgeBase
                 || (FamilyOf(general) == "brot" && Breads.Contains(kind.Key))
                 || (FamilyOf(general) == "broetchen" && Rolls.Contains(kind.Key)));
     }
+
+    /// <summary>
+    /// A grain as such. A food that only starts with its name is no more of it but a product with gluten of its own:
+    /// gluten-free oats leave the oat drink of "Haferflocken mit <b>Haferdrink</b>".
+    /// </summary>
+    private static bool IsRawGrain(TraitEntry entry) => entry.Grain == GrainRole.Cereal;
 
     private static string FamilyOf(TraitEntry entry) => entry.AlternativesOf ?? entry.Key;
 

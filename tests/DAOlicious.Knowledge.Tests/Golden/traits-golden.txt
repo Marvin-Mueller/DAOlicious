@@ -2324,3 +2324,7 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 100 ml Knoblauchsauce                  => Fructans ; BirchPollenFoods, Celery, Egg, Milk, MugwortPollenFoods, Mustard
 100 ml Knoblauch-Dip                   => Fructans ; BirchPollenFoods, Celery, Egg, Milk, MugwortPollenFoods, Mustard
 2 Knoblauchzehen, Sauce                => Fructans ; -
+200 g Porridge                         => Gluten, Nickel ; Milk
+200 g Haferbrei                        => Gluten, Nickel ; Milk
+200 g Hirse-Porridge                   => Nickel ; Milk
+2 EL Haferkleie                        => Gluten, Nickel ; -
