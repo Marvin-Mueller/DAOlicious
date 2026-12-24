@@ -1,10 +1,16 @@
 name: Reminders
 
-# Wakes the app every 30 minutes so it sends the daily reminders that are due (ADR 0049,
+# Wakes the app every half hour so it sends the daily reminders that are due (ADR 0049,
 # docs/plans/reminders.md). The call wakes the suspended machine, the app sends what is due
 # and goes back to sleep: no second machine, no always-on machine, no change to fly.toml.
 # Uses the machine password SITE_PASSWORD that /ops already needs; the app answers 503 until
 # its push key exists (created by deploy.yml).
+#
+# GitHub starts only a few of the scheduled runs, so each run starts the next one itself. The
+# half hour in between is the wait timer of the environment "reminders" (28 minutes, set in
+# the repository settings): GitHub holds the job back and no runner is busy meanwhile. The
+# schedule only starts the chain again when it broke. Without the timer nothing is chained.
+# To stop the reminders, disable this workflow.
 
 on:
   schedule:
@@ -14,6 +20,7 @@ on:
 
 permissions: {}
 
+# Keeps it at one chain: a run started meanwhile waits, and the next link replaces it.
 concurrency:
   group: reminders
   cancel-in-progress: false
@@ -21,11 +28,37 @@ concurrency:
 jobs:
   wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+    timeout-minutes: 40
+    permissions:
+      actions: write
+    environment:
+      name: reminders
+      # Only the timer is wanted, not 48 entries a day in the list of deployments.
+      deployment: false
     steps:
+      - name: Did the wait timer hold this run back?
+        id: timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for try in 1 2 3; do started=$(gh api "$RUN" --jq .run_started_at) && break; started=now; sleep 5; done
+          waited=$(($(date +%s) - $(date -d "$started" +%s)))
+          echo "Waited $waited s."
+          # Without the timer the runs would follow each other without a pause.
+          if [ "$waited" -ge 1200 ]; then echo "set=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The environment 'reminders' has no wait timer (28 minutes): the schedule has to start the next run."; fi
+
+      - name: Wait for the full or half hour
+        # The timer ends about two minutes early. Up to five minutes late still counts as on
+        # time; anything else (a chain that just started) waits for the next mark.
+        run: |
+          past=$(($(date +%s) % 1800))
+          [ "$past" -lt 300 ] || sleep $((1800 - past))
+
       - name: Send due reminders
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: |
           if [ -z "$SITE_PASSWORD" ]; then
             echo "::warning::SITE_PASSWORD missing, nothing sent."
@@ -40,3 +73,17 @@ jobs:
             503) echo "::notice::Reminders are not set up yet (no push key)." ;;
             *) echo "::error::Reminder wake-up answered HTTP $code."; exit 1 ;;
           esac
+
+      - name: Start the next run
+        # Also after a failed call: the next half hour tries again.
+        if: ${{ !cancelled() && steps.timer.outputs.set == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW: repos/${{ github.repository }}/actions/workflows/reminders.yml
+        run: |
+          for try in 1 2 3 4; do
+            gh api -X POST "$WORKFLOW/dispatches" -f ref=master && exit 0
+            sleep $((try * 15))
+          done
+          echo "::error::The next run could not be started; the schedule has to."
+          exit 1

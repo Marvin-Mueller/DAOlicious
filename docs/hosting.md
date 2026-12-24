@@ -51,6 +51,11 @@ key from it). Never replace it: a new key ends every device's subscription. The 
 `reminders.yml` wakes the app every 30 minutes with `POST /ops/reminders` and the same
 `SITE_PASSWORD`; `/ops/status` shows `reminders.lastRunAt`, so a stopped workflow is visible.
 
+One setting makes them punctual, because GitHub starts only a few scheduled runs a day: under
+*Settings → Environments → reminders* (create it if it is not there), tick *Wait timer*, enter
+**28** minutes and save. Each run then starts the next one. Without it, reminders depend on the
+schedule and can fail to arrive on some days.
+
 ### Native app
 
 Passkeys work in the native app (ADR 0037, point 5) once the site names the signed app. Set

@@ -52,7 +52,7 @@ the decision:
    That one hour is the quiet-hours rule: nothing else is ever sent.
 5. **How the sleeping machine wakes: a scheduled workflow knocks.** A GitHub Actions
    workflow in the public code repo (free minutes) calls `POST /ops/reminders` every
-   30 minutes with the machine password `/ops` already uses (built: no own token). The call wakes the suspended machine (auto start), the app
+   30 minutes (each run starts the next, ADR 0049) with the machine password `/ops` already uses (built: no own token). The call wakes the suspended machine (auto start), the app
    sends what is due for the hours that have passed today and goes back to sleep. No second
    machine, no always-on machine, no change to `fly.toml`. The workflow file is a protected
    path and the key is a new secret, so 30b was built in a manual thread with the maintainer's
