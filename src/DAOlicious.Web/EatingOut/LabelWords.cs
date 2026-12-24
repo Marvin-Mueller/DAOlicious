@@ -36,6 +36,11 @@ public sealed class LabelWords
     /// <summary>Category glosses a word may name (each one a UI locale key <c>LabelWords.Gloss.&lt;id&gt;</c>).</summary>
     public static readonly IReadOnlyList<string> Glosses = ["aged", "cured", "smoked", "fermented", "vinegar", "wine"];
 
+    private static readonly FrozenSet<string> FodmapKeys = AllergyCard.Traits
+        .Where(t => Fodmap.Traits.HasFlag(t))
+        .Select(AllergyCard.TraitKey)
+        .ToFrozenSet(StringComparer.Ordinal);
+
     private static readonly Lazy<LabelWords> SharedInstance = new(() => Parse(ReadEmbedded()));
 
     private readonly FrozenDictionary<string, LabelLanguage> _byCode;
@@ -54,7 +59,8 @@ public sealed class LabelWords
 
     /// <summary>
     /// The words for a party in a card language: one topic per avoid line of the party's
-    /// card that has words, in card order; "may contain" when an allergen topic is shown.
+    /// card that has words, in card order; "may contain" when an allergen topic is shown
+    /// (traces do not matter for the FODMAP groups, only amounts do).
     /// Null when the language has no label words.
     /// </summary>
     public LabelWordsForParty? For(IReadOnlyList<IntoleranceSettings> party, string cardLanguage)
@@ -69,7 +75,7 @@ public sealed class LabelWords
             .Where(i => i.Kind == CardItemKind.Avoid)
             .Select(i => language.Topics.GetValueOrDefault(i.Key))
             .OfType<LabelTopic>()];
-        var allergens = topics.Any(t => t.Key.StartsWith("avoid.trait.", StringComparison.Ordinal));
+        var allergens = topics.Any(t => t.Key.StartsWith("avoid.trait.", StringComparison.Ordinal) && !FodmapKeys.Contains(t.Key));
         return new LabelWordsForParty(language, topics, allergens);
     }
 

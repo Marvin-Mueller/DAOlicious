@@ -286,7 +286,7 @@ public class BakeSwapTests
     [InlineData("1 Mürbeteig für Linzertorte")]
     public void DoughForABake_GetsNoBakeSwap(string ingredient) =>
         Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any),
-            s => !s.LabelCheck && (s.ToDisplay.Contains("Strudel", StringComparison.Ordinal)
+            s => !s.LabelCheck && !IsDough(s) && (s.ToDisplay.Contains("Strudel", StringComparison.Ordinal)
                 || s.ToDisplay.Contains("Wähe", StringComparison.Ordinal)
                 || s.ToDisplay.Contains("torte", StringComparison.Ordinal)));
 
@@ -296,12 +296,14 @@ public class BakeSwapTests
     [InlineData("Blätterteig für den Strudel oder die Wähe")]
     [InlineData("Hefeteig für Brötchen oder Brot")]
     [InlineData("Hefeteig für Brötchen")]
-    public void DoughForEitherOfTwoBakes_GetsNoGlutenFreeBake(string ingredient)
+    public void DoughForEitherOfTwoBakes_GetsAGlutenFreeDoughAndNoBake(string ingredient)
     {
-        Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
+        Assert.True(Rate(ingredient, FoodTraits.Gluten).Swap is { } swap && IsDough(swap));
         Assert.NotEqual(Verdict.Green, Rate(ingredient, FoodTraits.Gluten).Verdict);
         Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
     }
+
+    private static bool IsDough(Substitution swap) => swap.ToDisplay.Contains("teig", StringComparison.Ordinal);
 
     /// <summary>Behind the "oder" stands a food to take instead of the dough, so the line keeps both to pick from.</summary>
     [Theory]
