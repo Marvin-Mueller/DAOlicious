@@ -26,7 +26,7 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
 {
     private static readonly IntoleranceSettings Histamine = new(HistamineActive: true, LactoseActive: false, AssumeFresh: true);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-devicedata-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-devicedata-");
     private readonly FakeRecipeQuery _query = new();
     private readonly DeviceTestServer _factory;
     private readonly DeviceNetwork _network = new();
@@ -55,7 +55,7 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         _network.Dispose();
         await _factory.DisposeAsync();
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

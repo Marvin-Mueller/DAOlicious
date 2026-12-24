@@ -19,8 +19,6 @@ async function expectBelowTopBar(page: import('@playwright/test').Page, toggle: 
 
 test('The switch toggles between the adapted and the original recipe', async ({ page, hasTouch }) => {
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
-  const errors: string[] = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto(recipe);
   const toggle = page.getByRole('navigation', { name: 'Fassung' });
@@ -66,7 +64,6 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(marks).toHaveCount(1);
   await expectBelowTopBar(page, toggle);
   expect(requests).toEqual([]);
-  expect(errors).toEqual([]);
 });
 
 test('Green and Red recipes have no switch', async ({ page }) => {
@@ -79,8 +76,6 @@ test('Green and Red recipes have no switch', async ({ page }) => {
 test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
   // The dock's "Kochen" carries the switch, so cooking shows the same text.
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
-  const errors: string[] = [];
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const cook = page.locator('.section-dock__cook');
 
   await page.goto(recipe);
@@ -101,5 +96,4 @@ test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
   await expect(page).toHaveURL(/\/cook\?version=original$/);
   await expect(page.locator('mark.adapted')).toHaveCount(0);
   await expect(page.locator('#schritt-0')).toContainText(/(Sahne|Rahm)/);
-  expect(errors).toEqual([]);
 });

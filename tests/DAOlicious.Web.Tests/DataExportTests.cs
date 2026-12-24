@@ -22,7 +22,7 @@ public sealed class DataExportTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 7, 18, 30, 0, TimeSpan.Zero);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-export-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-export-");
     private readonly FakeRecipeQuery _query = new();
 
     public DataExportTests()
@@ -30,13 +30,7 @@ public sealed class DataExportTests : IDisposable
         _ = Directory.CreateDirectory(_dir);
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Zip_HoldsTheHouseholdFiles_ButNoSignInDataOrSharedLink()

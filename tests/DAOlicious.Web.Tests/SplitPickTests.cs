@@ -19,7 +19,7 @@ public sealed class SplitPickTests : IDisposable
     private static readonly SubstitutionDto Coconut = new("Kokosmilch", "Any", "Acceptable", "",
         Remaining: new LoadDto("WellTolerated", false, "None", [], []));
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-split-pick-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-split-pick-");
     private readonly SubstitutePickStore _picks;
 
     public SplitPickTests()
@@ -29,13 +29,7 @@ public sealed class SplitPickTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static RecipeDetail Pasta() => TestData.MakeDetail(TestData.ValidId, Verdict.Yellow) with
     {

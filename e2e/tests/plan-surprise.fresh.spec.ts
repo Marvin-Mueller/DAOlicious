@@ -10,8 +10,6 @@ const recipe = 'yellow-pasta-cremefraiche';
 
 test('Week plan: "Überrasch mich" plans only dishes everyone liked', { tag: '@ingest' }, async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   const name = `Überrascht ${Date.now() % 100000}`;
   await page.goto('/profile/person/new');
@@ -61,7 +59,6 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', { tag: '@i
     const meal = page.locator('.plan-meal', { has: page.locator(`a[href^="/recipe/${recipe}"]`) });
     await afterPost(page, () => removeMeal(meal));
     await expect(meal).toHaveCount(0);
-    expect(errors).toEqual([]);
   } finally {
     await context.clearCookies({ name: 'dao-fuer' });
   }

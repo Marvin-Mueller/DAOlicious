@@ -7,15 +7,9 @@ namespace DAOlicious.Web.Tests;
 public sealed class ReceiptAliasTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-aliases-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-aliases-");
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void AliasKey_IgnoresSizesPricesCaseAndUmlautSpelling()

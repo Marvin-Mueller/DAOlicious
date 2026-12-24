@@ -20,18 +20,12 @@ namespace DAOlicious.Web.Tests;
 public sealed class DiaryStoreTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 7, 19, 0, 0, TimeSpan.FromHours(1));
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-diary-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-diary-");
 
     private string FilePath => Path.Combine(_dir, DiaryStore.FileName);
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static DiaryEntry Meal(string person, DateTimeOffset at, string title = "Käsebrot") => new("", person, at, DiaryKind.Meal, Title: title);
 
@@ -108,7 +102,7 @@ public sealed class DiaryStoreTests : IDisposable
 /// <summary>The diary page and its form posts.</summary>
 public sealed partial class DiaryEndpointTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-diary-web-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-diary-web-");
     private readonly FakeQuery _query = new();
     private readonly DiaryFactory _factory;
     private readonly HttpClient _client;
@@ -130,27 +124,13 @@ public sealed partial class DiaryEndpointTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private DiaryStore Diary => _factory.Services.GetRequiredService<DiaryStore>();
 
-    private async Task<string> TokenAsync() =>
-        TokenPattern().Match(await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative))).Groups[1].Value;
-
-    private async Task<HttpResponseMessage> PostAsync(string url, params (string Key, string Value)[] fields)
-    {
-        var token = await TokenAsync();
-        using var form = new FormUrlEncodedContent(
-            [new("__RequestVerificationToken", token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
-        return await _client.PostAsync(new Uri(url, UriKind.Relative), form);
-    }
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
+    private Task<HttpResponseMessage> PostAsync(string url, params (string Key, string Value)[] fields) =>
+        _client.PostFormAsync(DiaryEndpoints.PagePath, url, fields.Select(f => KeyValuePair.Create(f.Key, f.Value)));
 
     [Fact]
     public async Task EmptyPage_OffersBothSheets_AndTheRecipeTitles()

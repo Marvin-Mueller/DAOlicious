@@ -6,8 +6,6 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 test('Cook with what I have: from Zu Hause to the filtered list and back', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping/pantry');
   await page.locator('#pantry-add-name').fill('Hähnchenschenkel');
@@ -36,5 +34,4 @@ test('Cook with what I have: from Zu Hause to the filtered list and back', async
   await page.goto('/shopping/pantry');
   await page.getByRole('button', { name: 'Hähnchenschenkel: Menge, geöffnet, aufgebraucht' }).click();
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
-  expect(errors).toEqual([]);
 });

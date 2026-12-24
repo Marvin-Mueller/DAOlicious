@@ -11,18 +11,12 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class UsageCountersTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-usage-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-usage-");
     private readonly Clock _clock = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
 
     private string FilePath => Path.Combine(_dir, "ops", "usage.json");
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Theory]
     [InlineData("get", "/recipes/{id}", "GET /recipes/{id}")]

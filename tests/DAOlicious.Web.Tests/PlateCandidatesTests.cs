@@ -76,7 +76,7 @@ public sealed class PlateCandidatesTests
 /// <summary>Plate folders in the draft store (docs/features/plate-photo.md).</summary>
 public sealed class DraftStorePlateTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plate-drafts-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-plate-drafts-");
     private readonly DraftStore _store;
 
     public DraftStorePlateTests()
@@ -85,13 +85,7 @@ public sealed class DraftStorePlateTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private async Task<string> CreateAsync()
     {

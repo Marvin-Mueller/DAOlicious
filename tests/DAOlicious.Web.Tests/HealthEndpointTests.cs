@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class HealthEndpointTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-health-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-health-");
 
     public HealthEndpointTests()
     {
@@ -22,10 +22,7 @@ public sealed class HealthEndpointTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private string DbPath => Path.Combine(_dir, "recipes.db");
