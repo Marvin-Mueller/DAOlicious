@@ -367,3 +367,20 @@ sent through the rating again together with about 180 similar lines of our own.
   eyes, sourdough extract, and baby-leaf salad, which some shops mix with spinach and rocket.
 - **Roles.** No garnish line of 100 g or 1 dl and more any more (103 on 2026-12-10); 22 recipes
   have no defining line. Row `role-defining-recall`.
+
+## 2026-12-24: wordings that sound certain (source C4)
+
+No recipe sample: about 400 ingredient lines of our own and the names of all 290 substitutes the
+app offers, sent through parser and rating on `master` with the full list.
+
+- **Missed allergens, rated as checked.** A free-from word that introduces a stand-in is taken for
+  the food in front: "Butter (vegan: Margarine)" names no milk, "Mehl (glutenfrei: Reismehl)" no
+  gluten, "Eier (vegane Variante: Apfelmus)" no egg. Row `free-word-of-the-stand-in`.
+- **Histamine too low.** Aged beef rates like fresh beef in every usual spelling, and "od.",
+  "evtl." and "optional" between two foods lose one of them. Rows `aged-meat-histamine`,
+  `joiner-words-short`; fish of the day before still counts as possibly very fresh
+  (`day-before-not-fresh`).
+- **Substitutes the app offers but does not know.** 13 of 290 are unknown as an ingredient. Row
+  `offered-swaps-known`.
+- **Open mixes.** About 15 names such as "TK-Gemüsemischung" or "Salatsauce" are unknown and name
+  no possible allergen, their neighbours do. Row `open-mix-names`.

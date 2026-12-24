@@ -1,0 +1,40 @@
+@using DAOlicious.Web.Cookbooks
+
+@* The contents of the printed cookbook: chapters with the number of each recipe. Numbers, not pages: a
+   long recipe runs onto a second page, and browsers cannot fill in page numbers. *@
+<section class="menu-paper menu-paper--flow cookbook-contents@(Drawing is null ? "" : " menu-paper--art")" aria-labelledby="cookbook-contents-title" data-testid="cookbook-contents">
+    @if (Drawing is { } art)
+    {
+        <img class="menu-paper__art" src="@Assets[art]" alt="" />
+    }
+    <div class="menu-paper__main">
+        <h2 id="cookbook-contents-title" class="menu-recipe__title">@T["Cookbook.Contents"]</h2>
+        <div class="@(Recipes.Count > OneColumn ? "cookbook-contents__chapters cookbook-contents__chapters--two" : "cookbook-contents__chapters")">
+            @foreach (var chapter in Recipes.GroupBy(r => r.Chapter))
+            {
+                <section class="cookbook-contents__chapter">
+                    <h3>@CookbookText.Chapter(chapter.Key, T)</h3>
+                    <ul>
+                        @foreach (var recipe in chapter)
+                        {
+                            <li><span>@recipe.Sheet.Recipe.Title</span> <span class="menu-item__no">@recipe.Sheet.Number</span></li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    // Up to here the names stand in one column, large.
+    private const int OneColumn = 12;
+
+    /// <summary>The recipes in the book's order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<CookbookRecipe> Recipes { get; set; } = [];
+
+    /// <summary>The look's drawing; null for type only.</summary>
+    [Parameter] public string? Art { get; set; }
+
+    private string? Drawing => Recipes.Count > OneColumn ? null : Art;
+}
