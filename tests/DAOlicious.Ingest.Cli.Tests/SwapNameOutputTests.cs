@@ -10,9 +10,12 @@ public sealed class SwapNameOutputTests
 
     private static readonly IngestProcessor Processor = new(Kb, Kb, new NameTranslations().For, nameWithFood: Kb.NameWithFood);
 
-    private static IReadOnlyList<SubstitutionOutputDto> Swaps(string raw, string canonical) =>
-        Assert.Single(Processor.Process(new RecipeInputDto("x", "x", "manual",
-            [new IngredientInputDto(raw, canonical, null, null, "supporting")])).Flags).Alternatives ?? [];
+    private static List<SubstitutionOutputDto> Swaps(string raw, string canonical) =>
+        SwapsOf(Processor.Process(new RecipeInputDto("x", "x", "manual",
+            [new IngredientInputDto(raw, canonical, null, null, "supporting")])));
+
+    private static List<SubstitutionOutputDto> SwapsOf(RecipeOutputDto recipe) =>
+        [.. (Assert.Single(recipe.Flags).Alternatives ?? []).Where(a => !a.LabelCheck)];
 
     [Fact]
     public void BreadedFoods_GetDifferentNamesInEveryLanguage()
@@ -43,7 +46,7 @@ public sealed class SwapNameOutputTests
         var named = Swaps("4 Nussgipfel", "nussgipfel");
 
         Assert.Equal(
-            plain.Flags[0].Alternatives!.Select(s => string.Join(',', s.Remaining!.Contains.Concat(s.Remaining.MayContain))),
+            SwapsOf(plain).Select(s => string.Join(',', s.Remaining!.Contains.Concat(s.Remaining.MayContain))),
             named.Select(s => string.Join(',', s.Remaining!.Contains.Concat(s.Remaining.MayContain))));
     }
 }
