@@ -49,6 +49,12 @@ public class FondueNameTests
     [InlineData("Geschnittenes für Fondue Chinoise")]
     [InlineData("Tiefgekühltes für Fondue Chinoise")]
     [InlineData("Frisch für Fondue Chinoise")]
+    [InlineData("Tomaten und alles für Fleischfondue")]
+    [InlineData("Brühe und Zutaten für Fleischfondue")]
+    [InlineData("Tomaten + Zutaten für Fondue Chinoise")]
+    [InlineData("Tomaten & Zutaten für Fondue Chinoise")]
+    [InlineData("Tomaten, alles für Fleischfondue")]
+    [InlineData("Tomaten samt Zutaten für Fleischfondue")]
     public void FondueOfMeat_HoldsMeatAndNoCheese(string name)
     {
         var match = Matcher.Match(name, "500 g " + name);
@@ -57,6 +63,21 @@ public class FondueNameTests
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & Cheese);
         Assert.NotEqual(LactoseLoad.Low, Kb.LookupProfile(name, name)?.Lactose.Load);
     }
+
+    /// <summary>The dish word of the set, the breading and the bread may bring milk of their own.</summary>
+    [Theory]
+    [InlineData("Fondue-Set für Fleischfondue")]
+    [InlineData("Fonduetopf für Fleischfondue")]
+    [InlineData("Fondue-Platte für Fleischfondue")]
+    [InlineData("Fondueplatte für Fondue Chinoise")]
+    [InlineData("Fondue-Zutaten für Fleischfondue")]
+    [InlineData("Raclette-Grill für Fleischfondue")]
+    [InlineData("Käsefondue-Topf für Fleischfondue")]
+    [InlineData("Paniertes für Fleischfondue")]
+    [InlineData("200 g paniert für Fleischfondue")]
+    [InlineData("Brot und Zutaten für Fleischfondue")]
+    public void WhatStandsNextToTheMeat_DoesNotReplaceIt(string name) =>
+        Assert.True(Matcher.Match(name, "1 " + name).Contains.HasFlag(FoodTraits.Meat));
 
     [Theory]
     [InlineData("Fondue")]
@@ -103,6 +124,10 @@ public class FondueNameTests
     [InlineData("Raclettegewürz, Sauce")]
     [InlineData("Fonduegewürz mit Sauce")]
     [InlineData("Fonduegewürz, Dip")]
+    [InlineData("Fondue Chinoise Creme")]
+    [InlineData("Fondue Chinoise Crème")]
+    [InlineData("Fondue Chinoise Knoblauchcreme")]
+    [InlineData("Creme für Fondue Chinoise")]
     public void CheeseAndSauces_KeepTheirMilk(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk));
 
@@ -187,6 +212,7 @@ public class FondueNameTests
     [InlineData("Rindfleisch fürs Fleischfondue")]
     [InlineData("Rindfleisch für ein leckeres Fleischfondue")]
     [InlineData("Rindfleisch für 4 Personen Fondue Chinoise")]
+    [InlineData("Rindfleisch, dünn geschnitten, für Fondue Chinoise")]
     public void Purpose_BringsNeitherCheeseNorOtherMeat(string name)
     {
         var match = Matcher.Match(name, "500 g " + name);
@@ -233,6 +259,7 @@ public class FondueNameTests
     [InlineData(" für fondue chinoise")]
     [InlineData(" mit fondue chinoise sauce")]
     [InlineData("käse-")]
+    [InlineData(" und zutaten für fleischfondue")]
     [InlineData(" - ")]
     public void LongText_IsReadInTime(string part)
     {

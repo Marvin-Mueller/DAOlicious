@@ -52,9 +52,9 @@ internal static partial class FondueNames
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SpiceMix();
 
-    /// <summary>A sauce in any wording, also as a part of a word: "Saucenpulver", "Knoblauchdip".</summary>
+    /// <summary>A sauce in any wording, also as a part of a word: "Saucenpulver", "Knoblauchdip", "Knoblauchcreme".</summary>
     [GeneratedRegex(
-        @"(?<!\p{L}|(?<!\p{L})ohne\s)\p{L}*?(?:sau[cs]e|so(?:ss|ß)e|tunke|dressing|(?<!\p{L})dip|dips?(?!\p{L}))\p{L}*",
+        @"(?<!\p{L}|(?<!\p{L})ohne\s)\p{L}*?(?:sau[cs]e|so(?:ss|ß)e|tunke|dressing|(?<!\p{L})dip|dips?(?!\p{L})|cr(?:e|è)mes?(?!\p{L}|\s(?:fra(?:i|î)che|double)))\p{L}*",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Sauce();
 
@@ -79,6 +79,16 @@ internal static partial class FondueNames
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FoodWord();
 
+    /// <summary>
+    /// Behind it stands what is bought for a dish: "Brot <b>und</b> Zutaten für …", "Tomaten, <b>alles</b> für …". A comma
+    /// alone does not part them: "Pouletbrust, dünn geschnitten, für …". A dish word says nothing about what is bought
+    /// ("Käsefondue-<b>Topf</b> für …"), the word behind it does ("Fondue<b>käse</b> für …").
+    /// </summary>
+    [GeneratedRegex(
+        @"[+&/]|(?:fondue|raclette)-?|(?<!\p{L})(?:und|oder|sowie|samt|nebst|plus|bzw|u|zutat(?:en)?|alles|allem|etwas|bedarf|einkauf|beilagen?|sets?|platten?|teller|mischung(?:en)?)(?!\p{L})",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PartsBought();
+
     [GeneratedRegex("fondue|raclette|spekulatius", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DishWord();
 
@@ -87,6 +97,10 @@ internal static partial class FondueNames
     /// "Rindfleisch für Fondue Chinoise" is beef, "Alles fürs Fondue Chinoise" is the dish.
     /// </summary>
     public static bool IsDish(string key) => key is InBroth or InOil or OfMeat;
+
+    /// <summary>Where the last thing named in the text before a "für" starts, the only one bought for the dish.</summary>
+    public static int StartOfBought(string beforePurpose) =>
+        PartsBought().Matches(beforePurpose) is [.., var last] ? last.Index + last.Length : 0;
 
     public static string Respell(string text) =>
         Read(text, m => m switch

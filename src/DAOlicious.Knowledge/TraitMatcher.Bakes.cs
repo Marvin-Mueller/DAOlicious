@@ -57,7 +57,9 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// A known food stands before the "für" the dish belongs to. Without one ("Mischung für Fleischfondue",
-    /// "200 g pro Person für Fleischfondue") only the dish says what the line holds.
+    /// "200 g pro Person für Fleischfondue") only the dish says what the line holds. The dish word of a pot or a set
+    /// ("Fondue-Set für …") and a coating ("Paniertes für …") are no such food, and neither is one that only stands
+    /// next to what is bought for the dish ("Brot und Zutaten für …").
     /// </summary>
     private static bool HasFoodBeforePurpose(
         (TraitEntry Entry, int End) dish, List<(TraitEntry Entry, int End)> found, string canonical, string raw)
@@ -65,7 +67,8 @@ public sealed partial class TraitMatcher
         var start = dish.End - dish.Entry.Key.Length;
         var (part, offset) = PartAt(start, canonical, raw);
         return PurposeSpans(part, raw).Any(span => span.Start <= start - offset && start - offset < span.End
-            && found.Exists(f => f.End > offset && f.End - offset <= span.Start));
+            && Fold(part[..FondueNames.StartOfBought(part[..span.At])]).Length is var bought
+            && found.Exists(f => f.End - offset > bought && f.End - offset <= span.Start && !f.Entry.Coating));
     }
 
     /// <summary>
@@ -209,9 +212,9 @@ public sealed partial class TraitMatcher
     /// the purpose says what the product is ("Backmischung für Schokokuchen"), so there it counts;
     /// a dough is marked (<see cref="AsPurposeOfDough"/>). A line that starts with the purpose
     /// names its food after it, so only the first noun is the purpose ("Für die Gäste Kuchen",
-    /// "Für den Kuchen Butter"), unless a colon ends it.
+    /// "Für den Kuchen Butter"), unless a colon ends it. "At" is the place of the "für" in the line itself.
     /// </summary>
-    private static IEnumerable<(int Start, int End, int NounEnd, bool OfDough)> PurposeSpans(string line, string raw)
+    private static IEnumerable<(int Start, int End, int NounEnd, bool OfDough, int At)> PurposeSpans(string line, string raw)
     {
         var named = new StringBuilder();
         var last = 0;
@@ -235,7 +238,7 @@ public sealed partial class TraitMatcher
             if (!MixRegex().IsMatch(product))
             {
                 yield return (Fold(line[..purpose.Index]).Length, Fold(line[..end]).Length, Fold(line[..nounEnd]).Length,
-                    DoughRegex().IsMatch(product));
+                    DoughRegex().IsMatch(product), purpose.Index);
             }
         }
     }
