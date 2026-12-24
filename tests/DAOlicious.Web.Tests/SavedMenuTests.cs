@@ -11,16 +11,10 @@ namespace DAOlicious.Web.Tests;
 public sealed class SavedMenuStoreTests : IDisposable
 {
     private static readonly DateOnly Day = new(2026, 12, 24);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-menus-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-menus-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static PlannedMeal Dish(int offset, string recipe) => new("m" + recipe, Day.AddDays(offset), MealSlot.Dinner, recipe, recipe, "alle");
 

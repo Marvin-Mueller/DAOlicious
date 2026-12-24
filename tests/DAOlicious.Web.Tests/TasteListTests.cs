@@ -26,7 +26,7 @@ public sealed class TasteListTests : IDisposable
     private static readonly PersonProfile Alex = new("a", "Alex", IntoleranceSettings.Default);
     private static readonly PersonProfile Lina = new("l", "Lina", IntoleranceSettings.Default) { Mild = true };
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-taste-list-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-taste-list-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _store;
     private readonly ProfileTestFactory _factory;
@@ -43,10 +43,7 @@ public sealed class TasteListTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private static string[] Ids(string query, IReadOnlyList<PersonProfile>? people) =>

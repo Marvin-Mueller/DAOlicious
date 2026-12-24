@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Drawn ingredient icons (docs/features/ingredient-icons.md): beside the stamped lines in the cooking mode, decorative only.</summary>
 public sealed class IngredientIconPageTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-icons-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-icons-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -30,10 +30,7 @@ public sealed class IngredientIconPageTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]

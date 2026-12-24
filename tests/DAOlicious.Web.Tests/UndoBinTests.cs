@@ -8,16 +8,10 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Removing with undo: what the stores remember, and the state a post asks for.</summary>
 public sealed class UndoBinTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-undo-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-undo-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Restore_PutsEveryEntryBackInItsPlace_Once()

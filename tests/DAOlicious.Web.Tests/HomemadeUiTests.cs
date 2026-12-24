@@ -17,7 +17,7 @@ namespace DAOlicious.Web.Tests;
 /// Homemade ingredients on the recipe page (ADR 0073, stage c): the sheet on the own recipe,
 /// the quiet link on a linked line, "in …" in the "Why?" sheet, and the job a link starts.
 /// </summary>
-public sealed partial class HomemadeUiTests : ProfileHostTestBase
+public sealed class HomemadeUiTests : ProfileHostTestBase
 {
     private static readonly StoredHomemadeLink Stock = new("gemüsebouillon", "stock", "Unsere Gemüsebouillon");
 
@@ -176,10 +176,7 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
         await using var host = Factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
             s.AddSingleton<IRecipeCommands>(new OwnVersionCommands(hadOwnVersion))));
         using var client = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var token = TokenPattern().Match(await client.GetStringAsync(new Uri("/recipe/stock", UriKind.Relative))).Groups[1].Value;
-        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), new("recipeId", "stock")]);
-
-        using var response = await client.PostAsync(new Uri(OwnVersionEndpoints.DeletePath, UriKind.Relative), form);
+        using var response = await client.PostFormAsync("/recipe/stock", OwnVersionEndpoints.DeletePath, [new("recipeId", "stock")]);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var jobs = host.Services.GetRequiredService<IImportJobScheduler>().Recent(10).Where(j => j.Kind == ImportJobKind.Homemade);
@@ -366,17 +363,14 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
     private IImportJobScheduler Jobs => Factory.Services.GetRequiredService<IImportJobScheduler>();
 
     private async Task<string> TokenAsync(string id) =>
-        TokenPattern().Match(await Client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative))).Groups[1].Value;
+        await Client.TokenAsync($"/recipe/{id}");
 
     private async Task<HttpResponseMessage> PostAsync(string url, string token, params (string Key, string Value)[] fields)
     {
         using var form = new FormUrlEncodedContent(
-            [new("__RequestVerificationToken", token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
+            [new(PageForm.TokenField, token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
         return await Client.PostAsync(new Uri(url, UriKind.Relative), form);
     }
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
 
     private static FormCollection Form(params (string Key, string Value)[] fields) =>
         new(fields.ToDictionary(f => f.Key, f => new StringValues(f.Value)));

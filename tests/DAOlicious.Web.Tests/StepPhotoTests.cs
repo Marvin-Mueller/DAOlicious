@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>The household's own step pictures in the store (docs/features/step-media.md point 4).</summary>
 public sealed class StepPhotoStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-step-photos-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-step-photos-");
     private readonly RecipeExtrasStore _extras;
 
     public StepPhotoStoreTests()
@@ -18,13 +18,7 @@ public sealed class StepPhotoStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void SetStepPhoto_ReplacesTheStepsPicture_AndReturnsTheOldFile()
@@ -128,7 +122,7 @@ public sealed class StepPhotoEndpointTests : IDisposable
         using var form = new MultipartFormDataContent
         {
             { recipe, "recipeId" },
-            { antiforgery, "__RequestVerificationToken" },
+            { antiforgery, PageForm.TokenField },
             { schritt, "schritt" },
             { bildschirm, "bildschirm" },
             { file, "file", "IMG_1.jpg" },

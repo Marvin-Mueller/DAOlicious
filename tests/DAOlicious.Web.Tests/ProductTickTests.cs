@@ -12,7 +12,7 @@ public sealed class ProductTickTests : IDisposable
 {
     private const string Barcode = "4006381333931";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-tick-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-tick-");
     private readonly ShoppingListStore _list;
     private readonly ShoppingProductStore _kept;
     private readonly MarketStore _markets;
@@ -32,13 +32,7 @@ public sealed class ProductTickTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private string Tick(params (string Key, string Value)[] fields) =>
         ProductEndpoints.Tick(new FormCollection(fields.ToDictionary(f => f.Key, f => new StringValues(f.Value))), _products, _list, _kept, _markets, _time);

@@ -9,16 +9,10 @@ public sealed class RecipeMediaTests : IDisposable
 {
     internal static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46];
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-photos-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-photos-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Photo_IsStoredUnderRandomName_AndFoundAgain()
@@ -93,7 +87,7 @@ public sealed class RecipeMediaEndpointTests : IDisposable
         using var form = new MultipartFormDataContent
         {
             { recipe, "recipeId" },
-            { antiforgery, "__RequestVerificationToken" },
+            { antiforgery, PageForm.TokenField },
             { file, "files", "IMG_1234.jpg" },
         };
 

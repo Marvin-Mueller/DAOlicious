@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Moving a shopping list line to another department (aisle).</summary>
 public sealed class ShoppingMoveTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-shop-move-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-shop-move-");
     private readonly ShoppingListStore _store;
 
     public ShoppingMoveTests()
@@ -15,13 +15,7 @@ public sealed class ShoppingMoveTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static ShoppingEntry Entry(string id, string name, string recipe, string? department) =>
         new(id, name, 1, "Stück", null, [], false, recipe, recipe, false, Department: department);

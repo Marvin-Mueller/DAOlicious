@@ -26,6 +26,7 @@ public sealed class AgentDemoOptions
 /// </summary>
 public sealed partial class AgentDemoHousehold(
     HouseholdRegistry households,
+    ImportJobScheduler jobs,
     IOptions<RecipeImportOptions> import,
     IOptions<AgentDemoOptions> options,
     IHostEnvironment environment,
@@ -100,10 +101,13 @@ public sealed partial class AgentDemoHousehold(
             psi.ArgumentList.Add(arg);
         }
 
+        using var turn = await jobs.TakeTurnAsync(ct).ConfigureAwait(false);
         using var process = Process.Start(psi) ?? throw new InvalidOperationException("seed_demo.py did not start");
         PythonRecipeImporter.LowerPriority(process);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromMinutes(2));
+        var memory = MemoryGuard.ForMachine.Watch(timeout);
+        await using var watching = memory.ConfigureAwait(false);
         var stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
         var stderr = process.StandardError.ReadToEndAsync(timeout.Token);
         try
@@ -113,7 +117,8 @@ public sealed partial class AgentDemoHousehold(
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             process.Kill(entireProcessTree: true);
-            throw new InvalidOperationException("seed_demo.py timed out");
+            throw new InvalidOperationException(
+                memory.Stopped ? "stopped, the machine was short of memory" : "seed_demo.py timed out");
         }
 
         _ = await stdout.ConfigureAwait(false);

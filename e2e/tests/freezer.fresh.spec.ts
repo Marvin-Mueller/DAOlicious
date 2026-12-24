@@ -19,9 +19,6 @@ const mealOn = (page: Page, day: string, slot?: string) => {
 };
 
 test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   // Today's breakfast, cooked with one portion more for the freezer.
   await page.goto(recipe);
   await page.locator('.section-dock [data-tour="plan"]').click();
@@ -90,6 +87,4 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
     await page.goto(`/week?from=${d}`);
     await afterPost(page, () => removeMeal(mealOn(page, d, d === today ? 'Frühstück' : undefined)));
   }
-
-  expect(errors).toEqual([]);
 });

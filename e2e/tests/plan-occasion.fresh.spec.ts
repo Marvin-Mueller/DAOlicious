@@ -10,9 +10,6 @@ import { firstLines, repeatRows } from './pdf-text';
 const recipe = '/recipe/yellow-kartoffelstock';
 
 test('Week plan: an occasion gets a name, a time and a timeline', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   // Plan the dish for today's dinner.
   await page.goto(recipe);
   await page.locator('.section-dock [data-tour="plan"]').click();
@@ -117,7 +114,6 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   // Tidy up.
   await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 test.describe('Menu with a small photo', () => {

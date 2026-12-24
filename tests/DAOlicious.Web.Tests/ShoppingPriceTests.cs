@@ -8,15 +8,9 @@ public sealed class ShoppingPriceTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-prices-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-prices-");
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Theory]
     [InlineData("2.40", "2.40")]

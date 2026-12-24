@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Theme choice (Auto / Hell / Dunkel) and accent color: parsing, cookie endpoint, html attribute.</summary>
 public sealed class ThemeTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-theme-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-theme-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -23,10 +23,7 @@ public sealed class ThemeTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Theory]

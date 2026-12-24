@@ -19,7 +19,7 @@ public sealed class HouseholdBackupTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 11, 0, 0, TimeSpan.Zero);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-household-backup-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-household-backup-");
 
     public HouseholdBackupTests()
     {
@@ -32,7 +32,7 @@ public sealed class HouseholdBackupTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

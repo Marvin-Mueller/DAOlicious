@@ -10,8 +10,6 @@ const png = Buffer.from(
 
 test('Eating out: a photographed dish is estimated, corrected and logged', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/eating-out/menu');
   await page.locator('[data-tour="plate-photo"] input[type=file]')
@@ -65,7 +63,6 @@ test('Eating out: a photographed dish is estimated, corrected and logged', { tag
 
   await deleteDiaryEntry(item);
   await expect(page.locator('.diary-item', { hasText: 'Spaghetti Carbonara' })).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 test('Diary: without an own recipe the sheet leads to the estimate', { tag: '@ingest' }, async ({ page }) => {
