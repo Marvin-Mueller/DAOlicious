@@ -1,17 +1,18 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// The pollen food syndrome traits (ADR 0071, docs/features/pollen-food-fit.md): birch, grass and mugwort
-/// under the parent <see cref="FoodTraits.PollenFoods"/> ("pollen allergy, kind not known").
+/// The pollen food syndrome traits (ADR 0071, docs/features/pollen-food-fit.md): birch, grass, mugwort
+/// and ragweed under the parent <see cref="FoodTraits.PollenFoods"/> ("pollen allergy, kind not known").
 /// Pure; the parent is a choice of the person only, foods carry the kinds.
 /// </summary>
 public static class PollenKinds
 {
-    /// <summary>The three kinds.</summary>
+    /// <summary>The four kinds.</summary>
     public const FoodTraits Kinds =
-        FoodTraits.BirchPollenFoods | FoodTraits.GrassPollenFoods | FoodTraits.MugwortPollenFoods;
+        FoodTraits.BirchPollenFoods | FoodTraits.GrassPollenFoods | FoodTraits.MugwortPollenFoods
+        | FoodTraits.RagweedPollenFoods;
 
-    /// <summary>The parent and the three kinds.</summary>
+    /// <summary>The parent and its kinds.</summary>
     public const FoodTraits All = FoodTraits.PollenFoods | Kinds;
 
     /// <summary>"Pollen allergy, kind not known" avoids every kind.</summary>
