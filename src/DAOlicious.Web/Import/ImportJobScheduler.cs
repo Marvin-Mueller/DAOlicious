@@ -9,7 +9,7 @@ public sealed record PushTarget(string SubscriptionId, string Origin);
 /// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
 /// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
 /// </summary>
-public sealed class ImportJobScheduler : IImportJobScheduler
+public sealed class ImportJobScheduler : IImportJobScheduler, IDisposable
 {
     /// <summary>How long finished jobs stay visible on their status page.</summary>
     public static readonly TimeSpan FinishedJobRetention = TimeSpan.FromHours(2);
@@ -20,6 +20,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private readonly List<Guid> _pending = [];
     private readonly Channel<Guid> _channel = Channel.CreateUnbounded<Guid>(
         new UnboundedChannelOptions { SingleReader = true });
+    private readonly SemaphoreSlim _turn = new(1, 1);
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -41,6 +42,20 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         _household = household ?? (() => null);
         _device = device ?? (() => null);
     }
+
+    /// <summary>
+    /// Waits until no other ingest process runs, and holds the turn until the result is
+    /// disposed. Two of them next to the web app nearly fill the small machine (ADR 0003), so
+    /// what starts one outside this queue takes a turn as well.
+    /// </summary>
+    public async Task<IDisposable> TakeTurnAsync(CancellationToken ct)
+    {
+        await _turn.WaitAsync(ct).ConfigureAwait(false);
+        return new Turn(_turn);
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _turn.Dispose();
 
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)
@@ -348,5 +363,12 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         {
             _ = _jobs.Remove(id);
         }
+    }
+
+    private sealed class Turn(SemaphoreSlim turn) : IDisposable
+    {
+        private SemaphoreSlim? _held = turn;
+
+        public void Dispose() => Interlocked.Exchange(ref _held, null)?.Release();
     }
 }

@@ -35,16 +35,21 @@ public sealed partial class ImportJobWorker(
         while (!stoppingToken.IsCancellationRequested)
         {
             Guid id;
+            IDisposable turn;
             try
             {
                 id = await queue.DequeueAsync(stoppingToken).ConfigureAwait(false);
+                turn = await queue.TakeTurnAsync(stoppingToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
                 return;
             }
 
-            await RunJobAsync(id, stoppingToken).ConfigureAwait(false);
+            using (turn)
+            {
+                await RunJobAsync(id, stoppingToken).ConfigureAwait(false);
+            }
         }
     }
 
