@@ -30,6 +30,20 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         # Behind "ohne" an "und" would go on with what is left out.
         ("Sojasauce ohne Weizen zum Würzen und Butter", "sojasauce ohne weizen mit butter"),
         ("Brot ohne Milch zum Servieren mit 20 g Butter", "brot ohne milch mit butter"),
+        ("Brot zum Servieren ohne Nüsse mit Butter", "brot mit butter"),
+        ("Brot zum Servieren ohne Nüsse und 20 g Butter", "brot und butter"),
+        ("Öl zum Braten wie gewohnt und Butter", "öl und butter"),
+        ("Öl zum Braten ersatzweise Butter oder Sahne", "öl ersatzweise butter oder sahne"),
+        ("Reis zum Braten inkl. Speck und Butter", "reis inkl. speck und butter"),
+        ("Rindfleisch zum Anbraten und Voressen", "rindfleisch und voressen"),
+        ("Butter für die Form und Blätterteig", "butter und blätterteig"),
+        ("Butter für die Form und den Teig und Paniermehl", "butter und paniermehl"),
+        ("Rahm zum Schlagen mit 35 % Fett und Zucker", "rahm und zucker"),
+        ("Rindfleisch zum Braten mit 5 cm Ingwer", "rindfleisch und ingwer"),
+        ("Früchte zum Einlegen mit 40 % Rum", "früchte mit 40 % rum"),
+        ("Reis zum Fleisch und Speck", "reis und speck"),
+        ("Sauce zum Fleisch oder Fisch und Speck", "sauce und speck"),
+        ("Zitrone zum Beträufeln von Avocado und 100 g Lachs", "zitrone und lachs"),
     ],
 )
 def test_a_food_behind_a_purpose_stays(line: str, name: str) -> None:
@@ -48,7 +62,40 @@ def test_a_food_behind_a_purpose_stays(line: str, name: str) -> None:
         ("Öl zum Braten und etwas mehr", "öl"),
         ("Pouletbrust zum Braten mit Haut", "pouletbrust"),
         ("Tomaten zum Teil gehackt und püriert", "tomate"),
+        ("Mehl zum Ausrollen und Ausstechen", "mehl"),
+        ("Petersilie zum Garnieren und Anrichten", "petersilie"),
+        ("Öl zum Anbraten und Karamellisieren", "öl"),
+        ("Mehl zum Verkneten und Auswallen", "mehl"),
+        ("Butter zum Einfetten und Auskleiden", "butter"),
+        ("Öl zum Braten und kurz Frittieren", "öl"),
+        ("Salz nach Geschmack und Bedarf", "salz"),
+        ("Salz nach Belieben oder Geschmack", "salz"),
+        ("Butter für die Form und den Teig", "butter"),
+        ("Öl zum Braten mit hohem Rauchpunkt", "öl"),
+        ("Rahm zum Schlagen mit 35 % Fett", "rahm"),
+        ("200 g Schokolade zum Schmelzen mit 70 % Kakao", "schokolade"),
+        ("Öl zum Braten mit 2 cm Höhe", "öl"),
+        ("Sauce zum Fleisch oder Fisch", "sauce"),
+        ("Zitrone zum Beträufeln von Avocado und Lachs", "zitrone"),
     ],
 )
 def test_what_a_purpose_goes_on_with_is_no_food(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Brot zum Servieren ohne Nüsse und Soja", "brot"),
+        ("Öl zum Braten ohne Butter und Milch", "öl"),
+        ("Brot zum Toasten ohne Milch und Ei", "brot"),
+        ("Margarine zum Backen statt Butter oder Sahne", "margarine"),
+        ("Margarine zum Backen anstelle von Butter und Sahne", "margarine"),
+        ("Gemüse zum Grillen z.B. Zucchini und Sellerie", "gemüse"),
+        ("Gemüse zum Grillen zum Beispiel Zucchini und Sellerie", "gemüse"),
+        ("Gemüse zum Grillen bspw. Zucchini und Sellerie", "gemüse"),
+        ("Gemüse zum Grillen wie Zucchini und Sellerie", "gemüse"),
+    ],
+)
+def test_what_is_left_out_replaced_or_an_example_joins_no_food(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name

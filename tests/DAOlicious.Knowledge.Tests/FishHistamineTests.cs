@@ -352,6 +352,8 @@ public class FishHistamineTests
     [InlineData("senfblättersauce", "Senfblättersauce (enthält Senf)")]
     [InlineData("senfkohlsauce", "200 g Senfkohlsauce, mit Dijonsenf")]
     [InlineData("senfkohlsauce", "Senfkohlsauce zum Braten und Senf")]
+    [InlineData("senfkohlsauce", "Senfkohlsauce zum Teil mit Senf")]
+    [InlineData("senfkohlsauce", "Senfkohlsauce zum Beispiel mit Senf")]
     [InlineData("senfkohlsauce und reis", "Senfkohlsauce und Reis (mit Senf)")]
     public void MustardOnlyTheLineNames_KeepsItsRating(string name, string line) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(name, line)?.Histamine.Class);
