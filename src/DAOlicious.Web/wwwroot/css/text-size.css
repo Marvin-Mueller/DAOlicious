@@ -60,3 +60,8 @@
 :root[data-text="larger"] .row__thumb { width: 2.3333rem; height: 2.3333rem; }
 :root[data-text] .row__body { grid-template-columns: minmax(0, 1fr); }
 :root[data-text] .row__meta .verdict { white-space: normal; }
+
+/* A toast with an action: beside the text the button runs off a narrow phone and leaves the
+   text one word per line, so with larger text it goes below. */
+:root[data-text] .notice--toast:has(.notice__action) { padding-block: var(--space-2); }
+:root[data-text] .notice--toast:has(.notice__action) .notice__body { flex-wrap: wrap; row-gap: var(--space-2); }

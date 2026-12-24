@@ -14,11 +14,11 @@ public sealed partial class TraitMatcher
 
     /// <summary>The porridge of the line with what it brings there.</summary>
     private static List<(TraitEntry Entry, int End)> WithPorridge(
-        List<(TraitEntry Entry, int End)> found, string canonical, string raw)
+        List<(TraitEntry Entry, int End)> found, LineTexts texts)
     {
         var hasMilk = found.Exists(f => f.Entry.Contains.HasFlag(FoodTraits.Milk) && (f.Entry.AlternativesOf ?? f.Entry.Key) == "milch");
         // The name may have lost what only the line says ("Porridge (Hirse)"). One porridge of oats keeps them all strict.
-        var line = PorridgeRegex().IsMatch(raw) ? raw : canonical;
+        var line = PorridgeRegex().IsMatch(texts.Raw) ? texts.Raw : texts.Canonical;
         var (all, uses) = (PorridgeRegex().Count(line), PorridgeAsUseRegex().Count(line));
         if (all > 0 && uses == all)
         {
@@ -33,7 +33,7 @@ public sealed partial class TraitMatcher
                 return f;
             }
 
-            var (part, offset) = PartAt(f.End - f.Entry.Key.Length, canonical, raw);
+            var (part, offset, _) = texts.At(f.End - f.Entry.Key.Length);
             bool StandsIn(Regex wording)
             {
                 return wording.Matches(part).Any(m => Fold(part[..(m.Groups["porridge"].Index + m.Groups["porridge"].Length)]).Length == f.End - offset);
