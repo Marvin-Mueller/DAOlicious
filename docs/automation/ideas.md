@@ -79,6 +79,7 @@ the slug out of this list for the rest.
 
 - **Family recipes**: someone tells a recipe, the app keeps the voice and later writes it down
   ([plans/family-voices.md](../plans/family-voices.md)).
+- `printed-cookbook`: the favourites as a printed book (`/cookbook`, `docs/features/printed-cookbook.md`).
 
 ## Core track (about 70 % of the feature work)
 

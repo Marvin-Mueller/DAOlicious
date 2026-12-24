@@ -139,29 +139,166 @@ public sealed partial class KnowledgeBase
             }
         }
 
-        if (rawText?.Contains("ohne", StringComparison.OrdinalIgnoreCase) is not true)
+        if (rawText is null || !AddsFood(rawText))
         {
             return (warnings, isOpen && !IsWorst(warnings));
         }
 
-        // Behind an "ohne" a word no list knows ("mit der Gabel zerdrückt") mostly is no food and leaves the line as it is.
+        // Outside the name a word no list knows ("mit der Gabel zerdrückt") mostly is no food and leaves the line as it is.
         // A name with a "mit oder ohne" was never checked as a whole, so there it leaves it open.
         var isOptional = canonicalName.Contains(AddingWords.OptionalMark, StringComparison.Ordinal);
-        foreach (var added in OutsideName(canonicalName, rawText))
+        foreach (var (added, isUnsettled) in OutsideName(canonicalName, rawText))
         {
             var (rated, isUnrated) = HistaminesIn(added.Name);
             warnings.AddRange(rated.Where(h => h.Class != ToleranceClass.WellTolerated));
-            isOpen |= isUnrated && ((isOptional && !added.Optional) || NamesKnownFood(added.Name));
+            isOpen |= (isUnrated || isUnsettled) && ((isOptional && !added.Optional) || NamesKnownFood(added.Name));
         }
 
         return (warnings, isOpen && !IsWorst(warnings));
     }
 
-    /// <summary>In small letters like every name: the patterns for a pack or a word behind the food know no others.</summary>
-    private static IEnumerable<AddedFood> OutsideName(string canonicalName, string rawText) =>
+    /// <summary>
+    /// Whether the line may add a food outside its name: "Reis, gekocht, <b>mit Thunfisch</b>", or behind an "ohne", where
+    /// more words than "mit" do (<see cref="AddingWords"/>).
+    /// </summary>
+    private static bool AddsFood(string rawText) =>
+        rawText.Contains("mit", StringComparison.OrdinalIgnoreCase) || rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The foods a line adds outside its name, in small letters like every name: the patterns for a pack or a word behind
+    /// the food know no others. What was done with a food ("mit Milch verquirlt") is taken off, a state that changes it
+    /// stays. What the food itself holds and the tool it was cut with are none the line adds.
+    /// </summary>
+    private IEnumerable<(AddedFood Food, bool IsUnsettled)> OutsideName(string canonicalName, string rawText) =>
 #pragma warning disable CA1308 // lookup key is lower case by design
-        TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)).Select(a => a with { Name = a.Name.ToLowerInvariant() });
+        TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText))
+            .SelectMany(a => FoodsWithPreparation(a.Name.ToLowerInvariant()).Select(food => (Food: a with { Name = food.Name }, food.IsUnsettled)))
+            .Where(a => !TraitMatcher.IsInName(canonicalName, a.Food.Name));
 #pragma warning restore CA1308
+
+    /// <summary>A food and what was done with it.</summary>
+    /// <param name="Name">The text that is looked up.</param>
+    /// <param name="IsUnsettled">It holds a word that may stand for anything ("lachs zu rotweinreduktion verkocht"), so no rating settles it.</param>
+    private readonly record struct PreparedFood(string Name, bool IsUnsettled = false);
+
+    /// <summary>
+    /// The foods of a text behind a "mit" with a state that changes them, without any other preparation: "milch
+    /// verquirlt", "mehl zu streuseln verknetet", but both of "butter zu tomaten gegeben". None for "30 % fett" and "der
+    /// knoblauchpresse gepresst".
+    /// </summary>
+    private IReadOnlyList<PreparedFood> FoodsWithPreparation(string text)
+    {
+        var (food, words) = PreparationWords.Split(text);
+        if (FoodParts.IsContent(food) || KitchenTools.IsOnly(food))
+        {
+            return [];
+        }
+
+        var preparation = string.Join(' ', words);
+        if ((FoodsWithoutCircumstance(text, food, words) ?? FoodsWorkedInto(text, food, preparation)) is { } apart)
+        {
+            return apart;
+        }
+
+        if (words.Count == 0)
+        {
+            return [new(text)];
+        }
+
+        if (food.Length == 0 || words.Any(PreparationWords.ChangesTheFood))
+        {
+            return [.. Prepared(food, words).Select(name => new PreparedFood(name))];
+        }
+
+        if (words.Any(PreparationPhrases.IsUnratedState))
+        {
+            return [new(text, IsUnsettled: true), .. FoodsWithPreparation($"{food} {string.Join(' ', words.Where(w => !PreparationPhrases.IsUnratedState(w)))}".TrimEnd())];
+        }
+
+        // "rindfleisch gehackt" has a rating of its own, "butter weich gekocht" has none but the one of butter.
+        var whole = $"{food} {preparation}";
+        return [new(HistaminesIn(whole).IsOpen ? food : whole)];
+    }
+
+    /// <summary>
+    /// The foods on both sides of a "zu"; null when the text has none. A result no list knows ("rotweinreduktion") may hold
+    /// anything, so the text also stays whole and leaves the line open.
+    /// </summary>
+    private IReadOnlyList<PreparedFood>? FoodsWorkedInto(string text, string food, string preparation)
+    {
+        if (PreparationPhrases.WorkedInto(food) is not { } into)
+        {
+            return null;
+        }
+
+        // "zwiebeln zu rotweinjus im topf zu einer sauce": each result is judged by itself.
+        if (PreparationPhrases.WorkedInto(into.Result) is { } again)
+        {
+            return [.. new[] { again.Food, again.Result }.SelectMany(result => FoodsWithPreparation($"{into.Food} zu {result} {preparation}".TrimEnd()))];
+        }
+
+        var shape = PreparationPhrases.ShapeIn(into.Result);
+        var inFront = FoodsWithPreparation(WithWords(into.Food, preparation, shape?.States ?? []));
+        if (shape is { IsKnown: true } plain)
+        {
+            return plain.States.Count == 0 ? inFront : [new(text, IsUnsettled: true), .. inFront];
+        }
+
+        var isFood = NamesKnownFood(into.Result);
+        List<PreparedFood> foods = isFood ? [.. inFront, .. FoodsWithPreparation($"{into.Result} {preparation}".TrimEnd())] : [.. inFront];
+        if (shape is { } named && NamesKnownFood(string.Join(' ', named.Loose)))
+        {
+            // The form hides them from a lookup by the last word ("tomaten creme").
+            foods.Add(new(string.Join(' ', named.Loose)));
+        }
+
+        if (!isFood || shape?.Loose.All(NamesKnownFood) == false)
+        {
+            foods.Insert(0, new(text, IsUnsettled: true));
+        }
+
+        return foods;
+    }
+
+    private static string WithWords(string food, string preparation, IEnumerable<string> states) =>
+        string.Join(' ', states.Prepend(preparation).Prepend(food).Where(w => w.Length > 0));
+
+    /// <summary>
+    /// The foods without the last thing said about where, how long or how hot; null when there is none to take off. Only
+    /// what is known to add nothing comes off: any other word ("in rotweinreduktion", "über buchenspänen") leaves the text
+    /// whole too, and so the line open. A state ("in geräucherten scheiben") does the same, and is said of the food as well.
+    /// </summary>
+    private IReadOnlyList<PreparedFood>? FoodsWithoutCircumstance(string text, string food, IReadOnlyList<string> words)
+    {
+        if (PreparationPhrases.CircumstanceIn(food) is not { } said)
+        {
+            return null;
+        }
+
+        var preparation = string.Join(' ', words);
+        var isFood = NamesKnownFood(said.What);
+
+        // "in geräucherten tomaten" smokes the tomatoes, not the food in front.
+        var states = isFood ? [] : said.Words.States;
+        var isHarmless = said.Words.IsKnown && !isFood;
+        if (KitchenTools.IsOnly(said.Food))
+        {
+            return (isFood, isHarmless && states.Count == 0) switch
+            {
+                (true, _) => FoodsWithPreparation($"{said.What} {preparation}".TrimEnd()),
+                (_, true) => [],
+                _ => [new(text, IsUnsettled: true)],
+            };
+        }
+
+        var changesTheFood = said.IsCuring || (words.Count > 0 && FoodInMedium.EndsWithPack(food)) || (words.Any(PreparationWords.ChangesTheFood) && !said.KeepsTheFood);
+        return (StaysWhole: changesTheFood || states.Count > 0 || !(isFood || isHarmless), ComesOff: isHarmless && words.Count > 0) switch
+        {
+            (true, _) => [new(text, IsUnsettled: true), .. FoodsWithPreparation(WithWords(said.Food, preparation, states))],
+            (_, true) => FoodsWithPreparation($"{said.Food} {preparation}"),
+            _ => null,
+        };
+    }
 
     /// <summary>
     /// A swap changes one food, so it settles the histamine of the line only when nothing else the line adds outside
@@ -169,9 +306,9 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private IReadOnlyList<Substitution> KeepingHistamineOutsideName(
         IReadOnlyList<Substitution> swaps, string canonicalName, string rawText, CookingContext context) =>
-        !rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase) || neutral.IsNonFood(canonicalName)
+        !AddsFood(rawText) || neutral.IsNonFood(canonicalName)
             ? swaps
-            : KeepingHistamineOf(OutsideName(canonicalName, rawText).Select(a => a.Name), swaps, context);
+            : KeepingHistamineOf(OutsideName(canonicalName, rawText).Select(a => a.Food.Name), swaps, context);
 
     /// <summary>
     /// The same for what the name itself adds: "Walnüsse mit oder ohne Rotwein" may still hold the wine when the nuts are

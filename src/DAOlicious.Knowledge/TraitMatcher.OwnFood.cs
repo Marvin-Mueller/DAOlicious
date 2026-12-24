@@ -130,12 +130,12 @@ public sealed partial class TraitMatcher
     private const string FreeBehind = " glutenfrei";
 
     /// <summary>
-    /// What gluten-free bakes, doughs and crumbs may still hold: the wheat starch they may be made of (pasta is mostly
-    /// maize or rice), and in a bread full of dried fruit the fructans of the fruit.
+    /// What gluten-free bakes, doughs and crumbs may still hold: the wheat starch they may be made of (plain pasta is
+    /// mostly maize or rice), and in a bread full of dried fruit the fructans of the fruit.
     /// </summary>
     private FoodTraits KeptWithoutGluten(TraitEntry entry, FoodTraits removed) =>
         removed.HasFlag(FoodTraits.Gluten)
-        && (entry.Bake || entry.Grain == GrainRole.Dough || IsBreadOrBiscuit(entry) || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
+        && (entry.Bake || entry.Grain == GrainRole.Dough || IsBreadOrBiscuit(entry) || BoughtPasta.Contains(entry.Key) || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
             ? entry.Contains & (HoldsDriedFruit(entry) ? FoodTraits.Wheat | FoodTraits.Fructans : FoodTraits.Wheat)
             : FoodTraits.None;
 
@@ -253,7 +253,9 @@ public sealed partial class TraitMatcher
     private static List<(LineWord Word, Freed Freed)> FreedByWord(FoodsOfText text)
     {
         var scopes = text.Words.Where(w => w.IsFree).Select(w => (w.Free, Holds: ScopeOf(w, text))).ToList();
-        return text.Words.ConvertAll(w => (w, scopes.Where(s => s.Holds(w)).Aggregate(default(Freed), (all, s) => all.Or(s.Free))));
+
+        // The word itself names nothing: "Alkoholfreies, helles Bier" holds no alcohol.
+        return text.Words.ConvertAll(w => (w, scopes.Where(s => s.Holds(w)).Aggregate(w.Free, (all, s) => all.Or(s.Free))));
     }
 
     /// <summary>The words a qualifier speaks of.</summary>

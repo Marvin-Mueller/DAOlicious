@@ -35,6 +35,14 @@ public sealed class FreeFromOwnFoodTests
         Assert.True(profile?.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
     }
 
+    [Theory]
+    [InlineData("alkoholfreies helles bier", "Alkoholfreies, helles Bier", false)]
+    [InlineData("alkoholfreier trockener weisswein und butter", "Alkoholfreier, trockener Weisswein und Butter", false)]
+    [InlineData("alkoholfreies helles bier und weisswein", "Alkoholfreies, helles Bier und Weisswein", true)]
+    [InlineData("alkoholfreies bier und rum", "Alkoholfreies Bier, Rum", true)]
+    public void TheWordItself_HoldsNoAlcohol(string canonical, string line, bool holdsAlcohol) =>
+        Assert.Equal(holdsAlcohol, Kb.LookupProfile(canonical, line)?.Contains.HasFlag(FoodTraits.Alcohol));
+
     /// <summary>
     /// A name that looks like an amount ("Ei") or a participle ("Gersten", "Geflügel") must not become a note of
     /// the food in front, so this goes through every entry. Breading is a note: "Schnitzel, glutenfrei, paniert".
@@ -57,7 +65,7 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("glutenfreie nudeln und salz", "glutenfreie Nudeln und Salz")]
     [InlineData("nudeln und salz", "Nudeln (glutenfrei) und Salz")]
     [InlineData("nudeln", "Nudeln, gekocht, glutenfrei")]
-    [InlineData("nudeln", "Nudeln, am besten glutenfrei")]
+    [InlineData("nudeln", "Nudeln, unbedingt glutenfrei")]
     [InlineData("nudeln", "Nudeln (frisch, glutenfrei)")]
     [InlineData("nudeln", "Nudeln (glutenfreie Spaghetti)")]
     [InlineData("frisches brot", "glutenfreies, frisches Brot")]
@@ -68,7 +76,7 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("nudeln", "Nudeln, gekocht (glutenfrei)")]
     [InlineData("nudeln", "nudeln, püriert, glutenfrei")]
     [InlineData("schnitzel", "Schnitzel (glutenfrei), paniert")]
-    [InlineData("nudeln", "Nudeln in Salzwasser (am besten glutenfrei)")]
+    [InlineData("nudeln", "Nudeln in Salzwasser (unbedingt glutenfrei)")]
     [InlineData("auflauf", "Auflauf (glutenfrei, Nudeln, Paniermehl)")]
     [InlineData("nudeln", "200 g glutenfreie Nudeln, z.B. Spaghetti")]
     [InlineData("nudeln", "Nudeln, glutenfrei, z. B. Penne")]

@@ -1,0 +1,130 @@
+@page "/cookbook"
+@using DAOlicious.Data
+@using DAOlicious.Web.Cookbooks
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject CookbookBuilder Builder
+@inject CookbookStore Books
+@inject MenuDesignStore Designs
+@inject IRecipeQuery RecipeQuery
+@inject ILoggerFactory Logs
+
+<PageTitle>@T["Page.Title", T["Cookbook.Heading"]]</PageTitle>
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-designs.css"]" /><link rel="stylesheet" href="@Assets["css/pages/cookbook.css"]" /></HeadContent>
+
+@* The household's cookbook to print (docs/features/printed-cookbook.md): its favourites as sheets of
+   paper, in the looks and with the recipe sheet of the printed menu. *@
+<div class="menu-booklet">
+<a class="back-link" href="@FavouritesHref"><Icon Name="chevron-left" />@T["Home.Filter.Favorites"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Cookbook.Heading"]</h1>
+</header>
+
+@if (_failed)
+{
+    <Notice Kind="error" Title="@T["Home.LoadError"]"><span>@T["Common.TryLater"]</span></Notice>
+}
+else if (_print.Choices.Count == 0)
+{
+    <EmptyState Title="@T["Cookbook.Empty.Title"]" IconName="heart">
+        <ChildContent><p>@T["Cookbook.Empty.Text"]</p></ChildContent>
+        <Actions><a href="/" class="btn btn--secondary">@T["Nav.Recipes"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <form method="post" action="@CookbookEndpoints.SavePath" data-enhance data-autosubmit class="menu-options" data-tour="cookbook-options">
+        <AntiforgeryToken />
+        <div class="cookbook-purpose segmented segmented--fill segmented--radio" role="radiogroup" aria-label="@T["Cookbook.Purpose"]">
+            <label class="segmented__item"><input type="radio" name="purpose" value="own" checked="@(!_book.Gift)" class="visually-hidden" />@T["Cookbook.Own"]</label>
+            <label class="segmented__item"><input type="radio" name="purpose" value="@CookbookEndpoints.Gift" checked="@_book.Gift" class="visually-hidden" />@T["Cookbook.Gift"]</label>
+        </div>
+        @if (_book.Gift)
+        {
+            <p class="hint cookbook-purpose">@T["Cookbook.Gift.Hint"]@(_elsewhere > 0 ? " " + T.Plural("Cookbook.Gift.Elsewhere", _elsewhere) : "")</p>
+            @if (_print.NotGiven > 0)
+            {
+                <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Missing", _print.NotGiven)</p>
+            }
+        }
+        <div class="field menu-options__name">
+            <label for="cookbook-title" class="field__label">@T["Draft.Field.Title"]</label>
+            <input id="cookbook-title" name="title" class="input" maxlength="@Cookbook.MaxTitle" autocomplete="off" value="@_book.Title" placeholder="@T["Cookbook.Name.Default"]" />
+        </div>
+        <div class="field menu-options__name">
+            <label for="cookbook-dedication" class="field__label">@T["Cookbook.Dedication"]</label>
+            <input id="cookbook-dedication" name="dedication" class="input" maxlength="@Cookbook.MaxDedication" autocomplete="off" value="@_book.Dedication" placeholder="@T["Cookbook.Dedication.Placeholder"]" />
+        </div>
+        <MenuDesignPicker Name="design" Chosen="_design" Suggested="_suggested" Own="_own" />
+        @if (_design.Art is null && Covers is { Count: > 1 } covers)
+        {
+            <div class="field menu-options__name">
+                <label for="cookbook-cover" class="field__label">@T["Cookbook.Cover"]</label>
+                <select id="cookbook-cover" name="cover" class="input">
+                    @foreach (var recipe in covers)
+                    {
+                        <option value="@(recipe == _print.UsualCover ? "" : recipe.Id)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
+                    }
+                </select>
+            </div>
+        }
+        <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>
+    </form>
+
+    <div class="menu-booklet__actions">
+        @if (_print.Recipes.Count > 0)
+        {
+            <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+        }
+        <button type="button" class="btn btn--secondary" popovertarget="@CookbookPicker.SheetId">@T["Cookbook.Recipes", _print.Choices.Count(c => c.Included), _print.Choices.Count]</button>
+    </div>
+    <CookbookPicker Choices="_print.Choices" />
+
+    @if (_print.Overfull)
+    {
+        <Notice Kind="warn">@T["Cookbook.Overfull", PrintedCookbook.MaxRecipes]</Notice>
+    }
+    @if (_print.Recipes.Count > 0)
+    {
+        <div class="menu-sheets @_design.Css">
+            <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@_design.Art" />
+            <CookbookContents Recipes="_print.Recipes" Art="@_design.Art" />
+            @foreach (var recipe in _print.Recipes)
+            {
+                <CookbookRecipeSheet Recipe="recipe" BookTitle="@_title" Gift="_book.Gift" Art="@_design.Art" />
+            }
+        </div>
+    }
+}
+</div>
+
+@code {
+    /// <summary>Address of the page.</summary>
+    public const string PagePath = "/cookbook";
+
+    private static readonly string FavouritesHref = new RecipeListView { OnlyFavorites = true }.Url();
+
+    private Cookbook _book = new();
+    private PrintedCookbook _print = null!;
+    private string _title = "";
+    private IReadOnlyList<MenuDesign> _own = [];
+    private MenuDesign _suggested = MenuDesign.Plain;
+    private MenuDesign _design = MenuDesign.Plain;
+    private int _elsewhere;
+    private bool _failed;
+
+    private List<CookbookRecipe> Covers => [.. _print.Recipes.Where(r => r.Sheet.Image is not null)];
+
+    protected override void OnParametersSet()
+    {
+        var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<CookbookPage>());
+        _book = Books.Get();
+        _print = Builder.Build(recipes, T.Language.Content);
+        _failed = recipes.Failed;
+        _title = _book.Title ?? T["Cookbook.Name.Default"];
+        _own = Designs.GetAll();
+        _suggested = MenuDesign.Suggest($"{_book.Title} {_book.Dedication}", null);
+        _design = MenuDesign.Find(_book.Design, _own) ?? _suggested;
+        _elsewhere = _print.Recipes.Count(r => r.StepsElsewhere);
+    }
+}
