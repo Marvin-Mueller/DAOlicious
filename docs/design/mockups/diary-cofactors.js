@@ -1,4 +1,4 @@
-// Mock-up of the cofactor day marks (docs/plans/diary-cofactors.md). Not shipped code: it
+// Mock-up of the cofactor day marks (docs/features/day-marks.md). Not shipped code: it
 // rewrites the live diary page in the browser so the mock-up uses the real tokens and components.
 // Render: start the app with demo data (skill check-ui), log a meal on /diary, open it at
 // 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright

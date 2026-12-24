@@ -1,5 +1,8 @@
 /* Product scanner on the shopping list (ADR 0032): the camera viewport (.scan-view, a design-system building block that later
    camera uses such as the pantry scan reuse), the number field and the answer card. */
+/* The answers checked before and an error message make the sheet taller than the phone. */
+.scan { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+
 .scan-view {
     position: relative;
     overflow: hidden;
