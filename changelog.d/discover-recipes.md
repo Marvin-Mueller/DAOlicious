@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: / new-finds
+spot: / recipes-title
 ---
 
 ## en

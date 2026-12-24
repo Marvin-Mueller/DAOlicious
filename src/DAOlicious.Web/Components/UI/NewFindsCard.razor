@@ -1,12 +1,12 @@
 @using DAOlicious.Web.Recipes
 @inject NewFinds Finds
 
-@* "New for you" on the recipe list (docs/features/discover.md): what the nightly search found and
+@* "New finds" on the recipe list (docs/features/discover.md): what the nightly search found and
    suits today's party. Title, source and traffic light only; a tap imports the recipe and opens
    it. Same paper card and rows as the Today card. Hidden when nothing fits. *@
 @if (_finds.Count > 0)
 {
-    <section class="today-card" aria-labelledby="new-finds-heading" data-testid="new-finds" data-tour="new-finds">
+    <section class="today-card" aria-labelledby="new-finds-heading" data-testid="new-finds">
         <h2 id="new-finds-heading" class="today-card__title"><Icon Name="sparkle" />@T["Finds.Title"]</h2>
         <ul class="list today-card__list">
             @foreach (var (find, verdict) in _finds)

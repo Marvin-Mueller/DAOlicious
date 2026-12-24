@@ -1,8 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Guests;
-using DAOlicious.Web.Household;
-using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -11,12 +9,10 @@ namespace DAOlicious.Web.Planning;
 
 /// <summary>
 /// Puts the printable menu together (docs/features/menu-booklet.md) from the stored plan, recipes and flags: each
-/// cooking is evaluated for the people who eat it with the runtime rule only, like the recipe
-/// page. Never asks for a written version, it only prints an accepted one.
+/// cooking is evaluated for the people who eat it (<see cref="PaperRecipes"/>).
 /// </summary>
 public sealed class MenuBookletBuilder(
-    MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences, RecipeExtrasStore extras,
-    IImportJobScheduler jobs, DraftReading reading, IServiceProvider services)
+    MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences, RecipeExtrasStore extras, PaperRecipes paper)
 {
     /// <summary>Builds the menu of <paramref name="range"/> in the reader's language.</summary>
     public MenuBooklet Build(MenuRange range, IRecipeQuery recipes, ContentLanguage? language)
@@ -39,7 +35,7 @@ public sealed class MenuBookletBuilder(
             .ToList();
 
         var cookings = CookOnce.Cookings(dishes.Select(d => d.Meal), all);
-        var printed = new List<MenuRecipe>();
+        var printed = new List<MenuCooking>();
         var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
         var seen = new Dictionary<(string, string, int, bool, bool, int), int>();
         foreach (var cooking in cookings)
@@ -55,12 +51,13 @@ public sealed class MenuBookletBuilder(
             var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater, times);
             if (!seen.TryGetValue(key, out var number))
             {
-                if (Recipe(printed.Count + 1, dishes.First(d => d.Meal.Id == cooking.Meal.Id), table, portions, recipes, language) is not { } recipe)
+                var first = dishes.First(d => d.Meal.Id == cooking.Meal.Id);
+                if (paper.Print(printed.Count + 1, cooking.Meal.RecipeId, first.Image, table.Party, table.Weights, portions, recipes, language) is not { } recipe)
                 {
                     continue;
                 }
 
-                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater, Times = recipe.Portions is null ? times : 1 });
+                printed.Add(new MenuCooking(first, recipe with { Stored = stored, EatenLater = eatenLater, Times = recipe.Portions is null ? times : 1 }));
                 seen[key] = number = recipe.Number;
             }
 
@@ -112,27 +109,6 @@ public sealed class MenuBookletBuilder(
                 ? own
                 : new ActiveAudience(string.Join(',', people.Select(p => p.Id)), TextRef.List(people.Select(p => p.Name)), people, null, false),
             [.. eaters.Select(g => PortionFactors.Default.For(g.First()) * g.Count())]);
-    }
-
-    private MenuRecipe? Recipe(int number, MenuDish dish, Table table, int portions, IRecipeQuery recipes, ContentLanguage? language)
-    {
-        var id = dish.Meal.RecipeId;
-        var party = table.Party;
-        if (recipes.GetById(id, language)?.EvaluatedFor(party.Settings) is not { } recipe)
-        {
-            return null;
-        }
-
-        var servings = extras.Get(id).Servings ?? recipe.Servings;
-        var factor = Portions.Factor(servings, portions);
-        var adapted = AdaptedRecipe.For(SplitLines.WithoutPicked(recipe, party.People, party.Guests), factor);
-        var written = adapted is not null
-            && RecipeVariantEndpoints.StateFor(id, recipes, extras, party, jobs, reading, services.CurrentHousehold().Id) is { } state
-                ? RecipeVariantEndpoints.AcceptedVersion(state, id, recipes, party)
-                : null;
-        return new MenuRecipe(
-            number, dish, recipe, written, adapted, party, SplitLines.Picked(recipe, party.People, party.Guests, table.Weights, portions),
-            servings is null ? null : portions, factor);
     }
 
     private IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Shopping(

@@ -107,6 +107,7 @@ Briefly, with a reason.
 - [0088 Native frame around shared content in the app](0088-native-frame-around-shared-content.md)
 - [0089 Instant by default: answer on the device, confirm with the server](0089-instant-by-default.md)
 - [0094 New recipes are found at night, from portals that do not forbid it](0094-discover-recipes-at-night.md)
+- [0093 QR codes on paper come from a library (QRCoder)](0093-qr-codes-from-a-library.md)
 
 ## Numbers moved out (2026-12-08)
 

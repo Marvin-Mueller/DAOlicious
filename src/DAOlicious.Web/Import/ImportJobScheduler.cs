@@ -22,6 +22,8 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         new UnboundedChannelOptions { SingleReader = true });
     /// <summary>Holds the one turn while no ingest process runs (<see cref="TakeTurnAsync"/>).</summary>
     private readonly Channel<bool> _turn = Channel.CreateBounded<bool>(1);
+    /// <summary>Stops the running job that gives way (<see cref="RunGivingWayAsync"/>); null = none does.</summary>
+    private CancellationTokenSource? _givesWay;
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -56,6 +58,41 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         _ = await _turn.Reader.ReadAsync(ct).ConfigureAwait(false);
         return new Turn(() => _turn.Writer.TryWrite(true));
     }
+
+    /// <summary>
+    /// Runs <paramref name="work"/>, which nobody waits for, and stops it as soon as a job is queued
+    /// that somebody does wait for. Only for work that can be stopped anywhere and goes on later.
+    /// </summary>
+    public async Task<ImportOutcome> RunGivingWayAsync(Func<CancellationToken, Task<ImportOutcome>> work, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        lock (_gate)
+        {
+            _givesWay = stop;
+            if (_pending.Exists(id => SomebodyWaitsFor(_jobs[id])))
+            {
+                _ = stop.CancelAsync();
+            }
+        }
+
+        try
+        {
+            return await work(stop.Token).ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _givesWay = null;
+            }
+        }
+    }
+
+    /// <summary>Not the app's own upkeep: the re-rating after a start, what homemade links change, the search.</summary>
+    private static bool SomebodyWaitsFor(ImportJob job) =>
+        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover)
+        && job is not { Kind: ImportJobKind.Homemade, Ingredient: null };
 
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)
@@ -329,6 +366,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler
             _completions[job.Id] = new TaskCompletionSource<ImportJob>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
             _pending.Add(job.Id);
+            if (SomebodyWaitsFor(job))
+            {
+                _ = _givesWay?.CancelAsync();
+            }
         }
 
         // Unbounded channel: TryWrite only fails after Complete(), which we never call.

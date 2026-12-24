@@ -112,6 +112,37 @@ public sealed class DiscoverNightlyTests : IDisposable
         Assert.Equal(ImportJobState.Succeeded, _jobs.Find(job.Id)!.State);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ARunningSearch_GivesWayToAnImport_ButNotToUpkeep(bool queuedBefore)
+    {
+        if (queuedBefore)
+        {
+            _ = _jobs.EnqueueRecipe("https://example.org/r");
+        }
+
+        var search = _jobs.RunGivingWayAsync(UntilStopped, CancellationToken.None);
+        if (!queuedBefore)
+        {
+            _ = _jobs.EnqueueReevaluate();
+            _ = _jobs.EnqueueHomemadeRefresh(null);
+            await Task.Delay(100);
+            Assert.False(search.IsCompleted);
+            _ = _jobs.EnqueueRecipe("https://example.org/r");
+        }
+
+        Assert.False((await search.WaitAsync(TimeSpan.FromSeconds(10))).IsSuccess);
+        // The next import finds nothing to stop.
+        _ = _jobs.EnqueueRecipe("https://example.org/other");
+    }
+
+    private static async Task<ImportOutcome> UntilStopped(CancellationToken stop)
+    {
+        await Task.Delay(Timeout.Infinite, stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        return ImportOutcome.Failed(new TextRef("Import.Error.Cancelled"));
+    }
+
     [Fact]
     public void TheProcess_GetsTheDayAsIsoDate()
     {

@@ -33,9 +33,12 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
 3. **A table of its own**, not recipes with a mark: every reader of `recipes` would otherwise have
    to know about recipes nobody has.
 4. **Rated at ingest, compared at runtime** like every recipe (ADR 0001). A tap runs the normal
-   import, which rates again with the rules of that day.
+   import, which rates again with the rules of that day. The search rates with the heuristic only:
+   the tie-breaker for borderline roles would send the portal's whole text to Claude and cost money
+   every night, for recipes nobody asked for.
 5. **In the import queue**, one job at a time (ADR 0003): the search never runs next to an import.
-   An import started meanwhile waits for it, a minute or two.
+   It takes two minutes at best, several with a slow portal, so it gives way: a job somebody waits
+   for stops it at once. Each page is stored when it is rated, and the next try goes on from there.
 6. **The machine is not kept awake for it.** It sleeps without requests; a night it slept through
    is made up for when it next wakes.
 7. **Off by default** (`Daolicious:Ingest:DiscoverRecipes`), on in `fly.toml`: whoever runs their

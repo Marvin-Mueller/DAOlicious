@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Recipes;
 public sealed record NewFind(Discovery Find, Verdict Verdict);
 
 /// <summary>
-/// "New for you" on the recipe list (ADR 0094): which finds suit the party. Compares stored flags
+/// "New finds" on the recipe list (ADR 0094): which finds suit the party. Compares stored flags
 /// with the people's settings only, like every recipe. A find that is unchecked, holds something
 /// somebody dislikes, or is a recipe of the household already is left out.
 /// </summary>

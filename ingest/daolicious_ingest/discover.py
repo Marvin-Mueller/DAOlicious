@@ -32,7 +32,6 @@ from datetime import date, timedelta
 from typing import Any
 
 from daolicious_ingest import discover_store
-from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.page_backfill import is_transient
 from daolicious_ingest.recipe_build import build_recipe_dict
@@ -232,7 +231,6 @@ def discover(
     *,
     net: Net | None = None,
     score_many: ScoreMany = score_recipes,
-    classifier: RoleClassifier | None = None,
 ) -> int:
     """Read and rate tonight's recipes; returns how many were stored (0 when *day* is done).
 
@@ -245,7 +243,9 @@ def discover(
         return 0
 
     def rate_and_store(portal: Portal, url: str, page: dict[str, Any]) -> None:
-        recipe = build_recipe_dict(url, recipe_id_for_url(url), page, classifier)
+        # No tie-breaker for the roles: it would send the portal's text to a paid service, for a
+        # recipe nobody asked for.
+        recipe = build_recipe_dict(url, recipe_id_for_url(url), page)
         rated = score_many([recipe])[0]
         discover_store.store(conn, portal.name, {**rated, "id": recipe["id"]}, day)
 
@@ -266,7 +266,7 @@ def main() -> None:
     try:
         create_schema(conn)
         conn.commit()
-        found = discover(conn, args.day.isoformat(), classifier=default_role_classifier(args.db))
+        found = discover(conn, args.day.isoformat())
     finally:
         conn.close()
     print(f"Discovered: {found}")

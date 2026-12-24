@@ -78,6 +78,7 @@ thread's last PR is merged; the idea agent then drops what the thread already di
 the slug out of this list for the rest.
 
 - `discover-recipes`: new recipes found at night ([features/discover.md](../features/discover.md)).
+- `printed-cookbook`: the favourites as a printed book (`/cookbook`, `docs/features/printed-cookbook.md`).
 
 ## Core track (about 70 % of the feature work)
 

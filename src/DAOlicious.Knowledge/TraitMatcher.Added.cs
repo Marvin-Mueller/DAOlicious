@@ -34,13 +34,16 @@ public sealed partial class TraitMatcher
     internal static IEnumerable<AddedFood> AddedOutsideName(string name, string line)
     {
         var (content, _, hasOptional) = FromFirstExclusion(line);
-        var known = $" {Fold(name)} ";
         return AdditionRegex().Matches(content)
             .Select(m => (Text: m.Groups["food"].Value, Optional: m.Groups["optional"].Success))
             .Concat(hasOptional ? BareAdditionRegex().Matches(content).Select(m => (Text: m.Groups["food"].Value, Optional: true)) : [])
             .SelectMany(a => ListWordRegex.Split(a.Text).Select(food => new AddedFood(food.Trim(), a.Optional)))
-            .Where(a => Fold(a.Name) is { Length: > 0 } food && !known.Contains($" {food} ", StringComparison.Ordinal));
+            .Where(a => a.Name.Length > 0 && !IsInName(name, a.Name));
     }
+
+    /// <summary>Whether a name already says a food, as whole words.</summary>
+    internal static bool IsInName(string name, string food) =>
+        $" {Fold(name)} ".Contains($" {Fold(food)} ", StringComparison.Ordinal);
 
     /// <summary>The foods a text joins with a word or sign: "tomaten mit reis", "tomaten auf reis", "tomaten + reis".</summary>
     internal static IReadOnlyList<string> FoodsJoinedIn(string text) =>

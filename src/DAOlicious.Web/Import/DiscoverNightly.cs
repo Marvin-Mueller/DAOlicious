@@ -20,7 +20,7 @@ public sealed partial class DiscoverNightly(
     /// <summary>From this local hour on, when nobody cooks and the portal is quiet.</summary>
     internal const int FromHour = 3;
 
-    /// <summary>Tries per day: a portal out of reach is left alone after that.</summary>
+    /// <summary>Tries per day: a portal out of reach is left alone after that. A search that gave way to an import counts too.</summary>
     internal const int MaxTries = 3;
 
     /// <summary>Time between two tries.</summary>

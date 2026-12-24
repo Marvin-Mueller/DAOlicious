@@ -1,0 +1,35 @@
+@using DAOlicious.Web.Cookbooks
+
+@* Which favourites are in the printed cookbook (docs/features/printed-cookbook.md): all of them until one is unticked. *@
+<div id="@SheetId" popover class="sheet" aria-labelledby="cookbook-recipes-title">
+    <div class="sheet__head">
+        <h2 id="cookbook-recipes-title" class="sheet__title">@T["Nav.Recipes"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <form method="post" data-enhance data-close-sheet action="@CookbookEndpoints.RecipesPath" class="form">
+        <AntiforgeryToken />
+        @foreach (var chapter in Choices.GroupBy(c => c.Chapter))
+        {
+            <fieldset class="cookbook-pick">
+                <legend class="field__label">@CookbookText.Chapter(chapter.Key, T)</legend>
+                @foreach (var choice in chapter)
+                {
+                    <label class="cookbook-pick__row">
+                        <input type="checkbox" name="@CookbookEndpoints.RecipeField" value="@choice.Id" checked="@choice.Included" />
+                        <span>@choice.Title</span>
+                    </label>
+                    <input type="hidden" name="@CookbookEndpoints.ListedField" value="@choice.Id" />
+                }
+            </fieldset>
+        }
+        <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+    </form>
+</div>
+
+@code {
+    /// <summary>Id of the sheet, for the button that opens it.</summary>
+    public const string SheetId = "cookbook-recipes";
+
+    /// <summary>Every favourite.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<CookbookChoice> Choices { get; set; } = [];
+}
