@@ -289,6 +289,36 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
         Assert.DoesNotContain(AudienceResolver.CookieName, string.Concat(resp.Headers.TryGetValues("Set-Cookie", out var set) ? set : []), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("?today=1&returnUrl=%2F", true, false)] // a visitor for today
+    [InlineData("?today=1&returnUrl=%2F", false, true)] // no default group: everyone is the household
+    [InlineData("", true, true)] // added in the settings
+    public async Task NewPerson_StartsInTheHousehold_UnlessAddedForToday(string query, bool defaultGroup, bool expected)
+    {
+        if (defaultGroup)
+        {
+            _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId], isDefault: true);
+        }
+
+        var html = await Client.GetStringAsync(new Uri("/profile/person/new" + query, UriKind.Relative));
+
+        var household = HouseholdSwitch().Match(html).Value;
+        Assert.NotEmpty(household);
+        Assert.Equal(expected, household.Contains("checked", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task NewPerson_FromTodayFor_IsAtTheTable_ButNotInTheHousehold()
+    {
+        var home = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId], isDefault: true);
+
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: home.Id);
+
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
+        Assert.Contains(lena.Id, PartyCookie(resp), StringComparison.Ordinal);
+        Assert.Equal([ProfileStore.DefaultId], new GroupStore(_groups.FilePath).Default?.MemberIds);
+    }
+
     [Fact]
     public async Task NewPerson_FromTodayFor_NeverLeadsToAnotherSite()
     {
@@ -324,6 +354,9 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
 
     [System.Text.RegularExpressions.GeneratedRegex(@"<input type=""hidden"" name=""([^""]+)"" value=""([^""]*)""")]
     private static partial System.Text.RegularExpressions.Regex HiddenField();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"<input type=""checkbox""[^>]*name=""household""[^>]*>")]
+    private static partial System.Text.RegularExpressions.Regex HouseholdSwitch();
 
     /// <summary>Else the pages loaded ahead of a first visit are for other cookies and never open at once (wwwroot/sw.js).</summary>
     [Theory]

@@ -162,7 +162,9 @@ else
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
-        _inHousehold = _person is null || Groups.InHousehold(_person.Id);
+        // Someone added for today is mostly a visitor. Without a default group "everyone" is the household,
+        // and starting off would create that group on the first save.
+        _inHousehold = _person is null ? !(ForToday && Groups.Default is not null) : Groups.InHousehold(_person.Id);
         // Alone in the household: the only member of the default group, or the only person at all.
         _lastInHousehold = _person is not null
             && (Groups.Default is { } home ? home.MemberIds is [var only] && only == _person.Id : all.Count == 1);

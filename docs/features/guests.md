@@ -9,8 +9,9 @@ that suits everyone. What exists today:
 
 - "Today for" (ADR 0006) already takes guests: its stepper counts a guest for the amounts, and
   "+ Person" opens the person page for someone with an intolerance and puts them at today's
-  table. They are a normal `PersonProfile` in `profiles.json` that stays there for good. The
-  host types what the guest said, and nothing ever removes the guest again.
+  table. They are a normal `PersonProfile` in `profiles.json` that stays there for good, outside
+  the household unless the host turns that switch on. The host types what the guest said, and
+  nothing ever removes the guest again.
 - The week plan stores each dish with the party as a "Today for" key (`PlannedMeal.AudienceKey`);
   the verdict is computed when the week is shown (ADR 0001).
 - Unauthenticated pages exist in three forms, all with a random token of which only a
