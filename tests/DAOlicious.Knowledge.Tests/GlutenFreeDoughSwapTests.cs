@@ -18,6 +18,7 @@ public class GlutenFreeDoughSwapTests
     private const FoodTraits GrainOnly = FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans;
 
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+    private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
 
     [Theory]
     [InlineData("Pizzateig", "Glutenfreier Pizzateig", Pizza)]
@@ -25,6 +26,8 @@ public class GlutenFreeDoughSwapTests
     [InlineData("Pizzaboden", "Glutenfreier Pizzateig", Pizza)]
     [InlineData("Blätterteig", "Glutenfreier Blätterteig", QuarkPuff)]
     [InlineData("Butterblätterteig", "Glutenfreier Blätterteig", QuarkPuff)]
+    [InlineData("Pizzateigrolle", "Glutenfreier Pizzateig", Pizza)]
+    [InlineData("Blätterteigböden", "Glutenfreier Blätterteig", QuarkPuff)]
     [InlineData("Blätterteigplatten", "Glutenfreier Blätterteig", QuarkPuff)]
     [InlineData("Kuchenteig", "Glutenfreier Kuchenteig", Tart)]
     [InlineData("Butterkuchenteig", "Glutenfreier Kuchenteig", Tart)]
@@ -40,16 +43,21 @@ public class GlutenFreeDoughSwapTests
     [InlineData("Buttermürbeteig", Shortcrust)]
     [InlineData("Quicheteig", Shortcrust)]
     [InlineData("Tarteboden", Shortcrust)]
+    [InlineData("Mürbeteigboden", Shortcrust)]
     [InlineData("Hefeteig", Yeast)]
     [InlineData("Strudelteig", Strudel)]
     [InlineData("Strudelteigblätter", Strudel)]
     [InlineData("Filoteig", Strudel)]
     [InlineData("Yufkateig", Strudel)]
     [InlineData("Phyllo", Strudel)]
+    [InlineData("Phylloteigblätter", Strudel)]
+    [InlineData("Yufkateigblätter", Strudel)]
+    [InlineData("Fillo Teig", Strudel)]
+    [InlineData("Hefeteigrolle", Yeast)]
     public void DoughHardlySoldGlutenFree_IsMadeAtHome(string ingredient, string expected)
     {
-        Assert.Equal(expected, Choose(ingredient, FoodTraits.Gluten));
-        Assert.Equal(expected, Choose(ingredient, GrainOnly));
+        Assert.Equal(expected, Choose(ingredient, FoodTraits.Gluten | FoodTraits.Fructans));
+        Assert.Equal(expected + WithoutStarch, Choose(ingredient, GrainOnly));
     }
 
     /// <summary>The joined word had no entry, so these lines named no gluten at all.</summary>
@@ -60,7 +68,7 @@ public class GlutenFreeDoughSwapTests
     [InlineData("Filo")]
     public void WordMadeWithADough_NamesTheWheat(string ingredient)
     {
-        var contains = TraitMatcher.LoadEmbedded().Match(ingredient).Contains;
+        var contains = Matcher.Match(ingredient).Contains;
 
         Assert.True(contains.HasFlag(GrainOnly), ingredient);
     }
@@ -72,17 +80,49 @@ public class GlutenFreeDoughSwapTests
         Assert.Contains(Kb.FindAll("Blätterteig", "1 Blätterteig", CookingContext.Any), s => s.ToDisplay == QuarkPuff);
     }
 
-    [Theory]
-    [InlineData("Glutenfreier Blätterteig")]
-    [InlineData("Pizzateig, glutenfrei")]
-    [InlineData("Kuchenteig (glutenfrei)")]
-    public void DoughLabelledGlutenFree_LeavesWheatAndFructansToTheLabel(string line)
-    {
-        var match = TraitMatcher.LoadEmbedded().Match(line);
+    public static TheoryData<string> DoughNames =>
+    [
+        "Pizzateig", "Pizza-Teig", "Pizza Teig", "Pizzateige", "Pizzateigrolle", "Pizzateigboden",
+        "Blätterteig", "Blätterteigplatten", "Blätterteigblätter", "Blätterteigscheiben", "Blätterteigquadrate", "Blätterteigrolle",
+        "Blätterteigtaschen", "Blätterteigböden", "Butterblätterteig", "Butter-Blätterteig",
+        "Kuchenteig", "Butterkuchenteig", "Mürbeteig", "Buttermürbeteig", "Mürbeteigboden", "Quicheteig", "Quiche-Teig", "Tarteboden",
+        "Hefeteig", "Hefeteigrolle", "Strudelteig", "Strudelteigblätter", "Strudelblätter", "Filo", "Filoteig", "Filoteigblätter",
+        "Filoblätter", "Fillo Teig", "Phyllo", "Phylloteig", "Phylloteigblätter", "Yufka", "Yufkateig", "Yufkateigblätter", "Nudelteig",
+    ];
 
-        Assert.False(match.Contains.HasFlag(FoodTraits.Gluten) || match.MayContain.HasFlag(FoodTraits.Gluten), line);
-        Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat | FoodTraits.Fructans), line);
+    [Theory]
+    [MemberData(nameof(DoughNames))]
+    public void DoughLabelledGlutenFree_LeavesWheatAndFructansToTheLabel(string dough)
+    {
+        string[] lines =
+        [
+            $"glutenfreier {dough}", $"glutenfreie {dough}", $"1 Rolle glutenfreien {dough}", $"{dough}, glutenfrei",
+            $"{dough} (glutenfrei)", $"{dough}, frisch, glutenfrei", $"{dough} ausgerollt (glutenfrei)",
+        ];
+        Assert.All(lines, line =>
+        {
+            var match = Matcher.Match(line);
+
+            Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Gluten), line);
+            Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat | FoodTraits.Fructans), line);
+        });
     }
+
+    /// <summary>Mixed at home there is no chicory fibre in it, the flour mix may still hold wheat starch.</summary>
+    [Theory]
+    [InlineData("Pizzateig aus glutenfreier Mehlmischung")]
+    [InlineData("Pizza-Teig mit glutenfreiem Mehl")]
+    public void DoughFromGlutenFreeFlour_LeavesOnlyTheWheatOpen(string line)
+    {
+        var may = Matcher.Match(line).MayContain;
+
+        Assert.True(may.HasFlag(FoodTraits.Wheat), line);
+        Assert.False(may.HasFlag(FoodTraits.Fructans), line);
+    }
+
+    [Fact]
+    public void DoughWithoutTheWord_IsNotReadAsGlutenFree() =>
+        Assert.False(Matcher.Match("Blätterteig").MayContain.HasFlag(FoodTraits.Buckwheat));
 
     private static string? Choose(string ingredient, FoodTraits avoid)
     {

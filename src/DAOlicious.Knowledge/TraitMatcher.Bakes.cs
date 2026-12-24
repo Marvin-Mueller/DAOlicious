@@ -289,7 +289,7 @@ public sealed partial class TraitMatcher
     private FoodTraits BakeMayOf((TraitEntry Entry, int End) match, string text, FoodTraits removed)
     {
         var (entry, end) = match;
-        var starch = StarchOf(entry, removed);
+        var starch = StarchOf(entry, removed) | GlutenFreeMayOf(entry, text, removed);
         return entry.Bake && IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
             ? starch | FoodTraits.Molluscs
             : starch;

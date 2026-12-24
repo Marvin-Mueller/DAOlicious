@@ -4423,7 +4423,7 @@
   },
   "Glutenfreier Kuchenteig": {
     "en": "Gluten-free tart dough",
-    "es": "Masa quebrada sin gluten"
+    "es": "Masa para tartas sin gluten"
   },
   "Kuchenteig aus glutenfreier Mehlmischung": {
     "en": "Tart dough made with a gluten-free flour mix",
@@ -4433,13 +4433,25 @@
     "en": "Shortcrust made with a gluten-free flour mix",
     "es": "Masa quebrada de mezcla de harinas sin gluten"
   },
+  "Mürbeteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Shortcrust made with a gluten-free flour mix without wheat starch",
+    "es": "Masa quebrada de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
   "Hefeteig aus glutenfreier Mehlmischung": {
     "en": "Yeast dough made with a gluten-free flour mix",
     "es": "Masa de levadura de mezcla de harinas sin gluten"
   },
+  "Hefeteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Yeast dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de levadura de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
   "Strudelteig aus glutenfreier Mehlmischung": {
     "en": "Strudel dough made with a gluten-free flour mix",
     "es": "Masa de strudel de mezcla de harinas sin gluten"
+  },
+  "Strudelteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Strudel dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de strudel de mezcla de harinas sin gluten y sin almidón de trigo"
   },
   "Als glutenfrei gekennzeichneter Teig oder Boden; weniger elastisch als gewohnt. Enthält oft Zichorienfaser, manchmal Weizenstärke: bei FODMAP-Diät oder Weizenallergie besser selbst machen.": {
     "en": "Dough or base labelled gluten-free; less elastic than usual. Often contains chicory fibre, sometimes wheat starch: on a FODMAP diet or with a wheat allergy, better make it yourself.",
@@ -4473,9 +4485,17 @@
     "en": "Home-made with a gluten-free flour mix, best with psyllium husk; it is stickier and turns out denser. For a wheat allergy, use a mix without wheat starch.",
     "es": "Hecha en casa con mezcla de harinas sin gluten, mejor con cáscara de psilio; es más pegajosa y queda más compacta. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
   },
+  "Selbst gemacht mit glutenfreier Mehlmischung, am besten mit Flohsamenschalen; er klebt mehr und wird kompakter.": {
+    "en": "Home-made with a gluten-free flour mix, best with psyllium husk; it is stickier and turns out denser.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten, mejor con cáscara de psilio; es más pegajosa y queda más compacta."
+  },
   "Selbst gemacht: glutenfreie Mehlmischung, Öl, etwas Essig und warmes Wasser, gut geknetet und geruht. Er reisst leichter und wird dicker als gekaufte Blätter. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
     "en": "Home-made: gluten-free flour mix, oil, a little vinegar and warm water, kneaded well and rested. It tears more easily and turns out thicker than bought sheets. For a wheat allergy, use a mix without wheat starch.",
     "es": "Hecha en casa: mezcla de harinas sin gluten, aceite, un poco de vinagre y agua templada, bien amasada y reposada. Se rompe antes y queda más gruesa que las láminas compradas. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Selbst gemacht: glutenfreie Mehlmischung, Öl, etwas Essig und warmes Wasser, gut geknetet und geruht. Er reisst leichter und wird dicker als gekaufte Blätter.": {
+    "en": "Home-made: gluten-free flour mix, oil, a little vinegar and warm water, kneaded well and rested. It tears more easily and turns out thicker than bought sheets.",
+    "es": "Hecha en casa: mezcla de harinas sin gluten, aceite, un poco de vinagre y agua templada, bien amasada y reposada. Se rompe antes y queda más gruesa que las láminas compradas."
   },
   "Selbst gemacht mit Hefe und glutenfreier Mehlmischung, am besten mit Flohsamenschalen. Er klebt mehr und lässt sich nicht ziehen: auf dem Blech flach drücken.": {
     "en": "Home-made with yeast and a gluten-free flour mix, best with psyllium husk. It is stickier and cannot be stretched: press it flat on the tray.",
