@@ -259,10 +259,10 @@ public class FishHistamineTests
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
 
     [Theory]
-    [InlineData("Tofu")]
-    [InlineData("Auberginen")]
-    public void PlantCuredLikeSalmon_IsNeverMilderThanThePlant(string plant) =>
-        Assert.Equal(Kb.LookupProfile(plant, plant)?.Histamine.Class, Kb.LookupProfile($"{plant}-Gravlax", $"{plant}-Gravlax")?.Histamine.Class);
+    [InlineData("Karotten-Gravlax - Senf")]
+    [InlineData("Karotten-Gravlax mit Makrele")]
+    public void PlantCuredLikeSalmon_DoesNotHideTheWarningOfTheRest(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
 
     [Theory]
     [InlineData("ungebeizter Lachs")]

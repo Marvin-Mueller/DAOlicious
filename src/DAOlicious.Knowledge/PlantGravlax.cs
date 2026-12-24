@@ -14,8 +14,8 @@ internal static partial class PlantGravlax
     /// <summary>The text with every such food in its one spelling.</summary>
     public static string Respell(string text) => Name().Replace(text, "${plant} gravlaxart");
 
-    /// <summary>The plant such a food is made of; null when the text names none.</summary>
-    public static string? PlantOf(string text) => Name().Match(text) is { Success: true } m ? m.Groups["plant"].Value : null;
+    /// <summary>The text with the plant alone ("eingelegte Karotten-Gravlax" → "eingelegte Karotten"); null when it names none.</summary>
+    public static string? AsPlant(string text) => Name().IsMatch(text) ? Name().Replace(text, "${plant}") : null;
 
     [GeneratedRegex(
         @"(?<![\p{L}\u002D\u2010\u2011])(?<plant>karotten?|m(?:ö|oe)hren?|r(?:ü|ue)e?bli|tofu|tempeh|seitan|kohlrabi|auberginen?|wassermelonen?)[\u002D\u2010\u2011]?" +

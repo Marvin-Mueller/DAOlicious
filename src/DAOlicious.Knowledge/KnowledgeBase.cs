@@ -165,7 +165,7 @@ public sealed partial class KnowledgeBase(
                     ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
                     ?? (contains.HasFlag(FoodTraits.Fish) ? HistamineOfFish(food) : null)
                     ?? (contains.HasFlag(FoodTraits.Meat) ? sighi.HistamineOfKeptMeat(FoodInMedium.WithoutJoinedStates(food)) : null)
-                    ?? (PlantGravlax.PlantOf(food) is { } plant ? HistamineOfCuredPlant(plant) : HistamineOfPart(food, contains))
+                    ?? (PlantGravlax.AsPlant(food) is { } plant ? HistamineOfCuredPlant(plant, contains) : HistamineOfPart(food, contains))
                     ?? HistamineOfMustardSauce(food, contains));
     }
 
