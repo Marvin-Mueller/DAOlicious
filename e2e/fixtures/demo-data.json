@@ -67,6 +67,7 @@
      "lactose": "None",
      "suggested_substitution": null,
      "contains": [
+      "LtpFoods",
       "Nightshades",
       "GrassPollenFoods"
      ],
@@ -236,6 +237,7 @@
       "Lentil",
       "Chickpea",
       "Bean",
+      "LtpFoods",
       "Legumes",
       "Nightshades",
       "BirchPollenFoods",
@@ -1488,6 +1490,7 @@
      "lactose": "None",
      "suggested_substitution": null,
      "contains": [
+      "LtpFoods",
       "Nightshades",
       "GrassPollenFoods"
      ],

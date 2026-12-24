@@ -2814,3 +2814,67 @@ Molluscs heuschrecke
 ## deliberate: Shellac is a coating of the industry on nuts, sweets and coffee beans; nobody adds it in a kitchen, so there is nothing to swap.
 Insects schellack
 Insects shellac
+
+## open: No substitute fixes LtpFoods for these entries yet: the closest swap of a fruit is another one of the rose family.
+LtpFoods aepfel
+LtpFoods apfel
+LtpFoods apfel schnecke
+LtpFoods apfeldicksaft
+LtpFoods apfelschnecke
+LtpFoods aprikose
+LtpFoods aprikosen getrocknet
+LtpFoods backpflaume
+LtpFoods beeren mischung
+LtpFoods beeren mix
+LtpFoods beerenmischung
+LtpFoods beerenmix
+LtpFoods birne
+LtpFoods birnel
+LtpFoods birnendicksaft
+LtpFoods brombeere
+LtpFoods butterbirne
+LtpFoods caviar de tomate
+LtpFoods datteltomate
+LtpFoods doerrpflaume
+LtpFoods donut pfirsich
+LtpFoods donutpfirsich
+LtpFoods eierpflaume
+LtpFoods erdbeer
+LtpFoods fleischtomate
+LtpFoods gemischte beeren
+LtpFoods getrocknete aprikose
+LtpFoods getrocknete pflaume
+LtpFoods getrocknete pflaumen
+LtpFoods golden delicious
+LtpFoods hagebutte
+LtpFoods himbeer
+LtpFoods ketchup
+LtpFoods kirschtomate
+LtpFoods marille
+LtpFoods mehlbirne
+LtpFoods mehlbirnen
+LtpFoods nektarine
+LtpFoods peperonata
+LtpFoods pfirsich
+LtpFoods pflaume
+LtpFoods pflaumen getrocknet
+LtpFoods pflaumentomate
+LtpFoods pico de gallo
+LtpFoods pomodor
+LtpFoods quitte
+LtpFoods schattenmorelle
+LtpFoods softaprikose
+LtpFoods speckbirne
+LtpFoods speckbirnen
+LtpFoods suessmost
+LtpFoods tomatenmark
+LtpFoods tonkatsu dip
+LtpFoods tonkatsu sauce
+LtpFoods tonkatsu sosse
+LtpFoods tonkatsudip
+LtpFoods tonkatsusauce
+LtpFoods tonkatsusosse
+LtpFoods trockenaprikose
+LtpFoods trockenpflaume
+LtpFoods weichsel
+LtpFoods zwetsch

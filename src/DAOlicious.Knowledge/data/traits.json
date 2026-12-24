@@ -3666,8 +3666,8 @@
     // Without an entry "Kirsch|wein" reads as "Kir|schwein" and counts as pork.
     { "key": "kirschwein",  "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates", "Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"],
       "alternatives": [
-        { "toDisplay": "Traubensaft", "toCanonical": "traubensaft", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Fructose", "Sorbitol", "BirchPollenFoods", "Histamine"], "note": "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden." },
-        { "toDisplay": "Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates", "Fructose", "Sorbitol"], "note": "Gibt der Sauce Flüssigkeit und Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Traubensaft", "toCanonical": "traubensaft", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Fructose", "Sorbitol", "BirchPollenFoods", "Histamine", "LtpFoods"], "note": "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden." },
+        { "toDisplay": "Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates", "Fructose", "Sorbitol", "LtpFoods"], "note": "Gibt der Sauce Flüssigkeit und Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weinbrand",   "match": "part",   "contains": ["Alcohol"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
     { "key": "essig",       "match": "name",   "may": ["Sulphites"], "alternativesOf": "weinessig", "note": "Bare \"Essig\" may be wine vinegar" },

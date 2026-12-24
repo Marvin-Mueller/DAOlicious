@@ -161,7 +161,7 @@ public class KnowledgeBaseTests
     {
         var flag = FlagFor("2 EL Tomatenmark", "tomatenmark");
 
-        Assert.Equal(FoodTraits.Salicylates | FoodTraits.Nightshades | FoodTraits.GrassPollenFoods, flag.Contains);
+        Assert.Equal(FoodTraits.Salicylates | FoodTraits.Nightshades | FoodTraits.GrassPollenFoods | FoodTraits.LtpFoods, flag.Contains);
         Assert.Equal(FoodTraits.None, flag.MayContain);
     }
 
@@ -236,7 +236,7 @@ public class KnowledgeBaseTests
     {
         var own = Kb.LookupProfile("apfelmus", "Apfelmus")!;
 
-        Assert.Equal(FoodTraits.Fructose | FoodTraits.Sorbitol | FoodTraits.BirchPollenFoods, own.Contains);
+        Assert.Equal(FoodTraits.Fructose | FoodTraits.Sorbitol | FoodTraits.BirchPollenFoods | FoodTraits.LtpFoods, own.Contains);
     }
 
     [Fact]
