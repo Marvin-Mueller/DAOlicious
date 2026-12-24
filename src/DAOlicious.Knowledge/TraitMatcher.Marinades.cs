@@ -55,7 +55,8 @@ public sealed partial class TraitMatcher
     /// gluten of the marinade, "veganes Schnitzel, mariniert" loses the fish and "Pouletbrust mit marinierten
     /// Oliven" gets none of it.
     /// </summary>
-    private static List<(TraitEntry Entry, int End)> WithMarinade(List<(TraitEntry Entry, int End)> found, string text, int lineStart, List<int> segments)
+    private static List<(TraitEntry Entry, int End)> WithMarinade(
+        List<(TraitEntry Entry, int End)> found, string text, int lineStart, List<int> segments, List<PreparedSpan> prepared)
     {
         if (!MarinatedRegex().IsMatch(text) || OwnMarinadeRegex().IsMatch(text))
         {
@@ -63,17 +64,20 @@ public sealed partial class TraitMatcher
         }
 
         // The species rules compare entries by reference, so one food named twice stays one entry.
-        var marinated = found.Where(f => IsSoldMarinated(f.Entry) && !IsInSeasoning(f.End, text)
-                && IsMarinatedHere(f, found, text, lineStart, segments)).Select(f => f.Entry)
-            .Distinct<TraitEntry>(ReferenceEqualityComparer.Instance)
-            .ToDictionary<TraitEntry, TraitEntry, TraitEntry>(e => e, InMarinade, ReferenceEqualityComparer.Instance);
+        // What a "glutenfrei mariniert" takes from the marinade counts when no other word marinates the food as well.
+        var marinated = found.Where(f => IsSoldMarinated(f.Entry) && !IsInSeasoning(f.End, text))
+            .SelectMany(f => MarinatedHere(f, found, text, lineStart, segments)
+                .Select(word => (f.Entry, prepared.Find(p => p.Holds(word.Index + word.Length - 1)).Free)))
+            .GroupBy<(TraitEntry Entry, Freed Free), TraitEntry>(m => m.Entry, ReferenceEqualityComparer.Instance)
+            .ToDictionary<IGrouping<TraitEntry, (TraitEntry Entry, Freed Free)>, TraitEntry, TraitEntry>(
+                g => g.Key, g => InMarinade(g.Key, g.Select(m => m.Free).Aggregate((all, one) => all.And(one))), ReferenceEqualityComparer.Instance);
         return found.ConvertAll(f => (marinated.GetValueOrDefault(f.Entry, f.Entry), f.End));
     }
 
     /// <summary>Anchovies are in some marinades, but nobody marinates tofu in them.</summary>
-    private static TraitEntry InMarinade(TraitEntry entry)
+    private static TraitEntry InMarinade(TraitEntry entry, Freed free)
     {
-        var may = HoldsAnimal(entry) ? MarinadeMay | FoodTraits.Fish : MarinadeMay;
+        var may = (HoldsAnimal(entry) ? MarinadeMay | FoodTraits.Fish : MarinadeMay) & ~(free.Removes | free.Along);
         return entry with { MayContain = entry.MayContain | (may & ~entry.Contains), Marinade = may };
     }
 
@@ -82,10 +86,10 @@ public sealed partial class TraitMatcher
     /// stands alone in its part or only next to adjectives ("Pouletbrust, marinierte", "marinierte zarte und saftige Pouletbrust") may mean any
     /// food of the name or the line.
     /// </summary>
-    private static bool IsMarinatedHere(
+    private static IEnumerable<Match> MarinatedHere(
         (TraitEntry Entry, int End) food, List<(TraitEntry Entry, int End)> found, string text, int lineStart, List<int> segments)
     {
-        return MarinatedRegex().Matches(text).Any(IsSaidOfIt);
+        return MarinatedRegex().Matches(text).Where(IsSaidOfIt);
 
         bool IsSaidOfIt(Match word)
         {
@@ -118,8 +122,8 @@ public sealed partial class TraitMatcher
     private static bool IsAdjectiveWith(string ending, string word) =>
         ending is not ("" or "en") && word.EndsWith(ending, StringComparison.Ordinal);
 
-    /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade", "an Marinade"; not "unmariniert", "nicht mariniert" or "zum Marinieren".</summary>
-    [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?<inflected>e[nmrs]?)?(?![a-z])|(?<![a-z])(?:in|mit|an)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
+    /// <summary>"mariniert", "vormariniertes", "in Kräutermarinade", "an Marinade"; not "unmariniert", "nicht mariniert", "nicht in Marinade" or "zum Marinieren".</summary>
+    [GeneratedRegex(@"(?<![a-z])(?<!(?:nicht|un|kein|keine|keinen) )(?!un)[a-z]*mariniert(?<inflected>e[nmrs]?)?(?![a-z])|(?<![a-z])(?<!nicht )(?:in|mit|an)(?: [a-z]+){0,2} [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
     private static partial Regex MarinatedRegex();
 
     [GeneratedRegex(@"(?<![a-z])(?:selbst|selber|hausgemacht) mariniert(?:e[nmrs]?)?(?![a-z])|(?<![a-z])(?:selbst ?gemachte|hausgemachte|eigene)[nmrs]? [a-z]*marinade(?![a-z])", RegexOptions.CultureInvariant)]
