@@ -2378,7 +2378,7 @@
     // ======================= Nickel [NI] =======================
     // Foods low-nickel diets agree on. Soy, nuts, peanuts, lupin, oats, buckwheat and cocoa
     // carry "Nickel" in their own entries above, pulses in the legumes section below; here the rest. Content varies with soil and
-    // cookware, so only foods that are high in every source.
+    // cookware, so only foods that are high in every source, or named by most of them (sources.md, NI).
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI). Refined grain instead of whole grain.
     { "key": "vollkorn",    "match": "part",   "contains": ["Nickel"],
       "alternatives": [
