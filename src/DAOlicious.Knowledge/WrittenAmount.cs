@@ -21,9 +21,15 @@ internal static partial class WrittenAmount
         + "|dosen?|glas|glaser|becher|tassen?|packchen|pck|pkg|packung|beutel|scheiben?|handvoll|spritzer|schuss|tropfen)";
 
     /// <summary>A new part behind the food with up to two words of degree, but not "in dicke Scheiben".</summary>
-    private const string PartStart = @"(?:^[a-z-]+\s+|[,;(]\s*|\s[-–—]\s+)(?:(?!(?:in|fur|mittler[a-z]*)\b)[a-z]+\.?\s+){0,2}";
+    private const string PartStart = @"(?:^[a-z-]+\s+|[,;(]\s*|\s[-–—]\s+)(?:(?!(?:in|fur|nicht|mittler[a-z]*)\b)[a-z]+\.?\s+){0,2}";
 
     private const string PartEnd = @"\s*(?:[,;)]|$)";
+
+    /// <summary>"gehäuft", "gehäufter TL", "groß geraten": what may follow a size or degree before its part ends.</summary>
+    private const string SizeTail = $@"(?:\s+{Unit}\.?)?(?:\s+(?:(?:ab|be)?gemessen|bemessen|geraten|gewahlt|gefullt))?";
+
+    /// <summary>A number of these is a time, a length or a degree and no amount of food.</summary>
+    private const string NoAmount = @"(?:(?:cm|mm|sek|sekunden?|min|minuten?|std|stunden?|tage?n?|wochen?|monate?n?|grad|mal|x)\b|[°%])";
 
     /// <summary>One of <see cref="Number"/> or a small number as a word.</summary>
     private const string Count = $"(?:{Number}|(?:eine?[nrm]?|zwei|drei|vier|funf|sechs|acht)\\b)";
@@ -152,15 +158,15 @@ internal static partial class WrittenAmount
     [GeneratedRegex($@"(?<![a-z]|m\.-)(?:{Size}|{AtLeast}|gute[a-z]*\s+{Unit}|uber|mehr)(?![a-z])")]
     private static partial Regex Enlarged();
 
-    /// <summary>"Knoblauchzehe, groß", "TL Honig (gut gehäuft)", "Zehe Knoblauch, eher groß": the size and nothing else.</summary>
-    [GeneratedRegex($@"{PartStart}{Size}(?:\s+{Unit}\.?)?{PartEnd}")]
+    /// <summary>"Knoblauchzehe, groß", "TL Honig (gut gehäuft)", "Zehe Knoblauch, eher groß und gepresst": a size of the food itself.</summary>
+    [GeneratedRegex($@"(?:{PartStart}|\b(?:und|sowie)\s+){Size}{SizeTail}(?:{PartEnd}|\s+(?:und|sowie|u\.)\s)")]
     private static partial Regex SizeBehind();
 
-    [GeneratedRegex($@"{PartStart}{AtLeast}(?:\s+{Unit}\.?)?{PartEnd}")]
+    [GeneratedRegex($@"{PartStart}{AtLeast}{SizeTail}{PartEnd}")]
     private static partial Regex AtLeastBehind();
 
     /// <summary>"1 TL Honig (ca. 7 g)": the same amount in another unit.</summary>
-    [GeneratedRegex($@"\(\s*(?:(?:ca\.?|circa|etwa|rund|(?<each>a|je)|=)\s*)?(?<number>{Number})\s*(?<unit>{Unit})\.?\s*\)")]
+    [GeneratedRegex($@"\(\s*(?:(?:ca\.?|circa|etwa|rund|knapp|(?<each>a|je)|=)\s*)?(?<number>{Number})\s*(?<unit>{Unit})\.?\s*\)")]
     private static partial Regex SameAgain();
 
     /// <summary>
@@ -169,20 +175,26 @@ internal static partial class WrittenAmount
     /// pieces: ", in 4 Spalten", ", 2 cm gross".
     /// </summary>
     [GeneratedRegex(
-        $@"\+|\b(?:plus|mehr|nochmals?|zusatzlich|pro|je)\b|\b(?:{Number}|eine?|einen|halbe[rn]?|zwei|drei)\s*{Unit}\b"
-        + $@"|(?:[,;(&]|\b(?:und|sowie|oder)\b)\s*(?:etwas|wenig|{Number}\s*(?!(?:cm|mm|min|minuten?|std|stunden?|mal|x)\b)[a-z])")]
+        $@"\+|\b(?:plus|mehr|nochmals?|zusatzlich|pro|je(?!\s+nach\b)|extra\s+(?:zum|fur))\b|\b(?:{Number}|eine?|einen|halbe[rn]?|zwei|drei)\s*{Unit}\b"
+        + $@"|(?:[,;(&]|\b(?:und|sowie|oder)\b)\s*(?:etwas|wenig|{Number}\s*(?!{NoAmount})[a-z])")]
     private static partial Regex More();
 
-    /// <summary>A bare number at the end of a part: "(1-2)", ", 1-2", "(oder 2)", ", ggf. auch 2", but not "(Type 550)".</summary>
+    /// <summary>
+    /// Another number without a unit: "(1-2)", "(2x)", "(oder 2)", ", ggf. auch 2", "(bis zu 2 kleine)", but not
+    /// "(Type 550)" or ", bis zu 5 Tage haltbar". The number is atomic, or "15 Tage" would pass as "1".
+    /// </summary>
     [GeneratedRegex(
         $@"[,;(]\s*(?:(?:{MaybeWord}|ca\.?|circa|etwa)\s*)*{Number}\s*(?:[-–—]|bis|oder)\s*{Number}{PartEnd}"
-        + $@"|\b(?:{MaybeWord})\s*{Count}{PartEnd}")]
+        + $@"|[,;(]\s*{Count}\s*(?:x|mal){PartEnd}"
+        + $@"|\b(?:{MaybeWord}|je\s+nach\s+[a-z]+)\s*(?:(?:ca\.?|circa|etwa)\s*)?"
+        + $@"(?:{Count}{PartEnd}|(?>(?:{Number}|(?:zwei|drei|vier|funf|sechs|acht)\b)(?:\s*(?:[-–—]|bis|oder)\s*{Count})?)(?!\s*{NoAmount}))")]
     private static partial Regex MoreNumbers();
 
-    private const string MaybeWord = @"(?:oder|bis|auch|besser|lieber|eventuell)\b|(?:evtl|ggf|bzw)\b\.?";
+    private const string MaybeWord = 
+        @"(?:oder|bis(?:\s+zu)?|auch|gerne?|ruhig|besser|lieber|eventuell|vielleicht|knapp|maximal|hochstens)\b|(?:evtl|ggf|bzw|max)\b\.?";
 
-    /// <summary>"in 4 Stücke geschnitten" is the cut of the one amount, "in 2 EL Öl" an amount of another food.</summary>
-    [GeneratedRegex($@"\b(?:in|zu)\s+(?:(?:ca\.?|circa|etwa|je)\s+)?{Count}(?:\s*(?:[-–—]|bis|oder)\s*{Count})?\s*(?:[a-z]+\s+)?{Unit}\b")]
+    /// <summary>"in 4 Stücke geschnitten" is the cut of the one amount, "in 2 EL Öl" an amount of another food, "bis zu 2 TL" more of this one.</summary>
+    [GeneratedRegex($@"\b(?:in|(?<!\bbis\s+)zu)\s+(?:(?:ca\.?|circa|etwa|je)\s+)?{Count}(?:\s*(?:[-–—]|bis|oder)\s*{Count})?\s*(?:[a-z]+\s+)?{Unit}\b")]
     private static partial Regex Cut();
 
     [GeneratedRegex(@"\([^()]*\)?")]
@@ -195,8 +207,8 @@ internal static partial class WrittenAmount
     [GeneratedRegex(@"^\W*je\b")]
     private static partial Regex Each();
 
-    /// <summary>"je 1 TL Honig für die Sauce und das Dressing", "für beide Saucen".</summary>
-    [GeneratedRegex($@"\b(?:fur|zu[mr]?|in|auf)\b(?:.*?(?:\b(?:und|sowie)\b|[&+/,])|\s+(?:{Count}|beide|alle|jede))")]
+    /// <summary>"je 1 TL Honig für die Sauce und das Dressing", "für beide Saucen", "(Sauce und Dressing)".</summary>
+    [GeneratedRegex($@"\([^()]*(?:\b(?:und|sowie)\b|[&+/,])|\b(?:fur|zu[mr]?|in|auf)\b(?:.*?(?:\b(?:und|sowie)\b|[&+/,])|\s+(?:{Count}|beide|alle|jede))")]
     private static partial Regex SeveralPurposes();
 
     /// <summary>The first number in front of the food with its unit, if any.</summary>
