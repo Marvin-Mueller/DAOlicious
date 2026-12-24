@@ -33,7 +33,7 @@ public sealed partial class TraitMatcher
     private const string PurposeMore =
         @"(?:(?:etwas|noch|evtl\.?|eventuell|ggf\.?|ein\s+wenig|ein\s+bisschen)\s+)*mehr|f(?:ü|ue)rs?|zum|zur|nach"
         + @"|(?:die|das|den|dem)\s+(?:\w*form|\w*f(?:ö|oe)rmchen|\w*blech|arbeitsfl(?:ä|ae)che|arbeitsplatte"
-        + "|(?:brat)?pfanne|topf|(?:teig|rand|boden|tisch|grill|h(?:ä|ae)nde))|(?:back)?(?:blech|form|f(?:ö|oe)rmchen)"
+        + "|(?:brat)?pfanne|topf|(?:teig|kuchen|rand|boden|tisch|grill|h(?:ä|ae)nde))|(?:back)?(?:blech|form|f(?:ö|oe)rmchen)"
         + "|arbeitsfl(?:ä|ae)che|(?:brat)?pfanne|garnitur|garnierung|deko|dekoration|verzierung|belieben|geschmack"
         + "|bedarf|wunsch|gusto|lust|laune";
 

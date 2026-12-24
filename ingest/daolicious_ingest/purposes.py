@@ -33,7 +33,7 @@ _VERBS = (
 )
 _PLACE = (
     r"(?:\w*form|\w*f(?:ö|oe)rmchen|\w*blech|arbeitsfl(?:ä|ae)che|arbeitsplatte|(?:brat)?pfanne|topf"
-    r"|(?:teig|rand|boden|tisch|grill|h(?:ä|ae)nde))"
+    r"|(?:teig|kuchen|rand|boden|tisch|grill|h(?:ä|ae)nde))"
 )
 # "zum Braten und mehr", "zum Einfetten und für die Form", "nach Geschmack und Bedarf". A bare
 # "Teig" is a food, only "den Teig" is a place.
@@ -103,6 +103,9 @@ _AND_RE = re.compile(
 _WITH_AMOUNT_RE = re.compile(
     rf"\A({_BRACKETS})\s+mit(?={_AMOUNT})(?!\s+[\d.,]+\s*(?:%|prozent))", re.IGNORECASE
 )
+# Written the way the rating splits a line into its foods.
+_OR_RE = re.compile(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise)(?=\s)", re.IGNORECASE)
+_INCLUDING_RE = re.compile(rf"\A({_BRACKETS})\s+(?:inkl\.?|inklusive|samt)(?=\s)", re.IGNORECASE)
 
 
 def without_purpose_in_front_of_food(text: str) -> str:
@@ -112,7 +115,8 @@ def without_purpose_in_front_of_food(text: str) -> str:
     """
     while purpose := _PURPOSE_THEN_FOOD_RE.search(text):
         in_front = text[: purpose.start()]
-        behind = _WITH_AMOUNT_RE.sub(r"\1 und", text[purpose.end() :])
+        behind = _OR_RE.sub(r"\1 oder", text[purpose.end() :])
+        behind = _WITH_AMOUNT_RE.sub(r"\1 und", _INCLUDING_RE.sub(r"\1 mit", behind))
         if _LEFT_OUT_IN_FRONT_RE.search(in_front):
             behind = _AND_RE.sub(r"\1 mit", behind)
         text = in_front + behind
