@@ -43,6 +43,7 @@ from daolicious_ingest.lactose_free_notes import (
     with_note,
 )
 from daolicious_ingest.parts_of_a_food import PARTS_OF_A_FOOD
+from daolicious_ingest.share_notes import SHARE_OF_FRONT_RE, SHARE_RE
 
 _AND = " und "
 _MIN_FOODS = 2
@@ -111,21 +112,6 @@ _OTHERWISE_RE = re.compile(rf"\s*{OTHERWISE}\s+", re.IGNORECASE)
 _FROZEN_RE = re.compile(
     r"(?:tk|tiefkühl)(?:-?(?:ware|kost|produkte?))?|(?:tief)?gefroren\w*|tiefgekühlt\w*"
 )
-# "Schokolade, 70 % Kakao" says what its food holds; "35% Rahm" and "3,5%ige Milch" are foods.
-_NUMBER = r"\d+(?:[.,]\d+)?\s*"
-_SHARE = (
-    r"(?:(?:mindestens\s|maximal\s|(?:mind|min|max)\.)\s*)?"
-    rf"(?:(?:{_NUMBER}[-\u2013]\s*)?{_NUMBER})?%(?:ige[mnrs]?)?"
-)
-_HELD = (
-    r"(?:\w*(?:anteil|gehalt)|[kc]a[kc]ao(?:masse|bestandteile)?|(?:milch)?fett|f\.?\s*i\.?\s*tr?"
-    r"|trockenmasse|säure|frucht|alkohol|vol)\b"
-)
-_DRY_MATTER = r"(?:\s*(?:i\.\s*(?:d\.\s*)?T(?:r\b)?\.?|in\s+(?:der\s+)?Trockenmasse\b))?"
-#: The same as a pattern: "45 % Fett i. Tr.", "3,5 %", never the start of "3,5%ige Milch".
-SHARE_NOTE = rf"{_SHARE}(?!\w)(?:\s*{_HELD}\.?{_DRY_MATTER})?"
-_SHARE_OF_FRONT_RE = re.compile(rf"\s*{_SHARE}\s*{_HELD}", re.IGNORECASE)
-_SHARE_RE = re.compile(rf"\s*{_SHARE}(?:$|\s+(?!{_HELD}))", re.IGNORECASE)
 # As beer_names.py writes it. No unknown noun is a note on it: "1 Glas Helles, Mandelmus".
 _WRITTEN_OUT_BEER_RE = re.compile(r"\b(?:hell|dunkl)es bier$", re.IGNORECASE)
 # A bracketed alternative, carried the same way: "Zucchini (oder Tomaten), Zwiebeln".
@@ -280,7 +266,7 @@ class _Foods:
         said = LACTOSE_FREE_RE.fullmatch(marked.strip())
         marks = [said["free"]] if said else MARK_RE.findall(marked)
         unmarked = "" if said else MARK_RE.sub("", marked)
-        piece = _SHARE_RE.sub(" ", unmarked).strip()
+        piece = SHARE_RE.sub(" ", unmarked).strip()
         name = self._name_of(piece)
         foods = self._foods
         # "Erbsen frisch oder TK, Butter": behind the first food a bare state is a note.
@@ -299,7 +285,7 @@ class _Foods:
             self._add_food(piece)
         elif is_lactose_free_kind(name, self._name_of(foods[-1]), self._name_of):
             foods[-1] = piece
-        elif not _SHARE_OF_FRONT_RE.match(unmarked) and _names_a_food(
+        elif not SHARE_OF_FRONT_RE.match(unmarked) and _names_a_food(
             piece, name, foods[-1], self._name_of, has_capitals=self._has_capitals
         ):
             self._add_food(piece)
