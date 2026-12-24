@@ -12,8 +12,9 @@ Decision and reasons: [ADR 0038](../adr/0038-agent-key-for-cloud-checks.md).
 | `GET /`, recipes, `/week`, `/shopping`, `/profile`, `/diary`, `/eating-out`, help and news, and their forms | agent key | the **demo household** (made-up Alex and Sam, five demo recipes), read and write |
 | accounts, import, export, feedback, backups, API, Bring!, market search | agent key | 403 |
 
-The demo household is rebuilt about 20 s after every start (deploy, wake from a cold
-start); until then every page is 403 and only `/ops/status` works. What you change there
+The demo household is rebuilt from about 20 s after every start (deploy, wake from a cold
+start), later when an import runs first or memory is short; until then every page is 403 and
+only `/ops/status` works. What you change there
 is gone after the next restart. The real household is never reachable with the key.
 
 ## How to use it

@@ -81,11 +81,11 @@ re-read program code from disk (Fly metrics: `iowait` over 90 %, available memor
 20 MB). A suspend keeps that state, and Fly does not restart a machine for a failed health
 check. Two things now act before anyone has to:
 
-- Import jobs and the market search stop themselves when memory runs low (`MemoryGuard`,
-  ADR 0003); the setup of the demo household at a start is the one ingest process without a
-  guard. The Fly logs name what was stopped:
+- Import jobs, the market search and the setup of the demo household after a start stop
+  themselves when memory runs low (`MemoryGuard`, ADR 0003). The Fly logs name what was stopped:
   - `Import job … (<kind>) stopped: the machine was short of memory`
   - `Loading markets failed (stopped for low memory: True)`
+  - `Agent demo household not set up: stopped, the machine was short of memory (attempt … of 3)`
 - `deploy/watchdog.sh` ends an app that gave no answer for about a minute, and Fly starts the
   machine afresh. Each restart within the last hour doubles that wait, so a slow app is not
   restarted over and over.
