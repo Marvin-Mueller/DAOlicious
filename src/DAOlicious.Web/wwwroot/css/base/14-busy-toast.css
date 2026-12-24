@@ -1,0 +1,57 @@
+/* ==========================================================================
+   Calm interactions: no flicker, no double submits (see js/app.js)
+   ========================================================================== */
+/* Remaining full page loads (no JavaScript, external redirects) cross-fade instead of flashing. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+}
+/* Busy feedback only appears if the action takes noticeably long. */
+.btn[aria-busy="true"],
+[data-tap-kept] {
+    cursor: progress;
+    animation: busy-fade var(--dur) var(--ease) 300ms both;
+}
+@keyframes busy-fade { to { opacity: 0.6; } }
+
+/* Toast: feedback that floats above the tab bar and fades out (Notice Toast). */
+.notice--toast {
+    position: fixed;
+    z-index: var(--z-toast);
+    --toast-x: -50%;
+    inset: auto auto var(--tabbar-space) 50%; /* all four: as a popover (js/app.js) the browser sets them to 0 */
+    width: min(calc(100% - 2 * var(--gutter)), var(--content-max));
+    margin: 0;
+    transform: translateX(var(--toast-x));
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-float);
+    pointer-events: none;
+    animation:
+        toast-in var(--dur-slow) var(--ease) both,
+        toast-out var(--dur-slow) var(--ease) 3.5s forwards;
+}
+.notice--toast.notice--warn,
+.notice--toast.notice--error {
+    animation:
+        toast-in var(--dur-slow) var(--ease) both,
+        toast-out var(--dur-slow) var(--ease) 7s forwards;
+}
+/* A toast with an action (undo a delete) can be tapped, stays longer and holds while touched: css/calm-loading.css. */
+.notice__action .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
+/* Client-side errors (js/app.js) next to a button stay until the next successful page update. */
+.notice--client { margin-bottom: var(--space-3); }
+@keyframes toast-in { from { opacity: 0; transform: translate(var(--toast-x), var(--space-3)); } }
+@keyframes toast-out { to { opacity: 0; visibility: hidden; } }
+/* Desktop: no tab bar and a left-aligned content column, so the toast sits bottom right. */
+@media (min-width: 48rem) {
+    .notice--toast {
+        --toast-x: 0;
+        left: auto;
+        right: max(var(--space-6), calc((100vw - var(--page-max)) / 2 + var(--gutter)));
+        bottom: var(--space-6);
+        width: 22rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .notice.notice--toast { animation-name: none, toast-out; } /* also over the error and warning rule above */
+}

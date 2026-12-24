@@ -40,7 +40,7 @@
 
     /* Type roles (docs/design/README.md, "Type roles"), like Apple's text styles: one token
        sets weight, size, line height and face, used as `font` with the role token; there are no
-       other text sizes. Base elements take theirs in app.css (h1 title-1, h2 title-3, h3
+       other text sizes. Base elements take theirs in base/01-elements.css (h1 title-1, h2 title-3, h3
        headline, body, small footnote), so new markup needs no font rules. Display roles are Fraunces; letter-spacing for them is
        --tracking-display. Title sizes grow less than text at larger text sizes (large ones stay put),
        so they stay in order and above body text; everything else grows with it. */

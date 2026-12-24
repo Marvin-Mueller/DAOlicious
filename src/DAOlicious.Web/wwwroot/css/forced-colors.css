@@ -90,7 +90,7 @@
         .accent-picker__item[aria-current="page"] .accent-picker__swatch { outline-color: Highlight; }
 
         /* Focus: fields that show it as a glow, and rings on top of a chosen fill. Not the
-           page title Blazor focuses after a navigation (app.css). The offset stays with the
+           page title Blazor focuses after a navigation (base/01-elements.css). The offset stays with the
            component: rows in a clipped box draw their ring inside, or it would be cut off. */
         :focus-visible:not([tabindex="-1"]) {
             outline-width: 3px;

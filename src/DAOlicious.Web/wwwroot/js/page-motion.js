@@ -132,7 +132,7 @@
     // Back and forward: the browser would scroll the leaving page to the old spot before its
     // picture is taken (the photo jumps out of view, the page slides in the wrong place). So the
     // spot is kept here per path and restored once the page that comes back is in.
-    // Rows skipped far off screen (app.css, [data-skip-far]) only have an estimated height, so the
+    // Rows skipped far off screen (css/base/05-lists.css, [data-skip-far]) only have an estimated height, so the
     // same spot would show other rows on the way back: their heights are kept with the spot.
     // Blazor's patch drops them again (they are inline styles the server does not send), so every
     // load of the same page puts them back. Kept by row and not by position: a day can be gone
