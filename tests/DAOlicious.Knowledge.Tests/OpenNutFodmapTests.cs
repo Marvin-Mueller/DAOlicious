@@ -22,6 +22,8 @@ public class OpenNutFodmapTests
     [InlineData("nüsse ohne cashewkerne")]
     [InlineData("nussmischung ohne zwiebeln")]
     [InlineData("nüsse und mandeln")]
+    [InlineData("nuss-nougat-creme und nüsse")]
+    [InlineData("nüsse und krokant")]
     public void NutsWithoutAKind_MayBringFructansAndGos(string name)
     {
         var profile = Kb.LookupProfile(name, name)!;
@@ -51,6 +53,15 @@ public class OpenNutFodmapTests
         var match = TraitMatcher.LoadEmbedded().Match(name);
 
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & FoodTraits.Gos);
+    }
+
+    [Fact]
+    public void NutBeforeCroquant_StaysAnyNut()
+    {
+        var match = TraitMatcher.LoadEmbedded().Match("mandel-nuss-krokant");
+
+        Assert.True(match.Contains.HasFlag(FoodTraits.Almond));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Cashew));
     }
 
     /// <summary>The nuts leave with the "ohne", the fructans of the flour stay.</summary>

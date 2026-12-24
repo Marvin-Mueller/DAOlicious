@@ -24,7 +24,8 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// "Nüsse ohne Cashewkerne" may still be pistachios, "Nüsse ohne Cashewkerne und Pistazien" are neither, and
-    /// "Nussmischung ohne Zwiebeln" says nothing about its nuts.
+    /// "Nussmischung ohne Zwiebeln" says nothing about its nuts. "Nuss-Nougat" and "Nusskrokant" are nougat and
+    /// croquant, whose own entry decides.
     /// </summary>
     private static (FoodTraits Contains, FoodTraits May) WithOpenNutFodmaps(
         (FoodTraits Contains, FoodTraits May) line, List<(TraitEntry Entry, int End)> counted, string text)
@@ -34,13 +35,20 @@ public sealed partial class TraitMatcher
             return line;
         }
 
-        var open = counted.Where(f => NamesNoNut(f.Entry) && !IsAfterNamedNut(f, counted, text))
+        var open = counted.Where(f => NamesNoNut(f.Entry) && !IsAfterNamedNut(f, counted, text) && !NamesASweetWithoutFodmaps(f, counted, text))
             .Aggregate(FoodTraits.None, (all, f) => all | (f.Entry.MayContain & CashewFodmaps));
         return (line.Contains, line.May | (open & ~line.Contains));
     }
 
     internal static bool NamesNoNut(TraitEntry entry) =>
         entry.Contains.HasFlag(FoodTraits.TreeNuts) && (entry.Contains & TreeNutKinds.All) == FoodTraits.None;
+
+    private static bool NamesASweetWithoutFodmaps((TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> all, string text)
+    {
+        var next = match.End < text.Length && text[match.End] == ' ' ? match.End + 1 : match.End;
+        return all.Any(other => other.End - other.Entry.Key.Length == next
+            && NamesNoNut(other.Entry) && (other.Entry.MayContain & CashewFodmaps) == FoodTraits.None);
+    }
 
     private static bool IsAfterNamedNut((TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> all, string text)
     {

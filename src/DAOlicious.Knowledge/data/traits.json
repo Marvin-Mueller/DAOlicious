@@ -2249,11 +2249,6 @@
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "nussmischung","match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Fructans", "Gos", "Peanut"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Fructans", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
-    // Nougat and croquant are made with hazelnuts or almonds: no fructans or GOS. "prefix": "Haselnuss-Krokant" keeps the hazelnut.
-    { "key": "nussnougat",  "match": "prefix", "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Soy"], "alternativesOf": "nuss" },
-    { "key": "nuss nougat", "match": "prefix", "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Soy"], "alternativesOf": "nuss" },
-    { "key": "nusskrokant", "match": "prefix", "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Peanut"], "alternativesOf": "nuss" },
-    { "key": "nuss krokant", "match": "prefix", "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Peanut"], "alternativesOf": "nuss" },
     { "key": "studentenfutter", "match": "part", "contains": ["TreeNuts", "Fructose", "Nickel"], "may": ["Fructans", "Gos", "Peanut", "Sulphites"] },
     { "key": "haselnuss",   "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
       "alternatives": [
