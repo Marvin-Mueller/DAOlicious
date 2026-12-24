@@ -210,10 +210,17 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
                 return false;
             }
 
-            _file.Save(all);
+            _file.Save(WithHousehold(all));
             return true;
         }
     }
+
+    /// <summary>
+    /// When only visitors are left, they are the household from now on. The mark has to go with it,
+    /// or the next person who joins would push them out of "everyone" again.
+    /// </summary>
+    private static List<PersonProfile> WithHousehold(List<PersonProfile> people) =>
+        people.Any(p => p.Guest is null && !p.Visitor) ? people : [.. people.Select(p => p with { Visitor = false })];
 
     /// <summary>No dislikes are not written at all: profiles.json stays as before for most people.</summary>
     private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> dislikes) => dislikes.Count == 0 ? null : dislikes;
@@ -291,7 +298,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
             var removed = stored.Where(remove).Where(p => p.Guest is not null || stored.Count(o => o.Guest is null) > 1).ToList();
             if (removed.Count > 0)
             {
-                _file.Save([.. stored.Except(removed)]);
+                _file.Save(WithHousehold([.. stored.Except(removed)]));
             }
 
             return removed;

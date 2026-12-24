@@ -55,7 +55,7 @@ public static class ProfileEndpoints
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
 
-        _ = app.MapPost("/groups/save", (IFormCollection form, GroupStore groups, ProfileStore people) =>
+        _ = app.MapPost("/groups/save", (IFormCollection form, GroupStore groups, ProfileStore people, Household.HouseholdFolder household) =>
         {
             // Only existing people count; a group without members would silently mean "default".
             var known = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
@@ -70,11 +70,19 @@ public static class ProfileEndpoints
 
             // Back to where the group is listed: the household heads the overview, the others
             // have the page "Gruppen".
-            var saved = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
-            if (saved.IsDefault)
+            CookingGroup saved;
+            lock (household.Gate)
             {
-                // They stay in the household when this group is deleted one day.
-                members.ForEach(id => people.SetVisitor(id, visitor: false));
+                var stored = people.GetAll();
+                var before = stored.Where(p => groups.InHousehold(p.Id, stored)).Select(p => p.Id).ToList();
+                saved = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
+                if (saved.IsDefault)
+                {
+                    // Same meaning as the switch on the person page: whoever joins or leaves the household
+                    // here keeps that answer when this group is deleted one day.
+                    members.ForEach(id => people.SetVisitor(id, visitor: false));
+                    before.Except(members).ToList().ForEach(id => people.SetVisitor(id, visitor: true));
+                }
             }
 
             return Results.LocalRedirect(saved.IsDefault ? "/profile?group=1" : GroupsPath + "?saved=1");
@@ -118,6 +126,7 @@ public static class ProfileEndpoints
             PersonProfile saved;
             lock (household.Gate)
             {
+                var isNew = store.Find(form["id"].ToString()) is null;
                 saved = store.Save(
                     form["id"].ToString(), form["name"].ToString(), ToleratedAmounts.Keep(settings, settings.ToleratedUpTo),
                     Words(form, "dislikes"), ParseEnum<ListScore>(form["listScore"]), ParseEnum<AgeGroup>(form["ageGroup"]),
@@ -125,9 +134,12 @@ public static class ProfileEndpoints
                     IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null,
                     ParseEnum<Appetite>(form["appetite"]));
                 // The household switch on the person page (absent in older forms: membership stays).
-                if (IsChecked(form, "householdShown"))
+                // Only a real change sets the mark: people outside the default group from before it existed
+                // still count for "everyone", and saving an allergy must not end that (ADR 0006).
+                var member = IsChecked(form, "household");
+                if (IsChecked(form, "householdShown") && (isNew || member != groups.InHousehold(saved.Id, store.GetAll())))
                 {
-                    store.SetVisitor(saved.Id, !groups.SetInHousehold(saved.Id, IsChecked(form, "household")));
+                    store.SetVisitor(saved.Id, !groups.SetInHousehold(saved.Id, member));
                 }
             }
 

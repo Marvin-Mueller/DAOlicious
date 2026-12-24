@@ -66,15 +66,7 @@ public sealed partial class AudienceEndpointsTests
         Assert.Equal(round.Id, resolver.Resolve($"{LactoseOnly.Id},{lena.Id}").GroupId);
         Assert.Null(resolver.Resolve(LactoseOnly.Id).GroupId);
 
-        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var html = await client.GetStringAsync(new Uri($"/profile/group/{round.Id}", UriKind.Relative));
-        var token = HiddenField().Matches(html).First(m => m.Groups[1].Value == "__RequestVerificationToken").Groups[2].Value;
-        using var form = new FormUrlEncodedContent(
-        [
-            new("__RequestVerificationToken", token), new("id", round.Id), new("name", "Sonntag"),
-            new("member", LactoseOnly.Id), new("member", lena.Id), new("isDefault", "true"),
-        ]);
-        using var saved = await client.PostAsync(new Uri("/groups/save", UriKind.Relative), form);
+        await SaveGroup(round.Id, "Sonntag", isDefault: true, LactoseOnly.Id, lena.Id);
 
         Assert.False(People.Find(lena.Id)!.Visitor);
     }
@@ -105,6 +97,116 @@ public sealed partial class AudienceEndpointsTests
         var table = Table(resp);
         Assert.Contains(People.GetAll().Single(p => p.Name == "Lena").Id, table);
         Assert.DoesNotContain(guest!.Id, table);
+    }
+
+    [Fact]
+    public async Task SavingSomeoneOutsideTheDefaultGroup_WithoutTouchingTheSwitch_KeepsThemInEveryone()
+    {
+        // As stored before the mark existed: outside the group, but no visitor.
+        var kim = People.Save(null, "Kim", IntoleranceSettings.Default);
+        _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: true);
+
+        await SavePerson(kim.Id, household: false);
+        Assert.False(People.Find(kim.Id)!.Visitor);
+        Assert.Contains(kim.Id, Later(AudienceResolver.AllKey));
+
+        // The switch really changes: in, then out again.
+        await SavePerson(kim.Id, household: true);
+        Assert.Contains(kim.Id, Later(null));
+        await SavePerson(kim.Id, household: false);
+        Assert.True(People.Find(kim.Id)!.Visitor);
+        Assert.DoesNotContain(kim.Id, Later(AudienceResolver.AllKey));
+    }
+
+    [Fact]
+    public async Task TakingSomeoneOutOnTheGroupPage_MeansTheSameAsTheirSwitch()
+    {
+        var kim = People.Save(null, "Kim", IntoleranceSettings.Default);
+        var old = People.Save(null, "Alt", IntoleranceSettings.Default);
+        var home = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id, kim.Id], isDefault: true);
+
+        await SaveGroup(home.Id, "Haushalt", isDefault: true, ProfileStore.DefaultId, LactoseOnly.Id);
+
+        Assert.True(People.Find(kim.Id)!.Visitor);
+        Assert.DoesNotContain(kim.Id, Later(AudienceResolver.AllKey));
+        // Was outside before: this save did not take them out.
+        Assert.Contains(old.Id, Later(AudienceResolver.AllKey));
+
+        await SaveGroup(home.Id, "Haushalt", isDefault: true, ProfileStore.DefaultId, LactoseOnly.Id, kim.Id);
+        Assert.False(People.Find(kim.Id)!.Visitor);
+    }
+
+    [Theory]
+    [InlineData(true)] // added in the settings
+    [InlineData(false)] // added for today
+    public async Task VisitorsLeftAlone_AreTheHousehold_AndStayInItWhenSomeoneJoins(bool household)
+    {
+        using var first = await SaveNewPerson("?today=1&returnUrl=%2F", party: null);
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
+        foreach (var other in People.GetAll().Where(p => p.Id != lena.Id))
+        {
+            using var gone = await Client.PostFormAsync($"/profile/person/{other.Id}", "/profile/delete", [new("id", other.Id)]);
+        }
+
+        Assert.Equal([lena.Id], People.GetAll().Select(p => p.Id));
+        await SavePerson("", household);
+
+        var second = Assert.Single(People.GetAll(), p => p.Id != lena.Id);
+        Assert.Equal(household ? [lena.Id, second.Id] : [lena.Id], Later(AudienceResolver.AllKey));
+        Assert.Equal(Later(AudienceResolver.AllKey), Later(null));
+    }
+
+    [Fact]
+    public void RemovingTheLastOneOfTheHousehold_ClearsTheMarkOfWhoIsLeft()
+    {
+        var kim = People.Save(null, "Kim", IntoleranceSettings.Default);
+        People.SetVisitor(kim.Id, visitor: true);
+
+        _ = People.RemoveWhere(p => p.Id != kim.Id);
+
+        Assert.False(Assert.Single(People.GetAll()).Visitor);
+    }
+
+    [Fact]
+    public async Task TheRowForEveryone_IsLeftOutOnlyForAGroupOfExactlyThem()
+    {
+        var household = People.GetAll().Select(p => p.Id).ToList();
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: null);
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
+
+        var round = _groups.Save(null, "Sonntag", [.. household, lena.Id], isDefault: false);
+        Assert.Contains(EveryoneRow, await Client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+
+        _ = _groups.Save(round.Id, "Sonntag", household, isDefault: false);
+        Assert.DoesNotContain(EveryoneRow, await Client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    private const string EveryoneRow = "name=\"all\" value=\"1\"";
+
+    /// <summary>Saves the person page with its switch in this position; an empty id adds Kim.</summary>
+    private async Task SavePerson(string id, bool household)
+    {
+        List<KeyValuePair<string, string>> fields = [new("id", id), new("name", "Kim"), new("householdShown", "true")];
+        if (household)
+        {
+            fields.Add(new("household", "true"));
+        }
+
+        using var resp = await Client.PostFormAsync("/profile/person/new", "/profile/save", fields);
+        Assert.Equal("/profile?saved=1", resp.Headers.Location?.OriginalString);
+    }
+
+    /// <summary>Saves the group page with these members ticked.</summary>
+    private async Task SaveGroup(string id, string name, bool isDefault, params string[] members)
+    {
+        List<KeyValuePair<string, string>> fields = [new("id", id), new("name", name), .. members.Select(m => KeyValuePair.Create("member", m))];
+        if (isDefault)
+        {
+            fields.Add(new("isDefault", "true"));
+        }
+
+        using var resp = await Client.PostFormAsync($"/profile/group/{id}", "/groups/save", fields);
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, resp.StatusCode);
     }
 
     /// <summary>Who eats today after this answer: the ids its cookie stands for.</summary>

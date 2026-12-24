@@ -21,7 +21,7 @@
         {
             @GroupRow("group", g.Id, g.Name, [.. People.Where(p => g.MemberIds.Contains(p.Id))], g.Id == GroupId)
         }
-        @if (PersonProfile.Everyone(People) is { Count: > 1 } everyone && !Groups.Any(CoversEveryone))
+        @if (PersonProfile.Everyone(People) is { Count: > 1 } everyone && !Groups.Any(IsTheHousehold))
         {
             @GroupRow("all", "1", T["Audience.Everyone"], everyone, IsEveryone && GroupId is null)
         }
@@ -71,7 +71,9 @@
 
     private Task PickAsync(string field, string value) => Picked.InvokeAsync((field, value));
 
-    private bool CoversEveryone(CookingGroup g) => PersonProfile.Everyone(People).All(p => g.MemberIds.Contains(p.Id));
+    // Exactly them: a group with a visitor on top rates for more people than "everyone" does.
+    private bool IsTheHousehold(CookingGroup g) =>
+        People.Where(p => g.MemberIds.Contains(p.Id)).ToHashSet().SetEquals(PersonProfile.Everyone(People));
 
     private static string Pressed(bool on) => on ? "true" : "false";
 

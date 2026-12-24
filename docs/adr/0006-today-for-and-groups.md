@@ -39,10 +39,16 @@ preselection (group) including a default. Later, tastes should count too.
 - **Who is in the household:** the default group, if there is one. Without one it is everybody
   except the people whose switch "Part of the household" is off. That answer is stored on the
   person (`PersonProfile.Visitor` in `profiles.json`; missing means no). "Everyone together" leaves
-  visitors out, with or without a default group: they count only where they are named or in a group.
+  people with that mark out, with or without a default group: they count only where they are named or in a group.
   Switching it off used to create a default group with everybody else. That changed whom signed-in
   people start the day with (ADR 0015: alone, or with the default group they are in), so it no
-  longer does. Making a group the default clears the mark for its members.
+  longer does.
+- **When the mark changes:** only when somebody really joins or leaves the household, by the switch
+  on their page or by saving the default group (joining clears it, leaving sets it). People who were
+  outside the default group before the mark existed have none, so "everyone together" still counts
+  them, although their switch is off. Saving their page without touching the switch keeps it that way:
+  meals planned for everyone must not lose their rating silently. When the last person without the
+  mark is deleted, the visitors left become the household and lose it in the same step.
 - **No reload:** the chip forms carry `data-enhance`; Blazor sends them via
   fetch, follows the redirect and patches the page. Without JS it stays a
   normal form.
