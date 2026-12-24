@@ -84,6 +84,12 @@ public sealed partial class AllergenFreeFoods
     }
 
     /// <summary>
+    /// Whether the word has an entry of its own ("Zitronengras", "Weintrauben"). Two listed foods run together
+    /// ("Spinatbasilikum") are a checked food for <see cref="Contains(string)"/>, but no entry.
+    /// </summary>
+    public bool HasEntry(string word) => TraitMatcher.Fold(word) is var folded && (_names.Contains(folded) || IsListed(folded));
+
+    /// <summary>
     /// Whether the food stays a checked one with every drying, pickling or filling word of its
     /// recipe line, wherever the word stands: the parser drops what follows a comma, so
     /// "Papaya, getrocknet" is only "papaya" by name.

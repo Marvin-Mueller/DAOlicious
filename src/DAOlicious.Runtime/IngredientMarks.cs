@@ -32,21 +32,20 @@ public static class IngredientMarks
     }
 
     /// <summary>
-    /// The problem a line the household makes itself brings from the own recipe
-    /// <paramref name="recipeId"/>: a blocking one first, null when it brings none. Also null when
+    /// The problems a line the household makes itself brings from the own recipe
+    /// <paramref name="recipeId"/>, blocking ones first; empty when it brings none. Also empty when
     /// <see cref="Match"/> gave up (<paramref name="marks"/>): one marked line would make the
     /// unmarked ones look safe.
     /// </summary>
-    public static FlaggedIngredientDto? Carried(
+    public static IReadOnlyList<FlaggedIngredientDto> Carried(
         IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> flags, string? recipeId)
     {
         ArgumentNullException.ThrowIfNull(marks);
         ArgumentNullException.ThrowIfNull(flags);
         var gaveUp = flags.Any(f => f.Via is null) && marks.All(m => m is null);
-        return recipeId is null || gaveUp ? null : flags
+        return recipeId is null || gaveUp ? [] : [.. flags
             .Where(f => string.Equals(f.Via, recipeId, StringComparison.Ordinal))
-            .OrderByDescending(RecipeEvaluation.Blocks)
-            .FirstOrDefault();
+            .OrderByDescending(RecipeEvaluation.Blocks)];
     }
 
     /// <summary>
