@@ -261,7 +261,8 @@ test('Scan: lines nobody recognised or whose allergens nobody checked are named,
 test('Scan: a flavouring is open only for what the label need not name', async ({ page }) => {
   await openScan(page, '?camera=2000000000060');
   const notice = page.getByRole('alert').filter({ hasText: 'Nicht sicher bewertbar' });
-  await expect(notice).toContainText('Was sonst darin steckt, muss nicht auf dem Etikett stehen: Aroma');
+  await expect(notice).toContainText('Muss nicht genauer auf dem Etikett stehen: Aroma');
+  await expect(notice).toContainText('Frag beim Hersteller nach.');
   await expect(notice).not.toContainText('nicht geprüft');
 });
 

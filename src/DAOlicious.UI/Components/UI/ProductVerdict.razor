@@ -118,7 +118,8 @@ else
             {
                 <p data-scan-unlabelled>@UnlabelledText</p>
             }
-            <p>@T["Scan.Unsure.Check"]</p>
+            @* What the label need not say, a look at it cannot settle. *@
+            <p>@(_answer.Missing.Count + _answer.Unchecked.Count > 0 ? T["Scan.Unsure.Check"] : T["Scan.Unlabelled.Ask"])</p>
         }
     </Notice>
 }
