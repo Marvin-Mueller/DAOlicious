@@ -58,7 +58,12 @@ public sealed record ComebackVersion(
     public static string? Clean(string? text, int max)
     {
         var line = string.Join(' ', (text ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        return line.Length == 0 ? null : line.Length <= max ? line : line[..max].TrimEnd();
+        if (line.Length == 0)
+        {
+            return null;
+        }
+
+        return line.Length <= max ? line : line[..max].TrimEnd();
     }
 }
 

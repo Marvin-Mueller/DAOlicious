@@ -15,6 +15,8 @@
   text-align: center;
 }
 
+.leftover-draft + .btn { margin-top: var(--space-3); }
+
 /* A missed dish (docs/features/bring-back.md): what is missing, and the versions before. */
 .comeback-ask {
   display: flex;
@@ -28,6 +30,8 @@
   width: 100%;
   margin: 0;
 }
+
+.comeback-ask__missing legend { margin-bottom: var(--space-2); }
 
 .comeback-versions { margin-top: var(--space-4); }
 

@@ -14,7 +14,7 @@
     }
     else
     {
-        <form method="post" action="@ComebackEndpoints.StartPath" class="leftover-draft" data-comeback-offer data-enhance>
+        <form method="post" action="@ComebackEndpoints.StartPath" class="@(RecipeId is null ? "leftover-draft" : "leftover-draft section")" data-comeback-offer data-enhance>
             <AntiforgeryToken />
             <input type="hidden" name="back" value="@Back" />
             <input type="hidden" name="dish" value="@dish" />
@@ -22,7 +22,7 @@
             {
                 <input type="hidden" name="recipeId" value="@RecipeId" />
             }
-            <button type="submit" class="btn btn--primary"><Icon Name="pencil" />@T["Comeback.Offer"]</button>
+            <button type="submit" class="btn @(RecipeId is null ? "btn--primary" : "btn--secondary")"><Icon Name="pencil" />@T["Comeback.Offer"]</button>
             <p class="leftover-draft__hint">@T["Home.Generate.Hint"]</p>
         </form>
     }
