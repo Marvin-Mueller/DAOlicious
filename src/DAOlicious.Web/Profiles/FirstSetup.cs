@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Profiles;
 /// <summary>
 /// First-visit setup: as long as the only person is the built-in "Standard" with both
 /// intolerances, the recipe list asks "What's your name, what don't you tolerate?" in a
-/// quiet card (after the "no medical promise" note, before the tour offer). Saving names
+/// quiet card (after the "no medical promise" note). Saving names
 /// that person, so the card is gone for everyone; "Later" hides it in this browser only
 /// (cookie <c>dao-einrichten</c>). Plain configuration, no recipe data is touched.
 /// </summary>

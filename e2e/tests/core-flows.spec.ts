@@ -270,20 +270,24 @@ test('Edit recipe and re-score', { tag: '@ingest' }, async ({ page }, testInfo) 
   await expect(page.locator('h1')).toHaveText(before);
 });
 
-test('First visit: setup, then the tour, neither comes back', async ({ page }) => {
+test('First visit: setup, no other card, and the tour waits in the help', async ({ page }) => {
   await page.goto('/');
   // The first-visit setup follows while nobody has named the built-in person yet (other
   // tests on the same app may have added people already, then it is skipped).
   const setup = page.locator('.setup-hint');
   if (await setup.count()) {
-    await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
     await setup.locator('a[href^="/setup/later"]').click();
     await expect(setup).toHaveCount(0);
   } else {
     // Put off all the same: the card comes up as soon as those tests have deleted their people.
     await page.goto('/setup/later?returnUrl=/');
   }
-  await page.locator('.news-hint a[href*="tour%3Dstart"]').click();
+  await expect(page.locator('.news-hint')).toHaveCount(0);
+  await expect(page.locator('a[href*="tour"]')).toHaveCount(0);
+
+  await page.goto('/help');
+  await page.locator('#rundgaenge .fold__summary').click();
+  await page.locator('#rundgaenge a[href="/?tour=start"]').click();
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();
   for (let i = 0; i < 10 && (await tip.count()) > 0; i++) {

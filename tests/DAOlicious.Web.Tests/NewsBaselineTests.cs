@@ -5,9 +5,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// The first-visit tour started from the settings (not from the card) used to leave the
-/// browser without a "seen" marker, so the news card never came back. The baseline
-/// middleware sets the marker once after that tour. Forms posted during a tour return
+/// A browser without a "seen" marker cannot tell what is new, so the baseline middleware sets
+/// the marker on the first visit to the recipe list, and only there. Forms posted during a tour return
 /// without the tour query, so the tour goes on instead of starting over.
 /// </summary>
 public sealed class NewsBaselineTests : IDisposable
@@ -36,33 +35,24 @@ public sealed class NewsBaselineTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, "start", true)]
-    [InlineData(null, "einkauf.start", true)]
-    [InlineData("garbage", "start", true)]
-    [InlineData(null, null, false)]
-    [InlineData(null, "einkauf", false)]
-    [InlineData(null, "starter", false)]
-    [InlineData("2026.12.07~a.b", "start", false)]
-    public void NeedsBaseline_OnlyAfterTheStartTourWithoutMarker(string? seen, string? tours, bool expected)
+    [InlineData(Confirmed)]
+    [InlineData($"{Confirmed}; {NewsPreference.ToursCookie}=start")]
+    [InlineData($"{Confirmed}; {NewsPreference.SeenCookie}=garbage")]
+    public async Task FirstVisitToTheList_TheLatestVersionCountsAsSeen(string cookie)
     {
-        Assert.Equal(expected, NewsPreference.NeedsBaseline(seen, tours));
-    }
-
-    [Fact]
-    public async Task AfterTheStartTour_TheLatestVersionCountsAsSeen()
-    {
-        var cookies = await SetCookies($"{Confirmed}; {NewsPreference.ToursCookie}=start");
+        var cookies = await SetCookies(cookie);
 
         var seen = Assert.Single(cookies, c => c.StartsWith($"{NewsPreference.SeenCookie}=", StringComparison.Ordinal));
         Assert.StartsWith($"{NewsPreference.SeenCookie}={NewsCatalog.Shared.Latest}~", seen, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData(Confirmed)]
-    [InlineData($"{Confirmed}; {NewsPreference.ToursCookie}=einkauf")]
-    public async Task WithoutTheStartTour_NothingIsMarked(string cookie)
+    [InlineData("/help")]
+    [InlineData("/healthz")]
+    [InlineData("/manifest.webmanifest")]
+    public async Task OtherPages_MarkNothing(string path)
     {
-        Assert.DoesNotContain(await SetCookies(cookie), c => c.StartsWith($"{NewsPreference.SeenCookie}=", StringComparison.Ordinal));
+        Assert.DoesNotContain(await SetCookies(Confirmed, path), c => c.StartsWith($"{NewsPreference.SeenCookie}=", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -106,7 +96,7 @@ public sealed class NewsBaselineTests : IDisposable
     public async Task ClosingTheCardDuringATour_DoesNotStartItOver()
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, "/?tour=heute-fuer&new=1");
-        req.Headers.Add("Cookie", Confirmed);
+        req.Headers.Add("Cookie", $"{Confirmed}; {NewsPreference.SeenCookie}=2026.01.01");
         using var resp = await _client.SendAsync(req);
         var html = await resp.Content.ReadAsStringAsync();
 
@@ -115,9 +105,9 @@ public sealed class NewsBaselineTests : IDisposable
         Assert.DoesNotContain("tour%3Dheute-fuer", html, StringComparison.Ordinal);
     }
 
-    private async Task<IReadOnlyList<string>> SetCookies(string cookie)
+    private async Task<IReadOnlyList<string>> SetCookies(string cookie, string path = "/")
     {
-        using var req = new HttpRequestMessage(HttpMethod.Get, "/");
+        using var req = new HttpRequestMessage(HttpMethod.Get, path);
         req.Headers.Add("Cookie", cookie);
         using var resp = await _client.SendAsync(req);
         return resp.Headers.TryGetValues("Set-Cookie", out var values) ? [.. values] : [];

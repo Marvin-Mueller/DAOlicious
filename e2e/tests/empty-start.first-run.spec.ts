@@ -14,14 +14,16 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
   await expect(page.locator('.plan-meal')).toHaveCount(0);
   await expect(page.locator('.plan-day')).toHaveCount(7);
 
-  // Nothing planned: filling the week is offered, sending it to the shopping list is not.
+  // Nothing planned: filling the week is offered; the shopping bag is there and says why it does nothing.
   const fill = page.locator('form.plan-fill');
   await expect(fill.getByRole('button', { name: 'Woche füllen' })).toBeVisible();
   // The day strip jumps to each day; today's evening offers "+ Abendessen" straight away.
   await expect(page.locator('.plan-strip__day')).toHaveCount(7);
   await expect(page.locator('.plan-strip__day[aria-current="date"]')).toHaveCount(1);
   await expect(page.locator('.plan-day--today .plan-day__dinner')).toHaveText('Abendessen');
-  await expect(page.locator('form.plan-shop')).toHaveCount(0);
+  await page.locator('.page-header').getByRole('button', { name: 'Woche auf die Einkaufsliste' }).click();
+  await expect(page.locator('.notice', { hasText: 'Für diese Woche gibt es nichts einzukaufen.' })).toBeVisible();
+  await expect(empty).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   // "+ Rezept" on today opens the recipe list in pick mode; cancelling leads back to the week.
@@ -38,6 +40,7 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
 });
 
 test('Shopping list: an empty list says how lines get there and leads to the recipes', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   await page.goto('/shopping');
 
   const empty = page.locator('[data-shop-empty]');
@@ -45,6 +48,15 @@ test('Shopping list: an empty list says how lines get there and leads to the rec
   await expect(empty).toContainText('Noch nichts auf der Liste');
   await expect(empty).toContainText('„Liste“ im Rezept');
   await expectNoHorizontalScroll(page);
+
+  // The "⋯" menu is there from the start; without lines only the markets make sense in it.
+  await page.locator('.page-header').getByRole('button', { name: 'Mehr' }).click();
+  const menu = page.locator('#shop-more');
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('li')).toHaveText(['Märkte']);
+  await menu.getByRole('link', { name: 'Märkte' }).click();
+  await expect(page.locator('h1')).toHaveText('Märkte');
+  await page.goBack();
 
   await empty.getByRole('link', { name: 'Zur Rezeptliste' }).click();
   await expect(page).toHaveURL(/\/(\?.*)?$/);

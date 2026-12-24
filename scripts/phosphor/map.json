@@ -1,6 +1,7 @@
 {
   "_comment": "Our icon name -> Phosphor icon (regular weight). \"fill\": true also ships the filled variant, shown by CSS for a chosen state (active tab, pressed heart, given star). \"tab\" and \"bar\": true also ship it as an image for the native app's tab bar or its other bars and menus. \"weight\" picks another weight. Names not listed here are drawn by hand in Icon.razor. Regenerate: scripts/phosphor.sh",
-  "book": { "icon": "book-open", "fill": true, "tab": true },
+  "recipes": { "icon": "book", "fill": true, "tab": true },
+  "book": { "icon": "book-open" },
   "import": { "icon": "download-simple" },
   "settings": { "icon": "sliders-horizontal" },
   "chevron-right": { "icon": "caret-right" },

@@ -20,8 +20,9 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   seen entries, so entries added on the same day also count as new),
   `dao-news-hint=aus`, `dao-tours` (finished tours). The server renders the notice
   from the cookies, so nothing pops up after loading. No server state.
-- **Notice only on the recipe list**, one tap hides it forever; first visit:
-  offer of the introduction tour instead of "everything is new".
+- **Notice only on the recipe list**, one tap hides it forever. A first visit gets no
+  notice: everything up to then counts as seen. The introduction tour is not offered there,
+  it waits in the help with the other tours.
 - **Tours** (`News/Tours.cs`, `wwwroot/js/tour.js`): spotlight on elements with
   `data-tour`, never blocking (the page stays usable, skip/Escape), start only
   by a tap (link with `?tour=id`), steps across several pages via enhanced

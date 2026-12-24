@@ -501,12 +501,12 @@ public sealed class NewsTests : IDisposable
     }
 
     [Fact]
-    public async Task FirstVisit_OffersTheTour()
+    public async Task FirstVisit_ShowsNoCard()
     {
         var html = await Get("/", Confirmed);
 
-        Assert.Contains("news-hint", html, StringComparison.Ordinal);
-        Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("news-hint", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("tour%3Dstart", html, StringComparison.Ordinal);
     }
 
     [Fact]
