@@ -264,7 +264,10 @@ ingredients; fish by the fish, by any of its names and also as what a dish is ma
 fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"), cured fish like salted fish ("Graved Lachs", "gebeizte Forelle"); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt", "Käse-Spätzle") or the name says
-pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, egg white under "Ei", mint and
+pickled, marinated or smoked. When all of that finds nothing, a sauce, dressing, marinade, dip or cream that
+certainly holds mustard ("Honig-Senf-Sauce") is rated like mustard; one of mustard greens ("Senfkohlsauce") stays a gap,
+unless the name or the rest of the line names other mustard. A vegetable or tofu cured like salmon ("Kohlrabi-Gravlax", `PlantGravlax.cs`) takes the
+rating of the plant only when that warns, else it stays a gap; whether it holds fish depends on the product. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, egg white under "Ei", mint and
 spices the list does not name stay out on purpose; so do mayonnaise and mango chutney (the kind
 of vinegar decides, and it varies by product), peanut oil (the list rates soy oil milder than soy, so an oil does not
 simply take its seed's rating) and gingerbread spice. Lemongrass, saffron, capers and passion
