@@ -139,7 +139,7 @@
   holds ("mit 30 % Fett", "mit 13 % Eiweiß") is none, nor is a tool ("mit der Knoblauchpresse gepresst"), and what was only done
   with the food ("mit Milch verquirlt", "mit Butter in der Pfanne gebraten") leaves its rating as it is. A "zu" adds a food
   ("mit Butter zu Tomaten gegeben") unless it only names a shape ("zu Püree gestampft"), a "zum" or "zur" is read as a purpose and adds
-  none. A state in front of a shape is said of the food ("mit Lachs in geräucherten Scheiben" is smoked salmon). Smoke, curing and
+  none. A state in front of a shape is said of the food ("mit Lachs in geräucherten Scheiben" is smoked salmon) and leaves the line open unless it warns most strictly already. Smoke, curing and
   storing ("im Rauch gegart", "in Salz eingelegt", "4 Wochen gelagert") and any word of the phrase that is neither a known food nor on the
   short lists of places, times, shapes and plain adjectives ("zu Rotweinsauce verkocht", "zu Bolognese Sauce verkocht",
   `PreparationPhrases`) leave the line open. What stands behind "mit oder ohne" depends on the

@@ -239,9 +239,9 @@ public sealed partial class KnowledgeBase
 
         var shape = PreparationPhrases.ShapeIn(into.Result);
         var inFront = FoodsWithPreparation(WithWords(into.Food, preparation, shape?.States ?? []));
-        if (shape is { IsKnown: true })
+        if (shape is { IsKnown: true } plain)
         {
-            return inFront;
+            return plain.States.Count == 0 ? inFront : [new(text, IsUnsettled: true), .. inFront];
         }
 
         var isFood = NamesKnownFood(into.Result);
@@ -266,7 +266,7 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// The foods without the last thing said about where, how long or how hot; null when there is none to take off. Only
     /// what is known to add nothing comes off: any other word ("in rotweinreduktion", "über buchenspänen") leaves the text
-    /// whole too, and so the line open.
+    /// whole too, and so the line open. A state ("in geräucherten scheiben") does the same, and is said of the food as well.
     /// </summary>
     private IReadOnlyList<PreparedFood>? FoodsWithoutCircumstance(string text, string food, IReadOnlyList<string> words)
     {
@@ -289,10 +289,10 @@ public sealed partial class KnowledgeBase
         }
 
         var changesTheFood = said.IsCuring || (words.Count > 0 && FoodInMedium.EndsWithPack(food)) || (words.Any(PreparationWords.ChangesTheFood) && !said.KeepsTheFood);
-        return (StaysWhole: changesTheFood || !(isFood || isHarmless), ComesOff: isHarmless && words.Count + said.Words.States.Count > 0) switch
+        return (StaysWhole: changesTheFood || said.Words.States.Count > 0 || !(isFood || isHarmless), ComesOff: isHarmless && words.Count > 0) switch
         {
             (true, _) => [new(text, IsUnsettled: true), .. FoodsWithPreparation(WithWords(said.Food, preparation, said.Words.States))],
-            (_, true) => FoodsWithPreparation(WithWords(said.Food, preparation, said.Words.States)),
+            (_, true) => FoodsWithPreparation($"{said.Food} {preparation}"),
             _ => null,
         };
     }
