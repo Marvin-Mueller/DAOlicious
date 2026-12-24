@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
@@ -19,7 +20,7 @@ public sealed partial class KnowledgeBase
         }
 
         var others = line.EntriesInLine
-            .Where(e => e.Key != source.Key && e.Contains.HasFlag(FoodTraits.Nickel) && !e.Grain.HasFlag(GrainRole.Purpose)
+            .Where(e => e.Key != source.Key && (e.Contains | e.MayContain).HasFlag(FoodTraits.Nickel) && !e.Grain.HasFlag(GrainRole.Purpose)
                 && e.Alternatives.All(a => a.ToDisplay != swap.ToDisplay) && !IsLeftOut(e, line))
             .ToList();
         if (others.Count == 0)
@@ -28,15 +29,15 @@ public sealed partial class KnowledgeBase
         }
 
         var isChocolate = swap.ToCanonical == "weisse schokolade";
-        var rest = isChocolate ? CocoaContentRegex().Replace(text, " ") : text;
+        var (rest, hasCocoaBeside) = isChocolate ? WithoutCocoaContent(text) : (WithoutSauceNamedTwice(text, source), false);
         if (rest != text)
         {
             var remaining = traits.Match(rest).EntriesInLine;
-            _ = others.RemoveAll(e => !remaining.Contains(e));
+            _ = others.RemoveAll(e => !remaining.Contains(e) && (isChocolate || IsSoy(e)));
         }
 
-        var parts = PartSeparatorRegex().Split(rest).Select(p => traits.Match(p).EntriesInLine).ToList();
-        return others.TrueForAll(e => (IsSameFood(e, source) || (isChocolate && e.Key == "kakao")) && parts.Exists(p => p.Contains(e))
+        var parts = PartsOf(rest, source, swap).ConvertAll(p => traits.Match(p).EntriesInLine);
+        return !hasCocoaBeside && others.TrueForAll(e => (IsSameFood(e, source) || (isChocolate && e.Key == "kakao")) && parts.Exists(p => p.Contains(e))
                 && parts.TrueForAll(p => !p.Contains(e) || p.Any(own => own.Key == source.Key)))
             ? swap
             : swap with { FixesTraits = swap.FixesTraits & ~FoodTraits.Nickel };
@@ -59,19 +60,14 @@ public sealed partial class KnowledgeBase
         || (other.Key == "vollkorn" && IsNickelGrain(source))
         || (source.Key == "vollkorn" && IsNickelGrain(other));
 
+    private static readonly FrozenSet<string> SoySauces =
+        FrozenSet.Create(StringComparer.Ordinal, "sojasauce", "sojasosse", "shoyu", "tamari", "ponzu", "teriyaki", "kecap");
+
+    /// <summary>All that a soy sauce named twice can take out of the line with it.</summary>
+    private static bool IsSoy(TraitEntry entry) => SoySauces.Contains(entry.Key) || entry.Key is "soja" or "sojabohne";
+
     private static bool IsNickelGrain(TraitEntry entry) =>
         entry.Contains.HasFlag(FoodTraits.Buckwheat)
         || entry.Key.StartsWith("hafer", StringComparison.Ordinal)
         || entry.Key.StartsWith("hirse", StringComparison.Ordinal);
-
-    /// <summary>"70 % Kakao", "Kakaoanteil", but not "20 % Kakaopulver".</summary>
-    [GeneratedRegex(@"\d+\s*(?:%|prozent)[\s(]*kakao(?:masse|anteil|gehalt)?\b|\bkakao-?(?:anteil|gehalt)\w*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex CocoaContentRegex();
-
-    /// <summary>
-    /// What stands between two foods. A comma does not when it is inside brackets ("Sojasauce (Wasser,
-    /// Sojabohnen)") or a description follows ("Soba, aus Buchweizen", "Buchweizenmehl, Vollkorn").
-    /// </summary>
-    [GeneratedRegex(@"\b(?:mit|und|sowie|samt|plus|oder|in|auf)\b|[+&/]|\s[-\u2013]\s|[,;](?![^()]*\))(?!\s*(?:aus\b|vollkorn\s*(?:$|[,;])))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex PartSeparatorRegex();
 }
