@@ -14,28 +14,28 @@ public sealed partial class TraitMatcher
     /// one would get lost: "zum Anbraten und Nieren". "Voressen" is a stew.
     /// </summary>
     private const string PurposeVerb =
-        @"(?!voressen)(?:(?:kurz|leicht|dann|danach|anschlie(?:ß|ss)end|sp(?:ä|ae)ter|nochmals?|auch|gut|scharf|langsam|sanft"
-        + @"|vorsichtig|kr(?:ä|ae)ftig|d(?:ü|ue)nn|fein|goldbraun|knusprig|direkt|sofort|hei(?:ß|ss)|warm"
+        "(?!voressen)(?:(?:kurz|leicht|dann|danach|anschlie(?:ß|ss)end|sp(?:ä|ae)ter|nochmals?|auch|gut|scharf|langsam|sanft"
+        + "|vorsichtig|kr(?:ä|ae)ftig|d(?:ü|ue)nn|fein|goldbraun|knusprig|direkt|sofort|hei(?:ß|ss)|warm"
         + @"|kalt)\s+)*(?:an|auf|aus|ab|be|ein|unter|(?:ü|ue)ber|ver|vor|mit|nach|zer|zu|um|durch|darüber|fertig"
-        + @"|heraus)?(?:braten|br(?:ä|ae)teln|br(?:ä|ae)unen|backen|kochen|k(?:ö|oe)cheln|grillen|grillieren|garen"
-        + @"|toasten|d(?:ü|ue)nsten|d(?:ä|ae)mpfen|r(?:ö|oe)sten|schmoren|schwitzen|sautieren|frittieren|flambieren"
-        + @"|gratinieren|(?:ü|ue)berbacken|w(?:ä|ae)rmen|erhitzen|k(?:ü|ue)hlen|schmelzen|r(?:ä|ae)uchern|trocknen"
-        + @"|blanchieren|pochieren|karamell?isieren|tauen|frieren|lagern|bewahren|kneten|rollen|wallen|formen|falten"
-        + @"|stechen|schneiden|sch(?:ä|ae)len|fetten|buttern|(?:ö|oe)len|pinseln|streichen|spr(?:ü|ue)hen|st(?:ä|ae)uben"
-        + @"|mehlen|streuen|tr(?:ä|ae)ufeln|kleiden|decken|l(?:ö|oe)schen|gie(?:ß|ss)en|f(?:ü|ue)llen|d(?:ü|ue)nnen"
-        + @"|runden|feinern|binden|dicken|r(?:ü|ue)hren|mischen|mengen|teilen|l(?:ö|oe)sen|sch(?:ä|ae)umen|tr(?:ä|ae)nken"
-        + @"|wickeln|spicken|kleben|schlagen|mixen|p(?:ü|ue)rieren|glasieren|legen|weichen|reiben|w(?:ä|ae)lzen"
-        + @"|ziehen|heben|servieren|richten|reichen|essen|genie(?:ß|ss)en|dippen|tunken|naschen|knabbern|trinken"
-        + @"|garnieren|verzieren|dekorieren|marinieren|beizen|panieren|w(?:ü|ue)rzen|schmecken|aromatisieren"
-        + @"|s(?:ü|ue)(?:ß|ss)en|salzen|f(?:ä|ae)rben|einmachen|waschen|sp(?:ü|ue)len|wenden|mitnehmen)";
+        + "|heraus)?(?:braten|br(?:ä|ae)teln|br(?:ä|ae)unen|backen|kochen|k(?:ö|oe)cheln|grillen|grillieren|garen"
+        + "|toasten|d(?:ü|ue)nsten|d(?:ä|ae)mpfen|r(?:ö|oe)sten|schmoren|schwitzen|sautieren|frittieren|flambieren"
+        + "|gratinieren|(?:ü|ue)berbacken|w(?:ä|ae)rmen|erhitzen|k(?:ü|ue)hlen|schmelzen|r(?:ä|ae)uchern|trocknen"
+        + "|blanchieren|pochieren|karamell?isieren|tauen|frieren|lagern|bewahren|kneten|rollen|wallen|formen|falten"
+        + "|stechen|schneiden|sch(?:ä|ae)len|fetten|buttern|(?:ö|oe)len|pinseln|streichen|spr(?:ü|ue)hen|st(?:ä|ae)uben"
+        + "|mehlen|streuen|tr(?:ä|ae)ufeln|kleiden|decken|l(?:ö|oe)schen|gie(?:ß|ss)en|f(?:ü|ue)llen|d(?:ü|ue)nnen"
+        + "|runden|feinern|binden|dicken|r(?:ü|ue)hren|mischen|mengen|teilen|l(?:ö|oe)sen|sch(?:ä|ae)umen|tr(?:ä|ae)nken"
+        + "|wickeln|spicken|kleben|schlagen|mixen|p(?:ü|ue)rieren|glasieren|legen|weichen|reiben|w(?:ä|ae)lzen"
+        + "|ziehen|heben|servieren|richten|reichen|essen|genie(?:ß|ss)en|dippen|tunken|naschen|knabbern|trinken"
+        + "|garnieren|verzieren|dekorieren|marinieren|beizen|panieren|w(?:ü|ue)rzen|schmecken|aromatisieren"
+        + "|s(?:ü|ue)(?:ß|ss)en|salzen|f(?:ä|ae)rben|einmachen|waschen|sp(?:ü|ue)len|wenden|mitnehmen)";
 
     /// <summary>"zum Einfetten und für die Form". A bare "Teig" is a food, only "den Teig" is a place.</summary>
     private const string PurposeMore =
         @"(?:(?:etwas|noch|evtl\.?|eventuell|ggf\.?|ein\s+wenig|ein\s+bisschen)\s+)*mehr|f(?:ü|ue)rs?|zum|zur|nach"
         + @"|(?:die|das|den|dem)\s+(?:\w*form|\w*f(?:ö|oe)rmchen|\w*blech|arbeitsfl(?:ä|ae)che|arbeitsplatte"
-        + @"|(?:brat)?pfanne|topf|(?:teig|rand|boden|tisch|grill|h(?:ä|ae)nde))|(?:back)?(?:blech|form|f(?:ö|oe)rmchen)"
-        + @"|arbeitsfl(?:ä|ae)che|(?:brat)?pfanne|garnitur|garnierung|deko|dekoration|verzierung|belieben|geschmack"
-        + @"|bedarf|wunsch|gusto|lust|laune";
+        + "|(?:brat)?pfanne|topf|(?:teig|rand|boden|tisch|grill|h(?:ä|ae)nde))|(?:back)?(?:blech|form|f(?:ö|oe)rmchen)"
+        + "|arbeitsfl(?:ä|ae)che|(?:brat)?pfanne|garnitur|garnierung|deko|dekoration|verzierung|belieben|geschmack"
+        + "|bedarf|wunsch|gusto|lust|laune";
 
     /// <summary>"Sauce zum Fleisch oder Fisch": the second dish is what the sauce is for, too.</summary>
     private const string PurposeDish =
