@@ -342,6 +342,14 @@ public class TraitDoseRepositoryTests
     [InlineData("knoblauch", "1 Zehe Knoblauch, sehr groß und gepresst")]
     [InlineData("knoblauch", "1 Zehe Knoblauch, ziemlich groß geraten")]
     [InlineData("knoblauchzehe", "1 Knoblauchzehe (groß und frisch)")]
+    [InlineData("honig", "1 TL Honig (allerhöchstens 2)")]
+    [InlineData("honig", "1 TL Honig, doppelte Menge")]
+    [InlineData("honig", "1 TL Honig, zweimal")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch, zwischen 1 und 2")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch, bis zu einer Knolle")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch (bis zu einer halben Knolle)")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch, groß & gepresst")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch, groß bis sehr groß")]
     public void Embedded_LineThatLeavesTheAmountOpen_HasNoContent(string canonical, string raw)
     {
         Assert.NotNull(Embedded.Lookup(canonical));

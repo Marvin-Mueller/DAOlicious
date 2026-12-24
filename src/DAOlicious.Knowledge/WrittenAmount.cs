@@ -18,7 +18,7 @@ internal static partial class WrittenAmount
 
     private const string Unit =
         $"(?:{Weight}|el|tl|kl|essl|teel|(?:ess|tee|kaffee)?loffel|prisen?|msp|messerspitzen?|zehen?|stucke?|stk|st|bund"
-        + "|dosen?|glas|glaser|becher|tassen?|packchen|pck|pkg|packung|beutel|scheiben?|handvoll|spritzer|schuss|tropfen)";
+        + "|dosen?|glas|glaser|becher|tassen?|packchen|pck|pkg|packung|beutel|scheiben?|handvoll|spritzer|schuss|tropfen|knollen?)";
 
     /// <summary>A new part behind the food with up to two words of degree, but not "in dicke Scheiben".</summary>
     private const string PartStart = @"(?:^[a-z-]+\s+|[,;(]\s*|\s[-–—]\s+)(?:(?!(?:in|fur|nicht|mittler[a-z]*)\b)[a-z]+\.?\s+){0,2}";
@@ -159,7 +159,7 @@ internal static partial class WrittenAmount
     private static partial Regex Enlarged();
 
     /// <summary>"Knoblauchzehe, groß", "TL Honig (gut gehäuft)", "Zehe Knoblauch, eher groß und gepresst": a size of the food itself.</summary>
-    [GeneratedRegex($@"(?:{PartStart}|\b(?:und|sowie)\s+){Size}{SizeTail}(?:{PartEnd}|\s+(?:und|sowie|u\.)\s)")]
+    [GeneratedRegex($@"(?:{PartStart}|\b(?:und|sowie)\s+){Size}{SizeTail}(?:{PartEnd}|\s*[&/]|\s+(?:und|sowie|u\.|bis|oder)\s)")]
     private static partial Regex SizeBehind();
 
     [GeneratedRegex($@"{PartStart}{AtLeast}{SizeTail}{PartEnd}")]
@@ -175,7 +175,7 @@ internal static partial class WrittenAmount
     /// pieces: ", in 4 Spalten", ", 2 cm gross".
     /// </summary>
     [GeneratedRegex(
-        $@"\+|\b(?:plus|mehr|nochmals?|zusatzlich|pro|je(?!\s+nach\b)|extra\s+(?:zum|fur))\b|\b(?:{Number}|eine?|einen|halbe[rn]?|zwei|drei)\s*{Unit}\b"
+        $@"\+|\b(?:plus|mehr|nochmals?|zusatzlich|pro|je(?!\s+nach\b)|extra\s+(?:zum|fur))\b|\b(?:{Number}|eine?|eine[nr]|halbe[rn]?|zwei|drei)\s*{Unit}\b"
         + $@"|(?:[,;(&]|\b(?:und|sowie|oder)\b)\s*(?:etwas|wenig|{Number}\s*(?!{NoAmount})[a-z])")]
     private static partial Regex More();
 
@@ -185,13 +185,13 @@ internal static partial class WrittenAmount
     /// </summary>
     [GeneratedRegex(
         $@"[,;(]\s*(?:(?:{MaybeWord}|ca\.?|circa|etwa)\s*)*{Number}\s*(?:[-–—]|bis|oder)\s*{Number}{PartEnd}"
-        + $@"|[,;(]\s*{Count}\s*(?:x|mal){PartEnd}"
+        + $@"|[,;(]\s*(?:{Count}\s*(?:x|mal)|zweimal|doppelte\s+menge){PartEnd}"
         + $@"|\b(?:{MaybeWord}|je\s+nach\s+[a-z]+)\s*(?:(?:ca\.?|circa|etwa)\s*)?"
         + $@"(?:{Count}{PartEnd}|(?>(?:{Number}|(?:zwei|drei|vier|funf|sechs|acht)\b)(?:\s*(?:[-–—]|bis|oder)\s*{Count})?)(?!\s*{NoAmount}))")]
     private static partial Regex MoreNumbers();
 
     private const string MaybeWord = 
-        @"(?:oder|bis(?:\s+zu)?|auch|gerne?|ruhig|besser|lieber|eventuell|vielleicht|knapp|maximal|hochstens)\b|(?:evtl|ggf|bzw|max)\b\.?";
+        @"(?:oder|bis(?:\s+zu)?|auch|gerne?|ruhig|besser|lieber|eventuell|vielleicht|knapp|maximal|(?:aller)?hochstens|zwischen)\b|(?:evtl|ggf|bzw|max)\b\.?";
 
     /// <summary>"in 4 Stücke geschnitten" is the cut of the one amount, "in 2 EL Öl" an amount of another food, "bis zu 2 TL" more of this one.</summary>
     [GeneratedRegex($@"\b(?:in|(?<!\bbis\s+)zu)\s+(?:(?:ca\.?|circa|etwa|je)\s+)?{Count}(?:\s*(?:[-–—]|bis|oder)\s*{Count})?\s*(?:[a-z]+\s+)?{Unit}\b")]
