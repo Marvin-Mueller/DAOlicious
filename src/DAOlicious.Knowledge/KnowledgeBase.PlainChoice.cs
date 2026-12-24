@@ -33,14 +33,17 @@ public sealed partial class KnowledgeBase
             .Select(part => part.Split(AndOrMark))
             .Any(sides => Enumerable.Range(1, sides.Length - 1).Any(cut => JoinsTwo(WordsOf(sides[cut - 1]), WordsOf(sides[cut]))));
 
-        bool JoinsTwo(string[] before, string[] behind) =>
-            alternatives.Index().Any(a => Names(a.Item, before) && alternatives.Index().Any(b => b.Index != a.Index && Names(b.Item, behind)));
-
-        // The line may hold only a part of the word: "Hasel- und/oder Walnüsse" is "haselnüsse oder walnüsse".
-        static bool Names(string[] alternative, string[] words) => words.Any(w => alternative.Any(a =>
-            a.Equals(w, StringComparison.OrdinalIgnoreCase)
-            || (w.Length > 2 && (a.StartsWith(w, StringComparison.OrdinalIgnoreCase) || a.EndsWith(w, StringComparison.OrdinalIgnoreCase)))));
+        bool JoinsTwo(string[] before, string[] behind)
+        {
+            return alternatives.Index().Any(a => IsNamedIn(before, a.Item)
+                && alternatives.Index().Any(b => b.Index != a.Index && IsNamedIn(behind, b.Item)));
+        }
     }
+
+    /// <summary>The line may hold only a part of the word: "Hasel- und/oder Walnüsse" is "haselnüsse oder walnüsse".</summary>
+    private static bool IsNamedIn(string[] words, string[] alternative) => words.Any(w => alternative.Any(a =>
+        a.Equals(w, StringComparison.OrdinalIgnoreCase)
+        || (w.Length > 2 && (a.StartsWith(w, StringComparison.OrdinalIgnoreCase) || a.EndsWith(w, StringComparison.OrdinalIgnoreCase)))));
 
     private static string[] WordsOf(string text) => [.. Words().Matches(text).Select(w => w.Value)];
 
