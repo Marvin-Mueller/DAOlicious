@@ -39,6 +39,7 @@
   "text": { "icon": "text-aa" },
   "share": { "icon": "export" },
   "copy": { "icon": "copy" },
+  "link": { "icon": "link" },
   "printer": { "icon": "printer", "bar": true },
   "languages": { "icon": "translate" },
   "swap": { "icon": "arrows-left-right" },

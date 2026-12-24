@@ -56,6 +56,7 @@ other gaps).
 ### Recipe management
 | Feature | Status | Note |
 |---|---|---|
+| Add a recipe: one sheet behind "+" on the recipe list with four equal ways (link, photo or PDF, text, written by hand), "Paste" for a copied link | ✅ | `AddRecipeSheet`; shared links and refused uploads land on `/import` with the same tiles |
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
 | Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/edit`, draft with recipe id → ingest re-rates, origin `edited` |
