@@ -1174,7 +1174,7 @@ Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
 500 g Spätzli                          => Gluten, Fructans, Wheat, Egg ; -
 500 g Knöpfli                          => Gluten, Fructans, Wheat, Egg ; -
 400 g Quarkspätzli                     => Gluten, Fructans, Wheat, Egg, Milk ; -
-500 g glutenfreie Spätzli              => Egg ; -
+500 g glutenfreie Spätzli              => Egg ; Wheat
 300 g Spätzlimehl                      => Gluten, Fructans, Wheat ; -
 300 g Knöpflimehl                      => Gluten, Fructans, Wheat ; -
 1 Tortenboden                          => Gluten, Fructans, Wheat ; Egg, Milk
