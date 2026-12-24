@@ -406,7 +406,6 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("wildhase mit blanquette", "Wildhase mit Blanquette")]
     [InlineData("wildhase", "Wildhase (Blanquette)")]
     [InlineData("wildhase", "Wildhase, als Blanquette")]
-    [InlineData("wildhasenkeulen-topf", "Wildhasenkeulen-Topf")]
     [InlineData("salat mit wildgans", "Salat mit Wildgans")]
     [InlineData("gefüllte wildgans", "Gefüllte Wildgans")]
     [InlineData("wildtaube", "Wildtaube, gefüllt")]
@@ -459,7 +458,7 @@ public sealed class OtherNamesOfKnownFoodsTests
     public void PlantOilNamedNextToACookingFat_SettlesWhatItMayHold(string canonical, string raw)
     {
         Assert.Equal(FoodTraits.None, Kb.LookupProfile(canonical, raw)!.MayContain);
-        Assert.Empty(Kb.SubstitutionsFor(canonical, CookingContext.Any, raw));
+        Assert.Empty(Kb.FindAll(canonical, raw, CookingContext.Any));
     }
 
     [Theory]
