@@ -125,9 +125,9 @@ def test_other_notes_leave_the_food_as_it_is(line: str, name: str) -> None:
             "200 g Gurken (oder Sellerie, eingelegt), Tomaten",
             "gurken und eingelegter sellerie und tomate",
         ),
-        ("100 g Speck (ersatzweise Tofu, geräuchert)", "speck"),
-        ("100 g Speck (wahlweise Tofu, geräuchert)", "speck"),
-        ("100 g Speck (alternativ: Tofu, geräuchert)", "speck"),
+        ("100 g Speck (ersatzweise Tofu, geräuchert)", "speck oder tofu"),
+        ("100 g Speck (wahlweise Tofu, geräuchert)", "speck oder tofu"),
+        ("100 g Speck (alternativ: Tofu, geräuchert)", "speck oder tofu"),
         ("100 g Speck (Alternative: Tofu, geräuchert)", "speck"),
     ],
 )

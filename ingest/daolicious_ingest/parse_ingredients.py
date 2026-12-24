@@ -24,13 +24,16 @@ from itertools import chain
 
 from daolicious_ingest.amount_and_unit import UNIT_RE, strip_leading_noise, take_amount
 from daolicious_ingest.beer_names import beer_written_out
+from daolicious_ingest.bracket_choice import (
+    bracket_alternative,
+    bracket_alternatives,
+    kept_choice,
+    mark_alternatives,
+    without_own_amounts,
+)
 from daolicious_ingest.bracket_forms import forms_out_of_brackets
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.comma_lists import (
-    alternative_mark,
-    alternative_name,
-    listed_foods,
-)
+from daolicious_ingest.comma_lists import listed_foods
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
@@ -55,12 +58,6 @@ _FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zä
 # Cleanup patterns applied to the ingredient name
 _INNER_PARENS_RE = re.compile(r"\([^()]*\)")
 _COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
-# A bracketed alternative: "Rahm (oder Milch)", "Zitrone (oder 2 Limetten)", "Rahm (bzw.
-# Milch)", "Rahm (alternativ Milch)".
-_BRACKET_OR_RE = re.compile(
-    r"\(\s*(?:oder|bzw\.?|beziehungsweise|alternativ)\s+([^()]+?)\s*\)", re.IGNORECASE
-)
-_OR_RE = re.compile(r"\s+oder\s+", re.IGNORECASE)
 _JOINED_RE = re.compile(r"\s+(?:und|&)\s+(?![^()]*\))", re.IGNORECASE)
 # A plural ending after a slash ("Zehe/n", "Dose/n", "Ei/er", "Zweig/e") is no alternative.
 _PLURAL_SLASH_RE = re.compile(r"(?<=[a-zäöüß])/(?:n|en|e|er|s|se|r)(?![a-zäöüß])")
@@ -207,6 +204,7 @@ def _parse(line: str) -> ParsedIngredient:
     written = remainder
     joined = joined_with_und(written)
     remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
+    remainder = without_own_amounts(remainder, _name_of)
 
     # 2. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
@@ -215,14 +213,11 @@ def _parse(line: str) -> ParsedIngredient:
     # Its commas are read in one place, whatever joins the last food.
     listed = _listed(written)
     # On a rewritten line each food can have a bracket of its own: "Butter (oder Öl) + Wasser".
-    # A line left as it is was rated by its whole text when it offers several choices.
-    # Naming only those the parser can read would hide the others: "Öl (oder Fett oder ein
-    # kleines Stück Butter)".
     if joined != written and _JOINED_RE.search(name):
-        per_food = map(_bracket_alternatives, _JOINED_RE.split(remainder))
+        per_food = (bracket_alternatives(food, _name_of) for food in _JOINED_RE.split(remainder))
         alternative = " oder ".join(chain.from_iterable(per_food))
     else:
-        alternative = _bracket_alternative(remainder) or ""
+        alternative = bracket_alternative(remainder, name, _name_of) or ""
     pickled = _pickled_line(written)
     if pickled and not (alternative and pickles_only_the_choice(remainder)):
         name = pickled
@@ -247,34 +242,10 @@ _MIN_CHOICE_PARTS = 2
 _MAX_CHOICE_PARTS = 3
 
 
-def _bracket_alternative(text: str) -> str | None:
-    """The canonical name of a bracketed "(oder B)" alternative, or None.
-
-    "Rahm (oder Milch)" -> "milch", "Zitrone (oder 2 Limetten)" -> "limetten" (the amount is
-    the alternative's own and is dropped). None for no such bracket, for a bracket that names
-    no food ("(oder mehr)", "(oder 1 Prise mehr)", "(oder nach Belieben)"), for the same food
-    in another state ("(oder getrocknet)", "(oder TK)"), for more than one alternative bracket
-    and for an alternative with an "oder" of its own or a sentence.
-    """
-    matches = _BRACKET_OR_RE.findall(text)
-    return alternative_name(matches[0], _name_of) if len(matches) == 1 else None
-
-
-def _bracket_alternatives(text: str) -> list[str]:
-    """Every alternative in the brackets of one food of a rewritten joined line.
-
-    Such a line lost the amount that left a gap, so more than one alternative ("(oder Rotwein
-    oder Essig)") is no mere note here: each is named.
-    """
-    written = chain.from_iterable(map(_OR_RE.split, _BRACKET_OR_RE.findall(text)))
-    names = (alternative_name(one, _name_of) for one in written)
-    return list(dict.fromkeys(filter(None, names)))
-
-
 def _listed(text: str) -> str | None:
     """The joined name of a line that lists foods with commas, or None."""
     text = forms_out_of_brackets(write_out_colours(write_out(text)))
-    marked = _BRACKET_OR_RE.sub(lambda b: alternative_mark(b[1], _name_of), text)
+    marked = mark_alternatives(text, _name_of)
     return listed_foods(_drop_parens(mark_lactose_free(marked)), _name_in_list)
 
 
@@ -365,6 +336,7 @@ def _canonicalise(text: str) -> str:
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)
     text = form_in_front(colour_in_front(_skip_adjective_parts(text).strip()), written)
+    text = kept_choice(text)
     text = _COMMA_QUAL_RE.sub("", text)
     text = drop_trailing_state(_CUT_QUALIFIER_RE.sub("", text.strip()))
     name = drop_brands(text.strip().lower())
