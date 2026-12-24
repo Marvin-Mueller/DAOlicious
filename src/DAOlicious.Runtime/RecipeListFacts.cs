@@ -46,7 +46,8 @@ public static class RecipeListFacts
 
     /// <summary>
     /// Canonical names of the lines the ingest rated as defining the dish (role "Defining"):
-    /// what a recipe is "made of", for variety in the week plan. Empty when no role was stored.
+    /// what a recipe is "made of", for variety in the week plan; a food the title names only as
+    /// a side ("salmon with asparagus") is not among them, on purpose. Empty when no role was stored.
     /// </summary>
     public static string[] MainNames(IEnumerable<RecipeIngredientDto> ingredients) =>
         [.. ingredients
