@@ -68,6 +68,12 @@ public sealed partial class TraitMatcher
         + "|(?>" + PurposeDish + @"(?:\s+(?:und|oder|&)\s+" + PurposeDish + @"(?![\w-]))*)" + PurposeNextFood
         + "|[^,()]*?" + PurposeNextFoodForSure + ")";
 
-    [GeneratedRegex(PurposeThenFood + "|" + AsideWord + "[^,()]*|" + ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex AsideRegex();
+    /// <summary>
+    /// Interpreted, unlike the other patterns here: the verb list stands in it five times, and compiling the method
+    /// generated for that takes 20 to 30 MB of the server's memory at the start.
+    /// </summary>
+#pragma warning disable SYSLIB1045 // The generated method is what takes the memory.
+    private static readonly Regex AsideRegex = new(
+        PurposeThenFood + "|" + AsideWord + "[^,()]*|" + ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+#pragma warning restore SYSLIB1045
 }

@@ -88,7 +88,7 @@ public sealed partial class TraitMatcher
         var asides = new List<string>();
         int? excludedAt = null;
         var position = 0;
-        foreach (Match aside in AsideRegex().Matches(text))
+        foreach (Match aside in AsideRegex.Matches(text))
         {
             _ = content.Append(text, position, aside.Index - position);
             position = aside.Index + aside.Length;
