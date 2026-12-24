@@ -31,19 +31,13 @@ public sealed partial class LabelKnowledge(IIntoleranceProfileLookup knowledge) 
     /// <inheritdoc />
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
-        var gap = knowledge.GapOf(canonicalName, rawText);
-        if (gap != KnowledgeGap.Allergens)
-        {
-            return gap;
-        }
-
         // The printed text, not the name: a word the parser dropped may be the allergen.
-        if (IsYeastExtract(rawText))
+        return knowledge.GapOf(canonicalName, rawText) switch
         {
-            return KnowledgeGap.None;
-        }
-
-        return IsFlavouring(rawText) ? KnowledgeGap.Unlabelled : gap;
+            KnowledgeGap.Allergens when IsYeastExtract(rawText) => KnowledgeGap.None,
+            KnowledgeGap.Allergens when IsFlavouring(rawText) => KnowledgeGap.Unlabelled,
+            var gap => gap,
+        };
     }
 
     private static bool IsYeastExtract(string text) => YeastExtractRegex().IsMatch(Printed(text));
