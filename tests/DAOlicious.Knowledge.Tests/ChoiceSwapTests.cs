@@ -102,6 +102,7 @@ public class ChoiceSwapTests
     [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, am besten gemischt")]
     [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, zusammen verrührt")]
     [InlineData("walnüsse oder schmand gemischt", "Walnüsse oder Schmand gemischt")]
+    [InlineData("walnüsse oder ausserdem schmand", "Walnüsse oder ausserdem Schmand")]
     [InlineData("walnüsse oder zusätzlich schmand", "Walnüsse oder zusätzlich Schmand")]
     [InlineData("walnüsse oder schmand obendrauf", "Walnüsse oder Schmand obendrauf")]
     [InlineData("walnüsse oder schmand", "Walnüsse + Schmand oder nur eines")]

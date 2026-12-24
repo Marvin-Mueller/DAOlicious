@@ -28,9 +28,7 @@ public sealed partial class KnowledgeBase
         var named = Words().Matches(canonicalName).Select(w => w.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return !line.AsSpan().ContainsAny('&', '+')
             && !AllowsBoth(line)
-            && Words().Matches(line).Select(w => w.Value).All(w => named.Contains(w)
-                || ChoiceOrAmount().IsMatch(w)
-                || (PreparationWords.Describes(w) && !Together().IsMatch(w)));
+            && Words().Matches(line).Select(w => w.Value).All(w => named.Contains(w) || SaysHow(w));
     }
 
     /// <summary>
@@ -41,16 +39,19 @@ public sealed partial class KnowledgeBase
     private bool NamesOneFood(string alternative)
     {
         string[] words = [.. Words().Matches(alternative).Select(w => w.Value)];
-        var food = Array.FindIndex(words, Known);
-        return words.Count(Known) < 2
-            && !Array.Exists(words, w => Together().IsMatch(w))
-            && (food < 0 || words.Index().All(w => w.Index == food
-                || ChoiceOrAmount().IsMatch(w.Item)
-                || PreparationWords.Describes(w.Item)
-                || (w.Index < food && Attributive().IsMatch(w.Item))))
-            && !Enumerable.Range(1, Math.Max(words.Length - 1, 0))
+        // The shortest run of words that is a food: "schmand", but "crème fraîche" as a whole.
+        var (start, end) = Enumerable.Range(1, words.Length)
+            .SelectMany(length => Enumerable.Range(0, words.Length - length + 1).Select(from => (from, from + length)))
+            .FirstOrDefault(run => Known(string.Join(' ', words[run.Item1..run.Item2])));
+        return end > 0
+            && words[..start].All(w => SaysHow(w) || Attributive().IsMatch(w))
+            && words[end..].All(SaysHow)
+            && !Enumerable.Range(1, words.Length - 1)
                 .Any(cut => Known(string.Join(' ', words[..cut])) && Known(string.Join(' ', words[cut..])));
     }
+
+    private static bool SaysHow(string word) =>
+        ChoiceOrAmount().IsMatch(word) || (PreparationWords.Describes(word) && !Together().IsMatch(word));
 
     [GeneratedRegex(@"\p{L}+", RegexOptions.CultureInvariant)]
     private static partial Regex Words();
@@ -83,8 +84,8 @@ public sealed partial class KnowledgeBase
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex ChoiceOrAmount();
 
-    /// <summary>"rote", "griechischer": told by the ending.</summary>
-    [GeneratedRegex(@"\p{L}{2,}e[mnrs]?$", RegexOptions.CultureInvariant)]
+    /// <summary>"rote", "griechischer": told by the ending. Not "-em" and "-en" ("ausserdem", "daneben").</summary>
+    [GeneratedRegex(@"^(?!später|weiter|immer)\p{L}{2,}e[rs]?$", RegexOptions.CultureInvariant)]
     private static partial Regex Attributive();
 
     /// <summary>Words of the cook that put both foods in the bowl: "gemischt", "vermengt", "zusammen", "zusätzlich", "darauf".</summary>
