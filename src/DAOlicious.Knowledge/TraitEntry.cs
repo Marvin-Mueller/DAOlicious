@@ -158,7 +158,9 @@ public sealed record TraitEntry(
     /// <summary>true = holds only when nothing but a note on the food follows its key in the line, see TraitMatcher.EndsLine.cs.</summary>
     bool EndsLine = false,
     /// <summary>true = made of the fruit it names ("Konfitüre"): a listed other food in front of it settles what the fruit may be, see TraitMatcher.UnnamedFruit.cs.</summary>
-    bool OneFruit = false)
+    bool OneFruit = false,
+    /// <summary>What the food may hold when it is labelled gluten-free (wheat starch, chicory fibre), see TraitMatcher.OwnFood.cs.</summary>
+    FoodTraits MayGlutenFree = FoodTraits.None)
 {
     /// <summary>true = a meat word that names a plant or fish product in this line ("Tofu-<b>Hack</b>", "Lachs<b>steak</b>"). Set by the matcher, never in traits.json.</summary>
     public bool IsNoMeat { get; init; }

@@ -39,7 +39,8 @@ public sealed partial class TraitMatcher
                 e.ByTitle, e.Sausage, e.Bridges, e.Fruit, e.Bake, e.Coating,
                 e.NotBefore?.ConvertAll(Fold), e.HyphenBefore?.ConvertAll(Fold), e.Mixture, e.Together, e.Component,
                 e.Grain is null ? GrainRole.None : ParseEnum<GrainRole>(e.Grain, e.Key),
-                After(e, raw.Entries ?? []), e.SpansBefore?.ConvertAll(Fold), e.AllergensOpen, e.MeatForm, e.MeatFree, e.Substitute, e.EndsName, e.Foreign, e.EndsLine, e.OneFruit);
+                After(e, raw.Entries ?? []), e.SpansBefore?.ConvertAll(Fold), e.AllergensOpen, e.MeatForm, e.MeatFree, e.Substitute, e.EndsName, e.Foreign, e.EndsLine, e.OneFruit,
+                LegumeKinds.Normalize((FoodTraits.None, ParseTraits(e.MayGlutenFree, e.Key))).MayContain);
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -86,7 +87,11 @@ public sealed partial class TraitMatcher
             };
             return (main.AlternativesOf, e.Bridges && !e.Key.EndsWith(of, StringComparison.Ordinal)) switch
             {
-                (null, false) => e with { Alternatives = [.. e.Alternatives, .. main.Alternatives] },
+                (null, false) => e with
+                {
+                    Alternatives = [.. e.Alternatives, .. main.Alternatives],
+                    MayGlutenFree = e.MayGlutenFree | main.MayGlutenFree,
+                },
                 (null, true) => throw new InvalidOperationException($"'{e.Key}': bridges needs a key ending in its alternativesOf '{of}'."),
                 _ => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' must point to a main entry, not another variant."),
             };
@@ -218,7 +223,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("endsName")] bool EndsName = false,
         [property: JsonPropertyName("foreign")] bool Foreign = false,
         [property: JsonPropertyName("endsLine")] bool EndsLine = false,
-        [property: JsonPropertyName("oneFruit")] bool OneFruit = false);
+        [property: JsonPropertyName("oneFruit")] bool OneFruit = false,
+        [property: JsonPropertyName("mayGlutenFree")] List<string>? MayGlutenFree = null);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,
