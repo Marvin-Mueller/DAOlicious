@@ -91,10 +91,7 @@
 
 <DiaryPeople People="[.. _visible.Select(p => (p.Id, p.Name, p.Photo))]" Current="@_person.Id" />
 
-@if (_days.Count > 1)
-{
-    <DiaryDayStrip Days="StripDays()" Today="_today" />
-}
+<DiaryDayStrip Days="StripDays()" Today="_today" />
 <DiaryTodayCard Name="@_person.Name" Mood="_mood">
     <GoodForm Context="button">
         <form method="post" action="/diary/no-symptoms" data-enhance class="segmented__item-form">
@@ -229,11 +226,13 @@ else
         <DiaryPhaseCard Suspects="_learnable" Current="_phase" Gaps="_gaps" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person!.Id" />
     };
 
-    private IEnumerable<(DateOnly Date, bool Complaint)> StripDays() =>
-        _days.Take(StripLength).Select(d => (d.Date, d.Rows.Any(r => r.Entry?.Kind == DiaryKind.Complaint))).Reverse();
-
-    /// <summary>The strip shows the last week of listed days: today stays in sight on a phone.</summary>
-    private const int StripLength = 7;
+    // The last seven days up to today, whether or not they have entries.
+    private IEnumerable<DiaryDayStrip.StripDay> StripDays() =>
+        Enumerable.Range(0, 7).Select(back => _today.AddDays(-back)).Reverse().Select(date =>
+        {
+            var day = _days.FirstOrDefault(d => d.Date == date);
+            return new DiaryDayStrip.StripDay(date, day is not null, day?.Rows.Any(r => r.Entry?.Kind == DiaryKind.Complaint) == true);
+        });
 
     private IReadOnlyList<PersonProfile> _visible = [];
     private PersonProfile? _person;

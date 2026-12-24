@@ -34,7 +34,8 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(marks).toHaveText([/Laktosefreie Sahne|Laktosefreier Rahm/]);
   await expect(page.locator('.ingredients .adapted__was')).toHaveText(/^(Sahne|Rahm)$/);
   // Read in order: what was replaced, then the substitute.
-  await expect(page.locator('.ingredients__item--adapted .amount-line__name').first()).toHaveText(/^Ersetzt: (Sahne|Rahm) (Laktosefreie Sahne|Laktosefreier Rahm)$/);
+  const row = page.locator('.ingredients__item--adapted').first();
+  await expect(row.locator('.amount-line__name')).toHaveText(/^Ersetzt: (Sahne|Rahm)$/);
   await expect(page.locator('.steps mark.adapted').first()).toContainText(/Laktosefreie Sahne|Laktosefreier Rahm/);
   await expectNoHorizontalScroll(page);
 

@@ -2,13 +2,13 @@
 @using DAOlicious.Web.Recipes
 
 @* A line of the adapted view with one portion taken out (docs/features/split-portion.md): the
-   original for the others' share, the separate portion on its own sub-line. *@
+   original for the others' share, the separate portion as a chip on a row of its own that opens the reason. *@
 <li class="ingredients__item ingredients__item--split" data-split-line>
     <CheckLine CheckKey="Index">
-        <AmountLine Text="@SplitLines.OthersLine(Line, Split, Factor)" Unit="@Line.Unit" Icon="@Line.Icon">@(" ")<span class="adapted__was">@T["Split.Line.Others", SplitLines.Names(Split)]</span></AmountLine>
+        <AmountLine Text="@SplitLines.OthersLine(Line, Split, Factor)" Unit="@Line.Unit">@(" ")<span class="adapted__was">@T["Split.Line.Others", SplitLines.Names(Split)]</span></AmountLine>
     </CheckLine>
+    <LineWhy Reason="Why" Wide><span class="ingredients__portion"><Icon Name="users" />@SplitLines.PortionText(T, Line, Flag, Split, Factor)</span></LineWhy>
     @ChildContent
-    <p class="ingredients__portion"><Icon Name="users" />@SplitLines.PortionText(T, Line, Flag, Split, Factor)</p>
 </li>
 
 @code {
@@ -25,6 +25,9 @@
     /// <summary>What the amounts are multiplied by for the people eating along.</summary>
     [Parameter] public double Factor { get; set; } = 1.0;
 
-    /// <summary>What opens the reason.</summary>
+    /// <summary>The reason the portion's chip opens.</summary>
+    [Parameter] public LineWhy.Target? Why { get; set; }
+
+    /// <summary>What else follows the line.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

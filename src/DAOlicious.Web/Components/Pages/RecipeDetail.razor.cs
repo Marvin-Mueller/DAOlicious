@@ -250,4 +250,21 @@ public partial class RecipeDetail
 
     /// <summary>Id of the "Warum?" sheet with the whole background.</summary>
     internal const string WhySheetId = "why-sheet";
+
+    /// <summary>This page with a text: as requested for the text it opened with, else where the switch leads (js/version-swap.js).</summary>
+    private string AddressOf(string? version) =>
+        version == Version ? Nav.Uri.Split('#')[0] : UI.RecipeAdaptSwitch.Href(Nav, DoneParams, version);
+
+    /// <summary>"Saison" goes with the seasonal line's substitute, so the chips are a part of each version. The letter stays the party's, as in the nutrition label.</summary>
+    private Microsoft.AspNetCore.Components.RenderFragment Facts(string? version) => builder =>
+    {
+        builder.OpenComponent<UI.RecipeFactChips>(0);
+        builder.AddAttribute(1, "data-version-part", "facts");
+        builder.AddAttribute(2, nameof(UI.RecipeFactChips.Recipe), ShownRecipeFor(version));
+        builder.AddAttribute(3, nameof(UI.RecipeFactChips.Score), _stored?.Scores?.For(_stored.Flags, _audience.Settings));
+        builder.AddAttribute(4, nameof(UI.RecipeFactChips.Adapted), ShownAdaptedFor(version));
+        builder.AddAttribute(5, nameof(UI.RecipeFactChips.Servings), _servings);
+        builder.AddAttribute(6, nameof(UI.RecipeFactChips.Address), AddressOf(version));
+        builder.CloseComponent();
+    };
 }

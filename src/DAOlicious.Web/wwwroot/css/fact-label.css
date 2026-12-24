@@ -42,6 +42,8 @@
 /* Nutrition (NutritionTable.razor, ADR 0031): information, not a rating, so no traffic-light
    colours anywhere, and the "vom Tag" column stays quiet. */
 .nutri { margin-top: var(--space-6); }
+/* The Nutri-Score chip leads here: the heading stops clear of the recipe bar's fading edge. */
+#nutrition-heading { scroll-margin-top: var(--space-6); }
 .nutri__table { width: 100%; border-collapse: collapse; }
 .nutri__table th,
 .nutri__table td {

@@ -2,7 +2,7 @@
 
 @* The verdict card's text: one sentence for a party of one, one line per person it is not
    "Passt" for when several eat along (redesign: "Sam: Passt mit kleinen Anpassungen bei Rahm.").
-   When the flags can't be matched to the lines, no line carries its "i": the names in the
+   When the flags can't be matched to the lines, no line carries its chip: the names in the
    sentence then open the sheets instead, so every reason stays reachable. *@
 @if (People.Count > 1 && People.Any(p => p.Verdict != DAOlicious.Domain.Verdict.Green))
 {
@@ -45,7 +45,7 @@ else
     /// <summary>The people eating along, in the order of "Today for".</summary>
     [Parameter] public IReadOnlyList<Person> People { get; set; } = [];
 
-    /// <summary>The recipe's lines, to tell whether they carry the "i" for each reason.</summary>
+    /// <summary>The recipe's lines, to tell whether they carry the chip for each reason.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<RecipeIngredientDto> Ingredients { get; set; } = [];
 
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>

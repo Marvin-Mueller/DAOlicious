@@ -2638,7 +2638,6 @@
   "GuestVote.ForYou": "for you",
   "Season.Row": "In season",
   "Season.Line": "In season now",
-  "Season.Hint": "In season in Switzerland now",
   "Help.Season.Q": "What does “in season” mean?",
   "Help.Season.A": "A recipe gets the leaf when all its main ingredients that have a seasonal calendar come fresh from Switzerland this month; the ingredient list marks the single ingredient too.\nRecipes without such an ingredient get no leaf, and the season never changes the traffic light.\nThe months are compiled with care from public seasonal calendars (Ebenrain Basel-Landschaft, WWF Switzerland, Swiss Farmers' Union) and kept on the narrow side; single months may differ.",
   "Help.Surprise.Q": "What does “Surprise me” do in the week plan?",
