@@ -2423,7 +2423,8 @@
     { "key": "vegetarischer hartkaese", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "Low", "note": "Microbial rennet; may be ripened with lysozyme from egg like Grana Padano [PDO]",
       "alternatives": [
         { "toDisplay": "Hefeflocken", "toCanonical": "hefeflocken", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Würzig-käsig zum Bestreuen." },
-        { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefeflocken auf melassebasis", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen." } ] },
+        { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefeflocken auf melassebasis", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen." },
+        { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
     { "key": "parmigiano",  "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "alternativesOf": "parmesan" },
     { "key": "grana",       "match": "word",   "contains": ["Milk", "AnimalRennet", "Egg"], "lactose": "Low", "note": "Grana Padano: calf rennet and lysozyme from egg [PDO]",
       "alternatives": [

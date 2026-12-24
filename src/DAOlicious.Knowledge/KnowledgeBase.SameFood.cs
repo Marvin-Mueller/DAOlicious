@@ -133,6 +133,8 @@ public sealed partial class KnowledgeBase
         {
             // Pesto may hold cheese and is none.
             "kaese" or "schafskaese" or "schafkaese" => word.EndsWith("kaese", StringComparison.Ordinal)
+                // "Raclettekäse, dazu Gorgonzola": the first word names its kind already.
+                && traits.Match(word).Entries.All(e => PlainCheeses.Contains(e.Key) || e.AlternativesOf == "kaese")
                 && heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk) && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet)),
             "wurst" or "wuerst" or "wuerstchen" => heads.Any(e => (e.Sausage && !e.Cut) || Sausages.Contains(e.Key) || e.Key.EndsWith("wurst", StringComparison.Ordinal)),
             _ => word switch
@@ -181,6 +183,8 @@ public sealed partial class KnowledgeBase
         var word => word[..Math.Min(4, word.Length)],
     };
 
+    private static readonly FrozenSet<string> PlainCheeses = FrozenSet.Create(StringComparer.Ordinal, "kaese", "schafskaese", "schafkaese");
+
     private static readonly FrozenSet<string> BeefCuts = FrozenSet.Create(StringComparer.Ordinal, "roastbeef", "entrecote");
 
     /// <summary>Sausages whose entry does not carry the mark, which says something about the species of their meat.</summary>
@@ -226,7 +230,7 @@ public sealed partial class KnowledgeBase
     private static partial Regex KeptOrOffal();
 
     /// <summary>A word that puts a second food next to the first.</summary>
-    [GeneratedRegex(@"(?<!\p{L})(?:und|mit|plus|sowie|samt|gefüllt|in)(?!\p{L})|[&+]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})(?:und|mit|plus|sowie|dazu|samt|gefüllt|in)(?!\p{L})|[&+]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JoinsFoods();
 
     [GeneratedRegex(@"\p{L}+(?:-\p{L}+)*", RegexOptions.CultureInvariant)]

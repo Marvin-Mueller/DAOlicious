@@ -42,6 +42,7 @@ public sealed partial class KnowledgeBase
         var sideBySide = SplitPowders(foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName));
 
         var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
+        var withDairy = WithDairyBeside(sideBySide, canonicalName, line);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
@@ -52,7 +53,8 @@ public sealed partial class KnowledgeBase
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFodmapsOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
             .Select(x => (x.Entry, Swap: KeepingMarinade(x.Swap, x.Entry, match)))
-            .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, sideBySide, match, line)))
+            .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, withDairy, match, line)))
+            .Select(x => (x.Entry, Swap: LeavingDairyOfTheName(x.Swap, x.Entry, withDairy, match, line)))
             .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
 
@@ -100,7 +102,7 @@ public sealed partial class KnowledgeBase
             .Concat(fromTraits);
 
         List<Substitution> candidates = [.. own
-            .Select(LeavingLactoseWithoutSwap(sideBySide, match, context))
+            .Select(LeavingLactoseWithoutSwap(withDairy, match, context))
             .OfType<Substitution>()
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)

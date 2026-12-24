@@ -10,6 +10,8 @@ public class MilkFreeCheeseSwapTests
 {
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
 
+    private static readonly CookingContext[] Contexts = Enum.GetValues<CookingContext>();
+
     private static List<Substitution> MilkFree(string ingredient, CookingContext context) =>
         [.. Kb.FindAll(ingredient, ingredient, context)
             .Where(s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Milk) == true && s.Fixes.Lactose)];
@@ -152,4 +154,52 @@ public class MilkFreeCheeseSwapTests
         Assert.True(own.MayContain.HasFlag(FoodTraits.Egg));
         Assert.False((own.Contains | own.MayContain).HasFlag(FoodTraits.AnimalRennet));
     }
+
+    // Here the name holds only the first food, the other one stands behind a comma or in a bracket.
+    [Theory]
+    [InlineData("paneer", "250 g Paneer, in Ghee gebraten")]
+    [InlineData("paneer", "250 g Paneer, Ghee zum Braten")]
+    [InlineData("paneer", "Paneer (in Ghee gebraten)")]
+    [InlineData("paneer", "250 g Paneer, in Butterschmalz gebraten")]
+    [InlineData("paneer", "Paneer, in Butter gebraten")]
+    [InlineData("tomaten und paneer", "Tomaten und Paneer, in Ghee gebraten")]
+    [InlineData("raclettekäse", "Raclettekäse, z. B. mit Camembert")]
+    [InlineData("raclettekäse", "Raclettekäse, dazu Gorgonzola")]
+    [InlineData("schokoladeneis", "Schokoladeneis, mit Vanilleeis")]
+    [InlineData("raclette", "Raclette, Halloumi")]
+    [InlineData("halloumi", "Halloumi, in Ghee gebraten")]
+    [InlineData("gouda", "Gouda (mit Butter bestrichen)")]
+    [InlineData("manchego", "Manchego (Butter)")]
+    [InlineData("käse", "Käse, z. B. mit Camembert")]
+    [InlineData("käse", "Käse, dazu Gorgonzola")]
+    [InlineData("camembert", "Camembert (Brie, Gorgonzola)")]
+    public void Swap_LeavesTheMilk_OfTheOtherFoodInTheLine(string name, string line) =>
+        Assert.All(Contexts, context => Assert.DoesNotContain(
+            Kb.FindAll(name, line, context), s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Milk) == true));
+
+    [Theory]
+    [InlineData("paneer", "250 g Paneer, in Ghee gebraten")]
+    [InlineData("raclettekäse", "Raclettekäse, z. B. mit Camembert")]
+    [InlineData("schokoladeneis", "Schokoladeneis, mit Vanilleeis")]
+    [InlineData("raclette", "Raclette, Halloumi")]
+    public void Swap_LeavesTheLactose_OfTheOtherFoodInTheLine(string name, string line) =>
+        Assert.All(Contexts, context => Assert.DoesNotContain(Kb.FindAll(name, line, context), s => s.Fixes is { Lactose: true }));
+
+    [Theory]
+    [InlineData("reis", "Reis, in Ghee gebraten", "Pflanzenöl (z. B. Rapsöl)")]
+    [InlineData("kartoffel", "Kartoffeln (in Butter gebraten)", "Pflanzenbutter (Block)")]
+    [InlineData("käse", "Käse (z. B. Camembert)", "Pflanzlicher Camembert")]
+    [InlineData("weichkäse", "Weichkäse (Brie)", "Pflanzlicher Camembert")]
+    [InlineData("joghurt", "Joghurt (Skyr)", "Sojajoghurt (natur)")]
+    [InlineData("hüttenkäse", "Hüttenkäse (körniger Frischkäse)", "Tofu mit Sojajoghurt")]
+    [InlineData("ghee", "Ghee (geklärte Butter)", "Pflanzenbutter (Block)")]
+    [InlineData("halloumi", "Halloumi, statt Feta", "Pflanzlicher Grillkäse")]
+    public void Swap_KeepsSettlingTheMilk_NextToAHarmlessFoodOrAnotherNameOfIt(string name, string line, string expected) =>
+        Assert.Contains(
+            Contexts.SelectMany(context => Kb.FindAll(name, line, context)),
+            s => s.ToDisplay == expected && s.Fixes is { Lactose: true, Brings: null } fixes && fixes.Traits.HasFlag(FoodTraits.Milk));
+
+    [Fact]
+    public void VegetarianHardCheese_KeepsThePlantGratedCheese_InABake() =>
+        Assert.Contains("Pflanzlicher Reibkäse", MilkFree("vegetarischer hartkäse", CookingContext.Baking).Select(s => s.ToDisplay));
 }
