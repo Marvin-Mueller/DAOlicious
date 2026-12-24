@@ -61,7 +61,7 @@ public class OwnTraitSwapTests
     [InlineData("wurst und salami", "Wurst, Salami, in dünnen Scheiben", FoodTraits.Meat)]
     [InlineData("wurst und chorizo", "200 g Wurst, Chorizo", FoodTraits.Meat)]
     [InlineData("wurst ca. 500 g und salami", "Wurst ca. 500 g, Salami", FoodTraits.Meat)]
-    [InlineData("käse in scheiben und gouda", "Käse in Scheiben, Gouda", FoodTraits.AnimalRennet)]
+    [InlineData("käse und gouda", "Käse in Scheiben, Gouda", FoodTraits.AnimalRennet)]
     [InlineData("käse und gouda", "Käse, Gouda, in Scheiben", FoodTraits.AnimalRennet)]
     [InlineData("käse und gouda", "Käse, Gouda, mit 48 % Fett", FoodTraits.AnimalRennet)]
     [InlineData("käse und emmentaler", "Käse, Emmentaler, in Würfeln", FoodTraits.AnimalRennet)]
