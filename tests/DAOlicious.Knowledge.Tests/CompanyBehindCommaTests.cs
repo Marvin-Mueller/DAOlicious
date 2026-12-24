@@ -80,7 +80,7 @@ public sealed class CompanyBehindCommaTests
     [InlineData("kartoffel", "Kartoffeln, mit Butter in einer großen beschichteten Pfanne gebraten")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter eine halbe Stunde gekocht")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter mehrere Stunden gekocht")]
-    [InlineData("kartoffel", "Kartoffeln, mit Butter in Salzwasser gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter in Wasser gekocht")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter zu gleichen Teilen vermischt")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter zu einer Mehlschwitze verrührt")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter zu einer glatten Sauce verrührt")]
