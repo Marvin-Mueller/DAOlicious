@@ -127,8 +127,15 @@
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background: var(--color-bg);
     color: var(--color-text);
+    /* Never taller than the screen between its safe areas: a long sheet scrolls inside itself,
+       so its title and "Cancel" stay in reach on a small phone or with large text. */
+    max-height: min(90dvh, 100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 * var(--space-2));
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 .sheet::backdrop { background: var(--color-scrim); }
-.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.sheet__title { font: var(--type-title-3); letter-spacing: var(--tracking-display); } /* serif like every h2 (prototype) */
-.sheet:has(.audience__form) { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+.sheet__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* Serif like every h2 (prototype). A long name breaks instead of pushing "Cancel" out of the sheet;
+   where a long button leaves the title too little room, the button moves below it. */
+.sheet__title { flex: 1 1 5.5rem; min-width: 0; font: var(--type-title-3); letter-spacing: var(--tracking-display); overflow-wrap: anywhere; hyphens: auto; }
+.sheet__head > .btn { max-width: 100%; margin-inline-start: auto; }

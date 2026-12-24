@@ -117,7 +117,7 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// "Paniermehl + glutenfreie Nudeln": an ending makes the word speak of a noun that may follow, so "paniermehl
     /// glutenfrei" is not named. Whose word it is, the foods of the line tell; the plain crumbs it frees may hold
-    /// wheat just the same, see <see cref="StarchOf"/>. Not where the name ends and the written line begins: both
+    /// wheat just the same, see <see cref="KeptWithoutGluten"/>. Not where the name ends and the written line begins: both
     /// say the same food.
     /// </summary>
     private static bool TakesTheWordOfTheNextFood(TraitEntry entry, string text, int start, NameGaps gaps)
@@ -129,10 +129,13 @@ public sealed partial class TraitMatcher
 
     private const string FreeBehind = " glutenfrei";
 
-    /// <summary>The wheat starch gluten-free bakes and crumbs may be made of.</summary>
-    private FoodTraits StarchOf(TraitEntry entry, FoodTraits removed) =>
+    /// <summary>
+    /// What gluten-free bakes and crumbs may still hold: the wheat starch they may be made of, and in a bread full of
+    /// dried fruit the fructans of the fruit.
+    /// </summary>
+    private FoodTraits KeptWithoutGluten(TraitEntry entry, FoodTraits removed) =>
         removed.HasFlag(FoodTraits.Gluten) && (entry.Bake || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
-            ? entry.Contains & FoodTraits.Wheat
+            ? entry.Contains & (HoldsDriedFruit(entry) ? FoodTraits.Wheat | FoodTraits.Fructans : FoodTraits.Wheat)
             : FoodTraits.None;
 
     /// <summary>
@@ -146,6 +149,10 @@ public sealed partial class TraitMatcher
             ? may & FoodTraits.Wheat
             : may;
     }
+
+    /// <summary>Fruit sugars for sure and possible sulphites: dried fruit, not the fresh apple of an "Apfelschnecke".</summary>
+    private static bool HoldsDriedFruit(TraitEntry entry) =>
+        entry.Contains.HasFlag(FoodTraits.Fructose | FoodTraits.Sorbitol) && entry.MayContain.HasFlag(FoodTraits.Sulphites);
 
     /// <summary>A word in the name says that the food has no lactose ("laktosefreie Milch", "vegane Butter").</summary>
     internal bool TakesLactose(string name) => QualifiersIn(Fold(name)).LactoseFree;
