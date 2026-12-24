@@ -36,13 +36,18 @@ public class NightshadeSwapLoadTests
     [InlineData("Kartoffelpüree", CookingContext.Any, "Süsskartoffel (als Püree)")]
     [InlineData("Tomaten", CookingContext.Sauce, "Kürbis (püriert)")]
     [InlineData("Tomaten", CookingContext.Sauce, "Rote Bete (gekocht, püriert)")]
-    [InlineData("Aubergine", CookingContext.Any, "Zucchini")]
     public void Swap_HasNoFodmapPollenOrCeleryEntry(string ingredient, CookingContext context, string swap)
     {
         var remaining = RemainingOf(ingredient, context, swap);
 
         Assert.Equal(FoodTraits.None, remaining.AnyTraits & (Fodmap.Traits | Pollen | FoodTraits.Celery));
     }
+
+    [Fact]
+    public void Courgette_CarriesItsRagweedCrossReactionOnly() =>
+        Assert.Equal(
+            FoodTraits.RagweedPollenFoods,
+            RemainingOf("Aubergine", CookingContext.Any, "Zucchini").AnyTraits & (Fodmap.Traits | Pollen | FoodTraits.Celery));
 
     [Theory]
     [InlineData("Kartoffeln", "Knollensellerie")]

@@ -305,7 +305,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 2 EL Estragonessig                     => - ; Salicylates, Sulphites
 2 EL Apfel-Essig                       => - ; -
 2 EL Branntwein-Essig                  => - ; -
-Gurke, Apfel, Essig                    => BirchPollenFoods, Fructose, Sorbitol ; Sulphites
+Gurke, Apfel, Essig                    => BirchPollenFoods, Fructose, Sorbitol, RagweedPollenFoods ; Sulphites
 Rosinen, Rum, Essig                    => Alcohol, Fructose, Salicylates ; Sulphites
 Zwiebel, Rotwein, Essig                => Alcohol, Fructans, Salicylates, Sulphites ; -
 50 g Rosinen                           => Fructose, Salicylates ; Sulphites
@@ -313,7 +313,7 @@ Zwiebel, Rotwein, Essig                => Alcohol, Fructans, Salicylates, Sulphi
 2 EL Amaretto                          => Alcohol ; AllNutKinds, TreeNuts, BirchPollenFoods
 1 TL Vanilleextrakt                    => - ; Alcohol
 2 EL Honig                             => Fructose, Honey, Salicylates ; -
-1 Honigmelone                          => - ; -
+1 Honigmelone                          => RagweedPollenFoods ; -
 2 EL Ahornsirup                        => - ; -
 1 Pck. Weinsteinbackpulver             => - ; Gluten, Wheat
 200 g Rotkohl                          => - ; -
@@ -326,7 +326,7 @@ Zwiebel, Rotwein, Essig                => Alcohol, Fructans, Salicylates, Sulphi
 100 g Studentenfutter                  => Fructose, TreeNuts, Nickel ; AllNutKinds, Peanut, Sulphites, BirchPollenFoods, GrassPollenFoods
 1 Tüte Tortilla-Chips                  => - ; -
 200 g Kroketten                        => Gluten, Wheat ; Rye, Egg, Milk, Fructans, Nightshades
-250 g Tzatziki                         => Milk ; Fructans ; H=Uncertain
+250 g Tzatziki                         => Milk, RagweedPollenFoods ; Fructans ; H=Uncertain
 1 Pck. Götterspeise                    => MammalMeat, Meat ; Pork
 10 Fischstäbchen                       => Fish, Gluten, Wheat ; Rye
 2 EL Eiweißpulver                      => - ; Egg, Milk, Soy
@@ -388,8 +388,8 @@ Butter zum Ausbraten                   => Milk ; -
 4 EL Sweet Chili Sauce                 => Nightshades ; - ; H=Avoid
 # --- more ready-made sauces (ready-sauces-more) ---
 1 TL Harissa                           => Nightshades ; - ; H=Avoid
-200 g Zaziki                           => Milk ; Fructans ; H=Uncertain
-150 g Raita                            => Milk ; - ; H=Uncertain
+200 g Zaziki                           => Milk, RagweedPollenFoods ; Fructans ; H=Uncertain
+150 g Raita                            => Milk ; RagweedPollenFoods ; H=Uncertain
 1 Becher Guacamole                     => Sorbitol, LatexFruits ; Fructans, Nightshades ; H=Avoid
 200 g Baba Ganoush                     => Nightshades, Sesame ; Fructans ; H=Avoid
 
@@ -399,7 +399,7 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Apfelessig                        => - ; -
 3 Birnen, reif                         => Fructose, Sorbitol, BirchPollenFoods ; -
 300 g Mangold                          => - ; -
-1 Wassermelone                         => Fructose ; -
+1 Wassermelone                         => Fructose, RagweedPollenFoods ; -
 250 g Kirschen                         => Fructose, Sorbitol, BirchPollenFoods ; -
 2 cl Kirschwasser                      => Alcohol ; -
 200 g Datteltomaten                    => Nightshades, GrassPollenFoods ; -
@@ -421,14 +421,14 @@ Butter zum Ausbraten                   => Milk ; -
 2 cl Zwetschgenwasser                  => Alcohol ; -
 2 cl Marillenschnaps                   => Alcohol ; -
 2 cl Birnenbrand                       => Alcohol ; -
-100 g Trockenobst                      => Fructose, Salicylates, Sorbitol ; Sulphites, BirchPollenFoods, LatexFruits
+100 g Trockenobst                      => Fructose, Salicylates, Sorbitol ; Sulphites, BirchPollenFoods, LatexFruits, RagweedPollenFoods
 2 EL Avocadoöl                         => - ; LatexFruits
 1 TL Aprikosenkernöl                   => - ; -
 2 Stiele Apfelminze                    => Salicylates ; -
 1 EL Apfelbalsamessig                  => - ; Sulphites
 1 Kirschpaprika                        => Nightshades ; -
 500 g Erdäpfel                         => Nightshades ; -
-2 Bananen                              => LatexFruits ; -
+2 Bananen                              => LatexFruits, RagweedPollenFoods ; -
 
 # --- Salicylates [SAL]: only foods high in every source, counterexamples included ---
 1 TL Paprika, rosenscharf              => Nightshades, Salicylates ; -
@@ -489,9 +489,9 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Birnel                            => Fructose, Sorbitol ; -
 1 EL Apfelsaftkonzentrat               => Fructose, Sorbitol, BirchPollenFoods ; -
 200 ml Süssmost                        => Fructose, Sorbitol ; -
-100 ml Fruchtsaft                      => - ; Fructose, Sorbitol, LatexFruits
+100 ml Fruchtsaft                      => - ; Fructose, Sorbitol, LatexFruits, RagweedPollenFoods
 2 EL Fruchtsüße                        => - ; Fructose, Sorbitol
-250 ml Obstsaft                        => - ; Fructose, Sorbitol, LatexFruits
+250 ml Obstsaft                        => - ; Fructose, Sorbitol, LatexFruits, RagweedPollenFoods
 200 ml Orangensaft                     => - ; -
 2 EL Holunderblütensirup               => - ; -
 2 EL Rübenkraut                        => - ; -
@@ -530,7 +530,7 @@ Butter zum Ausbraten                   => Milk ; -
 400 g Süßkartoffel-Pommes              => - ; -
 300 g Süsskartoffelpommes              => - ; -
 4 Süßkartoffel-Rösti                   => - ; -
-4 Zucchini-Rösti                       => - ; Nightshades
+4 Zucchini-Rösti                       => RagweedPollenFoods ; Nightshades
 2 Gemüse-Rösti                         => - ; Nightshades
 500 g Schupfnudeln                     => Gluten, Wheat ; Egg, Fructans, Nightshades
 1 TL Pul Biber                         => Nightshades ; -
@@ -622,7 +622,7 @@ Kicher-Erbsen (30%)                      => Legumes, Chickpea, Gos ; -
 200 g gelbe Schälerbsen                  => Gos, Legumes, Pea, Nickel ; -
 200 g Mungobohnen                        => Gos, Legumes, Bean, Nickel ; -
 Currypulver ohne Bockshornklee           => Salicylates ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
-500 g gemischtes Gemüse ohne Erbsen      => - ; Celery, Soy, Nightshades, Legumes, Lentil, Chickpea, Bean, Fructans, Fructose, Sorbitol, Mannitol, Salicylates, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits
+500 g gemischtes Gemüse ohne Erbsen      => - ; Celery, Soy, Nightshades, Legumes, Lentil, Chickpea, Bean, Fructans, Fructose, Sorbitol, Mannitol, Salicylates, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, RagweedPollenFoods
 1 TL Bohnenkraut                       => - ; -
 1 Tonkabohne                           => - ; -
 2 EL Kaffeebohnen                      => - ; -
@@ -699,7 +699,7 @@ Currypulver ohne Bockshornklee           => Salicylates ; Celery, Mustard, Night
 # --- nickel review (#199): shared traits survive an "ohne" aside, swallowing entries ---
 200 g Vollkornbrot ohne Nüsse          => Fructans, Gluten, Nickel, Wheat ; Lupin, Milk, Sesame, Soy, Rye
 100 g Zartbitterschokolade (ohne Soja) => Nickel ; Milk
-80 g Müsli ohne Nüsse                  => Gluten, Nickel ; Peanut, Milk, Soy, Fructose, GrassPollenFoods, Wheat, LatexFruits, Rye
+80 g Müsli ohne Nüsse                  => Gluten, Nickel ; Peanut, Milk, Soy, Fructose, GrassPollenFoods, Wheat, LatexFruits, Rye, RagweedPollenFoods
 200 g Speckbohnen                      => Legumes, Bean, Nickel ; -
 200 ml Erbsenmilch                     => Legumes, Pea, Nickel ; -
 2 EL Hoisinsauce                       => Soy, Nickel ; Gluten, Sesame, Wheat
@@ -798,7 +798,7 @@ Currypulver ohne Bockshornklee           => Salicylates ; Celery, Mustard, Night
 1 TL Koriandersamen, gemahlen          => MugwortPollenFoods ; -
 1 TL Kümmel                            => MugwortPollenFoods ; -
 2 EL Apfeldicksaft                     => Fructose, Sorbitol ; -
-1 Gurke                                => - ; -
+1 Gurke                                => RagweedPollenFoods ; -
 # --- accuracy audit 2026-12-09 (Swiss portals): preparation words and examples ---
 800 g kleine Frühkartoffeln , längs halbiert       => Nightshades ; -
 500 g Zwetschgen , halbiert                        => Sorbitol, BirchPollenFoods ; -
@@ -987,12 +987,12 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat, Rye ; -
 12 Heuschrecken, frittiert             => Crustaceans, Molluscs, Insects ; -
 2 EL Insektenmehl                      => Crustaceans, Insects ; Molluscs
 200 g Insektenpasta                    => Crustaceans, Gluten, Fructans, Wheat, Insects ; Molluscs, Egg
-600 g Gemüse zum Grillen               => - ; Celery, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits
-500 g gemischtes Gemüse                => - ; Celery, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits
-300 g TK-Gemüse                        => - ; Celery, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits
+600 g Gemüse zum Grillen               => - ; Celery, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, RagweedPollenFoods
+500 g gemischtes Gemüse                => - ; Celery, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, RagweedPollenFoods
+300 g TK-Gemüse                        => - ; Celery, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, RagweedPollenFoods
 500 g Wurzelgemüse                     => - ; Celery, Fructans, BirchPollenFoods, MugwortPollenFoods
 1 Wurzelgemüsekuchen                   => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Celery, AllNutKinds, BirchPollenFoods, MugwortPollenFoods
-300 g Gemüse, paniert                  => Gluten, Fructans, Wheat ; Egg, Milk, Celery, Soy, Nightshades, Legumes, AllPulses, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Rye
+300 g Gemüse, paniert                  => Gluten, Fructans, Wheat ; Egg, Milk, Celery, Soy, Nightshades, Legumes, AllPulses, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Rye, RagweedPollenFoods
 #
 # --- carmine, the red colour made from scale insects (carmine-animal) ---
 1 Msp. Karmin                          => Insects ; -
@@ -1021,51 +1021,51 @@ etwas blaue Lebensmittelfarbe          => - ; -
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
 2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
-2 Gurken, sauer eingelegt              => - ; Mustard ; H=Avoid
+2 Gurken, sauer eingelegt              => RagweedPollenFoods ; Mustard ; H=Avoid
 2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Buttermilch   => Fructans, Milk ; -
-2 Gurken, eingelegt in Salzwasser      => - ; Mustard ; H=Avoid
+2 Gurken, eingelegt in Salzwasser      => RagweedPollenFoods ; Mustard ; H=Avoid
 200 g Kuerbis, eingelegt               => - ; - ; H=Avoid
 2 Moehren, eingelegt                   => BirchPollenFoods, MugwortPollenFoods ; - ; H=Avoid
 50 g eingelegte Zwiebeln               => Fructans ; - ; H=Avoid
-1 Glas Mixed Pickles                   => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
-200 g gemischtes Gemüse, sauer eingelegt => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
-200 g Gemüse, eingelegt in Essig       => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Sulphites ; H=Avoid
-100 g eingelegtes Gemüse               => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits ; H=Avoid
-2 Gurken, eingelegt, Feta              => Milk ; Mustard, AnimalRennet ; H=Avoid
-2 Gurken, sauer eingelegt, Tomaten, Zwiebeln => Fructans, Nightshades, GrassPollenFoods ; Mustard ; H=Avoid
-100 g eingelegte Zwiebeln und Gurken   => Fructans ; Mustard ; H=Avoid
-1 Gurke und 1 Zwiebel, eingelegt in Essig => Fructans ; Mustard, Sulphites ; H=Avoid
+1 Glas Mixed Pickles                   => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, RagweedPollenFoods ; H=Avoid
+200 g gemischtes Gemüse, sauer eingelegt => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, RagweedPollenFoods ; H=Avoid
+200 g Gemüse, eingelegt in Essig       => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, Sulphites, RagweedPollenFoods ; H=Avoid
+100 g eingelegtes Gemüse               => - ; Celery, Mustard, Soy, Nightshades, Legumes, AllPulses, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, LatexFruits, RagweedPollenFoods ; H=Avoid
+2 Gurken, eingelegt, Feta              => Milk, RagweedPollenFoods ; Mustard, AnimalRennet ; H=Avoid
+2 Gurken, sauer eingelegt, Tomaten, Zwiebeln => Fructans, Nightshades, GrassPollenFoods, RagweedPollenFoods ; Mustard ; H=Avoid
+100 g eingelegte Zwiebeln und Gurken   => Fructans, RagweedPollenFoods ; Mustard ; H=Avoid
+1 Gurke und 1 Zwiebel, eingelegt in Essig => Fructans, RagweedPollenFoods ; Mustard, Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Essig und Zucker => Fructans ; Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Branntweinessig => Fructans ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Milch (oder Sojadrink) => BirchPollenFoods, Fructans, Milk, Nickel, Soy ; Gos ; H=Avoid
 2 Zwiebeln, eingelegt in Milch (oder Wasser) => Fructans, Milk ; -
-2 Gurken, eingelegt in Joghurt (oder Sojasauce) => Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
+2 Gurken, eingelegt in Joghurt (oder Sojasauce) => Gluten, Milk, Nickel, Soy, Wheat, RagweedPollenFoods ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Joghurt/Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Buttermilch bzw. Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Sesamöl (oder Olivenöl) => Fructans, Sesame ; - ; H=Avoid
 2 Zwiebeln bzw. Schalotten, eingelegt in Sesamöl => Fructans, Sesame ; - ; H=Avoid
-200 g Zucchini/Paprika, eingelegt in Sesamöl => Nightshades, Sesame ; - ; H=Avoid
-200 g Zucchini / Paprika, eingelegt in Erdnussöl => GrassPollenFoods, Nightshades, Peanut ; - ; H=Avoid
-2 Gurken/Zwiebeln, eingelegt in Senf => Fructans, Mustard ; - ; H=Avoid
+200 g Zucchini/Paprika, eingelegt in Sesamöl => Nightshades, Sesame, RagweedPollenFoods ; - ; H=Avoid
+200 g Zucchini / Paprika, eingelegt in Erdnussöl => GrassPollenFoods, Nightshades, Peanut, RagweedPollenFoods ; - ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Senf => Fructans, Mustard, RagweedPollenFoods ; - ; H=Avoid
 Karotten/Sellerie, eingelegt in Malzessig => BirchPollenFoods, Celery, Gluten, MugwortPollenFoods ; Wheat ; H=Avoid
 2 Zwiebeln, eingelegt in Sojasauce (oder Tamari) => Fructans, Gluten, Nickel, Soy, Wheat ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Sojasauce/Tamari => Fructans, Gluten, Nickel, Soy, Wheat ; - ; H=Avoid
-2 Gurken/Zwiebeln, eingelegt in Essig => Fructans ; Mustard, Sulphites ; H=Avoid
-2 Gurken/Zwiebeln, eingelegt in Weissweinessig => Fructans ; Mustard, Sulphites ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Essig => Fructans, RagweedPollenFoods ; Mustard, Sulphites ; H=Avoid
+2 Gurken/Zwiebeln, eingelegt in Weissweinessig => Fructans, RagweedPollenFoods ; Mustard, Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Essig (oder Sojasauce) => Fructans, Gluten, Nickel, Soy, Wheat ; Sulphites ; H=Avoid
 2 Zwiebeln, eingelegt in Joghurt oder Sojasauce => Fructans, Gluten, Milk, Nickel, Soy, Wheat ; - ; H=Avoid
 2 Zwiebeln, eingelegt in Buttermilch oder Tomatensaft => Fructans, GrassPollenFoods, Milk, Nightshades ; - ; H=Avoid
 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
 2 rohe Randen, eingelegt in Essig und Zucker => - ; Sulphites ; H=Avoid
-4 feste Gurken, sauer eingelegt in Essig => - ; Sulphites ; H=Avoid
-2 kleine, feste Gurken, eingelegt in Essig => - ; Sulphites ; H=Avoid
+4 feste Gurken, sauer eingelegt in Essig => RagweedPollenFoods ; Sulphites ; H=Avoid
+2 kleine, feste Gurken, eingelegt in Essig => RagweedPollenFoods ; Sulphites ; H=Avoid
 250 g geraspelte Karotten, eingelegt in Weissweinessig => BirchPollenFoods, MugwortPollenFoods ; Sulphites ; H=Avoid
 1 Pkg. Peperoni, eingelegt in Essig, Salz => Nightshades ; Sulphites ; H=Avoid
 2 stk. Zwiebeln, eingelegt in Senf  => Fructans, Mustard ; - ; H=Avoid
 Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
 2 spitze Paprika, eingelegt in Senf und Honig => Fructose, Honey, Mustard, Nightshades, Salicylates ; - ; H=Avoid
-2 eingelegte Gurken, eingelegt in Senf und Honig => Fructose, Honey, Mustard, Salicylates ; - ; H=Avoid
+2 eingelegte Gurken, eingelegt in Senf und Honig => Fructose, Honey, Mustard, Salicylates, RagweedPollenFoods ; - ; H=Avoid
 2 spitze Paprika, eingelegt (oder Sauerkraut) => Nightshades ; - ; H=Avoid
 2 spitze Paprika, eingelegt in Essig oder Sauerkraut => Nightshades ; Sulphites ; H=Avoid
 2 xyzige Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
@@ -1076,10 +1076,10 @@ Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
 200 g eingelegte Zwiebeln mit oder ohne Senf => Fructans ; Mustard ; H=Avoid
 200 g eingelegte Zwiebeln ohne Zucker, inkl. Sellerie => BirchPollenFoods, Celery, Fructans, MugwortPollenFoods ; - ; H=Avoid
 200 g Paprika eingelegt mit oder ohne Senf => Nightshades ; Mustard ; H=Avoid
-1 Glas Mixed Pickles mit oder ohne Sellerie => - ; AllPulses, BirchPollenFoods, Celery, Fructans, Fructose, Gos, GrassPollenFoods, LatexFruits, Legumes, Mannitol, MugwortPollenFoods, Mustard, Nickel, Nightshades, Salicylates, Sorbitol, Soy ; H=Avoid
-2 Gurken, eingelegt in Essig, mit oder ohne Sojasauce => - ; Gluten, Mustard, Nickel, Soy, Sulphites, Wheat ; H=Avoid
+1 Glas Mixed Pickles mit oder ohne Sellerie => - ; AllPulses, BirchPollenFoods, Celery, Fructans, Fructose, Gos, GrassPollenFoods, LatexFruits, Legumes, Mannitol, MugwortPollenFoods, Mustard, Nickel, Nightshades, Salicylates, Sorbitol, Soy, RagweedPollenFoods ; H=Avoid
+2 Gurken, eingelegt in Essig, mit oder ohne Sojasauce => RagweedPollenFoods ; Gluten, Mustard, Nickel, Soy, Sulphites, Wheat ; H=Avoid
 2 Zwiebeln, eingelegt in Milch mit oder ohne Parmesan => Fructans, Milk ; AnimalRennet ; H=Avoid
-200 g Reis ohne Zucker, inkl. eingelegten Gurken => - ; Mustard ; H=Avoid
+200 g Reis ohne Zucker, inkl. eingelegten Gurken => RagweedPollenFoods ; Mustard ; H=Avoid
 200 g Reis mit oder ohne eingelegte Zwiebeln => - ; Fructans ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
@@ -1283,14 +1283,14 @@ Kräuter wild                           => - ; -
 1 EL weisser Essig                     => - ; Sulphites
 2 EL Kräuteressig                      => - ; -
 50 g Zitronat                          => - ; Sulphites
-6 Cornichons                           => - ; Mustard
-4 Essiggurken                          => - ; Mustard
-4 Gewürzgurken                         => - ; Mustard
-4 Salzgurken                           => - ; -
-4 saure Gurken                         => - ; Mustard
-4 Delikatessgurken                     => - ; Mustard
-8 Burgergurken                         => - ; Mustard
-1 kg Einlegegurken                     => - ; Mustard
+6 Cornichons                           => RagweedPollenFoods ; Mustard
+4 Essiggurken                          => RagweedPollenFoods ; Mustard
+4 Gewürzgurken                         => RagweedPollenFoods ; Mustard
+4 Salzgurken                           => RagweedPollenFoods ; -
+4 saure Gurken                         => RagweedPollenFoods ; Mustard
+4 Delikatessgurken                     => RagweedPollenFoods ; Mustard
+8 Burgergurken                         => RagweedPollenFoods ; Mustard
+1 kg Einlegegurken                     => RagweedPollenFoods ; Mustard
 
 # --- fish the histamine list only knows as fillet, further fish names (2026-12-22) ---
 2 Hechtfilets                          => Fish ; -
@@ -1570,10 +1570,10 @@ Sahne für die Panna cotta              => Milk ; -
 1 Kuchen ohne Mehl mit Nüssen          => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Egg, Soy, Milk, AllNutKinds, BirchPollenFoods
 100 g Schokolade ohne Zucker mit Milch => Milk, Nickel ; Soy
 500 ml Suppe ohne Fleisch mit Sellerie => Celery, BirchPollenFoods, MugwortPollenFoods ; -
-80 g Müsli ohne Nüsse mit Mandeln      => Gluten, TreeNuts, Nickel, Almond ; Peanut, Soy, Milk, Fructose, GrassPollenFoods, Wheat, LatexFruits, Rye
-80 g Müsli ohne Mandeln mit Nüssen     => Gluten, TreeNuts, Nickel ; Peanut, Soy, Milk, Fructose, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods, GrassPollenFoods, Wheat, LatexFruits, Rye
+80 g Müsli ohne Nüsse mit Mandeln      => Gluten, TreeNuts, Nickel, Almond ; Peanut, Soy, Milk, Fructose, GrassPollenFoods, Wheat, LatexFruits, Rye, RagweedPollenFoods
+80 g Müsli ohne Mandeln mit Nüssen     => Gluten, TreeNuts, Nickel ; Peanut, Soy, Milk, Fructose, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods, GrassPollenFoods, Wheat, LatexFruits, Rye, RagweedPollenFoods
 500 ml Suppe ohne Fleisch mit Wurst    => Meat ; Pork, MammalMeat
-80 g Müsli ohne Rosinen und Nüsse      => Gluten, Nickel ; Peanut, Soy, Milk, GrassPollenFoods, Wheat, LatexFruits, Rye
+80 g Müsli ohne Rosinen und Nüsse      => Gluten, Nickel ; Peanut, Soy, Milk, GrassPollenFoods, Wheat, LatexFruits, Rye, RagweedPollenFoods
 4 Schnitzel ohne Panade mit veganer Sauce => Meat ; Pork, MammalMeat
 200 g Brot ohne Zucker mit glutenfreien Haferflocken => Gluten, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin, Rye
 1 Quiche ohne Speck mit veganer Sahne => Gluten, Egg, Milk, Fructans, Wheat ; Soy, TreeNuts, Meat, AnimalRennet, AllNutKinds, BirchPollenFoods, MammalMeat
@@ -1588,15 +1588,15 @@ Sahne für die Panna cotta              => Milk ; -
 200 g Brot ohne Zucker, mit Weizen oder Hafer (glutenfrei) => Gluten, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin, Rye
 500 ml Suppe ohne Ei mit Speck alternativ veganer Speck => Meat, Pork, MammalMeat ; Gluten, Soy, Milk, Wheat, Lupin, Legumes, AllPulses, Gos, Nickel, BirchPollenFoods
 1 Pizza ohne Schinken mit Hackfleisch  => Meat ; Pork, MammalMeat
-80 g Müsli ohne Zucker inkl. Nüsse     => Gluten, TreeNuts, Nickel ; Peanut, Soy, Milk, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat, Rye
+80 g Müsli ohne Zucker inkl. Nüsse     => Gluten, TreeNuts, Nickel ; Peanut, Soy, Milk, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat, Rye, RagweedPollenFoods
 200 g Brot ohne Zucker plus Nüsse      => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin, AllNutKinds, BirchPollenFoods, Rye
 200 g Brot ohne Hefe + Lachs           => Gluten, Fish, Fructans, Wheat ; Soy, Milk, Sesame, Lupin, Rye
 200 g Kekse ohne Nüsse sowie 50 g Mandeln => Gluten, TreeNuts, Fructans, Nickel, Almond, Wheat ; Egg, Milk, Soy
 100 g Granola ohne Zucker plus Mandeln => Gluten, TreeNuts, Nickel, Almond ; Milk, Honey, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods, Wheat, Rye
 1 Quiche ohne Speck auf Mürbeteig      => Gluten, Egg, Milk, Fructans, Wheat ; Meat, AnimalRennet, MammalMeat
-80 g Müsli ohne Nüsse, inkl. Mandeln   => Gluten, TreeNuts, Nickel, Almond ; Peanut, Soy, Milk, Fructose, LatexFruits, GrassPollenFoods, Wheat, Rye
-80 g Müsli mit oder ohne Nüsse         => Gluten, Nickel ; Peanut, Soy, Milk, TreeNuts, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat, Rye
-80 g Müsli mit/ohne Mandeln            => Gluten, Nickel ; Peanut, Soy, Milk, TreeNuts, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat, Rye
+80 g Müsli ohne Nüsse, inkl. Mandeln   => Gluten, TreeNuts, Nickel, Almond ; Peanut, Soy, Milk, Fructose, LatexFruits, GrassPollenFoods, Wheat, Rye, RagweedPollenFoods
+80 g Müsli mit oder ohne Nüsse         => Gluten, Nickel ; Peanut, Soy, Milk, TreeNuts, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat, Rye, RagweedPollenFoods
+80 g Müsli mit/ohne Mandeln            => Gluten, Nickel ; Peanut, Soy, Milk, TreeNuts, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat, Rye, RagweedPollenFoods
 4 Schnitzel mit oder ohne Hühnerbrühe  => Meat ; Gluten, Celery, Pork, Fructans, BirchPollenFoods, MugwortPollenFoods, MammalMeat, Wheat
 200 g Filet mit oder ohne Haut         => - ; Fish, Meat, Pork, MammalMeat
 2 EL Reisessig für die Gyoza-Sauce    => - ; Sulphites
@@ -1683,7 +1683,7 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 12 Schnecken in Kräuterbutter          => Molluscs, Milk ; -
 300 g Quorn-Geschnetzeltes             => Egg ; Gluten, Wheat, Milk
 300 g veganes Quorn                    => - ; Gluten, Wheat
-2 EL Piccalilli                        => Mustard, Fructans ; Gluten, Wheat, Celery, BirchPollenFoods, MugwortPollenFoods, Sulphites
+2 EL Piccalilli                        => Mustard, Fructans ; Gluten, Wheat, Celery, BirchPollenFoods, MugwortPollenFoods, Sulphites, RagweedPollenFoods
 150 g Mirepoix                         => Celery, Fructans, BirchPollenFoods, MugwortPollenFoods ; -
 1 TL Annatto                           => - ; -
 2 EL klassischer Senf                  => Mustard ; -
@@ -1731,7 +1731,7 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 Kartoffeln (z. B. Kroketten)           => Gluten, Nightshades, Wheat ; Rye, Egg, Fructans, Milk
 Essbare Blüten (z. B. Gänseblümchen)   => - ; -
 Birnen (z. B. mit Käse, Forelle)       => BirchPollenFoods, Fish, Fructose, Milk, Sorbitol ; AnimalRennet
-80 g Birchermüesli                     => Gluten, Nickel ; AllNutKinds, BirchPollenFoods, Fructose, GrassPollenFoods, Milk, Peanut, Soy, TreeNuts, Wheat, LatexFruits, Rye
+80 g Birchermüesli                     => Gluten, Nickel ; AllNutKinds, BirchPollenFoods, Fructose, GrassPollenFoods, Milk, Peanut, Soy, TreeNuts, Wheat, LatexFruits, Rye, RagweedPollenFoods
 Käse (z. B. Tofu)                      => BirchPollenFoods, Milk, Nickel, Soy ; AnimalRennet
 
 # --- the rest of the filled bakery names (bakery-forms-rest) ---
@@ -1960,8 +1960,8 @@ Butter, Schnecken                      => Milk ; -
 4 Kingfish-Steaks                      => Fish ; -
 300 g Baccalà                          => Fish ; -
 2 Dauraden                             => Fish ; -
-12 Stück Sushi                         => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard, LatexFruits
-200 g gemischtes Sushi                 => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard, LatexFruits
+12 Stück Sushi                         => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard, LatexFruits, RagweedPollenFoods
+200 g gemischtes Sushi                 => - ; Fish, Crustaceans, Molluscs, Egg, Milk, Soy, Gluten, Wheat, Sesame, Mustard, LatexFruits, RagweedPollenFoods
 200 g Sashimi                          => - ; Fish, Crustaceans, Molluscs
 300 g Sushi-Reis                       => - ; -
 200 g Lachs in Sushi-Qualität          => Fish ; -
@@ -2041,9 +2041,9 @@ Butter, Schnecken                      => Milk ; -
 # --- seasonal and joined bakes and meats (unknown-dishes-rest) ---
 1 Weihnachtsstollen                    => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Sulphites, Alcohol, Fructose, Salicylates, AllNutKinds, BirchPollenFoods
 6 Faschingskrapfen                     => Gluten, Egg, Fructans, Wheat ; Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
-1 Gemüsequiche                         => Gluten, Egg, Milk, Fructans, Wheat ; Soy, Celery, Meat, Pork, AnimalRennet, Fructose, Sorbitol, Gos, Mannitol, Salicylates, Nickel, Legumes, AllPulses, Nightshades, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, MammalMeat, LatexFruits
-1 Gemüse-Quiche                        => Gluten, Egg, Milk, Fructans, Wheat ; Soy, Celery, Meat, Pork, AnimalRennet, Fructose, Sorbitol, Gos, Mannitol, Salicylates, Nickel, Legumes, AllPulses, Nightshades, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, MammalMeat, LatexFruits
-8 Gemüse-Frühlingsrollen               => Gluten, Fructans, Wheat ; Crustaceans, Egg, Soy, Celery, Sesame, Meat, Pork, Fructose, Sorbitol, Gos, Mannitol, Salicylates, Nickel, Legumes, AllPulses, Nightshades, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, MammalMeat, LatexFruits
+1 Gemüsequiche                         => Gluten, Egg, Milk, Fructans, Wheat ; Soy, Celery, Meat, Pork, AnimalRennet, Fructose, Sorbitol, Gos, Mannitol, Salicylates, Nickel, Legumes, AllPulses, Nightshades, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, MammalMeat, LatexFruits, RagweedPollenFoods
+1 Gemüse-Quiche                        => Gluten, Egg, Milk, Fructans, Wheat ; Soy, Celery, Meat, Pork, AnimalRennet, Fructose, Sorbitol, Gos, Mannitol, Salicylates, Nickel, Legumes, AllPulses, Nightshades, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, MammalMeat, LatexFruits, RagweedPollenFoods
+8 Gemüse-Frühlingsrollen               => Gluten, Fructans, Wheat ; Crustaceans, Egg, Soy, Celery, Sesame, Meat, Pork, Fructose, Sorbitol, Gos, Mannitol, Salicylates, Nickel, Legumes, AllPulses, Nightshades, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods, MammalMeat, LatexFruits, RagweedPollenFoods
 1 Weihnachtskuchen                     => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, AllNutKinds, BirchPollenFoods
 1 kg Baby-Spareribs                    => Meat, MammalMeat ; Pork
 200 ml Bourbon-Vanillesauce            => Milk ; Egg
@@ -2188,7 +2188,7 @@ Rapsöl (oder Kokosöl oder ein kleines Stück Butter) und Salz => Milk ; -
 Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker => Gluten, Fructans, Wheat, Almond, TreeNuts, Nickel ; -
 Reis (oder Mais oder 400 g Tomaten aus der Dose) und Salz => Nightshades, GrassPollenFoods, Nickel ; -
 Zucker (oder Ahornsirup) und Öl (oder ein kleines Stück Butter) => Milk ; -
-Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, MugwortPollenFoods ; -
+Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, MugwortPollenFoods, RagweedPollenFoods ; -
 # --- ice cream named after a flavour (fruit-ice-milk) ---
 4 Kugeln Erdbeereis                    => Salicylates ; Milk, Egg
 1 Becher Fruchteis                     => - ; Milk, Egg
@@ -2226,7 +2226,7 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 100 g Linsen, 50 g Schokolade          => Gos, Legumes, Lentil, Nickel ; Milk, Soy
 8 Kartoffelpuffer                      => Nightshades ; Gluten, Fructans, Wheat, Egg
 4 Süßkartoffel-Puffer                  => - ; Gluten, Fructans, Wheat, Egg
-4 Zucchinipuffer                       => - ; Gluten, Fructans, Wheat, Egg, Milk
+4 Zucchinipuffer                       => RagweedPollenFoods ; Gluten, Fructans, Wheat, Egg, Milk
 8 Puffer                               => - ; Nightshades, Gluten, Fructans, Wheat, Egg, Milk
 # --- bought in a marinade (source MAR) ---
 500 g marinierte Pouletbrust           => Meat ; Mustard, Celery, Soy, Gluten, Wheat, Nightshades, Sulphites, Fish, BirchPollenFoods, MugwortPollenFoods

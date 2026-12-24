@@ -3065,7 +3065,7 @@
 
     // ======================= Pollen food syndrome [EAACI][AWMF][GGA][DAK] =======================
     // Cross-reactions of a pollen allergy (ADR 0071, docs/features/pollen-food-fit.md). Only foods every
-    // source lists for that pollen (GGA and DAK name no ragweed, see its own block; GGA names no mugwort foods, so mugwort follows EAACI, AWMF
+    // source lists for that pollen (GGA names no mugwort foods, so mugwort follows EAACI, AWMF
     // and DAK). Celery, hazelnut and peanut get their kinds from their allergen trait
     // (PollenKinds), fruit, soy and tomato in their own entries above.
     // "heatLabile" names the kinds cooking removes; the default is heat stable, so carrot, soy,
@@ -3083,9 +3083,9 @@
     { "key": "petersil",    "match": "part",   "contains": ["MugwortPollenFoods"] },
     { "key": "peterli", "match": "part", "contains": ["MugwortPollenFoods"], "note": "Swiss word for parsley" },
 
-    // Ragweed [MUW][DRN]: melon, watermelon, cucumber, courgette and banana, the foods both sources name.
-    // Cooking removes the reaction for most people; DermNet excepts only celery, soy, peanut and nuts. Pumpkin is
-    // a close relative of courgette, but neither source names it. Banana, pickled gherkins and the mixes that may
+    // Ragweed [GGA][DAK][MUW][DRN]: melon, watermelon, cucumber, courgette and banana, the foods all four name.
+    // Cooking removes the reaction for most people; GGA and DermNet except only celery, soy, peanut and nuts.
+    // Pumpkin is a close relative of courgette, but no source names it. Banana, pickled gherkins and the mixes that may
     // hold these foods carry the kind where they stand. "allergensOpen": as for the latex fruits below.
     { "key": "melone",       "match": "part",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
     { "key": "melon",        "match": "word",    "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
