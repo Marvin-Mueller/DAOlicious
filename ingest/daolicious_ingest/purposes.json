@@ -22,12 +22,13 @@
     "süßen", "salzen", "färben", "einmachen", "waschen", "spülen", "wenden", "mitnehmen", "arbeiten"
   ],
   "nouns": [
-    "deko", "dekoration", "garnitur", "garnierung", "verzierung", "verfeinerung", "bindung", "schluss", "vorrat", "mitnahme", "belieben", "geschmack", "bedarf", "wunsch",
-    "gusto", "lust", "laune", "frühstück", "znüni", "zvieri", "brunch", "apéro", "abendessen", "mittagessen",
+    "deko", "dekoration", "garnitur", "garnierung", "verzierung", "verfeinerung", "bindung", "schluss", "vorrat",
+    "mitnahme", "belieben", "geschmack", "bedarf", "wunsch", "gusto", "lust", "laune", "frühstück", "znüni", "zvieri", "brunch", "apéro", "abendessen", "mittagessen",
     "dessert", "nachtisch"
   ],
   "or": ["oder", "bzw\\.?", "ersatzweise", "alternativ", "wahlweise"],
-  "and": ["und", "sowie", "plus", "u\\.", "&", "\\+", "inkl\\.?", "inklusive", "samt"],
+  "and": ["und", "sowie", "plus", "u\\.", "&", "\\+"],
+  "with": ["mit", "inkl\\.?", "inklusive", "samt"],
   "replaced": ["statt", "anstatt", "anstelle"],
   "listed": [
     "vo[nm]", "ohne", "zum beispiel", "z\\.? ?b", "bspw", "beispielsweise", "wie(?! (?:gewohnt|üblich|immer))",

@@ -31,6 +31,7 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Sojasauce ohne Weizen zum Würzen und Butter", "sojasauce ohne weizen mit butter"),
         ("Brot ohne Milch zum Servieren mit 20 g Butter", "brot ohne milch mit butter"),
         ("Brot zum Servieren ohne Nüsse mit Butter", "brot mit butter"),
+        ("Brot zum Servieren ohne Nüsse samt Butter", "brot mit butter"),
         ("Brot zum Servieren ohne Nüsse und 20 g Butter", "brot und butter"),
         ("Öl zum Braten wie gewohnt und Butter", "öl und butter"),
         ("Öl zum Braten ersatzweise Butter oder Sahne", "öl oder butter oder sahne"),

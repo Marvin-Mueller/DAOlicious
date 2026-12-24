@@ -48,8 +48,8 @@ _ARTICLE = r"(?:der|des|die|den|dem|das)"
 _BRACKETS = r"(?:\s*\([^()]*\))*"
 _BRACKETS_RE = re.compile(r"(?:\s*\([^()]*\))+")
 
-_JOINER_RE = _regex(rf"\s(?:(?P<mit>mit)|(?P<or>{_any('or')})|{_any('and')})\s+(?=\S)")
-_FIRST_JOINER_RE = _regex(rf"{_BRACKETS}\s+(?:mit|{_any('or', 'and')})\s")
+_JOINER_RE = _regex(rf"\s(?:(?P<with>{_any('with')})|(?P<or>{_any('or')})|{_any('and')})\s+(?=\S)")
+_FIRST_JOINER_RE = _regex(rf"{_BRACKETS}\s+{_any('with', 'or', 'and')}\s")
 _AMOUNT_RE = _regex(_AMOUNT)
 # "zum Braten und Backen", "zum Einfetten und für die Form"
 _NEW_PURPOSE_RE = _regex(rf"{_PURPOSE}|{_any('more')}{_END}")
@@ -113,7 +113,7 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
         rest = joiner.end()
         said = text[context : min(joiner.start(), end)]
         goes_on = _goes_on(text, joiner, said, food, dish=for_a_dish)
-        if not joiner["mit"] and _NEW_PURPOSE_RE.match(text, rest):
+        if not joiner["with"] and _NEW_PURPOSE_RE.match(text, rest):
             context, for_a_dish = rest, False
         if goes_on is None:
             return end if behind_brackets else joiner.start()
@@ -130,7 +130,7 @@ def _goes_on(text: str, joiner: re.Match[str], said: str, food: str, *, dish: bo
     rest = joiner.end()
     replaced = _REPLACED_RE.search(said) is not None
     listed = replaced or _LISTED_RE.search(said) is not None
-    if joiner["mit"]:
+    if joiner["with"]:
         rules = [_TOOL_OR_MEASURE_RE, *([_DESCRIBING_RE] if listed else [])]
     elif replaced and joiner["or"]:
         return rest
@@ -141,7 +141,7 @@ def _goes_on(text: str, joiner: re.Match[str], said: str, food: str, *, dish: bo
         rules += [_NEXT_DISH_RE] if dish else []
         rules += [_MINCED_STATE_RE] if minced_stays_the_same(food) else []
     ends = (more.end() for rule in rules if (more := rule.match(text, rest)))
-    return next(ends, rest if listed and not joiner["mit"] else None)
+    return next(ends, rest if listed and not joiner["with"] else None)
 
 
 def _next_purpose(text: str) -> tuple[int, int] | None:

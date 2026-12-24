@@ -20,6 +20,7 @@ public sealed class PurposeThenFoodTests
     [InlineData("Reis zur Suppe mit Sellerie", FoodTraits.Celery)]
     [InlineData("Brot zum Servieren ohne Nüsse mit Butter", FoodTraits.Milk)]
     [InlineData("Brot zum Servieren ohne Nüsse und 20 g Butter", FoodTraits.Milk)]
+    [InlineData("Brot zum Servieren ohne Nüsse samt Butter", FoodTraits.Milk)]
     [InlineData("Öl zum Braten ersatzweise Butter", FoodTraits.Milk)]
     [InlineData("Reis zum Fleisch und Speck", FoodTraits.Pork)]
     [InlineData("Zitrone zum Beträufeln von Avocado und 100 g Lachs", FoodTraits.Fish)]

@@ -28,7 +28,7 @@ public sealed partial class TraitMatcher
         private static readonly string Place = Any("vessels", "places") + End;
 
         private static readonly Regex Joiner =
-            Rule($@"\s(?:(?<mit>mit)|(?<or>{Any("or")})|{Any("and")})\s+(?=\S)");
+            Rule($@"\s(?:(?<with>{Any("with")})|(?<or>{Any("or")})|{Any("and")})\s+(?=\S)");
 
         private static readonly Regex Amount = AtStart(@"(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]");
 
@@ -90,7 +90,7 @@ public sealed partial class TraitMatcher
                     return joiner.Index;
                 }
 
-                if (!joiner.Groups["mit"].Success && NewPurpose.IsMatch(text, rest))
+                if (!joiner.Groups["with"].Success && NewPurpose.IsMatch(text, rest))
                 {
                     (context, forADish) = (rest, false);
                 }
@@ -109,7 +109,7 @@ public sealed partial class TraitMatcher
             var listed = replaced || Listed.IsMatch(said);
             return joiner switch
             {
-                _ when joiner.Groups["mit"].Success =>
+                _ when joiner.Groups["with"].Success =>
                     EndOfMatch(ToolOrMeasure, text, rest) ?? (listed ? EndOfMatch(Describing, text, rest) : null),
                 _ when replaced && joiner.Groups["or"].Success => rest,
                 _ when Amount.IsMatch(text, rest) => null,
