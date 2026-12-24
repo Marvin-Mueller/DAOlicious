@@ -105,6 +105,47 @@ for (const screen of screens) {
       expect(await sheet.evaluate(el => el.scrollTop)).toBe(before);
     });
 
+    // A choice in a settings sheet is a link back to "?sheet=…": the sheet closes and opens again.
+    for (const { id, choice } of [{ id: 'darstellung', choice: '.text-size-picker a' }, { id: 'sprache', choice: '.settings-sheet__body a' }]) {
+      test(`A choice at the end of the sheet "${id}" stays on the screen`, async ({ page }) => {
+        await page.goto('/profile');
+        await page.locator(`[popovertarget="${id}"]`).click();
+        const sheet = page.locator(`#${id}`);
+        await expect(sheet).toBeVisible();
+        const before = await sheet.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
+        // "Darstellung" is taller than all three screens, the list of languages not everywhere.
+        if (id === 'darstellung') expect(before).toBeGreaterThan(0);
+        const last = sheet.locator(choice).last();
+        await afterPost(page, () => last.click());
+        await expect(page).toHaveURL(new RegExp(`sheet=${id}`));
+        await expect(sheet).toBeVisible();
+        await expect(last).toHaveAttribute('aria-current', /page|true/);
+        await expect(last).toBeInViewport({ ratio: 1 });
+      });
+    }
+
+    test.describe('While the sheet follows a job', () => {
+      test.use({ serviceWorkers: 'block' }); // the page's own request is edited below
+
+      test('Every refresh leaves the scrolled sheet where it is', async ({ page }) => {
+        // The refreshing line of a plate photo being read, without the photo.
+        await page.route(url => url.pathname === '/diary', async route => {
+          const response = await route.fetch();
+          const html = await response.text();
+          await route.fulfill({ response, body: html.replace('<form id="diary-meal-form"', '<div data-autorefresh="1000"></div>$&') });
+        });
+        await page.goto('/diary?person=standard&plate-problem=empty');
+        const sheet = page.locator('#diary-meal');
+        await expect(sheet).toBeVisible();
+        let before = 0;
+        await afterPost(page, async () => {
+          before = await sheet.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
+        });
+        await expect(sheet).toBeVisible();
+        expect(await sheet.evaluate(el => el.scrollTop)).toBe(before);
+      });
+    });
+
     test('A long button leaves the title of its sheet enough room', async ({ page }) => {
       await page.goto('/diary?person=standard');
       await openSheet(page, 'diary-complaint');

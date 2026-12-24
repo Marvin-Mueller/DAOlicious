@@ -383,7 +383,8 @@
     // The mark is used up: a form that is kept over a re-render (data-permanent) would open it again.
     const openMarkedSheet = () => {
         const sheet = document.querySelector('[popover][data-open]:not(:popover-open)');
-        sheet?.showPopover();
+        if (wereOpen.includes(sheet)) reopen(sheet);
+        else sheet?.showPopover();
         sheet?.removeAttribute('data-open');
     };
 
@@ -426,7 +427,12 @@
         sheet.getClientRects(); // applies it
         sheet.style.transition = transition;
     };
-    let reopening = false; // by closeSheets: the person goes on where they were
+    let reopening = false; // the person goes on where they were
+    const reopen = sheet => {
+        reopening = true;
+        try { sheet.showPopover(); } finally { reopening = false; }
+    };
+    let wereOpen = []; // sheets open when the patch arrived and still the same ones after it
     document.addEventListener('beforetoggle', e => {
         if (e.newState !== 'open' || !(e.target instanceof HTMLElement)) return;
         openedFor.set(e.target, sheetSubject(e.target));
@@ -468,13 +474,12 @@
             if (field[key] !== value) field[key] = value;
         });
         typedMeanwhile.clear();
+        // By id only: a choice of language changes the title of the sheet it was made in.
+        wereOpen = open.filter(p => openedFor.get(p)?.startsWith(`${p.id} `));
         open.filter(p => !keep.includes(p.id)).forEach(p => p.hidePopover());
-        reopening = true;
-        try {
-            keep.map(id => document.getElementById(id))
-                .filter(el => el?.matches('[popover]') && !isOpen(el))
-                .forEach(el => el.showPopover());
-        } finally { reopening = false; }
+        keep.map(id => document.getElementById(id))
+            .filter(el => el?.matches('[popover]') && !isOpen(el))
+            .forEach(reopen);
         sinkToast(); // a sheet the patch took away closes without an event
     };
 
