@@ -38,6 +38,9 @@ public class LtpFoodMatcherTests
     [InlineData("200 g Birnbrot")]
     [InlineData("Birnweggen")]
     [InlineData("Hutzelbrot")]
+    [InlineData("Birnweggen")]
+    [InlineData("Birnen-Brot")]
+    [InlineData("Schnitzbrot")]
     [InlineData("500 g Mirabellen")]
     [InlineData("Reineclauden")]
     [InlineData("Ringlotten")]
@@ -144,6 +147,7 @@ public class LtpFoodMatcherTests
     [InlineData("Früchtejoghurt")]
     [InlineData("Fruchtquark")]
     [InlineData("Früchtebrot")]
+    [InlineData("Dörrobstbrot")]
     [InlineData("Waldbeerjoghurt")]
     [InlineData("Obst")]
     [InlineData("Beeren")]
@@ -259,7 +263,7 @@ public class LtpFoodMatcherTests
     [InlineData("fruchtjoghurt", "Laktosefreier Joghurt")]
     [InlineData("früchtejoghurt", "Laktosefreier Joghurt")]
     [InlineData("fruchtquark", "Laktosefreier Quark")]
-    [InlineData("früchtebrot", "Glutenfreies Brot")]
+    [InlineData("früchtebrot", "Glutenfreies Früchtebrot")]
     public void UnnamedFruit_KeepsTheSwapsOfTheFoodBehindIt(string name, string swap) =>
         Assert.Contains(Knowledge.FindAll(name, name, CookingContext.Any), s => s.ToDisplay == swap);
 }
