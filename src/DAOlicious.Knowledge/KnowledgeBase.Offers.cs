@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -5,16 +6,37 @@ namespace DAOlicious.Knowledge;
 /// <summary>
 /// Lines that offer to leave something out ("Nudeln, evtl. ohne Knoblauch, in Sahnesauce"). Where the
 /// exclusion ends is a guess, so such a line is read without the offered part, which leaves nothing out, with a
-/// certain "ohne", and with one that ends at the next food. The strictest reading counts on every axis, so an offer
-/// never makes a line milder than the same line without it.
+/// certain "ohne", with one that ends at the next food, and with a "mit oder ohne". "und/oder" is read as "und" too.
+/// The strictest reading counts on every axis, so an offer never makes a line milder than the same line without it.
 /// </summary>
 public sealed partial class KnowledgeBase
 {
     private static List<(string Name, string Line)> ReadingsOf(string canonicalName, string? rawText)
     {
         var line = rawText ?? string.Empty;
-        return [(canonicalName, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(canonicalName), line).Distinct()];
+        var name = WithAndOr(canonicalName, line);
+        var readings = ReadingsOfOffers(name, line);
+        // "tomaten und/oder reis" is looked up by its last food as long as nothing splits it. Both may be in the dish.
+        return name.Contains(AndOr, StringComparison.Ordinal) ? [.. readings, .. readings.Select(r => WithAndOrAs(" und ", r))] : readings;
     }
+
+    /// <summary>
+    /// The readings that tell what is unknown. "und/oder" opens no gap that a plain "oder" has not, which already tells two
+    /// states of one food ("rote und/oder orange Paprika") from two foods.
+    /// </summary>
+    private static IEnumerable<(string Name, string Line)> ReadingsForGap(string canonicalName, string? rawText)
+    {
+        var line = rawText ?? string.Empty;
+        return ReadingsOfOffers(WithAndOr(canonicalName, line), line).Select(r => WithAndOrAs(" oder ", r));
+    }
+
+    private static List<(string Name, string Line)> ReadingsOfOffers(string name, string line) =>
+        [(name, line), .. OfferedFreeWords.OtherReadings(AddingWords.Respell(name), line).Distinct()];
+
+    private static (string Name, string Line) WithAndOrAs(string joiner, (string Name, string Line) reading) =>
+        reading.Name.Contains(AndOr, StringComparison.Ordinal)
+            ? (reading.Name.Replace(AndOr, joiner, StringComparison.Ordinal), AndOrInLine().Replace(reading.Line, joiner))
+            : reading;
 
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)
     {

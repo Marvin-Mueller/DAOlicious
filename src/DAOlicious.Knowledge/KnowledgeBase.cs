@@ -84,6 +84,12 @@ public sealed partial class KnowledgeBase(
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {
+        var (match, histamine, lactose) = LookupFoods(canonicalName, rawText);
+        return (match, WithMustardInLine(histamine, canonicalName, rawText), lactose);
+    }
+
+    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupFoods(string canonicalName, string? rawText)
+    {
         var whole = LookupOne(canonicalName, rawText);
         var parts = Joined(canonicalName);
         var foods = FoodsInMedium(canonicalName, rawText);
@@ -116,7 +122,7 @@ public sealed partial class KnowledgeBase(
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
-            : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
+            : ListedLactoseOf(canonicalName, match) ?? match.Lactose;
         // "Laktosefreie Milch (und Rahm)", "vegane Butter, 2 EL Ayran": the list knows the food of the name, not the dairy behind it.
         if (!match.LactoseFree && lactose < match.Lactose && traits.TakesLactose(canonicalName))
         {
@@ -165,8 +171,8 @@ public sealed partial class KnowledgeBase(
                     ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
                     ?? (contains.HasFlag(FoodTraits.Fish) ? HistamineOfFish(food) : null)
                     ?? (contains.HasFlag(FoodTraits.Meat) ? sighi.HistamineOfKeptMeat(FoodInMedium.WithoutJoinedStates(food)) : null)
-                    ?? HistamineOfPart(food, contains)
-                    ?? (contains.HasFlag(FoodTraits.Mustard) && SauceWord().IsMatch(food) ? sighi.HistamineOf("senf") : null));
+                    ?? (PlantGravlax.AsPlant(food) is { } plant ? HistamineOfCuredPlant(plant, contains) : HistamineOfPart(food, contains))
+                    ?? HistamineOfMustardSauce(food, contains));
     }
 
     private HistamineProfile? HistamineOfFish(string food) =>
@@ -175,9 +181,6 @@ public sealed partial class KnowledgeBase(
 
     [GeneratedRegex(@"(?<!\p{L})la[ck]tosefrei(?:e[mnrs]?)?(?:\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LactoseFreeWord();
-
-    [GeneratedRegex(@"(?:sauce|so(?:ß|ss)e|dressing|vinaigrette|marinade|dip|creme)[ns]?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex SauceWord();
 
     private HistamineProfile? HistamineOfPowderOrHead(string canonicalName, FoodTraits contains) =>
         sighi.FoodOfPowder(canonicalName) is { } food

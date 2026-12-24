@@ -88,7 +88,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
     .photo-card__photo:not([data-loaded]),
-    .photo-tile:not([data-loaded]) { animation: shelf-shimmer 1.8s var(--ease) infinite; }
+    .photo-tile:not([data-loaded]) { animation: shelf-shimmer var(--dur-pulse) var(--ease) infinite; }
 }
 @keyframes shelf-shimmer {
     from { background-position: 100% 0, 0 0; }
@@ -114,7 +114,7 @@
     padding: var(--space-1);
     border-radius: var(--radius-pill);
     font: var(--type-subhead);
-    box-shadow: 0 0 0 1px var(--glass-line);
+    box-shadow: var(--ring-line) var(--glass-line);
 }
 .photo-card__chip .verdict { white-space: nowrap; }
 .photo-card__time {

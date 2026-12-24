@@ -222,7 +222,7 @@ def parse_product(barcode: str, payload: dict[str, Any] | None) -> ParsedProduct
         return base
     claim = lactose_free_claim(product, name, lines)
     if claim:
-        lines = [_mark_lactose_free(line) for line in lines]
+        lines = [mark_lactose_free(line) for line in lines]
     lines = with_heat(lines, product.get("categories_tags") or [])
     return replace(base, state=STATE_OK, lines=lines, lactose_free_claim=claim)
 
@@ -352,11 +352,15 @@ def _line(part: str, *, nested: bool) -> ProductLine | None:
         raw = " ".join(raw.split())
     if not raw or raw.isdigit():
         return None
-    name = additive_name(parse_ingredient(raw).name or raw.lower())
-    return ProductLine(raw=raw, canonical_name=name, percent=percent, nested=nested)
+    return ProductLine(raw=raw, canonical_name=label_name(raw), percent=percent, nested=nested)
 
 
-def _mark_lactose_free(line: ProductLine) -> ProductLine:
+def label_name(raw: str) -> str:
+    """The canonical name of one label ingredient, without its share."""
+    return additive_name(parse_ingredient(raw).name or raw.lower())
+
+
+def mark_lactose_free(line: ProductLine) -> ProductLine:
     if _LACTOSE_FREE_LINE.search(line.raw):
         return line  # the line already carries its own qualifier
     return replace(line, raw=line.raw + LACTOSE_FREE_MARK)

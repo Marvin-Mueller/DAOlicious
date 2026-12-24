@@ -3,7 +3,7 @@
 .score-badge {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.125rem;
+    gap: var(--space-half);
     padding: 0 var(--space-2);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-pill);
