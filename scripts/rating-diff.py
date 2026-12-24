@@ -83,6 +83,7 @@ WORDINGS = (
     "Reis oder 100 g {a}, getrocknet",
     "Reis oder etwa 100 g {a}, getrocknet",
     "Reis oder zwei Dosen {a} und {b}",
+    "Reis oder zwei Dosen à 150 g {a}",
     "Reis bzw. 1 Dose {a} mit {b}",
     "Reis / 100 g {a}, {b}",
     "Reis oder Hirse, oder {a}",

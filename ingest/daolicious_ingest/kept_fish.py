@@ -41,6 +41,10 @@ KEPT_FISH_WORDS = frozenset(
 _PLANT_FISH_RE = re.compile(
     r"(?:vegan|veggie|soja|tofu|seitan|karotten|m(?:ö|oe)hren|r(?:ü|ue)bli|pflanzen)-?"
 )
+# "Fischbällchen", "Speisefisch": long enough never to be a part of another word.
+_FISH_IN_NAME_RE = re.compile(r"fisch|lachs|forelle|hering|makrele|sardin|sardell|kabeljau|dorsch|surimi")
+# They only end like a fish ("hai", "rochen").
+_NO_FISH = frozenset({"thai", "gebrochen", "gebrochene", "gebrochenen", "gebrochener"})
 _FISH_CUT_RE = re.compile(r"(?:-?(?:filets?|seiten?|scheiben?|rücken|steaks?|stücke?|loins?))?$")
 
 
@@ -59,6 +63,16 @@ def kept_fish(food: str, method: str) -> str | None:
 def is_fish_name(food: str) -> bool:
     """Whether one word (lower case) is a fish of the list, or fish as such."""
     return food in ("fisch", "fische") or food.endswith(tuple(fish for fish, _ in FISH_ENDINGS))
+
+
+def names_fish(word: str) -> bool:
+    """Whether one word (lower case) names fish: "forellen", "fischfilets", "lachswürfel"."""
+    if word in _NO_FISH or _PLANT_FISH_RE.match(word):
+        return False
+    if word in COALFISH or _FISH_IN_NAME_RE.search(word):
+        return True
+    whole = _FISH_CUT_RE.sub("", word, count=1)
+    return any(is_fish_name(whole.removesuffix(ending)) for ending in ("", "e", "n", "en", "s"))
 
 
 # With a word in front "Köhler" may be a brand, so the kept fish goes by its trade name.

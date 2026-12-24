@@ -15,7 +15,7 @@ from daolicious_ingest.amount_and_unit import strip_leading_noise, take_amount, 
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, named_foods, names_one_food
-from daolicious_ingest.kept_fish import kept_fish
+from daolicious_ingest.kept_fish import names_fish
 
 _CAPITAL_RE = re.compile(r"[A-ZÄÖÜ]")
 _INNER_BRACKET_RE = re.compile(r"\s*\([^()]*\)")
@@ -46,7 +46,7 @@ _NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
 # "etwas Miso", "1 Schluck Rotwein". "etwas mehr" is no amount of a food.
 _AMOUNT_IN_FRONT_RE = re.compile(
     rf"{_NUMBER}\s*(?:bis|[-\u2013x\u00d7])\s*(?=\d)"
-    rf"|{_NUMBER}\s+\w+\s+(?:à|zu(?:\s+je)?)\s+(?:(?:ca\.?|je)\s+)?(?=\d)"
+    rf"|{_NUMBER}\s+\w+\s+(?:à|je|zu|von|mit)\s+(?:(?:ca\.?|etwa|je)\s+){{0,2}}(?=\d)"
     r"|etwas\s+(?!mehr\b|weniger\b|ander|ähnlich)"
     rf"|(?:{_NUMBER}\s+)?(?:schluck|stückchen|löffel)\s+",
     re.IGNORECASE,
@@ -62,8 +62,11 @@ _AMOUNT_AGAIN_RE = re.compile(
     re.IGNORECASE,
 )
 _SPACED_FRACTION_RE = re.compile(r"(?<=\d)\s*/\s*(?=\d)")
-# What is left of an amount that was read only in part: "x 400 g", "bis 2 EL", "à 400 ml".
-_MORE_AMOUNT_RE = re.compile(r"(?:x|à|a|bis|mal|zu|je)\s*[\d½¼¾⅓⅔]", re.IGNORECASE)
+# What is left of an amount that was read only in part: "x 400 g", "à 400 ml", "Gläser Sardellen".
+_MORE_AMOUNT_RE = re.compile(
+    r"(?:x|à|a|bis|mal|zu|je|von|mit)\s*[\d½¼¾⅓⅔]|(?:dosen?|b(?:ü|ue)chsen?|gl(?:a|ä|ae)s(?:er)?)\s",
+    re.IGNORECASE,
+)
 # Where the words about the food begin: "Kichererbsen | aus der Dose", "Schokolade | mit Nüssen".
 _BEHIND_FOOD_RE = re.compile(r"\s+(?=(?:aus|in|im|mit|vom|von|nach|ohne|am)\s)")
 # "1 ganz reife Tomate" is a food, unlike "(oder ganz)".
@@ -72,7 +75,10 @@ _MAX_WORDS_BEHIND = 4
 _WORD_RE = re.compile(r"[^\W\d_][\w-]*")
 _CAN_RE = re.compile(r"\b(?:dose|konserve)\b", re.IGNORECASE)
 _FROM_THE_CAN = "aus der Dose"
-_JOINERS = frozenset({"und", "oder", "mit", "in", "ohne"})
+_CAN_IN_AMOUNT_RE = re.compile(r"\b(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b", re.IGNORECASE)
+# Another food follows "und". Behind "mit" and "in" the fish may be in the can or beside it.
+_NEXT_FOOD = frozenset({"und", "oder", "ohne"})
+_INGREDIENT_OF = frozenset({"mit", "in"})
 # How much a pack holds is no food: "oder Füllmenge 400 g".
 _PACK_SIZE_RE = re.compile(r"(?:füllmenge|(?:abtropf|füll|netto|brutto)gewicht)\W*")
 
@@ -84,7 +90,8 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     ("getrocknet", "TK") and for a choice of its own or a sentence.
     """
     text = without_opening(_SPACED_FRACTION_RE.sub("/", text.strip()))
-    text = _with_can_of_fish(_without_half_read_amount(_with_number(text)))
+    text = _with_number(text)
+    text = _with_can_of_fish(text) or _without_half_read_amount(text)
     words = text.lower().split()
     if not words or words[0] in NOT_A_FOOD or _PACK_SIZE_RE.fullmatch(words[0]):
         return None
@@ -112,15 +119,16 @@ def with_counted_packs(text: str) -> str:
 def food_behind_amount(text: str) -> str | None:
     """ "etwa 80 ml Öl" and "zwei Esslöffel Öl" as "Öl".
 
-    None without an amount in front, when the amount is not read completely, and when no food
-    follows ("etwas mehr").
+    None without an amount in front, when the amount is not read completely, when no food
+    follows ("etwas mehr"), and when a can may hold the fish named later ("Butter mit Lachs").
     """
     readable = strip_leading_noise(_with_number(text.strip()))
     readable = _AMOUNT_AGAIN_RE.sub(r"\g<amount> ", readable, count=1)
-    readable = _without_half_read_amount(readable)
-    readable = _with_can_of_fish(readable)
-    food = take_amount(with_capital_unit(readable))[2]
-    amount = readable.removesuffix(food)
+    whole = _with_can_of_fish(readable)
+    if whole is None:
+        return None
+    food = take_amount(with_capital_unit(whole))[2]
+    amount = whole.removesuffix(food)
     # "405er Mehl" and "100 g/Person Tofu" go on right behind the number or the unit.
     is_whole = food[:1].isalpha() and (not amount or amount.endswith(" "))
     if food == text.strip() or not is_whole or _MORE_AMOUNT_RE.match(food):
@@ -128,21 +136,29 @@ def food_behind_amount(text: str) -> str | None:
     return None if food.lower().split()[0] in NOT_A_FOOD - _HOW_RIPE else food
 
 
-def _with_can_of_fish(text: str) -> str:
-    """ "2 Dosen Lachs und Butter" as "2 Dosen Lachs aus der Dose und Butter".
+def _with_can_of_fish(text: str) -> str | None:
+    """*text* without a half-read amount, "2 Dosen à 150 g Lachs" as "150 g Lachs aus der Dose".
 
-    The list rates canned fish stricter than fresh fish, and the name loses its amount.
+    The list rates canned fish stricter than fresh fish, and the name loses its amount. None when
+    it stays open whether the fish is in the can ("1 Dose Butter mit Lachs").
     """
-    _, unit, food = take_amount(with_capital_unit(text))
-    if unit != "dose" or _CAN_RE.search(food):
-        return text
+    readable = _without_half_read_amount(text)
+    food = take_amount(with_capital_unit(readable))[2]
+    if not _CAN_IN_AMOUNT_RE.search(text.removesuffix(food)) or _CAN_RE.search(food):
+        return readable
+    is_first = True
     for word in _WORD_RE.finditer(food):
-        if word[0].lower() in _JOINERS:
+        said = word[0].lower()
+        if said in _NEXT_FOOD:
             break
-        if kept_fish(word[0].lower(), "gesalzen"):
-            front = text.removesuffix(food)
+        if said in _INGREDIENT_OF:
+            is_first = False
+        elif names_fish(said):
+            if not is_first:
+                return None
+            front = readable.removesuffix(food)
             return f"{front}{food[: word.end()]} {_FROM_THE_CAN}{food[word.end() :]}"
-    return text
+    return readable
 
 
 def _with_number(text: str) -> str:

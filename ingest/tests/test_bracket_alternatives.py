@@ -216,12 +216,33 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
         ("Reis oder zwei Dosen Lachs und Butter", "reis oder lachs aus der dose und butter"),
         ("Reis (oder 1 Dose Lachs)", "reis oder lachs aus der dose"),
         ("Reis (oder eine Dose Thunfisch in Öl)", "reis oder thunfisch aus der dose in öl"),
+        ("Reis oder 1 Dose zu 150 g Lachs", "reis oder lachs aus der dose"),
+        ("Reis oder zwei Dosen à 150 g Forelle", "reis oder forelle aus der dose"),
+        ("Reis oder zwei Dosen von je 150 g Forelle", "reis oder forelle aus der dose"),
+        ("Reis oder zwei Dosen (à 150 g) Forelle", "reis oder forelle aus der dose"),
+        ("Reis / 1 Dose à 150 g Forelle", "reis oder forelle aus der dose"),
+        ("Reis (oder 2 Dosen à 150 g Forelle)", "reis oder forelle aus der dose"),
+        # Fish as such and foods made of it.
+        ("Reis oder eine Dose Fisch", "reis oder fisch aus der dose"),
+        ("Reis bzw. 1 Dose Fischfilets", "reis oder fischfilets aus der dose"),
+        ("Reis oder eine Dose heller Fisch", "reis oder heller fisch aus der dose"),
+        ("Reis oder zwei Dosen Lachswürfel", "reis oder lachswürfel aus der dose"),
+        ("Reis oder zwei Dosen Thai Curry", "reis oder thai curry"),
+        # The fish may be in the can or beside it; behind "und" it is a food of its own.
+        ("Reis bzw. 1 Dose Butter mit Lachs", "reis bzw. 1 dose butter mit lachs"),
+        ("Reis oder zwei Dosen Mais und Lachs", "reis oder mais und lachs"),
+        # An amount read only in part stays whole.
+        ("Reis oder zwei Gläser Sardellen", "reis oder zwei gläser sardellen"),
+        ("Reis oder 2 x 150 g Dosen Forelle", "reis oder 2 x 150 g dosen forelle"),
         # A pickled vegetable reads like behind "1 Dose".
         ("Reis oder eine Dose Sellerie, eingelegt", "reis und eingelegter sellerie"),
         ("Reis oder eine kleine Dose Sellerie, eingelegt", "reis und eingelegter sellerie"),
         # No second food: another measure, a count, a type, seasonings used together.
         ("Butter / 3 oz", "butter / 3 oz"),
         ("Hähnchen / 4 Personen", "hähnchen / 4 personen"),
+        ("Hähnchen / 180 Grad", "hähnchen / 180 grad"),
+        ("Backofen / 20 Min", "backofen / 20 min"),
+        ("Hackfleisch / 2 Kinder", "hackfleisch / 2 kinder"),
         ("Mehl Type 405 / 550", "mehl type 405 / 550"),
         ("Salz / 1 Prise Pfeffer", "salz / 1 prise pfeffer"),
         ("Butter oder etwas mehr", "butter oder etwas mehr"),

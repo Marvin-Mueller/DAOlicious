@@ -46,7 +46,10 @@ _JOINED_AMOUNT_RE = re.compile(
     re.IGNORECASE,
 )
 # "Hähnchen / 4 Personen": what is counted here is no food.
-_COUNTED_RE = re.compile(r"(?:Personen|Portionen|Stücke?|Stunden|Minuten)\b")
+_COUNTED_RE = re.compile(
+    r"(?:Pers(?:on(?:en)?)?|Port(?:ion(?:en)?)?|Kind(?:er)?|Erwachsenen?|Leute|Gäste|Esser|Stücke?"
+    r"|Tage?|Stunden?|Std|Minuten?|Min|Sekunden?|Sek|Grad|Celsius|Watt|Stufe|Bleche?|Formen)\b"
+)
 
 
 def mark_alternatives(text: str, name_of: Callable[[str], str]) -> str:
