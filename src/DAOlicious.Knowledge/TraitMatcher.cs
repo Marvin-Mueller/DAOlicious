@@ -91,15 +91,16 @@ public sealed partial class TraitMatcher
         List<(int Start, int End)> freeWords = [.. FreeWordSpans(name, 0), .. FreeWordSpans(line, lineStart)];
         _ = found.RemoveAll(f => IsAdded(f, freeWords));
         var all = found.ToList();
-        _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent)
-            || IsMixtureOfPurposeBake(f, all, text, canonicalContent, rawContent));
+        var texts = new LineTexts(canonicalContent, rawContent);
+        _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, texts)
+            || IsMixtureOfPurposeBake(f, all, text, texts));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
         }
 
         found = WithGrainRoles(
-            WithPorridge(found, canonicalContent, rawContent).ConvertAll(f => AsPurposeOfDough(WithSwapOnlyForPastry(f, text, joined), all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
+            WithPorridge(found, texts).ConvertAll(f => AsPurposeOfDough(WithSwapOnlyForPastry(f, text, joined), all, text, texts)), text, joined, texts);
         found = WithNamedPulses(WithPoultrySausages(found, text, canonicalContent, rawContent), text, written, canonicalContent);
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
