@@ -29,7 +29,7 @@ public sealed partial class KnowledgeBase
         }
 
         var isChocolate = swap.ToCanonical == "weisse schokolade";
-        var rest = isChocolate ? CocoaContentRegex().Replace(text, " ") : text;
+        var rest = isChocolate ? WithoutCocoaContent(text) : text;
         if (rest != text)
         {
             var remaining = traits.Match(rest).EntriesInLine;
@@ -69,17 +69,6 @@ public sealed partial class KnowledgeBase
         entry.Contains.HasFlag(FoodTraits.Buckwheat)
         || entry.Key.StartsWith("hafer", StringComparison.Ordinal)
         || entry.Key.StartsWith("hirse", StringComparison.Ordinal);
-
-    /// <summary>
-    /// "70 % Kakao", "Kakao mind. 70 %", "Kakaoanteil", but not "20 % Kakaopulver" and not the first food of
-    /// "Kakao 30 % Haselnüsse", where the number may belong to the next one.
-    /// </summary>
-    [GeneratedRegex("""
-        \d+\s*(?:%|prozent)[\s(]*(?:(?:bio|edel|fairtrade)[\s-]*)?kakao(?:-?(?:trocken)?masse|-?anteil|-?gehalt|-?bestandteilen?)?\b(?!-)
-        | \bkakao(?:-?(?:trocken)?masse)?[\s:(]*(?:(?:mindestens|mind\.?|min\.?|ca\.?)\s*)?\d+\s*(?:%|prozent)(?!\s*(?!(?:und|mit|oder)\b)\p{L})
-        | \bkakao-?(?:anteil|gehalt)\w*
-        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
-    private static partial Regex CocoaContentRegex();
 
     /// <summary>
     /// What stands between two foods. Inside brackets nothing does, they list what one food is made of
