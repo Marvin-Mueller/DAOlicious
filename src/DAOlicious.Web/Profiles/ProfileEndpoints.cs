@@ -107,6 +107,9 @@ public static class ProfileEndpoints
                 TracesToo = Switches(form, avoid, Components.UI.TraitText.Traceable, Components.UI.TraceFields.Field),
                 CookedFine = Switches(form, avoid, Components.UI.TraitText.HeatLabile, Components.UI.CookedFineFields.Field),
             };
+            var forToday = IsChecked(form, Components.Pages.PersonSettings.TodayKey);
+            // Read before saving: a household group created below would otherwise become today's party.
+            var party = audiences.Resolve(ctx);
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             PersonProfile saved;
@@ -119,23 +122,29 @@ public static class ProfileEndpoints
                     IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null,
                     ParseEnum<Appetite>(form["appetite"]));
                 // The household switch on the person page (absent in older forms: membership stays).
-                if (IsChecked(form, "householdShown"))
+                // A signed-in person without a household group starts every day alone (PartySelection), so a
+                // visitor is not counted later anyway; creating the group would change who that start means.
+                var startsAlone = groups.Default is null && store.Find(Accounts.SignedIn.PersonId(ctx)) is not null;
+                if (IsChecked(form, "householdShown") && !(forToday && startsAlone))
                 {
+                    // Guests of one meal (docs/features/guests.md) never join a group by themselves.
                     groups.SetInHousehold(
-                        saved.Id, IsChecked(form, "household"), store.GetAll().Select(p => p.Id), texts["Groups.DefaultName"]);
+                        saved.Id, IsChecked(form, "household"), store.GetAll().Where(p => p.Guest is null).Select(p => p.Id),
+                        texts["Groups.DefaultName"]);
                 }
             }
 
             // Added from the "Today for" sheet: they eat along, and the reader goes on where they were.
-            if (!IsChecked(form, Components.Pages.PersonSettings.TodayKey))
+            if (!forToday)
             {
                 return Results.LocalRedirect("/profile?saved=1");
             }
 
-            var party = audiences.Resolve(ctx);
-            if (!party.Includes(saved.Id))
+            // "Everyone", or a group they just joined, holds them already.
+            var key = audiences.Resolve(party.Key).Includes(saved.Id) ? party.Key : audiences.Toggle(party, saved.Id);
+            if (audiences.Resolve(ctx).Key != key)
             {
-                Remember(ctx, audiences, audiences.Toggle(party, saved.Id));
+                Remember(ctx, audiences, key);
             }
 
             return Results.LocalRedirect(SafeReturnUrl(form["returnUrl"].ToString()));

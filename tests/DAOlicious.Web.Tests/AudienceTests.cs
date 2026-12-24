@@ -332,7 +332,7 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
         Assert.Equal(before, new GroupStore(_groups.FilePath).Default?.MemberIds);
         if (party is null)
         {
-            Assert.Contains(lena.Id, PartyCookie(resp), StringComparison.Ordinal);
+            Assert.Equal([.. before, lena.Id], Table(resp));
         }
     }
 
@@ -347,9 +347,10 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     /// <summary>Opens the page of a new person with this query, fills it in and sends every field it shows.</summary>
-    private async Task<HttpResponseMessage> SaveNewPerson(string query, string? party)
+    private async Task<HttpResponseMessage> SaveNewPerson(
+        string query, string? party, WebApplicationFactory<Program>? factory = null)
     {
-        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
+        using var client = (factory ?? Factory).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
         using var open = new HttpRequestMessage(HttpMethod.Get, new Uri("/profile/person/new" + query, UriKind.Relative));
         string[] chosen = party is null ? [] : [$"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}"];
         if (chosen.Length > 0)

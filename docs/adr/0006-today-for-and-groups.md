@@ -36,7 +36,9 @@ preselection (group) including a default. Later, tastes should count too.
   *Replaced:* "+ Person" took the place of the guest sheet. It opens the page of a new person
   and brings them to today's table after saving. The switch "Part of the household" starts
   off there, so a visitor does not join the household by accident. Without a default group,
-  saving creates one with everybody else, as the switch always does.
+  saving creates one with everybody else (guests of one meal aside), or the visitor would count
+  every day as part of "everyone". Not so when a signed-in person saves: they start each day alone
+  (ADR 0015), so the visitor does not count anyway, and a new group would change their start.
 - **No reload:** the chip forms carry `data-enhance`; Blazor sends them via
   fetch, follows the redirect and patches the page. Without JS it stays a
   normal form.
