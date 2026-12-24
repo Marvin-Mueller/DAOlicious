@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 public sealed class MarketWalkLearningStoreTests : IDisposable
 {
     private static readonly DateTimeOffset Start = new(2026, 12, 5, 9, 0, 0, TimeSpan.Zero);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-walk-learn-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-walk-learn-");
     private readonly MarketWalkOrderStore _store;
 
     public MarketWalkLearningStoreTests()
@@ -17,13 +17,7 @@ public sealed class MarketWalkLearningStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     /// <summary>Two trips that walk the dairy before the bakery before the fruit.</summary>
     private void TwoTrips(string market = "node/1")

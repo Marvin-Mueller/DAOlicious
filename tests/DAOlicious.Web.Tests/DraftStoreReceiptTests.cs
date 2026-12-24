@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Receipt folders in the draft store (ADR 0030 point 4).</summary>
 public sealed class DraftStoreReceiptTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-receipt-drafts-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-receipt-drafts-");
     private readonly DraftStore _store;
 
     public DraftStoreReceiptTests()
@@ -14,13 +14,7 @@ public sealed class DraftStoreReceiptTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private async Task<string> CreateAsync()
     {

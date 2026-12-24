@@ -9,16 +9,10 @@ namespace DAOlicious.Web.Tests;
 public sealed class RecipeTriedStoreTests : IDisposable
 {
     private static readonly DateOnly Day = new(2026, 12, 7);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-tried-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-tried-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void LatestAnswerPerPersonWins_AndSurvivesReload()

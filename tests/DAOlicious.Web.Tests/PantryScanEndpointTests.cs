@@ -14,7 +14,7 @@ public sealed class PantryScanEndpointTests : IDisposable
     private const string Barcode = "4006381333931";
     private static readonly DateOnly Today = new(2026, 12, 8);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-pantry-scan-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-pantry-scan-");
     private readonly FakeProducts _products = new();
     private readonly PantryStore _pantry;
 
@@ -23,13 +23,7 @@ public sealed class PantryScanEndpointTests : IDisposable
         _pantry = new PantryStore(new HouseholdFolder(_dir));
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void StoredProduct_GoesHome_AndTheAnswerConfirms()

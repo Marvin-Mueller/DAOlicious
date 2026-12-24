@@ -7,8 +7,6 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 test('Scan into the pantry: put away from the answer, shows at home', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping?scan=2000000000022');
   const sheet = page.locator('#scan');
@@ -32,5 +30,4 @@ test('Scan into the pantry: put away from the answer, shows at home', async ({ p
   await row.click();
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
   await expect(row).toHaveCount(0);
-  expect(errors).toEqual([]);
 });

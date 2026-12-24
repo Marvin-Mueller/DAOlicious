@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Tests;
 public sealed class PersonRemovalTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-removal-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-removal-");
     private readonly HouseholdFolder _household;
     private readonly ProfileStore _people;
     private readonly AccountStore _accounts;
@@ -37,13 +37,7 @@ public sealed class PersonRemovalTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Delete_TakesDiaryAndAccountLinkAlong()

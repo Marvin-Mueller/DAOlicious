@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class HouseholdInviteTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-invite-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-invite-");
 
     public HouseholdInviteTests()
     {
@@ -20,13 +20,7 @@ public sealed class HouseholdInviteTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Create_ListsTheHouseholdWithItsOwnFolder()

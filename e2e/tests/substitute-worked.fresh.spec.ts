@@ -9,9 +9,6 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // scripts/e2e.sh (project "handy-fresh"): no spec of the shared demo household sees the answer.
 
 test('Substitute worked: the answer shows, the only working substitute stays, the light stays', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   // The cooking mode's last screen asks the open substitute in the same card as "Wie war's?".
   await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
   await expect(page.locator('#vertragen-jetzt .tried__list > .tried__row--swap')).toHaveCount(1);
@@ -53,5 +50,4 @@ test('Substitute worked: the answer shows, the only working substitute stays, th
   // Answered: the cooking mode no longer asks about it.
   await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
   await expect(page.locator('#ersatz-geklappt')).toHaveCount(0);
-  expect(errors).toEqual([]);
 });

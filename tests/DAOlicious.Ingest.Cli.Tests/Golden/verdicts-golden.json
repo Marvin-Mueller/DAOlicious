@@ -781,10 +781,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Sojasauce, Sesamöl",
-        "histamine": "Yellow (uncertain): Sojasauce, Sesamöl",
-        "histamine-not-fresh": "Yellow (uncertain): Sojasauce, Sesamöl",
-        "histamine-avoid-only": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "default": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
+        "histamine": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
+        "histamine-not-fresh": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
+        "histamine-avoid-only": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
@@ -792,7 +792,7 @@
         "gluten": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
         "default+vegan": "Yellow: Mie-Nudeln (check label)",
         "fructans-small-fine": "Yellow: Mie-Nudeln → Glutenfreie Nudeln",
-        "own-experience": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "own-experience": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
         "household": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Tamari ohne Weizen"
       },
       "avoid": {

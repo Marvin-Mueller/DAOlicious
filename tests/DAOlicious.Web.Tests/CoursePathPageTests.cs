@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Cooking course path page and its help group (docs/features/course-paths.md).</summary>
 public sealed class CoursePathPageTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-paths-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-paths-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
@@ -23,10 +23,7 @@ public sealed class CoursePathPageTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]

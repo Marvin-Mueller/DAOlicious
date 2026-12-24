@@ -8,18 +8,12 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class WebVitalsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-vitals-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-vitals-");
     private readonly ManualTimeProvider _clock = new();
 
     private string FilePath => Path.Combine(_dir, "ops", "vitals.json");
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void ReportsThe75thPercentileAndTheWorst_SlowestLcpFirst()
