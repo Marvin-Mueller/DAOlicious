@@ -18,9 +18,14 @@
     // fires both `toggle` and `enhancedload`, so two starts overlap).
     let generation = 0;
     let startingFor = null;
-    // The code last read by the camera. A code that could not be sent is still in the picture:
-    // it must not be tried again with every frame, only once the connection is back.
-    let tried = null;
+    // Codes the camera has read and tried, each with the number of frames since it was last seen.
+    // A code that could not be sent is still in the picture: it must not be tried again with every
+    // frame, only once the connection is back or the package was gone for a moment (about 2 s;
+    // counted in frames, so one that is missed or a camera that pauses does not count as gone).
+    const goneAfterFrames = 12;
+    const tried = new Map();
+    // The number the camera itself put into the field.
+    let filled = null;
 
     const sheet = () => document.querySelector('[data-scan-sheet]');
 
@@ -84,11 +89,26 @@
 
     // The submit listener below stops the camera, but only for a submit that is really sent.
     const submit = (form, code) => {
-        tried = code;
-        const input = form.querySelector('input[name="code"]');
-        input.value = code;
+        tried.set(code, 0);
+        form.elements.code.value = filled = code;
         navigator.vibrate?.(30);
         form.requestSubmit();
+    };
+
+    const countFrame = code => {
+        for (const [old, missed] of tried) {
+            if (old === code) tried.set(old, 0);
+            else if (missed + 1 >= goneAfterFrames) tried.delete(old);
+            else tried.set(old, missed + 1);
+        }
+    };
+
+    // The person is typing a number, or one they typed is still waiting: the camera must not
+    // replace it, or the answer would be for another product than the one they asked about.
+    // `defaultValue` is a number the server has already answered (a wrong check digit).
+    const isTyped = form => {
+        const input = form.elements.code;
+        return input === document.activeElement || !['', input.defaultValue, filled].includes(input.value);
     };
 
     const scanLoop = (video, form, mine) => {
@@ -99,7 +119,8 @@
                 // Stopped while this frame was read (another product was tapped): its code comes too late.
                 if (mine !== generation) return;
                 const code = hit?.upce ? upceToUpca(hit.text) : hit?.text;
-                if (code !== tried && /^\d{8,14}$/.test(code)) submit(form, code);
+                countFrame(code);
+                if (/^\d{8,14}$/.test(code) && !tried.has(code) && !isTyped(form)) submit(form, code);
             } catch { /* a frame that cannot be read: try the next one */ }
             if (stream && mine === generation) scanLoop(video, form, mine);
         }, intervalMs);
@@ -110,6 +131,7 @@
         const caps = track.getCapabilities?.() ?? {};
         if (!torch || !caps.torch) return;
         torch.hidden = false;
+        torch.setAttribute('aria-pressed', 'false'); // a new stream starts with the light off
         torch.onclick = async () => {
             const on = torch.getAttribute('aria-pressed') !== 'true';
             try {
@@ -138,6 +160,7 @@
         const noCamera = el.querySelector('[data-scan-nocam]');
         showConnection();
         if (!view || !form) return;
+        if (document.visibilityState === 'hidden') return; // `visibilitychange` starts it on return
         if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
             if (noCamera) noCamera.hidden = false;
             return;
@@ -190,11 +213,13 @@
             return;
         }
         stop();
-        tried = null;
+        tried.clear();
         // An in-place re-render closes and reopens the sheet in one go: only a sheet that is
         // still closed afterwards was closed by the person.
         setTimeout(() => {
             if (sheet()?.matches(':popover-open')) return;
+            // A number left in the field would keep the camera from reading next time.
+            el.querySelector('[data-scan-form]')?.reset();
             const url = new URL(location.href);
             if (!url.searchParams.has('scan')) return;
             ['scan', 'job', 'invalid', 'wait'].forEach(k => url.searchParams.delete(k));
@@ -212,7 +237,7 @@
         if (el) start(el);
     });
     window.addEventListener('offline', showConnection);
-    window.addEventListener('online', () => { tried = null; showConnection(); });
+    window.addEventListener('online', () => { tried.clear(); showConnection(); });
     // Hidden (app switched, screen off): free the camera. Visible again with the sheet still
     // on its camera step: start it again, so the viewport does not stay black.
     document.addEventListener('visibilitychange', () => {
@@ -222,7 +247,7 @@
     });
     // After an in-place re-render the sheet may already be open with a fresh camera step.
     window.Blazor?.addEventListener('enhancedload', () => {
-        tried = null;
+        tried.clear();
         const el = openCameraSheet();
         if (el) start(el);
         else if (!sheet()?.querySelector('[data-scan-view]')) stop();
