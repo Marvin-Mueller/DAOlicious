@@ -169,15 +169,15 @@ public sealed partial class MealPlanEndpointsTests
         var gratin = _query.GetById("gratin")!;
         _query.Setup("gratin", gratin with
         {
-            Ingredients = [.. gratin.Ingredients, new RecipeIngredientDto("1 Zehe Knoblauch", "knoblauch", 1, "Zehe", "Supporting")],
-            Flags = [.. gratin.Flags, new("Knoblauch", "Supporting", "PoorlyTolerated", [], false, "None", null, CanonicalName: "knoblauch")],
+            Ingredients = [.. gratin.Ingredients, new RecipeIngredientDto("1 Knoblauchzehe", "knoblauch", 1, null, "Supporting")],
+            Flags = [.. gratin.Flags, new("Knoblauch frisch", "Supporting", "PoorlyTolerated", [], false, "None", null, CanonicalName: "knoblauch")],
         });
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
 
         var page = await MenuPage(Days(0, 0));
         var list = page.IndexOf("data-testid=\"menu-shopping\"", StringComparison.Ordinal);
 
-        Assert.Contains("Weggelassen: Knoblauch", page[..list], StringComparison.Ordinal);
+        Assert.Contains("Weggelassen: Knoblauchzehe", page[..list], StringComparison.Ordinal);
         Assert.DoesNotContain("Knoblauch", page[list..], StringComparison.Ordinal);
     }
 
