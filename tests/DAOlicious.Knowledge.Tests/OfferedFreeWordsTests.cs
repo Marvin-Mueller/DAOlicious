@@ -92,10 +92,50 @@ public sealed class OfferedFreeWordsTests
     [InlineData("mehl", "Mehl, am besten Type 550, glutenfrei")]
     [InlineData("mehl", "Mehl, glutenfrei, möglichst fein")]
     [InlineData("mehl", "Mehl, glutenfrei, ideal für Kuchen")]
+    [InlineData("mehl", "Mehl, glutenfrei, mögl. fein")]
     [InlineData("glutenfreies mehl", "glutenfreies Mehl, bevorzugt Reismehl")]
     [InlineData("nudeln", "Nudeln (glutenfrei), lieber etwas mehr")]
+    [InlineData("mehl", "Mehl, glutenfrei (Empfehlung: Schär)")]
+    [InlineData("nudeln", "Nudeln (glutenfrei, am besten: Penne)")]
+    [InlineData("nudeln", "Nudeln, glutenfrei – bei uns: Barilla")]
+    [InlineData("brot", "Brot, selbst gebacken am besten, glutenfrei")]
+    [InlineData("nudeln", "Nudeln, frisch bevorzugt, glutenfrei")]
+    [InlineData("nudeln", "Nudeln (frisch bevorzugt) glutenfrei")]
+    [InlineData("nudeln", "Nudeln, am besten frisch, glutenfrei")]
+    [InlineData("mehl", "Mehl, Type 405 empfohlen, glutenfrei")]
     public void AdviceAboutSomethingElse_LeavesTheFreeWord(string name, string line) =>
         Assert.False(Matcher.Match(name, line).Contains.HasFlag(FoodTraits.Gluten), line);
+
+    [Theory]
+    [InlineData("hackfleisch", "500 g Hackfleisch, vegan (Empfehlung: Rügenwalder)", FoodTraits.Meat)]
+    [InlineData("hackfleisch", "500 g Hackfleisch, vegan (wir verwenden: Beyond Meat)", FoodTraits.Meat)]
+    [InlineData("hackfleisch", "Hackfleisch, gut gewürzt am besten, vegan", FoodTraits.Meat)]
+    [InlineData("butter", "Butter, vegan (bei uns: Alsan)", FoodTraits.Milk)]
+    [InlineData("butter", "Butter (vegan, ideal: Alsan)", FoodTraits.Milk)]
+    [InlineData("butter", "Butter, vegan, am besten: Alsan", FoodTraits.Milk)]
+    [InlineData("sahne", "200 ml Sahne, vegan (bei uns: Hafersahne)", FoodTraits.Milk)]
+    public void TipWhichVeganOneToBuy_KeepsItsPossibleSoy(string name, string line, FoodTraits replaced)
+    {
+        var traits = Matcher.Match(name, line);
+        Assert.False(traits.Contains.HasFlag(replaced), line);
+        Assert.True(traits.MayContain.HasFlag(FoodTraits.Soy), line);
+    }
+
+    [Theory]
+    [InlineData("milch", "Milch, laktosefrei (wir verwenden: Minus L)")]
+    [InlineData("joghurt", "Joghurt, cremig ist ideal, laktosefrei")]
+    public void AdviceAboutSomethingElse_LeavesTheLactoseOut(string name, string line) =>
+        Assert.NotEqual(LactoseLoad.High, Knowledge.LookupProfile(name, line)!.Lactose.Load);
+
+    [Theory]
+    [InlineData("Mehl, am besten feines glutenfreies")]
+    [InlineData("Mehl, am besten frisches glutenfreies")]
+    [InlineData("Mehl, ich nehme immer glutenfreies")]
+    [InlineData("Mehl, am besten, glutenfrei")]
+    [InlineData("Mehl, Empfehlung: glutenfrei")]
+    [InlineData("Mehl, unsere Empfehlung: glutenfrei")]
+    public void AdviceWithAWordBetween_KeepsTheGluten(string line) =>
+        Assert.True(Matcher.Match("mehl", line).Contains.HasFlag(FoodTraits.Gluten), line);
 
     [Theory]
     [InlineData("Mehl (nicht glutenfrei)")]

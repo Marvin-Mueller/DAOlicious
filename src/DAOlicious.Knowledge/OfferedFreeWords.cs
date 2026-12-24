@@ -32,10 +32,21 @@ internal static partial class OfferedFreeWords
     private const string InFront = "(?<leavesOut>" + LeavesOut + ")|" + OnRequest + "|gerne?|" + AlsoOffered;
 
     /// <summary>In front of a free-from word a recommendation offers too: "Mehl, am besten glutenfrei" is flour of any kind.</summary>
-    private const string InFrontOfFree = InFront + "|(?:" + Recommended + ")" + Suits + AlsoRecommended;
+    private const string InFrontOfFree = InFront + "|" + StartsItsPart + Advice + "|" + Advice + @"(?!\.?\s{0,3}[,)])";
+
+    private const string Advice = "(?:" + Recommended + ")" + Suits + AlsoRecommended;
+
+    /// <summary>
+    /// Only advice that starts its part of the line may reach over the comma behind it: "Mehl, am besten, glutenfrei". In
+    /// "Brot, selbst gebacken am besten, glutenfrei" it speaks of the words in front of it, and the bread is gluten-free.
+    /// </summary>
+    private const string StartsItsPart = @"(?<=(?:\A|[,;:(–-])\s{0,3})";
 
     private const string Behind =
-        "(?:" + LeavesOut + "|" + OnRequest + "|(?:(?:ist|sind|wird|w(?:ä|ae)re)\\s+)?(?:" + Recommended + ")|(?:auch\\s+)?(?:möglich|moeglich)|geht\\s+auch|nicht\\s+(?:zwingend\\s+)?" + Need + ")";
+        "(?:" + LeavesOut + "|" + OnRequest + "|(?:(?:ist|sind|wird|w(?:ä|ae)re)\\s+)?(?:" + Recommended + ")" + NamesNoProduct + "|(?:auch\\s+)?(?:möglich|moeglich)|geht\\s+auch|nicht\\s+(?:zwingend\\s+)?" + Need + ")";
+
+    /// <summary>"Hackfleisch, vegan (Empfehlung: Rügenwalder)" says which one to buy; that it is a vegan one stays certain. The dot of "mögl. frisch" ends no note either.</summary>
+    private const string NamesNoProduct = @"(?!(?:\.?\s{0,3}:|(?<=gl|sw)\.)\s{0,3}[\p{L}\d])";
 
     /// <summary>What may stand between "bei Bedarf" and the word: "bei Bedarf <b>durch eine</b> vegane".</summary>
     private const string Filler =
@@ -81,13 +92,13 @@ internal static partial class OfferedFreeWords
     /// <summary>What the cook of the recipe takes is advice as well: "Mehl, ich nehme glutenfreies".</summary>
     private const string Recommended = Preferred
         + @"|m(?:ö|oe)gl(?=\.)|vorzugsw(?=\.)|bevorzugterweise|(?:optimal|ideal|empfehlenswert)(?:\s+(?:ist|sind|w(?:ä|ae)ren?))?|empfohlen(?:erweise)?|empfehlung"
-        + @"|(?:ich|wir)\s+(?:nehmen?|verwenden?|benutzen?|empfehlen?)|bei\s+(?:mir|uns)";
+        + @"|(?:ich|wir)\s+(?:nehmen?|verwenden?|benutzen?|empfehlen?)(?:\s+(?:immer|stets|meist(?:ens)?|gerne?))?|bei\s+(?:mir|uns)";
 
     /// <summary>"am besten <b>eignet sich</b> glutenfreies".</summary>
     private const string Suits = @"(?:\s{1,3}(?:ist|sind|w(?:ä|ae)ren?|passt|nimmt\s{1,3}(?:man|ihr)|eigne[nt]\s{1,3}sich))?";
 
-    /// <summary>"am besten <b>frisch und</b> glutenfrei" recommends both. Only words that name no food: they go with the offer.</summary>
-    private const string AlsoRecommended = @"(?:[.:]?\s{1,3}(?:(?:bio|öko|oeko|frisch|regional|saisonal|hochwertig|fein|grob|zart|mild|natur|griechisch|(?:selbst|haus)\s?ge(?:macht|backen))(?:e[mnrs]?)?|\d[\d.,]{0,3}\s?%(?:\s{1,3}fett)?)\s{1,3}(?:und|oder|sowie|bzw\.?|&))?";
+    /// <summary>"am besten <b>frisch und</b> glutenfrei" and "am besten <b>feines</b> glutenfreies" recommend both. Only words that name no food: they go with the offer.</summary>
+    private const string AlsoRecommended = @"(?:[.:]?\s{1,3}(?:(?:bio|öko|oeko|frisch|regional|saisonal|hochwertig|fein|grob|zart|mild|natur|griechisch|(?:selbst|haus)\s?ge(?:macht|backen))(?:e[mnrs]?)?|\d[\d.,]{0,3}\s?%(?:\s{1,3}fett)?)(?:\s{1,3}(?:und|oder|sowie|bzw\.?|&)|(?=\s{1,3}\p{L})))?";
 
     /// <summary>A wish has to stand right in front of its "ohne": in "selbst gemacht am besten, ohne Sellerie" it speaks of something else.</summary>
     private const string Wished = "(?:(?:" + Preferred + @")\s+|\((?:" + Preferred + @")\)\s*)" + Filler;
