@@ -9,6 +9,7 @@ namespace DAOlicious.Knowledge.Tests;
 public class LtpFoodMatcherTests
 {
     private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
+    private static readonly KnowledgeBase Knowledge = KnowledgeBase.Create(TestSighi.Load());
 
     [Theory]
     [InlineData("2 Pfirsiche")]
@@ -158,4 +159,12 @@ public class LtpFoodMatcherTests
     [InlineData("Topfenstrudel", FoodTraits.Milk)]
     public void TheFoodBehindTheFruit_KeepsItsOwnTraits(string line, FoodTraits own) =>
         Assert.True(Matcher.Match(line, line).Contains.HasFlag(own));
+
+    [Theory]
+    [InlineData("fruchtjoghurt", "Laktosefreier Joghurt")]
+    [InlineData("früchtejoghurt", "Laktosefreier Joghurt")]
+    [InlineData("fruchtquark", "Laktosefreier Quark")]
+    [InlineData("früchtebrot", "Glutenfreies Brot")]
+    public void UnnamedFruit_KeepsTheSwapsOfTheFoodBehindIt(string name, string swap) =>
+        Assert.Contains(Knowledge.FindAll(name, name, CookingContext.Any), s => s.ToDisplay == swap);
 }

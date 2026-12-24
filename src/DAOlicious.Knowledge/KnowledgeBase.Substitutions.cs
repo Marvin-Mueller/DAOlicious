@@ -126,7 +126,8 @@ public sealed partial class KnowledgeBase
     /// "Naturjoghurt" (head "quark", "joghurt"), "Jogurt" (alternativesOf "joghurt"). Only from
     /// the ingredient's own name, never from the rest of the line ("Sahne oder Joghurt" gets no
     /// yoghurt swap), and only when the rest of the name is no food of its own: "Haferjoghurt"
-    /// and "Sojaquark" are no dairy yoghurt or quark. The caller asks only when the ingredient
+    /// and "Sojaquark" are no dairy yoghurt or quark, while "Fruchtjoghurt" is one with fruit nobody
+    /// named. The caller asks only when the ingredient
     /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A fruit passes its
     /// swaps on only to a line that means pieces of it (<see cref="MeansTheFruit"/>).
     /// </summary>
@@ -134,7 +135,7 @@ public sealed partial class KnowledgeBase
     {
         var name = traits.MatchName(canonicalName, rawText);
         var line = traits.Match(canonicalName, rawText ?? string.Empty);
-        return name.Entries.All(name.HeadEntries.Contains)
+        return name.Entries.All(e => e.IsUnnamedFruit || name.HeadEntries.Contains(e))
             ? name.HeadEntries
                 .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
                 .SelectMany(e => new[] { e.Key, e.AlternativesOf }.OfType<string>(), (e, key) => (Entry: e, Key: key))
