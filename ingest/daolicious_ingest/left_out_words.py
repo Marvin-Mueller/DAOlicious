@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 from daolicious_ingest.amount_and_unit import take_amount
 from daolicious_ingest.comma_lists import SHARE_NOTE, is_note_in_a_list
-from daolicious_ingest.describing_words import only_describes
+from daolicious_ingest.describing_words import describes_what_follows, only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, STATE_WORDS, VAGUE_HEADS
 from daolicious_ingest.joining_words import (
     is_size,
@@ -77,12 +77,16 @@ def with_left_out(written: str, name: str, name_of: Callable[[str], str], *, is_
     used: list[str] = []
     choices: list[str] = []
     brackets = 0
-    for i, piece in enumerate(["", *_BETWEEN_RE.split(text)]):
+    pieces = ["", *_BETWEEN_RE.split(text)]
+    for i, piece in enumerate(pieces):
         if i % 2 == 0:
             separator = piece.strip().lower()
             brackets += {"(": 1, ")": -1}.get(separator, 0)
             continue
         if is_list and is_note_in_a_list(piece, written):
+            continue
+        # "Gewürfeltes, mageres Rindfleisch + Speck"
+        if pieces[i + 1 : i + 2] == [","] and describes_what_follows([piece, pieces[i + 2]]):
             continue
         if food := _food_left_out(piece.strip(), name, name_of, has_capitals=has_capitals):
             is_choice = brackets > 0 or separator in _CHOICE_WORDS

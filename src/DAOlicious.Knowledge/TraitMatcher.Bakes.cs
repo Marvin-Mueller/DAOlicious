@@ -165,6 +165,12 @@ public sealed partial class TraitMatcher
         "crepe", "flaedli", "flaedle", "blini", "schenkeli",
     ];
 
+    /// <summary>Dumplings and filled pasta: the gluten-free ones are bought ware like bread, not plain maize or rice.</summary>
+    private static readonly HashSet<string> BoughtPasta =
+    [
+        "gnocchi", "schupfnudel", "spaetzle", "spaetzli", "knoepfle", "knoepfli", "tortellini", "tortelloni", "ravioli", "maultasche",
+    ];
+
     private static bool IsBreadOrBiscuit(TraitEntry entry) => BreadsFromDough.Contains(entry.Key) || BoughtBreads.Contains(entry.Key);
 
     /// <summary>What a cake is for or looks like, no food. A missing word only keeps the gluten.</summary>
@@ -300,7 +306,7 @@ public sealed partial class TraitMatcher
     private FoodTraits BakeMayOf((TraitEntry Entry, int End) match, string text, FoodTraits removed)
     {
         var (entry, end) = match;
-        var kept = KeptWithoutGluten(entry, removed);
+        var kept = KeptWithoutGluten(entry, removed) | GlutenFreeMayOf(entry, text, removed);
         return entry.Bake && IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
             ? kept | FoodTraits.Molluscs
             : kept;

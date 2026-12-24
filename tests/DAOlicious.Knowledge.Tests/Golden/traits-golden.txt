@@ -457,6 +457,11 @@ Butter zum Ausbraten                   => Milk ; -
 1 Handvoll frische Minze               => Salicylates ; -
 250 g Himbeeren                        => Salicylates ; -
 500 g Erdbeeren                        => Salicylates ; -
+200 g TK-Himbeeren                     => Salicylates ; -
+100 g Tiefkühl-Erdbeeren               => Salicylates ; -
+1 reife Papaya                         => - ; -
+1 rosa Grapefruit                      => - ; -
+100 ml Blutorangensaft                 => - ; -
 200 g Heidelbeeren                     => Salicylates ; -
 50 g getrocknete Cranberries           => Salicylates ; -
 2 Beutel Schwarztee                    => Salicylates ; -
@@ -1174,7 +1179,7 @@ Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
 500 g Spätzli                          => Gluten, Fructans, Wheat, Egg ; -
 500 g Knöpfli                          => Gluten, Fructans, Wheat, Egg ; -
 400 g Quarkspätzli                     => Gluten, Fructans, Wheat, Egg, Milk ; -
-500 g glutenfreie Spätzli              => Egg ; -
+500 g glutenfreie Spätzli              => Egg ; Wheat
 300 g Spätzlimehl                      => Gluten, Fructans, Wheat ; -
 300 g Knöpflimehl                      => Gluten, Fructans, Wheat ; -
 1 Tortenboden                          => Gluten, Fructans, Wheat ; Egg, Milk
@@ -1606,7 +1611,7 @@ Sahne für die Panna cotta              => Milk ; -
 1 Kuchen ohne Ei, mit Butter oder Margarine (vegan) => Gluten, Milk, Fructans, Wheat ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
 4 Schnitzel ohne Panade, mit Käse oder Tofu (vegan) => Soy, Milk, Meat, Nickel, BirchPollenFoods ; Pork, AnimalRennet, MammalMeat
 200 g Brot ohne Zucker, mit Weizen oder Hafer (glutenfrei) => Gluten, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin, Rye
-500 ml Suppe ohne Ei mit Speck alternativ veganer Speck => Meat, Pork, MammalMeat ; Gluten, Soy, Milk, Wheat, Lupin, Legumes, AllPulses, Gos, Nickel, BirchPollenFoods
+500 ml Suppe ohne Ei mit Speck alternativ veganer Speck => Meat, Pork, MammalMeat ; Gluten, Soy, Wheat, Lupin, Legumes, AllPulses, Gos, Nickel, BirchPollenFoods
 1 Pizza ohne Schinken mit Hackfleisch  => Meat ; Pork, MammalMeat
 80 g Müsli ohne Zucker inkl. Nüsse     => Gluten, TreeNuts, Nickel ; Peanut, Soy, Milk, Fructose, LatexFruits, AllNutKinds, BirchPollenFoods, GrassPollenFoods, Wheat, Rye, Fructans, Gos, RagweedPollenFoods
 200 g Brot ohne Zucker plus Nüsse      => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin, AllNutKinds, BirchPollenFoods, Rye, Gos
@@ -2190,6 +2195,7 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 # --- a free-from word the recipe only offers frees nothing ---
 250 g Mehl, bei Bedarf glutenfrei      => Gluten, Fructans, Wheat ; -
 250 g Mehl (evtl. glutenfrei)          => Gluten, Fructans, Wheat ; -
+250 g Mehl, am besten glutenfrei       => Gluten, Fructans, Wheat ; -
 250 g ggf. glutenfreies Mehl           => Gluten, Fructans, Wheat ; -
 250 g evtl. glutenfreies Mehl          => Gluten, Fructans, Wheat ; -
 250 g Mehl, glutenfrei falls nötig     => Gluten, Fructans, Wheat ; -
@@ -2199,8 +2205,10 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 4 Scheiben Brot (nach Wunsch glutenfrei) => Gluten, Fructans, Wheat ; Milk, Soy, Lupin, Sesame, Rye
 250 g Nudeln (auf Wunsch glutenfrei)   => Gluten, Fructans, Wheat ; Egg
 250 ml Milch, bei Bedarf laktosefrei   => Milk ; -
+250 ml Milch, möglichst laktosefrei    => Milk ; -
 200 ml Rahm (evtl. laktosefrei)        => Milk ; -
 60 g Butter, bei Bedarf vegan          => Milk ; -
+60 g Butter, bevorzugt vegan           => Milk ; -
 250 g glutenfreies Mehl nach Bedarf    => - ; Wheat
 250 g Nudeln (glutenfrei), bei Bedarf mehr => - ; Egg
 # A plain "und" line with several choices in brackets keeps what each of them holds.
@@ -2328,3 +2336,13 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 100 ml Knoblauchsauce                  => Fructans ; BirchPollenFoods, Celery, Egg, Milk, MugwortPollenFoods, Mustard
 100 ml Knoblauch-Dip                   => Fructans ; BirchPollenFoods, Celery, Egg, Milk, MugwortPollenFoods, Mustard
 2 Knoblauchzehen, Sauce                => Fructans ; -
+200 g Porridge                         => Gluten, Nickel ; Milk
+200 g Haferbrei                        => Gluten, Nickel ; Milk
+200 g Hirse-Porridge                   => Nickel ; Milk
+2 EL Haferkleie                        => Gluten, Nickel ; -
+# "wahlweise aus glutenfreiem Mehl" is only an offer, and every food of a slash choice counts
+2 Scheiben Brot wahlweise aus glutenfreiem Mehl => Gluten, Fructans, Wheat ; Lupin, Milk, Rye, Sesame, Soy
+250 g Nudeln alternativ aus glutenfreiem Mehl => Gluten, Fructans, Wheat ; Egg
+200 g Rotwein/Butter ersatzweise rote/gelbe Paprika => Alcohol, Milk, Nightshades, Salicylates, Sulphites ; - ; H=Avoid
+200 g Rotwein/Butter/Lachs ersatzweise Sellerie => Alcohol, BirchPollenFoods, Celery, Fish, Milk, MugwortPollenFoods, Salicylates, Sulphites ; - ; H=Avoid
+1 Dose wahlweise Tomaten oder Mais     => GrassPollenFoods, Nickel, Nightshades ; -

@@ -2180,6 +2180,75 @@
     "notWhenDefining": true
   },
 
+  // Mortadella, chorizo and cervelat are "avoid" on the list like salami, so they take the same two.
+  // Cooked ham carries no paprika, so for chorizo it takes the nightshades out as well.
+  {
+    "fromCanonical": "mortadella",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Auf Brot, auf Pizza, im Nudelsalat und in Füllungen: gleich verwenden wie Mortadella. Die Histaminliste führt frischen Kochschinken als gut verträglich, Mortadella als zu meiden. Magerer, fester und weniger würzig.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "mortadella",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Füllungen, Saucen und auf Pizza: fein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Mortadella als zu meiden. Magerer und weniger würzig.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "chorizo",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Eintöpfen, Pfannengerichten und auf Pizza: würfeln, kurz in etwas Öl anbraten und kräftiger würzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Chorizo als zu meiden. Viel milder; Schärfe, Paprikaaroma und das rote Fett fehlen.",
+    "fixes": ["Histamine", "Nightshades"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "chorizo",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Eintöpfen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Chorizo als zu meiden. Viel milder; Schärfe, Paprikaaroma und das rote Fett fehlen.",
+    "fixes": ["Histamine", "MammalMeat", "Nightshades"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "cervelat",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Im Wurstsalat, in der Pfanne und auf Brot: dick aufschneiden und in Streifen oder Würfel schneiden. Die Histaminliste führt frischen Kochschinken als gut verträglich, Cervelat als zu meiden. Magerer, ohne Raucharoma; ganz vom Grill passt er nicht.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "cervelat",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In der Pfanne und vom Grill: kräftig salzen und ganz durchbraten; im Salat gebraten und frisch abgekühlt. Die Histaminliste führt frisches Huhn als gut verträglich, Cervelat als zu meiden. Fester, ohne Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+
   // --- Spinach (histamine; core source C3) ---
   // The histamine list rates spinach, leaf spinach and baby spinach "avoid", pak choi, lamb's
   // lettuce and the lettuces well tolerated. Pak choi carries cooked spinach (it wilts the same
@@ -2390,9 +2459,9 @@
     "notWhenDefining": true
   },
 
-  // --- Histamine-friendly fruit for strawberries, banana, pineapple, kiwi, citrus ---
-  // The histamine list rates these "avoid"; blueberries, blackberries, redcurrants and apple
-  // are well tolerated. Never on a line that defines the dish (strawberry tart, banana bread).
+  // --- Histamine-friendly fruit for berries, banana, pineapple, kiwi, papaya, citrus ---
+  // The histamine list rates these "avoid"; blueberries, blackberries, redcurrants, apple and
+  // honeydew melon are well tolerated. Never on a line that defines the dish (strawberry tart, banana bread).
   // What the swap itself carries (fructose, sorbitol, birch pollen for apple) is found via
   // toCanonical, so it is rated on its own.
   {
@@ -2415,6 +2484,28 @@
     "fixes": ["Histamine"],
     "toCanonical": "brombeere",
     "product": "Frisch im Spätsommer, sonst tiefgekühlt als reine Brombeeren, nicht als Beerenmischung: die enthält oft Erdbeeren oder Himbeeren.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "himbeere",
+    "toDisplay": "Brombeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ähnlich saftig und fruchtig, aber fester und herber als Himbeeren. Die Histaminliste führt Brombeeren als gut verträglich, Himbeeren als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "brombeere",
+    "product": "Frisch im Spätsommer, sonst tiefgekühlt als reine Brombeeren, nicht als Beerenmischung: die enthält oft Erdbeeren oder Himbeeren.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "himbeere",
+    "toDisplay": "Heidelbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne Himbeeraroma. Die Histaminliste führt Heidelbeeren als gut verträglich, Himbeeren als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "heidelbeere",
+    "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
     "notWhenDefining": true
   },
   {
@@ -2481,6 +2572,75 @@
     "fixes": ["Histamine"],
     "toCanonical": "apfel",
     "product": "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "grapefruit",
+    "toDisplay": "Rote Johannisbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Im Salat, im Obstsalat oder als Topping: ebenso herb-säuerlich und saftig, aber kleiner und ohne Zitrusaroma. Für Saft oder abgeriebene Schale sind sie kein Ersatz. Die Histaminliste führt rote Johannisbeeren als gut verträglich, Grapefruits als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "rote johannisbeere",
+    "product": "Frisch im Juli, sonst tiefgekühlt; die Beeren mit einer Gabel von den Rispen streifen.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "grapefruit",
+    "toDisplay": "Apfel",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Fruchtstücke im Salat oder im Obstsalat: in feinen Schnitzen ähnlich frisch, aber fester, süsser und ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Grapefruits als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "apfel",
+    "product": "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "papaya",
+    "toDisplay": "Honigmelone",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Statt reifer Papaya im Obstsalat, in der Bowl oder als Topping: ähnlich weich, saftig und süss, aber ohne das tropische Aroma. Die Histaminliste führt Honigmelonen als gut verträglich, Papayas als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "honigmelone",
+    "product": "Reif duftet sie am Stielansatz und gibt dort auf Druck leicht nach.",
+    "notWhenDefining": true
+  },
+  // Green papaya is a crisp vegetable, shredded into Thai salads: a sweet melon is no swap for it.
+  {
+    "fromCanonical": "grüne papaya",
+    "toDisplay": "Karotten",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für asiatische Salate grob raspeln oder in feine Streifen schneiden: ebenso knackig, aber süsser. Die Histaminliste führt Karotten als gut verträglich, Papayas als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "karotte",
+    "product": "Feste, frische Karotten; sie lassen sich am besten in lange Streifen schneiden.",
+    "notWhenDefining": true
+  },
+
+  // Orange juice: apple and white grape juice give the same liquid, sweetness and fruit, not the citrus.
+  {
+    "fromCanonical": "orangensaft",
+    "toDisplay": "Apfelsaft",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Marinaden, Teig, Smoothies oder zum Trinken: gleich viel nehmen; fruchtig und süss, aber weniger sauer und ohne Orangenaroma. Die Histaminliste führt Äpfel als gut verträglich, Orangensaft als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "apfelsaft",
+    "product": "Direktsaft aus Äpfeln ohne Zitronensaft und ohne andere Früchte in der Zutatenliste.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "orangensaft",
+    "toDisplay": "Weisser Traubensaft",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Marinaden, Teig, Smoothies oder zum Trinken: gleich viel nehmen, dafür weniger anderen Zucker; süsser, weniger sauer und ohne Orangenaroma. Die Histaminliste führt Trauben als gut verträglich, Orangensaft als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "traubensaft",
+    "product": "Weisser Direktsaft ohne Zuckerzusatz; auf dem Etikett keine Schwefelzusätze (E 220 bis E 228).",
     "notWhenDefining": true
   },
   {

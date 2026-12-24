@@ -2705,14 +2705,14 @@
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Yellow: Honig → Ahornsirup",
-        "gluten": "Red: Haferflocken (no substitute)",
+        "gluten": "Yellow: Haferflocken → Glutenfreie Haferflocken",
         "default+vegan": "Yellow: Honig → Ahornsirup",
         "fructans-small-fine": "Yellow: Pistazien (omit)",
         "own-experience": "Yellow (uncertain): Haferflocken, Pekan-Nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
-        "household": "Red: Haferflocken (no substitute), Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)"
+        "household": "Red: Haferflocken → Glutenfreie Haferflocken, Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)"
       },
       "avoid": {
-        "Gluten": "Red: Haferflocken (no substitute)",
+        "Gluten": "Yellow: Haferflocken → Glutenfreie Haferflocken",
         "TreeNuts": "Red: Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)",
         "Honey": "Yellow: Honig → Ahornsirup",
         "Fructose": "Yellow: Honig → Ahornsirup",
@@ -2850,19 +2850,19 @@
         "lactose-strict": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "vegetarian": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
         "vegan": "Red: Spätzle (no substitute), Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
-        "gluten": "Red: Spätzle (no substitute)",
+        "gluten": "Yellow: Spätzle → Glutenfreie Spätzle",
         "default+vegan": "Red: Spätzle (no substitute), Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
-        "fructans-small-fine": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün",
+        "fructans-small-fine": "Yellow: Spätzle → Glutenfreie Spätzle, Zwiebel → Frühlingszwiebelgrün",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Red: Spätzle (no substitute), Bergkäse → Vegetarischer Käse (mikrobielles Lab)"
+        "household": "Yellow: Spätzle → Glutenfreie Spätzle, Bergkäse → Vegetarischer Käse (mikrobielles Lab)"
       },
       "avoid": {
-        "Gluten": "Red: Spätzle (no substitute)",
+        "Gluten": "Yellow: Spätzle → Glutenfreie Spätzle",
         "Egg": "Red: Spätzle (no substitute)",
         "Milk": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "AnimalRennet": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
-        "Fructans": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün",
-        "Wheat": "Red: Spätzle (no substitute)"
+        "Fructans": "Yellow: Spätzle → Glutenfreie Spätzle, Zwiebel → Frühlingszwiebelgrün",
+        "Wheat": "Yellow: Spätzle → Glutenfreie Spätzle ohne Weizenstärke"
       }
     },
     {
@@ -3344,14 +3344,14 @@
         "lactose-strict": "Green",
         "vegetarian": "Green",
         "vegan": "Green",
-        "gluten": "Red: Haferflocken (no substitute)",
+        "gluten": "Yellow: Haferflocken → Glutenfreie Haferflocken",
         "default+vegan": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow (uncertain): Haferflocken, Banane, Kiwi",
-        "household": "Red: Haferflocken (no substitute)"
+        "household": "Yellow: Haferflocken → Glutenfreie Haferflocken"
       },
       "avoid": {
-        "Gluten": "Red: Haferflocken (no substitute)",
+        "Gluten": "Yellow: Haferflocken → Glutenfreie Haferflocken",
         "Nickel": "Red: Haferflocken (no substitute)",
         "LatexFruits": "Yellow: Banane → Heidelbeeren, Kiwi → Rote Johannisbeeren",
         "RagweedPollenFoods": "Yellow: Banane → Heidelbeeren",

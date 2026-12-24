@@ -38,7 +38,8 @@ under "Why?" and the recipe stays "Mit Anpassung".
   doubt gives no split: a load-bearing line, a collective "alle Zutaten" before it, something new
   after it, a long cooking time after it. The runtime parses no step.
 - **Runtime decides for whom** (`SplitRule.Offer`): the line concerns some but not all of the
-  table. Every line of the same food must carry a split, the earliest step counts.
+  table. Every line of the same food must carry a split, the earliest step counts. A problem inside
+  a homemade ingredient (`via`, ADR 0073) is never split: it names a line of the own recipe.
 - **Never for allergies** (`AllergyTraits`): one pot, one spoon and one board are not safe.
   Intolerances, diets and dislikes may split.
 - **Portion**: the first candidate that works for the affected people only, else without the line.

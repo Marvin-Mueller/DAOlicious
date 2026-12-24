@@ -328,6 +328,92 @@ public sealed class HomemadeUiTests : ProfileHostTestBase
     }
 
     [Fact]
+    public void Carried_CountsAFoodListedTwiceOnce_ByItsBlockingFlag()
+    {
+        var garnish = new FlaggedIngredientDto("Rahm", "Supporting", "WellTolerated", [], false, "High", null, CanonicalName: "rahm", Via: "stock");
+        var defining = garnish with { Role = "Defining" };
+        var ownCream = garnish with { Via = null };
+        FlaggedIngredientDto[] flags = [garnish, defining, ownCream];
+
+        var carried = IngredientMarks.Carried([ownCream, null], flags, "stock");
+
+        Assert.Equal([defining], carried);
+        // Neither twin is left over, and cream in this recipe is a reason of its own.
+        Assert.Equal([ownCream], IngredientMarks.Unmarked([null, null], flags, carried));
+    }
+
+    [Fact]
+    public void ACarriedFoodListedTwice_SpeaksThroughTheFlagWithoutASubstitute_AlsoOffItsLine()
+    {
+        var swapped = new FlaggedIngredientDto("Rahm", "Supporting", "WellTolerated", [], false, "High",
+            new SubstitutionDto("Laktosefreier Rahm", "Any", "Good", ""), CanonicalName: "rahm", Via: "stock");
+        var open = swapped with { SuggestedSubstitution = null };
+        var elsewhere = swapped with { Via = "sauce" };
+        FlaggedIngredientDto[] flags = [swapped, elsewhere, open];
+
+        Assert.Equal([open], IngredientMarks.Carried([null], flags, "stock"));
+        // Cream from another own recipe is a reason of its own.
+        Assert.Equal([elsewhere, open], IngredientMarks.Unmarked([null], flags));
+    }
+
+    [Fact]
+    public async Task CookingMode_NamesACarriedFoodListedTwiceOnce()
+    {
+        var celery = new FlaggedIngredientDto("Sellerie", "Supporting", "Avoid", [], false, "None", null, CanonicalName: "sellerie", Via: "stock");
+        SetupSoupAndStock(celery, celery with { Grams = 5 });
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup/cook");
+
+        var watch = html[html.IndexOf("cook-step__watch", StringComparison.Ordinal)..];
+        _ = Assert.Single(watch[..watch.IndexOf("</ul>", StringComparison.Ordinal)].Split("<li").Skip(1));
+    }
+
+    [Fact]
+    public async Task HomemadeLine_KeepsItsReason_WhenItsOwnRecipeContainsAFoodOfTheSameName()
+    {
+        // A homemade yoghurt is started with yoghurt: the substitute belongs into that recipe.
+        SetupSoupAndStock(StockFlag(new SubstitutionDto("Bouillon ohne Hefeextrakt", "Any", "Acceptable", "")) with { Via = "stock" });
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        var line = html.Split("<li class=\"ingredients__item").Single(l => l.Contains("data-testid=\"homemade-line\"", StringComparison.Ordinal));
+        Assert.StartsWith(" ingredients__item--warn", line, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"why-1\"", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("ingredients__item--adapted", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HomemadeLine_IsNotTakenOutOfAPortion_AndKeepsItsReasonsAndLink(bool picked)
+    {
+        // Only one of two people avoids lactose, and the line goes in late: a bought ingredient would split here.
+        _ = People.Save(People.GetAll()[0].Id, "Alex", new IntoleranceSettings(false, false, true));
+        var swap = new SubstitutionDto("Hafercreme", "Any", "Acceptable", "", Remaining: new LoadDto("WellTolerated", false, "None", [], []));
+        var stock = new FlaggedIngredientDto("Gemüsebouillon", "Supporting", "WellTolerated", [], false, "High", swap,
+            Contains: ["Milk"], Alternatives: [swap], CanonicalName: "gemüsebouillon", Via: "stock");
+        SetupSoupAndStock(stock, stock with { DisplayName = "Rahm", CanonicalName = "rahm" });
+        var soup = Query.GetById("soup")!;
+        Query.Setup("soup", soup with
+        {
+            Ingredients = [soup.Ingredients[0], soup.Ingredients[1] with { Split = new SplitPoint(1, SplitKind.Pot) }],
+            SplitPicks = picked ? ["gemüsebouillon"] : null,
+        });
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        Assert.DoesNotContain("data-split-offer", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-split-line", html, StringComparison.Ordinal);
+        var line = html.Split("<li class=\"ingredients__item").Single(l => l.Contains("data-testid=\"homemade-line\"", StringComparison.Ordinal));
+        Assert.Contains("popovertarget=\"why-1\"", line, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"why-2\"", line, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/stock\"", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Unmarked_SkipsTheSecondFlagOfADoubledIngredient_AndListsCarriedOnes()
     {
         var first = StockFlag() with { DisplayName = "Quark", CanonicalName = "quark" };
