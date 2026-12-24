@@ -4405,6 +4405,178 @@
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"
   },
+  "Glutenfreie Muffins": {
+    "en": "Gluten-free muffins",
+    "es": "Muffins sin gluten"
+  },
+  "Glutenfreie Muffins ohne Weizenstärke": {
+    "en": "Gluten-free muffins without wheat starch",
+    "es": "Muffins sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreies Schneckengebäck": {
+    "en": "Gluten-free swirl pastries",
+    "es": "Espirales de masa sin gluten"
+  },
+  "Glutenfreies Schneckengebäck ohne Weizenstärke": {
+    "en": "Gluten-free swirl pastries without wheat starch",
+    "es": "Espirales de masa sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Gebäckecken": {
+    "en": "Gluten-free pastry triangles",
+    "es": "Triángulos de masa sin gluten"
+  },
+  "Glutenfreie Gebäckecken ohne Weizenstärke": {
+    "en": "Gluten-free pastry triangles without wheat starch",
+    "es": "Triángulos de masa sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Gebäckstangen": {
+    "en": "Gluten-free pastry sticks",
+    "es": "Palitos de masa sin gluten"
+  },
+  "Glutenfreie Gebäckstangen ohne Weizenstärke": {
+    "en": "Gluten-free pastry sticks without wheat starch",
+    "es": "Palitos de masa sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Gebäckhörnchen": {
+    "en": "Gluten-free crescent pastries",
+    "es": "Medialunas sin gluten"
+  },
+  "Glutenfreie Gebäckhörnchen ohne Weizenstärke": {
+    "en": "Gluten-free crescent pastries without wheat starch",
+    "es": "Medialunas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreier Rehrückenkuchen": {
+    "en": "Gluten-free chocolate almond loaf cake",
+    "es": "Bizcocho de chocolate y almendra sin gluten"
+  },
+  "Glutenfreier Rehrückenkuchen ohne Weizenstärke": {
+    "en": "Gluten-free chocolate almond loaf cake without wheat starch",
+    "es": "Bizcocho de chocolate y almendra sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Zimtschnecken": {
+    "en": "Gluten-free cinnamon buns",
+    "es": "Rollos de canela sin gluten"
+  },
+  "Glutenfreie Zimtschnecken ohne Weizenstärke": {
+    "en": "Gluten-free cinnamon buns without wheat starch",
+    "es": "Rollos de canela sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Hefeschnecken": {
+    "en": "Gluten-free yeast buns",
+    "es": "Rollos de masa de levadura sin gluten"
+  },
+  "Glutenfreie Hefeschnecken ohne Weizenstärke": {
+    "en": "Gluten-free yeast buns without wheat starch",
+    "es": "Rollos de masa de levadura sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Nussschnecken": {
+    "en": "Gluten-free nut buns",
+    "es": "Rollos de nueces sin gluten"
+  },
+  "Glutenfreie Nussschnecken ohne Weizenstärke": {
+    "en": "Gluten-free nut buns without wheat starch",
+    "es": "Rollos de nueces sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Haselnussschnecken": {
+    "en": "Gluten-free hazelnut buns",
+    "es": "Rollos de avellana sin gluten"
+  },
+  "Glutenfreie Haselnussschnecken ohne Weizenstärke": {
+    "en": "Gluten-free hazelnut buns without wheat starch",
+    "es": "Rollos de avellana sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mandelschnecken": {
+    "en": "Gluten-free almond buns",
+    "es": "Rollos de almendra sin gluten"
+  },
+  "Glutenfreie Mandelschnecken ohne Weizenstärke": {
+    "en": "Gluten-free almond buns without wheat starch",
+    "es": "Rollos de almendra sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Rosinenschnecken": {
+    "en": "Gluten-free raisin buns",
+    "es": "Caracolas de pasas sin gluten"
+  },
+  "Glutenfreie Rosinenschnecken ohne Weizenstärke": {
+    "en": "Gluten-free raisin buns without wheat starch",
+    "es": "Caracolas de pasas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mohnschnecken": {
+    "en": "Gluten-free poppy seed buns",
+    "es": "Rollos de semillas de amapola sin gluten"
+  },
+  "Glutenfreie Mohnschnecken ohne Weizenstärke": {
+    "en": "Gluten-free poppy seed buns without wheat starch",
+    "es": "Rollos de semillas de amapola sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Quarkschnecken": {
+    "en": "Gluten-free quark buns",
+    "es": "Rollos de queso quark sin gluten"
+  },
+  "Glutenfreie Quarkschnecken ohne Weizenstärke": {
+    "en": "Gluten-free quark buns without wheat starch",
+    "es": "Rollos de queso quark sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Schokoschnecken": {
+    "en": "Gluten-free chocolate buns",
+    "es": "Rollos de chocolate sin gluten"
+  },
+  "Glutenfreie Schokoschnecken ohne Weizenstärke": {
+    "en": "Gluten-free chocolate buns without wheat starch",
+    "es": "Rollos de chocolate sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Apfelschnecken": {
+    "en": "Gluten-free apple buns",
+    "es": "Rollos de manzana sin gluten"
+  },
+  "Glutenfreie Apfelschnecken ohne Weizenstärke": {
+    "en": "Gluten-free apple buns without wheat starch",
+    "es": "Rollos de manzana sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Kokosecken": {
+    "en": "Gluten-free coconut triangles",
+    "es": "Triángulos de coco sin gluten"
+  },
+  "Glutenfreie Kokosecken ohne Weizenstärke": {
+    "en": "Gluten-free coconut triangles without wheat starch",
+    "es": "Triángulos de coco sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mohnstangen": {
+    "en": "Gluten-free poppy seed sticks",
+    "es": "Palitos de semillas de amapola sin gluten"
+  },
+  "Glutenfreie Mohnstangen ohne Weizenstärke": {
+    "en": "Gluten-free poppy seed sticks without wheat starch",
+    "es": "Palitos de semillas de amapola sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Blätterteigstangen": {
+    "en": "Gluten-free puff pastry sticks",
+    "es": "Palitos de hojaldre sin gluten"
+  },
+  "Glutenfreie Blätterteigstangen ohne Weizenstärke": {
+    "en": "Gluten-free puff pastry sticks without wheat starch",
+    "es": "Palitos de hojaldre sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Pizzastangen": {
+    "en": "Gluten-free pizza sticks",
+    "es": "Palitos de pizza sin gluten"
+  },
+  "Glutenfreie Pizzastangen ohne Weizenstärke": {
+    "en": "Gluten-free pizza sticks without wheat starch",
+    "es": "Palitos de pizza sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreier Zopf ohne Weizenstärke": {
+    "en": "Gluten-free Zopf (plaited loaf made with a gluten-free flour mix) without wheat starch",
+    "es": "Zopf sin gluten (pan trenzado con mezcla de harinas sin gluten) y sin almidón de trigo"
+  },
+  "Glutenfreier Butterzopf ohne Weizenstärke": {
+    "en": "Gluten-free butter Zopf (plaited loaf made with a gluten-free flour mix) without wheat starch",
+    "es": "Zopf de mantequilla sin gluten (pan trenzado con mezcla de harinas sin gluten) y sin almidón de trigo"
+  },
+  "Biskuit aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Sponge made with a gluten-free flour mix without wheat starch",
+    "es": "Bizcocho de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreier Kuchen": {
     "en": "Gluten-free cake",
     "es": "Pastel sin gluten"
@@ -4446,11 +4618,11 @@
     "es": "Hecho en casa: masa de harina sin gluten, aceite, un poco de vinagre y agua tibia, bien amasada y reposada. Se estira menos de lo habitual. El relleno se queda. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
   },
   "Glutenfreie Gipfel": {
-    "en": "Gluten-free crescents",
+    "en": "Gluten-free crescent pastries",
     "es": "Medialunas sin gluten"
   },
   "Glutenfreie Gipfel ohne Weizenstärke": {
-    "en": "Gluten-free crescents without wheat starch",
+    "en": "Gluten-free crescent pastries without wheat starch",
     "es": "Medialunas sin gluten y sin almidón de trigo"
   },
   "Selbst gebacken: Teig aus glutenfreier Mehlmischung, er bricht leichter als gewohnt. Die Füllung bleibt.": {

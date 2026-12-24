@@ -62,6 +62,9 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   icon in `wwwroot/img/ingredients.svg`, lower-case letters and `-`; missing = none;
   `ingredient_icons.py`, [features/ingredient-icons.md](features/ingredient-icons.md)). Every
   substitute (suggestion and alternatives) in `flags_json` carries its own `icon` the same way.
+  `rated_as` is the food the recipe makes of a name with two meanings ("hörnchen" cooked al dente
+  are "hörnchennudeln", `crescents.py`): the scorer looks the line up by it, while
+  `canonical_name` stays the name the steps, links and texts use; missing = `canonical_name`.
 
 | Schema version | Change |
 |---|---|

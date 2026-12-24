@@ -58,7 +58,7 @@ public sealed class IngestProcessor(
         var scorer = ScorerFor(input);
         var collected = scorer.CollectFlags(ingredients, input.Servings);
         var nutritionResult = nutrition?.Calculate(
-            [.. input.Ingredients.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
+            [.. input.Ingredients.Select(l => new NutritionInputLine(l.LookupName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
             collected);
         var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 
@@ -232,13 +232,13 @@ public sealed class IngestProcessor(
     /// </summary>
     private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
         [.. lines
-            .Where(l => profiles.GapOf(l.CanonicalName, l.Raw) switch
+            .Where(l => profiles.GapOf(l.LookupName, l.Raw) switch
             {
                 KnowledgeGap.None => false,
                 // Also with a profile: of "panierte Jackfruitdinger" only the breading is known.
                 KnowledgeGap.Unknown => true,
                 KnowledgeGap.Histamine or KnowledgeGap.Allergens or KnowledgeGap.Unlabelled or _ =>
-                    profiles.LookupProfile(l.CanonicalName, l.Raw) is null || profiles.LeavesFoodOpen(l.CanonicalName, l.Raw),
+                    profiles.LookupProfile(l.LookupName, l.Raw) is null || profiles.LeavesFoodOpen(l.LookupName, l.Raw),
             })
             .Select(l => l.CanonicalName)
             .Distinct(StringComparer.Ordinal)];
@@ -260,7 +260,10 @@ public sealed class IngestProcessor(
             Amount: amount,
             Role: role,
             Context: MapContext(dto.Context),
-            Heat: MapHeat(dto.Heat));
+            Heat: MapHeat(dto.Heat))
+        {
+            RatedAs = dto.RatedAs,
+        };
     }
 
     /// <summary>
