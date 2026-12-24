@@ -167,7 +167,6 @@
     { "key": "glutenfrei",   "match": "part",   "removes": ["Gluten"], "removesAlong": ["Fructans", "Wheat"] },
     { "key": "laktosefrei",  "match": "part",   "removes": [], "removesLactose": true },
     { "key": "lactosefrei",  "match": "part",   "removes": [], "removesLactose": true },
-    { "key": "milchfrei",    "match": "part",   "removes": ["Milk"], "removesLactose": true },
     { "key": "eifrei",       "match": "prefix", "removes": ["Egg"] },
     { "key": "sojafrei",     "match": "part",   "removes": ["Soy"] },
     { "key": "alkoholfrei",  "match": "part",   "removes": ["Alcohol"] },
@@ -1836,7 +1835,6 @@
         { "toDisplay": "Haferdrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Leicht süsslich; in Saucen und zum Backen gut." },
         { "toDisplay": "Sojadrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral, schäumt und bindet ähnlich wie Milch." },
         { "toDisplay": "Mandeldrink", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Dünner und nussig." } ] },
-    { "key": "milchfrei",   "match": "part",   "note": "The word of the qualifier, no milk of its own" },
     { "key": "milchreis",   "match": "part",   "note": "Rice variety (short grain), without milk" },
     { "key": "milchsaeure", "match": "part",   "note": "Lactic acid (E 270), an acid made by fermentation, not milk; not in Annex II [EU]" },
     // Same traits as "milch", but as the longer match they take over the head: a plain

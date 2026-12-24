@@ -41,7 +41,7 @@ public sealed partial class KnowledgeBase
         }
 
         var rest = foods
-            .Where(f => !replaced.Contains(f) && !replaced.Exists(r => IsSameFoodInList(f, r, line)))
+            .Where(f => !replaced.Contains(f) && !replaced.Exists(r => IsSameFoodInList(f, r, foods, line)))
             .Aggregate(FoodTraits.None, (all, f) => all | LeftIn(f, match, line));
         var left = fixes with { Traits = fixes.Traits & ~(rest & ~SettledElsewhere) };
         return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
@@ -68,8 +68,19 @@ public sealed partial class KnowledgeBase
             ? own.Aggregate(FoodTraits.None, (left, o) => left | TraitsOf(o))
             : TraitsOf(e)));
         var plants = line.PlantMays.Where(p => entries.Any(e => e.Key == p.Entry.Key)).Aggregate(FoodTraits.None, (all, p) => all | p.May);
-        return (load & ~(freed & ~kept)) | plants;
+        var left = (load & ~(freed & ~kept)) | plants;
+        return IsMilkFree(name, text) ? left & ~FoodTraits.Milk : left;
     }
+
+    /// <summary>
+    /// "Brot (milchfrei)", "milchfreies Brot". The word is only read here, where it says that the food leaves the butter next to
+    /// it as the one with milk; the line itself stays rated with milk. Any word of doubt ("möglichst", "oder normales") counts.
+    /// </summary>
+    private static bool IsMilkFree(string food, string line) =>
+        !DoubtsMilkFree().IsMatch(line)
+        && MilkFreeFood().Matches(line) is { Count: > 0 } said
+        && TraitMatcher.Fold(food).Split(' ') is var words
+        && said.Any(m => words.Contains(TraitMatcher.Fold(m.Groups["food"].Value)));
 
     private static FoodTraits TraitsOf(TraitEntry entry)
     {
@@ -79,10 +90,41 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "200 g Käse, Gouda" and "Wein, Weißwein" name one food by its general word and its kind, which the parser
-    /// joins with "und" like two foods. With a joining word or an amount in front of the second they are two.
+    /// joins with "und" like two foods. With a joining word or an amount in front of the second they are two. Two kinds behind
+    /// a comma ("Wurst, Salami und Chorizo") are both kinds of it, and "Hackfleisch vom Rind und Schwein" is one meat.
     /// </summary>
-    private bool IsSameFoodInList(LineFood one, LineFood other, string line) =>
-        (IsKindOf(one, other) || IsKindOf(other, one)) && !AreJoined(one, other, line);
+    private bool IsSameFoodInList(LineFood one, LineFood other, List<LineFood> foods, string line) =>
+        IsMeatOfBoth(one, other) || IsMeatOfBoth(other, one)
+        || (IsKindOf(one, other) && IsNamedAsKind(one, other, foods, line))
+        || (IsKindOf(other, one) && IsNamedAsKind(other, one, foods, line));
+
+    private bool IsMeatOfBoth(LineFood meat, LineFood animal) =>
+        AnimalAlone().IsMatch(animal.Name)
+        && MeatOfAnimal().IsMatch(meat.Name)
+        && !MadeOfMeat().IsMatch(meat.Name)
+        && traits.Match(meat.Name).Contains.HasFlag(FoodTraits.Meat);
+
+    /// <summary>The joining word in front of the last kind belongs to the kind before it when that one is named as a kind too.</summary>
+    private bool IsNamedAsKind(LineFood kind, LineFood general, List<LineFood> foods, string line)
+    {
+        if (!AreJoined(kind, general, line))
+        {
+            return true;
+        }
+
+        var (at, start) = (foods.IndexOf(kind), foods.IndexOf(general));
+        return at - start > 1
+            && foods[at - 1] is var before
+            && IsKindOf(before, general)
+            && IsNamedAsKind(before, general, foods, line)
+            && !HasAmountBetween(before, kind, line);
+    }
+
+    private bool HasAmountBetween(LineFood one, LineFood other, string line) =>
+        Word().Matches(line) is var words
+        && WordOf(one, words) is { } first
+        && WordOf(other, words) is { } second
+        && line[Math.Min(first.Index, second.Index)..Math.Max(first.Index, second.Index)].Any(char.IsDigit);
 
     /// <summary>
     /// Only what stands right in front of the second food counts: "Käse, Gouda, in Scheiben" and "Wurst am Stück,
@@ -117,7 +159,7 @@ public sealed partial class KnowledgeBase
         return TraitMatcher.Fold(CutBehind().Replace(general.Name, string.Empty)).Split(' ')[^1] switch
         {
             // Pesto may hold cheese and is none.
-            "kaese" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk) && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet)),
+            "kaese" or "reibekaese" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk) && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet)),
             "nuss" or "nuesse" => traits.Match(kind.Name).Contains.HasFlag(FoodTraits.TreeNuts),
             "wurst" => heads.Any(e => (e.Sausage && !e.Cut) || Sausages.Contains(e.Key) || e.Key.EndsWith("wurst", StringComparison.Ordinal)),
             "fleisch" => heads.Any(e => e.Contains.HasFlag(FoodTraits.Meat)) && !MadeOfMeat().IsMatch(kind.Name),
@@ -131,11 +173,29 @@ public sealed partial class KnowledgeBase
     private static readonly FrozenSet<string> Sausages = FrozenSet.Create(
         StringComparer.Ordinal, "chorizo", "salsiccia", "mortadella", "cabanossi", "nduja", "luganig", "aufschnitt", "galler bratwuerst");
 
+    private const string Animals = "(?:rind|schwein|kalb|lamm|schaf|ziege|zicklein|huhn|hähnchen|poulet|pute|truthahn|geflügel|ente|gans|wild|wildschwein|hirsch|reh|hase|kaninchen|pferd)(?:e?s|e|e?n)?";
+
     [GeneratedRegex(@"brühe|fond|glace|sauce|soße|sosse|saft|suppe|gelatine|aspik|schmalz|talg|fett|knochen|speise|marshmallow", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeOfMeat();
 
-    [GeneratedRegex(@"(?:^|\s)(?:rind|schwein|kalb|lamm|schaf|ziege|zicklein|huhn|hähnchen|poulet|pute|truthahn|geflügel|ente|gans|wild|wildschwein|hirsch|reh|hase|kaninchen|pferd)(?:e?s|e|e?n)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:^|\s)" + Animals + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Animal();
+
+    [GeneratedRegex(@"^(?:(?:vom|von|aus|dem)\s+)*" + Animals + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AnimalAlone();
+
+    /// <summary>"Hackfleisch vom Rind": the meat with its first animal.</summary>
+    [GeneratedRegex(@"\S\s+(?:vom|von|aus)\s+(?:dem\s+)?" + Animals + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MeatOfAnimal();
+
+    [GeneratedRegex(@"milchfreie[mnrs]?\s+(?<food>[\p{L}-]+)|(?<food>[\p{L}-]+)\s*(?:\(\s*milchfrei\s*\)|,\s*milchfrei(?=\s*(?:,|$)))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MilkFreeFood();
+
+    [GeneratedRegex("""
+        / | (?<!\p{L})(?:oder|bzw|beziehungsweise|alternativ|ersatzweise|wahlweise|normal\p{L}*|möglichst|moeglichst|besten|idealerweise|kann|darf|sollte
+        |fast|nahezu|beinahe|quasi|wenn|falls|ggfs?|gegebenenfalls|evtl?|eventuell|optional|bei|je|gerne?|auch|lieber|nicht|keine?\p{L}*|wunsch|bedarf)(?!\p{L})
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex DoubtsMilkFree();
 
     /// <summary>A word that puts a second food next to the first.</summary>
     [GeneratedRegex(@"(?<!\p{L})(?:und|mit|plus|sowie|samt|gefüllt|in)(?!\p{L})|[&+]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -37,6 +37,8 @@ public class OwnTraitSwapTests
     [InlineData("fleisch und gulasch", "Fleisch und Gulasch", FoodTraits.Meat)]
     [InlineData("fleisch und rinderbrühe", "Fleisch, Rinderbrühe", FoodTraits.Meat)]
     [InlineData("wurst und salami", "200 g Wurst, 100 g Salami", FoodTraits.Meat)]
+    [InlineData("wurst und salami und chorizo", "Wurst, Salami und 100 g Chorizo", FoodTraits.Meat)]
+    [InlineData("fleisch und gulasch und rinderbrühe", "Fleisch, Gulasch und Rinderbrühe", FoodTraits.Meat)]
     [InlineData("brot und butter und käse", "Brot (milchfrei) und Butter und Käse", FoodTraits.Milk)]
     // A vegan sausage may be made of soy.
     [InlineData("wurst und sojasauce", "Wurst (vegan) und Sojasauce", FoodTraits.Soy)]
@@ -68,6 +70,14 @@ public class OwnTraitSwapTests
     [InlineData("käse und parmesan", "Käse, Parmesan, in Spänen", FoodTraits.AnimalRennet)]
     [InlineData("fleisch und gulasch", "500 g Fleisch, Gulasch", FoodTraits.Meat)]
     [InlineData("fleisch und schweineschnitzel", "500 g Fleisch, Schweineschnitzel", FoodTraits.Meat)]
+    [InlineData("hackfleisch vom rind und schwein", "500 g Hackfleisch vom Rind und Schwein", FoodTraits.MammalMeat)]
+    [InlineData("hackfleisch vom rind und schwein", "500 g Hackfleisch vom Rind und Schwein", FoodTraits.Pork)]
+    [InlineData("hackfleisch vom rind und vom schwein", "500 g Hackfleisch vom Rind und vom Schwein", FoodTraits.MammalMeat)]
+    [InlineData("fleisch vom rind und schwein", "500 g Fleisch vom Rind und Schwein", FoodTraits.Meat)]
+    [InlineData("gulasch vom rind und schwein", "500 g Gulasch vom Rind und Schwein", FoodTraits.Meat)]
+    [InlineData("wurst und salami und chorizo", "200 g Wurst, Salami und Chorizo", FoodTraits.Meat)]
+    [InlineData("käse und gouda und emmentaler", "200 g Käse, Gouda und Emmentaler", FoodTraits.AnimalRennet)]
+    [InlineData("reibekäse und gouda", "200 g Reibekäse, Gouda", FoodTraits.AnimalRennet)]
     [InlineData("rindfleisch in streifen vom rind", "Rindfleisch in Streifen vom Rind", FoodTraits.Meat)]
     [InlineData("milch und für den cremigen milchreis", "Milch, für den cremigen Milchreis", FoodTraits.Milk)]
     [InlineData("blätterteig mit butter", "1 Rolle Blätterteig mit Butter", FoodTraits.Milk)]
@@ -90,14 +100,22 @@ public class OwnTraitSwapTests
     public void AFoodTheLineFreesOfTheTrait_BringsNothing(string canonical, string raw) =>
         Assert.Equal("Pflanzenbutter (Block)", ChosenFor(canonical, raw, FoodTraits.Milk)?.ToDisplay);
 
-    [Fact]
-    public void Milchfrei_TakesTheMilkOfItsFoodOnly()
-    {
-        Assert.Equal(FoodTraits.None, TraitsOf("sahne", "Sahne (milchfrei)") & FoodTraits.Milk);
-        Assert.Equal(FoodTraits.Milk, TraitsOf("milchfreies brot und milch", "milchfreies Brot und Milch") & FoodTraits.Milk);
-        Assert.Equal(FoodTraits.Milk, TraitsOf("milchfreie oder normale butter", "milchfreie oder normale Butter") & FoodTraits.Milk);
-        Assert.Equal(FoodTraits.Milk, TraitsOf("vegane oder normale butter", "vegane oder normale Butter") & FoodTraits.Milk);
-    }
+    /// <summary>The word tells the bread from the butter beside it, and takes the milk out of no line.</summary>
+    [Theory]
+    [InlineData("milchfreie butter", "milchfreie (oder normale) Butter")]
+    [InlineData("butter", "Butter, milchfrei oder normal")]
+    [InlineData("butter", "Butter, möglichst milchfrei")]
+    [InlineData("vegane oder normale butter", "vegane oder normale Butter")]
+    public void ALineThatAllowsThePlainFood_KeepsItsMilk(string canonical, string raw) =>
+        Assert.Equal(FoodTraits.Milk, TraitsOf(canonical, raw) & FoodTraits.Milk);
+
+    [Theory]
+    [InlineData("brot mit butter", "Brot (möglichst milchfrei) mit Butter")]
+    [InlineData("milchfreies brot mit butter", "fast milchfreies Brot mit Butter")]
+    [InlineData("brot mit butter", "Brot (milchfrei oder normal) mit Butter")]
+    [InlineData("milchfreies brot und butter und quark", "milchfreies Brot, Butter und Quark")]
+    public void AFoodThatMayStillHoldMilk_KeepsItOnTheLine(string canonical, string raw) =>
+        Assert.Null(ChosenFor(canonical, raw, FoodTraits.Milk));
 
     /// <summary>The muesli may hold walnuts too, so no nut settles the walnut of the line.</summary>
     [Fact]
