@@ -89,7 +89,7 @@ public sealed class RecipeSearch
         return builder.ToString();
     }
 
-    private static IEnumerable<string> Tokenize(string? text) =>
+    internal static IEnumerable<string> Tokenize(string? text) =>
         Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>4 exact word, 3 word start, 2 part of a word, 1 typo, 0 no match.</summary>
