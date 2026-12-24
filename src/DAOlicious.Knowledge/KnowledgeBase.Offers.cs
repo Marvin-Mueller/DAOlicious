@@ -173,7 +173,7 @@ public sealed partial class KnowledgeBase
 
         Substitution? SettledIn(Substitution? swap, IntoleranceProfile? profile, SubstitutionFixes? twin)
         {
-            if (swap?.Fixes is not { } fixes || (twin is null && (isOneFood || (hasKinds && ReplacesTheLine(swap)))))
+            if (swap?.Fixes is not { } fixes || (twin is null && hasKinds && (isOneFood || ReplacesTheLine(swap)) && OfferedFreeWords.NamesOneKindAtMost(swap.ToDisplay)))
             {
                 return swap;
             }
@@ -208,12 +208,8 @@ public sealed partial class KnowledgeBase
         return place >= 0 && own.Count == there.Count ? there[place] : null;
     }
 
-    /// <summary>
-    /// A pick of an either-or line, or a swap for one of its foods, takes the place of all of them, and says itself what it brings.
-    /// Not the bare "glutenfreier" of "Eier oder glutenfreier oder veganer Joghurt", and not one that is two kinds at once.
-    /// </summary>
-    private static bool ReplacesTheLine(Substitution swap) =>
-        swap.Fixes is { Histamine: true, Lactose: true, Traits: ~FoodTraits.None } && OfferedFreeWords.NamesOneKindAtMost(swap.ToDisplay);
+    /// <summary>A pick of an either-or line, or a swap for one of its foods, takes the place of all of them, and says itself what it brings.</summary>
+    private static bool ReplacesTheLine(Substitution swap) => swap.Fixes is { Histamine: true, Lactose: true, Traits: ~FoodTraits.None };
 
     private static bool IsNamedLike(Substitution a, Substitution b) => string.Equals(a.ToDisplay, b.ToDisplay, StringComparison.OrdinalIgnoreCase);
 

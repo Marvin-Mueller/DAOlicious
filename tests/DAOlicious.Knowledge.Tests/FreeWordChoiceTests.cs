@@ -237,6 +237,12 @@ public sealed class FreeWordChoiceTests
     public void MilkFreeKind_StillHoldsItsMeat() =>
         Assert.True(Knowledge.LookupProfile("würstchen", "Würstchen, vegan oder milchfrei")!.Contains.HasFlag(FoodTraits.Meat));
 
+    [Fact]
+    public void WordWithoutAFood_SolvesNoMeat() =>
+        Assert.DoesNotContain(
+            Knowledge.FindAll("nussfreie oder vegane würstchen", "nussfreie oder vegane Würstchen", CookingContext.Any),
+            s => s.ToDisplay == "Nussfreie" && s.Fixes!.Traits.HasFlag(FoodTraits.Meat));
+
     /// <summary>The word says nothing about the cream next to the butter.</summary>
     [Fact]
     public void MilkFreeKind_LeavesTheMilkOfAnotherFood() =>

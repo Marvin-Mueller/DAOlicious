@@ -25,6 +25,10 @@ internal static partial class OfferedFreeWords
     /// <summary>What is left of the food when no kind is named: "nudeln" of "glutenfreie oder normale nudeln".</summary>
     public static string WithoutKinds(string text) => Tidy(LeadingJoinerRegex().Replace(KindRegex().Replace(text, " "), string.Empty));
 
+    /// <summary>
+    /// Whether a swap is one product. "Nussfreie", which "nussfreie oder vegane Würstchen" leaves as an alternative, is no food, and
+    /// "Vegetarisches/veganes hack" is two of them.
+    /// </summary>
     public static bool NamesOneKindAtMost(string food) => KindRegex().Count(food) < 2 && WithoutKinds(food).Length > 0;
 
     private static bool IsMilkFree(string text, int index) =>
