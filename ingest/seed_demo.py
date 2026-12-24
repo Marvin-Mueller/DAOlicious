@@ -24,6 +24,7 @@ import shutil
 import sqlite3
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -43,6 +44,7 @@ INGESTED_AT = "2026-06-10T10:00:00Z"  # fixed value -> deterministic
 # score_bridge import (from the same package)
 # ---------------------------------------------------------------------------
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ingest"))
+from daolicious_ingest import journey  # noqa: E402
 from daolicious_ingest.llm_variant import Change, WrittenVariant  # noqa: E402
 from daolicious_ingest.product_import import rate_payload, upsert_product  # noqa: E402
 from daolicious_ingest.score_bridge import score_recipe  # noqa: E402
@@ -76,6 +78,12 @@ class _StaticTranslator:
         }
 
 
+def _score_all(many: list[dict[str, Any]], sighi: str) -> list[dict[str, Any]]:
+    """One CLI start for all of them: the CLI answers an array with an array."""
+    scored = score_recipe(cast("dict[str, Any]", many), sighi_cache_path=sighi)
+    return cast("list[dict[str, Any]]", scored)
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -85,6 +93,9 @@ def main() -> None:
     """Entry point: write demo recipes to SQLite."""
     parser = argparse.ArgumentParser(description="Write demo recipes to SQLite.")
     parser.add_argument("--db", default=str(DEFAULT_DB), help="Path to the SQLite database")
+    parser.add_argument(
+        "--journey", action="store_true", help="Also store the culinary journey's recipes"
+    )
     args = parser.parse_args()
 
     db_path = Path(args.db)
@@ -126,6 +137,8 @@ def main() -> None:
             print(f"-> {verdict_name} ({flag_count} flag(s))")
 
         _seed_products(conn, sighi_arg)
+        if args.journey:
+            journey.sync(conn, now=INGESTED_AT, score_many=lambda many: _score_all(many, sighi_arg))
         conn.commit()
 
     _seed_variant(str(db_path), sighi_arg)

@@ -44,6 +44,7 @@ from daolicious_ingest import (
     coverage,
     homemade,
     image_tones,
+    journey,
     page_backfill,
     product_rerate,
     servings,
@@ -369,15 +370,41 @@ def _backfill_from_pages(db_path: str, clock: Callable[[], float] = time.monoton
         conn.close()
 
 
+def sync_journey(db_path: str, *, now: str, score_many: ScoreMany | None = None) -> int:
+    """The culinary journey's recipes follow their file; a problem never stops a start."""
+    if not Path(db_path).exists():
+        return 0
+    conn = connect(db_path)
+    try:
+        create_schema(conn)
+        written = journey.sync(conn, now=now, score_many=score_many or score_recipes)
+        if written:
+            # New texts have no translation yet: let this start fill them in.
+            conn.execute("DELETE FROM ingest_meta WHERE key = ?", (_TRANSLATIONS_KEY,))
+        conn.commit()
+    except (sqlite3.Error, ValueError, TypeError, KeyError, RuntimeError, OSError) as exc:
+        conn.rollback()
+        _warn(f"journey recipes not stored: {exc}")
+        return 0
+    finally:
+        conn.close()
+    return written
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     """CLI: re-rate the stored recipes whose rating is older than the installed rules."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--db", default="data/recipes.db", help="Path to recipes.db")
     args = parser.parse_args(argv)
 
+    def now() -> str:
+        return datetime.now(UTC).replace(microsecond=0).isoformat()
+
+    if stored := sync_journey(args.db, now=now()):
+        print(f"Journey: {stored} recipes stored.", flush=True)
     summary = rerate_stale(
         args.db,
-        now_fn=lambda: datetime.now(UTC).replace(microsecond=0).isoformat(),
+        now_fn=now,
         progress_fn=lambda i, n, rid: print(f"Progress: {i}/{n} {rid}", flush=True),
     )
     print(f"Summary: {summary.rerated} refreshed, 0 skipped, {summary.failed} failed.")

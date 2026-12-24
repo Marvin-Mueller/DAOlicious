@@ -112,6 +112,8 @@ Rules that hold for all of them:
 - The stores of a household are built once in `Household/HouseholdStores` and resolve per
   request through `HouseholdRegistry` (the signed-in account's household, household one
   without a request), never as root singletons ([ADR 0036](adr/0036-households-as-tenants.md)).
+- The household id `journey` is reserved: it holds the culinary journey's recipes
+  ([features/journey.md](features/journey.md)).
 - Recipes join a household by membership (`recipe_households`, read through
   `SharedRecipes.For(id)`).
 - Every file is listed in `Operations/DataFiles.cs`. The daily backup carries every kept

@@ -48,6 +48,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [guests.md](guests.md): guests fill in what they can't eat through a link
 - [dish-vote.md](dish-vote.md): vote on tonight's dish
 - [surprise-me.md](surprise-me.md): fill the week from dishes everyone liked
+- [journey.md](journey.md): a dish from another country each week, a map that fills up
 - [occasions.md](occasions.md): named meals with courses and a prep timeline
 - [menu-booklet.md](menu-booklet.md): the planned days as a printed menu
 - [meal-prep.md](meal-prep.md): batch cooking for later meals

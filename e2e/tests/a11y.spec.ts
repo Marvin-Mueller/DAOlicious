@@ -9,7 +9,7 @@ import { schemes, seriousViolations } from './axe';
 // made on the way are checked where it is made: the guest form in plan-guests.spec.ts, a
 // valid invitation in accounts.spec.ts.
 const pages = [
-  '/', '/shopping', '/week', '/profile', '/import', '/help', '/privacy', '/roadmap',
+  '/', '/shopping', '/week', '/journey', '/profile', '/import', '/help', '/privacy', '/roadmap',
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
   '/shopping/markets', '/shopping/receipt', '/diary', '/diary/report', '/news', '/profile/language', '/profile/reminders',
   '/profile/person/standard', '/recipe/green-haehnchen-reis/cook', '/guide/share', '/guide/timer',

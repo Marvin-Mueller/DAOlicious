@@ -77,7 +77,8 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
-- None right now.
+- Culinary journey ([features/journey.md](../features/journey.md)): a dish from another country
+  each week and a map that fills up. `travel-dishes` stays free: it is about eating out abroad.
 
 ## Core track (about 70 % of the feature work)
 

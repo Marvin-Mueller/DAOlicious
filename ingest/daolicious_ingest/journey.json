@@ -1,0 +1,1570 @@
+{
+  "note": "The culinary journey's recipes (docs/features/journey.md): one dish per country, written for DAOlicious, German and metric like every stored recipe. Not test-cooked. Read by journey.py.",
+  "recipes": [
+    {
+      "country": "ch",
+      "region": "europe",
+      "title": "Rösti mit Spiegelei",
+      "servings": 2,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 30,
+      "rest_time_minutes": 60,
+      "total_time_minutes": 110,
+      "ingredients": [
+        "600 g festkochende Kartoffeln",
+        "3 EL Butter",
+        "4 Eier",
+        "1/2 TL Salz",
+        "1 EL Schnittlauch"
+      ],
+      "instructions": [
+        "Kartoffeln ungeschält in Wasser etwa 15 Minuten knapp gar kochen, abgiessen und ganz auskühlen lassen, am besten im Kühlschrank.",
+        "Kartoffeln schälen, grob raffeln und mit dem Salz mischen.",
+        "2 EL Butter in einer beschichteten Pfanne schmelzen. Kartoffeln hineingeben, zu einem Kuchen formen und bei mittlerer Hitze 12 Minuten braten, ohne zu rühren.",
+        "Rösti mit einem Teller wenden und auf der zweiten Seite 10 Minuten goldbraun braten.",
+        "Eier in der restlichen Butter zu Spiegeleiern braten. Auf die Rösti geben und mit Schnittlauch bestreuen."
+      ]
+    },
+    {
+      "country": "it",
+      "region": "europe",
+      "title": "Gnocchi mit Salbeibutter",
+      "servings": 4,
+      "prep_time_minutes": 40,
+      "cook_time_minutes": 30,
+      "rest_time_minutes": null,
+      "total_time_minutes": 70,
+      "ingredients": [
+        "1 kg mehligkochende Kartoffeln",
+        "250 g Mehl",
+        "1 Ei",
+        "2 TL Salz",
+        "80 g Butter",
+        "20 Salbeiblätter"
+      ],
+      "instructions": [
+        "Kartoffeln mit der Schale in Salzwasser 25 Minuten weich kochen. Abgiessen, ausdampfen lassen, schälen und durch die Presse drücken.",
+        "Mehl, Ei und 1 TL Salz rasch unterkneten, bis der Teig gerade zusammenhält. Klebt er stark, noch etwas Mehl zugeben.",
+        "Auf wenig Mehl fingerdicke Rollen formen und in 2 cm lange Stücke schneiden. Nach Belieben über eine Gabel rollen.",
+        "Gnocchi portionenweise in siedendem Salzwasser garen. Sobald sie oben schwimmen, 1 Minute warten und herausheben.",
+        "Butter in einer grossen Pfanne schmelzen und die Salbeiblätter darin knusprig braten. Gnocchi darin schwenken und sofort servieren."
+      ]
+    },
+    {
+      "country": "fr",
+      "region": "europe",
+      "title": "Ratatouille",
+      "servings": 4,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 45,
+      "rest_time_minutes": null,
+      "total_time_minutes": 70,
+      "ingredients": [
+        "2 Zwiebeln",
+        "3 Knoblauchzehen",
+        "1 Aubergine",
+        "2 Zucchini",
+        "2 Peperoni",
+        "600 g Tomaten",
+        "5 EL Olivenöl",
+        "2 Zweige Thymian",
+        "1 Lorbeerblatt",
+        "1 TL Salz",
+        "1 Prise Pfeffer",
+        "1 Handvoll Basilikum"
+      ],
+      "instructions": [
+        "Gemüse waschen. Zwiebeln in Streifen, alles andere Gemüse in 2 cm grosse Würfel schneiden, Knoblauch hacken.",
+        "Aubergine in 2 EL Öl rundum 8 Minuten braten und herausnehmen. Zucchini in 1 EL Öl 5 Minuten braten und zur Aubergine geben.",
+        "Restliches Öl erhitzen, Zwiebeln und Peperoni darin 10 Minuten weich dünsten. Knoblauch 1 Minute mitdünsten.",
+        "Tomaten, Thymian, Lorbeerblatt, Salz und Pfeffer zugeben und 10 Minuten köcheln lassen.",
+        "Aubergine und Zucchini untermischen und bei kleiner Hitze 12 Minuten fertig garen. Mit Basilikum bestreuen und mit Brot oder Reis servieren."
+      ]
+    },
+    {
+      "country": "es",
+      "region": "europe",
+      "title": "Tortilla de patatas",
+      "servings": 4,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 35,
+      "rest_time_minutes": null,
+      "total_time_minutes": 50,
+      "ingredients": [
+        "700 g festkochende Kartoffeln",
+        "1 Zwiebel",
+        "200 ml Olivenöl",
+        "6 Eier",
+        "1 TL Salz"
+      ],
+      "instructions": [
+        "Kartoffeln schälen und in dünne Scheiben schneiden. Zwiebel in feine Streifen schneiden.",
+        "Öl in einer beschichteten Pfanne erhitzen. Kartoffeln und Zwiebel darin bei mittlerer Hitze etwa 20 Minuten weich garen, sie sollen kaum bräunen.",
+        "Kartoffeln durch ein Sieb abgiessen und das Öl auffangen.",
+        "Eier mit dem Salz verquirlen, Kartoffeln untermischen und 10 Minuten ziehen lassen.",
+        "1 EL vom Öl in der Pfanne erhitzen. Masse hineingeben und bei kleiner Hitze 6 Minuten stocken lassen.",
+        "Mit Hilfe eines Tellers wenden und die zweite Seite 4 bis 5 Minuten braten, bis das Ei gestockt ist."
+      ]
+    },
+    {
+      "country": "pt",
+      "region": "europe",
+      "title": "Caldo verde (Kohlsuppe)",
+      "servings": 4,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 30,
+      "rest_time_minutes": null,
+      "total_time_minutes": 45,
+      "ingredients": [
+        "600 g mehligkochende Kartoffeln",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "4 EL Olivenöl",
+        "1.2 l Wasser",
+        "150 g Chorizo",
+        "250 g Federkohl",
+        "1.5 TL Salz",
+        "1 Prise Pfeffer"
+      ],
+      "instructions": [
+        "Kartoffeln schälen und würfeln. Zwiebel und Knoblauch hacken und in 2 EL Olivenöl 5 Minuten dünsten.",
+        "Kartoffeln, Wasser und Salz zugeben und 20 Minuten weich kochen.",
+        "Federkohl von den Stielen zupfen und in sehr feine Streifen schneiden. Chorizo in Scheiben schneiden und in einer Pfanne knusprig braten.",
+        "Suppe fein pürieren und wieder aufkochen. Federkohl zugeben und 4 Minuten kochen, bis er zart und noch leuchtend grün ist.",
+        "Mit Pfeffer abschmecken, mit Chorizo und dem restlichen Olivenöl servieren."
+      ]
+    },
+    {
+      "country": "gr",
+      "region": "europe",
+      "title": "Moussaka",
+      "servings": 6,
+      "prep_time_minutes": 40,
+      "cook_time_minutes": 70,
+      "rest_time_minutes": 20,
+      "total_time_minutes": 130,
+      "ingredients": [
+        "3 Auberginen",
+        "400 g festkochende Kartoffeln",
+        "6 EL Olivenöl",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "500 g Lammhackfleisch",
+        "400 g gehackte Tomaten",
+        "1 TL Zimt",
+        "1 TL Oregano",
+        "50 g Butter",
+        "50 g Mehl",
+        "600 ml Milch",
+        "1 Ei",
+        "60 g Parmesan",
+        "1 TL Salz"
+      ],
+      "instructions": [
+        "Backofen auf 200 °C vorheizen. Auberginen und geschälte Kartoffeln in 1 cm dicke Scheiben schneiden, auf zwei Blechen mit 4 EL Öl bestreichen und 25 Minuten backen.",
+        "Zwiebel und Knoblauch hacken und im restlichen Öl dünsten. Hackfleisch zugeben und krümelig braten.",
+        "Tomaten, Zimt, Oregano und Salz zugeben und 15 Minuten einkochen lassen.",
+        "Butter schmelzen, Mehl einrühren und 1 Minute anschwitzen. Milch unter Rühren zugiessen und 5 Minuten köcheln lassen. Vom Herd nehmen, Ei und die Hälfte des Parmesans unterrühren.",
+        "Kartoffeln in eine Form schichten, dann die Hälfte der Auberginen, das Hackfleisch und die restlichen Auberginen. Sauce darauf verteilen und mit Parmesan bestreuen.",
+        "Bei 180 °C 40 Minuten goldbraun backen und vor dem Anschneiden 20 Minuten ruhen lassen."
+      ]
+    },
+    {
+      "country": "at",
+      "region": "europe",
+      "title": "Kaiserschmarrn",
+      "servings": 3,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 15,
+      "rest_time_minutes": null,
+      "total_time_minutes": 30,
+      "ingredients": [
+        "4 Eier",
+        "250 ml Milch",
+        "150 g Mehl",
+        "2 EL Zucker",
+        "1 Päckchen Vanillezucker",
+        "1 Prise Salz",
+        "3 EL Butter",
+        "2 EL Puderzucker",
+        "300 g Apfelmus"
+      ],
+      "instructions": [
+        "Eier trennen. Eigelb mit Milch, Mehl, Vanillezucker und Salz glatt rühren und 10 Minuten quellen lassen.",
+        "Eiweiss mit dem Zucker steif schlagen und vorsichtig unter den Teig heben.",
+        "2 EL Butter in einer grossen Pfanne schmelzen, Teig hineingeben und zugedeckt bei mittlerer Hitze 5 Minuten backen, bis die Unterseite goldbraun ist.",
+        "Vierteln, wenden und 3 Minuten fertig backen. Mit zwei Gabeln in Stücke reissen.",
+        "Restliche Butter zugeben und die Stücke rundum goldbraun braten. Mit Puderzucker bestäuben und mit Apfelmus servieren."
+      ]
+    },
+    {
+      "country": "hu",
+      "region": "europe",
+      "title": "Gulaschsuppe (Gulyás)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 110,
+      "rest_time_minutes": null,
+      "total_time_minutes": 130,
+      "ingredients": [
+        "600 g Rindsgulasch",
+        "3 Zwiebeln",
+        "2 EL Schweineschmalz",
+        "3 EL Paprikapulver edelsüss",
+        "1 TL Kümmel",
+        "2 Knoblauchzehen",
+        "2 Rüebli",
+        "500 g festkochende Kartoffeln",
+        "1 Peperoni",
+        "1 Tomate",
+        "1.2 l Wasser",
+        "1.5 TL Salz"
+      ],
+      "instructions": [
+        "Zwiebeln hacken und im Schmalz bei mittlerer Hitze 10 Minuten goldgelb dünsten.",
+        "Topf vom Herd ziehen, Paprikapulver einrühren und sofort das Fleisch zugeben, damit der Paprika nicht verbrennt.",
+        "Gehackten Knoblauch, Kümmel, Salz und wenig Wasser zugeben und zugedeckt bei kleiner Hitze 60 Minuten schmoren. Bei Bedarf wenig Wasser nachgiessen.",
+        "Rüebli, Kartoffeln, Peperoni und Tomate würfeln.",
+        "Rüebli, Kartoffeln und restliches Wasser zugeben und 15 Minuten kochen. Peperoni und Tomate zugeben und weitere 15 Minuten kochen, bis alles weich ist."
+      ]
+    },
+    {
+      "country": "pl",
+      "region": "europe",
+      "title": "Pierogi ruskie (Teigtaschen mit Quark und Kartoffeln)",
+      "servings": 4,
+      "prep_time_minutes": 60,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": 30,
+      "total_time_minutes": 115,
+      "ingredients": [
+        "400 g Mehl",
+        "200 ml Wasser",
+        "2 EL Rapsöl",
+        "400 g mehligkochende Kartoffeln",
+        "250 g Magerquark",
+        "2 Zwiebeln",
+        "60 g Butter",
+        "1.5 TL Salz",
+        "1 Prise Pfeffer"
+      ],
+      "instructions": [
+        "Mehl mit 1/2 TL Salz, Öl und warmem Wasser zu einem glatten Teig kneten und zugedeckt 30 Minuten ruhen lassen.",
+        "Kartoffeln schälen, weich kochen, abgiessen und zerstampfen. Auskühlen lassen.",
+        "Zwiebeln fein hacken und in der Butter goldbraun braten. Die Hälfte mit Kartoffeln, Quark, restlichem Salz und Pfeffer mischen.",
+        "Teig dünn ausrollen und Kreise von 8 cm ausstechen. Je 1 TL Füllung daraufgeben, zusammenklappen und die Ränder gut andrücken.",
+        "Portionsweise in siedendes Salzwasser geben. Sobald sie oben schwimmen, noch 3 Minuten ziehen lassen und herausheben.",
+        "Mit den restlichen Zwiebeln und der Butter servieren."
+      ]
+    },
+    {
+      "country": "se",
+      "region": "europe",
+      "title": "Köttbullar mit Rahmsauce",
+      "servings": 4,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": null,
+      "total_time_minutes": 50,
+      "ingredients": [
+        "50 g Paniermehl",
+        "300 ml Milch",
+        "1 Zwiebel",
+        "500 g gemischtes Hackfleisch",
+        "1 Ei",
+        "1 Prise Piment",
+        "1 TL Salz",
+        "3 EL Butter",
+        "2 EL Mehl",
+        "300 ml Rindsbouillon",
+        "150 ml Rahm",
+        "800 g festkochende Kartoffeln",
+        "4 EL Preiselbeerkonfitüre"
+      ],
+      "instructions": [
+        "Paniermehl in 100 ml Milch 10 Minuten quellen lassen. Zwiebel fein hacken und in 1 EL Butter weich dünsten.",
+        "Hackfleisch mit Paniermehl, Zwiebel, Ei, Piment und Salz mischen und mit feuchten Händen kleine Kugeln formen.",
+        "Kartoffeln schälen und in Salzwasser 20 Minuten weich kochen.",
+        "Fleischbällchen in der restlichen Butter bei mittlerer Hitze rundum 10 Minuten braten, bis sie durchgegart sind. Herausnehmen.",
+        "Mehl in die Pfanne streuen und kurz anschwitzen. Bouillon und restliche Milch einrühren und 5 Minuten köcheln lassen, dann den Rahm zugeben.",
+        "Fleischbällchen in der Sauce erwärmen und mit Kartoffeln und Preiselbeerkonfitüre servieren."
+      ]
+    },
+    {
+      "country": "fi",
+      "region": "europe",
+      "title": "Lohikeitto (Lachssuppe)",
+      "servings": 4,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": null,
+      "total_time_minutes": 40,
+      "ingredients": [
+        "500 g frisches Lachsfilet",
+        "600 g festkochende Kartoffeln",
+        "2 Rüebli",
+        "1 Lauch",
+        "2 EL Butter",
+        "1 l Fischfond",
+        "200 ml Rahm",
+        "1 Bund Dill",
+        "1 TL Salz",
+        "1 Prise Pfeffer"
+      ],
+      "instructions": [
+        "Kartoffeln und Rüebli schälen und in kleine Würfel schneiden. Lauch in Ringe schneiden.",
+        "Lauch in der Butter 5 Minuten dünsten. Kartoffeln, Rüebli und Fischfond zugeben und 15 Minuten kochen, bis die Kartoffeln weich sind.",
+        "Lachs ohne Haut in 3 cm grosse Würfel schneiden.",
+        "Rahm in die Suppe giessen und erhitzen. Lachs hineingeben und bei kleiner Hitze 5 Minuten gar ziehen lassen, nicht kochen.",
+        "Gehackten Dill unterheben, mit Salz und Pfeffer abschmecken und sofort servieren."
+      ]
+    },
+    {
+      "country": "gb",
+      "region": "europe",
+      "title": "Shepherd's Pie",
+      "servings": 4,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 55,
+      "rest_time_minutes": null,
+      "total_time_minutes": 80,
+      "ingredients": [
+        "1 kg mehligkochende Kartoffeln",
+        "1 Zwiebel",
+        "2 Rüebli",
+        "1 EL Rapsöl",
+        "600 g Lammhackfleisch",
+        "1 EL Mehl",
+        "300 ml Wasser",
+        "1 Zweig Rosmarin",
+        "150 g Erbsen",
+        "60 g Butter",
+        "100 ml Milch",
+        "1 TL Salz"
+      ],
+      "instructions": [
+        "Kartoffeln schälen, würfeln und in Salzwasser 20 Minuten weich kochen.",
+        "Zwiebel und Rüebli fein würfeln und im Öl 8 Minuten dünsten. Hackfleisch zugeben und kräftig anbraten.",
+        "Mehl unterrühren. Wasser und Rosmarin zugeben und 20 Minuten köcheln lassen. Rosmarin entfernen, Erbsen unterrühren und mit Salz abschmecken.",
+        "Kartoffeln abgiessen und mit Butter und Milch zerstampfen.",
+        "Fleisch in eine Form füllen, Kartoffelstock darauf verteilen und mit einer Gabel Rillen ziehen.",
+        "Bei 200 °C 25 Minuten goldbraun überbacken."
+      ]
+    },
+    {
+      "country": "ie",
+      "region": "europe",
+      "title": "Irish Stew",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 100,
+      "rest_time_minutes": null,
+      "total_time_minutes": 120,
+      "ingredients": [
+        "800 g Lammgulasch",
+        "3 Zwiebeln",
+        "4 Rüebli",
+        "900 g festkochende Kartoffeln",
+        "1 l Wasser",
+        "2 Zweige Thymian",
+        "1.5 TL Salz",
+        "1 Prise Pfeffer",
+        "2 EL Petersilie"
+      ],
+      "instructions": [
+        "Zwiebeln in Ringe, Rüebli in dicke Scheiben und geschälte Kartoffeln in grosse Stücke schneiden.",
+        "Fleisch mit Zwiebeln, Thymian, Salz, Pfeffer und Wasser aufkochen und den Schaum abschöpfen.",
+        "Zugedeckt bei kleiner Hitze 60 Minuten köcheln lassen.",
+        "Rüebli und Kartoffeln zugeben und weitere 35 Minuten köcheln lassen, bis alles zart ist.",
+        "Einige Kartoffeln zerdrücken, damit die Sauce bindet. Mit gehackter Petersilie servieren."
+      ]
+    },
+    {
+      "country": "ua",
+      "region": "europe",
+      "title": "Borschtsch",
+      "servings": 6,
+      "prep_time_minutes": 30,
+      "cook_time_minutes": 120,
+      "rest_time_minutes": null,
+      "total_time_minutes": 150,
+      "ingredients": [
+        "600 g Rindfleisch",
+        "2 l Wasser",
+        "1 Lorbeerblatt",
+        "500 g Randen",
+        "2 Rüebli",
+        "1 Zwiebel",
+        "3 EL Rapsöl",
+        "1 EL Apfelessig",
+        "400 g festkochende Kartoffeln",
+        "300 g Weisskohl",
+        "2 Knoblauchzehen",
+        "2 TL Salz",
+        "1 Bund Dill",
+        "200 g Sauerrahm"
+      ],
+      "instructions": [
+        "Rindfleisch mit Wasser, Lorbeerblatt und Salz aufkochen, abschäumen und 80 Minuten leise köcheln lassen.",
+        "Fleisch herausnehmen und in Stücke schneiden.",
+        "Randen und Rüebli schälen und raffeln, Zwiebel hacken. Alles im Öl mit dem Essig 10 Minuten dünsten.",
+        "Kartoffeln würfeln, Kohl in feine Streifen schneiden. Beides in die Brühe geben und 10 Minuten kochen.",
+        "Randengemüse und Fleisch zugeben und weitere 15 Minuten köcheln lassen. Gehackten Knoblauch unterrühren.",
+        "Mit Dill und einem Löffel Sauerrahm servieren."
+      ]
+    },
+    {
+      "country": "ge",
+      "region": "asia",
+      "title": "Chatschapuri (Käsebrot)",
+      "servings": 4,
+      "prep_time_minutes": 30,
+      "cook_time_minutes": 20,
+      "rest_time_minutes": 60,
+      "total_time_minutes": 110,
+      "ingredients": [
+        "400 g Mehl",
+        "1 Päckchen Trockenhefe",
+        "1 TL Zucker",
+        "1 TL Salz",
+        "250 ml Milch",
+        "2 EL Rapsöl",
+        "400 g Mozzarella",
+        "200 g Feta",
+        "5 Eier",
+        "2 EL Butter"
+      ],
+      "instructions": [
+        "Mehl, Hefe, Zucker und Salz mischen. Lauwarme Milch und Öl zugeben, 8 Minuten zu einem weichen Teig kneten und zugedeckt 60 Minuten aufgehen lassen.",
+        "Mozzarella raffeln, Feta zerbröckeln und beides mit einem Ei mischen.",
+        "Backofen auf 230 °C vorheizen. Teig in 4 Stücke teilen und oval ausrollen. Lange Ränder einrollen und die Enden zusammendrücken, sodass Schiffchen entstehen.",
+        "Käse einfüllen und 13 Minuten backen, bis der Teig goldbraun ist.",
+        "In jedes Schiffchen eine Mulde drücken und ein Ei hineinschlagen. Weitere 5 Minuten backen, bis das Eiweiss gestockt ist. Mit Butter servieren."
+      ]
+    },
+    {
+      "country": "tr",
+      "region": "asia",
+      "title": "Köfte mit Reis",
+      "servings": 4,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": null,
+      "total_time_minutes": 50,
+      "ingredients": [
+        "600 g Rindshackfleisch",
+        "2 Scheiben Weissbrot",
+        "1 Zwiebel",
+        "1 Knoblauchzehe",
+        "1 Bund Petersilie",
+        "1.5 TL Kreuzkümmel",
+        "2 TL Salz",
+        "250 g Langkornreis",
+        "30 g Butter",
+        "2 EL Rapsöl",
+        "1 Salatgurke"
+      ],
+      "instructions": [
+        "Reis in der Butter 2 Minuten rühren, 500 ml Wasser und 1 TL Salz zugeben und zugedeckt 15 Minuten garen. 10 Minuten ruhen lassen.",
+        "Brot in Wasser einweichen und ausdrücken. Zwiebel fein reiben und ausdrücken, Knoblauch und Petersilie fein hacken.",
+        "Hackfleisch mit Brot, Zwiebel, Knoblauch, Petersilie, Kreuzkümmel und restlichem Salz 5 Minuten kräftig kneten.",
+        "Mit feuchten Händen längliche, flache Köfte formen und im Öl 3 bis 4 Minuten pro Seite durchbraten.",
+        "Mit Reis und Gurkenscheiben servieren."
+      ]
+    },
+    {
+      "country": "lb",
+      "region": "asia",
+      "title": "Manakish (Fladenbrot mit Thymian)",
+      "servings": 4,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 15,
+      "rest_time_minutes": 60,
+      "total_time_minutes": 100,
+      "ingredients": [
+        "500 g Mehl",
+        "1 Päckchen Trockenhefe",
+        "1 TL Zucker",
+        "2 TL Salz",
+        "300 ml Wasser",
+        "100 ml Olivenöl",
+        "4 EL Thymian",
+        "3 EL Sesam",
+        "1 Salatgurke"
+      ],
+      "instructions": [
+        "Mehl, Hefe, Zucker und 1.5 TL Salz mischen. Lauwarmes Wasser und 2 EL Olivenöl zugeben und 8 Minuten zu einem weichen Teig kneten. Zugedeckt 1 Stunde aufgehen lassen.",
+        "Backofen mit dem Blech auf 240 °C vorheizen.",
+        "Sesam in einer trockenen Pfanne goldgelb rösten. Mit Thymian, restlichem Salz und restlichem Olivenöl verrühren.",
+        "Teig in vier Stücke teilen und zu dünnen Fladen ausrollen. Mit den Fingern Mulden eindrücken und die Thymianmischung daraufstreichen.",
+        "Auf dem heissen Blech 7 bis 9 Minuten backen. Warm mit Gurke servieren."
+      ]
+    },
+    {
+      "country": "ir",
+      "region": "asia",
+      "title": "Zereshk Polo (Berberitzenreis mit Huhn)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 60,
+      "rest_time_minutes": null,
+      "total_time_minutes": 80,
+      "ingredients": [
+        "4 Hähnchenschenkel",
+        "2 Zwiebeln",
+        "1 Prise Safran",
+        "3 EL Rapsöl",
+        "1 TL Kurkuma",
+        "1 EL Tomatenmark",
+        "300 g Basmatireis",
+        "40 g getrocknete Berberitzen",
+        "3 EL Butter",
+        "1 EL Zucker",
+        "1.5 TL Salz"
+      ],
+      "instructions": [
+        "Safran in 3 EL heissem Wasser ziehen lassen. Zwiebeln in Streifen schneiden und im Öl goldgelb braten.",
+        "Hähnchenschenkel mit Kurkuma und Salz einreiben und rundum anbraten. Tomatenmark, die Hälfte des Safranwassers und 300 ml Wasser zugeben und zugedeckt 45 Minuten schmoren, bis das Fleisch durchgegart ist.",
+        "Reis waschen und in reichlich Salzwasser 6 Minuten vorkochen, abgiessen. 2 EL Butter im Topf schmelzen, Reis hineingeben und zugedeckt bei kleiner Hitze 25 Minuten dämpfen.",
+        "Berberitzen kalt abspülen und mit restlicher Butter und Zucker 2 Minuten bei kleiner Hitze schwenken.",
+        "Einige Löffel Reis mit dem restlichen Safranwasser färben. Reis mit Berberitzen und Safranreis bestreuen und mit dem Huhn servieren."
+      ]
+    },
+    {
+      "country": "in",
+      "region": "asia",
+      "title": "Aloo Gobi (Kartoffeln mit Blumenkohl)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 30,
+      "rest_time_minutes": null,
+      "total_time_minutes": 50,
+      "ingredients": [
+        "1 Blumenkohl",
+        "500 g festkochende Kartoffeln",
+        "1 Zwiebel",
+        "1 Stück Ingwer",
+        "2 Knoblauchzehen",
+        "3 EL Rapsöl",
+        "2 TL Kreuzkümmel",
+        "1 TL Kurkuma",
+        "1 TL gemahlener Koriander",
+        "1.5 TL Salz",
+        "150 ml Wasser",
+        "1 Bund Koriander",
+        "250 g Basmatireis"
+      ],
+      "instructions": [
+        "Blumenkohl in Röschen teilen, Kartoffeln schälen und in 2 cm grosse Würfel schneiden. Zwiebel, Ingwer und Knoblauch hacken.",
+        "Kreuzkümmel im Öl 30 Sekunden rösten, bis er duftet. Zwiebel zugeben und 6 Minuten goldgelb braten. Ingwer und Knoblauch 1 Minute mitbraten.",
+        "Kurkuma, gemahlenen Koriander und Salz einrühren. Kartoffeln und Blumenkohl darin wenden.",
+        "Wasser zugeben und zugedeckt bei kleiner Hitze 18 Minuten garen, dabei einmal vorsichtig wenden. Offen 3 Minuten fertig braten.",
+        "Reis nach Packungsangabe garen. Mit frischem Koriander bestreuen und servieren."
+      ]
+    },
+    {
+      "country": "np",
+      "region": "asia",
+      "title": "Momos (gedämpfte Teigtaschen)",
+      "servings": 4,
+      "prep_time_minutes": 50,
+      "cook_time_minutes": 15,
+      "rest_time_minutes": 30,
+      "total_time_minutes": 95,
+      "ingredients": [
+        "300 g Mehl",
+        "150 ml Wasser",
+        "400 g Pouletbrust",
+        "1/4 Weisskohl",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "1 Stück Ingwer",
+        "2 EL Koriander",
+        "1 TL Kreuzkümmel",
+        "2 EL Rapsöl",
+        "1.5 TL Salz"
+      ],
+      "instructions": [
+        "Mehl mit 1/2 TL Salz und Wasser zu einem festen Teig kneten und zugedeckt 30 Minuten ruhen lassen.",
+        "Poulet sehr fein hacken. Kohl, Zwiebel, Knoblauch, Ingwer und Koriander ebenfalls fein hacken.",
+        "Alles mit Kreuzkümmel, Öl und restlichem Salz gut mischen.",
+        "Teig in 24 Stücke teilen und dünn zu Kreisen ausrollen. Je 1 EL Füllung daraufgeben und den Rand in Falten oben zusammendrücken.",
+        "Dämpfeinsatz einölen, Momos mit Abstand hineinsetzen und über kochendem Wasser 12 bis 15 Minuten dämpfen, bis die Füllung durchgegart ist."
+      ]
+    },
+    {
+      "country": "th",
+      "region": "asia",
+      "title": "Khao Man Gai (Huhn mit Reis)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 45,
+      "rest_time_minutes": null,
+      "total_time_minutes": 65,
+      "ingredients": [
+        "4 Pouletschenkel",
+        "1.5 l Wasser",
+        "1 Stück Ingwer",
+        "5 Knoblauchzehen",
+        "2 TL Salz",
+        "300 g Jasminreis",
+        "2 EL Rapsöl",
+        "1 Salatgurke",
+        "1 Bund Koriander",
+        "1 TL Zucker"
+      ],
+      "instructions": [
+        "Ingwer schälen. Die Hälfte in Scheiben schneiden, den Rest fein reiben. Poulet mit Wasser, Ingwerscheiben, 2 Knoblauchzehen und 1.5 TL Salz aufkochen und 30 Minuten leise köcheln lassen.",
+        "Restlichen Knoblauch hacken und in 1 EL Öl goldgelb braten. Reis zugeben und 2 Minuten rühren.",
+        "600 ml der Brühe zum Reis giessen und zugedeckt 12 Minuten garen. 10 Minuten ruhen lassen.",
+        "Geriebenen Ingwer mit restlichem Öl, Zucker, restlichem Salz und 4 EL heisser Brühe zu einer Sauce verrühren.",
+        "Poulet vom Knochen lösen und in Scheiben auf dem Reis anrichten. Mit Gurke, Koriander, Ingwersauce und einer Tasse Brühe servieren."
+      ]
+    },
+    {
+      "country": "vn",
+      "region": "asia",
+      "title": "Phở gà (Nudelsuppe mit Huhn)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 70,
+      "rest_time_minutes": null,
+      "total_time_minutes": 90,
+      "ingredients": [
+        "1 kg Hähnchenschenkel",
+        "2 l Wasser",
+        "1 Zwiebel",
+        "1 Stück Ingwer",
+        "2 Sternanis",
+        "1 Zimtstange",
+        "1 TL Koriandersamen",
+        "2 EL Fischsauce",
+        "1 TL Zucker",
+        "1 TL Salz",
+        "300 g Reisnudeln",
+        "4 Frühlingszwiebeln",
+        "1 Bund Koriander",
+        "1 Limette"
+      ],
+      "instructions": [
+        "Zwiebel und Ingwer halbieren und in einem trockenen Topf auf der Schnittfläche dunkel rösten. Sternanis, Zimt und Koriandersamen 1 Minute mitrösten.",
+        "Hähnchenschenkel, Wasser und Salz zugeben, aufkochen, abschäumen und 50 Minuten leise köcheln lassen.",
+        "Fleisch herausnehmen und von Haut und Knochen lösen. Brühe durch ein Sieb giessen und mit Fischsauce und Zucker abschmecken.",
+        "Reisnudeln nach Packungsangabe garen und auf Schalen verteilen.",
+        "Fleisch und Frühlingszwiebeln in Ringen daraufgeben und mit kochend heisser Brühe übergiessen. Mit Koriander und Limettenschnitzen servieren."
+      ]
+    },
+    {
+      "country": "kh",
+      "region": "asia",
+      "title": "Fisch-Amok (Fischcurry mit Kokosmilch)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": null,
+      "total_time_minutes": 45,
+      "ingredients": [
+        "600 g Kabeljaufilet",
+        "2 Stängel Zitronengras",
+        "1 Stück Ingwer",
+        "3 Knoblauchzehen",
+        "1 Schalotte",
+        "1 TL Kurkuma",
+        "400 ml Kokosmilch",
+        "1 TL Salz",
+        "1 EL Zucker",
+        "1 Ei",
+        "200 g Mangold",
+        "250 g Jasminreis"
+      ],
+      "instructions": [
+        "Zartes Inneres vom Zitronengras, Ingwer, Knoblauch und Schalotte hacken und mit Kurkuma zu einer feinen Paste mixen.",
+        "Reis nach Packungsangabe garen.",
+        "4 EL der Kokosmilch erhitzen und die Paste darin 3 Minuten anrösten. Restliche Kokosmilch, Salz und Zucker einrühren und 5 Minuten köcheln lassen. Etwas abkühlen lassen.",
+        "Verquirltes Ei unterrühren. Fisch in 3 cm grosse Stücke schneiden und untermischen.",
+        "Mangold in Streifen schneiden, in vier ofenfeste Schalen verteilen, Fisch mit Sauce daraufgeben und im Dampf 15 Minuten garen, bis die Creme stockt. Mit Reis servieren."
+      ]
+    },
+    {
+      "country": "id",
+      "region": "asia",
+      "title": "Nasi Goreng",
+      "servings": 3,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 15,
+      "rest_time_minutes": null,
+      "total_time_minutes": 30,
+      "ingredients": [
+        "250 g Langkornreis",
+        "300 g Pouletbrust",
+        "1 Zwiebel",
+        "3 Knoblauchzehen",
+        "1 Chilischote",
+        "2 Rüebli",
+        "150 g Weisskohl",
+        "3 EL Rapsöl",
+        "3 EL süsse Sojasauce",
+        "1 TL Salz",
+        "3 Eier",
+        "1 Gurke"
+      ],
+      "instructions": [
+        "Reis nach Packungsangabe garen, flach ausbreiten und rasch im Kühlschrank kalt werden lassen.",
+        "Zwiebel, Knoblauch und Chili hacken. Rüebli und Kohl in feine Streifen, Poulet in kleine Stücke schneiden.",
+        "Poulet in 1 EL Öl im Wok 5 Minuten durchbraten und herausnehmen.",
+        "1 EL Öl erhitzen und Zwiebel, Knoblauch und Chili 2 Minuten braten. Rüebli und Kohl 3 Minuten mitbraten.",
+        "Reis, Poulet, Sojasauce und Salz zugeben und unter Rühren 4 Minuten kräftig braten.",
+        "Eier im restlichen Öl zu Spiegeleiern braten und mit Gurkenscheiben zum Reis servieren."
+      ]
+    },
+    {
+      "country": "ph",
+      "region": "asia",
+      "title": "Chicken Adobo",
+      "servings": 4,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 50,
+      "rest_time_minutes": null,
+      "total_time_minutes": 60,
+      "ingredients": [
+        "1 kg Hähnchenschenkel",
+        "100 ml Sojasauce",
+        "100 ml Reisessig",
+        "200 ml Wasser",
+        "6 Knoblauchzehen",
+        "3 Lorbeerblätter",
+        "1 TL Pfefferkörner",
+        "1 EL Zucker",
+        "1 EL Rapsöl",
+        "300 g Langkornreis"
+      ],
+      "instructions": [
+        "Hähnchenschenkel im Öl rundum goldbraun anbraten. Zerdrückten Knoblauch 1 Minute mitbraten.",
+        "Sojasauce, Essig, Wasser, Lorbeerblätter, Pfefferkörner und Zucker zugeben und aufkochen, ohne zu rühren.",
+        "Zugedeckt bei kleiner Hitze 35 Minuten schmoren, bis das Fleisch durchgegart ist.",
+        "Reis nach Packungsangabe garen.",
+        "Deckel abnehmen und die Sauce 10 Minuten einkochen, bis sie glänzt. Mit Reis servieren."
+      ]
+    },
+    {
+      "country": "jp",
+      "region": "asia",
+      "title": "Tonkatsu mit Kohlsalat",
+      "servings": 2,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 20,
+      "rest_time_minutes": null,
+      "total_time_minutes": 45,
+      "ingredients": [
+        "200 g Rundkornreis",
+        "200 g Weisskohl",
+        "1 TL Reisessig",
+        "2 Schweineschnitzel",
+        "1 TL Salz",
+        "3 EL Mehl",
+        "1 Ei",
+        "80 g Paniermehl",
+        "300 ml Rapsöl"
+      ],
+      "instructions": [
+        "Reis waschen, bis das Wasser klar bleibt, und nach Packungsangabe garen.",
+        "Weisskohl in hauchfeine Streifen hobeln, mit Reisessig und einer Prise Salz mischen und kalt stellen.",
+        "Schnitzel am Rand mehrmals einschneiden und salzen. Zuerst in Mehl, dann in verquirltem Ei und zuletzt in Paniermehl wenden.",
+        "Öl in einer tiefen Pfanne auf 170 °C erhitzen. Schnitzel darin 3 bis 4 Minuten pro Seite goldbraun ausbacken und auf Küchenpapier abtropfen lassen.",
+        "In Streifen schneiden und mit Reis und Kohl servieren. In Japan gibt es dazu Tonkatsu-Sauce oder, wie hier, nur Salz."
+      ]
+    },
+    {
+      "country": "kr",
+      "region": "asia",
+      "title": "Bibimbap",
+      "servings": 2,
+      "prep_time_minutes": 30,
+      "cook_time_minutes": 20,
+      "rest_time_minutes": null,
+      "total_time_minutes": 50,
+      "ingredients": [
+        "200 g Rundkornreis",
+        "200 g Rindfleisch",
+        "2 EL Sojasauce",
+        "1 TL Zucker",
+        "2 Knoblauchzehen",
+        "150 g Spinat",
+        "1 Rüebli",
+        "1 Zucchini",
+        "150 g Sojasprossen",
+        "2 EL Sesamöl",
+        "2 Eier",
+        "2 EL Gochujang",
+        "1 EL Sesam",
+        "1/2 TL Salz"
+      ],
+      "instructions": [
+        "Reis nach Packungsangabe garen. Rindfleisch in feine Streifen schneiden und mit Sojasauce, Zucker und gehacktem Knoblauch mischen.",
+        "Spinat 30 Sekunden und Sojasprossen 3 Minuten in kochendem Salzwasser blanchieren, abschrecken und gut ausdrücken. Mit 1 EL Sesamöl und Salz würzen.",
+        "Rüebli und Zucchini in feine Stifte schneiden und nacheinander in wenig Sesamöl je 2 Minuten braten.",
+        "Rindfleisch in derselben Pfanne 3 Minuten scharf anbraten. Eier zu Spiegeleiern braten.",
+        "Reis in Schalen füllen, Gemüse und Fleisch darum anordnen, Ei in die Mitte setzen. Mit Gochujang und Sesam servieren und am Tisch mischen."
+      ]
+    },
+    {
+      "country": "cn",
+      "region": "asia",
+      "title": "Rührei mit Tomaten",
+      "servings": 2,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 15,
+      "rest_time_minutes": null,
+      "total_time_minutes": 25,
+      "ingredients": [
+        "200 g Jasminreis",
+        "5 Eier",
+        "500 g Tomaten",
+        "2 Frühlingszwiebeln",
+        "1 Knoblauchzehe",
+        "3 EL Rapsöl",
+        "1 TL Zucker",
+        "1/2 TL Salz"
+      ],
+      "instructions": [
+        "Reis nach Packungsangabe garen.",
+        "Tomaten in Schnitze schneiden, Frühlingszwiebeln in Ringe schneiden und Knoblauch hacken. Eier mit der Hälfte des Salzes verquirlen.",
+        "2 EL Öl im Wok stark erhitzen. Eier hineingiessen, unter Rühren knapp stocken lassen und herausnehmen.",
+        "Restliches Öl erhitzen und Knoblauch kurz rösten. Tomaten, Zucker und restliches Salz zugeben und 5 Minuten schmoren, bis eine Sauce entsteht.",
+        "Eier wieder zugeben und 1 Minute mischen. Mit Frühlingszwiebeln bestreuen und mit Reis servieren."
+      ]
+    },
+    {
+      "country": "uz",
+      "region": "asia",
+      "title": "Plov (Reis mit Lamm und Rüebli)",
+      "servings": 6,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 100,
+      "rest_time_minutes": null,
+      "total_time_minutes": 125,
+      "ingredients": [
+        "700 g Lammgulasch",
+        "3 Zwiebeln",
+        "700 g Rüebli",
+        "100 ml Rapsöl",
+        "1 EL Kreuzkümmelsamen",
+        "1 TL Koriandersamen",
+        "1 Knoblauchknolle",
+        "500 g Langkornreis",
+        "2.5 TL Salz",
+        "1 l Wasser"
+      ],
+      "instructions": [
+        "Rüebli in dicke Stifte und Zwiebeln in Ringe schneiden. Reis mehrmals waschen und in lauwarmem Wasser einweichen.",
+        "Öl in einem schweren Topf erhitzen und das Fleisch kräftig anbraten. Zwiebeln zugeben und goldbraun braten.",
+        "Rüebli zugeben und 8 Minuten mitbraten. Kreuzkümmel, Koriandersamen, Salz und die Hälfte des Wassers zugeben und zugedeckt 45 Minuten schmoren.",
+        "Reis abgiessen und gleichmässig auf dem Fleisch verteilen, nicht umrühren. Restliches Wasser kochend darübergiessen und die ganze Knoblauchknolle in die Mitte drücken.",
+        "Offen kochen, bis das Wasser aufgesogen ist, dann zugedeckt bei kleinster Hitze 20 Minuten dämpfen. Erst vor dem Servieren mischen."
+      ]
+    },
+    {
+      "country": "lk",
+      "region": "asia",
+      "title": "Kiribath (Milchreis mit Kokosmilch)",
+      "servings": 4,
+      "prep_time_minutes": 5,
+      "cook_time_minutes": 35,
+      "rest_time_minutes": 15,
+      "total_time_minutes": 55,
+      "ingredients": [
+        "300 g Rundkornreis",
+        "600 ml Wasser",
+        "400 ml Kokosmilch",
+        "1 TL Salz",
+        "60 g brauner Zucker",
+        "100 g Kokosraspel"
+      ],
+      "instructions": [
+        "Reis waschen und im Wasser zugedeckt 15 Minuten weich kochen.",
+        "Kokosmilch und Salz einrühren und offen bei kleiner Hitze 12 Minuten unter Rühren kochen, bis der Reis dick und cremig ist.",
+        "In eine mit Backpapier ausgelegte Form füllen, 3 cm hoch glatt streichen und 15 Minuten fest werden lassen.",
+        "Zucker mit 3 EL Wasser schmelzen, Kokosraspel unterrühren und 3 Minuten köcheln lassen.",
+        "Reis in Rauten schneiden und mit der Kokosmischung servieren. In Sri Lanka gehört er zu Neujahr und zu jedem Fest."
+      ]
+    },
+    {
+      "country": "jo",
+      "region": "asia",
+      "title": "Maqluba (gestürzter Reistopf mit Huhn)",
+      "servings": 6,
+      "prep_time_minutes": 30,
+      "cook_time_minutes": 80,
+      "rest_time_minutes": null,
+      "total_time_minutes": 110,
+      "ingredients": [
+        "1 kg Hähnchenschenkel",
+        "1 l Wasser",
+        "1 Zwiebel",
+        "1 Zimtstange",
+        "4 Kardamomkapseln",
+        "1 Aubergine",
+        "1/2 Blumenkohl",
+        "6 EL Rapsöl",
+        "400 g Basmatireis",
+        "1 TL Kurkuma",
+        "1 TL Piment",
+        "2 TL Salz",
+        "300 g Joghurt"
+      ],
+      "instructions": [
+        "Hähnchenschenkel mit Wasser, halbierter Zwiebel, Zimt, Kardamom und 1 TL Salz 35 Minuten kochen. Fleisch herausnehmen und die Brühe auffangen.",
+        "Aubergine in Scheiben schneiden, Blumenkohl in Röschen teilen. Beides im Öl goldbraun braten und abtropfen lassen.",
+        "Reis waschen und mit Kurkuma, Piment und restlichem Salz mischen.",
+        "Einen breiten Topf einölen. Zuerst das Fleisch, dann das Gemüse und zuletzt den Reis hineinschichten. 750 ml heisse Brühe vorsichtig darübergiessen.",
+        "Aufkochen und zugedeckt bei kleiner Hitze 30 Minuten garen. 10 Minuten ruhen lassen.",
+        "Eine grosse Platte auf den Topf legen, zusammen stürzen und den Topf langsam abheben. Mit Joghurt servieren."
+      ]
+    },
+    {
+      "country": "ma",
+      "region": "africa",
+      "title": "Tajine mit Huhn und Aprikosen",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 60,
+      "rest_time_minutes": null,
+      "total_time_minutes": 80,
+      "ingredients": [
+        "1 kg Hähnchenschenkel",
+        "2 Zwiebeln",
+        "2 Knoblauchzehen",
+        "3 EL Olivenöl",
+        "1 TL Zimt",
+        "1 TL Ingwerpulver",
+        "1 TL Kurkuma",
+        "300 ml Hühnerbouillon",
+        "150 g getrocknete Aprikosen",
+        "1 EL Honig",
+        "50 g Mandeln",
+        "1 TL Salz",
+        "300 g Couscous",
+        "2 EL Koriander"
+      ],
+      "instructions": [
+        "Hähnchenschenkel im Olivenöl rundum goldbraun anbraten und herausnehmen.",
+        "Zwiebeln in Streifen schneiden und im selben Topf 8 Minuten dünsten. Gehackten Knoblauch, Zimt, Ingwer und Kurkuma 1 Minute mitrösten.",
+        "Fleisch, Bouillon und Salz zugeben und zugedeckt bei kleiner Hitze 25 Minuten schmoren.",
+        "Aprikosen und Honig zugeben und weitere 20 Minuten schmoren, bis das Fleisch durchgegart ist.",
+        "Mandeln in einer trockenen Pfanne rösten. Couscous nach Packungsangabe zubereiten.",
+        "Tajine mit Mandeln und Koriander bestreuen und mit Couscous servieren."
+      ]
+    },
+    {
+      "country": "tn",
+      "region": "africa",
+      "title": "Couscous mit Huhn und Gemüse",
+      "servings": 4,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 55,
+      "rest_time_minutes": null,
+      "total_time_minutes": 80,
+      "ingredients": [
+        "4 Pouletschenkel",
+        "2 Zwiebeln",
+        "3 EL Olivenöl",
+        "1 TL gemahlener Koriander",
+        "1 TL Kreuzkümmel",
+        "1 TL Kurkuma",
+        "2 TL Salz",
+        "1 l Wasser",
+        "4 Rüebli",
+        "2 Zucchetti",
+        "300 g Kürbis",
+        "300 g Couscous",
+        "1 Bund Koriander"
+      ],
+      "instructions": [
+        "Zwiebeln in Streifen schneiden. Poulet salzen und im Öl rundum anbraten, herausnehmen. Zwiebeln im selben Topf 6 Minuten dünsten.",
+        "Gemahlenen Koriander, Kreuzkümmel und Kurkuma 1 Minute mitrösten. Poulet und Wasser zugeben und 20 Minuten köcheln lassen.",
+        "Rüebli, Zucchetti und Kürbis in grosse Stücke schneiden. Rüebli und Kürbis zugeben und 10 Minuten garen, Zucchetti weitere 10 Minuten mitgaren.",
+        "Couscous in einer Schüssel mit 400 ml der heissen Brühe übergiessen, zugedeckt 8 Minuten quellen lassen und mit einer Gabel lockern.",
+        "Couscous auf einer Platte anhäufen, Gemüse und Poulet darauflegen und mit Brühe übergiessen. Mit frischem Koriander servieren."
+      ]
+    },
+    {
+      "country": "eg",
+      "region": "africa",
+      "title": "Hawawshi (gefülltes Fladenbrot)",
+      "servings": 4,
+      "prep_time_minutes": 30,
+      "cook_time_minutes": 30,
+      "rest_time_minutes": 45,
+      "total_time_minutes": 105,
+      "ingredients": [
+        "400 g Mehl",
+        "1 TL Trockenhefe",
+        "250 ml Wasser",
+        "2 TL Salz",
+        "4 EL Olivenöl",
+        "500 g Rindshackfleisch",
+        "1 Zwiebel",
+        "1 rote Peperoni",
+        "1 Bund Petersilie",
+        "1 TL Kreuzkümmel",
+        "1 TL gemahlener Koriander"
+      ],
+      "instructions": [
+        "Mehl, Hefe und 1 TL Salz mischen. Lauwarmes Wasser und 1 EL Öl zugeben und zu einem glatten Teig kneten. Zugedeckt 45 Minuten aufgehen lassen.",
+        "Zwiebel, Peperoni und Petersilie sehr fein hacken. Mit Hackfleisch, Gewürzen und restlichem Salz verkneten.",
+        "Backofen auf 220 °C vorheizen. Teig in acht Stücke teilen und dünn ausrollen.",
+        "Füllung auf vier Fladen verstreichen, dabei einen Rand frei lassen. Mit den übrigen Fladen bedecken und die Ränder gut andrücken.",
+        "Mit dem restlichen Öl bestreichen, mehrmals einstechen und 25 bis 30 Minuten knusprig backen."
+      ]
+    },
+    {
+      "country": "et",
+      "region": "africa",
+      "title": "Atakilt Wat (Weisskohl mit Rüebli und Kartoffeln)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 40,
+      "rest_time_minutes": null,
+      "total_time_minutes": 60,
+      "ingredients": [
+        "800 g Weisskohl",
+        "4 Rüebli",
+        "500 g festkochende Kartoffeln",
+        "2 Zwiebeln",
+        "4 EL Rapsöl",
+        "3 Knoblauchzehen",
+        "1 Stück Ingwer",
+        "1 TL Kurkuma",
+        "1 TL Kreuzkümmel",
+        "1.5 TL Salz",
+        "150 ml Wasser",
+        "4 Fladenbrote"
+      ],
+      "instructions": [
+        "Kohl in grobe Stücke, Rüebli in Scheiben und Kartoffeln in Würfel schneiden. Zwiebeln, Knoblauch und Ingwer hacken.",
+        "Zwiebeln im Öl 8 Minuten goldgelb dünsten. Knoblauch, Ingwer, Kurkuma und Kreuzkümmel 1 Minute mitrösten.",
+        "Rüebli und Kartoffeln mit Wasser und Salz zugeben und zugedeckt 10 Minuten garen.",
+        "Kohl untermischen und zugedeckt bei kleiner Hitze 18 Minuten weich schmoren. Mit Salz abschmecken.",
+        "Mit Fladenbrot servieren. In Äthiopien ist das Injera, ein Sauerteigfladen aus Teffmehl."
+      ]
+    },
+    {
+      "country": "ke",
+      "region": "africa",
+      "title": "Ugali mit Kabichi (Maisbrei mit Weisskohl)",
+      "servings": 3,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": null,
+      "total_time_minutes": 40,
+      "ingredients": [
+        "300 g weisser Maisgriess",
+        "1 l Wasser",
+        "500 g Weisskohl",
+        "2 Rüebli",
+        "1 Zwiebel",
+        "2 EL Rapsöl",
+        "1.5 TL Salz"
+      ],
+      "instructions": [
+        "Weisskohl in feine Streifen schneiden, Rüebli raffeln, Zwiebel hacken.",
+        "Zwiebel im Öl 5 Minuten dünsten. Rüebli, Kohl, 0.5 TL Salz und einen Schuss Wasser zugeben und zugedeckt 10 Minuten garen.",
+        "Wasser mit restlichem Salz aufkochen. Maisgriess einrieseln lassen und bei kleiner Hitze unter kräftigem Rühren 10 Minuten zu einem festen Brei kochen.",
+        "Ugali auf einen Teller stürzen und mit dem Gemüse servieren."
+      ]
+    },
+    {
+      "country": "sn",
+      "region": "africa",
+      "title": "Yassa Poulet (Huhn mit Zwiebeln und Zitrone)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 60,
+      "rest_time_minutes": 120,
+      "total_time_minutes": 200,
+      "ingredients": [
+        "1 kg Hähnchenschenkel",
+        "5 Zwiebeln",
+        "3 Zitronen",
+        "2 EL Senf",
+        "4 Knoblauchzehen",
+        "5 EL Erdnussöl",
+        "1 Lorbeerblatt",
+        "1 Chilischote",
+        "300 ml Wasser",
+        "1.5 TL Salz",
+        "300 g Langkornreis"
+      ],
+      "instructions": [
+        "Zitronen auspressen. Zwiebeln in Streifen schneiden, Knoblauch hacken.",
+        "Hähnchenschenkel mit Zitronensaft, Senf, Knoblauch, Zwiebeln, Salz und 2 EL Öl mischen und zugedeckt mindestens 2 Stunden im Kühlschrank marinieren.",
+        "Fleisch aus der Marinade nehmen und im restlichen Öl rundum goldbraun braten. Herausnehmen.",
+        "Zwiebeln aus der Marinade heben und im selben Topf 15 Minuten goldgelb dünsten.",
+        "Marinade, Wasser, Lorbeerblatt, ganze Chilischote und Fleisch zugeben und zugedeckt 35 Minuten schmoren, bis das Fleisch durchgegart ist.",
+        "Reis nach Packungsangabe garen und dazu servieren."
+      ]
+    },
+    {
+      "country": "gh",
+      "region": "africa",
+      "title": "Nkatenkwan (Erdnusssuppe mit Huhn)",
+      "servings": 4,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 50,
+      "rest_time_minutes": null,
+      "total_time_minutes": 65,
+      "ingredients": [
+        "800 g Hähnchenschenkel",
+        "1 Zwiebel",
+        "1 Stück Ingwer",
+        "2 Knoblauchzehen",
+        "1 Chilischote",
+        "2 EL Rapsöl",
+        "400 g gehackte Tomaten",
+        "150 g Erdnussmus",
+        "1 l Wasser",
+        "1.5 TL Salz",
+        "300 g Langkornreis"
+      ],
+      "instructions": [
+        "Zwiebel, Ingwer, Knoblauch und Chili fein hacken und im Öl 5 Minuten dünsten.",
+        "Hähnchenschenkel zugeben und rundum anbraten. Tomaten, Wasser und Salz zugeben und 15 Minuten köcheln lassen.",
+        "Erdnussmus mit einer Kelle heisser Suppe glatt rühren und zugeben.",
+        "Weitere 25 Minuten bei kleiner Hitze köcheln lassen und öfter umrühren, bis das Fleisch durchgegart ist.",
+        "Reis nach Packungsangabe garen und mit der Suppe servieren."
+      ]
+    },
+    {
+      "country": "ng",
+      "region": "africa",
+      "title": "Nigerian Fried Rice (gebratener Reis mit Huhn)",
+      "servings": 4,
+      "prep_time_minutes": 25,
+      "cook_time_minutes": 40,
+      "rest_time_minutes": null,
+      "total_time_minutes": 65,
+      "ingredients": [
+        "300 g Langkornreis",
+        "400 g Pouletbrust",
+        "700 ml Wasser",
+        "1 Zwiebel",
+        "3 EL Rapsöl",
+        "2 Rüebli",
+        "1 rote Peperoni",
+        "100 g Erbsen",
+        "100 g Maiskörner",
+        "2 TL Kurkuma",
+        "1 TL Thymian",
+        "2 TL Salz"
+      ],
+      "instructions": [
+        "Poulet mit Wasser, 1 TL Salz und Thymian aufkochen und 15 Minuten gar ziehen lassen. Herausnehmen und klein würfeln, die Brühe aufheben.",
+        "Reis in der Brühe mit Kurkuma zugedeckt 12 Minuten garen, bis die Flüssigkeit aufgenommen ist. Mit einer Gabel lockern.",
+        "Zwiebel, Rüebli und Peperoni fein würfeln. Zwiebel und Rüebli im Öl 5 Minuten braten, Peperoni, Erbsen und Mais zugeben und 3 Minuten weiterbraten.",
+        "Poulet und Reis zugeben, restliches Salz untermischen und bei grosser Hitze 4 Minuten braten."
+      ]
+    },
+    {
+      "country": "za",
+      "region": "africa",
+      "title": "Bobotie (Hackfleischauflauf)",
+      "servings": 5,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 50,
+      "rest_time_minutes": null,
+      "total_time_minutes": 70,
+      "ingredients": [
+        "2 Scheiben Toastbrot",
+        "300 ml Milch",
+        "2 Zwiebeln",
+        "2 EL Rapsöl",
+        "2 EL Currypulver",
+        "1 TL Kurkuma",
+        "700 g Rindshackfleisch",
+        "60 g Rosinen",
+        "3 EL Aprikosenkonfitüre",
+        "1 EL Apfelessig",
+        "1.5 TL Salz",
+        "2 Eier",
+        "3 Lorbeerblätter",
+        "300 g Langkornreis"
+      ],
+      "instructions": [
+        "Backofen auf 180 °C vorheizen. Brot in der Milch einweichen, ausdrücken und die Milch aufheben.",
+        "Zwiebeln hacken und im Öl 8 Minuten dünsten. Currypulver und Kurkuma 1 Minute mitrösten.",
+        "Hackfleisch zugeben und krümelig braten. Brot, Rosinen, Konfitüre, Essig und Salz untermischen und in eine Form drücken.",
+        "Eier mit der aufgehobenen Milch verquirlen, darübergiessen und die Lorbeerblätter darauflegen.",
+        "35 Minuten backen, bis der Guss gestockt und goldbraun ist. Reis nach Packungsangabe garen und dazu servieren."
+      ]
+    },
+    {
+      "country": "mg",
+      "region": "africa",
+      "title": "Akoho sy voanio (Huhn in Kokosmilch)",
+      "servings": 4,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 40,
+      "rest_time_minutes": null,
+      "total_time_minutes": 55,
+      "ingredients": [
+        "800 g Pouletschenkel ohne Knochen",
+        "1 Zwiebel",
+        "3 Knoblauchzehen",
+        "1 Stück Ingwer",
+        "2 EL Rapsöl",
+        "2 Tomaten",
+        "400 ml Kokosmilch",
+        "1 TL Kurkuma",
+        "1 TL Salz",
+        "1 Limette",
+        "300 g Langkornreis"
+      ],
+      "instructions": [
+        "Poulet in grosse Stücke schneiden und im Öl goldbraun anbraten. Herausnehmen.",
+        "Zwiebel, Knoblauch und Ingwer hacken und im selben Topf 5 Minuten dünsten. Gewürfelte Tomaten und Kurkuma zugeben und 5 Minuten einkochen.",
+        "Poulet, Kokosmilch und Salz zugeben und bei kleiner Hitze 25 Minuten köcheln lassen, bis das Fleisch durchgegart ist.",
+        "Reis nach Packungsangabe garen.",
+        "Mit wenig Limettensaft abschmecken und mit Reis servieren."
+      ]
+    },
+    {
+      "country": "mx",
+      "region": "america",
+      "title": "Crema de elote (Maissuppe)",
+      "servings": 4,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": null,
+      "total_time_minutes": 40,
+      "ingredients": [
+        "600 g Maiskörner",
+        "1 Zwiebel",
+        "1 Knoblauchzehe",
+        "30 g Butter",
+        "600 ml Wasser",
+        "300 ml Milch",
+        "1 TL Salz",
+        "1 rote Peperoni",
+        "1 Bund Koriander"
+      ],
+      "instructions": [
+        "Zwiebel und Knoblauch hacken und in der Butter 5 Minuten glasig dünsten. Mais zugeben und 3 Minuten mitdünsten. 4 EL Mais beiseitelegen.",
+        "Wasser und Salz zugeben und 12 Minuten köcheln lassen.",
+        "Fein pürieren und für eine glatte Suppe durch ein Sieb streichen. Milch zugeben und erwärmen, nicht mehr kochen.",
+        "Peperoni fein würfeln und mit dem beiseitegelegten Mais kurz anbraten.",
+        "Suppe mit Mais, Peperoni und Koriander servieren."
+      ]
+    },
+    {
+      "country": "pe",
+      "region": "america",
+      "title": "Lomo Saltado (Rindfleisch aus dem Wok)",
+      "servings": 3,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 30,
+      "rest_time_minutes": null,
+      "total_time_minutes": 50,
+      "ingredients": [
+        "500 g Rindsfilet",
+        "600 g festkochende Kartoffeln",
+        "2 rote Zwiebeln",
+        "3 Tomaten",
+        "1 Chilischote",
+        "2 Knoblauchzehen",
+        "5 EL Rapsöl",
+        "3 EL Sojasauce",
+        "2 EL Rotweinessig",
+        "1 TL Kreuzkümmel",
+        "1/2 TL Salz",
+        "2 EL Koriander",
+        "200 g Langkornreis"
+      ],
+      "instructions": [
+        "Backofen auf 220 °C vorheizen. Kartoffeln in Stäbchen schneiden, mit 2 EL Öl und Salz mischen und 30 Minuten knusprig backen. Reis nach Packungsangabe garen.",
+        "Fleisch in fingerdicke Streifen schneiden und mit Kreuzkümmel würzen. Zwiebeln und Tomaten in Schnitze schneiden, Chili und Knoblauch hacken.",
+        "Wok sehr heiss werden lassen. Fleisch portionsweise in 2 EL Öl je 2 Minuten scharf anbraten und herausnehmen.",
+        "Zwiebeln im restlichen Öl 2 Minuten braten. Knoblauch, Chili und Tomaten 1 Minute mitbraten.",
+        "Fleisch, Sojasauce und Essig zugeben und kurz aufkochen. Kartoffeln und Koriander unterheben und mit Reis servieren."
+      ]
+    },
+    {
+      "country": "br",
+      "region": "america",
+      "title": "Moqueca (Fischeintopf mit Kokosmilch)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 25,
+      "rest_time_minutes": null,
+      "total_time_minutes": 45,
+      "ingredients": [
+        "700 g Kabeljaufilet",
+        "1 Limette",
+        "2 Zwiebeln",
+        "1 rote Peperoni",
+        "1 gelbe Peperoni",
+        "3 Tomaten",
+        "3 Knoblauchzehen",
+        "3 EL Olivenöl",
+        "1 TL Paprikapulver",
+        "400 ml Kokosmilch",
+        "1.5 TL Salz",
+        "1 Bund Koriander",
+        "300 g Langkornreis"
+      ],
+      "instructions": [
+        "Fisch in grosse Stücke schneiden und mit Limettensaft, gehacktem Knoblauch und der Hälfte des Salzes mischen. Im Kühlschrank 15 Minuten ziehen lassen.",
+        "Reis nach Packungsangabe garen.",
+        "Zwiebeln, Peperoni und Tomaten in Ringe oder Scheiben schneiden. Zwiebeln im Öl mit Paprikapulver 5 Minuten dünsten.",
+        "Peperoni und Tomaten zugeben und 5 Minuten dünsten. Kokosmilch und restliches Salz zugeben und aufkochen.",
+        "Fisch hineinlegen und zugedeckt bei kleiner Hitze 10 Minuten gar ziehen lassen, ohne zu rühren. Mit Koriander und Reis servieren."
+      ]
+    },
+    {
+      "country": "ar",
+      "region": "america",
+      "title": "Empanadas mit Rindfleisch",
+      "servings": 4,
+      "prep_time_minutes": 50,
+      "cook_time_minutes": 35,
+      "rest_time_minutes": 30,
+      "total_time_minutes": 115,
+      "ingredients": [
+        "400 g Mehl",
+        "100 g Butter",
+        "150 ml Wasser",
+        "1.5 TL Salz",
+        "400 g Rindshackfleisch",
+        "2 Zwiebeln",
+        "1 EL Rapsöl",
+        "1 TL Paprikapulver",
+        "1 TL Kreuzkümmel",
+        "1 Prise Chilipulver",
+        "3 Eier",
+        "50 g grüne Oliven"
+      ],
+      "instructions": [
+        "Butter schmelzen und mit Wasser, Mehl und 1 TL Salz zu einem glatten Teig kneten. 30 Minuten kühl stellen.",
+        "2 Eier 10 Minuten hart kochen, schälen und hacken.",
+        "Zwiebeln hacken und im Öl 8 Minuten dünsten. Hackfleisch zugeben und krümelig braten. Mit Paprikapulver, Kreuzkümmel, Chilipulver und restlichem Salz würzen und auskühlen lassen.",
+        "Gehackte Eier und Oliven untermischen. Backofen auf 200 °C vorheizen.",
+        "Teig dünn ausrollen und 12 Kreise von 12 cm ausstechen. Füllung daraufgeben, zusammenklappen und die Ränder gut verschliessen.",
+        "Mit dem restlichen verquirlten Ei bestreichen und 22 Minuten goldbraun backen."
+      ]
+    },
+    {
+      "country": "co",
+      "region": "america",
+      "title": "Ajiaco (Kartoffelsuppe mit Huhn)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 60,
+      "rest_time_minutes": null,
+      "total_time_minutes": 80,
+      "ingredients": [
+        "700 g Pouletbrust",
+        "1.5 l Wasser",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "500 g mehligkochende Kartoffeln",
+        "500 g festkochende Kartoffeln",
+        "2 Maiskolben",
+        "1 TL Oregano",
+        "2 TL Salz",
+        "100 ml Rahm",
+        "1 Avocado"
+      ],
+      "instructions": [
+        "Poulet mit Wasser, halbierter Zwiebel, Knoblauch und Salz aufkochen und bei kleiner Hitze 20 Minuten gar ziehen lassen. Herausnehmen und zerzupfen.",
+        "Kartoffeln schälen. Mehligkochende Kartoffeln in dünne Scheiben, festkochende in Würfel schneiden. Zwiebel aus der Brühe nehmen.",
+        "Mehligkochende Kartoffeln 20 Minuten kochen, bis sie zerfallen und die Suppe binden.",
+        "Festkochende Kartoffeln, Maiskolben in Stücken und Oregano zugeben und 18 Minuten kochen.",
+        "Poulet in der Suppe erwärmen. Mit Rahm und Avocado servieren."
+      ]
+    },
+    {
+      "country": "cu",
+      "region": "america",
+      "title": "Ropa vieja (gezupftes Rindfleisch)",
+      "servings": 4,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 150,
+      "rest_time_minutes": null,
+      "total_time_minutes": 170,
+      "ingredients": [
+        "800 g Rindfleisch",
+        "1 l Wasser",
+        "1 Lorbeerblatt",
+        "2 Zwiebeln",
+        "2 Peperoni",
+        "4 Knoblauchzehen",
+        "3 EL Olivenöl",
+        "400 g gehackte Tomaten",
+        "1 TL Kreuzkümmel",
+        "1 TL Oregano",
+        "1.5 TL Salz",
+        "50 g grüne Oliven",
+        "300 g Langkornreis"
+      ],
+      "instructions": [
+        "Rindfleisch mit Wasser, Lorbeerblatt, einer halbierten Zwiebel und 1 TL Salz aufkochen und zugedeckt 2 Stunden leise köcheln lassen, bis es zerfällt.",
+        "Fleisch herausnehmen und mit zwei Gabeln zerzupfen. 250 ml Brühe aufheben.",
+        "Zweite Zwiebel und Peperoni in Streifen schneiden und im Olivenöl 8 Minuten dünsten. Gehackten Knoblauch, Kreuzkümmel und Oregano 1 Minute mitrösten.",
+        "Tomaten, Brühe und Fleisch zugeben und offen 20 Minuten einkochen. Oliven und restliches Salz unterrühren.",
+        "Reis nach Packungsangabe garen und dazu servieren."
+      ]
+    },
+    {
+      "country": "us",
+      "region": "america",
+      "title": "Chicken Pot Pie",
+      "servings": 4,
+      "prep_time_minutes": 30,
+      "cook_time_minutes": 50,
+      "rest_time_minutes": null,
+      "total_time_minutes": 80,
+      "ingredients": [
+        "600 g Pouletbrust",
+        "2 Rüebli",
+        "2 Stangen Stangensellerie",
+        "1 Zwiebel",
+        "175 g Butter",
+        "290 g Mehl",
+        "350 ml Wasser",
+        "200 ml Milch",
+        "100 g Erbsen",
+        "1 TL Thymian",
+        "2 TL Salz",
+        "1 Eigelb"
+      ],
+      "instructions": [
+        "250 g Mehl mit 0.5 TL Salz und 125 g kalter Butter in Stückchen zu Krümeln reiben. 50 ml kaltes Wasser zugeben, rasch zu einem Teig zusammenfügen und kalt stellen.",
+        "Backofen auf 200 °C vorheizen. Poulet in 2 cm grosse Würfel schneiden. Rüebli, Sellerie und Zwiebel klein würfeln.",
+        "Restliche Butter schmelzen und das Gemüse darin 8 Minuten dünsten. Poulet zugeben und 4 Minuten mitbraten.",
+        "Restliches Mehl darüberstäuben und 1 Minute rühren. Restliches Wasser und Milch nach und nach einrühren, Thymian und restliches Salz zugeben und 5 Minuten köcheln lassen, bis die Sauce bindet. Erbsen unterrühren.",
+        "In eine Auflaufform füllen. Teig ausrollen, darüberlegen, den Rand andrücken und in der Mitte ein kleines Loch einschneiden. Mit Eigelb bestreichen.",
+        "30 Minuten goldbraun backen. Vor dem Anschneiden 5 Minuten stehen lassen."
+      ]
+    },
+    {
+      "country": "ca",
+      "region": "america",
+      "title": "Tourtière (Fleischpastete)",
+      "servings": 6,
+      "prep_time_minutes": 40,
+      "cook_time_minutes": 75,
+      "rest_time_minutes": 30,
+      "total_time_minutes": 145,
+      "ingredients": [
+        "350 g Mehl",
+        "180 g Butter",
+        "80 ml Wasser",
+        "1.5 TL Salz",
+        "600 g Schweinehackfleisch",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "1 mehligkochende Kartoffel",
+        "200 ml Rindsbouillon",
+        "1/2 TL Zimt",
+        "1 Prise Nelkenpulver",
+        "1 TL Thymian",
+        "1 Ei"
+      ],
+      "instructions": [
+        "Mehl mit 1/2 TL Salz und kalter Butter verreiben, Wasser zugeben und rasch zu einem Teig zusammenfügen. 30 Minuten kühl stellen.",
+        "Zwiebel und Knoblauch hacken, Kartoffel fein raffeln. Mit Hackfleisch, Bouillon, Gewürzen und restlichem Salz 25 Minuten köcheln lassen, bis die Flüssigkeit fast verdampft ist. Auskühlen lassen.",
+        "Backofen auf 200 °C vorheizen. Zwei Drittel des Teigs ausrollen und eine Form von 24 cm damit auslegen. Füllung hineingeben.",
+        "Restlichen Teig ausrollen, als Deckel daraufsetzen und den Rand andrücken. In der Mitte ein kleines Loch ausschneiden und mit verquirltem Ei bestreichen.",
+        "45 Minuten goldbraun backen und 15 Minuten ruhen lassen."
+      ]
+    },
+    {
+      "country": "cl",
+      "region": "america",
+      "title": "Pastel de choclo (Maisauflauf mit Hackfleisch)",
+      "servings": 5,
+      "prep_time_minutes": 30,
+      "cook_time_minutes": 60,
+      "rest_time_minutes": null,
+      "total_time_minutes": 90,
+      "ingredients": [
+        "700 g Maiskörner",
+        "150 ml Milch",
+        "2 EL Butter",
+        "1 Bund Basilikum",
+        "500 g Rindshackfleisch",
+        "3 Zwiebeln",
+        "2 EL Rapsöl",
+        "1 TL Kreuzkümmel",
+        "1 TL Paprikapulver",
+        "1.5 TL Salz",
+        "3 Eier",
+        "40 g Rosinen",
+        "50 g schwarze Oliven",
+        "1 EL Zucker"
+      ],
+      "instructions": [
+        "Mais mit Milch und Basilikum pürieren. Mit Butter und 1/2 TL Salz in einem Topf unter Rühren 10 Minuten dick einkochen.",
+        "Eier 10 Minuten hart kochen, schälen und vierteln.",
+        "Zwiebeln hacken und im Öl 10 Minuten dünsten. Hackfleisch, Kreuzkümmel, Paprikapulver und restliches Salz zugeben und krümelig braten.",
+        "Backofen auf 200 °C vorheizen. Fleisch in eine Form geben, Eier, Rosinen und Oliven darauf verteilen.",
+        "Maismasse darüberstreichen und mit Zucker bestreuen. 35 Minuten backen, bis die Oberfläche goldbraun ist."
+      ]
+    },
+    {
+      "country": "au",
+      "region": "oceania",
+      "title": "Anzac-Kekse",
+      "servings": 20,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 15,
+      "rest_time_minutes": null,
+      "total_time_minutes": 30,
+      "ingredients": [
+        "125 g Butter",
+        "2 EL Ahornsirup",
+        "1 TL Natron",
+        "2 EL Wasser",
+        "120 g Haferflocken",
+        "150 g Mehl",
+        "80 g Kokosraspel",
+        "120 g Zucker",
+        "1 Prise Salz"
+      ],
+      "instructions": [
+        "Backofen auf 170 °C vorheizen und zwei Bleche mit Backpapier belegen.",
+        "Haferflocken, Mehl, Kokosraspel, Zucker und Salz mischen.",
+        "Butter mit Ahornsirup schmelzen. Natron im heissen Wasser auflösen und einrühren, die Masse schäumt auf.",
+        "Buttermischung unter die trockenen Zutaten rühren. 20 Kugeln formen, mit Abstand auf die Bleche setzen und leicht flach drücken.",
+        "12 bis 14 Minuten goldbraun backen. Auf dem Blech 5 Minuten fest werden lassen."
+      ]
+    },
+    {
+      "country": "nz",
+      "region": "oceania",
+      "title": "Kumara-Suppe (Süsskartoffelsuppe)",
+      "servings": 4,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 30,
+      "rest_time_minutes": null,
+      "total_time_minutes": 45,
+      "ingredients": [
+        "800 g Süsskartoffeln",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "1 Stück Ingwer",
+        "2 EL Butter",
+        "1 l Wasser",
+        "200 ml Kokosmilch",
+        "1 Prise Muskatnuss",
+        "1.5 TL Salz",
+        "2 EL Kürbiskerne"
+      ],
+      "instructions": [
+        "Süsskartoffeln schälen und würfeln. Zwiebel, Knoblauch und Ingwer hacken und in der Butter 5 Minuten dünsten.",
+        "Süsskartoffeln, Wasser und Salz zugeben und 20 Minuten weich kochen.",
+        "Kokosmilch zugeben und alles fein pürieren. Mit Muskatnuss abschmecken.",
+        "Kürbiskerne in einer trockenen Pfanne rösten und über die Suppe streuen."
+      ]
+    }
+  ]
+}

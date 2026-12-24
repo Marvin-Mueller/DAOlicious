@@ -1,0 +1,39 @@
+# Culinary journey: a dish from another country each week
+
+The week plan shows one row, "Weltreise", with this week's country and dish. It leads to
+`/journey`: a world map that fills with the countries the household cooked, this week's dish and
+every dish by continent.
+
+## How it works
+1. **The dishes are our own.** 52 recipes, one per country, written for DAOlicious in
+   `ingest/daolicious_ingest/journey.json`. A household's own recipes cover few countries, and
+   the project publishes no third-party recipe texts. They are not test-cooked, and the recipe page
+   says so. Where a country's best-known dish is built on tomato, pulses or soy sauce, the list
+   takes another of its dishes, so most of the journey suits the default profile.
+2. **They are ordinary recipes.** `journey.py` stores them at the start of the app (`rerate.py`) as `journey-<country>` with `origin = "journey"`. The scorer rates them, the
+   rules stamp re-rates them, the translation job translates them. A changed text is written again;
+   a recipe that leaves the file goes unless a household took it.
+3. **A reserved household holds them.** They are members of the household `journey`
+   ([ADR 0036](../adr/0036-households-as-tenants.md) decision 5), so no list, search or
+   "Woche füllen" shows them. `JourneyRecipeQuery` lets a single one open anyway.
+4. **Doing something takes the recipe.** The first form with its id under `/recipes`, `/week`,
+   `/shopping` or `/diary` adds the household's membership (`UseJourneyTaking`); from then on it is one
+   of its recipes.
+5. **Cooked is read, not stored.** A country counts from the first "How was it?" answer, stars or
+   diary meal with its recipe. Planning is not enough.
+6. **The week's dish is computed** (`JourneyWeek`): a fixed order per round of 52 weeks, the same for
+   everyone. A dish that was cooked in an earlier week or does not suit the household's usual party is
+   replaced by another one, stable for the week. "Today for" changes the shown rating, not the dish.
+7. **The map is drawn ahead of time** by `scripts/journey-map/build.cjs` from Natural Earth (public
+   domain) into `Journey/world-map.json`. It loads nothing from elsewhere. Small countries get a dot.
+
+## Limits
+- A household with a recipe DB of its own (the agent's demo household) has no journey.
+- No badges, streaks or reminders: a week without the dish is fine.
+- In the native app the page opens in the browser.
+
+## Adding a country
+Add the recipe to `journey.json` (with its `region`), run the map script, add
+`Journey.Country.<code>` to the locales.
+
+Not the same: the backlog's `travel-dishes`, which is about ordering abroad.
