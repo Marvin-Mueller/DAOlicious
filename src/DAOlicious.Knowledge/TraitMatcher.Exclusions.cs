@@ -6,7 +6,7 @@ namespace DAOlicious.Knowledge;
 
 /// <summary>
 /// Where an exclusion ends: "Müsli ohne Nüsse mit Mandeln" leaves the other nuts out and holds
-/// almonds, so what a later "mit" names is in the food.
+/// almonds, so what a later "mit" names is in the food. "Schnitzel ohne Knochen paniert" is breaded.
 /// </summary>
 public sealed partial class TraitMatcher
 {
@@ -55,16 +55,20 @@ public sealed partial class TraitMatcher
 
     private const string AsideWord = @"(?<![\p{L}])(?:zum|zur|statt|anstatt|anstelle)(?![\p{L}])";
 
-    /// <summary>"ohne …" up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
-    private const string ExclusionPattern =
-        @"(?<![\p{L}]|mit/)ohne(?![\p{L}])(?<without>[^,()]*?)(?=" + With + "|" + AsideWord + @"|[,()]|\z)";
+    /// <summary>"statt 1,5 dl Milch" goes on behind its comma.</summary>
+    private const string ExclusionStart = AsideWord + @"(?:[^,()]|(?<=\d),(?=\d))*|(?<![\p{L}]|mit/)ohne(?![\p{L}])(?<without>[^,()]*?)(?=";
+
+    /// <summary>An exclusion runs to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
+    private const string ExclusionEnd = With + "|" + AsideWord + @"|[,()]|\z)";
 
     /// <summary>One text of a line without its asides.</summary>
     /// <param name="Content">What is in the food.</param>
     /// <param name="Without">What it leaves out.</param>
     /// <param name="ExcludedAt">Where in <paramref name="Content"/> the first exclusion stood; null = none.</param>
     /// <param name="Asides">What was cut off, each with the word that starts it ("zum Grillen").</param>
-    private readonly record struct AsideSplit(string Content, string Without, int? ExcludedAt, IReadOnlyList<string> Asides)
+    /// <param name="Prepared">What was done to the food behind an exclusion.</param>
+    private readonly record struct AsideSplit(
+        string Content, string Without, int? ExcludedAt, IReadOnlyList<string> Asides, IReadOnlyList<PreparedPart> Prepared)
     {
         /// <summary>The line says more than its content does.</summary>
         public bool HasAsides => Asides.Count > 0;
@@ -79,45 +83,65 @@ public sealed partial class TraitMatcher
     /// ("Tamari <b>ohne Weizen</b>") are returned separately because they remove traits.
     /// An aside runs to the next comma or parenthesis. A purpose also ends where another food joins
     /// ("Öl zum Braten <b>und Butter</b>"), an exclusion at a "mit" ("Brot ohne Zucker <b>mit
-    /// Haselnüssen</b>": the nuts are in it).
+    /// Haselnüssen</b>": the nuts are in it) and at a <see cref="Prepared"/> word.
     /// </summary>
-    private static AsideSplit SplitAsides(string text)
+    private static AsideSplit SplitAsides(string text) => SplitAt(AsideRegex(), text);
+
+    private static AsideSplit SplitAt(Regex asideRegex, string text)
     {
         var content = new StringBuilder();
         var without = new StringBuilder();
         var asides = new List<string>();
+        var prepared = new List<PreparedPart>();
         int? excludedAt = null;
         var position = 0;
-        while (AsideRegex().Match(text, position) is { Success: true } aside)
+        for (var aside = asideRegex.Match(text); aside.Success; aside = asideRegex.Match(text, position))
         {
             _ = content.Append(text, position, aside.Index - position);
             position = aside.Index + aside.Length;
-            if (aside.Groups["without"] is not { Success: true } excluded)
+            var leftOut = aside.Groups["without"].Value;
+            if (aside.Groups["without"].Success)
             {
-                position = Purposes.EndOf(text, aside.Index, position);
-                asides.Add(text[aside.Index..position]);
+                excludedAt ??= content.Length;
             }
             else
             {
-                asides.Add(aside.Value);
-                excludedAt ??= content.Length;
-                _ = without.Append(' ').Append(excluded.Value);
+                position = Purposes.EndOf(text, aside.Index, position);
             }
 
+            asides.Add(text[aside.Index..position]);
             _ = content.Append(' ');
+            if (aside.Groups["prepared"] is { Success: true } part)
+            {
+                // "in Öl ohne Zucker mariniert" has an aside of its own, which ends at the "mariniert".
+                var (done, before) = (aside.Groups["done"], aside.Groups["before"].Value);
+                var inside = SplitAt(asideRegex, text[(part.Index + before.Length)..done.Index]);
+                asides.AddRange(inside.Asides);
+                leftOut += inside.Without;
+                prepared.Add(new(content.Length, before, before + inside.Content + done.Value, leftOut));
+                _ = content.Append(prepared[^1].Text);
+                position = part.Index + part.Length;
+            }
+
+            _ = leftOut.Length > 0 ? without.Append(' ').Append(leftOut) : without;
         }
 
-        return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt, asides);
+        return new(content.Append(text, position, text.Length - position).ToString(), without.ToString(), excludedAt, asides, prepared);
     }
 
     /// <summary>
     /// The name without what it leaves out ("tomatensauce ohne zucker" → "tomatensauce"), for lists
-    /// that rate a name by its last word: that word must not be the excluded food.
+    /// that rate a name by its last word: that word must not be the excluded food, nor "paniert" behind it.
     /// </summary>
-    public static string WithoutExclusions(string name)
+    public static string WithoutExclusions(string name) => WithoutExclusions(name, AsideWithPreparedRegex());
+
+    /// <summary>The same, but what was done to the food stays ("rindfleisch ohne knochen mariniert" → "rindfleisch mariniert").</summary>
+    internal static string WithoutExclusionsAsPrepared(string name) => WithoutExclusions(name, AsideRegex());
+
+    private static string WithoutExclusions(string name, Regex asideRegex)
     {
         ArgumentNullException.ThrowIfNull(name);
-        var split = SplitAsides(name);
+        var split = SplitAt(asideRegex, name);
         if (split.ExcludedAt is null)
         {
             return name;
@@ -207,7 +231,7 @@ public sealed partial class TraitMatcher
     /// </summary>
     private static string WithoutAdded(AsideSplit part) =>
         part.ExcludedAt is { } from
-            ? AddedRegex().Replace(part.Content, m => HasAlternativeMarker(Fold(m.Value)) ? $" {AlternativeMarkers[0]} " : " ", -1, from)
+            ? AddedRegex().Replace(WithoutPrepared(part), m => HasAlternativeMarker(Fold(m.Value)) ? $" {AlternativeMarkers[0]} " : " ", -1, from)
             : part.Content;
 
     /// <summary>
@@ -262,6 +286,13 @@ public sealed partial class TraitMatcher
 
         return foods;
     }
+
+    [GeneratedRegex(ExclusionStart + Prepared + "|" + ExclusionEnd, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AsideRegex();
+
+    /// <summary>Takes what was done to the food out together with the exclusion in front of it.</summary>
+    [GeneratedRegex(ExclusionStart + ExclusionEnd, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AsideWithPreparedRegex();
 
     [GeneratedRegex(With + "(?<added>[^,()]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddedRegex();

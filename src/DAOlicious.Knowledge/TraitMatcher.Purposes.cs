@@ -145,10 +145,4 @@ public sealed partial class TraitMatcher
 
     [GeneratedRegex(" [?]|[äöüøß ]", RegexOptions.CultureInvariant)]
     private static partial Regex SpellingRegex();
-
-    /// <summary>
-    /// An aside to the next comma or parenthesis ("statt 1,5 dl Milch" goes on behind its comma), or an exclusion.
-    /// </summary>
-    [GeneratedRegex(AsideWord + @"(?:[^,()]|(?<=\d),(?=\d))*|" + ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex AsideRegex();
 }
