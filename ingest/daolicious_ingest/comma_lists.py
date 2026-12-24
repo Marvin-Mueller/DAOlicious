@@ -339,7 +339,7 @@ class _Foods:
         if self._parts_with_food < _MIN_FOODS and (
             not all(map(_only_describes, notes)) or PRESERVED_RE.search(", ".join(notes))
         ):
-            unread = self._openings
+            unread = [part for part in self._openings if not _is_kept(part)]
         else:
             unread = [part for part in self._openings if HOLDS_MORE_RE.search(part)]
         return list(map(str.lower, unread))
