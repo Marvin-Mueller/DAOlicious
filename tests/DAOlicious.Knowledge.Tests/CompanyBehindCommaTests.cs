@@ -56,7 +56,7 @@ public sealed class CompanyBehindCommaTests
     [Fact]
     public void SwapForTheFoodInFront_KeepsTheHistamineBehindIt()
     {
-        var swaps = Knowledge.LookupSubstitutions("crème fraîche", "Crème fraîche, verrührt, mit Tomaten", CookingContext.Cold);
+        var swaps = Knowledge.FindAll("crème fraîche", "Crème fraîche, verrührt, mit Tomaten", CookingContext.Any);
 
         Assert.NotEmpty(swaps);
         Assert.DoesNotContain(swaps, s => s.Fixes is { Histamine: true });
