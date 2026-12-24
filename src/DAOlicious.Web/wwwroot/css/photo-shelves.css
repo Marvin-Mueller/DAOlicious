@@ -10,7 +10,7 @@
     display: grid;
     gap: var(--space-6);
     margin-block: var(--space-4) var(--space-6);
-    /* A shelf runs to the screen edge: that much room when far shelves are skipped (app.css). */
+    /* A shelf runs to the screen edge: that much room when far shelves are skipped (base/05-lists.css). */
     --skip-side: var(--gutter);
     --skip-size: 17rem;
 }

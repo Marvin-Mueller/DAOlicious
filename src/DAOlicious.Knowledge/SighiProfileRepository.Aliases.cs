@@ -270,6 +270,10 @@ public sealed partial class SighiProfileRepository
             ("aceto balsamico di modena", ["balsamico di modena", "balsamessig di modena",
                 "aceto balsamico di modena igp", "balsamico weiss", "balsamico weiß", "balsamico hell",
                 "balsamico dunkel", "balsamico rosso"]),
+            // Black vinegar sold under its place or its English name; the "…essig" names find "Essig" by themselves.
+            ("essig", ["chinkiang", "chinkiang vinegar", "chinkiang black vinegar", "zhenjiang", "zhenjiang vinegar",
+                "shanxi vinegar", "baoning vinegar", "black vinegar", "black rice vinegar", "chinese black vinegar",
+                "chinese black rice vinegar", "kurozu"]),
             // Chefkoch audit: cold-pressed rapeseed oil, coriander leaves as a kitchen herb, the
             // plural of the listed "Peperoncino", chocolate sprinkles under the listed
             // spelling, and pudding powder by its vanilla flavouring (the rest is starch, well tolerated).
@@ -433,15 +437,6 @@ public sealed partial class SighiProfileRepository
 
     private static bool IsPlantBase(string word) =>
         !word.StartsWith("laktosefrei", StringComparison.Ordinal) && BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal));
-
-    private string? Listed(string word)
-    {
-        // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".
-        string[] forms = [word, .. PluralEndings.Where(ending => word.Length > 4 && word.EndsWith(ending, StringComparison.Ordinal)).Select(_ => word[..^1])];
-        return forms
-            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f))
-            .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
-    }
 
     /// <summary>Histamine profile of an everyday name (see <see cref="CommonNameKey"/>), or null.</summary>
     public HistamineProfile? HistamineOfCommonName(string canonicalName) =>

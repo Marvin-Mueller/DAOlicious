@@ -2174,6 +2174,7 @@ Nickel baumnusskern
 Nickel baumnussmilch
 Nickel baumnussstueck
 Nickel bohne
+Nickel bohnensprosse
 Nickel borlotti
 Nickel brechbohne
 Nickel buschbohne
@@ -2185,6 +2186,8 @@ Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewdrink
+Nickel keniabohne
+Nickel kichererbse
 Nickel pistaziendrink
 Nickel pistazienmilch
 Nickel cashewmus
@@ -2248,6 +2251,15 @@ Nickel krokant
 Nickel leckerli
 Nickel masoor dal
 Nickel mung dal
+Nickel prinzessbohne
+Nickel sonnenblumen hack
+Nickel sonnenblumen kern
+Nickel sonnenblumen mus
+Nickel sonnenblumen samen
+Nickel sonnenblumenhack
+Nickel sonnenblumenkern
+Nickel sonnenblumenmus
+Nickel sonnenblumensamen
 Nickel toor dal
 Nickel urad dal
 Nickel zuercherleckerli

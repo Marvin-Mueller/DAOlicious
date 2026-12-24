@@ -141,6 +141,15 @@ public sealed partial class SighiProfileRepository
     [GeneratedRegex(@"^(?:frisch|bio|mager|zart|saftig|roh|ganz|halb|klein|gro(?:ß|ss)|d(?:ü|ue)nn|dick|fein|grob|gew(?:ü|ue)rfelt|geschnitten)(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
     private static partial Regex HarmlessBeforeMeat();
 
+    private string? Listed(string word)
+    {
+        // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".
+        string[] forms = [word, .. PluralEndings.Where(ending => word.Length > 4 && word.EndsWith(ending, StringComparison.Ordinal)).Select(_ => word[..^1])];
+        return forms
+            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f))
+            .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
+    }
+
     /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch"), or null.</summary>
     private static string? MeatCutKey(string word)
     {
