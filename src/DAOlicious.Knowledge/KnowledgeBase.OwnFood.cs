@@ -15,6 +15,10 @@ public sealed partial class KnowledgeBase
         return IsLactoseFreeInLine(food.Match, line) ? food with { Lactose = LactoseLoad.None } : food;
     }
 
+    /// <summary>What the lists say of the name; null when the line takes the lactose out of that food.</summary>
+    private LactoseLoad? ListedLactoseOf(string canonicalName, TraitMatch match) =>
+        IsLactoseFreeInLine(canonicalName, match) ? null : LactoseOfLongerName(match, canonicalName) ?? sighi.ExactLactoseOf(canonicalName);
+
     /// <summary>"Joghurt, laktosefrei, mit oder ohne Butter": the butter keeps its lactose, so the line as a whole is not free of it, but the yoghurt is.</summary>
     private bool IsLactoseFreeInLine(string name, TraitMatch line) =>
         line.EntriesInLine.Any(e => e.Lactose is LactoseLoad.None) && line.Entries.Any(e => e.Lactose > LactoseLoad.None)
