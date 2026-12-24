@@ -1356,7 +1356,10 @@
       },
       "note_names": {
        "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
-       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí.",
+       "de.Plain": "Schmeckt und schmilzt wie Butter. Gut für Saucen, Gebäck und aufs Brot. Das hilft nur bei Laktose. Das Milcheiweiss bleibt drin.",
+       "en.Plain": "Tastes and melts like butter. Good for sauces, baking and on bread. This only helps with lactose. The milk protein stays in.",
+       "es.Plain": "Sabe y se funde como la mantequilla. Va bien en salsas, en repostería y con pan. Esto solo ayuda con la lactosa. La proteína de la leche se queda."
       },
       "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
       "product_names": {
@@ -1392,7 +1395,10 @@
        },
        "note_names": {
         "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
-        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí.",
+        "de.Plain": "Schmeckt und schmilzt wie Butter. Gut für Saucen, Gebäck und aufs Brot. Das hilft nur bei Laktose. Das Milcheiweiss bleibt drin.",
+        "en.Plain": "Tastes and melts like butter. Good for sauces, baking and on bread. This only helps with lactose. The milk protein stays in.",
+        "es.Plain": "Sabe y se funde como la mantequilla. Va bien en salsas, en repostería y con pan. Esto solo ayuda con la lactosa. La proteína de la leche se queda."
        },
        "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
        "product_names": {
@@ -2345,7 +2351,10 @@
       },
       "note_names": {
        "en": "Available lactose-free; only solves the lactose, the histamine load from souring remains.",
-       "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí."
+       "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí.",
+       "de.Plain": "Gibt es laktosefrei zu kaufen. Das hilft nur bei Laktose. Das Histamin vom Säuern bleibt drin.",
+       "en.Plain": "You can buy it lactose-free. This only helps with lactose. The histamine from souring stays in.",
+       "es.Plain": "Se vende sin lactosa. Esto solo ayuda con la lactosa. La histamina de la acidificación se queda."
       },
       "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
       "product_names": {
@@ -2381,7 +2390,10 @@
        },
        "note_names": {
         "en": "Available lactose-free; only solves the lactose, the histamine load from souring remains.",
-        "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí."
+        "es": "Existe sin lactosa; solo resuelve la lactosa, la carga de histamina de la acidificación sigue ahí.",
+        "de.Plain": "Gibt es laktosefrei zu kaufen. Das hilft nur bei Laktose. Das Histamin vom Säuern bleibt drin.",
+        "en.Plain": "You can buy it lactose-free. This only helps with lactose. The histamine from souring stays in.",
+        "es.Plain": "Se vende sin lactosa. Esto solo ayuda con la lactosa. La histamina de la acidificación se queda."
        },
        "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
        "product_names": {
@@ -2410,7 +2422,10 @@
        },
        "note_names": {
         "en": "Binds sauces well, slight coconut taste; also free of histamine.",
-        "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina."
+        "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina.",
+        "de.Plain": "Macht Saucen schön dick. Schmeckt leicht nach Kokos. Auch ohne Histamin.",
+        "en.Plain": "Makes sauces nice and thick. Tastes slightly of coconut. Also free of histamine.",
+        "es.Plain": "Espesa bien las salsas. Sabe un poco a coco. Tampoco tiene histamina."
        },
        "product": "In der Dose mit mindestens 15 % Fett und ohne Verdickungsmittel, nicht der Kokosdrink aus dem Getränkeregal.",
        "product_names": {
@@ -2923,7 +2938,10 @@
       },
       "note_names": {
        "en": "Whips and works in sauces the same way.",
-       "es": "Se monta y funciona en salsas igual."
+       "es": "Se monta y funciona en salsas igual.",
+       "de.Plain": "Lässt sich genauso aufschlagen. In Saucen klappt es auch genauso.",
+       "en.Plain": "Whips up just the same. Works just the same in sauces.",
+       "es.Plain": "Se monta igual. En salsas también funciona igual."
       },
       "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
       "product_names": {
@@ -2960,7 +2978,10 @@
        },
        "note_names": {
         "en": "Whips and works in sauces the same way.",
-        "es": "Se monta y funciona en salsas igual."
+        "es": "Se monta y funciona en salsas igual.",
+        "de.Plain": "Lässt sich genauso aufschlagen. In Saucen klappt es auch genauso.",
+        "en.Plain": "Whips up just the same. Works just the same in sauces.",
+        "es.Plain": "Se monta igual. En salsas también funciona igual."
        },
        "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
        "product_names": {
@@ -3152,7 +3173,10 @@
       },
       "note_names": {
        "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
-       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí.",
+       "de.Plain": "Schmeckt und schmilzt wie Butter. Gut für Saucen, Gebäck und aufs Brot. Das hilft nur bei Laktose. Das Milcheiweiss bleibt drin.",
+       "en.Plain": "Tastes and melts like butter. Good for sauces, baking and on bread. This only helps with lactose. The milk protein stays in.",
+       "es.Plain": "Sabe y se funde como la mantequilla. Va bien en salsas, en repostería y con pan. Esto solo ayuda con la lactosa. La proteína de la leche se queda."
       },
       "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
       "product_names": {
@@ -3188,7 +3212,10 @@
        },
        "note_names": {
         "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
-        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí.",
+        "de.Plain": "Schmeckt und schmilzt wie Butter. Gut für Saucen, Gebäck und aufs Brot. Das hilft nur bei Laktose. Das Milcheiweiss bleibt drin.",
+        "en.Plain": "Tastes and melts like butter. Good for sauces, baking and on bread. This only helps with lactose. The milk protein stays in.",
+        "es.Plain": "Sabe y se funde como la mantequilla. Va bien en salsas, en repostería y con pan. Esto solo ayuda con la lactosa. La proteína de la leche se queda."
        },
        "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
        "product_names": {
@@ -3610,7 +3637,10 @@
       },
       "note_names": {
        "en": "Whips and works in sauces the same way.",
-       "es": "Se monta y funciona en salsas igual."
+       "es": "Se monta y funciona en salsas igual.",
+       "de.Plain": "Lässt sich genauso aufschlagen. In Saucen klappt es auch genauso.",
+       "en.Plain": "Whips up just the same. Works just the same in sauces.",
+       "es.Plain": "Se monta igual. En salsas también funciona igual."
       },
       "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
       "product_names": {
@@ -3647,7 +3677,10 @@
        },
        "note_names": {
         "en": "Whips and works in sauces the same way.",
-        "es": "Se monta y funciona en salsas igual."
+        "es": "Se monta y funciona en salsas igual.",
+        "de.Plain": "Lässt sich genauso aufschlagen. In Saucen klappt es auch genauso.",
+        "en.Plain": "Whips up just the same. Works just the same in sauces.",
+        "es.Plain": "Se monta igual. En salsas también funciona igual."
        },
        "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke.",
        "product_names": {
@@ -3694,7 +3727,10 @@
       },
       "note_names": {
        "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
-       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+       "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí.",
+       "de.Plain": "Schmeckt und schmilzt wie Butter. Gut für Saucen, Gebäck und aufs Brot. Das hilft nur bei Laktose. Das Milcheiweiss bleibt drin.",
+       "en.Plain": "Tastes and melts like butter. Good for sauces, baking and on bread. This only helps with lactose. The milk protein stays in.",
+       "es.Plain": "Sabe y se funde como la mantequilla. Va bien en salsas, en repostería y con pan. Esto solo ayuda con la lactosa. La proteína de la leche se queda."
       },
       "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
       "product_names": {
@@ -3730,7 +3766,10 @@
        },
        "note_names": {
         "en": "Tastes and melts like butter, for sauces, baking and on bread. Solves only the lactose; the milk protein stays.",
-        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí."
+        "es": "Sabe y se funde como la mantequilla, para salsas, repostería y para untar en el pan. Solo resuelve la lactosa; la proteína de la leche sigue ahí.",
+        "de.Plain": "Schmeckt und schmilzt wie Butter. Gut für Saucen, Gebäck und aufs Brot. Das hilft nur bei Laktose. Das Milcheiweiss bleibt drin.",
+        "en.Plain": "Tastes and melts like butter. Good for sauces, baking and on bread. This only helps with lactose. The milk protein stays in.",
+        "es.Plain": "Sabe y se funde como la mantequilla. Va bien en salsas, en repostería y con pan. Esto solo ayuda con la lactosa. La proteína de la leche se queda."
        },
        "product": "Im Kühlregal neben der normalen Butter, meist mit «laktosefrei» gross auf der Packung.",
        "product_names": {
