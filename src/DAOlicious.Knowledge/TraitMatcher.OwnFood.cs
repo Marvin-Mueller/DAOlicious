@@ -139,6 +139,18 @@ public sealed partial class TraitMatcher
             ? entry.Contains & (HoldsDriedFruit(entry) ? FoodTraits.Wheat | FoodTraits.Fructans : FoodTraits.Wheat)
             : FoodTraits.None;
 
+    /// <summary>
+    /// What a dough labelled gluten-free may hold (<see cref="TraitEntry.MayGlutenFree"/>). "Pizzateig aus
+    /// glutenfreier Mehlmischung" is mixed at home: without the fibres of a bought one, but the flour may hold wheat starch.
+    /// </summary>
+    private static FoodTraits GlutenFreeMayOf(TraitEntry entry, string text, FoodTraits removed)
+    {
+        var may = removed.HasFlag(FoodTraits.Gluten) ? entry.MayGlutenFree : FoodTraits.None;
+        return may != FoodTraits.None && FromGlutenFreeFlourRegex().Matches(text).Any(m => m.Groups["dough"].Value.Contains(entry.Key, StringComparison.Ordinal))
+            ? may & FoodTraits.Wheat
+            : may;
+    }
+
     /// <summary>Fruit sugars for sure and possible sulphites: dried fruit, not the fresh apple of an "Apfelschnecke".</summary>
     private static bool HoldsDriedFruit(TraitEntry entry) =>
         entry.Contains.HasFlag(FoodTraits.Fructose | FoodTraits.Sorbitol) && entry.MayContain.HasFlag(FoodTraits.Sulphites);
@@ -314,6 +326,9 @@ public sealed partial class TraitMatcher
 
     [GeneratedRegex("^(?:alles|alle|beides|beide|jeweils|saemtliche|saemtliches|komplett)$", RegexOptions.CultureInvariant)]
     private static partial Regex AllOfThemRegex();
+
+    [GeneratedRegex(@"(?<dough>\p{L}+(?:[ -]\p{L}+)?) (?:aus|mit) glutenfrei\p{L}* (?:\p{L}+ )?\p{L}*mehl", RegexOptions.CultureInvariant)]
+    private static partial Regex FromGlutenFreeFlourRegex();
 
     [GeneratedRegex("(?<!panier)mehl(?:mischung|mix)?$", RegexOptions.CultureInvariant)]
     private static partial Regex FlourRegex();
