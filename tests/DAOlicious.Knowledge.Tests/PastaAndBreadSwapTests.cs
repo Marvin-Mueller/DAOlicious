@@ -101,7 +101,7 @@ public class PastaAndBreadSwapTests
             "Lasagneblätter", "Cannelloni", "Tagliatelle", "Fusilli", "Orzo", "Gnocchi", "Spätzle", "Tortellini", "Tortelloni", "Ravioli",
             "Maultaschen", "Baguette", "Ciabatta", "Fladenbrot", "Pita", "Naan", "Laugenbrezeln", "Croutons", "Panko", "Weizentortillas", "Wraps",
         ];
-        var swaps = foods.SelectMany(f => (FoodTraits[])[FoodTraits.Gluten, FoodTraits.Wheat], SwapFor);
+        var swaps = foods.SelectMany(f => new[] { SwapFor(f, FoodTraits.Gluten), SwapFor(f, FoodTraits.Wheat) });
 
         foreach (var text in swaps.SelectMany(s => new[] { s!.ToDisplay, s.Note! }))
         {
