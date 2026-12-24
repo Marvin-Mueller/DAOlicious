@@ -41,7 +41,7 @@ public sealed partial class PlainLanguageTests : IDisposable
 
     private static readonly UiLanguage[] Written = [.. UiLanguage.All.Where(l => l.MustBeComplete)];
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plain-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-plain-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -56,10 +56,7 @@ public sealed partial class PlainLanguageTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Theory]

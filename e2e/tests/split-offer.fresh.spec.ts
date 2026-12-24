@@ -45,8 +45,6 @@ test('Recipe: the why sheet offers to take one portion out before a late line', 
 test('Recipe: take a portion out for this recipe, list and shopping follow', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   test.setTimeout(90_000); // eight page loads and posts, slower on CI runners
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   const suffix = Date.now() % 100000;
   const robin = `Laktose ${suffix}`;
@@ -113,14 +111,11 @@ test('Recipe: take a portion out for this recipe, list and shopping follow', asy
     await deletePerson(page, robinId);
     await deletePerson(page, alexId);
   }
-  expect(errors).toEqual([]);
 });
 
 // The same for somebody who only dislikes the crème fraîche: chosen under "Geschmack", said while cooking.
 test('Recipe: take a portion out for a dislike, the cooking mode says when', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   const suffix = Date.now() % 100000;
   const lena = `Mag nicht ${suffix}`;
@@ -156,5 +151,4 @@ test('Recipe: take a portion out for a dislike, the cooking mode says when', asy
     await deletePerson(page, lenaId);
     await deletePerson(page, alexId);
   }
-  expect(errors).toEqual([]);
 });

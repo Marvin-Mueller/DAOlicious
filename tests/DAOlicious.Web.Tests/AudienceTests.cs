@@ -22,7 +22,7 @@ internal static class AudienceTestData
 /// <summary>Unit tests: groups, today's selection, labels, nightly reset.</summary>
 public sealed class AudienceResolverTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-audience-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-audience-");
     private readonly ProfileStore _people;
     private readonly GroupStore _groups;
     private readonly AudienceResolver _resolver;
@@ -41,13 +41,7 @@ public sealed class AudienceResolverTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void NoChoice_NoDefaultGroup_IsEveryone()

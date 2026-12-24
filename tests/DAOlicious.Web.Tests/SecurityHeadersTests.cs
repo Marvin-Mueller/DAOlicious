@@ -14,7 +14,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Every response carries the browser security headers with the enforced CSP; the import map carries its nonce; HSTS lasts a year.</summary>
 public sealed partial class SecurityHeadersTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-headers-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-headers-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -29,10 +29,7 @@ public sealed partial class SecurityHeadersTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private static string Header(HttpResponseMessage response, string name) =>

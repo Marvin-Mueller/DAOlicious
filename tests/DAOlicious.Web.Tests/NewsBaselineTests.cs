@@ -13,7 +13,7 @@ public sealed class NewsBaselineTests : IDisposable
 {
     private const string Confirmed = $"{FirstSetup.Cookie}=spaeter";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-news-baseline-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-news-baseline-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -28,10 +28,7 @@ public sealed class NewsBaselineTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Theory]

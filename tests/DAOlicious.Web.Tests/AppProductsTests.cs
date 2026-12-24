@@ -20,7 +20,7 @@ public sealed class AppProductsTests : IAsyncDisposable
 {
     private const string Barcode = "4006381333931";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-appproducts-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-appproducts-");
     private readonly FakeProductQuery _products = new();
     private readonly DeviceTestServer _base;
     private readonly WebApplicationFactory<Program> _server;
@@ -46,7 +46,7 @@ public sealed class AppProductsTests : IAsyncDisposable
         await _server.DisposeAsync();
         await _base.DisposeAsync();
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

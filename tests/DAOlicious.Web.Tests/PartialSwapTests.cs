@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class PartialSwapTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-partial-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-partial-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _store;
     private readonly ProfileTestFactory _factory;
@@ -33,10 +33,7 @@ public sealed class PartialSwapTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]

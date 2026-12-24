@@ -13,16 +13,10 @@ namespace DAOlicious.Web.Tests;
 public sealed class BookReferenceTests : IDisposable
 {
     private static readonly Texts German = Texts.For(UiLanguage.German);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-book-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-book-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void From_Trims_FoldsLines_CutsToTheLimits_AndNeedsATitle()

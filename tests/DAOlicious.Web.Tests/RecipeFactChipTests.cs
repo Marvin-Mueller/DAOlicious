@@ -10,7 +10,7 @@ public sealed class RecipeFactChipTests : IDisposable
 {
     private static readonly RecipeScores Scores = new(new('D', PlateParts.None, false), new('C', PlateParts.None, false), []);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-facts-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-facts-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -31,10 +31,7 @@ public sealed class RecipeFactChipTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private async Task<string> Page(string id) =>
