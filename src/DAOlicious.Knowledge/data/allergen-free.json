@@ -80,7 +80,7 @@
         "marroni", "kastanie"
       ],
       // Coconut milk only by its whole name: "Kokosmilchpulver" often holds milk protein (traits.json).
-      "names": ["konfitüre", "marmelade", "fruchtgelee", "kokosmilch", "kokosnussmilch",
+      "names": ["konfitüre", "marmelade", "fruchtgelee", "quittengelee", "holundergelee", "holunderbeergelee", "quittenkonfitüre", "kokosmilch", "kokosnussmilch",
         "orangenkonfitüre", "orangenmarmelade", "bitterorangenkonfitüre", "bitterorangenmarmelade", "zitronenkonfitüre", "zitronenmarmelade"]
     },
     {

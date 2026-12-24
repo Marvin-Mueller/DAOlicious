@@ -57,6 +57,12 @@ internal static partial class SausageNames
     /// <summary>The text with every such sausage in its one spelling.</summary>
     public static string Respell(string text) => Cervelat().Replace(Wienerli().Replace(text, "wienerli"), "cervelat");
 
+    [GeneratedRegex(@"w(?:ü|ue)rsten?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Sausages();
+
+    /// <summary>"Bratwürste" as "Bratwurst": the histamine list names every sausage in the singular.</summary>
+    public static string InSingular(string text) => Sausages().Replace(text, "wurst");
+
     /// <summary>
     /// The name without the animal a sausage is made of ("Bratwurst <b>vom Kalb </b>mit Sauerkraut"), or null
     /// when it names none. The matched entries say what is a sausage and what an animal; a dish with

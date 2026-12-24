@@ -152,7 +152,7 @@ public sealed partial class KnowledgeBase(
 
     private HistamineProfile? HistamineOfWholeName(string canonicalName, FoodTraits contains)
     {
-        canonicalName = SweetNames.AsListed(SausageNames.Respell(NutritionalYeasts.Respell(canonicalName)));
+        canonicalName = SweetNames.AsListed(SausageNames.InSingular(SausageNames.Respell(NutritionalYeasts.Respell(canonicalName))));
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
         // ("Eis ohne Milch Walnuss") is, next to the food in front.
         var food = TraitMatcher.WithoutExclusions(canonicalName);

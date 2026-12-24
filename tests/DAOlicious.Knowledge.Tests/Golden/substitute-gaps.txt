@@ -1758,7 +1758,9 @@ MammalMeat griebenschmalz
 MammalMeat hackepeter
 MammalMeat hammel
 MammalMeat hase
+MammalMeat feldhase
 MammalMeat hasen
+MammalMeat wildhase
 MammalMeat hirsch
 MammalMeat hirschschinken
 MammalMeat kalb
@@ -1876,7 +1878,9 @@ Meat hackbaell
 Meat hackepeter
 Meat hammel
 Meat hase
+Meat feldhase
 Meat hasen
+Meat wildhase
 Meat hirsch
 Meat hirschschinken
 Meat kalb
@@ -1921,6 +1925,7 @@ Meat schmalz
 Meat schwein
 Meat strauss
 Meat talg
+Meat ringeltaube
 Meat taube
 Meat tierische fette
 Meat wachtel
@@ -1928,6 +1933,9 @@ Meat wild
 Meat wildbraten
 Meat wildbret
 Meat wildente
+Meat wildgaense
+Meat wildgans
+Meat wildtaube
 Meat wildfleisch
 Meat wildfond
 Meat wildplaetzli

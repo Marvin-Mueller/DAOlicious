@@ -91,7 +91,9 @@ public sealed partial class SighiProfileRepository
             ("schimmelkäse", ["gorgonzola", "roquefort"]),
             ("fetakäse", ["feta", "schafskäse"]),
             // Products whose head word is something else.
-            ("tomatenpüree", ["tomatenmark", "tomatenpassata", "passata"]),
+            ("tomatenpüree", ["tomatenmark", "tomatenpassata", "passata", "tomatendoppelkonzentrat", "tomatenextrakt",
+                .. from times in (string[])["doppelt", "zweifach", "dreifach"]
+                   select $"tomatenmark {times} konzentriert"]),
             ("erdnuss", ["erdnussbutter", "erdnussmus"]),
             ("kakao", ["kakaobohne", "kakaobohnen", "kakaonibs"]),
             // Soy sauce under other spellings: all brewed like the listed "Sojasauce".
@@ -106,7 +108,7 @@ public sealed partial class SighiProfileRepository
             // only foods the list does not name on their own (an exact entry is looked up first).
             // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and
             // corn stay open.
-            ("pflanzenöl", ["olivenöl", "öl", "speiseöl", "neutrales öl", "bratöl", "rapsöl", "sonnenblumenöl",
+            ("pflanzenöl", ["olivenöl", "öl", "speiseöl", "neutrales öl", "bratöl", "rapsöl", "sonnenblumenöl", "frittieröl",
                 "maiskeimöl"]),
             ("zitrusfrucht", ["zitrone", "zitronensaft", "zitronenschale", "zitronenabrieb", "limette", "limettensaft",
                 "zitronenzeste", "limettenschale", "clementine", "klementine", "mandarine"]),
@@ -143,7 +145,8 @@ public sealed partial class SighiProfileRepository
             ("hackfleisch vorverpackt", ["hackfleisch", "hack", "gemischtes hackfleisch", "hackfleisch gemischt"]),
             // Plain fats. A bare "Fett" is butter, margarine, lard or oil (sources.md FSC): the list rates
             // them alike, so either group entry fits. Only as the whole name, see WholeNameOnly.
-            ("pflanzliche fette", ["margarine", "kokosfett", "fett", "pflanzenfett", "pflanzliches fett"]),
+            ("pflanzliche fette", ["margarine", "kokosfett", "fett", "pflanzenfett", "pflanzliches fett",
+                "bratfett", "backfett", "kochfett", "frittierfett", "fritierfett", "fritteusenfett", "friteusenfett"]),
             ("tierische fette", ["tierisches fett", "schweineschmalz", "gänseschmalz", "schmalz", "rindertalg"]),
             // Swiss and other everyday names of listed foods (accuracy audit).
             ("sahne", ["vollrahm", "halbrahm", "doppelrahm", "kaffeerahm", "saucenhalbrahm", "schlagrahm"]),
@@ -160,7 +163,7 @@ public sealed partial class SighiProfileRepository
             ("erbse", ["erbsli"]),
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
             ("walnuss", ["baumnuss"]),
-            ("mandeln", ["mandel", "mandelmus", "rauchmandel"]),
+            ("mandeln", ["mandel", "mandelmus", "rauchmandel", "mandelkleie"]),
             ("nüsse", ["haselnuss", "pistazie", "pekannuss", "paranuss"]),
             ("apfel", ["äpfel"]),
             ("kokosnuss", ["kokosraspel", "kokosflocken"]),
@@ -185,7 +188,8 @@ public sealed partial class SighiProfileRepository
             ("forelle", ["trout", "truite"]),
             ("seelachs", ["saithe", "coley", "lieu noir"]),
             ("mozzarella", ["mozzarella-perlen", "mozzarellaperlen", "mozzarellakugeln"]),
-            ("konfitüre", ["apfelgelee"]),
+            // Jelly is jam made of the juice (sources.md NDE).
+            ("konfitüre", ["apfelgelee", "quittengelee", "holundergelee", "holunderbeergelee"]),
             ("säfte verträglich", ["cassissaft"]),
             ("sauerrahm", ["schmand"]),
             ("getreide", ["weizen", "roggen", "gerste", "graupen", "rollgerste", "griess", "grieß", "weizengriess", "hartweizengriess", "dunst", "weizenmehl type 405", "weizenmehl type 550", "weizenmehl type 1050", "mehl type 405", "weichweizenmehl", "kuchenmehl", "pizzamehl"]),
@@ -294,7 +298,7 @@ public sealed partial class SighiProfileRepository
             ("halbhartkäse", ["edamerkäse", "tilsiterkäse"]),
             ("speck", ["bacon", "baconwürfel", "pancetta", "pancettawürfel", "guanciale", "lardo", "lardo di colonnata"]),
             ("trockenfleisch", ["bresaola"]),
-            (Game, ["wildgulasch", "wildragout"]),
+            (Game, ["wildgulasch", "wildragout", "wildhase", "feldhase", "wildtaube", "ringeltaube", "wildgans", "wildgänse"]),
             (FreshWildBoar, ["wildschwein"]),
             ("cashewnuss", ["cashew", "cashewmus"]),
             ("rucola", ["rucolablatt", "rucolablätter"]),
@@ -434,7 +438,7 @@ public sealed partial class SighiProfileRepository
         // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".
         string[] forms = [word, .. PluralEndings.Where(ending => word.Length > 4 && word.EndsWith(ending, StringComparison.Ordinal)).Select(_ => word[..^1])];
         return forms
-            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f))
+            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f) ?? MeatCutKey(f))
             .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
     }
 

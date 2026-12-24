@@ -199,8 +199,8 @@ public class SausageNamesTests
     [InlineData("cordon bleu vom kalb mit rohschinken", "rohschinken")]
     [InlineData("cervelat aus tofu mit rohschinken", "rohschinken")]
     [InlineData("wurst aus rohschinken", "rohschinken")]
-    [InlineData("bratwürste vom schwein", "schwein")]
-    [InlineData("bockwürste vom schwein", "schwein")]
+    [InlineData("bratwürste vom schwein", "bratwurst")]
+    [InlineData("bockwürste vom schwein", "bockwurst")]
     [InlineData("cordon bleu vom schwein", "schwein")]
     [InlineData("saltimbocca vom schwein", "schwein")]
     public void Histamine_OfTheRestOfTheNameStays(string canonical, string sameAs)
@@ -223,9 +223,9 @@ public class SausageNamesTests
 
     /// <summary>Nobody rated the sausage itself, so the line warns of what comes along and stays open.</summary>
     [Theory]
-    [InlineData("bratwürste vom kalb", "tomatensauce")]
-    [InlineData("bratwürste vom kalb", "sauerkraut")]
-    [InlineData("bratwürste aus schweizer kalbfleisch", "sauerkraut")]
+    [InlineData("bockwürstli vom kalb", "tomatensauce")]
+    [InlineData("bockwürstli vom kalb", "sauerkraut")]
+    [InlineData("bockwürstli aus schweizer kalbfleisch", "sauerkraut")]
     public void UnratedSausage_KeepsItsGapNextToARatedFood(string sausage, string company)
     {
         if (!TestSighi.HasFullList)

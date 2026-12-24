@@ -49,6 +49,12 @@ public sealed partial class SighiProfileRepository
         ["hirschkalb"] = Venison,
         ["hirschkalbs"] = Venison,
         ["reh"] = RoeDeer,
+        ["wildhasen"] = Game,
+        ["feldhasen"] = Game,
+        ["wildtauben"] = Game,
+        ["ringeltauben"] = Game,
+        ["wildgans"] = Game,
+        ["wildgänse"] = Game,
     };
 
     /// <summary>Fresh cuts, longest first so "brustfilet" wins over "filet".</summary>
@@ -58,6 +64,7 @@ public sealed partial class SighiProfileRepository
         "oberschenkel", "geschnetzeltes", "schnitzel", "schenkel", "keulen", "keule", "filets",
         "filet", "brust", "brüste", "brüstli", "braten", "gulasch", "steaks", "steak", "fleisch",
         "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hüfte", "hohrücken",
+        "ragout", "medaillon", "medaillons",
     ];
 
     /// <summary>
@@ -65,8 +72,7 @@ public sealed partial class SighiProfileRepository
     /// </summary>
     private static readonly string[] GameCuts =
     [
-        "ragout", "rücken", "rückenfilet", "rückenfilets", "medaillon", "medaillons", "schulter", "plätzli",
-        "kotelett", "koteletts",
+        "rücken", "rückenfilet", "rückenfilets", "schulter", "plätzli", "kotelett", "koteletts",
     ];
 
     private static readonly string[] MinceCuts = ["hackfleisch", "hack"];
@@ -125,6 +131,12 @@ public sealed partial class SighiProfileRepository
             return word[..^part.Length];
         }
 
+        return MeatCutKey(word);
+    }
+
+    /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch"), or null.</summary>
+    private static string? MeatCutKey(string word)
+    {
         // Every stem that fits, not only the longest: "Schweinschnitzel" is "Schwein|schnitzel", no "Schweins|chnitzel".
         foreach (var stem in MeatStems.Keys.Where(s => word.StartsWith(s, StringComparison.Ordinal))
             .OrderByDescending(s => s.Length))

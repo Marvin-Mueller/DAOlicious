@@ -1,0 +1,12 @@
+---
+kind: fixed
+---
+
+## en
+**More names recognized**: Frying and baking fat, quince and elderberry jelly, wild hare, pigeon and goose, "Rinderragout", "Schweinemedaillons", "Bratwürste" and tomato double concentrate are now rated instead of staying unchecked. Frying fat says that it may contain milk, animal fat or peanut.
+
+## de
+**Mehr Namen erkannt**: Bratfett, Backfett und Frittierfett, Quitten- und Holundergelee, Wildhase, Wildtaube und Wildgans, Rinderragout, Schweinemedaillons, Bratwürste und Tomaten-Doppelkonzentrat werden jetzt bewertet und bleiben nicht mehr ungeprüft. Bei Frittierfett steht dabei, dass es Milch, tierisches Fett oder Erdnuss enthalten kann.
+
+## es
+**Más nombres reconocidos**: La grasa para freír y hornear, la jalea de membrillo y de saúco, la liebre, la paloma y el ganso silvestres, «Rinderragout», «Schweinemedaillons», «Bratwürste» y el doble concentrado de tomate ahora se valoran en lugar de quedar sin comprobar. En la grasa para freír se indica que puede contener leche, grasa animal o cacahuete.
