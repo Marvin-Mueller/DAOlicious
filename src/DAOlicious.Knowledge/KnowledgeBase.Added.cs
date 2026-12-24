@@ -139,12 +139,12 @@ public sealed partial class KnowledgeBase
             }
         }
 
-        if (rawText?.Contains("ohne", StringComparison.OrdinalIgnoreCase) is not true)
+        if (rawText is null || !AddsFood(rawText))
         {
             return (warnings, isOpen && !IsWorst(warnings));
         }
 
-        // Behind an "ohne" a word no list knows ("mit der Gabel zerdrückt") mostly is no food and leaves the line as it is.
+        // Outside the name a word no list knows ("mit der Gabel zerdrückt") mostly is no food and leaves the line as it is.
         // A name with a "mit oder ohne" was never checked as a whole, so there it leaves it open.
         var isOptional = canonicalName.Contains(AddingWords.OptionalMark, StringComparison.Ordinal);
         foreach (var added in OutsideName(canonicalName, rawText))
@@ -157,10 +157,18 @@ public sealed partial class KnowledgeBase
         return (warnings, isOpen && !IsWorst(warnings));
     }
 
-    /// <summary>In small letters like every name: the patterns for a pack or a word behind the food know no others.</summary>
+    /// <summary>
+    /// Whether the line may add a food outside its name: "Reis, gekocht, <b>mit Thunfisch</b>", or behind an "ohne", where
+    /// more words than "mit" do (<see cref="AddingWords"/>).
+    /// </summary>
+    private static bool AddsFood(string rawText) =>
+        rawText.Contains("mit", StringComparison.OrdinalIgnoreCase) || rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>In small letters like every name: the patterns for a pack or a word behind the food know no others. What the food itself holds is none it adds.</summary>
     private static IEnumerable<AddedFood> OutsideName(string canonicalName, string rawText) =>
 #pragma warning disable CA1308 // lookup key is lower case by design
-        TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)).Select(a => a with { Name = a.Name.ToLowerInvariant() });
+        TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)).Select(a => a with { Name = a.Name.ToLowerInvariant() })
+            .Where(a => !FoodParts.IsContent(a.Name));
 #pragma warning restore CA1308
 
     /// <summary>
@@ -169,7 +177,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private IReadOnlyList<Substitution> KeepingHistamineOutsideName(
         IReadOnlyList<Substitution> swaps, string canonicalName, string rawText, CookingContext context) =>
-        !rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase) || neutral.IsNonFood(canonicalName)
+        !AddsFood(rawText) || neutral.IsNonFood(canonicalName)
             ? swaps
             : KeepingHistamineOf(OutsideName(canonicalName, rawText).Select(a => a.Name), swaps, context);
 
