@@ -116,6 +116,8 @@ public class PowderOfFoodsTests
     {
         Assert.Equal(ToleranceClass.Avoid, Histamine("tomaten-blubber-paste")?.Class);
         Assert.True(IsOpen("tomaten-blubber-paste"));
+        Assert.True(IsOpen("tomaten-blubber-paste ohne haut mit paprika"));
+        Assert.True(IsOpen("tomaten-blubber-paste mit oder ohne basilikum"));
         Assert.True(IsOpen("paprika-blubber-paste"));
         Assert.True(IsOpen("zwiebel-blubber-paste"));
     }

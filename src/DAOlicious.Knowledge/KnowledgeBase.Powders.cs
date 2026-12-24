@@ -38,11 +38,12 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// True when the warning of a powder comes from the foods in front and nobody rated the last one: without the walnuts,
-    /// the "blubber" of "Walnuss-Blubber-Paste" is still unknown.
+    /// the "blubber" of "Walnuss-Blubber-Paste" is still unknown. The powder may stand anywhere in the name
+    /// ("Speck-Käse-Würfel ohne Haut mit Reis").
     /// </summary>
     private bool HasUnratedLastFoodOfPowder(string name) =>
-        !IsKnownWhole(name) && FoodsOfPowder(TraitMatcher.WithoutExclusions(name)) is { Front.Count: > 0, Last: { } last }
-            && LookupOne(last, last).Histamine is null;
+        !IsKnownWhole(name) && PlaceWord().Split(TraitMatcher.WithoutExclusions(name))
+            .Any(place => FoodsOfPowder(place) is { Front.Count: > 0, Last: { } last } && LookupOne(last, last).Histamine is null);
 
     /// <summary>
     /// The foods of a line for its swaps, with each powder as the foods it is made of: without the walnuts, the tomato of
@@ -96,4 +97,7 @@ public sealed partial class KnowledgeBase
 
     [GeneratedRegex(@"(?<!\p{L})(?:vegan|pflanzlich|(?<egg>vegetarisch))(?:e[mnrs]?)?(?:[\s-]+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PlantWord();
+
+    [GeneratedRegex(@"[\s,(]+(?:mit|ohne|und|oder|aus|in|im|auf|von|vom|" + AddingWords.OptionalMark + @")(?=[\s,)]|$)|[,()]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PlaceWord();
 }
