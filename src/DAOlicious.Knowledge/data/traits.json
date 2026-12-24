@@ -1157,6 +1157,7 @@
     // nutmeg, ginger), no flour: REWE spice lexicon and product labels (sources.md, SPX). Without this entry
     // "lebkuchen" gave it gluten.
     { "key": "lebkuchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix; anise and coriander are in most mixes" },
+    { "key": "spekulatiusgewuerz", "match": "word", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix like Lebkuchengewürz, no biscuit [FON]" },
     { "key": "fuenfgewuerz", "match": "part", "contains": ["Salicylates", "MugwortPollenFoods"], "note": "Star anise, Sichuan pepper, cassia, fennel, clove [PLN]" },
     { "key": "fuenf gewuerz", "match": "prefix", "contains": ["Salicylates", "MugwortPollenFoods"] },
     { "key": "five spice", "match": "word", "contains": ["Salicylates", "MugwortPollenFoods"] },
@@ -2498,6 +2499,11 @@
     { "key": "rochefort", "match": "part", "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "note": "Common misspelling of Roquefort", "alternativesOf": "gorgonzola" },
     { "key": "paneer",      "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "fondue",      "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet", "Alcohol"], "lactose": "Low" },
+    // The fondues without cheese and the mixes named after a dish, spelled by FondueNames.cs [FON]
+    { "key": "fleischfonduegericht", "match": "word", "bake": true, "meatForm": true, "byTitle": true, "contains": ["Meat"], "may": ["Pork", "Celery", "Gluten", "Wheat", "Fructans"], "note": "Meat cooked at the table in broth or oil", "alternativesOf": "fleisch" },
+    { "key": "bruehfonduegericht", "match": "word", "bake": true, "meatForm": true, "byTitle": true, "contains": ["Meat"], "may": ["Pork", "Fish", "Celery", "Gluten", "Wheat", "Fructans"], "note": "Fondue chinoise: meat, sometimes fish, in broth", "alternativesOf": "fleisch" },
+    { "key": "fettfonduegericht", "match": "word", "bake": true, "meatForm": true, "byTitle": true, "contains": ["Meat"], "may": ["Pork", "Fish"], "note": "Fondue bourguignonne: meat, sometimes fish, in oil", "alternativesOf": "fleisch" },
+    { "key": "raclettegewuerz", "match": "word", "may": ["Nightshades", "Fructans", "Celery", "Mustard", "Legumes", "Fenugreek", "Salicylates", "MugwortPollenFoods"], "note": "Spice mix, no cheese: paprika, pepper, onion, garlic, some with caraway, fennel, turmeric or blue fenugreek" },
     { "key": "bechamel",    "match": "part",   "contains": ["Milk", "Gluten", "Wheat"], "lactose": "High" },
     { "key": "pudding",     "match": "part",   "may": ["Milk", "Egg"] },
     { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High", "alternativesOf": "schokolade" },

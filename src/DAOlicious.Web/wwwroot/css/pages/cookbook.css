@@ -1,0 +1,37 @@
+/* The printed cookbook (/cookbook, docs/features/printed-cookbook.md): only what the printed menu's
+   sheets (menu-booklet.css) do not have. */
+
+.cookbook-purpose { grid-column: 1 / -1; margin: 0; }
+.cookbook-pick { min-width: 0; margin: 0; padding: 0; border: 0; }
+.cookbook-pick__row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-min); border-top: 1px solid var(--color-line); overflow-wrap: anywhere; cursor: pointer; }
+.cookbook-pick__row input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent); }
+.cookbook-pick__row span { min-width: 0; }
+
+/* The cover carries the picture alone: larger than on a recipe, the name below it. */
+.cookbook-cover .menu-paper__photo { max-height: 224mm; }
+.cookbook-cover .menu-paper__main { margin-top: auto; }
+.cookbook-cover .menu-cover__title:is(.menu-paper .menu-cover__title) { margin-bottom: 0; }
+.cookbook-cover .cookbook-cover__dedication { margin-top: 5mm; font: var(--type-paper-lead); color: var(--color-text-2); text-wrap: balance; }
+
+.cookbook-contents__chapters { margin-top: 9mm; }
+.cookbook-contents__chapters--two { columns: 2; column-gap: 14mm; }
+.cookbook-contents__chapter { margin-bottom: 7mm; }
+.cookbook-contents__chapter h3 { margin-bottom: 1.5mm; break-after: avoid; }
+.cookbook-contents__chapter li { display: flex; justify-content: space-between; gap: 6mm; padding: 1.8mm 0; border-top: 1px solid var(--color-line); break-inside: avoid; overflow-wrap: anywhere; }
+.cookbook-contents__chapters:not(.cookbook-contents__chapters--two) li { font: var(--type-paper-lead); }
+
+.cookbook-note { margin-top: 8mm; break-inside: avoid; }
+.cookbook-note h3 { margin-bottom: 1.5mm; }
+.cookbook-note p { white-space: pre-line; overflow-wrap: anywhere; }
+.cookbook-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; margin-top: 8mm; break-inside: avoid; }
+.cookbook-photos img { width: 100%; height: 40mm; object-fit: cover; }
+.cookbook-source { padding-top: 6mm; font: var(--type-paper-small); color: var(--color-text-2); overflow-wrap: anywhere; }
+/* No steps to print: the ingredients get half of the sheet, in large type a long name needs it. */
+.menu-recipe--elsewhere.menu-recipe:not(.menu-recipe--long) .menu-recipe__body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cookbook-link { display: flex; align-items: center; gap: 6mm; break-inside: avoid; }
+.cookbook-link__code { flex: none; width: 30mm; height: 30mm; fill: var(--color-text); background: var(--color-surface); }
+.cookbook-link__address { margin-top: 1.5mm; font: var(--type-paper-small); color: var(--color-text-2); overflow-wrap: anywhere; }
+
+@media print {
+    .cookbook-contents__chapters { margin-top: 4mm; }
+}

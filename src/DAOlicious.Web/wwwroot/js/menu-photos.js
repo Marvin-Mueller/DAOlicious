@@ -127,9 +127,12 @@
         await img.decode();
     };
 
-    // One run per photo at a time; a photo that cannot be read stays as it is.
+    // One photo after the other: a cookbook has dozens, and a phone cannot hold that many canvases at once.
+    // A photo that cannot be read stays as it is.
+    let last = Promise.resolve();
     const run = img => {
-        const next = (running.get(img) ?? Promise.resolve()).then(() => update(img)).catch(() => { });
+        const next = last.then(() => update(img)).catch(() => { });
+        last = next;
         running.set(img, next);
         void next.finally(() => { if (running.get(img) === next) running.delete(img); });
     };
