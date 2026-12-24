@@ -30,12 +30,15 @@ internal static partial class BorrowedNames
     private const string BrewersYeast = "brauhefe";
 
     /// <summary>
-    /// The yeast alone or in the forms it is sold in. In front of any other word the beer stays, in every spelling:
-    /// "Bierhefeweizen" is a beer, and a "Bier-Hefe-Teig" is made with it. "Bier Hefe" may be two foods. An extract
-    /// is rated like any yeast extract.
+    /// The yeast alone or in the forms it is sold in, with nothing behind it but a state, punctuation or a connecting
+    /// word. In front of any other word the beer stays, in every spelling: "Bierhefeweizen" and "Bierhefe Weisse" are
+    /// beers, and a "Bier-Hefe-Teig" is made with it. "Bier Hefe" may be two foods. An extract is rated like any yeast
+    /// extract.
     /// </summary>
     [GeneratedRegex(
-        @"bier-?hefe(?:(?:[-\x20]?(?:flocken?|tabletten?|pulver)|(?<extract>[-\x20]?extra[kc]t))(?![\p{L}-])|(?![\p{L}-]|\x20\p{L}*(?:teig|brote?|br(?:ö|oe)tchen|weizen|z(?:o|ö|oe)pfe?|kuchen|geb(?:ä|ae)ck|kr(?:a|ä|ae)nze?|kn(?:ö|oe)del|fladen)(?!\p{L})))",
+        @"bier-?hefe(?:[-\s]?(?:flocken?|tabletten?|tabs?|kapseln?|drag(?:e|é)es?|granulat|w(?:ü|ue)rfel|pulver|(?<extract>extra[kc]t)))?(?![\p{L}-])" +
+        @"(?=(?:\s+(?:frisch|trocken|getrocknet|gemahlen|zerbr(?:ö|oe)selt|zerkr(?:ü|ue)melt|aufgel(?:ö|oe)st|inaktiv|aktiv|entbittert|vegan|bio|optional)(?![\p{L}-]))*" +
+        @"(?:\s*(?:$|[^\p{L}\s-])|\s+-\s|\s+(?:und|oder|bzw|sowie|plus|mit|ohne|in|im|aus|als|zum|zur|f(?:ü|ue)r|nach|von|vom|statt|evtl|eventuell)(?![\p{L}-])))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex BrewersYeastName();
 
@@ -62,11 +65,15 @@ internal static partial class BorrowedNames
     /// the variety: "Tomaten (z. B. Roma oder Ochsenherz)". Behind "und" or "mit" it may be a second food again.
     /// </summary>
     [GeneratedRegex(
-        @"(?<!\p{L})ochsenherz(?:en)?[-\x20]?(?=(?:fleisch)?tom(?:at|ät|aet))|(?<!\p{L})ochsenherz(?:en)?(?![\p{L}-])(?<=tomaten?(?!\p{L})(?:(?!\x20(?:und|mit|plus|sowie|in)\x20)[^+&;\d]){1,40}?ochsenherz(?:en)?)",
+        @"(?<!\p{L})ochsenherz(?:en)?[-\x20]?(?=(?:fleisch)?tomat|\p{L}+tomaten?(?!\p{L}))|(?<!\p{L})ochsenherz(?:en)?(?![\p{L}-])(?<=tomaten?(?!\p{L})(?:(?!\x20(?:und|mit|plus|sowie|in)\x20)[^+&;\d]){1,40}?ochsenherz(?:en)?)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TomatoVariety();
 
-    /// <summary>Without the word "Ochsenherz" in front, nothing else would know "Ochsenherztomätchen".</summary>
+    /// <summary>"Strauchtomaten oder Ochsenherz" is a choice of varieties, not of two foods. Split, the second would be the heart.</summary>
+    [GeneratedRegex(@"^(?:\p{L}+\x20)?[\p{L}-]*tomaten?(?=\x20oder\x20ochsenherz(?:en)?$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex TomatoVarietyChoice();
+
+    /// <summary>Read first: the names below only know the plain word, and "Ochsenherztomätchen" is no entry of its own.</summary>
     [GeneratedRegex(@"tom(?:ä|ae)tchen", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SmallTomatoes();
 
@@ -76,20 +83,25 @@ internal static partial class BorrowedNames
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NutButter();
 
+    public static bool IsOneTomato(string name) => VarietyChoice(name).Success;
+
+    private static Match VarietyChoice(string name) => TomatoVarietyChoice().Match(SmallTomatoes().Replace(name, "tomaten"));
+
     public static string Respell(string text)
     {
+        text = SmallTomatoes().Replace(text, "tomaten");
         text = PeanutButter().Replace(text, "${nut}butter");
         text = HyphenatedFood().Replace(text, "${front}${food}");
         text = BrewersYeastName().Replace(text, m => m.Groups["extract"].Success ? BrewersYeast + "extrakt" : BrewersYeast);
         text = CherryFood().Replace(text, "kirsch");
         text = CarrotSalmon().Replace(text, CuredCarrot);
-        return SmallTomatoes().Replace(TomatoVariety().Replace(text, string.Empty), "tomaten");
+        return TomatoVariety().Replace(text, string.Empty);
     }
 
     /// <summary>The name as the histamine list knows it: a nut butter is rated as the nut, not as butter.</summary>
     public static string AsListed(string name) =>
         NutButter().Replace(
-                Respell(TraitMatcher.WithPlainHyphens(name)),
+                Respell(TraitMatcher.WithPlainHyphens(VarietyChoice(name) is { Success: true } tomato ? tomato.Value : name)),
                 m => m.Groups["paste"].Success ? m.Groups["paste"].Value + "mus" : m.Groups["nut"].Value)
             .Replace(BrewersYeast + "extrakt", "hefeextrakt", StringComparison.Ordinal)
             .Replace(BrewersYeast, "bierhefe", StringComparison.Ordinal);

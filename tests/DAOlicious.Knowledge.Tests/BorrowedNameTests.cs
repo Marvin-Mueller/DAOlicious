@@ -30,6 +30,12 @@ public class BorrowedNameTests
     [InlineData("Ochsenherz Kohl", "Ochsenherzkohl")]
     [InlineData("Bier-Hefe-Flocken", "Bierhefe")]
     [InlineData("Bierhefe-Tabletten", "Bierhefe")]
+    [InlineData("Bierhefe Kapseln", "Bierhefe")]
+    [InlineData("Bierhefe-Kapseln", "Bierhefe")]
+    [InlineData("Bierhefegranulat", "Bierhefe")]
+    [InlineData("Bier-Hefe-Würfel", "Bierhefe")]
+    [InlineData("Bierhefe Dragees", "Bierhefe")]
+    [InlineData("Kirsch-Tomätchen", "Kirschtomaten")]
     [InlineData("Schoko-Linsen-Plätzchen", "Schokolinsenplätzchen")]
     public void EverySpelling_IsTheSameFood(string name, string expected) => Assert.Equal(Rating(expected), Rating(name));
 
@@ -38,6 +44,12 @@ public class BorrowedNameTests
     [InlineData("Kakao-Butter", FoodTraits.Milk)]
     [InlineData("Bierhefe", FoodTraits.Alcohol)]
     [InlineData("Bierhefeflocken", FoodTraits.Alcohol)]
+    [InlineData("Bierhefe, getrocknet", FoodTraits.Alcohol)]
+    [InlineData("Bierhefe frisch", FoodTraits.Alcohol)]
+    [InlineData("Bierhefe (Reformhaus)", FoodTraits.Alcohol)]
+    [InlineData("Bierhefeflocken zum Bestreuen", FoodTraits.Alcohol)]
+    [InlineData("Bierhefe und Salz", FoodTraits.Alcohol)]
+    [InlineData("Kirsch-Tomätchen", FoodTraits.Alcohol)]
     [InlineData("Kirsch-Essig", FoodTraits.Alcohol)]
     [InlineData("Karottenlachs", FoodTraits.Fish)]
     [InlineData("Karotten-Gravlax mit Dill", FoodTraits.Fish)]
@@ -71,6 +83,16 @@ public class BorrowedNameTests
     [InlineData("Bierhefe-Teig", FoodTraits.Gluten | FoodTraits.Alcohol)]
     [InlineData("Bierhefe Teig", FoodTraits.Gluten | FoodTraits.Alcohol)]
     [InlineData("Bier-Hefe-Teig", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe Weisse", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bier-Hefe Brand", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe Getränk", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe Baguette", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bier-Hefe Waffeln", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe Sauce", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefeflocken Brot", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe Flocken Brot", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefepulver Teig", FoodTraits.Gluten | FoodTraits.Alcohol)]
+    [InlineData("Bierhefe frisch Dunkel", FoodTraits.Gluten | FoodTraits.Alcohol)]
     [InlineData("Kakao Butter", FoodTraits.Milk)]
     [InlineData("Kirsch, Essig", FoodTraits.Alcohol)]
     [InlineData("Zuger Kirsch-Torte", FoodTraits.Alcohol)]
@@ -94,6 +116,9 @@ public class BorrowedNameTests
     [InlineData("Ochsenherztomatensalat")]
     [InlineData("Ochsenherztomatenscheiben")]
     [InlineData("Ochsenherztomätchen")]
+    [InlineData("Ochsenherz Cocktailtomaten")]
+    [InlineData("Ochsenherz-Cocktailtomaten")]
+    [InlineData("Ochsenherz Strauchtomaten")]
     [InlineData("Fleischtomaten Ochsenherz")]
     [InlineData("Fleischtomaten, z.B. Ochsenherz")]
     [InlineData("Fleischtomaten (z. B. Ochsenherz)")]
@@ -110,6 +135,26 @@ public class BorrowedNameTests
         Assert.True(match.Contains.HasFlag(FoodTraits.Nightshades));
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Meat | FoodTraits.MammalMeat));
     }
+
+    [Theory]
+    [InlineData("strauchtomaten oder ochsenherz")]
+    [InlineData("tomaten oder ochsenherz")]
+    [InlineData("reife tomaten oder ochsenherz")]
+    [InlineData("kirsch-tomätchen oder ochsenherz")]
+    public void OchsenherzAsTheOtherVariety_IsTheTomatoToo(string name)
+    {
+        var profile = Kb.LookupProfile(name, "2 " + name);
+
+        Assert.NotNull(profile);
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Nightshades));
+        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & (FoodTraits.Meat | FoodTraits.MammalMeat));
+        Assert.Equal(Kb.LookupProfile("tomaten", "2 tomaten")?.Histamine.Class, profile.Histamine.Class);
+        Assert.Equal(Kb.GapOf("tomaten", "2 tomaten"), Kb.GapOf(name, "2 " + name));
+    }
+
+    [Fact]
+    public void OchsenherzOrAnotherFood_StaysAChoice() =>
+        Assert.True(Kb.LookupProfile("gurken oder ochsenherz", "gurken oder ochsenherz")!.MayContain.HasFlag(FoodTraits.Meat));
 
     [Theory]
     [InlineData("Tomaten und Ochsenherz")]

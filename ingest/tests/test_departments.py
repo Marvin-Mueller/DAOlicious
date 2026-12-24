@@ -229,6 +229,9 @@ def test_names_that_borrow_a_food_word_stand_with_the_real_food() -> None:
     assert department_of("Randen-Gravlax") == "meat-fish"
     assert department_of("Erdnuss, Butter") == "dairy"
     assert ingredient_icons.icon_of("Ochsenherz-Kohl") == "cabbage"
+    for name in ("Tomätchen", "Kirschtomätchen", "Kirsch-Tomätchen", "Ochsenherztomätchen"):
+        assert department_of(name) == "produce", name
+        assert ingredient_icons.icon_of(name) == "tomato", name
 
 
 def test_savoury_patties_stand_together_however_they_are_written() -> None:
