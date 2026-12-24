@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace DAOlicious.Knowledge;
 
 /// <summary>
-/// "200 g Mehl, <b>bei Bedarf glutenfrei</b>": the recipe only offers the gluten-free kind, or even says
+/// "200 g Mehl, <b>bei Bedarf glutenfrei</b>": the recipe only offers or recommends the gluten-free kind, or even says
 /// it is not meant ("nicht glutenfrei"), so the food as written still holds its gluten. Such a word
 /// leaves the line before anything is rated and frees nothing; the plain food and its swaps remain.
 ///
@@ -31,8 +31,11 @@ internal static partial class OfferedFreeWords
 
     private const string InFront = "(?<leavesOut>" + LeavesOut + ")|" + OnRequest + "|gerne?|" + AlsoOffered;
 
+    /// <summary>In front of a free-from word a recommendation offers too: "Mehl, am besten glutenfrei" is flour of any kind.</summary>
+    private const string InFrontOfFree = InFront + "|(?:" + Recommended + ")" + Suits + AlsoRecommended;
+
     private const string Behind =
-        "(?:" + LeavesOut + "|" + OnRequest + "|(?:auch\\s+)?(?:möglich|moeglich)|geht\\s+auch|nicht\\s+(?:zwingend\\s+)?" + Need + ")";
+        "(?:" + LeavesOut + "|" + OnRequest + "|(?:(?:ist|sind|wird|w(?:ä|ae)re)\\s+)?(?:" + Recommended + ")|(?:auch\\s+)?(?:möglich|moeglich)|geht\\s+auch|nicht\\s+(?:zwingend\\s+)?" + Need + ")";
 
     /// <summary>What may stand between "bei Bedarf" and the word: "bei Bedarf <b>durch eine</b> vegane".</summary>
     private const string Filler =
@@ -71,9 +74,20 @@ internal static partial class OfferedFreeWords
 
     private const string NotMeant = @"nicht|keine?[mnrs]?|nie(?:mals)?|auf\s+keinen\s+fall";
 
-    /// <summary>In front of an "ohne" only: "am besten ohne Ei" is what the recipe would like, not what the pack holds.</summary>
+    /// <summary>"am besten ohne Ei" is what the recipe would like, not what the pack holds.</summary>
     private const string Preferred =
-        @"m(?:ö|oe)glichst|am\s+(?:besten|liebsten)|besser|lieber|eher|bevorzugt|idealerweise|vorzugsweise|nach\s+m(?:ö|oe)glichkeit";
+        @"m(?:ö|oe)glichst|am\s+(?:aller)?(?:besten|liebsten)|besser|lieber|eher|bevorzugt|idealerweise|optimalerweise|im\s+idealfall|vorzugsweise|nach\s+m(?:ö|oe)glichkeit";
+
+    /// <summary>What the cook of the recipe takes is advice as well: "Mehl, ich nehme glutenfreies".</summary>
+    private const string Recommended = Preferred
+        + @"|m(?:ö|oe)gl(?=\.)|vorzugsw(?=\.)|bevorzugterweise|(?:optimal|ideal|empfehlenswert)(?:\s+(?:ist|sind|w(?:ä|ae)ren?))?|empfohlen(?:erweise)?|empfehlung"
+        + @"|(?:ich|wir)\s+(?:nehmen?|verwenden?|benutzen?|empfehlen?)|bei\s+(?:mir|uns)";
+
+    /// <summary>"am besten <b>eignet sich</b> glutenfreies".</summary>
+    private const string Suits = @"(?:\s{1,3}(?:ist|sind|w(?:ä|ae)ren?|passt|nimmt\s{1,3}(?:man|ihr)|eigne[nt]\s{1,3}sich))?";
+
+    /// <summary>"am besten <b>frisch und</b> glutenfrei" recommends both. Only words that name no food: they go with the offer.</summary>
+    private const string AlsoRecommended = @"(?:\s{1,3}(?:(?:bio|öko|oeko|frisch|regional|saisonal|hochwertig|fein|grob|zart|mild|natur|griechisch|(?:selbst|haus)\s?ge(?:macht|backen))(?:e[mnrs]?)?|\d[\d.,]{0,3}\s?%(?:\s{1,3}fett)?)\s{1,3}(?:und|oder|sowie|bzw\.?|&))?";
 
     /// <summary>A wish has to stand right in front of its "ohne": in "selbst gemacht am besten, ohne Sellerie" it speaks of something else.</summary>
     private const string Wished = "(?:(?:" + Preferred + @")\s+|\((?:" + Preferred + @")\)\s*)" + Filler;
@@ -289,11 +303,11 @@ internal static partial class OfferedFreeWords
     private static string Tidy(string text) =>
         LooseEndRegex().Replace(SplitCompoundRegex().Replace(SpacesRegex().Replace(text, " "), string.Empty), string.Empty).Trim();
 
-    [GeneratedRegex(@"(?<first>(?<!\p{L})(?:(?:" + InFront + "|" + NotMeant + OfferGap + ")?(?<words>" + SharedFree + FreeWord + "(?:" + Joiner + SharedFree + FreeWord + @"){0,5})(?<inFront>(?<=e[mnrs]?)(?<food>(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L}))\p{L}[\p{L}-]{0,40}){1,3}?)?)?)"
-        + ChoiceBetween + "(?:" + InFront + "|(?<not>" + NotMeant + ")" + OfferGap + FreeWords, Options)]
+    [GeneratedRegex(@"(?<first>(?<!\p{L})(?:(?:" + InFrontOfFree + "|" + NotMeant + OfferGap + ")?(?<words>" + SharedFree + FreeWord + "(?:" + Joiner + SharedFree + FreeWord + @"){0,5})(?<inFront>(?<=e[mnrs]?)(?<food>(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L}))\p{L}[\p{L}-]{0,40}){1,3}?)?)?)"
+        + ChoiceBetween + "(?:" + InFrontOfFree + "|(?<not>" + NotMeant + ")" + OfferGap + FreeWords, Options)]
     private static partial Regex OfferedChoiceRegex();
 
-    [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + Wished + Without + "|(?:" + InFront + OfferGap + "(?:" + Without + "|" + FreeWords + "))", Options)]
+    [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + Wished + Without + "|(?:" + InFront + OfferGap + Without + "|(?:" + InFrontOfFree + OfferGap + FreeWords + ")", Options)]
     private static partial Regex InFrontRegex();
 
     /// <summary>Not the "/" of "1/2" or "mit/ohne", and not in front of another "ohne" or of the "vegan" that ends "ohne Salz, glutenfrei und vegan".</summary>
@@ -324,17 +338,17 @@ internal static partial class OfferedFreeWords
     private static partial Regex NegatedRegex();
 
     /// <summary>"ggf. ", "- bei Bedarf - " or "200 g ggf. " in front of the free-from word that starts an alternative.</summary>
-    [GeneratedRegex(@"\A" + PickAmount + @"[^\p{L}\d]{0,5}(?:" + InFront + OfferGap + "(?=" + SharedFree + FreeWord + ")", Options)]
+    [GeneratedRegex(@"\A" + PickAmount + @"[^\p{L}\d]{0,5}(?:" + InFrontOfFree + OfferGap + "(?=" + SharedFree + FreeWord + ")", Options)]
     private static partial Regex LeadingOfferRegex();
 
-    [GeneratedRegex(@"\A" + PickAmount + @"[^\p{L}\d]{0,5}(?:(?:" + InFront + OfferGap + ")?" + FreeWords, Options)]
+    [GeneratedRegex(@"\A" + PickAmount + @"[^\p{L}\d]{0,5}(?:(?:" + InFrontOfFree + OfferGap + ")?" + FreeWords, Options)]
     private static partial Regex PickRegex();
 
     /// <summary>
     /// The " oder " between two foods, not the one inside "glutenfreie oder vegane Kekse" or "laktose- oder
     /// glutenfrei". A " / " the parser leaves in front of a third food is none.
     /// </summary>
-    [GeneratedRegex("(?<!" + FreeWord + @"|\p{L}-) oder | oder (?!(?:(?:" + InFront + OfferGap + ")?" + SharedFree + FreeWord + ")", Options)]
+    [GeneratedRegex("(?<!" + FreeWord + @"|\p{L}-) oder | oder (?!(?:(?:" + InFrontOfFree + OfferGap + ")?" + SharedFree + FreeWord + ")", Options)]
     private static partial Regex ChoiceRegex();
 
     [GeneratedRegex(@"(?<!\p{L})(?:oder|alternativ|ersatzweise|bzw\.?)(?!\p{L})", Options)]
@@ -343,7 +357,7 @@ internal static partial class OfferedFreeWords
     [GeneratedRegex(@"(?<!\d)/(?!\d)")]
     private static partial Regex LineSlashRegex();
 
-    [GeneratedRegex(@"(?<!\p{L})(?<first>(?<nofood>" + NoFood + @")|\p{L}+)-(?<joiner>" + JoinerOrBut + ")(?=(?:" + InFront + "|" + NotMeant + OfferGap
+    [GeneratedRegex(@"(?<!\p{L})(?<first>(?<nofood>" + NoFood + @")|\p{L}+)-(?<joiner>" + JoinerOrBut + ")(?=(?:" + InFrontOfFree + "|" + NotMeant + OfferGap
         + SharedFree + @"(?:\p{L}+-?(?<frei>frei)(?<end>e[mnrs]?)?(?!\p{L})|" + FreeWord + "))", Options)]
     private static partial Regex SharedFirstPartRegex();
 

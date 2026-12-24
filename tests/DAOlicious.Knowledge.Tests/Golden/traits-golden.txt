@@ -2186,6 +2186,7 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 # --- a free-from word the recipe only offers frees nothing ---
 250 g Mehl, bei Bedarf glutenfrei      => Gluten, Fructans, Wheat ; -
 250 g Mehl (evtl. glutenfrei)          => Gluten, Fructans, Wheat ; -
+250 g Mehl, am besten glutenfrei       => Gluten, Fructans, Wheat ; -
 250 g ggf. glutenfreies Mehl           => Gluten, Fructans, Wheat ; -
 250 g evtl. glutenfreies Mehl          => Gluten, Fructans, Wheat ; -
 250 g Mehl, glutenfrei falls nötig     => Gluten, Fructans, Wheat ; -
@@ -2195,8 +2196,10 @@ vegane Basler Leckerli                 => Gluten, TreeNuts, Fructose, Fructans, 
 4 Scheiben Brot (nach Wunsch glutenfrei) => Gluten, Fructans, Wheat ; Milk, Soy, Lupin, Sesame, Rye
 250 g Nudeln (auf Wunsch glutenfrei)   => Gluten, Fructans, Wheat ; Egg
 250 ml Milch, bei Bedarf laktosefrei   => Milk ; -
+250 ml Milch, möglichst laktosefrei    => Milk ; -
 200 ml Rahm (evtl. laktosefrei)        => Milk ; -
 60 g Butter, bei Bedarf vegan          => Milk ; -
+60 g Butter, bevorzugt vegan           => Milk ; -
 250 g glutenfreies Mehl nach Bedarf    => - ; Wheat
 250 g Nudeln (glutenfrei), bei Bedarf mehr => - ; Egg
 # A plain "und" line with several choices in brackets keeps what each of them holds.

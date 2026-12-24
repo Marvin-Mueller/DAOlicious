@@ -5,7 +5,7 @@ using Xunit;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// A free-from word the recipe only offers ("Mehl, bei Bedarf glutenfrei") frees nothing; the
+/// A free-from word the recipe only offers ("Mehl, bei Bedarf glutenfrei") or recommends ("am besten glutenfrei") frees nothing; the
 /// lines of the golden set (traits-golden.txt) hold the everyday wordings.
 /// </summary>
 public sealed class OfferedFreeWordsTests
@@ -38,6 +38,51 @@ public sealed class OfferedFreeWordsTests
             Assert.True(Matcher.Match("mehl", written).Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat), written);
         }
     }
+
+    [Theory]
+    [InlineData("Mehl, {0} glutenfrei")]
+    [InlineData("Mehl ({0} glutenfrei)")]
+    [InlineData("Mehl ({0}) glutenfrei")]
+    [InlineData("200 g {0} glutenfreies Mehl")]
+    [InlineData("Mehl, {0} ein glutenfreies")]
+    [InlineData("Mehl, {0} vegan und glutenfrei")]
+    [InlineData("Mehl, {0} frisch und glutenfrei")]
+    [InlineData("Mehl oder {0} glutenfreies Mehl")]
+    [InlineData("veganes, {0} glutenfreies Mehl")]
+    public void RecommendedGlutenFree_KeepsTheGluten(string line)
+    {
+        string[] advice =
+        [
+            "am besten", "am liebsten", "am allerbesten", "möglichst", "mögl.", "bevorzugt", "bevorzugterweise", "vorzugsweise", "vorzugsw.",
+            "idealerweise", "ideal", "ideal wäre", "optimal", "optimalerweise", "im Idealfall", "nach Möglichkeit", "besser", "lieber", "eher",
+            "empfohlen", "Empfehlung:", "wir empfehlen", "ich nehme", "bei uns", "am besten ist", "am besten eignet sich",
+        ];
+        foreach (var written in advice.Select(a => line.Replace("{0}", a, StringComparison.Ordinal)))
+        {
+            Assert.True(Matcher.Match("mehl", written).Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat), written);
+        }
+    }
+
+    [Theory]
+    [InlineData("Mehl (glutenfrei bevorzugt)")]
+    [InlineData("Mehl, glutenfrei empfohlen")]
+    [InlineData("Mehl, glutenfrei, am besten")]
+    [InlineData("Mehl (glutenfrei ist besser)")]
+    [InlineData("Mehl (glutenfrei wird empfohlen)")]
+    [InlineData("Mehl, glutenfrei wäre ideal")]
+    [InlineData("Paniermehl, am besten selbst gemacht und glutenfrei")]
+    [InlineData("Nudeln, am besten glutenfrei, mit Ei")]
+    public void AdviceBehindOrNextToMore_KeepsTheGluten(string line) =>
+        Assert.True(Matcher.Match("mehl", line).Contains.HasFlag(FoodTraits.Gluten), line);
+
+    [Theory]
+    [InlineData("mehl", "Mehl, am besten Type 550, glutenfrei")]
+    [InlineData("mehl", "Mehl, glutenfrei, möglichst fein")]
+    [InlineData("mehl", "Mehl, glutenfrei, ideal für Kuchen")]
+    [InlineData("glutenfreies mehl", "glutenfreies Mehl, bevorzugt Reismehl")]
+    [InlineData("nudeln", "Nudeln (glutenfrei), lieber etwas mehr")]
+    public void AdviceAboutSomethingElse_LeavesTheFreeWord(string name, string line) =>
+        Assert.False(Matcher.Match(name, line).Contains.HasFlag(FoodTraits.Gluten), line);
 
     [Theory]
     [InlineData("Mehl (nicht glutenfrei)")]
