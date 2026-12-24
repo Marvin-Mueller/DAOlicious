@@ -1,0 +1,31 @@
+@* Design catalogue: the traffic light, as dot, chip and tinted block. *@
+<section class="section" aria-labelledby="ds-verdict">
+    <h2 id="ds-verdict" class="section__title">Ampel</h2>
+    <div class="demo-stack">
+        <VerdictBadge Verdict="Verdict.Green" />
+        <VerdictBadge Verdict="Verdict.Yellow" />
+        <VerdictBadge Verdict="Verdict.Red" />
+    </div>
+    <div class="demo-stack" style="margin-top: var(--space-3)">
+        <VerdictBadge Verdict="Verdict.Green" Chip="true" />
+        <VerdictBadge Verdict="Verdict.Yellow" Chip="true" />
+        <VerdictBadge Verdict="Verdict.Red" Chip="true" />
+    </div>
+    <div style="margin-top: var(--space-4)">
+        <section class="verdict-panel verdict-panel--warn" aria-label="Beispiel Bewertung">
+            <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(Verdict.Yellow)</p>
+            <ul class="why" aria-label="Beispiel: Warum diese Bewertung">
+                <li class="why__item why__item--warn">
+                    <p class="why__head"><strong>Sahne</strong><Icon Name="chevron-right" Class="why__arrow" /><strong>laktosefreie Sahne</strong></p>
+                    <p class="why__reason">Enthält viel Laktose.</p>
+                </li>
+                <li class="why__item why__item--warn">
+                    <p class="why__head"><strong>Petersilie</strong></p>
+                    <p class="why__reason">Ist laut Liste unsicher. Nur Deko: einfach weglassen.</p>
+                </li>
+            </ul>
+            <p class="articles-more verdict-panel__more"><span>Mehr dazu:</span> <a href="/knowledge/histamine-in-food">Histamin im Essen</a> <a href="/knowledge/lactose">Laktose</a></p>
+        </section>
+    </div>
+    <DesignCode For="verdict" />
+</section>
