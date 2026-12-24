@@ -58,7 +58,7 @@ its code (fold "Code" under a block).
 
 ## Tokens
 
-All values are in `src/DAOlicious.Web/wwwroot/css/tokens.css`. In `app.css` and
+All values are in `src/DAOlicious.Web/wwwroot/css/tokens.css`. In every other stylesheet and in
 components use only `var(--…)`, no raw colors, pixel sizes or durations. The CI enforces
 this (see Enforcement below).
 
@@ -67,7 +67,7 @@ this (see Enforcement below).
 You do not have to remember the system; the defaults apply it and the CI catches the rest.
 
 - **Defaults:** `body`, plain `h1`–`h3`, `small`, links, buttons, inputs, cards and sheets
-  already carry their tokens in `app.css` and the shared components (`DAOlicious.UI`). New
+  already carry their tokens in `css/base/` and the shared components (`DAOlicious.UI`). New
   markup that uses them needs no CSS at all.
 - **Stylelint** (`scripts/stylelint.sh`, config `.stylelintrc.json`, part of
   `scripts/check.sh` and the CI guardrails job) fails on a raw value in any CSS file:
@@ -87,7 +87,7 @@ You do not have to remember the system; the defaults apply it and the CI catches
 What a failing line looks like, and its fix:
 
 ```text
-app.css  12:5  ×  Use a design token from css/tokens.css for "border-radius", not the raw value "6px".
+css/base/07-recipe.css  12:5  ×  Use a design token from css/tokens.css for "border-radius", not the raw value "6px".
 ```
 
 ```css
@@ -140,7 +140,7 @@ component writes one line and cannot mix them up:
 | `caption` | verdict on a photo | „Passt nicht“ |
 | `tab` | tab bar labels only | „Woche“ |
 
-Plain `h1`, `h2`, `h3` and `small` without a class get their role in `app.css`, so new markup
+Plain `h1`, `h2`, `h3` and `small` without a class get their role in `css/base/01-elements.css`, so new markup
 needs no font rule at all; a class takes over completely and names its own role. Title roles grow
 less than text at larger text sizes, so they keep their order (see Text size).
 
@@ -294,7 +294,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Verdict sentence + why sheets | `<VerdictSentence>` in the `.verdict-panel`, `<RecipeWhySheet>` (`[popover].sheet.why-sheet` holding the `.why` row, `FlagText`), `<LineWhy>` (`.ingredients__why`) | the panel says the verdict in one sentence, the tricky ingredients named as `.swap-link` buttons (red: only the blocking ones); each opens its sheet with name (> substitute), reason, notes and product hint. The same sheet opens from the chip at the end of the ingredient line, so the reason is said once, where the ingredient is. On paper every sheet prints in order |
 | Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + the short action as a chip at the row's end (`<LineWhy>`: the substitute, "Weglassen"; 44 px tall to the finger, below the name when both do not fit) that opens the reason, while the rest of the row ticks; only marks if every tricky ingredient finds its row, otherwise not at all |
 | Ingredient icon | `<IngredientIcon Id>` via `<AmountLine Icon>`, sprite `img/ingredients.svg`, css/ingredient-icons.css | a small drawn ingredient (1.25em, stroke 1.5, `--color-text-2`) in a column between amount and name, on the name's first line; only in the cooking mode ([features/ingredient-icons.md](../features/ingredient-icons.md)). A list without any icon gets no column. Decorative (`aria-hidden`), never a target, dims with a ticked line, hidden on paper. A swapped line shows the substitute's icon. Not `<Icon>`: those stay the UI's control icons |
-| Section that folds | `<SectionFold Id HeadingId Title KeepOpen Value>` (`details.fold`, `.fold__summary`, `.fold__value`, `.fold__chevron`) in app.css | a part of a page that is looked up now and then: the heading is the toggle, `Value` says the gist while closed ("411 kcal", a number of entries). Used by the nutrition label, "Wie war's?", the groups of the help page and older days in the news. A link into it opens it and it stays as left for the session (`js/hash-fold.js`); a news spot inside a closed one points at its heading. Never for anything that says something does not suit or was not checked |
+| Section that folds | `<SectionFold Id HeadingId Title KeepOpen Value>` (`details.fold`, `.fold__summary`, `.fold__value`, `.fold__chevron`) in css/base/16-recipe-extras.css | a part of a page that is looked up now and then: the heading is the toggle, `Value` says the gist while closed ("411 kcal", a number of entries). Used by the nutrition label, "Wie war's?", the groups of the help page and older days in the news. A link into it opens it and it stays as left for the session (`js/hash-fold.js`); a news spot inside a closed one points at its heading. Never for anything that says something does not suit or was not checked |
 | Fact label | `<FactLabel Title Foot>` (`.fact-label`, `__title`, `__rows`/`__row` or a table, `__value--ok/warn/stop/gap`, `__foot`) in css/fact-label.css | direction D, only for fact boxes: ink border, bold title over an 8px rule, rows split by 1px rules with a 4px first one, tabular numbers. Used by the "Warum?" sheet (`<RecipePeopleLabel>`: one row per person eating along, the marked ingredients or the verdict in its colour; then `<RecipeContentsRows>`: "Allergene" and "Ernährung" of the recipe, whoever eats along, with what a written version adds, `__maybe` for what depends on the product or was not checked, green only when nothing is in it or open) and nutrition. Never on content cards |
 | Nutrition label | `<RecipeNutrition>` (`section.nutri`) holding `<NutritionTable Title>` | after the steps (ADR 0031): folded behind "Nährwerte" with the energy per serving; open, a fact label "Pro Portion" (diary report: "Pro Tag") with the eight values, „davon …“ sub-rows indented in `--color-text-2`, a „vom Tag“ column never coloured, the note on what was counted as the foot. Hidden below 80 % counted lines. Never traffic-light colours |
 | Market section | `<ShopMarketSection>`, `.market-section__head` (`__title` as `headline`, `__count` in `--color-text-2`), `.market-section__off` (css/trip.css) | shopping list with two or more markets on the trip (48b): one section per market above its department headings; a market off the trip says so and offers "Zur Runde hinzufügen" |
@@ -430,7 +430,7 @@ Motion answers something the person just did or where they are going; it never d
   wrong place. The page group never morphs up or down between two differently scrolled
   pages; only the sideways move is animated.
 - **Long pages** put `data-skip-far` on the container of their rows (`li` or `section`): the
-  browser skips style and layout of rows far off screen (`content-visibility`, app.css). The
+  browser skips style and layout of rows far off screen (`content-visibility`, css/base/05-lists.css). The
   container sets `--skip-size` (a typical row height) and, for rows with a shadow or a bleed,
   `--skip-below` and `--skip-side`, because a skipped row is clipped at its edge. The spot
   kept for the way back includes the real row heights.
