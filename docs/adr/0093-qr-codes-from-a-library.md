@@ -1,4 +1,4 @@
-# 0091. QR codes on paper come from a library (QRCoder)
+# 0093. QR codes on paper come from a library (QRCoder)
 
 - Status: accepted
 - Date: 2026-12-24

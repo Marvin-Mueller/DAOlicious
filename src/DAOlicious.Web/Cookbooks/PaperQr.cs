@@ -4,7 +4,7 @@ using QRCoder;
 
 namespace DAOlicious.Web.Cookbooks;
 
-/// <summary>A QR code as one SVG path, so it prints sharp at any size (ADR 0091).</summary>
+/// <summary>A QR code as one SVG path, so it prints sharp at any size (ADR 0093).</summary>
 /// <param name="Side">Modules per side, quiet zone included.</param>
 /// <param name="Path">The dark modules, one unit each.</param>
 public sealed record PaperQr(int Side, string Path)
