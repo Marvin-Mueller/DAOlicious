@@ -125,24 +125,16 @@ public sealed partial class SighiProfileRepository
     private const string DriedFishKey = "getrocknete fische";
 
     /// <summary>
-    /// Whether the fish itself is dried ("getrockneter Kabeljau", "Kabeljau getrocknet"), not what goes with it
-    /// ("Lachs mit getrockneten Tomaten"). A fish the list does not name counts only when nothing else is named.
+    /// The entry for dried fish when the fish itself is dried ("getrockneter Kabeljau", "Kabeljau getrocknet"), not
+    /// what goes with it ("Lachs mit getrockneten Tomaten"); null for any other name or when the list lacks the entry.
     /// </summary>
-    private bool IsDriedFish(string[] words)
+    public HistamineProfile? HistamineOfDriedFish(string canonicalName, Func<string, bool> isFish)
     {
-        for (var i = 0; i < words.Length; i++)
-        {
-            if (Dried().Match(words[i]) is { Success: true } dried)
-            {
-                var fish = dried.Groups["ending"].Success ? i + 1 : i - 1;
-                if (fish >= 0 && fish < words.Length && (words.Length == 2 || ListedFishKey(words[fish]) is not null))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        ArgumentNullException.ThrowIfNull(isFish);
+        var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+        var isDried = Enumerable.Range(0, words.Length).Any(i => Dried().Match(words[i]) is { Success: true } dried
+            && words.ElementAtOrDefault(dried.Groups["ending"].Success ? i + 1 : i - 1) is { } fish && isFish(fish));
+        return isDried && _sighiIndex.TryGetValue(DriedFishKey, out var entry) ? MapHistamine(entry) : null;
     }
 
     /// <summary>Cured fish is listed as salted fish.</summary>
@@ -161,7 +153,7 @@ public sealed partial class SighiProfileRepository
     /// <summary>
     /// Histamine profile of an ingredient that certainly contains fish: fish stock → the broth
     /// entry; preserved products → their generic entry ("Matjes", "Graved Lachs" → salted fish,
-    /// "Fischkonserve" → canned fish); smoked and dried fish → the smoked and the dried entry; otherwise the listed fish in the name, with
+    /// "Fischkonserve" → canned fish); smoked fish → the smoked entry; otherwise the listed fish in the name, with
     /// the cut and plural or linking forms stripped ("Makrelenfilets" → "Makrele") or as what a
     /// dish is made of ("Thonsalat" → "Thunfisch"), the strictest when it names several; otherwise, if
     /// the head is a cut or unknown, the entry for fresh fish from the shop. null when none of
@@ -184,7 +176,6 @@ public sealed partial class SighiProfileRepository
             : PreservedFishKey(name)
                 ?? (CuredFish().IsMatch(name) ? CuredFishKey : null)
                 ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
-                ?? (IsDriedFish(words) ? DriedFishKey : null)
                 ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>()
                     .Concat(FishOfTwoWords(name)).MinBy(k => _sighiIndex[k].ParsedClass)
                 ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);

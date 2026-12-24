@@ -14,7 +14,8 @@ _BRACKET_RE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
 _WORD_RE = re.compile(r"(?<![\w-])[^\W\d_][\w-]*")
 # Words that open what the dish does without or what the food is for: nothing is said of it.
 _NOT_IN_THE_DISH_RE = re.compile(
-    r"(?<![\w-])(?:ohne|statt|anstatt|anstelle|f(?:ü|ue)r|zum?|zur)(?:\s+[\w-]+)?\s+$", re.IGNORECASE
+    r"(?<![\w-])(?:ohne|statt|anstatt|anstelle|f(?:ü|ue)r|zum?|zur)(?:\s+[\w-]+)?\s+$",
+    re.IGNORECASE,
 )
 _CHOICE_RE = re.compile(r"(?<!\w)(?:oder|bzw\.?|beziehungsweise)(?!\w)|/", re.IGNORECASE)
 # Smoke and a cure are said of every fish and meat of a line, whatever is named last ("Lachs mit
@@ -27,6 +28,8 @@ _SAME_FOOD_RE = re.compile(
     r"|(?:aus|vom|von)\s+(?:dem\s+|der\s+)?[\w-]+|in\s+[\w-]+|(?:am|im)\s+[\w-]+))*\s*",
     re.IGNORECASE,
 )
+# Pickled vegetables have rules of their own (``pickled_lines``).
+_PICKLED_RE = re.compile(r"eingelegt", re.IGNORECASE)
 # "ohne" would open what the dish does without, which ends the reading of a note.
 _WITHOUT_PART_RE = re.compile(rf"ohne\s+{_PART}(?!\w)\s*(?:,|und\b)?\s*", re.IGNORECASE)
 # "Wilder Lachs, geräucherte Forelle": inflected in front of a noun, the state is said of that one.
@@ -40,7 +43,7 @@ _OF_THE_NEXT_RE = re.compile(
 def state_to_its_food(text: str) -> str:
     """ "Kartoffeln und Forelle, geräuchert" as "Kartoffeln und Räucherforelle, geräuchert".
 
-    A choice ("Reis oder Lachs, geräuchert") is read by ``kept_choice``, which asks each of its foods.
+    A choice ("Reis oder Lachs, geräuchert") is read by ``kept_choice``, food by food.
     """
     comma = _COMMA_RE.search(text)
     if comma is None or _OF_THE_NEXT_RE.search(text, comma.end()):
@@ -51,6 +54,8 @@ def state_to_its_food(text: str) -> str:
     if _CHOICE_RE.search(front):
         return text
     is_cured = _CURED_RE.search(note) is not None
+    if not is_cured and _PICKLED_RE.search(note):
+        return text
     # From the back, so that a longer name moves no word that is still to be read.
     for word in reversed(list(_WORD_RE.finditer(front))):
         before = front[: word.start()]
