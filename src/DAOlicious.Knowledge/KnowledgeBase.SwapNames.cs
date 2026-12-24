@@ -71,7 +71,15 @@ public sealed partial class KnowledgeBase
         // Without an ending the word in front may be the food: "Schnitzel paniert".
         var inflected = breaded.Groups["ending"].Success;
         var front = (inflected ? Adverb() : LowerCaseAdverb()).Replace(head[..breaded.Index], string.Empty);
-        var bare = (front + head[(breaded.Index + breaded.Length)..].TrimStart()).Trim(' ', ',');
+        // "panierte und frittierte Garnelen" are prawns too.
+        var behind = SecondState().Replace(head[(breaded.Index + breaded.Length)..], string.Empty).Trim(' ', ',');
+        // "Pommes, Paniertes" and "Paniertes und Salat": the word is a food of its own, and nobody knows which.
+        if (inflected && (behind.Length == 0 || JoiningStart().IsMatch(behind)))
+        {
+            return null;
+        }
+
+        var bare = PortionSize().Replace(front + behind, string.Empty).Trim(' ', ',');
         if (bare.Length == 0 || bare.Contains("paniert", StringComparison.OrdinalIgnoreCase) || HoldsGrain(bare, GrainRole.Breading))
         {
             return null;
@@ -97,7 +105,7 @@ public sealed partial class KnowledgeBase
     private SwapName? BakeName(string plain, string line, string starch)
     {
         var nouns = SwapsByNoun.FirstOrDefault(s => s.Plain == plain).Nouns ?? [];
-        var (head, additions) = Parts(line);
+        var (head, additions) = Parts(LeadingCount().Replace(line, string.Empty));
         var tail = TailOf(additions);
         if (nouns.FirstOrDefault(n => head.EndsWith(n, StringComparison.OrdinalIgnoreCase)) is not { } noun
             || JoiningWord().IsMatch(head)
@@ -168,6 +176,20 @@ public sealed partial class KnowledgeBase
 
     [GeneratedRegex(@"(?<!\p{L})(?!(?:und|oder|tiefgekühlt)\s)\p{Ll}+(?<!e[mnrs]?)\s+$", RegexOptions.CultureInvariant)]
     private static partial Regex LowerCaseAdverb();
+
+    [GeneratedRegex(@"^\s*(?:und|oder)\s+(?:frittiert|gebacken|gebraten|vorgebacken|vorgebraten|vorfrittiert|gewürzt|gefüllt|mariniert|tiefgekühlt|gefroren)e[mnrs]?(?=\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SecondState();
+
+    [GeneratedRegex(@"^(?:und|oder)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex JoiningStart();
+
+    /// <summary>"Schnitzel à 150 g" would be a line of its own on the shopping list.</summary>
+    [GeneratedRegex(@",?\s+(?:à|je|ca\.?|etwa)\s.*\d.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PortionSize();
+
+    /// <summary>"Eine Torte" and "Rest Kuchen" say how much, not which one.</summary>
+    [GeneratedRegex(@"^(?:eine?|rest)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeadingCount();
 
     [GeneratedRegex(@"\s?\([^)]*\)?", RegexOptions.CultureInvariant)]
     private static partial Regex Bracket();

@@ -45,6 +45,8 @@ public class SwapNameTests
     [InlineData("Panierte Schnitzel von der Theke", "Glutenfrei panierte Schnitzel", "Schnitzel")]
     [InlineData("Fischstäbchen mit Spinat", "Fischstäbchen mit glutenfreier Panade", "Fischstäbchen")]
     [InlineData("Huhn (frisch)", "Huhn mit glutenfreier Panade", "Huhn")]
+    [InlineData("Panierte und frittierte Garnelen", "Glutenfrei panierte und frittierte Garnelen", "Garnelen")]
+    [InlineData("Schnitzel à 150 g", "Schnitzel mit glutenfreier Panade", "Schnitzel")]
     public void BreadedFood_IsNamed(string line, string german, string food)
     {
         var name = Named(Breaded, line);
@@ -90,6 +92,10 @@ public class SwapNameTests
     /// <summary>A name that holds the grain would contradict "glutenfrei"; a bare or joined one adds nothing to buy.</summary>
     [Theory]
     [InlineData(Breaded, "Paniertes")]
+    [InlineData(Breaded, "Pommes, Paniertes")]
+    [InlineData(Breaded, "Paniertes und Salat")]
+    [InlineData(Breaded, "Salat, was Paniertes")]
+    [InlineData(Breaded, "Reis, 1 Pck. paniertes")]
     [InlineData(Breaded, "Salat mit panierten Hähnchenstreifen")]
     [InlineData(Breaded, "Reis mit panierten Schnitzeln")]
     [InlineData(Breaded, "Salat mit Schnitzel, paniert")]
@@ -103,6 +109,8 @@ public class SwapNameTests
     [InlineData(Breaded, "Mehlpanierte Schnitzel")]
     [InlineData(Breaded, "Schnitzel und Kartoffeln")]
     [InlineData(Cake, "Kuchen")]
+    [InlineData(Cake, "Rest Kuchen")]
+    [InlineData("Glutenfreie Torte", "Eine Torte")]
     [InlineData(Cake, "Für die Gäste Kuchen")]
     [InlineData(Cake, "Kuchen ohne Ei")]
     [InlineData(Cake, "Kuchen vom Blech")]
