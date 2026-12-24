@@ -3249,7 +3249,7 @@
     { "key": "fruchtessig", "match": "prefix" },
     { "key": "obstessig",   "match": "prefix" },
     { "key": "beerenauslese", "match": "part", "note": "Wine of selected grapes, not checked further", "allergensOpen": true },
-    { "key": "goji beeren", "match": "word", "note": "Nightshade family, not checked further", "allergensOpen": true },
+    { "key": "goji beeren", "match": "word",   "contains": ["Nightshades"] },
     { "key": "wacholder beeren", "match": "word", "allergensOpen": true },
     { "key": "acai beeren", "match": "word", "allergensOpen": true },
     // Mixed fruit names no fruit: banana and kiwi are common in it. Nothing else is known about it.

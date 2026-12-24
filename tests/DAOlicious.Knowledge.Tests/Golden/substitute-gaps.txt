@@ -402,10 +402,8 @@ Alcohol cognac
 Alcohol cremant
 Alcohol eierlikoer
 Alcohol ethanol
-Alcohol fruchtbrand
 Alcohol gin
 Alcohol grappa
-Alcohol himbeergeist
 Alcohol kirsch
 Alcohol kirschbrand
 Alcohol kirschgeist
@@ -420,10 +418,7 @@ Alcohol martini
 Alcohol met
 Alcohol mirin
 Alcohol obstbrand
-Alcohol obstgeist
 Alcohol obstler
-Alcohol obstschnaps
-Alcohol obstwasser
 Alcohol ouzo
 Alcohol pastis
 Alcohol pflaumenbrand
@@ -454,6 +449,11 @@ Alcohol zwetschenwasser
 Alcohol zwetschgenbrand
 Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
+Alcohol fruchtbrand
+Alcohol himbeergeist
+Alcohol obstgeist
+Alcohol obstschnaps
+Alcohol obstwasser
 
 ## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
 Almond amaretti
@@ -501,8 +501,6 @@ BirchPollenFoods aprikosen getrocknet
 BirchPollenFoods backpflaume
 BirchPollenFoods butterbirne
 BirchPollenFoods doerrpflaume
-BirchPollenFoods donut pfirsich
-BirchPollenFoods donutpfirsich
 BirchPollenFoods edamame
 BirchPollenFoods eierpflaume
 BirchPollenFoods getrocknete aprikose
@@ -510,20 +508,14 @@ BirchPollenFoods getrocknete pflaume
 BirchPollenFoods getrocknete pflaumen
 BirchPollenFoods golden delicious
 BirchPollenFoods karotte
-BirchPollenFoods kernobst
 BirchPollenFoods mehlbirne
 BirchPollenFoods mehlbirnen
-BirchPollenFoods mirabelle
 BirchPollenFoods mirepoix
 BirchPollenFoods moehre
 BirchPollenFoods mohrruebe
-BirchPollenFoods nashi
 BirchPollenFoods ochsenherz karotte
 BirchPollenFoods ochsenherzkarotte
 BirchPollenFoods pflaumen getrocknet
-BirchPollenFoods reineclaude
-BirchPollenFoods reneklode
-BirchPollenFoods ringlotte
 BirchPollenFoods ruebli
 BirchPollenFoods rueebli
 BirchPollenFoods schattenmorelle
@@ -534,18 +526,17 @@ BirchPollenFoods sojadrink
 BirchPollenFoods sojafleisch
 BirchPollenFoods sojagranulat
 BirchPollenFoods sojahack
+BirchPollenFoods sojaprotein
 BirchPollenFoods sojajoghurt
 BirchPollenFoods sojamehl
 BirchPollenFoods sojamilch
 BirchPollenFoods sojaobers
-BirchPollenFoods sojaprotein
 BirchPollenFoods sojasahne
 BirchPollenFoods sojaschnetzel
 BirchPollenFoods sojawuerstchen
 BirchPollenFoods sojawurst
 BirchPollenFoods speckbirne
 BirchPollenFoods speckbirnen
-BirchPollenFoods steinobst
 BirchPollenFoods tofu
 BirchPollenFoods tofuhack
 BirchPollenFoods tofuschnitzel
@@ -555,6 +546,15 @@ BirchPollenFoods trockenaprikose
 BirchPollenFoods trockenpflaume
 BirchPollenFoods weichsel
 BirchPollenFoods zwetsch
+BirchPollenFoods donut pfirsich
+BirchPollenFoods donutpfirsich
+BirchPollenFoods kernobst
+BirchPollenFoods mirabelle
+BirchPollenFoods nashi
+BirchPollenFoods reineclaude
+BirchPollenFoods reneklode
+BirchPollenFoods ringlotte
+BirchPollenFoods steinobst
 
 ## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
 BrazilNut paranussmilch
@@ -941,7 +941,6 @@ Fructose apfel schnecke
 Fructose apfeldicksaft
 Fructose apfelschnecke
 Fructose bernerleckerli
-Fructose birn
 Fructose birne
 Fructose birnel
 Fructose birnendicksaft
@@ -956,31 +955,19 @@ Fructose golden delicious
 Fructose haselnussleckerli
 Fructose honigkuchen
 Fructose honigleckerli
-Fructose hutzel
-Fructose kernobst
-Fructose kletzen
 Fructose korinthe
 Fructose leckerli
-Fructose maeusespeck
 Fructose mango
-Fructose marshmallow
-Fructose marshmallow creme
-Fructose marshmallow fluff
-Fructose marshmallowcreme
-Fructose marshmallowfluff
-Fructose marshmellow
 Fructose mehlbirne
 Fructose mehlbirnen
-Fructose nashi
-Fructose panettone
 Fructose rosine
 Fructose rosinen schnecke
 Fructose rosinenschnecke
 Fructose schattenmorelle
 Fructose spargel
+Fructose stangenspargel
 Fructose speckbirne
 Fructose speckbirnen
-Fructose stangenspargel
 Fructose studentenfutter
 Fructose suessmost
 Fructose sultanine
@@ -989,6 +976,19 @@ Fructose trockenfruecht
 Fructose trockenobst
 Fructose wassermelone
 Fructose weichsel
+Fructose panettone
+Fructose maeusespeck
+Fructose marshmallow
+Fructose marshmallow creme
+Fructose marshmallow fluff
+Fructose marshmallowcreme
+Fructose marshmallowfluff
+Fructose marshmellow
+Fructose birn
+Fructose hutzel
+Fructose kernobst
+Fructose kletzen
+Fructose nashi
 
 ## open: No substitute fixes Gluten for these entries yet.
 Gluten apfel schnecke
@@ -2378,18 +2378,16 @@ Nickel smarties
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
-Nightshades andenbeere
-Nightshades apfelpaprika
 Nightshades baba ganouj
 Nightshades baba ganoush
 Nightshades baba ghanouj
 Nightshades baba ghanoush
 Nightshades babaganoush
+Nightshades andenbeere
 Nightshades bananenchili
 Nightshades bananenpaprika
 Nightshades bananenpeperoni
 Nightshades bananenpfefferoni
-Nightshades baumtomate
 Nightshades bocksdorn
 Nightshades caviar de poivron
 Nightshades caviar de tomate
@@ -2424,7 +2422,6 @@ Nightshades peperoncin
 Nightshades peperoni
 Nightshades pfefferoni
 Nightshades pfefferschote
-Nightshades pfirsichpaprika
 Nightshades pflaumentomate
 Nightshades physalis
 Nightshades pico de gallo
@@ -2436,8 +2433,6 @@ Nightshades pommes
 Nightshades pomodor
 Nightshades pul biber
 Nightshades pulbiber
-Nightshades reibe kuchen
-Nightshades reibekuchen
 Nightshades roesti
 Nightshades rosenscharf
 Nightshades sambal
@@ -2445,14 +2440,20 @@ Nightshades sriracha
 Nightshades tabasco
 Nightshades tamarillo
 Nightshades tomatenmark
-Nightshades tomatenpaprika
 Nightshades tomatillo
-Nightshades tonkatsu dip
+Nightshades reibe kuchen
+Nightshades reibekuchen
 Nightshades tonkatsu sauce
 Nightshades tonkatsu sosse
-Nightshades tonkatsudip
 Nightshades tonkatsusauce
 Nightshades tonkatsusosse
+Nightshades tonkatsu dip
+Nightshades tonkatsudip
+Nightshades apfelpaprika
+Nightshades baumtomate
+Nightshades pfirsichpaprika
+Nightshades tomatenpaprika
+Nightshades goji beeren
 
 ## open: No substitute fixes Pea for these entries yet (another pulse would often do).
 Pea erbse
@@ -2651,45 +2652,33 @@ Sorbitol beeren mischung
 Sorbitol beeren mix
 Sorbitol beerenmischung
 Sorbitol beerenmix
-Sorbitol birn
 Sorbitol birne
 Sorbitol birnel
 Sorbitol birnendicksaft
 Sorbitol brombeere
 Sorbitol butterbirne
 Sorbitol doerrpflaume
-Sorbitol donut pfirsich
-Sorbitol donutpfirsich
 Sorbitol eierpflaume
 Sorbitol gemischte beeren
-Sorbitol getrocknete aprikose
-Sorbitol getrocknete pflaume
-Sorbitol getrocknete pflaumen
 Sorbitol glucitol
 Sorbitol golden delicious
 Sorbitol guacamol
 Sorbitol guacamole
-Sorbitol hutzel
-Sorbitol kernobst
-Sorbitol kletzen
+Sorbitol getrocknete aprikose
+Sorbitol getrocknete pflaume
+Sorbitol getrocknete pflaumen
 Sorbitol marille
 Sorbitol mehlbirne
 Sorbitol mehlbirnen
-Sorbitol mirabelle
-Sorbitol nashi
 Sorbitol nektarine
 Sorbitol pfirsich
 Sorbitol pflaume
 Sorbitol pflaumen getrocknet
-Sorbitol reineclaude
-Sorbitol reneklode
-Sorbitol ringlotte
 Sorbitol schattenmorelle
 Sorbitol softaprikose
 Sorbitol sorbit
 Sorbitol speckbirne
 Sorbitol speckbirnen
-Sorbitol steinobst
 Sorbitol suessmost
 Sorbitol trockenaprikose
 Sorbitol trockenfruecht
@@ -2697,6 +2686,18 @@ Sorbitol trockenobst
 Sorbitol trockenpflaume
 Sorbitol weichsel
 Sorbitol zwetsch
+Sorbitol donut pfirsich
+Sorbitol donutpfirsich
+Sorbitol birn
+Sorbitol hutzel
+Sorbitol kernobst
+Sorbitol kletzen
+Sorbitol mirabelle
+Sorbitol nashi
+Sorbitol reineclaude
+Sorbitol reneklode
+Sorbitol ringlotte
+Sorbitol steinobst
 
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
 Soy edamame
@@ -2906,20 +2907,17 @@ LtpFoods apfeldicksaft
 LtpFoods apfelschnecke
 LtpFoods aprikose
 LtpFoods aprikosen getrocknet
-LtpFoods aronia
 LtpFoods backpflaume
 LtpFoods beeren mischung
 LtpFoods beeren mix
 LtpFoods beerenmischung
 LtpFoods beerenmix
-LtpFoods birn
 LtpFoods birne
 LtpFoods birnel
 LtpFoods birnendicksaft
 LtpFoods brombeere
 LtpFoods butterbirne
 LtpFoods caviar de tomate
-LtpFoods cidre
 LtpFoods datteltomate
 LtpFoods doerrpflaume
 LtpFoods donut pfirsich
@@ -2934,17 +2932,11 @@ LtpFoods getrocknete pflaumen
 LtpFoods golden delicious
 LtpFoods hagebutte
 LtpFoods himbeer
-LtpFoods hutzel
-LtpFoods kernobst
 LtpFoods ketchup
 LtpFoods kirschtomate
-LtpFoods kletzen
 LtpFoods marille
 LtpFoods mehlbirne
 LtpFoods mehlbirnen
-LtpFoods mirabelle
-LtpFoods mispel
-LtpFoods nashi
 LtpFoods nektarine
 LtpFoods peperonata
 LtpFoods pfirsich
@@ -2954,14 +2946,10 @@ LtpFoods pflaumentomate
 LtpFoods pico de gallo
 LtpFoods pomodor
 LtpFoods quitte
-LtpFoods reineclaude
-LtpFoods reneklode
-LtpFoods ringlotte
 LtpFoods schattenmorelle
 LtpFoods softaprikose
 LtpFoods speckbirne
 LtpFoods speckbirnen
-LtpFoods steinobst
 LtpFoods suessmost
 LtpFoods tomatenmark
 LtpFoods tonkatsu dip
@@ -2974,3 +2962,16 @@ LtpFoods trockenaprikose
 LtpFoods trockenpflaume
 LtpFoods weichsel
 LtpFoods zwetsch
+LtpFoods aronia
+LtpFoods birn
+LtpFoods cidre
+LtpFoods hutzel
+LtpFoods kernobst
+LtpFoods kletzen
+LtpFoods mirabelle
+LtpFoods mispel
+LtpFoods nashi
+LtpFoods reineclaude
+LtpFoods reneklode
+LtpFoods ringlotte
+LtpFoods steinobst
