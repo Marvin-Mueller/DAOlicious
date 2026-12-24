@@ -203,22 +203,29 @@ public sealed partial class TraitMatcher
     /// </summary>
     private static bool CannotBeOfGrain(string before, int offset, List<(TraitEntry Entry, int End)> found)
     {
+        var end = offset + Fold(before).TrimEnd().Length;
+        return CannotBeOfGrain(before, folded => found.Exists(f => end - f.End is var ending
+            && ending >= 0 && ending < folded.Length && FoodEndings.Contains(folded[^ending..], StringComparer.Ordinal)
+            && IsPlainFood(f.Entry)));
+    }
+
+    private static bool CannotBeOfGrain(string before, Predicate<string> isPlainFood)
+    {
         var word = LastWordRegex().Match(before).Value;
         var folded = Fold(word);
-        var end = offset + Fold(before).TrimEnd().Length;
         return IsDoughPart(before)
             || (!AlsoOfGrainRegex().IsMatch(folded)
-                && (PlainFoodRegex().IsMatch(folded) || AllergenFreeFoods.Embedded.Contains(word) || found.Exists(IsPlainFood)));
-
-        bool IsPlainFood((TraitEntry Entry, int End) f)
-        {
-            var ending = end - f.End;
-            return ending >= 0 && ending < folded.Length && FoodEndings.Contains(folded[^ending..], StringComparer.Ordinal)
-                && f.Entry is { MeatForm: false, Bake: false }
-                && (f.Entry.Contains | f.Entry.MayContain) is var traits
-                && traits != FoodTraits.None && !traits.HasFlag(FoodTraits.Gluten);
-        }
+                && (PlainFoodRegex().IsMatch(folded) || AllergenFreeFoods.Embedded.Contains(word) || isPlainFood(folded)));
     }
+
+    /// <summary>The same for a food in front of "aus" that stands in no bake ("<b>Bratlinge</b> aus Dinkel").</summary>
+    internal bool CanBeMadeOfGrain(string food) =>
+        !CannotBeOfGrain(food, word => Match(word).HeadEntries.Any(IsPlainFood));
+
+    private static bool IsPlainFood(TraitEntry entry) =>
+        entry is { MeatForm: false, Bake: false }
+        && (entry.Contains | entry.MayContain) is var traits
+        && traits != FoodTraits.None && !traits.HasFlag(FoodTraits.Gluten);
 
     private static readonly string[] FoodEndings = ["", "n", "s", "e", "en", "er", "es"];
 
