@@ -1,31 +1,17 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
-@inject DraftReading Reading
-@inject DraftStore Drafts
 @* "Verträgliche Version entwerfen" for a missed dish (docs/features/bring-back.md): in the recipe
    list when a dish is searched and nothing fits, and on a recipe that does not suit. Only with a
    Claude key and only for a party that avoids something; the draft is checked before it is saved. *@
-@if (Reading.Enabled && ComebackDish.CleanDish(Dish) is { Length: > 2 } dish && LeftoverDraftRequest.AvoidOf(Audience.Settings).Count > 0)
+@if (ComebackDish.CleanDish(Dish) is { Length: > 2 } dish && LeftoverDraftRequest.AvoidOf(Audience.Settings).Count > 0)
 {
-    var used = Drafts.GeneratedToday();
-    @if (used >= DraftStore.MaxGeneratedPerDay)
-    {
-        <p class="leftover-draft__hint">@T["Home.Generate.Limit", used]</p>
-    }
-    else
-    {
-        <form method="post" action="@ComebackEndpoints.StartPath" class="@(RecipeId is null ? "leftover-draft" : "leftover-draft section")" data-comeback-offer data-enhance>
-            <AntiforgeryToken />
-            <input type="hidden" name="back" value="@Back" />
-            <input type="hidden" name="dish" value="@dish" />
-            @if (RecipeId is not null)
-            {
-                <input type="hidden" name="recipeId" value="@RecipeId" />
-            }
-            <button type="submit" class="btn @(RecipeId is null ? "btn--primary" : "btn--secondary")"><Icon Name="pencil" />@T["Comeback.Offer"]</button>
-            <p class="leftover-draft__hint">@T["Home.Generate.Hint"]</p>
-        </form>
-    }
+    <GeneratedDraftForm Action="@ComebackEndpoints.StartPath" Back="@Back" Label="@T["Comeback.Offer"]" Section="@(RecipeId is not null)" data-comeback-offer>
+        <input type="hidden" name="dish" value="@dish" />
+        @if (RecipeId is not null)
+        {
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+        }
+    </GeneratedDraftForm>
 }
 
 @code {

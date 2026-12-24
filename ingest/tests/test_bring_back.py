@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from daolicious_ingest import bring_back, extract_draft
+from daolicious_ingest import bring_back, dish_draft
 from daolicious_ingest.extract_draft import DraftError, extract
 from daolicious_ingest.score_bridge import ScoreBridgeError
 
@@ -56,7 +56,7 @@ def _folder(tmp_path: Path, **request: Any) -> Path:
 
 def _rating(monkeypatch: pytest.MonkeyPatch, *flags: list[dict[str, Any]]) -> None:
     rounds = iter(flags)
-    monkeypatch.setattr(extract_draft, "_rate_draft", lambda _: {"flags": next(rounds)})
+    monkeypatch.setattr(dish_draft, "rate_draft", lambda _: {"flags": next(rounds)})
 
 
 def test_a_fitting_draft_takes_one_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -98,7 +98,7 @@ def test_the_first_draft_stands_when_the_rating_fails(
     def broken(_: dict[str, Any]) -> dict[str, Any]:
         raise ScoreBridgeError("no CLI")
 
-    monkeypatch.setattr(extract_draft, "_rate_draft", broken)
+    monkeypatch.setattr(dish_draft, "rate_draft", broken)
     draft = extract(_folder(tmp_path, dish="Lasagne", avoid=["lactose"]), client=Answers(LASAGNE))
     assert draft["title"] == "Lasagne"
 

@@ -31,11 +31,11 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.generate_draft import (
-    DEFAULT_SERVINGS,
     MAX_AVOID,
-    MAX_SERVINGS,
     GenerateError,
     allowed_keys,
+    allowed_servings,
+    read_object,
     restriction,
 )
 
@@ -118,24 +118,17 @@ def _feedback(value: Any) -> dict[str, Any]:  # noqa: ANN401 -- JSON value
 
 def read_request(path: Path) -> dict[str, Any]:
     """Read and clean ``generate.json``; drops anything that is not an allowed key or text."""
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise GenerateError(str(exc)) from exc
-    if not isinstance(data, dict):
-        raise GenerateError("not an object")
+    data = read_object(path)
     dish = _text(data.get("dish"), MAX_DISH_CHARS)
     if not dish:
         raise GenerateError("no dish")
-    asked = data.get("servings")
-    fits = isinstance(asked, int) and not isinstance(asked, bool) and 1 <= asked <= MAX_SERVINGS
     given = data.get("previous")
     previous = given if isinstance(given, dict) else {}
     earlier = data.get("earlier")
     return {
         "dish": dish,
         "avoid": allowed_keys(data.get("avoid"))[:MAX_AVOID],
-        "servings": asked if fits else DEFAULT_SERVINGS,
+        "servings": allowed_servings(data.get("servings")),
         "like": _lines(data.get("like")),
         "previous": {
             "title": _text(previous.get("title"), MAX_DISH_CHARS),

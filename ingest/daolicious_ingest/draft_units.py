@@ -101,7 +101,8 @@ def reconvert(
     no source lines to start from).
     """
     # Imported here: extract_draft imports this module.
-    from daolicious_ingest.extract_draft import DraftError, ask_claude  # noqa: PLC0415
+    from daolicious_ingest.draft_error import DraftError  # noqa: PLC0415
+    from daolicious_ingest.extract_draft import ask_claude  # noqa: PLC0415
 
     (draft_dir / REQUEST_FILE).unlink(missing_ok=True)
     path = draft_dir / "draft.json"

@@ -39,18 +39,16 @@ import io
 import json
 import os
 import sys
-import time
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from daolicious_ingest import bring_back, draft_units, generate_draft
+from daolicious_ingest import bring_back, dish_draft, draft_units, generate_draft
+from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
 from daolicious_ingest.logs import get_logger
-from daolicious_ingest.recipe_build import build_recipe_dict
-from daolicious_ingest.score_bridge import ScoreBridgeError, score_recipe
 from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.social_caption import (
     SocialPost,
@@ -67,9 +65,6 @@ MAX_IMAGE_EDGE = 1568  # Claude's sweet spot: larger images only cost more token
 MAX_TEXT_CHARS = 20_000
 _API_IMAGE_LIMIT = 5 * 1024 * 1024
 _REQUEST_TIMEOUT_S = 90.0
-#: A dish draft is corrected only when the first answer came this fast: both requests
-#: have to fit into the web app's time limit for the job (``ExtractTimeoutSeconds``).
-_REVISE_WITHIN_S = 60.0
 
 _IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
                 ".webp": "image/webp", ".gif": "image/gif", ".heic": "image/heic"}  # fmt: skip
@@ -131,27 +126,6 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
     ],
     "additionalProperties": False,
 }
-
-
-_DISH_SCHEMA: dict[str, Any] = {
-    **_OUTPUT_SCHEMA,
-    "properties": {
-        **_OUTPUT_SCHEMA["properties"],
-        "changes": {"type": "array", "items": {"type": "string"}},
-    },
-    "required": [*_OUTPUT_SCHEMA["required"], "changes"],
-}
-
-
-class DraftError(Exception):
-    """A failure the web app explains with a sentence (``code``)."""
-
-    def __init__(self, code: str, detail: str = "") -> None:
-        super().__init__(detail or code)
-        self.code = code
-
-
-# --- Inputs -------------------------------------------------------------------
 
 
 def shrink_image(data: bytes) -> tuple[bytes, str]:
@@ -370,48 +344,19 @@ def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # no
 
 
 def _bring_back(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client
-    """A missed dish: one request, and a second one when the rating finds clashing lines."""
-    try:
-        request = bring_back.read_request(draft_dir / "generate.json")
-    except generate_draft.GenerateError as exc:
-        raise DraftError("no_version", str(exc)) from exc
+    """A missed dish: drafted and, where the rating finds clashing lines, corrected once."""
+    request = dish_draft.read_request(draft_dir / "generate.json")
     if client is None:
         raise DraftError("llm_off")
+    schema = dish_draft.with_changes(_OUTPUT_SCHEMA)
 
     def ask(prompt: str) -> dict[str, Any]:
         content = [{"type": "text", "text": prompt}]
-        answer = ask_claude(
-            client, model, content, system=bring_back.SYSTEM_PROMPT, schema=_DISH_SCHEMA
-        )
-        servings = answer.get("servings") or request["servings"]
-        try:
-            draft = to_draft({**answer, "servings": servings}, "generated", None)
-        except DraftError as exc:
-            raise DraftError("no_version") from exc
-        return {**draft, "changes": bring_back.change_lines(answer)}
+        return ask_claude(client, model, content, system=bring_back.SYSTEM_PROMPT, schema=schema)
 
-    started = time.monotonic()
-    draft = ask(bring_back.build_prompt(request))
-    if request["avoid"] and time.monotonic() - started < _REVISE_WITHIN_S:
-        try:
-            draft = bring_back.improve(request, draft, _rate_draft, ask)
-        except (DraftError, ScoreBridgeError, OSError, ValueError) as exc:
-            # The first draft stands: the person checks it, and saving rates it anyway.
-            _log.warning("Draft not corrected: %s", exc)
+    draft = dish_draft.draft_dish(request, ask, lambda answer: to_draft(answer, "generated", None))
     _write(draft_dir, draft)
     return draft
-
-
-def _rate_draft(draft: dict[str, Any]) -> dict[str, Any]:
-    """The stored flags the draft would get (heuristic roles, nothing is written)."""
-    raw = {
-        "title": draft["title"],
-        "source_url": "manual",
-        "ingredients": draft["ingredients"],
-        "instructions": draft["instructions"],
-        "servings": draft["servings"],
-    }
-    return score_recipe(build_recipe_dict("manual", "draft", raw, None, None))
 
 
 def _write(draft_dir: Path, draft: dict[str, Any]) -> None:
