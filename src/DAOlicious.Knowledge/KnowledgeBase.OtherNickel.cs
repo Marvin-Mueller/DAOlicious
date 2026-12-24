@@ -29,15 +29,15 @@ public sealed partial class KnowledgeBase
         }
 
         var isChocolate = swap.ToCanonical == "weisse schokolade";
-        var rest = isChocolate ? WithoutCocoaContent(text) : text;
+        var (rest, hasCocoaBeside) = isChocolate ? WithoutCocoaContent(text) : (text, false);
         if (rest != text)
         {
             var remaining = traits.Match(rest).EntriesInLine;
             _ = others.RemoveAll(e => !remaining.Contains(e));
         }
 
-        var parts = PartSeparatorRegex().Split(rest).Select(p => traits.Match(p).EntriesInLine).ToList();
-        return others.TrueForAll(e => (IsSameFood(e, source) || (isChocolate && e.Key == "kakao")) && parts.Exists(p => p.Contains(e))
+        var parts = PartsOf(rest, source, swap).Select(p => traits.Match(p).EntriesInLine).ToList();
+        return !hasCocoaBeside && others.TrueForAll(e => (IsSameFood(e, source) || (isChocolate && e.Key == "kakao")) && parts.Exists(p => p.Contains(e))
                 && parts.TrueForAll(p => !p.Contains(e) || p.Any(own => own.Key == source.Key)))
             ? swap
             : swap with { FixesTraits = swap.FixesTraits & ~FoodTraits.Nickel };
@@ -69,15 +69,4 @@ public sealed partial class KnowledgeBase
         entry.Contains.HasFlag(FoodTraits.Buckwheat)
         || entry.Key.StartsWith("hafer", StringComparison.Ordinal)
         || entry.Key.StartsWith("hirse", StringComparison.Ordinal);
-
-    /// <summary>
-    /// What stands between two foods. Inside brackets nothing does, they list what one food is made of
-    /// ("Sojasauce (aus Weizen und Sojabohnen)"), unless they open with another food ("Hirse (mit Linsen)").
-    /// A comma does not either when a description follows ("Soba, aus Buchweizen", "Buchweizenmehl, Vollkorn").
-    /// </summary>
-    [GeneratedRegex("""
-        (?:\b(?:mit|und|sowie|samt|plus|oder|in|auf)\b | [+&/] | \s[-\u2013]\s | [,;](?!\s*(?:aus\b|vollkorn\s*(?:$|[,;]))))(?![^()]*\))
-        | (?<=\(\s*)(?:(?:mit|und|sowie|samt|plus|oder|in|auf)\b|[+&/])
-        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
-    private static partial Regex PartSeparatorRegex();
 }

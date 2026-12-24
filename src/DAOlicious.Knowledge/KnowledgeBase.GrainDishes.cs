@@ -81,14 +81,15 @@ public sealed partial class KnowledgeBase
     private static partial Regex SuspendedForm();
 
     [GeneratedRegex(
-        "^(?:und|oder|sowie|bzw|ca|circa|etwa|evtl|ggf|mit|ohne|samt|plus|statt|für|zum|zur|als|aus|von|vom|im|in|nach|je|z|unter|über|bei|auf)\\.?$",
+        "^(?:und|oder|sowie|bzw|beziehungsweise|wahlweise|alternativ|ca|circa|etwa|evtl|ggf|mit|ohne|samt|plus|dazu|statt|für|zum|zur|als|aus|von|vom|im|in|an|am"
+        + "|nach|gemä(?:ss|ß)|laut|wie|je|pro|z|unter|über|bei|auf|bis|inkl|inklusive|eine?[nmrs]?|zwei|drei|vier|fünf|sechs|halbe?[nrs]?)\\.?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndsTheName();
 
     /// <summary>What the grain itself is sold as, and where it comes from.</summary>
     [GeneratedRegex("""
         (?:^|vollkorn)(?:korns?|körnern?|koernern?|kerne?n?|saat|grütze|gruetze|schrot|flocken?|mehl|grie(?:ss|ß)|kleie|keime|keimlinge|sprossen)$
-        | ^(?:s|hirse|buchweizen|vollkorn|bio|natur|demeter|qualität|rest|reste|packung|(?:koch)?beutel|kasc?ha|trocken|ganz\p{L}*|roh\p{L}*|pur|gar|hell\p{L}*|dunkel|braun\p{L}*)$
+        | ^(?:s|\p{L}*hirse|buchweizen|vollkorn|instant|express|parboiled|\p{L}+frei(?:e[nrs]?)?|bio|natur|demeter|qualität|rest|reste|packung|(?:koch)?beutel|kasc?ha|trocken|ganz\p{L}*|roh\p{L}*|pur|gar|hell\p{L}*|dunkel|braun\p{L}*)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex FormOfTheGrain();
 
@@ -100,7 +101,7 @@ public sealed partial class KnowledgeBase
         (?:bratlinge?n?|br(?:ei|eie|ote?|ötchen|oetchen|ötli|oetli)|nudeln?|pasta|teigwaren|spaghetti|penne|spätzle|gnocchi|porridge|müe?sli|granola|riegel
         |pfannkuchen|kuchen|pancakes?|cr[eê]pes?|galettes?|blinis?|waffeln?|omelette?|burger|patt(?:y|ies)|buletten?|frikadellen?|laibchen|küchle|tätschli|plätzchen
         |bällchen|puffer|taler|nuggets|schnitzel|medaillons|falafel|knödel|klö(?:ss|ß)e|nocken|salate?|suppe|eintopf|auflauf|gratin|risotto|pfanne|bowl
-        |cracker|knäcke|zwieback|fladen|tortillas?|wraps?|kekse?|guetzli|grissini|toast|baguette|pizza|pizzab(?:o|ö)den|quiche|strudel|chips|pudding|dessert|teig)
+        |k(?:ö|oe)fte|(?:hack)?braten|taboul[eé]h?|tabb?oul[eé]h?|cracker|knäcke|zwieback|fladen|tortillas?|wraps?|kekse?|guetzli|grissini|toast|baguette|pizza|pizzab(?:o|ö)den|quiche|strudel|chips|pudding|dessert|teig)
         (?:\s*\(|\s+(?:mit|aus|von|auf\s+basis)\b|\s(?=hirse|buchweizen|kasc?ha))[^\d;)]*?(?:hirse|buchweizen|kasc?ha)
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex MadeWithGrain();

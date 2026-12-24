@@ -9,17 +9,73 @@ public sealed partial class KnowledgeBase
     /// White chocolate replaces the cocoa of the chocolate, but leaves the cocoa powder of "Schokolade und
     /// 1 EL Kakao (100 %)" in the dish. When in doubt the cocoa is a food of its own: a missing swap is the strict side.
     /// </summary>
-    private static string WithoutCocoaContent(string text) =>
-        CocoaContentRegex().Replace(text, m => m.Groups["share"].Success || IsContentOfAChocolate(text, m) ? " " : m.Value);
-
-    private static bool IsContentOfAChocolate(string text, Match cocoa)
+    private static (string Text, bool HasCocoaBeside) WithoutCocoaContent(string text)
     {
-        var before = text[..cocoa.Index];
-        return (OpenBracket().Match(before) is { Success: true } bracket && !JoinedCocoa().IsMatch(bracket.Groups["inside"].Value))
-            || (ChocolateWord().Matches(before) is { Count: > 0 } chocolates
-                ? !JoinedCocoa().IsMatch(BracketRegex().Replace(before[(chocolates[^1].Index + chocolates[^1].Length)..], " "))
-                : ChocolateNext().IsMatch(text[(cocoa.Index + cocoa.Length)..]));
+        var hasCocoaBeside = false;
+        var shareEnd = -1;
+        var rest = CocoaContentRegex().Replace(text, cocoa =>
+        {
+            var chocolate = ChocolateWord().Matches(text[..cocoa.Index]).LastOrDefault();
+            var from = chocolate is null ? -1 : chocolate.Index + chocolate.Length;
+
+            // One chocolate has one cocoa content, so a second share is another cocoa.
+            var isContent = cocoa.Groups["share"].Success
+                || (!HasAmountBehind(text, cocoa) && !IsPureCocoa(text, cocoa)
+                    && ((from >= 0 && shareEnd < from && IsAboutTheChocolate(text[from..cocoa.Index])) || IsInFrontOfAChocolate(text, cocoa)));
+            hasCocoaBeside |= !isContent;
+            shareEnd = isContent ? cocoa.Index + cocoa.Length : shareEnd;
+            return isContent ? " " : cocoa.Value;
+        });
+        return (rest, hasCocoaBeside);
     }
+
+    /// <summary>
+    /// Whether only the chocolate and its content can stand in the text between the two. Every piece behind a
+    /// comma has to be a known word about them, because any other may be a food ("Schokolade, <b>Zucker</b>, Kakao 70 %").
+    /// </summary>
+    private static bool IsAboutTheChocolate(string between)
+    {
+        var pieces = PieceSeparator().Split(LineBracketRegex().Replace(between, m => m.Value.EndsWith(')') ? " " : m.Value));
+        var ownPiece = RangeStart().Replace(pieces[0], " ");
+        return !JoiningCocoa().IsMatch(ownPiece)
+            && (pieces.Length == 1
+                ? !AmountRegex().IsMatch(ownPiece)
+                : LeadIn().IsMatch(pieces[^1]) && pieces[1..^1].All(SaysNoFood));
+    }
+
+    /// <summary>"gehackt", "100 g" and "z. B. Muster" between the chocolate and its content.</summary>
+    private static bool SaysNoFood(string piece) =>
+#pragma warning disable CA1308 // the preparation words are lower case by design
+        AmountOnly().IsMatch(piece) || PreparationWords.Split(piece.ToLowerInvariant()).Food.Length == 0;
+#pragma warning restore CA1308
+
+    /// <summary>"70 % Kakao <b>Edelbitter-Schokolade</b>", but not "1 EL Kakao (70 %) Schokolade".</summary>
+    private static bool IsInFrontOfAChocolate(string text, Match cocoa) =>
+        ChocolateNext().IsMatch(text[(cocoa.Index + cocoa.Length)..])
+        && (char.IsDigit(cocoa.Value[0]) || !AmountRegex().IsMatch(PieceSeparator().Split(text[..cocoa.Index])[^1]));
+
+    /// <summary>"Kakao 70 %, <b>20 g</b>" in one bracket, "Kakao (70 %) <b>2 EL</b>": what has an amount is a food.</summary>
+    private static bool HasAmountBehind(string text, Match cocoa)
+    {
+        var behind = text[(cocoa.Index + cocoa.Length)..];
+        if (cocoa.Value.Contains('(', StringComparison.Ordinal))
+        {
+            var close = behind.IndexOf(')', StringComparison.Ordinal);
+            if (close >= 0 && AmountRegex().IsMatch(behind[..close]))
+            {
+                return true;
+            }
+
+            behind = behind[(close + 1)..];
+        }
+
+        return AmountRegex().IsMatch(UntilNextFood().Match(behind).Value);
+    }
+
+    /// <summary>Cocoa powder is sold as "Kakao (100 %)"; behind a comma "100 % Kakao" can be it too.</summary>
+    private static bool IsPureCocoa(string text, Match cocoa) =>
+        PureShare().IsMatch(cocoa.Value)
+        && (!char.IsDigit(cocoa.Value[0]) || text[..cocoa.Index].TrimEnd().EndsWith(','));
 
     /// <summary>
     /// "70 % Kakao", "Kakao mind. 70 %", "Kakaoanteil", but not "20 % Kakaopulver" and not the first food of
@@ -32,19 +88,28 @@ public sealed partial class KnowledgeBase
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex CocoaContentRegex();
 
-    /// <summary>What stands between a chocolate and a cocoa of its own: a joining word, or an amount only the cocoa has.</summary>
-    [GeneratedRegex("""
-        (?:(?<!\d\s*)(?:\b(?:und|sowie|samt|plus|oder|bzw)\b|[+&/]))
-        | (?:\d\s*(?:[km]?g|[cdm]?l|el|tl|msp|esslöffel|teelöffel|kl|prisen?|tassen?|päckchen|pck|pkg|packung|stück|becher|löffel)\b
-           |\b(?:etwas|wenig|prise|msp|messerspitze|schuss|löffel|extra|zusätzlich))\b\.?(?:(?!\bmit\b)[^,;(])*$
-        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
-    private static partial Regex JoinedCocoa();
+    [GeneratedRegex(@"(?<!\d)100\s*(?:%|prozent)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PureShare();
 
-    [GeneratedRegex(@"\((?<inside>[^()]*)$", RegexOptions.CultureInvariant)]
-    private static partial Regex OpenBracket();
+    [GeneratedRegex(@"[,;(]|\s[-\u2013]\s", RegexOptions.CultureInvariant)]
+    private static partial Regex PieceSeparator();
 
-    [GeneratedRegex(@"\([^()]*\)", RegexOptions.CultureInvariant)]
-    private static partial Regex BracketRegex();
+    [GeneratedRegex(@"\b(?:und|sowie|samt|plus|oder|bzw)\b|[+&/]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex JoiningCocoa();
+
+    /// <summary>"<b>60 oder</b> 70 % Kakao", "<b>60-</b>70 %".</summary>
+    [GeneratedRegex(@"\d+\s*%?\s*(?:oder|bis|[-/\u2013])\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex RangeStart();
+
+    /// <summary>All that may stand in front of the share in its own piece.</summary>
+    [GeneratedRegex(@"^[\s:]*(?:(?:mit|von|aus|mindestens|mind\.?|min\.?|ca\.?|circa|etwa|über|rund|\d+\s*%?\s*(?:oder|bis|[-/\u2013]))[\s:]*)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeadIn();
+
+    [GeneratedRegex(@"^\s*(?:(?:ca\.?\s*)?[\d.,/½¼¾]+\s*(?:[km]?g|gramm|tafeln?|stück|riegel|rippen|packung|päckchen)?|(?:z\.?\s?b\.?|zum beispiel)\s.*|(?:zart|voll|halb|edel)bitter|dunkel|dunkle|bio|vegan|laktosefrei)?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AmountOnly();
+
+    [GeneratedRegex(@"^(?:(?!\b(?:und|sowie|samt|plus|oder|mit)\b|\p{L}*(?:schok|schogg|[ck]o?uvert|zartbitter|edelbitter))[^,;+&/)])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex UntilNextFood();
 
     [GeneratedRegex(@"\p{L}*(?:schok|schogg|[ck]o?uvert|zartbitter|edelbitter)\p{L}*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ChocolateWord();
