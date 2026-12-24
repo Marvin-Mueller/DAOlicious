@@ -40,8 +40,9 @@ if [ "$(field "(d.get('capacity') or {}).get('tight', False)" <<<"$json")" = Tru
   echo "WARN capacity tight: households $(field "d['capacity']['householdPercent']" <<<"$json") % of the limit, volume $(field "d['capacity']['diskUsedPercent']" <<<"$json") % used"
 fi
 
-# The demo household is built about 20 s after a start; pages are 403 until then.
-for _ in $(seq 1 12); do
+# The demo household is built from about 20 s after a start; pages are 403 until then. It takes
+# longer when an import runs first or memory is short (AgentDemoHousehold tries again).
+for _ in $(seq 1 60); do
   [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$base/")" = 200 ] && break
   sleep 10
 done
