@@ -1,7 +1,5 @@
 /* "Our walking order" (WalkOrderSheet): departments of the chosen market, each with up and
    down, numbered so the walk reads at a glance. */
-/* All departments in a low window (small phone, landscape): the sheet scrolls, its head stays reachable. */
-.walk-order { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
 .walk-order__open { min-height: var(--tap-min); }
 .walk-order__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-1); }
 .walk-order__row {

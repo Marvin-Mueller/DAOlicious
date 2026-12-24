@@ -149,6 +149,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 fieldset.field > .field__label { padding: 0; }
 
 .input {
+    min-width: 0; /* a date field asks for more than a narrow grid has with very large text */
     width: 100%;
     min-height: 3rem;
     padding-block: 0;

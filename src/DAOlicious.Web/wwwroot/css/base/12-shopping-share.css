@@ -1,5 +1,4 @@
 /* Share sheet: apps/copy first, Bring! below a hairline; a centred dialog on wide screens. */
-.shop-share, .share-sheet { max-height: 90dvh; overflow-y: auto; }
 .shop-share [hidden], .share-sheet [hidden] { display: none; }
 .shop-share__status:empty { display: none; }
 .shop-share__bring { padding-top: var(--space-4); border-top: 1px solid var(--color-line); }

@@ -440,6 +440,24 @@ def test_annotate_lines_and_substitutes_idempotent() -> None:
     assert "department" not in flag["alternatives"][1]
 
 
+def test_substitute_named_with_its_food_stands_with_its_kind() -> None:
+    cake = {"to_display": "Glutenfreier Kuchen mit Äpfeln", "shelved_as": "Glutenfreier Kuchen"}
+    celery = {"to_display": "Glutenfrei panierter Sellerie", "shelved_as": "Sellerie"}
+    annotate({"ingredients": [], "flags": [{"alternatives": [cake, celery]}]})
+    assert (cake["department"], cake.get("icon")) == ("bakery", None)
+    assert (celery["department"], celery.get("icon")) == ("produce", "celery")
+
+
+@pytest.mark.parametrize(
+    "food",
+    ["Cordon bleu", "Fischstäbchen", "Tintenfischringe", "Karpfenstücke", "Hähnchennuggets"],
+)
+def test_breaded_food_stands_with_meat_and_fish(food: str) -> None:
+    swap = {"to_display": f"{food} mit glutenfreier Panade", "shelved_as": food}
+    annotate({"ingredients": [], "flags": [{"alternatives": [swap]}]})
+    assert swap["department"] == "meat-fish"
+
+
 def test_upsert_stores_department(tmp_path) -> None:
     conn = sqlite3.connect(str(tmp_path / "r.db"))
     create_schema(conn)
