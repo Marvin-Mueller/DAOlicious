@@ -108,7 +108,7 @@ public sealed partial class SighiProfileRepository
             // only foods the list does not name on their own (an exact entry is looked up first).
             // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and
             // corn stay open.
-            ("pflanzenöl", ["olivenöl", "öl", "speiseöl", "neutrales öl", "bratöl", "rapsöl", "sonnenblumenöl", "frittieröl",
+            ("pflanzenöl", ["olivenöl", "öl", "speiseöl", "neutrales öl", "bratöl", "rapsöl", "sonnenblumenöl", "frittieröl", "fritieröl",
                 "maiskeimöl"]),
             ("zitrusfrucht", ["zitrone", "zitronensaft", "zitronenschale", "zitronenabrieb", "limette", "limettensaft",
                 "zitronenzeste", "limettenschale", "clementine", "klementine", "mandarine"]),

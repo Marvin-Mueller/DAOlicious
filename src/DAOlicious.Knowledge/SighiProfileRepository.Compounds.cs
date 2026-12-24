@@ -138,6 +138,13 @@ public sealed partial class SighiProfileRepository
         words[^1] == "essig" && Known(words[^2] + "essig") is not null
         && Normalize(canonicalName).EndsWith(words[^2] + " essig", StringComparison.Ordinal);
 
+    /// <summary>What a meat substitute is made of; the whole word, because "Sojasauce" makes nothing meat-free.</summary>
+    private static readonly string[] PlantProteins = ["seitan", "tofu", "tempeh", "soja", "lupinen", "jackfruit", "pflanzen"];
+
+    private static bool MakesMeatFree(string word) =>
+        PlantProteins.Contains(word, StringComparer.Ordinal)
+        || MeatFreeWords.Append("vegan").Any(w => word.StartsWith(w, StringComparison.Ordinal));
+
     /// <summary>The SIGHI key found as head of the compound, or null (exposed for tests).</summary>
     public string? CompoundHeadKey(string canonicalName)
     {
@@ -210,7 +217,9 @@ public sealed partial class SighiProfileRepository
         key = joins ? UnlessPlantMilk(key) : key;
 
         // "Bio-Hirschfilet": the animal says more than the bare "Filet", but never makes the line milder.
+        // "Veganes Hirschfilet" and "Seitan-Schweinefilet" hold no animal.
         return key is not null && MeatCutKey(word) is { } meat && _sighiIndex.TryGetValue(meat, out var animal)
+            && !words.SkipLast(1).Any(MakesMeatFree)
             && animal.ParsedClass < _sighiIndex[key].ParsedClass
                 ? meat
                 : key;

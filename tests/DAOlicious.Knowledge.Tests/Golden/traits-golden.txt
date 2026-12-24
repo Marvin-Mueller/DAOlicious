@@ -2263,6 +2263,10 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 1 Wildhasenkeule                        => Meat, MammalMeat ; -
 2 Wildtauben                            => Meat ; -
 1 Wildgans                              => Meat ; -
+2 Wildganseier                          => Egg ; -
+2 Wildgänseeier                         => Egg ; -
+2 Wildtaubeneier                        => Egg ; -
+1 l Frittieröl                          => - ; Peanut, GrassPollenFoods
 50 g Wildhaselnüsse                     => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
 200 g Tomaten-Doppelkonzentrat         => Nightshades, Salicylates, GrassPollenFoods ; -
 

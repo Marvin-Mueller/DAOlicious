@@ -110,7 +110,7 @@
         "olivenöl", "rapsöl", "rapskernöl", "sonnenblumenöl", "maiskeimöl", "maisöl", "distelöl", "safloröl", "leinöl",
         "leinsamenöl", "kürbiskernöl", "traubenkernöl", "hanföl", "kokosöl", "kokosnussöl", "kokosfett",
         "kokosnussfett", "palmöl", "palmkernöl", "palmfett", "nachtkerzenöl", "pflanzenöl", "speiseöl", "bratöl",
-        "frittieröl", "kakaobutter"
+        "kakaobutter"
       ],
       "names": ["öl", "pflanzenfett"],
       "describing": ["mild"]

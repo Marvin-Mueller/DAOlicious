@@ -43,7 +43,7 @@ public sealed partial class KnowledgeBase
                 : SingleGap(p, p, line)).Append(PicklingGap(canonicalName)));
         }
 
-        var (match, histamine, _) = Lookup(canonicalName, rawText);
+        var (match, histamine, _) = Lookup(canonicalName, rawText, line);
 
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
         // lactose value alone says nothing about allergens: neither counts as checked. Nor does a

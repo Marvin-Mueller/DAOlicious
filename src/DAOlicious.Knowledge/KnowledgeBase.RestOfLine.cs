@@ -1,0 +1,62 @@
+using System.Text.RegularExpressions;
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>
+/// What the line says behind its name or in a bracket and the canonical name no longer holds: the wine of
+/// "Rinderragout (Rotwein)", the aging of "Rindersteak, dry aged". Both raise the histamine of the food.
+/// </summary>
+public sealed partial class KnowledgeBase
+{
+    /// <summary>
+    /// The name is rated by its food, so the alcohol that only the rest of the line names counts next to it. A food
+    /// that holds alcohol by itself ("Vanilleextrakt") keeps its own rating.
+    /// </summary>
+    private HistamineProfile? WithAlcoholInLine(HistamineProfile? histamine, TraitMatch match, string canonicalName, string? line) =>
+        histamine is not null && match.Contains.HasFlag(FoodTraits.Alcohol)
+            && !traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Alcohol)
+            && NamesADrink(match, line)
+            && sighi.HistamineOf("alkohol") is { } alcohol
+                ? Worst([histamine, alcohol])
+                : histamine;
+
+    /// <summary>
+    /// Whether the line holds a drink or something made with it. The trait alone is too wide for that: it also sees the
+    /// beer in "Bierhefe", in "1 Bierglas" and in "für Bierteig".
+    /// </summary>
+    private bool NamesADrink(TraitMatch match, string? line) =>
+        match.Entries.Any(e => e.Contains.HasFlag(FoodTraits.Alcohol) && e.Key.Contains(' ', StringComparison.Ordinal))
+        || Word().Matches(line ?? string.Empty).Any(word =>
+            !OnlyNamedAfterADrink().IsMatch(word.Value)
+            && !NotInTheLine().IsMatch(line![..word.Index])
+            && traits.Match(word.Value).Contains.HasFlag(FoodTraits.Alcohol));
+
+    [GeneratedRegex(@"\p{L}+(?:-\p{L}+)*", RegexOptions.CultureInvariant)]
+    private static partial Regex Word();
+
+    [GeneratedRegex("(?:hefe(?:n|flocken)?|gl(?:a|ä)s(?:er|ern|chen)?|flaschen?|krug|becher)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyNamedAfterADrink();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:kein(?:e[nmrs]?)?|nicht(?:\s+(?:in|mit))?|ohne|für)\s+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NotInTheLine();
+
+    /// <summary>
+    /// "Rindersteak, dry aged", "Rinderragout (aus der Dose)": the lists rate kept meat apart from the fresh cut, which
+    /// the name alone would give. Open when they have no entry for the state ("aufgewärmt"), but the worst class stands.
+    /// </summary>
+    private HistamineProfile? WithMeatStateInLine(HistamineProfile? histamine, string canonicalName, string? line)
+    {
+        if (histamine is null or { Class: ToleranceClass.Avoid }
+            || MeatStates.In(line, canonicalName, OnlyDescribes) is not { Count: > 0 } states
+            || !traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Meat))
+        {
+            return histamine;
+        }
+
+        var food = canonicalName.Replace("bio-", "bio ", StringComparison.OrdinalIgnoreCase);
+        var kept = states.Select(state => sighi.HistamineOfKeptMeat($"{food} {state}")).ToList();
+        var worst = Worst([.. kept.OfType<HistamineProfile>().Append(histamine)]);
+        return kept.Contains(null) && worst.Class != ToleranceClass.Avoid ? null : worst;
+    }
+}

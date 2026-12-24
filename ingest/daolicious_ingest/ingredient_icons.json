@@ -175,6 +175,13 @@
     "chicken": [
       "huhn",
       "haehnchen",
+      "gefluegelragout",
+      "haehnchenragout",
+      "huehnchenragout",
+      "huehnerragout",
+      "pouletragout",
+      "putenragout",
+      "truthahnragout",
       "haehnchenbrust",
       "huehnerbrust",
       "poulet",
@@ -642,6 +649,9 @@
       "quittengelee",
       "holundergelee",
       "holunderbeergelee",
+      "quitten gelee",
+      "holunder gelee",
+      "holunderbeer gelee",
       "marmelade"
     ],
     "jar": [
@@ -743,6 +753,8 @@
       "wildragout",
       "rehragout",
       "hirschragout",
+      "entenragout",
+      "wildschweinragout",
       "rindermedaillon",
       "kalbsmedaillon",
       "schweinemedaillon",

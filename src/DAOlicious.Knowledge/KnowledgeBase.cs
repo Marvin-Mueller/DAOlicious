@@ -82,9 +82,10 @@ public sealed partial class KnowledgeBase(
         };
     }
 
-    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
+    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText, string? line = null)
     {
-        var whole = LookupOne(canonicalName, rawText);
+        line ??= rawText;
+        var whole = LookupOne(canonicalName, rawText, line);
         var parts = Joined(canonicalName);
         var foods = FoodsInMedium(canonicalName, rawText);
         if (parts.Count == 0 && foods.Count == 0)
@@ -98,22 +99,22 @@ public sealed partial class KnowledgeBase(
         // What the line says of a food ("(laktosefrei)") holds for its load as well; next to "und" it is open which food is meant.
         var loads = JoinedFoods.Parts(canonicalName).Count == 0
             ? foods.ConvertAll(LookupLineFood)
-            : [.. parts.Select(p => foods.Count > 0 ? LookupOne(p, p) : WithLactoseInLine(LookupOne(p, p), whole.Match))];
+            : [.. parts.Select(p => foods.Count > 0 ? LookupOne(p, p, line) : WithLactoseInLine(LookupOne(p, p, line), whole.Match))];
         var histamines = loads.Select(l => l.Histamine)
             .Append(foods.Count > 0 ? whole.Histamine : null)
             .OfType<HistamineProfile>().ToList();
-        var histamine = histamines.Count == 0 ? null : Worst(histamines);
+        var histamine = WithAlcoholInLine(histamines.Count == 0 ? null : Worst(histamines), whole.Match, canonicalName, line);
         var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
         return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
 
-    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
+    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText, string? line = null)
     {
         var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         var histamine = sighi.IsSnackWithFlavourInText(TraitMatcher.WithoutExclusions(canonicalName), rawText)
             ? null : HistamineWithCompany(HistamineOfSausageOrDish(match, canonicalName, rawText), canonicalName, rawText);
-        histamine = WithAlcoholInLine(histamine, match, canonicalName);
+        histamine = WithMeatStateInLine(WithAlcoholInLine(histamine, match, canonicalName, rawText), canonicalName, line ?? rawText);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
