@@ -23,8 +23,9 @@ the profile.
    when together they reach the threshold (two "1 TL Honig" for glaze and dressing), all of
    them become `large`. `unknown` lines stay `unknown`.
 3. **Nothing turns small by guessing.** No amount, no servings, a unit without a known weight
-   ("Prise", "Dose"), or no content value for that food and trait: `unknown`, which always
-   counts. `g` and `kg` work for every food; spoons and pieces only with a weight per food.
+   ("Prise", "Dose"), an amount the line leaves open ("1-2 Prisen", "1 große Prise", a second
+   amount; `WrittenAmount`), or no content value for that food and trait: `unknown`, which
+   always counts. `g` and `kg` work for every food; spoons and pieces only with a weight per food.
 4. **Data in the knowledge base**: `src/DAOlicious.Knowledge/data/trait-doses.json`,
    thresholds and content values only from published sources (`docs/knowledge-base/sources.md`,
    [VA], [FDC]), keys matched against the whole folded canonical name, so "Apfelsaft" never

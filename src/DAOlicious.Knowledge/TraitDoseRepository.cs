@@ -60,12 +60,18 @@ public sealed class TraitDoseRepository : ITraitDoseLookup
     /// "getrocknete &lt;name&gt;" when there is one, otherwise none (unknown, always counts).
     /// A canonical name that already names the dried form ("trockenaprikosen") is used as it is.
     /// So is a powder: "Zwiebelpulver (getrocknet)" is no drier than "Zwiebelpulver".
-    /// A candied form has no value at all.
+    /// A candied form has no value at all, and neither has a line that leaves its amount open
+    /// (<see cref="WrittenAmount"/>).
     /// </summary>
     public DoseContent? Lookup(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
+        if (WrittenAmount.IsOpen(canonicalName, rawText))
+        {
+            return null;
+        }
+
         var key = TraitMatcher.Fold(canonicalName);
         var raw = TraitMatcher.Fold(rawText);
         var food = _foods.GetValueOrDefault(key);

@@ -130,6 +130,9 @@ public class TraitDoseRepositoryTests
     [InlineData("knoblauch", "2 g Knoblauch (Pulver)", DoseClass.Large)]
     [InlineData("knoblauch", "2 g Knoblauch, granuliert", DoseClass.Large)]
     [InlineData("knoblauch", "2 g Knoblauch, getrocknet", DoseClass.Large)]
+    [InlineData("knoblauch", "2 g Knoblauch, gefriergetrocknet", DoseClass.Large)]
+    [InlineData("knoblauch", "2 g Knoblauch, feingemahlen", DoseClass.Large)]
+    [InlineData("knoblauch-granulat", "2 g Knoblauch-Granulat", DoseClass.Large)]
     [InlineData("zwiebelpulver", "2 g Zwiebelpulver (getrocknet)", DoseClass.Large)]
     [InlineData("mehl", "2 g Mehl, fein gemahlen", DoseClass.Small)] // flour is ground anyway
     public void Embedded_GroundLine_NeverTakesTheFreshValue(string canonical, string raw, DoseClass expected)
@@ -247,6 +250,57 @@ public class TraitDoseRepositoryTests
 
         Assert.Equal(expected, classes![FoodTraits.Sorbitol]);
     }
+
+    [Theory]
+    // A range is stored with its lower end.
+    [InlineData("knoblauchpulver", "1-2 Prisen Knoblauchpulver")]
+    [InlineData("knoblauchpulver", "1 – 2 Prisen Knoblauchpulver")]
+    [InlineData("knoblauch", "je 1-2 Zehen Knoblauch")]
+    [InlineData("mehl", "0,5 bis 1 EL Mehl")]
+    [InlineData("honig", "½ oder 1 TL Honig")]
+    [InlineData("apfel", "1-2 Äpfel")]
+    // More than the plain measure.
+    [InlineData("knoblauchpulver", "1 große Prise Knoblauchpulver")]
+    [InlineData("knoblauchpulver", "1 grosse Prise Knoblauchpulver")]
+    [InlineData("knoblauchpulver", "1 kräftige Prise Knoblauchpulver")]
+    [InlineData("honig", "1 gehäufter TL Honig")]
+    [InlineData("honig", "gut 1 TL Honig")]
+    [InlineData("honig", "gut 5 g Honig")]
+    [InlineData("knoblauchzehe", "1 dicke Knoblauchzehe")]
+    [InlineData("knoblauchzehe", "1 Knoblauchzehe, groß")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch (sehr groß)")]
+    // A second amount.
+    [InlineData("knoblauchpulver", "1 Prise Knoblauchpulver, 1 Prise Zwiebelpulver")]
+    [InlineData("knoblauchpulver", "1 Prise Knoblauchpulver, eine Prise Zwiebelpulver")]
+    [InlineData("knoblauchpulver", "1 Prise Knoblauchpulver und etwas Zwiebelpulver")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch, 1 Zwiebel")]
+    [InlineData("honig", "1 TL Honig + Honig zum Beträufeln")]
+    [InlineData("honig", "1 TL Honig (plus 1 TL für die Sauce)")]
+    [InlineData("honig", "1 TL Honig für das Dressing, 1 TL Honig für die Sauce")]
+    [InlineData("honig", "1 TL Honig (oder mehr)")]
+    [InlineData("honig", "1 TL Honig pro Person")]
+    public void Embedded_LineThatLeavesTheAmountOpen_HasNoContent(string canonical, string raw)
+    {
+        Assert.NotNull(Embedded.Lookup(canonical));
+        Assert.Null(Embedded.Lookup(canonical, raw));
+    }
+
+    [Theory]
+    [InlineData("knoblauchpulver", "1 Prise Knoblauchpulver")]
+    [InlineData("knoblauchpulver", "1 Prise(n) Knoblauchpulver")]
+    [InlineData("honig", "1/2 TL Honig")]
+    [InlineData("honig", "1 ½ TL flüssiger Honig")]
+    [InlineData("honig", "1 TL Honig (ca. 7 g)")]
+    [InlineData("honig", "Honig 3,5 %")] // a line of a product label
+    [InlineData("mehl", "1 EL Mehl (Type 550)")]
+    [InlineData("mehl", "1 EL Mehl für eine große Form")]
+    [InlineData("knoblauch", "1 kleine Zehe Knoblauch, in 2-3 grosse Stücke geschnitten")]
+    [InlineData("knoblauch", "1 Zehe Knoblauch, 2 mm dünn geschnitten")]
+    [InlineData("aprikose", "20 g große Aprikosen, in 4 Spalten geschnitten")]
+    [InlineData("apfel", "2 mittelgroße Äpfel, geviertelt")]
+    [InlineData("apfel", "2 m.-große Äpfel, in 2-3 cm Stücken")]
+    public void Embedded_LineWithOnePlainAmount_KeepsItsContent(string canonical, string raw) =>
+        Assert.Same(Embedded.Lookup(canonical), Embedded.Lookup(canonical, raw));
 
     [Theory]
     [InlineData("""{ "thresholds": { "Gluten": 1 } }""")]
