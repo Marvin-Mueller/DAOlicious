@@ -25,7 +25,7 @@ public sealed class AgentAccessMiddleware(
     /// </summary>
     private static readonly string[] DemoAreas =
     [
-        "/recipe", "/recipes", "/week", "/shopping", "/for", "/profile", "/profile", "/groups",
+        "/recipe", "/recipes", "/cookbook", "/week", "/shopping", "/for", "/profile", "/profile", "/groups",
         "/diary", "/eating-out", "/roadmap", "/help", "/news", "/guide",
         "/appearance", "/language", "/hint", "/setup", "/privacy", "/offline",
         "/not-found", "/Error", "/design",
