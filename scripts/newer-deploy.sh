@@ -7,7 +7,7 @@
 # tests, E2E, extension) starts no deploy, so handing over to it would leave the change offline.
 # Counts: a run that waits or works, and one that succeeded (when an older run is started again
 # later, it must not put the old state back). A green run may itself have left its changes to a
-# later one, so after a rollback use "Run workflow" on master instead of re-running an old run.
+# later one, so never re-run an old run after a rollback (docs/automation/operations.md).
 # A cancelled or failed run takes nothing live.
 # Without an answer from GitHub it fails, and the caller goes on with its own deploy.
 set -euo pipefail

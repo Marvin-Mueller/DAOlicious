@@ -150,7 +150,9 @@ def owner_only(pr: dict) -> bool:
         raise SystemExit("protected paths not found in guardrails.sh")
     for page in count(1):
         files = api(f"repos/{REPO}/pulls/{pr['number']}/files?per_page=100&page={page}")
-        if any(re.match(rule.group(1), f["filename"]) for f in files):  # type: ignore[union-attr]
+        # A moved file carries its old path only in previous_filename.
+        paths = [f[key] for f in files for key in ("filename", "previous_filename") if key in f]  # type: ignore[union-attr]
+        if any(re.match(rule.group(1), path) for path in paths):
             return True
         if len(files) < 100:  # type: ignore[arg-type]
             return False
