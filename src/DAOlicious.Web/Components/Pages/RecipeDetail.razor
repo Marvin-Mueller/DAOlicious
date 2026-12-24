@@ -176,7 +176,11 @@ else
         @* Red is a dead end without them: green recipes of the same category right under the verdict. *@
         @if (_recipe.Verdict == Verdict.Red)
         {
-            <ComebackOffer RecipeId="@_recipe.Id" Dish="@_recipe.Title" Back="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}")" Audience="_audience" />
+            @* A version of a missed dish has "Next version" in its own section instead. *@
+            @if (_extras.Comeback is null)
+            {
+                <ComebackOffer RecipeId="@_recipe.Id" Dish="@_recipe.Title" Back="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}")" Audience="_audience" />
+            }
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
@@ -243,6 +247,10 @@ else
         {
             <SectionFold Id="@ComebackEndpoints.SectionId" HeadingId="versions-heading" Title="@T["Comeback.Version", comeback.Current]" Class="comeback"
                          Value="@(comeback.LikeBefore is null ? null : T["Comeback.LikeBefore"])" KeepOpen="versions">
+                @if (RecipeQuery.IsShared(_recipe.Id))
+                {
+                    <p class="hint">@T["Comeback.Shared"]</p>
+                }
                 <ComebackAsk RecipeId="@_recipe.Id" Dish="comeback" />
                 <ComebackVersions RecipeId="@_recipe.Id" Dish="comeback" />
             </SectionFold>

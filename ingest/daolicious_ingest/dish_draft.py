@@ -18,9 +18,12 @@ from daolicious_ingest.score_bridge import ScoreBridgeError, score_recipe
 
 _log = get_logger(__name__)
 
-#: A draft is corrected only when the first answer came this fast: both requests have to
-#: fit into the web app's time limit for the job (``ExtractTimeoutSeconds``).
+#: The web app stops the job after 200 s (``ExtractTimeoutSeconds``) and the draft would be lost.
+#: So a draft is corrected only when the first answer came this fast, and the correction has to
+#: answer by the deadline; the rest is for rating it.
 _REVISE_WITHIN_S = 60.0
+_ANSWER_BY_S = 160.0
+_CORRECTION_S = 90.0
 
 
 def read_request(path: Path) -> dict[str, Any]:
@@ -45,13 +48,16 @@ def with_changes(schema: dict[str, Any]) -> dict[str, Any]:
 
 def draft_dish(
     request: dict[str, Any],
-    ask: Callable[[str], dict[str, Any]],
+    ask: Callable[[str, float | None], dict[str, Any]],
     to_draft: Callable[[dict[str, Any]], dict[str, Any]],
 ) -> dict[str, Any]:
-    """One request, and a second one when the rating finds clashing lines."""
+    """One request, and a second one when the rating finds clashing lines.
 
-    def version(prompt: str) -> dict[str, Any]:
-        answer = ask(prompt)
+    *ask* takes the prompt and the seconds the answer may take (None: the client's own limit).
+    """
+
+    def version(prompt: str, timeout_s: float | None = None) -> dict[str, Any]:
+        answer = ask(prompt, timeout_s)
         servings = answer.get("servings") or request["servings"]
         try:
             draft = to_draft({**answer, "servings": servings})
@@ -59,11 +65,17 @@ def draft_dish(
             raise DraftError("no_version") from exc
         return {**draft, "changes": bring_back.change_lines(answer)}
 
+    def corrected(prompt: str) -> dict[str, Any]:
+        left = _ANSWER_BY_S - (time.monotonic() - started)
+        if left <= 0:
+            raise DraftError("llm_failed", "no time left for a correction")
+        return version(prompt, min(_CORRECTION_S, left))
+
     started = time.monotonic()
     draft = version(bring_back.build_prompt(request))
     if request["avoid"] and time.monotonic() - started < _REVISE_WITHIN_S:
         try:
-            draft = bring_back.improve(request, draft, rate_draft, version)
+            draft = bring_back.improve(request, draft, rate_draft, corrected)
         except (DraftError, ScoreBridgeError, OSError, ValueError) as exc:
             # The first draft stands: the person checks it, and saving rates it anyway.
             _log.warning("Draft not corrected: %s", exc)

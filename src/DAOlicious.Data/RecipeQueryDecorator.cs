@@ -27,6 +27,9 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     public IReadOnlyDictionary<string, string> IngredientDepartments() => inner.IngredientDepartments();
 
     /// <inheritdoc />
+    public bool IsShared(string id) => inner.IsShared(id);
+
+    /// <inheritdoc />
     public IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
 
     /// <inheritdoc />

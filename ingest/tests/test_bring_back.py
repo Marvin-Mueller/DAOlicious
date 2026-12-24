@@ -40,8 +40,13 @@ class Answers:
 
     def __init__(self, *answers: dict[str, Any]) -> None:
         self.prompts: list[str] = []
+        self.options: list[dict[str, Any]] = []
         self._answers = list(answers)
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+    def with_options(self, **options: Any) -> Answers:
+        self.options.append(options)
+        return self
 
     def _create(self, **kwargs: Any) -> Any:
         self.prompts.append(kwargs["messages"][0]["content"][0]["text"])
@@ -81,6 +86,28 @@ def test_clashing_lines_go_back_once_with_the_known_substitute(
     assert draft["ingredients"] == FIXED["ingredients"]
     assert "Sahne does not fit" in client.prompts[1]
     assert "A substitute that fits: Laktosefreie Sahne." in client.prompts[1]
+
+
+def test_the_correction_ends_before_the_job_does(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _rating(monkeypatch, [CREAM], [])
+    clock = iter([0.0, 59.0, 100.0])  # start, first answer, after rating it
+    monkeypatch.setattr(dish_draft, "time", SimpleNamespace(monotonic=lambda: next(clock)))
+    client = Answers(LASAGNE, FIXED)
+    extract(_folder(tmp_path, dish="Lasagne", avoid=["lactose"]), client=client)
+    assert client.options == [{"timeout": 60.0, "max_retries": 0}]
+
+
+def test_the_first_draft_stands_when_no_time_is_left(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _rating(monkeypatch, [CREAM])
+    clock = iter([0.0, 59.0, 161.0])
+    monkeypatch.setattr(dish_draft, "time", SimpleNamespace(monotonic=lambda: next(clock)))
+    client = Answers(LASAGNE)
+    draft = extract(_folder(tmp_path, dish="Lasagne", avoid=["lactose"]), client=client)
+    assert draft["ingredients"] == LASAGNE["ingredients"]
 
 
 def test_a_correction_that_is_no_better_is_dropped(

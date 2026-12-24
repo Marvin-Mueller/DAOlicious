@@ -51,4 +51,5 @@ public sealed record ComebackRequest(
 /// <param name="Dish">The missed dish.</param>
 /// <param name="RecipeId">The recipe whose next version this is; null for a new dish.</param>
 /// <param name="Replaces">The version it replaces, taken when the draft is saved; before that only what was missing.</param>
-public sealed record ComebackDraft(string Dish, string? RecipeId = null, ComebackVersion? Replaces = null);
+/// <param name="Continues">The dish with all its versions so far, when this one becomes a recipe of its own because another household has the old one too.</param>
+public sealed record ComebackDraft(string Dish, string? RecipeId = null, ComebackVersion? Replaces = null, ComebackDish? Continues = null);

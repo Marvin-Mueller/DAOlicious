@@ -9,6 +9,3 @@ class DraftError(Exception):
     def __init__(self, code: str, detail: str = "") -> None:
         super().__init__(detail or code)
         self.code = code
-
-
-# --- Inputs -------------------------------------------------------------------

@@ -15,7 +15,7 @@ about 14 days after it leaves the app.
 | 1 | **Rating recipes per person**: traffic light, substitutes, groups, "Today for" | names, intolerances, allergies, diets, thresholds, dislikes (`profiles.json`, `groups.json`), a profile photo if one is added (`person-photos/`, deleted when it is replaced, removed or the person goes); health data | none | until the person or household deletes it |
 | 2 | **Food diary**: meals, complaints, cofactors, patterns, doctor report | entries per person (`DiaryStore`); health data | none; the doctor report leaves only when the person shares it themselves | entries older than 730 days are dropped at the household's next diary change (`DiaryEntry.KeepDays`); no timer purges an unused diary yet (README, open point 6) |
 | 3 | **Week plan, shopping list, pantry, markets** | meals per day, list items, chosen markets, prices | Bring! only when the person sends the list | past plan days older than 62 days are dropped at the next plan change (`MealPlanStore.KeepDays`); shared shopping session 6 hours (`ShoppingListStore.TogetherLifetime`); the rest until deleted |
-| 4 | **Recipe import and own recipes** | URLs, recipe text, photos, PDFs, notes, own photos | the recipe website; Meta or TikTok for post text; Anthropic (USA) for reading, translating and classifying, never names or profiles | upload files deleted once read, drafts after 3 days (`DraftStore.Lifetime`); deleted recipes after 7 days (`RecipeTrash.KeepDays`) |
+| 4 | **Recipe import and own recipes**, recipes drafted from leftovers or for a missed dish | URLs, recipe text, photos, PDFs, notes, own photos; for a draft the dish name or leftovers, what is avoided at the table (health data, without saying by whom) and the person's words on what the last version lacked | the recipe website; Meta or TikTok for post text; Anthropic (USA) for reading, translating, classifying and drafting; the app never adds names or profiles | upload files deleted once read, drafts after 3 days (`DraftStore.Lifetime`); deleted recipes after 7 days (`RecipeTrash.KeepDays`) |
 | 5 | **Plate photo** in the diary | the photo, plus titles and main ingredients of the household's recipes | Anthropic (USA) | photo deleted by the ingest once read; the match is offered for 24 hours (`DraftStore.PlateLifetime`) |
 | 6 | **Label photo, receipt, menu photo** | photo of a product label, a receipt or a menu | Anthropic (USA); barcode numbers to Open Food Facts | photo deleted once read; draft folder after 3 days |
 | 7 | **Guests** | name and intolerances given with consent on the guest form | none; only the inviting household sees them | the day after the meal, or up to 7 days while the household decides to keep them (`GuestVisit.KeepDecisionDays`); kept guests until deleted |
@@ -33,6 +33,6 @@ about 14 days after it leaves the app.
 - TLS everywhere, HSTS one year, strict CSP and the security headers of `SecurityHeaders`;
   a weekly ZAP scan (`zap.yml`) and CodeQL.
 - Runtime makes no LLM calls (CLAUDE.md); LLM calls run in the ingest with recipe content
-  only. The prompts never carry a profile.
+  and, for a drafted recipe, the restrictions it has to keep to. The prompts never carry a profile.
 - Data portability: "Download everything" (`DataExport`) and restore (`DataRestore`).
 - Exactly one machine and a capped number of households and accounts (`CapacityCheck`).

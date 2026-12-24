@@ -179,7 +179,7 @@ else
         {
             Drafts.SaveSourceUrl(DraftId, Form.SourceUrl);
         }
-        if (Drafts.Comeback(DraftId)?.RecipeId is not null)
+        if (Drafts.Comeback(DraftId) is { RecipeId: not null } or { Continues: not null })
         {
             // A next version belongs to a recipe that exists: back to it once it is rated, as after an edit.
             Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(DraftId).Id}");
@@ -199,9 +199,11 @@ else
             return;
         }
 
-        var current = Extras.Get(id).DeletedAt is null ? Recipes.GetOriginal(id) : null;
-        Drafts.SettleComeback(DraftId, current is null ? null : ComebackEndpoints.VersionOf(current, Audiences.Today()));
-        if (current is not null)
+        var extras = Extras.Get(id);
+        var current = extras.DeletedAt is null ? Recipes.GetOriginal(id) : null;
+        var shared = current is not null && Recipes.IsShared(id) ? extras.Comeback : null;
+        Drafts.SettleComeback(DraftId, current is null ? null : ComebackEndpoints.VersionOf(current, Audiences.Today()), shared);
+        if (current is not null && shared is null)
         {
             Extras.KeepStepPhotos(id, steps);
         }

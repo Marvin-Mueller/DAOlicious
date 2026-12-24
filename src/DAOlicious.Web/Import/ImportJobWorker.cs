@@ -121,7 +121,14 @@ public sealed partial class ImportJobWorker(
 
             if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } version } && DraftsOf(scope, job).Comeback(version) is { } comeback)
             {
-                extras?.SaveComeback(recipeId, comeback.Dish, comeback.RecipeId is null ? null : comeback.Replaces);
+                if (comeback.Continues is { } dish)
+                {
+                    extras?.SetComeback(recipeId, dish);
+                }
+                else
+                {
+                    extras?.SaveComeback(recipeId, comeback.Dish, comeback.RecipeId is null ? null : comeback.Replaces);
+                }
             }
         }
 

@@ -11,7 +11,8 @@ still missing and drafts the next version from that, until it tastes like it use
 ## Where it lives
 
 - **Start:** in the recipe list, when a searched dish finds nothing that suits (no other filter
-  set), and on a recipe that does not suit, above the alternatives (`ComebackOffer`). Only with a
+  set), and on a recipe that does not suit, above the alternatives (`ComebackOffer`), unless it is
+  a version of a missed dish itself: that one has "Next version". Only with a
   Claude key and for a party that avoids something.
 - **Check:** the ordinary draft page, with a short list of what stands in for what or what is
   new. Saving rates the draft like any recipe.
@@ -31,7 +32,7 @@ still missing and drafts the next version from that, until it tastes like it use
    leftovers (`generate.json` with `dish`, `bring_back.py`).
 3. **What goes to the model:** the dish's name, restriction keys, portions, the ingredient lines
    of the recipe that does not suit, the version cooked last and what was missing in this and
-   earlier versions. Never names or profiles.
+   earlier versions. The app never adds names or profiles; the dish and the words go as typed.
 4. **Rated once before the person sees it.** The ingest scores the draft; lines that certainly
    clash with a restriction go back to the model one time, with the substitute the knowledge base
    knows. The correction counts only when fewer lines clash. This steers the draft and decides
@@ -40,14 +41,17 @@ still missing and drafts the next version from that, until it tastes like it use
    draft is saved, so an unsaved next version stays in the list of open drafts, and the replaced
    text is the one that stands at that moment. If the recipe was deleted meanwhile, the draft
    becomes a new one.
-6. **Going back adds a version.** Version 1 brought back becomes version 3; nothing is lost.
+6. **A recipe another household has too keeps its text.** Its row is stored once (ADR 0036) and the
+   ingest refuses to replace it, so the next version becomes a recipe of its own that carries the
+   earlier versions on. The section says so before anybody asks for one.
+7. **Going back adds a version.** Version 1 brought back becomes version 3; nothing is lost.
    It is rated anew by the normal save job, without the model.
 
 ## Limits
 
 - Five drafts per household and day, shared with drafts from leftovers.
-- The first draft stands when the scorer fails or the first answer took so long that a second one
-  would not fit into the job's time limit.
+- The first draft stands when the scorer fails or a correction does not answer in time. The
+  correction gets only the time the job has left and is not repeated.
 - German texts first, translated after saving like any recipe.
 
 ## Rejected alternatives

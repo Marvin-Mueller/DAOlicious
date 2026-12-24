@@ -102,11 +102,20 @@ public static class ComebackEndpoints
             return Results.LocalRedirect(PageOf(recipe.Id));
         }
 
-        extras.KeepStepPhotos(recipe.Id, version.Instructions.Count);
+        // Another household has the recipe too: its text stays, the version becomes a recipe of its own.
+        var shared = recipes.IsShared(recipe.Id);
+        var replaced = VersionOf(recipe, audiences.Today());
+        if (!shared)
+        {
+            extras.KeepStepPhotos(recipe.Id, version.Instructions.Count);
+        }
+
         var edit = new RecipeEdit(
-            recipe.Id, version.Title, version.Ingredients, version.Instructions, version.PrepTimeMinutes, version.CookTimeMinutes,
+            shared ? string.Empty : recipe.Id, version.Title, version.Ingredients, version.Instructions, version.PrepTimeMinutes, version.CookTimeMinutes,
             null, version.TotalTimeMinutes, null, version.Servings);
-        var draft = drafts.CreateComebackAgain(edit, new ComebackDraft(dish.Dish, recipe.Id, VersionOf(recipe, audiences.Today())));
+        var draft = drafts.CreateComebackAgain(edit, shared
+            ? new ComebackDraft(dish.Dish, Continues: dish.Next(replaced))
+            : new ComebackDraft(dish.Dish, recipe.Id, replaced));
         return Results.LocalRedirect($"/import/status/{jobs.EnqueueSaveDraft(draft).Id}");
     }
 

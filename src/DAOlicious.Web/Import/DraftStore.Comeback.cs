@@ -55,8 +55,10 @@ public sealed partial class DraftStore
     /// <summary>
     /// Settles on saving which recipe the draft becomes: with <paramref name="replaced"/>, the
     /// recipe's text right now, it replaces that recipe; without (the recipe is gone) it is a new one.
+    /// With <paramref name="shared"/>, the dish of a recipe another household has too, it becomes
+    /// a recipe of its own that carries the versions on.
     /// </summary>
-    public void SettleComeback(string id, ComebackVersion? replaced)
+    public void SettleComeback(string id, ComebackVersion? replaced, ComebackDish? shared = null)
     {
         if (Comeback(id) is not { RecipeId: { } recipeId } comeback)
         {
@@ -69,7 +71,14 @@ public sealed partial class DraftStore
             return;
         }
 
-        WriteComeback(id, comeback with { Replaces = replaced with { Missing = comeback.Replaces?.Missing, Note = comeback.Replaces?.Note } });
+        var cooked = replaced with { Missing = comeback.Replaces?.Missing, Note = comeback.Replaces?.Note };
+        if (shared is not null)
+        {
+            WriteComeback(id, new ComebackDraft(comeback.Dish, Continues: shared.Next(cooked)));
+            return;
+        }
+
+        WriteComeback(id, comeback with { Replaces = cooked });
         var path = DraftFileOf(id);
         var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
         json["id"] = recipeId;
