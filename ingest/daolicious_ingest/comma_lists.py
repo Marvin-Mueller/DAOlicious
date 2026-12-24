@@ -217,6 +217,8 @@ class _Foods:
         if before and (otherwise := _OTHERWISE_RE.match(part)):
             part = self._read_otherwise(part[otherwise.end() :])
         if not before:
+            if _only_describes(part):  # not "Frische oder" of "Frische oder getrocknete Tomaten"
+                self._openings.append(part)
             self._is_one_choice = not _AND_JOINER_RE.search(part)
             is_mixed = not self._is_one_choice and _OR_JOINER_RE.search(part)
             self._mixed = MARK_RE.sub("", part) if is_mixed else ""
@@ -272,10 +274,7 @@ class _Foods:
         )
         if before_comma and not is_note:
             # A note needs a food and a comma in front of it, so whatever stands first is a food.
-            if _only_describes(piece):
-                self._openings.append(piece)
-                return
-            if not name or _ONLY_PURPOSE_RE.fullmatch(piece):
+            if _only_describes(piece) or not name or _ONLY_PURPOSE_RE.fullmatch(piece):
                 return
             # "geräucherte, feine forelle" is no fresh trout.
             kept = [] if foods else filter(_is_kept, self._openings)

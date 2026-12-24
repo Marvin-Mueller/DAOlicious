@@ -66,6 +66,12 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         ("Gewürfeltes, mageres Rindfleisch & Speck", "mageres rindfleisch und speck"),
         ("Reife, rote Tomaten und Zwiebeln", "rote tomaten und zwiebel"),
         ("reife, rote tomaten oder zwiebeln", "rote tomaten oder zwiebel"),
+        ("Rote, grüne und gelbe Peperoni und Zwiebeln", "gelbe peperoni und zwiebel"),
+        # A choice of two states in front of one food is no opening.
+        ("Frische oder getrocknete Tomaten, gehackt", "frische oder getrocknete tomaten"),
+        ("getrocknete oder frische tomaten, gehackt", "getrocknete oder frische tomaten"),
+        ("Geräucherter oder frischer Lachs, in Würfeln", "geräucherter oder frischer lachs"),
+        ("Rote und weisse Zwiebeln und Butter, gehackt", "rote und weisse zwiebeln und butter"),
         # Smoked or dried it is another food, so that word stays with it.
         ("geräucherte, feine forelle", "geräucherte feine forelle"),
         ("2 geräucherte, feine Forellen", "geräucherte feine forellen"),
