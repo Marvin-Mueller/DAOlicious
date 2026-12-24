@@ -228,7 +228,8 @@ _PLANT_GRAVLAX_RE = re.compile(
 
 
 def fold_plant_gravlax(name: str) -> str:
-    """ "Tofu-Gravlax" as the tofu it is made of, the twin of PlantGravlax.cs (carrots: BorrowedNames.cs)."""
+    """ "Tofu-Gravlax" as the tofu it is made of, the twin of PlantGravlax.cs. Carrots, which
+    BorrowedNames.cs reads, are here too for what may follow them ("Karotten-Gravlax Dill")."""
     return _PLANT_GRAVLAX_RE.sub(r"\1", name)
 
 
