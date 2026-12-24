@@ -4405,6 +4405,14 @@
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"
   },
+  "Glutenfreies Früchtebrot": {
+    "en": "Gluten-free fruit bread",
+    "es": "Pan de frutas sin gluten"
+  },
+  "Glutenfreies Früchtebrot ohne Weizenstärke": {
+    "en": "Gluten-free fruit bread without wheat starch",
+    "es": "Pan de frutas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreier Kuchen": {
     "en": "Gluten-free cake",
     "es": "Pastel sin gluten"
