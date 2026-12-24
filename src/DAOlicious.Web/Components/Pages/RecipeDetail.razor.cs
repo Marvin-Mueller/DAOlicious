@@ -1,6 +1,10 @@
+using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Articles;
+using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Navigation;
+using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Components;
 
@@ -11,6 +15,74 @@ namespace DAOlicious.Web.Components.Pages;
 /// </summary>
 public partial class RecipeDetail
 {
+    /// <summary>The smallest "tolerated up to" amount someone of the party set for this line (docs/features/personal-thresholds.md), if any.</summary>
+    private int? UpTo(FlaggedIngredientDto flag) =>
+        _audience.Settings.Select(s => s.UpToFor(flag.CanonicalName)).OfType<int>().Order().FirstOrDefault() is var g and > 0 ? g : null;
+
+    [Parameter] public string Id { get; set; } = "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Bound as string: a malformed value ("?shopping=x") must not fail the page.</summary>
+    [SupplyParameterFromQuery(Name = "shopping")]
+    private string? AddedToListRaw { get; set; }
+
+    private int? AddedToList =>
+        int.TryParse(AddedToListRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n)
+            ? n
+            : null;
+
+    /// <summary>"?planned=&lt;day&gt;" after planning, "?planned=voll" when that day was full.</summary>
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
+    private string? PlannedRaw { get; set; }
+
+    private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
+
+    /// <summary>
+    /// One-time "done" states (added to the list, planned, sent to a household): a later
+    /// in-place post must not show them again or reopen their sheet.
+    /// </summary>
+    internal static readonly string[] DoneParams =
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
+
+    /// <summary>"?original=1": show the German original instead of a stored translation.</summary>
+    [SupplyParameterFromQuery(Name = "original")]
+    private string? OriginalRaw { get; set; }
+
+    private bool ShowOriginal => OriginalRaw == "1";
+
+    /// <summary>"?media=&lt;code&gt;": a photo or video could not be added (RecipeMediaEndpoints).</summary>
+    [SupplyParameterFromQuery(Name = "media")]
+    private string? MediaProblem { get; set; }
+
+    private ActiveAudience _audience = null!;
+    private List<RecipePeopleLabel.Person> _perPerson = [];
+    private DAOlicious.Data.RecipeDetail? _stored;
+    private List<(TasteNote Note, string Line)> _tastes = [];
+    private IReadOnlyList<Recipes.TasteSplit> _tasteSplits = [];
+    private IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? _suspects;
+
+    private DAOlicious.Data.RecipeDetail? _recipe;
+    private RecipeExtras _extras = new("");
+    private IReadOnlyList<string> EffectiveTags => RecipeTags.Effective(_recipe?.Tags, _extras);
+    private bool _loadError;
+
+    private bool IsEdited => _recipe?.Origin == "edited";
+
+    private bool HasSource => _recipe?.SourceUrl is { } url && !string.IsNullOrWhiteSpace(url) && url != "manual";
+
+    /// <summary>The old-rating warning; the share text carries the same caveat.</summary>
+    private bool ShowsLegacyWarning =>
+        _recipe is { HasLegacyFlags: true } && RecipeEvaluation.NeedsFullFlags(_audience.Settings);
+
+    /// <summary>Portions the amounts are for: the household's correction, else the imported number.</summary>
+    private int? _servings;
+    private DAOlicious.Web.Shopping.ShoppingCost? _cost;
+    private double _factor = 1.0;
+
+    private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
+    private string CookUrlFor(string? version) => $"/recipe/{Uri.EscapeDataString(Id)}/cook{UI.RecipeAdaptSwitch.Query(ShowOriginal, version)}";
+
     /// <summary>"?version=original|unsere": a text as written instead of the adapted view (ADR 0034).</summary>
     [SupplyParameterFromQuery(Name = UI.RecipeAdaptSwitch.Param)]
     private string? VersionRaw { get; set; }
@@ -233,7 +305,7 @@ public partial class RecipeDetail
         {
             return ([], []);
         }
-        var each = _audience.People.Select(p => (p.Name, p.Photo, Recipe: DAOlicious.Data.RecipeEvaluation.EvaluatedFor(stored, [p.Settings]))).ToList();
+        var each = _audience.People.Select(p => (p.Name, p.Photo, Recipe: stored.EvaluatedFor([p.Settings]))).ToList();
         return (
             [.. each.Select(p => new UI.RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain, Deciding(p.Recipe), p.Photo))],
             [.. each.Select(p => UI.VerdictLines.Person.For(p.Name, p.Recipe))]);

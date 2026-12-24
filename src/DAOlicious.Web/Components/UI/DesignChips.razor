@@ -1,0 +1,50 @@
+@* Design catalogue: chips of "Heute für", the bottom sheet and the action list. *@
+<section class="section" aria-labelledby="ds-chips">
+    <h2 id="ds-chips" class="section__title">Auswahl-Chips („Heute für“)</h2>
+    <div class="audience">
+        <button type="button" class="chip audience__pill" popovertarget="ds-sheet" aria-haspopup="dialog">
+            <AvatarStack People="@([new("ds-a", "Alex", IntoleranceSettings.Default), new("ds-s", "Sam", IntoleranceSettings.Default)])" /><span class="audience__pill-text">Für <strong>Haushalt</strong></span><span class="audience__pill-guests">+2</span><Icon Name="chevron-down" />
+        </button>
+        <p id="ds-audience-label" class="audience__label">Im Blatt</p>
+        <div class="audience__chips" role="group" aria-labelledby="ds-audience-label">
+            <button type="button" class="chip chip--group" aria-pressed="true"><Icon Name="users" />Haushalt</button>
+            <button type="button" class="chip chip--group" aria-pressed="false"><Icon Name="users" />Alle</button>
+            <span class="audience__divider" aria-hidden="true"></span>
+            <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Luca</button>
+            <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Robin</button>
+            <span class="audience__divider" aria-hidden="true"></span>
+            <button type="button" class="chip" aria-pressed="false">Kim</button>
+        </div>
+        <div class="audience__guests">
+            <span id="ds-guests" class="audience__guests-label">Gäste</span>
+            <div class="stepper" role="group" aria-labelledby="ds-guests">
+                <button type="button" class="stepper__btn" aria-label="Ein Gast weniger" disabled><Icon Name="minus" /></button>
+                <output class="stepper__value">0</output>
+                <button type="button" class="stepper__btn" aria-label="Ein Gast mehr"><Icon Name="plus" /></button>
+            </div>
+        </div>
+    </div>
+    <div id="ds-sheet" popover class="sheet" aria-labelledby="ds-sheet-title">
+        <div class="sheet__head">
+            <h2 id="ds-sheet-title" class="sheet__title">Bottom-Sheet</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="ds-sheet" popovertargetaction="hide">Schliessen</button>
+        </div>
+        <p class="hint">Natives Popover, ohne JS. Für kurze Eingaben direkt dort, wo man gerade ist.</p>
+        <dl class="facts">
+            <dt>Menge</dt><dd>gleiche Menge</dd>
+            <dt>Wofür</dt><dd>nur in Saucen</dd>
+        </dl>
+    </div>
+    @* Action list of the "⋯" sheet (49i): one row per action, destructive ones in their own card. *@
+    <p class="hint">Aktionsliste („⋯“ auf der Rezeptseite)</p>
+    <ul class="more-sheet__list" aria-label="Beispiel Aktionsliste">
+        <li><button type="button" class="more-row"><Icon Name="share" /><span>Rezept teilen</span></button></li>
+        <li><button type="button" class="more-row"><Icon Name="printer" /><span>Drucken oder als PDF</span></button></li>
+    </ul>
+    <div class="more-sheet__danger">
+        <button type="button" class="more-row more-row--danger"><Icon Name="trash" /><span>Rezept löschen</span></button>
+    </div>
+    <DesignCode For="chips" />
+    <DesignMenu />
+    <DesignCode For="sheet" />
+</section>
