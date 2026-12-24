@@ -7,17 +7,18 @@
    the sheet still waits for the tap, so comparing recipes for that day stays undisturbed. *@
 @if (Planned is { } planned)
 {
-    <Notice Kind="success">
-        <span>@T["Plan.Planned", PlanDates.Relative(planned, _today, T, inline: true), Audience.Label] <a href="@MealPlanEndpoints.WeekUrl(planned)">@T["Plan.Open"]</a></span>
+    <Notice Kind="success" Toast>
+        <span>@T["Plan.Planned", PlanDates.Relative(planned, _today, T, inline: true), Audience.Label]</span>
+        <div class="notice__action"><a class="btn" href="@MealPlanEndpoints.WeekUrl(planned)">@T["Plan.Open"]</a></div>
     </Notice>
 }
 else if (DayFull)
 {
-    <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
+    <Notice Kind="warn" Toast>@T["Plan.DayFull"]</Notice>
 }
 
 <SettingsSheet Id="@SheetId" Title="@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])">
-    <form method="post" data-enhance action="/week/plan" class="plan-form">
+    <form method="post" data-enhance data-close-sheet action="/week/plan" class="plan-form">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />
         <PlanSlotFields Today="_today" Day="_day" Meal="_meal" />

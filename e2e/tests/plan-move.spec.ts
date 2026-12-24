@@ -16,11 +16,17 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
   await daySelect.selectOption(from);
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
+  // The sheet closes and the confirmation is on the screen, above the dock, with the way to the week.
+  await expect(page.locator('#plan-sheet')).toBeHidden();
+  const planned = page.locator('.notice--toast', { hasText: 'Geplant für' });
+  await expect(planned).toBeInViewport({ ratio: 1 });
+
   const mealOn = (day: string) => page
     .locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
-  await page.goto(`/week?from=${from}`);
+  await planned.getByRole('link', { name: 'Zum Wochenplan' }).click();
+  await expect(page).toHaveURL(/\/week\?from=/);
   const meal = mealOn(from);
   await openMealMenu(meal);
   await meal.locator('[data-plan-move]').click();
