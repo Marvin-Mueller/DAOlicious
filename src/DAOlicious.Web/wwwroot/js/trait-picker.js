@@ -1,5 +1,6 @@
 // Allergy picker on the person page and the guest sheet (Components/UI/TraitFields.razor,
-// ADR 0029): a search field inside "All N" filters the trait chips while typing. Without JS
+// ADR 0029): a search field inside "All N" filters the trait chips while typing; a word for an
+// allergy that is no choice itself ("Milben") leads to the choices it cross-reacts with. Without JS
 // the field stays hidden and every group simply shows. Document-level listeners: they
 // survive Blazor's enhanced navigation.
 (() => {
@@ -11,11 +12,39 @@
         for (const box of document.querySelectorAll('[data-trait-search-box][hidden]')) box.hidden = false;
     }
 
+    // "Katzenallergie", "alergia al gato" and "allergic to cats" all become the food or animal and
+    // one word "allergy", so the words listed for a lead need no form for each way to say it.
+    const plain = s => fold(s).replace(/all?erg\p{L}*/gu, ' allergy ').match(/\p{L}+/gu) ?? [];
+
+    // A lead shows from the fourth letter of a listed word on ("mil" may still become "Milch"), or
+    // when all its words stand in the search as whole words: "cat allergy", but not "catfish". The
+    // word "allergy" alone meets nothing. Longer words may also go on ("Zeckenbisse").
+    function leadsTo(lead, query) {
+        const said = plain(query);
+        const typed = said.join(' ');
+        return lead.dataset.traitWords.split(',').map(plain).some(words =>
+            (typed.length >= 4 && words.join(' ').startsWith(typed)) ||
+            words.every(word => said.includes(word)) ||
+            (words.length === 1 && words[0].length >= 5 && said.some(word => word.startsWith(words[0]))));
+    }
+
+    // Shows the lines of the leads a search meets and returns the traits they lead to.
+    function showLeads(picker, query) {
+        const traits = new Set();
+        for (const lead of picker.querySelectorAll('[data-trait-lead]')) {
+            lead.hidden = !leadsTo(lead, query);
+            if (!lead.hidden) lead.dataset.traitLead.split(' ').forEach(trait => traits.add(trait));
+        }
+        return traits;
+    }
+
     function filter(input) {
         const picker = input.closest('[data-trait-picker]');
         const query = fold(input.value);
+        const led = showLeads(picker, query);
         for (const chip of picker.querySelectorAll('[data-trait-chip]')) {
-            chip.hidden = query !== '' && !fold(chip.textContent).includes(query);
+            chip.hidden = query !== '' && !fold(chip.textContent).includes(query) &&
+                !led.has(chip.querySelector('input').value);
         }
         // A trait's caution (e.g. nickel) follows its chip; a shared one (FODMAP) stays while any
         // of its chips does.

@@ -1,5 +1,5 @@
 @using DAOlicious.Web.Diary
-@* What else played a part on a day (docs/plans/diary-cofactors.md), as quiet chips. *@
+@* What else played a part on a day (docs/features/day-marks.md), as quiet chips. *@
 <span class="day-marks__list">
     @foreach (var factor in DiaryEntry.FactorKinds.Where(f => Marks.HasFlag(f)))
     {
