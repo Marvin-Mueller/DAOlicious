@@ -115,6 +115,49 @@ public sealed partial class AppRecipeContentTests
     }
 
     [Fact]
+    public async Task AHomemadeLineWithOneProblemTwice_NamesItOnce()
+    {
+        var recipe = WithHomemadeStock(out var celery);
+        recipe = recipe with { Flags = [.. recipe.Flags, celery with { Grams = 5 }] };
+
+        var html = await RenderAsync(recipe, homemade: [new("gemüsebouillon", "stock", "Unsere Bouillon")]);
+
+        Assert.Equal(1, Count(html, "ingredients__action--ask"));
+        Assert.DoesNotContain("data-testid=\"unmarked\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AHomemadeLine_KeepsItsReason_InTheAdaptedView()
+    {
+        var recipe = WithHomemadeStock(out var celery);
+        // The own recipe contains a bought stock itself, with a substitute that belongs there.
+        var stock = celery with { DisplayName = "Gemüsebouillon", CanonicalName = "gemüsebouillon" };
+        recipe = recipe with { Flags = [recipe.Flags[0], stock] };
+
+        var html = await RenderAsync(recipe, homemade: [new("gemüsebouillon", "stock", "Unsere Bouillon")]);
+
+        // Only the quark is replaced; the homemade line keeps its text and its reason.
+        Assert.Equal(1, Count(html, "ingredients__item--adapted"));
+        Assert.Contains("ingredients__item--warn", html, StringComparison.Ordinal);
+        Assert.Contains("ingredients__action--ask", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-testid=\"unmarked\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ACarriedReason_IsNamedAboveTheList_WhenItsLineShowsASubstitute()
+    {
+        var recipe = WithHomemadeStock(out var celery);
+        // The quark's shown name is the homemade line's name, so its substitute lands there too.
+        recipe = recipe with { Flags = [recipe.Flags[0] with { DisplayName = "Gemüsebouillon", CanonicalName = "quark" }, celery] };
+
+        var html = await RenderAsync(recipe, homemade: [new("gemüsebouillon", "stock", "Unsere Bouillon")]);
+
+        Assert.Equal(2, Count(html, "ingredients__item--adapted"));
+        var unmarked = html[html.IndexOf("data-testid=\"unmarked\"", StringComparison.Ordinal)..];
+        Assert.Contains("Sellerie", unmarked[..unmarked.IndexOf("</p>", StringComparison.Ordinal)], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AReasonNoLineShows_IsNamedAboveTheList()
     {
         var recipe = WithHomemadeStock(out var celery);
