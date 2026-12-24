@@ -192,7 +192,7 @@ public enum FoodTraits : long
     // --- Pollen food syndrome (ADR 0071, cross-reactions of a pollen allergy) ---
 
     /// <summary>
-    /// Pollen allergy, kind not known: the parent of the three kinds below, like
+    /// Pollen allergy, kind not known: the parent of the four kinds, like
     /// <see cref="TreeNuts"/> over the single nuts (<see cref="PollenKinds"/>). No food carries it
     /// directly; avoiding it avoids every kind.
     /// </summary>
@@ -212,6 +212,12 @@ public enum FoodTraits : long
     /// mango and the umbellifer spices and herbs.
     /// </summary>
     MugwortPollenFoods = 1L << 54,
+
+    /// <summary>
+    /// Foods that cross-react with ragweed pollen (Ambrosia, profilin): melon, watermelon, cucumber,
+    /// courgette and banana. Bit 38: the bits next to its siblings are taken.
+    /// </summary>
+    RagweedPollenFoods = 1L << 38,
 
     // --- Kinds of meat ---
 

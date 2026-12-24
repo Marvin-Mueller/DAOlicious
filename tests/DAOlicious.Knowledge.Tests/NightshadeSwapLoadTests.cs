@@ -26,7 +26,7 @@ public class NightshadeSwapLoadTests
         """, "[]"));
 
     private const FoodTraits Pollen =
-        FoodTraits.BirchPollenFoods | FoodTraits.GrassPollenFoods | FoodTraits.MugwortPollenFoods;
+        FoodTraits.BirchPollenFoods | FoodTraits.GrassPollenFoods | FoodTraits.MugwortPollenFoods | FoodTraits.RagweedPollenFoods;
 
     private static IntoleranceSettings Avoiding(FoodTraits traits) =>
         new IntoleranceSettings(false, false, true) with { Avoid = FoodTraits.Nightshades | traits };
