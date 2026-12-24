@@ -78,13 +78,11 @@ public sealed partial class KnowledgeBase
 
     private static string OrganicApart(string meat) => meat.Replace("bio-", "bio ", StringComparison.OrdinalIgnoreCase);
 
-    private MeatStates.Named Named(string word)
-    {
-        if (OnlyDescribes(word) || neutral.IsNonFood(word) || GapOf(word, word) == KnowledgeGap.Unknown)
+    private MeatStates.Named Named(string word) =>
+        (!OnlyDescribes(word) && !neutral.IsNonFood(word) && GapOf(word, word) != KnowledgeGap.Unknown) switch
         {
-            return MeatStates.Named.Nothing;
-        }
-
-        return traits.Match(word).Contains.HasFlag(FoodTraits.Meat) ? MeatStates.Named.OtherMeat : MeatStates.Named.OtherFood;
-    }
+            false => MeatStates.Named.Nothing,
+            true when traits.Match(word).Contains.HasFlag(FoodTraits.Meat) => MeatStates.Named.OtherMeat,
+            _ => MeatStates.Named.OtherFood,
+        };
 }

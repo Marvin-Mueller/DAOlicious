@@ -14,15 +14,12 @@ internal static partial class NamesInOneWord
             EggBehindABird().Replace(Hyphenated().Replace(text, "${front}${food}"), m => EggOf(m.Groups["bird"].Value)),
             m => EggOf(m.Groups["bird"].Value));
 
-    private static string EggOf(string bird)
+    private static string EggOf(string bird) => bird.ToUpperInvariant()[..5] switch
     {
-        if (bird.StartsWith("ringel", StringComparison.OrdinalIgnoreCase))
-        {
-            return "ringeltaubenei";
-        }
-
-        return bird.StartsWith("wildg", StringComparison.OrdinalIgnoreCase) ? "wildgansei" : "wildtaubenei";
-    }
+        "WILDG" => "wildgansei",
+        "WILDT" => "wildtaubenei",
+        _ => "ringeltaubenei",
+    };
 
     [GeneratedRegex(@"(?<!\p{L})(?:(?<front>brat|back|koch|fritt?ier|fritt?eusen)-(?<food>(?:fett|öl)e?)|(?<front>(?:rot|weiß|weiss|port)?wein)-(?<food>(?:sauce|soße|sosse)n?))(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Hyphenated();
