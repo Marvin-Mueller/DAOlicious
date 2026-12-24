@@ -164,12 +164,14 @@ public sealed partial class KnowledgeBase(
         // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it; a nut behind that
         // ("Eis ohne Milch Walnuss") is, next to the food in front.
         var food = TraitMatcher.WithoutExclusions(canonicalName);
+        var prepared = TraitMatcher.WithoutExclusionsAsPrepared(canonicalName);
         return sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (LactoseFreeWord().Replace(canonicalName, string.Empty).Trim() is { Length: > 0 } plain && plain != canonicalName.Trim()
                 ? HistamineOfName(plain, contains) : null)
             ?? WithOtherFoodsOfPowder(food, NutForms.NutThatStays(canonicalName) is { } parts ? HistamineOfBoth(parts.Food, parts.Nut)
-                : (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
+                : (prepared != food && contains.HasFlag(FoodTraits.Meat) ? sighi.HistamineOfKeptMeat(FoodInMedium.WithoutJoinedStates(prepared)) : null)
+                    ?? (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
                     ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
                     ?? (contains.HasFlag(FoodTraits.Fish) ? HistamineOfFish(food) : null)
                     ?? (contains.HasFlag(FoodTraits.Meat) ? sighi.HistamineOfKeptMeat(FoodInMedium.WithoutJoinedStates(food)) : null)

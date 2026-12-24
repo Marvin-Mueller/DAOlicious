@@ -45,6 +45,7 @@ agents work on pages in parallel; every new line of text must be translatable wi
    de-CH with a Swiss term such as Rahm, Pouletschenkel). The ingest writes them per flag
    as `display_names`, `to_display_names`, `note_names` into `flags_json`; the app only
    selects. A test checks that every name from the knowledge base and SIGHI list has en and es.
+   A note's plain-language versions sit in the same map under `de.Plain`, `en.Plain`, `es.Plain`.
 3. In-app "What's new": entries with key and translation, as soon as the page
    exists. `CHANGELOG.md` in the repo stays German (convention in `CLAUDE.md`).
    (Superseded since the repo moved to English: `CHANGELOG.md` is English and the German
