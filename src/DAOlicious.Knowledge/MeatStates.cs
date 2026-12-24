@@ -14,35 +14,37 @@ internal static partial class MeatStates
     /// <summary>
     /// The states the line gives to <paramref name="meat"/>, spelled like behind a name ("geräuchert"). What follows
     /// another food is said of that one: "Rindersteak, gereifter Käse" and "Rindersteak, Lachs, geräuchert" give none.
+    /// The ranges say where they stand, so that <see cref="LeavesOpen"/> finds what was not understood.
     /// </summary>
     /// <param name="line">The recipe line.</param>
     /// <param name="meat">The canonical name of the meat.</param>
     /// <param name="onlyDescribes">Whether a text names no food.</param>
-    public static IReadOnlyList<string> In(string? line, string meat, Func<string, bool> onlyDescribes)
+    public static IReadOnlyList<(string State, Range At)> In(string? line, string meat, Func<string, bool> onlyDescribes)
     {
-        var name = meat.Trim().Split(' ')[^1];
+        var name = LastWord(meat);
         if (string.IsNullOrEmpty(line) || name.Length == 0
             || line.LastIndexOf(name, StringComparison.OrdinalIgnoreCase) is not (>= 0 and var start))
         {
             return [];
         }
 
-        var states = new List<string>();
-        if (PackInFront().IsMatch(line[..start]))
+        var states = new List<(string State, Range At)>();
+        if (PackInFront().Match(line[..start]) is { Success: true } pack)
         {
-            states.Add(Can);
+            states.Add((Can, pack.Index..start));
         }
 
         // Behind the name itself the canonical name has said it all, so only what a bracket or comma sets apart is read.
-        foreach (var part in Separator().Split(line[(start + name.Length)..]).Skip(1).Select(p => p.Trim()).Where(p => p.Length > 0))
+        foreach (var (at, part) in PartsOf(line, start + name.Length).Skip(1).Where(p => p.Text.Length > 0))
         {
             if (OnlyPack().IsMatch(part))
             {
-                states.Add(Can);
+                states.Add((Can, at..(at + part.Length)));
             }
             else if (IsSaidOfTheMeat(part))
             {
-                states.AddRange(State().Matches(part).Where(m => !Negated().IsMatch(part[..m.Index])).Select(m => Spelled(m.Value)));
+                states.AddRange(State().Matches(part).Where(m => !Negated().IsMatch(part[..m.Index]))
+                    .Select(m => (Spelled(m.Value), (at + m.Index)..(at + m.Index + m.Length))));
             }
             else if (!Aside().IsMatch(part) && !onlyDescribes(part))
             {
@@ -50,7 +52,20 @@ internal static partial class MeatStates
             }
         }
 
-        return [.. states.Distinct()];
+        return states;
+    }
+
+    private static string LastWord(string meat) => meat.Trim().Split(' ')[^1];
+
+    /// <summary>The pieces between commas and brackets, trimmed, and where each starts in the line.</summary>
+    private static IEnumerable<(int At, string Text)> PartsOf(string line, int from)
+    {
+        foreach (var end in Separator().Matches(line, from).Select(m => (At: m.Index, Next: m.Index + m.Length)).Append((At: line.Length, Next: line.Length)))
+        {
+            var text = line[from..end.At];
+            yield return (from + text.Length - text.TrimStart().Length, text.Trim());
+            from = end.Next;
+        }
     }
 
     /// <summary>
@@ -78,7 +93,9 @@ internal static partial class MeatStates
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex State();
 
-    [GeneratedRegex(@"(?<!\p{L})nicht\s+(?:\p{L}+\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"nicht gereift", "nicht geräuchert oder gepökelt", "keine Dose", "nicht aus der Dose".</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?:nicht|nie|kein\p{L}*|ohne|weder|statt)\s+(?:\p{L}+\s+)?(?:(?:\p{L}*ge\p{L}+t|mariniert|abgehangen|eingelegt|aus|der|dem|einer|oder|und|noch|/)\s+)*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Negated();
 
     [GeneratedRegex(@"^(?:[\d.,–-]+|gut|lange?|lang|kurz|sehr|leicht|mild|stark|schon|bereits|fertig|selbst|am|knochen|trocken|nass|frisch|roh|evtl\.?|optional|nach|belieben|tage?n?|wochen?|monaten?|stunden|mindestens|mind\.?|ca\.?|und|oder|nicht|noch)$",

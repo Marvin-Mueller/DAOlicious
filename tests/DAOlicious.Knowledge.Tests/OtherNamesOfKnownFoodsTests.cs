@@ -21,6 +21,8 @@ public sealed class OtherNamesOfKnownFoodsTests
           { "name": "Rindfleisch", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Schweinefleisch", "canonical_name": "schweinefleisch frisch", "category": "MeatEggs", "class": "Uncertain", "mechanisms": [], "freshness_dependent": true },
           { "name": "Kalbfleisch", "canonical_name": "kalbfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Gelatine", "canonical_name": "gelatine", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Schweineschmalz", "canonical_name": "schweineschmalz", "category": "FatsOils", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Filet", "canonical_name": "filet", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Dry aged", "canonical_name": "dry aged fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Geräuchert", "canonical_name": "geräuchertes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
@@ -116,6 +118,8 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("schweinemedaillons", "Schweinemedaillons (Rotwein)")]
     [InlineData("rindergulasch", "Rindergulasch (Rotwein)")]
     [InlineData("quittengelee", "Quittengelee (Rotwein)")]
+    [InlineData("rinderragout", "Rinderragout (Rotweinsauce)")]
+    [InlineData("rinderragout", "Rinderragout, in Weißwein-Soße")]
     public void WineInTheRestOfTheLine_CountsNextToTheKnownFood(string canonical, string raw) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, raw)?.Histamine.Class);
 
@@ -126,6 +130,9 @@ public sealed class OtherNamesOfKnownFoodsTests
     [Theory]
     [InlineData("bratfett", true)]
     [InlineData("bratfette", true)]
+    [InlineData("brat-fett", true)]
+    [InlineData("fritier-fett", true)]
+    [InlineData("koch-fett", false)]
     [InlineData("backfette", false)]
     [InlineData("frittierfette", true)]
     [InlineData("frittierfett", true)]
@@ -161,8 +168,50 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("mageres rinderragout", "mageres Rinderragout, aufgewärmt")]
     [InlineData("rindersteak", "Rindersteak, gebeizt")]
     [InlineData("rindermedaillons", "Rindermedaillons, mariniert")] // no entry in this list
+    [InlineData("schweinefilet", "Schweinefilet, vom Vortag")]
+    [InlineData("rehrücken", "Rehrücken, gebeizt")]
     public void KeptMeatWithoutAnEntry_StaysOpen(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
+
+    [Fact]
+    public void KeptMeatWithoutAnEntry_KeepsTheRatingOfTheFreshCut() =>
+        Assert.Equal(ToleranceClass.Uncertain, Kb.LookupProfile("schweinefilet", "Schweinefilet, vom Vortag")?.Histamine.Class);
+
+    [Theory]
+    [InlineData("rindermedaillons", "Rindermedaillons, schön abgehangen")]
+    [InlineData("rindermedaillons", "Rindermedaillons, z. B. dry aged")]
+    [InlineData("rindermedaillons", "Rindermedaillons, gewürzt und mariniert")]
+    [InlineData("rindermedaillons", "Rindermedaillons, mit Kräutern mariniert")]
+    [InlineData("rindermedaillons", "Rindermedaillons, irisch, dry aged")]
+    [InlineData("rindermedaillons", "Rindermedaillons, ohne Fett, dry aged")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Zwiebeln, dry aged")] // no onion is
+    [InlineData("rindermedaillons", "Rindermedaillons, trockengereift")]
+    [InlineData("rindermedaillons", "Rindermedaillons, wet aged")]
+    [InlineData("rindermedaillons", "Rindermedaillons (gut abgehangenes Fleisch)")]
+    [InlineData("rindermedaillons", "Rindermedaillons (dry-aged-Qualität)")]
+    [InlineData("rinderragout", "Rinderragout, Schulter, schön abgehangen")]
+    [InlineData("rinderragout", "Rinderragout (Rest vom Vortag)")]
+    [InlineData("rinderragout", "Rinderragout, am Vortag gekocht")]
+    [InlineData("rinderragout", "Rinderragout (eine Dose)")]
+    [InlineData("rinderragout", "Rinderragout (400-g-Dose)")]
+    [InlineData("rinderragout", "Rinderragout (Dosenware)")]
+    [InlineData("rinderragout", "Rinderragout, frisch oder aus der Dose")]
+    [InlineData("rindersteak", "Rindersteak (Entrecôte, dry aged)")]
+    [InlineData("rindersteak", "Rindersteak, nicht zu lange gereift")]
+    public void KeptMeatInWordsNobodyListed_StaysOpenWithItsRating(string canonical, string raw)
+    {
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
+        Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical, raw)?.Histamine.Class);
+    }
+
+    [Theory]
+    [InlineData("gelatine", "Gelatine, in Wasser eingelegt")]
+    [InlineData("schweineschmalz", "1 Glas Schweineschmalz")]
+    public void FoodFromAnAnimalThatIsNoMeat_HasNoState(string canonical, string raw)
+    {
+        Assert.Equal(ToleranceClass.Uncertain, Kb.LookupProfile(canonical, raw)?.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
+    }
 
     [Theory]
     [InlineData("Rindersteak, gereifter Käse")]
@@ -170,6 +219,14 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("Rindersteak, Sardellen (Dose)")]
     [InlineData("Rindersteak, 1 Dose Tomaten")]
     [InlineData("Rindersteak, nicht gereift")]
+    [InlineData("Rindersteak, nicht geräuchert oder gepökelt")]
+    [InlineData("Rindersteak, ungeräuchert")]
+    [InlineData("Rindersteak, gereifter, würziger Käse")]
+    [InlineData("Rindersteak, 1 Dose (400 g) Tomaten")]
+    [InlineData("Rindersteak, Dosentomaten")]
+    [InlineData("Rindersteak, mit eingelegten Zwiebeln")]
+    [InlineData("Rindersteak, Tomaten aus der Dose")]
+    [InlineData("Rindersteak, gewaschen und getrocknet")]
     [InlineData("Rindersteak, in Streifen geschnitten")]
     public void StateOfAnotherFood_IsNotTheMeats(string raw)
     {
@@ -207,6 +264,10 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("wildgänseeier")]
     [InlineData("wildtaubeneier")]
     [InlineData("wildgansei")]
+    [InlineData("wildgans-eier")]
+    [InlineData("wildtauben eier")]
+    [InlineData("eier von der wildgans")]
+    [InlineData("ei einer wildtaube")]
     public void EggsOfWildBirds_AreEggsAndNoMeat(string canonical) =>
         Assert.Equal(FoodTraits.Egg, Kb.LookupProfile(canonical, canonical)!.Contains);
 
@@ -219,9 +280,19 @@ public sealed class OtherNamesOfKnownFoodsTests
     [Theory]
     [InlineData("frittieröl")]
     [InlineData("fritieröl")]
+    [InlineData("frittier-öl")]
+    [InlineData("frittieröle")]
     public void FryingOil_MayBePeanutOil(string canonical)
     {
         Assert.True(Kb.LookupProfile(canonical, canonical)!.MayContain.HasFlag(FoodTraits.Peanut));
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+    }
+
+    [Fact]
+    public void WineSauce_HoldsAlcoholAndLeavesItsOtherAllergensOpen()
+    {
+        Assert.True(Kb.LookupProfile("rotweinsauce", "Rotweinsauce")!.Contains.HasFlag(FoodTraits.Alcohol));
+        Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf("rotweinsauce", "Rotweinsauce"));
+        Assert.False(Kb.LookupProfile("schweinsauce", "Schweinsauce")!.Contains.HasFlag(FoodTraits.Alcohol));
     }
 }

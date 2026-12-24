@@ -109,6 +109,9 @@ public sealed partial class SighiProfileRepository
     [GeneratedRegex(@"\s+ohne(?:\s+(?!(?:plus|sowie|samt|nebst|mitsamt|dazu)\s)[\p{L}\d-]+)+$", RegexOptions.CultureInvariant)]
     private static partial Regex LeftOutBehindPack();
 
+    /// <summary>Whether the list rates the food as meat; lard and gelatine come from an animal and are none.</summary>
+    internal bool IsRatedMeat(string canonicalName) => RatedMeat(FoodInMedium.WithoutTrailing(WithoutKept(Normalize(canonicalName)))) is not null;
+
     /// <summary>The meat's own entry; the last word carries a longer name ("zartes Rindfleisch").</summary>
     private SighiEntryDto? RatedMeat(string food)
     {

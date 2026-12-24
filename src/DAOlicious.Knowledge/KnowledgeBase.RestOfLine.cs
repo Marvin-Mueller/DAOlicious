@@ -43,20 +43,43 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Rindersteak, dry aged", "Rinderragout (aus der Dose)": the lists rate kept meat apart from the fresh cut, which
-    /// the name alone would give. Open when they have no entry for the state ("aufgewärmt"), but the worst class stands.
+    /// the name alone would give. A state they have no entry for changes nothing here, see <see cref="LeavesMeatStateOpen"/>.
     /// </summary>
-    private HistamineProfile? WithMeatStateInLine(HistamineProfile? histamine, string canonicalName, string? line)
+    private HistamineProfile? WithMeatStateInLine(HistamineProfile? histamine, string canonicalName, string? line) =>
+        histamine is null or { Class: ToleranceClass.Avoid } || !IsRatedMeat(canonicalName)
+            ? histamine
+            : Worst([.. MeatStates.In(line, canonicalName, OnlyDescribes).Select(s => HistamineOfState(canonicalName, s.State))
+                .OfType<HistamineProfile>().Append(histamine)]);
+
+    /// <summary>
+    /// The rating of the fresh cut stands, but the histamine stays open when the line says of the meat that it was kept
+    /// in a way the lists do not rate ("vom Vortag") or the app does not understand ("irisch, dry aged"). The worst
+    /// class is certain anyway.
+    /// </summary>
+    private bool LeavesMeatStateOpen(HistamineProfile? histamine, string canonicalName, string line)
     {
-        if (histamine is null or { Class: ToleranceClass.Avoid }
-            || MeatStates.In(line, canonicalName, OnlyDescribes) is not { Count: > 0 } states
-            || !traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Meat))
+        if (histamine is null or { Class: ToleranceClass.Avoid } || !IsRatedMeat(canonicalName))
         {
-            return histamine;
+            return false;
         }
 
-        var food = canonicalName.Replace("bio-", "bio ", StringComparison.OrdinalIgnoreCase);
-        var kept = states.Select(state => sighi.HistamineOfKeptMeat($"{food} {state}")).ToList();
-        var worst = Worst([.. kept.OfType<HistamineProfile>().Append(histamine)]);
-        return kept.Contains(null) && worst.Class != ToleranceClass.Avoid ? null : worst;
+        var states = MeatStates.In(line, canonicalName, OnlyDescribes);
+        var inName = sighi.HistamineOfKeptMeat(canonicalName) is not null && line.IndexOf(canonicalName, StringComparison.OrdinalIgnoreCase) is >= 0 and var start
+            ? [start..(start + canonicalName.Length)] : Array.Empty<Range>();
+        return states.Any(s => HistamineOfState(canonicalName, s.State) is null)
+            || MeatStates.LeavesOpen(line, canonicalName, [.. states.Select(s => s.At), .. inName], Named);
     }
+
+    private bool IsRatedMeat(string canonicalName) =>
+        traits.Match(canonicalName).Contains.HasFlag(FoodTraits.Meat) && sighi.IsRatedMeat(OrganicApart(canonicalName));
+
+    private HistamineProfile? HistamineOfState(string meat, string state) =>
+        sighi.HistamineOfKeptMeat($"{OrganicApart(meat)} {state}");
+
+    private static string OrganicApart(string meat) => meat.Replace("bio-", "bio ", StringComparison.OrdinalIgnoreCase);
+
+    private MeatStates.Named Named(string word) =>
+        OnlyDescribes(word) || neutral.IsNonFood(word) || GapOf(word, word) == KnowledgeGap.Unknown ? MeatStates.Named.Nothing
+            : traits.Match(word).Contains.HasFlag(FoodTraits.Meat) ? MeatStates.Named.OtherMeat
+            : MeatStates.Named.OtherFood;
 }
