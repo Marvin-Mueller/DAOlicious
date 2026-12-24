@@ -253,11 +253,12 @@ public sealed class OfferedNextToAddedTests
     public void CertainFreeWord_StaysNextToAnOffer(string food, string free, FoodTraits gone)
     {
         string[] offers = ["evtl.", "am besten", "möglichst"];
+        string[] leftOut = ["Salz", "Tomaten"];
         string[] wordings = ["{0} ({1}, {2} ohne {3})", "{0} ({1} und {2} ohne {3})", "{0} ({2} ohne {3}, {1})", "{0}, {1}, {2} ohne {3}"];
 #pragma warning disable CA1308 // names are lower case by design
         var name = food?.ToLowerInvariant() ?? string.Empty;
 #pragma warning restore CA1308
-        foreach (var line in wordings.SelectMany(w => offers.SelectMany(o => new[] { "Salz", "Tomaten" }.Select(x => string.Format(CultureInfo.InvariantCulture, w, food, free, o, x)))))
+        foreach (var line in wordings.SelectMany(w => offers.SelectMany(o => leftOut.Select(x => string.Format(CultureInfo.InvariantCulture, w, food, free, o, x)))))
         {
             var profile = Knowledge.LookupProfile(name, line) ?? Nothing;
 
