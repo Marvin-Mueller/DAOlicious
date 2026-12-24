@@ -50,6 +50,11 @@ public sealed class FruitSubstitutionTests
     [InlineData("himbeeren und erdbeeren", "Brombeeren")]
     [InlineData("reife papaya", "Honigmelone")]
     [InlineData("grüne papaya", "Karotten")]
+    [InlineData("grüne papayas", "Karotten")]
+    [InlineData("geraspelte grüne papaya", "Karotten")]
+    [InlineData("grüne geraspelte papaya", "Karotten")]
+    [InlineData("unreife papaya", "Karotten")]
+    [InlineData("grüne, unreife papaya", "Karotten")]
     [InlineData("rosa grapefruit", "Rote Johannisbeeren")]
     [InlineData("grapefruit", "Apfel")]
     [InlineData("orangensaft", "Apfelsaft")]
@@ -119,6 +124,11 @@ public sealed class FruitSubstitutionTests
     [InlineData("erdbeereis")]
     [InlineData("erdbeeressig")]
     [InlineData("papaya-sorbet")]
+    [InlineData("papayapulver")]
+    [InlineData("erdbeeren marmelade")]
+    [InlineData("himbeeren sorbet")]
+    [InlineData("kiwi marmelade")]
+    [InlineData("orangensaft konzentrat")]
     [InlineData("orangensaftkonzentrat")]
     [InlineData("orangensaft-gelee")]
     [InlineData("kiwi-joghurt")]
@@ -141,9 +151,19 @@ public sealed class FruitSubstitutionTests
     [InlineData("klementine", "Klementine")]
     public void Clementine_KeepsItsOwnName(string canonical, string shown) => Assert.Equal(shown, Kb.DisplayName(canonical));
 
+    [Theory]
+    [InlineData("grüne papaya", "1 grüne Papaya")]
+    [InlineData("grüne papayas", "2 grüne Papayas")]
+    [InlineData("geraspelte grüne papaya", "1 geraspelte grüne Papaya")]
+    [InlineData("grüne geraspelte papaya", "1 grüne geraspelte Papaya")]
+    [InlineData("unreife papaya", "1 unreife Papaya")]
+    [InlineData("grüne, unreife papaya", "1 EL grüne, unreife Papaya")]
+    public void GreenPapaya_IsAVegetable_SoNoMelonReplacesIt(string canonical, string raw) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Any), s => s.ToDisplay == "Honigmelone");
+
     [Fact]
-    public void GreenPapaya_IsAVegetable_SoNoMelonReplacesIt() =>
-        Assert.DoesNotContain(Kb.FindAll("grüne papaya", "1 grüne Papaya", CookingContext.Any), s => s.ToDisplay == "Honigmelone");
+    public void GreenOfAnotherFood_LeavesThePapayaRipe() =>
+        Assert.DoesNotContain(Kb.FindAll("grüne kiwis und papaya", "grüne Kiwis und Papaya", CookingContext.Any), s => s.ToDisplay == "Karotten");
 
     [Fact]
     public void BananaInBatter_GetsGratedAppleFirst()

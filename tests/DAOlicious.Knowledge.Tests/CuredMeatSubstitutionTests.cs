@@ -72,8 +72,25 @@ public sealed class CuredMeatSubstitutionTests
     [InlineData("vegane mortadella")]
     [InlineData("vegane chorizo")]
     [InlineData("seitan-cervelat")]
+    [InlineData("chorizogewürz")]
+    [InlineData("chorizo-gewürz")]
+    [InlineData("chorizo-gewürzmischung")]
+    [InlineData("chorizo gewürz")]
+    [InlineData("chorizo-öl")]
+    [InlineData("chorizo-butter")]
     public void OtherHamsAndLookalikes_GetNoHistamineSwap(string canonical) =>
         Assert.Empty(HistamineSwaps(canonical));
+
+    [Theory]
+    [InlineData("salami", "100 g Salami (vegan)")]
+    [InlineData("salami", "100 g Salami, vegetarisch")]
+    [InlineData("speck", "100 g Speck (vegan)")]
+    [InlineData("chorizo", "100 g Chorizo (vegan)")]
+    [InlineData("chorizo", "100 g Chorizo, vegan")]
+    [InlineData("mortadella", "100 g Mortadella (vegan)")]
+    [InlineData("cervelat", "1 Cervelat (vegetarisch)")]
+    public void PlantVersion_NamedOnlyInTheLine_GetsNoMeat(string canonical, string raw) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Any), s => s.ToDisplay is "Kochschinken" or "Hähnchenbrust");
 
     [Fact]
     public void Chorizo_LosesItsPaprika_ButPotatoesNextToItStay()
