@@ -30,14 +30,14 @@ public sealed partial class KnowledgeBase
                 : histamine;
 
     /// <summary>
-    /// The traits leave out what follows a "zum Teil" or "zum Beispiel", so these words go first: "Senfkohlsauce zum
-    /// Teil mit Senf" holds mustard.
+    /// The traits leave out what follows a "zum Teil", "zur Hälfte" or "zum Beispiel", so these words go first:
+    /// "Senfkohlsauce zum Teil mit Senf" holds mustard.
     /// </summary>
     private bool HasMustardNextToGreens(string name, string line) =>
         traits.Match(MustardGreens().Replace(name, " "), PartOrExample().Replace(MustardGreens().Replace(line, " "), " "))
             .Contains.HasFlag(FoodTraits.Mustard);
 
-    [GeneratedRegex(@"(?<!\p{L})zum\s+(?:teil|beispiel)(?=\s+(?:und|sowie|plus|mit)\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})zu[mr]\s+(?:teil|h(?:ä|ae)lfte|beispiel)(?=\s+(?:und|sowie|plus|mit)\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PartOrExample();
 
     [GeneratedRegex(@"(?:sauce|so(?:ß|ss)e|dressing|vinaigrette|marinade|dip|creme)[ns]?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

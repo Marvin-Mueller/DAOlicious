@@ -17,7 +17,13 @@ public sealed partial class TraitMatcher
     private static class Purposes
     {
         private const string End = @"(?![\w-])";
-        private const string Article = "(?:der|des|die|den|dem|das)";
+        private const string Article = "(?:der|des|die|den|dem|das|ein(?:e[mnrs]?)?)";
+
+        /// <summary>An adjective, but no verb: "zum gegrillten Fleisch", not "zum Confieren Fleisch".</summary>
+        private const string Adjective = @"(?!\w+ieren)\w+en\s+";
+
+        /// <summary>What a list names ends at a food it lies in: "der Zwiebeln in Butter".</summary>
+        private const string ListedWords = @"(?:(?!\s(?:in|im|aus|auf|neben|bei)\s).)*";
 
         private static readonly Dictionary<string, JsonElement> Words =
             JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(EmbeddedData.Read("purposes.json"))!;
@@ -25,50 +31,104 @@ public sealed partial class TraitMatcher
         private static readonly string Purpose =
             $@"(?!voressen)(?:(?:{Any("verb_adverbs")}\s+)*{Any("verb_prefixes")}?{Any("verbs")}{End}|{Any("nouns")}{End})";
 
-        private static readonly string Place = Any("vessels", "places") + End;
+        private static readonly string Place = Any("vessels", "surfaces", "parts_of_a_dish") + End;
+
+        private static readonly string Dish = $"(?:{Adjective})?{Any("dishes")}{End}";
+
+        private static readonly string Tool = $@"(?:{Any("tool_adjectives")}\s+)*{Any("tools")}{End}";
+
+        /// <summary>"in der Pfanne", "bei starker Hitze", "in feinen Streifen". Never "in der Sauce": that is a food.</summary>
+        private static readonly string InAPlace =
+            $@"(?:in|im|ins|auf|aus|an|am|bei|über|vor|unter)\s+(?:{Tool}"
+            + $@"|(?:{Article}\s+)?(?:\w+en\s+)?{Any("vessels", "surfaces", "shapes")}{End})";
+
+        private static readonly string State =
+            $@"(?:{Any("verb_adverbs")}\s+)*{Any("states")}{End}";
+
+        private static readonly string ReplacedWord = Any("replaced") + End;
+
+        /// <summary>
+        /// "von Avocado und Lachs", "der Brötchen und Croissants", "für Fleisch und Fisch". What follows a place or
+        /// stands in it is no such list: "der Form und Mehl", "in der Pfanne und Speck".
+        /// </summary>
+        private static readonly string List =
+            $@"(?:{Any("listed")}{End}|(?:(?:der|des|eine[rs])|f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
+
+        private static readonly string Describing = $@"(?:(?:und|oder)\s+ohne\s+)?{Any("describing")}{End}";
+
+        /// <summary>
+        /// The words of a purpose in front of a joiner. Anything else may be a food and stays in the line: "zum
+        /// Marinieren in Sojasauce und 2 EL Honig", "zum Braten z.B. Erdnussöl und 20 g Butter".
+        /// </summary>
+        private static readonly string MoreOfIt =
+            $@"(?:\s+(?:{ReplacedWord}.*|{List}{ListedWords}|{InAPlace}|{State}"
+            + $@"|(?:f(?:ü|ue)r\s+)?{Article}\s+(?:\w+en\s+)?{Place}"
+            + $@"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{Purpose}|wie\s+(?:gewohnt|(?:ü|ue)blich|immer){End})"
+            + $@"|\s*/\s*{Purpose})*";
+
+        private static readonly Regex RestOfPurpose = AtStart(MoreOfIt);
+
+        private static readonly Regex WhatFor = AtStart(
+            $@"\s*(?:{Article}\s+(?:\w+en\s+)?{Place}|(?:{Article}\s+)?(?:{Purpose}|{Dish}|[\w-]+)){MoreOfIt}");
+
+        private static readonly Regex RestOfList = AtStart(ListedWords + MoreOfIt);
+
+        private static readonly Regex Everything = AtStart(".*");
+
+        /// <summary>A slash, a dash, a colon and a full stop end the purpose like a comma, not in "zum Braten/Backen".</summary>
+        private static readonly Regex Segment = AtStart(
+            $@"(?:[^,;:/.()\s]|(?<=\d)[,/](?=\d)|/(?=\s*{Purpose})"
+            + @"|(?<!\w\w\w\w)\.|(?<=evtl|inkl|bspw|mind)\.|\.(?!\s)|\s(?!\s*[-\u2013\u2014]\s))*");
 
         private static readonly Regex Joiner =
             Rule($@"\s(?:(?<with>{Any("with")})|(?<or>{Any("or")})|{Any("and")})\s+(?=\S)");
 
         private static readonly Regex Amount = AtStart(@"(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]");
 
-        /// <summary>"zum Braten und Backen", "zum Einfetten und für die Form".</summary>
+        /// <summary>"zum Braten und Backen", "und etwas mehr".</summary>
         private static readonly Regex NewPurpose = AtStart($"{Purpose}|{Any("more")}{End}");
 
-        /// <summary>"und das Blech", "und des Blechs". A bare "Teig" is a food, only "den Teig" is a place.</summary>
+        /// <summary>"zum Einfetten und für die Form".</summary>
+        private static readonly Regex PurposeWord = AtStart(Any("purpose_words") + End);
+
+        /// <summary>"und das Blech", "und in die Pfanne". A bare "Teig" is a food, only "den Teig" is a place.</summary>
         private static readonly Regex NextPlace =
-            AtStart($@"{Article}\s+{Place}|{Any("vessels")}{End}|(?:der|des)\s+[\w-]+");
+            AtStart($@"{Article}\s+{Place}|{Any("vessels", "shapes")}{End}|{InAPlace}|(?:der|des)\s+[\w-]+");
 
-        private static readonly Regex NextDish = AtStart($@"(?:\w+en\s+)?{Any("dishes")}{End}");
+        private static readonly Regex NextState = AtStart($"{State}|{Any("free_words")}{End}");
 
-        private static readonly Regex NotADish = AtStart($@"{Purpose}|\w+(?:en|ern|eln|ung){End}");
+        private static readonly Regex NextDish = AtStart(Dish);
+
+        /// <summary>"zum Hähnchen" is a dish, though it ends like a verb.</summary>
+        private static readonly Regex NotADish = AtStart($@"{Purpose}|(?!{Dish})\w+(?:en|ern|eln|ung){End}");
 
         /// <summary>
         /// "zum Bestreichen mit dem Pinsel", "zum Schlagen mit 35 % Fett". Never by the unit alone: "mit 5 cm
         /// Ingwer" and "mit 40 % Rum" are foods.
         /// </summary>
         private static readonly Regex ToolOrMeasure = AtStart(
-            $@"(?:{Any("tool_adjectives")}\s+)*{Any("tools")}{End}"
-            + @"|(?:(?:ca|mind|min|max)\.?\s*|(?:mindestens|h(?:ö|oe)chstens|etwa|rund)\s+)?\d[\d.,/-]*\s*"
+            Tool + @"|(?:(?:ca|mind|min|max)\.?\s*|(?:mindestens|h(?:ö|oe)chstens|etwa|rund)\s+)?\d[\d.,/-]*\s*"
             + Any("measures"));
 
-        private static readonly Regex Describing = AtStart(Any("describing") + End);
+        /// <summary>"mit Haut", "mit und ohne Haut".</summary>
+        private static readonly Regex NextDescribing = AtStart(Describing);
 
-        private static readonly Regex Replaced = Rule($@"(?<!\w){Any("replaced")}{End}");
+        /// <summary>Fat or herbs may be a food, so they only describe within a list.</summary>
+        private static readonly Regex NextDescribingInAList = AtStart(Any("describing", "describing_in_a_list") + End);
 
-        /// <summary>
-        /// "zum Beträufeln von Avocado und Lachs", "zum Bestreichen der Brötchen und Croissants". What follows a
-        /// place or stands in it is no such list: "der Form und Mehl", "in der Pfanne und Speck".
-        /// </summary>
+        private static readonly Regex Described = Rule($@"\smit\s+{Describing}(?:\s+(?:und|oder)\s+{Describing})*\s*$");
+
+        private static readonly Regex Replaced = Rule($@"(?<!\w){ReplacedWord}");
+
         private static readonly Regex Listed = Rule(
-            $@"(?<!\w){Any("listed")}(?!\w)|(?<!\b(?:in|auf|aus|an|bei|über|vor|nach|unter))\s{Article}\s+(?!(?:\w+en\s+)?{Place})");
+            $@"(?<!\w){Any("examples")}(?!\w)|(?<!\b(?:in|auf|aus|an|bei|über|vor|nach|unter))(?:^|\s){List}");
 
         /// <summary>"zum Beispiel", "zum Teil" and "zur Hälfte" say nothing of what the food is for.</summary>
         private static readonly Regex Start = AtStart(@"zu[mr]\s+(?!(?:beispiel|teil|h(?:ä|ae)lfte)\b)(?=\w)");
 
         /// <summary>
-        /// Where the aside at <paramref name="start"/> ends: at <paramref name="end"/>, or at the word in front of
-        /// that joins another food to a purpose.
+        /// Where the aside at <paramref name="start"/> ends when another food joins a purpose: at the word that joins
+        /// it, or at the first word that is not known to belong to the purpose. Otherwise at <paramref name="end"/>.
         /// </summary>
         public static int EndOf(string text, int start, int end)
         {
@@ -79,45 +139,72 @@ public sealed partial class TraitMatcher
 
             var position = purpose.Index + purpose.Length;
             var context = position;
+            var segmentEnd = Math.Min(end, EndOfMatch(Segment, text, position) ?? position);
             var forADish = !NotADish.IsMatch(text, position);
-            while (Joiner.Match(text, position) is { Success: true } joiner && joiner.Index < end)
+            var known = WhatFor;
+            int? firstOtherWord = null;
+            while (Joiner.Match(text, position) is { Success: true } joiner && joiner.Index < segmentEnd)
             {
+                firstOtherWord ??= FirstOtherWord(known, text, position, joiner.Index);
                 var rest = joiner.Index + joiner.Length;
-                var said = text[context..joiner.Index];
-                var goesOn = GoesOn(text, joiner, said, forADish);
-                if (goesOn is null)
+                if (GoesOn(text, joiner, text[context..joiner.Index], forADish) is not { } goesOn)
                 {
-                    return joiner.Index;
+                    return firstOtherWord ?? joiner.Index;
                 }
 
-                if (!joiner.Groups["with"].Success && NewPurpose.IsMatch(text, rest))
+                if (!joiner.Groups["with"].Success && (NewPurpose.IsMatch(text, rest) || PurposeWord.IsMatch(text, rest)))
                 {
                     (context, forADish) = (rest, false);
                 }
 
-                position = goesOn.Value;
+                (position, known) = goesOn;
             }
 
             return end;
         }
 
-        /// <summary>Where the words behind a joiner end that belong to the purpose; null = they are a food of the line.</summary>
-        private static int? GoesOn(string text, Match joiner, string said, bool forADish)
+        private static int? FirstOtherWord(Regex known, string text, int start, int end)
+        {
+            var words = text[start..end];
+            var read = known.Match(words).Length;
+            return string.IsNullOrWhiteSpace(words[read..]) ? null : start + read;
+        }
+
+        /// <summary>
+        /// Where the words behind a joiner end that belong to the purpose, and what may follow them; null = they are
+        /// a food of the line.
+        /// </summary>
+        private static (int End, Regex Known)? GoesOn(string text, Match joiner, string said, bool forADish)
         {
             var rest = joiner.Index + joiner.Length;
             var replaced = Replaced.IsMatch(said);
             var listed = replaced || Listed.IsMatch(said);
+            var behindMore = replaced ? Everything : RestOfPurpose;
             return joiner switch
             {
                 _ when joiner.Groups["with"].Success =>
-                    EndOfMatch(ToolOrMeasure, text, rest) ?? (listed ? EndOfMatch(Describing, text, rest) : null),
-                _ when replaced && joiner.Groups["or"].Success => rest,
+                    Next(behindMore, ToolOrMeasure, listed ? NextDescribingInAList : NextDescribing),
+                _ when replaced && joiner.Groups["or"].Success => (rest, Everything),
                 _ when Amount.IsMatch(text, rest) => null,
-                _ => EndOfMatch(NewPurpose, text, rest)
-                    ?? EndOfMatch(NextPlace, text, rest)
-                    ?? (forADish ? EndOfMatch(NextDish, text, rest) : null)
-                    ?? (listed ? rest : null),
+                _ => Next(WhatFor, PurposeWord)
+                    ?? Next(behindMore, NewPurpose, NextPlace, NextState)
+                    ?? (forADish ? Next(behindMore, NextDish) : null)
+                    ?? (Described.IsMatch(said) ? Next(behindMore, NextDescribing) : null)
+                    ?? (listed ? (rest, replaced ? Everything : RestOfList) : null),
             };
+
+            (int End, Regex Known)? Next(Regex known, params ReadOnlySpan<Regex> rules)
+            {
+                foreach (var rule in rules)
+                {
+                    if (EndOfMatch(rule, text, rest) is { } end)
+                    {
+                        return (end, known);
+                    }
+                }
+
+                return null;
+            }
         }
 
         private static int? EndOfMatch(Regex rule, string text, int start) =>

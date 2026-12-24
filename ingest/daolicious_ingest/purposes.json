@@ -30,22 +30,24 @@
   "and": ["und", "sowie", "plus", "u\\.", "&", "\\+"],
   "with": ["mit", "inkl\\.?", "inklusive", "samt"],
   "replaced": ["statt", "anstatt", "anstelle"],
-  "listed": [
-    "vo[nm]", "ohne", "zum beispiel", "z\\.? ?b", "bspw", "beispielsweise", "wie(?! (?:gewohnt|üblich|immer))",
-    "etwa(?! ?\\d)"
+  "listed": ["vo[nm]", "ohne"],
+  "examples": [
+    "zum beispiel", "z\\.? ?b", "bspw", "beispielsweise", "wie(?! (?:gewohnt|üblich|immer))", "etwa(?! ?\\d)"
   ],
-  "more": [
-    "(?:(?:etwas|noch|evtl\\.?|eventuell|ggf\\.?|ein wenig|ein bisschen) )*mehr", "fürs?", "zum", "zur", "nach", "als"
-  ],
+  "more": ["(?:(?:etwas|noch|evtl\\.?|eventuell|ggf\\.?|ein wenig|ein bisschen) )*mehr"],
+  "purpose_words": ["fürs?", "zum", "zur", "nach", "als"],
   "vessels": [
     "\\w*form", "\\w*förmchen", "\\w*blech(?:e?s)?", "arbeitsfläche", "arbeitsplatte", "(?:brat)?pfanne", "topf(?:e?s)?",
     "schüssel", "wallholz(?:es)?", "nudelholz(?:es)?"
   ],
-  "places": [
-    "\\w*teig(?:e?s)?", "kuchens?", "rand(?:e?s)?", "ränder", "bodens?", "tisch(?:e?s)?", "grills?", "hände", "\\w*füllung",
-    "\\w*sauce", "\\w*soße", "\\w*creme", "\\w*glasur", "\\w*guss(?:es)?", "belag(?:e?s)?", "streusel", "\\w*marinade",
-    "\\w*suppe", "masse", "oberfläche"
+  "surfaces": [
+    "kuchens?", "rand(?:e?s)?", "ränder", "bodens?", "tisch(?:e?s)?", "grills?", "hände", "masse", "oberfläche"
   ],
+  "parts_of_a_dish": [
+    "\\w*teig(?:e?s)?", "\\w*füllung", "\\w*sauce", "\\w*soße", "\\w*creme", "\\w*glasur", "\\w*guss(?:es)?",
+    "belag(?:e?s)?", "streusel", "\\w*marinade", "\\w*suppe"
+  ],
+  "shapes": ["streifen", "scheiben", "scheibchen", "würfeln", "würfelchen", "stücken?", "stückchen", "ringen?", "schnitzen?", "spalten", "stiften?"],
   "tool_adjectives": [
     "de[mnr]", "eine[mnr]", "etwas", "wenig", "viel", "hohe[mnr]", "mittlere[mnr]", "starke[mnr]", "schwache[mnr]",
     "kleine[mnr]", "neutrale[mnr]", "milde[mnr]"
@@ -54,10 +56,10 @@
     "(?:back)?pinsel", "löffel", "gabel", "messer", "schneebesen", "mixer", "pürierstab", "sieb", "spritzbeutel",
     "händen", "hand", "zange", "spieß(?:en)?", "zahnstochern?", "stäbchen", "deckel", "backpapier", "küchenpapier",
     "frischhaltefolie", "alufolie", "folie", "hitze", "temperatur", "mikrowelle", "grill", "strohhalm", "rauchpunkt",
-    "geschmack", "eigengeschmack", "aroma", "fettgehalt", "fettanteil", "kakaoanteil", "kakaogehalt"
+    "\\w*geschmack", "\\w*aroma", "zimmertemperatur", "(?:fett|kakao|eiweiß|protein|kleber|gluten)(?:gehalt|anteil)"
   ],
   "measures": [
-    "(?:%|prozent)\\s*(?:(?:milch)?fett|kakao)(?:anteil|gehalt)?(?!\\w)(?: ?i\\. ?tr\\.?)?",
+    "(?:%|prozent)\\s*(?:(?:milch)?fett|kakao|eiweiß|protein)(?:anteil|gehalt)?(?!\\w)(?: ?i\\. ?tr\\.?)?",
     "(?:%|prozent) ?(?:f\\. ?)?i\\. ?tr\\.?",
     "(?:%|prozent)(?=\\s*(?:$|[,;()])| (?:und|oder|mit)\\b)",
     "(?:cm|mm) (?:\\w+em )?(?:höhe|rand|durchmesser|dicke|länge|breite|abstand|boden)(?!\\w)",
@@ -66,8 +68,9 @@
     "(?:grad|watt)(?!\\w)"
   ],
   "describing": [
-    "(?:\\w+(?:er|em|en) )?(?:haut|knochen|gräten|schwarte|fett|fettrand|schale|kruste|rinde|kernen?|steinen?|stiel|kraut|grün)"
+    "(?:\\w+(?:er|em|en) )?(?:haut|knochen|gräten|schwarte|fettrand|schale|rinde|steinen?|stiel)"
   ],
+  "describing_in_a_list": ["(?:\\w+(?:er|em|en) )?(?:fett|kruste|kernen?|kraut|grün)"],
   "dishes": [
     "\\w*fleisch", "\\w*fisch", "geflügel", "wild", "\\w*steaks?", "\\w*filets?", "\\w*braten", "poulet", "huhn",
     "hähnchen", "pute", "truthahn", "ente", "gans", "lamm", "rind", "kalb", "lachs", "forelle", "crevetten", "garnelen",
@@ -82,5 +85,6 @@
     "abgezupft", "gezupft", "verquirlt", "zimmerwarm", "geröstet", "angeröstet", "geschmolzen", "zerlassen", "weich",
     "flüssig", "kalt", "warm", "ganz", "halb"
   ],
+  "free_words": ["\\w+frei", "vegan", "vegetarisch"],
   "minced_states": ["gehackt", "gemahlen"]
 }
