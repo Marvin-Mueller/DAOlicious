@@ -134,7 +134,8 @@
     overscroll-behavior: contain;
 }
 .sheet::backdrop { background: var(--color-scrim); }
-.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-/* Serif like every h2 (prototype). A long name breaks instead of pushing "Cancel" out of the sheet. */
-.sheet__title { min-width: 0; font: var(--type-title-3); letter-spacing: var(--tracking-display); overflow-wrap: anywhere; hyphens: auto; }
-.sheet__head > .btn { flex-shrink: 0; }
+.sheet__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* Serif like every h2 (prototype). A long name breaks instead of pushing "Cancel" out of the sheet;
+   where a long button leaves the title too little room, the button moves below it. */
+.sheet__title { flex: 1 1 5.5rem; min-width: 0; font: var(--type-title-3); letter-spacing: var(--tracking-display); overflow-wrap: anywhere; hyphens: auto; }
+.sheet__head > .btn { max-width: 100%; margin-inline-start: auto; }

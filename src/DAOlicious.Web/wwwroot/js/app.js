@@ -412,8 +412,25 @@
     // script (js/shop-move.js) loses its title with the patch and no longer counts as the same.
     const sheetSubject = sheet => `${sheet.id} ${document.getElementById(sheet.getAttribute('aria-labelledby'))?.textContent.trim()}`;
     const openedFor = new WeakMap(); // sheet -> what it was about when it opened
+    // The browser keeps the scroll position of a closed sheet, so it would open without its title.
+    // Set before it opens: a field the browser then focuses may still scroll into view. Only an
+    // element with a box can scroll, hence the display for that moment. It is gone again, without
+    // a transition, before the sheet opens, or its opening would not start from @starting-style.
+    const toTop = sheet => {
+        const closing = sheet.getClientRects().length > 0; // still on its way out
+        const { display, transition } = sheet.style;
+        if (!closing) Object.assign(sheet.style, { display: 'block', transition: 'none' });
+        sheet.scrollTop = 0;
+        if (closing) return;
+        sheet.style.display = display;
+        sheet.getClientRects(); // applies it
+        sheet.style.transition = transition;
+    };
+    let reopening = false; // by closeSheets: the person goes on where they were
     document.addEventListener('beforetoggle', e => {
-        if (e.newState === 'open' && e.target instanceof Element) openedFor.set(e.target, sheetSubject(e.target));
+        if (e.newState !== 'open' || !(e.target instanceof HTMLElement)) return;
+        openedFor.set(e.target, sheetSubject(e.target));
+        if (!reopening && e.target.matches('.sheet')) toTop(e.target);
     }, true);
     const fieldSubject = field => {
         const sheet = field.closest('[popover]');
@@ -452,9 +469,12 @@
         });
         typedMeanwhile.clear();
         open.filter(p => !keep.includes(p.id)).forEach(p => p.hidePopover());
-        keep.map(id => document.getElementById(id))
-            .filter(el => el?.matches('[popover]') && !isOpen(el))
-            .forEach(el => el.showPopover());
+        reopening = true;
+        try {
+            keep.map(id => document.getElementById(id))
+                .filter(el => el?.matches('[popover]') && !isOpen(el))
+                .forEach(el => el.showPopover());
+        } finally { reopening = false; }
         sinkToast(); // a sheet the patch took away closes without an event
     };
 

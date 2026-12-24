@@ -1,4 +1,5 @@
-import { test, expect } from './fixtures';
+import { ownPerson } from './diary-person';
+import { afterPost, test, expect } from './fixtures';
 import { blankMapTiles } from './map-tiles';
 import { closeSheets, openSheet, popoverIds } from './open-sheet';
 
@@ -62,6 +63,60 @@ for (const screen of screens) {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.wheel(0, 2_000);
       await expect(sheet.locator('button[type="submit"]').last()).toBeInViewport({ ratio: 1 });
+    });
+
+    test('"Beschwerden eintragen" opens at its top again after "Eintragen" and after a tap beside it', async ({ page }, testInfo) => {
+      const { personId, post } = await ownPerson(page, `Blatt ${testInfo.testId.slice(-6)}`);
+      try {
+        await page.goto(`/diary?person=${personId}`);
+        const sheet = page.locator('#diary-complaint');
+        const open = () => page.locator('[popovertarget="diary-complaint"]').first().click();
+        const toEnd = () => sheet.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
+        const showsTop = async () => {
+          await expect(sheet.locator('.sheet__title')).toBeInViewport({ ratio: 1 });
+          await expect(sheet.getByRole('button', { name: 'Abbrechen' })).toBeInViewport({ ratio: 1 });
+          expect(await sheet.evaluate(el => el.scrollTop)).toBe(0);
+        };
+
+        await open();
+        expect(await toEnd()).toBeGreaterThan(0);
+        await page.mouse.click(5, 5); // beside the sheet
+        await expect(sheet).toBeHidden();
+        await open();
+        await showsTop();
+
+        await sheet.locator('label.chip', { hasText: 'Blähungen' }).click();
+        await afterPost(page, () => sheet.getByRole('button', { name: 'Eintragen' }).click());
+        await expect(sheet).toBeHidden();
+        await open();
+        await showsTop();
+      } finally { await post('/profile/delete', { id: personId }); }
+    });
+
+    test('A tap inside a scrolled sheet leaves it where it is', async ({ page }) => {
+      await page.goto('/');
+      await page.locator('.audience__pill').first().click();
+      const sheet = page.locator('#audience-label-guest');
+      const more = sheet.locator('.stepper__btn').last();
+      await more.scrollIntoViewIfNeeded();
+      const before = await sheet.evaluate(el => el.scrollTop);
+      await afterPost(page, () => more.click());
+      await expect(sheet).toBeVisible();
+      expect(await sheet.evaluate(el => el.scrollTop)).toBe(before);
+    });
+
+    test('A long button leaves the title of its sheet enough room', async ({ page }) => {
+      await page.goto('/diary?person=standard');
+      await openSheet(page, 'diary-complaint');
+      const sheet = page.locator('#diary-complaint');
+      const title = sheet.locator('.sheet__title');
+      await title.evaluate(el => { el.textContent = 'Was ist aufgebraucht?'; });
+      const button = sheet.locator('.sheet__head > .btn');
+      await button.evaluate(el => { el.textContent = 'Nichts ändern'; });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      const lines = await title.evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+      expect(Math.round(lines)).toBeLessThanOrEqual(2);
+      expect(await sheet.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     });
 
     test('A name longer than the line breaks and leaves "Abbrechen" in the sheet', async ({ page }) => {
