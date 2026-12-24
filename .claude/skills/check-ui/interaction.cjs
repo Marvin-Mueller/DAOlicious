@@ -34,6 +34,9 @@ const paths = [
   ['Hide news hint', '/', p => p.locator('.news-hint__close'), async p => {
     const later = p.locator('.setup-hint a[href^="/setup/later"]');
     if (await later.count()) await later.click();
+    // A first visit has no news card: come back as someone who was last here in January.
+    await p.context().addCookies([{ name: 'dao-news', value: '2026.01.01', url: base }]);
+    await p.goto(base + '/');
     await p.locator('.news-hint__close').waitFor();
   }],
   ['Hint switch', '/help', p => p.locator('label[for="news-hint-toggle"]')],

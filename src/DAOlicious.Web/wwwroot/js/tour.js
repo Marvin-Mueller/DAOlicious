@@ -5,7 +5,7 @@
 // (#dao-tours, News/Tours.cs). Steps point at elements marked data-tour="<target>"; a step
 // whose element is missing or hidden is skipped. A step on another page navigates there
 // first (enhanced navigation, no reload). Finished or skipped tours are remembered in the
-// cookie dao-tours, so the server can mark them and stop offering the first-visit tour.
+// cookie dao-tours, so the server can mark them in the help.
 // Doing what a step says (a form post that reloads the same page) keeps the tour going.
 // "What's new" chains the tours of new features and the one-step tours of changes with a
 // spot (ids n-<key>, ?tour=a,n-1f2e3d&new=1); then every step also links to all news, so

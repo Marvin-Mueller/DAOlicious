@@ -18,28 +18,33 @@
     <div class="page-header__row">
         <h1 class="page-title">@T["Nav.Shopping"]</h1>
         @* Checking a product and the list's own actions sit on the title line (prototype): the
-           scanner, then one "⋯" for print and share (apps, copy and Bring! live in its sheet). *@
+           scanner, then one "⋯" for print, share (apps, copy and Bring! live in its sheet) and the markets,
+           the one row that also makes sense on an empty list. *@
         <div class="page-header__tools">
             <button type="button" class="icon-btn" popovertarget="@ProductScanSheet.SheetId" data-tour="shop-scan"
                     aria-label="@T["Scan.Open"]" title="@T["Scan.Open"]">
                 <Icon Name="barcode" />
             </button>
-            @if (_open.Count > 0 || _shareActive)
-            {
-                <MoreSheet Id="shop-more" Title="@T["Nav.Shopping"]" Label="@T["Recipe.More"]">
-                    <ul class="more-sheet__list">
-                        @if (_open.Count > 0)
-                        {
-                            <li>
-                                <button type="button" class="more-row" data-shop-edit="on" data-more-close data-tour="shop-move"><Icon Name="pencil" /><span>@T["Shopping.Edit"]</span></button>
-                            </li>
-                            <li><PrintButton Tour="shop-print" Row /></li>
-                        }
+            <MoreSheet Id="shop-more" Title="@T["Nav.Shopping"]" Label="@T["Recipe.More"]">
+                <ul class="more-sheet__list">
+                    @if (_open.Count > 0)
+                    {
+                        <li>
+                            <button type="button" class="more-row" data-shop-edit="on" data-more-close data-tour="shop-move"><Icon Name="pencil" /><span>@T["Shopping.Edit"]</span></button>
+                        </li>
+                        <li><PrintButton Tour="shop-print" Row /></li>
+                    }
+                    @if (_open.Count > 0 || _shareActive)
+                    {
                         <li>
                             <button type="button" class="more-row" popovertarget="share" data-more-then data-tour="shop-share"><Icon Name="share" /><span>@T["Shopping.Share"]</span></button>
                         </li>
-                    </ul>
-                </MoreSheet>
+                    }
+                    <li><a href="@MarketEndpoints.PagePath" class="more-row" data-more-close><Icon Name="locate" /><span>@T["Markets.Title"]</span></a></li>
+                </ul>
+            </MoreSheet>
+            @if (_open.Count > 0)
+            {
                 <button type="button" class="btn btn--quiet shop-edit__done" data-shop-edit="off">@T["Common.Done"]</button>
             }
         </div>

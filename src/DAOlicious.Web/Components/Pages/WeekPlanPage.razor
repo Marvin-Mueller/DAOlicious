@@ -23,9 +23,11 @@
     <div class="page-header__row">
         <h1 class="page-title">@T["Nav.Plan"]</h1>
         <div class="plan-nav">
-            @* "Shop the week" belongs to its area (ADR 0078): one bag button, as in the redesign. *@
+            @* "Shop the week" belongs to its area (ADR 0078): one bag button, as in the redesign.
+               Always there, so it can be found before anything is planned;
+               only without readable recipes there is nothing it could send. *@
             <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
-            @if (_upcoming > 0)
+            @if (!_loadError)
             {
                 <form method="post" data-enhance action="/week/shopping" class="plan-shop">
                     <AntiforgeryToken />
@@ -40,7 +42,11 @@
     <PlanWeekNav WeekStart="_weekStart" Today="_today" Address="@($"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}")" />
 </header>
 
-@if (AddedRecipes is { } added)
+@if (AddedRecipes is 0)
+{
+    <Notice Kind="info">@T["Plan.ShoppingNone"]</Notice>
+}
+else if (AddedRecipes is { } added)
 {
     <Notice Kind="success">
         <span>@T.Plural("Plan.ShoppingAdded", added) <a href="@ShoppingEndpoints.PagePath">@T["Recipe.ShoppingOpen"]</a></span>

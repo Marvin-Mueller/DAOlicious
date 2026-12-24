@@ -72,7 +72,7 @@ public static class AppRoutes
     /// <summary>The tabs in their order.</summary>
     public static readonly IReadOnlyList<AppTab> Tabs =
     [
-        new("/", "Nav.Recipes", "book"),
+        new("/", "Nav.Recipes", "recipes"),
         new("/week", "Nav.Plan", "calendar"),
         new("/shopping", "Nav.Shopping", "bag"),
         new("/diary", "Nav.Diary", "notebook"),
