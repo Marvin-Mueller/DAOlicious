@@ -63,9 +63,12 @@ internal static partial class OfferedFreeWords
     {
         var picks = choice.Groups["pick"].Captures;
         var pick = picks[Math.Min(index, picks.Count - 1)].Value;
-        return pick[^1] == '-' ? $"{pick[..^1]}frei{EndingOf(picks[^1].Value)}"
-            : choice.Groups["food"].Success && UninflectedRegex().IsMatch(pick) ? pick + AnyEndingRegex().Match(picks[0].Value).Value
-            : pick;
+        return (pick[^1], choice.Groups["food"].Success && UninflectedRegex().IsMatch(pick)) switch
+        {
+            ('-', _) => $"{pick[..^1]}frei{EndingOf(picks[^1].Value)}",
+            (_, true) => pick + AnyEndingRegex().Match(picks[0].Value).Value,
+            _ => pick,
+        };
     }
 
     /// <summary>

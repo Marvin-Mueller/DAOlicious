@@ -161,9 +161,14 @@ public sealed partial class KnowledgeBase
         // about the food of every kind, so the two are not called the same.
         Substitution? BesideItsProduct(Substitution swap)
         {
-            return !swap.LabelCheck || settled.Find(s => !s.LabelCheck && IsNamedLike(s, swap)) is not { } product ? swap
-                : (swap.Fixes!.Traits & ~(product.Fixes?.Traits ?? ~FoodTraits.None)) == FoodTraits.None ? null
-                : swap with { ToDisplay = DisplayName(OfferedFreeWords.WithoutKinds(canonicalName)) };
+            var product = swap.LabelCheck ? settled.Find(s => !s.LabelCheck && IsNamedLike(s, swap)) : null;
+            var solvesAsMuch = product is not null && (swap.Fixes!.Traits & ~(product.Fixes?.Traits ?? ~FoodTraits.None)) == FoodTraits.None;
+            return (product, solvesAsMuch) switch
+            {
+                (null, _) => swap,
+                (_, true) => null,
+                _ => swap with { ToDisplay = DisplayName(OfferedFreeWords.WithoutKinds(canonicalName)) },
+            };
         }
 
         Substitution? SettledIn(Substitution? swap, IntoleranceProfile? profile, SubstitutionFixes? twin)
