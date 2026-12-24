@@ -93,7 +93,7 @@ public enum DiaryKind
 
     /// <summary>
     /// "Spielte noch etwas mit?": what else played a part on a day (<see cref="DiaryEntry.Factors"/>,
-    /// docs/plans/diary-cofactors.md). At most one per person and day, stored at noon; meals of a
+    /// docs/features/day-marks.md). At most one per person and day, stored at noon; meals of a
     /// marked day are left out of the hints and threshold offers (<see cref="DiaryDays"/>).
     /// </summary>
     DayMark = 5,
@@ -108,7 +108,7 @@ public enum DiaryKind
 }
 
 /// <summary>
-/// What else played a part on a day (docs/plans/diary-cofactors.md): the factors the histamine
+/// What else played a part on a day (docs/features/day-marks.md): the factors the histamine
 /// guideline and the FODMAP and alpha-gal sources name. Several at once.
 /// </summary>
 [Flags]

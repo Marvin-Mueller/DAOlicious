@@ -73,4 +73,27 @@ public sealed class RecipeLeftOutTests
 
         Assert.Empty(LeftOutLines.IndexesOf(recipe));
     }
+
+    [Fact]
+    public void ReasonsOf_NamesEachFoodInTheRecipesOwnWords()
+    {
+        var garlic = Flag("Knoblauch frisch", "seasoning") with { CanonicalName = "knoblauch" };
+        var mushrooms = Flag("Pilze (alle Sorten)", "supporting") with { CanonicalName = "pilze" };
+        var recipe = Recipe(Verdict.Yellow, garlic, mushrooms) with
+        {
+            Ingredients =
+            [
+                new("2 Knoblauchzehen", "knoblauch", 2, null, "seasoning", "Knoblauchzehen"),
+                new("100 g braune Champignons", "pilze", 100, "g", "supporting"),
+                new("1 TL Knoblauchgranulat", "knoblauch", 1, "TL", "seasoning", "Knoblauchgranulat"),
+                new("1 knoblauchzehen", "knoblauch", 1, null, "seasoning", "knoblauchzehen"),
+            ],
+        };
+
+        Assert.Equal(
+            [new LeftOutReason(garlic, "Knoblauchzehen, Knoblauchgranulat"), new LeftOutReason(mushrooms, "Braune Champignons")],
+            LeftOutLines.ReasonsOf(recipe));
+        Assert.Equal(["Knoblauchzehen", "Braune Champignons", "Knoblauchgranulat"], LeftOutLines.WordsAt(recipe.Ingredients, LeftOutLines.IndexesOf(recipe)));
+        Assert.Empty(LeftOutLines.ReasonsOf(recipe with { Verdict = Verdict.Red }));
+    }
 }
