@@ -99,7 +99,7 @@ public sealed partial class KnowledgeBase
     private static readonly FrozenSet<string> Rolls =
         FrozenSet.Create(StringComparer.Ordinal, "semmel", "schrippe", "weggli", "weggen", "buerli", "broetli", "ciabatta", "baguette");
 
-    /// <summary>Shapes without a swap of their own. Filled ones and dumplings are dishes, no kind of plain pasta.</summary>
+    /// <summary>Kinds of plain pasta. Filled ones and dumplings are dishes of their own.</summary>
     private static readonly FrozenSet<string> PastaShapes = FrozenSet.Create(
         StringComparer.Ordinal, "spaghettini", "linguine", "rigatoni", "fusilli", "farfalle", "makkaroni", "maccheroni", "orecchiette",
         "conchiglie", "orzo", "tagliatelle", "pappardelle", "fettuccine", "lasagne", "cannelloni", "udon", "ramen", "mie");
