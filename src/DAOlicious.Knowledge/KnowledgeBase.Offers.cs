@@ -23,6 +23,18 @@ public sealed partial class KnowledgeBase
             : readings;
     }
 
+    /// <summary>
+    /// The readings that tell what is unknown. "und/oder" opens no gap that a plain "und" has not, and none at all between two
+    /// states of one food: that line is known as the parser wrote it.
+    /// </summary>
+    private List<(string Name, string Line)> ReadingsForGap(string canonicalName, string? rawText)
+    {
+        var readings = ReadingsOf(canonicalName, rawText);
+        return !readings[0].Name.Contains(AndOr, StringComparison.Ordinal) ? readings
+            : NamesOneFoodInTwoStates(readings[0].Name) ? [(canonicalName, rawText ?? string.Empty)]
+            : readings.FindAll(r => !r.Name.Contains(AndOr, StringComparison.Ordinal));
+    }
+
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)
     {
         var ((name, line), choice, alternatives) = WithoutOffers(reading);

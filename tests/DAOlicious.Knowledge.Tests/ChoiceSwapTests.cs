@@ -109,6 +109,14 @@ public class ChoiceSwapTests
     [InlineData("walnüsse oder zusätzlich schmand", "Walnüsse oder zusätzlich Schmand")]
     [InlineData("walnüsse oder schmand obendrauf", "Walnüsse oder Schmand obendrauf")]
     [InlineData("walnüsse oder schmand", "Walnüsse + Schmand oder nur eines")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand (50:50)")]
+    [InlineData("walnüsse oder schmand 1:1", "Walnüsse oder Schmand 1:1")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, 1 : 1")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand (50/50)")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand 60 / 40")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, 50 %")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, je 50 g")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, halbe-halbe")]
     public void LineThatAllowsBoth_KeepsWhatTheOtherFoodCarries(string canonical, string raw)
     {
         var swaps = FlagFor(canonical, raw).Alternatives ?? [];
@@ -133,6 +141,8 @@ public class ChoiceSwapTests
     [Theory]
     [InlineData("salami oder schmand", "100 g Salami, fein gewürfelt, oder 2 EL Schmand")]
     [InlineData("salami oder schmand", "Salami (ersatzweise Schmand), nach Belieben")]
+    [InlineData("salami oder schmand", "Salami oder Schmand, je nach Geschmack")]
+    [InlineData("salami oder schmand", "1/2 Becher Salami oder Schmand")]
     [InlineData("geräucherte salami oder schmand", "geräucherte Salami oder Schmand")]
     public void PlainChoiceWithAmountsAndCuts_StaysAChoice(string canonical, string raw) =>
         Assert.Equal(FoodTraits.None, LeftBy("Hähnchenbrust", canonical, raw)!.AnyTraits & FoodTraits.Milk);
@@ -146,7 +156,32 @@ public class ChoiceSwapTests
     public void AndOr_RatesEveryFood(string canonical) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
 
-    [Fact]
-    public void AndOr_NamesAFoodNobodyKnows() =>
-        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("blubber und/oder reis", "Blubber und/oder Reis"));
+    [Theory]
+    [InlineData("blubber und/oder reis", "Blubber und/oder Reis")]
+    [InlineData("reis und/oder blubber", "Reis und/oder Blubber")]
+    [InlineData("soppressate und/oder reis", "Soppressate und/oder Reis")]
+    public void AndOr_NamesAFoodNobodyKnows(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("rote und/oder gelbe tomaten", "rote und/oder gelbe Tomaten", "rote oder gelbe tomaten")]
+    [InlineData("rote oder gelbe tomaten", "rote und / oder gelbe Tomaten", "rote oder gelbe tomaten")]
+    [InlineData("rote oder grüne tomaten", "rote oder grüne Tomaten, beides geht", "rote oder grüne tomaten")]
+    [InlineData("rote oder grüne tomaten", "Rote oder grüne Tomaten, halb und halb", "rote oder grüne tomaten")]
+    [InlineData("frische oder tk tomaten", "Frische oder TK Tomaten, beides geht", "frische oder tk tomaten")]
+    [InlineData("frische und/oder getrocknete tomaten", "frische und/oder getrocknete Tomaten", "frische oder getrocknete tomaten")]
+    [InlineData("reis mit roten und/oder gelben tomaten", "Reis mit roten und/oder gelben Tomaten", "reis mit roten oder gelben tomaten")]
+    [InlineData("tomate oder walnuss", "Tomate und / oder Walnuss", "tomate und walnuss")]
+    [InlineData("salami und/oder speck", "Salami und/oder Speck", "salami und speck")]
+    public void AndOr_OpensNoGapOfItsOwn(string canonical, string raw, string same)
+    {
+        Assert.NotEqual(KnowledgeGap.Unknown, Kb.GapOf(same, same));
+        Assert.Equal(Kb.GapOf(same, same), Kb.GapOf(canonical, raw));
+    }
+
+    [Theory]
+    [InlineData("reis oder schmand", "Reis oder Schmand, für beide Seiten", "Reis")]
+    [InlineData("reis oder schmand", "Reis oder Schmand, davon die Hälfte zum Bestreichen", "Reis")]
+    public void RemarkThatSaysNothingAboutTheChoice_LeavesThePicks(string canonical, string raw, string pick) =>
+        Assert.Equal(LactoseLoad.None, LeftBy(pick, canonical, raw)?.Lactose);
 }

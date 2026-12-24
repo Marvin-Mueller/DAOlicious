@@ -66,6 +66,7 @@ WORDINGS = (
     "{a} oder {b}",
     "{a} und / oder {b}",
     "{a} oder {b}, gerne auch beides",
+    "{a} oder {b} (50:50)",
     "Nudeln auf {a} oder {b}",
     "{a} oder {b} samt Nudeln",
     "{a} (oder {b})",
