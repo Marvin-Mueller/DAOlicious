@@ -28,7 +28,7 @@ public sealed partial class KnowledgeBase
     {
         var name = additives.Resolve(canonicalName);
         return name == canonicalName
-            ? FindAllOf(canonicalName, rawText, context)
+            ? KeepingHistamineInName(FindAllOf(canonicalName, rawText, context), canonicalName, context)
             : [.. FindAllOf(name, rawText, context).Select(s => s with { FromCanonical = canonicalName })];
     }
 
