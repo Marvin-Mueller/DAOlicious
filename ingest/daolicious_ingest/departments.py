@@ -166,7 +166,7 @@ def _rank_words(words: list[str]) -> tuple[int, str]:
 
 
 def _line_department(line: dict[str, Any]) -> str:
-    rank, department = _ranked_department(line.get("canonical_name"))
+    rank, department = _ranked_department(line.get("rated_as") or line.get("canonical_name"))
     if rank == 0:
         written = department_of(line.get("raw"))
         # "1 Strudel, tiefgekühlt": the parser drops the state, and only it moves a finished bake.
@@ -183,7 +183,12 @@ def _substitution_department(substitution: object) -> None:
     # Every substitute, so a stale icon goes when its shown name became empty.
     ingredient_icons.annotate_substitution(substitution)
     if substitution.get("to_display"):
-        substitution["department"] = department_of(substitution["to_display"])
+        substitution["department"] = department_of(shelf_name(substitution))
+
+
+def shelf_name(substitution: dict[str, Any]) -> str | None:
+    """What a substitute is on the shelf: "Glutenfreier Kuchen mit Äpfeln" stands with the cakes."""
+    return substitution.get("shelved_as") or substitution.get("to_display")
 
 
 def annotate(enriched_recipe: dict[str, Any], *, split: bool = True) -> dict[str, Any]:

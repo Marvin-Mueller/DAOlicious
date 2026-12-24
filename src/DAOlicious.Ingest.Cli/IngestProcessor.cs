@@ -24,6 +24,7 @@ namespace DAOlicious.Ingest.Cli;
 /// </param>
 /// <param name="measured">Measured histamine contents (ADR 0075); null = none stored.</param>
 /// <param name="hardToFind">Hard-to-find ingredients (docs/features/hard-to-find.md); null = no finds stored.</param>
+/// <param name="nameWithFood">Name of a substitute that keeps the food of its line (<see cref="KnowledgeBase.NameWithFood"/>); null = the plain names.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
@@ -33,7 +34,8 @@ public sealed class IngestProcessor(
     SeasonCalendar? seasons = null,
     Func<string, IReadOnlyList<string>?, RecipeTitleKnowledge?>? forRecipe = null,
     IMeasuredHistamineLookup? measured = null,
-    HardToFind? hardToFind = null)
+    HardToFind? hardToFind = null,
+    Func<string, string, string, SwapName?>? nameWithFood = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -50,7 +52,7 @@ public sealed class IngestProcessor(
 
         // 1. Map input ingredients to RecipeIngredient
         var ingredients = input.Ingredients
-            .Select(l => input.FullLabel ? MapIngredient(l) with { RawText = TraitMatcher.WithOwnMarinade(l.CanonicalName, l.Raw) } : MapIngredient(l))
+            .Select(l => input.FullLabel ? IngredientMapping.Map(l) with { RawText = TraitMatcher.WithOwnMarinade(l.CanonicalName, l.Raw) } : IngredientMapping.Map(l))
             .ToList();
 
         // 2. Collect all potentially problematic ingredients (person-independent).
@@ -58,13 +60,13 @@ public sealed class IngestProcessor(
         var scorer = ScorerFor(input);
         var collected = scorer.CollectFlags(ingredients, input.Servings);
         var nutritionResult = nutrition?.Calculate(
-            [.. input.Ingredients.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
+            [.. input.Ingredients.Select(l => new NutritionInputLine(l.LookupName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
             collected);
         var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 
         // 3. Build the flags: ALL candidates, not only the default-relevant ones. A household's
         //    homemade recipes stand in for their lines (ADR 0073).
-        var flags = candidates.ConvertAll(MapFlag);
+        var flags = candidates.ConvertAll(f => MapFlag(f, input.Ingredients));
         if (input.Homemade is { Count: > 0 } homemade)
         {
             (candidates, flags) = HomemadeOverlay.Apply(candidates, flags, input, homemade);
@@ -232,105 +234,23 @@ public sealed class IngestProcessor(
     /// </summary>
     private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
         [.. lines
-            .Where(l => profiles.GapOf(l.CanonicalName, l.Raw) switch
+            .Where(l => profiles.GapOf(l.LookupName, l.Raw) switch
             {
                 KnowledgeGap.None => false,
                 // Also with a profile: of "panierte Jackfruitdinger" only the breading is known.
                 KnowledgeGap.Unknown => true,
                 KnowledgeGap.Histamine or KnowledgeGap.Allergens or KnowledgeGap.Unlabelled or _ =>
-                    profiles.LookupProfile(l.CanonicalName, l.Raw) is null || profiles.LeavesFoodOpen(l.CanonicalName, l.Raw),
+                    profiles.LookupProfile(l.LookupName, l.Raw) is null || profiles.LeavesFoodOpen(l.LookupName, l.Raw),
             })
             .Select(l => l.CanonicalName)
             .Distinct(StringComparer.Ordinal)];
 
-    // -----------------------------------------------------------------------
-    // Private mapping helpers
-    // -----------------------------------------------------------------------
-
-    private static RecipeIngredient MapIngredient(IngredientInputDto dto)
-    {
-        var role = MapRole(dto.Role);
-        var amount = dto.Amount.HasValue
-            ? new Quantity((decimal)dto.Amount.Value, dto.Unit ?? string.Empty)
-            : null;
-
-        return new RecipeIngredient(
-            RawText: dto.Raw,
-            CanonicalName: dto.CanonicalName,
-            Amount: amount,
-            Role: role,
-            Context: MapContext(dto.Context),
-            Heat: MapHeat(dto.Heat));
-    }
-
-    /// <summary>
-    /// Maps the optional heat state from the JSON contract (ADR 0071). Missing = unknown; an
-    /// unknown value fails fast like the context, so a typo never reads as "heated".
-    /// </summary>
-    private static HeatState MapHeat(string? heat)
-    {
-        if (string.IsNullOrWhiteSpace(heat))
-        {
-            return HeatState.Unknown;
-        }
-
-        foreach (var value in Enum.GetValues<HeatState>())
-        {
-            if (string.Equals(value.ToString(), heat.Trim(), StringComparison.OrdinalIgnoreCase))
-            {
-                return value;
-            }
-        }
-
-        throw new ArgumentOutOfRangeException(nameof(heat), $"Unknown heat state: '{heat}'. Expected: heated | raw | unknown");
-    }
-
-    /// <summary>
-    /// Maps the optional context string from the JSON contract to the CookingContext enum.
-    /// Missing/empty = Any (backwards compatible). Fail-fast on unknown values.
-    /// </summary>
-    private static CookingContext MapContext(string? context)
-    {
-        if (string.IsNullOrWhiteSpace(context))
-        {
-            return CookingContext.Any;
-        }
-
-        // Exact name match only: Enum.TryParse would also accept numbers and
-        // comma lists ("searing,baking"), which must fail fast instead.
-        var normalized = context.Replace("_", string.Empty, StringComparison.Ordinal).Trim();
-        foreach (var value in Enum.GetValues<CookingContext>())
-        {
-            if (string.Equals(value.ToString(), normalized, StringComparison.OrdinalIgnoreCase))
-            {
-                return value;
-            }
-        }
-
-        throw new ArgumentOutOfRangeException(nameof(context),
-                $"Unknown cooking context: '{context}'. Expected: any | searing | baking | raw_topping | sauce");
-    }
-
-    /// <summary>
-    /// Maps the Role string from the JSON contract to the StructuralRole enum.
-    /// Fail-fast on unknown values.
-    /// </summary>
-#pragma warning disable CA1308 // Normalisation to lowercase is intentional; not a globalisation concern
-    private static StructuralRole MapRole(string role) => role.ToLowerInvariant() switch
-#pragma warning restore CA1308
-    {
-        "defining" => StructuralRole.Defining,
-        "supporting" => StructuralRole.Supporting,
-        "garnish" => StructuralRole.Garnish,
-        _ => throw new ArgumentOutOfRangeException(nameof(role),
-                $"Unknown structural role: '{role}'. Expected: defining | supporting | garnish"),
-    };
-
     private IReadOnlyDictionary<string, string>? Translate(string text) =>
         translate is null || string.IsNullOrWhiteSpace(text) ? null : translate(text);
 
-    private FlagOutputDto MapFlag(FlaggedIngredient flag)
+    private FlagOutputDto MapFlag(FlaggedIngredient flag, IReadOnlyList<IngredientInputDto> lines)
     {
+        string[] raws = [.. lines.Where(l => l.CanonicalName == flag.CanonicalName).Select(l => l.Raw).Distinct(StringComparer.Ordinal)];
         var mechanisms = ExtractMechanismNames(flag.Mechanisms);
 
 #pragma warning disable CA1308 // Normalisation to lowercase is intentional for JSON contract
@@ -341,10 +261,10 @@ public sealed class IngestProcessor(
             Mechanisms: mechanisms,
             FreshnessDependent: flag.FreshnessDependent,
             Lactose: flag.Lactose.ToString(),
-            SuggestedSubstitution: flag.SuggestedSubstitution is { } sub ? MapSubstitution(sub) : null,
+            SuggestedSubstitution: flag.SuggestedSubstitution is { } sub ? MapSubstitution(sub, flag.DisplayName, raws) : null,
             Contains: TraitNames(flag.Contains),
             MayContain: TraitNames(flag.MayContain),
-            Alternatives: [.. flag.Candidates.Select(MapSubstitution)],
+            Alternatives: [.. flag.Candidates.Select(s => MapSubstitution(s, flag.DisplayName, raws))],
             CanonicalName: flag.CanonicalName,
             DisplayNames: Translate(flag.DisplayName),
             Doses: DoseNames(flag.Doses),
@@ -361,9 +281,11 @@ public sealed class IngestProcessor(
             ? new MeasuredHistamineOutputDto(m.Group, m.Source, m.Samples, m.Median, m.Mean, m.Max)
             : null;
 
-    private SubstitutionOutputDto MapSubstitution(Substitution sub) =>
-        new(
-            ToDisplay: sub.ToDisplay,
+    private SubstitutionOutputDto MapSubstitution(Substitution sub, string food, string[] raws)
+    {
+        var (name, names, shelvedAs) = NameOfSwap(sub, food, raws);
+        return new(
+            ToDisplay: name,
             Context: sub.Context.ToString(),
             Quality: sub.Quality.ToString(),
             Note: sub.Note,
@@ -372,14 +294,41 @@ public sealed class IngestProcessor(
                     TraitNames(r.Contains), TraitNames(r.MayContain))
                 : null,
             LabelCheck: sub.LabelCheck,
-            ToDisplayNames: Translate(sub.ToDisplay),
+            ToDisplayNames: names,
             NoteNames: Translate(sub.Note),
             Product: sub.Product,
             ProductNames: sub.Product is { } product ? Translate(product) : null,
             Ratio: sub.Ratio,
             Units: sub.Units.Count == 0 ? null : [.. sub.Units.Select(u => new UnitSwapOutputDto(u.From, u.Per, u.Amount, u.Unit))],
             Cooks: sub.Cooks,
-            CookedAway: sub.CookedAway == FoodTraits.None ? null : TraitNames(sub.CookedAway));
+            CookedAway: sub.CookedAway == FoodTraits.None ? null : TraitNames(sub.CookedAway),
+            ShelvedAs: shelvedAs);
+    }
+
+    /// <summary>
+    /// The substitute's name, with the food in it where it changes only the dough or the coating. Other languages put the food
+    /// behind the plain name, in German when it has no translation, as the line itself is shown then. Never in brackets: the
+    /// adapted steps and the pantry leave out what stands in brackets.
+    /// </summary>
+    private (string Name, IReadOnlyDictionary<string, string>? Others, string? ShelvedAs) NameOfSwap(Substitution sub, string food, string[] raws)
+    {
+        var plain = Translate(sub.ToDisplay);
+        // Flags are linked to their line by its name only, so lines that share it have to agree.
+        SwapName?[] all = nameWithFood is null || sub.LabelCheck ? [] : [.. raws.Select(raw => nameWithFood(sub.ToDisplay, food, raw)).Distinct()];
+        if (all is not [{ } named])
+        {
+            return (sub.ToDisplay, plain, null);
+        }
+
+        // "Huhn (frisch)" has a translation of its own, "Huhn" alone has none.
+        var foods = Translate(named.Food)
+            ?? (food.StartsWith(named.Food + " (", StringComparison.OrdinalIgnoreCase) ? Translate(food) : null);
+        return (named.German,
+            plain?.ToDictionary(p => p.Key, p => $"{p.Value}: {WithoutBracket(foods?.GetValueOrDefault(p.Key) ?? named.Food)}", StringComparer.Ordinal),
+            named.ShelvedAs);
+    }
+
+    private static string WithoutBracket(string name) => name.Split(" (", 2)[0];
 
     /// <summary>Amount class per trait (ADR 0028), lower case; null = none decided (left out of the JSON).</summary>
 #pragma warning disable CA1308 // lower case is the JSON contract

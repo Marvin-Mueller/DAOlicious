@@ -77,6 +77,18 @@ public static class SubstituteText
     }
 
     /// <summary>
+    /// The knowledge base's note, in plain words when the device asks for them and the note has
+    /// them. A recipe shown in its original keeps German notes, so its plain ones are German too.
+    /// </summary>
+    public static string Note(this Texts t, SubstitutionDto sub)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(sub);
+        var language = sub.GermanName is null ? ContentLanguage.Original : t.Language.Content;
+        return (t.Plain ? language.PickPlain(sub.NoteNames) : null) ?? sub.Note;
+    }
+
+    /// <summary>
     /// For whom it fits: "nichts, was euch stört" (the sheet's own substitute) or "passt für alle"
     /// (another candidate), else "passt nicht für Lena. Enthält Gluten.". Null for a legacy
     /// candidate without a stored load that fits everyone: nothing is known to say.
