@@ -81,9 +81,9 @@ _NAMED_SAUCE = re.compile(
     r"(?=\s*(?:$|[^\w\s-])|\s+(?:aus|von|vom|nach|für|zum|zur|ohne|of|from|for|without|à|al|alla)\s)",
     re.IGNORECASE,
 )
-# "Pesto aus Basilikum auf Linsen": up to the next companion.
+# "Pesto aus Basilikum auf Linsen": up to the next companion. A French "jus de citron" is juice.
 _NAMED_SAUCE_OF = re.compile(
-    rf"\b{_SAUCE_HEAD}{_OF}((?:(?!{_CONNECTOR.pattern}).)*)", re.IGNORECASE
+    rf"\b(?!jus\s+d){_SAUCE_HEAD}{_OF}((?:(?!{_CONNECTOR.pattern}).)*)", re.IGNORECASE
 )
 # "In rotem Curry" names no red onion and "in cremiger Sauce" no crème fraîche. "Rote-Bete-Pesto"
 # keeps its colour, it is part of the food.
@@ -196,8 +196,7 @@ def names_only_a_companion(names: Sequence[str], title: str, others: Sequence[st
     if any(ingredient_matches_title(name, dish, others) for name in names):
         return False
     sauces = _sauces(after)
-    plain = _LOOK.sub(" ", sauces)
-    if any(n.lower() in sauces or ingredient_matches_title(n, plain, others) for n in names if n):
+    if any(_names_the_sauce(name, sauces, others) for name in names):
         return False
     # "Spargel: Risotto mit Käse" -- the theme in front of the colon is not the dish.
     dish = _without_missing(_THEME_END.split(dish)[-1])
@@ -206,6 +205,16 @@ def names_only_a_companion(names: Sequence[str], title: str, others: Sequence[st
     if _is_starch(dish):
         return False
     return any(_names(word, line) for word in _dish_words(dish) for line in others)
+
+
+def _names_the_sauce(name: str, sauces: str, others: Sequence[str]) -> bool:
+    if name and name.lower() in sauces:
+        return True
+    # "Red onions" are the onions of the "red onion sauce", "white wine" is not its "red wine".
+    looks = {look.lower()[:3] for look in _LOOK.findall(sauces)}
+    bare = _LOOK.sub(lambda look: " " if look[0].lower()[:3] in looks else look[0], name).strip()
+    plain = _LOOK.sub(" ", sauces)
+    return any(ingredient_matches_title(food, plain, others) for food in {name, bare} if food)
 
 
 def _without_missing(dish: str) -> str:
@@ -228,7 +237,8 @@ def _is_starch(dish: str) -> bool:
 def _makes_a_ball(food: str) -> bool:
     """True for a food whose dumplings are a dish of their own ("lachs", "rinds", "chicken")."""
     return (
-        icon_of(food) in _BALL_ICONS
+        # "Erdbeer" and "Kirsch" drop the "e" that the vocabulary knows them with.
+        not _BALL_ICONS.isdisjoint({icon_of(food), icon_of(f"{food}e")})
         or bool({food, _ENDING.sub("", food)} & _DISH_FOODS)
         or food.endswith(_BALL_ENDINGS)
     )

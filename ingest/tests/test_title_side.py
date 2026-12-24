@@ -97,6 +97,14 @@ def test_dish_part(title: str, expected: str) -> None:
         ("Chicken in green curry", "green beans", ["chicken"]),
         ("Poulet in cremigem Senfrahm", "creme fraiche", ["pouletbrust", "senf"]),
         ("Lachs mit rotem Pesto", "rote zwiebel", ["lachs"]),
+        ("Beef in red wine sauce", "white wine", ["beef", "red wine"]),
+        # A dumpling of berries or cherries is a dish of its own.
+        ("Erdbeerknödel mit Vanille", "vanille", ["erdbeere"]),
+        ("Himbeerknödel mit Schokolade", "schokolade", ["himbeere"]),
+        ("Kirschknödel mit Zimt", "zimt", ["kirsche"]),
+        # French "jus de" is juice.
+        ("Saumon avec jus de citron", "citron", ["saumon"]),
+        ("Saumon avec jus d'orange", "orange", ["saumon"]),
         ("Lachs mit Pesto aus Basilikum auf Linsen", "linse", ["lachs", "basilikum"]),
         ("Ohne Zucker gebackene Brownies mit Himbeeren", "himbeere", ["mehl"]),
         ("Ohne Ei gebackene Kürbissuppe mit Ingwer", "ingwer", ["kürbis"]),
@@ -217,6 +225,15 @@ def test_companion(title: str, name: str, others: list[str]) -> None:
         ("Poulet in rotem Erdnusscurry", "erdnussbutter", ["pouletbrust"]),
         ("Lachs mit Rote-Bete-Pesto", "rote bete", ["lachs"]),
         ("Beef in red wine sauce", "red wine", ["beef", "white wine"]),
+        # The food keeps its colour, in the plural and inflected too.
+        ("Chicken with red onion sauce", "red onions", ["chicken"]),
+        ("Chicken with red onion gravy", "red onions", ["chicken"]),
+        ("Chicken with white bean sauce", "white beans", ["chicken"]),
+        ("Poulet mit roter Johannisbeersauce", "rote johannisbeeren", ["pouletbrust"]),
+        ("Poulet mit roter Zwiebelsauce", "rote zwiebel", ["pouletbrust", "zwiebel"]),
+        ("Poulet mit Sauce aus roten Zwiebeln", "rote zwiebel", ["pouletbrust", "zwiebel"]),
+        ("Poulet mit Roter Bete Sauce", "rote bete", ["pouletbrust"]),
+        ("Rindsfilet mit Jus aus Portwein", "portwein", ["rindsfilet"]),
         # What is missing is often more than one word.
         ("Pizza ohne geriebenen Käse mit Tomaten", "tomate", ["veganer käse"]),
         ("Pizza ohne Schinken & Käse mit Tomaten", "tomate", ["veganer käse"]),
