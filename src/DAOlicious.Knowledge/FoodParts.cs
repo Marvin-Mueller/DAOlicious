@@ -25,9 +25,20 @@ internal static partial class FoodParts
     [GeneratedRegex($"^{Parts}$", RegexOptions.CultureInvariant)]
     private static partial Regex Part();
 
-    [GeneratedRegex(@"^(?:(?:mind(?:estens|\.)?|max(?:imal|\.)?|ca\.?|circa|etwa|nur|(?:hoh|gering|niedrig|reduziert)em)\s+)*"
-        + @"(?:(?:\d+(?:[.,]\d+)?\s*-\s*)?\d+(?:[.,]\d+)?\s*%\s*(?:(?:milch)?fett(?:\s+(?:i\.?\s*(?:d\.?\s*)?tr?\.?|absolut))?|(?:fett|eiwei(?:ss|ß)|protein)-?(?:gehalt|anteil))"
-        + @"|(?:fett|eiwei(?:ss|ß)|protein)-?(?:gehalt|anteil))$", RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// A bare "Eiweiß" is the protein only behind a percentage, a "mind." or next to "pro 100 g": "mit 1 Eiweiß" and
+    /// "mit 30 g Eiweiß" may be egg white and stay a food.
+    /// </summary>
+    [GeneratedRegex("""
+        ^(?:(?:mind(?:estens|\.)?|max(?:imal|\.)?|ca\.?|circa|etwa|nur|über|unter|bis\s+zu|mehr\s+als|weniger\s+als|(?:hoh|gering|niedrig|reduziert)em)\s+)*
+        (?:(?:\d+(?:[.,]\d+)?\s*(?:[-–—]|bis)\s*)?\d+(?:[.,]\d+)?\s*(?:%|prozent)\s*
+            (?:(?:milch)?fett(?:\s+(?:i\.?\s*(?:d\.?\s*)?tr?\.?|absolut))?|eiwei(?:ss|ß)|protein|(?:fett|eiwei(?:ss|ß)|protein)-?(?:gehalt|anteil))
+          |(?:fett|eiwei(?:ss|ß)|protein)-?(?:gehalt|anteil)
+          |wenig(?:er)?\s+fett
+        )$
+        |^(?:mind(?:estens|\.)|über|mehr\s+als)\s*\d+(?:[.,]\d+)?\s*g\s+(?:eiwei(?:ss|ß)|protein)$
+        |^(?:\p{L}+\.?\s+)?(?:\d+\s*[-–—]\s*)?\d+(?:[.,]\d+)?\s*g\s+(?:fett|eiwei(?:ss|ß)|protein)\s+(?:je|pro|auf|/)\s*100\s*g$
+        """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex Content();
 
     [GeneratedRegex($@"(?<=\S)\s+mit\s+{Parts}(?!\S)", RegexOptions.CultureInvariant)]

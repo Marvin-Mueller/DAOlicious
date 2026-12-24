@@ -43,11 +43,55 @@ public sealed class CompanyBehindCommaTests
     [InlineData("sahne", "Sahne, mit mind. 30 % Fettgehalt")]
     [InlineData("sahne", "Sahne (mit hohem Fettanteil)")]
     [InlineData("butter", "Butter (mit 82% Milchfett)")]
+    [InlineData("sahne", "Sahne (mit 30–35 % Fett)")]
+    [InlineData("sahne", "Sahne (mit über 30 % Fett)")]
+    [InlineData("sahne", "Sahne, kalt, mit 30 Prozent Fett")]
+    [InlineData("sahne", "Sahne (mit wenig Fett)")]
+    [InlineData("mehl", "Mehl (mit mind. 12 % Eiweiß)")]
+    [InlineData("mehl", "Mehl (mit 13 % Eiweiß)")]
+    [InlineData("mehl", "Mehl (mit mind. 12 g Eiweiß)")]
+    [InlineData("mehl", "Mehl (mit 12 g Protein pro 100 g)")]
     public void WhatNamesNoLoad_LeavesTheLineAsItIs(string name, string line)
     {
         Assert.Equal(ToleranceClass.WellTolerated, Knowledge.LookupProfile(name, line)?.Histamine.Class);
         Assert.Equal(Knowledge.GapOf(name, name), Knowledge.GapOf(name, line));
     }
+
+    /// <summary>The names are those the parser really makes: it drops some preparations behind a "mit".</summary>
+    [Theory]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter gestampft")]
+    [InlineData("kartoffel", "Kartoffeln (mit Butter gestampft)")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter weich gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter zu einem glatten Püree gestampft")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter in der Pfanne gebraten")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter 10 Minuten gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter über Nacht eingeweicht")]
+    [InlineData("sahne", "Sahne, mit Butter steif geschlagen")]
+    [InlineData("kartoffel mit butter", "Kartoffeln mit 2 EL Butter verquirlt")]
+    public void PreparationBehindARatedFood_OpensNoGap(string name, string line) =>
+        Assert.False(Knowledge.GapOf(name, line).HasFlag(KnowledgeGap.Histamine));
+
+    [Theory]
+    [InlineData("Kartoffeln, mit der Kartoffelpresse gepresst")]
+    [InlineData("Kartoffeln, mit dem Kartoffelstampfer gestampft")]
+    [InlineData("Kartoffeln, mit dem Kartoffelschäler geschält")]
+    [InlineData("Kartoffeln, mit Käsereibe gerieben")]
+    [InlineData("Kartoffeln, mit Hilfe einer groben Käsereibe gerieben")]
+    [InlineData("Kartoffeln, mit dem Fleischwolf zerkleinert")]
+    public void ToolNamedAfterAFood_IsNoFood(string line) =>
+        Assert.False(Knowledge.GapOf("kartoffel", line).HasFlag(KnowledgeGap.Histamine));
+
+    [Theory]
+    [InlineData("Reis, mit Tomaten fermentiert")]
+    [InlineData("Reis, mit Milch fermentiert")]
+    [InlineData("Reis, mit veganem Käse im Ofen überbacken")]
+    public void StateThatChangesTheFoodOrUnratedFood_IsNotForgiven(string line) =>
+        Assert.True(Knowledge.GapOf("reis", line).HasFlag(KnowledgeGap.Histamine)
+            || Knowledge.LookupProfile("reis", line)?.Histamine.Class == ToleranceClass.Avoid);
+
+    [Fact]
+    public void FoodAroundThePreparation_StillWarns() =>
+        Assert.Equal(ToleranceClass.Avoid, Knowledge.LookupProfile("reis", "Reis, mit Butter in Tomaten gekocht")?.Histamine.Class);
 
     [Fact]
     public void FoodThatIsNotRated_LeavesTheHistamineOpen() =>

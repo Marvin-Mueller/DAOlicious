@@ -130,7 +130,8 @@
   ("auf Zimmertemperatur", "auf der Haut gebraten", "plus extra zum Einfetten"); a "+" is not,
   because "ohne Ei + Milch" mostly leaves out both. The name ends at the first comma or bracket, but the histamine of a food behind
   a "mit" there counts too ("Reis, gekocht, mit Thunfisch", "Reis (mit Thunfisch)"); how much fat or protein the food itself
-  holds ("mit 30 % Fett") is none. What stands behind "mit oder ohne" depends on the
+  holds ("mit 30 % Fett", "mit 13 % Eiweiß") is none, nor is a tool ("mit der Knoblauchpresse gepresst"), and what was only done
+  with the food ("mit Milch verquirlt", "mit Butter in der Pfanne gebraten") leaves its rating as it is. What stands behind "mit oder ohne" depends on the
   product. Of a food and everything added to it the strictest histamine rating counts ("Tomate ohne Haut mit
   Reis"), also when it stands behind a comma or in brackets ("Reis mit oder ohne Butter, mit Tomaten"), and
   an unrated one leaves it open, also next to a milder warning. The food in front and each addition are taken apart

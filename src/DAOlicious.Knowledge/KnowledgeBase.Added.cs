@@ -164,12 +164,66 @@ public sealed partial class KnowledgeBase
     private static bool AddsFood(string rawText) =>
         rawText.Contains("mit", StringComparison.OrdinalIgnoreCase) || rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>In small letters like every name: the patterns for a pack or a word behind the food know no others. What the food itself holds is none it adds.</summary>
-    private static IEnumerable<AddedFood> OutsideName(string canonicalName, string rawText) =>
+    /// <summary>
+    /// The foods a line adds outside its name, in small letters like every name: the patterns for a pack or a word behind
+    /// the food know no others. What was done with a food ("mit Milch verquirlt") is taken off, a state that changes it
+    /// stays. What the food itself holds and the tool it was cut with are none the line adds.
+    /// </summary>
+    private IEnumerable<AddedFood> OutsideName(string canonicalName, string rawText) =>
 #pragma warning disable CA1308 // lookup key is lower case by design
-        TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText)).Select(a => a with { Name = a.Name.ToLowerInvariant() })
-            .Where(a => !FoodParts.IsContent(a.Name));
+        TraitMatcher.AddedOutsideName(canonicalName, AddingWords.Respell(rawText))
+            .SelectMany(a => FoodsWithPreparation(a.Name.ToLowerInvariant()).Select(food => a with { Name = food }))
+            .Where(a => !TraitMatcher.IsInName(canonicalName, a.Name));
 #pragma warning restore CA1308
+
+    /// <summary>
+    /// The food of a text behind a "mit" with a state that changes it, without any other preparation: "milch verquirlt",
+    /// "mehl zu streuseln verknetet". None for "30 % fett" and "der knoblauchpresse gepresst".
+    /// </summary>
+    private IReadOnlyList<string> FoodsWithPreparation(string text)
+    {
+        var (food, words) = PreparationWords.Split(text);
+        if (FoodParts.IsContent(food) || KitchenTools.IsOnly(food))
+        {
+            return [];
+        }
+
+        if (words.Count == 0)
+        {
+            return [text];
+        }
+
+        food = MadeInto().Replace(food, string.Empty);
+        if (Circumstance().Match(food) is { Success: true } said && !FoodInMedium.EndsWithPack(food) && !NamesKnownFood(said.Groups["what"].Value))
+        {
+            food = food[..said.Index];
+        }
+
+        if (food.Length == 0 || words.Any(PreparationWords.ChangesTheFood))
+        {
+            return Prepared(food, words);
+        }
+
+        // "rindfleisch gehackt" has a rating of its own, "butter weich gekocht" has none but the one of butter.
+        var whole = $"{food} {string.Join(' ', words)}";
+        return [HistaminesIn(whole).IsOpen ? food : whole];
+    }
+
+    /// <summary>What a food is worked into ("butter <b>zu einem glatten teig</b> verknetet").</summary>
+    [GeneratedRegex(@"(?<=\S)\s+zu[mr]?\s+(?:eine[mnr]\s+)?(?:\p{L}+e[mn]\s+)?\p{L}+$", RegexOptions.CultureInvariant)]
+    private static partial Regex MadeInto();
+
+    /// <summary>
+    /// Where, how long or to what taste a food is prepared ("butter <b>in der pfanne</b> gebraten"). The caller keeps one that
+    /// names a food ("zwiebeln in rotwein gekocht").
+    /// </summary>
+    [GeneratedRegex("""
+        (?<=\S)\s+(?:
+            (?:im|in|am|an|auf|bei|nach|unter|über|vor)\s+(?<what>(?:(?:der|dem|den|die|das|eine[mnr]?)\s+)?(?:\p{L}+e[mnr]\s+)?\p{L}+)
+          | (?:(?:ca\.?|etwa|mind\.?|mindestens)\s+)?\d+(?:\s*[-–]\s*\d+)?\s*(?:minuten?|min\.?|stunden?|std\.?|h|sekunden|sek\.?|tage?)(?:\s+lang)?
+        )$
+        """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex Circumstance();
 
     /// <summary>
     /// A swap changes one food, so it settles the histamine of the line only when nothing else the line adds outside
