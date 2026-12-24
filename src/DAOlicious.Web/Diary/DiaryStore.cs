@@ -131,7 +131,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
     }
 
     /// <summary>
-    /// Sets what else played a part on one local day (docs/plans/diary-cofactors.md): at most one
+    /// Sets what else played a part on one local day (docs/features/day-marks.md): at most one
     /// mark per person and day, so it replaces an earlier mark of that day; no factors remove it.
     /// </summary>
     /// <param name="at">The moment the mark is stored at (noon of the day).</param>
