@@ -3,7 +3,7 @@
 
 @* The last seven days at a glance (prototype): one chip per day, today in ink, a dot on days
    with complaints; a tap on a day with entries jumps to it, a day without is only a date. *@
-<nav class="plan-strip diary-strip" aria-label="@T["Diary.Days"]">
+<nav class="plan-strip diary-strip" aria-label="@T["Diary.Days"]" data-tour="diary-days">
     @foreach (var day in Days)
     {
         if (day.Listed)

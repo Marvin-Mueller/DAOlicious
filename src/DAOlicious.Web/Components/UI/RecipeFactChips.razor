@@ -41,7 +41,7 @@
     private RenderFragment Letter(RecipeScore score) => __builder =>
     {
         <span class="nutri-chip__letter" aria-hidden="true">@score.NutriScore</span>
-        <span>@T["People.Nutrition.NutriScore"]<span class="visually-hidden"> @score.NutriScore@T["Score.Nutri.Hidden"]</span>@if (score.WithoutSubstitute)
+        <span>@T["People.Nutrition.NutriScore"]<span class="visually-hidden">@(" ")@score.NutriScore@T["Score.Nutri.Hidden"]</span>@if (score.WithoutSubstitute)
         {
             <span class="score-badge__note" aria-hidden="true">*</span><span class="visually-hidden">, @T["Score.WithoutSubstitute"]</span>
         }</span>

@@ -127,7 +127,11 @@ public sealed record RecipeDetail(
     bool Uncertain = false,
     /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
     StoredNutrition? Nutrition = null,
-    /// <summary>Nutri-Score and plate stored at ingest (nutrition_json.scores); null = not computed.</summary>
+    /// <summary>
+    /// Nutri-Score and plate stored at ingest (nutrition_json.scores); null = not computed. Not
+    /// part of the app contract: the native recipe page shows no nutrition yet.
+    /// </summary>
+    [property: System.Text.Json.Serialization.JsonIgnore]
     RecipeScores? Scores = null,
     /// <summary>
     /// After evaluation for an audience: per stored flag (index into the flags as read from the
