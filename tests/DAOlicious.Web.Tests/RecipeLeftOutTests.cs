@@ -126,6 +126,8 @@ public sealed class RecipeLeftOutTests
     [InlineData("Schinken, gekocht, Pfeffer", "schinken und pfeffer", "Schinken, gekocht, Pfeffer")]
     [InlineData("Salz, Pfeffer", "salz und pfeffer", "Salz, Pfeffer")]
     [InlineData("Knoblauch, gepresst", "", "Knoblauch, gepresst")]
+    [InlineData("Walnüsse, grob gehackt", "walnuss", "Walnüsse")]
+    [InlineData("Zwiebel, Zucchini", "gemüse allgemein", "Zwiebel, Zucchini")]
     [InlineData("Knoblauch (frisch", "knoblauch", "Knoblauch")]
     public void WordsAt_DropsThePreparationButNoFood(string raw, string canonical, string expected) =>
         Assert.Equal([expected], LeftOutLines.WordsAt([new(raw, canonical, null, null, "seasoning")], [0]));
